@@ -400,8 +400,8 @@ class EssentialTests(unittest.TestCase):
             "abîmé": ("labo/code.py", lambda s: s + "\ndef ("),
             "démarre pas": ("server.py", lambda s: "import module_absent\n" + s),
             "sans jeton": ("server.py", lambda s: s.replace('if self.headers.get("X-Local-Token") != self.state.token:', "if False:")),
-            "pas conservée": ("memory.py", lambda s: s.replace("def add_exchange(self, chat, user, answer, metadata):",
-                                                             "def add_exchange(self, chat, user, answer, metadata):\n        return")),
+            "pas conservée": ("memory.py", lambda s: s.replace("def add_exchange(self, chat, user, answer, metadata, files=()):",
+                                                             "def add_exchange(self, chat, user, answer, metadata, files=()):\n        return")),
             "prochaines mises à jour": ("updater.py", lambda s: s.replace("def replace(app_dir, new_root, stage, done=None):",
                                                                         "def replace(app_dir, new_root, stage, done=None):\n    return []")),
         }

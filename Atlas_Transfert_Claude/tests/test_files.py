@@ -122,6 +122,107 @@ class Chat(unittest.TestCase):
             self.assertEqual(meta["files"][0]["name"], "long.txt")
 
 
+def picture(fmt, size=(3000, 2000), mode="RGB", **options):
+    from PIL import Image
+    buf = io.BytesIO()
+    Image.new(mode, size, (200, 30, 30, 0) if mode == "RGBA" else (200, 30, 30)).save(buf, fmt, **options)
+    return buf.getvalue()
+
+
+def shown(webp):
+    from PIL import Image
+    return Image.open(io.BytesIO(webp))
+
+
+class Miniatures(unittest.TestCase):
+    """v0.24.0 : aperçu des fichiers glissés dans le chat."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.files = F.Files(self.tmp.name)
+
+    def test_image_reduite_et_gardee_a_cote_du_fichier(self):
+        meta = self.files.upload("photo.jpg", b64(picture("JPEG")))
+        self.assertTrue(meta["thumb"])
+        image = shown(self.files.thumb(meta["id"]))
+        self.assertEqual((image.format, max(image.size)), ("WEBP", F.THUMB_SIDE))
+        self.assertEqual(meta["excerpt"], "")
+
+    def test_photo_de_telephone_dans_le_bon_sens(self):
+        from PIL import Image
+        exif = Image.Exif()
+        exif[0x0112] = 6                 # tournée d'un quart de tour
+        self.assertEqual(shown(F.thumbnail("p.jpg", picture("JPEG", (400, 200), exif=exif))).size, (200, 400))
+
+    def test_transparence_conservee(self):
+        self.assertEqual(shown(F.thumbnail("logo.png", picture("PNG", (50, 50), "RGBA"))).convert("RGBA").getpixel((5, 5))[3], 0)
+
+    def test_premiere_page_du_pdf(self):
+        try:
+            import pypdfium2  # noqa: F401
+        except ImportError:
+            self.skipTest("pypdfium2 absent : l'icône PDF remplace la première page")
+        from pypdf import PdfWriter
+        w = PdfWriter()
+        w.add_blank_page(300, 600)
+        w.add_blank_page(600, 300)
+        buf = io.BytesIO()
+        w.write(buf)
+        meta = self.files.upload("a.pdf", b64(buf.getvalue()))
+        width, height = shown(self.files.thumb(meta["id"])).size
+        self.assertAlmostEqual(height / width, 2, places=1)
+
+    def test_apercu_enregistre_dans_le_document(self):
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:
+            z.writestr("content.xml", "<t>Bonjour</t>")
+            z.writestr("Thumbnails/thumbnail.png", picture("PNG", (180, 256)))
+        self.assertEqual(shown(F.thumbnail("a.odt", buf.getvalue())).size, (180, 256))
+        # Une présentation créée par Atlas contient l'aperçu d'un modèle vide : il ne doit pas être montré.
+        name, raw = F.build("cours.pptx", "## Plan\n- un")
+        self.assertIsNone(F.thumbnail(name, raw))
+
+    def test_sans_image_le_debut_du_contenu(self):
+        meta = self.files.upload("ventes.csv", b64(b"mois;ventes\njanvier;12\n"))
+        self.assertFalse(meta["thumb"])
+        self.assertTrue(meta["excerpt"].startswith("mois;ventes"))      # pas l'analyse ajoutée pour le modèle
+        self.assertIsNone(self.files.thumb(meta["id"]))
+
+    def test_miniature_impossible_sans_bloquer(self):
+        self.assertIsNone(F.thumbnail("abime.png", b"pas une image"))
+        self.assertIsNone(F.thumbnail("abime.pdf", b"%PDF-1.4 rien"))
+        for bad in ("../../etc", "", "0" * 16):
+            self.assertIsNone(self.files.thumb(bad))
+
+    def test_pdf_abime_explique(self):
+        with self.assertRaisesRegex(ValueError, "endommagé"):
+            self.files.upload("abime.pdf", b64(b"%PDF-1.4 rien"))
+
+    def test_un_fichier_joint_ne_remplace_pas_la_miniature(self):
+        self.assertNotEqual(F.safe_name(F.THUMB_NAME), F.THUMB_NAME)
+
+    def test_la_conversation_garde_les_fichiers(self):
+        memory = Memory(Path(self.tmp.name) / "m.sqlite3")
+        chat = memory.new_chat()
+        card = F.card(self.files.get(self.files.upload("note.txt", b64(b"Bonjour"))["id"]))
+        memory.add_exchange(chat, "Lis\n\n\U0001f4ce note.txt", "Fait", {}, [card])
+        memory.add_exchange(chat, "Merci", "De rien", {})
+        rows = memory.messages(chat)
+        self.assertEqual(rows[0]["metadata"]["files"][0]["excerpt"], "Bonjour")
+        self.assertNotIn("text", card)
+        self.assertEqual(rows[2]["metadata"], {})
+
+
+class Fenetre(unittest.TestCase):
+    def test_la_fenetre_laisse_passer_le_glisser_deposer(self):
+        conf = Path(__file__).resolve().parents[2] / "bureau" / "src-tauri" / "tauri.conf.json"
+        if not conf.is_file():
+            self.skipTest("sources de la fenêtre absentes de la version installée")
+        for window in json.loads(conf.read_text(encoding="utf-8"))["app"]["windows"]:
+            self.assertIs(window.get("dragDropEnabled"), False)
+
+
 if __name__ == "__main__":
     unittest.main()
 

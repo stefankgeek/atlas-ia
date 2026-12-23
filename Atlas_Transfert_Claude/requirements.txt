@@ -10,3 +10,5 @@ python-docx>=1.1,<2
 openpyxl>=3.1,<4
 python-pptx>=1.0,<2
 Pillow>=10,<13
+# Miniature de la première page des PDF joints (PDFium, licence BSD-3/Apache-2.0).
+pypdfium2>=4.30,<6

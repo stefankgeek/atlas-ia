@@ -130,11 +130,12 @@ Exemple: Un PC propose une solution, un autre la relit.
 ## joindre-fichier | Joindre un fichier ou une image
 reglages: attach-files
 montre: .attach-button
-questions: joindre un fichier ; envoyer un pdf ; envoyer une photo ; analyser un excel ; taille maximum d'un fichier
-mots: pièce jointe trombone pdf word excel powerpoint image photo capture
+questions: joindre un fichier ; envoyer un pdf ; envoyer une photo ; analyser un excel ; taille maximum d'un fichier ; glisser un fichier dans le chat ; coller une capture d'écran ; voir la miniature d'un fichier
+mots: pièce jointe trombone pdf word excel powerpoint image photo capture glisser déposer coller miniature vignette aperçu
 voir: images-vision mes-fichiers
-Le trombone ajoute des fichiers à ton message : PDF, Word, Excel, PowerPoint, code ou images.
-Comment: Appuie sur le trombone et choisis tes fichiers (25 Mo maximum chacun). | Écris ce que tu veux en faire. | Envoie.
+Glisse des fichiers sur la fenêtre d'Atlas : PDF, Word, Excel, PowerPoint, code ou images. Une miniature montre chacun d'eux.
+Pourquoi: Tu vérifies d'un coup d'œil que c'est le bon fichier, avant et après l'envoi. Les miniatures sont faites sur ton PC.
+Comment: Glisse tes fichiers n'importe où sur le chat, ou choisis-les avec le trombone (10 par message, 25 Mo maximum chacun). | Pour une capture d'écran, appuie sur Ctrl+V. | Clique sur une miniature pour l'agrandir, ou sur sa croix pour la retirer. | Écris ce que tu veux en faire, puis envoie.
 Exemple: Joins un tableau Excel et demande « Fais un graphique des ventes par mois ».
 Conseil: Pour les tableaux, Atlas calcule lui-même les sommes et les moyennes : elles sont exactes.
 

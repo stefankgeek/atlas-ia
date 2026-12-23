@@ -116,12 +116,14 @@ class Memory:
                 d = dict(row); d["metadata"] = json.loads(d["metadata"]); out.append(d)
             return out
 
-    def add_exchange(self, chat, user, answer, metadata):
+    def add_exchange(self, chat, user, answer, metadata, files=()):
+        """`files` : fichiers joints à la question, pour réafficher leurs miniatures."""
         with self.connect() as c:
             found = c.execute("SELECT title FROM chats WHERE id=?", (chat,)).fetchone()
             if not found:
                 raise ValueError("Conversation supprimée ou inexistante.")
-            c.execute("INSERT INTO messages(chat,role,content) VALUES(?,?,?)", (chat,"user",user))
+            c.execute("INSERT INTO messages(chat,role,content,metadata) VALUES(?,?,?,?)",
+                      (chat,"user",user,json.dumps({"files": list(files)} if files else {}, ensure_ascii=False)))
             c.execute("INSERT INTO messages(chat,role,content,metadata) VALUES(?,?,?,?)",
                       (chat,"assistant",answer,json.dumps(metadata, ensure_ascii=False)))
             title = user.splitlines()[0][:64] if found["title"] == "Nouvelle conversation" else found["title"]

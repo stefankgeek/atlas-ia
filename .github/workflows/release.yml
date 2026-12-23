@@ -67,6 +67,19 @@ jobs:
       - name: Un seul Atlas à la fois (vraie fenêtre, lancée deux fois)
         shell: pwsh
         run: ./outils/test_instance_unique.ps1
+      - name: Glisser des fichiers sur la vraie fenêtre (souris simulée)
+        shell: powershell
+        run: ./outils/test_glisser.ps1
+      - name: Photos du glisser-déposer
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: photos-glisser
+          path: dist/glisser-*.png
+          if-no-files-found: ignore
+      - name: Ne pas publier ces photos
+        shell: pwsh
+        run: Remove-Item dist/glisser-*.png -ErrorAction SilentlyContinue
       - name: Archive de mise à jour
         id: zip
         shell: pwsh
