@@ -483,3 +483,9 @@ v0.25.0-exp (Atlas voit les images), 23/12/2026 :
 - tests/test_install_all.py : accord unique, vision ignorée sans place ou mémoire, pas de nouveau téléchargement après suppression.
 - tests/test_vision.py : choix selon la carte, rien sans accord, disque plein, texte OCR, retour au modèle habituel.
 - NON vérifié : la RX 6800 XT (vitesse, Vulkan) et le modèle 8B.
+
+v0.26.0-exp (retenir une image), 23/12/2026 :
+- tests/test_vision.py : réponse sur image absente des souvenirs automatiques, de la mémoire de projet et d'ACEE ; messages de la personne gardés ;
+  texte retenu retrouvé par une question sans image, puis supprimé.
+- Exécuté (Chromium, vrai serveur, IA simulée) : bouton, correction du texte, enregistrement, affichage étroit.
+- NON vérifié : la qualité des réponses d'un vrai modèle à partir d'un texte retenu.

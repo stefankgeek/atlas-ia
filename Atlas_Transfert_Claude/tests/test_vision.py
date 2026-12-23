@@ -194,6 +194,42 @@ class ChatTests(ServerBase):
         self.assertEqual(self.calls[-1][0], "qwen3:14b")
         self.assertNotIn("images", self.calls[-1][1][-1])
 
+    def test_rien_de_l_image_n_est_retenu_sans_clic(self):
+        self.names.append(vision.MEDIUM)
+        project = self.post("/api/projects/create", {"name": "Factures"})["id"]
+        seen = []
+        with patch.object(self.state.evolutive, "observe", lambda c, q, a: seen.append((q, a))):
+            r = self.look(files=[self.join()])
+        self.assertTrue(r["metadata"]["image"])
+        self.assertEqual(seen, [("Que vois-tu ?", "")])
+        self.look()                                                        # question sans image : retenue comme avant
+        with self.state.memory.connect() as c:
+            c.execute("UPDATE messages SET content='Je suis client EDF' WHERE role='user' AND id=(SELECT min(id) FROM messages)")
+            c.execute("UPDATE messages SET content='Facture 85 euros' WHERE role='assistant' AND id=(SELECT min(id) FROM messages WHERE role='assistant')")
+            c.execute("UPDATE chats SET project=?", (project,))
+            last = c.execute("SELECT max(id) FROM messages").fetchone()[0]
+        told = []
+        with patch.object(self.state.engine, "chat", lambda m, messages, **k: told.append(messages[-1]["content"]) or '{"souvenirs": []}'):
+            self.state.personal.learn(self.state.engine, "qwen3:14b")
+            self.state.projects.refresh_memory(project, self.state.engine, "qwen3:14b")
+        self.assertEqual(len(told), 2)
+        for text in told:
+            self.assertIn("Je suis client EDF", text)
+            self.assertIn("Un rectangle rouge.", text)
+            self.assertNotIn("85 euros", text)
+        self.assertEqual(self.state.personal.settings()["learned_msg"], last)
+        self.assertTrue(vision.about_image("assistant", '{"vision": {"model": "x"}}'))      # conversation d'avant la 0.26.0
+        self.assertFalse(vision.about_image("user", '{"image": true}'))
+
+    def test_texte_retenu_puis_reutilise_sans_image(self):
+        nid = self.post("/api/notes/add", {"title": "Facture EDF", "text": "Vu sur une image : 85 euros, à payer le 10 janvier.", "kind": "image"})["id"]
+        ask = lambda: self.ask("Quand dois-je payer EDF ?", model="auto", skills_mode="off")
+        r = ask()
+        self.assertEqual([x["title"] for x in r["metadata"]["memory"]], ["Facture EDF"])
+        self.assertIn("10 janvier", json.dumps(self.calls[-1][1], ensure_ascii=False))
+        self.post("/api/notes/delete", {"id": nid})
+        self.assertEqual(ask()["metadata"]["memory"], [])
+
     def test_installation_seulement_avec_accord(self):
         with patch.object(self.state.engine, "pull") as pull, patch("atlas.model_catalog.disk_free", return_value=100):
             self.post("/api/vision/install", {}, 400)

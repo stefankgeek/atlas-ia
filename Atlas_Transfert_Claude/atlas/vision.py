@@ -6,6 +6,7 @@ dès qu'un modèle est chargé, et le conseil changerait sans arrêt.
 Sur une carte AMD ou Intel, Ollama passe par Vulkan : les modèles de vision de 8 milliards de paramètres ou plus peuvent y planter
 sur une grande image, pas ceux de 4 milliards ou moins (https://github.com/ggml-org/llama.cpp/issues/21750). Atlas y conseille donc le 4B.
 """
+import json
 import re
 
 from .resources import CATALOG
@@ -51,6 +52,18 @@ def pick(seeing, hw, cpu_only=False):
     """Modèle installé qui regarde l'image : le conseillé, sinon le plus léger (``seeing`` va du plus léger au plus lourd)."""
     best = recommend(hw, cpu_only)["name"]
     return best if best in seeing else seeing[0]
+
+
+def about_image(role, metadata):
+    """Réponse d'Atlas à un message avec image (v0.26.0) : une IA peut mal lire une image, donc rien n'en est retenu sans le clic
+    « Retenir cette image ». Les messages écrits par la personne ne sont jamais concernés."""
+    if role != "assistant":
+        return False
+    try:
+        meta = metadata if isinstance(metadata, dict) else json.loads(metadata or "{}")
+        return bool(meta.get("image") or meta.get("vision"))      # « vision » seul : conversations d'avant la 0.26.0
+    except (ValueError, AttributeError):
+        return False
 
 
 def answer_without_eyes(offer):

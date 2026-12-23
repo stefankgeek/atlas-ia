@@ -40,9 +40,9 @@ fenetre: personal-dialog
 reglages: personal-enabled personal-auto
 questions: que sait atlas sur moi ; atlas retient mes préférences ; empêcher atlas d'apprendre sur moi ; effacer mes souvenirs
 mots: souvenir préférence retenir oublier vie privée
-voir: ajouter-souvenir ajouter-note style-personnalise
+voir: ajouter-souvenir retenir-image ajouter-note style-personnalise
 Atlas retient de courtes phrases sur toi, d'une conversation à l'autre. Elles restent sur ton PC.
-Comment: « Utiliser ma mémoire personnelle » : Atlas s'en sert pour répondre. | « Apprendre automatiquement » : il en ajoute seul de temps en temps, quand le moteur est libre. | « Tout effacer » supprime tous les souvenirs.
+Comment: « Utiliser ma mémoire personnelle » : Atlas s'en sert pour répondre. | « Apprendre automatiquement » : il en ajoute seul de temps en temps, quand le moteur est libre. Ses réponses sur une image sont laissées de côté. | « Tout effacer » supprime tous les souvenirs.
 Exemple: Décoche « Apprendre automatiquement » si tu veux ajouter les souvenirs toi-même.
 Conseil: Atlas refuse de garder un mot de passe, une clé, un numéro de carte ou un IBAN.
 
