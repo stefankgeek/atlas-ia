@@ -346,7 +346,9 @@ function renderMessage(msg){
   }
   if(msg.role==="assistant"&&msg.metadata?.thinking)body.append(thinkingBox(msg.metadata.thinking,false));
   const txt=el("div","message-text"+(msg.role==="user"?"":" md"));
-  if(msg.role==="user")txt.textContent=msg.content;else renderText(txt,msg.content);
+  const joined=msg.role==="user"&&Array.isArray(msg.metadata?.files)?msg.metadata.files:[];
+  if(joined.length){const box=el("div","file-tiles"+(joined.length===1?" single":""));box.append(...joined.map(f=>fileTile(f)));body.append(box)}
+  if(msg.role==="user")txt.textContent=joined.length?stripAttach(msg.content):msg.content;else renderText(txt,msg.content);
   body.append(txt);
   if(msg.role==="user"&&msg.id&&!state.busy){
     const bar=el("div","user-actions");const c=button("Copier",()=>copyText(stripAttach(msg.content),c),"quiet");
@@ -501,20 +503,23 @@ function editUserMessage(msg,txt,bar){
   const box=el("div","edit-box");const ta=el("textarea");ta.value=stripAttach(msg.content);ta.rows=Math.min(12,ta.value.split("\n").length+1);ta.maxLength=10000;
   const ok=button("Envoyer",()=>{const v=ta.value.trim();if(v)resendFrom(msg,v)},"primary");const cancel=button("Annuler",()=>renderMessages(),"quiet");
   ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();ok.click()}else if(e.key==="Escape")cancel.click()});
-  const row=el("div","edit-actions");row.append(el("small","","Les réponses qui suivent seront remplacées."),cancel,ok);box.append(ta,row);
+  const row=el("div","edit-actions");row.append(el("small","","Les réponses qui suivent seront remplacées."+(msg.metadata?.files?.length?" Les fichiers joints ne sont pas renvoyés : glisse-les de nouveau si besoin.":"")),cancel,ok);box.append(ta,row);
   txt.replaceWith(box);bar.remove();ta.focus();
 }
 async function send(){
   if(state.busy)return;
   if(state.status?.evolution_active){showNotice("Atlas améliore actuellement son modèle neuronal. Attends la fin du cycle.");return}
   if(state.status?.studio_active){showNotice("Le Studio autonome utilise actuellement le moteur local.");return}
-  const message=$("prompt").value.trim();if(!message)return;
-  const files=state.attachments.map(f=>f.id);
+  const message=$("prompt").value.trim();
+  if(!message){if(state.attachments.length)showNotice("Écris ce que tu veux faire de "+(state.attachments.length>1?"ces fichiers":"ce fichier")+", puis envoie.");return}
+  if(state.attachments.some(f=>f.loading)){showNotice("Atlas lit encore tes fichiers : envoie ton message dans un instant.");return}
+  const files=state.attachments;state.attachments=[];renderAttachments();   // un fichier glissé pendant la réponse ira au message suivant
   $("prompt").value="";
-  const ok=await sendMessage(message,files,state.attachments.map(f=>f.name));
-  if(ok){state.attachments=[];renderAttachments()}else if(!$("prompt").value)$("prompt").value=message;
+  const ok=await sendMessage(message,files);
+  if(!ok){state.attachments=[...files,...state.attachments].slice(0,MAX_FILES);renderAttachments();if(!$("prompt").value)$("prompt").value=message}
 }
-async function sendMessage(message,files,names=[]){
+async function sendMessage(message,joined){
+  const files=joined.map(f=>f.id),names=joined.map(f=>f.name);
   if(state.busy)return false;
   if(state.status?.evolution_active){showNotice("Atlas améliore actuellement son modèle neuronal. Attends la fin du cycle.");return false}
   if(state.status?.studio_active){showNotice("Le Studio autonome utilise actuellement le moteur local.");return false}
@@ -529,7 +534,7 @@ async function sendMessage(message,files,names=[]){
   try{
     if(!state.chat)await newChat();
     const id=state.chat;const original=state.messages.slice();
-    state.messages.push({role:"user",content:message+(names.length?"\n\n📎 "+names.join(", "):"")});
+    state.messages.push({role:"user",content:message+(names.length?"\n\n📎 "+names.join(", "):""),metadata:{files:joined}});
     showNotice("");busy(true);
     try{
       const data=await api("/api/chat",{chat:id,message,files,online_files:online&&files.length>0,level:uncensored.level,model:$("model").value,persona:$("persona").value,agent:$("chat-agent").value,skills_mode:$("use-skills").checked?"auto":"off",web_mode:$("web-mode").value,use_memory:$("use-memory").checked,think:$("use-think").checked,connectors:$("use-connectors").checked,experts:$("use-experts").checked,num_ctx:Number($("num-ctx").value),num_predict:Number($("num-predict").value)});
@@ -2490,20 +2495,112 @@ loadStatus().catch(()=>{});setInterval(()=>{if(!$("ev8-dialog").open)loadStatus(
 
 // ----- v0.8.5 : fichiers joints et espace de travail -----
 state.attachments=[];
-function renderAttachments(){
-  const box=$("attach-list");box.replaceChildren();
-  for(const f of state.attachments){const chip=el("span","attach-chip",f.name+" · "+f.kind+" · "+(f.chars<1000?f.chars+" car.":Math.round(f.chars/1000)+" k car."));
-    const x=button("×",()=>{state.attachments=state.attachments.filter(a=>a.id!==f.id);renderAttachments()});x.title="Retirer";chip.append(x);box.append(chip)}
-}
-$("attach-files").addEventListener("change",async()=>{
-  const input=$("attach-files");const failures=[];
-  for(const f of [...input.files]){
-    try{if(state.attachments.length>=10)throw Error("10 fichiers maximum par message");if(f.size>25*1024*1024)throw Error("25 Mo maximum");
-      showNotice("Lecture de "+f.name+"…");state.attachments.push(await api("/api/files/upload",{name:f.name,data:await base64File(f)}))}
-    catch(e){failures.push(f.name+" : "+e.message)}
+const MAX_FILES=10,MAX_FILE_SIZE=25*1024*1024;
+function fileExt(name){const m=/\.([a-z0-9]{1,5})$/i.exec(name||"");return m?m[1].toUpperCase():"?"}
+function fileSize(n){return n>=1048576?(n/1048576).toFixed(1).replace(".",",")+" Mo":Math.max(1,Math.round((n||0)/1024))+" Ko"}
+function fileDetails(f){return [f.kind||fileExt(f.name),f.size?fileSize(f.size):"",f.chars&&f.kind!=="Image"?(f.chars<1000?f.chars+" car.":Math.round(f.chars/1000)+" k car."):""].filter(Boolean).join(" · ")}
+const thumbs=new Map();
+function thumbImage(id){
+  // Lue avec le jeton de la fenêtre, comme le reste : une simple adresse d'image serait refusée. Gardée tant qu'Atlas est ouvert.
+  if(!thumbs.has(id)){
+    if(thumbs.size>=60)thumbs.delete(thumbs.keys().next().value);
+    thumbs.set(id,fetch("/api/files/thumb?id="+encodeURIComponent(id),{headers:{"X-Local-Token":token}}).then(async r=>{if(!r.ok)throw Error("absente");return "data:image/webp;base64,"+await base64File(await r.blob())}).catch(e=>{thumbs.delete(id);throw e}));
   }
-  input.value="";renderAttachments();showNotice(failures.join(" | "));
-});
+  return thumbs.get(id);
+}
+function filePicture(f){
+  // Miniature : image réelle, sinon début du contenu en petite page, sinon type du fichier (v0.24.0).
+  const page=()=>{
+    const text=String(f.excerpt||"").trim();
+    if(!text)return el("span","thumb-type",f.loading?"":fileExt(f.name));
+    if(/^(CSV|TSV|Excel)$/.test(f.kind)){
+      const lines=text.split("\n").filter(l=>l.trim()&&!l.startsWith("## ")).slice(0,9);
+      const sep=f.kind==="TSV"?"\t":f.kind==="Excel"||(lines[0]||"").includes(";")?";":(lines[0]||"").includes("\t")?"\t":",";
+      const table=el("table","thumb-page thumb-table");
+      for(const l of lines){const tr=el("tr");for(const c of l.split(sep).slice(0,5))tr.append(el("td","",c.replace(/^"|"$/g,"")));table.append(tr)}
+      return table;
+    }
+    return el("span","thumb-page",text);
+  };
+  if(!f.local&&!(f.thumb&&f.id))return page();
+  const img=el("img","thumb-image"+(f.kind==="Image"||f.local?"":" thumb-doc"));img.alt="";img.draggable=false;
+  const missing=()=>img.replaceWith(page());img.addEventListener("error",missing,{once:true});
+  if(f.local)img.src=f.local;else thumbImage(f.id).then(src=>{img.src=src},missing);
+  return img;
+}
+function fileTile(f,remove){
+  const tile=el("div","file-tile"+(f.loading?" loading":""));
+  const open=button("",()=>openPreview(f),"file-open");open.title=f.loading?"Lecture en cours…":"Agrandir l'aperçu de "+f.name;open.disabled=!!f.loading;
+  const pic=el("span","file-picture");pic.append(filePicture(f));
+  if(f.kind!=="Image"&&!f.local)pic.append(el("span","file-badge",fileExt(f.name)));
+  open.append(pic,el("span","file-name",f.name),el("small","",f.loading?"Lecture…":fileDetails(f)));tile.append(open);
+  if(remove){const x=button("×",remove,"file-remove");x.title="Retirer";x.setAttribute("aria-label","Retirer "+f.name);tile.append(x)}
+  return tile;
+}
+function openPreview(f){
+  $("preview-title").textContent=f.name;$("preview-sub").textContent=fileDetails(f)+(f.kind==="PDF"&&f.thumb?" · première page":!f.thumb&&f.excerpt?" · début du contenu":"");
+  $("preview-body").replaceChildren(filePicture(f));$("preview-dialog").showModal();
+}
+$("preview-dialog").addEventListener("click",e=>{if(e.target===$("preview-dialog"))$("preview-dialog").close()});
+function renderAttachments(){
+  $("attach-list").replaceChildren(...state.attachments.map(f=>fileTile(f,()=>{state.attachments=state.attachments.filter(a=>a!==f);renderAttachments()})));
+}
+async function attachFiles(files){
+  // Trombone, glisser-déposer et coller passent tous par ici.
+  const failures=[],queue=[];
+  for(const f of files){
+    if(state.attachments.length>=MAX_FILES){failures.push(f.name+" : 10 fichiers maximum par message");continue}
+    if(f.size>MAX_FILE_SIZE){failures.push(f.name+" : 25 Mo maximum");continue}
+    const item={name:f.name,size:f.size,loading:true};state.attachments.push(item);queue.push([f,item]);
+  }
+  renderAttachments();showNotice(failures.join(" | "));
+  for(const [f,item] of queue){
+    if(!state.attachments.includes(item))continue;   // retiré avant d'être lu
+    try{
+      const data=await base64File(f);
+      // L'image s'affiche tout de suite, sans attendre la lecture de son texte.
+      if(/^image\/(png|jpeg|gif|webp|bmp)$/.test(f.type)){item.local="data:"+f.type+";base64,"+data;renderAttachments()}
+      const saved=await api("/api/files/upload",{name:f.name,data});
+      if(saved.thumb)delete item.local;
+      Object.assign(item,saved,{loading:false});
+    }catch(e){const why=e.message||"lecture impossible";failures.push(why.startsWith(f.name)?why:f.name+" : "+why);state.attachments=state.attachments.filter(a=>a!==item)}
+    renderAttachments();
+  }
+  if(failures.length)showNotice(failures.join(" | "));
+}
+$("attach-files").addEventListener("change",()=>{const input=$("attach-files");const files=[...input.files];input.value="";attachFiles(files)});
+
+// ----- v0.24.0 : glisser-déposer et coller des fichiers -----
+(()=>{
+  let timer=null;
+  const hide=()=>{clearTimeout(timer);$("drop-zone").classList.add("hidden")};
+  const hasFiles=e=>[...(e.dataTransfer?.types||[])].includes("Files");
+  // Un champ « Choisir un fichier » reçoit lui-même ce qu'on dépose dessus.
+  const ownField=e=>e.target instanceof Element&&e.target.closest('input[type="file"]');
+  const inDialog=()=>document.querySelector("dialog[open]");
+  document.addEventListener("dragover",e=>{
+    if(!hasFiles(e)||ownField(e))return;
+    e.preventDefault();       // sans cela, la fenêtre quitterait Atlas pour ouvrir le fichier
+    if(inDialog()){e.dataTransfer.dropEffect="none";return}
+    e.dataTransfer.dropEffect="copy";$("drop-zone").classList.remove("hidden");clearTimeout(timer);timer=setTimeout(hide,900);
+  });
+  document.addEventListener("dragleave",e=>{if(!e.relatedTarget)hide()});
+  document.addEventListener("drop",e=>{
+    hide();if(!hasFiles(e)||ownField(e))return;
+    e.preventDefault();if(inDialog())return;
+    const files=[];let folders=0;
+    for(const i of e.dataTransfer.items){if(i.kind!=="file")continue;if(i.webkitGetAsEntry?.()?.isDirectory){folders++;continue}const f=i.getAsFile();if(f)files.push(f)}
+    $("prompt").focus();
+    const reading=attachFiles(files);
+    if(folders)reading.then(()=>showNotice([$("warning").textContent,"Un dossier ne peut pas être joint : ouvre-le et glisse ses fichiers."].filter(Boolean).join(" | ")));
+  });
+  document.addEventListener("paste",e=>{
+    const data=e.clipboardData;if(!data?.files.length||inDialog())return;
+    if([...data.types].includes("text/plain"))return;     // Word et Excel copient aussi une image : le texte passe d'abord
+    e.preventDefault();const time=new Date().toLocaleTimeString("fr-FR").replace(/:/g,"-");
+    attachFiles([...data.files].map(f=>f.name==="image.png"?new File([f],"capture "+time+".png",{type:f.type}):f));
+  });
+})();
 async function loadWorkspace(){
   const pid=currentProject();const r=await api("/api/files"+(pid?"?project="+pid:""));$("workspace-path").textContent="Dossier : "+r.workspace;
   const list=$("workspace-list");list.replaceChildren();

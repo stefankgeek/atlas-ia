@@ -6,6 +6,20 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.24.0 : glisser des fichiers, avec miniatures
+
+Avant, seul le trombone marchait et un fichier joint n'affichait que son nom.
+
+- **Glisser-déposer** : dépose jusqu'à 10 fichiers n'importe où sur le chat. **Ctrl+V** colle une capture d'écran.
+- **Miniatures** avant l'envoi, puis dans la conversation : l'image elle-même, la première page d'un PDF, l'aperçu enregistré dans un PowerPoint
+  ou un document LibreOffice, sinon le début du texte ou du tableau. Un clic agrandit. Tout est calculé sur le PC.
+- **Fichiers glissés pendant une réponse** : ils restent en attente pour le message suivant.
+- **Après la mise à jour**, ferme puis rouvre Atlas une fois : le glisser-déposer demande la nouvelle fenêtre `Atlas-IA.exe`.
+- Les messages envoyés avant cette version gardent seulement le nom de leurs fichiers.
+
+Nouveau module : `pypdfium2` (moteur PDF de Chrome, licences BSD-3 et Apache 2.0), installé avec la mise à jour. Code : `atlas/files.py`, `atlas/static/app.js`.
+Mode d'emploi : fiche « Joindre un fichier ou une image ».
+
 ## Nouveau v0.23.0 : désinstallation complète
 
 Avant, désinstaller Atlas posait une seule question et laissait Ollama, Docker, WSL, Python, les modèles et le cache de la fenêtre.

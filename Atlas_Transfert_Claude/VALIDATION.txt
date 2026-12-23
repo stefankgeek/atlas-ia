@@ -464,3 +464,11 @@ v0.23.0-exp (désinstallation complète et reprise des données), 22/12/2026
  - Fenêtre de désinstallation : trois écrans affichés et relus sous Linux, puis photographiés sous Windows.
  - .github/workflows/desinstallation.yml : essai réel sous Windows, réussi le 23/12/2026 : plan refusé, export, réinstallation, reprise, modèle étranger protégé, puis Atlas, données, Ollama 0.40.25 et Python retirés.
  - NON vérifié : retrait réel de Docker Desktop (simulé seulement, absent des Windows de GitHub) et de WSL 2 (demandé dans l'essai, résultat non contrôlé), et désinstallation sur le PC Windows de l'auteur.
+
+v0.24.0-exp (glisser-déposer et miniatures), 23/12/2026 :
+- tests/test_files.py : image réduite et remise dans le bon sens, transparence, première page de PDF, aperçu LibreOffice, début du contenu,
+  fichier abîmé sans blocage, fichiers gardés avec la conversation.
+- Exécuté (Chromium, Linux, vrai serveur d'Atlas) : dépôt réel de 6 fichiers, dossier et PDF abîmé refusés, Ctrl+V, retrait, agrandissement,
+  envoi en échec puis réussi, miniatures toujours là après réouverture, dépôt ignoré quand une fenêtre est ouverte, largeur mobile.
+- CI Windows, outils/test_glisser.ps1 : une image et un PDF glissés à la souris sur la vraie fenêtre Atlas-IA.exe y arrivent avec leur miniature (réussi le 23/12/2026).
+- NON vérifié : le glisser depuis l'Explorateur sur le PC réel.

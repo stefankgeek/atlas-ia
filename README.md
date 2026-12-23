@@ -120,7 +120,7 @@ Tu écris en bas de l'écran. Entrée envoie, Maj+Entrée va à la ligne, Échap
 | [Niveau](docs/MANUEL.md#non-censure) | Normal, Non censuré ou Extrême. Les deux derniers utilisent un modèle local sans refus, adapté à ton PC et téléchargé avec ton accord. Retour à Normal à chaque ouverture. |
 | [Connecteurs](docs/MANUEL.md#connecteurs-chat) | Laisse l'IA utiliser les outils que tu as branchés. |
 | [Experts réseau](docs/MANUEL.md#experts-reseau) | Demande l'avis des autres PC que tu as inscrits. |
-| [Joindre un fichier](docs/MANUEL.md#joindre-fichier) | PDF, Word, Excel, PowerPoint, code ou images, 25 Mo maximum chacun. Les totaux des tableaux sont calculés par Atlas. |
+| [Joindre un fichier](docs/MANUEL.md#joindre-fichier) | Glisse un PDF, un Word, un Excel, un PowerPoint, du code ou une image sur le chat, ou colle une capture : une miniature s'affiche. 25 Mo maximum chacun. Les totaux des tableaux sont calculés par Atlas. |
 | [Images](docs/MANUEL.md#images-vision) | Un modèle « Vision » installé lit photos et captures d'écran. |
 | [Dictée](docs/MANUEL.md#dicter) | Ta parole transcrite sur ton PC. S'installe en option. |
 | [Belles voix](docs/MANUEL.md#belles-voix) | « Lire » lit une réponse avec les voix de Windows, ou une voix plus naturelle à installer : Kokoro (0,4 Go, sur le processeur) ou Qwen3-TTS (2,3 Go, sur la carte graphique). |

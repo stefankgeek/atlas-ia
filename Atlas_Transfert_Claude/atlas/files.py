@@ -21,6 +21,7 @@ import os
 import re
 import secrets
 import shutil
+import threading
 import time
 import zipfile
 from html.parser import HTMLParser
@@ -112,8 +113,12 @@ def extract(name, raw):
     ext = Path(name).suffix.lower()
     if ext == ".pdf":
         from pypdf import PdfReader
-        reader = PdfReader(io.BytesIO(raw))
-        pages = [f"[Page {i + 1}]\n{(p.extract_text() or '').strip()}" for i, p in enumerate(reader.pages[:300])]
+        from pypdf.errors import PyPdfError
+        try:
+            reader = PdfReader(io.BytesIO(raw))
+            pages = [f"[Page {i + 1}]\n{(p.extract_text() or '').strip()}" for i, p in enumerate(reader.pages[:300])]
+        except PyPdfError as exc:
+            raise ValueError(f"{name} : PDF endommagé ou protégé par un mot de passe.") from exc
         text = "\n\n".join(pages)
         if not text.replace("[Page", "").strip(" \n0123456789]"):
             text += "\n(PDF sans texte extractible : probablement scanné. Atlas ne fait pas encore d'OCR.)"
@@ -371,6 +376,78 @@ def image_for_model(raw, side=1568):
     return base64.b64encode(buf.getvalue()).decode()
 
 
+# ---------------------------------------------------------------------------- miniatures (v0.24.0)
+THUMB_NAME = ".miniature.webp"   # safe_name() retire le point initial : aucun fichier joint ne peut porter ce nom
+THUMB_SIDE = 1400                # sert à la vignette et à l'aperçu agrandi
+EXCERPT = 700
+_PDFIUM = threading.Lock()       # PDFium n'accepte qu'un appel à la fois
+
+
+def _pdf_first_page(raw):
+    import pypdfium2
+    with _PDFIUM:
+        pdf = pypdfium2.PdfDocument(raw)
+        try:
+            page = pdf[0]
+            return page.render(scale=min(4, THUMB_SIDE / max(1, *page.get_size()))).to_pil().copy()
+        finally:
+            pdf.close()
+
+
+def _embedded_preview(ext, raw):
+    """Aperçu enregistré dans le document par PowerPoint ou LibreOffice, s'il existe."""
+    from PIL import Image
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        name = next((n for n in z.namelist() if re.fullmatch(r"docProps/thumbnail\.(jpe?g|png)|Thumbnails/thumbnail\.png", n)), None)
+        if not name or z.getinfo(name).file_size > 5 * 1024 * 1024:
+            return None
+        data = z.read(name)
+    if ext == ".pptx":
+        # python-pptx recopie l'aperçu de son modèle vide : il ne montre pas la vraie présentation.
+        import pptx
+        with zipfile.ZipFile(Path(pptx.__file__).parent / "templates" / "default.pptx") as z:
+            if name in z.namelist() and z.read(name) == data:
+                return None
+    return Image.open(io.BytesIO(data), formats=["JPEG", "PNG"])
+
+
+def thumbnail(name, raw):
+    """Miniature WebP d'une image, de la première page d'un PDF ou d'un document qui contient son aperçu ; sinon None."""
+    from PIL import Image, ImageOps
+    ext = Path(name).suffix.lower()
+    try:
+        if ext in IMAGE_EXT:
+            img = Image.open(io.BytesIO(raw))
+            img.draft("RGB", (THUMB_SIDE, THUMB_SIDE))      # JPEG : décodage réduit, bien plus rapide
+            img = ImageOps.exif_transpose(img)              # photo de téléphone : dans le bon sens
+        elif ext == ".pdf":
+            img = _pdf_first_page(raw)
+        elif ext in (".pptx", ".odt", ".ods", ".odp"):
+            img = _embedded_preview(ext, raw)
+        else:
+            return None
+        if img is None:
+            return None
+        img = img.convert("RGBA" if "A" in img.getbands() or "transparency" in img.info else "RGB")
+        img.thumbnail((THUMB_SIDE, THUMB_SIDE))
+        buf = io.BytesIO()
+        img.save(buf, "WEBP", quality=82)
+        return buf.getvalue()
+    except Exception:       # une miniature impossible ne doit jamais empêcher de joindre le fichier
+        return None
+
+
+def excerpt(kind, text):
+    """Début du contenu, affiché en petite page quand le fichier n'a pas d'image."""
+    if kind == "Image":
+        return ""
+    if kind == "PDF":
+        text = re.sub(r"\[Page \d+\]\n?", "", text)
+    elif kind == "Archive ZIP":
+        text = text.partition("\n")[2]
+    return text.strip()[:EXCERPT]
+
+
 # ---------------------------------------------------------------------------- stockage
 def workspace():
     custom = os.getenv("ATLAS_WORKSPACE")
@@ -399,6 +476,7 @@ class Files:
             raise ValueError(f"{name} : module manquant ({exc.name}). Ouvre Vérifier & réparer.") from exc
         except (zipfile.BadZipFile, KeyError, OSError) as exc:
             raise ValueError(f"{name} : fichier endommagé ou protégé ({exc}).") from exc
+        begin = excerpt(kind, text)
         # v0.9.6 : tableaux (CSV, TSV, Excel) : résumé exact calculé par Atlas, placé en tête.
         from .analysis import file_profile
         summary = file_profile(name, raw)
@@ -409,7 +487,10 @@ class Files:
         folder = self.dir / fid
         folder.mkdir()
         (folder / name).write_bytes(raw)
-        meta = {"id": fid, "name": name, "kind": kind, "size": len(raw), "chars": len(text),
+        thumb = thumbnail(name, raw)
+        if thumb:
+            (folder / THUMB_NAME).write_bytes(thumb)
+        meta = {"id": fid, "name": name, "kind": kind, "thumb": bool(thumb), "excerpt": begin, "size": len(raw), "chars": len(text),
                 "sha256": hashlib.sha256(raw).hexdigest(), "time": time.time()}
         (folder / "texte.txt").write_text(text[:MAX_TEXT], encoding="utf-8")
         (folder / "meta.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
@@ -425,6 +506,15 @@ class Files:
         except OSError as exc:
             raise ValueError("Fichier joint introuvable (supprimé ?).") from exc
         return meta
+
+    def thumb(self, fid):
+        """Miniature WebP d'un fichier joint, ou None."""
+        if not re.fullmatch(r"[0-9a-f]{16}", str(fid)):
+            return None
+        try:
+            return (self.dir / fid / THUMB_NAME).read_bytes()
+        except OSError:
+            return None
 
     def image(self, fid):
         """Base64 de l'image jointe, prête pour un modèle qui voit, ou None si ce n'est pas une image."""
@@ -474,6 +564,11 @@ class Files:
         if not target.is_file():
             raise ValueError("Fichier absent de l'espace de travail.")
         return self.upload(target.name, base64.b64encode(target.read_bytes()).decode())
+
+
+def card(meta):
+    """Ce que la conversation garde d'un fichier joint pour réafficher sa miniature."""
+    return {k: meta[k] for k in ("id", "name", "kind", "size", "thumb", "excerpt") if k in meta}
 
 
 def context_block(files, budget):

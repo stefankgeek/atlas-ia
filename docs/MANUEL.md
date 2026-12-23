@@ -583,13 +583,16 @@ Voir aussi : [Relier un autre PC](#inscrire-machine)
 <a name="joindre-fichier"></a>
 ### Joindre un fichier ou une image
 
-Le trombone ajoute des fichiers à ton message : PDF, Word, Excel, PowerPoint, code ou images.
+Glisse des fichiers sur la fenêtre d'Atlas : PDF, Word, Excel, PowerPoint, code ou images. Une miniature montre chacun d'eux.
+
+**Pourquoi ?** Tu vérifies d'un coup d'œil que c'est le bon fichier, avant et après l'envoi. Les miniatures sont faites sur ton PC.
 
 **Comment faire**
 
-- Appuie sur le trombone et choisis tes fichiers (25 Mo maximum chacun).
-- Écris ce que tu veux en faire.
-- Envoie.
+- Glisse tes fichiers n'importe où sur le chat, ou choisis-les avec le trombone (10 par message, 25 Mo maximum chacun).
+- Pour une capture d'écran, appuie sur Ctrl+V.
+- Clique sur une miniature pour l'agrandir, ou sur sa croix pour la retirer.
+- Écris ce que tu veux en faire, puis envoie.
 
 **Exemple** : Joins un tableau Excel et demande « Fais un graphique des ventes par mois ».
 

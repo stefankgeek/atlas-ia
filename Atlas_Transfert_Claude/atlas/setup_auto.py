@@ -35,7 +35,7 @@ TORCH_INDEX = {"cuda": "https://download.pytorch.org/whl/cu128", "cpu": "https:/
 # Modules Python que l'installation de base doit fournir (nom d'import -> rôle).
 LIBS = {"ddgs": "recherche web", "pypdf": "lecture PDF", "psutil": "Guardian (mesures matérielles)",
         "cryptography": "certificats des nœuds", "docx": "documents Word", "openpyxl": "classeurs Excel",
-        "pptx": "présentations PowerPoint", "PIL": "images"}
+        "pptx": "présentations PowerPoint", "PIL": "images", "pypdfium2": "miniatures des PDF"}
 # Veille de départ, uniquement si aucun thème n'a encore été choisi : documentation publique.
 LEARNING_START = {"enabled": True,
                   "topics": ["Bibliothèque standard Python", "Référence JavaScript MDN", "apprentissage automatique"],

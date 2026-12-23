@@ -36,7 +36,7 @@ from .skill_select import Selector, context_block
 from .skill_evolution import Evolver
 from .evolutive.controller import Evolutive
 from .setup_auto import Setup
-from .files import Files
+from .files import Files, card
 from .projects import Projects
 from .online import Online, is_online, local_only
 from .installed import Installed
@@ -380,6 +380,11 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(self.state.cluster.list())
             elif path == "/api/cluster/health":
                 self.json(self.state.cluster.health())
+            elif path == "/api/files/thumb":
+                # Miniature d'un fichier joint (v0.24.0) ; l'identifiant aléatoire vient de la conversation.
+                image=self.state.files.thumb((query.get("id") or [""])[0])
+                if image:self.send_data(200,image,"image/webp")
+                else:self.json({"error":"Pas de miniature pour ce fichier."},404)
             elif path == "/api/files":
                 pid=query.get("project",[""])[0]
                 folder=self.state.projects.folder(self.state.projects.get(int(pid))) if pid else None
@@ -866,6 +871,7 @@ class Handler(BaseHTTPRequestHandler):
                     if not isinstance(ids,list) or len(ids)>10:raise ValueError("10 fichiers joints maximum.")
                     files=[self.state.files.get(str(i)) for i in ids]
                     # v0.9.4 : images jointes, montrées à un modèle qui voit.
+                    cards=[card(f) for f in files]
                     images=[b for b in (self.state.files.image(f["id"]) for f in files if f.get("kind")=="Image") if b]
                     shown=user+("\n\n📎 "+", ".join(f["name"] for f in files) if files else "")
                     num_ctx = int(data.get("num_ctx",0))
@@ -978,7 +984,7 @@ class Handler(BaseHTTPRequestHandler):
                             answer+=f"\n\n— Vérification ACEE (sans LLM, confiance {note['confiance']:.0%}) : {note['texte']}"
                     except Exception as exc:
                         print("ACEE (hybride) :",repr(exc),file=sys.stderr)
-                    m.add_exchange(cid,shown,answer,meta)
+                    m.add_exchange(cid,shown,answer,meta,cards)
                     self.state.activity.say("question",f"Réponse envoyée en {time.monotonic()-asked:.0f} s"+(" (arrêtée par toi)." if meta.get("metrics",{}).get("cancelled") else "."),repeat=0)
                     if pid and self.state.projects.memory_due(pid):
                         threading.Thread(target=self.state.refresh_project_memory,args=(pid,model),daemon=True).start()

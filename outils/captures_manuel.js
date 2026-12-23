@@ -11,6 +11,18 @@ dialog[open]{position:absolute!important;margin:20px auto!important;max-height:n
   // Écrans qui n'existent qu'avec un projet ouvert ou un aperçu affiché.
   const PREPARE={"projet-fichiers":()=>openProject(state.projects?.[0]?.id||1),"projet-memoire":()=>openProject(state.projects?.[0]?.id||1),
     "apercu-artefact":()=>openArtifact({kind:"html",title:"Ma page",content:"<h1>Bonjour</h1><p>Ma première page créée avec Atlas.</p>"})};
+  // Fichiers d'exemple, joints comme si on les avait glissés.
+  PREPARE["joindre-fichier"]=async()=>{
+    const c=document.createElement("canvas");c.width=800;c.height=600;const g=c.getContext("2d");
+    const sky=g.createLinearGradient(0,0,0,600);sky.addColorStop(0,"#79b8d8");sky.addColorStop(1,"#f6d9b0");g.fillStyle=sky;g.fillRect(0,0,800,600);
+    g.fillStyle="#fff3c4";g.beginPath();g.arc(590,170,60,0,7);g.fill();
+    for(const [color,y,points] of [["#5d8a8f",0,[[0,420],[210,220],[380,400],[560,260],[800,430]]],["#2f5d57",0,[[0,500],[260,380],[520,500],[800,400]]]]){g.fillStyle=color;g.beginPath();g.moveTo(0,600);points.forEach(p=>g.lineTo(...p));g.lineTo(800,600);g.fill()}
+    const photo=new File([await new Promise(r=>c.toBlob(r,"image/jpeg"))],"vacances.jpg",{type:"image/jpeg"});
+    const lines=["Facture","","Atelier Dupont","Peinture du salon : 480 euros","Fournitures : 95 euros","","Total : 575 euros"];
+    const text="BT /F 26 Tf 60 740 Td 34 TL "+lines.map(l=>"("+l+") Tj T*").join(" ")+" ET";
+    const pdf="%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents 4 0 R/Resources<</Font<</F<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>>>>>>>endobj\n4 0 obj<</Length "+text.length+">>stream\n"+text+"\nendstream endobj\ntrailer<</Root 1 0 R/Size 5>>\nstartxref\n0\n%%EOF";
+    await attachFiles([photo,new File([pdf],"facture.pdf"),new File(["Mois;Ventes;Achats\nJanvier;1200;800\nFévrier;1350;760\nMars;1580;910\nAvril;1490;870\n"],"ventes.csv")]);
+  };
   const queue=JSON.parse(fs.readFileSync(list,"utf8"));
   const worker=async()=>{
   const page=await browser.newPage({viewport:{width:1180,height:900},deviceScaleFactor:1.6,bypassCSP:true,locale:"fr-FR"});
