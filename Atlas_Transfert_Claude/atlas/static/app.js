@@ -550,12 +550,12 @@ async function sendMessage(message,joined){
   }catch(e){popError(e)}
   return sent;
 }
-function modelList(models,online=[]){
-  const select=$("model");const key=JSON.stringify([models,online]);
+function modelList(models,online=[],preferred=""){
+  const select=$("model");const key=JSON.stringify([models,online,preferred]);
   if(select.dataset.key===key)return;
   select.dataset.key=key;
   const old=select.value;select.replaceChildren();
-  if(models.length){select.append(new Option("Automatique (matériel)","auto"));for(const m of models)select.append(new Option(m,m))}
+  if(models.length){select.append(new Option(models.includes(preferred)?"Par défaut ("+preferred+")":"Automatique (matériel)","auto"));for(const m of models)select.append(new Option(m,m))}
   else select.append(new Option("Aucun modèle local",""));
   if(online.length){const g=el("optgroup");g.label="En ligne";for(const m of online)g.append(new Option(m.label+(m.provider?" · "+m.provider:""),m.name));select.append(g)}
   // Une IA en ligne disparue du menu laisse la place au modèle local, jamais à une autre IA en ligne.
@@ -572,7 +572,7 @@ async function refreshStatus(){
     $("engine-indicator").classList.toggle("off",!s.connected);
     $("engine-message").textContent=s.message;
     $("start-engine").disabled=s.connected;
-    if(!state.busy)modelList(s.models.filter(m=>!m.startsWith("huihui_ai/qwen3-abliterated:")),s.online_models);
+    if(!state.busy)modelList(s.models.filter(m=>!m.startsWith("huihui_ai/qwen3-abliterated:")),s.online_models,s.default_model);
     uncensoredView(s);useWhenReady(s);refreshVisionCards(s);
     const gpu=[...s.hardware.gpu,...(s.hardware.gpu_other||[])].map(g=>g.name+" · "+g.vram+" Go VRAM").join(" / ");
     $("hardware").textContent=(s.hardware.cpu||"CPU")+" · "+(s.hardware.cores||"?")+" cœurs logiques · "+(s.hardware.ram?s.hardware.ram+" Go RAM ("+s.hardware.ram_free+" Go disponibles)":"RAM non détectée")+" · "+(gpu||"aucune carte graphique dédiée détectée");
@@ -885,6 +885,9 @@ async function onlineSave(path,data){
 }
 // v0.12.0 : bulles « i ». Le texte s'ouvre sous l'élément, au clic, à la souris comme au doigt.
 const INFOS={
+  theme:"Choisis si Atlas s'affiche sur fond clair ou sombre. « Comme Windows » suit le réglage de ton PC, même s'il change le soir.",
+  modeexpert:"Atlas range ses outils avancés pour garder un écran simple. Coche cette case pour les voir tout le temps. Décochée, ils restent à un clic : « Plus d'outils » dans le menu, « Plus d'options » sous la zone de texte et « Réglages avancés » dans les fenêtres. Aucune fonction n'est retirée.",
+  comparer:"Atlas pose la même question à deux IA installées, l'une après l'autre, et affiche les deux réponses avec leur vitesse. La seconde attend que la première soit sortie de la mémoire. Rien n'est ajouté à tes conversations.",
   toutinstaller:"Un seul accord prépare ton PC : Atlas télécharge et installe chaque logiciel coché, l'un après l'autre, y compris l'IA qui regarde les images. S'il manque de la place ou de la mémoire, elle est ignorée et la liste dit pourquoi. Sans winget, il prend l'installateur officiel et vérifie sa signature. Restent à toi : la fenêtre d'autorisation de Windows (WSL et Docker) et le contrat de Docker à son premier lancement. Chaque « i » de la liste ouvre la fiche du logiciel.",
   activite:"Chaque ligne donne l'heure, le type et ce qui se passe : modèle chargé ou retiré de la mémoire, mémoire du PC et de la carte graphique, question traitée, souvenir enregistré, apprentissage, téléchargement, erreur. Le texte de tes conversations et de tes souvenirs n'y est jamais écrit, et les clés sont masquées. Remonte dans la liste pour arrêter le défilement.",
   fenetrenoire:"C'est la même liste, dans une fenêtre à part. Tu peux la fermer à tout moment : Atlas continue de marcher. Décoche la case si tu ne veux plus la voir au démarrage.",
@@ -1850,7 +1853,7 @@ async function reloadInstalled(){
     $("installed-progress").classList.toggle("hidden",!busy&&!/^Échec/.test(d.download.text));$("installed-bar").value=d.download.progress;downloadActions("installed-actions",d.download);
     $("installed-text").textContent=downloadText(d.download)+(busy&&wantedModel.name?" · "+wantedModel.name+" servira dans le chat dès la fin.":"");
     drawSecond(d.second);
-    const stamp=JSON.stringify([d.ready,d.models,d.available,busy,chosen,testingModel]);if($("installed-list").dataset.stamp===stamp)return;$("installed-list").dataset.stamp=stamp;
+    const stamp=JSON.stringify([d.ready,d.models,d.available,busy,chosen,testingModel,d.default,modelWork]);if($("installed-list").dataset.stamp===stamp)return;$("installed-list").dataset.stamp=stamp;
     const list=$("installed-list"),more=$("installed-more");list.replaceChildren();more.replaceChildren();
     if(!d.ready)list.append(el("p","hint",d.models.length?"Ollama est arrêté : ses IA ne sont pas affichées.":"Le moteur est arrêté : Atlas ne peut pas lire tes IA."),button("Démarrer le moteur",async()=>{try{await api("/api/engine/start",{});setTimeout(reloadInstalled,1500)}catch(e){dialogError(e)}},"primary"));
     else if(!d.models.length)list.append(el("p","hint","Aucune IA installée. Choisis-en une ci-dessous."));
@@ -1858,6 +1861,7 @@ async function reloadInstalled(){
       const row=el("div","note-item installed-row"),text=el("div"),tags=el("div","installed-tags");
       text.append(el("strong","",m.name),el("small","",m.label+" · "+goText(m.gb)));
       if(m.name===chosen)tags.append(el("span","pill","Choisie dans le chat"));
+      if(m.name===d.default)tags.append(el("span","pill","Par défaut"));
       if(m.second)tags.append(secondTag());
       if(m.loaded)tags.append(el("span","pill loaded","En mémoire · "+m.loaded.split(" (")[0]));
       if(m.test)tags.append(el("span","pill "+(m.test.ok?"tested":"warn"),m.test.ok?"Essai réussi"+(m.test.speed?" · "+m.test.speed.toLocaleString("fr-FR")+" tokens/s":""):"Ne répond pas"));
@@ -1868,8 +1872,11 @@ async function reloadInstalled(){
       row.append(text);
       if(m.uncensored)row.append(button("Utiliser",()=>{$("installed-dialog").close();useFree(m.name).catch(dialogError)}));
       else if(m.chat)row.append(button("Utiliser",()=>{useModel(m.name);$("installed-dialog").close()}));
-      const t=button(testingModel===m.name?"Essai en cours…":"Tester",()=>testModel(m.name));t.disabled=busy||!!testingModel;t.title="Poser une question à "+m.name+" pour vérifier qu'elle répond";
+      const t=button(testingModel===m.name?"Essai en cours…":"Tester",()=>testModel(m.name));t.disabled=busy||!!testingModel||!!modelWork;t.title="Poser une question à "+m.name+" pour vérifier qu'elle répond";
       row.append(t);
+      const go=button(modelWork===m.name?"Un instant…":m.loaded?"Décharger":"Démarrer",()=>loadModel(m.name,!!m.loaded));go.disabled=busy||!!testingModel||!!modelWork;
+      go.title=m.loaded?"Retirer "+m.name+" de la mémoire. Le fichier reste sur le disque":"Charger "+m.name+" en mémoire : sa première réponse sera plus rapide";row.append(go);
+      if(m.chat&&!m.uncensored){const b=button(m.name===d.default?"Ne plus choisir par défaut":"Par défaut",()=>defaultModel(m.name===d.default?"":m.name));b.title=m.name===d.default?"Laisser Atlas choisir selon ton matériel":"Utiliser "+m.name+" à chaque ouverture d'Atlas";row.append(b)}
       if(!m.original.length){const k=button("Garder l'original",()=>keepOriginal(m.name));k.disabled=busy||!!hub.storing;k.title="Ranger le fichier de "+m.name+" sous son vrai nom, dans ton dossier";row.append(k)}
       row.append(trashButton(m.name,busy||testingModel===m.name));list.append(row);
     }
@@ -1890,6 +1897,33 @@ $("second-add").addEventListener("submit",async e=>{
   try{const r=await api("/api/llama/add",{path:$("second-path").value});$("second-path").value="";out.textContent=r.name+" est ajoutée. Atlas l'essaie…";await reloadInstalled();await testModel(r.name);out.textContent=$("installed-note").textContent}
   catch(x){out.textContent=x.message}
   b.disabled=false;
+});
+let modelWork="";
+function installedNote(text){$("installed-note").textContent=text;$("installed-note").classList.remove("hidden")}
+async function loadModel(name,loaded){
+  modelWork=name;reloadInstalled();
+  try{await api("/api/models/"+(loaded?"unload":"load"),{name});installedNote(loaded?name+" n'est plus en mémoire.":name+" est en mémoire, prête à répondre.")}catch(e){installedNote(e.message)}
+  modelWork="";reloadInstalled();
+}
+async function defaultModel(name){
+  try{await api("/api/models/default",{name});installedNote(name?name+" servira à chaque ouverture d'Atlas.":"Atlas choisit de nouveau l'IA selon ton matériel.");await refreshStatus();$("model").value="auto";updatePrivacy();reloadInstalled()}catch(e){installedNote(e.message)}
+}
+// Comparer deux IA : même question, l'une puis l'autre.
+function compareChoices(){
+  const names=state.status?.models||[];
+  ["compare-a","compare-b"].forEach((id,i)=>{const s=$(id),old=s.value;s.replaceChildren(...names.map(n=>new Option(n,n)));s.value=names.includes(old)?old:names[Math.min(i,names.length-1)]||""});
+  $("compare-go").disabled=names.length<2;if(names.length<2)$("compare-result").textContent="Il faut au moins deux IA installées pour comparer.";
+}
+$("compare-form").addEventListener("submit",async e=>{
+  e.preventDefault();const box=$("compare-result"),names=[$("compare-a").value,$("compare-b").value],question=$("compare-question").value;
+  if(names[0]===names[1]){box.textContent="Choisis deux IA différentes.";return}
+  $("compare-go").disabled=true;box.replaceChildren();
+  for(const name of names){
+    const card=el("div","compare-card"),text=el("p","","Elle répond…");card.append(el("strong","",name),text);box.append(card);
+    try{const r=await api("/api/models/ask",{name,question});text.textContent=r.answer||"Aucune réponse.";card.append(el("small","hint",(r.speed?r.speed.toLocaleString("fr-FR")+" tokens/s · ":"")+r.seconds.toLocaleString("fr-FR")+" s"))}
+    catch(x){text.textContent=x.message}
+  }
+  $("compare-go").disabled=false;
 });
 async function testModel(name){
   testingModel=name;reloadInstalled();const note=$("installed-note");
@@ -1935,7 +1969,7 @@ async function askDelete(name){
   $("delete-model-dialog").showModal();
 }
 $("delete-model-cancel").onclick=()=>$("delete-model-dialog").close();
-$("installed-open").onclick=()=>{$("installed-note").classList.add("hidden");$("installed-list").dataset.stamp="";$("installed-dialog").showModal();reloadInstalled();reloadUpdates();reloadOriginals(true)};
+$("installed-open").onclick=()=>{$("installed-note").classList.add("hidden");$("installed-list").dataset.stamp="";$("installed-dialog").showModal();compareChoices();reloadInstalled();reloadUpdates();reloadOriginals(true)};
 $("installed-catalogue").onclick=()=>{$("installed-dialog").close();$("catalogue-open").click()};
 setInterval(reloadInstalled,3000);
 
@@ -3190,10 +3224,11 @@ loadProjects().catch(()=>{});
     const tab=s.ouvre.startsWith("evotab:")?s.ouvre.slice(7):"";
     if(inside&&!inside.open)(tab?document.querySelector(".evo-nav"):$(s.ouvre))?.click();
     if(tab)document.querySelector('.evo-tabs [data-tab="'+tab+'"]')?.click();
+    if(s.fenetre==="barre"||!inside)reveal(target(s));
     for(let i=0;i<40;i++){                     // certains écrans se remplissent après leur ouverture
       const n=target(s);
       if(n&&(!inside||inside.open)){
-        for(let d=n.closest("details");d;d=d.parentElement.closest("details"))d.open=true;
+        reveal(n);
         if(visible(n)){flash(s,n);return}
       }
       await new Promise(r=>setTimeout(r,150));
@@ -3301,4 +3336,55 @@ loadProjects().catch(()=>{});
   $("activity-window-open").addEventListener("click",()=>api("/api/activity/window",{open:true}).then(refresh).catch(dialogError));
   $("activity-at-start").addEventListener("change",()=>api("/api/activity/config",{at_start:$("activity-at-start").checked}).catch(dialogError));
   setInterval(refresh,1000);
+})();
+
+// v0.30.0 : menu à 7 entrées, thème, Mode expert et « Tout arrêter ».
+/** Rend visible un élément rangé : groupes du menu, « Plus d'outils », « Plus d'options », « Réglages avancés ». */
+function reveal(n){
+  if(!n)return;
+  for(let d=n.closest("details");d;d=d.parentElement.closest("details"))d.open=true;
+  n.closest(".nav-children")?.classList.toggle("more",!!n.closest(".nav-advanced")||n.closest(".nav-children").classList.contains("more"));
+  if(n.closest("#rare-options"))moreOptions(true);
+}
+function moreOptions(open){$("rare-options").classList.toggle("open",open);$("more-options").setAttribute("aria-expanded",open);$("more-options").textContent=open?"Moins d'options":"Plus d'options"}
+(()=>{
+  const root=document.documentElement,expert=()=>root.dataset.expert==="1";
+  const openPanels=()=>document.querySelectorAll("details.expert").forEach(d=>{d.open=expert()});
+  $("more-options").onclick=()=>moreOptions(!$("rare-options").classList.contains("open"));
+  document.querySelectorAll(".nav-more").forEach(b=>{const label=b.textContent;b.setAttribute("aria-expanded","false");b.onclick=()=>{const open=b.parentElement.classList.toggle("more");b.setAttribute("aria-expanded",open);b.textContent=open?"Moins d'outils":label}});
+  // Le groupe ouvert reste entier à l'écran, même en bas du menu.
+  document.querySelectorAll(".nav-group-item>summary").forEach(b=>b.addEventListener("click",()=>setTimeout(()=>{if(b.parentElement.open)b.parentElement.scrollIntoView({block:"center"})},0)));
+  $("chat-open").onclick=()=>{document.querySelectorAll("dialog[open]").forEach(d=>d.close());$("prompt").focus()};
+  // Une pastille cachée dans un groupe fermé reste signalée par un point.
+  const dots=()=>document.querySelectorAll(".nav-group-item").forEach(g=>{
+    const waiting=["guide-count","teacher-count","diag-count"].some(id=>{const n=$(id);return n&&g.contains(n)&&!n.classList.contains("hidden")&&n.textContent&&n.textContent!=="0"});
+    g.querySelector(".nav-dot").classList.toggle("hidden",!waiting||g.open);
+  });
+  new MutationObserver(dots).observe(document.querySelector(".nav-group"),{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["open"]});dots();
+  openPanels();
+  async function save(change){
+    try{
+      const c=await api("/api/interface",change),name={clair:"light",sombre:"dark"}[c.theme];
+      if(name)root.dataset.theme=name;else delete root.dataset.theme;
+      if(c.expert)root.dataset.expert="1";else delete root.dataset.expert;
+      if("expert" in change)openPanels();
+    }catch(e){dialogError(e)}
+  }
+  $("interface-open").onclick=async()=>{
+    $("interface-dialog").showModal();
+    try{const c=await api("/api/interface");$("interface-theme").value=c.theme;$("interface-expert").checked=c.expert}catch(e){dialogError(e)}
+  };
+  $("interface-theme").onchange=e=>save({theme:e.target.value});
+  $("interface-expert").onchange=e=>save({expert:e.target.checked});
+  $("stop-all").onclick=async()=>{
+    const b=$("stop-all");b.disabled=true;
+    try{
+      wantedModel.name="";
+      const r=await api("/api/stop-all",{});
+      const parts=[r.stopped.length?"Arrêté : "+r.stopped.join(", ")+".":r.left.length?"":"Atlas ne faisait rien. La mémoire est libérée."];
+      if(r.left.length)parts.push("Encore en train de s'arrêter : "+r.left.join(", ")+".");
+      showNotice([...parts,...r.notes].filter(Boolean).join(" "));
+    }catch(e){popError(e)}
+    b.disabled=false;refreshStatus();
+  };
 })();

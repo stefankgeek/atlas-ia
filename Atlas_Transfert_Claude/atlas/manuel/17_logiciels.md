@@ -46,7 +46,7 @@ mots: modèle qwen llama gemma poids gigaoctets
 voir: catalogue logiciel-ollama premiers-pas
 Le modèle est le « cerveau » que fait tourner Ollama : un gros fichier de connaissances, de 1 à 20 Go. « Tout installer » prend le même que le guide « Premiers pas » : le plus fort qui tient dans la mémoire et la place libre de ton PC.
 Pourquoi: Un modèle trop gros pour ton PC serait très lent ou ne démarrerait pas. Atlas compte la mémoire vive et celle de la carte graphique, NVIDIA, AMD ou Intel.
-Comment: Regarde son nom et sa taille dans la liste de « Tout installer ». | Atlas attend la fin du téléchargement avant de passer à l'étape suivante. | Pour en choisir un autre, ouvre « Catalogue IA locales ».
+Comment: Regarde son nom et sa taille dans la liste de « Tout installer ». | Atlas attend la fin du téléchargement avant de passer à l'étape suivante. | Pour en choisir un autre, ouvre « Catalogue IA ».
 Exemple: Avec 32 Go de mémoire et une carte de 16 Go, Atlas conseille qwen3:14b (environ 9,3 Go).
 Conseil: Un téléchargement coupé reprend là où il s'était arrêté.
 
@@ -190,6 +190,6 @@ mots: désinstaller retirer supprimer place disque
 voir: desinstaller logiciels-atlas
 Chaque logiciel se retire séparément, comme n'importe quel programme Windows. Atlas continue sans lui, avec moins de fonctions.
 Pourquoi: Tu restes maître de ton PC et de sa place libre. Pour tout retirer d'un coup, désinstalle Atlas : sa fenêtre propose aussi ces logiciels.
-Comment: Ollama, Docker Desktop et Python : Paramètres de Windows, « Applications », « Applications installées », puis « Désinstaller ». | Une IA locale seule : « Catalogue IA locales », ou la commande « ollama rm » suivie de son nom. | WSL 2 : Paramètres, « Applications », « Fonctionnalités facultatives », « Plus de fonctionnalités Windows », puis décoche « Sous-système Windows pour Linux ». | PyTorch, Whisper et RapidOCR sont dans le dossier d'Atlas : ils partent avec lui.
+Comment: Ollama, Docker Desktop et Python : Paramètres de Windows, « Applications », « Applications installées », puis « Désinstaller ». | Une IA locale seule : « Catalogue IA », ou la commande « ollama rm » suivie de son nom. | WSL 2 : Paramètres, « Applications », « Fonctionnalités facultatives », « Plus de fonctionnalités Windows », puis décoche « Sous-système Windows pour Linux ». | PyTorch, Whisper et RapidOCR sont dans le dossier d'Atlas : ils partent avec lui.
 Exemple: Retirer Docker libère 2 à 4 Go. Atlas affiche alors « Docker absent » dans « Vérifier & réparer » : ce n'est pas une panne.
 Conseil: Après une désinstallation, « Tout installer » te propose de le remettre. Décoche-le si tu n'en veux plus.

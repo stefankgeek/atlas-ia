@@ -8,9 +8,9 @@ questions: à quoi sert l'intelligence évolutive ; quel mode choisir ; mode str
 mots: acee dnge anre guardian mode élève hybride observation autonomie
 voir: acee dnge-anre limites-guardian
 Un second système, à côté du modèle de langage, apprend et cherche tout seul. Il est expérimental.
-Comment: Ouvre « Intelligence cognitive — ACEE » dans le menu pour choisir le mode avant d'activer. | « Observation » : il regarde sans intervenir. | « Élève » : il étudie avec tes modèles locaux. | « Hybride » : il vérifie les réponses du chat. | « Autonomie partielle » : il répond seul dans ce qu'il maîtrise. | « Recherche » et « Évolution permanente » : il crée de petits réseaux. | Appuie sur « Activer ».
+Comment: Ouvre « Laboratoire IA », puis « Intelligence cognitive — ACEE », pour choisir le mode avant d'activer. | « Observation » : il regarde sans intervenir. | « Élève » : il étudie avec tes modèles locaux. | « Hybride » : il vérifie les réponses du chat. | « Autonomie partielle » : il répond seul dans ce qu'il maîtrise. | « Recherche » et « Évolution permanente » : il crée de petits réseaux. | Appuie sur « Activer ».
 Exemple: Pour essayer sans rien changer au chat, prends « Observation ».
-Conseil: « Indépendance stricte » coupe tous les modèles de langage, le chat aussi. « Revenir au mode classique » arrête tout. Le grand bouton « Activer l'intelligence évolutive ATLAS » du menu, lui, démarre tout de suite.
+Conseil: « Indépendance stricte » coupe tous les modèles de langage, le chat aussi. « Revenir au mode classique » arrête tout. Le grand bouton « Activer l'intelligence évolutive ATLAS » du « Laboratoire IA », lui, démarre tout de suite.
 
 ## evolutive-urgence | Pause et arrêt d'urgence
 montre: #ev8-emergency

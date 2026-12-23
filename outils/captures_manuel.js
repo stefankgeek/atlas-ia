@@ -53,7 +53,7 @@ dialog[open]{position:absolute!important;margin:20px auto!important;max-height:n
         const dialog=first.closest("dialog"),seen=n=>n&&n.getClientRects().length>0;
         const zone=n=>n.matches("input,select,textarea")?n.closest("label")||n:n;
         let marked=(custom?[first]:s.reglages.map(id=>document.getElementById(id))).filter(n=>n.closest("dialog")===dialog);
-        marked.forEach(n=>{for(let d=n.closest("details");d;d=d.parentElement.closest("details"))d.open=true});
+        marked.forEach(reveal);
         marked=[...new Set(marked.map(zone))].filter(seen);
         if(!marked.length)return null;
         // Une fiche peut porter sur plusieurs parties d'un écran : la capture montre celle du premier réglage.

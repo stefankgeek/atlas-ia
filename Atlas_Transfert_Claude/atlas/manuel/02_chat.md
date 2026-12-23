@@ -32,7 +32,7 @@ Le menu « Modèle » choisit l'IA qui répond à cette conversation.
 Pourquoi: Un petit modèle répond vite. Un gros modèle répond mieux, mais plus lentement.
 Comment: Ouvre le menu « Modèle » sous ton message. | Garde « Automatique » si tu hésites : Atlas prend le meilleur modèle qui tient dans ton PC. | Choisis « Routeur Atlas » pour utiliser une IA en ligne gratuite.
 Exemple: qwen3:4b pour une question simple, qwen2.5-coder:7b pour du code.
-Conseil: À chaque démarrage, Atlas revient à l'IA locale. Une IA en ligne n'est jamais choisie dans ton dos. Le menu est grisé quand le niveau « Non censuré » ou « Extrême » est actif.
+Conseil: À chaque démarrage, Atlas revient à l'IA locale par défaut, que tu choisis dans « Mes IA installées ». Une IA en ligne n'est jamais choisie dans ton dos. Le menu est grisé quand le niveau « Non censuré » ou « Extrême » est actif.
 
 ## mode-chat | Mode Généraliste ou Développeur
 reglages: persona
@@ -41,7 +41,7 @@ mots: mode persona code programmation
 voir: modele-chat studio-projet
 Le mode donne une consigne de départ à l'IA : répondre à tout, ou se concentrer sur le code.
 Pourquoi: En mode Développeur, elle donne les fichiers, les commandes d'installation et les tests.
-Comment: Ouvre « Mode » sous ton message. | Choisis « Développeur » pour programmer, « Généraliste » pour le reste.
+Comment: Sous la zone de texte, appuie sur « Plus d'options ». | Ouvre « Mode » sous ton message. | Choisis « Développeur » pour programmer, « Généraliste » pour le reste.
 Exemple: Pour « crée un site vitrine », prends « Développeur ».
 
 ## style-reponse | Style de réponse
@@ -50,7 +50,7 @@ questions: réponses plus courtes ; réponses trop longues ; changer le style ; 
 mots: style concis détaillé pédagogue formel ton longueur
 voir: style-personnalise caractere
 Le style règle la façon de répondre : Normal, Concis, Détaillé, Pédagogue, Formel ou Personnalisé.
-Comment: Ouvre « Style » sous ton message. | Choisis un style : il reste actif jusqu'à ce que tu le changes.
+Comment: Sous la zone de texte, appuie sur « Plus d'options ». | Ouvre « Style » sous ton message. | Choisis un style : il reste actif jusqu'à ce que tu le changes.
 Exemple: « Pédagogue » explique comme à un débutant, avec un exemple. « Concis » va droit au but.
 Conseil: « Personnalisé » utilise le texte que tu écris dans « Mémoire personnelle ».
 
@@ -61,7 +61,7 @@ mots: agent skill spécialiste automatique
 voir: skills-activer choix-automatique
 Un agent est un spécialiste, un skill est une méthode. Atlas les ajoute à sa consigne quand ils sont utiles.
 Pourquoi: L'IA suit alors une vraie méthode au lieu d'improviser.
-Comment: Laisse « Agent » sur « Automatique ». | Choisis un agent précis pour l'imposer, ou « Aucun » pour t'en passer. | Décoche « Skills » pour une réponse sans méthode ajoutée.
+Comment: Sous la zone de texte, appuie sur « Plus d'options ». | Laisse « Agent » sur « Automatique ». | Choisis un agent précis pour l'imposer, ou « Aucun » pour t'en passer. | Décoche « Skills » pour une réponse sans méthode ajoutée.
 Exemple: Pour contrôler un formulaire, force un agent de sécurité.
 
 ## internet-chat | Recherche Internet dans le chat
@@ -113,7 +113,7 @@ questions: où est la case connecteurs ; utiliser un connecteur dans le chat
 mots: outils mcp
 voir: connecteurs-ajouter connecteurs-regles
 Cochée, l'IA peut utiliser les outils des connecteurs que tu as activés, avec ton accord.
-Comment: Ajoute et active d'abord un connecteur : la case apparaît ensuite sous ton message. | Coche-la. | Quand une demande d'accord s'affiche, choisis « Autoriser une fois », « Toujours autoriser cet outil » ou « Refuser ».
+Comment: Sous la zone de texte, appuie sur « Plus d'options ». | Ajoute et active d'abord un connecteur : la case apparaît ensuite sous ton message. | Coche-la. | Quand une demande d'accord s'affiche, choisis « Autoriser une fois », « Toujours autoriser cet outil » ou « Refuser ».
 Exemple: Avec le connecteur « heure », demande « Quelle heure est-il à Tokyo ? ».
 Conseil: Aux niveaux « Non censuré » et « Extrême », Atlas demande ton accord à chaque outil, même réglé sur « Toujours ».
 
@@ -124,7 +124,7 @@ mots: réseau experts pc partage
 voir: inscrire-machine
 Cochée, Atlas envoie ta demande aux PC que tu as inscrits, puis fait la synthèse de leurs réponses.
 Pourquoi: Plusieurs modèles donnent plusieurs avis. Cela ne réunit pas leur mémoire.
-Comment: Inscris d'abord une machine dans « Réseau de calcul ». | Coche « Experts réseau » pour les demandes que tu acceptes de partager.
+Comment: Sous la zone de texte, appuie sur « Plus d'options ». | Inscris d'abord une machine dans « Réseau de calcul ». | Coche « Experts réseau » pour les demandes que tu acceptes de partager.
 Exemple: Un PC propose une solution, un autre la relit.
 
 ## joindre-fichier | Joindre un fichier ou une image
@@ -150,7 +150,7 @@ Pour regarder une image, Atlas prend tout seul un modèle « Vision » installé
 Pourquoi: Une IA de texte ne voit rien. Le modèle de vision travaille sur ton PC : l'image ne part pas sur Internet.
 Comment: Glisse ton image dans le chat et pose ta question : si le modèle est installé, Atlas la regarde directement. | S'il manque, Atlas propose celui qui convient à ton PC : appuie sur « Installer ». « Tout installer » l'ajoute aussi. | À la fin du téléchargement, appuie sur « Regarder l'image » : il reprend ta question avec la même image.
 Exemple: Joins la photo d'une étiquette et demande « Quel est le prix ? ».
-Conseil: Joins de nouveau l'image si tu poses une autre question dessus. Pour choisir toi-même, « Catalogue IA locales » montre les modèles marqués « Vision ».
+Conseil: Joins de nouveau l'image si tu poses une autre question dessus. Pour choisir toi-même, « Catalogue IA » montre les modèles marqués « Vision ».
 
 ## retenir-image | Retenir ce que montre une image
 montre: -
@@ -183,7 +183,7 @@ mots: voix kokoro qwen tts synthèse vocale lecture lire parler naturelle
 voir: changer-voix ma-voix dicter memoire-insuffisante
 « Lire », sous une réponse, utilise les voix de Windows. Tu peux installer une voix plus naturelle : Kokoro ou Qwen3-TTS.
 Pourquoi: Une fois installée, la voix marche sans Internet, gratuitement, et rien de ce qui est lu ne quitte ton PC.
-Comment: Ouvre « Belles voix » dans le menu de gauche. | Écoute les extraits : rien n'est installé. | Appuie sur « Installer » et accepte le téléchargement. | Appuie sur « Lire » sous une réponse.
+Comment: Ouvre « Assistant », puis « Belles voix ». | Écoute les extraits : rien n'est installé. | Appuie sur « Installer » et accepte le téléchargement. | Appuie sur « Lire » sous une réponse.
 Exemple: Kokoro (0,4 Go) tourne sur le processeur et laisse la carte graphique à l'IA. Qwen3-TTS (2,3 Go) est plus expressive, mais partage la carte avec l'IA pendant la lecture.
 Conseil: Si tu hésites, prends Kokoro. Avec Qwen3-TTS, si la carte est pleine, Atlas lit avec la voix de Windows et te le dit. Sans carte graphique, Qwen3-TTS est trop lente. La mémoire est rendue après trois minutes sans lecture.
 

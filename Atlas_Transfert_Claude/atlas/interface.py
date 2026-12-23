@@ -1,0 +1,27 @@
+"""Apparence et choix de la personne (v0.30.0) : thème, Mode expert et IA par défaut. Gardés dans ``interface.json``."""
+from .installation import read, write
+
+FILE = "interface.json"
+THEMES = ("auto", "clair", "sombre")
+ATTRIBUTES = {"clair": "light", "sombre": "dark"}
+
+
+def load(path):
+    c = read(path, FILE)
+    return {"theme": c.get("theme") if c.get("theme") in THEMES else "auto", "expert": c.get("expert") is True, "default_model": str(c.get("default_model") or "")}
+
+
+def save(path, data):
+    new = {**load(path), **{k: v for k, v in data.items() if k in ("theme", "expert", "default_model")}}
+    if new["theme"] not in THEMES:
+        raise ValueError("Thème inconnu.")
+    if not isinstance(new["expert"], bool) or not isinstance(new["default_model"], str) or len(new["default_model"]) > 250:
+        raise ValueError("Réglage invalide.")
+    write(path, FILE, new)
+    return new
+
+
+def paint(html, config):
+    """Pose le thème et le mode dans la page avant son envoi : elle ne clignote pas à l'ouverture."""
+    extra = (f' data-theme="{ATTRIBUTES[config["theme"]]}"' if config["theme"] in ATTRIBUTES else "") + (' data-expert="1"' if config["expert"] else "")
+    return html.replace(b'<html lang="fr">', b'<html lang="fr"' + extra.encode() + b">", 1)

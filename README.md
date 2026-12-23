@@ -74,7 +74,7 @@ La [liste complète](docs/MANUEL.md#logiciels-atlas) dit tout ce qu'Atlas télé
 
 ## Premiers pas
 
-Le menu **Premiers pas** te guide en six étapes : installer une IA, choisir sa liberté de parole, essayer une IA gratuite en ligne, écrire ton objectif, passer
+Dans **Paramètres**, « Premiers pas » te guide en six étapes : installer une IA, choisir sa liberté de parole, essayer une IA gratuite en ligne, écrire ton objectif, passer
 un premier examen et lancer une première leçon. Rien ne démarre sans un clic, et chaque étape peut être passée.
 
 - **Il manque un composant ?** Ouvre « Vérifier & réparer », puis « Tout installer ». Tu coches ce que tu veux, tu valides une fois.
@@ -94,7 +94,8 @@ un premier examen et lancer une première leçon. Rien ne démarre sans un clic,
 
 ## Tous les écrans et toutes les fonctions
 
-Chaque écran du menu est expliqué ici. Chaque lien mène à sa fiche dans le [manuel complet](docs/MANUEL.md) : à quoi ça sert, comment régler, un exemple et
+Le menu a sept entrées : Assistant, Mes IA, Catalogue IA, Apprentissage, Appareils connectés, Laboratoire IA et Paramètres.
+[Où se trouve chaque outil ?](docs/MANUEL.md#menu) dit quoi ouvrir. Chaque écran est expliqué ici. Chaque lien mène à sa fiche dans le [manuel complet](docs/MANUEL.md) : à quoi ça sert, comment régler, un exemple et
 le plus souvent une capture.
 
 **Aller à** : [Chat](#le-chat) · [Projets](#projets) · [Modèles et moteur](#modèles-et-moteur-local) · [IA en ligne](#ia-en-ligne) ·
@@ -149,11 +150,13 @@ Un projet réunit des conversations qui partagent les mêmes consignes et les m�
 
 ### Modèles et moteur local
 
-Menus « Mes IA installées », « Catalogue IA locales » et « Diagnostics & modèles ».
+Menus « Mes IA installées », « Catalogue IA » et « Diagnostics & modèles ».
 
 | Fonction | Ce qu'elle fait |
 |---|---|
 | [Mes IA installées](docs/MANUEL.md#mes-ia) | La taille de chaque IA et celle qui est en mémoire. La disquette en installe une autre, l'essaie, puis la choisit dans le chat. « Tester » vérifie qu'une IA répond et mesure sa vitesse. |
+| [IA par défaut](docs/MANUEL.md#ia-par-defaut) | L'IA qui répond à chaque ouverture d'Atlas. |
+| [Comparer deux IA](docs/MANUEL.md#comparer-ia) | La même question posée à deux IA installées, avec leurs vitesses. |
 | [Supprimer une IA](docs/MANUEL.md#supprimer-ia) | La poubelle rouge libère la place sur le disque, après une question. |
 | [Catalogue](docs/MANUEL.md#catalogue) | Une sélection d'IA récentes, en vert, orange ou rouge selon ton PC. |
 | [La meilleure IA pour mon PC](docs/MANUEL.md#meilleure-ia) | Trois modes : Économique, Équilibré, Performance maximale. |
@@ -253,6 +256,7 @@ elles ne modifient pas le modèle.
 
 | Fonction | Ce qu'elle fait |
 |---|---|
+| [Comment Atlas apprend](docs/MANUEL.md#facons-apprendre) | Souvenirs, compétences, neurones ou nouvelle IA : quatre choses différentes. |
 | [Souvenirs](docs/MANUEL.md#souvenirs) | Utilise, apprend, modifie ou efface ce qu'Atlas sait de toi. |
 | [Ajouter un souvenir](docs/MANUEL.md#ajouter-souvenir) | Écris-le ici, ou commence un message par « Retiens que ». |
 | [Style personnalisé](docs/MANUEL.md#style-personnalise) | Ta propre consigne, utilisée par le style « Personnalisé ». |
@@ -399,6 +403,9 @@ Menus « Réseau de calcul », « Cluster intelligent » et « Rig GPU ». Avec 
 | [Moteur des IA](docs/MANUEL.md#diagnostic-moteur) | Interroge vraiment le moteur, explique ce qui bloque et le répare en un clic. |
 | [Journal](docs/MANUEL.md#journal) | Le détail des réparations. |
 | [Une seule fenêtre](docs/MANUEL.md#une-seule-fenetre) | Relancer Atlas ramène la fenêtre déjà ouverte. S'il est resté bloqué, il propose de le fermer. |
+| [Apparence](docs/MANUEL.md#apparence) | Thème clair, sombre, ou comme Windows. |
+| [Mode expert](docs/MANUEL.md#mode-expert) | Montre tout le temps les outils et réglages avancés, sinon rangés à un clic. |
+| [Tout arrêter](docs/MANUEL.md#tout-arreter) | Coupe ce qu'Atlas est en train de faire et libère la mémoire. |
 | [Jauges](docs/MANUEL.md#charge-pc) | CPU, GPU, RAM et VRAM en direct, en bas du menu. |
 | [Activité en direct](docs/MANUEL.md#activite) | Fait défiler ce qu'Atlas fait : modèles chargés en mémoire, questions, souvenirs, apprentissage, erreurs. |
 | [Fenêtre noire](docs/MANUEL.md#fenetre-noire) | La même liste dans une fenêtre à part, ouverte avec Atlas. Un réglage la désactive. |
@@ -408,7 +415,7 @@ Menus « Réseau de calcul », « Cluster intelligent » et « Rig GPU ». Avec 
 
 ## Quelle IA pour ton PC ?
 
-Atlas mesure ton matériel et te conseille un modèle dans « Catalogue IA locales ». Repères tirés de ce catalogue :
+Atlas mesure ton matériel et te conseille un modèle dans « Catalogue IA ». Repères tirés de ce catalogue :
 
 | Modèle | Téléchargement | Pour |
 |---|---:|---|

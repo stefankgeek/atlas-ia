@@ -102,6 +102,7 @@ class Installer:
     """Partie « installation » du moteur. ``Engine`` fournit path, lock, download, start, ready et generation_lock."""
 
     closing = False
+    pausing = False
     llama = None        # v0.29.0 : second moteur (llama.cpp), branché par le serveur
 
     @staticmethod
@@ -150,7 +151,7 @@ class Installer:
                 now = self.download.get("name")
                 raise OllamaError("Un téléchargement est déjà en cours" + (f" : {now}. Attends la fin ou annule-le." if now else "."))
             self._show(True, text, name=job["name"], stage="preparation", can_cancel=True)
-            self.stop_download = threading.Event()
+            self.stop_download, self.pausing = threading.Event(), False
             try:
                 write(self.path, PENDING, job)
             except OSError:
@@ -164,6 +165,12 @@ class Installer:
             raise ValueError("Le téléchargement est terminé : Atlas essaie l'IA. Attends quelques secondes.")
         self.stop_download.set()
         self.download = {**self.download, "text": "Annulation…"}
+
+    def pause_download(self):
+        """Arrête le téléchargement en gardant ce qui est reçu : « Reprendre » continuera."""
+        if self.download["active"] and self.download.get("can_cancel"):
+            self.pausing = True
+            self.stop_download.set()
 
     def resume_download(self):
         """Reprend le téléchargement noté sur le disque. Renvoie son nom, ou "" s'il n'y en a pas."""
@@ -326,6 +333,8 @@ class Installer:
             else:
                 self._show(False, f"Échec : {name} est téléchargée, mais elle ne répond pas. {test['detail']}", name=name, test=test)
         except Cancelled:
+            if self.pausing:
+                return self._show(False, f"Téléchargement de {job['name']} en pause. « Reprendre » continue là où il en est.", name=job["name"], can_resume=True)
             if job.get("files"):
                 self.llama.drop_partial(job)
             elif update:

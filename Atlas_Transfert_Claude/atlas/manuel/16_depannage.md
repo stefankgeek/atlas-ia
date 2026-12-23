@@ -40,7 +40,7 @@ questions: mémoire insuffisante ; out of memory ; pas assez de ram ; le modèle
 mots: mémoire insuffisante oom ram vram erreur
 voir: catalogue economie-vram contexte
 Le modèle demande plus de mémoire que ton PC n'en a de libre.
-Comment: Ferme les programmes lourds. | Installe un modèle plus petit depuis le « Catalogue IA locales ». | Coche « Économiser la mémoire de la carte ». | Réduis le contexte.
+Comment: Ferme les programmes lourds. | Installe un modèle plus petit depuis le « Catalogue IA ». | Coche « Économiser la mémoire de la carte ». | Réduis le contexte.
 Exemple: Avec 8 Go de mémoire, reste sous 3 Go de modèle.
 
 ## port-occupe | « Port 11435 occupé »
