@@ -1,4 +1,4 @@
-"""Installation d'une IA locale (v0.26.0) : télécharger, vérifier, puis poser une vraie question au modèle.
+"""Installation d'une IA locale (v0.27.0) : télécharger, vérifier, puis poser une vraie question au modèle.
 
 Une IA n'est annoncée installée que si elle a répondu. Le téléchargement en cours est noté sur le disque : si Atlas se ferme ou si la
 connexion coupe, il reprend là où il en était. Ollama contrôle lui-même l'empreinte SHA-256 de chaque fichier reçu.

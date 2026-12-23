@@ -1,4 +1,4 @@
-"""Diagnostic du moteur des IA (v0.26.0) : chaque ligne est un contrôle réel, fait au moment où la page s'ouvre.
+"""Diagnostic du moteur des IA (v0.27.0) : chaque ligne est un contrôle réel, fait au moment où la page s'ouvre.
 
 Le seul appel vers Internet demande à ollama.com si son serveur répond : aucune donnée n'est envoyée.
 """

@@ -1,4 +1,4 @@
-"""v0.26.0 : installation fiable d'une IA. Un faux moteur répond à la place d'Ollama, rien n'est téléchargé."""
+"""v0.27.0 : installation fiable d'une IA. Un faux moteur répond à la place d'Ollama, rien n'est téléchargé."""
 import io
 import json
 import tempfile

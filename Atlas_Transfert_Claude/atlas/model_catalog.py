@@ -80,7 +80,7 @@ class Catalog:
                 "rig":rig_status(self.path),"cluster":managed_status(self.path)}
     def install(self,data):
         if data.get("confirm") is not True:raise ValueError("Autorise explicitement le téléchargement.")
-        if data.get("backend","ollama")=="ollama":self.engine.ensure()   # v0.26.0 : le moteur arrêté démarre tout seul
+        if data.get("backend","ollama")=="ollama":self.engine.ensure()   # v0.27.0 : le moteur arrêté démarre tout seul
         with self.lock:
             status=self.status(force=True)
             if status["download"]["active"] or status["pipeline_download"]["active"]:raise ValueError("Un téléchargement est déjà en cours. Attends la fin ou annule-le.")

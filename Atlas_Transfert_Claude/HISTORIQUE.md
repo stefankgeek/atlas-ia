@@ -6,7 +6,7 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
-## Nouveau v0.26.0 : installer une IA sans surprise
+## Nouveau v0.27.0 : installer une IA sans surprise
 
 Avant, il fallait démarrer le moteur soi-même, une coupure faisait tout recommencer, et une IA pouvait être annoncée « disponible » sans répondre.
 

@@ -45,7 +45,7 @@ def environment(path=None):
         from . import gpu
         env = gpu.apply(env, gpu.load(path))
         if (Path(path) / PENDING).is_file():
-            env["OLLAMA_NOPRUNE"] = "1"      # v0.26.0 : sinon Ollama efface le téléchargement à reprendre
+            env["OLLAMA_NOPRUNE"] = "1"      # v0.27.0 : sinon Ollama efface le téléchargement à reprendre
     env.update(OLLAMA_HOST=f"127.0.0.1:{PORT}", OLLAMA_NO_CLOUD="1")
     return env
 

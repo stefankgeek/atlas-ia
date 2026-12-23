@@ -1633,7 +1633,7 @@ setInterval(()=>{if($("managed-dialog").open)reloadManaged();if($("storage-dialo
 
 $("backend-save").onclick=async()=>{try{if(Number($("backend-port").value)>0&&!confirm("Ce serveur local est-il sous ton contrôle et sans relais cloud ?"))return;await api("/api/backend/config",{port:Number($("backend-port").value)});await reloadManaged(true);refreshStatus()}catch(e){dialogError(e)}};
 
-// --- Téléchargement d'une IA (v0.26.0) : quantité, débit, temps restant, annuler, reprendre ---
+// --- Téléchargement d'une IA (v0.27.0) : quantité, débit, temps restant, annuler, reprendre ---
 const goText=n=>n.toLocaleString("fr-FR",{maximumFractionDigits:1})+" Go";
 const etaText=s=>s<60?"moins d'une minute":s<3600?"environ "+Math.round(s/60)+" min":"environ "+Math.floor(s/3600)+" h "+String(Math.floor(s%3600/60)).padStart(2,"0");
 function downloadLine(d){
@@ -2485,7 +2485,7 @@ loadStatus().catch(()=>{});setInterval(()=>{if(!$("ev8-dialog").open)loadStatus(
     $("diag-fix-all").disabled=!!job.active||!checks.some(c=>c.repair&&!["model","vision","docker","voice","ocr"].includes(c.repair)&&c.status!=="info");
     $("diag-log").textContent=(job.log||[]).join("\n")||"Aucune réparation.";
   }
-  // v0.26.0 : le moteur des IA, contrôle par contrôle. L'essai d'Internet peut prendre quelques secondes.
+  // v0.27.0 : le moteur des IA, contrôle par contrôle. L'essai d'Internet peut prendre quelques secondes.
   async function engineReport(){
     $("engine-state").textContent="Vérification…";$("engine-state").classList.remove("off");
     try{
