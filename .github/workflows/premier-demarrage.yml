@@ -1,0 +1,49 @@
+name: Premier démarrage sans Ollama (Windows réel)
+
+# Vrai test de bout en bout sur un Windows neuf : Atlas s'ouvre sans Ollama, l'installe, le démarre, télécharge
+# l'IA conseillée et la fait répondre, sans aucun clic. Long (téléchargements réels) : lancé seulement quand le code
+# d'installation change, ou à la main.
+on:
+  workflow_dispatch:
+  # Aussi sur les branches de travail : une PR en conflit ne déclenche aucun workflow.
+  push:
+    branches: ["claude/**"]
+    paths:
+      - "Atlas_Transfert_Claude/atlas/setup_auto.py"
+      - "Atlas_Transfert_Claude/atlas/windows_setup.py"
+      - "Atlas_Transfert_Claude/atlas/ollama.py"
+      - "Atlas_Transfert_Claude/atlas/model_catalog.py"
+      - "Atlas_Transfert_Claude/INSTALLER.bat"
+      - "outils/premier_demarrage.py"
+      - ".github/workflows/premier-demarrage.yml"
+  pull_request:
+    paths:
+      - "Atlas_Transfert_Claude/atlas/setup_auto.py"
+      - "Atlas_Transfert_Claude/atlas/windows_setup.py"
+      - "Atlas_Transfert_Claude/atlas/ollama.py"
+      - "Atlas_Transfert_Claude/atlas/model_catalog.py"
+      - "Atlas_Transfert_Claude/INSTALLER.bat"
+      - "outils/premier_demarrage.py"
+      - ".github/workflows/premier-demarrage.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  premier-demarrage:
+    runs-on: windows-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+      - name: INSTALLER.bat /auto, comme l'installeur (environnement .venv, modules, tests)
+        working-directory: Atlas_Transfert_Claude
+        shell: cmd
+        run: |
+          call INSTALLER.bat /auto
+          if errorlevel 1 exit /b 1
+          if not exist .venv\Scripts\python.exe (echo .venv absent apres INSTALLER.bat & exit /b 1)
+      - name: Atlas installe Ollama et son IA tout seul, puis l'IA répond
+        run: Atlas_Transfert_Claude\.venv\Scripts\python.exe outils\premier_demarrage.py

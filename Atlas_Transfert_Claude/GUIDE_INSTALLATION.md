@@ -1,0 +1,140 @@
+# Installer, mettre à jour et désinstaller Atlas sous Windows (v0.8.4)
+
+## 1. Installer
+
+**Méthode conseillée : `Atlas-IA-Setup-<version>.exe`**
+
+1. Télécharge `Atlas-IA-Setup-<version>.exe` dans la dernière Release :
+   https://github.com/stefankgeek/atlas-ia/releases/latest
+2. Lance-le. Aucun droit administrateur n'est demandé. Atlas s'installe dans
+   `%LOCALAPPDATA%\Programs\Atlas IA`.
+3. Aucun compte ni jeton GitHub n'est nécessaire : les mises à jour sont publiques.
+4. Laisse cochée « Préparer Python et lancer les tests ». Une fenêtre noire installe
+   l'environnement Python puis vérifie Atlas. Si Python 3.10+ manque, elle l'installe : avec
+   winget s'il est présent, sinon depuis python.org (signature de l'installateur vérifiée).
+5. Menu Démarrer > **Atlas IA** contient : Atlas IA, Mettre à jour Atlas, Réparer l'installation,
+   Guide d'installation, Désinstaller Atlas.
+
+Windows SmartScreen peut afficher « Windows a protégé votre ordinateur », car l'installeur n'est
+pas signé avec un certificat payant. Clique sur « Informations complémentaires » puis
+« Exécuter quand même ».
+
+**Méthode dossier (sans installeur)** : télécharge `atlas_v<version>.zip`, décompresse-le, puis
+lance `INSTALLER.bat` et `DEMARRER.bat` comme avant.
+
+## Installation automatique (v0.8.4)
+
+Sous « Préparer Python », trois cases supplémentaires, cochées par défaut :
+
+| Case | Ce qui est fait | Téléchargement |
+|---|---|---|
+| Moteur neuronal PyTorch | Crée `.venv_neural` et installe PyTorch officiel : CUDA 12.8 si un GPU NVIDIA est détecté, sinon CPU. DNGE et ANRE démarrent dès qu'il est prêt. | ~200 Mo (CPU) ou ~2,5 Go (CUDA) |
+| Intelligence évolutive | Active le mode « évolution » sous ATLAS Guardian. L'observation du chat reste désactivée tant que tu ne l'actives pas. | aucun |
+| Ollama et modèle Atlas | Installe Ollama s'il manque (winget, sinon l'installateur officiel d'ollama.com, signature vérifiée), puis le modèle Atlas qui tient dans la mémoire du PC. Une boîte Oui/Non affiche sa taille avant téléchargement. | 1,4 à 19 Go |
+
+Une veille web de départ (documentation Python, MDN, Wikipédia) est créée si aucune n'existe ;
+elle ne remplace jamais ta propre configuration.
+
+**Tout installer (v0.22.0)** : dans Atlas, « Vérifier & réparer » puis « Tout installer » ajoute aussi WSL 2,
+Docker Desktop et ses images, la dictée et l'OCR, d'un seul accord. Si Windows doit redémarrer, Atlas se
+rouvre seul ensuite (clé RunOnce) et termine. Chaque logiciel est expliqué dans le manuel, chapitre
+« Logiciels installés avec Atlas ». Restent à toi : la fenêtre d'autorisation de Windows (WSL 2, Docker),
+le contrat de Docker à son premier lancement et, si elle est coupée, la virtualisation dans le BIOS.
+
+**Ce qui ne peut pas être automatique** : la mise à jour du pilote graphique (AMD Adrenalin :
+https://www.amd.com/fr/support/download/drivers.html, NVIDIA : https://www.nvidia.com/fr-fr/drivers/).
+Sans GPU NVIDIA, l'entraînement LoRA du modèle Atlas n'est pas possible ; la discussion, la veille,
+ACEE, DNGE et ANRE fonctionnent sur CPU.
+
+**Vérifier & réparer** (barre latérale) : à chaque démarrage Atlas vérifie modules, PyTorch, Ollama,
+modèle Atlas, veille web et intelligence évolutive. Les modules et PyTorch manquants sont réparés
+automatiquement (sauf si tu as décoché le moteur neuronal à l'installation) ; le reste en un clic,
+avec un journal. En ligne de commande : `.venv\Scripts\python.exe -m atlas.setup_auto diagnostic`.
+
+## Démarrer Atlas (v0.8.3 : vrai logiciel)
+
+Double-clique sur **Atlas IA** (Bureau ou menu Démarrer), ou sur `Atlas-IA.exe` dans le dossier.
+Atlas s'ouvre dans sa propre fenêtre, avec son icône, sans navigateur.
+Une fenêtre noire s'ouvre à côté et fait défiler son activité en direct : tu peux la fermer sans arrêter Atlas,
+ou ne plus l'ouvrir (menu « Activité en direct »). Fermer la fenêtre d'Atlas arrête tout.
+
+Un seul Atlas peut être ouvert à la fois. Le relancer ramène la fenêtre existante au premier plan. Si
+l'ancien est bloqué, sans fenêtre ou en mode console, Atlas propose de le fermer et de continuer.
+
+- La fenêtre utilise WebView2, le moteur web intégré à Windows 10/11 (déjà présent sur la
+  plupart des PC ; sinon : https://developer.microsoft.com/microsoft-edge/webview2/).
+- Les messages techniques sont écrits dans `atlas-bureau.log` (dossier d'Atlas).
+- `DEMARRER.bat` lance maintenant `Atlas-IA.exe`. Pour l'ancien mode avec console et navigateur :
+  `DEMARRER.bat /console` (raccourci « Atlas IA (mode console) »).
+
+## 2. Mettre à jour
+
+- **Automatique** : à chaque lancement, Atlas demande à GitHub s'il existe une version plus récente.
+  Avec `Atlas-IA.exe`, la question s'affiche dans une boîte de dialogue Windows (Oui/Non) ; en mode
+  console, `DEMARRER.bat` demande à GitHub s'il existe une version
+  plus récente. Si oui, il affiche les nouveautés et demande `Installer maintenant ? [O/N]`.
+  Sans Internet ou sans jeton, Atlas démarre normalement avec un message d'une ligne.
+- **Manuelle** : raccourci « Mettre à jour Atlas » ou `METTRE_A_JOUR.bat`. Ferme Atlas avant.
+
+Ce que fait la mise à jour, dans l'ordre :
+1. Télécharge `atlas_v<version>.zip` et `SHA256SUMS.txt` depuis la Release GitHub.
+2. Refuse le fichier si son empreinte SHA-256 ne correspond pas, ou si l'archive contient un chemin
+   dangereux.
+3. Sauvegarde la version actuelle dans `_backups\avant-maj_<version>_<date>.zip` (les 5 dernières
+   sont gardées).
+4. Vérifie qu'aucun autre Atlas n'est ouvert, puis remplace les fichiers du programme. Les anciens sont mis
+   de côté, jamais effacés avant la fin. Ne touche jamais à `.env`, `.venv*`, `_backups`,
+   `historique_versions` ni aux données de `%LOCALAPPDATA%\Atlas IA Local`.
+5. Réinstalle les dépendances si `requirements.txt` a changé.
+6. Vérifie l'essentiel : Atlas démarre, refuse un accès sans jeton, garde une conversation et saura
+   installer la version suivante. **Sinon, l'ancienne version est restaurée automatiquement.**
+7. Lance tous les tests. De 1 à 10 échecs, la nouvelle version est gardée et Atlas affiche un
+   avertissement avec les fonctions concernées. Au-delà, l'ancienne version est restaurée.
+
+Le résultat est noté dans `_backups\derniere-maj.json`.
+
+Retour arrière manuel : décompresse un zip de `_backups\` par-dessus le dossier d'Atlas.
+
+Réglages dans `.env` (modèle complet : `.env.example`) :
+
+| Clé | Rôle | Défaut |
+|---|---|---|
+| `ATLAS_GITHUB_TOKEN` | Inutile, sauf pour surveiller ta propre copie privée | vide |
+| `ATLAS_UPDATE_CANAL` | `auto`, `stable` ou `exp` | `auto` |
+| `ATLAS_UPDATE_AUTO` | `0` pour ne plus vérifier au démarrage | `1` |
+| `ATLAS_UPDATE_REPO` | Dépôt surveillé | `stefankgeek/atlas-ia` |
+
+Canal `auto` : les versions expérimentales (`-exp`) sont proposées seulement si la version installée
+est déjà expérimentale.
+
+## 3. Jeton GitHub : plus nécessaire
+
+Depuis la v0.22.1, le dépôt d'Atlas est public et les mises à jour marchent sans jeton. Un ancien jeton resté
+dans `.env` ne gêne pas, même expiré : tu peux effacer la ligne `ATLAS_GITHUB_TOKEN` et supprimer ce jeton sur
+https://github.com/settings/personal-access-tokens
+
+## 4. Désinstaller
+
+- **Installé avec Setup.exe** : Paramètres > Applications > Applications installées > Atlas IA >
+  Désinstaller (ou menu Démarrer > Atlas IA > Désinstaller Atlas). Une question demande si tu gardes
+  tes données. **Oui** (conseillé) garde la mémoire, le coffre, les réglages, `_backups` et `.env`.
+  **Non** supprime tout. Les modèles Ollama ne sont jamais supprimés : pour récupérer la place, supprime-les avant dans « Mes IA installées ».
+- **Version dossier** : `DESINSTALLER.bat` supprime les environnements Python, propose de supprimer
+  les données, puis tu supprimes le dossier à la main.
+
+## 5. Publier une nouvelle version (développeur)
+
+1. Change `__version__` dans `atlas/__init__.py` (par exemple `0.8.2-exp`).
+2. Fusionne sur `main`, puis crée le tag correspondant (`git tag v0.8.2-exp && git push origin v0.8.2-exp`),
+   ou lance Actions > « Version Atlas » > Run workflow avec la case « Publier » cochée.
+3. GitHub Actions (`.github/workflows/release.yml`) lance les tests, fabrique le zip et le Setup.exe
+   avec Inno Setup, calcule `SHA256SUMS.txt` et publie la Release. Les PC la voient au démarrage suivant.
+
+## Ce qui est validé
+
+- Implémenté et testé automatiquement (Linux et Windows en CI) : comparaison de versions, choix de
+  la Release, lecture `.env`, vérification SHA-256, refus des archives dangereuses, sauvegarde,
+  remplacement et retour arrière après échec des tests.
+- Compilé en CI : l'installeur Inno Setup.
+- **Pas encore validé sur ton PC réel** : l'exécution du Setup.exe, de la désinstallation et d'une
+  mise à jour complète depuis la Release. À faire lors de la première installation.

@@ -1,0 +1,79 @@
+// Appelé par captures_manuel.py : ouvre chaque réglage, écrit les valeurs d'exemple, l'entoure et le photographie.
+const fs=require("fs"),path=require("path"),{chromium}=require("playwright");
+const [url,list,out]=process.argv.slice(2);
+const CSS=`*{animation:none!important;transition:none!important;caret-color:transparent!important}
+dialog[open]{position:absolute!important;margin:20px auto!important;max-height:none!important}
+.sidebar-bottom{position:static!important}
+.dialog-body,.guide-body{max-height:none!important;overflow:visible!important}`;
+
+(async()=>{
+  const browser=await chromium.launch({args:["--lang=fr-FR"],env:{...process.env,LANGUAGE:"fr"}});let failed=0;
+  // Écrans qui n'existent qu'avec un projet ouvert ou un aperçu affiché.
+  const PREPARE={"projet-fichiers":()=>openProject(state.projects?.[0]?.id||1),"projet-memoire":()=>openProject(state.projects?.[0]?.id||1),
+    "apercu-artefact":()=>openArtifact({kind:"html",title:"Ma page",content:"<h1>Bonjour</h1><p>Ma première page créée avec Atlas.</p>"})};
+  const queue=JSON.parse(fs.readFileSync(list,"utf8"));
+  const worker=async()=>{
+  const page=await browser.newPage({viewport:{width:1180,height:900},deviceScaleFactor:1.6,bypassCSP:true,locale:"fr-FR"});
+  let busy=0,last=0;for(const [e,n] of [["request",1],["requestfinished",-1],["requestfailed",-1]])page.on(e,()=>{busy+=n;last=Date.now()});
+  const calm=async()=>{for(let i=0;i<80&&(busy>0||Date.now()-last<400);i++)await page.waitForTimeout(100)};
+  page.on("dialog",d=>d.dismiss());page.on("pageerror",e=>console.log("  erreur de page :",e.message));
+  for(let s;(s=queue.shift());){
+    try{
+      await page.goto(url);await page.waitForFunction(()=>state.status);await page.addStyleTag({content:CSS});
+      const inDialog=await page.evaluate(s=>{const n=document.querySelector(s.montre);return n?!!n.closest("dialog"):true},s);
+      if(PREPARE[s.id]){await page.evaluate(PREPARE[s.id]);await page.waitForTimeout(900)}
+      else if(inDialog){
+        if(s.ouvre.startsWith("evotab:")){const t=s.ouvre.slice(7);await page.evaluate(t=>{document.querySelector(".evo-nav").click();document.querySelector('.evo-tabs [data-tab="'+t+'"]').click()},t)}
+        else await page.evaluate(id=>document.getElementById(id).click(),s.ouvre);
+        await page.waitForSelector("dialog[open]");
+      }
+      await page.waitForFunction(q=>document.querySelector(q),s.montre,{timeout:8000});
+      await page.waitForTimeout(500);await calm();
+      await page.waitForFunction(()=>![...document.querySelectorAll("dialog[open] .pill,dialog[open] #diag-state")].some(n=>n.textContent.startsWith("Vérification")),null,{timeout:8000});
+      const box=await page.evaluate(s=>{
+        const set=(id,v)=>{const n=document.getElementById(id);n.value=v;n.dispatchEvent(new Event("input",{bubbles:true}));n.dispatchEvent(new Event("change",{bubbles:true}))};
+        for(const [id,v] of Object.entries(s.saisie))set(id,v);
+        // Rien de propre à la machine qui fait les captures.
+        const put=(id,t)=>{const n=document.getElementById(id);if(n)n.textContent=t};
+        document.getElementById("rig-name").value=s.saisie["rig-name"]||"Mon PC";document.activeElement?.blur();
+        put("data-path","C:\\Users\\moi\\AppData\\Local\\Atlas IA Local");put("project-folder","Dossier des fichiers du projet : C:\\Users\\moi\\Documents\\Atlas\\Mon jeu vidéo");put("catalogue-distributed-info","Dossier : C:\\Users\\moi\\AppData\\Local\\Atlas IA Local\\neuronal · 60 Gio libres.");put("workspace-path","C:\\Users\\moi\\Documents\\Atlas");
+        const first=document.querySelector(s.montre),custom=!s.reglages.length||s.montre!=="#"+s.reglages[0];
+        const dialog=first.closest("dialog"),seen=n=>n&&n.getClientRects().length>0;
+        const zone=n=>n.matches("input,select,textarea")?n.closest("label")||n:n;
+        let marked=(custom?[first]:s.reglages.map(id=>document.getElementById(id))).filter(n=>n.closest("dialog")===dialog);
+        marked.forEach(n=>{for(let d=n.closest("details");d;d=d.parentElement.closest("details"))d.open=true});
+        marked=[...new Set(marked.map(zone))].filter(seen);
+        if(!marked.length)return null;
+        // Une fiche peut porter sur plusieurs parties d'un écran : la capture montre celle du premier réglage.
+        const area=marked[0].closest(".panel,section.manual,.composer,.topbar,.brand,.sidebar-bottom,.chat-search")||marked[0].closest("dialog")||marked[0].parentElement;
+        const near=marked.filter(n=>area.contains(n));marked=near.length?near:[marked[0]];
+        if(first.closest('.sidebar'))first.scrollIntoView({block:'center'});
+        const rect=n=>{const r=n.getBoundingClientRect();return{x:r.x+scrollX,y:r.y+scrollY,r:r.right+scrollX,b:r.bottom+scrollY}};
+        const union=l=>({x:Math.min(...l.map(r=>r.x)),y:Math.min(...l.map(r=>r.y)),r:Math.max(...l.map(r=>r.r)),b:Math.max(...l.map(r=>r.b))});
+        const rows=marked.map(rect),all=union(rows),a=rect(area),host=dialog||document.body,h=rect(host);
+        for(const r of rows.length<=3?rows:[all]){
+          const m=document.createElement("div");
+          m.style.cssText=`position:absolute;z-index:99;pointer-events:none;border:3px solid #e07a2f;border-radius:9px;left:${r.x-h.x-6}px;top:${r.y-h.y-5}px;width:${r.r-r.x+12}px;height:${r.b-r.y+10}px`;
+          if(!dialog)document.body.style.position="relative";host.append(m);
+        }
+        // Cadre : la partie de l'écran, limitée autour du réglage quand elle est trop haute.
+        const MAX=marked[0].closest(".sidebar")?300:560;let y=Math.min(a.y,all.y)-14,b=Math.max(a.b,all.b)+14;
+        if(b-y>MAX){const h=Math.max(MAX,all.b-all.y+60);const want=Math.max(y,(all.y+all.b)/2-h/2);b=Math.min(b,want+h);y=Math.max(y,b-h)}
+        let x=Math.min(a.x,all.x)-14,r=Math.max(a.r,all.r)+14;
+        if(dialog){x=Math.max(x,h.x);r=Math.min(r,h.r);y=Math.max(y,h.y);b=Math.min(b,h.b)}
+        else{if(b-y<200){const c=(y+b)/2;y=c-100;b=c+100}if(r-x<264)r=x+264}
+        if(marked[0].closest(".sidebar")){x=0;r=264}
+        x=Math.max(0,x);y=Math.max(0,y);r=Math.min(r,innerWidth);
+        return{x,y,width:r-x,height:b-y};
+      },s);
+      if(!box){console.log("masqué :",s.id);failed++;continue}
+      // La fenêtre s'agrandit pour contenir la zone : un élément hors de l'écran serait blanc.
+      if(inDialog)await page.setViewportSize({width:1180,height:Math.max(900,Math.ceil(box.y+box.height+20))});
+      await page.screenshot({path:path.join(out,s.id+".png"),clip:box});
+      await page.setViewportSize({width:1180,height:900});
+    }catch(e){console.log("échec :",s.id,e.message.split("\n")[0]);failed++}
+  }
+  };
+  await Promise.all([1,2,3,4].map(worker));
+  await browser.close();process.exit(failed?1:0);
+})();

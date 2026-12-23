@@ -1,0 +1,3084 @@
+# Manuel d'Atlas
+
+<!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
+
+Les 151 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 62 mots.
+Retour au [README](../README.md).
+
+Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
+Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît donc que dans Atlas. Les captures montrent un PC fictif.
+
+## Sommaire
+
+- **[Bien démarrer](#theme-01_demarrer)** : [Par où commencer ?](#premiers-pas), [Tout installer en une fois](#tout-installer), [Vérifier et réparer Atlas](#verifier-reparer), [L'adresse IP de ce PC](#adresse-ip), [Une seule fenêtre d'Atlas à la fois](#une-seule-fenetre), [L'adresse et le port de l'interface d'Atlas](#adresse-interface), [Où sont mes données ?](#dossier-donnees), [Sauvegarder mes données](#sauvegarder), [Mettre Atlas à jour](#mises-a-jour), [Le fichier .env](#jeton-github), [Les jauges CPU, GPU, RAM et VRAM](#charge-pc), [Voir ce que fait Atlas en direct](#activite), [La fenêtre noire qui s'ouvre avec Atlas](#fenetre-noire), [Désinstaller Atlas](#desinstaller)
+- **[Le chat](#theme-02_chat)** : [Poser une question](#poser-question), [Faire un calcul sans IA](#calcul-direct), [Choisir l'IA qui répond](#modele-chat), [Mode Généraliste ou Développeur](#mode-chat), [Style de réponse](#style-reponse), [Agents et skills dans le chat](#agent-chat), [Recherche Internet dans le chat](#internet-chat), [Le mode Réflexion](#reflexion), [La case Mémoire](#memoire-chat), [Le niveau : Normal, Non censuré ou Extrême](#non-censure), [La case Connecteurs](#connecteurs-chat), [La case Experts réseau](#experts-reseau), [Joindre un fichier ou une image](#joindre-fichier), [Faire lire une image à Atlas](#images-vision), [Dicter et écouter les réponses](#dicter), [Installer une belle voix](#belles-voix), [Changer ou désinstaller la voix](#changer-voix), [Faire lire Atlas avec ma voix](#ma-voix), [Mes fichiers](#mes-fichiers), [Retrouver une conversation](#retrouver-conversation), [Exporter ou supprimer une conversation](#exporter-conversation), [Le panneau d'aperçu](#apercu-artefact)
+- **[Modèles et moteur local](#theme-03_modeles)** : [Choisir et installer une IA locale](#catalogue), [Mes IA installées](#mes-ia), [Supprimer une IA du PC](#supprimer-ia), [Le moteur Ollama](#moteur-ollama), [Le matériel détecté](#materiel-detecte), [Choisir la carte graphique](#carte-graphique), [Vulkan ou ROCm pour les cartes AMD](#moteur-amd), [Économiser la mémoire de la carte](#economie-vram), [Mesurer la vitesse de l'IA](#mesurer-vitesse), [Installer un modèle précis](#installer-par-nom), [Contexte maximal](#contexte), [Réponse maximale](#reponse-maximale)
+- **[IA en ligne](#theme-04_en_ligne)** : [Autoriser ou couper les IA en ligne](#enligne-activer), [Ajouter la clé d'un hébergeur gratuit](#cle-hebergeur), [Le Routeur Atlas](#routeur), [Les limites gratuites](#quotas), [Les leçons apprises en ligne](#lecons)
+- **[Direction d'Atlas](#theme-05_direction)** : [Appliquer ma direction](#direction-activer), [La mission](#mission), [Les objectifs](#objectifs), [Les règles « Toujours » et « Jamais »](#regles), [Ton, longueur et franchise](#caractere), [L'autonomie d'Atlas](#autonomie-skills), [Envoyer ma direction aux IA en ligne](#direction-en-ligne), [Essayer et revenir en arrière](#direction-essayer)
+- **[Mémoire](#theme-06_memoire)** : [Ajouter une connaissance](#ajouter-note), [Importer des documents](#importer-documents), [Retrouver, modifier ou supprimer une note](#filtrer-notes), [La mémoire personnelle](#souvenirs), [Ajouter un souvenir](#ajouter-souvenir), [Écrire mon propre style](#style-personnalise)
+- **[Skills et agents](#theme-07_skills)** : [Trouver et activer un skill ou un agent](#skills-activer), [Créer un skill ou un agent](#skill-creer), [Laisser Atlas créer ses skills](#evolution-skills), [Demander un skill à Atlas](#demander-skill), [Skills conseillés pour un projet](#proposer-skills-projet), [Le choix automatique des skills](#choix-automatique), [Importer des skills depuis GitHub](#skills-github)
+- **[Studio et projets](#theme-08_studio)** : [Créer un programme avec le Studio](#studio-projet), [Corriger un code existant](#studio-corriger), [Demander l'avis d'autres PC](#studio-options), [Autoriser des bibliothèques externes](#studio-bibliotheques), [Retrouver un projet du Studio](#studio-resultats), [Docker, le bac à sable](#docker), [Créer et régler un projet](#projet-reglages), [Ajouter des fichiers à un projet](#projet-fichiers), [La mémoire d'un projet](#projet-memoire), [Exporter, importer ou archiver un projet](#projet-exporter)
+- **[Explorateur et apprentissage web](#theme-09_web)** : [Lancer une exploration](#explorateur-lancer), [Explorer régulièrement](#explorateur-horaires), [Les sites permis et interdits](#explorateur-sites), [Limiter le nombre de pages](#explorateur-pages), [La veille automatique (Apprentissage web)](#veille), [Le rythme de la veille](#veille-rythme)
+- **[Professeur et examen](#theme-10_professeur)** : [Lancer une séance du Professeur](#professeur-seance), [Choisir la bonne réponse](#professeur-trancher), [Régler les séances](#professeur-regler), [Passer un examen](#examen-passer), [Régler l'examen](#examen-regler), [Ajouter mes propres questions](#ajouter-question-examen)
+- **[Modèle Atlas et entraînement](#theme-11_entrainement)** : [Installer le modèle Atlas](#modele-atlas), [Enseigner une correction](#enseigner-correction), [Entraîner avec ma mémoire](#entrainer-memoire), [Préparer les poids et les modules](#poids-prepares), [L'entraînement automatique](#evolution-auto), [Étapes, exemples et progrès minimal](#entrainement-limites), [Les versions du modèle](#versions-modele)
+- **[Intelligence évolutive](#theme-12_evolutive)** : [Les modes de l'intelligence évolutive](#evolutive-mode), [Pause et arrêt d'urgence](#evolutive-urgence), [ACEE : raisonner sans modèle de langage](#acee), [DNGE et ANRE : créer des réseaux](#dnge-anre), [Guardian : protéger le PC](#limites-guardian), [Le rapport du jour](#rapport-jour)
+- **[Labo sécurité](#theme-13_labo)** : [Contrôler un appareil ou un site](#labo-appareils), [Chercher des failles dans mon code](#labo-code), [Comprendre un fichier inconnu](#labo-fichier), [Lire un rapport](#labo-rapports), [Les défis](#labo-defis)
+- **[Plusieurs machines](#theme-14_reseau)** : [Relier un autre PC](#inscrire-machine), [Les ports utilisés par Atlas](#ports-reseau), [Limiter les ressources de ce PC](#cluster-ressources), [Brancher un autre moteur local](#moteur-externe), [Entraîner sur plusieurs PC](#cluster-entrainement), [Répartir un seul modèle sur plusieurs PC](#modele-reparti), [Configurer un rig : nom, adresse et cartes](#rig-reseau), [Budgets de mémoire du rig](#rig-memoire), [Atlas sur un téléphone Android](#android)
+- **[Connecteurs, disques et NAS](#theme-15_outils)** : [Ajouter un connecteur](#connecteurs-ajouter), [Autoriser ou bloquer un outil](#connecteurs-regles), [Utiliser un disque externe ou un NAS](#bibliotheque-externe), [Taille et rythme de l'archive](#bibliotheque-limites)
+- **[Dépannage](#theme-16_depannage)** : [« Aucun modèle » ou Atlas ne répond pas](#aucun-modele), [Atlas est lent](#atlas-lent), [Mémoire insuffisante](#memoire-insuffisante), [« Port 11435 occupé »](#port-occupe), [Un téléchargement échoue](#telechargement-bloque), [Une mise à jour a été annulée](#maj-annulee), [Le micro ne marche pas](#micro-refuse), [Un autre PC refuse la connexion](#noeud-refuse), [Lire le journal de réparation](#journal)
+- **[Logiciels installés avec Atlas](#theme-17_logiciels)** : [La liste des logiciels installés avec Atlas](#logiciels-atlas), [Python et ses modules](#logiciel-python), [Ollama, le moteur des IA locales](#logiciel-ollama), [Ton IA locale (le modèle)](#logiciel-modele), [PyTorch, le moteur d'entraînement](#logiciel-pytorch), [WSL 2, le Linux intégré à Windows](#wsl), [Docker Desktop : l'installation pas à pas](#docker-desktop), [Le contrat et la licence de Docker](#docker-contrat), [Les images Docker d'Atlas](#docker-images), [Docker ne démarre pas : les pannes courantes](#docker-pannes), [Activer la virtualisation dans le BIOS](#virtualisation), [Redémarrer pendant l'installation](#redemarrage-installation), [Whisper, la dictée vocale](#logiciel-whisper), [RapidOCR, la lecture du texte des images](#logiciel-ocr), [Retirer un logiciel installé par Atlas](#desinstaller-logiciels)
+- **[Lexique](#lexique)**
+
+<a name="theme-01_demarrer"></a>
+## Bien démarrer
+
+<a name="premiers-pas"></a>
+### Par où commencer ?
+
+Le guide « Premiers pas » t'emmène en six étapes : installer une IA, choisir sa liberté de parole, essayer une IA gratuite en ligne, écrire ton objectif, passer un premier examen et lancer une première leçon.
+
+**Pourquoi ?** C'est le chemin le plus court pour avoir un Atlas qui répond. Rien ne démarre sans que tu appuies.
+
+**Comment faire**
+
+- Ouvre « Premiers pas » dans le menu de gauche.
+- Suis l'étape affichée, ou appuie sur « Passer cette étape ».
+- Reviens quand tu veux : Atlas retient ce qui est déjà fait.
+
+**Exemple** : Sur un PC neuf, commence par l'étape 1. Les étapes 5 et 6 ont besoin d'une IA installée.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/premiers-pas.webp" alt="Capture : Par où commencer ?" width="264">
+
+Voir aussi : [Tout installer en une fois](#tout-installer) · [Choisir et installer une IA locale](#catalogue) · [Le niveau : Normal, Non censuré ou Extrême](#non-censure) · [Les objectifs](#objectifs)
+
+<a name="tout-installer"></a>
+### Tout installer en une fois
+
+Un seul bouton prépare ton PC : moteur Ollama, IA conseillée, moteur d'entraînement, veille web, WSL 2, Docker et ses images. Tout se télécharge et s'installe à la suite, sans autre clic.
+
+**Pourquoi ?** Tu évites d'installer chaque outil à la main. Atlas affiche la taille de chaque téléchargement avant de commencer, et un « i » à chaque ligne explique le logiciel.
+
+**Comment faire**
+
+- Ouvre « Vérifier & réparer ».
+- Appuie sur « Tout installer ».
+- Décoche ce que tu ne veux pas. Appuie sur un « i » pour savoir à quoi sert un logiciel.
+- Appuie une fois sur « Tout installer » et laisse Atlas ouvert.
+- Réponds Oui à la fenêtre d'autorisation de Windows (WSL 2 et Docker).
+- Si Atlas affiche « Redémarrer maintenant », redémarre : Atlas se rouvre seul et termine.
+
+**Exemple** : Tu ne veux pas tester de code ? Décoche WSL 2, Docker et ses images, tu gagnes plusieurs Go.
+
+**Conseil** : Sans winget, Atlas télécharge les installateurs officiels (ollama.com, docker.com) et vérifie leur signature avant de les lancer. Au premier lancement de Docker, accepte son contrat.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/tout-installer.webp" alt="Capture : Tout installer en une fois" width="620">
+
+Voir aussi : [La liste des logiciels installés avec Atlas](#logiciels-atlas) · [Vérifier et réparer Atlas](#verifier-reparer) · [Docker Desktop : l'installation pas à pas](#docker-desktop) · [Redémarrer pendant l'installation](#redemarrage-installation)
+
+<a name="verifier-reparer"></a>
+### Vérifier et réparer Atlas
+
+Atlas contrôle ses composants à chaque démarrage et te dit lesquels manquent.
+
+**Pourquoi ?** C'est le premier endroit à regarder quand quelque chose ne marche pas.
+
+**Comment faire**
+
+- Ouvre « Vérifier & réparer ».
+- Lis les lignes en rouge ou en orange.
+- Appuie sur « Réparer » à côté de la ligne, ou sur « Tout réparer ».
+- Appuie sur « Revérifier » à la fin.
+
+**Exemple** : « Moteur Ollama : installé, mais pas démarré » se règle avec « Réparer ».
+
+**Conseil** : La dictée vocale et la lecture du texte des images sont facultatives. Leur absence n'est pas une panne.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/verifier-reparer.webp" alt="Capture : Vérifier et réparer Atlas" width="620">
+
+Voir aussi : [Tout installer en une fois](#tout-installer) · [« Aucun modèle » ou Atlas ne répond pas](#aucun-modele) · [Lire le journal de réparation](#journal)
+
+<a name="adresse-ip"></a>
+### L'adresse IP de ce PC
+
+L'adresse IP est le numéro de ton PC sur le réseau de la maison. Les autres machines s'en servent pour le trouver.
+
+**Pourquoi ?** Tu en as besoin seulement pour relier plusieurs PC entre eux. Pour utiliser Atlas sur un seul PC, il n'y a rien à régler.
+
+**Comment faire**
+
+- Regarde l'adresse affichée ci-dessus : Atlas vient de la lire sur ton PC.
+- Pour un rig, écris-la dans « Configurer mon rig », champ « IPv4 privée / VPN ».
+- Pour une autre machine, écris l'adresse de cette machine dans « Réseau de calcul ».
+- Appuie sur « Enregistrer ».
+
+**Exemple** : 192.168.1.20 est une adresse de maison classique. 127.0.0.1 veut dire « ce PC lui-même » : aucune autre machine ne peut l'utiliser.
+
+**Conseil** : La box peut changer cette adresse. Pour la garder, réserve-la dans les réglages de ta box (souvent « bail DHCP statique »). N'utilise pas ton adresse Internet publique.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/adresse-ip.webp" alt="Capture : L'adresse IP de ce PC" width="620">
+
+Voir aussi : [Relier un autre PC](#inscrire-machine) · [Configurer un rig : nom, adresse et cartes](#rig-reseau) · [L'adresse et le port de l'interface d'Atlas](#adresse-interface) · [Contrôler un appareil ou un site](#labo-appareils)
+
+<a name="une-seule-fenetre"></a>
+### Une seule fenêtre d'Atlas à la fois
+
+Atlas ne s'ouvre qu'une fois sur ton PC. Si tu le relances, la fenêtre déjà ouverte revient devant.
+
+**Pourquoi ?** Deux Atlas ouverts ensemble se gênent : ils utilisent les mêmes données et peuvent bloquer une mise à jour.
+
+**Comment faire**
+
+- Il n'y a rien à régler.
+- Si Atlas est resté bloqué sans fenêtre, il te propose de fermer l'ancien : réponds « Oui ».
+- S'il tourne en mode console, la fenêtre te propose aussi de le fermer.
+
+**Exemple** : Tu cliques deux fois sur l'icône d'Atlas : une seule fenêtre s'ouvre.
+
+**Conseil** : Réponds « Non » si Atlas travaille encore, par exemple pendant un entraînement : le fermer arrête ce travail.
+
+Voir aussi : [Une mise à jour a été annulée](#maj-annulee) · [« Port 11435 occupé »](#port-occupe) · [Mettre Atlas à jour](#mises-a-jour)
+
+<a name="adresse-interface"></a>
+### L'adresse et le port de l'interface d'Atlas
+
+Atlas s'affiche à une adresse réservée à ton PC, qui commence par 127.0.0.1. Le nombre après les deux-points est le port.
+
+**Pourquoi ?** Personne d'autre sur le réseau ne peut ouvrir ton Atlas. C'est voulu, pour protéger tes conversations.
+
+**Comment faire**
+
+- Il n'y a rien à régler : Atlas choisit un port libre à chaque démarrage.
+- Pour garder toujours le même port, lance Atlas en mode console avec « --port », par exemple : python lancer.py --port 8765.
+
+**Exemple** : http://127.0.0.1:8765/ ouvre Atlas sur ce PC seulement.
+
+Voir aussi : [L'adresse IP de ce PC](#adresse-ip) · [Atlas sur un téléphone Android](#android) · [Les ports utilisés par Atlas](#ports-reseau)
+
+<a name="dossier-donnees"></a>
+### Où sont mes données ?
+
+Conversations, souvenirs, notes et réglages sont dans un dossier de ton PC. Rien n'est stocké sur Internet.
+
+**Pourquoi ?** Connaître ce dossier sert à faire une copie de sécurité ou à changer de PC.
+
+**Comment faire**
+
+- Ouvre « Diagnostics & modèles ».
+- Descends jusqu'à « Stockage » : le chemin complet est affiché.
+
+**Exemple** : Sous Windows, c'est %LOCALAPPDATA%\\Atlas IA Local. Colle ce texte dans la barre de l'Explorateur pour l'ouvrir.
+
+**Conseil** : Ferme Atlas avant de copier ce dossier, et ne modifie pas les fichiers à la main.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/dossier-donnees.webp" alt="Capture : Où sont mes données ?" width="620">
+
+Voir aussi : [Sauvegarder mes données](#sauvegarder) · [Mes fichiers](#mes-fichiers) · [Utiliser un disque externe ou un NAS](#bibliotheque-externe)
+
+<a name="sauvegarder"></a>
+### Sauvegarder mes données
+
+Atlas peut copier sa base complète, conversations comprises, sur un autre disque ou un NAS.
+
+**Pourquoi ?** Si ton disque tombe en panne, tu ne perds pas tes conversations.
+
+**Comment faire**
+
+- Branche ton disque ou monte le partage de ton NAS.
+- Ouvre « Disques & NAS » et écris le dossier.
+- Coche « Activer l'archivage automatique » et « Sauvegarder aussi la base complète ».
+- Appuie sur « Enregistrer », puis « Synchroniser maintenant ».
+
+**Exemple** : Dossier D:\\SauvegardeAtlas, synchronisation toutes les 30 minutes.
+
+**Conseil** : Cette copie contient tes conversations privées. Choisis un dossier que toi seul peux lire.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/sauvegarder.webp" alt="Capture : Sauvegarder mes données" width="620">
+
+Voir aussi : [Où sont mes données ?](#dossier-donnees) · [Utiliser un disque externe ou un NAS](#bibliotheque-externe) · [Exporter, importer ou archiver un projet](#projet-exporter)
+
+<a name="mises-a-jour"></a>
+### Mettre Atlas à jour
+
+Au démarrage, Atlas regarde si une nouvelle version existe et te demande ton accord avant de l'installer.
+
+**Pourquoi ?** Les nouvelles versions apportent des fonctions et des corrections. Tes données ne sont pas touchées.
+
+**Comment faire**
+
+- Ferme Atlas, puis rouvre-le.
+- Réponds « Oui » quand il propose la mise à jour.
+- S'il te demande de fermer un autre Atlas, ferme-le, puis appuie sur « Réessayer ».
+- Laisse-le travailler sans fermer la fenêtre : il installe la version, la vérifie, puis s'ouvre.
+
+**Exemple** : Tu peux aussi lancer METTRE\_A\_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
+
+**Conseil** : Pour ne plus vérifier au démarrage, mets ATLAS\_UPDATE\_AUTO=0 dans le fichier .env.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/mises-a-jour.webp" alt="Capture : Mettre Atlas à jour" width="264">
+
+Voir aussi : [Une mise à jour a été annulée](#maj-annulee) · [Une seule fenêtre d'Atlas à la fois](#une-seule-fenetre) · [Sauvegarder mes données](#sauvegarder) · [Le fichier .env](#jeton-github)
+
+<a name="jeton-github"></a>
+### Le fichier .env
+
+Le fichier .env, dans le dossier d'Atlas, garde tes clés et quelques réglages. Il n'est jamais envoyé sur GitHub.
+
+**Pourquoi ?** Tu peux y changer un réglage sans toucher au programme. Les mises à jour marchent sans jeton GitHub, car le dépôt d'Atlas est public.
+
+**Comment faire**
+
+- Copie .env.example et nomme la copie .env.
+- Écris la valeur après le signe =, puis enregistre.
+- Redémarre Atlas.
+- Si une ancienne ligne ATLAS\_GITHUB\_TOKEN= est remplie, tu peux la vider : elle ne sert plus.
+
+**Exemple** : ATLAS\_UPDATE\_CANAL=stable ne propose que les versions finales ; auto suit le type de ta version actuelle.
+
+**Conseil** : Ne montre ce fichier à personne. Les clés des IA en ligne s'y rangent toutes seules depuis l'écran « IA en ligne ».
+
+Voir aussi : [Mettre Atlas à jour](#mises-a-jour) · [Ajouter la clé d'un hébergeur gratuit](#cle-hebergeur)
+
+<a name="charge-pc"></a>
+### Les jauges CPU, GPU, RAM et VRAM
+
+En bas du menu, quatre jauges montrent en direct le travail de ton PC : processeur, carte graphique, mémoire vive et mémoire de la carte.
+
+**Pourquoi ?** Elles disent ce qui ralentit Atlas. Une jauge devient orange à partir de 90 %.
+
+**Comment faire**
+
+- Regarde-les pendant une réponse.
+- Passe la souris dessus pour voir le nom et le détail de chaque carte.
+
+**Exemple** : VRAM à 98 % : le modèle remplit ta carte. Prends un modèle plus petit ou réduis le contexte.
+
+**Conseil** : « — » veut dire que la valeur n'est pas mesurable sur ce PC. Ce n'est pas une panne.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/charge-pc.webp" alt="Capture : Les jauges CPU, GPU, RAM et VRAM" width="264">
+
+Voir aussi : [Voir ce que fait Atlas en direct](#activite) · [Choisir la carte graphique](#carte-graphique) · [Atlas est lent](#atlas-lent) · [Guardian : protéger le PC](#limites-guardian)
+
+<a name="activite"></a>
+### Voir ce que fait Atlas en direct
+
+Chaque action d'Atlas s'affiche sur une ligne, avec l'heure : modèle chargé ou retiré de la mémoire, question traitée, souvenir enregistré, apprentissage, téléchargement, erreur.
+
+**Pourquoi ?** Tu sais si Atlas travaille, ce qui occupe la mémoire de ton PC, et pourquoi il est lent.
+
+**Comment faire**
+
+- Ouvre « Activité en direct » dans le menu.
+- Laisse les lignes défiler.
+- Remonte dans la liste pour lire tranquillement : le défilement s'arrête. Redescends en bas pour le reprendre.
+
+**Exemple** : « qwen3:8b chargé en mémoire : 5,2 Go sur la carte graphique, 0,0 Go en mémoire vive » : tout tient sur ta carte, c'est le plus rapide.
+
+**Conseil** : Le texte de tes conversations et de tes souvenirs n'y est jamais écrit, et les clés sont masquées. Les lignes sont aussi dans activite.log, dans ton dossier de données.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/activite.webp" alt="Capture : Voir ce que fait Atlas en direct" width="620">
+
+Voir aussi : [La fenêtre noire qui s'ouvre avec Atlas](#fenetre-noire) · [Les jauges CPU, GPU, RAM et VRAM](#charge-pc) · [Atlas est lent](#atlas-lent) · [Lire le journal de réparation](#journal)
+
+<a name="fenetre-noire"></a>
+### La fenêtre noire qui s'ouvre avec Atlas
+
+Sous Windows, une fenêtre noire s'ouvre avec Atlas et fait défiler son activité en direct.
+
+**Pourquoi ?** Tu peux la garder à côté d'Atlas pour voir ce qu'il fait, même quand tu es sur un autre écran.
+
+**Comment faire**
+
+- Pour la fermer, clique sur sa croix : Atlas continue de marcher.
+- Pour la rouvrir : « Activité en direct », puis « Ouvrir la fenêtre noire ».
+- Pour ne plus la voir au démarrage, décoche « L'ouvrir à chaque démarrage ».
+
+**Exemple** : Pendant une réponse, tu y vois le modèle se charger, puis sa vitesse d'écriture.
+
+**Conseil** : Cliquer dans la fenêtre noire peut figer son affichage. Appuie sur Échap pour le reprendre. Atlas, lui, n'est pas ralenti.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/fenetre-noire.webp" alt="Capture : La fenêtre noire qui s'ouvre avec Atlas" width="620">
+
+Voir aussi : [Voir ce que fait Atlas en direct](#activite) · [Une seule fenêtre d'Atlas à la fois](#une-seule-fenetre)
+
+<a name="desinstaller"></a>
+### Désinstaller Atlas
+
+Tu peux retirer Atlas sans perdre tes données : elles sont gardées sauf si tu demandes leur suppression.
+
+**Comment faire**
+
+- Ouvre les Paramètres de Windows, puis « Applications ».
+- Cherche « Atlas IA » et choisis « Désinstaller ».
+- Si tu avais décompressé Atlas à la main, lance plutôt DESINSTALLER.bat dans son dossier.
+
+**Exemple** : DESINSTALLER.bat pose la question avant d'effacer tes données. Réponds N pour les garder.
+
+**Conseil** : Les modèles téléchargés par Ollama ne sont pas supprimés. Pour récupérer leur place, efface-les avant dans « Mes IA installées ».
+
+Voir aussi : [Supprimer une IA du PC](#supprimer-ia) · [Où sont mes données ?](#dossier-donnees) · [Sauvegarder mes données](#sauvegarder)
+
+<a name="theme-02_chat"></a>
+## Le chat
+
+<a name="poser-question"></a>
+### Poser une question
+
+La zone du bas est l'endroit où tu parles à Atlas. Il répond avec l'IA choisie dans le menu « Modèle ».
+
+**Comment faire**
+
+- Écris ta demande.
+- Appuie sur Entrée pour l'envoyer.
+- Appuie sur Maj+Entrée pour aller à la ligne.
+- Appuie sur Échap ou « Arrêter » pour stopper une réponse.
+
+**Exemple** : « Écris un mail poli pour demander un report de rendez-vous à jeudi. »
+
+**Conseil** : Passe la souris sur ta question pour la modifier, ou régénère la dernière réponse si elle ne te convient pas.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/poser-question.webp" alt="Capture : Poser une question" width="620">
+
+Voir aussi : [Choisir l'IA qui répond](#modele-chat) · [Joindre un fichier ou une image](#joindre-fichier) · [Dicter et écouter les réponses](#dicter) · [Faire un calcul sans IA](#calcul-direct)
+
+<a name="calcul-direct"></a>
+### Faire un calcul sans IA
+
+Commence ton message par le signe = et Atlas calcule lui-même, sans utiliser de modèle.
+
+**Pourquoi ?** Le résultat est exact et immédiat. Une IA peut se tromper dans un calcul.
+
+**Comment faire**
+
+- Écris = suivi de ton calcul.
+- Appuie sur Entrée.
+
+**Exemple** : = 1250\*1.2 affiche 1500.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/calcul-direct.webp" alt="Capture : Faire un calcul sans IA" width="620">
+
+Voir aussi : [Poser une question](#poser-question)
+
+<a name="modele-chat"></a>
+### Choisir l'IA qui répond
+
+Le menu « Modèle » choisit l'IA qui répond à cette conversation.
+
+**Pourquoi ?** Un petit modèle répond vite. Un gros modèle répond mieux, mais plus lentement.
+
+**Comment faire**
+
+- Ouvre le menu « Modèle » sous ton message.
+- Garde « Automatique » si tu hésites : Atlas prend le meilleur modèle qui tient dans ton PC.
+- Choisis « Routeur Atlas » pour utiliser une IA en ligne gratuite.
+
+**Exemple** : qwen3:4b pour une question simple, qwen2.5-coder:7b pour du code.
+
+**Conseil** : À chaque démarrage, Atlas revient à l'IA locale. Une IA en ligne n'est jamais choisie dans ton dos. Le menu est grisé quand le niveau « Non censuré » ou « Extrême » est actif.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/modele-chat.webp" alt="Capture : Choisir l'IA qui répond" width="620">
+
+Voir aussi : [Choisir et installer une IA locale](#catalogue) · [Le Routeur Atlas](#routeur) · [Le niveau : Normal, Non censuré ou Extrême](#non-censure) · [« Aucun modèle » ou Atlas ne répond pas](#aucun-modele)
+
+<a name="mode-chat"></a>
+### Mode Généraliste ou Développeur
+
+Le mode donne une consigne de départ à l'IA : répondre à tout, ou se concentrer sur le code.
+
+**Pourquoi ?** En mode Développeur, elle donne les fichiers, les commandes d'installation et les tests.
+
+**Comment faire**
+
+- Ouvre « Mode » sous ton message.
+- Choisis « Développeur » pour programmer, « Généraliste » pour le reste.
+
+**Exemple** : Pour « crée un site vitrine », prends « Développeur ».
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/mode-chat.webp" alt="Capture : Mode Généraliste ou Développeur" width="620">
+
+Voir aussi : [Choisir l'IA qui répond](#modele-chat) · [Créer un programme avec le Studio](#studio-projet)
+
+<a name="style-reponse"></a>
+### Style de réponse
+
+Le style règle la façon de répondre : Normal, Concis, Détaillé, Pédagogue, Formel ou Personnalisé.
+
+**Comment faire**
+
+- Ouvre « Style » sous ton message.
+- Choisis un style : il reste actif jusqu'à ce que tu le changes.
+
+**Exemple** : « Pédagogue » explique comme à un débutant, avec un exemple. « Concis » va droit au but.
+
+**Conseil** : « Personnalisé » utilise le texte que tu écris dans « Mémoire personnelle ».
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/style-reponse.webp" alt="Capture : Style de réponse" width="620">
+
+Voir aussi : [Écrire mon propre style](#style-personnalise) · [Ton, longueur et franchise](#caractere)
+
+<a name="agent-chat"></a>
+### Agents et skills dans le chat
+
+Un agent est un spécialiste, un skill est une méthode. Atlas les ajoute à sa consigne quand ils sont utiles.
+
+**Pourquoi ?** L'IA suit alors une vraie méthode au lieu d'improviser.
+
+**Comment faire**
+
+- Laisse « Agent » sur « Automatique ».
+- Choisis un agent précis pour l'imposer, ou « Aucun » pour t'en passer.
+- Décoche « Skills » pour une réponse sans méthode ajoutée.
+
+**Exemple** : Pour contrôler un formulaire, force un agent de sécurité.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/agent-chat.webp" alt="Capture : Agents et skills dans le chat" width="620">
+
+Voir aussi : [Trouver et activer un skill ou un agent](#skills-activer) · [Le choix automatique des skills](#choix-automatique)
+
+<a name="internet-chat"></a>
+### Recherche Internet dans le chat
+
+Ce menu décide si Atlas peut chercher sur le web avant de répondre.
+
+**Pourquoi ?** Une IA ne connaît pas l'actualité. Une recherche lui donne des pages récentes, citées sous la réponse.
+
+**Comment faire**
+
+- « Automatique » : Atlas cherche seulement si c'est utile.
+- « Forcé » : il cherche à chaque fois.
+- « Approfondie » : plusieurs recherches, jusqu'à 12 pages, puis un rapport.
+- « Désactivé » : aucune recherche web pour ce message.
+
+**Exemple** : « Compare trois aspirateurs robots de cette année » : prends « Approfondie ».
+
+**Conseil** : Les mots-clés partent vers un moteur de recherche public. N'y mets rien de confidentiel.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/internet-chat.webp" alt="Capture : Recherche Internet dans le chat" width="620">
+
+Voir aussi : [Lancer une exploration](#explorateur-lancer) · [La veille automatique (Apprentissage web)](#veille)
+
+<a name="reflexion"></a>
+### Le mode Réflexion
+
+Le modèle réfléchit avant de répondre. C'est plus lent, mais meilleur pour les questions difficiles.
+
+**Comment faire**
+
+- Coche « Réflexion » sous ton message.
+- Lis la réflexion en direct ; elle se replie ensuite au-dessus de la réponse.
+
+**Exemple** : Coche-la pour un problème de logique ou un bug compliqué. Décoche-la pour une question simple.
+
+**Conseil** : Elle marche avec Qwen3, les modèles Atlas et DeepSeek-R1. Avec un autre modèle, Atlas répond directement et te le dit.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/reflexion.webp" alt="Capture : Le mode Réflexion" width="620">
+
+Voir aussi : [Choisir l'IA qui répond](#modele-chat) · [Atlas est lent](#atlas-lent)
+
+<a name="memoire-chat"></a>
+### La case Mémoire
+
+Cochée, Atlas cherche dans tes notes et tes documents les passages utiles à ta question.
+
+**Pourquoi ?** Il répond avec tes informations à toi, pas seulement avec ce qu'il a appris.
+
+**Comment faire**
+
+- Laisse la case cochée en général.
+- Décoche-la pour une réponse neutre, sans tes notes.
+
+**Exemple** : « Quelles sont les conventions de mon projet ? » a besoin de la mémoire.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/memoire-chat.webp" alt="Capture : La case Mémoire" width="620">
+
+Voir aussi : [Ajouter une connaissance](#ajouter-note) · [La mémoire personnelle](#souvenirs)
+
+<a name="non-censure"></a>
+### Le niveau : Normal, Non censuré ou Extrême
+
+Le menu « Niveau » règle la liberté de ton d'Atlas dans le chat. Il revient à « Normal » à chaque ouverture.
+
+**Pourquoi ?** Un modèle normal refuse parfois une question légale par excès de prudence. Les deux autres niveaux utilisent un modèle local dont on a retiré les refus.
+
+**Comment faire**
+
+- « Normal » : le modèle choisi répond, avec ses refus habituels.
+- « Non censuré » : presque tous les sujets, sans morale ; un danger réel est encore signalé.
+- « Extrême » : sans avertissement ni détour, y compris des sujets crus ou sombres et la fiction pour adultes. Atlas te demande de confirmer.
+- La première fois, accepte le téléchargement : Atlas propose la taille adaptée à ce PC.
+- Un bandeau reste affiché, rouge pour « Extrême ». Remets « Normal » pour retrouver ton modèle.
+
+**Exemple** : Carte de 16 Go : Qwen3 14B (9 Go). Carte de 8 Go : Qwen3 8B (5 Go). Petit PC sans carte : 0.6B ou 1.7B.
+
+**Conseil** : Le guide « Premiers pas » explique aussi ces niveaux. Ce modèle n'est pas plus intelligent et se trompe plus souvent : vérifie ce qui touche à la santé, à l'argent ou à la loi. À tous les niveaux, Atlas a pour consigne de refuser d'aider à causer un tort grave à quelqu'un (armes, virus, piratage d'autrui) et tout contenu sexuel impliquant un mineur. Le Professeur, l'explorateur, le Labo, le Studio et l'entraînement gardent le modèle normal. Les connecteurs demandent toujours ton accord. Si tu changes de matériel, Atlas te propose une autre taille.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/non-censure.webp" alt="Capture : Le niveau : Normal, Non censuré ou Extrême" width="620">
+
+Voir aussi : [Choisir l'IA qui répond](#modele-chat) · [Choisir et installer une IA locale](#catalogue) · [Mémoire insuffisante](#memoire-insuffisante)
+
+<a name="connecteurs-chat"></a>
+### La case Connecteurs
+
+Cochée, l'IA peut utiliser les outils des connecteurs que tu as activés, avec ton accord.
+
+**Comment faire**
+
+- Ajoute et active d'abord un connecteur : la case apparaît ensuite sous ton message.
+- Coche-la.
+- Quand une demande d'accord s'affiche, choisis « Autoriser une fois », « Toujours autoriser cet outil » ou « Refuser ».
+
+**Exemple** : Avec le connecteur « heure », demande « Quelle heure est-il à Tokyo ? ».
+
+**Conseil** : Aux niveaux « Non censuré » et « Extrême », Atlas demande ton accord à chaque outil, même réglé sur « Toujours ».
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/connecteurs-chat.webp" alt="Capture : La case Connecteurs" width="620">
+
+Voir aussi : [Ajouter un connecteur](#connecteurs-ajouter) · [Autoriser ou bloquer un outil](#connecteurs-regles)
+
+<a name="experts-reseau"></a>
+### La case Experts réseau
+
+Cochée, Atlas envoie ta demande aux PC que tu as inscrits, puis fait la synthèse de leurs réponses.
+
+**Pourquoi ?** Plusieurs modèles donnent plusieurs avis. Cela ne réunit pas leur mémoire.
+
+**Comment faire**
+
+- Inscris d'abord une machine dans « Réseau de calcul ».
+- Coche « Experts réseau » pour les demandes que tu acceptes de partager.
+
+**Exemple** : Un PC propose une solution, un autre la relit.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/experts-reseau.webp" alt="Capture : La case Experts réseau" width="620">
+
+Voir aussi : [Relier un autre PC](#inscrire-machine)
+
+<a name="joindre-fichier"></a>
+### Joindre un fichier ou une image
+
+Le trombone ajoute des fichiers à ton message : PDF, Word, Excel, PowerPoint, code ou images.
+
+**Comment faire**
+
+- Appuie sur le trombone et choisis tes fichiers (25 Mo maximum chacun).
+- Écris ce que tu veux en faire.
+- Envoie.
+
+**Exemple** : Joins un tableau Excel et demande « Fais un graphique des ventes par mois ».
+
+**Conseil** : Pour les tableaux, Atlas calcule lui-même les sommes et les moyennes : elles sont exactes.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/joindre-fichier.webp" alt="Capture : Joindre un fichier ou une image" width="620">
+
+Voir aussi : [Faire lire une image à Atlas](#images-vision) · [Mes fichiers](#mes-fichiers)
+
+<a name="images-vision"></a>
+### Faire lire une image à Atlas
+
+Pour comprendre une image, il faut un modèle « Vision ». Atlas le prend tout seul quand tu joins une image.
+
+**Comment faire**
+
+- Ouvre « Catalogue IA locales ».
+- Installe un modèle marqué « Vision ».
+- Joins ton image dans le chat et pose ta question.
+
+**Exemple** : qwen2.5vl:3b (3,2 Go) convient à un PC modeste, qwen2.5vl:7b (6 Go) voit mieux.
+
+**Conseil** : Pour lire seulement du texte, installe l'OCR dans « Vérifier & réparer ».
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/images-vision.webp" alt="Capture : Faire lire une image à Atlas" width="620">
+
+Voir aussi : [Joindre un fichier ou une image](#joindre-fichier) · [Choisir et installer une IA locale](#catalogue)
+
+<a name="dicter"></a>
+### Dicter et écouter les réponses
+
+Le micro transforme ta voix en texte, sur ton PC. « Lire », sous une réponse, la lit à voix haute.
+
+**Pourquoi ?** L'enregistrement n'est ni envoyé sur Internet ni gardé.
+
+**Comment faire**
+
+- Installe la dictée une fois dans « Vérifier & réparer » (environ 100 Mo).
+- Appuie sur le micro, parle, puis appuie de nouveau.
+- Relis le texte et envoie.
+
+**Exemple** : Une question dictée est lue automatiquement à la réponse.
+
+**Conseil** : Au premier essai, Atlas télécharge environ 470 Mo. Une dictée dure 5 minutes au maximum.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/dicter.webp" alt="Capture : Dicter et écouter les réponses" width="620">
+
+Voir aussi : [Installer une belle voix](#belles-voix) · [Le micro ne marche pas](#micro-refuse) · [Vérifier et réparer Atlas](#verifier-reparer)
+
+<a name="belles-voix"></a>
+### Installer une belle voix
+
+« Lire », sous une réponse, utilise les voix de Windows. Tu peux installer une voix plus naturelle : Kokoro ou Qwen3-TTS.
+
+**Pourquoi ?** Une fois installée, la voix marche sans Internet, gratuitement, et rien de ce qui est lu ne quitte ton PC.
+
+**Comment faire**
+
+- Ouvre « Belles voix » dans le menu de gauche.
+- Écoute les extraits : rien n'est installé.
+- Appuie sur « Installer » et accepte le téléchargement.
+- Appuie sur « Lire » sous une réponse.
+
+**Exemple** : Kokoro (0,4 Go) tourne sur le processeur et laisse la carte graphique à l'IA. Qwen3-TTS (2,3 Go) est plus expressive, mais partage la carte avec l'IA pendant la lecture.
+
+**Conseil** : Si tu hésites, prends Kokoro. Avec Qwen3-TTS, si la carte est pleine, Atlas lit avec la voix de Windows et te le dit. Sans carte graphique, Qwen3-TTS est trop lente. La mémoire est rendue après trois minutes sans lecture.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/belles-voix.webp" alt="Capture : Installer une belle voix" width="620">
+
+Voir aussi : [Changer ou désinstaller la voix](#changer-voix) · [Faire lire Atlas avec ma voix](#ma-voix) · [Dicter et écouter les réponses](#dicter) · [Mémoire insuffisante](#memoire-insuffisante)
+
+<a name="changer-voix"></a>
+### Changer ou désinstaller la voix
+
+Le menu « Voix » choisit qui lit. Une seule famille de voix est installée à la fois, pour ne pas remplir ton disque.
+
+**Pourquoi ?** Si tu installes Qwen3-TTS alors que Kokoro est là, Kokoro est désinstallée automatiquement, et inversement. L'ancienne part seulement quand la nouvelle est téléchargée et essayée.
+
+**Comment faire**
+
+- Ouvre « Belles voix ».
+- Choisis une voix dans le menu, puis « Écouter ».
+- Pour changer de famille, appuie sur « Remplacer ».
+- « Désinstaller » supprime la voix et revient à celles de Windows.
+
+**Exemple** : Si le téléchargement de Qwen3-TTS est coupé, Kokoro reste en place et continue de lire.
+
+**Conseil** : Pendant un remplacement, il faut de la place pour les deux : environ 3 Go libres pour Qwen3-TTS.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/changer-voix.webp" alt="Capture : Changer ou désinstaller la voix" width="620">
+
+Voir aussi : [Installer une belle voix](#belles-voix) · [Faire lire Atlas avec ma voix](#ma-voix)
+
+<a name="ma-voix"></a>
+### Faire lire Atlas avec ma voix
+
+Qwen3-TTS peut lire avec un timbre proche du tien, à partir d'un court enregistrement.
+
+**Pourquoi ?** L'enregistrement reste sur ton PC. Il sert seulement à la lecture et tu peux l'effacer.
+
+**Comment faire**
+
+- Installe Qwen3-TTS.
+- Coche la case d'accord.
+- Appuie sur « Enregistrer », lis le texte affiché, puis « J'ai fini de lire ».
+- Choisis « Ma voix » dans le menu « Voix ».
+
+**Exemple** : Lis au calme, à ta vitesse normale, pendant une dizaine de secondes.
+
+**Conseil** : N'enregistre une autre personne qu'avec son accord. Imiter la voix de quelqu'un pour tromper est interdit.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/ma-voix.webp" alt="Capture : Faire lire Atlas avec ma voix" width="620">
+
+Voir aussi : [Changer ou désinstaller la voix](#changer-voix) · [Le micro ne marche pas](#micro-refuse)
+
+<a name="mes-fichiers"></a>
+### Mes fichiers
+
+C'est le dossier où Atlas enregistre les fichiers qu'il crée pour toi : Documents\\Atlas.
+
+**Pourquoi ?** Atlas n'écrit tes fichiers que dans ce dossier. Le reste de ton PC n'est pas modifié.
+
+**Comment faire**
+
+- Appuie sur l'icône de dossier à côté du micro.
+- « Joindre » ajoute un fichier à ton prochain message pour le relire ou le modifier.
+
+**Exemple** : Un fichier remplacé est d'abord copié dans le sous-dossier .versions : tu peux le reprendre.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/mes-fichiers.webp" alt="Capture : Mes fichiers" width="620">
+
+Voir aussi : [Joindre un fichier ou une image](#joindre-fichier) · [Où sont mes données ?](#dossier-donnees)
+
+<a name="retrouver-conversation"></a>
+### Retrouver une conversation
+
+La barre de recherche du menu fouille les titres et les messages de toutes tes conversations.
+
+**Comment faire**
+
+- Écris un mot dans « Rechercher dans les conversations ».
+- Appuie sur un résultat : la conversation s'ouvre au bon message.
+
+**Exemple** : Tape « facture » pour retrouver toutes les discussions où tu en as parlé.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/retrouver-conversation.webp" alt="Capture : Retrouver une conversation" width="264">
+
+Voir aussi : [Exporter ou supprimer une conversation](#exporter-conversation) · [Créer et régler un projet](#projet-reglages)
+
+<a name="exporter-conversation"></a>
+### Exporter ou supprimer une conversation
+
+« Exporter » enregistre la conversation dans un fichier texte. « Supprimer » l'efface définitivement.
+
+**Comment faire**
+
+- Ouvre la conversation.
+- Appuie sur « Exporter » ou « Supprimer », en haut à droite.
+
+**Exemple** : Le fichier s'appelle conversation-atlas.md. Il s'ouvre avec le Bloc-notes.
+
+**Conseil** : Une conversation supprimée ne peut pas être récupérée.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/exporter-conversation.webp" alt="Capture : Exporter ou supprimer une conversation" width="620">
+
+Voir aussi : [Sauvegarder mes données](#sauvegarder) · [Retrouver une conversation](#retrouver-conversation)
+
+<a name="apercu-artefact"></a>
+### Le panneau d'aperçu
+
+Quand Atlas écrit une page web, un dessin ou un schéma, le résultat s'affiche à droite du chat.
+
+**Comment faire**
+
+- Demande par exemple un mini-jeu en HTML.
+- Appuie sur « Aperçu » au-dessus du code.
+- Le menu du panneau permet de revenir à une version précédente.
+
+**Exemple** : « Fais un jeu de memory en HTML » : tu peux y jouer dans le panneau.
+
+**Conseil** : L'aperçu est isolé : il ne peut lire ni tes fichiers ni Atlas.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/apercu-artefact.webp" alt="Capture : Le panneau d'aperçu" width="620">
+
+Voir aussi : [Créer un programme avec le Studio](#studio-projet) · [Mes fichiers](#mes-fichiers)
+
+<a name="theme-03_modeles"></a>
+## Modèles et moteur local
+
+<a name="catalogue"></a>
+### Choisir et installer une IA locale
+
+Le catalogue liste les IA qui peuvent tourner sur ton PC et indique lesquelles tiennent dans ta mémoire.
+
+**Pourquoi ?** Un modèle trop gros est très lent ou refuse de démarrer. Le conseil d'Atlas tient compte de ta mémoire et de ta place libre.
+
+**Comment faire**
+
+- Ouvre « Catalogue IA locales ».
+- Appuie sur « Installer le généraliste conseillé », ou « le codeur conseillé » pour programmer. Tu peux aussi appuyer sur la disquette d'une IA de la liste.
+- Laisse Atlas ouvert pendant le téléchargement.
+
+**Exemple** : 8 Go de mémoire : qwen3:1.7b ou qwen2.5:3b. 16 Go : qwen3:4b ou qwen3:8b. Carte de 16 Go : qwen3:14b.
+
+**Conseil** : Compte un peu plus de place sur le disque que la taille affichée. La nouvelle IA est choisie dans le chat dès la fin du téléchargement.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/catalogue.webp" alt="Capture : Choisir et installer une IA locale" width="620">
+
+Voir aussi : [Mes IA installées](#mes-ia) · [Choisir l'IA qui répond](#modele-chat) · [Choisir la carte graphique](#carte-graphique) · [Mémoire insuffisante](#memoire-insuffisante)
+
+<a name="mes-ia"></a>
+### Mes IA installées
+
+Cette page montre les IA présentes sur ton PC, la place que prend chacune et celle qui est en mémoire.
+
+**Pourquoi ?** Tu peux garder plusieurs IA, par exemple une pour discuter et une pour le code. Elles prennent de la place sur le disque, mais une IA qui ne sert pas ne ralentit pas ton PC.
+
+**Comment faire**
+
+- Ouvre « Mes IA installées ».
+- « Utiliser » choisit cette IA pour le chat.
+- La disquette verte installe une autre IA, puis la choisit dans le chat dès la fin du téléchargement.
+- La poubelle rouge supprime une IA, après une question.
+
+**Exemple** : « En mémoire · 100 % GPU » : cette IA est chargée dans la carte graphique et répond vite.
+
+**Conseil** : Si la mémoire manque quand tu changes d'IA, le moteur décharge l'ancienne tout seul : la première réponse est plus lente. Au redémarrage, Atlas revient à « Automatique ».
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/mes-ia.webp" alt="Capture : Mes IA installées" width="620">
+
+Voir aussi : [Supprimer une IA du PC](#supprimer-ia) · [Choisir et installer une IA locale](#catalogue) · [Choisir l'IA qui répond](#modele-chat) · [Économiser la mémoire de la carte](#economie-vram)
+
+<a name="supprimer-ia"></a>
+### Supprimer une IA du PC
+
+La poubelle rouge efface une IA du disque. Atlas te demande toujours de confirmer.
+
+**Pourquoi ?** Une IA prend souvent entre 1 et 20 Go. Supprime celles dont tu ne te sers plus.
+
+**Comment faire**
+
+- Ouvre « Mes IA installées ».
+- Appuie sur la poubelle rouge de l'IA.
+- Lis la question : elle indique la place libérée.
+- Appuie sur « Supprimer », ou sur « Annuler » pour la garder.
+
+**Exemple** : atlas-dense:8b et qwen3:8b utilisent le même fichier de 5,2 Go. La case « Supprimer aussi » enlève les deux ; sans elle, aucune place n'est libérée.
+
+**Conseil** : Tes conversations, tes souvenirs et tes réglages restent. Si un autre Ollama est installé sur ce PC, il utilise en général le même dossier : l'IA disparaît aussi de sa liste.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/supprimer-ia.webp" alt="Capture : Supprimer une IA du PC" width="620">
+
+Voir aussi : [Mes IA installées](#mes-ia) · [Choisir et installer une IA locale](#catalogue) · [Un téléchargement échoue](#telechargement-bloque)
+
+<a name="moteur-ollama"></a>
+### Le moteur Ollama
+
+Ollama est le programme qui fait tourner les IA sur ton PC. Atlas lance le sien et le ferme avec lui.
+
+**Comment faire**
+
+- Ouvre « Diagnostics & modèles ».
+- Si l'état n'est pas « Connecté », appuie sur « Démarrer le moteur ».
+- S'il n'est pas installé, utilise « Tout installer ».
+
+**Exemple** : Le moteur d'Atlas utilise le port 11435, séparé d'un Ollama que tu aurais déjà (port 11434).
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/moteur-ollama.webp" alt="Capture : Le moteur Ollama" width="620">
+
+Voir aussi : [« Aucun modèle » ou Atlas ne répond pas](#aucun-modele) · [« Port 11435 occupé »](#port-occupe) · [Vérifier et réparer Atlas](#verifier-reparer)
+
+<a name="materiel-detecte"></a>
+### Le matériel détecté
+
+Atlas lit la mémoire, le processeur et la carte graphique de ton PC pour choisir des réglages adaptés.
+
+**Comment faire**
+
+- Ouvre « Diagnostics & modèles ».
+- Appuie sur « Actualiser le matériel » après un changement ou si une carte manque.
+
+**Exemple** : Ferme un jeu, puis actualise : la mémoire libre augmente et un plus gros modèle peut être conseillé.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/materiel-detecte.webp" alt="Capture : Le matériel détecté" width="620">
+
+Voir aussi : [Choisir et installer une IA locale](#catalogue) · [Choisir la carte graphique](#carte-graphique) · [Les jauges CPU, GPU, RAM et VRAM](#charge-pc)
+
+<a name="carte-graphique"></a>
+### Choisir la carte graphique
+
+Ce réglage dit au moteur quelle carte utiliser pour répondre.
+
+**Pourquoi ?** Une carte graphique répond souvent bien plus vite que le processeur.
+
+**Comment faire**
+
+- Ouvre « Diagnostics & modèles », partie « Carte graphique ».
+- Laisse « Automatique », sauf si tu as plusieurs cartes.
+- Appuie sur « Appliquer et redémarrer le moteur ».
+
+**Exemple** : Choisis « Processeur seul » pour garder ta carte libre pendant un jeu.
+
+**Conseil** : Sous les réglages, Atlas affiche la répartition réelle, par exemple « 100 % GPU ». Une part sur le processeur veut dire que le modèle est trop gros pour la carte.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/carte-graphique.webp" alt="Capture : Choisir la carte graphique" width="620">
+
+Voir aussi : [Vulkan ou ROCm pour les cartes AMD](#moteur-amd) · [Économiser la mémoire de la carte](#economie-vram) · [Les jauges CPU, GPU, RAM et VRAM](#charge-pc)
+
+<a name="moteur-amd"></a>
+### Vulkan ou ROCm pour les cartes AMD
+
+Vulkan et ROCm sont deux façons de faire calculer une carte AMD.
+
+**Pourquoi ?** Toutes les cartes ne sont pas compatibles avec ROCm. Vulkan marche avec toutes les Radeon récentes.
+
+**Comment faire**
+
+- Laisse « Automatique » pour commencer.
+- Si la carte n'est pas utilisée, choisis « Vulkan ».
+- Appuie sur « Appliquer et redémarrer le moteur ».
+
+**Exemple** : RX 6800 XT sous Windows : Vulkan. RX 7900 XTX sous Windows : ROCm.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/moteur-amd.webp" alt="Capture : Vulkan ou ROCm pour les cartes AMD" width="620">
+
+Voir aussi : [Choisir la carte graphique](#carte-graphique) · [Économiser la mémoire de la carte](#economie-vram)
+
+<a name="economie-vram"></a>
+### Économiser la mémoire de la carte
+
+Cochée, cette option range la conversation de façon plus compacte dans la carte.
+
+**Pourquoi ?** Un modèle plus gros ou une conversation plus longue tient alors dans la carte.
+
+**Comment faire**
+
+- Coche « Économiser la mémoire de la carte ».
+- Appuie sur « Appliquer et redémarrer le moteur ».
+
+**Exemple** : Une carte de 8 Go pleine avec qwen3:8b peut retrouver un peu d'air.
+
+**Conseil** : La perte de précision est en général très faible. Décoche si les réponses te semblent moins bonnes.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/economie-vram.webp" alt="Capture : Économiser la mémoire de la carte" width="620">
+
+Voir aussi : [Choisir la carte graphique](#carte-graphique) · [Contexte maximal](#contexte) · [Mémoire insuffisante](#memoire-insuffisante)
+
+<a name="mesurer-vitesse"></a>
+### Mesurer la vitesse de l'IA
+
+Atlas fait écrire un court texte au modèle et mesure sa vitesse en tokens par seconde.
+
+**Comment faire**
+
+- Choisis le modèle dans le chat.
+- Ouvre « Diagnostics & modèles ».
+- Appuie sur « Mesurer le modèle sélectionné ».
+
+**Exemple** : 5 tokens par seconde suivent à peu près une lecture tranquille. Au-delà de 20, la réponse paraît rapide.
+
+**Conseil** : Mesure deux fois : la première inclut le chargement du modèle.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/mesurer-vitesse.webp" alt="Capture : Mesurer la vitesse de l'IA" width="620">
+
+Voir aussi : [Atlas est lent](#atlas-lent) · [Choisir la carte graphique](#carte-graphique)
+
+<a name="installer-par-nom"></a>
+### Installer un modèle précis
+
+Cette liste sert à télécharger directement un modèle que tu connais.
+
+**Comment faire**
+
+- Ouvre « Diagnostics & modèles », partie « Installer un modèle local ».
+- Choisis le modèle dans la liste.
+- Appuie sur « Télécharger le modèle ».
+
+**Exemple** : qwen2.5-coder:7b (4,7 Go) pour programmer.
+
+**Conseil** : Le « Catalogue IA locales » est plus simple : il dit aussi ce qui tient dans ton PC.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/installer-par-nom.webp" alt="Capture : Installer un modèle précis" width="620">
+
+Voir aussi : [Choisir et installer une IA locale](#catalogue)
+
+<a name="contexte"></a>
+### Contexte maximal
+
+Le contexte est la quantité de texte que le modèle garde sous les yeux : la conversation, tes fichiers et sa réponse.
+
+**Pourquoi ?** Trop petit, il oublie le début d'une longue discussion. Trop grand, il remplit la mémoire et ralentit.
+
+**Comment faire**
+
+- Ouvre « Diagnostics & modèles », partie « Capacité de génération ».
+- Garde « Automatique », ou choisis une valeur.
+- Reviens à « Automatique » si Atlas devient lent.
+
+**Exemple** : 4 096 tokens font environ 2 900 mots. 16 384 conviennent à un gros fichier joint.
+
+**Conseil** : Ce réglage revient à « Automatique » quand tu redémarres Atlas.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/contexte.webp" alt="Capture : Contexte maximal" width="620">
+
+Voir aussi : [Réponse maximale](#reponse-maximale) · [Économiser la mémoire de la carte](#economie-vram)
+
+<a name="reponse-maximale"></a>
+### Réponse maximale
+
+C'est la longueur maximale d'une réponse avant qu'Atlas ne demande la suite au modèle.
+
+**Comment faire**
+
+- Ouvre « Diagnostics & modèles », partie « Capacité de génération ».
+- Augmente la valeur si tes réponses longues sont coupées.
+
+**Exemple** : 4 096 tokens pour un long programme, « Automatique » pour le reste.
+
+**Conseil** : Pour des réponses plus courtes, change plutôt le « Style ». Ce réglage revient à « Automatique » au redémarrage.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/reponse-maximale.webp" alt="Capture : Réponse maximale" width="620">
+
+Voir aussi : [Contexte maximal](#contexte) · [Style de réponse](#style-reponse)
+
+<a name="theme-04_en_ligne"></a>
+## IA en ligne
+
+<a name="enligne-activer"></a>
+### Autoriser ou couper les IA en ligne
+
+C'est l'interrupteur général. Coupé, aucune demande ne part vers une IA en ligne.
+
+**Pourquoi ?** Ces IA gratuites sont plus puissantes que celle de ton PC, mais ta demande passe par l'ordinateur d'un hébergeur.
+
+**Comment faire**
+
+- Ouvre « IA en ligne ».
+- Coche « Autoriser les IA en ligne ».
+- Dans le chat, choisis « Routeur Atlas » dans le menu « Modèle ».
+
+**Exemple** : Décoche la case pour tout couper, même une réponse en cours.
+
+**Conseil** : Tes souvenirs, notes et conversations locales ne partent pas. Évite quand même d'écrire des données privées dans une demande en ligne.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/enligne-activer.webp" alt="Capture : Autoriser ou couper les IA en ligne" width="620">
+
+Voir aussi : [Le Routeur Atlas](#routeur) · [Ajouter la clé d'un hébergeur gratuit](#cle-hebergeur) · [Recherche Internet dans le chat](#internet-chat)
+
+<a name="cle-hebergeur"></a>
+### Ajouter la clé d'un hébergeur gratuit
+
+Une clé est un code qui dit à l'hébergeur que la demande vient de ton compte gratuit.
+
+**Comment faire**
+
+- Ouvre « IA en ligne », puis déplie « Avec une clé gratuite ».
+- Appuie sur « Créer une clé » et inscris-toi sur le site de l'hébergeur.
+- Copie la clé, colle-la dans Atlas, puis appuie sur « Vérifier et enregistrer ».
+
+**Exemple** : OVHcloud marche sans clé : c'est le plus simple pour essayer.
+
+**Conseil** : N'enregistre jamais de carte bancaire chez eux. La clé reste sur ton PC, dans le fichier .env.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/cle-hebergeur.webp" alt="Capture : Ajouter la clé d'un hébergeur gratuit" width="620">
+
+Voir aussi : [Autoriser ou couper les IA en ligne](#enligne-activer) · [Les limites gratuites](#quotas) · [Le fichier .env](#jeton-github)
+
+<a name="routeur"></a>
+### Le Routeur Atlas
+
+Le routeur choisit à ta place une IA en ligne adaptée à ta demande, et change si elle est en panne ou épuisée.
+
+**Pourquoi ?** Tu n'as pas à surveiller les limites de chaque hébergeur. Si aucune ne répond, ton IA locale prend le relais.
+
+**Comment faire**
+
+- Dans le chat, choisis « Routeur Atlas » dans « Modèle ».
+- Dans « IA en ligne », décoche les IA qu'il ne doit jamais utiliser.
+
+**Exemple** : Une question de code part vers une IA forte en code.
+
+**Conseil** : Si tu choisis une IA précise au lieu du routeur, Atlas ne bascule pas vers une autre.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/routeur.webp" alt="Capture : Le Routeur Atlas" width="620">
+
+Voir aussi : [Autoriser ou couper les IA en ligne](#enligne-activer) · [Choisir l'IA qui répond](#modele-chat) · [Les limites gratuites](#quotas)
+
+<a name="quotas"></a>
+### Les limites gratuites
+
+Chaque hébergeur donne une quantité gratuite par minute, par jour ou par mois. Atlas les compte pour toi.
+
+**Comment faire**
+
+- Ouvre « IA en ligne » pour voir la limite de chaque hébergeur.
+- Si une limite est atteinte, attends, ou active un autre hébergeur.
+
+**Exemple** : Avec 100 demandes par jour chez un hébergeur, le routeur passe au suivant à la 101e.
+
+**Conseil** : Ces offres changent souvent. « Tester la connexion » dit si l'hébergeur répond encore.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/quotas.webp" alt="Capture : Les limites gratuites" width="620">
+
+Voir aussi : [Le Routeur Atlas](#routeur) · [Ajouter la clé d'un hébergeur gratuit](#cle-hebergeur)
+
+<a name="lecons"></a>
+### Les leçons apprises en ligne
+
+Cochée, cette option garde les réponses des IA en ligne sur ton PC pour les relire plus tard, même sans Internet.
+
+**Pourquoi ?** Ton IA locale profite de ce que les plus grandes ont déjà répondu.
+
+**Comment faire**
+
+- Ouvre « IA en ligne », partie « Leçons apprises ».
+- Coche ou décoche la case.
+- Lis ou supprime chaque leçon dans la liste.
+
+**Exemple** : Une mauvaise réponse a été gardée ? Appuie sur « Supprimer » à côté d'elle.
+
+**Conseil** : Effacer une leçon ne la retire pas d'un modèle déjà entraîné avec elle.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/lecons.webp" alt="Capture : Les leçons apprises en ligne" width="620">
+
+Voir aussi : [Entraîner avec ma mémoire](#entrainer-memoire) · [Lancer une séance du Professeur](#professeur-seance)
+
+<a name="theme-05_direction"></a>
+## Direction d'Atlas
+
+<a name="direction-activer"></a>
+### Appliquer ma direction
+
+La direction est le texte qu'Atlas relit avant chaque réponse de l'IA locale : ce qu'elle doit devenir et comment se comporter.
+
+**Comment faire**
+
+- Ouvre « Direction d'Atlas ».
+- Coche « Appliquer ma direction dans Atlas ».
+- Remplis ce que tu veux, puis appuie sur « Enregistrer ».
+
+**Exemple** : Si Atlas ignore tes règles, vérifie d'abord que cette case est cochée.
+
+**Conseil** : Un petit modèle peut oublier une règle. Garde un texte court.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/direction-activer.webp" alt="Capture : Appliquer ma direction" width="620">
+
+Voir aussi : [La mission](#mission) · [Les objectifs](#objectifs) · [Les règles « Toujours » et « Jamais »](#regles)
+
+<a name="mission"></a>
+### La mission
+
+La mission dit en une ou deux phrases ce que ton IA doit devenir.
+
+**Comment faire**
+
+- Écris le domaine, puis ce que tu attends d'elle.
+- Appuie sur « Enregistrer ».
+
+**Exemple** : « Devenir experte en jeux Unity et m'apprendre à programmer pas à pas. »
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/mission.webp" alt="Capture : La mission" width="620">
+
+Voir aussi : [Les objectifs](#objectifs) · [Les règles « Toujours » et « Jamais »](#regles)
+
+<a name="objectifs"></a>
+### Les objectifs
+
+Un objectif est une chose que ton IA doit savoir faire. Le premier de la liste est le plus important.
+
+**Pourquoi ?** Le mode Professeur et l'Explorateur web choisissent leurs sujets dans cette liste.
+
+**Comment faire**
+
+- Appuie sur « Ajouter un objectif » et écris-le en une phrase.
+- Utilise la flèche pour le faire monter.
+- Passe-le à « Atteint » quand tu es satisfait.
+- Appuie sur « Enregistrer ».
+
+**Exemple** : « Savoir expliquer les boucles en Python à un débutant. »
+
+**Conseil** : Deux ou trois objectifs précis valent mieux que dix objectifs vagues.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/objectifs.webp" alt="Capture : Les objectifs" width="620">
+
+Voir aussi : [Lancer une séance du Professeur](#professeur-seance) · [Lancer une exploration](#explorateur-lancer) · [Ajouter mes propres questions](#ajouter-question-examen)
+
+<a name="regles"></a>
+### Les règles « Toujours » et « Jamais »
+
+Une règle dit ce qu'Atlas doit toujours ou jamais faire.
+
+**Comment faire**
+
+- Appuie sur « Ajouter une règle ».
+- Choisis « Toujours » ou « Jamais », puis écris une phrase courte.
+- Décoche une règle pour la suspendre sans la perdre.
+- Appuie sur « Enregistrer ».
+
+**Exemple** : « Toujours commenter le code en français. » « Jamais utiliser de bibliothèque payante. »
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/regles.webp" alt="Capture : Les règles « Toujours » et « Jamais »" width="620">
+
+Voir aussi : [Ton, longueur et franchise](#caractere) · [Essayer et revenir en arrière](#direction-essayer)
+
+<a name="caractere"></a>
+### Ton, longueur et franchise
+
+Ces trois menus règlent la façon de parler de ton IA locale.
+
+**Comment faire**
+
+- « Ton » : chaleureux, neutre, direct ou avec humour.
+- « Longueur » : courte, moyenne ou détaillée.
+- « Franchise » : avec tact, franche ou très critique.
+- Appuie sur « Enregistrer ».
+
+**Exemple** : Pour faire relire un texte sans complaisance : ton direct, franchise « Très critique ».
+
+**Conseil** : Un style choisi dans le chat passe avant ces réglages.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/caractere.webp" alt="Capture : Ton, longueur et franchise" width="620">
+
+Voir aussi : [Style de réponse](#style-reponse) · [Écrire mon propre style](#style-personnalise)
+
+<a name="autonomie-skills"></a>
+### L'autonomie d'Atlas
+
+Ce menu dit si Atlas peut activer sans toi les compétences (skills) qu'il écrit.
+
+**Comment faire**
+
+- « Il propose, je valide » : rien ne change sans toi.
+- « Il l'active si ses tests passent, puis me la montre » : bon équilibre.
+- « Il l'active et l'améliore seul » : le plus libre.
+
+**Exemple** : Pour débuter, prends « Il propose, je valide ».
+
+**Conseil** : C'est le même réglage que « Niveau d'autonomie » dans « Skills & agents ».
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/autonomie-skills.webp" alt="Capture : L'autonomie d'Atlas" width="620">
+
+Voir aussi : [Laisser Atlas créer ses skills](#evolution-skills) · [Les règles « Toujours » et « Jamais »](#regles)
+
+<a name="direction-en-ligne"></a>
+### Envoyer ma direction aux IA en ligne
+
+Décochée, ta direction reste sur ton PC. Cochée, son texte part aussi vers l'IA en ligne que tu utilises.
+
+**Pourquoi ?** Les IA en ligne suivent alors les mêmes règles que ton IA locale.
+
+**Comment faire**
+
+- Relis ta direction et retire tout ce qui est personnel.
+- Coche la case.
+- Appuie sur « Enregistrer ».
+
+**Exemple** : « Répondre en français avec des exemples » peut partir sans risque. Ton nom ou ton adresse, non.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/direction-en-ligne.webp" alt="Capture : Envoyer ma direction aux IA en ligne" width="620">
+
+Voir aussi : [Autoriser ou couper les IA en ligne](#enligne-activer) · [Appliquer ma direction](#direction-activer)
+
+<a name="direction-essayer"></a>
+### Essayer et revenir en arrière
+
+« Comparer » pose la même question sans, puis avec ta direction. L'historique garde tes 100 dernières versions.
+
+**Comment faire**
+
+- Écris une question et appuie sur « Comparer ».
+- Lis les deux réponses.
+- Dans « Historique », appuie sur « Revenir » pour reprendre une ancienne version.
+
+**Exemple** : « Explique-moi une boucle en Python » montre bien l'effet du ton choisi.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/direction-essayer.webp" alt="Capture : Essayer et revenir en arrière" width="620">
+
+Voir aussi : [Appliquer ma direction](#direction-activer)
+
+<a name="theme-06_memoire"></a>
+## Mémoire
+
+<a name="ajouter-note"></a>
+### Ajouter une connaissance
+
+La mémoire locale contient tes notes et tes documents. Atlas y cherche les passages utiles à ta question.
+
+**Pourquoi ?** Tu n'as plus à répéter les mêmes informations dans chaque conversation.
+
+**Comment faire**
+
+- Ouvre « Mémoire locale ».
+- Donne un titre clair et écris le contenu.
+- Appuie sur « Mémoriser ».
+
+**Exemple** : Titre « Conventions de mes projets Python », contenu « Noms de variables en français, tests avec unittest ».
+
+**Conseil** : Mets dans le titre les mots que tu utiliseras dans tes questions. N'y écris pas de mot de passe.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/ajouter-note.webp" alt="Capture : Ajouter une connaissance" width="620">
+
+Voir aussi : [Importer des documents](#importer-documents) · [La mémoire personnelle](#souvenirs) · [La case Mémoire](#memoire-chat)
+
+<a name="importer-documents"></a>
+### Importer des documents
+
+Atlas découpe tes documents et les garde en mémoire pour toutes tes conversations.
+
+**Comment faire**
+
+- Ouvre « Mémoire locale ».
+- Appuie sur « Choisir des fichiers » (8 Mio maximum chacun).
+
+**Exemple** : Importe la notice PDF d'un appareil, puis demande « Comment le réinitialiser ? ».
+
+**Conseil** : Un PDF scanné est une image : Atlas ne peut pas lire son texte ici. Pour un seul message, utilise plutôt le trombone.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/importer-documents.webp" alt="Capture : Importer des documents" width="620">
+
+Voir aussi : [Ajouter une connaissance](#ajouter-note) · [Joindre un fichier ou une image](#joindre-fichier) · [Ajouter des fichiers à un projet](#projet-fichiers)
+
+<a name="filtrer-notes"></a>
+### Retrouver, modifier ou supprimer une note
+
+La liste « Connaissances enregistrées » montre tout ce que contient la mémoire locale.
+
+**Comment faire**
+
+- Écris un mot dans « Filtrer les titres ».
+- Utilise les boutons de la note pour la modifier ou la supprimer.
+
+**Exemple** : Filtre « web » pour revoir les pages collectées.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/filtrer-notes.webp" alt="Capture : Retrouver, modifier ou supprimer une note" width="620">
+
+Voir aussi : [Ajouter une connaissance](#ajouter-note) · [La mémoire personnelle](#souvenirs)
+
+<a name="souvenirs"></a>
+### La mémoire personnelle
+
+Atlas retient de courtes phrases sur toi, d'une conversation à l'autre. Elles restent sur ton PC.
+
+**Comment faire**
+
+- « Utiliser ma mémoire personnelle » : Atlas s'en sert pour répondre.
+- « Apprendre automatiquement » : il en ajoute seul de temps en temps, quand le moteur est libre.
+- « Tout effacer » supprime tous les souvenirs.
+
+**Exemple** : Décoche « Apprendre automatiquement » si tu veux ajouter les souvenirs toi-même.
+
+**Conseil** : Atlas refuse de garder un mot de passe, une clé, un numéro de carte ou un IBAN.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/souvenirs.webp" alt="Capture : La mémoire personnelle" width="620">
+
+Voir aussi : [Ajouter un souvenir](#ajouter-souvenir) · [Ajouter une connaissance](#ajouter-note) · [Écrire mon propre style](#style-personnalise)
+
+<a name="ajouter-souvenir"></a>
+### Ajouter un souvenir
+
+Un souvenir est une phrase courte qu'Atlas utilisera dans toutes tes conversations.
+
+**Comment faire**
+
+- Ouvre « Mémoire personnelle », écris la phrase et appuie sur « Ajouter ».
+- Ou écris dans le chat une phrase qui commence par « Retiens que ».
+
+**Exemple** : « Retiens que je travaille sous Windows et que je débute en Python. »
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/ajouter-souvenir.webp" alt="Capture : Ajouter un souvenir" width="620">
+
+Voir aussi : [La mémoire personnelle](#souvenirs)
+
+<a name="style-personnalise"></a>
+### Écrire mon propre style
+
+Ce texte est utilisé quand le style « Personnalisé » est choisi dans le chat.
+
+**Comment faire**
+
+- Ouvre « Mémoire personnelle », partie « Style personnalisé ».
+- Écris comment Atlas doit te répondre.
+- Appuie sur « Enregistrer le style ».
+- Dans le chat, choisis « Personnalisé » dans « Style ».
+
+**Exemple** : « Tutoie-moi, sois direct, termine par les étapes concrètes à faire. »
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/style-personnalise.webp" alt="Capture : Écrire mon propre style" width="620">
+
+Voir aussi : [Style de réponse](#style-reponse) · [Ton, longueur et franchise](#caractere)
+
+<a name="theme-07_skills"></a>
+## Skills et agents
+
+<a name="skills-activer"></a>
+### Trouver et activer un skill ou un agent
+
+Un skill est une fiche de méthode, un agent est un spécialiste. Atlas n'utilise que ceux qui sont activés.
+
+**Pourquoi ?** Ils donnent à l'IA une façon de travailler éprouvée, par exemple pour la sécurité ou les tests.
+
+**Comment faire**
+
+- Ouvre « Skills & agents » et choisis l'onglet « Skills » ou « Agents ».
+- Cherche un mot, ou filtre la liste.
+- Active ceux dont tu as besoin.
+
+**Exemple** : Cherche « godot » pour un projet de jeu, « seo » pour un site.
+
+**Conseil** : N'active pas tout : des skills trop nombreux rendent le choix automatique moins précis.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/skills-activer.webp" alt="Capture : Trouver et activer un skill ou un agent" width="620">
+
+Voir aussi : [Le choix automatique des skills](#choix-automatique) · [Créer un skill ou un agent](#skill-creer) · [Importer des skills depuis GitHub](#skills-github)
+
+<a name="skill-creer"></a>
+### Créer un skill ou un agent
+
+Tu peux écrire ta propre fiche de méthode, en texte simple.
+
+**Comment faire**
+
+- « Type » : skill pour une méthode, agent pour un spécialiste.
+- « Nom » : en minuscules, avec des tirets.
+- « Description » : ce qu'il fait et quand l'utiliser. C'est ce texte qui sert à le choisir.
+- « Instructions » : les étapes à suivre.
+- « Tests » : une question par ligne, puis =\> et les mots attendus.
+- Appuie sur « Créer ».
+
+**Exemple** : Nom deploiement-netlify, test « Comment déployer mon site ? =\> netlify, build ».
+
+**Conseil** : Soigne la description : trop vague, le skill ne sera jamais choisi.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/skill-creer.webp" alt="Capture : Créer un skill ou un agent" width="620">
+
+Voir aussi : [Laisser Atlas créer ses skills](#evolution-skills) · [Trouver et activer un skill ou un agent](#skills-activer)
+
+<a name="evolution-skills"></a>
+### Laisser Atlas créer ses skills
+
+Atlas peut écrire de nouveaux skills et les améliorer d'après leurs tests. Chaque version est gardée.
+
+**Comment faire**
+
+- « Proposer » : tu valides chaque brouillon.
+- « Semi-auto » : activé seulement si les tests passent.
+- « Auto » : tout est activé et amélioré à l'intervalle choisi.
+- La case « Studio » propose un skill après chaque projet réussi.
+- Appuie sur « Enregistrer ».
+
+**Exemple** : « Semi-auto » avec une amélioration toutes les 24 heures est un bon départ.
+
+**Conseil** : Le délai en heures ne sert qu'en mode « Auto ».
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/evolution-skills.webp" alt="Capture : Laisser Atlas créer ses skills" width="620">
+
+Voir aussi : [L'autonomie d'Atlas](#autonomie-skills) · [Demander un skill à Atlas](#demander-skill) · [Créer un skill ou un agent](#skill-creer)
+
+<a name="demander-skill"></a>
+### Demander un skill à Atlas
+
+Décris la compétence voulue, et Atlas écrit la fiche et ses tests.
+
+**Comment faire**
+
+- Écris ta demande dans « Demander un nouveau skill à Atlas ».
+- Appuie sur « Créer avec Atlas ».
+- Relis le brouillon dans « Brouillons à valider », puis accepte ou refuse.
+
+**Exemple** : « Un skill pour écrire des tests Playwright pour mes sites. »
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/demander-skill.webp" alt="Capture : Demander un skill à Atlas" width="620">
+
+Voir aussi : [Laisser Atlas créer ses skills](#evolution-skills) · [Créer un skill ou un agent](#skill-creer)
+
+<a name="proposer-skills-projet"></a>
+### Skills conseillés pour un projet
+
+Atlas regarde les fichiers d'un dossier et propose les skills et agents adaptés.
+
+**Comment faire**
+
+- Écris le chemin du dossier.
+- Appuie sur « Analyser ».
+- Coche ce qui t'intéresse, puis « Activer la sélection ».
+
+**Exemple** : Un fichier project.godot fait proposer les skills de jeu Godot.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/proposer-skills-projet.webp" alt="Capture : Skills conseillés pour un projet" width="620">
+
+Voir aussi : [Trouver et activer un skill ou un agent](#skills-activer)
+
+<a name="choix-automatique"></a>
+### Le choix automatique des skills
+
+À chaque message, Atlas choisit les skills activés les plus utiles.
+
+**Comment faire**
+
+- « Skills par message » : de 0 à 6, 3 au départ.
+- « Modèle d'embeddings » : laisse vide pour un choix par mots-clés, ou écris nomic-embed-text pour un choix par le sens.
+- « Essayer une demande » montre ce qu'Atlas choisirait.
+
+**Exemple** : Avec un petit modèle, mets 1 ou 2 : il a moins de texte à lire.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/choix-automatique.webp" alt="Capture : Le choix automatique des skills" width="620">
+
+Voir aussi : [Trouver et activer un skill ou un agent](#skills-activer) · [Agents et skills dans le chat](#agent-chat)
+
+<a name="skills-github"></a>
+### Importer des skills depuis GitHub
+
+Atlas copie des skills publics sous licence libre. Il ne prend que les textes, jamais les programmes.
+
+**Comment faire**
+
+- Écris un dépôt sous la forme propriétaire/nom.
+- Appuie sur « Importer / mettre à jour ».
+- Coche « Mettre à jour automatiquement » et choisis le nombre de jours, si tu le veux.
+- Active ensuite les skills qui t'intéressent.
+
+**Exemple** : anthropics/skills
+
+**Conseil** : Lis un skill avant de l'activer : ses instructions guident ton IA.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/skills-github.webp" alt="Capture : Importer des skills depuis GitHub" width="620">
+
+Voir aussi : [Trouver et activer un skill ou un agent](#skills-activer)
+
+<a name="theme-08_studio"></a>
+## Studio et projets
+
+<a name="studio-projet"></a>
+### Créer un programme avec le Studio
+
+Le Studio écrit un programme, le teste, puis corrige ses erreurs tout seul.
+
+**Pourquoi ?** Tu reçois un code qui a vraiment été lancé et testé, pas seulement écrit.
+
+**Comment faire**
+
+- Décris le programme dans « Cahier des charges ».
+- Choisis le langage.
+- « Essais » : combien de fois Atlas peut corriger, 3 au départ.
+- Appuie sur « Créer, tester, corriger ».
+
+**Exemple** : « Une bibliothèque Python qui calcule des résistances en série et en parallèle, et refuse les valeurs négatives. »
+
+**Conseil** : Donne des exemples de résultats attendus. Docker doit être installé et ouvert.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/studio-projet.webp" alt="Capture : Créer un programme avec le Studio" width="620">
+
+Voir aussi : [Docker, le bac à sable](#docker) · [Demander l'avis d'autres PC](#studio-options) · [Autoriser des bibliothèques externes](#studio-bibliotheques)
+
+<a name="studio-corriger"></a>
+### Corriger un code existant
+
+Le Studio peut partir de ton code au lieu d'en créer un nouveau.
+
+**Comment faire**
+
+- Déplie « Corriger un code existant ou imposer mes propres tests ».
+- Colle ton fichier principal.
+- Colle tes tests si tu en as ; sinon, Atlas les écrit avant de corriger.
+- Décris le problème dans « Cahier des charges ».
+
+**Exemple** : « La fonction total() oublie la dernière ligne du panier. »
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/studio-corriger.webp" alt="Capture : Corriger un code existant" width="620">
+
+Voir aussi : [Créer un programme avec le Studio](#studio-projet) · [Chercher des failles dans mon code](#labo-code)
+
+<a name="studio-options"></a>
+### Demander l'avis d'autres PC
+
+Le Studio peut consulter les PC que tu as inscrits.
+
+**Comment faire**
+
+- « Consulter les PC de confiance » leur envoie le cahier des charges.
+- « Autoriser aussi la revue distante » leur envoie aussi le code et les journaux de tests.
+
+**Exemple** : Laisse les deux cases décochées si tu n'as qu'un PC.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/studio-options.webp" alt="Capture : Demander l'avis d'autres PC" width="620">
+
+Voir aussi : [Relier un autre PC](#inscrire-machine) · [La case Experts réseau](#experts-reseau)
+
+<a name="studio-bibliotheques"></a>
+### Autoriser des bibliothèques externes
+
+Cochée, cette option laisse le programme utiliser des bibliothèques de PyPI ou npm.
+
+**Pourquoi ?** Elles sont installées dans un espace isolé, sans toucher à ton PC.
+
+**Comment faire**
+
+- Coche « Autoriser les bibliothèques externes ».
+- Pour une bibliothèque peu connue, écris son nom dans la liste approuvée, une par ligne.
+- Appuie sur « Enregistrer les approbations ».
+
+**Exemple** : numpy, pandas, requests, lodash et express sont déjà permis.
+
+**Conseil** : Vérifie l'orthographe exacte : un nom presque identique peut être un paquet piégé.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/studio-bibliotheques.webp" alt="Capture : Autoriser des bibliothèques externes" width="620">
+
+Voir aussi : [Créer un programme avec le Studio](#studio-projet) · [Docker, le bac à sable](#docker)
+
+<a name="studio-resultats"></a>
+### Retrouver un projet du Studio
+
+Tes projets et leurs résultats de tests restent dans « Projets réalisés ».
+
+**Comment faire**
+
+- Choisis un projet dans la liste.
+- Choisis un fichier pour le lire.
+- Appuie sur « Télécharger ZIP » pour tout récupérer.
+
+**Exemple** : « Arrêter le projet » stoppe un travail en cours.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/studio-resultats.webp" alt="Capture : Retrouver un projet du Studio" width="620">
+
+Voir aussi : [Créer un programme avec le Studio](#studio-projet)
+
+<a name="docker"></a>
+### Docker, le bac à sable
+
+Docker lance le code dans une boîte isolée, sans Internet ni accès à tes fichiers.
+
+**Pourquoi ?** Un programme mal écrit ne peut pas abîmer ton PC.
+
+**Comment faire**
+
+- Installe-le avec « Tout installer » ou « Vérifier & réparer » : Atlas active WSL 2, installe Docker Desktop et le démarre.
+- Redémarre Windows si on te le demande : Atlas termine seul ensuite.
+- Accepte le contrat de Docker à son premier lancement.
+- Dans le Studio, appuie sur « Vérifier Docker & image ».
+
+**Exemple** : Sans Docker, le chat marche normalement. Seuls le Studio, « Exécuter » et les exercices de code sont bloqués.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/docker.webp" alt="Capture : Docker, le bac à sable" width="620">
+
+Voir aussi : [Docker Desktop : l'installation pas à pas](#docker-desktop) · [Docker ne démarre pas : les pannes courantes](#docker-pannes) · [Tout installer en une fois](#tout-installer) · [Créer un programme avec le Studio](#studio-projet)
+
+<a name="projet-reglages"></a>
+### Créer et régler un projet
+
+Un projet regroupe des conversations qui partagent les mêmes consignes et les mêmes fichiers.
+
+**Comment faire**
+
+- Appuie sur le dossier « + » à côté de « Projets ».
+- Donne un nom et une description.
+- Écris les « Instructions » : elles s'ajoutent à chaque conversation du projet.
+- Choisis un modèle, un mode, Internet ou un agent, ou laisse « Comme d'habitude ».
+- Appuie sur « Enregistrer ».
+
+**Exemple** : Projet « Mon jeu vidéo », instructions « Réponds en C# pour Unity, avec du code complet ».
+
+**Conseil** : Le menu « Projet », en haut du chat, déplace une conversation dans un projet.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/projet-reglages.webp" alt="Capture : Créer et régler un projet" width="620">
+
+Voir aussi : [Ajouter des fichiers à un projet](#projet-fichiers) · [La mémoire d'un projet](#projet-memoire) · [Exporter, importer ou archiver un projet](#projet-exporter)
+
+<a name="projet-fichiers"></a>
+### Ajouter des fichiers à un projet
+
+Atlas lit les fichiers du projet et donne au modèle les passages utiles à chaque question.
+
+**Comment faire**
+
+- Ouvre le projet.
+- Dans « Connaissances du projet », appuie sur « Ajouter des fichiers ».
+- La barre de recherche fouille les conversations du projet.
+
+**Exemple** : Ajoute le règlement d'un concours, puis demande « Quelle est la date limite ? ».
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/projet-fichiers.webp" alt="Capture : Ajouter des fichiers à un projet" width="620">
+
+Voir aussi : [Créer et régler un projet](#projet-reglages) · [Importer des documents](#importer-documents)
+
+<a name="projet-memoire"></a>
+### La mémoire d'un projet
+
+Atlas tient à jour un résumé des décisions prises dans le projet.
+
+**Comment faire**
+
+- Lis le résumé dans « Mémoire du projet ».
+- Corrige-le si besoin, puis appuie sur « Enregistrer ».
+- « Mettre à jour avec Atlas » le réécrit tout de suite.
+
+**Exemple** : « Moteur choisi : Unity. Style : pixel art. »
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/projet-memoire.webp" alt="Capture : La mémoire d'un projet" width="620">
+
+Voir aussi : [Créer et régler un projet](#projet-reglages)
+
+<a name="projet-exporter"></a>
+### Exporter, importer ou archiver un projet
+
+Un projet entier tient dans un fichier .zip, que tu peux garder ou ouvrir sur un autre PC.
+
+**Comment faire**
+
+- Ouvre le projet et appuie sur « Exporter (.zip) ».
+- Sur l'autre PC, appuie sur « Importer un projet » à côté de « Projets ».
+- « Archiver » range le projet sans le supprimer.
+
+**Exemple** : Exporte ton projet avant de le supprimer.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/projet-exporter.webp" alt="Capture : Exporter, importer ou archiver un projet" width="264">
+
+Voir aussi : [Sauvegarder mes données](#sauvegarder) · [Créer et régler un projet](#projet-reglages)
+
+<a name="theme-09_web"></a>
+## Explorateur et apprentissage web
+
+<a name="explorateur-lancer"></a>
+### Lancer une exploration
+
+Ton IA locale cherche sur le web, lit des pages et écrit une note avec l'adresse de chaque source.
+
+**Comment faire**
+
+- Ouvre « Explorateur web ».
+- Écris un sujet, ou laisse vide pour suivre tes objectifs.
+- Appuie sur « Partir ».
+- « Stop » arrête tout.
+
+**Exemple** : « Les bases de données pour débutants. »
+
+**Conseil** : Il ne fait que lire : ni compte, ni achat, ni publication. Une page peut se tromper, vérifie ce qui est important.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/explorateur-lancer.webp" alt="Capture : Lancer une exploration" width="620">
+
+Voir aussi : [Explorer régulièrement](#explorateur-horaires) · [Les sites permis et interdits](#explorateur-sites) · [La veille automatique (Apprentissage web)](#veille)
+
+<a name="explorateur-horaires"></a>
+### Explorer régulièrement
+
+Ces réglages laissent Atlas explorer seul, aux heures que tu choisis.
+
+**Comment faire**
+
+- Coche « Explorer régulièrement quand Atlas est ouvert ».
+- « Avant chaque départ » : il demande ton accord ou part seul.
+- Choisis la fréquence en heures, 6 au départ.
+- Choisis l'heure de début et de fin.
+- Appuie sur « Enregistrer les réglages ».
+
+**Exemple** : De 1 h à 6 h, toutes les 3 heures, pour qu'il travaille la nuit.
+
+**Conseil** : Mets la même heure aux deux endroits pour toute la journée. Atlas doit rester ouvert.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/explorateur-horaires.webp" alt="Capture : Explorer régulièrement" width="620">
+
+Voir aussi : [Lancer une exploration](#explorateur-lancer) · [Limiter le nombre de pages](#explorateur-pages)
+
+<a name="explorateur-sites"></a>
+### Les sites permis et interdits
+
+Tu décides où l'explorateur peut aller.
+
+**Comment faire**
+
+- « Zone » : tout le web public, ou seulement ta liste.
+- « Sites permis » et « Sites interdits » : un par ligne.
+- « Sujets en plus » : des thèmes qui ne sont pas dans tes objectifs.
+- Appuie sur « Enregistrer les réglages ».
+
+**Exemple** : Zone « Seulement les sites de ma liste » avec docs.python.org.
+
+**Conseil** : Un site interdit n'est jamais ouvert, même si une autre page y renvoie.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/explorateur-sites.webp" alt="Capture : Les sites permis et interdits" width="620">
+
+Voir aussi : [Lancer une exploration](#explorateur-lancer)
+
+<a name="explorateur-pages"></a>
+### Limiter le nombre de pages
+
+Ces deux nombres limitent le travail de l'explorateur.
+
+**Pourquoi ?** Plus de pages donnent des notes plus complètes, mais occupent ton PC plus longtemps.
+
+**Comment faire**
+
+- « Pages par exploration » : 6 au départ, 30 au maximum.
+- « Pages par jour » : 30 au départ, 300 au maximum.
+- Appuie sur « Enregistrer les réglages ».
+
+**Exemple** : 3 pages par exploration sur un petit PC.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/explorateur-pages.webp" alt="Capture : Limiter le nombre de pages" width="620">
+
+Voir aussi : [Explorer régulièrement](#explorateur-horaires)
+
+<a name="veille"></a>
+### La veille automatique (Apprentissage web)
+
+La veille collecte des pages sur tes thèmes, dans les sites de ta liste, et les garde dans la mémoire locale.
+
+**Pourquoi ?** Tu peux ensuite poser tes questions hors ligne. L'explorateur, lui, choisit ses recherches et rédige des notes.
+
+**Comment faire**
+
+- Ouvre « Apprentissage web ».
+- Écris un thème par ligne et un site de confiance par ligne.
+- Ou déplie « Pack documentation officielle des langages » et coche tes langages.
+- Appuie sur « Enregistrer ».
+
+**Exemple** : Thème « Programmation Python », site docs.python.org.
+
+**Conseil** : Jusqu'à 100 thèmes et 500 sites. La veille ne modifie pas le modèle.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/veille.webp" alt="Capture : La veille automatique (Apprentissage web)" width="620">
+
+Voir aussi : [Le rythme de la veille](#veille-rythme) · [Lancer une exploration](#explorateur-lancer)
+
+<a name="veille-rythme"></a>
+### Le rythme de la veille
+
+Ces réglages fixent la fréquence et la quantité de pages collectées.
+
+**Comment faire**
+
+- Coche « Activer la collecte périodique ».
+- « Intervalle » : 60 minutes au départ, 15 au minimum.
+- « Pages par cycle » : 4 au départ, 100 au maximum.
+- Appuie sur « Enregistrer », ou sur « Apprendre maintenant » pour un cycle immédiat.
+
+**Exemple** : Toutes les 1440 minutes, soit une fois par jour, avec 20 pages.
+
+**Conseil** : « Tester la recherche » vérifie que ta connexion fonctionne.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/veille-rythme.webp" alt="Capture : Le rythme de la veille" width="620">
+
+Voir aussi : [La veille automatique (Apprentissage web)](#veille)
+
+<a name="theme-10_professeur"></a>
+## Professeur et examen
+
+<a name="professeur-seance"></a>
+### Lancer une séance du Professeur
+
+Ton IA locale fait des exercices, et deux IA en ligne gratuites la corrigent.
+
+**Pourquoi ?** Elle retient les corrections confirmées, et les relit avant de répondre à une question proche.
+
+**Comment faire**
+
+- Autorise d'abord les IA en ligne.
+- Ouvre « Mode Professeur ».
+- Écris un sujet, ou laisse vide pour suivre tes objectifs.
+- Appuie sur « Commencer ».
+
+**Exemple** : « Les boucles en Python. »
+
+**Conseil** : Une séance peut durer plusieurs minutes. Seules les questions et les réponses de code partent en ligne.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/professeur-seance.webp" alt="Capture : Lancer une séance du Professeur" width="620">
+
+Voir aussi : [Régler les séances](#professeur-regler) · [Choisir la bonne réponse](#professeur-trancher) · [Passer un examen](#examen-passer) · [Autoriser ou couper les IA en ligne](#enligne-activer)
+
+<a name="professeur-trancher"></a>
+### Choisir la bonne réponse
+
+Quand les deux IA ne sont pas d'accord, rien n'est appris avant ton choix.
+
+**Comment faire**
+
+- Ouvre « Mode Professeur », partie « À toi de trancher » (elle apparaît quand il y a une question).
+- Garde une des réponses, écris la tienne ou écarte la question.
+
+**Exemple** : Tu ne sais pas qui a raison ? Écarte la question : c'est mieux que d'apprendre une erreur.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/professeur-trancher.webp" alt="Capture : Choisir la bonne réponse" width="620">
+
+Voir aussi : [Lancer une séance du Professeur](#professeur-seance) · [Les leçons apprises en ligne](#lecons)
+
+<a name="professeur-regler"></a>
+### Régler les séances
+
+Ces réglages laissent le Professeur travailler seul, dans tes limites.
+
+**Comment faire**
+
+- Coche « Faire des séances régulièrement quand Atlas est ouvert ».
+- Fréquence : 6 heures au départ.
+- Exercices par séance : 3 au départ, 10 au maximum.
+- Exercices par jour : 10 au départ, 100 au maximum.
+- Choisis les heures et les sujets en plus.
+- Appuie sur « Enregistrer les réglages ».
+
+**Exemple** : 5 exercices par séance, de 20 h à 23 h.
+
+**Conseil** : Chaque exercice utilise deux ou trois demandes gratuites en ligne. Trop d'exercices épuisent tes quotas.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/professeur-regler.webp" alt="Capture : Régler les séances" width="620">
+
+Voir aussi : [Lancer une séance du Professeur](#professeur-seance) · [Les limites gratuites](#quotas)
+
+<a name="examen-passer"></a>
+### Passer un examen
+
+L'examen pose à ton IA des questions qu'elle n'a jamais apprises, pour mesurer un vrai progrès.
+
+**Comment faire**
+
+- Passe un examen avant un entraînement.
+- Entraîne ton IA.
+- Repasse un examen et regarde « Avant et après ».
+
+**Exemple** : 12 bonnes réponses sur 30 au départ, 16 après un entraînement.
+
+**Conseil** : Avec peu de questions, un écart peut venir du hasard. Atlas te le signale.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/examen-passer.webp" alt="Capture : Passer un examen" width="620">
+
+Voir aussi : [Régler l'examen](#examen-regler) · [Ajouter mes propres questions](#ajouter-question-examen) · [Entraîner avec ma mémoire](#entrainer-memoire)
+
+<a name="examen-regler"></a>
+### Régler l'examen
+
+Atlas peut passer l'examen tout seul à chaque nouvelle version de ton modèle.
+
+**Comment faire**
+
+- Coche la case pour l'examen automatique.
+- « Questions par examen » : 30 au départ, de 5 à 200.
+- Choisis les heures permises ; la même heure deux fois veut dire toute la journée.
+- Appuie sur « Enregistrer les réglages ».
+
+**Exemple** : 60 questions entre 1 h et 6 h pour une mesure plus fiable, la nuit.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/examen-regler.webp" alt="Capture : Régler l'examen" width="620">
+
+Voir aussi : [Passer un examen](#examen-passer)
+
+<a name="ajouter-question-examen"></a>
+### Ajouter mes propres questions
+
+Tes questions rendent l'examen utile pour tes propres sujets.
+
+**Comment faire**
+
+- Écris une question dont tu connais la réponse.
+- Écris la bonne réponse.
+- Choisis un sujet ; prends le texte d'un objectif pour mesurer cet objectif.
+- Appuie sur « Ajouter la question ».
+
+**Exemple** : « Combien de cordes a une guitare classique ? » Réponse : 6.
+
+**Conseil** : Si la réponse est un nombre, écris seulement le nombre. Ces questions ne sont jamais apprises.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/ajouter-question-examen.webp" alt="Capture : Ajouter mes propres questions" width="620">
+
+Voir aussi : [Passer un examen](#examen-passer) · [Les objectifs](#objectifs)
+
+<a name="theme-11_entrainement"></a>
+## Modèle Atlas et entraînement
+
+<a name="modele-atlas"></a>
+### Installer le modèle Atlas
+
+C'est un modèle Qwen3 avec l'identité d'Atlas. C'est lui que tu peux entraîner.
+
+**Comment faire**
+
+- Ouvre « Atlas-MoE & évolution ».
+- Laisse « Automatique selon le matériel ».
+- Appuie sur « Installer le modèle Atlas ».
+
+**Exemple** : « mini » (1,4 Go) marche presque partout ; « medium » (5,2 Go) demande une bonne carte ou beaucoup de mémoire.
+
+**Conseil** : « Forcer » installe un modèle trop gros pour ta mémoire libre. Il marchera peut-être, mais lentement.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/modele-atlas.webp" alt="Capture : Installer le modèle Atlas" width="620">
+
+Voir aussi : [Choisir et installer une IA locale](#catalogue) · [Entraîner avec ma mémoire](#entrainer-memoire)
+
+<a name="enseigner-correction"></a>
+### Enseigner une correction
+
+Tu donnes une question et la bonne réponse. Atlas s'en sert tout de suite, puis à l'entraînement.
+
+**Comment faire**
+
+- Écris la question.
+- Écris la réponse que tu as vérifiée.
+- Appuie sur « Enseigner cette correction ».
+
+**Exemple** : « Quelle est la capitale de l'Australie ? » Réponse : Canberra.
+
+**Conseil** : Il faut au moins 20 exemples d'entraînement et 5 de validation pour entraîner le modèle.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/enseigner-correction.webp" alt="Capture : Enseigner une correction" width="620">
+
+Voir aussi : [Entraîner avec ma mémoire](#entrainer-memoire) · [Ajouter une connaissance](#ajouter-note)
+
+<a name="entrainer-memoire"></a>
+### Entraîner avec ma mémoire
+
+L'entraînement modifie vraiment le modèle avec tes souvenirs, tes notes et tes corrections.
+
+**Pourquoi ?** La mémoire est relue à chaque question ; l'entraînement, lui, change ce que le modèle sait.
+
+**Comment faire**
+
+- Ouvre « Atlas-MoE & évolution ».
+- Décoche les sources que tu ne veux pas lui apprendre.
+- Laisse « Où entraîner » sur « Automatique ».
+- Appuie sur « Entraîner avec ma mémoire ».
+
+**Exemple** : Avec une carte compatible, c'est assez rapide. Sur le processeur, compte environ une heure pour « mini » sur 8 cœurs.
+
+**Conseil** : Branche le PC sur le secteur. Sans carte compatible, seuls « mini » et « light » sont possibles, avec 16 ou 32 Go de mémoire.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/entrainer-memoire.webp" alt="Capture : Entraîner avec ma mémoire" width="620">
+
+Voir aussi : [Étapes, exemples et progrès minimal](#entrainement-limites) · [Les versions du modèle](#versions-modele) · [Passer un examen](#examen-passer) · [Préparer les poids et les modules](#poids-prepares)
+
+<a name="poids-prepares"></a>
+### Préparer les poids et les modules
+
+Pour entraîner, il faut le modèle complet, plus gros que celui du chat, et des modules de calcul.
+
+**Comment faire**
+
+- Appuie sur « Installer les modules d'entraînement ».
+- Appuie sur « Préparer les poids « mini » » (environ 4 Go).
+- Laisse « Base neuronale » sur « Automatique ».
+
+**Exemple** : Pour une autre taille, lance PREPARER\_NEURONAL.bat dans le dossier d'Atlas.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/poids-prepares.webp" alt="Capture : Préparer les poids et les modules" width="620">
+
+Voir aussi : [Entraîner avec ma mémoire](#entrainer-memoire) · [Vérifier et réparer Atlas](#verifier-reparer)
+
+<a name="evolution-auto"></a>
+### L'entraînement automatique
+
+Atlas peut se réentraîner seul quand il est inactif et que tu as ajouté assez d'exemples.
+
+**Comment faire**
+
+- Coche « Réentraîner automatiquement ».
+- « Nouveaux exemples avant un cycle » : 10 au départ.
+- « Intervalle minimal » : 24 heures au départ.
+- « Activer automatiquement les candidats » met en service une version qui a réussi ses tests.
+- « Retenir les projets » garde les projets réussis du Studio en mémoire.
+- Appuie sur « Enregistrer le programme ».
+
+**Exemple** : 20 nouveaux exemples et 72 heures pour un entraînement de temps en temps.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/evolution-auto.webp" alt="Capture : L'entraînement automatique" width="620">
+
+Voir aussi : [Étapes, exemples et progrès minimal](#entrainement-limites) · [Les versions du modèle](#versions-modele)
+
+<a name="entrainement-limites"></a>
+### Étapes, exemples et progrès minimal
+
+Ces trois nombres fixent la durée et l'exigence de l'entraînement.
+
+**Comment faire**
+
+- « Étapes » : 40 au départ, de 10 à 1 000. Plus il y en a, plus c'est long.
+- « Exemples » : 256 au départ, de 32 à 2 000.
+- « Progrès minimal » : 2 % au départ. En dessous, la nouvelle version est refusée.
+- Appuie sur « Enregistrer le programme ».
+
+**Exemple** : 100 étapes et 512 exemples si tu as beaucoup de notes et une bonne carte.
+
+**Conseil** : Trop d'étapes font apprendre par cœur. Augmente peu à peu et compare avec un examen.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/entrainement-limites.webp" alt="Capture : Étapes, exemples et progrès minimal" width="620">
+
+Voir aussi : [L'entraînement automatique](#evolution-auto) · [Les versions du modèle](#versions-modele)
+
+<a name="versions-modele"></a>
+### Les versions du modèle
+
+Chaque entraînement crée une version. Tu peux en changer ou revenir au modèle d'origine.
+
+**Comment faire**
+
+- Ouvre « Atlas-MoE & évolution », partie « Versions du modèle Atlas ».
+- Active une version de la liste.
+- « Revenir au modèle de base » annule tous les entraînements actifs.
+
+**Exemple** : « Essayer quand même » met une version refusée en service jusqu'à la fermeture d'Atlas.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/versions-modele.webp" alt="Capture : Les versions du modèle" width="620">
+
+Voir aussi : [Étapes, exemples et progrès minimal](#entrainement-limites) · [Passer un examen](#examen-passer)
+
+<a name="theme-12_evolutive"></a>
+## Intelligence évolutive
+
+<a name="evolutive-mode"></a>
+### Les modes de l'intelligence évolutive
+
+Un second système, à côté du modèle de langage, apprend et cherche tout seul. Il est expérimental.
+
+**Comment faire**
+
+- Ouvre « Intelligence cognitive — ACEE » dans le menu pour choisir le mode avant d'activer.
+- « Observation » : il regarde sans intervenir.
+- « Élève » : il étudie avec tes modèles locaux.
+- « Hybride » : il vérifie les réponses du chat.
+- « Autonomie partielle » : il répond seul dans ce qu'il maîtrise.
+- « Recherche » et « Évolution permanente » : il crée de petits réseaux.
+- Appuie sur « Activer ».
+
+**Exemple** : Pour essayer sans rien changer au chat, prends « Observation ».
+
+**Conseil** : « Indépendance stricte » coupe tous les modèles de langage, le chat aussi. « Revenir au mode classique » arrête tout. Le grand bouton « Activer l'intelligence évolutive ATLAS » du menu, lui, démarre tout de suite.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/evolutive-mode.webp" alt="Capture : Les modes de l'intelligence évolutive" width="620">
+
+Voir aussi : [ACEE : raisonner sans modèle de langage](#acee) · [DNGE et ANRE : créer des réseaux](#dnge-anre) · [Guardian : protéger le PC](#limites-guardian)
+
+<a name="evolutive-urgence"></a>
+### Pause et arrêt d'urgence
+
+Ces boutons arrêtent les moteurs qui travaillent en arrière-plan.
+
+**Comment faire**
+
+- « Pause » suspend, « Reprendre » relance.
+- « Revenir au mode classique » arrête proprement.
+- « ARRÊT D'URGENCE » coupe tout de suite.
+- Après une urgence, appuie sur « Réarmer Guardian » avant de réactiver.
+
+**Exemple** : Ton PC souffle fort pendant que tu travailles : appuie sur « Pause ».
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/evolutive-urgence.webp" alt="Capture : Pause et arrêt d'urgence" width="620">
+
+Voir aussi : [Guardian : protéger le PC](#limites-guardian) · [Les modes de l'intelligence évolutive](#evolutive-mode)
+
+<a name="acee"></a>
+### ACEE : raisonner sans modèle de langage
+
+ACEE apprend des faits et des règles, puis raisonne sans modèle de langage : calcul, suites, logique, comparaison.
+
+**Comment faire**
+
+- Ouvre « Intelligence cognitive — ACEE ».
+- Dans « Parler à ACEE », écris une phrase simple.
+- « Demander » pose la question, « Enseigner » ajoute le fait.
+
+**Exemple** : Enseigne « les chats sont des mammifères », puis demande « est-ce que le chat est un mammifère ? ».
+
+**Conseil** : Il n'observe tes conversations que si tu coches la case prévue, et masque les données sensibles.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/acee.webp" alt="Capture : ACEE : raisonner sans modèle de langage" width="620">
+
+Voir aussi : [Les modes de l'intelligence évolutive](#evolutive-mode) · [DNGE et ANRE : créer des réseaux](#dnge-anre)
+
+<a name="dnge-anre"></a>
+### DNGE et ANRE : créer des réseaux
+
+DNGE fait grandir de petits réseaux neuronaux. ANRE invente et compare de nouvelles architectures.
+
+**Comment faire**
+
+- Ouvre « Croissance neuronale — DNGE » ou « Recherche neuronale — ANRE ».
+- Accepte ou refuse les expériences proposées.
+- Coche « Préautoriser les expériences courtes » pour qu'elles démarrent seules.
+- Dans DNGE, « Restaurer » remet un ancien réseau.
+
+**Exemple** : Si « PyTorch absent » s'affiche, installe-le depuis « Vérifier & réparer ».
+
+**Conseil** : Ces réseaux sont petits et spécialisés. Ils ne remplacent pas l'IA du chat.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/dnge-anre.webp" alt="Capture : DNGE et ANRE : créer des réseaux" width="620">
+
+Voir aussi : [Les modes de l'intelligence évolutive](#evolutive-mode) · [Guardian : protéger le PC](#limites-guardian) · [Préparer les poids et les modules](#poids-prepares)
+
+<a name="limites-guardian"></a>
+### Guardian : protéger le PC
+
+Guardian surveille ton PC et ralentit, suspend ou arrête les moteurs évolutifs qui dépassent tes limites.
+
+**Comment faire**
+
+- Ouvre « Protection — Guardian ».
+- « Budget CPU » : 40 % au départ.
+- « Threads » : 0 veut dire la moitié des cœurs. « RAM maximum » : 0 veut dire 25 %.
+- Réserves : 2 Gio de mémoire pour Windows et 10 Gio de disque.
+- Températures : pause à 85 °C et arrêt à 95 °C pour le processeur, 80 et 90 °C pour la carte.
+- « Autoriser le GPU » est décoché au départ.
+- Pauses : sur batterie, sous 40 % de batterie, ou pendant que tu utilises Atlas.
+- Appuie sur « Appliquer les limites ».
+
+**Exemple** : PC portable qui chauffe : budget CPU à 20 %, pause à 75 °C.
+
+**Conseil** : Windows ne donne pas toujours la température du processeur : « non mesurable » s'affiche alors.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/limites-guardian.webp" alt="Capture : Guardian : protéger le PC" width="620">
+
+Voir aussi : [Pause et arrêt d'urgence](#evolutive-urgence) · [Les jauges CPU, GPU, RAM et VRAM](#charge-pc)
+
+<a name="rapport-jour"></a>
+### Le rapport du jour
+
+Le rapport résume ce que les moteurs ont appris, créé et rejeté dans la journée.
+
+**Comment faire**
+
+- Ouvre l'intelligence évolutive.
+- Appuie sur « Rapport du jour ».
+- Change la date pour voir un autre jour.
+
+**Exemple** : « 0 réseau créé » est normal si le mode ne lance pas DNGE.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/rapport-jour.webp" alt="Capture : Le rapport du jour" width="620">
+
+Voir aussi : [ACEE : raisonner sans modèle de langage](#acee) · [DNGE et ANRE : créer des réseaux](#dnge-anre)
+
+<a name="theme-13_labo"></a>
+## Labo sécurité
+
+<a name="labo-appareils"></a>
+### Contrôler un appareil ou un site
+
+Le Labo vérifie quelles portes (ports) sont ouvertes sur tes appareils, et si ton site est bien réglé.
+
+**Pourquoi ?** Un service oublié et visible sur le réseau est une entrée possible pour un pirate.
+
+**Comment faire**
+
+- Ouvre « Labo sécurité ».
+- Choisis « Un appareil de mon réseau » ou « Mon site Internet ».
+- Écris l'adresse et un nom.
+- Coche « C'est à moi », puis « Ajouter ».
+- Lance le contrôle.
+
+**Exemple** : 192.168.1.20 pour un NAS, monsite.fr pour un site.
+
+**Conseil** : Pour un site, Atlas demande d'y déposer un petit fichier : c'est la preuve qu'il est à toi. Contrôler le système d'un autre sans accord est interdit.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/labo-appareils.webp" alt="Capture : Contrôler un appareil ou un site" width="620">
+
+Voir aussi : [L'adresse IP de ce PC](#adresse-ip) · [Lire un rapport](#labo-rapports) · [Les ports utilisés par Atlas](#ports-reseau)
+
+<a name="labo-code"></a>
+### Chercher des failles dans mon code
+
+Atlas lit les fichiers d'un dossier et cherche des erreurs de sécurité connues. Il ne modifie rien.
+
+**Comment faire**
+
+- Écris le chemin du dossier.
+- Appuie sur « Analyser ».
+- Lis le rapport.
+
+**Exemple** : C:\\Projets\\MonJeu
+
+**Conseil** : Une alerte peut être fausse, et une faille peut échapper à Atlas.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/labo-code.webp" alt="Capture : Chercher des failles dans mon code" width="620">
+
+Voir aussi : [Lire un rapport](#labo-rapports) · [Corriger un code existant](#studio-corriger)
+
+<a name="labo-fichier"></a>
+### Comprendre un fichier inconnu
+
+Atlas décrit un programme sans jamais le lancer : type, bibliothèques, autorisations et textes.
+
+**Comment faire**
+
+- Choisis le fichier.
+- Appuie sur « Analyser ».
+- Lis le rapport.
+
+**Exemple** : Un .apk qui demande l'accès aux SMS mérite ta méfiance.
+
+**Conseil** : Ce n'est pas un antivirus. Aucune alerte ne prouve pas que le fichier est sain.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/labo-fichier.webp" alt="Capture : Comprendre un fichier inconnu" width="620">
+
+Voir aussi : [Lire un rapport](#labo-rapports) · [Docker, le bac à sable](#docker)
+
+<a name="labo-rapports"></a>
+### Lire un rapport
+
+Chaque contrôle donne un rapport gardé sur ton PC.
+
+**Comment faire**
+
+- Rouge : à corriger vite.
+- Orange : à améliorer.
+- Vert : pour information.
+- « Expliquer » demande le détail à ton IA locale.
+
+**Exemple** : « Telnet ouvert » en rouge : désactive-le dans les réglages de l'appareil.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/labo-rapports.webp" alt="Capture : Lire un rapport" width="620">
+
+Voir aussi : [Contrôler un appareil ou un site](#labo-appareils) · [Chercher des failles dans mon code](#labo-code)
+
+<a name="labo-defis"></a>
+### Les défis
+
+Dix défis simulés pour apprendre les failles et surtout comment s'en protéger.
+
+**Comment faire**
+
+- Choisis un défi et réponds.
+- Lis l'explication et la protection.
+- « Faire passer les défis à mon IA » transforme ses erreurs en leçons.
+
+**Exemple** : Tout est simulé dans Atlas : tu ne risques rien.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/labo-defis.webp" alt="Capture : Les défis" width="620">
+
+Voir aussi : [Contrôler un appareil ou un site](#labo-appareils) · [Les leçons apprises en ligne](#lecons)
+
+<a name="theme-14_reseau"></a>
+## Plusieurs machines
+
+<a name="inscrire-machine"></a>
+### Relier un autre PC
+
+Un autre PC peut répondre avec son propre modèle et aider le tien.
+
+**Pourquoi ?** Deux PC donnent deux avis ou se partagent le travail. Leur mémoire n'est pas réunie.
+
+**Comment faire**
+
+- Sur l'autre PC, installe Atlas et un modèle, puis ferme Atlas.
+- Lance NOEUD\_ATLAS.bat et écris l'adresse IP de cet autre PC.
+- Il affiche un identifiant, un secret et une empreinte : laisse sa fenêtre ouverte.
+- Sur ton PC, ouvre « Réseau de calcul » et recopie ces informations.
+- Appuie sur « Vérifier et inscrire ».
+
+**Exemple** : Adresse https://192.168.1.50:9443, où 192.168.1.50 est l'adresse de l'autre PC.
+
+**Conseil** : Vérifie l'empreinte sur l'écran de l'autre PC, pas par message. L'adresse affichée ci-dessus est celle de CE PC.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/inscrire-machine.webp" alt="Capture : Relier un autre PC" width="620">
+
+Voir aussi : [L'adresse IP de ce PC](#adresse-ip) · [La case Experts réseau](#experts-reseau) · [Les ports utilisés par Atlas](#ports-reseau) · [Un autre PC refuse la connexion](#noeud-refuse)
+
+<a name="ports-reseau"></a>
+### Les ports utilisés par Atlas
+
+Atlas n'ouvre aucun port sur Internet. Seuls les PC que tu relies ont besoin d'un port sur ton réseau.
+
+**Comment faire**
+
+- 11435 : le moteur Ollama d'Atlas, réservé à ce PC.
+- 9443 : un PC relié avec NOEUD\_ATLAS.bat.
+- 9553 : un PC relié avec NOEUD\_MODELE.bat.
+- 9600 et suivants : un rig.
+- Si le pare-feu bloque, autorise seulement le port utile, sur le réseau privé.
+
+**Exemple** : Règle d'entrée TCP 9443 sur l'autre PC, limitée à l'adresse de ton PC principal.
+
+**Conseil** : Ne redirige jamais ces ports depuis ta box. Pour l'extérieur, utilise un VPN.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/ports-reseau.webp" alt="Capture : Les ports utilisés par Atlas" width="620">
+
+Voir aussi : [Relier un autre PC](#inscrire-machine) · [« Port 11435 occupé »](#port-occupe) · [L'adresse et le port de l'interface d'Atlas](#adresse-interface)
+
+<a name="cluster-ressources"></a>
+### Limiter les ressources de ce PC
+
+Ces budgets disent quelle part de ce PC peut servir au modèle réparti entre plusieurs machines.
+
+**Comment faire**
+
+- « Calcul » : automatique ou processeur.
+- « Rôle » : garde « Couches neuronales », l'autre choix est expérimental.
+- « Threads », « RAM » et « VRAM » : 0 veut dire automatique.
+- « Budget poids sur disque » et « Charger les couches depuis le disque » vont ensemble, pour un PC qui manque de mémoire.
+- « Dossier neuronal » : où sont les gros fichiers du modèle.
+- Appuie sur « Enregistrer les ressources », puis redémarre NOEUD\_MODELE.bat.
+
+**Exemple** : PC de 32 Go que tu utilises aussi pour travailler : budget RAM à 16.
+
+**Conseil** : Ces budgets guident la répartition. Windows ne les impose pas. Avec un seul PC, tu peux ignorer cet écran.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/cluster-ressources.webp" alt="Capture : Limiter les ressources de ce PC" width="620">
+
+Voir aussi : [Entraîner sur plusieurs PC](#cluster-entrainement) · [Budgets de mémoire du rig](#rig-memoire) · [Guardian : protéger le PC](#limites-guardian)
+
+<a name="moteur-externe"></a>
+### Brancher un autre moteur local
+
+Si tu fais déjà tourner un autre serveur d'IA sur ce PC, Atlas peut l'utiliser.
+
+**Comment faire**
+
+- Démarre ton serveur sur 127.0.0.1.
+- Ouvre « Cluster intelligent », partie « Autre moteur local ».
+- Écris son port, puis « Enregistrer le moteur local ».
+- 0 désactive cette liaison.
+
+**Exemple** : 8080 pour un serveur llama.cpp lancé avec ses réglages habituels.
+
+**Conseil** : Il doit proposer les adresses /v1/models et /v1/chat/completions.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/moteur-externe.webp" alt="Capture : Brancher un autre moteur local" width="620">
+
+Voir aussi : [Le moteur Ollama](#moteur-ollama)
+
+<a name="cluster-entrainement"></a>
+### Entraîner sur plusieurs PC
+
+Tes PC inscrits peuvent entraîner ensemble le modèle réparti, quand tu ne t'en sers pas.
+
+**Comment faire**
+
+- Coche « Autoriser LoRA sur mes corrections validées ».
+- « Inactivité minimale » : 15 minutes au départ.
+- « Intervalle entre cycles » : 24 heures.
+- « Nouvelles corrections minimum » : 5.
+- « Étapes LoRA » : 20.
+- Appuie sur « Enregistrer la planification ».
+
+**Exemple** : 60 minutes d'inactivité pour ne pas être dérangé.
+
+**Conseil** : Le chat partagé s'arrête pendant l'entraînement. Il faut au moins 20 corrections et 5 de validation.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/cluster-entrainement.webp" alt="Capture : Entraîner sur plusieurs PC" width="620">
+
+Voir aussi : [Entraîner avec ma mémoire](#entrainer-memoire) · [Limiter les ressources de ce PC](#cluster-ressources)
+
+<a name="modele-reparti"></a>
+### Répartir un seul modèle sur plusieurs PC
+
+Chaque PC garde quelques couches du même modèle. Ensemble, ils font tourner un modèle trop gros pour un seul.
+
+**Comment faire**
+
+- Lance INSTALLER\_DISTRIBUE.bat sur chaque PC.
+- Prépare le même modèle partout, en commençant par « mini ».
+- Lance NOEUD\_MODELE.bat sur les PC de calcul.
+- Sur le PC principal, lance ATLAS\_DISTRIBUE.bat et inscris les PC.
+- Choisis « atlas-shared » dans le menu « Modèle » du chat.
+
+**Exemple** : Les étapes complètes sont dans GUIDE\_DISTRIBUE.md, dans le dossier d'Atlas.
+
+**Conseil** : C'est expérimental, et souvent plus lent qu'une seule bonne carte : le réseau freine.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/modele-reparti.webp" alt="Capture : Répartir un seul modèle sur plusieurs PC" width="620">
+
+Voir aussi : [Limiter les ressources de ce PC](#cluster-ressources) · [Configurer un rig : nom, adresse et cartes](#rig-reseau) · [Relier un autre PC](#inscrire-machine)
+
+<a name="rig-reseau"></a>
+### Configurer un rig : nom, adresse et cartes
+
+Un rig est un PC avec plusieurs cartes graphiques. Atlas lance un programme par carte.
+
+**Comment faire**
+
+- « Nom du rig » : ce que tu veux.
+- « IPv4 privée / VPN » : l'adresse IP du rig, ou 127.0.0.1 s'il travaille seul.
+- « Checkpoint » : le modèle à répartir.
+- « GPU » : auto pour toutes les cartes, ou leurs numéros.
+- « Ajouter un nœud CPU » : utilise aussi le processeur.
+- « Port de départ » : 9600 convient.
+- « Rôle » : garde « Couches ».
+- Appuie sur « Enregistrer », puis lance ATLAS\_RIG.bat, option 4.
+
+**Exemple** : GPU « 0,1 » utilise seulement les deux premières cartes.
+
+**Conseil** : Pour l'instant, les cartes du rig doivent être détectées par CUDA (NVIDIA).
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/rig-reseau.webp" alt="Capture : Configurer un rig : nom, adresse et cartes" width="620">
+
+Voir aussi : [L'adresse IP de ce PC](#adresse-ip) · [Budgets de mémoire du rig](#rig-memoire) · [Répartir un seul modèle sur plusieurs PC](#modele-reparti)
+
+<a name="rig-memoire"></a>
+### Budgets de mémoire du rig
+
+Ces trois nombres limitent ce que le rig réserve.
+
+**Comment faire**
+
+- « Budget RAM » : mémoire du PC, 0 pour automatique.
+- « Budget VRAM par GPU » : mémoire de chaque carte, 0 pour automatique.
+- « Threads CPU » : 0 pour automatique.
+- Appuie sur « Enregistrer ».
+
+**Exemple** : 10 Gio par carte de 12 Go laissent de la place à l'affichage.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/rig-memoire.webp" alt="Capture : Budgets de mémoire du rig" width="620">
+
+Voir aussi : [Configurer un rig : nom, adresse et cartes](#rig-reseau) · [Limiter les ressources de ce PC](#cluster-ressources)
+
+<a name="android"></a>
+### Atlas sur un téléphone Android
+
+Un téléphone Android peut faire tourner un petit modèle avec l'application Termux. C'est un prototype.
+
+**Comment faire**
+
+- Installe Termux depuis sa source officielle.
+- Copie le dossier d'Atlas dans Termux.
+- Copie un petit modèle au format GGUF.
+- Lance : bash ATLAS\_ANDROID.sh
+
+**Exemple** : Un modèle de 0,6 milliard de paramètres tient dans environ 0,5 Go.
+
+**Conseil** : Il n'y a pas encore d'application .apk, ni de version iPhone. Tout est expliqué dans GUIDE\_ANDROID.md.
+
+Voir aussi : [L'adresse et le port de l'interface d'Atlas](#adresse-interface) · [Répartir un seul modèle sur plusieurs PC](#modele-reparti)
+
+<a name="theme-15_outils"></a>
+## Connecteurs, disques et NAS
+
+<a name="connecteurs-ajouter"></a>
+### Ajouter un connecteur
+
+Un connecteur donne un outil à ton IA : lire des fichiers, ouvrir une page web, utiliser Git.
+
+**Comment faire**
+
+- Le plus simple : « Ajouter en un clic ».
+- Sinon, écris un nom et la commande qui lance l'outil.
+- « Arguments » : ce qui suit la commande.
+- « Variables d'environnement » : une par ligne, NOM=valeur, pour une clé par exemple.
+- Appuie sur « Ajouter », puis « Tester ».
+
+**Exemple** : Commande npx, arguments -y @modelcontextprotocol/server-filesystem "C:\\Projets"
+
+**Conseil** : Un connecteur tourne avec tes droits. N'ajoute que ceux en qui tu as confiance. Les connecteurs officiels demandent Node.js ou uv.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/connecteurs-ajouter.webp" alt="Capture : Ajouter un connecteur" width="620">
+
+Voir aussi : [Autoriser ou bloquer un outil](#connecteurs-regles) · [La case Connecteurs](#connecteurs-chat)
+
+<a name="connecteurs-regles"></a>
+### Autoriser ou bloquer un outil
+
+Chaque outil d'un connecteur a sa propre règle.
+
+**Comment faire**
+
+- Appuie sur « Tester » pour voir la liste des outils.
+- Choisis la règle : « Demander », « Toujours autoriser » ou « Désactivé ».
+
+**Exemple** : « Toujours autoriser » pour lire l'heure, « Demander » pour écrire un fichier.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/connecteurs-regles.webp" alt="Capture : Autoriser ou bloquer un outil" width="620">
+
+Voir aussi : [Ajouter un connecteur](#connecteurs-ajouter) · [La case Connecteurs](#connecteurs-chat)
+
+<a name="bibliotheque-externe"></a>
+### Utiliser un disque externe ou un NAS
+
+Atlas peut archiver ses connaissances sur un autre disque ou sur un NAS.
+
+**Comment faire**
+
+- Crée d'abord le dossier sur le disque ou le NAS.
+- Ouvre « Disques & NAS » et choisis le type de support.
+- Écris le chemin complet du dossier.
+- Coche « Activer l'archivage automatique », puis « Enregistrer ».
+
+**Exemple** : Z:\\Atlas pour un partage relié à une lettre, \\\\NAS\\Atlas pour un partage réseau.
+
+**Conseil** : Si Atlas dit « Dossier inaccessible », ouvre le partage dans l'Explorateur Windows pour te connecter, puis réessaie.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/bibliotheque-externe.webp" alt="Capture : Utiliser un disque externe ou un NAS" width="620">
+
+Voir aussi : [Taille et rythme de l'archive](#bibliotheque-limites) · [Sauvegarder mes données](#sauvegarder)
+
+<a name="bibliotheque-limites"></a>
+### Taille et rythme de l'archive
+
+Ces réglages limitent la place prise par l'archive et sa fréquence.
+
+**Comment faire**
+
+- « Quota » : 100 Gio au départ.
+- « Synchronisation » : 30 minutes au départ, 5 au minimum.
+- « Nombre maximum de sources Web » : 10 000 au départ.
+- Appuie sur « Enregistrer ».
+
+**Exemple** : Un NAS presque plein : quota à 20 Gio.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/bibliotheque-limites.webp" alt="Capture : Taille et rythme de l'archive" width="620">
+
+Voir aussi : [Utiliser un disque externe ou un NAS](#bibliotheque-externe) · [La veille automatique (Apprentissage web)](#veille)
+
+<a name="theme-16_depannage"></a>
+## Dépannage
+
+<a name="aucun-modele"></a>
+### « Aucun modèle » ou Atlas ne répond pas
+
+Atlas n'a pas d'IA installée, ou son moteur n'est pas démarré.
+
+**Comment faire**
+
+- Ouvre « Vérifier & réparer ».
+- Répare « Moteur Ollama » s'il est en rouge ou en orange.
+- Installe une IA si la ligne « IA locale » le demande.
+- Attends la fin du téléchargement, puis réessaie.
+
+**Exemple** : Juste après le démarrage, attends quelques secondes : le moteur se lance.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/aucun-modele.webp" alt="Capture : « Aucun modèle » ou Atlas ne répond pas" width="620">
+
+Voir aussi : [Vérifier et réparer Atlas](#verifier-reparer) · [Choisir et installer une IA locale](#catalogue) · [Le moteur Ollama](#moteur-ollama)
+
+<a name="atlas-lent"></a>
+### Atlas est lent
+
+La cause la plus fréquente est un modèle trop gros pour la carte graphique.
+
+**Comment faire**
+
+- Regarde la jauge VRAM, puis « Carte graphique » dans « Diagnostics & modèles ».
+- Si une part tourne sur le processeur, installe un modèle plus petit.
+- Remets « Contexte maximal » sur « Automatique ».
+- Décoche « Réflexion » dans le chat.
+- Ferme les jeux et les programmes lourds.
+
+**Exemple** : Passer de qwen3:14b à qwen3:8b sur une carte de 8 Go change tout.
+
+**Conseil** : Pour une question difficile, essaie une IA en ligne gratuite : ton PC ne travaille presque pas.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/atlas-lent.webp" alt="Capture : Atlas est lent" width="620">
+
+Voir aussi : [Choisir la carte graphique](#carte-graphique) · [Mesurer la vitesse de l'IA](#mesurer-vitesse) · [Choisir et installer une IA locale](#catalogue) · [Contexte maximal](#contexte)
+
+<a name="memoire-insuffisante"></a>
+### Mémoire insuffisante
+
+Le modèle demande plus de mémoire que ton PC n'en a de libre.
+
+**Comment faire**
+
+- Ferme les programmes lourds.
+- Installe un modèle plus petit depuis le « Catalogue IA locales ».
+- Coche « Économiser la mémoire de la carte ».
+- Réduis le contexte.
+
+**Exemple** : Avec 8 Go de mémoire, reste sous 3 Go de modèle.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/memoire-insuffisante.webp" alt="Capture : Mémoire insuffisante" width="620">
+
+Voir aussi : [Choisir et installer une IA locale](#catalogue) · [Économiser la mémoire de la carte](#economie-vram) · [Contexte maximal](#contexte)
+
+<a name="port-occupe"></a>
+### « Port 11435 occupé »
+
+Un autre programme, souvent un ancien moteur d'Atlas, utilise déjà la place du moteur.
+
+**Comment faire**
+
+- Ferme toutes les fenêtres d'Atlas et de NOEUD\_ATLAS.bat.
+- Rouvre Atlas : il arrête son ancien moteur tout seul.
+- Si le message revient, redémarre le PC.
+
+**Exemple** : Un même PC ne peut pas être à la fois ton Atlas principal et un nœud.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/port-occupe.webp" alt="Capture : « Port 11435 occupé »" width="620">
+
+Voir aussi : [Le moteur Ollama](#moteur-ollama) · [Les ports utilisés par Atlas](#ports-reseau)
+
+<a name="telechargement-bloque"></a>
+### Un téléchargement échoue
+
+La connexion a coupé, ou il manque de la place sur le disque.
+
+**Comment faire**
+
+- Vérifie la place libre : il faut un peu plus que la taille du modèle.
+- Vérifie ta connexion.
+- Relance l'installation du même modèle.
+
+**Exemple** : Un modèle de 5,2 Go demande environ 8 Go libres.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/telechargement-bloque.webp" alt="Capture : Un téléchargement échoue" width="620">
+
+Voir aussi : [Choisir et installer une IA locale](#catalogue) · [Supprimer une IA du PC](#supprimer-ia) · [Tout installer en une fois](#tout-installer)
+
+<a name="maj-annulee"></a>
+### Une mise à jour a été annulée
+
+Atlas teste chaque nouvelle version. S'il trouve un problème grave, il remet l'ancienne, et tes données restent intactes. Pour un petit défaut, il garde la nouvelle et t'indique la fonction concernée.
+
+**Comment faire**
+
+- Lis la raison affichée en haut d'Atlas.
+- Si un fichier est utilisé par un autre programme, redémarre le PC, ouvre Atlas, puis réponds « Oui ».
+- Si l'erreur revient, garde ta version et attends la suivante.
+- Le détail est dans le fichier atlas-bureau.log, dans le dossier d'Atlas.
+
+**Exemple** : Un antivirus qui bloque un fichier peut faire échouer une mise à jour.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/maj-annulee.webp" alt="Capture : Une mise à jour a été annulée" width="620">
+
+Voir aussi : [Mettre Atlas à jour](#mises-a-jour) · [Une seule fenêtre d'Atlas à la fois](#une-seule-fenetre) · [Vérifier et réparer Atlas](#verifier-reparer)
+
+<a name="micro-refuse"></a>
+### Le micro ne marche pas
+
+Windows bloque le micro, ou la dictée n'est pas installée.
+
+**Comment faire**
+
+- Dans Windows, ouvre Paramètres, « Confidentialité et sécurité », « Microphone ».
+- Autorise les applications de bureau à l'utiliser.
+- Dans Atlas, vérifie que « Dictée vocale locale » est installée.
+
+**Exemple** : Si la dictée est en orange dans « Vérifier & réparer », appuie sur « Réparer ». « Aucune parole reconnue » : vérifie que le bon micro est choisi dans Windows.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/micro-refuse.webp" alt="Capture : Le micro ne marche pas" width="620">
+
+Voir aussi : [Dicter et écouter les réponses](#dicter)
+
+<a name="noeud-refuse"></a>
+### Un autre PC refuse la connexion
+
+L'adresse, le secret ou l'empreinte ne correspond pas, ou le pare-feu bloque.
+
+**Comment faire**
+
+- Vérifie que NOEUD\_ATLAS.bat est ouvert sur l'autre PC.
+- Compare l'adresse IP : la box l'a peut-être changée.
+- Recopie l'identifiant, le secret et l'empreinte.
+- Autorise le port 9443 dans le pare-feu de l'autre PC.
+
+**Exemple** : « Certificat différent » : l'identité a changé. Compare l'empreinte sur l'écran de l'autre PC avant de le réinscrire.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/noeud-refuse.webp" alt="Capture : Un autre PC refuse la connexion" width="620">
+
+Voir aussi : [Relier un autre PC](#inscrire-machine) · [Les ports utilisés par Atlas](#ports-reseau) · [L'adresse IP de ce PC](#adresse-ip)
+
+<a name="journal"></a>
+### Lire le journal de réparation
+
+Le journal garde le détail des réparations. Il aide à comprendre une erreur.
+
+**Comment faire**
+
+- Ouvre « Vérifier & réparer », partie « Journal de réparation ».
+- Si la fenêtre d'Atlas ne s'ouvre pas, lis atlas-bureau.log.
+- Pour suivre Atlas en direct, ouvre plutôt « Activité en direct ».
+
+**Exemple** : Avant de partager un journal, relis-le : il peut contenir le nom de ton compte Windows.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/journal.webp" alt="Capture : Lire le journal de réparation" width="620">
+
+Voir aussi : [Voir ce que fait Atlas en direct](#activite) · [Vérifier et réparer Atlas](#verifier-reparer) · [Où sont mes données ?](#dossier-donnees)
+
+<a name="theme-17_logiciels"></a>
+## Logiciels installés avec Atlas
+
+<a name="logiciels-atlas"></a>
+### La liste des logiciels installés avec Atlas
+
+Atlas s'appuie sur des logiciels gratuits reconnus. « Tout installer » les télécharge tous à la suite, après ton accord, et chacun a sa fiche dans ce chapitre.
+
+**Pourquoi ?** Tu sais exactement ce qui arrive sur ton PC, combien de place cela prend et ce qui manque si tu refuses un logiciel.
+
+**Comment faire**
+
+- Obligatoires pour que l'IA réponde : Python et ses modules (installés avec Atlas), Ollama (environ 1 Go) et ton IA locale (de 1 à 20 Go selon le PC).
+- Conseillé pour qu'Atlas apprenne : PyTorch (200 Mo à 3 Go selon la carte graphique).
+- Pour exécuter et tester du code : WSL 2 (environ 500 Mo), Docker Desktop (environ 600 Mo, plus 2 à 4 Go une fois lancé) et deux images Docker (environ 300 Mo).
+- Facultatifs : la dictée Whisper (environ 570 Mo) et la lecture du texte des images, RapidOCR (environ 150 Mo).
+
+**Exemple** : Sur un PC neuf avec 32 Go de mémoire, comptez environ 13 Go pour tout : 1 Go pour Ollama, 9,3 Go pour l'IA, 200 Mo pour PyTorch, puis Docker et ses images.
+
+**Conseil** : Tous ces logiciels sont gratuits. Aucun ne demande de compte ni de carte bancaire. Docker demande seulement d'accepter son contrat, qui est gratuit pour un usage personnel.
+
+Voir aussi : [Tout installer en une fois](#tout-installer) · [Python et ses modules](#logiciel-python) · [Ollama, le moteur des IA locales](#logiciel-ollama) · [Ton IA locale (le modèle)](#logiciel-modele) · [PyTorch, le moteur d'entraînement](#logiciel-pytorch) · [WSL 2, le Linux intégré à Windows](#wsl) · [Docker Desktop : l'installation pas à pas](#docker-desktop) · [Les images Docker d'Atlas](#docker-images) · [Whisper, la dictée vocale](#logiciel-whisper) · [RapidOCR, la lecture du texte des images](#logiciel-ocr) · [Retirer un logiciel installé par Atlas](#desinstaller-logiciels)
+
+<a name="logiciel-python"></a>
+### Python et ses modules
+
+Python est le langage dans lequel Atlas est écrit. Les modules sont des briques déjà écrites : lire un PDF, un fichier Word, Excel ou PowerPoint, chercher sur le web, dessiner une image.
+
+**Pourquoi ?** Sans Python, Atlas ne démarre pas. Sans les modules, Atlas démarre mais ne lit plus certains fichiers.
+
+**Comment faire**
+
+- L'installeur d'Atlas installe Python 3.12 si ton PC n'en a pas : avec winget, ou en téléchargeant l'installateur officiel de python.org.
+- Les modules (environ 30 Mo) vont dans le dossier d'Atlas, dans « .venv » : ils ne touchent pas aux autres programmes.
+- Un module manquant se réinstalle avec « Vérifier & réparer ».
+
+**Exemple** : « Modules Python : manquants : docx » veut dire qu'Atlas ne lit plus les fichiers Word. « Réparer » le remet en quelques secondes.
+
+**Conseil** : Python est installé pour ton compte seulement, sans droits administrateur.
+
+Voir aussi : [La liste des logiciels installés avec Atlas](#logiciels-atlas) · [Vérifier et réparer Atlas](#verifier-reparer)
+
+<a name="logiciel-ollama"></a>
+### Ollama, le moteur des IA locales
+
+Ollama est le programme qui fait tourner ton IA locale sur ton PC, avec ta carte graphique si elle le permet. Atlas lui envoie tes questions et lit ses réponses, sans Internet.
+
+**Pourquoi ?** C'est obligatoire pour avoir une IA sur ton PC. Sans Ollama, seules les IA en ligne répondent.
+
+**Comment faire**
+
+- « Tout installer » l'installe avec winget. Si winget manque, Atlas télécharge l'installateur officiel sur ollama.com, vérifie sa signature et l'installe sans fenêtre.
+- Il s'installe pour ton compte (environ 1 Go), sans droits administrateur.
+- Atlas lance son propre moteur Ollama sur le port 11435 et l'arrête quand tu fermes Atlas.
+
+**Exemple** : Si un autre programme utilise déjà Ollama sur le port 11434, les deux ne se gênent pas.
+
+**Conseil** : Les IA téléchargées sont rangées dans ton dossier personnel, dans « .ollama\\models ».
+
+Voir aussi : [La liste des logiciels installés avec Atlas](#logiciels-atlas) · [Ton IA locale (le modèle)](#logiciel-modele) · [« Aucun modèle » ou Atlas ne répond pas](#aucun-modele) · [« Port 11435 occupé »](#port-occupe)
+
+<a name="logiciel-modele"></a>
+### Ton IA locale (le modèle)
+
+Le modèle est le « cerveau » que fait tourner Ollama : un gros fichier de connaissances, de 1 à 20 Go. « Tout installer » prend le même que le guide « Premiers pas » : le plus fort qui tient dans la mémoire et la place libre de ton PC.
+
+**Pourquoi ?** Un modèle trop gros pour ton PC serait très lent ou ne démarrerait pas. Atlas compte la mémoire vive et celle de la carte graphique, NVIDIA, AMD ou Intel.
+
+**Comment faire**
+
+- Regarde son nom et sa taille dans la liste de « Tout installer ».
+- Atlas attend la fin du téléchargement avant de passer à l'étape suivante.
+- Pour en choisir un autre, ouvre « Catalogue IA locales ».
+
+**Exemple** : Avec 32 Go de mémoire et une carte de 16 Go, Atlas conseille qwen3:14b (environ 9,3 Go).
+
+**Conseil** : Un téléchargement coupé reprend là où il s'était arrêté.
+
+Voir aussi : [Choisir et installer une IA locale](#catalogue) · [Ollama, le moteur des IA locales](#logiciel-ollama) · [Par où commencer ?](#premiers-pas)
+
+<a name="logiciel-pytorch"></a>
+### PyTorch, le moteur d'entraînement
+
+PyTorch est la boîte à outils qui permet à Atlas d'apprendre : entraîner ton IA avec ta mémoire et faire grandir ses petits réseaux de neurones (DNGE et ANRE).
+
+**Pourquoi ?** Le chat marche sans PyTorch. Sans lui, Atlas ne peut pas s'entraîner ni évoluer.
+
+**Comment faire**
+
+- Atlas choisit la version adaptée à ta carte graphique : CUDA pour NVIDIA (environ 2,5 Go), ROCm pour AMD (environ 3 Go), ou la version processeur (environ 200 Mo).
+- Il va dans un dossier à part, « .venv\_neural », pour ne rien casser d'autre.
+- Un échec ne bloque pas les autres étapes.
+
+**Exemple** : Avec une carte AMD sous Windows, la version ROCm demande Python 3.12. Sinon, Atlas prend la version processeur et te le dit.
+
+**Conseil** : « Vérifier & réparer » propose de passer à la version GPU si ta carte le permet.
+
+Voir aussi : [La liste des logiciels installés avec Atlas](#logiciels-atlas) · [DNGE et ANRE : créer des réseaux](#dnge-anre) · [Choisir la carte graphique](#carte-graphique)
+
+<a name="wsl"></a>
+### WSL 2, le Linux intégré à Windows
+
+WSL 2 est un petit Linux fourni par Microsoft, rangé à l'intérieur de Windows. Docker Desktop s'en sert pour faire tourner ses boîtes isolées.
+
+**Pourquoi ?** Sans WSL 2, Docker Desktop ne démarre pas sous Windows. Le reste d'Atlas n'en a pas besoin.
+
+**Comment faire**
+
+- « Tout installer » l'active avec la commande officielle de Microsoft (« wsl --install --no-distribution »).
+- Windows affiche sa fenêtre d'autorisation : réponds Oui.
+- Windows doit ensuite redémarrer : Atlas se rouvre tout seul après et continue.
+
+**Exemple** : Environ 500 Mo. Aucune distribution Linux complète n'est ajoutée : Docker apporte la sienne.
+
+**Conseil** : WSL 2 a besoin de la virtualisation du processeur. Si elle est coupée, la fiche « Activer la virtualisation » explique quoi faire.
+
+Voir aussi : [Docker Desktop : l'installation pas à pas](#docker-desktop) · [Activer la virtualisation dans le BIOS](#virtualisation) · [Redémarrer pendant l'installation](#redemarrage-installation)
+
+<a name="docker-desktop"></a>
+### Docker Desktop : l'installation pas à pas
+
+Docker Desktop crée des boîtes fermées, appelées conteneurs, où Atlas exécute le code qu'il écrit : sans Internet, sans accès à tes fichiers, avec une mémoire limitée.
+
+**Pourquoi ?** Un programme mal écrit, ou piégé, ne peut ainsi rien abîmer sur ton PC. Sans Docker, le chat marche, mais « Exécuter », le Studio et les exercices de code sont bloqués.
+
+**Comment faire**
+
+- Atlas vérifie la virtualisation du processeur, puis active WSL 2 s'il manque.
+- Il installe Docker Desktop avec winget, ou télécharge l'installateur officiel sur docker.com et vérifie sa signature (éditeur Docker Inc).
+- Windows te demande l'autorisation, car Docker s'installe pour tout le PC : réponds Oui. C'est l'une des seules fenêtres à accepter.
+- Si Windows doit redémarrer, appuie sur « Redémarrer maintenant » : Atlas se rouvre tout seul après.
+- Atlas lance Docker Desktop. À son premier lancement, Docker affiche son contrat : lis-le et accepte-le.
+- Atlas attend que Docker réponde, puis télécharge les images Python et JavaScript.
+
+**Exemple** : Compte environ 600 Mo pour l'installation, puis 2 à 4 Go quand Docker tourne. Le premier démarrage peut prendre quelques minutes.
+
+**Conseil** : Docker Desktop peut se lancer avec Windows. Si tu ne l'utilises pas souvent, coupe ce réglage dans Docker (Settings, General) : Atlas le démarre quand il en a besoin.
+
+Voir aussi : [Docker, le bac à sable](#docker) · [Le contrat et la licence de Docker](#docker-contrat) · [Les images Docker d'Atlas](#docker-images) · [Docker ne démarre pas : les pannes courantes](#docker-pannes) · [WSL 2, le Linux intégré à Windows](#wsl) · [Activer la virtualisation dans le BIOS](#virtualisation) · [Redémarrer pendant l'installation](#redemarrage-installation)
+
+<a name="docker-contrat"></a>
+### Le contrat et la licence de Docker
+
+Docker Desktop est gratuit pour un usage personnel, pour l'éducation, les projets libres et les petites entreprises (moins de 250 employés et moins de 10 millions de dollars de chiffre d'affaires par an). Au-delà, l'entreprise doit payer un abonnement.
+
+**Pourquoi ?** Atlas ne peut pas accepter ce contrat à ta place : c'est toi qui t'engages. Docker l'affiche à son premier lancement.
+
+**Comment faire**
+
+- Lis le contrat dans la fenêtre de Docker Desktop.
+- Appuie sur « Accept » pour continuer.
+- Si Docker propose de se connecter ou de créer un compte, appuie sur « Skip » ou « Continuer sans compte » : Atlas n'en a pas besoin.
+
+**Exemple** : Pour utiliser Atlas chez toi, sur ton PC, Docker est entièrement gratuit.
+
+**Conseil** : Les images d'Atlas (Python et JavaScript) sont des images officielles publiques : aucun compte n'est demandé pour les télécharger.
+
+Voir aussi : [Docker Desktop : l'installation pas à pas](#docker-desktop)
+
+<a name="docker-images"></a>
+### Les images Docker d'Atlas
+
+Une image est le contenu d'une boîte Docker : un petit système avec Python, ou avec Node.js pour le JavaScript, et rien d'autre.
+
+**Pourquoi ?** Sans images, Docker est installé mais ne sait encore rien exécuter. Atlas télécharge les deux plus utiles d'avance pour que « Exécuter » réponde tout de suite.
+
+**Comment faire**
+
+- « Tout installer » les télécharge dès que Docker répond, au besoin après le redémarrage de Windows.
+- Les autres langages du Studio téléchargent leur image la première fois que tu t'en sers.
+
+**Exemple** : Environ 300 Mo pour les deux images.
+
+**Conseil** : Les boîtes sont détruites après chaque exécution : rien ne s'accumule, à part les images elles-mêmes.
+
+Voir aussi : [Docker Desktop : l'installation pas à pas](#docker-desktop) · [Docker, le bac à sable](#docker)
+
+<a name="docker-pannes"></a>
+### Docker ne démarre pas : les pannes courantes
+
+La plupart des pannes de Docker viennent de trois choses : le contrat pas encore accepté, WSL 2 absent ou la virtualisation coupée.
+
+**Pourquoi ?** Atlas ne peut pas tester de code tant que Docker ne répond pas.
+
+**Comment faire**
+
+- « Docker Desktop is starting » pendant plus de 5 minutes : ferme Docker Desktop (icône près de l'horloge, Quit), puis relance-le.
+- Fenêtre du contrat restée ouverte derrière une autre : cherche l'icône Docker dans la barre des tâches et accepte.
+- « WSL 2 is not installed » ou « WSL update failed » : dans « Vérifier & réparer », appuie sur « Réparer » à la ligne WSL 2, puis redémarre.
+- « Virtualization support not detected » : suis la fiche « Activer la virtualisation dans le BIOS ».
+- « Linux containers » demandé : clic droit sur l'icône Docker, puis « Switch to Linux containers ».
+- Après chaque correction, appuie sur « Revérifier ».
+
+**Exemple** : Docker Desktop installé mais « Engine stopped » juste après l'installation : le plus souvent, il manque simplement un redémarrage de Windows.
+
+**Conseil** : Le journal de « Tout installer » écrit chaque étape. Copie-le si tu demandes de l'aide.
+
+Voir aussi : [Docker Desktop : l'installation pas à pas](#docker-desktop) · [WSL 2, le Linux intégré à Windows](#wsl) · [Activer la virtualisation dans le BIOS](#virtualisation) · [Le contrat et la licence de Docker](#docker-contrat)
+
+<a name="virtualisation"></a>
+### Activer la virtualisation dans le BIOS
+
+La virtualisation est un réglage du processeur qui permet à WSL 2 et à Docker de fonctionner. Elle se règle dans le BIOS (ou UEFI), le petit programme qui démarre le PC avant Windows.
+
+**Pourquoi ?** Aucun logiciel ne peut l'activer depuis Windows. Si elle est coupée, Atlas le détecte et ne lance pas WSL ni Docker pour rien.
+
+**Comment faire**
+
+- Enregistre ton travail, puis redémarre le PC.
+- Dès l'écran du fabricant, appuie plusieurs fois sur la touche du BIOS : souvent Suppr ou F2, parfois F10, F12 ou Échap.
+- Cherche « Virtualization Technology », « Intel VT-x » ou « SVM Mode » (AMD), souvent dans « Advanced » ou « CPU Configuration ».
+- Mets-le sur « Enabled ».
+- Enregistre et quitte (souvent F10), puis laisse Windows démarrer.
+- Rouvre Atlas et relance « Tout installer ».
+
+**Exemple** : Sur une carte mère ASUS ou MSI avec un processeur AMD Ryzen, le réglage s'appelle « SVM Mode », dans « Advanced », « CPU Configuration ».
+
+**Conseil** : Pour vérifier depuis Windows : Gestionnaire des tâches, onglet « Performance », « Processeur », ligne « Virtualisation : Activé ».
+
+Voir aussi : [WSL 2, le Linux intégré à Windows](#wsl) · [Docker ne démarre pas : les pannes courantes](#docker-pannes) · [Docker Desktop : l'installation pas à pas](#docker-desktop)
+
+<a name="redemarrage-installation"></a>
+### Redémarrer pendant l'installation
+
+WSL 2 et Docker Desktop ont besoin d'un redémarrage de Windows pour finir de s'installer. Atlas note ce qui reste à faire et le termine tout seul après.
+
+**Pourquoi ?** Tu n'as rien à relancer : l'installation continue d'elle-même.
+
+**Comment faire**
+
+- Quand « Tout installer » affiche « Redémarrer maintenant », enregistre ton travail ouvert.
+- Appuie sur le bouton : Windows redémarre dans une minute, ou redémarre toi-même plus tard.
+- Après le redémarrage, Atlas se rouvre seul, démarre Docker et télécharge ce qui manquait.
+- Suis l'avancement dans « Tout installer » ou « Vérifier & réparer ».
+
+**Exemple** : Après le redémarrage, le journal affiche « Reprise après redémarrage : docker, images ».
+
+**Conseil** : Tu as changé d'avis ? « Annuler le redémarrage » l'arrête tant que la minute n'est pas écoulée. Atlas abandonne la reprise après trois redémarrages sans succès et te dit ce qui bloque.
+
+Voir aussi : [WSL 2, le Linux intégré à Windows](#wsl) · [Docker Desktop : l'installation pas à pas](#docker-desktop) · [Tout installer en une fois](#tout-installer)
+
+<a name="logiciel-whisper"></a>
+### Whisper, la dictée vocale
+
+Whisper transforme ta voix en texte, sur ton PC, sans rien envoyer sur Internet. Atlas utilise sa version rapide, faster-whisper.
+
+**Pourquoi ?** Facultatif. Sans lui, le bouton micro reste grisé et tout le reste marche.
+
+**Comment faire**
+
+- Coche « Dictée vocale » dans « Tout installer », ou appuie sur « Réparer » à sa ligne dans « Vérifier & réparer ».
+- Le module fait environ 100 Mo. Le modèle de reconnaissance (environ 470 Mo) se télécharge à la première dictée.
+
+**Exemple** : Après l'installation, appuie sur le micro sous la zone de message et parle.
+
+**Conseil** : Windows demande l'accès au micro la première fois : accepte-le.
+
+Voir aussi : [Dicter et écouter les réponses](#dicter) · [La liste des logiciels installés avec Atlas](#logiciels-atlas)
+
+<a name="logiciel-ocr"></a>
+### RapidOCR, la lecture du texte des images
+
+RapidOCR lit le texte écrit dans une image : une capture d'écran, une photo de document, un scan.
+
+**Pourquoi ?** Facultatif. Un modèle de vision lit aussi les images ; RapidOCR est plus léger et plus rapide pour le texte seul.
+
+**Comment faire**
+
+- Coche « Lecture du texte des images » dans « Tout installer », ou appuie sur « Réparer » à sa ligne.
+- Environ 150 Mo, sur ton PC, sans Internet ensuite.
+
+**Exemple** : Joins la photo d'une facture : Atlas en lit le texte et peut en parler.
+
+**Conseil** : Pour les écritures manuscrites, un modèle de vision donne souvent un meilleur résultat.
+
+Voir aussi : [La liste des logiciels installés avec Atlas](#logiciels-atlas)
+
+<a name="desinstaller-logiciels"></a>
+### Retirer un logiciel installé par Atlas
+
+Chaque logiciel se retire séparément, comme n'importe quel programme Windows. Atlas continue sans lui, avec moins de fonctions.
+
+**Pourquoi ?** Tu restes maître de ton PC et de sa place libre.
+
+**Comment faire**
+
+- Ollama, Docker Desktop et Python : Paramètres de Windows, « Applications », « Applications installées », puis « Désinstaller ».
+- Une IA locale seule : « Catalogue IA locales », ou la commande « ollama rm » suivie de son nom.
+- WSL 2 : Paramètres, « Applications », « Fonctionnalités facultatives », « Plus de fonctionnalités Windows », puis décoche « Sous-système Windows pour Linux ».
+- PyTorch, Whisper et RapidOCR sont dans le dossier d'Atlas : ils partent avec lui.
+
+**Exemple** : Retirer Docker libère 2 à 4 Go. Atlas affiche alors « Docker absent » dans « Vérifier & réparer » : ce n'est pas une panne.
+
+**Conseil** : Après une désinstallation, « Tout installer » te propose de le remettre. Décoche-le si tu n'en veux plus.
+
+Voir aussi : [Désinstaller Atlas](#desinstaller) · [La liste des logiciels installés avec Atlas](#logiciels-atlas)
+
+<a name="lexique"></a>
+## Lexique
+
+| Mot | Ce que ça veut dire |
+|---|---|
+| [ACEE](#acee) | Partie d'Atlas qui raisonne avec des faits et des règles, sans modèle de langage. |
+| [Adresse IP (IPv4)](#adresse-ip) | Numéro d'un appareil sur un réseau, par exemple 192.168.1.20. |
+| [Agent](#skills-activer) | Spécialiste décrit par un texte, qu'Atlas peut suivre pour une demande. |
+| [ANRE](#dnge-anre) | Partie d'Atlas qui invente et compare de petites architectures de réseaux. |
+| [API](#cle-hebergeur) | Porte d'entrée qui permet à deux programmes de se parler. |
+| [Artefact](#apercu-artefact) | Page, dessin ou schéma créé par Atlas et affiché à côté du chat. |
+| [Bac à sable](#docker) | Espace isolé où un programme peut tourner sans toucher au reste du PC. |
+| [Benchmark](#mesurer-vitesse) | Mesure de vitesse faite dans des conditions identiques. |
+| [Certificat](#inscrire-machine) | Carte d'identité numérique d'une machine ou d'un site. |
+| [Checkpoint](#poids-prepares) | Fichiers complets d'un modèle, utilisés pour l'entraîner ou le répartir. |
+| [Clé API](#cle-hebergeur) | Code secret qui relie une demande à ton compte chez un hébergeur. |
+| [Connecteur (MCP)](#connecteurs-ajouter) | Petit programme qui donne un outil à l'IA, comme lire un fichier. |
+| [Console (fenêtre noire)](#fenetre-noire) | Fenêtre qui n'affiche que du texte. Celle d'Atlas montre son activité en direct. |
+| [Contexte](#contexte) | Quantité de texte que le modèle garde sous les yeux pendant une réponse. |
+| [Couche](#modele-reparti) | Étage d'un modèle. Un gros modèle en a plusieurs dizaines, que l'on peut répartir entre des PC. |
+| [CPU (processeur)](#carte-graphique) | Le cerveau général du PC. Il peut faire tourner une IA, plus lentement qu'une carte graphique. |
+| [CUDA](#carte-graphique) | Outil de NVIDIA pour faire calculer ses cartes graphiques. |
+| [Dense](#modele-atlas) | Modèle qui utilise tous ses paramètres à chaque mot. Le contraire de MoE. |
+| [DNGE](#dnge-anre) | Partie d'Atlas qui fait grandir de petits réseaux neuronaux. |
+| [Docker](#docker) | Programme qui crée des bacs à sable pour tester du code. |
+| [Embeddings](#choix-automatique) | Façon de transformer un texte en nombres pour comparer les sens. |
+| [Empreinte (SHA-256)](#inscrire-machine) | Longue suite de caractères qui identifie un fichier ou une machine. Si elle change, il faut vérifier pourquoi. |
+| [Entraînement](#entrainer-memoire) | Modification du modèle à partir d'exemples, pour qu'il retienne quelque chose. |
+| [Fichier .env](#jeton-github) | Fichier texte qui garde tes clés et des réglages, sur ton PC. |
+| [GGUF](#android) | Format de fichier compact pour les modèles qui tournent sur un PC ou un téléphone. |
+| [Gio](#cluster-ressources) | Unité de mémoire proche du Go : 1 Gio vaut environ 1,07 Go. |
+| [GPU (carte graphique)](#carte-graphique) | Puce spécialisée qui calcule très vite. Elle accélère beaucoup l'IA. |
+| [Guardian](#limites-guardian) | Gardien d'Atlas : il limite la chaleur, la mémoire et le processeur des moteurs évolutifs. |
+| [Hébergeur](#cle-hebergeur) | Organisation qui prête ses ordinateurs pour faire tourner une IA en ligne. |
+| [Inférence](#mesurer-vitesse) | Le moment où un modèle calcule sa réponse. |
+| [Jeton GitHub](#jeton-github) | Code qui donne accès à un dépôt GitHub privé. Atlas n'en a plus besoin pour ses mises à jour. |
+| [Leçon](#lecons) | Question et réponse gardées pour aider ton IA plus tard. |
+| [LLM (modèle de langage)](#modele-chat) | Programme entraîné à écrire du texte. C'est ce qu'on appelle souvent « une IA ». |
+| [LoRA](#entrainer-memoire) | Méthode d'entraînement légère : on ajoute un petit complément au modèle au lieu de tout refaire. |
+| [MoE (mélange d'experts)](#modele-atlas) | Modèle divisé en experts, dont une partie seulement travaille à chaque mot. |
+| [Modèle](#catalogue) | Le fichier qui contient ce que l'IA a appris. |
+| [NAS](#bibliotheque-externe) | Boîtier avec des disques, relié au réseau de la maison, pour ranger des fichiers. |
+| [Non censuré (abliterated)](#non-censure) | Se dit d'un modèle dont on a retiré les refus. Il répond à presque tout, sans être plus fiable. |
+| [Nœud](#inscrire-machine) | Machine qui participe au travail d'un groupe. |
+| [OCR](#images-vision) | Lecture du texte contenu dans une image. |
+| [Ollama](#moteur-ollama) | Programme qui fait tourner les modèles sur ton PC. |
+| [Paramètres](#catalogue) | Nombres réglés pendant l'entraînement d'un modèle. « 4B » veut dire 4 milliards. |
+| [Pare-feu](#ports-reseau) | Protection qui bloque les connexions non prévues. |
+| [Poids](#poids-prepares) | Autre nom des paramètres d'un modèle. |
+| [Port](#ports-reseau) | Numéro de porte d'un programme sur un PC. L'adresse IP est la rue, le port est la porte. |
+| [Prompt](#poser-question) | Le texte de ta demande à l'IA. |
+| [PyTorch](#poids-prepares) | Outil de calcul utilisé pour entraîner des modèles. |
+| [Quantification](#economie-vram) | Compression d'un modèle pour qu'il prenne moins de mémoire, avec une petite perte de précision. |
+| [Quota](#quotas) | Quantité permise sur une période, par exemple 100 demandes par jour. |
+| [RAM (mémoire vive)](#materiel-detecte) | Mémoire de travail du PC, vidée à l'arrêt. |
+| [Rig](#rig-reseau) | PC équipé de plusieurs cartes graphiques. |
+| [ROCm](#moteur-amd) | Outil d'AMD pour faire calculer certaines de ses cartes. |
+| [Routeur Atlas](#routeur) | Choisit une IA en ligne à ta place et en change en cas de panne. À ne pas confondre avec ta box Internet. |
+| [Skill (compétence)](#skills-activer) | Fiche de méthode que l'IA suit pour mieux réussir une tâche. |
+| [Synthèse vocale (TTS)](#belles-voix) | Programme qui transforme un texte écrit en voix. Kokoro et Qwen3-TTS en sont deux. |
+| [Termux](#android) | Application Android qui permet de lancer des programmes comme Atlas. |
+| [Thread](#cluster-ressources) | File de travail du processeur. Plus il y en a, plus il fait de choses en même temps. |
+| [Token](#contexte) | Petit morceau de texte. 1 000 tokens font environ 700 mots. |
+| [Validation](#entrainement-limites) | Exemples mis de côté pour vérifier qu'un entraînement a vraiment servi. |
+| [VPN](#ports-reseau) | Tunnel privé entre des machines éloignées. |
+| [VRAM](#economie-vram) | Mémoire de la carte graphique. C'est elle qui limite souvent la taille du modèle. |
+| [Vulkan](#moteur-amd) | Façon de faire calculer une carte graphique, compatible avec toutes les Radeon récentes. |

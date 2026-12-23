@@ -1,0 +1,460 @@
+Atlas-MoE Local Ultimate 0.6.0 — validation de livraison
+
+- 85 tests découverts : 80 réussis, 5 ignorés (dépendances neuronales
+  PyTorch, Transformers, Accelerate, Safetensors absentes dans le conteneur).
+- Tests existants : mémoire, HTTP, sandbox, planification, permissions,
+  TLS réel loopback, gradients analytiques, plan de ressources, archives
+  locales, moteur HTTP local simulé.
+- Nouveaux tests : sélection catalogue/local/coder et disque, refus
+  des modèles hors catalogue ou sans confirmation, plan multi-GPU sans
+  double comptage des ressources, ports stables, refus réseau public et
+  identité modifiée, validation du GGUF, corpus natif, limites mobiles,
+  validation des commandes RPC loopback et des tunnels SSH, API catalogue
+  et rig authentifiées sur HTTP réel.
+- Syntaxe Python et JavaScript vérifiée ; syntaxe lanceurs shell vérifiée.
+- Aucun modèle lourd téléchargé ou entraîné ici ; aucun vrai GPU, rig,
+  NAS Synology, Android, APK, Windows, llama-server ou moteur RPC réel
+  disponible/testé. Interface HTML non rendue dans un navigateur.
+- Atlas-Natif : code d'entraînement depuis poids aléatoires et corpus
+  local, non validé avec Torch ici. Pas d'intelligence pré-entraînée incluse.
+- Mobile : lanceur Termux + GGUF, CPU seulement. Contribution au même
+  modèle GGUF via llama.cpp RPC + tunnel SSH : prototype à tester sur
+  appareils isolés et approuvés ; protocole RPC intrinsèquement fragile
+  et non sécurisé, aucune exposition publique, aucune donnée sensible.
+  Pas de fusion RAM OS, pas de répartition de l'entraînement GGUF ni de
+  récupération automatique après déconnexion ; compatibilité non universelle.
+- Les limites mémoire restent des estimations et ne sont pas des quotas
+  électriques/OS ; 5 tests miniatures neuronaux livrés mais non exécutés.
+- Les résultats de v0.5 sont archivés dans VALIDATION_V05.txt.
+
+
+Lot 1 v0.7 (skills et agents), 20/12/2026, conteneur Linux :
+- 101 tests collectés, 95 réussis, 5 ignorés (dépendances neuronales), 1 erreur
+  préexistante : test_v06.RigTests.test_host_not_double_counted demande 6 threads CPU
+  et le conteneur en a moins (échec identique avant le lot 1).
+- 16 nouveaux tests (tests/test_skills.py et test_http.test_skills_api).
+- Import réel sur des copies locales des 20 dépôts : 5 209 skills et 850 agents avec
+  la grosse collection, 1 163 skills et 731 agents avec les sources par défaut,
+  42 éléments du pack de départ activés.
+- Téléchargement : le ZIP codeload.github.com est refusé par le proxy du conteneur ; le
+  secours git clone a fonctionné de bout en bout (iannuttall/claude-agents : 7 agents).
+  Extraction ZIP testée sur une archive de test. Le ZIP reste à vérifier sous Windows.
+- Interface rendue dans Chromium (1280 px et 390 px), sans erreur JavaScript.
+
+Lot 2 v0.7 (choix automatique des skills), 20/12/2026 :
+- 110 tests, 104 réussis, 5 ignorés, 1 erreur préexistante (même test Rig, 6 threads CPU).
+- 9 nouveaux tests (tests/test_skill_select.py), dont l'injection dans la consigne système.
+- Essai sur la bibliothèque importée : « Vérifie la sécurité de mon formulaire » → agent
+  security + skill owasp-security ; « Corrige ce bug Python » → python-pro + systematic-debugging.
+- Embeddings Ollama (/api/embed) : testés avec un faux moteur seulement, pas avec un vrai modèle.
+
+Lot 3 v0.7 (langages et bibliothèques), 20/12/2026, Docker 29.9 réel dans le conteneur :
+- 117 tests, 111 réussis, 5 ignorés, 1 erreur préexistante (test Rig, 6 threads CPU).
+- 7 nouveaux tests (tests/test_languages.py).
+- Vrais conteneurs : Python, C, TypeScript, Bash, Perl, Dart, Swift, Julia, Elixir, R, Haskell
+  réussissent sur un test juste et échouent sur un test faux (Bash vérifié sur le cas juste).
+  C# .NET 8 échoue (mutex NuGet sans root) : non livré.
+- Bibliothèques : six (pip, wheel) et lodash (npm) installées puis testées sans réseau ;
+  Studio complet avec un faux modèle : installation, tests réussis, skills affichés.
+- Ce conteneur passe par un proxy TLS : ATLAS_DEPS_CA a été nécessaire ici.
+
+Lot 4 v0.7 (évolution autonome des skills), 20/12/2026 :
+- 126 tests, 120 réussis, 5 ignorés, 1 erreur préexistante (test Rig, 6 threads CPU).
+- 9 nouveaux tests (tests/test_skill_evolution.py) avec un faux modèle : création, niveaux
+  proposer/semi, rejet, noms protégés, amélioration acceptée seulement si le score monte,
+  restauration de version, création après un projet Studio, dépôt git local.
+- Pas testé avec un vrai modèle local : la qualité des skills rédigés dépend du modèle choisi.
+
+Lot 5 v0.7.0 (finalisation), 20/12/2026 :
+- 126 tests, 121 réussis, 5 ignorés, 0 erreur.
+- Correction du test test_host_not_double_counted : il dépendait du nombre de threads CPU de la
+  machine de test ; il fixe maintenant la machine décrite par son jeu de données (8 threads).
+- Version 0.7.0 (interface, serveur, paquet). Syntaxe Python, JavaScript et shell vérifiée.
+
+v0.8.0-exp (intelligence évolutive ACEE, DNGE, ANRE, Guardian), 20/12/2026 :
+- 151 tests, tous réussis, 5 ignorés (dépendances transformers absentes). 25 nouveaux tests dans
+  tests/test_evolutive.py, avec PyTorch 2.16 CPU et psutil installés.
+- Session réelle du serveur complet (Linux, 4 threads, sans GPU, sans Ollama) : activation,
+  observation, apprentissage ACEE, usine et croissance DNGE, générations et confirmations ANRE,
+  mode strict dans le chat, arrêt d'urgence, réarmement, retour au mode classique. Résultats dans
+  GUIDE_V08.md, section 6.
+- Interface rendue dans Chromium en largeur ordinateur et mobile, sans erreur JavaScript.
+- Pas vérifié : Windows, un vrai modèle Ollama comme professeur, températures sous Windows, GPU.
+
+v0.8.4-exp (installation automatique, autodiagnostic, veille web), 21/12/2026 :
+- Exécuté (Linux) : suite complète 188 tests, OK, 5 ignorés ; tests/test_setup_auto.py 18 tests (dont 100 thèmes × 200 domaines).
+- Exécuté (Linux, Chromium) : serveur réel, panneau « Vérifier & réparer » affiché sans erreur JS ;
+  la réparation automatique de PyTorch a bien été lancée au démarrage (téléchargement refusé par
+  le proxy de l'environnement de test : l'environnement vide a été supprimé comme prévu).
+- Non validé sur matériel réel : installeur Inno avec les nouvelles cases, téléchargement PyTorch
+  CPU/CUDA, winget Ollama, boîte Oui/Non du modèle. À vérifier sur le PC Windows (CI Windows
+  exécute les tests unitaires).
+
+v0.8.5-exp (fichiers dans le chat, IA plus libre, nouveaux domaines ACEE), 21/12/2026 :
+- Exécuté (Linux) : suite complète, tests/test_files.py 11 tests (Word/Excel/PowerPoint créés puis
+  relus, images, ZIP, encodages, noms dangereux, versions, troncature signalée au modèle, 4 nouveaux
+  domaines ACEE résolus sur leurs jeux scellés).
+- Exécuté (Linux, Chromium) : pièce jointe .docx affichée, bloc fichier:plan.pptx avec boutons,
+  enregistrement dans l'espace de travail et liste « Mes fichiers », sans erreur JS.
+- Non validé : génération réelle par un modèle Ollama (dépend de sa capacité à suivre le format),
+  Windows réel (la CI Windows exécute les tests).
+
+v0.8.6-exp (code complet, exécution depuis le chat), 21/12/2026 :
+- Exécuté (Linux) : suite complète 205 tests, OK, 5 ignorés ; tests/test_generation.py (suites
+  automatiques simulées par un faux Ollama, réflexion désactivée, JSON sans suite, bac à sable).
+- Exécuté (Linux, Docker réel) : print(sum(range(10))) -> 45 ; connexion réseau refusée ; écriture
+  dans /workspace refusée (lecture seule). Bouton ▶ Exécuter dans Chromium : sortie « 42 » affichée.
+- Non validé : suites automatiques avec un vrai modèle Ollama ; Docker Desktop sous Windows.
+
+v0.8.7-exp (veille web robuste, détection des modèles Atlas), 21/12/2026 :
+- Exécuté (Linux) : suite complète OK ; nouveaux tests : moteurs de secours, exploration sitemap
+  avec robots.txt respecté et domaine filtré, message d'échec combiné, modèles Atlas vus ou Ollama
+  « pas encore prêt ».
+- Constaté sur le PC de l'auteur (v0.8.5) : html.duckduckgo.com « operation timed out » ; modèle
+  Atlas annoncé absent. Correction non encore vérifiée sur ce PC.
+
+v0.8.8-exp (projets), 21/12/2026 :
+- Exécuté (Linux) : suite complète OK ; tests/test_projects.py 7 tests (migration des conversations
+  existantes, regroupement, épingle/archive, suppression avec sauvegarde, recherche, connaissances
+  pertinentes et instructions transmises au modèle, mémoire du projet, export puis import) et un test
+  HTTP de bout en bout.
+- Exécuté (Chromium) : création d'un projet, ajout d'un .docx en connaissance, nouvelle conversation
+  du projet avec réglage « Développeur » appliqué, sans erreur JS.
+- Non validé : qualité des résumés de mémoire par un vrai modèle Ollama.
+
+v0.8.9-exp (icônes personnalisées), 21/12/2026 :
+- Exécuté (Linux) : suite complète OK (218 tests) ; nouveau test HTTP : /favicon.svg servi,
+  chaque icône utilisée par index.html et app.js est définie dans le jeu SVG.
+- Exécuté (Chromium, 1440×900 et 390×844) : menu, cartes d'accueil, boutons et logo affichés, sans erreur JS.
+- Icônes Windows régénérées (icon.ico 16 à 256 px, PNG 32, 128 et 512 px). Rendu dans la barre des
+  tâches non vérifié sur le PC de l'auteur.
+
+v0.8.10-exp (IA locale au démarrage), 21/12/2026 :
+- Cause observée sur le PC de l'auteur (journaux) : un moteur Ollama lancé par une session Atlas
+  précédente restait ouvert sur 127.0.0.1:11435 ; la nouvelle session refusait ce port, son moteur
+  n'était jamais « prêt », d'où « aucune IA locale » et des installations refusées (HTTP 400).
+- Corrigé : au démarrage, un processus ollama qui écoute sur 11435 est arrêté puis relancé
+  (jamais un autre programme, jamais l'Ollama de l'utilisateur sur 11434) ; sous Windows le moteur
+  est placé dans un « job » fermé avec Atlas ; l'installation d'un modèle relance le moteur si besoin ;
+  le diagnostic signale « moteur non démarré » avec un bouton Réparer.
+- Carte AMD/Intel : la mémoire déclarée dans le registre Windows compte pour le choix du modèle
+  (Ollama l'utilise via Vulkan) ; l'entraînement CUDA reste réservé à NVIDIA.
+- Exécuté (Linux) : suite complète OK (223 tests, 5 ignorés). Non validé sur Windows réel :
+  netstat/tasklist/taskkill, job object et lecture du registre (testés par simulation).
+
+v0.8.11-exp (correctif Windows français), 21/12/2026 :
+- Observé sur le PC de l'auteur : en v0.8.10, la lecture de netstat en UTF-8 plantait sur la console
+  cp850 (« ÉCOUTE », octet 0x90) ; l'installation du modèle répondait HTTP 500.
+- Corrigé : sorties de netstat/tasklist décodées selon la page de code de la console, écoute détectée
+  par l'adresse distante « :0 » (indépendant de la langue), nettoyage qui ne fait jamais échouer le démarrage.
+- Exécuté (Linux) : suite complète OK (225 tests, 5 ignorés), dont un test netstat français en cp850.
+
+v0.9.0-exp (confort du chat, lot 1 des fonctionnalités de Claude), 21/12/2026 :
+- Ajouté : arrêt de la génération (flux Ollama fermé, début gardé, marque « Réponse arrêtée »),
+  texte partiel lu par /api/chat/partial pendant la génération, Modifier / Régénérer
+  (/api/chats/truncate, refusé pendant une réponse), recherche /api/chats/search, rendu Markdown
+  complet côté interface (DOM construit élément par élément) et KaTeX local servi sous /vendor/.
+- Exécuté (Linux) : suite complète OK, dont 10 nouveaux tests (tests/test_chat_confort.py).
+- Exécuté (Chromium, faux moteur Ollama en flux) : réponse affichée en direct, Arrêter, Modifier,
+  Régénérer, formules et tableaux rendus, recherche puis ouverture du message, sans erreur JS.
+- Limites : l'arrêt et l'affichage en direct concernent les modèles Ollama (pas le pont distribué,
+  ni le moteur GGUF externe, ni l'adaptation neuronale, qui répondent d'un bloc). Non vérifié sur
+  le PC Windows de l'auteur (WebView2).
+
+v0.9.1-exp (artefacts, lot 2), 21/12/2026 :
+- Ajouté : atlas/artifacts.py (aperçus HTML/SVG/Mermaid gardés en mémoire, 50 derniers, identifiants
+  aléatoires), /api/artifacts et /artifact/<id> avec une politique de sécurité dédiée (connect-src 'none',
+  frame-ancestors 'self'), panneau d'aperçu dans l'interface (iframe sandbox="allow-scripts allow-modals",
+  sans allow-same-origin), consigne au modèle pour écrire des blocs html/svg/mermaid. Mermaid 11.17 livré.
+- Exécuté (Linux) : suite complète OK, dont 6 nouveaux tests (tests/test_artifacts.py).
+- Exécuté (Chromium, faux moteur Ollama) : panneau ouvert automatiquement après la réponse, schéma
+  Mermaid dessiné, page HTML interactive (bouton cliqué), fetch vers l'API locale bloqué, versions.
+- Limites : pas encore d'artefacts React/JSX ; aperçus perdus à la fermeture d'Atlas (recréés au clic).
+  Non vérifié dans WebView2 sur Windows.
+
+v0.9.2-exp (mémoire personnelle et styles, lot 3), 21/12/2026 :
+- Ajouté : atlas/personal.py (tables personal_facts et personal_settings dans la base SQLite, 120 souvenirs
+  au plus, doublons et secrets refusés), commande « retiens que … », apprentissage en arrière-plan tous les
+  4 messages (JSON du modèle, seulement si le moteur est libre), bloc « MÉMOIRE PERSONNELLE » et style
+  ajoutés aux consignes du modèle, API /api/personal*, fenêtre Mémoire personnelle et menu Style.
+- Exécuté (Linux) : suite complète OK, dont 4 nouveaux tests (tests/test_personal.py).
+- Exécuté (Chromium, faux moteur Ollama) : « Retiens que je travaille sous Windows 11 » ajouté et affiché,
+  souvenir et style pédagogue présents dans les consignes envoyées au moteur, fenêtre affichée.
+- Limites : la qualité de l'apprentissage automatique dépend du modèle local ; non vérifié sur Windows.
+
+v0.9.3-exp (mode réflexion, lot 4), 21/12/2026 :
+- Ajouté : paramètre think d'Ollama piloté par la case Réflexion (jamais pour les appels JSON internes),
+  champ message.thinking lu en flux (self.last_thinking, partial_thinking), place de tokens doublée
+  (au moins 4096, sans dépasser le contexte), suites automatiques sans nouvelle réflexion, repli sans
+  réflexion si le modèle répond « does not support thinking », réflexion gardée dans les métadonnées.
+- Exécuté (Linux) : suite complète OK, dont 4 nouveaux tests (tests/test_think.py).
+- Exécuté (Chromium, faux moteur Ollama) : réflexion affichée en direct puis repliée au-dessus de la réponse.
+- Limites : non vérifié avec un vrai Qwen3 sur le PC de l'auteur ; le pont distribué et le moteur GGUF
+  externe ignorent la case.
+
+v0.9.4-exp (vision, lot 5), 21/12/2026 :
+- Ajouté : capacités des modèles lues dans /api/show d'Ollama (cache), choix automatique du plus léger
+  modèle « vision » installé quand une image est jointe, images réduites à 1568 px et envoyées en base64
+  dans le message (champ images d'Ollama), trois modèles Vision au catalogue (exclus de la recommandation
+  texte), OCR RapidOCR optionnel à l'import.
+- Exécuté (Linux) : suite complète OK, dont 5 nouveaux tests (tests/test_vision.py) ; un ancien test
+  adapté au nouveau message des images.
+- Exécuté (Chromium, faux moteur Ollama) : image jointe avec llama3:8b choisi, réponse donnée par
+  qwen2.5vl:3b avec l'image dans la requête, remarque affichée.
+- Limites : aucun vrai modèle de vision téléchargé ici ; qualité non mesurée. RapidOCR non installé
+  par défaut (dépendances lourdes) ; non vérifié sur Windows.
+
+v0.9.5-exp (voix, lot 6), 21/12/2026 :
+- Ajouté : atlas/voice.py (faster-whisper sur CPU en int8, modèle small si 8 Go de RAM ou plus, sinon base,
+  filtre de silence, fichier audio temporaire effacé), /api/voice et /api/voice/transcribe, bouton micro
+  (MediaRecorder), lecture par speechSynthesis (voix locales de Windows), lecture automatique après une
+  dictée, options « voice » et « ocr » dans Vérifier & réparer (jamais installées d'office ni par « Tout réparer »).
+- Exécuté (Linux) : suite complète OK, dont 5 nouveaux tests (tests/test_voice.py, Whisper simulé).
+- Exécuté (Chromium) : bouton Lire actif, micro qui propose l'installation quand faster-whisper manque.
+- Limites : faster-whisper et le modèle Whisper non téléchargés ici (Hugging Face non joignable dans ce
+  conteneur) ; autorisation du micro et voix françaises à vérifier dans WebView2 sur le PC de l'auteur.
+
+v0.9.6-exp (analyse de données et recherche approfondie, lot 7), 21/12/2026 :
+- Ajouté : atlas/analysis.py (profil exact des colonnes CSV/TSV/XLSX, 200 000 lignes au plus) placé en tête
+  du texte des fichiers joints ; rendu SVG des blocs ```chart (bar, line, pie, 8 séries et 200 points au plus,
+  JSON validé, aucun script) ; mode Internet « deep » (plan JSON de 3 à 5 requêtes filtrées, fusion de
+  12 sources au plus, budget de contexte élargi, consigne de rapport sourcé), accepté aussi par les projets.
+- Exécuté (Linux) : suite complète OK, dont 4 nouveaux tests (tests/test_analyse.py).
+- Exécuté (Chromium, faux moteur Ollama) : trois graphiques dessinés, mode Approfondie sélectionnable.
+- Limites : pas d'exécution de code Python sur les données (pandas absent du bac à sable) ; la recherche
+  approfondie n'a pas été lancée sur le vrai Internet ici.
+
+v0.9.7-exp (connecteurs MCP, lot 8), 21/12/2026 :
+- Ajouté : atlas/mcp.py (client MCP stdio sans dépendance : initialize, tools/list paginé, tools/call,
+  réponses aux ping, configuration dans connecteurs.json, règles par outil ask/auto/off), outils proposés
+  au modèle via le champ tools d'Ollama, boucle de 6 tours au plus (5 appels par tour), carte d'accord
+  dans le chat (/api/chat/approve, 10 min au plus, Arrêter annule), repli sans outils si le modèle les
+  refuse, fenêtre Connecteurs avec cinq connecteurs officiels proposés.
+- Exécuté (Linux) : suite complète OK, dont 5 nouveaux tests (tests/test_connectors.py, vrai processus
+  MCP de test tests/fixtures/faux_mcp.py).
+- Exécuté (Chromium, faux moteur Ollama + faux serveur MCP) : connecteur ajouté et testé, carte d'accord
+  affichée, outil exécuté après « Autoriser une fois », résultat utilisé dans la réponse.
+- Limites : pas de transport HTTP/SSE (serveurs MCP distants) ni de ressources/prompts MCP ; les
+  connecteurs officiels (npx/uvx) n'ont pas été lancés ici ; qualité des appels d'outils selon le modèle local.
+
+v0.9.8-exp (raccourcis), 21/12/2026 :
+- Constaté sur le PC de l'auteur : « Atlas IA.lnk » du Bureau (créé le 20/12 par une ancienne
+  installation) vise DEMARRER.bat avec l'icône de shell32.dll ; Atlas-IA.exe installé contient bien
+  la nouvelle icône « A. ».
+- Exécuté (Linux) : suite complète OK ; tests/test_raccourcis.py 5 tests (ancien raccourci → exe,
+  mode console, raccourcis étrangers inchangés, rien hors Windows).
+- Non validé ici : l'écriture réelle du .lnk par PowerShell/WScript.Shell sous Windows.
+
+v0.9.9-exp (cartes AMD), 21/12/2026 :
+- Ajouté : atlas/gpu.py (compatibilité AMD, variables Ollama, lecture du journal et de /api/ps), panneau
+  Carte graphique, /api/gpu et /api/gpu/config, profils PyTorch rocm-win / rocm, LoRA 16 bits sur ROCm,
+  détection des cartes AMD sous Linux (sysfs + lspci).
+- Exécuté (Linux) : suite complète 291 tests OK (8 à 11 ignorés selon les dépendances) ; tests/test_gpu.py 18 tests.
+- Exécuté (Chromium, faux exécutable ollama qui reflète les variables reçues) : Automatique → carte AMD
+  vue par Vulkan, « 100 % GPU » ; Processeur seul → OLLAMA_VULKAN=0, GGML_VK_VISIBLE_DEVICES=-1, « 100 %
+  processeur » ; carte Vulkan 0 + économie mémoire → GGML_VK_VISIBLE_DEVICES=0, OLLAMA_FLASH_ATTENTION=1.
+- Non validé ici : vrai Ollama sur une Radeon, installation réelle de PyTorch ROCm (Windows ou Linux),
+  entraînement LoRA sur une carte AMD.
+
+
+v0.10.0-exp (entraîner avec la mémoire), 21/12/2026 :
+- Ajouté : atlas/memory_training.py (souvenirs, notes, documents, web, projets, corrections → paires
+  question/réponse, filtre secrets, exclusions, séparation stable), atlas/train_node.py (entraînement
+  délégué à un nœud --allow-training), routes /train/* du nœud, choix de machine dans Evolution
+  (carte locale → machine connectée → coordinateur réparti → processeur), LoRA processeur (float32,
+  modèles mini/léger), réponse de la version entraînée sur processeur, préparation des poids depuis
+  l'interface, panneau « Entraîner avec ma mémoire ».
+- Exécuté (Linux) : suite complète 306 tests OK (8 à 11 ignorés selon les dépendances) ; tests/test_memory_training.py
+  15 tests (jeu de données, profils CPU, cycle CPU simulé, cycle distant simulé avec décision recalculée,
+  demande au coordinateur, cycle de vie du nœud) ; test HTTPS réel de l'opt-in d'entraînement du nœud.
+- Exécuté (Chromium) : panneau affiché, sources cochables, machines et raisons d'indisponibilité, bouton
+  désactivé tant que le jeu est insuffisant.
+- Non validé ici : un vrai entraînement LoRA sur processeur ou sur une Radeon (PyTorch absent du conteneur),
+  la durée réelle d'un cycle, un vrai nœud Linux ROCm, le cycle réparti réel avec la mémoire.
+
+
+v0.10.1-exp (tableaux lisibles), 21/12/2026 :
+- Cause : overflow-wrap:anywhere hérité du message (et de .evo-card) + tableau forcé à width:100 % ;
+  le navigateur rétrécissait les colonnes en coupant les mots (« #C0C0C0 » sur deux lignes, « Couleur »).
+- Corrigé : cellules sans coupure dans les mots, cellules courtes sans espace (nombres, codes, « 10-20% »)
+  sur une ligne, tableau à largeur naturelle qui défile horizontalement, première colonne fixe, ombre au bord
+  droit tant qu'il reste des colonnes ; tableaux des panneaux (fonction table()) dans une enveloppe défilante ;
+  pastille de couleur pour les codes hexadécimaux validés (#RGB, #RGBA, #RRGGBB, #RRGGBBAA) dans le code en
+  ligne et les cellules ; code en ligne, cartes, métriques et diagnostic en overflow-wrap:break-word.
+- Exécuté (Linux) : suite complète 295 tests OK, 11 ignorés ; node --check app.js.
+- Exécuté (Chromium, vrai style.css et vraies fonctions renderText/table d'app.js) : tableau 11 colonnes de la
+  capture à 1100 px et 390 px, avant/après ; codes sur une ligne (hauteur 19 px contre 38 à 131 px avant),
+  défilement horizontal actif, texte long des cellules coupé entre les mots seulement.
+- Non validé ici : l'application de bureau Windows (WebView2) elle-même.
+
+v0.11.0-exp (routeur interne vers des IA en ligne gratuites), 22/12/2026 :
+- atlas/connexions/ (OVHcloud, Groq, Cloudflare, NVIDIA, Z.ai), atlas/online.py, atlas/lessons.py ; suite : 333 tests, 11 ignorés.
+- Vérifié avec un faux serveur local : choix selon la demande, quotas, bascule sur refus et panne, secours local, OVHcloud sans clé,
+  rien d'envoyé sans activation ni depuis une tâche de fond, données privées absentes, secrets non envoyés, pas de redirection,
+  clé jamais renvoyée, leçons et droit d'entraînement, Studio de bout en bout (Docker simulé).
+- Chromium (PC et mobile) : écran, test de connexion, ajout de clé, routeur dans le chat ; aucune erreur console.
+- Liste publique d'OVHcloud lue : les 5 identifiants utilisés y figurent.
+- NON vérifié : réponse réelle d'un fournisseur (accès réseau bloqué et aucune clé ici), application de bureau Windows.
+
+v0.12.0-exp (31 hébergeurs gratuits, boutons « i »), 22/12/2026 :
+- atlas/connexions/autres.py (26 hébergeurs, dont 20 « non vérifiés » coupés par défaut) ; suite : 339 tests, 11 ignorés, aucun échec.
+- Vérifié avec un faux serveur : activation manuelle obligatoire, tri des IA gratuites dans une liste en direct, quotas par minute,
+  heure, jour et mois, estimation des tokens si l'hébergeur ne les indique pas.
+- Chromium (PC et mobile) : groupes, activation, bulles « i » ; aucune erreur console, aucun débordement.
+- NON vérifié : réponse réelle d'un hébergeur (accès réseau bloqué et aucune clé ici), application de bureau Windows.
+
+v0.13.0-exp (page « Direction d'Atlas »), 22/12/2026 :
+- atlas/direction.py ; suite : 350 tests, 11 ignorés, aucun échec.
+- Vérifié avec un modèle et un hébergeur simulés : consignes transmises au chat local, au Studio et à l'écriture de skills ; rien
+  en ligne sans accord ; valeurs secrètes refusées ; versions et retour arrière ; exemples d'entraînement ; autonomie reliée aux skills.
+- Chromium (PC et mobile) : saisie, ordre, enregistrement, comparaison, historique ; aucune erreur console, aucun débordement.
+- NON vérifié : respect des règles par un vrai modèle local, application de bureau Windows.
+
+v0.14.0-exp (explorateur web autonome), 22/12/2026 :
+- atlas/explorer.py ; suite : 362 tests, 11 ignorés, aucun échec.
+- Vérifié avec un faux web et un faux modèle : zone et sites interdits à chaque redirection, robots.txt, « noai », page piégée sans effet
+  sur les règles ni sur les adresses ouvertes, limite par jour, horaires, accord, arrêt, priorité au chat puis reprise, licence libre.
+- Corrigé : une bulle « i » placée près d'un titre avec bouton s'affichait dans une colonne étroite (v0.12 et v0.13).
+- Chromium (PC et mobile) : départ, journal, réglages ; aucune erreur console, aucun débordement.
+- NON vérifié : vrai moteur de recherche, vraies pages, qualité des notes d'un vrai modèle local, application de bureau Windows.
+
+v0.15.0-exp (mode Professeur), 22/12/2026 :
+- atlas/teacher.py, base commune atlas/background.py (partagée avec l'explorateur) ; suite : 374 tests, 11 ignorés, aucun échec.
+- Vérifié avec un modèle local, des IA en ligne et un bac à sable simulés : deux familles d'IA différentes, code testé puis corrigé une fois,
+  calcul refait, désaccord ou réponse unique mis de côté, choix de l'utilisateur, question déjà posée ou privée écartée, limite par jour,
+  direction jamais envoyée, mode strict.
+- Chromium (PC et mobile) : séance, choix, réglages, cahier ; aucune erreur console, aucun débordement.
+- NON vérifié : vraies réponses d'hébergeurs, exercices et comparaisons d'un vrai modèle local, exécution réelle dans Docker,
+  application de bureau Windows.
+
+v0.16.0-exp (entraînement réglable et examen), 22/12/2026 :
+- atlas/exam.py, limites et essai manuel dans atlas/evolution.py ; suite : 385 tests, 11 ignorés, aucun échec.
+- Vérifié avec un modèle et un entraînement simulés : questions d'examen exclues de l'entraînement, question déjà apprise refusée, correction
+  des nombres, du code et des réponses rédigées, comparaison sur les questions communes, examen unique par version, changement de version
+  en cours d'examen, seuil réglable, régression toujours refusée, essai d'une version refusée fini au redémarrage.
+- Corrigé : les cases à cocher de « Atlas-MoE & évolution » débordaient sur mobile ; états des versions affichés en français.
+- Chromium (PC et mobile) : examen, résultats, questions, direction, versions ; aucune erreur console, aucun débordement.
+- NON vérifié : vrai entraînement LoRA avec les nouvelles limites (aucune carte ici), examen d'un vrai modèle, exécution réelle dans
+  Docker, application de bureau Windows.
+
+v0.17.0-exp (Labo sécurité), 22/12/2026 :
+- atlas/labo/ (réseau, code, fichier, défis) ; suite : 399 tests, 11 ignorés, aucun échec.
+- Vérifié avec des ports et des sites simulés : adresses publiques, plages et noms refusés, confirmation obligatoire, preuve du site relue
+  avant chaque contrôle, mode strict, secrets jamais affichés, fichier coupé n'importe où sans erreur, défis et leçons.
+- Lecture réelle de deux programmes Windows (32 et 64 bits) et de deux programmes Linux ; commande objdump essayée hors conteneur.
+- Chromium (PC et mobile) : appareils, rapports, analyse d'un fichier, défis ; aucune erreur console, aucun débordement.
+- NON vérifié : contrôle d'un vrai réseau ou d'un vrai site, désassemblage dans le conteneur gcc, explications d'un vrai modèle local,
+  application de bureau Windows.
+
+v0.17.1-exp (mise à jour réparée), 22/12/2026 :
+- Cause lue dans atlas-bureau.log du PC : test_conditions_et_limites échouait (WinError 32, a.db encore ouvert), la 0.17.0 était donc annulée.
+- Job.close attend la fin de la séance ; atlas/updater.py relance une fois 3 échecs au plus ; sortie de PowerShell lue en UTF-8.
+- Suite : 405 tests, aucun échec ; la CI Windows utilise désormais Python 3.15, comme le PC.
+- NON vérifié : la mise à jour elle-même depuis l'application de bureau Windows.
+
+v0.17.2-exp (mises à jour plus solides), 22/12/2026 :
+- atlas/verification.py contrôle l'essentiel de la nouvelle version ; atlas/updater.py n'annule que pour un problème grave ou plus de 10 échecs.
+- Trois mises à jour réelles sur des copies (Linux) : version saine installée ; un test cassé, version gardée avec avertissement ;
+  serveur cassé, retour à l'ancienne version.
+- Chromium (PC ; débordement mesuré aussi en largeur mobile) : bandeau d'avertissement, bandeau d'annulation, bouton « J'ai compris ».
+- NON vérifié : la mise à jour depuis l'application de bureau Windows. Les nouvelles règles valent pour les mises à jour faites depuis la 0.17.2.
+
+v0.18.0-exp (guide « Premiers pas »), 22/12/2026 :
+- atlas/guide.py ; suite : 431 tests, 9 ignorés, aucun échec (Linux).
+- Vérifié avec un moteur et un hébergeur simulés : ouvrir le guide n'envoie rien, essai raté = rien d'autorisé, mode strict respecté, objectif
+  ajouté sans perdre la direction, étapes gardées après un redémarrage.
+- Chromium (PC et mobile) : parcours complet des cinq étapes ; aucun débordement ni erreur de script.
+- NON vérifié : vraie réponse d'OVHcloud, vrai téléchargement d'un modèle, application de bureau Windows.
+
+v0.19.0-exp (charge du PC en direct), 22/12/2026 :
+- Suite : 438 tests, 10 ignorés, aucun échec (Linux) ; interface vue dans Chromium (PC et largeur mobile), avec des valeurs simulées pour la carte graphique.
+- Sous Linux, CPU et RAM réellement mesurés ; pas de carte graphique sur la machine de test.
+- Windows, PC réel (RX 6800 XT, Python 3.15.3) : 7 tests sur 7 ; GPU, RAM et VRAM concordent avec Get-Counter, CPU à 0,3 point près sur les mêmes intervalles.
+  Première lecture 0,6 s, suivantes 2 ms.
+- NON vérifié : la carte graphique pendant qu'un modèle calcule, et l'affichage dans l'application de bureau.
+
+v0.20.0-exp (« Tout installer »), 22/12/2026 :
+- Exécuté (Linux) : nouveaux tests du scénario « PC Windows vierge » (faux installeurs) : plan complet,
+  un seul accord qui enchaîne libs → Ollama → IA (téléchargement attendu) → PyTorch → veille →
+  évolutive → Docker, images Docker reportées tant que Docker ne répond pas, échec d'Ollama qui
+  n'arrête pas le reste, options seulement si cochées, simulation sans effet, une seule tâche à la fois.
+- Exécuté (Chromium) : fenêtre « Tout installer » (plan, cases, total, avancement et journal) et bouton
+  dans « Premiers pas », sans erreur JS.
+- Diagnostic : toute IA locale compte désormais (alias Atlas ou modèle du catalogue), comme le guide.
+- Simulation sur Windows neuf : étape de la vérification Windows GitHub (runner sans Ollama, modèle ni
+  PyTorch), plan détecté pour de vrai, aucune installation. Non validé : les vrais téléchargements,
+  winget et l'autorisation Docker sur le PC de l'auteur.
+
+v0.21.0-exp (manuel intégré), 22/12/2026 :
+- Exécuté (Linux) : 452 tests, 13 ignorés, aucun échec, et `python -m atlas.verification`. Les nouveaux tests
+  vérifient que chaque réglage a sa fiche, que les questions prévues trouvent la bonne, que les fautes
+  courantes passent, que le hors-sujet ne donne rien et qu'aucun modèle n'est appelé.
+- Exécuté (Chromium, PC et largeur mobile) : recherche, lexique, aide de chaque écran et « Ouvrir ce réglage »
+  sur les 120 fiches qui ont ce bouton ; le réglage est entouré à chaque fois, sans erreur JS ni débordement.
+- Captures faites avec un PC et des données fictifs, puis relues sur planches.
+- NON vérifié : l'application Windows installée, et l'adresse IP lue sur un vrai PC à plusieurs cartes réseau ou avec un VPN.
+
+v0.21.1-exp (une mise à jour ne peut plus effacer Atlas), 22/12/2026 :
+- Cause vue sur le PC : une fenêtre d'Atlas restée ouverte depuis la mise à jour précédente tournait depuis Atlas-IA.exe.ancien. La mise à jour
+  suivante ne pouvait pas effacer ce fichier (WinError 5), et le retour arrière butait dessus après avoir supprimé atlas/.
+- L'ancienne version est mise de côté par changement de nom ; chaque déplacement refusé est testé, l'application reste complète.
+- Tests propres à Windows (CI) : fichier ouvert, exécutable en cours d'usage pendant deux mises à jour de suite.
+- NON vérifié : les boîtes de dialogue sur le PC réel. Ces règles valent pour les mises à jour faites depuis la 0.21.1.
+
+v0.21.2-exp (un seul Atlas à la fois), 22/12/2026 :
+- bureau/src-tauri/src/instance.rs (fenêtre) et atlas/instance.py (données) ; tests/test_instance.py avec de vrais processus.
+- CI Windows, outils/test_instance_unique.ps1 : vraie fenêtre lancée deux fois, plantage simulé, puis réouverture.
+- NON vérifié : le retour au premier plan vu à l'écran, les boîtes de dialogue « Le fermer ? », la confirmation de fermeture pendant une mise à jour.
+
+v0.22.0-exp (niveaux Normal, Non censuré et Extrême), 22/12/2026 :
+- Testé avec un moteur simulé : taille proposée pour dix configurations (sans carte, NVIDIA, AMD, deux cartes, matériel inconnu), carte
+  ajoutée ou retirée, processeur seul, modèle absent, disque plein, accord obligatoire, consigne et limites de chaque niveau.
+- Testé : « Automatique » et les tâches de fond ne prennent jamais un modèle sans refus ; une IA en ligne choisie n'est pas appelée.
+- Exécuté (Chromium, PC et largeur mobile, moteur simulé) : téléchargement, activation, confirmation d'Extrême, badges et retour à Normal,
+  sans erreur JS ni débordement. Captures du chat dans le manuel refaites.
+- Noms, tailles et licence relevés sur les pages Ollama du 14B, du 4B et du 30B ; noms et tailles seulement pour les autres.
+- NON vérifié : les vrais modèles (téléchargement, vitesse, qualité, respect des limites écrites dans la consigne) et la RX 6800 XT.
+
+v0.22.0-exp (belles voix), 22/12/2026 :
+- Exécuté pour de vrai sous Linux (processeur seul) : installation de Kokoro, lecture, remplacement par Qwen3-TTS (Kokoro supprimée), lecture.
+- Lectures relues par Whisper « small » : Qwen3-TTS sans erreur, Kokoro (Siwis) presque ; Nicola garde un accent italien et se comprend un peu moins bien.
+- Vitesse sur 4 cœurs de serveur : Kokoro plus vite que la parole ; Qwen3-TTS trois à six fois plus lente que la parole sans carte graphique.
+- Exécuté (Chromium, PC et largeur mobile) : extraits, installation, écoute, « Ma voix » (micro simulé), lecture, arrêt, désinstallation.
+- Tests avec de faux moteurs : échec, empreinte fausse, annulation, restes d'une installation, carte pleine, accord obligatoire.
+- CI Windows, tâche « voix » : même parcours réel avec Python 3.15, sans carte graphique.
+- Dictée : panne avec PyAV 19 reproduite, corrigée avec PyAV 18.
+- NON vérifié : Qwen3-TTS sur la RX 6800 XT (vitesse et mémoire vidéo ; les 4 Go annoncés sont une estimation), imitation d'une vraie voix.
+
+v0.22.0-exp (Mes IA installées), 22/12/2026 :
+- Exécuté avec un vrai moteur Ollama 0.40.23 (Linux, processeur) et deux modèles minuscules fabriqués pour l'essai : liste, IA en mémoire,
+  fichier partagé reconnu, déchargement, suppression seule ou à deux, place réellement libérée sur le disque.
+- tests/test_installed.py (moteur simulé) : refus pendant une réponse, un entraînement ou un téléchargement, sans accord, IA inconnue, échec en cours de route.
+- Exécuté (Chromium, PC et largeur mobile, moteur simulé) : question avant suppression, Annuler, disquette puis IA choisie dans le chat.
+- NON vérifié : Windows et la RX 6800 XT, le téléchargement réel d'un modèle depuis cette page.
+
+v0.22.0-exp (installation entièrement automatique, logiciels expliqués), 22/12/2026 :
+- Exécuté (Linux) : tests « PC Windows vierge » étendus : WSL 2 puis Docker, redémarrage demandé,
+  étapes mises en attente, reprise automatique au démarrage suivant (Docker démarré, images
+  téléchargées), reprise limitée à 3, virtualisation coupée détectée ; téléchargement direct avec
+  progression, installateur jamais lancé sans signature valide, contrat Docker jamais accepté à la
+  place de la personne. 15 nouvelles fiches du manuel, toutes trouvées par leurs questions.
+- Non validé sur Windows réel : signatures Authenticode (Ollama, Docker, Python), fenêtre UAC via
+  Start-Process -Verb RunAs, « wsl --install --no-distribution », clé RunOnce, shutdown /r et
+  l'installation silencieuse de Docker Desktop.
+
+v0.22.0-exp (activité en direct), 22/12/2026 :
+- Cause lue sur le PC et dans le code : lancé par pythonw (sans console), Guardian démarrait le processus des moteurs évolutifs sans CREATE_NO_WINDOW.
+  Windows lui ouvrait une console, vide puisque ses messages vont dans worker.log. Un test refuse désormais tout lancement sans ce réglage.
+- tests/test_activity.py : secrets masqués, aucun texte de conversation ni de souvenir, modèle chargé puis retiré, vraie fenêtre qui suit le fichier et s'arrête avec Atlas.
+- CI Windows, outils/test_instance_unique.ps1 : la fenêtre d'activité s'ouvre avec Atlas-IA.exe, son journal se remplit, et elle se ferme avec lui.
+- NON vérifié : l'aspect de la fenêtre noire sur le PC réel, avec sa carte AMD et un vrai modèle chargé.
+
+- Premier démarrage sans Ollama : tests (accord donné, refusé, absent, deux essais au plus, Ollama
+  arrêté, échec d'installation, registre logiciels_installes.json). Correctif : INSTALLER.bat avait
+  perdu la création de .venv, les modules et les tests (commit 413ae15) ; bloc remis à l'identique.
+- Test réel ajouté : .github/workflows/premier-demarrage.yml (Windows neuf) lance INSTALLER.bat /auto,
+  puis le vrai serveur d'Atlas, qui installe Ollama et l'IA sans clic ; l'IA doit répondre.
+
+v0.22.1-exp (mises à jour sans clé GitHub), 23/12/2026 :
+- tests/test_updater.py : jeton refusé (401, 403, 404) puis réussite sans jeton ; dépôt absent signalé.
+- NON vérifié : la mise à jour et le nouveau Setup sur le PC Windows de l'auteur.

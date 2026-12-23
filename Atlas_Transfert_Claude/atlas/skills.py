@@ -1,0 +1,374 @@
+"""Bibliothèque de skills et d'agents au format Markdown standard.
+
+Un skill est un dossier ``skills/<nom>/SKILL.md`` ; un agent est un fichier ``agents/<nom>.md``.
+Chaque fichier commence par un en-tête ``---`` contenant au minimum ``name`` et ``description``,
+puis les instructions en Markdown. Ce format est celui des dépôts publics (Agent Skills,
+sous-agents Claude Code), ce qui permet d'en ajouter par simple copie de dossier.
+
+Trois origines :
+- ``builtin`` : pack fourni avec Atlas (``atlas/bibliotheque``), lecture seule ;
+- ``user``    : créés ou copiés par l'utilisateur dans le dossier de données, modifiables ;
+- ``lib``     : importés depuis GitHub par ``skill_import`` (``_bibliotheque/<source>/``).
+
+Ce module ne fait que lire et écrire du texte : aucun script n'est jamais exécuté.
+"""
+import json
+import re
+import shutil
+import threading
+import time
+from pathlib import Path
+
+BUILTIN = Path(__file__).parent / "bibliotheque"
+KINDS = ("skill", "agent")
+NAME = re.compile(r"[a-z0-9][a-z0-9_-]{0,63}")
+MAX_FILE = 256 * 1024
+MAX_DESCRIPTION = 1024
+FILTERS = ("all", "enabled", "builtin", "user", "lib")
+
+
+def slug(value):
+    """Nom de fichier sûr, au format des skills publics (minuscules, tirets)."""
+    s = re.sub(r"[^a-z0-9_-]+", "-", str(value).strip().lower()).strip("-_")
+    return s[:64]
+
+
+def _scalar(value):
+    value = value.strip()
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+        inner = value[1:-1]
+        return inner.replace('\\"', '"') if value[0] == '"' else inner.replace("''", "'")
+    if value.startswith("[") and value.endswith("]"):
+        return [_scalar(v) for v in value[1:-1].split(",") if v.strip()]
+    return value
+
+
+def parse(text):
+    """Découpe un fichier Markdown en (en-tête, corps).
+
+    Analyseur volontairement réduit au sous-ensemble YAML utilisé par les skills :
+    ``clé: valeur``, chaînes entre guillemets, listes ``[a, b]`` ou ``- a``, blocs ``|`` et ``>``.
+    Retourne ({}, texte) si l'en-tête est absent.
+    """
+    text = text.lstrip("\ufeff")
+    lines = text.splitlines()
+    if not lines or lines[0].strip() != "---":
+        return {}, text
+    end = next((i for i in range(1, len(lines)) if lines[i].strip() == "---"), None)
+    if end is None:
+        return {}, text
+    meta, key, block, folded = {}, None, None, False
+    for raw in lines[1:end]:
+        if block is not None:
+            if raw.startswith((" ", "\t")) or not raw.strip():
+                block.append(raw.strip())
+                meta[key] = (" " if folded else "\n").join(block).strip()
+                continue
+            block = None
+        if raw.startswith((" ", "\t")) and key:
+            item = raw.strip()
+            if item.startswith("- "):
+                if not isinstance(meta.get(key), list):
+                    meta[key] = []
+                meta[key].append(_scalar(item[2:]))
+            elif isinstance(meta.get(key), str):
+                meta[key] = (meta[key] + " " + item).strip()
+            continue
+        m = re.match(r"^([A-Za-z0-9_-]+)\s*:\s*(.*)$", raw)
+        if not m:
+            continue
+        key, value = m.group(1).lower(), m.group(2)
+        if value.strip() in ("|", ">", "|-", ">-", "|+", ">+"):
+            block, folded = [], value.strip().startswith(">")
+            meta[key] = ""
+        else:
+            meta[key] = _scalar(value) if value.strip() else ""
+    return meta, "\n".join(lines[end + 1:]).lstrip("\n")
+
+
+def render(meta, body):
+    """Écrit un fichier au format standard. Les valeurs sont sur une ligne et entre guillemets."""
+    out = ["---"]
+    for k, v in meta.items():
+        if v in (None, "", []):
+            continue
+        if isinstance(v, list):
+            v = ", ".join(str(x) for x in v)
+        v = " ".join(str(v).split()).replace("\\", "\\\\").replace('"', '\\"')
+        out.append(f'{k}: "{v}"')
+    out.append("---")
+    return "\n".join(out) + "\n\n" + body.strip() + "\n"
+
+
+def validate(kind, name, description, body):
+    if kind not in KINDS:
+        raise ValueError("Type inconnu : skill ou agent.")
+    name = slug(name)
+    if not NAME.fullmatch(name or ""):
+        raise ValueError("Nom invalide : lettres minuscules, chiffres et tirets, 64 caractères maximum.")
+    description = " ".join(str(description).split())
+    if not 10 <= len(description) <= MAX_DESCRIPTION:
+        raise ValueError("Description obligatoire, entre 10 et 1024 caractères : elle sert à choisir le bon skill.")
+    body = str(body).replace("\r\n", "\n").strip()
+    if not body:
+        raise ValueError("Instructions vides.")
+    if len(body.encode("utf-8")) > MAX_FILE:
+        raise ValueError("Instructions limitées à 256 Kio.")
+    return name, description, body
+
+
+class Library:
+    """Index en mémoire des skills et agents, rechargé après chaque modification."""
+
+    def __init__(self, path, builtin=BUILTIN):
+        self.path = Path(path)
+        self.builtin = Path(builtin)
+        self.dirs = {"skill": self.path / "skills", "agent": self.path / "agents"}
+        for d in self.dirs.values():
+            d.mkdir(parents=True, exist_ok=True)
+        self.trash = self.path / "skills_corbeille"
+        self.state_path = self.path / "skills_state.json"
+        self.lock = threading.RLock()
+        self.items = None
+        self.state = {"enabled": {}, "starter_applied": []}
+        try:
+            data = json.loads(self.state_path.read_text(encoding="utf-8"))
+            if isinstance(data.get("enabled"), dict):
+                self.state["enabled"] = {str(k): bool(v) for k, v in data["enabled"].items()}
+            if isinstance(data.get("starter_applied"), list):
+                self.state["starter_applied"] = [str(x) for x in data["starter_applied"]]
+        except (OSError, ValueError, TypeError, AttributeError):
+            pass
+
+    # ----- lecture -----
+    def _save_state(self):
+        tmp = self.state_path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(self.state, ensure_ascii=False, indent=1), encoding="utf-8")
+        tmp.replace(self.state_path)
+
+    def _read(self, kind, origin, file, ident, extra=None):
+        try:
+            if file.stat().st_size > MAX_FILE:
+                return None
+            meta, body = parse(file.read_text(encoding="utf-8", errors="replace"))
+        except OSError:
+            return None
+        name, description = str(meta.get("name", "")).strip(), " ".join(str(meta.get("description", "")).split())
+        if not name or not description:
+            return None
+        item = {"id": ident, "kind": kind, "origin": origin, "name": name[:100],
+                "description": description[:MAX_DESCRIPTION], "file": str(file),
+                "category": str(meta.get("category", "") or meta.get("categorie", ""))[:60],
+                "tools": meta.get("tools", ""), "source": "Atlas" if origin == "builtin" else "Moi",
+                "license": "Atlas" if origin == "builtin" else "Personnel", "url": "",
+                "scripts": False, "size": len(body)}
+        if isinstance(item["tools"], list):
+            item["tools"] = ", ".join(map(str, item["tools"]))
+        item["tools"] = str(item["tools"])[:200]
+        if extra:
+            item.update(extra)
+        return item
+
+    def _scan_origin(self, root, origin, prefix):
+        found = []
+        sroot, aroot = root / "skills", root / "agents"
+        if origin == "user":
+            sroot, aroot = self.dirs["skill"], self.dirs["agent"]
+        if sroot.is_dir():
+            for d in sorted(sroot.iterdir()):
+                if d.is_dir() and not d.name.startswith(("_", ".")) and (d / "SKILL.md").is_file():
+                    it = self._read("skill", origin, d / "SKILL.md", f"{prefix}:skill:{d.name}")
+                    if it:
+                        found.append(it)
+        if aroot.is_dir():
+            for f in sorted(aroot.glob("*.md")):
+                it = self._read("agent", origin, f, f"{prefix}:agent:{f.stem}")
+                if it:
+                    found.append(it)
+        return found
+
+    def _scan_lib(self):
+        found = []
+        for kind in KINDS:
+            base = self.dirs[kind] / "_bibliotheque"
+            if not base.is_dir():
+                continue
+            for src in sorted(p for p in base.iterdir() if p.is_dir()):
+                try:
+                    info = json.loads((src / "SOURCE.json").read_text(encoding="utf-8"))
+                except (OSError, ValueError):
+                    info = {}
+                entries = info.get("entries", {}) if isinstance(info.get("entries"), dict) else {}
+                files = sorted(src.glob("*/SKILL.md")) if kind == "skill" else sorted(src.glob("*.md"))
+                for f in files:
+                    key = f.parent.name if kind == "skill" else f.stem
+                    e = entries.get(key, {})
+                    extra = {"source": info.get("repo", src.name), "url": e.get("url", info.get("url", "")),
+                             "license": e.get("license", info.get("license", "?")), "scripts": bool(e.get("scripts")),
+                             "category": e.get("category", "")}
+                    it = self._read(kind, "lib", f, f"lib:{kind}:{src.name}/{key}", extra)
+                    if it:
+                        found.append(it)
+        return found
+
+    def reload(self):
+        with self.lock:
+            items = self._scan_origin(self.builtin, "builtin", "builtin") + self._scan_origin(self.path, "user", "user") + self._scan_lib()
+            self.items = {it["id"]: it for it in items}
+            return len(self.items)
+
+    def _all(self):
+        with self.lock:
+            if self.items is None:
+                self.reload()
+            return self.items
+
+    def enabled(self, item):
+        """Par défaut : pack intégré et créations personnelles activés, imports désactivés."""
+        v = self.state["enabled"].get(item["id"])
+        return item["origin"] != "lib" if v is None else v
+
+    def public(self, item):
+        out = {k: v for k, v in item.items() if k != "file"}
+        out["enabled"] = self.enabled(item)
+        out["editable"] = item["origin"] == "user"
+        return out
+
+    def counts(self):
+        items = self._all().values()
+        c = {k: {"total": 0, "enabled": 0, "builtin": 0, "user": 0, "lib": 0} for k in KINDS}
+        for it in items:
+            row = c[it["kind"]]
+            row["total"] += 1
+            row[it["origin"]] += 1
+            row["enabled"] += self.enabled(it)
+        return c
+
+    def list(self, kind="skill", query="", filter="all", offset=0, limit=50):
+        if kind not in KINDS:
+            raise ValueError("Type inconnu.")
+        if filter not in FILTERS:
+            raise ValueError("Filtre inconnu.")
+        offset, limit = max(0, int(offset)), max(1, min(200, int(limit)))
+        words = [w for w in str(query).lower().split() if w][:8]
+        rows = []
+        for it in self._all().values():
+            if it["kind"] != kind:
+                continue
+            if filter == "enabled" and not self.enabled(it):
+                continue
+            if filter in ("builtin", "user", "lib") and it["origin"] != filter:
+                continue
+            if words:
+                hay = " ".join((it["name"], it["description"], it["category"], it["source"])).lower()
+                if not all(w in hay for w in words):
+                    continue
+                score = sum(3 if w in it["name"].lower() else 1 for w in words)
+            else:
+                score = 0
+            rows.append((-score, {"builtin": 0, "user": 1, "lib": 2}[it["origin"]], it["name"].lower(), it))
+        rows.sort(key=lambda r: r[:3])
+        return {"total": len(rows), "offset": offset, "items": [self.public(r[3]) for r in rows[offset:offset + limit]],
+                "counts": self.counts()}
+
+    def get(self, ident):
+        it = self._all().get(str(ident))
+        if not it:
+            raise ValueError("Skill ou agent introuvable.")
+        text = Path(it["file"]).read_text(encoding="utf-8", errors="replace")
+        meta, body = parse(text)
+        return {**self.public(it), "body": body, "text": text}
+
+    def active(self, kind=None):
+        """Éléments activés, pour la sélection automatique (lot suivant) et l'export."""
+        return [self.public(it) for it in self._all().values() if self.enabled(it) and (kind is None or it["kind"] == kind)]
+
+    # ----- écriture -----
+    def set_enabled(self, ident, value):
+        with self.lock:
+            it = self._all().get(str(ident))
+            if not it:
+                raise ValueError("Skill ou agent introuvable.")
+            self.state["enabled"][it["id"]] = bool(value)
+            self._save_state()
+            return self.public(it)
+
+    def enable_many(self, idents, tag):
+        """Active une liste (pack de départ) une seule fois, sans écraser les choix manuels."""
+        with self.lock:
+            if tag in self.state["starter_applied"]:
+                return 0
+            items, n = self._all(), 0
+            for ident in idents:
+                if ident in items and ident not in self.state["enabled"]:
+                    self.state["enabled"][ident] = True
+                    n += 1
+            self.state["starter_applied"].append(tag)
+            self._save_state()
+            return n
+
+    def _target(self, kind, name):
+        return self.dirs["skill"] / name / "SKILL.md" if kind == "skill" else self.dirs["agent"] / f"{name}.md"
+
+    def save(self, data, overwrite=False):
+        """Crée ou modifie un skill/agent personnel. Le fichier reste éditable à la main."""
+        kind = str(data.get("kind", "skill"))
+        name, description, body = validate(kind, data.get("name", ""), data.get("description", ""), data.get("body", ""))
+        meta = {"name": name, "description": description}
+        for k in ("category", "tools"):
+            v = " ".join(str(data.get(k, "")).split())[:200]
+            if v:
+                meta[k] = v
+        target = self._target(kind, name)
+        with self.lock:
+            if target.exists() and not overwrite:
+                raise ValueError("Ce nom existe déjà dans tes créations. Choisis un autre nom ou modifie l'existant.")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            if target.exists():
+                self._backup(target, kind, name)
+            target.write_text(render(meta, body), encoding="utf-8")
+            self.reload()
+            return self.public(self.items[f"user:{kind}:{name}"])
+
+    def copy(self, ident, name=None):
+        """Copie un skill intégré ou importé dans les créations personnelles pour le modifier."""
+        src = self.get(ident)
+        new = slug(name or src["name"])
+        data = {"kind": src["kind"], "name": new, "description": src["description"], "body": src["body"],
+                "category": src.get("category", ""), "tools": src.get("tools", "")}
+        if src["origin"] == "lib":
+            data["body"] = src["body"] + f"\n\n<!-- Copié depuis {src['source']} ({src['license']}) {src['url']} -->"
+        if src["origin"] == "lib" and src.get("scripts"):
+            # Les fichiers annexes d'un skill importé ne sont jamais copiés ici.
+            data["body"] += "\n<!-- Les scripts d'origine n'ont pas été importés. -->"
+        item = self.save(data)
+        self.set_enabled(src["id"], False)
+        return item
+
+    def _backup(self, target, kind, name):
+        dest = self.trash / time.strftime("%Y%m%d-%H%M%S") / kind
+        dest.mkdir(parents=True, exist_ok=True)
+        if kind == "skill":
+            shutil.copytree(target.parent, dest / name, dirs_exist_ok=True)
+        else:
+            shutil.copy2(target, dest / target.name)
+
+    def delete(self, ident):
+        """Seules les créations personnelles se suppriment ; elles partent dans la corbeille."""
+        with self.lock:
+            it = self._all().get(str(ident))
+            if not it:
+                raise ValueError("Skill ou agent introuvable.")
+            if it["origin"] != "user":
+                raise ValueError("Les skills intégrés ou importés ne se suppriment pas : désactive-les.")
+            name = Path(it["file"]).parent.name if it["kind"] == "skill" else Path(it["file"]).stem
+            target = self._target(it["kind"], name)
+            self._backup(target, it["kind"], name)
+            if it["kind"] == "skill":
+                shutil.rmtree(target.parent)
+            else:
+                target.unlink()
+            self.state["enabled"].pop(it["id"], None)
+            self._save_state()
+            self.reload()
+            return {"ok": True, "corbeille": str(self.trash)}

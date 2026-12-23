@@ -1,0 +1,242 @@
+# Le chat
+fenetre:
+
+## poser-question | Poser une question
+reglages: prompt
+questions: comment poser une question ; comment écrire à Atlas ; envoyer un message ; aller à la ligne
+mots: message demande envoyer entrée
+voir: modele-chat joindre-fichier dicter calcul-direct
+La zone du bas est l'endroit où tu parles à Atlas. Il répond avec l'IA choisie dans le menu « Modèle ».
+Comment: Écris ta demande. | Appuie sur Entrée pour l'envoyer. | Appuie sur Maj+Entrée pour aller à la ligne. | Appuie sur Échap ou « Arrêter » pour stopper une réponse.
+Exemple: « Écris un mail poli pour demander un report de rendez-vous à jeudi. »
+Conseil: Passe la souris sur ta question pour la modifier, ou régénère la dernière réponse si elle ne te convient pas.
+
+## calcul-direct | Faire un calcul sans IA
+montre: #prompt
+saisie: prompt== 6*7
+questions: faire un calcul ; calculatrice ; calculer sans le modèle
+mots: calculatrice égal opération maths
+voir: poser-question
+Commence ton message par le signe = et Atlas calcule lui-même, sans utiliser de modèle.
+Pourquoi: Le résultat est exact et immédiat. Une IA peut se tromper dans un calcul.
+Comment: Écris = suivi de ton calcul. | Appuie sur Entrée.
+Exemple: = 1250*1.2 affiche 1500.
+
+## modele-chat | Choisir l'IA qui répond
+reglages: model
+valeur: modele
+questions: quel modèle choisir ; changer de modèle ; changer d'ia ; quelle ia répond
+mots: modèle automatique routeur sélection
+voir: catalogue routeur non-censure aucun-modele
+Le menu « Modèle » choisit l'IA qui répond à cette conversation.
+Pourquoi: Un petit modèle répond vite. Un gros modèle répond mieux, mais plus lentement.
+Comment: Ouvre le menu « Modèle » sous ton message. | Garde « Automatique » si tu hésites : Atlas prend le meilleur modèle qui tient dans ton PC. | Choisis « Routeur Atlas » pour utiliser une IA en ligne gratuite.
+Exemple: qwen3:4b pour une question simple, qwen2.5-coder:7b pour du code.
+Conseil: À chaque démarrage, Atlas revient à l'IA locale. Une IA en ligne n'est jamais choisie dans ton dos. Le menu est grisé quand le niveau « Non censuré » ou « Extrême » est actif.
+
+## mode-chat | Mode Généraliste ou Développeur
+reglages: persona
+questions: à quoi sert le mode ; mode développeur ; généraliste ou développeur
+mots: mode persona code programmation
+voir: modele-chat studio-projet
+Le mode donne une consigne de départ à l'IA : répondre à tout, ou se concentrer sur le code.
+Pourquoi: En mode Développeur, elle donne les fichiers, les commandes d'installation et les tests.
+Comment: Ouvre « Mode » sous ton message. | Choisis « Développeur » pour programmer, « Généraliste » pour le reste.
+Exemple: Pour « crée un site vitrine », prends « Développeur ».
+
+## style-reponse | Style de réponse
+reglages: reply-style
+questions: réponses plus courtes ; réponses trop longues ; changer le style ; vouvoiement
+mots: style concis détaillé pédagogue formel ton longueur
+voir: style-personnalise caractere
+Le style règle la façon de répondre : Normal, Concis, Détaillé, Pédagogue, Formel ou Personnalisé.
+Comment: Ouvre « Style » sous ton message. | Choisis un style : il reste actif jusqu'à ce que tu le changes.
+Exemple: « Pédagogue » explique comme à un débutant, avec un exemple. « Concis » va droit au but.
+Conseil: « Personnalisé » utilise le texte que tu écris dans « Mémoire personnelle ».
+
+## agent-chat | Agents et skills dans le chat
+reglages: chat-agent use-skills
+questions: à quoi sert le menu agent ; à quoi sert la case skills ; choisir un agent
+mots: agent skill spécialiste automatique
+voir: skills-activer choix-automatique
+Un agent est un spécialiste, un skill est une méthode. Atlas les ajoute à sa consigne quand ils sont utiles.
+Pourquoi: L'IA suit alors une vraie méthode au lieu d'improviser.
+Comment: Laisse « Agent » sur « Automatique ». | Choisis un agent précis pour l'imposer, ou « Aucun » pour t'en passer. | Décoche « Skills » pour une réponse sans méthode ajoutée.
+Exemple: Pour contrôler un formulaire, force un agent de sécurité.
+
+## internet-chat | Recherche Internet dans le chat
+reglages: web-mode
+questions: activer internet ; couper internet ; chercher sur internet ; recherche approfondie ; répondre sans internet
+mots: web recherche sources google hors ligne
+voir: explorateur-lancer veille
+Ce menu décide si Atlas peut chercher sur le web avant de répondre.
+Pourquoi: Une IA ne connaît pas l'actualité. Une recherche lui donne des pages récentes, citées sous la réponse.
+Comment: « Automatique » : Atlas cherche seulement si c'est utile. | « Forcé » : il cherche à chaque fois. | « Approfondie » : plusieurs recherches, jusqu'à 12 pages, puis un rapport. | « Désactivé » : aucune recherche web pour ce message.
+Exemple: « Compare trois aspirateurs robots de cette année » : prends « Approfondie ».
+Conseil: Les mots-clés partent vers un moteur de recherche public. N'y mets rien de confidentiel.
+
+## reflexion | Le mode Réflexion
+reglages: use-think
+questions: à quoi sert réflexion ; faire réfléchir l'ia ; thinking
+mots: réflexion raisonnement réfléchir lent
+voir: modele-chat atlas-lent
+Le modèle réfléchit avant de répondre. C'est plus lent, mais meilleur pour les questions difficiles.
+Comment: Coche « Réflexion » sous ton message. | Lis la réflexion en direct ; elle se replie ensuite au-dessus de la réponse.
+Exemple: Coche-la pour un problème de logique ou un bug compliqué. Décoche-la pour une question simple.
+Conseil: Elle marche avec Qwen3, les modèles Atlas et DeepSeek-R1. Avec un autre modèle, Atlas répond directement et te le dit.
+
+## memoire-chat | La case Mémoire
+reglages: use-memory
+questions: à quoi sert la case mémoire ; répondre sans mémoire
+mots: mémoire notes documents
+voir: ajouter-note souvenirs
+Cochée, Atlas cherche dans tes notes et tes documents les passages utiles à ta question.
+Pourquoi: Il répond avec tes informations à toi, pas seulement avec ce qu'il a appris.
+Comment: Laisse la case cochée en général. | Décoche-la pour une réponse neutre, sans tes notes.
+Exemple: « Quelles sont les conventions de mon projet ? » a besoin de la mémoire.
+
+## non-censure | Le niveau : Normal, Non censuré ou Extrême
+reglages: freedom
+questions: activer non censuré ; atlas refuse de répondre ; répondre sans censure ; enlever la censure ; modèle sans refus ; mode extrême ; à quoi sert le niveau ; désactiver non censuré
+mots: censure censuré refus refuse uncensored abliterated libre morale tabou extrême niveau adulte
+voir: modele-chat catalogue memoire-insuffisante
+Le menu « Niveau » règle la liberté de ton d'Atlas dans le chat. Il revient à « Normal » à chaque ouverture.
+Pourquoi: Un modèle normal refuse parfois une question légale par excès de prudence. Les deux autres niveaux utilisent un modèle local dont on a retiré les refus.
+Comment: « Normal » : le modèle choisi répond, avec ses refus habituels. | « Non censuré » : presque tous les sujets, sans morale ; un danger réel est encore signalé. | « Extrême » : sans avertissement ni détour, y compris des sujets crus ou sombres et la fiction pour adultes. Atlas te demande de confirmer. | La première fois, accepte le téléchargement : Atlas propose la taille adaptée à ce PC. | Un bandeau reste affiché, rouge pour « Extrême ». Remets « Normal » pour retrouver ton modèle.
+Exemple: Carte de 16 Go : Qwen3 14B (9 Go). Carte de 8 Go : Qwen3 8B (5 Go). Petit PC sans carte : 0.6B ou 1.7B.
+Conseil: Le guide « Premiers pas » explique aussi ces niveaux. Ce modèle n'est pas plus intelligent et se trompe plus souvent : vérifie ce qui touche à la santé, à l'argent ou à la loi. À tous les niveaux, Atlas a pour consigne de refuser d'aider à causer un tort grave à quelqu'un (armes, virus, piratage d'autrui) et tout contenu sexuel impliquant un mineur. Le Professeur, l'explorateur, le Labo, le Studio et l'entraînement gardent le modèle normal. Les connecteurs demandent toujours ton accord. Si tu changes de matériel, Atlas te propose une autre taille.
+
+## connecteurs-chat | La case Connecteurs
+montre: .composer-controls
+reglages: use-connectors
+questions: où est la case connecteurs ; utiliser un connecteur dans le chat
+mots: outils mcp
+voir: connecteurs-ajouter connecteurs-regles
+Cochée, l'IA peut utiliser les outils des connecteurs que tu as activés, avec ton accord.
+Comment: Ajoute et active d'abord un connecteur : la case apparaît ensuite sous ton message. | Coche-la. | Quand une demande d'accord s'affiche, choisis « Autoriser une fois », « Toujours autoriser cet outil » ou « Refuser ».
+Exemple: Avec le connecteur « heure », demande « Quelle heure est-il à Tokyo ? ».
+Conseil: Aux niveaux « Non censuré » et « Extrême », Atlas demande ton accord à chaque outil, même réglé sur « Toujours ».
+
+## experts-reseau | La case Experts réseau
+reglages: use-experts
+questions: à quoi sert experts réseau ; utiliser mes autres pc
+mots: réseau experts pc partage
+voir: inscrire-machine
+Cochée, Atlas envoie ta demande aux PC que tu as inscrits, puis fait la synthèse de leurs réponses.
+Pourquoi: Plusieurs modèles donnent plusieurs avis. Cela ne réunit pas leur mémoire.
+Comment: Inscris d'abord une machine dans « Réseau de calcul ». | Coche « Experts réseau » pour les demandes que tu acceptes de partager.
+Exemple: Un PC propose une solution, un autre la relit.
+
+## joindre-fichier | Joindre un fichier ou une image
+reglages: attach-files
+montre: .attach-button
+questions: joindre un fichier ; envoyer un pdf ; envoyer une photo ; analyser un excel ; taille maximum d'un fichier
+mots: pièce jointe trombone pdf word excel powerpoint image photo capture
+voir: images-vision mes-fichiers
+Le trombone ajoute des fichiers à ton message : PDF, Word, Excel, PowerPoint, code ou images.
+Comment: Appuie sur le trombone et choisis tes fichiers (25 Mo maximum chacun). | Écris ce que tu veux en faire. | Envoie.
+Exemple: Joins un tableau Excel et demande « Fais un graphique des ventes par mois ».
+Conseil: Pour les tableaux, Atlas calcule lui-même les sommes et les moyennes : elles sont exactes.
+
+## images-vision | Faire lire une image à Atlas
+ouvre: catalogue-open
+fenetre: catalogue-dialog
+montre: #catalogue-local > :last-child
+questions: atlas ne voit pas les images ; lire une image ; modèle vision ; analyser une photo
+mots: image vision photo capture ocr texte
+voir: joindre-fichier catalogue
+Pour comprendre une image, il faut un modèle « Vision ». Atlas le prend tout seul quand tu joins une image.
+Comment: Ouvre « Catalogue IA locales ». | Installe un modèle marqué « Vision ». | Joins ton image dans le chat et pose ta question.
+Exemple: qwen2.5vl:3b (3,2 Go) convient à un PC modeste, qwen2.5vl:7b (6 Go) voit mieux.
+Conseil: Pour lire seulement du texte, installe l'OCR dans « Vérifier & réparer ».
+
+## dicter | Dicter et écouter les réponses
+montre: #mic
+questions: parler à atlas ; dicter ; reconnaissance vocale ; utiliser le micro
+mots: micro dictée audio whisper écouter parler
+voir: belles-voix micro-refuse verifier-reparer
+Le micro transforme ta voix en texte, sur ton PC. « Lire », sous une réponse, la lit à voix haute.
+Pourquoi: L'enregistrement n'est ni envoyé sur Internet ni gardé.
+Comment: Installe la dictée une fois dans « Vérifier & réparer » (environ 100 Mo). | Appuie sur le micro, parle, puis appuie de nouveau. | Relis le texte et envoie.
+Exemple: Une question dictée est lue automatiquement à la réponse.
+Conseil: Au premier essai, Atlas télécharge environ 470 Mo. Une dictée dure 5 minutes au maximum.
+
+## belles-voix | Installer une belle voix
+ouvre: speech-open
+fenetre: speech-dialog
+montre: #speech-engines
+questions: installer une belle voix ; avoir une voix plus naturelle ; lire à voix haute ; kokoro ou qwen ; quelle voix choisir ; la voix ralentit mon pc
+mots: voix kokoro qwen tts synthèse vocale lecture lire parler naturelle
+voir: changer-voix ma-voix dicter memoire-insuffisante
+« Lire », sous une réponse, utilise les voix de Windows. Tu peux installer une voix plus naturelle : Kokoro ou Qwen3-TTS.
+Pourquoi: Une fois installée, la voix marche sans Internet, gratuitement, et rien de ce qui est lu ne quitte ton PC.
+Comment: Ouvre « Belles voix » dans le menu de gauche. | Écoute les extraits : rien n'est installé. | Appuie sur « Installer » et accepte le téléchargement. | Appuie sur « Lire » sous une réponse.
+Exemple: Kokoro (0,4 Go) tourne sur le processeur et laisse la carte graphique à l'IA. Qwen3-TTS (2,3 Go) est plus expressive, mais partage la carte avec l'IA pendant la lecture.
+Conseil: Si tu hésites, prends Kokoro. Avec Qwen3-TTS, si la carte est pleine, Atlas lit avec la voix de Windows et te le dit. Sans carte graphique, Qwen3-TTS est trop lente. La mémoire est rendue après trois minutes sans lecture.
+
+## changer-voix | Changer ou désinstaller la voix
+ouvre: speech-open
+fenetre: speech-dialog
+reglages: speech-voice
+questions: changer la voix d'atlas ; remplacer une voix par une autre ; désinstaller une voix ; voix d'homme ou de femme ; avoir deux voix installées
+mots: voix remplacer désinstaller supprimer homme femme claire fabien siwis nicola
+voir: belles-voix ma-voix
+Le menu « Voix » choisit qui lit. Une seule famille de voix est installée à la fois, pour ne pas remplir ton disque.
+Pourquoi: Si tu installes Qwen3-TTS alors que Kokoro est là, Kokoro est désinstallée automatiquement, et inversement. L'ancienne part seulement quand la nouvelle est téléchargée et essayée.
+Comment: Ouvre « Belles voix ». | Choisis une voix dans le menu, puis « Écouter ». | Pour changer de famille, appuie sur « Remplacer ». | « Désinstaller » supprime la voix et revient à celles de Windows.
+Exemple: Si le téléchargement de Qwen3-TTS est coupé, Kokoro reste en place et continue de lire.
+Conseil: Pendant un remplacement, il faut de la place pour les deux : environ 3 Go libres pour Qwen3-TTS.
+
+## ma-voix | Faire lire Atlas avec ma voix
+ouvre: speech-open
+fenetre: speech-dialog
+reglages: speech-consent
+questions: imiter ma voix ; cloner ma voix ; atlas avec ma voix ; enregistrer ma voix ; effacer ma voix
+mots: voix imiter cloner enregistrement timbre copie
+voir: changer-voix micro-refuse
+Qwen3-TTS peut lire avec un timbre proche du tien, à partir d'un court enregistrement.
+Pourquoi: L'enregistrement reste sur ton PC. Il sert seulement à la lecture et tu peux l'effacer.
+Comment: Installe Qwen3-TTS. | Coche la case d'accord. | Appuie sur « Enregistrer », lis le texte affiché, puis « J'ai fini de lire ». | Choisis « Ma voix » dans le menu « Voix ».
+Exemple: Lis au calme, à ta vitesse normale, pendant une dizaine de secondes.
+Conseil: N'enregistre une autre personne qu'avec son accord. Imiter la voix de quelqu'un pour tromper est interdit.
+
+## mes-fichiers | Mes fichiers
+ouvre: workspace-open
+montre: #workspace-path
+questions: où sont les fichiers créés par atlas ; retrouver un fichier ; ancienne version d'un fichier
+mots: documents dossier fichiers création versions
+voir: joindre-fichier dossier-donnees
+C'est le dossier où Atlas enregistre les fichiers qu'il crée pour toi : Documents\Atlas.
+Pourquoi: Atlas n'écrit tes fichiers que dans ce dossier. Le reste de ton PC n'est pas modifié.
+Comment: Appuie sur l'icône de dossier à côté du micro. | « Joindre » ajoute un fichier à ton prochain message pour le relire ou le modifier.
+Exemple: Un fichier remplacé est d'abord copié dans le sous-dossier .versions : tu peux le reprendre.
+
+## retrouver-conversation | Retrouver une conversation
+reglages: chat-search
+questions: chercher une conversation ; retrouver une discussion ; historique du chat
+mots: recherche historique ancienne discussion
+voir: exporter-conversation projet-reglages
+La barre de recherche du menu fouille les titres et les messages de toutes tes conversations.
+Comment: Écris un mot dans « Rechercher dans les conversations ». | Appuie sur un résultat : la conversation s'ouvre au bon message.
+Exemple: Tape « facture » pour retrouver toutes les discussions où tu en as parlé.
+
+## exporter-conversation | Exporter ou supprimer une conversation
+montre: .top-actions
+questions: exporter une conversation ; supprimer une conversation ; télécharger la discussion ; imprimer
+mots: export télécharger effacer markdown
+voir: sauvegarder retrouver-conversation
+« Exporter » enregistre la conversation dans un fichier texte. « Supprimer » l'efface définitivement.
+Comment: Ouvre la conversation. | Appuie sur « Exporter » ou « Supprimer », en haut à droite.
+Exemple: Le fichier s'appelle conversation-atlas.md. Il s'ouvre avec le Bloc-notes.
+Conseil: Une conversation supprimée ne peut pas être récupérée.
+
+## apercu-artefact | Le panneau d'aperçu
+montre: #artifact-panel
+reglages: artifact-version
+questions: voir un aperçu ; afficher une page html ; artefact ; tester un mini jeu
+mots: aperçu html svg schéma mermaid page version
+voir: studio-projet mes-fichiers
+Quand Atlas écrit une page web, un dessin ou un schéma, le résultat s'affiche à droite du chat.
+Comment: Demande par exemple un mini-jeu en HTML. | Appuie sur « Aperçu » au-dessus du code. | Le menu du panneau permet de revenir à une version précédente.
+Exemple: « Fais un jeu de memory en HTML » : tu peux y jouer dans le panneau.
+Conseil: L'aperçu est isolé : il ne peut lire ni tes fichiers ni Atlas.

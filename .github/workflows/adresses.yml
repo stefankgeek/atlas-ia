@@ -1,0 +1,28 @@
+name: Adresses des commits
+
+# Le dépôt est public : aucun commit ne doit porter une adresse e-mail personnelle.
+# Seules les adresses « noreply » de GitHub et d'Anthropic sont admises. L'adresse fautive n'est pas affichée.
+on:
+  push:
+    branches: ["**"]
+    tags: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  adresses:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Chercher une adresse personnelle
+        run: |
+          fautifs=$(git log --all --format='%h %ae %ce' | awk '{for(i=2;i<=3;i++) if ($i !~ /^(noreply@(github|anthropic)\.com|[^@ ]+@users\.noreply\.github\.com)$/) {print $1; break}}')
+          if [ -n "$fautifs" ]; then
+            echo "::error::Adresse personnelle dans ces commits : $(echo $fautifs)"
+            exit 1
+          fi
+          echo "Aucune adresse personnelle."

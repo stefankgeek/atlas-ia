@@ -1,0 +1,69 @@
+# Mémoire
+ouvre: memory-open
+fenetre: memory-dialog
+
+## ajouter-note | Ajouter une connaissance
+reglages: note-title note-text
+saisie: note-title=Conventions de mes projets Python ; note-text=Noms de variables en français. Tests avec unittest.
+questions: ajouter une note ; apprendre quelque chose à atlas ; enregistrer une information
+mots: note connaissance mémoriser information
+voir: importer-documents souvenirs memoire-chat
+La mémoire locale contient tes notes et tes documents. Atlas y cherche les passages utiles à ta question.
+Pourquoi: Tu n'as plus à répéter les mêmes informations dans chaque conversation.
+Comment: Ouvre « Mémoire locale ». | Donne un titre clair et écris le contenu. | Appuie sur « Mémoriser ».
+Exemple: Titre « Conventions de mes projets Python », contenu « Noms de variables en français, tests avec unittest ».
+Conseil: Mets dans le titre les mots que tu utiliseras dans tes questions. N'y écris pas de mot de passe.
+
+## importer-documents | Importer des documents
+reglages: import-files
+montre: .file-button
+questions: importer un pdf dans la mémoire ; apprendre un document ; ajouter un livre
+mots: importer document pdf texte
+voir: ajouter-note joindre-fichier projet-fichiers
+Atlas découpe tes documents et les garde en mémoire pour toutes tes conversations.
+Comment: Ouvre « Mémoire locale ». | Appuie sur « Choisir des fichiers » (8 Mio maximum chacun).
+Exemple: Importe la notice PDF d'un appareil, puis demande « Comment le réinitialiser ? ».
+Conseil: Un PDF scanné est une image : Atlas ne peut pas lire son texte ici. Pour un seul message, utilise plutôt le trombone.
+
+## filtrer-notes | Retrouver, modifier ou supprimer une note
+reglages: note-filter
+questions: supprimer une note ; modifier une note ; atlas a retenu quelque chose de faux
+mots: filtrer modifier supprimer corriger note
+voir: ajouter-note souvenirs
+La liste « Connaissances enregistrées » montre tout ce que contient la mémoire locale.
+Comment: Écris un mot dans « Filtrer les titres ». | Utilise les boutons de la note pour la modifier ou la supprimer.
+Exemple: Filtre « web » pour revoir les pages collectées.
+
+## souvenirs | La mémoire personnelle
+ouvre: personal-open
+fenetre: personal-dialog
+reglages: personal-enabled personal-auto
+questions: que sait atlas sur moi ; atlas retient mes préférences ; empêcher atlas d'apprendre sur moi ; effacer mes souvenirs
+mots: souvenir préférence retenir oublier vie privée
+voir: ajouter-souvenir ajouter-note style-personnalise
+Atlas retient de courtes phrases sur toi, d'une conversation à l'autre. Elles restent sur ton PC.
+Comment: « Utiliser ma mémoire personnelle » : Atlas s'en sert pour répondre. | « Apprendre automatiquement » : il en ajoute seul de temps en temps, quand le moteur est libre. | « Tout effacer » supprime tous les souvenirs.
+Exemple: Décoche « Apprendre automatiquement » si tu veux ajouter les souvenirs toi-même.
+Conseil: Atlas refuse de garder un mot de passe, une clé, un numéro de carte ou un IBAN.
+
+## ajouter-souvenir | Ajouter un souvenir
+ouvre: personal-open
+reglages: personal-new
+saisie: personal-new=Je travaille sous Windows et je débute en Python
+questions: retiens que ; dire quelque chose à atlas sur moi ; ajouter un souvenir
+mots: retiens souvenir retenir
+voir: souvenirs
+Un souvenir est une phrase courte qu'Atlas utilisera dans toutes tes conversations.
+Comment: Ouvre « Mémoire personnelle », écris la phrase et appuie sur « Ajouter ». | Ou écris dans le chat une phrase qui commence par « Retiens que ».
+Exemple: « Retiens que je travaille sous Windows et que je débute en Python. »
+
+## style-personnalise | Écrire mon propre style
+ouvre: personal-open
+reglages: personal-custom
+saisie: personal-custom=Tutoie-moi, sois direct, termine par les étapes concrètes à faire.
+questions: créer mon style ; style personnalisé
+mots: style personnalisé tutoiement
+voir: style-reponse caractere
+Ce texte est utilisé quand le style « Personnalisé » est choisi dans le chat.
+Comment: Ouvre « Mémoire personnelle », partie « Style personnalisé ». | Écris comment Atlas doit te répondre. | Appuie sur « Enregistrer le style ». | Dans le chat, choisis « Personnalisé » dans « Style ».
+Exemple: « Tutoie-moi, sois direct, termine par les étapes concrètes à faire. »

@@ -1,0 +1,388 @@
+{
+  "project": "Atlas-MoE Ultimate",
+  "base_version": "0.6.0",
+  "source_file_count": 76,
+  "original_release_zip_sha256": "bdbcea2d1d5c382a79b37147be902f17762266ebf63e44d51fc82439aac1bdf2",
+  "source_files": [
+    {
+      "path": "ATLAS_ANDROID.sh",
+      "bytes": 683,
+      "sha256": "f0149bfb14ff904579064e940f81dcd73b0544a92902ab6bbacadeac114cafad"
+    },
+    {
+      "path": "ATLAS_ANDROID_NOEUD.sh",
+      "bytes": 194,
+      "sha256": "0596cfd24f474b09146d6650398386e3d3e738bfeaa6170b7b2bc9bb2267b7cb"
+    },
+    {
+      "path": "ATLAS_CLUSTER_AUTO.bat",
+      "bytes": 479,
+      "sha256": "51098a24917ddb438e07e8dde03dfadfeb4cdb29da7338ceabd19479a7fced53"
+    },
+    {
+      "path": "ATLAS_DISTRIBUE.bat",
+      "bytes": 1071,
+      "sha256": "9074e95e652f657bfe167866091d606291da5d72419a437c815f52e960925ea9"
+    },
+    {
+      "path": "ATLAS_GGUF_LOCAL.bat",
+      "bytes": 211,
+      "sha256": "fe4da7dd38c48c12bdeae0193e7838a77bd6cc6099f8c1bc3e282093c123618a"
+    },
+    {
+      "path": "ATLAS_GGUF_PARTAGE.bat",
+      "bytes": 443,
+      "sha256": "4945dee9b879e3c0057b2052f6c6ba4705d0159947b1a028b7d0fa91f7b81971"
+    },
+    {
+      "path": "ATLAS_RIG.bat",
+      "bytes": 746,
+      "sha256": "20f97c86bcefefcfab7ceef76763535f62416682869453a569e1d178bd6a3654"
+    },
+    {
+      "path": "DEMARRER.bat",
+      "bytes": 353,
+      "sha256": "c741a3d8040637ae1a552f69b51379ffdc72da6eb79381f5a5a8026f0a043df0"
+    },
+    {
+      "path": "ENTRAINER_ATLAS_NATIF.bat",
+      "bytes": 654,
+      "sha256": "06283e5f8ce65f070c65cf8de4553663f7538fb3c0babcd71c62c157e83ef4f9"
+    },
+    {
+      "path": "GUIDE_ANDROID.md",
+      "bytes": 3350,
+      "sha256": "b4610d2f8825107722b0f6bbf757f75d10b79c9dd976c6e5c7de29d5464cdef7"
+    },
+    {
+      "path": "GUIDE_CERVEAU_PARTAGE.md",
+      "bytes": 6057,
+      "sha256": "05920ee0e1f34434bb282dd84d32ef727eed4e488660d8ec539d2b45e28798d7"
+    },
+    {
+      "path": "GUIDE_DISTRIBUE.md",
+      "bytes": 13726,
+      "sha256": "184b6f0919ad9d3e49ffb96504f2fea3bd732342f42bde0d546384377f886fc7"
+    },
+    {
+      "path": "GUIDE_NEURONAL.md",
+      "bytes": 12377,
+      "sha256": "3f441cdd23ad1b9d6514e8db82b172743951b40cc2390d229db60f595ef55f96"
+    },
+    {
+      "path": "GUIDE_RESEAU.md",
+      "bytes": 5350,
+      "sha256": "55f8b7aced3ff1b536e9a0f471361dfab33b6da0a22d5830f1e49dd28c53d5c5"
+    },
+    {
+      "path": "GUIDE_V05.md",
+      "bytes": 15195,
+      "sha256": "a78b1b91b47cee116d5d809c11044e868ffb4b3354e7fc11384c0dc65637553c"
+    },
+    {
+      "path": "GUIDE_V06.md",
+      "bytes": 6027,
+      "sha256": "15ceb343fcf9034a41c20a3f8a63607d5464cec810fb8103fec716ef9f3c2e43"
+    },
+    {
+      "path": "INSTALLER.bat",
+      "bytes": 1705,
+      "sha256": "1f29c75c249f5e3657ee8e7f4c9a21a32c0a1dd8c8dafe6eada1045992e10b27"
+    },
+    {
+      "path": "INSTALLER_DISTRIBUE.bat",
+      "bytes": 1359,
+      "sha256": "7831b8383708a8f8f4ce8032253e102acf1203074ba5b82af5a8504aee169754"
+    },
+    {
+      "path": "INSTALLER_NEURONAL.bat",
+      "bytes": 1704,
+      "sha256": "db2d1da38876cb7e8d9e08ec7cc919eb090b970a4706ef75f84264283ed4509f"
+    },
+    {
+      "path": "NOEUD_ATLAS.bat",
+      "bytes": 488,
+      "sha256": "73e51b0e0d00ead9e988e529a5e3fc3ae66380e9644d293907af5b3ca3cbbe6b"
+    },
+    {
+      "path": "NOEUD_MODELE.bat",
+      "bytes": 564,
+      "sha256": "ea9d90658722aa94e55dc1fb97f6cb99c4e850ac1692521e2fd71f27fd662de0"
+    },
+    {
+      "path": "PREPARER_NEURONAL.bat",
+      "bytes": 379,
+      "sha256": "0a329833c87e8cb9642772d9ea08ff95ab9064a293e58670cb43d6d201821bbd"
+    },
+    {
+      "path": "PREPARER_TESTS.bat",
+      "bytes": 213,
+      "sha256": "14e1a85eec6b01e11bb18c31ea9a9155022fcfc706c99af45ab8800be1cb453d"
+    },
+    {
+      "path": "README.md",
+      "bytes": 19600,
+      "sha256": "cd22aa84ae74544a794ef4a7eae034095d7d8b5a8a8358bc028b4bdd57298820"
+    },
+    {
+      "path": "TECHNOLOGIES.md",
+      "bytes": 6138,
+      "sha256": "c56992e8768f9c706fea47a09e68a0bf093fcf15298b88c0663d95ff9477b0f4"
+    },
+    {
+      "path": "TESTER.bat",
+      "bytes": 199,
+      "sha256": "492545213e202b3d750bed91a7954a8941f87ed6a9dfcf732060118c7d7cceb7"
+    },
+    {
+      "path": "VALIDATION.txt",
+      "bytes": 1913,
+      "sha256": "f2c354624450d973a52d6e5cc70ab3fef065d4f3a4be78a90c030b86a50ccdda"
+    },
+    {
+      "path": "VALIDATION_V05.txt",
+      "bytes": 2042,
+      "sha256": "55bf6d21578fdf14de1f363457f4842262eb970f14eb91454457d6dcad1a8051"
+    },
+    {
+      "path": "atlas/__init__.py",
+      "bytes": 52,
+      "sha256": "75dcc20467f5390d132847b3332f93ab378a2e944592073ca955585d85fb316f"
+    },
+    {
+      "path": "atlas/assistant.py",
+      "bytes": 9424,
+      "sha256": "88cfa25eb688e014174e0ab7c0058917de75043a91d778dd9f10dc2534758f62"
+    },
+    {
+      "path": "atlas/brain.py",
+      "bytes": 16662,
+      "sha256": "2df6ddb92e8c827ed19aa2195cf6300d752306fba03e99149bb63d7184b28054"
+    },
+    {
+      "path": "atlas/brain_config.py",
+      "bytes": 5492,
+      "sha256": "fdbd71b47a87ee4d6f5ca2e1972b384a7f3bbc19c1a5f428a807da63ff7378f4"
+    },
+    {
+      "path": "atlas/cluster.py",
+      "bytes": 5944,
+      "sha256": "b573c45cd8ede55e2ad5875b109dcfe6964318e5c04645fc37b07c027aa1d569"
+    },
+    {
+      "path": "atlas/evolution.py",
+      "bytes": 16080,
+      "sha256": "28ca3b5ac746e0140b5fea94689771c3cc989e29864b55ba719b03f26390e198"
+    },
+    {
+      "path": "atlas/experience.py",
+      "bytes": 6247,
+      "sha256": "82b31f4733a25a41a435d845c88b0663b73373d96061aa97a581998be2c7f643"
+    },
+    {
+      "path": "atlas/expert_stage.py",
+      "bytes": 3564,
+      "sha256": "8305d9b401cfa82dcd450de3c67e4f6e0fb1314a8e9bd3f4f37926fefa5fcaa9"
+    },
+    {
+      "path": "atlas/gguf.py",
+      "bytes": 5925,
+      "sha256": "417d4a234dd39e7cad527506ca611756ca82ea2263e7f9e8e5cd5151b882ce00"
+    },
+    {
+      "path": "atlas/int4.py",
+      "bytes": 2157,
+      "sha256": "33869c624c38fca445c105a06286f43227d365b13ed52d0cd149cc3d35fe6dc3"
+    },
+    {
+      "path": "atlas/learner.py",
+      "bytes": 6751,
+      "sha256": "5276ad37ecbaf7db670941036989e4437d99c885e606429fad3bf70ae29e805d"
+    },
+    {
+      "path": "atlas/limits.py",
+      "bytes": 2965,
+      "sha256": "db0d26d7f5889f858ab24b5ed5d5ca9d6ac986102103c19690807342590bc1cc"
+    },
+    {
+      "path": "atlas/local_backend.py",
+      "bytes": 3030,
+      "sha256": "b1ec1601fa9aab6b0fea5284ad4d5e49898f4f635d9cb95cc8937c211c51fd7d"
+    },
+    {
+      "path": "atlas/managed.py",
+      "bytes": 11091,
+      "sha256": "60af4c0ea7fc40cb4cead14f77f09697ab203bcbeeb391ab520d26cfc122e012"
+    },
+    {
+      "path": "atlas/memory.py",
+      "bytes": 11060,
+      "sha256": "016e39331245fe3e8f0a084748befe23d802903b3094acdbc72913303e477277"
+    },
+    {
+      "path": "atlas/mobile.py",
+      "bytes": 3595,
+      "sha256": "e3f93bcfc199c6dada0a2d6bd82fb6e28583ed6e5436a55ff27601118d76daef"
+    },
+    {
+      "path": "atlas/model_catalog.py",
+      "bytes": 7010,
+      "sha256": "5f15c5bd0c9f53fdc379929f4ff0f64402662926fdaba33c4a85faea872e8fec"
+    },
+    {
+      "path": "atlas/native.py",
+      "bytes": 12156,
+      "sha256": "1280696d80ec72368af242b38b81f7e0f0f8100af414c7de1cfe081ab5608b50"
+    },
+    {
+      "path": "atlas/neural_runtime.py",
+      "bytes": 14909,
+      "sha256": "e9f4ad4db216358fa3f6c2f5d7837993ecb87f8d9c5eb99425b02ead6222b928"
+    },
+    {
+      "path": "atlas/ollama.py",
+      "bytes": 9004,
+      "sha256": "4dd8939953816c3542b3950d1fb549e978d69a68a3950cb84ce2b006957c4416"
+    },
+    {
+      "path": "atlas/pipeline.py",
+      "bytes": 27866,
+      "sha256": "4e5b79e48ddb06eaf38540805eb21c7836a1a54c0efe9cd4725a4e68a7f6aec4"
+    },
+    {
+      "path": "atlas/pipeline_bridge.py",
+      "bytes": 4969,
+      "sha256": "9dc0b037e349fee9ee84f485c1aeb14bf4724cc6b4abf3ccfee94ee0b8af75d7"
+    },
+    {
+      "path": "atlas/pipeline_plan.py",
+      "bytes": 9332,
+      "sha256": "9c82a8c146d64fd5c944ad024796c88aa409ec81b3eda0072160d19a6e9e0f74"
+    },
+    {
+      "path": "atlas/pipeline_stage.py",
+      "bytes": 10974,
+      "sha256": "7a2452b6b9e6ed2e6614748725f5be8c1db78a41c0901aa04551efc84665c638"
+    },
+    {
+      "path": "atlas/resources.py",
+      "bytes": 6016,
+      "sha256": "7bd59178024f80af737af2393601f483ac5bead475bfa33983d96d715c0e3990"
+    },
+    {
+      "path": "atlas/rig.py",
+      "bytes": 15634,
+      "sha256": "a69ed0af46541ca60502f7461ecf71b2b98cebaa2f9b2c2f78de5870b3c209bd"
+    },
+    {
+      "path": "atlas/rpc_worker.py",
+      "bytes": 4683,
+      "sha256": "1ac06928c7360db07bb2482f86a3306bccd4bcd9564d1c20a3befa64bee25738"
+    },
+    {
+      "path": "atlas/sandbox.py",
+      "bytes": 11725,
+      "sha256": "cdbacf0c9dc5486543d787c595225eb817c9b84257566a8493fd6170fb87eefb"
+    },
+    {
+      "path": "atlas/server.py",
+      "bytes": 17166,
+      "sha256": "a16b40c55c3a5bae5c71b066fc8a96d3c69a08d21964f6c76428237776447d12"
+    },
+    {
+      "path": "atlas/static/app.js",
+      "bytes": 51341,
+      "sha256": "9f879813cef76158888e603914d264ecdcaa2a4b2f296ec8488e36ae915ff24b"
+    },
+    {
+      "path": "atlas/static/index.html",
+      "bytes": 32454,
+      "sha256": "4d62cbdf4aeac24514f00deb9a908aed38fcdec870934151d042e8a98a4c748e"
+    },
+    {
+      "path": "atlas/static/style.css",
+      "bytes": 14898,
+      "sha256": "1beb8d35da02ba59e0c09651c4e1c385ff34029f5127bfe1a8cba55f48e2d761"
+    },
+    {
+      "path": "atlas/studio.py",
+      "bytes": 15186,
+      "sha256": "d84ce08bade1dd166749cb514d79e4687ccd19f06c5881b007fe32fa11fbf565"
+    },
+    {
+      "path": "atlas/vault.py",
+      "bytes": 10206,
+      "sha256": "4c996d2375520885761120b438bc080b0d7ec8253afd8e47c70d190058f6f547"
+    },
+    {
+      "path": "atlas/web.py",
+      "bytes": 9486,
+      "sha256": "7467549afa92ef0a627e2ed2b28410c1c3ee5b582a3cbf9f01d0392ae6af9901"
+    },
+    {
+      "path": "atlas/worker.py",
+      "bytes": 9165,
+      "sha256": "c77835940b83721e50aff175adac3c7d2b6b435ce7a8e8689695e402193099af"
+    },
+    {
+      "path": "lancer.py",
+      "bytes": 69,
+      "sha256": "507d3a9762bcc1056beab99c4c4e3b769fd485dd5a455909387966ef7a330e7e"
+    },
+    {
+      "path": "requirements-neural.txt",
+      "bytes": 193,
+      "sha256": "a0bffce18148d6dfb8ae7eab38894cd21e86fa6c5e8f5628efc37b4109e680bf"
+    },
+    {
+      "path": "requirements-pipeline.txt",
+      "bytes": 171,
+      "sha256": "88b1a3f5958a0f8590e53cddc62e2dd12ef713625fed5e96b8f420deb653af22"
+    },
+    {
+      "path": "requirements.txt",
+      "bytes": 168,
+      "sha256": "67c97e792aacd581f9aaaa08193cea59e9928ff58605c62bf1589d4dc1ec6e3c"
+    },
+    {
+      "path": "tests/test_core.py",
+      "bytes": 6494,
+      "sha256": "de31a69aab8851a469ad4861f0cbe3b67fec5d62867a871b40954d92d79db28c"
+    },
+    {
+      "path": "tests/test_http.py",
+      "bytes": 3331,
+      "sha256": "f3d1935638d7e811a03a01e99f05501b67080f6e3d4f45e97d303cc0a0edcceb"
+    },
+    {
+      "path": "tests/test_moe.py",
+      "bytes": 9329,
+      "sha256": "e7cc9b7bbd1776c888689e804894c30bb30f77ec16665c22954fdde65ce8bc10"
+    },
+    {
+      "path": "tests/test_pipeline.py",
+      "bytes": 7095,
+      "sha256": "aefa4e562883db35b26bc996a5021e20f1f0e791f1e43914ad361e0a868f91bf"
+    },
+    {
+      "path": "tests/test_pipeline_neural.py",
+      "bytes": 5871,
+      "sha256": "86042d7653f1b37170dc9fd8e13d619eab63e2841e65685559132a4be2e131cf"
+    },
+    {
+      "path": "tests/test_ultimate.py",
+      "bytes": 11784,
+      "sha256": "d5dbd2d3a5f2e41fdf14f018327477898114231f2d023a3f1c5b09e5889ce391"
+    },
+    {
+      "path": "tests/test_v05.py",
+      "bytes": 7892,
+      "sha256": "04e8a6efe203b30bc8deea4cf81298ed0781cd7eea4eab59bbabf76ed09b1128"
+    },
+    {
+      "path": "tests/test_v06.py",
+      "bytes": 5487,
+      "sha256": "821f8b6cd69b93edbd41acfb788efe747e4a214c25f86d188f520f51b6dd9b39"
+    }
+  ]
+}

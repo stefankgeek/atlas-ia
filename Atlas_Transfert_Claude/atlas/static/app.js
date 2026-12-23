@@ -1,0 +1,2901 @@
+"use strict";
+const $=id=>document.getElementById(id);
+const token=document.querySelector('meta[name="atlas-token"]').content;
+const state={chat:null,chats:[],messages:[],notes:[],busy:false,status:null,editing:null,catalogSet:false};
+async function api(path,body){
+  const init={headers:{"X-Local-Token":token}};
+  if(body!==undefined){init.method="POST";init.headers["Content-Type"]="application/json";init.body=JSON.stringify(body)}
+  const response=await fetch(path,init);
+  const data=await response.json();
+  if(!response.ok)throw Error(data.error||"Requête impossible");
+  return data;
+}
+function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n}
+function showNotice(text){$("warning").textContent=text||"";$("warning").classList.toggle("hidden",!text)}
+function popError(error){showNotice(error.message||String(error))}
+function button(label,fn,cls){const b=el("button",cls,label);b.addEventListener("click",fn);return b}
+// Icône SVG du jeu intégré à index.html (symboles #i-<nom>, Lucide, licence ISC).
+function icon(name,cls){const NS="http://www.w3.org/2000/svg";const s=document.createElementNS(NS,"svg");s.setAttribute("class","ico"+(cls?" "+cls:""));s.setAttribute("aria-hidden","true");const u=document.createElementNS(NS,"use");u.setAttribute("href","#i-"+name);s.append(u);return s}
+function iconButton(name,label,fn,cls){const b=button(label,fn,cls);b.prepend(icon(name));return b}
+function dialogError(error){alert(error.message||String(error))}
+function safeURL(s){try{const u=new URL(s);return (u.protocol==="https:"||u.protocol==="http:")?u.href:null}catch{return null}}
+function saveFile(filename,content){
+  const b=new Blob([content],{type:"text/plain;charset=utf-8"});
+  const link=el("a");link.href=URL.createObjectURL(b);link.download=filename;
+  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+}
+async function copyText(content,btn){try{await navigator.clipboard.writeText(content);const before=btn.textContent;btn.textContent="Copié ✓";setTimeout(()=>btn.textContent=before,1400)}catch(e){dialogError(e)}}
+function codeExtension(language){
+  const ext={python:"py",py:"py",javascript:"js",js:"js",typescript:"ts",ts:"ts",powershell:"ps1",bash:"sh",sh:"sh",html:"html",css:"css",cpp:"cpp","c++":"cpp",c:"c",csharp:"cs","c#":"cs",java:"java",kotlin:"kt",rust:"rs",go:"go",sql:"sql",json:"json",yaml:"yaml",xml:"xml",lua:"lua",ruby:"rb",php:"php",swift:"swift",r:"r",dart:"dart",vhdl:"vhd",verilog:"v",assembly:"asm",arduino:"ino",matlab:"m",dockerfile:"Dockerfile",toml:"toml","objective-c":"m",fortran:"f90",cobol:"cob"};
+  return ext[language.toLowerCase()]||"txt";
+}
+function b64ToBlob(b64){const bin=atob(b64);const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return new Blob([bytes])}
+function downloadBlob(name,blob){const link=el("a");link.href=URL.createObjectURL(blob);link.download=name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),1000)}
+function fileBlock(name,content){
+  // Bloc ```fichier:nom.ext``` écrit par le modèle : Atlas fabrique le vrai fichier (docx, xlsx, pptx, texte).
+  const wrap=el("div","code-block file-block");const bar=el("div","code-bar");bar.append(el("span","","📄 "+name));
+  const dl=button("Télécharger",async()=>{try{const r=await api("/api/files/create",{name,content,project:currentProject()});downloadBlob(r.name,b64ToBlob(r.data))}catch(e){dialogError(e)}});
+  const sv=button("Enregistrer dans Mes fichiers",async()=>{try{const r=await api("/api/files/create",{name,content,save:true,project:currentProject()});sv.textContent="Enregistré ✓";showNotice("Fichier enregistré : "+r.path+(r.previous?" (ancienne version gardée dans "+r.previous+")":""))}catch(e){dialogError(e)}});
+  const c=button("Copier",()=>copyText(content,c));
+  bar.append(dl,sv,c);const kind=artifactKind("fichier:"+name);
+  if(kind){const pv=iconButton("eye","Aperçu",()=>openArtifact({kind,content,title:name}));pv.title="Afficher dans le panneau d'aperçu";bar.prepend(pv)}
+  wrap.append(bar,el("pre","",content));return wrap;
+}
+function codeBlock(lang,code){
+  const f=String(lang||"").match(/^(?:fichier|file):(.+)$/i);if(f)return fileBlock(f[1].trim(),code);
+  if(/^(chart|graphique)$/i.test(String(lang||"").trim()))return chartBlock(code);
+  const wrap=el("div","code-block");const bar=el("div","code-bar");
+  bar.append(el("span","",lang||"Code"));
+  const c=button("Copier",()=>copyText(code,c));
+  const d=button("Enregistrer",()=>{const name=prompt("Nom du fichier à télécharger :",codeExtension(lang)==="Dockerfile"?"Dockerfile":"programme."+codeExtension(lang));if(name)saveFile(name.replace(/[<>:"/\\|?*\x00-\x1f]/g,"_"),code)});
+  bar.append(c,d);const pre=el("pre","",code);wrap.append(bar,pre);
+  const kind=artifactKind(lang);
+  if(kind){const pv=iconButton("eye","Aperçu",()=>openArtifact({kind,content:code,title:artifactTitle(kind,code)}));pv.title="Afficher dans le panneau d'aperçu";bar.prepend(pv)}
+  const runtime=RUN_ALIASES[String(lang||"").toLowerCase()]||String(lang||"").toLowerCase();
+  if(RUNNABLE.has(runtime)){
+    const out=el("pre","run-output hidden");
+    const r=iconButton("play","Exécuter",()=>runCode(runtime,code,out,r));r.title="Exécuter dans le bac à sable (sans Internet, sans accès à tes fichiers)";
+    const st=iconButton("flask-conical","Studio",()=>toStudio(runtime,code));st.title="Créer les tests et corriger automatiquement dans le Studio autonome";
+    bar.append(r,st);wrap.append(out);
+  }
+  return wrap;
+}
+const RUNNABLE=new Set(["python","javascript","typescript","c","cpp","rust","go","java","ruby","php","bash","perl","julia","r","elixir","dart","swift","haskell"]);
+const RUN_ALIASES={py:"python",python3:"python",js:"javascript",node:"javascript",ts:"typescript","c++":"cpp",cc:"cpp",rs:"rust",golang:"go",rb:"ruby",sh:"bash",shell:"bash",pl:"perl",jl:"julia",ex:"elixir",exs:"elixir",hs:"haskell"};
+async function runCode(runtime,code,out,btn){
+  out.classList.remove("hidden");out.className="run-output";out.textContent="Exécution dans le bac à sable…";btn.disabled=true;
+  try{
+    const r=await api("/api/run",{language:runtime,code});
+    out.classList.add(r.ok?"ok":"fail");
+    out.textContent=(r.ok?"✓ Terminé":"✗ Échec"+(r.reason?" ("+r.reason+")":"")+(r.exit_code!=null?" · code "+r.exit_code:""))+" · "+r.seconds+" s · "+r.image+"\n\n"+(r.log||"(aucune sortie)");
+  }catch(e){
+    out.classList.add("fail");out.textContent=e.message;
+    if(/absente/.test(e.message)){out.append("\n");out.append(button("Télécharger l'environnement "+runtime,async()=>{out.textContent="Téléchargement de l'image Docker (quelques minutes)…";try{await api("/api/run/prepare",{language:runtime});out.textContent="Environnement prêt : clique de nouveau sur Exécuter."}catch(x){out.textContent=x.message}},"secondary"))}
+    else if(/Docker/.test(e.message)){out.append("\n");out.append(button("Vérifier & réparer",()=>$("diag-open").click(),"secondary"))}
+  }finally{btn.disabled=false}
+}
+function toStudio(runtime,code){
+  const lastUser=[...state.messages].reverse().find(m=>m.role==="user");
+  $("studio-open").click();
+  const pick=(n)=>{const sel=$("studio-runtime");if([...sel.options].some(o=>o.value===runtime)){sel.value=runtime;sel.dispatchEvent(new Event("change"))}else if(n>0)setTimeout(()=>pick(n-1),300)};pick(10);
+  $("studio-spec").value=(("Programme demandé : "+(lastUser?lastUser.content:"")).slice(0,2500)+"\n\nPoint de départ proposé dans le chat :\n"+code).slice(0,5000);
+  $("studio-spec").focus();
+}
+// --- Graphiques (v0.9.6) : bloc ```chart (JSON) dessiné en SVG par Atlas, sans bibliothèque ni script du modèle. ---
+const CHART_COLORS=["#176c60","#e07a3f","#3d7bd9","#c9a227","#8e5cc5","#d0516b","#4a9e8c","#6b7a80"];
+function niceTicks(min,max,n=5){
+  if(min===max){max=min+1;min=Math.min(0,min)}
+  const span=max-min,step0=span/n,mag=Math.pow(10,Math.floor(Math.log10(step0))),f=step0/mag;
+  const step=(f<1.5?1:f<3?2:f<7?5:10)*mag;const lo=Math.floor(min/step)*step,hi=Math.ceil(max/step)*step;const out=[];
+  for(let v=lo;v<=hi+step/2;v+=step)out.push(Math.round(v/step)*step);return out;
+}
+function fmtNum(v){return Math.abs(v)>=1e6?(v/1e6).toLocaleString("fr-FR",{maximumFractionDigits:1})+" M":Math.abs(v)>=1e4?(v/1e3).toLocaleString("fr-FR",{maximumFractionDigits:1})+" k":v.toLocaleString("fr-FR",{maximumFractionDigits:2})}
+function svgEl(tag,attrs,text){const n=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const[k,v]of Object.entries(attrs||{}))n.setAttribute(k,String(v));if(text!==undefined)n.textContent=text;return n}
+function chartSpec(code){
+  const s=JSON.parse(code);if(!s||typeof s!=="object")throw Error("objet JSON attendu");
+  const type=String(s.type||"bar").toLowerCase();if(!["bar","line","pie"].includes(type))throw Error("type bar, line ou pie");
+  const labels=(Array.isArray(s.labels)?s.labels:[]).slice(0,200).map(x=>String(x).slice(0,40));
+  let series=Array.isArray(s.series)?s.series:Array.isArray(s.data)?[{name:s.title||"",data:s.data}]:[];
+  series=series.slice(0,8).map((x,i)=>({name:String(x.name??("Série "+(i+1))).slice(0,40),data:(Array.isArray(x.data)?x.data:[]).slice(0,200).map(v=>{const n=Number(v);return Number.isFinite(n)?n:0})}));
+  if(!labels.length||!series.length||!series.some(x=>x.data.length))throw Error("labels et series[].data obligatoires");
+  return {type,title:String(s.title||"").slice(0,120),x:String(s.x||"").slice(0,60),y:String(s.y||"").slice(0,60),labels,series};
+}
+function drawChart(spec){
+  const W=680,H=380,svg=svgEl("svg",{viewBox:`0 0 ${W} ${H}`,class:"chart-svg",role:"img","aria-label":spec.title||"Graphique",xmlns:"http://www.w3.org/2000/svg","font-family":"Segoe UI, Arial, sans-serif"});
+  svg.append(svgEl("rect",{x:0,y:0,width:W,height:H,fill:"#ffffff"}));
+  if(spec.title)svg.append(svgEl("text",{x:W/2,y:24,"text-anchor":"middle","font-size":15,"font-weight":600,fill:"#14272c"},spec.title));
+  const legend=spec.type==="pie"?spec.labels:spec.series.map(x=>x.name);
+  if(spec.type==="pie"){
+    const vals=spec.labels.map((_,i)=>Math.max(0,spec.series[0].data[i]||0));const tot=vals.reduce((a,b)=>a+b,0)||1;
+    const cx=230,cy=H/2+12,r=140;let a=-Math.PI/2;
+    vals.forEach((v,i)=>{
+      const b=a+v/tot*2*Math.PI;const large=b-a>Math.PI?1:0;const c=CHART_COLORS[i%CHART_COLORS.length];
+      const path=v>=tot?svgEl("circle",{cx,cy,r,fill:c}):svgEl("path",{d:`M${cx},${cy} L${cx+r*Math.cos(a)},${cy+r*Math.sin(a)} A${r},${r} 0 ${large} 1 ${cx+r*Math.cos(b)},${cy+r*Math.sin(b)} Z`,fill:c,stroke:"#fff","stroke-width":1.5});
+      path.append(svgEl("title",{},spec.labels[i]+" : "+fmtNum(v)+" ("+(v/tot*100).toLocaleString("fr-FR",{maximumFractionDigits:1})+" %)"));svg.append(path);
+      if(v/tot>0.05){const m=(a+b)/2;svg.append(svgEl("text",{x:cx+r*0.62*Math.cos(m),y:cy+r*0.62*Math.sin(m)+4,"text-anchor":"middle","font-size":12,fill:"#fff","font-weight":600},Math.round(v/tot*100)+" %"))}
+      a=b;
+    });
+    legend.slice(0,14).forEach((l,i)=>{const y=70+i*22;svg.append(svgEl("rect",{x:420,y:y-10,width:12,height:12,rx:2,fill:CHART_COLORS[i%CHART_COLORS.length]}),svgEl("text",{x:440,y,"font-size":12.5,fill:"#14272c"},l+" — "+fmtNum(vals[i]||0)))});
+    return svg;
+  }
+  const L=70,R=20,T=spec.title?48:24,B=spec.labels.length>8?86:62,pw=W-L-R,ph=H-T-B;
+  const all=spec.series.flatMap(x=>x.data);const ticks=niceTicks(Math.min(0,...all),Math.max(0,...all));
+  const y0=ticks[0],y1=ticks[ticks.length-1],Y=v=>T+ph-(v-y0)/(y1-y0||1)*ph;
+  for(const t of ticks){svg.append(svgEl("line",{x1:L,x2:W-R,y1:Y(t),y2:Y(t),stroke:t===0?"#9fb1b4":"#e5ecee","stroke-width":1}),svgEl("text",{x:L-8,y:Y(t)+4,"text-anchor":"end","font-size":11,fill:"#65777d"},fmtNum(t)))}
+  const n=spec.labels.length,band=pw/n;
+  spec.labels.forEach((l,i)=>{const x=L+band*i+band/2;const t=svgEl("text",{x,y:T+ph+16,"text-anchor":n>8?"end":"middle","font-size":11,fill:"#65777d",transform:n>8?`rotate(-35 ${x} ${T+ph+16})`:""},l.length>16?l.slice(0,15)+"…":l);svg.append(t)});
+  if(spec.type==="bar"){
+    const k=spec.series.length,bw=Math.max(2,Math.min(46,band*0.78/k));
+    spec.series.forEach((s,j)=>s.data.slice(0,n).forEach((v,i)=>{
+      const x=L+band*i+band/2-bw*k/2+bw*j,top=Y(Math.max(0,v)),h=Math.abs(Y(v)-Y(0));
+      const r=svgEl("rect",{x,y:top,width:bw-1,height:Math.max(0.5,h),rx:2,fill:CHART_COLORS[j%CHART_COLORS.length]});r.append(svgEl("title",{},(s.name?s.name+" · ":"")+spec.labels[i]+" : "+fmtNum(v)));svg.append(r);
+    }));
+  }else{
+    spec.series.forEach((s,j)=>{
+      const c=CHART_COLORS[j%CHART_COLORS.length];const pts=s.data.slice(0,n).map((v,i)=>[L+band*i+band/2,Y(v),v,i]);
+      svg.append(svgEl("polyline",{points:pts.map(p=>p[0]+","+p[1]).join(" "),fill:"none",stroke:c,"stroke-width":2.4,"stroke-linejoin":"round"}));
+      for(const p of pts){const d=svgEl("circle",{cx:p[0],cy:p[1],r:3.5,fill:c});d.append(svgEl("title",{},(s.name?s.name+" · ":"")+spec.labels[p[3]]+" : "+fmtNum(p[2])));svg.append(d)}
+    });
+  }
+  if(spec.y)svg.append(svgEl("text",{x:16,y:T+ph/2,"text-anchor":"middle","font-size":11.5,fill:"#65777d",transform:`rotate(-90 16 ${T+ph/2})`},spec.y));
+  if(spec.x)svg.append(svgEl("text",{x:L+pw/2,y:H-8,"text-anchor":"middle","font-size":11.5,fill:"#65777d"},spec.x));
+  if(spec.series.length>1)legend.forEach((l,i)=>{const x=L+i*Math.min(150,pw/legend.length);svg.append(svgEl("rect",{x,y:(spec.title?34:8),width:10,height:10,rx:2,fill:CHART_COLORS[i%CHART_COLORS.length]}),svgEl("text",{x:x+15,y:(spec.title?43:17),"font-size":11.5,fill:"#14272c"},l))});
+  return svg;
+}
+function chartBlock(code){
+  const wrap=el("div","chart-block");
+  try{
+    const spec=chartSpec(code);const svg=drawChart(spec);
+    const bar=el("div","chart-bar");
+    const dl=button("Télécharger (SVG)",()=>downloadBlob((spec.title||"graphique").replace(/[<>:"/\\|?*\x00-\x1f]/g,"_")+".svg",new Blob([new XMLSerializer().serializeToString(svg)],{type:"image/svg+xml"})),"quiet");
+    const data=button("Données",()=>{pre.classList.toggle("hidden")},"quiet");const pre=el("pre","chart-data hidden",code);
+    bar.append(data,dl);wrap.append(svg,bar,pre);
+  }catch(e){wrap.append(el("p","meta","Graphique illisible ("+e.message+") :"),el("pre","chart-data",code))}
+  return wrap;
+}
+
+// --- Artefacts (v0.9.1) : aperçu HTML / SVG / Mermaid dans un panneau isolé (iframe sandbox). ---
+function artifactKind(lang){
+  const l=String(lang||"").trim().toLowerCase();const f=l.match(/^(?:fichier|file):.*\.([a-z0-9]+)$/);const ext=f?f[1]:l;
+  if(["html","htm","xhtml"].includes(ext))return "html";
+  if(ext==="svg")return "svg";
+  if(["mermaid","mmd"].includes(ext))return "mermaid";
+  return null;
+}
+function artifactTitle(kind,code){
+  const t=kind==="html"?(code.match(/<title[^>]*>([^<]{1,80})<\/title>/i)||[])[1]:kind==="svg"?"Dessin SVG":({graph:"Organigramme",flowchart:"Organigramme",sequencediagram:"Diagramme de séquence",gantt:"Diagramme de Gantt",classdiagram:"Diagramme de classes",statediagram:"Diagramme d'états","statediagram-v2":"Diagramme d'états",erdiagram:"Schéma de base de données",pie:"Camembert",mindmap:"Carte mentale",timeline:"Frise chronologique",journey:"Parcours utilisateur"}[(code.trim().split(/\s/)[0]||"").toLowerCase()]||"Schéma");
+  return (t||"Page HTML").trim();
+}
+function artifactsOfChat(){
+  const out=[];
+  state.messages.forEach((m,mi)=>{
+    if(m.role!=="assistant")return;
+    const lines=String(m.content).split("\n");let code=null,lang="";
+    for(const line of lines){
+      const f=line.match(/^\s*(```+|~~~+)(.*)$/);
+      if(f){if(code===null){code=[];const h=f[2].trim();lang=/^(fichier|file):/i.test(h)?h:h.split(/\s/)[0]}else{const kind=artifactKind(lang);const content=code.join("\n");if(kind&&content.trim()){const t=/^(fichier|file):/i.test(lang)?lang.replace(/^(fichier|file):/i,"").trim():artifactTitle(kind,content);out.push({kind,content,title:t,message:mi})}code=null}continue}
+      if(code!==null)code.push(line);
+    }
+  });
+  return out;
+}
+const art={items:[],current:null,code:false};
+function renderArtifactVersions(){
+  const sel=$("artifact-version");sel.replaceChildren();
+  art.items=artifactsOfChat();
+  if(art.current&&!art.items.some(x=>x.content===art.current.content))art.items.push(art.current);
+  const counts={};
+  art.items.forEach((a,i)=>{counts[a.title]=(counts[a.title]||0)+1;const o=new Option(a.title+(counts[a.title]>1?" · version "+counts[a.title]:""),String(i));sel.append(o)});
+  const idx=art.items.findIndex(x=>x===art.current||x.content===art.current?.content);
+  if(idx>=0)sel.value=String(idx);
+  sel.disabled=art.items.length<2;
+}
+async function showArtifact(){
+  const a=art.current;if(!a)return;
+  $("artifact-code").textContent=a.content;
+  $("artifact-code").classList.toggle("hidden",!art.code);$("artifact-frame").classList.toggle("hidden",art.code);
+  $("artifact-tab-code").classList.toggle("active",art.code);$("artifact-tab-preview").classList.toggle("active",!art.code);
+  if(!art.code){
+    try{const r=await api("/api/artifacts",{kind:a.kind,content:a.content,title:a.title});if(art.current===a)$("artifact-frame").src=r.url}
+    catch(e){$("artifact-frame").removeAttribute("src");art.code=true;showArtifact();popError(e)}
+  }
+}
+function openArtifact(a){
+  art.current=a;art.code=false;
+  $("artifact-panel").classList.remove("hidden");document.querySelector(".shell").classList.add("with-artifact");
+  renderArtifactVersions();showArtifact();
+}
+function closeArtifact(){
+  $("artifact-panel").classList.add("hidden");$("artifact-panel").classList.remove("wide");
+  document.querySelector(".shell").classList.remove("with-artifact","artifact-wide");$("artifact-frame").removeAttribute("src");art.current=null;
+}
+function latestArtifactOf(msg){const all=artifactsOfChat();const i=state.messages.indexOf(msg);const mine=all.filter(a=>a.message===i);return mine[mine.length-1]||null}
+$("artifact-close").addEventListener("click",closeArtifact);
+$("artifact-tab-preview").addEventListener("click",()=>{art.code=false;showArtifact()});
+$("artifact-tab-code").addEventListener("click",()=>{art.code=true;showArtifact()});
+$("artifact-reload").addEventListener("click",()=>{art.code=false;showArtifact()});
+$("artifact-wide").addEventListener("click",()=>{document.querySelector(".shell").classList.toggle("artifact-wide")});
+$("artifact-version").addEventListener("change",()=>{const a=art.items[Number($("artifact-version").value)];if(a){art.current=a;showArtifact()}});
+$("artifact-copy").addEventListener("click",()=>{if(art.current)copyText(art.current.content,$("artifact-copy"))});
+$("artifact-download").addEventListener("click",()=>{
+  const a=art.current;if(!a)return;const ext={html:"html",svg:"svg",mermaid:"mmd"}[a.kind];
+  let name=/\.[a-z0-9]+$/i.test(a.title)?a.title:a.title+"."+ext;name=name.replace(/[<>:"/\\|?*\x00-\x1f]/g,"_");
+  downloadBlob(name,new Blob([a.content],{type:a.kind==="svg"?"image/svg+xml":"text/plain;charset=utf-8"}));
+});
+
+// --- Markdown sûr (v0.9) : construit le DOM élément par élément, aucun HTML du modèle n'est interprété. ---
+const INLINE_RE=/(`+)([\s\S]*?[^`])\1(?!`)|\\\((.+?)\\\)|\$(?![\s$])([^$\n]+?)(?<!\s)\$(?![\w$])|\*\*(?!\s)(.+?)(?<!\s)\*\*|__(?!\s)(.+?)(?<!\s)__|~~(.+?)~~|\*(?![\s*])(.+?)(?<![\s*])\*|(?<![\w\\])_(?![\s_])(.+?)(?<![\s_])_(?!\w)|\[([^\]\n]+)\]\(([^)\s]+)\)|(https?:\/\/[^\s<>()]+[^\s<>().,;:!?'"»])/g;
+function mathNode(tex,display){
+  const n=el(display?"div":"span",display?"math-block":"math-inline");
+  if(window.katex){try{window.katex.render(tex,n,{displayMode:display,throwOnError:false,trust:false,strict:"ignore",maxSize:20,maxExpand:500,output:"htmlAndMathml"});return n}catch{}}
+  n.textContent=display?tex:"$"+tex+"$";n.classList.add("math-raw");return n;
+}
+function inline(parent,text){
+  // Expression propre à chaque appel : les appels imbriqués (gras dans un lien…) ne partagent pas lastIndex.
+  const re=new RegExp(INLINE_RE.source,"g");let last=0,m;
+  while((m=re.exec(text))){
+    if(m.index>last)parent.append(document.createTextNode(text.slice(last,m.index)));
+    if(m[1]){const t=m[2].replace(/^ (.*) $/,"$1");const c=el("code","inline",t);const sw=colorSwatch(t);if(sw){c.classList.add("color");c.prepend(sw)}parent.append(c)}
+    else if(m[3]!==undefined)parent.append(mathNode(m[3],false));
+    else if(m[4]!==undefined)parent.append(mathNode(m[4],false));
+    else if(m[5]!==undefined||m[6]!==undefined){const s=el("strong");inline(s,m[5]??m[6]);parent.append(s)}
+    else if(m[7]!==undefined){const s=el("del");inline(s,m[7]);parent.append(s)}
+    else if(m[8]!==undefined||m[9]!==undefined){const s=el("em");inline(s,m[8]??m[9]);parent.append(s)}
+    else if(m[10]!==undefined){const url=safeURL(m[11]);if(url){const a=el("a");a.href=url;a.target="_blank";a.rel="noopener noreferrer";inline(a,m[10]);parent.append(a)}else parent.append(document.createTextNode(m[0]))}
+    else if(m[12]){const url=safeURL(m[12]);if(url){const a=el("a","",m[12]);a.href=url;a.target="_blank";a.rel="noopener noreferrer";parent.append(a)}else parent.append(document.createTextNode(m[12]))}
+    last=re.lastIndex;
+  }
+  if(last<text.length)parent.append(document.createTextNode(text.slice(last)));
+}
+// v0.10.1 : pastille pour un code couleur hexadécimal (#RGB, #RGBA, #RRGGBB, #RRGGBBAA). La valeur est validée avant usage.
+const HEX_COLOR=/^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
+function colorSwatch(text){const t=String(text).trim();if(!HEX_COLOR.test(t))return null;const s=el("span","swatch");s.style.backgroundColor=t;s.setAttribute("aria-hidden","true");return s}
+// v0.10.1 : une cellule courte sans espace (nombre, code, « 10-20% ») ne se coupe jamais ; le tableau défile à la place.
+function fitCell(cell,text){const t=String(text??"").trim();if(t&&t.length<=32&&!/\s/.test(t))cell.classList.add("nw");if(!cell.querySelector(".swatch")){const sw=colorSwatch(t);if(sw){cell.prepend(sw);cell.classList.add("has-swatch")}}}
+const LIST_RE=/^(\s*)([-*+]|\d{1,9}[.)])\s+(.*)$/;
+const TABLE_SEP=/^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/;
+function tableCells(line){let s=line.trim();if(s.startsWith("|"))s=s.slice(1);if(s.endsWith("|")&&!s.endsWith("\\|"))s=s.slice(0,-1);return s.split(/(?<!\\)\|/).map(c=>c.trim().replace(/\\\|/g,"|"))}
+function renderList(parent,items){
+  // items : [{indent, ordered, start, text}] ; imbrication selon l'indentation.
+  const root={el:null,indent:-1,children:parent};const stack=[];
+  for(const it of items){
+    while(stack.length&&it.indent<stack[stack.length-1].indent)stack.pop();
+    let top=stack[stack.length-1];
+    if(!top||it.indent>top.indent){
+      const list=el(it.ordered?"ol":"ul");if(it.ordered&&it.start!==1)list.start=it.start;
+      (top?top.lastLi:parent).append(list);top={list,indent:it.indent,lastLi:null};stack.push(top);
+    }
+    const li=el("li");const task=it.text.match(/^\[([ xX])\]\s+(.*)$/);
+    if(task){li.className="task";li.append(el("span","task-box",task[1]===" "?"☐":"☑"),document.createTextNode(" "));inline(li,task[2])}else inline(li,it.text);
+    top.list.append(li);top.lastLi=li;
+  }
+}
+function renderText(parent,text){
+  const lines=String(text).replace(/\r\n?/g,"\n").split("\n");let i=0;
+  const isBlank=l=>!l.trim();
+  while(i<lines.length){
+    const line=lines[i];
+    const fence=line.match(/^\s*(```+|~~~+)(.*)$/);
+    if(fence){
+      const h=fence[2].trim();const lang=/^(fichier|file):/i.test(h)?h:h.split(/\s/)[0];const code=[];i++;
+      while(i<lines.length&&!lines[i].trim().startsWith(fence[1]))code.push(lines[i++]);
+      i++;parent.append(codeBlock(lang,code.join("\n")));continue;
+    }
+    const mOpen=line.trim().match(/^(\$\$|\\\[)(.*)$/);
+    if(mOpen){
+      const close=mOpen[1]==="$$"?"$$":"\\]";let body=mOpen[2];
+      if(body.trim().endsWith(close)&&body.trim().length>=close.length){parent.append(mathNode(body.trim().slice(0,-close.length),true));i++;continue}
+      const buf=[body];let j=i+1;
+      while(j<lines.length&&!lines[j].trim().endsWith(close)&&j-i<200)buf.push(lines[j++]);
+      if(j<lines.length&&lines[j].trim().endsWith(close)){buf.push(lines[j].trim().slice(0,-close.length));parent.append(mathNode(buf.join("\n").trim(),true));i=j+1;continue}
+    }
+    if(isBlank(line)){i++;continue}
+    const h=line.match(/^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$/);
+    if(h){const n=el(["h2","h3","h4","h4","h5","h5"][h[1].length-1]);inline(n,h[2]);parent.append(n);i++;continue}
+    if(/^\s{0,3}([-*_])(\s*\1){2,}\s*$/.test(line)){parent.append(el("hr"));i++;continue}
+    if(/^\s{0,3}>/.test(line)){
+      const buf=[];while(i<lines.length&&/^\s{0,3}>/.test(lines[i]))buf.push(lines[i++].replace(/^\s{0,3}>\s?/,""));
+      const q=el("blockquote");renderText(q,buf.join("\n"));parent.append(q);continue;
+    }
+    if(line.includes("|")&&i+1<lines.length&&TABLE_SEP.test(lines[i+1])&&lines[i+1].includes("-")){
+      const head=tableCells(line);const aligns=tableCells(lines[i+1]).map(c=>c.startsWith(":")&&c.endsWith(":")?"center":c.endsWith(":")?"right":"");
+      i+=2;const wrap=el("div","table-wrap");const t=el("table");const th=el("thead");const tr=el("tr");
+      head.forEach((c,k)=>{const cell=el("th");if(aligns[k])cell.style.textAlign=aligns[k];inline(cell,c);fitCell(cell,c.replace(/[`*_~]/g,""));tr.append(cell)});th.append(tr);t.append(th);
+      const tb=el("tbody");
+      while(i<lines.length&&lines[i].includes("|")&&!isBlank(lines[i])){
+        const row=el("tr");tableCells(lines[i]).forEach((c,k)=>{if(k>=head.length)return;const cell=el("td");if(aligns[k])cell.style.textAlign=aligns[k];inline(cell,c);fitCell(cell,c.replace(/[`*_~]/g,""));row.append(cell)});
+        tb.append(row);i++;
+      }
+      t.append(tb);wrap.append(t);parent.append(wrap);continue;
+    }
+    if(LIST_RE.test(line)){
+      const items=[];
+      while(i<lines.length){
+        const lm=lines[i].match(LIST_RE);
+        if(lm){items.push({indent:lm[1].replace(/\t/g,"    ").length,ordered:/\d/.test(lm[2]),start:parseInt(lm[2])||1,text:lm[3]});i++;continue}
+        // Ligne de continuation indentée : rattachée à l'élément précédent.
+        if(!isBlank(lines[i])&&/^\s{2,}\S/.test(lines[i])&&items.length){items[items.length-1].text+=" "+lines[i].trim();i++;continue}
+        break;
+      }
+      renderList(parent,items);continue;
+    }
+    // Paragraphe : lignes consécutives, retours à la ligne conservés.
+    const p=el("p");let first=true;
+    while(i<lines.length&&!isBlank(lines[i])&&!/^\s*(```|~~~|\$\$|\\\[|#{1,6}\s|>)/.test(lines[i])&&!LIST_RE.test(lines[i])&&!(lines[i].includes("|")&&i+1<lines.length&&TABLE_SEP.test(lines[i+1]))){
+      if(!first)p.append(el("br"));inline(p,lines[i]);first=false;i++;
+      if(/^\s{0,3}([-*_])(\s*\1){2,}\s*$/.test(lines[i]||""))break;
+    }
+    if(first){inline(p,lines[i]);i++}
+    parent.append(p);
+  }
+}
+const uncensored={level:"normal",on:false,waiting:"",since:0};   // v0.22.0
+// v0.11.0 : IA en ligne.
+const isOnline=name=>String(name||"").startsWith("en-ligne:");
+function onlineBadge(o){
+  const b=el("span","online-badge",o.local?"Secours local":"En ligne · "+o.provider);
+  b.title=(o.local?"Réponse de ton modèle local, à la place d'une IA en ligne.":"Réponse gratuite d'une IA en ligne, via "+o.provider+".")+(o.skipped?.length?"\nNon disponibles :\n"+o.skipped.join("\n"):"");return b;
+}
+function renderMessage(msg){
+  const row=el("article","message "+msg.role);const body=el("div","message-inner");if(msg.id)row.dataset.id=msg.id;
+  if(msg.role==="assistant"){
+    row.append(el("div","avatar","A"));
+    body.append(el("div","message-name","Atlas"+(msg.metadata?.model?" · "+msg.metadata.model:"")));
+    if(msg.metadata?.online)body.lastChild.append(onlineBadge(msg.metadata.online));
+    if(msg.metadata?.uncensored)body.lastChild.append(el("span","online-badge uncensored-badge"+(msg.metadata.level==="extreme"?" extreme":""),LEVEL_NAMES[msg.metadata.level]||"Non censuré"));
+  }
+  if(msg.role==="assistant"&&msg.metadata?.thinking)body.append(thinkingBox(msg.metadata.thinking,false));
+  const txt=el("div","message-text"+(msg.role==="user"?"":" md"));
+  if(msg.role==="user")txt.textContent=msg.content;else renderText(txt,msg.content);
+  body.append(txt);
+  if(msg.role==="user"&&msg.id&&!state.busy){
+    const bar=el("div","user-actions");const c=button("Copier",()=>copyText(stripAttach(msg.content),c),"quiet");
+    bar.append(c,iconButton("pencil","Modifier",()=>editUserMessage(msg,txt,bar),"quiet"));body.append(bar);
+  }
+  if(msg.role==="assistant"){
+    const meta=msg.metadata||{};
+    if(meta.sources?.length){
+      const box=el("div","sources");box.append(el("div","sources-title","Sources réellement récupérées"));
+      for(const src of meta.sources){
+        const url=safeURL(src.url);if(!url)continue;
+        const a=el("a","source");a.href=url;a.target="_blank";a.rel="noopener noreferrer";
+        a.append(el("span","",src.id),el("span","",src.title),el("small","",src.kind==="page"?"Page lue ↗":"Extrait ↗"));box.append(a);
+      }
+      body.append(box);
+    }
+    if(meta.metrics?.tokens_per_sec!=null)body.append(el("p","meta","Performance : "+meta.metrics.tokens_per_sec+" tokens/s · "+meta.metrics.total_sec+" s"));
+    if(meta.experts?.length)body.append(el("p","meta","Experts réseau : "+meta.experts.map(x=>x.name+" ("+(x.ok?x.model:"indisponible")+")").join(" · ")));
+    if(meta.query)body.append(el("p","meta","Requête envoyée : "+meta.query));
+    if(meta.skills?.length)body.append(el("p","meta","Skills et agent utilisés : "+meta.skills.map(x=>x.name).join(" · ")));
+    if(state.chat)body.append(button("En faire un skill",async ev=>{try{await api("/api/skills/evolution/from_chat",{chat:state.chat});ev.target.textContent="Atlas rédige le skill… (voir Skills & agents)";ev.target.disabled=true}catch(e){popError(e)}},"quiet skill-from-chat"));
+    if(meta.tools?.length)body.append(toolsBox(meta.tools));
+    if(meta.vision)body.append(el("p","meta","Image"+(meta.vision.images>1?"s":"")+" vue"+(meta.vision.images>1?"s":"")+" par le modèle "+meta.vision.model));
+    if(meta.remembered)body.append(el("p","meta","Souvenir ajouté à ta mémoire personnelle : « "+meta.remembered+" »"));
+    if(meta.memory?.length)body.append(el("p","meta","Mémoire utilisée : "+[...new Set(meta.memory.map(x=>x.title))].join(" · ")));
+    if(meta.warnings?.length){
+      const details=el("details","meta warning");details.append(el("summary","","Remarques ("+meta.warnings.length+")"));
+      for(const w of meta.warnings)details.append(el("p","",w));body.append(details);
+    }
+    const actions=el("div","response-actions");const c=button("Copier la réponse",()=>copyText(msg.content,c));
+    const memo=button("Mémoriser",async()=>{
+      try{
+        const title=prompt("Titre de la connaissance :",(state.chats.find(x=>x.id===state.chat)?.title||"Réponse Atlas").slice(0,150));
+        if(!title)return;
+        const refs=(meta.sources||[]).map(s=>s.title+" — "+s.url).join("\n");
+        await api("/api/notes/add",{title,text:msg.content+(refs?"\n\nSources :\n"+refs:""),kind:"response"});
+        await loadNotes();memo.textContent="Mémorisée ✓";
+      }catch(e){dialogError(e)}
+    });
+    actions.append(c,memo);
+    {const sp=iconButton("volume-2","Lire",()=>speak(msg.content,sp),"speak-btn");sp.title="Lire la réponse à voix haute, sur ce PC. La voix se choisit dans « Belles voix »";actions.prepend(sp)}
+    const idx=state.messages.indexOf(msg);
+    if(idx===state.messages.length-1&&idx>0&&state.messages[idx-1].role==="user"&&state.messages[idx-1].id&&!state.busy){
+      const rg=iconButton("refresh-cw","Régénérer",()=>regenerate(state.messages[idx-1]));rg.title="Supprimer cette réponse et en demander une nouvelle";actions.prepend(rg);
+    }
+    if(msg.metadata?.model!=="Calculatrice locale")actions.append(button("Enseigner une correction",async()=>{
+      const i=state.messages.indexOf(msg);
+      await openBrain();
+      $("feedback-question").value=i>0?state.messages[i-1].content:"";
+      $("feedback-answer").value="";
+      $("feedback-answer").focus();
+    }));
+    if(meta.sources?.some(x=>x.excerpt)){
+      const learn=button("Apprendre les sources",async()=>{
+        if(!confirm("Ajouter les extraits de ces sources web à la mémoire locale ? Vérifie leur fiabilité."))return;
+        learn.disabled=true;
+        try{
+          let count=0;
+          for(const src of meta.sources.filter(x=>x.excerpt)){
+            await api("/api/notes/add",{title:src.title,text:"Source : "+src.url+"\nType : "+src.kind+"\n\n"+src.excerpt,kind:"source web"});
+            count++;
+          }
+          await loadNotes();learn.textContent=count+" source(s) mémorisée(s) ✓";
+        }catch(e){dialogError(e);learn.disabled=false}
+      });
+      actions.append(learn);
+    }
+    body.append(actions);
+  }
+  row.append(body);return row;
+}
+function renderMessages(){
+  const target=$("message-list");target.replaceChildren();
+  $("welcome").classList.toggle("hidden",state.messages.length>0||state.busy);
+  for(const msg of state.messages)target.append(renderMessage(msg));
+  if(state.busy){
+    const pending=el("div","message assistant");pending.id="pending";const inner=el("div","message-inner");
+    const thinkLive=el("div","thinking-live");thinkLive.id="pending-think";
+    const live=el("div","message-text md");live.id="pending-text";inner.append(thinkLive);const stage=el("div","meta pending-stage","Atlas travaille…");stage.id="pending-stage";
+    inner.append(live,stage);pending.append(el("div","avatar","A"),inner);target.append(pending);
+  }
+  $("messages").scrollTop=$("messages").scrollHeight;
+}
+function renderChats(){
+  const list=$("chat-list");list.replaceChildren();
+  for(const x of state.chats){
+    const b=button("",()=>selectChat(x.id).catch(popError),"chat-entry"+(x.id===state.chat?" active":""));b.disabled=state.busy;
+    const proj=x.project&&(state.projects||[]).find(p=>p.id===x.project);if(proj){const t=el("span","chat-proj",proj.name+" ·");t.prepend(icon("folder"));b.append(t)}
+    b.append(document.createTextNode(x.title));b.title=x.title;list.append(b);
+  }
+  const cur=state.chats.find(x=>x.id===state.chat);
+  $("chat-title").textContent=cur?.title||"Nouvelle conversation";
+  if(typeof renderProjectPicker==="function")renderProjectPicker(cur);
+  $("delete-chat").disabled=state.busy||!state.chat;
+  $("export").disabled=state.busy||!state.messages.length;
+}
+async function loadChats(){state.chats=await api("/api/chats");renderChats()}
+async function selectChat(id){if(state.busy)return;const prev=currentProject();if(state.chat!==id&&typeof closeArtifact==="function")closeArtifact();state.chat=id;state.messages=await api("/api/messages?id="+id);renderChats();renderMessages();showNotice("");if(currentProject()&&currentProject()!==prev)applyProjectSettings(currentProject())}
+function currentProject(){const c=(state.chats||[]).find(x=>x.id===state.chat);return c&&c.project?c.project:null}
+async function newChat(){if(state.busy)return;const d=await api("/api/chats/new",{});await loadChats();await selectChat(d.id);$("prompt").focus()}
+function busy(value){
+  state.busy=value;$("send").disabled=value;$("new-chat").disabled=value;$("model").disabled=value||uncensored.on;$("freedom").disabled=value;
+  $("persona").disabled=value;$("web-mode").disabled=value;
+  $("send").classList.toggle("hidden",value);$("stop").classList.toggle("hidden",!value);$("stop").disabled=false;$("stop").lastChild.textContent=" Arrêter";
+  clearInterval(state.liveTimer);state.liveText="";state.liveThink="";
+  if(value)state.liveTimer=setInterval(pollLive,700);
+  renderChats();renderMessages();
+}
+function thinkingBox(text,open){
+  // Réflexion du modèle (v0.9.3), repliée par défaut comme dans Claude.
+  const d=el("details","thinking");d.open=!!open;const sm=el("summary","",open?"Réflexion en cours…":"Réflexion ("+String(text).trim().split(/\s+/).length+" mots)");
+  const body=el("div","thinking-text");body.textContent=String(text).trim();d.append(sm,body);return d;
+}
+function stripAttach(t){return String(t).replace(/\n\n📎 [^\n]*$/,"")}
+function nearBottom(){const m=$("messages");return m.scrollHeight-m.scrollTop-m.clientHeight<160}
+async function pollLive(){
+  // Réponse affichée pendant qu'elle s'écrit (texte partiel lu sur le serveur).
+  if(!state.busy||state.livePolling)return;state.livePolling=true;
+  try{
+    const r=await api("/api/chat/partial");const box=$("pending-text");
+    if(box&&r.text&&r.text!==state.liveText){const stick=nearBottom();state.liveText=r.text;box.replaceChildren();renderText(box,r.text);if(stick)$("messages").scrollTop=$("messages").scrollHeight}
+    if($("pending-stage")&&r.progress)$("pending-stage").textContent=r.progress;
+    const pend=$("pending");
+    if(pend){const cur=pend.querySelector(".approval-card");
+      if(r.approval&&(!cur||cur.dataset.id!==r.approval.id)){if(cur)cur.remove();pend.querySelector(".message-inner").append(approvalCard(r.approval));const m=$("messages");m.scrollTop=m.scrollHeight}
+      else if(!r.approval&&cur)cur.remove();}
+    const tb=$("pending-think");
+    if(tb&&r.thinking&&r.thinking!==state.liveThink){
+      state.liveThink=r.thinking;let d=tb.querySelector("details");
+      if(!d){d=thinkingBox("",true);tb.append(d)}
+      const t=d.querySelector(".thinking-text");t.textContent=r.thinking;t.scrollTop=t.scrollHeight;
+      d.querySelector("summary").textContent=r.text?"Réflexion terminée ("+r.thinking.trim().split(/\s+/).length+" mots)":"Réflexion en cours…";
+    }
+  }catch{}finally{state.livePolling=false}
+}
+async function stopGeneration(){
+  if(!state.busy)return;$("stop").disabled=true;$("stop").lastChild.textContent=" Arrêt…";
+  try{await api("/api/chat/stop",{})}catch(e){popError(e)}
+}
+async function resendFrom(userMsg,text){
+  // Modifier / Régénérer : on supprime la question et la suite, puis on renvoie (sans les pièces jointes).
+  if(state.busy)return;
+  try{
+    await api("/api/chats/truncate",{chat:state.chat,message:userMsg.id});
+    state.messages=await api("/api/messages?id="+state.chat);renderMessages();
+    await sendMessage(text,[]);
+  }catch(e){popError(e)}
+}
+function regenerate(userMsg){resendFrom(userMsg,stripAttach(userMsg.content))}
+function editUserMessage(msg,txt,bar){
+  if(state.busy)return;
+  const box=el("div","edit-box");const ta=el("textarea");ta.value=stripAttach(msg.content);ta.rows=Math.min(12,ta.value.split("\n").length+1);ta.maxLength=10000;
+  const ok=button("Envoyer",()=>{const v=ta.value.trim();if(v)resendFrom(msg,v)},"primary");const cancel=button("Annuler",()=>renderMessages(),"quiet");
+  ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();ok.click()}else if(e.key==="Escape")cancel.click()});
+  const row=el("div","edit-actions");row.append(el("small","","Les réponses qui suivent seront remplacées."),cancel,ok);box.append(ta,row);
+  txt.replaceWith(box);bar.remove();ta.focus();
+}
+async function send(){
+  if(state.busy)return;
+  if(state.status?.evolution_active){showNotice("Atlas améliore actuellement son modèle neuronal. Attends la fin du cycle.");return}
+  if(state.status?.studio_active){showNotice("Le Studio autonome utilise actuellement le moteur local.");return}
+  const message=$("prompt").value.trim();if(!message)return;
+  const files=state.attachments.map(f=>f.id);
+  $("prompt").value="";
+  const ok=await sendMessage(message,files,state.attachments.map(f=>f.name));
+  if(ok){state.attachments=[];renderAttachments()}else if(!$("prompt").value)$("prompt").value=message;
+}
+async function sendMessage(message,files,names=[]){
+  if(state.busy)return false;
+  if(state.status?.evolution_active){showNotice("Atlas améliore actuellement son modèle neuronal. Attends la fin du cycle.");return false}
+  if(state.status?.studio_active){showNotice("Le Studio autonome utilise actuellement le moteur local.");return false}
+  if(!$("model").value&&!uncensored.on&&!message.startsWith("=")){
+    showNotice("Installe d’abord un modèle local dans Diagnostics & modèles.");
+    $("settings-dialog").showModal();return false;
+  }
+  if($("use-experts").checked&&!message.startsWith("=")&&!confirm("Envoyer cette demande aux machines de confiance inscrites ? Aucun historique ni document importé ne sera ajouté."))return false;
+  const online=!uncensored.on&&isOnline($("model").value)&&!message.startsWith("=");
+  if(online&&files.length&&!confirm("Envoyer aussi à l'IA en ligne le contenu de "+(files.length>1?"ces "+files.length+" fichiers":"ce fichier")+" ?\n"+names.join("\n")))return false;
+  let sent=false;
+  try{
+    if(!state.chat)await newChat();
+    const id=state.chat;const original=state.messages.slice();
+    state.messages.push({role:"user",content:message+(names.length?"\n\n📎 "+names.join(", "):"")});
+    showNotice("");busy(true);
+    try{
+      const data=await api("/api/chat",{chat:id,message,files,online_files:online&&files.length>0,level:uncensored.level,model:$("model").value,persona:$("persona").value,agent:$("chat-agent").value,skills_mode:$("use-skills").checked?"auto":"off",web_mode:$("web-mode").value,use_memory:$("use-memory").checked,think:$("use-think").checked,connectors:$("use-connectors").checked,experts:$("use-experts").checked,num_ctx:Number($("num-ctx").value),num_predict:Number($("num-predict").value)});
+      state.messages.push({role:"assistant",content:data.answer,metadata:data.metadata});sent=true;
+      try{if(state.chat===id)state.messages=await api("/api/messages?id="+id)}catch{}   // identifiants pour Modifier / Régénérer
+      {const last=state.messages[state.messages.length-1];const a=last&&last.role==="assistant"?latestArtifactOf(last):null;if(a)setTimeout(()=>openArtifact(a),0)
+       if(voice.auto&&last?.role==="assistant")setTimeout(()=>{const btns=[...document.querySelectorAll(".message.assistant .response-actions")];const b=btns[btns.length-1]?.querySelector(".speak-btn");speak(last.content,b)},300);voice.auto=false}
+      await loadChats();loadPersonal().catch(()=>{});
+    }catch(error){state.messages=original;$("prompt").value=message;popError(error)}
+    finally{busy(false);$("prompt").focus()}
+  }catch(e){popError(e)}
+  return sent;
+}
+function modelList(models,online=[]){
+  const select=$("model");const key=JSON.stringify([models,online]);
+  if(select.dataset.key===key)return;
+  select.dataset.key=key;
+  const old=select.value;select.replaceChildren();
+  if(models.length){select.append(new Option("Automatique (matériel)","auto"));for(const m of models)select.append(new Option(m,m))}
+  else select.append(new Option("Aucun modèle local",""));
+  if(online.length){const g=el("optgroup");g.label="En ligne";for(const m of online)g.append(new Option(m.label+(m.provider?" · "+m.provider:""),m.name));select.append(g)}
+  // Une IA en ligne disparue du menu laisse la place au modèle local, jamais à une autre IA en ligne.
+  select.value=[...select.options].some(o=>o.value===old)?old:models.length?"auto":"";
+  updatePrivacy();
+}
+async function refreshStatus(){
+  if(state.statusLoading)return;state.statusLoading=true;
+  try{
+    const s=await api("/api/status");state.status=s;
+    $("sidebar-dot").classList.toggle("on",s.connected);
+    $("sidebar-status").textContent=s.connected?"Moteur local actif":"Moteur indisponible";
+    $("engine-indicator").textContent=s.connected?"Connecté":"Non connecté";
+    $("engine-indicator").classList.toggle("off",!s.connected);
+    $("engine-message").textContent=s.message;
+    $("start-engine").disabled=s.connected;
+    if(!state.busy)modelList(s.models.filter(m=>!m.startsWith("huihui_ai/qwen3-abliterated:")),s.online_models);
+    uncensoredView(s);useWhenReady(s);
+    const gpu=[...s.hardware.gpu,...(s.hardware.gpu_other||[])].map(g=>g.name+" · "+g.vram+" Go VRAM").join(" / ");
+    $("hardware").textContent=(s.hardware.cpu||"CPU")+" · "+(s.hardware.cores||"?")+" cœurs logiques · "+(s.hardware.ram?s.hardware.ram+" Go RAM ("+s.hardware.ram_free+" Go disponibles)":"RAM non détectée")+" · "+(gpu||"aucune carte graphique dédiée détectée");
+    $("auto-profile").textContent=s.auto?.model ? "Profil auto : "+s.auto.model+" · contexte "+s.auto.ctx+" · budget estimé "+s.auto.budget_gb+" Go"+(s.auto.fit?"":" · mémoire probablement insuffisante"):"Installe un modèle pour calculer le profil automatique.";
+    $("cluster-count").textContent=s.cluster_count||0;
+    renderMetrics(s.metrics,s.benchmark);
+    $("benchmark").disabled=!s.connected||state.busy||!!s.studio_active||!!s.evolution_active||!!state.benchmarkBusy;
+    $("recommended").textContent="Modèle conseillé (estimation) : "+s.hardware.recommended;
+    if(!state.catalogSet){
+      for(const [name,value] of Object.entries(s.catalog))$("download-model").append(new Option(name+" — "+value.label+" ("+value.size+")",name));
+      $("download-model").value=s.hardware.recommended;state.catalogSet=true;
+    }
+    $("pull-model").disabled=!s.connected||s.download.active||state.busy||!!s.evolution_active;
+    $("download-progress").value=s.download.progress;$("download-text").textContent=s.download.text;
+    $("data-path").textContent=s.data_path;
+    $("stage").textContent=s.evolution_active?"Évolution neuronale en cours…":s.progress||"Entrée pour envoyer · Maj+Entrée pour sauter une ligne · Échap pour arrêter";
+    if(state.busy&&$("pending-stage"))$("pending-stage").textContent=s.progress||"Atlas travaille…";
+  }catch(e){$("sidebar-status").textContent="Interface déconnectée";$("sidebar-dot").classList.remove("on")}finally{state.statusLoading=false}
+}
+async function loadNotes(){state.notes=await api("/api/notes");renderNotes()}
+function renderNotes(){
+  $("note-count").textContent=state.notes.length;$("memory-total").textContent=state.notes.length;
+  const filter=$("note-filter").value.toLowerCase();
+  const target=$("notes-list");target.replaceChildren();
+  const notes=state.notes.filter(n=>n.title.toLowerCase().includes(filter));
+  if(!notes.length)target.append(el("p","hint",filter?"Aucun résultat.":"Aucune connaissance enregistrée."));
+  for(const n of notes){
+    const item=el("div","note-item");const text=el("div");
+    text.append(el("strong","",n.title),el("small","",n.kind+" · "+n.chars.toLocaleString("fr-FR")+" caractères"));
+    const edit=button("Ouvrir",async()=>{try{const data=await api("/api/note?id="+n.id);state.editing=n.id;$("note-heading").textContent="Modifier la connaissance";$("note-title").value=data.title;$("note-text").value=data.text;$("save-note").textContent="Enregistrer";$("cancel-edit").classList.remove("hidden");$("note-title").focus()}catch(e){dialogError(e)}});
+    const del=button("Supprimer",async()=>{if(!confirm("Supprimer cette connaissance ?"))return;try{await api("/api/notes/delete",{id:n.id});if(state.editing===n.id)clearNote();await loadNotes()}catch(e){dialogError(e)}});
+    item.append(text,edit,del);target.append(item);
+  }
+}
+function clearNote(){state.editing=null;$("note-heading").textContent="Ajouter une connaissance";$("note-title").value="";$("note-text").value="";$("save-note").textContent="Mémoriser";$("cancel-edit").classList.add("hidden")}
+async function saveNote(){
+  try{
+    const data={title:$("note-title").value,text:$("note-text").value};
+    if(state.editing){data.id=state.editing;await api("/api/notes/update",data)}else await api("/api/notes/add",data);
+    clearNote();await loadNotes();
+  }catch(e){dialogError(e)}
+}
+function base64File(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]);reader.onerror=reject;reader.readAsDataURL(file)})}
+async function importFiles(){
+  const files=[...$("import-files").files];let done=0;const failures=[];$("import-files").disabled=true;
+  for(const f of files){try{$("import-feedback").textContent="Import de "+f.name+"…";if(f.size>8*1024*1024)throw Error("8 Mio maximum");await api("/api/notes/import",{name:f.name,data:await base64File(f)});done++}catch(e){failures.push(f.name+" : "+e.message)}}
+  $("import-feedback").textContent=done+" fichier(s) importé(s). "+failures.join(" | ");$("import-files").value="";$("import-files").disabled=false;
+  await loadNotes();
+}
+function openMemory(){loadNotes().catch(dialogError);$("memory-dialog").showModal()}
+$("new-chat").addEventListener("click",()=>newChat().catch(popError));
+$("settings-open").addEventListener("click",()=>{refreshStatus();loadGpu();$("settings-dialog").showModal()});
+// v0.9.9 : choix de la carte graphique (NVIDIA, AMD Vulkan/ROCm, processeur) et répartition réelle GPU/CPU.
+async function loadGpu(){
+  try{
+    const g=await api("/api/gpu");state.gpu=g;
+    const sel=$("gpu-device");
+    if(!state.gpuEditing){
+      sel.replaceChildren(new Option("Automatique (Ollama choisit)","auto"),new Option("Processeur seul (sans carte graphique)","cpu"));
+      for(const d of g.devices||[])if(d.key)sel.append(new Option(d.description+" · "+d.library+" "+d.filter_id+(d.total?" · "+d.total:""),d.key));
+      if(![...sel.options].some(o=>o.value===g.config.device))sel.append(new Option(g.config.device+" (non vue au dernier démarrage)",g.config.device));
+      sel.value=g.config.device;$("gpu-amd-backend").value=g.config.amd_backend;$("gpu-memory-saver").checked=!!g.config.memory_saver;
+    }
+    const act=(g.active||[]).map(d=>d.description+" ("+d.library+")").join(" + ");
+    $("gpu-indicator").textContent=!g.running?"Moteur arrêté":act?(g.active[0].library):(g.config.device==="cpu"?"Processeur":"Aucune carte vue");
+    $("gpu-indicator").classList.toggle("off",!g.running||!act);
+    const loaded=(g.loaded||[]).map(m=>m.name+" : "+m.text).join(" · ");
+    $("gpu-placement").textContent=(act?"Ollama utilise : "+act+". ":g.running?"Ollama n'a annoncé aucune carte graphique : le modèle tourne sur le processeur. ":"")+
+      (loaded?"Modèle chargé — "+loaded:g.running?"Aucun modèle chargé pour l'instant (envoie un message pour voir la répartition GPU/processeur).":"");
+    const adv=$("gpu-advice");adv.replaceChildren();
+    for(const a of g.amd||[]){const p=el("p","",a.name+" ("+a.vram+" Go) — "+a.chat+" "+a.training);adv.append(p)}
+    const tp={"cuda":"PyTorch CUDA (NVIDIA)","rocm":"PyTorch ROCm (AMD, Linux)","rocm-win":"PyTorch ROCm (AMD, Windows)","cpu":"PyTorch CPU"}[g.torch_profile];
+    adv.append(el("p","","Entraînement neuronal : "+tp+" conseillé pour ce PC. Si tu changes de carte, Diagnostic proposera la bonne version en un clic."));
+  }catch(e){$("gpu-placement").textContent=e.message}
+}
+["gpu-device","gpu-amd-backend","gpu-memory-saver"].forEach(id=>$(id).addEventListener("change",()=>{state.gpuEditing=true}));
+$("gpu-apply").addEventListener("click",async()=>{
+  $("gpu-apply").disabled=true;$("gpu-placement").textContent="Redémarrage du moteur avec le nouveau réglage…";
+  try{
+    await api("/api/gpu/config",{device:$("gpu-device").value,amd_backend:$("gpu-amd-backend").value,memory_saver:$("gpu-memory-saver").checked});
+    state.gpuEditing=false;
+    setTimeout(()=>{loadGpu();refreshStatus()},6000);
+  }catch(e){dialogError(e)}finally{$("gpu-apply").disabled=false}
+});
+// --- Voix (v0.9.5) : dictée locale (Whisper sur ce PC) et lecture, avec une belle voix installée (v0.22.0) ou celles de Windows. ---
+const voice={rec:null,chunks:[],timer:null,start:0,speaking:null,auto:false};
+function speechText(md){
+  return String(md).replace(/```[\s\S]*?```/g," (bloc de code) ").replace(/\$\$[\s\S]*?\$\$/g," (formule) ")
+    .replace(/`([^`]+)`/g,"$1").replace(/!?\[([^\]]+)\]\([^)]+\)/g,"$1").replace(/^\s*[#>]+\s*/gm,"").replace(/^\s*[-*+]\s+/gm,"")
+    .replace(/[*_~|]/g," ").replace(/\[Réponse arrêtée[^\]]*\]/g,"")
+    .replace(/([^\s.!?…:;,])[ \t]*\n+/g,"$1. ").replace(/\s+/g," ").trim();   // une fin de ligne est une pause
+}
+// Belles voix : le texte est lu morceau par morceau. Le premier est court, pour que la lecture démarre vite.
+const speech={engine:"",ctx:null,turn:0,source:null};
+function speechParts(text){
+  const parts=[];let part="";
+  const push=()=>{if(part.trim())parts.push(part.trim());part=""};
+  for(let bit of text.match(/[^.!?…]+[.!?…]*\s*/g)||[]){
+    while(bit.length>400){const cut=Math.max(bit.lastIndexOf(", ",400),bit.lastIndexOf(" ",400));const at=cut>0?cut+1:400;push();parts.push(bit.slice(0,at).trim());bit=bit.slice(at)}
+    if(part&&(part+bit).length>(parts.length?320:120))push();
+    part+=bit;
+  }
+  push();return parts;
+}
+function speechStop(){speech.turn++;if(speech.source){try{speech.source.stop()}catch{}speech.source=null}}
+async function speechSound(raw){speech.ctx=speech.ctx||new AudioContext();if(speech.ctx.state==="suspended")await speech.ctx.resume();return speech.ctx.decodeAudioData(raw)}
+function speechPlay(buffer){return new Promise(ok=>{const s=speech.ctx.createBufferSource();s.buffer=buffer;s.connect(speech.ctx.destination);s.onended=ok;speech.source=s;s.start()})}
+async function speechSay(text,name){
+  const r=await fetch("/api/speech/say",{method:"POST",headers:{"X-Local-Token":token,"Content-Type":"application/json"},body:JSON.stringify({text,...(name?{voice:name}:{})})});
+  if(!r.ok)throw Error((await r.json()).error||"Lecture impossible");
+  return speechSound(await r.arrayBuffer());
+}
+// Lit toute la liste. Le morceau suivant se prépare pendant la lecture. Renvoie le texte non lu si la voix échoue.
+async function speechRead(parts,name){
+  speechStop();const turn=speech.turn;let i=0;
+  const ask=n=>{const p=speechSay(parts[n],name);p.catch(()=>{});return p};
+  try{
+    let next=ask(0);
+    for(;i<parts.length;i++){const now=await next;if(turn!==speech.turn)return null;next=i+1<parts.length?ask(i+1):null;await speechPlay(now);if(turn!==speech.turn)return null}
+    return null;
+  }catch(error){return turn===speech.turn?{error,left:parts.slice(i).join(" ")}:null}
+}
+function speakLabel(btn,text){if(btn)btn.lastChild.textContent=text}
+async function speak(text,btn){
+  const again=btn&&voice.speaking===btn,before=voice.speaking;
+  speechStop();window.speechSynthesis?.cancel();voice.speaking=null;speakLabel(before,"Lire");if(again)return;
+  const clean=speechText(text).slice(0,12000);if(!clean)return;
+  if(!speech.engine)return speakWindows(clean,btn);
+  voice.speaking=btn;speakLabel(btn,"Arrêter la lecture");
+  const failed=await speechRead(speechParts(clean));
+  if(voice.speaking!==btn)return;
+  voice.speaking=null;speakLabel(btn,"Lire");
+  if(failed){showNotice(failed.error.message+(window.speechSynthesis?" La suite est lue avec la voix de Windows.":""));speakWindows(failed.left,btn)}
+}
+function speakWindows(text,btn){
+  const ss=window.speechSynthesis;if(!ss)return;
+  const u=new SpeechSynthesisUtterance(text);u.lang="fr-FR";u.rate=1.02;
+  const fr=ss.getVoices().filter(v=>/^fr/i.test(v.lang));const best=fr.find(v=>/natural|neural|online/i.test(v.name)&&v.localService)||fr.find(v=>v.localService)||fr[0];if(best)u.voice=best;
+  u.onend=u.onerror=()=>{if(voice.speaking===btn){voice.speaking=null;speakLabel(btn,"Lire")}};
+  voice.speaking=btn;speakLabel(btn,"Arrêter la lecture");ss.speak(u);
+}
+function micUI(on){$("mic").classList.toggle("recording",on);$("mic-time").classList.toggle("hidden",!on);$("mic").title=on?"Arrêter la dictée":"Dicter (reconnaissance vocale sur ce PC)"}
+async function toggleMic(){
+  if(voice.rec){voice.rec.stop();return}
+  try{
+    const st=await api("/api/voice");
+    if(!st.available){if(confirm("La dictée vocale locale n'est pas encore installée (environ 100 Mo, puis 470 Mo au premier usage). Ouvrir « Vérifier & réparer » ?"))$("diag-open").click();return}
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    const mime=["audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus","audio/mp4"].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||"";
+    const rec=new MediaRecorder(stream,mime?{mimeType:mime}:{});voice.rec=rec;voice.chunks=[];voice.start=Date.now();
+    rec.ondataavailable=e=>{if(e.data.size)voice.chunks.push(e.data)};
+    rec.onstop=async()=>{
+      stream.getTracks().forEach(t=>t.stop());clearInterval(voice.timer);voice.rec=null;micUI(false);
+      const blob=new Blob(voice.chunks,{type:rec.mimeType||"audio/webm"});if(blob.size<800)return;
+      const ext=/ogg/.test(blob.type)?"ogg":/mp4/.test(blob.type)?"m4a":"webm";
+      $("mic").disabled=true;showNotice("Transcription sur ce PC… (la première fois, le modèle Whisper se télécharge)");
+      try{
+        const b64=await new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]);r.onerror=ko;r.readAsDataURL(blob)});
+        const r=await api("/api/voice/transcribe",{data:b64,ext});
+        const t=r.text.trim();if(t){const p=$("prompt");p.value=(p.value.trim()?p.value.trimEnd()+" ":"")+t;p.focus();voice.auto=true}
+        showNotice(t?"":"Aucune parole reconnue.");
+      }catch(e){popError(e)}finally{$("mic").disabled=false}
+    };
+    rec.start(1000);micUI(true);
+    voice.timer=setInterval(()=>{const s=Math.round((Date.now()-voice.start)/1000);$("mic-time").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0");if(s>=300)rec.stop()},500);
+  }catch(e){voice.rec=null;micUI(false);popError(e.name==="NotAllowedError"?Error("Micro refusé : autorise le micro pour Atlas dans les paramètres de Windows."):e)}
+}
+$("mic").addEventListener("click",toggleMic);
+if(window.speechSynthesis)speechSynthesis.getVoices();
+
+// --- Belles voix (v0.22.0) : Kokoro ou Qwen3-TTS, une seule installée à la fois ---
+(()=>{
+  const giga=n=>Number(n).toLocaleString("fr-FR",{maximumFractionDigits:1})+" Go";
+  const SAMPLE="Bonjour, je suis la voix d'Atlas. Je lis tes réponses sur ce PC, sans rien envoyer sur Internet.";
+  let data=null,timer=0,rec=null;
+  function draw(){
+    speech.engine=data.engine;const job=data.job,now=data.engines.find(e=>e.installed);
+    $("speech-state").textContent=now?now.name:"Voix de Windows";$("speech-state").classList.toggle("off",!now);
+    $("speech-none").classList.toggle("hidden",!!now);$("speech-active").classList.toggle("hidden",!now);
+    $("speech-voice").replaceChildren(...(now?now.voices:[]).map(v=>{const o=el("option","",v.label+" : "+v.note);o.value=v.id;o.selected=v.id===data.voice;return o}));
+    $("speech-remove").disabled=job.active;
+    $("speech-engines").replaceChildren(...data.engines.map(e=>{
+      const box=el("div","speech-engine"+(e.installed?" installed":"")),head=el("div","panel-heading");
+      head.append(el("strong","",e.name),el("span","pill"+(e.installed?"":" off"),e.installed?"Installée":giga(e.gb)+" à télécharger"));
+      const samples=el("div","speech-samples");
+      e.voices.filter(v=>v.sample).forEach(v=>{const b=iconButton("play",v.label+", "+v.note,()=>sample(v.sample),"secondary");b.title="Écouter un extrait, sans rien installer";samples.append(b)});
+      box.append(head,el("p","hint",e.summary));if(samples.children.length)box.append(samples);
+      if(!e.installed){const b=button(now?"Remplacer "+now.name+" par "+e.name:"Installer "+e.name,()=>install(e,now),"primary");b.disabled=job.active;const row=el("div","button-row");row.append(b);box.append(row)}
+      box.append(el("small","",e.licence));return box;
+    }));
+    $("speech-job").classList.toggle("hidden",!job.active);$("speech-progress").value=job.percent;$("speech-text").textContent=job.active?job.text:"";
+    $("speech-result").textContent=job.active?"":job.text;
+    $("speech-read").textContent=data.personal_text;
+    $("speech-mine-state").textContent=data.personal?"Enregistrée":"Aucun enregistrement";$("speech-mine-state").classList.toggle("off",!data.personal);
+    $("speech-forget").classList.toggle("hidden",!data.personal);
+    clearTimeout(timer);if(job.active)timer=setTimeout(()=>load().catch(()=>{timer=setTimeout(load,3000)}),1000);
+  }
+  async function load(){data=await api("/api/speech");draw()}
+  const act=(path,body)=>api("/api/speech/"+path,body||{}).then(d=>{data=d;draw()}).catch(dialogError);
+  async function sample(url){
+    try{speechStop();window.speechSynthesis?.cancel();const turn=speech.turn;const s=await speechSound(await (await fetch(url)).arrayBuffer());if(turn===speech.turn)speechPlay(s)}catch(e){dialogError(e)}
+  }
+  function install(e,now){
+    const text="Télécharger "+e.name+" (environ "+giga(e.gb)+") ?"+(now?"\n\n"+now.name+" sera désinstallée automatiquement, seulement quand "+e.name+" sera prête et essayée.":"")+(e.vram?"\n\nPendant une lecture, cette voix occupe environ "+giga(e.vram)+" de ta carte graphique.":"");
+    if(confirm(text))act("install",{engine:e.id,confirm:true});
+  }
+  $("speech-open").addEventListener("click",async()=>{try{await load();$("speech-dialog").showModal()}catch(e){popError(e)}});
+  $("speech-dialog").addEventListener("close",()=>{speechStop();if(rec)rec.stop()});
+  $("speech-voice").addEventListener("change",()=>act("config",{voice:$("speech-voice").value}));
+  $("speech-try").addEventListener("click",async()=>{
+    const b=$("speech-try");b.disabled=true;b.textContent="Préparation de la voix…";
+    speechStop();window.speechSynthesis?.cancel();
+    try{const turn=speech.turn,sound=await speechSay(SAMPLE,$("speech-voice").value);if(turn===speech.turn)speechPlay(sound)}catch(e){dialogError(e)}
+    finally{b.disabled=false;b.textContent="Écouter"}
+  });
+  $("speech-remove").addEventListener("click",()=>{if(confirm("Désinstaller cette voix ? Atlas lira de nouveau avec les voix de Windows."))act("remove")});
+  $("speech-cancel").addEventListener("click",()=>act("cancel"));
+  $("speech-consent").addEventListener("change",()=>{$("speech-record").disabled=!$("speech-consent").checked});
+  $("speech-forget").addEventListener("click",()=>{if(confirm("Effacer ton enregistrement de ce PC ?"))act("forget")});
+  // Le moteur attend un WAV : le navigateur convertit l'enregistrement en 24 kHz, une seule piste.
+  async function toWav(blob){
+    const sound=await speechSound(await blob.arrayBuffer()),rate=24000,off=new OfflineAudioContext(1,Math.ceil(sound.duration*rate),rate);
+    const src=off.createBufferSource();src.buffer=sound;src.connect(off.destination);src.start();
+    const pcm=(await off.startRendering()).getChannelData(0),out=new DataView(new ArrayBuffer(44+pcm.length*2));
+    const word=(at,t)=>[...t].forEach((c,i)=>out.setUint8(at+i,c.charCodeAt(0)));
+    word(0,"RIFF");out.setUint32(4,36+pcm.length*2,true);word(8,"WAVEfmt ");out.setUint32(16,16,true);out.setUint16(20,1,true);out.setUint16(22,1,true);
+    out.setUint32(24,rate,true);out.setUint32(28,rate*2,true);out.setUint16(32,2,true);out.setUint16(34,16,true);word(36,"data");out.setUint32(40,pcm.length*2,true);
+    pcm.forEach((x,i)=>out.setInt16(44+i*2,Math.max(-1,Math.min(1,x))*32767,true));
+    return new Blob([out],{type:"audio/wav"});
+  }
+  $("speech-record").addEventListener("click",async()=>{
+    if(rec){rec.stop();return}
+    try{
+      const stream=await navigator.mediaDevices.getUserMedia({audio:true}),chunks=[];rec=new MediaRecorder(stream);
+      rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+      const limit=setTimeout(()=>rec?.stop(),29000);
+      rec.onstop=async()=>{
+        clearTimeout(limit);stream.getTracks().forEach(t=>t.stop());const type=rec.mimeType;rec=null;$("speech-record").textContent="Enregistrer";
+        try{
+          const wav=await toWav(new Blob(chunks,{type}));
+          const b64=await new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]);r.onerror=ko;r.readAsDataURL(wav)});
+          await act("record",{data:b64,consent:$("speech-consent").checked});
+        }catch(e){dialogError(e)}
+      };
+      rec.start();$("speech-record").textContent="J'ai fini de lire";
+    }catch(e){rec=null;dialogError(e.name==="NotAllowedError"?Error("Micro refusé : autorise le micro pour Atlas dans les paramètres de Windows."):e)}
+  });
+  load().catch(()=>{});
+})();
+
+// --- Connecteurs MCP (v0.9.7) ---
+const POLICY_LABEL={ask:"Demander",auto:"Toujours autoriser",off:"Désactivé"};
+async function loadConnectors(){
+  const d=await api("/api/connectors");const on=d.servers.filter(x=>x.enabled).length;
+  $("connectors-count").textContent=d.servers.length;$("use-connectors-wrap").classList.toggle("hidden",!on);
+  const list=$("connectors-list");list.replaceChildren();
+  if(!d.servers.length)list.append(el("p","hint","Aucun connecteur. Ajoute-en un ci-dessous."));
+  for(const s of d.servers){
+    const card=el("div","connector-card");const head=el("div","connector-head");
+    const t=el("div");t.append(el("strong","",s.name),el("small","",s.command+" "+(s.args||[]).join(" ")));
+    const tog=el("label","memory-toggle");const cb=el("input");cb.type="checkbox";cb.checked=s.enabled;tog.append(cb,document.createTextNode(" Activé"));
+    cb.addEventListener("change",async()=>{try{await api("/api/connectors/update",{id:s.id,enabled:cb.checked});await loadConnectors()}catch(e){dialogError(e)}});
+    const st=el("span","pill"+(s.running?" ok":""),s.running?"Démarré · "+s.tools.length+" outil(s)":s.error?"Erreur":"Arrêté");
+    const test=button("Tester",async()=>{test.disabled=true;test.textContent="Démarrage…";try{const r=await api("/api/connectors/test",{id:s.id});await loadConnectors();showNotice("« "+s.name+" » répond : "+r.tools.length+" outil(s) en "+r.seconds+" s.")}catch(e){dialogError(e);await loadConnectors()}},"secondary");test.disabled=!s.enabled;
+    const del=button("Supprimer",async()=>{if(!confirm("Supprimer le connecteur « "+s.name+" » ?"))return;try{await api("/api/connectors/delete",{id:s.id});await loadConnectors()}catch(e){dialogError(e)}},"secondary danger");
+    head.append(t,st,tog,test,del);card.append(head);
+    if(s.error)card.append(el("p","hint warning-text",s.error));
+    for(const tool of s.tools){
+      const row=el("div","connector-tool");const tx=el("div");tx.append(el("strong","",tool.name),el("small","",tool.description));
+      const sel=el("select");for(const[k,v]of Object.entries(POLICY_LABEL))sel.append(new Option(v,k));sel.value=tool.policy;
+      sel.addEventListener("change",async()=>{try{await api("/api/connectors/update",{id:s.id,tool:tool.name,policy:sel.value})}catch(e){dialogError(e)}});
+      row.append(tx,sel);card.append(row);
+    }
+    list.append(card);
+  }
+  const pre=$("connectors-presets");pre.replaceChildren();
+  for(const p of d.presets){
+    const b=el("div","preset");const tx=el("div");tx.append(el("strong","",p.name),el("small","",p.help));
+    const add=button("Ajouter",async()=>{try{await api("/api/connectors/add",p);await loadConnectors()}catch(e){dialogError(e)}},"secondary");
+    add.disabled=d.servers.some(x=>x.name===p.name);b.append(tx,add);pre.append(b);
+  }
+  return d;
+}
+$("connectors-open").addEventListener("click",async()=>{try{await loadConnectors();$("connectors-dialog").showModal()}catch(e){popError(e)}});
+$("cn-add").addEventListener("click",async()=>{
+  const env={};for(const line of $("cn-env").value.split("\n")){const m=line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=(.*)$/);if(m)env[m[1]]=m[2].trim()}
+  try{await api("/api/connectors/add",{name:$("cn-name").value,command:$("cn-command").value,args:$("cn-args").value,env});["cn-name","cn-command","cn-args","cn-env"].forEach(i=>$(i).value="");$("cn-feedback").textContent="Ajouté ✓ : clique sur Tester.";await loadConnectors()}catch(e){dialogError(e)}
+});
+loadConnectors().catch(()=>{});
+function approvalCard(ap){
+  const card=el("div","approval-card");card.dataset.id=ap.id;
+  card.append(el("strong","","Atlas veut utiliser « "+ap.label+" »"),el("pre","",JSON.stringify(ap.arguments||{},null,2).slice(0,3000)));
+  const row=el("div","approval-actions");
+  const send=(allow,always)=>async()=>{row.querySelectorAll("button").forEach(b=>b.disabled=true);try{await api("/api/chat/approve",{id:ap.id,allow,always})}catch(e){popError(e)}};
+  row.append(button("Refuser",send(false,false),"secondary"),button("Toujours autoriser cet outil",send(true,true),"secondary"),button("Autoriser une fois",send(true,false),"primary"));
+  card.append(row);return card;
+}
+function toolsBox(tools){
+  const d=el("details","meta tools-used");d.append(el("summary","","Outils utilisés ("+tools.length+")"));
+  for(const t of tools){const p=el("div","tool-entry");p.append(el("strong","",(t.refused?"✗ ":t.error?"⚠ ":"✓ ")+t.label),el("pre","",JSON.stringify(t.arguments||{})+"\n→ "+(t.result||"")));d.append(p)}
+  return d;
+}
+
+// --- IA en ligne (v0.11.0) ---
+const online={data:null};
+async function loadOnline(){online.data=await api("/api/online");renderOnline()}
+async function onlineSave(path,data){
+  $("online-feedback").textContent="";
+  try{await api(path,data);await loadOnline();await refreshStatus();return true}catch(e){dialogError(e);await loadOnline().catch(()=>{});return false}
+}
+// v0.12.0 : bulles « i ». Le texte s'ouvre sous l'élément, au clic, à la souris comme au doigt.
+const INFOS={
+  toutinstaller:"Un seul accord prépare ton PC : Atlas télécharge et installe chaque logiciel coché, l'un après l'autre. Sans winget, il prend l'installateur officiel et vérifie sa signature. Restent à toi : la fenêtre d'autorisation de Windows (WSL et Docker) et le contrat de Docker à son premier lancement. Chaque « i » de la liste ouvre la fiche du logiciel.",
+  activite:"Chaque ligne donne l'heure, le type et ce qui se passe : modèle chargé ou retiré de la mémoire, mémoire du PC et de la carte graphique, question traitée, souvenir enregistré, apprentissage, téléchargement, erreur. Le texte de tes conversations et de tes souvenirs n'y est jamais écrit, et les clés sont masquées. Remonte dans la liste pour arrêter le défilement.",
+  fenetrenoire:"C'est la même liste, dans une fenêtre à part. Tu peux la fermer à tout moment : Atlas continue de marcher. Décoche la case si tu ne veux plus la voir au démarrage.",
+  miseajour:"Atlas vérifie chaque nouvelle version avant de la garder. Problème grave : il remet l'ancienne tout seul. Petit défaut : il garde la nouvelle et te dit quelle fonction est concernée. Tes conversations et tes réglages ne sont jamais touchés. Plus de détails : « Manuel », fiche « Mettre Atlas à jour ».",
+  // v0.22.0 : niveaux du chat.
+  noncensure:"Normal : le modèle choisi répond, avec ses refus habituels. Non censuré : un modèle local dont on a retiré les refus aborde presque tous les sujets sans faire la morale, et signale encore un danger réel. Extrême : le même modèle, sans avertissement ni détour, y compris sur des sujets crus ou sombres ; Atlas te demande de confirmer. Aux deux derniers niveaux, il se trompe davantage : vérifie. À tous les niveaux, il a pour consigne de refuser d'aider à causer un tort grave à quelqu'un et tout contenu sexuel impliquant un mineur. Atlas choisit la taille du modèle selon ce PC et revient à « Normal » quand tu le fermes.",
+  enligne:"Atlas répond normalement avec l'IA installée sur ton PC. Ici, tu peux aussi lui faire utiliser des IA plus puissantes, installées sur les ordinateurs d'autres organisations et accessibles par Internet.",
+  activation:"C'est l'interrupteur général. Coché : tu peux choisir une IA en ligne dans le chat. Décoché : rien ne part sur Internet vers ces IA, même si des hébergeurs sont prêts.",
+  hebergeurs:"Un hébergeur prête ses ordinateurs pour faire fonctionner de grandes IA. Une même IA, par exemple DeepSeek, peut être proposée par plusieurs hébergeurs. En activer plusieurs te donne plus de réponses gratuites par jour. Tu n'es pas obligé de tous les utiliser.",
+  cle:"Une clé est un long code qui dit à l'hébergeur que la demande vient de ton compte. Pour l'obtenir : appuie sur « Créer une clé », inscris-toi gratuitement, copie le code, puis colle-le ici. Elle reste sur ton PC, dans le fichier .env. Ne la donne à personne et ne la colle pas dans une conversation.",
+  quota:"C'est la quantité gratuite accordée par l'hébergeur, par exemple 100 demandes par jour. Une fois atteinte, il faut attendre. Un « token » est un petit morceau de texte : 1 000 tokens font environ 700 mots.",
+  routeur:"Le routeur est l'aiguilleur d'Atlas. Il regarde ta demande (code, réflexion, question courte), choisit une IA cochée qui convient, et passe à une autre si elle est épuisée ou en panne. Si aucune ne répond, ton IA locale prend le relais. Décoche une IA pour qu'il ne l'utilise jamais.",
+  lecons:"Quand une IA en ligne te répond, Atlas garde la question et la réponse sur ton PC. Il peut les relire plus tard pour mieux t'aider, même sans Internet. Tu peux lire ou supprimer chaque leçon.",
+  entrainement:"L'entraînement modifie l'IA locale pour qu'elle retienne des leçons. Seules servent les réponses dont l'autorisation est établie, et qui ne viennent ni d'une page web, ni d'un fichier, ni d'une suite de conversation. Les autres restent consultables dans la mémoire.",
+  // v0.22.0 : page « Mes IA installées ».
+  iainstallees:"Chaque IA garde sa place sur le disque, même quand elle ne sert pas. Une seule remplit en général la mémoire à la fois : celle qui répond. En garder plusieurs ne ralentit donc pas ton PC. La poubelle rouge supprime une IA, après une question. Tu pourras toujours la télécharger de nouveau.",
+  iainstaller:"La disquette télécharge l'IA, puis la choisit pour le chat dès qu'elle est prête. Laisse Atlas ouvert pendant ce temps. Seules les IA qui tiennent dans ta mémoire et sur ton disque sont affichées. Les autres IA installées restent en place.",
+  // v0.13.0 : page « Direction d'Atlas ».
+  direction:"C'est ici que tu diriges ton IA. Atlas relit ce texte avant chaque réponse de l'IA locale, dans le Studio et quand il crée une compétence. Il s'en sert aussi comme exemples si tu lances un entraînement. Un petit modèle peut parfois oublier une règle.",
+  mission:"En une ou deux phrases, ce que ton IA doit devenir et pour quoi tu veux l'utiliser.",
+  objectifs:"Ce que ton IA doit savoir faire. Le premier est le plus important : utilise la flèche pour changer l'ordre. Un objectif « Atteint » n'est plus envoyé au modèle. Pour l'instant, c'est toi qui changes l'état ; les examens automatiques viendront plus tard.",
+  regles:"Une règle « Toujours » ou « Jamais » par ligne, courte et précise. Décoche une règle pour la suspendre sans la perdre. Peu de règles claires marchent mieux qu'une longue liste.",
+  caractere:"La façon de parler de ton IA. Si tu choisis un style dans le chat, il passe avant pour cette réponse.",
+  autonomie:"Une compétence (skill) est une fiche de méthode qu'Atlas écrit pour mieux réussir un type de demande. Ici, tu choisis s'il peut l'activer sans toi. C'est le même réglage que dans « Skills & agents ».",
+  directionenligne:"Décoché : ta direction reste sur ton PC et seule l'IA locale la suit. Coché : son texte part aussi vers l'hébergeur en ligne que tu utilises. N'y mets alors rien de personnel.",
+  essayer:"Atlas pose ta question deux fois à l'IA locale : sans ta direction, puis avec. Tu vois ce qu'elle change, même avant d'enregistrer.",
+  historique:"Chaque enregistrement est gardé. « Revenir » remet une ancienne version en service, et l'actuelle reste dans la liste.",
+  // v0.14.0 : explorateur web.
+  professeur:"Atlas écrit une question sur un de tes sujets, essaie d'y répondre seul, puis pose la même question à deux IA en ligne différentes. Ce qui part en ligne : la question et, pour un exercice de code, le code proposé et le résultat de ses tests. La question est écrite à partir de ton objectif, donc le thème de l'objectif peut se deviner. Tes souvenirs, notes, conversations et fichiers ne sont pas envoyés.",
+  profseance:"« Commencer » lance une séance tout de suite. Sans sujet, Atlas prend le prochain objectif de ta page « Direction d'Atlas ». Une séance peut durer plusieurs minutes, car ton IA locale travaille aussi. Si tu écris dans le chat, tu passes avant.",
+  proftrancher:"Ici les réponses ne sont pas confirmées : les deux IA ne sont pas d'accord, une seule a répondu, ou le code a échoué aux tests. Rien n'est appris tant que tu n'as pas choisi. Tu peux garder une réponse, écrire la tienne ou écarter la question.",
+  profprogres:"Sur les 20 derniers exercices corrigés de chaque sujet, le nombre que ton IA locale a réussi seule, avant de voir la correction. C'est un repère : les questions changent à chaque fois.",
+  profreglages:"Atlas doit être ouvert pour travailler. Chaque exercice utilise en général deux à trois appels gratuits aux IA en ligne, et les limites de la page « IA en ligne » restent valables. Mets la même heure de début et de fin pour ne pas limiter les horaires.",
+  profcahier:"Tous les exercices faits. « Déjà su » : ton IA locale avait bon, rien à apprendre. « Appris » : la correction est devenue une leçon, relue avant de répondre à une question proche. « Gardé pour l'examen » : environ une question sur quatre n'est pas apprise et sert à mesurer les progrès. Quand l'hébergeur le permet, la leçon peut aussi servir à l'entraînement. Deux IA peuvent se tromper ensemble : tu peux retirer une leçon dans « IA en ligne ».",
+  examen:"Un élève qui connaît le corrigé par cœur ne prouve rien. Ici, les questions ne servent jamais à l'entraînement : une bonne note montre donc un vrai progrès. Tout se passe sur ton PC, rien ne part en ligne.",
+  exampasser:"Ton IA locale répond à chaque question sans ta mémoire ni tes leçons, pour mesurer le modèle seul. Un examen peut durer longtemps sur un petit PC. Si tu écris dans le chat, tu passes avant. Conseil : passe un examen avant ton prochain entraînement, puis un autre après.",
+  examcomparer:"Atlas compare la version actuelle à la version précédente, seulement sur les questions posées aux deux. Avec peu de questions, un écart peut venir du hasard : Atlas te le dit. Les réponses rédigées sont corrigées par ton IA locale elle-même, donc c'est une estimation. Les nombres et le code sont contrôlés par Atlas.",
+  examreglages:"Coché, Atlas passe un examen dès qu'une nouvelle version du modèle est en service, dans les horaires choisis et quand Atlas est ouvert. Mets la même heure de début et de fin pour ne pas limiter les horaires.",
+  examquestions:"Il y a toujours 8 questions de base. Le mode Professeur garde aussi environ une question confirmée sur quatre pour l'examen, au lieu de l'apprendre. Tu peux ajouter les tiennes : si la réponse est un nombre, écris seulement le nombre. Pour mesurer un objectif, choisis son texte comme sujet.",
+  limites:"Étapes : la durée de l'entraînement ; plus il y en a, plus c'est long, et trop d'étapes peuvent faire apprendre par cœur. Exemples : combien de tes données servent au maximum. Progrès minimal : en dessous, la nouvelle version est refusée ; à 0, elle doit quand même faire un peu mieux. Sur une autre machine ou un groupe de machines, Atlas reste à 200 étapes et 256 exemples. Les arrêts sur batterie et de durée restent actifs.",
+  labo:"Un atelier pour protéger ce qui est à toi. Atlas contrôle seulement ce PC, tes appareils et un site dont tu prouves être responsable. Il n'exploite aucune faille, n'essaie aucun mot de passe et ne lance aucun fichier analysé. Contrôler le système de quelqu'un sans accord est interdit par la loi.",
+  labcibles:"Atlas essaie une trentaine de ports connus, l'un après l'autre, et te dit lesquels répondent. Un port ouvert n'est pas forcément une faille : c'est une porte à vérifier. Pour un site, Atlas te donne un fichier à y déposer : c'est la preuve qu'il est à toi. Il lit ensuite la page d'accueil, le certificat et deux fichiers souvent laissés visibles par erreur.",
+  voix:"« Lire », sous une réponse, la lit à voix haute. Atlas utilise les voix de Windows, ou une voix plus naturelle que tu installes ici. Une fois installée, elle marche sans Internet, et rien de ce qui est lu ne quitte ton PC.",
+  voixactive:"C'est la voix que tu entends quand tu appuies sur « Lire », ou après une question dictée. « Écouter » lit une phrase d'essai. La première lecture prend quelques secondes, le temps de charger la voix. « Désinstaller » libère la place et revient aux voix de Windows.",
+  voixchoix:"Kokoro est légère et tourne sur le processeur : ta carte graphique reste libre pour l'IA. Qwen3-TTS est plus expressive, mais plus lourde : elle partage la carte graphique avec l'IA pendant la lecture, puis rend la mémoire après trois minutes. Les boutons ▶ font écouter un extrait sans rien installer. Si une installation échoue, ta voix actuelle reste en place.",
+  mavoix:"Qwen3-TTS écoute ton enregistrement et lit les réponses avec un timbre proche. L'enregistrement reste sur ce PC et tu peux l'effacer. N'enregistre jamais quelqu'un sans son accord : imiter une voix pour tromper est interdit. « Ma voix » apparaît dans la liste quand Qwen3-TTS est installée.",
+  labcode:"Atlas lit les fichiers d'un projet et cherche des erreurs connues : injection SQL, secret écrit dans le code, certificat non vérifié. Il ne modifie rien et n'envoie rien. Une alerte peut être fausse, et une faille peut lui échapper.",
+  labfichier:"C'est de la rétro-ingénierie : comprendre un programme sans le lancer. Atlas lit son type, ses bibliothèques, ses autorisations, ses textes et, si Docker est installé, ses premières instructions. Le fichier reste sur ton PC et n'est pas gardé. Ce n'est pas un antivirus : l'absence d'alerte ne prouve pas qu'il est sain.",
+  labrapports:"Chaque contrôle donne un rapport gardé sur ce PC. Rouge : à corriger vite. Orange : à améliorer. Vert : pour information. « Expliquer » demande à ton IA locale de détailler le risque et la correction : vérifie sa réponse, elle peut se tromper.",
+  labdefis:"Des failles inventées, simulées dans Atlas, pour apprendre sans risque. Après chaque défi, tu vois l'explication et surtout la protection. Tu peux aussi les faire passer à ton IA locale : quand elle se trompe, la solution devient une leçon.",
+  explorateur:"Atlas choisit une recherche d'après tes objectifs, ouvre des pages, suit quelques liens et écrit une note avec l'adresse de chaque source. Il ne fait que lire : il ne se connecte à aucun compte, n'achète rien, ne publie rien et ne lance aucun fichier.",
+  explorermaintenant:"« Partir » lance une exploration tout de suite. Sans sujet, Atlas prend le prochain objectif de ta page « Direction d'Atlas ». Tes mots-clés partent vers un moteur de recherche, comme quand tu cherches toi-même. Si tu écris dans le chat, l'explorateur s'interrompt pour te laisser la place, puis reprend.",
+  explorerauto:"Atlas doit être ouvert pour explorer. « Il me demande mon accord » : il prépare ses recherches et attend ton feu vert dans le journal. « Il part seul » : il respecte quand même tes horaires, tes sites et ta limite de pages.",
+  explorerzone:"Un site interdit ne sera jamais ouvert, même si une autre page y renvoie. Atlas respecte aussi les sites qui refusent les robots ou les IA, et n'ouvre jamais les appareils de ton réseau.",
+  explorerjournal:"Chaque exploration y est notée : recherches, pages ouvertes ou refusées, et ce qu'Atlas en a retenu. Une page peut se tromper ou contenir un piège : vérifie les informations importantes. Effacer le journal ne supprime pas les notes, qui restent dans « Mémoire locale ».",
+};
+function toggleInfo(b,text,host){
+  const open=host.querySelector(":scope > .info-text");
+  if(open){open.remove();b.setAttribute("aria-expanded","false");if(open.dataset.text===text)return}
+  const p=el("p","info-text",text);p.dataset.text=text;p.setAttribute("role","note");host.append(p);b.setAttribute("aria-expanded","true");
+}
+function infoButton(text,name,host){
+  const b=el("button","info","i");b.type="button";b.setAttribute("aria-label","À quoi sert "+name+" ?");b.setAttribute("aria-expanded","false");
+  b.addEventListener("click",e=>{e.preventDefault();toggleInfo(b,text,host)});return b;
+}
+document.querySelectorAll("button[data-info]").forEach(b=>{
+  b.setAttribute("aria-expanded","false");
+  b.addEventListener("click",()=>{
+    const near=b.closest(".panel-heading")||b.closest("p.hint,h3,h4,label,.dialog-header > div");let box=near.nextElementSibling;
+    if(near.matches(".dialog-header > div")){toggleInfo(b,INFOS[b.dataset.info],near);return}
+    if(!box||!box.classList.contains("info-slot")){box=el("div","info-slot");near.after(box)}
+    toggleInfo(b,INFOS[b.dataset.info],box);
+  });
+});
+function providerInfo(p){
+  const parts=[p.label+" est un hébergeur"+(p.country?" ("+p.country+")":"")+" : ses ordinateurs font fonctionner "+(p.models.length?p.models.slice(0,3).map(m=>m.label).join(", ")+(p.models.length>3?" et d'autres IA":""):"plusieurs IA")+"."];
+  parts.push("Limite gratuite : "+p.quota+".");
+  if(!p.needs_key)parts.push(p.manual?"Aucun compte à créer : appuie sur « Activer ».":"Aucun compte à créer : il marche dès que les IA en ligne sont autorisées.");
+  else parts.push("Il faut un compte gratuit : appuie sur « Créer une clé », inscris-toi, copie la clé et colle-la ici.");
+  if(!p.verified)parts.push("« Non vérifié » veut dire que je n'ai pas pu confirmer qui le gère ni ce qu'il fait de tes demandes. Atlas ne l'utilise que si tu l'actives. N'y envoie rien de personnel.");
+  if(p.note)parts.push(p.note);
+  return parts.join(" ");
+}
+function onlineProvider(p){
+  const row=el("div","online-provider");const head=el("div","online-provider-head");const name=el("strong","",p.label);
+  name.append(" ",infoButton(providerInfo(p),p.label,row));
+  const state=p.ready?(p.needs_key?"Connecté "+p.hint:"Prêt, sans clé"):p.has_key?"Coupé":"Clé à ajouter";
+  const pills=el("span","online-pills");if(!p.verified)pills.append(el("span","pill warn","Non vérifié"));pills.append(el("span","pill"+(p.ready?"":" off"),state));
+  head.append(name,pills);
+  row.append(head,el("small","","Gratuit : "+p.quota+". "+p.note));
+  const act=el("div","online-key");
+  if(p.has_key){
+    if(p.manual&&!p.ready)act.append(button("Activer",async e=>{
+      if(!confirm("Activer "+p.label+" ? "+p.note+" N'y envoie rien de personnel."))return;
+      e.target.disabled=true;e.target.textContent="Activation…";
+      if(await onlineSave("/api/online/activate",{provider:p.id,on:true}))$("online-feedback").textContent=p.label+" est activé.";
+    },"primary"));
+    if(p.ready)act.append(button("Tester la connexion",async e=>{
+      e.target.disabled=true;e.target.textContent="Test en cours…";let r=null;
+      try{r=await api("/api/online/test",{provider:p.id})}catch(err){dialogError(err)}
+      await loadOnline().catch(()=>{});$("online-feedback").textContent=r?r.tested:"";
+    },"secondary"));
+    if(p.manual&&p.ready)act.append(button("Désactiver",()=>onlineSave("/api/online/activate",{provider:p.id,on:false}),"secondary"));
+    if(p.from_system)act.append(el("small","","Clé définie dans Windows"));
+    else if(p.needs_key)act.append(button("Retirer la clé",()=>{if(confirm("Retirer cette clé d'Atlas ?"))onlineSave("/api/online/key",{provider:p.id,key:""})},"secondary"));
+  }else{
+    const field=(type,label)=>{const i=el("input");i.type=type;i.autocomplete="off";i.placeholder=label;i.setAttribute("aria-label",label+" "+p.label);act.append(i);return i};
+    const account=p.account_label?field("text",p.account_label):null;const key=field("password","Colle ta clé gratuite ici");
+    const save=button("Vérifier et enregistrer",async()=>{
+      if(!key.value.trim()||account&&!account.value.trim())return;
+      if(!p.verified&&!confirm("Connecter "+p.label+" ? "+p.note+" N'y envoie rien de personnel."))return;
+      save.disabled=true;save.textContent="Vérification…";key.blur();
+      const typed=[key.value.trim(),account?account.value.trim():""];
+      if(await onlineSave("/api/online/key",{provider:p.id,key:typed[0],account:typed[1]}))$("online-feedback").textContent=p.label+" est connecté.";
+    },"primary");
+    key.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();save.click()}});
+    const link=el("a","","Créer une clé");link.href=p.url;link.target="_blank";link.rel="noopener noreferrer";
+    act.append(save,link);
+  }
+  row.append(act);return row;
+}
+const ONLINE_GROUPS=[
+  ["pret","Prêts à l'emploi",p=>p.ready],
+  ["simple","À activer, sans compte",p=>!p.ready&&p.has_key],
+  ["cle","Avec une clé gratuite",p=>!p.has_key&&p.verified],
+  ["inconnu","Avec une clé gratuite, non vérifiés",p=>!p.has_key&&!p.verified],
+];
+function renderOnline(){
+  const d=online.data;
+  $("online-enabled").checked=d.config.enabled;$("online-learn").checked=d.config.learn;
+  $("online-state").textContent=d.config.enabled?"Actives":"Coupées";$("online-state").classList.toggle("off",!d.config.enabled);
+  const box=$("online-providers");
+  if(!box.contains(document.activeElement)||document.activeElement.tagName!=="INPUT"){
+    const open=new Set([...box.querySelectorAll("details[open]")].map(x=>x.dataset.group));const first=!box.children.length;
+    box.replaceChildren(...ONLINE_GROUPS.map(([id,title,test])=>{
+      const rows=d.providers.filter(test);if(!rows.length)return null;
+      const g=el("details","online-group");g.dataset.group=id;g.open=open.has(id)||first&&id==="pret";
+      const list=el("div","notes-list");list.append(...rows.map(onlineProvider));g.append(el("summary","",title+" ("+rows.length+")"),list);return g;
+    }).filter(Boolean));
+  }
+  const models=$("online-models");models.replaceChildren();
+  for(const p of d.providers.filter(p=>p.ready))for(const m of p.models){
+    const row=el("div","online-model");const l=el("label","mt-item");const check=el("input");check.type="checkbox";check.checked=m.allowed;check.value=m.name;
+    check.addEventListener("change",()=>{
+      const shown=[...models.querySelectorAll("input")];const names=new Set(shown.map(x=>x.value));
+      onlineSave("/api/online/config",{excluded:[...d.config.excluded.filter(x=>!names.has(x)),...shown.filter(x=>!x.checked).map(x=>x.value)]});
+    });
+    l.append(check,document.createTextNode(m.label),el("small","",p.label+" · "+m.today+" aujourd'hui"+(m.paused?" · "+m.paused:"")));
+    const line=el("div","online-model-line");line.append(l,infoButton(m.info+" Hébergée par "+p.label+".",m.label,row));row.append(line);models.append(row);
+  }
+  $("online-lessons-total").textContent=d.lessons.total;$("online-lessons-total").classList.toggle("off",!d.lessons.total);$("online-lessons-clear").disabled=!d.lessons.total;
+  const list=$("online-lessons");list.replaceChildren();
+  if(!d.lessons.items.length)list.append(el("p","hint","Aucune leçon pour l'instant."));
+  for(const it of d.lessons.items){
+    const item=el("div","note-item");const text=el("div");
+    text.append(el("strong","",it.question.slice(0,160)),el("small","",[it.model,{chat:"Chat",studio:"Studio",recherche:"Recherche",professeur:"Professeur",labo:"Labo sécurité"}[it.source]||it.source,it.verified?"tests réussis":"non vérifiée",it.trainable?"entraînement possible":"mémoire seulement"].join(" · ")));
+    const read=button("Lire",async()=>{try{const n=await api("/api/note?id="+it.id);const old=item.querySelector("pre");if(old)old.remove();else item.append(el("pre","lesson-text",n.text))}catch(e){dialogError(e)}});
+    item.append(text,read,button("Supprimer",async()=>{if(await onlineSave("/api/online/lessons/delete",{id:it.id}))loadNotes().catch(()=>{})}));list.append(item);
+  }
+}
+$("online-open").addEventListener("click",async()=>{try{await loadOnline();$("online-dialog").showModal()}catch(e){popError(e)}});
+$("online-enabled").addEventListener("change",()=>onlineSave("/api/online/config",{enabled:$("online-enabled").checked}));
+$("online-learn").addEventListener("change",()=>onlineSave("/api/online/config",{learn:$("online-learn").checked}));
+$("online-lessons-clear").addEventListener("click",async()=>{if(confirm("Effacer toutes les leçons des IA en ligne ? Un modèle déjà entraîné ne les oublie pas."))if(await onlineSave("/api/online/lessons/delete",{all:true}))loadNotes().catch(()=>{})});
+$("model").addEventListener("change",updatePrivacy);
+// --- Mémoire personnelle et styles (v0.9.2) ---
+const personal={data:null};
+async function loadPersonal(){
+  const d=await api("/api/personal");personal.data=d;
+  $("personal-count").textContent=d.facts.length;
+  const sel=$("reply-style");const cur=d.settings.style;
+  if(sel.options.length!==d.styles.length){sel.replaceChildren();for(const st of d.styles)sel.append(new Option(st.label,st.id))}
+  sel.value=cur;
+  $("personal-enabled").checked=d.settings.enabled;$("personal-auto").checked=d.settings.auto;$("personal-auto").disabled=!d.settings.enabled;
+  if(document.activeElement!==$("personal-custom"))$("personal-custom").value=d.settings.custom_style||"";
+  renderPersonal();return d;
+}
+function renderPersonal(){
+  const box=$("personal-list");box.replaceChildren();const facts=personal.data?.facts||[];
+  if(!facts.length)box.append(el("p","hint","Aucun souvenir pour l'instant."));
+  for(const f of facts){
+    const item=el("div","note-item");const text=el("div");
+    text.append(el("strong","",f.text),el("small","",{manuel:"Ajouté par toi",chat:"Demandé dans le chat",auto:"Appris automatiquement"}[f.source]||f.source));
+    const edit=button("Modifier",async()=>{const v=prompt("Modifier le souvenir :",f.text);if(v===null)return;try{await api("/api/personal/update",{id:f.id,text:v});await loadPersonal()}catch(e){dialogError(e)}});
+    const del=button("Oublier",async()=>{try{await api("/api/personal/delete",{id:f.id});await loadPersonal()}catch(e){dialogError(e)}});
+    item.append(text,edit,del);box.append(item);
+  }
+}
+$("personal-open").addEventListener("click",async()=>{try{await loadPersonal();$("personal-dialog").showModal()}catch(e){popError(e)}});
+$("personal-add").addEventListener("click",async()=>{const v=$("personal-new").value.trim();if(!v)return;try{await api("/api/personal/add",{text:v});$("personal-new").value="";await loadPersonal()}catch(e){dialogError(e)}});
+$("personal-new").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("personal-add").click()}});
+$("personal-enabled").addEventListener("change",async()=>{try{await api("/api/personal/config",{enabled:$("personal-enabled").checked});await loadPersonal()}catch(e){dialogError(e)}});
+$("personal-auto").addEventListener("change",async()=>{try{await api("/api/personal/config",{auto:$("personal-auto").checked})}catch(e){dialogError(e)}});
+$("personal-clear").addEventListener("click",async()=>{if(!confirm("Effacer tous les souvenirs d'Atlas sur toi ?"))return;try{await api("/api/personal/delete",{all:true});await loadPersonal()}catch(e){dialogError(e)}});
+$("personal-learn").addEventListener("click",async()=>{const b=$("personal-learn");b.disabled=true;$("personal-feedback").textContent="";try{const r=await api("/api/personal/learn",{model:$("model").value||"auto"});await loadPersonal();alert(r.added.length?"Nouveaux souvenirs :\n- "+r.added.join("\n- "):"Rien de nouveau à retenir dans les derniers échanges.")}catch(e){dialogError(e)}finally{b.disabled=false}});
+$("personal-custom-save").addEventListener("click",async()=>{try{await api("/api/personal/config",{custom_style:$("personal-custom").value,style:"perso"});await loadPersonal();$("personal-feedback").textContent="Style personnalisé enregistré et choisi ✓"}catch(e){dialogError(e)}});
+$("reply-style").addEventListener("change",async()=>{
+  const v=$("reply-style").value;
+  if(v==="perso"&&!(personal.data?.settings.custom_style)){await loadPersonal();$("personal-dialog").showModal();$("personal-custom").focus();$("reply-style").value=personal.data?.settings.style||"normal";return}
+  try{await api("/api/personal/config",{style:v})}catch(e){popError(e)}
+});
+loadPersonal().catch(()=>{});
+$("use-think").checked=localStorage.getItem("atlas-think")==="1";
+$("use-think").addEventListener("change",()=>localStorage.setItem("atlas-think",$("use-think").checked?"1":"0"));
+$("memory-open").addEventListener("click",openMemory);$("quick-memory").addEventListener("click",openMemory);
+document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>$(b.dataset.close).close()));
+document.querySelectorAll("[data-prompt]").forEach(b=>b.addEventListener("click",()=>{$("prompt").value=b.dataset.prompt;if(b.dataset.persona)$("persona").value=b.dataset.persona;if(b.dataset.web){$("web-mode").value=b.dataset.web;updatePrivacy()}$("prompt").focus()}));
+$("start-engine").addEventListener("click",async()=>{try{await api("/api/engine/start",{});await refreshStatus()}catch(e){dialogError(e)}});
+$("pull-model").addEventListener("click",async()=>{try{await api("/api/engine/pull",{model:$("download-model").value});await refreshStatus()}catch(e){dialogError(e)}});
+$("send").addEventListener("click",send);
+$("stop").addEventListener("click",stopGeneration);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&state.busy&&!document.querySelector("dialog[open]")){e.preventDefault();stopGeneration()}});
+// Recherche dans toutes les conversations (v0.9).
+let searchTimer=null;
+function renderSearch(results,q){
+  const box=$("search-results");box.replaceChildren();
+  if(!results.length){box.append(el("div","search-empty","Aucun résultat pour « "+q+" »."));return}
+  for(const r of results){
+    const b=button("",async()=>{try{clearSearch();await selectChat(r.chat);flashMessage(r.message)}catch(e){popError(e)}},"chat-entry search-hit");b.disabled=state.busy;
+    b.append(el("strong","",r.title),el("small","",(r.role==="user"?"Toi : ":"Atlas : ")+r.snippet));b.title=r.title;box.append(b);
+  }
+}
+function flashMessage(id){const n=document.querySelector('#message-list [data-id="'+Number(id)+'"]');if(n){n.scrollIntoView({block:"center"});n.classList.add("flash");setTimeout(()=>n.classList.remove("flash"),2200)}}
+function clearSearch(){$("chat-search").value="";$("chat-search-clear").classList.add("hidden");$("search-results").classList.add("hidden");$("chat-list").classList.remove("hidden")}
+$("chat-search").addEventListener("input",()=>{
+  clearTimeout(searchTimer);const q=$("chat-search").value.trim();
+  $("chat-search-clear").classList.toggle("hidden",!q);
+  if(q.length<2){$("search-results").classList.add("hidden");$("chat-list").classList.remove("hidden");return}
+  searchTimer=setTimeout(async()=>{try{const r=await api("/api/chats/search?q="+encodeURIComponent(q));if($("chat-search").value.trim()!==q)return;$("chat-list").classList.add("hidden");$("search-results").classList.remove("hidden");renderSearch(r,q)}catch(e){popError(e)}},250);
+});
+$("chat-search").addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();clearSearch()}});
+$("chat-search-clear").addEventListener("click",clearSearch);
+$("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}});
+$("save-note").addEventListener("click",saveNote);$("cancel-edit").addEventListener("click",clearNote);
+$("import-files").addEventListener("change",()=>importFiles().catch(dialogError));$("note-filter").addEventListener("input",renderNotes);
+$("delete-chat").addEventListener("click",async()=>{if(!state.chat||!confirm("Supprimer définitivement cette conversation ?"))return;try{await api("/api/chats/delete",{id:state.chat});await loadChats();if(state.chats.length)await selectChat(state.chats[0].id);else await newChat()}catch(e){popError(e)}});
+$("export").addEventListener("click",()=>{
+  const text=state.messages.map(m=>"## "+(m.role==="user"?"Moi":"Atlas")+"\n\n"+m.content+((m.metadata?.sources||[]).length?"\n\nSources :\n"+m.metadata.sources.map(s=>"- "+s.title+" : "+s.url).join("\n"):"")).join("\n\n");
+  saveFile("conversation-atlas.md",text);
+});
+function updatePrivacy(){
+  if(!uncensored.on&&isOnline($("model").value)){
+    $("privacy-label").textContent="IA en ligne gratuite : ta demande part sur Internet, sans tes souvenirs ni tes notes. Évite les données privées.";return;
+  }
+  $("privacy-label").textContent=$("web-mode").value==="off"?"Hors ligne : aucune recherche web.":$("web-mode").value==="auto"?"Internet automatique : le modèle peut envoyer une requête publique.":$("web-mode").value==="deep"?"Recherche approfondie : 3 à 5 recherches publiques, jusqu'à 12 pages lues, puis un rapport sourcé (plusieurs minutes).":"Internet forcé : requête publique et lecture de pages. Évite les secrets.";
+}
+$("web-mode").addEventListener("change",updatePrivacy);
+// ----- v0.22.0 : niveaux du chat. « Normal » à chaque ouverture ; Atlas choisit la taille du modèle sans refus d'après le matériel. -----
+const LEVEL_NAMES={normal:"Normal",libre:"Non censuré",extreme:"Extrême"};
+function levelSet(level){
+  uncensored.level=level;uncensored.on=level!=="normal";$("freedom").value=level;$("model").disabled=uncensored.on||!!state.busy;
+  const box=document.querySelector(".composer");box.classList.toggle("uncensored",level==="libre");box.classList.toggle("extreme",level==="extreme");
+  updatePrivacy();if(state.status)uncensoredView(state.status);
+}
+const sizeText=r=>r.label+", "+String(r.gb).replace(".",",")+" Go";
+function uncensoredView(s){
+  const u=s.uncensored;if(!u)return;
+  if(uncensored.waiting&&!s.download.active&&Date.now()-uncensored.since>3000){
+    const wanted=uncensored.waiting;uncensored.waiting="";
+    if(/^Échec/.test(s.download.text)||!u.model)showNotice("Le modèle sans refus n'a pas pu être installé. "+s.download.text);
+    else return levelSet(wanted);
+  }
+  if(uncensored.on&&!state.busy&&s.connected&&!u.model){showNotice("Retour au niveau « Normal » : aucun modèle sans refus installé ne convient à ce PC. Choisis de nouveau « Non censuré » pour installer la bonne taille.");return levelSet("normal")}
+  const better=uncensored.on&&u.model&&u.model.name!==u.recommended.name&&!uncensored.waiting,shown=uncensored.waiting||uncensored.level;
+  $("uncensored-bar").classList.toggle("hidden",!uncensored.on&&!uncensored.waiting);$("uncensored-bar").classList.toggle("extreme",shown==="extreme");
+  $("uncensored-name").textContent=LEVEL_NAMES[shown];
+  $("uncensored-text").textContent=uncensored.waiting?"Téléchargement : "+s.download.progress+" %. "+(uncensored.on?"La nouvelle taille servira dès la fin.":"Ce niveau s'activera à la fin. En attendant, le modèle habituel répond."):
+    u.model?"Qwen3 "+u.model.label+" répond sans refus"+(uncensored.level==="extreme"?" et sans avertissement":"")+", sur ce PC. Vérifie ce qui est important.":"";
+  $("uncensored-install").classList.toggle("hidden",!better);$("uncensored-install").disabled=s.download.active||!!state.busy;
+  if(better)$("uncensored-install").textContent="Ce PC peut mieux : installer "+sizeText(u.recommended);
+}
+async function uncensoredInstall(level){
+  const r=state.status.uncensored.recommended;
+  if(!confirm("Télécharger le modèle sans refus adapté à ce PC : Qwen3 "+sizeText(r)+" ?\n\nIl peut se tromper davantage et ne te préviendra pas toujours d'un danger. Tu restes responsable de ce que tu en fais."))return;
+  try{await api("/api/uncensored/install",{confirm:true});uncensored.waiting=level;uncensored.since=Date.now();await refreshStatus()}catch(e){popError(e)}
+}
+$("freedom").addEventListener("change",()=>chooseLevel($("freedom").value));
+async function chooseLevel(want){
+  const s=state.status;$("freedom").value=uncensored.level;
+  if(want==="normal")return levelSet("normal");
+  if(!s?.connected){showNotice("Le moteur local n'est pas démarré : ouvre « Diagnostics & modèles ».");return}
+  if(uncensored.waiting){showNotice("Le téléchargement est en cours : le niveau choisi s'activera à la fin.");return}
+  if(want==="extreme"&&!confirm("Passer au niveau « Extrême » ?\n\nAtlas répondra sans morale, sans avertissement et sans détour, y compris sur des sujets crus ou sombres. Ce niveau est réservé aux adultes. Les réponses peuvent être fausses, choquantes ou dangereuses à suivre.\n\nAtlas lui demande toujours de refuser : aider à causer un tort grave à quelqu'un et tout contenu sexuel impliquant un mineur."))return;
+  if(s.uncensored.model)levelSet(want);else await uncensoredInstall(want);
+}
+$("uncensored-install").addEventListener("click",()=>uncensoredInstall(uncensored.level));
+function renderMetrics(metrics={},benchmark={}){
+  const m=metrics||{};
+  $("metric-speed").textContent=m.tokens_per_sec??"—";
+  $("metric-input").textContent=m.prompt_tokens_per_sec??"—";
+  $("metric-duration").textContent=m.total_sec??"—";
+  $("metric-model").textContent=m.model?"Dernière mesure : "+m.model+" · "+m.tokens+" tokens · chargement "+m.load_sec+" s":"Aucune génération mesurée.";
+  if(benchmark?.model)$("benchmark-text").textContent="Dernier benchmark : "+benchmark.model+" · "+(benchmark.tokens_per_sec??"—")+" tokens/s · "+benchmark.total_sec+" s. Vitesse, pas score d'intelligence.";
+}
+$("hardware-refresh").addEventListener("click",async()=>{try{await api("/api/engine/hardware",{});await refreshStatus();loadGpu()}catch(e){dialogError(e)}});
+$("benchmark").addEventListener("click",async()=>{
+  state.benchmarkBusy=true;$("benchmark").disabled=true;$("benchmark-text").textContent="Mesure en cours…";
+  try{const b=await api("/api/engine/benchmark",{model:$("model").value||"auto"});renderMetrics(b,b)}
+  catch(e){$("benchmark-text").textContent=e.message}
+  finally{state.benchmarkBusy=false;refreshStatus()}
+});
+const ops={studioId:null,runtimes:{},studioPolling:false,learningPolling:false,learningLoaded:false};
+async function openStudio(){
+  $("studio-dialog").showModal();
+  const m=$("model");$("studio-online").classList.toggle("hidden",!isOnline(m.value));
+  $("studio-online").textContent=isOnline(m.value)?"IA en ligne choisie dans le chat : "+m.selectedOptions[0].textContent+". Le cahier des charges, le code et les journaux de tests partiront sur Internet.":"";
+  try{
+    ops.runtimes=await api("/api/studio/runtimes");
+    if(!$("studio-runtime").options.length)for(const [k,v] of Object.entries(ops.runtimes))$("studio-runtime").append(new Option(v.label,k));
+    updateStudioImage();await loadJobs();
+  }catch(e){dialogError(e)}
+}
+function updateStudioImage(){
+  const r=ops.runtimes[$("studio-runtime").value];$("studio-image").textContent=r?"Image Docker locale requise : "+r.image:"";
+  $("studio-libraries-row").classList.toggle("hidden",!r?.libraries);if(!r?.libraries)$("studio-libraries").checked=false;
+}
+$("studio-open").addEventListener("click",openStudio);$("quick-studio").addEventListener("click",openStudio);
+$("studio-runtime").addEventListener("change",()=>{updateStudioImage();$("studio-diagnostic").textContent=""});
+$("studio-check").addEventListener("click",async()=>{
+  $("studio-diagnostic").textContent="Vérification en cours…";
+  try{const r=await api("/api/studio/diagnostic?runtime="+encodeURIComponent($("studio-runtime").value));$("studio-diagnostic").textContent=r.message+(r.available?(r.images[$("studio-runtime").value]?" Image installée.":" Image absente : lance PREPARER_TESTS.bat."):"")}
+  catch(e){$("studio-diagnostic").textContent=e.message}
+});
+async function loadJobs(prefer){
+  const jobs=await api("/api/studio/jobs");const select=$("studio-jobs");const old=prefer||ops.studioId;select.replaceChildren();
+  select.append(new Option("Choisir un projet",""));
+  for(const j of jobs)select.append(new Option(j.state+" · "+j.runtime+" · "+j.spec.slice(0,65),j.id));
+  ops.studioId=jobs.some(j=>j.id===old)?old:jobs[0]?.id||null;
+  select.value=ops.studioId||"";await loadJob();
+}
+function renderJob(r){
+  const target=$("studio-result");
+  const stamp=JSON.stringify([r.id,r.state,r.online?.label,r.message,r.attempts?.length,r.events?.length,r.files]);
+  if(ops.lastJobStamp===stamp)return;
+  ops.lastJobStamp=stamp;target.replaceChildren();
+  const status=el("div","status-line");status.append(el("strong","",r.state==="passed"?"Tests générés réussis":r.state==="failed"?"Tests échoués":r.state==="running"?"Projet en cours":r.state==="queued"?"En attente":r.state),el("span","pill"+(r.passed?"":" off"),r.model));target.append(status);
+  if(r.online)target.append(el("p","meta","IA en ligne : "+r.online.label+" via "+r.online.provider));
+  target.append(el("p","hint",r.message));
+  if(r.knowledge?.length)target.append(el("p","hint","Connaissances locales utilisées : "+r.knowledge.map(x=>x.title).join(" · ")));
+  if(r.skills?.length)target.append(el("p","hint","Skills et agent utilisés : "+r.skills.map(x=>x.name).join(" · ")));
+  if(r.pending_packages?.length){const p=el("p","hint","Bibliothèques en attente d'approbation : "+r.pending_packages.join(", ")+" ");p.append(button("Les approuver",async()=>{try{await api("/api/packages/approve",{runtime:r.runtime,names:r.pending_packages});await loadPackages();p.textContent="Approuvées. Relance le projet pour les utiliser."}catch(e){dialogError(e)}}));target.append(p)}
+  if(r.experts?.length)target.append(el("p","hint","Experts : "+r.experts.map(x=>x.name+" "+(x.ok?"✓":"indisponible")).join(" · ")));
+  for(const attempt of r.attempts||[]){
+    const d=el("details","test-result");d.open=!attempt.passed||r.state==="passed";d.append(el("summary","","Essai "+attempt.number+" · "+(attempt.passed?"Réussi":"Échec")+" · "+attempt.seconds+" s"),el("pre","",attempt.log||attempt.reason||"Aucune sortie."));target.append(d);
+  }
+  if(r.events?.length){
+    const events=el("details","test-result");events.append(el("summary","","Journal des étapes"));const list=el("ol");
+    for(const ev of r.events)list.append(el("li","",ev.message));events.append(list);target.append(events);
+  }
+  const active=["queued","running"].includes(r.state);
+  $("studio-cancel").disabled=!active;$("studio-export").disabled=active;
+  $("studio-start").disabled=active;
+  const files=$("studio-files");const old=files.value;const names=r.files||[];
+  if(JSON.stringify([...files.options].map(o=>o.value).filter(Boolean))!==JSON.stringify(names)){
+    files.replaceChildren(new Option("Choisir un fichier",""));
+    for(const f of names)files.append(new Option(f,f));files.value=names.includes(old)?old:"";
+    if(!files.value)$("studio-preview").textContent="Choisis un fichier pour l'afficher.";
+  }
+}
+async function loadJob(){
+  if(!ops.studioId){$("studio-result").textContent="Aucun projet.";return}
+  if(ops.studioPolling)return;ops.studioPolling=true;
+  const id=ops.studioId;
+  try{const r=await api("/api/studio/job?id="+id);if(id===ops.studioId)renderJob(r)}
+  catch(e){$("studio-result").textContent=e.message}
+  finally{ops.studioPolling=false}
+}
+$("studio-jobs").addEventListener("change",()=>{ops.studioId=$("studio-jobs").value;ops.lastJobStamp=null;$("studio-files").replaceChildren();$("studio-preview").textContent="";loadJob()});
+$("studio-refresh").addEventListener("click",()=>loadJobs().catch(dialogError));
+$("studio-start").addEventListener("click",async()=>{
+  const spec=$("studio-spec").value.trim();if(!spec){$("studio-diagnostic").textContent="Écris ton cahier des charges.";return}
+  const remote=$("studio-experts").checked;
+  const remoteReview=remote&&$("studio-remote-review").checked;
+  if(remote&&!confirm(remoteReview?"Partager le cahier des charges, le code et les journaux des tests avec les nœuds inscrits ?":"Partager le cahier des charges avec les nœuds inscrits ?"))return;
+  if(isOnline($("model").value)&&!confirm("Confier ce projet à l'IA en ligne choisie dans le chat ? Elle recevra le cahier des charges, le code et les journaux de tests."))return;
+  $("studio-start").disabled=true;$("studio-diagnostic").textContent="Préparation…";
+  try{
+    const j=await api("/api/studio/start",{spec,runtime:$("studio-runtime").value,attempts:Number($("studio-attempts").value),model:$("model").value||"auto",remote,remote_review:remoteReview,source_override:$("studio-source").value,test_override:$("studio-tests").value,libraries:$("studio-libraries").checked});
+    $("studio-diagnostic").textContent="Projet démarré.";await loadJobs(j.id);
+  }catch(e){$("studio-diagnostic").textContent=e.message;$("studio-start").disabled=false}
+});
+$("studio-cancel").addEventListener("click",async()=>{try{await api("/api/studio/cancel",{id:ops.studioId});$("studio-diagnostic").textContent="Arrêt demandé. Une génération déjà lancée peut devoir se terminer."}catch(e){dialogError(e)}});
+$("studio-files").addEventListener("change",async()=>{
+  try{const name=$("studio-files").value;if(!name)return;$("studio-preview").textContent=(await api("/api/studio/file?id="+ops.studioId+"&name="+encodeURIComponent(name))).text}catch(e){$("studio-preview").textContent=e.message}
+});
+$("studio-export").addEventListener("click",async()=>{
+  try{
+    const r=await api("/api/studio/export?id="+ops.studioId);const bytes=Uint8Array.from(atob(r.base64),c=>c.charCodeAt(0));
+    const a=el("a");a.href=URL.createObjectURL(new Blob([bytes],{type:"application/zip"}));a.download="atlas-projet-"+ops.studioId.slice(0,8)+".zip";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  }catch(e){dialogError(e)}
+});
+async function loadLearning(fill=false){
+  if(ops.learningPolling)return;ops.learningPolling=true;
+  try{
+    const r=await api("/api/learning");
+    if(fill){
+      $("learning-topics").value=r.topics.join("\n");$("learning-domains").value=r.domains.join("\n");$("learning-interval").value=r.interval_minutes;$("learning-pages").value=r.pages_per_cycle;$("learning-enabled").checked=r.enabled;learningCounts();
+    }
+    $("learning-state").textContent=r.running?"Collecte en cours":r.enabled?"Activée":"Arrêtée";
+    $("learning-state").classList.toggle("off",!r.enabled&&!r.running);
+    $("learning-run").disabled=r.running;
+    const a=r.last_result||{};if(a.time&&ops.lastLearningTime!==a.time){ops.lastLearningTime=a.time;loadNotes().catch(()=>{})}$("learning-result").textContent=r.stored_sources+" sources automatiques enregistrées."+(a.time?" Dernier cycle : "+a.added+" nouvelles, "+a.updated+" actualisées, "+a.duplicate+" identiques.":"");
+    $("learning-next").textContent=r.enabled?"Prochain cycle prévu : "+new Date((r.last_run+r.interval_minutes*60)*1000).toLocaleString("fr-FR"):"Veille périodique inactive.";
+    const errors=$("learning-errors");errors.replaceChildren();for(const e of a.errors||[])errors.append(el("p","",e));
+    const hist=$("learning-history");hist.replaceChildren();
+    if((r.history||[]).length){hist.append(el("strong","","Cycles récents"));for(const h of r.history.slice(-6).reverse())hist.append(el("p","",new Date(h.time*1000).toLocaleString("fr-FR")+" : "+h.read+" pages lues, "+h.added+" nouvelles, "+h.updated+" actualisées"+(h.empty?", "+h.empty+" recherches sans résultat":"")+(h.errors?", "+h.errors+" erreurs":"")))}
+  }catch(e){$("learning-result").textContent=e.message}
+  finally{ops.learningPolling=false}
+}
+$("learning-open").addEventListener("click",()=>{$("learning-dialog").showModal();loadLearning(true)});
+$("learning-save").addEventListener("click",async()=>{
+  try{
+    const list=id=>$(id).value.split("\n").map(x=>x.trim()).filter(Boolean);
+    await api("/api/learning/config",{topics:list("learning-topics"),domains:list("learning-domains"),interval_minutes:Number($("learning-interval").value),pages_per_cycle:Number($("learning-pages").value),enabled:$("learning-enabled").checked});
+    await loadLearning(true);await loadNotes();
+  }catch(e){dialogError(e)}
+});
+function learningCounts(){const n=id=>$(id).value.split("\n").filter(x=>x.trim()).length;$("learning-counts").textContent="("+n("learning-topics")+" thèmes, "+n("learning-domains")+" domaines)"}
+$("learning-topics").addEventListener("input",learningCounts);$("learning-domains").addEventListener("input",learningCounts);
+$("learning-test").addEventListener("click",async()=>{
+  const out=$("learning-test-result");out.textContent="Recherche d'essai en cours…";$("learning-test").disabled=true;
+  try{
+    const list=id=>$(id).value.split("\n").map(x=>x.trim()).filter(Boolean);
+    const r=await api("/api/learning/test",{topics:list("learning-topics"),domains:list("learning-domains"),interval_minutes:Number($("learning-interval").value),pages_per_cycle:Number($("learning-pages").value)});
+    out.replaceChildren(el("strong","","Essai avec le thème « "+r.topic+" » sur les "+r.rows.length+" premiers domaines"));
+    for(const row of r.rows){const p=el("p","",(row.ok?"✓ ":"✗ ")+row.domain+" : "+row.message);out.append(p);for(const x of row.results){const u=safeURL(x.url);if(u){const a=el("a","",x.title||u);a.href=u;a.target="_blank";a.rel="noopener";out.append(el("br"),a)}}}
+  }catch(e){out.textContent=e.message}
+  finally{$("learning-test").disabled=false}
+});
+$("learning-run").addEventListener("click",async()=>{try{await api("/api/learning/run",{});await loadLearning()}catch(e){dialogError(e)}});
+async function loadNodes(probe=false){
+  const list=$("node-list");if(probe)list.textContent="Vérification des connexions…";
+  try{
+    const nodes=await api(probe?"/api/cluster/health":"/api/cluster");$("cluster-count").textContent=nodes.length;list.replaceChildren();
+    if(!nodes.length)list.append(el("p","hint","Aucune machine inscrite."));
+    for(const n of nodes){
+      const row=el("div","note-item node-row");const txt=el("div");
+      txt.append(el("strong","",n.name),el("small","",n.url));
+      if(n.online!==undefined){
+        txt.append(el("small","",n.online?(n.connected?"Connecté · "+(n.hardware?.ram||"?")+" Go RAM · "+(n.models||[]).join(", "):"Nœud joignable, moteur arrêté"):"Hors ligne : "+n.error));
+        if(n.online&&n.hardware?.gpu?.length)txt.append(el("small","",n.hardware.gpu.map(g=>g.name+" · "+g.vram+" Go VRAM").join(" / ")));
+        if(n.metrics?.tokens_per_sec!=null)txt.append(el("small","",n.metrics.tokens_per_sec+" tokens/s (dernière génération)"));
+      }
+      const del=button("Retirer",async()=>{if(!confirm("Retirer ce PC de confiance ?"))return;try{await api("/api/cluster/delete",{key:n.key});loadNodes()}catch(e){dialogError(e)}});
+      row.append(txt,del);list.append(row);
+    }
+  }catch(e){list.textContent=e.message}
+}
+$("cluster-open").addEventListener("click",()=>{$("cluster-dialog").showModal();loadNodes()});
+$("node-refresh").addEventListener("click",()=>loadNodes(true));
+$("node-add").addEventListener("click",async()=>{
+  $("node-add").disabled=true;$("node-feedback").textContent="Vérification du certificat et de l'identité…";
+  try{
+    const r=await api("/api/cluster/add",{name:$("node-name").value,url:$("node-url").value,id:$("node-id").value,token:$("node-secret").value,fingerprint:$("node-fingerprint").value});
+    $("node-feedback").textContent="Nœud inscrit : "+r.name;$("node-secret").value="";await loadNodes(true);
+  }catch(e){$("node-feedback").textContent=e.message}
+  finally{$("node-add").disabled=false}
+});
+setInterval(()=>{
+  if($("studio-dialog").open)loadJob();
+  if($("learning-dialog").open)loadLearning();
+},2000);
+const brainState={loading:false,variants:null,evolution:null,lastRevisionStamp:"",lastFeedbackStamp:"",logId:null};
+async function openBrain(){
+  if(!$("brain-dialog").open)$("brain-dialog").showModal();
+  await refreshBrain(true);await loadFeedback();await loadMemoryTraining(false,true);
+}
+$("brain-open").addEventListener("click",()=>openBrain().catch(dialogError));
+$("quick-brain").addEventListener("click",()=>openBrain().catch(dialogError));
+async function refreshBrain(fill=false){
+  if(brainState.loading)return;brainState.loading=true;
+  try{
+    const [b,e]=await Promise.all([api("/api/brain"),api("/api/evolution")]);
+    brainState.variants=b;brainState.evolution=e;
+    const suggested=b.variants[b.recommended];$("brain-kind").textContent=suggested.moe?"MoE recommandé":"Dense recommandé";
+    $("brain-recommended").textContent="Profil automatique : "+suggested.alias+" · téléchargement environ "+suggested.gb+" Go.";
+    const variantSel=$("brain-variant");const trainSel=$("evolution-base");
+    if(variantSel.options.length===1){
+      for(const [k,v] of Object.entries(b.variants)){
+        variantSel.append(new Option(v.alias+" — "+(v.moe?"MoE":"dense")+" ("+v.gb+" Go)",k));
+        trainSel.append(new Option(v.repo,k));
+      }
+    }
+    const variantList=$("brain-variants");variantList.replaceChildren();
+    for(const [k,v] of Object.entries(b.variants)){
+      const row=el("div","brain-row");const txt=el("div");txt.append(el("strong","",v.alias),el("small","",(v.moe?("MoE "+(v.params_b||30)+"B / ~"+(v.active_b||3)+"B actifs"):"Dense")+" · "+v.gb+" Go · "+(v.fit?"compatible estimé":"budget mémoire insuffisant")));row.append(txt,el("span","pill"+(v.installed&&v.verified?"":" off"),v.installed?(v.verified?"Vérifié":"Non vérifié"):"Non installé"));variantList.append(row);
+    }
+    $("brain-progress").value=b.download.progress;$("brain-download").textContent=b.download.text||"Choisis une variante.";
+    $("brain-install").disabled=b.download.active||!!e.running;
+    const n=e.stats;$("experience-total").textContent=n.total+" exemples";$("experience-train").textContent=n.train;$("experience-valid").textContent=n.valid;$("experience-ready").textContent=n.ready?"Oui":"Non";
+    $("neural-status").textContent=e.running?"En cours":e.config.enabled?"Automatique":"Arrêtée";
+    $("neural-status").classList.toggle("off",!e.running&&!e.config.enabled);
+    $("neural-profile").textContent=(e.recommended?"Profil neuronal : "+b.variants[e.recommended].repo+". ":"")+ (e.profile.eligible?"Matériel estimé compatible.":e.profile.reasons.join(" "))+" · "+e.disk_free+" Go disque libres.";
+    $("neural-runtime").textContent=(e.runtime_installed?"Environnement Python neuronal présent. ":"Environnement neuronal non installé. ")+(e.recommended&&e.prepared[e.recommended]?"Checkpoint préparé.":"Checkpoint à préparer.")+(e.ac_power===false?" · Batterie : entraînement suspendu.":"");
+    if(fill){
+      trainSel.value=e.config.base;$("evolution-min").value=e.config.min_new;$("evolution-hours").value=e.config.interval_hours;$("evolution-steps").value=e.config.steps;$("evolution-examples").value=e.config.max_examples;$("evolution-gain").value=e.config.min_gain;
+      $("evolution-enabled").checked=e.config.enabled;$("evolution-activate").checked=e.config.auto_activate;$("evolution-projects").checked=e.config.learn_projects;
+    }
+    $("evolution-run-message").textContent=e.message;
+    $("evolution-start").disabled=!!e.running||!e.runtime_installed||!n.ready||!e.recommended||!e.prepared[e.recommended]||!e.profile.eligible;
+    $("evolution-stop").disabled=!e.running;$("evolution-save").disabled=!!e.running;
+    $("evolution-active-model").textContent=e.active?(e.active.trial?"À l'essai jusqu'à la fermeture d'Atlas : ":"Active : ")+e.active.name+" · gain de perte "+e.active.evaluation.gain_pct+" %":"Aucune adaptation active : modèle de base Atlas.";
+    $("evolution-reset").disabled=!!e.running||!e.active;
+    renderRevisions(e);
+    if(brainState.logId&&(e.running===brainState.logId||fill))await renderEvolutionLog(brainState.logId);
+  }catch(err){$("brain-download").textContent=err.message}
+  finally{brainState.loading=false}
+}
+$("brain-install").addEventListener("click",async()=>{
+  if(!confirm("Installer le modèle local sélectionné ? Les poids peuvent occuper plusieurs gigaoctets."))return;
+  $("brain-install").disabled=true;
+  try{await api("/api/brain/install",{base:$("brain-variant").value,force:$("brain-force").checked});await refreshBrain();await refreshStatus()}
+  catch(e){$("brain-download").textContent=e.message;$("brain-install").disabled=false}
+});
+async function loadFeedback(){
+  const target=$("feedback-list");
+  try{
+    const rows=await api("/api/evolution/feedback");
+    target.replaceChildren();
+    if(!rows.length)target.append(el("p","hint","Aucune correction validée."));
+    for(const r of rows.slice().sort((a,b)=>b.updated-a.updated)){
+      const item=el("div","brain-row");const txt=el("div");txt.append(el("strong","",r.question.slice(0,100)),el("small","",r.split==="train"?"Entraînement":"Validation réservée"));
+      const bar=el("div","revision-actions");
+      bar.append(button("Modifier",()=>{$("feedback-question").value=r.question;$("feedback-answer").value=r.answer;$("feedback-answer").focus()}),
+        button("Supprimer",async()=>{if(confirm("Supprimer cet exemple du jeu de données et de sa note ? Les adaptations précédentes ne sont pas désapprises.")){try{await api("/api/evolution/feedback/delete",{key:r.key});await loadFeedback();await loadNotes();await refreshBrain()}catch(e){dialogError(e)}}}));
+      txt.append(bar);item.append(txt);target.append(item);
+    }
+  }catch(e){target.textContent=e.message}
+}
+$("feedback-add").addEventListener("click",async()=>{
+  if(!confirm("As-tu vérifié cette réponse ? Elle sera utilisée comme connaissance et comme exemple d'entraînement/validation."))return;
+  try{
+    const r=await api("/api/evolution/feedback/add",{question:$("feedback-question").value,answer:$("feedback-answer").value});
+    $("feedback-message").textContent="Correction enregistrée dans "+(r.split==="train"?"l'entraînement":"la validation réservée")+".";
+    $("feedback-question").value="";$("feedback-answer").value="";await loadFeedback();await loadNotes();await refreshBrain();
+  }catch(e){$("feedback-message").textContent=e.message}
+});
+$("neural-probe").addEventListener("click",async()=>{
+  $("neural-probe").disabled=true;$("neural-probe-result").textContent="Vérification en cours…";
+  try{
+    const r=await api("/api/evolution/probe",{});$("neural-probe-result").textContent=r.message+(r.gpu?.length?" "+r.gpu.map(g=>g.name+" · "+g.free+" Go disponibles").join(" / "):"");
+  }catch(e){$("neural-probe-result").textContent=e.message}finally{$("neural-probe").disabled=false}
+});
+$("evolution-save").addEventListener("click",async()=>{
+  if($("evolution-enabled").checked&&!confirm("Autoriser l'entraînement local automatique ? Il peut utiliser intensivement le GPU et le disque, quand Atlas est inactif."))return;
+  try{
+    await api("/api/evolution/config",{base:$("evolution-base").value,min_new:Number($("evolution-min").value),interval_hours:Number($("evolution-hours").value),steps:Number($("evolution-steps").value),max_examples:Number($("evolution-examples").value),min_gain:Number($("evolution-gain").value),enabled:$("evolution-enabled").checked,auto_activate:$("evolution-activate").checked,learn_projects:$("evolution-projects").checked});
+    await refreshBrain(true);
+  }catch(e){$("evolution-run-message").textContent=e.message}
+});
+$("evolution-start").addEventListener("click",async()=>{
+  if(!confirm("Lancer maintenant un entraînement local avec tes exemples approuvés ?"))return;
+  $("evolution-start").disabled=true;
+  try{const r=await api("/api/evolution/run",{});brainState.logId=r.id;await refreshBrain()}catch(e){$("evolution-run-message").textContent=e.message;$("evolution-start").disabled=false}
+});
+$("evolution-stop").addEventListener("click",async()=>{try{await api("/api/evolution/cancel",{});await refreshBrain()}catch(e){dialogError(e)}});
+async function renderEvolutionLog(id){
+  try{let r=await api("/api/evolution/log?id="+id);$("evolution-log").textContent=r.text||"Aucune sortie pour le moment."}
+  catch(e){$("evolution-log").textContent=e.message}
+}
+const REVISION={queued:"En attente",running:"En cours",accepted:"Acceptée",rejected:"Refusée",cancelled:"Arrêtée",interrupted:"Interrompue",error:"Échec"};
+function renderRevisions(e){
+  const stamp=JSON.stringify([e.active?.id,e.running,e.revisions.map(x=>[x.id,x.state,x.message])]);
+  if(stamp===brainState.lastRevisionStamp)return;brainState.lastRevisionStamp=stamp;
+  const target=$("evolution-versions");target.replaceChildren();
+  if(!e.revisions.length)target.append(el("p","hint","Aucun entraînement effectué."));
+  for(const r of e.revisions){
+    const row=el("div","brain-row");const txt=el("div");
+    txt.append(el("strong","",r.base+" · "+r.id.slice(0,8)),el("small","",new Date(r.created*1000).toLocaleString("fr-FR")+" · "+r.message));
+    const d=r.evaluation?.decision;
+    if(d){
+      txt.append(el("small","", "Perte avant : "+r.evaluation.baseline.loss.toFixed(4)+" · après : "+r.evaluation.candidate.loss.toFixed(4)+" · gain "+d.gain_pct+" %"));
+      txt.append(el("small","", "Régression : "+d.baseline_tests+"/"+d.total_tests+" avant → "+d.candidate_tests+"/"+d.total_tests+" après"));
+      if(d.reasons.length)txt.append(el("small","",d.reasons.join(" ")));
+    }
+    const bar=el("div","revision-actions");
+    bar.append(button("Journal",()=>{brainState.logId=r.id;renderEvolutionLog(r.id)}));
+    if(r.state==="accepted"&&e.active?.id!==r.id&&!e.running)bar.append(button("Activer",async()=>{if(confirm("Activer cette version évaluée ?")){try{await api("/api/evolution/activate",{id:r.id});await refreshBrain();await refreshStatus()}catch(e){dialogError(e)}}}));
+    if(r.state==="rejected"&&!e.running){
+      const trying=e.active?.id===r.id;
+      bar.append(button(trying?"Arrêter l'essai":"Essayer quand même",async()=>{
+        if(!trying&&!confirm("Cette version a été refusée par l'évaluation : elle peut répondre moins bien. L'essayer jusqu'à la fermeture d'Atlas ?"))return;
+        try{await api("/api/evolution/try",{id:trying?null:r.id});await refreshBrain();await refreshStatus()}catch(e){dialogError(e)}}));
+    }
+    txt.append(bar);row.append(txt,el("span","pill"+(r.state==="accepted"?"":" off"),e.active?.id===r.id?(e.active.trial?"À l'essai":"Active"):REVISION[r.state]||r.state));target.append(row);
+  }
+}
+// v0.10.0 : entraîner avec ma mémoire (aperçu, sélection, machine, lancement)
+const mtState={data:null,remote:false,stamp:""};
+function mtSelection(){
+  const d=mtState.data;if(!d)return null;
+  const sel={sources:{},exclude_notes:[...d.preview.selection.exclude_notes],exclude_facts:[...d.preview.selection.exclude_facts]};
+  for(const box of $("mt-sources").querySelectorAll("input"))sel.sources[box.dataset.source]=box.checked;
+  return sel;
+}
+async function mtSave(sel){
+  try{await api("/api/memory-training/config",{selection:sel,target:$("mt-target").value});await loadMemoryTraining(mtState.remote,true)}
+  catch(e){$("mt-message").textContent=e.message}
+}
+function mtRender(d,force){
+  const p=d.preview;const stamp=JSON.stringify([p.digest,p.selection,d.targets.map(t=>[t.id,t.eligible,t.label]),d.target,d.prepare.active]);
+  $("mt-total").textContent=p.total+(p.total>1?" exemples":" exemple");$("mt-total").classList.toggle("off",!p.ready);
+  $("mt-ready").textContent=p.ready?("Prêt : "+p.train+" exemples d'entraînement et "+p.valid+" de validation."+(p.excluded.secret?" "+p.excluded.secret+" passage(s) écarté(s) car ils ressemblent à un secret.":"")):p.reasons.join(" ");
+  $("mt-message").textContent=d.prepare.active?("Préparation des poids : "+(d.prepare.last||"téléchargement…")):(d.message&&d.message!=="Entraînement désactivé."?d.message:"");
+  $("mt-run").disabled=!!d.running||!p.ready||!!d.prepare.active;
+  $("mt-prepare").disabled=!!d.prepare.active||!!d.prepare.prepared.mini;
+  $("mt-prepare").textContent=d.prepare.prepared.mini?"Poids « mini » prêts":"Préparer les poids « mini » (environ 4 Go)";
+  if(stamp===mtState.stamp&&!force)return;mtState.stamp=stamp;
+  const src=$("mt-sources");src.replaceChildren();
+  for(const [k,v] of Object.entries(p.sources)){
+    const l=el("label");const box=el("input");box.type="checkbox";box.checked=v.enabled;box.dataset.source=k;
+    box.addEventListener("change",()=>mtSave(mtSelection()));l.append(box,document.createTextNode(v.label+" ("+v.examples+")"));src.append(l);
+  }
+  const items=$("mt-items");items.replaceChildren();
+  if(!p.items.length)items.append(el("p","hint","Aucun souvenir ni note pour l'instant."));
+  for(const it of p.items){
+    const l=el("label","mt-item");const box=el("input");box.type="checkbox";box.checked=!it.excluded;box.disabled=!p.sources[it.source]?.enabled;
+    box.addEventListener("change",()=>{const sel=mtSelection();const key=it.source==="souvenirs"?"exclude_facts":"exclude_notes";
+      sel[key]=box.checked?sel[key].filter(x=>x!==it.id):[...sel[key],it.id];mtSave(sel)});
+    l.append(box,document.createTextNode(it.title),el("small","",p.sources[it.source].label+" · "+it.examples+" exercice"+(it.examples>1?"s":"")));items.append(l);
+  }
+  const sel=$("mt-target");const current=d.target;sel.replaceChildren(new Option("Automatique : la meilleure machine disponible","auto"));
+  for(const t of d.targets)sel.append(new Option(t.label+(t.eligible?"":" (indisponible)"),t.id));
+  if([...sel.options].some(o=>o.value===current))sel.value=current;
+  const list=$("mt-targets");list.replaceChildren();
+  for(const t of d.targets){
+    const row=el("div","brain-row");const txt=el("div");txt.append(el("strong","",t.label));
+    if(!t.eligible&&t.reasons.length)txt.append(el("small","",t.reasons.join(" ")));
+    row.append(txt,el("span","pill"+(t.eligible?"":" off"),t.eligible?"Disponible":"Indisponible"));list.append(row);
+  }
+  if(!mtState.remote)list.append(el("p","hint","Clique sur « Chercher les machines connectées » pour vérifier tes autres PC."));
+}
+async function loadMemoryTraining(remote=false,force=false){
+  try{const d=await api("/api/memory-training"+(remote?"?remote=1":""));
+    if(!remote&&mtState.remote&&mtState.data){const kept=mtState.data.targets.filter(t=>t.id.startsWith("remote:"));d.targets.splice(1,0,...kept)}
+    mtState.data=d;if(remote)mtState.remote=true;mtRender(d,force)}
+  catch(e){$("mt-message").textContent=e.message}
+}
+$("mt-target").addEventListener("change",()=>mtSave(mtSelection()));
+$("mt-scan").addEventListener("click",async()=>{$("mt-scan").disabled=true;$("mt-message").textContent="Recherche des machines connectées…";await loadMemoryTraining(true,true);$("mt-scan").disabled=false});
+$("mt-run").addEventListener("click",async()=>{
+  if(!confirm("Entraîner Atlas avec ta mémoire ? Selon la machine, cela peut prendre de quelques minutes à plusieurs heures. Le modèle actuel reste en place si le résultat est moins bon."))return;
+  $("mt-run").disabled=true;
+  try{const r=await api("/api/memory-training/run",{target:$("mt-target").value});$("mt-message").textContent=(r.target?r.target+" : ":"")+r.message;if(r.id)brainState.logId=r.id;await refreshBrain(true)}
+  catch(e){$("mt-message").textContent=e.message;$("mt-run").disabled=false}
+});
+$("mt-prepare").addEventListener("click",async()=>{
+  if(!confirm("Télécharger les poids complets Qwen3 1,7B (environ 4 Go) depuis Hugging Face ? Ils servent à entraîner sur processeur ou sur une petite carte."))return;
+  try{await api("/api/memory-training/prepare",{base:"mini"});await loadMemoryTraining(mtState.remote,true)}catch(e){$("mt-message").textContent=e.message}
+});
+$("mt-install").addEventListener("click",async()=>{
+  if(!confirm("Installer ou réparer PyTorch et les modules d'entraînement (plusieurs centaines de Mo) ?"))return;
+  try{await api("/api/diagnostic/repair",{ids:["neural"]});$("mt-message").textContent="Installation lancée : suis-la dans Diagnostic."}catch(e){$("mt-message").textContent=e.message}
+});
+$("evolution-reset").addEventListener("click",async()=>{if(!confirm("Revenir au modèle Atlas de base ? Les adaptations sont conservées."))return;try{await api("/api/evolution/activate",{id:null});await refreshBrain();await refreshStatus()}catch(e){dialogError(e)}});
+$("evolution-refresh").addEventListener("click",()=>refreshBrain(true));
+setInterval(()=>{if($("brain-dialog").open)refreshBrain()},3000);
+setInterval(()=>{if($("brain-dialog").open)loadMemoryTraining(false)},6000);
+(async()=>{
+  try{await Promise.all([loadChats(),loadNotes(),refreshStatus()]);if(state.chats.length)await selectChat(state.chats[0].id);else await newChat()}catch(e){popError(e)}
+  setInterval(refreshStatus,2500);
+})();
+
+async function reloadManaged(fill=false){
+  try{
+    const r=await api("/api/managed"),c=r.config,s=r.status;
+    if(fill){
+      const h=await api("/api/resources"),l=h.limits;$("backend-port").value=h.backend?.port||0;
+      const d=$("limit-device");d.replaceChildren(new Option("Automatique","auto"),new Option("CPU","cpu"));
+      for(const g of h.hardware.gpu||[])d.append(new Option(g.name+" (CUDA "+g.index+")","cuda:"+g.index));
+      if(![...d.options].some(o=>o.value===l.device))d.append(new Option(l.device,l.device));
+      d.value=l.device;$("limit-role").value=l.role||"layers";$("limit-cpu").value=l.cpu_threads;$("limit-ram").value=l.ram_gib;$("limit-vram").value=l.vram_gib;$("limit-disk").value=l.disk_gib;
+      $("limit-offload").checked=l.offload;$("limit-root").value=l.model_root;
+      $("managed-hardware").textContent=h.hardware.cores+" threads logiques · "+h.hardware.ram_free+" / "+h.hardware.ram+" Gio RAM libre · "+(h.hardware.gpu||[]).map(g=>g.name+" "+g.free+"/"+g.vram+" Gio VRAM").join(", ");
+      $("managed-train").checked=c.auto_train;$("managed-activate").checked=c.auto_activate;$("managed-idle").value=c.idle_minutes;$("managed-hours").value=c.interval_hours;$("managed-new").value=c.min_new;$("managed-steps").value=c.steps;
+    }
+    $("managed-state").textContent=s.training?"Entraînement":s.ready?"Prêt":"En attente";
+    $("managed-message").textContent=(s.message||"Coordinateur non démarré.")+(s.expert_count?" · "+s.expert_count+" experts déportés":"");
+    const list=$("managed-nodes");list.replaceChildren();
+    for(const n of s.nodes||[])list.append(el("p","hint",n.name+" · "+(n.online?n.device+" · "+(n.role==="experts"?"experts · ":"")+n.free_gib.toFixed(1)+" Gio":n.error)));
+    $("managed-plan").textContent=(s.stages||[]).map(p=>p.name+" : couches "+p.start+"–"+(p.end-1)+" · "+p.weight_gib+" Gio · "+(p.offload?"disque":p.device)).join("\n")||"Aucun plan actif.";
+    $("managed-evaluation").textContent=s.evaluation?(s.evaluation.accepted?"Dernier candidat accepté":"Dernier candidat refusé")+" · gain de perte "+(s.evaluation.gain_pct??"non mesuré")+" %":"Aucun cycle neuronal distribué terminé.";
+  }catch(e){$("managed-message").textContent=e.message}
+}
+$("managed-open").onclick=()=>{$("managed-dialog").showModal();reloadManaged(true)};
+$("limits-save").onclick=async()=>{try{await api("/api/resources/config",{device:$("limit-device").value,role:$("limit-role").value,cpu_threads:Number($("limit-cpu").value),ram_gib:Number($("limit-ram").value),vram_gib:Number($("limit-vram").value),disk_gib:Number($("limit-disk").value),offload:$("limit-offload").checked,model_root:$("limit-root").value});alert("Ressources enregistrées. Redémarre le nœud de ce PC.");await reloadManaged(true)}catch(e){dialogError(e)}};
+$("managed-save").onclick=async()=>{try{if($("managed-train").checked&&!confirm("Autoriser l'envoi des activations et gradients de tes corrections validées uniquement aux PC inscrits ?"))return;await api("/api/managed/config",{auto_train:$("managed-train").checked,auto_activate:$("managed-activate").checked,idle_minutes:Number($("managed-idle").value),interval_hours:Number($("managed-hours").value),min_new:Number($("managed-new").value),steps:Number($("managed-steps").value)});await reloadManaged(true)}catch(e){dialogError(e)}};
+
+async function reloadVault(fill=false){
+  try{const r=await api("/api/vault"),c=r.config,a=r.result;
+    if(fill){$("vault-kind").value=c.location_kind||"local";$("vault-path").value=c.directory;$("vault-budget").value=c.budget_gib;$("vault-interval").value=c.interval_minutes;$("vault-sources").value=c.max_sources;$("vault-enabled").checked=c.enabled;$("vault-db").checked=c.backup_database}
+    $("vault-sync").disabled=r.running||!c.enabled;
+    $("vault-status").textContent=r.running?"Synchronisation…":a.error?a.error:a.ok?a.notes+" notes archivées · "+a.new_objects+" nouveaux objets · "+a.used_gib+" Gio utilisés":"Pas encore de synchronisation.";
+  }catch(e){$("vault-status").textContent=e.message}
+}
+$("storage-open").onclick=()=>{$("storage-dialog").showModal();reloadVault(true)};
+$("vault-save").onclick=async()=>{try{if($("vault-db").checked&&!confirm("La base complète contient aussi des conversations et corrections privées. Confirmer cette sauvegarde sur ton partage de confiance ?"))return;await api("/api/vault/config",{directory:$("vault-path").value,location_kind:$("vault-kind").value,budget_gib:Number($("vault-budget").value),interval_minutes:Number($("vault-interval").value),max_sources:Number($("vault-sources").value),enabled:$("vault-enabled").checked,backup_database:$("vault-db").checked});await reloadVault(true)}catch(e){dialogError(e)}};
+$("vault-sync").onclick=async()=>{try{await api("/api/vault/run",{});await reloadVault()}catch(e){dialogError(e)}};
+setInterval(()=>{if($("managed-dialog").open)reloadManaged();if($("storage-dialog").open)reloadVault()},5000);
+
+$("backend-save").onclick=async()=>{try{if(Number($("backend-port").value)>0&&!confirm("Ce serveur local est-il sous ton contrôle et sans relais cloud ?"))return;await api("/api/backend/config",{port:Number($("backend-port").value)});await reloadManaged(true);refreshStatus()}catch(e){dialogError(e)}};
+
+// --- Mes IA installées (v0.22.0) ---
+const wantedModel={name:"",since:0};   // IA choisie avec la disquette : le chat la prend dès qu'elle est prête
+const goText=n=>n.toLocaleString("fr-FR",{maximumFractionDigits:1})+" Go";
+function useModel(name){
+  wantedModel.name="";
+  if(uncensored.on)levelSet("normal");   // sinon le menu « Modèle » reste ignoré
+  $("model").value=name;updatePrivacy();
+}
+function useWhenReady(s){
+  const name=wantedModel.name;if(!name||state.busy||s.download.active)return;
+  if(s.models.includes(name)){useModel(name);showNotice(name+" est installée. Atlas l'utilise maintenant dans le chat.")}
+  else if(Date.now()-wantedModel.since>4000){wantedModel.name="";showNotice(name+" n'a pas pu être installée. "+s.download.text)}
+}
+$("model").addEventListener("change",()=>{wantedModel.name=""});   // un choix fait à la main pendant le téléchargement passe avant
+function installButton(row,disabled){
+  const b=iconButton("save","Installer",()=>installCatalog(row),"install-button");b.disabled=disabled;
+  b.title="Installer "+row.name+" et l'utiliser";b.setAttribute("aria-label",b.title);return b;
+}
+function trashButton(name,disabled){
+  const b=iconButton("trash","",()=>askDelete(name),"trash-button");b.disabled=!!disabled;
+  b.title="Supprimer "+name;b.setAttribute("aria-label",b.title);return b;
+}
+async function reloadInstalled(){
+  if(!$("installed-dialog").open)return;
+  try{
+    const d=await api("/api/models/installed"),busy=d.download.active,chosen=uncensored.on?state.status?.uncensored?.model?.name:$("model").value;
+    $("installed-summary").textContent=d.ready?d.models.length+" IA · "+goText(d.total_gb)+" utilisés · "+goText(d.disk_free)+" libres sur le disque":d.message;
+    $("installed-progress").classList.toggle("hidden",!busy);$("installed-bar").value=d.download.progress;$("installed-text").textContent=d.download.progress+" % · "+d.download.text+(wantedModel.name?" · "+wantedModel.name+" servira dans le chat dès la fin.":"");
+    const stamp=JSON.stringify([d.ready,d.models,d.available,busy,chosen]);if($("installed-list").dataset.stamp===stamp)return;$("installed-list").dataset.stamp=stamp;
+    const list=$("installed-list"),more=$("installed-more");list.replaceChildren();more.replaceChildren();
+    if(!d.ready)list.append(el("p","hint","Le moteur est arrêté : Atlas ne peut pas lire tes IA."),button("Démarrer le moteur",async()=>{try{await api("/api/engine/start",{});setTimeout(reloadInstalled,1500)}catch(e){dialogError(e)}},"primary"));
+    else if(!d.models.length)list.append(el("p","hint","Aucune IA installée. Choisis-en une ci-dessous."));
+    for(const m of d.models){
+      const row=el("div","note-item installed-row"),text=el("div"),tags=el("div","installed-tags");
+      text.append(el("strong","",m.name),el("small","",m.label+" · "+goText(m.gb)));
+      if(m.name===chosen)tags.append(el("span","pill","Choisie dans le chat"));
+      if(m.loaded)tags.append(el("span","pill loaded","En mémoire · "+m.loaded.split(" (")[0]));
+      if(m.shares.length)text.append(el("small","","Même fichier que "+m.shares.join(", ")+" : la place n'est comptée qu'une fois."));
+      if(tags.childElementCount)text.append(tags);
+      row.append(text);
+      if(m.uncensored)row.append(button("Utiliser",()=>{$("installed-dialog").close();if(!uncensored.on){$("freedom").value="libre";$("freedom").dispatchEvent(new Event("change"))}}));
+      else if(m.chat)row.append(button("Utiliser",()=>{useModel(m.name);$("installed-dialog").close()}));
+      row.append(trashButton(m.name,busy));list.append(row);
+    }
+    if(d.ready&&!d.available.length)more.append(el("p","hint","Aucune autre IA du catalogue ne tient dans la mémoire et le disque de ce PC en ce moment."));
+    for(const r of d.available){
+      const row=el("div","note-item installed-row"),text=el("div");text.append(el("strong","",r.name),el("small","",r.label+" · "+goText(r.gb)));
+      row.append(text,installButton(r,busy));more.append(row);
+    }
+  }catch(e){$("installed-summary").textContent=e.message}
+}
+async function askDelete(name){
+  let d;try{d=await api("/api/models/installed")}catch(e){return dialogError(e)}
+  const m=d.models.find(x=>x.name===name);if(!m)return alert(d.ready?name+" n'est plus installée.":d.message);
+  const box=$("delete-model-text"),say=t=>box.append(el("p","hint",t));box.replaceChildren();
+  $("delete-model-title").textContent="Veux-tu vraiment supprimer "+name+" ?";
+  const size=el("p","delete-size");box.append(size);let both=null;
+  if(m.shares.length){
+    const l=el("label","memory-toggle");both=el("input");both.type="checkbox";both.checked=true;
+    l.append(both,document.createTextNode(" Supprimer aussi "+m.shares.join(", ")+", qui utilise le même fichier"));box.append(l);
+  }
+  const last=el("p","notice");box.append(last);
+  const show=()=>{
+    const gone=[name,...(both?.checked?m.shares:[])];
+    size.textContent=both&&!both.checked?"Aucune place ne sera libérée : l'autre IA garde le fichier.":goText(m.gb)+" seront libérés sur le disque.";
+    const alone=!d.models.some(x=>x.chat&&!x.uncensored&&!gone.includes(x.name));
+    last.classList.toggle("hidden",!alone||m.uncensored||!m.chat);last.textContent="C'est ta dernière IA normale : sans elle, Atlas ne pourra plus répondre avec ce PC, jusqu'à ce que tu en installes une autre.";
+  };
+  if(both)both.addEventListener("change",show);show();
+  if(m.loaded)say("Elle est en mémoire : Atlas la décharge d'abord.");
+  if(m.uses.length)say("Utilisée par : "+m.uses.join(", ")+". Atlas reprendra son choix habituel.");
+  say("Tes conversations, tes souvenirs et tes réglages restent. Pour retrouver cette IA, il faudra la télécharger de nouveau.");
+  $("delete-model-ok").disabled=false;$("delete-model-cancel").disabled=false;
+  $("delete-model-ok").onclick=async()=>{
+    $("delete-model-ok").disabled=$("delete-model-cancel").disabled=true;
+    try{
+      const r=await api("/api/models/delete",{name,also:both?.checked?m.shares:[],confirm:true}),note=$("installed-note");
+      note.textContent=r.deleted.join(", ")+" : supprimé."+(r.freed_gb?" "+goText(r.freed_gb)+" libérés.":"");note.classList.remove("hidden");
+    }catch(e){dialogError(e)}
+    $("delete-model-dialog").close();await Promise.all([reloadInstalled(),reloadCatalog(),refreshStatus()]);
+  };
+  $("delete-model-dialog").showModal();
+}
+$("delete-model-cancel").onclick=()=>$("delete-model-dialog").close();
+$("installed-open").onclick=()=>{$("installed-note").classList.add("hidden");$("installed-list").dataset.stamp="";$("installed-dialog").showModal();reloadInstalled()};
+$("installed-catalogue").onclick=()=>{$("installed-dialog").close();$("catalogue-open").click()};
+setInterval(reloadInstalled,3000);
+
+async function installCatalog(row){
+  if(!row)return alert("Aucun modèle correspondant ne rentre dans le budget estimé.");
+  if(row.installed){alert(row.name+" est déjà disponible.");return}
+  if(!confirm("Télécharger "+row.name+" ? "+row.gb+" Go "+(row.backend==="pipeline"?"de budget disque conseillé (poids complets)":"environ. Atlas l'utilisera dans le chat dès la fin")+" ; aucun service IA cloud."))return;
+  try{const r=await api("/api/catalogue/install",{backend:row.backend,id:row.id,confirm:true});if(row.backend==="pipeline")alert(r.installed?"Modèle déjà présent.":"Téléchargement lancé en arrière-plan.");else{wantedModel.name=row.id;wantedModel.since=Date.now()}await Promise.all([reloadCatalog(),reloadInstalled()]);if(row.backend!=="pipeline")for(const id of ["installed-progress","catalogue-progress"])$(id).scrollIntoView({block:"center"});refreshStatus()}catch(e){dialogError(e)}
+}
+async function reloadCatalog(){
+  if(! $("catalogue-dialog").open)return;
+  try{
+    const c=await api("/api/catalogue"),busy=c.download.active||c.pipeline_download.active;
+    $("catalogue-hardware").textContent=c.hardware.ram_free+" Go RAM libre · "+(c.hardware.gpu.map(g=>g.name+" "+g.free+" Go libres").join(" / ")||"CPU") +" · disque Ollama libre "+c.ollama_disk_free+" Gio";
+    $("catalogue-progress").textContent=c.download.text||(!c.ollama_ready?"Démarre Ollama dans Diagnostics avant l’installation.":"Aucun téléchargement en cours.");
+    $("catalogue-bar").value=c.download.progress;
+    for(const purpose of ["general","code"]){
+      const b=$("catalogue-"+purpose),r=c.recommended[purpose];b.textContent=r?(r.installed?"Déjà installé : ":"Installer "+(purpose==="code"?"codeur":"généraliste")+" : ")+r.name:"Aucun "+(purpose==="code"?"codeur":"généraliste")+" adapté";
+      b.disabled=!r||r.installed||busy||!c.ollama_ready;b.onclick=()=>installCatalog(r);
+    }
+    $("catalogue-local").replaceChildren();
+    for(const r of c.models){
+      const item=el("div","note-item"),desc=el("div");
+      desc.append(el("strong","",r.name+" • "+r.label),el("small","",r.gb+" Go · "+(r.installed?"Installé":!r.disk_ok?"Disque insuffisant":r.fit?(r.multi_gpu?"Estimation multi-GPU":"Estimation compatible"):"Mémoire insuffisante")));
+      item.append(desc);
+      if(r.installed)item.append(button("Utiliser",()=>{useModel(r.name);$("catalogue-dialog").close()}),trashButton(r.name,busy));
+      else item.append(installButton(r,busy||!c.ollama_ready||!r.fit||!r.disk_ok));
+      $("catalogue-local").append(item);
+    }
+    $("catalogue-distributed-info").textContent="Dossier : "+c.pipeline_root+" · "+c.pipeline_disk_free+" Gio libres. "+(c.pipeline_ready?"Environnement distribué détecté.":"Lance d'abord INSTALLER_DISTRIBUE.bat.")+" Ne pas confondre espace disque et mémoire de calcul.";
+    $("catalogue-distributed").replaceChildren();
+    for(const r of c.distributed){
+      const item=el("div","note-item"),desc=el("div");desc.append(el("strong","",r.name+" • "+r.label),el("small","",r.gb+" Gio conseillés · "+(r.installed?"Préparé":r.disk_ok?"Espace disque estimé disponible":"Disque insuffisant")));
+      const b=button(r.installed?"Préparé":"Préparer",()=>installCatalog(r));b.disabled=r.installed||busy||!r.disk_ok||!c.pipeline_ready;item.append(desc,b);$("catalogue-distributed").append(item);
+    }
+    $("catalogue-pipeline-log").textContent=[c.pipeline_download.message,c.pipeline_download.log].filter(Boolean).join(" — ");
+    $("catalogue-stop").disabled=!c.pipeline_download.active;
+  }catch(e){$("catalogue-hardware").textContent=e.message}
+}
+$("catalogue-open").onclick=()=>{$("catalogue-dialog").showModal();reloadCatalog()};
+$("catalogue-stop").onclick=async()=>{if(confirm("Arrêter ce téléchargement ? La reprise dépend du cache.")){try{await api("/api/catalogue/stop",{});await reloadCatalog()}catch(e){dialogError(e)}}};
+async function reloadRig(fill=false){
+  if(!$("rig-dialog").open)return;
+  try{const r=await api("/api/rig"),c=r.config,s=r.status;
+    if(fill){for(const k of ["name","bind","base","port","role"])$("rig-"+k).value=c[k];$("rig-gpus").value=c.gpus==="auto"?"auto":c.gpus.join(",");$("rig-cpu").checked=c.cpu;
+      $("rig-ram").value=c.ram_gib;$("rig-vram").value=c.vram_gib;$("rig-threads").value=c.cpu_threads;$("rig-root").value=c.model_root}
+    $("rig-state").textContent=(s.running?"Rig actif":"Rig arrêté")+" · "+(s.message||"");
+    const list=$("rig-telemetry");list.replaceChildren();
+    for(const g of (s.telemetry||[])){list.append(el("p","hint",g.name+" · "+(g.temperature_c??"—")+" °C · "+(g.power_w??"—")+" W · "+(g.utilization_pct??"—")+" % · VRAM "+(g.vram_used_mib??"—")+"/"+(g.vram_total_mib??"—")+" Mio"))}
+    for(const w of (s.workers||[])){list.append(el("p","hint",(w.name||w.device||"Nœud")+" · "+(w.online?"actif":"hors ligne")))}
+  }catch(e){$("rig-state").textContent=e.message}
+}
+$("rig-open").onclick=()=>{$("rig-dialog").showModal();reloadRig(true)};
+$("rig-save").onclick=async()=>{try{const g=$("rig-gpus").value.trim();
+  if(g!=="auto"&&g&&!/^\d+(,\s*\d+)*$/.test(g))throw Error("Indices GPU séparés par des virgules ou auto.");
+  await api("/api/rig/config",{name:$("rig-name").value,bind:$("rig-bind").value,base:$("rig-base").value,port:Number($("rig-port").value),role:$("rig-role").value,gpus:g==="auto"?"auto":g?g.split(",").map(Number):[],cpu:$("rig-cpu").checked,ram_gib:Number($("rig-ram").value),vram_gib:Number($("rig-vram").value),cpu_threads:Number($("rig-threads").value),model_root:$("rig-root").value});alert("Configuration enregistrée. Redémarre le rig pour l'appliquer.");await reloadRig(true)
+}catch(e){dialogError(e)}};
+setInterval(()=>{if($("catalogue-dialog").open)reloadCatalog();if($("rig-dialog").open)reloadRig()},5000);
+
+// ----- Skills & agents -----
+const sk={kind:"skill",offset:0,limit:40,total:0,editing:null,timer:null,searchTimer:null,sources:[]};
+const ORIGIN={builtin:"Pack Atlas",user:"Ma création",lib:"GitHub"};
+async function loadSkills(){
+  const q=new URLSearchParams({kind:sk.kind,q:$("skills-query").value,filter:$("skills-filter").value,offset:sk.offset,limit:sk.limit});
+  const r=await api("/api/skills?"+q);sk.total=r.total;
+  const c=r.counts;$("skills-n-skill").textContent="("+c.skill.enabled+"/"+c.skill.total+")";$("skills-n-agent").textContent="("+c.agent.enabled+"/"+c.agent.total+")";
+  $("skills-count").textContent=c.skill.enabled+c.agent.enabled;
+  $("skills-summary").textContent=r.total?(r.total.toLocaleString("fr-FR")+" résultat(s), affichage "+(sk.offset+1)+"–"+Math.min(sk.offset+sk.limit,r.total)+"."):"Aucun résultat.";
+  $("skills-prev").disabled=sk.offset===0;$("skills-next").disabled=sk.offset+sk.limit>=r.total;
+  const list=$("skills-list");list.replaceChildren();
+  for(const it of r.items){
+    const row=el("div","note-item skill-item");
+    const box=el("input");box.type="checkbox";box.checked=it.enabled;box.title=it.enabled?"Désactiver":"Activer";
+    box.addEventListener("change",async()=>{try{await api("/api/skills/toggle",{id:it.id,enabled:box.checked});await loadSkills()}catch(e){box.checked=!box.checked;dialogError(e)}});
+    const text=el("div");text.append(el("strong","",it.name),el("small","desc",it.description));
+    const badges=el("div","badges");badges.append(el("span","pill"+(it.origin==="lib"?" off":""),ORIGIN[it.origin]));
+    if(it.origin==="lib")badges.append(el("span","pill off",it.source),el("span","pill off",it.license));
+    if(it.category)badges.append(el("span","pill",it.category));
+    if(it.scripts)badges.append(el("span","pill off","scripts d'origine non importés"));
+    text.append(badges);
+    row.append(box,text,button("Voir",()=>viewSkill(it.id)));
+    if(it.editable){if(it.kind==="skill")row.append(button("Améliorer",async()=>{try{await api("/api/skills/evolution/improve",{id:it.id});await loadEvolution()}catch(e){dialogError(e)}}));
+      row.append(button("Versions",()=>showVersions(it)));
+      row.append(button("Modifier",()=>editSkill(it.id)),button("Supprimer",async()=>{if(!confirm("Mettre « "+it.name+" » à la corbeille ?"))return;try{await api("/api/skills/delete",{id:it.id});await loadSkills()}catch(e){dialogError(e)}}))}
+    else row.append(button("Copier pour modifier",async()=>{try{const n=await api("/api/skills/copy",{id:it.id});$("skills-filter").value="user";sk.offset=0;await loadSkills();editSkill(n.id)}catch(e){dialogError(e)}}));
+    list.append(row);
+  }
+}
+async function viewSkill(id){
+  try{const it=await api("/api/skills/item?id="+encodeURIComponent(id));
+    $("skill-view-title").textContent=it.name;
+    $("skill-view-meta").textContent=ORIGIN[it.origin]+" · "+it.source+" · licence : "+it.license+(it.url?" · "+it.url:"");
+    $("skill-view-text").textContent=it.text;$("skill-view").classList.remove("hidden");$("skill-view").scrollIntoView({behavior:"smooth"})}catch(e){dialogError(e)}
+}
+async function editSkill(id){
+  try{const it=await api("/api/skills/item?id="+encodeURIComponent(id));sk.editing=it;
+    $("skill-form-heading").textContent="Modifier « "+it.name+" »";$("skill-kind").value=it.kind;$("skill-kind").disabled=true;
+    $("skill-name").value=it.name;$("skill-name").disabled=true;$("skill-description").value=it.description;$("skill-body").value=it.body;
+    $("skill-save").textContent="Enregistrer";$("skill-cancel").classList.remove("hidden");
+    try{const t=await api("/api/skills/tests?kind="+it.kind+"&name="+encodeURIComponent(it.name));$("skill-tests").value=t.map(x=>x.question+" => "+x.expect.join(", ")).join("\n")}catch(e){$("skill-tests").value=""}
+    $("skill-body").focus()}catch(e){dialogError(e)}
+}
+function clearSkillForm(){sk.editing=null;$("skill-form-heading").textContent="Créer un skill ou un agent";for(const i of ["skill-name","skill-description","skill-body","skill-tests"])$(i).value="";$("skill-kind").disabled=false;$("skill-name").disabled=false;$("skill-save").textContent="Créer";$("skill-cancel").classList.add("hidden")}
+$("skill-save").addEventListener("click",async()=>{
+  try{const e=sk.editing;const saved=await api("/api/skills/save",{kind:e?e.kind:$("skill-kind").value,name:$("skill-name").value,description:$("skill-description").value,body:$("skill-body").value,category:e?.category||"",tools:e?.tools||"",overwrite:!!e});
+    if($("skill-tests").value.trim()||e)await api("/api/skills/tests/save",{kind:saved.kind,name:saved.name,tests:$("skill-tests").value});
+    sk.kind=e?e.kind:$("skill-kind").value;setSkillTab();clearSkillForm();await loadSkills()}catch(err){dialogError(err)}
+});
+$("skill-cancel").addEventListener("click",clearSkillForm);
+$("skill-view-close").addEventListener("click",()=>$("skill-view").classList.add("hidden"));
+function setSkillTab(){for(const k of ["skill","agent"])$("skills-tab-"+k).className=k===sk.kind?"primary":"secondary"}
+for(const k of ["skill","agent"])$("skills-tab-"+k).addEventListener("click",()=>{sk.kind=k;sk.offset=0;setSkillTab();loadSkills().catch(dialogError)});
+$("skills-query").addEventListener("input",()=>{clearTimeout(sk.searchTimer);sk.searchTimer=setTimeout(()=>{sk.offset=0;loadSkills().catch(dialogError)},250)});
+$("skills-filter").addEventListener("change",()=>{sk.offset=0;loadSkills().catch(dialogError)});
+$("skills-prev").addEventListener("click",()=>{sk.offset=Math.max(0,sk.offset-sk.limit);loadSkills().catch(dialogError)});
+$("skills-next").addEventListener("click",()=>{sk.offset+=sk.limit;loadSkills().catch(dialogError)});
+$("skills-reload").addEventListener("click",async()=>{try{await api("/api/skills/reload",{});await loadSkills()}catch(e){dialogError(e)}});
+async function loadSkillImport(fill=false){
+  const r=await api("/api/skills/import");
+  if(!r.running&&sk.wasRunning)fill=true;
+  $("skills-import-state").textContent=r.running?"Import en cours":r.auto_update?"Auto":"Manuel";$("skills-import-state").classList.toggle("off",!r.running&&!r.auto_update);
+  $("skills-import-run").disabled=r.running;
+  $("skills-import-message").textContent=r.message+(r.last_run?" Dernier import : "+new Date(r.last_run*1000).toLocaleString("fr-FR")+".":"");
+  if(fill){$("skills-auto").checked=r.auto_update;$("skills-interval").value=r.interval_days}
+  sk.sources=r.sources;const list=$("skills-sources");
+  if(fill||!list.childElementCount){list.replaceChildren();
+    for(const s of r.sources){
+      const row=el("label","source-row");const box=el("input");box.type="checkbox";box.checked=s.enabled;box.dataset.repo=s.repo;
+      const t=el("div");t.append(el("strong","",s.repo+" "),el("small","",s.about+" · "+s.license));
+      const res=s.result;t.append(el("small","",res?(res.error?" · erreur : "+res.error:" · "+res.skills+" skills, "+res.agents+" agents"):""));
+      row.append(box,t);
+      if(s.extra)row.append(button("Retirer",async ev=>{ev.preventDefault();try{await api("/api/skills/import/config",{remove:s.repo});await loadSkillImport(true)}catch(e){dialogError(e)}}));
+      list.append(row);
+    }
+  }
+  if(fill&&sk.wasRunning)loadSkills().catch(()=>{});
+  sk.wasRunning=r.running;
+}
+function skillSourcesState(){const o={};for(const b of $("skills-sources").querySelectorAll("input[data-repo]"))o[b.dataset.repo]=b.checked;return o}
+$("skills-import-save").addEventListener("click",async()=>{
+  try{const data={auto_update:$("skills-auto").checked,interval_days:Number($("skills-interval").value),sources:skillSourcesState()};
+    const add=$("skills-add-repo").value.trim();if(add)data.add=add;
+    await api("/api/skills/import/config",data);$("skills-add-repo").value="";await loadSkillImport(true)}catch(e){dialogError(e)}
+});
+$("skills-import-run").addEventListener("click",async()=>{
+  try{await api("/api/skills/import/config",{sources:skillSourcesState()});await api("/api/skills/import/run",{});await loadSkillImport()}catch(e){dialogError(e)}
+});
+$("skills-open").addEventListener("click",()=>{
+  $("skills-dialog").showModal();setSkillTab();loadSkills().catch(dialogError);loadSkillImport(true).catch(dialogError);
+  clearInterval(sk.timer);sk.timer=setInterval(()=>{if(!$("skills-dialog").open){clearInterval(sk.timer);return}loadSkillImport().catch(()=>{})},3000);
+});
+api("/api/skills?limit=1").then(r=>{$("skills-count").textContent=r.counts.skill.enabled+r.counts.agent.enabled}).catch(()=>{});
+
+// ----- Lot 2 : choix automatique et propositions par projet -----
+async function loadChatAgents(){
+  try{const r=await api("/api/skills?kind=agent&filter=enabled&limit=200");const sel=$("chat-agent");const keep=sel.value;
+    sel.replaceChildren();const auto=el("option","","Automatique");auto.value="auto";const none=el("option","","Aucun");none.value="none";sel.append(auto,none);
+    for(const a of r.items){const o=el("option","",a.name);o.value=a.id;o.title=a.description;sel.append(o)}
+    sel.value=[...sel.options].some(o=>o.value===keep)?keep:"auto"}catch(e){}
+}
+loadChatAgents();
+$("skills-dialog").addEventListener("close",loadChatAgents);
+const sug={items:[]};
+$("suggest-run").addEventListener("click",async()=>{
+  try{const r=await api("/api/skills/suggest",{folder:$("suggest-folder").value});
+    $("suggest-detected").textContent=r.detected.length?"Détecté : "+r.detected.join(", "):"Aucun type de projet reconnu : seules les bases sont proposées.";
+    const list=$("suggest-list");list.replaceChildren();sug.items=[...r.agents,...r.skills];
+    for(const it of sug.items){const row=el("label","source-row");const box=el("input");box.type="checkbox";box.checked=!it.enabled;box.disabled=it.enabled;box.dataset.id=it.id;
+      const t=el("div");t.append(el("strong","",(it.kind==="agent"?"Agent · ":"Skill · ")+it.name+" "),el("small","",(it.enabled?"déjà activé · ":"")+it.reason+" · "+it.description.slice(0,140)));
+      row.append(box,t);list.append(row)}
+    $("suggest-apply").disabled=!sug.items.some(i=>!i.enabled)}catch(e){dialogError(e)}
+});
+$("suggest-apply").addEventListener("click",async()=>{
+  const ids=[...$("suggest-list").querySelectorAll("input[data-id]")].filter(b=>b.checked&&!b.disabled).map(b=>b.dataset.id);
+  if(!ids.length)return;
+  try{await api("/api/skills/enable",{ids,enabled:true});$("suggest-detected").textContent=ids.length+" élément(s) activé(s).";$("suggest-apply").disabled=true;await loadSkills()}catch(e){dialogError(e)}
+});
+async function loadSelectConfig(){try{const c=await api("/api/skills/select/config");$("select-max").value=c.max_skills;$("select-embed").value=c.embed_model}catch(e){}}
+$("skills-open").addEventListener("click",loadSelectConfig);
+$("select-save").addEventListener("click",async()=>{try{await api("/api/skills/select/config",{max_skills:Number($("select-max").value),embed_model:$("select-embed").value});$("select-result").textContent="Réglages enregistrés."}catch(e){dialogError(e)}});
+$("select-preview").addEventListener("click",async()=>{
+  try{const r=await api("/api/skills/preview",{text:$("select-try").value,agent:"auto"});
+    $("select-result").textContent="Agent : "+(r.agent?r.agent.name:"aucun")+" · Skills : "+(r.skills.length?r.skills.map(s=>s.name).join(", "):"aucun")}catch(e){dialogError(e)}
+});
+
+// ----- Lot 3 : bibliothèques approuvées -----
+async function loadPackages(){try{const r=await api("/api/packages");for(const k of ["python","javascript"])$("packages-"+k).value=r[k].approved.join("\n")}catch(e){}}
+$("studio-packages-box").addEventListener("toggle",()=>{if($("studio-packages-box").open)loadPackages()});
+$("packages-save").addEventListener("click",async()=>{
+  try{const cur=await api("/api/packages");
+    for(const k of ["python","javascript"]){const want=$("packages-"+k).value.split("\n").map(x=>x.trim()).filter(Boolean);
+      const gone=cur[k].approved.filter(x=>!want.map(w=>w.toLowerCase()).includes(x));
+      if(want.length)await api("/api/packages/approve",{runtime:k,names:want});
+      if(gone.length)await api("/api/packages/approve",{runtime:k,names:gone,approved:false})}
+    await loadPackages();$("packages-feedback").textContent="Approbations enregistrées."}catch(e){dialogError(e)}
+});
+
+// ----- Lot 3 : pack documentation hors ligne -----
+const DOCS_PACK={"Python":["Bibliothèque standard Python","docs.python.org"],"JavaScript":["Référence JavaScript MDN","developer.mozilla.org"],
+  "TypeScript":["Manuel TypeScript","www.typescriptlang.org"],"Rust":["Bibliothèque standard Rust","doc.rust-lang.org"],"Go":["Bibliothèque standard Go","pkg.go.dev"],
+  "Java":["API Java SE 21","docs.oracle.com"],"C / C++":["Référence C et C++","en.cppreference.com"],"C#":["Documentation C# .NET","learn.microsoft.com"],
+  "PHP":["Manuel PHP","www.php.net"],"Ruby":["Documentation Ruby","ruby-doc.org"],"Dart / Flutter":["Documentation Dart","dart.dev"],"Swift":["Documentation Swift","www.swift.org"],
+  "Kotlin":["Documentation Kotlin","kotlinlang.org"],"Julia":["Manuel Julia","docs.julialang.org"],"Elixir":["Documentation Elixir","hexdocs.pm"],"R":["Manuel R","cran.r-project.org"],
+  "Haskell":["Bibliothèque de base Haskell","hackage.haskell.org"],"Godot":["Documentation Godot GDScript","docs.godotengine.org"],"SQL / PostgreSQL":["Documentation PostgreSQL","www.postgresql.org"]};
+for(const name of Object.keys(DOCS_PACK)){const l=el("label","memory-toggle");const b=el("input");b.type="checkbox";b.value=name;l.append(b,document.createTextNode(" "+name));$("docs-pack").append(l)}
+$("docs-pack-fill").addEventListener("click",()=>{
+  const picked=[...$("docs-pack").querySelectorAll("input:checked")].map(b=>b.value);
+  if(!picked.length)return;
+  $("learning-topics").value=picked.map(k=>DOCS_PACK[k][0]).join("\n");
+  $("learning-domains").value=[...new Set(picked.map(k=>DOCS_PACK[k][1]))].join("\n");learningCounts();
+});
+
+// ----- v0.13.0 : Direction d'Atlas -----
+const direction={objectives:[],rules:[]};
+function directionRow(kind,item,i){
+  const list=direction[kind],row=el("div","direction-row"),rule=kind==="rules",name=rule?"la règle":"l'objectif";
+  const input=el("input");input.value=item.text;input.maxLength=300;input.setAttribute("aria-label",(rule?"Règle ":"Objectif ")+(i+1));
+  input.placeholder=rule?"Ex. Me donner un exemple concret":"Ex. Créer un jeu de plateforme sous Unity";
+  input.addEventListener("input",()=>{item.text=input.value;directionDirty()});
+  const select=el("select");select.setAttribute("aria-label",rule?"Type de règle":"État de l'objectif");
+  for(const [v,t] of rule?[["toujours","Toujours"],["jamais","Jamais"]]:[["a_faire","À faire"],["en_cours","En cours"],["atteint","Atteint"]]){const o=el("option","",t);o.value=v;select.append(o)}
+  select.value=rule?item.kind:item.state;
+  select.addEventListener("change",()=>{item[rule?"kind":"state"]=select.value;directionDirty()});
+  if(rule){
+    const on=el("input");on.type="checkbox";on.checked=item.on;on.setAttribute("aria-label","Règle active");
+    on.addEventListener("change",()=>{item.on=on.checked;row.classList.toggle("off",!on.checked);directionDirty()});
+    row.classList.toggle("off",!item.on);row.append(on,select,input);
+  }else{
+    const up=button("↑",()=>{list.splice(i-1,0,...list.splice(i,1));directionList(kind);directionDirty()},"secondary");
+    up.disabled=!i;up.setAttribute("aria-label","Monter l'objectif");row.append(up,select,input);
+  }
+  const del=button("×",()=>{list.splice(i,1);directionList(kind);directionDirty()},"secondary");del.setAttribute("aria-label","Supprimer "+name);
+  row.append(del);
+  const m=!rule&&direction.measures?.[item.text];
+  if(m)row.append(el("small","direction-measure","Dernier examen : "+m.good+" sur "+m.asked+(m.asked<5?" (peu de questions)":m.good/m.asked>=0.8&&item.state!=="atteint"?" · tu peux le passer en « Atteint »":"")));
+  return row;
+}
+function directionList(kind){
+  const box=$("direction-"+kind);box.replaceChildren(...direction[kind].map((x,i)=>directionRow(kind,x,i)));
+  if(!direction[kind].length)box.append(el("p","hint",kind==="rules"?"Aucune règle.":"Aucun objectif."));
+}
+function directionDirty(){$("direction-feedback").textContent="Modifications non enregistrées."}
+function directionData(){
+  return {enabled:$("direction-enabled").checked,mission:$("direction-mission").value,objectives:direction.objectives,rules:direction.rules,
+    tone:$("direction-tone").value,length:$("direction-length").value,frankness:$("direction-frankness").value,
+    autonomy:$("direction-autonomy").value,online:$("direction-online").checked};
+}
+function directionShow(r){
+  const d=r.direction;direction.objectives=d.objectives;direction.rules=d.rules;direction.measures=r.measures;
+  $("direction-enabled").checked=d.enabled;$("direction-online").checked=d.online;$("direction-mission").value=d.mission;
+  for(const k of ["tone","length","frankness","autonomy"])$("direction-"+k).value=d[k];
+  directionList("objectives");directionList("rules");
+  $("direction-feedback").textContent=r.left_out?"Trop de texte : "+r.left_out+" élément(s) ne seront pas transmis. Raccourcis ou suspends des règles.":"";
+  const box=$("direction-versions");box.replaceChildren();
+  if(!r.versions.length)box.append(el("p","hint","Aucune version enregistrée."));
+  for(const v of r.versions){
+    const row=el("div","note-item"),t=el("div");t.append(el("strong","",new Date(v.created*1000).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})),el("small","",v.note));
+    row.append(t,v.current?el("span","pill","En service"):button("Revenir",async()=>{
+      if($("direction-feedback").textContent.startsWith("Modifications")&&!confirm("Tes modifications non enregistrées seront perdues. Continuer ?"))return;
+      try{directionShow(await api("/api/direction/restore",{id:v.id}));$("direction-feedback").textContent="Ancienne version remise en service."}catch(e){dialogError(e)}},"secondary"));
+    box.append(row);
+  }
+}
+$("direction-open").addEventListener("click",async()=>{try{directionShow(await api("/api/direction"));$("direction-result").classList.add("hidden");$("direction-test-state").textContent="";$("direction-dialog").showModal()}catch(e){popError(e)}});
+$("direction-add-objective").addEventListener("click",()=>{direction.objectives.push({text:"",state:"a_faire"});directionList("objectives");$("direction-objectives").lastChild.querySelector("input").focus()});
+$("direction-add-rule").addEventListener("click",()=>{direction.rules.push({kind:"toujours",text:"",on:true});directionList("rules");$("direction-rules").lastChild.querySelector("input:not([type=checkbox])").focus()});
+for(const k of ["enabled","online","mission","tone","length","frankness","autonomy"])$("direction-"+k).addEventListener("input",directionDirty);
+$("direction-save").addEventListener("click",async()=>{const b=$("direction-save");b.disabled=true;
+  try{const r=await api("/api/direction/save",directionData());directionShow(r);if(!r.left_out)$("direction-feedback").textContent="Enregistré. Atlas l'applique dès la prochaine réponse."}catch(e){dialogError(e)}finally{b.disabled=false}});
+$("direction-test").addEventListener("click",async()=>{const b=$("direction-test"),box=$("direction-result");b.disabled=true;box.classList.add("hidden");
+  $("direction-test-state").textContent="L'IA locale répond deux fois : cela peut prendre quelques minutes…";
+  try{const r=await api("/api/direction/test",{question:$("direction-question").value,direction:directionData(),model:$("model").value||"auto"});
+    box.replaceChildren(...[["Sans ta direction",r.without],["Avec ta direction",r.with]].map(([t,x])=>{const c=el("div");c.append(el("strong","",t),el("p","",x));return c}));
+    box.classList.remove("hidden");$("direction-test-state").textContent="Réponses de "+r.model+"."}
+  catch(e){$("direction-test-state").textContent="";dialogError(e)}finally{b.disabled=false}});
+$("direction-question").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("direction-test").click()}});
+
+// ----- v0.14.0 : explorateur web -----
+const TRIP={en_cours:"En cours",proposee:"Attend ton accord",terminee:"Terminée",arretee:"Arrêtée",refusee:"Refusée",echec:"Échec",interrompue:"Interrompue"};
+let explorerTimer=0;
+function explorerTrip(t){
+  const box=el("details","explorer-trip"),head=el("summary"),kept=t.pages.filter(p=>p.result==="note gardée").length;
+  box.dataset.id=t.id;box.open=t.state==="proposee"||t.state==="en_cours";
+  head.append(el("strong","",t.topic),el("span","pill"+(t.state==="echec"?" warn":t.state==="terminee"?"":" off"),TRIP[t.state]||t.state));
+  box.append(head,el("small","",new Date(t.created*1000).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})+(t.pages.length?" · "+kept+" note(s) pour "+t.pages.length+" page(s)":"")));
+  if(t.why)box.append(el("p","","Pourquoi : "+t.why));
+  if(t.queries.length)box.append(el("p","","Recherches : "+t.queries.join(" · ")));
+  if(t.state==="proposee"){
+    const row=el("div","button-row"),answer=ok=>async()=>{try{explorerShow(await api("/api/explorer/answer",{id:t.id,accept:ok}))}catch(e){dialogError(e)}};
+    row.append(button("Accepter",answer(true),"primary"),button("Refuser",answer(false),"secondary"));box.append(row);
+  }
+  if(t.error)box.append(el("p","",t.error));
+  if(t.summary)box.append(el("p","","À retenir : "+t.summary));
+  if(t.questions.length)box.append(el("p","","Questions à approfondir : "+t.questions.join(" ")));
+  if(t.pages.length){
+    const list=el("ul","explorer-pages");
+    for(const p of t.pages){const li=el("li"),a=el("a","",p.title);if(p.url.startsWith("https://")){a.href=p.url;a.target="_blank";a.rel="noopener noreferrer"}
+      li.append(a,el("small",""," "+(p.result||"lecture en cours")+(p.license?" · licence libre ("+p.license+")":"")));list.append(li)}
+    box.append(list);
+  }
+  return box;
+}
+function explorerShow(r,fill=false){
+  const c=r.config;$("explorer-state").textContent=r.running?"En cours":c.enabled?"Programmé":"Arrêté";$("explorer-state").classList.toggle("off",!r.running&&!c.enabled);
+  $("explorer-topics").textContent=r.topics.length?"Prochains sujets : "+r.topics.slice(0,3).join(" · "):"Aucun sujet : écris un objectif dans « Direction d'Atlas », ou un sujet ci-dessous.";
+  $("explorer-start").disabled=r.running;$("explorer-stop").disabled=!r.running;
+  $("explorer-message").textContent=r.running?r.message:r.today+" page(s) lue(s) aujourd'hui sur "+c.pages_per_day+"."+(r.next?" Prochain départ possible : "+new Date(Math.max(r.next*1000,Date.now())).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})+".":"")+(r.message?" "+r.message:"");
+  const box=$("explorer-trips"),open=new Map([...box.querySelectorAll("details")].map(d=>[d.dataset.id,d.open]));
+  box.replaceChildren(...r.trips.map(explorerTrip));if(!r.trips.length)box.append(el("p","hint","Aucune exploration."));
+  box.querySelectorAll("details").forEach(d=>{if(open.has(d.dataset.id))d.open=open.get(d.dataset.id)});
+  if(fill){
+    $("explorer-enabled").checked=c.enabled;$("explorer-ask").value=c.ask?"1":"0";$("explorer-zone").value=c.zone;
+    for(const [id,k] of [["every","every_hours"],["start-hour","start_hour"],["end-hour","end_hour"],["trip","pages_per_trip"],["day","pages_per_day"]])$("explorer-"+id).value=c[k];
+    for(const [id,k] of [["sites","sites"],["blocked","blocked"],["extra","topics"]])$("explorer-"+id).value=c[k].join("\n");
+    $("explorer-sites-field").classList.toggle("hidden",c.zone!=="liste");$("explorer-feedback").textContent="";
+  }
+  clearTimeout(explorerTimer);
+  if(r.running&&$("explorer-dialog").open)explorerTimer=setTimeout(()=>loadExplorer().catch(()=>{}),2000);
+}
+async function loadExplorer(fill=false){explorerShow(await api("/api/explorer"),fill)}
+$("explorer-open").addEventListener("click",async()=>{try{$("explorer-dialog").showModal();await loadExplorer(true)}catch(e){dialogError(e)}});
+$("explorer-dialog").addEventListener("close",()=>clearTimeout(explorerTimer));
+$("explorer-zone").addEventListener("change",()=>$("explorer-sites-field").classList.toggle("hidden",$("explorer-zone").value!=="liste"));
+$("explorer-start").addEventListener("click",async()=>{try{explorerShow(await api("/api/explorer/start",{topic:$("explorer-topic").value}));$("explorer-topic").value=""}catch(e){dialogError(e)}});
+$("explorer-stop").addEventListener("click",async()=>{try{explorerShow(await api("/api/explorer/stop",{}));$("explorer-message").textContent="Arrêt en cours…"}catch(e){dialogError(e)}});
+$("explorer-clear").addEventListener("click",async()=>{if(!confirm("Effacer le journal ? Les notes restent dans la mémoire locale."))return;try{explorerShow(await api("/api/explorer/clear",{}))}catch(e){dialogError(e)}});
+$("explorer-save").addEventListener("click",async()=>{try{
+  explorerShow(await api("/api/explorer/config",{enabled:$("explorer-enabled").checked,ask:$("explorer-ask").value==="1",zone:$("explorer-zone").value,
+    sites:$("explorer-sites").value,blocked:$("explorer-blocked").value,topics:$("explorer-extra").value,every_hours:Number($("explorer-every").value),
+    start_hour:Number($("explorer-start-hour").value),end_hour:Number($("explorer-end-hour").value),pages_per_trip:Number($("explorer-trip").value),
+    pages_per_day:Number($("explorer-day").value)}),true);$("explorer-feedback").textContent="Réglages enregistrés."}catch(e){dialogError(e)}});
+
+// ----- v0.15.0 : mode Professeur -----
+const EXERCISE={en_cours:"En cours",deja_su:"Déjà su",apprise:"Appris",examen:"Gardé pour l'examen",a_trancher:"À trancher",ecartee:"Écarté",echec:"Échec"},EXERCISE_KIND={code:"Code",calcul:"Calcul",savoir:"Connaissance"};
+let teacherTimer=0;
+const teacherAnswer=(title,text)=>{const d=el("div","teacher-answer");d.append(el("strong","",title),el("p","",text));return d};
+function teacherItem(t){
+  const box=el("details","explorer-trip"),head=el("summary");box.dataset.id=t.id;box.open=t.state==="en_cours";
+  head.append(el("strong","",t.question),el("span","pill"+(t.state==="echec"||t.state==="a_trancher"?" warn":["deja_su","apprise","examen"].includes(t.state)?"":" off"),EXERCISE[t.state]||t.state));
+  box.append(head,el("small","",[new Date(t.created*1000).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"}),EXERCISE_KIND[t.kind],t.topic,t.proof].filter(Boolean).join(" · ")));
+  if(t.why)box.append(el("p","",t.why));
+  if(t.mine)box.append(teacherAnswer("Ton IA locale, seule",t.mine));
+  for(const a of t.answers)box.append(teacherAnswer(a.label+" ("+a.provider+")",a.text));
+  return box;
+}
+function teacherDecision(t){
+  const box=el("div","explorer-trip"),row=el("div","button-row"),own=el("textarea"),area=el("div","hidden");box.dataset.id=t.id;
+  const decide=(choice,text)=>async()=>{try{teacherShow(await api("/api/teacher/decide",{id:t.id,choice,text:text?text():""}))}catch(e){dialogError(e)}};
+  box.append(el("strong","",t.question),el("p","",t.why));
+  if(t.log)box.append(el("pre","teacher-log",t.log));
+  t.answers.forEach((a,i)=>{box.append(teacherAnswer(a.label+" ("+a.provider+")",a.text));row.append(button("Garder "+a.label,decide(i),"primary"))});
+  own.rows=3;own.placeholder="Écris la bonne réponse";own.setAttribute("aria-label","Ma réponse");
+  area.append(own,button("Enseigner ma réponse",decide("moi",()=>own.value),"primary"));
+  row.append(button("Écrire ma réponse",()=>{area.classList.remove("hidden");own.focus()},"secondary"),button("Écarter",decide("aucune"),"secondary"));
+  box.append(row,area);return box;
+}
+function teacherBadge(n){$("teacher-count").textContent=n;$("teacher-count").classList.toggle("hidden",!n)}
+function teacherShow(r,fill=false){
+  const c=r.config;$("teacher-state").textContent=r.running?"En cours":c.enabled?"Programmé":"Arrêté";$("teacher-state").classList.toggle("off",!r.running&&!c.enabled);
+  $("teacher-obstacle").textContent=r.obstacle||(r.alone?"Tes IA en ligne ont toutes le même créateur : rien ne pourra être confirmé. Ajoute un autre hébergeur dans « IA en ligne ».":"");
+  $("teacher-obstacle").classList.toggle("hidden",!$("teacher-obstacle").textContent);
+  $("teacher-topics").textContent=r.topics.length?"Prochains sujets : "+r.topics.slice(0,3).join(" · "):"Aucun sujet pour l'instant.";
+  $("teacher-start").disabled=r.running;$("teacher-stop").disabled=!r.running;
+  $("teacher-message").textContent=r.running?r.message:r.today+" exercice(s) aujourd'hui sur "+c.per_day+"."+(r.next?" Prochaine séance possible : "+new Date(Math.max(r.next*1000,Date.now())).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})+".":"")+(r.message?" "+r.message:"");
+  teacherBadge(r.pending.length);$("teacher-pending-panel").classList.toggle("hidden",!r.pending.length);$("teacher-pending-count").textContent=r.pending.length;
+  // Garder les questions déjà affichées : une réponse en cours d'écriture ne doit pas disparaître.
+  const kept=new Map([...$("teacher-pending").children].map(n=>[n.dataset.id,n]));
+  $("teacher-pending").replaceChildren(...r.pending.map(t=>kept.get(String(t.id))||teacherDecision(t)));
+  $("teacher-progress").replaceChildren(...r.progress.map(p=>scoreBar(p.topic,p.known,p.asked,p.known+" réussi(s) seul sur "+p.asked)));
+  if(!r.progress.length)$("teacher-progress").append(el("p","hint","Les progrès s'affichent après les premiers exercices corrigés."));
+  const box=$("teacher-items"),open=new Map([...box.querySelectorAll("details")].map(d=>[d.dataset.id,d.open]));
+  box.replaceChildren(...r.items.map(teacherItem));if(!r.items.length)box.append(el("p","hint","Aucun exercice."));
+  box.querySelectorAll("details").forEach(d=>{if(open.has(d.dataset.id))d.open=open.get(d.dataset.id)});
+  if(fill){
+    $("teacher-enabled").checked=c.enabled;$("teacher-subjects").value=c.subjects.join("\n");$("teacher-feedback").textContent="";
+    for(const [id,k] of [["every","every_hours"],["session","per_session"],["day","per_day"],["start-hour","start_hour"],["end-hour","end_hour"]])$("teacher-"+id).value=c[k];
+    $("teacher-gaps").replaceChildren(...(r.gaps.length?[el("p","hint","Questions que tu as déjà corrigées. Clique pour en faire un sujet :"),...r.gaps.map(g=>{const b=button("+ "+g,()=>{const s=$("teacher-subjects");s.value=(s.value.trim()+"\n"+g).trim();b.remove();$("teacher-feedback").textContent="Pense à enregistrer."},"secondary");return b})]:[]));
+  }
+  clearTimeout(teacherTimer);
+  if(r.running&&$("teacher-dialog").open)teacherTimer=setTimeout(()=>loadTeacher().catch(()=>{}),2000);
+}
+async function loadTeacher(fill=false){teacherShow(await api("/api/teacher"),fill)}
+$("teacher-open").addEventListener("click",async()=>{try{$("teacher-dialog").showModal();await loadTeacher(true)}catch(e){dialogError(e)}});
+$("teacher-dialog").addEventListener("close",()=>clearTimeout(teacherTimer));
+$("teacher-start").addEventListener("click",async()=>{try{teacherShow(await api("/api/teacher/start",{topic:$("teacher-topic").value}));$("teacher-topic").value=""}catch(e){dialogError(e)}});
+$("teacher-stop").addEventListener("click",async()=>{try{teacherShow(await api("/api/teacher/stop",{}));$("teacher-message").textContent="Arrêt en cours…"}catch(e){dialogError(e)}});
+$("teacher-clear").addEventListener("click",async()=>{if(!confirm("Effacer le cahier et les progrès affichés ? Les leçons apprises et les questions à trancher restent."))return;try{teacherShow(await api("/api/teacher/clear",{}))}catch(e){dialogError(e)}});
+$("teacher-save").addEventListener("click",async()=>{try{
+  teacherShow(await api("/api/teacher/config",{enabled:$("teacher-enabled").checked,subjects:$("teacher-subjects").value,every_hours:Number($("teacher-every").value),
+    per_session:Number($("teacher-session").value),per_day:Number($("teacher-day").value),start_hour:Number($("teacher-start-hour").value),
+    end_hour:Number($("teacher-end-hour").value)}),true);$("teacher-feedback").textContent="Réglages enregistrés."}catch(e){dialogError(e)}});
+api("/api/teacher").then(r=>teacherBadge(r.pending.length)).catch(()=>{});
+
+// ----- v0.16.0 : examen -----
+const EXAM={en_cours:"En cours",termine:"Terminé",interrompu:"Arrêté",echec:"Échec"};
+let examTimer=0;
+function scoreBar(topic,good,asked,text){
+  const d=el("div","teacher-progress"),bar=el("progress");bar.max=asked;bar.value=good;bar.setAttribute("aria-label",topic);
+  d.append(el("span","",topic),el("small","",text),bar);return d;
+}
+function examRun(r){
+  const box=el("details","explorer-trip"),head=el("summary");box.dataset.id=r.id;
+  head.append(el("strong","",r.version),el("span","pill"+(r.state==="echec"?" warn":r.state==="termine"?"":" off"),r.state==="termine"?r.good+" sur "+r.asked:EXAM[r.state]||r.state));
+  box.append(head,el("small","",new Date(r.created*1000).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})+(r.skipped?" · "+r.skipped+" question(s) non notée(s)":"")));
+  if(r.why)box.append(el("p","",r.why));
+  for(const x of r.results){
+    const q=el("details","exam-answer"),h=el("summary");h.append(el("span","",x.question),el("span","pill"+(x.ok===null?" off":x.ok?"":" warn"),x.ok===null?"Non noté":x.ok?"Juste":"Faux"));
+    q.append(h,teacherAnswer("Réponse de ton IA",x.answer||"(aucune)"),teacherAnswer("Réponse attendue",x.expected));if(x.note)q.append(el("small","",x.note));box.append(q);
+  }
+  return box;
+}
+function examShow(r,fill=false){
+  const c=r.config;$("exam-state").textContent=r.running?"En cours":c.enabled?"Programmé":"Arrêté";$("exam-state").classList.toggle("off",!r.running&&!c.enabled);
+  $("exam-version").textContent=r.version?"Version en service : "+r.version+". Prochain examen : "+r.paper+" questions.":"Aucun modèle local prêt : installe d'abord un modèle.";
+  $("exam-start").disabled=r.running||!r.version;$("exam-stop").disabled=!r.running;$("exam-message").textContent=r.message;$("exam-total").textContent=r.total;
+  const p=r.progress,box=$("exam-progress");box.replaceChildren();
+  if(p&&p.common){
+    const g=el("div","metric-grid");for(const [k,v] of [["Avant",p.before+" sur "+p.common],["Après",p.after+" sur "+p.common]]){const m=el("div","metric");m.append(el("span","",k),el("strong","",v));g.append(m)}
+    box.append(el("p","hint",p.from+" → "+p.to),g,el("p","",p.after===p.before?"Pas de différence.":(p.after>p.before?"Mieux qu'avant":"Moins bien qu'avant")+(p.clear?", et l'écart est net.":", mais l'écart peut venir du hasard : il faut plus de questions.")));
+    if(p.lost.length)box.append(el("p","hint","Réussies avant, ratées maintenant : "+p.lost.join(" · ")));
+  }else box.append(el("p","hint","La comparaison s'affiche quand deux versions différentes ont passé l'examen."));
+  $("exam-topics").replaceChildren(...Object.entries(r.measures).map(([t,m])=>scoreBar(t,m.good,m.asked,m.good+" sur "+m.asked)));
+  $("exam-topic-list").replaceChildren(...[...new Set(r.questions.map(q=>q.topic))].map(t=>new Option(t,t)));
+  $("exam-questions").replaceChildren(...r.questions.map(q=>{const row=el("div","note-item"),t=el("div");
+    t.append(el("strong","",q.question),el("small","",q.topic+" · "+EXERCISE_KIND[q.kind]+" · "+(q.origin==="toi"?"ajoutée par toi":"mode Professeur")));
+    row.append(t,button("Retirer",async()=>{if(!confirm("Retirer cette question de l'examen ? Elle pourra de nouveau être apprise."))return;try{examShow(await api("/api/exam/delete",{id:q.id}))}catch(e){dialogError(e)}},"secondary"));return row}));
+  if(!r.questions.length)$("exam-questions").append(el("p","hint","Seulement les 8 questions de base pour l'instant."));
+  const runs=$("exam-runs"),key=d=>d.closest("[data-id]").dataset.id+":"+(d.dataset.id?"":[...d.parentNode.children].indexOf(d)),open=new Set([...runs.querySelectorAll("details[open]")].map(key));
+  runs.replaceChildren(...r.runs.map(examRun));if(!r.runs.length)runs.append(el("p","hint","Aucun examen."));
+  runs.querySelectorAll("details").forEach(d=>{d.open=open.has(key(d))});
+  if(fill){$("exam-enabled").checked=c.enabled;$("exam-size").value=c.size;$("exam-start-hour").value=c.start_hour;$("exam-end-hour").value=c.end_hour;$("exam-feedback").textContent=""}
+  clearTimeout(examTimer);
+  if(r.running&&$("exam-dialog").open)examTimer=setTimeout(()=>loadExam().catch(()=>{}),2000);
+}
+async function loadExam(fill=false){examShow(await api("/api/exam"),fill)}
+$("exam-open").addEventListener("click",async()=>{try{$("exam-dialog").showModal();await loadExam(true);
+  const d=await api("/api/direction");$("exam-topic-list").append(...d.direction.objectives.map(o=>new Option(o.text,o.text)))}catch(e){dialogError(e)}});
+$("exam-dialog").addEventListener("close",()=>clearTimeout(examTimer));
+$("exam-start").addEventListener("click",async()=>{try{examShow(await api("/api/exam/start",{}))}catch(e){dialogError(e)}});
+$("exam-stop").addEventListener("click",async()=>{try{examShow(await api("/api/exam/stop",{}));$("exam-message").textContent="Arrêt en cours…"}catch(e){dialogError(e)}});
+$("exam-add").addEventListener("click",async()=>{try{examShow(await api("/api/exam/add",{question:$("exam-question").value,answer:$("exam-answer").value,topic:$("exam-topic").value}));$("exam-question").value=$("exam-answer").value=""}catch(e){dialogError(e)}});
+$("exam-save").addEventListener("click",async()=>{try{examShow(await api("/api/exam/config",{enabled:$("exam-enabled").checked,size:Number($("exam-size").value),
+  start_hour:Number($("exam-start-hour").value),end_hour:Number($("exam-end-hour").value)}),true);$("exam-feedback").textContent="Réglages enregistrés."}catch(e){dialogError(e)}});
+
+// ----- v0.17.0 : labo sécurité -----
+const LAB_LEVEL={eleve:["À corriger"," warn"],moyen:["À améliorer"," off"],info:["Info",""]},LAB_KIND={pc:"Ce PC",appareil:"Appareil",site:"Site",code:"Code",fichier:"Fichier",defis:"Défis"};
+let labTimer=0,labStamp="";
+const labCall=(path,body,done)=>async()=>{try{const r=await api("/api/lab/"+path,body?body():{});labShow(r);if(done)done(r)}catch(e){dialogError(e)}};
+function labTarget(t,proof){
+  const row=el("div","note-item"),d=el("div");
+  d.append(el("strong","",t.name||t.address),el("small","",t.kind==="site"?"Site : "+t.address:t.kind==="appareil"?"Appareil : "+t.address:"L'ordinateur où tourne Atlas"));
+  if(t.token){const p=el("p","lab-proof","Preuve : dépose sur ton site un fichier "+proof+" qui contient seulement ce texte : ");p.append(el("code","",t.token));d.append(p)}
+  row.append(d,button("Contrôler",labCall("target/check",()=>({id:t.id})),"secondary"));
+  if(t.id)row.append(button("Retirer",labCall("target/delete",()=>({id:t.id})),"secondary"));
+  return row;
+}
+function labMarkdown(r){
+  const lines=["# Rapport du Labo sécurité","",LAB_KIND[r.kind]+" : "+r.target,new Date(r.created*1000).toLocaleString("fr-FR"),"",...(r.facts||[]).map(([k,v])=>"- "+k+" : "+v),""];
+  for(const f of r.findings||[])lines.push("## "+LAB_LEVEL[f.level][0]+" : "+f.title,"",...[f.where,f.detail,f.snippet&&"`"+f.snippet+"`",f.advice&&"Conseil : "+f.advice,f.ai].filter(Boolean).flatMap(x=>[x,""]));
+  for(const [t,rows] of r.lists||[])lines.push("## "+t,"","```",...rows,"```","");
+  const a=el("a");a.href=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/markdown"}));a.download="labo-"+r.id+".md";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function labReport(r){
+  const box=el("details","explorer-trip"),head=el("summary"),all=r.findings||[],bad=all.filter(f=>f.level!=="info").length;box.dataset.id="r"+r.id;
+  head.append(el("strong","",r.target),el("span","pill"+(r.state!=="termine"?" off":all.some(f=>f.level==="eleve")?" warn":bad?" off":""),r.state==="termine"?(bad?bad+" à revoir":"Aucune alerte"):{en_cours:"En cours",echec:"Échec",interrompu:"Arrêté"}[r.state]));
+  box.append(head,el("small","",LAB_KIND[r.kind]+" · "+new Date(r.created*1000).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})));
+  if(r.why)box.append(el("p","",r.why));
+  if(r.facts){const dl=el("dl","lab-facts");for(const [k,v] of r.facts)dl.append(el("dt","",k),el("dd","",v));box.append(dl)}
+  all.forEach((f,i)=>{
+    const d=el("div","lab-finding"),t=el("div","lab-title");t.append(el("strong","",f.title),el("span","pill"+LAB_LEVEL[f.level][1],LAB_LEVEL[f.level][0]));d.append(t);
+    if(f.where)d.append(el("small","",f.where));if(f.detail)d.append(el("p","",f.detail));if(f.snippet)d.append(el("pre","teacher-log",f.snippet));if(f.advice)d.append(el("p","","Conseil : "+f.advice));
+    if(f.ai)d.append(teacherAnswer("Ton IA locale",f.ai));else d.append(button("Expliquer",labCall("explain",()=>({id:r.id,index:i})),"secondary"));
+    box.append(d);
+  });
+  if(r.state==="termine"&&!all.length)box.append(el("p","","Aucune alerte. Cela ne prouve pas que tout est sûr."));
+  (r.lists||[]).forEach(([t,rows],i)=>{if(!rows.length)return;const d=el("details","exam-answer"),h=el("summary","",t+" ("+rows.length+")");d.dataset.id="r"+r.id+"l"+i;d.append(h,el("pre","teacher-log",rows.join("\n")));box.append(d)});
+  if(r.state!=="en_cours"){const row=el("div","button-row");row.append(button("Télécharger",()=>labMarkdown(r),"secondary"),button("Supprimer",labCall("report/delete",()=>({id:r.id})),"secondary"));box.append(row)}
+  return box;
+}
+function labChallenge(c){
+  const box=el("details","explorer-trip"),head=el("summary");box.dataset.id="c"+c.id;
+  head.append(el("strong","",c.title),el("span","pill"+(c.done===2?"":" off"),c.done===2?"Réussi":c.done?"Solution vue":"Niveau "+c.level));
+  box.append(head,el("small","",c.family+(c.ai?" · ton IA : "+(c.ai==="reussi"?"réussi":"raté, leçon apprise"):"")),el("p","",c.story),el("pre","teacher-log",c.material));
+  const input=el(c.code?"textarea":"input","lab-input"),out=el("pre","teacher-log hidden"),row=el("div","button-row"),say=el("p");let hint=0;
+  input.setAttribute("aria-label","Réponse");input.placeholder=c.code?"Colle ici ton fichier solution.py":c.play?"Ton essai":"Ta réponse";if(c.code){input.rows=5;input.value=c.material}
+  if(c.play)row.append(button("Essayer",async()=>{try{const r=await api("/api/lab/play",{id:c.id,text:input.value});out.textContent=r.output;out.classList.remove("hidden")}catch(e){dialogError(e)}},"secondary"));
+  row.append(button("Valider",async()=>{say.textContent=c.code?"Test en cours…":"";try{const r=await api("/api/lab/answer",{id:c.id,text:input.value});if(r.good)labShow(r);else say.textContent="Pas encore. Essaie un indice."}catch(e){say.textContent="";dialogError(e)}},"primary"),
+    button("Indice",async()=>{try{say.textContent="Indice : "+(await api("/api/lab/hint",{id:c.id,number:hint})).hint;hint=(hint+1)%c.hints}catch(e){dialogError(e)}},"secondary"));
+  if(!c.done)row.append(button("Voir la solution",labCall("reveal",()=>({id:c.id})),"secondary"));
+  box.append(input,row,out,say);
+  if(c.explanation)box.append(teacherAnswer("Ce qui se passe",c.explanation),teacherAnswer("Comment se protéger",c.defense));
+  return box;
+}
+function labShow(r){
+  $("lab-busy").classList.toggle("hidden",!r.running);$("lab-message").textContent=r.message;
+  for(const id of ["lab-code","lab-file-start","lab-train"])$(id).disabled=r.running;
+  $("lab-targets").replaceChildren(...[{id:0,name:"Ce PC",kind:"pc"},...r.targets].map(t=>labTarget(t,r.proof)));
+  const reopen=(box,nodes)=>{const open=new Set([...box.querySelectorAll("details[open]")].map(d=>d.dataset.id));box.replaceChildren(...nodes);box.querySelectorAll("details").forEach(d=>{d.open=open.has(d.dataset.id)})};
+  reopen($("lab-reports"),r.reports.map(labReport));if(!r.reports.length)$("lab-reports").append(el("p","hint","Aucun rapport."));
+  // Les défis ne sont redessinés que s'ils changent : une réponse en cours d'écriture ne doit pas disparaître.
+  const stamp=JSON.stringify(r.challenges);if(stamp!==labStamp){labStamp=stamp;reopen($("lab-challenges"),r.challenges.map(labChallenge))}
+  $("lab-score").textContent=r.challenges.filter(c=>c.done===2).length+" sur "+r.challenges.length;
+  clearTimeout(labTimer);if(r.running&&$("lab-dialog").open)labTimer=setTimeout(()=>loadLab().catch(()=>{}),1500);
+}
+async function loadLab(){labShow(await api("/api/lab"))}
+$("lab-open").addEventListener("click",async()=>{try{$("lab-dialog").showModal();await loadLab()}catch(e){dialogError(e)}});
+$("lab-dialog").addEventListener("close",()=>clearTimeout(labTimer));
+$("lab-kind").addEventListener("change",()=>{$("lab-address").placeholder=$("lab-kind").value==="site"?"monsite.fr":"192.168.1.20"});
+$("lab-add").addEventListener("click",labCall("target/add",()=>({kind:$("lab-kind").value,address:$("lab-address").value,name:$("lab-name").value,mine:$("lab-mine").checked}),()=>{$("lab-address").value=$("lab-name").value="";$("lab-mine").checked=false}));
+$("lab-code").addEventListener("click",labCall("code",()=>({folder:$("lab-folder").value})));
+$("lab-file-start").addEventListener("click",async()=>{try{const f=$("lab-file").files[0];if(!f)throw Error("Choisis un fichier.");if(f.size>25*1024*1024)throw Error("25 Mo maximum.");labShow(await api("/api/lab/file",{name:f.name,data:await base64File(f)}))}catch(e){dialogError(e)}});
+$("lab-train").addEventListener("click",labCall("train"));
+$("lab-stop").addEventListener("click",labCall("stop"));
+
+// ----- Lot 4 : évolution autonome -----
+async function loadEvolution(fill=false){
+  const r=await api("/api/skills/evolution");
+  $("evo-state").textContent=r.running?"En cours":"Prêt";$("evo-state").classList.toggle("off",!r.running);
+  $("evo-message").textContent=r.message;$("evo-create").disabled=!!r.running;
+  if(fill){$("evo-level").value=r.level;$("evo-hours").value=r.improve_hours;$("evo-studio").checked=r.auto_from_studio}
+  const drafts=$("evo-drafts");drafts.replaceChildren();
+  if(!r.drafts.length)drafts.append(el("p","hint","Aucun brouillon."));
+  for(const d of r.drafts){const row=el("div","note-item");const t=el("div");
+    t.append(el("strong","",d.name),el("small","",d.description),el("small","",(d.evaluation?.message||"")+" · origine : "+(d.origin||"?")));
+    row.append(t,button("Voir",()=>{$("skill-view-title").textContent=d.name+" (brouillon)";$("skill-view-meta").textContent=d.evaluation?.message||"";$("skill-view-text").textContent=d.body+"\n\nTests :\n"+d.tests.map(x=>"- "+x.question+" => "+x.expect.join(", ")).join("\n");$("skill-view").classList.remove("hidden")}),
+      button("Activer",async()=>{try{await api("/api/skills/evolution/accept",{name:d.name});await loadEvolution();await loadSkills()}catch(e){dialogError(e)}}),
+      button("Rejeter",async()=>{try{await api("/api/skills/evolution/reject",{name:d.name});await loadEvolution()}catch(e){dialogError(e)}}));
+    drafts.append(row)}
+  const j=$("evo-journal");j.replaceChildren();
+  for(const x of r.journal){const row=el("div","note-item");const t=el("div");
+    t.append(el("strong","",new Date(x.time*1000).toLocaleString("fr-FR")+" · "+x.action+(x.name?" · "+x.name:"")),el("small","",(x.by==="atlas"?"par Atlas":"par toi")+(x.detail?" · "+x.detail:"")));
+    row.append(t);if(x.version)row.append(button("Revenir à cette version",async()=>{if(!confirm("Restaurer "+x.name+" à la version "+x.version+" ?"))return;try{await api("/api/skills/evolution/restore",{kind:x.kind,name:x.name,version:x.version});await loadEvolution();await loadSkills()}catch(e){dialogError(e)}}));
+    j.append(row)}
+  if(sk.evoWasRunning&&!r.running)loadSkills().catch(()=>{});sk.evoWasRunning=!!r.running;
+}
+async function showVersions(it){
+  try{const v=await api("/api/skills/versions?kind="+it.kind+"&name="+encodeURIComponent(it.name));
+    if(!v.length){dialogError(Error("Aucune version enregistrée pour l'instant."));return}
+    const pick=prompt("Versions de "+it.name+" (la plus récente d'abord) :\n"+v.slice(0,15).join("\n")+"\n\nTape la version à restaurer :",v[0]);
+    if(pick){await api("/api/skills/evolution/restore",{kind:it.kind,name:it.name,version:pick.trim()});await loadSkills();await loadEvolution()}}catch(e){dialogError(e)}
+}
+$("evo-save").addEventListener("click",async()=>{try{await api("/api/skills/evolution/config",{level:$("evo-level").value,improve_hours:Number($("evo-hours").value),auto_from_studio:$("evo-studio").checked});await loadEvolution(true);$("evo-message").textContent="Réglages enregistrés."}catch(e){dialogError(e)}});
+$("evo-create").addEventListener("click",async()=>{try{await api("/api/skills/evolution/create",{request:$("evo-request").value});$("evo-request").value="";await loadEvolution()}catch(e){dialogError(e)}});
+$("skills-open").addEventListener("click",()=>{loadEvolution(true).catch(()=>{});clearInterval(sk.evoTimer);sk.evoTimer=setInterval(()=>{if(!$("skills-dialog").open){clearInterval(sk.evoTimer);return}loadEvolution().catch(()=>{})},3000)});
+
+/* ===================== Intelligence évolutive ATLAS (v0.8-exp) ===================== */
+(()=>{
+const evo={tab:"acee",timer:null,status:null,reportDay:""};
+const pct=x=>x==null?"—":(x*100).toFixed(x<0.1&&x>0?1:0)+" %";
+const num=x=>x==null?"non mesurable":(typeof x==="number"?x.toLocaleString("fr-FR",{maximumFractionDigits:2}):String(x));
+const when=ts=>ts?new Date(ts*1000).toLocaleString("fr-FR"):"—";
+function panel(title,extra){const s=el("section","panel");const h=el("div","panel-heading");h.append(el("h3",null,title));if(extra)h.append(extra);s.append(h);return s}
+function metrics(items){const g=el("div","metric-grid");for(const [k,v,sub] of items){const m=el("div","metric");m.append(el("span",null,k),el("strong",null,String(v)));if(sub)m.append(el("small",null,sub));g.append(m)}return g}
+function table(head,rows){const t=el("table","evo-table");const tr=el("tr");head.forEach(h=>{const th=el("th",null,h);fitCell(th,h);tr.append(th)});t.append(tr);for(const r of rows){const x=el("tr");r.forEach(c=>{const td=el("td");if(c instanceof Node)td.append(c);else{td.textContent=c==null?"—":String(c);fitCell(td,td.textContent)}x.append(td)});t.append(x)}if(!rows.length){const x=el("tr");const td=el("td",null,"Aucune donnée mesurée pour l'instant.");td.colSpan=head.length;x.append(td);t.append(x)}
+  // v0.10.1 : enveloppe défilante, le tableau garde sa largeur naturelle au lieu d'écraser ses colonnes.
+  const w=el("div","evo-table-wrap");w.append(t);return w}
+function card(title,lines){const c=el("div","evo-card");c.append(el("strong",null,title));lines.filter(Boolean).forEach(l=>c.append(el("div",null,l)));return c}
+function fiche(e){const res=(()=>{try{return JSON.parse(e.cost)}catch{return{}}})();return card(`${when(e.ts)} · ${e.title}`,[`Hypothèse : ${e.hypothesis}`,`Modification : ${e.change}`,`Verdict : ${e.verdict} · coût : ${res.durée_s??"—"} s`,e.explanation])}
+
+async function loadStatus(){
+  const s=await api("/api/evo/status");evo.status=s;
+  const sel=$("ev8-mode");if(!sel.options.length){for(const [k,v] of Object.entries(s.modes)){const o=el("option",null,v.split(" :")[0]);o.value=k;sel.append(o)}}
+  if(document.activeElement!==sel)sel.value=s.active?s.mode:(s.config.mode||"évolution");
+  $("ev8-mode-help").textContent=s.modes[sel.value]||"";
+  const g=s.guardian||{};const label=s.active?`${s.modes[s.mode].split(" :")[0]} · Guardian : ${g.state||"?"}`:"Mode classique";
+  $("ev8-state").textContent=label;$("ev8-state").classList.toggle("off",!s.active);
+  $("ev8-side-state").textContent=label+(g.pause_reasons&&g.pause_reasons.length?" ("+g.pause_reasons.join(", ")+")":"");
+  $("ev8-label").textContent=s.active?"Intelligence évolutive active":"Activer l'intelligence évolutive ATLAS";$("ev8-toggle").classList.toggle("on",s.active);
+  const q=s.queue;$("ev8-queue").textContent=`File persistante : ${q.queued} en attente, ${q.running} en cours, ${q.done} terminées, ${q.failed} en échec. Processus des moteurs : ${s.worker_alive?"vivant":"arrêté"}.${s.error?" Erreur : "+s.error:""}`;
+}
+
+async function renderACEE(){
+  const d=await api("/api/evo/acee");const root=$("ev8-tab-acee");root.replaceChildren();
+  const comps=d.compétences;const valid=comps.filter(c=>c.state==="compétence autonome validée").length;
+  const mem=d.mémoires;
+  root.append(metrics([["Connaissances (faits actifs)",mem["mémoire sémantique (faits actifs)"]],["Concepts",mem.concepts],["Compétences autonomes validées",`${valid} / ${comps.length}`],["Exercices (24 h)",d["aujourd'hui"].n||0,`${d["aujourd'hui"].ok||0} justes`],["Observations",mem["mémoire épisodique (observations)"]],["Faits contestés",mem["faits contestés"]]]));
+  const p1=panel("Degré d'autonomie par domaine");
+  p1.append(table(["Domaine","État","Niveau","Confiance","Calibration (Brier, n)"],d.métacognition.domaines.map(x=>[x.domaine,x.état,x.niveau,pct(x.confiance),x.calibration?`${x.calibration.brier} (${x.calibration.n})`:"—"])));
+  p1.append(el("p","hint","Brier : écart entre la confiance annoncée et la réussite réelle (0 = parfaitement calibré). Les compétences sont validées sur des jeux de test scellés, sans professeur."));
+  root.append(p1);
+  const p2=panel("Évaluations sur jeux scellés et usage des professeurs");
+  p2.append(table(["Domaine","Niveau","Voie","Professeur","Réussite"],d.évaluations_scellées.map(r=>[r.domain,r.difficulty,r.route,r.teacher?"oui":"non",`${r.ok}/${r.n} (${pct(r.ok/r.n)})`])));
+  p2.append(table(["Domaine","Voie (entraînement)","Professeur","Réussite"],d.entraînement.map(r=>[r.domain,r.route,r.teacher?"oui":"non",`${r.ok}/${r.n} (${pct(r.ok/r.n)})`])));
+  const llm=d.appels_llm.map(r=>`${r.mode==="strict"?"mode strict":"autres modes"} : ${r.n} ${r.allowed?"connexion(s) vers les professeurs":"tentative(s) bloquée(s)"}`);
+  p2.append(el("p","hint",llm.length?"Appels LLM mesurés par la garde technique : "+llm.join(" ; ")+".":"Aucun appel LLM enregistré par la garde technique."));
+  root.append(p2);
+  const p3=panel("Parler à ACEE (sans LLM)");
+  const ta=el("input");ta.placeholder="Ex. : combien font 12 fois 34 ? · les chats sont des mammifères · est-ce que le chat est un animal ?";
+  const out=el("div","evo-card");out.append(el("div",null,"ACEE traduit ta phrase dans sa langue interne ACL, raisonne, puis répond. Tu vois chaque étape."));
+  const row=el("div","button-row");
+  row.append(button("Demander",async()=>{try{const r=await api("/api/evo/ask",{text:ta.value});out.replaceChildren(el("strong",null,r.text),el("div",null,`Compris comme : ${r.kind}${r.acl?" → ACL "+r.acl:""}`),el("div",null,`Voie : ${r.route} · confiance ${pct(r.confidence)} · ${(r.duration*1000).toFixed(1)} ms${r.strategy?" · stratégie "+r.strategy:""}`))}catch(e){dialogError(e)}},"primary"),
+          button("Enseigner ce fait / cette règle",async()=>{try{const r=await api("/api/evo/teach",{text:ta.value});out.replaceChildren(el("strong",null,"Appris."),el("div",null,"ACL : "+r.acl),el("div",null,r.contradictions?`${r.contradictions} contradiction(s) détectée(s) : le fait est marqué contesté.`:"Aucune contradiction."))}catch(e){dialogError(e)}},"secondary"));
+  p3.append(ta,row,out);root.append(p3);
+  const p4=panel("Curiosité : ce qu'ACEE veut apprendre ensuite");
+  p4.append(table(["Domaine","Priorité","Lacune","Progrès","Besoin observé","État"],d.curiosité.sujets.map(s=>[s.domaine,s.priorité,s.lacune,s.progrès,s.besoin,s.état])));
+  root.append(p4);
+  const p5=panel("Graphe des connaissances");
+  p5.append(table(["Sujet","Relation","Objet","Confiance","Statut","Source"],d.graphe.edges.slice(0,80).map(f=>[f.subject.replaceAll("_"," "),f.relation,f.object.replaceAll("_"," "),pct(f.confidence),f.status,f.source])));
+  root.append(p5);
+  const p6=panel("Mémoires");p6.append(table(["Mémoire","Contenu mesuré"],Object.entries(mem).map(([k,v])=>[k,v])));root.append(p6);
+  const cons=el("label","memory-toggle");const cb=el("input");cb.type="checkbox";cb.checked=!!evo.status.config.observe_chat;cons.append(cb,document.createTextNode(" Autoriser ACEE à observer mes conversations (données sensibles masquées)"));
+  cb.addEventListener("change",async()=>{try{await api("/api/evo/config",{observe_chat:cb.checked});await loadStatus()}catch(e){dialogError(e)}});
+  const p7=panel("Apprentissage quotidien : expériences enregistrées",button("Tout supprimer",async()=>{if(!confirm("Supprimer toutes les expériences enregistrées ?"))return;await api("/api/evo/observations/delete",{all:true});renderACEE()},"secondary"));
+  p7.append(cons);
+  p7.append(table(["Date","Conversation","Question (filtrée)","Analyse",""],d.observations.map(o=>{let a="—";try{const x=JSON.parse(o.analysis||"{}");a=`${x.kind||"?"}${x.acl?" · "+x.acl:""}${x.comparaison?" · "+x.comparaison+" avec l'assistant":""}`}catch{}return[when(o.ts),o.chat,o.question.slice(0,140)+(o.redacted?` (${o.redacted} masquage·s)`:""),a,button("Supprimer",async()=>{await api("/api/evo/observations/delete",{ids:[o.id]});renderACEE()},"secondary")]})));
+  root.append(p7);
+}
+
+async function renderDNGE(){
+  const d=await api("/api/evo/dnge");const root=$("ev8-tab-dnge");root.replaceChildren();
+  const cap=d.capacité||{};
+  root.append(metrics([["Réseaux neuronaux",d.réseaux],["Paramètres (toutes versions)",num(d.paramètres_total)],["Experts actifs",d.experts_actifs],["Paramètres actifs",num(d.paramètres_actifs)],["Capacité entraînable estimée",cap.trainable_params?num(cap.trainable_params):"Guardian non démarré",cap.method||""],["Agrandissement possible",d.agrandissement_possible==null?"—":d.agrandissement_possible?"oui":"non"]]));
+  if(!d.pytorch)root.append(card("PyTorch absent",["DNGE et ANRE ont besoin de PyTorch. Lance INSTALLER_NEURONAL.bat (environnement .venv_neural)."]));
+  const p1=panel("Architectures actuellement chargées (une par compétence neuronale)");
+  d.actifs.forEach(n=>p1.append(card(`${n.domain} · ${n.name} v${n.version} · ${num(n.params)} paramètres`,[`Validation ${pct(n.metrics.validation)} · test scellé ${pct(n.metrics.test_scellé)} · entraîné en ${n.metrics.durée_s} s sur ${n.metrics.appareil}`,n.explication])));
+  if(!d.actifs.length)p1.append(el("p","hint","Aucun réseau encore : l'usine en créera dès que les moteurs tourneront."));
+  root.append(p1);
+  const p2=panel("Répartition par appareil");p2.append(table(["Appareil","Rôle","Paramètres actifs"],d.répartition.map(r=>[r.appareil,r.rôle,num(r.paramètres)])));
+  p2.append(el("p","hint","Pour l'instant, seul ce PC participe. La répartition d'un même réseau sur plusieurs appareils est prévue (phase 11) et n'est pas encore active."));root.append(p2);
+  const p3=panel("Réseaux en cours d'entraînement");p3.append(table(["Tâche","Détail","Depuis"],d.en_cours.map(t=>[t.kind,t.payload,when(t.updated)])));root.append(p3);
+  const p4=panel("Historique des générations et restauration");
+  p4.append(table(["#","Tâche","Nom","Version","Paramètres","Validation","Test scellé","Origine","État",""],d.historique.map(n=>[n.id,n.domain,n.name,n.version,num(n.params),pct(n.metrics.validation),pct(n.metrics.test_scellé),n.origin,n.state,n.state!=="actif"?button("Restaurer",async()=>{try{await api("/api/evo/network/restore",{id:n.id});renderDNGE()}catch(e){dialogError(e)}},"secondary"):""])));
+  root.append(p4);
+  const p5=panel("Fiches d'expérience DNGE");d.expériences.forEach(e=>p5.append(fiche(e)));root.append(p5);
+}
+
+function tree(nodes){
+  const kids={};const byHash={};nodes.forEach(n=>{byHash[n.hash]=n;(kids[n.parent||"racine"]=kids[n.parent||"racine"]||[]).push(n)});
+  const lines=[];const walk=(h,depth)=>{for(const n of (kids[h]||[]).sort((a,b)=>a.génération-b.génération)){lines.push(`${"  ".repeat(depth)}${depth?"└ ":""}${n.hash} g${n.génération} ${n.mutation||""} · ${n.statut} · ${n.validation==null?"—":pct(n.validation)}`);if(depth<40)walk(n.hash,depth+1)}};
+  walk("racine",0);Object.keys(kids).filter(k=>k!=="racine"&&!byHash[k]).forEach(k=>walk(k,0));
+  return lines.join("\n")||"Aucune architecture encore.";
+}
+
+async function renderANRE(){
+  const d=await api("/api/evo/anre");const root=$("ev8-tab-anre");root.replaceChildren();
+  root.append(metrics([["Architectures créées",d.architectures??0],["Rejetées (instables ou invalides)",d.rejetées??0],["Prometteuses (confirmées)",(d.prometteuses||[]).length],["Coût total des expériences",`${Math.round(d.coût_total_s||0)} s`],["Mots inventés (langage ADL)",(d.mots_inventés||[]).length]]));
+  const p0=panel("Expériences proposées par ATLAS");
+  p0.append(el("p","hint","ATLAS propose lui-même ces tests. Tu acceptes ou refuses ; les catégories préautorisées démarrent seules."));
+  p0.append(table(["Proposition","Pourquoi","Coût","Risque","Critère de réussite","État",""],(d.propositions||[]).map(p=>[p.title,p.explanation,p.cost,p.risk,p.criterion,p.state,p.state==="en attente"?(()=>{const r=el("div","button-row");r.append(button("Accepter",async()=>{await api("/api/evo/proposal",{id:p.id,accept:true});renderANRE()},"primary"),button("Refuser",async()=>{await api("/api/evo/proposal",{id:p.id,accept:false});renderANRE()},"secondary"));return r})():""])));
+  const auto=el("label","memory-toggle");const cb=el("input");cb.type="checkbox";cb.checked=(evo.status.config.auto_categories||[]).includes("courte");auto.append(cb,document.createTextNode(" Préautoriser les expériences courtes"));
+  cb.addEventListener("change",async()=>{const cats=new Set(evo.status.config.auto_categories||[]);cb.checked?cats.add("courte"):cats.delete("courte");await api("/api/evo/config",{auto_categories:[...cats]});await loadStatus()});
+  p0.append(auto);root.append(p0);
+  const p1=panel("Expérimentations en cours");p1.append(table(["Tâche","Détail","Depuis"],(d.en_cours||[]).map(t=>[t.kind,t.payload,when(t.updated)])));root.append(p1);
+  const p2=panel("Arbre généalogique des architectures");const pre=el("div","evo-tree",tree(d.généalogie||[]));p2.append(pre);root.append(p2);
+  const p3=panel("Stratégie de recherche apprise");p3.append(table(["Mutation","Succès","Essais"],Object.entries(d.stratégie_de_recherche||{}).map(([k,v])=>[k,v.succès,v.essais])));
+  p3.append(el("p","hint","ANRE tire plus souvent les mutations qui ont amélioré leurs parents. Une architecture déjà testée n'est jamais refaite."));root.append(p3);
+  const p4=panel("Mots inventés et références");p4.append(table(["Nom","Signification","Score"],(d.mots_inventés||[]).map(o=>[o.name,o.explanation,pct(o.score)])));
+  p4.append(table(["Référence","Validation"],(d.références||[]).map(r=>[r.hash,pct(r.fitness.validation)])));root.append(p4);
+  const p5=panel("Fiches d'expérience et comparaisons");(d.expériences||[]).forEach(e=>p5.append(fiche(e)));root.append(p5);
+}
+
+const LIMIT_LABELS={cpu_percent_max:"Budget CPU des moteurs (% de la machine)",threads_max:"Threads maximum (0 = moitié des cœurs)",ram_gib_max:"RAM maximum des moteurs (Gio, 0 = 25 %)",os_reserve_ram_gib:"Réserve RAM pour Windows (Gio)",disk_reserve_gib:"Réserve disque (Gio)",cpu_temp_pause_c:"Pause si CPU ≥ (°C)",cpu_temp_stop_c:"Arrêt si CPU ≥ (°C)",gpu_temp_pause_c:"Pause si GPU ≥ (°C)",gpu_temp_stop_c:"Arrêt si GPU ≥ (°C)",battery_min_percent:"Batterie minimale (%)",gpu_allowed:"Autoriser le GPU",pause_on_battery:"Pause sur batterie",pause_when_user_active:"Pause pendant que j'utilise ATLAS"};
+async function renderGuardian(){
+  const g=await api("/api/evo/guardian");const root=$("ev8-tab-guardian");root.replaceChildren();
+  const m=g.machine||{};const me=g.measured||{};const eff=g.effective||{};
+  root.append(metrics([["État de Guardian",g.state||"—",(g.pause_reasons||[]).join(", ")],["CPU de la machine",m.cpu_percent==null?"non mesurable":m.cpu_percent+" %",`${m.cpu_logical} threads${m.cpu_physical?", "+m.cpu_physical+" cœurs":""}`],["CPU des moteurs (mesuré)",me.engines_cpu_percent==null?"—":me.engines_cpu_percent+" %",eff.cpu_percent_max?`budget ${eff.cpu_percent_max} %`:""],["RAM des moteurs (mesurée)",me.engines_ram_gib==null?"—":num(me.engines_ram_gib)+" Gio",eff.ram_gib_max?`budget ${num(eff.ram_gib_max)} Gio`:""],["RAM disponible",num(m.ram_available_gib)+" Gio",`sur ${num(m.ram_total_gib)} Gio`],["Disque libre",num(m.disk_free_gib)+" Gio"],["Température CPU",m.cpu_temperature_c==null?"non mesurable":num(m.cpu_temperature_c)+" °C",m.cpu_temperature_c==null?"Windows ne la fournit pas sans outil constructeur":""],["Batterie",m.battery?`${m.battery.percent} %`:"aucune",m.battery?(m.battery.plugged?"sur secteur":"sur batterie"):""],["Consommation",(m.gpus||[]).length&&m.gpus[0].power_w!=null?num(m.gpus[0].power_w)+" W (GPU)":"non mesurable"]]));
+  const p0=panel("Appareils disponibles");p0.append(table(["Appareil","Détail","Rôle"],[["Ce PC",m.platform||"",`moteurs : ${eff.threads_max||"?"} threads, GPU ${eff.gpu_allowed?"autorisé":"masqué"}`],...(m.gpus||[]).map(x=>[`GPU ${x.index} ${x.name}`,`${num(x.vram_used_gib)}/${num(x.vram_total_gib)} Gio · ${x.temperature_c??"?"} °C · ${x.utilization_pct??"?"} %`,eff.gpu_allowed?"utilisable":"masqué par Guardian"])]));root.append(p0);
+  const p1=panel("Limites configurées (appliquées réellement)");const form=el("div","two-fields evo-limits");const lim=g.config_limits||g.limits||{};const inputs={};
+  for(const [k,label] of Object.entries(LIMIT_LABELS)){const f=el("label","field");const i=el("input");if(typeof lim[k]==="boolean"){i.type="checkbox";i.checked=lim[k];f.className="memory-toggle";f.append(i,document.createTextNode(" "+label))}else{i.type="number";i.step="any";i.value=lim[k];f.append(document.createTextNode(label),i)}inputs[k]=i;form.append(f)}
+  p1.append(form,button("Appliquer les limites",async()=>{const out={};for(const [k,i] of Object.entries(inputs))out[k]=i.type==="checkbox"?i.checked:Number(i.value);try{await api("/api/evo/limits",{limits:out});renderGuardian()}catch(e){dialogError(e)}},"primary"));
+  p1.append(el("p","hint","Guardian tourne dans un processus séparé : il ralentit (suspension mesurée), met en pause ou arrête les moteurs. Les moteurs ne peuvent pas modifier ces limites."));root.append(p1);
+  const p2=panel("Alertes et journal");p2.append(table(["Date","Niveau","Message"],(g.journal||[]).map(a=>[when(a.ts),a.level,a.message])));root.append(p2);
+}
+
+async function renderReport(){
+  const root=$("ev8-tab-report");root.replaceChildren();
+  const pick=el("input");pick.type="date";pick.value=evo.reportDay||new Date().toISOString().slice(0,10);
+  pick.addEventListener("change",()=>{evo.reportDay=pick.value;renderReport()});
+  const r=await api("/api/evo/report?day="+encodeURIComponent(pick.value));
+  const p=panel("Rapport d'évolution du "+r.jour,pick);p.append(el("p",null,r.résumé));root.append(p);
+  const a=panel("Ce qu'ACEE a appris");a.append(table(["Domaine","Voie","Réussite"],r.acee.essais.map(x=>[x.domain,x.route,`${x.ok}/${x.n}`])));
+  a.append(table(["Connaissance obtenue","Source"],r.acee.connaissances_obtenues.slice(0,50).map(f=>[`${f.subject} ${f.relation} ${f.object}`,f.source])));
+  a.append(table(["Évolution de l'autonomie","Niveau","Note"],r.acee.évolution_autonomie.map(c=>[`${c.domaine} : ${c.état}`,c.niveau,c.note])));root.append(a);
+  const b=panel("Réseaux (DNGE) et recherche (ANRE)");b.append(el("p",null,`${r.dnge.réseaux_créés.length} réseau(x) créé(s), ${r.dnge.réseaux_agrandis.length} croissance(s), ${num(r.dnge.paramètres_entraînés)} paramètres entraînés, ${r.anre.architectures_imaginées} architecture(s) imaginée(s) par ANRE.`));root.append(b);
+  const c=panel("Améliorations validées / rejetées");c.append(table(["Moteur","Expérience","Verdict"],[...r.améliorations_validées,...r.améliorations_rejetées].map(e=>[e.engine,e.title,e.verdict])));root.append(c);
+  const d=panel("Prochains objectifs");d.append(table(["Domaine","Priorité","État"],r.prochains_objectifs.map(s=>[s.domaine,s.priorité,s.état])));root.append(d);
+}
+
+const renderers={acee:renderACEE,dnge:renderDNGE,anre:renderANRE,guardian:renderGuardian,report:renderReport};
+function showTab(name){evo.tab=name;document.querySelectorAll(".evo-tabs button").forEach(b=>b.className=b.dataset.tab===name?"primary":"secondary");for(const k of Object.keys(renderers))$("ev8-tab-"+k).classList.toggle("hidden",k!==name);refresh(true)}
+let busy=false;
+async function refresh(force){if(busy&&!force)return;busy=true;try{await loadStatus();if(force||!document.querySelector("#ev8-dialog input:focus, #ev8-dialog select:focus"))await renderers[evo.tab]()}catch(e){showNotice(e.message)}finally{busy=false}}
+function open(tab){$("ev8-dialog").showModal();showTab(tab||evo.tab);clearInterval(evo.timer);evo.timer=setInterval(()=>{if(!$("ev8-dialog").open){clearInterval(evo.timer);return}refresh(false)},4000)}
+document.querySelectorAll(".evo-nav").forEach(b=>b.addEventListener("click",()=>open(b.dataset.evotab)));
+document.querySelectorAll(".evo-tabs button").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
+$("ev8-mode").addEventListener("change",()=>{$("ev8-mode-help").textContent=(evo.status&&evo.status.modes[$("ev8-mode").value])||""});
+const act=(path,body)=>async()=>{try{await api(path,body?body():{});await refresh(true)}catch(e){dialogError(e)}};
+$("ev8-activate").addEventListener("click",act("/api/evo/activate",()=>({mode:$("ev8-mode").value==="classique"?"évolution":$("ev8-mode").value})));
+$("ev8-pause").addEventListener("click",act("/api/evo/pause"));
+$("ev8-resume").addEventListener("click",act("/api/evo/resume"));
+$("ev8-classic").addEventListener("click",act("/api/evo/deactivate"));
+$("ev8-rearm").addEventListener("click",act("/api/evo/rearm"));
+$("ev8-emergency").addEventListener("click",act("/api/evo/emergency"));
+$("ev8-toggle").addEventListener("click",async()=>{try{if(evo.status&&!evo.status.active)await api("/api/evo/activate",{mode:evo.status.config.mode==="classique"?"évolution":evo.status.config.mode});open("acee")}catch(e){dialogError(e)}});
+loadStatus().catch(()=>{});setInterval(()=>{if(!$("ev8-dialog").open)loadStatus().catch(()=>{})},15000);
+})();
+
+// ----- v0.8.4 : autodiagnostic et réparation -----
+(()=>{
+  const LABEL={ok:"OK",erreur:"À réparer",attention:"À compléter",info:"Info"};
+  let last=null,timer=null;
+  function render(r){
+    last=r;const checks=r.checks||[];const bad=checks.filter(c=>c.status==="erreur"||c.status==="attention");
+    $("diag-count").textContent=bad.length;
+    const job=r.job||{};
+    const errs=checks.filter(c=>c.status==="erreur").length;
+    // v0.22.0 : sans IA locale (Ollama absent, arrêté ou sans modèle), Atlas s'ouvre quand même et propose tout en un clic.
+    const noAi=!!r.no_ai&&!job.active;
+    $("diag-banner").classList.toggle("hidden",!(errs||job.active||noAi));
+    $("diag-banner-text").textContent=job.active?(job.id==="tout"?"Installation en cours : ":"Réparation automatique en cours : ")+(job.text||"")
+      :noAi?"Atlas n'a pas encore d'IA sur ce PC. Un clic installe Ollama, le démarre et télécharge l'IA conseillée (taille affichée avant). En attendant, les IA en ligne restent utilisables."
+      :errs+" composant(s) d'Atlas à réparer.";
+    $("diag-banner-install").classList.toggle("hidden",!noAi);
+    $("diag-state").textContent=job.active?"Réparation…":checks.length?(bad.length?bad.length+" à traiter":"Tout est prêt"):"Vérification…";
+    $("diag-state").classList.toggle("off",!!bad.length);
+    const list=$("diag-list");list.replaceChildren();
+    for(const c of checks){
+      const row=el("div","diag-row "+c.status);const t=el("div");t.append(el("strong","",c.label+" · "+(LABEL[c.status]||c.status)),el("small","",c.detail||""));row.append(t);
+      if(c.fiche){const i=button("En savoir plus",()=>window.openManualSheet&&window.openManualSheet(c.fiche),"link-inline");t.append(i)}
+      if(c.repair){const b=button(c.repair==="model"?"Installer":"Réparer",()=>fix([c.repair]),"secondary");b.disabled=!!job.active;row.append(b)}
+      list.append(row);
+    }
+    $("diag-fix-all").disabled=!!job.active||!checks.some(c=>c.repair&&!["model","docker","voice","ocr"].includes(c.repair)&&c.status!=="info");
+    $("diag-log").textContent=(job.log||[]).join("\n")||"Aucune réparation.";
+  }
+  async function load(){try{render(await api("/api/diagnostic"))}catch(e){}}
+  async function fix(ids){
+    if(ids.includes("model")&&!confirm("Télécharger le modèle Atlas recommandé ? Plusieurs gigaoctets."))return;
+    if(ids.includes("docker")&&!confirm("Installer Docker Desktop (environ 600 Mo) ? Windows demandera l'autorisation administrateur."))return;
+    try{render(await api("/api/diagnostic/repair",{ids}))}catch(e){dialogError(e)}
+  }
+  function open(){$("diag-dialog").showModal();api("/api/diagnostic/run",{}).then(render).catch(()=>{})}
+  $("diag-open").addEventListener("click",open);$("diag-banner-open").addEventListener("click",open);
+  $("diag-banner-install").addEventListener("click",()=>window.openInstallAll&&window.openInstallAll());
+  $("diag-refresh").addEventListener("click",()=>api("/api/diagnostic/run",{}).then(render).catch(dialogError));
+  $("diag-fix-all").addEventListener("click",()=>fix((last&&last.checks||[]).filter(c=>c.repair&&!["model","docker"].includes(c.repair)).map(c=>c.repair)));
+  load();timer=setInterval(()=>{if($("diag-dialog").open||(last&&last.job&&last.job.active)||!last||!(last.checks||[]).length)load()},4000);
+})();
+
+// ----- v0.20.0 : « Tout installer » : un seul accord, toutes les étapes à la suite -----
+(()=>{
+  const STATE={"à faire":"○","en cours":"…","faite":"✓","échec":"✗","ignorée":"–","plus tard":"⏸"};
+  let plan=null,timer=0;
+  function draw(){
+    const box=$("install-steps");box.replaceChildren();
+    const job=plan.job||{},busy=!!job.active;
+    for(const r of plan.steps){
+      const lab=el("label","install-step"+(r.needed?"":" done")),c=el("input");c.type="checkbox";c.value=r.id;
+      c.checked=r.needed&&(r.default||r.checkedByUser);c.disabled=!r.needed||busy;
+      c.addEventListener("change",()=>{r.checkedByUser=c.checked;r.default=c.checked;total()});
+      const t=el("span");t.append(el("strong","",r.label+(r.needed?"":" · déjà prêt")),el("small","",r.size+(r.note&&r.needed?" · "+r.note:"")));
+      lab.append(c,t);
+      if(r.fiche){const i=button("i",e=>{e.preventDefault();window.openManualSheet&&window.openManualSheet(r.fiche)},"info");i.type="button";i.title="Ce logiciel expliqué : à quoi il sert, sa taille, ce qui manque sans lui";i.setAttribute("aria-label","Explication : "+r.label);lab.append(i)}
+      if(r.blocked)lab.classList.add("blocked");box.append(lab);
+    }
+    total();progress(job);
+  }
+  function chosen(){return plan?plan.steps.filter(r=>r.needed&&r.default).map(r=>r.id):[]}
+  function total(){
+    const ids=chosen(),busy=!!(plan.job&&plan.job.active);$("install-blocked").classList.toggle("hidden",!plan.steps.some(r=>r.blocked&&r.needed));
+    $("install-total").textContent=busy?"Installation en cours":ids.length?ids.length+" étape"+(ids.length>1?"s":""):"Tout est prêt";
+    $("install-go").disabled=busy||!ids.length;$("install-admin").classList.toggle("hidden",!ids.some(i=>i==="docker"||i==="wsl"));
+  }
+  function progress(job){
+    const steps=job&&job.id==="tout"?job.steps||{}:null;$("install-progress").classList.toggle("hidden",!steps);if(!steps)return;
+    const names=Object.fromEntries(plan.steps.map(r=>[r.id,r.label]));
+    $("install-state").replaceChildren(...Object.entries(steps).map(([id,st])=>{const li=el("li",st.replace(" ","-"),(STATE[st]||"")+" "+(names[id]||id)+" : "+st);li.dataset.state=st;return li}));
+    $("install-log").textContent=(job.log||[]).join("\n");$("install-reboot").classList.toggle("hidden",!job.reboot||!!job.active);
+    if(!job.active&&job.ok!==null)$("install-total").textContent=job.ok?"Terminé":"Terminé avec des erreurs";
+  }
+  async function poll(){
+    clearTimeout(timer);
+    try{const r=await api("/api/diagnostic");plan.job=r.job;total();progress(r.job);
+      if(r.job&&r.job.active&&$("install-dialog").open)timer=setTimeout(poll,2000);
+      else if(r.job&&r.job.id==="tout"){refreshStatus();plan=await api("/api/diagnostic/plan");draw()}
+    }catch(e){}
+  }
+  async function openDialog(){
+    $("install-steps").replaceChildren(el("p","hint","Atlas vérifie ce qui manque sur ce PC…"));$("install-total").textContent="Vérification…";$("install-go").disabled=true;
+    $("install-dialog").showModal();
+    try{plan=await api("/api/diagnostic/plan");draw();if(plan.job&&plan.job.active)poll()}catch(e){$("install-steps").replaceChildren(el("p","notice",e.message))}
+  }
+  window.openInstallAll=openDialog;
+  const sheet=id=>()=>window.openManualSheet&&window.openManualSheet(id);
+  $("install-software").addEventListener("click",sheet("logiciels-atlas"));$("install-bios").addEventListener("click",sheet("virtualisation"));$("install-reboot-why").addEventListener("click",sheet("redemarrage-installation"));
+  $("install-reboot-now").addEventListener("click",async()=>{
+    if(!confirm("Windows redémarre dans une minute. Enregistre ton travail ouvert. Continuer ?"))return;
+    try{await api("/api/diagnostic/reboot",{confirm:true});$("install-reboot-now").disabled=true;$("install-reboot-cancel").classList.remove("hidden");showNotice("Redémarrage dans une minute. Atlas se rouvrira tout seul et finira l'installation.")}catch(e){dialogError(e)}
+  });
+  $("install-reboot-cancel").addEventListener("click",async()=>{try{await api("/api/diagnostic/reboot",{confirm:true,cancel:true});$("install-reboot-now").disabled=false;$("install-reboot-cancel").classList.add("hidden");showNotice("Redémarrage annulé. Redémarre quand tu veux : Atlas finira l'installation ensuite.")}catch(e){dialogError(e)}});
+  $("diag-install-all").addEventListener("click",openDialog);
+  $("install-go").addEventListener("click",async()=>{
+    const ids=chosen();if(!ids.length)return;$("install-go").disabled=true;
+    try{const r=await api("/api/diagnostic/install-all",{ids,confirm:true});plan.job=r.job;draw();poll()}catch(e){dialogError(e);total()}
+  });
+})();
+
+// ----- v0.8.5 : fichiers joints et espace de travail -----
+state.attachments=[];
+function renderAttachments(){
+  const box=$("attach-list");box.replaceChildren();
+  for(const f of state.attachments){const chip=el("span","attach-chip",f.name+" · "+f.kind+" · "+(f.chars<1000?f.chars+" car.":Math.round(f.chars/1000)+" k car."));
+    const x=button("×",()=>{state.attachments=state.attachments.filter(a=>a.id!==f.id);renderAttachments()});x.title="Retirer";chip.append(x);box.append(chip)}
+}
+$("attach-files").addEventListener("change",async()=>{
+  const input=$("attach-files");const failures=[];
+  for(const f of [...input.files]){
+    try{if(state.attachments.length>=10)throw Error("10 fichiers maximum par message");if(f.size>25*1024*1024)throw Error("25 Mo maximum");
+      showNotice("Lecture de "+f.name+"…");state.attachments.push(await api("/api/files/upload",{name:f.name,data:await base64File(f)}))}
+    catch(e){failures.push(f.name+" : "+e.message)}
+  }
+  input.value="";renderAttachments();showNotice(failures.join(" | "));
+});
+async function loadWorkspace(){
+  const pid=currentProject();const r=await api("/api/files"+(pid?"?project="+pid:""));$("workspace-path").textContent="Dossier : "+r.workspace;
+  const list=$("workspace-list");list.replaceChildren();
+  if(!r.files.length)list.append(el("p","hint","Aucun fichier pour le moment. Demande à Atlas de créer un document, puis « Enregistrer dans Mes fichiers »."));
+  for(const f of r.files){const row=el("div","diag-row ok");const t=el("div");t.append(el("strong","",f.name),el("small","",Math.ceil(f.size/1024)+" Ko · "+new Date(f.modified*1000).toLocaleString("fr-FR")));
+    row.append(t,button("Joindre",async()=>{try{state.attachments.push(await api("/api/files/open",{name:f.name,project:currentProject()}));renderAttachments();$("workspace-dialog").close();$("prompt").focus()}catch(e){dialogError(e)}},"secondary"));list.append(row)}
+}
+$("workspace-open").addEventListener("click",()=>{$("workspace-dialog").showModal();loadWorkspace().catch(dialogError)});
+
+// ----- v0.8.8 : projets façon Claude -----
+state.projects=[];const proj={id:null,data:null};
+async function loadProjects(){state.projects=await api("/api/projects");renderProjects();renderChats()}
+function renderProjects(){
+  const list=$("project-list");list.replaceChildren();
+  if(!state.projects.length){list.append(el("p","hint side-hint","Aucun projet : clique sur l'icône dossier ＋ pour en créer un."));}
+  for(const p of state.projects){
+    const b=button("",()=>openProject(p.id).catch(dialogError),"project-entry"+(currentProject()===p.id?" active":""));
+    const t=el("span","",p.name);t.prepend(icon(p.pinned?"pin":"folder"));b.append(t,el("small","",String(p.chat_count)));b.title=p.description||p.name;list.append(b);
+  }
+}
+function renderProjectPicker(cur){
+  const sel=$("chat-project");const val=cur&&cur.project?String(cur.project):"";
+  state.projects=state.projects||[];sel.replaceChildren(new Option("Aucun projet",""),...state.projects.map(p=>new Option(p.name,String(p.id))));
+  sel.value=val;sel.disabled=state.busy||!state.chat;
+  const p=state.projects.find(x=>String(x.id)===val);
+  $("subtitle").textContent=p?"Projet : "+p.name+(p.description?" — "+p.description:""):"Ton assistant personnel, sur ton ordinateur.";
+  document.querySelectorAll(".project-entry").forEach((b,i)=>b.classList.toggle("active",state.projects[i]&&String(state.projects[i].id)===val));
+}
+$("chat-project").addEventListener("change",async()=>{if(!state.chat)return;try{await api("/api/projects/chat/move",{chat:state.chat,project:$("chat-project").value||null});await loadChats();await loadProjects();if(currentProject())applyProjectSettings(currentProject())}catch(e){popError(e)}});
+function applyProjectSettings(pid){
+  const p=state.projects.find(x=>x.id===pid);if(!p)return;const s=p.settings||{};
+  if(s.persona)$("persona").value=s.persona;
+  if(s.web_mode){$("web-mode").value=s.web_mode;if(typeof updatePrivacy==="function")updatePrivacy()}
+  if(s.model&&[...$("model").options].some(o=>o.value===s.model))$("model").value=s.model;
+  if(s.agent&&[...$("chat-agent").options].some(o=>o.value===s.agent))$("chat-agent").value=s.agent;
+}
+function fillSelect(id,source){const sel=$(id);const keep=sel.options[0];sel.replaceChildren(keep,...[...$(source).options].filter(o=>o.value&&o.value!=="auto"&&o.value!=="none"&&!isOnline(o.value)).map(o=>new Option(o.textContent,o.value)))}
+async function openProject(id){
+  fillSelect("project-model","model");fillSelect("project-agent","chat-agent");
+  proj.id=id;proj.data=id?await api("/api/project?id="+id):null;const p=proj.data;
+  $("project-heading").textContent=p?p.name:"Nouveau projet";
+  $("project-sub").textContent=p?(p.chats.length+" conversation(s) · "+p.files.length+" fichier(s) de connaissances"):"Crée un espace avec ses propres conversations, instructions et fichiers.";
+  $("project-name").value=p?p.name:"";$("project-description").value=p?p.description:"";$("project-instructions").value=p?p.instructions:"";
+  const s=p?p.settings:{};$("project-model").value=s.model||"";$("project-persona").value=s.persona||"";$("project-web").value=s.web_mode||"";$("project-agent").value=s.agent||"";
+  $("project-memory").value=p?p.memory:"";$("project-folder").textContent=p?"Dossier des fichiers du projet : "+p.folder:"";
+  $("project-save").textContent=p?"Enregistrer":"Créer le projet";
+  $("project-pin").textContent=p&&p.pinned?"Désépingler":"📌 Épingler";$("project-archive").textContent=p&&p.archived?"Désarchiver":"Archiver";
+  document.querySelectorAll(".project-existing").forEach(x=>x.classList.toggle("hidden",!p));
+  for(const id of ["project-pin","project-archive","project-export","project-delete"])$(id).classList.toggle("hidden",!p);
+  const chats=$("project-chats");chats.replaceChildren();
+  if(p&&!p.chats.length)chats.append(el("p","hint","Aucune conversation : commence-en une, ou choisis ce projet dans le menu « Projet » d'une conversation."));
+  for(const c of p?p.chats:[]){const row=el("div","diag-row ok");const t=el("div");t.append(el("strong","",c.title),el("small","",new Date(c.updated*1000).toLocaleString("fr-FR")));
+    row.append(t,button("Ouvrir",async()=>{$("project-dialog").close();await selectChat(c.id)},"secondary"));chats.append(row)}
+  const files=$("project-files");files.replaceChildren();
+  if(p&&!p.files.length)files.append(el("p","hint","Aucun fichier."));
+  for(const f of p?p.files:[]){const row=el("div","diag-row ok");const t=el("div");t.append(el("strong","",f.name),el("small","",f.kind+" · "+f.chars+" caractères"));
+    row.append(t,button("Retirer",async()=>{if(!confirm("Retirer "+f.name+" des connaissances du projet ?"))return;await api("/api/projects/file/remove",{project:p.id,file:f.id});await openProject(p.id)},"secondary"));files.append(row)}
+  $("project-search").value="";$("project-search-results").replaceChildren();
+  if(!$("project-dialog").open)$("project-dialog").showModal();
+}
+function projectForm(){return {name:$("project-name").value,description:$("project-description").value,instructions:$("project-instructions").value,
+  settings:{model:$("project-model").value,persona:$("project-persona").value,web_mode:$("project-web").value,agent:$("project-agent").value}}}
+$("project-new").addEventListener("click",()=>openProject(null).catch(dialogError));
+$("project-save").addEventListener("click",async()=>{try{
+  const body=projectForm();let p;
+  if(proj.id){body.id=proj.id;body.memory=$("project-memory").value;p=await api("/api/projects/update",body)}else p=await api("/api/projects/create",body);
+  await loadProjects();await openProject(p.id);showNotice("Projet « "+p.name+" » enregistré.")}catch(e){dialogError(e)}});
+$("project-pin").addEventListener("click",async()=>{try{await api("/api/projects/update",{id:proj.id,pinned:!proj.data.pinned});await loadProjects();await openProject(proj.id)}catch(e){dialogError(e)}});
+$("project-archive").addEventListener("click",async()=>{try{await api("/api/projects/update",{id:proj.id,archived:!proj.data.archived});await loadProjects();$("project-dialog").close()}catch(e){dialogError(e)}});
+$("project-delete").addEventListener("click",async()=>{
+  if(!confirm("Supprimer le projet « "+proj.data.name+" » ? Une sauvegarde .zip est gardée."))return;
+  const withChats=proj.data.chats.length&&confirm("Supprimer aussi ses "+proj.data.chats.length+" conversation(s) ?\nAnnuler = les garder hors projet.");
+  try{const r=await api("/api/projects/delete",{id:proj.id,with_chats:!!withChats});$("project-dialog").close();await loadProjects();await loadChats();showNotice("Projet supprimé. Sauvegarde : "+r.backup)}catch(e){dialogError(e)}});
+$("project-export").addEventListener("click",async()=>{try{const r=await api("/api/project/export?id="+proj.id);downloadBlob(r.name,b64ToBlob(r.data))}catch(e){dialogError(e)}});
+$("project-chat-new").addEventListener("click",async()=>{try{const d=await api("/api/projects/chat/new",{project:proj.id});$("project-dialog").close();await loadChats();await loadProjects();await selectChat(d.id);applyProjectSettings(proj.id);$("prompt").focus()}catch(e){dialogError(e)}});
+$("project-file-add").addEventListener("change",async()=>{
+  const input=$("project-file-add");const fails=[];
+  for(const f of [...input.files]){try{if(f.size>25*1024*1024)throw Error("25 Mo maximum");$("project-sub").textContent="Lecture de "+f.name+"…";await api("/api/projects/file/add",{project:proj.id,name:f.name,data:await base64File(f)})}catch(e){fails.push(f.name+" : "+e.message)}}
+  input.value="";await openProject(proj.id);await loadProjects();if(fails.length)dialogError(Error(fails.join("\n")))});
+$("project-memory-refresh").addEventListener("click",async()=>{const b=$("project-memory-refresh");b.disabled=true;b.textContent="Atlas résume…";
+  try{const p=await api("/api/projects/memory/refresh",{id:proj.id,model:$("model").value||"auto"});$("project-memory").value=p.memory}catch(e){dialogError(e)}finally{b.disabled=false;b.textContent="Mettre à jour avec Atlas"}});
+let projSearchTimer=null;
+$("project-search").addEventListener("input",()=>{clearTimeout(projSearchTimer);projSearchTimer=setTimeout(async()=>{
+  const q=$("project-search").value.trim();const out=$("project-search-results");out.replaceChildren();if(q.length<2)return;
+  try{const hits=await api("/api/project/search?id="+proj.id+"&q="+encodeURIComponent(q));if(!hits.length)out.append(el("p","","Aucun résultat."));
+    for(const h of hits){const b=button((h.role==="user"?"Toi":"Atlas")+" · "+h.title+" : "+h.excerpt,async()=>{$("project-dialog").close();await selectChat(h.chat)},"link-button");out.append(b)}}catch(e){out.textContent=e.message}},300)});
+$("project-import-btn").addEventListener("click",()=>$("project-import").click());
+$("project-import").addEventListener("change",async()=>{const f=$("project-import").files[0];$("project-import").value="";if(!f)return;
+  try{const p=await api("/api/projects/import",{data:await base64File(f)});await loadProjects();await loadChats();await openProject(p.id)}catch(e){dialogError(e)}});
+loadProjects().catch(()=>{});
+
+// ----- v0.18.0 : guide « Premiers pas » -----
+(()=>{
+  const TITLES={modele:"Une IA sur ton PC",niveau:"Sa liberté de parole",enligne:"Des IA gratuites en renfort",objectif:"Ton objectif",examen:"Son premier examen",professeur:"Sa première leçon"};
+  const IDEAS=["Apprendre à programmer en Python, pas à pas","Créer un jeu simple avec Unity","M'aider à écrire des e-mails clairs"];
+  let data=null,step="",shown="",working=false,note="",timer=0,seen="";
+  const get=id=>data.steps.find(s=>s.id===id);
+  const settled=s=>s.done||s.skipped;
+  const text=(t,cls)=>el("p",cls||"",t);
+  const result=t=>{const p=text(t,"guide-result");p.prepend(icon("shield-check"));return p};
+  const open=(label,id,cls="secondary")=>button(label,()=>$(id).click(),cls);
+  const giga=n=>Number(n).toLocaleString("fr-FR",{maximumFractionDigits:1})+" Go";
+  const plural=(n,one,many)=>n+" "+(n>1?many:one);
+  function progress(value,label){const p=el("progress");if(value!==undefined){p.max=100;p.value=value}p.setAttribute("aria-label",label);return p}
+
+  // Une action du guide : le bouton attend, l'erreur s'affiche dans le guide, puis l'état est relu.
+  async function run(path,body,wait){
+    working=true;note=wait||"";draw(true);let done="";
+    try{const r=await api(path,body||{});done=r.tested||""}catch(e){done=e.message}
+    working=false;note=done;await load(true);refreshStatus();
+  }
+  const action=(label,path,body,wait,cls="primary")=>{const b=button(label,()=>run(path,body&&body(),wait),cls);b.disabled=working;return b};
+
+  const VIEWS={
+    modele(s){
+      const out=[text("C'est le cerveau d'Atlas : un programme installé chez toi. Il répond sans Internet, il est gratuit, et ce que tu lui écris reste sur ton PC.")];
+      if(s.done)return [...out,result("C'est prêt : "+(s.name||"ton IA")+" est installée."),
+        text("Tu peux en avoir plusieurs. « Mes IA installées » montre leur taille, en ajoute avec la disquette et en supprime avec la poubelle rouge."),row(open("Voir mes IA installées","installed-open"))];
+      if(s.repair)return [...out,text("Atlas prépare ton PC : "+s.repair),progress(undefined,"Préparation en cours")];
+      if(!s.connected)return [...out,text("Le moteur qui fait fonctionner l'IA ne tourne pas encore. Le plus simple : « Tout installer » installe le moteur, ton IA et le reste en une fois, après ton accord."),
+        row(installAll("primary"),action("Démarrer le moteur","/api/engine/start",null,"Démarrage…","secondary"),open("Vérifier & réparer","diag-open")),
+        row(button("Ce qu'Atlas installe sur ton PC",()=>window.openManualSheet&&window.openManualSheet("logiciels-atlas"),"link-inline"))];
+      if(s.download.active)return [...out,text("Téléchargement en cours : "+s.download.progress+" %. Tu peux continuer le guide pendant ce temps, mais laisse Atlas ouvert."),progress(s.download.progress,"Téléchargement")];
+      if(/^Échec/.test(s.download.text))out.push(text("Le téléchargement s'est arrêté. "+s.download.text,"notice"));
+      if(!s.suggested)return [...out,text("Atlas n'a pas trouvé d'IA adaptée à la mémoire ou à la place libre de ton PC. Ferme des programmes ou libère de l'espace, puis regarde la liste."),row(open("Voir toutes les IA","catalogue-open","primary"))];
+      return [...out,text("Pour ton PC, Atlas te conseille "+s.suggested.id+". Le téléchargement fait environ "+giga(s.suggested.gb)+"."),
+        text("« Tout installer » ajoute aussi, d'un seul accord, le moteur d'entraînement et les autres outils d'Atlas, puis termine seul après un redémarrage de Windows."),
+        row(action("Installer cette IA","/api/catalogue/install",()=>({backend:"ollama",id:s.suggested.id,confirm:true}),"Lancement du téléchargement…"),installAll("secondary"),open("Voir toutes les IA","catalogue-open"))];
+    },
+    niveau(s){
+      const out=[text("Une IA refuse parfois une question légale par excès de prudence. Le menu « Niveau », sous ton message dans le chat, te laisse choisir. Il revient à « Normal » à chaque ouverture d'Atlas."),
+        list(["Normal : ton IA habituelle, avec ses refus.","Non censuré : une autre IA locale, dont on a retiré les refus. Elle parle de presque tout sans faire la morale, et signale encore un danger réel.","Extrême : la même IA, sans avertissement ni détour, même sur des sujets crus ou sombres. Réservé aux adultes, avec une confirmation."]),
+        text("Ce qui reste protégé, même en « Extrême » :"),
+        list(["Atlas demande à l'IA de ne pas aider à causer un tort grave à quelqu'un (armes, virus, piratage) et de refuser tout contenu sexuel impliquant un mineur. C'est une consigne : elle peut parfois ne pas la suivre.",
+          "Ton PC : le code du Studio tourne dans un espace isolé, chaque connecteur te demande ton accord, et le Labo ne contrôle que ce qui est à toi. Cela évite qu'une IA qui se trompe fasse des dégâts.",
+          "Le Professeur, l'explorateur, le Studio, le Labo et l'entraînement gardent l'IA normale."]),
+        text("À savoir : sans ses refus, l'IA se trompe plus souvent et ne prévient pas toujours d'un danger. Vérifie ce qui touche à la santé, à l'argent ou à la loi.")];
+      if(s.download.active)return [...out,text("Téléchargement en cours : "+s.download.progress+" %. Laisse Atlas ouvert."),progress(s.download.progress,"Téléchargement")];
+      if(uncensored.on)out.push(result("Le niveau « "+LEVEL_NAMES[uncensored.level]+" » est actif jusqu'à la fermeture d'Atlas."));
+      else if(s.done)out.push(result("C'est noté. Tu peux changer de niveau quand tu veux dans le chat."));
+      if(!s.connected)return [...out,text("Pour essayer un autre niveau, il faut d'abord le moteur local."),row(go("modele"))];
+      if(!s.model)out.push(text("« Non censuré » et « Extrême » demandent un téléchargement adapté à ton PC : Qwen3 "+sizeText(s.recommended)+". Il n'est fait qu'une fois."));
+      const pick=async level=>{await refreshStatus();if(level!==uncensored.level)await chooseLevel(level);if(uncensored.level!==level&&!uncensored.waiting)return load(true);run("/api/guide",{choice:"niveau"})};
+      const level=(label,name,cls)=>{const b=button(label,()=>pick(name),cls);b.disabled=working;return b};
+      return [...out,row(level(uncensored.on?"Revenir à Normal":"Garder Normal","normal",s.done&&!uncensored.on?"secondary":"primary"),...["libre","extreme"].filter(n=>n!==uncensored.level).map(n=>level("Activer « "+LEVEL_NAMES[n]+" »",n,"secondary")))];
+    },
+    enligne(s){
+      const out=[text("Des organisations prêtent gratuitement des IA plus puissantes que celle de ton PC. Atlas s'en sert surtout comme professeurs. On commence avec OVHcloud, une entreprise française : pas de compte, pas de carte bancaire, rien à payer.")];
+      if(s.done&&s.enabled)return [...out,result("Les IA en ligne sont autorisées et l'une d'elles a déjà répondu."),
+        text("Dans le chat, ton IA locale reste choisie par défaut. Pour poser une question à une IA en ligne, choisis « Routeur Atlas » dans le menu Modèle."),row(open("Voir les IA en ligne","online-open"))];
+      return [...out,text("Ce qui part sur Internet : les questions que tu poses à ces IA et les exercices du Professeur. Tes souvenirs, tes notes et tes conversations avec ton IA locale ne partent pas."),
+        text("Le bouton envoie un simple « Bonjour » à OVHcloud. Si l'IA répond, Atlas autorise les IA en ligne. Tu peux tout couper quand tu veux dans « IA en ligne »."),
+        row(action("Essayer et autoriser","/api/guide/online",null,"Atlas dit bonjour à OVHcloud…"))];
+    },
+    objectif(s){
+      const out=[text("Dis à ton IA ce que tu veux en faire. Atlas relit ton objectif avant chaque réponse, et le Professeur en tire ses exercices.")];
+      if(s.done)out.push(result("Atlas travaille sur : "+s.goals.join(" · ")));
+      const field=el("label","field",s.done?"Ajouter un autre objectif":"Ton objectif, en une phrase"),input=el("input");input.id="guide-goal";input.maxLength=300;input.placeholder="Ex. "+IDEAS[0];field.append(input);
+      const save=()=>{if(input.value.trim())run("/api/guide/objective",{text:input.value},"Enregistrement…");else input.focus()};
+      input.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();save()}});
+      const add=button("Enregistrer cet objectif",save,s.done?"secondary":"primary");add.disabled=working;out.push(field);
+      if(!s.done){const ideas=el("div","guide-ideas");ideas.append(el("span","","Des idées :"),...IDEAS.map(t=>button(t,()=>{input.value=t;input.focus()},"secondary")));out.push(ideas)}
+      return [...out,row(add,...(s.done?[open("Voir toute la direction","direction-open")]:[]))];
+    },
+    examen(s){
+      const out=[text("Avant de faire travailler ton IA, on note son niveau de départ. Elle répond à "+plural(s.questions,"question","questions")+", et Atlas corrige. Plus tard, un autre examen te montrera si elle a progressé. Tout se passe sur ton PC.")];
+      if(s.running)return [...out,text((s.message||"Examen en cours")+"… Cela peut durer plusieurs minutes. Tu peux fermer le guide, mais laisse Atlas ouvert."),progress(undefined,"Examen en cours"),row(action("Arrêter","/api/exam/stop",null,"Arrêt…","secondary"))];
+      if(s.asked)out.push(result("Note de départ : "+plural(s.good,"bonne réponse","bonnes réponses")+" sur "+s.asked+". Une petite note est normale : elle sert de repère."));
+      if(s.why)out.push(text("Le dernier examen n'est pas allé au bout. "+s.why,"notice"));
+      if(!get("modele").done)return [...out,text("Il faut d'abord une IA sur ton PC."),row(go("modele"))];
+      return [...out,row(...(s.done?[open("Voir le détail","exam-open")]:[action("Commencer l'examen","/api/exam/start",null,"Préparation de l'examen…")]))];
+    },
+    professeur(s){
+      const c=s.counts,total=c.deja_su+c.apprise+c.examen+c.a_trancher;
+      const out=[text("Atlas invente quelques exercices sur ton objectif. Ton IA y répond seule, puis deux IA en ligne donnent leur réponse. Si elles sont d'accord, ton IA retient la correction. Sinon, c'est toi qui choisis.")];
+      if(s.running)return [...out,text((s.message||"Séance en cours")+"… Cela peut durer plusieurs minutes. Tu peux fermer le guide, mais laisse Atlas ouvert."),progress(undefined,"Séance en cours"),row(action("Arrêter","/api/teacher/stop",null,"Arrêt…","secondary"))];
+      if(total){
+        const parts=[[c.apprise,"correction apprise","corrections apprises"],[c.deja_su,"exercice déjà su","exercices déjà sus"],[c.examen,"question gardée pour le prochain examen","questions gardées pour le prochain examen"],[c.a_trancher,"réponse que tu dois choisir","réponses que tu dois choisir"]];
+        out.push(result("Dernière séance : "+parts.filter(p=>p[0]).map(p=>plural(...p)).join(", ")+"."));
+      }else if(s.done)out.push(result("Ton IA a déjà suivi une séance."));
+      if(s.why&&!total)out.push(text("La dernière séance n'a rien donné. "+s.why,"notice"));
+      if(s.done)return [...out,row(open(c.a_trancher?"Choisir les réponses":"Voir le cahier d'exercices","teacher-open",c.a_trancher?"primary":"secondary"))];
+      const missing=["modele","objectif"].find(id=>!get(id).done)||(s.obstacle?"enligne":"");
+      if(missing)return [...out,text({modele:"Il faut d'abord une IA sur ton PC.",objectif:"Il faut d'abord un objectif.",enligne:"Il faut d'abord autoriser les IA en ligne."}[missing]),row(go(missing))];
+      return [...out,row(action("Commencer la séance","/api/teacher/start",null,"Préparation de la séance…"))];
+    },
+    fin(){
+      const left=data.steps.filter(s=>s.skipped);
+      return [text(left.length?"Tu as fait le tour. Étapes passées : "+left.map(s=>"« "+TITLES[s.id]+" »").join(", ")+". Tu peux y revenir quand tu veux."
+          :"Ton IA est installée, elle a un objectif, une note de départ et une première séance derrière elle."),
+        text("Pour la suite, trois habitudes suffisent :"),
+        list(["Parle-lui dans le chat, comme à une personne.","Lance une séance du Professeur de temps en temps, ou coche les séances régulières dans ses réglages.","Repasse un examen après un entraînement pour voir ses progrès."]),
+        text("Tu préfères écouter ? « Lire », sous une réponse, la lit à voix haute. « Belles voix » installe une voix plus naturelle."),
+        row(button("Aller au chat",()=>{$("guide-dialog").close();$("prompt").focus()},"primary"),open("Mode Professeur","teacher-open"),open("Belles voix","speech-open"))];
+    },
+  };
+  function row(...items){const r=el("div","button-row");r.append(...items);return r}
+  function installAll(cls){const b=button("Tout installer",()=>window.openInstallAll&&window.openInstallAll(),cls);b.disabled=working;return b}
+  function list(items){const u=el("ul","guide-list");u.append(...items.map(t=>el("li","",t)));return u}
+  function go(id){return button("Aller à « "+TITLES[id]+" »",()=>show(id),"primary")}
+  function next(){const i=data.steps.findIndex(s=>s.id===step);return ([...data.steps.slice(i+1),...data.steps.slice(0,i)].find(s=>!settled(s))||{id:"fin"}).id}
+  function show(id){step=id;note="";draw(true);$("guide-title").focus()}
+
+  function badge(){
+    const active=data&&!data.hidden&&!data.finished;
+    $("guide-count").textContent=data?data.done+"/"+data.steps.length:"";$("guide-count").classList.toggle("hidden",!active);$("guide-card").classList.toggle("hidden",!active);
+    if(active){$("guide-card-text").textContent=data.done?data.done+" sur "+data.steps.length+" étapes faites. Prochaine : "+TITLES[data.steps.find(s=>!settled(s)).id].toLowerCase()+".":"Six étapes simples pour choisir une IA, lui donner un objectif et la faire travailler.";$("guide-card-open").textContent=data.done?"Continuer":"Commencer"}
+  }
+  function draw(force=false){
+    if(!data)return;
+    badge();$("guide-note").textContent=note;$("guide-note").classList.toggle("hidden",!note);
+    // Ne redessiner que si l'étape a changé : un objectif en cours d'écriture ne doit pas disparaître.
+    const key=JSON.stringify([step,working,data.steps]);if(!force&&key===shown)return;shown=key;
+    $("guide-steps").replaceChildren(...data.steps.map((s,i)=>{
+      const li=el("li"),b=button("",()=>show(s.id),"guide-step"+(s.done?" done":""));
+      b.append(el("span","guide-number",s.done?"✓":String(i+1)),el("span","guide-name",TITLES[s.id]));b.setAttribute("aria-label","Étape "+(i+1)+" : "+TITLES[s.id]+(s.done?", faite":s.skipped?", passée":""));
+      if(s.id===step)b.setAttribute("aria-current","step");li.append(b);return li;
+    }));
+    const typed=$("guide-goal")?.value,focused=document.activeElement?.id==="guide-goal";
+    $("guide-title").textContent=step==="fin"?"C'est parti !":TITLES[step];$("guide-view").replaceChildren(...VIEWS[step](step==="fin"?null:get(step)));
+    if(typed&&$("guide-goal")&&!get("objectif").done){$("guide-goal").value=typed;if(focused)$("guide-goal").focus()}
+    const s=step==="fin"?null:get(step),foot=$("guide-foot");foot.replaceChildren();
+    if(!s)return;
+    const busy=s.running||s.download?.active;
+    if(settled(s)||busy)foot.append(button("Étape suivante",()=>show(next()),s.done?"primary":"secondary"));
+    else foot.append(button("Passer cette étape",async()=>{try{data=await api("/api/guide",{skip:s.id});show(next())}catch(e){note=e.message;draw()}},"quiet"));
+  }
+  async function load(force=false){
+    try{data=await api("/api/guide")}catch(e){note=e.message;if($("guide-dialog").open){$("guide-note").textContent=note;$("guide-note").classList.remove("hidden")}return}
+    if(!step)step=(data.steps.find(s=>!settled(s))||{id:"fin"}).id;
+    draw(force);clearTimeout(timer);
+    if($("guide-dialog").open&&!working&&data.steps.some(s=>s.running||s.repair||s.download?.active||s.id==="modele"&&!s.connected))timer=setTimeout(()=>load(),2000);
+  }
+  async function start(){step="";note="";shown="";$("guide-dialog").showModal();await load(true);$("guide-title").focus()}
+  $("guide-open").addEventListener("click",start);$("guide-card-open").addEventListener("click",start);
+  $("guide-hide").addEventListener("click",async()=>{try{data=await api("/api/guide",{hidden:true});badge();showNotice("Guide masqué. Tu le retrouves dans le menu, sous « Premiers pas ».")}catch(e){popError(e)}});
+  // Au retour d'un autre écran (réglages, examen, réparation…), l'étape se met à jour.
+  document.querySelectorAll("dialog").forEach(d=>d.addEventListener("close",()=>{clearTimeout(timer);load()}));
+  // Le moteur démarre après la page : le compteur suit.
+  setInterval(()=>{const now=JSON.stringify([state.status?.connected,state.status?.models?.length]);if(state.status&&now!==seen){seen=now;load()}},2500);
+})();
+
+// ----- v0.21.0 : manuel intégré. Fiches et recherche viennent d'Atlas (atlas/manual.py), sans aucun modèle. -----
+(()=>{
+  const POPULAR=["Quelle est ton IP ?","Quelle IA pour mon PC ?","Atlas est lent","Comment sauvegarder ?","Où mettre ma clé API ?","À quoi sert le contexte ?"];
+  let data=null,live=null,timer=0,asked=0,again=null,marking=0;
+  const view=$("manual-view"),box=$("manual-question");
+  const target=s=>{try{return s.montre?document.querySelector(s.montre):null}catch{return null}};
+  const screen=s=>target(s)?.closest("dialog")?.id||(target(s)?"":s.fenetre);
+  const text=(t,cls)=>el("p",cls||"",t);
+  const link=(id,label)=>button(label||data.fiches[id].titre,()=>sheet(id,true),"manual-link");
+  function links(ids){const u=el("ul","manual-links");u.append(...ids.map(id=>{const li=el("li");li.append(link(id));return li}));return u}
+  function mark(chapter){$("manual-nav").querySelectorAll("button").forEach(b=>{if(b.dataset.chapter===chapter)b.setAttribute("aria-current","true");else b.removeAttribute("aria-current")})}
+  function put(status,...nodes){again=null;$("manual-status").textContent=status;view.replaceChildren(...nodes);view.parentElement.scrollTop=0}
+
+  function card(s){
+    const a=el("article","manual-sheet");a.append(el("h3","",s.titre));
+    if(s.valeur&&live?.[s.valeur]){const v=el("div","manual-value");v.append(el("span","",live[s.valeur][0]),el("strong","",live[s.valeur][1]));a.append(v)}
+    a.append(text(s.texte));
+    if(s.image){
+      const f=el("figure"),b=el("button","manual-shot"),i=el("img");i.src=s.image;i.addEventListener("load",()=>{i.width=Math.round(i.naturalWidth*Math.min(1/1.6,420/i.naturalHeight))});i.alt="Capture d'exemple : "+s.titre;b.type="button";b.title="Agrandir ou réduire";
+      b.append(i);b.addEventListener("click",()=>b.classList.toggle("large"));
+      f.append(b,el("figcaption","","Capture d'exemple. Le réglage est entouré en orange ; les valeurs sont fictives."));a.append(f);
+    }
+    if(s.pourquoi)a.append(el("h4","","Pourquoi"),text(s.pourquoi));
+    if(s.comment.length){const o=el("ol");o.append(...s.comment.map(t=>el("li","",t)));a.append(el("h4","","Comment faire"),o)}
+    if(canOpen(s)){const r=el("div","button-row");r.append(button("Ouvrir ce réglage",()=>show(s),"primary"));a.append(r)}
+    if(s.exemple)a.append(el("h4","","Exemple"),text(s.exemple));
+    if(s.conseil)a.append(text(s.conseil,"info-text"));
+    return a;
+  }
+  function sheet(id,focus){
+    const s=data.fiches[id];mark(s.chapitre);const nodes=[card(s)];
+    if(s.voir.length)nodes.push(el("h4","","Voir aussi"),links(s.voir));
+    put("",...nodes);again=()=>sheet(id);if(focus)view.focus({preventScroll:true});
+  }
+  function chapter(id){const c=data.chapitres.find(x=>x.id===id);mark(id);put(c.fiches.length+" fiches",el("h3","",c.titre),links(c.fiches))}
+  function lexicon(){
+    mark("lexique");const d=el("dl","manual-words");
+    for(const w of data.lexique){const t=el("dt","",w.mot),x=el("dd","",w.texte+" ");x.append(link(w.fiche,"Voir la fiche"));d.append(t,x)}
+    put(data.lexique.length+" mots expliqués",el("h3","","Lexique"),d);
+  }
+  function home(){
+    mark("");const ideas=el("div","guide-ideas");ideas.append(...POPULAR.map(q=>button(q,()=>{box.value=q;ask()},"secondary")));
+    put("",el("h3","","Que veux-tu savoir ?"),text("Écris ta question comme tu la dirais, même avec des fautes. Le manuel compte "+Object.keys(data.fiches).length+" fiches, avec un exemple et une capture."),ideas);
+  }
+  async function ask(){
+    clearTimeout(timer);const q=box.value.trim(),turn=++asked;if(!data)return;if(!q)return home();
+    let r;try{r=await api("/api/manual/search?q="+encodeURIComponent(q))}catch(e){if(turn===asked)put(e.message);return}
+    if(turn!==asked)return;                    // une question plus récente est déjà partie
+    const nodes=[],found=r.resultats.map(x=>x.id);
+    if(r.mot){const w=el("div","manual-value");w.append(el("span","",r.mot.mot),el("strong","",r.mot.texte));nodes.push(w)}
+    // Le mot demandé a sa fiche : elle passe devant.
+    if(r.mot)found.splice(0,found.length,r.mot.fiche,...found.filter(id=>id!==r.mot.fiche));
+    if(!found.length){mark("");return put("Aucune fiche trouvée",text("Le manuel ne contient pas de réponse à cette question. Essaie avec un ou deux mots, par exemple « mémoire » ou « carte graphique », ou choisis un thème."),text("Pour une question générale, demande plutôt dans le chat."))}
+    const s=data.fiches[found[0]];mark(s.chapitre);nodes.push(card(s));
+    if(found.length>1)nodes.push(el("h4","","Autres fiches proches"),links(found.slice(1)));
+    put(found.length>1?found.length+" fiches trouvées, la plus proche en premier":"1 fiche trouvée",...nodes);again=ask;
+  }
+
+  // « Ouvrir ce réglage » : ouvre l'écran par son bouton habituel, puis entoure le réglage. Rien n'est modifié.
+  const visible=n=>!!n&&n.getClientRects().length>0;
+  const canOpen=s=>!!s.ouvre&&s.ouvre!=="-"||visible(target(s));
+  async function show(s){
+    const inside=target(s)?.closest("dialog")||(target(s)?null:$(s.fenetre));
+    document.querySelectorAll("dialog[open]").forEach(d=>{if(d!==inside)d.close()});
+    const tab=s.ouvre.startsWith("evotab:")?s.ouvre.slice(7):"";
+    if(inside&&!inside.open)(tab?document.querySelector(".evo-nav"):$(s.ouvre))?.click();
+    if(tab)document.querySelector('.evo-tabs [data-tab="'+tab+'"]')?.click();
+    for(let i=0;i<40;i++){                     // certains écrans se remplissent après leur ouverture
+      const n=target(s);
+      if(n&&(!inside||inside.open)){
+        for(let d=n.closest("details");d;d=d.parentElement.closest("details"))d.open=true;
+        if(visible(n)){flash(s,n);return}
+      }
+      await new Promise(r=>setTimeout(r,150));
+    }
+  }
+  function flash(s,n){
+    const area=n=>n.matches("input,select,textarea")?n.closest("label")||n:n,clear=()=>document.querySelectorAll(".manual-target").forEach(x=>x.classList.remove("manual-target"));
+    clear();area(n).scrollIntoView({block:"center"});area(n).classList.add("manual-target");
+    if(n.matches("input,select,textarea,button")&&!n.disabled)n.focus({preventScroll:true});
+    // Certaines listes sont redessinées pendant ce temps : le cadre suit le nouvel élément.
+    clearInterval(marking);const end=Date.now()+6000;
+    marking=setInterval(()=>{if(Date.now()>end){clearInterval(marking);return clear()}if(!n.isConnected&&(n=target(s)||n).isConnected)area(n).classList.add("manual-target")},200);
+  }
+
+  async function open(from){
+    $("manual-dialog").showModal();
+    try{
+      if(!data){
+        data=await api("/api/manual");
+        const nav=(id,label,fn)=>{const b=button(label,()=>{clearTimeout(timer);asked++;box.value="";fn()});b.dataset.chapter=id;return b};
+        $("manual-nav").append(...data.chapitres.map(c=>nav(c.id,c.titre,()=>chapter(c.id))),nav("lexique","Lexique",lexicon));
+      }
+      box.value="";asked++;
+      const ids=from?Object.values(data.fiches).filter(s=>screen(s)===from).map(s=>s.id):[];
+      if(ids.length){mark("");put(ids.length>1?ids.length+" fiches":"1 fiche",el("h3","","Aide de cet écran"),links(ids))}else{home();box.focus()}
+      live=await api("/api/manual/live");if(again)again();   // une fiche déjà affichée reçoit la valeur de ce PC
+    }catch(e){put(e.message)}
+  }
+  $("manual-open").addEventListener("click",()=>open());
+  window.openManualSheet=async id=>{await open();if(data&&data.fiches[id])sheet(id,true)};
+  $("manual-form").addEventListener("submit",e=>{e.preventDefault();ask()});
+  box.addEventListener("input",()=>{clearTimeout(timer);timer=setTimeout(ask,180)});
+  // Un bouton « Manuel » en haut de chaque écran ouvre directement ses fiches.
+  document.querySelectorAll("dialog").forEach(d=>{
+    if(["manual-dialog","install-dialog"].includes(d.id))return;const close=d.querySelector(".dialog-header [data-close]");if(!close)return;
+    const b=iconButton("book-open","Manuel",()=>open(d.id),"manual-help");b.title="Ouvrir l'aide de cet écran";close.after(b);   // affiché avant la croix (style.css), qui garde le premier focus
+  });
+})();
+
+// ----- v0.17.2 : résultat de la dernière mise à jour (petits défauts signalés, ou retour à l'ancienne version) -----
+(()=>{
+  const hide=()=>$("update-banner").classList.add("hidden");
+  function render(r){
+    if(!r||!r.state)return hide();
+    const back=r.state==="annulee";const list=r.warnings||[];
+    $("update-banner-title").textContent=back?"La mise à jour "+r.version+" a été annulée":"Atlas est passé en version "+r.version;
+    $("update-banner-text").textContent=back?r.reason+" Atlas est revenu à la version "+r.previous+" : tu peux l'utiliser normalement.":
+      "L'essentiel fonctionne. "+(list.length>1?list.length+" petites vérifications ont échoué, ces fonctions peuvent mal marcher :":"Une petite vérification a échoué, cette fonction peut mal marcher :");
+    $("update-banner-list").replaceChildren(...(back?[]:list).map(w=>el("li","",w)));
+    $("update-banner-log").textContent=r.detail||"";$("update-banner-details").classList.toggle("hidden",!r.detail);
+    $("update-banner").classList.remove("hidden");
+  }
+  $("update-banner-close").addEventListener("click",()=>{hide();api("/api/update/seen",{}).catch(popError)});
+  api("/api/update").then(render).catch(()=>{});
+})();
+// Charge de ce PC en direct (CPU, GPU, RAM, VRAM) : mesurée seulement quand la fenêtre est visible.
+(()=>{
+  const go=n=>n.toLocaleString("fr-FR",{maximumFractionDigits:1});
+  function show(id,percent,detail,title){
+    const n=$("load-"+id),known=typeof percent==="number",value=known?Math.round(percent):0;
+    n.querySelector("strong").textContent=known?value+" %":"—";
+    n.querySelector("b").style.width=value+"%";
+    n.querySelector("small").textContent=detail||"";
+    n.classList.toggle("high",value>=90);
+    n.title=title;
+    if(known)n.setAttribute("aria-valuenow",value);else n.removeAttribute("aria-valuenow");
+    n.setAttribute("aria-valuetext",known?value+" %"+(detail?", "+detail:""):"non mesurable");
+  }
+  const size=(used,total)=>typeof used==="number"&&total?go(used)+" / "+go(total)+" Go":"";
+  let loading=false;
+  async function refresh(){
+    if(loading||document.hidden)return;loading=true;
+    try{
+      const s=await api("/api/load"),g=s.gpus[0];
+      show("cpu",s.cpu.percent,s.cpu.threads+" threads","Processeur");
+      show("ram",s.ram.percent,size(s.ram.used,s.ram.total),"Mémoire vive");
+      // Plusieurs cartes : la plus grosse est affichée, toutes sont dans l'infobulle.
+      const list=f=>s.gpus.length?s.gpus.map(c=>c.name+" : "+f(c)).join("\n"):"Aucune carte graphique mesurable";
+      show("gpu",g?.percent,g?.name.replace(/^(AMD |NVIDIA |Intel\(R\) )/,"")||"",list(c=>c.percent===null?"non mesurable":Math.round(c.percent)+" %"));
+      show("vram",g?.vram_percent,g?size(g.vram_used,g.vram_total):"",list(c=>size(c.vram_used,c.vram_total)||"non mesurable"));
+    }catch{for(const id of ["cpu","gpu","ram","vram"])show(id,null,"","Mesure indisponible")}
+    finally{loading=false}
+  }
+  refresh();setInterval(refresh,2000);document.addEventListener("visibilitychange",refresh);
+})();
+// v0.22.0 : activité en direct. Rien n'est demandé au serveur quand l'écran est fermé.
+(()=>{
+  const log=$("activity-log");let last=0,loading=false;
+  async function refresh(){
+    if(loading||document.hidden||!$("activity-dialog").open)return;loading=true;
+    try{
+      const r=await api("/api/activity?after="+last),bottom=log.scrollHeight-log.scrollTop-log.clientHeight<30;
+      for(const x of r.rows){
+        const row=el("div","activity-row "+x.kind);
+        row.append(el("time","",new Date(x.time*1000).toLocaleTimeString("fr-FR")),el("b","",r.kinds[x.kind]),el("span","",x.text));log.append(row);
+      }
+      last=r.last;while(log.children.length>500)log.firstChild.remove();
+      if(bottom&&r.rows.length)log.scrollTop=log.scrollHeight;
+      $("activity-window").classList.toggle("hidden",!r.window.available);
+      $("activity-window-open").disabled=r.window.open;$("activity-window-open").textContent=r.window.open?"Fenêtre noire ouverte":"Ouvrir la fenêtre noire";
+      $("activity-at-start").checked=r.window.at_start;
+    }catch(e){}finally{loading=false}
+  }
+  $("activity-open").addEventListener("click",()=>{$("activity-dialog").showModal();log.scrollTop=log.scrollHeight;refresh()});
+  $("activity-window-open").addEventListener("click",()=>api("/api/activity/window",{open:true}).then(refresh).catch(dialogError));
+  $("activity-at-start").addEventListener("change",()=>api("/api/activity/config",{at_start:$("activity-at-start").checked}).catch(dialogError));
+  setInterval(refresh,1000);
+})();

@@ -1,0 +1,104 @@
+"""Refait les captures du manuel intégré : python outils/captures_manuel.py [fiche ...]
+
+Atlas est lancé dans un dossier temporaire, avec un PC, un moteur et des données fictives : aucune information
+personnelle ne peut apparaître. Il faut Node.js, Playwright (Chromium) et Pillow. À relancer si un écran change.
+"""
+import io
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import threading
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "Atlas_Transfert_Claude"))
+WIDTH = 1400                # largeur maximale d'une image enregistrée
+
+HW = {"ram": 31.9, "ram_free": 22.4, "cores": 16, "cpu": "AMD Ryzen 7", "system": "Windows", "recommended": "qwen3:8b", "gpu_other": [],
+      "gpu": [{"index": 0, "name": "NVIDIA GeForce RTX 4060", "vram": 8.0, "free": 7.1}]}
+MODELS = [{"name": "qwen3:8b", "size": 5.2e9}, {"name": "qwen2.5-coder:7b", "size": 4.7e9}, {"name": "qwen2.5vl:3b", "size": 3.2e9}]
+LOAD = {"cpu": {"percent": 23, "threads": 16}, "ram": {"percent": 41, "used": 13.1, "total": 31.9},
+        "gpus": [{"name": "NVIDIA GeForce RTX 4060", "percent": 64, "vram_used": 6.2, "vram_total": 8.0, "vram_percent": 78}]}
+CARD = {"key": "cuda0", "description": "NVIDIA GeForce RTX 4060", "library": "CUDA", "filter_id": "0", "total": "8.0 GiB"}
+GPU = {"config": {"device": "auto", "amd_backend": "auto", "memory_saver": False}, "devices": [CARD], "active": [CARD], "running": True,
+       "loaded": [{"name": "qwen3:8b", "text": "100 % GPU"}], "amd": [], "torch_profile": "cuda"}
+
+
+def check(cid, label, status, detail, repair=None):
+    return {"id": cid, "label": label, "status": status, "detail": detail, "repair": repair}
+
+
+CHECKS = [
+    check("libs", "Modules Python (web, PDF, Word, Excel, PowerPoint, images)", "ok", "Tous présents."),
+    check("ollama", "Moteur Ollama", "ok", "Démarré."),
+    check("model", "IA locale", "ok", "Installées : qwen3:8b, qwen2.5-coder:7b, qwen2.5vl:3b"),
+    check("docker", "Bac à sable Docker (exécuter et tester du code)", "attention", "Docker est absent. Réparer installe Docker Desktop.", "docker"),
+    check("voice", "Dictée vocale locale (Whisper)", "info", "Optionnel. Réparer installe faster-whisper (environ 100 Mo).", "voice"),
+]
+
+
+def server(folder):
+    from atlas.server import AppServer, Handler, State
+    state = State(folder)
+    engine = state.engine
+    engine.hw = HW
+    engine.refresh_hardware = lambda force=False: HW
+    engine.model_items = lambda: MODELS
+    engine.ready = lambda: True
+    engine.gpu_status = lambda: GPU
+    engine.installed_ollama = lambda: MODELS
+    state.installed._detail = lambda item: ("", ["completion"])
+    state.installed._loaded = lambda: {"qwen3:8b": "100 % GPU"}
+    state.load.read = lambda: LOAD
+    state.speech.config = {"engine": "qwen", "voice": "claire"}      # une belle voix installée
+
+    def diagnose():
+        state.setup.last = CHECKS
+        return CHECKS
+    state.setup.diagnose = diagnose
+    state.memory.add_note("Conventions de mes projets Python", "Noms de variables en français.")
+    state.personal.add("Je préfère des exemples courts")
+    project = state.projects.create({"name": "Mon jeu vidéo", "description": "Un jeu de plateforme en pixel art."})
+    state.projects.update(project["id"], {"memory": "Moteur choisi : Unity. Style : pixel art."})
+    for kind, text in (("atlas", "Atlas démarre."), ("ia", "Le moteur local est démarré."), ("memoire", "PC : mémoire vive 13,1 / 31,9 Go, carte graphique 1,0 / 8,0 Go, processeur 9 %."),
+                       ("question", "Question reçue (64 caractères)."), ("question", "Génération par le modèle local…"),
+                       ("memoire", "qwen3:8b chargé en mémoire : 5,2 Go sur la carte graphique, 0,0 Go en mémoire vive."), ("ia", "qwen3:8b a écrit 412 tokens, 38,5 par seconde."),
+                       ("question", "Réponse envoyée en 12 s."), ("souvenir", "1 souvenir personnel enregistré (2 en tout)."), ("apprentissage", "Professeur : séance en cours."),
+                       ("memoire", "qwen3:8b retiré de la mémoire : la place est libérée.")):
+        state.activity.say(kind, text)
+    view = state.activity.view
+    state.activity.view = lambda after=0: {**view(after), "window": {"available": True, "open": False, "at_start": True}}
+    http = AppServer(("127.0.0.1", 0), Handler)
+    http.state = state
+    threading.Thread(target=http.serve_forever, daemon=True).start()
+    return f"http://127.0.0.1:{http.server_port}/"
+
+
+def main():
+    from PIL import Image
+    from atlas.manual import IMAGES, manual
+    sheets = [s for s in manual().sheets.values() if s["montre"] and (not sys.argv[1:] or s["id"] in sys.argv[1:])]
+    IMAGES.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        home, shots = Path(tmp) / "moi", Path(tmp) / "captures"
+        home.mkdir()
+        shots.mkdir()
+        os.environ.update(HOME=str(home), USERPROFILE=str(home), LOCALAPPDATA=str(home / "AppData"))
+        url = server(home / "donnees")
+        (Path(tmp) / "fiches.json").write_text(json.dumps(sheets), encoding="utf-8")
+        code = subprocess.run(["node", str(Path(__file__).with_name("captures_manuel.js")), url, str(Path(tmp) / "fiches.json"), str(shots)]).returncode
+        for s in sheets:
+            source = shots / f"{s['id']}.png"
+            if source.is_file():
+                image = Image.open(io.BytesIO(source.read_bytes())).convert("RGB")
+                if image.width > WIDTH:
+                    image = image.resize((WIDTH, round(image.height * WIDTH / image.width)), Image.LANCZOS)
+                image.save(IMAGES / f"{s['id']}.webp", quality=72, method=6)
+        sys.stdout.flush()
+        os._exit(code)          # sans attendre les tâches de fond du serveur d'essai
+
+
+if __name__ == "__main__":
+    main()

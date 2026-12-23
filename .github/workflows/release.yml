@@ -1,0 +1,140 @@
+# Fabrique et publie une version d'Atlas (code Python, fenêtre Tauri Atlas-IA.exe, Setup.exe).
+# - Pull request / push sur main : tests + fabrication du zip et du Setup.exe (artefacts téléchargeables).
+# - Tag v* (ex. v0.8.1-exp) : idem, puis publication d'une Release GitHub avec les fichiers
+#   que la mise à jour automatique d'Atlas télécharge (atlas_v*.zip + SHA256SUMS.txt).
+name: Version Atlas
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      publier:
+        description: "Publier la Release v<version> (version lue dans atlas/__init__.py)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Atlas_Transfert_Claude
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -v
+
+  windows:
+    needs: tests
+    runs-on: windows-latest
+    outputs:
+      version: ${{ steps.zip.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"   # celle du PC de l'utilisateur : la mise à jour y lance ces mêmes tests
+      - name: Tests complets sous Windows
+        working-directory: Atlas_Transfert_Claude
+        run: |
+          python -m pip install -r requirements.txt
+          python -m unittest discover -s tests -v
+      - name: Simulation d'une première installation (Windows vierge)
+        # Le runner n'a ni Ollama, ni modèle, ni PyTorch : Atlas y détecte vraiment ce qui manque,
+        # puis déroule « Tout installer » sans rien télécharger ni modifier.
+        working-directory: Atlas_Transfert_Claude
+        run: python -m atlas.setup_auto tout --simulation --data-dir "${{ runner.temp }}/atlas-vierge"
+      - name: Cache Rust
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: bureau/src-tauri
+      - name: Fenêtre de bureau Atlas-IA.exe (Tauri)
+        shell: pwsh
+        run: |
+          cargo build --release --manifest-path bureau/src-tauri/Cargo.toml
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Copy-Item bureau/src-tauri/target/release/atlas-ia.exe Atlas_Transfert_Claude/Atlas-IA.exe
+          Get-Item Atlas_Transfert_Claude/Atlas-IA.exe | Select-Object Name, Length
+      - name: Un seul Atlas à la fois (vraie fenêtre, lancée deux fois)
+        shell: pwsh
+        run: ./outils/test_instance_unique.ps1
+      - name: Archive de mise à jour
+        id: zip
+        shell: pwsh
+        run: |
+          $tag = if ($env:GITHUB_REF_TYPE -eq "tag") { $env:GITHUB_REF_NAME } else { "" }
+          if ($tag) { python outils/construire_release.py --verifier-tag $tag } else { python outils/construire_release.py }
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $v = (Get-Content Atlas_Transfert_Claude/atlas/__init__.py | Select-String '__version__="([^"]+)"').Matches[0].Groups[1].Value
+          "version=$v" >> $env:GITHUB_OUTPUT
+      - name: Installeur Inno Setup
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; if ($LASTEXITCODE -ne 0) { exit 1 } }
+          & $iscc "/DAppVersion=${{ steps.zip.outputs.version }}" installeur\atlas.iss
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: Empreintes SHA-256
+        shell: pwsh
+        run: |
+          $v = "${{ steps.zip.outputs.version }}"
+          python outils/construire_release.py --sommes "atlas_v$v.zip" "Atlas-IA-Setup-$v.exe"
+          Get-Content dist/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: atlas-${{ steps.zip.outputs.version }}
+          path: dist/*
+          if-no-files-found: error
+
+  # Vraies voix sur un vrai Windows. Séparé : un téléchargement indisponible ne bloque pas une version.
+  voix:
+    needs: tests
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: Atlas_Transfert_Claude
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+      - name: Kokoro, puis remplacement par Qwen3-TTS (sur le processeur du runner)
+        run: |
+          python -m atlas.speech kokoro "${{ runner.temp }}/voix"
+          if ($LASTEXITCODE -ne 0) { Get-Content "${{ runner.temp }}/voix/voix/voix.log"; exit 1 }
+          python -m atlas.speech qwen "${{ runner.temp }}/voix"
+          if ($LASTEXITCODE -ne 0) { Get-Content "${{ runner.temp }}/voix/voix/voix.log"; exit 1 }
+          $reste = (Get-ChildItem "${{ runner.temp }}/voix/voix" -Directory).Name
+          if ("$reste" -ne "qwen") { Write-Error "Il reste : $reste"; exit 1 }
+
+  publier:
+    if: github.ref_type == 'tag' || (github.event_name == 'workflow_dispatch' && inputs.publier && github.ref == 'refs/heads/main')
+    needs: windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Release GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || format('v{0}', needs.windows.outputs.version) }}
+        run: |
+          # Marquée « Latest » même pour une version -exp : Atlas reconnaît lui-même les
+          # préversions grâce au suffixe et applique son canal (ATLAS_UPDATE_CANAL).
+          gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --title "Atlas $TAG" \
+            --target "$GITHUB_SHA" --generate-notes --latest

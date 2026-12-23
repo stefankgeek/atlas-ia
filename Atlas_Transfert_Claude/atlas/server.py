@@ -1,0 +1,1047 @@
+"""Serveur d'interface local, sans écoute réseau externe."""
+import argparse
+import base64
+import json
+import os
+import re
+import secrets
+import sys
+import threading
+import time
+import webbrowser
+from contextlib import nullcontext
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlsplit, parse_qs
+
+from .assistant import reply
+from .memory import Memory, decode_file
+from .ollama import OllamaError
+from .brain import AtlasBrain
+from .evolution import Evolution
+from .cluster import Cluster
+from .learner import Learner
+from .studio import Studio
+from .vault import Vault
+from . import local_backend
+from . import updater
+from .limits import read as read_limits,save as save_limits
+from .managed import read_config as managed_config,save_config as save_managed,read_status as managed_status
+from .sandbox import RUNTIMES, DEPS, prepare_status
+from .model_catalog import Catalog
+from .rig import get_config as rig_config,save_config as save_rig,status as rig_status
+from .skills import Library
+from .skill_import import Importer
+from .skill_select import Selector, context_block
+from .skill_evolution import Evolver
+from .evolutive.controller import Evolutive
+from .setup_auto import Setup
+from .files import Files
+from .projects import Projects
+from .online import Online, is_online, local_only
+from .installed import Installed
+from .uncensored import LEVELS, ask_first, choose, is_uncensored
+from .lessons import Lessons
+
+STATIC = Path(__file__).parent / "static"
+DATA = Path(os.getenv("LOCALAPPDATA", Path.home() / ".local/share")) / "Atlas IA Local"
+MAX_BODY = 36 * 1024 * 1024   # fichiers joints de 25 Mo encodés en base64
+
+
+class State:
+    def __init__(self, path, autostart_setup=False):
+        self.memory = Memory(path / "atlas.sqlite3")
+        self.engine = AtlasBrain(path)
+        self.online = Online(path, self.memory)   # v0.11.0 : coupé par défaut
+        self.engine.online = self.online
+        self.lessons = Lessons(self.memory)
+        self.catalog = Catalog(path,self.engine)
+        self.token = secrets.token_urlsafe(32)
+        self.chat_lock = threading.Lock()
+        from .artifacts import Artifacts
+        self.artifacts = Artifacts()
+        from .personal import PersonalMemory
+        self.personal = PersonalMemory(self.memory)
+        from .direction import Direction
+        self.direction = Direction(self.memory)   # v0.13.0 : mission, objectifs et règles
+        from .load import LoadMonitor
+        self.load = LoadMonitor()   # charge CPU, GPU, RAM et VRAM de ce PC
+        from .activity import Activity
+        self.activity = Activity(path)   # v0.22.0 : ce que fait Atlas, en direct
+        self.watcher = None
+        from .speech import Speech
+        self.speech = Speech(path,self.load.read)   # v0.22.0 : Kokoro ou Qwen3-TTS
+        self.progress = ""
+        self.last_error = ""
+        self.path = path
+        self.cluster=Cluster(path)
+        self.vault=Vault(path,self.memory)
+        self.learner=Learner(path,self.memory)
+        from .background import EngineShare
+        from .explorer import Explorer
+        self.share=EngineShare(self.engine,self.chat_lock)   # le chat passe avant les tâches autonomes
+        self.explorer=Explorer(path,self.memory,self.share,self.direction)   # v0.14.0
+        self.evolution=Evolution(path,self.memory,self.engine,self.chat_lock,self.cluster)
+        self.engine.evolution=self.evolution
+        from .teacher import Teacher
+        from .labo import Lab
+        self.lab=Lab(path,self.memory,self.share,self.lessons)   # v0.17.0
+        from .exam import Exam
+        self.exam=Exam(path,self.memory,self.share,self.evolution)   # v0.16.0
+        self.teacher=Teacher(path,self.memory,self.share,self.direction,self.online,self.lessons,self.evolution.experience,self.exam)   # v0.15.0
+        self.studio=Studio(path,self.engine,self.cluster,self.chat_lock,self.memory)
+        self.studio.on_success=self.evolution.learn_project
+        self.skills=Library(path)
+        self.skill_import=Importer(path,self.skills)
+        self.skill_select=Selector(path,self.skills,self.engine)
+        def studio_skills(text):
+            agent,chosen=self.skill_select.select(text,num_ctx=8192)
+            used=([agent] if agent else [])+chosen
+            guide=context_block(agent,chosen,8192) or ""
+            rules=self.direction.context(limit=2000)[0]   # en tête : le Studio coupe la suite si c'est trop long
+            return "\n\n".join(x for x in (rules,guide) if x),[{"id":x["id"],"name":x["name"]} for x in used]
+        self.studio.skill_hook=studio_skills
+        self.evolver=Evolver(path,self.skills,self.engine,self.chat_lock,self.skill_select)
+        self.evolver.direction=lambda:self.direction.context(limit=2000)[0]
+        learn=self.studio.on_success
+        def on_success(report,root):
+            learn(report,root)
+            self.learn_studio(report,root)
+            self.evolver.from_studio(report,root)
+        self.studio.on_success=on_success
+        # Intelligence évolutive (ACEE, DNGE, ANRE, Guardian) : rien ne démarre sans activation explicite.
+        self.evolutive=Evolutive(path)
+        self.explorer.allowed=self.teacher.allowed=self.lab.allowed=lambda:self.evolutive.mode!="strict"
+        # Autodiagnostic au démarrage : réparations légères automatiques, le reste en un clic.
+        self.files=Files(path)
+        from .mcp import Connectors
+        self.connectors=Connectors(path,self.files.work)   # v0.9.7 : connecteurs MCP
+        self.approval=None
+        self.run_lock=threading.Lock()
+        self.projects=Projects(self.memory,path,self.files.work)
+        self.setup=Setup(path,self.engine,self.learner,self.evolutive,autostart=autostart_setup)
+        def on_setup(text):
+            if not str(text).startswith((">","WARNING","Looking in","Requirement already")):   # bavardage de pip : gardé dans le journal de réparation
+                self.activity.say("atlas","Réparation : "+str(text).lstrip("— ").removeprefix("Réparation : "),repeat=2)
+        self.setup.on_log=on_setup
+        from .guide import Guide
+        self.setup.catalog=self.catalog   # « Tout installer » choisit la même IA que le guide
+        self.installed=Installed(self)   # v0.22.0 : « Mes IA installées »
+        self.guide=Guide(path,self)   # v0.18.0 : « Premiers pas »
+
+    def uncensored_view(self,names=None):
+        """Modèle sans refus du chat (v0.22.0) : taille adaptée à ce PC, recalculée à chaque lecture car le matériel peut changer."""
+        from .gpu import load
+        if names is None:names=self.engine.tags()
+        return choose(self.engine.refresh_hardware(),set(names),cpu_only=load(self.path)["device"]=="cpu")
+
+    def install_uncensored(self):
+        """Télécharge la taille conseillée. L'interface a déjà demandé l'accord."""
+        from .model_catalog import disk_free,ollama_folder
+        row=self.uncensored_view()["recommended"]
+        need=row["gb"]*1.12+2;free=disk_free(ollama_folder())
+        if free<need:raise ValueError(f"Place insuffisante sur le disque : il faut environ {need:.0f} Go libres, il en reste {free:.0f}.")
+        self.engine.pull(row["name"])
+        return row
+
+    def direction_view(self):
+        """Page Direction : l'autonomie affichée est celle réellement réglée, aussi modifiable dans « Skills & agents »."""
+        from .direction import AUTONOMY
+        view=self.direction.view();level=self.evolver.config["level"]
+        view["direction"]["autonomy"]=next(k for k,v in AUTONOMY.items() if v==level)
+        view["measures"]=self.exam.objective_measures(view["direction"]["objectives"])   # v0.16.0
+        return view
+
+    def learn_studio(self,report,root):
+        """Projet réussi écrit par une IA en ligne : le code, validé par ses tests, devient une leçon."""
+        online=report.get("online")
+        if not online or online.get("local") or not self.online.config["learn"]:return
+        test=RUNTIMES[report["runtime"]]["test"]
+        files=[p for p in sorted(Path(root).rglob("*")) if p.is_file() and not p.is_symlink() and p!=Path(root)/test]
+        answer="\n\n".join(p.relative_to(root).as_posix()+" :\n```\n"+p.read_text(encoding="utf-8",errors="replace").strip()+"\n```" for p in files)
+        self.lessons.add("Écris en "+RUNTIMES[report["runtime"]]["label"]+" : "+report["spec"],answer,source="studio",provider=online["provider"],
+                         model=online["label"],verified=True,trainable=bool(online.get("trainable")) and not report.get("initial_code"))
+
+    def refresh_project_memory(self,pid,model="auto"):
+        """Mise à jour automatique de la mémoire d'un projet, seulement si le moteur est libre."""
+        if not self.chat_lock.acquire(blocking=False):return
+        try:
+            name,_,_,_=self.engine.resolve(local_only(model))
+            self.projects.refresh_memory(pid,self.engine,name)
+        except Exception as exc:print("Mémoire de projet :",repr(exc),file=sys.stderr)
+        finally:self.chat_lock.release()
+
+    def refresh_personal(self,model="auto"):
+        """Apprentissage automatique de la mémoire personnelle, seulement si le moteur est libre."""
+        if not self.chat_lock.acquire(blocking=False):return
+        try:
+            name,_,_,_=self.engine.resolve(local_only(model))
+            self.personal.learn(self.engine,name)
+        except Exception as exc:print("Mémoire personnelle :",repr(exc),file=sys.stderr)
+        finally:self.chat_lock.release()
+
+    def ask_approval(self,name,info,args):
+        """Carte « Autoriser / Refuser » dans le chat : la génération attend la réponse (10 min au plus)."""
+        ev=threading.Event()
+        item={"id":secrets.token_hex(6),"label":info["label"],"tool":info["tool"],"arguments":args,"event":ev,"allow":False,"always":False}
+        self.approval=item;before=self.progress
+        self.progress="En attente de ton accord pour « "+info["label"]+" »…"
+        cancel=getattr(self.engine,"cancel_event",None)
+        try:
+            for _ in range(1200):
+                if ev.wait(0.5) or (cancel is not None and cancel.is_set()):break
+        finally:
+            self.approval=None;self.progress=before
+        if item["allow"] and item["always"]:
+            try:self.connectors.update(info["server"],{"tool":info["tool"],"policy":"auto"})
+            except Exception:pass
+        return bool(item["allow"])
+
+    def close(self):
+        if self.watcher:self.watcher.stop.set()
+        self.activity.close()
+        try:self.connectors.close()
+        except Exception:pass
+        self.speech.close()
+        self.evolutive.close()
+        self.skill_import.close()
+        self.evolver.close()
+        self.learner.close()
+        self.explorer.close()
+        self.teacher.close()
+        self.exam.close()
+        self.lab.close()
+        self.vault.close()
+        self.evolution.close()
+        self.studio.cancel_event.set()
+        self.catalog.close()
+        self.engine.close()
+        self.studio.close()
+
+
+class AppServer(ThreadingHTTPServer):
+    daemon_threads = True
+    allow_reuse_address = True
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "AtlasLocal/0.8"
+    def log_message(self, fmt, *args):
+        # Le terminal ne journalise pas les messages ou les URL des documents.
+        if args and len(args)>1 and str(args[1]).startswith(("4","5")):
+            super().log_message(fmt,*args)
+
+    @property
+    def state(self):
+        return self.server.state
+
+    def send_data(self, code, body, content_type, policy=None):
+        self.send_response(code)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        # Seuls les aperçus d'artefacts (politique dédiée) peuvent s'afficher dans un cadre d'Atlas.
+        self.send_header("X-Frame-Options", "SAMEORIGIN" if policy else "DENY")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Content-Security-Policy", policy or "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+        self.end_headers()
+        try:
+            self.wfile.write(body)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+
+    def project_folder(self, data):
+        pid=data.get("project")
+        return self.state.projects.folder(self.state.projects.get(int(pid))) if pid else None
+
+    def project_post(self, action, data):
+        pr=self.state.projects
+        if action=="create":return pr.create(data)
+        if action=="update":return pr.update(int(data["id"]),{k:v for k,v in data.items() if k!="id"})
+        if action=="delete":return pr.delete(int(data["id"]),with_chats=data.get("with_chats") is True)
+        if action=="chat/new":return {"id":pr.new_chat(int(data["project"]) if data.get("project") else None)}
+        if action=="chat/move":return pr.move_chat(int(data["chat"]),int(data["project"]) if data.get("project") else None)
+        if action=="file/add":
+            meta=self.state.files.upload(str(data.get("name","")),str(data.get("data","")))
+            return pr.add_file(int(data["project"]),self.state.files.get(meta["id"]))
+        if action=="file/remove":return pr.remove_file(int(data["project"]),int(data["file"]))
+        if action=="memory/refresh":
+            if not self.state.share.claim():raise ValueError("Atlas est occupé : réessaie dans un instant.")
+            try:
+                name,_,_,_=self.state.engine.resolve(local_only(str(data.get("model","auto"))))
+                return pr.refresh_memory(int(data["id"]),self.state.engine,name)
+            finally:self.state.chat_lock.release()
+        if action=="import":
+            try:raw=base64.b64decode(str(data.get("data","")),validate=True)
+            except ValueError as exc:raise ValueError("Fichier mal transmis.") from exc
+            return pr.import_zip(raw)
+        raise ValueError("Action de projet inconnue.")
+
+    def json(self, data, status=200):
+        self.send_data(status,json.dumps(data,ensure_ascii=False).encode("utf-8"),"application/json; charset=utf-8")
+
+    def authorized(self, mutation=False):
+        expected = f"127.0.0.1:{self.server.server_port}"
+        if self.headers.get("Host", "") != expected:
+            self.json({"error":"Hôte non autorisé."},403); return False
+        if mutation:
+            if self.headers.get("Origin") != f"http://{expected}" or self.headers.get("X-Local-Token") != self.state.token:
+                self.json({"error":"Requête externe ou session expirée. Actualise Atlas."},403); return False
+        return True
+
+    def do_GET(self):
+        if not self.authorized():
+            return
+        path = urlsplit(self.path).path
+        if path in ("/","/app.js","/style.css"):
+            name = {"/":"index.html","/app.js":"app.js","/style.css":"style.css"}[path]
+            data = (STATIC/name).read_bytes()
+            if path == "/":
+                data = data.replace(b"__ATLAS_TOKEN__",self.state.token.encode("ascii"))
+                if os.getenv("ATLAS_MOBILE")=="1":
+                    data=data.replace(b'value="auto" selected>Automatique</option><option value="on">Forc',b'value="auto">Automatique</option><option value="on">Forc').replace(b'value="off">D',b'value="off" selected>D')
+            self.send_data(200,data, {"index.html":"text/html","app.js":"application/javascript","style.css":"text/css"}[name]+"; charset=utf-8")
+            return
+        if path == "/favicon.svg":
+            self.send_data(200,(STATIC/"favicon.svg").read_bytes(),"image/svg+xml")
+            return
+        if path.startswith("/artifact/"):
+            from .artifacts import csp
+            doc=self.state.artifacts.get(path[len("/artifact/"):])
+            if doc is None:self.send_data(404,"Aperçu expiré : clique de nouveau sur Aperçu.".encode("utf-8"),"text/plain; charset=utf-8")
+            else:self.send_data(200,doc,"text/html; charset=utf-8",csp(self.server.server_port))
+            return
+        if path.startswith("/manuel/"):
+            # Captures du manuel intégré (v0.21.0).
+            from .manual import IMAGES
+            name=path[len("/manuel/"):]
+            if re.fullmatch(r"[a-z0-9-]+\.webp",name) and (IMAGES/name).is_file():self.send_data(200,(IMAGES/name).read_bytes(),"image/webp")
+            else:self.send_error(404)
+            return
+        if path.startswith("/voix/"):
+            # Extraits des belles voix, à écouter avant de les installer (v0.22.0).
+            from .speech import STATIC as VOICES
+            name=path[len("/voix/"):]
+            if re.fullmatch(r"[a-z0-9-]+\.mp3",name) and (VOICES/name).is_file():self.send_data(200,(VOICES/name).read_bytes(),"audio/mpeg")
+            else:self.send_error(404)
+            return
+        if path.startswith("/vendor/"):
+            # Bibliothèques livrées avec Atlas (KaTeX pour les formules) : jamais de CDN.
+            types={".js":"application/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".woff2":"font/woff2"}
+            root=(STATIC/"vendor").resolve();target=(STATIC/path.lstrip("/")).resolve()
+            if root in target.parents and target.suffix in types and target.is_file():
+                self.send_data(200,target.read_bytes(),types[target.suffix])
+            else:self.send_error(404)
+            return
+        # Toutes les API de données exigent également le token.
+        if self.headers.get("X-Local-Token") != self.state.token:
+            self.json({"error":"Session non autorisée."},403); return
+        query = parse_qs(urlsplit(self.path).query)
+        try:
+            if path == "/api/status":
+                status = self.state.engine.status()
+                status.update(progress=self.state.progress, data_path=str(self.state.path),studio_active=self.state.studio.active,cluster_count=len(self.state.cluster.list()),online_models=self.state.online.choices(),evolution_active=self.state.evolution.running,evolutive_mode=self.state.evolutive.mode,uncensored=self.state.uncensored_view(status.get("models",[])))
+                self.json(status)
+            elif path == "/api/load":
+                self.json(self.state.load.read())   # charge CPU, GPU, RAM et VRAM en direct
+            elif path == "/api/activity":
+                self.json(self.state.activity.view(int(query.get("after",["0"])[0])))
+            elif path == "/api/update":
+                self.json(updater.notice())
+            elif path == "/api/online":
+                self.json({**self.state.online.status(),"lessons":self.state.lessons.list()})
+            elif path == "/api/models/installed":
+                self.json(self.state.installed.status())
+            elif path == "/api/catalogue":
+                self.json(self.state.catalog.status())
+            elif path == "/api/rig":
+                self.json({"config":rig_config(self.state.path),"status":rig_status(self.state.path)})
+            elif path == "/api/vault":
+                self.json(self.state.vault.status())
+            elif path == "/api/resources":
+                self.json({"limits":read_limits(self.state.path),"hardware":self.state.engine.refresh_hardware(),"backend":local_backend.config(self.state.path)})
+            elif path == "/api/managed":
+                self.json({"config":managed_config(self.state.path),"status":managed_status(self.state.path)})
+            elif path == "/api/gpu":
+                self.json(self.state.engine.gpu_status())
+            elif path == "/api/brain":
+                self.json(self.state.engine.brain_status())
+            elif path == "/api/evolution":
+                self.json(self.state.evolution.status())
+            elif path == "/api/evolution/feedback":
+                self.json(self.state.evolution.experience.rows())
+            elif path == "/api/memory-training":
+                # v0.10.0 : aperçu du jeu tiré de la mémoire + machines possibles (machines connectées sur demande).
+                self.json({**self.state.evolution.memory_status(query.get("remote",["0"])[0]=="1"),"prepare":self.state.evolution.prepare_status()})
+            elif path == "/api/evolution/log":
+                self.json({"text":self.state.evolution.log(query["id"][0])})
+            elif path == "/api/cluster":
+                self.json(self.state.cluster.list())
+            elif path == "/api/cluster/health":
+                self.json(self.state.cluster.health())
+            elif path == "/api/files":
+                pid=query.get("project",[""])[0]
+                folder=self.state.projects.folder(self.state.projects.get(int(pid))) if pid else None
+                self.json(self.state.files.listing(folder))
+            elif path == "/api/projects":
+                self.json(self.state.projects.list(archived=query.get("archived",["0"])[0]=="1"))
+            elif path == "/api/project":
+                self.json(self.state.projects.get(int(query["id"][0])))
+            elif path == "/api/project/search":
+                self.json(self.state.projects.search(int(query["id"][0]),query.get("q",[""])[0]))
+            elif path == "/api/project/export":
+                name,raw=self.state.projects.export(int(query["id"][0]))
+                self.json({"name":name,"data":base64.b64encode(raw).decode()})
+            elif path == "/api/diagnostic":
+                self.json(self.state.setup.status())
+            elif path == "/api/diagnostic/plan":
+                self.json(self.state.setup.plan())
+            elif path == "/api/manual":
+                from .manual import manual
+                self.json(manual().data())   # v0.21.0 : fiches écrites à l'avance, aucun modèle
+            elif path == "/api/manual/search":
+                from .manual import manual
+                self.json(manual().answer(query.get("q",[""])[0]))
+            elif path == "/api/manual/live":
+                from .manual import live
+                self.json(live(self.state,self.server.server_port))
+            elif path == "/api/guide":
+                self.json(self.state.guide.status())
+            elif path == "/api/lab":
+                self.json(self.state.lab.status())
+            elif path == "/api/exam":
+                self.json(self.state.exam.status())
+            elif path == "/api/teacher":
+                self.json(self.state.teacher.status())
+            elif path == "/api/explorer":
+                self.json(self.state.explorer.status())
+            elif path == "/api/learning":
+                self.json(self.state.learner.status())
+            elif path == "/api/studio/jobs":
+                self.json(self.state.studio.list())
+            elif path == "/api/studio/job":
+                self.json(self.state.studio.get(query["id"][0]))
+            elif path == "/api/studio/file":
+                self.json({"text":self.state.studio.file(query["id"][0],query["name"][0])})
+            elif path == "/api/studio/export":
+                self.json({"base64":self.state.studio.export(query["id"][0])})
+            elif path == "/api/studio/runtimes":
+                self.json({k:{**{a:v[a] for a in ("label","image")},"libraries":k in DEPS} for k,v in RUNTIMES.items()})
+            elif path == "/api/packages":
+                self.json(self.state.studio.packages.status())
+            elif path == "/api/studio/diagnostic":
+                runtime=query.get("runtime",[""])[0]
+                if runtime and runtime not in RUNTIMES:raise ValueError("Runtime invalide.")
+                self.json(prepare_status(runtime or None))
+            elif path == "/api/skills":
+                self.json(self.state.skills.list(query.get("kind",["skill"])[0],query.get("q",[""])[0],
+                    query.get("filter",["all"])[0],int(query.get("offset",["0"])[0]),int(query.get("limit",["50"])[0])))
+            elif path == "/api/skills/item":
+                self.json(self.state.skills.get(query["id"][0]))
+            elif path == "/api/skills/import":
+                self.json(self.state.skill_import.status())
+            elif path == "/api/skills/select/config":
+                self.json(self.state.skill_select.config)
+            elif path == "/api/skills/evolution":
+                self.json(self.state.evolver.status())
+            elif path == "/api/skills/versions":
+                self.json(self.state.evolver.versions_of(query["kind"][0],query["name"][0]))
+            elif path == "/api/skills/tests":
+                self.json(self.state.evolver.read_tests(query["kind"][0],query["name"][0]))
+            elif path.startswith("/api/evo/"):
+                evo=self.state.evolutive;name=path[len("/api/evo/"):]
+                views={"status":evo.status,"acee":evo.view_acee,"dnge":evo.view_dnge,"anre":evo.view_anre,"guardian":evo.view_guardian,
+                       "events":evo.events}
+                if name=="report":self.json(evo.view_report((query.get("day") or [None])[0]))
+                elif name in views:
+                    if name=="anre":evo.ensure_proposals()
+                    self.json(views[name]())
+                else:self.json({"error":"Adresse inconnue."},404)
+            elif path == "/api/chats":
+                self.json(self.state.memory.list_chats())
+            elif path == "/api/messages":
+                self.json(self.state.memory.messages(int(query["id"][0])))
+            elif path == "/api/personal":
+                from .personal import STYLES
+                self.json({"facts":self.state.personal.list(),"settings":self.state.personal.settings(),
+                           "styles":[{"id":k,"label":v[0]} for k,v in STYLES.items()]+[{"id":"perso","label":"Personnalisé"}]})
+            elif path == "/api/direction":
+                self.json(self.state.direction_view())
+            elif path == "/api/voice":
+                from . import voice
+                self.json(voice.status(self.state.engine.hw.get("ram",0)))
+            elif path == "/api/speech":
+                self.json(self.state.speech.status())
+            elif path == "/api/chats/search":
+                self.json(self.state.memory.search_messages((query.get("q") or [""])[0]))
+            elif path == "/api/chat/partial":
+                eng=self.state.engine
+                busy=self.state.chat_lock.locked()
+                ap=self.state.approval
+                self.json({"text":getattr(eng,"partial","") if busy else "","thinking":getattr(eng,"partial_thinking","") if busy else "","progress":self.state.progress,
+                           "approval":{k:ap[k] for k in ("id","label","tool","arguments")} if ap else None})
+            elif path == "/api/connectors":
+                self.json(self.state.connectors.status())
+            elif path == "/api/notes":
+                self.json(self.state.memory.list_notes())
+            elif path == "/api/note":
+                result = self.state.memory.get_note(int(query["id"][0]))
+                self.json(result if result else {"error":"Note introuvable."}, 200 if result else 404)
+            else:
+                self.json({"error":"Adresse inconnue."},404)
+        except (KeyError, ValueError, OSError, RuntimeError) as exc:
+            self.json({"error":str(exc)},400)
+
+    def do_POST(self):
+        if not self.authorized(True):
+            return
+        try:
+            if self.headers.get("Content-Type","").split(";")[0] != "application/json":
+                raise ValueError("Format JSON obligatoire.")
+            length = int(self.headers.get("Content-Length","0"))
+            if not 0 < length <= MAX_BODY:
+                raise ValueError("Requête trop grande ou vide.")
+            data = json.loads(self.rfile.read(length))
+            if not isinstance(data,dict):
+                raise ValueError("Objet JSON attendu.")
+            path = urlsplit(self.path).path
+            m = self.state.memory
+            if path == "/api/chats/new":
+                self.json({"id":m.new_chat()})
+            elif path == "/api/activity/config":
+                self.state.activity.configure(data); self.json(self.state.activity.view())
+            elif path == "/api/activity/window":
+                self.state.activity.open_window(); self.json(self.state.activity.view())
+            elif path == "/api/update/seen":
+                updater.mark_seen(); self.json({"ok":True})
+            elif path == "/api/chats/delete":
+                m.delete_chat(int(data["id"])); self.json({"ok":True})
+            elif path.startswith("/api/direction/"):
+                from .direction import AUTONOMY,compare
+                dr=self.state.direction;act=path[len("/api/direction/"):]
+                if act in ("save","restore"):
+                    new=dr.save(data) if act=="save" else dr.restore(data["id"])
+                    self.state.evolver.configure({"level":AUTONOMY[new["autonomy"]]})
+                    self.json(self.state.direction_view())
+                elif act=="test":
+                    if not self.state.share.claim():raise ValueError("Le moteur est occupé : réessaie après la réponse en cours.")
+                    try:
+                        name,_,_,_=self.state.engine.resolve(local_only(str(data.get("model","auto"))))
+                        self.json(compare(self.state.engine,name,data.get("question",""),data.get("direction") or dr.get()))
+                    finally:self.state.chat_lock.release()
+                else:raise ValueError("Action inconnue.")
+            elif path.startswith("/api/personal/"):
+                pm=self.state.personal;act=path[len("/api/personal/"):]
+                if act=="add":self.json({"id":pm.add(str(data.get("text","")))})
+                elif act=="update":pm.update(int(data["id"]),str(data.get("text","")));self.json({"ok":True})
+                elif act=="delete":self.json({"deleted":pm.delete(data.get("id"),data.get("all") is True)})
+                elif act=="config":self.json(pm.configure(data))
+                elif act=="learn":
+                    if not self.state.share.claim():raise ValueError("Le moteur est occupé : réessaie après la réponse en cours.")
+                    try:
+                        name,_,_,_=self.state.engine.resolve(local_only(str(data.get("model","auto"))))
+                        self.json({"added":pm.learn(self.state.engine,name)})
+                    finally:self.state.chat_lock.release()
+                else:self.json({"error":"Adresse inconnue."},404)
+            elif path == "/api/online/config":
+                self.json(self.state.online.configure(data))
+            elif path == "/api/online/key":
+                self.json(self.state.online.set_key(str(data.get("provider","")),data.get("key",""),data.get("account","")))
+            elif path == "/api/online/activate":
+                self.json(self.state.online.activate(str(data.get("provider","")),data.get("on") is True))
+            elif path == "/api/online/test":
+                tested=self.state.online.test(str(data.get("provider","")))
+                self.state.guide.online_works();self.json(tested)
+            elif path == "/api/online/lessons/delete":
+                self.json({"deleted":self.state.lessons.delete(data.get("id"),data.get("all") is True)})
+            elif path == "/api/voice/transcribe":
+                # v0.9.5 : dictée transcrite sur ce PC (faster-whisper), l'audio n'est pas gardé.
+                from . import voice
+                try:raw=base64.b64decode(str(data.get("data","")),validate=True)
+                except ValueError:raise ValueError("Enregistrement mal transmis.")
+                ext="."+str(data.get("ext","webm")).lower().lstrip(".")[:5]
+                self.json(voice.transcribe(raw,ext,self.state.engine.hw.get("ram",0),data.get("language") or None))
+            elif path.startswith("/api/speech/"):
+                sp=self.state.speech;act=path[len("/api/speech/"):]
+                if act=="say":self.send_data(200,sp.say(data.get("text",""),data.get("voice")),"audio/wav")
+                elif act=="install":self.json(sp.install(str(data.get("engine","")),data.get("confirm") is True))
+                elif act=="cancel":self.json(sp.cancel())
+                elif act=="remove":self.json(sp.remove())
+                elif act=="config":self.json(sp.configure(data))
+                elif act=="record":
+                    try:raw=base64.b64decode(str(data.get("data","")),validate=True)
+                    except ValueError:raise ValueError("Enregistrement mal transmis.")
+                    self.json(sp.record(raw,data.get("consent")))
+                elif act=="forget":self.json(sp.forget())
+                else:self.json({"error":"Adresse inconnue."},404)
+            elif path == "/api/chat/approve":
+                ap=self.state.approval
+                if not ap or ap["id"]!=str(data.get("id","")):raise ValueError("Cette demande d'accord a expiré.")
+                ap["allow"]=data.get("allow") is True;ap["always"]=data.get("always") is True;ap["event"].set()
+                self.json({"ok":True})
+            elif path.startswith("/api/connectors/"):
+                cn=self.state.connectors;act=path[len("/api/connectors/"):]
+                if act=="add":self.json(cn.add(data))
+                elif act=="update":self.json(cn.update(str(data.get("id","")),data))
+                elif act=="delete":cn.delete(str(data.get("id","")));self.json({"ok":True})
+                elif act=="test":
+                    from .mcp import MCPError
+                    try:self.json(cn.test(str(data.get("id",""))))
+                    except MCPError as exc:raise ValueError(str(exc))
+                else:self.json({"error":"Adresse inconnue."},404)
+            elif path == "/api/artifacts":
+                aid=self.state.artifacts.add(data.get("kind",""),data.get("content",""),data.get("title",""),self.server.server_port)
+                self.json({"id":aid,"url":"/artifact/"+aid})
+            elif path == "/api/chats/truncate":
+                if self.state.chat_lock.locked():raise ValueError("Attends la fin de la réponse en cours (ou arrête-la).")
+                self.json({"deleted":m.truncate(int(data["chat"]),int(data["message"]))})
+            elif path == "/api/chat/stop":
+                ev=getattr(self.state.engine,"cancel_event",None)
+                if ev is not None and self.state.chat_lock.locked():ev.set()
+                self.json({"ok":True,"stopping":self.state.chat_lock.locked()})
+            elif path == "/api/notes/add":
+                self.json({"id":m.add_note(str(data["title"]),str(data["text"]),str(data.get("kind","note"))[:30])})
+            elif path == "/api/notes/import":
+                name,text = decode_file(data)
+                self.json({"id":m.add_note(name,text,"document")})
+            elif path == "/api/notes/update":
+                m.update_note(int(data["id"]),str(data["title"]),str(data["text"])); self.json({"ok":True})
+            elif path == "/api/notes/delete":
+                m.delete_note(int(data["id"])); self.json({"ok":True})
+            elif path == "/api/engine/start":
+                self.state.engine.start(); self.json({"ok":True})
+            elif path == "/api/catalogue/install":
+                if self.state.evolution.running:raise ValueError("Entraînement en cours.")
+                self.json(self.state.catalog.install(data))
+            elif path == "/api/models/delete":
+                self.json(self.state.installed.delete(data))
+            elif path == "/api/catalogue/stop":
+                self.state.catalog.close();self.json({"ok":True})
+            elif path == "/api/rig/config":
+                self.json(save_rig(self.state.path,data))
+            elif path == "/api/engine/pull":
+                if self.state.evolution.running:raise ValueError("Entraînement en cours.")
+                self.state.engine.pull(str(data["model"])); self.json({"ok":True})
+            elif path == "/api/uncensored/install":
+                if data.get("confirm") is not True:raise ValueError("Autorise explicitement le téléchargement.")
+                if self.state.evolution.running:raise ValueError("Entraînement en cours.")
+                self.json(self.state.install_uncensored())
+            elif path == "/api/brain/install":
+                if self.state.evolution.running:raise ValueError("Entraînement en cours.")
+                self.json({"variant":self.state.engine.install_atlas(str(data.get("base","auto")),force=data.get("force") is True)})
+            elif path == "/api/vault/config":
+                self.json(self.state.vault.configure(data))
+            elif path == "/api/vault/run":
+                self.json(self.state.vault.trigger())
+            elif path == "/api/backend/config":
+                self.json(local_backend.configure(self.state.path,data))
+            elif path == "/api/resources/config":
+                self.json(save_limits(self.state.path,data))
+            elif path == "/api/managed/config":
+                self.json(save_managed(self.state.path,data))
+            elif path == "/api/evolution/config":
+                self.json(self.state.evolution.configure(data))
+            elif path == "/api/evolution/feedback/add":
+                self.json(self.state.evolution.add_feedback(data["question"],data["answer"]))
+            elif path == "/api/evolution/feedback/delete":
+                self.state.evolution.experience.delete(data["key"]);self.json({"ok":True})
+            elif path == "/api/evolution/run":
+                self.json({"id":self.state.evolution.start()})
+            elif path == "/api/evolution/cancel":
+                self.state.evolution.cancel();self.json({"ok":True})
+            elif path == "/api/evolution/try":
+                self.json(self.state.evolution.try_version(data.get("id")))
+            elif path == "/api/evolution/activate":
+                self.json(self.state.evolution.activate(data.get("id")))
+            elif path == "/api/evolution/probe":
+                self.json(self.state.evolution.probe())
+            elif path == "/api/memory-training/config":
+                self.json(self.state.evolution.memory_configure(data))
+            elif path == "/api/memory-training/run":
+                self.json(self.state.evolution.start_memory(str(data.get("target","")) or None))
+            elif path == "/api/memory-training/prepare":
+                self.json(self.state.evolution.prepare(str(data.get("base","mini"))))
+            elif path == "/api/engine/benchmark":
+                if not self.state.share.claim():
+                    self.json({"error":"Atlas est occupé."},409);return
+                try:
+                    self.state.progress="Benchmark local en cours…"
+                    self.json(self.state.engine.benchmark(local_only(str(data.get("model","auto")))))
+                finally:
+                    self.state.progress="";self.state.chat_lock.release()
+            elif path == "/api/gpu/config":
+                # v0.9.9 : choix de la carte graphique ; le moteur Ollama redémarre pour l'appliquer.
+                if self.state.evolution.running:raise ValueError("Entraînement en cours.")
+                self.json(self.state.engine.configure_gpu(data))
+            elif path == "/api/engine/hardware":
+                self.json(self.state.engine.refresh_hardware(force=True))
+            elif path == "/api/cluster/add":
+                self.json(self.state.cluster.add(data))
+            elif path == "/api/cluster/delete":
+                self.state.cluster.delete(str(data["key"]));self.json({"ok":True})
+            elif path == "/api/guide":
+                self.json(self.state.guide.update(data))
+            elif path == "/api/guide/online":
+                self.json(self.state.guide.try_online())
+            elif path == "/api/guide/objective":
+                self.json(self.state.guide.add_objective(data.get("text","")))
+            elif path.startswith("/api/lab/"):
+                la=self.state.lab;act=path[len("/api/lab/"):]
+                if act=="target/add":self.json(la.add_target(data.get("kind"),data.get("address",""),data.get("name",""),data.get("mine")))
+                elif act=="target/delete":self.json(la.delete_target(data["id"]))
+                elif act=="target/check":self.json(la.check_target(data.get("id",0)))
+                elif act=="code":self.json(la.check_code(data.get("folder","")))
+                elif act=="file":self.json(la.check_file(data.get("name",""),data.get("data","")))
+                elif act=="explain":self.json(la.explain(data["id"],data.get("index")))
+                elif act=="report/delete":self.json(la.delete_report(data["id"]))
+                elif act=="stop":la.halt();self.json(la.status())
+                elif act=="play":self.json(la.play(data.get("id"),str(data.get("text",""))))
+                elif act=="hint":self.json(la.hint(data.get("id"),data.get("number",0)))
+                elif act=="answer":self.json(la.answer(data.get("id"),data.get("text","")))
+                elif act=="reveal":self.json(la.reveal(data.get("id")))
+                elif act=="train":self.json(la.train())
+                else:raise ValueError("Action inconnue.")
+            elif path.startswith("/api/exam/"):
+                ex=self.state.exam;act=path[len("/api/exam/"):]
+                if act=="config":self.json(ex.configure(data))
+                elif act=="start":self.json(ex.start())
+                elif act=="stop":ex.halt();self.json(ex.status())
+                elif act=="add":self.json(ex.add(data.get("question",""),data.get("answer",""),data.get("topic","")))
+                elif act=="delete":self.json(ex.delete(data["id"]))
+                else:raise ValueError("Action inconnue.")
+            elif path.startswith("/api/teacher/"):
+                te=self.state.teacher;act=path[len("/api/teacher/"):]
+                if act=="config":self.json(te.configure(data))
+                elif act=="start":self.json(te.start(str(data.get("topic","")).strip()))
+                elif act=="stop":te.halt();self.json(te.status())
+                elif act=="decide":self.json(te.decide(data["id"],data.get("choice"),data.get("text","")))
+                elif act=="clear":self.json(te.clear())
+                else:raise ValueError("Action inconnue.")
+            elif path.startswith("/api/explorer/"):
+                ex=self.state.explorer;act=path[len("/api/explorer/"):]
+                if act=="config":self.json(ex.configure(data))
+                elif act=="start":self.json(ex.start(str(data.get("topic","")).strip()))
+                elif act=="answer":self.json(ex.answer(data["id"],data.get("accept") is True))
+                elif act=="stop":ex.halt();self.json(ex.status())
+                elif act=="clear":ex.clear();self.json(ex.status())
+                else:raise ValueError("Action inconnue.")
+            elif path == "/api/learning/config":
+                self.json(self.state.learner.configure(data))
+            elif path == "/api/run":
+                from .sandbox import run_snippet,SandboxError
+                if not self.state.run_lock.acquire(blocking=False):
+                    self.json({"error":"Un programme est déjà en cours d'exécution."},409);return
+                try:
+                    self.json(run_snippet(str(data.get("language","")),str(data.get("code","")),hw=self.state.engine.refresh_hardware(),
+                                          timeout=min(180,max(10,int(data.get("timeout",60))))))
+                except SandboxError as exc:
+                    msg=str(exc);self.json({"error":msg,"need_image":"absente" in msg,"need_docker":"Docker" in msg and "absente" not in msg},400)
+                finally:self.state.run_lock.release()
+            elif path == "/api/run/prepare":
+                from .sandbox import pull_image,SandboxError
+                try:self.json(pull_image(str(data.get("language",""))))
+                except SandboxError as exc:self.json({"error":str(exc)},400)
+            elif path == "/api/files/upload":
+                self.json(self.state.files.upload(str(data.get("name","")),str(data.get("data",""))))
+            elif path == "/api/files/create":
+                folder=self.project_folder(data)
+                self.json(self.state.files.create(str(data.get("name","")),str(data.get("content","")),save=data.get("save") is True,folder=folder))
+            elif path == "/api/files/open":
+                self.json(self.state.files.open_workspace(str(data.get("name","")),self.project_folder(data)))
+            elif path.startswith("/api/projects/"):
+                self.json(self.project_post(path[len("/api/projects/"):],data))
+            elif path == "/api/learning/test":
+                self.json(self.state.learner.test(data))
+            elif path == "/api/diagnostic/run":
+                self.state.setup.diagnose();self.json(self.state.setup.status())
+            elif path == "/api/diagnostic/install-all":
+                ids=data.get("ids")
+                if not isinstance(ids,list):raise ValueError("Liste d'étapes attendue.")
+                if data.get("confirm") is not True:raise ValueError("Autorise explicitement l'installation.")
+                if "model" in ids and self.state.evolution.running:raise ValueError("Entraînement en cours.")
+                self.json(self.state.setup.install_all([str(i) for i in ids]))
+            elif path == "/api/diagnostic/reboot":
+                # Redémarrage demandé par la personne (bouton « Redémarrer maintenant »), annulable pendant une minute.
+                if data.get("confirm") is not True:raise ValueError("Confirme le redémarrage.")
+                from .windows_setup import reboot
+                self.json({"ok":reboot(cancel=data.get("cancel") is True)})
+            elif path == "/api/diagnostic/repair":
+                ids=data.get("ids") or []
+                if not isinstance(ids,list):raise ValueError("Liste de réparations attendue.")
+                self.json(self.state.setup.repair([str(i) for i in ids]))
+            elif path == "/api/learning/run":
+                self.json(self.state.learner.trigger())
+            elif path == "/api/skills/toggle":
+                self.json(self.state.skills.set_enabled(str(data["id"]),data.get("enabled") is True))
+            elif path == "/api/skills/save":
+                self.json(self.state.skills.save(data,overwrite=data.get("overwrite") is True))
+            elif path == "/api/skills/copy":
+                self.json(self.state.skills.copy(str(data["id"]),data.get("name")))
+            elif path == "/api/skills/delete":
+                self.json(self.state.skills.delete(str(data["id"])))
+            elif path == "/api/skills/reload":
+                self.json({"total":self.state.skills.reload()})
+            elif path == "/api/skills/select/config":
+                self.json(self.state.skill_select.configure(data))
+            elif path == "/api/skills/evolution/config":
+                self.json(self.state.evolver.configure(data))
+            elif path == "/api/skills/evolution/create":
+                self.json(self.state.evolver.create_from_request(data.get("request","")))
+            elif path == "/api/skills/evolution/from_chat":
+                self.json(self.state.evolver.create_from_chat(m,data["chat"]))
+            elif path == "/api/skills/evolution/accept":
+                self.json(self.state.evolver.accept(str(data["name"])))
+            elif path == "/api/skills/evolution/reject":
+                self.json(self.state.evolver.reject(str(data["name"])))
+            elif path == "/api/skills/evolution/improve":
+                self.json(self.state.evolver.improve(str(data["id"])))
+            elif path == "/api/skills/evolution/restore":
+                self.json(self.state.evolver.restore(str(data["kind"]),str(data["name"]),str(data["version"])))
+            elif path == "/api/skills/tests/save":
+                self.json(self.state.evolver.save_tests(str(data["kind"]),str(data["name"]),data.get("tests",[])))
+            elif path == "/api/skills/preview":
+                agent,skills=self.state.skill_select.select(str(data.get("text",""))[:5000],str(data.get("agent","auto")))
+                self.json({"agent":agent and {k:agent[k] for k in ("id","name","description")},"skills":[{k:s[k] for k in ("id","name","description")} for s in skills]})
+            elif path == "/api/skills/suggest":
+                self.json(self.state.skill_select.suggest_for_folder(str(data["folder"])))
+            elif path == "/api/skills/enable":
+                ids=data.get("ids")
+                if not isinstance(ids,list) or len(ids)>500:raise ValueError("Liste d'identifiants attendue.")
+                self.json({"items":[self.state.skills.set_enabled(str(i),data.get("enabled",True) is True)["id"] for i in ids]})
+            elif path == "/api/skills/import/config":
+                self.json(self.state.skill_import.configure(data))
+            elif path == "/api/skills/import/run":
+                self.json(self.state.skill_import.trigger(data.get("repos") or None))
+            elif path == "/api/packages/approve":
+                self.json(self.state.studio.packages.approve(str(data.get("runtime","")),data.get("names"),data.get("approved",True) is not False))
+            elif path == "/api/studio/start":
+                self.json({"id":self.state.studio.start(data)})
+            elif path == "/api/studio/cancel":
+                self.state.studio.cancel(str(data["id"]));self.json({"ok":True})
+            elif path.startswith("/api/evo/"):
+                evo=self.state.evolutive;name=path[len("/api/evo/"):]
+                if name=="activate":r=evo.activate(data.get("mode"));evo.ensure_proposals();self.json(r)
+                elif name=="mode":self.json(evo.set_mode(str(data.get("mode",""))))
+                elif name=="deactivate":self.json(evo.deactivate())
+                elif name=="pause":self.json(evo.pause())
+                elif name=="resume":self.json(evo.resume())
+                elif name=="emergency":self.json(evo.emergency())
+                elif name=="rearm":self.json(evo.rearm())
+                elif name=="limits":self.json(evo.set_limits(data.get("limits") or {}))
+                elif name=="config":self.json(evo.configure(data))
+                elif name=="observations/delete":self.json(evo.delete_observations(data.get("ids"),data.get("chat"),data.get("all") is True))
+                elif name=="proposal":self.json(evo.answer_proposal(int(data["id"]),data.get("accept") is True))
+                elif name=="network/restore":self.json(evo.restore_network(int(data["id"])))
+                elif name=="teach":self.json(evo.teach(str(data.get("text",""))[:2000]))
+                elif name=="ask":self.json(evo.ask(str(data.get("text",""))[:2000]))
+                else:self.json({"error":"Adresse inconnue."},404)
+            elif path == "/api/chat":
+                if not self.state.share.claim():
+                    self.json({"error":"Une autre génération est en cours."},409); return
+                try:
+                    ev=getattr(self.state.engine,"cancel_event",None)
+                    if ev is not None:ev.clear()
+                    self.state.engine.partial="";self.state.engine.partial_thinking=""
+                    cid = int(data["chat"])
+                    if cid not in [r["id"] for r in m.list_chats()]:
+                        raise ValueError("Conversation introuvable.")
+                    user = str(data["message"])
+                    asked=time.monotonic()
+                    self.state.activity.say("question",f"Question reçue ({len(user)} caractères).",repeat=0)
+                    ids=data.get("files") or []
+                    if not isinstance(ids,list) or len(ids)>10:raise ValueError("10 fichiers joints maximum.")
+                    files=[self.state.files.get(str(i)) for i in ids]
+                    # v0.9.4 : images jointes, montrées à un modèle qui voit.
+                    images=[b for b in (self.state.files.image(f["id"]) for f in files if f.get("kind")=="Image") if b]
+                    shown=user+("\n\n📎 "+", ".join(f["name"] for f in files) if files else "")
+                    num_ctx = int(data.get("num_ctx",0))
+                    num_predict = int(data.get("num_predict",0))
+                    if num_ctx not in (0,4096,8192,16384,32768) or num_predict not in (0,1024,2048,4096,8192) or (num_ctx and num_predict>=num_ctx):
+                        raise ValueError("Réglages de contexte/réponse incompatibles.")
+                    evo=self.state.evolutive
+                    evo.user_active()   # Guardian suspend les moteurs : ta demande reste prioritaire
+                    own=None if user.strip().startswith("=") or files else evo.chat_answer(user)
+                    if own:
+                        # Autonomie partielle (compétence validée) ou indépendance stricte : aucun LLM appelé.
+                        answer,meta=own
+                        m.add_exchange(cid,user,answer,meta)
+                        self.state.activity.say("question","Réponse donnée par ACEE, sans modèle de langage.",repeat=0)
+                        self.json({"answer":answer,"metadata":meta});return
+                    model=str(data.get("model","auto"))
+                    level=str(data.get("level","normal"))
+                    if level not in LEVELS:raise ValueError("Niveau inconnu.")
+                    if user.strip().startswith("="):level="normal"
+                    if level!="normal":
+                        # v0.22.0 : passe avant le menu « Modèle », y compris avant une IA en ligne : rien ne part sur Internet vers elle.
+                        chosen_row=self.state.uncensored_view()["model"]
+                        if not chosen_row:raise ValueError("Le modèle sans refus adapté à ce PC n'est pas installé : remets le niveau « Normal », puis choisis de nouveau « Non censuré » pour le télécharger.")
+                        model=chosen_row["name"]
+                    advice=[]
+                    # v0.11.0 : IA en ligne. Seuls partent la demande, les échanges en ligne précédents et, avec accord, les fichiers joints.
+                    online=is_online(model) and not user.strip().startswith("=")
+                    if online:
+                        if evo.mode=="strict":raise ValueError("Mode indépendance stricte : aucune IA en ligne.")
+                        if files and data.get("online_files") is not True:
+                            raise ValueError("Ces fichiers partiraient en ligne : donne ton accord, ou choisis un modèle local.")
+                    pid=self.state.projects.project_of(cid)
+                    if pid and not online and not user.strip().startswith("="):
+                        # Projet : instructions + mémoire dans le système, connaissances pertinentes comme données.
+                        block,knowledge,_=self.state.projects.context(pid,user)
+                        files=files+knowledge
+                    vision_note=""
+                    if not user.strip().startswith("="):
+                        model,num_ctx,num_predict,profile=self.state.engine.resolve(model,num_ctx,num_predict)
+                        eng=self.state.engine
+                        if images and online:
+                            vision_note="L'image n'a pas été envoyée à l'IA en ligne : seule sa description l'a été (taille, texte lu)."
+                            images=[]
+                        elif images and hasattr(eng,"capabilities") and "vision" not in eng.capabilities(model):
+                            seeing=eng.vision_models()
+                            if seeing:
+                                vision_note=f"{model} ne voit pas les images : réponse donnée par {seeing[0]}, un modèle qui voit."+(" Il garde ses refus habituels." if is_uncensored(model) else "")
+                                model,num_ctx,num_predict,profile=eng.resolve(seeing[0],num_ctx,num_predict)
+                            else:
+                                vision_note=("Aucun modèle installé ne voit les images : Atlas n'a utilisé que leur description"
+                                             " (taille, texte OCR). Installe un modèle « Vision » dans le Catalogue IA locales, par exemple qwen2.5vl:3b.")
+                                images=[]
+                        if data.get("experts") is True and not online:
+                            self.state.progress="Experts réseau : demandes parallèles…"
+                            advice=self.state.cluster.consult(user)
+                    skills_context,skills_used="",[]
+                    project_block=block if pid and not online and not user.strip().startswith("=") else ""
+                    if not online and not user.strip().startswith("=") and data.get("skills_mode","auto")!="off":
+                        self.state.progress="Choix des skills et de l'agent…"
+                        agent,chosen=self.state.skill_select.select(user,str(data.get("agent","auto")),num_ctx=num_ctx or 8192)
+                        skills_context=context_block(agent,chosen,num_ctx or 8192)
+                        skills_used=([agent] if agent else [])+chosen if skills_context else []
+                    if project_block:skills_context=project_block+("\n\n"+skills_context if skills_context else "")
+                    # v0.9.2 : mémoire personnelle (souvenirs) et style de réponse, avant le projet et les skills.
+                    remembered=None
+                    if not user.strip().startswith("="):
+                        remembered=self.state.personal.remember_command(user)
+                        personal_block=self.state.personal.context(private=not online)
+                        if personal_block:skills_context=personal_block+("\n\n"+skills_context if skills_context else "")
+                    # v0.13.0 : direction d'Atlas, en dernier car un petit modèle suit mieux les consignes proches de la question.
+                    direction_left=0
+                    if not user.strip().startswith("="):
+                        rules,direction_left=self.state.direction.context(online=online,limit=4000 if (num_ctx or 8192)>=8192 else 1500)
+                        if rules:skills_context=(skills_context+"\n\n" if skills_context else "")+rules
+                    # v0.9.7 : outils des connecteurs MCP activés (sauf calculatrice « = »).
+                    tools,tool_errors=None,[]
+                    if not online and not user.strip().startswith("=") and data.get("connectors",True) is not False and self.state.connectors.active():
+                        self.state.progress="Démarrage des connecteurs…"
+                        tools=self.state.connectors.tool_specs(tool_errors) or None
+                        if is_uncensored(model):tools=ask_first(tools)
+                    with (self.state.online.allow("chat") if online else nullcontext()) as scope:
+                      answer, meta = reply(self.state.engine,m,cid,user,model,
+                        web_mode=data.get("web_mode","off"), persona=data.get("persona","general"),
+                        use_memory=bool(data.get("use_memory",True)),progress=self.progress,
+                        num_ctx=num_ctx or 8192,num_predict=num_predict or 2048,expert_advice=advice,
+                        skills_context=skills_context,skills_used=skills_used,files=files,think=data.get("think") is True,images=images,
+                        tools=tools,call_tool=lambda info,args:self.state.connectors.call(info["server"],info["tool"],args),
+                        approve=self.state.ask_approval,level=level if is_uncensored(model) else "normal")
+                    if online:
+                        used=scope["used"][-1]   # le routeur a pu changer d'IA, ou finir sur le modèle local
+                        meta["model"]=used["label"]
+                        meta["online"]={"provider":used["provider"],"local":used["local"],"skipped":scope["skipped"]}
+                        meta.setdefault("warnings",[]).extend(scope["notes"])
+                        stats=meta.get("metrics",{})
+                        if not used["local"] and self.state.online.config["learn"] and not stats.get("cancelled") and not stats.get("truncated"):
+                            # Une réponse appuyée sur des pages web ou des fichiers reste en mémoire, sans servir à l'entraînement.
+                            meta["online"]["lesson"]=self.state.lessons.add(user,answer,source="recherche" if meta["sources"] else "chat",
+                                provider=used["provider"],model=used["label"],trainable=used["trainable"] and meta["standalone"] and not meta["sources"] and not files)
+                    if not online and is_uncensored(model) and not user.strip().startswith("="):meta["uncensored"]=True;meta["level"]=level
+                    if tool_errors:meta.setdefault("warnings",[]).extend(tool_errors)
+                    if direction_left:meta.setdefault("warnings",[]).append(f"Direction d'Atlas trop longue pour ce modèle : {direction_left} élément(s) ignoré(s).")
+                    if vision_note:meta.setdefault("warnings",[]).insert(0,vision_note)
+                    if images:meta["vision"]={"model":model,"images":len(images)}
+                    if ev is not None:ev.clear()
+                    if remembered:meta["remembered"]=remembered
+                    try:
+                        note=evo.hybrid_note(user)
+                        if note:
+                            meta["acee"]=note
+                            answer+=f"\n\n— Vérification ACEE (sans LLM, confiance {note['confiance']:.0%}) : {note['texte']}"
+                    except Exception as exc:
+                        print("ACEE (hybride) :",repr(exc),file=sys.stderr)
+                    m.add_exchange(cid,shown,answer,meta)
+                    self.state.activity.say("question",f"Réponse envoyée en {time.monotonic()-asked:.0f} s"+(" (arrêtée par toi)." if meta.get("metrics",{}).get("cancelled") else "."),repeat=0)
+                    if pid and self.state.projects.memory_due(pid):
+                        threading.Thread(target=self.state.refresh_project_memory,args=(pid,model),daemon=True).start()
+                    elif not user.strip().startswith("=") and self.state.personal.learn_due():
+                        threading.Thread(target=self.state.refresh_personal,args=(model,),daemon=True).start()
+                    try:
+                        if not meta.get("uncensored"):evo.observe(cid,user,answer)   # n'apprend rien d'un modèle sans refus
+                    except Exception as exc:print("Observation ACEE :",repr(exc),file=sys.stderr)
+                    self.json({"answer":answer,"metadata":meta})
+                finally:
+                    self.state.progress = ""
+                    ev=getattr(self.state.engine,"cancel_event",None)
+                    if ev is not None:ev.clear()   # ne pas arrêter les tâches de fond qui suivent
+                    self.state.chat_lock.release()
+            else:
+                self.json({"error":"Adresse inconnue."},404)
+        except (KeyError, ValueError, OllamaError, OSError, RuntimeError) as exc:
+            self.state.activity.say("erreur","Demande refusée : "+str(exc))
+            self.json({"error":str(exc)},400)
+        except Exception as exc:
+            self.state.activity.say("erreur",f"Erreur interne : {type(exc).__name__}.")
+            self.json({"error":f"Erreur interne : {type(exc).__name__}. Consulte le terminal."},500)
+            print("Erreur interne :",repr(exc),file=sys.stderr)
+
+    def progress(self, text):
+        self.state.progress = text
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Atlas IA Local")
+    parser.add_argument("--data-dir", type=Path, default=DATA)
+    parser.add_argument("--port", type=int, default=0, help="Port de l'interface (0 = automatique)")
+    parser.add_argument("--no-browser", action="store_true")
+    parser.add_argument("--no-ollama", action="store_true",help="Utiliser uniquement un moteur GGUF local, par exemple sur Android.")
+    args = parser.parse_args()
+    from . import instance
+    lock = instance.acquire(args.data_dir)
+    if lock is None:
+        url = instance.running(args.data_dir).get("url", "")
+        print(f"Atlas est déjà ouvert{' : ' + url if url else ''}.",flush=True)
+        if args.no_browser:sys.exit(instance.ALREADY_RUNNING)   # Atlas-IA.exe propose alors de fermer l'autre
+        if url:webbrowser.open(url)
+        return
+    state = State(args.data_dir, autostart_setup=True)
+    server = AppServer(("127.0.0.1",args.port),Handler)
+    server.state = state
+    url = f"http://127.0.0.1:{server.server_port}/"
+    instance.announce(lock,url)
+    print(f"\nAtlas IA Local — interface : {url}\nDonnées : {state.path}\n"
+          "Ne ferme pas cette fenêtre pendant l'utilisation. Ctrl+C pour arrêter.\n",flush=True)
+    # Sans console (Atlas-IA.exe), l'activité défile dans une fenêtre noire à part ; avec DEMARRER.bat /console, ici même.
+    from . import __version__
+    from .activity import Watcher
+    console = bool(sys.stdout and sys.stdout.isatty())
+    state.activity.echo = console
+    state.activity.say("atlas",f"Atlas {__version__} démarre ({time.strftime('%d/%m/%Y')}).")
+    state.watcher = Watcher(state,state.activity)
+    state.watcher.start()
+    if os.name=="nt" and not console and args.no_browser and state.activity.at_start:
+        try:state.activity.open_window(focus=False)
+        except OSError as exc:print("Fenêtre d'activité :",exc,file=sys.stderr)
+    if not args.no_ollama:threading.Thread(target=state.engine.start,daemon=True).start()
+    # v0.9.8 : les anciens raccourcis (DEMARRER.bat, icône Windows) pointent vers Atlas-IA.exe et son icône.
+    from .raccourcis import reparer as reparer_raccourcis
+    threading.Thread(target=reparer_raccourcis,kwargs={"log":print},daemon=True).start()
+    if not args.no_browser:
+        webbrowser.open(url)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        print("\nArrêt d'Atlas…")
+    finally:
+        server.server_close()
+        state.close()
+        lock.close()
+
+
+if __name__ == "__main__":
+    main()

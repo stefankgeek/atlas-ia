@@ -1,0 +1,756 @@
+# Historique des versions d'Atlas
+
+Les nouveautés de chaque version, de la plus récente à la plus ancienne. Pour découvrir ou installer Atlas,
+lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATION.md).
+
+Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
+nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
+
+## Nouveau v0.22.1 : mises à jour sans clé GitHub
+
+- Le dépôt d'Atlas est public : ni le Setup ni les mises à jour ne demandent plus de jeton GitHub.
+- La page « Mises à jour automatiques » du Setup disparaît. Un `.env` déjà présent n'est pas modifié.
+- Un ancien jeton expiré ou limité à un autre dépôt ne bloque plus les mises à jour : Atlas réessaie sans lui.
+
+## Nouveau v0.22.0 : trois niveaux dans le chat
+
+Le menu **Niveau**, sous le message, règle la liberté de ton. Il revient à « Normal » à chaque ouverture.
+
+| Niveau | Ce qui change |
+|---|---|
+| **Normal** | Le modèle choisi répond, avec ses refus habituels |
+| **Non censuré** | Un modèle local sans refus aborde presque tous les sujets, sans morale ; un danger réel est encore signalé |
+| **Extrême** | Le même modèle, sans avertissement ni détour. Une confirmation est demandée et le bandeau devient rouge |
+
+- **Taille adaptée au PC** : de 0.6B (0,4 Go) à 30B (19 Go), selon la carte NVIDIA ou AMD, ou la mémoire vive sans carte. Atlas recalcule si le
+  matériel change et propose une autre taille. Rien n'est téléchargé sans accord.
+- **Modèles** : Qwen3 « abliterated » de [huihui_ai](https://ollama.com/huihui_ai/qwen3-abliterated), licence Apache 2.0. Ils se trompent plus souvent
+  et ne préviennent pas toujours d'un danger : vérifie ce qui est important.
+- **Limites gardées à tous les niveaux** : le modèle a pour consigne de refuser d'aider à causer un tort grave à quelqu'un (armes, virus, piratage
+  d'autrui) et tout contenu sexuel impliquant un mineur. C'est une consigne, pas un verrou : un modèle peut ne pas la suivre.
+- **Réservé au chat** : « Automatique », le Professeur, l'explorateur, le Labo, le Studio, la mémoire et l'entraînement n'utilisent jamais ce modèle.
+  Les connecteurs demandent alors ton accord à chaque appel.
+- **Premiers pas** : une nouvelle étape explique les trois niveaux, ce qui reste protégé et pourquoi.
+
+Code : `atlas/uncensored.py`. Mode d'emploi : fiche « Le niveau » du manuel intégré.
+
+## Nouveau v0.22.0 : belles voix
+
+Menu **Belles voix** : « Lire » peut utiliser une voix naturelle, sur ton PC et sans Internet une fois installée. Des extraits s'écoutent avant tout téléchargement.
+
+| Voix | Taille | Où elle tourne | Pour qui |
+|---|---|---|---|
+| **Kokoro** | 0,4 Go | Processeur | Tous les PC : la carte reste libre pour l'IA |
+| **Qwen3-TTS** | 2,3 Go | Carte graphique AMD, NVIDIA ou Intel (Vulkan) | Voix plus expressive, et « Ma voix » |
+
+- **Une seule installée à la fois** : la nouvelle remplace l'ancienne automatiquement. L'ancienne n'est supprimée qu'une fois la nouvelle téléchargée,
+  vérifiée et essayée. En cas d'échec ou d'annulation, rien ne change. Les voix de Windows restent en secours.
+- **Ma voix** : Qwen3-TTS imite un court enregistrement, avec accord obligatoire. Il reste sur le PC et s'efface d'un bouton.
+- **Mémoire** : la voix est déchargée après trois minutes sans lecture. Si la carte est déjà pleine, Atlas lit avec la voix de Windows.
+- **Correction** : la dictée ne marchait plus sur les installations récentes (bibliothèque audio PyAV 19 incompatible). « Vérifier & réparer » le détecte et le répare.
+
+Code : `atlas/speech.py`, `atlas/speech_worker.py`. Essai réel : `python -m atlas.speech kokoro` ou `qwen`.
+
+## Nouveau v0.22.0 : « Mes IA installées »
+
+- **Nouvelle page** dans le menu : la taille de chaque IA, la place totale, celle qui est en mémoire et celle choisie dans le chat.
+- **Poubelle rouge** : supprime une IA après une question qui indique la place libérée. Atlas la décharge d'abord et prévient si c'est la dernière.
+- **Disquette** : installe une IA, puis la choisit dans le chat dès la fin du téléchargement. Même bouton dans le catalogue.
+- **Fichiers partagés** : `atlas-dense:8b` et `qwen3:8b` utilisent le même fichier. Atlas compte la place une seule fois et propose de supprimer les deux.
+- La suppression est refusée pendant une réponse, un projet du Studio, un entraînement ou un téléchargement.
+- Une IA installée n'en remplace jamais une autre : tu peux en garder plusieurs.
+
+Code : `atlas/installed.py`. Mode d'emploi : fiches « Mes IA installées » et « Supprimer une IA du PC » du manuel.
+
+## Nouveau v0.22.0 : installation entièrement automatique, logiciels expliqués
+
+- **Tout installer** enchaîne aussi WSL 2, Docker Desktop et ses images. Sans winget, Atlas télécharge les installateurs officiels (python.org, ollama.com, docker.com) et vérifie leur signature avant de les lancer.
+- Si Windows doit redémarrer, le bouton « Redémarrer maintenant » le fait (annulable une minute). Atlas se rouvre seul après et finit : il démarre Docker, attend qu'il réponde et télécharge les images.
+- La virtualisation coupée dans le BIOS est détectée : Atlas n'essaie pas WSL ni Docker pour rien et explique comment l'activer.
+- Restent à toi : la fenêtre d'autorisation de Windows et le contrat de Docker à son premier lancement.
+- Nouveau chapitre du manuel, **Logiciels installés avec Atlas** : 15 fiches (à quoi sert chaque logiciel, sa taille, ce qui manque sans lui, comment le retirer), dont 5 pour Docker (installation pas à pas, contrat et licence, images, pannes courantes, virtualisation). Un « i » sur chaque ligne de « Tout installer » ouvre la fiche du logiciel.
+- L'installeur installe Python même sans winget.
+- **Premier démarrage sans Ollama** : Atlas s'ouvre toujours. Si la case « Ollama et modèle » a été cochée dans l'installeur (et la taille acceptée), il installe Ollama, le démarre et télécharge l'IA conseillée tout seul. Sinon, ou si cela a échoué, un bandeau « Tout installer » le propose en un clic. Un Ollama installé mais arrêté se relance de la même façon.
+- Atlas note dans `logiciels_installes.json` ce qu'il a lui-même ajouté (Python, Ollama, WSL 2, Docker, modèles, images), pour une future désinstallation complète.
+
+## Nouveau v0.22.0 : activité en direct
+
+- La fenêtre noire qui s'ouvrait avec Atlas et restait vide appartenait à l'intelligence évolutive : elle n'apparaît plus.
+- À sa place, une fenêtre fait défiler ce que fait Atlas : modèles chargés ou retirés de la mémoire, mémoire du PC et de la carte graphique, questions, souvenirs, apprentissage, téléchargements et erreurs. La fermer n'arrête pas Atlas.
+- Même liste dans le menu **Activité en direct**, avec un réglage pour ne plus ouvrir la fenêtre au démarrage. `DEMARRER.bat /console` l'affiche aussi.
+- Le texte des conversations et des souvenirs n'y est jamais écrit, et les clés sont masquées. Les lignes sont gardées dans `activite.log`, 1 Mo au plus.
+
+## Nouveau v0.22.0 : corrections
+
+- « Tout installer » et « Réparer » revérifient le PC avant d'annoncer la fin : le bandeau « pas d'IA » ne reste plus affiché après une installation réussie.
+- Ollama peut s'arrêter juste après son installation. Atlas le relance jusqu'à trois fois et affiche la raison dans le journal.
+- Modèle partagé entre plusieurs PC : il pouvait disparaître un instant de la liste sous Windows. Le pont lit maintenant toute la demande avant de répondre.
+
+## Nouveau v0.21.2 : un seul Atlas à la fois
+
+- Relancer Atlas ramène la fenêtre déjà ouverte au premier plan, sans en ouvrir une deuxième.
+- Si l'ancien Atlas est bloqué ou sans fenêtre, Atlas propose de le fermer, puis s'ouvre. Même chose s'il tourne en mode console.
+- Si la fenêtre plante, son serveur s'arrête avec elle : plus d'Atlas oublié en arrière-plan.
+- Fermer la fenêtre pendant une mise à jour demande une confirmation.
+- Manuel, bulles « i » et guide d'installation à jour, avec une nouvelle fiche « Une seule fenêtre d'Atlas à la fois ».
+
+## Nouveau v0.21.1 : une mise à jour ne peut plus effacer Atlas
+
+- L'ancienne version est mise de côté au lieu d'être effacée. Si un fichier est occupé, rien ne change et Atlas continue de marcher.
+- Atlas demande de fermer ses autres fenêtres avant d'installer une mise à jour.
+- La raison d'un échec est écrite dans `atlas-bureau.log`.
+
+## Nouveau v0.21.0 : manuel intégré
+
+- Menu **Manuel** : 127 fiches écrites à l'avance, une ou plusieurs par écran. Chaque fiche dit à quoi sert le réglage, comment le régler, avec un exemple et, le plus souvent, une capture où il est entouré.
+- **Pose ta question** en français courant, même avec des fautes : « quelle est ton ip », « atlas rame ». La réponse est immédiate et aucun modèle ne tourne. Une question hors sujet renvoie vers le chat.
+- **Valeurs de ton PC** : l'adresse IP, le dossier de données, la version, le matériel ou le modèle choisi s'affichent en haut de la fiche concernée. Ils sont lus sur ce PC et ne sont envoyés nulle part.
+- **Ouvrir ce réglage** ouvre le bon écran et entoure le réglage. Rien n'est modifié.
+- **Lexique** de 59 mots, et un bouton « Manuel » en haut de chaque écran pour l'aide de cet écran.
+- Correction : dans « Vérifier & réparer », les lignes facultatives (dictée, OCR, matériel) s'affichaient écrasées.
+
+Code : `atlas/manual.py`, fiches modifiables dans `atlas/manuel/*.md`. Un test refuse un réglage sans fiche ou une fiche sans capture.
+Captures : `python outils/captures_manuel.py` les refait avec un PC et des données fictifs.
+
+## Nouveau v0.20.0 : bouton « Tout installer »
+
+- Dans « Vérifier & réparer » et à la première étape de « Premiers pas », **Tout installer** montre ce qui manque sur ce PC, avec la taille de chaque téléchargement. On coche, on appuie une seule fois, et les étapes s'enchaînent : modules, Ollama, ton IA locale, moteur d'entraînement PyTorch, veille web, intelligence évolutive, Docker et ses images. La dictée vocale et l'OCR sont proposés, non cochés.
+- L'IA installée est celle que conseille le guide : la plus forte qui tient dans la mémoire et la place libre du PC. Atlas attend la fin de son téléchargement avant de passer à la suite.
+- Une étape en échec n'arrête pas les autres. Le journal dit ce qui a marché, ce qui a échoué et ce qui reste à faire après le redémarrage de Docker.
+- Seules les fenêtres d'autorisation de Windows (Docker) restent à accepter.
+- Simulation : `python -m atlas.setup_auto tout` affiche le plan de ce PC ; `--simulation` déroule toutes les étapes sans rien télécharger ni modifier. La vérification Windows de GitHub le lance à chaque version sur un Windows neuf.
+
+## Nouveau v0.19.0 : charge du PC en direct
+
+- En bas du menu de gauche, quatre jauges : **CPU**, **GPU**, **RAM** et **VRAM**, rafraîchies toutes les 2 secondes. Une jauge passe à l'orange à partir de 90 %.
+- Sous Windows, Atlas lit les compteurs du Gestionnaire des tâches : cela marche avec les cartes AMD, NVIDIA et Intel. Sous Linux : AMD et NVIDIA.
+- Avec plusieurs cartes graphiques, la plus grosse est affichée ; passe la souris dessus pour voir les autres.
+- « — » veut dire que la valeur n'est pas mesurable sur cet appareil. Rien n'est mesuré quand la fenêtre est cachée.
+
+## Nouveau v0.18.0 : guide « Premiers pas »
+
+Une carte sur l'écran d'accueil et une entrée en haut du menu ouvrent un guide en cinq étapes :
+
+1. **Une IA sur ton PC** : moteur, IA conseillée pour ton matériel et taille du téléchargement.
+2. **Des IA gratuites en renfort** : un « Bonjour » à OVHcloud, sans compte. Les IA en ligne sont autorisées seulement si l'essai réussit.
+3. **Ton objectif** : ajouté à « Direction d'Atlas », sans toucher au reste de la page.
+4. **Son premier examen** : la note de départ.
+5. **Sa première leçon** : une séance du mode Professeur.
+
+Rien ne démarre sans un clic. Chaque étape peut être passée, et la carte peut être masquée. Les étapes déjà faites sont reconnues.
+Code : `atlas/guide.py` ; choix gardés dans `guide.json`, dans le dossier de données d'Atlas.
+
+## Nouveau v0.17.2 : mises à jour plus solides
+
+- Une mise à jour n'est plus annulée pour un petit défaut. Atlas garde la nouvelle version et affiche un avertissement qui dit quelle fonction est concernée.
+- Atlas revient toujours à l'ancienne version pour un problème grave : il ne démarre pas, l'accès n'est plus protégé, les conversations ne sont plus gardées, les prochaines mises à jour ne marcheraient plus, ou plus de 10 vérifications échouent.
+- Si une mise à jour est annulée, la raison s'affiche dans Atlas, et la même version est signalée quand elle est proposée de nouveau.
+- Le retour en arrière réessaie si un fichier est occupé, et remet aussi les dépendances de l'ancienne version.
+- Ces règles s'appliquent aux mises à jour faites **depuis** la 0.17.2.
+
+## Nouveau v0.17.1 : mise à jour réparée
+
+- La mise à jour 0.17.0 pouvait s'annuler toute seule : un test fermait un fichier trop tôt sous Windows. C'est corrigé.
+- Pendant une mise à jour, jusqu'à 3 tests en échec sont relancés une fois. S'ils échouent encore, Atlas revient à la version précédente, comme avant.
+- Les raccourcis Windows dont le chemin contient un accent sont lus correctement.
+
+## Nouveau v0.17.0 : Labo sécurité
+
+Menu « Labo sécurité » : contrôler ce qui est à toi, comprendre un fichier et s'entraîner au pentest.
+
+- **Mes appareils et mes sites** : ports connus ouverts sur ce PC ou sur un appareil de ton réseau ; certificat, en-têtes, cookies et fichiers visibles par
+  erreur sur ton site.
+- **Mon code** : recherche d'injections, de secrets écrits dans le code et d'autres erreurs connues (Python, JavaScript, PHP, C#, C/C++, Java).
+- **Comprendre un fichier** (rétro-ingénierie) : type, bibliothèques, fonctions, protections, autorisations Android, textes et premières instructions en
+  assembleur avec Docker (image `gcc:14`).
+- **Rapports** gardés sur ce PC, à télécharger, avec une explication de ton IA locale à la demande.
+- **10 défis** simulés, avec l'explication et la protection. Ton IA locale peut passer ceux à réponse courte ; ses erreurs deviennent des leçons.
+
+**Limites du code** (`atlas/labo/`) : un appareil est une seule adresse privée, déclarée avec ta confirmation. Un site doit contenir un fichier de preuve, relu
+avant chaque contrôle. Aucune plage d'adresses, aucune faille exploitée, aucun mot de passe essayé, aucun fichier analysé n'est lancé. Les secrets trouvés ne
+sont jamais affichés. Un résultat est un indice : il peut être faux, et l'absence d'alerte ne prouve rien. Contrôler le système d'autrui sans accord est illégal.
+
+## Nouveau v0.16.0 : entraînement réglable et examen
+
+**Examen** (menu « Examen ») : des questions jamais apprises, posées à chaque version de ton IA locale pour voir si elle progresse.
+
+- **Questions** : 8 questions de base, environ un exercice confirmé sur quatre du mode Professeur, et les tiennes. Elles sont exclues de tout entraînement.
+- **Avant et après** : deux versions sont comparées sur leurs questions communes, et Atlas dit si l'écart peut venir du hasard.
+- **Objectifs** : la page « Direction d'Atlas » affiche le résultat du dernier examen à côté de chaque objectif mesuré. C'est toi qui le passes en « Atteint ».
+- **Automatique** (coupé au départ) : un examen à chaque nouvelle version du modèle, dans tes horaires.
+
+**Entraînement** (menu « Atlas-MoE & évolution ») :
+
+- Étapes de 10 à 1 000, exemples de 32 à 2 000, progrès minimal de 0 à 20 %. Une machine connectée ou un groupe reste à 200 étapes et 256 exemples.
+- « Essayer quand même » met en service une version refusée jusqu'à la fermeture d'Atlas. Elle ne sert jamais de base à un nouvel entraînement.
+
+**Limites** (`atlas/exam.py`) : l'IA répond sans mémoire ni leçon, donc l'examen mesure le modèle seul. Nombres et code sont contrôlés par Atlas, mais
+une réponse rédigée est comparée par le modèle local lui-même : c'est une estimation. Sans Docker, les questions de code ne sont pas notées. Une
+question d'examen peut ressembler à une leçon. Rien ne part en ligne.
+
+## Nouveau v0.15.0 : mode Professeur
+
+Menu « Mode Professeur » : ton IA locale s'entraîne sur des exercices, et des IA en ligne gratuites la corrigent.
+
+- **Un exercice** : Atlas écrit une question sur un objectif de « Direction d'Atlas » ou un sujet choisi, y répond seul, puis interroge deux IA
+  de créateurs différents.
+- **Contrôle avant d'apprendre** : le code d'une IA est lancé dans le bac à sable avec les tests écrits par l'autre ; un calcul doit donner le
+  même nombre chez les deux, et Atlas le refait quand c'est possible ; pour une connaissance, les deux réponses doivent dire la même chose.
+- **À toi de trancher** : en cas de désaccord, de code raté ou d'une seule réponse, rien n'est appris avant ton choix.
+- **Leçons** : une correction confirmée que l'IA locale ne savait pas devient une leçon, relue avant une question proche. Elle ne sert à
+  l'entraînement que si l'hébergeur le permet.
+- **Réglages** : marche ou arrêt, sujets, horaires, exercices par séance et par jour. Progrès affichés par sujet.
+
+**Limites du code** (`atlas/teacher.py`) : coupé au départ, IA en ligne à autoriser d'abord, quotas gratuits respectés, coupé en mode strict. Seuls
+partent la question et, pour le code, le code proposé et le journal de ses tests : ni souvenir, ni note, ni conversation. Le thème d'un objectif peut
+se deviner dans la question. Sans Docker, il n'y a pas d'exercice de code. Deux IA peuvent se tromper ensemble, et le comparateur est ton modèle local.
+
+## Nouveau v0.14.0 : explorateur web autonome
+
+Menu « Explorateur web » : l'IA locale choisit ses recherches d'après « Direction d'Atlas », lit des pages, suit quelques liens et prend des notes.
+
+- **Une exploration** : un sujet, jusqu'à 3 recherches, une note par page utile avec son adresse, puis une synthèse des accords et désaccords.
+- **Tes règles** : tout le web public ou ta liste, sites interdits, horaires, pages par jour, accord avant chaque départ ou départ seul.
+- **Journal** : recherches, pages lues ou refusées avec la raison, points retenus. Un bouton Stop arrête tout.
+- **Priorité au chat** : si tu écris à Atlas, l'explorateur rend le moteur puis reprend.
+- **Entraînement** : seules les notes de pages déclarées sous licence libre (CC BY, CC BY-SA, domaine public) sont cochées par défaut.
+
+**Limites du code** (`atlas/explorer.py`) : lecture seule en HTTPS, aucun compte, formulaire ou fichier lancé ; réseau local bloqué à chaque
+redirection ; `robots.txt` et la balise « noai » respectés ; le contenu d'une page ne choisit ni les recherches ni les règles, et n'a accès à aucun
+souvenir. Le risque de page trompeuse baisse sans disparaître : une note peut contenir une erreur. Les recherches partent vers un moteur public,
+donc n'écris rien de confidentiel dans tes objectifs. L'explorateur est coupé au départ et ne travaille que si Atlas est ouvert.
+
+## Nouveau v0.13.0 : page « Direction d'Atlas »
+
+Menu « Direction d'Atlas » : tu écris ce que ton IA locale doit devenir.
+
+- **Mission, objectifs, règles** (« Toujours » ou « Jamais », suspendues d'un clic), **caractère** et **autonomie** (création de skills).
+- **Où elle agit** : réponses de l'IA locale, Studio avec un modèle local, skills écrits par Atlas. Dans « Entraîner avec ma mémoire »,
+  elle devient des exemples, et les leçons proches de tes objectifs passent en premier.
+- **Essayer** : la même question est posée à l'IA locale sans puis avec ta direction, même avant l'enregistrement.
+- **Historique** : 100 versions gardées, avec retour arrière.
+- **Vie privée** : la direction ne part vers une IA en ligne que si tu coches la case prévue.
+
+Un modèle peut oublier une règle, surtout un petit : ce sont des consignes, pas une garantie. Les protections d'Atlas (secrets, bac à sable,
+températures, sauvegardes) sont dans le code et ne changent pas. La progression des objectifs se règle à la main pour l'instant.
+Le style personnalisé passe de 1 500 à 6 000 caractères. Code : `atlas/direction.py`.
+
+## Nouveau v0.12.0 : 31 hébergeurs gratuits et boutons « i »
+
+**Plus d'hébergeurs.** 26 modules s'ajoutent dans `atlas/connexions/autres.py`. 20 portent l'étiquette « Non vérifié » :
+leur exploitant n'a pas pu être identifié. Ils sont coupés au départ, et le routeur ne les utilise que si tu cliques sur « Activer ».
+N'y envoie rien de confidentiel. Pour certains hébergeurs, Atlas relit chaque jour la liste publique et n'ajoute que les IA affichées gratuites.
+
+**Boutons « i ».** Dans « IA en ligne », ils expliquent en mots simples à quoi sert chaque réglage, chaque hébergeur et chaque IA.
+
+**Correction.** Les limites de Groq passent à 10 demandes par minute et 100 par jour et par IA (relevés tiers de décembre 2026).
+
+| Hébergeur | Clé | IA (exemples) | Limite gratuite annoncée |
+|---|---|---|---|
+| Cohere (Canada) | gratuite | Command A+, Command A, Command A Reasoning | 1 000 demandes par mois |
+| SambaNova (États-Unis) | gratuite | GPT-OSS 120B, Gemma 4 31B | 20 demandes par jour et par IA |
+| FreeInference (Harvard) (États-Unis) | gratuite | GLM 5.3 Flash, DeepSeek V4 Flash, Qwen3.6 35B | Quota quotidien variable |
+| Munito AI (France) | gratuite | DeepSeek V4.1 Flash 1017, GLM 5.3 Flash, DeepSeek V4 Flash | Environ 2 millions de tokens par jour et par IA |
+| Kilo (États-Unis) | non | Nemotron 3 Ultra 550B A55B, Nemotron 3.5 Super Vl, Choix automatique | 200 demandes par heure, toutes IA confondues |
+| AI Horde (Bénévoles du monde entier) | non | Qwen4 35B A3B, Qwen3.8 Flash Next | File d'attente, réponses courtes |
+| GrexLabs (Inde) | non | DeepSeek V4, Kimi K4, Nemotron 3 Ultra 550B A55B | 100 demandes par jour |
+| BlockRun (Inconnu) | non | Nemotron 3 Ultra 550B, Nemotron 3 Super 120B, Inkling 2 Small | 100 demandes par heure |
+| LLM7 (Royaume-Uni) | non | Gemma 4 31B, GPT-OSS 20B | Limites non publiées |
+| Vaaya (Inde) | gratuite | DeepSeek V4 Flash, GPT-OSS 120B, Gemma 4 26B A4B | 200 000 tokens par jour |
+| CLōD (Canada) | gratuite | Gemma 4 31B, Qwen3p5 9B | 50 demandes par jour |
+| Runcrate (États-Unis) | gratuite | DeepSeek V4.1 Flash, GLM 5.3, GLM 5.3 Flash | Quota hebdomadaire non publié |
+| Gonka Broker (États-Unis) | gratuite | DeepSeek V4 Flash 0731, GLM 5.3 Flash, MiniMax M2.7 | Environ 1 million de tokens par mois |
+| Kitani (États-Unis) | gratuite | Qwen4 35B A3B | 200 demandes par jour |
+| OrcaRouter (Inconnu) | gratuite | DeepSeek V4.1 Flash 1214, GLM 5.3 Flash | 50 demandes par jour |
+| Merkium (Pays-Bas) | gratuite | Pluto 1.2 Pro, Ganymede 1.1, Pluto 1.2 Flash | 30 demandes par minute |
+| OpenTyphoon (Thaïlande) | gratuite | Typhoon V2.5 30B A3B Instruct | 200 demandes par minute |
+| Token Harbor (Inconnu) | gratuite | DeepSeek V4.1 Flash, MiMo V2.6 Flash | Quota sur 7 jours, montant non publié |
+| LLMTR (Turquie) | gratuite | Nemotron 3.5 Super Vl, Qwen3.8 27B, Inkling 2 Mini | Quota quotidien non publié |
+| BazaarLink (Taïwan) | gratuite | DeepSeek Flash, Qwen3.7 Flash, Nemotron 3.5 Lightning | Jusqu'à 60 demandes par jour |
+| OriginCoder (Inconnu) | gratuite | DeepSeek V4.1 Flash | Limites non publiées |
+| cheapllm.shop (France) | gratuite | Qwen4 35B A3B | Sans limite horaire annoncée |
+| Zro (Inconnu) | gratuite | DeepSeek V4.1 Flash | Quota quotidien non publié |
+| Plugsky (Inconnu) | gratuite | Plugsky Micro | Une vingtaine de demandes toutes les 5 heures |
+| UnoRouter (Allemagne) | gratuite | liste lue en direct | Environ 1 demande par minute et par IA |
+| Requesty (Royaume-Uni) | gratuite | liste lue en direct | 200 demandes par jour |
+
+Ces offres viennent de pages publiques et de relevés tiers. Aucune n'a été essayée avec une vraie demande, et elles peuvent changer ou
+disparaître : utilise « Tester la connexion ». Les hébergeurs écartés et la raison sont listés en tête de `autres.py`.
+
+## Nouveau v0.11.0 : routeur interne vers des IA en ligne gratuites
+
+Atlas reste local par défaut. L'écran « IA en ligne » permet d'utiliser des IA plus puissantes sans payer : Atlas se connecte
+directement à chaque fournisseur, sans intermédiaire.
+
+**Mise en route** : IA en ligne → « Autoriser les IA en ligne », puis « Routeur Atlas » dans le menu Modèle du chat.
+OVHcloud fonctionne sans compte. Les autres demandent une clé gratuite. Atlas revient au modèle local à chaque démarrage.
+
+| Module (`atlas/connexions/`) | IA | Limite gratuite suivie par Atlas |
+|---|---|---|
+| OVHcloud, sans clé | DeepSeek V4.1 Flash, Qwen3.5 397B, Qwen3.8 27B, GPT-OSS | 2 demandes par minute et par IA |
+| Groq | GPT-OSS 120B et 20B, Qwen3.8 27B | 100 demandes par jour et par IA (relevés tiers) |
+| Cloudflare | GPT-OSS 120B et 20B | 10 000 neurones par jour |
+| NVIDIA | DeepSeek V4 Pro, Nemotron 3 Super, GPT-OSS 120B | environ 40 demandes par minute (relevés tiers), essai seulement |
+| Z.ai | GLM 4.7 Flash, GLM 4.5 Flash | une demande à la fois |
+
+**Le routeur** (`atlas/online.py`) reconnaît le type de demande (code, raisonnement, question rapide, autre), choisit l'IA la mieux
+placée selon les quotas restants, passe à la suivante en cas de refus ou de panne, puis termine sur le modèle local.
+L'ordre de préférence est un choix d'Atlas, pas une mesure. Choisir une IA précise dans le menu désactive la bascule.
+
+**Gratuit** : aucun modèle payant n'est inscrit, OVHcloud est appelé sans clé et Atlas compte les quotas avant l'envoi. Il ne peut
+pas savoir si tu ajoutes une carte ou une offre payante chez un fournisseur : ne le fais pas. Les offres peuvent changer.
+
+**Ce qui part en ligne** : ta demande, les échanges déjà faits en ligne dans la même conversation, les pages web trouvées
+pour y répondre et, après confirmation, les fichiers joints. Dans le Studio : le cahier des charges, le code et les journaux.
+**Ce qui ne part pas** : souvenirs, notes, instructions et fichiers de projet, skills, style personnalisé, connecteurs, images
+et échanges avec le modèle local. Les tâches de fond d'Atlas n'ont pas l'autorisation d'envoyer. Si un texte ressemble à un
+mot de passe, une clé, une carte ou un IBAN, le routeur répond en local ; ce filtre n'est pas infaillible.
+
+**Leçons** : chaque réponse en ligne est gardée avec son origine et retrouvée par la mémoire locale. Un projet du Studio n'est gardé
+que si ses tests passent. Pour l'instant, seules les réponses de Cloudflare peuvent servir à « Entraîner avec ma mémoire » :
+pour les autres fournisseurs, l'autorisation n'est pas établie (`trainable` dans leur module).
+
+## Nouveau v0.10.1 : tableaux lisibles dans le chat et les panneaux
+
+Les tableaux ne coupent plus les codes au milieu (`#C0C0C0` restait sur deux lignes) : chaque colonne
+garde la largeur de son contenu, les nombres, codes et en-têtes courts (« 10-20% ») restent sur une ligne,
+et un tableau trop large défile horizontalement avec sa première colonne fixe. Un code couleur
+hexadécimal (`#F5B027`) affiche une pastille de sa couleur. La même règle s'applique aux tableaux des
+panneaux Évolution, ACEE, DNGE, ANRE et Guardian, au code en ligne et aux cartes.
+
+## Nouveau v0.10.0 : entraîner le modèle avec ta mémoire
+
+Jusqu'ici, la mémoire locale ne modifiait pas le modèle : Atlas relisait tes souvenirs et tes notes et les
+ajoutait à chaque question (c'est toujours le cas). Seules les « corrections approuvées » pouvaient
+réentraîner les poids. La v0.10.0 ajoute un vrai réentraînement (adaptation LoRA) à partir de la mémoire.
+
+- **Cerveau Atlas → Entraîner avec ma mémoire** : Atlas transforme tes souvenirs personnels, tes notes et
+  tes documents en exercices question/réponse (module `atlas/memory_training.py`). Les extraits web et les
+  expériences de projets sont décochés par défaut, car non vérifiés. Tu peux décocher une source entière ou
+  un souvenir/une note précise. Tout ce qui ressemble à un secret (mot de passe, clé, carte, IBAN) est écarté
+  automatiquement ; le coffre-fort n'est jamais lu. Il faut au moins 20 exercices d'entraînement et 5 de
+  validation, 256 + 64 au maximum.
+- **Choix automatique de la machine**, dans cet ordre :
+  1. la carte graphique de ce PC si elle est compatible (NVIDIA CUDA, AMD ROCm) ;
+  2. une **machine connectée** qui accepte d'entraîner : un PC Linux avec une RX 6800 XT (ROCm), un PC
+     NVIDIA, etc. Sur cette machine, lance `NOEUD_ATLAS.bat` et réponds « o » à la question
+     d'entraînement (ou `python -m atlas.worker --interactive --allow-training`). Elle doit avoir les
+     **mêmes poids préparés** que ton PC (`PREPARER_NEURONAL.bat`, même variante). Le PC maître envoie
+     seulement les exercices, par le canal chiffré à empreinte vérifiée ; la machine connectée n'exécute
+     aucun code reçu, renvoie l'adaptateur et efface sa copie. Ton PC refait l'évaluation avant d'activer
+     (module `atlas/train_node.py`) ;
+  3. **plusieurs machines ensemble** : si le coordinateur réparti (`ATLAS_CLUSTER_AUTO.bat`) tourne, Atlas
+     lui demande un cycle LoRA réparti avec ta mémoire ;
+  4. sinon **le processeur** de ce PC : lent (compter environ une heure pour le modèle mini 1,7B sur
+     8 cœurs, davantage pour le modèle léger 4B), sans carte compatible. Modèles mini et léger uniquement,
+     16 Go de RAM au minimum (32 Go pour le léger).
+- Boutons **Préparer les poids « mini »** (téléchargement d'environ 4 Go depuis Hugging Face, après accord)
+  et **Installer les modules d'entraînement** (PyTorch, Transformers, PEFT, y compris en version processeur).
+- Garde-fous inchangés : entraînement seulement sur secteur, gain d'au moins 2 % sur la validation et aucune
+  régression sur les 8 tests courts, sinon l'ancienne version reste active.
+- Une version entraînée sans carte compatible répond sur le processeur quand tu la choisis dans la liste
+  des modèles (plus lent). Le mode Automatique continue d'utiliser le modèle Ollama rapide.
+- Les téléphones ne participent pas à l'entraînement (trop peu de mémoire et de calcul).
+
+
+## Nouveau v0.9.9 : cartes graphiques AMD
+
+- **Diagnostics & modèles → Carte graphique** : choix de la carte utilisée par le moteur d'IA
+  (Automatique, une carte précise vue par Ollama, ou Processeur seul), du moteur pour les cartes AMD
+  (Automatique, Vulkan ou ROCm) et d'une option « Économiser la mémoire de la carte » (attention optimisée
+  et contexte en 8 bits). « Appliquer » redémarre le moteur Ollama d'Atlas avec les bonnes variables
+  (`GGML_VK_VISIBLE_DEVICES`, `HIP_VISIBLE_DEVICES`, `OLLAMA_VULKAN`, `OLLAMA_FLASH_ATTENTION`,
+  `OLLAMA_KV_CACHE_TYPE`). Choix enregistré dans `gpu.json` du dossier de données.
+- **Indicateur réel** : Atlas lit les cartes annoncées par Ollama dans son journal et la répartition du
+  modèle chargé (`/api/ps`) : « 100 % GPU », ou « 40 % GPU / 60 % processeur (modèle trop gros) ».
+- **Conseils par carte** : RX 6000 sous Windows → Vulkan (le ROCm d'Ollama pour Windows ne gère que les
+  RX 7000) ; RX 7000 → ROCm ; Linux → ROCm dès la RX 6800.
+- **Entraînement neuronal sur AMD prêt** : avec une RX 7000 / 9000 sous Windows, Diagnostic installe PyTorch
+  ROCm pour Windows d'AMD (Python 3.12 et pilote Adrenalin 26.2.2 ou plus récent) ; sous Linux, PyTorch ROCm
+  dès la RX 6800 (RX 6700 / 6600 avec `HSA_OVERRIDE_GFX_VERSION=10.3.0`, posé automatiquement). Sur AMD,
+  le LoRA se fait en 16 bits si bitsandbytes n'est pas disponible (profils de VRAM plus élevés).
+  RX 6800 XT sous Windows : discussion sur la carte (Vulkan), entraînement sur le processeur, avec
+  l'explication affichée.
+
+## Nouveau v0.9.8 : raccourcis avec l'icône Atlas
+
+- Au démarrage sous Windows, Atlas répare ses anciens raccourcis du Bureau et du menu Démarrer :
+  celui qui lançait `DEMARRER.bat` avec une icône générique lance désormais `Atlas-IA.exe`, avec le
+  logo « A. ». Seuls les raccourcis qui visent le dossier d'Atlas sont modifiés (module `atlas/raccourcis.py`).
+
+## Nouveau v0.9.7 : connecteurs MCP (lot 8 sur 8)
+
+- Menu **Connecteurs** : branche à Atlas des outils au standard **MCP** (Model Context Protocol), le même
+  que Claude. Ajout en un clic des connecteurs officiels (fichiers de Documents/Atlas, lecture de pages
+  web, Git, graphe de connaissances, heure) ou de n'importe quel serveur MCP local (commande, arguments,
+  variables d'environnement). Bouton **Tester** : Atlas démarre le serveur et liste ses outils.
+- Dans le chat, le modèle peut appeler ces outils. Par défaut, une **carte d'accord** s'affiche :
+  « Autoriser une fois », « Toujours autoriser cet outil » ou « Refuser ». Chaque outil a sa règle
+  (Demander, Toujours autoriser, Désactivé). Les outils utilisés s'affichent sous la réponse.
+- Avec un modèle qui ne sait pas utiliser d'outils, Atlas répond sans connecteur et le signale.
+  Modèles conseillés : Qwen3 et les modèles Atlas. Node.js (npx) ou uv (uvx) sont nécessaires pour les
+  connecteurs officiels.
+
+## Nouveau v0.9.6 : analyse de données et recherche approfondie (lot 7 sur 8)
+
+- **Tableaux joints (CSV, TSV, Excel)** : Atlas calcule lui-même un **résumé exact** de chaque colonne
+  (nombre de valeurs, somme, moyenne, médiane, min, max, valeurs les plus fréquentes) et le donne au
+  modèle avant les données : fini les additions fausses. Nombres français (« 1 234,5 », « 12 € ») compris.
+- **Graphiques** : Atlas dessine des graphiques en barres, en courbes et en camembert directement dans
+  la réponse (bloc `chart`), avec infobulles, « Données » et « Télécharger (SVG) ».
+- **Recherche approfondie** (menu Internet → Approfondie) : 3 à 5 recherches complémentaires, jusqu'à
+  12 pages lues sans doublon, puis un **rapport structuré** avec un résumé, des sections, les désaccords
+  entre sources et les références [S1]…[Sn].
+
+## Nouveau v0.9.5 : la voix (lot 6 sur 8)
+
+- **Dicter** : bouton micro à côté du trombone. Parle, reclique : le texte s'écrit dans la zone de message.
+  La reconnaissance se fait **sur ce PC** (Whisper via faster-whisper) ; l'audio n'est pas gardé.
+  À installer une fois dans « Vérifier & réparer » (environ 100 Mo, puis le modèle Whisper, environ
+  470 Mo, au premier usage). 5 minutes maximum par dictée.
+- **Lire à voix haute** : bouton « Lire » sous chaque réponse, avec les voix françaises de Windows
+  (code et formules sont résumés). Une question dictée est **lue automatiquement** à la réponse.
+- « Vérifier & réparer » propose aussi d'installer l'**OCR** (texte des images) en option.
+
+## Nouveau v0.9.4 : Atlas voit les images (lot 5 sur 8)
+
+- Joins une **photo, une capture d'écran ou un document photographié** : l'image est montrée au modèle
+  s'il sait voir. Si le modèle choisi ne voit pas, Atlas prend tout seul un modèle **Vision** installé
+  et le signale sous la réponse.
+- Nouveaux modèles **Vision** dans le Catalogue IA locales : qwen2.5vl:3b (3,2 Go), gemma3:4b (3,3 Go),
+  qwen2.5vl:7b (6 Go). Ils ne sont jamais choisis d'office pour le texte.
+- **OCR local optionnel** : si le module `rapidocr_onnxruntime` est installé, le texte lu dans l'image est
+  aussi donné au modèle (utile avec un modèle qui ne voit pas).
+
+## Nouveau v0.9.3 : mode réflexion (lot 4 sur 8)
+
+- Case **Réflexion** sous le message : le modèle réfléchit avant de répondre (meilleur pour les maths,
+  la logique, le code difficile, mais plus lent). La réflexion s'affiche **en direct**, puis **repliée**
+  au-dessus de la réponse, comme dans Claude. Le choix est gardé d'une session à l'autre.
+- Modèles compatibles : Qwen3 et les modèles Atlas, DeepSeek-R1 et les autres modèles « thinking »
+  d'Ollama. Avec un modèle qui ne sait pas réfléchir, Atlas répond directement et le signale.
+
+## Nouveau v0.9.2 : mémoire personnelle et styles de réponse (lot 3 sur 8)
+
+- **Mémoire personnelle** (menu « Mémoire personnelle ») : Atlas retient tes préférences et ton contexte
+  d'une conversation à l'autre, hors projets aussi. Tu peux lire, modifier, oublier un souvenir ou tout
+  effacer, et désactiver la mémoire ou seulement l'apprentissage automatique.
+- Écris « **Retiens que** je travaille sous Windows » dans le chat : le souvenir est ajouté tout de suite.
+  Atlas apprend aussi seul tous les 4 messages, quand le moteur est libre (bouton « Apprendre maintenant »).
+- Mots de passe, clés d'API, numéros de carte et IBAN sont refusés.
+- **Styles de réponse** (menu « Style » sous le message) : Normal, Concis, Détaillé, Pédagogue, Formel, ou
+  un **style personnalisé** écrit par toi.
+
+## Nouveau v0.9.1 : artefacts, comme dans Claude (lot 2 sur 8)
+
+- Quand Atlas écrit une **page HTML** (mini-jeu, démo, page web), un **dessin SVG** ou un **schéma
+  Mermaid** (organigramme, séquence, Gantt, carte mentale…), un **panneau d'aperçu** s'ouvre à droite
+  du chat et l'affiche en direct. Bouton « Aperçu » sur chaque bloc concerné, y compris `fichier:page.html`.
+- Le panneau propose **Aperçu / Code**, les **versions** successives de la conversation, Copier,
+  Télécharger, Relancer et Agrandir.
+- **Isolé** : l'aperçu tourne dans un cadre « sandbox » sans accès à Atlas, à ton jeton, à tes fichiers
+  ni à l'API locale ; le code ne peut faire aucune requête réseau (fetch/XHR bloqués). Les bibliothèques
+  https (CDN) restent permises pour les pages qui en chargent. Mermaid 11 (licence MIT) est livré avec Atlas.
+
+## Nouveau v0.9.0 : le chat comme dans Claude (lot 1 sur 8)
+
+- **Arrêter** : pendant une réponse, le bouton Envoyer devient « Arrêter » (ou touche Échap). Le début
+  déjà écrit est gardé dans la conversation.
+- **La réponse s'affiche pendant qu'elle s'écrit** (modèles Ollama), au lieu d'attendre la fin.
+- **Modifier** une de tes questions (survol du message) : la suite de la conversation est remplacée par
+  une nouvelle réponse. **Régénérer** la dernière réponse. Les pièces jointes ne sont pas renvoyées.
+- **Vrai Markdown** : titres, listes numérotées et imbriquées, cases à cocher, tableaux, citations,
+  liens, italique, barré, séparateurs, et **formules mathématiques** ($…$, $$…$$, \(…\), \[…\])
+  affichées par KaTeX 0.16 (licence MIT), livré avec Atlas sans CDN. Le HTML du modèle n'est toujours
+  jamais interprété.
+- **Recherche dans toutes les conversations** depuis la barre latérale (titres et messages) ; un clic
+  ouvre la conversation sur le message trouvé.
+
+## Correctif v0.8.11
+
+- Windows en français : la reprise de l'ancien moteur plantait (erreur 500 à l'installation du modèle). Corrigé.
+
+## Nouveau v0.8.10 : l'IA locale démarre à coup sûr
+
+- Si un ancien moteur Ollama d'Atlas est resté ouvert (après une mise à jour ou une fermeture brutale), Atlas l'arrête et relance le sien au lieu d'afficher « aucune IA locale ».
+- Sous Windows, le moteur se ferme maintenant avec Atlas.
+- Installer un modèle relance le moteur si besoin. Le diagnostic propose « Réparer » quand le moteur n'est pas démarré.
+- Les cartes graphiques AMD et Intel comptent pour choisir la taille du modèle.
+
+## Nouveau v0.8.9 : icônes personnalisées
+
+- Nouvelle icône de l'application, le monogramme « A. » vert menthe : raccourci du Bureau, barre des
+  tâches, fenêtre Atlas-IA.exe, installeur et onglet du navigateur (`/favicon.svg`).
+- L'interface utilise des icônes SVG (jeu Lucide, licence ISC) à la place des caractères texte :
+  chaque entrée du menu a désormais sa propre icône (Rig GPU et Cluster intelligent, Skills et
+  Vérifier & réparer ne partagent plus le même symbole).
+
+## Nouveau v0.8.8 : Projets, comme dans Claude
+
+- Section **Projets** en haut de la barre latérale (📌 épinglés d'abord, ⇪ import, ＋ nouveau).
+- Chaque projet a : description, **instructions** ajoutées à toutes ses conversations,
+  **connaissances** (fichiers dont les passages utiles sont donnés au modèle), **mémoire** (résumé
+  des décisions mis à jour par Atlas après quelques échanges, modifiable), **réglages par défaut**
+  (modèle, mode, Internet, agent) et son **dossier** `Documents/Atlas/<projet>` pour les fichiers créés.
+- Menu « Projet » en haut de chaque conversation pour la ranger ou la sortir d'un projet.
+- Recherche dans les conversations d'un projet, export/import `.atlas-projet.zip`, archivage,
+  suppression avec sauvegarde automatique (`_backups/projets`), conversations gardées si on le souhaite.
+
+## Nouveau v0.8.7 : veille web sans dépendre de DuckDuckGo
+
+- Si DuckDuckGo n'a pas répondu, Atlas essaie Bing, Mojeek, Yahoo, puis le choix automatique de ddgs.
+- Si aucun moteur ne répond ou ne trouve rien, la veille **explore directement le site** : sitemap
+  (annoncé dans robots.txt, dont les interdictions sont respectées) ou liens de la page d'accueil,
+  classés selon le thème.
+- « Vérifier & réparer » interroge Ollama directement pour les modèles Atlas installés, réessaie
+  pendant le démarrage du moteur et liste les modèles trouvés au lieu d'annoncer « aucun modèle ».
+
+## Nouveau v0.8.6 : code complet, exécution et tests depuis le chat
+
+- **Réponses longues complètes** : la réflexion cachée de Qwen3 est désactivée pour les modèles
+  Atlas, la génération arrive en flux (plus de coupure à 10 minutes) et, si la limite de longueur
+  est atteinte, Atlas demande la suite automatiquement (jusqu'à 4 fois), sinon il le signale.
+- **▶ Exécuter** sur chaque bloc de code de 18 langages : le programme tourne dans le bac à sable
+  Docker (sans réseau, fichiers en lecture seule, utilisateur sans droits) et sa sortie s'affiche.
+- **🧪 Studio** : envoie le code et la demande au Studio autonome (tests écrits d'abord, exécution,
+  corrections). Projets jusqu'à 20 fichiers, contexte 16k si la RAM le permet.
+- **Vérifier & réparer** contrôle Docker et télécharge les images Python/JavaScript.
+
+## Nouveau v0.8.5 : fichiers dans le chat, IA plus libre, ACEE grandit
+
+- **📎 Joindre des fichiers** (25 Mo, 10 par message) : texte et code, PDF, Word, Excel, PowerPoint,
+  OpenDocument, RTF, HTML/XML, ZIP (liste), images (métadonnées seulement : pas de vision ni d'OCR).
+- **Créer et modifier des fichiers** : Atlas répond avec un bloc `fichier:nom.ext` ; « Télécharger »
+  fabrique le vrai .docx, .xlsx (feuilles, nombres, formules) ou .pptx, ou le fichier texte/code.
+  « Enregistrer dans Mes fichiers » écrit dans `Documents/Atlas` ; une version remplacée est copiée
+  dans `.versions/`. 🗂 « Mes fichiers » rejoint un fichier pour le relire ou le modifier.
+- **Assistant plus libre** : consignes moins restrictives (pas de refus ni de morale inutiles).
+- **ACEE** : quatre nouveaux domaines à valider sur jeux scellés : pourcentages, équations du
+  premier degré, tri, comptage de lettres.
+
+## Nouveau v0.8.4 : installation automatique et autodiagnostic
+
+L'installeur propose trois cases (cochées par défaut) : **moteur neuronal PyTorch adapté au PC**
+(CPU sans GPU NVIDIA, CUDA avec), **intelligence évolutive activée**, **Ollama et modèle Atlas
+recommandé** (taille demandée une seule fois avant téléchargement). Les modules Word, Excel,
+PowerPoint et images sont installés d'office. À chaque démarrage, **Vérifier & réparer** contrôle
+les composants ; modules et PyTorch manquants sont réparés automatiquement, le reste en un clic.
+La veille web accepte les adresses complètes, 100 thèmes et 500 domaines, jusqu’à 100 pages par
+cycle (5000 sources gardées sur le PC), propose « Tester la recherche » et garde l’historique. Voir GUIDE_INSTALLATION.md.
+
+## Nouveau v0.8.3 : vrai logiciel de bureau
+
+`Atlas-IA.exe` ouvre Atlas dans sa propre fenêtre (Tauri + WebView2 de Windows), avec son icône,
+sans navigateur ni fenêtre noire. Fermer la fenêtre arrête Atlas. Les mises à jour sont proposées
+dans une boîte de dialogue Windows. `DEMARRER.bat /console` garde l'ancien mode.
+
+## Nouveau v0.8.1 : installeur Windows et mises à jour automatiques
+
+**Voir GUIDE_INSTALLATION.md.** `Atlas-IA-Setup.exe` installe Atlas sans droits administrateur,
+avec raccourcis et désinstalleur (choix de garder ses données). À chaque démarrage, Atlas propose
+la nouvelle version publiée sur GitHub : empreinte SHA-256 vérifiée, sauvegarde dans `_backups/`,
+tests puis retour arrière automatique en cas d'échec. Mise à jour manuelle : `METTRE_A_JOUR.bat`.
+
+## Nouveau v0.8-exp : intelligence évolutive (ACEE, DNGE, ANRE, Guardian)
+
+**Commence par GUIDE_V08.md.** Un bouton « Activer l'intelligence évolutive ATLAS » démarre, en
+arrière-plan et sous la surveillance d'un processus Guardian indépendant, un noyau cognitif qui
+raisonne sans LLM (ACEE, langue interne ACL), une usine de réseaux neuronaux qui crée, agrandit et
+élague ses réseaux (DNGE, langage ADL) et un laboratoire qui invente et compare des architectures
+(ANRE). Quatre nouveaux onglets, un rapport quotidien, un mode d'indépendance stricte vérifié
+techniquement. Le mode classique reste inchangé. Version expérimentale : voir la section « Ce qui
+est opérationnel » du guide.
+
+## Nouveau v0.7 : skills, agents, langages et évolution autonome
+
+**Commence par GUIDE_V07.md.**
+
+Nouvel onglet **Skills & agents** : pack Atlas de 12 agents et 6 skills, création et
+modification manuelles, import en masse depuis GitHub des dépôts sous licence libre
+(texte Markdown uniquement, aucun script exécuté). Voir **GUIDE_SKILLS.md**.
+Atlas choisit automatiquement l'agent et les skills utiles à chaque message, et propose des skills selon le dossier de projet.
+Le Studio teste maintenant 18 langages et peut installer des bibliothèques Python et JavaScript
+à la demande. Voir **GUIDE_LANGAGES.md**.
+Atlas crée et améliore aussi ses propres skills, avec tests, versions et retour arrière
+(niveaux Proposer, Semi-auto, Auto).
+
+## Nouveau v0.6 : catalogue IA, rig et Android expérimental
+
+**Commence par GUIDE_V06.md.** Installe et démarre sur un seul PC ; sélection
+automatique d’un généraliste et d’un spécialiste du code avec téléchargement
+local après confirmation, prise en compte du disque et de la VRAM multi-GPU
+du PC. Superviseur multi-GPU expérimental (ATLAS_RIG.bat), serveur GGUF local
+optionnel (ATLAS_GGUF_LOCAL.bat), prototype indépendant depuis corpus local
+(ENTRAINER_ATLAS_NATIF.bat) et lanceur éco Android Termux (GUIDE_ANDROID.md).
+Aucun rig obligatoire. Aucun poids neuronal ni APK inclus. Pour partager un même GGUF avec des téléphones (RPC + SSH expérimental, non validé), voir GUIDE_CERVEAU_PARTAGE.md.
+
+## Nouveau v0.5 : cluster adaptatif, apprentissage programmé et stockage externe
+
+**Commence par GUIDE_V05.md**, puis TECHNOLOGIES.md (étude des principaux projets
+GitHub et modèles). Cluster intelligent et Disques & NAS sont ajoutés à l'interface.
+ATLAS_CLUSTER_AUTO.bat : reconstruction automatique entre requêtes, scheduling LoRA
+sur corrections validées, découpage par mémoire libre. Budgets CPU/GPU/RAM/VRAM
+et disque configurables, INT4 et streaming disque expérimentaux pour l'inférence,
+PC experts MoE dédiés, lot de demandes parallèles, Qwen3-235B optionnel et connecteur
+de modèles externes HTTP strictement loopback.
+
+Utilise un petit modèle d'abord. Tests neuronaux non exécutés ici, les scripts Windows
+les lancent sur le poste cible. Voir VALIDATION.txt pour la différence entre les tests
+réussis et les fonctions expérimentales. Les modèles et fichiers du NAS ne sont jamais
+déplacés silencieusement. La base active reste locale ; les notes, snapshots et
+adaptateurs validés peuvent s'archiver sur le volume sélectionné.
+
+## v0.4 : modèle neuronal réparti sur plusieurs PC
+
+**Lis GUIDE_DISTRIBUE.md**. Le nouveau moteur expérimental répartit les couches réelles d'un **même** Qwen3 (dense ou MoE) en fonction de la RAM/VRAM libre des machines inscrites. Il ne duplique pas le modèle en mémoire sur chaque PC. Les poids sont chargés par plages via Safetensors, les activations circulent par TLS et les gradients reviennent lors de l'entraînement LoRA. Le coordinateur peut exposer le modèle partagé dans le chat Atlas par un pont local. Le moteur v0.3/Ollama reste indépendant et utilisable normalement.
+
+- Nouvelle installation séparée : INSTALLER_DISTRIBUE.bat sur les PC participants et le coordinateur.
+- Déploiement : ATLAS_DISTRIBUE.bat et NOEUD_MODELE.bat.
+- Modèles en BF16/FP32 (pas encore les poids quantifiés GGUF Ollama).
+- Test TLS d'un réseau miniature vérifié ; les vrais tests Qwen3, CUDA et LAN/VPN sont à exécuter sur tes machines. L'installation distribuée exécute deux tests Qwen3 miniatures avant de proposer le grand modèle.
+- Contexte maximal 1 024 tokens, génération séquentielle sans KV cache, adaptation distribuée manuelle, pas de répartition à chaud ni de promesse de vitesse linéaire.
+
+La v0.4 conserve les données locales et les fonctions précédentes. Sauvegarde le dossier de données avant migration.
+
+## v0.3 : modèle Atlas-MoE et adaptation neuronale locale
+
+**Lis GUIDE_NEURONAL.md** pour l'installation du véritable modèle local, la détection automatique du PC, les profils d'inférence et d'entraînement, l'apprentissage de corrections, le scheduler LoRA, la comparaison avant/après et les versions réversibles.
+
+La v0.3 crée un alias modèle Ollama local Atlas à partir de Qwen3 et vérifie qu'il s'agit bien d'un MoE pour la variante 30B. Une branche CUDA optionnelle entraîne un adaptateur réellement distinct, à partir d'exemples validés, et accepte uniquement les candidats ayant passé les contrôles de validation. Les données existantes de la v0.2 sont conservées. Les poids préentraînés ne sont pas embarqués dans le ZIP.
+
+Les fonctionnalités de la v0.2 sont toujours présentes et documentées ci-dessous. 
+
+Assistant généraliste, studio de programmation autonome, mémoire documentaire automatique, moteur local interchangeable, profil matériel et réseau de calcul chiffré. Interface française pour Windows 10/11 64 bits. Python 3.10+ (3.12 conseillé). Le serveur web de l'interface et Ollama restent sur la boucle locale ; seules les recherches demandées, la veille activée, le téléchargement de modèles/images et les inférences explicitement distribuées communiquent avec d'autres machines.
+
+## Démarrage rapide et migration
+
+1. Décompresse entièrement le ZIP dans un **nouveau dossier** utilisateur. Ferme l'ancien Atlas avant de lancer celui-ci.
+2. Installe [Python 3.12](https://www.python.org/downloads/windows/) et [Ollama Windows](https://ollama.com/download/windows).
+3. Double-clique sur **INSTALLER.bat**. Le script crée un environnement virtuel et installe les petites dépendances de recherche, lecture PDF et TLS ; il exécute les tests.
+4. Double-clique sur **DEMARRER.bat**. Laisse la console ouverte. Atlas affiche une adresse locale dans ton navigateur.
+5. Ouvre **Atlas-MoE & évolution**, choisis Automatique et installe le modèle Atlas conseillé (plusieurs Go). Si Ollama ne démarre pas, ouvre Diagnostics et clique Démarrer le moteur.
+6. Sélectionne « Automatique (matériel) » dans le chat. Le moteur choisit le modèle installé et une taille de contexte estimée selon la RAM/VRAM disponible.
+
+**Migration v0.1/v0.2 :** les conversations et connaissances sont dans `%LOCALAPPDATA%\Atlas IA Local\atlas.sqlite3`, non dans le dossier du programme. La v0.3 réutilise cette base et ajoute une table de corrections validées sans supprimer les tables existantes. Ferme Atlas et sauvegarde tout le dossier de données avant migration. Les modèles déjà téléchargés restent dans le dossier Ollama habituel. N'exécute pas simultanément deux instances Atlas sur le même PC (port dédié 11435).
+
+## Quelle puissance a Atlas ?
+
+Ce logiciel n'est pas lui-même un modèle entraîné. Ses capacités dépendent du modèle et du matériel. **Diagnostics & modèles → Mesurer le modèle sélectionné** demande une courte génération et lit les vrais compteurs Ollama : tokens/s de génération et d'entrée, durée de chargement, tokens réellement produits et temps total. Ce sont des mesures de vitesse, pas des scores d'intelligence. Répète le test à chaud et à froid ; compare sur le même modèle et la même demande. La consommation mémoire du modèle et le débit réseau influencent les performances.
+
+| Modèle | Architecture | Taille approximative du fichier de modèle |
+|---|---|---:|
+| qwen2.5:3b | dense | 1,9 Go |
+| qwen3:4b | dense | 2,5 Go |
+| qwen2.5:7b | dense | 4,7 Go |
+| qwen3:8b | dense | 5,2 Go |
+| qwen2.5:14b | dense | 9 Go |
+| qwen3:14b | dense | 9,3 Go |
+| qwen3:30b | MoE, 30B total / ~3B actifs | 19 Go |
+| qwen2.5:32b | dense | 20 Go |
+
+Le catalogue est indicatif, non exhaustif. Tu peux installer d'autres modèles locaux compatibles via la CLI Ollama ou ses outils, puis Atlas les détecte. Le modèle Qwen3-30B-A3B est une vraie architecture Mixture of Experts (128 experts, huit activés par token, environ 3 milliards de paramètres actifs). Les poids totaux doivent néanmoins être stockés ou accessibles ; il faut aussi de la mémoire pour le cache, le moteur et le système. Qwen3 est distribué sous une licence Apache 2.0. Consulte toujours la licence du modèle exact que tu choisis.
+
+### Adaptation automatique
+
+Atlas mesure la RAM totale/disponible, les cœurs logiques et, lorsque `nvidia-smi` est installé, les GPU NVIDIA, leurs VRAM totale et libre. Le profil est rafraîchi périodiquement et à chaque résolution après expiration du cache. Il choisit le meilleur modèle *déjà installé* estimé compatible, un contexte de 4K à 32K et une longueur de réponse adaptée ; les réglages manuels restent disponibles. La sélection est une heuristique conservatrice, pas une preuve de compatibilité. Elle ne s'appuie pas sur une somme fictive de VRAM distante. Les GPU AMD/Intel peuvent être utilisés par Ollama selon sa compatibilité, mais leur VRAM n'est pas mesurée dans Atlas 0.2. En cas d'erreur mémoire, sélectionne un modèle plus petit ou réduis le contexte. Atlas ne télécharge jamais un modèle sans action de l'utilisateur.
+
+## Studio autonome : coder, tester, corriger
+
+### Installation du moteur de tests
+
+Installe [Docker Desktop Windows](https://docs.docker.com/desktop/setup/install/windows-install/) avec le backend WSL2 et les conteneurs Linux. Utilise une version à jour, les conditions de licence de Docker Desktop s'appliquent (Docker Engine local compatible possible sur Linux). Démarre Docker, puis lance **PREPARER_TESTS.bat**. Choisis uniquement les environnements désirés et confirme le téléchargement des images officielles. Chaque image peut occuper plusieurs centaines de Mo ou plus.
+
+### Utilisation
+
+- Ouvre **Studio autonome**. Choisis le langage testé et décris le projet, avec comportements attendus et cas limites.
+- Optionnel : colle le code d'un fichier principal existant et/ou tes propres tests. Tes tests seront conservés.
+- Clique sur **Vérifier Docker & image**, puis sur **Créer, tester, corriger**.
+- Atlas utilise aussi les connaissances locales pertinentes et génère d'abord un fichier de tests distinct (ou garde les tiens), puis produit le code sous forme de manifeste JSON. Les chemins sont vérifiés et les tests restent figés.
+- Il lance la commande prédéfinie dans Docker, relève la sortie et le code retour. En cas d'échec, il soumet le journal et le code précédent au modèle, réécrit le projet, relance les mêmes tests, jusqu'à la réussite ou épuisement des essais (1 à 5).
+- Consulte le journal, ouvre le fichier, télécharge le ZIP de projet avec le rapport JSON. Un résultat « tests générés réussis » signifie uniquement que les tests exécutés se sont terminés avec succès, pas que le programme est parfaitement correct ou sûr. Fournis tes propres tests si possible.
+- Le bouton Arrêter demande l'annulation ; une génération Ollama déjà en cours peut devoir se terminer avant l'arrêt.
+
+### Langages exécutables
+
+| Langage | Fichier principal | Fichier de tests | Image |
+|---|---|---|---|
+| Python | solution.py | test_solution.py | python:3.12-slim |
+| JavaScript | solution.js | test_solution.js | node:22-bookworm-slim |
+| C | solution.c | test_solution.c | gcc:14 |
+| C++ | solution.cpp | test_solution.cpp | gcc:14 |
+| Rust | solution.rs | test_solution.rs | rust:1.85-slim-bookworm |
+| Go | solution.go | solution_test.go | golang:1.24-bookworm |
+| Java | Solution.java | TestSolution.java | eclipse-temurin:21-jdk |
+| Ruby | solution.rb | test_solution.rb | ruby:3.3-slim |
+| PHP | solution.php | test_solution.php | php:8.3-cli |
+
+Le chat continue d'accepter n'importe quel langage. L'exécution automatique est limitée aux neuf environnements prédéfinis et principalement aux bibliothèques standard. Pas de téléchargement de dépendances ni de compilation pour microcontrôleur/carte électronique dans la v0.2. Les contrats et images sont extensibles par un développeur dans `atlas/sandbox.py`. Les programmes générés sont encore de taille modeste (12 fichiers, 50 000 caractères, contexte du modèle). Pas encore d'éditeur complet de dépôt Git, ni de modification arbitraire du disque.
+
+### Isolation
+
+Les tests s'exécutent uniquement dans un conteneur local Linux, sans réseau, sans socket Docker, avec projet monté en lecture seule, système de fichiers racine en lecture seule, utilisateur non privilégié, suppression des capacités, RAM/CPU/processus limités, temporisation et répertoire temporaire limité. Pas de repli vers des commandes hôte. L'image préinstallée est identifiée par son ID avant exécution. Le moteur local Docker et le système hôte doivent être à jour. Docker diminue les risques mais ne constitue pas une garantie absolue de sécurité (vulnérabilités de conteneur possibles). N'exécute pas un code inconnu sur le système hôte. En cas de fermeture brutale, vérifie dans Docker Desktop qu'aucun conteneur `atlas-test-...` ne reste actif.
+
+## Apprentissage automatique sur Internet
+
+1. Ouvre **Apprentissage web**.
+2. Renseigne des sujets publics précis, par exemple `Python unittest` ou `architecture KiCad`.
+3. Saisis les domaines auxquels tu fais confiance, par exemple `docs.python.org`, `docs.ollama.com`, `docs.kicad.org`. Un domaine par ligne.
+4. Configure l'intervalle de 15 minutes à 7 jours et le nombre de pages (1 à 8). Active la collecte périodique, puis Enregistrer. Le bouton Apprendre maintenant lance un cycle manuel.
+5. Atlas recherche les documents, ne lit que les domaines autorisés en HTTPS, vérifie les redirections, extrait du texte, conserve URL/date et déduplique ou met à jour les connaissances. La mémoire est automatiquement utilisée à la demande (recherche par mots-clés). Dans Mémoire locale, tu peux lire, corriger et supprimer chaque connaissance.
+
+La veille est opt-in, désactivée initialement, et tourne seulement quand Atlas fonctionne. Elle est plafonnée à 250 sources dans cette version. Retirer/arrêter la veille peut interrompre entre deux pages ; une requête déjà envoyée peut finir. Les données collectées sont des extraits non vérifiés, pas des vérités : une source peut contenir des erreurs ou des instructions malveillantes. Atlas ne lance aucun code provenant des pages et ne réentraîne pas automatiquement le modèle. Ce n'est pas du fine-tuning ; le cycle LoRA v0.3 ne traite que les exemples de réponse approuvés. Les requêtes thématiques et l'adresse IP sont visibles par les services de recherche et les sites. N'entre pas de données secrètes dans les thèmes. Les pages peuvent être bloquées, sous abonnement ou dépendantes de JavaScript.
+
+## Plusieurs ordinateurs reliés en réseau
+
+Voir **GUIDE_RESEAU.md**. Le maître peut inscrire jusqu'à huit nœuds de confiance, chacun avec son propre modèle, propre CPU/GPU, identifiant, secret et empreinte de certificat TLS. Le maître lance en parallèle des avis indépendants (design, revue, debug) et utilise ces avis pour synthétiser une réponse. Dans Studio, les experts réseau contribuent à la conception du projet ; une deuxième autorisation explicite permet de leur faire analyser le code et les journaux en cas d’échec. Les nœuds exécutent exclusivement des inférences, pas des commandes Windows.
+
+**Ce n'est pas du sharding de modèle :** les paramètres d'un seul modèle ne sont pas répartis entre les cartes vidéo des PC. L'avantage est un débit cumulé et la diversification des réponses pour les sous-tâches indépendantes ; une demande individuelle peut aussi prendre plus de temps en attendant le nœud le plus lent. Le vrai partage des couches/tensors entre machines exige un moteur d'inférence distribué distinct, un réseau performant et une analyse de sécurité. Il n'est pas intégré. MoE interne à Qwen3 et pool d'experts Atlas sont deux architectures complémentaires mais différentes.
+
+## Vie privée, autorisations, limites
+
+- Pas d'API IA payante obligatoire, pas de compte Atlas et pas de quota de conversations. Les modèles ont leurs propres capacités, biais, refus éventuels, tailles de contexte et licences. Le logiciel est livré en source modifiable.
+- Ollama est démarré par Atlas sur 127.0.0.1:11435 avec `OLLAMA_NO_CLOUD=1`. Les modèles cloud sont exclus. L'interface est également liée à 127.0.0.1, avec token de session et contrôle d'origine.
+- Le chat Internet utilise DDGS et un lecteur HTTP(S) public, lecture seule. La recherche transmet une requête à des moteurs externes, avec le risque de divulgation inhérent. Choisis « Désactivé » pour les demandes privées. L'app ne prétend pas garantir l'absence de télémétrie de l'OS/navigateur.
+- Experts réseau désactivés pour chaque demande par défaut. Quand cochés et confirmés, le nouveau message est envoyé aux PC inscrits (Studio : cahier des charges ; code et journaux seulement avec la deuxième autorisation), sans historique ni mémoire attachée. Ne partage pas de données sensibles avec des machines non fiables. Les secrets des nœuds sont stockés localement dans le profil utilisateur, non chiffrés sur disque.
+- Aucune exécution directe arbitraire de commandes système. Les tests utilisent uniquement les environnements contrôlés. Les programmes doivent être vérifiés avant utilisation.
+- La navigation JavaScript interactive, l'usage de comptes web, le pilotage global de Windows, la voix, la vision, l'OCR, la multimodalité, les agents de modification de dépôts réels, la répartition des poids, le RAG vectoriel et le fine-tuning distribué/complet restent à développer. La v0.3 ajoute un fine-tuning LoRA local optionnel (voir GUIDE_NEURONAL.md).
+
+## Architecture des fichiers
+
+```
+atlas/
+  server.py         API HTTP locale et sessions
+  ollama.py         inférence locale, mesures, gestion des modèles
+  resources.py      détection RAM/CPU/NVIDIA, profil et sélection
+  assistant.py      chat, recherche, mémoire, synthèse des experts
+  memory.py         base SQLite (chats, notes, apprentissage dédupliqué)
+  web.py            lecture publique HTTPS/HTTP, garde domaine et IP
+  learner.py        planificateur et veille documentaire
+  sandbox.py        contrats des runtimes, Docker local limité
+  studio.py         génération, tests figés, correction, export ZIP
+  cluster.py        registre et client HTTPS authentifié
+  worker.py         nœud d'inférence TLS et identité
+  static/           interface française
+  brain.py          alias Atlas, choix automatique, moteur neuronal privé
+  brain_config.py   modèles, profils LoRA, checkpoints
+  experience.py     corrections, séparation apprentissage/validation
+  evolution.py      planificateur, versions, promotion/rollback
+  neural_runtime.py entraînement et inférence HF/PEFT optionnels
+tests/              tests unitaires et intégration
+```
+
+Données : `%LOCALAPPDATA%\Atlas IA Local\`; projets dans `projets\`, nœuds dans `nodes.json`, veille dans `learning.json`. Les identités privées du worker sont sous `%LOCALAPPDATA%\Atlas IA Worker\`. Sauvegarde uniquement sur un stockage privé. Ferme les programmes avant sauvegarde, ne partage pas les clés.
+
+## Validation
+
+Tests : `python -m unittest discover -s tests -v` ou TESTER.bat. Une communication HTTPS réelle sur loopback est testée avec un moteur simulé. Docker et Ollama ne sont pas présents dans l'environnement de développement ; la génération, la boucle de réparation et les appels web utilisent des doubles de test. Vérifie les images, le débit réel, la compatibilité des modèles, l'interface Windows et un réseau physique sur tes machines. Voir VALIDATION.txt. La branche LoRA est également testée avec un moteur simulé ; aucun entraînement GPU réel n'a été exécuté.
+
+## Sources techniques
+
+- https://docs.ollama.com/faq — mode local
+- https://docs.ollama.com/api/chat — inférence et compteurs
+- https://ollama.com/library/qwen3 — Qwen3 et variantes
+- https://qwenlm.github.io/blog/qwen3/ — architecture MoE, licence
+- https://docs.docker.com/reference/cli/docker/container/run/ — paramètres du sandbox
+- https://docs.docker.com/engine/network/drivers/none/ — isolation réseau
+- https://github.com/ggml-org/llama.cpp/blob/master/tools/rpc/README.md — RPC expérimental et avertissement de sécurité

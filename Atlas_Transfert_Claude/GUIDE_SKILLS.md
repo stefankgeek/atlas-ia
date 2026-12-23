@@ -1,0 +1,115 @@
+# Skills et agents dans Atlas (v0.7 en cours)
+
+Atlas gère des **skills** (compétences) et des **agents** (spécialistes) au format Markdown
+standard, le même que celui des dépôts publics (Agent Skills, sous-agents Claude Code).
+On peut donc en ajouter par simple copie de dossier, en créer depuis l'interface, ou en
+importer des milliers depuis GitHub.
+
+## Où sont les fichiers
+
+Dans le dossier de données d'Atlas (`%LOCALAPPDATA%\Atlas IA Local\` sous Windows) :
+
+| Dossier | Contenu | Modifiable |
+|---|---|---|
+| `skills/<nom>/SKILL.md` | Tes skills | Oui, à la main ou dans l'interface |
+| `agents/<nom>.md` | Tes agents | Oui |
+| `skills/_bibliotheque/<source>/` | Skills importés de GitHub, avec `LICENSE.txt` et `SOURCE.json` | Remplacés à chaque mise à jour |
+| `agents/_bibliotheque/<source>/` | Agents importés | Remplacés à chaque mise à jour |
+| `skills_state.json` | Ce qui est activé ou désactivé | Par l'interface |
+| `skills_corbeille/` | Copies de sauvegarde avant modification ou suppression | — |
+
+Le pack Atlas (12 agents et 6 skills) est fourni dans `atlas/bibliotheque/` et reste en
+lecture seule : pour le modifier, utilise « Copier pour modifier ».
+
+## Format d'un fichier
+
+```markdown
+---
+name: deploiement-netlify
+description: Déployer un site statique sur Netlify. À utiliser quand l'utilisateur veut mettre un site en ligne.
+---
+
+1. Vérifier que le build fonctionne…
+```
+
+La description est essentielle : c'est elle qui permettra à Atlas de choisir le bon skill
+(voir « Choix automatique » plus bas). Après une modification à la main, clique sur
+**Recharger** dans l'onglet.
+
+## Pack de départ
+
+- **Agents Atlas** : cto, project-manager, backup, design, marketing, security, database,
+  tester, docs, game-engineer, mobile, env-manager.
+- **Skills Atlas** : plan-avant-action, todo-projet, sauvegarde-backups, git-github,
+  choisir-skills, creer-skill.
+- Après le premier import, environ 27 skills et 15 agents choisis dans les dépôts publics sont
+  activés (Superpowers, Anthropic, UI/UX Pro Max, Marketing Skills, OWASP, jeu vidéo, VoltAgent).
+  Tes choix manuels ne sont jamais écrasés.
+
+## Import depuis GitHub
+
+Onglet **Skills & agents → Import depuis GitHub → Importer / mettre à jour**.
+
+- 19 dépôts sous licence libre sont cochés par défaut (environ 1 160 skills et 730 agents
+  lors de l'essai du 20/12/2026). La grosse collection `sickn33/agentic-awesome-skills`
+  (archive d'environ 700 Mo, plus de 4 000 skills supplémentaires) est décochée par défaut.
+- Tu peux ajouter n'importe quel dépôt `propriétaire/nom` ; sa licence est détectée à l'import.
+- **Licences** : seuls MIT, Apache-2.0, BSD, ISC, CC0, CC-BY et CC-BY-SA sont acceptés. Un
+  skill sans licence reconnue ou marqué « Proprietary » est ignoré. La licence et l'adresse
+  d'origine de chaque élément sont conservées et affichées.
+- **Sécurité** : seuls les fichiers Markdown et les licences sont extraits de l'archive. Les
+  scripts d'origine ne sont ni copiés ni exécutés ; les skills qui en avaient portent la
+  mention « scripts d'origine non importés ».
+- Les éléments importés arrivent **désactivés** (sauf le pack de départ). Coche ceux qui t'intéressent.
+- Mise à jour automatique optionnelle, tous les 1 à 90 jours.
+- Téléchargement : archive ZIP depuis `codeload.github.com`, ou `git clone --depth 1` si le
+  ZIP échoue et que git est installé.
+
+## Choix automatique dans le chat (lot 2)
+
+- À chaque message, Atlas choisit **l'agent** et **les 3 skills activés** les plus pertinents
+  (réglable de 0 à 6) et les ajoute à sa consigne. Les skills désactivés ne sont jamais utilisés.
+- Le choix se fait par mots-clés, avec un petit dictionnaire français → anglais, puisque la
+  plupart des skills publics sont en anglais. Si tu indiques un modèle d'embeddings local
+  (par exemple `nomic-embed-text`, à télécharger dans Diagnostics), Atlas reclasse aussi par le sens.
+- Sous la zone de saisie : **Agent** (Automatique, Aucun ou un agent précis) et la case **Skills**
+  pour couper le mécanisme. Sous chaque réponse, Atlas affiche les skills et l'agent utilisés.
+- La place accordée aux skills dépend du contexte : rien à 2 048 jetons, environ 1 800 caractères
+  à 4 096, 6 000 à 8 192 et 12 000 au-delà.
+- **Proposer pour un projet** : indique un dossier ; Atlas reconnaît le type de projet
+  (package.json, project.godot, android/, .env, Dockerfile…) et propose les agents et skills
+  adaptés, que tu actives d'un clic.
+
+## Évolution autonome (lot 4)
+
+Atlas peut **créer** et **améliorer** ses propres skills.
+
+- **Créer** : à ta demande (« Créer avec Atlas »), depuis une conversation (bouton « En faire un
+  skill » sous une réponse), ou automatiquement après chaque projet réussi du Studio.
+- **Tester** : chaque skill peut avoir des tests (`tests.json`, ou dans le formulaire :
+  `question => mot1, mot2`). Le score vérifie deux choses : le skill est-il choisi pour ces
+  questions, et la réponse du modèle local contient-elle les mots attendus ?
+- **Améliorer** : bouton « Améliorer ». Le modèle réécrit le skill d'après les tests échoués, et la
+  nouvelle version ne remplace l'ancienne que si son score est meilleur.
+- **Niveaux d'autonomie**, que toi seul peux changer :
+  - *Proposer* : tout reste en brouillon jusqu'à ta validation.
+  - *Semi-auto* (par défaut) : un brouillon s'active seul si son score atteint 60 %.
+  - *Auto* : tout s'active, et les skills qui ont des tests sont améliorés régulièrement.
+- **Versions et retour arrière** : chaque changement est copié dans `skills_versions/` et noté dans
+  le journal (`skills_journal.jsonl`). Si git est installé, il est aussi commité dans un dépôt git
+  local du dossier de données, qui ne suit que tes skills et agents. « Revenir à cette version »
+  restaure n'importe quel état.
+- **Garde-fous techniques** : le modèle ne touche jamais aux fichiers, il produit du texte rangé
+  dans `skills/_brouillons`. Le pack Atlas, les skills importés et les réglages d'autonomie ne sont
+  jamais modifiés par lui. Les noms protégés (security, env-manager, backup, cto) reçoivent le
+  suffixe `-atlas`, et un skill créé par Atlas ne contient jamais de script.
+
+## Ce qui reste à faire (lots suivants)
+
+- Étape 7 du plan : mémoire vectorielle longue, routeur de modèles, multimodal, outils MCP.
+
+## Vérification
+
+```
+python -m unittest tests.test_skills tests.test_skill_select tests.test_skill_evolution tests.test_languages tests.test_http -v
+```

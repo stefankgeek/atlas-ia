@@ -1,0 +1,172 @@
+# Bien démarrer
+ouvre: guide-open
+fenetre: guide-dialog
+
+## premiers-pas | Par où commencer ?
+montre: #guide-open
+questions: par où commencer ; comment débuter avec Atlas ; premiers pas ; comment utiliser Atlas
+mots: débuter tutoriel guide
+voir: tout-installer catalogue non-censure objectifs
+Le guide « Premiers pas » t'emmène en six étapes : installer une IA, choisir sa liberté de parole, essayer une IA gratuite en ligne, écrire ton objectif, passer un premier examen et lancer une première leçon.
+Pourquoi: C'est le chemin le plus court pour avoir un Atlas qui répond. Rien ne démarre sans que tu appuies.
+Comment: Ouvre « Premiers pas » dans le menu de gauche. | Suis l'étape affichée, ou appuie sur « Passer cette étape ». | Reviens quand tu veux : Atlas retient ce qui est déjà fait.
+Exemple: Sur un PC neuf, commence par l'étape 1. Les étapes 5 et 6 ont besoin d'une IA installée.
+
+## tout-installer | Tout installer en une fois
+ouvre: diag-open
+montre: #diag-install-all
+questions: comment tout installer ; installation automatique ; qu'est-ce qu'il faut installer
+mots: installer ollama pytorch docker modules wsl automatique
+voir: logiciels-atlas verifier-reparer docker-desktop redemarrage-installation
+Un seul bouton prépare ton PC : moteur Ollama, IA conseillée, moteur d'entraînement, veille web, WSL 2, Docker et ses images. Tout se télécharge et s'installe à la suite, sans autre clic.
+Pourquoi: Tu évites d'installer chaque outil à la main. Atlas affiche la taille de chaque téléchargement avant de commencer, et un « i » à chaque ligne explique le logiciel.
+Comment: Ouvre « Vérifier & réparer ». | Appuie sur « Tout installer ». | Décoche ce que tu ne veux pas. Appuie sur un « i » pour savoir à quoi sert un logiciel. | Appuie une fois sur « Tout installer » et laisse Atlas ouvert. | Réponds Oui à la fenêtre d'autorisation de Windows (WSL 2 et Docker). | Si Atlas affiche « Redémarrer maintenant », redémarre : Atlas se rouvre seul et termine.
+Exemple: Tu ne veux pas tester de code ? Décoche WSL 2, Docker et ses images, tu gagnes plusieurs Go.
+Conseil: Sans winget, Atlas télécharge les installateurs officiels (ollama.com, docker.com) et vérifie leur signature avant de les lancer. Au premier lancement de Docker, accepte son contrat.
+
+## verifier-reparer | Vérifier et réparer Atlas
+ouvre: diag-open
+montre: #diag-list
+questions: comment réparer Atlas ; Atlas ne marche pas ; comment vérifier que tout fonctionne ; Atlas a un problème
+mots: réparer diagnostic panne erreur bug composant
+voir: tout-installer aucun-modele journal
+Atlas contrôle ses composants à chaque démarrage et te dit lesquels manquent.
+Pourquoi: C'est le premier endroit à regarder quand quelque chose ne marche pas.
+Comment: Ouvre « Vérifier & réparer ». | Lis les lignes en rouge ou en orange. | Appuie sur « Réparer » à côté de la ligne, ou sur « Tout réparer ». | Appuie sur « Revérifier » à la fin.
+Exemple: « Moteur Ollama : installé, mais pas démarré » se règle avec « Réparer ».
+Conseil: La dictée vocale et la lecture du texte des images sont facultatives. Leur absence n'est pas une panne.
+
+## adresse-ip | L'adresse IP de ce PC
+ouvre: rig-open
+reglages: rig-bind
+saisie: rig-bind=192.168.1.20
+valeur: ip
+questions: quelle est mon ip ; quelle est ton ip ; quelle est l'adresse ip ; où trouver mon adresse ip ; où mettre l'adresse ip ; ip du pc
+mots: ip ipv4 réseau adresse locale ipconfig lan
+voir: inscrire-machine rig-reseau adresse-interface labo-appareils
+L'adresse IP est le numéro de ton PC sur le réseau de la maison. Les autres machines s'en servent pour le trouver.
+Pourquoi: Tu en as besoin seulement pour relier plusieurs PC entre eux. Pour utiliser Atlas sur un seul PC, il n'y a rien à régler.
+Comment: Regarde l'adresse affichée ci-dessus : Atlas vient de la lire sur ton PC. | Pour un rig, écris-la dans « Configurer mon rig », champ « IPv4 privée / VPN ». | Pour une autre machine, écris l'adresse de cette machine dans « Réseau de calcul ». | Appuie sur « Enregistrer ».
+Exemple: 192.168.1.20 est une adresse de maison classique. 127.0.0.1 veut dire « ce PC lui-même » : aucune autre machine ne peut l'utiliser.
+Conseil: La box peut changer cette adresse. Pour la garder, réserve-la dans les réglages de ta box (souvent « bail DHCP statique »). N'utilise pas ton adresse Internet publique.
+
+## une-seule-fenetre | Une seule fenêtre d'Atlas à la fois
+ouvre: -
+montre: -
+questions: ouvrir Atlas deux fois ; Atlas est déjà ouvert ; ouvrir plusieurs fenêtres d'Atlas ; la fenêtre d'Atlas ne s'ouvre pas ; Atlas est déjà lancé
+mots: instance double fenêtre déjà ouvert lancé plusieurs
+voir: maj-annulee port-occupe mises-a-jour
+Atlas ne s'ouvre qu'une fois sur ton PC. Si tu le relances, la fenêtre déjà ouverte revient devant.
+Pourquoi: Deux Atlas ouverts ensemble se gênent : ils utilisent les mêmes données et peuvent bloquer une mise à jour.
+Comment: Il n'y a rien à régler. | Si Atlas est resté bloqué sans fenêtre, il te propose de fermer l'ancien : réponds « Oui ». | S'il tourne en mode console, la fenêtre te propose aussi de le fermer.
+Exemple: Tu cliques deux fois sur l'icône d'Atlas : une seule fenêtre s'ouvre.
+Conseil: Réponds « Non » si Atlas travaille encore, par exemple pendant un entraînement : le fermer arrête ce travail.
+
+## adresse-interface | L'adresse et le port de l'interface d'Atlas
+ouvre: -
+montre: -
+valeur: interface
+questions: quel est le port d'Atlas ; adresse de l'interface ; ouvrir Atlas dans un navigateur ; ouvrir Atlas sur mon téléphone
+mots: port localhost 127.0.0.1 navigateur url
+voir: adresse-ip android ports-reseau
+Atlas s'affiche à une adresse réservée à ton PC, qui commence par 127.0.0.1. Le nombre après les deux-points est le port.
+Pourquoi: Personne d'autre sur le réseau ne peut ouvrir ton Atlas. C'est voulu, pour protéger tes conversations.
+Comment: Il n'y a rien à régler : Atlas choisit un port libre à chaque démarrage. | Pour garder toujours le même port, lance Atlas en mode console avec « --port », par exemple : python lancer.py --port 8765.
+Exemple: http://127.0.0.1:8765/ ouvre Atlas sur ce PC seulement.
+
+## dossier-donnees | Où sont mes données ?
+ouvre: settings-open
+montre: #data-path
+valeur: dossier
+questions: où sont mes données ; où sont enregistrées mes conversations ; dossier de données ; où est stocké Atlas
+mots: stockage dossier emplacement conversations fichiers base sqlite
+voir: sauvegarder mes-fichiers bibliotheque-externe
+Conversations, souvenirs, notes et réglages sont dans un dossier de ton PC. Rien n'est stocké sur Internet.
+Pourquoi: Connaître ce dossier sert à faire une copie de sécurité ou à changer de PC.
+Comment: Ouvre « Diagnostics & modèles ». | Descends jusqu'à « Stockage » : le chemin complet est affiché.
+Exemple: Sous Windows, c'est %LOCALAPPDATA%\Atlas IA Local. Colle ce texte dans la barre de l'Explorateur pour l'ouvrir.
+Conseil: Ferme Atlas avant de copier ce dossier, et ne modifie pas les fichiers à la main.
+
+## sauvegarder | Sauvegarder mes données
+ouvre: storage-open
+reglages: vault-db
+questions: comment sauvegarder ; faire une sauvegarde ; copier mes conversations ; backup ; changer de pc
+mots: sauvegarde backup copie restaurer
+voir: dossier-donnees bibliotheque-externe projet-exporter
+Atlas peut copier sa base complète, conversations comprises, sur un autre disque ou un NAS.
+Pourquoi: Si ton disque tombe en panne, tu ne perds pas tes conversations.
+Comment: Branche ton disque ou monte le partage de ton NAS. | Ouvre « Disques & NAS » et écris le dossier. | Coche « Activer l'archivage automatique » et « Sauvegarder aussi la base complète ». | Appuie sur « Enregistrer », puis « Synchroniser maintenant ».
+Exemple: Dossier D:\SauvegardeAtlas, synchronisation toutes les 30 minutes.
+Conseil: Cette copie contient tes conversations privées. Choisis un dossier que toi seul peux lire.
+
+## mises-a-jour | Mettre Atlas à jour
+ouvre: -
+montre: .brand
+valeur: version
+questions: comment mettre à jour Atlas ; quelle version ai-je ; quelle est la version ; nouvelle version ; désactiver les mises à jour
+mots: mise à jour update version numéro
+voir: maj-annulee une-seule-fenetre sauvegarder jeton-github
+Au démarrage, Atlas regarde si une nouvelle version existe et te demande ton accord avant de l'installer.
+Pourquoi: Les nouvelles versions apportent des fonctions et des corrections. Tes données ne sont pas touchées.
+Comment: Ferme Atlas, puis rouvre-le. | Réponds « Oui » quand il propose la mise à jour. | S'il te demande de fermer un autre Atlas, ferme-le, puis appuie sur « Réessayer ». | Laisse-le travailler sans fermer la fenêtre : il installe la version, la vérifie, puis s'ouvre.
+Exemple: Tu peux aussi lancer METTRE_A_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
+Conseil: Pour ne plus vérifier au démarrage, mets ATLAS_UPDATE_AUTO=0 dans le fichier .env.
+
+## jeton-github | Le fichier .env
+ouvre: -
+montre: -
+questions: à quoi sert le fichier .env ; faut-il un jeton github ; atlas_github_token ; où mettre mes clés
+mots: env token variable environnement canal clé secrète
+voir: mises-a-jour cle-hebergeur
+Le fichier .env, dans le dossier d'Atlas, garde tes clés et quelques réglages. Il n'est jamais envoyé sur GitHub.
+Pourquoi: Tu peux y changer un réglage sans toucher au programme. Les mises à jour marchent sans jeton GitHub, car le dépôt d'Atlas est public.
+Comment: Copie .env.example et nomme la copie .env. | Écris la valeur après le signe =, puis enregistre. | Redémarre Atlas. | Si une ancienne ligne ATLAS_GITHUB_TOKEN= est remplie, tu peux la vider : elle ne sert plus.
+Exemple: ATLAS_UPDATE_CANAL=stable ne propose que les versions finales ; auto suit le type de ta version actuelle.
+Conseil: Ne montre ce fichier à personne. Les clés des IA en ligne s'y rangent toutes seules depuis l'écran « IA en ligne ».
+
+## charge-pc | Les jauges CPU, GPU, RAM et VRAM
+montre: #load-grid
+questions: à quoi servent les jauges ; mon pc est-il trop chargé ; charge du processeur ; que veut dire vram
+mots: jauge charge performance mémoire température utilisation
+voir: activite carte-graphique atlas-lent limites-guardian
+En bas du menu, quatre jauges montrent en direct le travail de ton PC : processeur, carte graphique, mémoire vive et mémoire de la carte.
+Pourquoi: Elles disent ce qui ralentit Atlas. Une jauge devient orange à partir de 90 %.
+Comment: Regarde-les pendant une réponse. | Passe la souris dessus pour voir le nom et le détail de chaque carte.
+Exemple: VRAM à 98 % : le modèle remplit ta carte. Prends un modèle plus petit ou réduis le contexte.
+Conseil: « — » veut dire que la valeur n'est pas mesurable sur ce PC. Ce n'est pas une panne.
+
+## activite | Voir ce que fait Atlas en direct
+ouvre: activity-open
+montre: #activity-log
+fenetre: activity-dialog
+questions: que fait atlas en ce moment ; voir ce qui se passe en mémoire ; à quoi sert l'activité en direct ; quel modèle est chargé en mémoire
+mots: activité direct défiler terminal console mémoire vive journal temps réel
+voir: fenetre-noire charge-pc atlas-lent journal
+Chaque action d'Atlas s'affiche sur une ligne, avec l'heure : modèle chargé ou retiré de la mémoire, question traitée, souvenir enregistré, apprentissage, téléchargement, erreur.
+Pourquoi: Tu sais si Atlas travaille, ce qui occupe la mémoire de ton PC, et pourquoi il est lent.
+Comment: Ouvre « Activité en direct » dans le menu. | Laisse les lignes défiler. | Remonte dans la liste pour lire tranquillement : le défilement s'arrête. Redescends en bas pour le reprendre.
+Exemple: « qwen3:8b chargé en mémoire : 5,2 Go sur la carte graphique, 0,0 Go en mémoire vive » : tout tient sur ta carte, c'est le plus rapide.
+Conseil: Le texte de tes conversations et de tes souvenirs n'y est jamais écrit, et les clés sont masquées. Les lignes sont aussi dans activite.log, dans ton dossier de données.
+
+## fenetre-noire | La fenêtre noire qui s'ouvre avec Atlas
+ouvre: activity-open
+reglages: activity-at-start
+questions: une fenêtre noire s'ouvre au démarrage ; à quoi sert la fenêtre noire ; fermer le terminal python ; ne plus ouvrir le terminal
+mots: fenêtre noire terminal console python écran noir démarrage
+voir: activite une-seule-fenetre
+Sous Windows, une fenêtre noire s'ouvre avec Atlas et fait défiler son activité en direct.
+Pourquoi: Tu peux la garder à côté d'Atlas pour voir ce qu'il fait, même quand tu es sur un autre écran.
+Comment: Pour la fermer, clique sur sa croix : Atlas continue de marcher. | Pour la rouvrir : « Activité en direct », puis « Ouvrir la fenêtre noire ». | Pour ne plus la voir au démarrage, décoche « L'ouvrir à chaque démarrage ».
+Exemple: Pendant une réponse, tu y vois le modèle se charger, puis sa vitesse d'écriture.
+Conseil: Cliquer dans la fenêtre noire peut figer son affichage. Appuie sur Échap pour le reprendre. Atlas, lui, n'est pas ralenti.
+
+## desinstaller | Désinstaller Atlas
+ouvre: -
+montre: -
+questions: comment désinstaller Atlas ; supprimer Atlas ; enlever Atlas
+mots: désinstallation supprimer effacer
+voir: supprimer-ia dossier-donnees sauvegarder
+Tu peux retirer Atlas sans perdre tes données : elles sont gardées sauf si tu demandes leur suppression.
+Comment: Ouvre les Paramètres de Windows, puis « Applications ». | Cherche « Atlas IA » et choisis « Désinstaller ». | Si tu avais décompressé Atlas à la main, lance plutôt DESINSTALLER.bat dans son dossier.
+Exemple: DESINSTALLER.bat pose la question avant d'effacer tes données. Réponds N pour les garder.
+Conseil: Les modèles téléchargés par Ollama ne sont pas supprimés. Pour récupérer leur place, efface-les avant dans « Mes IA installées ».

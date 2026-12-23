@@ -1,0 +1,29 @@
+[package]
+name = "atlas-ia"
+version = "0.22.0"
+description = "Fenêtre de bureau d'Atlas IA Local"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde_json = "1"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+  "Win32_Foundation", "Win32_Security", "Win32_System_JobObjects", "Win32_System_Threading", "Win32_UI_WindowsAndMessaging",
+] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"
+
+[features]
+# Intègre l'écran de chargement dans l'exe (sans serveur de développement).
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]

@@ -1,0 +1,8 @@
+# Fins de ligne : Windows exige CRLF pour les .bat, Termux/Linux exige LF pour les .sh
+* text=auto
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.sh text eol=lf
+*.py text eol=lf
+*.zip binary
+*.iss text eol=crlf

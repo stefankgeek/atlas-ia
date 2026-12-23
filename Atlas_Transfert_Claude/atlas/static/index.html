@@ -1,0 +1,966 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="atlas-token" content="__ATLAS_TOKEN__">
+  <title>Atlas — IA locale</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="/style.css">
+  <!-- KaTeX 0.16 (licence MIT) : formules mathématiques, livré avec Atlas, sans CDN. -->
+  <script defer src="/vendor/katex/katex.min.js"></script>
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true" focusable="false"><!-- Icônes : Lucide (https://lucide.dev), licence ISC. --><symbol id="i-book-open" viewBox="0 0 24 24"><svg class="lucide lucide-book-open" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14" /><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></svg></symbol><symbol id="i-brain" viewBox="0 0 24 24"><svg  class="lucide lucide-brain"  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round">  <path d="M12 18V5" />  <path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4" />  <path d="M17.707 6.294A3 3 0 1 0 12 5a3 3 0 1 0-5.707 1.294" />  <path d="M17.996 5.125a4 4 0 0 1 2.526 5.77" />  <path d="M18 18a4 4 0 0 0 2-7.465" />  <path d="M19.967 17.482a4 4 0 1 1-7.967.517 4 4 0 1 1-7.967-.517" />  <path d="M6 18a4 4 0 0 1-2-7.465" />  <path d="M6.004 5.125a4 4 0 0 0-2.526 5.77" /></symbol><symbol id="i-waypoints" viewBox="0 0 24 24"><svg  class="lucide lucide-waypoints"  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round">  <path d="m10.586 5.414-5.172 5.172" />  <path d="m18.586 13.414-5.172 5.172" />  <path d="M6 12h12" />  <circle cx="12" cy="20" r="2" />  <circle cx="12" cy="4" r="2" />  <circle cx="20" cy="12" r="2" />  <circle cx="4" cy="12" r="2" /></symbol><symbol id="i-flask-conical" viewBox="0 0 24 24"><svg  class="lucide lucide-flask-conical"  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round">  <path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2" />  <path d="M6.453 15h11.094" />  <path d="M8.5 2h7" /></symbol><symbol id="i-shield-check" viewBox="0 0 24 24"><svg  class="lucide lucide-shield-check"  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round">  <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />  <path d="m9 12 2 2 4-4" /></symbol><symbol id="i-download" viewBox="0 0 24 24"><svg  class="lucide lucide-download"  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round">  <path d="M12 15V3" />  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />  <path d="m7 10 5 5 5-5" /></symbol><symbol id="i-gpu" viewBox="0 0 24 24"><svg  class="lucide lucide-gpu"  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round">  <path d="M2 17h18a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H2" />  <path d="M2 21V3" />  <path d="M7 17v3a1 1 0 0 0 1 1h5a1 1 0 0 0 1-1v-3" />  <circle cx="16" cy="11" r="2" />  <circle cx="8" cy="11" r="2" /></symbol><symbol id="i-atom" viewBox="0 0 24 24"><svg  class="lucide lucide-atom"  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round">  <circle cx="12" cy="12" r="1" />  <path d="M20.2 20.2c2.04-2.03.02-7.36-4.5-11.9-4.54-4.52-9.87-6.54-11.9-4.5-2.04 2.03-.02 7.36 4.5 11.9 4.54 4.52 9.87 6.54 11.9 4.5" />  <path d="M15.7 15.7c4.52-4.54 6.54-9.87 4.5-11.9-2.03-2.04-7.36-.02-11.9 4.5-4.52 4.54-6.54 9.87-4.5 11.9 2.03 2.04 7.36.02 11.9-4.5" /></symbol><symbol id="i-puzzle" viewBox="0 0 24 24"><svg  class="lucide lucide-puzzle"  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round">  <path d="M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z" /></symbol><symbol id="i-square-terminal" viewBox="0 0 24 24"><svg  class="lucide lucide-square-terminal"  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round">  <path d="m7 11 2-2-2-2" />  <path d="M11 13h4" />  <rect width="18" height="18" x="3" y="3" rx="2" ry="2" /></symbol><symbol id="i-globe" viewBox="0 0 24 24"><svg  class="lucide lucide-globe"  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round">  <circle cx="12" cy="12" r="10" />  <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />  <path d="M2 12h20" /></symbol><symbol id="i-server-cog" viewBox="0 0 24 24"><svg  class="lucide lucide-server-cog"  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round">  <path d="m10.852 14.772-.383.923" />  <path d="M13.148 14.772a3 3 0 1 0-2.296-5.544l-.383-.923" />  <path d="m13.148 9.228.383-.923" />  <path d="m13.53 15.696-.382-.924a3 3 0 1 1-2.296-5.544" />  <path d="m14.772 10.852.923-.383" />  <path d="m14.772 13.148.923.383" />  <path d="M4.5 10H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-.5" />  <path d="M4.5 14H4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2h-.5" />  <path d="M6 18h.01" />  <path d="M6 6h.01" />  <path d="m9.228 10.852-.923-.383" />  <path d="m9.228 13.148-.923.383" /></symbol><symbol id="i-hard-drive" viewBox="0 0 24 24"><svg  class="lucide lucide-hard-drive"  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round">  <path d="M10 16h.01" />  <path d="M2.212 11.577a2 2 0 0 0-.212.896V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5.527a2 2 0 0 0-.212-.896L18.55 5.11A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" />  <path d="M21.946 12.013H2.054" />  <path d="M6 16h.01" /></symbol><symbol id="i-network" viewBox="0 0 24 24"><svg  class="lucide lucide-network"  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round">  <rect x="16" y="16" width="6" height="6" rx="1" />  <rect x="2" y="16" width="6" height="6" rx="1" />  <rect x="9" y="2" width="6" height="6" rx="1" />  <path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3" />  <path d="M12 12V8" /></symbol><symbol id="i-library" viewBox="0 0 24 24"><svg  class="lucide lucide-library"  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round">  <path d="m16 6 4 14" />  <path d="M12 6v14" />  <path d="M8 8v12" />  <path d="M4 4v16" /></symbol><symbol id="i-wrench" viewBox="0 0 24 24"><svg  class="lucide lucide-wrench"  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round">  <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z" /></symbol><symbol id="i-settings" viewBox="0 0 24 24"><svg  class="lucide lucide-settings"  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round">  <path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" />  <circle cx="12" cy="12" r="3" /></symbol><symbol id="i-sparkles" viewBox="0 0 24 24"><svg  class="lucide lucide-sparkles"  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round">  <path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" />  <path d="M20 2v4" />  <path d="M22 4h-4" />  <circle cx="4" cy="20" r="2" /></symbol><symbol id="i-zap" viewBox="0 0 24 24"><svg  class="lucide lucide-zap"  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round">  <path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z" /></symbol><symbol id="i-folder-code" viewBox="0 0 24 24"><svg  class="lucide lucide-folder-code"  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round">  <path d="M10 10.5 8 13l2 2.5" />  <path d="m14 10.5 2 2.5-2 2.5" />  <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z" /></symbol><symbol id="i-search" viewBox="0 0 24 24"><svg  class="lucide lucide-search"  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round">  <path d="m21 21-4.34-4.34" />  <circle cx="11" cy="11" r="8" /></symbol><symbol id="i-book-plus" viewBox="0 0 24 24"><svg  class="lucide lucide-book-plus"  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round">  <path d="M12 7v6" />  <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />  <path d="M9 10h6" /></symbol><symbol id="i-message-square-plus" viewBox="0 0 24 24"><svg  class="lucide lucide-message-square-plus"  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round">  <path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z" />  <path d="M12 8v6" />  <path d="M9 11h6" /></symbol><symbol id="i-folder-plus" viewBox="0 0 24 24"><svg  class="lucide lucide-folder-plus"  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round">  <path d="M12 10v6" />  <path d="M9 13h6" />  <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" /></symbol><symbol id="i-folder-input" viewBox="0 0 24 24"><svg  class="lucide lucide-folder-input"  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round">  <path d="M2 13h8" />  <path d="M2 9V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-1" />  <path d="m7 16 3-3-3-3" /></symbol><symbol id="i-paperclip" viewBox="0 0 24 24"><svg  class="lucide lucide-paperclip"  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round">  <path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551" /></symbol><symbol id="i-folder-open" viewBox="0 0 24 24"><svg  class="lucide lucide-folder-open"  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round">  <path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /></symbol><symbol id="i-folder" viewBox="0 0 24 24"><svg  class="lucide lucide-folder"  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round">  <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" /></symbol><symbol id="i-pin" viewBox="0 0 24 24"><svg  class="lucide lucide-pin"  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round">  <path d="M12 17v5" />  <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" /></symbol><symbol id="i-play" viewBox="0 0 24 24"><svg  class="lucide lucide-play"  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round">  <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></symbol><symbol id="i-arrow-up" viewBox="0 0 24 24"><svg  class="lucide lucide-arrow-up"  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round">  <path d="m5 12 7-7 7 7" />  <path d="M12 19V5" /></symbol><symbol id="i-compass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol><symbol id="i-refresh-cw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol><symbol id="i-square" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></symbol><symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></symbol><symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></symbol><symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol><symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></symbol><symbol id="i-maximize-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/><path d="M9 21H3v-6"/></symbol><symbol id="i-app-window" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M14 4v4"/><path d="M18 4v4"/><path d="M2 8h20"/></symbol><symbol id="i-user-round" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></symbol><symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></symbol><symbol id="i-volume-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></symbol><symbol id="i-plug" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-5"/><path d="M15 8V2"/><path d="M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z"/><path d="M9 8V2"/></symbol></svg>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand" title="Version installée. Atlas cherche une version plus récente à chaque démarrage."><svg class="brandmark" aria-hidden="true" width="45" height="45" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#bcf3e5"/><path fill-rule="evenodd" d="M56 24 H72 L102 102 H84 L78 86 H50 L44 102 H26 Z M55 72 H73 L64 47 Z" fill="#103e3a"/><circle cx="104" cy="96" r="8" fill="#176c60"/></svg><div><strong>atlas<span>.</span></strong><small>MoE Ultimate · v0.22.0-exp</small></div></div>
+      <button id="new-chat" class="new-chat"><svg class="ico" aria-hidden="true"><use href="#i-message-square-plus"/></svg> Nouvelle conversation</button>
+      <div class="section-label section-row"><span>Projets</span><span><button id="project-import-btn" class="mini" title="Importer un projet (.zip)" aria-label="Importer un projet (.zip)"><svg class="ico" aria-hidden="true"><use href="#i-folder-input"/></svg></button><button id="project-new" class="mini" title="Nouveau projet" aria-label="Nouveau projet"><svg class="ico" aria-hidden="true"><use href="#i-folder-plus"/></svg></button></span><input type="file" id="project-import" accept=".zip" hidden></div>
+      <div id="project-list" class="project-list"></div>
+      <div class="section-label">Conversations</div>
+      <div class="chat-search"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><input id="chat-search" type="search" placeholder="Rechercher dans les conversations" aria-label="Rechercher dans les conversations" maxlength="200"><button id="chat-search-clear" class="mini hidden" title="Effacer" aria-label="Effacer la recherche"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+      <div id="search-results" class="chat-list hidden"></div>
+      <div id="chat-list" class="chat-list"></div>
+      <div class="evo-side">
+        <button id="ev8-toggle" class="ev8-toggle"><svg class="ico" aria-hidden="true"><use href="#i-sparkles"/></svg><span id="ev8-label">Activer l'intelligence évolutive ATLAS</span></button>
+        <small id="ev8-side-state">Mode classique</small>
+        <div class="nav-group">
+          <button class="nav evo-nav" data-evotab="acee"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-brain"/></svg> Intelligence cognitive — ACEE</button>
+          <button class="nav evo-nav" data-evotab="dnge"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-waypoints"/></svg> Croissance neuronale — DNGE</button>
+          <button class="nav evo-nav" data-evotab="anre"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-flask-conical"/></svg> Recherche neuronale — ANRE</button>
+          <button class="nav evo-nav" data-evotab="guardian"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-shield-check"/></svg> Protection — Guardian</button>
+        </div>
+      </div>
+      <div class="nav-group">
+        <button id="guide-open" class="nav"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-play"/></svg> Premiers pas <span id="guide-count" class="nav-count hidden"></span></button>
+        <button id="manual-open" class="nav"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-book-open"/></svg> Manuel</button>
+        <button id="direction-open" class="nav"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-compass"/></svg> Direction d'Atlas</button>
+        <button id="installed-open" class="nav" title="Voir la taille de chaque IA, celle qui est en mémoire, en supprimer ou en installer une"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-save"/></svg> Mes IA installées</button>
+        <button id="catalogue-open" class="nav"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-download"/></svg> Catalogue IA locales</button>
+        <button id="rig-open" class="nav"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-gpu"/></svg> Rig GPU</button>
+        <button id="brain-open" class="nav"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-atom"/></svg> Atlas-MoE &amp; évolution</button>
+        <button id="skills-open" class="nav"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-puzzle"/></svg> Skills &amp; agents <span id="skills-count" class="nav-count">0</span></button>
+        <button id="studio-open" class="nav"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-square-terminal"/></svg> Studio autonome</button>
+        <button id="explorer-open" class="nav"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-search"/></svg> Explorateur web</button>
+        <button id="teacher-open" class="nav"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-library"/></svg> Mode Professeur <span id="teacher-count" class="nav-count hidden">0</span></button>
+        <button id="exam-open" class="nav"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-shield-check"/></svg> Examen</button>
+        <button id="lab-open" class="nav"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-flask-conical"/></svg> Labo sécurité</button>
+        <button id="learning-open" class="nav"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-globe"/></svg> Apprentissage web</button>
+        <button id="managed-open" class="nav"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-server-cog"/></svg> Cluster intelligent</button>
+        <button id="storage-open" class="nav"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-hard-drive"/></svg> Disques &amp; NAS</button>
+        <button id="cluster-open" class="nav"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-network"/></svg> Réseau de calcul <span id="cluster-count" class="nav-count">0</span></button>
+        <button id="connectors-open" class="nav"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-plug"/></svg> Connecteurs <span id="connectors-count" class="nav-count">0</span></button>
+        <button id="online-open" class="nav"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-zap"/></svg> IA en ligne</button>
+        <button id="speech-open" class="nav" title="Choisir la voix qui lit les réponses d'Atlas"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-volume-2"/></svg> Belles voix</button>
+        <button id="personal-open" class="nav"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-user-round"/></svg> Mémoire personnelle <span id="personal-count" class="nav-count">0</span></button>
+        <button id="memory-open" class="nav"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-library"/></svg> Mémoire locale <span id="note-count" class="nav-count">0</span></button>
+        <button id="activity-open" class="nav" title="Voir défiler ce que fait Atlas et ce qui est chargé en mémoire"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-square-terminal"/></svg> Activité en direct</button>
+        <button id="diag-open" class="nav"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-wrench"/></svg> Vérifier &amp; réparer <span id="diag-count" class="nav-count">0</span></button>
+        <button id="settings-open" class="nav"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-settings"/></svg> Diagnostics &amp; modèles</button>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="load-grid" id="load-grid">
+          <div class="load-item" id="load-cpu" role="meter" aria-label="Charge du processeur" aria-valuemin="0" aria-valuemax="100"><span>CPU</span><strong>—</strong><i><b></b></i><small></small></div>
+          <div class="load-item" id="load-gpu" role="meter" aria-label="Charge de la carte graphique" aria-valuemin="0" aria-valuemax="100"><span>GPU</span><strong>—</strong><i><b></b></i><small></small></div>
+          <div class="load-item" id="load-ram" role="meter" aria-label="Mémoire vive utilisée" aria-valuemin="0" aria-valuemax="100"><span>RAM</span><strong>—</strong><i><b></b></i><small></small></div>
+          <div class="load-item" id="load-vram" role="meter" aria-label="Mémoire vidéo utilisée" aria-valuemin="0" aria-valuemax="100"><span>VRAM</span><strong>—</strong><i><b></b></i><small></small></div>
+        </div>
+        <div class="local-status"><span id="sidebar-dot" class="dot"></span><div><strong id="sidebar-status">Moteur en cours…</strong><small>Exécution sur cet ordinateur</small></div></div>
+      </div>
+    </aside>
+    <main>
+      <header class="topbar">
+        <div><h1 id="chat-title">Nouvelle conversation</h1><p id="subtitle">Ton assistant personnel, sur ton ordinateur.</p></div>
+        <label class="control chat-project"><span>Projet</span><select id="chat-project" aria-label="Projet de la conversation"><option value="">Aucun projet</option></select></label>
+        <div class="top-actions">
+          <button id="export" class="quiet" title="Exporter la conversation"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg> <span>Exporter</span></button>
+          <button id="delete-chat" class="quiet danger" title="Supprimer la conversation">Supprimer</button>
+        </div>
+      </header>
+      <div id="diag-banner" class="diag-banner hidden" role="status"><span id="diag-banner-text"></span><button id="diag-banner-install" class="primary hidden">Tout installer</button><button id="diag-banner-open" class="secondary">Voir et réparer</button></div>
+      <div id="update-banner" class="diag-banner update-banner hidden" role="status"><div><h4><strong id="update-banner-title"></strong> <button type="button" class="info" data-info="miseajour" aria-label="À quoi ça sert ?">i</button></h4><p id="update-banner-text"></p><ul id="update-banner-list"></ul><details id="update-banner-details"><summary>Détails techniques</summary><pre id="update-banner-log"></pre></details></div><button id="update-banner-close" class="secondary" title="Masquer ce message">J'ai compris</button></div>
+      <section id="messages" class="messages" aria-live="polite">
+        <div class="welcome" id="welcome">
+          <svg class="welcome-mark" aria-hidden="true" width="70" height="70" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#bcf3e5"/><path fill-rule="evenodd" d="M56 24 H72 L102 102 H84 L78 86 H50 L44 102 H26 Z M55 72 H73 L64 47 Z" fill="#103e3a"/><circle cx="104" cy="96" r="8" fill="#176c60"/></svg>
+          <h2>Que veux-tu créer aujourd'hui ?</h2>
+          <p>Discute, cherche sur Internet, programme et développe ta base de connaissances, avec ton propre modèle local.</p>
+          <div id="guide-card" class="guide-card hidden"><div><strong>Premiers pas</strong><span id="guide-card-text"></span></div><button id="guide-card-open" class="primary">Commencer</button><button id="guide-hide" class="quiet">Masquer</button></div>
+          <div class="quick-grid">
+            <button class="quick" id="quick-brain"><svg class="ico" aria-hidden="true"><use href="#i-zap"/></svg><strong>Installer mon modèle Atlas</strong><small>Détection automatique du PC</small></button>
+            <button class="quick" id="quick-studio"><svg class="ico" aria-hidden="true"><use href="#i-folder-code"/></svg><strong>Créer un projet autonome</strong><small>Générer, tester, corriger</small></button>
+            <button class="quick" data-web="on" data-prompt="Fais une recherche sur Internet avec des sources vérifiables au sujet de : "><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><strong>Rechercher</strong><small>Consulter des sources web</small></button>
+            <button class="quick" id="quick-memory"><svg class="ico" aria-hidden="true"><use href="#i-book-plus"/></svg><strong>Enrichir la mémoire</strong><small>Importer des documents</small></button>
+          </div>
+        </div>
+        <div id="message-list" class="message-list"></div>
+      </section>
+      <div class="composer-wrap">
+        <div id="warning" class="notice hidden" role="status"></div>
+        <div class="composer">
+          <div id="uncensored-bar" class="uncensored-bar hidden" role="status"><strong id="uncensored-name">Non censuré</strong><span id="uncensored-text"></span><button type="button" id="uncensored-install" class="secondary hidden"></button></div>
+          <div id="attach-list" class="attach-list"></div>
+          <textarea id="prompt" placeholder="Écris ta demande… (trombone pour joindre des fichiers : PDF, Word, Excel, PowerPoint, code, images…)" rows="3" maxlength="10000" aria-label="Message"></textarea>
+          <div class="composer-controls">
+            <div class="controls-left">
+              <label class="control"><span>Modèle</span><select id="model" aria-label="Modèle"><option value="">Aucun modèle</option></select></label>
+              <label class="control"><span>Mode</span><select id="persona"><option value="general">Généraliste</option><option value="code">Développeur</option></select></label>
+              <label class="control"><span>Style</span><select id="reply-style" aria-label="Style de réponse"><option value="normal">Normal</option></select></label>
+              <label class="control"><span>Agent</span><select id="chat-agent" aria-label="Agent"><option value="auto">Automatique</option><option value="none">Aucun</option></select></label>
+              <label class="memory-toggle" title="Ajoute automatiquement les 2 ou 3 skills activés les plus utiles"><input id="use-skills" type="checkbox" checked> Skills</label>
+              <label class="control web-control"><span>Internet</span><select id="web-mode"><option value="auto" selected>Automatique</option><option value="on">Forcé</option><option value="deep">Approfondie</option><option value="off">Désactivé</option></select></label>
+              <label class="memory-toggle" title="Le modèle réfléchit avant de répondre (plus lent, meilleur sur les questions difficiles). Modèles compatibles : Qwen3, Atlas, DeepSeek-R1…"><input id="use-think" type="checkbox"> Réflexion</label>
+              <label id="use-connectors-wrap" class="memory-toggle hidden" title="Le modèle peut utiliser les outils des connecteurs activés (avec ton accord)"><input id="use-connectors" type="checkbox" checked> Connecteurs</label>
+              <label class="memory-toggle"><input id="use-memory" type="checkbox" checked> Mémoire</label>
+              <label class="control" title="Normal, Non censuré ou Extrême : la liberté de ton du modèle local"><span>Niveau <button type="button" class="info" data-info="noncensure" aria-label="À quoi ça sert ?">i</button></span><select id="freedom" aria-label="Niveau de liberté"><option value="normal" selected>Normal</option><option value="libre">Non censuré</option><option value="extreme">Extrême</option></select></label>
+              <label class="memory-toggle" title="Envoie uniquement ta nouvelle demande aux PC inscrits"><input id="use-experts" type="checkbox"> Experts réseau</label>
+            </div>
+            <label class="attach-button" title="Joindre des fichiers (25 Mo maximum chacun)" aria-label="Joindre des fichiers"><svg class="ico" aria-hidden="true"><use href="#i-paperclip"/></svg><input type="file" id="attach-files" multiple></label>
+            <button id="mic" class="attach-button" title="Dicter (reconnaissance vocale sur ce PC)" aria-label="Dicter"><svg class="ico" aria-hidden="true"><use href="#i-mic"/></svg><span id="mic-time" class="mic-time hidden"></span></button>
+            <button id="workspace-open" class="attach-button" title="Mes fichiers (Documents/Atlas)" aria-label="Mes fichiers"><svg class="ico" aria-hidden="true"><use href="#i-folder-open"/></svg></button>
+            <button id="send" class="send" aria-label="Envoyer">Envoyer <svg class="ico" aria-hidden="true"><use href="#i-arrow-up"/></svg></button>
+            <button id="stop" class="send stop hidden" aria-label="Arrêter la réponse" title="Arrêter la réponse (Échap)"><svg class="ico" aria-hidden="true"><use href="#i-square"/></svg> Arrêter</button>
+          </div>
+        </div>
+        <div class="under-composer"><span id="privacy-label">Internet automatique : le modèle peut envoyer une requête de recherche publique.</span><span id="stage">Entrée pour envoyer · Maj+Entrée pour sauter une ligne · Échap pour arrêter</span></div>
+      </div>
+    </main>
+    <aside id="artifact-panel" class="artifact-panel hidden" aria-label="Aperçu de l'artefact">
+      <div class="artifact-head">
+        <svg class="ico" aria-hidden="true"><use href="#i-app-window"/></svg>
+        <select id="artifact-version" aria-label="Version de l'artefact"></select>
+        <div class="artifact-tabs" role="tablist"><button id="artifact-tab-preview" class="active" role="tab"><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg> Aperçu</button><button id="artifact-tab-code" role="tab"><svg class="ico" aria-hidden="true"><use href="#i-code"/></svg> Code</button></div>
+        <span class="artifact-spacer"></span>
+        <button id="artifact-copy" class="mini" title="Copier le code" aria-label="Copier le code">Copier</button>
+        <button id="artifact-download" class="mini" title="Télécharger" aria-label="Télécharger"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg></button>
+        <button id="artifact-reload" class="mini" title="Relancer l'aperçu" aria-label="Relancer l'aperçu"><svg class="ico" aria-hidden="true"><use href="#i-refresh-cw"/></svg></button>
+        <button id="artifact-wide" class="mini" title="Agrandir" aria-label="Agrandir"><svg class="ico" aria-hidden="true"><use href="#i-maximize-2"/></svg></button>
+        <button id="artifact-close" class="mini" title="Fermer" aria-label="Fermer l'aperçu"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="artifact-body">
+        <iframe id="artifact-frame" title="Aperçu" sandbox="allow-scripts allow-modals" referrerpolicy="no-referrer"></iframe>
+        <pre id="artifact-code" class="hidden"></pre>
+      </div>
+      <div class="artifact-foot">Aperçu isolé : sans accès à tes fichiers, à Atlas ni au réseau local.</div>
+    </aside>
+  </div>
+
+  <dialog id="settings-dialog" class="dialog">
+    <div class="dialog-header"><div><h2>Diagnostics &amp; modèles</h2><p>Configure le moteur d'IA sur ce PC.</p></div><button class="close" data-close="settings-dialog" aria-label="Fermer">×</button></div>
+    <div class="dialog-body">
+      <section class="panel">
+        <div class="panel-heading"><h3>Moteur Ollama</h3><span id="engine-indicator" class="pill">Vérification…</span></div>
+        <p id="engine-message">Connexion en cours.</p>
+        <div class="button-row"><button id="start-engine" class="primary">Démarrer le moteur</button><a class="secondary" href="https://ollama.com/download/windows" target="_blank" rel="noopener noreferrer">Installer Ollama ↗</a></div>
+      </section>
+      <section class="panel">
+        <h3>Matériel détecté</h3><p id="hardware">Détection en cours…</p>
+        <p id="recommended" class="hint"></p>
+        <p id="auto-profile" class="hint"></p>
+        <button id="hardware-refresh" class="secondary">Actualiser le matériel</button>
+      </section>
+      <section class="panel" id="gpu-panel">
+        <div class="panel-heading"><h3>Carte graphique</h3><span id="gpu-indicator" class="pill">…</span></div>
+        <p class="hint">Choisis la carte utilisée par le moteur d'IA. Atlas redémarre le moteur pour appliquer le choix (quelques secondes).</p>
+        <label class="field">Carte utilisée<select id="gpu-device"><option value="auto">Automatique (Ollama choisit)</option><option value="cpu">Processeur seul (sans carte graphique)</option></select></label>
+        <label class="field">Moteur pour les cartes AMD<select id="gpu-amd-backend"><option value="auto">Automatique</option><option value="vulkan">Vulkan (toutes les Radeon récentes)</option><option value="rocm">ROCm (RX 7000 sous Windows, RX 6800+ sous Linux)</option></select></label>
+        <label class="memory-toggle"><input type="checkbox" id="gpu-memory-saver"> Économiser la mémoire de la carte</label>
+        <p class="hint">Attention optimisée et contexte en 8 bits : un modèle plus gros ou un contexte plus long tient sur la carte.</p>
+        <div class="button-row"><button id="gpu-apply" class="primary">Appliquer et redémarrer le moteur</button></div>
+        <p id="gpu-placement" class="hint"></p>
+        <div id="gpu-advice" class="hint"></div>
+      </section>
+      <section class="panel">
+        <div class="panel-heading"><h3>Puissance mesurée</h3><span class="pill">Benchmark</span></div>
+        <div class="metric-grid">
+          <div class="metric"><span>Génération</span><strong id="metric-speed">—</strong><small>tokens/s</small></div>
+          <div class="metric"><span>Entrée</span><strong id="metric-input">—</strong><small>tokens/s</small></div>
+          <div class="metric"><span>Temps total</span><strong id="metric-duration">—</strong><small>secondes</small></div>
+        </div>
+        <p id="metric-model" class="hint">Aucune génération mesurée.</p>
+        <button id="benchmark" class="primary">Mesurer le modèle sélectionné</button>
+        <p id="benchmark-text" class="hint"></p>
+      </section>
+      <section class="panel">
+        <h3>Installer un modèle local</h3><p>Première installation : téléchargement Internet de plusieurs Go. Aucune API de génération distante.</p>
+        <label class="field">Modèle<select id="download-model"></select></label>
+        <button id="pull-model" class="primary">Télécharger le modèle</button>
+        <div class="download-status"><progress id="download-progress" max="100" value="0"></progress><p id="download-text"></p></div>
+      </section>
+      <section class="panel">
+        <h3>Capacité de génération</h3>
+        <p>Augmente ces valeurs pour les projets plus longs si ton modèle et ta mémoire le permettent. Redémarrer Atlas rétablit les valeurs par défaut.</p>
+        <label class="field">Contexte maximal<select id="num-ctx"><option value="0" selected>Automatique selon le matériel</option><option value="4096">4 096 tokens</option><option value="8192">8 192 tokens</option><option value="16384">16 384 tokens</option><option value="32768">32 768 tokens</option></select></label>
+        <label class="field">Réponse maximale<select id="num-predict"><option value="0" selected>Automatique selon le matériel</option><option value="1024">1 024 tokens</option><option value="2048">2 048 tokens</option><option value="4096">4 096 tokens</option><option value="8192">8 192 tokens</option></select></label>
+      </section>
+      <section class="panel"><h3>Stockage</h3><p id="data-path" class="monospace"></p><p class="hint">Les conversations, documents et notes restent dans ce dossier. Le moteur local utilise le port 11435.</p></section>
+    </div>
+  </dialog>
+
+  <dialog id="memory-dialog" class="dialog">
+    <div class="dialog-header"><div><h2>Mémoire locale</h2><p>Apprends à Atlas des informations que tu souhaites réutiliser.</p></div><button class="close" data-close="memory-dialog" aria-label="Fermer">×</button></div>
+    <div class="dialog-body">
+      <section class="panel">
+        <h3 id="note-heading">Ajouter une connaissance</h3>
+        <label class="field">Titre<input id="note-title" maxlength="180" placeholder="Ex. conventions de mes projets Python"></label>
+        <label class="field">Contenu<textarea id="note-text" rows="5" placeholder="Information, préférence, documentation…"></textarea></label>
+        <div class="button-row"><button id="save-note" class="primary">Mémoriser</button><button id="cancel-edit" class="secondary hidden">Annuler</button></div>
+      </section>
+      <section class="panel"><h3>Importer des documents</h3><p>PDF textuels ou fichiers texte, y compris les langages de programmation. 8 Mio par fichier.</p>
+        <label class="file-button">Choisir des fichiers<input type="file" id="import-files" multiple></label><p id="import-feedback" class="hint"></p>
+      </section>
+      <section><div class="panel-heading"><h3>Connaissances enregistrées</h3><span id="memory-total" class="pill">0</span></div>
+        <input id="note-filter" placeholder="Filtrer les titres…" aria-label="Filtrer la mémoire">
+        <div id="notes-list" class="notes-list"></div>
+      </section>
+      <p class="hint">Atlas sélectionne des extraits pertinents selon les mots-clés. Ce mécanisme mémorise des connaissances, mais ne réentraîne pas le modèle.</p>
+    </div>
+  </dialog>
+  <dialog id="connectors-dialog" class="dialog wide-dialog">
+    <div class="dialog-header"><div><h2>Connecteurs</h2><p>Branche des outils à Atlas avec le protocole MCP, comme dans Claude. Chaque outil demande ton accord, sauf si tu l'autorises toujours.</p></div><button class="close" data-close="connectors-dialog" aria-label="Fermer">×</button></div>
+    <div class="dialog-body">
+      <section><div class="panel-heading"><h3>Mes connecteurs</h3></div><div id="connectors-list" class="connectors-list"></div></section>
+      <section class="panel"><h3>Ajouter en un clic</h3><p class="hint">Connecteurs officiels du projet MCP. Ils ont besoin de Node.js (npx) ou de uv (uvx) sur ce PC.</p><div id="connectors-presets" class="connectors-presets"></div></section>
+      <section class="panel"><h3>Ajouter un connecteur local (stdio)</h3>
+        <div class="two-fields"><label class="field">Nom<input id="cn-name" maxlength="80" placeholder="Ex. Mon serveur"></label><label class="field">Commande<input id="cn-command" maxlength="300" placeholder="Ex. npx, uvx, python, C:\outils\serveur.exe"></label></div>
+        <label class="field">Arguments<input id="cn-args" placeholder='Ex. -y @modelcontextprotocol/server-filesystem "C:\Users\moi\Documents"'></label>
+        <label class="field">Variables d'environnement (une par ligne, NOM=valeur ; gardées sur ce PC)<textarea id="cn-env" rows="2" placeholder="Ex. GITHUB_PERSONAL_ACCESS_TOKEN=..."></textarea></label>
+        <div class="button-row"><button id="cn-add" class="primary">Ajouter</button><span id="cn-feedback" class="hint"></span></div>
+      </section>
+      <p class="hint">Un connecteur est un programme qui tourne sur ce PC avec tes droits : n'ajoute que ceux en qui tu as confiance. Seuls les connecteurs locaux (stdio) sont pris en charge.</p>
+    </div>
+  </dialog>
+  <dialog id="online-dialog" class="dialog">
+    <div class="dialog-header"><div><h2>IA en ligne <button type="button" class="info" data-info="enligne" aria-label="À quoi ça sert ?">i</button></h2><p>Des IA plus puissantes et gratuites, dans la limite de leurs quotas. Appuie sur un « i » pour savoir à quoi sert chaque élément.</p></div><button class="close" data-close="online-dialog" aria-label="Fermer">×</button></div>
+    <div class="dialog-body">
+      <section class="panel">
+        <div class="panel-heading"><h3>Activation <button type="button" class="info" data-info="activation" aria-label="À quoi ça sert ?">i</button></h3><span id="online-state" class="pill off">Coupées</span></div>
+        <label class="memory-toggle"><input id="online-enabled" type="checkbox"> Autoriser les IA en ligne (décocher coupe tout, même une réponse en cours)</label>
+        <p class="hint">Sont envoyés : ta demande, les échanges déjà faits en ligne dans la même conversation et, avec ton accord, les fichiers joints. Ne partent jamais d'eux-mêmes : tes souvenirs, tes notes, tes projets, tes skills et tes échanges avec le modèle local. Un texte qui ressemble à un mot de passe, une clé, une carte ou un IBAN n'est pas envoyé, mais ce filtre peut en laisser passer : relis avant d'envoyer.</p>
+      </section>
+      <section class="panel">
+        <h3>Hébergeurs gratuits <button type="button" class="info" data-info="hebergeurs" aria-label="À quoi ça sert ?">i</button></h3>
+        <p class="hint">Certains marchent sans compte, d'autres demandent une clé gratuite <button type="button" class="info" data-info="cle" aria-label="À quoi ça sert ?">i</button>. Chacun a une limite d'utilisation <button type="button" class="info" data-info="quota" aria-label="À quoi ça sert ?">i</button>. N'enregistre jamais de carte bancaire chez eux.</p>
+        <p id="online-feedback" class="hint" role="status"></p>
+        <div id="online-providers"></div>
+      </section>
+      <section class="panel">
+        <h3>IA que le routeur peut utiliser <button type="button" class="info" data-info="routeur" aria-label="À quoi ça sert ?">i</button></h3>
+        <p class="hint">Choisis « Routeur Atlas » dans le menu Modèle du chat : il prend une IA cochée ci-dessous. Tu peux aussi choisir une IA précise dans ce menu.</p>
+        <div id="online-models" class="notes-list online-models"></div>
+      </section>
+      <section class="panel">
+        <div class="panel-heading"><h3>Leçons apprises <button type="button" class="info" data-info="lecons" aria-label="À quoi ça sert ?">i</button> <span id="online-lessons-total" class="pill off">0</span></h3><button id="online-lessons-clear" class="secondary danger">Tout effacer</button></div>
+        <label class="memory-toggle"><input id="online-learn" type="checkbox"> Garder les réponses en ligne comme leçons</label>
+        <p class="hint">Atlas les retrouve tout de suite dans sa mémoire. Pour les intégrer au modèle <button type="button" class="info" data-info="entrainement" aria-label="À quoi ça sert ?">i</button> : Atlas-MoE &amp; évolution, « Entraîner avec ma mémoire ».</p>
+        <div id="online-lessons" class="notes-list"></div>
+      </section>
+    </div>
+  </dialog>
+  <dialog id="direction-dialog" class="dialog">
+    <div class="dialog-header"><div><h2>Direction d'Atlas <button type="button" class="info" data-info="direction" aria-label="À quoi ça sert ?">i</button></h2><p>Dis à ton IA locale ce qu'elle doit devenir et comment elle doit se comporter.</p></div><button class="close" data-close="direction-dialog" aria-label="Fermer">×</button></div>
+    <div class="dialog-body">
+      <section class="panel">
+        <label class="memory-toggle"><input id="direction-enabled" type="checkbox"> Appliquer ma direction dans Atlas</label>
+        <label class="field" for="direction-mission"><span>Mission <button type="button" class="info" data-info="mission" aria-label="À quoi ça sert ?">i</button></span></label>
+        <textarea id="direction-mission" rows="3" maxlength="1500" placeholder="Ex. Devenir experte en jeux Unity et en Python, et m'apprendre à programmer pas à pas."></textarea>
+      </section>
+      <section class="panel">
+        <div class="panel-heading"><h3>Objectifs <button type="button" class="info" data-info="objectifs" aria-label="À quoi ça sert ?">i</button></h3><button id="direction-add-objective" class="secondary">Ajouter un objectif</button></div>
+        <div id="direction-objectives" class="direction-list"></div>
+      </section>
+      <section class="panel">
+        <div class="panel-heading"><h3>Règles <button type="button" class="info" data-info="regles" aria-label="À quoi ça sert ?">i</button></h3><button id="direction-add-rule" class="secondary">Ajouter une règle</button></div>
+        <div id="direction-rules" class="direction-list"></div>
+      </section>
+      <section class="panel">
+        <h3>Caractère <button type="button" class="info" data-info="caractere" aria-label="À quoi ça sert ?">i</button></h3>
+        <div class="direction-three">
+          <label class="field">Ton<select id="direction-tone"><option value="">Normal</option><option value="chaleureux">Chaleureux</option><option value="neutre">Neutre</option><option value="direct">Direct</option><option value="humour">Avec humour</option></select></label>
+          <label class="field">Longueur<select id="direction-length"><option value="">Selon la question</option><option value="court">Courte</option><option value="moyen">Moyenne</option><option value="long">Détaillée</option></select></label>
+          <label class="field">Franchise<select id="direction-frankness"><option value="">Normale</option><option value="douce">Avec tact</option><option value="franche">Franche</option><option value="critique">Très critique</option></select></label>
+        </div>
+      </section>
+      <section class="panel">
+        <h3>Autonomie <button type="button" class="info" data-info="autonomie" aria-label="À quoi ça sert ?">i</button></h3>
+        <label class="field">Quand Atlas crée une nouvelle compétence (skill)<select id="direction-autonomy"><option value="propose">Il propose, je valide</option><option value="montre">Il l'active si ses tests passent, puis me la montre</option><option value="seul">Il l'active et l'améliore seul</option></select></label>
+        <label class="memory-toggle"><input id="direction-online" type="checkbox"> Envoyer aussi ma direction aux IA en ligne <button type="button" class="info" data-info="directionenligne" aria-label="À quoi ça sert ?">i</button></label>
+      </section>
+      <section class="panel">
+        <h3>Essayer <button type="button" class="info" data-info="essayer" aria-label="À quoi ça sert ?">i</button></h3>
+        <div class="personal-add"><input id="direction-question" maxlength="1000" placeholder="Ex. Explique-moi une boucle en Python"><button id="direction-test" class="secondary">Comparer</button></div>
+        <p id="direction-test-state" class="hint" role="status"></p>
+        <div id="direction-result" class="direction-result hidden"></div>
+      </section>
+      <section class="panel">
+        <h3>Historique <button type="button" class="info" data-info="historique" aria-label="À quoi ça sert ?">i</button></h3>
+        <div id="direction-versions" class="notes-list"></div>
+      </section>
+    </div>
+    <div class="direction-foot"><span id="direction-feedback" class="hint" role="status"></span><button id="direction-save" class="primary">Enregistrer</button></div>
+  </dialog>
+  <dialog id="personal-dialog" class="dialog">
+    <div class="dialog-header"><div><h2>Mémoire personnelle</h2><p>Ce qu'Atlas retient de toi d'une conversation à l'autre. Tout reste sur ce PC.</p></div><button class="close" data-close="personal-dialog" aria-label="Fermer">×</button></div>
+    <div class="dialog-body">
+      <section class="panel">
+        <label class="memory-toggle"><input id="personal-enabled" type="checkbox" checked> Utiliser ma mémoire personnelle dans les conversations</label>
+        <label class="memory-toggle"><input id="personal-auto" type="checkbox" checked> Apprendre automatiquement de nos échanges (quand le moteur est libre)</label>
+        <p class="hint">Tu peux aussi écrire dans le chat « Retiens que je travaille sous Windows ». Atlas refuse de garder les mots de passe, clés et numéros de carte.</p>
+      </section>
+      <section class="panel">
+        <h3>Ajouter un souvenir</h3>
+        <div class="personal-add"><input id="personal-new" maxlength="300" placeholder="Ex. Je préfère des réponses en français avec des exemples en Python"><button id="personal-add" class="primary">Ajouter</button></div>
+      </section>
+      <section><div class="panel-heading"><h3>Souvenirs</h3><span><button id="personal-learn" class="secondary">Apprendre maintenant</button> <button id="personal-clear" class="secondary danger">Tout effacer</button></span></div>
+        <div id="personal-list" class="notes-list"></div>
+      </section>
+      <section class="panel">
+        <h3>Style personnalisé</h3>
+        <label class="field">Comment Atlas doit-il te répondre quand le style « Personnalisé » est choisi ?<textarea id="personal-custom" rows="3" maxlength="6000" placeholder="Ex. Tutoie-moi, sois direct, termine par les étapes concrètes à faire."></textarea></label>
+        <div class="button-row"><button id="personal-custom-save" class="primary">Enregistrer le style</button><span id="personal-feedback" class="hint"></span></div>
+      </section>
+    </div>
+  </dialog>
+  <dialog id="skills-dialog" class="dialog wide-dialog">
+    <div class="dialog-header"><div><h2>Skills &amp; agents</h2><p>Compétences et spécialistes au format Markdown standard. Active ceux dont tu as besoin, crée les tiens, importe ceux de GitHub.</p></div><button class="close" data-close="skills-dialog" aria-label="Fermer">×</button></div>
+    <div class="dialog-body">
+      <section class="panel">
+        <div class="panel-heading"><div class="button-row skill-tabs"><button id="skills-tab-skill" class="primary">Skills <span id="skills-n-skill"></span></button><button id="skills-tab-agent" class="secondary">Agents <span id="skills-n-agent"></span></button></div><button id="skills-reload" class="secondary" title="Relire les fichiers modifiés à la main">Recharger</button></div>
+        <div class="two-fields">
+          <label class="field">Rechercher<input id="skills-query" placeholder="Ex. sécurité, godot, seo, tests…" autocomplete="off"></label>
+          <label class="field">Afficher<select id="skills-filter"><option value="all">Tous</option><option value="enabled">Activés</option><option value="builtin">Pack Atlas</option><option value="user">Mes créations</option><option value="lib">Importés de GitHub</option></select></label>
+        </div>
+        <p id="skills-summary" class="hint"></p>
+        <div id="skills-list" class="notes-list"></div>
+        <div class="button-row"><button id="skills-prev" class="secondary">← Précédents</button><button id="skills-next" class="secondary">Suivants →</button></div>
+      </section>
+      <section class="panel hidden" id="skill-view">
+        <div class="panel-heading"><h3 id="skill-view-title"></h3><button id="skill-view-close" class="secondary">Fermer</button></div>
+        <p id="skill-view-meta" class="hint"></p>
+        <pre id="skill-view-text" class="code-preview"></pre>
+      </section>
+      <section class="panel">
+        <h3 id="skill-form-heading">Créer un skill ou un agent</h3>
+        <div class="two-fields">
+          <label class="field">Type<select id="skill-kind"><option value="skill">Skill (compétence)</option><option value="agent">Agent (spécialiste)</option></select></label>
+          <label class="field">Nom (minuscules et tirets)<input id="skill-name" maxlength="64" placeholder="deploiement-netlify" autocomplete="off"></label>
+        </div>
+        <label class="field">Description : ce qu'il fait et quand l'utiliser<input id="skill-description" maxlength="1024" placeholder="Déployer un site statique sur Netlify. À utiliser quand…"></label>
+        <label class="field">Instructions (Markdown)<textarea id="skill-body" rows="7" placeholder="1. …"></textarea></label>
+        <label class="field">Tests (un par ligne : question =&gt; mots attendus, séparés par des virgules)<textarea id="skill-tests" rows="3" placeholder="Comment déployer mon site sur Netlify ? =&gt; netlify, build, dossier"></textarea></label>
+        <div class="button-row"><button id="skill-save" class="primary">Créer</button><button id="skill-cancel" class="secondary hidden">Annuler</button></div>
+        <p class="hint">Les fichiers sont aussi modifiables à la main dans le dossier de données d'Atlas : <code>skills/&lt;nom&gt;/SKILL.md</code> et <code>agents/&lt;nom&gt;.md</code>. Clique ensuite sur Recharger.</p>
+      </section>
+      <section class="panel">
+        <div class="panel-heading"><h3>Évolution autonome</h3><span id="evo-state" class="pill off">Prêt</span></div>
+        <p>Atlas peut créer ses propres skills (à ta demande, depuis une conversation ou après un projet réussi du Studio) et les améliorer d'après leurs tests. Chaque changement est versionné et réversible.</p>
+        <div class="two-fields">
+          <label class="field">Niveau d'autonomie<select id="evo-level"><option value="proposer">Proposer : je valide tout</option><option value="semi">Semi-auto : activé si les tests passent</option><option value="auto">Auto : tout est activé, amélioration régulière</option></select></label>
+          <label class="field">Amélioration automatique tous les (heures, mode Auto)<input id="evo-hours" type="number" min="1" max="720" value="24"></label>
+        </div>
+        <label class="memory-toggle"><input id="evo-studio" type="checkbox" checked> Proposer un skill après chaque projet réussi du Studio</label>
+        <div class="button-row"><button id="evo-save" class="secondary">Enregistrer</button></div>
+        <label class="field">Demander un nouveau skill à Atlas<textarea id="evo-request" rows="2" placeholder="Ex. un skill pour écrire des tests Playwright pour mes sites"></textarea></label>
+        <div class="button-row"><button id="evo-create" class="primary">Créer avec Atlas</button></div>
+        <p id="evo-message" class="hint"></p>
+        <h3>Brouillons à valider</h3><div id="evo-drafts" class="notes-list"></div>
+        <details><summary>Journal des changements</summary><div id="evo-journal" class="notes-list"></div></details>
+        <p class="hint">Le modèle n'écrit jamais directement dans tes fichiers : il propose du texte, rangé dans <code>skills/_brouillons</code>. Le pack Atlas, les skills importés et ces réglages ne sont jamais modifiés par lui. Versions : <code>skills_versions/</code> (et un dépôt git local si git est installé).</p>
+      </section>
+      <section class="panel">
+        <h3>Proposer des skills pour un projet</h3>
+        <p>Atlas regarde les fichiers du dossier (package.json, project.godot, android/, .env…) et propose les skills et agents adaptés, activés ou non.</p>
+        <label class="field">Dossier du projet sur ce PC<input id="suggest-folder" placeholder="C:\Users\moi\Documents\mon-site" autocomplete="off"></label>
+        <div class="button-row"><button id="suggest-run" class="primary">Analyser</button><button id="suggest-apply" class="secondary" disabled>Activer la sélection</button></div>
+        <p id="suggest-detected" class="hint"></p>
+        <div id="suggest-list" class="notes-list"></div>
+      </section>
+      <section class="panel">
+        <h3>Choix automatique dans le chat</h3>
+        <p>À chaque message, Atlas choisit l'agent et les skills activés les plus pertinents, puis les ajoute à sa consigne. Tu peux forcer un agent sous la zone de saisie.</p>
+        <div class="two-fields">
+          <label class="field">Skills par message (0 à 6)<input id="select-max" type="number" min="0" max="6" value="3"></label>
+          <label class="field">Modèle d'embeddings local (facultatif)<input id="select-embed" placeholder="nomic-embed-text" autocomplete="off"></label>
+        </div>
+        <p class="hint">Sans modèle d'embeddings, le choix se fait par mots-clés (français et anglais). Avec un modèle comme nomic-embed-text, téléchargé dans Diagnostics, il se fait aussi par le sens.</p>
+        <label class="field">Essayer une demande<input id="select-try" placeholder="Ex. vérifie la sécurité de mon formulaire" autocomplete="off"></label>
+        <div class="button-row"><button id="select-save" class="secondary">Enregistrer</button><button id="select-preview" class="secondary">Voir ce qu'Atlas choisirait</button></div>
+        <p id="select-result" class="hint"></p>
+      </section>
+      <section class="panel">
+        <div class="panel-heading"><h3>Import depuis GitHub</h3><span id="skills-import-state" class="pill off">Arrêté</span></div>
+        <p>Seuls les dépôts sous licence libre sont importés. Atlas copie uniquement les fichiers Markdown : aucun script n'est téléchargé ni exécuté. Les éléments importés arrivent désactivés, sauf le pack de départ.</p>
+        <div id="skills-sources" class="notes-list"></div>
+        <div class="two-fields">
+          <label class="field">Ajouter un dépôt GitHub (propriétaire/nom)<input id="skills-add-repo" placeholder="exemple/mes-skills" autocomplete="off"></label>
+          <label class="field">Mise à jour automatique tous les (jours)<input id="skills-interval" type="number" min="1" max="90" value="7"></label>
+        </div>
+        <label class="memory-toggle"><input id="skills-auto" type="checkbox"> Mettre à jour automatiquement</label>
+        <div class="button-row"><button id="skills-import-run" class="primary">Importer / mettre à jour</button><button id="skills-import-save" class="secondary">Enregistrer les réglages</button></div>
+        <p id="skills-import-message" class="hint"></p>
+      </section>
+    </div>
+  </dialog>
+  <dialog id="studio-dialog" class="dialog wide-dialog">
+    <div class="dialog-header"><div><h2>Studio de programmation autonome</h2><p>Un cahier des charges, une suite de tests figée, plusieurs essais de correction.</p></div><button class="close" data-close="studio-dialog" aria-label="Fermer">×</button></div>
+    <div class="dialog-body">
+      <section class="panel">
+        <h3>Nouveau projet</h3>
+        <label class="field">Cahier des charges<textarea id="studio-spec" rows="5" maxlength="5000" placeholder="Ex. écrire une bibliothèque de calcul de résistances avec validation des entrées…"></textarea></label>
+        <div class="two-fields">
+          <label class="field">Langage testé<select id="studio-runtime"></select></label>
+          <label class="field">Essais (code puis corrections)<select id="studio-attempts"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+        </div>
+        <p id="studio-image" class="hint"></p>
+        <details><summary>Corriger un code existant ou imposer mes propres tests (facultatif)</summary>
+          <label class="field">Code existant (fichier principal)<textarea id="studio-source" rows="5" maxlength="18000" placeholder="Laisse vide pour créer un nouveau projet."></textarea></label>
+          <label class="field">Tests fournis par toi (fichier de test du runtime)<textarea id="studio-tests" rows="5" maxlength="18000" placeholder="Laisse vide pour qu'Atlas écrive les tests avant le code."></textarea></label>
+        </details>
+        <label class="memory-toggle"><input id="studio-experts" type="checkbox"> Consulter les PC de confiance (partage le cahier des charges)</label>
+        <label class="memory-toggle"><input id="studio-remote-review" type="checkbox"> Autoriser aussi la revue distante du code et des journaux de tests</label>
+        <label class="memory-toggle" id="studio-libraries-row"><input id="studio-libraries" type="checkbox"> Autoriser les bibliothèques externes (Python et JavaScript)</label>
+        <details id="studio-packages-box"><summary>Bibliothèques approuvées</summary>
+          <p class="hint">Les bibliothèques populaires (numpy, pandas, requests, lodash, express…) sont autorisées d'office. Ajoute ici les autres, une par ligne.</p>
+          <div class="two-fields"><label class="field">Python<textarea id="packages-python" rows="3" placeholder="rich-click"></textarea></label><label class="field">JavaScript<textarea id="packages-javascript" rows="3" placeholder="left-pad"></textarea></label></div>
+          <div class="button-row"><button id="packages-save" class="secondary">Enregistrer les approbations</button></div><p id="packages-feedback" class="hint"></p>
+        </details>
+        <p class="hint">Les tests sont isolés dans Docker local, sans Internet ni accès à tes dossiers privés. Avec les bibliothèques externes, un premier conteneur les installe depuis PyPI ou npm (paquets binaires uniquement, aucun script d'installation lancé), puis les tests tournent sans réseau.</p>
+        <div class="button-row"><button id="studio-start" class="primary">Créer, tester, corriger</button><button id="studio-check" class="secondary">Vérifier Docker &amp; image</button></div>
+        <p id="studio-online" class="hint warning-text hidden"></p>
+        <p id="studio-diagnostic" class="hint"></p>
+      </section>
+      <section class="panel">
+        <div class="panel-heading"><h3>Projets réalisés</h3><button id="studio-refresh" class="secondary">Actualiser</button></div>
+        <select id="studio-jobs" aria-label="Choisir un projet"></select>
+        <div id="studio-result" class="project-result"></div>
+        <div class="button-row"><button id="studio-cancel" class="secondary" disabled>Arrêter le projet</button><button id="studio-export" class="primary" disabled>Télécharger ZIP</button></div>
+        <label class="field">Fichiers générés<select id="studio-files"></select></label>
+        <pre id="studio-preview" class="code-preview">Choisis un fichier pour l'afficher.</pre>
+      </section>
+    </div>
+  </dialog>
+  <dialog id="explorer-dialog" class="dialog">
+    <div class="dialog-header"><div><h2>Explorateur web <button type="button" class="info" data-info="explorateur" aria-label="À quoi ça sert ?">i</button></h2><p>Ton IA locale va lire des pages web toute seule, selon tes objectifs et tes règles.</p></div><button class="close" data-close="explorer-dialog" aria-label="Fermer">×</button></div>
+    <div class="dialog-body">
+      <section class="panel">
+        <div class="panel-heading"><h3>Explorer maintenant <button type="button" class="info" data-info="explorermaintenant" aria-label="À quoi ça sert ?">i</button></h3><span id="explorer-state" class="pill off">Arrêté</span></div>
+        <p id="explorer-topics" class="hint"></p>
+        <div class="personal-add"><input id="explorer-topic" maxlength="300" placeholder="Sujet précis (facultatif)" aria-label="Sujet précis"><button id="explorer-start" class="primary">Partir</button><button id="explorer-stop" class="secondary danger">Stop</button></div>
+        <p id="explorer-message" class="hint" role="status"></p>
+      </section>
+      <section class="panel">
+        <h3>Autonomie <button type="button" class="info" data-info="explorerauto" aria-label="À quoi ça sert ?">i</button></h3>
+        <label class="memory-toggle"><input id="explorer-enabled" type="checkbox"> Explorer régulièrement quand Atlas est ouvert</label>
+        <div class="two-fields">
+          <label class="field">Avant chaque départ<select id="explorer-ask"><option value="1">Il me demande mon accord</option><option value="0">Il part seul</option></select></label>
+          <label class="field">Une exploration toutes les (heures)<input id="explorer-every" type="number" min="1" max="168"></label>
+          <label class="field">À partir de<select id="explorer-start-hour"><option value="0">0 h</option><option value="1">1 h</option><option value="2">2 h</option><option value="3">3 h</option><option value="4">4 h</option><option value="5">5 h</option><option value="6">6 h</option><option value="7">7 h</option><option value="8">8 h</option><option value="9">9 h</option><option value="10">10 h</option><option value="11">11 h</option><option value="12">12 h</option><option value="13">13 h</option><option value="14">14 h</option><option value="15">15 h</option><option value="16">16 h</option><option value="17">17 h</option><option value="18">18 h</option><option value="19">19 h</option><option value="20">20 h</option><option value="21">21 h</option><option value="22">22 h</option><option value="23">23 h</option></select></label>
+          <label class="field">Jusqu'à<select id="explorer-end-hour"><option value="0">0 h</option><option value="1">1 h</option><option value="2">2 h</option><option value="3">3 h</option><option value="4">4 h</option><option value="5">5 h</option><option value="6">6 h</option><option value="7">7 h</option><option value="8">8 h</option><option value="9">9 h</option><option value="10">10 h</option><option value="11">11 h</option><option value="12">12 h</option><option value="13">13 h</option><option value="14">14 h</option><option value="15">15 h</option><option value="16">16 h</option><option value="17">17 h</option><option value="18">18 h</option><option value="19">19 h</option><option value="20">20 h</option><option value="21">21 h</option><option value="22">22 h</option><option value="23">23 h</option></select></label>
+        </div>
+        <p class="hint">Même heure aux deux endroits : toute la journée.</p>
+      </section>
+      <section class="panel">
+        <h3>Où il peut aller <button type="button" class="info" data-info="explorerzone" aria-label="À quoi ça sert ?">i</button></h3>
+        <label class="field">Zone<select id="explorer-zone"><option value="web">Tout le web public</option><option value="liste">Seulement les sites de ma liste</option></select></label>
+        <label id="explorer-sites-field" class="field">Sites permis (un par ligne)<textarea id="explorer-sites" rows="3" placeholder="docs.python.org"></textarea></label>
+        <label class="field">Sites interdits (un par ligne)<textarea id="explorer-blocked" rows="2" placeholder="exemple.com"></textarea></label>
+        <label class="field">Sujets en plus de tes objectifs (un par ligne)<textarea id="explorer-extra" rows="2" placeholder="Histoire du jeu vidéo"></textarea></label>
+        <div class="two-fields">
+          <label class="field">Pages par exploration<input id="explorer-trip" type="number" min="1" max="30"></label>
+          <label class="field">Pages par jour, au maximum<input id="explorer-day" type="number" min="1" max="300"></label>
+        </div>
+        <div class="button-row"><button id="explorer-save" class="primary">Enregistrer les réglages</button><span id="explorer-feedback" class="hint" role="status"></span></div>
+      </section>
+      <section class="panel">
+        <div class="panel-heading"><h3>Journal <button type="button" class="info" data-info="explorerjournal" aria-label="À quoi ça sert ?">i</button></h3><button id="explorer-clear" class="secondary">Effacer le journal</button></div>
+        <div id="explorer-trips"></div>
+      </section>
+    </div>
+  </dialog>
+  <dialog id="teacher-dialog" class="dialog">
+    <div class="dialog-header"><div><h2>Mode Professeur <button type="button" class="info" data-info="professeur" aria-label="À quoi ça sert ?">i</button></h2><p>Ton IA locale s'entraîne sur des exercices, et des IA en ligne gratuites la corrigent.</p></div><button class="close" data-close="teacher-dialog" aria-label="Fermer">×</button></div>
+    <div class="dialog-body">
+      <section class="panel">
+        <div class="panel-heading"><h3>Faire une séance <button type="button" class="info" data-info="profseance" aria-label="À quoi ça sert ?">i</button></h3><span id="teacher-state" class="pill off">Arrêté</span></div>
+        <p id="teacher-obstacle" class="notice hidden" role="status"></p>
+        <p id="teacher-topics" class="hint"></p>
+        <div class="personal-add"><input id="teacher-topic" maxlength="300" placeholder="Sujet précis (facultatif)" aria-label="Sujet précis"><button id="teacher-start" class="primary">Commencer</button><button id="teacher-stop" class="secondary" disabled>Arrêter</button></div>
+        <p id="teacher-message" class="hint" role="status"></p>
+      </section>
+      <section id="teacher-pending-panel" class="panel hidden">
+        <div class="panel-heading"><h3>À toi de trancher <button type="button" class="info" data-info="proftrancher" aria-label="À quoi ça sert ?">i</button></h3><span id="teacher-pending-count" class="pill warn"></span></div>
+        <div id="teacher-pending" class="teacher-list"></div>
+      </section>
+      <section class="panel">
+        <h3>Progrès par sujet <button type="button" class="info" data-info="profprogres" aria-label="À quoi ça sert ?">i</button></h3>
+        <div id="teacher-progress" class="teacher-list"></div>
+      </section>
+      <section class="panel">
+        <h3>Réglages <button type="button" class="info" data-info="profreglages" aria-label="À quoi ça sert ?">i</button></h3>
+        <label class="memory-toggle"><input id="teacher-enabled" type="checkbox"> Faire des séances régulièrement quand Atlas est ouvert</label>
+        <div class="two-fields">
+          <label class="field">Une séance toutes les (heures)<input id="teacher-every" type="number" min="1" max="168"></label>
+          <label class="field">Exercices par séance<input id="teacher-session" type="number" min="1" max="10"></label>
+          <label class="field">Exercices par jour, au maximum<input id="teacher-day" type="number" min="1" max="100"></label>
+          <label class="field">À partir de<select id="teacher-start-hour"><option value="0">0 h</option><option value="1">1 h</option><option value="2">2 h</option><option value="3">3 h</option><option value="4">4 h</option><option value="5">5 h</option><option value="6">6 h</option><option value="7">7 h</option><option value="8">8 h</option><option value="9">9 h</option><option value="10">10 h</option><option value="11">11 h</option><option value="12">12 h</option><option value="13">13 h</option><option value="14">14 h</option><option value="15">15 h</option><option value="16">16 h</option><option value="17">17 h</option><option value="18">18 h</option><option value="19">19 h</option><option value="20">20 h</option><option value="21">21 h</option><option value="22">22 h</option><option value="23">23 h</option></select></label>
+          <label class="field">Jusqu'à<select id="teacher-end-hour"><option value="0">0 h</option><option value="1">1 h</option><option value="2">2 h</option><option value="3">3 h</option><option value="4">4 h</option><option value="5">5 h</option><option value="6">6 h</option><option value="7">7 h</option><option value="8">8 h</option><option value="9">9 h</option><option value="10">10 h</option><option value="11">11 h</option><option value="12">12 h</option><option value="13">13 h</option><option value="14">14 h</option><option value="15">15 h</option><option value="16">16 h</option><option value="17">17 h</option><option value="18">18 h</option><option value="19">19 h</option><option value="20">20 h</option><option value="21">21 h</option><option value="22">22 h</option><option value="23">23 h</option></select></label>
+        </div>
+        <label class="field">Sujets en plus de tes objectifs (un par ligne)<textarea id="teacher-subjects" rows="3" placeholder="Les boucles en Python"></textarea></label>
+        <div id="teacher-gaps" class="teacher-gaps"></div>
+        <div class="button-row"><button id="teacher-save" class="primary">Enregistrer les réglages</button><span id="teacher-feedback" class="hint" role="status"></span></div>
+      </section>
+      <section class="panel">
+        <div class="panel-heading"><h3>Cahier d'exercices <button type="button" class="info" data-info="profcahier" aria-label="À quoi ça sert ?">i</button></h3><button id="teacher-clear" class="secondary">Effacer le cahier</button></div>
+        <div id="teacher-items" class="teacher-list"></div>
+      </section>
+    </div>
+  </dialog>
+  <dialog id="exam-dialog" class="dialog">
+    <div class="dialog-header"><div><h2>Examen <button type="button" class="info" data-info="examen" aria-label="À quoi ça sert ?">i</button></h2><p>Des questions jamais apprises, pour voir si ton IA locale progresse vraiment.</p></div><button class="close" data-close="exam-dialog" aria-label="Fermer">×</button></div>
+    <div class="dialog-body">
+      <section class="panel">
+        <div class="panel-heading"><h3>Passer un examen <button type="button" class="info" data-info="exampasser" aria-label="À quoi ça sert ?">i</button></h3><span id="exam-state" class="pill off">Arrêté</span></div>
+        <p id="exam-version" class="hint"></p>
+        <div class="button-row"><button id="exam-start" class="primary">Commencer l'examen</button><button id="exam-stop" class="secondary" disabled>Arrêter</button></div>
+        <p id="exam-message" class="hint" role="status"></p>
+      </section>
+      <section class="panel">
+        <h3>Avant et après <button type="button" class="info" data-info="examcomparer" aria-label="À quoi ça sert ?">i</button></h3>
+        <div id="exam-progress"></div>
+        <div id="exam-topics" class="teacher-list"></div>
+      </section>
+      <section class="panel">
+        <h3>Réglages <button type="button" class="info" data-info="examreglages" aria-label="À quoi ça sert ?">i</button></h3>
+        <label class="memory-toggle"><input id="exam-enabled" type="checkbox"> Passer l'examen tout seul à chaque nouvelle version du modèle</label>
+        <label class="field">Questions par examen<input id="exam-size" type="number" min="5" max="200"></label>
+        <div class="two-fields">
+          <label class="field">À partir de<select id="exam-start-hour"><option value="0">0 h</option><option value="1">1 h</option><option value="2">2 h</option><option value="3">3 h</option><option value="4">4 h</option><option value="5">5 h</option><option value="6">6 h</option><option value="7">7 h</option><option value="8">8 h</option><option value="9">9 h</option><option value="10">10 h</option><option value="11">11 h</option><option value="12">12 h</option><option value="13">13 h</option><option value="14">14 h</option><option value="15">15 h</option><option value="16">16 h</option><option value="17">17 h</option><option value="18">18 h</option><option value="19">19 h</option><option value="20">20 h</option><option value="21">21 h</option><option value="22">22 h</option><option value="23">23 h</option></select></label>
+          <label class="field">Jusqu'à<select id="exam-end-hour"><option value="0">0 h</option><option value="1">1 h</option><option value="2">2 h</option><option value="3">3 h</option><option value="4">4 h</option><option value="5">5 h</option><option value="6">6 h</option><option value="7">7 h</option><option value="8">8 h</option><option value="9">9 h</option><option value="10">10 h</option><option value="11">11 h</option><option value="12">12 h</option><option value="13">13 h</option><option value="14">14 h</option><option value="15">15 h</option><option value="16">16 h</option><option value="17">17 h</option><option value="18">18 h</option><option value="19">19 h</option><option value="20">20 h</option><option value="21">21 h</option><option value="22">22 h</option><option value="23">23 h</option></select></label>
+        </div>
+        <div class="button-row"><button id="exam-save" class="primary">Enregistrer les réglages</button><span id="exam-feedback" class="hint" role="status"></span></div>
+      </section>
+      <section class="panel">
+        <h3>Questions réservées <span id="exam-total" class="pill off">0</span> <button type="button" class="info" data-info="examquestions" aria-label="À quoi ça sert ?">i</button></h3>
+        <label class="field">Question<textarea id="exam-question" rows="2" placeholder="Une question dont tu connais la réponse"></textarea></label>
+        <label class="field">Bonne réponse<textarea id="exam-answer" rows="2"></textarea></label>
+        <label class="field">Sujet (facultatif)<input id="exam-topic" maxlength="300" list="exam-topic-list"><datalist id="exam-topic-list"></datalist></label>
+        <div class="button-row"><button id="exam-add" class="primary">Ajouter la question</button></div>
+        <div id="exam-questions" class="notes-list"></div>
+      </section>
+      <section class="panel">
+        <h3>Résultats</h3>
+        <div id="exam-runs" class="teacher-list"></div>
+      </section>
+    </div>
+  </dialog>
+  <dialog id="lab-dialog" class="dialog wide-dialog">
+    <div class="dialog-header"><div><h2>Labo sécurité <button type="button" class="info" data-info="labo" aria-label="À quoi ça sert ?">i</button></h2><p>Contrôle ce qui est à toi, comprends un fichier et entraîne-toi au pentest.</p></div><button class="close" data-close="lab-dialog" aria-label="Fermer">×</button></div>
+    <div class="dialog-body">
+      <div id="lab-busy" class="notice hidden" role="status"><span id="lab-message"></span> <button id="lab-stop" class="secondary">Arrêter</button></div>
+      <section class="panel">
+        <h3>Mes appareils et mes sites <button type="button" class="info" data-info="labcibles" aria-label="À quoi ça sert ?">i</button></h3>
+        <div id="lab-targets" class="notes-list"></div>
+        <div class="direction-three">
+          <label class="field">Ajouter<select id="lab-kind"><option value="appareil">Un appareil de mon réseau</option><option value="site">Mon site Internet</option></select></label>
+          <label class="field">Adresse<input id="lab-address" placeholder="192.168.1.20"></label>
+          <label class="field">Nom (facultatif)<input id="lab-name" maxlength="80" placeholder="Mon NAS"></label>
+        </div>
+        <label class="memory-toggle"><input id="lab-mine" type="checkbox"> C'est à moi, ou j'ai une autorisation écrite du propriétaire</label>
+        <div class="button-row"><button id="lab-add" class="primary">Ajouter</button></div>
+      </section>
+      <section class="panel">
+        <h3>Chercher des failles dans mon code <button type="button" class="info" data-info="labcode" aria-label="À quoi ça sert ?">i</button></h3>
+        <div class="personal-add"><input id="lab-folder" class="lab-input" placeholder="Chemin du dossier, par exemple C:\Projets\MonJeu" aria-label="Dossier du projet"><button id="lab-code" class="primary">Analyser</button></div>
+      </section>
+      <section class="panel">
+        <h3>Comprendre un fichier <button type="button" class="info" data-info="labfichier" aria-label="À quoi ça sert ?">i</button></h3>
+        <div class="personal-add"><input id="lab-file" class="lab-input" type="file" aria-label="Fichier à analyser"><button id="lab-file-start" class="primary">Analyser</button></div>
+      </section>
+      <section class="panel">
+        <h3>Rapports <button type="button" class="info" data-info="labrapports" aria-label="À quoi ça sert ?">i</button></h3>
+        <div id="lab-reports" class="teacher-list"></div>
+      </section>
+      <section class="panel">
+        <div class="panel-heading"><h3>Défis <button type="button" class="info" data-info="labdefis" aria-label="À quoi ça sert ?">i</button> <span id="lab-score" class="pill off"></span></h3><button id="lab-train" class="secondary">Faire passer les défis à mon IA</button></div>
+        <div id="lab-challenges" class="teacher-list"></div>
+      </section>
+    </div>
+  </dialog>
+  <dialog id="learning-dialog" class="dialog">
+    <div class="dialog-header"><div><h2>Apprentissage automatique sur Internet</h2><p>Atlas collecte régulièrement des connaissances sur les thèmes que tu choisis.</p></div><button class="close" data-close="learning-dialog" aria-label="Fermer">×</button></div>
+    <div class="dialog-body">
+      <section class="panel">
+        <h3>Programme de veille</h3>
+        <details><summary>Pack documentation officielle des langages</summary>
+          <p class="hint">Coche les langages voulus : Atlas remplit les thèmes et les domaines officiels. La documentation collectée reste consultable hors ligne dans la mémoire locale.</p>
+          <div id="docs-pack" class="docs-pack"></div>
+          <button id="docs-pack-fill" class="secondary">Remplir les thèmes et domaines</button>
+        </details>
+        <label class="field">Thèmes publics (un par ligne)<textarea id="learning-topics" rows="6" placeholder="Programmation Python
+Architecture électronique"></textarea></label>
+        <label class="field">Domaines de confiance (un par ligne ; une adresse complète est aussi acceptée ; tu peux coller ta liste de 200 sites) <small id="learning-counts"></small><textarea id="learning-domains" rows="8" placeholder="docs.python.org
+docs.ollama.com"></textarea></label>
+        <div class="two-fields">
+          <label class="field">Intervalle (minutes)<input id="learning-interval" type="number" min="15" max="10080" value="60"></label>
+          <label class="field">Pages par cycle<input id="learning-pages" type="number" min="1" max="100" value="4"></label>
+        </div>
+        <label class="memory-toggle"><input id="learning-enabled" type="checkbox"> Activer la collecte périodique</label>
+        <div class="button-row"><button id="learning-save" class="primary">Enregistrer</button><button id="learning-run" class="secondary">Apprendre maintenant</button><button id="learning-test" class="secondary">Tester la recherche</button></div>
+        <div id="learning-test-result" class="hint"></div>
+        <p class="hint">Les pages sont stockées avec leur URL, date et extrait. Jusqu'à 5000 sources sont conservées sur ce PC (davantage avec un coffre dans Disques &amp; NAS). Jusqu'à 100 thèmes et 500 domaines : chaque cycle en traite une partie, la rotation finit par tous les couvrir. La veille ne modifie pas les poids du modèle et ne lance aucun code téléchargé.</p>
+      </section>
+      <section class="panel"><div class="panel-heading"><h3>Dernier cycle</h3><span id="learning-state" class="pill">Arrêté</span></div><p id="learning-result" class="hint">Aucun cycle pour le moment.</p><p id="learning-next" class="hint"></p><div id="learning-errors" class="hint"></div><div id="learning-history" class="hint"></div></section>
+    </div>
+  </dialog>
+  <dialog id="project-dialog" class="dialog wide-dialog">
+    <div class="dialog-header"><div><h2 id="project-heading">Projet</h2><p id="project-sub">Conversations, instructions et connaissances partagées.</p></div><button class="close" data-close="project-dialog" aria-label="Fermer">×</button></div>
+    <div class="dialog-body project-body">
+      <section class="panel">
+        <label class="field">Nom<input id="project-name" maxlength="120" placeholder="Ex. Mon jeu vidéo"></label>
+        <label class="field">Description<textarea id="project-description" rows="2" maxlength="2000" placeholder="À quoi sert ce projet ?"></textarea></label>
+        <label class="field">Instructions du projet (ajoutées à chaque conversation)<textarea id="project-instructions" rows="5" maxlength="12000" placeholder="Ex. Réponds comme un développeur C++ expérimenté, avec du code complet et commenté."></textarea></label>
+        <div class="two-fields">
+          <label class="field">Modèle par défaut<select id="project-model"><option value="">Comme d'habitude</option></select></label>
+          <label class="field">Mode<select id="project-persona"><option value="">Comme d'habitude</option><option value="general">Généraliste</option><option value="code">Développeur</option></select></label>
+          <label class="field">Internet<select id="project-web"><option value="">Comme d'habitude</option><option value="auto">Automatique</option><option value="on">Forcé</option><option value="off">Désactivé</option></select></label>
+          <label class="field">Agent<select id="project-agent"><option value="">Comme d'habitude</option></select></label>
+        </div>
+        <div class="button-row"><button id="project-save" class="primary">Enregistrer</button><button id="project-pin" class="secondary">📌 Épingler</button><button id="project-archive" class="secondary">Archiver</button><button id="project-export" class="secondary">Exporter (.zip)</button><button id="project-delete" class="secondary danger">Supprimer</button></div>
+      </section>
+      <section class="panel project-existing">
+        <div class="panel-heading"><h3>Conversations</h3><button id="project-chat-new" class="primary">＋ Nouvelle conversation dans ce projet</button></div>
+        <input id="project-search" class="search" placeholder="Rechercher dans les conversations du projet…">
+        <div id="project-search-results" class="hint"></div>
+        <div id="project-chats" class="diag-list"></div>
+      </section>
+      <section class="panel project-existing">
+        <div class="panel-heading"><h3>Connaissances du projet</h3><label class="file-button">Ajouter des fichiers<input type="file" id="project-file-add" multiple></label></div>
+        <p class="hint">Atlas lit ces fichiers une fois et donne au modèle les passages utiles à chaque question du projet (PDF, Word, Excel, PowerPoint, code…).</p>
+        <div id="project-files" class="diag-list"></div>
+      </section>
+      <section class="panel project-existing">
+        <div class="panel-heading"><h3>Mémoire du projet</h3><button id="project-memory-refresh" class="secondary">Mettre à jour avec Atlas</button></div>
+        <p class="hint">Résumé des décisions et préférences, mis à jour automatiquement après quelques échanges. Tu peux le corriger puis Enregistrer.</p>
+        <textarea id="project-memory" rows="6" maxlength="6000"></textarea>
+        <p id="project-folder" class="hint"></p>
+      </section>
+    </div>
+  </dialog>
+  <dialog id="speech-dialog" class="dialog">
+    <div class="dialog-header"><div><h2>Belles voix <button type="button" class="info" data-info="voix" aria-label="À quoi ça sert ?">i</button></h2><p>La voix qui lit les réponses quand tu appuies sur « Lire ». Tout reste sur ce PC.</p></div><button class="close" data-close="speech-dialog" aria-label="Fermer">×</button></div>
+    <div class="dialog-body">
+      <section class="panel" id="speech-current">
+        <div class="panel-heading"><h3>Voix utilisée <button type="button" class="info" data-info="voixactive" aria-label="À quoi ça sert ?">i</button></h3><span id="speech-state" class="pill off">Voix de Windows</span></div>
+        <p id="speech-none" class="hint">Atlas lit avec les voix de Windows. Écoute un extrait ci-dessous, puis installe la voix que tu préfères.</p>
+        <div id="speech-active" class="hidden">
+          <label class="field">Voix<select id="speech-voice" title="La voix qui lira les réponses"></select></label>
+          <div class="button-row"><button id="speech-try" class="primary" title="Lire une phrase avec la voix choisie">Écouter</button><button id="speech-remove" class="secondary" title="Supprimer cette voix et revenir à celles de Windows">Désinstaller</button></div>
+        </div>
+      </section>
+      <section class="panel"><h3>Voix à installer <button type="button" class="info" data-info="voixchoix" aria-label="À quoi ça sert ?">i</button></h3>
+        <p class="hint">Une seule voix est installée à la fois. Si tu en prends une autre, l'ancienne est désinstallée automatiquement, une fois la nouvelle téléchargée et essayée.</p>
+        <div id="speech-engines" class="speech-engines"></div>
+        <div id="speech-job" class="hidden" role="status"><progress id="speech-progress" max="100" value="0" aria-label="Installation de la voix"></progress><div class="button-row"><span id="speech-text" class="hint"></span><button id="speech-cancel" class="secondary">Annuler</button></div></div>
+        <p id="speech-result" class="hint" role="status"></p>
+      </section>
+      <section class="panel" id="speech-mine"><div class="panel-heading"><h3>Ma voix <button type="button" class="info" data-info="mavoix" aria-label="À quoi ça sert ?">i</button></h3><span id="speech-mine-state" class="pill off">Aucun enregistrement</span></div>
+        <p class="hint">Qwen3-TTS peut imiter ta voix. Lis ce texte à voix haute, au calme :</p>
+        <blockquote id="speech-read" class="speech-read"></blockquote>
+        <label class="memory-toggle"><input id="speech-consent" type="checkbox"> C'est ma voix, ou celle d'une personne présente et d'accord</label>
+        <div class="button-row"><button id="speech-record" class="secondary" disabled title="Enregistrer 4 à 30 secondes de voix, gardées sur ce PC">Enregistrer</button><button id="speech-forget" class="secondary hidden" title="Effacer l'enregistrement de ce PC">Effacer ma voix</button></div>
+      </section>
+    </div>
+  </dialog>
+  <dialog id="workspace-dialog" class="dialog">
+    <div class="dialog-header"><div><h2>Mes fichiers</h2><p id="workspace-path">Espace de travail d'Atlas.</p></div><button class="close" data-close="workspace-dialog" aria-label="Fermer">×</button></div>
+    <div class="dialog-body"><section class="panel"><p class="hint">Atlas enregistre ici les fichiers qu'il crée. Un fichier remplacé est d'abord copié dans le sous-dossier .versions. « Joindre » l'ajoute à ton prochain message pour le relire ou le modifier.</p><div id="workspace-list" class="diag-list"></div></section></div>
+  </dialog>
+  <dialog id="activity-dialog" class="dialog wide-dialog">
+    <div class="dialog-header"><div><h2>Activité en direct <button type="button" class="info" data-info="activite" aria-label="À quoi ça sert ?">i</button></h2><p>Ce que fait Atlas en ce moment, et ce qui entre ou sort de la mémoire.</p></div><button class="close" data-close="activity-dialog" aria-label="Fermer">×</button></div>
+    <div class="dialog-body">
+      <section class="panel">
+        <div id="activity-log" class="activity-log" tabindex="0" role="log" aria-live="off" aria-label="Activité d'Atlas"></div>
+        <div id="activity-window" class="button-row"><button id="activity-window-open" class="secondary" title="Affiche ces lignes dans une fenêtre à part, que tu peux garder à côté d'Atlas">Ouvrir la fenêtre noire</button>
+          <label class="memory-toggle"><input id="activity-at-start" type="checkbox"> L'ouvrir à chaque démarrage <button type="button" class="info" data-info="fenetrenoire" aria-label="À quoi ça sert ?">i</button></label></div>
+      </section>
+    </div>
+  </dialog>
+  <dialog id="diag-dialog" class="dialog wide-dialog">
+    <div class="dialog-header"><div><h2>Vérifier et réparer Atlas</h2><p>Atlas contrôle ses composants à chaque démarrage. Chaque réparation dit ce qu'elle télécharge.</p></div><button class="close" data-close="diag-dialog" aria-label="Fermer">×</button></div>
+    <div class="dialog-body">
+      <section class="panel"><div class="panel-heading"><h3>État des composants</h3><span id="diag-state" class="pill">…</span></div>
+        <div id="diag-list" class="diag-list"></div>
+        <div class="button-row"><button id="diag-install-all" class="primary">Tout installer</button><button id="diag-fix-all" class="secondary">Tout réparer</button><button id="diag-refresh" class="secondary">Revérifier</button></div>
+      </section>
+      <section class="panel"><h3>Journal de réparation</h3><pre id="diag-log" class="diag-log">Aucune réparation.</pre></section>
+    </div>
+  </dialog>
+  <dialog id="install-dialog" class="dialog wide-dialog" aria-labelledby="install-title">
+    <div class="dialog-header"><div><h2 id="install-title">Tout installer <button type="button" class="info" data-info="toutinstaller" aria-label="À quoi ça sert ?">i</button></h2><p>Atlas prépare ton PC en une fois. Coche ce que tu veux, puis appuie une seule fois : les étapes s'enchaînent seules.</p></div><button class="close" data-close="install-dialog" aria-label="Fermer">×</button></div>
+    <div class="dialog-body">
+      <section class="panel"><div class="panel-heading"><h3>Ce qui sera installé</h3><span id="install-total" class="pill">…</span></div>
+        <div id="install-steps" class="install-steps" role="group" aria-label="Étapes d'installation"></div>
+        <p id="install-admin" class="hint hidden">Pour WSL 2 et Docker, Windows affichera sa propre fenêtre d'autorisation : réponds Oui. Au premier lancement, Docker affiche son contrat : accepte-le. Ce sont les seules choses à faire toi-même.</p>
+        <p id="install-blocked" class="notice hidden">La virtualisation du processeur est coupée dans le BIOS : WSL 2 et Docker ne peuvent pas démarrer. <button type="button" class="link-inline" id="install-bios">Comment l'activer</button></p>
+        <p class="hint">Tout est gratuit. Sans winget, Atlas télécharge les installateurs officiels et vérifie leur signature. Si Windows doit redémarrer, Atlas se rouvre seul ensuite et termine. Laisse Atlas ouvert ; tu peux fermer cette fenêtre et suivre l'avancement dans « Vérifier &amp; réparer ».</p>
+        <div class="button-row"><button id="install-go" class="primary">Tout installer</button><button id="install-software" class="secondary" title="Ce que fait chaque logiciel, sa taille, et ce qui manque sans lui">Les logiciels expliqués</button><button class="secondary" data-close="install-dialog">Annuler</button></div>
+      </section>
+      <section id="install-progress" class="panel hidden"><h3>Avancement</h3><ol id="install-state" class="install-state"></ol>
+        <div id="install-reboot" class="notice hidden" role="status"><p><strong>Windows doit redémarrer pour terminer.</strong> Enregistre ton travail. Après le redémarrage, Atlas se rouvre tout seul et finit l'installation.</p><div class="button-row"><button id="install-reboot-now" class="primary">Redémarrer maintenant</button><button id="install-reboot-cancel" class="secondary hidden">Annuler le redémarrage</button><button type="button" class="link-inline" id="install-reboot-why">Pourquoi ?</button></div></div>
+        <pre id="install-log" class="diag-log"></pre></section>
+    </div>
+  </dialog>
+  <dialog id="ev8-dialog" class="dialog wide-dialog">
+    <div class="dialog-header"><div><h2>Intelligence évolutive ATLAS</h2><p>ACEE (noyau cognitif), DNGE (croissance neuronale), ANRE (recherche neuronale) et Guardian (protection). Tout ce qui s'affiche ici provient de mesures enregistrées.</p></div><button class="close" data-close="ev8-dialog" aria-label="Fermer">×</button></div>
+    <div class="dialog-body">
+      <section class="panel">
+        <div class="panel-heading"><h3>Pilotage</h3><span id="ev8-state" class="pill off">Mode classique</span></div>
+        <div class="two-fields"><label class="field">Mode<select id="ev8-mode"></select></label><p id="ev8-mode-help" class="hint"></p></div>
+        <div class="button-row evo-controls">
+          <button id="ev8-activate" class="primary">Activer</button><button id="ev8-pause" class="secondary">Pause</button>
+          <button id="ev8-resume" class="secondary">Reprendre</button><button id="ev8-classic" class="secondary">Revenir au mode classique</button>
+          <button id="ev8-rearm" class="secondary">Réarmer Guardian</button><button id="ev8-emergency" class="ev8-emergency">ARRÊT D'URGENCE</button>
+        </div>
+        <p id="ev8-queue" class="hint"></p>
+      </section>
+      <div class="button-row evo-tabs" role="tablist">
+        <button data-tab="acee" class="primary">ACEE</button><button data-tab="dnge" class="secondary">DNGE</button>
+        <button data-tab="anre" class="secondary">ANRE</button><button data-tab="guardian" class="secondary">Guardian</button>
+        <button data-tab="report" class="secondary">Rapport du jour</button>
+      </div>
+      <div id="ev8-tab-acee" class="evo-tab"></div>
+      <div id="ev8-tab-dnge" class="evo-tab hidden"></div>
+      <div id="ev8-tab-anre" class="evo-tab hidden"></div>
+      <div id="ev8-tab-guardian" class="evo-tab hidden"></div>
+      <div id="ev8-tab-report" class="evo-tab hidden"></div>
+    </div>
+  </dialog>
+  <dialog id="cluster-dialog" class="dialog wide-dialog">
+    <div class="dialog-header"><div><h2>Réseau de calcul Atlas</h2><p>Experts indépendants : des PC authentifiés répondent chacun avec leur propre modèle. Pour répartir un seul modèle, lance ATLAS_DISTRIBUE.bat (option 4) après avoir configuré les nœuds avec NOEUD_MODELE.bat. Le modèle atlas-shared apparaît ensuite dans le chat. Voir GUIDE_DISTRIBUE.md.</p></div><button class="close" data-close="cluster-dialog" aria-label="Fermer">×</button></div>
+    <div class="dialog-body">
+      <section class="panel">
+        <h3>Inscrire une machine de confiance</h3><p>Sur le PC distant, installe Atlas et lance <code>NOEUD_ATLAS.bat</code>. Utilise l'adresse du réseau privé ou VPN et recopie les quatre informations affichées. Vérifie l'empreinte hors du réseau.</p>
+        <div class="two-fields"><label class="field">Nom<input id="node-name" placeholder="PC atelier"></label><label class="field">Adresse HTTPS<input id="node-url" placeholder="https://192.168.1.50:9443"></label></div>
+        <label class="field">Identifiant<input id="node-id" maxlength="16" autocomplete="off"></label>
+        <label class="field">Secret d'accès<input id="node-secret" type="password" autocomplete="new-password"></label>
+        <label class="field">Empreinte SHA-256 du certificat<input id="node-fingerprint" maxlength="100" autocomplete="off"></label>
+        <button id="node-add" class="primary">Vérifier et inscrire</button><p id="node-feedback" class="hint"></p>
+      </section>
+      <section class="panel"><div class="panel-heading"><h3>Machines inscrites</h3><button id="node-refresh" class="secondary">Tester les connexions</button></div>
+        <div id="node-list" class="notes-list"></div>
+        <p class="hint">Le réseau est désactivé pour chaque demande tant que tu ne coches pas Experts réseau. Les machines partagent des tâches, pas la VRAM d'un modèle unique.</p>
+      </section>
+    </div>
+  </dialog>
+  <dialog id="brain-dialog" class="dialog wide-dialog">
+    <div class="dialog-header"><div><h2>Atlas-MoE &amp; évolution neuronale</h2><p>Ton modèle local, son apprentissage, ses versions et ses mesures.</p></div><button class="close" data-close="brain-dialog" aria-label="Fermer">×</button></div>
+    <div class="dialog-body">
+      <section class="panel">
+        <div class="panel-heading"><h3>Modèle intelligent local</h3><span id="brain-kind" class="pill">Détection…</span></div>
+        <p id="brain-recommended" class="hint"></p>
+        <label class="field">Variante à installer<select id="brain-variant"><option value="auto">Automatique selon le matériel</option></select></label>
+        <div id="brain-variants" class="notes-list"></div>
+        <label class="memory-toggle"><input id="brain-force" type="checkbox"> Forcer si la mémoire libre semble insuffisante (Ollama utilisera la RAM totale, plus lentement)</label>
+        <button id="brain-install" class="primary">Installer le modèle Atlas</button>
+        <div class="download-status"><progress id="brain-progress" max="100" value="0"></progress><p id="brain-download" class="hint"></p></div>
+        <p class="hint">Les variantes dense et MoE utilisent les poids Qwen3 locaux avec une identité Atlas. La variante MoE 30B possède réellement une architecture à experts ; les modèles légers ne sont pas des MoE.</p>
+      </section>
+      <section class="panel">
+        <div class="panel-heading"><h3>Apprentissage validé</h3><span id="experience-total" class="pill">0 exemples</span></div>
+        <div class="metric-grid">
+          <div class="metric"><span>Entraînement</span><strong id="experience-train">0</strong><small>minimum 20</small></div>
+          <div class="metric"><span>Validation distincte</span><strong id="experience-valid">0</strong><small>minimum 5</small></div>
+          <div class="metric"><span>Entraînement prêt</span><strong id="experience-ready">Non</strong></div>
+        </div>
+        <label class="field">Question ou tâche<textarea id="feedback-question" rows="3" maxlength="4000" placeholder="Information ou cas que le modèle doit apprendre"></textarea></label>
+        <label class="field">Réponse correcte que tu as vérifiée<textarea id="feedback-answer" rows="5" maxlength="6000" placeholder="La réponse de référence ; ne valide pas un contenu non vérifié."></textarea></label>
+        <button id="feedback-add" class="primary">Enseigner cette correction</button>
+        <p id="feedback-message" class="hint"></p>
+        <details><summary>Exemples mémorisés (modifier ou supprimer)</summary><div id="feedback-list" class="notes-list"></div></details>
+        <p class="hint">Les corrections deviennent immédiatement des connaissances locales. Seules les corrections explicitement validées peuvent servir à entraîner les poids ; les pages web collectées ne sont pas utilisées aveuglément comme vérités.</p>
+      </section>
+      <section class="panel" id="memory-training-panel">
+        <div class="panel-heading"><h3>Entraîner avec ma mémoire</h3><span id="mt-total" class="pill off">0 exemple</span></div>
+        <p class="hint">Atlas transforme tes souvenirs, tes notes et tes documents en exercices, puis réentraîne réellement le modèle (adaptation LoRA). La mémoire reste aussi utilisée comme avant à chaque question. Tu peux décocher ce que tu ne veux pas lui apprendre.</p>
+        <div id="mt-sources" class="mt-sources"></div>
+        <details><summary>Choisir les souvenirs et notes un par un</summary><div id="mt-items" class="notes-list"></div></details>
+        <p id="mt-ready" class="hint"></p>
+        <label class="field">Où entraîner<select id="mt-target"><option value="auto">Automatique : la meilleure machine disponible</option></select></label>
+        <div id="mt-targets" class="notes-list"></div>
+        <div class="button-row"><button id="mt-run" class="primary">Entraîner avec ma mémoire</button><button id="mt-scan" class="secondary">Chercher les machines connectées</button></div>
+        <div class="button-row"><button id="mt-prepare" class="secondary">Préparer les poids « mini » (environ 4 Go)</button><button id="mt-install" class="secondary">Installer les modules d'entraînement</button></div>
+        <p id="mt-message" class="hint"></p>
+        <p class="hint">Ordre automatique : carte graphique compatible de ce PC, puis une machine connectée qui accepte d'entraîner (lancée avec NOEUD_ATLAS.bat et l'option d'entraînement), puis plusieurs machines ensemble, sinon le processeur (lent, modèles mini et léger seulement). Les téléphones ne participent pas à l'entraînement. Le résultat apparaît dans « Versions du modèle Atlas » et n'est activé que s'il passe les tests.</p>
+      </section>
+      <section class="panel">
+        <div class="panel-heading"><h3>Évolution automatique</h3><span id="neural-status" class="pill">Arrêtée</span></div>
+        <p id="neural-profile" class="hint"></p><p id="neural-runtime" class="hint"></p>
+        <div class="button-row"><button id="neural-probe" class="secondary">Vérifier le GPU (CUDA / ROCm) et les bibliothèques</button></div>
+        <p id="neural-probe-result" class="hint"></p>
+        <p class="hint">Pour l'entraînement neuronal, lance INSTALLER_NEURONAL.bat puis PREPARER_NEURONAL.bat. Si ton PC n'est pas compatible, Atlas continue à apprendre via sa mémoire.</p>
+        <label class="field">Base neuronale<select id="evolution-base"><option value="auto">Automatique (checkpoint préparé)</option></select></label>
+        <div class="two-fields">
+          <label class="field">Nouveaux exemples avant un cycle<input id="evolution-min" type="number" min="5" max="100" value="10"></label>
+          <label class="field">Intervalle minimal (heures)<input id="evolution-hours" type="number" min="6" max="168" value="24"></label>
+        </div>
+        <h4>Limites de l'entraînement <button type="button" class="info" data-info="limites" aria-label="À quoi ça sert ?">i</button></h4>
+        <div class="direction-three">
+          <label class="field">Étapes<input id="evolution-steps" type="number" min="10" max="1000" value="40"></label>
+          <label class="field">Exemples, au maximum<input id="evolution-examples" type="number" min="32" max="2000" value="256"></label>
+          <label class="field">Progrès minimal (%)<input id="evolution-gain" type="number" min="0" max="20" step="0.5" value="2"></label>
+        </div>
+        <label class="memory-toggle"><input id="evolution-enabled" type="checkbox"> Réentraîner automatiquement quand Atlas est inactif et prêt</label>
+        <label class="memory-toggle"><input id="evolution-activate" type="checkbox" checked> Activer automatiquement les candidats ayant passé l'évaluation</label>
+        <label class="memory-toggle"><input id="evolution-projects" type="checkbox"> Retenir automatiquement les projets dont les tests ont réussi (mémoire seulement)</label>
+        <div class="button-row"><button id="evolution-save" class="primary">Enregistrer le programme</button><button id="evolution-start" class="secondary">Entraîner maintenant</button><button id="evolution-stop" class="secondary" disabled>Arrêter le cycle</button></div>
+        <p id="evolution-run-message" class="hint"></p>
+      </section>
+      <section class="panel">
+        <div class="panel-heading"><h3>Versions du modèle Atlas</h3><button id="evolution-refresh" class="secondary">Actualiser</button></div>
+        <p id="evolution-active-model" class="hint">Modèle neuronal d'origine.</p>
+        <div id="evolution-versions" class="notes-list"></div>
+        <button id="evolution-reset" class="secondary">Revenir au modèle de base</button>
+        <pre id="evolution-log" class="code-preview">Aucun journal sélectionné.</pre>
+        <p class="hint">Une version est acceptée si elle atteint le progrès minimal choisi et ne perd aucun des 8 tests courts. Ce score est une preuve limitée : l'examen en donne une autre. Une version refusée n'est jamais activée toute seule, mais tu peux l'essayer jusqu'à la fermeture d'Atlas.</p>
+      </section>
+    </div>
+  </dialog>
+  <dialog id="managed-dialog" class="dialog wide-dialog">
+    <div class="dialog-header"><div><h2>Cluster intelligent</h2><p>Budgets par PC, plan de couches et entraînement distribué.</p></div><button class="close" data-close="managed-dialog" aria-label="Fermer">×</button></div>
+    <div class="dialog-body">
+      <section class="panel"><div class="panel-heading"><h3>Ressources de ce PC</h3></div>
+        <p id="managed-hardware" class="hint"></p>
+        <div class="form-grid">
+          <label class="field">Calcul CPU/GPU<select id="limit-device"><option value="auto">Automatique</option><option value="cpu">CPU</option></select></label>
+          <label class="field">Rôle du nœud<select id="limit-role"><option value="layers">Couches neuronales</option><option value="experts">Experts MoE dédiés (inférence)</option></select></label>
+          <label class="field">Threads CPU (0 = auto)<input id="limit-cpu" type="number" min="0" value="0"></label>
+          <label class="field">Budget RAM (Gio, 0 = auto)<input id="limit-ram" type="number" min="0" step="0.5"></label>
+          <label class="field">Budget VRAM (Gio, 0 = auto)<input id="limit-vram" type="number" min="0" step="0.5"></label>
+          <label class="field">Budget poids sur disque (Gio)<input id="limit-disk" type="number" min="0" step="1"></label>
+          <label class="memory-toggle"><input id="limit-offload" type="checkbox"> Charger les couches depuis le disque (inférence)</label>
+        </div>
+        <label class="field">Dossier neuronal (local ou NAS, facultatif)<input id="limit-root" placeholder="D:\AtlasNeural ou Z:\Modeles"></label>
+        <p class="hint">Les plafonds guident la répartition ; ils ne sont pas des limites imposées au système. Sur chaque PC, enregistre ses propres réglages puis redémarre NOEUD_MODELE.bat. Une adresse de dossier différente ne déplace aucun modèle existant.</p>
+        <button id="limits-save" class="primary">Enregistrer les ressources</button>
+      </section>
+      <section class="panel"><div class="panel-heading"><h3>Autre moteur local</h3></div>
+        <label class="field">Port HTTP local (0 = désactivé)<input id="backend-port" type="number" min="0" max="65535"></label>
+        <p class="hint">Connecte un serveur de ton choix sur 127.0.0.1 (llama.cpp, vLLM, SGLang) compatible /v1/models et /v1/chat/completions. Atlas ne l'installe pas ; assure-toi que ce serveur n'envoie pas de données vers un cloud.</p>
+        <button id="backend-save" class="secondary">Enregistrer le moteur local</button>
+      </section>
+      <section class="panel"><div class="panel-heading"><h3>État du modèle distribué</h3><span id="managed-state" class="pill">Inactif</span></div>
+        <p id="managed-message" class="hint">Lance ATLAS_CLUSTER_AUTO.bat sur le coordinateur après avoir inscrit les nœuds de confiance.</p>
+        <div id="managed-nodes" class="notes-list"></div><pre id="managed-plan" class="code-preview"></pre>
+      </section>
+      <section class="panel"><div class="panel-heading"><h3>Apprentissage neuronal en arrière-plan</h3></div>
+        <label class="memory-toggle"><input id="managed-train" type="checkbox"> Autoriser LoRA sur mes corrections validées via mes PC inscrits</label>
+        <label class="memory-toggle"><input id="managed-activate" type="checkbox"> Activer les candidats validés automatiquement</label>
+        <div class="form-grid">
+          <label class="field">Inactivité minimale (minutes)<input id="managed-idle" type="number" min="1"></label>
+          <label class="field">Intervalle entre cycles (heures)<input id="managed-hours" type="number" min="1"></label>
+          <label class="field">Nouvelles corrections minimum<input id="managed-new" type="number" min="1"></label>
+          <label class="field">Étapes LoRA<input id="managed-steps" type="number" min="1"></label>
+        </div>
+        <p class="hint">Le chat partagé est suspendu pendant le cycle. Au moins 20 corrections d'entraînement et 5 de validation sont nécessaires. Le mode INT4/disque ne permet pas l'entraînement dans cette version.</p>
+        <button id="managed-save" class="primary">Enregistrer la planification</button>
+        <p id="managed-evaluation" class="hint"></p>
+      </section>
+    </div>
+  </dialog>
+  <dialog id="storage-dialog" class="dialog">
+    <div class="dialog-header"><div><h2>Bibliothèque externe</h2><p>Archive tes connaissances sur un SSD, disque dur ou NAS Synology.</p></div><button class="close" data-close="storage-dialog" aria-label="Fermer">×</button></div>
+    <div class="dialog-body">
+      <section class="panel">
+        <label class="field">Support de la bibliothèque<select id="vault-kind"><option value="local">Disque dur / SSD local</option><option value="nas">NAS Synology / partage réseau monté</option></select></label>
+        <label class="field">Dossier existant (chemin absolu)<input id="vault-path" placeholder="Z:\Atlas ou \\NAS\Atlas"></label>
+        <div class="form-grid">
+          <label class="field">Quota de bibliothèque (Gio)<input id="vault-budget" type="number" min="1"></label>
+          <label class="field">Synchronisation (minutes)<input id="vault-interval" type="number" min="5"></label>
+          <label class="field">Nombre maximum de sources Web<input id="vault-sources" type="number" min="250" max="1000000"></label>
+        </div>
+        <label class="memory-toggle"><input id="vault-enabled" type="checkbox"> Activer l'archivage automatique</label>
+        <label class="memory-toggle"><input id="vault-db" type="checkbox"> Sauvegarder aussi la base complète (conversations et corrections privées)</label>
+        <p class="hint">Le partage doit être monté et accessible. Atlas garde l'index SQLite actif sur ce PC ; les objets documentaires et la sauvegarde sont sur le disque choisi. Les documents archivés restent même après une modification locale. Utilise un dossier privé.</p>
+        <div class="button-row"><button id="vault-save" class="primary">Enregistrer</button><button id="vault-sync" class="secondary">Synchroniser maintenant</button></div>
+        <p id="vault-status" class="hint"></p>
+      </section>
+    </div>
+  </dialog>
+  <dialog id="installed-dialog" class="dialog wide-dialog">
+    <div class="dialog-header"><div><h2>Mes IA installées</h2><p id="installed-summary">Lecture du disque…</p></div><button class="close" data-close="installed-dialog" aria-label="Fermer">×</button></div>
+    <div class="dialog-body">
+      <p id="installed-note" class="notice hidden" role="status"></p>
+      <div id="installed-progress" class="download-status hidden"><progress id="installed-bar" max="100" value="0" aria-label="Téléchargement"></progress><p id="installed-text" class="hint"></p></div>
+      <section class="panel">
+        <div class="panel-heading"><h3>Sur ce PC</h3><button type="button" class="info" data-info="iainstallees" aria-label="À quoi ça sert ?">i</button></div>
+        <div id="installed-list" class="notes-list"></div>
+      </section>
+      <section class="panel">
+        <div class="panel-heading"><h3>Installer une autre IA</h3><button type="button" class="info" data-info="iainstaller" aria-label="À quoi ça sert ?">i</button></div>
+        <div id="installed-more" class="notes-list"></div>
+        <button id="installed-catalogue" class="secondary">Voir tout le catalogue</button>
+      </section>
+    </div>
+  </dialog>
+  <dialog id="delete-model-dialog" class="dialog delete-dialog" aria-labelledby="delete-model-title">
+    <div class="dialog-body">
+      <h3 id="delete-model-title"></h3>
+      <div id="delete-model-text"></div>
+      <div class="button-row"><button id="delete-model-cancel" class="secondary" autofocus>Annuler</button><button id="delete-model-ok" class="delete-button"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg> Supprimer</button></div>
+    </div>
+  </dialog>
+  <dialog id="catalogue-dialog" class="dialog wide-dialog">
+    <div class="dialog-header"><div><h2>Choisir une IA locale</h2><p>Modèles et poids locaux, aucun abonnement IA.</p></div><button class="close" data-close="catalogue-dialog">×</button></div>
+    <div class="dialog-body">
+      <p class="hint" id="catalogue-hardware">Analyse du matériel…</p>
+      <div class="button-row"><button id="catalogue-general" class="primary">Installer le généraliste conseillé</button><button id="catalogue-code" class="secondary">Installer le codeur conseillé</button></div>
+      <p id="catalogue-progress" class="hint"></p><progress id="catalogue-bar" max="100" value="0"></progress>
+      <h3>PC seul / multi-GPU dans un PC (Ollama)</h3><div id="catalogue-local"></div>
+      <h3>Rigs en réseau (checkpoint complet, expérimental)</h3>
+      <p class="hint" id="catalogue-distributed-info"></p><div id="catalogue-distributed"></div>
+      <p id="catalogue-pipeline-log" class="hint"></p><button id="catalogue-stop">Arrêter la préparation du checkpoint</button>
+    </div>
+  </dialog>
+  <dialog id="rig-dialog" class="dialog wide-dialog">
+    <div class="dialog-header"><div><h2>Configurer mon rig</h2><p>Un processus par GPU/CPU, utilisation de la RAM hôte sans double comptage.</p></div><button class="close" data-close="rig-dialog">×</button></div>
+    <div class="dialog-body">
+      <label>Nom du rig <input id="rig-name" type="text"></label>
+      <label>IPv4 privée / VPN <input id="rig-bind" type="text"></label>
+      <label>Checkpoint <select id="rig-base"><option>mini</option><option>light</option><option>medium</option><option>large</option><option>moe</option><option>max</option><option>native</option></select></label>
+      <label>GPU (auto ou 0,1,2…) <input id="rig-gpus" type="text"></label>
+      <label><input id="rig-cpu" type="checkbox"> Ajouter un nœud CPU</label>
+      <label>Port de départ <input id="rig-port" type="number" min="1024" max="65471"></label>
+      <label>Budget RAM hôte en Gio (0 = auto) <input id="rig-ram" type="number" min="0"></label>
+      <label>Budget VRAM par GPU en Gio (0 = auto) <input id="rig-vram" type="number" min="0"></label>
+      <label>Threads CPU (0 = auto) <input id="rig-threads" type="number" min="0"></label>
+      <label>Dossier des checkpoints (vide = défaut) <input id="rig-root" type="text"></label>
+      <label>Rôle <select id="rig-role"><option value="layers">Couches</option><option value="experts">Experts MoE expérimentaux</option></select></label>
+      <button id="rig-save" class="primary">Enregistrer</button>
+      <p class="hint">Lance ATLAS_RIG.bat puis option 4 pour réserver les ressources et démarrer. Les options 2 et 3 affichent l'inventaire et le plan. Aucun port public.</p>
+      <p id="rig-state" class="hint"></p><div id="rig-telemetry"></div>
+    </div>
+  </dialog>
+  <dialog id="manual-dialog" class="dialog manual-dialog" aria-labelledby="manual-heading">
+    <div class="dialog-header"><div><h2 id="manual-heading">Manuel</h2><p>Pose ta question ou choisis un thème. Les réponses sont déjà écrites : aucune IA ne tourne.</p></div><button class="close" data-close="manual-dialog" aria-label="Fermer">×</button></div>
+    <form id="manual-form" class="manual-search" role="search"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><input id="manual-question" type="search" autocomplete="off" maxlength="300" placeholder="Ex. Quelle est ton IP ?" aria-label="Pose ta question au manuel"></form>
+    <div class="manual-body">
+      <nav id="manual-nav" class="manual-nav" aria-label="Thèmes du manuel"></nav>
+      <div class="manual-main"><p id="manual-status" class="hint" role="status"></p><div id="manual-view" tabindex="-1"></div></div>
+    </div>
+  </dialog>
+  <dialog id="guide-dialog" class="dialog wide-dialog">
+    <div class="dialog-header"><div><h2>Premiers pas</h2><p>Avance à ton rythme. Tout est gratuit, et rien ne démarre sans que tu appuies.</p></div><button class="close" data-close="guide-dialog" aria-label="Fermer">×</button></div>
+    <div class="guide-body">
+      <ol id="guide-steps" class="guide-steps" aria-label="Étapes"></ol>
+      <section class="guide-main">
+        <h3 id="guide-title" tabindex="-1"></h3>
+        <div id="guide-view" class="guide-view"></div>
+        <p id="guide-note" class="notice hidden" role="status"></p>
+        <div id="guide-foot" class="guide-foot"></div>
+      </section>
+    </div>
+  </dialog>
+</body>
+</html>

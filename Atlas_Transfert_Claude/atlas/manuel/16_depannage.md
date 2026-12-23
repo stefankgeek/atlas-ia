@@ -1,0 +1,91 @@
+# Dépannage
+ouvre: diag-open
+fenetre: diag-dialog
+
+## aucun-modele | « Aucun modèle » ou Atlas ne répond pas
+montre: #diag-list
+questions: aucun modèle ; atlas ne répond pas ; moteur non connecté ; aucune ia installée
+mots: aucun modèle réponse vide déconnecté
+voir: verifier-reparer catalogue moteur-ollama
+Atlas n'a pas d'IA installée, ou son moteur n'est pas démarré.
+Comment: Ouvre « Vérifier & réparer ». | Répare « Moteur Ollama » s'il est en rouge ou en orange. | Installe une IA si la ligne « IA locale » le demande. | Attends la fin du téléchargement, puis réessaie.
+Exemple: Juste après le démarrage, attends quelques secondes : le moteur se lance.
+
+## atlas-lent | Atlas est lent
+ouvre: settings-open
+montre: #gpu-placement
+questions: atlas est lent ; accélérer atlas ; réponses trop lentes ; ça rame ; mon pc rame
+mots: lent lenteur vitesse accélérer rapide ram
+voir: carte-graphique mesurer-vitesse catalogue contexte
+La cause la plus fréquente est un modèle trop gros pour la carte graphique.
+Comment: Regarde la jauge VRAM, puis « Carte graphique » dans « Diagnostics & modèles ». | Si une part tourne sur le processeur, installe un modèle plus petit. | Remets « Contexte maximal » sur « Automatique ». | Décoche « Réflexion » dans le chat. | Ferme les jeux et les programmes lourds.
+Exemple: Passer de qwen3:14b à qwen3:8b sur une carte de 8 Go change tout.
+Conseil: Pour une question difficile, essaie une IA en ligne gratuite : ton PC ne travaille presque pas.
+
+## memoire-insuffisante | Mémoire insuffisante
+ouvre: catalogue-open
+montre: #catalogue-hardware
+questions: mémoire insuffisante ; out of memory ; pas assez de ram ; le modèle ne se charge pas ; cuda out of memory
+mots: mémoire insuffisante oom ram vram erreur
+voir: catalogue economie-vram contexte
+Le modèle demande plus de mémoire que ton PC n'en a de libre.
+Comment: Ferme les programmes lourds. | Installe un modèle plus petit depuis le « Catalogue IA locales ». | Coche « Économiser la mémoire de la carte ». | Réduis le contexte.
+Exemple: Avec 8 Go de mémoire, reste sous 3 Go de modèle.
+
+## port-occupe | « Port 11435 occupé »
+ouvre: settings-open
+montre: #engine-message
+questions: port occupé ; port 11435 occupé ; un autre programme utilise le port
+mots: port occupé 11435 conflit
+voir: moteur-ollama ports-reseau
+Un autre programme, souvent un ancien moteur d'Atlas, utilise déjà la place du moteur.
+Comment: Ferme toutes les fenêtres d'Atlas et de NOEUD_ATLAS.bat. | Rouvre Atlas : il arrête son ancien moteur tout seul. | Si le message revient, redémarre le PC.
+Exemple: Un même PC ne peut pas être à la fois ton Atlas principal et un nœud.
+
+## telechargement-bloque | Un téléchargement échoue
+ouvre: catalogue-open
+montre: #catalogue-progress
+questions: téléchargement bloqué ; téléchargement échoué ; plus de place sur le disque ; installation interrompue
+mots: téléchargement échec espace disque internet interrompu
+voir: catalogue supprimer-ia tout-installer
+La connexion a coupé, ou il manque de la place sur le disque.
+Comment: Vérifie la place libre : il faut un peu plus que la taille du modèle. | Vérifie ta connexion. | Relance l'installation du même modèle.
+Exemple: Un modèle de 5,2 Go demande environ 8 Go libres.
+
+## maj-annulee | Une mise à jour a été annulée
+montre: #diag-state
+questions: mise à jour annulée ; la mise à jour échoue ; revenir à l'ancienne version
+mots: mise à jour annulée échec retour version
+voir: mises-a-jour une-seule-fenetre verifier-reparer
+Atlas teste chaque nouvelle version. S'il trouve un problème grave, il remet l'ancienne, et tes données restent intactes. Pour un petit défaut, il garde la nouvelle et t'indique la fonction concernée.
+Comment: Lis la raison affichée en haut d'Atlas. | Si un fichier est utilisé par un autre programme, redémarre le PC, ouvre Atlas, puis réponds « Oui ». | Si l'erreur revient, garde ta version et attends la suivante. | Le détail est dans le fichier atlas-bureau.log, dans le dossier d'Atlas.
+Exemple: Un antivirus qui bloque un fichier peut faire échouer une mise à jour.
+
+## micro-refuse | Le micro ne marche pas
+ouvre: diag-open
+montre: #diag-list
+questions: micro refusé ; le micro ne marche pas ; aucune parole reconnue
+mots: micro autorisation windows dictée
+voir: dicter
+Windows bloque le micro, ou la dictée n'est pas installée.
+Comment: Dans Windows, ouvre Paramètres, « Confidentialité et sécurité », « Microphone ». | Autorise les applications de bureau à l'utiliser. | Dans Atlas, vérifie que « Dictée vocale locale » est installée.
+Exemple: Si la dictée est en orange dans « Vérifier & réparer », appuie sur « Réparer ». « Aucune parole reconnue » : vérifie que le bon micro est choisi dans Windows.
+
+## noeud-refuse | Un autre PC refuse la connexion
+ouvre: cluster-open
+montre: #node-refresh
+questions: nœud injoignable ; certificat différent ; authentification refusée ; l'autre pc ne répond pas
+mots: nœud connexion refusée certificat empreinte pare-feu
+voir: inscrire-machine ports-reseau adresse-ip
+L'adresse, le secret ou l'empreinte ne correspond pas, ou le pare-feu bloque.
+Comment: Vérifie que NOEUD_ATLAS.bat est ouvert sur l'autre PC. | Compare l'adresse IP : la box l'a peut-être changée. | Recopie l'identifiant, le secret et l'empreinte. | Autorise le port 9443 dans le pare-feu de l'autre PC.
+Exemple: « Certificat différent » : l'identité a changé. Compare l'empreinte sur l'écran de l'autre PC avant de le réinscrire.
+
+## journal | Lire le journal de réparation
+montre: #diag-log
+questions: où est le journal ; voir les erreurs ; fichier log
+mots: journal log erreur détail
+voir: activite verifier-reparer dossier-donnees
+Le journal garde le détail des réparations. Il aide à comprendre une erreur.
+Comment: Ouvre « Vérifier & réparer », partie « Journal de réparation ». | Si la fenêtre d'Atlas ne s'ouvre pas, lis atlas-bureau.log. | Pour suivre Atlas en direct, ouvre plutôt « Activité en direct ».
+Exemple: Avant de partager un journal, relis-le : il peut contenir le nom de ton compte Windows.

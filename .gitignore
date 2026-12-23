@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+*.env
+_backups/
+# Poids de modèles et données personnelles : jamais dans le dépôt
+*.gguf
+*.safetensors
+*.bin
+*.pt
+checkpoints/
+dist/
+Atlas_Transfert_Claude/Atlas-IA.exe
+Atlas_Transfert_Claude/atlas-bureau.log

@@ -1,0 +1,259 @@
+"""Conversations et mémoire documentaire dans SQLite, sans service distant."""
+import base64
+import collections
+from contextlib import contextmanager
+import json
+import hashlib
+import re
+import sqlite3
+import time
+from pathlib import Path
+
+from .web import HTMLText, pdf_text
+
+MAX_FILE = 8 * 1024 * 1024
+MAX_DOCUMENT_TEXT = 350_000
+STOP = set("avec alors dans pour plus vous nous sont être cette leur aussi tout tous des les une que qui sur est mon mes ma pas par aux ses son lui peut the and from this that have will what which".split())
+
+
+def words(text):
+    return [w for w in re.findall(r"[^\W\d_]+", text.lower(), re.UNICODE) if len(w) > 2 and w not in STOP]
+
+
+def chunks(text):
+    text = text[:MAX_DOCUMENT_TEXT]
+    for i in range(0, len(text), 1400):
+        part = text[max(0, i-150):i+1400].strip()
+        if part:
+            yield part
+
+
+def decode_file(data):
+    name = str(data.get("name", "document"))[:180]
+    raw = base64.b64decode(data["data"], validate=True)
+    if len(raw) > MAX_FILE:
+        raise ValueError("Fichier trop volumineux (8 Mio maximum).")
+    extension = Path(name).suffix.lower()
+    if extension == ".pdf":
+        text = pdf_text(raw)
+    else:
+        try:
+            if raw[:2] in (b"\xff\xfe", b"\xfe\xff"):
+                text = raw.decode("utf-16")
+            else:
+                text = raw.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            try:
+                text = raw.decode("cp1252")
+            except UnicodeDecodeError as exc:
+                raise ValueError("Fichier binaire ou encodage inconnu.") from exc
+        if "\x00" in text or sum(ord(c)<32 and c not in "\n\r\t\f" for c in text)>max(4,len(text)//100):
+            raise ValueError("Fichier binaire non pris en charge. Importe le code ou le texte source.")
+        if extension in {".html", ".htm"}:
+            parser = HTMLText()
+            parser.feed(text)
+            text = parser.result()
+    return name, text[:MAX_DOCUMENT_TEXT]
+
+
+# Sources web conservées sans coffre NAS (environ 12 Ko de texte chacune).
+LOCAL_SOURCES=5000
+
+class Memory:
+    def __init__(self, db):
+        self.db = Path(db)
+        self.max_sources=LOCAL_SOURCES;self.fts=False
+        self.db.parent.mkdir(parents=True, exist_ok=True)
+        with self.connect() as c:
+            c.executescript("""
+                PRAGMA journal_mode=WAL;
+                CREATE TABLE IF NOT EXISTS chats(id INTEGER PRIMARY KEY, title TEXT NOT NULL, updated REAL NOT NULL);
+                CREATE TABLE IF NOT EXISTS messages(id INTEGER PRIMARY KEY, chat INTEGER NOT NULL REFERENCES chats(id) ON DELETE CASCADE,
+                    role TEXT NOT NULL, content TEXT NOT NULL, metadata TEXT NOT NULL DEFAULT '{}');
+                CREATE TABLE IF NOT EXISTS notes(id INTEGER PRIMARY KEY, title TEXT NOT NULL, text TEXT NOT NULL,
+                    kind TEXT NOT NULL, updated REAL NOT NULL);
+                CREATE TABLE IF NOT EXISTS pieces(id INTEGER PRIMARY KEY, note INTEGER NOT NULL REFERENCES notes(id) ON DELETE CASCADE, text TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS learned(url TEXT PRIMARY KEY, note INTEGER NOT NULL REFERENCES notes(id) ON DELETE CASCADE,
+                    digest TEXT NOT NULL, retrieved REAL NOT NULL);
+            """)
+            try:
+                c.executescript("""
+                    CREATE VIRTUAL TABLE IF NOT EXISTS pieces_fts USING fts5(text, content='pieces', content_rowid='id');
+                    CREATE TRIGGER IF NOT EXISTS pieces_fts_ai AFTER INSERT ON pieces BEGIN INSERT INTO pieces_fts(rowid,text) VALUES (new.id,new.text); END;
+                    CREATE TRIGGER IF NOT EXISTS pieces_fts_ad AFTER DELETE ON pieces BEGIN INSERT INTO pieces_fts(pieces_fts,rowid,text) VALUES ('delete',old.id,old.text); END;
+                    CREATE TRIGGER IF NOT EXISTS pieces_fts_au AFTER UPDATE ON pieces BEGIN INSERT INTO pieces_fts(pieces_fts,rowid,text) VALUES ('delete',old.id,old.text); INSERT INTO pieces_fts(rowid,text) VALUES (new.id,new.text); END;
+                    CREATE TABLE IF NOT EXISTS local_index_meta(key TEXT PRIMARY KEY);
+                """)
+                if not c.execute("SELECT 1 FROM local_index_meta WHERE key='fts5-v1'").fetchone():
+                    c.execute("INSERT INTO pieces_fts(pieces_fts) VALUES('rebuild')")
+                    c.execute("INSERT INTO local_index_meta VALUES('fts5-v1')")
+                self.fts=True
+            except sqlite3.OperationalError:pass
+
+    @contextmanager
+    def connect(self):
+        conn = sqlite3.connect(self.db, timeout=20)
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA foreign_keys=ON")
+        try:
+            with conn:
+                yield conn
+        finally:
+            conn.close()
+
+    def list_chats(self):
+        with self.connect() as c:
+            return [dict(r) for r in c.execute("SELECT * FROM chats ORDER BY updated DESC")]
+
+    def new_chat(self):
+        with self.connect() as c:
+            return c.execute("INSERT INTO chats(title,updated) VALUES(?,?)", ("Nouvelle conversation", time.time())).lastrowid
+
+    def messages(self, chat):
+        with self.connect() as c:
+            out = []
+            for row in c.execute("SELECT * FROM messages WHERE chat=? ORDER BY id", (chat,)):
+                d = dict(row); d["metadata"] = json.loads(d["metadata"]); out.append(d)
+            return out
+
+    def add_exchange(self, chat, user, answer, metadata):
+        with self.connect() as c:
+            found = c.execute("SELECT title FROM chats WHERE id=?", (chat,)).fetchone()
+            if not found:
+                raise ValueError("Conversation supprimée ou inexistante.")
+            c.execute("INSERT INTO messages(chat,role,content) VALUES(?,?,?)", (chat,"user",user))
+            c.execute("INSERT INTO messages(chat,role,content,metadata) VALUES(?,?,?,?)",
+                      (chat,"assistant",answer,json.dumps(metadata, ensure_ascii=False)))
+            title = user.splitlines()[0][:64] if found["title"] == "Nouvelle conversation" else found["title"]
+            c.execute("UPDATE chats SET title=?,updated=? WHERE id=?", (title,time.time(),chat))
+
+    def truncate(self, chat, message_id):
+        """Régénérer / Modifier : supprime le message `message_id` et tout ce qui le suit dans la conversation."""
+        with self.connect() as c:
+            row = c.execute("SELECT role FROM messages WHERE id=? AND chat=?", (message_id, chat)).fetchone()
+            if not row:
+                raise ValueError("Message introuvable dans cette conversation.")
+            if row["role"] != "user":
+                raise ValueError("Seule une question peut être modifiée ou régénérée.")
+            n = c.execute("DELETE FROM messages WHERE chat=? AND id>=?", (chat, message_id)).rowcount
+            c.execute("UPDATE chats SET updated=? WHERE id=?", (time.time(), chat))
+            return n
+
+    def search_messages(self, query, limit=40):
+        """Recherche plein texte simple dans toutes les conversations (titres et messages)."""
+        query = " ".join(str(query).split())[:200]
+        if len(query) < 2:
+            return []
+        like = "%" + query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+        out, seen = [], {}
+        with self.connect() as c:
+            rows = c.execute(
+                "SELECT m.id AS message, m.chat, m.role, m.content, c.title, c.updated FROM messages m "
+                "JOIN chats c ON c.id=m.chat WHERE m.content LIKE ? ESCAPE '\\' OR c.title LIKE ? ESCAPE '\\' "
+                "ORDER BY c.updated DESC, m.id LIMIT 400", (like, like)).fetchall()
+        low = query.lower()
+        for r in rows:
+            if seen.get(r["chat"], 0) >= 3 or len(out) >= limit:
+                continue
+            text = r["content"]; i = text.lower().find(low)
+            if i < 0:
+                if r["chat"] in seen:
+                    continue
+                i = 0
+            start = max(0, i - 60)
+            snippet = ("…" if start else "") + " ".join(text[start:i + len(query) + 100].split()) + ("…" if i + len(query) + 100 < len(text) else "")
+            seen[r["chat"]] = seen.get(r["chat"], 0) + 1
+            out.append({"chat": r["chat"], "message": r["message"], "role": r["role"], "title": r["title"], "snippet": snippet})
+        return out
+
+    def delete_chat(self, chat):
+        with self.connect() as c:
+            c.execute("DELETE FROM chats WHERE id=?", (chat,))
+
+    def add_note(self, title, text, kind="note"):
+        title, text = title.strip()[:180], text.strip()[:MAX_DOCUMENT_TEXT]
+        if not title or not text:
+            raise ValueError("Le titre et le contenu sont nécessaires.")
+        with self.connect() as c:
+            nid = c.execute("INSERT INTO notes(title,text,kind,updated) VALUES(?,?,?,?)",
+                            (title,text,kind,time.time())).lastrowid
+            c.executemany("INSERT INTO pieces(note,text) VALUES(?,?)", ((nid,p) for p in chunks(text)))
+            return nid
+
+    def learn_source(self,source,max_sources=None):
+        max_sources=self.max_sources if max_sources is None else max_sources
+        import shutil
+        if shutil.disk_usage(self.db.parent).free<64*1024**2:return "full"
+        url=str(source["url"])[:2000]
+        excerpt=str(source["text"])[:12000].strip()
+        if not url or not excerpt:raise ValueError("Source vide.")
+        digest=hashlib.sha256(excerpt.encode()).hexdigest()
+        title=("Web : "+str(source["title"]))[:180]
+        date=time.strftime("%Y-%m-%d %H:%M",time.localtime())
+        text=f"Source : {url}\nCollecté le : {date}\nType : extrait non vérifié de page publique\n\n{excerpt}"
+        with self.connect() as c:
+            c.execute("BEGIN IMMEDIATE")
+            row=c.execute("SELECT note,digest FROM learned WHERE url=?",(url,)).fetchone()
+            if row and row["digest"]==digest:return "duplicate"
+            if row:
+                nid=row["note"]
+                c.execute("UPDATE notes SET title=?,text=?,updated=? WHERE id=?",(title,text,time.time(),nid))
+                c.execute("DELETE FROM pieces WHERE note=?",(nid,))
+                c.execute("UPDATE learned SET digest=?,retrieved=? WHERE url=?",(digest,time.time(),url))
+                result="updated"
+            else:
+                if c.execute("SELECT count(*) FROM learned").fetchone()[0]>=max_sources:return "full"
+                nid=c.execute("INSERT INTO notes(title,text,kind,updated) VALUES(?,?,?,?)",(title,text,"web automatique",time.time())).lastrowid
+                c.execute("INSERT INTO learned(url,note,digest,retrieved) VALUES(?,?,?,?)",(url,nid,digest,time.time()))
+                result="added"
+            c.executemany("INSERT INTO pieces(note,text) VALUES(?,?)",((nid,p) for p in chunks(text)))
+            return result
+
+    def learned_stats(self):
+        with self.connect() as c:
+            return c.execute("SELECT count(*) FROM learned").fetchone()[0]
+
+    def list_notes(self):
+        with self.connect() as c:
+            return [dict(r) for r in c.execute("SELECT id,title,kind,updated,length(text) AS chars FROM notes ORDER BY updated DESC")]
+
+    def get_note(self, nid):
+        with self.connect() as c:
+            r = c.execute("SELECT * FROM notes WHERE id=?", (nid,)).fetchone()
+            return dict(r) if r else None
+
+    def update_note(self, nid, title, text):
+        title, text = title.strip()[:180], text.strip()[:MAX_DOCUMENT_TEXT]
+        if not title or not text:
+            raise ValueError("Le titre et le contenu sont nécessaires.")
+        with self.connect() as c:
+            if not c.execute("UPDATE notes SET title=?,text=?,updated=? WHERE id=?",
+                             (title,text,time.time(),nid)).rowcount:
+                raise ValueError("Note introuvable.")
+            c.execute("DELETE FROM pieces WHERE note=?", (nid,))
+            c.executemany("INSERT INTO pieces(note,text) VALUES(?,?)", ((nid,p) for p in chunks(text)))
+
+    def delete_note(self, nid):
+        with self.connect() as c:
+            c.execute("DELETE FROM notes WHERE id=?", (nid,))
+
+    def retrieve(self, query, limit=4):
+        terms = set(words(query))
+        if not terms:
+            return []
+        hits = []
+        with self.connect() as c:
+            if self.fts and c.execute("SELECT count(*) FROM notes").fetchone()[0]>250:
+                match=" OR ".join('"'+w.replace('"','""')+'"' for w in sorted(terms)[:32])
+                try:
+                    rows=c.execute("SELECT p.text,n.id,n.title,n.kind FROM pieces_fts f JOIN pieces p ON p.id=f.rowid JOIN notes n ON n.id=p.note WHERE pieces_fts MATCH ? ORDER BY bm25(pieces_fts) LIMIT ?",(match,max(1,min(100,limit)))).fetchall()
+                    return [dict(r) for r in rows]
+                except sqlite3.OperationalError:pass
+            for r in c.execute("SELECT p.text,n.id,n.title,n.kind FROM pieces p JOIN notes n ON n.id=p.note"):
+                tokens = collections.Counter(words(r["text"]))
+                title = set(words(r["title"]))
+                score = sum(min(tokens[w],3) + (2 if w in title else 0) for w in terms)
+                if score:
+                    hits.append((score, dict(r)))
+        hits.sort(key=lambda x: x[0], reverse=True)
+        return [r for _,r in hits[:limit]]

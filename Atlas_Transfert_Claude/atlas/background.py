@@ -1,0 +1,215 @@
+"""Tâches autonomes d'Atlas (explorateur, professeur) : partage du moteur local avec le chat, horaires, arrêt.
+
+Le chat est prioritaire : quand l'utilisateur écrit, la tâche en cours rend le moteur (``claim``), puis reprend son étape."""
+import json
+import re
+import threading
+import time
+from pathlib import Path
+
+from .worker import secure_write
+
+
+class Stopped(Exception):
+    """L'utilisateur a demandé l'arrêt, ou Atlas se ferme."""
+
+
+def parse_object(text):
+    m = re.search(r"\{.*\}", str(text), re.S)
+    try:
+        data = json.loads(m[0]) if m else None
+    except ValueError:
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def strings(value, count, size=400):
+    if not isinstance(value, list):
+        return []
+    return [" ".join(x.split())[:size] for x in value if isinstance(x, str) and x.strip()][:count]
+
+
+def number(data, key, low, high, label, default):
+    try:
+        n = int(data.get(key, default))
+    except (TypeError, ValueError):
+        raise ValueError(f"{label} : nombre entier attendu.") from None
+    if not low <= n <= high:
+        raise ValueError(f"{label} : choisis entre {low} et {high}.")
+    return n
+
+
+def in_hours(cfg, hour):
+    a, b = cfg["start_hour"], cfg["end_hour"]
+    return a == b or (a <= hour < b if a < b else hour >= a or hour < b)
+
+
+def midnight():
+    t = time.localtime()
+    return time.mktime((t.tm_year, t.tm_mon, t.tm_mday, 0, 0, 0, 0, 0, -1))
+
+
+class EngineShare:
+    """Moteur local partagé entre le chat et les tâches autonomes. Une seule instance par serveur."""
+
+    def __init__(self, engine, lock):
+        self.engine, self.lock = engine, lock
+        self.wanted = threading.Event()
+        self.holder = None             # tâche qui utilise le moteur en ce moment
+
+    def interrupt(self, job=None):
+        """Coupe la génération d'une tâche autonome ; sans effet sur une réponse du chat."""
+        event = getattr(self.engine, "cancel_event", None)
+        if event is not None and self.holder is not None and job in (None, self.holder):
+            event.set()
+
+    def claim(self, timeout=30):
+        """Demande venant de l'utilisateur. True si le verrou est obtenu ; à rendre avec ``lock.release()``."""
+        if self.holder is None:
+            # La réponse précédente part juste avant que son verrou soit rendu : un message envoyé aussitôt patiente un instant.
+            return self.lock.acquire(timeout=1)
+        self.wanted.set()
+        try:
+            self.interrupt()
+            got = self.lock.acquire(timeout=timeout)
+            if got and getattr(self.engine, "cancel_event", None) is not None:
+                self.engine.cancel_event.clear()   # l'arrêt visait la tâche autonome, pas la réponse qui commence
+            return got
+        finally:
+            self.wanted.clear()
+
+    def ask(self, job, system, user, predict=700):
+        """Réponse JSON du modèle local, ou None après deux réponses illisibles."""
+        failures = 0
+        while failures < 2:
+            job.check()
+            if self.wanted.is_set() or not self.lock.acquire(timeout=1):
+                time.sleep(0.05)
+                continue
+            self.holder = job
+            try:
+                job.check()
+                model, ctx, _, _ = self.engine.resolve("auto")
+                room = max(600, (min(ctx, 8192) - predict) * 2 - len(system))   # environ deux caractères par token, par prudence
+                text = self.engine.chat(model, [{"role": "system", "content": system}, {"role": "user", "content": user[:room]}],
+                                        json_mode=True, num_ctx=min(ctx, 8192), num_predict=min(predict, max(128, ctx // 2)))
+            except Stopped:
+                raise
+            except Exception:
+                if self.wanted.is_set() or job.cancel.is_set():
+                    continue
+                raise
+            finally:
+                self.holder = None
+                interrupted = self.wanted.is_set()
+                if getattr(self.engine, "cancel_event", None) is not None:
+                    self.engine.cancel_event.clear()
+                self.lock.release()
+            if interrupted:
+                continue
+            data = parse_object(text)
+            if data is not None:
+                return data
+            failures += 1
+        return None
+
+
+class Job:
+    """Tâche autonome : réglages enregistrés, départs réguliers dans les horaires choisis, arrêt immédiat."""
+    FILE = ""
+    DEFAULT = {}
+
+    def __init__(self, path, share):
+        self.path = Path(path) / self.FILE
+        self.share = share
+        self.allowed = lambda: True            # branché par le serveur : faux en indépendance stricte
+        self.lock = threading.RLock()
+        self.closing, self.cancel = threading.Event(), threading.Event()
+        self.running, self.message = False, ""
+        self.last_run, self.cursor = 0.0, 0
+        self.config = json.loads(json.dumps(self.DEFAULT))
+        if self.path.is_file():
+            try:
+                raw = json.loads(self.path.read_text(encoding="utf-8"))
+                self.config = self.clean(raw)
+                self.last_run, self.cursor = float(raw.get("last_run", 0)), int(raw.get("cursor", 0))
+            except (OSError, ValueError, TypeError, AttributeError):
+                pass
+        self.thread = threading.Thread(target=self._scheduler, daemon=True)
+        self.worker = None                     # séance en cours
+
+    @staticmethod
+    def clean(data):
+        raise NotImplementedError
+
+    def begin(self):
+        """Départ régulier, appelé quand les conditions communes sont réunies. Renvoie False si rien n'est à faire."""
+        raise NotImplementedError
+
+    def _save(self):
+        secure_write(self.path, json.dumps({**self.config, "last_run": self.last_run, "cursor": self.cursor}, ensure_ascii=False, indent=2).encode())
+
+    def configure(self, data):
+        with self.lock:
+            new = self.clean({**self.config, **data})
+            if new["enabled"] and not self.config["enabled"]:
+                self.last_run = 0.0            # premier départ sans attendre
+            self.config = new
+            self._save()
+        return self.status()
+
+    def next_run(self):
+        return self.last_run + self.config["every_hours"] * 3600 if self.config["enabled"] else 0
+
+    def check(self):
+        if self.cancel.is_set() or self.closing.is_set():
+            raise Stopped()
+
+    def ready(self):
+        """À appeler avant un départ, sous ``self.lock``."""
+        if self.running:
+            raise ValueError("Une séance est déjà en cours.")
+        if not self.allowed():
+            raise ValueError("Mode indépendance stricte : cette fonction est coupée.")
+
+    def launch(self, message, target, *args):
+        self.last_run = time.time()
+        self._save()
+        self.cancel.clear()
+        self.running, self.message = True, message
+
+        def run():
+            try:
+                target(*args)
+            finally:
+                with self.lock:
+                    self.running, self.message = False, ""
+        self.worker = threading.Thread(target=run, daemon=True)
+        self.worker.start()
+
+    def halt(self):
+        self.cancel.set()
+        self.share.interrupt(self)
+
+    def close(self):
+        self.closing.set()
+        self.halt()
+        for thread in (self.thread, self.worker):
+            if thread and thread.is_alive():
+                thread.join(timeout=5)         # la séance finit d'écrire avant la fermeture de la base
+
+    def tick(self, now=None):
+        now = now or time.time()
+        with self.lock:
+            c = self.config
+            if (not c["enabled"] or self.running or now - self.last_run < c["every_hours"] * 3600
+                    or not in_hours(c, time.localtime(now).tm_hour) or not self.allowed()):
+                return False
+            return self.begin() is not False
+
+    def _scheduler(self):
+        while not self.closing.wait(20):
+            try:
+                self.tick()
+            except Exception as exc:
+                self.message = str(exc)[:300]

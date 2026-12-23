@@ -1,0 +1,29 @@
+Atlas-MoE Local Ultimate 0.5.0 — validation de livraison
+
+- 72 tests découverts : 67 réussis, 5 ignorés (PyTorch, Transformers,
+  Accelerate, Safetensors non installés dans le conteneur).
+- 57 tests précédemment réussis conservés : mémoire, HTTP, studio, TLS réel
+  loopback, chaîne de gradients d'un petit réseau scalaire analytique.
+- Nouveau : tests des plafonds mémoire, plan INT4/disque, refus entraînement
+  non compatible, placement d'experts entiers, arrivée/perte de nœud et
+  reconstruction de sessions (services simulés), seuils de planification,
+  demandes concurrentes via threads sur moteur simulé.
+- Coffre externe : écritures réelles sur un répertoire local simulant un NAS,
+  fichiers content-addressed, snapshot SQLite, déduplication, perte du
+  répertoire sans perte de la base locale, restauration vers nouvelle DB.
+- Connecteur OpenAI-compatible : vrai HTTP sur loopback, moteur distant simulé,
+  modèle détecté/sélectionné/génération via AtlasBrain.
+- Tests miniatures neuronaux livrés : comparaison Qwen3 dense/MoE complet
+  avec découpage et LoRA (2), mode disque, INT4 et expert déporté (3).
+  NON exécutés dans cet environnement ; INSTALLER_DISTRIBUE.bat les lance
+  sur la machine cible. Aucune validation d'un vrai GPU, Qwen3 30B ou 235B,
+  INT4 réel, gradient de vrai Qwen3 distribué, débit LAN/VPN physique,
+  réseau SMB Synology, Windows .bat ou moteur externe réel.
+- Syntaxe Python et JavaScript vérifiée. Interface navigateur non rendue.
+- Moteur natif expérimental : Qwen3 seul, 1024 tokens, cache KV absent,
+  INT4/disque/experts en inférence seulement. Entraînement LoRA réparti
+  BF16/FP32 résident, pas de gradients à travers des experts distants.
+  Plafonds RAM/VRAM heuristiques. Reconfiguration entre requêtes,
+  pas de migration à chaud de calcul en cours. Aucun poids dans le ZIP.
+- Les sources GitHub sont documentées dans TECHNOLOGIES.md. Pas d'installation
+  automatique de code tiers, pas d'inventaire exhaustif du Web. Voir GUIDE_V05.md.

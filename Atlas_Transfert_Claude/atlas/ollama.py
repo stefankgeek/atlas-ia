@@ -1,0 +1,547 @@
+"""Moteur de génération local, avec serveur séparé et cloud désactivé."""
+import atexit
+import json
+import os
+import shutil
+import subprocess
+import threading
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+from .resources import CATALOG as MODELS, hardware, select_installed, model_profile, generation_metrics
+from .uncensored import MODELS as UNCENSORED, is_uncensored
+
+PORT = 11435
+BASE = f"http://127.0.0.1:{PORT}"
+# Ne jamais envoyer une requête locale à un proxy système.
+LOCAL = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+
+class OllamaError(RuntimeError):
+    pass
+
+
+def executable():
+    path = shutil.which("ollama")
+    if path:
+        return path
+    for root in (os.getenv("LOCALAPPDATA"), os.getenv("ProgramFiles")):
+        if root:
+            for rel in ("Programs/Ollama/ollama.exe", "Ollama/ollama.exe"):
+                p = Path(root) / rel
+                if p.is_file():
+                    return str(p)
+    return None
+
+
+def environment(path=None):
+    """Environnement du moteur d'Atlas. Avec ``path`` (dossier de données), v0.9.9 ajoute le choix de carte
+    graphique enregistré dans gpu.json (carte précise, processeur seul, moteur AMD Vulkan ou ROCm)."""
+    env = dict(os.environ)
+    if path is not None:
+        from . import gpu
+        env = gpu.apply(env, gpu.load(path))
+    env.update(OLLAMA_HOST=f"127.0.0.1:{PORT}", OLLAMA_NO_CLOUD="1")
+    return env
+
+
+def request(path, data=None, timeout=10, method=None):
+    body = json.dumps(data).encode() if data is not None else None
+    req = urllib.request.Request(BASE + path, data=body, method=method,
+                                 headers={"Content-Type": "application/json"})
+    try:
+        return LOCAL.open(req, timeout=timeout)
+    except urllib.error.HTTPError as exc:
+        detail = exc.read(2000).decode("utf-8", "replace")
+        raise OllamaError(f"Ollama : erreur HTTP {exc.code}. {detail}") from exc
+    except (OSError, urllib.error.URLError) as exc:
+        raise OllamaError("Ollama ne répond pas sur le port local 11435. "
+                          "Ouvre Diagnostics et clique sur Démarrer le moteur. "
+                          "Si Ollama manque, installe-le puis relance Atlas.") from exc
+
+
+PIDFILE = "ollama.pid"
+NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+
+
+def port_busy():
+    try:
+        with request("/api/version", timeout=1):
+            return True
+    except OllamaError:
+        return False
+
+
+def _output(cmd, timeout=15):
+    """Sortie d'une commande système en texte, quel que soit l'encodage de la console Windows (cp850, cp1252…)."""
+    try:
+        raw = subprocess.run(cmd, capture_output=True, timeout=timeout, creationflags=NO_WINDOW).stdout or b""
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return ""
+    for enc in ("utf-8", "oem" if os.name == "nt" else "latin-1", "cp850", "latin-1"):
+        try:
+            return raw.decode(enc)
+        except (UnicodeDecodeError, LookupError):
+            continue
+    return raw.decode("latin-1", "replace")
+
+
+def _image_name(pid):
+    """Nom de l'exécutable d'un processus, en minuscules ('' si inconnu)."""
+    try:
+        if os.name == "nt":
+            out = _output(["tasklist", "/FI", f"PID eq {pid}", "/FO", "CSV", "/NH"], timeout=10)
+            row = out.strip().splitlines()[0] if out.strip() else ""
+            return row.split(",")[0].strip('"').lower() if row.startswith('"') else ""
+        return Path(f"/proc/{pid}/comm").read_text().strip().lower()
+    except (OSError, ValueError, IndexError, subprocess.TimeoutExpired):
+        return ""
+
+
+def listening_pids(port=PORT):
+    """PID des processus qui écoutent sur le port local (Windows : netstat, ailleurs : vide)."""
+    if os.name != "nt":
+        return []
+    out = _output(["netstat", "-ano", "-p", "TCP"])
+    pids = []
+    for line in out.splitlines():
+        cols = line.split()
+        # Une ligne en écoute a une adresse distante vide (0.0.0.0:0 ou [::]:0), quelle que soit la langue de Windows.
+        if len(cols) >= 5 and cols[1].endswith(f":{port}") and cols[2].endswith(":0") and cols[-1].isdigit():
+            if int(cols[-1]) not in pids:
+                pids.append(int(cols[-1]))
+    return pids
+
+
+def _kill(pid):
+    try:
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"], capture_output=True,
+                           timeout=15, creationflags=NO_WINDOW)
+        else:
+            import signal
+            os.kill(pid, signal.SIGTERM)
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+
+
+def reclaim_orphan(path, wait=15):
+    """Arrête un moteur Ollama laissé par une session Atlas précédente sur le port 11435.
+
+    Seul un processus dont l'exécutable s'appelle ollama est arrêté : jamais un programme inconnu.
+    Renvoie True si le port est libre ensuite."""
+    # Windows : seul le processus qui écoute vraiment sur 11435 est visé (jamais l'Ollama de l'utilisateur sur 11434).
+    # Ailleurs : le PID que nous avons nous-mêmes enregistré au lancement.
+    candidates = listening_pids()
+    if os.name != "nt":
+        try:
+            candidates.append(int((Path(path) / PIDFILE).read_text().strip()))
+        except (OSError, ValueError):
+            pass
+    killed = False
+    for pid in dict.fromkeys(candidates):
+        if pid != os.getpid() and _image_name(pid).startswith("ollama"):
+            _kill(pid); killed = True
+    if not killed:
+        return False
+    end = time.monotonic()+wait
+    while time.monotonic() < end:
+        if not port_busy():
+            return True
+        time.sleep(0.5)
+    return False
+
+
+def bind_to_parent(proc):
+    """Windows : place le moteur dans un « job » fermé avec Atlas, pour qu'il ne survive pas à sa fermeture."""
+    if os.name != "nt" or proc is None:
+        return False
+    try:
+        import ctypes
+        from ctypes import wintypes
+        k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        k32.CreateJobObjectW.restype = wintypes.HANDLE
+        k32.OpenProcess.restype = wintypes.HANDLE
+
+        class Basic(ctypes.Structure):
+            _fields_ = [("a", ctypes.c_int64), ("b", ctypes.c_int64), ("LimitFlags", wintypes.DWORD),
+                        ("c", ctypes.c_size_t), ("d", ctypes.c_size_t), ("e", wintypes.DWORD),
+                        ("f", ctypes.c_size_t), ("g", wintypes.DWORD), ("h", wintypes.DWORD)]
+
+        class Io(ctypes.Structure):
+            _fields_ = [(n, ctypes.c_uint64) for n in ("r", "w", "o", "rb", "wb", "ob")]
+
+        class Extended(ctypes.Structure):
+            _fields_ = [("Basic", Basic), ("Io", Io), ("ProcessMemoryLimit", ctypes.c_size_t),
+                        ("JobMemoryLimit", ctypes.c_size_t), ("PeakProcessMemoryUsed", ctypes.c_size_t),
+                        ("PeakJobMemoryUsed", ctypes.c_size_t)]
+
+        job = k32.CreateJobObjectW(None, None)
+        if not job:
+            return False
+        info = Extended()
+        info.Basic.LimitFlags = 0x2000  # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+        if not k32.SetInformationJobObject(wintypes.HANDLE(job), 9, ctypes.byref(info), ctypes.sizeof(info)):
+            return False
+        handle = k32.OpenProcess(0x0001 | 0x0100, False, proc.pid)  # TERMINATE | SET_QUOTA
+        if not handle:
+            return False
+        ok = bool(k32.AssignProcessToJobObject(wintypes.HANDLE(job), wintypes.HANDLE(handle)))
+        k32.CloseHandle(wintypes.HANDLE(handle))
+        _JOBS.append(job)  # le handle reste ouvert tant qu'Atlas vit ; sa fermeture arrête le moteur
+        return ok
+    except Exception:
+        return False
+
+
+_JOBS = []
+
+
+def model_is_local(model):
+    name = str(model.get("name", model.get("model", ""))).lower()
+    return bool(name) and not any(x in name for x in ("-cloud", ":cloud", "cloud/")) and not (
+        model.get("remote_host") or model.get("remote_model") or model.get("details", {}).get("remote_host")
+    )
+
+
+class Engine:
+    def __init__(self, path):
+        self.path = Path(path)
+        self.child = None
+        self.lock = threading.Lock()
+        self.status_message = ""
+        self.download = {"active": False, "text": "", "progress": 0}
+        self.hw = hardware()
+        self.hw_at = time.monotonic()
+        self.last_metrics = {}
+        self.benchmark_result = {}
+        self.generation_lock = threading.Lock()
+        # v0.9 : bouton « Arrêter » du chat et affichage de la réponse pendant qu'elle s'écrit.
+        self.cancel_event = threading.Event()
+        self.partial = ""
+        self.partial_thinking = ""
+
+    def start(self):
+        with self.lock:
+            if self.child and self.child.poll() is None:
+                return
+            # Refus de faire confiance à un autre serveur sur ce port :
+            # notre propre processus hérite impérativement d'OLLAMA_NO_CLOUD.
+            if port_busy():
+                # Cas fréquent sous Windows : un moteur lancé par une session Atlas précédente
+                # (mise à jour, fermeture brutale) reste ouvert. On l'arrête puis on relance le nôtre.
+                try:
+                    freed = reclaim_orphan(self.path)
+                except Exception:  # ne jamais faire échouer le démarrage ou l'installation sur ce nettoyage
+                    freed = False
+                if not freed:
+                    self.status_message = ("Le port 11435 est occupé par un autre programme que le moteur Atlas. "
+                                           "Ferme l'autre instance Atlas (ou ollama.exe dans le Gestionnaire des tâches) et réessaie.")
+                    return
+            exe = executable()
+            if not exe:
+                self.status_message = "Ollama non détecté. Installe Ollama pour Windows, puis clique sur Démarrer le moteur."
+                return
+            self.path.mkdir(parents=True, exist_ok=True)
+            with (self.path / "ollama.log").open("ab") as log:
+                try:
+                    self.child = subprocess.Popen([exe, "serve"], env=environment(self.path),
+                        stdout=log, stderr=log, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+                    self.status_message = "Démarrage du moteur local…"
+                except OSError as exc:
+                    self.status_message = f"Démarrage impossible : {exc}"
+                    return
+            bind_to_parent(self.child)
+            try:
+                (self.path / PIDFILE).write_text(str(self.child.pid), encoding="ascii")
+            except OSError:
+                pass
+            atexit.register(self.close)
+
+    def ready(self):
+        return bool(self.child and self.child.poll() is None)
+
+    # ------------------------------------------------------------------ v0.9.9 : carte graphique
+    def gpu_status(self):
+        """Choix enregistré, cartes vues par Ollama, répartition GPU/processeur des modèles chargés et conseils."""
+        from . import gpu
+        cfg = gpu.load(self.path)
+        seen = gpu.read_log_devices(self.path) if self.ready() else []
+        if seen:
+            before = [d.get("key") for d in cfg["known"]]
+            gpu.remember(cfg, seen)
+            if [d.get("key") for d in cfg["known"]] != before:
+                gpu.save(self.path, cfg)
+        loaded, ps_error = [], ""
+        if self.ready():
+            try:
+                with request("/api/ps", timeout=3) as r:
+                    loaded = gpu.placement(json.load(r))
+            except (OllamaError, OSError, ValueError) as exc:
+                ps_error = str(exc)[:200]
+        hw = self.refresh_hardware()
+        amd = [{"name": g["name"], "vram": g.get("vram", 0), **g.get("support", {})}
+               for g in hw.get("gpu_other", []) if g.get("vendor") == "amd"]
+        return {"config": {k: v for k, v in cfg.items() if k != "known"}, "devices": cfg["known"], "active": seen,
+                "loaded": loaded, "ps_error": ps_error, "amd": amd, "nvidia": hw.get("gpu", []),
+                "torch_profile": gpu.torch_profile(hw), "env": gpu.ollama_env(cfg), "running": self.ready()}
+
+    def configure_gpu(self, data):
+        """Enregistre le choix puis redémarre le moteur pour l'appliquer (refusé pendant une génération)."""
+        from . import gpu
+        if not self.generation_lock.acquire(False):
+            raise ValueError("Atlas est en train de répondre : réessaie après la réponse.")
+        try:
+            gpu.configure(self.path, data)
+            was = self.ready()
+            Engine.close(self)   # moteur Ollama seulement : le processus neuronal éventuel continue
+            self.child = None
+            if was or data.get("restart") is True:
+                self.start()
+        finally:
+            self.generation_lock.release()
+        return self.gpu_status()
+
+    def refresh_hardware(self, force=False):
+        if force or time.monotonic()-self.hw_at>30:
+            self.hw=hardware();self.hw_at=time.monotonic()
+        return self.hw
+
+    def model_items(self):
+        if not self.ready():
+            raise OllamaError(self.status_message or "Le moteur local n’est pas démarré.")
+        with request("/api/tags", timeout=3) as r:
+            return [m for m in json.load(r).get("models", []) if model_is_local(m)]
+
+    def tags(self):
+        return [m["name"] for m in self.model_items()]
+
+    def resolve(self, requested, ctx=0, predict=0):
+        items=self.model_items();hw=self.refresh_hardware()
+        if requested in ("", "auto"):
+            model,prof=select_installed(items,hw)
+        else:
+            row=next((x for x in items if x["name"]==requested),None)
+            if row is None:raise OllamaError("Modèle absent ou non local.")
+            model=requested;size=float(row.get("size",0) or 0)/1e9 or MODELS.get(model,{}).get("gb",0)
+            prof=model_profile(hw,size)
+        chosen_ctx=ctx or prof["ctx"]; chosen_pred=predict or prof["predict"]
+        chosen_pred=min(chosen_pred,max(512,chosen_ctx//2))
+        return model,chosen_ctx,chosen_pred,prof
+
+    def status(self):
+        self.refresh_hardware()
+        common={"hardware":self.hw,"download":dict(self.download),"catalog":MODELS,
+                "metrics":self.last_metrics,"benchmark":self.benchmark_result,"auto":{}}
+        try:
+            items=self.model_items();models=[x["name"] for x in items]
+            if items:
+                name,profile=select_installed(items,self.hw)
+                common["auto"]={"model":name,**profile}
+            return {**common,"connected":True,"models":models,"message":"Moteur local connecté, cloud désactivé"}
+        except (OllamaError,OSError,ValueError) as exc:
+            return {**common,"connected":False,"models":[],"message":str(exc)}
+
+    CONTINUE = ("Ta réponse a été coupée par la limite de longueur. Continue EXACTEMENT là où tu t'es arrêté, "
+                "sans répéter ni résumer ce qui précède, sans phrase d'introduction. Si tu étais dans un bloc de code, "
+                "continue le code sans rouvrir le bloc.")
+    MAX_CONTINUATIONS = 4
+    STOPPED = "[Réponse arrêtée par l'utilisateur.]"
+
+    def _generate(self, payload, timeout=900, prefix=""):
+        """Génération en flux : le délai s'applique entre deux morceaux, pas à toute la réponse,
+        donc une longue réponse sur CPU ne « plante » plus au bout de 10 minutes.
+        `prefix` (texte déjà écrit) n'est donné que pour la réponse visible : elle est alors
+        recopiée au fil de l'eau dans self.partial. Si cancel_event est posé, le flux est fermé
+        et le morceau déjà reçu est rendu avec done_reason="cancel"."""
+        parts, thinks, calls, final = [], [], [], {}
+        cancel = getattr(self, "cancel_event", None)
+        show = prefix is not None and not payload.get("format")
+        self.gen_thinking = ""
+        with request("/api/chat", {**payload, "stream": True}, timeout=timeout) as r:
+            for line in r:
+                if cancel is not None and cancel.is_set():
+                    final = {"done_reason": "cancel"}
+                    break
+                if not line.strip():
+                    continue
+                data = json.loads(line)
+                if data.get("error"):
+                    raise OllamaError(str(data["error"]))
+                msg = data.get("message", {})
+                parts.append(msg.get("content", ""))
+                if msg.get("tool_calls"):
+                    calls.extend(msg["tool_calls"])   # v0.9.7 : appels d'outils (connecteurs MCP)
+                if msg.get("thinking"):
+                    thinks.append(msg["thinking"])   # v0.9.3 : mode réflexion (champ séparé d'Ollama)
+                if show:
+                    self.partial = (prefix or "") + "".join(parts)
+                    if thinks:
+                        self.partial_thinking = "".join(thinks)
+                if data.get("done"):
+                    final = data
+        self.gen_thinking = "".join(thinks)
+        self.gen_tool_calls = calls
+        return "".join(parts), final
+
+    def chat(self, model, messages, *, json_mode=False, num_ctx=8192, num_predict=2048, think=False, tools=None):
+        """think=True (v0.9.3, mode réflexion) : le modèle réfléchit avant de répondre ; la réflexion est
+        rangée dans self.last_thinking. Si le modèle ne sait pas réfléchir, Atlas répond sans réflexion
+        et le signale dans self.think_note."""
+        think = bool(think) and not json_mode
+        self.last_thinking, self.think_note, self.last_tool_calls, self.tools_note = "", "", [], ""
+        if model not in self.tags():
+            raise OllamaError("Modèle absent ou non local. Télécharge un modèle dans Diagnostics.")
+        payload = {"model": model, "messages": messages,
+                   "options": {"num_ctx": num_ctx, "temperature": 0.1 if json_mode else 0.5,
+                               "num_predict": num_predict}}
+        if json_mode:
+            payload["format"] = "json"
+        if tools and not json_mode:
+            payload["tools"] = list(tools)
+        # Les modèles Atlas sont des Qwen3 : sans cela, la « réflexion » cachée consomme les tokens de la réponse.
+        qwen3 = model.startswith(("qwen3", "atlas-dense", "atlas-moe")) or model in UNCENSORED
+        if qwen3:
+            payload["think"] = False
+        if think:
+            payload["think"] = True
+            # La réflexion consomme aussi des tokens : on lui laisse de la place sans dépasser le contexte.
+            payload["options"]["num_predict"] = min(max(num_predict * 2, 4096), max(num_predict, num_ctx - 1024))
+        cancel = getattr(self, "cancel_event", None)
+        if cancel is not None and cancel.is_set():
+            if json_mode:
+                raise OllamaError("Génération arrêtée par l'utilisateur.")
+            return self.STOPPED
+        with self.generation_lock:
+            if not json_mode:
+                self.partial = ""
+                self.partial_thinking = ""
+            content = final = None
+            for _ in range(3):
+                try:
+                    content, final = self._generate(payload, prefix=None if json_mode else "")
+                    break
+                except OllamaError as exc:
+                    low = str(exc).lower()
+                    if payload.get("tools") and "tools" in low:
+                        # « does not support tools » : réponse sans connecteurs, signalée (v0.9.7).
+                        self.tools_note = "Ce modèle ne sait pas utiliser les outils des connecteurs : réponse sans connecteur."
+                        payload = {k: v for k, v in payload.items() if k != "tools"}
+                    elif payload.get("think") and "think" in low:
+                        # « does not support thinking » : on répond quand même, sans réflexion.
+                        self.think_note = "Ce modèle ne sait pas réfléchir avant de répondre : réponse directe."
+                        payload = {k: v for k, v in payload.items() if k != "think"}
+                        payload["options"] = {**payload["options"], "num_predict": num_predict}
+                    else:
+                        raise
+            if final is None:
+                raise OllamaError("Le modèle a refusé la requête.")
+            self.last_thinking = getattr(self, "gen_thinking", "") if think else ""
+            self.last_tool_calls = list(getattr(self, "gen_tool_calls", []) or [])
+            if self.last_tool_calls:
+                final = {**final, "done_reason": final.get("done_reason") if final.get("done_reason") == "cancel" else "tool_calls"}
+            if think:
+                payload = {k: v for k, v in payload.items() if k != "think"}   # les suites ne réfléchissent plus
+                if qwen3:
+                    payload["think"] = False
+            rounds = 0
+            # Réponse coupée par num_predict : on demande la suite, jusqu'à MAX_CONTINUATIONS fois.
+            while not json_mode and final.get("done_reason") == "length" and rounds < self.MAX_CONTINUATIONS and content:
+                rounds += 1
+                follow = {**payload, "messages": list(messages) + [{"role": "assistant", "content": content[-6000:]},
+                                                                  {"role": "user", "content": self.CONTINUE}]}
+                more, final = self._generate(follow, prefix=content)
+                if not more.strip():
+                    break
+                content += more
+            self.last_metrics = {**generation_metrics(final, model), "continuations": rounds,
+                                 "truncated": final.get("done_reason") == "length",
+                                 "cancelled": final.get("done_reason") == "cancel"}
+        if self.last_metrics["cancelled"]:
+            if json_mode:
+                raise OllamaError("Génération arrêtée par l'utilisateur.")
+            return (content.rstrip() + "\n\n" if content.strip() else "") + self.STOPPED
+        if not content and not self.last_tool_calls:
+            raise OllamaError(final.get("error", "Réponse vide du modèle."))
+        if self.last_metrics["truncated"] and not json_mode:
+            content += "\n\n[Réponse encore incomplète après plusieurs suites : écris « continue » pour obtenir la fin.]"
+        return content
+
+    def capabilities(self, model):
+        """Capacités annoncées par Ollama (/api/show) : « vision », « thinking », « tools »… (v0.9.4).
+        Liste vide si le moteur ne répond pas ; résultat gardé en cache par modèle."""
+        cache = self.__dict__.setdefault("_caps", {})
+        if model in cache:
+            return cache[model]
+        try:
+            with request("/api/show", {"model": model}, timeout=10) as r:
+                caps = [str(c) for c in json.load(r).get("capabilities", []) or []]
+        except Exception:
+            return []
+        cache[model] = caps
+        return caps
+
+    def vision_models(self):
+        """Modèles installés qui voient, du plus léger au plus lourd."""
+        try:
+            items = self.model_items()
+        except Exception:
+            return []
+        rows = [x for x in items if not is_uncensored(x.get("name")) and "vision" in self.capabilities(x.get("name", ""))]
+        return [x["name"] for x in sorted(rows, key=lambda x: float(x.get("size", 0) or 0))]
+
+    def embed(self, model, texts):
+        """Vecteurs d'embeddings locaux (modèle Ollama installé, par ex. nomic-embed-text)."""
+        if model not in self.tags():
+            raise OllamaError("Modèle d'embeddings absent : télécharge-le dans Diagnostics.")
+        out = []
+        for i in range(0, len(texts), 32):
+            with request("/api/embed", {"model": model, "input": texts[i:i+32]}, timeout=120) as r:
+                out.extend(json.load(r).get("embeddings", []))
+        return out
+
+    def benchmark(self,model="auto"):
+        model,ctx,pred,profile=self.resolve(model)
+        text=self.chat(model,[{"role":"user","content":"Explique en français, en 120 mots environ, comment une fonction de tri compare des éléments. Donne un exemple simple."}],num_ctx=min(ctx,4096),num_predict=192)
+        self.benchmark_result={**self.last_metrics,"estimated_fit":profile["fit"],"test":"génération courte, 192 tokens maximum","preview":text[:300]}
+        return self.benchmark_result
+
+    def pull(self, name):
+        if name not in MODELS and name not in UNCENSORED:
+            raise OllamaError("Choisis un modèle dans le catalogue local.")
+        if not self.ready():
+            raise OllamaError("Démarre le moteur avant le téléchargement.")
+        with self.lock:
+            if self.download["active"]:
+                raise OllamaError("Un téléchargement est déjà en cours.")
+            self.download = {"active": True, "text": f"Téléchargement de {name}…", "progress": 0}
+        threading.Thread(target=self._pull, args=(name,), daemon=True).start()
+
+    def _pull(self, name):
+        try:
+            with request("/api/pull", {"model": name, "stream": True}, timeout=180) as r:
+                for line in r:
+                    data = json.loads(line)
+                    if data.get("error"):
+                        raise OllamaError(data["error"])
+                    total = data.get("total", 0)
+                    progress = int(data.get("completed", 0) * 100 / total) if total else 0
+                    self.download = {"active": True, "text": data.get("status", "Téléchargement…"),
+                                     "progress": min(100, max(0, progress))}
+            self.download = {"active": False, "text": f"{name} disponible.", "progress": 100}
+        except Exception as exc:
+            self.download = {"active": False, "text": f"Échec : {exc}", "progress": 0}
+
+    def close(self):
+        if self.ready():
+            self.child.terminate()
+            try:
+                self.child.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                self.child.kill()
+        try:
+            (self.path / PIDFILE).unlink()
+        except OSError:
+            pass

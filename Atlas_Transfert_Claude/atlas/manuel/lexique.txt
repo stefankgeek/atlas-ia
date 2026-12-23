@@ -1,0 +1,62 @@
+ACEE | Partie d'Atlas qui raisonne avec des faits et des règles, sans modèle de langage. | acee
+Adresse IP (IPv4) | Numéro d'un appareil sur un réseau, par exemple 192.168.1.20. | adresse-ip
+Agent | Spécialiste décrit par un texte, qu'Atlas peut suivre pour une demande. | skills-activer
+ANRE | Partie d'Atlas qui invente et compare de petites architectures de réseaux. | dnge-anre
+API | Porte d'entrée qui permet à deux programmes de se parler. | cle-hebergeur
+Artefact | Page, dessin ou schéma créé par Atlas et affiché à côté du chat. | apercu-artefact
+Bac à sable | Espace isolé où un programme peut tourner sans toucher au reste du PC. | docker
+Benchmark | Mesure de vitesse faite dans des conditions identiques. | mesurer-vitesse
+Certificat | Carte d'identité numérique d'une machine ou d'un site. | inscrire-machine
+Checkpoint | Fichiers complets d'un modèle, utilisés pour l'entraîner ou le répartir. | poids-prepares
+Clé API | Code secret qui relie une demande à ton compte chez un hébergeur. | cle-hebergeur
+Connecteur (MCP) | Petit programme qui donne un outil à l'IA, comme lire un fichier. | connecteurs-ajouter
+Console (fenêtre noire) | Fenêtre qui n'affiche que du texte. Celle d'Atlas montre son activité en direct. | fenetre-noire
+Contexte | Quantité de texte que le modèle garde sous les yeux pendant une réponse. | contexte
+Couche | Étage d'un modèle. Un gros modèle en a plusieurs dizaines, que l'on peut répartir entre des PC. | modele-reparti
+CPU (processeur) | Le cerveau général du PC. Il peut faire tourner une IA, plus lentement qu'une carte graphique. | carte-graphique
+CUDA | Outil de NVIDIA pour faire calculer ses cartes graphiques. | carte-graphique
+Dense | Modèle qui utilise tous ses paramètres à chaque mot. Le contraire de MoE. | modele-atlas
+DNGE | Partie d'Atlas qui fait grandir de petits réseaux neuronaux. | dnge-anre
+Docker | Programme qui crée des bacs à sable pour tester du code. | docker
+Embeddings | Façon de transformer un texte en nombres pour comparer les sens. | choix-automatique
+Empreinte (SHA-256) | Longue suite de caractères qui identifie un fichier ou une machine. Si elle change, il faut vérifier pourquoi. | inscrire-machine
+Entraînement | Modification du modèle à partir d'exemples, pour qu'il retienne quelque chose. | entrainer-memoire
+Fichier .env | Fichier texte qui garde tes clés et des réglages, sur ton PC. | jeton-github
+GGUF | Format de fichier compact pour les modèles qui tournent sur un PC ou un téléphone. | android
+Gio | Unité de mémoire proche du Go : 1 Gio vaut environ 1,07 Go. | cluster-ressources
+GPU (carte graphique) | Puce spécialisée qui calcule très vite. Elle accélère beaucoup l'IA. | carte-graphique
+Guardian | Gardien d'Atlas : il limite la chaleur, la mémoire et le processeur des moteurs évolutifs. | limites-guardian
+Hébergeur | Organisation qui prête ses ordinateurs pour faire tourner une IA en ligne. | cle-hebergeur
+Inférence | Le moment où un modèle calcule sa réponse. | mesurer-vitesse
+Jeton GitHub | Code qui donne accès à un dépôt GitHub privé. Atlas n'en a plus besoin pour ses mises à jour. | jeton-github
+Leçon | Question et réponse gardées pour aider ton IA plus tard. | lecons
+LLM (modèle de langage) | Programme entraîné à écrire du texte. C'est ce qu'on appelle souvent « une IA ». | modele-chat
+LoRA | Méthode d'entraînement légère : on ajoute un petit complément au modèle au lieu de tout refaire. | entrainer-memoire
+MoE (mélange d'experts) | Modèle divisé en experts, dont une partie seulement travaille à chaque mot. | modele-atlas
+Modèle | Le fichier qui contient ce que l'IA a appris. | catalogue
+NAS | Boîtier avec des disques, relié au réseau de la maison, pour ranger des fichiers. | bibliotheque-externe
+Non censuré (abliterated) | Se dit d'un modèle dont on a retiré les refus. Il répond à presque tout, sans être plus fiable. | non-censure
+Nœud | Machine qui participe au travail d'un groupe. | inscrire-machine
+OCR | Lecture du texte contenu dans une image. | images-vision
+Ollama | Programme qui fait tourner les modèles sur ton PC. | moteur-ollama
+Paramètres | Nombres réglés pendant l'entraînement d'un modèle. « 4B » veut dire 4 milliards. | catalogue
+Pare-feu | Protection qui bloque les connexions non prévues. | ports-reseau
+Poids | Autre nom des paramètres d'un modèle. | poids-prepares
+Port | Numéro de porte d'un programme sur un PC. L'adresse IP est la rue, le port est la porte. | ports-reseau
+Prompt | Le texte de ta demande à l'IA. | poser-question
+PyTorch | Outil de calcul utilisé pour entraîner des modèles. | poids-prepares
+Quantification | Compression d'un modèle pour qu'il prenne moins de mémoire, avec une petite perte de précision. | economie-vram
+Quota | Quantité permise sur une période, par exemple 100 demandes par jour. | quotas
+RAM (mémoire vive) | Mémoire de travail du PC, vidée à l'arrêt. | materiel-detecte
+Rig | PC équipé de plusieurs cartes graphiques. | rig-reseau
+ROCm | Outil d'AMD pour faire calculer certaines de ses cartes. | moteur-amd
+Routeur Atlas | Choisit une IA en ligne à ta place et en change en cas de panne. À ne pas confondre avec ta box Internet. | routeur
+Skill (compétence) | Fiche de méthode que l'IA suit pour mieux réussir une tâche. | skills-activer
+Synthèse vocale (TTS) | Programme qui transforme un texte écrit en voix. Kokoro et Qwen3-TTS en sont deux. | belles-voix
+Termux | Application Android qui permet de lancer des programmes comme Atlas. | android
+Thread | File de travail du processeur. Plus il y en a, plus il fait de choses en même temps. | cluster-ressources
+Token | Petit morceau de texte. 1 000 tokens font environ 700 mots. | contexte
+Validation | Exemples mis de côté pour vérifier qu'un entraînement a vraiment servi. | entrainement-limites
+VPN | Tunnel privé entre des machines éloignées. | ports-reseau
+VRAM | Mémoire de la carte graphique. C'est elle qui limite souvent la taille du modèle. | economie-vram
+Vulkan | Façon de faire calculer une carte graphique, compatible avec toutes les Radeon récentes. | moteur-amd

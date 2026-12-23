@@ -1,0 +1,12 @@
+# Modules optionnels nécessaires à la recherche et aux PDF.
+ddgs>=9,<10
+pypdf>=5,<7
+# Génération du certificat TLS local des nœuds de calcul.
+cryptography>=43,<47
+# Mesures matérielles d'ATLAS Guardian (v0.8). Sans psutil, les moteurs évolutifs ne démarrent pas.
+psutil>=5.9,<8
+# Lecture et création de fichiers bureautiques et d'images (outils fichiers d'Atlas).
+python-docx>=1.1,<2
+openpyxl>=3.1,<4
+python-pptx>=1.0,<2
+Pillow>=10,<13

@@ -1,0 +1,136 @@
+"""Page « Mes IA installées » (v0.22.0) : modèles présents sur le disque, celui qui est en mémoire, et leur suppression.
+
+Deux noms peuvent utiliser le même fichier de poids : « atlas-dense:8b » est créé à partir de « qwen3:8b ». En supprimer un seul
+ne libère alors aucune place. Atlas le lit dans la fiche du modèle (/api/show) et propose de supprimer les deux.
+Seuls les modèles du moteur Ollama sont concernés : les poids d'entraînement et les versions entraînées ne sont jamais touchés."""
+import json
+import re
+import time
+
+from .gpu import placement
+from .model_catalog import disk_free, local_rows, ollama_folder
+from .ollama import OllamaError, request
+from .resources import CATALOG
+from .brain_config import BRAINS
+from .uncensored import MODELS as UNCENSORED, is_uncensored
+
+WEIGHTS = re.compile(r"^FROM\s+\S.*?sha256[-:]([0-9a-f]{64})\s*$", re.M | re.I)
+BASES = {b["alias"]: b["ollama"] for b in BRAINS.values()}
+
+
+class Installed:
+    def __init__(self, state):
+        self.state, self.engine = state, state.engine
+        self.details = {}                       # (nom, empreinte) : (fichier de poids, capacités)
+
+    # ------------------------------------------------------------------ lecture
+    def _detail(self, item):
+        key = (item["name"], item.get("digest", ""))
+        if key not in self.details:
+            try:
+                with request("/api/show", {"model": item["name"]}, timeout=10) as r:
+                    data = json.load(r)
+            except (OllamaError, OSError, ValueError):
+                return "", []                   # nouvel essai à la prochaine lecture
+            found = WEIGHTS.search(str(data.get("modelfile", "")))
+            self.details[key] = (found[1].lower() if found else "", [str(c) for c in data.get("capabilities") or []])
+        return self.details[key]
+
+    def _loaded(self):
+        try:
+            with request("/api/ps", timeout=3) as r:
+                return {m["name"]: m["text"] for m in placement(json.load(r))}
+        except (OllamaError, OSError, ValueError):
+            return {}
+
+    def _label(self, name):
+        if name in CATALOG:
+            return CATALOG[name]["label"]
+        if is_uncensored(name):
+            return "Sans refus • " + UNCENSORED[name]["label"] if name in UNCENSORED else "Sans refus"
+        return "Modèle Atlas" if name in BASES else "Ajoutée hors du catalogue"
+
+    def _uses(self, name):
+        """Réglages qui citent cette IA : ils reviendront au choix habituel."""
+        uses = [f"projet « {p['name']} »" for p in self.state.projects.list() if (p.get("settings") or {}).get("model") == name]
+        embed = self.state.skill_select.config.get("embed_model") or ""
+        if embed and name in (embed, embed + ":latest"):
+            uses.append("choix des skills par le sens")
+        return uses
+
+    def rows(self):
+        items = self.engine.installed_ollama()
+        loaded = self._loaded() if items else {}
+        details = {m["name"]: self._detail(m) for m in items}
+
+        def same(a, b):
+            if details[a][0] and details[b][0]:
+                return details[a][0] == details[b][0]
+            return BASES.get(a) == b or BASES.get(b) == a
+        rows = [{"name": n, "label": self._label(n), "gb": round(float(m.get("size", 0) or 0) / 1e9, 1), "loaded": loaded.get(n, ""),
+                 "uncensored": is_uncensored(n), "chat": "embedding" not in details[n][1], "uses": self._uses(n),
+                 "shares": [o for o in details if o != n and same(n, o)]} for m in items for n in [m["name"]]]
+        return sorted(rows, key=lambda r: (-r["gb"], r["name"]))
+
+    def status(self):
+        rows = self.rows()
+        names = {r["name"] for r in rows}
+        free = disk_free(ollama_folder())
+        ready = self.engine.ready()
+        # Un fichier partagé par deux noms n'est compté qu'une fois.
+        total = sum(r["gb"] for r in rows if not any(o < r["name"] for o in r["shares"]))
+        others = [r for r in local_rows(self.engine.refresh_hardware(), names, free) if not r["installed"]] if ready else []
+        return {"ready": ready, "message": "" if ready else self.engine.status_message or "Le moteur local n'est pas démarré.",
+                "models": rows, "total_gb": round(total, 1), "disk_free": free, "download": dict(self.engine.download),
+                "available": sorted((r for r in others if r["fit"] and r["disk_ok"]), key=lambda r: (-r["rank"], r["gb"]))}
+
+    # ------------------------------------------------------------------ suppression
+    def _unload(self, name):
+        """Libère le fichier : Windows refuse d'effacer un modèle encore ouvert."""
+        if name not in self._loaded():
+            return
+        with request("/api/generate", {"model": name, "keep_alive": 0, "stream": False}, timeout=30):
+            pass
+        end = time.monotonic() + 10
+        while name in self._loaded() and time.monotonic() < end:
+            time.sleep(0.25)
+
+    def delete(self, data):
+        """Supprime une IA et, si demandé, celles qui utilisent le même fichier. L'interface a déjà posé la question."""
+        if data.get("confirm") is not True:
+            raise ValueError("Confirme la suppression.")
+        if self.state.evolution.running:
+            raise ValueError("Entraînement en cours : attends la fin avant de supprimer une IA.")
+        if not self.state.share.claim():
+            raise ValueError("Atlas travaille avec une IA en ce moment : attends la fin ou arrête-le, puis réessaie.")
+        try:
+            with self.engine.lock:              # aucun téléchargement ne peut commencer pendant la suppression
+                if self.engine.download["active"]:
+                    raise ValueError("Un téléchargement est en cours : attends la fin avant de supprimer une IA.")
+                return self._delete(str(data.get("name", "")), data.get("also") or [])
+        finally:
+            self.state.chat_lock.release()
+
+    def _delete(self, name, also):
+        rows = {r["name"]: r for r in self.rows()}
+        if name not in rows:
+            raise ValueError("Cette IA n'est plus installée, ou le moteur local est arrêté.")
+        if not isinstance(also, list) or any(n not in rows[name]["shares"] for n in also):
+            raise ValueError("Seules les IA qui utilisent le même fichier peuvent être supprimées ensemble.")
+        names = list(dict.fromkeys([name, *also]))
+        done = []
+        for n in names:
+            try:
+                self._unload(n)
+                with request("/api/delete", {"model": n, "name": n}, timeout=60, method="DELETE"):
+                    pass
+            except OllamaError as exc:
+                raise OllamaError((f"{', '.join(done)} : supprimé. " if done else "") + f"{n} n'a pas pu être supprimé. {exc}") from exc
+            done.append(n)
+            self.details = {k: v for k, v in self.details.items() if k[0] != n}
+            self.engine.arch_cache.pop(n, None)
+            self.engine.__dict__.get("_caps", {}).pop(n, None)
+        left = {m["name"] for m in self.engine.installed_ollama()} & set(names)
+        if left:
+            raise OllamaError(f"Le moteur indique encore : {', '.join(sorted(left))}. Redémarre-le dans « Diagnostics & modèles », puis réessaie.")
+        return {"deleted": names, "freed_gb": 0 if set(rows[name]["shares"]) - set(names) else rows[name]["gb"]}

@@ -1,0 +1,128 @@
+"""Registre explicite de machines de confiance. Pas de découverte/scan réseau."""
+import hashlib
+import hmac
+import http.client
+import json
+import re
+import ssl
+import threading
+import uuid
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from .worker import secure_write
+
+ROLES=("design","review","debug")
+MAX_RESPONSE=200000
+# v0.10.0 : entraînement délégué (opt-in du nœud). L'adaptateur LoRA encodé en base64 peut peser des dizaines de Mo.
+MAX_RESULT=96*1024*1024
+PATHS=("/health","/infer","/train/status","/train","/train/cancel","/train/result","/train/cleanup")
+
+
+def validate_node(data):
+    url=str(data.get("url","")).strip().rstrip("/")
+    try:p=urlsplit(url);port=p.port
+    except ValueError as exc:raise ValueError("URL du nœud invalide.") from exc
+    if p.scheme!="https" or not p.hostname or p.username or p.password or p.path or p.query or p.fragment or not port:
+        raise ValueError("Utilise https://ADRESSE_DU_PC:9443, sans chemin ni identifiants dans l'URL.")
+    if not re.fullmatch(r"[a-zA-Z0-9.:-]+",p.hostname):raise ValueError("Nom d'hôte invalide.")
+    port=int(port)
+    if not 1<=port<=65535:raise ValueError("Port invalide.")
+    fingerprint=str(data.get("fingerprint","")).lower().replace(":","").strip()
+    if not re.fullmatch(r"[a-f0-9]{64}",fingerprint):raise ValueError("Empreinte SHA256 (64 caractères) requise.")
+    ident=str(data.get("id","")).strip();token=str(data.get("token","")).strip()
+    if not re.fullmatch(r"[a-f0-9]{16}",ident) or not re.fullmatch(r"[A-Za-z0-9_-]{32,100}",token):
+        raise ValueError("Identifiant ou secret invalide (copie les valeurs du nœud).")
+    name=str(data.get("name","")).strip()[:100]
+    return {"key":uuid.uuid4().hex,"url":url,"host":p.hostname,"port":port,"fingerprint":fingerprint,"id":ident,
+            "token":token,"name":name or p.hostname}
+
+
+def call(node,path,payload=None,timeout=None):
+    if path not in PATHS:raise ValueError("Action réseau inconnue.")
+    limit=MAX_RESULT if path=="/train/result" else MAX_RESPONSE
+    ctx=ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT);ctx.minimum_version=ssl.TLSVersion.TLSv1_2
+    # Certificat auto-signé : pin SHA-256 comparé AVANT d'envoyer le secret.
+    # Aucune redirection, aucun proxy global, pas de repli HTTP.
+    ctx.check_hostname=False;ctx.verify_mode=ssl.CERT_NONE
+    conn=http.client.HTTPSConnection(node["host"],node["port"],context=ctx,timeout=timeout or (5 if path=="/health" else 600))
+    try:
+        conn.connect()
+        peer=conn.sock.getpeercert(binary_form=True)
+        if not peer or not hmac.compare_digest(hashlib.sha256(peer).hexdigest(),node["fingerprint"]):
+            raise RuntimeError("Certificat du nœud différent de l'empreinte enregistrée. Connexion rejetée.")
+        body=json.dumps(payload,ensure_ascii=False).encode() if payload is not None else None
+        headers={"X-Atlas-Id":node["id"],"Authorization":"Bearer "+node["token"],"Content-Type":"application/json"}
+        conn.request("POST" if body is not None else "GET",path,body=body,headers=headers)
+        r=conn.getresponse();data=r.read(limit+1)
+        if len(data)>limit:raise RuntimeError("Réponse du nœud trop grande.")
+        obj=json.loads(data)
+        if not isinstance(obj,dict):raise RuntimeError("Réponse du nœud invalide.")
+        if r.status!=200:raise RuntimeError(f"Nœud HTTP {r.status} : {str(obj.get('error',''))[:300]}")
+        return obj
+    finally:conn.close()
+
+
+class Cluster:
+    def __init__(self,path):
+        self.path=Path(path)/"nodes.json";self.lock=threading.Lock()
+        self.nodes=[]
+        if self.path.exists():
+            try:self.nodes=json.loads(self.path.read_text(encoding="utf-8"))
+            except (OSError,ValueError):self.nodes=[]
+    def save(self):
+        secure_write(self.path,json.dumps(self.nodes,ensure_ascii=False,indent=2).encode())
+    def add(self,data):
+        node=validate_node(data)
+        # Vérification humaine de l'empreinte + authentification effective avant inscription.
+        health=call(node,"/health")
+        if health.get("id")!=node["id"]:raise ValueError("Identité du nœud incohérente.")
+        with self.lock:
+            if len(self.nodes)>=8:raise ValueError("8 nœuds maximum dans cette version.")
+            if any(n["id"]==node["id"] for n in self.nodes):raise ValueError("Nœud déjà inscrit.")
+            self.nodes.append(node);self.save()
+        return health
+    def delete(self,key):
+        with self.lock:
+            self.nodes=[n for n in self.nodes if n["key"]!=key];self.save()
+    def list(self):
+        with self.lock:
+            return [{k:n[k] for k in ("key","name","url","fingerprint","id")} for n in self.nodes]
+    def get(self,key):
+        with self.lock:
+            node=next((dict(n) for n in self.nodes if n["key"]==key),None)
+        if not node:raise ValueError("Machine connectée inconnue.")
+        return node
+    def training_nodes(self):
+        """Machines qui acceptent d'entraîner (lancées avec --allow-training) et leur état d'entraînement."""
+        def probe(n):
+            base={"key":n["key"],"name":n["name"]}
+            try:return {**base,"online":True,**call(n,"/train/status",timeout=8)}
+            except Exception as exc:return {**base,"online":False,"enabled":False,"error":str(exc)[:200]}
+        nodes=self._snapshot()
+        if not nodes:return []
+        with ThreadPoolExecutor(max_workers=8) as pool:return list(pool.map(probe,nodes))
+    def _snapshot(self):
+        with self.lock:return [dict(n) for n in self.nodes]
+    def health(self):
+        def probe(n):
+            technical={k:n[k] for k in ("key","name","url")}
+            try:
+                status=call(n,"/health")
+                return {**technical,"online":True,"connected":status.get("connected",False),"models":status.get("models",[]),
+                        "hardware":status.get("hardware",{}),"metrics":status.get("metrics",{}),"busy":status.get("busy",False)}
+            except Exception as exc:return {**technical,"online":False,"error":str(exc)[:250]}
+        nodes=self._snapshot()
+        with ThreadPoolExecutor(max_workers=8) as pool:return list(pool.map(probe,nodes))
+    def consult(self,question):
+        nodes=self._snapshot()
+        def ask(pair):
+            i,n=pair
+            try:
+                r=call(n,"/infer",{"role":ROLES[i%len(ROLES)],"question":question[:18000]})
+                return {"name":n["name"],"model":str(r.get("model",""))[:100],"answer":str(r.get("answer",""))[:8000],
+                        "metrics":r.get("metrics",{}),"ok":True,"role":ROLES[i%len(ROLES)]}
+            except Exception as exc:return {"name":n["name"],"ok":False,"error":str(exc)[:250],"role":ROLES[i%len(ROLES)]}
+        # Chaque nœud exécute une inférence indépendante ; l'ordinateur maître synthétise.
+        with ThreadPoolExecutor(max_workers=8) as pool:return list(pool.map(ask,enumerate(nodes)))

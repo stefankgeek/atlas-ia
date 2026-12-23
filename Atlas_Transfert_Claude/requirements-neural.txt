@@ -1,0 +1,7 @@
+# PyTorch CUDA is installed separately using the official wheel index.
+transformers>=4.51,<5
+accelerate>=1.6,<2
+peft>=0.15,<1
+bitsandbytes>=0.46,<1
+huggingface_hub>=0.31,<1
+safetensors>=0.5,<1

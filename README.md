@@ -1,0 +1,568 @@
+# Atlas IA
+
+**Ton assistant IA personnel, qui tourne sur ton propre PC.** Atlas discute, programme, lit tes fichiers, cherche sur le web et
+apprend de tes corrections. Le modèle local fonctionne sans abonnement et sans quota, avec une interface entièrement en français.
+
+[![Version Atlas](https://github.com/stefankgeek/atlas-ia/actions/workflows/release.yml/badge.svg)](https://github.com/stefankgeek/atlas-ia/actions/workflows/release.yml)
+· [Télécharger la dernière version](https://github.com/stefankgeek/atlas-ia/releases/latest)
+· [Manuel complet](docs/MANUEL.md)
+· [Guide d'installation](Atlas_Transfert_Claude/GUIDE_INSTALLATION.md)
+· [Historique des versions](Atlas_Transfert_Claude/HISTORIQUE.md)
+
+![Écran d'accueil d'Atlas](docs/captures/accueil.webp)
+
+> **Projet expérimental.** Les versions portent le suffixe `-exp`. Beaucoup de fonctions récentes n'ont été testées
+> qu'avec des modèles simulés : lis [Ce qui est vérifié](#ce-qui-est-vérifié-et-ce-qui-ne-lest-pas) avant de t'y fier.
+
+## Sommaire
+
+- [Installer Atlas](#installer-atlas)
+- [Les logiciels installés avec Atlas](#les-logiciels-installés-avec-atlas)
+- [Premiers pas](#premiers-pas)
+- [Ce qu'Atlas sait faire](#ce-quatlas-sait-faire)
+- [Tous les écrans et toutes les fonctions](#tous-les-écrans-et-toutes-les-fonctions)
+- [Quelle IA pour ton PC ?](#quelle-ia-pour-ton-pc-)
+- [Vie privée et sécurité](#vie-privée-et-sécurité)
+- [Mettre à jour, sauvegarder, désinstaller](#mettre-à-jour-sauvegarder-désinstaller)
+- [Ce qui est vérifié, et ce qui ne l'est pas](#ce-qui-est-vérifié-et-ce-qui-ne-lest-pas)
+- [En cas de problème](#en-cas-de-problème)
+- [Pour les développeurs](#pour-les-développeurs)
+- [Tous les guides](#tous-les-guides)
+- [Licences](#licences)
+
+## Installer Atlas
+
+**Il te faut** Windows 10 ou 11 en 64 bits, une connexion Internet pour l'installation, et de la place sur le disque :
+de 1 à 20 Go pour la plupart des modèles. Une carte graphique accélère beaucoup les réponses, mais n'est pas obligatoire.
+
+1. Télécharge `Atlas-IA-Setup-<version>.exe` depuis la [dernière version](https://github.com/stefankgeek/atlas-ia/releases/latest).
+   Aucun compte GitHub n'est nécessaire.
+2. Lance-le. Aucun droit administrateur n'est demandé.
+3. Garde les cases cochées. L'installeur prépare Python (il l'installe s'il manque, avec winget ou depuis python.org), puis Ollama et un modèle
+   adapté à ton PC. La taille du modèle est annoncée avant son téléchargement.
+4. Ouvre **Atlas IA** depuis le Bureau ou le menu Démarrer.
+
+L'installeur n'est pas signé, donc Windows peut afficher « Windows a protégé votre ordinateur ». Clique sur
+« Informations complémentaires », puis « Exécuter quand même ».
+
+**Sans installeur** : télécharge `atlas_v<version>.zip`, décompresse-le, lance `INSTALLER.bat`, puis `DEMARRER.bat`.
+
+## Les logiciels installés avec Atlas
+
+Atlas s'appuie sur des logiciels gratuits. **Tout installer** (dans « Vérifier & réparer » ou « Premiers pas ») les télécharge à la suite,
+après un seul accord : winget s'il est présent, sinon l'installateur officiel, dont la signature est vérifiée avant le lancement.
+Si Windows doit redémarrer, Atlas se rouvre tout seul ensuite et termine. Restent à toi : la fenêtre d'autorisation de Windows
+pour WSL 2 et Docker, le contrat de Docker à son premier lancement, et la virtualisation du BIOS si elle est coupée.
+
+| Logiciel | À quoi il sert | Taille | Sans lui |
+|---|---|---|---|
+| [Python et ses modules](docs/MANUEL.md#logiciel-python) | Fait tourner Atlas, lit PDF, Word, Excel, PowerPoint | environ 30 Mo de modules | Atlas ne démarre pas |
+| [Ollama](docs/MANUEL.md#logiciel-ollama) | Moteur qui fait tourner l'IA sur ton PC | environ 1 Go | Seules les IA en ligne répondent |
+| [Ton IA locale](docs/MANUEL.md#logiciel-modele) | Le « cerveau », choisi pour la mémoire de ton PC | 1 à 20 Go | Pas d'IA sans Internet |
+| [PyTorch](docs/MANUEL.md#logiciel-pytorch) | Entraînement et réseaux de neurones d'Atlas | 200 Mo à 3 Go | Atlas ne s'entraîne pas |
+| [WSL 2](docs/MANUEL.md#wsl) | Petit Linux de Windows, utilisé par Docker | environ 500 Mo | Docker ne démarre pas |
+| [Docker Desktop](docs/MANUEL.md#docker-desktop) | Boîtes isolées pour exécuter et tester le code | 600 Mo, puis 2 à 4 Go | Pas de « Exécuter » ni de Studio |
+| [Images Docker](docs/MANUEL.md#docker-images) | Python et JavaScript prêts à l'emploi | environ 300 Mo | Premier essai de code plus lent |
+| [Whisper](docs/MANUEL.md#logiciel-whisper) | Dictée vocale, facultative | environ 570 Mo | Micro grisé |
+| [RapidOCR](docs/MANUEL.md#logiciel-ocr) | Lit le texte des images, facultatif | environ 150 Mo | Un modèle de vision prend le relais |
+
+Pour Docker : [le contrat et la licence](docs/MANUEL.md#docker-contrat), [les pannes courantes](docs/MANUEL.md#docker-pannes),
+[activer la virtualisation](docs/MANUEL.md#virtualisation) et [le redémarrage pendant l'installation](docs/MANUEL.md#redemarrage-installation).
+La [liste complète](docs/MANUEL.md#logiciels-atlas) dit tout ce qu'Atlas télécharge, et
+[retirer un logiciel](docs/MANUEL.md#desinstaller-logiciels) explique comment en désinstaller un.
+
+## Premiers pas
+
+Le menu **Premiers pas** te guide en six étapes : installer une IA, choisir sa liberté de parole, essayer une IA gratuite en ligne, écrire ton objectif, passer
+un premier examen et lancer une première leçon. Rien ne démarre sans un clic, et chaque étape peut être passée.
+
+- **Il manque un composant ?** Ouvre « Vérifier & réparer », puis « Tout installer ». Tu coches ce que tu veux, tu valides une fois.
+- **Une question sur un réglage ?** Ouvre « Manuel » et écris-la en français courant. La réponse est immédiate et n'utilise aucun modèle.
+
+![Le manuel intégré](docs/captures/manuel.webp)
+
+## Ce qu'Atlas sait faire
+
+- **Discuter** avec une IA qui tourne sur ton PC, à l'écrit ou à la voix, et chercher sur le web avec ses sources.
+- **Travailler sur tes fichiers** : lire PDF, Word, Excel, PowerPoint, code et images, et créer de vrais documents.
+- **Programmer** : écrire, tester et corriger du code en 18 langages, dans un bac à sable.
+- **Se souvenir** de tes préférences, de tes notes et de tes projets.
+- **S'améliorer** : exercices corrigés, examens, puis entraînement du modèle avec ta mémoire.
+- **Appeler du renfort**, si tu le veux : IA en ligne gratuites, outils MCP ou autres PC.
+- **Contrôler ta sécurité** : tes appareils, ton site, ton code.
+
+## Tous les écrans et toutes les fonctions
+
+Chaque écran du menu est expliqué ici. Chaque lien mène à sa fiche dans le [manuel complet](docs/MANUEL.md) : à quoi ça sert, comment régler, un exemple et
+le plus souvent une capture.
+
+**Aller à** : [Chat](#le-chat) · [Projets](#projets) · [Modèles et moteur](#modèles-et-moteur-local) · [IA en ligne](#ia-en-ligne) ·
+[Direction](#direction-datlas) · [Mémoire](#mémoire-personnelle-et-mémoire-locale) · [Skills](#skills-et-agents) · [Studio](#studio-autonome) ·
+[Web](#explorateur-web-et-apprentissage-web) · [Professeur et Examen](#mode-professeur-et-examen) · [Entraînement](#atlas-moe--évolution--entraîner-ton-modèle) ·
+[Intelligence évolutive](#intelligence-évolutive) · [Labo sécurité](#labo-sécurité) · [Plusieurs machines](#plusieurs-machines) ·
+[Connecteurs](#connecteurs) · [Disques et NAS](#disques--nas) · [Entretien](#entretien-et-aide)
+
+### Le chat
+
+Tu écris en bas de l'écran. Entrée envoie, Maj+Entrée va à la ligne, Échap arrête la réponse.
+
+| Fonction | Ce qu'elle fait |
+|---|---|
+| [Question](docs/MANUEL.md#poser-question) | La réponse s'écrit en direct. Tu peux modifier ta question ou régénérer la dernière réponse. |
+| [Calcul direct](docs/MANUEL.md#calcul-direct) | `= 1250*1.2` donne le résultat exact, sans IA. |
+| [Modèle](docs/MANUEL.md#modele-chat) | Choisit l'IA qui répond. « Automatique » prend le meilleur modèle installé qui tient dans ton PC. |
+| [Mode](docs/MANUEL.md#mode-chat) | « Généraliste » pour tout, « Développeur » pour le code. |
+| [Style](docs/MANUEL.md#style-reponse) | Normal, Concis, Détaillé, Pédagogue, Formel ou Personnalisé. |
+| [Agent et Skills](docs/MANUEL.md#agent-chat) | Ajoute un spécialiste ou une méthode à la consigne, tout seul ou selon ton choix. |
+| [Internet](docs/MANUEL.md#internet-chat) | Automatique, Forcé, Désactivé, ou Approfondie : jusqu'à 12 pages lues, puis un rapport avec ses sources. |
+| [Réflexion](docs/MANUEL.md#reflexion) | Le modèle réfléchit avant de répondre : plus lent, meilleur sur les questions difficiles. |
+| [Mémoire](docs/MANUEL.md#memoire-chat) | Cherche dans tes notes et documents les passages utiles. |
+| [Niveau](docs/MANUEL.md#non-censure) | Normal, Non censuré ou Extrême. Les deux derniers utilisent un modèle local sans refus, adapté à ton PC et téléchargé avec ton accord. Retour à Normal à chaque ouverture. |
+| [Connecteurs](docs/MANUEL.md#connecteurs-chat) | Laisse l'IA utiliser les outils que tu as branchés. |
+| [Experts réseau](docs/MANUEL.md#experts-reseau) | Demande l'avis des autres PC que tu as inscrits. |
+| [Joindre un fichier](docs/MANUEL.md#joindre-fichier) | PDF, Word, Excel, PowerPoint, code ou images, 25 Mo maximum chacun. Les totaux des tableaux sont calculés par Atlas. |
+| [Images](docs/MANUEL.md#images-vision) | Un modèle « Vision » installé lit photos et captures d'écran. |
+| [Dictée](docs/MANUEL.md#dicter) | Ta parole transcrite sur ton PC. S'installe en option. |
+| [Belles voix](docs/MANUEL.md#belles-voix) | « Lire » lit une réponse avec les voix de Windows, ou une voix plus naturelle à installer : Kokoro (0,4 Go, sur le processeur) ou Qwen3-TTS (2,3 Go, sur la carte graphique). |
+| [Changer de voix](docs/MANUEL.md#changer-voix) | Une seule famille installée à la fois : la nouvelle remplace l'ancienne, supprimée seulement quand la nouvelle est essayée. |
+| [Ma voix](docs/MANUEL.md#ma-voix) | Qwen3-TTS peut lire avec un timbre proche du tien. L'enregistrement reste sur ton PC et s'efface d'un bouton. |
+| [Aperçu](docs/MANUEL.md#apercu-artefact) | Affiche à droite une page web, un dessin SVG ou un schéma Mermaid, dans un cadre isolé. |
+| [Mes fichiers](docs/MANUEL.md#mes-fichiers) | Les documents créés par Atlas (`.docx`, `.xlsx`, `.pptx`, code) vont dans `Documents\Atlas`. L'ancienne version est gardée. |
+| [Recherche](docs/MANUEL.md#retrouver-conversation) | Fouille les titres et les messages de toutes les conversations. |
+| [Exporter, supprimer](docs/MANUEL.md#exporter-conversation) | Enregistre une conversation en fichier texte, ou l'efface définitivement. |
+
+Atlas dessine aussi des graphiques en barres, en courbes ou en camembert, et affiche les formules mathématiques. « Exécuter », sur un bloc de code,
+le lance dans Docker.
+
+### Projets
+
+Un projet réunit des conversations qui partagent les mêmes consignes et les mêmes fichiers.
+
+| Fonction | Ce qu'elle fait |
+|---|---|
+| [Réglages](docs/MANUEL.md#projet-reglages) | Nom, instructions ajoutées à chaque conversation, modèle, mode, Internet et agent par défaut. |
+| [Connaissances](docs/MANUEL.md#projet-fichiers) | Des fichiers dont Atlas donne les passages utiles au modèle. |
+| [Mémoire du projet](docs/MANUEL.md#projet-memoire) | Un résumé des décisions prises, que tu peux corriger. |
+| [Exporter, importer, archiver](docs/MANUEL.md#projet-exporter) | Le projet entier dans un `.zip`, pour le garder ou l'ouvrir sur un autre PC. |
+
+### Modèles et moteur local
+
+Menus « Mes IA installées », « Catalogue IA locales » et « Diagnostics & modèles ».
+
+| Fonction | Ce qu'elle fait |
+|---|---|
+| [Mes IA installées](docs/MANUEL.md#mes-ia) | La taille de chaque IA et celle qui est en mémoire. La disquette en installe une autre, puis la choisit dans le chat. |
+| [Supprimer une IA](docs/MANUEL.md#supprimer-ia) | La poubelle rouge libère la place sur le disque, après une question. |
+| [Catalogue](docs/MANUEL.md#catalogue) | Liste les IA qui tiennent dans ton PC et installe celle qu'Atlas conseille. |
+| [Moteur Ollama](docs/MANUEL.md#moteur-ollama) | Le programme qui fait tourner les IA. Atlas lance le sien, sur le port 11435, et le ferme avec lui. |
+| [Matériel détecté](docs/MANUEL.md#materiel-detecte) | Mémoire, processeur et carte graphique lus sur ton PC. |
+| [Carte graphique](docs/MANUEL.md#carte-graphique) | Choisit la carte à utiliser, ou le processeur seul. |
+| [Vulkan ou ROCm](docs/MANUEL.md#moteur-amd) | Deux façons de faire calculer une carte AMD. |
+| [Économie de mémoire](docs/MANUEL.md#economie-vram) | Range la conversation de façon plus compacte dans la carte. |
+| [Vitesse](docs/MANUEL.md#mesurer-vitesse) | Mesure le modèle choisi, en tokens par seconde. |
+| [Modèle précis](docs/MANUEL.md#installer-par-nom) | Télécharge un modèle que tu connais déjà. |
+| [Contexte maximal](docs/MANUEL.md#contexte) | La quantité de texte que le modèle garde sous les yeux. |
+| [Réponse maximale](docs/MANUEL.md#reponse-maximale) | La longueur d'une réponse avant qu'Atlas ne demande la suite. |
+
+### IA en ligne
+
+Facultatives, gratuites et **coupées au départ**. Elles sont souvent plus puissantes que l'IA de ton PC, mais ta demande passe par un hébergeur.
+
+| Fonction | Ce qu'elle fait |
+|---|---|
+| [Autoriser](docs/MANUEL.md#enligne-activer) | L'interrupteur général. Le décocher coupe tout, même une réponse en cours. |
+| [Clé d'hébergeur](docs/MANUEL.md#cle-hebergeur) | Relie ton compte gratuit. La clé reste dans le fichier `.env` de ton PC. |
+| [Routeur Atlas](docs/MANUEL.md#routeur) | Choisit une IA selon ta demande, change si elle est en panne ou épuisée, puis revient au modèle local. |
+| [Quotas](docs/MANUEL.md#quotas) | Atlas compte les limites gratuites avant d'envoyer. |
+| [Leçons](docs/MANUEL.md#lecons) | Garde les réponses utiles sur ton PC pour les relire plus tard. |
+
+![L'écran IA en ligne](docs/captures/ia-en-ligne.webp)
+
+<details>
+<summary><b>Les hébergeurs préparés et leurs limites</b></summary>
+
+« Non vérifié » veut dire que l'exploitant n'a pas pu être identifié : l'hébergeur reste coupé tant que tu ne l'actives pas, et il ne faut rien y envoyer de
+confidentiel. Ces limites viennent de pages publiques et de relevés tiers. Elles peuvent changer ou disparaître.
+
+<!-- hebergeurs : écrit par outils/aide_github.py -->
+| Hébergeur | Pays | Clé | Limite gratuite annoncée | Vérifié |
+|---|---|---|---|---|
+| OVHcloud | France | aucune | 2 demandes par minute et par IA | oui |
+| Groq | États-Unis | gratuite | 100 demandes par jour et par IA | oui |
+| Cloudflare | États-Unis | gratuite | 10 000 neurones par jour, soit une centaine de réponses moyennes | oui |
+| NVIDIA | États-Unis | gratuite | Environ 40 demandes par minute | oui |
+| Z.ai | Chine | gratuite | Une demande à la fois | oui |
+| Cohere | Canada | gratuite | 1 000 demandes par mois | oui |
+| SambaNova | États-Unis | gratuite | 20 demandes par jour et par IA | oui |
+| FreeInference (Harvard) | États-Unis | gratuite | Quota quotidien variable | oui |
+| Munito AI | France | gratuite | Environ 2 millions de tokens par jour et par IA | oui |
+| Kilo | États-Unis | aucune | 200 demandes par heure, toutes IA confondues | oui |
+| AI Horde | Bénévoles du monde entier | aucune | File d'attente, réponses courtes | oui |
+| GrexLabs | Inde | aucune | 100 demandes par jour | non |
+| BlockRun | Inconnu | aucune | 100 demandes par heure | non |
+| LLM7 | Royaume-Uni | aucune | Limites non publiées | non |
+| Vaaya | Inde | gratuite | 200 000 tokens par jour | non |
+| CLōD | Canada | gratuite | 50 demandes par jour | non |
+| Runcrate | États-Unis | gratuite | Quota hebdomadaire non publié | non |
+| Gonka Broker | États-Unis | gratuite | Environ 1 million de tokens par mois | non |
+| Kitani | États-Unis | gratuite | 200 demandes par jour | non |
+| OrcaRouter | Inconnu | gratuite | 50 demandes par jour | non |
+| Merkium | Pays-Bas | gratuite | 30 demandes par minute | non |
+| OpenTyphoon | Thaïlande | gratuite | 200 demandes par minute | non |
+| Token Harbor | Inconnu | gratuite | Quota sur 7 jours, montant non publié | non |
+| LLMTR | Turquie | gratuite | Quota quotidien non publié | non |
+| BazaarLink | Taïwan | gratuite | Jusqu'à 60 demandes par jour | non |
+| OriginCoder | Inconnu | gratuite | Limites non publiées | non |
+| cheapllm.shop | France | gratuite | Sans limite horaire annoncée | non |
+| Zro | Inconnu | gratuite | Quota quotidien non publié | non |
+| Plugsky | Inconnu | gratuite | Une vingtaine de demandes toutes les 5 heures | non |
+| UnoRouter | Allemagne | gratuite | Environ 1 demande par minute et par IA | non |
+| Requesty | Royaume-Uni | gratuite | 200 demandes par jour | non |
+<!-- /hebergeurs -->
+
+</details>
+
+### Direction d'Atlas
+
+Tu écris ici ce que ton IA locale doit devenir. Elle relit ce texte avant de répondre. Un petit modèle peut quand même oublier une règle.
+
+| Fonction | Ce qu'elle fait |
+|---|---|
+| [Appliquer](docs/MANUEL.md#direction-activer) | Active ou suspend toute la direction. |
+| [Mission](docs/MANUEL.md#mission) | Une ou deux phrases sur ce qu'elle doit devenir. |
+| [Objectifs](docs/MANUEL.md#objectifs) | Ce qu'elle doit savoir faire. Le Professeur et l'Explorateur y prennent leurs sujets. |
+| [Règles](docs/MANUEL.md#regles) | « Toujours » ou « Jamais », à suspendre d'un clic. |
+| [Caractère](docs/MANUEL.md#caractere) | Ton, longueur et franchise. |
+| [Autonomie](docs/MANUEL.md#autonomie-skills) | Dit si Atlas peut activer sans toi les skills qu'il écrit. |
+| [IA en ligne](docs/MANUEL.md#direction-en-ligne) | Envoie ou non ta direction aux IA en ligne. Décoché au départ. |
+| [Essayer et historique](docs/MANUEL.md#direction-essayer) | Compare les réponses sans et avec ta direction, et reprend une des 100 dernières versions. |
+
+### Mémoire personnelle et mémoire locale
+
+La **mémoire personnelle** retient de courtes phrases sur toi. La **mémoire locale** contient tes notes et tes documents. Les deux sont relues pour répondre :
+elles ne modifient pas le modèle.
+
+| Fonction | Ce qu'elle fait |
+|---|---|
+| [Souvenirs](docs/MANUEL.md#souvenirs) | Utilise, apprend, modifie ou efface ce qu'Atlas sait de toi. |
+| [Ajouter un souvenir](docs/MANUEL.md#ajouter-souvenir) | Écris-le ici, ou commence un message par « Retiens que ». |
+| [Style personnalisé](docs/MANUEL.md#style-personnalise) | Ta propre consigne, utilisée par le style « Personnalisé ». |
+| [Ajouter une connaissance](docs/MANUEL.md#ajouter-note) | Une note avec un titre, retrouvée quand elle est utile. |
+| [Importer des documents](docs/MANUEL.md#importer-documents) | Garde tes documents en mémoire pour toutes les conversations. |
+| [Retrouver une note](docs/MANUEL.md#filtrer-notes) | Filtre, modifie ou supprime ce qui est enregistré. |
+
+### Skills et agents
+
+Un **skill** est une méthode, un **agent** est un spécialiste. Atlas en fournit 6 et 12, et n'utilise que ceux qui sont activés.
+
+| Fonction | Ce qu'elle fait |
+|---|---|
+| [Trouver et activer](docs/MANUEL.md#skills-activer) | Cherche dans la bibliothèque et active ce qui te sert. |
+| [Créer](docs/MANUEL.md#skill-creer) | Écris ta propre fiche, avec ses tests. |
+| [Demander à Atlas](docs/MANUEL.md#demander-skill) | Décris la compétence : Atlas écrit un brouillon à valider. |
+| [Évolution autonome](docs/MANUEL.md#evolution-skills) | Proposer, Semi-auto ou Auto. Chaque version est gardée. |
+| [Skills d'un projet](docs/MANUEL.md#proposer-skills-projet) | Regarde un dossier et propose ce qui lui convient. |
+| [Choix automatique](docs/MANUEL.md#choix-automatique) | Règle combien de skills Atlas ajoute à chaque message. |
+| [Import GitHub](docs/MANUEL.md#skills-github) | Copie les textes de skills publics sous licence libre, jamais leurs programmes. |
+
+### Studio autonome
+
+Tu décris un programme. Atlas écrit les tests, puis le code, l'exécute et corrige ses erreurs. Des tests réussis ne prouvent pas que le programme est parfait.
+
+| Fonction | Ce qu'elle fait |
+|---|---|
+| [Créer un programme](docs/MANUEL.md#studio-projet) | Cahier des charges, langage et nombre d'essais. |
+| [Corriger un code](docs/MANUEL.md#studio-corriger) | Part de ton fichier et, si tu veux, de tes propres tests. |
+| [Avis d'autres PC](docs/MANUEL.md#studio-options) | Envoie le cahier des charges, et le code si tu l'autorises, à tes PC inscrits. |
+| [Bibliothèques externes](docs/MANUEL.md#studio-bibliotheques) | Permet des paquets Python et JavaScript approuvés. |
+| [Projets réalisés](docs/MANUEL.md#studio-resultats) | Relis les fichiers et les tests, ou télécharge le ZIP. |
+| [Docker](docs/MANUEL.md#docker) | Le bac à sable sans Internet où tourne le code. Sans lui, le chat marche, pas le Studio. |
+
+**18 langages exécutés** : Python, JavaScript, TypeScript, C, C++, Rust, Go, Java, Ruby, PHP, Haskell, Dart, Swift, Bash, Perl, Julia, Elixir et R.
+
+![Le Studio autonome](docs/captures/studio.webp)
+
+### Explorateur web et apprentissage web
+
+L'**apprentissage web** (la veille) collecte des pages dans une liste de sites. L'**explorateur** choisit lui-même ses recherches et rédige des notes.
+Ils ne font que lire, et seulement quand Atlas est ouvert.
+
+| Fonction | Ce qu'elle fait |
+|---|---|
+| [Lancer une exploration](docs/MANUEL.md#explorateur-lancer) | Un sujet, ou tes objectifs, puis une note par page utile et une synthèse. |
+| [Explorer régulièrement](docs/MANUEL.md#explorateur-horaires) | Fréquence, heures permises et accord avant chaque départ. Coupé au départ. |
+| [Sites permis et interdits](docs/MANUEL.md#explorateur-sites) | Tout le web public, ou seulement ta liste. |
+| [Nombre de pages](docs/MANUEL.md#explorateur-pages) | Une limite par exploration et une par jour. |
+| [Veille](docs/MANUEL.md#veille) | Tes thèmes et tes sites de confiance, avec des packs de documentation par langage. |
+| [Rythme de la veille](docs/MANUEL.md#veille-rythme) | Intervalle et nombre de pages, ou un cycle immédiat. |
+
+### Mode Professeur et Examen
+
+Le **Professeur** donne des exercices à ton IA locale, corrigés par deux IA en ligne. L'**Examen** lui pose des questions jamais apprises, pour mesurer un vrai progrès.
+
+| Fonction | Ce qu'elle fait |
+|---|---|
+| [Séance](docs/MANUEL.md#professeur-seance) | Lance des exercices sur un sujet. Il faut d'abord autoriser les IA en ligne. |
+| [À toi de trancher](docs/MANUEL.md#professeur-trancher) | En cas de désaccord, rien n'est appris avant ton choix. |
+| [Réglages du Professeur](docs/MANUEL.md#professeur-regler) | Séances régulières, horaires et nombre d'exercices. Coupé au départ. |
+| [Passer un examen](docs/MANUEL.md#examen-passer) | Compare avant et après un entraînement, et signale si l'écart peut venir du hasard. |
+| [Réglages de l'examen](docs/MANUEL.md#examen-regler) | Examen automatique à chaque version, nombre de questions et horaires. |
+| [Tes questions](docs/MANUEL.md#ajouter-question-examen) | Ajoute les tiennes. Elles ne sont jamais apprises. |
+
+### Atlas-MoE & évolution : entraîner ton modèle
+
+Le seul écran qui **modifie vraiment** le modèle, par une adaptation LoRA. Sans carte compatible, c'est lent et limité aux deux plus petits modèles.
+
+| Fonction | Ce qu'elle fait |
+|---|---|
+| [Modèle Atlas](docs/MANUEL.md#modele-atlas) | Installe un modèle Qwen3 avec l'identité d'Atlas. |
+| [Corrections](docs/MANUEL.md#enseigner-correction) | Une question et sa bonne réponse, utilisées tout de suite puis à l'entraînement. |
+| [Entraîner avec ma mémoire](docs/MANUEL.md#entrainer-memoire) | Transforme souvenirs, notes et corrections en exercices. Tu décoches ce que tu ne veux pas. |
+| [Poids et modules](docs/MANUEL.md#poids-prepares) | Prépare ce qu'il faut pour entraîner, environ 4 Go pour « mini ». |
+| [Entraînement automatique](docs/MANUEL.md#evolution-auto) | Se relance seul quand le PC est inactif et qu'il y a assez d'exemples. |
+| [Étapes, exemples, progrès](docs/MANUEL.md#entrainement-limites) | Durée et exigence. Une version sous le progrès minimal est refusée. |
+| [Versions](docs/MANUEL.md#versions-modele) | Change de version ou reviens au modèle d'origine. |
+
+### Intelligence évolutive
+
+Un second système, **expérimental**, à côté du modèle de langage. Ses réseaux sont petits et spécialisés : ils ne remplacent pas l'IA du chat.
+
+| Fonction | Ce qu'elle fait |
+|---|---|
+| [Modes](docs/MANUEL.md#evolutive-mode) | De « Observation », sans effet sur le chat, à « Indépendance stricte », sans aucun modèle de langage. |
+| [Pause et urgence](docs/MANUEL.md#evolutive-urgence) | Suspend ou coupe les moteurs. |
+| [ACEE](docs/MANUEL.md#acee) | Raisonne avec des faits et des règles : calcul, suites, logique, comparaison. |
+| [DNGE et ANRE](docs/MANUEL.md#dnge-anre) | DNGE fait grandir de petits réseaux, ANRE invente et compare des architectures. |
+| [Guardian](docs/MANUEL.md#limites-guardian) | Limite processeur, mémoire et températures, et arrête ce qui dépasse. |
+| [Rapport du jour](docs/MANUEL.md#rapport-jour) | Ce qui a été appris, créé et rejeté. |
+
+### Labo sécurité
+
+Il ne contrôle que ce qui est à toi : contrôler le système d'autrui sans accord est illégal. Il n'exploite aucune faille et n'essaie aucun mot de passe.
+Une alerte peut être fausse, et l'absence d'alerte ne prouve rien.
+
+| Fonction | Ce qu'elle fait |
+|---|---|
+| [Appareils et sites](docs/MANUEL.md#labo-appareils) | Ports ouverts sur ton réseau, réglages de ton site après une preuve de propriété. |
+| [Mon code](docs/MANUEL.md#labo-code) | Cherche des erreurs de sécurité connues, sans rien modifier. |
+| [Comprendre un fichier](docs/MANUEL.md#labo-fichier) | Décrit un programme sans le lancer. Ce n'est pas un antivirus. |
+| [Rapports](docs/MANUEL.md#labo-rapports) | Classés par gravité, avec une explication de ton IA locale. |
+| [Défis](docs/MANUEL.md#labo-defis) | Dix exercices simulés pour apprendre à se protéger. |
+
+### Plusieurs machines
+
+Menus « Réseau de calcul », « Cluster intelligent » et « Rig GPU ». Avec un seul PC, tu peux les ignorer. Ces fonctions sont expérimentales.
+
+| Fonction | Ce qu'elle fait |
+|---|---|
+| [Relier un PC](docs/MANUEL.md#inscrire-machine) | Un autre PC répond avec son propre modèle, par une liaison chiffrée. |
+| [Ports](docs/MANUEL.md#ports-reseau) | Les ports à autoriser sur ton réseau privé. N'en ouvre jamais sur ta box. |
+| [Ressources de ce PC](docs/MANUEL.md#cluster-ressources) | La part de mémoire et de processeur à prêter. |
+| [Autre moteur local](docs/MANUEL.md#moteur-externe) | Branche un serveur d'IA déjà lancé sur ce PC, comme llama.cpp. |
+| [Entraîner à plusieurs](docs/MANUEL.md#cluster-entrainement) | Tes PC entraînent ensemble le modèle réparti. |
+| [Modèle réparti](docs/MANUEL.md#modele-reparti) | Chaque PC garde quelques couches d'un même modèle. Souvent plus lent qu'une bonne carte. |
+| [Rig](docs/MANUEL.md#rig-reseau) | Un PC à plusieurs cartes graphiques NVIDIA. |
+| [Mémoire du rig](docs/MANUEL.md#rig-memoire) | Limite ce que le rig réserve. |
+| [Android](docs/MANUEL.md#android) | Un petit modèle dans Termux. Pas d'application `.apk`, ni de version iPhone. |
+
+### Connecteurs
+
+| Fonction | Ce qu'elle fait |
+|---|---|
+| [Ajouter](docs/MANUEL.md#connecteurs-ajouter) | Donne un outil MCP à ton IA : fichiers, page web, Git, heure… Node.js ou uv est nécessaire pour les connecteurs officiels. |
+| [Règles](docs/MANUEL.md#connecteurs-regles) | Pour chaque outil : Demander, Toujours autoriser ou Désactivé. |
+
+### Disques & NAS
+
+| Fonction | Ce qu'elle fait |
+|---|---|
+| [Bibliothèque externe](docs/MANUEL.md#bibliotheque-externe) | Archive les connaissances sur un autre disque ou un NAS. |
+| [Taille et rythme](docs/MANUEL.md#bibliotheque-limites) | Quota, fréquence et nombre de sources. |
+| [Sauvegarde complète](docs/MANUEL.md#sauvegarder) | Copie aussi la base avec tes conversations. |
+
+### Entretien et aide
+
+| Fonction | Ce qu'elle fait |
+|---|---|
+| [Premiers pas](docs/MANUEL.md#premiers-pas) | Le guide en six étapes. |
+| [Tout installer](docs/MANUEL.md#tout-installer) | Ajoute en une fois ce qui manque, avec la taille de chaque téléchargement. |
+| [Vérifier & réparer](docs/MANUEL.md#verifier-reparer) | Contrôle les composants à chaque démarrage. |
+| [Journal](docs/MANUEL.md#journal) | Le détail des réparations. |
+| [Une seule fenêtre](docs/MANUEL.md#une-seule-fenetre) | Relancer Atlas ramène la fenêtre déjà ouverte. S'il est resté bloqué, il propose de le fermer. |
+| [Jauges](docs/MANUEL.md#charge-pc) | CPU, GPU, RAM et VRAM en direct, en bas du menu. |
+| [Activité en direct](docs/MANUEL.md#activite) | Fait défiler ce qu'Atlas fait : modèles chargés en mémoire, questions, souvenirs, apprentissage, erreurs. |
+| [Fenêtre noire](docs/MANUEL.md#fenetre-noire) | La même liste dans une fenêtre à part, ouverte avec Atlas. Un réglage la désactive. |
+| [Dossier de données](docs/MANUEL.md#dossier-donnees) | Où sont tes conversations et tes réglages. |
+| [Adresse IP](docs/MANUEL.md#adresse-ip) et [adresse d'Atlas](docs/MANUEL.md#adresse-interface) | Utiles pour relier des PC ou ouvrir Atlas dans un navigateur du même PC. |
+| **Manuel** | Recherche en français courant, lexique et bouton « Ouvrir ce réglage ». |
+
+## Quelle IA pour ton PC ?
+
+Atlas mesure ton matériel et te conseille un modèle dans « Catalogue IA locales ». Repères tirés de ce catalogue :
+
+| Modèle | Téléchargement | Pour |
+|---|---:|---|
+| `qwen3:1.7b` | 1,4 Go | Petit PC |
+| `qwen3:4b` | 2,5 Go | Usage léger |
+| `qwen3:8b` | 5,2 Go | Usage polyvalent |
+| `qwen2.5-coder:7b` | 4,7 Go | Programmation |
+| `qwen2.5vl:3b` | 3,2 Go | Lire des images |
+| `qwen3:14b` | 9,3 Go | Meilleures réponses |
+| `gpt-oss:20b` | 14 Go | Raisonnement |
+| `qwen3:30b` | 19 Go | PC très bien équipé |
+
+Il faut plus de mémoire libre que la taille du téléchargement. La mémoire de la carte graphique compte plus que la RAM pour la vitesse.
+
+**Cartes graphiques** : pour discuter, Ollama utilise les cartes NVIDIA et AMD prises en charge ; le réglage est dans « Diagnostics & modèles ».
+Pour entraîner, il faut une carte compatible CUDA ou ROCm. Sinon, le processeur peut entraîner les deux plus petits modèles, lentement.
+
+## Vie privée et sécurité
+
+- **Local par défaut** : le moteur et l'interface n'écoutent que sur ton PC (`127.0.0.1`), et l'interface est protégée par un jeton de session.
+- **Ce qui peut sortir** : une recherche web envoie ta requête à un moteur public. Dans le chat, « Internet » est sur « Automatique » au départ :
+  le modèle peut donc lancer une recherche. Choisis « Désactivé » pour une demande privée.
+- **IA en ligne** : si tu les actives, ta demande, les échanges en ligne de la conversation, les pages web trouvées et, avec ton accord, les fichiers
+  joints sont envoyés. Tes souvenirs, tes notes et tes échanges avec le modèle local ne le sont pas. Ta « Direction » ne part que si tu l'autorises.
+- **Secrets** : un filtre écarte ce qui ressemble à un mot de passe, une clé, une carte ou un IBAN. Il peut en laisser passer.
+- **Code généré** : exécuté dans Docker, sans réseau. Cela réduit les risques sans les supprimer.
+- **Clés** : elles restent dans le fichier `.env`, exclu de GitHub. Ne le partage jamais.
+- **Réponses** : un modèle peut se tromper, inventer ou oublier une règle. Vérifie ce qui est important.
+- **Niveaux « Non censuré » et « Extrême »** : le modèle sans refus se trompe plus souvent et ne prévient pas toujours d'un danger. Il a pour consigne de refuser
+  d'aider à causer un tort grave à quelqu'un et tout contenu sexuel impliquant un mineur, mais il peut ne pas la suivre. Il ne sert que dans le chat.
+
+## Mettre à jour, sauvegarder, désinstaller
+
+- **[Mettre à jour](docs/MANUEL.md#mises-a-jour)** : Atlas vérifie GitHub à chaque démarrage et demande ton accord. Il contrôle le fichier reçu, sauvegarde l'ancienne version
+  dans `_backups` et la remet en cas de problème grave. Laisse la fenêtre ouverte pendant l'opération. À la main : `METTRE_A_JOUR.bat`, Atlas fermé.
+- **Sauvegarder** : tes conversations, souvenirs et réglages sont dans `%LOCALAPPDATA%\Atlas IA Local`. Ferme Atlas et copie ce dossier, ou règle
+  une copie automatique dans « Disques & NAS ».
+- **[Désinstaller](docs/MANUEL.md#desinstaller)** : Paramètres de Windows > Applications > Atlas IA. Atlas demande si tu veux garder tes données. Les modèles Ollama restent en place : supprime-les avant dans « Mes IA installées » si tu veux récupérer la place.
+
+Le [fichier `.env`](docs/MANUEL.md#jeton-github) garde tes clés et quelques réglages, tous expliqués dans [`.env.example`](Atlas_Transfert_Claude/.env.example).
+
+## Ce qui est vérifié, et ce qui ne l'est pas
+
+| Partie | État |
+|---|---|
+| Tests automatiques | Lancés sous Linux et Windows par GitHub à chaque modification |
+| Interface | Vue dans Chromium, en taille PC et mobile |
+| Bac à sable Docker | Essayé avec de vrais conteneurs sous Linux, pas avec Docker Desktop sous Windows |
+| Jauges CPU, GPU, RAM et VRAM | Comparées aux compteurs de Windows sur un vrai PC avec une carte AMD |
+| Labo sécurité | Testé sur des ports et des sites simulés ; aucun vrai réseau ni vrai site |
+| « Tout installer » | Simulé sur un Windows neuf ; vrais téléchargements non vérifiés |
+| IA en ligne | Hébergeurs simulés ; aucune vraie réponse vérifiée |
+| Niveaux « Non censuré » et « Extrême » | Testés avec un modèle simulé ; vrais modèles non essayés |
+| Direction, Explorateur, Professeur, Examen | Testés avec des modèles simulés ; qualité réelle inconnue |
+| Entraînement LoRA | Testé avec un entraînement simulé ; aucun cycle réel sur carte graphique |
+| Modèle réparti, rig, NAS, Android | Prototypes, non validés sur de vraies machines |
+
+Le détail, version par version, est dans [VALIDATION.txt](Atlas_Transfert_Claude/VALIDATION.txt).
+
+## En cas de problème
+
+| Symptôme | À essayer |
+|---|---|
+| [Aucun modèle, ou pas de réponse](docs/MANUEL.md#aucun-modele) | « Vérifier & réparer » > « Tout réparer », puis installe un modèle depuis le catalogue |
+| [Atlas est lent](docs/MANUEL.md#atlas-lent) | Prends un modèle plus petit, ou ferme les programmes qui occupent la carte graphique |
+| [Mémoire insuffisante](docs/MANUEL.md#memoire-insuffisante) | Réduis le contexte dans « Diagnostics & modèles », ou change de modèle |
+| [« Port 11435 occupé »](docs/MANUEL.md#port-occupe) | Ferme toutes les fenêtres d'Atlas, puis rouvre-le |
+| [Un téléchargement échoue](docs/MANUEL.md#telechargement-bloque) | Vérifie la place libre et la connexion, puis relance |
+| [Une mise à jour a été annulée](docs/MANUEL.md#maj-annulee) | La raison s'affiche dans Atlas ; si un fichier est occupé, redémarre le PC puis réessaie |
+| [Le micro ne marche pas](docs/MANUEL.md#micro-refuse) | Autorise le micro dans Windows et installe la dictée |
+| [Un autre PC refuse la connexion](docs/MANUEL.md#noeud-refuse) | Vérifie l'adresse, le secret, l'empreinte et le pare-feu |
+| Le Studio ne lance pas les tests | Démarre Docker Desktop, puis clique sur « Vérifier Docker & image » |
+| Atlas semble ne rien faire | Regarde [Activité en direct](docs/MANUEL.md#activite) |
+| La fenêtre ne s'ouvre pas | Lance `DEMARRER.bat /console` et lis `atlas-bureau.log` dans le dossier d'Atlas |
+
+## Pour les développeurs
+
+L'application est en Python, avec une interface en HTML, CSS et JavaScript sans framework. La fenêtre Windows utilise Tauri (Rust) et WebView2.
+
+```text
+atlas-ia/
+├── Atlas_Transfert_Claude/   l'application, livrée aux utilisateurs
+│   ├── atlas/                code Python
+│   │   ├── server.py         serveur local et API
+│   │   ├── assistant.py      chat, recherche et mémoire
+│   │   ├── ollama.py         moteur local
+│   │   ├── online.py         routeur des IA en ligne
+│   │   ├── uncensored.py     niveaux du chat
+│   │   ├── connexions/       hébergeurs gratuits
+│   │   ├── studio.py         écrire, tester, corriger
+│   │   ├── sandbox.py        exécution dans Docker
+│   │   ├── evolution.py      entraînement et versions du modèle
+│   │   ├── evolutive/        ACEE, DNGE, ANRE et Guardian
+│   │   ├── labo/             Labo sécurité
+│   │   ├── manuel/           fiches du manuel intégré
+│   │   ├── updater.py        mises à jour
+│   │   └── static/           interface
+│   └── tests/                tests automatiques
+├── bureau/                   fenêtre Windows (Tauri)
+├── installeur/               installeur Windows (Inno Setup)
+├── outils/                   fabrication des versions, captures et aide GitHub
+├── docs/                     manuel complet et images de cette page
+└── .github/workflows/        tests, fabrication et publication
+```
+
+**Lancer depuis les sources** (Python 3.10 ou plus récent, [Ollama](https://ollama.com/download) pour le modèle local) :
+
+```bash
+git clone https://github.com/stefankgeek/atlas-ia.git
+cd atlas-ia/Atlas_Transfert_Claude
+python -m venv .venv
+source .venv/bin/activate        # Windows : .venv\Scripts\activate
+python -m pip install -r requirements.txt
+python lancer.py --port 8765     # puis http://127.0.0.1:8765/
+```
+
+`--no-browser` n'ouvre pas le navigateur et `--data-dir <dossier>` utilise un autre dossier de données, pratique pour essayer sans toucher aux tiennes.
+
+**Tester**, depuis `Atlas_Transfert_Claude` :
+
+```bash
+python -m unittest discover -s tests -v    # tous les tests
+python -m atlas.verification               # contrôle de l'essentiel
+python -m atlas.setup_auto diagnostic      # composants présents ou manquants
+```
+
+**Publier une version** : change le numéro dans `atlas/__init__.py`, `atlas/evolutive/__init__.py` et `bureau/src-tauri/`, ajoute une section en haut de
+[HISTORIQUE.md](Atlas_Transfert_Claude/HISTORIQUE.md), fusionne sur `main`, puis lance le workflow « Version Atlas » avec « Publier ».
+
+**Mettre l'aide à jour** avec chaque modification : fiches du manuel (`atlas/manuel/`), boutons « i », infobulles et ce README. Puis, à la racine :
+
+```bash
+python outils/aide_github.py    # réécrit docs/MANUEL.md et la liste des hébergeurs
+```
+
+Un test échoue si `docs/MANUEL.md` est en retard ou si une fiche du manuel n'est pas citée dans ce README.
+[Détails de la publication](Atlas_Transfert_Claude/GUIDE_INSTALLATION.md#5-publier-une-nouvelle-version-développeur)
+
+## Tous les guides
+
+Certains guides portent le numéro de la version qui a introduit la fonction. En cas de différence, le manuel intégré à Atlas fait foi.
+
+| Guide | Sujet |
+|---|---|
+| [Manuel complet](docs/MANUEL.md) | Toutes les fiches, les captures et le lexique |
+| [Installation](Atlas_Transfert_Claude/GUIDE_INSTALLATION.md) | Installer, mettre à jour, désinstaller |
+| [Skills et agents](Atlas_Transfert_Claude/GUIDE_SKILLS.md) | Créer, importer et faire évoluer des skills |
+| [Langages](Atlas_Transfert_Claude/GUIDE_LANGAGES.md) | Langages du Studio et bibliothèques |
+| [Modèle et entraînement](Atlas_Transfert_Claude/GUIDE_NEURONAL.md) | Modèle Atlas et adaptation LoRA |
+| [Intelligence évolutive](Atlas_Transfert_Claude/GUIDE_V08.md) | ACEE, DNGE, ANRE, Guardian et leurs limites |
+| [Réseau](Atlas_Transfert_Claude/GUIDE_RESEAU.md) | Relier d'autres PC de confiance |
+| [Modèle réparti](Atlas_Transfert_Claude/GUIDE_DISTRIBUE.md) | Un seul modèle sur plusieurs PC |
+| [Cluster, disques et NAS](Atlas_Transfert_Claude/GUIDE_V05.md) | Ressources, planification et archivage |
+| [Catalogue et rig](Atlas_Transfert_Claude/GUIDE_V06.md) | Plusieurs cartes graphiques |
+| [Cerveau partagé](Atlas_Transfert_Claude/GUIDE_CERVEAU_PARTAGE.md) | Partager un modèle GGUF avec d'autres appareils |
+| [Android](Atlas_Transfert_Claude/GUIDE_ANDROID.md) | Prototype Termux |
+| [Technologies](Atlas_Transfert_Claude/TECHNOLOGIES.md) | Projets open source étudiés |
+| [Historique](Atlas_Transfert_Claude/HISTORIQUE.md) | Nouveautés de chaque version |
+
+## Licences
+
+Aucune licence n'est encore choisie pour le code d'Atlas : par défaut, tous les droits sont réservés.
+
+Atlas embarque KaTeX (MIT), Mermaid (MIT), des icônes Lucide (ISC) et deux voix de référence de
+[Kyutai](https://huggingface.co/kyutai/tts-voices) (CC0). Belles voix, téléchargées à ta demande : Kokoro-82M (Apache 2.0), dont la voix Siwis vient du corpus
+SIWIS (CC BY 4.0), avec sherpa-onnx (Apache 2.0) et espeak-ng (GPL 3) ; Qwen3-TTS (Apache 2.0) avec llama.cpp (MIT). Les modèles, Ollama, Docker Desktop et les hébergeurs en ligne ont
+leurs propres conditions : vérifie celles du modèle que tu installes.

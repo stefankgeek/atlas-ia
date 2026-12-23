@@ -1,0 +1,6 @@
+# Environnement distinct de la v0.3 ; PyTorch installé à part.
+transformers==4.51.3
+accelerate>=1.6,<2
+huggingface_hub>=0.31,<1
+safetensors>=0.5,<1
+cryptography>=43,<47

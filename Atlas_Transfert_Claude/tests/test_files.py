@@ -1,0 +1,156 @@
+"""Tests v0.8.5 : lire, créer et modifier des fichiers depuis le chat."""
+import base64
+import io
+import json
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+
+from atlas import files as F
+from atlas.assistant import reply
+from atlas.memory import Memory
+
+
+def b64(raw):
+    return base64.b64encode(raw).decode()
+
+
+class Lecture(unittest.TestCase):
+    def test_word_cree_puis_relu(self):
+        name, raw = F.build("rapport.docx", "# Rapport\n\nTexte **important**.\n- point A\n\n| Nom | Valeur |\n|---|---|\n| x | 3 |")
+        kind, text = F.extract(name, raw)
+        self.assertEqual(kind, "Word")
+        self.assertIn("# Rapport", text)
+        self.assertIn("point A", text)
+        self.assertIn("| x | 3 |", text)
+
+    def test_excel_feuilles_nombres_formules(self):
+        name, raw = F.build("budget.xlsx", "## Janvier\nposte;montant\nloyer;800\ncourses;250,5\ntotal;=SUM(B2:B3)\n## Février\n| a | b |\n|---|---|\n| 1 | 2 |")
+        import openpyxl
+        wb = openpyxl.load_workbook(io.BytesIO(raw))
+        self.assertEqual(wb.sheetnames, ["Janvier", "Février"])
+        self.assertEqual(wb["Janvier"]["B2"].value, 800)
+        self.assertEqual(wb["Janvier"]["B3"].value, 250.5)
+        self.assertEqual(wb["Janvier"]["B4"].value, "=SUM(B2:B3)")
+        kind, text = F.extract(name, raw)
+        self.assertIn("## Février", text)
+
+    def test_powerpoint_diapositives(self):
+        name, raw = F.build("cours.pptx", "## Introduction\n- Atlas\n## Plan\n- un\n- deux")
+        kind, text = F.extract(name, raw)
+        self.assertEqual(kind, "PowerPoint")
+        self.assertIn("Diapositive 2", text)
+        self.assertIn("deux", text)
+
+    def test_image_zip_texte_et_binaire(self):
+        from PIL import Image
+        buf = io.BytesIO()
+        Image.new("RGB", (40, 20), "red").save(buf, "PNG")
+        kind, text = F.extract("photo.png", buf.getvalue())
+        self.assertIn("40 × 20", text)
+        self.assertIn("montrée au modèle s'il sait voir", text)   # v0.9.4 : vision
+        z = io.BytesIO()
+        with zipfile.ZipFile(z, "w") as zf:
+            zf.writestr("src/main.py", "print(1)")
+        self.assertIn("src/main.py", F.extract("projet.zip", z.getvalue())[1])
+        self.assertEqual(F.extract("été.txt", "café".encode("cp1252"))[1], "café")
+        with self.assertRaisesRegex(ValueError, "binaire non lisible"):
+            F.extract("x.bin", bytes(range(256)) * 4)
+
+    def test_noms_et_executables(self):
+        self.assertEqual(F.safe_name("../../Windows/system32/con.txt"), "fichier.txt")
+        self.assertEqual(F.safe_name("C:\\a\\b<c>.py"), "b_c_.py")
+        with self.assertRaises(ValueError):
+            F.build("virus.exe", "MZ")
+
+
+class Stockage(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        root = Path(self.tmp.name)
+        self.files = F.Files(root / "data", work=root / "Documents" / "Atlas")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_joindre_puis_relire(self):
+        meta = self.files.upload("notes.md", b64("# Titre\nContenu".encode()))
+        got = self.files.get(meta["id"])
+        self.assertIn("Contenu", got["text"])
+        with self.assertRaises(ValueError):
+            self.files.get("../../etc")
+
+    def test_enregistrer_sans_ecraser(self):
+        first = self.files.create("plan.docx", "# V1", save=True)
+        second = self.files.create("plan.docx", "# V2", save=True)
+        self.assertEqual(first["path"], second["path"])
+        self.assertIn(".versions/", second["previous"])
+        self.assertTrue((self.files.work / second["previous"]).is_file())
+        self.assertEqual([f["name"] for f in self.files.listing()["files"]], ["plan.docx"])
+        again = self.files.open_workspace("plan.docx")
+        self.assertIn("V2", self.files.get(again["id"])["text"])
+
+    def test_trop_gros(self):
+        with self.assertRaisesRegex(ValueError, "25 Mo"):
+            self.files.upload("gros.txt", b64(b"a" * (F.MAX_UPLOAD + 1)))
+
+
+class Chat(unittest.TestCase):
+    def test_fichier_joint_donne_au_modele_et_tronque_honnetement(self):
+        class Engine:
+            def __init__(self):
+                self.messages = None
+
+            def tags(self):
+                return ["m"]
+
+            def chat(self, model, messages, **kw):
+                self.messages = messages
+                return "```fichier:resume.docx\n# Résumé\n```"
+        with tempfile.TemporaryDirectory() as d:
+            mem = Memory(Path(d) / "a.sqlite3")
+            cid = mem.new_chat()
+            e = Engine()
+            big = {"id": "0" * 16, "name": "long.txt", "kind": "TXT", "chars": 200000, "text": "x" * 200000}
+            answer, meta = reply(e, mem, cid, "Résume ce fichier", "m", use_memory=False, num_ctx=8192, num_predict=2048, files=[big])
+            user_msg = e.messages[-1]["content"]
+            self.assertIn("FICHIERS JOINTS", user_msg)
+            self.assertIn("suite tronquée", user_msg)
+            self.assertIn("fichier:nom.ext", e.messages[0]["content"])
+            self.assertTrue(any("long.txt" in w for w in meta["warnings"]))
+            self.assertEqual(meta["files"][0]["name"], "long.txt")
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+class NouveauxDomainesACEE(unittest.TestCase):
+    def test_nouveaux_domaines_resolus_seul_sur_jeux_scelles(self):
+        from fractions import Fraction
+        from atlas.evolutive import exercises
+        from atlas.evolutive.acee import ACEE, normalize_answer
+        from atlas.evolutive.acl import fmt_num
+        from atlas.evolutive.store import Store
+        with tempfile.TemporaryDirectory() as d:
+            a = ACEE(Store(Path(d) / "s.sqlite3"))
+            for dom in ("pourcentages", "équations", "tri", "comptage"):
+                self.assertIn(dom, exercises.DOMAINS)
+                for lvl in range(1, exercises.max_level(dom) + 1):
+                    items, _, _ = exercises.sealed(dom, lvl)
+                    for ex in items[:15]:
+                        v = a.solve(ex["question"])["value"]
+                        v = fmt_num(v) if isinstance(v, Fraction) else v
+                        self.assertEqual(normalize_answer(v), normalize_answer(ex["answer"]), ex["question"])
+
+    def test_phrases_libres(self):
+        from atlas.evolutive.acee import ACEE
+        from atlas.evolutive.store import Store
+        with tempfile.TemporaryDirectory() as d:
+            a = ACEE(Store(Path(d) / "s.sqlite3"))
+            self.assertEqual(a.solve("Résous 2x + 3 = x - 4")["value"], -7)
+            self.assertIn("x = -7", a.solve("Résous 2x + 3 = x - 4")["text"])
+            self.assertEqual(a.solve("Combien font 15 % de 80 ?")["value"], 12)
+            self.assertEqual(a.solve("Range par ordre décroissant : 3, 10, -2")["value"], "10, 3, -2")
+            self.assertIsNone(a.solve("Résous x = x")["value"])
