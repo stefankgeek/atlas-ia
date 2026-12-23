@@ -141,6 +141,8 @@ class State:
         self.storage=self.engine.storage=Storage(self)   # v0.32.0
         from .protection import Protection
         self.protection=Protection(self)
+        from .neurolab import NeuralLab
+        self.neurolab=NeuralLab(self)   # v0.33.0
         self.guide=Guide(path,self)   # v0.18.0 : « Premiers pas »
 
     def uncensored_view(self,names=None):
@@ -228,6 +230,7 @@ class State:
         try:self.connectors.close()
         except Exception:pass
         self.storage.cancel()
+        self.neurolab.close()
         self.protection.close()
         self.speech.close()
         self.evolutive.close()
@@ -438,6 +441,10 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(self.state.storage.view())
             elif path == "/api/storage/job":
                 self.json(self.state.storage.job)
+            elif path == "/api/neurolab":
+                self.json(self.state.neurolab.view())
+            elif path == "/api/neurolab/job":
+                self.json(self.state.neurolab.job)
             elif path == "/api/protection":
                 self.json(self.state.protection.view())
             elif path == "/api/router":
@@ -704,6 +711,20 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(self.state.storage.erase_old(data.get("confirm")))
             elif path == "/api/storage/fast":
                 self.state.storage.fast(str(data.get("name","")),data.get("on"));self.json({"ok":True})
+            elif path == "/api/neurolab/start":
+                self.json(self.state.neurolab.start(data))
+            elif path == "/api/neurolab/cancel":
+                self.state.neurolab.halt();self.json({"ok":True})
+            elif path == "/api/neurolab/restore":
+                self.json(self.state.neurolab.restore())
+            elif path == "/api/neurolab/tidy":
+                self.json(self.state.neurolab.tidy(data.get("confirm")))
+            elif path == "/api/neurolab/detail":
+                self.json(self.state.neurolab.detail(str(data.get("id",""))))
+            elif path == "/api/neurolab/recheck":
+                self.json(self.state.neurolab.recheck(str(data.get("id",""))))
+            elif path in ("/api/neurolab/adopt","/api/neurolab/delete"):
+                self.json(getattr(self.state.neurolab,path.rsplit("/",1)[1])(str(data.get("id","")),data.get("confirm")))
             elif path == "/api/protection":
                 self.json(self.state.protection.configure(data))
             elif path == "/api/router":

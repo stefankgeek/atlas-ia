@@ -7,12 +7,12 @@ ouvre: -
 montre: [data-group=apprentissage]
 questions: comment atlas apprend ; est-ce que l'ia apprend toute seule ; différence entre mémoire et entraînement ; atlas devient plus intelligent
 mots: apprendre apprentissage mémoire neurones entraînement évoluer compétence intelligent
-voir: souvenirs agent-chat entrainer-memoire modele-atlas
+voir: souvenirs agent-chat entrainer-memoire labo-neuronal
 Atlas progresse de quatre façons différentes. Seules les deux dernières changent des neurones.
 Pourquoi: Se souvenir d'une information n'est pas la même chose que devenir plus intelligent. Une étiquette dans le menu dit de quoi il s'agit.
 Comment: « Souvenirs » : Atlas relit tes notes, les pages lues et les leçons au moment de répondre. L'IA elle-même ne change pas. | « Skills et agents » : des méthodes écrites, ajoutées à la consigne. L'IA ne change pas non plus. | « Neurones » : un entraînement modifie vraiment les paramètres d'une petite IA et crée une variante. | « Nouvelle IA » : installer un modèle plus récent est souvent le progrès le plus net.
 Exemple: Tu donnes ta date d'anniversaire : c'est un souvenir. Tu entraînes un modèle sur 200 exercices corrigés : ce sont ses neurones.
-Conseil: Les réseaux qui grandissent (DNGE, ANRE) sont expérimentaux et ne remplacent pas l'IA du chat. L'entraînement demande une carte compatible.
+Conseil: Les réseaux qui grandissent (DNGE, ANRE) sont expérimentaux et ne remplacent pas l'IA du chat. L'entraînement demande une carte compatible. Le Laboratoire neuronal modifie aussi des neurones, sans entraînement, et mesure si la variante est meilleure.
 
 ## ajouter-note | Ajouter une connaissance
 reglages: note-title note-text

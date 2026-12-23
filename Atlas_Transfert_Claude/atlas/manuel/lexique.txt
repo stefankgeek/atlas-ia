@@ -13,6 +13,7 @@ Connecteur (MCP) | Petit programme qui donne un outil à l'IA, comme lire un fic
 Console (fenêtre noire) | Fenêtre qui n'affiche que du texte. Celle d'Atlas montre son activité en direct. | fenetre-noire
 Contexte | Quantité de texte que le modèle garde sous les yeux pendant une réponse. | contexte
 Couche | Étage d'un modèle. Un gros modèle en a plusieurs dizaines, que l'on peut répartir entre des PC. | modele-reparti
+Couche | Étage de calcul d'un modèle. Le texte les traverse l'une après l'autre. | retirer-couches
 CPU (processeur) | Le cerveau général du PC. Il peut faire tourner une IA, plus lentement qu'une carte graphique. | carte-graphique
 CUDA | Outil de NVIDIA pour faire calculer ses cartes graphiques. | carte-graphique
 Dense | Modèle qui utilise tous ses paramètres à chaque mot. Le contraire de MoE. | modele-atlas
@@ -22,6 +23,7 @@ Embeddings | Façon de transformer un texte en nombres pour comparer les sens. |
 Empreinte (SHA-256) | Longue suite de caractères qui identifie un fichier ou une machine. Si elle change, il faut vérifier pourquoi. | inscrire-machine
 Entraînement | Modification du modèle à partir d'exemples, pour qu'il retienne quelque chose. | entrainer-memoire
 Fichier .env | Fichier texte qui garde tes clés et des réglages, sur ton PC. | jeton-github
+Fusion (mélange de modèles) | Calcul d'une IA à partir des neurones de deux IA de la même famille. | melanger-ia
 GGUF | Format de fichier compact pour les modèles qui tournent sur un PC ou un téléphone. | fichiers-origine
 Gio | Unité de mémoire proche du Go : 1 Gio vaut environ 1,07 Go. | cluster-ressources
 GPU (carte graphique) | Puce spécialisée qui calcule très vite. Elle accélère beaucoup l'IA. | carte-graphique
@@ -47,12 +49,13 @@ Poids | Autre nom des paramètres d'un modèle. | poids-prepares
 Port | Numéro de porte d'un programme sur un PC. L'adresse IP est la rue, le port est la porte. | ports-reseau
 Prompt | Le texte de ta demande à l'IA. | poser-question
 PyTorch | Outil de calcul utilisé pour entraîner des modèles. | poids-prepares
-Quantification | Compression d'un modèle pour qu'il prenne moins de mémoire, avec une petite perte de précision. | economie-vram
+Quantification | Compression d'un modèle pour qu'il prenne moins de mémoire, avec une petite perte de précision. | alleger-ia
 Quota | Quantité permise sur une période, par exemple 100 demandes par jour. | quotas
 RAM (mémoire vive) | Mémoire de travail du PC, vidée à l'arrêt. | materiel-detecte
 Rig | PC équipé de plusieurs cartes graphiques. | rig-reseau
 ROCm | Outil d'AMD pour faire calculer certaines de ses cartes. | moteur-amd
 Routeur Atlas | Choisit une IA en ligne à ta place et en change en cas de panne. À ne pas confondre avec ta box Internet. | routeur
+Régression | Une nouvelle version moins bonne que l'ancienne. | adopter-variante
 Skill (compétence) | Fiche de méthode que l'IA suit pour mieux réussir une tâche. | skills-activer
 Synthèse vocale (TTS) | Programme qui transforme un texte écrit en voix. Kokoro et Qwen3-TTS en sont deux. | belles-voix
 Termux | Application Android qui permet de lancer des programmes comme Atlas. | android

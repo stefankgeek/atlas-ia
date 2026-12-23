@@ -6,6 +6,18 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.33.0 : le Laboratoire neuronal
+
+- **Fabriquer une variante d'une IA**, sans toucher à l'originale : l'alléger (quantification), la mélanger avec une cousine, ou lui retirer des couches.
+- **Les mêmes 48 questions pour les deux**, avec le même moteur, corrigées sans l'avis d'une IA : calcul, logique, connaissances, français, code, consignes. Vitesse et taille aussi.
+- **Les refus sont comptés à part** : ils ne changent jamais la note.
+- **Trois réglages d'un coup** : Atlas les essaie et désigne le meilleur. L'historique garde tous les résultats.
+- **Adopter** une variante la met par défaut, puis Atlas la vérifie en service. Si elle régresse, il remet l'IA précédente tout seul.
+- **Outils étudiés** : la liste dit ce qui est intégré (llama.cpp, recettes de MergeKit), ce qui est ailleurs (LoRA) et ce qui ne l'est pas (Heretic, Unsloth, lm-evaluation-harness), et pourquoi.
+- Le labo travaille dans un programme à part, en priorité basse, et s'arrête avec « Tout arrêter ».
+
+Code : `atlas/neurolab.py`, `atlas/neurolab_worker.py`, `atlas/neurolab_tests.py`. Mode d'emploi : chapitre « Laboratoire neuronal » du manuel.
+
 ## Nouveau v0.32.0 : ranger ses IA où l'on veut, et protéger son PC
 
 - **« Où sont mes fichiers »** : dossier, taille et place libre des IA, des archives, de l'entraînement et des données.

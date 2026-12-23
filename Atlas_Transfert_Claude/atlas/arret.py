@@ -10,7 +10,7 @@ import time
 def running(state):
     """{nom affiché: fonction d'arrêt} de tout ce qui travaille en ce moment."""
     out, engine = {}, state.engine
-    for key, label in (("explorer", "Explorateur web"), ("teacher", "Mode Professeur"), ("exam", "Examen"), ("lab", "Labo sécurité")):
+    for key, label in (("explorer", "Explorateur web"), ("teacher", "Mode Professeur"), ("exam", "Examen"), ("lab", "Labo sécurité"), ("neurolab", "Laboratoire neuronal")):
         job = getattr(state, key)
         if job.running:
             out[label] = lambda job=job: halt(job)

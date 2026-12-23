@@ -150,6 +150,8 @@ class Storage:
                 raise ValueError("Un rangement est déjà en cours.")
             if self.engine.download["active"]:
                 raise ValueError("Un téléchargement est en cours : attends la fin.")
+            if self.state.neurolab.running:
+                raise ValueError("Le Laboratoire neuronal travaille : attends la fin ou arrête-le.")
             self.stop.clear()
             self.job = {"active": True, "text": text, "progress": 0, "name": name}
 

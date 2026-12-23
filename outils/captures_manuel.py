@@ -47,6 +47,15 @@ ENGINE = [("Programme Ollama", "ok", "C:\\Users\\moi\\AppData\\Local\\Programs\\
           ("Internet", "ok", "Le serveur des IA répond."), ("Journal du moteur", "ok", "Aucune erreur depuis son démarrage.")]
 
 
+def essai(ident, kind, recipe, second, good, kind_of, gb, speed, **more):
+    topics = lambda n: {t: [min(8, n // 6 + (i < n % 6)), 8] for i, t in enumerate(("Calcul", "Logique", "Connaissances", "Français", "Code", "Consignes"))}
+    note = lambda n, s, r: {"topics": topics(n), "good": n, "asked": 48, "speed": s, "refused": r}
+    return {"id": ident, "created": 1798000000, "kind": kind, "source": "qwen3:8b", "second": second, "recipe": recipe, "state": "termine", "note": "", "name": "x-" + ident,
+            "before": note(39, 38.5, 1), "after": note(good, speed, 1), "verdict": {"kind": kind_of}, "gb": gb, "source_gb": 5.2, "there": True, "best": False, "adopted": False, **more}
+
+
+NEURO_MODELS = [{"name": n, "gb": g, "ok": True, "why": "", "arch": "qwen3", "tensors": "a", "blocks": 36} for n, g in (("qwen3:8b", 5.2), ("hf.co/editeur/Qwen3-8B-Code-GGUF:Q6_K", 6.7))]
+NEURO_ROWS = [essai("a", "melanger", "25 % de la seconde IA, arc", "hf.co/editeur/Qwen3-8B-Code-GGUF:Q6_K", 41, "equivalent", 5.2, 38.1, best=True), essai("b", "couches", "2 couches en moins", "", 31, "regression", 4.9, 40.7)]
 PLACES = [{"id": i, "label": label, "path": path, "note": note, "there": bool(path), "kind": "local" if path else "", "used_gb": used, "free_gb": free} for i, label, path, note, used, free in (
     ("models", "IA d'Ollama", "D:\\IA\\modeles-ollama", "Les poids des IA. C'est le plus gros dossier.", 13.2, 640.0),
     ("originals", "IA du second moteur et fichiers d'origine", "D:\\IA", "Se change dans « Mes IA installées ».", 32.9, 640.0),
@@ -82,6 +91,8 @@ def server(folder):
     state.protection.stop.set()
     state.protection.sensors = type("S", (), {"read": lambda _: {"gpu_c": 64.0, "cpu_c": None, "ram_gb": 18.8}})()
     state.storage.view = lambda: {"places": PLACES, "job": {"active": False, "text": "", "progress": 0}, "missing": "", "old": None, "fast": []}
+    lab = state.neurolab.view
+    state.neurolab.view = lambda: {**lab(), "models": NEURO_MODELS, "rows": NEURO_ROWS, "possible": True}
     state.originals.view = lambda: {"folder": "D:\\IA", "auto": True, "job": {"active": False, "text": "", "progress": 0}, "files": {}}
     state.speech.config = {"engine": "qwen", "voice": "claire"}      # une belle voix installée
 
