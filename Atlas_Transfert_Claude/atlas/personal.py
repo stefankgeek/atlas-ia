@@ -11,6 +11,8 @@ import json
 import re
 import time
 
+from .vision import about_image
+
 MAX_FACTS = 120
 MAX_FACT = 300
 CONTEXT_CHARS = 2200
@@ -191,15 +193,17 @@ class PersonalMemory:
     def learn(self, engine, model):
         """Relit les derniers échanges (8 messages) et ajoute les nouveaux souvenirs proposés par le modèle."""
         with self.memory.connect() as c:
-            rows = [dict(r) for r in c.execute("SELECT id,role,content FROM messages ORDER BY id DESC LIMIT 8")][::-1]
+            rows = [dict(r) for r in c.execute("SELECT id,role,content,metadata FROM messages ORDER BY id DESC LIMIT 8")][::-1]
         if not rows:
             return []
+        last = rows[-1]["id"]
+        rows = [r for r in rows if not about_image(r["role"], r["metadata"])]
         known = "\n".join("- " + f["text"] for f in self.list()[:60]) or "(aucun)"
         talk = "\n".join(("Utilisateur" if r["role"] == "user" else "Atlas") + " : " + r["content"][:600] for r in rows)
         raw = engine.chat(model, [{"role": "system", "content": LEARN_PROMPT},
                                   {"role": "user", "content": f"Souvenirs existants :\n{known}\n\nDerniers échanges :\n{talk[:9000]}"}],
                           json_mode=True, num_ctx=8192, num_predict=400)
-        self._set("learned_msg", rows[-1]["id"])
+        self._set("learned_msg", last)
         try:
             items = json.loads(raw).get("souvenirs", [])
         except (ValueError, AttributeError):

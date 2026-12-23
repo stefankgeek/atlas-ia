@@ -123,6 +123,7 @@ Tu écris en bas de l'écran. Entrée envoie, Maj+Entrée va à la ligne, Échap
 | [Experts réseau](docs/MANUEL.md#experts-reseau) | Demande l'avis des autres PC que tu as inscrits. |
 | [Joindre un fichier](docs/MANUEL.md#joindre-fichier) | Glisse un PDF, un Word, un Excel, un PowerPoint, du code ou une image sur le chat, ou colle une capture : une miniature s'affiche. 25 Mo maximum chacun. Les totaux des tableaux sont calculés par Atlas. |
 | [Images](docs/MANUEL.md#images-vision) | Un modèle « Vision » regarde photos et captures d'écran, sur ton PC. « Tout installer » l'ajoute ; s'il manque, Atlas le propose en un clic. |
+| [Retenir une image](docs/MANUEL.md#retenir-image) | Garde le texte que tu as vérifié. Sans ce clic, Atlas ne retient rien de sa réponse sur l'image. |
 | [Dictée](docs/MANUEL.md#dicter) | Ta parole transcrite sur ton PC. S'installe en option. |
 | [Belles voix](docs/MANUEL.md#belles-voix) | « Lire » lit une réponse avec les voix de Windows, ou une voix plus naturelle à installer : Kokoro (0,4 Go, sur le processeur) ou Qwen3-TTS (2,3 Go, sur la carte graphique). |
 | [Changer de voix](docs/MANUEL.md#changer-voix) | Une seule famille installée à la fois : la nouvelle remplace l'ancienne, supprimée seulement quand la nouvelle est essayée. |

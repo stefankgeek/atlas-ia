@@ -994,13 +994,14 @@ class Handler(BaseHTTPRequestHandler):
                         skills_context=skills_context,skills_used=skills_used,files=files,think=data.get("think") is True,images=images,
                         tools=tools,call_tool=lambda info,args:self.state.connectors.call(info["server"],info["tool"],args),
                         approve=self.state.ask_approval,level=level if is_uncensored(model) else "normal")
+                    if any(f.get("kind")=="Image" for f in attached) and not user.strip().startswith("="):meta["image"]=True
                     if online:
                         used=scope["used"][-1]   # le routeur a pu changer d'IA, ou finir sur le modèle local
                         meta["model"]=used["label"]
                         meta["online"]={"provider":used["provider"],"local":used["local"],"skipped":scope["skipped"]}
                         meta.setdefault("warnings",[]).extend(scope["notes"])
                         stats=meta.get("metrics",{})
-                        if not used["local"] and self.state.online.config["learn"] and not stats.get("cancelled") and not stats.get("truncated"):
+                        if not used["local"] and self.state.online.config["learn"] and not meta.get("image") and not stats.get("cancelled") and not stats.get("truncated"):
                             # Une réponse appuyée sur des pages web ou des fichiers reste en mémoire, sans servir à l'entraînement.
                             meta["online"]["lesson"]=self.state.lessons.add(user,answer,source="recherche" if meta["sources"] else "chat",
                                 provider=used["provider"],model=used["label"],trainable=used["trainable"] and meta["standalone"] and not meta["sources"] and not files)
@@ -1026,7 +1027,7 @@ class Handler(BaseHTTPRequestHandler):
                     elif not user.strip().startswith("=") and self.state.personal.learn_due():
                         threading.Thread(target=self.state.refresh_personal,args=(model,),daemon=True).start()
                     try:
-                        if not meta.get("uncensored"):evo.observe(cid,user,answer)   # n'apprend rien d'un modèle sans refus
+                        if not meta.get("uncensored"):evo.observe(cid,user,"" if meta.get("image") else answer)   # n'apprend rien d'un modèle sans refus
                     except Exception as exc:print("Observation ACEE :",repr(exc),file=sys.stderr)
                     self.json({"answer":answer,"metadata":meta})
                 finally:

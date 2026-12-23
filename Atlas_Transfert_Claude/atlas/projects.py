@@ -20,6 +20,7 @@ from pathlib import Path
 
 from .files import safe_name, workspace
 from .memory import words, chunks
+from .vision import about_image
 
 SETTINGS = {"model": str, "persona": ("general", "code"), "web_mode": ("auto", "on", "deep", "off"), "agent": str}
 MAX_PROJECT_FILES = 200
@@ -237,9 +238,9 @@ class Projects:
     # ------------------------------------------------------------ mémoire du projet
     def recent_exchanges(self, pid, limit=24):
         with self.memory.connect() as c:
-            rows = c.execute("""SELECT m.role, m.content, c.title FROM messages m JOIN chats c ON c.id=m.chat
+            rows = c.execute("""SELECT m.role, m.content, m.metadata, c.title FROM messages m JOIN chats c ON c.id=m.chat
                                 WHERE c.project=? ORDER BY m.id DESC LIMIT ?""", (int(pid), limit))
-            return [dict(r) for r in rows][::-1]
+            return [dict(r) for r in rows if not about_image(r["role"], r["metadata"])][::-1]
 
     def refresh_memory(self, pid, engine, model):
         p = self.get(pid)

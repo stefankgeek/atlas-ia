@@ -145,12 +145,23 @@ fenetre: catalogue-dialog
 montre: #catalogue-local > [data-model="qwen3-vl:4b-instruct"]
 questions: atlas ne voit pas les images ; atlas dit qu'il n'a pas de vision ; lire une image ; modèle vision ; analyser une photo ; installer le modèle de vision
 mots: image vision photo capture ocr texte
-voir: joindre-fichier logiciel-vision catalogue
+voir: joindre-fichier retenir-image logiciel-vision catalogue
 Pour regarder une image, Atlas prend tout seul un modèle « Vision » installé sur ton PC, puis revient à ton modèle habituel.
 Pourquoi: Une IA de texte ne voit rien. Le modèle de vision travaille sur ton PC : l'image ne part pas sur Internet.
 Comment: Glisse ton image dans le chat et pose ta question : si le modèle est installé, Atlas la regarde directement. | S'il manque, Atlas propose celui qui convient à ton PC : appuie sur « Installer ». « Tout installer » l'ajoute aussi. | À la fin du téléchargement, appuie sur « Regarder l'image » : il reprend ta question avec la même image.
 Exemple: Joins la photo d'une étiquette et demande « Quel est le prix ? ».
 Conseil: Joins de nouveau l'image si tu poses une autre question dessus. Pour choisir toi-même, « Catalogue IA locales » montre les modèles marqués « Vision ».
+
+## retenir-image | Retenir ce que montre une image
+montre: -
+questions: retenir une image ; mémoriser une photo ; atlas se souvient-il de mes images ; garder une facture en mémoire ; est-ce que la vision sert à l'apprentissage
+mots: retenir image photo mémoire souvenir facture
+voir: images-vision filtrer-notes souvenirs
+Le bouton « Retenir cette image », sous une réponse sur une image, garde en mémoire le texte que tu as vérifié. Tu peux ensuite poser une question dessus sans remettre la photo.
+Pourquoi: Une IA peut mal lire une image. Sans ce clic, Atlas ne retient rien de sa réponse : ni souvenir automatique, ni mémoire de projet, ni leçon. Ce que tu écris toi-même alimente tes souvenirs comme avant.
+Comment: Joins une image et pose ta question. | Sous la réponse, appuie sur « Retenir cette image ». | Donne un titre et corrige le texte : noms, dates, montants. | Appuie sur « Enregistrer ». | Pour le modifier ou le supprimer, ouvre « Mémoire locale ».
+Exemple: Photo d'une facture, titre « Facture EDF ». Une semaine plus tard, demande « Quand dois-je payer EDF ? ».
+Conseil: Atlas garde le texte, pas l'image. Il reste sur ton PC : les IA en ligne ne le reçoivent pas. Comme tes autres notes, il peut servir à l'entraînement local si la source « Notes » est cochée.
 
 ## dicter | Dicter et écouter les réponses
 montre: #mic

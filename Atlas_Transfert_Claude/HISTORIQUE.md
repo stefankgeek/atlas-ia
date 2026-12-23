@@ -21,6 +21,15 @@ Avant, il fallait démarrer le moteur soi-même, une coupure faisait tout recomm
 
 Code : `atlas/installation.py`, `atlas/engine_report.py`. Mode d'emploi : fiches « Un téléchargement échoue » et « Contrôler et réparer le moteur des IA ».
 
+## Nouveau v0.26.0 : retenir ce que montre une image
+
+- **« Retenir cette image »**, sous une réponse sur une image : tu vérifies et corriges le texte, puis Atlas le garde dans « Mémoire locale ».
+  Toutes les IA locales peuvent s'en servir ensuite, sans la photo. Il se modifie et se supprime comme les autres notes.
+- **Seul ce clic compte** : une réponse sur une image n'alimente plus les souvenirs automatiques, la mémoire de projet, les leçons des IA
+  en ligne ni ACEE, car une IA peut mal lire une image. Ce que la personne écrit elle-même continue de les alimenter.
+
+Code : `atlas/vision.py` (`about_image`), `atlas/static/app.js` (`rememberImage`). Mode d'emploi : fiche « Retenir ce que montre une image ».
+
 ## Nouveau v0.25.0 : Atlas voit les images
 
 Avant, sans modèle de vision installé, l'IA de texte répondait « je n'ai pas de vision ». L'explication était cachée dans « Remarques ».

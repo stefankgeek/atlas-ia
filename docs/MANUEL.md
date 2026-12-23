@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 154 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 62 mots.
+Les 155 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 62 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -11,7 +11,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 ## Sommaire
 
 - **[Bien démarrer](#theme-01_demarrer)** : [Par où commencer ?](#premiers-pas), [Tout installer en une fois](#tout-installer), [Vérifier et réparer Atlas](#verifier-reparer), [L'adresse IP de ce PC](#adresse-ip), [Une seule fenêtre d'Atlas à la fois](#une-seule-fenetre), [L'adresse et le port de l'interface d'Atlas](#adresse-interface), [Où sont mes données ?](#dossier-donnees), [Sauvegarder mes données](#sauvegarder), [Mettre Atlas à jour](#mises-a-jour), [Le fichier .env](#jeton-github), [Les jauges CPU, GPU, RAM et VRAM](#charge-pc), [Voir ce que fait Atlas en direct](#activite), [La fenêtre noire qui s'ouvre avec Atlas](#fenetre-noire), [Désinstaller Atlas](#desinstaller), [Reprendre mes données après une réinstallation](#reprendre-donnees)
-- **[Le chat](#theme-02_chat)** : [Poser une question](#poser-question), [Faire un calcul sans IA](#calcul-direct), [Choisir l'IA qui répond](#modele-chat), [Mode Généraliste ou Développeur](#mode-chat), [Style de réponse](#style-reponse), [Agents et skills dans le chat](#agent-chat), [Recherche Internet dans le chat](#internet-chat), [Le mode Réflexion](#reflexion), [La case Mémoire](#memoire-chat), [Le niveau : Normal, Non censuré ou Extrême](#non-censure), [La case Connecteurs](#connecteurs-chat), [La case Experts réseau](#experts-reseau), [Joindre un fichier ou une image](#joindre-fichier), [Faire lire une image à Atlas](#images-vision), [Dicter et écouter les réponses](#dicter), [Installer une belle voix](#belles-voix), [Changer ou désinstaller la voix](#changer-voix), [Faire lire Atlas avec ma voix](#ma-voix), [Mes fichiers](#mes-fichiers), [Retrouver une conversation](#retrouver-conversation), [Exporter ou supprimer une conversation](#exporter-conversation), [Le panneau d'aperçu](#apercu-artefact)
+- **[Le chat](#theme-02_chat)** : [Poser une question](#poser-question), [Faire un calcul sans IA](#calcul-direct), [Choisir l'IA qui répond](#modele-chat), [Mode Généraliste ou Développeur](#mode-chat), [Style de réponse](#style-reponse), [Agents et skills dans le chat](#agent-chat), [Recherche Internet dans le chat](#internet-chat), [Le mode Réflexion](#reflexion), [La case Mémoire](#memoire-chat), [Le niveau : Normal, Non censuré ou Extrême](#non-censure), [La case Connecteurs](#connecteurs-chat), [La case Experts réseau](#experts-reseau), [Joindre un fichier ou une image](#joindre-fichier), [Faire lire une image à Atlas](#images-vision), [Retenir ce que montre une image](#retenir-image), [Dicter et écouter les réponses](#dicter), [Installer une belle voix](#belles-voix), [Changer ou désinstaller la voix](#changer-voix), [Faire lire Atlas avec ma voix](#ma-voix), [Mes fichiers](#mes-fichiers), [Retrouver une conversation](#retrouver-conversation), [Exporter ou supprimer une conversation](#exporter-conversation), [Le panneau d'aperçu](#apercu-artefact)
 - **[Modèles et moteur local](#theme-03_modeles)** : [Choisir et installer une IA locale](#catalogue), [Mes IA installées](#mes-ia), [Supprimer une IA du PC](#supprimer-ia), [Le moteur Ollama](#moteur-ollama), [Le matériel détecté](#materiel-detecte), [Choisir la carte graphique](#carte-graphique), [Vulkan ou ROCm pour les cartes AMD](#moteur-amd), [Économiser la mémoire de la carte](#economie-vram), [Mesurer la vitesse de l'IA](#mesurer-vitesse), [Installer un modèle précis](#installer-par-nom), [Contexte maximal](#contexte), [Réponse maximale](#reponse-maximale)
 - **[IA en ligne](#theme-04_en_ligne)** : [Autoriser ou couper les IA en ligne](#enligne-activer), [Ajouter la clé d'un hébergeur gratuit](#cle-hebergeur), [Le Routeur Atlas](#routeur), [Les limites gratuites](#quotas), [Les leçons apprises en ligne](#lecons)
 - **[Direction d'Atlas](#theme-05_direction)** : [Appliquer ma direction](#direction-activer), [La mission](#mission), [Les objectifs](#objectifs), [Les règles « Toujours » et « Jamais »](#regles), [Ton, longueur et franchise](#caractere), [L'autonomie d'Atlas](#autonomie-skills), [Envoyer ma direction aux IA en ligne](#direction-en-ligne), [Essayer et revenir en arrière](#direction-essayer)
@@ -621,7 +621,28 @@ Pour regarder une image, Atlas prend tout seul un modèle « Vision » installé
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/images-vision.webp" alt="Capture : Faire lire une image à Atlas" width="620">
 
-Voir aussi : [Joindre un fichier ou une image](#joindre-fichier) · [L'IA de vision, pour regarder les images](#logiciel-vision) · [Choisir et installer une IA locale](#catalogue)
+Voir aussi : [Joindre un fichier ou une image](#joindre-fichier) · [Retenir ce que montre une image](#retenir-image) · [L'IA de vision, pour regarder les images](#logiciel-vision) · [Choisir et installer une IA locale](#catalogue)
+
+<a name="retenir-image"></a>
+### Retenir ce que montre une image
+
+Le bouton « Retenir cette image », sous une réponse sur une image, garde en mémoire le texte que tu as vérifié. Tu peux ensuite poser une question dessus sans remettre la photo.
+
+**Pourquoi ?** Une IA peut mal lire une image. Sans ce clic, Atlas ne retient rien de sa réponse : ni souvenir automatique, ni mémoire de projet, ni leçon. Ce que tu écris toi-même alimente tes souvenirs comme avant.
+
+**Comment faire**
+
+- Joins une image et pose ta question.
+- Sous la réponse, appuie sur « Retenir cette image ».
+- Donne un titre et corrige le texte : noms, dates, montants.
+- Appuie sur « Enregistrer ».
+- Pour le modifier ou le supprimer, ouvre « Mémoire locale ».
+
+**Exemple** : Photo d'une facture, titre « Facture EDF ». Une semaine plus tard, demande « Quand dois-je payer EDF ? ».
+
+**Conseil** : Atlas garde le texte, pas l'image. Il reste sur ton PC : les IA en ligne ne le reçoivent pas. Comme tes autres notes, il peut servir à l'entraînement local si la source « Notes » est cochée.
+
+Voir aussi : [Faire lire une image à Atlas](#images-vision) · [Retrouver, modifier ou supprimer une note](#filtrer-notes) · [La mémoire personnelle](#souvenirs)
 
 <a name="dicter"></a>
 ### Dicter et écouter les réponses
@@ -1341,7 +1362,7 @@ Atlas retient de courtes phrases sur toi, d'une conversation à l'autre. Elles r
 **Comment faire**
 
 - « Utiliser ma mémoire personnelle » : Atlas s'en sert pour répondre.
-- « Apprendre automatiquement » : il en ajoute seul de temps en temps, quand le moteur est libre.
+- « Apprendre automatiquement » : il en ajoute seul de temps en temps, quand le moteur est libre. Ses réponses sur une image sont laissées de côté.
 - « Tout effacer » supprime tous les souvenirs.
 
 **Exemple** : Décoche « Apprendre automatiquement » si tu veux ajouter les souvenirs toi-même.
@@ -1350,7 +1371,7 @@ Atlas retient de courtes phrases sur toi, d'une conversation à l'autre. Elles r
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/souvenirs.webp" alt="Capture : La mémoire personnelle" width="620">
 
-Voir aussi : [Ajouter un souvenir](#ajouter-souvenir) · [Ajouter une connaissance](#ajouter-note) · [Écrire mon propre style](#style-personnalise)
+Voir aussi : [Ajouter un souvenir](#ajouter-souvenir) · [Retenir ce que montre une image](#retenir-image) · [Ajouter une connaissance](#ajouter-note) · [Écrire mon propre style](#style-personnalise)
 
 <a name="ajouter-souvenir"></a>
 ### Ajouter un souvenir

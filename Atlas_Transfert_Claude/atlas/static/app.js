@@ -389,7 +389,8 @@ function renderMessage(msg){
         await loadNotes();memo.textContent="Mémorisée ✓";
       }catch(e){dialogError(e)}
     });
-    actions.append(c,memo);
+    const seen=(meta.image||meta.vision)&&!(meta.vision_offer&&!meta.model);
+    actions.append(c,seen?rememberImage(msg,body):memo);
     {const sp=iconButton("volume-2","Lire",()=>speak(msg.content,sp),"speak-btn");sp.title="Lire la réponse à voix haute, sur ce PC. La voix se choisit dans « Belles voix »";actions.prepend(sp)}
     const idx=state.messages.indexOf(msg);
     if(idx===state.messages.length-1&&idx>0&&state.messages[idx-1].role==="user"&&state.messages[idx-1].id&&!state.busy){
@@ -890,6 +891,7 @@ const INFOS={
   reprendre:"À la désinstallation, « Exporter puis retirer » copie tes données dans un dossier « Atlas-export ». Ici, Atlas le relit : il vérifie que chaque fichier est intact, puis ajoute discussions, souvenirs, projets, apprentissage, skills et réglages au prochain démarrage. Rien n'est effacé : un fichier différent déjà présent est d'abord copié dans _backups, et une clé déjà renseignée est gardée.",
   miseajour:"Atlas vérifie chaque nouvelle version avant de la garder. Problème grave : il remet l'ancienne tout seul. Petit défaut : il garde la nouvelle et te dit quelle fonction est concernée. Tes conversations et tes réglages ne sont jamais touchés. Plus de détails : « Manuel », fiche « Mettre Atlas à jour ».",
   // v0.25.0 : images jointes.
+  retenirimage:"Atlas garde le texte que tu valides, pas l'image. Il s'en sert ensuite pour répondre à tes questions, avec toutes tes IA locales, sans que tu remettes la photo. Une IA peut mal lire une image : sans ce clic, Atlas ne retient rien de sa réponse. Ce que tu écris toi-même alimente tes souvenirs comme avant. Le texte reste sur ton PC et se supprime dans « Mémoire locale ».",
   vision:"Une IA de texte lit et écrit, mais ne voit pas. Pour regarder une image, Atlas a besoin d'une deuxième IA, dite « de vision ». Il la prend seulement quand tu joins une image, puis revient à ton IA habituelle. Tout se passe sur ton PC : l'image ne part pas sur Internet. La taille proposée dépend de ta carte graphique et de ta mémoire. « Tout installer » l'installe aussi ; une fois en place, Atlas regarde chaque image sans rien te demander. Tu peux la supprimer quand tu veux dans « Mes IA installées ».",
   // v0.22.0 : niveaux du chat.
   noncensure:"Normal : le modèle choisi répond, avec ses refus habituels. Non censuré : un modèle local dont on a retiré les refus aborde presque tous les sujets sans faire la morale, et signale encore un danger réel. Extrême : le même modèle, sans avertissement ni détour, y compris sur des sujets crus ou sombres ; Atlas te demande de confirmer. Aux deux derniers niveaux, il se trompe davantage : vérifie. À tous les niveaux, il a pour consigne de refuser d'aider à causer un tort grave à quelqu'un et tout contenu sexuel impliquant un mineur. Atlas choisit la taille du modèle selon ce PC et revient à « Normal » quand tu le fermes.",
@@ -1135,6 +1137,31 @@ function updatePrivacy(){
   $("privacy-label").textContent=$("web-mode").value==="off"?"Hors ligne : aucune recherche web.":$("web-mode").value==="auto"?"Internet automatique : le modèle peut envoyer une requête publique.":$("web-mode").value==="deep"?"Recherche approfondie : 3 à 5 recherches publiques, jusqu'à 12 pages lues, puis un rapport sourcé (plusieurs minutes).":"Internet forcé : requête publique et lecture de pages. Évite les secrets.";
 }
 $("web-mode").addEventListener("change",updatePrivacy);
+// ----- v0.26.0 : « Retenir cette image » : la personne vérifie le texte, puis Atlas le garde dans la mémoire locale. -----
+function rememberImage(msg,host){
+  const open=button("Retenir cette image",()=>{
+    if(host.querySelector(".image-memo"))return;
+    const asked=state.messages[state.messages.indexOf(msg)-1],names=(asked?.metadata?.files||[]).filter(f=>f.kind==="Image").map(f=>f.name);
+    const card=el("div","vision-card image-memo"),head=el("div","vision-head"),bar=el("div","button-row"),state_=el("p","vision-state");
+    head.append(el("strong","","Ce qu'Atlas va retenir"),infoButton(INFOS.retenirimage,"ce bouton",card));
+    const title=el("input"),text=el("textarea");title.type="text";title.maxLength=150;title.placeholder="Exemple : Facture EDF de janvier";title.title="Mets ici les mots que tu utiliseras dans tes questions";
+    text.rows=7;text.value="Vu sur une image"+(names.length?" ("+names.join(", ")+")":"")+", le "+new Date().toLocaleDateString("fr-FR")+" :\n"+msg.content;
+    text.title="Une IA peut mal lire une image : corrige ici ce qui est faux";
+    const label=(name,input)=>{const l=el("label","field",name+" ");l.append(input);return l};
+    state_.textContent="Vérifie les noms, les dates et les montants : Atlas les croira.";
+    const save=button("Enregistrer",async()=>{
+      if(!title.value.trim()||!text.value.trim()){state_.textContent="Écris un titre et un texte.";(title.value.trim()?text:title).focus();return}
+      save.disabled=true;
+      try{await api("/api/notes/add",{title:title.value.trim(),text:text.value.trim(),kind:"image"});await loadNotes();card.remove();open.textContent="Image retenue ✓";open.disabled=true;open.title="Tu peux la modifier ou la supprimer dans « Mémoire locale »"}
+      catch(e){state_.textContent=e.message;save.disabled=false}
+    },"primary");
+    save.title="Garder ce texte sur ce PC, dans « Mémoire locale »";
+    bar.append(save,button("Annuler",()=>card.remove(),"secondary"));
+    card.append(head,state_,label("Titre",title),label("Texte",text),bar);host.append(card);title.focus();
+  });
+  open.title="Vérifier le texte lu sur l'image, puis le garder en mémoire. Sans ce clic, Atlas n'en retient rien";return open;
+}
+
 // ----- v0.25.0 : aucune IA installée ne voit l'image. Atlas propose le modèle de vision, puis reprend la question avec la même image. -----
 const eyes={waiting:false,since:0,error:""};
 function visionCard(msg){
