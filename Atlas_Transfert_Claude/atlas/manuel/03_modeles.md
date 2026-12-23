@@ -12,21 +12,21 @@ mots: catalogue modèle qwen gpt-oss installer télécharger
 voir: mes-ia modele-chat carte-graphique memoire-insuffisante
 Le catalogue liste les IA qui peuvent tourner sur ton PC et indique lesquelles tiennent dans ta mémoire.
 Pourquoi: Un modèle trop gros est très lent ou refuse de démarrer. Le conseil d'Atlas tient compte de ta mémoire et de ta place libre.
-Comment: Ouvre « Catalogue IA locales ». | Appuie sur « Installer le généraliste conseillé », ou « le codeur conseillé » pour programmer. Tu peux aussi appuyer sur la disquette d'une IA de la liste. | Laisse Atlas ouvert pendant le téléchargement.
+Comment: Ouvre « Catalogue IA locales ». | Appuie sur « Installer le généraliste conseillé », ou « le codeur conseillé » pour programmer. Tu peux aussi appuyer sur la disquette d'une IA de la liste. | Atlas démarre le moteur s'il est arrêté, télécharge, puis pose une question à l'IA pour vérifier qu'elle répond.
 Exemple: 8 Go de mémoire : qwen3:1.7b ou qwen2.5:3b. 16 Go : qwen3:4b ou qwen3:8b. Carte de 16 Go : qwen3:14b.
-Conseil: Compte un peu plus de place sur le disque que la taille affichée. La nouvelle IA est choisie dans le chat dès la fin du téléchargement.
+Conseil: Compte un peu plus de place sur le disque que la taille affichée. La nouvelle IA est choisie dans le chat dès qu'elle a répondu à la question d'essai.
 
 ## mes-ia | Mes IA installées
 ouvre: installed-open
 fenetre: installed-dialog
 montre: #installed-list
-questions: voir mes ia installées ; plusieurs ia sur mon pc ; combien de place prennent les ia ; quelle ia est chargée ; installer plusieurs modèles ; à quoi sert la disquette
-mots: installées liste taille disque place chargée mémoire disquette plusieurs
+questions: voir mes ia installées ; plusieurs ia sur mon pc ; combien de place prennent les ia ; quelle ia est chargée ; installer plusieurs modèles ; à quoi sert la disquette ; tester une ia ; vérifier qu'une ia marche
+mots: installées tester essai liste taille disque place chargée mémoire disquette plusieurs
 voir: supprimer-ia catalogue modele-chat economie-vram
 Cette page montre les IA présentes sur ton PC, la place que prend chacune et celle qui est en mémoire.
 Pourquoi: Tu peux garder plusieurs IA, par exemple une pour discuter et une pour le code. Elles prennent de la place sur le disque, mais une IA qui ne sert pas ne ralentit pas ton PC.
-Comment: Ouvre « Mes IA installées ». | « Utiliser » choisit cette IA pour le chat. | La disquette verte installe une autre IA, puis la choisit dans le chat dès la fin du téléchargement. | La poubelle rouge supprime une IA, après une question.
-Exemple: « En mémoire · 100 % GPU » : cette IA est chargée dans la carte graphique et répond vite.
+Comment: Ouvre « Mes IA installées ». | « Utiliser » choisit cette IA pour le chat. | La disquette verte installe une autre IA, l'essaie, puis la choisit dans le chat. | « Tester » pose une question à une IA et mesure sa vitesse. | La poubelle rouge supprime une IA, après une question.
+Exemple: « Essai réussi · 38 tokens/s » : cette IA a vraiment répondu, à cette vitesse. « En mémoire · 100 % GPU » : elle est chargée dans la carte graphique et répond vite.
 Conseil: Si la mémoire manque quand tu changes d'IA, le moteur décharge l'ancienne tout seul : la première réponse est plus lente. Au redémarrage, Atlas revient à « Automatique ».
 
 ## supprimer-ia | Supprimer une IA du PC
@@ -46,7 +46,7 @@ Conseil: Tes conversations, tes souvenirs et tes réglages restent. Si un autre 
 montre: #engine-message
 questions: c'est quoi ollama ; démarrer le moteur ; moteur arrêté ; moteur déconnecté
 mots: ollama moteur démarrer serveur 11435
-voir: aucun-modele port-occupe verifier-reparer
+voir: diagnostic-moteur aucun-modele port-occupe
 Ollama est le programme qui fait tourner les IA sur ton PC. Atlas lance le sien et le ferme avec lui.
 Comment: Ouvre « Diagnostics & modèles ». | Si l'état n'est pas « Connecté », appuie sur « Démarrer le moteur ». | S'il n'est pas installé, utilise « Tout installer ».
 Exemple: Le moteur d'Atlas utilise le port 11435, séparé d'un Ollama que tu aurais déjà (port 11434).

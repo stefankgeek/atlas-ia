@@ -630,6 +630,7 @@ textarea.lab-input{font-family:ui-monospace,Consolas,monospace;font-size:13px}
 .installed-row strong{white-space:normal;overflow-wrap:anywhere}
 .installed-row small{display:block;margin-top:2px}
 .installed-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.pill.tested{background:#e6f5ee;color:#1d6b4f}
 .pill.loaded{background:#e8effb;color:#28508f}
 .note-item .install-button{display:inline-flex;align-items:center;gap:6px;color:var(--accent);font-weight:650}
 .note-item .trash-button{display:inline-grid;place-items:center;width:36px;height:36px;padding:0;color:#c62828;border-color:#efc9c9}

@@ -6,10 +6,21 @@ fenetre: diag-dialog
 montre: #diag-list
 questions: aucun modèle ; atlas ne répond pas ; moteur non connecté ; aucune ia installée
 mots: aucun modèle réponse vide déconnecté
-voir: verifier-reparer catalogue moteur-ollama
+voir: diagnostic-moteur verifier-reparer catalogue
 Atlas n'a pas d'IA installée, ou son moteur n'est pas démarré.
-Comment: Ouvre « Vérifier & réparer ». | Répare « Moteur Ollama » s'il est en rouge ou en orange. | Installe une IA si la ligne « IA locale » le demande. | Attends la fin du téléchargement, puis réessaie.
+Comment: Ouvre « Vérifier & réparer ». | Dans « Moteur des IA », appuie sur « Réparer automatiquement ». | Installe une IA si la ligne « IA locale » le demande. | Attends la fin du téléchargement, puis réessaie.
 Exemple: Juste après le démarrage, attends quelques secondes : le moteur se lance.
+
+## diagnostic-moteur | Contrôler et réparer le moteur des IA
+montre: #engine-report
+questions: réparer le moteur ; le moteur ne répond pas ; ollama ne marche pas ; une ia installée ne répond pas ; réparer automatiquement
+mots: moteur ollama diagnostic réparer port journal internet proxy
+voir: moteur-ollama telechargement-bloque verifier-reparer
+Atlas interroge vraiment le moteur, puis te dit ce qui marche et ce qui bloque.
+Pourquoi: Une IA peut être bien installée et rester muette parce que son moteur est arrêté ou figé.
+Comment: Ouvre « Vérifier & réparer ». | Lis les lignes de « Moteur des IA ». | Appuie sur « Réparer automatiquement ». | Attends la fin : Atlas refait les contrôles tout seul.
+Exemple: « Internet : le serveur des IA ne répond pas » : impossible de télécharger, mais les IA déjà installées marchent.
+Conseil: La réparation installe Ollama s'il manque, relance un moteur figé et reprend un téléchargement interrompu. Tes IA et tes conversations ne sont pas touchées.
 
 ## atlas-lent | Atlas est lent
 ouvre: settings-open
@@ -45,12 +56,13 @@ Exemple: Un même PC ne peut pas être à la fois ton Atlas principal et un nœu
 ## telechargement-bloque | Un téléchargement échoue
 ouvre: catalogue-open
 montre: #catalogue-progress
-questions: téléchargement bloqué ; téléchargement échoué ; plus de place sur le disque ; installation interrompue
-mots: téléchargement échec espace disque internet interrompu
-voir: catalogue supprimer-ia tout-installer
-La connexion a coupé, ou il manque de la place sur le disque.
-Comment: Vérifie la place libre : il faut un peu plus que la taille du modèle. | Vérifie ta connexion. | Relance l'installation du même modèle.
-Exemple: Un modèle de 5,2 Go demande environ 8 Go libres.
+questions: téléchargement bloqué ; téléchargement échoué ; plus de place sur le disque ; installation interrompue ; annuler un téléchargement ; reprendre un téléchargement
+mots: téléchargement échec annuler reprendre espace disque internet interrompu
+voir: diagnostic-moteur catalogue supprimer-ia
+La connexion a coupé, ou il manque de la place sur le disque. Atlas essaie de reprendre tout seul là où il en était, même si tu l'as fermé entre-temps.
+Comment: Vérifie la place libre : il faut un peu plus que la taille du modèle. | Vérifie ta connexion. | Appuie sur « Reprendre » : la partie déjà reçue est gardée. | « Annuler » arrête le téléchargement et abandonne cette partie.
+Exemple: « 1,2 sur 5,2 Go · 26 Mo/s · reste environ 3 min » : quantité reçue, vitesse et temps restant. Ce modèle demande environ 8 Go libres.
+Conseil: « Échec : … téléchargée, mais elle ne répond pas » : le fichier est là, mais l'essai a échoué. Lis la raison, puis réessaie avec « Tester » dans « Mes IA installées ».
 
 ## maj-annulee | Une mise à jour a été annulée
 montre: #diag-state

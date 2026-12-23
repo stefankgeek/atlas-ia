@@ -29,7 +29,7 @@ ouvre: diag-open
 montre: #diag-list
 questions: comment réparer Atlas ; Atlas ne marche pas ; comment vérifier que tout fonctionne ; Atlas a un problème
 mots: réparer diagnostic panne erreur bug composant
-voir: tout-installer aucun-modele journal
+voir: tout-installer diagnostic-moteur aucun-modele
 Atlas contrôle ses composants à chaque démarrage et te dit lesquels manquent.
 Pourquoi: C'est le premier endroit à regarder quand quelque chose ne marche pas.
 Comment: Ouvre « Vérifier & réparer ». | Lis les lignes en rouge ou en orange. | Appuie sur « Réparer » à côté de la ligne, ou sur « Tout réparer ». | Appuie sur « Revérifier » à la fin.

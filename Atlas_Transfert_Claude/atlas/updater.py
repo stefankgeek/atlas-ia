@@ -364,7 +364,7 @@ AREAS = {
     "activity": "Activité en direct", "analyse": "Analyse de données", "artifacts": "Aperçus", "chat_confort": "Chat", "connectors": "Connecteurs",
     "core": "Fonctions de base", "direction": "Direction d'Atlas", "engine_orphan": "Moteur local",
     "evolutive": "Intelligence évolutive", "exam": "Examen", "explorer": "Explorateur web", "files": "Fichiers",
-    "installed": "Mes IA installées",
+    "installation": "Installation des IA", "installed": "Mes IA installées",
     "generation": "Réponses du modèle", "gpu": "Carte graphique", "guide": "Premiers pas", "http": "Interface",
     "labo": "Labo sécurité", "load": "Charge du PC", "manual": "Manuel", "languages": "Langages du Studio", "memory_training": "Entraînement avec la mémoire",
     "moe": "Atlas-MoE", "online": "IA en ligne", "personal": "Mémoire personnelle", "pipeline": "Réseau de calcul",

@@ -584,8 +584,8 @@ async function refreshStatus(){
       for(const [name,value] of Object.entries(s.catalog))$("download-model").append(new Option(name+" — "+value.label+" ("+value.size+")",name));
       $("download-model").value=s.hardware.recommended;state.catalogSet=true;
     }
-    $("pull-model").disabled=!s.connected||s.download.active||state.busy||!!s.evolution_active;
-    $("download-progress").value=s.download.progress;$("download-text").textContent=s.download.text;
+    $("pull-model").disabled=s.download.active||state.busy||!!s.evolution_active;
+    $("download-progress").value=s.download.progress;$("download-text").textContent=downloadText(s.download);downloadActions("download-actions",s.download);
     $("data-path").textContent=s.data_path;
     $("stage").textContent=s.evolution_active?"Évolution neuronale en cours…":s.progress||"Entrée pour envoyer · Maj+Entrée pour sauter une ligne · Échap pour arrêter";
     if(state.busy&&$("pending-stage"))$("pending-stage").textContent=s.progress||"Atlas travaille…";
@@ -902,8 +902,9 @@ const INFOS={
   lecons:"Quand une IA en ligne te répond, Atlas garde la question et la réponse sur ton PC. Il peut les relire plus tard pour mieux t'aider, même sans Internet. Tu peux lire ou supprimer chaque leçon.",
   entrainement:"L'entraînement modifie l'IA locale pour qu'elle retienne des leçons. Seules servent les réponses dont l'autorisation est établie, et qui ne viennent ni d'une page web, ni d'un fichier, ni d'une suite de conversation. Les autres restent consultables dans la mémoire.",
   // v0.22.0 : page « Mes IA installées ».
-  iainstallees:"Chaque IA garde sa place sur le disque, même quand elle ne sert pas. Une seule remplit en général la mémoire à la fois : celle qui répond. En garder plusieurs ne ralentit donc pas ton PC. La poubelle rouge supprime une IA, après une question. Tu pourras toujours la télécharger de nouveau.",
-  iainstaller:"La disquette télécharge l'IA, puis la choisit pour le chat dès qu'elle est prête. Laisse Atlas ouvert pendant ce temps. Seules les IA qui tiennent dans ta mémoire et sur ton disque sont affichées. Les autres IA installées restent en place.",
+  iainstallees:"Chaque IA garde sa place sur le disque, même quand elle ne sert pas. Une seule remplit en général la mémoire à la fois : celle qui répond. En garder plusieurs ne ralentit donc pas ton PC. La poubelle rouge supprime une IA, après une question. Tu pourras toujours la télécharger de nouveau. « Tester » pose une petite question à l'IA et mesure sa vitesse.",
+  moteuria:"Le moteur est le programme qui fait tourner les IA sur ton PC. Atlas le contrôle ici pour de vrai : il lui parle, vérifie son dossier, la connexion à Internet et ses dernières erreurs. « Réparer automatiquement » installe ce qui manque, relance le moteur s'il ne répond plus et reprend un téléchargement interrompu. Tes IA et tes conversations ne sont pas touchées.",
+  iainstaller:"La disquette télécharge l'IA, puis lui pose une vraie question. Si elle répond, Atlas la choisit pour le chat. Tu peux annuler à tout moment. Si Atlas se ferme ou si la connexion coupe, le téléchargement reprend là où il en était. Seules les IA qui tiennent dans ta mémoire et sur ton disque sont affichées. Les autres IA installées restent en place.",
   // v0.13.0 : page « Direction d'Atlas ».
   direction:"C'est ici que tu diriges ton IA. Atlas relit ce texte avant chaque réponse de l'IA locale, dans le Studio et quand il crée une compétence. Il s'en sert aussi comme exemples si tu lances un entraînement. Un petit modèle peut parfois oublier une règle.",
   mission:"En une ou deux phrases, ce que ton IA doit devenir et pour quoi tu veux l'utiliser.",
@@ -1150,12 +1151,12 @@ function drawVisionCard(card,s){
   if(!s)return;
   const ready=s.models.includes(card.dataset.model),down=s.download.active,mine=down&&eyes.waiting;
   card.querySelector(".vision-state").textContent=ready?"Le modèle de vision est installé. Il sert seulement quand tu joins une image ; ton modèle habituel reprend ensuite.":
-    mine?"Téléchargement : "+s.download.progress+" %. Laisse Atlas ouvert ; tu peux continuer à discuter.":
+    mine?"Téléchargement : "+downloadLine(s.download)+". Tu peux continuer à discuter.":
     eyes.error?"L'installation n'a pas abouti. "+eyes.error:
     down?"Un autre téléchargement est en cours. Attends sa fin pour installer celui-ci.":
     card.dataset.model+" · "+card.dataset.size+" à télécharger une fois, gratuit. L'image reste sur ton PC.";
   const install=card.querySelector(".vision-install"),look=card.querySelector(".vision-look");
-  install.classList.toggle("hidden",ready||mine);install.disabled=down||!s.connected;look.classList.toggle("hidden",!ready);look.disabled=!!state.busy;
+  install.classList.toggle("hidden",ready||mine);install.disabled=down;look.classList.toggle("hidden",!ready);look.disabled=!!state.busy;
 }
 function refreshVisionCards(s){
   if(eyes.waiting&&!s.download.active&&Date.now()-eyes.since>3000){eyes.waiting=false;eyes.error=/^Échec/.test(s.download.text)?s.download.text:""}
@@ -1196,7 +1197,7 @@ function uncensoredView(s){
   const better=uncensored.on&&u.model&&u.model.name!==u.recommended.name&&!uncensored.waiting,shown=uncensored.waiting||uncensored.level;
   $("uncensored-bar").classList.toggle("hidden",!uncensored.on&&!uncensored.waiting);$("uncensored-bar").classList.toggle("extreme",shown==="extreme");
   $("uncensored-name").textContent=LEVEL_NAMES[shown];
-  $("uncensored-text").textContent=uncensored.waiting?"Téléchargement : "+s.download.progress+" %. "+(uncensored.on?"La nouvelle taille servira dès la fin.":"Ce niveau s'activera à la fin. En attendant, le modèle habituel répond."):
+  $("uncensored-text").textContent=uncensored.waiting?"Téléchargement : "+downloadLine(s.download)+". "+(uncensored.on?"La nouvelle taille servira dès la fin.":"Ce niveau s'activera à la fin. En attendant, le modèle habituel répond."):
     u.model?"Qwen3 "+u.model.label+" répond sans refus"+(uncensored.level==="extreme"?" et sans avertissement":"")+", sur ce PC. Vérifie ce qui est important.":"";
   $("uncensored-install").classList.toggle("hidden",!better);$("uncensored-install").disabled=s.download.active||!!state.busy;
   if(better)$("uncensored-install").textContent="Ce PC peut mieux : installer "+sizeText(u.recommended);
@@ -1632,9 +1633,37 @@ setInterval(()=>{if($("managed-dialog").open)reloadManaged();if($("storage-dialo
 
 $("backend-save").onclick=async()=>{try{if(Number($("backend-port").value)>0&&!confirm("Ce serveur local est-il sous ton contrôle et sans relais cloud ?"))return;await api("/api/backend/config",{port:Number($("backend-port").value)});await reloadManaged(true);refreshStatus()}catch(e){dialogError(e)}};
 
+// --- Téléchargement d'une IA (v0.26.0) : quantité, débit, temps restant, annuler, reprendre ---
+const goText=n=>n.toLocaleString("fr-FR",{maximumFractionDigits:1})+" Go";
+const etaText=s=>s<60?"moins d'une minute":s<3600?"environ "+Math.round(s/60)+" min":"environ "+Math.floor(s/3600)+" h "+String(Math.floor(s%3600/60)).padStart(2,"0");
+function downloadLine(d){
+  if(d.stage==="essai")return "terminé, Atlas pose une question à cette IA";
+  const parts=[d.progress+" %"];
+  if(d.total)parts.push((d.done/1e9).toLocaleString("fr-FR",{maximumFractionDigits:1})+" sur "+goText(d.total/1e9));
+  if(d.speed)parts.push((d.speed/1e6).toLocaleString("fr-FR",{maximumFractionDigits:1})+" Mo/s");
+  if(d.eta)parts.push("reste "+etaText(d.eta));
+  return parts.join(" · ");
+}
+const downloadText=d=>d.active&&d.stage==="telechargement"?d.text+" · "+downloadLine(d):d.text;
+async function cancelDownload(){
+  const d=state.status?.download||{};
+  if(!confirm("Annuler le téléchargement"+(d.name?" de "+d.name:"")+" ? La partie déjà reçue ne sera pas gardée. Pour une simple pause, ferme Atlas : il reprendra au prochain démarrage."))return;
+  try{await api("/api/engine/cancel",{});wantedModel.name="";await refreshAfterDownload()}catch(e){dialogError(e)}
+}
+async function resumeDownload(){try{await api("/api/engine/resume",{});await refreshAfterDownload()}catch(e){dialogError(e)}}
+const refreshAfterDownload=()=>Promise.all([reloadInstalled(),reloadCatalog(),refreshStatus()]);
+// Les boutons ne sont refaits que si leur état change : un clic n'est jamais perdu pendant l'actualisation.
+function downloadActions(id,d){
+  const box=$(id),want=d.active&&d.can_cancel?"annuler":!d.active&&d.can_resume?"reprendre":"";
+  box.classList.toggle("hidden",!want);if(box.dataset.want===want)return;box.dataset.want=want;
+  const b=want==="annuler"?button("Annuler",cancelDownload,"secondary"):want?button("Reprendre",resumeDownload,"primary"):null;
+  if(b)b.title=want==="annuler"?"Arrêter ce téléchargement et effacer la partie reçue":"Continuer là où le téléchargement s'est arrêté";
+  box.replaceChildren(...(b?[b]:[]));
+}
+
 // --- Mes IA installées (v0.22.0) ---
 const wantedModel={name:"",since:0};   // IA choisie avec la disquette : le chat la prend dès qu'elle est prête
-const goText=n=>n.toLocaleString("fr-FR",{maximumFractionDigits:1})+" Go";
+let testingModel="";                   // IA à laquelle Atlas pose une question en ce moment
 function useModel(name){
   wantedModel.name="";
   if(uncensored.on)levelSet("normal");   // sinon le menu « Modèle » reste ignoré
@@ -1642,7 +1671,8 @@ function useModel(name){
 }
 function useWhenReady(s){
   const name=wantedModel.name;if(!name||state.busy||s.download.active)return;
-  if(s.models.includes(name)){useModel(name);showNotice(name+" est installée. Atlas l'utilise maintenant dans le chat.")}
+  if(/^Échec/.test(s.download.text)){wantedModel.name="";showNotice(s.download.text)}   // téléchargée ou non, elle ne répond pas
+  else if(s.models.includes(name)){useModel(name);showNotice(name+" est installée. Atlas l'utilise maintenant dans le chat.")}
   else if(Date.now()-wantedModel.since>4000){wantedModel.name="";showNotice(name+" n'a pas pu être installée. "+s.download.text)}
 }
 $("model").addEventListener("change",()=>{wantedModel.name=""});   // un choix fait à la main pendant le téléchargement passe avant
@@ -1659,8 +1689,9 @@ async function reloadInstalled(){
   try{
     const d=await api("/api/models/installed"),busy=d.download.active,chosen=uncensored.on?state.status?.uncensored?.model?.name:$("model").value;
     $("installed-summary").textContent=d.ready?d.models.length+" IA · "+goText(d.total_gb)+" utilisés · "+goText(d.disk_free)+" libres sur le disque":d.message;
-    $("installed-progress").classList.toggle("hidden",!busy);$("installed-bar").value=d.download.progress;$("installed-text").textContent=d.download.progress+" % · "+d.download.text+(wantedModel.name?" · "+wantedModel.name+" servira dans le chat dès la fin.":"");
-    const stamp=JSON.stringify([d.ready,d.models,d.available,busy,chosen]);if($("installed-list").dataset.stamp===stamp)return;$("installed-list").dataset.stamp=stamp;
+    $("installed-progress").classList.toggle("hidden",!busy&&!/^Échec/.test(d.download.text));$("installed-bar").value=d.download.progress;downloadActions("installed-actions",d.download);
+    $("installed-text").textContent=downloadText(d.download)+(busy&&wantedModel.name?" · "+wantedModel.name+" servira dans le chat dès la fin.":"");
+    const stamp=JSON.stringify([d.ready,d.models,d.available,busy,chosen,testingModel]);if($("installed-list").dataset.stamp===stamp)return;$("installed-list").dataset.stamp=stamp;
     const list=$("installed-list"),more=$("installed-more");list.replaceChildren();more.replaceChildren();
     if(!d.ready)list.append(el("p","hint","Le moteur est arrêté : Atlas ne peut pas lire tes IA."),button("Démarrer le moteur",async()=>{try{await api("/api/engine/start",{});setTimeout(reloadInstalled,1500)}catch(e){dialogError(e)}},"primary"));
     else if(!d.models.length)list.append(el("p","hint","Aucune IA installée. Choisis-en une ci-dessous."));
@@ -1669,12 +1700,15 @@ async function reloadInstalled(){
       text.append(el("strong","",m.name),el("small","",m.label+" · "+goText(m.gb)));
       if(m.name===chosen)tags.append(el("span","pill","Choisie dans le chat"));
       if(m.loaded)tags.append(el("span","pill loaded","En mémoire · "+m.loaded.split(" (")[0]));
+      if(m.test)tags.append(el("span","pill "+(m.test.ok?"tested":"warn"),m.test.ok?"Essai réussi"+(m.test.speed?" · "+m.test.speed.toLocaleString("fr-FR")+" tokens/s":""):"Ne répond pas"));
+      if(m.test&&!m.test.ok&&m.test.detail)text.append(el("small","",m.test.detail));
       if(m.shares.length)text.append(el("small","","Même fichier que "+m.shares.join(", ")+" : la place n'est comptée qu'une fois."));
       if(tags.childElementCount)text.append(tags);
       row.append(text);
       if(m.uncensored)row.append(button("Utiliser",()=>{$("installed-dialog").close();if(!uncensored.on){$("freedom").value="libre";$("freedom").dispatchEvent(new Event("change"))}}));
       else if(m.chat)row.append(button("Utiliser",()=>{useModel(m.name);$("installed-dialog").close()}));
-      row.append(trashButton(m.name,busy));list.append(row);
+      const t=button(testingModel===m.name?"Essai en cours…":"Tester",()=>testModel(m.name));t.disabled=busy||!!testingModel;t.title="Poser une question à "+m.name+" pour vérifier qu'elle répond";
+      row.append(t,trashButton(m.name,busy||testingModel===m.name));list.append(row);
     }
     if(d.ready&&!d.available.length)more.append(el("p","hint","Aucune autre IA du catalogue ne tient dans la mémoire et le disque de ce PC en ce moment."));
     for(const r of d.available){
@@ -1682,6 +1716,14 @@ async function reloadInstalled(){
       row.append(text,installButton(r,busy));more.append(row);
     }
   }catch(e){$("installed-summary").textContent=e.message}
+}
+async function testModel(name){
+  testingModel=name;reloadInstalled();const note=$("installed-note");
+  try{
+    const r=await api("/api/models/test",{name});
+    note.textContent=r.ok?name+" a répondu"+(r.speed?" à "+r.speed.toLocaleString("fr-FR")+" tokens par seconde":"")+".":name+" ne répond pas. "+r.detail;
+  }catch(e){note.textContent=e.message}
+  note.classList.remove("hidden");testingModel="";reloadInstalled();
 }
 async function askDelete(name){
   let d;try{d=await api("/api/models/installed")}catch(e){return dialogError(e)}
@@ -1731,11 +1773,11 @@ async function reloadCatalog(){
   try{
     const c=await api("/api/catalogue"),busy=c.download.active||c.pipeline_download.active;
     $("catalogue-hardware").textContent=c.hardware.ram_free+" Go RAM libre · "+(c.hardware.gpu.map(g=>g.name+" "+g.free+" Go libres").join(" / ")||"CPU") +" · disque Ollama libre "+c.ollama_disk_free+" Gio";
-    $("catalogue-progress").textContent=c.download.text||(!c.ollama_ready?"Démarre Ollama dans Diagnostics avant l’installation.":"Aucun téléchargement en cours.");
+    $("catalogue-progress").textContent=downloadText(c.download)||(c.ollama_ready?"Aucun téléchargement en cours.":"Le moteur est arrêté : Atlas le démarrera tout seul quand tu installeras une IA.");downloadActions("catalogue-actions",c.download);
     $("catalogue-bar").value=c.download.progress;
     for(const purpose of ["general","code"]){
       const b=$("catalogue-"+purpose),r=c.recommended[purpose];b.textContent=r?(r.installed?"Déjà installé : ":"Installer "+(purpose==="code"?"codeur":"généraliste")+" : ")+r.name:"Aucun "+(purpose==="code"?"codeur":"généraliste")+" adapté";
-      b.disabled=!r||r.installed||busy||!c.ollama_ready;b.onclick=()=>installCatalog(r);
+      b.disabled=!r||r.installed||busy;b.onclick=()=>installCatalog(r);
     }
     $("catalogue-local").replaceChildren();
     for(const r of c.models){
@@ -1743,7 +1785,7 @@ async function reloadCatalog(){
       desc.append(el("strong","",r.name+" • "+r.label),el("small","",r.gb+" Go · "+(r.installed?"Installé":!r.disk_ok?"Disque insuffisant":r.fit?(r.multi_gpu?"Estimation multi-GPU":"Estimation compatible"):"Mémoire insuffisante")));
       item.append(desc);
       if(r.installed)item.append(button("Utiliser",()=>{useModel(r.name);$("catalogue-dialog").close()}),trashButton(r.name,busy));
-      else item.append(installButton(r,busy||!c.ollama_ready||!r.fit||!r.disk_ok));
+      else item.append(installButton(r,busy||!r.fit||!r.disk_ok));
       $("catalogue-local").append(item);
     }
     $("catalogue-distributed-info").textContent="Dossier : "+c.pipeline_root+" · "+c.pipeline_disk_free+" Gio libres. "+(c.pipeline_ready?"Environnement distribué détecté.":"Lance d'abord INSTALLER_DISTRIBUE.bat.")+" Ne pas confondre espace disque et mémoire de calcul.";
@@ -2439,20 +2481,31 @@ loadStatus().catch(()=>{});setInterval(()=>{if(!$("ev8-dialog").open)loadStatus(
       if(c.repair){const b=button(["model","vision"].includes(c.repair)?"Installer":"Réparer",()=>fix([c.repair]),"secondary");b.disabled=!!job.active;row.append(b)}
       list.append(row);
     }
+    $("engine-repair").disabled=!!job.active;
     $("diag-fix-all").disabled=!!job.active||!checks.some(c=>c.repair&&!["model","vision","docker","voice","ocr"].includes(c.repair)&&c.status!=="info");
     $("diag-log").textContent=(job.log||[]).join("\n")||"Aucune réparation.";
   }
-  async function load(){try{render(await api("/api/diagnostic"))}catch(e){}}
+  // v0.26.0 : le moteur des IA, contrôle par contrôle. L'essai d'Internet peut prendre quelques secondes.
+  async function engineReport(){
+    $("engine-state").textContent="Vérification…";$("engine-state").classList.remove("off");
+    try{
+      const r=await api("/api/engine/report");
+      $("engine-state").textContent=r.ok?"Il marche":"À réparer";$("engine-state").classList.toggle("off",!r.ok);
+      $("engine-report").replaceChildren(...r.rows.map(x=>{const row=el("div","diag-row "+x.status),t=el("div");t.append(el("strong","",x.label+" · "+(LABEL[x.status]||x.status)),el("small","",x.detail));row.append(t);return row}));
+    }catch(e){$("engine-state").textContent="Illisible";$("engine-report").replaceChildren(el("p","hint",e.message))}
+  }
+  async function load(){const was=last&&last.job&&last.job.active;try{render(await api("/api/diagnostic"))}catch(e){return}if(was&&!last.job.active&&$("diag-dialog").open)engineReport()}
   async function fix(ids){
     if(ids.includes("model")&&!confirm("Télécharger le modèle Atlas recommandé ? Plusieurs gigaoctets."))return;
     if(ids.includes("vision")&&!confirm("Télécharger l'IA de vision ("+((last&&last.checks||[]).find(c=>c.id==="vision")||{}).size+") ? Elle regarde tes images sur ce PC."))return;
     if(ids.includes("docker")&&!confirm("Installer Docker Desktop (environ 600 Mo) ? Windows demandera l'autorisation administrateur."))return;
     try{render(await api("/api/diagnostic/repair",{ids}))}catch(e){dialogError(e)}
   }
-  function open(){$("diag-dialog").showModal();api("/api/diagnostic/run",{}).then(render).catch(()=>{})}
+  function open(){$("diag-dialog").showModal();engineReport();api("/api/diagnostic/run",{}).then(render).catch(()=>{})}
   $("diag-open").addEventListener("click",open);$("diag-banner-open").addEventListener("click",open);
   $("diag-banner-install").addEventListener("click",()=>window.openInstallAll&&window.openInstallAll());
-  $("diag-refresh").addEventListener("click",()=>api("/api/diagnostic/run",{}).then(render).catch(dialogError));
+  $("engine-repair").addEventListener("click",()=>fix(["ollama"]));
+  $("diag-refresh").addEventListener("click",()=>{engineReport();api("/api/diagnostic/run",{}).then(render).catch(dialogError)});
   $("diag-fix-all").addEventListener("click",()=>fix((last&&last.checks||[]).filter(c=>c.repair&&!["model","vision","docker"].includes(c.repair)).map(c=>c.repair)));
   load();timer=setInterval(()=>{if($("diag-dialog").open||(last&&last.job&&last.job.active)||!last||!(last.checks||[]).length)load()},4000);
 })();
@@ -2772,8 +2825,9 @@ loadProjects().catch(()=>{});
         row(installAll("primary"),action("Démarrer le moteur","/api/engine/start",null,"Démarrage…","secondary"),open("Vérifier & réparer","diag-open")),
         row(button("Ce qu'Atlas installe sur ton PC",()=>window.openManualSheet&&window.openManualSheet("logiciels-atlas"),"link-inline"),
           button("J'avais déjà Atlas : reprendre mes données exportées",()=>{$("guide-dialog").close();window.openRestore()},"link-inline"))];
-      if(s.download.active)return [...out,text("Téléchargement en cours : "+s.download.progress+" %. Tu peux continuer le guide pendant ce temps, mais laisse Atlas ouvert."),progress(s.download.progress,"Téléchargement")];
-      if(/^Échec/.test(s.download.text))out.push(text("Le téléchargement s'est arrêté. "+s.download.text,"notice"));
+      if(s.download.active)return [...out,text((s.download.stage==="telechargement"?"Téléchargement en cours : "+downloadLine(s.download)+".":s.download.text)+" Tu peux continuer le guide pendant ce temps. Si tu fermes Atlas, le téléchargement reprendra à la prochaine ouverture."),progress(s.download.progress,"Téléchargement"),...(s.download.can_cancel?[row(button("Annuler",async()=>{await cancelDownload();load(true)},"secondary"))]:[])];
+      if(/^Échec/.test(s.download.text))out.push(text(s.download.text,"notice"));
+      if(s.download.can_resume)out.push(row(action("Reprendre le téléchargement","/api/engine/resume",null,"Reprise du téléchargement…")));
       if(!s.suggested)return [...out,text("Atlas n'a pas trouvé d'IA adaptée à la mémoire ou à la place libre de ton PC. Ferme des programmes ou libère de l'espace, puis regarde la liste."),row(open("Voir toutes les IA","catalogue-open","primary"))];
       return [...out,text("Pour ton PC, Atlas te conseille "+s.suggested.id+". Le téléchargement fait environ "+giga(s.suggested.gb)+"."),
         text("« Tout installer » ajoute aussi, d'un seul accord, le moteur d'entraînement et les autres outils d'Atlas, puis termine seul après un redémarrage de Windows."),
@@ -2787,7 +2841,7 @@ loadProjects().catch(()=>{});
           "Ton PC : le code du Studio tourne dans un espace isolé, chaque connecteur te demande ton accord, et le Labo ne contrôle que ce qui est à toi. Cela évite qu'une IA qui se trompe fasse des dégâts.",
           "Le Professeur, l'explorateur, le Studio, le Labo et l'entraînement gardent l'IA normale."]),
         text("À savoir : sans ses refus, l'IA se trompe plus souvent et ne prévient pas toujours d'un danger. Vérifie ce qui touche à la santé, à l'argent ou à la loi.")];
-      if(s.download.active)return [...out,text("Téléchargement en cours : "+s.download.progress+" %. Laisse Atlas ouvert."),progress(s.download.progress,"Téléchargement")];
+      if(s.download.active)return [...out,text("Téléchargement en cours : "+downloadLine(s.download)+"."),progress(s.download.progress,"Téléchargement")];
       if(uncensored.on)out.push(result("Le niveau « "+LEVEL_NAMES[uncensored.level]+" » est actif jusqu'à la fermeture d'Atlas."));
       else if(s.done)out.push(result("C'est noté. Tu peux changer de niveau quand tu veux dans le chat."));
       if(!s.connected)return [...out,text("Pour essayer un autre niveau, il faut d'abord le moteur local."),row(go("modele"))];

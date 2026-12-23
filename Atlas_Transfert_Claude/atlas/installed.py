@@ -63,13 +63,14 @@ class Installed:
         items = self.engine.installed_ollama()
         loaded = self._loaded() if items else {}
         details = {m["name"]: self._detail(m) for m in items}
+        tests = self.engine.tests()
 
         def same(a, b):
             if details[a][0] and details[b][0]:
                 return details[a][0] == details[b][0]
             return BASES.get(a) == b or BASES.get(b) == a
         rows = [{"name": n, "label": self._label(n), "gb": round(float(m.get("size", 0) or 0) / 1e9, 1), "loaded": loaded.get(n, ""),
-                 "uncensored": is_uncensored(n), "chat": "embedding" not in details[n][1], "uses": self._uses(n),
+                 "uncensored": is_uncensored(n), "chat": "embedding" not in details[n][1], "uses": self._uses(n), "test": tests.get(n),
                  "shares": [o for o in details if o != n and same(n, o)]} for m in items for n in [m["name"]]]
         return sorted(rows, key=lambda r: (-r["gb"], r["name"]))
 
@@ -84,6 +85,22 @@ class Installed:
         return {"ready": ready, "message": "" if ready else self.engine.status_message or "Le moteur local n'est pas démarré.",
                 "models": rows, "total_gb": round(total, 1), "disk_free": free, "download": dict(self.engine.download),
                 "available": sorted((r for r in others if r["fit"] and r["disk_ok"]), key=lambda r: (-r["rank"], r["gb"]))}
+
+    def test(self, name):
+        """Bouton « Tester » : une vraie question à cette IA."""
+        if self.state.evolution.running:
+            raise ValueError("Entraînement en cours : attends la fin avant de tester une IA.")
+        if self.engine.download["active"]:
+            raise ValueError("Un téléchargement est en cours : attends la fin avant de tester une IA.")
+        self.engine.ensure()
+        if name not in {m["name"] for m in self.engine.installed_ollama()}:
+            raise ValueError("Cette IA n'est plus installée.")
+        if not self.state.share.claim():
+            raise ValueError("Atlas travaille avec une IA en ce moment : attends la fin ou arrête-le, puis réessaie.")
+        try:
+            return {"name": name, **self.engine.probe(name)}
+        finally:
+            self.state.chat_lock.release()
 
     # ------------------------------------------------------------------ suppression
     def _unload(self, name):

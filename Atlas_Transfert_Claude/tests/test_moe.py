@@ -105,10 +105,11 @@ class AliasTests(unittest.TestCase):
                 calls.append((path,payload))
                 if path=="/api/create":return io.BytesIO(b'{"status":"success"}')
                 if path=="/api/show":return io.BytesIO(b'{"model_info":{"general.architecture":"qwen3moe"}}')
+                if path=="/api/chat":return io.BytesIO(b'{"message":{"content":"bonjour"}}')
                 raise AssertionError(path)
-            with patch("atlas.brain.request",side_effect=request),patch.object(e,"installed_ollama",side_effect=[
-                [{"name":"qwen3:30b"}],[{"name":"qwen3:30b"},{"name":"atlas-moe:30b"}]]):
-                e._install("moe")
+            def installed():return [{"name":"qwen3:30b"}]+([{"name":"atlas-moe:30b"}] if any(p=="/api/create" for p,_ in calls) else [])
+            with patch("atlas.brain.request",side_effect=request),patch("atlas.ollama.request",side_effect=request),patch.object(e,"installed_ollama",side_effect=installed):
+                e.run_job({"kind":"atlas","key":"moe","name":"atlas-moe:30b"})
             self.assertEqual(calls[0][1]["from"],"qwen3:30b")
             self.assertEqual(calls[0][1]["model"],"atlas-moe:30b")
             self.assertIn("MoE véritable",e.download["text"])

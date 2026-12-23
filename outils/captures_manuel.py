@@ -39,8 +39,14 @@ CHECKS = [
     check("voice", "Dictée vocale locale (Whisper)", "info", "Optionnel. Réparer installe faster-whisper (environ 100 Mo).", "voice"),
 ]
 
+ENGINE = [("Programme Ollama", "ok", "C:\\Users\\moi\\AppData\\Local\\Programs\\Ollama\\ollama.exe"),
+          ("Moteur d'Atlas", "ok", "Il répond en 3 ms sur le port 11435, version 0.40.25."),
+          ("Dossier des IA", "ok", "C:\\Users\\moi\\.ollama\\models · 219 Go libres."),
+          ("Internet", "ok", "Le serveur des IA répond."), ("Journal du moteur", "ok", "Aucune erreur depuis son démarrage.")]
+
 
 def server(folder):
+    from atlas import engine_report
     from atlas.server import AppServer, Handler, State
     state = State(folder)
     engine = state.engine
@@ -50,6 +56,8 @@ def server(folder):
     engine.ready = lambda: True
     engine.gpu_status = lambda: GPU
     engine.installed_ollama = lambda: MODELS
+    engine.tests = lambda: {"qwen3:8b": {"ok": True, "detail": "", "speed": 38.5}, "qwen2.5-coder:7b": {"ok": True, "detail": "", "speed": 41.2}}
+    engine_report.report = lambda e: {"ok": True, "rows": [{"label": a, "status": s, "detail": d} for a, s, d in ENGINE]}
     state.installed._detail = lambda item: ("", ["completion"])
     state.installed._loaded = lambda: {"qwen3:8b": "100 % GPU"}
     state.load.read = lambda: LOAD
