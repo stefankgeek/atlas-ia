@@ -2,12 +2,13 @@
 
 Deux noms peuvent utiliser le même fichier de poids : « atlas-dense:8b » est créé à partir de « qwen3:8b ». En supprimer un seul
 ne libère alors aucune place. Atlas le lit dans la fiche du modèle (/api/show) et propose de supprimer les deux.
-Seuls les modèles du moteur Ollama sont concernés : les poids d'entraînement et les versions entraînées ne sont jamais touchés."""
+Les IA du second moteur (llama.cpp, v0.29.0) y sont aussi. Les poids d'entraînement et les versions entraînées ne sont jamais touchés."""
 import json
 import re
 import time
 
 from .gpu import placement
+from .llamacpp import MINE, PREFIX, is_llama
 from .model_catalog import disk_free, local_rows, ollama_folder
 from .ollama import OllamaError, request
 from .resources import CATALOG, EXTRA
@@ -27,6 +28,8 @@ class Installed:
     # ------------------------------------------------------------------ lecture
     def _detail(self, item):
         key = (item["name"], item.get("digest", ""))
+        if item.get("atlas_llama"):
+            return "", self.engine.capabilities(item["name"])
         if key not in self.details:
             try:
                 with request("/api/show", {"model": item["name"]}, timeout=10) as r:
@@ -38,20 +41,26 @@ class Installed:
         return self.details[key]
 
     def _loaded(self):
+        second = self.engine.llama
+        mine = {second.name: "second moteur"} if second and second.alive() else {}
+        if not self.engine.ready():
+            return mine
         try:
             with request("/api/ps", timeout=3) as r:
-                return {m["name"]: m["text"] for m in placement(json.load(r))}
+                return {**mine, **{m["name"]: m["text"] for m in placement(json.load(r))}}
         except (OllamaError, OSError, ValueError):
-            return {}
+            return mine
 
     def _label(self, name):
         if name in CATALOG:
             return CATALOG[name]["label"]
         if name in EXTRA:
             return ("Sans refus • " if is_uncensored(name) else "") + EXTRA[name]["label"]
+        if name.startswith(PREFIX + MINE + "/"):
+            return "Fichier ajouté par toi"
         if is_uncensored(name):
             return "Sans refus • " + UNCENSORED[name]["label"] if name in UNCENSORED else "Sans refus"
-        return "Modèle Atlas" if name in BASES else "Hugging Face" if name.startswith("hf.co/") else "Ajoutée hors du catalogue"
+        return "Modèle Atlas" if name in BASES else "Hugging Face" if name.startswith(("hf.co/", PREFIX)) else "Ajoutée hors du catalogue"
 
     def _uses(self, name):
         """Réglages qui citent cette IA : ils reviendront au choix habituel."""
@@ -61,8 +70,14 @@ class Installed:
             uses.append("choix des skills par le sens")
         return uses
 
+    def _files(self, name):
+        """Fichiers sous leur vrai nom. Le second moteur utilise directement les fichiers publiés."""
+        if not is_llama(name):
+            return self.state.originals.files(name)
+        return [{"path": p, "gb": 0, "linked": True} for p in self.engine.llama.paths(name)]
+
     def rows(self):
-        items = self.engine.installed_ollama()
+        items = self.engine.installed_all()
         loaded = self._loaded() if items else {}
         details = {m["name"]: self._detail(m) for m in items}
         tests = self.engine.tests()
@@ -71,8 +86,8 @@ class Installed:
             if details[a][0] and details[b][0]:
                 return details[a][0] == details[b][0]
             return BASES.get(a) == b or BASES.get(b) == a
-        rows = [{"name": n, "label": self._label(n), "gb": round(float(m.get("size", 0) or 0) / 1e9, 1), "loaded": loaded.get(n, ""),
-                 "uncensored": is_uncensored(n), "chat": "embedding" not in details[n][1], "uses": self._uses(n), "test": tests.get(n), "original": self.state.originals.files(n),
+        rows = [{"name": n, "label": self._label(n), "gb": round(float(m.get("disk") or m.get("size", 0) or 0) / 1e9, 1), "second": is_llama(n), "mine": not n.startswith(PREFIX + MINE + "/"), "loaded": loaded.get(n, ""),
+                 "uncensored": is_uncensored(n), "chat": "embedding" not in details[n][1], "uses": self._uses(n), "test": tests.get(n), "original": self._files(n),
                  "shares": [o for o in details if o != n and same(n, o)]} for m in items for n in [m["name"]]]
         return sorted(rows, key=lambda r: (-r["gb"], r["name"]))
 
@@ -86,7 +101,7 @@ class Installed:
         others = [r for r in local_rows(self.engine.refresh_hardware(), names, free) if not r["installed"]] if ready else []
         return {"ready": ready, "message": "" if ready else self.engine.status_message or "Le moteur local n'est pas démarré.",
                 "models": rows, "total_gb": round(total, 1), "disk_free": free, "download": dict(self.engine.download),
-                "available": sorted((r for r in others if r["fit"] and r["disk_ok"]), key=lambda r: (-r["rank"], r["gb"]))}
+                "second": self.engine.llama.view() if self.engine.llama else None, "available": sorted((r for r in others if r["fit"] and r["disk_ok"]), key=lambda r: (-r["rank"], r["gb"]))}
 
     def test(self, name):
         """Bouton « Tester » : une vraie question à cette IA."""
@@ -94,8 +109,9 @@ class Installed:
             raise ValueError("Entraînement en cours : attends la fin avant de tester une IA.")
         if self.engine.download["active"]:
             raise ValueError("Un téléchargement est en cours : attends la fin avant de tester une IA.")
-        self.engine.ensure()
-        if name not in {m["name"] for m in self.engine.installed_ollama()}:
+        if not is_llama(name):
+            self.engine.ensure()
+        if name not in {m["name"] for m in self.engine.installed_all()}:
             raise ValueError("Cette IA n'est plus installée.")
         if not self.state.share.claim():
             raise ValueError("Atlas travaille avec une IA en ce moment : attends la fin ou arrête-le, puis réessaie.")
@@ -140,6 +156,11 @@ class Installed:
         names = list(dict.fromkeys([name, *also]))
         done = []
         for n in names:
+            if is_llama(n):
+                mine = self.engine.llama.config()["models"][n]["mine"]
+                self.engine.llama.delete(n)
+                forget_installed(self.state.path, "modeles", n)
+                return {"deleted": names, "freed_gb": rows[n]["gb"] if mine else 0}
             try:
                 self._unload(n)
                 with request("/api/delete", {"model": n, "name": n}, timeout=60, method="DELETE"):

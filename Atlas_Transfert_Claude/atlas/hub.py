@@ -2,12 +2,14 @@
 
 - La sélection d'Atlas (``catalogue_ia.json``) est relue sur le dépôt public d'Atlas : une nouvelle IA y apparaît sans mettre Atlas à jour.
 - Une source est un éditeur ou un dépôt Hugging Face, ou une IA d'Ollama. On peut en ajouter depuis l'écran.
-- Atlas ne télécharge que des poids GGUF, par Ollama, qui vérifie leur empreinte. Aucun programme d'un dépôt n'est exécuté.
+- Atlas ne télécharge que des poids GGUF, dont l'empreinte est vérifiée. Aucun programme d'un dépôt n'est exécuté.
+- Ollama installe les IA qu'il sait installer ; les autres passent par le second moteur (``llamacpp.py``, v0.29.0).
 - Une mise à jour garde l'ancienne version jusqu'à ce que la nouvelle ait répondu. Rien n'est installé sans un clic.
 
 Seuls les noms des IA cherchées ou installées partent vers Hugging Face, Ollama et GitHub.
 """
 import hashlib
+import io
 import json
 import re
 import threading
@@ -18,9 +20,10 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from . import __version__, resources, uncensored
+from . import __version__, gguf_file, resources, uncensored
 from .brain_config import BRAINS
 from .installation import read, write
+from .llamacpp import PREFIX, is_llama
 from .model_catalog import disk_free, ollama_folder
 
 HF = "https://huggingface.co"
@@ -33,10 +36,10 @@ MANIFEST_TYPES = "application/vnd.docker.distribution.manifest.v2+json"
 WEIGHTS = ("model", "projector", "adapter")
 
 PART = r"[A-Za-z0-9][A-Za-z0-9_.-]{0,79}"
-NAME = re.compile(rf"(?:(hf\.co|huggingface\.co)/)?(?:({PART})/)?({PART})(?::({PART}))?")
+NAME = re.compile(rf"(?:(hf\.co|huggingface\.co|llama\.cpp)/)?(?:({PART})/)?({PART})(?::({PART}))?")
 QUANT = re.compile(r"(?i)(?:^|[-_.])((?:UD-)?(?:I?Q\d+(?:_[A-Z0-9]+)*|BF16|F16|F32))(?=\.gguf$)")
 SHARD = re.compile(r"(?i)-(\d{5})-of-(\d{5})\.gguf$")
-SIDE = re.compile(r"(?i)(?:^|/)(?:mtp|dflash|draft)|mmproj|imatrix|-(?:mtp|draft)\.gguf$")
+SIDE = re.compile(r"(?i)(?:^|/)(?:mtp|dflash|draft)|mmproj|imatrix|(?:^|[-_./])(?:patch|lora)[-_./]|-(?:mtp|draft)\.gguf$")
 
 MODES = {
     "eco": ("Économique", "Une petite IA, un contexte réduit, et la mémoire libérée 2 minutes après la dernière réponse."),
@@ -65,11 +68,11 @@ def fetch(url, accept="application/json", timeout=15, limit=20_000_000):
 
 # ---------------------------------------------------------------------------- noms
 def split(name):
-    """« hf.co/unsloth/X-GGUF:Q4_K_M » -> (hôte, éditeur, dépôt, version). L'hôte est vide pour Ollama."""
+    """« hf.co/unsloth/X-GGUF:Q4_K_M » -> (hôte, éditeur, dépôt, version). L'hôte est vide pour Ollama, « llama.cpp » pour le second moteur."""
     m = NAME.fullmatch(str(name or "").strip())
     if not m or (m[1] and not m[2]):
         raise ValueError("Nom d'IA invalide.")
-    return ("hf.co" if m[1] else "", m[2] or "library", m[3], m[4] or "latest")
+    return (PREFIX[:-1] if m[1] == PREFIX[:-1] else "hf.co" if m[1] else "", m[2] or "library", m[3], m[4] or "latest")
 
 
 def parse_source(value):
@@ -97,6 +100,8 @@ def parse_source(value):
 # ---------------------------------------------------------------------------- manifestes
 def remote_manifest(name):
     host, owner, model, tag = split(name)
+    if is_llama(name):
+        raise ValueError("Cette IA n'a pas de fiche Ollama.")
     return fetch(f"{HF if host else OLLAMA}/v2/{owner}/{model}/manifests/{tag}", accept=MANIFEST_TYPES)
 
 
@@ -172,22 +177,34 @@ def variants(info):
         if SIDE.search(file):
             continue
         whole = SHARD.sub(".gguf", file)
-        row = rows.setdefault(whole, {"file": whole, "gb": 0, "parts": 0})
+        row = rows.setdefault(whole, {"file": whole, "gb": 0, "files": []})
         row["gb"] += size
-        row["parts"] += 1
+        row["files"].append(file)
     quants = {}
     for row in rows.values():
         base = row["file"].rsplit("/", 1)[-1]
         found = QUANT.search(base)
         row["quant"] = found[1] if found else ""
-        row["gb"] = round((row["gb"] + eyes) / 1e9, 1)
-        row["blocked"] = ("Découpée en plusieurs fichiers : Ollama ne sait pas l'installer." if SHARD.search(next(f for f in sizes if SHARD.sub(".gguf", f) == row["file"]))
-                          else "Rangée dans un sous-dossier : Ollama ne sait pas l'installer." if "/" in row["file"] else "Nom de fichier trop long pour Ollama." if len(base) > 80 else "")
+        row["files"].sort()
+        row["gb"] = row["mem"] = round((row["gb"] + eyes) / 1e9, 1)
+        shard = SHARD.search(row["files"][0])
+        row["blocked"] = ("Il manque une partie de cette version dans le dépôt." if shard and len(row["files"]) != int(shard[2]) else
+                          "Nom de fichier trop long." if len(base) > 80 else "")
+        # Ollama refuse les fichiers découpés et ceux d'un sous-dossier : le second moteur les prend.
+        row["llama"] = bool(shard or "/" in row["file"])
         quants[row["quant"]] = quants.get(row["quant"], 0) + 1
     for row in rows.values():
         # La version courte n'est utilisée que si elle désigne un seul fichier ; sinon le nom complet du fichier.
-        row["name"] = f"hf.co/{info['id']}:" + (row["quant"] if row["quant"] and quants[row["quant"]] == 1 else row["file"].rsplit("/", 1)[-1])
+        row["name"] = (PREFIX if row["llama"] else "hf.co/") + info["id"] + ":" + (row["quant"] if row["quant"] and quants[row["quant"]] == 1 else row["file"].rsplit("/", 1)[-1])
     return sorted(rows.values(), key=lambda r: r["gb"]), bool(eyes)
+
+
+def projector(info, file):
+    """Fichier de vision qui va avec cette version : le plus proche dans l'arborescence, en 16 bits si possible."""
+    folder = file.rsplit("/", 1)[0] + "/" if "/" in file else ""
+    found = [s["rfilename"] for s in info.get("siblings") or [] if re.search(r"(?i)mmproj[^/]*\.gguf$", s["rfilename"])]
+    found = [f for f in found if folder.startswith(f.rsplit("/", 1)[0] + "/" if "/" in f else "")]
+    return max(found, key=lambda f: (f.count("/"), bool(re.search(r"(?i)[-_.]F16\.gguf$", f)), bool(re.search(r"(?i)BF16", f)), f), default="")
 
 
 def precision(quant):
@@ -200,9 +217,9 @@ def choose_variant(rows, hw, mode):
     """Meilleure qualité qui tient, sans dépasser 6 bits ni descendre sous 3 : au-delà le gain est faible, en dessous l'IA se trompe trop."""
     usable = [r for r in rows if not r["blocked"] and 3 <= precision(r["quant"]) <= 6]
     for limit in (room(hw, mode), room(hw, "performance")):          # rien dans ce mode : la plus grande qui tient quand même sur la carte
-        fitting = [r for r in usable if r["gb"] <= limit]
+        fitting = [r for r in usable if r["mem"] <= limit]
         if fitting:
-            return max(fitting, key=lambda r: r["gb"])
+            return max(fitting, key=lambda r: r["mem"])
     return None
 
 
@@ -245,7 +262,8 @@ class Hub:
         saved = read(self.path, CACHE)
         if self._valid(saved) and saved["version"] > best["version"]:
             best = saved
-        return best
+        # Le nom publié reste celui de Hugging Face : les Atlas plus anciens, sans second moteur, savent encore lire la liste.
+        return {**best, "models": [{**m, "id": PREFIX + m["id"].removeprefix("hf.co/")} if m.get("engine") == "llama.cpp" else m for m in best["models"]]}
 
     @staticmethod
     def _valid(data):
@@ -276,7 +294,7 @@ class Hub:
         uncensored.EXTRA.clear()
         uncensored.EXTRA.update(self.config()["free"], (m["id"] for m in models if m.get("uncensored")))
         resources.EXTRA.clear()
-        resources.EXTRA.update({m["id"]: {"rank": m["rank"], "gb": m["gb"], "label": m["label"]} for m in models})
+        resources.EXTRA.update({m["id"]: {"rank": m["rank"], "gb": m.get("mem", m["gb"]), "label": m["label"]} for m in models})
 
     # ------------------------------------------------------------------ sources
     def sources(self):
@@ -373,14 +391,63 @@ class Hub:
         """Versions d'un dépôt, avec leur vraie taille et ce qu'elles donnent sur ce PC."""
         info, hw = self.info(repo), self.engine.refresh_hardware()
         rows, eyes = variants(info)
+        self._weigh(info, rows)
         best = choose_variant(rows, hw, self.mode)
-        names, free = {m["name"] for m in self.engine.installed_ollama()}, disk_free(ollama_folder())
+        names, free = {m["name"] for m in self.engine.installed_all()}, self._free()
         for r in rows:
-            r["state"], r["why"] = ("erreur", r["blocked"]) if r["blocked"] else fit(hw, r["gb"])
-            r.update(installed=r["name"] in names, weak=precision(r["quant"]) < 3, disk_ok=free >= r["gb"] * 1.05 + 2, best=r is best)
+            r["state"], r["why"] = ("erreur", r["blocked"]) if r["blocked"] else fit(hw, r["mem"])
+            r.update(installed=r["name"] in names, weak=precision(r["quant"]) < 3, disk_ok=free[r["llama"]] >= r["gb"] * 1.05 + 2, best=r is best)
         card = info.get("cardData") or {}
         return {"id": info["id"], "url": f"{HF}/{info['id']}", "license": str(card.get("license") or "non précisée"), "vision": eyes, "gated": bool(info.get("gated")),
                 "uncensored": self._row(info, {"uncensored": self._from_free_source(info["id"])})["uncensored"], "variants": rows}
+
+    def _free(self):
+        """Place libre, en Go : [dossier d'Ollama, dossier du second moteur]."""
+        return [disk_free(ollama_folder()), disk_free(self.engine.originals.config()["folder"]) if self.engine.originals else disk_free(Path.home())]
+
+    def _weigh(self, info, rows):
+        """Retire de la mémoire nécessaire les tables que le second moteur laisse sur le disque (Qwen4). Seul l'en-tête du dernier morceau est lu."""
+        siblings = {s["rfilename"]: s for s in info.get("siblings") or []}
+
+        def table(file):
+            key = "table:" + str((siblings[file].get("lfs") or {}).get("sha256") or file)
+            if key not in self.cache:
+                try:
+                    ask = urllib.request.Request(f"{HF}/{info['id']}/resolve/{info.get('sha') or 'main'}/{urllib.parse.quote(file)}", headers={"Range": "bytes=0-65535", "User-Agent": "Atlas-IA/" + __version__})
+                    with urllib.request.urlopen(ask, timeout=15) as r:
+                        self.cache[key] = (time.monotonic(), gguf_file.only_tables(io.BytesIO(r.read(65536))))
+                except (OSError, ValueError):
+                    return False
+            return self.cache[key][1]
+        last = {r["files"][-1]: r for r in rows if len(r["files"]) > 1 and not r["blocked"]}
+        groups = {}
+        for file in last:
+            groups.setdefault((siblings[file].get("lfs") or {}).get("sha256") or file, []).append(file)
+        with ThreadPoolExecutor(6) as pool:
+            for files, found in zip(groups.values(), pool.map(table, [g[0] for g in groups.values()])):
+                for file in files if found else []:
+                    last[file]["table"] = file
+                    last[file]["mem"] = round(last[file]["gb"] - int(siblings[file].get("size") or 0) / 1e9, 1)
+
+    def job(self, name, kind="modele"):
+        """Travail d'installation pour le second moteur : fichiers exacts, tailles et empreintes publiées."""
+        _, owner, model, _ = split(name)
+        info = self.info(f"{owner}/{model}")
+        rows, _ = variants(info)
+        row = next((r for r in rows if r["name"] == name), None)
+        if not row:
+            raise ValueError("Cette version n'est plus publiée. Choisis-en une autre dans « Versions ».")
+        if row["blocked"]:
+            raise ValueError(row["blocked"])
+        self._weigh(info, [row])
+        siblings = {s["rfilename"]: s for s in info["siblings"]}
+        files, eyes = [], projector(info, row["file"])
+        for f in [*row["files"], *([eyes] if eyes else [])]:
+            sha = str((siblings[f].get("lfs") or {}).get("sha256") or "")
+            if not re.fullmatch(r"[0-9a-f]{64}", sha):
+                raise ValueError("L'éditeur ne publie pas l'empreinte de ce fichier : Atlas ne peut pas le vérifier.")
+            files.append({"file": f, "size": int(siblings[f]["size"]), "sha256": sha, "eyes": f == eyes, "table": f == row.get("table")})
+        return {"kind": kind, "name": name, "repo": info["id"], "revision": str(info.get("sha") or "main"), "folder": self.engine.originals.config()["folder"], "files": files}
 
     def _from_free_source(self, repo):
         owner = repo.split("/")[0].lower()
@@ -388,21 +455,23 @@ class Hub:
 
     # ------------------------------------------------------------------ vue d'ensemble
     def rows(self):
-        hw, free = self.engine.refresh_hardware(), disk_free(ollama_folder())
-        names = {m["name"] for m in self.engine.installed_ollama()}
+        hw, free = self.engine.refresh_hardware(), self._free()
+        names = {m["name"] for m in self.engine.installed_all()}
         out = []
         for m in self.selection()["models"]:
-            state, why = fit(hw, m["gb"])
-            if m.get("engine"):
-                state, why = "erreur", "Demande le moteur llama.cpp, prévu dans une prochaine version d'Atlas."
+            mem, llama = m.get("mem", m["gb"]), is_llama(m["id"])
+            blocked = bool(m.get("engine")) and not llama
+            state, why = ("erreur", "Demande une version plus récente d'Atlas.") if blocked else fit(hw, mem)
+            if m.get("moe") and state == "attention":
+                why = "Une partie tournera sur le processeur. Elle n'active que peu de poids à chaque mot : elle reste utilisable."
             out.append({"id": m["id"], "label": m["label"], "gb": m["gb"], "rank": m["rank"], "about": m.get("about", ""), "vision": bool(m.get("vision")), "uncensored": bool(m.get("uncensored")),
-                        "blocked": bool(m.get("engine")), "installed": m["id"] in names, "state": state, "why": why, "disk_ok": free >= m["gb"] * 1.05 + 2, "replaces": m.get("replaces", [])})
+                        "blocked": blocked, "llama": llama, "mem": mem, "installed": m["id"] in names, "state": state, "why": why, "disk_ok": free[llama] >= m["gb"] * 1.05 + 2, "replaces": m.get("replaces", [])})
         return out
 
     def best(self, mode=None):
         """La meilleure IA de la sélection pour ce PC, dans ce mode."""
         limit = room(self.engine.refresh_hardware(), mode or self.mode)
-        rows = [r for r in self.rows() if not r["uncensored"] and not r["blocked"] and r["gb"] <= limit and (r["disk_ok"] or r["installed"])]
+        rows = [r for r in self.rows() if not r["uncensored"] and not r["blocked"] and r["mem"] <= limit and (r["disk_ok"] or r["installed"])]
         return max(rows, key=lambda r: (r["rank"], -r["gb"]), default=None)
 
     def view(self):
@@ -416,23 +485,29 @@ class Hub:
             raise ValueError("Autorise explicitement le téléchargement.")
         split(name)
         known = next((m for m in self.selection()["models"] if m["id"] == name), {})
-        if known.get("engine"):
-            raise ValueError("Cette IA demande le moteur llama.cpp, prévu dans une prochaine version d'Atlas.")
-        gb = round(layers(remote_manifest(name))[1] / 1e9, 1)
-        self._check_room(gb)
-        self.engine.ensure()
-        if name in {m["name"] for m in self.engine.installed_ollama()}:
+        if known.get("engine") and not is_llama(name):
+            raise ValueError("Cette IA demande une version plus récente d'Atlas.")
+        if is_llama(name):
+            job = self.job(name)
+            gb, mem = (round(sum(f["size"] for f in job["files"] if not (skip and f["table"])) / 1e9, 1) for skip in (False, True))
+        else:
+            job = {"kind": "modele", "name": name}
+            gb = mem = round(layers(remote_manifest(name))[1] / 1e9, 1)
+        self._check_room(gb, mem, is_llama(name))
+        if not is_llama(name):
+            self.engine.ensure()
+        if name in {m["name"] for m in self.engine.installed_all()}:
             return {"model": name, "installed": True}
         if free and not uncensored.is_uncensored(name):
             self.save(free=[*self.config()["free"], name])
-        self.engine.launch({"kind": "modele", "name": name}, f"Téléchargement de {name}…")
+        self.engine.launch(job, f"Téléchargement de {name}…")
         return {"model": name, "started": True, "gb": gb}
 
-    def _check_room(self, gb):
-        state, why = fit(self.engine.refresh_hardware(force=True), gb)
+    def _check_room(self, gb, mem, llama=False):
+        state, why = fit(self.engine.refresh_hardware(force=True), mem)
         if state == "erreur":
-            raise ValueError(f"{why} Elle fait {gb} Go. Choisis une version plus légère.")
-        free = disk_free(ollama_folder())
+            raise ValueError(f"{why} Elle demande {mem} Go de mémoire. Choisis une version plus légère.")
+        free = self._free()[llama]
         if free < gb * 1.05 + 2:
             raise ValueError(f"Pas assez de place : il faut environ {gb * 1.05 + 2:.0f} Go libres, il en reste {free:.0f}.")
 
@@ -445,7 +520,7 @@ class Hub:
     # ------------------------------------------------------------------ mises à jour des IA
     def updates(self):
         """Dernier contrôle, sans ce qui a été installé, supprimé ou ignoré depuis."""
-        saved, names = read(self.path, UPDATES), {m["name"]: m for m in self.engine.installed_ollama()}
+        saved, names = read(self.path, UPDATES), {m["name"]: m for m in self.engine.installed_all()}
         ignored = set(self.config()["ignored"])
         rows = [u for u in saved.get("rows") or [] if u["name"] in names and u["digest"] == str(names[u["name"]].get("digest", "")) and u["key"] not in ignored]
         proposals = []
@@ -453,7 +528,7 @@ class Hub:
         for m in self.rows() if names else []:
             old = [n for n in m["replaces"] if n in names]
             key = "nouvelle:" + m["id"]
-            if old and not m["installed"] and not m["blocked"] and m["gb"] <= limit and key not in ignored:
+            if old and not m["installed"] and not m["blocked"] and m["mem"] <= limit and key not in ignored:
                 proposals.append({"key": key, "old": old, **{k: m[k] for k in ("id", "label", "gb", "about", "uncensored", "disk_ok")}})
         return {"rows": rows, "proposals": proposals, "at": saved.get("at"), "failed": saved.get("failed") or [], "checking": self.checking, "error": self.error, "daily": self.config()["daily"]}
 
@@ -466,9 +541,11 @@ class Hub:
         try:
             self.refresh_selection()
             aliases = {b["alias"] for b in BRAINS.values()}
-            items = [m for m in self.engine.installed_ollama() if m["name"] not in aliases]
+            items = [m for m in self.engine.installed_all() if m["name"] not in aliases]
 
             def one(m):
+                if is_llama(m["name"]):
+                    return self._newer(m)
                 old = local_manifest(m["name"])
                 if not old:
                     return None
@@ -493,6 +570,18 @@ class Hub:
         finally:
             self.checking = False
 
+    def _newer(self, m):
+        """Second moteur : compare les empreintes des fichiers installés à celles publiées. Un fichier ajouté à la main n'a pas de source."""
+        mine = self.engine.llama.config()["models"].get(m["name"]) or {}
+        if not mine.get("repo"):
+            return None
+        job, here = self.job(m["name"]), {f["sha256"] for f in mine["files"]}
+        fresh = [f for f in job["files"] if f["sha256"] not in here]
+        if not fresh:
+            return None
+        stamp = hashlib.sha256("".join(sorted(f["sha256"] for f in job["files"])).encode()).hexdigest()[:16]
+        return {"name": m["name"], "digest": m["digest"], "kind": "version", "gb": round(sum(f["size"] for f in fresh) / 1e9, 2), "key": f"maj:{m['name']}:{stamp}"}
+
     def start_check(self):
         threading.Thread(target=self.check, daemon=True).start()
 
@@ -509,11 +598,12 @@ class Hub:
         row = next((u for u in self.updates()["rows"] if u["name"] == name), None)
         if not row:
             raise ValueError("Aucune mise à jour connue pour cette IA.")
-        free = disk_free(ollama_folder())
+        free = self._free()[is_llama(name)]
         if free < row["gb"] * 1.05 + 2:
             raise ValueError(f"Pas assez de place : l'ancienne version est gardée pendant l'essai. Il faut environ {row['gb'] * 1.05 + 2:.0f} Go libres, il en reste {free:.0f}.")
-        self.engine.ensure()
-        self.engine.launch({"kind": "maj", "name": name}, f"Mise à jour de {name}…")
+        if not is_llama(name):
+            self.engine.ensure()
+        self.engine.launch(self.job(name, "maj") if is_llama(name) else {"kind": "maj", "name": name}, f"Mise à jour de {name}…")
 
     def ignore(self, key):
         if not re.match(r"(?:maj|nouvelle):", str(key)):

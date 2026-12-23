@@ -9,7 +9,7 @@ montre: #hub-selection .note-item
 valeur: materiel
 questions: quelle ia pour mon pc ; quel modèle installer sur mon pc ; installer une ia ; télécharger un modèle ; quelle ia choisir
 mots: catalogue modèle qwen gemma installer télécharger sélection
-voir: meilleure-ia chercher-ia mes-ia memoire-insuffisante
+voir: meilleure-ia chercher-ia second-moteur memoire-insuffisante
 Le catalogue propose une courte sélection d'IA et indique lesquelles conviennent à ton PC.
 Pourquoi: Un modèle trop gros est très lent ou refuse de démarrer. Le conseil d'Atlas tient compte de ta mémoire et de ta place libre.
 Comment: Ouvre « Catalogue IA locales ». | Regarde la couleur : vert, elle convient ; orange, elle sera lente ; rouge, impossible. | Appuie sur la disquette d'une IA. Pour programmer, « Installer le codeur conseillé » est plus bas. | Atlas démarre le moteur s'il est arrêté, télécharge, puis pose une question à l'IA pour vérifier qu'elle répond.
@@ -41,7 +41,7 @@ voir: sources-ia catalogue fichiers-origine
 Hugging Face est le site où les éditeurs publient leurs IA. Atlas y cherche et ne montre que celles qu'il peut comprendre.
 Comment: Écris une partie du nom. | Choisis où chercher et l'ordre des résultats. | Appuie sur « Chercher ». | Appuie sur « Versions », puis sur la disquette de la version « conseillée ».
 Exemple: « Q4_K_M · 6,6 Go » : IA compressée en 4 bits, le compromis habituel. « IQ2 » est plus léger, mais se trompe souvent.
-Conseil: Atlas ne télécharge que les poids de l'IA, jamais un programme. Une IA découpée en plusieurs fichiers n'est pas encore installable.
+Conseil: Atlas ne télécharge que les poids de l'IA, jamais un programme du dépôt. « Second moteur » : Ollama ne sait pas installer cette version, Atlas la fait tourner avec llama.cpp.
 
 ## sources-ia | Ajouter une source d'IA
 ouvre: catalogue-open
@@ -55,6 +55,32 @@ Une source est un éditeur, un dépôt Hugging Face ou une IA d'Ollama où Atlas
 Comment: Ouvre « Mes sources », sous la recherche. | Colle le lien. | Coche « Ses IA sont sans refus » si c'est le cas. | Appuie sur « Ajouter » : Atlas vérifie que la source existe.
 Exemple: https://ollama.com/library/qwen3:8b ajoute une seule IA ; « bartowski » ajoute un éditeur entier.
 Conseil: Une IA marquée « sans refus » n'est jamais choisie d'office : elle ne sert qu'aux niveaux « Non censuré » et « Extrême ».
+
+## second-moteur | Le second moteur : Qwen4 et les IA en plusieurs fichiers
+ouvre: catalogue-open
+fenetre: catalogue-dialog
+montre: #hub-selection .note-item:nth-last-child(2)
+questions: c'est quoi le second moteur ; c'est quoi llama.cpp ; installer qwen4 ; ia découpée en plusieurs fichiers ; pourquoi une ia prend plus de place sur le disque qu'en mémoire
+mots: second moteur llama.cpp qwen4 découpée fichiers table ssd
+voir: ajouter-gguf chercher-ia moteur-ollama
+Atlas a deux moteurs : Ollama pour la plupart des IA, et llama.cpp pour celles qu'Ollama ne sait pas installer, comme Qwen4.
+Pourquoi: Certaines IA sont publiées en plusieurs fichiers. Tu n'as rien à régler : Atlas choisit le bon moteur et l'installe tout seul (30 Mo).
+Comment: Ouvre « Catalogue IA locales ». | Les IA de ce moteur portent « Second moteur ». | Installe-les et utilise-les comme les autres.
+Exemple: Qwen4 35B prend 32,9 Go sur le disque, mais 21,4 Go en mémoire : une table de 11,5 Go est lue directement sur le disque. Un SSD est conseillé.
+Conseil: Une seule IA à la fois. Quand tu passes d'un moteur à l'autre, le premier rend sa mémoire et la nouvelle IA met un moment à se charger.
+
+## ajouter-gguf | Utiliser une IA déjà sur un disque
+ouvre: installed-open
+fenetre: installed-dialog
+reglages: second-path
+saisie: second-path = D:\IA\mon-ia.gguf
+questions: utiliser une ia déjà téléchargée ; ajouter un fichier gguf ; utiliser les ia de lm studio ; ia sur un autre disque ; ia sur un nas
+mots: gguf fichier ajouter disque externe nas lm studio chemin
+voir: fichiers-origine second-moteur mes-ia
+Atlas peut utiliser un fichier .gguf que tu as déjà, là où il est. Rien n'est copié ni déplacé.
+Comment: Ouvre « Mes IA installées ». | Colle le chemin complet du fichier. | Appuie sur « Ajouter » : Atlas lit le fichier, puis pose une question à l'IA.
+Exemple: D:\IA\Mistral-Small-Q4_K_M.gguf. Si l'IA est en plusieurs morceaux, colle le chemin du premier, qui finit par 00001-of-00002.gguf.
+Conseil: Si le disque est débranché, l'IA attend dans la liste et revient avec lui. Supprimer cette IA dans Atlas n'efface pas ton fichier. Un disque lent ou un NAS rallonge le chargement.
 
 ## maj-ia | Mettre à jour mes IA
 ouvre: installed-open
@@ -75,12 +101,12 @@ fenetre: installed-dialog
 reglages: originals-folder originals-auto
 questions: garder le fichier d'origine ; où sont les fichiers des ia ; format gguf ; utiliser une ia dans un autre logiciel ; ranger les ia sur un autre disque
 mots: original origine gguf fichier dossier disque nas format copie
-voir: mes-ia supprimer-ia bibliotheque-externe
+voir: mes-ia ajouter-gguf bibliotheque-externe
 Atlas peut ranger chaque IA telle que son éditeur l'a publiée, sous son vrai nom, dans le dossier de ton choix.
 Pourquoi: Ollama garde les IA sous des noms illisibles. Un fichier GGUF bien nommé s'ouvre aussi avec LM Studio ou llama.cpp.
 Comment: Choisis le dossier, puis « Enregistrer ». | Appuie sur « Garder l'original » à côté d'une IA. | Coche « Ranger chaque nouvelle IA » pour le faire à chaque installation.
 Exemple: D:\IA\unsloth\Qwen3.5-9B-GGUF\Qwen3.5-9B-Q4_K_M.gguf
-Conseil: Sur le même disque qu'Ollama, c'est le même fichier avec un second nom : aucune place en plus. Sur un autre disque ou un NAS, c'est une copie vérifiée. Ne modifie pas ces fichiers.
+Conseil: Sur le même disque qu'Ollama, c'est le même fichier avec un second nom : aucune place en plus. Sur un autre disque ou un NAS, c'est une copie vérifiée. Ne modifie pas ces fichiers. Les IA du second moteur sont toujours rangées ici, sous leur vrai nom.
 
 ## mes-ia | Mes IA installées
 ouvre: installed-open

@@ -58,7 +58,7 @@ FOLDERS = {"fichiers": "discussions", "projets": "projets", "neuronal": "apprent
            "examen": "apprentissage", "labo": "apprentissage", "professeur": "apprentissage", "distributed_versions": "apprentissage",
            "remote_jobs": "apprentissage", "skills": "skills", "agents": "skills", "skills_corbeille": "skills",
            "skills_versions": "skills", "_backups": "sauvegardes"}
-TECHNICAL = {DB, DB + "-wal", DB + "-shm", DB + "-journal", "atlas.verrou", "ollama.pid", "cache", "telechargements", "telechargement_ia.json", "essais_ia.json", "maj_ia.json", "catalogue_ia.json", "setup.json",
+TECHNICAL = {DB, DB + "-wal", DB + "-shm", DB + "-journal", "atlas.verrou", "ollama.pid", "cache", "telechargements", "telechargement_ia.json", "essais_ia.json", "maj_ia.json", "catalogue_ia.json", "moteur-llama", "llama.log", "setup.json",
              "installation_en_attente.json", "logiciels_installes.json", "python_installe_par_atlas.txt", "activite.log", PENDING, RESULT, DONE}
 
 

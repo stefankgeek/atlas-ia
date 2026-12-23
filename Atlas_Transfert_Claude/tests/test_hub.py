@@ -39,6 +39,11 @@ class Engine:
     def installed_ollama(self):
         return [{"name": n, "digest": "d-" + n} for n in self.names]
 
+    llama = originals = None
+
+    def installed_all(self):
+        return self.installed_ollama()
+
     def refresh_hardware(self, force=False):
         return self.hw
 
@@ -149,7 +154,7 @@ class RepoTests(Base):
         self.assertEqual(rows["Test-9B-Q4_K_M.gguf"]["gb"], 6.6)                                         # avec la partie qui voit les images
         self.assertEqual(rows["Test-9B-A-Q5_K_M.gguf"]["name"], f"hf.co/{REPO}:Test-9B-A-Q5_K_M.gguf")    # « Q5_K_M » désignerait deux fichiers
         big = rows["BF16/Test-9B-BF16.gguf"]
-        self.assertEqual((big["parts"], big["gb"], big["state"]), (2, 18.9, "erreur"))
+        self.assertEqual((len(big["files"]), big["gb"], big["name"], big["state"]), (2, 18.9, f"llama.cpp/{REPO}:BF16", "attention"))
         self.assertTrue(rows["Test-9B-UD-IQ2_M.gguf"]["weak"])
         self.assertEqual([v["file"] for v in r["variants"] if v["best"]], ["Test-9B-UD-Q6_K.gguf"])
         self.assertEqual(len(rows), 6)
@@ -187,9 +192,12 @@ class InstallTests(Base):
         self.assertFalse(uncensored.is_uncensored(name))
         h.install(name, True, free=True)
         self.assertTrue(uncensored.is_uncensored(name))                     # jamais choisie d'office ensuite
-        blocked = next(m["id"] for m in h.selection()["models"] if m.get("engine"))
-        with self.assertRaisesRegex(ValueError, "llama.cpp"):
-            h.install(blocked, True)
+        # Un moteur inconnu, ajouté plus tard à la sélection, ne casse rien : l'IA est montrée, pas installable.
+        future = {**h.selection(), "version": 99, "models": [{"id": "hf.co/moi/Futur-GGUF:Q4_K_M", "label": "Futur", "gb": 1, "rank": 1, "engine": "futur"}]}
+        write(h.path, hub.CACHE, future)
+        self.assertTrue(h.rows()[0]["blocked"])
+        with self.assertRaisesRegex(ValueError, "plus récente d'Atlas"):
+            h.install("hf.co/moi/Futur-GGUF:Q4_K_M", True)
 
     def test_trop_grande_ou_disque_plein(self):
         self.pages["/manifests/"] = {"layers": [layer("model", b"x", 200 * 10 ** 9)]}

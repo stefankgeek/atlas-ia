@@ -30,7 +30,7 @@ REASONS = (
     (r"sharded gguf", "Cette IA est découpée en plusieurs fichiers : Ollama ne sait pas encore l'installer.", False),
     (r"access is denied|permission denied", "Windows refuse l'accès au dossier des IA. Un antivirus ou un autre programme bloque peut-être ce dossier.", False),
     (r"digest mismatch", "Le fichier reçu est abîmé : son empreinte ne correspond pas. Atlas doit le télécharger de nouveau.", True),
-    (r"unknown model architecture|unsupported.*architecture", "Le moteur installé ne connaît pas encore ce type d'IA. Mets Ollama à jour.", False),
+    (r"unknown model architecture|unsupported.*architecture", "Le moteur installé ne connaît pas encore ce type d'IA. Mets Ollama ou Atlas à jour.", False),
     (r"no such host|dial tcp|lookup |connection re|timed? ?out|timeout|deadline|tls|eof|max retries|network|unreachable|remote end closed|incompleteread|ne répond pas",
      "La connexion a coupé. Vérifie Internet.", True),
 )
@@ -102,6 +102,17 @@ class Installer:
     """Partie « installation » du moteur. ``Engine`` fournit path, lock, download, start, ready et generation_lock."""
 
     closing = False
+    llama = None        # v0.29.0 : second moteur (llama.cpp), branché par le serveur
+
+    @staticmethod
+    def is_llama(name):
+        from .llamacpp import is_llama
+        return is_llama(name)
+
+    def make_room(self, name):
+        """Une seule IA à la fois : le second moteur rend sa mémoire avant qu'Ollama ne charge la sienne."""
+        if self.llama is not None and not self.is_llama(name):
+            self.llama.stop()
 
     # ------------------------------------------------------------------ état
     def _show(self, active, text, **more):
@@ -172,34 +183,49 @@ class Installer:
             self._show(False, "Échec : " + explain(exc)[0][:650], name=self.pending().get("name", ""), can_resume=bool(self.pending()))
 
     def fetch(self, name):
-        """Télécharge une IA. Une coupure relance le téléchargement, qui reprend là où il en était."""
+        """Télécharge une IA avec Ollama."""
         from .ollama import OllamaError, request
+
+        def attempt(meter, show):
+            self.ensure()
+            with request("/api/pull", {"model": name, "stream": True}, timeout=180) as r:
+                for line in r:
+                    if self.stop_download.is_set():
+                        raise Cancelled
+                    if not line.strip():
+                        continue
+                    data = json.loads(line)
+                    if data.get("error"):
+                        raise OllamaError(str(data["error"]))
+                    status = str(data.get("status", ""))
+                    if data.get("total"):
+                        meter.add(data.get("digest", ""), int(data.get("completed", 0) or 0), int(data["total"]))
+                        show()
+                    elif status.startswith(("verifying", "writing")):
+                        show("Vérification du fichier…")
+                    if status == "success":
+                        return
+            raise OllamaError("La connexion au moteur a été fermée avant la fin (EOF).")
+        self.insist(name, attempt)
+
+    def insist(self, name, attempt):
+        """Répète ``attempt(meter, show)`` après une coupure : le téléchargement reprend là où il en était."""
+        from .ollama import OllamaError
         stop, tries, best = self.stop_download, 0, 0
         while True:
             meter = Meter()
+
+            def show(text=None):
+                nonlocal tries, best
+                if text:
+                    self.download = {**self.download, "text": text, "stage": "verification", "speed": 0, "eta": None}
+                    return
+                if meter.done > best:
+                    best, tries = meter.done, 0      # le téléchargement avance : les essais repartent de zéro
+                self._show(True, f"Téléchargement de {name}", name=name, stage="telechargement", can_cancel=True)
+                self.download = {**self.download, **meter.view()}
             try:
-                self.ensure()
-                with request("/api/pull", {"model": name, "stream": True}, timeout=180) as r:
-                    for line in r:
-                        if stop.is_set():
-                            raise Cancelled
-                        if not line.strip():
-                            continue
-                        data = json.loads(line)
-                        if data.get("error"):
-                            raise OllamaError(str(data["error"]))
-                        status = str(data.get("status", ""))
-                        if data.get("total"):
-                            meter.add(data.get("digest", ""), int(data.get("completed", 0) or 0), int(data["total"]))
-                            if meter.done > best:
-                                best, tries = meter.done, 0      # le téléchargement avance : les essais repartent de zéro
-                            self._show(True, f"Téléchargement de {name}", name=name, stage="telechargement", can_cancel=True)
-                            self.download = {**self.download, **meter.view()}
-                        elif status.startswith(("verifying", "writing")):
-                            self.download = {**self.download, "text": "Vérification du fichier…", "stage": "verification", "speed": 0, "eta": None}
-                        if status == "success":
-                            return
-                raise OllamaError("La connexion au moteur a été fermée avant la fin (EOF).")
+                return attempt(meter, show)
             except Cancelled:
                 raise
             except Exception as exc:
@@ -239,8 +265,12 @@ class Installer:
         with request("/api/tags", timeout=20) as r:
             return name in {m.get("name") for m in json.load(r).get("models", [])}
 
-    def update_model(self, name):
+    def update_model(self, job):
+        name = job["name"]
         """Mise à jour (v0.28.0) : l'ancienne version garde un second nom, donc ses fichiers, jusqu'à ce que la nouvelle ait répondu."""
+        if job.get("files"):
+            self.llama.fetch(job)
+            return name, f"{name} est à jour."
         self.ensure()
         if not self._exists(self.backup_name(name)):
             self._copy(name, self.backup_name(name))
@@ -248,6 +278,8 @@ class Installer:
         return name, f"{name} est à jour."
 
     def end_update(self, name, ok):
+        if self.is_llama(name):
+            return self.llama.end_update(name, ok)
         if not ok:
             self._copy(self.backup_name(name), name)
         self._drop(self.backup_name(name))
@@ -255,7 +287,12 @@ class Installer:
     def work(self, job):
         """Étapes d'une installation simple. Renvoie le nom à essayer. ``AtlasBrain`` ajoute les variantes Atlas."""
         before = {m["name"] for m in self.installed()}
-        self.fetch(job["name"])
+        if job.get("files"):
+            self._show(True, "Préparation du second moteur…", name=job["name"], stage="preparation", can_cancel=True)
+            self.llama.prepare(self.stop_download)
+            self.llama.fetch(job)
+        else:
+            self.fetch(job["name"])
         if job["name"] not in before:
             from .setup_auto import record_installed
             record_installed(self.path, "modeles", item=job["name"])      # la désinstallation saura qu'il vient d'Atlas
@@ -270,7 +307,7 @@ class Installer:
     def run_job(self, job):
         received, update = False, job.get("kind") == "maj"
         try:
-            name, text = self.update_model(job["name"]) if update else self.work(job)
+            name, text = self.update_model(job) if update else self.work(job)
             received = True
             if not update:
                 self._forget_pending()
@@ -289,7 +326,9 @@ class Installer:
             else:
                 self._show(False, f"Échec : {name} est téléchargée, mais elle ne répond pas. {test['detail']}", name=name, test=test)
         except Cancelled:
-            if update:
+            if job.get("files"):
+                self.llama.drop_partial(job)
+            elif update:
                 self._drop(self.backup_name(job["name"]))
             self._forget_pending()
             self._show(False, f"Téléchargement de {job['name']} annulé.", name=job["name"], cancelled=True)
@@ -318,8 +357,12 @@ class Installer:
                            "options": {"num_ctx": 2048, "num_predict": 64, "temperature": 0}}
                 if hushed:
                     payload["think"] = False
-                with request("/api/chat", payload, timeout=600) as r:
-                    data = json.load(r)
+                if self.is_llama(name):
+                    data = self.llama.answer(payload)
+                else:
+                    self.make_room(name)
+                    with request("/api/chat", payload, timeout=600) as r:
+                        data = json.load(r)
                 msg = data.get("message") or {}
                 answer = str(msg.get("content") or msg.get("thinking") or "").strip()
                 duration, count = int(data.get("eval_duration") or 0), int(data.get("eval_count") or 0)

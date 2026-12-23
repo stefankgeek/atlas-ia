@@ -194,6 +194,12 @@ def items(places):
             text += " Partage son fichier avec " + ", ".join(shares) + " : la place n'est libérée que si tous partent."
         out.append(_item("modele", m["name"], "Modèle " + m["name"] + (" (IA de vision)" if m["name"] in VISION else ""), md.human(m["bytes"]), ours, text=text))
 
+    from .llamacpp import LlamaCpp
+    second = LlamaCpp(places.data)
+    for name, m in second.models().items():
+        if m["mine"]:           # un fichier ajouté à la main appartient à la personne : il n'est jamais proposé
+            out.append(_item("modele", name, "Modèle " + name, md.human(sum(f["size"] for f in m["files"])), True, text="Téléchargé par Atlas dans " + m["folder"] + "."))
+
     docker = docker_view()
     for name, size in docker["images"].items():
         out.append(_item("image", name, "Image Docker " + name, size, name in known.get("images", [])))
@@ -329,8 +335,18 @@ def _name(p):
 def remove_models(names, places, log=print):
     """Supprime des modèles par le moteur Ollama. S'il ne démarre pas, efface leurs fiches et leurs fichiers devenus inutiles."""
     from .ollama import OllamaError, environment, executable, port_busy, request
+    from .llamacpp import LlamaCpp, is_llama
+    second, failed = LlamaCpp(places.data), []
+    for n in [n for n in names if is_llama(n)]:
+        try:
+            second.delete(n)
+            log("Supprimé : modèle " + n)
+        except (OSError, ValueError) as exc:
+            log(f"Modèle {n} : {exc}")
+            failed.append("Modèle " + n)
+    names = [n for n in names if not is_llama(n)]
     if not names:
-        return []
+        return failed
     exe, child, left = executable(), None, []
     if exe and not port_busy():
         try:
@@ -370,7 +386,7 @@ def remove_models(names, places, log=print):
             if re.fullmatch(r"sha256:[0-9a-f]{64}", d):
                 md.remove(Path(ollama_folder()) / "blobs" / d.replace(":", "-"))
     left = [m["name"] for m in ollama_models() if m["name"] in names]
-    return ["Modèle " + n for n in left]
+    return failed + ["Modèle " + n for n in left]
 
 
 def _wait(gone, seconds=180):

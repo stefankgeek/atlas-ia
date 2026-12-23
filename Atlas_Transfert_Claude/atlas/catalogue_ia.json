@@ -1,5 +1,5 @@
 {
- "version": 1,
+ "version": 2,
  "sources": [
   {"id": "unsloth", "label": "Unsloth", "kind": "hf", "value": "unsloth", "uncensored": false},
   {"id": "bartowski", "label": "Bartowski", "kind": "hf", "value": "bartowski", "uncensored": false},
@@ -20,6 +20,7 @@
   {"id": "hf.co/unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M", "label": "Qwen3.8 27B", "gb": 17.5, "rank": 13, "vision": true, "about": "Avancée, voit les images. Pour une carte de 24 Go.", "replaces": ["qwen2.5:32b", "qwen3:30b"]},
   {"id": "huihui_ai/qwen3.5-abliterated:9b", "label": "Qwen3.5 9B sans refus", "gb": 6.6, "rank": 8, "vision": true, "uncensored": true, "about": "Voit les images.", "replaces": ["huihui_ai/qwen3-abliterated:8b-v2-q4_K_M"]},
   {"id": "hf.co/huihui-ai/Huihui-Qwen3.8-27B-abliterated-GGUF:Huihui-Qwen3.8-27B-abliterated-GSQ-RCO-IQ3_S.gguf", "label": "Qwen3.8 27B sans refus, compacte", "gb": 12.7, "rank": 12, "vision": true, "uncensored": true, "about": "Avancée, voit les images. Compressée pour une carte de 16 Go.", "replaces": ["huihui_ai/qwen3-abliterated:14b-v2-q4_K_M"]},
-  {"id": "hf.co/huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF", "label": "Qwen4 35B sans refus", "gb": 26.6, "rank": 14, "moe": true, "uncensored": true, "engine": "llama.cpp", "about": "Découpée en plusieurs fichiers : Ollama ne sait pas l'installer.", "replaces": []}
+  {"id": "hf.co/unsloth/Qwen4-35B-A3B-GGUF:UD-IQ4_XS", "label": "Qwen4 35B", "gb": 32.9, "mem": 21.4, "rank": 14, "moe": true, "vision": true, "engine": "llama.cpp", "about": "La plus récente de Qwen, voit les images. Une table de 11,5 Go reste sur le disque : préfère un SSD.", "replaces": ["qwen3:30b"]},
+  {"id": "hf.co/huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF:UD-IQ4_XS", "label": "Qwen4 35B sans refus", "gb": 32.9, "mem": 21.4, "rank": 14, "moe": true, "vision": true, "uncensored": true, "engine": "llama.cpp", "about": "Voit les images. Une table de 11,5 Go reste sur le disque : préfère un SSD.", "replaces": []}
  ]
 }

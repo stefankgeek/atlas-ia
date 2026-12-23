@@ -497,6 +497,16 @@ v0.27.0-exp (installation fiable d'une IA), 23/12/2026 :
   reprise au démarrage, essai périmé après une mise à jour, mot de passe de proxy jamais affiché, routes HTTP.
 - NON vérifié : le PC Windows de l'auteur, sa carte AMD et une vraie coupure de sa connexion.
 
+v0.29.0-exp (second moteur llama.cpp), 23/12/2026 :
+- Exécuté pour de vrai sous Linux, sur processeur (4 cœurs, 15 Go de mémoire) : moteur b13638 installé par Atlas, puis Qwen4 35B (unsloth, UD-IQ1_S,
+  22,2 Go) téléchargée, vérifiée et essayée. Réponses en français, JSON, réflexion, appel d'outil et description d'une image corrects, entre 6 et 9 tokens par seconde. La table
+  de 11,5 Go est restée sur le disque.
+- Exécuté sur le vrai Hugging Face : versions, tailles, fichiers de vision et tables de Qwen4 35B, normale et sans refus.
+- tests/test_llamacpp.py (faux site et faux moteur) : coupure et reprise, fichier modifié refusé, morceau commun non retéléchargé, annulation, mise à
+  jour et retour à l'ancienne, suppression, fichier ajouté sans copie, disque débranché, réflexion, outils, une seule IA en mémoire.
+- NON vérifié : Windows, la carte AMD (Vulkan), la version UD-IQ4_XS proposée dans la sélection, et la vitesse sur le PC
+  de l'auteur. La version essayée ici, très compressée, n'est pas celle conseillée.
+
 v0.28.0-exp (catalogue ouvert et mises à jour des IA), 23/12/2026 :
 - Exécuté sur le vrai Hugging Face : recherche, versions, et taille annoncée comparée à la fiche publiée pour chaque IA Hugging Face de la sélection
   installable par Ollama.

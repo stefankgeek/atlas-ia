@@ -61,6 +61,8 @@ class State:
         from .originals import Originals
         self.hub = Hub(path,self.engine)   # v0.28.0 : catalogue ouvert et mises à jour des IA
         self.originals = Originals(path,self.engine,self.hub)
+        from .llamacpp import LlamaCpp
+        self.llama = LlamaCpp(path,self.engine)   # v0.29.0 : second moteur
         self.token = secrets.token_urlsafe(32)
         self.chat_lock = threading.Lock()
         from .artifacts import Artifacts
@@ -671,6 +673,10 @@ class Handler(BaseHTTPRequestHandler):
                 elif data.get("action")=="remove":hub.remove_source(str(data.get("id","")))
                 else:hub.show_source(str(data.get("id","")),data.get("on") is True)
                 self.json({"sources":hub.sources()})
+            elif path == "/api/llama/add":
+                self.json({"name":self.state.llama.add(data.get("path"))})
+            elif path == "/api/llama/forget":
+                self.state.llama.forget(str(data.get("name",""))); self.json({"ok":True})
             elif path == "/api/originals/config":
                 self.state.originals.configure(data.get("folder"),data.get("auto")); self.json(self.state.originals.view())
             elif path == "/api/originals/keep":

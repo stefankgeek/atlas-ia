@@ -59,6 +59,9 @@ def server(folder):
     engine.gpu_status = lambda: GPU
     engine.installed_ollama = lambda: MODELS
     engine.tests = lambda: {"qwen3:8b": {"ok": True, "detail": "", "speed": 38.5}, "qwen2.5-coder:7b": {"ok": True, "detail": "", "speed": 41.2}}
+    qwen4 = "llama.cpp/unsloth/Qwen4-35B-A3B-GGUF:UD-IQ4_XS"
+    state.llama.items = lambda: [{"name": qwen4, "size": 21.4e9, "disk": 32.9e9, "digest": "q", "atlas_llama": True}]
+    state.llama.paths = lambda name: ["D:\\IA\\unsloth\\Qwen4-35B-A3B-GGUF\\UD-IQ4_XS\\Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"]
     engine_report.report = lambda e: {"ok": True, "rows": [{"label": a, "status": s, "detail": d} for a, s, d in ENGINE]}
     state.installed._detail = lambda item: ("", ["completion"])
     state.installed._loaded = lambda: {"qwen3:8b": "100 % GPU"}
