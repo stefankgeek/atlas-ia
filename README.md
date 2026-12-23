@@ -155,7 +155,12 @@ Menus « Mes IA installées », « Catalogue IA locales » et « Diagnostics & m
 |---|---|
 | [Mes IA installées](docs/MANUEL.md#mes-ia) | La taille de chaque IA et celle qui est en mémoire. La disquette en installe une autre, l'essaie, puis la choisit dans le chat. « Tester » vérifie qu'une IA répond et mesure sa vitesse. |
 | [Supprimer une IA](docs/MANUEL.md#supprimer-ia) | La poubelle rouge libère la place sur le disque, après une question. |
-| [Catalogue](docs/MANUEL.md#catalogue) | Liste les IA qui tiennent dans ton PC et installe celle qu'Atlas conseille. |
+| [Catalogue](docs/MANUEL.md#catalogue) | Une sélection d'IA récentes, en vert, orange ou rouge selon ton PC. |
+| [La meilleure IA pour mon PC](docs/MANUEL.md#meilleure-ia) | Trois modes : Économique, Équilibré, Performance maximale. |
+| [Chercher une autre IA](docs/MANUEL.md#chercher-ia) | Cherche sur Hugging Face, montre les tailles et la version conseillée. |
+| [Ajouter une source](docs/MANUEL.md#sources-ia) | Un éditeur, un dépôt Hugging Face ou une IA d'Ollama. |
+| [Mettre à jour mes IA](docs/MANUEL.md#maj-ia) | Atlas signale les nouvelles versions et les IA plus récentes. Tu décides, et l'ancienne revient si la nouvelle échoue. |
+| [Fichiers d'origine](docs/MANUEL.md#fichiers-origine) | Range chaque IA sous son vrai nom, au format GGUF, dans ton dossier. |
 | [Moteur Ollama](docs/MANUEL.md#moteur-ollama) | Le programme qui fait tourner les IA. Atlas lance le sien, sur le port 11435, et le ferme avec lui. |
 | [Matériel détecté](docs/MANUEL.md#materiel-detecte) | Mémoire, processeur et carte graphique lus sur ton PC. |
 | [Carte graphique](docs/MANUEL.md#carte-graphique) | Choisit la carte à utiliser, ou le processeur seul. |
@@ -453,6 +458,7 @@ Le [fichier `.env`](docs/MANUEL.md#jeton-github) garde tes clés et quelques ré
 | Bac à sable Docker | Essayé avec de vrais conteneurs sous Linux, pas avec Docker Desktop sous Windows |
 | Jauges CPU, GPU, RAM et VRAM | Comparées aux compteurs de Windows sur un vrai PC avec une carte AMD |
 | Labo sécurité | Testé sur des ports et des sites simulés ; aucun vrai réseau ni vrai site |
+| Catalogue et mises à jour des IA | Essayés avec les vrais serveurs d'Ollama et de Hugging Face sous Linux ; pas sur un PC Windows avec carte AMD |
 | Installation d'une IA | Coupure, reprise, annulation et essai exécutés avec un vrai moteur sous Linux ; pas sur un PC Windows avec carte AMD |
 | « Tout installer » | Simulé sur un Windows neuf ; vrais téléchargements non vérifiés |
 | IA en ligne | Hébergeurs simulés ; aucune vraie réponse vérifiée |

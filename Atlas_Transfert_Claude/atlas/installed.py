@@ -10,7 +10,7 @@ import time
 from .gpu import placement
 from .model_catalog import disk_free, local_rows, ollama_folder
 from .ollama import OllamaError, request
-from .resources import CATALOG
+from .resources import CATALOG, EXTRA
 from .setup_auto import forget_installed
 from .brain_config import BRAINS
 from .uncensored import MODELS as UNCENSORED, is_uncensored
@@ -47,9 +47,11 @@ class Installed:
     def _label(self, name):
         if name in CATALOG:
             return CATALOG[name]["label"]
+        if name in EXTRA:
+            return ("Sans refus • " if is_uncensored(name) else "") + EXTRA[name]["label"]
         if is_uncensored(name):
             return "Sans refus • " + UNCENSORED[name]["label"] if name in UNCENSORED else "Sans refus"
-        return "Modèle Atlas" if name in BASES else "Ajoutée hors du catalogue"
+        return "Modèle Atlas" if name in BASES else "Hugging Face" if name.startswith("hf.co/") else "Ajoutée hors du catalogue"
 
     def _uses(self, name):
         """Réglages qui citent cette IA : ils reviendront au choix habituel."""
@@ -70,7 +72,7 @@ class Installed:
                 return details[a][0] == details[b][0]
             return BASES.get(a) == b or BASES.get(b) == a
         rows = [{"name": n, "label": self._label(n), "gb": round(float(m.get("size", 0) or 0) / 1e9, 1), "loaded": loaded.get(n, ""),
-                 "uncensored": is_uncensored(n), "chat": "embedding" not in details[n][1], "uses": self._uses(n), "test": tests.get(n),
+                 "uncensored": is_uncensored(n), "chat": "embedding" not in details[n][1], "uses": self._uses(n), "test": tests.get(n), "original": self.state.originals.files(n),
                  "shares": [o for o in details if o != n and same(n, o)]} for m in items for n in [m["name"]]]
         return sorted(rows, key=lambda r: (-r["gb"], r["name"]))
 
@@ -125,11 +127,11 @@ class Installed:
             with self.engine.lock:              # aucun téléchargement ne peut commencer pendant la suppression
                 if self.engine.download["active"]:
                     raise ValueError("Un téléchargement est en cours : attends la fin avant de supprimer une IA.")
-                return self._delete(str(data.get("name", "")), data.get("also") or [])
+                return self._delete(str(data.get("name", "")), data.get("also") or [], data.get("original") is True)
         finally:
             self.state.chat_lock.release()
 
-    def _delete(self, name, also):
+    def _delete(self, name, also, original=False):
         rows = {r["name"]: r for r in self.rows()}
         if name not in rows:
             raise ValueError("Cette IA n'est plus installée, ou le moteur local est arrêté.")
@@ -146,10 +148,13 @@ class Installed:
                 raise OllamaError((f"{', '.join(done)} : supprimé. " if done else "") + f"{n} n'a pas pu être supprimé. {exc}") from exc
             done.append(n)
             forget_installed(self.state.path, "modeles", n)
+            self.state.originals.forget(n, delete=original)
             self.details = {k: v for k, v in self.details.items() if k[0] != n}
             self.engine.arch_cache.pop(n, None)
             self.engine.__dict__.get("_caps", {}).pop(n, None)
         left = {m["name"] for m in self.engine.installed_ollama()} & set(names)
         if left:
             raise OllamaError(f"Le moteur indique encore : {', '.join(sorted(left))}. Redémarre-le dans « Diagnostics & modèles », puis réessaie.")
-        return {"deleted": names, "freed_gb": 0 if set(rows[name]["shares"]) - set(names) else rows[name]["gb"]}
+        # Un fichier d'origine gardé sur le même disque est le même fichier : il occupe toujours la place.
+        kept = not original and any(f["linked"] for n in names for f in rows[n]["original"])
+        return {"deleted": names, "freed_gb": 0 if kept or set(rows[name]["shares"]) - set(names) else rows[name]["gb"]}

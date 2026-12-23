@@ -144,13 +144,17 @@ class AtlasBrain(Engine):
                         ext=next((x for x in rows if x.get("atlas_external")),None)
                         if ext:return ext["name"],4096,1024,{"fit":True,"ctx":4096,"predict":1024,"budget_gb":0,"external":True}
                         raise OllamaError("Aucun modèle Atlas d'architecture vérifiée.")
-                    model,prof=select_installed(ollama or rows,hw)
+                    model,prof=select_installed(ollama or rows,hw,self._eco_limit(hw))
         else:
             row=next((x for x in rows if x["name"]==requested),None)
             if not row:raise OllamaError("Modèle absent ou non local.")
             model=requested;prof=model_profile(hw,row.get("size",0)/1e9)
+        if self.hub is not None and self.hub.mode=="eco":prof={**prof,"ctx":min(prof["ctx"],4096)}
         actual_ctx=ctx or prof["ctx"];actual_pred=min(predict or prof["predict"],max(512,actual_ctx//2))
         return model,actual_ctx,actual_pred,prof
+    def _eco_limit(self,hw):
+        from .hub import room
+        return room(hw,"eco") if self.hub is not None and self.hub.mode=="eco" else 0
     def verify_alias(self,name,key):
         if name in self.arch_cache and time.monotonic()-self.arch_cache[name][1]<120:return self.arch_cache[name][0]
         try:

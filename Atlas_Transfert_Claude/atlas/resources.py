@@ -33,6 +33,8 @@ CATALOG = {
     "qwen2.5vl:7b": {"label":"Vision • dense 7B (images)","size":"6 Go","gb":6,"rank":2,"moe":False,"vision":True},
 }
 
+EXTRA = {}      # v0.28.0 : IA du catalogue ouvert, remplies par ``hub``
+
 
 def memory_info():
     total=available=0.0
@@ -80,7 +82,8 @@ def recommend(hw):
     return max(choices)[2] if choices else "qwen2.5:3b"
 
 
-def select_installed(items,hw):
+def select_installed(items,hw,limit=0):
+    """``limit`` (Go) : le mode Économique préfère une IA plus petite, s'il y en a une."""
     # v0.22.0 : un modèle « Non censuré » ne répond que dans le chat, quand l'option est active.
     from .uncensored import is_uncensored
     items=[x for x in items if not is_uncensored(x.get("name"))]
@@ -91,12 +94,13 @@ def select_installed(items,hw):
     rows=[]
     for item in items:
         name=item.get("name","")
-        info=CATALOG.get(name,{})
+        info=CATALOG.get(name) or EXTRA.get(name,{})
         size=float(item.get("size",0) or 0)/1e9 or info.get("gb",0)
         prof=model_profile(hw,size)
         rank=info.get("rank",min(8,max(1,size/2))) 
         rows.append((name,prof,size,rank))
     fits=[r for r in rows if r[1]["fit"]]
+    fits=[r for r in fits if limit and r[2]<=limit] or fits
     # If none fits, report the smallest candidate; user may see explicit warning.
     winner=max(fits,key=lambda r:(r[3],-r[2])) if fits else min(rows,key=lambda r:r[2] if r[2]>0 else 1e9)
     return winner[0],winner[1]

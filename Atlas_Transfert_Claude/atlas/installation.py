@@ -6,6 +6,7 @@ connexion coupe, il reprend là où il en était. Ollama contrôle lui-même l'e
 Au démarrage, Ollama efface les téléchargements incomplets, sauf avec OLLAMA_NOPRUNE. Atlas pose donc cette variable tant qu'un
 téléchargement attend d'être repris (voir ``ollama.environment``).
 """
+import hashlib
 import json
 import re
 import threading
@@ -215,6 +216,42 @@ class Installer:
                 if self.closing:
                     raise
 
+    def _copy(self, source, target):
+        from .ollama import request
+        with request("/api/copy", {"source": source, "destination": target}, timeout=60):
+            pass
+
+    def _drop(self, name):
+        from .ollama import request
+        try:
+            with request("/api/delete", {"model": name, "name": name}, timeout=60, method="DELETE"):
+                pass
+        except Exception:
+            pass                            # une copie oubliée ne prend pas de place : elle partage les mêmes fichiers
+
+    @staticmethod
+    def backup_name(name):
+        from .ollama import BACKUP
+        return BACKUP + hashlib.sha256(name.encode()).hexdigest()[:16]
+
+    def _exists(self, name):
+        from .ollama import request
+        with request("/api/tags", timeout=20) as r:
+            return name in {m.get("name") for m in json.load(r).get("models", [])}
+
+    def update_model(self, name):
+        """Mise à jour (v0.28.0) : l'ancienne version garde un second nom, donc ses fichiers, jusqu'à ce que la nouvelle ait répondu."""
+        self.ensure()
+        if not self._exists(self.backup_name(name)):
+            self._copy(name, self.backup_name(name))
+        self.fetch(name)
+        return name, f"{name} est à jour."
+
+    def end_update(self, name, ok):
+        if not ok:
+            self._copy(self.backup_name(name), name)
+        self._drop(self.backup_name(name))
+
     def work(self, job):
         """Étapes d'une installation simple. Renvoie le nom à essayer. ``AtlasBrain`` ajoute les variantes Atlas."""
         before = {m["name"] for m in self.installed()}
@@ -231,19 +268,29 @@ class Installer:
             return []
 
     def run_job(self, job):
-        received = False
+        received, update = False, job.get("kind") == "maj"
         try:
-            name, text = self.work(job)
+            name, text = self.update_model(job["name"]) if update else self.work(job)
             received = True
-            self._forget_pending()
+            if not update:
+                self._forget_pending()
             self._show(True, f"Essai de {name} : Atlas lui pose une question…", name=name, stage="essai", progress=100)
             test = self.probe(name)
+            if update:
+                self.end_update(name, test["ok"])
+                self._forget_pending()
             if test["ok"]:
+                if self.originals is not None:
+                    self.originals.after_install(name)
                 speed = f" ({str(test['speed']).replace('.', ',')} tokens par seconde)" if test.get("speed") else ""
                 self._show(False, f"{text} Essai réussi{speed}.", name=name, progress=100, test=test)
+            elif update:
+                self._show(False, f"Échec : la nouvelle version de {name} ne répond pas. Atlas a remis l'ancienne. {test['detail']}", name=name, test=test)
             else:
                 self._show(False, f"Échec : {name} est téléchargée, mais elle ne répond pas. {test['detail']}", name=name, test=test)
         except Cancelled:
+            if update:
+                self._drop(self.backup_name(job["name"]))
             self._forget_pending()
             self._show(False, f"Téléchargement de {job['name']} annulé.", name=job["name"], cancelled=True)
         except Exception as exc:
@@ -266,15 +313,18 @@ class Installer:
                 with request("/api/embed", {"model": name, "input": "bonjour"}, timeout=300) as r:
                     test["ok"] = bool((json.load(r).get("embeddings") or [[]])[0])
             else:
+                hushed = "thinking" in caps
                 payload = {"model": name, "messages": [{"role": "user", "content": QUESTION}], "stream": False,
                            "options": {"num_ctx": 2048, "num_predict": 64, "temperature": 0}}
-                if "thinking" in caps:
+                if hushed:
                     payload["think"] = False
                 with request("/api/chat", payload, timeout=600) as r:
                     data = json.load(r)
                 msg = data.get("message") or {}
                 answer = str(msg.get("content") or msg.get("thinking") or "").strip()
                 duration, count = int(data.get("eval_duration") or 0), int(data.get("eval_count") or 0)
+                # Un mot était demandé : si la réponse remplit toute la place, l'IA réfléchit à voix haute malgré « think: false ».
+                test["loud"] = hushed and data.get("done_reason") == "length"
                 test.update(ok=bool(answer), answer=answer[:120], speed=round(count * 1e9 / duration, 1) if duration and count > 1 else None)
             if not test["ok"]:
                 test["detail"] = "Sa réponse est vide."
@@ -287,6 +337,10 @@ class Installer:
         except OSError:
             pass
         return test
+
+    def loud(self, name):
+        """Vrai si cette IA écrit sa réflexion dans la réponse quand on lui demande de ne pas réfléchir : mieux vaut alors la laisser faire."""
+        return bool(read(self.path, TESTS).get(name, {}).get("loud"))
 
     def _digest(self, name):
         return next((str(m.get("digest", "")) for m in self.installed() if m["name"] == name), "")

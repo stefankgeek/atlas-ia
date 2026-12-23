@@ -496,3 +496,14 @@ v0.27.0-exp (installation fiable d'une IA), 23/12/2026 :
 - tests/test_installation.py : débit et temps restant, messages en français, IA muette ou trop lourde refusée, coupures, disque plein, annulation,
   reprise au démarrage, essai périmé après une mise à jour, mot de passe de proxy jamais affiché, routes HTTP.
 - NON vérifié : le PC Windows de l'auteur, sa carte AMD et une vraie coupure de sa connexion.
+
+v0.28.0-exp (catalogue ouvert et mises à jour des IA), 23/12/2026 :
+- Exécuté sur le vrai Hugging Face : recherche, versions, et taille annoncée comparée à la fiche publiée pour chaque IA Hugging Face de la sélection
+  installable par Ollama.
+- Exécuté avec le vrai moteur Ollama 0.40.25 (Linux, processeur) et Qwen3 0.6B, servi par un serveur local : mise à jour, retour à l'ancienne version
+  après un essai raté exprès, fichier d'origine sans place en plus sur le même disque, copie vérifiée sur un autre disque. Qwen3.5 4B : installée et réponse.
+- tests/test_hub.py : noms et liens refusés, modes, couleurs, versions, sources, disque plein, comparaison des versions, fiches d'Ollama, routes.
+- Exécuté sur le vrai registre d'Ollama : les 27 IA d'Ollama connues d'Atlas existent, à la taille annoncée. Qwen3 0.6B installée, contrôlée « à jour »,
+  puis mise à jour après une différence simulée.
+- NON vérifié : les réponses des autres IA de la sélection (seules leur existence et leur taille le sont), les vitesses, le PC Windows de l'auteur et
+  sa carte AMD.

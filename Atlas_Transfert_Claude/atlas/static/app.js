@@ -906,6 +906,12 @@ const INFOS={
   // v0.22.0 : page « Mes IA installées ».
   iainstallees:"Chaque IA garde sa place sur le disque, même quand elle ne sert pas. Une seule remplit en général la mémoire à la fois : celle qui répond. En garder plusieurs ne ralentit donc pas ton PC. La poubelle rouge supprime une IA, après une question. Tu pourras toujours la télécharger de nouveau. « Tester » pose une petite question à l'IA et mesure sa vitesse.",
   moteuria:"Le moteur est le programme qui fait tourner les IA sur ton PC. Atlas le contrôle ici pour de vrai : il lui parle, vérifie son dossier, la connexion à Internet et ses dernières erreurs. « Réparer automatiquement » installe ce qui manque, relance le moteur s'il ne répond plus et reprend un téléchargement interrompu. Tes IA et tes conversations ne sont pas touchées.",
+  // v0.28.0 : catalogue ouvert, mises à jour et fichiers d'origine.
+  meilleureia:"Atlas regarde ta carte graphique et ta mémoire, puis choisit une seule IA dans sa sélection. Économique : petite IA, mémoire vite libérée. Équilibré : bonne IA, en laissant de la place à tes programmes. Performance maximale : la plus grande qui tient sur ta carte. Le mode change aussi la mémoire qu'Atlas utilise pendant ses réponses.",
+  selectionia:"Une courte liste d'IA choisies pour Atlas. Elle est relue sur Internet : une nouvelle IA peut y arriver sans mettre Atlas à jour. Point vert : elle tient sur ta carte graphique. Orange : elle marche, mais lentement. Rouge : impossible sur ce PC.",
+  chercheria:"Hugging Face est le site où les éditeurs publient leurs IA. « Versions » montre plusieurs tailles de la même IA : plus elle est compressée, plus elle est légère, et plus elle se trompe. Atlas t'indique celle qui convient. Il ne télécharge que des poids, jamais un programme.",
+  majia:"Atlas compare tes IA à celles publiées par leur éditeur. Il signale une nouvelle version, ou une IA plus récente de sa sélection. Rien ne s'installe sans ton clic. Pendant une mise à jour, l'ancienne version est gardée, et Atlas la remet si la nouvelle ne répond pas.",
+  originaux:"Ollama garde les IA sous des noms illisibles. Atlas peut aussi les ranger sous leur vrai nom, au format GGUF publié par l'éditeur. Sur le même disque, c'est le même fichier avec un second nom : aucune place en plus. Sur un autre disque, c'est une copie vérifiée. Ne modifie pas ces fichiers : Atlas s'en sert.",
   iainstaller:"La disquette télécharge l'IA, puis lui pose une vraie question. Si elle répond, Atlas la choisit pour le chat. Tu peux annuler à tout moment. Si Atlas se ferme ou si la connexion coupe, le téléchargement reprend là où il en était. Seules les IA qui tiennent dans ta mémoire et sur ton disque sont affichées. Les autres IA installées restent en place.",
   // v0.13.0 : page « Direction d'Atlas ».
   direction:"C'est ici que tu diriges ton IA. Atlas relit ce texte avant chaque réponse de l'IA locale, dans le Studio et quand il crée une compétence. Il s'en sert aussi comme exemples si tu lances un entraînement. Un petit modèle peut parfois oublier une règle.",
@@ -1221,11 +1227,11 @@ function uncensoredView(s){
     else return levelSet(wanted);
   }
   if(uncensored.on&&!state.busy&&s.connected&&!u.model){showNotice("Retour au niveau « Normal » : aucun modèle sans refus installé ne convient à ce PC. Choisis de nouveau « Non censuré » pour installer la bonne taille.");return levelSet("normal")}
-  const better=uncensored.on&&u.model&&u.model.name!==u.recommended.name&&!uncensored.waiting,shown=uncensored.waiting||uncensored.level;
+  const better=uncensored.on&&u.model&&!u.model.chosen&&u.model.name!==u.recommended.name&&!uncensored.waiting,shown=uncensored.waiting||uncensored.level;
   $("uncensored-bar").classList.toggle("hidden",!uncensored.on&&!uncensored.waiting);$("uncensored-bar").classList.toggle("extreme",shown==="extreme");
   $("uncensored-name").textContent=LEVEL_NAMES[shown];
   $("uncensored-text").textContent=uncensored.waiting?"Téléchargement : "+downloadLine(s.download)+". "+(uncensored.on?"La nouvelle taille servira dès la fin.":"Ce niveau s'activera à la fin. En attendant, le modèle habituel répond."):
-    u.model?"Qwen3 "+u.model.label+" répond sans refus"+(uncensored.level==="extreme"?" et sans avertissement":"")+", sur ce PC. Vérifie ce qui est important.":"";
+    u.model?(u.model.chosen?u.model.name:"Qwen3 "+u.model.label)+" répond sans refus"+(uncensored.level==="extreme"?" et sans avertissement":"")+", sur ce PC. Vérifie ce qui est important.":"";
   $("uncensored-install").classList.toggle("hidden",!better);$("uncensored-install").disabled=s.download.active||!!state.busy;
   if(better)$("uncensored-install").textContent="Ce PC peut mieux : installer "+sizeText(u.recommended);
 }
@@ -1688,6 +1694,127 @@ function downloadActions(id,d){
   box.replaceChildren(...(b?[b]:[]));
 }
 
+// --- Catalogue ouvert, mises à jour des IA et fichiers d'origine (v0.28.0) ---
+const hub={data:null,open:"",stamp:"",versions:{}};
+const COLORS={ok:"Convient",attention:"Lente",erreur:"Impossible"};
+function fitLine(r){const p=el("small","");p.append(el("span","fit-dot "+r.state),document.createTextNode(COLORS[r.state]+" · "+(r.installed||r.disk_ok!==false?r.why:"Pas assez de place sur le disque.")));return p}
+async function hubInstall(name,gb,free,label=name){
+  if(!confirm("Télécharger "+label+" ? "+goText(gb)+". Atlas vérifie ensuite qu'elle répond"+(free?". Elle est sans refus : elle ne servira qu'aux niveaux « Non censuré » et « Extrême ».":", puis l'utilise dans le chat.")))return;
+  try{
+    const r=await api("/api/hub/install",{name,confirm:true,free});
+    if(r.installed)showNotice(label+" est déjà installée.");
+    else if(free)showNotice("Quand elle sera prête, appuie sur « Utiliser » dans « Mes IA installées ».");
+    else{wantedModel.name=name;wantedModel.since=Date.now()}
+    await Promise.all([reloadHub(),refreshAfterDownload()]);$("catalogue-progress").scrollIntoView({block:"center"});
+  }catch(e){dialogError(e)}
+}
+async function useFree(name){
+  await api("/api/hub/free",{name});await refreshStatus();
+  if(!uncensored.on){$("freedom").value="libre";$("freedom").dispatchEvent(new Event("change"))}
+}
+function hubRow(m,busy){
+  const row=el("div","note-item installed-row"),text=el("div"),tags=el("div","installed-tags");
+  text.append(el("strong","",m.label),el("small","",m.about+" "+goText(m.gb)),fitLine(m));
+  if(m.vision)tags.append(el("span","pill","Voit les images"));if(m.uncensored)tags.append(el("span","pill off","Sans refus"));
+  if(m.installed)tags.append(el("span","pill tested","Installée"));if(tags.childElementCount)text.append(tags);
+  const b=iconButton("save","Installer",()=>hubInstall(m.id,m.gb,m.uncensored,m.label),"install-button");b.title="Installer "+m.label;b.setAttribute("aria-label",b.title);
+  b.disabled=busy||m.blocked||m.state==="erreur"||!m.disk_ok;row.append(text);if(!m.installed)row.append(b);return row;
+}
+async function reloadHub(){
+  if(!$("catalogue-dialog").open)return;
+  try{
+    const d=await api("/api/hub"),busy=d.download.active;hub.data=d;
+    const stamp=JSON.stringify([d.mode,d.modes,d.models,d.sources,busy]);if(stamp===hub.stamp)return;hub.stamp=stamp;
+    const mode=$("hub-mode");mode.replaceChildren(...d.modes.map(m=>new Option(m.label,m.id)));mode.value=d.mode;
+    const now=d.modes.find(m=>m.id===d.mode);$("hub-mode-about").textContent=now.about;
+    $("hub-best-row").replaceChildren(now.best?hubRow(now.best,busy):el("p","hint","Aucune IA de la sélection ne tient sur ce PC dans ce mode. Essaie un autre mode, ou regarde les modèles classiques plus bas."));
+    $("hub-selection").replaceChildren(...d.models.map(m=>hubRow(m,busy)));
+    const source=$("hub-source"),old=source.value;
+    source.replaceChildren(new Option("Toutes mes sources",""),...d.sources.filter(s=>s.on).map(s=>new Option(s.label,s.id)),new Option("Tout Hugging Face","*"));
+    source.value=[...source.options].some(o=>o.value===old)?old:"";
+    $("hub-sources").replaceChildren(...d.sources.map(s=>{
+      const row=el("div","hub-source"),l=el("label","memory-toggle"),c=el("input");c.type="checkbox";c.checked=s.on;c.title="Montrer ou cacher "+s.label;
+      c.addEventListener("change",()=>hubSource({action:"show",id:s.id,on:c.checked}));l.append(c,document.createTextNode(" "+s.label+(s.uncensored&&!/refus/.test(s.label)?" (sans refus)":"")));row.append(l);
+      if(s.mine)row.append(button("Retirer",()=>hubSource({action:"remove",id:s.id}),"link-inline"));return row}));
+    for(const b of document.querySelectorAll("#hub-results .install-button"))b.disabled=busy||b.dataset.no==="1";
+  }catch(e){$("hub-mode-about").textContent=e.message}
+}
+async function hubSource(body){try{await api("/api/hub/source",body);await reloadHub();return true}catch(e){dialogError(e);hub.stamp="";await reloadHub();return false}}
+$("hub-mode").addEventListener("change",async()=>{try{await api("/api/hub/mode",{mode:$("hub-mode").value});await reloadHub();refreshStatus()}catch(e){dialogError(e)}});
+$("hub-add-go").addEventListener("click",async()=>{
+  const b=$("hub-add-go");b.disabled=true;b.textContent="Vérification…";
+  if(await hubSource({action:"add",value:$("hub-add").value,free:$("hub-add-free").checked})){$("hub-add").value="";$("hub-add-free").checked=false}
+  b.disabled=false;b.textContent="Ajouter";
+});
+$("hub-search").addEventListener("submit",async e=>{
+  e.preventDefault();$("hub-message").textContent="Recherche…";$("hub-results").replaceChildren();
+  try{
+    const r=await api("/api/hub/search?"+new URLSearchParams({q:$("hub-query").value,source:$("hub-source").value,sort:$("hub-sort").value}));
+    $("hub-message").textContent=(r.rows.length?r.rows.length+" résultat"+(r.rows.length>1?"s":"")+". « Versions » montre les tailles et ce qui convient à ton PC.":"Aucun résultat.")+(r.errors.length?" Une source n'a pas répondu : "+r.errors[0]:"");
+    $("hub-results").replaceChildren(...r.rows.map(hubResult));
+  }catch(x){$("hub-message").textContent=x.message}
+});
+function hubResult(r){
+  const row=el("div","note-item installed-row"),text=el("div"),tags=el("div","installed-tags");
+  text.append(el("strong","",r.id),el("small","",r.kind==="ollama"?"Ollama":[r.params_b?r.params_b.toLocaleString("fr-FR")+" milliards de paramètres":"",r.downloads.toLocaleString("fr-FR")+" téléchargements","modifiée le "+new Date(r.date).toLocaleDateString("fr-FR")].filter(Boolean).join(" · ")));
+  if(r.uncensored){tags.append(el("span","pill off","Sans refus"));text.append(tags)}
+  row.append(text);
+  if(r.kind==="ollama"){const b=iconButton("save","Installer",()=>hubInstallOllama(r),"install-button");row.append(b);return row}
+  const b=button("Versions",async()=>{
+    const old=row.querySelector(".hub-versions");if(old){old.remove();return}
+    b.disabled=true;b.textContent="Lecture…";
+    try{row.append(hubVersions(await api("/api/hub/repo?id="+encodeURIComponent(r.id))))}catch(x){dialogError(x)}
+    b.disabled=false;b.textContent="Versions";
+  });b.title="Voir les tailles de "+r.id;row.append(b);return row;
+}
+async function hubInstallOllama(r){
+  if(!confirm("Installer "+r.id+" depuis Ollama ? Atlas lit d'abord sa taille et refuse si elle ne tient pas sur ce PC."))return;
+  try{await api("/api/hub/install",{name:r.id,confirm:true,free:r.uncensored});if(!r.uncensored){wantedModel.name=r.id;wantedModel.since=Date.now()}await Promise.all([reloadHub(),refreshAfterDownload()])}catch(e){dialogError(e)}
+}
+function hubVersions(d){
+  const box=el("div","hub-versions"),head=el("small","","Licence : "+d.license+(d.vision?" · voit les images":"")+(d.gated?" · demande un compte Hugging Face":"")+" · "),link=el("a","","page de l'éditeur");
+  link.href=d.url;link.target="_blank";link.rel="noopener";head.append(link);box.append(head);
+  // Les versions trop compressées ou impossibles restent consultables, mais repliées.
+  const good=d.variants.filter(v=>v.state!=="erreur"&&!v.weak),rest=d.variants.filter(v=>!good.includes(v));
+  const line=v=>{
+    const row=el("div","hub-version"),t=el("div");t.append(el("strong","",(v.quant||v.file)+" · "+goText(v.gb)+(v.best?" · conseillée":"")),fitLine(v));
+    if(v.weak&&!v.blocked)t.append(el("small","","Très compressée : réponses souvent mauvaises."));row.append(t);
+    if(v.installed)row.append(el("span","pill tested","Installée"));
+    else{const b=iconButton("save","Installer",()=>hubInstall(v.name,v.gb,d.uncensored),"install-button"),no=v.state==="erreur"||!v.disk_ok||d.gated;b.dataset.no=no?"1":"";b.disabled=no||hub.data?.download.active;b.title="Installer "+v.file;b.setAttribute("aria-label",b.title);row.append(b)}
+    return row};
+  box.append(...good.sort((a,b)=>b.best-a.best||b.gb-a.gb).map(line));
+  if(!d.variants.length)box.append(el("p","hint","Aucun fichier installable dans ce dépôt."));
+  if(rest.length){const more=el("details"),s=el("summary","",rest.length+" autre"+(rest.length>1?"s":"")+" version"+(rest.length>1?"s":"")+" déconseillée"+(rest.length>1?"s":""));more.append(s,...rest.map(line));box.append(more)}
+  return box;
+}
+function drawUpdates(u){
+  const count=u.rows.length+u.proposals.length,badge=$("hub-count");badge.textContent=count;badge.classList.toggle("hidden",!count);
+  if(!$("installed-dialog").open)return;
+  $("hub-daily").checked=u.daily;$("hub-check").disabled=u.checking;$("hub-check").textContent=u.checking?"Recherche…":"Chercher maintenant";
+  $("hub-updates-text").textContent=u.error||(u.at?"Dernier contrôle : "+new Date(u.at*1000).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})+". ":"Pas encore de contrôle. ")+(count?"Atlas propose, tu décides.":u.at?"Rien de nouveau.":"")+(u.failed.length?" Non vérifiées : "+u.failed.map(f=>f.name).join(", ")+".":"");
+  const busy=!!state.status?.download.active,stamp=JSON.stringify([u.rows,u.proposals,busy]),list=$("hub-updates-list");if(list.dataset.stamp===stamp)return;list.dataset.stamp=stamp;
+  const make=(title,detail,label,go,key)=>{const row=el("div","note-item installed-row"),t=el("div"),b=button(label,go);t.append(el("strong","",title),el("small","",detail));b.disabled=busy;
+    row.append(t,b,button("Ignorer",async()=>{try{drawUpdates(await api("/api/hub/ignore",{key}))}catch(e){dialogError(e)}}));return row};
+  list.replaceChildren(...u.rows.map(r=>make(r.name,r.kind==="version"?"Nouvelle version publiée · "+goText(r.gb)+" à télécharger. L'ancienne est gardée jusqu'à la fin de l'essai.":"Réglages corrigés par l'éditeur. Les poids ne changent pas.","Mettre à jour",()=>hubUpdate(r),r.key)),
+    ...u.proposals.map(p=>make(p.label,"Plus récente que "+p.old.join(", ")+". "+p.about+" "+goText(p.gb)+". Ton IA actuelle reste installée.","Installer",()=>hubInstall(p.id,p.gb,p.uncensored,p.label),p.key)));
+}
+async function hubUpdate(r){
+  if(!confirm("Mettre à jour "+r.name+" ? "+(r.kind==="version"?goText(r.gb)+" à télécharger. ":"")+"Si la nouvelle version ne répond pas, Atlas remet l'ancienne."))return;
+  try{await api("/api/hub/update",{name:r.name,confirm:true});await refreshAfterDownload()}catch(e){dialogError(e)}
+}
+async function reloadUpdates(){try{drawUpdates(await api("/api/hub/updates"))}catch(e){}}
+$("hub-check").addEventListener("click",async()=>{try{await api("/api/hub/check",{});await reloadUpdates()}catch(e){dialogError(e)}});
+$("hub-daily").addEventListener("change",()=>api("/api/hub/daily",{on:$("hub-daily").checked}).catch(dialogError));
+async function reloadOriginals(fill){
+  if(!$("installed-dialog").open)return;
+  try{const o=await api("/api/originals");if(fill){$("originals-folder").value=o.folder;$("originals-auto").checked=o.auto}
+    $("originals-text").textContent=o.job.active?o.job.text+(o.job.progress?" "+o.job.progress+" %":""):o.job.text;hub.storing=o.job.active}catch(e){}
+}
+$("originals-save").addEventListener("click",async()=>{try{await api("/api/originals/config",{folder:$("originals-folder").value,auto:$("originals-auto").checked});await reloadOriginals(true);$("originals-text").textContent="Enregistré."}catch(e){dialogError(e)}});
+async function keepOriginal(name){try{await api("/api/originals/keep",{name});await reloadOriginals();$("originals-text").scrollIntoView({block:"center"});setTimeout(reloadInstalled,1500)}catch(e){dialogError(e)}}
+setInterval(()=>{if($("installed-dialog").open){reloadUpdates();reloadOriginals()}},3000);
+reloadUpdates();setInterval(reloadUpdates,300000);
+
 // --- Mes IA installées (v0.22.0) ---
 const wantedModel={name:"",since:0};   // IA choisie avec la disquette : le chat la prend dès qu'elle est prête
 let testingModel="";                   // IA à laquelle Atlas pose une question en ce moment
@@ -1729,13 +1856,16 @@ async function reloadInstalled(){
       if(m.loaded)tags.append(el("span","pill loaded","En mémoire · "+m.loaded.split(" (")[0]));
       if(m.test)tags.append(el("span","pill "+(m.test.ok?"tested":"warn"),m.test.ok?"Essai réussi"+(m.test.speed?" · "+m.test.speed.toLocaleString("fr-FR")+" tokens/s":""):"Ne répond pas"));
       if(m.test&&!m.test.ok&&m.test.detail)text.append(el("small","",m.test.detail));
+      if(m.original.length)text.append(el("small","","Fichier d'origine : "+m.original[0].path));
       if(m.shares.length)text.append(el("small","","Même fichier que "+m.shares.join(", ")+" : la place n'est comptée qu'une fois."));
       if(tags.childElementCount)text.append(tags);
       row.append(text);
-      if(m.uncensored)row.append(button("Utiliser",()=>{$("installed-dialog").close();if(!uncensored.on){$("freedom").value="libre";$("freedom").dispatchEvent(new Event("change"))}}));
+      if(m.uncensored)row.append(button("Utiliser",()=>{$("installed-dialog").close();useFree(m.name).catch(dialogError)}));
       else if(m.chat)row.append(button("Utiliser",()=>{useModel(m.name);$("installed-dialog").close()}));
       const t=button(testingModel===m.name?"Essai en cours…":"Tester",()=>testModel(m.name));t.disabled=busy||!!testingModel;t.title="Poser une question à "+m.name+" pour vérifier qu'elle répond";
-      row.append(t,trashButton(m.name,busy||testingModel===m.name));list.append(row);
+      row.append(t);
+      if(!m.original.length){const k=button("Garder l'original",()=>keepOriginal(m.name));k.disabled=busy||!!hub.storing;k.title="Ranger le fichier de "+m.name+" sous son vrai nom, dans ton dossier";row.append(k)}
+      row.append(trashButton(m.name,busy||testingModel===m.name));list.append(row);
     }
     if(d.ready&&!d.available.length)more.append(el("p","hint","Aucune autre IA du catalogue ne tient dans la mémoire et le disque de ce PC en ce moment."));
     for(const r of d.available){
@@ -1762,14 +1892,16 @@ async function askDelete(name){
     const l=el("label","memory-toggle");both=el("input");both.type="checkbox";both.checked=true;
     l.append(both,document.createTextNode(" Supprimer aussi "+m.shares.join(", ")+", qui utilise le même fichier"));box.append(l);
   }
+  let original=null;
+  if(m.original.length){const l=el("label","memory-toggle");original=el("input");original.type="checkbox";l.append(original,document.createTextNode(" Supprimer aussi le fichier d'origine rangé dans ton dossier"));box.append(l)}
   const last=el("p","notice");box.append(last);
   const show=()=>{
     const gone=[name,...(both?.checked?m.shares:[])];
-    size.textContent=both&&!both.checked?"Aucune place ne sera libérée : l'autre IA garde le fichier.":goText(m.gb)+" seront libérés sur le disque.";
+    size.textContent=both&&!both.checked?"Aucune place ne sera libérée : l'autre IA garde le fichier.":original&&!original.checked&&m.original.some(f=>f.linked)?"Aucune place ne sera libérée : le fichier d'origine reste dans ton dossier.":goText(m.gb)+" seront libérés sur le disque.";
     const alone=!d.models.some(x=>x.chat&&!x.uncensored&&!gone.includes(x.name));
     last.classList.toggle("hidden",!alone||m.uncensored||!m.chat);last.textContent="C'est ta dernière IA normale : sans elle, Atlas ne pourra plus répondre avec ce PC, jusqu'à ce que tu en installes une autre.";
   };
-  if(both)both.addEventListener("change",show);show();
+  for(const c of [both,original])if(c)c.addEventListener("change",show);show();
   if(m.loaded)say("Elle est en mémoire : Atlas la décharge d'abord.");
   if(m.uses.length)say("Utilisée par : "+m.uses.join(", ")+". Atlas reprendra son choix habituel.");
   say("Tes conversations, tes souvenirs et tes réglages restent. Pour retrouver cette IA, il faudra la télécharger de nouveau.");
@@ -1777,7 +1909,7 @@ async function askDelete(name){
   $("delete-model-ok").onclick=async()=>{
     $("delete-model-ok").disabled=$("delete-model-cancel").disabled=true;
     try{
-      const r=await api("/api/models/delete",{name,also:both?.checked?m.shares:[],confirm:true}),note=$("installed-note");
+      const r=await api("/api/models/delete",{name,also:both?.checked?m.shares:[],original:!!original?.checked,confirm:true}),note=$("installed-note");
       note.textContent=r.deleted.join(", ")+" : supprimé."+(r.freed_gb?" "+goText(r.freed_gb)+" libérés.":"");note.classList.remove("hidden");
     }catch(e){dialogError(e)}
     $("delete-model-dialog").close();await Promise.all([reloadInstalled(),reloadCatalog(),refreshStatus()]);
@@ -1785,7 +1917,7 @@ async function askDelete(name){
   $("delete-model-dialog").showModal();
 }
 $("delete-model-cancel").onclick=()=>$("delete-model-dialog").close();
-$("installed-open").onclick=()=>{$("installed-note").classList.add("hidden");$("installed-list").dataset.stamp="";$("installed-dialog").showModal();reloadInstalled()};
+$("installed-open").onclick=()=>{$("installed-note").classList.add("hidden");$("installed-list").dataset.stamp="";$("installed-dialog").showModal();reloadInstalled();reloadUpdates();reloadOriginals(true)};
 $("installed-catalogue").onclick=()=>{$("installed-dialog").close();$("catalogue-open").click()};
 setInterval(reloadInstalled,3000);
 
@@ -1825,7 +1957,7 @@ async function reloadCatalog(){
     $("catalogue-stop").disabled=!c.pipeline_download.active;
   }catch(e){$("catalogue-hardware").textContent=e.message}
 }
-$("catalogue-open").onclick=()=>{$("catalogue-dialog").showModal();reloadCatalog()};
+$("catalogue-open").onclick=()=>{$("catalogue-dialog").showModal();hub.stamp="";reloadCatalog();reloadHub()};
 $("catalogue-stop").onclick=async()=>{if(confirm("Arrêter ce téléchargement ? La reprise dépend du cache.")){try{await api("/api/catalogue/stop",{});await reloadCatalog()}catch(e){dialogError(e)}}};
 async function reloadRig(fill=false){
   if(!$("rig-dialog").open)return;
@@ -1843,7 +1975,7 @@ $("rig-save").onclick=async()=>{try{const g=$("rig-gpus").value.trim();
   if(g!=="auto"&&g&&!/^\d+(,\s*\d+)*$/.test(g))throw Error("Indices GPU séparés par des virgules ou auto.");
   await api("/api/rig/config",{name:$("rig-name").value,bind:$("rig-bind").value,base:$("rig-base").value,port:Number($("rig-port").value),role:$("rig-role").value,gpus:g==="auto"?"auto":g?g.split(",").map(Number):[],cpu:$("rig-cpu").checked,ram_gib:Number($("rig-ram").value),vram_gib:Number($("rig-vram").value),cpu_threads:Number($("rig-threads").value),model_root:$("rig-root").value});alert("Configuration enregistrée. Redémarre le rig pour l'appliquer.");await reloadRig(true)
 }catch(e){dialogError(e)}};
-setInterval(()=>{if($("catalogue-dialog").open)reloadCatalog();if($("rig-dialog").open)reloadRig()},5000);
+setInterval(()=>{if($("catalogue-dialog").open){reloadCatalog();reloadHub()}if($("rig-dialog").open)reloadRig()},5000);
 
 // ----- Skills & agents -----
 const sk={kind:"skill",offset:0,limit:40,total:0,editing:null,timer:null,searchTimer:null,sources:[]};
