@@ -470,5 +470,5 @@ v0.24.0-exp (glisser-déposer et miniatures), 23/12/2026 :
   fichier abîmé sans blocage, fichiers gardés avec la conversation.
 - Exécuté (Chromium, Linux, vrai serveur d'Atlas) : dépôt réel de 6 fichiers, dossier et PDF abîmé refusés, Ctrl+V, retrait, agrandissement,
   envoi en échec puis réussi, miniatures toujours là après réouverture, dépôt ignoré quand une fenêtre est ouverte, largeur mobile.
-- CI Windows, outils/test_glisser.ps1 : une image et un PDF glissés à la souris sur la vraie fenêtre Atlas-IA.exe doivent y arriver avec leur miniature.
+- CI Windows, outils/test_glisser.ps1 : une image et un PDF glissés à la souris sur la vraie fenêtre Atlas-IA.exe y arrivent avec leur miniature (réussi le 23/12/2026).
 - NON vérifié : le glisser depuis l'Explorateur sur le PC réel.
