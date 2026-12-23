@@ -497,6 +497,13 @@ v0.27.0-exp (installation fiable d'une IA), 23/12/2026 :
   reprise au démarrage, essai périmé après une mise à jour, mot de passe de proxy jamais affiché, routes HTTP.
 - NON vérifié : le PC Windows de l'auteur, sa carte AMD et une vraie coupure de sa connexion.
 
+v0.31.0-exp (choix de l'IA et travail à plusieurs), 23/12/2026 :
+- Exécuté avec le vrai moteur Ollama (Linux, processeur), Qwen3 1.7B et 0.6B : préparation, réponse, relecture par l'autre IA et correction, en 1 min 30.
+  Constat : une très petite IA qui relit signale de fausses erreurs. Atlas choisit donc une IA de force proche, et garde toujours la première réponse.
+- tests/test_routeur.py : sujets reconnus, IA trop grosses, sans refus ou de vision écartées, ordre des choix, programme en échec corrigé, correction qui casse un
+  programme refusée, pannes et arrêt.
+- NON vérifié : l'essai d'un programme dans un vrai Docker pendant ce travail (le bac à sable, lui, est celui du Studio), et le gain de qualité, qui n'est pas mesuré.
+
 v0.30.0-exp (menu, thème sombre, Mode expert, « Tout arrêter »), 23/12/2026 :
 - Exécuté avec le vrai moteur Ollama 0.40.25 (Linux, processeur), Qwen3 0.6B et 1.7B : démarrer, décharger, comparer, IA par défaut. « Tout arrêter » a coupé
   une vraie réponse en 0,1 seconde et vidé la mémoire, puis un vrai téléchargement, repris ensuite là où il en était.

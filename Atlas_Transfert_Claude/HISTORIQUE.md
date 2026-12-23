@@ -6,6 +6,17 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.31.0 : la bonne IA pour chaque demande, et des IA qui se relisent
+
+- **« Qui fait quoi »** : en « Automatique », Atlas reconnaît douze sujets (programmation, Arduino, PCB, électronique, maths, traduction…) et prend l'IA installée la
+  mieux placée. Tu peux donner une IA à chaque sujet, ou couper ce choix. Le Studio s'en sert aussi.
+- **« Travail à plusieurs »** : une IA prépare, une autre répond, une autre relit, et la réponse est corrigée si besoin. Un petit programme Python ou JavaScript est
+  essayé dans Docker. Tu vois qui a fait quoi, et la première réponse est gardée.
+- Une IA sans refus n'est jamais choisie d'office. Une IA choisie à la main dans le chat reste celle qui répond.
+- Limites : le sujet est reconnu par mots-clés, et la force d'une IA est estimée. Ce partage du travail n'est pas un modèle MoE.
+
+Code : `atlas/routeur.py`, `atlas/collaboration.py`. Mode d'emploi : fiches « Qui fait quoi » et « Le travail à plusieurs ».
+
 ## Nouveau v0.30.0 : un menu à sept entrées, un thème sombre et « Tout arrêter »
 
 - **Menu** : Assistant, Mes IA, Catalogue IA, Apprentissage, Appareils connectés, Laboratoire IA, Paramètres. Aucun outil n'est retiré.

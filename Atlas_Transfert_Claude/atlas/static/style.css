@@ -744,3 +744,12 @@ details.expert>summary:hover{color:var(--ink)}
 .compare-card{border:1px solid var(--line);border-radius:9px;padding:12px;min-width:0}
 .compare-card p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.5}
 @media(max-width:620px){.nav-group-item{flex:1 1 43%}.nav-group-item[open]{flex-basis:100%}.stop-all{margin:0}}
+
+/* v0.31.0 : « Qui fait quoi » et « Travail à plusieurs » */
+.router-row{display:grid;grid-template-columns:minmax(130px,1fr) minmax(0,1.6fr);gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.router-row:last-child{border-bottom:0}
+.router-row select{min-width:0;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--paper);color:var(--ink)}
+.team-box{border:1px solid var(--line);border-radius:9px;padding:9px 12px;margin:10px 0;font-size:13px}
+.team-box summary{cursor:pointer;color:var(--sub)}
+.team-step{margin-top:10px}
+.team-box pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0 0;color:var(--sub);font:inherit;max-height:260px;overflow:auto}

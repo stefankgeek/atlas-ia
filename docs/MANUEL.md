@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 169 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 64 mots.
+Les 172 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 64 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -11,8 +11,8 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 ## Sommaire
 
 - **[Bien démarrer](#theme-01_demarrer)** : [Par où commencer ?](#premiers-pas), [Où se trouve chaque outil ?](#menu), [Thème clair ou sombre](#apparence), [Le Mode expert](#mode-expert), [Tout arrêter d'un coup](#tout-arreter), [Tout installer en une fois](#tout-installer), [Vérifier et réparer Atlas](#verifier-reparer), [L'adresse IP de ce PC](#adresse-ip), [Une seule fenêtre d'Atlas à la fois](#une-seule-fenetre), [L'adresse et le port de l'interface d'Atlas](#adresse-interface), [Où sont mes données ?](#dossier-donnees), [Sauvegarder mes données](#sauvegarder), [Mettre Atlas à jour](#mises-a-jour), [Le fichier .env](#jeton-github), [Les jauges CPU, GPU, RAM et VRAM](#charge-pc), [Voir ce que fait Atlas en direct](#activite), [La fenêtre noire qui s'ouvre avec Atlas](#fenetre-noire), [Désinstaller Atlas](#desinstaller), [Reprendre mes données après une réinstallation](#reprendre-donnees)
-- **[Le chat](#theme-02_chat)** : [Poser une question](#poser-question), [Faire un calcul sans IA](#calcul-direct), [Choisir l'IA qui répond](#modele-chat), [Mode Généraliste ou Développeur](#mode-chat), [Style de réponse](#style-reponse), [Agents et skills dans le chat](#agent-chat), [Recherche Internet dans le chat](#internet-chat), [Le mode Réflexion](#reflexion), [La case Mémoire](#memoire-chat), [Le niveau : Normal, Non censuré ou Extrême](#non-censure), [La case Connecteurs](#connecteurs-chat), [La case Experts réseau](#experts-reseau), [Joindre un fichier ou une image](#joindre-fichier), [Faire lire une image à Atlas](#images-vision), [Retenir ce que montre une image](#retenir-image), [Dicter et écouter les réponses](#dicter), [Installer une belle voix](#belles-voix), [Changer ou désinstaller la voix](#changer-voix), [Faire lire Atlas avec ma voix](#ma-voix), [Mes fichiers](#mes-fichiers), [Retrouver une conversation](#retrouver-conversation), [Exporter ou supprimer une conversation](#exporter-conversation), [Le panneau d'aperçu](#apercu-artefact)
-- **[Modèles et moteur local](#theme-03_modeles)** : [Choisir et installer une IA locale](#catalogue), [Choisir la meilleure IA pour mon PC](#meilleure-ia), [Chercher une autre IA](#chercher-ia), [Ajouter une source d'IA](#sources-ia), [Le second moteur : Qwen4 et les IA en plusieurs fichiers](#second-moteur), [Utiliser une IA déjà sur un disque](#ajouter-gguf), [Mettre à jour mes IA](#maj-ia), [Garder les fichiers d'origine des IA](#fichiers-origine), [Mes IA installées](#mes-ia), [Choisir l'IA par défaut](#ia-par-defaut), [Comparer deux IA](#comparer-ia), [Supprimer une IA du PC](#supprimer-ia), [Le moteur Ollama](#moteur-ollama), [Le matériel détecté](#materiel-detecte), [Choisir la carte graphique](#carte-graphique), [Vulkan ou ROCm pour les cartes AMD](#moteur-amd), [Économiser la mémoire de la carte](#economie-vram), [Mesurer la vitesse de l'IA](#mesurer-vitesse), [Installer un modèle précis](#installer-par-nom), [Contexte maximal](#contexte), [Réponse maximale](#reponse-maximale)
+- **[Le chat](#theme-02_chat)** : [Poser une question](#poser-question), [Faire un calcul sans IA](#calcul-direct), [Choisir l'IA qui répond](#modele-chat), [Mode Généraliste ou Développeur](#mode-chat), [Style de réponse](#style-reponse), [Agents et skills dans le chat](#agent-chat), [Recherche Internet dans le chat](#internet-chat), [Le mode Réflexion](#reflexion), [La case Mémoire](#memoire-chat), [Le niveau : Normal, Non censuré ou Extrême](#non-censure), [La case Connecteurs](#connecteurs-chat), [La case Experts réseau](#experts-reseau), [Le travail à plusieurs](#travail-a-plusieurs), [Joindre un fichier ou une image](#joindre-fichier), [Faire lire une image à Atlas](#images-vision), [Retenir ce que montre une image](#retenir-image), [Dicter et écouter les réponses](#dicter), [Installer une belle voix](#belles-voix), [Changer ou désinstaller la voix](#changer-voix), [Faire lire Atlas avec ma voix](#ma-voix), [Mes fichiers](#mes-fichiers), [Retrouver une conversation](#retrouver-conversation), [Exporter ou supprimer une conversation](#exporter-conversation), [Le panneau d'aperçu](#apercu-artefact)
+- **[Modèles et moteur local](#theme-03_modeles)** : [Choisir et installer une IA locale](#catalogue), [Choisir la meilleure IA pour mon PC](#meilleure-ia), [Chercher une autre IA](#chercher-ia), [Ajouter une source d'IA](#sources-ia), [Le second moteur : Qwen4 et les IA en plusieurs fichiers](#second-moteur), [Utiliser une IA déjà sur un disque](#ajouter-gguf), [Mettre à jour mes IA](#maj-ia), [Garder les fichiers d'origine des IA](#fichiers-origine), [Mes IA installées](#mes-ia), [Choisir l'IA par défaut](#ia-par-defaut), [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi), [Donner une IA à un sujet](#ia-par-sujet), [Comparer deux IA](#comparer-ia), [Supprimer une IA du PC](#supprimer-ia), [Le moteur Ollama](#moteur-ollama), [Le matériel détecté](#materiel-detecte), [Choisir la carte graphique](#carte-graphique), [Vulkan ou ROCm pour les cartes AMD](#moteur-amd), [Économiser la mémoire de la carte](#economie-vram), [Mesurer la vitesse de l'IA](#mesurer-vitesse), [Installer un modèle précis](#installer-par-nom), [Contexte maximal](#contexte), [Réponse maximale](#reponse-maximale)
 - **[IA en ligne](#theme-04_en_ligne)** : [Autoriser ou couper les IA en ligne](#enligne-activer), [Ajouter la clé d'un hébergeur gratuit](#cle-hebergeur), [Le Routeur Atlas](#routeur), [Les limites gratuites](#quotas), [Les leçons apprises en ligne](#lecons)
 - **[Direction d'Atlas](#theme-05_direction)** : [Appliquer ma direction](#direction-activer), [La mission](#mission), [Les objectifs](#objectifs), [Les règles « Toujours » et « Jamais »](#regles), [Ton, longueur et franchise](#caractere), [L'autonomie d'Atlas](#autonomie-skills), [Envoyer ma direction aux IA en ligne](#direction-en-ligne), [Essayer et revenir en arrière](#direction-essayer)
 - **[Mémoire](#theme-06_memoire)** : [Comment Atlas apprend vraiment](#facons-apprendre), [Ajouter une connaissance](#ajouter-note), [Importer des documents](#importer-documents), [Retrouver, modifier ou supprimer une note](#filtrer-notes), [La mémoire personnelle](#souvenirs), [Ajouter un souvenir](#ajouter-souvenir), [Écrire mon propre style](#style-personnalise)
@@ -61,7 +61,7 @@ Le menu de gauche a sept entrées : Assistant, Mes IA, Catalogue IA, Apprentissa
 **Comment faire**
 
 - « Assistant » : discuter, Studio, Explorateur, Skills, Connecteurs, Belles voix et Direction.
-- « Mes IA » : tes IA installées et les IA en ligne. « Catalogue IA » : en installer une autre.
+- « Mes IA » : tes IA installées, « Qui fait quoi » et les IA en ligne. « Catalogue IA » : en installer une autre.
 - « Apprentissage » : mémoires, veille web, Professeur, Examen et Atlas-MoE.
 - « Appareils connectés » : disques, NAS, autres PC et Rig GPU.
 - « Laboratoire IA » : Labo sécurité et intelligence évolutive.
@@ -666,6 +666,27 @@ Cochée, Atlas envoie ta demande aux PC que tu as inscrits, puis fait la synthè
 
 Voir aussi : [Relier un autre PC](#inscrire-machine)
 
+<a name="travail-a-plusieurs"></a>
+### Le travail à plusieurs
+
+Tes IA se partagent une demande : une prépare, une répond, une autre relit, puis la réponse est corrigée si besoin.
+
+**Pourquoi ?** Une seconde IA voit des erreurs que la première laisse passer.
+
+**Comment faire**
+
+- Sous la zone de texte, appuie sur « Plus d'options ».
+- Coche « Travail à plusieurs ».
+- Sous la réponse, ouvre « Travail à plusieurs » pour voir qui a fait quoi et la première réponse.
+
+**Exemple** : Pour un petit programme Python complet, Atlas l'exécute aussi dans Docker, sans réseau ni accès à tes fichiers, et fait corriger ce qui échoue.
+
+**Conseil** : Compte deux à quatre fois plus de temps. Une relecture n'est pas une preuve. Avec une seule IA installée, elle relit son propre travail : c'est moins utile. Ce n'est pas un modèle MoE : là, les experts sont à l'intérieur d'une seule IA.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/travail-a-plusieurs.webp" alt="Capture : Le travail à plusieurs" width="620">
+
+Voir aussi : [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi) · [La case Experts réseau](#experts-reseau) · [Installer le modèle Atlas](#modele-atlas)
+
 <a name="joindre-fichier"></a>
 ### Joindre un fichier ou une image
 
@@ -1098,6 +1119,48 @@ L'IA par défaut répond à chaque ouverture d'Atlas, tant que tu n'en choisis p
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/ia-par-defaut.webp" alt="Capture : Choisir l'IA par défaut" width="620">
 
 Voir aussi : [Mes IA installées](#mes-ia) · [Choisir l'IA qui répond](#modele-chat) · [Choisir la meilleure IA pour mon PC](#meilleure-ia)
+
+<a name="qui-fait-quoi"></a>
+### Qui fait quoi : l'IA choisie selon ta demande
+
+Quand le menu « Modèle » est sur « Automatique », Atlas reconnaît le sujet de ta demande et prend l'IA installée la mieux placée.
+
+**Pourquoi ?** Une IA de code écrit mieux un programme, une grande IA générale explique mieux.
+
+**Comment faire**
+
+- Ouvre « Mes IA », puis « Qui fait quoi ».
+- Écris une demande d'essai et appuie sur « Voir qui répondrait » : aucune IA ne tourne.
+- Décoche la case pour garder toujours la même IA.
+
+**Exemple** : « Écris une fonction Python » : l'IA de code répond. « Et en plus rapide ? » : la même IA continue.
+
+**Conseil** : Sous la réponse, Atlas écrit le sujet reconnu et l'IA choisie. Il se fie à des mots-clés et peut se tromper : choisis alors l'IA toi-même dans le chat.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/qui-fait-quoi.webp" alt="Capture : Qui fait quoi : l'IA choisie selon ta demande" width="620">
+
+Voir aussi : [Donner une IA à un sujet](#ia-par-sujet) · [Le travail à plusieurs](#travail-a-plusieurs) · [Choisir l'IA qui répond](#modele-chat) · [Choisir l'IA par défaut](#ia-par-defaut)
+
+<a name="ia-par-sujet"></a>
+### Donner une IA à un sujet
+
+Chaque sujet peut avoir son IA : programmation, Arduino, électronique, traduction, maths, images et d'autres.
+
+**Pourquoi ?** L'estimation d'Atlas vient de la taille et de la spécialité de l'IA. Toi, tu as vu ses réponses.
+
+**Comment faire**
+
+- Ouvre « Qui fait quoi ».
+- Choisis une IA à côté d'un sujet.
+- « Atlas choisit » lui rend la main.
+
+**Exemple** : Tu trouves Gemma meilleure en anglais : donne-lui « Traduction ».
+
+**Conseil** : Ton choix passe avant ton IA par défaut, qui passe avant l'estimation d'Atlas.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/ia-par-sujet.webp" alt="Capture : Donner une IA à un sujet" width="620">
+
+Voir aussi : [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi) · [Comparer deux IA](#comparer-ia) · [Faire lire une image à Atlas](#images-vision)
 
 <a name="comparer-ia"></a>
 ### Comparer deux IA

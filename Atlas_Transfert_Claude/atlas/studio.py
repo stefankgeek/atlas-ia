@@ -72,7 +72,7 @@ class Studio:
         self.packages=Packages(path);self.deps_cache=Path(path)/"cache"/"bibliotheques"
         # Fonction facultative (texte -> consigne) branchée par le serveur : agent et skills adaptés.
         self.skill_hook=None
-        self.lock=threading.RLock();self.active=None;self.cancel_event=threading.Event();self.thread=None
+        self.router=None;self.lock=threading.RLock();self.active=None;self.cancel_event=threading.Event();self.thread=None
         # Ne jamais reprendre automatiquement un job interrompu au redémarrage.
         for folder in self.root.iterdir():
             if folder.is_dir() and ID_RE.fullmatch(folder.name):
@@ -143,6 +143,7 @@ class Studio:
             if self.active or not self.engine_lock.acquire(False):raise ValueError("Atlas réalise déjà une génération.")
             try:
                 if is_uncensored(requested):requested="auto"   # v0.22.0 : réservé au chat
+                if requested in ("","auto") and self.router:requested=self.router.route("",domain="programmation")["model"]   # v0.31.0
                 model,ctx,pred,profile=self.engine.resolve(requested)
                 # Larger JSON output is needed for multi-file code generation.
                 # v0.8.6 : avec assez de RAM, contexte 16k pour que le projet JSON tienne en entier.
