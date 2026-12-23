@@ -165,54 +165,39 @@ class AtlasBrain(Engine):
         if key=="auto":key=recommended_brain(self.refresh_hardware(force=True))
         if key not in BRAINS:raise ValueError("Variante Atlas inconnue.")
         b=BRAINS[key]
-        if not self.ready():
-            # Relance (et reprise d'un ancien moteur resté ouvert) avant d'abandonner.
-            self.start()
-            for _ in range(30):
-                if not self.ready():break
-                try:
-                    with request("/api/version",timeout=1):break
-                except OllamaError:time.sleep(0.5)
-        if not self.ready():raise OllamaError("Le moteur local d'Atlas n'a pas démarré. "+(self.status_message or "Ouvre Diagnostics puis Réparer « Moteur Ollama »."))
-        with self.lock:
-            if self.download["active"]:raise OllamaError("Téléchargement déjà en cours.")
-            prof=model_profile(self.hw,b["gb"])
-            if not prof["fit"] and key!="mini" and not (force and b["gb"]<=float(self.hw.get("ram",0) or 0)*0.8):
-                best=BRAINS[recommended_brain(self.hw)]
-                raise ValueError(f"{b['alias']} demande environ {b['gb']} Go, mais le budget mémoire estimé maintenant "
-                                 f"n'est que de {prof['budget_gb']} Go (RAM libre {self.hw.get('ram_free',0)} Go sur "
-                                 f"{self.hw.get('ram',0)} Go). La plus grande variante qui tient : {best['alias']}. "
-                                 "Ferme des applications ou coche « Forcer » : Ollama utilisera alors la RAM totale, plus lentement.")
-            self.download={"active":True,"text":"Préparation de "+b["alias"],"progress":0}
-            threading.Thread(target=self._install,args=(key,),daemon=True).start()
+        self.ensure()
+        prof=model_profile(self.hw,b["gb"])
+        if not prof["fit"] and key!="mini" and not (force and b["gb"]<=float(self.hw.get("ram",0) or 0)*0.8):
+            best=BRAINS[recommended_brain(self.hw)]
+            raise ValueError(f"{b['alias']} demande environ {b['gb']} Go, mais le budget mémoire estimé maintenant "
+                             f"n'est que de {prof['budget_gb']} Go (RAM libre {self.hw.get('ram_free',0)} Go sur "
+                             f"{self.hw.get('ram',0)} Go). La plus grande variante qui tient : {best['alias']}. "
+                             "Ferme des applications ou coche « Forcer » : Ollama utilisera alors la RAM totale, plus lentement.")
+        self.launch({"kind":"atlas","key":key,"name":b["alias"]},"Préparation de "+b["alias"])
         return key
-    def _install(self,key):
-        b=BRAINS[key]
-        try:
-            names={m["name"] for m in self.installed_ollama()}
-            if b["alias"] in names:
-                if not self.verify_alias(b["alias"],key):raise OllamaError(f"Un modèle nommé {b['alias']} existe déjà mais Ollama n’a pas confirmé qu’il s’agit de {b['ollama']}. "
-                                                                         f"Atlas ne l’écrase pas : supprime-le dans « Mes IA installées », puis réinstalle.")
-                self.download={"active":False,"text":b["alias"]+" déjà installé.","progress":100};return
-            if b["ollama"] not in names:
-                with request("/api/pull",{"model":b["ollama"],"stream":True},timeout=180) as r:
-                    for line in r:
-                        data=json.loads(line)
-                        if data.get("error"):raise OllamaError(data["error"])
-                        total=data.get("total",0);progress=int(data.get("completed",0)*100/total) if total else 0
-                        self.download={"active":True,"text":data.get("status","Téléchargement…"),"progress":min(100,max(0,progress))}
-                from .setup_auto import record_installed
-                record_installed(self.path,"modeles",item=b["ollama"])
-            self.download={"active":True,"text":"Création de "+b["alias"]+" à partir des poids locaux…","progress":100}
-            with request("/api/create",{"model":b["alias"],"from":b["ollama"],"system":IDENTITY,"stream":False},timeout=240) as r:
-                body=json.load(r)
-                if body.get("error"):raise OllamaError(body["error"])
-            self.arch_cache.pop(b["alias"],None)
-            if b["alias"] not in {m["name"] for m in self.installed_ollama()}:
-                raise OllamaError("Création non confirmée. Consulte Ollama.")
-            if not self.verify_alias(b["alias"],key):raise OllamaError("Architecture réelle non confirmée par Ollama.")
-            self.download={"active":False,"text":b["alias"]+" prêt ("+("MoE véritable" if b["moe"] else "dense")+")","progress":100}
-        except Exception as exc:self.download={"active":False,"text":"Échec : "+str(exc)[:650],"progress":0}
+    def installed(self):return self.installed_ollama()
+    def work(self,job):
+        """Variante Atlas : télécharge la base, crée l'alias et vérifie son architecture. Les autres IA suivent le chemin simple."""
+        key=job.get("key")
+        if job.get("kind")!="atlas" or key not in BRAINS:return super().work(job)
+        b=BRAINS[key];alias=b["alias"]
+        names={m["name"] for m in self.installed_ollama()}
+        if alias in names:
+            if not self.verify_alias(alias,key):raise OllamaError(f"Un modèle nommé {alias} existe déjà mais Ollama n’a pas confirmé qu’il s’agit de {b['ollama']}. "
+                                                                 f"Atlas ne l’écrase pas : supprime-le dans « Mes IA installées », puis réinstalle.")
+            return alias,alias+" déjà installé."
+        if b["ollama"] not in names:
+            self.fetch(b["ollama"])
+            from .setup_auto import record_installed
+            record_installed(self.path,"modeles",item=b["ollama"])
+        self._show(True,"Création de "+alias+" à partir des poids locaux…",name=alias,stage="creation",progress=100)
+        with request("/api/create",{"model":alias,"from":b["ollama"],"system":IDENTITY,"stream":False},timeout=240) as r:
+            body=json.load(r)
+            if body.get("error"):raise OllamaError(body["error"])
+        self.arch_cache.pop(alias,None)
+        if alias not in {m["name"] for m in self.installed_ollama()}:raise OllamaError("Création non confirmée. Consulte Ollama.")
+        if not self.verify_alias(alias,key):raise OllamaError("Architecture réelle non confirmée par Ollama.")
+        return alias,alias+" prêt ("+("MoE véritable" if b["moe"] else "dense")+")."
     def unload(self):
         self.neural.stop()
         if self.ready():

@@ -153,7 +153,7 @@ Menus « Mes IA installées », « Catalogue IA locales » et « Diagnostics & m
 
 | Fonction | Ce qu'elle fait |
 |---|---|
-| [Mes IA installées](docs/MANUEL.md#mes-ia) | La taille de chaque IA et celle qui est en mémoire. La disquette en installe une autre, puis la choisit dans le chat. |
+| [Mes IA installées](docs/MANUEL.md#mes-ia) | La taille de chaque IA et celle qui est en mémoire. La disquette en installe une autre, l'essaie, puis la choisit dans le chat. « Tester » vérifie qu'une IA répond et mesure sa vitesse. |
 | [Supprimer une IA](docs/MANUEL.md#supprimer-ia) | La poubelle rouge libère la place sur le disque, après une question. |
 | [Catalogue](docs/MANUEL.md#catalogue) | Liste les IA qui tiennent dans ton PC et installe celle qu'Atlas conseille. |
 | [Moteur Ollama](docs/MANUEL.md#moteur-ollama) | Le programme qui fait tourner les IA. Atlas lance le sien, sur le port 11435, et le ferme avec lui. |
@@ -389,6 +389,7 @@ Menus « Réseau de calcul », « Cluster intelligent » et « Rig GPU ». Avec 
 | [Premiers pas](docs/MANUEL.md#premiers-pas) | Le guide en six étapes. |
 | [Tout installer](docs/MANUEL.md#tout-installer) | Ajoute en une fois ce qui manque, avec la taille de chaque téléchargement. |
 | [Vérifier & réparer](docs/MANUEL.md#verifier-reparer) | Contrôle les composants à chaque démarrage. |
+| [Moteur des IA](docs/MANUEL.md#diagnostic-moteur) | Interroge vraiment le moteur, explique ce qui bloque et le répare en un clic. |
 | [Journal](docs/MANUEL.md#journal) | Le détail des réparations. |
 | [Une seule fenêtre](docs/MANUEL.md#une-seule-fenetre) | Relancer Atlas ramène la fenêtre déjà ouverte. S'il est resté bloqué, il propose de le fermer. |
 | [Jauges](docs/MANUEL.md#charge-pc) | CPU, GPU, RAM et VRAM en direct, en bas du menu. |
@@ -452,6 +453,7 @@ Le [fichier `.env`](docs/MANUEL.md#jeton-github) garde tes clés et quelques ré
 | Bac à sable Docker | Essayé avec de vrais conteneurs sous Linux, pas avec Docker Desktop sous Windows |
 | Jauges CPU, GPU, RAM et VRAM | Comparées aux compteurs de Windows sur un vrai PC avec une carte AMD |
 | Labo sécurité | Testé sur des ports et des sites simulés ; aucun vrai réseau ni vrai site |
+| Installation d'une IA | Coupure, reprise, annulation et essai exécutés avec un vrai moteur sous Linux ; pas sur un PC Windows avec carte AMD |
 | « Tout installer » | Simulé sur un Windows neuf ; vrais téléchargements non vérifiés |
 | IA en ligne | Hébergeurs simulés ; aucune vraie réponse vérifiée |
 | Niveaux « Non censuré » et « Extrême » | Testés avec un modèle simulé ; vrais modèles non essayés |
@@ -465,11 +467,11 @@ Le détail, version par version, est dans [VALIDATION.txt](Atlas_Transfert_Claud
 
 | Symptôme | À essayer |
 |---|---|
-| [Aucun modèle, ou pas de réponse](docs/MANUEL.md#aucun-modele) | « Vérifier & réparer » > « Tout réparer », puis installe un modèle depuis le catalogue |
+| [Aucun modèle, ou pas de réponse](docs/MANUEL.md#aucun-modele) | « Vérifier & réparer » > « Réparer automatiquement », puis installe un modèle depuis le catalogue |
 | [Atlas est lent](docs/MANUEL.md#atlas-lent) | Prends un modèle plus petit, ou ferme les programmes qui occupent la carte graphique |
 | [Mémoire insuffisante](docs/MANUEL.md#memoire-insuffisante) | Réduis le contexte dans « Diagnostics & modèles », ou change de modèle |
 | [« Port 11435 occupé »](docs/MANUEL.md#port-occupe) | Ferme toutes les fenêtres d'Atlas, puis rouvre-le |
-| [Un téléchargement échoue](docs/MANUEL.md#telechargement-bloque) | Vérifie la place libre et la connexion, puis relance |
+| [Un téléchargement échoue](docs/MANUEL.md#telechargement-bloque) | Vérifie la place libre et la connexion, puis appuie sur « Reprendre » : la partie reçue est gardée |
 | [Une mise à jour a été annulée](docs/MANUEL.md#maj-annulee) | La raison s'affiche dans Atlas ; si un fichier est occupé, redémarre le PC puis réessaie |
 | [Le micro ne marche pas](docs/MANUEL.md#micro-refuse) | Autorise le micro dans Windows et installe la dictée |
 | [Un autre PC refuse la connexion](docs/MANUEL.md#noeud-refuse) | Vérifie l'adresse, le secret, l'empreinte et le pare-feu |

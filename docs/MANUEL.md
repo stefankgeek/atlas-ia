@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 154 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 62 mots.
+Les 155 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 62 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -25,7 +25,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 - **[Labo sécurité](#theme-13_labo)** : [Contrôler un appareil ou un site](#labo-appareils), [Chercher des failles dans mon code](#labo-code), [Comprendre un fichier inconnu](#labo-fichier), [Lire un rapport](#labo-rapports), [Les défis](#labo-defis)
 - **[Plusieurs machines](#theme-14_reseau)** : [Relier un autre PC](#inscrire-machine), [Les ports utilisés par Atlas](#ports-reseau), [Limiter les ressources de ce PC](#cluster-ressources), [Brancher un autre moteur local](#moteur-externe), [Entraîner sur plusieurs PC](#cluster-entrainement), [Répartir un seul modèle sur plusieurs PC](#modele-reparti), [Configurer un rig : nom, adresse et cartes](#rig-reseau), [Budgets de mémoire du rig](#rig-memoire), [Atlas sur un téléphone Android](#android)
 - **[Connecteurs, disques et NAS](#theme-15_outils)** : [Ajouter un connecteur](#connecteurs-ajouter), [Autoriser ou bloquer un outil](#connecteurs-regles), [Utiliser un disque externe ou un NAS](#bibliotheque-externe), [Taille et rythme de l'archive](#bibliotheque-limites)
-- **[Dépannage](#theme-16_depannage)** : [« Aucun modèle » ou Atlas ne répond pas](#aucun-modele), [Atlas est lent](#atlas-lent), [Mémoire insuffisante](#memoire-insuffisante), [« Port 11435 occupé »](#port-occupe), [Un téléchargement échoue](#telechargement-bloque), [Une mise à jour a été annulée](#maj-annulee), [Le micro ne marche pas](#micro-refuse), [Un autre PC refuse la connexion](#noeud-refuse), [Lire le journal de réparation](#journal)
+- **[Dépannage](#theme-16_depannage)** : [« Aucun modèle » ou Atlas ne répond pas](#aucun-modele), [Contrôler et réparer le moteur des IA](#diagnostic-moteur), [Atlas est lent](#atlas-lent), [Mémoire insuffisante](#memoire-insuffisante), [« Port 11435 occupé »](#port-occupe), [Un téléchargement échoue](#telechargement-bloque), [Une mise à jour a été annulée](#maj-annulee), [Le micro ne marche pas](#micro-refuse), [Un autre PC refuse la connexion](#noeud-refuse), [Lire le journal de réparation](#journal)
 - **[Logiciels installés avec Atlas](#theme-17_logiciels)** : [La liste des logiciels installés avec Atlas](#logiciels-atlas), [Python et ses modules](#logiciel-python), [Ollama, le moteur des IA locales](#logiciel-ollama), [Ton IA locale (le modèle)](#logiciel-modele), [L'IA de vision, pour regarder les images](#logiciel-vision), [PyTorch, le moteur d'entraînement](#logiciel-pytorch), [WSL 2, le Linux intégré à Windows](#wsl), [Docker Desktop : l'installation pas à pas](#docker-desktop), [Le contrat et la licence de Docker](#docker-contrat), [Les images Docker d'Atlas](#docker-images), [Docker ne démarre pas : les pannes courantes](#docker-pannes), [Activer la virtualisation dans le BIOS](#virtualisation), [Redémarrer pendant l'installation](#redemarrage-installation), [Whisper, la dictée vocale](#logiciel-whisper), [RapidOCR, la lecture du texte des images](#logiciel-ocr), [Retirer un logiciel installé par Atlas](#desinstaller-logiciels)
 - **[Lexique](#lexique)**
 
@@ -95,7 +95,7 @@ Atlas contrôle ses composants à chaque démarrage et te dit lesquels manquent.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/verifier-reparer.webp" alt="Capture : Vérifier et réparer Atlas" width="620">
 
-Voir aussi : [Tout installer en une fois](#tout-installer) · [« Aucun modèle » ou Atlas ne répond pas](#aucun-modele) · [Lire le journal de réparation](#journal)
+Voir aussi : [Tout installer en une fois](#tout-installer) · [Contrôler et réparer le moteur des IA](#diagnostic-moteur) · [« Aucun modèle » ou Atlas ne répond pas](#aucun-modele)
 
 <a name="adresse-ip"></a>
 ### L'adresse IP de ce PC
@@ -816,11 +816,11 @@ Le catalogue liste les IA qui peuvent tourner sur ton PC et indique lesquelles t
 
 - Ouvre « Catalogue IA locales ».
 - Appuie sur « Installer le généraliste conseillé », ou « le codeur conseillé » pour programmer. Tu peux aussi appuyer sur la disquette d'une IA de la liste.
-- Laisse Atlas ouvert pendant le téléchargement.
+- Atlas démarre le moteur s'il est arrêté, télécharge, puis pose une question à l'IA pour vérifier qu'elle répond.
 
 **Exemple** : 8 Go de mémoire : qwen3:1.7b ou qwen2.5:3b. 16 Go : qwen3:4b ou qwen3:8b. Carte de 16 Go : qwen3:14b.
 
-**Conseil** : Compte un peu plus de place sur le disque que la taille affichée. La nouvelle IA est choisie dans le chat dès la fin du téléchargement.
+**Conseil** : Compte un peu plus de place sur le disque que la taille affichée. La nouvelle IA est choisie dans le chat dès qu'elle a répondu à la question d'essai.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/catalogue.webp" alt="Capture : Choisir et installer une IA locale" width="620">
 
@@ -837,10 +837,11 @@ Cette page montre les IA présentes sur ton PC, la place que prend chacune et ce
 
 - Ouvre « Mes IA installées ».
 - « Utiliser » choisit cette IA pour le chat.
-- La disquette verte installe une autre IA, puis la choisit dans le chat dès la fin du téléchargement.
+- La disquette verte installe une autre IA, l'essaie, puis la choisit dans le chat.
+- « Tester » pose une question à une IA et mesure sa vitesse.
 - La poubelle rouge supprime une IA, après une question.
 
-**Exemple** : « En mémoire · 100 % GPU » : cette IA est chargée dans la carte graphique et répond vite.
+**Exemple** : « Essai réussi · 38 tokens/s » : cette IA a vraiment répondu, à cette vitesse. « En mémoire · 100 % GPU » : elle est chargée dans la carte graphique et répond vite.
 
 **Conseil** : Si la mémoire manque quand tu changes d'IA, le moteur décharge l'ancienne tout seul : la première réponse est plus lente. Au redémarrage, Atlas revient à « Automatique ».
 
@@ -885,7 +886,7 @@ Ollama est le programme qui fait tourner les IA sur ton PC. Atlas lance le sien 
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/moteur-ollama.webp" alt="Capture : Le moteur Ollama" width="620">
 
-Voir aussi : [« Aucun modèle » ou Atlas ne répond pas](#aucun-modele) · [« Port 11435 occupé »](#port-occupe) · [Vérifier et réparer Atlas](#verifier-reparer)
+Voir aussi : [Contrôler et réparer le moteur des IA](#diagnostic-moteur) · [« Aucun modèle » ou Atlas ne répond pas](#aucun-modele) · [« Port 11435 occupé »](#port-occupe)
 
 <a name="materiel-detecte"></a>
 ### Le matériel détecté
@@ -2619,7 +2620,7 @@ Atlas n'a pas d'IA installée, ou son moteur n'est pas démarré.
 **Comment faire**
 
 - Ouvre « Vérifier & réparer ».
-- Répare « Moteur Ollama » s'il est en rouge ou en orange.
+- Dans « Moteur des IA », appuie sur « Réparer automatiquement ».
 - Installe une IA si la ligne « IA locale » le demande.
 - Attends la fin du téléchargement, puis réessaie.
 
@@ -2627,7 +2628,29 @@ Atlas n'a pas d'IA installée, ou son moteur n'est pas démarré.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/aucun-modele.webp" alt="Capture : « Aucun modèle » ou Atlas ne répond pas" width="620">
 
-Voir aussi : [Vérifier et réparer Atlas](#verifier-reparer) · [Choisir et installer une IA locale](#catalogue) · [Le moteur Ollama](#moteur-ollama)
+Voir aussi : [Contrôler et réparer le moteur des IA](#diagnostic-moteur) · [Vérifier et réparer Atlas](#verifier-reparer) · [Choisir et installer une IA locale](#catalogue)
+
+<a name="diagnostic-moteur"></a>
+### Contrôler et réparer le moteur des IA
+
+Atlas interroge vraiment le moteur, puis te dit ce qui marche et ce qui bloque.
+
+**Pourquoi ?** Une IA peut être bien installée et rester muette parce que son moteur est arrêté ou figé.
+
+**Comment faire**
+
+- Ouvre « Vérifier & réparer ».
+- Lis les lignes de « Moteur des IA ».
+- Appuie sur « Réparer automatiquement ».
+- Attends la fin : Atlas refait les contrôles tout seul.
+
+**Exemple** : « Internet : le serveur des IA ne répond pas » : impossible de télécharger, mais les IA déjà installées marchent.
+
+**Conseil** : La réparation installe Ollama s'il manque, relance un moteur figé et reprend un téléchargement interrompu. Tes IA et tes conversations ne sont pas touchées.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/diagnostic-moteur.webp" alt="Capture : Contrôler et réparer le moteur des IA" width="620">
+
+Voir aussi : [Le moteur Ollama](#moteur-ollama) · [Un téléchargement échoue](#telechargement-bloque) · [Vérifier et réparer Atlas](#verifier-reparer)
 
 <a name="atlas-lent"></a>
 ### Atlas est lent
@@ -2688,19 +2711,22 @@ Voir aussi : [Le moteur Ollama](#moteur-ollama) · [Les ports utilisés par Atla
 <a name="telechargement-bloque"></a>
 ### Un téléchargement échoue
 
-La connexion a coupé, ou il manque de la place sur le disque.
+La connexion a coupé, ou il manque de la place sur le disque. Atlas essaie de reprendre tout seul là où il en était, même si tu l'as fermé entre-temps.
 
 **Comment faire**
 
 - Vérifie la place libre : il faut un peu plus que la taille du modèle.
 - Vérifie ta connexion.
-- Relance l'installation du même modèle.
+- Appuie sur « Reprendre » : la partie déjà reçue est gardée.
+- « Annuler » arrête le téléchargement et abandonne cette partie.
 
-**Exemple** : Un modèle de 5,2 Go demande environ 8 Go libres.
+**Exemple** : « 1,2 sur 5,2 Go · 26 Mo/s · reste environ 3 min » : quantité reçue, vitesse et temps restant. Ce modèle demande environ 8 Go libres.
+
+**Conseil** : « Échec : … téléchargée, mais elle ne répond pas » : le fichier est là, mais l'essai a échoué. Lis la raison, puis réessaie avec « Tester » dans « Mes IA installées ».
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/telechargement-bloque.webp" alt="Capture : Un téléchargement échoue" width="620">
 
-Voir aussi : [Choisir et installer une IA locale](#catalogue) · [Supprimer une IA du PC](#supprimer-ia) · [Tout installer en une fois](#tout-installer)
+Voir aussi : [Contrôler et réparer le moteur des IA](#diagnostic-moteur) · [Choisir et installer une IA locale](#catalogue) · [Supprimer une IA du PC](#supprimer-ia)
 
 <a name="maj-annulee"></a>
 ### Une mise à jour a été annulée

@@ -489,3 +489,10 @@ v0.26.0-exp (retenir une image), 23/12/2026 :
   texte retenu retrouvé par une question sans image, puis supprimé.
 - Exécuté (Chromium, vrai serveur, IA simulée) : bouton, correction du texte, enregistrement, affichage étroit.
 - NON vérifié : la qualité des réponses d'un vrai modèle à partir d'un texte retenu.
+
+v0.27.0-exp (installation fiable d'une IA), 23/12/2026 :
+- Exécuté avec le vrai moteur Ollama 0.40.25 (Linux, processeur) et les vrais poids Qwen3 0.6B (639 Mo), servis par un serveur local : moteur
+  démarré tout seul, fermeture d'Atlas puis reprise, moteur tué pendant le téléchargement puis reprise, annulation, vraie réponse (35,5 tokens/s).
+- tests/test_installation.py : débit et temps restant, messages en français, IA muette ou trop lourde refusée, coupures, disque plein, annulation,
+  reprise au démarrage, essai périmé après une mise à jour, mot de passe de proxy jamais affiché, routes HTTP.
+- NON vérifié : le PC Windows de l'auteur, sa carte AMD et une vraie coupure de sa connexion.

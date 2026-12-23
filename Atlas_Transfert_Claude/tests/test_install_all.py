@@ -31,6 +31,9 @@ class FakeEngine:
     def installed_ollama(self):
         return [{"name": n} for n in self.pc["models"]]
 
+    def resume_download(self):
+        return ""
+
     def vision_models(self):
         return []
 

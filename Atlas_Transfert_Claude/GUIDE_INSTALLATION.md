@@ -41,6 +41,9 @@ rouvre seul ensuite (clé RunOnce) et termine. Chaque logiciel est expliqué dan
 « Logiciels installés avec Atlas ». Restent à toi : la fenêtre d'autorisation de Windows (WSL 2, Docker),
 le contrat de Docker à son premier lancement et, si elle est coupée, la virtualisation dans le BIOS.
 
+**Téléchargement d'une IA (v0.27.0)** : Atlas affiche la quantité reçue, la vitesse et le temps restant. Une coupure ou la fermeture d'Atlas
+ne fait rien perdre : le téléchargement reprend. L'IA n'est annoncée prête qu'après avoir répondu à une question.
+
 **Ce qui ne peut pas être automatique** : la mise à jour du pilote graphique (AMD Adrenalin :
 https://www.amd.com/fr/support/download/drivers.html, NVIDIA : https://www.nvidia.com/fr-fr/drivers/).
 Sans GPU NVIDIA, l'entraînement LoRA du modèle Atlas n'est pas possible ; la discussion, la veille,

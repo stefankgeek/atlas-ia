@@ -6,6 +6,21 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.27.0 : installer une IA sans surprise
+
+Avant, il fallait démarrer le moteur soi-même, une coupure faisait tout recommencer, et une IA pouvait être annoncée « disponible » sans répondre.
+
+- **Moteur démarré tout seul** : installer une IA lance le moteur s'il est arrêté. Plus de message « Démarre le moteur d'abord ».
+- **Quantité, vitesse et temps restant** pendant le téléchargement, avec un bouton « Annuler ».
+- **Reprise** : après une coupure, Atlas réessaie plusieurs fois. Si Atlas se ferme, le téléchargement continue à la prochaine ouverture, là où il
+  en était. Après un échec durable, « Reprendre » garde la partie reçue.
+- **Vraie question avant « Installé »** : l'IA doit répondre. Sinon Atlas le dit, avec la raison en français, et ne la choisit pas dans le chat.
+- **« Tester »** dans « Mes IA installées » : pose une question à une IA et mesure sa vitesse. Le résultat est oublié si l'IA change.
+- **« Moteur des IA »** dans « Vérifier & réparer » : moteur, port, dossier, Internet, réglages de Windows et dernières erreurs, contrôlés pour de vrai.
+  « Réparer automatiquement » installe ce qui manque, relance un moteur figé et reprend le téléchargement.
+
+Code : `atlas/installation.py`, `atlas/engine_report.py`. Mode d'emploi : fiches « Un téléchargement échoue » et « Contrôler et réparer le moteur des IA ».
+
 ## Nouveau v0.26.0 : retenir ce que montre une image
 
 - **« Retenir cette image »**, sous une réponse sur une image : tu vérifies et corriges le texte, puis Atlas le garde dans « Mémoire locale ».

@@ -762,10 +762,16 @@ class Setup:
                 ok &= install_ollama(self._log, self.data / "telechargements")
             if ok and self.engine:
                 self._log("Démarrage du moteur Atlas (arrêt d'un ancien moteur resté ouvert si besoin)…")
+                if self.engine.ready() and not self._models()[1]:
+                    self._log("Le moteur est lancé mais ne répond pas : Atlas le redémarre.")
+                    self.engine.restart()
                 ok &= self._start_engine()
+                if ok and self.engine.resume_download():
+                    self._log("Téléchargement interrompu : reprise lancée.")
         elif rid == "model":
             if not self.engine:
                 raise ValueError("Moteur indisponible.")
+            self._wait_other()
             for _ in range(50):          # au démarrage, le serveur branche le catalogue juste après le diagnostic
                 if self.catalog is not None:
                     break
@@ -785,6 +791,7 @@ class Setup:
         elif rid == "vision":
             if not self.engine:
                 raise ValueError("Moteur indisponible.")
+            self._wait_other()
             row, why = self._suggested_vision()           # mesuré maintenant : l'IA principale vient peut-être de remplir le disque
             if not row:
                 raise Skipped(why)
@@ -999,6 +1006,12 @@ class Setup:
     def _mark(self, rid, state):
         with self.lock:
             self.job["steps"] = {**self.job.get("steps", {}), rid: state}
+
+    def _wait_other(self):
+        """Un téléchargement repris au démarrage peut déjà être en cours : l'étape attend sa fin au lieu d'échouer."""
+        if self.engine.download.get("active"):
+            self._log("Un téléchargement est déjà en cours : cette étape attend sa fin.")
+            self._wait_download(False)
 
     def _wait_download(self, simulation):
         """Attend la fin du téléchargement du modèle (jusqu'à 6 h) en notant la progression tous les 10 %."""

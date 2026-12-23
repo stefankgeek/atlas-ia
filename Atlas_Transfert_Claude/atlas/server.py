@@ -416,6 +416,9 @@ class Handler(BaseHTTPRequestHandler):
                 from . import mesdonnees
                 places=mesdonnees.Places(data=self.state.path)
                 self.json({"exports":mesdonnees.find_exports(places),"result":mesdonnees.take_result(places)})
+            elif path == "/api/engine/report":
+                from .engine_report import report
+                self.json(report(self.state.engine))
             elif path == "/api/diagnostic/plan":
                 self.json(self.state.setup.plan())
             elif path == "/api/manual":
@@ -632,6 +635,13 @@ class Handler(BaseHTTPRequestHandler):
                 m.delete_note(int(data["id"])); self.json({"ok":True})
             elif path == "/api/engine/start":
                 self.state.engine.start(); self.json({"ok":True})
+            elif path == "/api/engine/cancel":
+                self.state.engine.cancel_download(); self.json({"ok":True})
+            elif path == "/api/engine/resume":
+                if self.state.evolution.running:raise ValueError("Entraînement en cours.")
+                self.json({"name":self.state.engine.resume_download()})
+            elif path == "/api/models/test":
+                self.json(self.state.installed.test(str(data.get("name",""))))
             elif path == "/api/catalogue/install":
                 if self.state.evolution.running:raise ValueError("Entraînement en cours.")
                 self.json(self.state.catalog.install(data))
@@ -1074,7 +1084,7 @@ def main():
     if os.name=="nt" and not console and args.no_browser and state.activity.at_start:
         try:state.activity.open_window(focus=False)
         except OSError as exc:print("Fenêtre d'activité :",exc,file=sys.stderr)
-    if not args.no_ollama:threading.Thread(target=state.engine.start,daemon=True).start()
+    if not args.no_ollama:threading.Thread(target=state.engine.start_and_resume,daemon=True).start()
     # v0.9.8 : les anciens raccourcis (DEMARRER.bat, icône Windows) pointent vers Atlas-IA.exe et son icône.
     from .raccourcis import reparer as reparer_raccourcis
     threading.Thread(target=reparer_raccourcis,kwargs={"log":print},daemon=True).start()

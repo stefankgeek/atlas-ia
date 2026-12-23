@@ -10,6 +10,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+from .installation import PENDING, Installer
 from .resources import CATALOG as MODELS, hardware, select_installed, model_profile, generation_metrics
 from .uncensored import MODELS as UNCENSORED, is_uncensored
 
@@ -43,6 +44,8 @@ def environment(path=None):
     if path is not None:
         from . import gpu
         env = gpu.apply(env, gpu.load(path))
+        if (Path(path) / PENDING).is_file():
+            env["OLLAMA_NOPRUNE"] = "1"      # v0.27.0 : sinon Ollama efface le téléchargement à reprendre
     env.update(OLLAMA_HOST=f"127.0.0.1:{PORT}", OLLAMA_NO_CLOUD="1")
     return env
 
@@ -206,7 +209,7 @@ def model_is_local(model):
     )
 
 
-class Engine:
+class Engine(Installer):
     def __init__(self, path):
         self.path = Path(path)
         self.child = None
@@ -227,6 +230,7 @@ class Engine:
         with self.lock:
             if self.child and self.child.poll() is None:
                 return
+            self.closing = False
             # Refus de faire confiance à un autre serveur sur ce port :
             # notre propre processus hérite impérativement d'OLLAMA_NO_CLOUD.
             if port_busy():
@@ -296,10 +300,8 @@ class Engine:
         try:
             gpu.configure(self.path, data)
             was = self.ready()
-            Engine.close(self)   # moteur Ollama seulement : le processus neuronal éventuel continue
-            self.child = None
             if was or data.get("restart") is True:
-                self.start()
+                self.restart()   # moteur Ollama seulement : le processus neuronal éventuel continue
         finally:
             self.generation_lock.release()
         return self.gpu_status()
@@ -513,34 +515,17 @@ class Engine:
     def pull(self, name):
         if name not in MODELS and name not in UNCENSORED:
             raise OllamaError("Choisis un modèle dans le catalogue local.")
-        if not self.ready():
-            raise OllamaError("Démarre le moteur avant le téléchargement.")
-        with self.lock:
-            if self.download["active"]:
-                raise OllamaError("Un téléchargement est déjà en cours.")
-            self.download = {"active": True, "text": f"Téléchargement de {name}…", "progress": 0}
-        threading.Thread(target=self._pull, args=(name,), daemon=True).start()
+        self.ensure()
+        self.launch({"kind": "modele", "name": name}, f"Téléchargement de {name}…")
 
-    def _pull(self, name):
-        try:
-            before = {m["name"] for m in self.model_items()}
-            with request("/api/pull", {"model": name, "stream": True}, timeout=180) as r:
-                for line in r:
-                    data = json.loads(line)
-                    if data.get("error"):
-                        raise OllamaError(data["error"])
-                    total = data.get("total", 0)
-                    progress = int(data.get("completed", 0) * 100 / total) if total else 0
-                    self.download = {"active": True, "text": data.get("status", "Téléchargement…"),
-                                     "progress": min(100, max(0, progress))}
-            if name not in before:
-                from .setup_auto import record_installed
-                record_installed(self.path, "modeles", item=name)      # la désinstallation saura qu'il vient d'Atlas
-            self.download = {"active": False, "text": f"{name} disponible.", "progress": 100}
-        except Exception as exc:
-            self.download = {"active": False, "text": f"Échec : {exc}", "progress": 0}
+    def restart(self):
+        """Arrête le moteur (même s'il ne répond plus) puis le relance. Un téléchargement en cours reprend tout seul."""
+        Engine.close(self)
+        self.child = None
+        self.start()
 
     def close(self):
+        self.closing = True
         if self.ready():
             self.child.terminate()
             try:
