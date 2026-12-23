@@ -478,7 +478,8 @@ v0.25.0-exp (Atlas voit les images), 23/12/2026 :
 - Exécuté avec le vrai moteur Ollama 0.40.25 (Linux, processeur) et les vrais poids Qwen3-VL 2B et 4B (Hugging Face) : formes, couleurs et prix
   lus correctement. Avec l'ancienne consigne, le 2B répondait par une page web.
 - Exécuté (Chromium, vrai serveur, téléchargement simulé) : proposition, clic, progression, « Regarder l'image ».
-- CI Windows, outils/premier_demarrage.py : modèle de vision téléchargé au premier démarrage sans clic, puis lecture d'un prix dans l'image.
+- Exécuté (Windows de GitHub, sans carte graphique) : Ollama, qwen3:8b et qwen3-vl:4b-instruct téléchargés au premier démarrage sans clic,
+  puis « 42 euros » lu dans une image.
 - tests/test_install_all.py : accord unique, vision ignorée sans place ou mémoire, pas de nouveau téléchargement après suppression.
 - tests/test_vision.py : choix selon la carte, rien sans accord, disque plein, texte OCR, retour au modèle habituel.
 - NON vérifié : la RX 6800 XT (vitesse, Vulkan) et le modèle 8B.
