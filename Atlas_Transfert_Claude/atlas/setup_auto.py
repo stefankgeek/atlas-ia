@@ -244,6 +244,18 @@ def record_installed(data_dir, key, method="", item=None):
         pass
 
 
+def forget_installed(data_dir, key, item):
+    """Élément supprimé : s'il revient par un autre programme, il ne doit plus passer pour un ajout d'Atlas."""
+    try:
+        path = Path(data_dir) / INSTALLED
+        data = read_json(path, {})
+        if item in data.get(key, []):
+            data[key] = [x for x in data[key] if x != item]
+            write_json(path, data)
+    except Exception:
+        pass
+
+
 def adopt_python_marker(data_dir):
     """INSTALLER.bat laisse « python_installe_par_atlas.txt » (méthode) quand il a installé Python : on le reporte ici."""
     marker = Path(data_dir) / "python_installe_par_atlas.txt"
@@ -358,6 +370,7 @@ def install_model(key=None, ask=True, log=print):
                     if pct >= last + 10:
                         last = pct
                         log(f"{data.get('status', '')} {pct} %")
+            record_installed(DATA, "modeles", item=b["ollama"])
         with request("/api/create", {"model": b["alias"], "from": b["ollama"], "system": IDENTITY, "stream": False},
                      timeout=300) as r:
             body = json.load(r)

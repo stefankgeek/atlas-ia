@@ -881,6 +881,7 @@ const INFOS={
   toutinstaller:"Un seul accord prépare ton PC : Atlas télécharge et installe chaque logiciel coché, l'un après l'autre. Sans winget, il prend l'installateur officiel et vérifie sa signature. Restent à toi : la fenêtre d'autorisation de Windows (WSL et Docker) et le contrat de Docker à son premier lancement. Chaque « i » de la liste ouvre la fiche du logiciel.",
   activite:"Chaque ligne donne l'heure, le type et ce qui se passe : modèle chargé ou retiré de la mémoire, mémoire du PC et de la carte graphique, question traitée, souvenir enregistré, apprentissage, téléchargement, erreur. Le texte de tes conversations et de tes souvenirs n'y est jamais écrit, et les clés sont masquées. Remonte dans la liste pour arrêter le défilement.",
   fenetrenoire:"C'est la même liste, dans une fenêtre à part. Tu peux la fermer à tout moment : Atlas continue de marcher. Décoche la case si tu ne veux plus la voir au démarrage.",
+  reprendre:"À la désinstallation, « Exporter puis retirer » copie tes données dans un dossier « Atlas-export ». Ici, Atlas le relit : il vérifie que chaque fichier est intact, puis ajoute discussions, souvenirs, projets, apprentissage, skills et réglages au prochain démarrage. Rien n'est effacé : un fichier différent déjà présent est d'abord copié dans _backups, et une clé déjà renseignée est gardée.",
   miseajour:"Atlas vérifie chaque nouvelle version avant de la garder. Problème grave : il remet l'ancienne tout seul. Petit défaut : il garde la nouvelle et te dit quelle fonction est concernée. Tes conversations et tes réglages ne sont jamais touchés. Plus de détails : « Manuel », fiche « Mettre Atlas à jour ».",
   // v0.22.0 : niveaux du chat.
   noncensure:"Normal : le modèle choisi répond, avec ses refus habituels. Non censuré : un modèle local dont on a retiré les refus aborde presque tous les sujets sans faire la morale, et signale encore un danger réel. Extrême : le même modèle, sans avertissement ni détour, y compris sur des sujets crus ou sombres ; Atlas te demande de confirmer. Aux deux derniers niveaux, il se trompe davantage : vérifie. À tous les niveaux, il a pour consigne de refuser d'aider à causer un tort grave à quelqu'un et tout contenu sexuel impliquant un mineur. Atlas choisit la taille du modèle selon ce PC et revient à « Normal » quand tu le fermes.",
@@ -2462,6 +2463,31 @@ loadStatus().catch(()=>{});setInterval(()=>{if(!$("ev8-dialog").open)loadStatus(
   });
 })();
 
+// ----- v0.23.0 : reprendre les données exportées à la désinstallation -----
+(()=>{
+  const say=(t,bad)=>{const n=$("restore-message");n.textContent=t;n.classList.toggle("hidden",!t);n.classList.toggle("warning",!!bad)};
+  async function load(){
+    try{
+      const r=await api("/api/mesdonnees"),box=$("restore-list");box.replaceChildren();
+      for(const x of r.exports){
+        const row=el("div","diag-row"),t=el("div");t.append(el("strong","","Export du "+new Date(x.date*1000).toLocaleString("fr-FR",{dateStyle:"long",timeStyle:"short"})),el("small","",(x.done?"Déjà repris · ":"")+x.types.join(", ")));
+        const b=button("Choisir",()=>{$("restore-folder").value=x.folder;$("restore-go").focus()},"secondary");b.disabled=x.done;b.title=x.folder;row.append(t,b);box.append(row);
+      }
+      if(r.result)return r.result;
+    }catch(e){say(e.message,true)}
+  }
+  window.openRestore=()=>{if(!$("diag-dialog").open)$("diag-open").click();$("restore-panel").scrollIntoView({block:"start"});$("restore-folder").focus()};
+  $("diag-open").addEventListener("click",load);
+  $("restore-go").addEventListener("click",async()=>{
+    const folder=$("restore-folder").value.trim();if(!folder){say("Écris ou choisis le dossier exporté.",true);return}
+    if(!confirm("Reprendre les données de ce dossier ? Elles s'ajoutent à celles d'ici. Rien n'est effacé."))return;
+    $("restore-go").disabled=true;say("Vérification de l'export…");
+    try{const r=await api("/api/mesdonnees/reprendre",{folder,confirm:true});say("Export vérifié : "+r.types.join(", ")+". Ferme Atlas, puis rouvre-le : la reprise se fait au démarrage.")}
+    catch(e){say(e.message,true)}finally{$("restore-go").disabled=false}
+  });
+  load().then(r=>{if(r)showNotice(r.ok?"Tes données sont de retour : "+r.types.join(", ")+".":"Reprise des données impossible : "+r.error+" Rien n'a été effacé dans l'export.")});
+})();
+
 // ----- v0.8.5 : fichiers joints et espace de travail -----
 state.attachments=[];
 function renderAttachments(){
@@ -2599,7 +2625,8 @@ loadProjects().catch(()=>{});
       if(s.repair)return [...out,text("Atlas prépare ton PC : "+s.repair),progress(undefined,"Préparation en cours")];
       if(!s.connected)return [...out,text("Le moteur qui fait fonctionner l'IA ne tourne pas encore. Le plus simple : « Tout installer » installe le moteur, ton IA et le reste en une fois, après ton accord."),
         row(installAll("primary"),action("Démarrer le moteur","/api/engine/start",null,"Démarrage…","secondary"),open("Vérifier & réparer","diag-open")),
-        row(button("Ce qu'Atlas installe sur ton PC",()=>window.openManualSheet&&window.openManualSheet("logiciels-atlas"),"link-inline"))];
+        row(button("Ce qu'Atlas installe sur ton PC",()=>window.openManualSheet&&window.openManualSheet("logiciels-atlas"),"link-inline"),
+          button("J'avais déjà Atlas : reprendre mes données exportées",()=>{$("guide-dialog").close();window.openRestore()},"link-inline"))];
       if(s.download.active)return [...out,text("Téléchargement en cours : "+s.download.progress+" %. Tu peux continuer le guide pendant ce temps, mais laisse Atlas ouvert."),progress(s.download.progress,"Téléchargement")];
       if(/^Échec/.test(s.download.text))out.push(text("Le téléchargement s'est arrêté. "+s.download.text,"notice"));
       if(!s.suggested)return [...out,text("Atlas n'a pas trouvé d'IA adaptée à la mémoire ou à la place libre de ton PC. Ferme des programmes ou libère de l'espace, puis regarde la liste."),row(open("Voir toutes les IA","catalogue-open","primary"))];

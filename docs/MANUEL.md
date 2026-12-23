@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 151 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 62 mots.
+Les 152 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 62 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -10,7 +10,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 
 ## Sommaire
 
-- **[Bien démarrer](#theme-01_demarrer)** : [Par où commencer ?](#premiers-pas), [Tout installer en une fois](#tout-installer), [Vérifier et réparer Atlas](#verifier-reparer), [L'adresse IP de ce PC](#adresse-ip), [Une seule fenêtre d'Atlas à la fois](#une-seule-fenetre), [L'adresse et le port de l'interface d'Atlas](#adresse-interface), [Où sont mes données ?](#dossier-donnees), [Sauvegarder mes données](#sauvegarder), [Mettre Atlas à jour](#mises-a-jour), [Le fichier .env](#jeton-github), [Les jauges CPU, GPU, RAM et VRAM](#charge-pc), [Voir ce que fait Atlas en direct](#activite), [La fenêtre noire qui s'ouvre avec Atlas](#fenetre-noire), [Désinstaller Atlas](#desinstaller)
+- **[Bien démarrer](#theme-01_demarrer)** : [Par où commencer ?](#premiers-pas), [Tout installer en une fois](#tout-installer), [Vérifier et réparer Atlas](#verifier-reparer), [L'adresse IP de ce PC](#adresse-ip), [Une seule fenêtre d'Atlas à la fois](#une-seule-fenetre), [L'adresse et le port de l'interface d'Atlas](#adresse-interface), [Où sont mes données ?](#dossier-donnees), [Sauvegarder mes données](#sauvegarder), [Mettre Atlas à jour](#mises-a-jour), [Le fichier .env](#jeton-github), [Les jauges CPU, GPU, RAM et VRAM](#charge-pc), [Voir ce que fait Atlas en direct](#activite), [La fenêtre noire qui s'ouvre avec Atlas](#fenetre-noire), [Désinstaller Atlas](#desinstaller), [Reprendre mes données après une réinstallation](#reprendre-donnees)
 - **[Le chat](#theme-02_chat)** : [Poser une question](#poser-question), [Faire un calcul sans IA](#calcul-direct), [Choisir l'IA qui répond](#modele-chat), [Mode Généraliste ou Développeur](#mode-chat), [Style de réponse](#style-reponse), [Agents et skills dans le chat](#agent-chat), [Recherche Internet dans le chat](#internet-chat), [Le mode Réflexion](#reflexion), [La case Mémoire](#memoire-chat), [Le niveau : Normal, Non censuré ou Extrême](#non-censure), [La case Connecteurs](#connecteurs-chat), [La case Experts réseau](#experts-reseau), [Joindre un fichier ou une image](#joindre-fichier), [Faire lire une image à Atlas](#images-vision), [Dicter et écouter les réponses](#dicter), [Installer une belle voix](#belles-voix), [Changer ou désinstaller la voix](#changer-voix), [Faire lire Atlas avec ma voix](#ma-voix), [Mes fichiers](#mes-fichiers), [Retrouver une conversation](#retrouver-conversation), [Exporter ou supprimer une conversation](#exporter-conversation), [Le panneau d'aperçu](#apercu-artefact)
 - **[Modèles et moteur local](#theme-03_modeles)** : [Choisir et installer une IA locale](#catalogue), [Mes IA installées](#mes-ia), [Supprimer une IA du PC](#supprimer-ia), [Le moteur Ollama](#moteur-ollama), [Le matériel détecté](#materiel-detecte), [Choisir la carte graphique](#carte-graphique), [Vulkan ou ROCm pour les cartes AMD](#moteur-amd), [Économiser la mémoire de la carte](#economie-vram), [Mesurer la vitesse de l'IA](#mesurer-vitesse), [Installer un modèle précis](#installer-par-nom), [Contexte maximal](#contexte), [Réponse maximale](#reponse-maximale)
 - **[IA en ligne](#theme-04_en_ligne)** : [Autoriser ou couper les IA en ligne](#enligne-activer), [Ajouter la clé d'un hébergeur gratuit](#cle-hebergeur), [Le Routeur Atlas](#routeur), [Les limites gratuites](#quotas), [Les leçons apprises en ligne](#lecons)
@@ -303,19 +303,47 @@ Voir aussi : [Voir ce que fait Atlas en direct](#activite) · [Une seule fenêtr
 <a name="desinstaller"></a>
 ### Désinstaller Atlas
 
-Tu peux retirer Atlas sans perdre tes données : elles sont gardées sauf si tu demandes leur suppression.
+Une fenêtre te demande quoi faire de tes données et des logiciels, avant de supprimer quoi que ce soit.
+
+**Pourquoi ?** Tout peut partir, et rien de personnel ne disparaît sans ton accord. Au départ, toutes tes données sont sur « Garder ».
 
 **Comment faire**
 
-- Ouvre les Paramètres de Windows, puis « Applications ».
-- Cherche « Atlas IA » et choisis « Désinstaller ».
+- Ouvre les Paramètres de Windows, puis « Applications », cherche « Atlas IA » et choisis « Désinstaller ».
+- Pour chaque type de données (discussions, souvenirs, projets, apprentissage, skills, réglages, sauvegardes), choisis « Garder », « Exporter puis retirer » ou « Supprimer ».
+- Coche les modèles et logiciels à retirer. Ceux qu'Atlas a installés sont déjà cochés, sauf si autre chose s'en sert.
+- Relis le résumé, puis confirme.
 - Si tu avais décompressé Atlas à la main, lance plutôt DESINSTALLER.bat dans son dossier.
 
-**Exemple** : DESINSTALLER.bat pose la question avant d'effacer tes données. Réponds N pour les garder.
+**Exemple** : Tu changes de PC ? Appuie sur « Tout exporter », choisis une clé USB, puis reprends ce dossier dans Atlas sur le nouveau PC.
 
-**Conseil** : Les modèles téléchargés par Ollama ne sont pas supprimés. Pour récupérer leur place, efface-les avant dans « Mes IA installées ».
+**Conseil** : « Origine inconnue » veut dire qu'Atlas ne sait pas qui a installé le logiciel : il reste, sauf si tu le coches. L'export est relu avant toute suppression ; s'il échoue, rien n'est effacé.
 
-Voir aussi : [Supprimer une IA du PC](#supprimer-ia) · [Où sont mes données ?](#dossier-donnees) · [Sauvegarder mes données](#sauvegarder)
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/desinstaller.webp" alt="Capture : Désinstaller Atlas" width="538">
+
+Voir aussi : [Reprendre mes données après une réinstallation](#reprendre-donnees) · [Retirer un logiciel installé par Atlas](#desinstaller-logiciels) · [Où sont mes données ?](#dossier-donnees)
+
+<a name="reprendre-donnees"></a>
+### Reprendre mes données après une réinstallation
+
+Atlas remet les données que tu avais exportées en le désinstallant, sur ce PC ou sur un autre.
+
+**Pourquoi ?** Tu retrouves tes discussions, souvenirs, projets et l'apprentissage de ton IA. Si tu les avais seulement gardées, tu n'as rien à faire : elles reviennent toutes seules.
+
+**Comment faire**
+
+- Ouvre « Vérifier & réparer », partie « Reprendre mes données ».
+- Appuie sur « Choisir » à côté de l'export trouvé, ou écris son dossier.
+- Appuie sur « Reprendre ce dossier ».
+- Ferme Atlas, puis rouvre-le.
+
+**Exemple** : Un export sur une clé USB s'écrit E:\\Atlas-export-2027-01-15-14h30.
+
+**Conseil** : Les données s'ajoutent à celles d'ici. Un export ne peut être repris qu'une fois, pour éviter les doublons. Les modèles d'IA ne sont pas dans l'export : retélécharge-les.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/reprendre-donnees.webp" alt="Capture : Reprendre mes données après une réinstallation" width="620">
+
+Voir aussi : [Désinstaller Atlas](#desinstaller) · [Sauvegarder mes données](#sauvegarder) · [Où sont mes données ?](#dossier-donnees)
 
 <a name="theme-02_chat"></a>
 ## Le chat
@@ -3000,7 +3028,7 @@ Voir aussi : [La liste des logiciels installés avec Atlas](#logiciels-atlas)
 
 Chaque logiciel se retire séparément, comme n'importe quel programme Windows. Atlas continue sans lui, avec moins de fonctions.
 
-**Pourquoi ?** Tu restes maître de ton PC et de sa place libre.
+**Pourquoi ?** Tu restes maître de ton PC et de sa place libre. Pour tout retirer d'un coup, désinstalle Atlas : sa fenêtre propose aussi ces logiciels.
 
 **Comment faire**
 

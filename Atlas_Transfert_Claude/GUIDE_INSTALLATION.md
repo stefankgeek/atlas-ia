@@ -116,11 +116,24 @@ https://github.com/settings/personal-access-tokens
 ## 4. Désinstaller
 
 - **Installé avec Setup.exe** : Paramètres > Applications > Applications installées > Atlas IA >
-  Désinstaller (ou menu Démarrer > Atlas IA > Désinstaller Atlas). Une question demande si tu gardes
-  tes données. **Oui** (conseillé) garde la mémoire, le coffre, les réglages, `_backups` et `.env`.
-  **Non** supprime tout. Les modèles Ollama ne sont jamais supprimés : pour récupérer la place, supprime-les avant dans « Mes IA installées ».
-- **Version dossier** : `DESINSTALLER.bat` supprime les environnements Python, propose de supprimer
-  les données, puis tu supprimes le dossier à la main.
+  Désinstaller (ou menu Démarrer > Atlas IA > Désinstaller Atlas).
+- **Version dossier** : lance `DESINSTALLER.bat`, puis supprime le dossier à la main.
+
+Une fenêtre s'ouvre, en trois écrans. Rien n'est supprimé avant la confirmation finale, et « Annuler » laisse tout en place.
+
+1. **Tes données**, type par type, avec leur taille : discussions, souvenirs, projets, fichiers créés, apprentissage, skills,
+   réglages et clés, sauvegardes. **Garder** (choix de départ), **Exporter puis retirer** ou **Supprimer**.
+2. **Modèles et logiciels** : Ollama, Docker Desktop, WSL 2, Python, modèles d'IA, voix, images Docker. Seul ce qu'Atlas a installé
+   lui-même est coché, et il est décoché si autre chose s'en sert. « Origine inconnue » reste, sauf si tu le coches.
+3. **Résumé** : ce qui part, ce qui reste. Une case à cocher est demandée si des données vont être effacées.
+
+L'export est relu fichier par fichier avant toute suppression ; s'il échoue, rien n'est effacé. S'il contient tes réglages, il
+contient tes clés : ne le partage pas.
+
+**Réinstaller** : les données gardées reviennent seules. Pour un export, ouvre « Vérifier & réparer » > « Reprendre mes données ».
+
+**Restent en place** : les copies faites sur un NAS ou un autre disque, l'option Windows « Plateforme de machine virtuelle », et un
+dossier de travail choisi avec `ATLAS_WORKSPACE`. Une désinstallation silencieuse (`/VERYSILENT`) garde toutes les données et tous les logiciels.
 
 ## 5. Publier une nouvelle version (développeur)
 

@@ -1,0 +1,44 @@
+name: Désinstallation (Windows réel)
+
+# Installe puis désinstalle vraiment Atlas, Ollama et Python sur un Windows jetable.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "Atlas_Transfert_Claude/atlas/uninstall.py"
+      - "Atlas_Transfert_Claude/atlas/uninstall_ui.py"
+      - "Atlas_Transfert_Claude/atlas/mesdonnees.py"
+      - "Atlas_Transfert_Claude/DESINSTALLER.bat"
+      - "installeur/atlas.iss"
+      - "outils/test_desinstallation.py"
+      - ".github/workflows/desinstallation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  desinstallation:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"  # pas 3.12 : le test installe et retire cette version
+      - name: Installeur Inno Setup (sans Atlas-IA.exe, inutile ici)
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; if ($LASTEXITCODE -ne 0) { exit 1 } }
+          & $iscc "/DAppVersion=0.0.0-essai" installeur\atlas.iss
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: Installer, exporter, désinstaller, reprendre, tout supprimer
+        run: python outils\test_desinstallation.py dist\Atlas-IA-Setup-0.0.0-essai.exe captures
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: captures-desinstallation
+          path: captures
+          if-no-files-found: ignore

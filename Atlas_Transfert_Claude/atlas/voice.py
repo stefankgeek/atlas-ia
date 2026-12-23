@@ -8,6 +8,7 @@ import os
 import tempfile
 import threading
 import time
+from pathlib import Path
 
 MAX_AUDIO = 25 * 1024 * 1024
 EXT = {".webm", ".ogg", ".wav", ".mp3", ".m4a", ".mp4", ".flac"}
@@ -40,7 +41,12 @@ def status(ram_gb=0):
     return {"available": available(), "model": model_name(ram_gb), "loaded": _model is not None}
 
 
-def transcribe(raw, ext=".webm", ram_gb=0, language=None):
+def _cached(name):
+    """Dossier où Hugging Face range ce modèle Whisper, partagé avec les autres programmes."""
+    return Path(os.getenv("HF_HOME") or Path.home() / ".cache" / "huggingface") / "hub" / ("models--Systran--faster-whisper-" + name)
+
+
+def transcribe(raw, ext=".webm", ram_gb=0, language=None, data_dir=None):
     """Texte prononcé dans l'enregistrement. Lève RuntimeError si faster-whisper manque."""
     global _model, _name
     if not raw:
@@ -58,7 +64,11 @@ def transcribe(raw, ext=".webm", ram_gb=0, language=None):
             f.write(raw)
         with _lock:
             if _model is None or _name != name:
+                new = not _cached(name).is_dir()
                 _model, _name = WhisperModel(name, device="cpu", compute_type="int8"), name
+                if data_dir and new and _cached(name).is_dir():
+                    from .setup_auto import record_installed
+                    record_installed(data_dir, "dictee", item=_cached(name).name)
             start = time.monotonic()
             segments, info = _model.transcribe(path, language=language, beam_size=1, vad_filter=True)
             text = " ".join(s.text.strip() for s in segments).strip()

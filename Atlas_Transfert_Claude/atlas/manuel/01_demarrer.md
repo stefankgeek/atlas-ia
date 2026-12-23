@@ -163,10 +163,25 @@ Conseil: Cliquer dans la fenêtre noire peut figer son affichage. Appuie sur Éc
 ## desinstaller | Désinstaller Atlas
 ouvre: -
 montre: -
-questions: comment désinstaller Atlas ; supprimer Atlas ; enlever Atlas
-mots: désinstallation supprimer effacer
-voir: supprimer-ia dossier-donnees sauvegarder
-Tu peux retirer Atlas sans perdre tes données : elles sont gardées sauf si tu demandes leur suppression.
-Comment: Ouvre les Paramètres de Windows, puis « Applications ». | Cherche « Atlas IA » et choisis « Désinstaller ». | Si tu avais décompressé Atlas à la main, lance plutôt DESINSTALLER.bat dans son dossier.
-Exemple: DESINSTALLER.bat pose la question avant d'effacer tes données. Réponds N pour les garder.
-Conseil: Les modèles téléchargés par Ollama ne sont pas supprimés. Pour récupérer leur place, efface-les avant dans « Mes IA installées ».
+questions: comment désinstaller Atlas ; supprimer Atlas ; enlever Atlas ; que deviennent mes données si je désinstalle ; tout désinstaller
+mots: désinstallation supprimer effacer garder exporter données logiciels
+voir: reprendre-donnees desinstaller-logiciels dossier-donnees
+Une fenêtre te demande quoi faire de tes données et des logiciels, avant de supprimer quoi que ce soit.
+Pourquoi: Tout peut partir, et rien de personnel ne disparaît sans ton accord. Au départ, toutes tes données sont sur « Garder ».
+Comment: Ouvre les Paramètres de Windows, puis « Applications », cherche « Atlas IA » et choisis « Désinstaller ». | Pour chaque type de données (discussions, souvenirs, projets, apprentissage, skills, réglages, sauvegardes), choisis « Garder », « Exporter puis retirer » ou « Supprimer ». | Coche les modèles et logiciels à retirer. Ceux qu'Atlas a installés sont déjà cochés, sauf si autre chose s'en sert. | Relis le résumé, puis confirme. | Si tu avais décompressé Atlas à la main, lance plutôt DESINSTALLER.bat dans son dossier.
+Exemple: Tu changes de PC ? Appuie sur « Tout exporter », choisis une clé USB, puis reprends ce dossier dans Atlas sur le nouveau PC.
+Conseil: « Origine inconnue » veut dire qu'Atlas ne sait pas qui a installé le logiciel : il reste, sauf si tu le coches. L'export est relu avant toute suppression ; s'il échoue, rien n'est effacé.
+
+## reprendre-donnees | Reprendre mes données après une réinstallation
+ouvre: diag-open
+reglages: restore-folder
+montre: #restore-panel
+saisie: restore-folder=C:\Users\moi\Documents\Atlas-export-2027-01-15-14h30
+questions: comment récupérer mes données ; reprendre mes données ; restaurer mes conversations ; réinstaller atlas sans rien perdre ; importer un export
+mots: reprendre restaurer importer export réinstaller changer pc
+voir: desinstaller sauvegarder dossier-donnees
+Atlas remet les données que tu avais exportées en le désinstallant, sur ce PC ou sur un autre.
+Pourquoi: Tu retrouves tes discussions, souvenirs, projets et l'apprentissage de ton IA. Si tu les avais seulement gardées, tu n'as rien à faire : elles reviennent toutes seules.
+Comment: Ouvre « Vérifier & réparer », partie « Reprendre mes données ». | Appuie sur « Choisir » à côté de l'export trouvé, ou écris son dossier. | Appuie sur « Reprendre ce dossier ». | Ferme Atlas, puis rouvre-le.
+Exemple: Un export sur une clé USB s'écrit E:\Atlas-export-2027-01-15-14h30.
+Conseil: Les données s'ajoutent à celles d'ici. Un export ne peut être repris qu'une fois, pour éviter les doublons. Les modèles d'IA ne sont pas dans l'export : retélécharge-les.

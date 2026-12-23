@@ -436,7 +436,8 @@ Pour entraîner, il faut une carte compatible CUDA ou ROCm. Sinon, le processeur
   dans `_backups` et la remet en cas de problème grave. Laisse la fenêtre ouverte pendant l'opération. À la main : `METTRE_A_JOUR.bat`, Atlas fermé.
 - **Sauvegarder** : tes conversations, souvenirs et réglages sont dans `%LOCALAPPDATA%\Atlas IA Local`. Ferme Atlas et copie ce dossier, ou règle
   une copie automatique dans « Disques & NAS ».
-- **[Désinstaller](docs/MANUEL.md#desinstaller)** : Paramètres de Windows > Applications > Atlas IA. Atlas demande si tu veux garder tes données. Les modèles Ollama restent en place : supprime-les avant dans « Mes IA installées » si tu veux récupérer la place.
+- **[Désinstaller](docs/MANUEL.md#desinstaller)** : Paramètres de Windows > Applications > Atlas IA. une fenêtre te demande, type par type, s'il faut garder, exporter ou supprimer tes données, puis quels modèles et logiciels retirer. Par défaut, tes données sont gardées, et seul ce qu'Atlas a installé lui-même est coché.
+- **[Reprendre tes données](docs/MANUEL.md#reprendre-donnees)** : gardées, elles reviennent seules à la réinstallation ; exportées, elles se reprennent dans « Vérifier & réparer ».
 
 Le [fichier `.env`](docs/MANUEL.md#jeton-github) garde tes clés et quelques réglages, tous expliqués dans [`.env.example`](Atlas_Transfert_Claude/.env.example).
 

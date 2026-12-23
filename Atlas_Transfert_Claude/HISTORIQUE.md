@@ -6,6 +6,19 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.23.0 : désinstallation complète
+
+Avant, désinstaller Atlas posait une seule question et laissait Ollama, Docker, WSL, Python, les modèles et le cache de la fenêtre.
+
+- **Tes données, type par type** : discussions, souvenirs, projets, fichiers créés, apprentissage, skills, réglages et clés, sauvegardes.
+  Garder (choix de départ), exporter puis retirer, ou supprimer.
+- **Modèles et logiciels** : Atlas sépare ce qu'il a installé de ce qui était déjà là. Il prévient si d'autres modèles, conteneurs ou systèmes
+  Linux s'en servent, et ne les coche alors pas.
+- **Export vérifié** avant toute suppression, lisible sans Atlas pour les discussions et les souvenirs.
+- **Reprendre mes données**, dans « Vérifier & réparer » : ajoute un export à une nouvelle installation, sans rien écraser.
+
+Code : `atlas/uninstall.py`, `atlas/uninstall_ui.py`, `atlas/mesdonnees.py`, `installeur/atlas.iss`. Mode d'emploi : fiche « Désinstaller Atlas ».
+
 ## Nouveau v0.22.1 : mises à jour sans clé GitHub
 
 - Le dépôt d'Atlas est public : ni le Setup ni les mises à jour ne demandent plus de jeton GitHub.

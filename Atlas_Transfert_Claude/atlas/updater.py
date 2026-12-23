@@ -371,7 +371,7 @@ AREAS = {
     "pipeline_neural": "Réseau de calcul", "projects": "Projets", "raccourcis": "Raccourcis Windows", "scripts_bat": "Scripts Windows",
     "setup_auto": "Vérifier et réparer", "install_all": "Tout installer", "instance": "Un seul Atlas à la fois", "skill_evolution": "Skills et agents", "skill_select": "Skills et agents",
     "skills": "Skills et agents", "teacher": "Mode Professeur", "think": "Réflexion du modèle", "uncensored": "Niveaux du chat",
-    "updater": "Mises à jour", "vision": "Images", "voice": "Voix", "speech": "Belles voix",
+    "updater": "Mises à jour", "uninstall": "Désinstallation et reprise des données", "vision": "Images", "voice": "Voix", "speech": "Belles voix",
 }
 
 
