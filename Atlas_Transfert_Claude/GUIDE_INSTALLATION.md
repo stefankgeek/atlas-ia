@@ -36,7 +36,7 @@ Une veille web de départ (documentation Python, MDN, Wikipédia) est créée si
 elle ne remplace jamais ta propre configuration.
 
 **Tout installer (v0.22.0)** : dans Atlas, « Vérifier & réparer » puis « Tout installer » ajoute aussi WSL 2,
-Docker Desktop et ses images, la dictée et l'OCR, d'un seul accord. Si Windows doit redémarrer, Atlas se
+Docker Desktop et ses images, l'IA qui regarde les images (1,9 à 6,2 Go selon le PC), la dictée et l'OCR, d'un seul accord. Si Windows doit redémarrer, Atlas se
 rouvre seul ensuite (clé RunOnce) et termine. Chaque logiciel est expliqué dans le manuel, chapitre
 « Logiciels installés avec Atlas ». Restent à toi : la fenêtre d'autorisation de Windows (WSL 2, Docker),
 le contrat de Docker à son premier lancement et, si elle est coupée, la virtualisation dans le BIOS.

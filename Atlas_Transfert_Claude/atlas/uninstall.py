@@ -185,13 +185,14 @@ def items(places):
         out.append(_item("dictee", p.name, "Dictée vocale (Whisper " + p.name.rsplit("-", 1)[-1] + ")", md.human(md.size(p)), ours, path=str(p)))
 
     models = ollama_models()
+    from .vision import NAMES as VISION
     for m in models:
         ours = m["name"].startswith("atlas-") or m["name"] in known.get("modeles", [])
         shares = [o["name"] for o in models if o is not m and o["weights"] and o["weights"] == m["weights"]]
         text = ("Créé par Atlas." if m["name"].startswith("atlas-") else "Téléchargé par Atlas." if ours else UNKNOWN)
         if shares:
             text += " Partage son fichier avec " + ", ".join(shares) + " : la place n'est libérée que si tous partent."
-        out.append(_item("modele", m["name"], "Modèle " + m["name"], md.human(m["bytes"]), ours, text=text))
+        out.append(_item("modele", m["name"], "Modèle " + m["name"] + (" (IA de vision)" if m["name"] in VISION else ""), md.human(m["bytes"]), ours, text=text))
 
     docker = docker_view()
     for name, size in docker["images"].items():

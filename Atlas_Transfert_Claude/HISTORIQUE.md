@@ -12,6 +12,8 @@ Avant, sans modèle de vision installé, l'IA de texte répondait « je n'ai pas
 
 - **Installation en un clic** : si aucune IA installée ne voit, Atlas le dit tout de suite et propose le modèle adapté au PC, avec sa taille.
   Rien n'est téléchargé sans ce clic. « Regarder l'image » reprend ensuite la même question avec la même image.
+- **Installation automatique** : un nouveau PC reçoit ce modèle au premier démarrage, avec l'accord unique donné dans l'installeur. « Tout installer »
+  l'ajoute aussi, taille affichée. Il est ignoré si la mémoire ou la place manque. Une fois installé, chaque image est regardée directement.
 - **Choix du modèle** : Qwen3-VL (licence Apache 2.0, gratuit), 2B (1,9 Go), 4B (3,3 Go) ou 8B (6,2 Go).
   Le 8B n'est conseillé qu'avec une carte NVIDIA d'au moins 10 Go : sur AMD, un
   [défaut connu](https://github.com/ggml-org/llama.cpp/issues/21750) peut le faire planter sur une grande image.

@@ -33,7 +33,8 @@ def check(cid, label, status, detail, repair=None):
 CHECKS = [
     check("libs", "Modules Python (web, PDF, Word, Excel, PowerPoint, images)", "ok", "Tous présents."),
     check("ollama", "Moteur Ollama", "ok", "Démarré."),
-    check("model", "IA locale", "ok", "Installées : qwen3:8b, qwen2.5-coder:7b, qwen3-vl:4b-instruct"),
+    check("model", "IA locale", "ok", "Installées : qwen3:8b, qwen2.5-coder:7b"),
+    check("vision", "IA de vision (regarder les images)", "ok", "Installée : qwen3-vl:4b-instruct"),
     check("docker", "Bac à sable Docker (exécuter et tester du code)", "attention", "Docker est absent. Réparer installe Docker Desktop.", "docker"),
     check("voice", "Dictée vocale locale (Whisper)", "info", "Optionnel. Réparer installe faster-whisper (environ 100 Mo).", "voice"),
 ]

@@ -317,6 +317,20 @@ def confirm(text, title="Atlas IA"):
         return False
 
 
+def suggested_vision(hw=None, reserve=0, data_dir=None):
+    """Modèle de vision à installer sur ce PC : ({"name", "gb", "size"}, "") ou (None, raison). ``reserve`` : Go promis à l'autre IA."""
+    try:
+        from .gpu import load
+        from .model_catalog import disk_free, ollama_folder
+        from .vision import affordable
+        if hw is None:
+            from .resources import hardware
+            hw = hardware()
+        return affordable(hw, disk_free(ollama_folder()) - reserve * 1.12, cpu_only=load(data_dir or DATA)["device"] == "cpu")
+    except Exception as exc:
+        return None, f"Choix impossible : {exc}"
+
+
 def install_model(key=None, ask=True, log=print):
     """Démarre un Ollama temporaire sur le port d'Atlas, télécharge le modèle recommandé et crée l'alias Atlas."""
     from .brain_config import BRAINS, IDENTITY
@@ -329,8 +343,11 @@ def install_model(key=None, ask=True, log=print):
         key, b = choose_model()
     else:
         b = BRAINS[key]
+    eyes = suggested_vision(reserve=b["gb"])[0]
+    also = (f"\n\nAu premier démarrage, il téléchargera aussi {eyes['name']} (environ {eyes['size']}), qui regarde tes images sur ce PC."
+            if eyes else "")
     if ask and not confirm(f"Atlas va télécharger son modèle {b['alias']} (base {b['ollama']}, environ {b['gb']} Go), "
-                           f"choisi d'après la mémoire de ce PC.\n\nContinuer ?"):
+                           f"choisi d'après la mémoire de ce PC.{also}\n\nContinuer ?"):
         log("Téléchargement du modèle refusé : tu pourras l'installer plus tard dans Cerveau Atlas.")
         install_model.refused = True
         return False
@@ -426,6 +443,7 @@ def enable_evolutive(data_dir):
 def installer(neural=False, evolutive=False, model=False, ask=True, data_dir=DATA, log=print):
     """Étapes choisies dans l'installeur. Chaque étape est indépendante : un échec n'arrête pas les autres."""
     data_dir = Path(data_dir)
+    fresh = not (data_dir / "setup.json").is_file()
     report = {"time": time.time(), "neural": neural, "evolutive": evolutive, "model": model, "auto_repair": True, "steps": {}}
     adopt_python_marker(data_dir)
     prof = detect()
@@ -447,6 +465,8 @@ def installer(neural=False, evolutive=False, model=False, ask=True, data_dir=DAT
         report["steps"]["model"] = report["steps"]["ollama"] and install_model(ask=ask, log=log)
         # Refus explicite dans la boîte Oui/Non : Atlas ne retélécharge jamais l'IA de lui-même au démarrage.
         report["model_refused"] = bool(install_model.refused)
+        # v0.25.0 : l'accord couvre aussi l'IA de vision, téléchargée au premier démarrage. Une réinstallation sans question n'y touche pas.
+        report["vision"] = not install_model.refused and (ask or fresh)
     write_json(data_dir / "setup.json", report)
     log("Préparation terminée : " + json.dumps(report["steps"], ensure_ascii=False))
     return report
@@ -454,19 +474,23 @@ def installer(neural=False, evolutive=False, model=False, ask=True, data_dir=DAT
 
 # ---------------------------------------------------------------------------- autodiagnostic (serveur)
 # Ordre de « Tout installer » : d'abord ce qui fait marcher l'IA, puis l'entraînement, puis les options.
-INSTALL_ORDER = ("libs", "ollama", "model", "neural", "learning", "evolutive", "wsl", "docker", "images", "voice", "ocr")
+INSTALL_ORDER = ("libs", "ollama", "model", "vision", "neural", "learning", "evolutive", "wsl", "docker", "images", "voice", "ocr")
 PENDING = "installation_en_attente.json"   # étapes à reprendre après un redémarrage de Windows
 MAX_RESUMES = 3
 OPTIONAL = ("voice", "ocr")
 # Fiche du manuel qui explique le logiciel installé par chaque étape (bouton « i » de « Tout installer »).
-FICHES = {"libs": "logiciel-python", "ollama": "logiciel-ollama", "model": "logiciel-modele", "neural": "logiciel-pytorch",
+FICHES = {"libs": "logiciel-python", "ollama": "logiciel-ollama", "model": "logiciel-modele", "vision": "logiciel-vision", "neural": "logiciel-pytorch",
           "learning": "veille", "evolutive": "evolutive-mode", "wsl": "wsl", "docker": "docker-desktop", "images": "docker-images",
           "voice": "logiciel-whisper", "ocr": "logiciel-ocr"}
+
+class Skipped(Exception):
+    """Étape impossible sur ce PC (mémoire, disque) : ignorée, sans compter comme un échec."""
+
 
 class Setup:
     """Diagnostic au démarrage et réparations en arrière-plan, pilotés depuis l'interface."""
 
-    REPAIRS = ("libs", "neural", "ollama", "model", "learning", "evolutive", "wsl", "docker", "images", "voice", "ocr")
+    REPAIRS = ("libs", "neural", "ollama", "model", "vision", "learning", "evolutive", "wsl", "docker", "images", "voice", "ocr")
     POLL = 2                  # secondes entre deux lectures de la progression du téléchargement
     catalog = None            # catalogue des modèles, branché par le serveur (même choix d'IA que le guide)
 
@@ -546,11 +570,19 @@ class Setup:
                                          + (self.engine.status_message or "Clique sur Revérifier dans quelques secondes.")})
             else:
                 # v0.20.0 : comme le guide « Premiers pas », toute IA locale compte (alias Atlas ou modèle du catalogue).
-                local = atlas + [n for n in names if not n.startswith("atlas-")]
+                # v0.25.0 : l'IA de vision d'Atlas ne compte pas, sinon l'IA principale ne serait plus proposée.
+                from .vision import NAMES
+                local = atlas + [n for n in names if not n.startswith("atlas-") and n not in NAMES]
                 checks.append({"id": "model", "label": "IA locale", "status": "ok" if local else "attention",
                                "detail": ("Installées : " + ", ".join(local[:8])) if local else
                                "Aucune IA installée dans Ollama. « Installer » télécharge celle que conseille le guide pour ce PC.",
                                "repair": None if local else "model"})
+                seeing = [n for n in names if n in NAMES] or getattr(self.engine, "vision_models", list)()
+                eyes, why = (None, "") if seeing else self._suggested_vision()
+                checks.append({"id": "vision", "label": "IA de vision (regarder les images)", "status": "ok" if seeing else "info",
+                               "detail": "Installée : " + ", ".join(seeing[:4]) if seeing else
+                               f"Absente : Atlas ne voit pas les images. « Installer » télécharge {eyes['name']} ({eyes['size']})." if eyes else why,
+                               "size": eyes["size"] if eyes else "", "repair": "vision" if eyes else None})
         if self.learner:
             st = self.learner.status()
             res = st.get("last_result") or {}
@@ -661,6 +693,8 @@ class Setup:
             for rid in ids:
                 self._log(f"— Réparation : {rid}")
                 ok &= self._do(rid)
+                if ok and rid in ("model", "vision") and rid != ids[-1]:
+                    ok &= self._wait_download(False)      # un seul téléchargement d'IA à la fois
         except Exception as exc:
             ok = False
             self._log(f"Échec : {exc}")
@@ -748,6 +782,14 @@ class Setup:
             else:
                 key = self.engine.install_atlas("auto")
                 self._log(f"Téléchargement de la variante {key} lancé : suis-le dans Cerveau Atlas.")
+        elif rid == "vision":
+            if not self.engine:
+                raise ValueError("Moteur indisponible.")
+            row, why = self._suggested_vision()           # mesuré maintenant : l'IA principale vient peut-être de remplir le disque
+            if not row:
+                raise Skipped(why)
+            self.engine.pull(row["name"])                 # noté dans le registre à la fin, pour la désinstallation
+            self._log(f"Téléchargement de {row['name']} lancé.")
         elif rid == "learning":
             st = self.learner.status()
             cfg = dict(LEARNING_START) if not st["topics"] else {**st, "enabled": True}
@@ -827,19 +869,25 @@ class Setup:
         except Exception:
             return None, None
 
+    def _suggested_vision(self, reserve=0):
+        return suggested_vision(self.engine.refresh_hardware() if self.engine else None, reserve, self.data)
+
     def plan(self, refresh=True):
         """Ce que « Tout installer » ferait sur ce PC : une ligne par étape, dans l'ordre, avec la taille annoncée."""
         checks = self.diagnose() if refresh or not self.last else self.last
         need = {c["repair"] for c in checks if c.get("repair")}
         ids = {c["id"] for c in checks}
         if "ollama" in need and "model" not in ids:
-            need.add("model")            # Ollama absent : la liste des modèles est inconnue, donc aucun modèle
+            need |= {"model", "vision"}  # Ollama absent : la liste des modèles est inconnue, donc aucun modèle
         if "docker" in need:
             need.add("images")
         blocked = "virtualisation" in ids
         prof = detect(self.engine.refresh_hardware() if self.engine else None)
         name, gb = self._suggested_model()
         self._planned_model = name
+        eyes, why = self._suggested_vision((gb or 0) if "model" in need else 0)
+        if not eyes and "vision" in ids and not any(c["id"] == "vision" and c["status"] == "ok" for c in checks):
+            need.add("vision")           # absente et impossible ici : la ligne dit pourquoi
         size = lambda g: ("environ " + f"{g:.1f}".rstrip("0").rstrip(".").replace(".", ",") + " Go") if g else "plusieurs Go"
         bios = "Bloqué : la virtualisation est coupée dans le BIOS. Active-la d'abord (voir la fiche), puis relance."
         info = {
@@ -849,6 +897,8 @@ class Setup:
             "model": (f"Ton IA locale : {name}" if name else "Ton IA locale (conseillée pour ce PC)", size(gb),
                       "La plus forte qui tient dans la mémoire et la place libre de ce PC, comme dans « Premiers pas »."
                       if name else "Aucune IA ne tient dans la mémoire ou la place libre actuelles : libère de la place avant."),
+            "vision": (f"IA de vision : {eyes['name']}" if eyes else "IA de vision (regarder les images)", size(eyes and eyes["gb"]) if eyes else "non proposée",
+                       "Atlas regarde tes images avec elle, sur ce PC, puis revient à ton IA habituelle." if eyes else why),
             "neural": (f"Moteur d'entraînement PyTorch {TORCH_LABEL[prof['torch']]}", TORCH_SIZE[prof["torch"]], ""),
             "learning": ("Veille web de départ (documentation publique)", "petites pages, au fil de l'eau", ""),
             "evolutive": ("Intelligence évolutive", "aucun téléchargement", ""),
@@ -872,6 +922,7 @@ class Setup:
                          "optional": rid in OPTIONAL, "admin": rid in ("docker", "wsl"), "checked": rid in seen,
                          "fiche": FICHES.get(rid, ""), "blocked": blocked and rid in ("wsl", "docker", "images"),
                          "default": rid in need and rid not in OPTIONAL and not (rid == "model" and not name)
+                                    and not (rid == "vision" and not eyes)
                                     and not (blocked and rid in ("wsl", "docker", "images"))})
         return {"steps": rows, "todo": [r["id"] for r in rows if r["default"]], "job": self.status()["job"],
                 "pending": read_json(self.data / PENDING, {}).get("ids", [])}
@@ -899,20 +950,29 @@ class Setup:
         Atlas installe seul ce qui manque : Ollama, son démarrage, puis l'IA conseillée. Deux essais au plus.
         Sans cet accord, rien ne part : le bandeau et « Tout installer » le proposent en un clic. Vrai si une installation part."""
         missing = [c["repair"] for c in checks if c["id"] in ("ollama", "model") and c.get("repair")]
-        if not missing or self.choices.get("model") is not True or self.choices.get("model_refused"):
+        if self.choices.get("vision") is True and any(c["id"] == "vision" and c["status"] == "ok" for c in checks):
+            self._forget_vision()
+        # L'IA de vision suit le même accord, donné une fois à l'installation. Un Atlas plus ancien ne l'a pas : il la propose à la première image.
+        eyes = self.choices.get("vision") is True and (any(c["id"] == "vision" and c.get("repair") for c in checks) or "ollama" in missing)
+        if not (missing or eyes) or self.choices.get("model") is not True or self.choices.get("model_refused"):
             return False
         tries = int(self.choices.get("first_run_tries", 0))
         if tries >= 2:
             return False
         self.choices = {**self.choices, "first_run_tries": tries + 1}
         write_json(self.data / "setup.json", self.choices)
-        ids = ["ollama", "model"] + (["libs"] if any(c["id"] == "libs" and c.get("repair") for c in checks) else [])
+        ids = ["ollama", "model"] + (["vision"] if self.choices.get("vision") is True else []) + (["libs"] if any(c["id"] == "libs" and c.get("repair") for c in checks) else [])
         try:
             self.install_all(ids, resumed=True)
         except ValueError:
             return False
         self._log("Premier démarrage : Atlas installe ce qui manque pour avoir une IA sur ce PC (accord donné à l'installation).")
         return True
+
+    def _forget_vision(self):
+        """Accord utilisé : si la personne supprime ensuite cette IA, Atlas ne la retélécharge pas de lui-même."""
+        self.choices = {**self.choices, "vision": False}
+        write_json(self.data / "setup.json", self.choices)
 
     def resume(self):
         """Au démarrage d'Atlas : reprend les étapes mises en attente par un redémarrage de Windows. Vrai si une reprise part."""
@@ -964,7 +1024,7 @@ class Setup:
             for i, rid in enumerate(chosen, 1):
                 self._mark(rid, "en cours")
                 self._log(f"— Étape {i}/{n} : {rows[rid]['label']} ({rows[rid]['size']})")
-                if rid == "model" and results.get("ollama") == "échec":
+                if rid in ("model", "vision") and results.get("ollama") == "échec":
                     results[rid] = "ignorée"; self._log("Ignorée : Ollama n'est pas prêt."); self._mark(rid, "ignorée"); continue
                 if rid == "images" and not simulation and (self.reboot_needed or results.get("docker") == "échec"):
                     results[rid] = "plus tard"
@@ -977,10 +1037,18 @@ class Setup:
                         good = True
                     else:
                         good = self._do(rid)
-                        if good and rid == "model":
+                        if good and rid in ("model", "vision"):
                             good = self._wait_download(simulation)
-                            if good and getattr(self, "_model_started", ""):
+                            if good and rid == "vision" and self.choices.get("vision") is True:
+                                self._forget_vision()
+                            if good and rid == "model" and getattr(self, "_model_started", ""):
                                 record_installed(self.data, "modeles", item=self._model_started)
+                except Skipped as exc:
+                    self._log(f"Ignorée : {exc}")
+                    results[rid] = "ignorée"; self._mark(rid, "ignorée")
+                    if rid == "vision" and self.choices.get("vision") is True:
+                        self._forget_vision()
+                    continue
                 except Exception as exc:
                     good = False
                     self._log(f"Échec : {exc}")

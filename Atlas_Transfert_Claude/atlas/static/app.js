@@ -884,13 +884,13 @@ async function onlineSave(path,data){
 }
 // v0.12.0 : bulles « i ». Le texte s'ouvre sous l'élément, au clic, à la souris comme au doigt.
 const INFOS={
-  toutinstaller:"Un seul accord prépare ton PC : Atlas télécharge et installe chaque logiciel coché, l'un après l'autre. Sans winget, il prend l'installateur officiel et vérifie sa signature. Restent à toi : la fenêtre d'autorisation de Windows (WSL et Docker) et le contrat de Docker à son premier lancement. Chaque « i » de la liste ouvre la fiche du logiciel.",
+  toutinstaller:"Un seul accord prépare ton PC : Atlas télécharge et installe chaque logiciel coché, l'un après l'autre, y compris l'IA qui regarde les images. S'il manque de la place ou de la mémoire, elle est ignorée et la liste dit pourquoi. Sans winget, il prend l'installateur officiel et vérifie sa signature. Restent à toi : la fenêtre d'autorisation de Windows (WSL et Docker) et le contrat de Docker à son premier lancement. Chaque « i » de la liste ouvre la fiche du logiciel.",
   activite:"Chaque ligne donne l'heure, le type et ce qui se passe : modèle chargé ou retiré de la mémoire, mémoire du PC et de la carte graphique, question traitée, souvenir enregistré, apprentissage, téléchargement, erreur. Le texte de tes conversations et de tes souvenirs n'y est jamais écrit, et les clés sont masquées. Remonte dans la liste pour arrêter le défilement.",
   fenetrenoire:"C'est la même liste, dans une fenêtre à part. Tu peux la fermer à tout moment : Atlas continue de marcher. Décoche la case si tu ne veux plus la voir au démarrage.",
   reprendre:"À la désinstallation, « Exporter puis retirer » copie tes données dans un dossier « Atlas-export ». Ici, Atlas le relit : il vérifie que chaque fichier est intact, puis ajoute discussions, souvenirs, projets, apprentissage, skills et réglages au prochain démarrage. Rien n'est effacé : un fichier différent déjà présent est d'abord copié dans _backups, et une clé déjà renseignée est gardée.",
   miseajour:"Atlas vérifie chaque nouvelle version avant de la garder. Problème grave : il remet l'ancienne tout seul. Petit défaut : il garde la nouvelle et te dit quelle fonction est concernée. Tes conversations et tes réglages ne sont jamais touchés. Plus de détails : « Manuel », fiche « Mettre Atlas à jour ».",
   // v0.25.0 : images jointes.
-  vision:"Une IA de texte lit et écrit, mais ne voit pas. Pour regarder une image, Atlas a besoin d'une deuxième IA, dite « de vision ». Il la prend seulement quand tu joins une image, puis revient à ton IA habituelle. Tout se passe sur ton PC : l'image ne part pas sur Internet. La taille proposée dépend de ta carte graphique et de ta mémoire. Tu peux la supprimer quand tu veux dans « Mes IA installées ».",
+  vision:"Une IA de texte lit et écrit, mais ne voit pas. Pour regarder une image, Atlas a besoin d'une deuxième IA, dite « de vision ». Il la prend seulement quand tu joins une image, puis revient à ton IA habituelle. Tout se passe sur ton PC : l'image ne part pas sur Internet. La taille proposée dépend de ta carte graphique et de ta mémoire. « Tout installer » l'installe aussi ; une fois en place, Atlas regarde chaque image sans rien te demander. Tu peux la supprimer quand tu veux dans « Mes IA installées ».",
   // v0.22.0 : niveaux du chat.
   noncensure:"Normal : le modèle choisi répond, avec ses refus habituels. Non censuré : un modèle local dont on a retiré les refus aborde presque tous les sujets sans faire la morale, et signale encore un danger réel. Extrême : le même modèle, sans avertissement ni détour, y compris sur des sujets crus ou sombres ; Atlas te demande de confirmer. Aux deux derniers niveaux, il se trompe davantage : vérifie. À tous les niveaux, il a pour consigne de refuser d'aider à causer un tort grave à quelqu'un et tout contenu sexuel impliquant un mineur. Atlas choisit la taille du modèle selon ce PC et revient à « Normal » quand tu le fermes.",
   enligne:"Atlas répond normalement avec l'IA installée sur ton PC. Ici, tu peux aussi lui faire utiliser des IA plus puissantes, installées sur les ordinateurs d'autres organisations et accessibles par Internet.",
@@ -2427,7 +2427,7 @@ loadStatus().catch(()=>{});setInterval(()=>{if(!$("ev8-dialog").open)loadStatus(
     const noAi=!!r.no_ai&&!job.active;
     $("diag-banner").classList.toggle("hidden",!(errs||job.active||noAi));
     $("diag-banner-text").textContent=job.active?(job.id==="tout"?"Installation en cours : ":"Réparation automatique en cours : ")+(job.text||"")
-      :noAi?"Atlas n'a pas encore d'IA sur ce PC. Un clic installe Ollama, le démarre et télécharge l'IA conseillée (taille affichée avant). En attendant, les IA en ligne restent utilisables."
+      :noAi?"Atlas n'a pas encore d'IA sur ce PC. Un clic installe Ollama, le démarre et télécharge l'IA conseillée, puis celle qui voit les images (tailles affichées avant). En attendant, les IA en ligne restent utilisables."
       :errs+" composant(s) d'Atlas à réparer.";
     $("diag-banner-install").classList.toggle("hidden",!noAi);
     $("diag-state").textContent=job.active?"Réparation…":checks.length?(bad.length?bad.length+" à traiter":"Tout est prêt"):"Vérification…";
@@ -2436,15 +2436,16 @@ loadStatus().catch(()=>{});setInterval(()=>{if(!$("ev8-dialog").open)loadStatus(
     for(const c of checks){
       const row=el("div","diag-row "+c.status);const t=el("div");t.append(el("strong","",c.label+" · "+(LABEL[c.status]||c.status)),el("small","",c.detail||""));row.append(t);
       if(c.fiche){const i=button("En savoir plus",()=>window.openManualSheet&&window.openManualSheet(c.fiche),"link-inline");t.append(i)}
-      if(c.repair){const b=button(c.repair==="model"?"Installer":"Réparer",()=>fix([c.repair]),"secondary");b.disabled=!!job.active;row.append(b)}
+      if(c.repair){const b=button(["model","vision"].includes(c.repair)?"Installer":"Réparer",()=>fix([c.repair]),"secondary");b.disabled=!!job.active;row.append(b)}
       list.append(row);
     }
-    $("diag-fix-all").disabled=!!job.active||!checks.some(c=>c.repair&&!["model","docker","voice","ocr"].includes(c.repair)&&c.status!=="info");
+    $("diag-fix-all").disabled=!!job.active||!checks.some(c=>c.repair&&!["model","vision","docker","voice","ocr"].includes(c.repair)&&c.status!=="info");
     $("diag-log").textContent=(job.log||[]).join("\n")||"Aucune réparation.";
   }
   async function load(){try{render(await api("/api/diagnostic"))}catch(e){}}
   async function fix(ids){
     if(ids.includes("model")&&!confirm("Télécharger le modèle Atlas recommandé ? Plusieurs gigaoctets."))return;
+    if(ids.includes("vision")&&!confirm("Télécharger l'IA de vision ("+((last&&last.checks||[]).find(c=>c.id==="vision")||{}).size+") ? Elle regarde tes images sur ce PC."))return;
     if(ids.includes("docker")&&!confirm("Installer Docker Desktop (environ 600 Mo) ? Windows demandera l'autorisation administrateur."))return;
     try{render(await api("/api/diagnostic/repair",{ids}))}catch(e){dialogError(e)}
   }
@@ -2452,7 +2453,7 @@ loadStatus().catch(()=>{});setInterval(()=>{if(!$("ev8-dialog").open)loadStatus(
   $("diag-open").addEventListener("click",open);$("diag-banner-open").addEventListener("click",open);
   $("diag-banner-install").addEventListener("click",()=>window.openInstallAll&&window.openInstallAll());
   $("diag-refresh").addEventListener("click",()=>api("/api/diagnostic/run",{}).then(render).catch(dialogError));
-  $("diag-fix-all").addEventListener("click",()=>fix((last&&last.checks||[]).filter(c=>c.repair&&!["model","docker"].includes(c.repair)).map(c=>c.repair)));
+  $("diag-fix-all").addEventListener("click",()=>fix((last&&last.checks||[]).filter(c=>c.repair&&!["model","vision","docker"].includes(c.repair)).map(c=>c.repair)));
   load();timer=setInterval(()=>{if($("diag-dialog").open||(last&&last.job&&last.job.active)||!last||!(last.checks||[]).length)load()},4000);
 })();
 
@@ -2764,7 +2765,7 @@ loadProjects().catch(()=>{});
     modele(s){
       const out=[text("C'est le cerveau d'Atlas : un programme installé chez toi. Il répond sans Internet, il est gratuit, et ce que tu lui écris reste sur ton PC.")];
       if(s.done)return [...out,result("C'est prêt : "+(s.name||"ton IA")+" est installée."),
-        text("Pour les images, Atlas utilise une autre IA, qui sait voir. Joins une image dans le chat : si elle manque, il te propose de l'installer en un clic."),
+        text("Pour les images, Atlas utilise une autre IA, qui sait voir. « Tout installer » la télécharge avec le reste. Si elle manque, joins une image dans le chat : il te propose de l'installer en un clic."),
         text("Tu peux en avoir plusieurs. « Mes IA installées » montre leur taille, en ajoute avec la disquette et en supprime avec la poubelle rouge."),row(open("Voir mes IA installées","installed-open"))];
       if(s.repair)return [...out,text("Atlas prépare ton PC : "+s.repair),progress(undefined,"Préparation en cours")];
       if(!s.connected)return [...out,text("Le moteur qui fait fonctionner l'IA ne tourne pas encore. Le plus simple : « Tout installer » installe le moteur, ton IA et le reste en une fois, après ton accord."),

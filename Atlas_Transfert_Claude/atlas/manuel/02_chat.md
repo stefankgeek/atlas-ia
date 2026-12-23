@@ -145,10 +145,10 @@ fenetre: catalogue-dialog
 montre: #catalogue-local > [data-model="qwen3-vl:4b-instruct"]
 questions: atlas ne voit pas les images ; atlas dit qu'il n'a pas de vision ; lire une image ; modèle vision ; analyser une photo ; installer le modèle de vision
 mots: image vision photo capture ocr texte
-voir: joindre-fichier catalogue
+voir: joindre-fichier logiciel-vision catalogue
 Pour regarder une image, Atlas prend tout seul un modèle « Vision » installé sur ton PC, puis revient à ton modèle habituel.
 Pourquoi: Une IA de texte ne voit rien. Le modèle de vision travaille sur ton PC : l'image ne part pas sur Internet.
-Comment: Glisse ton image dans le chat et pose ta question. | La première fois, Atlas propose d'installer le modèle adapté à ton PC : appuie sur « Installer ». | À la fin du téléchargement, appuie sur « Regarder l'image » : il reprend ta question avec la même image.
+Comment: Glisse ton image dans le chat et pose ta question : si le modèle est installé, Atlas la regarde directement. | S'il manque, Atlas propose celui qui convient à ton PC : appuie sur « Installer ». « Tout installer » l'ajoute aussi. | À la fin du téléchargement, appuie sur « Regarder l'image » : il reprend ta question avec la même image.
 Exemple: Joins la photo d'une étiquette et demande « Quel est le prix ? ».
 Conseil: Joins de nouveau l'image si tu poses une autre question dessus. Pour choisir toi-même, « Catalogue IA locales » montre les modèles marqués « Vision ».
 

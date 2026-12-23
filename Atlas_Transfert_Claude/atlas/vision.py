@@ -11,7 +11,7 @@ import re
 from .resources import CATALOG
 from .uncensored import budget
 
-SMALL, MEDIUM, LARGE = "qwen3-vl:2b-instruct", "qwen3-vl:4b-instruct", "qwen3-vl:8b-instruct"
+SMALL, MEDIUM, LARGE = NAMES = "qwen3-vl:2b-instruct", "qwen3-vl:4b-instruct", "qwen3-vl:8b-instruct"
 OCR_MARK = "Texte lu dans l'image"          # écrit par files.extract quand l'OCR a trouvé du texte
 NOT_SHOWN = ("Cette image ne t'est pas montrée : tu n'en connais que la description et le texte lu ci-dessous. "
              "Réponds à partir de ce texte et dis-le clairement.\n")
@@ -34,6 +34,17 @@ def recommend(hw, cpu_only=False):
     nvidia = 0 if cpu_only else max((float(g.get("vram", 0) or 0) for g in hw.get("gpu") or []), default=0)
     name = LARGE if nvidia >= 10 else MEDIUM if room >= 4.5 else SMALL
     return {"name": name, "gb": CATALOG[name]["gb"], "size": CATALOG[name]["size"]}
+
+
+def affordable(hw, free, cpu_only=False):
+    """Pour une installation automatique : (modèle conseillé, "") ou (None, raison) si la mémoire ou le disque ne suffit pas."""
+    row = recommend(hw, cpu_only)
+    if budget(hw, cpu_only) < row["gb"]:
+        return None, "Ce PC n'a pas assez de mémoire pour regarder des images."
+    need = row["gb"] * 1.12 + 2
+    if free < need:
+        return None, f"Pas assez de place : il faut environ {need:.0f} Go libres en plus du reste."
+    return row, ""
 
 
 def pick(seeing, hw, cpu_only=False):

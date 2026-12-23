@@ -18,7 +18,7 @@ montre: #diag-install-all
 questions: comment tout installer ; installation automatique ; qu'est-ce qu'il faut installer
 mots: installer ollama pytorch docker modules wsl automatique
 voir: logiciels-atlas verifier-reparer docker-desktop redemarrage-installation
-Un seul bouton prépare ton PC : moteur Ollama, IA conseillée, moteur d'entraînement, veille web, WSL 2, Docker et ses images. Tout se télécharge et s'installe à la suite, sans autre clic.
+Un seul bouton prépare ton PC : moteur Ollama, IA conseillée, IA de vision, moteur d'entraînement, veille web, WSL 2, Docker et ses images. Tout se télécharge et s'installe à la suite, sans autre clic.
 Pourquoi: Tu évites d'installer chaque outil à la main. Atlas affiche la taille de chaque téléchargement avant de commencer, et un « i » à chaque ligne explique le logiciel.
 Comment: Ouvre « Vérifier & réparer ». | Appuie sur « Tout installer ». | Décoche ce que tu ne veux pas. Appuie sur un « i » pour savoir à quoi sert un logiciel. | Appuie une fois sur « Tout installer » et laisse Atlas ouvert. | Réponds Oui à la fenêtre d'autorisation de Windows (WSL 2 et Docker). | Si Atlas affiche « Redémarrer maintenant », redémarre : Atlas se rouvre seul et termine.
 Exemple: Tu ne veux pas tester de code ? Décoche WSL 2, Docker et ses images, tu gagnes plusieurs Go.

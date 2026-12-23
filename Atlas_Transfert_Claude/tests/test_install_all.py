@@ -31,6 +31,13 @@ class FakeEngine:
     def installed_ollama(self):
         return [{"name": n} for n in self.pc["models"]]
 
+    def vision_models(self):
+        return []
+
+    def pull(self, name):
+        self.pc["calls"].append("vision"); self.pc["models"].append(name)
+        self.download = {"active": False, "text": name + " disponible.", "progress": 100}
+
 
 class FakeCatalog:
     def __init__(self, pc, engine):
@@ -136,6 +143,7 @@ class ToutInstaller(unittest.TestCase):
             patch("atlas.ollama.executable", lambda: "ollama.exe" if pc["ollama"] else None),
             patch.object(setup_auto.Setup, "_models", lambda self_: (list(pc["models"]), pc["engine"])),
             patch.object(setup_auto.Setup, "_suggested_model", lambda self_: ("qwen3:14b", 9.3)),
+            patch("atlas.model_catalog.disk_free", lambda p: pc.get("free", 200)),
             patch("atlas.sandbox.prepare_status", lambda *a: {"available": pc["docker"], "images": {},
                                                                "message": "Docker absent."}),
         ]
@@ -154,7 +162,7 @@ class ToutInstaller(unittest.TestCase):
     def test_plan_pc_vierge(self):
         plan = self.s.plan()
         rows = {r["id"]: r for r in plan["steps"]}
-        self.assertEqual(plan["todo"], ["libs", "ollama", "model", "neural", "learning", "evolutive", "wsl", "docker", "images"])
+        self.assertEqual(plan["todo"], ["libs", "ollama", "model", "vision", "neural", "learning", "evolutive", "wsl", "docker", "images"])
         self.assertTrue(rows["docker"]["admin"] and rows["wsl"]["admin"])
         self.assertEqual(rows["docker"]["fiche"], "docker-desktop")
         self.assertTrue(rows["voice"]["optional"] and rows["voice"]["needed"] and not rows["voice"]["default"])
@@ -166,12 +174,12 @@ class ToutInstaller(unittest.TestCase):
         job = self.wait()
         # Ordre : l'IA d'abord (moteur puis modèle, téléchargement attendu), puis l'entraînement, WSL et Docker.
         self.assertEqual([c for c in self.pc["calls"] if c != "start"],
-                         ["libs", "ollama", "model", "neural", "learning", "evolutive", "wsl", "docker", "runonce"])
-        self.assertEqual(self.pc["models"], ["qwen3:14b"])
+                         ["libs", "ollama", "model", "vision", "neural", "learning", "evolutive", "wsl", "docker", "runonce"])
+        self.assertEqual(self.pc["models"], ["qwen3:14b", "qwen3-vl:4b-instruct"])
         self.assertEqual(job["steps"]["images"], "plus tard")   # Windows doit d'abord redémarrer
         self.assertTrue(job["ok"] and job["reboot"])
         log = "\n".join(job["log"])
-        self.assertIn("Étape 3/9", log)
+        self.assertIn("Étape 3/10", log)
         self.assertIn("Téléchargement de l'IA : 70 %", log)
         self.assertIn("Redémarrer maintenant", log)
         self.assertEqual(setup_auto.read_json(self.s.data / setup_auto.PENDING, {})["ids"], ["docker", "images"])
@@ -211,7 +219,7 @@ class ToutInstaller(unittest.TestCase):
         self.assertIn("En échec : Ollama", job["log"][-1])
 
     def test_options_seulement_si_cochees(self):
-        self.pc.update(libs=True, torch=True, ollama=True, engine=True, models=["qwen3:14b"], docker=True)
+        self.pc.update(libs=True, torch=True, ollama=True, engine=True, models=["qwen3:14b", "qwen3-vl:4b-instruct"], docker=True)
         self.s.learner.cfg.update(topics=["python"], enabled=True)
         self.s.evolutive.mode = "évolution"
         with patch("atlas.sandbox.prepare_status", lambda *a: {"available": True, "images": {"python": True}}):
@@ -265,6 +273,56 @@ class PremierDemarrage(ToutInstaller.__mro__[0]):
         st = self.s.status()
         self.assertTrue(st["no_ai"])                                 # le bandeau propose « Tout installer »
         self.assertIn("Ollama", st["no_ai_reason"])
+
+    def test_vision_avec_l_accord_de_l_installeur(self):
+        self.s.choices = {"model": True, "vision": True}
+        self.assertTrue(self.s.first_run(self.s.diagnose()))
+        self.assertTrue(self.wait()["ok"])
+        self.assertEqual([c for c in self.pc["calls"] if c != "start"], ["libs", "ollama", "model", "vision"])
+        # Supprimée ensuite par la personne : Atlas ne la retélécharge pas.
+        self.pc["models"].remove("qwen3-vl:4b-instruct")
+        self.assertFalse(self.s.first_run(self.s.diagnose()))
+
+    def test_vision_quand_l_installeur_a_deja_mis_l_ia(self):
+        self.pc.update(libs=True, ollama=True, engine=True, models=["atlas-dense:14b"])
+        self.s.choices = {"model": True}                             # Atlas déjà installé, accord d'avant la 0.25.0
+        self.assertFalse(self.s.first_run(self.s.diagnose()))
+        self.s.choices = {"model": True, "vision": True}
+        self.assertTrue(self.s.first_run(self.s.diagnose()))
+        self.assertTrue(self.wait()["ok"])
+        self.assertEqual(self.pc["calls"], ["vision"])
+
+    def test_vision_ignoree_sans_place_ni_memoire(self):
+        self.pc["free"] = 14                                         # assez pour l'IA principale seule
+        row = {r["id"]: r for r in self.s.plan()["steps"]}["vision"]
+        self.assertTrue(row["needed"] and not row["default"])
+        self.assertIn("place", row["note"])
+        self.pc["free"] = 4
+        self.s.choices = {"model": True, "vision": True}
+        self.assertTrue(self.s.first_run(self.s.diagnose()))
+        job = self.wait()
+        self.assertEqual(job["steps"]["vision"], "ignorée")
+        self.assertTrue(job["ok"])
+        self.assertNotIn("vision", self.pc["calls"])
+        self.pc["free"] = 200; self.engine.hw = {"ram": 6, "gpu": []}
+        self.assertIn("mémoire", setup_auto.suggested_vision(self.engine.hw)[1])
+
+    def test_accord_vision_dans_l_installeur(self):
+        said = []
+        with tempfile.TemporaryDirectory() as d, \
+             patch.object(setup_auto, "detect", lambda *a: {"notes": [], "torch": "cpu"}), \
+             patch("atlas.resources.hardware", lambda *a, **k: {"ram": 32, "gpu": []}), \
+             patch.object(setup_auto, "confirm", lambda text: said.append(text) or False):
+            self.pc["ollama"] = True
+            run = lambda **k: setup_auto.installer(model=True, data_dir=d, log=lambda *_: None, **k)["vision"]
+            self.assertFalse(run(ask=True))                          # refus : ni l'une ni l'autre
+            self.assertIn("qwen3-vl:4b-instruct", said[0])
+            with patch.object(setup_auto, "install_model", lambda **k: True):
+                setup_auto.install_model.refused = False
+                self.assertTrue(run(ask=True))
+                self.assertFalse(run(ask=False))                     # réinstallation silencieuse : aucun accord nouveau
+                Path(d, "setup.json").unlink()
+                self.assertTrue(run(ask=False))                      # première installation silencieuse
 
     def test_ollama_installe_mais_arrete(self):
         self.pc.update(libs=True, ollama=True, engine=False, models=["qwen3:14b"])
