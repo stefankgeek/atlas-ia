@@ -605,17 +605,19 @@ Voir aussi : [Faire lire une image à Atlas](#images-vision) · [Mes fichiers](#
 <a name="images-vision"></a>
 ### Faire lire une image à Atlas
 
-Pour comprendre une image, il faut un modèle « Vision ». Atlas le prend tout seul quand tu joins une image.
+Pour regarder une image, Atlas prend tout seul un modèle « Vision » installé sur ton PC, puis revient à ton modèle habituel.
+
+**Pourquoi ?** Une IA de texte ne voit rien. Le modèle de vision travaille sur ton PC : l'image ne part pas sur Internet.
 
 **Comment faire**
 
-- Ouvre « Catalogue IA locales ».
-- Installe un modèle marqué « Vision ».
-- Joins ton image dans le chat et pose ta question.
+- Glisse ton image dans le chat et pose ta question.
+- La première fois, Atlas propose d'installer le modèle adapté à ton PC : appuie sur « Installer ».
+- À la fin du téléchargement, appuie sur « Regarder l'image » : il reprend ta question avec la même image.
 
-**Exemple** : qwen2.5vl:3b (3,2 Go) convient à un PC modeste, qwen2.5vl:7b (6 Go) voit mieux.
+**Exemple** : Joins la photo d'une étiquette et demande « Quel est le prix ? ».
 
-**Conseil** : Pour lire seulement du texte, installe l'OCR dans « Vérifier & réparer ».
+**Conseil** : Joins de nouveau l'image si tu poses une autre question dessus. Pour choisir toi-même, « Catalogue IA locales » montre les modèles marqués « Vision ».
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/images-vision.webp" alt="Capture : Faire lire une image à Atlas" width="620">
 

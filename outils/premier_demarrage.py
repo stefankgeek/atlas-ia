@@ -2,10 +2,12 @@
 
 Simule une installation où la case « Ollama et modèle » a été cochée (setup.json : model = true), puis lance le vrai
 serveur d'Atlas. Sans aucun clic, Atlas doit : installer Ollama (winget ou téléchargement direct), le démarrer, télécharger
-l'IA conseillée pour ce PC, et cette IA doit répondre. Tout ce qui est téléchargé est réel ; rien n'est simulé.
+l'IA conseillée pour ce PC, et cette IA doit répondre. Ensuite, Atlas doit proposer un modèle de vision, l'installer après accord et lire une image. Tout ce qui est téléchargé est réel ; rien n'est simulé.
 
 Sortie : 0 si l'IA répond, 1 sinon. Le journal de « Tout installer » est affiché à la fin.
 """
+import base64
+import io
 import json
 import os
 import re
@@ -30,6 +32,36 @@ def call(path, token=None, body=None, timeout=30):
     with NO_PROXY.open(req, timeout=timeout) as r:
         raw = r.read()
     return raw.decode("utf-8") if path == "/" else json.loads(raw)
+
+
+def look(token):
+    """v0.25.0 : Atlas propose un modèle de vision, le télécharge après accord, puis lit un prix dans une image."""
+    from PIL import Image, ImageDraw, ImageFont
+    image = Image.new("RGB", (560, 400), "white")
+    ImageDraw.Draw(image).text((60, 150), "PRIX 42 EUROS", fill="black", font=ImageFont.load_default(56))
+    raw = io.BytesIO()
+    image.save(raw, "PNG")
+    joined = call("/api/files/upload", token, {"name": "prix.png", "data": base64.b64encode(raw.getvalue()).decode()})
+    chat = call("/api/chats/new", token, {})["id"]
+    ask = {"chat": chat, "message": "Quel prix est écrit sur cette image ?", "files": [joined["id"]], "model": "auto", "web_mode": "off", "skills_mode": "off"}
+    first = call("/api/chat", token, ask, timeout=900)["metadata"]
+    offer = first.get("vision_offer")
+    print("Modèle de vision proposé :", offer)
+    if not offer:
+        return False
+    call("/api/vision/install", token, {"confirm": True})
+    start = time.monotonic()
+    while time.monotonic() - start < 15 * 60:
+        time.sleep(5)
+        state = call("/api/status", token)
+        if not state["download"]["active"]:
+            break
+    print("Téléchargement :", state["download"]["text"])
+    if offer["name"] not in state["models"]:
+        return False
+    seen = call("/api/chat", token, ask, timeout=1200)
+    print("Image vue par :", seen["metadata"].get("vision"), "- réponse :", repr(seen["answer"][:300]))
+    return "42" in seen["answer"] and (seen["metadata"].get("vision") or {}).get("model") == offer["name"]
 
 
 def main():
@@ -86,7 +118,7 @@ def main():
             with NO_PROXY.open(req, timeout=600) as r:
                 answer = json.load(r).get("response", "").strip()
             print(f"Réponse de {name} : {answer[:200]!r}")
-            ok = bool(answer)
+            ok = bool(answer) and look(token)
     finally:
         server.terminate()
         try:
@@ -98,7 +130,7 @@ def main():
         if engine_log.is_file():
             print("\n--- Fin du journal d'Ollama ---\n" + engine_log.read_text(encoding="utf-8", errors="replace")[-3000:])
         print("\n--- Fin du journal du serveur ---\n" + (data / "serveur.log").read_text(encoding="utf-8", errors="replace")[-3000:])
-    print("RÉSULTAT :", "l'IA locale répond, installée sans aucun clic." if ok else "ÉCHEC.")
+    print("RÉSULTAT :", "l'IA locale répond, installée sans aucun clic, et Atlas lit une image." if ok else "ÉCHEC.")
     return 0 if ok else 1
 
 

@@ -121,7 +121,7 @@ Tu écris en bas de l'écran. Entrée envoie, Maj+Entrée va à la ligne, Échap
 | [Connecteurs](docs/MANUEL.md#connecteurs-chat) | Laisse l'IA utiliser les outils que tu as branchés. |
 | [Experts réseau](docs/MANUEL.md#experts-reseau) | Demande l'avis des autres PC que tu as inscrits. |
 | [Joindre un fichier](docs/MANUEL.md#joindre-fichier) | Glisse un PDF, un Word, un Excel, un PowerPoint, du code ou une image sur le chat, ou colle une capture : une miniature s'affiche. 25 Mo maximum chacun. Les totaux des tableaux sont calculés par Atlas. |
-| [Images](docs/MANUEL.md#images-vision) | Un modèle « Vision » installé lit photos et captures d'écran. |
+| [Images](docs/MANUEL.md#images-vision) | Un modèle « Vision » regarde photos et captures d'écran, sur ton PC. S'il manque, Atlas propose de l'installer en un clic. |
 | [Dictée](docs/MANUEL.md#dicter) | Ta parole transcrite sur ton PC. S'installe en option. |
 | [Belles voix](docs/MANUEL.md#belles-voix) | « Lire » lit une réponse avec les voix de Windows, ou une voix plus naturelle à installer : Kokoro (0,4 Go, sur le processeur) ou Qwen3-TTS (2,3 Go, sur la carte graphique). |
 | [Changer de voix](docs/MANUEL.md#changer-voix) | Une seule famille installée à la fois : la nouvelle remplace l'ancienne, supprimée seulement quand la nouvelle est essayée. |
@@ -406,7 +406,7 @@ Atlas mesure ton matériel et te conseille un modèle dans « Catalogue IA local
 | `qwen3:4b` | 2,5 Go | Usage léger |
 | `qwen3:8b` | 5,2 Go | Usage polyvalent |
 | `qwen2.5-coder:7b` | 4,7 Go | Programmation |
-| `qwen2.5vl:3b` | 3,2 Go | Lire des images |
+| `qwen3-vl:4b-instruct` | 3,3 Go | Regarder des images |
 | `qwen3:14b` | 9,3 Go | Meilleures réponses |
 | `gpt-oss:20b` | 14 Go | Raisonnement |
 | `qwen3:30b` | 19 Go | PC très bien équipé |

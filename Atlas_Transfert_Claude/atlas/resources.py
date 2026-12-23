@@ -25,6 +25,9 @@ CATALOG = {
     "qwen2.5:32b": {"label":"Avancé • dense 32B","size":"20 Go","gb":20,"rank":8,"moe":False},
     # v0.9.4 : modèles qui voient (images, captures d'écran, documents photographiés). Rang bas : jamais
     # choisis d'office pour le texte ; Atlas les prend tout seul quand une image est jointe.
+    "qwen3-vl:2b-instruct": {"label":"Vision • dense 2B (images)","size":"1,9 Go","gb":1.9,"rank":1,"moe":False,"vision":True},
+    "qwen3-vl:4b-instruct": {"label":"Vision • dense 4B (images)","size":"3,3 Go","gb":3.3,"rank":1,"moe":False,"vision":True},
+    "qwen3-vl:8b-instruct": {"label":"Vision • dense 8B (images)","size":"6,2 Go","gb":6.2,"rank":2,"moe":False,"vision":True},
     "qwen2.5vl:3b": {"label":"Vision • dense 3B (images)","size":"3,2 Go","gb":3.2,"rank":1,"moe":False,"vision":True},
     "gemma3:4b": {"label":"Vision • dense 4B (images)","size":"3,3 Go","gb":3.3,"rank":1,"moe":False,"vision":True},
     "qwen2.5vl:7b": {"label":"Vision • dense 7B (images)","size":"6 Go","gb":6,"rank":2,"moe":False,"vision":True},
@@ -83,6 +86,8 @@ def select_installed(items,hw):
     items=[x for x in items if not is_uncensored(x.get("name"))]
     if not items:
         raise ValueError("Aucun modèle local installé.")
+    # v0.25.0 : un modèle de vision ne répond au texte que s'il est seul.
+    items=[x for x in items if not CATALOG.get(x.get("name"),{}).get("vision")] or items
     rows=[]
     for item in items:
         name=item.get("name","")

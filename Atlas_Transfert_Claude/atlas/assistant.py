@@ -211,7 +211,8 @@ def reply(engine, memory, chat, user, model, web_mode="off", persona="general", 
     online = is_online(model)
     if not online and model not in engine.tags():
         raise ValueError("Sélectionne un modèle local installé dans Diagnostics.")
-    history = memory.messages(chat)
+    # v0.25.0 : la proposition d'installer un modèle de vision n'est pas une réponse ; la relire ferait croire au modèle qu'il ne voit pas.
+    history = [h for h in memory.messages(chat) if not ((h.get("metadata") or {}).get("vision_offer") and not h["metadata"].get("model"))]
     warnings, sources, query = [], [], ""
     who = "l'IA en ligne" if online else "le modèle local"
     if online:
@@ -254,9 +255,12 @@ def reply(engine, memory, chat, user, model, web_mode="off", persona="general", 
         num_predict = max(num_predict, min(4096, num_ctx // 2))
     if skills_context:
         system += "\n\n" + skills_context
-    if num_ctx > 2048:
+    from . import vision
+    if num_ctx > 2048 and (not images or vision.wants_file(user)):
         from .files import FILE_GUIDE
         system += "\n\n" + FILE_GUIDE
+    if images:
+        system += "\n\n" + vision.RULE
     # Plafonds distincts pour conserver de la place à la question et à la réponse.
     context = []
     for i, source in enumerate(sources):

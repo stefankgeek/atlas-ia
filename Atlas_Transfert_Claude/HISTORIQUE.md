@@ -6,6 +6,21 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.25.0 : Atlas voit les images
+
+Avant, sans modèle de vision installé, l'IA de texte répondait « je n'ai pas de vision ». L'explication était cachée dans « Remarques ».
+
+- **Installation en un clic** : si aucune IA installée ne voit, Atlas le dit tout de suite et propose le modèle adapté au PC, avec sa taille.
+  Rien n'est téléchargé sans ce clic. « Regarder l'image » reprend ensuite la même question avec la même image.
+- **Choix du modèle** : Qwen3-VL (licence Apache 2.0, gratuit), 2B (1,9 Go), 4B (3,3 Go) ou 8B (6,2 Go).
+  Le 8B n'est conseillé qu'avec une carte NVIDIA d'au moins 10 Go : sur AMD, un
+  [défaut connu](https://github.com/ggml-org/llama.cpp/issues/21750) peut le faire planter sur une grande image.
+- **Retour automatique** : le modèle de vision ne répond qu'aux messages avec une image. Le modèle habituel reprend ensuite.
+- **Réponses plus justes** : le modèle de vision reçoit une consigne courte. Avec la consigne complète, il répondait par une page web.
+- **Régénérer et Modifier** gardent les fichiers joints. Une image dont le texte a été lu (OCR) reste utilisable sans modèle de vision.
+
+Code : `atlas/vision.py`, `atlas/server.py`. Mode d'emploi : fiche « Faire lire une image à Atlas ».
+
 ## Nouveau v0.24.0 : glisser des fichiers, avec miniatures
 
 Avant, seul le trombone marchait et un fichier joint n'affichait que son nom.

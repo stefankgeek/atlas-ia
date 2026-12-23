@@ -41,6 +41,7 @@ from .projects import Projects
 from .online import Online, is_online, local_only
 from .installed import Installed
 from .uncensored import LEVELS, ask_first, choose, is_uncensored
+from . import vision
 from .lessons import Lessons
 
 STATIC = Path(__file__).parent / "static"
@@ -137,8 +138,19 @@ class State:
 
     def install_uncensored(self):
         """Télécharge la taille conseillée. L'interface a déjà demandé l'accord."""
+        return self.install_model(self.uncensored_view()["recommended"])
+
+    def vision_offer(self):
+        """Modèle de vision conseillé pour ce PC (v0.25.0)."""
+        from .gpu import load
+        return vision.recommend(self.engine.refresh_hardware(),cpu_only=load(self.path)["device"]=="cpu")
+
+    def vision_model(self,seeing):
+        from .gpu import load
+        return vision.pick(seeing,self.engine.refresh_hardware(),cpu_only=load(self.path)["device"]=="cpu")
+
+    def install_model(self,row):
         from .model_catalog import disk_free,ollama_folder
-        row=self.uncensored_view()["recommended"]
         need=row["gb"]*1.12+2;free=disk_free(ollama_folder())
         if free<need:raise ValueError(f"Place insuffisante sur le disque : il faut environ {need:.0f} Go libres, il en reste {free:.0f}.")
         self.engine.pull(row["name"])
@@ -636,6 +648,10 @@ class Handler(BaseHTTPRequestHandler):
                 if data.get("confirm") is not True:raise ValueError("Autorise explicitement le téléchargement.")
                 if self.state.evolution.running:raise ValueError("Entraînement en cours.")
                 self.json(self.state.install_uncensored())
+            elif path == "/api/vision/install":
+                if data.get("confirm") is not True:raise ValueError("Autorise explicitement le téléchargement.")
+                if self.state.evolution.running:raise ValueError("Entraînement en cours.")
+                self.json(self.state.install_model(self.state.vision_offer()))
             elif path == "/api/brain/install":
                 if self.state.evolution.running:raise ValueError("Entraînement en cours.")
                 self.json({"variant":self.state.engine.install_atlas(str(data.get("base","auto")),force=data.get("force") is True)})
@@ -869,7 +885,7 @@ class Handler(BaseHTTPRequestHandler):
                     self.state.activity.say("question",f"Question reçue ({len(user)} caractères).",repeat=0)
                     ids=data.get("files") or []
                     if not isinstance(ids,list) or len(ids)>10:raise ValueError("10 fichiers joints maximum.")
-                    files=[self.state.files.get(str(i)) for i in ids]
+                    files=attached=[self.state.files.get(str(i)) for i in ids]
                     # v0.9.4 : images jointes, montrées à un modèle qui voit.
                     cards=[card(f) for f in files]
                     images=[b for b in (self.state.files.image(f["id"]) for f in files if f.get("kind")=="Image") if b]
@@ -908,7 +924,7 @@ class Handler(BaseHTTPRequestHandler):
                         # Projet : instructions + mémoire dans le système, connaissances pertinentes comme données.
                         block,knowledge,_=self.state.projects.context(pid,user)
                         files=files+knowledge
-                    vision_note=""
+                    vision_note="";offer=None
                     if not user.strip().startswith("="):
                         model,num_ctx,num_predict,profile=self.state.engine.resolve(model,num_ctx,num_predict)
                         eng=self.state.engine
@@ -918,12 +934,20 @@ class Handler(BaseHTTPRequestHandler):
                         elif images and hasattr(eng,"capabilities") and "vision" not in eng.capabilities(model):
                             seeing=eng.vision_models()
                             if seeing:
-                                vision_note=f"{model} ne voit pas les images : réponse donnée par {seeing[0]}, un modèle qui voit."+(" Il garde ses refus habituels." if is_uncensored(model) else "")
-                                model,num_ctx,num_predict,profile=eng.resolve(seeing[0],num_ctx,num_predict)
+                                eyes=self.state.vision_model(seeing)
+                                vision_note=f"{model} ne voit pas les images : réponse donnée par {eyes}, un modèle qui voit. Ton modèle habituel reprend au message suivant."+(" Il garde ses refus habituels." if is_uncensored(model) else "")
+                                model,num_ctx,num_predict,profile=eng.resolve(eyes,num_ctx,num_predict)
                             else:
-                                vision_note=("Aucun modèle installé ne voit les images : Atlas n'a utilisé que leur description"
-                                             " (taille, texte OCR). Installe un modèle « Vision » dans le Catalogue IA locales, par exemple qwen2.5vl:3b.")
-                                images=[]
+                                offer=self.state.vision_offer();images=[]
+                                if all(f.get("kind")=="Image" and vision.OCR_MARK not in f["text"] for f in attached):
+                                    # Rien à lire : proposer le modèle qui voit, au lieu de faire deviner celui qui ne voit pas.
+                                    answer=vision.answer_without_eyes(offer)
+                                    meta={"sources":[],"memory":[],"query":"","warnings":[],"model":"","vision_offer":offer,
+                                          "files":[{"id":f["id"],"name":f["name"],"kind":f["kind"]} for f in attached]}
+                                    m.add_exchange(cid,shown,answer,meta,cards)
+                                    self.json({"answer":answer,"metadata":meta});return
+                                files=[{**f,"text":vision.NOT_SHOWN+f["text"]} if f.get("kind")=="Image" else f for f in files]
+                                vision_note="Aucun modèle installé ne voit les images : Atlas n'a utilisé que leur description et le texte lu dedans."
                         if data.get("experts") is True and not online:
                             self.state.progress="Experts réseau : demandes parallèles…"
                             advice=self.state.cluster.consult(user)
@@ -974,7 +998,8 @@ class Handler(BaseHTTPRequestHandler):
                     if tool_errors:meta.setdefault("warnings",[]).extend(tool_errors)
                     if direction_left:meta.setdefault("warnings",[]).append(f"Direction d'Atlas trop longue pour ce modèle : {direction_left} élément(s) ignoré(s).")
                     if vision_note:meta.setdefault("warnings",[]).insert(0,vision_note)
-                    if images:meta["vision"]={"model":model,"images":len(images)}
+                    if offer:meta["vision_offer"]=offer
+                    if images and not user.strip().startswith("="):meta["vision"]={"model":model,"images":len(images)}
                     if ev is not None:ev.clear()
                     if remembered:meta["remembered"]=remembered
                     try:

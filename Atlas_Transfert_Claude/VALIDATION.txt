@@ -472,3 +472,12 @@ v0.24.0-exp (glisser-déposer et miniatures), 23/12/2026 :
   envoi en échec puis réussi, miniatures toujours là après réouverture, dépôt ignoré quand une fenêtre est ouverte, largeur mobile.
 - CI Windows, outils/test_glisser.ps1 : une image et un PDF glissés à la souris sur la vraie fenêtre Atlas-IA.exe doivent y arriver avec leur miniature.
 - NON vérifié : le glisser depuis l'Explorateur sur le PC réel.
+
+v0.25.0-exp (Atlas voit les images), 23/12/2026 :
+- Cause lue sur le PC réel : qwen3 14B, texte seul, a répondu ; aucun modèle de vision installé, remarque repliée.
+- Exécuté avec le vrai moteur Ollama 0.40.25 (Linux, processeur) et les vrais poids Qwen3-VL 2B et 4B (Hugging Face) : formes, couleurs et prix
+  lus correctement. Avec l'ancienne consigne, le 2B répondait par une page web.
+- Exécuté (Chromium, vrai serveur, téléchargement simulé) : proposition, clic, progression, « Regarder l'image ».
+- CI Windows, outils/premier_demarrage.py : image jointe, proposition, vrai téléchargement du modèle, puis lecture d'un prix dans l'image.
+- tests/test_vision.py : choix selon la carte, rien sans accord, disque plein, texte OCR, retour au modèle habituel.
+- NON vérifié : la RX 6800 XT (vitesse, Vulkan) et le modèle 8B.
