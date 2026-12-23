@@ -489,8 +489,9 @@ class LlamaCpp:
         self._erase(gone)
 
     # ------------------------------------------------------------------ fichier déjà présent
-    def add(self, value):
-        """Ajoute un fichier GGUF déjà présent (autre disque, NAS, LM Studio…). Il reste où il est : rien n'est copié."""
+    def add(self, value, owned=None):
+        """Ajoute un fichier GGUF déjà présent (autre disque, NAS, LM Studio…). Il reste où il est : rien n'est copié.
+        ``owned`` : dossier d'Atlas qui le contient ; « Supprimer » effacera alors aussi le fichier (Laboratoire neuronal)."""
         path = Path(str(value or "").strip().strip('"')).expanduser()
         if not path.is_absolute():
             raise ValueError("Écris le chemin complet du fichier, par exemple D:\\IA\\mon-ia.gguf.")
@@ -515,8 +516,8 @@ class LlamaCpp:
             with f.open("rb") as s:
                 rows.append({"path": str(f), "file": f.name, "size": f.stat().st_size, "sha256": "", "table": len(files) > 1 and f == files[-1] and gguf_file.only_tables(s)})
         stamp = "".join(f"{f}{f.stat().st_size}{f.stat().st_mtime_ns}" for f in [*files, *eyes])
-        self._save(models={**config, name: {"repo": "", "folder": "", "revision": "", "arch": arch, "caps": caps + (["vision"] if eyes else []), "main": str(files[0]), "mmproj": str(eyes[0]) if eyes else "",
-                                            "digest": hashlib.sha256(stamp.encode()).hexdigest(), "mine": False, "files": rows}})
+        self._save(models={**config, name: {"repo": "", "folder": str(owned or ""), "revision": "", "arch": arch, "caps": caps + (["vision"] if eyes else []), "main": str(files[0]), "mmproj": str(eyes[0]) if eyes else "",
+                                            "digest": hashlib.sha256(stamp.encode()).hexdigest(), "mine": bool(owned), "files": rows}})
         return name
 
     # ------------------------------------------------------------------ suppression

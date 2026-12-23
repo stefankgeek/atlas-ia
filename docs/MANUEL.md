@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 176 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 64 mots.
+Les 183 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 67 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -23,6 +23,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 - **[Modèle Atlas et entraînement](#theme-11_entrainement)** : [Installer le modèle Atlas](#modele-atlas), [Enseigner une correction](#enseigner-correction), [Entraîner avec ma mémoire](#entrainer-memoire), [Préparer les poids et les modules](#poids-prepares), [L'entraînement automatique](#evolution-auto), [Étapes, exemples et progrès minimal](#entrainement-limites), [Les versions du modèle](#versions-modele)
 - **[Intelligence évolutive](#theme-12_evolutive)** : [Les modes de l'intelligence évolutive](#evolutive-mode), [Pause et arrêt d'urgence](#evolutive-urgence), [ACEE : raisonner sans modèle de langage](#acee), [DNGE et ANRE : créer des réseaux](#dnge-anre), [Guardian : protéger le PC](#limites-guardian), [Le rapport du jour](#rapport-jour)
 - **[Labo sécurité](#theme-13_labo)** : [Contrôler un appareil ou un site](#labo-appareils), [Chercher des failles dans mon code](#labo-code), [Comprendre un fichier inconnu](#labo-fichier), [Lire un rapport](#labo-rapports), [Les défis](#labo-defis)
+- **[Laboratoire neuronal](#theme-13b_labo_neuronal)** : [Fabriquer une variante d'une IA](#labo-neuronal), [Alléger une IA](#alleger-ia), [Mélanger deux IA](#melanger-ia), [Essayer une nouvelle architecture](#retirer-couches), [Savoir si une IA est meilleure](#noter-ia), [Utiliser une variante, ou revenir en arrière](#adopter-variante), [Les outils étudiés pour le labo](#outils-labo)
 - **[Plusieurs machines](#theme-14_reseau)** : [Relier un autre PC](#inscrire-machine), [Les ports utilisés par Atlas](#ports-reseau), [Limiter les ressources de ce PC](#cluster-ressources), [Brancher un autre moteur local](#moteur-externe), [Entraîner sur plusieurs PC](#cluster-entrainement), [Répartir un seul modèle sur plusieurs PC](#modele-reparti), [Configurer un rig : nom, adresse et cartes](#rig-reseau), [Budgets de mémoire du rig](#rig-memoire), [Atlas sur un téléphone Android](#android)
 - **[Connecteurs, disques et NAS](#theme-15_outils)** : [Ajouter un connecteur](#connecteurs-ajouter), [Autoriser ou bloquer un outil](#connecteurs-regles), [Où Atlas range ses fichiers](#ou-sont-mes-fichiers), [Déplacer les IA sur un autre disque](#deplacer-ia), [Garder une copie rapide d'une IA du NAS](#copie-rapide), [Utiliser un disque externe ou un NAS](#bibliotheque-externe), [Taille et rythme de l'archive](#bibliotheque-limites)
 - **[Dépannage](#theme-16_depannage)** : [« Aucun modèle » ou Atlas ne répond pas](#aucun-modele), [Contrôler et réparer le moteur des IA](#diagnostic-moteur), [Atlas est lent](#atlas-lent), [Mémoire insuffisante](#memoire-insuffisante), [« Port 11435 occupé »](#port-occupe), [Un téléchargement échoue](#telechargement-bloque), [Une mise à jour a été annulée](#maj-annulee), [Le micro ne marche pas](#micro-refuse), [Un autre PC refuse la connexion](#noeud-refuse), [Lire le journal de réparation](#journal)
@@ -64,7 +65,7 @@ Le menu de gauche a sept entrées : Assistant, Mes IA, Catalogue IA, Apprentissa
 - « Mes IA » : tes IA installées, « Qui fait quoi » et les IA en ligne. « Catalogue IA » : en installer une autre.
 - « Apprentissage » : mémoires, veille web, Professeur, Examen et Atlas-MoE.
 - « Appareils connectés » : disques, NAS, autres PC et Rig GPU.
-- « Laboratoire IA » : Labo sécurité et intelligence évolutive.
+- « Laboratoire IA » : Labo sécurité, Laboratoire neuronal et intelligence évolutive.
 - « Paramètres » : Premiers pas, Manuel, protection du PC, apparence, réparation, activité et réglages du moteur.
 
 **Exemple** : Tu cherches le Rig GPU ? « Appareils connectés », puis « Plus d'outils ».
@@ -1670,11 +1671,11 @@ Atlas progresse de quatre façons différentes. Seules les deux dernières chang
 
 **Exemple** : Tu donnes ta date d'anniversaire : c'est un souvenir. Tu entraînes un modèle sur 200 exercices corrigés : ce sont ses neurones.
 
-**Conseil** : Les réseaux qui grandissent (DNGE, ANRE) sont expérimentaux et ne remplacent pas l'IA du chat. L'entraînement demande une carte compatible.
+**Conseil** : Les réseaux qui grandissent (DNGE, ANRE) sont expérimentaux et ne remplacent pas l'IA du chat. L'entraînement demande une carte compatible. Le Laboratoire neuronal modifie aussi des neurones, sans entraînement, et mesure si la variante est meilleure.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/facons-apprendre.webp" alt="Capture : Comment Atlas apprend vraiment" width="264">
 
-Voir aussi : [La mémoire personnelle](#souvenirs) · [Agents et skills dans le chat](#agent-chat) · [Entraîner avec ma mémoire](#entrainer-memoire) · [Installer le modèle Atlas](#modele-atlas)
+Voir aussi : [La mémoire personnelle](#souvenirs) · [Agents et skills dans le chat](#agent-chat) · [Entraîner avec ma mémoire](#entrainer-memoire) · [Fabriquer une variante d'une IA](#labo-neuronal)
 
 <a name="ajouter-note"></a>
 ### Ajouter une connaissance
@@ -2716,6 +2717,155 @@ Dix défis simulés pour apprendre les failles et surtout comment s'en protéger
 
 Voir aussi : [Contrôler un appareil ou un site](#labo-appareils) · [Les leçons apprises en ligne](#lecons)
 
+<a name="theme-13b_labo_neuronal"></a>
+## Laboratoire neuronal
+
+<a name="labo-neuronal"></a>
+### Fabriquer une variante d'une IA
+
+Le Laboratoire neuronal modifie l'intérieur d'une IA, écrit le résultat dans un nouveau fichier, puis le compare à l'originale.
+
+**Pourquoi ?** Tu cherches une IA plus légère ou meilleure pour ton usage, avec des mesures et pas seulement une impression.
+
+**Comment faire**
+
+- Ouvre « Laboratoire IA », puis « Laboratoire neuronal ».
+- Choisis ce que tu veux faire et l'IA de départ.
+- Appuie sur « Lancer l'essai ». Tu peux discuter pendant ce temps : tes messages passent avant.
+
+**Exemple** : Coche « Essayer trois réglages » : Atlas fait trois variantes, les note et désigne la meilleure.
+
+**Conseil** : C'est expérimental. L'IA de départ n'est jamais modifiée. Commence par une petite IA : un essai dure quelques minutes, contre une heure ou plus pour une grande.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/labo-neuronal.webp" alt="Capture : Fabriquer une variante d'une IA" width="620">
+
+Voir aussi : [Savoir si une IA est meilleure](#noter-ia) · [Comment Atlas apprend vraiment](#facons-apprendre) · [Les outils étudiés pour le labo](#outils-labo)
+
+<a name="alleger-ia"></a>
+### Alléger une IA
+
+Alléger garde la même IA dans un fichier plus petit, avec des nombres moins précis. On dit aussi quantifier.
+
+**Pourquoi ?** Une IA plus petite tient mieux dans la carte graphique et répond souvent plus vite.
+
+**Comment faire**
+
+- Choisis « Alléger une IA ».
+- Choisis un format : Q8 est presque sans perte, Q4 est le plus courant, Q3 perd davantage.
+- Lance l'essai et regarde la note.
+
+**Exemple** : Une IA de 8,5 Go en Q8 devient un fichier d'environ 5 Go en Q4.
+
+**Conseil** : Pars du fichier le plus précis que tu as. Alléger une IA déjà en Q4 l'abîme plus que télécharger la bonne version dans « Catalogue IA ».
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/alleger-ia.webp" alt="Capture : Alléger une IA" width="620">
+
+Voir aussi : [Fabriquer une variante d'une IA](#labo-neuronal) · [Savoir si une IA est meilleure](#noter-ia) · [Économiser la mémoire de la carte](#economie-vram)
+
+<a name="melanger-ia"></a>
+### Mélanger deux IA
+
+Mélanger calcule la moyenne des neurones de deux IA de la même famille et de la même taille.
+
+**Pourquoi ?** Le mélange garde parfois les qualités des deux, sans aucun entraînement ni carte graphique.
+
+**Comment faire**
+
+- Choisis « Mélanger deux IA de la même famille ».
+- La liste « Seconde IA » ne montre que les IA compatibles.
+- Règle la part de la seconde, puis lance l'essai.
+
+**Exemple** : Deux variantes de Qwen3 8B, l'une douée en code, l'autre en français, à 50 %.
+
+**Conseil** : Un mélange peut aussi être moins bon que les deux. Le premier essai télécharge 60 Mo d'outils, et il faut de la place : environ 16 Go pendant le travail pour une IA de 8 milliards de paramètres.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/melanger-ia.webp" alt="Capture : Mélanger deux IA" width="620">
+
+Voir aussi : [Fabriquer une variante d'une IA](#labo-neuronal) · [Savoir si une IA est meilleure](#noter-ia)
+
+<a name="retirer-couches"></a>
+### Essayer une nouvelle architecture
+
+Une IA est un empilement de couches. Atlas peut en retirer quelques-unes, là où elles se ressemblent le plus en général.
+
+**Pourquoi ?** Une IA plus courte calcule moins à chaque mot. C'est aussi une façon simple de voir à quoi servent ses couches.
+
+**Comment faire**
+
+- Choisis « Retirer des couches ».
+- Commence par 1 ou 2.
+- Lance l'essai.
+
+**Exemple** : Une IA de 28 couches passe à 26.
+
+**Conseil** : Le résultat est souvent moins bon, surtout avec une petite IA. Atlas le mesure et refuse alors de la mettre par défaut.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/retirer-couches.webp" alt="Capture : Essayer une nouvelle architecture" width="620">
+
+Voir aussi : [Fabriquer une variante d'une IA](#labo-neuronal) · [Savoir si une IA est meilleure](#noter-ia)
+
+<a name="noter-ia"></a>
+### Savoir si une IA est meilleure
+
+Les deux IA répondent aux mêmes 48 questions : calcul, logique, connaissances, français, code et respect des consignes. Atlas corrige lui-même.
+
+**Pourquoi ?** Sans les mêmes questions et les mêmes réglages, une comparaison ne prouve rien.
+
+**Comment faire**
+
+- Pour deux IA déjà installées, choisis « Comparer deux IA déjà installées ».
+- Lis le résultat dans « Mes essais ».
+- « Voir le détail » montre la note de chaque capacité, la vitesse et la taille.
+
+**Exemple** : 34 bonnes réponses contre 33 : « À peu près pareil », car un si petit écart peut venir du hasard.
+
+**Conseil** : Les refus inutiles sont comptés à part et ne changent jamais la note : une IA qui refuse moins n'est pas plus intelligente. 48 questions donnent une idée, pas une vérité sur tous les sujets.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/noter-ia.webp" alt="Capture : Savoir si une IA est meilleure" width="620">
+
+Voir aussi : [Comparer deux IA](#comparer-ia) · [Utiliser une variante, ou revenir en arrière](#adopter-variante) · [Le niveau : Normal, Non censuré ou Extrême](#non-censure)
+
+<a name="adopter-variante"></a>
+### Utiliser une variante, ou revenir en arrière
+
+« Adopter » fait d'une variante ton IA par défaut. Atlas la vérifie aussitôt en service.
+
+**Pourquoi ?** Une variante peut être bonne à l'essai et décevante ensuite. Si elle régresse, Atlas remet l'IA précédente tout seul.
+
+**Comment faire**
+
+- Dans « Mes essais », appuie sur « Adopter ».
+- Attends la fin de la vérification.
+- « Revenir à l'IA précédente » annule quand tu veux.
+- « Ne garder que les meilleures » efface les autres fichiers.
+
+**Exemple** : Après une mise à jour du moteur, « Refaire les épreuves » vérifie que ta variante tient toujours ses résultats.
+
+**Conseil** : Une variante moins bonne que l'originale, ou issue d'une IA sans refus, ne peut pas être mise par défaut. Elle reste utilisable dans la liste du chat.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/adopter-variante.webp" alt="Capture : Utiliser une variante, ou revenir en arrière" width="620">
+
+Voir aussi : [Choisir l'IA par défaut](#ia-par-defaut) · [Savoir si une IA est meilleure](#noter-ia) · [Supprimer une IA du PC](#supprimer-ia)
+
+<a name="outils-labo"></a>
+### Les outils étudiés pour le labo
+
+Cette liste dit quels outils connus Atlas utilise, lesquels sont ailleurs, et lesquels il a seulement étudiés.
+
+**Pourquoi ?** Plusieurs demandent PyTorch et une carte bien prise en charge. Atlas préfère le dire plutôt que montrer un bouton qui échoue.
+
+**Comment faire**
+
+- « Intégré » : il sert dans cet écran.
+- « Ailleurs dans Atlas » : ouvre l'écran indiqué.
+- « Étudié, pas installé » : lis pourquoi.
+
+**Exemple** : Heretic retire les refus d'une IA en modifiant ses neurones. Atlas ne le lance pas, mais il peut noter une IA déjà modifiée ainsi et la comparer à l'originale.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/outils-labo.webp" alt="Capture : Les outils étudiés pour le labo" width="620">
+
+Voir aussi : [Mélanger deux IA](#melanger-ia) · [Entraîner avec ma mémoire](#entrainer-memoire) · [Le niveau : Normal, Non censuré ou Extrême](#non-censure)
+
 <a name="theme-14_reseau"></a>
 ## Plusieurs machines
 
@@ -3572,6 +3722,7 @@ Voir aussi : [Désinstaller Atlas](#desinstaller) · [La liste des logiciels ins
 | [Console (fenêtre noire)](#fenetre-noire) | Fenêtre qui n'affiche que du texte. Celle d'Atlas montre son activité en direct. |
 | [Contexte](#contexte) | Quantité de texte que le modèle garde sous les yeux pendant une réponse. |
 | [Couche](#modele-reparti) | Étage d'un modèle. Un gros modèle en a plusieurs dizaines, que l'on peut répartir entre des PC. |
+| [Couche](#retirer-couches) | Étage de calcul d'un modèle. Le texte les traverse l'une après l'autre. |
 | [CPU (processeur)](#carte-graphique) | Le cerveau général du PC. Il peut faire tourner une IA, plus lentement qu'une carte graphique. |
 | [CUDA](#carte-graphique) | Outil de NVIDIA pour faire calculer ses cartes graphiques. |
 | [Dense](#modele-atlas) | Modèle qui utilise tous ses paramètres à chaque mot. Le contraire de MoE. |
@@ -3581,6 +3732,7 @@ Voir aussi : [Désinstaller Atlas](#desinstaller) · [La liste des logiciels ins
 | [Empreinte (SHA-256)](#inscrire-machine) | Longue suite de caractères qui identifie un fichier ou une machine. Si elle change, il faut vérifier pourquoi. |
 | [Entraînement](#entrainer-memoire) | Modification du modèle à partir d'exemples, pour qu'il retienne quelque chose. |
 | [Fichier .env](#jeton-github) | Fichier texte qui garde tes clés et des réglages, sur ton PC. |
+| [Fusion (mélange de modèles)](#melanger-ia) | Calcul d'une IA à partir des neurones de deux IA de la même famille. |
 | [GGUF](#fichiers-origine) | Format de fichier compact pour les modèles qui tournent sur un PC ou un téléphone. |
 | [Gio](#cluster-ressources) | Unité de mémoire proche du Go : 1 Gio vaut environ 1,07 Go. |
 | [GPU (carte graphique)](#carte-graphique) | Puce spécialisée qui calcule très vite. Elle accélère beaucoup l'IA. |
@@ -3606,12 +3758,13 @@ Voir aussi : [Désinstaller Atlas](#desinstaller) · [La liste des logiciels ins
 | [Port](#ports-reseau) | Numéro de porte d'un programme sur un PC. L'adresse IP est la rue, le port est la porte. |
 | [Prompt](#poser-question) | Le texte de ta demande à l'IA. |
 | [PyTorch](#poids-prepares) | Outil de calcul utilisé pour entraîner des modèles. |
-| [Quantification](#economie-vram) | Compression d'un modèle pour qu'il prenne moins de mémoire, avec une petite perte de précision. |
+| [Quantification](#alleger-ia) | Compression d'un modèle pour qu'il prenne moins de mémoire, avec une petite perte de précision. |
 | [Quota](#quotas) | Quantité permise sur une période, par exemple 100 demandes par jour. |
 | [RAM (mémoire vive)](#materiel-detecte) | Mémoire de travail du PC, vidée à l'arrêt. |
 | [Rig](#rig-reseau) | PC équipé de plusieurs cartes graphiques. |
 | [ROCm](#moteur-amd) | Outil d'AMD pour faire calculer certaines de ses cartes. |
 | [Routeur Atlas](#routeur) | Choisit une IA en ligne à ta place et en change en cas de panne. À ne pas confondre avec ta box Internet. |
+| [Régression](#adopter-variante) | Une nouvelle version moins bonne que l'ancienne. |
 | [Skill (compétence)](#skills-activer) | Fiche de méthode que l'IA suit pour mieux réussir une tâche. |
 | [Synthèse vocale (TTS)](#belles-voix) | Programme qui transforme un texte écrit en voix. Kokoro et Qwen3-TTS en sont deux. |
 | [Termux](#android) | Application Android qui permet de lancer des programmes comme Atlas. |

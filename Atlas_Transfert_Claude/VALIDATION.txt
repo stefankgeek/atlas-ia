@@ -497,6 +497,18 @@ v0.27.0-exp (installation fiable d'une IA), 23/12/2026 :
   reprise au démarrage, essai périmé après une mise à jour, mot de passe de proxy jamais affiché, routes HTTP.
 - NON vérifié : le PC Windows de l'auteur, sa carte AMD et une vraie coupure de sa connexion.
 
+v0.33.0-exp (Laboratoire neuronal), 23/12/2026 :
+- Exécuté pour de vrai sous Linux, sur processeur, avec le second moteur officiel et de vraies IA de 0,6 milliard de paramètres : mélange de Qwen3 0.6B et
+  de Smoothie-Qwen3 0.6B (20 bonnes réponses sur 48, comme l'originale), adoption puis vérification en service, retour à l'IA précédente ; retrait de 4 couches
+  sur 28 (0 sur 48 contre 17, régression reconnue, adoption refusée) ; allégement d'un Q6 en Q5.
+- Le chat a répondu pendant un essai, qui a repris ensuite. « Tout arrêter » a coupé l'essai en 0,3 seconde.
+- tests/test_neurolab.py : corrections, refus hors note, IA incompatibles, régression en service qui remet l'ancienne, ménage, manque de place, arrêt, reprise
+  après fermeture, IA sans refus jamais mise par défaut, épreuves exclues de l'entraînement.
+- Interface vue dans Chromium, thèmes clair et sombre, sans erreur.
+- README réécrit : même ordre que le menu, captures refaites avec des données d'exemple, état des fonctions, tableau des IA conseillées.
+- NON vérifié : une grande IA, une carte graphique, Windows (llama-quantize.exe est bien dans l'archive officielle), et l'intérêt réel d'un mélange. 48 questions donnent
+  une idée, pas une mesure précise.
+
 v0.32.0-exp (rangement et protection), 23/12/2026 :
 - Exécuté avec le vrai moteur Ollama (Linux) : deux IA déplacées sur un autre disque, empreintes vérifiées, moteur relancé, réponse correcte, ancienne copie
   effacée, puis nouvelle installation au nouvel endroit.

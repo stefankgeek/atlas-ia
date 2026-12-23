@@ -958,6 +958,10 @@ const INFOS={
   examquestions:"Il y a toujours 8 questions de base. Le mode Professeur garde aussi environ une question confirmée sur quatre pour l'examen, au lieu de l'apprendre. Tu peux ajouter les tiennes : si la réponse est un nombre, écris seulement le nombre. Pour mesurer un objectif, choisis son texte comme sujet.",
   limites:"Étapes : la durée de l'entraînement ; plus il y en a, plus c'est long, et trop d'étapes peuvent faire apprendre par cœur. Exemples : combien de tes données servent au maximum. Progrès minimal : en dessous, la nouvelle version est refusée ; à 0, elle doit quand même faire un peu mieux. Sur une autre machine ou un groupe de machines, Atlas reste à 200 étapes et 256 exemples. Les arrêts sur batterie et de durée restent actifs.",
   labo:"Un atelier pour protéger ce qui est à toi. Atlas contrôle seulement ce PC, tes appareils et un site dont tu prouves être responsable. Il n'exploite aucune faille, n'essaie aucun mot de passe et ne lance aucun fichier analysé. Contrôler le système de quelqu'un sans accord est interdit par la loi.",
+  neurolab:"Un atelier séparé du reste d'Atlas pour modifier l'intérieur d'une IA. Ton IA de départ n'est jamais modifiée : chaque essai écrit un nouveau fichier. L'ancienne et la nouvelle répondent aux mêmes 48 questions, et Atlas corrige sans demander l'avis d'une IA. Tout reste sur ton PC.",
+  neurolabessai:"Alléger : la même IA dans un fichier plus petit. Mélanger : la moyenne de deux IA de la même famille, par exemple deux variantes de Qwen3 8B. Retirer des couches : une IA plus courte, donc plus rapide, souvent moins bonne. Comparer : fait passer les épreuves à deux IA sans rien créer. Un essai dure de quelques minutes à plus d'une heure selon la taille.",
+  neurolabresultats:"La note est le nombre de bonnes réponses. « À peu près pareil » : l'écart peut venir du hasard. Les refus sont comptés à part, car une IA qui refuse moins n'est pas plus intelligente. « Adopter » met la variante par défaut, puis Atlas la teste une fois en service : si elle est moins bonne, il remet la précédente.",
+  neurolaboutils:"Intégré : Atlas s'en sert ici. Ailleurs dans Atlas : c'est dans un autre écran. Étudié : Atlas ne l'a pas installé, et la ligne te dit pourquoi.",
   labcibles:"Atlas essaie une trentaine de ports connus, l'un après l'autre, et te dit lesquels répondent. Un port ouvert n'est pas forcément une faille : c'est une porte à vérifier. Pour un site, Atlas te donne un fichier à y déposer : c'est la preuve qu'il est à toi. Il lit ensuite la page d'accueil, le certificat et deux fichiers souvent laissés visibles par erreur.",
   voix:"« Lire », sous une réponse, la lit à voix haute. Atlas utilise les voix de Windows, ou une voix plus naturelle que tu installes ici. Une fois installée, elle marche sans Internet, et rien de ce qui est lu ne quitte ton PC.",
   voixactive:"C'est la voix que tu entends quand tu appuies sur « Lire », ou après une question dictée. « Écouter » lit une phrase d'essai. La première lecture prend quelques secondes, le temps de charger la voix. « Désinstaller » libère la place et revient aux voix de Windows.",
@@ -3483,4 +3487,92 @@ $("move-cancel").onclick=()=>api("/api/storage/cancel",{}).catch(dialogError);
     try{draw(await api("/api/protection",{enabled:$("protection-enabled").checked,gpu_c:$("protection-gpu").value,cpu_c:$("protection-cpu").value,ram_gb:$("protection-ram").value}),true);$("protection-alert").textContent="Limites enregistrées."}
     catch(x){$("protection-alert").textContent=x.message}
   });
+})();
+
+// v0.33.0 : Laboratoire neuronal.
+(()=>{
+  const VERDICT={mieux:["Nettement mieux",""],equivalent:["À peu près pareil"," off"],regression:["Moins bien"," warn"]},STATE={en_attente:"En attente",en_cours:"En cours",interrompu:"Interrompu",echec:"Échec"};
+  const KIND={alleger:"Allégée",melanger:"Mélange",couches:"Raccourcie",tester:"Comparaison"},TOOL={integre:["Intégré",""],ailleurs:["Ailleurs dans Atlas"," off"],etudie:["Étudié, pas installé"," off"]};
+  const short=n=>n.split("/").pop();let data=null,busy=false;
+  const say=e=>{$("neurolab-text").textContent=e.message||String(e)};
+  function fields(){
+    const k=$("neurolab-kind").value,on=(id,ok)=>$(id).classList.toggle("hidden",!ok),serie=$("neurolab-serie").checked&&k!=="tester";
+    on("neurolab-second-field",k==="melanger"||k==="tester");on("neurolab-format-field",k==="alleger"&&!serie);on("neurolab-part-field",k==="melanger"&&!serie);
+    on("neurolab-method-field",k==="melanger");on("neurolab-layers-field",k==="couches"&&!serie);on("neurolab-serie-field",k!=="tester");
+    $("neurolab-source-label").textContent=k==="tester"?"IA d'origine":"IA de départ";seconds();
+  }
+  function choose(id,rows,empty){
+    const box=$(id),old=box.value;box.replaceChildren(...rows.map(m=>{const o=el("option","",short(m.name)+" · "+goText(m.gb));o.value=m.name;return o}));
+    if(!rows.length){const o=el("option","",empty);o.value="";box.append(o)}
+    if(rows.some(m=>m.name===old))box.value=old;
+  }
+  function seconds(){
+    if(!data)return;
+    const first=data.models.find(m=>m.name===$("neurolab-source").value),mix=$("neurolab-kind").value==="melanger";
+    choose("neurolab-second",data.models.filter(m=>m.ok&&first&&m.name!==first.name&&(!mix||(m.arch===first.arch&&m.tensors===first.tensors))),mix?"Aucune IA de la même famille et de la même taille":"Aucune autre IA");
+    if(first&&first.blocks)$("neurolab-layers").max=Math.max(1,Math.floor(first.blocks/4));
+  }
+  const act=(path,body)=>async()=>{try{await api("/api/neurolab/"+path,body);path==="adopt"||path==="recheck"?follow():await load()}catch(e){say(e)}};
+  function line(r){
+    const row=el("div","note-item installed-row neurolab-row"),t=el("div"),head=el("div","neurolab-head");
+    head.append(el("strong","",r.kind==="tester"?short(r.source)+" et "+short(r.second):short(r.source)+" · "+r.recipe));
+    if(r.verdict)head.append(el("span","pill"+VERDICT[r.verdict.kind][1],VERDICT[r.verdict.kind][0]));else head.append(el("span","pill off",STATE[r.state]||r.state));
+    if(r.best)head.append(el("span","pill","Meilleure variante"));if(r.adopted)head.append(el("span","pill","Par défaut"));
+    t.append(head,el("small","",KIND[r.kind]+" · "+new Date(r.created*1000).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})+(r.second&&r.kind==="melanger"?" · avec "+short(r.second):"")));
+    if(r.verdict){
+      const table=el("table","neurolab-table"),add=(tag,cells)=>{const tr=el("tr");cells.forEach((c,i)=>tr.append(el(i?tag:"th","",c)));table.append(tr)};
+      const nb=v=>v==null?"–":v.toLocaleString("fr-FR");
+      add("th",["","Originale",r.kind==="tester"?"Seconde IA":"Variante"]);
+      add("td",["Bonnes réponses",r.before.good+" / "+r.before.asked,r.after.good+" / "+r.after.asked]);
+      for(const k of Object.keys(r.before.topics)){const a=r.before.topics[k],b=r.after.topics[k]||[0,0];add("td",[k,a[0]+" / "+a[1],b[0]+" / "+b[1]])}
+      add("td",["Taille",goText(r.source_gb),goText(r.gb)]);add("td",["Vitesse (tokens par seconde)",nb(r.before.speed),nb(r.after.speed)]);
+      add("td",["Refus inutiles, hors note",r.before.refused+" / 6",r.after.refused+" / 6"]);
+      const d=el("details","neurolab-detail");d.append(el("summary","","Voir le détail"),table);
+      const wrong=el("div");d.append(wrong);d.addEventListener("toggle",async()=>{if(!d.open||wrong.childNodes.length)return;try{const x=await api("/api/neurolab/detail",{id:r.id});
+        for(const [title,list] of [["Questions perdues",x.lost],["Questions gagnées",x.gained]])if(list.length)wrong.append(el("p","hint",title+" : "+list.join(" | ")));
+        if(!x.lost.length&&!x.gained.length)wrong.append(el("p","hint","Les deux IA réussissent et ratent les mêmes questions."))}catch(e){say(e)}});
+      t.append(el("small","",r.after.good+" bonnes réponses sur "+r.after.asked+", contre "+r.before.good+" pour l'originale · "+goText(r.gb)+" au lieu de "+goText(r.source_gb)),d);
+    }
+    if(r.note)t.append(el("small","",r.note));if(!r.there&&r.name)t.append(el("small","","Fichier effacé : il reste le résultat."));
+    const b=el("div","button-row"),put=(label,title,fn)=>{const x=button(label,fn);x.title=title;x.disabled=busy;b.append(x)};
+    if(r.verdict&&r.there&&r.kind!=="tester"&&!r.adopted&&r.verdict.kind!=="regression")put("Adopter","La met par défaut, puis la vérifie en service",async()=>{if(confirm("Mettre "+short(r.name)+" par défaut ? Atlas la teste ensuite en service et remet l'IA actuelle si elle est moins bonne."))act("adopt",{id:r.id,confirm:true})()});
+    if(r.there)put(r.verdict?"Refaire les épreuves":"Passer les épreuves","Utile après une mise à jour du moteur",act("recheck",{id:r.id}));
+    if(!r.adopted)put("Supprimer","Efface la variante et son résultat",async()=>{if(confirm("Supprimer cet essai"+(r.there&&r.name?" et le fichier de la variante":"")+" ? L'IA de départ n'est pas touchée."))act("delete",{id:r.id,confirm:true})()});
+    t.append(b);row.append(t);return row;
+  }
+  async function load(){
+    if(!$("neurolab-dialog").open)return;
+    try{
+      data=await api("/api/neurolab");busy=data.job.active;
+      const ready=data.models.filter(m=>m.ok);choose("neurolab-source",ready,"Aucune IA utilisable");fields();
+      $("neurolab-go").disabled=busy||!ready.length||!data.possible;
+      $("neurolab-list").replaceChildren(...(data.rows.length?data.rows.map(line):[el("p","hint","Aucun essai pour l'instant. Commence par alléger une petite IA : c'est le plus rapide.")]));
+      const a=$("neurolab-adopted");a.replaceChildren();a.classList.toggle("hidden",!data.adopted);
+      if(data.adopted){const t=el("div");t.append(el("strong","",short(data.adopted.name)+" est ton IA par défaut"),el("small","",data.adopted.checked?"Vérifiée en service.":"Vérification en service pas encore terminée."));const b=button("Revenir à l'IA précédente",act("restore",{}));b.title="Remet l'IA par défaut d'avant. La variante n'est pas effacée";b.disabled=busy;a.append(t,b)}
+      $("neurolab-tidy").classList.toggle("hidden",!data.rows.some(r=>r.kind!=="tester"&&r.there&&!r.best&&!r.adopted));$("neurolab-tidy").disabled=busy;
+      $("neurolab-tools").replaceChildren(...data.tools.map(x=>{const row=el("div","note-item installed-row"),t=el("div"),h=el("div","neurolab-head");h.append(el("strong","",x.name),el("span","pill"+TOOL[x.state][1],TOOL[x.state][0]));t.append(h,el("small","",x.text));const l=el("a","","Site officiel");l.href=x.url;l.target="_blank";l.rel="noopener noreferrer";row.append(t,l);return row}));
+      if(data.job.active)follow();else if(data.job.text)$("neurolab-text").textContent=data.job.text;
+      else $("neurolab-text").textContent=data.possible?ready.length?"L'IA de départ n'est jamais modifiée. Tu peux continuer à discuter pendant l'essai.":"Installe d'abord une IA dans « Catalogue IA ».":"Le second moteur n'existe pas pour ce type d'ordinateur : le labo ne peut pas travailler ici.";
+    }catch(e){say(e)}
+  }
+  let following=false;
+  async function follow(){
+    if(following)return;following=true;busy=true;$("neurolab-stop").classList.remove("hidden");$("neurolab-progress").classList.remove("hidden");$("neurolab-go").disabled=true;
+    document.querySelectorAll("#neurolab-results button:not(.info)").forEach(b=>b.disabled=true);
+    for(;;){
+      let j;try{j=await api("/api/neurolab/job")}catch(e){j={active:true,text:"Atlas ne répond pas…",progress:0}}
+      $("neurolab-text").textContent=j.text;$("neurolab-bar").value=j.progress;if(!j.active)break;
+      await new Promise(r=>setTimeout(r,800));
+    }
+    following=false;$("neurolab-stop").classList.add("hidden");$("neurolab-progress").classList.add("hidden");load();
+  }
+  $("neurolab-open").onclick=()=>{$("neurolab-dialog").showModal();load()};
+  $("neurolab-kind").onchange=fields;$("neurolab-serie").onchange=fields;$("neurolab-source").onchange=seconds;
+  $("neurolab-form").addEventListener("submit",async e=>{
+    e.preventDefault();const k=$("neurolab-kind").value;
+    const value=k==="alleger"?$("neurolab-format").value:k==="melanger"?Number($("neurolab-part").value):Number($("neurolab-layers").value);
+    try{await api("/api/neurolab/start",{kind:k,source:$("neurolab-source").value,second:$("neurolab-second").value,value,method:$("neurolab-method").value,serie:$("neurolab-serie").checked});follow()}catch(x){say(x)}
+  });
+  $("neurolab-stop").onclick=()=>api("/api/neurolab/cancel",{}).catch(say);
+  $("neurolab-tidy").onclick=async()=>{if(!confirm("Effacer les variantes qui ne sont ni la meilleure ni ton IA par défaut ? Leurs résultats restent dans la liste."))return;try{const r=await api("/api/neurolab/tidy",{confirm:true});await load();$("neurolab-text").textContent=goText(r.freed_gb)+" libérés."}catch(e){say(e)}};
 })();
