@@ -3,10 +3,12 @@
 Deux noms peuvent utiliser le même fichier de poids : « atlas-dense:8b » est créé à partir de « qwen3:8b ». En supprimer un seul
 ne libère alors aucune place. Atlas le lit dans la fiche du modèle (/api/show) et propose de supprimer les deux.
 Les IA du second moteur (llama.cpp, v0.29.0) y sont aussi. Les poids d'entraînement et les versions entraînées ne sont jamais touchés."""
+import contextlib
 import json
 import re
 import time
 
+from . import interface
 from .gpu import placement
 from .llamacpp import MINE, PREFIX, is_llama
 from .model_catalog import disk_free, local_rows, ollama_folder
@@ -100,15 +102,21 @@ class Installed:
         total = sum(r["gb"] for r in rows if not any(o < r["name"] for o in r["shares"]))
         others = [r for r in local_rows(self.engine.refresh_hardware(), names, free) if not r["installed"]] if ready else []
         return {"ready": ready, "message": "" if ready else self.engine.status_message or "Le moteur local n'est pas démarré.",
-                "models": rows, "total_gb": round(total, 1), "disk_free": free, "download": dict(self.engine.download),
+                "models": rows, "default": interface.load(self.state.path)["default_model"], "total_gb": round(total, 1), "disk_free": free, "download": dict(self.engine.download),
                 "second": self.engine.llama.view() if self.engine.llama else None, "available": sorted((r for r in others if r["fit"] and r["disk_ok"]), key=lambda r: (-r["rank"], r["gb"]))}
 
     def test(self, name):
         """Bouton « Tester » : une vraie question à cette IA."""
+        with self._busy(name):
+            return {"name": name, **self.engine.probe(name)}
+
+    @contextlib.contextmanager
+    def _busy(self, name):
+        """Réserve le moteur pour cette IA, après avoir vérifié qu'elle est là et que rien d'autre ne travaille."""
         if self.state.evolution.running:
-            raise ValueError("Entraînement en cours : attends la fin avant de tester une IA.")
+            raise ValueError("Entraînement en cours : attends la fin.")
         if self.engine.download["active"]:
-            raise ValueError("Un téléchargement est en cours : attends la fin avant de tester une IA.")
+            raise ValueError("Un téléchargement est en cours : attends la fin.")
         if not is_llama(name):
             self.engine.ensure()
         if name not in {m["name"] for m in self.engine.installed_all()}:
@@ -116,9 +124,44 @@ class Installed:
         if not self.state.share.claim():
             raise ValueError("Atlas travaille avec une IA en ce moment : attends la fin ou arrête-le, puis réessaie.")
         try:
-            return {"name": name, **self.engine.probe(name)}
+            self.engine.cancel_event.clear()
+            yield
         finally:
             self.state.chat_lock.release()
+
+    # ------------------------------------------------------------------ v0.30.0 : démarrer, arrêter, choisir, comparer
+    def load(self, name):
+        with self._busy(name):
+            self.engine.warm(name)
+        return {"name": name, "loaded": self._loaded().get(name, "")}
+
+    def unload(self, name):
+        with self._busy(name):
+            if is_llama(name):
+                if self.engine.llama.name == name:
+                    self.engine.llama.stop()
+            else:
+                self._unload(name)
+        return {"name": name}
+
+    def set_default(self, name):
+        """IA utilisée quand le chat est sur « Automatique ». Vide : Atlas choisit selon le matériel."""
+        if name:
+            if is_uncensored(name):
+                raise ValueError("Une IA sans refus n'est jamais choisie d'office : elle sert aux niveaux « Non censuré » et « Extrême ».")
+            if name not in {m["name"] for m in self.engine.installed_all()}:
+                raise ValueError("Cette IA n'est plus installée.")
+        return interface.save(self.state.path, {"default_model": name})
+
+    def ask(self, name, question):
+        """Une question à une IA précise, sans l'ajouter aux conversations : sert à comparer."""
+        question = " ".join(str(question or "").split())
+        if not 2 <= len(question) <= 2000:
+            raise ValueError("Écris une question de 2 à 2 000 caractères.")
+        with self._busy(name):
+            answer = self.engine.chat(name, [{"role": "user", "content": question}], num_ctx=4096, num_predict=500)
+            m = self.engine.last_metrics
+        return {"name": name, "answer": answer, "speed": m.get("tokens_per_sec"), "seconds": round(float(m.get("total_sec") or 0) - float(m.get("load_sec") or 0), 1)}
 
     # ------------------------------------------------------------------ suppression
     def _unload(self, name):

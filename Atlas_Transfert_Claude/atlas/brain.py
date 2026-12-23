@@ -117,7 +117,11 @@ class AtlasBrain(Engine):
         rows=self.model_items();hw=self.refresh_hardware()
         if requested in ("","auto") and rows:
             rows=[x for x in rows if not is_uncensored(x["name"])]   # v0.22.0 : jamais choisi d'office
-            if not rows:raise OllamaError("Aucun modèle normal installé : le modèle « Non censuré » ne sert que dans le chat. Installe une IA dans « Catalogue IA locales ».")
+            if not rows:raise OllamaError("Aucun modèle normal installé : le modèle « Non censuré » ne sert que dans le chat. Installe une IA dans « Catalogue IA ».")
+        if requested in ("","auto"):
+            from .interface import load
+            chosen=load(self.path)["default_model"]   # v0.30.0 : IA par défaut choisie dans « Mes IA installées »
+            if any(x["name"]==chosen for x in rows):requested=chosen
         shared=next((x for x in rows if x.get("atlas_shared")),None)
         external=next((x for x in rows if x.get("atlas_external") and x["name"]==requested),None)
         if not external and requested in ("","auto") and rows and all(x.get("atlas_external") for x in rows):external=rows[0]

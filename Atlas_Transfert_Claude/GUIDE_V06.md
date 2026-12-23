@@ -3,7 +3,7 @@
 ## Un seul PC Windows suffit
 1. Extrais l'archive dans un dossier de ton choix.
 2. Installe Python et [Ollama Windows](https://ollama.com/download/windows) si absents. Lance INSTALLER.bat puis DEMARRER.bat.
-3. Dans Catalogue IA locales, Atlas détecte CPU, RAM, GPU NVIDIA et espace disque. Clique sur Installer le généraliste conseillé (ou le codeur conseillé). Confirme la taille estimée. Le moteur télécharge les poids localement en arrière-plan, avec suivi. Le modèle devient sélectionnable dans le chat.
+3. Dans Catalogue IA, Atlas détecte CPU, RAM, GPU NVIDIA et espace disque. Clique sur Installer le généraliste conseillé (ou le codeur conseillé). Confirme la taille estimée. Le moteur télécharge les poids localement en arrière-plan, avec suivi. Le modèle devient sélectionnable dans le chat.
 4. Si tu veux l'identité Atlas-MoE avec alias vérifié, utilise également la rubrique Atlas-MoE & évolution. Sinon, le modèle brut local est utilisable normalement.
 5. Pour changer de modèle, sélectionne-en un dans le menu. Exécute le benchmark et observe les tokens/s. Le plus grand modèle n'est pas forcément le plus judicieux pour chaque tâche. La sélection est une heuristique de taille et de spécialisation, pas un classement universel des intelligences.
 
@@ -22,7 +22,7 @@ Pour installer plus léger que la recommandation, clique sur le modèle de ton c
 
 ## Quand tu auras des rigs (facultatif, expérimental)
 - INSTALLER_DISTRIBUE.bat sur le coordinateur et chaque PC participant. Ne l'installe pas sur Android.
-- Dans Catalogue IA locales, prépare le checkpoint complet choisi. Budget disque différent du GGUF (par exemple 95 Gio conseillés pour Qwen3-30B, 650 Gio pour 235B). Choisis le même checkpoint, même révision, mêmes poids sur tous les PC. Pour changer l'emplacement, renseigne le dossier absolu dans Cluster intelligent.
+- Dans Catalogue IA, prépare le checkpoint complet choisi. Budget disque différent du GGUF (par exemple 95 Gio conseillés pour Qwen3-30B, 650 Gio pour 235B). Choisis le même checkpoint, même révision, mêmes poids sur tous les PC. Pour changer l'emplacement, renseigne le dossier absolu dans Cluster intelligent.
 - Un rig à quatre GPU de 24 Go a 96 Go de VRAM **brute**, pas 96 Go uniformément utilisables. Il faut prendre en compte marges, tailles de couches, RAM hôte, bus PCIe/réseau. Un CPU partagé n'est compté qu'une fois pour la RAM et les threads.
 - Dans Rig GPU, enregistre les GPU, la RAM totale dédiée, la VRAM par GPU, les threads, l'IPv4 privée et le checkpoint. ATLAS_RIG.bat option 2 inventaire, 3 plan, 4 lance le superviseur ; il démarre un processus TLS par GPU (CPU optionnel) et publie température, consommation et VRAM si nvidia-smi est disponible.
 - Pour chaque PC distant, importe sur le coordinateur le manifeste privé produit par le rig (ATLAS_RIG.bat option 5). Vérifie les empreintes directement et protège les secrets du manifeste. Pas d'IP publique : LAN privé/VPN de confiance uniquement. Les ports doivent être autorisés sur les pare-feu privés délibérément. Le port est base + indice CUDA, CPU base + 64. 16 ressources par rig, 32 nœuds maximum par coordinateur.

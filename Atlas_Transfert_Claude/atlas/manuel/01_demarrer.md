@@ -9,8 +9,56 @@ mots: débuter tutoriel guide
 voir: tout-installer catalogue non-censure objectifs
 Le guide « Premiers pas » t'emmène en six étapes : installer une IA, choisir sa liberté de parole, essayer une IA gratuite en ligne, écrire ton objectif, passer un premier examen et lancer une première leçon.
 Pourquoi: C'est le chemin le plus court pour avoir un Atlas qui répond. Rien ne démarre sans que tu appuies.
-Comment: Ouvre « Premiers pas » dans le menu de gauche. | Suis l'étape affichée, ou appuie sur « Passer cette étape ». | Reviens quand tu veux : Atlas retient ce qui est déjà fait.
+Comment: Ouvre « Paramètres », puis « Premiers pas ». | Suis l'étape affichée, ou appuie sur « Passer cette étape ». | Reviens quand tu veux : Atlas retient ce qui est déjà fait.
 Exemple: Sur un PC neuf, commence par l'étape 1. Les étapes 5 et 6 ont besoin d'une IA installée.
+
+## menu | Où se trouve chaque outil ?
+ouvre: -
+montre: .nav-group
+questions: où est passé un outil ; où se trouve le studio ; où est le menu ; comment est rangé le menu ; je ne trouve plus une fonction
+mots: menu rangement ranger retrouver outil gauche plus d'outils
+voir: mode-expert premiers-pas apparence
+Le menu de gauche a sept entrées : Assistant, Mes IA, Catalogue IA, Apprentissage, Appareils connectés, Laboratoire IA et Paramètres. Appuie sur l'une d'elles pour voir ses outils.
+Pourquoi: Tout est toujours là, rangé selon ce que tu veux faire.
+Comment: « Assistant » : discuter, Studio, Explorateur, Skills, Connecteurs, Belles voix et Direction. | « Mes IA » : tes IA installées et les IA en ligne. « Catalogue IA » : en installer une autre. | « Apprentissage » : mémoires, veille web, Professeur, Examen et Atlas-MoE. | « Appareils connectés » : disques, NAS, autres PC et Rig GPU. | « Laboratoire IA » : Labo sécurité et intelligence évolutive. | « Paramètres » : Premiers pas, Manuel, apparence, réparation, activité et réglages du moteur.
+Exemple: Tu cherches le Rig GPU ? « Appareils connectés », puis « Plus d'outils ».
+Conseil: Un point jaune à côté d'une entrée fermée signale que quelque chose t'attend à l'intérieur.
+
+## apparence | Thème clair ou sombre
+ouvre: interface-open
+fenetre: interface-dialog
+reglages: interface-theme
+questions: mettre atlas en sombre ; thème sombre ; thème clair ; changer les couleurs ; mode nuit
+mots: apparence thème sombre clair noir blanc couleur nuit yeux
+voir: mode-expert menu
+Atlas peut s'afficher sur fond clair ou sombre.
+Pourquoi: Un fond sombre fatigue moins les yeux le soir.
+Comment: Ouvre « Paramètres », puis « Apparence & mode ». | Choisis « Clair », « Sombre » ou « Comme Windows ». Le changement est immédiat.
+Exemple: Avec « Comme Windows », Atlas passe en sombre dès que ton PC y passe.
+
+## mode-expert | Le Mode expert
+ouvre: interface-open
+fenetre: interface-dialog
+reglages: interface-expert
+questions: à quoi sert le mode expert ; afficher tous les outils ; où sont les réglages avancés ; plus d'options
+mots: expert avancé simple options réglages afficher cachés
+voir: menu apparence
+Le Mode expert montre tout le temps les outils et les réglages avancés.
+Pourquoi: Sans lui, l'écran reste simple. Aucune fonction n'est retirée : elles restent à un clic.
+Comment: Ouvre « Paramètres », puis « Apparence & mode ». | Coche « Toujours montrer les outils et réglages avancés ».
+Exemple: Sans le Mode expert, l'agent et le style de réponse sont derrière « Plus d'options », sous la zone de texte.
+
+## tout-arreter | Tout arrêter d'un coup
+ouvre: -
+montre: #stop-all
+questions: comment tout arrêter ; arrêter atlas ; mon pc chauffe ; mon pc rame ; libérer la mémoire ; stopper une tâche
+mots: arrêter stop couper urgence chauffe rame libérer mémoire
+voir: charge-pc activite atlas-lent
+« Tout arrêter », en bas du menu, coupe ce qu'Atlas est en train de faire et retire l'IA de la mémoire.
+Pourquoi: Ton PC retrouve toute sa puissance, par exemple avant un jeu.
+Comment: Appuie sur « Tout arrêter ». | Lis la ligne en haut du chat : elle dit ce qui a été arrêté. | Reprends quand tu veux : ta prochaine question recharge l'IA.
+Exemple: Réponse, téléchargement, Studio, Explorateur, Professeur, Examen, veille web et entraînement s'arrêtent ensemble.
+Conseil: Rien n'est effacé et le téléchargement reprendra où il en était. Les tâches automatiques attendent leur prochain horaire. L'installation d'un logiciel, comme Docker, va jusqu'au bout pour ne pas l'abîmer.
 
 ## tout-installer | Tout installer en une fois
 ouvre: diag-open
@@ -144,7 +192,7 @@ mots: activité direct défiler terminal console mémoire vive journal temps ré
 voir: fenetre-noire charge-pc atlas-lent journal
 Chaque action d'Atlas s'affiche sur une ligne, avec l'heure : modèle chargé ou retiré de la mémoire, question traitée, souvenir enregistré, apprentissage, téléchargement, erreur.
 Pourquoi: Tu sais si Atlas travaille, ce qui occupe la mémoire de ton PC, et pourquoi il est lent.
-Comment: Ouvre « Activité en direct » dans le menu. | Laisse les lignes défiler. | Remonte dans la liste pour lire tranquillement : le défilement s'arrête. Redescends en bas pour le reprendre.
+Comment: Ouvre « Paramètres », « Plus d'outils », puis « Activité en direct ». | Laisse les lignes défiler. | Remonte dans la liste pour lire tranquillement : le défilement s'arrête. Redescends en bas pour le reprendre.
 Exemple: « qwen3:8b chargé en mémoire : 5,2 Go sur la carte graphique, 0,0 Go en mémoire vive » : tout tient sur ta carte, c'est le plus rapide.
 Conseil: Le texte de tes conversations et de tes souvenirs n'y est jamais écrit, et les clés sont masquées. Les lignes sont aussi dans activite.log, dans ton dossier de données.
 

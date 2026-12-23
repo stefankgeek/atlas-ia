@@ -542,6 +542,17 @@ class Engine(Installer):
         self.child = None
         self.start()
 
+    def warm(self, name):
+        """Charge une IA en mémoire sans lui poser de question : la première réponse sera plus rapide."""
+        with self.generation_lock:
+            if self.is_llama(name):
+                self.cancel_event.clear()
+                self.llama.load(name, 0)
+                return
+            self.make_room(name)
+            with request("/api/generate", {"model": name, "stream": False, "keep_alive": "30m"}, timeout=600):
+                pass
+
     def release_ollama(self):
         """Demande à Ollama de rendre la mémoire des IA chargées."""
         if self.ready():

@@ -12,7 +12,7 @@ mots: catalogue modèle qwen gemma installer télécharger sélection
 voir: meilleure-ia chercher-ia second-moteur memoire-insuffisante
 Le catalogue propose une courte sélection d'IA et indique lesquelles conviennent à ton PC.
 Pourquoi: Un modèle trop gros est très lent ou refuse de démarrer. Le conseil d'Atlas tient compte de ta mémoire et de ta place libre.
-Comment: Ouvre « Catalogue IA locales ». | Regarde la couleur : vert, elle convient ; orange, elle sera lente ; rouge, impossible. | Appuie sur la disquette d'une IA. Pour programmer, « Installer le codeur conseillé » est plus bas. | Atlas démarre le moteur s'il est arrêté, télécharge, puis pose une question à l'IA pour vérifier qu'elle répond.
+Comment: Ouvre « Catalogue IA ». | Regarde la couleur : vert, elle convient ; orange, elle sera lente ; rouge, impossible. | Appuie sur la disquette d'une IA. Pour programmer, « Installer le codeur conseillé » est plus bas. | Atlas démarre le moteur s'il est arrêté, télécharge, puis pose une question à l'IA pour vérifier qu'elle répond.
 Exemple: PC sans carte graphique et 8 Go de mémoire : Qwen3.5 2B. Carte de 16 Go : Qwen3.8 27B compacte.
 Conseil: Compte un peu plus de place sur le disque que la taille affichée. La nouvelle IA est choisie dans le chat dès qu'elle a répondu à la question d'essai.
 
@@ -26,7 +26,7 @@ mots: meilleure choisir économique équilibré performance maximale mode
 voir: catalogue economie-vram atlas-lent
 Atlas regarde ta carte graphique et ta mémoire, puis te conseille une seule IA.
 Pourquoi: Une IA qui dépasse la carte graphique devient très lente.
-Comment: Ouvre « Catalogue IA locales ». | Choisis « Économique », « Équilibré » ou « Performance maximale ». | Appuie sur la disquette de l'IA proposée.
+Comment: Ouvre « Catalogue IA ». | Choisis « Économique », « Équilibré » ou « Performance maximale ». | Appuie sur la disquette de l'IA proposée.
 Exemple: Avec une carte de 16 Go, « Performance maximale » propose Qwen3.8 27B compacte (13 Go).
 Conseil: « Économique » libère la mémoire 2 minutes après la dernière réponse et garde moins de texte en tête. « Performance maximale » garde l'IA chargée 30 minutes.
 
@@ -65,7 +65,7 @@ mots: second moteur llama.cpp qwen4 découpée fichiers table ssd
 voir: ajouter-gguf chercher-ia moteur-ollama
 Atlas a deux moteurs : Ollama pour la plupart des IA, et llama.cpp pour celles qu'Ollama ne sait pas installer, comme Qwen4.
 Pourquoi: Certaines IA sont publiées en plusieurs fichiers. Tu n'as rien à régler : Atlas choisit le bon moteur et l'installe tout seul (30 Mo).
-Comment: Ouvre « Catalogue IA locales ». | Les IA de ce moteur portent « Second moteur ». | Installe-les et utilise-les comme les autres.
+Comment: Ouvre « Catalogue IA ». | Les IA de ce moteur portent « Second moteur ». | Installe-les et utilise-les comme les autres.
 Exemple: Qwen4 35B prend 32,9 Go sur le disque, mais 21,4 Go en mémoire : une table de 11,5 Go est lue directement sur le disque. Un SSD est conseillé.
 Conseil: Une seule IA à la fois. Quand tu passes d'un moteur à l'autre, le premier rend sa mémoire et la nouvelle IA met un moment à se charger.
 
@@ -114,12 +114,39 @@ fenetre: installed-dialog
 montre: #installed-list
 questions: voir mes ia installées ; plusieurs ia sur mon pc ; combien de place prennent les ia ; quelle ia est chargée ; installer plusieurs modèles ; à quoi sert la disquette ; tester une ia ; vérifier qu'une ia marche
 mots: installées tester essai liste taille disque place chargée mémoire disquette plusieurs
-voir: maj-ia fichiers-origine supprimer-ia modele-chat
+voir: ia-par-defaut comparer-ia maj-ia supprimer-ia
 Cette page montre les IA présentes sur ton PC, la place que prend chacune et celle qui est en mémoire.
 Pourquoi: Tu peux garder plusieurs IA, par exemple une pour discuter et une pour le code. Elles prennent de la place sur le disque, mais une IA qui ne sert pas ne ralentit pas ton PC.
-Comment: Ouvre « Mes IA installées ». | « Utiliser » choisit cette IA pour le chat. | La disquette verte installe une autre IA, l'essaie, puis la choisit dans le chat. | « Tester » pose une question à une IA et mesure sa vitesse. | La poubelle rouge supprime une IA, après une question.
+Comment: Ouvre « Mes IA installées ». | « Utiliser » choisit cette IA pour le chat. | La disquette verte installe une autre IA, l'essaie, puis la choisit dans le chat. | « Tester » pose une question à une IA et mesure sa vitesse. | « Démarrer » la charge en mémoire, « Décharger » l'en retire. | La poubelle rouge supprime une IA, après une question.
 Exemple: « Essai réussi · 38 tokens/s » : cette IA a vraiment répondu, à cette vitesse. « En mémoire · 100 % GPU » : elle est chargée dans la carte graphique et répond vite.
-Conseil: Si la mémoire manque quand tu changes d'IA, le moteur décharge l'ancienne tout seul : la première réponse est plus lente. Au redémarrage, Atlas revient à « Automatique ».
+Conseil: Si la mémoire manque quand tu changes d'IA, le moteur décharge l'ancienne tout seul : la première réponse est plus lente. Au redémarrage, Atlas revient à ton IA par défaut, ou à son choix automatique.
+
+## ia-par-defaut | Choisir l'IA par défaut
+ouvre: installed-open
+fenetre: installed-dialog
+montre: #installed-list
+questions: garder toujours la même ia ; choisir l'ia par défaut ; ia au démarrage
+mots: défaut démarrage toujours préférée habituelle
+voir: mes-ia modele-chat meilleure-ia
+L'IA par défaut répond à chaque ouverture d'Atlas, tant que tu n'en choisis pas une autre dans le chat.
+Pourquoi: Sans choix de ta part, Atlas prend l'IA la plus adaptée à la mémoire de ton PC.
+Comment: Ouvre « Mes IA installées ». | Appuie sur « Par défaut » à côté d'une IA. | « Ne plus choisir par défaut » rend le choix à Atlas.
+Exemple: Le menu « Modèle » du chat affiche alors « Par défaut (qwen3:8b) ».
+Conseil: Une IA sans refus ne peut pas être choisie par défaut : elle sert aux niveaux « Non censuré » et « Extrême ».
+
+## comparer-ia | Comparer deux IA
+ouvre: installed-open
+fenetre: installed-dialog
+reglages: compare-a compare-b compare-question
+montre: #compare-panel
+questions: comparer deux ia ; quelle ia répond le mieux ; quelle ia est la plus rapide chez moi
+mots: comparer comparaison différence meilleure rapide duel
+voir: mes-ia mesurer-vitesse ia-par-defaut
+Atlas pose la même question à deux IA installées et affiche les deux réponses avec leur vitesse.
+Pourquoi: C'est le moyen le plus simple de savoir laquelle te convient, sur ton PC et avec tes questions.
+Comment: Ouvre « Mes IA installées ». | Choisis deux IA et écris une question. | Appuie sur « Comparer ». Elles répondent l'une après l'autre.
+Exemple: Demande un calcul dont tu connais le résultat, ou un texte dans ton style.
+Conseil: Une seule question ne suffit pas pour juger : essaie-en trois ou quatre. Rien n'est ajouté à tes conversations.
 
 ## supprimer-ia | Supprimer une IA du PC
 ouvre: installed-open
@@ -203,7 +230,7 @@ voir: catalogue
 Cette liste sert à télécharger directement un modèle que tu connais.
 Comment: Ouvre « Diagnostics & modèles », partie « Installer un modèle local ». | Choisis le modèle dans la liste. | Appuie sur « Télécharger le modèle ».
 Exemple: qwen2.5-coder:7b (4,7 Go) pour programmer.
-Conseil: Le « Catalogue IA locales » est plus simple : il dit aussi ce qui tient dans ton PC.
+Conseil: Le « Catalogue IA » est plus simple : il dit aussi ce qui tient dans ton PC.
 
 ## contexte | Contexte maximal
 reglages: num-ctx

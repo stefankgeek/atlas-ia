@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 162 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 64 mots.
+Les 169 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 64 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -10,12 +10,12 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 
 ## Sommaire
 
-- **[Bien démarrer](#theme-01_demarrer)** : [Par où commencer ?](#premiers-pas), [Tout installer en une fois](#tout-installer), [Vérifier et réparer Atlas](#verifier-reparer), [L'adresse IP de ce PC](#adresse-ip), [Une seule fenêtre d'Atlas à la fois](#une-seule-fenetre), [L'adresse et le port de l'interface d'Atlas](#adresse-interface), [Où sont mes données ?](#dossier-donnees), [Sauvegarder mes données](#sauvegarder), [Mettre Atlas à jour](#mises-a-jour), [Le fichier .env](#jeton-github), [Les jauges CPU, GPU, RAM et VRAM](#charge-pc), [Voir ce que fait Atlas en direct](#activite), [La fenêtre noire qui s'ouvre avec Atlas](#fenetre-noire), [Désinstaller Atlas](#desinstaller), [Reprendre mes données après une réinstallation](#reprendre-donnees)
+- **[Bien démarrer](#theme-01_demarrer)** : [Par où commencer ?](#premiers-pas), [Où se trouve chaque outil ?](#menu), [Thème clair ou sombre](#apparence), [Le Mode expert](#mode-expert), [Tout arrêter d'un coup](#tout-arreter), [Tout installer en une fois](#tout-installer), [Vérifier et réparer Atlas](#verifier-reparer), [L'adresse IP de ce PC](#adresse-ip), [Une seule fenêtre d'Atlas à la fois](#une-seule-fenetre), [L'adresse et le port de l'interface d'Atlas](#adresse-interface), [Où sont mes données ?](#dossier-donnees), [Sauvegarder mes données](#sauvegarder), [Mettre Atlas à jour](#mises-a-jour), [Le fichier .env](#jeton-github), [Les jauges CPU, GPU, RAM et VRAM](#charge-pc), [Voir ce que fait Atlas en direct](#activite), [La fenêtre noire qui s'ouvre avec Atlas](#fenetre-noire), [Désinstaller Atlas](#desinstaller), [Reprendre mes données après une réinstallation](#reprendre-donnees)
 - **[Le chat](#theme-02_chat)** : [Poser une question](#poser-question), [Faire un calcul sans IA](#calcul-direct), [Choisir l'IA qui répond](#modele-chat), [Mode Généraliste ou Développeur](#mode-chat), [Style de réponse](#style-reponse), [Agents et skills dans le chat](#agent-chat), [Recherche Internet dans le chat](#internet-chat), [Le mode Réflexion](#reflexion), [La case Mémoire](#memoire-chat), [Le niveau : Normal, Non censuré ou Extrême](#non-censure), [La case Connecteurs](#connecteurs-chat), [La case Experts réseau](#experts-reseau), [Joindre un fichier ou une image](#joindre-fichier), [Faire lire une image à Atlas](#images-vision), [Retenir ce que montre une image](#retenir-image), [Dicter et écouter les réponses](#dicter), [Installer une belle voix](#belles-voix), [Changer ou désinstaller la voix](#changer-voix), [Faire lire Atlas avec ma voix](#ma-voix), [Mes fichiers](#mes-fichiers), [Retrouver une conversation](#retrouver-conversation), [Exporter ou supprimer une conversation](#exporter-conversation), [Le panneau d'aperçu](#apercu-artefact)
-- **[Modèles et moteur local](#theme-03_modeles)** : [Choisir et installer une IA locale](#catalogue), [Choisir la meilleure IA pour mon PC](#meilleure-ia), [Chercher une autre IA](#chercher-ia), [Ajouter une source d'IA](#sources-ia), [Le second moteur : Qwen4 et les IA en plusieurs fichiers](#second-moteur), [Utiliser une IA déjà sur un disque](#ajouter-gguf), [Mettre à jour mes IA](#maj-ia), [Garder les fichiers d'origine des IA](#fichiers-origine), [Mes IA installées](#mes-ia), [Supprimer une IA du PC](#supprimer-ia), [Le moteur Ollama](#moteur-ollama), [Le matériel détecté](#materiel-detecte), [Choisir la carte graphique](#carte-graphique), [Vulkan ou ROCm pour les cartes AMD](#moteur-amd), [Économiser la mémoire de la carte](#economie-vram), [Mesurer la vitesse de l'IA](#mesurer-vitesse), [Installer un modèle précis](#installer-par-nom), [Contexte maximal](#contexte), [Réponse maximale](#reponse-maximale)
+- **[Modèles et moteur local](#theme-03_modeles)** : [Choisir et installer une IA locale](#catalogue), [Choisir la meilleure IA pour mon PC](#meilleure-ia), [Chercher une autre IA](#chercher-ia), [Ajouter une source d'IA](#sources-ia), [Le second moteur : Qwen4 et les IA en plusieurs fichiers](#second-moteur), [Utiliser une IA déjà sur un disque](#ajouter-gguf), [Mettre à jour mes IA](#maj-ia), [Garder les fichiers d'origine des IA](#fichiers-origine), [Mes IA installées](#mes-ia), [Choisir l'IA par défaut](#ia-par-defaut), [Comparer deux IA](#comparer-ia), [Supprimer une IA du PC](#supprimer-ia), [Le moteur Ollama](#moteur-ollama), [Le matériel détecté](#materiel-detecte), [Choisir la carte graphique](#carte-graphique), [Vulkan ou ROCm pour les cartes AMD](#moteur-amd), [Économiser la mémoire de la carte](#economie-vram), [Mesurer la vitesse de l'IA](#mesurer-vitesse), [Installer un modèle précis](#installer-par-nom), [Contexte maximal](#contexte), [Réponse maximale](#reponse-maximale)
 - **[IA en ligne](#theme-04_en_ligne)** : [Autoriser ou couper les IA en ligne](#enligne-activer), [Ajouter la clé d'un hébergeur gratuit](#cle-hebergeur), [Le Routeur Atlas](#routeur), [Les limites gratuites](#quotas), [Les leçons apprises en ligne](#lecons)
 - **[Direction d'Atlas](#theme-05_direction)** : [Appliquer ma direction](#direction-activer), [La mission](#mission), [Les objectifs](#objectifs), [Les règles « Toujours » et « Jamais »](#regles), [Ton, longueur et franchise](#caractere), [L'autonomie d'Atlas](#autonomie-skills), [Envoyer ma direction aux IA en ligne](#direction-en-ligne), [Essayer et revenir en arrière](#direction-essayer)
-- **[Mémoire](#theme-06_memoire)** : [Ajouter une connaissance](#ajouter-note), [Importer des documents](#importer-documents), [Retrouver, modifier ou supprimer une note](#filtrer-notes), [La mémoire personnelle](#souvenirs), [Ajouter un souvenir](#ajouter-souvenir), [Écrire mon propre style](#style-personnalise)
+- **[Mémoire](#theme-06_memoire)** : [Comment Atlas apprend vraiment](#facons-apprendre), [Ajouter une connaissance](#ajouter-note), [Importer des documents](#importer-documents), [Retrouver, modifier ou supprimer une note](#filtrer-notes), [La mémoire personnelle](#souvenirs), [Ajouter un souvenir](#ajouter-souvenir), [Écrire mon propre style](#style-personnalise)
 - **[Skills et agents](#theme-07_skills)** : [Trouver et activer un skill ou un agent](#skills-activer), [Créer un skill ou un agent](#skill-creer), [Laisser Atlas créer ses skills](#evolution-skills), [Demander un skill à Atlas](#demander-skill), [Skills conseillés pour un projet](#proposer-skills-projet), [Le choix automatique des skills](#choix-automatique), [Importer des skills depuis GitHub](#skills-github)
 - **[Studio et projets](#theme-08_studio)** : [Créer un programme avec le Studio](#studio-projet), [Corriger un code existant](#studio-corriger), [Demander l'avis d'autres PC](#studio-options), [Autoriser des bibliothèques externes](#studio-bibliotheques), [Retrouver un projet du Studio](#studio-resultats), [Docker, le bac à sable](#docker), [Créer et régler un projet](#projet-reglages), [Ajouter des fichiers à un projet](#projet-fichiers), [La mémoire d'un projet](#projet-memoire), [Exporter, importer ou archiver un projet](#projet-exporter)
 - **[Explorateur et apprentissage web](#theme-09_web)** : [Lancer une exploration](#explorateur-lancer), [Explorer régulièrement](#explorateur-horaires), [Les sites permis et interdits](#explorateur-sites), [Limiter le nombre de pages](#explorateur-pages), [La veille automatique (Apprentissage web)](#veille), [Le rythme de la veille](#veille-rythme)
@@ -41,7 +41,7 @@ Le guide « Premiers pas » t'emmène en six étapes : installer une IA, choisir
 
 **Comment faire**
 
-- Ouvre « Premiers pas » dans le menu de gauche.
+- Ouvre « Paramètres », puis « Premiers pas ».
 - Suis l'étape affichée, ou appuie sur « Passer cette étape ».
 - Reviens quand tu veux : Atlas retient ce qui est déjà fait.
 
@@ -50,6 +50,87 @@ Le guide « Premiers pas » t'emmène en six étapes : installer une IA, choisir
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/premiers-pas.webp" alt="Capture : Par où commencer ?" width="264">
 
 Voir aussi : [Tout installer en une fois](#tout-installer) · [Choisir et installer une IA locale](#catalogue) · [Le niveau : Normal, Non censuré ou Extrême](#non-censure) · [Les objectifs](#objectifs)
+
+<a name="menu"></a>
+### Où se trouve chaque outil ?
+
+Le menu de gauche a sept entrées : Assistant, Mes IA, Catalogue IA, Apprentissage, Appareils connectés, Laboratoire IA et Paramètres. Appuie sur l'une d'elles pour voir ses outils.
+
+**Pourquoi ?** Tout est toujours là, rangé selon ce que tu veux faire.
+
+**Comment faire**
+
+- « Assistant » : discuter, Studio, Explorateur, Skills, Connecteurs, Belles voix et Direction.
+- « Mes IA » : tes IA installées et les IA en ligne. « Catalogue IA » : en installer une autre.
+- « Apprentissage » : mémoires, veille web, Professeur, Examen et Atlas-MoE.
+- « Appareils connectés » : disques, NAS, autres PC et Rig GPU.
+- « Laboratoire IA » : Labo sécurité et intelligence évolutive.
+- « Paramètres » : Premiers pas, Manuel, apparence, réparation, activité et réglages du moteur.
+
+**Exemple** : Tu cherches le Rig GPU ? « Appareils connectés », puis « Plus d'outils ».
+
+**Conseil** : Un point jaune à côté d'une entrée fermée signale que quelque chose t'attend à l'intérieur.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/menu.webp" alt="Capture : Où se trouve chaque outil ?" width="264">
+
+Voir aussi : [Le Mode expert](#mode-expert) · [Par où commencer ?](#premiers-pas) · [Thème clair ou sombre](#apparence)
+
+<a name="apparence"></a>
+### Thème clair ou sombre
+
+Atlas peut s'afficher sur fond clair ou sombre.
+
+**Pourquoi ?** Un fond sombre fatigue moins les yeux le soir.
+
+**Comment faire**
+
+- Ouvre « Paramètres », puis « Apparence & mode ».
+- Choisis « Clair », « Sombre » ou « Comme Windows ». Le changement est immédiat.
+
+**Exemple** : Avec « Comme Windows », Atlas passe en sombre dès que ton PC y passe.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/apparence.webp" alt="Capture : Thème clair ou sombre" width="620">
+
+Voir aussi : [Le Mode expert](#mode-expert) · [Où se trouve chaque outil ?](#menu)
+
+<a name="mode-expert"></a>
+### Le Mode expert
+
+Le Mode expert montre tout le temps les outils et les réglages avancés.
+
+**Pourquoi ?** Sans lui, l'écran reste simple. Aucune fonction n'est retirée : elles restent à un clic.
+
+**Comment faire**
+
+- Ouvre « Paramètres », puis « Apparence & mode ».
+- Coche « Toujours montrer les outils et réglages avancés ».
+
+**Exemple** : Sans le Mode expert, l'agent et le style de réponse sont derrière « Plus d'options », sous la zone de texte.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/mode-expert.webp" alt="Capture : Le Mode expert" width="620">
+
+Voir aussi : [Où se trouve chaque outil ?](#menu) · [Thème clair ou sombre](#apparence)
+
+<a name="tout-arreter"></a>
+### Tout arrêter d'un coup
+
+« Tout arrêter », en bas du menu, coupe ce qu'Atlas est en train de faire et retire l'IA de la mémoire.
+
+**Pourquoi ?** Ton PC retrouve toute sa puissance, par exemple avant un jeu.
+
+**Comment faire**
+
+- Appuie sur « Tout arrêter ».
+- Lis la ligne en haut du chat : elle dit ce qui a été arrêté.
+- Reprends quand tu veux : ta prochaine question recharge l'IA.
+
+**Exemple** : Réponse, téléchargement, Studio, Explorateur, Professeur, Examen, veille web et entraînement s'arrêtent ensemble.
+
+**Conseil** : Rien n'est effacé et le téléchargement reprendra où il en était. Les tâches automatiques attendent leur prochain horaire. L'installation d'un logiciel, comme Docker, va jusqu'au bout pour ne pas l'abîmer.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/tout-arreter.webp" alt="Capture : Tout arrêter d'un coup" width="264">
+
+Voir aussi : [Les jauges CPU, GPU, RAM et VRAM](#charge-pc) · [Voir ce que fait Atlas en direct](#activite) · [Atlas est lent](#atlas-lent)
 
 <a name="tout-installer"></a>
 ### Tout installer en une fois
@@ -267,7 +348,7 @@ Chaque action d'Atlas s'affiche sur une ligne, avec l'heure : modèle chargé ou
 
 **Comment faire**
 
-- Ouvre « Activité en direct » dans le menu.
+- Ouvre « Paramètres », « Plus d'outils », puis « Activité en direct ».
 - Laisse les lignes défiler.
 - Remonte dans la liste pour lire tranquillement : le défilement s'arrête. Redescends en bas pour le reprendre.
 
@@ -401,7 +482,7 @@ Le menu « Modèle » choisit l'IA qui répond à cette conversation.
 
 **Exemple** : qwen3:4b pour une question simple, qwen2.5-coder:7b pour du code.
 
-**Conseil** : À chaque démarrage, Atlas revient à l'IA locale. Une IA en ligne n'est jamais choisie dans ton dos. Le menu est grisé quand le niveau « Non censuré » ou « Extrême » est actif.
+**Conseil** : À chaque démarrage, Atlas revient à l'IA locale par défaut, que tu choisis dans « Mes IA installées ». Une IA en ligne n'est jamais choisie dans ton dos. Le menu est grisé quand le niveau « Non censuré » ou « Extrême » est actif.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/modele-chat.webp" alt="Capture : Choisir l'IA qui répond" width="620">
 
@@ -416,6 +497,7 @@ Le mode donne une consigne de départ à l'IA : répondre à tout, ou se concent
 
 **Comment faire**
 
+- Sous la zone de texte, appuie sur « Plus d'options ».
 - Ouvre « Mode » sous ton message.
 - Choisis « Développeur » pour programmer, « Généraliste » pour le reste.
 
@@ -432,6 +514,7 @@ Le style règle la façon de répondre : Normal, Concis, Détaillé, Pédagogue,
 
 **Comment faire**
 
+- Sous la zone de texte, appuie sur « Plus d'options ».
 - Ouvre « Style » sous ton message.
 - Choisis un style : il reste actif jusqu'à ce que tu le changes.
 
@@ -452,6 +535,7 @@ Un agent est un spécialiste, un skill est une méthode. Atlas les ajoute à sa 
 
 **Comment faire**
 
+- Sous la zone de texte, appuie sur « Plus d'options ».
 - Laisse « Agent » sur « Automatique ».
 - Choisis un agent précis pour l'imposer, ou « Aucun » pour t'en passer.
 - Décoche « Skills » pour une réponse sans méthode ajoutée.
@@ -550,6 +634,7 @@ Cochée, l'IA peut utiliser les outils des connecteurs que tu as activés, avec 
 
 **Comment faire**
 
+- Sous la zone de texte, appuie sur « Plus d'options ».
 - Ajoute et active d'abord un connecteur : la case apparaît ensuite sous ton message.
 - Coche-la.
 - Quand une demande d'accord s'affiche, choisis « Autoriser une fois », « Toujours autoriser cet outil » ou « Refuser ».
@@ -571,6 +656,7 @@ Cochée, Atlas envoie ta demande aux PC que tu as inscrits, puis fait la synthè
 
 **Comment faire**
 
+- Sous la zone de texte, appuie sur « Plus d'options ».
 - Inscris d'abord une machine dans « Réseau de calcul ».
 - Coche « Experts réseau » pour les demandes que tu acceptes de partager.
 
@@ -617,7 +703,7 @@ Pour regarder une image, Atlas prend tout seul un modèle « Vision » installé
 
 **Exemple** : Joins la photo d'une étiquette et demande « Quel est le prix ? ».
 
-**Conseil** : Joins de nouveau l'image si tu poses une autre question dessus. Pour choisir toi-même, « Catalogue IA locales » montre les modèles marqués « Vision ».
+**Conseil** : Joins de nouveau l'image si tu poses une autre question dessus. Pour choisir toi-même, « Catalogue IA » montre les modèles marqués « Vision ».
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/images-vision.webp" alt="Capture : Faire lire une image à Atlas" width="620">
 
@@ -674,7 +760,7 @@ Voir aussi : [Installer une belle voix](#belles-voix) · [Le micro ne marche pas
 
 **Comment faire**
 
-- Ouvre « Belles voix » dans le menu de gauche.
+- Ouvre « Assistant », puis « Belles voix ».
 - Écoute les extraits : rien n'est installé.
 - Appuie sur « Installer » et accepte le téléchargement.
 - Appuie sur « Lire » sous une réponse.
@@ -814,7 +900,7 @@ Le catalogue propose une courte sélection d'IA et indique lesquelles conviennen
 
 **Comment faire**
 
-- Ouvre « Catalogue IA locales ».
+- Ouvre « Catalogue IA ».
 - Regarde la couleur : vert, elle convient ; orange, elle sera lente ; rouge, impossible.
 - Appuie sur la disquette d'une IA. Pour programmer, « Installer le codeur conseillé » est plus bas.
 - Atlas démarre le moteur s'il est arrêté, télécharge, puis pose une question à l'IA pour vérifier qu'elle répond.
@@ -836,7 +922,7 @@ Atlas regarde ta carte graphique et ta mémoire, puis te conseille une seule IA.
 
 **Comment faire**
 
-- Ouvre « Catalogue IA locales ».
+- Ouvre « Catalogue IA ».
 - Choisis « Économique », « Équilibré » ou « Performance maximale ».
 - Appuie sur la disquette de l'IA proposée.
 
@@ -897,7 +983,7 @@ Atlas a deux moteurs : Ollama pour la plupart des IA, et llama.cpp pour celles q
 
 **Comment faire**
 
-- Ouvre « Catalogue IA locales ».
+- Ouvre « Catalogue IA ».
 - Les IA de ce moteur portent « Second moteur ».
 - Installe-les et utilise-les comme les autres.
 
@@ -981,15 +1067,58 @@ Cette page montre les IA présentes sur ton PC, la place que prend chacune et ce
 - « Utiliser » choisit cette IA pour le chat.
 - La disquette verte installe une autre IA, l'essaie, puis la choisit dans le chat.
 - « Tester » pose une question à une IA et mesure sa vitesse.
+- « Démarrer » la charge en mémoire, « Décharger » l'en retire.
 - La poubelle rouge supprime une IA, après une question.
 
 **Exemple** : « Essai réussi · 38 tokens/s » : cette IA a vraiment répondu, à cette vitesse. « En mémoire · 100 % GPU » : elle est chargée dans la carte graphique et répond vite.
 
-**Conseil** : Si la mémoire manque quand tu changes d'IA, le moteur décharge l'ancienne tout seul : la première réponse est plus lente. Au redémarrage, Atlas revient à « Automatique ».
+**Conseil** : Si la mémoire manque quand tu changes d'IA, le moteur décharge l'ancienne tout seul : la première réponse est plus lente. Au redémarrage, Atlas revient à ton IA par défaut, ou à son choix automatique.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/mes-ia.webp" alt="Capture : Mes IA installées" width="620">
 
-Voir aussi : [Mettre à jour mes IA](#maj-ia) · [Garder les fichiers d'origine des IA](#fichiers-origine) · [Supprimer une IA du PC](#supprimer-ia) · [Choisir l'IA qui répond](#modele-chat)
+Voir aussi : [Choisir l'IA par défaut](#ia-par-defaut) · [Comparer deux IA](#comparer-ia) · [Mettre à jour mes IA](#maj-ia) · [Supprimer une IA du PC](#supprimer-ia)
+
+<a name="ia-par-defaut"></a>
+### Choisir l'IA par défaut
+
+L'IA par défaut répond à chaque ouverture d'Atlas, tant que tu n'en choisis pas une autre dans le chat.
+
+**Pourquoi ?** Sans choix de ta part, Atlas prend l'IA la plus adaptée à la mémoire de ton PC.
+
+**Comment faire**
+
+- Ouvre « Mes IA installées ».
+- Appuie sur « Par défaut » à côté d'une IA.
+- « Ne plus choisir par défaut » rend le choix à Atlas.
+
+**Exemple** : Le menu « Modèle » du chat affiche alors « Par défaut (qwen3:8b) ».
+
+**Conseil** : Une IA sans refus ne peut pas être choisie par défaut : elle sert aux niveaux « Non censuré » et « Extrême ».
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/ia-par-defaut.webp" alt="Capture : Choisir l'IA par défaut" width="620">
+
+Voir aussi : [Mes IA installées](#mes-ia) · [Choisir l'IA qui répond](#modele-chat) · [Choisir la meilleure IA pour mon PC](#meilleure-ia)
+
+<a name="comparer-ia"></a>
+### Comparer deux IA
+
+Atlas pose la même question à deux IA installées et affiche les deux réponses avec leur vitesse.
+
+**Pourquoi ?** C'est le moyen le plus simple de savoir laquelle te convient, sur ton PC et avec tes questions.
+
+**Comment faire**
+
+- Ouvre « Mes IA installées ».
+- Choisis deux IA et écris une question.
+- Appuie sur « Comparer ». Elles répondent l'une après l'autre.
+
+**Exemple** : Demande un calcul dont tu connais le résultat, ou un texte dans ton style.
+
+**Conseil** : Une seule question ne suffit pas pour juger : essaie-en trois ou quatre. Rien n'est ajouté à tes conversations.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/comparer-ia.webp" alt="Capture : Comparer deux IA" width="620">
+
+Voir aussi : [Mes IA installées](#mes-ia) · [Mesurer la vitesse de l'IA](#mesurer-vitesse) · [Choisir l'IA par défaut](#ia-par-defaut)
 
 <a name="supprimer-ia"></a>
 ### Supprimer une IA du PC
@@ -1138,7 +1267,7 @@ Cette liste sert à télécharger directement un modèle que tu connais.
 
 **Exemple** : qwen2.5-coder:7b (4,7 Go) pour programmer.
 
-**Conseil** : Le « Catalogue IA locales » est plus simple : il dit aussi ce qui tient dans ton PC.
+**Conseil** : Le « Catalogue IA » est plus simple : il dit aussi ce qui tient dans ton PC.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/installer-par-nom.webp" alt="Capture : Installer un modèle précis" width="620">
 
@@ -1440,6 +1569,28 @@ Voir aussi : [Appliquer ma direction](#direction-activer)
 
 <a name="theme-06_memoire"></a>
 ## Mémoire
+
+<a name="facons-apprendre"></a>
+### Comment Atlas apprend vraiment
+
+Atlas progresse de quatre façons différentes. Seules les deux dernières changent des neurones.
+
+**Pourquoi ?** Se souvenir d'une information n'est pas la même chose que devenir plus intelligent. Une étiquette dans le menu dit de quoi il s'agit.
+
+**Comment faire**
+
+- « Souvenirs » : Atlas relit tes notes, les pages lues et les leçons au moment de répondre. L'IA elle-même ne change pas.
+- « Skills et agents » : des méthodes écrites, ajoutées à la consigne. L'IA ne change pas non plus.
+- « Neurones » : un entraînement modifie vraiment les paramètres d'une petite IA et crée une variante.
+- « Nouvelle IA » : installer un modèle plus récent est souvent le progrès le plus net.
+
+**Exemple** : Tu donnes ta date d'anniversaire : c'est un souvenir. Tu entraînes un modèle sur 200 exercices corrigés : ce sont ses neurones.
+
+**Conseil** : Les réseaux qui grandissent (DNGE, ANRE) sont expérimentaux et ne remplacent pas l'IA du chat. L'entraînement demande une carte compatible.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/facons-apprendre.webp" alt="Capture : Comment Atlas apprend vraiment" width="264">
+
+Voir aussi : [La mémoire personnelle](#souvenirs) · [Agents et skills dans le chat](#agent-chat) · [Entraîner avec ma mémoire](#entrainer-memoire) · [Installer le modèle Atlas](#modele-atlas)
 
 <a name="ajouter-note"></a>
 ### Ajouter une connaissance
@@ -2268,7 +2419,7 @@ Un second système, à côté du modèle de langage, apprend et cherche tout seu
 
 **Comment faire**
 
-- Ouvre « Intelligence cognitive — ACEE » dans le menu pour choisir le mode avant d'activer.
+- Ouvre « Laboratoire IA », puis « Intelligence cognitive — ACEE », pour choisir le mode avant d'activer.
 - « Observation » : il regarde sans intervenir.
 - « Élève » : il étudie avec tes modèles locaux.
 - « Hybride » : il vérifie les réponses du chat.
@@ -2278,7 +2429,7 @@ Un second système, à côté du modèle de langage, apprend et cherche tout seu
 
 **Exemple** : Pour essayer sans rien changer au chat, prends « Observation ».
 
-**Conseil** : « Indépendance stricte » coupe tous les modèles de langage, le chat aussi. « Revenir au mode classique » arrête tout. Le grand bouton « Activer l'intelligence évolutive ATLAS » du menu, lui, démarre tout de suite.
+**Conseil** : « Indépendance stricte » coupe tous les modèles de langage, le chat aussi. « Revenir au mode classique » arrête tout. Le grand bouton « Activer l'intelligence évolutive ATLAS » du « Laboratoire IA », lui, démarre tout de suite.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/evolutive-mode.webp" alt="Capture : Les modes de l'intelligence évolutive" width="620">
 
@@ -2823,7 +2974,7 @@ Le modèle demande plus de mémoire que ton PC n'en a de libre.
 **Comment faire**
 
 - Ferme les programmes lourds.
-- Installe un modèle plus petit depuis le « Catalogue IA locales ».
+- Installe un modèle plus petit depuis le « Catalogue IA ».
 - Coche « Économiser la mémoire de la carte ».
 - Réduis le contexte.
 
@@ -3013,7 +3164,7 @@ Le modèle est le « cerveau » que fait tourner Ollama : un gros fichier de con
 
 - Regarde son nom et sa taille dans la liste de « Tout installer ».
 - Atlas attend la fin du téléchargement avant de passer à l'étape suivante.
-- Pour en choisir un autre, ouvre « Catalogue IA locales ».
+- Pour en choisir un autre, ouvre « Catalogue IA ».
 
 **Exemple** : Avec 32 Go de mémoire et une carte de 16 Go, Atlas conseille qwen3:14b (environ 9,3 Go).
 
@@ -3248,7 +3399,7 @@ Chaque logiciel se retire séparément, comme n'importe quel programme Windows. 
 **Comment faire**
 
 - Ollama, Docker Desktop et Python : Paramètres de Windows, « Applications », « Applications installées », puis « Désinstaller ».
-- Une IA locale seule : « Catalogue IA locales », ou la commande « ollama rm » suivie de son nom.
+- Une IA locale seule : « Catalogue IA », ou la commande « ollama rm » suivie de son nom.
 - WSL 2 : Paramètres, « Applications », « Fonctionnalités facultatives », « Plus de fonctionnalités Windows », puis décoche « Sous-système Windows pour Linux ».
 - PyTorch, Whisper et RapidOCR sont dans le dossier d'Atlas : ils partent avec lui.
 

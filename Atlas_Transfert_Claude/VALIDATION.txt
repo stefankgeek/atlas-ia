@@ -497,6 +497,13 @@ v0.27.0-exp (installation fiable d'une IA), 23/12/2026 :
   reprise au démarrage, essai périmé après une mise à jour, mot de passe de proxy jamais affiché, routes HTTP.
 - NON vérifié : le PC Windows de l'auteur, sa carte AMD et une vraie coupure de sa connexion.
 
+v0.30.0-exp (menu, thème sombre, Mode expert, « Tout arrêter »), 23/12/2026 :
+- Exécuté avec le vrai moteur Ollama 0.40.25 (Linux, processeur), Qwen3 0.6B et 1.7B : démarrer, décharger, comparer, IA par défaut. « Tout arrêter » a coupé
+  une vraie réponse en 0,1 seconde et vidé la mémoire, puis un vrai téléchargement, repris ensuite là où il en était.
+- Page ouverte dans Chromium en clair et en sombre : aucun message d'erreur, chaque outil de l'ancien menu retrouvé.
+- tests/test_interface.py : les 25 boutons, les 4 onglets et l'interrupteur de l'ancien menu, thème posé avant l'affichage, IA par défaut, comparaison, arrêt.
+- NON vérifié : la fenêtre Windows (WebView2), et l'arrêt d'un vrai entraînement ou d'une vraie voix.
+
 v0.29.0-exp (second moteur llama.cpp), 23/12/2026 :
 - Exécuté pour de vrai sous Linux, sur processeur (4 cœurs, 15 Go de mémoire) : moteur b13638 installé par Atlas, puis Qwen4 35B (unsloth, UD-IQ1_S,
   22,2 Go) téléchargée, vérifiée et essayée. Réponses en français, JSON, réflexion, appel d'outil et description d'une image corrects, entre 6 et 9 tokens par seconde. La table

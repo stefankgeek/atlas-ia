@@ -418,6 +418,17 @@ class Speech:
         self.cancel_event.set()
         return self.status()
 
+    def speaking(self):
+        """Vrai si la voix est chargée en mémoire."""
+        running = self.running
+        return bool(running and running.alive())
+
+    def silence(self):
+        """Coupe la lecture tout de suite et rend la mémoire. La voix reviendra à la prochaine lecture."""
+        running = self.running
+        if running:
+            running.stop()
+
     def remove(self):
         with self.lock:
             if self.job["active"]:

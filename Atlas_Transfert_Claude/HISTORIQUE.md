@@ -6,6 +6,17 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.30.0 : un menu à sept entrées, un thème sombre et « Tout arrêter »
+
+- **Menu** : Assistant, Mes IA, Catalogue IA, Apprentissage, Appareils connectés, Laboratoire IA, Paramètres. Aucun outil n'est retiré.
+- **Mode expert** : les outils et réglages avancés sont à un clic, ou toujours visibles si tu le coches.
+- **Thème sombre**, clair, ou comme Windows.
+- **« Tout arrêter »** : réponse, téléchargement, Studio, Explorateur, Professeur, Examen, veille, entraînement et voix, puis la mémoire est rendue.
+- **Mes IA installées** : démarrer ou décharger une IA, choisir celle par défaut, en comparer deux avec la même question.
+- **Apprentissage** : des étiquettes séparent les souvenirs, les neurones et les essais expérimentaux.
+
+Code : `atlas/interface.py`, `atlas/arret.py`. Mode d'emploi : fiches « Où se trouve chaque outil ? », « Tout arrêter d'un coup » et « Comment Atlas apprend vraiment ».
+
 ## Nouveau v0.29.0 : un second moteur, et Qwen4
 
 - **Second moteur** : llama.cpp fait tourner les IA qu'Ollama ne sait pas installer. Atlas choisit le bon moteur et l'installe tout seul (30 Mo,

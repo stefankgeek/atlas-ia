@@ -61,7 +61,7 @@ Voir `TECHNOLOGIES.md` pour les projets open source et liens techniques déjà e
 
 ## 4. Utiliser et tester la v0.6.0
 
-Sur Windows : Python 3.10+ (3.12 conseillé), Ollama installé, extraire le code dans un nouveau dossier, double-cliquer INSTALLER.bat puis DEMARRER.bat. Dans Catalogue IA locales, choisir le modèle conseillé et autoriser son téléchargement. Commencer petit. Choix indicatifs : Qwen3 0.6B/1.7B (petits appareils), 4B/8B/14B (PC modeste), Qwen3 30B MoE (plus de RAM/VRAM), Qwen3-Coder 30B ou Qwen2.5-Coder 7B pour code ; GPT-OSS 20B/120B ou Qwen3 235B si matériel très puissant. Ne pas sélectionner ces grands modèles sans inventaire.
+Sur Windows : Python 3.10+ (3.12 conseillé), Ollama installé, extraire le code dans un nouveau dossier, double-cliquer INSTALLER.bat puis DEMARRER.bat. Dans Catalogue IA, choisir le modèle conseillé et autoriser son téléchargement. Commencer petit. Choix indicatifs : Qwen3 0.6B/1.7B (petits appareils), 4B/8B/14B (PC modeste), Qwen3 30B MoE (plus de RAM/VRAM), Qwen3-Coder 30B ou Qwen2.5-Coder 7B pour code ; GPT-OSS 20B/120B ou Qwen3 235B si matériel très puissant. Ne pas sélectionner ces grands modèles sans inventaire.
 
 Utiliser INSTALLER_NEURONAL.bat uniquement pour la branche LoRA locale, INSTALLER_DISTRIBUE.bat pour le pipeline. Les dépendances sont distinctes : requirements.txt, requirements-neural.txt et requirements-pipeline.txt. PyTorch installé à part avec l'index officiel adapté au matériel, pas dans la branche légère.
 

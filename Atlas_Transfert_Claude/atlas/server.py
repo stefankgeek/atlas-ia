@@ -316,7 +316,8 @@ class Handler(BaseHTTPRequestHandler):
             name = {"/":"index.html","/app.js":"app.js","/style.css":"style.css"}[path]
             data = (STATIC/name).read_bytes()
             if path == "/":
-                data = data.replace(b"__ATLAS_TOKEN__",self.state.token.encode("ascii"))
+                from . import interface
+                data = interface.paint(data.replace(b"__ATLAS_TOKEN__",self.state.token.encode("ascii")),interface.load(self.state.path))
                 if os.getenv("ATLAS_MOBILE")=="1":
                     data=data.replace(b'value="auto" selected>Automatique</option><option value="on">Forc',b'value="auto">Automatique</option><option value="on">Forc').replace(b'value="off">D',b'value="off" selected>D')
             self.send_data(200,data, {"index.html":"text/html","app.js":"application/javascript","style.css":"text/css"}[name]+"; charset=utf-8")
@@ -360,6 +361,8 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/status":
                 status = self.state.engine.status()
                 status.update(progress=self.state.progress, data_path=str(self.state.path),studio_active=self.state.studio.active,cluster_count=len(self.state.cluster.list()),online_models=self.state.online.choices(),evolution_active=self.state.evolution.running,evolutive_mode=self.state.evolutive.mode,uncensored=self.state.uncensored_view(status.get("models",[])))
+                from . import interface
+                status.update(default_model=interface.load(self.state.path)["default_model"])
                 self.json(status)
             elif path == "/api/load":
                 self.json(self.state.load.read())   # charge CPU, GPU, RAM et VRAM en direct
@@ -422,6 +425,9 @@ class Handler(BaseHTTPRequestHandler):
                 from . import mesdonnees
                 places=mesdonnees.Places(data=self.state.path)
                 self.json({"exports":mesdonnees.find_exports(places),"result":mesdonnees.take_result(places)})
+            elif path == "/api/interface":
+                from . import interface
+                self.json(interface.load(self.state.path))
             elif path == "/api/hub":
                 self.json(self.state.hub.view())
             elif path == "/api/hub/search":
@@ -673,6 +679,20 @@ class Handler(BaseHTTPRequestHandler):
                 elif data.get("action")=="remove":hub.remove_source(str(data.get("id","")))
                 else:hub.show_source(str(data.get("id","")),data.get("on") is True)
                 self.json({"sources":hub.sources()})
+            elif path == "/api/interface":
+                from . import interface
+                self.json(interface.save(self.state.path,{k:data[k] for k in ("theme","expert") if k in data}))
+            elif path == "/api/stop-all":
+                from .arret import stop_all
+                self.json(stop_all(self.state))
+            elif path == "/api/models/default":
+                self.json(self.state.installed.set_default(str(data.get("name",""))))
+            elif path == "/api/models/load":
+                self.json(self.state.installed.load(str(data.get("name",""))))
+            elif path == "/api/models/unload":
+                self.json(self.state.installed.unload(str(data.get("name",""))))
+            elif path == "/api/models/ask":
+                self.json(self.state.installed.ask(str(data.get("name","")),data.get("question")))
             elif path == "/api/llama/add":
                 self.json({"name":self.state.llama.add(data.get("path"))})
             elif path == "/api/llama/forget":
