@@ -6,6 +6,19 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.32.0 : ranger ses IA où l'on veut, et protéger son PC
+
+- **« Où sont mes fichiers »** : dossier, taille et place libre des IA, des archives, de l'entraînement et des données.
+- **Déplacer les IA d'Ollama** sur un autre disque, sans les retélécharger : chaque poids est vérifié par son empreinte, le moteur doit retrouver toutes les IA, sinon
+  l'ancien dossier est gardé. L'ancienne copie n'est effacée qu'à ta demande.
+- **Disque débranché** : Atlas demande de le rebrancher au lieu d'ouvrir un dossier vide.
+- **Copie rapide** sur ce PC d'une IA du second moteur rangée sur un NAS ou un disque externe.
+- **Protection du PC** : limites de température et de mémoire vive. Au-delà, Atlas fait « Tout arrêter » et dit pourquoi.
+- **Réseau de calcul** : une demande ne part qu'aux PC prêts, et le plus rapide relit.
+- Limite : Windows ne donne pas la température du processeur aux programmes.
+
+Code : `atlas/stockage.py`, `atlas/protection.py`. Mode d'emploi : fiches « Déplacer les IA sur un autre disque » et « Protéger mon PC de la chaleur ».
+
 ## Nouveau v0.31.0 : la bonne IA pour chaque demande, et des IA qui se relisent
 
 - **« Qui fait quoi »** : en « Automatique », Atlas reconnaît douze sujets (programmation, Arduino, PCB, électronique, maths, traduction…) et prend l'IA installée la

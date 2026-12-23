@@ -47,6 +47,15 @@ ENGINE = [("Programme Ollama", "ok", "C:\\Users\\moi\\AppData\\Local\\Programs\\
           ("Internet", "ok", "Le serveur des IA répond."), ("Journal du moteur", "ok", "Aucune erreur depuis son démarrage.")]
 
 
+PLACES = [{"id": i, "label": label, "path": path, "note": note, "there": bool(path), "kind": "local" if path else "", "used_gb": used, "free_gb": free} for i, label, path, note, used, free in (
+    ("models", "IA d'Ollama", "D:\\IA\\modeles-ollama", "Les poids des IA. C'est le plus gros dossier.", 13.2, 640.0),
+    ("originals", "IA du second moteur et fichiers d'origine", "D:\\IA", "Se change dans « Mes IA installées ».", 32.9, 640.0),
+    ("training", "Entraînement et variantes d'Atlas", "C:\\Users\\moi\\AppData\\Local\\Atlas IA Local\\neuronal", "Bases d'entraînement, exercices et versions.", 8.7, 219.0),
+    ("vault", "Archives et sauvegardes", "", "Se règle plus bas : disque externe ou NAS.", None, None),
+    ("work", "Fichiers créés par Atlas", "C:\\Users\\moi\\Documents\\Atlas", "Documents, code et images.", None, 219.0),
+    ("data", "Conversations, souvenirs, réglages et journaux", "C:\\Users\\moi\\AppData\\Local\\Atlas IA Local", "Restent sur ce PC : une base ouverte sur un NAS s'abîme à la moindre coupure.", 0.2, 219.0))]
+
+
 def server(folder):
     from atlas import engine_report, hub
     from atlas.server import AppServer, Handler, State
@@ -70,6 +79,9 @@ def server(folder):
     hub.Hub.refresh_selection = lambda self: None
     hub.fetch = lambda url, **_: HF_REPO if "blobs=true" in url else [] if "author=unsloth" not in url else [HF_REPO, {**HF_REPO, "id": "unsloth/Qwen3.5-4B-GGUF", "downloads": 2235915, "gguf": {"total": 4.2e9}}]
     hub.write(folder, hub.UPDATES, {"at": 1798000000, "rows": [{"name": "qwen2.5-coder:7b", "digest": "", "kind": "version", "gb": 4.7, "key": "maj:qwen2.5-coder:7b:1"}]})
+    state.protection.stop.set()
+    state.protection.sensors = type("S", (), {"read": lambda _: {"gpu_c": 64.0, "cpu_c": None, "ram_gb": 18.8}})()
+    state.storage.view = lambda: {"places": PLACES, "job": {"active": False, "text": "", "progress": 0}, "missing": "", "old": None, "fast": []}
     state.originals.view = lambda: {"folder": "D:\\IA", "auto": True, "job": {"active": False, "text": "", "progress": 0}, "files": {}}
     state.speech.config = {"engine": "qwen", "voice": "claire"}      # une belle voix installée
 

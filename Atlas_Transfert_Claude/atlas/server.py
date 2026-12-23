@@ -52,6 +52,8 @@ MAX_BODY = 36 * 1024 * 1024   # fichiers joints de 25 Mo encodés en base64
 
 class State:
     def __init__(self, path, autostart_setup=False):
+        from .stockage import Storage, apply
+        apply(path)   # v0.32.0 : dossier des IA d'Ollama choisi par la personne
         self.memory = Memory(path / "atlas.sqlite3")
         self.engine = AtlasBrain(path)
         self.online = Online(path, self.memory)   # v0.11.0 : coupé par défaut
@@ -136,6 +138,9 @@ class State:
         self.setup.catalog=self.catalog   # « Tout installer » choisit la même IA que le guide
         self.router=Router(path,self.engine);self.studio.router=self.router   # v0.31.0 : IA choisie selon la demande
         self.installed=Installed(self)   # v0.22.0 : « Mes IA installées »
+        self.storage=self.engine.storage=Storage(self)   # v0.32.0
+        from .protection import Protection
+        self.protection=Protection(self)
         self.guide=Guide(path,self)   # v0.18.0 : « Premiers pas »
 
     def uncensored_view(self,names=None):
@@ -222,6 +227,8 @@ class State:
         self.activity.close()
         try:self.connectors.close()
         except Exception:pass
+        self.storage.cancel()
+        self.protection.close()
         self.speech.close()
         self.evolutive.close()
         self.skill_import.close()
@@ -364,7 +371,7 @@ class Handler(BaseHTTPRequestHandler):
                 status = self.state.engine.status()
                 status.update(progress=self.state.progress, data_path=str(self.state.path),studio_active=self.state.studio.active,cluster_count=len(self.state.cluster.list()),online_models=self.state.online.choices(),evolution_active=self.state.evolution.running,evolutive_mode=self.state.evolutive.mode,uncensored=self.state.uncensored_view(status.get("models",[])))
                 from . import interface
-                status.update(default_model=interface.load(self.state.path)["default_model"])
+                status.update(protection=self.state.protection.alert,default_model=interface.load(self.state.path)["default_model"])
                 self.json(status)
             elif path == "/api/load":
                 self.json(self.state.load.read())   # charge CPU, GPU, RAM et VRAM en direct
@@ -427,6 +434,12 @@ class Handler(BaseHTTPRequestHandler):
                 from . import mesdonnees
                 places=mesdonnees.Places(data=self.state.path)
                 self.json({"exports":mesdonnees.find_exports(places),"result":mesdonnees.take_result(places)})
+            elif path == "/api/storage":
+                self.json(self.state.storage.view())
+            elif path == "/api/storage/job":
+                self.json(self.state.storage.job)
+            elif path == "/api/protection":
+                self.json(self.state.protection.view())
             elif path == "/api/router":
                 self.json(self.state.router.view())
             elif path == "/api/interface":
@@ -683,6 +696,16 @@ class Handler(BaseHTTPRequestHandler):
                 elif data.get("action")=="remove":hub.remove_source(str(data.get("id","")))
                 else:hub.show_source(str(data.get("id","")),data.get("on") is True)
                 self.json({"sources":hub.sources()})
+            elif path == "/api/storage/move":
+                self.state.storage.move(data.get("folder"),data.get("confirm"));self.json({"ok":True})
+            elif path == "/api/storage/cancel":
+                self.state.storage.cancel();self.json({"ok":True})
+            elif path == "/api/storage/erase-old":
+                self.json(self.state.storage.erase_old(data.get("confirm")))
+            elif path == "/api/storage/fast":
+                self.state.storage.fast(str(data.get("name","")),data.get("on"));self.json({"ok":True})
+            elif path == "/api/protection":
+                self.json(self.state.protection.configure(data))
             elif path == "/api/router":
                 self.json(self.state.router.configure(data))
             elif path == "/api/router/try":

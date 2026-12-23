@@ -753,3 +753,5 @@ details.expert>summary:hover{color:var(--ink)}
 .team-box summary{cursor:pointer;color:var(--sub)}
 .team-step{margin-top:10px}
 .team-box pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0 0;color:var(--sub);font:inherit;max-height:260px;overflow:auto}
+
+#move-panel .button-row,#router-form .button-row,#protection-form .button-row,#compare-form .button-row{margin-top:10px}

@@ -103,6 +103,7 @@ class Installer:
 
     closing = False
     pausing = False
+    storage = None      # v0.32.0 : rangement des fichiers
     llama = None        # v0.29.0 : second moteur (llama.cpp), branché par le serveur
 
     @staticmethod
@@ -147,6 +148,8 @@ class Installer:
         """Lance une installation en arrière-plan et la note sur le disque."""
         from .ollama import OllamaError
         with self.lock:
+            if self.storage and self.storage.job["active"]:
+                raise OllamaError("Atlas range tes IA en ce moment : attends la fin du déplacement.")
             if self.download["active"]:
                 now = self.download.get("name")
                 raise OllamaError("Un téléchargement est déjà en cours" + (f" : {now}. Attends la fin ou annule-le." if now else "."))
