@@ -98,6 +98,14 @@ class Vision(unittest.TestCase):
         self.assertEqual(select_installed([small, eyes], hw)[0], "qwen3:0.6b")
         self.assertEqual(select_installed([eyes], hw)[0], vision.LARGE)
 
+    def test_liste_lente_apres_un_telechargement(self):
+        seen = {}
+        engine = Engine.__new__(Engine)
+        with patch.object(Engine, "ready", lambda s: True), \
+             patch("atlas.ollama.request", lambda path, data=None, timeout=10, method=None: seen.update({path: timeout}) or FakeResp(b'{"models": []}')):
+            engine.model_items()
+        self.assertGreaterEqual(seen["/api/tags"], 15)
+
     def test_catalogue(self):
         vis = [k for k, v in CATALOG.items() if v.get("vision")]
         self.assertGreaterEqual(len(vis), 2)

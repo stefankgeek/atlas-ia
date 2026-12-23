@@ -312,7 +312,9 @@ class Engine:
     def model_items(self):
         if not self.ready():
             raise OllamaError(self.status_message or "Le moteur local n’est pas démarré.")
-        with request("/api/tags", timeout=3) as r:
+        # Juste après un téléchargement, Ollama relit le gros fichier du modèle avant de répondre (vu sous Windows : plus de 3 s).
+        # Sans cette patience, Atlas croirait un instant qu'aucune IA n'est installée.
+        with request("/api/tags", timeout=20) as r:
             return [m for m in json.load(r).get("models", []) if model_is_local(m)]
 
     def tags(self):
