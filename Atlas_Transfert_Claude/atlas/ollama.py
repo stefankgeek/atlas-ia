@@ -1,5 +1,6 @@
 """Moteur de génération local, avec serveur séparé et cloud désactivé."""
 import atexit
+import contextlib
 import json
 import os
 import shutil
@@ -358,6 +359,17 @@ class Engine(Installer):
     MAX_CONTINUATIONS = 4
     STOPPED = "[Réponse arrêtée par l'utilisateur.]"
 
+    @contextlib.contextmanager
+    def _answers(self, payload, timeout):
+        """Morceaux de réponse, au format d'Ollama, venus du moteur de cette IA. Sortir du bloc arrête la génération."""
+        if self.is_llama(payload["model"]):
+            with contextlib.closing(self.llama.stream(payload, timeout)) as parts:
+                yield parts
+            return
+        self.make_room(payload["model"])
+        with request("/api/chat", {**payload, "stream": True}, timeout=timeout) as r:
+            yield (json.loads(line) for line in r if line.strip())
+
     def _generate(self, payload, timeout=900, prefix=""):
         """Génération en flux : le délai s'applique entre deux morceaux, pas à toute la réponse,
         donc une longue réponse sur CPU ne « plante » plus au bout de 10 minutes.
@@ -370,14 +382,11 @@ class Engine(Installer):
         self.gen_thinking = ""
         if self.hub is not None and self.hub.mode != "equilibre":
             payload = {**payload, "keep_alive": "2m" if self.hub.mode == "eco" else "30m"}     # v0.28.0 : modes Économique et Performance
-        with request("/api/chat", {**payload, "stream": True}, timeout=timeout) as r:
-            for line in r:
+        with self._answers(payload, timeout) as r:
+            for data in r:
                 if cancel is not None and cancel.is_set():
                     final = {"done_reason": "cancel"}
                     break
-                if not line.strip():
-                    continue
-                data = json.loads(line)
                 if data.get("error"):
                     raise OllamaError(str(data["error"]))
                 msg = data.get("message", {})
@@ -481,8 +490,10 @@ class Engine(Installer):
         return content
 
     def capabilities(self, model):
-        """Capacités annoncées par Ollama (/api/show) : « vision », « thinking », « tools »… (v0.9.4).
+        """Capacités annoncées par le moteur (/api/show pour Ollama) : « vision », « thinking », « tools »… (v0.9.4).
         Liste vide si le moteur ne répond pas ; résultat gardé en cache par modèle."""
+        if self.is_llama(model):
+            return self.llama.capabilities(model) if self.llama else []
         cache = self.__dict__.setdefault("_caps", {})
         if model in cache:
             return cache[model]
@@ -531,8 +542,22 @@ class Engine(Installer):
         self.child = None
         self.start()
 
+    def release_ollama(self):
+        """Demande à Ollama de rendre la mémoire des IA chargées."""
+        if self.ready():
+            try:
+                with request("/api/ps", timeout=5) as r:
+                    names = [m.get("name") or m.get("model") for m in json.load(r).get("models", [])]
+                for name in filter(None, names):
+                    with request("/api/generate", {"model": name, "keep_alive": 0, "stream": False}, timeout=30):
+                        pass
+            except (OllamaError, OSError, ValueError):
+                pass
+
     def close(self):
         self.closing = True
+        if self.llama is not None:
+            self.llama.stop()
         if self.ready():
             self.child.terminate()
             try:

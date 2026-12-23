@@ -31,6 +31,7 @@ Hugging Face | Site où les éditeurs publient leurs IA. Atlas y cherche et y t�
 Inférence | Le moment où un modèle calcule sa réponse. | mesurer-vitesse
 Jeton GitHub | Code qui donne accès à un dépôt GitHub privé. Atlas n'en a plus besoin pour ses mises à jour. | jeton-github
 Leçon | Question et réponse gardées pour aider ton IA plus tard. | lecons
+llama.cpp | Programme libre qui fait tourner une IA à partir d'un fichier GGUF. C'est le second moteur d'Atlas. | second-moteur
 LLM (modèle de langage) | Programme entraîné à écrire du texte. C'est ce qu'on appelle souvent « une IA ». | modele-chat
 LoRA | Méthode d'entraînement légère : on ajoute un petit complément au modèle au lieu de tout refaire. | entrainer-memoire
 MoE (mélange d'experts) | Modèle divisé en experts, dont une partie seulement travaille à chaque mot. | modele-atlas

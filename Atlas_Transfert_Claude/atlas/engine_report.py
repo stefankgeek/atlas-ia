@@ -71,6 +71,13 @@ def report(engine):
     if others:
         rows.append(row(f"Port {PORT}", "erreur" if not version else "attention",
                         "Occupé par " + ", ".join(f"{_image_name(p) or 'un programme inconnu'} (numéro {p})" for p in others) + "."))
+    second = engine.llama.view() if engine.llama else None
+    if second:
+        text = (f"llama.cpp {second['version']} est installé." + (f" Il fait tourner {second['loaded']}." if second["loaded"] else "") if second["installed"] else
+                "llama.cpp n'est pas installé : Atlas l'ajoute tout seul (30 Mo) quand une IA en a besoin." if second["possible"] else "llama.cpp n'existe pas pour ce type d'ordinateur.")
+        rows.append(row("Second moteur", "ok" if second["installed"] else "info", text))
+        if second["missing"]:
+            rows.append(row("IA introuvables", "attention", ", ".join(second["missing"]) + ". Rebranche le disque où elles sont."))
     folder = ollama_folder()
     try:
         folder.mkdir(parents=True, exist_ok=True)

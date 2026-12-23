@@ -6,6 +6,21 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.29.0 : un second moteur, et Qwen4
+
+- **Second moteur** : llama.cpp fait tourner les IA qu'Ollama ne sait pas installer. Atlas choisit le bon moteur et l'installe tout seul (30 Mo,
+  version figée, empreinte vérifiée). Il marche avec les cartes AMD, NVIDIA et Intel, par Vulkan.
+- **Qwen4 35B**, normale ou sans refus, est installable. Atlas indique la place sur le disque et celle en mémoire : une table de 11,5 Go reste
+  sur le disque, et deux versions de Qwen4 la partagent quand elles viennent du même fichier.
+- **Une IA déjà sur un disque** : colle le chemin d'un fichier GGUF (autre disque, NAS, LM Studio). Rien n'est copié. Un disque débranché ne fait
+  pas perdre l'IA.
+- **Format d'origine** : les IA de ce moteur sont gardées telles que publiées, sous leur vrai nom, dans le dossier « Fichiers d'origine ».
+- **Comme les autres IA** : reprise du téléchargement, essai réel, mises à jour, suppression, réflexion, images et connecteurs.
+- **Une seule IA en mémoire** : un moteur rend la place avant que l'autre ne charge son IA.
+- Limite : ce moteur ne sert ni aux variantes Atlas, ni à l'entraînement, ni au classement des skills par le sens.
+
+Code : `atlas/llamacpp.py`, `atlas/gguf_file.py`. Mode d'emploi : fiches « Le second moteur » et « Utiliser une IA déjà sur un disque ».
+
 ## Nouveau v0.28.0 : un catalogue ouvert, et des IA qui restent à jour
 
 - **« La meilleure IA pour mon PC »** : trois modes, Économique, Équilibré et Performance maximale. Ils changent l'IA conseillée et la mémoire utilisée.

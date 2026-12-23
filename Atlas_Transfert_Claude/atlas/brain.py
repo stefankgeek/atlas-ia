@@ -93,6 +93,9 @@ class AtlasBrain(Engine):
     def installed_ollama(self):
         try:return super().model_items()
         except (OllamaError,OSError,ValueError):return []
+    def installed_all(self):
+        """IA installées, tous moteurs confondus."""
+        return self.installed_ollama()+(self.llama.items() if self.llama else [])
     def model_items(self):
         error=None
         try:rows=super().model_items()
@@ -104,6 +107,7 @@ class AtlasBrain(Engine):
         shared=bridge_status(self.path)
         if shared:rows.append({"name":shared["name"],"size":0,"atlas_shared":True})
         rows.extend(local_backend.models(self.path))
+        if self.llama:rows.extend(self.llama.items())
         if not rows and error:raise OllamaError(str(error))
         return rows
     def resolve(self,requested,ctx=0,predict=0):
@@ -179,7 +183,7 @@ class AtlasBrain(Engine):
                              "Ferme des applications ou coche « Forcer » : Ollama utilisera alors la RAM totale, plus lentement.")
         self.launch({"kind":"atlas","key":key,"name":b["alias"]},"Préparation de "+b["alias"])
         return key
-    def installed(self):return self.installed_ollama()
+    def installed(self):return self.installed_all()
     def work(self,job):
         """Variante Atlas : télécharge la base, crée l'alias et vérifie son architecture. Les autres IA suivent le chemin simple."""
         key=job.get("key")
@@ -204,14 +208,8 @@ class AtlasBrain(Engine):
         return alias,alias+" prêt ("+("MoE véritable" if b["moe"] else "dense")+")."
     def unload(self):
         self.neural.stop()
-        if self.ready():
-            try:
-                with request("/api/ps",timeout=5) as r:models=json.load(r).get("models",[])
-                for row in models:
-                    name=row.get("name") or row.get("model")
-                    if name:
-                        with request("/api/generate",{"model":name,"keep_alive":0,"stream":False},timeout=30):pass
-            except Exception:pass
+        self.release_ollama()
+        if self.llama:self.llama.stop()
         self.refresh_hardware(force=True)
     def chat(self,model,messages,*,json_mode=False,num_ctx=8192,num_predict=2048,think=False,tools=None):
         self.last_activity=time.monotonic();self.last_thinking="";self.think_note="";self.last_tool_calls=[];self.tools_note=""
@@ -255,7 +253,8 @@ class AtlasBrain(Engine):
         finally:self.last_activity=time.monotonic()
     def status(self):
         s=super().status()
-        if s.get("models") and not self.ready():s["message"]="Modèle réparti actif via pont local." if any(m.startswith(PREFIX) for m in s["models"]) else "Moteur externe sur boucle locale." if any(m.startswith(local_backend.PREFIX) for m in s["models"]) else "Adaptation neuronale locale enregistrée, chargement à la demande."
+        if s.get("models") and not self.ready() and self.llama and self.llama.items():s["message"]="Ollama est arrêté. Les IA du second moteur (llama.cpp) répondent quand même."
+        elif s.get("models") and not self.ready():s["message"]="Modèle réparti actif via pont local." if any(m.startswith(PREFIX) for m in s["models"]) else "Moteur externe sur boucle locale." if any(m.startswith(local_backend.PREFIX) for m in s["models"]) else "Adaptation neuronale locale enregistrée, chargement à la demande."
         if s.get("models"):
             try:
                 model,ctx,pred,profile=self.resolve("auto")

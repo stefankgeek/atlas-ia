@@ -221,6 +221,9 @@ class Watcher:
         if self.state.engine.ready():
             with request("/api/ps", timeout=3) as r:
                 now = {m["name"]: m for m in placement(json.load(r))}
+        second = getattr(self.state.engine, "llama", None)
+        if second and second.alive():
+            now[second.name] = None
         neural = getattr(getattr(self.state.engine, "neural", None), "name", None)
         if neural:
             now[neural] = None

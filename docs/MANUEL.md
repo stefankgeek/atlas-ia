@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 160 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 63 mots.
+Les 162 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 64 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -12,7 +12,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 
 - **[Bien démarrer](#theme-01_demarrer)** : [Par où commencer ?](#premiers-pas), [Tout installer en une fois](#tout-installer), [Vérifier et réparer Atlas](#verifier-reparer), [L'adresse IP de ce PC](#adresse-ip), [Une seule fenêtre d'Atlas à la fois](#une-seule-fenetre), [L'adresse et le port de l'interface d'Atlas](#adresse-interface), [Où sont mes données ?](#dossier-donnees), [Sauvegarder mes données](#sauvegarder), [Mettre Atlas à jour](#mises-a-jour), [Le fichier .env](#jeton-github), [Les jauges CPU, GPU, RAM et VRAM](#charge-pc), [Voir ce que fait Atlas en direct](#activite), [La fenêtre noire qui s'ouvre avec Atlas](#fenetre-noire), [Désinstaller Atlas](#desinstaller), [Reprendre mes données après une réinstallation](#reprendre-donnees)
 - **[Le chat](#theme-02_chat)** : [Poser une question](#poser-question), [Faire un calcul sans IA](#calcul-direct), [Choisir l'IA qui répond](#modele-chat), [Mode Généraliste ou Développeur](#mode-chat), [Style de réponse](#style-reponse), [Agents et skills dans le chat](#agent-chat), [Recherche Internet dans le chat](#internet-chat), [Le mode Réflexion](#reflexion), [La case Mémoire](#memoire-chat), [Le niveau : Normal, Non censuré ou Extrême](#non-censure), [La case Connecteurs](#connecteurs-chat), [La case Experts réseau](#experts-reseau), [Joindre un fichier ou une image](#joindre-fichier), [Faire lire une image à Atlas](#images-vision), [Retenir ce que montre une image](#retenir-image), [Dicter et écouter les réponses](#dicter), [Installer une belle voix](#belles-voix), [Changer ou désinstaller la voix](#changer-voix), [Faire lire Atlas avec ma voix](#ma-voix), [Mes fichiers](#mes-fichiers), [Retrouver une conversation](#retrouver-conversation), [Exporter ou supprimer une conversation](#exporter-conversation), [Le panneau d'aperçu](#apercu-artefact)
-- **[Modèles et moteur local](#theme-03_modeles)** : [Choisir et installer une IA locale](#catalogue), [Choisir la meilleure IA pour mon PC](#meilleure-ia), [Chercher une autre IA](#chercher-ia), [Ajouter une source d'IA](#sources-ia), [Mettre à jour mes IA](#maj-ia), [Garder les fichiers d'origine des IA](#fichiers-origine), [Mes IA installées](#mes-ia), [Supprimer une IA du PC](#supprimer-ia), [Le moteur Ollama](#moteur-ollama), [Le matériel détecté](#materiel-detecte), [Choisir la carte graphique](#carte-graphique), [Vulkan ou ROCm pour les cartes AMD](#moteur-amd), [Économiser la mémoire de la carte](#economie-vram), [Mesurer la vitesse de l'IA](#mesurer-vitesse), [Installer un modèle précis](#installer-par-nom), [Contexte maximal](#contexte), [Réponse maximale](#reponse-maximale)
+- **[Modèles et moteur local](#theme-03_modeles)** : [Choisir et installer une IA locale](#catalogue), [Choisir la meilleure IA pour mon PC](#meilleure-ia), [Chercher une autre IA](#chercher-ia), [Ajouter une source d'IA](#sources-ia), [Le second moteur : Qwen4 et les IA en plusieurs fichiers](#second-moteur), [Utiliser une IA déjà sur un disque](#ajouter-gguf), [Mettre à jour mes IA](#maj-ia), [Garder les fichiers d'origine des IA](#fichiers-origine), [Mes IA installées](#mes-ia), [Supprimer une IA du PC](#supprimer-ia), [Le moteur Ollama](#moteur-ollama), [Le matériel détecté](#materiel-detecte), [Choisir la carte graphique](#carte-graphique), [Vulkan ou ROCm pour les cartes AMD](#moteur-amd), [Économiser la mémoire de la carte](#economie-vram), [Mesurer la vitesse de l'IA](#mesurer-vitesse), [Installer un modèle précis](#installer-par-nom), [Contexte maximal](#contexte), [Réponse maximale](#reponse-maximale)
 - **[IA en ligne](#theme-04_en_ligne)** : [Autoriser ou couper les IA en ligne](#enligne-activer), [Ajouter la clé d'un hébergeur gratuit](#cle-hebergeur), [Le Routeur Atlas](#routeur), [Les limites gratuites](#quotas), [Les leçons apprises en ligne](#lecons)
 - **[Direction d'Atlas](#theme-05_direction)** : [Appliquer ma direction](#direction-activer), [La mission](#mission), [Les objectifs](#objectifs), [Les règles « Toujours » et « Jamais »](#regles), [Ton, longueur et franchise](#caractere), [L'autonomie d'Atlas](#autonomie-skills), [Envoyer ma direction aux IA en ligne](#direction-en-ligne), [Essayer et revenir en arrière](#direction-essayer)
 - **[Mémoire](#theme-06_memoire)** : [Ajouter une connaissance](#ajouter-note), [Importer des documents](#importer-documents), [Retrouver, modifier ou supprimer une note](#filtrer-notes), [La mémoire personnelle](#souvenirs), [Ajouter un souvenir](#ajouter-souvenir), [Écrire mon propre style](#style-personnalise)
@@ -825,7 +825,7 @@ Le catalogue propose une courte sélection d'IA et indique lesquelles conviennen
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/catalogue.webp" alt="Capture : Choisir et installer une IA locale" width="620">
 
-Voir aussi : [Choisir la meilleure IA pour mon PC](#meilleure-ia) · [Chercher une autre IA](#chercher-ia) · [Mes IA installées](#mes-ia) · [Mémoire insuffisante](#memoire-insuffisante)
+Voir aussi : [Choisir la meilleure IA pour mon PC](#meilleure-ia) · [Chercher une autre IA](#chercher-ia) · [Le second moteur : Qwen4 et les IA en plusieurs fichiers](#second-moteur) · [Mémoire insuffisante](#memoire-insuffisante)
 
 <a name="meilleure-ia"></a>
 ### Choisir la meilleure IA pour mon PC
@@ -862,7 +862,7 @@ Hugging Face est le site où les éditeurs publient leurs IA. Atlas y cherche et
 
 **Exemple** : « Q4\_K\_M · 6,6 Go » : IA compressée en 4 bits, le compromis habituel. « IQ2 » est plus léger, mais se trompe souvent.
 
-**Conseil** : Atlas ne télécharge que les poids de l'IA, jamais un programme. Une IA découpée en plusieurs fichiers n'est pas encore installable.
+**Conseil** : Atlas ne télécharge que les poids de l'IA, jamais un programme du dépôt. « Second moteur » : Ollama ne sait pas installer cette version, Atlas la fait tourner avec llama.cpp.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/chercher-ia.webp" alt="Capture : Chercher une autre IA" width="620">
 
@@ -887,6 +887,46 @@ Une source est un éditeur, un dépôt Hugging Face ou une IA d'Ollama où Atlas
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/sources-ia.webp" alt="Capture : Ajouter une source d'IA" width="620">
 
 Voir aussi : [Chercher une autre IA](#chercher-ia) · [Le niveau : Normal, Non censuré ou Extrême](#non-censure)
+
+<a name="second-moteur"></a>
+### Le second moteur : Qwen4 et les IA en plusieurs fichiers
+
+Atlas a deux moteurs : Ollama pour la plupart des IA, et llama.cpp pour celles qu'Ollama ne sait pas installer, comme Qwen4.
+
+**Pourquoi ?** Certaines IA sont publiées en plusieurs fichiers. Tu n'as rien à régler : Atlas choisit le bon moteur et l'installe tout seul (30 Mo).
+
+**Comment faire**
+
+- Ouvre « Catalogue IA locales ».
+- Les IA de ce moteur portent « Second moteur ».
+- Installe-les et utilise-les comme les autres.
+
+**Exemple** : Qwen4 35B prend 32,9 Go sur le disque, mais 21,4 Go en mémoire : une table de 11,5 Go est lue directement sur le disque. Un SSD est conseillé.
+
+**Conseil** : Une seule IA à la fois. Quand tu passes d'un moteur à l'autre, le premier rend sa mémoire et la nouvelle IA met un moment à se charger.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/second-moteur.webp" alt="Capture : Le second moteur : Qwen4 et les IA en plusieurs fichiers" width="620">
+
+Voir aussi : [Utiliser une IA déjà sur un disque](#ajouter-gguf) · [Chercher une autre IA](#chercher-ia) · [Le moteur Ollama](#moteur-ollama)
+
+<a name="ajouter-gguf"></a>
+### Utiliser une IA déjà sur un disque
+
+Atlas peut utiliser un fichier .gguf que tu as déjà, là où il est. Rien n'est copié ni déplacé.
+
+**Comment faire**
+
+- Ouvre « Mes IA installées ».
+- Colle le chemin complet du fichier.
+- Appuie sur « Ajouter » : Atlas lit le fichier, puis pose une question à l'IA.
+
+**Exemple** : D:\\IA\\Mistral-Small-Q4\_K\_M.gguf. Si l'IA est en plusieurs morceaux, colle le chemin du premier, qui finit par 00001-of-00002.gguf.
+
+**Conseil** : Si le disque est débranché, l'IA attend dans la liste et revient avec lui. Supprimer cette IA dans Atlas n'efface pas ton fichier. Un disque lent ou un NAS rallonge le chargement.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/ajouter-gguf.webp" alt="Capture : Utiliser une IA déjà sur un disque" width="620">
+
+Voir aussi : [Garder les fichiers d'origine des IA](#fichiers-origine) · [Le second moteur : Qwen4 et les IA en plusieurs fichiers](#second-moteur) · [Mes IA installées](#mes-ia)
 
 <a name="maj-ia"></a>
 ### Mettre à jour mes IA
@@ -922,11 +962,11 @@ Atlas peut ranger chaque IA telle que son éditeur l'a publiée, sous son vrai n
 
 **Exemple** : D:\\IA\\unsloth\\Qwen3.5-9B-GGUF\\Qwen3.5-9B-Q4\_K\_M.gguf
 
-**Conseil** : Sur le même disque qu'Ollama, c'est le même fichier avec un second nom : aucune place en plus. Sur un autre disque ou un NAS, c'est une copie vérifiée. Ne modifie pas ces fichiers.
+**Conseil** : Sur le même disque qu'Ollama, c'est le même fichier avec un second nom : aucune place en plus. Sur un autre disque ou un NAS, c'est une copie vérifiée. Ne modifie pas ces fichiers. Les IA du second moteur sont toujours rangées ici, sous leur vrai nom.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/fichiers-origine.webp" alt="Capture : Garder les fichiers d'origine des IA" width="620">
 
-Voir aussi : [Mes IA installées](#mes-ia) · [Supprimer une IA du PC](#supprimer-ia) · [Utiliser un disque externe ou un NAS](#bibliotheque-externe)
+Voir aussi : [Mes IA installées](#mes-ia) · [Utiliser une IA déjà sur un disque](#ajouter-gguf) · [Utiliser un disque externe ou un NAS](#bibliotheque-externe)
 
 <a name="mes-ia"></a>
 ### Mes IA installées
@@ -3256,6 +3296,7 @@ Voir aussi : [Désinstaller Atlas](#desinstaller) · [La liste des logiciels ins
 | [Inférence](#mesurer-vitesse) | Le moment où un modèle calcule sa réponse. |
 | [Jeton GitHub](#jeton-github) | Code qui donne accès à un dépôt GitHub privé. Atlas n'en a plus besoin pour ses mises à jour. |
 | [Leçon](#lecons) | Question et réponse gardées pour aider ton IA plus tard. |
+| [llama.cpp](#second-moteur) | Programme libre qui fait tourner une IA à partir d'un fichier GGUF. C'est le second moteur d'Atlas. |
 | [LLM (modèle de langage)](#modele-chat) | Programme entraîné à écrire du texte. C'est ce qu'on appelle souvent « une IA ». |
 | [LoRA](#entrainer-memoire) | Méthode d'entraînement légère : on ajoute un petit complément au modèle au lieu de tout refaire. |
 | [MoE (mélange d'experts)](#modele-atlas) | Modèle divisé en experts, dont une partie seulement travaille à chaque mot. |
