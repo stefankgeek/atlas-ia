@@ -17,7 +17,8 @@ MODELS = {
     FAMILY + "14b-v2-q4_K_M": {"label": "14B", "gb": 9.0},
     FAMILY + "30b-a3b-q4_K_M": {"label": "30B (MoE)", "gb": 19.0},
 }
-NAME = re.compile(r"abliterat|uncensor|heretic|josiefied", re.I)
+NAME = re.compile(r"abliterat|uncensor|heretic|josiefied|dolphin", re.I)
+EXTRA = set()           # v0.28.0 : IA sans refus venues du catalogue ouvert, dont le nom ne le dit pas toujours
 
 NORMAL_RULE = """Tu es un assistant libre et direct : aborde tous les sujets légaux sans refus inutile, sans moraliser
 et sans avertissements superflus ; donne ton avis quand on te le demande. Refuse seulement ce qui
@@ -38,7 +39,7 @@ LEVELS = {"normal": NORMAL_RULE, "libre": FREE_RULE, "extreme": EXTREME_RULE}
 
 def is_uncensored(name):
     """Vrai pour tout modèle connu ou nommé comme sans refus, même installé à la main."""
-    return bool(NAME.search(str(name or "")))
+    return str(name or "") in EXTRA or bool(NAME.search(str(name or "")))
 
 
 def budget(hw, cpu_only=False):
@@ -54,12 +55,14 @@ def recommend(hw, cpu_only=False):
     return [name for name, m in MODELS.items() if m["gb"] <= room][-1:] or [next(iter(MODELS))]
 
 
-def choose(hw, installed, cpu_only=False):
+def choose(hw, installed, cpu_only=False, preferred=""):
     """État du modèle sans refus : ``model`` répond maintenant (None s'il faut télécharger), ``recommended`` convient le mieux à ce PC."""
     best = recommend(hw, cpu_only)[0]
     order = list(MODELS)
     usable = [n for n in order[:order.index(best) + 1] if n in installed]
     row = lambda n: {"name": n, **MODELS[n]} if n else None
+    if preferred in installed and is_uncensored(preferred):          # v0.28.0 : choisie par la personne dans « Mes IA installées »
+        return {"model": {"name": preferred, "label": MODELS.get(preferred, {}).get("label", ""), "chosen": True}, "recommended": row(best), "too_big": False}
     return {"model": row(usable[-1] if usable else None), "recommended": row(best), "too_big": any(n in installed for n in order[order.index(best) + 1:])}
 
 

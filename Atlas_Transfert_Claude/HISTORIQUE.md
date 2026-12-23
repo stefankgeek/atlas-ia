@@ -6,6 +6,21 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.28.0 : un catalogue ouvert, et des IA qui restent à jour
+
+- **« La meilleure IA pour mon PC »** : trois modes, Économique, Équilibré et Performance maximale. Ils changent l'IA conseillée et la mémoire utilisée.
+- **Sélection d'Atlas** avec des IA récentes (Qwen3.5, Gemma 4, Qwen3.8), en vert, orange ou rouge selon le PC. Elle est relue sur Internet : une
+  nouvelle IA peut y arriver sans mettre Atlas à jour.
+- **Recherche sur Hugging Face** : tailles réelles, licence, version conseillée. Les éditeurs et dépôts s'ajoutent depuis l'écran, ainsi qu'une IA d'Ollama.
+- **Mises à jour des IA** : Atlas compare tes IA à celles publiées, une fois par jour ou sur demande. Il propose, tu décides. L'ancienne version est
+  gardée, et remise si la nouvelle ne répond pas.
+- **Fichiers d'origine** : chaque IA peut être rangée sous son vrai nom, au format GGUF publié, dans le dossier de ton choix. Sur le même disque, cela
+  ne prend pas de place en plus.
+- **IA sans refus** : « Utiliser » choisit laquelle répond aux niveaux « Non censuré » et « Extrême ». Elles ne sont jamais choisies d'office.
+- Limite : une IA découpée en plusieurs fichiers, comme Qwen4 35B, demande un autre moteur, prévu dans la prochaine version.
+
+Code : `atlas/hub.py`, `atlas/originals.py`, `atlas/catalogue_ia.json`. Mode d'emploi : chapitre « Modèles » du manuel.
+
 ## Nouveau v0.27.0 : installer une IA sans surprise
 
 Avant, il fallait démarrer le moteur soi-même, une coupure faisait tout recommencer, et une IA pouvait être annoncée « disponible » sans répondre.

@@ -200,6 +200,7 @@ def bind_to_parent(proc):
 
 
 _JOBS = []
+BACKUP = "atlas-secours:"        # v0.28.0 : ancienne version gardée pendant une mise à jour, jamais montrée
 
 
 def model_is_local(model):
@@ -210,6 +211,9 @@ def model_is_local(model):
 
 
 class Engine(Installer):
+    hub = None          # v0.28.0 : catalogue ouvert, branché par le serveur
+    originals = None    # v0.28.0 : fichiers d'origine
+
     def __init__(self, path):
         self.path = Path(path)
         self.child = None
@@ -317,7 +321,7 @@ class Engine(Installer):
         # Juste après un téléchargement, Ollama relit le gros fichier du modèle avant de répondre (vu sous Windows : plus de 3 s).
         # Sans cette patience, Atlas croirait un instant qu'aucune IA n'est installée.
         with request("/api/tags", timeout=20) as r:
-            return [m for m in json.load(r).get("models", []) if model_is_local(m)]
+            return [m for m in json.load(r).get("models", []) if model_is_local(m) and not m["name"].startswith(BACKUP)]
 
     def tags(self):
         return [m["name"] for m in self.model_items()]
@@ -364,6 +368,8 @@ class Engine(Installer):
         cancel = getattr(self, "cancel_event", None)
         show = prefix is not None and not payload.get("format")
         self.gen_thinking = ""
+        if self.hub is not None and self.hub.mode != "equilibre":
+            payload = {**payload, "keep_alive": "2m" if self.hub.mode == "eco" else "30m"}     # v0.28.0 : modes Économique et Performance
         with request("/api/chat", {**payload, "stream": True}, timeout=timeout) as r:
             for line in r:
                 if cancel is not None and cancel.is_set():
@@ -406,10 +412,11 @@ class Engine(Installer):
         if tools and not json_mode:
             payload["tools"] = list(tools)
         # Les modèles Atlas sont des Qwen3 : sans cela, la « réflexion » cachée consomme les tokens de la réponse.
-        qwen3 = model.startswith(("qwen3", "atlas-dense", "atlas-moe")) or model in UNCENSORED
+        qwen3 = model.startswith(("qwen3", "atlas-dense", "atlas-moe")) or model in UNCENSORED or (
+            "/" in model and "thinking" in self.capabilities(model))      # v0.28.0 : IA du catalogue ouvert
         if qwen3:
             payload["think"] = False
-        if think:
+        if think or (qwen3 and "/" in model and not json_mode and self.loud(model)):
             payload["think"] = True
             # La réflexion consomme aussi des tokens : on lui laisse de la place sans dépasser le contexte.
             payload["options"]["num_predict"] = min(max(num_predict * 2, 4096), max(num_predict, num_ctx - 1024))

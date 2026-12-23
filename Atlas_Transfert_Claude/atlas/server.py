@@ -57,6 +57,10 @@ class State:
         self.engine.online = self.online
         self.lessons = Lessons(self.memory)
         self.catalog = Catalog(path,self.engine)
+        from .hub import Hub
+        from .originals import Originals
+        self.hub = Hub(path,self.engine)   # v0.28.0 : catalogue ouvert et mises à jour des IA
+        self.originals = Originals(path,self.engine,self.hub)
         self.token = secrets.token_urlsafe(32)
         self.chat_lock = threading.Lock()
         from .artifacts import Artifacts
@@ -134,7 +138,7 @@ class State:
         """Modèle sans refus du chat (v0.22.0) : taille adaptée à ce PC, recalculée à chaque lecture car le matériel peut changer."""
         from .gpu import load
         if names is None:names=self.engine.tags()
-        return choose(self.engine.refresh_hardware(),set(names),cpu_only=load(self.path)["device"]=="cpu")
+        return choose(self.engine.refresh_hardware(),set(names),cpu_only=load(self.path)["device"]=="cpu",preferred=self.hub.config()["libre"])
 
     def install_uncensored(self):
         """Télécharge la taille conseillée. L'interface a déjà demandé l'accord."""
@@ -416,6 +420,16 @@ class Handler(BaseHTTPRequestHandler):
                 from . import mesdonnees
                 places=mesdonnees.Places(data=self.state.path)
                 self.json({"exports":mesdonnees.find_exports(places),"result":mesdonnees.take_result(places)})
+            elif path == "/api/hub":
+                self.json(self.state.hub.view())
+            elif path == "/api/hub/search":
+                self.json(self.state.hub.search(query.get("q",[""])[0],query.get("source",[""])[0],query.get("sort",[""])[0]))
+            elif path == "/api/hub/repo":
+                self.json(self.state.hub.repo(query.get("id",[""])[0]))
+            elif path == "/api/hub/updates":
+                self.json(self.state.hub.updates())
+            elif path == "/api/originals":
+                self.json(self.state.originals.view())
             elif path == "/api/engine/report":
                 from .engine_report import report
                 self.json(report(self.state.engine))
@@ -635,6 +649,32 @@ class Handler(BaseHTTPRequestHandler):
                 m.delete_note(int(data["id"])); self.json({"ok":True})
             elif path == "/api/engine/start":
                 self.state.engine.start(); self.json({"ok":True})
+            elif path == "/api/hub/install":
+                if self.state.evolution.running:raise ValueError("Entraînement en cours.")
+                self.json(self.state.hub.install(str(data.get("name","")),data.get("confirm"),data.get("free") is True))
+            elif path == "/api/hub/update":
+                if self.state.evolution.running:raise ValueError("Entraînement en cours.")
+                self.state.hub.update(str(data.get("name","")),data.get("confirm")); self.json({"ok":True})
+            elif path == "/api/hub/check":
+                self.state.hub.start_check(); self.json({"ok":True})
+            elif path == "/api/hub/ignore":
+                self.state.hub.ignore(data.get("key","")); self.json(self.state.hub.updates())
+            elif path == "/api/hub/daily":
+                self.state.hub.save(daily=data.get("on") is True); self.json({"ok":True})
+            elif path == "/api/hub/mode":
+                self.state.hub.set_mode(str(data.get("mode",""))); self.json(self.state.hub.view())
+            elif path == "/api/hub/free":
+                self.state.hub.use_free(str(data.get("name",""))); self.json({"ok":True})
+            elif path == "/api/hub/source":
+                hub=self.state.hub
+                if data.get("action")=="add":hub.add_source(data.get("value"),data.get("free") is True)
+                elif data.get("action")=="remove":hub.remove_source(str(data.get("id","")))
+                else:hub.show_source(str(data.get("id","")),data.get("on") is True)
+                self.json({"sources":hub.sources()})
+            elif path == "/api/originals/config":
+                self.state.originals.configure(data.get("folder"),data.get("auto")); self.json(self.state.originals.view())
+            elif path == "/api/originals/keep":
+                self.state.originals.keep(str(data.get("name",""))); self.json({"ok":True})
             elif path == "/api/engine/cancel":
                 self.state.engine.cancel_download(); self.json({"ok":True})
             elif path == "/api/engine/resume":
@@ -1084,7 +1124,9 @@ def main():
     if os.name=="nt" and not console and args.no_browser and state.activity.at_start:
         try:state.activity.open_window(focus=False)
         except OSError as exc:print("Fenêtre d'activité :",exc,file=sys.stderr)
-    if not args.no_ollama:threading.Thread(target=state.engine.start_and_resume,daemon=True).start()
+    if not args.no_ollama:
+        threading.Thread(target=state.engine.start_and_resume,daemon=True).start()
+        threading.Thread(target=state.hub.daily,args=(threading.Event(),),daemon=True).start()   # v0.28.0 : nouveautés des IA installées
     # v0.9.8 : les anciens raccourcis (DEMARRER.bat, icône Windows) pointent vers Atlas-IA.exe et son icône.
     from .raccourcis import reparer as reparer_raccourcis
     threading.Thread(target=reparer_raccourcis,kwargs={"log":print},daemon=True).start()

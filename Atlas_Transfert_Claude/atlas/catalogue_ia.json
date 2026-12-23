@@ -1,0 +1,25 @@
+{
+ "version": 1,
+ "sources": [
+  {"id": "unsloth", "label": "Unsloth", "kind": "hf", "value": "unsloth", "uncensored": false},
+  {"id": "bartowski", "label": "Bartowski", "kind": "hf", "value": "bartowski", "uncensored": false},
+  {"id": "ggml-org", "label": "llama.cpp (ggml-org)", "kind": "hf", "value": "ggml-org", "uncensored": false},
+  {"id": "qwen", "label": "Qwen (Alibaba)", "kind": "hf", "value": "Qwen", "uncensored": false},
+  {"id": "google", "label": "Google", "kind": "hf", "value": "google", "uncensored": false},
+  {"id": "mistralai", "label": "Mistral AI", "kind": "hf", "value": "mistralai", "uncensored": false},
+  {"id": "huihui-ai", "label": "Huihui (sans refus)", "kind": "hf", "value": "huihui-ai", "uncensored": true}
+ ],
+ "models": [
+  {"id": "hf.co/unsloth/Qwen3.5-0.8B-GGUF:Q4_K_M", "label": "Qwen3.5 0.8B", "gb": 0.7, "rank": 1, "vision": true, "about": "Minuscule, pour un vieux PC. Se trompe souvent.", "replaces": ["qwen3:0.6b"]},
+  {"id": "hf.co/unsloth/Qwen3.5-2B-GGUF:Q4_K_M", "label": "Qwen3.5 2B", "gb": 1.9, "rank": 3, "vision": true, "about": "Très légère, voit les images.", "replaces": ["qwen3:1.7b"]},
+  {"id": "hf.co/unsloth/Qwen3.5-4B-GGUF:Q4_K_M", "label": "Qwen3.5 4B", "gb": 3.4, "rank": 5, "vision": true, "about": "Légère, voit les images.", "replaces": ["qwen3:4b", "qwen2.5:3b"]},
+  {"id": "hf.co/google/gemma-4-E4B-it-qat-q4_0-gguf:gemma-4-E4B_q4_0-it.gguf", "label": "Gemma 4 E4B", "gb": 6.1, "rank": 6, "vision": true, "about": "Légère, voit les images, faite par Google.", "replaces": ["gemma3:4b"]},
+  {"id": "hf.co/unsloth/Qwen3.5-9B-GGUF:Q4_K_M", "label": "Qwen3.5 9B", "gb": 6.6, "rank": 8, "vision": true, "about": "Polyvalente, voit les images.", "replaces": ["qwen3:8b", "qwen2.5:7b"]},
+  {"id": "hf.co/google/gemma-4-12B-it-qat-q4_0-gguf:q4_0", "label": "Gemma 4 12B", "gb": 7.2, "rank": 9, "vision": true, "about": "Polyvalente, voit les images, faite par Google.", "replaces": []},
+  {"id": "hf.co/unsloth/Qwen3.8-27B-GGUF:UD-IQ3_S", "label": "Qwen3.8 27B compacte", "gb": 13.0, "rank": 12, "vision": true, "about": "Avancée, voit les images. Compressée pour une carte de 16 Go.", "replaces": ["qwen3:14b", "qwen2.5:14b"]},
+  {"id": "hf.co/unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M", "label": "Qwen3.8 27B", "gb": 17.5, "rank": 13, "vision": true, "about": "Avancée, voit les images. Pour une carte de 24 Go.", "replaces": ["qwen2.5:32b", "qwen3:30b"]},
+  {"id": "huihui_ai/qwen3.5-abliterated:9b", "label": "Qwen3.5 9B sans refus", "gb": 6.6, "rank": 8, "vision": true, "uncensored": true, "about": "Voit les images.", "replaces": ["huihui_ai/qwen3-abliterated:8b-v2-q4_K_M"]},
+  {"id": "hf.co/huihui-ai/Huihui-Qwen3.8-27B-abliterated-GGUF:Huihui-Qwen3.8-27B-abliterated-GSQ-RCO-IQ3_S.gguf", "label": "Qwen3.8 27B sans refus, compacte", "gb": 12.7, "rank": 12, "vision": true, "uncensored": true, "about": "Avancée, voit les images. Compressée pour une carte de 16 Go.", "replaces": ["huihui_ai/qwen3-abliterated:14b-v2-q4_K_M"]},
+  {"id": "hf.co/huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF", "label": "Qwen4 35B sans refus", "gb": 26.6, "rank": 14, "moe": true, "uncensored": true, "engine": "llama.cpp", "about": "Découpée en plusieurs fichiers : Ollama ne sait pas l'installer.", "replaces": []}
+ ]
+}

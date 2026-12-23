@@ -5,16 +5,82 @@ fenetre: settings-dialog
 ## catalogue | Choisir et installer une IA locale
 ouvre: catalogue-open
 fenetre: catalogue-dialog
-montre: #catalogue-general
+montre: #hub-selection .note-item
 valeur: materiel
 questions: quelle ia pour mon pc ; quel modèle installer sur mon pc ; installer une ia ; télécharger un modèle ; quelle ia choisir
-mots: catalogue modèle qwen gpt-oss installer télécharger
-voir: mes-ia modele-chat carte-graphique memoire-insuffisante
-Le catalogue liste les IA qui peuvent tourner sur ton PC et indique lesquelles tiennent dans ta mémoire.
+mots: catalogue modèle qwen gemma installer télécharger sélection
+voir: meilleure-ia chercher-ia mes-ia memoire-insuffisante
+Le catalogue propose une courte sélection d'IA et indique lesquelles conviennent à ton PC.
 Pourquoi: Un modèle trop gros est très lent ou refuse de démarrer. Le conseil d'Atlas tient compte de ta mémoire et de ta place libre.
-Comment: Ouvre « Catalogue IA locales ». | Appuie sur « Installer le généraliste conseillé », ou « le codeur conseillé » pour programmer. Tu peux aussi appuyer sur la disquette d'une IA de la liste. | Atlas démarre le moteur s'il est arrêté, télécharge, puis pose une question à l'IA pour vérifier qu'elle répond.
-Exemple: 8 Go de mémoire : qwen3:1.7b ou qwen2.5:3b. 16 Go : qwen3:4b ou qwen3:8b. Carte de 16 Go : qwen3:14b.
+Comment: Ouvre « Catalogue IA locales ». | Regarde la couleur : vert, elle convient ; orange, elle sera lente ; rouge, impossible. | Appuie sur la disquette d'une IA. Pour programmer, « Installer le codeur conseillé » est plus bas. | Atlas démarre le moteur s'il est arrêté, télécharge, puis pose une question à l'IA pour vérifier qu'elle répond.
+Exemple: PC sans carte graphique et 8 Go de mémoire : Qwen3.5 2B. Carte de 16 Go : Qwen3.8 27B compacte.
 Conseil: Compte un peu plus de place sur le disque que la taille affichée. La nouvelle IA est choisie dans le chat dès qu'elle a répondu à la question d'essai.
+
+## meilleure-ia | Choisir la meilleure IA pour mon PC
+ouvre: catalogue-open
+fenetre: catalogue-dialog
+reglages: hub-mode
+montre: #hub-best
+questions: quelle est la meilleure ia pour mon pc ; mode économique ; mode performance maximale ; quelle ia pour ma carte graphique
+mots: meilleure choisir économique équilibré performance maximale mode
+voir: catalogue economie-vram atlas-lent
+Atlas regarde ta carte graphique et ta mémoire, puis te conseille une seule IA.
+Pourquoi: Une IA qui dépasse la carte graphique devient très lente.
+Comment: Ouvre « Catalogue IA locales ». | Choisis « Économique », « Équilibré » ou « Performance maximale ». | Appuie sur la disquette de l'IA proposée.
+Exemple: Avec une carte de 16 Go, « Performance maximale » propose Qwen3.8 27B compacte (13 Go).
+Conseil: « Économique » libère la mémoire 2 minutes après la dernière réponse et garde moins de texte en tête. « Performance maximale » garde l'IA chargée 30 minutes.
+
+## chercher-ia | Chercher une autre IA
+ouvre: catalogue-open
+fenetre: catalogue-dialog
+reglages: hub-query hub-source hub-sort
+saisie: hub-query = qwen3.5
+questions: chercher une ia ; trouver une ia sur hugging face ; installer une ia de hugging face ; que veut dire q4 k m ; quelle version choisir
+mots: chercher recherche hugging face version gguf compression q4 iq3
+voir: sources-ia catalogue fichiers-origine
+Hugging Face est le site où les éditeurs publient leurs IA. Atlas y cherche et ne montre que celles qu'il peut comprendre.
+Comment: Écris une partie du nom. | Choisis où chercher et l'ordre des résultats. | Appuie sur « Chercher ». | Appuie sur « Versions », puis sur la disquette de la version « conseillée ».
+Exemple: « Q4_K_M · 6,6 Go » : IA compressée en 4 bits, le compromis habituel. « IQ2 » est plus léger, mais se trompe souvent.
+Conseil: Atlas ne télécharge que les poids de l'IA, jamais un programme. Une IA découpée en plusieurs fichiers n'est pas encore installable.
+
+## sources-ia | Ajouter une source d'IA
+ouvre: catalogue-open
+fenetre: catalogue-dialog
+reglages: hub-add hub-add-free
+saisie: hub-add = https://huggingface.co/unsloth
+questions: ajouter une source ; ajouter un éditeur d'ia ; ajouter un dépôt hugging face ; ajouter une ia ollama
+mots: source éditeur dépôt lien ajouter ollama
+voir: chercher-ia non-censure
+Une source est un éditeur, un dépôt Hugging Face ou une IA d'Ollama où Atlas peut chercher.
+Comment: Ouvre « Mes sources », sous la recherche. | Colle le lien. | Coche « Ses IA sont sans refus » si c'est le cas. | Appuie sur « Ajouter » : Atlas vérifie que la source existe.
+Exemple: https://ollama.com/library/qwen3:8b ajoute une seule IA ; « bartowski » ajoute un éditeur entier.
+Conseil: Une IA marquée « sans refus » n'est jamais choisie d'office : elle ne sert qu'aux niveaux « Non censuré » et « Extrême ».
+
+## maj-ia | Mettre à jour mes IA
+ouvre: installed-open
+fenetre: installed-dialog
+reglages: hub-daily
+montre: #hub-updates
+questions: mettre à jour une ia ; nouvelle version d'une ia ; remplacer une ia par une plus récente ; mon ia est elle à jour
+mots: mise à jour ia nouvelle version récente remplacer
+voir: mes-ia catalogue mises-a-jour
+Quand une IA évolue, Atlas te le propose. C'est toujours toi qui décides.
+Comment: Ouvre « Mes IA installées ». | Appuie sur « Chercher maintenant », ou coche « Chercher chaque jour ». | « Mettre à jour » télécharge la nouvelle version. « Ignorer » cache la proposition.
+Exemple: Tu as qwen3:14b : Atlas propose Qwen3.8 27B compacte, plus récente, si ta carte peut la porter.
+Conseil: Pendant une mise à jour, l'ancienne version est gardée. Si la nouvelle ne répond pas, Atlas remet l'ancienne.
+
+## fichiers-origine | Garder les fichiers d'origine des IA
+ouvre: installed-open
+fenetre: installed-dialog
+reglages: originals-folder originals-auto
+questions: garder le fichier d'origine ; où sont les fichiers des ia ; format gguf ; utiliser une ia dans un autre logiciel ; ranger les ia sur un autre disque
+mots: original origine gguf fichier dossier disque nas format copie
+voir: mes-ia supprimer-ia bibliotheque-externe
+Atlas peut ranger chaque IA telle que son éditeur l'a publiée, sous son vrai nom, dans le dossier de ton choix.
+Pourquoi: Ollama garde les IA sous des noms illisibles. Un fichier GGUF bien nommé s'ouvre aussi avec LM Studio ou llama.cpp.
+Comment: Choisis le dossier, puis « Enregistrer ». | Appuie sur « Garder l'original » à côté d'une IA. | Coche « Ranger chaque nouvelle IA » pour le faire à chaque installation.
+Exemple: D:\IA\unsloth\Qwen3.5-9B-GGUF\Qwen3.5-9B-Q4_K_M.gguf
+Conseil: Sur le même disque qu'Ollama, c'est le même fichier avec un second nom : aucune place en plus. Sur un autre disque ou un NAS, c'est une copie vérifiée. Ne modifie pas ces fichiers.
 
 ## mes-ia | Mes IA installées
 ouvre: installed-open
@@ -22,7 +88,7 @@ fenetre: installed-dialog
 montre: #installed-list
 questions: voir mes ia installées ; plusieurs ia sur mon pc ; combien de place prennent les ia ; quelle ia est chargée ; installer plusieurs modèles ; à quoi sert la disquette ; tester une ia ; vérifier qu'une ia marche
 mots: installées tester essai liste taille disque place chargée mémoire disquette plusieurs
-voir: supprimer-ia catalogue modele-chat economie-vram
+voir: maj-ia fichiers-origine supprimer-ia modele-chat
 Cette page montre les IA présentes sur ton PC, la place que prend chacune et celle qui est en mémoire.
 Pourquoi: Tu peux garder plusieurs IA, par exemple une pour discuter et une pour le code. Elles prennent de la place sur le disque, mais une IA qui ne sert pas ne ralentit pas ton PC.
 Comment: Ouvre « Mes IA installées ». | « Utiliser » choisit cette IA pour le chat. | La disquette verte installe une autre IA, l'essaie, puis la choisit dans le chat. | « Tester » pose une question à une IA et mesure sa vitesse. | La poubelle rouge supprime une IA, après une question.

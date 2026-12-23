@@ -39,6 +39,8 @@ CHECKS = [
     check("voice", "Dictée vocale locale (Whisper)", "info", "Optionnel. Réparer installe faster-whisper (environ 100 Mo).", "voice"),
 ]
 
+HF_REPO = {"id": "unsloth/Qwen3.5-9B-GGUF", "gated": False, "downloads": 3993877, "lastModified": "2026-03-02T00:00:00Z", "gguf": {"total": 9e9}, "tags": [],
+           "cardData": {"license": "apache-2.0"}, "siblings": [{"rfilename": f"Qwen3.5-9B-{q}.gguf", "size": s} for q, s in (("Q4_K_M", 5.7e9), ("Q6_K", 7.5e9), ("UD-IQ2_M", 3.6e9))]}
 ENGINE = [("Programme Ollama", "ok", "C:\\Users\\moi\\AppData\\Local\\Programs\\Ollama\\ollama.exe"),
           ("Moteur d'Atlas", "ok", "Il répond en 3 ms sur le port 11435, version 0.40.25."),
           ("Dossier des IA", "ok", "C:\\Users\\moi\\.ollama\\models · 219 Go libres."),
@@ -46,7 +48,7 @@ ENGINE = [("Programme Ollama", "ok", "C:\\Users\\moi\\AppData\\Local\\Programs\\
 
 
 def server(folder):
-    from atlas import engine_report
+    from atlas import engine_report, hub
     from atlas.server import AppServer, Handler, State
     state = State(folder)
     engine = state.engine
@@ -61,6 +63,11 @@ def server(folder):
     state.installed._detail = lambda item: ("", ["completion"])
     state.installed._loaded = lambda: {"qwen3:8b": "100 % GPU"}
     state.load.read = lambda: LOAD
+    hub.disk_free = lambda path: 219.0
+    hub.Hub.refresh_selection = lambda self: None
+    hub.fetch = lambda url, **_: HF_REPO if "blobs=true" in url else [] if "author=unsloth" not in url else [HF_REPO, {**HF_REPO, "id": "unsloth/Qwen3.5-4B-GGUF", "downloads": 2235915, "gguf": {"total": 4.2e9}}]
+    hub.write(folder, hub.UPDATES, {"at": 1798000000, "rows": [{"name": "qwen2.5-coder:7b", "digest": "", "kind": "version", "gb": 4.7, "key": "maj:qwen2.5-coder:7b:1"}]})
+    state.originals.view = lambda: {"folder": "D:\\IA", "auto": True, "job": {"active": False, "text": "", "progress": 0}, "files": {}}
     state.speech.config = {"engine": "qwen", "voice": "claire"}      # une belle voix installée
 
     def diagnose():

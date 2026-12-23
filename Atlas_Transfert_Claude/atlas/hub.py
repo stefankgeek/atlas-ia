@@ -1,0 +1,522 @@
+"""Catalogue d'IA ouvert (v0.28.0) : sources, recherche, choix selon le PC et mises à jour des IA installées.
+
+- La sélection d'Atlas (``catalogue_ia.json``) est relue sur le dépôt public d'Atlas : une nouvelle IA y apparaît sans mettre Atlas à jour.
+- Une source est un éditeur ou un dépôt Hugging Face, ou une IA d'Ollama. On peut en ajouter depuis l'écran.
+- Atlas ne télécharge que des poids GGUF, par Ollama, qui vérifie leur empreinte. Aucun programme d'un dépôt n'est exécuté.
+- Une mise à jour garde l'ancienne version jusqu'à ce que la nouvelle ait répondu. Rien n'est installé sans un clic.
+
+Seuls les noms des IA cherchées ou installées partent vers Hugging Face, Ollama et GitHub.
+"""
+import hashlib
+import json
+import re
+import threading
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+from . import __version__, resources, uncensored
+from .brain_config import BRAINS
+from .installation import read, write
+from .model_catalog import disk_free, ollama_folder
+
+HF = "https://huggingface.co"
+OLLAMA = "https://registry.ollama.ai"
+SELECTION = "https://raw.githubusercontent.com/stefankgeek/atlas-ia/main/Atlas_Transfert_Claude/atlas/catalogue_ia.json"
+BUNDLED = Path(__file__).with_name("catalogue_ia.json")
+CONFIG, UPDATES, CACHE = "hub_ia.json", "maj_ia.json", "catalogue_ia.json"
+DAY = 24 * 3600
+MANIFEST_TYPES = "application/vnd.docker.distribution.manifest.v2+json"
+WEIGHTS = ("model", "projector", "adapter")
+
+PART = r"[A-Za-z0-9][A-Za-z0-9_.-]{0,79}"
+NAME = re.compile(rf"(?:(hf\.co|huggingface\.co)/)?(?:({PART})/)?({PART})(?::({PART}))?")
+QUANT = re.compile(r"(?i)(?:^|[-_.])((?:UD-)?(?:I?Q\d+(?:_[A-Z0-9]+)*|BF16|F16|F32))(?=\.gguf$)")
+SHARD = re.compile(r"(?i)-(\d{5})-of-(\d{5})\.gguf$")
+SIDE = re.compile(r"(?i)(?:^|/)(?:mtp|dflash|draft)|mmproj|imatrix|-(?:mtp|draft)\.gguf$")
+
+MODES = {
+    "eco": ("Économique", "Une petite IA, un contexte réduit, et la mémoire libérée 2 minutes après la dernière réponse."),
+    "equilibre": ("Équilibré", "Une bonne IA, en gardant de la mémoire pour tes autres programmes."),
+    "performance": ("Performance maximale", "La plus grande IA qui tient sur la carte graphique. Ferme les jeux et les gros programmes."),
+}
+
+
+# ---------------------------------------------------------------------------- réseau
+def fetch(url, accept="application/json", timeout=15, limit=20_000_000):
+    """Lit une page JSON. Une erreur devient une phrase claire."""
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"Accept": accept, "User-Agent": "Atlas-IA/" + __version__}), timeout=timeout) as r:
+            return json.loads(r.read(limit))
+    except urllib.error.HTTPError as exc:
+        if exc.code in (401, 403):
+            raise ValueError("Cette IA demande un compte ou l'accord de son éditeur : Atlas ne peut pas la télécharger.") from exc
+        if exc.code == 404:
+            raise ValueError("Introuvable : le nom a peut-être changé, ou l'IA a été retirée.") from exc
+        if exc.code == 429:
+            raise ValueError("Trop de demandes : réessaie dans quelques minutes.") from exc
+        raise ValueError(f"Le site a répondu une erreur ({exc.code}). Réessaie plus tard.") from exc
+    except (OSError, ValueError) as exc:
+        raise ValueError(f"Impossible de lire le catalogue en ligne. Vérifie Internet. (Détail : {str(getattr(exc, 'reason', exc))[:160]})") from exc
+
+
+# ---------------------------------------------------------------------------- noms
+def split(name):
+    """« hf.co/unsloth/X-GGUF:Q4_K_M » -> (hôte, éditeur, dépôt, version). L'hôte est vide pour Ollama."""
+    m = NAME.fullmatch(str(name or "").strip())
+    if not m or (m[1] and not m[2]):
+        raise ValueError("Nom d'IA invalide.")
+    return ("hf.co" if m[1] else "", m[2] or "library", m[3], m[4] or "latest")
+
+
+def parse_source(value):
+    """Lien ou nom collé par la personne -> source. Seuls Hugging Face et Ollama sont acceptés."""
+    text = str(value or "").strip().split("?")[0].split("#")[0].rstrip("/")
+    text = re.sub(r"(?i)^https?://(?:www\.)?", "", text)
+    host = re.match(r"(?i)(huggingface\.co|hf\.co|ollama\.com|registry\.ollama\.ai)/", text)
+    if host:
+        text = text[host.end():]
+        if host[1].lower() in ("ollama.com", "registry.ollama.ai"):
+            text = re.sub(r"^library/", "", text)
+            split(text)
+            return {"kind": "ollama", "value": text, "label": text}
+        text = re.sub(r"/(?:tree|blob|resolve)/.*$", "", text)
+    elif "://" in str(value) or re.match(r"(?i)[a-z0-9-]+\.(?:com|net|org|io|ai|fr)/", text):
+        raise ValueError("Seuls Hugging Face et Ollama sont acceptés pour l'instant.")
+    elif ":" in text:
+        split(text)
+        return {"kind": "ollama", "value": text, "label": text}
+    if not re.fullmatch(rf"{PART}(?:/{PART})?", text):
+        raise ValueError("Colle un lien Hugging Face ou Ollama, ou un nom comme « unsloth » ou « unsloth/Qwen3.5-9B-GGUF ».")
+    return {"kind": "hf", "value": text, "label": text}
+
+
+# ---------------------------------------------------------------------------- manifestes
+def remote_manifest(name):
+    host, owner, model, tag = split(name)
+    return fetch(f"{HF if host else OLLAMA}/v2/{owner}/{model}/manifests/{tag}", accept=MANIFEST_TYPES)
+
+
+def local_manifest(name):
+    """Fiche de l'IA sur ce PC. Les versions récentes d'Ollama la rangent dans ``manifests-v2``, parfois sous forme de liste de fiches."""
+    host, owner, model, tag = split(name)
+    base = ollama_folder()
+    for path in (base / "manifests-v2" / (host or "ollama.com").replace(":", "%3A"), base / "manifests" / (host or "registry.ollama.ai")):
+        try:
+            data = json.loads((path / owner / model / tag).read_text(encoding="utf-8"))
+            for child in data.get("manifests") or []:
+                if not child.get("layers"):
+                    child = json.loads((base / "blobs" / child["digest"].replace(":", "-")).read_text(encoding="utf-8"))
+                data.setdefault("layers", []).extend(child.get("layers") or [])
+            return data
+        except (OSError, ValueError, KeyError, AttributeError, TypeError):
+            continue
+    return None
+
+
+def layers(manifest):
+    """{type: {empreintes}} et la taille totale."""
+    found = {}
+    for x in manifest.get("layers") or []:
+        found.setdefault(str(x.get("mediaType", "")).rsplit(".", 1)[-1], set()).add(x.get("digest"))
+    return found, sum(int(x.get("size") or 0) for x in manifest.get("layers") or [])
+
+
+def compare(old, new):
+    """« version » si les poids changent, « reglages » si seule la façon de parler à l'IA change, "" sinon."""
+    a, b = layers(old)[0], layers(new)[0]
+    if not b.get("model"):
+        return ""                       # réponse sans poids : rien de sûr à annoncer
+    if old.get("manifests"):            # plusieurs formats sur ce PC : il suffit que celui qui est publié soit là
+        return "" if b["model"] <= a.get("model", set()) else "version"
+    if any(a.get(k) != b.get(k) for k in WEIGHTS):
+        return "version"
+    return "reglages" if a != b else ""
+
+
+# ---------------------------------------------------------------------------- matériel
+def room(hw, mode="equilibre"):
+    """Taille d'IA conseillée pour ce PC, en Go. Une vraie carte graphique passe avant la mémoire vive, bien plus lente."""
+    vram = max((float(g.get("vram", 0) or 0) for g in [*(hw.get("gpu") or []), *(hw.get("gpu_other") or [])]), default=0)
+    ram = float(hw.get("ram", 0) or 0)
+    if vram >= 4:
+        full, best = vram - 1, max(vram - 2.5, (vram - 1) * 0.85)
+    else:
+        full = max(0, ram - 4)
+        best = full * 0.6
+    return round({"eco": full * 0.45, "equilibre": full * 0.7}.get(mode, best), 1)
+
+
+def fit(hw, gb):
+    """(état, explication) : vert sur la carte, orange avec la mémoire vive, rouge si ça ne tient pas."""
+    vram = max((float(g.get("vram", 0) or 0) for g in [*(hw.get("gpu") or []), *(hw.get("gpu_other") or [])]), default=0)
+    ram = max(0, float(hw.get("ram", 0) or 0) - 4)
+    if vram >= 4 and gb <= room(hw, "performance"):
+        return "ok", "Tient sur ta carte graphique."
+    if gb <= ram * 0.6:
+        return ("attention", "Une partie tournera sur le processeur : réponses plus lentes.") if vram >= 4 else ("ok", "Tient dans la mémoire de ce PC.")
+    if gb <= max(0, vram - 1) + ram * 0.6:
+        return "attention", "Elle remplira presque toute la mémoire : réponses lentes."
+    return "erreur", "Trop grande pour ce PC."
+
+
+def variants(info):
+    """Fichiers GGUF installables d'un dépôt Hugging Face. Les morceaux d'un même fichier sont regroupés."""
+    rows, sizes = {}, {s["rfilename"]: int(s.get("size") or 0) for s in info.get("siblings") or [] if str(s.get("rfilename", "")).lower().endswith(".gguf")}
+    projectors = {f: n for f, n in sizes.items() if "mmproj" in f.lower()}
+    eyes = max((n for f, n in projectors.items() if "f16" in f.lower()), default=min(projectors.values(), default=0))
+    for file, size in sizes.items():
+        if SIDE.search(file):
+            continue
+        whole = SHARD.sub(".gguf", file)
+        row = rows.setdefault(whole, {"file": whole, "gb": 0, "parts": 0})
+        row["gb"] += size
+        row["parts"] += 1
+    quants = {}
+    for row in rows.values():
+        base = row["file"].rsplit("/", 1)[-1]
+        found = QUANT.search(base)
+        row["quant"] = found[1] if found else ""
+        row["gb"] = round((row["gb"] + eyes) / 1e9, 1)
+        row["blocked"] = ("Découpée en plusieurs fichiers : Ollama ne sait pas l'installer." if SHARD.search(next(f for f in sizes if SHARD.sub(".gguf", f) == row["file"]))
+                          else "Rangée dans un sous-dossier : Ollama ne sait pas l'installer." if "/" in row["file"] else "Nom de fichier trop long pour Ollama." if len(base) > 80 else "")
+        quants[row["quant"]] = quants.get(row["quant"], 0) + 1
+    for row in rows.values():
+        # La version courte n'est utilisée que si elle désigne un seul fichier ; sinon le nom complet du fichier.
+        row["name"] = f"hf.co/{info['id']}:" + (row["quant"] if row["quant"] and quants[row["quant"]] == 1 else row["file"].rsplit("/", 1)[-1])
+    return sorted(rows.values(), key=lambda r: r["gb"]), bool(eyes)
+
+
+def precision(quant):
+    """Bits par nombre : la compression 4 bits est le bon compromis habituel."""
+    m = re.search(r"(?i)Q(\d+)", quant or "")
+    return int(m[1]) if m else 16
+
+
+def choose_variant(rows, hw, mode):
+    """Meilleure qualité qui tient, sans dépasser 6 bits ni descendre sous 3 : au-delà le gain est faible, en dessous l'IA se trompe trop."""
+    usable = [r for r in rows if not r["blocked"] and 3 <= precision(r["quant"]) <= 6]
+    for limit in (room(hw, mode), room(hw, "performance")):          # rien dans ce mode : la plus grande qui tient quand même sur la carte
+        fitting = [r for r in usable if r["gb"] <= limit]
+        if fitting:
+            return max(fitting, key=lambda r: r["gb"])
+    return None
+
+
+class Hub:
+    def __init__(self, path, engine):
+        self.path, self.engine = Path(path), engine
+        self.lock = threading.RLock()
+        self.cache = {}                 # adresse : (heure, réponse)
+        self.checking = False
+        self.error = ""
+        engine.hub = self
+        self._teach()
+
+    # ------------------------------------------------------------------ réglages
+    def config(self):
+        c = read(self.path, CONFIG)
+        return {"mode": c.get("mode") if c.get("mode") in MODES else "equilibre", "sources": c.get("sources") or [], "hidden": c.get("hidden") or [],
+                "daily": c.get("daily") is not False, "ignored": c.get("ignored") or [], "free": c.get("free") or [], "libre": c.get("libre") or ""}
+
+    def save(self, **changes):
+        with self.lock:
+            config = {**self.config(), **changes}
+            write(self.path, CONFIG, config)
+        self._teach()
+        return config
+
+    @property
+    def mode(self):
+        return self.config()["mode"]
+
+    def set_mode(self, mode):
+        if mode not in MODES:
+            raise ValueError("Mode inconnu.")
+        self.save(mode=mode)
+
+    # ------------------------------------------------------------------ sélection d'Atlas
+    def selection(self):
+        """Sélection la plus récente : celle livrée avec Atlas, ou celle relue sur le dépôt public."""
+        best = json.loads(BUNDLED.read_text(encoding="utf-8"))
+        saved = read(self.path, CACHE)
+        if self._valid(saved) and saved["version"] > best["version"]:
+            best = saved
+        return best
+
+    @staticmethod
+    def _valid(data):
+        try:
+            for m in data["models"]:
+                split(m["id"])
+                if not (isinstance(m["label"], str) and 0 < float(m["gb"]) < 5000 and isinstance(m["rank"], int) and isinstance(m.get("replaces", []), list)):
+                    return False
+            for s in data["sources"]:
+                if s["kind"] != "hf" or parse_source(s["value"])["kind"] != "hf" or not isinstance(s["label"], str) or not isinstance(s["id"], str):
+                    return False
+            return isinstance(data["version"], int)
+        except (KeyError, TypeError, ValueError):
+            return False
+
+    def refresh_selection(self):
+        try:
+            data = fetch(SELECTION)
+        except ValueError:
+            return                      # pas d'Internet : la sélection connue reste valable
+        if self._valid(data):
+            write(self.path, CACHE, data)
+            self._teach()
+
+    def _teach(self):
+        """Le reste d'Atlas doit savoir quelles IA sont sans refus, et lesquelles sont les plus capables."""
+        models = self.selection()["models"]
+        uncensored.EXTRA.clear()
+        uncensored.EXTRA.update(self.config()["free"], (m["id"] for m in models if m.get("uncensored")))
+        resources.EXTRA.clear()
+        resources.EXTRA.update({m["id"]: {"rank": m["rank"], "gb": m["gb"], "label": m["label"]} for m in models})
+
+    # ------------------------------------------------------------------ sources
+    def sources(self):
+        config = self.config()
+        fixed = [{**s, "mine": False} for s in self.selection()["sources"]]
+        return [{**s, "on": s["id"] not in config["hidden"]} for s in [*fixed, *({**s, "mine": True} for s in config["sources"])]]
+
+    def add_source(self, value, free=False):
+        source = parse_source(value)
+        if any(s["value"].lower() == source["value"].lower() and s["kind"] == source["kind"] for s in self.sources()):
+            raise ValueError("Cette source est déjà dans la liste.")
+        if source["kind"] == "ollama":
+            remote_manifest(source["value"])            # elle existe vraiment
+        elif "/" in source["value"]:
+            if not variants(self.info(source["value"]))[0]:
+                raise ValueError("Ce dépôt ne contient aucun fichier GGUF : Atlas ne sait pas encore l'installer.")
+        elif not self._list({"author": source["value"], "filter": "gguf", "limit": 1}):
+            raise ValueError("Aucune IA au format GGUF chez cet éditeur.")
+        source.update(id="moi-" + hashlib.sha256((source["kind"] + source["value"].lower()).encode()).hexdigest()[:10], uncensored=bool(free) or uncensored.is_uncensored(source["value"]))
+        self.save(sources=[*self.config()["sources"], source])
+        return source
+
+    def remove_source(self, sid):
+        kept = [s for s in self.config()["sources"] if s["id"] != sid]
+        if len(kept) == len(self.config()["sources"]):
+            raise ValueError("Source introuvable.")
+        self.save(sources=kept)
+
+    def show_source(self, sid, on):
+        if sid not in {s["id"] for s in self.sources()}:
+            raise ValueError("Source introuvable.")
+        self.save(hidden=[s for s in self.config()["hidden"] if s != sid] + ([] if on else [sid]))
+
+    # ------------------------------------------------------------------ recherche
+    def _get(self, url, keep=600):
+        old = self.cache.get(url)
+        if old and time.monotonic() - old[0] < keep:
+            return old[1]
+        data = fetch(url)
+        if len(self.cache) > 60:
+            self.cache.clear()
+        self.cache[url] = (time.monotonic(), data)
+        return data
+
+    def _list(self, query):
+        extra = [("expand[]", x) for x in ("gguf", "downloads", "lastModified", "gated", "tags")]
+        data = self._get(f"{HF}/api/models?" + urllib.parse.urlencode([*query.items(), *extra]))
+        return data if isinstance(data, list) else []
+
+    def info(self, repo):
+        if not re.fullmatch(rf"{PART}/{PART}", str(repo or "")):
+            raise ValueError("Nom de dépôt invalide.")
+        return self._get(f"{HF}/api/models/{repo}?blobs=true")
+
+    def search(self, text="", source="", sort="downloads"):
+        """IA des sources choisies, ou de tout Hugging Face avec ``source="*"``."""
+        text = " ".join(str(text or "").split())[:100]
+        sort = sort if sort in ("downloads", "lastModified", "trendingScore") else "downloads"
+        wanted = [s for s in self.sources() if s["on"] and (not source or s["id"] == source)] if source != "*" else [{"kind": "tout", "uncensored": False, "label": ""}]
+        if source == "*" and len(text) < 2:
+            raise ValueError("Écris au moins deux lettres pour chercher sur tout Hugging Face.")
+
+        def one(s):
+            if s["kind"] == "ollama":
+                return [{"id": s["value"], "kind": "ollama", "uncensored": s["uncensored"]}] if text.lower() in s["value"].lower() else []
+            query = {"filter": "gguf", "sort": sort, "direction": -1, "limit": 40 if source else 12}
+            if text:
+                query["search"] = text
+            if s["kind"] == "hf":
+                if "/" in s["value"]:
+                    return [self._row(self.info(s["value"]), s)] if text.lower() in s["value"].lower() else []
+                query["author"] = s["value"]
+            return [self._row(m, s) for m in self._list(query) if m.get("gated") in (False, None)]
+        rows, errors = [], []
+        with ThreadPoolExecutor(6) as pool:
+            for job in [pool.submit(one, s) for s in wanted]:
+                try:
+                    rows += job.result()
+                except ValueError as exc:
+                    errors.append(str(exc))
+        if errors and not rows:
+            raise ValueError(errors[0])
+        unique = {r["id"]: r for r in rows}
+        key = "date" if sort == "lastModified" else "downloads"
+        return {"rows": sorted(unique.values(), key=lambda r: r.get(key) or 0, reverse=True)[:60], "errors": errors}
+
+    @staticmethod
+    def _row(m, source):
+        gguf = m.get("gguf") or {}
+        return {"id": m["id"], "kind": "hf", "downloads": int(m.get("downloads") or 0), "date": str(m.get("lastModified") or "")[:10], "params_b": round(float(gguf.get("total") or 0) / 1e9, 1),
+                "uncensored": bool(source["uncensored"]) or uncensored.is_uncensored(m["id"]) or "uncensored" in (m.get("tags") or [])}
+
+    def repo(self, repo):
+        """Versions d'un dépôt, avec leur vraie taille et ce qu'elles donnent sur ce PC."""
+        info, hw = self.info(repo), self.engine.refresh_hardware()
+        rows, eyes = variants(info)
+        best = choose_variant(rows, hw, self.mode)
+        names, free = {m["name"] for m in self.engine.installed_ollama()}, disk_free(ollama_folder())
+        for r in rows:
+            r["state"], r["why"] = ("erreur", r["blocked"]) if r["blocked"] else fit(hw, r["gb"])
+            r.update(installed=r["name"] in names, weak=precision(r["quant"]) < 3, disk_ok=free >= r["gb"] * 1.05 + 2, best=r is best)
+        card = info.get("cardData") or {}
+        return {"id": info["id"], "url": f"{HF}/{info['id']}", "license": str(card.get("license") or "non précisée"), "vision": eyes, "gated": bool(info.get("gated")),
+                "uncensored": self._row(info, {"uncensored": self._from_free_source(info["id"])})["uncensored"], "variants": rows}
+
+    def _from_free_source(self, repo):
+        owner = repo.split("/")[0].lower()
+        return any(s["uncensored"] and s["value"].lower() in (repo.lower(), owner) for s in self.sources())
+
+    # ------------------------------------------------------------------ vue d'ensemble
+    def rows(self):
+        hw, free = self.engine.refresh_hardware(), disk_free(ollama_folder())
+        names = {m["name"] for m in self.engine.installed_ollama()}
+        out = []
+        for m in self.selection()["models"]:
+            state, why = fit(hw, m["gb"])
+            if m.get("engine"):
+                state, why = "erreur", "Demande le moteur llama.cpp, prévu dans une prochaine version d'Atlas."
+            out.append({"id": m["id"], "label": m["label"], "gb": m["gb"], "rank": m["rank"], "about": m.get("about", ""), "vision": bool(m.get("vision")), "uncensored": bool(m.get("uncensored")),
+                        "blocked": bool(m.get("engine")), "installed": m["id"] in names, "state": state, "why": why, "disk_ok": free >= m["gb"] * 1.05 + 2, "replaces": m.get("replaces", [])})
+        return out
+
+    def best(self, mode=None):
+        """La meilleure IA de la sélection pour ce PC, dans ce mode."""
+        limit = room(self.engine.refresh_hardware(), mode or self.mode)
+        rows = [r for r in self.rows() if not r["uncensored"] and not r["blocked"] and r["gb"] <= limit and (r["disk_ok"] or r["installed"])]
+        return max(rows, key=lambda r: (r["rank"], -r["gb"]), default=None)
+
+    def view(self):
+        return {"mode": self.mode, "modes": [{"id": k, "label": a, "about": b, "best": self.best(k)} for k, (a, b) in MODES.items()], "models": self.rows(),
+                "sources": self.sources(), "updates": self.updates(), "download": dict(self.engine.download), "disk_free": disk_free(ollama_folder())}
+
+    # ------------------------------------------------------------------ installation
+    def install(self, name, confirm=False, free=False):
+        """Vérifie que l'IA existe, sa taille réelle, la mémoire et le disque, puis lance le téléchargement."""
+        if confirm is not True:
+            raise ValueError("Autorise explicitement le téléchargement.")
+        split(name)
+        known = next((m for m in self.selection()["models"] if m["id"] == name), {})
+        if known.get("engine"):
+            raise ValueError("Cette IA demande le moteur llama.cpp, prévu dans une prochaine version d'Atlas.")
+        gb = round(layers(remote_manifest(name))[1] / 1e9, 1)
+        self._check_room(gb)
+        self.engine.ensure()
+        if name in {m["name"] for m in self.engine.installed_ollama()}:
+            return {"model": name, "installed": True}
+        if free and not uncensored.is_uncensored(name):
+            self.save(free=[*self.config()["free"], name])
+        self.engine.launch({"kind": "modele", "name": name}, f"Téléchargement de {name}…")
+        return {"model": name, "started": True, "gb": gb}
+
+    def _check_room(self, gb):
+        state, why = fit(self.engine.refresh_hardware(force=True), gb)
+        if state == "erreur":
+            raise ValueError(f"{why} Elle fait {gb} Go. Choisis une version plus légère.")
+        free = disk_free(ollama_folder())
+        if free < gb * 1.05 + 2:
+            raise ValueError(f"Pas assez de place : il faut environ {gb * 1.05 + 2:.0f} Go libres, il en reste {free:.0f}.")
+
+    def use_free(self, name):
+        """IA sans refus préférée pour les niveaux « Non censuré » et « Extrême »."""
+        if name and not uncensored.is_uncensored(name):
+            raise ValueError("Cette IA garde ses refus : choisis-la dans le menu « Modèle ».")
+        self.save(libre=str(name or ""))
+
+    # ------------------------------------------------------------------ mises à jour des IA
+    def updates(self):
+        """Dernier contrôle, sans ce qui a été installé, supprimé ou ignoré depuis."""
+        saved, names = read(self.path, UPDATES), {m["name"]: m for m in self.engine.installed_ollama()}
+        ignored = set(self.config()["ignored"])
+        rows = [u for u in saved.get("rows") or [] if u["name"] in names and u["digest"] == str(names[u["name"]].get("digest", "")) and u["key"] not in ignored]
+        proposals = []
+        limit = room(self.engine.refresh_hardware(), "performance")
+        for m in self.rows() if names else []:
+            old = [n for n in m["replaces"] if n in names]
+            key = "nouvelle:" + m["id"]
+            if old and not m["installed"] and not m["blocked"] and m["gb"] <= limit and key not in ignored:
+                proposals.append({"key": key, "old": old, **{k: m[k] for k in ("id", "label", "gb", "about", "uncensored", "disk_ok")}})
+        return {"rows": rows, "proposals": proposals, "at": saved.get("at"), "failed": saved.get("failed") or [], "checking": self.checking, "error": self.error, "daily": self.config()["daily"]}
+
+    def check(self):
+        """Compare chaque IA installée à la version publiée. Seules les empreintes sont lues, aucun poids n'est téléchargé."""
+        with self.lock:
+            if self.checking:
+                return
+            self.checking, self.error = True, ""
+        try:
+            self.refresh_selection()
+            aliases = {b["alias"] for b in BRAINS.values()}
+            items = [m for m in self.engine.installed_ollama() if m["name"] not in aliases]
+
+            def one(m):
+                old = local_manifest(m["name"])
+                if not old:
+                    return None
+                new = remote_manifest(m["name"])
+                kind = compare(old, new)
+                if not kind:
+                    return None
+                mine = {x.get("digest") for x in old.get("layers") or []}
+                size = sum(int(x.get("size") or 0) for x in new.get("layers") or [] if x.get("digest") not in mine)
+                stamp = hashlib.sha256(json.dumps(sorted(x.get("digest", "") for x in new.get("layers") or [])).encode()).hexdigest()[:16]
+                return {"name": m["name"], "digest": str(m.get("digest", "")), "kind": kind, "gb": round(size / 1e9, 2), "key": f"maj:{m['name']}:{stamp}"}
+            rows, failed = [], []
+            with ThreadPoolExecutor(4) as pool:
+                for m, job in [(m, pool.submit(one, m)) for m in items]:
+                    try:
+                        rows.append(job.result())
+                    except ValueError as exc:
+                        failed.append({"name": m["name"], "why": str(exc)})
+            write(self.path, UPDATES, {"at": time.time(), "rows": [r for r in rows if r], "failed": failed})
+        except Exception as exc:
+            self.error = str(exc)[:300]
+        finally:
+            self.checking = False
+
+    def start_check(self):
+        threading.Thread(target=self.check, daemon=True).start()
+
+    def daily(self, stop):
+        """Une fois par jour, si la case est cochée. Attend que le moteur soit prêt pour lire la liste des IA."""
+        while not stop.wait(60):
+            if self.config()["daily"] and self.engine.ready() and time.time() - float(read(self.path, UPDATES).get("at") or 0) > DAY:
+                self.check()
+
+    def update(self, name, confirm=False):
+        """Installe la nouvelle version. L'ancienne est gardée jusqu'à la fin de l'essai : voir ``Installer.run_job``."""
+        if confirm is not True:
+            raise ValueError("Autorise explicitement le téléchargement.")
+        row = next((u for u in self.updates()["rows"] if u["name"] == name), None)
+        if not row:
+            raise ValueError("Aucune mise à jour connue pour cette IA.")
+        free = disk_free(ollama_folder())
+        if free < row["gb"] * 1.05 + 2:
+            raise ValueError(f"Pas assez de place : l'ancienne version est gardée pendant l'essai. Il faut environ {row['gb'] * 1.05 + 2:.0f} Go libres, il en reste {free:.0f}.")
+        self.engine.ensure()
+        self.engine.launch({"kind": "maj", "name": name}, f"Mise à jour de {name}…")
+
+    def ignore(self, key):
+        if not re.match(r"(?:maj|nouvelle):", str(key)):
+            raise ValueError("Proposition inconnue.")
+        self.save(ignored=[*(k for k in self.config()["ignored"] if k != key), str(key)[:400]][-300:])
+

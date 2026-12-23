@@ -633,6 +633,18 @@ textarea.lab-input{font-family:ui-monospace,Consolas,monospace;font-size:13px}
 .installed-row strong{white-space:normal;overflow-wrap:anywhere}
 .installed-row small{display:block;margin-top:2px}
 .installed-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.hub-search{display:grid;grid-template-columns:2fr 1.4fr 1.4fr auto;gap:10px;align-items:end}
+.hub-search .field{margin:0}.hub-search button{align-self:end;margin:0;min-height:39px}.hub-versions summary{cursor:pointer;font-size:12px;margin:4px 0}.hub-versions .hub-version+.hub-version{margin-top:0}.hub-versions details .hub-version{margin-top:6px}
+@media(max-width:760px){.hub-search{grid-template-columns:1fr}}
+.hub-versions{flex:1 1 100%!important;display:grid;gap:6px;margin-top:4px}
+.hub-versions .hub-version{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--card,white);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.hub-version>div{min-width:0;overflow-wrap:anywhere}
+.hub-sources{display:grid;gap:2px;margin-bottom:12px}
+.hub-source{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#catalogue-dialog .memory-toggle,#installed-dialog .memory-toggle{white-space:normal}
+#hub-sources-box{margin-top:14px}#hub-sources-box summary{cursor:pointer;font-weight:650;font-size:13px}
+.fit-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:#2e9e6b}
+.fit-dot.attention{background:#e0952f}.fit-dot.erreur{background:#c62828}
 .pill.tested{background:#e6f5ee;color:#1d6b4f}
 .pill.loaded{background:#e8effb;color:#28508f}
 .note-item .install-button{display:inline-flex;align-items:center;gap:6px;color:var(--accent);font-weight:650}

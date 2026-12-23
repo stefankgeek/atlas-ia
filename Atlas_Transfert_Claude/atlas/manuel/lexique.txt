@@ -22,11 +22,12 @@ Embeddings | Façon de transformer un texte en nombres pour comparer les sens. |
 Empreinte (SHA-256) | Longue suite de caractères qui identifie un fichier ou une machine. Si elle change, il faut vérifier pourquoi. | inscrire-machine
 Entraînement | Modification du modèle à partir d'exemples, pour qu'il retienne quelque chose. | entrainer-memoire
 Fichier .env | Fichier texte qui garde tes clés et des réglages, sur ton PC. | jeton-github
-GGUF | Format de fichier compact pour les modèles qui tournent sur un PC ou un téléphone. | android
+GGUF | Format de fichier compact pour les modèles qui tournent sur un PC ou un téléphone. | fichiers-origine
 Gio | Unité de mémoire proche du Go : 1 Gio vaut environ 1,07 Go. | cluster-ressources
 GPU (carte graphique) | Puce spécialisée qui calcule très vite. Elle accélère beaucoup l'IA. | carte-graphique
 Guardian | Gardien d'Atlas : il limite la chaleur, la mémoire et le processeur des moteurs évolutifs. | limites-guardian
 Hébergeur | Organisation qui prête ses ordinateurs pour faire tourner une IA en ligne. | cle-hebergeur
+Hugging Face | Site où les éditeurs publient leurs IA. Atlas y cherche et y télécharge des modèles gratuits. | chercher-ia
 Inférence | Le moment où un modèle calcule sa réponse. | mesurer-vitesse
 Jeton GitHub | Code qui donne accès à un dépôt GitHub privé. Atlas n'en a plus besoin pour ses mises à jour. | jeton-github
 Leçon | Question et réponse gardées pour aider ton IA plus tard. | lecons
