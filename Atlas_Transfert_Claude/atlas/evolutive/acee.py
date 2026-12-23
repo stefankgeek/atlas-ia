@@ -231,7 +231,9 @@ class ACEE:
             r = self.solve(obs["question"])
             analysis["acee"] = {"value": None if r["value"] is None else (acl.fmt_num(r["value"]) if isinstance(r["value"], Fraction) else str(r["value"])),
                                 "confidence": r["confidence"]}
-            if analysis["acee"]["value"] is not None and kind == "tri":
+            if not obs["answer"]:
+                pass                     # réponse sur une image : elle n'est pas observée
+            elif analysis["acee"]["value"] is not None and kind == "tri":
                 nums = re.findall(r"-?\d+(?:[.,]\d+)?", obs["answer"])
                 analysis["comparaison"] = "accord" if analysis["acee"]["value"] in ", ".join(nums) else "désaccord"
             elif analysis["acee"]["value"] is not None:

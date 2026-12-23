@@ -607,6 +607,9 @@ textarea.lab-input{font-family:ui-monospace,Consolas,monospace;font-size:13px}
 .vision-head{display:flex;align-items:center;gap:6px}
 .vision-card .vision-state{margin:6px 0 10px;font-size:13px}
 .vision-card .hidden{display:none}
+.image-memo input,.image-memo textarea{width:100%;box-sizing:border-box}
+.image-memo textarea{resize:vertical}
+.image-memo .field{display:block;margin-bottom:10px}
 .uncensored-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 8px;padding:7px 10px;border-radius:8px;background:#fdeee4;color:#7d3413;font-size:12px}
 .uncensored-bar.hidden{display:none}
 .uncensored-badge{background:#fdeee4;color:#7d3413}
