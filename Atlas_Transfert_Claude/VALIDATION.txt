@@ -497,6 +497,14 @@ v0.27.0-exp (installation fiable d'une IA), 23/12/2026 :
   reprise au démarrage, essai périmé après une mise à jour, mot de passe de proxy jamais affiché, routes HTTP.
 - NON vérifié : le PC Windows de l'auteur, sa carte AMD et une vraie coupure de sa connexion.
 
+v0.32.0-exp (rangement et protection), 23/12/2026 :
+- Exécuté avec le vrai moteur Ollama (Linux) : deux IA déplacées sur un autre disque, empreintes vérifiées, moteur relancé, réponse correcte, ancienne copie
+  effacée, puis nouvelle installation au nouvel endroit.
+- tests/test_stockage.py : poids abîmé refusé, IA perdue qui ramène l'ancien dossier, annulation, manque de place, disque débranché, fichiers d'un autre programme
+  gardés, copie rapide avec disque débranché, coupure après trois mesures, machines occupées écartées.
+- NON vérifié : la lecture de la température d'une vraie carte AMD sous Windows (bibliothèque du pilote AMD, structure reprise des fichiers officiels d'AMD), un vrai
+  NAS, un déplacement sous Windows, et plusieurs vrais PC.
+
 v0.31.0-exp (choix de l'IA et travail à plusieurs), 23/12/2026 :
 - Exécuté avec le vrai moteur Ollama (Linux, processeur), Qwen3 1.7B et 0.6B : préparation, réponse, relecture par l'autre IA et correction, en 1 min 30.
   Constat : une très petite IA qui relit signale de fausses erreurs. Atlas choisit donc une IA de force proche, et garde toujours la première réponse.

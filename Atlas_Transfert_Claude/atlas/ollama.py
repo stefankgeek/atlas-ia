@@ -249,6 +249,11 @@ class Engine(Installer):
                     self.status_message = ("Le port 11435 est occupé par un autre programme que le moteur Atlas. "
                                            "Ferme l'autre instance Atlas (ou ollama.exe dans le Gestionnaire des tâches) et réessaie.")
                     return
+            from .stockage import missing
+            gone = missing(self.path)
+            if gone:                    # v0.32.0 : disque débranché, ne pas laisser le moteur créer un dossier vide
+                self.status_message = gone
+                return
             exe = executable()
             if not exe:
                 self.status_message = "Ollama non détecté. Installe Ollama pour Windows, puis clique sur Démarrer le moteur."

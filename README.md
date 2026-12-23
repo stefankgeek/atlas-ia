@@ -392,6 +392,9 @@ Menus « Réseau de calcul », « Cluster intelligent » et « Rig GPU ». Avec 
 
 | Fonction | Ce qu'elle fait |
 |---|---|
+| [Où sont mes fichiers](docs/MANUEL.md#ou-sont-mes-fichiers) | Dossier, taille et place libre pour chaque sorte de fichier. |
+| [Déplacer les IA](docs/MANUEL.md#deplacer-ia) | Met les IA d'Ollama sur un autre disque, vérifie chaque fichier, et garde l'ancienne copie jusqu'à ton accord. |
+| [Copie rapide](docs/MANUEL.md#copie-rapide) | Garde sur ce PC une IA du NAS : elle se charge plus vite et marche NAS éteint. |
 | [Bibliothèque externe](docs/MANUEL.md#bibliotheque-externe) | Archive les connaissances sur un autre disque ou un NAS. |
 | [Taille et rythme](docs/MANUEL.md#bibliotheque-limites) | Quota, fréquence et nombre de sources. |
 | [Sauvegarde complète](docs/MANUEL.md#sauvegarder) | Copie aussi la base avec tes conversations. |
@@ -408,6 +411,7 @@ Menus « Réseau de calcul », « Cluster intelligent » et « Rig GPU ». Avec 
 | [Une seule fenêtre](docs/MANUEL.md#une-seule-fenetre) | Relancer Atlas ramène la fenêtre déjà ouverte. S'il est resté bloqué, il propose de le fermer. |
 | [Apparence](docs/MANUEL.md#apparence) | Thème clair, sombre, ou comme Windows. |
 | [Mode expert](docs/MANUEL.md#mode-expert) | Montre tout le temps les outils et réglages avancés, sinon rangés à un clic. |
+| [Protection du PC](docs/MANUEL.md#protection-pc) | Arrête Atlas si la carte graphique chauffe trop ou si la mémoire vive manque. |
 | [Tout arrêter](docs/MANUEL.md#tout-arreter) | Coupe ce qu'Atlas est en train de faire et libère la mémoire. |
 | [Jauges](docs/MANUEL.md#charge-pc) | CPU, GPU, RAM et VRAM en direct, en bas du menu. |
 | [Activité en direct](docs/MANUEL.md#activite) | Fait défiler ce qu'Atlas fait : modèles chargés en mémoire, questions, souvenirs, apprentissage, erreurs. |

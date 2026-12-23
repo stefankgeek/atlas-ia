@@ -583,6 +583,7 @@ async function refreshStatus(){
     $("engine-message").textContent=s.message;
     $("start-engine").disabled=s.connected;
     if(!state.busy)modelList(s.models.filter(m=>!m.startsWith("huihui_ai/qwen3-abliterated:")),s.online_models,s.default_model);
+    if(s.protection&&s.protection.at!==state.protected){state.protected=s.protection.at;if(Date.now()/1000-s.protection.at<600)showNotice(s.protection.text)}
     uncensoredView(s);useWhenReady(s);refreshVisionCards(s);
     const gpu=[...s.hardware.gpu,...(s.hardware.gpu_other||[])].map(g=>g.name+" · "+g.vram+" Go VRAM").join(" / ");
     $("hardware").textContent=(s.hardware.cpu||"CPU")+" · "+(s.hardware.cores||"?")+" cœurs logiques · "+(s.hardware.ram?s.hardware.ram+" Go RAM ("+s.hardware.ram_free+" Go disponibles)":"RAM non détectée")+" · "+(gpu||"aucune carte graphique dédiée détectée");
@@ -895,6 +896,10 @@ async function onlineSave(path,data){
 }
 // v0.12.0 : bulles « i ». Le texte s'ouvre sous l'élément, au clic, à la souris comme au doigt.
 const INFOS={
+  rangement:"La place prise par chaque sorte de fichier et le disque où elle se trouve. Les conversations et les souvenirs restent sur ce PC : une base ouverte sur un NAS s'abîme à la moindre coupure. Tu peux en faire une sauvegarde automatique plus bas.",
+  deplacer:"Atlas copie tes IA, vérifie chaque fichier par son empreinte, change de dossier, puis contrôle que le moteur les retrouve toutes. Sinon il garde l'ancien dossier. L'ancienne copie reste là jusqu'à ce que tu l'effaces. Préfère un SSD : une IA rangée sur un disque dur ou un NAS met longtemps à se charger. Si tu utilises aussi Ollama en dehors d'Atlas, il continuera à chercher ses IA dans l'ancien dossier.",
+  copierapide:"Pour une IA du second moteur rangée sur un NAS ou un disque externe : Atlas en garde une copie sur ce PC. Elle se charge plus vite et marche même si l'autre disque est débranché.",
+  protection:"Pendant qu'Atlas travaille, il lit la température et la mémoire toutes les 5 secondes. Si une limite est dépassée trois fois de suite, il fait la même chose que « Tout arrêter » et te dit pourquoi. « Non lisible » : ton PC ne donne pas cette température aux programmes, Atlas ne peut donc pas la surveiller. Windows ne donne jamais celle du processeur.",
   routeur:"Atlas reconnaît le sujet de ta demande avec des mots-clés, puis choisit l'IA installée la mieux placée. Rien n'est envoyé sur Internet. Cela ne sert que si le menu « Modèle » du chat est sur « Automatique ». Changer d'IA prend quelques secondes, le temps de la charger.",
   sujets:"Laisse « Atlas choisit », ou donne toi-même une IA à un sujet. L'estimation d'Atlas vient de la taille et de la spécialité de l'IA, pas d'un examen : « Comparer deux IA », dans « Mes IA installées », te donne une vraie réponse. Les IA sans refus ne sont jamais proposées ici.",
   theme:"Choisis si Atlas s'affiche sur fond clair ou sombre. « Comme Windows » suit le réglage de ton PC, même s'il change le soir.",
@@ -1422,6 +1427,7 @@ async function loadNodes(probe=false){
         txt.append(el("small","",n.online?(n.connected?"Connecté · "+(n.hardware?.ram||"?")+" Go RAM · "+(n.models||[]).join(", "):"Nœud joignable, moteur arrêté"):"Hors ligne : "+n.error));
         if(n.online&&n.hardware?.gpu?.length)txt.append(el("small","",n.hardware.gpu.map(g=>g.name+" · "+g.vram+" Go VRAM").join(" / ")));
         if(n.metrics?.tokens_per_sec!=null)txt.append(el("small","",n.metrics.tokens_per_sec+" tokens/s (dernière génération)"));
+        if(n.online)txt.append(el("small","",n.capacity?"Prête à aider":n.busy?"Occupée : elle ne recevra pas de demande":"Ne peut pas aider en ce moment"));
       }
       const del=button("Retirer",async()=>{if(!confirm("Retirer ce PC de confiance ?"))return;try{await api("/api/cluster/delete",{key:n.key});loadNodes()}catch(e){dialogError(e)}});
       row.append(txt,del);list.append(row);
@@ -1675,7 +1681,7 @@ async function reloadVault(fill=false){
     $("vault-status").textContent=r.running?"Synchronisation…":a.error?a.error:a.ok?a.notes+" notes archivées · "+a.new_objects+" nouveaux objets · "+a.used_gib+" Gio utilisés":"Pas encore de synchronisation.";
   }catch(e){$("vault-status").textContent=e.message}
 }
-$("storage-open").onclick=()=>{$("storage-dialog").showModal();reloadVault(true)};
+$("storage-open").onclick=()=>{$("storage-dialog").showModal();reloadVault(true);loadPlaces()};
 $("vault-save").onclick=async()=>{try{if($("vault-db").checked&&!confirm("La base complète contient aussi des conversations et corrections privées. Confirmer cette sauvegarde sur ton partage de confiance ?"))return;await api("/api/vault/config",{directory:$("vault-path").value,location_kind:$("vault-kind").value,budget_gib:Number($("vault-budget").value),interval_minutes:Number($("vault-interval").value),max_sources:Number($("vault-sources").value),enabled:$("vault-enabled").checked,backup_database:$("vault-db").checked});await reloadVault(true)}catch(e){dialogError(e)}};
 $("vault-sync").onclick=async()=>{try{await api("/api/vault/run",{});await reloadVault()}catch(e){dialogError(e)}};
 setInterval(()=>{if($("managed-dialog").open)reloadManaged();if($("storage-dialog").open)reloadVault()},5000);
@@ -3421,5 +3427,60 @@ function moreOptions(open){$("rare-options").classList.toggle("open",open);$("mo
   $("router-form").addEventListener("submit",async e=>{
     e.preventDefault();const out=$("router-result");
     try{const r=await api("/api/router/try",{text:$("router-text").value});out.textContent="Sujet : "+r.label+". "+r.model+" répondrait ("+r.why+")."}catch(x){out.textContent=x.message}
+  });
+})();
+
+// v0.32.0 : rangement des fichiers et protection du PC.
+async function loadPlaces(){
+  if(!$("storage-dialog").open)return;
+  try{
+    const d=await api("/api/storage");
+    $("places-warning").textContent=d.missing;$("places-warning").classList.toggle("hidden",!d.missing);
+    $("places-list").replaceChildren(...d.places.map(p=>{
+      const row=el("div","note-item installed-row"),t=el("div");t.append(el("strong","",p.label),el("small","",p.path||"Pas encore choisi"));
+      if(p.there)t.append(el("small","",[p.used_gb===null?"":goText(p.used_gb)+" utilisés",goText(p.free_gb)+" libres",p.kind==="local"?"":"disque "+p.kind].filter(Boolean).join(" · ")));
+      else if(p.path)t.append(el("small","","Dossier absent pour l'instant"));
+      t.append(el("small","",p.note));row.append(t);return row;
+    }));
+    const old=$("move-old");old.replaceChildren();
+    if(d.old&&!d.job.active)old.append(el("p","hint","Ancienne copie : "+d.old.path+" ("+goText(d.old.gb)+")."),button("Effacer l'ancienne copie",async()=>{
+      if(!confirm("Effacer les IA de "+d.old.path+" ? Elles sont déjà dans le nouveau dossier. Un autre programme qui les utilisait là ne les trouvera plus."))return;
+      try{const r=await api("/api/storage/erase-old",{confirm:true});$("move-text").textContent=goText(r.freed_gb)+" libérés."+(r.kept?" "+r.kept+" fichier(s) gardé(s), car ils ne sont pas dans le nouveau dossier.":"");loadPlaces()}catch(e){dialogError(e)}},"secondary"));
+    $("fast-panel").classList.toggle("hidden",!d.fast.length);
+    $("fast-list").replaceChildren(...d.fast.map(f=>{const row=el("div","note-item installed-row"),t=el("div");t.append(el("strong","",f.name),el("small","",goText(f.gb)+" · "+(f.copied?"copie rapide sur ce PC":"disque "+f.kind)));
+      const b=button(f.copied?"Retirer la copie":"Copier sur ce PC",async()=>{try{await api("/api/storage/fast",{name:f.name,on:!f.copied});f.copied?loadPlaces():followMove()}catch(e){dialogError(e)}});b.disabled=d.job.active;row.append(t,b);return row}));
+    if(d.job.active)followMove();else if(d.job.text)$("move-text").textContent=d.job.text;
+  }catch(e){$("move-text").textContent=e.message}
+}
+let following=false;
+async function followMove(){
+  if(following)return;following=true;$("move-cancel").classList.remove("hidden");$("move-progress").classList.remove("hidden");$("move-go").disabled=true;
+  for(;;){
+    let j;try{j=await api("/api/storage/job")}catch(e){j={active:true,text:"Atlas ne répond pas…",progress:0}}
+    $("move-text").textContent=j.text;$("move-bar").value=j.progress;if(!j.active)break;
+    await new Promise(r=>setTimeout(r,700));
+  }
+  following=false;$("move-cancel").classList.add("hidden");$("move-progress").classList.add("hidden");$("move-go").disabled=false;loadPlaces();
+}
+$("move-form").addEventListener("submit",async e=>{
+  e.preventDefault();const folder=$("move-path").value.trim();if(!folder)return;
+  if(!confirm("Déplacer toutes les IA d'Ollama dans "+folder+" ? Tu peux continuer à discuter pendant la copie. Le moteur redémarre à la fin."))return;
+  try{await api("/api/storage/move",{folder,confirm:true});followMove()}catch(x){$("move-text").textContent=x.message}
+});
+$("move-cancel").onclick=()=>api("/api/storage/cancel",{}).catch(dialogError);
+(()=>{
+  function draw(d,fill){
+    const c=d.config,rows=[["Carte graphique",d.now.gpu_c,"°C"],["Processeur",d.now.cpu_c,"°C"],["Mémoire vive libre",d.now.ram_gb,"Go"]];
+    $("protection-now").replaceChildren(...rows.map(([n,v,u])=>{const m=el("div","metric");m.append(el("strong","",v==null?"Non lisible":v.toLocaleString("fr-FR")+" "+u),el("small","",n));return m}));
+    $("protection-alert").textContent=d.alert?"Dernier arrêt, le "+new Date(d.alert.at*1000).toLocaleString("fr-FR")+". "+d.alert.text:"Atlas n'a rien eu à arrêter depuis son ouverture.";
+    if(fill){$("protection-enabled").checked=c.enabled;$("protection-gpu").value=c.gpu_c;$("protection-cpu").value=c.cpu_c;$("protection-ram").value=c.ram_gb}
+  }
+  async function load(fill){if($("protection-dialog").open)try{draw(await api("/api/protection"),fill)}catch(e){$("protection-alert").textContent=e.message}}
+  $("protection-open").onclick=()=>{$("protection-dialog").showModal();load(true)};
+  setInterval(()=>load(false),4000);
+  $("protection-form").addEventListener("submit",async e=>{
+    e.preventDefault();
+    try{draw(await api("/api/protection",{enabled:$("protection-enabled").checked,gpu_c:$("protection-gpu").value,cpu_c:$("protection-cpu").value,ram_gb:$("protection-ram").value}),true);$("protection-alert").textContent="Limites enregistrées."}
+    catch(x){$("protection-alert").textContent=x.message}
   });
 })();

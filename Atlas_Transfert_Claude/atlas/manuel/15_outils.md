@@ -22,6 +22,46 @@ Chaque outil d'un connecteur a sa propre règle.
 Comment: Appuie sur « Tester » pour voir la liste des outils. | Choisis la règle : « Demander », « Toujours autoriser » ou « Désactivé ».
 Exemple: « Toujours autoriser » pour lire l'heure, « Demander » pour écrire un fichier.
 
+## ou-sont-mes-fichiers | Où Atlas range ses fichiers
+ouvre: storage-open
+fenetre: storage-dialog
+montre: #places-list
+questions: où sont rangées les ia ; combien de place prend atlas ; sur quel disque sont mes fichiers ; où sont les données d'entraînement
+mots: rangement place disque dossier fichiers ia archives journaux entraînement taille
+voir: deplacer-ia bibliotheque-externe dossier-donnees
+Cette liste montre chaque sorte de fichier, son dossier, sa taille et la place libre du disque.
+Pourquoi: Les IA pèsent des dizaines de gigaoctets. Tu vois tout de suite quel disque se remplit.
+Comment: Ouvre « Appareils connectés », puis « Disques & NAS ».
+Exemple: « IA d'Ollama · 46 Go utilisés · 219 Go libres ».
+Conseil: Les conversations et les souvenirs restent sur ce PC : une base ouverte sur un NAS s'abîme à la moindre coupure. L'archivage, plus bas, en garde une copie ailleurs.
+
+## deplacer-ia | Déplacer les IA sur un autre disque
+ouvre: storage-open
+fenetre: storage-dialog
+reglages: move-path
+saisie: move-path=D:\IA
+montre: #move-panel
+questions: mettre les ia sur un autre disque ; déplacer les modèles ollama ; mon disque c est plein ; changer le dossier des ia ; mettre les ia sur le nas
+mots: déplacer disque d plein ssd nas dossier ollama_models changer
+voir: ou-sont-mes-fichiers copie-rapide supprimer-ia
+Atlas peut mettre toutes les IA d'Ollama sur un autre disque, sans les retélécharger.
+Pourquoi: Le disque de Windows se remplit vite.
+Comment: Ouvre « Disques & NAS ». | Écris le nouveau dossier, puis « Déplacer mes IA ». Tu peux continuer à discuter. | Quand tout marche, appuie sur « Effacer l'ancienne copie » pour libérer la place.
+Exemple: D:\IA : tes IA iront dans D:\IA\modeles-ollama.
+Conseil: Choisis un SSD. Sur un disque dur ou un NAS, une IA met longtemps à se charger. Si le disque est débranché, Atlas te demande de le rebrancher et ne perd rien. L'application Ollama, si tu l'utilises à côté d'Atlas, cherche toujours dans l'ancien dossier.
+
+## copie-rapide | Garder une copie rapide d'une IA du NAS
+ouvre: storage-open
+fenetre: storage-dialog
+montre: #places-list
+questions: ia lente à charger depuis le nas ; utiliser une ia sans le nas ; copie locale d'une ia
+mots: cache copie rapide nas externe réseau lent charger débranché
+voir: ajouter-gguf deplacer-ia
+Une IA du second moteur rangée sur un NAS ou un disque externe peut avoir une copie sur ce PC.
+Pourquoi: Elle se charge plus vite, et elle marche même si le NAS est éteint.
+Comment: Ouvre « Disques & NAS ». | Dans « Copie rapide », appuie sur « Copier sur ce PC ». Ce cadre n'apparaît que si une de tes IA est sur un disque réseau ou externe. | « Retirer la copie » libère la place, sans toucher au fichier du NAS.
+Exemple: Une IA de 20 Go sur un NAS à 100 Mo par seconde met plus de 3 minutes à se charger.
+
 ## bibliotheque-externe | Utiliser un disque externe ou un NAS
 ouvre: storage-open
 fenetre: storage-dialog
@@ -31,7 +71,7 @@ questions: utiliser mon nas ; connecter un nas synology ; mettre atlas sur un di
 mots: nas synology disque ssd partage réseau chemin archive
 voir: bibliotheque-limites sauvegarder
 Atlas peut archiver ses connaissances sur un autre disque ou sur un NAS.
-Comment: Crée d'abord le dossier sur le disque ou le NAS. | Ouvre « Disques & NAS » et choisis le type de support. | Écris le chemin complet du dossier. | Coche « Activer l'archivage automatique », puis « Enregistrer ».
+Comment: Crée d'abord le dossier sur le disque ou le NAS. | Ouvre « Disques & NAS » et, dans « Archives et sauvegardes », choisis le type de support. | Écris le chemin complet du dossier. | Coche « Activer l'archivage automatique », puis « Enregistrer ».
 Exemple: Z:\Atlas pour un partage relié à une lettre, \\NAS\Atlas pour un partage réseau.
 Conseil: Si Atlas dit « Dossier inaccessible », ouvre le partage dans l'Explorateur Windows pour te connecter, puis réessaie.
 

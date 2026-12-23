@@ -167,7 +167,31 @@ class LlamaCpp:
 
     def models(self):
         """IA de ce moteur dont tous les fichiers sont là. Un disque débranché les cache sans les oublier."""
-        return {n: m for n, m in self.config()["models"].items() if all(Path(f["path"]).is_file() for f in m["files"])}
+        out = {}
+        for n, m in self.config()["models"].items():
+            if all(f.get("fast") and Path(f["fast"]).is_file() for f in m["files"]):        # v0.32.0 : copie rapide sur ce PC
+                out[n] = {**m, "files": [{**f, "path": f["fast"]} for f in m["files"]]}
+            elif all(Path(f["path"]).is_file() for f in m["files"]):
+                out[n] = m
+        return out
+
+    def set_fast(self, name, paths):
+        c = self.config()["models"]
+        if name not in c:
+            raise ValueError("Cette IA n'est plus installée.")
+        for f, p in zip(c[name]["files"], paths):
+            f["fast"] = p
+        self._save(models=c)
+
+    def drop_fast(self, name):
+        """Efface la copie rapide. Les fichiers rangés ailleurs ne sont pas touchés."""
+        c = self.config()["models"]
+        for f in c.get(name, {}).get("files", []):
+            p = Path(f.pop("fast", "") or "")
+            if p.name and self.path / "copies-rapides" in p.parents:
+                p.unlink(missing_ok=True)
+                self._tidy(p.parent, self.path)
+        self._save(models=c)
 
     def items(self):
         """Mêmes champs que la liste d'Ollama. ``size`` est la place en mémoire, ``disk`` celle sur le disque."""
@@ -530,6 +554,8 @@ class LlamaCpp:
             raise ValueError("Cette IA n'est plus installée.")
         if self.name == name:
             self.stop()
+        self.drop_fast(name)
+        c = self.config()
         entry = c["models"].pop(name)
         self._save(models=c["models"])
         self._erase(entry)

@@ -560,6 +560,8 @@ def main(argv=None):
     p.add_argument("--silencieux", action="store_true", help="executer sans fenêtre")
     a = p.parse_args(argv)
     places = md.Places()
+    from .stockage import apply
+    apply(places.data)                      # v0.32.0 : IA d'Ollama déplacées sur un autre disque
     if a.action == "inventaire":
         print(json.dumps({"donnees": md.inventory(places), "elements": items(places)}, ensure_ascii=False, indent=2))
         return OK

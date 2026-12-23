@@ -13,7 +13,7 @@ Un autre PC peut répondre avec son propre modèle et aider le tien.
 Pourquoi: Deux PC donnent deux avis ou se partagent le travail. Leur mémoire n'est pas réunie.
 Comment: Sur l'autre PC, installe Atlas et un modèle, puis ferme Atlas. | Lance NOEUD_ATLAS.bat et écris l'adresse IP de cet autre PC. | Il affiche un identifiant, un secret et une empreinte : laisse sa fenêtre ouverte. | Sur ton PC, ouvre « Réseau de calcul » et recopie ces informations. | Appuie sur « Vérifier et inscrire ».
 Exemple: Adresse https://192.168.1.50:9443, où 192.168.1.50 est l'adresse de l'autre PC.
-Conseil: Vérifie l'empreinte sur l'écran de l'autre PC, pas par message. L'adresse affichée ci-dessus est celle de CE PC.
+Conseil: « Tester les connexions » montre la mémoire, la carte et la vitesse de chaque PC, et s'il est prêt. Une demande ne part qu'aux PC prêts ; le plus rapide relit. « Retirer » coupe son accès. Vérifie l'empreinte sur l'écran de l'autre PC, pas par message. L'adresse affichée ci-dessus est celle de CE PC.
 
 ## ports-reseau | Les ports utilisés par Atlas
 ouvre: cluster-open

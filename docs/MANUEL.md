@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 172 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 64 mots.
+Les 176 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 64 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -10,7 +10,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 
 ## Sommaire
 
-- **[Bien démarrer](#theme-01_demarrer)** : [Par où commencer ?](#premiers-pas), [Où se trouve chaque outil ?](#menu), [Thème clair ou sombre](#apparence), [Le Mode expert](#mode-expert), [Tout arrêter d'un coup](#tout-arreter), [Tout installer en une fois](#tout-installer), [Vérifier et réparer Atlas](#verifier-reparer), [L'adresse IP de ce PC](#adresse-ip), [Une seule fenêtre d'Atlas à la fois](#une-seule-fenetre), [L'adresse et le port de l'interface d'Atlas](#adresse-interface), [Où sont mes données ?](#dossier-donnees), [Sauvegarder mes données](#sauvegarder), [Mettre Atlas à jour](#mises-a-jour), [Le fichier .env](#jeton-github), [Les jauges CPU, GPU, RAM et VRAM](#charge-pc), [Voir ce que fait Atlas en direct](#activite), [La fenêtre noire qui s'ouvre avec Atlas](#fenetre-noire), [Désinstaller Atlas](#desinstaller), [Reprendre mes données après une réinstallation](#reprendre-donnees)
+- **[Bien démarrer](#theme-01_demarrer)** : [Par où commencer ?](#premiers-pas), [Où se trouve chaque outil ?](#menu), [Thème clair ou sombre](#apparence), [Le Mode expert](#mode-expert), [Protéger mon PC de la chaleur](#protection-pc), [Tout arrêter d'un coup](#tout-arreter), [Tout installer en une fois](#tout-installer), [Vérifier et réparer Atlas](#verifier-reparer), [L'adresse IP de ce PC](#adresse-ip), [Une seule fenêtre d'Atlas à la fois](#une-seule-fenetre), [L'adresse et le port de l'interface d'Atlas](#adresse-interface), [Où sont mes données ?](#dossier-donnees), [Sauvegarder mes données](#sauvegarder), [Mettre Atlas à jour](#mises-a-jour), [Le fichier .env](#jeton-github), [Les jauges CPU, GPU, RAM et VRAM](#charge-pc), [Voir ce que fait Atlas en direct](#activite), [La fenêtre noire qui s'ouvre avec Atlas](#fenetre-noire), [Désinstaller Atlas](#desinstaller), [Reprendre mes données après une réinstallation](#reprendre-donnees)
 - **[Le chat](#theme-02_chat)** : [Poser une question](#poser-question), [Faire un calcul sans IA](#calcul-direct), [Choisir l'IA qui répond](#modele-chat), [Mode Généraliste ou Développeur](#mode-chat), [Style de réponse](#style-reponse), [Agents et skills dans le chat](#agent-chat), [Recherche Internet dans le chat](#internet-chat), [Le mode Réflexion](#reflexion), [La case Mémoire](#memoire-chat), [Le niveau : Normal, Non censuré ou Extrême](#non-censure), [La case Connecteurs](#connecteurs-chat), [La case Experts réseau](#experts-reseau), [Le travail à plusieurs](#travail-a-plusieurs), [Joindre un fichier ou une image](#joindre-fichier), [Faire lire une image à Atlas](#images-vision), [Retenir ce que montre une image](#retenir-image), [Dicter et écouter les réponses](#dicter), [Installer une belle voix](#belles-voix), [Changer ou désinstaller la voix](#changer-voix), [Faire lire Atlas avec ma voix](#ma-voix), [Mes fichiers](#mes-fichiers), [Retrouver une conversation](#retrouver-conversation), [Exporter ou supprimer une conversation](#exporter-conversation), [Le panneau d'aperçu](#apercu-artefact)
 - **[Modèles et moteur local](#theme-03_modeles)** : [Choisir et installer une IA locale](#catalogue), [Choisir la meilleure IA pour mon PC](#meilleure-ia), [Chercher une autre IA](#chercher-ia), [Ajouter une source d'IA](#sources-ia), [Le second moteur : Qwen4 et les IA en plusieurs fichiers](#second-moteur), [Utiliser une IA déjà sur un disque](#ajouter-gguf), [Mettre à jour mes IA](#maj-ia), [Garder les fichiers d'origine des IA](#fichiers-origine), [Mes IA installées](#mes-ia), [Choisir l'IA par défaut](#ia-par-defaut), [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi), [Donner une IA à un sujet](#ia-par-sujet), [Comparer deux IA](#comparer-ia), [Supprimer une IA du PC](#supprimer-ia), [Le moteur Ollama](#moteur-ollama), [Le matériel détecté](#materiel-detecte), [Choisir la carte graphique](#carte-graphique), [Vulkan ou ROCm pour les cartes AMD](#moteur-amd), [Économiser la mémoire de la carte](#economie-vram), [Mesurer la vitesse de l'IA](#mesurer-vitesse), [Installer un modèle précis](#installer-par-nom), [Contexte maximal](#contexte), [Réponse maximale](#reponse-maximale)
 - **[IA en ligne](#theme-04_en_ligne)** : [Autoriser ou couper les IA en ligne](#enligne-activer), [Ajouter la clé d'un hébergeur gratuit](#cle-hebergeur), [Le Routeur Atlas](#routeur), [Les limites gratuites](#quotas), [Les leçons apprises en ligne](#lecons)
@@ -24,7 +24,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 - **[Intelligence évolutive](#theme-12_evolutive)** : [Les modes de l'intelligence évolutive](#evolutive-mode), [Pause et arrêt d'urgence](#evolutive-urgence), [ACEE : raisonner sans modèle de langage](#acee), [DNGE et ANRE : créer des réseaux](#dnge-anre), [Guardian : protéger le PC](#limites-guardian), [Le rapport du jour](#rapport-jour)
 - **[Labo sécurité](#theme-13_labo)** : [Contrôler un appareil ou un site](#labo-appareils), [Chercher des failles dans mon code](#labo-code), [Comprendre un fichier inconnu](#labo-fichier), [Lire un rapport](#labo-rapports), [Les défis](#labo-defis)
 - **[Plusieurs machines](#theme-14_reseau)** : [Relier un autre PC](#inscrire-machine), [Les ports utilisés par Atlas](#ports-reseau), [Limiter les ressources de ce PC](#cluster-ressources), [Brancher un autre moteur local](#moteur-externe), [Entraîner sur plusieurs PC](#cluster-entrainement), [Répartir un seul modèle sur plusieurs PC](#modele-reparti), [Configurer un rig : nom, adresse et cartes](#rig-reseau), [Budgets de mémoire du rig](#rig-memoire), [Atlas sur un téléphone Android](#android)
-- **[Connecteurs, disques et NAS](#theme-15_outils)** : [Ajouter un connecteur](#connecteurs-ajouter), [Autoriser ou bloquer un outil](#connecteurs-regles), [Utiliser un disque externe ou un NAS](#bibliotheque-externe), [Taille et rythme de l'archive](#bibliotheque-limites)
+- **[Connecteurs, disques et NAS](#theme-15_outils)** : [Ajouter un connecteur](#connecteurs-ajouter), [Autoriser ou bloquer un outil](#connecteurs-regles), [Où Atlas range ses fichiers](#ou-sont-mes-fichiers), [Déplacer les IA sur un autre disque](#deplacer-ia), [Garder une copie rapide d'une IA du NAS](#copie-rapide), [Utiliser un disque externe ou un NAS](#bibliotheque-externe), [Taille et rythme de l'archive](#bibliotheque-limites)
 - **[Dépannage](#theme-16_depannage)** : [« Aucun modèle » ou Atlas ne répond pas](#aucun-modele), [Contrôler et réparer le moteur des IA](#diagnostic-moteur), [Atlas est lent](#atlas-lent), [Mémoire insuffisante](#memoire-insuffisante), [« Port 11435 occupé »](#port-occupe), [Un téléchargement échoue](#telechargement-bloque), [Une mise à jour a été annulée](#maj-annulee), [Le micro ne marche pas](#micro-refuse), [Un autre PC refuse la connexion](#noeud-refuse), [Lire le journal de réparation](#journal)
 - **[Logiciels installés avec Atlas](#theme-17_logiciels)** : [La liste des logiciels installés avec Atlas](#logiciels-atlas), [Python et ses modules](#logiciel-python), [Ollama, le moteur des IA locales](#logiciel-ollama), [Ton IA locale (le modèle)](#logiciel-modele), [L'IA de vision, pour regarder les images](#logiciel-vision), [PyTorch, le moteur d'entraînement](#logiciel-pytorch), [WSL 2, le Linux intégré à Windows](#wsl), [Docker Desktop : l'installation pas à pas](#docker-desktop), [Le contrat et la licence de Docker](#docker-contrat), [Les images Docker d'Atlas](#docker-images), [Docker ne démarre pas : les pannes courantes](#docker-pannes), [Activer la virtualisation dans le BIOS](#virtualisation), [Redémarrer pendant l'installation](#redemarrage-installation), [Whisper, la dictée vocale](#logiciel-whisper), [RapidOCR, la lecture du texte des images](#logiciel-ocr), [Retirer un logiciel installé par Atlas](#desinstaller-logiciels)
 - **[Lexique](#lexique)**
@@ -65,7 +65,7 @@ Le menu de gauche a sept entrées : Assistant, Mes IA, Catalogue IA, Apprentissa
 - « Apprentissage » : mémoires, veille web, Professeur, Examen et Atlas-MoE.
 - « Appareils connectés » : disques, NAS, autres PC et Rig GPU.
 - « Laboratoire IA » : Labo sécurité et intelligence évolutive.
-- « Paramètres » : Premiers pas, Manuel, apparence, réparation, activité et réglages du moteur.
+- « Paramètres » : Premiers pas, Manuel, protection du PC, apparence, réparation, activité et réglages du moteur.
 
 **Exemple** : Tu cherches le Rig GPU ? « Appareils connectés », puis « Plus d'outils ».
 
@@ -110,6 +110,27 @@ Le Mode expert montre tout le temps les outils et les réglages avancés.
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/mode-expert.webp" alt="Capture : Le Mode expert" width="620">
 
 Voir aussi : [Où se trouve chaque outil ?](#menu) · [Thème clair ou sombre](#apparence)
+
+<a name="protection-pc"></a>
+### Protéger mon PC de la chaleur
+
+Pendant qu'il travaille, Atlas surveille la chaleur et la mémoire vive. Au-delà de tes limites, il arrête tout et te dit pourquoi.
+
+**Pourquoi ?** Une IA fait travailler la carte graphique à fond pendant longtemps, et un PC sans mémoire libre se fige.
+
+**Comment faire**
+
+- Ouvre « Paramètres », puis « Protection du PC ».
+- Regarde les valeurs du moment.
+- Change une limite, puis « Enregistrer ».
+
+**Exemple** : Avec 90 °C pour la carte graphique, Atlas s'arrête si trois mesures de suite atteignent 90 °C, soit environ 15 secondes.
+
+**Conseil** : « Non lisible » veut dire que ton PC ne donne pas cette température aux programmes. C'est toujours le cas du processeur sous Windows. Ta carte et ton processeur ont aussi leur propre protection.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/protection-pc.webp" alt="Capture : Protéger mon PC de la chaleur" width="620">
+
+Voir aussi : [Tout arrêter d'un coup](#tout-arreter) · [Les jauges CPU, GPU, RAM et VRAM](#charge-pc) · [Guardian : protéger le PC](#limites-guardian)
 
 <a name="tout-arreter"></a>
 ### Tout arrêter d'un coup
@@ -2715,7 +2736,7 @@ Un autre PC peut répondre avec son propre modèle et aider le tien.
 
 **Exemple** : Adresse https://192.168.1.50:9443, où 192.168.1.50 est l'adresse de l'autre PC.
 
-**Conseil** : Vérifie l'empreinte sur l'écran de l'autre PC, pas par message. L'adresse affichée ci-dessus est celle de CE PC.
+**Conseil** : « Tester les connexions » montre la mémoire, la carte et la vitesse de chaque PC, et s'il est prêt. Une demande ne part qu'aux PC prêts ; le plus rapide relit. « Retirer » coupe son accès. Vérifie l'empreinte sur l'écran de l'autre PC, pas par message. L'adresse affichée ci-dessus est celle de CE PC.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/inscrire-machine.webp" alt="Capture : Relier un autre PC" width="620">
 
@@ -2927,6 +2948,65 @@ Chaque outil d'un connecteur a sa propre règle.
 
 Voir aussi : [Ajouter un connecteur](#connecteurs-ajouter) · [La case Connecteurs](#connecteurs-chat)
 
+<a name="ou-sont-mes-fichiers"></a>
+### Où Atlas range ses fichiers
+
+Cette liste montre chaque sorte de fichier, son dossier, sa taille et la place libre du disque.
+
+**Pourquoi ?** Les IA pèsent des dizaines de gigaoctets. Tu vois tout de suite quel disque se remplit.
+
+**Comment faire**
+
+- Ouvre « Appareils connectés », puis « Disques & NAS ».
+
+**Exemple** : « IA d'Ollama · 46 Go utilisés · 219 Go libres ».
+
+**Conseil** : Les conversations et les souvenirs restent sur ce PC : une base ouverte sur un NAS s'abîme à la moindre coupure. L'archivage, plus bas, en garde une copie ailleurs.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/ou-sont-mes-fichiers.webp" alt="Capture : Où Atlas range ses fichiers" width="620">
+
+Voir aussi : [Déplacer les IA sur un autre disque](#deplacer-ia) · [Utiliser un disque externe ou un NAS](#bibliotheque-externe) · [Où sont mes données ?](#dossier-donnees)
+
+<a name="deplacer-ia"></a>
+### Déplacer les IA sur un autre disque
+
+Atlas peut mettre toutes les IA d'Ollama sur un autre disque, sans les retélécharger.
+
+**Pourquoi ?** Le disque de Windows se remplit vite.
+
+**Comment faire**
+
+- Ouvre « Disques & NAS ».
+- Écris le nouveau dossier, puis « Déplacer mes IA ». Tu peux continuer à discuter.
+- Quand tout marche, appuie sur « Effacer l'ancienne copie » pour libérer la place.
+
+**Exemple** : D:\\IA : tes IA iront dans D:\\IA\\modeles-ollama.
+
+**Conseil** : Choisis un SSD. Sur un disque dur ou un NAS, une IA met longtemps à se charger. Si le disque est débranché, Atlas te demande de le rebrancher et ne perd rien. L'application Ollama, si tu l'utilises à côté d'Atlas, cherche toujours dans l'ancien dossier.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/deplacer-ia.webp" alt="Capture : Déplacer les IA sur un autre disque" width="620">
+
+Voir aussi : [Où Atlas range ses fichiers](#ou-sont-mes-fichiers) · [Garder une copie rapide d'une IA du NAS](#copie-rapide) · [Supprimer une IA du PC](#supprimer-ia)
+
+<a name="copie-rapide"></a>
+### Garder une copie rapide d'une IA du NAS
+
+Une IA du second moteur rangée sur un NAS ou un disque externe peut avoir une copie sur ce PC.
+
+**Pourquoi ?** Elle se charge plus vite, et elle marche même si le NAS est éteint.
+
+**Comment faire**
+
+- Ouvre « Disques & NAS ».
+- Dans « Copie rapide », appuie sur « Copier sur ce PC ». Ce cadre n'apparaît que si une de tes IA est sur un disque réseau ou externe.
+- « Retirer la copie » libère la place, sans toucher au fichier du NAS.
+
+**Exemple** : Une IA de 20 Go sur un NAS à 100 Mo par seconde met plus de 3 minutes à se charger.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/copie-rapide.webp" alt="Capture : Garder une copie rapide d'une IA du NAS" width="620">
+
+Voir aussi : [Utiliser une IA déjà sur un disque](#ajouter-gguf) · [Déplacer les IA sur un autre disque](#deplacer-ia)
+
 <a name="bibliotheque-externe"></a>
 ### Utiliser un disque externe ou un NAS
 
@@ -2935,7 +3015,7 @@ Atlas peut archiver ses connaissances sur un autre disque ou sur un NAS.
 **Comment faire**
 
 - Crée d'abord le dossier sur le disque ou le NAS.
-- Ouvre « Disques & NAS » et choisis le type de support.
+- Ouvre « Disques & NAS » et, dans « Archives et sauvegardes », choisis le type de support.
 - Écris le chemin complet du dossier.
 - Coche « Activer l'archivage automatique », puis « Enregistrer ».
 

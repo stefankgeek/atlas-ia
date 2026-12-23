@@ -20,7 +20,7 @@ mots: menu rangement ranger retrouver outil gauche plus d'outils
 voir: mode-expert premiers-pas apparence
 Le menu de gauche a sept entrées : Assistant, Mes IA, Catalogue IA, Apprentissage, Appareils connectés, Laboratoire IA et Paramètres. Appuie sur l'une d'elles pour voir ses outils.
 Pourquoi: Tout est toujours là, rangé selon ce que tu veux faire.
-Comment: « Assistant » : discuter, Studio, Explorateur, Skills, Connecteurs, Belles voix et Direction. | « Mes IA » : tes IA installées, « Qui fait quoi » et les IA en ligne. « Catalogue IA » : en installer une autre. | « Apprentissage » : mémoires, veille web, Professeur, Examen et Atlas-MoE. | « Appareils connectés » : disques, NAS, autres PC et Rig GPU. | « Laboratoire IA » : Labo sécurité et intelligence évolutive. | « Paramètres » : Premiers pas, Manuel, apparence, réparation, activité et réglages du moteur.
+Comment: « Assistant » : discuter, Studio, Explorateur, Skills, Connecteurs, Belles voix et Direction. | « Mes IA » : tes IA installées, « Qui fait quoi » et les IA en ligne. « Catalogue IA » : en installer une autre. | « Apprentissage » : mémoires, veille web, Professeur, Examen et Atlas-MoE. | « Appareils connectés » : disques, NAS, autres PC et Rig GPU. | « Laboratoire IA » : Labo sécurité et intelligence évolutive. | « Paramètres » : Premiers pas, Manuel, protection du PC, apparence, réparation, activité et réglages du moteur.
 Exemple: Tu cherches le Rig GPU ? « Appareils connectés », puis « Plus d'outils ».
 Conseil: Un point jaune à côté d'une entrée fermée signale que quelque chose t'attend à l'intérieur.
 
@@ -47,6 +47,20 @@ Le Mode expert montre tout le temps les outils et les réglages avancés.
 Pourquoi: Sans lui, l'écran reste simple. Aucune fonction n'est retirée : elles restent à un clic.
 Comment: Ouvre « Paramètres », puis « Apparence & mode ». | Coche « Toujours montrer les outils et réglages avancés ».
 Exemple: Sans le Mode expert, l'agent et le style de réponse sont derrière « Plus d'options », sous la zone de texte.
+
+## protection-pc | Protéger mon PC de la chaleur
+ouvre: protection-open
+fenetre: protection-dialog
+reglages: protection-enabled protection-gpu protection-cpu protection-ram
+montre: #protection-form
+questions: mon pc chauffe trop ; limite de température ; température de la carte graphique ; protéger mon pc ; atlas s'est arrêté tout seul
+mots: chaleur chauffe température limite protection surchauffe mémoire vive saturation
+voir: tout-arreter charge-pc limites-guardian
+Pendant qu'il travaille, Atlas surveille la chaleur et la mémoire vive. Au-delà de tes limites, il arrête tout et te dit pourquoi.
+Pourquoi: Une IA fait travailler la carte graphique à fond pendant longtemps, et un PC sans mémoire libre se fige.
+Comment: Ouvre « Paramètres », puis « Protection du PC ». | Regarde les valeurs du moment. | Change une limite, puis « Enregistrer ».
+Exemple: Avec 90 °C pour la carte graphique, Atlas s'arrête si trois mesures de suite atteignent 90 °C, soit environ 15 secondes.
+Conseil: « Non lisible » veut dire que ton PC ne donne pas cette température aux programmes. C'est toujours le cas du processeur sous Windows. Ta carte et ton processeur ont aussi leur propre protection.
 
 ## tout-arreter | Tout arrêter d'un coup
 ouvre: -

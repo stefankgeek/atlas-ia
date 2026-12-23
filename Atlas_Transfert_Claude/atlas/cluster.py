@@ -64,6 +64,14 @@ def call(node,path,payload=None,timeout=None):
     finally:conn.close()
 
 
+def capacity(health):
+    """Force d'une machine d'après ce qu'elle annonce : débit mesuré s'il existe, sinon mémoire de sa carte, puis mémoire vive. 0 : elle ne peut pas aider."""
+    if not health.get("online") or not health.get("connected") or health.get("busy") or not health.get("models"):return 0
+    speed=float((health.get("metrics") or {}).get("tokens_per_sec") or 0);hw=health.get("hardware") or {}
+    vram=max((float(g.get("vram") or 0) for g in [*(hw.get("gpu") or []),*(hw.get("gpu_other") or [])]),default=0)
+    return round(1+speed+vram*2+float(hw.get("ram") or 0)/8,1)
+
+
 class Cluster:
     def __init__(self,path):
         self.path=Path(path)/"nodes.json";self.lock=threading.Lock()
@@ -110,19 +118,25 @@ class Cluster:
             technical={k:n[k] for k in ("key","name","url")}
             try:
                 status=call(n,"/health")
-                return {**technical,"online":True,"connected":status.get("connected",False),"models":status.get("models",[]),
+                row={**technical,"online":True,"connected":status.get("connected",False),"models":status.get("models",[]),
                         "hardware":status.get("hardware",{}),"metrics":status.get("metrics",{}),"busy":status.get("busy",False)}
+                return {**row,"capacity":capacity(row)}
             except Exception as exc:return {**technical,"online":False,"error":str(exc)[:250]}
         nodes=self._snapshot()
         with ThreadPoolExecutor(max_workers=8) as pool:return list(pool.map(probe,nodes))
     def consult(self,question):
-        nodes=self._snapshot()
+        # v0.32.0 : seules les machines disponibles travaillent, et la plus rapide relit (le rôle le plus long).
+        state={h["key"]:h.get("capacity",0) for h in self.health()};known=self._snapshot()
+        nodes=sorted((n for n in known if state.get(n["key"])),key=lambda n:-state[n["key"]])
+        roles=("review","design","debug") if len(nodes)>1 else ROLES
         def ask(pair):
             i,n=pair
             try:
-                r=call(n,"/infer",{"role":ROLES[i%len(ROLES)],"question":question[:18000]})
+                r=call(n,"/infer",{"role":roles[i%len(roles)],"question":question[:18000]})
                 return {"name":n["name"],"model":str(r.get("model",""))[:100],"answer":str(r.get("answer",""))[:8000],
-                        "metrics":r.get("metrics",{}),"ok":True,"role":ROLES[i%len(ROLES)]}
-            except Exception as exc:return {"name":n["name"],"ok":False,"error":str(exc)[:250],"role":ROLES[i%len(ROLES)]}
+                        "metrics":r.get("metrics",{}),"ok":True,"role":roles[i%len(roles)]}
+            except Exception as exc:return {"name":n["name"],"ok":False,"error":str(exc)[:250],"role":roles[i%len(roles)]}
         # Chaque nœud exécute une inférence indépendante ; l'ordinateur maître synthétise.
-        with ThreadPoolExecutor(max_workers=8) as pool:return list(pool.map(ask,enumerate(nodes)))
+        absent=[{"name":n["name"],"ok":False,"error":"Machine éteinte, occupée ou sans IA.","role":""} for n in known if not state.get(n["key"])]
+        if not nodes:return absent
+        with ThreadPoolExecutor(max_workers=8) as pool:return list(pool.map(ask,enumerate(nodes)))+absent
