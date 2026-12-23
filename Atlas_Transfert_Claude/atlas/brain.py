@@ -201,6 +201,8 @@ class AtlasBrain(Engine):
                         if data.get("error"):raise OllamaError(data["error"])
                         total=data.get("total",0);progress=int(data.get("completed",0)*100/total) if total else 0
                         self.download={"active":True,"text":data.get("status","Téléchargement…"),"progress":min(100,max(0,progress))}
+                from .setup_auto import record_installed
+                record_installed(self.path,"modeles",item=b["ollama"])
             self.download={"active":True,"text":"Création de "+b["alias"]+" à partir des poids locaux…","progress":100}
             with request("/api/create",{"model":b["alias"],"from":b["ollama"],"system":IDENTITY,"stream":False},timeout=240) as r:
                 body=json.load(r)

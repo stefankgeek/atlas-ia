@@ -273,10 +273,12 @@ def pull_image(runtime):
     """Télécharge l'image Docker officielle d'un langage (seule étape avec réseau)."""
     runtime=runtime_for(runtime) if runtime not in RUNTIMES else runtime
     exe=local_docker();image=RUNTIMES[runtime]["image"]
+    try:capture([exe,"image","inspect","--format","{{.Id}}",image]);new=False
+    except SandboxError:new=True
     p=subprocess.run([exe,"pull",image],capture_output=True,text=True,errors="replace",timeout=1800,
                      creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
     if p.returncode:raise SandboxError("Téléchargement de "+image+" échoué : "+(p.stderr or p.stdout)[-400:])
-    return {"image":image,"ok":True}
+    return {"image":image,"ok":True,"new":new}
 
 
 def main():

@@ -395,6 +395,10 @@ class Handler(BaseHTTPRequestHandler):
                 self.json({"name":name,"data":base64.b64encode(raw).decode()})
             elif path == "/api/diagnostic":
                 self.json(self.state.setup.status())
+            elif path == "/api/mesdonnees":
+                from . import mesdonnees
+                places=mesdonnees.Places(data=self.state.path)
+                self.json({"exports":mesdonnees.find_exports(places),"result":mesdonnees.take_result(places)})
             elif path == "/api/diagnostic/plan":
                 self.json(self.state.setup.plan())
             elif path == "/api/manual":
@@ -561,7 +565,7 @@ class Handler(BaseHTTPRequestHandler):
                 try:raw=base64.b64decode(str(data.get("data","")),validate=True)
                 except ValueError:raise ValueError("Enregistrement mal transmis.")
                 ext="."+str(data.get("ext","webm")).lower().lstrip(".")[:5]
-                self.json(voice.transcribe(raw,ext,self.state.engine.hw.get("ram",0),data.get("language") or None))
+                self.json(voice.transcribe(raw,ext,self.state.engine.hw.get("ram",0),data.get("language") or None,data_dir=self.state.path))
             elif path.startswith("/api/speech/"):
                 sp=self.state.speech;act=path[len("/api/speech/"):]
                 if act=="say":self.send_data(200,sp.say(data.get("text",""),data.get("voice")),"audio/wav")
@@ -740,7 +744,12 @@ class Handler(BaseHTTPRequestHandler):
                 finally:self.state.run_lock.release()
             elif path == "/api/run/prepare":
                 from .sandbox import pull_image,SandboxError
-                try:self.json(pull_image(str(data.get("language",""))))
+                try:
+                    done=pull_image(str(data.get("language","")))
+                    if done.get("new"):
+                        from .setup_auto import record_installed
+                        record_installed(self.state.path,"images",item=done["image"])
+                    self.json(done)
                 except SandboxError as exc:self.json({"error":str(exc)},400)
             elif path == "/api/files/upload":
                 self.json(self.state.files.upload(str(data.get("name","")),str(data.get("data",""))))
@@ -753,6 +762,10 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(self.project_post(path[len("/api/projects/"):],data))
             elif path == "/api/learning/test":
                 self.json(self.state.learner.test(data))
+            elif path == "/api/mesdonnees/reprendre":
+                if data.get("confirm") is not True:raise ValueError("Confirme la reprise.")
+                from . import mesdonnees
+                self.json(mesdonnees.plan_restore(mesdonnees.Places(data=self.state.path),str(data.get("folder",""))))
             elif path == "/api/diagnostic/run":
                 self.state.setup.diagnose();self.json(self.state.setup.status())
             elif path == "/api/diagnostic/install-all":
@@ -1009,6 +1022,8 @@ def main():
         if args.no_browser:sys.exit(instance.ALREADY_RUNNING)   # Atlas-IA.exe propose alors de fermer l'autre
         if url:webbrowser.open(url)
         return
+    from . import mesdonnees
+    mesdonnees.resume(mesdonnees.Places(data=args.data_dir))   # « Reprendre mes données » : avant d'ouvrir la base
     state = State(args.data_dir, autostart_setup=True)
     server = AppServer(("127.0.0.1",args.port),Handler)
     server.state = state

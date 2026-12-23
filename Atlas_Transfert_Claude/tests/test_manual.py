@@ -32,7 +32,8 @@ class SheetTests(unittest.TestCase):
                 self.assertTrue(s["titre"] and s["texte"] and s["comment"] and s["exemple"] and s["questions"])
                 self.assertEqual([v for v in s["voir"] if v not in self.m.sheets], [])
                 self.assertIn(s["valeur"], LIVE | {""})
-                self.assertEqual(bool(s["image"]), bool(s["montre"]), "lance outils/captures_manuel.py")
+                # La fenêtre de désinstallation n'est pas dans la page : sa photo vient de outils/test_desinstallation.py (Windows).
+                self.assertEqual(bool(s["image"]), bool(s["montre"]) or s["id"] == "desinstaller", "lance outils/captures_manuel.py")
                 for name in re.findall(r"#([\w-]+)", s["montre"]):
                     self.assertIn(f'id="{name}"', HTML)
                 if " " in s["montre"]:             # élément ajouté après l'ouverture : il faut nommer sa fenêtre

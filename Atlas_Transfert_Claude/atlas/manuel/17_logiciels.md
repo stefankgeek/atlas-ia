@@ -177,7 +177,7 @@ questions: désinstaller docker ; désinstaller ollama ; supprimer un logiciel i
 mots: désinstaller retirer supprimer place disque
 voir: desinstaller logiciels-atlas
 Chaque logiciel se retire séparément, comme n'importe quel programme Windows. Atlas continue sans lui, avec moins de fonctions.
-Pourquoi: Tu restes maître de ton PC et de sa place libre.
+Pourquoi: Tu restes maître de ton PC et de sa place libre. Pour tout retirer d'un coup, désinstalle Atlas : sa fenêtre propose aussi ces logiciels.
 Comment: Ollama, Docker Desktop et Python : Paramètres de Windows, « Applications », « Applications installées », puis « Désinstaller ». | Une IA locale seule : « Catalogue IA locales », ou la commande « ollama rm » suivie de son nom. | WSL 2 : Paramètres, « Applications », « Fonctionnalités facultatives », « Plus de fonctionnalités Windows », puis décoche « Sous-système Windows pour Linux ». | PyTorch, Whisper et RapidOCR sont dans le dossier d'Atlas : ils partent avec lui.
 Exemple: Retirer Docker libère 2 à 4 Go. Atlas affiche alors « Docker absent » dans « Vérifier & réparer » : ce n'est pas une panne.
 Conseil: Après une désinstallation, « Tout installer » te propose de le remettre. Décoche-le si tu n'en veux plus.

@@ -78,7 +78,9 @@ begin
 end;
 
 var
-  KeepData: Boolean;
+  { Désinstallation : plan choisi dans la fenêtre d'Atlas, ou question simple si elle ne peut pas s'ouvrir. }
+  PlanFile, ResultFile, PythonCommand: String;
+  HasPlan, KeepData, KeepEnv, KeepBackups: Boolean;
 
 procedure CurStepChanged(CurStep: TSetupStep);
 var
@@ -96,8 +98,8 @@ begin
   end;
 end;
 
-{ Supprime le contenu d'un dossier. Si Keep est vrai, garde _backups et .env. }
-procedure CleanFolder(Dir: String; Keep: Boolean);
+{ Supprime le contenu d'un dossier, sauf _backups et .env s'ils sont gardés. }
+procedure CleanFolder(Dir: String; WithEnv, WithBackups: Boolean);
 var
   FindRec: TFindRec;
   Name: String;
@@ -107,7 +109,8 @@ begin
     repeat
       Name := FindRec.Name;
       if (Name <> '.') and (Name <> '..') and
-         not (Keep and ((CompareText(Name, '_backups') = 0) or (CompareText(Name, '.env') = 0))) then
+         not (WithBackups and (CompareText(Name, '_backups') = 0)) and
+         not (WithEnv and (CompareText(Name, '.env') = 0)) then
       begin
         if (FindRec.Attributes and FILE_ATTRIBUTE_DIRECTORY) <> 0 then
           DelTree(Dir + '\' + Name, True, True, True)
@@ -121,28 +124,98 @@ begin
   RemoveDir(Dir);
 end;
 
+{ Lance « python -m atlas.uninstall … » et attend la fin. Renvoie -1 si Python ne peut pas être lancé. }
+function RunAtlas(Params: String): Integer;
+var
+  Python, App: String;
+begin
+  App := ExpandConstant('{app}');
+  Python := App + '\.venv\Scripts\pythonw.exe';
+  if not FileExists(Python) then
+    Result := -1
+  else if not Exec(Python, '-B -m atlas.uninstall ' + Params, App, SW_SHOWNORMAL, ewWaitUntilTerminated, Result) then
+    Result := -1;
+  Log('atlas.uninstall ' + Params + ' : ' + IntToStr(Result));
+end;
+
+{ Avant tout : les choix. Rien n'est supprimé ici, et « Annuler » laisse Atlas en place.
+  /ATLASPLAN=fichier.json : plan préparé à l'avance, pour une désinstallation sans fenêtre (tests, administrateurs). }
+function InitializeUninstall: Boolean;
+var
+  Code: Integer;
+begin
+  Result := True;
+  KeepData := True;
+  ResultFile := ExpandConstant('{%TEMP}\atlas-desinstallation.ini');
+  DeleteFile(ResultFile);
+  PlanFile := ExpandConstant('{param:ATLASPLAN|}');
+  HasPlan := PlanFile <> '';
+  if HasPlan or UninstallSilent then
+    exit;
+  PlanFile := ExpandConstant('{%TEMP}\atlas-desinstallation.json');
+  DeleteFile(PlanFile);
+  Code := RunAtlas('choisir --plan "' + PlanFile + '"');
+  if Code = 2 then
+    Result := False
+  else if (Code = 0) and FileExists(PlanFile) then
+    HasPlan := True
+  else
+    KeepData := MsgBox('La fenêtre de désinstallation d''Atlas ne peut pas s''ouvrir. Garder tes données personnelles ?' + #13#10#13#10 +
+      'Discussions, mémoire, projets, apprentissage, réglages, sauvegardes et clés.' + #13#10 +
+      'Oui = les garder (conseillé, pour réinstaller plus tard).' + #13#10 +
+      'Non = tout supprimer définitivement.' + #13#10#13#10 +
+      'Ollama, Docker, WSL, Python et les modèles restent en place : retire-les dans les Paramètres de Windows.',
+      mbConfirmation, MB_YESNO or MB_DEFBUTTON1) = IDYES;
+end;
+
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+var
+  Params: String;
+  Code, Tries: Integer;
 begin
   if CurUninstallStep = usUninstall then
   begin
-    KeepData := True;
-    if not UninstallSilent then
-      KeepData := MsgBox('Garder tes données personnelles ?' + #13#10#13#10 +
-        'Mémoire, coffre, modèles entraînés, réglages, sauvegardes (_backups) et clés (.env).' + #13#10 +
-        'Oui = les garder (conseillé, pour réinstaller plus tard).' + #13#10 +
-        'Non = tout supprimer définitivement.' + #13#10#13#10 +
-        'Les modèles Ollama ne sont jamais supprimés.',
-        mbConfirmation, MB_YESNO or MB_DEFBUTTON1) = IDYES;
+    KeepEnv := KeepData;
+    KeepBackups := KeepData;
+    if HasPlan then
+    begin
+      Params := 'executer --plan "' + PlanFile + '" --resultat "' + ResultFile + '"';
+      if UninstallSilent then
+        Params := Params + ' --silencieux';
+      if (RunAtlas(Params) <> 0) or not FileExists(ResultFile) then
+      begin
+        Log('Plan refusé ou interrompu : Atlas reste installé.');
+        Abort;
+      end;
+      KeepEnv := GetIniString('atlas', 'env', '1', ResultFile) = '1';
+      KeepBackups := GetIniString('atlas', 'sauvegardes', '1', ResultFile) = '1';
+      PythonCommand := GetIniString('atlas', 'python', '', ResultFile);
+    end;
   end;
   if CurUninstallStep = usPostUninstall then
   begin
     { Environnements Python, fichiers ajoutés par les mises à jour, caches. }
-    CleanFolder(ExpandConstant('{app}'), KeepData);
-    if not KeepData then
+    CleanFolder(ExpandConstant('{app}'), KeepEnv, KeepBackups);
+    if not HasPlan and not KeepData then
     begin
       DelTree(ExpandConstant('{localappdata}\Atlas IA Local'), True, True, True);
       DelTree(ExpandConstant('{localappdata}\Atlas IA Worker'), True, True, True);
       DelTree(ExpandConstant('{%USERPROFILE}\.atlas-mobile'), True, True, True);
+      DelTree(ExpandConstant('{localappdata}\fr.atlas.ia.local'), True, True, True);
     end;
+    { En dernier : Python faisait tourner tout ce qui précède. }
+    if PythonCommand <> '' then
+      for Tries := 1 to 20 do
+      begin
+        Exec(ExpandConstant('{cmd}'), '/c "' + PythonCommand + '"', '', SW_HIDE, ewWaitUntilTerminated, Code);
+        Log('Désinstallation de Python : code ' + IntToStr(Code));
+        { 1618 : Windows termine déjà une autre installation. Attendre, puis réessayer (5 minutes au plus). }
+        if Code <> 1618 then
+          break;
+        Sleep(15000);
+      end;
+    DeleteFile(ResultFile);
+    if not UninstallSilent then
+      DeleteFile(PlanFile);
   end;
 end;

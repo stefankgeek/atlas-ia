@@ -458,3 +458,9 @@ v0.22.0-exp (activité en direct), 22/12/2026 :
 v0.22.1-exp (mises à jour sans clé GitHub), 23/12/2026 :
 - tests/test_updater.py : jeton refusé (401, 403, 404) puis réussite sans jeton ; dépôt absent signalé.
 - NON vérifié : la mise à jour et le nouveau Setup sur le PC Windows de l'auteur.
+
+v0.23.0-exp (désinstallation complète et reprise des données), 22/12/2026
+ - tests/test_uninstall.py : garder, exporter ou supprimer type par type, export vérifié avant tout retrait, export abîmé refusé, reprise sans rien écraser, liens et dossiers de travail personnels jamais touchés, logiciels et modèles qui ne viennent pas d'Atlas jamais cochés.
+ - Fenêtre de désinstallation : trois écrans affichés et relus sous Linux, puis photographiés sous Windows.
+ - .github/workflows/desinstallation.yml : essai réel sous Windows, réussi le 23/12/2026 : plan refusé, export, réinstallation, reprise, modèle étranger protégé, puis Atlas, données, Ollama 0.40.25 et Python retirés.
+ - NON vérifié : retrait réel de Docker Desktop (simulé seulement, absent des Windows de GitHub) et de WSL 2 (demandé dans l'essai, résultat non contrôlé), et désinstallation sur le PC Windows de l'auteur.

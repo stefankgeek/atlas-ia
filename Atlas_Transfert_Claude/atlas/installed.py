@@ -11,6 +11,7 @@ from .gpu import placement
 from .model_catalog import disk_free, local_rows, ollama_folder
 from .ollama import OllamaError, request
 from .resources import CATALOG
+from .setup_auto import forget_installed
 from .brain_config import BRAINS
 from .uncensored import MODELS as UNCENSORED, is_uncensored
 
@@ -127,6 +128,7 @@ class Installed:
             except OllamaError as exc:
                 raise OllamaError((f"{', '.join(done)} : supprimé. " if done else "") + f"{n} n'a pas pu être supprimé. {exc}") from exc
             done.append(n)
+            forget_installed(self.state.path, "modeles", n)
             self.details = {k: v for k, v in self.details.items() if k[0] != n}
             self.engine.arch_cache.pop(n, None)
             self.engine.__dict__.get("_caps", {}).pop(n, None)

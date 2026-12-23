@@ -521,6 +521,7 @@ class Engine:
 
     def _pull(self, name):
         try:
+            before = {m["name"] for m in self.model_items()}
             with request("/api/pull", {"model": name, "stream": True}, timeout=180) as r:
                 for line in r:
                     data = json.loads(line)
@@ -530,6 +531,9 @@ class Engine:
                     progress = int(data.get("completed", 0) * 100 / total) if total else 0
                     self.download = {"active": True, "text": data.get("status", "Téléchargement…"),
                                      "progress": min(100, max(0, progress))}
+            if name not in before:
+                from .setup_auto import record_installed
+                record_installed(self.path, "modeles", item=name)      # la désinstallation saura qu'il vient d'Atlas
             self.download = {"active": False, "text": f"{name} disponible.", "progress": 100}
         except Exception as exc:
             self.download = {"active": False, "text": f"Échec : {exc}", "progress": 0}
