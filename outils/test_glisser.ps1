@@ -10,6 +10,9 @@ $env:ATLAS_UPDATE_AUTO = "0"
 $joined = "$work\Atlas IA Local\fichiers"
 New-Item -ItemType Directory -Force $work, "$work\Atlas IA Local", "$PSScriptRoot/../dist" | Out-Null
 
+# La fenêtre d'activité s'ouvrirait par-dessus Atlas et recevrait les fichiers à sa place.
+[IO.File]::WriteAllText("$work\Atlas IA Local\activite.json", '{"at_start": false}')
+
 Add-Type -ReferencedAssemblies System.Windows.Forms, System.Drawing -TypeDefinition @"
 using System;
 using System.Collections.Specialized;
@@ -112,5 +115,6 @@ try {
   Get-Process "Atlas-IA" -ErrorAction SilentlyContinue | Stop-Process -Force
   Start-Sleep 2
   Remove-Item -Recurse -Force "$app\.venv" -ErrorAction SilentlyContinue
+  Remove-Item -Recurse -Force "$app\.venv_neural" -ErrorAction SilentlyContinue
   Remove-Item -Force $log -ErrorAction SilentlyContinue
 }
