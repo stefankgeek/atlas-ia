@@ -134,6 +134,33 @@ Comment: Ouvre « Mes IA installées ». | Appuie sur « Par défaut » à côt�
 Exemple: Le menu « Modèle » du chat affiche alors « Par défaut (qwen3:8b) ».
 Conseil: Une IA sans refus ne peut pas être choisie par défaut : elle sert aux niveaux « Non censuré » et « Extrême ».
 
+## qui-fait-quoi | Qui fait quoi : l'IA choisie selon ta demande
+ouvre: router-open
+fenetre: router-dialog
+reglages: router-enabled router-text
+montre: #router-dialog .panel
+questions: atlas choisit quelle ia ; changer d'ia selon la question ; quelle ia répond au code ; choix automatique de l'ia
+mots: routeur choisir automatique sujet spécialiste orchestrateur programmation traduction maths
+voir: ia-par-sujet travail-a-plusieurs modele-chat ia-par-defaut
+Quand le menu « Modèle » est sur « Automatique », Atlas reconnaît le sujet de ta demande et prend l'IA installée la mieux placée.
+Pourquoi: Une IA de code écrit mieux un programme, une grande IA générale explique mieux.
+Comment: Ouvre « Mes IA », puis « Qui fait quoi ». | Écris une demande d'essai et appuie sur « Voir qui répondrait » : aucune IA ne tourne. | Décoche la case pour garder toujours la même IA.
+Exemple: « Écris une fonction Python » : l'IA de code répond. « Et en plus rapide ? » : la même IA continue.
+Conseil: Sous la réponse, Atlas écrit le sujet reconnu et l'IA choisie. Il se fie à des mots-clés et peut se tromper : choisis alors l'IA toi-même dans le chat.
+
+## ia-par-sujet | Donner une IA à un sujet
+ouvre: router-open
+fenetre: router-dialog
+montre: #router-domains
+questions: choisir une ia pour la programmation ; une ia différente par sujet ; quelle ia pour l'électronique ; ia pour les images
+mots: sujet domaine arduino pcb électronique traduction maths sciences code images attribuer
+voir: qui-fait-quoi comparer-ia images-vision
+Chaque sujet peut avoir son IA : programmation, Arduino, électronique, traduction, maths, images et d'autres.
+Pourquoi: L'estimation d'Atlas vient de la taille et de la spécialité de l'IA. Toi, tu as vu ses réponses.
+Comment: Ouvre « Qui fait quoi ». | Choisis une IA à côté d'un sujet. | « Atlas choisit » lui rend la main.
+Exemple: Tu trouves Gemma meilleure en anglais : donne-lui « Traduction ».
+Conseil: Ton choix passe avant ton IA par défaut, qui passe avant l'estimation d'Atlas.
+
 ## comparer-ia | Comparer deux IA
 ouvre: installed-open
 fenetre: installed-dialog

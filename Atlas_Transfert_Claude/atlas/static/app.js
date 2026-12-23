@@ -336,6 +336,14 @@ function onlineBadge(o){
   const b=el("span","online-badge",o.local?"Secours local":"En ligne · "+o.provider);
   b.title=(o.local?"Réponse de ton modèle local, à la place d'une IA en ligne.":"Réponse gratuite d'une IA en ligne, via "+o.provider+".")+(o.skipped?.length?"\nNon disponibles :\n"+o.skipped.join("\n"):"");return b;
 }
+/** Détail du « Travail à plusieurs » : qui a fait quoi, et la première réponse si elle a été corrigée. */
+function teamBox(t){
+  const d=el("details","team-box");d.append(el("summary","",t.corrected?"Travail à plusieurs : réponse corrigée après relecture":t.steps.some(s=>s.role==="Relecture"&&s.ok)?"Travail à plusieurs : la relecture n'a signalé aucune erreur":"Travail à plusieurs : voir le détail"));
+  if(t.alone)d.append(el("p","hint","La même IA a relu son propre travail. Installe une seconde IA pour une vraie relecture."));
+  for(const s of t.steps){const b=el("div","team-step");b.append(el("strong","",s.role+" · "+s.model+(s.ok===true?" · réussi":s.ok===false?" · à corriger":"")+(s.seconds?" · "+s.seconds.toLocaleString("fr-FR")+" s":"")),el("pre","",s.text||"Aucun texte."));d.append(b)}
+  if(t.first){const b=el("details");b.append(el("summary","","Première réponse, avant correction"),el("pre","",t.first));d.append(b)}
+  return d;
+}
 function renderMessage(msg){
   const row=el("article","message "+msg.role);const body=el("div","message-inner");if(msg.id)row.dataset.id=msg.id;
   if(msg.role==="assistant"){
@@ -365,6 +373,8 @@ function renderMessage(msg){
       }
       body.append(box);
     }
+    if(meta.routing&&meta.routing.domain!=="general")body.append(el("p","meta","Sujet reconnu : "+meta.routing.label+" · IA : "+meta.routing.why));
+    if(meta.team)body.append(teamBox(meta.team));
     if(meta.metrics?.tokens_per_sec!=null)body.append(el("p","meta","Performance : "+meta.metrics.tokens_per_sec+" tokens/s · "+meta.metrics.total_sec+" s"));
     if(meta.experts?.length)body.append(el("p","meta","Experts réseau : "+meta.experts.map(x=>x.name+" ("+(x.ok?x.model:"indisponible")+")").join(" · ")));
     if(meta.query)body.append(el("p","meta","Requête envoyée : "+meta.query));
@@ -539,7 +549,7 @@ async function sendMessage(message,joined){
     state.messages.push({role:"user",content:message+(names.length?"\n\n📎 "+names.join(", "):""),metadata:{files:joined}});
     showNotice("");busy(true);
     try{
-      const data=await api("/api/chat",{chat:id,message,files,online_files:online&&files.length>0,level:uncensored.level,model:$("model").value,persona:$("persona").value,agent:$("chat-agent").value,skills_mode:$("use-skills").checked?"auto":"off",web_mode:$("web-mode").value,use_memory:$("use-memory").checked,think:$("use-think").checked,connectors:$("use-connectors").checked,experts:$("use-experts").checked,num_ctx:Number($("num-ctx").value),num_predict:Number($("num-predict").value)});
+      const data=await api("/api/chat",{chat:id,message,files,online_files:online&&files.length>0,level:uncensored.level,model:$("model").value,persona:$("persona").value,agent:$("chat-agent").value,skills_mode:$("use-skills").checked?"auto":"off",web_mode:$("web-mode").value,use_memory:$("use-memory").checked,think:$("use-think").checked,connectors:$("use-connectors").checked,experts:$("use-experts").checked,team:$("use-team").checked,num_ctx:Number($("num-ctx").value),num_predict:Number($("num-predict").value)});
       state.messages.push({role:"assistant",content:data.answer,metadata:data.metadata});sent=true;
       try{if(state.chat===id)state.messages=await api("/api/messages?id="+id)}catch{}   // identifiants pour Modifier / Régénérer
       {const last=state.messages[state.messages.length-1];const a=last&&last.role==="assistant"?latestArtifactOf(last):null;if(a)setTimeout(()=>openArtifact(a),0)
@@ -885,6 +895,8 @@ async function onlineSave(path,data){
 }
 // v0.12.0 : bulles « i ». Le texte s'ouvre sous l'élément, au clic, à la souris comme au doigt.
 const INFOS={
+  routeur:"Atlas reconnaît le sujet de ta demande avec des mots-clés, puis choisit l'IA installée la mieux placée. Rien n'est envoyé sur Internet. Cela ne sert que si le menu « Modèle » du chat est sur « Automatique ». Changer d'IA prend quelques secondes, le temps de la charger.",
+  sujets:"Laisse « Atlas choisit », ou donne toi-même une IA à un sujet. L'estimation d'Atlas vient de la taille et de la spécialité de l'IA, pas d'un examen : « Comparer deux IA », dans « Mes IA installées », te donne une vraie réponse. Les IA sans refus ne sont jamais proposées ici.",
   theme:"Choisis si Atlas s'affiche sur fond clair ou sombre. « Comme Windows » suit le réglage de ton PC, même s'il change le soir.",
   modeexpert:"Atlas range ses outils avancés pour garder un écran simple. Coche cette case pour les voir tout le temps. Décochée, ils restent à un clic : « Plus d'outils » dans le menu, « Plus d'options » sous la zone de texte et « Réglages avancés » dans les fenêtres. Aucune fonction n'est retirée.",
   comparer:"Atlas pose la même question à deux IA installées, l'une après l'autre, et affiche les deux réponses avec leur vitesse. La seconde attend que la première soit sortie de la mémoire. Rien n'est ajouté à tes conversations.",
@@ -3387,4 +3399,27 @@ function moreOptions(open){$("rare-options").classList.toggle("open",open);$("mo
     }catch(e){popError(e)}
     b.disabled=false;refreshStatus();
   };
+})();
+
+// v0.31.0 : « Qui fait quoi ».
+(()=>{
+  function draw(d){
+    $("router-enabled").checked=d.enabled;
+    const own=state.status?.default_model;
+    $("router-note").textContent=own?"Ton IA par défaut, "+own+", répond à tous les sujets auxquels tu n'as pas donné d'IA.":"";
+    $("router-domains").replaceChildren(...d.domains.map(r=>{
+      const l=el("label","router-row"),s=el("select");
+      s.append(new Option("Atlas choisit"+(r.auto&&!own&&d.enabled?" : "+r.auto:""),""),...r.models.map(m=>new Option(m,m)));
+      s.value=r.choice;s.disabled=!d.enabled&&r.id!=="images"||!r.models.length;s.title="IA qui répond aux demandes « "+r.label+" »";
+      s.onchange=()=>send({domain:r.id,model:s.value});l.append(el("span","",r.label),s);return l;
+    }));
+  }
+  async function send(change){try{draw(await api("/api/router",change))}catch(e){dialogError(e);load()}}
+  async function load(){try{draw(await api("/api/router"))}catch(e){$("router-note").textContent=e.message}}
+  $("router-open").onclick=()=>{$("router-dialog").showModal();$("router-result").textContent="";load()};
+  $("router-enabled").onchange=e=>send({enabled:e.target.checked});
+  $("router-form").addEventListener("submit",async e=>{
+    e.preventDefault();const out=$("router-result");
+    try{const r=await api("/api/router/try",{text:$("router-text").value});out.textContent="Sujet : "+r.label+". "+r.model+" répondrait ("+r.why+")."}catch(x){out.textContent=x.message}
+  });
 })();

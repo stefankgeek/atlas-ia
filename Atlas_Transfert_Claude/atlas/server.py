@@ -40,6 +40,7 @@ from .files import Files, card
 from .projects import Projects
 from .online import Online, is_online, local_only
 from .installed import Installed
+from .routeur import Router, detect
 from .uncensored import LEVELS, ask_first, choose, is_uncensored
 from . import vision
 from .lessons import Lessons
@@ -133,6 +134,7 @@ class State:
         self.setup.on_log=on_setup
         from .guide import Guide
         self.setup.catalog=self.catalog   # « Tout installer » choisit la même IA que le guide
+        self.router=Router(path,self.engine);self.studio.router=self.router   # v0.31.0 : IA choisie selon la demande
         self.installed=Installed(self)   # v0.22.0 : « Mes IA installées »
         self.guide=Guide(path,self)   # v0.18.0 : « Premiers pas »
 
@@ -425,6 +427,8 @@ class Handler(BaseHTTPRequestHandler):
                 from . import mesdonnees
                 places=mesdonnees.Places(data=self.state.path)
                 self.json({"exports":mesdonnees.find_exports(places),"result":mesdonnees.take_result(places)})
+            elif path == "/api/router":
+                self.json(self.state.router.view())
             elif path == "/api/interface":
                 from . import interface
                 self.json(interface.load(self.state.path))
@@ -525,7 +529,7 @@ class Handler(BaseHTTPRequestHandler):
                 eng=self.state.engine
                 busy=self.state.chat_lock.locked()
                 ap=self.state.approval
-                self.json({"text":getattr(eng,"partial","") if busy else "","thinking":getattr(eng,"partial_thinking","") if busy else "","progress":self.state.progress,
+                self.json({"text":getattr(eng,"partial","") if busy and not getattr(eng,"partial_hidden",False) else "","thinking":getattr(eng,"partial_thinking","") if busy else "","progress":self.state.progress,
                            "approval":{k:ap[k] for k in ("id","label","tool","arguments")} if ap else None})
             elif path == "/api/connectors":
                 self.json(self.state.connectors.status())
@@ -679,6 +683,11 @@ class Handler(BaseHTTPRequestHandler):
                 elif data.get("action")=="remove":hub.remove_source(str(data.get("id","")))
                 else:hub.show_source(str(data.get("id","")),data.get("on") is True)
                 self.json({"sources":hub.sources()})
+            elif path == "/api/router":
+                self.json(self.state.router.configure(data))
+            elif path == "/api/router/try":
+                r=self.state.router.route(str(data.get("text",""))[:5000])
+                self.json({**r,"model":self.state.engine.resolve(r["model"])[0]})
             elif path == "/api/interface":
                 from . import interface
                 self.json(interface.save(self.state.path,{k:data[k] for k in ("theme","expert") if k in data}))
@@ -1000,8 +1009,13 @@ class Handler(BaseHTTPRequestHandler):
                         # Projet : instructions + mémoire dans le système, connaissances pertinentes comme données.
                         block,knowledge,_=self.state.projects.context(pid,user)
                         files=files+knowledge
-                    vision_note="";offer=None
+                    vision_note="";offer=None;routing=None;team=None
                     if not user.strip().startswith("="):
+                        if model in ("","auto") and not online and evo.mode!="strict":
+                            # v0.31.0 : une question courte garde le sujet, donc l'IA, de la réponse précédente.
+                            last=next((x["metadata"].get("routing") for x in reversed(m.messages(cid)) if x["role"]=="assistant" and x.get("metadata")),None)
+                            routing=self.state.router.route(user,bool(attached) and not images,last)
+                            model=routing["model"]
                         model,num_ctx,num_predict,profile=self.state.engine.resolve(model,num_ctx,num_predict)
                         eng=self.state.engine
                         if images and online:
@@ -1010,7 +1024,7 @@ class Handler(BaseHTTPRequestHandler):
                         elif images and hasattr(eng,"capabilities") and "vision" not in eng.capabilities(model):
                             seeing=eng.vision_models()
                             if seeing:
-                                eyes=self.state.vision_model(seeing)
+                                eyes=self.state.router.eyes(seeing) or self.state.vision_model(seeing)
                                 vision_note=f"{model} ne voit pas les images : réponse donnée par {eyes}, un modèle qui voit. Ton modèle habituel reprend au message suivant."+(" Il garde ses refus habituels." if is_uncensored(model) else "")
                                 model,num_ctx,num_predict,profile=eng.resolve(eyes,num_ctx,num_predict)
                             else:
@@ -1024,6 +1038,11 @@ class Handler(BaseHTTPRequestHandler):
                                     self.json({"answer":answer,"metadata":meta});return
                                 files=[{**f,"text":vision.NOT_SHOWN+f["text"]} if f.get("kind")=="Image" else f for f in files]
                                 vision_note="Aucun modèle installé ne voit les images : Atlas n'a utilisé que leur description et le texte lu dedans."
+                        if data.get("team") is True and not online and not images and not is_uncensored(model):
+                            from .collaboration import Team
+                            from .sandbox import run_snippet
+                            team=Team(self.state.engine,self.state.router,progress=self.progress,
+                                run=lambda lang,code:run_snippet(lang,code,hw=self.state.engine.refresh_hardware(),timeout=30,cancel=ev))
                         if data.get("experts") is True and not online:
                             self.state.progress="Experts réseau : demandes parallèles…"
                             advice=self.state.cluster.consult(user)
@@ -1052,6 +1071,11 @@ class Handler(BaseHTTPRequestHandler):
                         self.state.progress="Démarrage des connecteurs…"
                         tools=self.state.connectors.tool_specs(tool_errors) or None
                         if is_uncensored(model):tools=ask_first(tools)
+                    if team:
+                        domain=(routing or {}).get("domain") or detect(user,bool(attached))   # l'IA choisie à la main répond, les autres l'aident
+                        prepared=team.plan(user,self.state.router.route("",domain="raisonnement")["model"])
+                        if ev is not None and ev.is_set():raise ValueError("Demande arrêtée.")
+                        if prepared:skills_context=(skills_context+"\n\n" if skills_context else "")+prepared
                     with (self.state.online.allow("chat") if online else nullcontext()) as scope:
                       answer, meta = reply(self.state.engine,m,cid,user,model,
                         web_mode=data.get("web_mode","off"), persona=data.get("persona","general"),
@@ -1060,6 +1084,14 @@ class Handler(BaseHTTPRequestHandler):
                         skills_context=skills_context,skills_used=skills_used,files=files,think=data.get("think") is True,images=images,
                         tools=tools,call_tool=lambda info,args:self.state.connectors.call(info["server"],info["tool"],args),
                         approve=self.state.ask_approval,level=level if is_uncensored(model) else "normal")
+                    if routing:meta["routing"]={k:routing[k] for k in ("domain","label","why")}
+                    if team and not meta.get("metrics",{}).get("cancelled"):
+                        facts="\n\n".join([str(f.get("text",""))[:2500] for f in files]+[s["excerpt"][:1200] for s in meta["sources"]])
+                        answer=team.finish(user,answer,model,domain,facts)
+                        meta["team"]=team.report(domain,model)
+                        meta["warnings"].extend(team.notes)
+                    if data.get("team") is True and not team and not user.strip().startswith("="):
+                        meta["warnings"].append("« Travail à plusieurs » ne sert pas ici : il ne marche ni avec une image, ni avec une IA en ligne ou sans refus.")
                     if any(f.get("kind")=="Image" for f in attached) and not user.strip().startswith("="):meta["image"]=True
                     if online:
                         used=scope["used"][-1]   # le routeur a pu changer d'IA, ou finir sur le modèle local

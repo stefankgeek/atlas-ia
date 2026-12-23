@@ -127,6 +127,17 @@ Pourquoi: Plusieurs modèles donnent plusieurs avis. Cela ne réunit pas leur m�
 Comment: Sous la zone de texte, appuie sur « Plus d'options ». | Inscris d'abord une machine dans « Réseau de calcul ». | Coche « Experts réseau » pour les demandes que tu acceptes de partager.
 Exemple: Un PC propose une solution, un autre la relit.
 
+## travail-a-plusieurs | Le travail à plusieurs
+reglages: use-team
+questions: faire travailler plusieurs ia ensemble ; vérifier une réponse ; faire relire par une autre ia ; travail à plusieurs
+mots: équipe ensemble collaboration relecture vérifier corriger plusieurs ia
+voir: qui-fait-quoi experts-reseau modele-atlas
+Tes IA se partagent une demande : une prépare, une répond, une autre relit, puis la réponse est corrigée si besoin.
+Pourquoi: Une seconde IA voit des erreurs que la première laisse passer.
+Comment: Sous la zone de texte, appuie sur « Plus d'options ». | Coche « Travail à plusieurs ». | Sous la réponse, ouvre « Travail à plusieurs » pour voir qui a fait quoi et la première réponse.
+Exemple: Pour un petit programme Python complet, Atlas l'exécute aussi dans Docker, sans réseau ni accès à tes fichiers, et fait corriger ce qui échoue.
+Conseil: Compte deux à quatre fois plus de temps. Une relecture n'est pas une preuve. Avec une seule IA installée, elle relit son propre travail : c'est moins utile. Ce n'est pas un modèle MoE : là, les experts sont à l'intérieur d'une seule IA.
+
 ## joindre-fichier | Joindre un fichier ou une image
 reglages: attach-files
 montre: .attach-button

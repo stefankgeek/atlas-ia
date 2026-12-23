@@ -542,6 +542,16 @@ class Engine(Installer):
         self.child = None
         self.start()
 
+    def loaded_names(self):
+        """IA en mémoire en ce moment, tous moteurs confondus."""
+        names = []
+        try:
+            with request("/api/ps", timeout=3) as r:
+                names = [m.get("name", "") for m in json.load(r).get("models", [])]
+        except (OllamaError, OSError, ValueError):
+            pass
+        return names + ([self.llama.name] if self.llama and self.llama.alive() and self.llama.name else [])
+
     def warm(self, name):
         """Charge une IA en mémoire sans lui poser de question : la première réponse sera plus rapide."""
         with self.generation_lock:
