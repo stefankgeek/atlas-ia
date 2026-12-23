@@ -18,7 +18,7 @@ WIDTH = 1400                # largeur maximale d'une image enregistrée
 
 HW = {"ram": 31.9, "ram_free": 22.4, "cores": 16, "cpu": "AMD Ryzen 7", "system": "Windows", "recommended": "qwen3:8b", "gpu_other": [],
       "gpu": [{"index": 0, "name": "NVIDIA GeForce RTX 4060", "vram": 8.0, "free": 7.1}]}
-MODELS = [{"name": "qwen3:8b", "size": 5.2e9}, {"name": "qwen2.5-coder:7b", "size": 4.7e9}, {"name": "qwen2.5vl:3b", "size": 3.2e9}]
+MODELS = [{"name": "qwen3:8b", "size": 5.2e9}, {"name": "qwen2.5-coder:7b", "size": 4.7e9}, {"name": "qwen3-vl:4b-instruct", "size": 3.3e9}]
 LOAD = {"cpu": {"percent": 23, "threads": 16}, "ram": {"percent": 41, "used": 13.1, "total": 31.9},
         "gpus": [{"name": "NVIDIA GeForce RTX 4060", "percent": 64, "vram_used": 6.2, "vram_total": 8.0, "vram_percent": 78}]}
 CARD = {"key": "cuda0", "description": "NVIDIA GeForce RTX 4060", "library": "CUDA", "filter_id": "0", "total": "8.0 GiB"}
@@ -33,7 +33,8 @@ def check(cid, label, status, detail, repair=None):
 CHECKS = [
     check("libs", "Modules Python (web, PDF, Word, Excel, PowerPoint, images)", "ok", "Tous présents."),
     check("ollama", "Moteur Ollama", "ok", "Démarré."),
-    check("model", "IA locale", "ok", "Installées : qwen3:8b, qwen2.5-coder:7b, qwen2.5vl:3b"),
+    check("model", "IA locale", "ok", "Installées : qwen3:8b, qwen2.5-coder:7b"),
+    check("vision", "IA de vision (regarder les images)", "ok", "Installée : qwen3-vl:4b-instruct"),
     check("docker", "Bac à sable Docker (exécuter et tester du code)", "attention", "Docker est absent. Réparer installe Docker Desktop.", "docker"),
     check("voice", "Dictée vocale locale (Whisper)", "info", "Optionnel. Réparer installe faster-whisper (environ 100 Mo).", "voice"),
 ]

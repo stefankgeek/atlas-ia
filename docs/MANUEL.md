@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 152 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 62 mots.
+Les 153 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 62 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -26,7 +26,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 - **[Plusieurs machines](#theme-14_reseau)** : [Relier un autre PC](#inscrire-machine), [Les ports utilisés par Atlas](#ports-reseau), [Limiter les ressources de ce PC](#cluster-ressources), [Brancher un autre moteur local](#moteur-externe), [Entraîner sur plusieurs PC](#cluster-entrainement), [Répartir un seul modèle sur plusieurs PC](#modele-reparti), [Configurer un rig : nom, adresse et cartes](#rig-reseau), [Budgets de mémoire du rig](#rig-memoire), [Atlas sur un téléphone Android](#android)
 - **[Connecteurs, disques et NAS](#theme-15_outils)** : [Ajouter un connecteur](#connecteurs-ajouter), [Autoriser ou bloquer un outil](#connecteurs-regles), [Utiliser un disque externe ou un NAS](#bibliotheque-externe), [Taille et rythme de l'archive](#bibliotheque-limites)
 - **[Dépannage](#theme-16_depannage)** : [« Aucun modèle » ou Atlas ne répond pas](#aucun-modele), [Atlas est lent](#atlas-lent), [Mémoire insuffisante](#memoire-insuffisante), [« Port 11435 occupé »](#port-occupe), [Un téléchargement échoue](#telechargement-bloque), [Une mise à jour a été annulée](#maj-annulee), [Le micro ne marche pas](#micro-refuse), [Un autre PC refuse la connexion](#noeud-refuse), [Lire le journal de réparation](#journal)
-- **[Logiciels installés avec Atlas](#theme-17_logiciels)** : [La liste des logiciels installés avec Atlas](#logiciels-atlas), [Python et ses modules](#logiciel-python), [Ollama, le moteur des IA locales](#logiciel-ollama), [Ton IA locale (le modèle)](#logiciel-modele), [PyTorch, le moteur d'entraînement](#logiciel-pytorch), [WSL 2, le Linux intégré à Windows](#wsl), [Docker Desktop : l'installation pas à pas](#docker-desktop), [Le contrat et la licence de Docker](#docker-contrat), [Les images Docker d'Atlas](#docker-images), [Docker ne démarre pas : les pannes courantes](#docker-pannes), [Activer la virtualisation dans le BIOS](#virtualisation), [Redémarrer pendant l'installation](#redemarrage-installation), [Whisper, la dictée vocale](#logiciel-whisper), [RapidOCR, la lecture du texte des images](#logiciel-ocr), [Retirer un logiciel installé par Atlas](#desinstaller-logiciels)
+- **[Logiciels installés avec Atlas](#theme-17_logiciels)** : [La liste des logiciels installés avec Atlas](#logiciels-atlas), [Python et ses modules](#logiciel-python), [Ollama, le moteur des IA locales](#logiciel-ollama), [Ton IA locale (le modèle)](#logiciel-modele), [L'IA de vision, pour regarder les images](#logiciel-vision), [PyTorch, le moteur d'entraînement](#logiciel-pytorch), [WSL 2, le Linux intégré à Windows](#wsl), [Docker Desktop : l'installation pas à pas](#docker-desktop), [Le contrat et la licence de Docker](#docker-contrat), [Les images Docker d'Atlas](#docker-images), [Docker ne démarre pas : les pannes courantes](#docker-pannes), [Activer la virtualisation dans le BIOS](#virtualisation), [Redémarrer pendant l'installation](#redemarrage-installation), [Whisper, la dictée vocale](#logiciel-whisper), [RapidOCR, la lecture du texte des images](#logiciel-ocr), [Retirer un logiciel installé par Atlas](#desinstaller-logiciels)
 - **[Lexique](#lexique)**
 
 <a name="theme-01_demarrer"></a>
@@ -54,7 +54,7 @@ Voir aussi : [Tout installer en une fois](#tout-installer) · [Choisir et instal
 <a name="tout-installer"></a>
 ### Tout installer en une fois
 
-Un seul bouton prépare ton PC : moteur Ollama, IA conseillée, moteur d'entraînement, veille web, WSL 2, Docker et ses images. Tout se télécharge et s'installe à la suite, sans autre clic.
+Un seul bouton prépare ton PC : moteur Ollama, IA conseillée, IA de vision, moteur d'entraînement, veille web, WSL 2, Docker et ses images. Tout se télécharge et s'installe à la suite, sans autre clic.
 
 **Pourquoi ?** Tu évites d'installer chaque outil à la main. Atlas affiche la taille de chaque téléchargement avant de commencer, et un « i » à chaque ligne explique le logiciel.
 
@@ -605,21 +605,23 @@ Voir aussi : [Faire lire une image à Atlas](#images-vision) · [Mes fichiers](#
 <a name="images-vision"></a>
 ### Faire lire une image à Atlas
 
-Pour comprendre une image, il faut un modèle « Vision ». Atlas le prend tout seul quand tu joins une image.
+Pour regarder une image, Atlas prend tout seul un modèle « Vision » installé sur ton PC, puis revient à ton modèle habituel.
+
+**Pourquoi ?** Une IA de texte ne voit rien. Le modèle de vision travaille sur ton PC : l'image ne part pas sur Internet.
 
 **Comment faire**
 
-- Ouvre « Catalogue IA locales ».
-- Installe un modèle marqué « Vision ».
-- Joins ton image dans le chat et pose ta question.
+- Glisse ton image dans le chat et pose ta question : si le modèle est installé, Atlas la regarde directement.
+- S'il manque, Atlas propose celui qui convient à ton PC : appuie sur « Installer ». « Tout installer » l'ajoute aussi.
+- À la fin du téléchargement, appuie sur « Regarder l'image » : il reprend ta question avec la même image.
 
-**Exemple** : qwen2.5vl:3b (3,2 Go) convient à un PC modeste, qwen2.5vl:7b (6 Go) voit mieux.
+**Exemple** : Joins la photo d'une étiquette et demande « Quel est le prix ? ».
 
-**Conseil** : Pour lire seulement du texte, installe l'OCR dans « Vérifier & réparer ».
+**Conseil** : Joins de nouveau l'image si tu poses une autre question dessus. Pour choisir toi-même, « Catalogue IA locales » montre les modèles marqués « Vision ».
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/images-vision.webp" alt="Capture : Faire lire une image à Atlas" width="620">
 
-Voir aussi : [Joindre un fichier ou une image](#joindre-fichier) · [Choisir et installer une IA locale](#catalogue)
+Voir aussi : [Joindre un fichier ou une image](#joindre-fichier) · [L'IA de vision, pour regarder les images](#logiciel-vision) · [Choisir et installer une IA locale](#catalogue)
 
 <a name="dicter"></a>
 ### Dicter et écouter les réponses
@@ -2762,15 +2764,16 @@ Atlas s'appuie sur des logiciels gratuits reconnus. « Tout installer » les té
 **Comment faire**
 
 - Obligatoires pour que l'IA réponde : Python et ses modules (installés avec Atlas), Ollama (environ 1 Go) et ton IA locale (de 1 à 20 Go selon le PC).
+- Conseillé pour les images : une IA de vision (de 1,9 à 6,2 Go selon le PC).
 - Conseillé pour qu'Atlas apprenne : PyTorch (200 Mo à 3 Go selon la carte graphique).
 - Pour exécuter et tester du code : WSL 2 (environ 500 Mo), Docker Desktop (environ 600 Mo, plus 2 à 4 Go une fois lancé) et deux images Docker (environ 300 Mo).
 - Facultatifs : la dictée Whisper (environ 570 Mo) et la lecture du texte des images, RapidOCR (environ 150 Mo).
 
-**Exemple** : Sur un PC neuf avec 32 Go de mémoire, comptez environ 13 Go pour tout : 1 Go pour Ollama, 9,3 Go pour l'IA, 200 Mo pour PyTorch, puis Docker et ses images.
+**Exemple** : Sur un PC neuf avec 32 Go de mémoire, comptez environ 16 Go pour tout : 1 Go pour Ollama, 9,3 Go pour l'IA, 3,3 Go pour l'IA de vision, 200 Mo pour PyTorch, puis Docker et ses images.
 
 **Conseil** : Tous ces logiciels sont gratuits. Aucun ne demande de compte ni de carte bancaire. Docker demande seulement d'accepter son contrat, qui est gratuit pour un usage personnel.
 
-Voir aussi : [Tout installer en une fois](#tout-installer) · [Python et ses modules](#logiciel-python) · [Ollama, le moteur des IA locales](#logiciel-ollama) · [Ton IA locale (le modèle)](#logiciel-modele) · [PyTorch, le moteur d'entraînement](#logiciel-pytorch) · [WSL 2, le Linux intégré à Windows](#wsl) · [Docker Desktop : l'installation pas à pas](#docker-desktop) · [Les images Docker d'Atlas](#docker-images) · [Whisper, la dictée vocale](#logiciel-whisper) · [RapidOCR, la lecture du texte des images](#logiciel-ocr) · [Retirer un logiciel installé par Atlas](#desinstaller-logiciels)
+Voir aussi : [Tout installer en une fois](#tout-installer) · [Python et ses modules](#logiciel-python) · [Ollama, le moteur des IA locales](#logiciel-ollama) · [Ton IA locale (le modèle)](#logiciel-modele) · [L'IA de vision, pour regarder les images](#logiciel-vision) · [PyTorch, le moteur d'entraînement](#logiciel-pytorch) · [WSL 2, le Linux intégré à Windows](#wsl) · [Docker Desktop : l'installation pas à pas](#docker-desktop) · [Les images Docker d'Atlas](#docker-images) · [Whisper, la dictée vocale](#logiciel-whisper) · [RapidOCR, la lecture du texte des images](#logiciel-ocr) · [Retirer un logiciel installé par Atlas](#desinstaller-logiciels)
 
 <a name="logiciel-python"></a>
 ### Python et ses modules
@@ -2828,6 +2831,26 @@ Le modèle est le « cerveau » que fait tourner Ollama : un gros fichier de con
 **Conseil** : Un téléchargement coupé reprend là où il s'était arrêté.
 
 Voir aussi : [Choisir et installer une IA locale](#catalogue) · [Ollama, le moteur des IA locales](#logiciel-ollama) · [Par où commencer ?](#premiers-pas)
+
+<a name="logiciel-vision"></a>
+### L'IA de vision, pour regarder les images
+
+C'est une deuxième IA, plus petite, qui sait regarder une photo ou une capture d'écran. Atlas la prend tout seul quand tu joins une image, puis revient à ton IA habituelle.
+
+**Pourquoi ?** Une IA de texte ne voit rien. Sans IA de vision, Atlas ne connaît d'une image que sa taille et le texte lu par RapidOCR.
+
+**Comment faire**
+
+- Sur un nouveau PC, elle se télécharge au premier démarrage, avec l'accord donné dans l'installeur.
+- « Tout installer » l'ajoute aussi, avec sa taille affichée : 1,9 Go, 3,3 Go ou 6,2 Go selon ta carte graphique et ta mémoire.
+- Si la place ou la mémoire manque, Atlas l'ignore et dit pourquoi.
+- Sur un Atlas déjà installé, joins une image : il te propose de l'installer en un clic.
+
+**Exemple** : Avec une carte AMD de 16 Go, Atlas prend qwen3-vl:4b-instruct (3,3 Go).
+
+**Conseil** : Tu peux la supprimer dans « Mes IA installées ». Atlas ne la retélécharge pas sans ton accord. La fenêtre de désinstallation la propose aussi.
+
+Voir aussi : [Faire lire une image à Atlas](#images-vision) · [La liste des logiciels installés avec Atlas](#logiciels-atlas) · [RapidOCR, la lecture du texte des images](#logiciel-ocr)
 
 <a name="logiciel-pytorch"></a>
 ### PyTorch, le moteur d'entraînement

@@ -142,14 +142,15 @@ Conseil: Pour les tableaux, Atlas calcule lui-même les sommes et les moyennes :
 ## images-vision | Faire lire une image à Atlas
 ouvre: catalogue-open
 fenetre: catalogue-dialog
-montre: #catalogue-local > :last-child
-questions: atlas ne voit pas les images ; lire une image ; modèle vision ; analyser une photo
+montre: #catalogue-local > [data-model="qwen3-vl:4b-instruct"]
+questions: atlas ne voit pas les images ; atlas dit qu'il n'a pas de vision ; lire une image ; modèle vision ; analyser une photo ; installer le modèle de vision
 mots: image vision photo capture ocr texte
-voir: joindre-fichier catalogue
-Pour comprendre une image, il faut un modèle « Vision ». Atlas le prend tout seul quand tu joins une image.
-Comment: Ouvre « Catalogue IA locales ». | Installe un modèle marqué « Vision ». | Joins ton image dans le chat et pose ta question.
-Exemple: qwen2.5vl:3b (3,2 Go) convient à un PC modeste, qwen2.5vl:7b (6 Go) voit mieux.
-Conseil: Pour lire seulement du texte, installe l'OCR dans « Vérifier & réparer ».
+voir: joindre-fichier logiciel-vision catalogue
+Pour regarder une image, Atlas prend tout seul un modèle « Vision » installé sur ton PC, puis revient à ton modèle habituel.
+Pourquoi: Une IA de texte ne voit rien. Le modèle de vision travaille sur ton PC : l'image ne part pas sur Internet.
+Comment: Glisse ton image dans le chat et pose ta question : si le modèle est installé, Atlas la regarde directement. | S'il manque, Atlas propose celui qui convient à ton PC : appuie sur « Installer ». « Tout installer » l'ajoute aussi. | À la fin du téléchargement, appuie sur « Regarder l'image » : il reprend ta question avec la même image.
+Exemple: Joins la photo d'une étiquette et demande « Quel est le prix ? ».
+Conseil: Joins de nouveau l'image si tu poses une autre question dessus. Pour choisir toi-même, « Catalogue IA locales » montre les modèles marqués « Vision ».
 
 ## dicter | Dicter et écouter les réponses
 montre: #mic

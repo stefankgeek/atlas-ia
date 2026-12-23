@@ -2,10 +2,12 @@
 
 Simule une installation où la case « Ollama et modèle » a été cochée (setup.json : model = true), puis lance le vrai
 serveur d'Atlas. Sans aucun clic, Atlas doit : installer Ollama (winget ou téléchargement direct), le démarrer, télécharger
-l'IA conseillée pour ce PC, et cette IA doit répondre. Tout ce qui est téléchargé est réel ; rien n'est simulé.
+l'IA conseillée pour ce PC puis l'IA de vision, et la première doit répondre. Une image jointe est ensuite lue directement. Tout ce qui est téléchargé est réel ; rien n'est simulé.
 
 Sortie : 0 si l'IA répond, 1 sinon. Le journal de « Tout installer » est affiché à la fin.
 """
+import base64
+import io
 import json
 import os
 import re
@@ -19,7 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1] / "Atlas_Transfert_Claude"
 PORT = 8790
-LIMIT = 50 * 60          # Ollama (≈ 1 Go) puis le modèle (2 à 10 Go) : 50 minutes au plus
+LIMIT = 65 * 60          # Ollama (≈ 1 Go), le modèle (2 à 10 Go) puis l'IA de vision (2 à 6 Go) : 65 minutes au plus
 NO_PROXY = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 
@@ -32,12 +34,27 @@ def call(path, token=None, body=None, timeout=30):
     return raw.decode("utf-8") if path == "/" else json.loads(raw)
 
 
+def look(token, name):
+    """v0.25.0 : l'IA de vision est déjà là, téléchargée avec le reste : Atlas lit un prix dans une image sans rien demander."""
+    from PIL import Image, ImageDraw, ImageFont
+    image = Image.new("RGB", (560, 400), "white")
+    ImageDraw.Draw(image).text((60, 150), "PRIX 42 EUROS", fill="black", font=ImageFont.load_default(56))
+    raw = io.BytesIO()
+    image.save(raw, "PNG")
+    joined = call("/api/files/upload", token, {"name": "prix.png", "data": base64.b64encode(raw.getvalue()).decode()})
+    chat = call("/api/chats/new", token, {})["id"]
+    ask = {"chat": chat, "message": "Quel prix est écrit sur cette image ?", "files": [joined["id"]], "model": "auto", "web_mode": "off", "skills_mode": "off"}
+    seen = call("/api/chat", token, ask, timeout=1200)
+    print("Image vue par :", seen["metadata"].get("vision"), "- réponse :", repr(seen["answer"][:300]))
+    return "42" in seen["answer"] and (seen["metadata"].get("vision") or {}).get("model") == name
+
+
 def main():
     if shutil.which("ollama"):
         print("Ollama est déjà présent sur ce PC : le test exige un PC sans Ollama.")
         return 1
     data = Path(tempfile.mkdtemp(prefix="atlas-premier-"))
-    (data / "setup.json").write_text(json.dumps({"model": True, "model_refused": False, "auto_repair": True}), encoding="utf-8")
+    (data / "setup.json").write_text(json.dumps({"model": True, "model_refused": False, "vision": True, "auto_repair": True}), encoding="utf-8")
     env = dict(os.environ, PYTHONUTF8="1", PYTHONUNBUFFERED="1")
     log = open(data / "serveur.log", "wb")
     server = subprocess.Popen([sys.executable, "-m", "atlas.server", "--data-dir", str(data), "--port", str(PORT), "--no-browser"],
@@ -79,14 +96,16 @@ def main():
         print("Registre des logiciels ajoutés par Atlas :", json.dumps(installed, ensure_ascii=False))
         if job.get("ok") and not st.get("no_ai"):
             # L'IA installée répond-elle vraiment ? Question courte au moteur d'Atlas (port 11435).
-            name = (installed.get("modeles") or [""])[-1]
+            name = (installed.get("modeles") or [""])[0]
             req = urllib.request.Request("http://127.0.0.1:11435/api/generate", data=json.dumps(
                 {"model": name, "prompt": "Réponds seulement : bonjour", "stream": False, "think": False,
                  "options": {"num_predict": 16}}).encode(), headers={"Content-Type": "application/json"})
             with NO_PROXY.open(req, timeout=600) as r:
                 answer = json.load(r).get("response", "").strip()
             print(f"Réponse de {name} : {answer[:200]!r}")
-            ok = bool(answer)
+            eyes = [m for m in installed.get("modeles", []) if m.startswith("qwen3-vl:")]
+            print("IA de vision ajoutée au registre :", eyes)
+            ok = bool(answer) and bool(eyes) and look(token, eyes[0])
     finally:
         server.terminate()
         try:
@@ -98,7 +117,7 @@ def main():
         if engine_log.is_file():
             print("\n--- Fin du journal d'Ollama ---\n" + engine_log.read_text(encoding="utf-8", errors="replace")[-3000:])
         print("\n--- Fin du journal du serveur ---\n" + (data / "serveur.log").read_text(encoding="utf-8", errors="replace")[-3000:])
-    print("RÉSULTAT :", "l'IA locale répond, installée sans aucun clic." if ok else "ÉCHEC.")
+    print("RÉSULTAT :", "l'IA locale répond, installée sans aucun clic, et Atlas lit une image." if ok else "ÉCHEC.")
     return 0 if ok else 1
 
 

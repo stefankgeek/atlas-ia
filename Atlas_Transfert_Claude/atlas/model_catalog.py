@@ -38,7 +38,7 @@ def local_rows(hw,installed,available):
         purpose="code" if "coder" in tag else "general"
         # Sélection déterministe, pas un score d'intelligence.
         rows.append({"id":tag,"name":tag,"backend":"ollama","label":m["label"],"purpose":purpose,
-                     "gb":m["gb"],"rank":m["rank"],"moe":m["moe"],"installed":tag in installed,
+                     "gb":m["gb"],"rank":m["rank"],"moe":m["moe"],"vision":bool(m.get("vision")),"installed":tag in installed,
                      "disk_ok":tag in installed or available>=m["gb"]*1.12+2,**fit})
     return rows
 

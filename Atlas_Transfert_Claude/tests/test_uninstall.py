@@ -320,6 +320,15 @@ class PlanTests(Base):
         self.assertIn("'C:\\D''x\\Installer.exe'", script)
         self.assertIn("wsl.exe --uninstall", script)
 
+    def test_ia_de_vision_reconnue(self):
+        self.model("qwen3-vl:4b-instruct", SHA)
+        row = lambda: {r["id"]: r for r in un.items(self.places)}["modele:qwen3-vl:4b-instruct"]
+        self.assertFalse(row()["checked"])                                       # mise par un autre programme : à la personne de voir
+        record_installed(self.places.data, "modeles", item="qwen3-vl:4b-instruct")
+        self.assertTrue(row()["checked"])
+        self.assertIn("IA de vision", row()["label"])
+        self.assertEqual(row()["text"], "Téléchargé par Atlas.")
+
     def test_modeles_sans_moteur(self):
         """Ollama déjà parti : les fichiers du modèle choisi sont effacés, pas ceux qu'un autre modèle utilise."""
         self.model("a:1", SHA, SHB)

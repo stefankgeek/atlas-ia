@@ -7,11 +7,11 @@ ouvre: diag-open
 montre: -
 questions: quels logiciels s'installent avec Atlas ; qu'est-ce qu'Atlas installe sur mon PC ; liste des logiciels d'Atlas ; que télécharge Atlas
 mots: logiciels liste programmes installés téléchargements dépendances
-voir: tout-installer logiciel-python logiciel-ollama logiciel-modele logiciel-pytorch wsl docker-desktop docker-images logiciel-whisper logiciel-ocr desinstaller-logiciels
+voir: tout-installer logiciel-python logiciel-ollama logiciel-modele logiciel-vision logiciel-pytorch wsl docker-desktop docker-images logiciel-whisper logiciel-ocr desinstaller-logiciels
 Atlas s'appuie sur des logiciels gratuits reconnus. « Tout installer » les télécharge tous à la suite, après ton accord, et chacun a sa fiche dans ce chapitre.
 Pourquoi: Tu sais exactement ce qui arrive sur ton PC, combien de place cela prend et ce qui manque si tu refuses un logiciel.
-Comment: Obligatoires pour que l'IA réponde : Python et ses modules (installés avec Atlas), Ollama (environ 1 Go) et ton IA locale (de 1 à 20 Go selon le PC). | Conseillé pour qu'Atlas apprenne : PyTorch (200 Mo à 3 Go selon la carte graphique). | Pour exécuter et tester du code : WSL 2 (environ 500 Mo), Docker Desktop (environ 600 Mo, plus 2 à 4 Go une fois lancé) et deux images Docker (environ 300 Mo). | Facultatifs : la dictée Whisper (environ 570 Mo) et la lecture du texte des images, RapidOCR (environ 150 Mo).
-Exemple: Sur un PC neuf avec 32 Go de mémoire, comptez environ 13 Go pour tout : 1 Go pour Ollama, 9,3 Go pour l'IA, 200 Mo pour PyTorch, puis Docker et ses images.
+Comment: Obligatoires pour que l'IA réponde : Python et ses modules (installés avec Atlas), Ollama (environ 1 Go) et ton IA locale (de 1 à 20 Go selon le PC). | Conseillé pour les images : une IA de vision (de 1,9 à 6,2 Go selon le PC). | Conseillé pour qu'Atlas apprenne : PyTorch (200 Mo à 3 Go selon la carte graphique). | Pour exécuter et tester du code : WSL 2 (environ 500 Mo), Docker Desktop (environ 600 Mo, plus 2 à 4 Go une fois lancé) et deux images Docker (environ 300 Mo). | Facultatifs : la dictée Whisper (environ 570 Mo) et la lecture du texte des images, RapidOCR (environ 150 Mo).
+Exemple: Sur un PC neuf avec 32 Go de mémoire, comptez environ 16 Go pour tout : 1 Go pour Ollama, 9,3 Go pour l'IA, 3,3 Go pour l'IA de vision, 200 Mo pour PyTorch, puis Docker et ses images.
 Conseil: Tous ces logiciels sont gratuits. Aucun ne demande de compte ni de carte bancaire. Docker demande seulement d'accepter son contrat, qui est gratuit pour un usage personnel.
 
 ## logiciel-python | Python et ses modules
@@ -49,6 +49,18 @@ Pourquoi: Un modèle trop gros pour ton PC serait très lent ou ne démarrerait 
 Comment: Regarde son nom et sa taille dans la liste de « Tout installer ». | Atlas attend la fin du téléchargement avant de passer à l'étape suivante. | Pour en choisir un autre, ouvre « Catalogue IA locales ».
 Exemple: Avec 32 Go de mémoire et une carte de 16 Go, Atlas conseille qwen3:14b (environ 9,3 Go).
 Conseil: Un téléchargement coupé reprend là où il s'était arrêté.
+
+## logiciel-vision | L'IA de vision, pour regarder les images
+ouvre: catalogue-open
+montre: -
+questions: à quoi sert l'ia de vision ; est-ce que la vision s'installe automatiquement ; taille du modèle de vision ; qu'est-ce que qwen3-vl
+mots: vision image photo qwen3-vl modèle gigaoctets
+voir: images-vision logiciels-atlas logiciel-ocr
+C'est une deuxième IA, plus petite, qui sait regarder une photo ou une capture d'écran. Atlas la prend tout seul quand tu joins une image, puis revient à ton IA habituelle.
+Pourquoi: Une IA de texte ne voit rien. Sans IA de vision, Atlas ne connaît d'une image que sa taille et le texte lu par RapidOCR.
+Comment: Sur un nouveau PC, elle se télécharge au premier démarrage, avec l'accord donné dans l'installeur. | « Tout installer » l'ajoute aussi, avec sa taille affichée : 1,9 Go, 3,3 Go ou 6,2 Go selon ta carte graphique et ta mémoire. | Si la place ou la mémoire manque, Atlas l'ignore et dit pourquoi. | Sur un Atlas déjà installé, joins une image : il te propose de l'installer en un clic.
+Exemple: Avec une carte AMD de 16 Go, Atlas prend qwen3-vl:4b-instruct (3,3 Go).
+Conseil: Tu peux la supprimer dans « Mes IA installées ». Atlas ne la retélécharge pas sans ton accord. La fenêtre de désinstallation la propose aussi.
 
 ## logiciel-pytorch | PyTorch, le moteur d'entraînement
 ouvre: -

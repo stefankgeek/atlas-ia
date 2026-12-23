@@ -42,7 +42,7 @@ Name: "desktopicon"; Description: "Créer un raccourci sur le Bureau"; GroupDesc
 Name: "prepare"; Description: "Préparer Python et lancer les tests maintenant (recommandé, Internet requis)"; GroupDescription: "Installation :"
 Name: "prepare\neural"; Description: "Installer le moteur neuronal PyTorch adapté à ce PC (CPU ~200 Mo, ou CUDA ~2,5 Go avec NVIDIA)"
 Name: "prepare\evolutive"; Description: "Activer l'intelligence évolutive (ACEE, DNGE, ANRE sous ATLAS Guardian)"
-Name: "prepare\modele"; Description: "Installer Ollama et le modèle Atlas adapté à la mémoire du PC (taille confirmée avant téléchargement)"
+Name: "prepare\modele"; Description: "Installer Ollama, le modèle Atlas et l'IA qui voit les images, adaptés à ce PC (tailles confirmées avant téléchargement)"
 
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; \
