@@ -140,6 +140,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
+          pattern: atlas-*          # sans les photos des essais
           path: dist
           merge-multiple: true
       - name: Release GitHub
