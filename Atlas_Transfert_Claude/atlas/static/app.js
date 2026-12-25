@@ -3148,10 +3148,10 @@ loadProjects().catch(()=>{});
       const left=data.steps.filter(s=>s.skipped);
       return [text(left.length?"Tu as fait le tour. Étapes passées : "+left.map(s=>"« "+TITLES[s.id]+" »").join(", ")+". Tu peux y revenir quand tu veux."
           :"Ton IA est installée, elle a un objectif, une note de départ et une première séance derrière elle."),
-        text("Pour la suite, trois habitudes suffisent :"),
-        list(["Parle-lui dans le chat, comme à une personne.","Lance une séance du Professeur de temps en temps, ou coche les séances régulières dans ses réglages.","Repasse un examen après un entraînement pour voir ses progrès."]),
+        text("Pour la suite, quatre habitudes suffisent :"),
+        list(["Parle-lui dans le chat, comme à une personne.","Confie-lui un travail : un but, un dossier, et il agit étape par étape. Dis-lui ensuite si le résultat est bon, c'est ainsi qu'il apprend.","Lance une séance du Professeur de temps en temps, ou coche les séances régulières dans ses réglages.","Repasse un examen après un entraînement pour voir ses progrès."]),
         text("Tu préfères écouter ? « Lire », sous une réponse, la lit à voix haute. « Belles voix » installe une voix plus naturelle."),
-        row(button("Aller au chat",()=>{$("guide-dialog").close();$("prompt").focus()},"primary"),open("Mode Professeur","teacher-open"),open("Belles voix","speech-open"))];
+        row(button("Aller au chat",()=>{$("guide-dialog").close();$("prompt").focus()},"primary"),open("Confier un travail","agent-open"),open("Mode Professeur","teacher-open"),open("Belles voix","speech-open"))];
     },
   };
   function row(...items){const r=el("div","button-row");r.append(...items);return r}

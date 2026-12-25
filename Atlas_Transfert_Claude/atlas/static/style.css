@@ -773,6 +773,7 @@ details.expert>summary:hover{color:var(--ink)}
 .rights .memory-toggle span{flex:1;min-width:0}
 .rights .memory-toggle small{display:block;font-size:11px}
 .panel-heading>.pill:has(+button.info){margin-left:auto}
+#pack-items>p{grid-column:1/-1}
 #task-days{grid-template-columns:repeat(auto-fill,minmax(105px,1fr))}
 .path-row{display:flex;gap:8px;align-items:stretch}
 .path-row input,.path-row select{flex:1;min-width:0;border:1px solid light-dark(#cbd9dc,#40595e);border-radius:8px;background:light-dark(#f9fbfb,#1d2b2b);color:var(--ink);padding:10px;font-size:13px}

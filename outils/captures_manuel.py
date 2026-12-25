@@ -87,12 +87,13 @@ def agent(state):
               travail("b" * 12, "Prépare la liste des garanties qui se terminent cette année", "accord", created=NOW + 60, steps=[], ops=[], plan=[],
                       pending={"id": "p1", "kind": "plan", "at": NOW, "plan": ["Lire les bons de garantie du dossier", "Garder ceux qui se terminent en 2026", "Écrire la liste dans garanties.xlsx"]})):
         plus.agent.runs[d["id"]] = Run(plus.agent, d)
+    plus.methods.rows = [{"id": "m1", "goal": "Range les photos de vacances par mois", "good": True, "note": "Garde les noms d'origine", "path": [], "at": NOW, "words": []}]
     plus.tasks.rows = [{"id": "t1", "created": NOW, "name": "Veille solaire", "goal": "Cherche les nouveautés sur les panneaux solaires et résume-les", "kind": "semaine", "time": "08:30", "days": [0], "every": 0, "at": 0, "folder": "", "rights": ["web"], "remind": False,
                         "catch_up": True, "enabled": True, "next": NOW + 86400, "tries": 0, "late": [], "remarks": ["Cinq lignes au plus"], "history": [{"at": NOW - 600000, "run": "a" * 12}]},
                        {"id": "t2", "created": NOW, "name": "Sortir les poubelles", "goal": "Sortir les poubelles", "kind": "semaine", "time": "19:00", "days": [3], "every": 0, "at": 0, "folder": "", "rights": [], "remind": True,
                         "catch_up": False, "enabled": True, "next": NOW + 200000, "tries": 0, "late": [], "remarks": [], "history": []}]
     reflex = plus.reflexes.status
-    shown = {"sujet": {"examples": 124, "needed": 12, "state": "prêt", "ready": True, "trial": 15, "score": [0, 0, 0]}, "outil": {"examples": 41, "needed": 19}, "risque": {"examples": 9, "needed": 51}}
+    shown = {"sujet": {"examples": 124, "needed": 12, "state": "prêt", "ready": True, "trial": 15, "score": [13, 10, 15]}, "outil": {"examples": 41, "needed": 19}, "risque": {"examples": 9, "needed": 51}}
     plus.reflexes.status = lambda: (lambda r: {**r, "tasks": [{**t, **shown.get(t["id"], {})} for t in r["tasks"]]})(reflex())
     tools = plus.tools_view
     plus.tools_view = lambda: {**tools(), "google": {"app": True, "client": "", "connected": True, "account": "moi@exemple.fr", "waiting": False, "error": "",

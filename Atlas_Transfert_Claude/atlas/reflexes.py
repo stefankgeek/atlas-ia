@@ -383,8 +383,9 @@ class Reflexes:
         for t, (name, usual, how) in TASKS.items():
             s, n = self.state["tasks"][t], len(self.data[t])
             net = self.net(t, s["active"])
+            seen = s["probe"] if s["ready"] or not s["active"] else s["watch"]     # réseau proposé, sinon réseau en service
             state = "actif" if s["active"] else "prêt" if s["ready"] else "à l'essai" if s["trial"] else "récolte"
             rows.append({"id": t, "name": name, "usual": usual, "how": how, "examples": n, "needed": max(0, (MIN_ROWS if not s["trained"] else s["trained"] + MIN_SEALED) - n), "state": state, "ready": s["ready"],
                          "trial": len(s["probe"]) if s["trial"] else None, "trial_size": ESSAI, "weights": net.size if net else 0, "version": s["active"],
-                         "score": [sum(a for a, _ in s["watch"]), sum(b for _, b in s["watch"]), len(s["watch"])], "history": s["history"][::-1][:8]})
+                         "score": [sum(a for a, _ in seen), sum(b for _, b in seen), len(seen)], "history": s["history"][::-1][:8]})
         return {"learn": self.state["learn"], "auto": self.state["auto"], "busy": self.busy, "tasks": rows}

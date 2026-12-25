@@ -264,3 +264,26 @@ Quand Atlas écrit une page web, un dessin ou un schéma, le résultat s'affiche
 Comment: Demande par exemple un mini-jeu en HTML. | Appuie sur « Aperçu » au-dessus du code. | Le menu du panneau permet de revenir à une version précédente.
 Exemple: « Fais un jeu de memory en HTML » : tu peux y jouer dans le panneau.
 Conseil: L'aperçu est isolé : il ne peut lire ni tes fichiers ni Atlas.
+
+## conversation-ephemere | Une conversation éphémère
+montre: #brief-chat
+questions: conversation sans historique ; discuter sans rien enregistrer ; conversation éphémère ; mode privé
+mots: éphémère privé incognito secret effacer temporaire historique
+voir: exporter-conversation souvenirs
+Rien n'est écrit sur le disque et Atlas n'en retient rien. Elle disparaît quand tu fermes Atlas ou quand tu en ouvres une autre.
+Pourquoi: Pour une question que tu ne veux pas retrouver dans l'historique.
+Comment: En haut du menu, appuie sur « Conversation éphémère ». | Un cadre en pointillés rappelle que rien n'est gardé. | « Supprimer » l'efface tout de suite.
+Exemple: Préparer une surprise pour quelqu'un qui utilise le même PC.
+Conseil: Tes souvenirs et tes notes n'y sont pas utilisés. « Mémoriser » garde quand même une réponse, si tu appuies dessus. Avec Internet ou une IA en ligne, ta demande sort du PC comme d'habitude.
+
+## partager-conversation | Partager une conversation
+montre: #share
+ouvre: -
+reglages: share-hide share-names
+questions: partager une conversation ; envoyer une conversation à quelqu'un ; cacher mon nom avant de partager
+mots: partager envoyer page lien masquer anonyme conversation
+voir: exporter-conversation conversation-ephemere
+Atlas fait une page web de la conversation, que tu envoies par mail ou message. Rien n'est mis en ligne.
+Comment: En haut de la conversation, appuie sur « Partager ». | Laisse cochée la case qui cache les e-mails, téléphones, comptes et clés. | Ajoute les mots à cacher, comme un nom ou une ville. | Relis l'aperçu, puis « Enregistrer la page ».
+Exemple: « Dupont, Lyon » : ces deux mots deviennent [masqué] partout.
+Conseil: Atlas peut oublier une information : relis avant d'envoyer. Les fichiers joints ne sont pas dans la page.

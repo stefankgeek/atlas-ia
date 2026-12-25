@@ -16,7 +16,8 @@ def mask(text):
     for name, rx in PATTERNS:
         text, k = rx.subn(f"[{name} masqué]", text)
         n += k
-    return text, n
+    text, k = re.subn(r"(?i)([a-z]:\\Users\\|/home/|/Users/)[^\\/\s\"'<>|]+", r"\1[masqué]", text)
+    return text, n + k
 
 
 def light(safe):

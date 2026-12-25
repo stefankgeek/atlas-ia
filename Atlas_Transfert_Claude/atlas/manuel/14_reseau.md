@@ -105,3 +105,29 @@ Un téléphone Android peut faire tourner un petit modèle avec l'application Te
 Comment: Installe Termux depuis sa source officielle. | Copie le dossier d'Atlas dans Termux. | Copie un petit modèle au format GGUF. | Lance : bash ATLAS_ANDROID.sh
 Exemple: Un modèle de 0,6 milliard de paramètres tient dans environ 0,5 Go.
 Conseil: Il n'y a pas encore d'application .apk, ni de version iPhone. Tout est expliqué dans GUIDE_ANDROID.md.
+
+## telephone-atlas | Utiliser Atlas depuis ton téléphone
+ouvre: phone-open
+fenetre: phone-dialog
+montre: #phone-code
+questions: utiliser atlas depuis mon téléphone ; relier un téléphone ; parler à atlas hors de chez moi ; tailscale ; code qr du téléphone
+mots: téléphone mobile distance dehors tailscale qr relier iphone android
+voir: telephone-securite suivre-travail android
+Ton téléphone, Android ou iPhone, devient une télécommande : c'est ton PC qui travaille, avec ton IA.
+Pourquoi: Tu peux discuter, répondre à une demande d'accord ou suivre un travail sans être devant le PC.
+Comment: Installe Tailscale sur le PC et sur le téléphone, avec le même compte. C'est gratuit pour un usage personnel. | Ouvre « Appareils connectés », puis « Mon téléphone », et appuie sur « Activer ». | Appuie sur « Relier un téléphone » et photographie le code. | Dans le navigateur du téléphone, ajoute la page à l'écran d'accueil.
+Exemple: En courses, tu demandes « Que reste-t-il sur ma liste ? ».
+Conseil: Le PC doit être allumé et Atlas ouvert. Si Tailscale demande d'activer HTTPS, suis le lien affiché, une seule fois.
+
+## telephone-securite | Ce que ton téléphone a le droit de faire
+ouvre: phone-open
+fenetre: phone-dialog
+montre: #phone-devices
+questions: j'ai perdu mon téléphone ; retirer un téléphone ; est-ce que l'accès du téléphone est sûr ; qui peut se connecter à atlas
+mots: téléphone perdu volé retirer sécurité accès code
+voir: telephone-atlas acces-atlas
+Un téléphone relié peut discuter, répondre à une demande, lancer une tâche déjà prête et tout arrêter. Rien d'autre.
+Pourquoi: Il ne peut ni changer un réglage, ni ouvrir un accès, ni donner un accord permanent.
+Comment: « Retirer » coupe un téléphone tout de suite. | « Couper l'accès » ferme la porte pour tous.
+Exemple: Téléphone perdu : retire-le ici, et aussi dans ton compte Tailscale.
+Conseil: Ton PC n'est jamais visible sur Internet : seuls les appareils de ton compte Tailscale voient l'adresse. Le code ne sert qu'une fois, pendant 5 minutes, et un téléphone doit être relié de nouveau après 90 jours.
