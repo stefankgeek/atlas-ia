@@ -25,6 +25,9 @@ INSTALLERS = {
                "file": "DockerDesktopInstaller.exe", "signer": "Docker",
                # Sans --accept-license : Docker Desktop affiche son contrat au premier lancement, la personne l'accepte elle-même.
                "args": ["install", "--quiet", "--backend=wsl-2"], "admin": True},
+    # v0.35.0 : KiCad pour l'Atelier PCB. Version figée : c'est celle avec laquelle les circuits modèles sont essayés.
+    "kicad": {"url": "https://github.com/KiCad/kicad-source-mirror/releases/download/10.0.9/kicad-10.0.9-x86_64.exe", "file": "kicad-10.0.9-x86_64.exe", "signer": "KiCad",
+              "args": ["/S"], "admin": True},
 }
 REBOOT_CODES = (3010, 1641)          # « réussi, redémarrage nécessaire »
 UAC_REFUSED = 1223                   # la personne a répondu « Non » à la fenêtre d'autorisation
