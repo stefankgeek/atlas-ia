@@ -67,8 +67,10 @@ def _length(nets):
     return total
 
 
-def place(parts, w, h, holes=True, seed=1, steps=14000):
-    """Pose les composants dans ``w`` x ``h``. Vrai si rien ne se chevauche."""
+def place(parts, w, h, holes=True, seed=1, steps=14000, near=()):
+    """Pose les composants dans ``w`` x ``h``. Vrai si rien ne se chevauche.
+
+    ``near`` : [(condensateur, puce, liaison)] à garder côte à côte."""
     rnd, zones = random.Random(seed), corners(w, h, holes)
     rim, free = [p for p in parts if p.edge], [p for p in parts if not p.edge]
     sides = {"bas": [], "haut": []}
@@ -90,6 +92,11 @@ def place(parts, w, h, holes=True, seed=1, steps=14000):
             if n:
                 nets.setdefault(n, []).append((p, i))
     nets = {n: v for n, v in nets.items() if len(v) > 1}
+    for i, (a, b, net) in enumerate(near):
+        ends = [(p, next((k for k, x in enumerate(p.pads0) if x[0] == net), None)) for p in parts if p.ref in (a, b)]
+        if len(ends) == 2 and all(k is not None for _, k in ends):
+            nets[f"~{i}"] = ends
+            nets[f"~{i}bis"] = ends                                             # compte double : c'est la distance qui importe le plus
     of = {p.ref: {n for n, v in nets.items() if any(q is p for q, _ in v)} for p in parts}
 
     def wire(names):

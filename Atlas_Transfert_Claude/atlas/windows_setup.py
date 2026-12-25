@@ -35,9 +35,11 @@ UAC_REFUSED = 1223                   # la personne a répondu « Non » à la fe
 
 def powershell(script, timeout=60):
     """Lance un court script PowerShell et renvoie (code, sortie). Code -1 si PowerShell manque."""
+    # Lancé depuis PowerShell 7, Atlas hérite de ses modules : le PowerShell de Windows ne trouverait plus Get-AuthenticodeSignature.
+    env = {k: v for k, v in os.environ.items() if k.upper() != "PSMODULEPATH"}
     try:
         p = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", script],
-                           capture_output=True, timeout=timeout, creationflags=NO_WINDOW)
+                           capture_output=True, timeout=timeout, creationflags=NO_WINDOW, env=env)
     except (OSError, subprocess.TimeoutExpired):
         return -1, ""
     raw = p.stdout or b""

@@ -8,7 +8,7 @@ import zipfile
 from pathlib import Path
 
 from . import schema, sexpr
-from .circuit import bom, track_width
+from .circuit import bom, neighbours, track_width
 from .kicad import worker
 from .pieces import PIECES
 
@@ -92,7 +92,7 @@ class Builder:
         links, by_ref = schema.paths(circuit, name), {}
         for (ref, pin), net in nets.items():
             by_ref.setdefault(ref, {})[pin] = net
-        job = {"carte": str(board), "kicad": self.kicad["share"], "marge": 1.7, "trous": holes, "composants": [
+        job = {"carte": str(board), "kicad": self.kicad["share"], "marge": 1.7, "trous": holes, "proches": neighbours(circuit), "composants": [
             {"ref": p["ref"], "type": p["type"], "valeur": p["valeur"], "empreinte": PIECES[p["type"]]["footprint"], "bord": PIECES[p["type"]]["edge"], "chemin": links[p["ref"]],
              "broches": by_ref.get(p["ref"], {})} for p in circuit["composants"]]}
         order, best = folder / "demande.json", None

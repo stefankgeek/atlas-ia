@@ -333,13 +333,16 @@ class Workshop:
             from ..setup_auto import record_installed
             from ..windows_setup import install_from_web
 
+            told = []
+
             def log(line):
                 self.check()
+                told.append(line)
                 m = re.search(r": (\d+) %", line)
                 self._say(line[:200], int(m[1]) * 0.7 if m else None)
             ok, _ = install_from_web("kicad", self.path / "telechargements", log)
             if not self.kicad(fresh=True):
-                raise ValueError("KiCad n'a pas été installé. " + ("Redémarre Windows, puis réessaie." if ok else "Réessaie, et réponds « Oui » quand Windows demande l'autorisation."))
+                raise ValueError("KiCad n'a pas été installé. " + ("Redémarre Windows, puis réessaie." if ok else told[-1] if told else "Réessaie."))
             record_installed(self.path, "kicad", "téléchargement direct")
             self._say("Installation du traceur de pistes…", 80)
             self.router.prepare(lambda t: self._say(t), self.cancel)

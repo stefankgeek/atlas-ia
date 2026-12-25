@@ -36,12 +36,15 @@ def footprint(share, name):
     return fp
 
 
-def courtyard(fp):
-    """Encombrement : zone réservée de l'empreinte, sinon son dessin."""
+def courtyard(fp, radio=False):
+    """Encombrement : zone réservée de l'empreinte, sinon son dessin. Un module radio est coupé au ras du module, côté antenne : la zone
+    interdite devant l'antenne peut dépasser de la carte."""
     boxes = [i.GetBoundingBox() for i in fp.GraphicalItems() if i.GetLayer() in (pcbnew.F_CrtYd, pcbnew.B_CrtYd)] or [fp.GetBoundingBox(False)]
     boxes += [p.GetBoundingBox() for p in fp.Pads()]
     x0, y0 = min(b.GetLeft() for b in boxes), min(b.GetTop() for b in boxes)
     x1, y1 = max(b.GetRight() for b in boxes), max(b.GetBottom() for b in boxes)
+    if radio:
+        y0 = min(i.GetBoundingBox().GetTop() for i in fp.GraphicalItems() if i.GetLayer() == pcbnew.F_Fab)
     return tuple(pcbnew.ToMM(v) for v in (x0, y0, x1, y1))
 
 
@@ -71,7 +74,10 @@ def put(job):
         fp.Reference().SetTextThickness(MM(0.15))
         board.Add(fp)
         placed[c["ref"]] = fp
-        part = placement.Part(c["ref"], courtyard(fp), [(p.GetNetname(), pcbnew.ToMM(p.GetPosition().x), pcbnew.ToMM(p.GetPosition().y)) for p in fp.Pads()], c["bord"])
+        radio = c["type"].startswith("esp32")
+        part = placement.Part(c["ref"], courtyard(fp, radio), [(p.GetNetname(), pcbnew.ToMM(p.GetPosition().x), pcbnew.ToMM(p.GetPosition().y)) for p in fp.Pads()], c["bord"] or radio)
+        if radio:
+            part.turn(180)                                      # antenne vers le bord
         if c["type"].startswith("connecteur_"):
             part.turn(90)                                       # barrette couchée le long du bord
         parts.append(part)
@@ -80,7 +86,7 @@ def put(job):
     for attempt in range(8):
         w, h = placement.size(parts, factor, holes)
         angles = [p.angle for p in parts]
-        if placement.place(parts, w, h, holes, seed=attempt + 1):
+        if placement.place(parts, w, h, holes, seed=attempt + 1, near=job.get("proches", ())):
             break
         for p, a in zip(parts, angles):
             p.turn(a)

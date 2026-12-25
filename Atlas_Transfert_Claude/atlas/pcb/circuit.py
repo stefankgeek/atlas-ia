@@ -196,6 +196,25 @@ def _advice(parts, nets, owner):
     return out
 
 
+def neighbours(circuit):
+    """[(condensateur, puce, liaison)] : chaque puce garde un petit condensateur tout près de sa broche d'alimentation."""
+    kind = {p["ref"]: p["type"] for p in circuit["composants"]}
+    owner = {(r, n): net for net, ends in circuit["liaisons"].items() for r, n in ends}
+    small = sorted((p for p in circuit["composants"] if p["type"] == "condensateur"), key=lambda p: abs((number(p["valeur"]) or 0) - 1e-7))
+    caps = [(p["ref"], {owner.get((p["ref"], "1")), owner.get((p["ref"], "2"))}) for p in small]
+    big = [(p["ref"], {owner.get((p["ref"], "1")), owner.get((p["ref"], "2"))}) for p in circuit["composants"] if p["type"] == "condensateur_polarise"]
+    out, used = [], set()
+    for ref, k in kind.items():
+        if k not in DECOUPLED and not k.startswith("regulateur"):
+            continue
+        for net in dict.fromkeys(owner.get((ref, x["num"])) for x in PIECES[k]["pins"] if x["role"] in ("power_in", "power_out")):
+            found = next((c for c, ends in caps + (big if k.startswith("regulateur") else []) if net not in (None, "GND") and ends == {net, "GND"} and c not in used), None)
+            if found:
+                used.add(found)
+                out.append((found, ref, net))
+    return out
+
+
 def bom(circuit):
     """Liste des composants à acheter, regroupés."""
     rows = {}
