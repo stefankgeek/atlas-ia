@@ -236,17 +236,14 @@ def make_pdf(name, text):
         return _make_pdf(name, text)
 
 
-def _make_pdf(name, text):
+def story(text, width):
+    """Markdown -> titres, paragraphes et tableaux ReportLab, pour un PDF ou une miniature. À appeler avec ``_PDF`` pris."""
     from reportlab.lib import colors
     from reportlab.lib.enums import TA_LEFT
-    from reportlab.lib.pagesizes import A4
     from reportlab.lib.styles import ParagraphStyle
-    from reportlab.lib.units import mm
-    from reportlab.pdfgen import canvas
-    from reportlab.platypus import HRFlowable, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+    from reportlab.platypus import HRFlowable, Paragraph, Spacer, Table, TableStyle
 
     parts, f = blocks(text), fonts()
-    margin, width = 20 * mm, A4[0] - 40 * mm - 12           # 12 : marges internes du cadre de ReportLab
     line, soft = colors.HexColor("#cbd5e1"), colors.HexColor("#f1f5f9")
 
     def style(size, lead=1.4, **more):
@@ -257,29 +254,29 @@ def _make_pdf(name, text):
     heads = [style(s, 1.25, spaceBefore=b, spaceAfter=5, keepWithNext=1) for s, b in ((20, 4), (15, 12), (12.5, 10), (11, 8), (10.5, 8), (10.5, 8))]
     code_style = ParagraphStyle("code", fontName=f["mono"], fontSize=8.5, leading=11.5, backColor=soft, borderPadding=5, leftIndent=5,
                                 rightIndent=5, spaceBefore=7, spaceAfter=10, splitLongWords=1)
-    story = []
+    out = []
     for b in parts:
         kind = b[0]
         if kind == "titre":
             # Un titre plus haut que la page ferait tourner ReportLab sans fin s'il devait rester collé à la suite.
-            story.append(Paragraph(_markup(b[2], bold=True), heads[b[1] - 1] if len(b[2]) <= 300 else body))
+            out.append(Paragraph(_markup(b[2], bold=True), heads[b[1] - 1] if len(b[2]) <= 300 else body))
         elif kind == "para":
-            story.append(Paragraph(_markup(b[1]), body))
+            out.append(Paragraph(_markup(b[1]), body))
         elif kind == "point":
             left = 14 + 14 * b[1]
             mark = f"{b[2]}." if b[2] is not None else ("•", "–")[b[1] % 2]
-            story.append(Paragraph(_markup(b[3]), style(10.5, spaceAfter=3, leftIndent=left + (6 if b[2] is not None else 0),
+            out.append(Paragraph(_markup(b[3]), style(10.5, spaceAfter=3, leftIndent=left + (6 if b[2] is not None else 0),
                                                         bulletIndent=left - 10, bulletFontName=f["base"][0], bulletFontSize=10.5), bulletText=mark))
         elif kind == "citation":
             quote = style(10.5, spaceAfter=8, leftIndent=14, textColor=colors.HexColor("#475569"))
-            story.append(Paragraph(_markup(b[1]), quote))
+            out.append(Paragraph(_markup(b[1]), quote))
         elif kind == "code":
             rows = [re.sub(r"^ +", lambda m: "\u00a0" * len(m.group()), l.expandtabs(4)) for l in clean(b[1]).split("\n")]
             for start in range(0, len(rows), 60):            # un très long programme tient sur plusieurs pages
                 chunk = "<br/>".join("".join(f'<font name="{n}">{html.escape(c)}</font>' for n, c in _runs(r, f["mono"])) for r in rows[start:start + 60])
-                story.append(Paragraph(chunk or "\u00a0", code_style))
+                out.append(Paragraph(chunk or "\u00a0", code_style))
         elif kind == "trait":
-            story.append(HRFlowable(width="100%", color=line, spaceBefore=6, spaceAfter=8))
+            out.append(HRFlowable(width="100%", color=line, spaceBefore=6, spaceAfter=8))
         elif kind == "table":
             cols = max(len(r) for r in b[1])
             size = 9 if cols <= 6 else max(5, 9 - (cols - 6) * 0.5)
@@ -292,7 +289,19 @@ def _make_pdf(name, text):
                       splitInRow=1)
             t.setStyle(TableStyle([("GRID", (0, 0), (-1, -1), 0.5, line), ("BACKGROUND", (0, 0), (-1, 0), soft), ("VALIGN", (0, 0), (-1, -1), "TOP"),
                                    ("LEFTPADDING", (0, 0), (-1, -1), pad), ("RIGHTPADDING", (0, 0), (-1, -1), pad)]))
-            story += [Spacer(1, 3), t, Spacer(1, 9)]
+            out += [Spacer(1, 3), t, Spacer(1, 9)]
+    return out or [Paragraph("\u00a0", body)]
+
+
+def _make_pdf(name, text):
+    from reportlab.lib import colors
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.units import mm
+    from reportlab.pdfgen import canvas
+    from reportlab.platypus import SimpleDocTemplate
+
+    f, margin = fonts(), 20 * mm
+    content = story(text, A4[0] - 40 * mm - 12)             # 12 : marges internes du cadre de ReportLab
 
     class Numbered(canvas.Canvas):
         """Écrit « page / total » : le total n'est connu qu'à la fin."""
@@ -315,8 +324,8 @@ def _make_pdf(name, text):
 
     buf = io.BytesIO()
     doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=margin, rightMargin=margin, topMargin=margin, bottomMargin=margin,
-                            title=clean(title_of(parts, name)), author="", creator="Atlas IA")
-    doc.build(story or [Paragraph("\u00a0", body)], canvasmaker=Numbered)
+                            title=clean(title_of(blocks(text), name)), author="", creator="Atlas IA")
+    doc.build(content, canvasmaker=Numbered)
     return buf.getvalue()
 
 

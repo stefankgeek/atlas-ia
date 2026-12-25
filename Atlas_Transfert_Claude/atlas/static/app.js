@@ -46,8 +46,14 @@ function fileBlock(name,content){
   const c=button("Copier",()=>copyText(content,c));
   bar.append(dl,sv,c);const kind=artifactKind("fichier:"+name);
   if(kind){const pv=iconButton("eye","Aperçu",()=>openArtifact({kind,content,title:name}));pv.title="Afficher dans le panneau d'aperçu";bar.prepend(pv)}
-  wrap.append(bar,el("pre","",content));return wrap;
+  const text=el("pre","",content);
+  if(state.writing){wrap.append(bar,text);return wrap}      // réponse en cours : le fichier n'est pas fini, pas encore de miniature
+  const tiles=el("div","file-tiles made single");tiles.append(fileTile({name,content,kind:fileExt(name),excerpt:content.slice(0,700)}));wrap.append(bar,tiles);
+  if(!BUILT.test(name)){wrap.append(text);return wrap}
+  const more=el("details","file-source");const head=el("summary","","Voir le texte écrit par Atlas");head.title="Tout le contenu du fichier, avant sa mise en page";more.append(head,text);wrap.append(more);return wrap;
 }
+// Formats fabriqués par Atlas : la miniature montre le résultat, le texte de départ est replié.
+const BUILT=/\.(pdf|docx|odt|rtf|epub|xlsx|ods|pptx|odp|svg|html?|zip|7z|rar|tar|t?gz|t?bz2|t?xz)$/i;
 function codeBlock(lang,code){
   const f=String(lang||"").match(/^(?:fichier|file):(.+)$/i);if(f)return fileBlock(f[1].trim(),code);
   if(/^(chart|graphique)$/i.test(String(lang||"").trim()))return chartBlock(code);
@@ -506,7 +512,7 @@ async function pollLive(){
   if(!state.busy||state.livePolling)return;state.livePolling=true;
   try{
     const r=await api("/api/chat/partial");const box=$("pending-text");
-    if(box&&r.text&&r.text!==state.liveText){const stick=nearBottom();state.liveText=r.text;box.replaceChildren();renderText(box,r.text);if(stick)$("messages").scrollTop=$("messages").scrollHeight}
+    if(box&&r.text&&r.text!==state.liveText){const stick=nearBottom();state.liveText=r.text;box.replaceChildren();state.writing=true;try{renderText(box,r.text)}finally{state.writing=false}if(stick)$("messages").scrollTop=$("messages").scrollHeight}
     if($("pending-stage")&&r.progress)$("pending-stage").textContent=r.progress;
     const pend=$("pending");
     if(pend){const cur=pend.querySelector(".approval-card");
@@ -2983,20 +2989,30 @@ loadStatus().catch(()=>{});setInterval(()=>{if(!$("ev8-dialog").open)loadStatus(
 // ----- v0.8.5 : fichiers joints et espace de travail -----
 state.attachments=[];
 const MAX_FILES=10,MAX_FILE_SIZE=25*1024*1024;
-function fileExt(name){const m=/\.([a-z0-9]{1,5})$/i.exec(name||"");return m?m[1].toUpperCase():"?"}
+function fileExt(name){const m=/\.([a-z0-9_]{1,9})$/i.exec(name||"");return m?m[1].toUpperCase():"?"}
 function fileSize(n){return n>=1048576?(n/1048576).toFixed(1).replace(".",",")+" Mo":Math.max(1,Math.round((n||0)/1024))+" Ko"}
 function fileDetails(f){return [f.kind||fileExt(f.name),f.size?fileSize(f.size):"",f.chars&&f.kind!=="Image"?(f.chars<1000?f.chars+" car.":Math.round(f.chars/1000)+" k car."):""].filter(Boolean).join(" · ")}
 const thumbs=new Map();
-function thumbImage(id){
-  // Lue avec le jeton de la fenêtre, comme le reste : une simple adresse d'image serait refusée. Gardée tant qu'Atlas est ouvert.
-  if(!thumbs.has(id)){
-    if(thumbs.size>=60)thumbs.delete(thumbs.keys().next().value);
-    thumbs.set(id,fetch("/api/files/thumb?id="+encodeURIComponent(id),{headers:{"X-Local-Token":token}}).then(async r=>{if(!r.ok)throw Error("absente");return "data:image/webp;base64,"+await base64File(await r.blob())}).catch(e=>{thumbs.delete(id);throw e}));
+function thumbOf(f){
+  // Demandée avec le jeton de la fenêtre, comme le reste : une simple adresse d'image serait refusée. Gardée tant qu'Atlas est ouvert.
+  const key=f.id||f.name+"\n"+f.content;
+  if(!thumbs.has(key)){
+    if(thumbs.size>=100)thumbs.delete(thumbs.keys().next().value);
+    const job=api("/api/files/preview",f.id?{id:f.id}:{name:f.name,content:f.content});thumbs.set(key,job);
+    job.then(r=>{if(r.page)thumbs.delete(key)},()=>thumbs.delete(key));      // une page HTML ne sert qu'une fois
   }
-  return thumbs.get(id);
+  return thumbs.get(key);
+}
+// Une longue conversation ne prépare que les miniatures qu'on va voir.
+const sight=new IntersectionObserver(list=>{for(const e of list)if(e.isIntersecting){sight.unobserve(e.target);e.target.show()}},{rootMargin:"400px"});
+function pageFrame(url){
+  // Page HTML en réduction : sans script, sans Internet, et inerte.
+  const box=el("span","thumb-frame"),frame=el("iframe");frame.setAttribute("sandbox","");frame.tabIndex=-1;frame.title="Miniature de la page";frame.src=url;box.append(frame);
+  new ResizeObserver(()=>{const k=box.clientWidth/1100;if(k){frame.style.transform="scale("+k+")";frame.style.height=box.clientHeight/k+"px"}}).observe(box);
+  return box;
 }
 function filePicture(f){
-  // Miniature : image réelle, sinon début du contenu en petite page, sinon type du fichier (v0.24.0).
+  // Miniature : image du contenu, sinon début du texte en petite page, sinon type du fichier (v0.24.0, tous les formats depuis v0.38.0).
   const page=()=>{
     const text=String(f.excerpt||"").trim();
     if(!text)return el("span","thumb-type",f.loading?"":fileExt(f.name));
@@ -3009,11 +3025,19 @@ function filePicture(f){
     }
     return el("span","thumb-page",text);
   };
-  if(!f.local&&!(f.thumb&&f.id))return page();
-  const img=el("img","thumb-image"+(f.kind==="Image"||f.local?"":" thumb-doc"));img.alt="";img.draggable=false;
-  const missing=()=>img.replaceWith(page());img.addEventListener("error",missing,{once:true});
-  if(f.local)img.src=f.local;else thumbImage(f.id).then(src=>{img.src=src},missing);
-  return img;
+  const picture=src=>{
+    const drawing=src.startsWith("data:image/svg"),img=el("img","thumb-image"+(drawing?" thumb-drawing":f.kind==="Image"||f.local?"":" thumb-doc"));img.alt="";img.draggable=false;
+    img.addEventListener("error",()=>img.replaceWith(page()),{once:true});img.src=src;return img;
+  };
+  if(f.local)return picture(f.local);
+  if(!f.id&&f.content==null)return page();
+  const wait=el("span","thumb-wait");
+  wait.show=()=>thumbOf(f).then(r=>wait.replaceWith(r.image?picture(r.image):r.page?pageFrame(r.page):page()),()=>wait.replaceWith(page()));
+  sight.observe(wait);return wait;
+}
+function shownPart(name){
+  const e=fileExt(name).toLowerCase();
+  return /^(pdf|docx?|docm|dotx|odt|rtf|epub)$/.test(e)?" · première page":/^(xlsx?|xlsm|ods)$/.test(e)?" · première feuille":/^(pptx?|odp)$/.test(e)?" · première diapositive":/^(zip|rar|7z|tar|t?gz|t?bz2|t?xz)$/.test(e)?" · contenu de l'archive":/^(html?)$/.test(e)?" · page sans ses scripts":"";
 }
 function fileTile(f,remove){
   const tile=el("div","file-tile"+(f.loading?" loading":""));
@@ -3025,7 +3049,7 @@ function fileTile(f,remove){
   return tile;
 }
 function openPreview(f){
-  $("preview-title").textContent=f.name;$("preview-sub").textContent=fileDetails(f)+(f.kind==="PDF"&&f.thumb?" · première page":!f.thumb&&f.excerpt?" · début du contenu":"");
+  $("preview-title").textContent=f.name;$("preview-sub").textContent=fileDetails(f)+shownPart(f.name);
   $("preview-body").replaceChildren(filePicture(f));$("preview-dialog").showModal();
 }
 $("preview-dialog").addEventListener("click",e=>{if(e.target===$("preview-dialog"))$("preview-dialog").close()});
@@ -3282,7 +3306,7 @@ loadProjects().catch(()=>{});
       return [text(left.length?"Tu as fait le tour. Étapes passées : "+left.map(s=>"« "+TITLES[s.id]+" »").join(", ")+". Tu peux y revenir quand tu veux."
           :"Ton IA est installée, elle a un objectif, une note de départ et une première séance derrière elle."),
         text("Pour la suite, quatre habitudes suffisent :"),
-        list(["Parle-lui dans le chat, comme à une personne. Glisse-lui un document, ou demande-lui d'en créer un : PDF, Word, Excel ou archive ZIP.","Confie-lui un travail : un but, un dossier, et il agit étape par étape. Dis-lui ensuite si le résultat est bon, c'est ainsi qu'il apprend.","Lance une séance du Professeur de temps en temps, ou coche les séances régulières dans ses réglages.","Repasse un examen après un entraînement pour voir ses progrès."]),
+        list(["Parle-lui dans le chat, comme à une personne. Glisse-lui un document, ou demande-lui d'en créer un : PDF, Word, Excel ou archive ZIP. Une miniature montre chaque fichier.","Confie-lui un travail : un but, un dossier, et il agit étape par étape. Dis-lui ensuite si le résultat est bon, c'est ainsi qu'il apprend.","Lance une séance du Professeur de temps en temps, ou coche les séances régulières dans ses réglages.","Repasse un examen après un entraînement pour voir ses progrès."]),
         text("Tu préfères écouter ? « Lire », sous une réponse, la lit à voix haute. « Belles voix » installe une voix plus naturelle."),
         text("Tu connais un bon forum ou un cours en ligne ? « Apprendre un site » : colle le lien, et Atlas lit tout ce site, sans en sortir, pour en tirer des fiches."),
         text("Tu aimes l'électronique ? L'« Atelier PCB » transforme une phrase en schéma, en simulation et en carte prête à commander."),

@@ -141,14 +141,14 @@ Conseil: Compte deux à quatre fois plus de temps. Une relecture n'est pas une p
 ## joindre-fichier | Joindre un fichier ou une image
 reglages: attach-files
 montre: .attach-button
-questions: joindre un fichier ; envoyer un pdf ; envoyer une photo ; analyser un excel ; taille maximum d'un fichier ; joindre un zip ou un rar ; lire un pdf scanné ; glisser un fichier dans le chat ; coller une capture d'écran ; voir la miniature d'un fichier
+questions: joindre un fichier ; envoyer un pdf ; envoyer une photo ; analyser un excel ; taille maximum d'un fichier ; joindre un zip ou un rar ; lire un pdf scanné ; glisser un fichier dans le chat ; coller une capture d'écran ; voir la miniature d'un fichier ; la miniature ne s'affiche pas ; aperçu d'un word
 mots: pièce jointe trombone pdf word excel powerpoint image photo capture glisser déposer coller miniature vignette aperçu zip rar scan
 voir: formats-fichiers fichier-protege images-vision mes-fichiers
-Glisse des fichiers sur la fenêtre d'Atlas : PDF, Word, Excel, PowerPoint, archives, code ou images. Une miniature montre chacun d'eux.
-Pourquoi: Tu vérifies d'un coup d'œil que c'est le bon fichier, avant et après l'envoi. Les miniatures sont faites sur ton PC.
+Glisse des fichiers sur la fenêtre d'Atlas : PDF, Word, Excel, PowerPoint, archives, code ou images. Une miniature montre le contenu de chacun.
+Pourquoi: Tu vérifies d'un coup d'œil que c'est le bon fichier, avant et après l'envoi, et quand tu rouvres la conversation. Les miniatures sont faites sur ton PC.
 Comment: Glisse tes fichiers n'importe où sur le chat, ou choisis-les avec le trombone (10 par message, 25 Mo maximum chacun). | Pour une capture d'écran, appuie sur Ctrl+V. | Clique sur une miniature pour l'agrandir, ou sur sa croix pour la retirer. | Écris ce que tu veux en faire, puis envoie.
 Exemple: Joins un tableau Excel et demande « Fais un graphique des ventes par mois ».
-Conseil: Pour les tableaux, Atlas calcule lui-même les sommes et les moyennes : elles sont exactes.
+Conseil: La miniature montre la première page, feuille ou diapositive. Atlas la dessine lui-même, sans Office : le contenu est le bon, la mise en page peut différer un peu. Pour les tableaux, Atlas calcule les sommes et les moyennes : elles sont exactes.
 
 ## formats-fichiers | Quels fichiers Atlas sait lire et créer
 montre: -
@@ -164,14 +164,14 @@ Conseil: Si une archive RAR ou 7z ne s'ouvre pas, ou si Atlas signale qu'il y ma
 ## creer-document | Créer un PDF, un Word ou une archive
 montre: .file-block
 ouvre: -
-questions: créer un pdf ; faire un document word ; exporter une réponse en pdf ; télécharger tous les fichiers ; créer un zip ; atlas peut-il faire un tableau excel
+questions: créer un pdf ; faire un document word ; exporter une réponse en pdf ; télécharger tous les fichiers ; créer un zip ; voir un fichier avant de le télécharger ; atlas peut-il faire un tableau excel
 mots: créer fabriquer pdf word excel powerpoint zip télécharger exporter document
 voir: formats-fichiers mes-fichiers apercu-artefact
-Demande un document dans le chat : Atlas l'écrit, puis fabrique le vrai fichier quand tu appuies sur « Télécharger ».
+Demande un document dans le chat : Atlas l'écrit et te montre une miniature du vrai fichier, prêt à télécharger.
 Pourquoi: Titres, listes, tableaux et accents sont mis en page. Tout se fait sur ton PC, sans service en ligne.
-Comment: Dis le format voulu : « en PDF », « dans un Excel », « dans un ZIP ». | Appuie sur « Télécharger », ou sur « Enregistrer dans Mes fichiers ». | « Exporter en PDF », sous n'importe quelle réponse, en fait un PDF. | « Tout télécharger en ZIP » apparaît quand une réponse contient plusieurs fichiers.
+Comment: Dis le format voulu : « en PDF », « dans un Excel », « dans un ZIP ». | Clique sur la miniature pour l'agrandir. « Voir le texte écrit par Atlas » montre tout le contenu. | Appuie sur « Télécharger », ou sur « Enregistrer dans Mes fichiers ». | « Exporter en PDF », sous n'importe quelle réponse, en fait un PDF. | « Tout télécharger en ZIP » apparaît quand une réponse contient plusieurs fichiers.
 Exemple: « Fais-moi un PDF d'une page sur les volcans, avec un tableau des cinq plus hauts. »
-Conseil: Relis le contenu affiché avant de télécharger : une IA peut se tromper. Un graphique devient un tableau de chiffres dans le PDF.
+Conseil: Relis tout le contenu avant de télécharger : la miniature ne montre que la première page, et une IA peut se tromper. Un graphique devient un tableau de chiffres dans le PDF.
 
 ## fichier-protege | Ouvrir un fichier protégé par un mot de passe
 reglages: file-password

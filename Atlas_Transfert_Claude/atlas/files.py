@@ -32,6 +32,7 @@ from xml.etree.ElementTree import ParseError
 
 from . import archives, documents
 from .archives import PasswordNeeded
+from .miniatures import PDFIUM, thumbnail
 
 MAX_UPLOAD = 25 * 1024 * 1024
 MAX_TEXT = 400_000
@@ -166,7 +167,7 @@ def scanned_pages(raw, numbers, password=None):
     try:
         import pypdfium2
         images = []
-        with _PDFIUM:
+        with PDFIUM:
             pdf = pypdfium2.PdfDocument(raw, password=password)
             try:
                 for n in numbers:
@@ -179,6 +180,12 @@ def scanned_pages(raw, numbers, password=None):
         return ocr_many(images)
     except Exception:                       # un scan illisible ne doit pas empêcher de joindre le PDF
         return [""] * len(numbers)
+
+
+def old_office(name, raw):
+    """Ancien .doc ou .ppt, que seul LibreOffice sait relire."""
+    return (Path(name).suffix.lower() in (".doc", ".dot", ".ppt", ".pps") and raw[:5] != b"{\\rtf"
+            and "EncryptedPackage".encode("utf-16-le") not in raw)
 
 
 def extract(name, raw, password=None, inside=False):
@@ -197,7 +204,7 @@ def extract(name, raw, password=None, inside=False):
         return "PDF", _pdf_text(name, raw, password, scans=not inside)
     if raw[:8] == OLE and "EncryptedPackage".encode("utf-16-le") in raw:
         raise ValueError(f"{name} : document protégé par un mot de passe. Ouvre-le dans Office, retire le mot de passe, puis réessaie.")
-    if ext in (".doc", ".dot", ".ppt", ".pps") and raw[:5] != b"{\\rtf":
+    if old_office(name, raw):
         if inside:
             raise ValueError("ancien format, à joindre seul.")
         kind, text = extract(*documents.convert_old(name, raw))
@@ -586,65 +593,9 @@ def image_for_model(raw, side=1568):
     return base64.b64encode(buf.getvalue()).decode()
 
 
-# ---------------------------------------------------------------------------- miniatures (v0.24.0)
+# ---------------------------------------------------------------------------- miniatures (dessinées par miniatures.py)
 THUMB_NAME = ".miniature.webp"   # safe_name() retire le point initial : aucun fichier joint ne peut porter ce nom
-THUMB_SIDE = 1400                # sert à la vignette et à l'aperçu agrandi
 EXCERPT = 700
-_PDFIUM = threading.Lock()       # PDFium n'accepte qu'un appel à la fois
-
-
-def _pdf_first_page(raw, password=None):
-    import pypdfium2
-    with _PDFIUM:
-        pdf = pypdfium2.PdfDocument(raw, password=password)
-        try:
-            page = pdf[0]
-            return page.render(scale=min(4, THUMB_SIDE / max(1, *page.get_size()))).to_pil().copy()
-        finally:
-            pdf.close()
-
-
-def _embedded_preview(ext, raw):
-    """Aperçu enregistré dans le document par PowerPoint ou LibreOffice, s'il existe."""
-    from PIL import Image
-    with zipfile.ZipFile(io.BytesIO(raw)) as z:
-        name = next((n for n in z.namelist() if re.fullmatch(r"docProps/thumbnail\.(jpe?g|png)|Thumbnails/thumbnail\.png", n)), None)
-        if not name or z.getinfo(name).file_size > 5 * 1024 * 1024:
-            return None
-        data = z.read(name)
-    if ext == ".pptx":
-        # python-pptx recopie l'aperçu de son modèle vide : il ne montre pas la vraie présentation.
-        import pptx
-        with zipfile.ZipFile(Path(pptx.__file__).parent / "templates" / "default.pptx") as z:
-            if name in z.namelist() and z.read(name) == data:
-                return None
-    return Image.open(io.BytesIO(data), formats=["JPEG", "PNG"])
-
-
-def thumbnail(name, raw, password=None):
-    """Miniature WebP d'une image, de la première page d'un PDF ou d'un document qui contient son aperçu ; sinon None."""
-    from PIL import Image, ImageOps
-    ext = Path(name).suffix.lower()
-    try:
-        if ext in IMAGE_EXT:
-            img = Image.open(io.BytesIO(raw))
-            img.draft("RGB", (THUMB_SIDE, THUMB_SIDE))      # JPEG : décodage réduit, bien plus rapide
-            img = ImageOps.exif_transpose(img)              # photo de téléphone : dans le bon sens
-        elif ext == ".pdf":
-            img = _pdf_first_page(raw, password)
-        elif ext in (".pptx", ".odt", ".ods", ".odp"):
-            img = _embedded_preview(ext, raw)
-        else:
-            return None
-        if img is None:
-            return None
-        img = img.convert("RGBA" if "A" in img.getbands() or "transparency" in img.info else "RGB")
-        img.thumbnail((THUMB_SIDE, THUMB_SIDE))
-        buf = io.BytesIO()
-        img.save(buf, "WEBP", quality=82)
-        return buf.getvalue()
-    except Exception:       # une miniature impossible ne doit jamais empêcher de joindre le fichier
-        return None
 
 
 def excerpt(kind, text):
@@ -681,11 +632,13 @@ class Files:
         if len(raw) > MAX_UPLOAD:
             raise ValueError(f"{name} : 25 Mo maximum.")
         try:
-            kind, text = extract(name, raw, password)
+            shown = documents.convert_old(name, raw) if old_office(name, raw) else (name, raw)      # une seule conversion
+            kind, text = extract(*shown, password)
         except ImportError as exc:
             raise ValueError(f"{name} : module manquant ({exc.name}). Ouvre Vérifier & réparer.") from exc
         except (zipfile.BadZipFile, KeyError, OSError) as exc:
             raise ValueError(f"{name} : fichier endommagé ou protégé ({exc}).") from exc
+        picture = thumbnail(*shown, password)
         begin = excerpt(kind, text)
         # v0.9.6 : tableaux (CSV, TSV, Excel) : résumé exact calculé par Atlas, placé en tête.
         from .analysis import file_profile
@@ -697,10 +650,9 @@ class Files:
         folder = self.dir / fid
         folder.mkdir()
         (folder / name).write_bytes(raw)
-        thumb = thumbnail(name, raw, password)
-        if thumb:
-            (folder / THUMB_NAME).write_bytes(thumb)
-        meta = {"id": fid, "name": name, "kind": kind, "thumb": bool(thumb), "excerpt": begin, "size": len(raw), "chars": len(text),
+        if picture:
+            (folder / THUMB_NAME).write_bytes(picture)
+        meta = {"id": fid, "name": name, "kind": kind, "thumb": bool(picture), "excerpt": begin, "size": len(raw), "chars": len(text),
                 "sha256": hashlib.sha256(raw).hexdigest(), "time": time.time()}
         (folder / "texte.txt").write_text(text[:MAX_TEXT], encoding="utf-8")
         (folder / "meta.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
@@ -724,13 +676,25 @@ class Files:
                 shutil.rmtree(self.dir / fid, ignore_errors=True)
 
     def thumb(self, fid):
-        """Miniature WebP d'un fichier joint, ou None."""
+        """Miniature d'un fichier joint, ou None. Dessinée ici si le fichier a été joint avant qu'Atlas sache la faire."""
         if not re.fullmatch(r"[0-9a-f]{16}", str(fid)):
             return None
         try:
             return (self.dir / fid / THUMB_NAME).read_bytes()
         except OSError:
+            pass
+        try:
+            picture = thumbnail(*self.original(fid))
+            if picture:
+                (self.dir / fid / THUMB_NAME).write_bytes(picture)
+            return picture
+        except (ValueError, OSError):
             return None
+
+    def original(self, fid):
+        """(nom, octets) d'un fichier joint, tel que la personne l'a donné."""
+        name = self.get(fid)["name"]
+        return name, (self.dir / fid / name).read_bytes()
 
     def image(self, fid):
         """Base64 de l'image jointe, prête pour un modèle qui voit, ou None si ce n'est pas une image."""

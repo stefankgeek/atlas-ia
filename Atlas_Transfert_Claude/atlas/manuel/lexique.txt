@@ -43,6 +43,7 @@ Leçon | Question et réponse gardées pour aider ton IA plus tard. | lecons
 llama.cpp | Programme libre qui fait tourner une IA à partir d'un fichier GGUF. C'est le second moteur d'Atlas. | second-moteur
 LLM (modèle de langage) | Programme entraîné à écrire du texte. C'est ce qu'on appelle souvent « une IA ». | modele-chat
 LoRA | Méthode d'entraînement légère : on ajoute un petit complément au modèle au lieu de tout refaire. | entrainer-memoire
+Miniature | Petite image qui montre le contenu d'un fichier sans l'ouvrir. | joindre-fichier
 Mode agent | Façon de travailler où Atlas agit seul, étape par étape, vers un but. | confier-travail
 Modèle | Le fichier qui contient ce que l'IA a appris. | catalogue
 MoE (mélange d'experts) | Modèle divisé en experts, dont une partie seulement travaille à chaque mot. | modele-atlas

@@ -6,10 +6,13 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from unittest.mock import patch
 
 from atlas import files as F
+from atlas import miniatures
 from atlas.assistant import reply
 from atlas.memory import Memory
+from atlas.miniatures import SIDE
 
 
 def b64(raw):
@@ -146,7 +149,7 @@ class Miniatures(unittest.TestCase):
         meta = self.files.upload("photo.jpg", b64(picture("JPEG")))
         self.assertTrue(meta["thumb"])
         image = shown(self.files.thumb(meta["id"]))
-        self.assertEqual((image.format, max(image.size)), ("WEBP", F.THUMB_SIDE))
+        self.assertEqual((image.format, max(image.size)), ("WEBP", SIDE))
         self.assertEqual(meta["excerpt"], "")
 
     def test_photo_de_telephone_dans_le_bon_sens(self):
@@ -179,15 +182,21 @@ class Miniatures(unittest.TestCase):
             z.writestr("content.xml", "<t>Bonjour</t>")
             z.writestr("Thumbnails/thumbnail.png", picture("PNG", (180, 256)))
         self.assertEqual(shown(F.thumbnail("a.odt", buf.getvalue())).size, (180, 256))
-        # Une présentation créée par Atlas contient l'aperçu d'un modèle vide : il ne doit pas être montré.
+        # Une présentation créée par Atlas contient l'aperçu d'un modèle vide : la vraie diapositive est dessinée à la place.
         name, raw = F.build("cours.pptx", "## Plan\n- un")
-        self.assertIsNone(F.thumbnail(name, raw))
+        self.assertIsNone(miniatures._embedded_preview(".pptx", raw))
+        self.assertGreater(shown(F.thumbnail(name, raw)).width, 1000)
 
     def test_sans_image_le_debut_du_contenu(self):
-        meta = self.files.upload("ventes.csv", b64(b"mois;ventes\njanvier;12\n"))
+        with patch.object(F, "thumbnail", return_value=None):
+            meta = self.files.upload("ventes.csv", b64(b"mois;ventes\njanvier;12\n"))
         self.assertFalse(meta["thumb"])
         self.assertTrue(meta["excerpt"].startswith("mois;ventes"))      # pas l'analyse ajoutée pour le modèle
-        self.assertIsNone(self.files.thumb(meta["id"]))
+        with patch.object(F, "thumbnail", return_value=None):
+            self.assertIsNone(self.files.thumb(meta["id"]))
+        # Joint avant qu'Atlas sache le dessiner : la miniature se fait à l'ouverture de la conversation, puis reste.
+        self.assertTrue(self.files.thumb(meta["id"]))
+        self.assertTrue((Path(self.tmp.name) / "fichiers" / meta["id"] / F.THUMB_NAME).is_file())
 
     def test_miniature_impossible_sans_bloquer(self):
         self.assertIsNone(F.thumbnail("abime.png", b"pas une image"))
