@@ -2,9 +2,11 @@
 import http.client
 import io
 import json
+import sys
 import tempfile
 import threading
 import time
+import traceback
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -128,7 +130,7 @@ class Base(unittest.TestCase):
         return si
 
     def serve(self, pages, redirects=None):
-        fake = FakeWeb(pages, redirects)
+        fake = self.web = FakeWeb(pages, redirects)
         for target in ("atlas.explorer.fetch", "atlas.web.fetch", "atlas.site_web.fetch"):
             p = patch(target, fake.fetch)
             p.start()
@@ -136,10 +138,17 @@ class Base(unittest.TestCase):
         return fake
 
     def wait(self, si=None):
-        si, end = si or self.si, time.time() + 20
-        while si.running and time.time() < end:
+        """Attend la fin de la lecture. Un disque lent a le droit de l'être : seul l'arrêt de tout progrès est un échec, avec l'endroit du blocage."""
+        si, seen, since = si or self.si, None, time.monotonic()
+        limit = since + 240
+        while si.running:
+            step, now = (len(self.engine.calls), len(self.web.asked), si.message), time.monotonic()
+            if step != seen:
+                seen, since = step, now
+            if now - since > 45 or now > limit:
+                frame = sys._current_frames().get(si.worker.ident)
+                self.fail(f"lecture bloquée à {seen} :\n" + "".join(traceback.format_stack(frame) if frame else []))
             time.sleep(0.01)
-        self.assertFalse(si.running)
         return si.status()["sites"][0]
 
     def notes(self, kind=None):

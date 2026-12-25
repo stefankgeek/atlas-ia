@@ -604,4 +604,6 @@ v0.37.0-exp (apprendre un site entier), 25/12/2026 :
 - tests/test_site_web.py (faux web, fausse IA) : liens, redirections et images d'un autre site refusés, robots.txt et « noai », suite des discussions, partie de site, limite, pause,
   fermeture puis reprise, pannes du site et du moteur, horaires, images sans IA qui voit, nouveautés, oubli sans toucher aux autres notes.
 - Page ouverte dans Chromium, taille PC et 390 px, clair et sombre. Un lien collé dans l'Explorateur ouvre bien « Apprendre un site ».
+- Premier contrôle Windows de GitHub : un test de pause et reprise a dépassé ses 20 secondes. Aucun blocage retrouvé en 1 846 essais sous Linux ; avec un disque ralenti exprès,
+  la même lecture dépasse aussi 20 secondes, mais se termine. L'attente du test suit maintenant le progrès, et montre l'endroit exact d'un vrai blocage.
 - NON vérifié : un grand forum lu en entier, le PC Windows de l'auteur avec sa carte AMD, le temps réel par page avec images, et un site qui n'affiche rien sans JavaScript (non lu).

@@ -12,9 +12,11 @@ on:
       - "Atlas_Transfert_Claude/atlas/coffre.py"
       - "Atlas_Transfert_Claude/atlas/navigateur.py"
       - "Atlas_Transfert_Claude/atlas/pc.py"
+      - "Atlas_Transfert_Claude/atlas/site_web.py"
       - "Atlas_Transfert_Claude/tests/test_agent.py"
       - "Atlas_Transfert_Claude/tests/test_navigateur.py"
       - "Atlas_Transfert_Claude/tests/test_pc.py"
+      - "Atlas_Transfert_Claude/tests/test_site_web.py"
       - "outils/agent_windows.py"
       - ".github/workflows/agent-windows.yml"
 
@@ -53,6 +55,17 @@ jobs:
           $p = Start-Process $w "-m unittest -v tests.test_agent tests.test_documents" -Wait -PassThru -RedirectStandardError sans_console.log
           Get-Content sans_console.log -Tail 60
           exit $p.ExitCode
+      - name: Apprendre un site, cinq fois de suite (pauses, reprises, disque lent)
+        if: always()
+        shell: pwsh
+        working-directory: Atlas_Transfert_Claude
+        env:
+          PYTHONUTF8: "1"
+        run: |
+          foreach ($n in 1..5) {
+            python -m unittest tests.test_site_web
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+          }
       - name: Coffre, notification et Edge
         if: always()
         env:
