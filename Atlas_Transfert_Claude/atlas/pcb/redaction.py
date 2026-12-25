@@ -142,6 +142,10 @@ WANTS = re.compile(rf"(?i)\b{VERB}\b[^.?!\n]{{0,60}}\b{THING}\b")
 ASKS = re.compile(r"(?i)^\s*(?:comment|pourquoi|c'est quoi|qu'est[- ]ce|quel(?:le)?s?\b|est[- ]ce que|explique|combien|résume)|\bcode\b|\bprogramme\b")
 
 
+CHAT_ANSWER = ("Je peux le faire dans l'**Atelier PCB** : schéma, carte, simulation et fichiers Gerber pour le fabricant. "
+               "Appuie sur le bouton ci-dessous : je prépare le circuit, puis tu le relis avant de fabriquer quoi que ce soit.")
+
+
 def wants(text):
     """La personne demande de fabriquer un schéma ou une carte, et pas seulement une explication."""
     return bool(WANTS.search(text)) and not ASKS.search(text)

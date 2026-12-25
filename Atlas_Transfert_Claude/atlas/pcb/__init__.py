@@ -268,7 +268,7 @@ class Workshop:
 
     # ------------------------------------------------------------------ description par l'IA
     def _ask(self, system, user, predict):
-        return self.share.ask(self, system, user, predict, model=self.state.router.route(user, domain="pcb")["model"])
+        return self.share.ask(self, system, user, predict, model=self.state.router.route(user, domain="code")["model"])
 
     def create(self, data):
         text = " ".join(str(data.get("texte") or "").split())[:3000]

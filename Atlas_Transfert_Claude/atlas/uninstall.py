@@ -220,6 +220,9 @@ def items(places):
                        "" if docker["answers"] else "Docker est arrêté : impossible de voir si tu as d'autres conteneurs. Démarre-le, puis appuie sur « Revérifier ».")
             out.append(_item("logiciel", "docker", "Docker Desktop (bac à sable)", "", "docker" in known, warning, admin=True,
                              command=str(desktop.parent / "Docker Desktop Installer.exe"), possible=(desktop.parent / "Docker Desktop Installer.exe").is_file()))
+        kicad = kicad_uninstaller()
+        if kicad:                     # v0.35.0 : installé depuis l'Atelier PCB
+            out.append(_item("logiciel", "kicad", "KiCad (cartes électroniques)", "", "kicad" in known, admin=True, command=str(kicad), possible=True))
         if win.wsl_ready():
             others = wsl_distributions()
             out.append(_item("logiciel", "wsl", "WSL 2 (sous-système Linux)", "", "wsl" in known,
@@ -230,6 +233,13 @@ def items(places):
                              "D'autres modules y sont installés : " + ", ".join(extra[:4]) + ("…" if len(extra) > 4 else "") + "." if extra else "",
                              command=row["quiet"], possible=True))
     return out
+
+
+def kicad_uninstaller():
+    """Désinstallateur du KiCad trouvé sur ce PC, ou None."""
+    from .pcb.kicad import find
+    found = find()
+    return next(iter(sorted(Path(found["cli"]).parent.parent.glob("uninstall*.exe"))), None) if found and WINDOWS else None
 
 
 def _ollama_command(row):
@@ -447,6 +457,14 @@ def remove_admin(docker, wsl, places, log=print):
     return left
 
 
+def remove_kicad(command, log=print):
+    from . import windows_setup as win
+    log("Windows va te demander l'autorisation pour désinstaller KiCad : réponds Oui.")
+    mine = Path(command).is_relative_to(os.getenv("LOCALAPPDATA") or "?")          # installé à la main pour cette seule personne
+    win.run_installer(command, ["/currentuser" if mine else "/allusers", "/S"], not mine, lambda t: log("Autorisation refusée : KiCad reste en place.") if "refusée" in t else None, timeout=1800)
+    return [] if _wait(lambda: not kicad_uninstaller(), 120) else ["KiCad"]
+
+
 def _shortcuts(places):
     """Anciens raccourcis d'Atlas, créés par des versions que l'installeur ne connaît pas."""
     if os.name != "nt":
@@ -497,6 +515,8 @@ def execute(plan, places, log=print):
         step("Ollama", lambda: [] if remove_ollama(soft["ollama"], places, log) else ["Ollama"])
     if "docker" in soft or "wsl" in soft:
         step("Docker et WSL", lambda: remove_admin(soft["docker"]["command"] if "docker" in soft else "", "wsl" in soft, places, log))
+    if "kicad" in soft:
+        step("KiCad", lambda: remove_kicad(soft["kicad"]["command"], log))
     for r in pick("voix"):
         step(r["label"], lambda r=r: [] if md.remove(places.data / "voix" / r["name"]) else [r["label"]])
     for r in pick("base"):

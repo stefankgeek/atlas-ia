@@ -43,6 +43,9 @@ def main():
     print("KiCad :", found)
     if not found:
         sys.exit("KiCad est absent.")
+    if "--installer" in sys.argv:
+        from atlas.uninstall import kicad_uninstaller
+        print("Désinstallateur :", kicad_uninstaller() or sys.exit("introuvable"))
     wrong = 0
     for key in [a for a in sys.argv[2:] if a in MODELES] or list(MODELES):
         started, ident = time.monotonic(), shop.from_model(key)["id"]

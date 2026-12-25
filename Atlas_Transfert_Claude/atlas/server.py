@@ -143,6 +143,8 @@ class State:
         self.protection=Protection(self)
         from .neurolab import NeuralLab
         self.neurolab=NeuralLab(self)   # v0.33.0
+        from .pcb import Workshop
+        self.pcb=Workshop(self)   # v0.35.0 : Atelier PCB
         self.guide=Guide(path,self)   # v0.18.0 : « Premiers pas »
 
     def uncensored_view(self,names=None):
@@ -231,6 +233,7 @@ class State:
         except Exception:pass
         self.storage.cancel()
         self.neurolab.close()
+        self.pcb.close()
         self.protection.close()
         self.speech.close()
         self.evolutive.close()
@@ -445,6 +448,18 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(self.state.neurolab.view())
             elif path == "/api/neurolab/job":
                 self.json(self.state.neurolab.job)
+            elif path == "/api/pcb":
+                self.json(self.state.pcb.view())
+            elif path == "/api/pcb/job":
+                self.json(self.state.pcb.job)
+            elif path == "/api/pcb/circuit":
+                self.json(self.state.pcb.get((query.get("id") or [""])[0]))
+            elif path == "/api/pcb/image":
+                found=self.state.pcb.picture((query.get("id") or [""])[0],(query.get("nom") or [""])[0])
+                if found:self.send_data(200,*found,policy="default-src 'none'; style-src 'unsafe-inline'")
+                else:self.json({"error":"Image absente."},404)
+            elif path == "/api/pcb/file":
+                self.send_data(200,self.state.pcb.file((query.get("id") or [""])[0],(query.get("nom") or [""])[0]),"application/octet-stream")
             elif path == "/api/protection":
                 self.json(self.state.protection.view())
             elif path == "/api/router":
@@ -711,6 +726,27 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(self.state.storage.erase_old(data.get("confirm")))
             elif path == "/api/storage/fast":
                 self.state.storage.fast(str(data.get("name","")),data.get("on"));self.json({"ok":True})
+            elif path == "/api/pcb/create":
+                self.json(self.state.pcb.create(data))
+            elif path == "/api/pcb/model":
+                self.json(self.state.pcb.from_model(str(data.get("modele",""))))
+            elif path == "/api/pcb/save":
+                self.json(self.state.pcb.save(data))
+            elif path == "/api/pcb/change":
+                self.json(self.state.pcb.change(str(data.get("id","")),data.get("texte")))
+            elif path == "/api/pcb/simulate":
+                self.json(self.state.pcb.simulate(str(data.get("id","")),data.get("appuyes") or []))
+            elif path == "/api/pcb/build":
+                self.json(self.state.pcb.build(str(data.get("id","")),data.get("trous") is not False))
+            elif path == "/api/pcb/install":
+                if data.get("confirm") is not True:raise ValueError("Confirme l'installation de KiCad.")
+                self.json(self.state.pcb.install())
+            elif path == "/api/pcb/cancel":
+                self.state.pcb.halt();self.json({"ok":True})
+            elif path in ("/api/pcb/agree","/api/pcb/delete"):
+                self.json(getattr(self.state.pcb,path.rsplit("/",1)[1])(str(data.get("id","")),data.get("confirm")))
+            elif path in ("/api/pcb/export","/api/pcb/open_kicad"):
+                self.json(getattr(self.state.pcb,path.rsplit("/",1)[1])(str(data.get("id",""))))
             elif path == "/api/neurolab/start":
                 self.json(self.state.neurolab.start(data))
             elif path == "/api/neurolab/cancel":
@@ -1032,6 +1068,15 @@ class Handler(BaseHTTPRequestHandler):
                         m.add_exchange(cid,user,answer,meta)
                         self.state.activity.say("question","Réponse donnée par ACEE, sans modèle de langage.",repeat=0)
                         self.json({"answer":answer,"metadata":meta});return
+                    if data.get("pcb") is not False and not user.strip().startswith("=") and not is_online(str(data.get("model","auto"))):
+                        # v0.35.0 : une IA de langage ne sait que décrire un circuit. L'Atelier PCB, lui, le fabrique.
+                        from .pcb.redaction import CHAT_ANSWER, wants
+                        if wants(user):
+                            pictures=[f["id"] for f in attached if f.get("kind")=="Image"]
+                            meta={"sources":[],"memory":[],"query":"","warnings":[],"model":"","pcb_offer":{"texte":user[:3000],"image":pictures[0] if pictures else ""},
+                                  "files":[{"id":f["id"],"name":f["name"],"kind":f["kind"]} for f in attached]}
+                            m.add_exchange(cid,shown,CHAT_ANSWER,meta,cards)
+                            self.json({"answer":CHAT_ANSWER,"metadata":meta});return
                     model=str(data.get("model","auto"))
                     level=str(data.get("level","normal"))
                     if level not in LEVELS:raise ValueError("Niveau inconnu.")
