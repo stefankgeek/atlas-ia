@@ -78,7 +78,7 @@ class EngineShare:
         finally:
             self.wanted.clear()
 
-    def ask(self, job, system, user, predict=700):
+    def ask(self, job, system, user, predict=700, ctx_max=8192, model="auto"):
         """Réponse JSON du modèle local, ou None après deux réponses illisibles."""
         failures = 0
         while failures < 2:
@@ -89,10 +89,10 @@ class EngineShare:
             self.holder = job
             try:
                 job.check()
-                model, ctx, _, _ = self.engine.resolve("auto")
-                room = max(600, (min(ctx, 8192) - predict) * 2 - len(system))   # environ deux caractères par token, par prudence
-                text = self.engine.chat(model, [{"role": "system", "content": system}, {"role": "user", "content": user[:room]}],
-                                        json_mode=True, num_ctx=min(ctx, 8192), num_predict=min(predict, max(128, ctx // 2)))
+                name, ctx, _, _ = self.engine.resolve(model)
+                room = max(600, (min(ctx, ctx_max) - predict) * 2 - len(system))   # environ deux caractères par token, par prudence
+                text = self.engine.chat(name, [{"role": "system", "content": system}, {"role": "user", "content": user[:room]}],
+                                        json_mode=True, num_ctx=min(ctx, ctx_max), num_predict=min(predict, max(128, ctx // 2)))
             except Stopped:
                 raise
             except Exception:
