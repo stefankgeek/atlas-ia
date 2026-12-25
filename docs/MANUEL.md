@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 183 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 67 mots.
+Les 186 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 69 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -11,7 +11,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 ## Sommaire
 
 - **[Bien démarrer](#theme-01_demarrer)** : [Par où commencer ?](#premiers-pas), [Où se trouve chaque outil ?](#menu), [Thème clair ou sombre](#apparence), [Le Mode expert](#mode-expert), [Protéger mon PC de la chaleur](#protection-pc), [Tout arrêter d'un coup](#tout-arreter), [Tout installer en une fois](#tout-installer), [Vérifier et réparer Atlas](#verifier-reparer), [L'adresse IP de ce PC](#adresse-ip), [Une seule fenêtre d'Atlas à la fois](#une-seule-fenetre), [L'adresse et le port de l'interface d'Atlas](#adresse-interface), [Où sont mes données ?](#dossier-donnees), [Sauvegarder mes données](#sauvegarder), [Mettre Atlas à jour](#mises-a-jour), [Le fichier .env](#jeton-github), [Les jauges CPU, GPU, RAM et VRAM](#charge-pc), [Voir ce que fait Atlas en direct](#activite), [La fenêtre noire qui s'ouvre avec Atlas](#fenetre-noire), [Désinstaller Atlas](#desinstaller), [Reprendre mes données après une réinstallation](#reprendre-donnees)
-- **[Le chat](#theme-02_chat)** : [Poser une question](#poser-question), [Faire un calcul sans IA](#calcul-direct), [Choisir l'IA qui répond](#modele-chat), [Mode Généraliste ou Développeur](#mode-chat), [Style de réponse](#style-reponse), [Agents et skills dans le chat](#agent-chat), [Recherche Internet dans le chat](#internet-chat), [Le mode Réflexion](#reflexion), [La case Mémoire](#memoire-chat), [Le niveau : Normal, Non censuré ou Extrême](#non-censure), [La case Connecteurs](#connecteurs-chat), [La case Experts réseau](#experts-reseau), [Le travail à plusieurs](#travail-a-plusieurs), [Joindre un fichier ou une image](#joindre-fichier), [Faire lire une image à Atlas](#images-vision), [Retenir ce que montre une image](#retenir-image), [Dicter et écouter les réponses](#dicter), [Installer une belle voix](#belles-voix), [Changer ou désinstaller la voix](#changer-voix), [Faire lire Atlas avec ma voix](#ma-voix), [Mes fichiers](#mes-fichiers), [Retrouver une conversation](#retrouver-conversation), [Exporter ou supprimer une conversation](#exporter-conversation), [Le panneau d'aperçu](#apercu-artefact)
+- **[Le chat](#theme-02_chat)** : [Poser une question](#poser-question), [Faire un calcul sans IA](#calcul-direct), [Choisir l'IA qui répond](#modele-chat), [Mode Généraliste ou Développeur](#mode-chat), [Style de réponse](#style-reponse), [Agents et skills dans le chat](#agent-chat), [Recherche Internet dans le chat](#internet-chat), [Le mode Réflexion](#reflexion), [La case Mémoire](#memoire-chat), [Le niveau : Normal, Non censuré ou Extrême](#non-censure), [La case Connecteurs](#connecteurs-chat), [La case Experts réseau](#experts-reseau), [Le travail à plusieurs](#travail-a-plusieurs), [Joindre un fichier ou une image](#joindre-fichier), [Quels fichiers Atlas sait lire et créer](#formats-fichiers), [Créer un PDF, un Word ou une archive](#creer-document), [Ouvrir un fichier protégé par un mot de passe](#fichier-protege), [Faire lire une image à Atlas](#images-vision), [Retenir ce que montre une image](#retenir-image), [Dicter et écouter les réponses](#dicter), [Installer une belle voix](#belles-voix), [Changer ou désinstaller la voix](#changer-voix), [Faire lire Atlas avec ma voix](#ma-voix), [Mes fichiers](#mes-fichiers), [Retrouver une conversation](#retrouver-conversation), [Exporter ou supprimer une conversation](#exporter-conversation), [Le panneau d'aperçu](#apercu-artefact)
 - **[Modèles et moteur local](#theme-03_modeles)** : [Choisir et installer une IA locale](#catalogue), [Choisir la meilleure IA pour mon PC](#meilleure-ia), [Chercher une autre IA](#chercher-ia), [Ajouter une source d'IA](#sources-ia), [Le second moteur : Qwen4 et les IA en plusieurs fichiers](#second-moteur), [Utiliser une IA déjà sur un disque](#ajouter-gguf), [Mettre à jour mes IA](#maj-ia), [Garder les fichiers d'origine des IA](#fichiers-origine), [Mes IA installées](#mes-ia), [Choisir l'IA par défaut](#ia-par-defaut), [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi), [Donner une IA à un sujet](#ia-par-sujet), [Comparer deux IA](#comparer-ia), [Supprimer une IA du PC](#supprimer-ia), [Le moteur Ollama](#moteur-ollama), [Le matériel détecté](#materiel-detecte), [Choisir la carte graphique](#carte-graphique), [Vulkan ou ROCm pour les cartes AMD](#moteur-amd), [Économiser la mémoire de la carte](#economie-vram), [Mesurer la vitesse de l'IA](#mesurer-vitesse), [Installer un modèle précis](#installer-par-nom), [Contexte maximal](#contexte), [Réponse maximale](#reponse-maximale)
 - **[IA en ligne](#theme-04_en_ligne)** : [Autoriser ou couper les IA en ligne](#enligne-activer), [Ajouter la clé d'un hébergeur gratuit](#cle-hebergeur), [Le Routeur Atlas](#routeur), [Les limites gratuites](#quotas), [Les leçons apprises en ligne](#lecons)
 - **[Direction d'Atlas](#theme-05_direction)** : [Appliquer ma direction](#direction-activer), [La mission](#mission), [Les objectifs](#objectifs), [Les règles « Toujours » et « Jamais »](#regles), [Ton, longueur et franchise](#caractere), [L'autonomie d'Atlas](#autonomie-skills), [Envoyer ma direction aux IA en ligne](#direction-en-ligne), [Essayer et revenir en arrière](#direction-essayer)
@@ -27,7 +27,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 - **[Plusieurs machines](#theme-14_reseau)** : [Relier un autre PC](#inscrire-machine), [Les ports utilisés par Atlas](#ports-reseau), [Limiter les ressources de ce PC](#cluster-ressources), [Brancher un autre moteur local](#moteur-externe), [Entraîner sur plusieurs PC](#cluster-entrainement), [Répartir un seul modèle sur plusieurs PC](#modele-reparti), [Configurer un rig : nom, adresse et cartes](#rig-reseau), [Budgets de mémoire du rig](#rig-memoire), [Atlas sur un téléphone Android](#android)
 - **[Connecteurs, disques et NAS](#theme-15_outils)** : [Ajouter un connecteur](#connecteurs-ajouter), [Autoriser ou bloquer un outil](#connecteurs-regles), [Où Atlas range ses fichiers](#ou-sont-mes-fichiers), [Déplacer les IA sur un autre disque](#deplacer-ia), [Garder une copie rapide d'une IA du NAS](#copie-rapide), [Utiliser un disque externe ou un NAS](#bibliotheque-externe), [Taille et rythme de l'archive](#bibliotheque-limites)
 - **[Dépannage](#theme-16_depannage)** : [« Aucun modèle » ou Atlas ne répond pas](#aucun-modele), [Contrôler et réparer le moteur des IA](#diagnostic-moteur), [Atlas est lent](#atlas-lent), [Mémoire insuffisante](#memoire-insuffisante), [« Port 11435 occupé »](#port-occupe), [Un téléchargement échoue](#telechargement-bloque), [Une mise à jour a été annulée](#maj-annulee), [Le micro ne marche pas](#micro-refuse), [Un autre PC refuse la connexion](#noeud-refuse), [Lire le journal de réparation](#journal)
-- **[Logiciels installés avec Atlas](#theme-17_logiciels)** : [La liste des logiciels installés avec Atlas](#logiciels-atlas), [Python et ses modules](#logiciel-python), [Ollama, le moteur des IA locales](#logiciel-ollama), [Ton IA locale (le modèle)](#logiciel-modele), [L'IA de vision, pour regarder les images](#logiciel-vision), [PyTorch, le moteur d'entraînement](#logiciel-pytorch), [WSL 2, le Linux intégré à Windows](#wsl), [Docker Desktop : l'installation pas à pas](#docker-desktop), [Le contrat et la licence de Docker](#docker-contrat), [Les images Docker d'Atlas](#docker-images), [Docker ne démarre pas : les pannes courantes](#docker-pannes), [Activer la virtualisation dans le BIOS](#virtualisation), [Redémarrer pendant l'installation](#redemarrage-installation), [Whisper, la dictée vocale](#logiciel-whisper), [RapidOCR, la lecture du texte des images](#logiciel-ocr), [Retirer un logiciel installé par Atlas](#desinstaller-logiciels)
+- **[Logiciels installés avec Atlas](#theme-17_logiciels)** : [La liste des logiciels installés avec Atlas](#logiciels-atlas), [Python et ses modules](#logiciel-python), [Ollama, le moteur des IA locales](#logiciel-ollama), [Ton IA locale (le modèle)](#logiciel-modele), [L'IA de vision, pour regarder les images](#logiciel-vision), [PyTorch, le moteur d'entraînement](#logiciel-pytorch), [WSL 2, le Linux intégré à Windows](#wsl), [Docker Desktop : l'installation pas à pas](#docker-desktop), [Le contrat et la licence de Docker](#docker-contrat), [Les images Docker d'Atlas](#docker-images), [Docker ne démarre pas : les pannes courantes](#docker-pannes), [Activer la virtualisation dans le BIOS](#virtualisation), [Redémarrer pendant l'installation](#redemarrage-installation), [Whisper, la dictée vocale](#logiciel-whisper), [La lecture du texte des images et des scans](#logiciel-ocr), [Retirer un logiciel installé par Atlas](#desinstaller-logiciels)
 - **[Lexique](#lexique)**
 
 <a name="theme-01_demarrer"></a>
@@ -712,7 +712,7 @@ Voir aussi : [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi) · 
 <a name="joindre-fichier"></a>
 ### Joindre un fichier ou une image
 
-Glisse des fichiers sur la fenêtre d'Atlas : PDF, Word, Excel, PowerPoint, code ou images. Une miniature montre chacun d'eux.
+Glisse des fichiers sur la fenêtre d'Atlas : PDF, Word, Excel, PowerPoint, archives, code ou images. Une miniature montre chacun d'eux.
 
 **Pourquoi ?** Tu vérifies d'un coup d'œil que c'est le bon fichier, avant et après l'envoi. Les miniatures sont faites sur ton PC.
 
@@ -729,7 +729,70 @@ Glisse des fichiers sur la fenêtre d'Atlas : PDF, Word, Excel, PowerPoint, code
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/joindre-fichier.webp" alt="Capture : Joindre un fichier ou une image" width="620">
 
-Voir aussi : [Faire lire une image à Atlas](#images-vision) · [Mes fichiers](#mes-fichiers)
+Voir aussi : [Quels fichiers Atlas sait lire et créer](#formats-fichiers) · [Ouvrir un fichier protégé par un mot de passe](#fichier-protege) · [Faire lire une image à Atlas](#images-vision) · [Mes fichiers](#mes-fichiers)
+
+<a name="formats-fichiers"></a>
+### Quels fichiers Atlas sait lire et créer
+
+Atlas lit et crée de vrais fichiers, sur ton PC. Quand il ne sait pas fabriquer un format, il le dit et propose le plus proche.
+
+**Pourquoi ?** Un fichier au bon nom mais au mauvais contenu ne s'ouvre pas. Atlas refuse d'en créer.
+
+**Comment faire**
+
+- Lire et créer : PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), LibreOffice (.odt, .ods, .odp), RTF, EPUB, texte, code, CSV, HTML, ZIP, 7z, TAR et GZ.
+- Lire seulement : PDF scannés (Windows en lit le texte), anciens Excel (.xls), images et RAR.
+- Avec LibreOffice installé : anciens Word (.doc) et PowerPoint (.ppt).
+- Créer un RAR demande WinRAR, car ce format lui est réservé. Sinon, Atlas propose un 7z ou un ZIP.
+
+**Exemple** : Joins une archive de factures et demande « Fais la liste des montants » : Atlas lit les documents rangés dedans.
+
+**Conseil** : Si une archive RAR ou 7z ne s'ouvre pas, installe 7-Zip (gratuit) : Atlas s'en sert tout seul. Une archive en plusieurs morceaux doit d'abord être extraite. Rien de ce qu'elle contient n'est lancé.
+
+Voir aussi : [Joindre un fichier ou une image](#joindre-fichier) · [Créer un PDF, un Word ou une archive](#creer-document) · [Ouvrir un fichier protégé par un mot de passe](#fichier-protege) · [Importer des documents](#importer-documents)
+
+<a name="creer-document"></a>
+### Créer un PDF, un Word ou une archive
+
+Demande un document dans le chat : Atlas l'écrit, puis fabrique le vrai fichier quand tu appuies sur « Télécharger ».
+
+**Pourquoi ?** Titres, listes, tableaux et accents sont mis en page. Tout se fait sur ton PC, sans service en ligne.
+
+**Comment faire**
+
+- Dis le format voulu : « en PDF », « dans un Excel », « dans un ZIP ».
+- Appuie sur « Télécharger », ou sur « Enregistrer dans Mes fichiers ».
+- « Exporter en PDF », sous n'importe quelle réponse, en fait un PDF.
+- « Tout télécharger en ZIP » apparaît quand une réponse contient plusieurs fichiers.
+
+**Exemple** : « Fais-moi un PDF d'une page sur les volcans, avec un tableau des cinq plus hauts. »
+
+**Conseil** : Relis le contenu affiché avant de télécharger : une IA peut se tromper. Un graphique devient un tableau de chiffres dans le PDF.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/creer-document.webp" alt="Capture : Créer un PDF, un Word ou une archive" width="620">
+
+Voir aussi : [Quels fichiers Atlas sait lire et créer](#formats-fichiers) · [Mes fichiers](#mes-fichiers) · [Le panneau d'aperçu](#apercu-artefact)
+
+<a name="fichier-protege"></a>
+### Ouvrir un fichier protégé par un mot de passe
+
+Quand un PDF ou une archive est protégé, Atlas demande son mot de passe au moment où tu le joins.
+
+**Pourquoi ?** Le mot de passe sert une fois, sur ton PC. Il n'est ni gardé, ni envoyé.
+
+**Comment faire**
+
+- Joins le fichier.
+- Écris son mot de passe, puis appuie sur « Ouvrir ».
+- Ferme la fenêtre pour renoncer : le fichier n'est pas joint.
+
+**Exemple** : Un bulletin de paie en PDF, protégé par ta date de naissance.
+
+**Conseil** : Le texte lu est gardé en clair sur ton PC, comme pour tout fichier joint. Pour un Word ou un Excel protégé, retire d'abord le mot de passe dans Office. Une archive RAR ou 7z protégée demande 7-Zip (gratuit).
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/fichier-protege.webp" alt="Capture : Ouvrir un fichier protégé par un mot de passe" width="620">
+
+Voir aussi : [Joindre un fichier ou une image](#joindre-fichier) · [Quels fichiers Atlas sait lire et créer](#formats-fichiers)
 
 <a name="images-vision"></a>
 ### Faire lire une image à Atlas
@@ -876,7 +939,7 @@ C'est le dossier où Atlas enregistre les fichiers qu'il crée pour toi : Docume
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/mes-fichiers.webp" alt="Capture : Mes fichiers" width="620">
 
-Voir aussi : [Joindre un fichier ou une image](#joindre-fichier) · [Où sont mes données ?](#dossier-donnees)
+Voir aussi : [Créer un PDF, un Word ou une archive](#creer-document) · [Joindre un fichier ou une image](#joindre-fichier) · [Où sont mes données ?](#dossier-donnees)
 
 <a name="retrouver-conversation"></a>
 ### Retrouver une conversation
@@ -1706,15 +1769,15 @@ Atlas découpe tes documents et les garde en mémoire pour toutes tes conversati
 **Comment faire**
 
 - Ouvre « Mémoire locale ».
-- Appuie sur « Choisir des fichiers » (8 Mio maximum chacun).
+- Appuie sur « Choisir des fichiers » (8 Mio maximum chacun) : PDF, Word, Excel, PowerPoint, LibreOffice, EPUB, texte, code ou archive.
 
 **Exemple** : Importe la notice PDF d'un appareil, puis demande « Comment le réinitialiser ? ».
 
-**Conseil** : Un PDF scanné est une image : Atlas ne peut pas lire son texte ici. Pour un seul message, utilise plutôt le trombone.
+**Conseil** : Windows lit le texte d'un PDF scanné ou d'une photo, avec parfois des erreurs. Pour un seul message, utilise plutôt le trombone.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/importer-documents.webp" alt="Capture : Importer des documents" width="620">
 
-Voir aussi : [Ajouter une connaissance](#ajouter-note) · [Joindre un fichier ou une image](#joindre-fichier) · [Ajouter des fichiers à un projet](#projet-fichiers)
+Voir aussi : [Ajouter une connaissance](#ajouter-note) · [Joindre un fichier ou une image](#joindre-fichier) · [Quels fichiers Atlas sait lire et créer](#formats-fichiers) · [Ajouter des fichiers à un projet](#projet-fichiers)
 
 <a name="filtrer-notes"></a>
 ### Retrouver, modifier ou supprimer une note
@@ -3400,20 +3463,20 @@ Atlas s'appuie sur des logiciels gratuits reconnus. « Tout installer » les té
 - Conseillé pour les images : une IA de vision (de 1,9 à 6,2 Go selon le PC).
 - Conseillé pour qu'Atlas apprenne : PyTorch (200 Mo à 3 Go selon la carte graphique).
 - Pour exécuter et tester du code : WSL 2 (environ 500 Mo), Docker Desktop (environ 600 Mo, plus 2 à 4 Go une fois lancé) et deux images Docker (environ 300 Mo).
-- Facultatifs : la dictée Whisper (environ 570 Mo) et la lecture du texte des images, RapidOCR (environ 150 Mo).
+- Facultatifs : la dictée Whisper (environ 570 Mo) et LibreOffice, à installer toi-même si tu as d'anciens fichiers .doc ou .ppt.
 
 **Exemple** : Sur un PC neuf avec 32 Go de mémoire, comptez environ 16 Go pour tout : 1 Go pour Ollama, 9,3 Go pour l'IA, 3,3 Go pour l'IA de vision, 200 Mo pour PyTorch, puis Docker et ses images.
 
 **Conseil** : Tous ces logiciels sont gratuits. Aucun ne demande de compte ni de carte bancaire. Docker demande seulement d'accepter son contrat, qui est gratuit pour un usage personnel.
 
-Voir aussi : [Tout installer en une fois](#tout-installer) · [Python et ses modules](#logiciel-python) · [Ollama, le moteur des IA locales](#logiciel-ollama) · [Ton IA locale (le modèle)](#logiciel-modele) · [L'IA de vision, pour regarder les images](#logiciel-vision) · [PyTorch, le moteur d'entraînement](#logiciel-pytorch) · [WSL 2, le Linux intégré à Windows](#wsl) · [Docker Desktop : l'installation pas à pas](#docker-desktop) · [Les images Docker d'Atlas](#docker-images) · [Whisper, la dictée vocale](#logiciel-whisper) · [RapidOCR, la lecture du texte des images](#logiciel-ocr) · [Retirer un logiciel installé par Atlas](#desinstaller-logiciels)
+Voir aussi : [Tout installer en une fois](#tout-installer) · [Python et ses modules](#logiciel-python) · [Ollama, le moteur des IA locales](#logiciel-ollama) · [Ton IA locale (le modèle)](#logiciel-modele) · [L'IA de vision, pour regarder les images](#logiciel-vision) · [PyTorch, le moteur d'entraînement](#logiciel-pytorch) · [WSL 2, le Linux intégré à Windows](#wsl) · [Docker Desktop : l'installation pas à pas](#docker-desktop) · [Les images Docker d'Atlas](#docker-images) · [Whisper, la dictée vocale](#logiciel-whisper) · [La lecture du texte des images et des scans](#logiciel-ocr) · [Retirer un logiciel installé par Atlas](#desinstaller-logiciels)
 
 <a name="logiciel-python"></a>
 ### Python et ses modules
 
-Python est le langage dans lequel Atlas est écrit. Les modules sont des briques déjà écrites : lire un PDF, un fichier Word, Excel ou PowerPoint, chercher sur le web, dessiner une image.
+Python est le langage dans lequel Atlas est écrit. Les modules sont des briques déjà écrites : lire ou créer un PDF, un fichier Word, Excel ou PowerPoint, chercher sur le web, dessiner une image.
 
-**Pourquoi ?** Sans Python, Atlas ne démarre pas. Sans les modules, Atlas démarre mais ne lit plus certains fichiers.
+**Pourquoi ?** Sans Python, Atlas ne démarre pas. Sans les modules, Atlas démarre mais ne lit et ne crée plus certains fichiers.
 
 **Comment faire**
 
@@ -3470,7 +3533,7 @@ Voir aussi : [Choisir et installer une IA locale](#catalogue) · [Ollama, le mot
 
 C'est une deuxième IA, plus petite, qui sait regarder une photo ou une capture d'écran. Atlas la prend tout seul quand tu joins une image, puis revient à ton IA habituelle.
 
-**Pourquoi ?** Une IA de texte ne voit rien. Sans IA de vision, Atlas ne connaît d'une image que sa taille et le texte lu par RapidOCR.
+**Pourquoi ?** Une IA de texte ne voit rien. Sans IA de vision, Atlas ne connaît d'une image que sa taille et le texte lu par Windows ou RapidOCR.
 
 **Comment faire**
 
@@ -3483,7 +3546,7 @@ C'est une deuxième IA, plus petite, qui sait regarder une photo ou une capture 
 
 **Conseil** : Tu peux la supprimer dans « Mes IA installées ». Atlas ne la retélécharge pas sans ton accord. La fenêtre de désinstallation la propose aussi.
 
-Voir aussi : [Faire lire une image à Atlas](#images-vision) · [La liste des logiciels installés avec Atlas](#logiciels-atlas) · [RapidOCR, la lecture du texte des images](#logiciel-ocr)
+Voir aussi : [Faire lire une image à Atlas](#images-vision) · [La liste des logiciels installés avec Atlas](#logiciels-atlas) · [La lecture du texte des images et des scans](#logiciel-ocr)
 
 <a name="logiciel-pytorch"></a>
 ### PyTorch, le moteur d'entraînement
@@ -3665,22 +3728,22 @@ Whisper transforme ta voix en texte, sur ton PC, sans rien envoyer sur Internet.
 Voir aussi : [Dicter et écouter les réponses](#dicter) · [La liste des logiciels installés avec Atlas](#logiciels-atlas)
 
 <a name="logiciel-ocr"></a>
-### RapidOCR, la lecture du texte des images
+### La lecture du texte des images et des scans
 
-RapidOCR lit le texte écrit dans une image : une capture d'écran, une photo de document, un scan.
+L'OCR lit le texte écrit dans une image : une capture d'écran, une photo de document, un PDF scanné. Windows 10 et 11 savent le faire : rien à installer.
 
-**Pourquoi ?** Facultatif. Un modèle de vision lit aussi les images ; RapidOCR est plus léger et plus rapide pour le texte seul.
+**Pourquoi ?** Un modèle de vision lit aussi les images. L'OCR est plus rapide pour le texte seul, et il lit les scans de plusieurs pages.
 
 **Comment faire**
 
-- Coche « Lecture du texte des images » dans « Tout installer », ou appuie sur « Réparer » à sa ligne.
-- Environ 150 Mo, sur ton PC, sans Internet ensuite.
+- Joins l'image ou le PDF scanné : Atlas en lit le texte sur ton PC, 30 pages au plus par document.
+- Hors de Windows, « Réparer » propose RapidOCR (environ 150 Mo) si ta version de Python le permet (3.12 ou plus ancienne).
 
 **Exemple** : Joins la photo d'une facture : Atlas en lit le texte et peut en parler.
 
-**Conseil** : Pour les écritures manuscrites, un modèle de vision donne souvent un meilleur résultat.
+**Conseil** : Si Windows ne lit rien, ajoute le français dans Paramètres, « Heure et langue », « Langue et région ». Pour les écritures manuscrites, un modèle de vision donne souvent un meilleur résultat.
 
-Voir aussi : [La liste des logiciels installés avec Atlas](#logiciels-atlas)
+Voir aussi : [La liste des logiciels installés avec Atlas](#logiciels-atlas) · [Joindre un fichier ou une image](#joindre-fichier)
 
 <a name="desinstaller-logiciels"></a>
 ### Retirer un logiciel installé par Atlas
@@ -3712,6 +3775,7 @@ Voir aussi : [Désinstaller Atlas](#desinstaller) · [La liste des logiciels ins
 | [Agent](#skills-activer) | Spécialiste décrit par un texte, qu'Atlas peut suivre pour une demande. |
 | [ANRE](#dnge-anre) | Partie d'Atlas qui invente et compare de petites architectures de réseaux. |
 | [API](#cle-hebergeur) | Porte d'entrée qui permet à deux programmes de se parler. |
+| [Archive](#formats-fichiers) | Fichier qui en contient plusieurs, souvent compressés : ZIP, RAR, 7z, TAR. |
 | [Artefact](#apercu-artefact) | Page, dessin ou schéma créé par Atlas et affiché à côté du chat. |
 | [Bac à sable](#docker) | Espace isolé où un programme peut tourner sans toucher au reste du PC. |
 | [Benchmark](#mesurer-vitesse) | Mesure de vitesse faite dans des conditions identiques. |
@@ -3731,6 +3795,7 @@ Voir aussi : [Désinstaller Atlas](#desinstaller) · [La liste des logiciels ins
 | [Embeddings](#choix-automatique) | Façon de transformer un texte en nombres pour comparer les sens. |
 | [Empreinte (SHA-256)](#inscrire-machine) | Longue suite de caractères qui identifie un fichier ou une machine. Si elle change, il faut vérifier pourquoi. |
 | [Entraînement](#entrainer-memoire) | Modification du modèle à partir d'exemples, pour qu'il retienne quelque chose. |
+| [EPUB](#formats-fichiers) | Format de livre numérique, lisible sur liseuse et téléphone. |
 | [Fichier .env](#jeton-github) | Fichier texte qui garde tes clés et des réglages, sur ton PC. |
 | [Fusion (mélange de modèles)](#melanger-ia) | Calcul d'une IA à partir des neurones de deux IA de la même famille. |
 | [GGUF](#fichiers-origine) | Format de fichier compact pour les modèles qui tournent sur un PC ou un téléphone. |
@@ -3750,7 +3815,7 @@ Voir aussi : [Désinstaller Atlas](#desinstaller) · [La liste des logiciels ins
 | [NAS](#bibliotheque-externe) | Boîtier avec des disques, relié au réseau de la maison, pour ranger des fichiers. |
 | [Non censuré (abliterated)](#non-censure) | Se dit d'un modèle dont on a retiré les refus. Il répond à presque tout, sans être plus fiable. |
 | [Nœud](#inscrire-machine) | Machine qui participe au travail d'un groupe. |
-| [OCR](#images-vision) | Lecture du texte contenu dans une image. |
+| [OCR](#logiciel-ocr) | Lecture du texte écrit dans une image ou un document scanné. |
 | [Ollama](#moteur-ollama) | Programme qui fait tourner les modèles sur ton PC. |
 | [Paramètres](#catalogue) | Nombres réglés pendant l'entraînement d'un modèle. « 4B » veut dire 4 milliards. |
 | [Pare-feu](#ports-reseau) | Protection qui bloque les connexions non prévues. |

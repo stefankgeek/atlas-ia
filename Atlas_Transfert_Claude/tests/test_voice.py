@@ -3,6 +3,7 @@ import base64
 import http.client
 import json
 import sys
+import os
 import tempfile
 import threading
 import types
@@ -64,7 +65,9 @@ class Diagnostic(unittest.TestCase):
             with patch("importlib.util.find_spec", return_value=None):
                 checks = {c["id"]: c for c in s.diagnose()}
         self.assertEqual((checks["voice"]["status"], checks["voice"]["repair"]), ("info", "voice"))
-        self.assertEqual((checks["ocr"]["status"], checks["ocr"]["repair"]), ("info", "ocr"))
+        # v0.34.0 : Windows lit lui-même le texte des images ; ailleurs, RapidOCR s'arrête à Python 3.12.
+        self.assertEqual((checks["ocr"]["status"], checks["ocr"]["repair"]),
+                         ("ok", None) if os.name == "nt" else ("info", "ocr" if sys.version_info < (3, 13) else None))
         self.assertIn("voice", setup_auto.Setup.REPAIRS)
         with tempfile.TemporaryDirectory() as d, patch("importlib.util.find_spec", return_value=True), patch("atlas.voice.broken", return_value=True):
             c = {c["id"]: c for c in setup_auto.Setup(Path(d), None, None, None, autostart=False).diagnose()}["voice"]

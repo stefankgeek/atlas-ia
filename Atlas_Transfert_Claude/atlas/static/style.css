@@ -762,3 +762,5 @@ details.expert>summary:hover{color:var(--ink)}
 .neurolab-table{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0;font-variant-numeric:tabular-nums}
 .neurolab-table th,.neurolab-table td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}
 .neurolab-detail{margin:6px 0}.neurolab-detail summary{cursor:pointer;font-size:12px;color:var(--accent-text)}
+/* v0.34.0 : mot de passe d'un fichier */
+.password-row{margin-top:14px}

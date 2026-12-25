@@ -12,3 +12,7 @@ python-pptx>=1.0,<2
 Pillow>=10,<13
 # Miniature de la première page des PDF joints (PDFium, licence BSD-3/Apache-2.0).
 pypdfium2>=4.30,<6
+# Création de PDF (licence BSD). Les versions 5.1.1 et suivantes exigent Pillow 13.
+reportlab>=4.2,<5.1.1
+# Lecture des anciens classeurs Excel .xls (licence BSD).
+xlrd>=2.0.1,<3

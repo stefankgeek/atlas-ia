@@ -497,6 +497,15 @@ v0.27.0-exp (installation fiable d'une IA), 23/12/2026 :
   reprise au démarrage, essai périmé après une mise à jour, mot de passe de proxy jamais affiché, routes HTTP.
 - NON vérifié : le PC Windows de l'auteur, sa carte AMD et une vraie coupure de sa connexion.
 
+v0.34.0-exp (documents et archives), 25/12/2026 :
+- Cause du PDF illisible : files.build n'avait aucune branche .pdf et écrivait le texte tel quel. Reproduit en 0.33.0, puis corrigé.
+- Exécuté sous Linux : PDF relus par pypdf et regardés page par page (listes, tableaux longs, code, caractères rares) ; .odt, .ods, .odp et .rtf ouverts par
+  LibreOffice, formules comprises ; vrais .doc, .xls et .ppt relus ; vrais .rar (RAR3 et RAR5) lus par bsdtar ; .zip et .7z protégés faits par 7-Zip.
+- Page ouverte dans Chromium : téléchargements, format proposé, « Tout télécharger en ZIP », mot de passe faux, juste, puis abandonné.
+- tests/test_documents.py : sous Windows, il lit aussi un scan avec la reconnaissance de texte de Windows et les archives avec tar.exe.
+- Connu : tar.exe ne lit pas les RAR3 « solides » ni les RAR protégés ; 7-Zip prend alors le relais s'il est installé.
+- NON vérifié : le PC de l'auteur, WinRAR (création de .rar), un EPUB sur une liseuse, l'arabe et l'hébreu dans un PDF (lettres non liées).
+
 v0.33.0-exp (Laboratoire neuronal), 23/12/2026 :
 - Exécuté pour de vrai sous Linux, sur processeur, avec le second moteur officiel et de vraies IA de 0,6 milliard de paramètres : mélange de Qwen3 0.6B et
   de Smoothie-Qwen3 0.6B (20 bonnes réponses sur 48, comme l'originale), adoption puis vérification en service, retour à l'IA précédente ; retrait de 4 couches

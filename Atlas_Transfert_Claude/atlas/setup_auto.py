@@ -35,7 +35,7 @@ TORCH_INDEX = {"cuda": "https://download.pytorch.org/whl/cu128", "cpu": "https:/
 # Modules Python que l'installation de base doit fournir (nom d'import -> rôle).
 LIBS = {"ddgs": "recherche web", "pypdf": "lecture PDF", "psutil": "Guardian (mesures matérielles)",
         "cryptography": "certificats des nœuds", "docx": "documents Word", "openpyxl": "classeurs Excel",
-        "pptx": "présentations PowerPoint", "PIL": "images", "pypdfium2": "miniatures des PDF"}
+        "pptx": "présentations PowerPoint", "reportlab": "création de PDF", "xlrd": "anciens classeurs Excel", "PIL": "images", "pypdfium2": "miniatures des PDF"}
 # Veille de départ, uniquement si aucun thème n'a encore été choisi : documentation publique.
 LEARNING_START = {"enabled": True,
                   "topics": ["Bibliothèque standard Python", "Référence JavaScript MDN", "apprentissage automatique"],
@@ -640,10 +640,13 @@ class Setup:
                        if has("faster_whisper") and broken() else "faster-whisper présent : bouton micro actif." if has("faster_whisper") else
                        "Optionnel. Réparer installe faster-whisper (environ 100 Mo) ; le modèle Whisper (≈ 470 Mo) se "
                        "télécharge à la première dictée.", "repair": None if has("faster_whisper") and not broken() else "voice"})
-        checks.append({"id": "ocr", "label": "Lecture du texte des images (OCR)", "status": "ok" if has("rapidocr_onnxruntime") else "info",
-                       "detail": "RapidOCR présent." if has("rapidocr_onnxruntime") else
-                       "Optionnel (un modèle Vision lit aussi les images). Réparer installe RapidOCR (environ 150 Mo).",
-                       "repair": None if has("rapidocr_onnxruntime") else "ocr"})
+        # v0.34.0 : Windows lit lui-même le texte des images et des scans. RapidOCR n'existe pas pour Python 3.13 et suivants.
+        rapid, windows, possible = has("rapidocr_onnxruntime"), os.name == "nt", sys.version_info < (3, 13)
+        checks.append({"id": "ocr", "label": "Lecture du texte des images et des scans (OCR)", "status": "ok" if rapid or windows else "info",
+                       "detail": "RapidOCR présent." if rapid else "Windows lit le texte lui-même : rien à installer." if windows else
+                       "Optionnel (un modèle Vision lit aussi les images). Réparer installe RapidOCR (environ 150 Mo)." if possible else
+                       "RapidOCR n'existe pas pour cette version de Python. Un modèle Vision lit aussi les images.",
+                       "repair": "ocr" if possible and not rapid and not windows else None})
         checks.append({"id": "hardware", "label": "Matériel", "status": "ok" if prof["nvidia"] else "info",
                        "detail": " ".join(prof["notes"]) or "GPU NVIDIA détecté.",
                        "cards": [c["name"] for c in prof["cards"]], "repair": None})
@@ -917,7 +920,7 @@ class Setup:
             "images": ("Images Python et JavaScript pour Docker", "environ 300 Mo",
                        "Atlas démarre Docker et les télécharge dès qu'il répond, au besoin après le redémarrage."),
             "voice": ("Dictée vocale locale (Whisper)", "environ 570 Mo", "Optionnel."),
-            "ocr": ("Lecture du texte des images (OCR)", "environ 150 Mo", "Optionnel."),
+            "ocr": ("Lecture du texte des images et des scans (OCR)", "environ 150 Mo", "Optionnel."),
         }
         seen = ids | need | ({"images"} if "docker" in ids else set())
         rows = []

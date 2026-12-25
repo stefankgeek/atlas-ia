@@ -15,6 +15,7 @@ from pathlib import Path
 from urllib.parse import urlsplit, parse_qs
 
 from .assistant import reply
+from .archives import PasswordNeeded
 from .memory import Memory, decode_file
 from .ollama import OllamaError
 from .brain import AtlasBrain
@@ -293,7 +294,7 @@ class Handler(BaseHTTPRequestHandler):
         if action=="chat/new":return {"id":pr.new_chat(int(data["project"]) if data.get("project") else None)}
         if action=="chat/move":return pr.move_chat(int(data["chat"]),int(data["project"]) if data.get("project") else None)
         if action=="file/add":
-            meta=self.state.files.upload(str(data.get("name","")),str(data.get("data","")))
+            meta=self.state.files.upload(str(data.get("name","")),str(data.get("data","")),str(data.get("password") or "") or None)
             return pr.add_file(int(data["project"]),self.state.files.get(meta["id"]))
         if action=="file/remove":return pr.remove_file(int(data["project"]),int(data["file"]))
         if action=="memory/refresh":
@@ -902,12 +903,14 @@ class Handler(BaseHTTPRequestHandler):
                     self.json(done)
                 except SandboxError as exc:self.json({"error":str(exc)},400)
             elif path == "/api/files/upload":
-                self.json(self.state.files.upload(str(data.get("name","")),str(data.get("data",""))))
+                self.json(self.state.files.upload(str(data.get("name","")),str(data.get("data","")),str(data.get("password") or "") or None))
             elif path == "/api/files/create":
                 folder=self.project_folder(data)
                 self.json(self.state.files.create(str(data.get("name","")),str(data.get("content","")),save=data.get("save") is True,folder=folder))
+            elif path == "/api/files/archive":
+                self.json(self.state.files.archive(str(data.get("name","")),data.get("files"),save=data.get("save") is True,folder=self.project_folder(data)))
             elif path == "/api/files/open":
-                self.json(self.state.files.open_workspace(str(data.get("name","")),self.project_folder(data)))
+                self.json(self.state.files.open_workspace(str(data.get("name","")),self.project_folder(data),str(data.get("password") or "") or None))
             elif path.startswith("/api/projects/"):
                 self.json(self.project_post(path[len("/api/projects/"):],data))
             elif path == "/api/learning/test":
@@ -1181,7 +1184,9 @@ class Handler(BaseHTTPRequestHandler):
                 self.json({"error":"Adresse inconnue."},404)
         except (KeyError, ValueError, OllamaError, OSError, RuntimeError) as exc:
             self.state.activity.say("erreur","Demande refusée : "+str(exc))
-            self.json({"error":str(exc)},400)
+            # v0.34.0 : l'interface demande le mot de passe, ou propose le format le plus proche.
+            self.json({"error":str(exc),**({"password":True} if isinstance(exc,PasswordNeeded) else {}),
+                       **({"nearest":exc.nearest} if getattr(exc,"nearest","") else {})},400)
         except Exception as exc:
             self.state.activity.say("erreur",f"Erreur interne : {type(exc).__name__}.")
             self.json({"error":f"Erreur interne : {type(exc).__name__}. Consulte le terminal."},500)
