@@ -7,7 +7,7 @@ async function api(path,body){
   if(body!==undefined){init.method="POST";init.headers["Content-Type"]="application/json";init.body=JSON.stringify(body)}
   const response=await fetch(path,init);
   const data=await response.json();
-  if(!response.ok)throw Error(data.error||"Requête impossible");
+  if(!response.ok)throw Object.assign(Error(data.error||"Requête impossible"),{password:!!data.password,nearest:data.nearest||""});
   return data;
 }
 function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n}
@@ -31,11 +31,18 @@ function codeExtension(language){
 }
 function b64ToBlob(b64){const bin=atob(b64);const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return new Blob([bytes])}
 function downloadBlob(name,blob){const link=el("a");link.href=URL.createObjectURL(blob);link.download=name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),1000)}
+async function createFile(name,content,save){
+  // Un format impossible à fabriquer (.doc, .rar sans WinRAR…) : Atlas propose le plus proche, au lieu d'un faux fichier.
+  const send=n=>api("/api/files/create",{name:n,content,save:!!save,project:currentProject()});
+  try{return await send(name)}catch(e){if(!e.nearest||!confirm(e.message+"\n\nCréer « "+e.nearest+" » à la place ?"))throw e.nearest?null:e;return send(e.nearest)}
+}
+function fileFailed(e){if(e)dialogError(e)}      // null : la personne a refusé le format proposé
+async function working(b,text,job){const before=b.textContent;b.disabled=true;b.lastChild.textContent=text;try{await job()}catch(e){fileFailed(e)}finally{b.disabled=false;if(b.textContent===text)b.lastChild.textContent=before}}
 function fileBlock(name,content){
-  // Bloc ```fichier:nom.ext``` écrit par le modèle : Atlas fabrique le vrai fichier (docx, xlsx, pptx, texte).
-  const wrap=el("div","code-block file-block");const bar=el("div","code-bar");bar.append(el("span","","📄 "+name));
-  const dl=button("Télécharger",async()=>{try{const r=await api("/api/files/create",{name,content,project:currentProject()});downloadBlob(r.name,b64ToBlob(r.data))}catch(e){dialogError(e)}});
-  const sv=button("Enregistrer dans Mes fichiers",async()=>{try{const r=await api("/api/files/create",{name,content,save:true,project:currentProject()});sv.textContent="Enregistré ✓";showNotice("Fichier enregistré : "+r.path+(r.previous?" (ancienne version gardée dans "+r.previous+")":""))}catch(e){dialogError(e)}});
+  // Bloc ```fichier:nom.ext``` écrit par le modèle : Atlas fabrique le vrai fichier (PDF, Word, Excel, archive…).
+  const wrap=el("div","code-block file-block");wrap.file={name,content};const bar=el("div","code-bar");bar.append(el("span","","📄 "+name));
+  const dl=button("Télécharger",()=>working(dl,"Création…",async()=>{const r=await createFile(name,content);downloadBlob(r.name,b64ToBlob(r.data))}));dl.title="Fabriquer le vrai fichier et le télécharger";
+  const sv=button("Enregistrer dans Mes fichiers",()=>working(sv,"Création…",async()=>{const r=await createFile(name,content,true);sv.textContent="Enregistré ✓";showNotice("Fichier enregistré : "+r.path+(r.previous?" (ancienne version gardée dans "+r.previous+")":""))}));
   const c=button("Copier",()=>copyText(content,c));
   bar.append(dl,sv,c);const kind=artifactKind("fichier:"+name);
   if(kind){const pv=iconButton("eye","Aperçu",()=>openArtifact({kind,content,title:name}));pv.title="Afficher dans le panneau d'aperçu";bar.prepend(pv)}
@@ -278,7 +285,9 @@ function renderText(parent,text){
     const fence=line.match(/^\s*(```+|~~~+)(.*)$/);
     if(fence){
       const h=fence[2].trim();const lang=/^(fichier|file):/i.test(h)?h:h.split(/\s/)[0];const code=[];i++;
-      while(i<lines.length&&!lines[i].trim().startsWith(fence[1]))code.push(lines[i++]);
+      // Un document peut contenir du code : « ```python » y ouvre un bloc intérieur, que le « ``` » suivant referme.
+      const whole=/^(fichier|file):/i.test(h);let inner=false;
+      while(i<lines.length){const t=lines[i].trim();if(t.startsWith(fence[1])){if(inner)inner=false;else if(whole&&/^[\w+#-]+$/.test(t.slice(fence[1].length)))inner=true;else break}code.push(lines[i++])}
       i++;parent.append(codeBlock(lang,code.join("\n")));continue;
     }
     const mOpen=line.trim().match(/^(\$\$|\\\[)(.*)$/);
@@ -402,6 +411,18 @@ function renderMessage(msg){
     });
     const seen=(meta.image||meta.vision)&&!(meta.vision_offer&&!meta.model);
     actions.append(c,seen?rememberImage(msg,body):memo);
+    if(msg.content.trim()){
+      const pdf=iconButton("download","Exporter en PDF",()=>working(pdf,"Création du PDF…",async()=>{
+        const r=await api("/api/files/create",{name:exportName(msg)+".pdf",content:msg.content,project:currentProject()});downloadBlob(r.name,b64ToBlob(r.data))}));
+      pdf.title="Télécharger cette réponse en PDF : titres, listes, tableaux et code sont mis en page";actions.append(pdf);
+    }
+    const made=[...body.querySelectorAll(".file-block")].map(n=>n.file).filter(Boolean);
+    if(made.length>1){
+      const zip=iconButton("download","Tout télécharger en ZIP",()=>working(zip,"Création du ZIP…",async()=>{
+        const r=await api("/api/files/archive",{name:exportName(msg)+".zip",files:made,project:currentProject()});downloadBlob(r.name,b64ToBlob(r.data));
+        if(r.refused.length)showNotice("Non mis dans le ZIP : "+r.refused.join(" | "))}));
+      zip.title="Les "+made.length+" fichiers de cette réponse dans une seule archive";actions.append(zip);
+    }
     {const sp=iconButton("volume-2","Lire",()=>speak(msg.content,sp),"speak-btn");sp.title="Lire la réponse à voix haute, sur ce PC. La voix se choisit dans « Belles voix »";actions.prepend(sp)}
     const idx=state.messages.indexOf(msg);
     if(idx===state.messages.length-1&&idx>0&&state.messages[idx-1].role==="user"&&state.messages[idx-1].id&&!state.busy){
@@ -628,9 +649,27 @@ async function saveNote(){
   }catch(e){dialogError(e)}
 }
 function base64File(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]);reader.onerror=reject;reader.readAsDataURL(file)})}
+// Fichier protégé (v0.34.0) : le mot de passe sert à la lecture, il n'est ni gardé ni envoyé ailleurs.
+let passwordAnswer=null;
+function askPassword(name,message){return new Promise(resolve=>{
+  $("password-sub").textContent=name;$("password-message").textContent=message?message[0].toUpperCase()+message.slice(1):"";$("file-password").value="";
+  passwordAnswer=resolve;$("password-dialog").showModal();$("file-password").focus()})}
+$("password-form").addEventListener("submit",e=>{e.preventDefault();const v=$("file-password").value;if(!v)return;const done=passwordAnswer;passwordAnswer=null;$("file-password").value="";$("password-dialog").close();done?.(v)});
+$("password-dialog").addEventListener("close",()=>{const done=passwordAnswer;passwordAnswer=null;$("file-password").value="";done?.(null)});
+async function sendFile(path,body){
+  try{return await api(path,body)}catch(e){
+    for(let error=e;;){
+      if(!error.password)throw error;
+      const password=await askPassword(body.name,error.message.startsWith(body.name)?error.message.slice(body.name.length+3):error.message);
+      if(password===null)throw Error("fichier protégé, non lu");
+      try{return await api(path,{...body,password})}catch(next){error=next}
+    }
+  }
+}
+function exportName(msg){return ((state.chats.find(x=>x.id===state.chat)?.title||"Réponse Atlas").replace(/[<>:"/\\|?*\x00-\x1f]/g,"_").trim().slice(0,80).replace(/[. ]+$/,"")||"Réponse Atlas")}
 async function importFiles(){
   const files=[...$("import-files").files];let done=0;const failures=[];$("import-files").disabled=true;
-  for(const f of files){try{$("import-feedback").textContent="Import de "+f.name+"…";if(f.size>8*1024*1024)throw Error("8 Mio maximum");await api("/api/notes/import",{name:f.name,data:await base64File(f)});done++}catch(e){failures.push(f.name+" : "+e.message)}}
+  for(const f of files){try{$("import-feedback").textContent="Import de "+f.name+"…";if(f.size>8*1024*1024)throw Error("8 Mio maximum");await sendFile("/api/notes/import",{name:f.name,data:await base64File(f)});done++}catch(e){failures.push(f.name+" : "+e.message)}}
   $("import-feedback").textContent=done+" fichier(s) importé(s). "+failures.join(" | ");$("import-files").value="";$("import-files").disabled=false;
   await loadNotes();
 }
@@ -897,6 +936,9 @@ async function onlineSave(path,data){
 }
 // v0.12.0 : bulles « i ». Le texte s'ouvre sous l'élément, au clic, à la souris comme au doigt.
 const INFOS={
+  importer:"Atlas lit le texte de tes documents et le garde sur ce PC, pour toutes tes conversations : PDF (même scannés), Word, Excel, PowerPoint, LibreOffice, EPUB, texte, code et archives ZIP, RAR ou 7z. Un fichier protégé demande son mot de passe, qui n'est pas gardé. Le texte lu, lui, est gardé en clair.",
+  motdepasse:"Le mot de passe sert à ouvrir ce fichier une fois, sur ce PC. Atlas ne le garde pas et ne l'envoie nulle part. Le texte lu est gardé avec la conversation, comme pour tout fichier joint.",
+  mesfichiers:"Le dossier où Atlas range ce qu'il crée : PDF, Word, Excel, PowerPoint, LibreOffice, RTF, EPUB, archives, code. Demande par exemple « Fais-moi un PDF de ce résumé », puis appuie sur « Enregistrer dans Mes fichiers ».",
   rangement:"La place prise par chaque sorte de fichier et le disque où elle se trouve. Les conversations et les souvenirs restent sur ce PC : une base ouverte sur un NAS s'abîme à la moindre coupure. Tu peux en faire une sauvegarde automatique plus bas.",
   deplacer:"Atlas copie tes IA, vérifie chaque fichier par son empreinte, change de dossier, puis contrôle que le moteur les retrouve toutes. Sinon il garde l'ancien dossier. L'ancienne copie reste là jusqu'à ce que tu l'effaces. Préfère un SSD : une IA rangée sur un disque dur ou un NAS met longtemps à se charger. Si tu utilises aussi Ollama en dehors d'Atlas, il continuera à chercher ses IA dans l'ancien dossier.",
   copierapide:"Pour une IA du second moteur rangée sur un NAS ou un disque externe : Atlas en garde une copie sur ce PC. Elle se charge plus vite et marche même si l'autre disque est débranché.",
@@ -2900,7 +2942,7 @@ async function attachFiles(files){
       const data=await base64File(f);
       // L'image s'affiche tout de suite, sans attendre la lecture de son texte.
       if(/^image\/(png|jpeg|gif|webp|bmp)$/.test(f.type)){item.local="data:"+f.type+";base64,"+data;renderAttachments()}
-      const saved=await api("/api/files/upload",{name:f.name,data});
+      const saved=await sendFile("/api/files/upload",{name:f.name,data});
       if(saved.thumb)delete item.local;
       Object.assign(item,saved,{loading:false});
     }catch(e){const why=e.message||"lecture impossible";failures.push(why.startsWith(f.name)?why:f.name+" : "+why);state.attachments=state.attachments.filter(a=>a!==item)}
@@ -2946,7 +2988,7 @@ async function loadWorkspace(){
   const list=$("workspace-list");list.replaceChildren();
   if(!r.files.length)list.append(el("p","hint","Aucun fichier pour le moment. Demande à Atlas de créer un document, puis « Enregistrer dans Mes fichiers »."));
   for(const f of r.files){const row=el("div","diag-row ok");const t=el("div");t.append(el("strong","",f.name),el("small","",Math.ceil(f.size/1024)+" Ko · "+new Date(f.modified*1000).toLocaleString("fr-FR")));
-    row.append(t,button("Joindre",async()=>{try{state.attachments.push(await api("/api/files/open",{name:f.name,project:currentProject()}));renderAttachments();$("workspace-dialog").close();$("prompt").focus()}catch(e){dialogError(e)}},"secondary"));list.append(row)}
+    row.append(t,button("Joindre",async()=>{try{state.attachments.push(await sendFile("/api/files/open",{name:f.name,project:currentProject()}));renderAttachments();$("workspace-dialog").close();$("prompt").focus()}catch(e){dialogError(e)}},"secondary"));list.append(row)}
 }
 $("workspace-open").addEventListener("click",()=>{$("workspace-dialog").showModal();loadWorkspace().catch(dialogError)});
 
@@ -3018,7 +3060,7 @@ $("project-export").addEventListener("click",async()=>{try{const r=await api("/a
 $("project-chat-new").addEventListener("click",async()=>{try{const d=await api("/api/projects/chat/new",{project:proj.id});$("project-dialog").close();await loadChats();await loadProjects();await selectChat(d.id);applyProjectSettings(proj.id);$("prompt").focus()}catch(e){dialogError(e)}});
 $("project-file-add").addEventListener("change",async()=>{
   const input=$("project-file-add");const fails=[];
-  for(const f of [...input.files]){try{if(f.size>25*1024*1024)throw Error("25 Mo maximum");$("project-sub").textContent="Lecture de "+f.name+"…";await api("/api/projects/file/add",{project:proj.id,name:f.name,data:await base64File(f)})}catch(e){fails.push(f.name+" : "+e.message)}}
+  for(const f of [...input.files]){try{if(f.size>25*1024*1024)throw Error("25 Mo maximum");$("project-sub").textContent="Lecture de "+f.name+"…";await sendFile("/api/projects/file/add",{project:proj.id,name:f.name,data:await base64File(f)})}catch(e){fails.push(f.name+" : "+e.message)}}
   input.value="";await openProject(proj.id);await loadProjects();if(fails.length)dialogError(Error(fails.join("\n")))});
 $("project-memory-refresh").addEventListener("click",async()=>{const b=$("project-memory-refresh");b.disabled=true;b.textContent="Atlas résume…";
   try{const p=await api("/api/projects/memory/refresh",{id:proj.id,model:$("model").value||"auto"});$("project-memory").value=p.memory}catch(e){dialogError(e)}finally{b.disabled=false;b.textContent="Mettre à jour avec Atlas"}});
@@ -3135,7 +3177,7 @@ loadProjects().catch(()=>{});
       return [text(left.length?"Tu as fait le tour. Étapes passées : "+left.map(s=>"« "+TITLES[s.id]+" »").join(", ")+". Tu peux y revenir quand tu veux."
           :"Ton IA est installée, elle a un objectif, une note de départ et une première séance derrière elle."),
         text("Pour la suite, trois habitudes suffisent :"),
-        list(["Parle-lui dans le chat, comme à une personne.","Lance une séance du Professeur de temps en temps, ou coche les séances régulières dans ses réglages.","Repasse un examen après un entraînement pour voir ses progrès."]),
+        list(["Parle-lui dans le chat, comme à une personne. Glisse-lui un document, ou demande-lui d'en créer un : PDF, Word, Excel ou archive ZIP.","Lance une séance du Professeur de temps en temps, ou coche les séances régulières dans ses réglages.","Repasse un examen après un entraînement pour voir ses progrès."]),
         text("Tu préfères écouter ? « Lire », sous une réponse, la lit à voix haute. « Belles voix » installe une voix plus naturelle."),
         text("Tu aimes l'électronique ? L'« Atelier PCB » transforme une phrase en schéma, en simulation et en carte prête à commander."),
         row(button("Aller au chat",()=>{$("guide-dialog").close();$("prompt").focus()},"primary"),open("Mode Professeur","teacher-open"),open("Atelier PCB","pcb-open"),open("Belles voix","speech-open"))];

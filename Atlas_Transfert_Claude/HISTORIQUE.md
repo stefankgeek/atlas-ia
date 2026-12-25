@@ -20,6 +20,19 @@ nombre de langages, fonctions « à développer ») ne correspondent plus toujou
 
 Code : `atlas/pcb/`. Essai réel : `outils/pcb_essai.py`. Mode d'emploi : chapitre « Atelier PCB » du manuel.
 
+## Nouveau v0.34.0 : de vrais PDF, et tous les formats de documents
+
+- **PDF réparés** : Atlas écrivait du texte dans un fichier nommé `.pdf`, illisible. Il fabrique maintenant un vrai PDF : titres, listes, tableaux, code, accents, numéros de page.
+- **Plus de faux fichiers** : un format qu'Atlas ne sait pas fabriquer (`.doc`, `.png`, `.mp3`…) est refusé, avec le format le plus proche en un clic.
+- **Créer aussi** : LibreOffice (`.odt`, `.ods`, `.odp`), RTF, EPUB, ZIP, 7z, TAR et GZ. Un RAR se crée seulement si WinRAR est installé.
+- **Lire aussi** : le contenu des ZIP, RAR, 7z, TAR, GZ, BZ2 et XZ, les EPUB, les anciens Excel, les PDF scannés, et les `.doc` et `.ppt` si LibreOffice est installé. Les accents des RTF sont corrigés.
+- **Scans et photos** : Windows lit le texte lui-même, sans rien installer. RapidOCR ne s'installait plus avec les versions récentes de Python.
+- **Mot de passe** : demandé pour un PDF ou une archive protégés, utilisé une fois, jamais gardé.
+- **Deux boutons** sous les réponses : « Exporter en PDF » et « Tout télécharger en ZIP ».
+- **Mémoire locale** : elle accepte les mêmes documents que le chat.
+
+Code : `atlas/documents.py`, `atlas/archives.py`, `atlas/ocr_windows.ps1`. Nouveaux modules : ReportLab et xlrd (licences BSD).
+
 ## Nouveau v0.33.0 : le Laboratoire neuronal
 
 - **Fabriquer une variante d'une IA**, sans toucher à l'originale : l'alléger (quantification), la mélanger avec une cousine, ou lui retirer des couches.

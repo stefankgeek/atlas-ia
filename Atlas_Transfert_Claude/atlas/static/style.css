@@ -763,6 +763,9 @@ details.expert>summary:hover{color:var(--ink)}
 .neurolab-table th,.neurolab-table td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}
 .neurolab-detail{margin:6px 0}.neurolab-detail summary{cursor:pointer;font-size:12px;color:var(--accent-text)}
 
+/* v0.34.0 : mot de passe d'un fichier */
+.password-row{margin-top:14px}
+
 /* v0.35.0 : Atelier PCB */
 #pcb-dialog{width:min(980px,96vw)}
 #pcb-home,#pcb-circuit{display:flex;flex-direction:column;gap:16px}

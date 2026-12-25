@@ -141,14 +141,51 @@ Conseil: Compte deux à quatre fois plus de temps. Une relecture n'est pas une p
 ## joindre-fichier | Joindre un fichier ou une image
 reglages: attach-files
 montre: .attach-button
-questions: joindre un fichier ; envoyer un pdf ; envoyer une photo ; analyser un excel ; taille maximum d'un fichier ; glisser un fichier dans le chat ; coller une capture d'écran ; voir la miniature d'un fichier
-mots: pièce jointe trombone pdf word excel powerpoint image photo capture glisser déposer coller miniature vignette aperçu
-voir: images-vision mes-fichiers
-Glisse des fichiers sur la fenêtre d'Atlas : PDF, Word, Excel, PowerPoint, code ou images. Une miniature montre chacun d'eux.
+questions: joindre un fichier ; envoyer un pdf ; envoyer une photo ; analyser un excel ; taille maximum d'un fichier ; joindre un zip ou un rar ; lire un pdf scanné ; glisser un fichier dans le chat ; coller une capture d'écran ; voir la miniature d'un fichier
+mots: pièce jointe trombone pdf word excel powerpoint image photo capture glisser déposer coller miniature vignette aperçu zip rar scan
+voir: formats-fichiers fichier-protege images-vision mes-fichiers
+Glisse des fichiers sur la fenêtre d'Atlas : PDF, Word, Excel, PowerPoint, archives, code ou images. Une miniature montre chacun d'eux.
 Pourquoi: Tu vérifies d'un coup d'œil que c'est le bon fichier, avant et après l'envoi. Les miniatures sont faites sur ton PC.
 Comment: Glisse tes fichiers n'importe où sur le chat, ou choisis-les avec le trombone (10 par message, 25 Mo maximum chacun). | Pour une capture d'écran, appuie sur Ctrl+V. | Clique sur une miniature pour l'agrandir, ou sur sa croix pour la retirer. | Écris ce que tu veux en faire, puis envoie.
 Exemple: Joins un tableau Excel et demande « Fais un graphique des ventes par mois ».
 Conseil: Pour les tableaux, Atlas calcule lui-même les sommes et les moyennes : elles sont exactes.
+
+## formats-fichiers | Quels fichiers Atlas sait lire et créer
+montre: -
+questions: quels formats de fichiers ; quels fichiers atlas peut lire ; ouvrir un rar ; lire un zip ; ouvrir un 7z ; lire un ancien fichier doc ; atlas ne lit pas mon fichier
+mots: format extension pdf docx odt epub rtf zip rar 7z tar gz doc xls ppt archive compressé
+voir: joindre-fichier creer-document fichier-protege importer-documents
+Atlas lit et crée de vrais fichiers, sur ton PC. Quand il ne sait pas fabriquer un format, il le dit et propose le plus proche.
+Pourquoi: Un fichier au bon nom mais au mauvais contenu ne s'ouvre pas. Atlas refuse d'en créer.
+Comment: Lire et créer : PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), LibreOffice (.odt, .ods, .odp), RTF, EPUB, texte, code, CSV, HTML, ZIP, 7z, TAR et GZ. | Lire seulement : PDF scannés (Windows en lit le texte), anciens Excel (.xls), images et RAR. | Avec LibreOffice installé : anciens Word (.doc) et PowerPoint (.ppt). | Créer un RAR demande WinRAR, car ce format lui est réservé. Sinon, Atlas propose un 7z ou un ZIP.
+Exemple: Joins une archive de factures et demande « Fais la liste des montants » : Atlas lit les documents rangés dedans.
+Conseil: Si une archive RAR ou 7z ne s'ouvre pas, ou si Atlas signale qu'il y manque des fichiers (noms en grec, en russe, en chinois…), installe 7-Zip (gratuit) : Atlas s'en sert tout seul. Une archive en plusieurs morceaux doit d'abord être extraite. Rien de ce qu'elle contient n'est lancé.
+
+## creer-document | Créer un PDF, un Word ou une archive
+montre: .file-block
+ouvre: -
+questions: créer un pdf ; faire un document word ; exporter une réponse en pdf ; télécharger tous les fichiers ; créer un zip ; atlas peut-il faire un tableau excel
+mots: créer fabriquer pdf word excel powerpoint zip télécharger exporter document
+voir: formats-fichiers mes-fichiers apercu-artefact
+Demande un document dans le chat : Atlas l'écrit, puis fabrique le vrai fichier quand tu appuies sur « Télécharger ».
+Pourquoi: Titres, listes, tableaux et accents sont mis en page. Tout se fait sur ton PC, sans service en ligne.
+Comment: Dis le format voulu : « en PDF », « dans un Excel », « dans un ZIP ». | Appuie sur « Télécharger », ou sur « Enregistrer dans Mes fichiers ». | « Exporter en PDF », sous n'importe quelle réponse, en fait un PDF. | « Tout télécharger en ZIP » apparaît quand une réponse contient plusieurs fichiers.
+Exemple: « Fais-moi un PDF d'une page sur les volcans, avec un tableau des cinq plus hauts. »
+Conseil: Relis le contenu affiché avant de télécharger : une IA peut se tromper. Un graphique devient un tableau de chiffres dans le PDF.
+
+## fichier-protege | Ouvrir un fichier protégé par un mot de passe
+reglages: file-password
+montre: #file-password
+fenetre: password-dialog
+ouvre: -
+questions: ouvrir un pdf protégé ; mot de passe d'un fichier ; archive avec mot de passe ; zip protégé
+mots: mot passe protégé chiffré verrouillé pdf zip
+voir: joindre-fichier formats-fichiers
+Quand un PDF ou une archive est protégé, Atlas demande son mot de passe au moment où tu le joins.
+Pourquoi: Le mot de passe sert une fois, sur ton PC. Il n'est ni gardé, ni envoyé.
+Comment: Joins le fichier. | Écris son mot de passe, puis appuie sur « Ouvrir ». | Ferme la fenêtre pour renoncer : le fichier n'est pas joint.
+Exemple: Un bulletin de paie en PDF, protégé par ta date de naissance.
+Conseil: Le texte lu est gardé en clair sur ton PC, comme pour tout fichier joint. Pour un Word ou un Excel protégé, retire d'abord le mot de passe dans Office. Une archive RAR ou 7z protégée demande 7-Zip (gratuit).
 
 ## images-vision | Faire lire une image à Atlas
 ouvre: catalogue-open
@@ -229,7 +266,7 @@ ouvre: workspace-open
 montre: #workspace-path
 questions: où sont les fichiers créés par atlas ; retrouver un fichier ; ancienne version d'un fichier
 mots: documents dossier fichiers création versions
-voir: joindre-fichier dossier-donnees
+voir: creer-document joindre-fichier dossier-donnees
 C'est le dossier où Atlas enregistre les fichiers qu'il crée pour toi : Documents\Atlas.
 Pourquoi: Atlas n'écrit tes fichiers que dans ce dossier. Le reste de ton PC n'est pas modifié.
 Comment: Appuie sur l'icône de dossier à côté du micro. | « Joindre » ajoute un fichier à ton prochain message pour le relire ou le modifier.
