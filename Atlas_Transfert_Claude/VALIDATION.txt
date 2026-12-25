@@ -587,3 +587,15 @@ v0.36.0-exp (agent, tâches, réflexes, accès, téléphone), 25/12/2026 :
 - Page ouverte dans Chromium, taille PC et 390 px, clair et sombre. Page du téléphone : liaison par code, question et travaux, avec un téléphone émulé et un Tailscale simulé.
 - NON vérifié : un vrai compte Google, un vrai Tailscale, un vrai téléphone, un vrai connecteur en ligne, le choix d'un dossier dans la fenêtre de Windows, et la qualité
   des travaux avec une vraie IA locale. Le gain des réflexes ne se mesurera qu'à l'usage.
+
+v0.37.0-exp (apprendre un site entier), 25/12/2026 :
+- Exécuté avec le vrai moteur Ollama (Linux, processeur), Qwen3 1.7B et Qwen3-VL 2B, sur un mini-forum d'électronique fabriqué : discussion de panne, cours et schéma lus,
+  2 fiches et une conclusion écrites, puis retrouvées en premier par la recherche du chat. Le lien vers Wikipédia n'a pas été ouvert.
+- Exécuté sur un vrai site en ligne (nodejs.org, une rubrique, 2 pages apprises) : 7 adresses demandées, toutes sur ce site. Cet essai a révélé deux défauts, corrigés : une
+  rubrique déplacée par le site, et une page jugée « inutile » par la petite IA malgré de vraies informations.
+  Pour cet essai, la connexion passait par le proxy de la machine de développement ; le contrôle des adresses du site, lui, était le vrai.
+- Constat : une IA de 1,7 milliard de paramètres se trompe dans ses fiches (elle a confondu diode coupée et diode en court-circuit). Les sources sont citées pour vérifier.
+- tests/test_site_web.py (faux web, fausse IA) : liens, redirections et images d'un autre site refusés, robots.txt et « noai », suite des discussions, partie de site, limite, pause,
+  fermeture puis reprise, pannes du site et du moteur, horaires, images sans IA qui voit, nouveautés, oubli sans toucher aux autres notes.
+- Page ouverte dans Chromium, taille PC et 390 px, clair et sombre. Un lien collé dans l'Explorateur ouvre bien « Apprendre un site ».
+- NON vérifié : un grand forum lu en entier, le PC Windows de l'auteur avec sa carte AMD, le temps réel par page avec images, et un site qui n'affiche rien sans JavaScript (non lu).

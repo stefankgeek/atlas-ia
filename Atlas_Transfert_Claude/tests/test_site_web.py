@@ -98,7 +98,7 @@ class FakeEngine:
             return json.dumps({"themes": [{"title": "Alimentations", "numbers": [1, 2, 3, 4]}]})
         if system.startswith("Tu transformes"):
             return json.dumps({"summary": "Dépanner une alimentation", "know": ["Le condensateur se mesure en premier [1]"],
-                               "problems": [{"symptom": "Pas de 12 V", "cause": "Pont grillé", "checks": "Mesurer C1", "fix": "Changer le pont [1]"}], "method": ["Couper le secteur [1]"], "care": ["Condensateur chargé [1]"]})
+                               "problems": [{"symptom": "Pas de 12 V", "cause": "Pont grillé", "checks": ["Mesurer C1", "Mesurer D1"], "fix": "Changer le pont [1]"}], "method": ["Couper le secteur [1]"], "care": ["Condensateur chargé [1]"]})
         if system.startswith("Tu tires"):
             return json.dumps({"summary": "Atlas sait dépanner une alimentation.", "skills": ["Tester un pont de diodes"], "gaps": ["Les alimentations à découpage"]})
         return json.dumps({"useful": True, "theme": "Alimentation", "summary": "Panne d'alimentation résolue", "facts": ["C1 vaut 470 µF"],
@@ -161,7 +161,7 @@ class LearnTests(Base):
         self.assertEqual([c[0] for c in self.engine.kinds("Tu regardes")], ["qui-voit"])
         sheets = self.si.sheets(s["id"])
         self.assertTrue(sheets[0]["last"])
-        self.assertIn("Changer le pont", sheets[1]["text"])
+        self.assertIn("À mesurer : Mesurer C1 ; Mesurer D1 · Solution : Changer le pont", sheets[1]["text"])
         self.assertIn(ROOT + "forum/viewtopic.php?t=1", sheets[1]["text"])
         self.assertEqual(s["skills"], ["Tester un pont de diodes"])
         texts = "\n".join(n["text"] for n in self.notes())
