@@ -19,12 +19,20 @@ def mask(text):
     return text, n
 
 
+def light(safe):
+    """Titres, gras, code et puces, sur un texte déjà échappé."""
+    safe = re.sub(r"(?m)^#{1,6}\s+(.+)$", r"<b>\1</b>", safe)
+    safe = re.sub(r"(?m)^(\s*)[*-]\s+", r"\1• ", safe)
+    safe = re.sub(r"\*\*([^*\n]+)\*\*", r"<b>\1</b>", safe)
+    return re.sub(r"`([^`\n]+)`", r"<code>\1</code>", safe)
+
+
 def body(text):
     out = []
     for i, part in enumerate(re.split(r"```[^\n]*\n(.*?)(?:```|\Z)", text, flags=re.S)):
         if part.strip():
             safe = html.escape(part.strip("\n"))
-            out.append(f"<pre>{safe}</pre>" if i % 2 else f'<div class="t">{safe}</div>')
+            out.append(f"<pre>{safe}</pre>" if i % 2 else f'<div class="t">{light(safe)}</div>')
     return "".join(out)
 
 

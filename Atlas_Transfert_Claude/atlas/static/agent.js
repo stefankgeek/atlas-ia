@@ -13,7 +13,7 @@ function choices(target,rows,chosen){
   const box=$(target);box.replaceChildren();
   for(const r of rows){
     const l=el("label","memory-toggle"),c=el("input");c.type="checkbox";c.value=r.id;c.checked=chosen.includes(r.id)&&!r.off;c.disabled=!!r.off;if(r.off)l.title=r.off;
-    l.append(c,document.createTextNode(" "+r.label));if(r.off)l.append(el("small","hint"," "+r.off));box.append(l);
+    const t=el("span","",r.label);if(r.off)t.append(el("small","",r.off));l.append(c,t);box.append(l);
   }
 }
 const chosen=target=>[...$(target).querySelectorAll("input:checked")].map(c=>c.value);
@@ -29,6 +29,7 @@ function toast(row){
   const go=row.run?()=>agentPanel.show(row.run):row.kind==="reflexe"?()=>$("reflex-open").click():row.task&&row.kind==="tache"?()=>$("tasks-open").click():null;
   if(go)bar.append(button("Voir",()=>{shut();document.querySelectorAll("dialog[open]").forEach(d=>d.close());go()},"primary"));
   bar.append(button(go?"Plus tard":"J'ai compris",shut,"secondary"));t.append(bar);$("toasts").append(t);
+  if($("toasts").matches(":popover-open"))$("toasts").hidePopover();$("toasts").showPopover();   // au-dessus d'une fenêtre ouverte
   while($("toasts").children.length>4)$("toasts").firstChild.remove();
   if(row.kind==="fin")setTimeout(shut,30000);
 }
@@ -175,7 +176,7 @@ const taskPanel=(()=>{
   function history(t){
     const d=el("details");d.append(el("summary","","Les dernières fois ("+t.history.length+")"));
     for(const h of t.history){
-      const text=when(h.at)+" · "+(h.reminded?"rappel envoyé":h.error||(h.gone?"travail effacé":({termine:"terminé",echec:"échec",arrete:"arrêté",interrompu:"interrompu",accord:"t'attend"}[h.state]||"en cours")+(h.summary?" · "+h.summary.slice(0,140):"")));
+      const text=when(h.at)+" · "+(h.reminded?"rappel envoyé":h.error||(h.gone?"travail effacé":({termine:"terminé",echec:"échec",arrete:"arrêté",interrompu:"interrompu",accord:"t'attend"}[h.state]||"en cours")+(h.summary?" · "+h.summary.replaceAll("**","").slice(0,140):"")));
       d.append(noteItem(text,"",...(h.run&&!h.gone?[button("Voir",()=>{$("tasks-dialog").close();agentPanel.show(h.run)},"secondary")]:[])));
     }
     return d;
@@ -321,7 +322,7 @@ function subjectLine(msg,r){
 (()=>{
   let page=null,wait=null;
   const ask=save=>plus("partage",{chat:state.chat,hide:$("share-hide").checked,names:$("share-names").value,save});
-  const load=()=>attempt("share-text",async()=>{page=await ask(false);$("share-view").srcdoc=page.html;$("share-text").textContent=plural(page.messages,"message")+", "+plural(page.hidden,"passage caché","passages cachés")+". Relis avant d'envoyer."});
+  const load=()=>attempt("share-text",async()=>{page=await ask(false);const view=await api("/api/artifacts",{kind:"html",content:page.html,title:"Partage"});$("share-view").src=view.url||"/artifact/"+view.id;$("share-text").textContent=plural(page.messages,"message")+", "+plural(page.hidden,"passage caché","passages cachés")+". Relis avant d'envoyer."});
   $("share").onclick=()=>{$("share-dialog").showModal();load()};$("share-hide").onchange=load;$("share-names").addEventListener("input",()=>{clearTimeout(wait);wait=setTimeout(load,500)});
   $("share-save").onclick=()=>attempt("share-text",async()=>{const r=await ask(true);$("share-text").textContent="Page enregistrée : "+r.path});
   $("share-download").onclick=()=>attempt("share-text",async()=>{page=await ask(false);downloadBlob(page.name,new Blob([page.html],{type:"text/html"}))});

@@ -23,7 +23,7 @@ function write(box,text){
   });
 }
 const bottom=()=>{const m=$("messages");m.scrollTop=m.scrollHeight};
-function bubble(m){const b=el("div","msg "+(m.role==="user"?"user":"atlas"));write(b,m.content);return b}
+function bubble(m){const b=el("div","msg "+(m.role==="user"?"user":"atlas"));write(b,m.content);if(m.metadata?.task_offer)b.append(el("p","empty","Le bouton « Programmer » est sur ton PC, dans cette conversation."));return b}
 async function openChat(id){
   st.chat=Number(id)||0;const rows=st.chat?await api("/api/messages?id="+st.chat):[];
   $("messages").replaceChildren(...(rows.length?rows.map(bubble):[el("p","empty","Écris ta demande. C'est ton PC qui répond, avec ton IA.")]));bottom();
@@ -90,7 +90,7 @@ async function loadTasks(){
   const d=await api("/api/plus/taches");
   draw("tasks",JSON.stringify(d.tasks),()=>d.tasks.length?d.tasks.map(t=>{
     const c=el("div","card"),bar=el("div","bar"),h=t.history[0];c.append(el("h2","",t.name),el("small","",t.label+(t.enabled&&t.next?" · prochaine fois : "+when(t.next):" · en pause")));
-    if(h?.summary)c.append(el("p","",h.summary));bar.append(button("Lancer maintenant",async()=>{await api("/api/plus/taches/run",{id:t.id});show(t.remind?"tasks":"work")}));c.append(bar);return c;
+    if(h?.summary){const s=el("p");write(s,h.summary);c.append(s)}bar.append(button("Lancer maintenant",async()=>{await api("/api/plus/taches/run",{id:t.id});show(t.remind?"tasks":"work")}));c.append(bar);return c;
   }):[el("p","empty","Aucune tâche programmée. Tu les crées depuis le PC.")]);
 }
 async function tick(){

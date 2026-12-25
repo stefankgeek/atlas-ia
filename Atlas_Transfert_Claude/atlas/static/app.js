@@ -453,9 +453,8 @@ function renderChats(){
     b.append(document.createTextNode(x.title));b.title=x.title;list.append(b);
   }
   const cur=state.chats.find(x=>x.id===state.chat);
-  const brief=state.chat<0;document.documentElement.classList.toggle("brief",brief);$("chat-project").disabled=brief;
+  const brief=state.chat<0;document.documentElement.classList.toggle("brief",brief);
   $("chat-title").textContent=brief?"Conversation éphémère":cur?.title||"Nouvelle conversation";
-  $("subtitle").textContent=brief?"Rien n'est écrit sur le disque ni appris. Elle disparaît à la fermeture d'Atlas.":"Ton assistant personnel, sur ton ordinateur.";
   $("share").disabled=state.busy||!state.messages.length;
   if(typeof renderProjectPicker==="function")renderProjectPicker(cur);
   $("delete-chat").disabled=state.busy||!state.chat;
@@ -2979,9 +2978,9 @@ function renderProjects(){
 function renderProjectPicker(cur){
   const sel=$("chat-project");const val=cur&&cur.project?String(cur.project):"";
   state.projects=state.projects||[];sel.replaceChildren(new Option("Aucun projet",""),...state.projects.map(p=>new Option(p.name,String(p.id))));
-  sel.value=val;sel.disabled=state.busy||!state.chat;
+  sel.value=val;sel.disabled=state.busy||!(state.chat>0);
   const p=state.projects.find(x=>String(x.id)===val);
-  $("subtitle").textContent=p?"Projet : "+p.name+(p.description?" — "+p.description:""):"Ton assistant personnel, sur ton ordinateur.";
+  $("subtitle").textContent=state.chat<0?"Rien n'est écrit sur le disque ni appris. Elle disparaît à la fermeture d'Atlas.":p?"Projet : "+p.name+(p.description?" — "+p.description:""):"Ton assistant personnel, sur ton ordinateur.";
   document.querySelectorAll(".project-entry").forEach((b,i)=>b.classList.toggle("active",state.projects[i]&&String(state.projects[i].id)===val));
 }
 $("chat-project").addEventListener("change",async()=>{if(!state.chat)return;try{await api("/api/projects/chat/move",{chat:state.chat,project:$("chat-project").value||null});await loadChats();await loadProjects();if(currentProject())applyProjectSettings(currentProject())}catch(e){popError(e)}});

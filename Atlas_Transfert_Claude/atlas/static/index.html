@@ -332,7 +332,7 @@
     <div class="dialog-header"><div><h2>Confier un travail <button type="button" class="info" data-info="agent" aria-label="À quoi ça sert ?">i</button></h2><p>Donne un but. Atlas prépare son plan, agit étape par étape, contrôle le résultat et te rend compte.</p></div><button class="close" data-close="agent-dialog" aria-label="Fermer">×</button></div>
     <div class="dialog-body">
       <form id="agent-form" class="panel">
-        <label class="field">Ce qu'Atlas doit faire<textarea id="agent-goal" rows="3" maxlength="4000" placeholder="Ex. Range les factures de ce dossier par année, puis fais un tableau avec la date, le fournisseur et le montant"></textarea></label>
+        <label class="field">Ce qu'Atlas doit faire<textarea id="agent-goal" autofocus rows="3" maxlength="4000" placeholder="Ex. Range les factures de ce dossier par année, puis fais un tableau avec la date, le fournisseur et le montant"></textarea></label>
         <label class="field">Dossier confié (facultatif)<span class="path-row"><input id="agent-folder" type="text" maxlength="400" placeholder="Ex. D:\Factures" autocomplete="off"><button type="button" class="secondary" data-pick="agent-folder" title="Choisir le dossier dans une fenêtre de Windows"><svg class="ico" aria-hidden="true"><use href="#i-folder-search"/></svg> Choisir…</button></span></label>
         <div class="panel-heading"><h3>Ce qu'il a le droit de faire</h3><button type="button" class="info" data-info="agentdroits" aria-label="À quoi ça sert ?">i</button></div>
         <div id="agent-rights" class="rights"></div>
@@ -1343,6 +1343,6 @@ docs.ollama.com"></textarea></label>
       </section>
     </div>
   </dialog>
-  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+  <div id="toasts" class="toasts" popover="manual" role="status" aria-live="polite"></div>
 </body>
 </html>
