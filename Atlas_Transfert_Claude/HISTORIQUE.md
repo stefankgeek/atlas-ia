@@ -6,6 +6,20 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.35.0 : l'Atelier PCB
+
+- **D'une phrase à la carte électronique** : l'IA locale décrit le circuit, tu le relis, KiCad dessine le schéma, place les composants, trace les pistes et contrôle le tout.
+- **Fichiers pour le fabricant** : ZIP Gerber, perçages, positions, liste des composants, schéma en PDF et projet KiCad.
+- **Simulation** : tensions et courants avec des courbes, LED ou résistance en surcharge signalée.
+- **Depuis une image** : une IA qui voit recopie le schéma. C'est un brouillon, à comparer ligne par ligne avant toute fabrication.
+- **8 circuits modèles** : clignotant, alimentation 5 V, prise USB-C, ESP32 avec capteur, relais, moteur, détecteur de nuit, Arduino Nano.
+- **KiCad et le traceur Freerouting installés en un clic**, avec signature et empreinte vérifiées. La désinstallation d'Atlas sait les retirer.
+- **Garde-fous** : pas de Gerber tant que KiCad trouve une erreur ; avertissement et accord écrit pour le 230 V et le lithium.
+- **Dans le chat**, demander un PCB propose l'atelier au lieu d'une réponse « je ne peux pas ».
+- Les photos de téléphone sont maintenant montrées dans le bon sens aux IA qui voient.
+
+Code : `atlas/pcb/`. Essai réel : `outils/pcb_essai.py`. Mode d'emploi : chapitre « Atelier PCB » du manuel.
+
 ## Nouveau v0.34.0 : de vrais PDF, et tous les formats de documents
 
 - **PDF réparés** : Atlas écrivait du texte dans un fichier nommé `.pdf`, illisible. Il fabrique maintenant un vrai PDF : titres, listes, tableaux, code, accents, numéros de page.
