@@ -57,9 +57,11 @@ NUMBERED = {"chats", "messages", "notes", "pieces", "personal_facts", "direction
 FOLDERS = {"fichiers": "discussions", "projets": "projets", "neuronal": "apprentissage", "evolutive": "apprentissage",
            "examen": "apprentissage", "labo": "apprentissage", "professeur": "apprentissage", "distributed_versions": "apprentissage",
            "remote_jobs": "apprentissage", "skills": "skills", "agents": "skills", "skills_corbeille": "skills",
-           "skills_versions": "skills", "_backups": "sauvegardes"}
+           "skills_versions": "skills", "_backups": "sauvegardes",
+           "agent": "projets", "reflexes": "apprentissage"}
 TECHNICAL = {DB, DB + "-wal", DB + "-shm", DB + "-journal", "atlas.verrou", "ollama.pid", "cache", "telechargements", "telechargement_ia.json", "essais_ia.json", "maj_ia.json", "catalogue_ia.json", "moteur-llama", "llama.log", "setup.json",
-             "installation_en_attente.json", "logiciels_installes.json", "python_installe_par_atlas.txt", "activite.log", PENDING, RESULT, DONE}
+             "installation_en_attente.json", "logiciels_installes.json", "python_installe_par_atlas.txt", "activite.log", PENDING, RESULT, DONE,
+             "coffre.bin", "telephone.json", "navigateur"}      # accès liés à ce PC : jamais exportés
 
 
 class Places:

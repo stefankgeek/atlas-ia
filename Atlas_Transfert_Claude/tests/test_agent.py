@@ -57,6 +57,10 @@ class AgentBase(unittest.TestCase):
         (self.work / "b.txt").write_text("Facture B : 4,50 €", encoding="utf-8")
         self.notices = []
         self.agents = []
+        # Sur Windows, le dossier temporaire est dans AppData, que l'agent refuse avec raison : le test a son propre dossier personnel.
+        home = patch("atlas.agent.check_folder", lambda path, data: check_folder(path, data, home=self.root / "moi"))
+        home.start()
+        self.addCleanup(home.stop)
 
     def tearDown(self):
         for a in self.agents:

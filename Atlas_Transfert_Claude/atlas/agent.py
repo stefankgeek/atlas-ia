@@ -87,7 +87,8 @@ class Agent:
         self.allowed = lambda: True
         self.extras = []                 # fonctions(run, droits) -> outils : Google, navigateur, logiciels du PC
         self.on_end = []                 # fonctions(run) appelées à la fin : tâches programmées, observations
-        self.advice = lambda goal: ""    # conseil d'un réseau créé par Atlas, s'il y en a un
+        self.advice = lambda data: ""    # conseil d'un réseau créé par Atlas, s'il y en a un
+        self.risky = lambda data: False  # ce travail ressemble-t-il à ceux qu'il a fallu revoir ?
         self.pick_model = lambda goal: "auto"
         self.last_run = 0.0
         self.config = dict(DEFAULT)
@@ -138,13 +139,17 @@ class Agent:
         return any(r.data["state"] in ACTIVE for r in list(self.runs.values()))
 
     @property
+    def waiting(self):
+        return sum(r.data["state"] == "accord" for r in list(self.runs.values()))
+
+    @property
     def message(self):
         r = next((r for r in list(self.runs.values()) if r.data["state"] in ACTIVE), None)
         return f"{STATES[r.data['state']]} : {r.data['goal'][:80]}" if r else ""
 
     def view(self, run, full=False):
         d = run.data
-        out = {k: d.get(k) for k in ("id", "goal", "folder", "state", "created", "updated", "plan", "pending", "summary", "error", "verdict", "source", "rights", "note", "verified")}
+        out = {k: d.get(k) for k in ("id", "goal", "folder", "state", "created", "updated", "plan", "pending", "summary", "error", "verdict", "source", "rights", "note", "verified", "risky")}
         out["label"] = STATES[d["state"]]
         out["count"], out["changes"] = len(d["steps"]), len(d["ops"])
         if full:
@@ -159,7 +164,7 @@ class Agent:
 
     def status(self, limit=40):
         rows = sorted(self.runs.values(), key=lambda r: -r.data["created"])
-        return {"config": self.config, "groups": GROUPS, "defaults": list(DEFAULT_RIGHTS), "running": self.running, "waiting": sum(r.data["state"] == "accord" for r in rows),
+        return {"config": self.config, "groups": GROUPS, "defaults": list(DEFAULT_RIGHTS), "running": self.running, "waiting": self.waiting,
                 "runs": [self.view(r) for r in rows[:limit]]}
 
     def get(self, rid):
@@ -189,6 +194,8 @@ class Agent:
             data = {"id": secrets.token_hex(6), "goal": goal, "folder": root, "rights": rights, "state": "prevoit", "created": now(), "updated": now(), "plan": [], "steps": [],
                     "ops": [], "notes": [], "seen": [], "pending": None, "summary": "", "error": "", "verdict": None, "source": source, "remarks": str(remarks)[:1500],
                     "ask_plan": self.config["plan"] if plan is None else bool(plan), "unattended": bool(unattended), "resumes": 0, "seconds": 0, "checks": 0, "verified": None}
+            if not unattended and not data["ask_plan"] and self.risky(data):
+                data["ask_plan"] = data["risky"] = True
             run = self.runs[data["id"]] = Run(self, data)
             run.save()
             self._forget()
@@ -221,6 +228,8 @@ class Agent:
 
     def resume(self, rid):
         run = self.get(rid)
+        if not self.allowed():
+            raise ValueError("Mode indépendance stricte : l'agent est coupé.")
         with self.lock:
             if run.data["state"] not in ("interrompu", "arrete", "echec"):
                 raise ValueError("Ce travail ne peut pas reprendre.")
@@ -403,7 +412,7 @@ class Agent:
         if d["plan"]:
             head += "\nPLAN :\n" + "\n".join(f"{i}. {s}" for i, s in enumerate(d["plan"], 1))
         advice = self.methods.advice(d["goal"]) or ""
-        hint = self.advice(d["goal"])
+        hint = self.advice(d)
         if advice or hint:
             head += "\n" + "\n".join(x for x in (advice, hint) if x)
         if d["notes"]:
@@ -548,6 +557,8 @@ class Agent:
                 self._step(run, name, arguments, "La personne a refusé." + (" Elle dit : " + said["text"] if said["text"] else " Cherche une autre façon, ou termine en le disant."), "refusee")
                 return failures
         entry = {"n": len(d["steps"]) + 1, "at": now(), "tool": name, "arguments": arguments, "result": "", "state": "lancee", "why": str(data.get("pensee") or "")[:300], "etape": data.get("etape")}
+        if tool.target:
+            entry["target"] = str(tool.target(arguments))[:120]
         d["steps"].append(entry)
         run.save()                              # écrit avant d'agir : après une coupure, on sait que l'action a pu avoir lieu
         self._log(run, f"{tool.label or name}…")

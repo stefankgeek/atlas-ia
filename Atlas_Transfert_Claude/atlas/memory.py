@@ -63,6 +63,8 @@ class Memory:
     def __init__(self, db):
         self.db = Path(db)
         self.max_sources=LOCAL_SOURCES;self.fts=False
+        self.brief={}      # v0.34.0 : conversations éphémères, numérotées en négatif, jamais écrites sur le disque
+        self.forget_files=lambda ids:None
         self.db.parent.mkdir(parents=True, exist_ok=True)
         with self.connect() as c:
             c.executescript("""
@@ -105,11 +107,23 @@ class Memory:
         with self.connect() as c:
             return [dict(r) for r in c.execute("SELECT * FROM chats ORDER BY updated DESC")]
 
+    def new_brief(self):
+        """Conversation éphémère : elle disparaît à la fermeture d'Atlas, ou dès qu'une autre la remplace."""
+        for old in list(self.brief):self.delete_chat(old)
+        cid=-int(time.time()*1000)
+        self.brief[cid]=[]
+        return cid
+
+    def has_chat(self,chat):
+        if chat<0:return chat in self.brief
+        with self.connect() as c:return c.execute("SELECT 1 FROM chats WHERE id=?",(chat,)).fetchone() is not None
+
     def new_chat(self):
         with self.connect() as c:
             return c.execute("INSERT INTO chats(title,updated) VALUES(?,?)", ("Nouvelle conversation", time.time())).lastrowid
 
     def messages(self, chat):
+        if chat<0:return [json.loads(json.dumps(m)) for m in self.brief.get(chat,[])]
         with self.connect() as c:
             out = []
             for row in c.execute("SELECT * FROM messages WHERE chat=? ORDER BY id", (chat,)):
@@ -118,6 +132,12 @@ class Memory:
 
     def add_exchange(self, chat, user, answer, metadata, files=()):
         """`files` : fichiers joints à la question, pour réafficher leurs miniatures."""
+        if chat<0:
+            if chat not in self.brief:raise ValueError("Conversation supprimée ou inexistante.")
+            rows=self.brief[chat];n=len(rows)+1
+            rows+=[{"id":n,"chat":chat,"role":"user","content":user,"metadata":{"files":list(files)} if files else {}},
+                   {"id":n+1,"chat":chat,"role":"assistant","content":answer,"metadata":json.loads(json.dumps(metadata))}]
+            return
         with self.connect() as c:
             found = c.execute("SELECT title FROM chats WHERE id=?", (chat,)).fetchone()
             if not found:
@@ -131,6 +151,11 @@ class Memory:
 
     def truncate(self, chat, message_id):
         """Régénérer / Modifier : supprime le message `message_id` et tout ce qui le suit dans la conversation."""
+        if chat<0:
+            rows=self.brief.get(chat,[])
+            if not any(r["id"]==message_id and r["role"]=="user" for r in rows):raise ValueError("Message introuvable dans cette conversation.")
+            self.brief[chat]=[r for r in rows if r["id"]<message_id]
+            return len(rows)-len(self.brief[chat])
         with self.connect() as c:
             row = c.execute("SELECT role FROM messages WHERE id=? AND chat=?", (message_id, chat)).fetchone()
             if not row:
@@ -169,6 +194,9 @@ class Memory:
         return out
 
     def delete_chat(self, chat):
+        if chat<0:
+            rows=self.brief.pop(chat,[])
+            self.forget_files([f["id"] for m in rows for f in m["metadata"].get("files",[]) if f.get("id")]);return
         with self.connect() as c:
             c.execute("DELETE FROM chats WHERE id=?", (chat,))
 

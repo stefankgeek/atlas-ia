@@ -311,6 +311,9 @@ class Desk:
         if not self.back.front(self.window):
             raise ToolError("La fenêtre n'a pas pu passer devant. La personne utilise peut-être le PC : réessaie.")
 
+    def name(self, a):
+        return self.items.get(int(a["numero"]), {}).get("name", "")
+
     def ask_click(self, a):
         x = self.find(a["numero"])
         return f"Cliquer sur « {x['name']} » dans {self.app['name']} ?" if sensitive(x["name"]) or not x["name"] else ""
@@ -357,11 +360,11 @@ class Desk:
 
     def tools(self):
         ref = {"numero": "numéro entre crochets"}
-        t = lambda name, level, help, run, args, label, why=None: Tool(name, "pc", level, help, run, args, label, why)
+        t = lambda name, level, help, run, args, label, why=None, target=None: Tool(name, "pc", level, help, run, args, label, why, target)
         return [t("pc_fenetres", "lire", "Liste les fenêtres ouvertes des logiciels autorisés.", self.list_windows, {}, "Voir les fenêtres"),
                 t("pc_ouvrir", "lire", "Lance un logiciel autorisé (" + (", ".join(a["name"] for a in self.apps.apps)[:300] or "aucun") + ").", self.launch, {"logiciel": ""}, "Ouvrir un logiciel"),
                 t("pc_fenetre", "lire", "Choisit la fenêtre à utiliser et la lit.", self.choose, {"fenetre": "numéro entre crochets"}, "Choisir une fenêtre"),
                 t("pc_lire", "lire", "Relit la fenêtre choisie.", self.read, {}, "Lire la fenêtre"),
-                t("pc_cliquer", "lire", "Clique sur un élément.", self.click, ref, "Cliquer", self.ask_click),
+                t("pc_cliquer", "lire", "Clique sur un élément.", self.click, ref, "Cliquer", self.ask_click, self.name),
                 t("pc_ecrire", "lire", "Écrit dans un champ, à la place de son contenu.", self.write, {**ref, "texte": ""}, "Écrire"),
                 t("pc_touche", "lire", "Appuie sur une touche : " + ", ".join(KEYS) + ".", self.key, {"touche": ""}, "Appuyer sur une touche", self.ask_key)]

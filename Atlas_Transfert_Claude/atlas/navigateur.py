@@ -292,6 +292,9 @@ class Browser:
             raise ToolError("Ce bouton a changé depuis la lecture : lis la page de nouveau.")
         return e, now
 
+    def name(self, a):
+        return self.labels.get(int(a["numero"]), {}).get("name", "")
+
     def ask_click(self, a):
         _, x = self.find(a["numero"])
         where = site(self.page.url)
@@ -361,10 +364,10 @@ class Browser:
 
     def tools(self):
         ref = {"numero": "numéro entre crochets"}
-        t = lambda name, level, help, run, args, label, why=None: Tool(name, "navigateur", level, help, run, args, label, why)
+        t = lambda name, level, help, run, args, label, why=None, target=None: Tool(name, "navigateur", level, help, run, args, label, why, target)
         return [t("nav_ouvrir", "lire", "Ouvre une page dans le navigateur. À utiliser quand lire_page ne suffit pas.", self.goto, {"adresse": ""}, "Ouvrir une page", self.ask_open),
                 t("nav_lire", "lire", "Relit la page affichée.", self.read, {"partie?": "1, 2, 3…"}, "Lire la page"),
-                t("nav_cliquer", "lire", "Clique.", self.click, ref, "Cliquer", self.ask_click),
+                t("nav_cliquer", "lire", "Clique.", self.click, ref, "Cliquer", self.ask_click, self.name),
                 t("nav_ecrire", "lire", "Remplit un champ. valider=true appuie sur Entrée.", self.write, {**ref, "texte": "", "valider?": "true ou false"}, "Remplir un champ", self.ask_write),
                 t("nav_choisir", "lire", "Choisit dans une liste, ou coche (oui) et décoche (non) une case.", self.choose, {**ref, "choix": ""}, "Choisir", self.ask_choose),
                 t("nav_retour", "lire", "Page précédente.", self.back, {}, "Page précédente"),

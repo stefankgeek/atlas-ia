@@ -124,6 +124,7 @@ class State:
         self.explorer.allowed=self.teacher.allowed=self.lab.allowed=lambda:self.evolutive.mode!="strict"
         # Autodiagnostic au démarrage : réparations légères automatiques, le reste en un clic.
         self.files=Files(path)
+        self.memory.forget_files=self.files.forget
         from .mcp import Connectors
         self.connectors=Connectors(path,self.files.work)   # v0.9.7 : connecteurs MCP
         self.approval=None
@@ -144,6 +145,9 @@ class State:
         from .neurolab import NeuralLab
         self.neurolab=NeuralLab(self)   # v0.33.0
         self.guide=Guide(path,self)   # v0.18.0 : « Premiers pas »
+        from .plus import Plus
+        self.plus=Plus(self)   # v0.34.0 : agent, tâches, réflexes, Google, navigateur, téléphone, PC
+        self.agent=self.plus.agent
 
     def uncensored_view(self,names=None):
         """Modèle sans refus du chat (v0.22.0) : taille adaptée à ce PC, recalculée à chaque lecture car le matériel peut changer."""
@@ -210,7 +214,8 @@ class State:
     def ask_approval(self,name,info,args):
         """Carte « Autoriser / Refuser » dans le chat : la génération attend la réponse (10 min au plus)."""
         ev=threading.Event()
-        item={"id":secrets.token_hex(6),"label":info["label"],"tool":info["tool"],"arguments":args,"event":ev,"allow":False,"always":False}
+        self.plus.notices.add("Atlas t'attend","Accord demandé pour « "+info["label"]+" ».",kind="accord")
+        item={"id":secrets.token_hex(6),"once":info.get("once") is True,"label":info["label"],"tool":info["tool"],"arguments":args,"event":ev,"allow":False,"always":False}
         self.approval=item;before=self.progress
         self.progress="En attente de ton accord pour « "+info["label"]+" »…"
         cancel=getattr(self.engine,"cancel_event",None)
@@ -219,13 +224,15 @@ class State:
                 if ev.wait(0.5) or (cancel is not None and cancel.is_set()):break
         finally:
             self.approval=None;self.progress=before
-        if item["allow"] and item["always"]:
+        if item["allow"] and item["always"] and not item["once"]:
             try:self.connectors.update(info["server"],{"tool":info["tool"],"policy":"auto"})
             except Exception:pass
         return bool(item["allow"])
 
     def close(self):
+        for cid in list(self.memory.brief):self.memory.delete_chat(cid)
         if self.watcher:self.watcher.stop.set()
+        self.plus.close()
         self.activity.close()
         try:self.connectors.close()
         except Exception:pass
@@ -324,15 +331,15 @@ class Handler(BaseHTTPRequestHandler):
         if not self.authorized():
             return
         path = urlsplit(self.path).path
-        if path in ("/","/app.js","/style.css"):
-            name = {"/":"index.html","/app.js":"app.js","/style.css":"style.css"}[path]
+        if path in ("/","/app.js","/agent.js","/style.css"):
+            name = {"/":"index.html","/app.js":"app.js","/agent.js":"agent.js","/style.css":"style.css"}[path]
             data = (STATIC/name).read_bytes()
             if path == "/":
                 from . import interface
                 data = interface.paint(data.replace(b"__ATLAS_TOKEN__",self.state.token.encode("ascii")),interface.load(self.state.path))
                 if os.getenv("ATLAS_MOBILE")=="1":
                     data=data.replace(b'value="auto" selected>Automatique</option><option value="on">Forc',b'value="auto">Automatique</option><option value="on">Forc').replace(b'value="off">D',b'value="off" selected>D')
-            self.send_data(200,data, {"index.html":"text/html","app.js":"application/javascript","style.css":"text/css"}[name]+"; charset=utf-8")
+            self.send_data(200,data, {"index.html":"text/html","app.js":"application/javascript","agent.js":"application/javascript","style.css":"text/css"}[name]+"; charset=utf-8")
             return
         if path == "/favicon.svg":
             self.send_data(200,(STATIC/"favicon.svg").read_bytes(),"image/svg+xml")
@@ -550,9 +557,12 @@ class Handler(BaseHTTPRequestHandler):
                 busy=self.state.chat_lock.locked()
                 ap=self.state.approval
                 self.json({"text":getattr(eng,"partial","") if busy and not getattr(eng,"partial_hidden",False) else "","thinking":getattr(eng,"partial_thinking","") if busy else "","progress":self.state.progress,
-                           "approval":{k:ap[k] for k in ("id","label","tool","arguments")} if ap else None})
+                           "approval":{k:ap[k] for k in ("id","label","tool","arguments","once")} if ap else None})
             elif path == "/api/connectors":
                 self.json(self.state.connectors.status())
+            elif path.startswith("/api/plus/"):
+                r=self.state.plus.get(path[len("/api/plus/"):],{k:v[0] for k,v in query.items()})
+                self.json({"error":"Adresse inconnue."} if r is None else r,404 if r is None else 200)
             elif path == "/api/notes":
                 self.json(self.state.memory.list_notes())
             elif path == "/api/note":
@@ -578,7 +588,10 @@ class Handler(BaseHTTPRequestHandler):
             path = urlsplit(self.path).path
             m = self.state.memory
             if path == "/api/chats/new":
-                self.json({"id":m.new_chat()})
+                self.json({"id":m.new_brief() if data.get("brief") is True else m.new_chat()})
+            elif path.startswith("/api/plus/"):
+                r=self.state.plus.post(path[len("/api/plus/"):],data)
+                self.json({"error":"Adresse inconnue."} if r is None else r,404 if r is None else 200)
             elif path == "/api/activity/config":
                 self.state.activity.configure(data); self.json(self.state.activity.view())
             elif path == "/api/activity/window":
@@ -797,7 +810,9 @@ class Handler(BaseHTTPRequestHandler):
             elif path == "/api/evolution/config":
                 self.json(self.state.evolution.configure(data))
             elif path == "/api/evolution/feedback/add":
-                self.json(self.state.evolution.add_feedback(data["question"],data["answer"]))
+                r=self.state.evolution.add_feedback(data["question"],data["answer"])
+                self.state.plus.learn_subject(str(data["question"]),self.state.router.route(str(data["question"]))["domain"])   # une réponse approuvée confirme le sujet
+                self.json(r)
             elif path == "/api/evolution/feedback/delete":
                 self.state.evolution.experience.delete(data["key"]);self.json({"ok":True})
             elif path == "/api/evolution/run":
@@ -1007,7 +1022,8 @@ class Handler(BaseHTTPRequestHandler):
                     if ev is not None:ev.clear()
                     self.state.engine.partial="";self.state.engine.partial_thinking=""
                     cid = int(data["chat"])
-                    if cid not in [r["id"] for r in m.list_chats()]:
+                    brief=cid<0   # v0.34.0 : conversation éphémère, rien n'est écrit ni appris
+                    if not m.has_chat(cid):
                         raise ValueError("Conversation introuvable.")
                     user = str(data["message"])
                     asked=time.monotonic()
@@ -1024,6 +1040,13 @@ class Handler(BaseHTTPRequestHandler):
                     if num_ctx not in (0,4096,8192,16384,32768) or num_predict not in (0,1024,2048,4096,8192) or (num_ctx and num_predict>=num_ctx):
                         raise ValueError("Réglages de contexte/réponse incompatibles.")
                     evo=self.state.evolutive
+                    offer_task=self.state.plus.task_offer(user) if not files and not brief else None
+                    if offer_task:
+                        # v0.34.0 : « chaque matin à 8 h, … » : Atlas propose une tâche, la personne confirme.
+                        answer=self.state.plus.answer_offer(offer_task)
+                        meta={"sources":[],"memory":[],"query":"","warnings":[],"model":"","task_offer":offer_task}
+                        m.add_exchange(cid,user,answer,meta)
+                        self.json({"answer":answer,"metadata":meta});return
                     evo.user_active()   # Guardian suspend les moteurs : ta demande reste prioritaire
                     own=None if user.strip().startswith("=") or files else evo.chat_answer(user)
                     if own:
@@ -1101,8 +1124,8 @@ class Handler(BaseHTTPRequestHandler):
                     # v0.9.2 : mémoire personnelle (souvenirs) et style de réponse, avant le projet et les skills.
                     remembered=None
                     if not user.strip().startswith("="):
-                        remembered=self.state.personal.remember_command(user)
-                        personal_block=self.state.personal.context(private=not online)
+                        remembered=None if brief else self.state.personal.remember_command(user)
+                        personal_block="" if brief else self.state.personal.context(private=not online)
                         if personal_block:skills_context=personal_block+("\n\n"+skills_context if skills_context else "")
                     # v0.13.0 : direction d'Atlas, en dernier car un petit modèle suit mieux les consignes proches de la question.
                     direction_left=0
@@ -1115,6 +1138,9 @@ class Handler(BaseHTTPRequestHandler):
                         self.state.progress="Démarrage des connecteurs…"
                         tools=self.state.connectors.tool_specs(tool_errors) or None
                         if is_uncensored(model):tools=ask_first(tools)
+                    if not online and not user.strip().startswith("=") and data.get("connectors",True) is not False and evo.mode!="strict" and not is_uncensored(model):
+                        tools={**(tools or {}),**self.state.plus.chat_tools(user)} or None
+                    sees=bool(tools) and hasattr(self.state.engine,"capabilities") and "vision" in self.state.engine.capabilities(model)
                     if team:
                         domain=(routing or {}).get("domain") or detect(user,bool(attached))   # l'IA choisie à la main répond, les autres l'aident
                         prepared=team.plan(user,self.state.router.route("",domain="raisonnement")["model"])
@@ -1123,12 +1149,12 @@ class Handler(BaseHTTPRequestHandler):
                     with (self.state.online.allow("chat") if online else nullcontext()) as scope:
                       answer, meta = reply(self.state.engine,m,cid,user,model,
                         web_mode=data.get("web_mode","off"), persona=data.get("persona","general"),
-                        use_memory=bool(data.get("use_memory",True)),progress=self.progress,
+                        use_memory=bool(data.get("use_memory",True)) and not brief,progress=self.progress,
                         num_ctx=num_ctx or 8192,num_predict=num_predict or 2048,expert_advice=advice,
                         skills_context=skills_context,skills_used=skills_used,files=files,think=data.get("think") is True,images=images,
-                        tools=tools,call_tool=lambda info,args:self.state.connectors.call(info["server"],info["tool"],args),
+                        tools=tools,call_tool=lambda info,args:self.state.plus.call(info,args,sees),
                         approve=self.state.ask_approval,level=level if is_uncensored(model) else "normal")
-                    if routing:meta["routing"]={k:routing[k] for k in ("domain","label","why")}
+                    if routing:meta["routing"]={k:routing[k] for k in ("domain","label","why","learned") if k in routing}
                     if team and not meta.get("metrics",{}).get("cancelled"):
                         facts="\n\n".join([str(f.get("text",""))[:2500] for f in files]+[s["excerpt"][:1200] for s in meta["sources"]])
                         answer=team.finish(user,answer,model,domain,facts)
@@ -1143,7 +1169,7 @@ class Handler(BaseHTTPRequestHandler):
                         meta["online"]={"provider":used["provider"],"local":used["local"],"skipped":scope["skipped"]}
                         meta.setdefault("warnings",[]).extend(scope["notes"])
                         stats=meta.get("metrics",{})
-                        if not used["local"] and self.state.online.config["learn"] and not meta.get("image") and not stats.get("cancelled") and not stats.get("truncated"):
+                        if not used["local"] and not brief and self.state.online.config["learn"] and not meta.get("image") and not stats.get("cancelled") and not stats.get("truncated"):
                             # Une réponse appuyée sur des pages web ou des fichiers reste en mémoire, sans servir à l'entraînement.
                             meta["online"]["lesson"]=self.state.lessons.add(user,answer,source="recherche" if meta["sources"] else "chat",
                                 provider=used["provider"],model=used["label"],trainable=used["trainable"] and meta["standalone"] and not meta["sources"] and not files)
@@ -1164,12 +1190,13 @@ class Handler(BaseHTTPRequestHandler):
                         print("ACEE (hybride) :",repr(exc),file=sys.stderr)
                     m.add_exchange(cid,shown,answer,meta,cards)
                     self.state.activity.say("question",f"Réponse envoyée en {time.monotonic()-asked:.0f} s"+(" (arrêtée par toi)." if meta.get("metrics",{}).get("cancelled") else "."),repeat=0)
-                    if pid and self.state.projects.memory_due(pid):
+                    if brief:pass
+                    elif pid and self.state.projects.memory_due(pid):
                         threading.Thread(target=self.state.refresh_project_memory,args=(pid,model),daemon=True).start()
                     elif not user.strip().startswith("=") and self.state.personal.learn_due():
                         threading.Thread(target=self.state.refresh_personal,args=(model,),daemon=True).start()
                     try:
-                        if not meta.get("uncensored"):evo.observe(cid,user,"" if meta.get("image") else answer)   # n'apprend rien d'un modèle sans refus
+                        if not brief and not meta.get("uncensored"):evo.observe(cid,user,"" if meta.get("image") else answer)   # n'apprend rien d'un modèle sans refus
                     except Exception as exc:print("Observation ACEE :",repr(exc),file=sys.stderr)
                     self.json({"answer":answer,"metadata":meta})
                 finally:
@@ -1215,6 +1242,7 @@ def main():
     instance.announce(lock,url)
     print(f"\nAtlas IA Local — interface : {url}\nDonnées : {state.path}\n"
           "Ne ferme pas cette fenêtre pendant l'utilisation. Ctrl+C pour arrêter.\n",flush=True)
+    state.plus.start(("127.0.0.1",server.server_port))
     # Sans console (Atlas-IA.exe), l'activité défile dans une fenêtre noire à part ; avec DEMARRER.bat /console, ici même.
     from . import __version__
     from .activity import Watcher

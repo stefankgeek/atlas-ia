@@ -36,7 +36,6 @@ class Methods:
             self.rows = [r for r in rows if isinstance(r, dict) and r.get("words")]
         except (OSError, ValueError, TypeError):
             self.rows = []
-        self.on_good = []                # fonctions(travail) : par exemple, proposer un skill
 
     def _save(self):
         secure_write(self.file, json.dumps(self.rows, ensure_ascii=False).encode())
@@ -71,9 +70,6 @@ class Methods:
             self.rows = [r for r in self.rows if r["id"] != run["id"]] + [row]
             self.rows = self.rows[-MAX:]
             self._save()
-        if row["good"]:
-            for f in self.on_good:
-                f(run, row)
         return row
 
     def similar(self, goal):
@@ -93,6 +89,33 @@ class Methods:
 
     def list(self):
         return [{k: r[k] for k in ("id", "goal", "good", "note", "path", "at")} for r in reversed(self.rows)]
+
+    def ripe(self):
+        """Méthodes approuvées au moins trois fois : assez sûres pour devenir un skill, si la personne le veut."""
+        out, seen = [], set()
+        with self.lock:
+            good = [r for r in reversed(self.rows) if r["good"]]
+        for r in good:
+            if r["id"] in seen:
+                continue
+            family = [x for x in good if alike(r["words"], x["words"]) >= 0.5]
+            seen |= {x["id"] for x in family}
+            if len(family) >= 3 and not any(x.get("skill") for x in family):
+                out.append({"id": r["id"], "goal": r["goal"], "times": len(family)})
+        return out[:3]
+
+    def request(self, rid):
+        """Description d'une méthode mûre, pour l'écriture d'un skill."""
+        with self.lock:
+            r = next((r for r in self.rows if r["id"] == rid), None)
+            if not r:
+                raise ValueError("Méthode inconnue.")
+            family = [x for x in self.rows if x["good"] and alike(r["words"], x["words"]) >= 0.5]
+            for x in family:
+                x["skill"] = True
+            self._save()
+        notes = [x["note"] for x in family if x["note"]]
+        return f"Méthode approuvée {len(family)} fois. But : {r['goal']}\nActions qui ont servi, dans l'ordre : {' ; '.join(r['path'])}\nRemarques de la personne : {' ; '.join(notes) or 'aucune'}"
 
     def delete(self, rid):
         with self.lock:

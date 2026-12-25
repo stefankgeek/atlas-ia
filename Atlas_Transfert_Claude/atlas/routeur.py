@@ -89,6 +89,7 @@ def strength(row):
 class Router:
     def __init__(self, path, engine):
         self.path, self.engine = path, engine
+        self.hint = lambda text: None       # v0.34.0 : sujet reconnu par un réseau créé par Atlas, quand il est sûr de lui
 
     def config(self):
         c = read(self.path, FILE)
@@ -147,10 +148,13 @@ class Router:
     def route(self, text, files=False, previous=None, domain=None):
         """{domain, label, model, why} ; ``model`` vaut « auto » quand le choix habituel d'Atlas suffit."""
         from . import interface
-        config, domain = self.config(), domain or detect(text, files)
+        config, learned = self.config(), None
+        if not domain:
+            learned = None if files else self.hint(text)
+            domain = learned if learned in LABELS else detect(text, files)
         if domain == GENERAL and previous and previous.get("domain") in DOMAINS and len(text) < 200:
             domain = previous["domain"]             # « et en rouge ? » continue le même sujet
-        out = {"domain": domain, "label": LABELS[domain], "model": "auto", "why": "choix habituel"}
+        out = {"domain": domain, "label": LABELS[domain], "model": "auto", "why": "choix habituel", **({"learned": True} if learned else {})}
         if not config["enabled"]:
             return out
         try:

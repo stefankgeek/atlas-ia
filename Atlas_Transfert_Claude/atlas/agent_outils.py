@@ -46,6 +46,7 @@ class Tool:
     args: dict = field(default_factory=dict)      # nom -> description ; un nom finissant par « ? » est facultatif
     label: str = ""
     why: object = None                 # why(arguments) -> raison de demander, ou "" si l'action est anodine
+    target: object = None              # target(arguments) -> nom du bouton visé, gardé dans la méthode apprise
 
     def spec(self):
         return f"- {self.name}({', '.join(self.args)}) : {self.help}" + "".join(f"\n    {k} : {v}" for k, v in self.args.items() if v)
