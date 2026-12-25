@@ -3710,6 +3710,7 @@ const pcb=(()=>{
     $("pcb-name").value=p.brut.nom;
     const box=$("pcb-problems");box.replaceChildren();
     if(p.brut.description)box.append(el("p","hint",p.brut.description));
+    if(p.note)box.append(notes([p.note]));
     if(p.manque)box.append(notes(["Atlas n'a pas ce composant dans sa bibliothèque : "+p.manque+" Le circuit utilise ce qui s'en approche, ou s'en passe."],"bad"));
     if(p.problemes.length)box.append(notes(p.problemes,"bad"));
     if(p.remarques.length)box.append(notes(p.remarques));

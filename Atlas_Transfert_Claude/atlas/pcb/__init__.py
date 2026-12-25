@@ -116,7 +116,7 @@ class Workshop:
     def get(self, ident):
         """Circuit complet pour l'écran, revérifié à chaque lecture."""
         p = self._load(ident)
-        out = {k: p.get(k) for k in ("id", "brut", "origine", "photo", "relu", "manque", "simulation")}
+        out = {k: p.get(k) for k in ("id", "brut", "origine", "photo", "relu", "manque", "note", "simulation")}
         try:
             good = check(p["brut"])
             out.update(problemes=[], remarques=good["remarques"], dangers=[{"id": d, "texte": DANGERS[d]} for d in good["dangers"]], achats=bom(good),
@@ -222,7 +222,7 @@ class Workshop:
         if not found or not found["app"]:
             raise ValueError("KiCad n'est pas installé.")
         out = self.export(ident)
-        subprocess.Popen([found["app"], out["projet"]], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.Popen([found["app"], out["projet"]], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=kicad.NO_WINDOW)
         return out
 
     # ------------------------------------------------------------------ tâches
@@ -272,7 +272,7 @@ class Workshop:
 
     # ------------------------------------------------------------------ description par l'IA
     def _ask(self, system, user, predict):
-        return self.share.ask(self, system, user, predict, model=self.state.router.route(user, domain="code")["model"])
+        return self.share.ask(self, system, user, predict, model=self.state.router.route(user, domain="pcb")["model"])
 
     def create(self, data):
         text = " ".join(str(data.get("texte") or "").split())[:3000]
@@ -297,8 +297,8 @@ class Workshop:
         return self.state.router.eyes(seeing) or self.state.vision_model(seeing)
 
     def _from_text(self, text):
-        raw, left, lack = redaction.from_text(self._ask, text, self._say)
-        p = self._new(raw, left, origine="texte", manque=lack)
+        raw, left, lack, note = redaction.from_text(self._ask, text, self._say)
+        p = self._new(raw, left, origine="texte", manque=lack, note=note)
         return ("Circuit prêt : relis-le avant de fabriquer." if not left else "Circuit à corriger : Atlas montre ce qui ne va pas."), p["id"]
 
     def _from_image(self, text, picture, eyes):

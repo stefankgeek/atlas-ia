@@ -58,7 +58,7 @@ def find():
     if not cli or not (share / "symbols").is_dir():
         return None
     try:
-        version = subprocess.run([cli, "version"], capture_output=True, text=True, timeout=30).stdout.strip()
+        version = subprocess.run([cli, "version"], capture_output=True, text=True, timeout=30, creationflags=NO_WINDOW).stdout.strip()
     except (OSError, subprocess.TimeoutExpired):
         return None
     m = re.match(r"(\d+)\.(\d+)", version)

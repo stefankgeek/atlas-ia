@@ -131,16 +131,29 @@ class WritingTests(unittest.TestCase):
         def ask(system, user, predict):
             seen.append(user)
             return answers.pop(0)
-        raw, left, _ = redaction.from_text(ask, "une LED qui clignote", lambda t: None)
+        raw, left, _, note = redaction.from_text(ask, "une LED qui clignote", lambda t: None)
         self.assertEqual(left, [])
+        self.assertIn("Clignotant à NE555", note)
         self.assertEqual(raw["liaisons"], model()["liaisons"])
         self.assertIn("R1", seen[-1])
 
     def test_ia_muette(self):
         with self.assertRaises(ValueError):
-            redaction.from_text(lambda *a: None, "une LED qui clignote", lambda t: None)
+            redaction.from_text(lambda *a: None, "un objet inconnu", lambda t: None)
         with self.assertRaises(ValueError):
             redaction.from_image(lambda *a: {"composants": []}, lambda *a: None, "", lambda t: None)
+
+    def test_part_du_modele(self):
+        """Une demande proche d'un modèle ne finit jamais en circuit faux : au pire, le modèle vérifié est rendu tel quel."""
+        for text, key in {"une LED qui clignote": "clignotant", "un détecteur qui allume une LED quand il fait nuit, en 5 V": "lumiere", "Un ESP32 avec un DHT11": "esp32_dht",
+                          "commander un moteur 12 V": "moteur", "un amplificateur audio": None}.items():
+            self.assertEqual(redaction.closest(text, sure=True), key, text)
+        bad = model()
+        bad["liaisons"]["LED"].append("R1.9")
+        for answer in (None, bad, {"convient": True}):
+            raw, left, _, note = redaction.from_text(lambda system, user, predict: {"types": []} if predict == 500 else answer, "une LED qui clignote", lambda t: None)
+            self.assertEqual((raw["liaisons"], left), (model()["liaisons"], []))
+            self.assertIn("déjà" if answer and "convient" in answer else "pas réussi", note)
 
     def test_nettoyage(self):
         raw = redaction.tidy({"nom": "x" * 900, "composants": [{"ref": "r1", "type": "resistance", "valeur": 5, "pirate": 1}, "non"], "liaisons": {"A": "R1.1, R1.2"}, "tensions": {"A": "3,3", "B": "?"}})
@@ -304,6 +317,19 @@ class WorkshopTests(ServerBase):
         out = self.post("/api/chat", {"chat": chat, "message": "Crée-moi un PCB qui fait clignoter une LED", "model": "auto"})
         self.assertEqual(out["metadata"]["pcb_offer"], {"texte": "Crée-moi un PCB qui fait clignoter une LED", "image": ""})
         self.assertIn("Atelier PCB", out["answer"])
+
+    def test_description_en_francais(self):
+        """Du texte au circuit, par le vrai choix d'IA d'Atlas ; puis un changement raté laisse le circuit intact."""
+        answers = [{"composants": ["ne555", "resistance", "led"]}, model()]
+        with patch.object(self.state.engine, "tags", lambda: ["qwen3:4b"]), patch.object(self.shop.share, "ask", lambda *a, **k: answers.pop(0) if answers else None):
+            self.post("/api/pcb/create", {"texte": "court"}, 400)
+            self.post("/api/pcb/create", {"texte": "une LED qui clignote chaque seconde"})
+            self.assertIn("relis-le", self.wait())
+            ident = self.shop.job["project"]
+            before = self.get("/api/pcb/circuit?id=" + ident)["brut"]
+            self.post("/api/pcb/change", {"id": ident, "texte": "ajoute un interrupteur"})
+            self.assertTrue(self.wait())
+            self.assertEqual(self.get("/api/pcb/circuit?id=" + ident)["brut"], before)
 
     def test_adresses_protegees(self):
         self.get("/api/pcb/circuit?id=../../x", 400)

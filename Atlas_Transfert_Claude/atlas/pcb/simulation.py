@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 from .circuit import net_volts, number
+from .kicad import NO_WINDOW
 from .pieces import PIECES
 
 MODELS = """.model DGEN D(IS=14n N=1.8 RS=0.03 CJO=15p BV=1000)
@@ -166,7 +167,7 @@ def simulate(circuit, library, run=None, pressed=(), duration=None, folder=None)
     if run:
         _, raw = run(args, timeout=150)
     else:
-        raw = subprocess.run(args, capture_output=True, text=True, timeout=150).stdout
+        raw = subprocess.run(args, capture_output=True, text=True, timeout=150, creationflags=NO_WINDOW).stdout
     line = next((x for x in reversed(raw.splitlines()) if x.startswith("{")), "")
     try:
         data = json.loads(line)
