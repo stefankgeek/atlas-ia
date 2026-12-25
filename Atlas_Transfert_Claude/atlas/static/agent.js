@@ -1,0 +1,360 @@
+"use strict";
+// Agent, tâches programmées, accès, réflexes, téléphone, partage et packs. Utilise les outils de app.js ($, el, button, api…).
+const plus=(path,body)=>api("/api/plus/"+path,body);
+const when=t=>new Date(t*1000).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+const DAY_NAMES=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
+const plural=(n,one,many)=>n+" "+(n>1?many||one+"s":one);
+/** Lance une action et affiche son erreur dans la fenêtre, sans boîte de dialogue. */
+async function attempt(target,work,btn){
+  const out=$(target);out.textContent="";out.classList.remove("warning-text");if(btn)btn.disabled=true;
+  try{return await work()}catch(e){out.textContent=e.message;out.classList.add("warning-text");return null}finally{if(btn)btn.disabled=false}
+}
+function choices(target,rows,chosen){
+  const box=$(target);box.replaceChildren();
+  for(const r of rows){
+    const l=el("label","memory-toggle"),c=el("input");c.type="checkbox";c.value=r.id;c.checked=chosen.includes(r.id)&&!r.off;c.disabled=!!r.off;if(r.off)l.title=r.off;
+    l.append(c,document.createTextNode(" "+r.label));if(r.off)l.append(el("small","hint"," "+r.off));box.append(l);
+  }
+}
+const chosen=target=>[...$(target).querySelectorAll("input:checked")].map(c=>c.value);
+function noteItem(title,small,...buttons){
+  const row=el("div","note-item"),t=el("div");t.append(el("strong","",title));if(small)t.append(el("small","",small));row.append(t,...buttons);return row;
+}
+
+// --- Avis d'Atlas : une petite carte dans la fenêtre, en plus de la notification Windows.
+const news={last:null,busy:false};
+function toast(row){
+  const t=el("div","toast");t.append(el("strong","",row.title),el("p","",row.text));
+  const bar=el("div","button-row"),shut=()=>t.remove();
+  const go=row.run?()=>agentPanel.show(row.run):row.kind==="reflexe"?()=>$("reflex-open").click():row.task&&row.kind==="tache"?()=>$("tasks-open").click():null;
+  if(go)bar.append(button("Voir",()=>{shut();document.querySelectorAll("dialog[open]").forEach(d=>d.close());go()},"primary"));
+  bar.append(button(go?"Plus tard":"J'ai compris",shut,"secondary"));t.append(bar);$("toasts").append(t);
+  while($("toasts").children.length>4)$("toasts").firstChild.remove();
+  if(row.kind==="fin")setTimeout(shut,30000);
+}
+async function pollNews(){
+  if(news.busy)return;news.busy=true;
+  try{
+    const r=await plus("avis?n="+(news.last??0));
+    if(news.last!==null&&r.last<news.last)news.last=0;     // Atlas a redémarré
+    // L'accord demandé par le chat a déjà sa carte dans la conversation.
+    else{if(news.last!==null)r.rows.filter(x=>x.kind!=="accord"||x.run).forEach(toast);news.last=r.last}
+    $("agent-count").textContent=r.waiting;$("agent-count").classList.toggle("hidden",!r.waiting);
+  }catch{}finally{news.busy=false}
+}
+pollNews();setInterval(pollNews,4000);
+
+document.querySelectorAll("[data-pick]").forEach(b=>b.addEventListener("click",async()=>{
+  b.disabled=true;try{const r=await plus("outils/dossier",{});if(r.path)$(b.dataset.pick).value=r.path}catch(e){dialogError(e)}finally{b.disabled=false}
+}));
+/** Droits proposés : ce qui n'est pas prêt est grisé, avec la raison. */
+async function rightsList(groups){
+  const o=await plus("outils"),google=o.google.connected;
+  const off={google:google?"":"Relie Google dans « Accès d'Atlas ».",google_ecrire:google&&o.google.services.some(s=>s.write)?"":"À permettre dans « Accès d'Atlas ».",
+    navigateur:o.browser.ready&&o.browser.sites.length?"":"À installer dans « Accès d'Atlas », avec au moins un site.",pc:o.pc.ready&&o.pc.on&&o.pc.apps.length?"":"À activer dans « Accès d'Atlas »."};
+  return Object.entries(groups).map(([id,label])=>({id,label,off:off[id]||""}));
+}
+
+// --- Confier un travail
+const agentPanel=(()=>{
+  const PILL={termine:"tested",echec:"warn",accord:"off",arrete:"off",interrompu:"off",prevoit:"loaded",en_cours:"loaded"};
+  const OPS={cree:"Créé",ecrit:"Écrit",modifie:"Modifié",deplace:"Déplacé",supprime:"Supprimé",dossier:"Dossier créé"};
+  let data=null,open="",seen="",timer=null,ready=false;
+  const act=(path,body)=>async()=>{try{await plus(path,body);await load(true)}catch(e){dialogError(e)}};
+  function pendingCard(d){
+    const p=d.pending,card=el("div","approval-card"),bar=el("div","approval-actions");
+    const send=(more)=>act("agent/reply",{id:d.id,pending:p.id,...more});
+    if(p.kind==="plan"){
+      card.append(el("strong","","Voici son plan. Tu peux le corriger, une étape par ligne."));
+      const ta=el("textarea");ta.rows=Math.max(3,p.plan.length+1);ta.value=p.plan.join("\n");ta.setAttribute("aria-label","Plan");card.append(ta);
+      if(d.risky)card.append(el("p","hint","Atlas te montre ce plan parce qu'un travail proche avait été à revoir."));
+      bar.append(button("Ne pas faire",send({allow:false}),"secondary"),button("Valider et commencer",()=>send({allow:true,plan:ta.value})(),"primary"));
+    }else if(p.kind==="question"){
+      card.append(el("strong","",p.text));const ta=el("textarea");ta.rows=2;ta.setAttribute("aria-label","Ta réponse");card.append(ta);
+      bar.append(button("Fais au mieux",send({allow:false}),"secondary"),button("Répondre",()=>send({allow:true,text:ta.value})(),"primary"));
+    }else{
+      card.append(el("strong","",p.label),el("p","",p.text));if(p.why)card.append(el("p","hint","Sa raison : "+p.why));
+      card.append(el("pre","",Object.entries(p.arguments||{}).map(([k,v])=>k+" : "+(typeof v==="string"?v:JSON.stringify(v))).join("\n")));
+      const why=el("input");why.placeholder="Pourquoi tu refuses (facultatif)";why.setAttribute("aria-label","Pourquoi tu refuses");why.maxLength=500;card.append(why);
+      bar.append(button("Refuser",()=>send({allow:false,text:why.value})(),"secondary"),button("Autoriser cette fois",send({allow:true}),"primary"));
+    }
+    card.append(bar);return card;
+  }
+  function stepLine(s){
+    const d=el("details","agent-step"+(s.state==="faite"?"":" "+s.state)),mark={faite:"✓",lancee:"…",refusee:"✗",erreur:"⚠"}[s.state]||"•";
+    d.append(el("summary","",mark+" "+s.tool.replaceAll("_"," ")+(s.target?" · "+s.target:"")+(s.why?" · "+s.why:"")));
+    const args=Object.entries(s.arguments||{}).map(([k,v])=>k+" : "+(typeof v==="string"?v:JSON.stringify(v))).join("\n");
+    d.append(el("pre","",(args?args+"\n\n":"")+(s.result||"En cours…")));return d;
+  }
+  function verdict(d){
+    const box=el("div","agent-verdict");
+    if(d.verdict!==null&&d.verdict!==undefined){box.append(el("p","hint","Ton avis : "+(d.verdict?"bon résultat":"à revoir")+(d.note?" · "+d.note:"")+"."));return box}
+    const note=el("input");note.placeholder="Une remarque pour la prochaine fois (facultatif)";note.maxLength=1000;note.setAttribute("aria-label","Remarque");
+    const send=good=>()=>act("agent/judge",{id:d.id,good,note:note.value})();
+    const good=button("Bon résultat",send(true),"primary"),bad=button("À revoir",send(false),"secondary");
+    good.title="Atlas garde cette façon de faire pour un travail proche";bad.title="Atlas garde ta remarque pour ne pas refaire la même erreur";
+    const bar=el("div","button-row");bar.append(good,bad);box.append(note,bar);return box;
+  }
+  function detail(d){
+    const box=el("div","agent-detail"),live=["prevoit","en_cours","accord"].includes(d.state);
+    if(d.pending)box.append(pendingCard(d));
+    if(d.error)box.append(el("p","hint warning-text",d.error));
+    if(d.summary){const t=el("div","message-text md");renderText(t,d.summary);box.append(t,el("p","hint",d.verified?"Contrôlé : le journal montre que chaque partie du but est faite.":"Le contrôle n'a pas pu tout confirmer : vérifie le résultat."))}
+    if(d.plan?.length){const now=[...d.steps].reverse().find(s=>s.etape)?.etape,ol=el("ol","agent-plan");d.plan.forEach((p,i)=>ol.append(el("li",live&&Number(now)===i+1?"now":"",p)));box.append(el("h4","","Plan"),ol)}
+    if(d.steps.length){const j=el("details","agent-log");j.open=live;j.append(el("summary","","Journal ("+plural(d.steps.length,"action")+")"),...d.steps.slice(-60).map(stepLine));box.append(j)}
+    const ops=d.ops.filter(o=>o.op!=="dossier");
+    if(ops.length){const c=el("details");c.append(el("summary","",plural(ops.length,"changement")+" de fichiers"),el("pre","",ops.map(o=>(OPS[o.op]||o.op)+" : "+o.path+(o.to?" vers "+o.to:"")).join("\n")));box.append(c)}
+    if(d.undone)box.append(el("p","hint",plural(d.undone.undone,"changement annulé","changements annulés")+"."+(d.undone.kept.length?" Laissés tels quels, car tu les as modifiés depuis : "+d.undone.kept.join(", ")+".":"")));
+    if(["termine","echec","arrete"].includes(d.state))box.append(verdict(d));
+    const bar=el("div","button-row");
+    if(live)bar.append(button("Arrêter",act("agent/stop",{id:d.id}),"secondary danger"));
+    if(["interrompu","arrete","echec"].includes(d.state)&&!d.undone)bar.append(button("Reprendre",act("agent/resume",{id:d.id}),"secondary"));
+    if(!live&&d.ops.length)bar.append(button("Annuler les changements",()=>{if(confirm("Remettre le dossier comme avant ce travail ? Un fichier que tu as modifié depuis ne sera pas touché."))act("agent/undo",{id:d.id})()},"secondary"));
+    if(!live){
+      bar.append(button("Programmer",()=>openTasks({goal:d.goal,folder:d.folder,rights:d.rights}),"secondary"));
+      bar.append(button("Effacer",()=>{if(confirm("Effacer ce travail et les copies qui servent à l'annuler ? Les fichiers produits restent."))act("agent/delete",{id:d.id})()},"secondary danger"));
+    }
+    box.append(bar);return box;
+  }
+  async function load(force=false){
+    const d=await plus("agent"),full=open&&d.runs.some(r=>r.id===open)?await plus("agent/run?id="+open):null;
+    const key=JSON.stringify([d.runs.map(r=>[r.id,r.state,r.count,r.verdict]),full&&{...full,updated:0},open]);data=d;
+    if(!force&&key===seen)return;
+    if(!force&&$("agent-runs").contains(document.activeElement)&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)&&document.activeElement.value)return;   // ne jamais effacer ce que tu écris
+    seen=key;const list=$("agent-runs"),opened=[...list.querySelectorAll("details[open]>summary")].map(s=>s.textContent);
+    list.replaceChildren(...(d.runs.length?d.runs.map(r=>{
+      const card=el("div","agent-run"),head=button("",()=>{open=open===r.id?"":r.id;load(true).catch(dialogError)},"agent-head");head.setAttribute("aria-expanded",open===r.id);
+      const t=el("span");t.append(el("strong","",r.goal),el("small","",when(r.created)+(r.folder?" · "+r.folder:"")+(r.count?" · "+plural(r.count,"action"):"")+(String(r.source).startsWith("tache:")?" · tâche programmée":"")));
+      head.append(t,el("span","pill "+(PILL[r.state]||""),r.label));card.append(head);if(full&&r.id===open)card.append(detail(full));return card;
+    }):[el("p","hint","Aucun travail pour l'instant. Commence par un but court, avec un dossier de quelques fichiers.")]));
+    list.querySelectorAll("details>summary").forEach(s=>{if(opened.includes(s.textContent))s.parentElement.open=true});
+    methods(d);
+  }
+  function methods(d){
+    $("agent-methods-panel").classList.toggle("hidden",!d.methods.length);
+    $("agent-skills").replaceChildren(...d.skills.map(s=>noteItem(s.goal,"Réussi "+s.times+" fois de la même façon.",button("En faire un skill",async()=>{try{await plus("agent/method/skill",{id:s.id});await load(true);showNotice("Atlas rédige le skill. Tu le valides dans « Skills & agents ».")}catch(e){dialogError(e)}},"primary"))));
+    $("agent-methods").replaceChildren(...d.methods.map(m=>noteItem(m.goal,(m.good?"Réussi":"À revoir")+" · "+when(m.at)+(m.note?" · "+m.note:""),button("Oublier",act("agent/method/delete",{id:m.id}),"secondary"))));
+  }
+  async function start(){
+    clearInterval(timer);timer=setInterval(()=>{if(!$("agent-dialog").open){clearInterval(timer);return}load().catch(()=>{})},1500);
+    await load(true);const c=data.config;
+    $("agent-max-steps").value=c.max_steps;$("agent-max-minutes").value=c.max_minutes;$("agent-ask-write").checked=c.ask_write;$("agent-resume").checked=c.resume;$("agent-plan").checked=c.plan;
+    if(!ready||!$("agent-rights").children.length){choices("agent-rights",await rightsList(data.groups),data.defaults);ready=true}
+    else{const keep=chosen("agent-rights");choices("agent-rights",await rightsList(data.groups),keep)}
+  }
+  async function show(id){if(id)open=id;$("agent-dialog").open||$("agent-dialog").showModal();try{await start()}catch(e){dialogError(e)}}
+  $("agent-open").onclick=()=>show("");
+  $("agent-form").addEventListener("submit",async e=>{
+    e.preventDefault();const b=e.submitter;
+    const r=await attempt("agent-feedback",()=>plus("agent/start",{goal:$("agent-goal").value,folder:$("agent-folder").value,rights:chosen("agent-rights"),plan:$("agent-plan").checked}),b);
+    if(r){open=r.id;$("agent-goal").value="";await load(true);$("agent-runs").scrollIntoView({behavior:"smooth"})}
+  });
+  for(const[id,key]of[["agent-max-steps","max_steps"],["agent-max-minutes","max_minutes"],["agent-ask-write","ask_write"],["agent-resume","resume"]])
+    $(id).addEventListener("change",()=>attempt("agent-feedback",()=>plus("agent/config",{[key]:$(id).type==="checkbox"?$(id).checked:Number($(id).value)})));
+  return {show,groups:async()=>(await plus("agent"))};
+})();
+
+// --- Tâches programmées
+const taskPanel=(()=>{
+  let editing="",timer=null,seen="";
+  choices("task-days",DAY_NAMES.map((label,id)=>({id:String(id),label})),["0","1","2","3","4"]);
+  function fields(){
+    const k=$("task-kind").value;document.querySelectorAll("#task-form [data-when]").forEach(n=>n.classList.toggle("hidden",!n.dataset.when.split(" ").includes(k)));
+    $("task-work").classList.toggle("hidden",$("task-remind").checked);
+  }
+  async function fill(t={}){
+    const d=await agentPanel.groups();editing=t.id||"";
+    $("task-goal").value=t.goal||"";$("task-name").value=t.name||"";$("task-kind").value=t.kind||"jour";$("task-time").value=t.time||"08:00";$("task-every").value=t.every||4;
+    $("task-at").value=typeof t.at==="number"?(t.at?new Date(t.at*1000-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16):""):t.at||"";
+    $("task-folder").value=t.folder||"";$("task-remind").checked=!!t.remind;$("task-catch").checked=t.catch_up!==false;
+    const days=(t.days?.length?t.days:[0,1,2,3,4]).map(String);$("task-days").querySelectorAll("input").forEach(c=>{c.checked=days.includes(c.value)});
+    choices("task-rights",await rightsList(d.groups),t.rights||d.defaults.filter(r=>r!=="google"&&r!=="navigateur"));
+    $("task-heading").textContent=editing?"Modifier la tâche":"Nouvelle tâche";$("task-save").textContent=editing?"Enregistrer":"Programmer";$("task-cancel").classList.toggle("hidden",!editing);$("task-feedback").textContent="";fields();
+  }
+  const act=(path,body)=>async()=>{try{await plus(path,body);await load(true)}catch(e){dialogError(e);await load(true).catch(()=>{})}};
+  function history(t){
+    const d=el("details");d.append(el("summary","","Les dernières fois ("+t.history.length+")"));
+    for(const h of t.history){
+      const text=when(h.at)+" · "+(h.reminded?"rappel envoyé":h.error||(h.gone?"travail effacé":({termine:"terminé",echec:"échec",arrete:"arrêté",interrompu:"interrompu",accord:"t'attend"}[h.state]||"en cours")+(h.summary?" · "+h.summary.slice(0,140):"")));
+      d.append(noteItem(text,"",...(h.run&&!h.gone?[button("Voir",()=>{$("tasks-dialog").close();agentPanel.show(h.run)},"secondary")]:[])));
+    }
+    return d;
+  }
+  async function load(force=false){
+    const d=await plus("taches"),key=JSON.stringify(d);if(!force&&key===seen)return;
+    const opened=[...$("tasks-list").querySelectorAll(".task-card")].filter(c=>c.querySelector("details[open]")).map(c=>c.dataset.id);seen=key;
+    $("tasks-suggestions").classList.toggle("hidden",!d.suggestions.length);
+    $("tasks-ideas").replaceChildren(...d.suggestions.map(s=>noteItem(s.goal,"Confié "+s.times+" fois, souvent vers "+s.time+".",button("Préparer",()=>edit({goal:s.goal,folder:s.folder,time:s.time}),"primary"))));
+    $("tasks-list").replaceChildren(...(d.tasks.length?d.tasks.map(t=>{
+      const card=el("div","task-card");card.dataset.id=t.id;const head=el("div","task-head"),tx=el("div"),on=el("label","memory-toggle"),c=el("input");
+      tx.append(el("strong","",t.name),el("small","",t.label+(t.enabled&&t.next?" · prochaine fois : "+when(t.next):" · en pause")+(t.remind?" · simple rappel":"")));
+      c.type="checkbox";c.checked=t.enabled;c.addEventListener("change",()=>act("taches/enable",{id:t.id,on:c.checked})());on.append(c,document.createTextNode(" Active"));
+      head.append(tx,on,button("Lancer",act("taches/run",{id:t.id}),"secondary"),button("Modifier",()=>edit(t),"secondary"),button("Supprimer",()=>{if(confirm("Supprimer la tâche « "+t.name+" » ?"))act("taches/delete",{id:t.id})()},"secondary danger"));card.append(head);
+      if(t.advice)card.append(noteItem("À "+t.time+", ton PC est souvent éteint.","La tâche part plutôt vers "+t.advice+".",button("Passer à "+t.advice,act("taches/save",{...t,time:t.advice}),"secondary")));
+      if(t.remarks.length){const r=el("details");r.append(el("summary","","Tes remarques, suivies à chaque fois ("+t.remarks.length+")"),...t.remarks.map((x,index)=>noteItem(x,"",button("Oublier",act("taches/remark/delete",{id:t.id,index}),"secondary"))));card.append(r)}
+      if(t.history.length)card.append(history(t));if(opened.includes(t.id))card.querySelectorAll("details").forEach(x=>{x.open=true});return card;
+    }):[el("p","hint","Aucune tâche. Tu peux aussi l'écrire dans le chat : « Chaque lundi à 9 h, résume les nouvelles de mon secteur ».")]));
+  }
+  async function edit(t){await fill(t);$("task-form").scrollIntoView({behavior:"smooth"});$("task-goal").focus({preventScroll:true})}
+  $("task-kind").onchange=fields;$("task-remind").onchange=fields;$("task-cancel").onclick=()=>fill();
+  $("task-form").addEventListener("submit",async e=>{
+    e.preventDefault();const k=$("task-kind").value;
+    const r=await attempt("task-feedback",()=>plus("taches/save",{id:editing,goal:$("task-goal").value,name:$("task-name").value,kind:k,time:$("task-time").value,every:Number($("task-every").value),at:$("task-at").value,days:chosen("task-days").map(Number),
+      folder:$("task-folder").value,rights:chosen("task-rights"),remind:$("task-remind").checked,catch_up:$("task-catch").checked}),$("task-save"));
+    if(r){await fill();await load(true);$("tasks-dialog").querySelector(".dialog-body").scrollTo({top:0,behavior:"smooth"})}
+  });
+  async function show(t){
+    document.querySelectorAll("dialog[open]").forEach(d=>d.close());$("tasks-dialog").showModal();
+    try{await load(true);if(t)await edit(t);else if(!editing)await fill()}catch(e){dialogError(e)}
+    clearInterval(timer);timer=setInterval(()=>{if(!$("tasks-dialog").open){clearInterval(timer);return}load().catch(()=>{})},4000);
+  }
+  $("tasks-open").onclick=()=>show();
+  return {show};
+})();
+function openTasks(t){taskPanel.show(t)}
+
+// --- Sujet d'une réponse : ta correction est la leçon d'un réflexe.
+let subjectList=null;
+function subjectLine(msg,r){
+  const p=el("p","meta subject-line",r.domain==="general"?"Sujet : général":"Sujet reconnu"+(r.learned?" par un réflexe d'Atlas":"")+" : "+r.label+" · IA : "+r.why);
+  if(!msg.id||state.chat<0)return p;
+  const b=button("Corriger",async()=>{
+    try{
+      subjectList=subjectList||(await plus("reflexes")).subjects;
+      const s=el("select");s.setAttribute("aria-label","Vrai sujet de la question");s.append(new Option("Le vrai sujet est…",""),...subjectList.map(x=>new Option(x.label,x.id)));b.replaceWith(s);s.focus();
+      s.onchange=async()=>{if(!s.value)return;try{const d=await plus("reflexes/subject",{chat:state.chat,message:msg.id,subject:s.value});s.replaceWith(el("span","","Noté : "+d.label+"."))}catch(e){popError(e)}};
+    }catch(e){popError(e)}
+  },"link-button");b.title="Atlas apprend de ta correction, sur ce PC";p.append(" ",b);return p;
+}
+
+// --- Accès : Google, navigateur, logiciels du PC
+(()=>{
+  let timer=null,seen="";
+  const act=(path,body)=>async()=>{await attempt("access-feedback",async()=>{await plus(path,body);await load(true)})};
+  async function load(force=false){
+    const d=await plus("outils"),key=JSON.stringify(d);if(!force&&key===seen)return;seen=key;
+    const g=d.google,pill=(id,on,yes,no)=>{$(id).textContent=on?yes:no;$(id).classList.toggle("off",!on)};
+    pill("google-state",g.connected,"Relié","Non relié");$("google-app").classList.toggle("hidden",g.app);
+    $("google-text").textContent=g.connected?"Relié"+(g.account?" à "+g.account:"")+". Permis : "+g.services.filter(s=>s.read).map(s=>s.name+(s.write?" (lire et écrire)":" (lire)")).join(", ")+".":g.app?"Ta clé est prête. Choisis les services, puis connecte-toi.":"À faire une seule fois, en dix minutes environ. Ensuite, Atlas lit tes mails, ton agenda et tes fichiers quand tu le demandes.";
+    choices("google-services",g.services.map(s=>({id:s.id,label:s.name})),g.connected?g.services.filter(s=>s.read).map(s=>s.id):g.services.map(s=>s.id));
+    $("google-services").classList.toggle("hidden",!g.app);$("google-write").parentElement.classList.toggle("hidden",!g.app);if(g.connected)$("google-write").checked=g.services.some(s=>s.write);
+    $("google-connect").classList.toggle("hidden",!g.app);$("google-connect").textContent=g.connected?"Changer les accès":"Se connecter à Google";$("google-disconnect").classList.toggle("hidden",!g.connected);
+    $("google-feedback").textContent=g.waiting?"Termine la connexion dans la page de Google.":g.error||"";
+    const busy=d.job.active;
+    pill("browser-state",d.browser.ready,"Prêt","Non installé");$("browser-install").classList.toggle("hidden",d.browser.ready);$("browser-install").disabled=busy;
+    $("sites-list").replaceChildren(...(d.browser.sites.length?d.browser.sites.map(s=>noteItem(s,"",button("Retirer",act("sites/delete",{site:s}),"secondary"))):[el("p","hint","Aucun site autorisé.")]));
+    pill("pc-state",d.pc.ready&&d.pc.on,"Permis",d.pc.ready?"Coupé":"Non installé");$("pc-install").classList.toggle("hidden",d.pc.ready||!d.pc.windows);$("pc-install").disabled=busy;
+    $("pc-on").checked=d.pc.on;$("pc-on").disabled=!d.pc.ready;
+    $("pc-list").replaceChildren(...(d.pc.apps.length?d.pc.apps.map(a=>noteItem(a.name,a.key,button("Retirer",act("pc/remove",{key:a.key}),"secondary"))):[el("p","hint",d.pc.windows?"Aucun logiciel autorisé.":"Le contrôle des logiciels n'existe que sous Windows.")]));
+    if(busy)$("access-feedback").textContent="Installation en cours…";else if(d.job.done||d.job.error)$("access-feedback").textContent=d.job.done||d.job.error;
+  }
+  $("access-open").onclick=async()=>{$("access-dialog").showModal();try{await load(true)}catch(e){dialogError(e)}clearInterval(timer);timer=setInterval(()=>{if(!$("access-dialog").open){clearInterval(timer);return}load().catch(()=>{})},2000)};
+  $("google-file").onchange=async()=>{const f=$("google-file").files[0];$("google-file").value="";if(!f)return;await attempt("google-feedback",async()=>{if(f.size>20000)throw Error("Ce n'est pas le fichier JSON d'un client Google.");await plus("google/app",{client:await f.text()});await load(true)})};
+  $("google-connect").onclick=()=>attempt("google-feedback",async()=>{await plus("google/connect",{services:chosen("google-services"),write:$("google-write").checked});await load(true)});
+  $("google-disconnect").onclick=()=>{if(confirm("Couper l'accès d'Atlas à Google ?"))act("google/disconnect",{})()};
+  $("browser-install").onclick=act("outils/install",{what:"navigateur"});$("pc-install").onclick=act("outils/install",{what:"pc"});
+  $("site-form").addEventListener("submit",e=>{e.preventDefault();attempt("access-feedback",async()=>{await plus("sites/add",{site:$("site-name").value});$("site-name").value="";await load(true)})});
+  $("pc-on").onchange=()=>act("pc/switch",{on:$("pc-on").checked})();
+  let apps=null;
+  $("pc-app").addEventListener("focus",async()=>{
+    if(apps)return;apps=[];
+    try{apps=(await plus("pc/logiciels")).apps;$("pc-app").replaceChildren(new Option(apps.length?"Choisis un logiciel":"Aucun logiciel trouvé",""),...apps.map((a,i)=>new Option(a.name,i)))}catch(e){apps=null}
+  });
+  $("pc-form").addEventListener("submit",e=>{e.preventDefault();const a=$("pc-app").value!==""&&apps?.[$("pc-app").value];if(a)act("pc/add",{exe:a.exe,name:a.name})()});
+})();
+
+// --- Réflexes
+(()=>{
+  const STATE={récolte:"Récolte des exemples","à l'essai":"À l'essai, en silence",prêt:"Prêt : à toi de dire",actif:"En service"};
+  let timer=null,seen="";
+  const act=(path,body)=>async()=>{try{await plus(path,body);await load(true)}catch(e){dialogError(e)}};
+  async function load(force=false){
+    const d=await plus("reflexes"),ready=d.tasks.filter(t=>t.ready).length;$("reflex-count").textContent=ready;$("reflex-count").classList.toggle("hidden",!ready);
+    const key=JSON.stringify(d);if(!force&&key===seen)return;seen=key;
+    $("reflex-learn").checked=d.learn;$("reflex-auto").checked=d.auto;$("reflex-auto").disabled=!d.learn;$("reflex-state").textContent=d.busy?"Atlas entraîne un réseau en ce moment.":"Atlas entraîne ces réseaux quand le PC est libre. Ils tournent sur le processeur, en quelques secondes.";
+    $("reflex-list").replaceChildren(...d.tasks.map(t=>{
+      const card=el("section","panel"),head=el("div","panel-heading"),bar=el("div","button-row");
+      head.append(el("h3","",t.name),el("span","pill"+(t.state==="actif"?" tested":t.state==="prêt"?" loaded":" off"),STATE[t.state]||t.state));card.append(head,el("p","hint","Pour apprendre : "+t.how));
+      const p=el("progress");p.max=Math.max(1,t.examples+t.needed);p.value=t.examples;p.setAttribute("aria-label","Exemples récoltés");
+      card.append(p,el("p","",plural(t.examples,"exemple")+(t.needed?", encore "+t.needed+" avant le prochain essai.":".")+(t.state==="à l'essai"?" Essai sur "+t.trial+" cas réels sur "+t.trial_size+".":"")));
+      if(t.score[2])card.append(el("p","","Sur "+plural(t.score[2],"cas récent","cas récents")+" : le réseau a eu juste "+t.score[0]+" fois, "+t.usual+" "+t.score[1]+" fois."));
+      if(t.ready)bar.append(button("Mettre en service",act("reflexes/adopt",{task:t.id}),"primary"),button("Ne pas le garder",act("reflexes/refuse",{task:t.id}),"secondary"));
+      if(t.version)bar.append(button("Revenir en arrière",act("reflexes/revert",{task:t.id}),"secondary"));
+      if(t.examples||t.version)bar.append(button("Tout oublier",()=>{if(confirm("Effacer les exemples et les réseaux de « "+t.name+" » ?"))act("reflexes/forget",{task:t.id})()},"secondary danger"));
+      card.append(bar);
+      if(t.history.length){const h=el("details");h.append(el("summary","","Son histoire"),...t.history.map(x=>el("p","hint",when(x.at)+" · "+x.event+(x.text?" · "+x.text:""))));card.append(h)}
+      return card;
+    }));
+  }
+  $("reflex-open").onclick=async()=>{$("reflex-dialog").showModal();try{await load(true)}catch(e){dialogError(e)}clearInterval(timer);timer=setInterval(()=>{if(!$("reflex-dialog").open){clearInterval(timer);return}load().catch(()=>{})},4000)};
+  $("reflex-learn").onchange=()=>act("reflexes/config",{learn:$("reflex-learn").checked})();$("reflex-auto").onchange=()=>act("reflexes/config",{auto:$("reflex-auto").checked})();
+  load().catch(()=>{});setInterval(()=>{if(!$("reflex-dialog").open)load().catch(()=>{})},300000);
+})();
+
+// --- Téléphone
+(()=>{
+  let timer=null,left=null;
+  function qrCode(rows){
+    const n=rows.length,svg=svgEl("svg",{viewBox:`-4 -4 ${n+8} ${n+8}`,class:"phone-qr",role:"img","aria-label":"Code à photographier avec le téléphone","shape-rendering":"crispEdges"});svg.append(svgEl("rect",{x:-4,y:-4,width:n+8,height:n+8,fill:"#fff"}));
+    let path="";rows.forEach((r,y)=>[...r].forEach((v,x)=>{if(Number(v))path+=`M${x} ${y}h1v1h-1z`}));svg.append(svgEl("path",{d:path,fill:"#000"}));return svg;
+  }
+  function view(d){
+    $("phone-state").textContent=d.running?"Ouvert":"Coupé";$("phone-state").classList.toggle("off",!d.running);
+    $("phone-on").classList.toggle("hidden",d.running);$("phone-code").classList.toggle("hidden",!d.running);$("phone-off").classList.toggle("hidden",!d.on);
+    $("phone-text").textContent=d.error||(d.running?"Adresse, visible de tes seuls appareils : "+d.url:d.installed?"Tailscale est installé sur ce PC.":"Tailscale n'est pas encore installé sur ce PC.");
+    if(!d.code){$("phone-pair").classList.add("hidden");clearInterval(left)}
+    $("phone-devices").replaceChildren(...(d.devices.length?d.devices.map(x=>noteItem(x.name,"Relié le "+when(x.created)+" · vu le "+when(x.seen),button("Retirer",act("telephone/forget",{id:x.id}),"secondary danger"))):[el("p","hint","Aucun téléphone relié.")]));
+  }
+  const act=(path,body)=>async()=>{$("phone-text").textContent="Un instant…";try{view(await plus(path,body))}catch(e){$("phone-text").textContent=e.message}};
+  $("phone-on").onclick=act("telephone/on",{});$("phone-off").onclick=act("telephone/off",{});
+  $("phone-code").onclick=async()=>{
+    try{
+      const d=await plus("telephone/code",{});view(d);const box=$("phone-pair"),count=el("p","hint");box.classList.remove("hidden");
+      box.replaceChildren(...(d.qr?[qrCode(d.qr)]:[]),el("p","","Photographie ce code avec ton téléphone, ou ouvre l'adresse et écris :"),el("strong","phone-digits",d.code.text.replace(/(\d{4})/,"$1 ")),count);
+      clearInterval(left);const tick=()=>{const s=Math.max(0,Math.round(d.code.until-Date.now()/1000));count.textContent=s?"Valable encore "+Math.floor(s/60)+" min "+String(s%60).padStart(2,"0")+" s, une seule fois.":"Code expiré.";if(!s)clearInterval(left)};tick();left=setInterval(tick,1000);
+    }catch(e){$("phone-text").textContent=e.message}
+  };
+  $("phone-open").onclick=async()=>{$("phone-dialog").showModal();const load=async()=>view(await plus("telephone"));try{await load()}catch(e){dialogError(e)}clearInterval(timer);timer=setInterval(()=>{if(!$("phone-dialog").open){clearInterval(timer);clearInterval(left);return}load().catch(()=>{})},4000)};
+})();
+
+// --- Partager une conversation
+(()=>{
+  let page=null,wait=null;
+  const ask=save=>plus("partage",{chat:state.chat,hide:$("share-hide").checked,names:$("share-names").value,save});
+  const load=()=>attempt("share-text",async()=>{page=await ask(false);$("share-view").srcdoc=page.html;$("share-text").textContent=plural(page.messages,"message")+", "+plural(page.hidden,"passage caché","passages cachés")+". Relis avant d'envoyer."});
+  $("share").onclick=()=>{$("share-dialog").showModal();load()};$("share-hide").onchange=load;$("share-names").addEventListener("input",()=>{clearTimeout(wait);wait=setTimeout(load,500)});
+  $("share-save").onclick=()=>attempt("share-text",async()=>{const r=await ask(true);$("share-text").textContent="Page enregistrée : "+r.path});
+  $("share-download").onclick=()=>attempt("share-text",async()=>{page=await ask(false);downloadBlob(page.name,new Blob([page.html],{type:"text/html"}))});
+})();
+
+// --- Connecteurs en ligne et packs
+function loginButton(s){
+  const b=button(s.login?.waiting?"Termine dans ton navigateur…":s.connected?"Se reconnecter":"Se connecter",async()=>{
+    try{await plus("connecteur/login",{id:s.id});b.textContent="Termine dans ton navigateur…";for(let i=0;i<150&&$("connectors-dialog").open;i++){await new Promise(r=>setTimeout(r,2000));const d=await api("/api/connectors"),x=d.servers.find(y=>y.id===s.id);if(!x?.login?.waiting)break}await loadConnectors()}catch(e){dialogError(e)}
+  },s.connected?"secondary":"primary");b.title="La page de connexion du service s'ouvre dans ton navigateur";return b;
+}
+(()=>{
+  $("remote-form").addEventListener("submit",async e=>{
+    e.preventDefault();const r=await attempt("cr-feedback",async()=>{if(!$("cr-url").value.trim())throw Error("Colle l'adresse du connecteur.");return await api("/api/connectors/add",{name:$("cr-name").value,url:$("cr-url").value,key:$("cr-key").value})},e.submitter);
+    if(r){["cr-name","cr-url","cr-key"].forEach(i=>{$(i).value=""});$("cr-feedback").textContent="Ajouté. Appuie sur « Tester », ou sur « Se connecter » si le service le demande.";await loadConnectors().catch(()=>{})}
+  });
+  $("pack-file").onchange=async()=>{
+    const f=$("pack-file").files[0];$("pack-file").value="";if(!f)return;
+    await attempt("pack-result",async()=>{
+      if(f.size>20*1024*1024)throw Error("Pack trop gros (20 Mo au plus).");
+      const r=await plus("pack/load",{name:f.name,data:await base64File(f)}),count=x=>Array.isArray(x)?x.length:Number(x)||0;
+      $("pack-result").textContent="Pack « "+r.name+" » ajouté : "+[plural(count(r.skills),"skill"),plural(count(r.agents),"agent"),plural(count(r.connectors),"connecteur")].join(", ")+". Tout est éteint : active ce que tu veux dans « Skills & agents » et ci-dessus."+(count(r.duplicates)?" Déjà présents : "+count(r.duplicates)+".":"")+(r.refused?.length?" "+r.refused.join(" "):"");
+      await loadConnectors();
+    });
+  };
+  const maker=$("pack-items").closest("details");
+  maker.addEventListener("toggle",async()=>{
+    if(!maker.open)return;
+    try{
+      const[a,b,c]=await Promise.all([api("/api/skills?filter=user&limit=200"),api("/api/skills?kind=agent&filter=user&limit=200"),api("/api/connectors")]);
+      const rows=[...[...a.items,...b.items].map(x=>({id:"s:"+x.id,label:x.name})),...c.servers.map(x=>({id:"c:"+x.id,label:x.name+" (connecteur)"}))];
+      choices("pack-items",rows,[]);if(!rows.length)$("pack-items").append(el("p","hint","Il faut au moins un skill ou un agent à toi, ou un connecteur."));
+    }catch(e){dialogError(e)}
+  });
+  $("pack-build").onclick=()=>attempt("pack-result",async()=>{const all=chosen("pack-items"),r=await plus("pack/build",{name:$("pack-name").value,skills:all.filter(x=>x[0]==="s").map(x=>x.slice(2)),servers:all.filter(x=>x[0]==="c").map(x=>x.slice(2))});downloadBlob(r.name,b64ToBlob(r.data));$("pack-result").textContent="Pack « "+r.name+" » téléchargé, sans tes clés."});
+})();

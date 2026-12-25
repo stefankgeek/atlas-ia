@@ -1,0 +1,121 @@
+"use strict";
+// Page du téléphone. Elle passe par la porte de telephone.py, qui n'accepte qu'une courte liste d'actions.
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
+const button=(label,fn,cls)=>{const b=el("button",cls,label);b.type="button";b.onclick=async()=>{b.disabled=true;try{await fn()}catch(e){say(e)}finally{b.disabled=false}};return b};
+const say=e=>{$("error").textContent=e?e.message||String(e):""};
+const when=t=>new Date(t*1000).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+const st={chat:0,busy:false,tab:"chat",seen:{},open:"",approval:""};
+async function api(path,body){
+  let r;
+  try{r=await fetch(path,body===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})}catch{throw Error("Ton PC ne répond pas. Vérifie qu'il est allumé, qu'Atlas est ouvert et que Tailscale est actif sur ce téléphone.")}
+  const d=await r.json().catch(()=>({}));
+  if(r.status===401){pairing();throw Error(d.error||"Relie d'abord ce téléphone.")}
+  if(!r.ok)throw Error(d.error||"Demande refusée.");
+  return d;
+}
+function pairing(){$("app").hidden=true;$("pair").hidden=false}
+/** Texte simple : seuls les blocs de code et le gras sont mis en forme. */
+function write(box,text){
+  String(text).split(/```[^\n]*\n([\s\S]*?)(?:```|$)/).forEach((part,i)=>{
+    if(i%2){box.append(el("pre","",part));return}
+    part.split(/\*\*([^*\n]+)\*\*/).forEach((x,j)=>{if(x)box.append(j%2?el("strong","",x):document.createTextNode(x))});
+  });
+}
+const bottom=()=>{const m=$("messages");m.scrollTop=m.scrollHeight};
+function bubble(m){const b=el("div","msg "+(m.role==="user"?"user":"atlas"));write(b,m.content);return b}
+async function openChat(id){
+  st.chat=Number(id)||0;const rows=st.chat?await api("/api/messages?id="+st.chat):[];
+  $("messages").replaceChildren(...(rows.length?rows.map(bubble):[el("p","empty","Écris ta demande. C'est ton PC qui répond, avec ton IA.")]));bottom();
+}
+async function loadChats(){
+  const rows=await api("/api/chats");$("chats").replaceChildren(new Option("Nouvelle conversation","0"),...rows.slice(0,60).map(c=>new Option(c.title,c.id)));
+  $("chats").value=rows.some(c=>c.id===st.chat)?st.chat:"0";
+}
+function argumentsText(a){return Object.entries(a||{}).map(([k,v])=>k+" : "+(typeof v==="string"?v:JSON.stringify(v))).join("\n")}
+async function live(box){
+  while(st.busy){
+    await new Promise(r=>setTimeout(r,900));if(!st.busy)break;
+    try{
+      const p=await api("/api/chat/partial");
+      if(!st.busy)break;
+      if(p.approval&&p.approval.id!==st.approval){
+        st.approval=p.approval.id;const c=el("div","card ask"),bar=el("div","bar"),send=allow=>async()=>{await api("/api/chat/approve",{id:p.approval.id,allow});c.remove()};
+        c.append(el("h2","","Atlas veut utiliser « "+p.approval.label+" »"),el("pre","",argumentsText(p.approval.arguments)));bar.append(button("Refuser",send(false),"second"),button("Autoriser une fois",send(true)));c.append(bar);$("messages").append(c);bottom();
+      }else if(!p.approval)$("messages").querySelectorAll(".card.ask").forEach(c=>c.remove());
+      const text=p.text||p.progress||"Atlas travaille…";if(box.dataset.t!==text){box.dataset.t=text;box.replaceChildren();write(box,text);bottom()}
+    }catch{}
+  }
+}
+async function send(e){
+  e.preventDefault();const message=$("message").value.trim();if(!message||st.busy)return;say("");
+  const question=bubble({role:"user",content:message}),wait=bubble({role:"assistant",content:"Atlas travaille…"});
+  try{
+    if(!st.chat){st.chat=(await api("/api/chats/new",{})).id;$("messages").replaceChildren()}
+    st.busy=true;$("message").value="";$("send").hidden=true;$("stop").hidden=false;$("chats").disabled=$("new").disabled=true;$("messages").append(question,wait);bottom();live(wait);
+    await api("/api/chat",{chat:st.chat,message,web_mode:$("web").checked?"on":"off"});
+    st.busy=false;await openChat(st.chat);await loadChats();
+  }catch(x){st.busy=false;question.remove();wait.remove();$("message").value=message;say(x)}
+  finally{$("send").hidden=false;$("stop").hidden=true;$("chats").disabled=$("new").disabled=false}
+}
+/** Ne redessine que si quelque chose a changé, et jamais pendant que tu écris. */
+function draw(id,key,nodes){
+  const box=$(id);if(st.seen[id]===key)return;
+  if(box.contains(document.activeElement)&&document.activeElement.value)return;
+  st.seen[id]=key;box.replaceChildren(...nodes());
+}
+function workCard(r,full){
+  const c=el("div","card"+(r.pending?" ask":"")),d=full||r,p=r.pending;c.append(el("h2","",r.goal),el("small","",r.label+" · "+when(r.created)));
+  const refresh=async()=>{st.seen.work="";await loadWork()},act=(path,body)=>async()=>{await api("/api/plus/"+path,{id:r.id,...body});await refresh()};
+  if(p){
+    const bar=el("div","bar"),reply=more=>act("agent/reply",{pending:p.id,...more});
+    if(p.kind==="plan"){c.append(el("p","",p.plan.map((x,i)=>(i+1)+". "+x).join("\n")));bar.append(button("Ne pas faire",reply({allow:false}),"second"),button("Valider le plan",reply({allow:true})))}
+    else if(p.kind==="question"){const t=el("textarea");t.rows=2;t.setAttribute("aria-label","Ta réponse");c.append(el("p","",p.text),t);bar.append(button("Fais au mieux",reply({allow:false}),"second"),button("Répondre",()=>reply({allow:true,text:t.value})()))}
+    else{c.append(el("p","",p.text),el("pre","",argumentsText(p.arguments)));bar.append(button("Refuser",reply({allow:false}),"second"),button("Autoriser cette fois",reply({allow:true})))}
+    c.append(bar);
+  }
+  if(d.error)c.append(el("p","error",d.error));if(d.summary){const s=el("p");write(s,d.summary);c.append(s)}
+  const bar=el("div","bar");
+  if(["prevoit","en_cours","accord"].includes(r.state))bar.append(button("Arrêter",act("agent/stop",{}),"danger"));
+  if(["termine","echec","arrete"].includes(r.state)&&r.verdict==null)bar.append(button("À revoir",act("agent/judge",{good:false}),"second"),button("Bon résultat",act("agent/judge",{good:true})));
+  if(!full)bar.append(button("Détails",async()=>{st.open=r.id;await refresh()},"second"));
+  else c.append(el("pre","",(full.steps||[]).slice(-30).map(s=>({faite:"✓",erreur:"⚠",refusee:"✗"}[s.state]||"…")+" "+s.tool.replaceAll("_"," ")+(s.target?" · "+s.target:"")).join("\n")||"Aucune action pour l'instant."));
+  c.append(bar);return c;
+}
+async function loadWork(){
+  const d=await api("/api/plus/agent"),full=st.open&&d.runs.some(r=>r.id===st.open)?await api("/api/plus/agent/run?id="+st.open):null;
+  draw("work",JSON.stringify([d.runs.map(r=>({...r,updated:0})),full&&full.steps.length,full&&full.state]),()=>d.runs.length?d.runs.slice(0,20).map(r=>workCard(r,full&&full.id===r.id?full:null)):[el("p","empty","Aucun travail. Tu en confies un depuis le PC, dans « Confier un travail ».")]);
+}
+async function loadTasks(){
+  const d=await api("/api/plus/taches");
+  draw("tasks",JSON.stringify(d.tasks),()=>d.tasks.length?d.tasks.map(t=>{
+    const c=el("div","card"),bar=el("div","bar"),h=t.history[0];c.append(el("h2","",t.name),el("small","",t.label+(t.enabled&&t.next?" · prochaine fois : "+when(t.next):" · en pause")));
+    if(h?.summary)c.append(el("p","",h.summary));bar.append(button("Lancer maintenant",async()=>{await api("/api/plus/taches/run",{id:t.id});show(t.remind?"tasks":"work")}));c.append(bar);return c;
+  }):[el("p","empty","Aucune tâche programmée. Tu les crées depuis le PC.")]);
+}
+async function tick(){
+  if(document.hidden||$("app").hidden)return;
+  try{
+    const n=(await api("/api/plus/avis?n=0")).waiting;$("waiting").textContent=n;$("waiting").hidden=!n;
+    if(st.tab==="work")await loadWork();if(st.tab==="tasks")await loadTasks();if($("error").dataset.net){say("");delete $("error").dataset.net}
+  }catch(e){if(!$("app").hidden){say(e);$("error").dataset.net="1"}}
+}
+function show(tab){
+  st.tab=tab;for(const t of["chat","work","tasks"])$("tab-"+t).hidden=t!==tab;
+  document.querySelectorAll("nav button").forEach(b=>b.dataset.tab===tab?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));tick();
+}
+async function start(){
+  try{await loadChats();$("pair").hidden=true;$("app").hidden=false;await openChat(st.chat);tick()}
+  catch(e){if($("pair").hidden){$("app").hidden=false;say(e)}}
+}
+$("pair-form").onsubmit=async e=>{
+  e.preventDefault();$("pair-error").textContent="";
+  try{await api("/relier",{code:$("code").value,name:$("device").value});$("code").value="";await start()}catch(x){$("pair-error").textContent=x.message}
+};
+$("send-form").onsubmit=send;$("stop").onclick=()=>api("/api/chat/stop",{}).catch(say);
+$("message").onkeydown=e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey))send(e)};
+$("chats").onchange=()=>openChat($("chats").value).catch(say);$("new").onclick=()=>{$("chats").value="0";openChat(0).catch(say);$("message").focus()};
+$("stop-all").onclick=async()=>{if(!confirm("Arrêter tout ce qu'Atlas est en train de faire ? Rien n'est effacé."))return;try{await api("/api/stop-all",{});say("");tick()}catch(e){say(e)}};
+document.querySelectorAll("nav button").forEach(b=>{b.onclick=()=>show(b.dataset.tab)});document.addEventListener("visibilitychange",tick);setInterval(tick,4000);
+const scanned=location.hash.match(/^#(\d{8})$/);if(scanned){$("code").value=scanned[1];history.replaceState(null,"","/")}
+if(scanned)pairing();else start();
