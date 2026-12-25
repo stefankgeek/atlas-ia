@@ -225,6 +225,29 @@ class Archives(unittest.TestCase):
             self.assertIn("sub/dir1/file1.txt", [n for n, _, _ in files])
             self.assertIn("Il manque peut-être", cut)
 
+    @unittest.skipIf(os.name == "nt", "outils simulés par des scripts sh ; sous Windows, voir test_rar")
+    def test_rar_fichier_saute_sans_code_d_erreur(self):
+        """Windows 10 (bsdtar 3.5.2) : « tar -c @archive » saute un fichier, le dit sur stderr, et rend 0."""
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            (d / "partiel.tar").write_bytes(A.make_archive(".tar", [("a.txt", b"un")]))
+            tar, seven = d / "tar", d / "7z"
+            tar.write_text(f"#!/bin/sh\necho \"tar.exe: (null): Can't record entry in tar file without pathname\" >&2\n"
+                           f"if [ \"$1\" = -c ]; then cat '{d}/partiel.tar'; exit 0; fi\nprintf un > sortie/a.txt\nexit $CODE\n")
+            seven.write_text("#!/bin/sh\nprintf un > sortie/a.txt\nprintf deux > sortie/b.txt\n")
+            tar.chmod(0o755)
+            seven.chmod(0o755)
+            tools = {"tar": str(tar), "7z": str(seven)}
+            with patch.object(A, "_tool", side_effect=tools.get):
+                files, cut = A.read_archive("a.rar", b"x")
+                self.assertEqual(([n for n, _, _ in files], cut), (["a.txt", "b.txt"], ""))     # 7-Zip prend le relais
+                del tools["7z"]
+                for code in ("0", "1"):
+                    with self.subTest(code), patch.dict(os.environ, {"CODE": code}):
+                        files, cut = A.read_archive("a.rar", b"x")
+                        self.assertEqual([n for n, _, _ in files], ["a.txt"])
+                        self.assertIn("Il manque peut-être", cut)
+
     def test_rar_protege(self):
         if not A._tool("7z"):
             self.skipTest("7-Zip absent")
