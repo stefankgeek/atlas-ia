@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 193 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 76 mots.
+Les 218 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 83 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -11,7 +11,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 ## Sommaire
 
 - **[Bien démarrer](#theme-01_demarrer)** : [Par où commencer ?](#premiers-pas), [Où se trouve chaque outil ?](#menu), [Thème clair ou sombre](#apparence), [Le Mode expert](#mode-expert), [Protéger mon PC de la chaleur](#protection-pc), [Tout arrêter d'un coup](#tout-arreter), [Tout installer en une fois](#tout-installer), [Vérifier et réparer Atlas](#verifier-reparer), [L'adresse IP de ce PC](#adresse-ip), [Une seule fenêtre d'Atlas à la fois](#une-seule-fenetre), [L'adresse et le port de l'interface d'Atlas](#adresse-interface), [Où sont mes données ?](#dossier-donnees), [Sauvegarder mes données](#sauvegarder), [Mettre Atlas à jour](#mises-a-jour), [Le fichier .env](#jeton-github), [Les jauges CPU, GPU, RAM et VRAM](#charge-pc), [Voir ce que fait Atlas en direct](#activite), [La fenêtre noire qui s'ouvre avec Atlas](#fenetre-noire), [Désinstaller Atlas](#desinstaller), [Reprendre mes données après une réinstallation](#reprendre-donnees)
-- **[Le chat](#theme-02_chat)** : [Poser une question](#poser-question), [Faire un calcul sans IA](#calcul-direct), [Choisir l'IA qui répond](#modele-chat), [Mode Généraliste ou Développeur](#mode-chat), [Style de réponse](#style-reponse), [Agents et skills dans le chat](#agent-chat), [Recherche Internet dans le chat](#internet-chat), [Le mode Réflexion](#reflexion), [La case Mémoire](#memoire-chat), [Le niveau : Normal, Non censuré ou Extrême](#non-censure), [La case Connecteurs](#connecteurs-chat), [La case Experts réseau](#experts-reseau), [Le travail à plusieurs](#travail-a-plusieurs), [Joindre un fichier ou une image](#joindre-fichier), [Quels fichiers Atlas sait lire et créer](#formats-fichiers), [Créer un PDF, un Word ou une archive](#creer-document), [Ouvrir un fichier protégé par un mot de passe](#fichier-protege), [Faire lire une image à Atlas](#images-vision), [Retenir ce que montre une image](#retenir-image), [Dicter et écouter les réponses](#dicter), [Installer une belle voix](#belles-voix), [Changer ou désinstaller la voix](#changer-voix), [Faire lire Atlas avec ma voix](#ma-voix), [Mes fichiers](#mes-fichiers), [Retrouver une conversation](#retrouver-conversation), [Exporter ou supprimer une conversation](#exporter-conversation), [Le panneau d'aperçu](#apercu-artefact)
+- **[Le chat](#theme-02_chat)** : [Poser une question](#poser-question), [Faire un calcul sans IA](#calcul-direct), [Choisir l'IA qui répond](#modele-chat), [Mode Généraliste ou Développeur](#mode-chat), [Style de réponse](#style-reponse), [Agents et skills dans le chat](#agent-chat), [Recherche Internet dans le chat](#internet-chat), [Le mode Réflexion](#reflexion), [La case Mémoire](#memoire-chat), [Le niveau : Normal, Non censuré ou Extrême](#non-censure), [La case Connecteurs](#connecteurs-chat), [La case Experts réseau](#experts-reseau), [Le travail à plusieurs](#travail-a-plusieurs), [Joindre un fichier ou une image](#joindre-fichier), [Quels fichiers Atlas sait lire et créer](#formats-fichiers), [Créer un PDF, un Word ou une archive](#creer-document), [Ouvrir un fichier protégé par un mot de passe](#fichier-protege), [Faire lire une image à Atlas](#images-vision), [Retenir ce que montre une image](#retenir-image), [Dicter et écouter les réponses](#dicter), [Installer une belle voix](#belles-voix), [Changer ou désinstaller la voix](#changer-voix), [Faire lire Atlas avec ma voix](#ma-voix), [Mes fichiers](#mes-fichiers), [Retrouver une conversation](#retrouver-conversation), [Exporter ou supprimer une conversation](#exporter-conversation), [Le panneau d'aperçu](#apercu-artefact), [Une conversation éphémère](#conversation-ephemere), [Partager une conversation](#partager-conversation)
 - **[Modèles et moteur local](#theme-03_modeles)** : [Choisir et installer une IA locale](#catalogue), [Choisir la meilleure IA pour mon PC](#meilleure-ia), [Chercher une autre IA](#chercher-ia), [Ajouter une source d'IA](#sources-ia), [Le second moteur : Qwen4 et les IA en plusieurs fichiers](#second-moteur), [Utiliser une IA déjà sur un disque](#ajouter-gguf), [Mettre à jour mes IA](#maj-ia), [Garder les fichiers d'origine des IA](#fichiers-origine), [Mes IA installées](#mes-ia), [Choisir l'IA par défaut](#ia-par-defaut), [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi), [Donner une IA à un sujet](#ia-par-sujet), [Comparer deux IA](#comparer-ia), [Supprimer une IA du PC](#supprimer-ia), [Le moteur Ollama](#moteur-ollama), [Le matériel détecté](#materiel-detecte), [Choisir la carte graphique](#carte-graphique), [Vulkan ou ROCm pour les cartes AMD](#moteur-amd), [Économiser la mémoire de la carte](#economie-vram), [Mesurer la vitesse de l'IA](#mesurer-vitesse), [Installer un modèle précis](#installer-par-nom), [Contexte maximal](#contexte), [Réponse maximale](#reponse-maximale)
 - **[IA en ligne](#theme-04_en_ligne)** : [Autoriser ou couper les IA en ligne](#enligne-activer), [Ajouter la clé d'un hébergeur gratuit](#cle-hebergeur), [Le Routeur Atlas](#routeur), [Les limites gratuites](#quotas), [Les leçons apprises en ligne](#lecons)
 - **[Direction d'Atlas](#theme-05_direction)** : [Appliquer ma direction](#direction-activer), [La mission](#mission), [Les objectifs](#objectifs), [Les règles « Toujours » et « Jamais »](#regles), [Ton, longueur et franchise](#caractere), [L'autonomie d'Atlas](#autonomie-skills), [Envoyer ma direction aux IA en ligne](#direction-en-ligne), [Essayer et revenir en arrière](#direction-essayer)
@@ -25,10 +25,13 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 - **[Intelligence évolutive](#theme-12_evolutive)** : [Les modes de l'intelligence évolutive](#evolutive-mode), [Pause et arrêt d'urgence](#evolutive-urgence), [ACEE : raisonner sans modèle de langage](#acee), [DNGE et ANRE : créer des réseaux](#dnge-anre), [Guardian : protéger le PC](#limites-guardian), [Le rapport du jour](#rapport-jour)
 - **[Labo sécurité](#theme-13_labo)** : [Contrôler un appareil ou un site](#labo-appareils), [Chercher des failles dans mon code](#labo-code), [Comprendre un fichier inconnu](#labo-fichier), [Lire un rapport](#labo-rapports), [Les défis](#labo-defis)
 - **[Laboratoire neuronal](#theme-13b_labo_neuronal)** : [Fabriquer une variante d'une IA](#labo-neuronal), [Alléger une IA](#alleger-ia), [Mélanger deux IA](#melanger-ia), [Essayer une nouvelle architecture](#retirer-couches), [Savoir si une IA est meilleure](#noter-ia), [Utiliser une variante, ou revenir en arrière](#adopter-variante), [Les outils étudiés pour le labo](#outils-labo)
-- **[Plusieurs machines](#theme-14_reseau)** : [Relier un autre PC](#inscrire-machine), [Les ports utilisés par Atlas](#ports-reseau), [Limiter les ressources de ce PC](#cluster-ressources), [Brancher un autre moteur local](#moteur-externe), [Entraîner sur plusieurs PC](#cluster-entrainement), [Répartir un seul modèle sur plusieurs PC](#modele-reparti), [Configurer un rig : nom, adresse et cartes](#rig-reseau), [Budgets de mémoire du rig](#rig-memoire), [Atlas sur un téléphone Android](#android)
-- **[Connecteurs, disques et NAS](#theme-15_outils)** : [Ajouter un connecteur](#connecteurs-ajouter), [Autoriser ou bloquer un outil](#connecteurs-regles), [Où Atlas range ses fichiers](#ou-sont-mes-fichiers), [Déplacer les IA sur un autre disque](#deplacer-ia), [Garder une copie rapide d'une IA du NAS](#copie-rapide), [Utiliser un disque externe ou un NAS](#bibliotheque-externe), [Taille et rythme de l'archive](#bibliotheque-limites)
+- **[Plusieurs machines](#theme-14_reseau)** : [Relier un autre PC](#inscrire-machine), [Les ports utilisés par Atlas](#ports-reseau), [Limiter les ressources de ce PC](#cluster-ressources), [Brancher un autre moteur local](#moteur-externe), [Entraîner sur plusieurs PC](#cluster-entrainement), [Répartir un seul modèle sur plusieurs PC](#modele-reparti), [Configurer un rig : nom, adresse et cartes](#rig-reseau), [Budgets de mémoire du rig](#rig-memoire), [Atlas sur un téléphone Android](#android), [Utiliser Atlas depuis ton téléphone](#telephone-atlas), [Ce que ton téléphone a le droit de faire](#telephone-securite)
+- **[Connecteurs, disques et NAS](#theme-15_outils)** : [Ajouter un connecteur](#connecteurs-ajouter), [Autoriser ou bloquer un outil](#connecteurs-regles), [Ajouter un connecteur en ligne](#connecteur-en-ligne), [Installer ou créer un pack](#packs), [Où Atlas range ses fichiers](#ou-sont-mes-fichiers), [Déplacer les IA sur un autre disque](#deplacer-ia), [Garder une copie rapide d'une IA du NAS](#copie-rapide), [Utiliser un disque externe ou un NAS](#bibliotheque-externe), [Taille et rythme de l'archive](#bibliotheque-limites)
 - **[Dépannage](#theme-16_depannage)** : [« Aucun modèle » ou Atlas ne répond pas](#aucun-modele), [Contrôler et réparer le moteur des IA](#diagnostic-moteur), [Atlas est lent](#atlas-lent), [Mémoire insuffisante](#memoire-insuffisante), [« Port 11435 occupé »](#port-occupe), [Un téléchargement échoue](#telechargement-bloque), [Une mise à jour a été annulée](#maj-annulee), [Le micro ne marche pas](#micro-refuse), [Un autre PC refuse la connexion](#noeud-refuse), [Lire le journal de réparation](#journal)
 - **[Logiciels installés avec Atlas](#theme-17_logiciels)** : [La liste des logiciels installés avec Atlas](#logiciels-atlas), [Python et ses modules](#logiciel-python), [Ollama, le moteur des IA locales](#logiciel-ollama), [Ton IA locale (le modèle)](#logiciel-modele), [L'IA de vision, pour regarder les images](#logiciel-vision), [PyTorch, le moteur d'entraînement](#logiciel-pytorch), [WSL 2, le Linux intégré à Windows](#wsl), [Docker Desktop : l'installation pas à pas](#docker-desktop), [Le contrat et la licence de Docker](#docker-contrat), [Les images Docker d'Atlas](#docker-images), [Docker ne démarre pas : les pannes courantes](#docker-pannes), [Activer la virtualisation dans le BIOS](#virtualisation), [Redémarrer pendant l'installation](#redemarrage-installation), [Whisper, la dictée vocale](#logiciel-whisper), [La lecture du texte des images et des scans](#logiciel-ocr), [Retirer un logiciel installé par Atlas](#desinstaller-logiciels)
+- **[Confier un travail à Atlas](#theme-18_agent)** : [Confier un travail à Atlas](#confier-travail), [Ce qu'Atlas a le droit de faire](#droits-travail), [Voir le plan avant de commencer](#plan-travail), [Suivre un travail, l'arrêter ou l'annuler](#suivre-travail), [Ton avis lui apprend à mieux travailler](#avis-travail), [Régler l'agent](#reglages-agent), [Programmer une tâche](#taches-programmees), [Choisir quand la tâche part](#tache-quand), [Un simple rappel](#tache-rappel), [Ses résultats et tes remarques](#suivre-tache), [Les notifications d'Atlas](#notifications)
+- **[Accès d'Atlas : Google, navigateur, logiciels](#theme-19_acces)** : [Ce qu'Atlas peut utiliser en dehors de lui](#acces-atlas), [Relier Gmail, Agenda et Drive](#relier-google), [Laisser Atlas écrire un mail ou un rendez-vous](#ecrire-google), [Le navigateur d'Atlas](#navigateur-atlas), [Laisser Atlas utiliser un logiciel](#logiciels-pc)
+- **[Les réflexes : des réseaux créés par Atlas](#theme-20_reflexes)** : [Les réflexes d'Atlas](#reflexes), [Mettre un réflexe en service](#reflexe-service), [Corriger le sujet d'une réponse](#corriger-sujet)
 - **[Lexique](#lexique)**
 
 <a name="theme-01_demarrer"></a>
@@ -62,10 +65,10 @@ Le menu de gauche a sept entrées : Assistant, Mes IA, Catalogue IA, Apprentissa
 
 **Comment faire**
 
-- « Assistant » : discuter, Studio, Atelier PCB, Explorateur, Skills, Connecteurs, Belles voix et Direction.
+- « Assistant » : discuter, confier un travail, tâches programmées, Studio, Atelier PCB, Explorateur, Skills, Connecteurs, Accès d'Atlas, Belles voix et Direction.
 - « Mes IA » : tes IA installées, « Qui fait quoi » et les IA en ligne. « Catalogue IA » : en installer une autre.
-- « Apprentissage » : mémoires, veille web, Professeur, Examen et Atlas-MoE.
-- « Appareils connectés » : disques, NAS, autres PC et Rig GPU.
+- « Apprentissage » : mémoires, veille web, Professeur, Examen, Réflexes et Atlas-MoE.
+- « Appareils connectés » : ton téléphone, disques, NAS, autres PC et Rig GPU.
 - « Laboratoire IA » : Labo sécurité, Laboratoire neuronal et intelligence évolutive.
 - « Paramètres » : Premiers pas, Manuel, protection du PC, apparence, réparation, activité et réglages du moteur.
 
@@ -994,6 +997,47 @@ Quand Atlas écrit une page web, un dessin ou un schéma, le résultat s'affiche
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/apercu-artefact.webp" alt="Capture : Le panneau d'aperçu" width="620">
 
 Voir aussi : [Créer un programme avec le Studio](#studio-projet) · [Mes fichiers](#mes-fichiers)
+
+<a name="conversation-ephemere"></a>
+### Une conversation éphémère
+
+Rien n'est écrit sur le disque et Atlas n'en retient rien. Elle disparaît quand tu fermes Atlas ou quand tu en ouvres une autre.
+
+**Pourquoi ?** Pour une question que tu ne veux pas retrouver dans l'historique.
+
+**Comment faire**
+
+- En haut du menu, appuie sur « Conversation éphémère ».
+- Un cadre en pointillés rappelle que rien n'est gardé.
+- « Supprimer » l'efface tout de suite.
+
+**Exemple** : Préparer une surprise pour quelqu'un qui utilise le même PC.
+
+**Conseil** : Tes souvenirs et tes notes n'y sont pas utilisés. « Mémoriser » garde quand même une réponse, si tu appuies dessus. Avec Internet ou une IA en ligne, ta demande sort du PC comme d'habitude.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/conversation-ephemere.webp" alt="Capture : Une conversation éphémère" width="264">
+
+Voir aussi : [Exporter ou supprimer une conversation](#exporter-conversation) · [La mémoire personnelle](#souvenirs)
+
+<a name="partager-conversation"></a>
+### Partager une conversation
+
+Atlas fait une page web de la conversation, que tu envoies par mail ou message. Rien n'est mis en ligne.
+
+**Comment faire**
+
+- En haut de la conversation, appuie sur « Partager ».
+- Laisse cochée la case qui cache les e-mails, téléphones, comptes et clés.
+- Ajoute les mots à cacher, comme un nom ou une ville.
+- Relis l'aperçu, puis « Enregistrer la page ».
+
+**Exemple** : « Dupont, Lyon » : ces deux mots deviennent \[masqué\] partout.
+
+**Conseil** : Atlas peut oublier une information : relis avant d'envoyer. Les fichiers joints ne sont pas dans la page.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/partager-conversation.webp" alt="Capture : Partager une conversation" width="620">
+
+Voir aussi : [Exporter ou supprimer une conversation](#exporter-conversation) · [Une conversation éphémère](#conversation-ephemere)
 
 <a name="theme-03_modeles"></a>
 ## Modèles et moteur local
@@ -3276,6 +3320,48 @@ Un téléphone Android peut faire tourner un petit modèle avec l'application Te
 
 Voir aussi : [L'adresse et le port de l'interface d'Atlas](#adresse-interface) · [Répartir un seul modèle sur plusieurs PC](#modele-reparti)
 
+<a name="telephone-atlas"></a>
+### Utiliser Atlas depuis ton téléphone
+
+Ton téléphone, Android ou iPhone, devient une télécommande : c'est ton PC qui travaille, avec ton IA.
+
+**Pourquoi ?** Tu peux discuter, répondre à une demande d'accord ou suivre un travail sans être devant le PC.
+
+**Comment faire**
+
+- Installe Tailscale sur le PC et sur le téléphone, avec le même compte. C'est gratuit pour un usage personnel.
+- Ouvre « Appareils connectés », puis « Mon téléphone », et appuie sur « Activer ».
+- Appuie sur « Relier un téléphone » et photographie le code.
+- Dans le navigateur du téléphone, ajoute la page à l'écran d'accueil.
+
+**Exemple** : En courses, tu demandes « Que reste-t-il sur ma liste ? ».
+
+**Conseil** : Le PC doit être allumé et Atlas ouvert. Si Tailscale demande d'activer HTTPS, suis le lien affiché, une seule fois.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/telephone-atlas.webp" alt="Capture : Utiliser Atlas depuis ton téléphone" width="620">
+
+Voir aussi : [Ce que ton téléphone a le droit de faire](#telephone-securite) · [Suivre un travail, l'arrêter ou l'annuler](#suivre-travail) · [Atlas sur un téléphone Android](#android)
+
+<a name="telephone-securite"></a>
+### Ce que ton téléphone a le droit de faire
+
+Un téléphone relié peut discuter, répondre à une demande, lancer une tâche déjà prête et tout arrêter. Rien d'autre.
+
+**Pourquoi ?** Il ne peut ni changer un réglage, ni ouvrir un accès, ni donner un accord permanent.
+
+**Comment faire**
+
+- « Retirer » coupe un téléphone tout de suite.
+- « Couper l'accès » ferme la porte pour tous.
+
+**Exemple** : Téléphone perdu : retire-le ici, et aussi dans ton compte Tailscale.
+
+**Conseil** : Ton PC n'est jamais visible sur Internet : seuls les appareils de ton compte Tailscale voient l'adresse. Le code ne sert qu'une fois, pendant 5 minutes, et un téléphone doit être relié de nouveau après 90 jours.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/telephone-securite.webp" alt="Capture : Ce que ton téléphone a le droit de faire" width="620">
+
+Voir aussi : [Utiliser Atlas depuis ton téléphone](#telephone-atlas) · [Ce qu'Atlas peut utiliser en dehors de lui](#acces-atlas)
+
 <a name="theme-15_outils"></a>
 ## Connecteurs, disques et NAS
 
@@ -3315,6 +3401,45 @@ Chaque outil d'un connecteur a sa propre règle.
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/connecteurs-regles.webp" alt="Capture : Autoriser ou bloquer un outil" width="620">
 
 Voir aussi : [Ajouter un connecteur](#connecteurs-ajouter) · [La case Connecteurs](#connecteurs-chat)
+
+<a name="connecteur-en-ligne"></a>
+### Ajouter un connecteur en ligne
+
+Certains services donnent une simple adresse à la place d'un programme à installer.
+
+**Comment faire**
+
+- Écris un nom et colle l'adresse donnée par le service.
+- Remplis « Clé » seulement s'il t'en a donné une.
+- Appuie sur « Ajouter », puis sur « Se connecter » si le service demande un compte.
+- « Tester » montre ses outils.
+
+**Exemple** : Adresse https://mcp.notion.com/mcp, puis « Se connecter ».
+
+**Conseil** : Ce qu'Atlas envoie à ces outils part chez l'éditeur du service. La clé est gardée chiffrée sur ce PC.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/connecteur-en-ligne.webp" alt="Capture : Ajouter un connecteur en ligne" width="620">
+
+Voir aussi : [Ajouter un connecteur](#connecteurs-ajouter) · [Autoriser ou bloquer un outil](#connecteurs-regles)
+
+<a name="packs"></a>
+### Installer ou créer un pack
+
+Un pack est un fichier .zip qui réunit des skills, des agents et des connecteurs. Les plugins de Claude Code ont la même forme.
+
+**Comment faire**
+
+- Choisis le fichier dans « Installer un pack ».
+- Active ensuite ce que tu veux : tout arrive éteint.
+- Pour en créer un, ouvre « Faire mon pack », donne un nom, coche, puis « Créer le fichier ».
+
+**Exemple** : Un pack « Mes outils » avec trois skills à toi, à copier sur ton autre PC.
+
+**Conseil** : Les programmes contenus dans un pack ne sont jamais installés. Ton pack ne contient pas tes clés.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/packs.webp" alt="Capture : Installer ou créer un pack" width="620">
+
+Voir aussi : [Trouver et activer un skill ou un agent](#skills-activer) · [Ajouter un connecteur](#connecteurs-ajouter) · [Ajouter un connecteur en ligne](#connecteur-en-ligne)
 
 <a name="ou-sont-mes-fichiers"></a>
 ### Où Atlas range ses fichiers
@@ -3921,6 +4046,383 @@ Chaque logiciel se retire séparément, comme n'importe quel programme Windows. 
 
 Voir aussi : [Désinstaller Atlas](#desinstaller) · [La liste des logiciels installés avec Atlas](#logiciels-atlas)
 
+<a name="theme-18_agent"></a>
+## Confier un travail à Atlas
+
+<a name="confier-travail"></a>
+### Confier un travail à Atlas
+
+Tu donnes un but et, si besoin, un dossier. Atlas prépare un plan, agit étape par étape, contrôle le résultat et te rend compte.
+
+**Pourquoi ?** Dans le chat, Atlas te répond. Ici, il fait : il lit, trie, calcule, écrit des fichiers.
+
+**Comment faire**
+
+- Ouvre « Assistant », puis « Confier un travail ».
+- Décris le résultat que tu veux, pas la méthode.
+- Avec « Choisir… », donne un dossier si le travail porte sur des fichiers. Atlas ne sort jamais de ce dossier.
+- Coche ce qu'il a le droit de faire, puis « Confier ce travail ».
+
+**Exemple** : « Range les factures de ce dossier par année, puis fais un tableau avec la date, le fournisseur et le montant ». Il peut aussi rendre un PDF, un Word ou une archive ZIP.
+
+**Conseil** : Commence par un but court et un dossier de quelques fichiers. La réussite dépend de ton IA : une petite se perd vite. Vérifie toujours le résultat.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/confier-travail.webp" alt="Capture : Confier un travail à Atlas" width="620">
+
+Voir aussi : [Ce qu'Atlas a le droit de faire](#droits-travail) · [Suivre un travail, l'arrêter ou l'annuler](#suivre-travail) · [Ton avis lui apprend à mieux travailler](#avis-travail) · [Programmer une tâche](#taches-programmees)
+
+<a name="droits-travail"></a>
+### Ce qu'Atlas a le droit de faire
+
+Chaque case ouvre une possibilité pour ce travail seulement. Ce qui n'est pas coché est bloqué par Atlas, pas par l'IA.
+
+**Pourquoi ?** Une IA peut se tromper, ou lire un texte piégé dans une page ou un mail. Le blocage ne dépend donc pas d'elle.
+
+**Comment faire**
+
+- Coche seulement ce dont le travail a besoin.
+- Une case grise n'est pas prête : la raison est écrite dessous.
+- Quand Atlas veut envoyer, acheter ou publier, il s'arrête et te demande. Réponds « Autoriser cette fois » ou « Refuser ».
+
+**Exemple** : Pour trier des photos, « Lire le dossier » et « Modifier le dossier » suffisent.
+
+**Conseil** : Un fichier modifié ou supprimé est d'abord copié. « Annuler les changements » remet le dossier comme avant.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/droits-travail.webp" alt="Capture : Ce qu'Atlas a le droit de faire" width="620">
+
+Voir aussi : [Confier un travail à Atlas](#confier-travail) · [Ce qu'Atlas peut utiliser en dehors de lui](#acces-atlas) · [Ton avis lui apprend à mieux travailler](#avis-travail)
+
+<a name="plan-travail"></a>
+### Voir le plan avant de commencer
+
+Coché, Atlas te montre ses étapes et attend ton accord avant d'agir.
+
+**Comment faire**
+
+- Garde « Me montrer le plan avant de commencer » coché.
+- Quand le plan s'affiche, corrige-le si besoin, une étape par ligne.
+- Appuie sur « Valider et commencer ».
+
+**Exemple** : Ajoute une ligne « Ne touche pas au dossier 2024 ».
+
+**Conseil** : Même décoché, Atlas te montre le plan quand un travail proche avait été « à revoir ».
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/plan-travail.webp" alt="Capture : Voir le plan avant de commencer" width="620">
+
+Voir aussi : [Confier un travail à Atlas](#confier-travail) · [Suivre un travail, l'arrêter ou l'annuler](#suivre-travail)
+
+<a name="suivre-travail"></a>
+### Suivre un travail, l'arrêter ou l'annuler
+
+La liste montre tes travaux. Ouvre-en un pour voir son plan, chaque action, les fichiers changés et le compte rendu.
+
+**Pourquoi ?** Le journal dit ce qui a vraiment été fait, pas ce que l'IA raconte.
+
+**Comment faire**
+
+- « T'attend » : Atlas a une question ou demande un accord, ouvre le travail pour répondre.
+- « Arrêter » coupe tout de suite, « Reprendre » continue là où il en était.
+- « Annuler les changements » remet les fichiers comme avant, sauf ceux que tu as modifiés depuis.
+
+**Exemple** : Le PC redémarre au milieu d'un tri : Atlas reprend à l'action suivante.
+
+**Conseil** : Discuter pendant ce temps est possible : le chat passe avant, et le travail attend son tour.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/suivre-travail.webp" alt="Capture : Suivre un travail, l'arrêter ou l'annuler" width="620">
+
+Voir aussi : [Ton avis lui apprend à mieux travailler](#avis-travail) · [Régler l'agent](#reglages-agent) · [Tout arrêter d'un coup](#tout-arreter)
+
+<a name="avis-travail"></a>
+### Ton avis lui apprend à mieux travailler
+
+Quand tu dis « Bon résultat », Atlas garde la façon de faire et s'en inspire pour un travail proche. Avec « À revoir », il garde ta remarque.
+
+**Pourquoi ?** Sans ton avis, il n'apprend rien : il ne peut pas savoir seul si c'est bien ce que tu voulais.
+
+**Comment faire**
+
+- À la fin d'un travail, écris une remarque si tu veux.
+- Appuie sur « Bon résultat » ou « À revoir ».
+- « Méthodes apprises » montre tout ce qu'il a retenu. « Oublier » efface une méthode.
+
+**Exemple** : « À revoir : garde les noms d'origine ». La fois suivante, cette remarque est sous ses yeux.
+
+**Conseil** : Après trois réussites du même genre, Atlas te propose d'en faire un skill, que tu valides.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/avis-travail.webp" alt="Capture : Ton avis lui apprend à mieux travailler" width="620">
+
+Voir aussi : [Les réflexes d'Atlas](#reflexes) · [Suivre un travail, l'arrêter ou l'annuler](#suivre-travail) · [Créer un skill ou un agent](#skill-creer)
+
+<a name="reglages-agent"></a>
+### Régler l'agent
+
+Ces réglages valent pour tous les travaux.
+
+**Comment faire**
+
+- « Actions au maximum » et « Minutes au maximum » : au-delà, Atlas s'arrête et tu peux le faire reprendre.
+- « Me demander avant chaque modification » : plus lent, mais tu vois tout.
+- « Reprendre tout seul après une coupure » : deux fois au plus par travail.
+
+**Exemple** : 40 actions et 60 minutes suffisent pour un dossier d'une vingtaine de fichiers.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/reglages-agent.webp" alt="Capture : Régler l'agent" width="620">
+
+Voir aussi : [Suivre un travail, l'arrêter ou l'annuler](#suivre-travail) · [Ce qu'Atlas a le droit de faire](#droits-travail)
+
+<a name="taches-programmees"></a>
+### Programmer une tâche
+
+Atlas lance un travail à l'heure que tu choisis, puis te prévient.
+
+**Comment faire**
+
+- Ouvre « Assistant », puis « Tâches programmées ».
+- Décris le travail et choisis quand.
+- Coche seulement les droits utiles, puis « Programmer ».
+
+**Exemple** : Dans le chat, écris « Chaque lundi à 9 h, résume les nouvelles de mon secteur » : Atlas prépare la tâche, tu confirmes avec « Programmer ».
+
+**Conseil** : Atlas doit être ouvert et le PC allumé. Une action sensible attend ton accord, même la nuit.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/taches-programmees.webp" alt="Capture : Programmer une tâche" width="620">
+
+Voir aussi : [Choisir quand la tâche part](#tache-quand) · [Un simple rappel](#tache-rappel) · [Ses résultats et tes remarques](#suivre-tache) · [Confier un travail à Atlas](#confier-travail)
+
+<a name="tache-quand"></a>
+### Choisir quand la tâche part
+
+Tous les jours, certains jours, toutes les x heures ou une seule fois.
+
+**Comment faire**
+
+- Choisis « Quand », puis l'heure, le nombre d'heures ou la date.
+- Laisse cochée la case « Si le PC était éteint à cette heure, le faire au retour » pour un rattrapage unique.
+
+**Exemple** : « Certains jours », lundi et jeudi, à 08:30.
+
+**Conseil** : Si ton PC est presque toujours éteint à cette heure, Atlas te propose une heure qui marche mieux.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/tache-quand.webp" alt="Capture : Choisir quand la tâche part" width="620">
+
+Voir aussi : [Programmer une tâche](#taches-programmees) · [Ses résultats et tes remarques](#suivre-tache)
+
+<a name="tache-rappel"></a>
+### Un simple rappel
+
+Coché, Atlas ne travaille pas : il te rappelle seulement ta phrase, à l'heure dite.
+
+**Comment faire**
+
+- Écris le rappel, coche « Seulement me le rappeler, sans travailler », puis choisis quand.
+
+**Exemple** : « Sortir les poubelles », le jeudi à 19:00. Tu peux aussi l'écrire dans le chat : « Rappelle-moi demain à 9 h d'appeler le garage ».
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/tache-rappel.webp" alt="Capture : Un simple rappel" width="620">
+
+Voir aussi : [Programmer une tâche](#taches-programmees) · [Les notifications d'Atlas](#notifications)
+
+<a name="suivre-tache"></a>
+### Ses résultats et tes remarques
+
+Chaque tâche garde ses dernières fois et les remarques que tu lui as faites.
+
+**Pourquoi ?** Une remarque donnée sur un résultat est relue à chaque fois suivante : la tâche s'améliore avec toi.
+
+**Comment faire**
+
+- Ouvre « Les dernières fois », puis « Voir » pour lire un résultat et donner ton avis.
+- « Active » met la tâche en pause sans l'effacer.
+- « Modifier » change l'heure, les droits ou le dossier confié.
+
+**Exemple** : Remarque « Cinq lignes au plus » : les résumés suivants sont courts.
+
+**Conseil** : « Atlas te propose » apparaît quand tu confies le même travail au moins trois jours différents.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/suivre-tache.webp" alt="Capture : Ses résultats et tes remarques" width="620">
+
+Voir aussi : [Programmer une tâche](#taches-programmees) · [Ton avis lui apprend à mieux travailler](#avis-travail) · [Choisir quand la tâche part](#tache-quand)
+
+<a name="notifications"></a>
+### Les notifications d'Atlas
+
+Atlas te prévient quand un travail est fini, quand il attend ton accord et quand un rappel arrive.
+
+**Comment faire**
+
+- La notification s'affiche dans Windows et dans la fenêtre d'Atlas.
+- « Voir » ouvre directement le travail.
+
+**Exemple** : « Atlas t'attend : un plan est à valider ».
+
+**Conseil** : Rien dans Windows ? Ouvre Paramètres de Windows, Système, Notifications, et coupe « Ne pas déranger ». Le message reste visible dans Atlas.
+
+Voir aussi : [Un simple rappel](#tache-rappel) · [Suivre un travail, l'arrêter ou l'annuler](#suivre-travail)
+
+<a name="theme-19_acces"></a>
+## Accès d'Atlas : Google, navigateur, logiciels
+
+<a name="acces-atlas"></a>
+### Ce qu'Atlas peut utiliser en dehors de lui
+
+« Accès d'Atlas » réunit Google, le navigateur et les logiciels de ton PC. Tout est fermé au départ.
+
+**Pourquoi ?** Tu vois au même endroit ce qui est ouvert, et tu le fermes d'un clic. Atlas ne peut rien ouvrir lui-même.
+
+**Comment faire**
+
+- Ouvre « Assistant », puis « Accès d'Atlas ».
+- Ouvre seulement ce qui te sert.
+- Pour chaque travail, coche ensuite le droit correspondant.
+
+**Exemple** : Un site autorisé ici ne sert que si « Utiliser le navigateur d'Atlas » est coché pour le travail.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/acces-atlas.webp" alt="Capture : Ce qu'Atlas peut utiliser en dehors de lui" width="264">
+
+Voir aussi : [Relier Gmail, Agenda et Drive](#relier-google) · [Le navigateur d'Atlas](#navigateur-atlas) · [Laisser Atlas utiliser un logiciel](#logiciels-pc) · [Ce qu'Atlas a le droit de faire](#droits-travail)
+
+<a name="relier-google"></a>
+### Relier Gmail, Agenda et Drive
+
+Atlas peut lire tes mails, ton agenda et tes fichiers Drive quand tu le demandes.
+
+**Pourquoi ?** Google demande une clé à toi pour cela. Elle est gratuite et se crée une seule fois, en dix minutes environ. Atlas la garde chiffrée sur ce PC, et ton mot de passe ne passe jamais par lui.
+
+**Comment faire**
+
+- Suis les étapes affichées : projet, services, mode « Personnel », client « Application de bureau ».
+- Donne à Atlas le fichier JSON téléchargé.
+- Choisis les services, puis « Se connecter à Google ».
+- La page de Google s'ouvre : accepte. Google peut prévenir que l'application n'est pas vérifiée, car c'est la tienne.
+
+**Exemple** : Dans le chat : « Quels mails non lus ai-je reçus aujourd'hui ? ».
+
+**Conseil** : Atlas n'apprend rien de tes mails. « Se déconnecter » efface la clé et la fait annuler par Google.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/relier-google.webp" alt="Capture : Relier Gmail, Agenda et Drive" width="620">
+
+Voir aussi : [Laisser Atlas écrire un mail ou un rendez-vous](#ecrire-google) · [Ce qu'Atlas peut utiliser en dehors de lui](#acces-atlas)
+
+<a name="ecrire-google"></a>
+### Laisser Atlas écrire un mail ou un rendez-vous
+
+Coché, Atlas peut préparer un brouillon, envoyer un mail, ajouter un rendez-vous ou créer un fichier Drive.
+
+**Comment faire**
+
+- Coche la case, puis reconnecte-toi à Google.
+- Avant chaque action, Atlas te montre le texte et le destinataire.
+- Relis, puis autorise ou refuse.
+
+**Exemple** : « Réponds à Paul que je viens samedi » : tu vois le message avant qu'il parte.
+
+**Conseil** : Cet accord n'est jamais gardé : il est demandé à chaque fois.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/ecrire-google.webp" alt="Capture : Laisser Atlas écrire un mail ou un rendez-vous" width="620">
+
+Voir aussi : [Relier Gmail, Agenda et Drive](#relier-google) · [Ce qu'Atlas a le droit de faire](#droits-travail)
+
+<a name="navigateur-atlas"></a>
+### Le navigateur d'Atlas
+
+Atlas ouvre une page dans une fenêtre à part, la lit, remplit un champ ou clique, seulement sur les sites de ta liste.
+
+**Pourquoi ?** Certaines informations ne se trouvent qu'en cliquant dans un site.
+
+**Comment faire**
+
+- Appuie sur « Installer » la première fois (environ 40 Mo ; il se sert d'Edge ou de Chrome, déjà présents).
+- Écris un site, puis « Autoriser ce site ».
+- Dans « Confier un travail », coche « Utiliser le navigateur d'Atlas ».
+
+**Exemple** : « Trouve l'horaire du premier train de samedi pour Lyon », avec sncf-connect.com autorisé.
+
+**Conseil** : Il ne connaît ni tes comptes ni tes mots de passe. S'il faut te connecter, il te laisse la main dans sa fenêtre. Il demande avant d'acheter, d'envoyer ou de publier.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/navigateur-atlas.webp" alt="Capture : Le navigateur d'Atlas" width="620">
+
+Voir aussi : [Ce qu'Atlas peut utiliser en dehors de lui](#acces-atlas) · [Ce qu'Atlas a le droit de faire](#droits-travail) · [Les sites permis et interdits](#explorateur-sites)
+
+<a name="logiciels-pc"></a>
+### Laisser Atlas utiliser un logiciel
+
+Atlas lit le texte et les boutons d'une fenêtre, puis clique et écrit, seulement dans les logiciels de ta liste.
+
+**Comment faire**
+
+- Appuie sur « Installer » la première fois.
+- Coche « Permettre à Atlas d'utiliser mes logiciels ».
+- Choisis un logiciel, puis « Autoriser ce logiciel ».
+- Dans « Confier un travail », coche « Utiliser mes logiciels ».
+
+**Exemple** : « Écris la liste des courses dans le Bloc-notes ».
+
+**Conseil** : Touche la souris ou le clavier et il s'arrête. Les réglages de Windows, les terminaux, les navigateurs et les coffres de mots de passe sont interdits d'office. Un logiciel qui dessine lui-même ses boutons, comme un jeu, ne peut pas être lu. Windows seulement.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/logiciels-pc.webp" alt="Capture : Laisser Atlas utiliser un logiciel" width="620">
+
+Voir aussi : [Ce qu'Atlas peut utiliser en dehors de lui](#acces-atlas) · [Ce qu'Atlas a le droit de faire](#droits-travail) · [Tout arrêter d'un coup](#tout-arreter)
+
+<a name="theme-20_reflexes"></a>
+## Les réflexes : des réseaux créés par Atlas
+
+<a name="reflexes"></a>
+### Les réflexes d'Atlas
+
+Un réflexe est un tout petit réseau de neurones qu'Atlas crée avec tes corrections, pour une question précise.
+
+**Pourquoi ?** Ton IA est un gros modèle fabriqué ailleurs. Les réflexes sont ce qu'Atlas construit lui-même, à partir de ton environnement. Ils l'aident à choisir, sans remplacer ton IA.
+
+**Comment faire**
+
+- Continue à utiliser Atlas et corrige-le.
+- Après environ 60 exemples, il entraîne un réseau quand le PC est libre, en quelques secondes sur le processeur.
+- Il l'essaie en silence sur des cas nouveaux, à côté de sa méthode habituelle.
+- S'il fait nettement mieux, il te le propose.
+
+**Exemple** : Trois réflexes existent : reconnaître le sujet d'une demande, prévoir la prochaine action d'un travail, repérer un travail à surveiller.
+
+**Conseil** : Décoche la case et Atlas n'ajoute plus d'exemple. « Tout oublier » efface les exemples et les réseaux d'un réflexe. Tout reste sur ce PC.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/reflexes.webp" alt="Capture : Les réflexes d'Atlas" width="620">
+
+Voir aussi : [Corriger le sujet d'une réponse](#corriger-sujet) · [Mettre un réflexe en service](#reflexe-service) · [Ton avis lui apprend à mieux travailler](#avis-travail) · [Comment Atlas apprend vraiment](#facons-apprendre)
+
+<a name="reflexe-service"></a>
+### Mettre un réflexe en service
+
+Un réseau n'est proposé que s'il bat la méthode habituelle d'au moins 5 points sur des cas jamais vus.
+
+**Comment faire**
+
+- Lis les deux scores, puis « Mettre en service » ou « Ne pas le garder ».
+- « Revenir en arrière » reprend le réseau d'avant, ou la méthode habituelle.
+- Coche « Mettre en service sans me demander » si tu préfères le laisser faire.
+
+**Exemple** : « Sur 30 cas récents : le réseau a eu juste 27 fois, les mots-clés d'Atlas 22 fois ».
+
+**Conseil** : Même en service, il reste noté. S'il fait moins bien que la méthode habituelle, Atlas le retire tout seul et te le dit.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/reflexe-service.webp" alt="Capture : Mettre un réflexe en service" width="620">
+
+Voir aussi : [Les réflexes d'Atlas](#reflexes) · [Corriger le sujet d'une réponse](#corriger-sujet)
+
+<a name="corriger-sujet"></a>
+### Corriger le sujet d'une réponse
+
+Sous une réponse, Atlas écrit le sujet qu'il a reconnu. C'est ce qui choisit l'IA. S'il s'est trompé, dis-le.
+
+**Comment faire**
+
+- Appuie sur « Corriger », à côté du sujet.
+- Choisis le vrai sujet dans la liste.
+
+**Exemple** : « Mon montage chauffe » a été pris pour de la cuisine : choisis « Électronique ».
+
+**Conseil** : Chaque correction est une leçon pour le réflexe « Reconnaître le sujet d'une demande ».
+
+Voir aussi : [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi) · [Les réflexes d'Atlas](#reflexes) · [Donner une IA à un sujet](#ia-par-sujet)
+
 <a name="lexique"></a>
 ## Lexique
 
@@ -3939,6 +4441,7 @@ Voir aussi : [Désinstaller Atlas](#desinstaller) · [La liste des logiciels ins
 | [Certificat](#inscrire-machine) | Carte d'identité numérique d'une machine ou d'un site. |
 | [Checkpoint](#poids-prepares) | Fichiers complets d'un modèle, utilisés pour l'entraîner ou le répartir. |
 | [Clé API](#cle-hebergeur) | Code secret qui relie une demande à ton compte chez un hébergeur. |
+| [Client JSON (Google)](#relier-google) | Petit fichier qui identifie ta propre application chez Google. |
 | [Connecteur (MCP)](#connecteurs-ajouter) | Petit programme qui donne un outil à l'IA, comme lire un fichier. |
 | [Console (fenêtre noire)](#fenetre-noire) | Fenêtre qui n'affiche que du texte. Celle d'Atlas montre son activité en direct. |
 | [Contexte](#contexte) | Quantité de texte que le modèle garde sous les yeux pendant une réponse. |
@@ -3969,13 +4472,16 @@ Voir aussi : [Désinstaller Atlas](#desinstaller) · [La liste des logiciels ins
 | [llama.cpp](#second-moteur) | Programme libre qui fait tourner une IA à partir d'un fichier GGUF. C'est le second moteur d'Atlas. |
 | [LLM (modèle de langage)](#modele-chat) | Programme entraîné à écrire du texte. C'est ce qu'on appelle souvent « une IA ». |
 | [LoRA](#entrainer-memoire) | Méthode d'entraînement légère : on ajoute un petit complément au modèle au lieu de tout refaire. |
-| [MoE (mélange d'experts)](#modele-atlas) | Modèle divisé en experts, dont une partie seulement travaille à chaque mot. |
+| [Mode agent](#confier-travail) | Façon de travailler où Atlas agit seul, étape par étape, vers un but. |
 | [Modèle](#catalogue) | Le fichier qui contient ce que l'IA a appris. |
+| [MoE (mélange d'experts)](#modele-atlas) | Modèle divisé en experts, dont une partie seulement travaille à chaque mot. |
 | [NAS](#bibliotheque-externe) | Boîtier avec des disques, relié au réseau de la maison, pour ranger des fichiers. |
 | [Non censuré (abliterated)](#non-censure) | Se dit d'un modèle dont on a retiré les refus. Il répond à presque tout, sans être plus fiable. |
 | [Nœud](#inscrire-machine) | Machine qui participe au travail d'un groupe. |
+| [OAuth](#relier-google) | Connexion où tu acceptes sur la page du service, sans donner ton mot de passe à Atlas. |
 | [OCR](#logiciel-ocr) | Lecture du texte écrit dans une image ou un document scanné. |
 | [Ollama](#moteur-ollama) | Programme qui fait tourner les modèles sur ton PC. |
+| [Pack](#packs) | Fichier qui réunit des skills, des agents et des connecteurs. |
 | [Paramètres](#catalogue) | Nombres réglés pendant l'entraînement d'un modèle. « 4B » veut dire 4 milliards. |
 | [Pare-feu](#ports-reseau) | Protection qui bloque les connexions non prévues. |
 | [PCB (circuit imprimé)](#atelier-pcb) | Plaque qui porte les composants électroniques et les relie par des pistes de cuivre. |
@@ -3987,14 +4493,17 @@ Voir aussi : [Désinstaller Atlas](#desinstaller) · [La liste des logiciels ins
 | [Quantification](#alleger-ia) | Compression d'un modèle pour qu'il prenne moins de mémoire, avec une petite perte de précision. |
 | [Quota](#quotas) | Quantité permise sur une période, par exemple 100 demandes par jour. |
 | [RAM (mémoire vive)](#materiel-detecte) | Mémoire de travail du PC, vidée à l'arrêt. |
+| [Réflexe](#reflexes) | Petit réseau de neurones créé par Atlas avec tes corrections. |
+| [Régression](#adopter-variante) | Une nouvelle version moins bonne que l'ancienne. |
 | [Rig](#rig-reseau) | PC équipé de plusieurs cartes graphiques. |
 | [ROCm](#moteur-amd) | Outil d'AMD pour faire calculer certaines de ses cartes. |
 | [Routeur Atlas](#routeur) | Choisit une IA en ligne à ta place et en change en cas de panne. À ne pas confondre avec ta box Internet. |
-| [Régression](#adopter-variante) | Une nouvelle version moins bonne que l'ancienne. |
 | [Schéma électronique](#atelier-pcb) | Dessin qui montre les composants et ce qui les relie, sans leur place réelle. |
 | [Simulation](#pcb-simulation) | Calcul de ce que ferait un circuit, sans le fabriquer. |
 | [Skill (compétence)](#skills-activer) | Fiche de méthode que l'IA suit pour mieux réussir une tâche. |
 | [Synthèse vocale (TTS)](#belles-voix) | Programme qui transforme un texte écrit en voix. Kokoro et Qwen3-TTS en sont deux. |
+| [Tâche programmée](#taches-programmees) | Travail ou rappel qui part tout seul à l'heure choisie. |
+| [Tailscale](#telephone-atlas) | Application gratuite qui relie tes appareils par un lien chiffré, sans ouvrir ta box. |
 | [Termux](#android) | Application Android qui permet de lancer des programmes comme Atlas. |
 | [Thread](#cluster-ressources) | File de travail du processeur. Plus il y en a, plus il fait de choses en même temps. |
 | [Token](#contexte) | Petit morceau de texte. 1 000 tokens font environ 700 mots. |

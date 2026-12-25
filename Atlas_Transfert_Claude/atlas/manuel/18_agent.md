@@ -12,7 +12,7 @@ voir: droits-travail suivre-travail avis-travail taches-programmees
 Tu donnes un but et, si besoin, un dossier. Atlas prépare un plan, agit étape par étape, contrôle le résultat et te rend compte.
 Pourquoi: Dans le chat, Atlas te répond. Ici, il fait : il lit, trie, calcule, écrit des fichiers.
 Comment: Ouvre « Assistant », puis « Confier un travail ». | Décris le résultat que tu veux, pas la méthode. | Avec « Choisir… », donne un dossier si le travail porte sur des fichiers. Atlas ne sort jamais de ce dossier. | Coche ce qu'il a le droit de faire, puis « Confier ce travail ».
-Exemple: « Range les factures de ce dossier par année, puis fais un tableau avec la date, le fournisseur et le montant ».
+Exemple: « Range les factures de ce dossier par année, puis fais un tableau avec la date, le fournisseur et le montant ». Il peut aussi rendre un PDF, un Word ou une archive ZIP.
 Conseil: Commence par un but court et un dossier de quelques fichiers. La réussite dépend de ton IA : une petite se perd vite. Vérifie toujours le résultat.
 
 ## droits-travail | Ce qu'Atlas a le droit de faire
