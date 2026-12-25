@@ -98,7 +98,8 @@ def build(name, library, connectors, skills=(), servers=()):
             it = library.get(ident)
             if it["origin"] != "user":
                 raise ValueError("Un pack ne contient que tes propres skills et agents.")
-            text = render({k: it[k] for k in ("name", "description", "category", "tools") if it.get(k)}, it["body"])
+            text = render({k: it[k] for k in ("name", "description", "category", "tools") if it.get(k)}
+                          | ({"skills": [s.rsplit(":", 1)[-1].rsplit("/", 1)[-1] for s in it["skills"]], "ia": it["ia"], **({} if it["droits"] is None else {"droits": it["droits"] or "aucun"})} if it["kind"] == "agent" else {}), it["body"])
             z.writestr(f"{key}/skills/{slug(it['name'])}/SKILL.md" if it["kind"] == "skill" else f"{key}/agents/{slug(it['name'])}.md", text)
             count += 1
         rows = {}

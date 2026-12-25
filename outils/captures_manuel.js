@@ -26,6 +26,9 @@ dialog[open]{position:absolute!important;margin:20px auto!important;max-height:n
     await attachFiles([photo,new File([pdf],"facture.pdf"),new File(["Mois;Ventes;Achats\nJanvier;1200;800\nFévrier;1350;760\nMars;1580;910\nAvril;1490;870\n"],"ventes.csv")]);
   };
   PREPARE["fichier-protege"]=()=>{askPassword("bulletin-de-paie.pdf","Ce PDF est protégé par un mot de passe.");$("file-password").value="exemple"};
+  // Une fiche proposée dans la discussion, comme après « Crée un agent qui… ».
+  PREPARE["creer-discussion"]=async()=>{await new Promise(r=>setTimeout(r,1500));state.chat=1;state.messages=[{id:1,role:"user",content:"Crée un agent qui relit mes devis et refait les calculs.",metadata:{}},
+    {id:2,role:"assistant",content:"Voici l'agent **relecteur-de-devis** que je te propose.",metadata:{creation:{added:[],items:[{kind:"agent",name:"relecteur-de-devis",description:"Relit un devis, refait les calculs et signale les erreurs. À utiliser pour contrôler un devis avant de le signer.",body:"Tu es un relecteur attentif.\n1. Lis tout le devis.\n2. Refais chaque calcul.\n3. Liste les erreurs dans un tableau."}]}}}];renderMessages();document.querySelector(".creation-card details").open=true};
   PREPARE["creer-document"]=async()=>{await new Promise(r=>setTimeout(r,1500));state.chat=1;state.messages=[{id:1,role:"user",content:"Fais-moi un PDF et un tableau Excel de mes ventes du trimestre.",metadata:{}},
     {id:2,role:"assistant",metadata:{model:"qwen3:8b"},content:"Voici les deux fichiers.\n\n```fichier:ventes.pdf\n# Ventes du trimestre\n\n| Mois | Ventes |\n|---|---|\n| Janvier | 1 200 € |\n| Février | 1 350 € |\n```\n\n```fichier:ventes.xlsx\nMois;Ventes\nJanvier;1200\nFévrier;1350\n```"}];renderMessages()};
   const queue=JSON.parse(fs.readFileSync(list,"utf8"));

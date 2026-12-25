@@ -1122,7 +1122,25 @@ class Handler(BaseHTTPRequestHandler):
                                   "files":[{"id":f["id"],"name":f["name"],"kind":f["kind"]} for f in attached]}
                             m.add_exchange(cid,shown,CHAT_ANSWER,meta,cards)
                             self.json({"answer":CHAT_ANSWER,"metadata":meta});return
+                    if data.get("create") is not False and evo.mode!="strict":
+                        # v0.39.0 : « crée un agent qui… » : l'IA locale rédige la fiche, un clic l'ajoute à Atlas.
+                        from .createur import wants as wants_card
+                        kinds=wants_card(user)
+                        if kinds:
+                            self.state.progress="Atlas rédige "+("le skill et l'agent…" if len(kinds)>1 else "le skill…" if kinds[0]=="skill" else "l'agent…")
+                            creator=self.state.plus.creator
+                            asked_model=str(data.get("model","auto"))
+                            items=creator.draft(kinds,user,"\n\n".join(f["name"]+" :\n"+str(f.get("text",""))[:6000] for f in attached)[:12000],creator.usable(asked_model) or "auto")
+                            answer=creator.answer(items)
+                            meta={"sources":[],"memory":[],"query":"","warnings":[],"model":"","creation":{"items":items,"added":[]},
+                                  "files":[{"id":f["id"],"name":f["name"],"kind":f["kind"]} for f in attached]}
+                            m.add_exchange(cid,shown,answer,meta,cards)
+                            self.json({"answer":answer,"metadata":meta});return
                     model=str(data.get("model","auto"))
+                    helper=str(data.get("agent","auto"))
+                    if model in ("","auto") and helper not in ("","auto","none") and data.get("skills_mode","auto")!="off" and not data.get("files"):
+                        # v0.39.0 : l'IA préférée de l'agent choisi à la main, si elle est installée.
+                        model=self.state.plus.creator.usable(self.state.skills.get(helper).get("ia")) or model
                     level=str(data.get("level","normal"))
                     if level not in LEVELS:raise ValueError("Niveau inconnu.")
                     if user.strip().startswith("="):level="normal"

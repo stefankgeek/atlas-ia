@@ -1,4 +1,4 @@
-# Skills et agents dans Atlas (v0.7 en cours)
+# Skills et agents dans Atlas
 
 Atlas gère des **skills** (compétences) et des **agents** (spécialistes) au format Markdown
 standard, le même que celui des dépôts publics (Agent Skills, sous-agents Claude Code).
@@ -80,12 +80,30 @@ Onglet **Skills & agents → Import depuis GitHub → Importer / mettre à jour*
   (package.json, project.godot, android/, .env, Dockerfile…) et propose les agents et skills
   adaptés, que tu actives d'un clic.
 
+## Créer à la demande (v0.39.0)
+
+- **Dans la discussion** : « Crée un agent qui… », « Crée un skill pour… ». L'IA locale rédige, tu relis, « Ajouter à Atlas »
+  range et active. « Retirer » met la fiche dans `skills_corbeille/`.
+- **Sous une réponse** : « En faire un skill » ajoute la méthode en un clic.
+- **À la main** : formulaire avec modèles et bouton « Essayer ». **Depuis un fichier** : `.md`, `.zip` ou `.skill`, toujours éteint à l'arrivée.
+- Un agent a trois lignes de plus dans son en-tête :
+
+```markdown
+skills: "user:skill:relecture-devis, plan-avant-action"
+ia: "qwen3:8b"
+droits: "dossier, web, memoire"
+```
+
+  `skills` accepte un identifiant ou un nom. `ia` est une IA locale installée, sinon le choix est automatique. `droits` est un
+  **plafond** pour « Confier un travail » et les tâches programmées ; `aucun` interdit tout, et sans cette ligne l'agent ne limite rien.
+  Valeurs : dossier, ecriture, web, code, memoire, connecteurs, google, google_ecrire, navigateur, pc.
+- Un agent écrit par Atlas reçoit toujours `dossier, web, memoire` : c'est le code qui l'impose, pas l'IA.
+
 ## Évolution autonome (lot 4)
 
 Atlas peut **créer** et **améliorer** ses propres skills.
 
-- **Créer** : à ta demande (« Créer avec Atlas »), depuis une conversation (bouton « En faire un
-  skill » sous une réponse), ou automatiquement après chaque projet réussi du Studio.
+- **Créer** : après un projet réussi du Studio, ou d'après une méthode réussie trois fois dans « Confier un travail ».
 - **Tester** : chaque skill peut avoir des tests (`tests.json`, ou dans le formulaire :
   `question => mot1, mot2`). Le score vérifie deux choses : le skill est-il choisi pour ces
   questions, et la réponse du modèle local contient-elle les mots attendus ?
@@ -111,5 +129,5 @@ Atlas peut **créer** et **améliorer** ses propres skills.
 ## Vérification
 
 ```
-python -m unittest tests.test_skills tests.test_skill_select tests.test_skill_evolution tests.test_languages tests.test_http -v
+python -m unittest tests.test_skills tests.test_skill_select tests.test_skill_evolution tests.test_createur tests.test_languages tests.test_http -v
 ```

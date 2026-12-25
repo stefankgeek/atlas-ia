@@ -6,6 +6,18 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.39.0 : tes skills et tes agents, en une phrase et un clic
+
+- **Dans la discussion** : « Crée un agent qui relit mes devis ». Atlas rédige la fiche, « Ajouter à Atlas » l'intègre et l'active. « Retirer » la met dans la corbeille.
+- **« En faire un skill »**, sous une réponse, ajoute maintenant la méthode en un seul clic.
+- **Formulaire guidé** : modèles prêts à remplir, noms écrits normalement et bouton « Essayer » qui n'enregistre rien.
+- **Depuis un fichier** : glisse un `.md` ou un `.zip` dans « Skills & agents ». Tout arrive éteint, sans programme.
+- **Des agents qui agissent** : chacun a ses skills, son IA et ses droits maximum. Il se choisit dans le chat, dans « Confier un travail » et dans les tâches programmées.
+- **Tes skills servent aussi dans « Confier un travail »**, même sans choisir d'agent.
+- **Garde-fou écrit dans le code** : un agent écrit par Atlas ne peut ni modifier tes fichiers ni agir sur ton PC avant que tu le permettes, et aucun agent ne peut s'ajouter un droit.
+
+Code : `atlas/createur.py`. Mode d'emploi : chapitre « Skills et agents » du manuel.
+
 ## Nouveau v0.37.0 : apprendre un site entier
 
 - **« Apprendre un site »**, dans Apprentissage : colle un lien, et Atlas lit tout ce site (rubriques, discussions jusqu'à la dernière page, tutoriels, cours, PDF).

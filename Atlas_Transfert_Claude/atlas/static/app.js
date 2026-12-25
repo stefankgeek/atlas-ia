@@ -388,7 +388,10 @@ function renderMessage(msg){
     if(meta.experts?.length)body.append(el("p","meta","Experts réseau : "+meta.experts.map(x=>x.name+" ("+(x.ok?x.model:"indisponible")+")").join(" · ")));
     if(meta.query)body.append(el("p","meta","Requête envoyée : "+meta.query));
     if(meta.skills?.length)body.append(el("p","meta","Skills et agent utilisés : "+meta.skills.map(x=>x.name).join(" · ")));
-    if(state.chat>0&&!meta.task_offer&&(meta.model||!(meta.vision_offer||meta.pcb_offer)))body.append(button("En faire un skill",async ev=>{try{await api("/api/skills/evolution/from_chat",{chat:state.chat});ev.target.textContent="Atlas rédige le skill… (voir Skills & agents)";ev.target.disabled=true}catch(e){popError(e)}},"quiet skill-from-chat"));
+    if(state.chat>0&&!meta.task_offer&&!meta.creation&&(meta.model||!(meta.vision_offer||meta.pcb_offer))){
+      const make=button("En faire un skill",()=>creation.fromChat(make),"quiet skill-from-chat");make.title="Atlas écrit la méthode de cette conversation et l'ajoute tout de suite. Tu peux la retirer";body.append(make);
+    }
+    if(meta.creation)body.append(creation.card(msg));
     if(meta.task_offer)body.append(iconButton("alarm-clock","Programmer",()=>openTasks(meta.task_offer),"primary task-offer"));
     if(meta.tools?.length){body.append(toolsBox(meta.tools));const shots=meta.tools.flatMap(t=>t.images||[]);if(shots.length){const box=el("div","file-tiles"+(shots.length===1?" single":""));box.append(...shots.map(f=>fileTile(f)));body.append(box)}}
     if(meta.vision_offer)body.append(visionCard(msg));
@@ -988,7 +991,12 @@ const INFOS={
   objectifs:"Ce que ton IA doit savoir faire. Le premier est le plus important : utilise la flèche pour changer l'ordre. Un objectif « Atteint » n'est plus envoyé au modèle. Pour l'instant, c'est toi qui changes l'état ; les examens automatiques viendront plus tard.",
   regles:"Une règle « Toujours » ou « Jamais » par ligne, courte et précise. Décoche une règle pour la suspendre sans la perdre. Peu de règles claires marchent mieux qu'une longue liste.",
   caractere:"La façon de parler de ton IA. Si tu choisis un style dans le chat, il passe avant pour cette réponse.",
-  autonomie:"Une compétence (skill) est une fiche de méthode qu'Atlas écrit pour mieux réussir un type de demande. Ici, tu choisis s'il peut l'activer sans toi. C'est le même réglage que dans « Skills & agents ».",
+  skillsagents:"Un skill est une méthode écrite : Atlas la suit quand ta demande s'y prête. Un agent est un spécialiste, avec son rôle, ses skills, son IA et ses droits. Tu le choisis dans la discussion, dans « Confier un travail » ou dans une tâche programmée. Ce sont des textes : ils guident ton IA, ils ne la rendent pas plus savante.",
+  creerdemande:"Décris-le en une phrase. Ton IA locale écrit la fiche, sans rien envoyer sur Internet. Lis-la, puis clique sur « Ajouter à Atlas » : elle est rangée et active tout de suite. Un agent créé ainsi peut lire et chercher, mais pas modifier tes fichiers ni agir sur ton PC. Tu lui ouvres ces droits avec « Modifier ».",
+  creerfichier:"Une fiche au format des skills et agents publics, par exemple SKILL.md, ou une archive .zip. Elle arrive éteinte : lis-la, puis coche-la dans la liste. Les programmes contenus dans une archive ne sont jamais copiés.",
+  creerfiche:"Pars d'un modèle et change ce qui ne te convient pas. La phrase « Ce qu'il fait, et quand l'utiliser » compte le plus : c'est elle qu'Atlas lit pour choisir la bonne fiche. « Essayer » pose ta demande à ton IA avec cette fiche, sans rien enregistrer.",
+  creerdroits:"C'est un plafond. Quand tu lui confies un travail, tu coches encore ce que tu permets cette fois : une case absente ici reste interdite. Un agent ne peut jamais s'ajouter un droit. Dans la discussion, ces droits ne servent pas.",
+  autonomie:"Une compétence (skill) est une fiche de méthode qu'Atlas écrit pour mieux réussir un type de demande. Ici, tu choisis s'il peut activer sans toi celles qu'il invente de lui-même. Ce que tu lui demandes s'ajoute toujours d'un clic, par toi. C'est le même réglage que dans « Skills & agents ».",
   directionenligne:"Décoché : ta direction reste sur ton PC et seule l'IA locale la suit. Coché : son texte part aussi vers l'hébergeur en ligne que tu utilises. N'y mets alors rien de personnel.",
   essayer:"Atlas pose ta question deux fois à l'IA locale : sans ta direction, puis avec. Tu vois ce qu'elle change, même avant d'enregistrer.",
   historique:"Chaque enregistrement est gardé. « Revenir » remet une ancienne version en service, et l'actuelle reste dans la liste.",
@@ -2159,21 +2167,6 @@ async function viewSkill(id){
     $("skill-view-meta").textContent=ORIGIN[it.origin]+" · "+it.source+" · licence : "+it.license+(it.url?" · "+it.url:"");
     $("skill-view-text").textContent=it.text;$("skill-view").classList.remove("hidden");$("skill-view").scrollIntoView({behavior:"smooth"})}catch(e){dialogError(e)}
 }
-async function editSkill(id){
-  try{const it=await api("/api/skills/item?id="+encodeURIComponent(id));sk.editing=it;
-    $("skill-form-heading").textContent="Modifier « "+it.name+" »";$("skill-kind").value=it.kind;$("skill-kind").disabled=true;
-    $("skill-name").value=it.name;$("skill-name").disabled=true;$("skill-description").value=it.description;$("skill-body").value=it.body;
-    $("skill-save").textContent="Enregistrer";$("skill-cancel").classList.remove("hidden");
-    try{const t=await api("/api/skills/tests?kind="+it.kind+"&name="+encodeURIComponent(it.name));$("skill-tests").value=t.map(x=>x.question+" => "+x.expect.join(", ")).join("\n")}catch(e){$("skill-tests").value=""}
-    $("skill-body").focus()}catch(e){dialogError(e)}
-}
-function clearSkillForm(){sk.editing=null;$("skill-form-heading").textContent="Créer un skill ou un agent";for(const i of ["skill-name","skill-description","skill-body","skill-tests"])$(i).value="";$("skill-kind").disabled=false;$("skill-name").disabled=false;$("skill-save").textContent="Créer";$("skill-cancel").classList.add("hidden")}
-$("skill-save").addEventListener("click",async()=>{
-  try{const e=sk.editing;const saved=await api("/api/skills/save",{kind:e?e.kind:$("skill-kind").value,name:$("skill-name").value,description:$("skill-description").value,body:$("skill-body").value,category:e?.category||"",tools:e?.tools||"",overwrite:!!e});
-    if($("skill-tests").value.trim()||e)await api("/api/skills/tests/save",{kind:saved.kind,name:saved.name,tests:$("skill-tests").value});
-    sk.kind=e?e.kind:$("skill-kind").value;setSkillTab();clearSkillForm();await loadSkills()}catch(err){dialogError(err)}
-});
-$("skill-cancel").addEventListener("click",clearSkillForm);
 $("skill-view-close").addEventListener("click",()=>$("skill-view").classList.add("hidden"));
 function setSkillTab(){for(const k of ["skill","agent"])$("skills-tab-"+k).className=k===sk.kind?"primary":"secondary"}
 for(const k of ["skill","agent"])$("skills-tab-"+k).addEventListener("click",()=>{sk.kind=k;sk.offset=0;setSkillTab();loadSkills().catch(dialogError)});
@@ -2664,7 +2657,7 @@ $("lab-stop").addEventListener("click",labCall("stop"));
 async function loadEvolution(fill=false){
   const r=await api("/api/skills/evolution");
   $("evo-state").textContent=r.running?"En cours":"Prêt";$("evo-state").classList.toggle("off",!r.running);
-  $("evo-message").textContent=r.message;$("evo-create").disabled=!!r.running;
+  $("evo-message").textContent=r.message;
   if(fill){$("evo-level").value=r.level;$("evo-hours").value=r.improve_hours;$("evo-studio").checked=r.auto_from_studio}
   const drafts=$("evo-drafts");drafts.replaceChildren();
   if(!r.drafts.length)drafts.append(el("p","hint","Aucun brouillon."));
@@ -2688,7 +2681,6 @@ async function showVersions(it){
     if(pick){await api("/api/skills/evolution/restore",{kind:it.kind,name:it.name,version:pick.trim()});await loadSkills();await loadEvolution()}}catch(e){dialogError(e)}
 }
 $("evo-save").addEventListener("click",async()=>{try{await api("/api/skills/evolution/config",{level:$("evo-level").value,improve_hours:Number($("evo-hours").value),auto_from_studio:$("evo-studio").checked});await loadEvolution(true);$("evo-message").textContent="Réglages enregistrés."}catch(e){dialogError(e)}});
-$("evo-create").addEventListener("click",async()=>{try{await api("/api/skills/evolution/create",{request:$("evo-request").value});$("evo-request").value="";await loadEvolution()}catch(e){dialogError(e)}});
 $("skills-open").addEventListener("click",()=>{loadEvolution(true).catch(()=>{});clearInterval(sk.evoTimer);sk.evoTimer=setInterval(()=>{if(!$("skills-dialog").open){clearInterval(sk.evoTimer);return}loadEvolution().catch(()=>{})},3000)});
 
 /* ===================== Intelligence évolutive ATLAS (v0.8-exp) ===================== */
@@ -3286,7 +3278,8 @@ loadProjects().catch(()=>{});
         text("Tu préfères écouter ? « Lire », sous une réponse, la lit à voix haute. « Belles voix » installe une voix plus naturelle."),
         text("Tu connais un bon forum ou un cours en ligne ? « Apprendre un site » : colle le lien, et Atlas lit tout ce site, sans en sortir, pour en tirer des fiches."),
         text("Tu aimes l'électronique ? L'« Atelier PCB » transforme une phrase en schéma, en simulation et en carte prête à commander."),
-        row(button("Aller au chat",()=>{$("guide-dialog").close();$("prompt").focus()},"primary"),open("Confier un travail","agent-open"),open("Mode Professeur","teacher-open"),open("Apprendre un site","site-open"),open("Atelier PCB","pcb-open"),open("Belles voix","speech-open"))];
+        text("Tu refais souvent la même demande ? Écris « Crée un agent qui… » dans le chat : Atlas rédige la fiche, et un clic l'ajoute. Tu pourras ensuite lui confier un travail."),
+        row(button("Aller au chat",()=>{$("guide-dialog").close();$("prompt").focus()},"primary"),open("Confier un travail","agent-open"),open("Créer un agent","skills-open"),open("Mode Professeur","teacher-open"),open("Apprendre un site","site-open"),open("Atelier PCB","pcb-open"),open("Belles voix","speech-open"))];
     },
   };
   function row(...items){const r=el("div","button-row");r.append(...items);return r}
