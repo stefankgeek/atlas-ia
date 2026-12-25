@@ -165,7 +165,8 @@ def _with_tar(exe, folder, name, password):
             code = p.wait()
         errors.seek(0)
         message = errors.read(4000).decode("utf-8", "replace")
-    if r is not None and (r.cut or code == 0):
+    # Le tar de Windows 10 saute un nom illisible en rendant quand même 0 : le moindre message veut dire « lecture incomplète ».
+    if r is not None and (r.cut or (code == 0 and not message.strip())):
         return r, ""
     return None, message or f"code {code}"
 
@@ -190,6 +191,7 @@ def _with_extractor(command, folder, partial=False):
     if p.returncode and not cut:
         if not partial or LOCKED.search(message) or not any(f.is_file() for f in out.rglob("*")):
             return None, message or f"code {p.returncode}"
+    if partial and not cut and (p.returncode or message.strip()):
         cut = "Il manque peut-être des fichiers : l'outil de Windows saute ceux dont le nom est écrit dans un autre alphabet. "\
               "Avec 7-Zip (gratuit, 7-zip.org), Atlas les lit."
     r = _Reader()
