@@ -7,6 +7,7 @@ on:
     branches: ["claude/**"]
     paths:
       - "Atlas_Transfert_Claude/atlas/agent*.py"
+      - "Atlas_Transfert_Claude/atlas/archives.py"
       - "Atlas_Transfert_Claude/atlas/avis.py"
       - "Atlas_Transfert_Claude/atlas/coffre.py"
       - "Atlas_Transfert_Claude/atlas/navigateur.py"
@@ -35,8 +36,6 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install -r Atlas_Transfert_Claude/requirements.txt playwright uiautomation
-      - name: Noms réservés
-        run: python outils/diag_noms.py
       - name: Tests de l'agent
         working-directory: Atlas_Transfert_Claude
         env:

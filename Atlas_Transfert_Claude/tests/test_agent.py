@@ -276,7 +276,7 @@ class FolderTests(AgentBase):
     def test_impossible_de_sortir(self):
         f = self.folder()
         (self.root / "secret.txt").write_text("secret", encoding="utf-8")
-        for bad in ("../../secret.txt", str(self.root / "secret.txt"), "..\\..\\secret.txt", "a.txt:cache", "CON", "nul.txt", "a\x00b"):
+        for bad in ("../../secret.txt", str(self.root / "secret.txt"), "..\\..\\secret.txt", "a.txt:cache", "CON", "nul.txt", "NUL ", "sous/com1.txt", "LPT¹", "CONIN$", "a\x00b"):
             with self.subTest(bad), self.assertRaises(ToolError):
                 f.read(bad)
         for bad in ("../x.txt", "", ".", "a|b.txt"):
@@ -286,6 +286,18 @@ class FolderTests(AgentBase):
             f.delete(".")
         with self.assertRaises(ToolError):
             f.write("virus.exe", "x")
+
+    def test_chemin_que_windows_refuse_de_resoudre(self):
+        with patch("pathlib.Path.resolve", side_effect=OSError(6, "Descripteur non valide")):
+            f = Folder.__new__(Folder)
+            f.root = self.work
+            with self.assertRaises(ToolError):
+                f.path("a.txt")
+
+    def test_noms_ordinaires_acceptes(self):
+        f = self.folder()
+        for good in ("Contrat.pdf", "console.txt", "comptes/com10.txt", "nulle part.txt", "Auxerre.csv"):
+            self.assertEqual(f.rel(f.path(good, new=True)), good)
 
     @unittest.skipIf(os.name == "nt", "liens réservés aux administrateurs")
     def test_lien_vers_l_exterieur(self):
