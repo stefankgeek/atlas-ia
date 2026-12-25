@@ -207,12 +207,15 @@ class Archives(unittest.TestCase):
                     kind, text = F.extract(name, (FIXTURES / name).read_bytes())
                     self.assertEqual(kind, "Archive RAR")
                     self.assertIn("=== sub/dir1/file1.txt ===\nfile1", text)
-                    self.assertIn("sub/üȵĩöḋè/file.txt", text)
+                    if os.name == "nt":             # limite de tar.exe : le fichier sauté doit être signalé, jamais passé sous silence
+                        self.assertTrue("sub/üȵĩöḋè/file.txt" in text or "Il manque peut-être des fichiers" in text, text)
+                    else:
+                        self.assertIn("sub/üȵĩöḋè/file.txt", text)
             with self.assertRaises(ValueError):
                 F.extract("a.rar", (FIXTURES / "rar5-hpsw.rar").read_bytes())
 
     def test_rar_noms_hors_alphabet(self):
-        if os.name == "nt" or not A._tool("tar"):       # sous Windows, test_rar le vérifie déjà
+        if os.name == "nt" or not A._tool("tar"):       # sous Windows, voir test_rar
             self.skipTest("bsdtar absent")
         only_tar = lambda kind, real=A._tool: real(kind) if kind == "tar" else None
         with patch.object(A, "_tool", side_effect=only_tar), patch.dict(os.environ, {"LC_ALL": "C"}):
@@ -220,7 +223,7 @@ class Archives(unittest.TestCase):
             self.assertIn("sub/üȵĩöḋè/file.txt", [n for n, _, _ in files])
             files, cut = A.read_archive("a.rar", (FIXTURES / "rar3-subdirs.rar").read_bytes())
             self.assertIn("sub/dir1/file1.txt", [n for n, _, _ in files])
-            self.assertIn("il manque peut-être", cut)
+            self.assertIn("Il manque peut-être", cut)
 
     def test_rar_protege(self):
         if not A._tool("7z"):

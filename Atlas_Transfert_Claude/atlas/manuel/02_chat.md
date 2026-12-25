@@ -159,7 +159,7 @@ Atlas lit et crée de vrais fichiers, sur ton PC. Quand il ne sait pas fabriquer
 Pourquoi: Un fichier au bon nom mais au mauvais contenu ne s'ouvre pas. Atlas refuse d'en créer.
 Comment: Lire et créer : PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), LibreOffice (.odt, .ods, .odp), RTF, EPUB, texte, code, CSV, HTML, ZIP, 7z, TAR et GZ. | Lire seulement : PDF scannés (Windows en lit le texte), anciens Excel (.xls), images et RAR. | Avec LibreOffice installé : anciens Word (.doc) et PowerPoint (.ppt). | Créer un RAR demande WinRAR, car ce format lui est réservé. Sinon, Atlas propose un 7z ou un ZIP.
 Exemple: Joins une archive de factures et demande « Fais la liste des montants » : Atlas lit les documents rangés dedans.
-Conseil: Si une archive RAR ou 7z ne s'ouvre pas, installe 7-Zip (gratuit) : Atlas s'en sert tout seul. Une archive en plusieurs morceaux doit d'abord être extraite. Rien de ce qu'elle contient n'est lancé.
+Conseil: Si une archive RAR ou 7z ne s'ouvre pas, ou si Atlas signale qu'il y manque des fichiers (noms en grec, en russe, en chinois…), installe 7-Zip (gratuit) : Atlas s'en sert tout seul. Une archive en plusieurs morceaux doit d'abord être extraite. Rien de ce qu'elle contient n'est lancé.
 
 ## creer-document | Créer un PDF, un Word ou une archive
 montre: .file-block

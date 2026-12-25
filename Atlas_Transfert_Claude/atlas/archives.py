@@ -190,7 +190,8 @@ def _with_extractor(command, folder, partial=False):
     if p.returncode and not cut:
         if not partial or LOCKED.search(message) or not any(f.is_file() for f in out.rglob("*")):
             return None, message or f"code {p.returncode}"
-        cut = "Archive lue avec des erreurs : il manque peut-être des fichiers."
+        cut = "Il manque peut-être des fichiers : l'outil de Windows saute ceux dont le nom est écrit dans un autre alphabet. "\
+              "Avec 7-Zip (gratuit, 7-zip.org), Atlas les lit."
     r = _Reader()
     for f in sorted(out.rglob("*")):
         if f.is_symlink() or not f.is_file():
@@ -219,7 +220,7 @@ def _read_with_tools(raw, ext, password):
         if unrar:
             steps.append(lambda: _with_extractor([unrar, "x", "-y", "-idq", "-p" + (password or "-"), "--", name, "sortie" + os.sep], d))
         if tar:
-            # « @archive » s'arrête au premier nom écrit hors de l'alphabet de Windows ; l'extraction, elle, le lit.
+            # « @archive » s'arrête au premier nom écrit hors de l'alphabet de Windows ; l'extraction, elle, continue.
             steps.append(lambda: _with_extractor([tar, "-x", "-f", name, "-C", "sortie"] + (["--passphrase", password] if password else []), d, partial=True))
         for step in steps:
             try:

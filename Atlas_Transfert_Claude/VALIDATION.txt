@@ -504,6 +504,7 @@ v0.34.0-exp (documents et archives), 25/12/2026 :
 - Page ouverte dans Chromium : téléchargements, format proposé, « Tout télécharger en ZIP », mot de passe faux, juste, puis abandonné.
 - tests/test_documents.py : sous Windows, il lit aussi un scan avec la reconnaissance de texte de Windows et les archives avec tar.exe.
 - Connu : tar.exe ne lit pas les RAR3 « solides » ni les RAR protégés ; 7-Zip prend alors le relais s'il est installé.
+- Connu : tar.exe saute aussi les fichiers d'un RAR dont le nom sort de l'alphabet de Windows (grec, chinois…) ; Atlas le signale et conseille 7-Zip.
 - NON vérifié : le PC de l'auteur, WinRAR (création de .rar), un EPUB sur une liseuse, l'arabe et l'hébreu dans un PDF (lettres non liées).
 
 v0.33.0-exp (Laboratoire neuronal), 23/12/2026 :
