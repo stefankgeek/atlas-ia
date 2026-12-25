@@ -92,6 +92,12 @@ class State:
         from .explorer import Explorer
         self.share=EngineShare(self.engine,self.chat_lock)   # le chat passe avant les tâches autonomes
         self.explorer=Explorer(path,self.memory,self.share,self.direction)   # v0.14.0
+        from .site_web import SiteLearner
+        self.sites=SiteLearner(path,self.memory,self.share)   # v0.37.0 : apprendre un site entier
+        def eyes():
+            seeing=self.engine.vision_models()
+            return (self.router.eyes(seeing) or self.vision_model(seeing)) if seeing else ""
+        self.sites.eyes=eyes;self.sites.engine_ready=lambda:bool(self.engine.tags())
         self.evolution=Evolution(path,self.memory,self.engine,self.chat_lock,self.cluster)
         self.engine.evolution=self.evolution
         from .teacher import Teacher
@@ -122,7 +128,7 @@ class State:
         self.studio.on_success=on_success
         # Intelligence évolutive (ACEE, DNGE, ANRE, Guardian) : rien ne démarre sans activation explicite.
         self.evolutive=Evolutive(path)
-        self.explorer.allowed=self.teacher.allowed=self.lab.allowed=lambda:self.evolutive.mode!="strict"
+        self.explorer.allowed=self.sites.allowed=self.teacher.allowed=self.lab.allowed=lambda:self.evolutive.mode!="strict"
         # Autodiagnostic au démarrage : réparations légères automatiques, le reste en un clic.
         self.files=Files(path)
         self.memory.forget_files=self.files.forget
@@ -249,6 +255,7 @@ class State:
         self.evolver.close()
         self.learner.close()
         self.explorer.close()
+        self.sites.close()
         self.teacher.close()
         self.exam.close()
         self.lab.close()
@@ -509,6 +516,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(self.state.teacher.status())
             elif path == "/api/explorer":
                 self.json(self.state.explorer.status())
+            elif path == "/api/sites":
+                self.json(self.state.sites.status())
             elif path == "/api/learning":
                 self.json(self.state.learner.status())
             elif path == "/api/studio/jobs":
@@ -923,6 +932,16 @@ class Handler(BaseHTTPRequestHandler):
                 elif act=="stop":te.halt();self.json(te.status())
                 elif act=="decide":self.json(te.decide(data["id"],data.get("choice"),data.get("text","")))
                 elif act=="clear":self.json(te.clear())
+                else:raise ValueError("Action inconnue.")
+            elif path.startswith("/api/sites/"):
+                si=self.state.sites;act=path[len("/api/sites/"):]
+                if act=="add":self.json(si.add(str(data.get("url","")),str(data.get("goal","")),data.get("part") is True))
+                elif act=="resume":self.json(si.resume(data["id"]))
+                elif act=="pause":self.json(si.pause(data["id"]))
+                elif act=="conclude":self.json(si.conclude(data["id"]))
+                elif act=="forget":self.json(si.forget(data["id"]))
+                elif act=="sheets":self.json(si.sheets(data["id"]))
+                elif act=="config":self.json(si.configure(data))
                 else:raise ValueError("Action inconnue.")
             elif path.startswith("/api/explorer/"):
                 ex=self.state.explorer;act=path[len("/api/explorer/"):]

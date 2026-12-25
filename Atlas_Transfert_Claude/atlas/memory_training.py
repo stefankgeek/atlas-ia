@@ -38,7 +38,7 @@ SOURCES = {
     "web_libre": {"label": "Pages sous licence libre lues par l'explorateur", "default": True},
     "web": {"label": "Extraits web (non vérifiés)", "default": False},
 }
-KIND_SOURCE = {"document": "documents", "web automatique": "web", "experience projet": "projets",
+KIND_SOURCE = {"document": "documents", "web automatique": "web", "savoir-faire": "web", "experience projet": "projets",
                "correction approuvée": None,  # les corrections viennent de la table experience
                "leçon en ligne": None}        # v0.11.0 : les leçons viennent de la table lessons
 STOP = set("le la les un une des de du d l à au aux et ou en sur pour par avec dans que qui il elle est sont a ont "
@@ -128,6 +128,8 @@ def _items(memory, selection):
         if "explorer_visits" in tables and "learned" in tables:
             # v0.14.0 : licence libre déclarée par la page elle-même (CC BY, CC BY-SA, domaine public).
             free = {r[0] for r in c.execute("SELECT l.note FROM learned l JOIN explorer_visits v ON v.url=l.url WHERE v.license<>''")}
+        if "site_pages" in tables:             # v0.37.0 : pages d'un site appris, avec la même règle
+            free |= {r[0] for r in c.execute("SELECT note FROM site_pages WHERE license<>'' AND note IS NOT NULL")}
         for r in c.execute("SELECT id,title,text,kind FROM notes ORDER BY updated DESC"):
             src = note_source(r["kind"])
             if src == "web" and r["id"] in free:

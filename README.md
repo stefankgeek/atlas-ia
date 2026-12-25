@@ -122,7 +122,7 @@ et le plus souvent une capture. Les captures montrent des données d'exemple, pa
 
 | Entrée du menu | Ce que tu y trouves |
 |---|---|
-| [**Assistant**](#assistant) | [Le chat](#le-chat) · [Confier un travail](#confier-un-travail) · [Tâches programmées](#tâches-programmées) · [Projets](#projets) · [Studio autonome](#studio-autonome) · [Atelier PCB](#atelier-pcb) · [Explorateur web et apprentissage web](#explorateur-web-et-apprentissage-web) · [Skills et agents](#skills-et-agents) · [Connecteurs](#connecteurs) · [Accès d'Atlas](#accès-datlas) · [Direction d'Atlas](#direction-datlas) |
+| [**Assistant**](#assistant) | [Le chat](#le-chat) · [Confier un travail](#confier-un-travail) · [Tâches programmées](#tâches-programmées) · [Projets](#projets) · [Studio autonome](#studio-autonome) · [Atelier PCB](#atelier-pcb) · [Explorateur web, apprentissage web et « Apprendre un site »](#explorateur-web-et-apprentissage-web) · [Skills et agents](#skills-et-agents) · [Connecteurs](#connecteurs) · [Accès d'Atlas](#accès-datlas) · [Direction d'Atlas](#direction-datlas) |
 | [**Mes IA et Catalogue IA**](#mes-ia-et-catalogue-ia) | [Modèles et moteur local](#modèles-et-moteur-local) · [IA en ligne](#ia-en-ligne) |
 | [**Apprentissage**](#apprentissage) | [Mémoire personnelle et mémoire locale](#mémoire-personnelle-et-mémoire-locale) · [Mode Professeur et Examen](#mode-professeur-et-examen) · [Réflexes](#réflexes) · [Atlas-MoE & évolution : entraîner ton modèle](#atlas-moe--évolution--entraîner-ton-modèle) |
 | [**Appareils connectés**](#appareils-connectés) | [Mon téléphone](#mon-téléphone) · [Disques & NAS](#disques--nas) · [Plusieurs machines](#plusieurs-machines) |
@@ -250,14 +250,21 @@ Tout se passe sur ton PC. Atlas ne commande rien.
 L'**apprentissage web** (la veille) collecte des pages dans une liste de sites. L'**explorateur** choisit lui-même ses recherches et rédige des notes.
 Ils ne font que lire, et seulement quand Atlas est ouvert.
 
+**Apprendre un site** lit un seul site en entier et en tire des fiches de savoir-faire. Tu colles un lien, et Atlas n'en sort jamais.
+
 | Fonction | Ce qu'elle fait |
 |---|---|
+| [Apprendre un site entier](docs/MANUEL.md#apprendre-site) | Rubriques, discussions, tutoriels, cours, PDF, schémas et photos d'un forum ou d'un cours en ligne. |
+| [Suivre la lecture](docs/MANUEL.md#apprendre-site-suivi) | Pages apprises, temps restant, pause, reprise après un redémarrage, conclusion et fiches. |
+| [Régler la lecture](docs/MANUEL.md#apprendre-site-reglages) | Nombre de pages, images, et heures de travail, par exemple la nuit. |
 | [Lancer une exploration](docs/MANUEL.md#explorateur-lancer) | Un sujet, ou tes objectifs, puis une note par page utile et une synthèse. |
 | [Explorer régulièrement](docs/MANUEL.md#explorateur-horaires) | Fréquence, heures permises et accord avant chaque départ. Coupé au départ. |
 | [Sites permis et interdits](docs/MANUEL.md#explorateur-sites) | Tout le web public, ou seulement ta liste. |
 | [Nombre de pages](docs/MANUEL.md#explorateur-pages) | Une limite par exploration et une par jour. |
 | [Veille](docs/MANUEL.md#veille) | Tes thèmes et tes sites de confiance, avec des packs de documentation par langage. |
 | [Rythme de la veille](docs/MANUEL.md#veille-rythme) | Intervalle et nombre de pages, ou un cycle immédiat. |
+
+![Apprendre un site entier](docs/captures/apprendre-un-site.webp)
 
 #### Skills et agents
 
@@ -652,6 +659,7 @@ Le [fichier `.env`](docs/MANUEL.md#jeton-github) garde tes clés et quelques ré
 | « Tout installer » | Simulé sur un Windows neuf ; vrais téléchargements non vérifiés |
 | IA en ligne | Hébergeurs simulés ; aucune vraie réponse vérifiée |
 | Niveaux « Non censuré » et « Extrême » | Testés avec un modèle simulé ; vrais modèles non essayés |
+| Apprendre un site | Mini-forum d'électronique fabriqué, lu par de vraies petites IA sous Linux, schéma compris ; pas de grand forum lu en entier. Une petite IA fait des erreurs dans ses fiches |
 | Direction, Explorateur, Professeur, Examen | Testés avec des modèles simulés ; qualité réelle inconnue |
 | Entraînement LoRA | Testé avec un entraînement simulé ; aucun cycle réel sur carte graphique |
 | Modèle réparti, rig, NAS, Android | Prototypes, non validés sur de vraies machines |

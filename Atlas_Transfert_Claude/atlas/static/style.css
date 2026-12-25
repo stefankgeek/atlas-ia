@@ -864,3 +864,16 @@ details.expert>summary:hover{color:var(--ink)}
 .toast strong{font-size:13.5px}
 .toast p{margin:4px 0 10px;font-size:13px;color:var(--sub);overflow-wrap:anywhere}
 .toast button{padding:6px 11px;font-size:12px}
+/* v0.37.0 : apprendre un site */
+.site-list{display:grid;gap:10px}
+.site-card>*+*{margin-top:8px}
+.site-head{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.site-head .pill{flex-shrink:0}
+.site-card progress{width:100%}
+.site-card summary{display:list-item;list-style:disclosure-closed inside;font-size:14px;font-weight:600;color:var(--accent-text);cursor:pointer}
+.site-card details[open]>summary{list-style-type:disclosure-open}
+.site-card>strong{display:block;font-size:14px}
+.site-card>*+strong{margin-top:12px}
+.site-now{color:var(--sub);overflow-wrap:anywhere}
+.site-sheets{display:grid;gap:6px;margin-top:8px}
+.site-sheets pre{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px}

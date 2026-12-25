@@ -6,6 +6,18 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.37.0 : apprendre un site entier
+
+- **« Apprendre un site »**, dans Apprentissage : colle un lien, et Atlas lit tout ce site (rubriques, discussions jusqu'à la dernière page, tutoriels, cours, PDF).
+- **Il ne sort jamais du site** : aucun moteur de recherche, et tout lien ou redirection vers un autre site est refusé par le code. Fini, les détours par Wikipédia.
+- **Schémas et photos** regardés par une IA locale qui voit, sans rien envoyer.
+- **Un savoir-faire** : des fiches par thème (pannes, causes, mesures, solutions, méthode, sources) et une conclusion. Le chat les consulte en premier.
+- **Pause et reprise**, même après un redémarrage du PC, heures de travail au choix, temps restant affiché, « Chercher les nouveautés » et « Oublier ce site ».
+- **Explorateur corrigé** : un lien collé dans l'Explorateur ouvre « Apprendre un site » au lieu de partir chercher sur tout le web.
+- Les anciens sites français qui n'utilisent pas l'alphabet UTF-8 sont maintenant lus avec leurs accents.
+
+Code : `atlas/site_web.py`. Mode d'emploi : chapitre « Explorateur et apprentissage web » du manuel.
+
 ## Nouveau v0.36.1 : deux corrections
 
 - **Archives RAR** : un fichier que l'outil de Windows 10 n'arrive pas à lire n'est plus oublié sans le dire. Atlas passe par 7-Zip s'il est installé, sinon il prévient.

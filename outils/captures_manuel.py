@@ -106,6 +106,24 @@ def agent(state):
     plus.phone.new_code = lambda: {**phone, "code": {"text": "00000000", "until": NOW + 9e9}, "qr": matrix("https://exemple.fr")}
 
 
+def site(ident, host, state, pages, **more):
+    return {"id": ident, "url": f"https://www.{host}/", "host": host, "prefix": "", "state": state, "created": NOW, "goal": "", "max": 1000, "images": True, "summary": "", "skills": [], "gaps": [],
+            "error": "", "limit": False, "pages": pages, "pictures": {"vue": 38, "a_voir": 12}, "sheets": [], "recent": [], "eta": 0, "step": "lecture", **more}
+
+
+def sites():
+    """Lecture de deux sites fictifs."""
+    seen = [{"url": "https://www.forum-exemple.fr/sujet-12", "title": "Alimentation 12 V qui ne démarre plus", "state": "lue", "result": "apprise", "license": ""},
+            {"url": "https://www.forum-exemple.fr/prive", "title": "Salon des membres", "state": "ecartee", "result": "réservée aux membres", "license": ""}]
+    return {"config": {"enabled": True, "every_hours": 1, "images": True, "max_pages": 1000, "start_hour": 23, "end_hour": 7}, "running": True, "current": 2, "hours": True, "eyes": "qwen3-vl:4b-instruct",
+            "message": "forum-exemple.fr : page 313, /electronique/alimentation-12v-en-panne", "sites": [
+                site(2, "forum-exemple.fr", "en_cours", {"lue": 312, "rubrique": 41, "double": 26, "ecartee": 58, "a_lire": 1240}, eta=27000, recent=seen),
+                site(1, "cours-exemple.fr", "terminee", {"lue": 86, "rubrique": 9, "ecartee": 4}, pictures={"vue": 61}, recent=seen[:1],
+                     sheets=[{"title": "conclusion", "last": True}, *({"title": t, "last": False} for t in ("Alimentations", "Transistors", "Mesures"))],
+                     summary="Le site explique comment lire un schéma, mesurer sans danger et dépanner une alimentation simple, étape par étape.",
+                     skills=["Tester un pont de diodes au multimètre", "Reconnaître un condensateur usé"], gaps=["Les alimentations à découpage sont à peine abordées"])]}
+
+
 def server(folder):
     from atlas import engine_report, hub
     from atlas.server import AppServer, Handler, State
@@ -147,6 +165,7 @@ def server(folder):
         return CHECKS
     state.setup.diagnose = diagnose
     agent(state)
+    state.sites.status = sites
     state.memory.add_note("Conventions de mes projets Python", "Noms de variables en français.")
     state.personal.add("Je préfère des exemples courts")
     project = state.projects.create({"name": "Mon jeu vidéo", "description": "Un jeu de plateforme en pixel art."})

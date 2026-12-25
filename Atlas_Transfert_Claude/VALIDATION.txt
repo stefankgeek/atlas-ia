@@ -593,3 +593,17 @@ v0.36.1-exp (deux corrections), 25/12/2026 :
 - Nom « CON » : reproduit sur ce PC sans console (pythonw). L'accès restait bloqué par une erreur de Windows ; le refus vient maintenant avant toute question au système.
 - RAR : le tar de Windows 10 saute certains fichiers et rend quand même le code 0. Test avec un faux tar, qui échoue sans la correction.
 - Le contrôle GitHub de l'agent et des documents tourne aussi sous Windows Server 2022, et sans console.
+
+v0.37.0-exp (apprendre un site entier), 25/12/2026 :
+- Exécuté avec le vrai moteur Ollama (Linux, processeur), Qwen3 1.7B et Qwen3-VL 2B, sur un mini-forum d'électronique fabriqué : discussion de panne, cours et schéma lus,
+  2 fiches et une conclusion écrites, puis retrouvées en premier par la recherche du chat. Le lien vers Wikipédia n'a pas été ouvert.
+- Exécuté sur un vrai site en ligne (nodejs.org, une rubrique, 2 pages apprises) : 7 adresses demandées, toutes sur ce site. Cet essai a révélé deux défauts, corrigés : une
+  rubrique déplacée par le site, et une page jugée « inutile » par la petite IA malgré de vraies informations.
+  Pour cet essai, la connexion passait par le proxy de la machine de développement ; le contrôle des adresses du site, lui, était le vrai.
+- Constat : une IA de 1,7 milliard de paramètres se trompe dans ses fiches (elle a confondu diode coupée et diode en court-circuit). Les sources sont citées pour vérifier.
+- tests/test_site_web.py (faux web, fausse IA) : liens, redirections et images d'un autre site refusés, robots.txt et « noai », suite des discussions, partie de site, limite, pause,
+  fermeture puis reprise, pannes du site et du moteur, horaires, images sans IA qui voit, nouveautés, oubli sans toucher aux autres notes.
+- Page ouverte dans Chromium, taille PC et 390 px, clair et sombre. Un lien collé dans l'Explorateur ouvre bien « Apprendre un site ».
+- Premier contrôle Windows de GitHub : un test de pause et reprise a dépassé ses 20 secondes. Aucun blocage retrouvé en 1 846 essais sous Linux ; avec un disque ralenti exprès,
+  la même lecture dépasse aussi 20 secondes, mais se termine. L'attente du test suit maintenant le progrès, et montre l'endroit exact d'un vrai blocage.
+- NON vérifié : un grand forum lu en entier, le PC Windows de l'auteur avec sa carte AMD, le temps réel par page avec images, et un site qui n'affiche rien sans JavaScript (non lu).

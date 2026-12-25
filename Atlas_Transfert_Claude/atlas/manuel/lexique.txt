@@ -26,6 +26,7 @@ Embeddings | Façon de transformer un texte en nombres pour comparer les sens. |
 Empreinte (SHA-256) | Longue suite de caractères qui identifie un fichier ou une machine. Si elle change, il faut vérifier pourquoi. | inscrire-machine
 Entraînement | Modification du modèle à partir d'exemples, pour qu'il retienne quelque chose. | entrainer-memoire
 EPUB | Format de livre numérique, lisible sur liseuse et téléphone. | formats-fichiers
+Fiche de savoir-faire | Résumé écrit par Atlas après la lecture d'un site : pannes, causes, mesures, solutions et sources. | apprendre-site-suivi
 Fichier .env | Fichier texte qui garde tes clés et des réglages, sur ton PC. | jeton-github
 Fusion (mélange de modèles) | Calcul d'une IA à partir des neurones de deux IA de la même famille. | melanger-ia
 Gerber | Fichiers que lit un fabricant pour produire un circuit imprimé : une couche par fichier. | pcb-gerber
@@ -66,6 +67,7 @@ RAM (mémoire vive) | Mémoire de travail du PC, vidée à l'arrêt. | materiel-
 Réflexe | Petit réseau de neurones créé par Atlas avec tes corrections. | reflexes
 Régression | Une nouvelle version moins bonne que l'ancienne. | adopter-variante
 Rig | PC équipé de plusieurs cartes graphiques. | rig-reseau
+Robots.txt | Fichier où un site dit quelles pages un programme a le droit de lire. Atlas le respecte. | apprendre-site-suivi
 ROCm | Outil d'AMD pour faire calculer certaines de ses cartes. | moteur-amd
 Routeur Atlas | Choisit une IA en ligne à ta place et en change en cas de panne. À ne pas confondre avec ta box Internet. | routeur
 Schéma électronique | Dessin qui montre les composants et ce qui les relie, sans leur place réelle. | atelier-pcb
