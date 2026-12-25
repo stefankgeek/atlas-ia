@@ -170,8 +170,8 @@ def _with_tar(exe, folder, name, password):
     return None, message or f"code {code}"
 
 
-def _with_extractor(command, folder):
-    """7-Zip ou UnRAR : extraction dans un dossier temporaire surveillé, relu puis effacé."""
+def _with_extractor(command, folder, partial=False):
+    """Extraction dans un dossier temporaire surveillé, relu puis effacé. ``partial`` : garde ce qui a été extrait malgré des erreurs."""
     out = folder / "sortie"
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir()
@@ -188,7 +188,9 @@ def _with_extractor(command, folder):
         log.seek(0)
         message = log.read(8000).decode("utf-8", "replace")
     if p.returncode and not cut:
-        return None, message
+        if not partial or LOCKED.search(message) or not any(f.is_file() for f in out.rglob("*")):
+            return None, message or f"code {p.returncode}"
+        cut = "Archive lue avec des erreurs : il manque peut-être des fichiers."
     r = _Reader()
     for f in sorted(out.rglob("*")):
         if f.is_symlink() or not f.is_file():
@@ -216,6 +218,9 @@ def _read_with_tools(raw, ext, password):
             steps.append(lambda: _with_extractor([seven, "x", "-y", "-osortie", "-p" + (password or ""), "--", name], d))
         if unrar:
             steps.append(lambda: _with_extractor([unrar, "x", "-y", "-idq", "-p" + (password or "-"), "--", name, "sortie" + os.sep], d))
+        if tar:
+            # « @archive » s'arrête au premier nom écrit hors de l'alphabet de Windows ; l'extraction, elle, le lit.
+            steps.append(lambda: _with_extractor([tar, "-x", "-f", name, "-C", "sortie"] + (["--passphrase", password] if password else []), d, partial=True))
         for step in steps:
             try:
                 r, message = step()
@@ -234,8 +239,9 @@ def _read_with_tools(raw, ext, password):
         raise ToolMissing("aucun outil de ce PC ne lit ce format. Installe 7-Zip (gratuit, 7-zip.org), puis réessaie.")
     if seven or unrar:
         raise ValueError("archive abîmée, incomplète ou d'un type inconnu.")
+    detail = " ".join(messages[-1].split())[:200]
     raise ValueError("Windows n'a pas pu l'ouvrir : elle est protégée par un mot de passe, d'un type rare ou abîmée. "
-                     "Installe 7-Zip (gratuit, 7-zip.org), puis réessaie.")
+                     f"Installe 7-Zip (gratuit, 7-zip.org), puis réessaie. Détail : {detail}")
 
 
 def read_archive(name, raw, password=None):
@@ -312,7 +318,7 @@ def split_members(content):
 
 def member_path(path, safe_name):
     """Chemin sans lettre de disque, ni « .. », ni nom réservé de Windows."""
-    parts = [p for p in str(path).replace("\\", "/").split("/") if p not in ("", ".", "..")]
+    parts = [p for p in str(path).replace("\\", "/").replace(":", "_").split("/") if p not in ("", ".", "..")]
     return "/".join(safe_name(p, "fichier").lstrip("-@") or "fichier" for p in parts[-8:]) or "fichier.txt"
 
 

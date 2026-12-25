@@ -211,6 +211,17 @@ class Archives(unittest.TestCase):
             with self.assertRaises(ValueError):
                 F.extract("a.rar", (FIXTURES / "rar5-hpsw.rar").read_bytes())
 
+    def test_rar_noms_hors_alphabet(self):
+        if os.name == "nt" or not A._tool("tar"):       # sous Windows, test_rar le vérifie déjà
+            self.skipTest("bsdtar absent")
+        only_tar = lambda kind, real=A._tool: real(kind) if kind == "tar" else None
+        with patch.object(A, "_tool", side_effect=only_tar), patch.dict(os.environ, {"LC_ALL": "C"}):
+            files, _ = A.read_archive("a.rar", (FIXTURES / "rar5-subdirs.rar").read_bytes())
+            self.assertIn("sub/üȵĩöḋè/file.txt", [n for n, _, _ in files])
+            files, cut = A.read_archive("a.rar", (FIXTURES / "rar3-subdirs.rar").read_bytes())
+            self.assertIn("sub/dir1/file1.txt", [n for n, _, _ in files])
+            self.assertIn("il manque peut-être", cut)
+
     def test_rar_protege(self):
         if not A._tool("7z"):
             self.skipTest("7-Zip absent")
