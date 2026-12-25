@@ -497,6 +497,20 @@ v0.27.0-exp (installation fiable d'une IA), 23/12/2026 :
   reprise au démarrage, essai périmé après une mise à jour, mot de passe de proxy jamais affiché, routes HTTP.
 - NON vérifié : le PC Windows de l'auteur, sa carte AMD et une vraie coupure de sa connexion.
 
+v0.35.0-exp (Atelier PCB), 25/12/2026 :
+- Exécuté pour de vrai sur un Windows neuf (GitHub Actions) : Atlas télécharge KiCad 10.0.9, vérifie sa signature, l'installe, installe Freerouting et son Java, puis
+  fabrique et simule les 8 circuits modèles jusqu'au ZIP Gerber. 0 erreur du contrôle de schéma et du contrôle de carte, 17 à 29 secondes par circuit. Même résultat sous Linux.
+- Les 58 types de composants sont relus dans les bibliothèques officielles de KiCad (outils/pcb_pieces.py) : symbole, empreinte et numéros de broches.
+- Simulation comparée au calcul : le clignotant à NE555 donne 0,987 Hz, contre 0,986 Hz en théorie.
+- tests/test_pcb.py : erreurs de circuit expliquées, 230 V et lithium, pas de Gerber avec une erreur ou sans accord, carte périmée après une modification, photo à comparer,
+  chemins interdits, arrêt, proposition dans le chat, IA muette ou qui se trompe.
+- Interface vue dans Chromium, thèmes clair et sombre, taille PC et mobile, sans erreur.
+- Défauts trouvés par ces essais et corrigés : KiCad refusait l'installation silencieuse sans « /allusers » ; la signature n'était pas lisible depuis PowerShell 7.
+- Essayé avec une vraie petite IA (Qwen3 4B, processeur) : inventé de zéro, un détecteur de nuit était faux après trois corrections, et Atlas l'a signalé. Depuis, une demande
+  proche d'un circuit modèle part de ce modèle, et le même détecteur est correct.
+- NON vérifié : aucune carte n'a été commandée, montée ni mesurée. L'installation avec la fenêtre d'autorisation de Windows n'a pas été vue (la machine d'essai est déjà
+  administrateur), ni la désinstallation de KiCad. Les règles de fabrication (pistes de 0,2 mm, trous de 0,3 mm) sont courantes, mais chaque fabricant a les siennes.
+
 v0.34.0-exp (documents et archives), 25/12/2026 :
 - Cause du PDF illisible : files.build n'avait aucune branche .pdf et écrivait le texte tel quel. Reproduit en 0.33.0, puis corrigé.
 - Exécuté sous Linux : PDF relus par pypdf et regardés page par page (listes, tableaux longs, code, caractères rares) ; .odt, .ods, .odp et .rtf ouverts par
