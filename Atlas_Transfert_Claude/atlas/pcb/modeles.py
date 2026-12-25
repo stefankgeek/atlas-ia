@@ -1,4 +1,7 @@
 """Circuits modèles : tous fabriqués jusqu'aux Gerber et contrôlés par KiCad (``outils/pcb_essai.py``) avant chaque version."""
+import re
+import unicodedata
+
 R = lambda ref, value: {"ref": ref, "type": "resistance", "valeur": value}
 P = lambda ref, kind, value="": {"ref": ref, "type": kind, **({"valeur": value} if value else {})}
 
@@ -69,8 +72,17 @@ MODELES = {
 }
 
 
-def closest(text):
-    """Modèle qui partage le plus de mots avec la demande, ou None."""
-    words = set(str(text).lower().replace(",", " ").replace(".", " ").replace("'", " ").split())
-    score, key = max((len(words & set(m["mots"].split())), k) for k, m in MODELES.items())
-    return key if score else None
+COMMON = {"led", "capteur", "alimentation", "5v", "12v", "bouton", "commande", "prise", "tension", "sonde", "transistor"}        # présents dans trop de circuits pour décider seuls
+
+
+def _roots(text):
+    """Débuts de mots sans accents : « clignote » et « clignotant » se rejoignent."""
+    plain = unicodedata.normalize("NFKD", str(text)).encode("ascii", "ignore").decode().lower()
+    return {w[:6] for w in re.findall(r"[a-z0-9]{2,}", plain)}
+
+
+def closest(text, sure=False):
+    """Modèle le plus proche de la demande, ou None. ``sure`` : seulement s'il partage un mot qui lui est propre."""
+    words, common = _roots(text), _roots(" ".join(COMMON))
+    score, key = max(((sum(1 if w in common else 3 for w in words & _roots(m["mots"])), k) for k, m in MODELES.items()), key=lambda x: x[0])
+    return key if score >= (3 if sure else 1) else None

@@ -45,7 +45,7 @@ def parts_needed(ask, text):
     return list(dict.fromkeys(kinds + base))[:24], lack
 
 
-def _loop(ask, system, first, say, problems=()):
+def _loop(ask, system, first, say, problems=(), base=None):
     """Demande, vérifie, renvoie les erreurs. Rend (circuit brut, problèmes restants)."""
     best, left, question = None, list(problems), first
     for turn in range(TRIES):
@@ -53,6 +53,8 @@ def _loop(ask, system, first, say, problems=()):
         data = ask(system, question, 2600)
         if data is None:
             break
+        if base and data.get("convient") is True and not data.get("composants"):
+            return base, []
         raw = tidy(data)
         try:
             check(raw)
@@ -62,6 +64,8 @@ def _loop(ask, system, first, say, problems=()):
                 best, left = raw, exc.problems
             question = (first[:2500] + "\n\nTa réponse précédente :\n" + json.dumps(raw, ensure_ascii=False)[:5000]
                         + "\n\nProblèmes à corriger :\n- " + "\n- ".join(exc.problems[:12]) + "\nRenvoie le circuit complet corrigé.")
+    if best is None and base:
+        return base, ["Aucune réponse lisible."]
     if best is None:
         raise ValueError("L'IA n'a pas réussi à décrire ce circuit. Reformule plus simplement, ou pars d'un circuit modèle.")
     return best, left
@@ -89,11 +93,24 @@ def tidy(data):
 
 
 def from_text(ask, text, say):
+    """(circuit, problèmes, composant manquant, note). Une demande proche d'un circuit modèle part de lui : il est déjà vérifié."""
     kinds, lack = parts_needed(ask, text)
+    key = closest(text, sure=True)
+    if key:
+        base = tidy({k: v for k, v in MODELES[key].items() if k != "mots"})
+        named = f"Atlas est parti du circuit modèle « {base['nom']} »"
+        system = ("Tu es un électronicien prudent. On te donne un circuit de départ, déjà vérifié, et une demande.\n"
+                  'Si le circuit de départ répond déjà à la demande, réponds seulement {"convient":true}.\n'
+                  "Sinon, garde ce qui est correct et change ou ajoute le strict nécessaire.\n" + FORMAT
+                  + "\nComposants possibles et leurs broches :\n" + "\n".join(map(pins_of, kinds)))
+        raw, left = _loop(ask, system, "Circuit de départ :\n" + json.dumps(base, ensure_ascii=False) + "\n\nDemande : " + text, say, base=base)
+        if left:
+            return base, [], lack, named + ", mais ton IA n'a pas réussi à l'adapter à ta demande. Le voici tel quel : corrige-le, ou demande un changement à la fois."
+        return raw, [], lack, named + (", qui semble déjà répondre à ta demande. Vérifie-le." if raw == base else " et l'a adapté. Vérifie ce qui a changé.")
     system = "Tu es un électronicien prudent. Tu décris un circuit simple et complet.\n" + FORMAT + "\nComposants possibles et leurs broches :\n" + "\n".join(map(pins_of, kinds)) \
              + "\nExemple d'un circuit correct :\n" + example(kinds, text)
     raw, left = _loop(ask, system, "Circuit demandé : " + text, say)
-    return raw, left, lack
+    return raw, left, lack, ""
 
 
 def change(ask, raw, text, say):
