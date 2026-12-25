@@ -1026,7 +1026,10 @@ const INFOS={
   labrapports:"Chaque contrôle donne un rapport gardé sur ce PC. Rouge : à corriger vite. Orange : à améliorer. Vert : pour information. « Expliquer » demande à ton IA locale de détailler le risque et la correction : vérifie sa réponse, elle peut se tromper.",
   labdefis:"Des failles inventées, simulées dans Atlas, pour apprendre sans risque. Après chaque défi, tu vois l'explication et surtout la protection. Tu peux aussi les faire passer à ton IA locale : quand elle se trompe, la solution devient une leçon.",
   explorateur:"Atlas choisit une recherche d'après tes objectifs, ouvre des pages, suit quelques liens et écrit une note avec l'adresse de chaque source. Il ne fait que lire : il ne se connecte à aucun compte, n'achète rien, ne publie rien et ne lance aucun fichier.",
-  explorermaintenant:"« Partir » lance une exploration tout de suite. Sans sujet, Atlas prend le prochain objectif de ta page « Direction d'Atlas ». Tes mots-clés partent vers un moteur de recherche, comme quand tu cherches toi-même. Si tu écris dans le chat, l'explorateur s'interrompt pour te laisser la place, puis reprend.",
+  site:"Atlas part de ton lien et suit les rubriques, les discussions page après page, les tutoriels, les cours et les PDF. Il n'utilise aucun moteur de recherche et n'ouvre jamais un autre site, même si une page y renvoie. À la fin, il écrit des fiches par thème et une conclusion : le chat s'en sert pour te répondre. Le tout va dans sa mémoire, sans modifier l'IA elle-même.",
+  sitesuivi:"Compte 30 à 60 secondes par page sur une bonne carte graphique : un gros forum prend des heures. Tu peux discuter pendant ce temps, le chat passe avant. Après une fermeture d'Atlas, la lecture reprend toute seule à la page suivante ; après une pause, elle t'attend. « Faire les fiches maintenant » conclut avec ce qui est déjà lu. Les pages réservées aux membres et les sites qui refusent les robots ne sont pas lus.",
+  sitereglages:"Les schémas et les photos sont regardés par une IA locale qui voit, et rien n'est envoyé. C'est plus long, et elle peut se tromper sur une valeur : vérifie sur l'image d'origine. Les images hébergées sur un autre site ne sont pas ouvertes. Pour travailler seulement la nuit, choisis par exemple de 23 h à 7 h : Atlas et le PC doivent rester allumés.",
+  explorermaintenant:"« Partir » lance une exploration tout de suite. Sans sujet, Atlas prend le prochain objectif de ta page « Direction d'Atlas ». Si tu colles un lien, Atlas te propose plutôt « Apprendre un site ». Tes mots-clés partent vers un moteur de recherche, comme quand tu cherches toi-même. Si tu écris dans le chat, l'explorateur s'interrompt pour te laisser la place, puis reprend.",
   explorerauto:"Atlas doit être ouvert pour explorer. « Il me demande mon accord » : il prépare ses recherches et attend ton feu vert dans le journal. « Il part seul » : il respecte quand même tes horaires, tes sites et ta limite de pages.",
   explorerzone:"Un site interdit ne sera jamais ouvert, même si une autre page y renvoie. Atlas respecte aussi les sites qui refusent les robots ou les IA, et n'ouvre jamais les appareils de ton réseau.",
   agent:"Tu décris un résultat, pas une question. Atlas prépare un plan, utilise un outil à la fois, note tout ce qu'il fait et vérifie avant de dire que c'est fini. Tu peux continuer à discuter : le chat passe avant. Il travaille avec l'IA de ce PC, donc commence par un but court et précis.",
@@ -2385,7 +2388,9 @@ async function loadExplorer(fill=false){explorerShow(await api("/api/explorer"),
 $("explorer-open").addEventListener("click",async()=>{try{$("explorer-dialog").showModal();await loadExplorer(true)}catch(e){dialogError(e)}});
 $("explorer-dialog").addEventListener("close",()=>clearTimeout(explorerTimer));
 $("explorer-zone").addEventListener("change",()=>$("explorer-sites-field").classList.toggle("hidden",$("explorer-zone").value!=="liste"));
-$("explorer-start").addEventListener("click",async()=>{try{explorerShow(await api("/api/explorer/start",{topic:$("explorer-topic").value}));$("explorer-topic").value=""}catch(e){dialogError(e)}});
+$("explorer-start").addEventListener("click",async()=>{const link=$("explorer-topic").value.trim();
+  if(SITE_LINK.test(link)){$("explorer-topic").value="";$("explorer-dialog").close();return openSite(link)}      // une adresse : lire ce site, pas tout le web
+  try{explorerShow(await api("/api/explorer/start",{topic:$("explorer-topic").value}));$("explorer-topic").value=""}catch(e){dialogError(e)}});
 $("explorer-stop").addEventListener("click",async()=>{try{explorerShow(await api("/api/explorer/stop",{}));$("explorer-message").textContent="Arrêt en cours…"}catch(e){dialogError(e)}});
 $("explorer-clear").addEventListener("click",async()=>{if(!confirm("Effacer le journal ? Les notes restent dans la mémoire locale."))return;try{explorerShow(await api("/api/explorer/clear",{}))}catch(e){dialogError(e)}});
 $("explorer-save").addEventListener("click",async()=>{try{
@@ -2393,6 +2398,85 @@ $("explorer-save").addEventListener("click",async()=>{try{
     sites:$("explorer-sites").value,blocked:$("explorer-blocked").value,topics:$("explorer-extra").value,every_hours:Number($("explorer-every").value),
     start_hour:Number($("explorer-start-hour").value),end_hour:Number($("explorer-end-hour").value),pages_per_trip:Number($("explorer-trip").value),
     pages_per_day:Number($("explorer-day").value)}),true);$("explorer-feedback").textContent="Réglages enregistrés."}catch(e){dialogError(e)}});
+
+// ----- v0.37.0 : apprendre un site entier -----
+const SITE_STATE={en_attente:"En attente",en_cours:"En cours",pause:"En pause",terminee:"Terminé",echec:"À reprendre"},SITE_LINK=/^\s*(?:https?:\/\/|www\.)\S+\s*$/i;
+let siteTimer=0;
+const siteCount=(n,one,many)=>Number(n||0).toLocaleString("fr-FR")+" "+(n>1?many:one);
+const siteTime=s=>s<5400?"environ "+Math.max(1,Math.round(s/60))+" min":"environ "+Math.round(s/3600)+" h";
+async function siteDo(path,data){try{siteShow(await api("/api/sites/"+path,data));return true}catch(e){dialogError(e);return false}}
+function siteCard(s,r){
+  const box=el("article","explorer-trip site-card"),head=el("div","site-head"),live=r.running&&r.current===s.id,p=s.pages,read=p.lue||0,left=p.a_lire||0,seen=Object.values(p).reduce((a,b)=>a+b,0)-left;
+  box.dataset.id=s.id;
+  head.append(el("strong","",s.host+s.prefix),el("span","pill"+(s.state==="echec"?" warn":s.state==="terminee"?"":" off"),SITE_STATE[s.state]||s.state));box.append(head);
+  if(s.state!=="terminee"&&seen+left){const bar=el("progress");bar.max=Math.max(1,Math.min(s.max,read+left));bar.value=read;bar.setAttribute("aria-label","Pages apprises");box.append(bar)}
+  const facts=[siteCount(read,"page apprise","pages apprises"),siteCount(seen,"page ouverte","pages ouvertes")];
+  if(left)facts.push(siteCount(left,"adresse à lire","adresses à lire"));
+  if(s.pictures.vue)facts.push(siteCount(s.pictures.vue,"image comprise","images comprises"));
+  if(s.pictures.a_voir)facts.push(siteCount(s.pictures.a_voir,"image à regarder","images à regarder"));
+  if(s.eta)facts.push("encore "+siteTime(s.eta)+", sans compter les images");
+  box.append(el("p","hint",facts.join(" · ")));
+  if(live)box.append(el("p","site-now",r.message));
+  else if(s.state==="en_cours"||s.state==="en_attente")box.append(el("p","hint",!r.hours?"Hors des heures choisies : la lecture partira toute seule.":r.running?"Son tour viendra après le site en cours.":r.message||"La lecture part dans un instant."));
+  if(s.error)box.append(el("p","notice",s.error));
+  if(s.limit)box.append(el("p","hint","La limite de pages est atteinte. « Continuer » lit la suite sans relire le début."));
+  if(s.summary){box.append(el("p","",s.summary))}
+  for(const [title,rows] of [["Ce qu'Atlas sait maintenant faire",s.skills],["Ce qui manque ou reste incertain",s.gaps]])if(rows.length){const u=el("ul","guide-list");u.append(...rows.map(t=>el("li","",t)));box.append(el("strong","",title),u)}
+  if(s.sheets.length){
+    const d=el("details"),body=el("div","site-sheets");d.dataset.key="fiches";d.append(el("summary","",siteCount(s.sheets.filter(x=>!x.last).length,"fiche de savoir-faire","fiches de savoir-faire")),body);
+    d.addEventListener("toggle",async()=>{if(!d.open||body.childElementCount)return;try{
+      body.replaceChildren(...(await api("/api/sites/sheets",{id:s.id})).map(x=>{const f=el("details");f.append(el("summary","",x.last?"Conclusion":x.title),el("pre","lesson-text",x.text));return f}))}catch(e){dialogError(e)}});
+    box.append(d);
+  }
+  if(s.recent.length){
+    const d=el("details"),list=el("ul","explorer-pages");d.dataset.key="journal";d.append(el("summary","","Dernières pages ouvertes"));
+    for(const x of s.recent){const li=el("li"),a=el("a","",x.title||x.url);if(/^https?:\/\//.test(x.url)){a.href=x.url;a.target="_blank";a.rel="noopener noreferrer"}li.append(a,el("small",""," "+x.result+(x.license?" · licence libre ("+x.license+")":"")));list.append(li)}
+    d.append(list);box.append(d);
+  }
+  const row=el("div","button-row"),act=(label,path,cls="secondary")=>{const b=button(label,async()=>{b.disabled=true;await siteDo(path,{id:s.id});b.disabled=false},cls);return b};
+  if(live||s.state==="en_cours"||s.state==="en_attente")row.append(act("Mettre en pause","pause"));
+  else{
+    row.append(act(s.limit?"Continuer":s.state==="terminee"?"Chercher les nouveautés":"Reprendre","resume",s.state==="terminee"&&!s.limit?"secondary":"primary"));
+    if(read&&s.state!=="terminee")row.append(act("Faire les fiches maintenant","conclude"));
+    row.append(button("Oublier ce site",()=>{if(confirm("Oublier "+s.host+" ? Ses notes et ses fiches seront effacées de la mémoire locale."))siteDo("forget",{id:s.id})},"secondary danger"));
+  }
+  box.append(row);return box;
+}
+function siteShow(r,fill=false){
+  const list=$("site-list"),cards=new Map([...list.children].map(n=>[n.dataset.id,n]));
+  const eyes=$("site-eyes"),blind=!r.eyes&&r.config.images;eyes.classList.toggle("hidden",!blind);
+  if(blind)eyes.replaceChildren("Aucune IA installée ne sait regarder une image : Atlas lira les textes et gardera les schémas pour plus tard. ",button("Installer une IA qui voit",()=>{$("site-dialog").close();$("diag-open").click()},"link-inline"));
+  if(!r.sites.length)list.replaceChildren(el("p","hint","Aucun site pour l'instant. Colle une adresse ci-dessus."));
+  else{
+    // Une carte inchangée reste en place : une fiche ouverte ne se referme pas pendant la lecture.
+    const rows=r.sites.map(s=>{
+      const key=JSON.stringify([s,r.running&&r.current===s.id?r.message:"",r.running,r.hours]),old=cards.get(String(s.id));
+      if(old&&old.dataset.key===key)return old;
+      const card=siteCard(s,r);card.dataset.key=key;
+      if(old)for(const d of old.querySelectorAll(":scope > details[open]")){const now=card.querySelector(':scope > details[data-key="'+d.dataset.key+'"]');
+        if(now&&d.dataset.key==="fiches"&&now.firstChild.textContent===d.firstChild.textContent)now.replaceWith(d);else if(now)now.open=true}
+      return card;
+    });
+    list.replaceChildren(...rows);
+  }
+  if(fill){$("site-images").checked=r.config.images;$("site-pages").value=r.config.max_pages;$("site-start-hour").value=r.config.start_hour;$("site-end-hour").value=r.config.end_hour;$("site-feedback").textContent=""}
+  clearTimeout(siteTimer);
+  if($("site-dialog").open&&(r.running||r.sites.some(s=>s.state==="en_cours"||s.state==="en_attente")))siteTimer=setTimeout(()=>loadSites().catch(()=>{}),3000);
+}
+async function loadSites(fill=false){siteShow(await api("/api/sites"),fill)}
+function sitePart(){
+  let where="";try{const v=$("site-url").value.trim(),u=new URL(/^https?:/i.test(v)?v:"https://"+v);where=v?u.hostname.replace(/^www\./,"")+($("site-part").value==="1"?u.pathname.replace(/[^/]*$/,""):""):""}catch{}
+  $("site-part-hint").textContent=where?"Atlas ne lira que "+where+($("site-part").value==="1"?" et ce qui est en dessous.":", toutes rubriques comprises. Un lien vers un autre site n'est jamais ouvert."):"Un lien vers un autre site n'est jamais ouvert.";
+}
+async function openSite(url=""){try{if(!$("site-dialog").open)$("site-dialog").showModal();if(url)$("site-url").value=url;$("site-message").textContent="";sitePart();await loadSites(true)}catch(e){dialogError(e)}}
+$("site-open").addEventListener("click",()=>openSite());
+$("site-dialog").addEventListener("close",()=>clearTimeout(siteTimer));
+$("site-url").addEventListener("input",sitePart);$("site-part").addEventListener("change",sitePart);
+$("site-url").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("site-start").click()}});
+$("site-start").addEventListener("click",async()=>{const b=$("site-start");b.disabled=true;
+  if(await siteDo("add",{url:$("site-url").value,goal:$("site-goal").value,part:$("site-part").value==="1"})){$("site-url").value=$("site-goal").value="";sitePart();$("site-message").textContent="C'est parti. Tu peux fermer cette fenêtre, mais laisse Atlas ouvert."}
+  b.disabled=false});
+$("site-save").addEventListener("click",async()=>{if(await siteDo("config",{images:$("site-images").checked,max_pages:Number($("site-pages").value),start_hour:Number($("site-start-hour").value),end_hour:Number($("site-end-hour").value)}))$("site-feedback").textContent="Réglages enregistrés."});
 
 // ----- v0.15.0 : mode Professeur -----
 const EXERCISE={en_cours:"En cours",deja_su:"Déjà su",apprise:"Appris",examen:"Gardé pour l'examen",a_trancher:"À trancher",ecartee:"Écarté",echec:"Échec"},EXERCISE_KIND={code:"Code",calcul:"Calcul",savoir:"Connaissance"};
@@ -3200,8 +3284,9 @@ loadProjects().catch(()=>{});
         text("Pour la suite, quatre habitudes suffisent :"),
         list(["Parle-lui dans le chat, comme à une personne. Glisse-lui un document, ou demande-lui d'en créer un : PDF, Word, Excel ou archive ZIP.","Confie-lui un travail : un but, un dossier, et il agit étape par étape. Dis-lui ensuite si le résultat est bon, c'est ainsi qu'il apprend.","Lance une séance du Professeur de temps en temps, ou coche les séances régulières dans ses réglages.","Repasse un examen après un entraînement pour voir ses progrès."]),
         text("Tu préfères écouter ? « Lire », sous une réponse, la lit à voix haute. « Belles voix » installe une voix plus naturelle."),
+        text("Tu connais un bon forum ou un cours en ligne ? « Apprendre un site » : colle le lien, et Atlas lit tout ce site, sans en sortir, pour en tirer des fiches."),
         text("Tu aimes l'électronique ? L'« Atelier PCB » transforme une phrase en schéma, en simulation et en carte prête à commander."),
-        row(button("Aller au chat",()=>{$("guide-dialog").close();$("prompt").focus()},"primary"),open("Confier un travail","agent-open"),open("Mode Professeur","teacher-open"),open("Atelier PCB","pcb-open"),open("Belles voix","speech-open"))];
+        row(button("Aller au chat",()=>{$("guide-dialog").close();$("prompt").focus()},"primary"),open("Confier un travail","agent-open"),open("Mode Professeur","teacher-open"),open("Apprendre un site","site-open"),open("Atelier PCB","pcb-open"),open("Belles voix","speech-open"))];
     },
   };
   function row(...items){const r=el("div","button-row");r.append(...items);return r}

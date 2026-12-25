@@ -2,16 +2,55 @@
 ouvre: explorer-open
 fenetre: explorer-dialog
 
+## apprendre-site | Apprendre un site entier
+ouvre: site-open
+fenetre: site-dialog
+reglages: site-url site-goal site-part
+saisie: site-url=https://www.forum-exemple.fr/electronique/ ; site-goal=Dépanner des alimentations
+questions: apprendre un site entier ; lire tout un forum ; donner un lien à atlas pour qu'il apprenne ; atlas part sur wikipédia au lieu de rester sur mon site
+mots: site forum lien adresse cours tutoriel tuto discussion apprendre surfer pages wikipedia
+voir: apprendre-site-suivi apprendre-site-reglages explorateur-lancer veille
+Tu colles un lien, et Atlas lit tout ce site : rubriques, discussions, tutoriels, cours, PDF, schémas et photos. Il n'ouvre jamais un autre site.
+Pourquoi: Il en tire des fiches de savoir-faire (pannes, causes, mesures, solutions, méthodes) et une conclusion. Le chat s'en sert ensuite pour te répondre.
+Comment: Ouvre « Apprendre un site », dans « Apprentissage ». | Colle l'adresse du site. | Écris ce que tu veux savoir faire, si tu as un but précis : ces pages passent en premier. | « Seulement cette partie du site » limite la lecture à la rubrique de ton lien. | Appuie sur « Apprendre ce site ».
+Exemple: Un forum d'électronique, avec « Dépanner des alimentations ».
+Conseil: Sur un site immense, colle le lien d'une rubrique et choisis « Seulement cette partie du site ». Une fiche peut contenir une erreur : les sources sont en bas, vérifie avant de toucher au 230 V.
+
+## apprendre-site-suivi | Suivre la lecture d'un site
+ouvre: site-open
+fenetre: site-dialog
+montre: #site-list
+questions: où en est la lecture du site ; mettre en pause l'apprentissage d'un site ; voir les fiches de savoir-faire ; oublier un site
+mots: progression pause reprendre fiches conclusion oublier nouveautés
+voir: apprendre-site apprendre-site-reglages filtrer-notes
+« Mes sites » montre les pages apprises, le temps restant, puis la conclusion et les fiches de chaque site.
+Pourquoi: Une page prend souvent 30 à 60 secondes : un gros forum demande plusieurs heures. Le chat passe toujours avant.
+Comment: « Mettre en pause » garde tout ; « Reprendre » continue à la page suivante. | « Faire les fiches maintenant » conclut avec ce qui est déjà lu. | « Continuer » lit la suite quand la limite de pages est atteinte. | « Chercher les nouveautés » repasse dans les rubriques d'un site terminé. | « Oublier ce site » efface ses notes et ses fiches.
+Exemple: Tu fermes Atlas le soir : le lendemain, la lecture repart toute seule où elle s'était arrêtée.
+Conseil: « Dernières pages ouvertes » dit pourquoi une page n'a pas été gardée : réservée aux membres, refusée aux robots, déjà vue ou sans information.
+
+## apprendre-site-reglages | Régler la lecture des sites
+ouvre: site-open
+fenetre: site-dialog
+reglages: site-pages site-images site-start-hour site-end-hour
+questions: combien de pages lire sur un site ; regarder les schémas d'un site ; apprendre un site la nuit
+mots: limite pages images schémas photos nuit horaire
+voir: apprendre-site apprendre-site-suivi joindre-fichier
+Ces réglages fixent la quantité de pages, les images et les heures de travail.
+Comment: « Pages à apprendre par site » : 1 000 au départ, 5 000 au maximum. | « Regarder aussi les schémas et les photos » demande une IA locale qui voit. | Choisis les heures de travail. | Appuie sur « Enregistrer les réglages ».
+Exemple: De 23 h à 7 h, pour qu'il lise pendant la nuit.
+Conseil: Les horaires valent aussi pour un site en cours. Sans IA qui voit, les images attendent : installe-la, puis appuie sur « Reprendre » ou « Chercher les nouveautés ».
+
 ## explorateur-lancer | Lancer une exploration
 reglages: explorer-topic
 saisie: explorer-topic=Les bases de données pour débutants
 questions: à quoi sert l'explorateur ; faire chercher atlas tout seul ; lancer une exploration
 mots: explorateur web lire pages notes
-voir: explorateur-horaires explorateur-sites veille
+voir: explorateur-horaires explorateur-sites apprendre-site veille
 Ton IA locale cherche sur le web, lit des pages et écrit une note avec l'adresse de chaque source.
 Comment: Ouvre « Explorateur web ». | Écris un sujet, ou laisse vide pour suivre tes objectifs. | Appuie sur « Partir ». | « Stop » arrête tout.
 Exemple: « Les bases de données pour débutants. »
-Conseil: Il ne fait que lire : ni compte, ni achat, ni publication. Une page peut se tromper, vérifie ce qui est important.
+Conseil: Il cherche sur tout le web. Pour lire un site précis sans en sortir, utilise « Apprendre un site ». Il ne fait que lire : ni compte, ni achat, ni publication. Une page peut se tromper, vérifie ce qui est important.
 
 ## explorateur-horaires | Explorer régulièrement
 reglages: explorer-enabled explorer-ask explorer-every explorer-start-hour explorer-end-hour
@@ -51,9 +90,9 @@ reglages: learning-topics learning-domains
 saisie: learning-topics=Programmation Python ; learning-domains=docs.python.org
 questions: à quoi sert l'apprentissage web ; ajouter des sites à apprendre ; différence entre explorateur et apprentissage web
 mots: veille thèmes domaines collecte documentation
-voir: veille-rythme explorateur-lancer
+voir: veille-rythme explorateur-lancer apprendre-site
 La veille collecte des pages sur tes thèmes, dans les sites de ta liste, et les garde dans la mémoire locale.
-Pourquoi: Tu peux ensuite poser tes questions hors ligne. L'explorateur, lui, choisit ses recherches et rédige des notes.
+Pourquoi: Tu peux ensuite poser tes questions hors ligne. L'explorateur, lui, choisit ses recherches et rédige des notes. « Apprendre un site » lit un seul site en entier.
 Comment: Ouvre « Apprentissage web ». | Écris un thème par ligne et un site de confiance par ligne. | Ou déplie « Pack documentation officielle des langages » et coche tes langages. | Appuie sur « Enregistrer ».
 Exemple: Thème « Programmation Python », site docs.python.org.
 Conseil: Jusqu'à 100 thèmes et 500 sites. La veille ne modifie pas le modèle.

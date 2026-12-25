@@ -41,6 +41,7 @@ TABLES = {
     "souvenirs": ("notes", "pieces", "learned", "lessons", "personal_facts", "personal_settings", "direction"),
     "projets": ("projects", "project_files", "project_pieces"),
     "apprentissage": ("experience", "teacher_items", "exam_questions", "exam_runs", "explorer_trips", "explorer_visits",
+                      "sites", "site_pages", "site_images", "site_sheets",
                       "lab_targets", "lab_reports", "lab_defis"),
     "reglages": ("online_calls",),
 }
@@ -49,9 +50,10 @@ INTERNAL = {"local_index_meta", "sqlite_sequence", "sqlite_stat1"}       # et l'
 # Liens entre tables : colonne -> table visée. Les numéros sont décalés ensemble pendant une reprise.
 LINKS = {"messages": {"chat": "chats"}, "chats": {"project": "projects"}, "pieces": {"note": "notes"}, "learned": {"note": "notes"},
          "lessons": {"note": "notes"}, "experience": {"note": "notes"}, "project_files": {"project": "projects"},
-         "project_pieces": {"file": "project_files", "project": "projects"}}
+         "project_pieces": {"file": "project_files", "project": "projects"},
+         "site_pages": {"site": "sites", "note": "notes"}, "site_images": {"site": "sites"}, "site_sheets": {"site": "sites", "note": "notes"}}
 NUMBERED = {"chats", "messages", "notes", "pieces", "personal_facts", "direction", "projects", "project_files", "project_pieces",
-            "teacher_items", "exam_questions", "exam_runs", "explorer_trips", "lab_targets", "lab_reports", "online_calls"}
+            "teacher_items", "exam_questions", "exam_runs", "explorer_trips", "sites", "site_sheets", "lab_targets", "lab_reports", "online_calls"}
 
 # Premier niveau du dossier de données -> type. Le reste : réglages, sauf ce qui est technique.
 FOLDERS = {"fichiers": "discussions", "projets": "projets", "pcb": "projets", "neuronal": "apprentissage", "evolutive": "apprentissage",
@@ -232,6 +234,9 @@ def purge_tables(db, kinds):
                     c.execute(f'DELETE FROM "{t}"')
             if "projets" in kinds and "chats" in present and "project" in [r[1] for r in c.execute("PRAGMA table_info(chats)")]:
                 c.execute("UPDATE chats SET project=NULL")       # la conversation reste, sans son projet
+            if "souvenirs" in kinds:
+                for t in present & {"site_pages", "site_sheets"}:
+                    c.execute(f"UPDATE {t} SET note=NULL")       # un numéro de note libéré peut resservir
             if "souvenirs" in kinds and "pieces_fts" in present:
                 c.execute("INSERT INTO pieces_fts(pieces_fts) VALUES('rebuild')")
         c.execute("PRAGMA wal_checkpoint(TRUNCATE)")

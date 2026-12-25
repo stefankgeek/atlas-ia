@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 218 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 83 mots.
+Les 221 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 85 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -19,7 +19,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 - **[Skills et agents](#theme-07_skills)** : [Trouver et activer un skill ou un agent](#skills-activer), [Créer un skill ou un agent](#skill-creer), [Laisser Atlas créer ses skills](#evolution-skills), [Demander un skill à Atlas](#demander-skill), [Skills conseillés pour un projet](#proposer-skills-projet), [Le choix automatique des skills](#choix-automatique), [Importer des skills depuis GitHub](#skills-github)
 - **[Studio et projets](#theme-08_studio)** : [Créer un programme avec le Studio](#studio-projet), [Corriger un code existant](#studio-corriger), [Demander l'avis d'autres PC](#studio-options), [Autoriser des bibliothèques externes](#studio-bibliotheques), [Retrouver un projet du Studio](#studio-resultats), [Docker, le bac à sable](#docker), [Créer et régler un projet](#projet-reglages), [Ajouter des fichiers à un projet](#projet-fichiers), [La mémoire d'un projet](#projet-memoire), [Exporter, importer ou archiver un projet](#projet-exporter)
 - **[Atelier PCB](#theme-08b_pcb)** : [Créer une carte électronique](#atelier-pcb), [Installer KiCad](#installer-kicad), [Partir d'une photo ou d'un dessin de schéma](#pcb-image), [Corriger un circuit](#pcb-corriger), [Simuler un circuit](#pcb-simulation), [Obtenir les fichiers Gerber](#pcb-gerber), [Circuits en 230 V ou avec une batterie au lithium](#pcb-danger)
-- **[Explorateur et apprentissage web](#theme-09_web)** : [Lancer une exploration](#explorateur-lancer), [Explorer régulièrement](#explorateur-horaires), [Les sites permis et interdits](#explorateur-sites), [Limiter le nombre de pages](#explorateur-pages), [La veille automatique (Apprentissage web)](#veille), [Le rythme de la veille](#veille-rythme)
+- **[Explorateur et apprentissage web](#theme-09_web)** : [Apprendre un site entier](#apprendre-site), [Suivre la lecture d'un site](#apprendre-site-suivi), [Régler la lecture des sites](#apprendre-site-reglages), [Lancer une exploration](#explorateur-lancer), [Explorer régulièrement](#explorateur-horaires), [Les sites permis et interdits](#explorateur-sites), [Limiter le nombre de pages](#explorateur-pages), [La veille automatique (Apprentissage web)](#veille), [Le rythme de la veille](#veille-rythme)
 - **[Professeur et examen](#theme-10_professeur)** : [Lancer une séance du Professeur](#professeur-seance), [Choisir la bonne réponse](#professeur-trancher), [Régler les séances](#professeur-regler), [Passer un examen](#examen-passer), [Régler l'examen](#examen-regler), [Ajouter mes propres questions](#ajouter-question-examen)
 - **[Modèle Atlas et entraînement](#theme-11_entrainement)** : [Installer le modèle Atlas](#modele-atlas), [Enseigner une correction](#enseigner-correction), [Entraîner avec ma mémoire](#entrainer-memoire), [Préparer les poids et les modules](#poids-prepares), [L'entraînement automatique](#evolution-auto), [Étapes, exemples et progrès minimal](#entrainement-limites), [Les versions du modèle](#versions-modele)
 - **[Intelligence évolutive](#theme-12_evolutive)** : [Les modes de l'intelligence évolutive](#evolutive-mode), [Pause et arrêt d'urgence](#evolutive-urgence), [ACEE : raisonner sans modèle de langage](#acee), [DNGE et ANRE : créer des réseaux](#dnge-anre), [Guardian : protéger le PC](#limites-guardian), [Le rapport du jour](#rapport-jour)
@@ -67,7 +67,7 @@ Le menu de gauche a sept entrées : Assistant, Mes IA, Catalogue IA, Apprentissa
 
 - « Assistant » : discuter, confier un travail, tâches programmées, Studio, Atelier PCB, Explorateur, Skills, Connecteurs, Accès d'Atlas, Belles voix et Direction.
 - « Mes IA » : tes IA installées, « Qui fait quoi » et les IA en ligne. « Catalogue IA » : en installer une autre.
-- « Apprentissage » : mémoires, veille web, Professeur, Examen, Réflexes et Atlas-MoE.
+- « Apprentissage » : mémoires, veille web, « Apprendre un site », Professeur, Examen, Réflexes et Atlas-MoE.
 - « Appareils connectés » : ton téléphone, disques, NAS, autres PC et Rig GPU.
 - « Laboratoire IA » : Labo sécurité, Laboratoire neuronal et intelligence évolutive.
 - « Paramètres » : Premiers pas, Manuel, protection du PC, apparence, réparation, activité et réglages du moteur.
@@ -2377,6 +2377,72 @@ Voir aussi : [Obtenir les fichiers Gerber](#pcb-gerber) · [Créer une carte él
 <a name="theme-09_web"></a>
 ## Explorateur et apprentissage web
 
+<a name="apprendre-site"></a>
+### Apprendre un site entier
+
+Tu colles un lien, et Atlas lit tout ce site : rubriques, discussions, tutoriels, cours, PDF, schémas et photos. Il n'ouvre jamais un autre site.
+
+**Pourquoi ?** Il en tire des fiches de savoir-faire (pannes, causes, mesures, solutions, méthodes) et une conclusion. Le chat s'en sert ensuite pour te répondre.
+
+**Comment faire**
+
+- Ouvre « Apprendre un site », dans « Apprentissage ».
+- Colle l'adresse du site.
+- Écris ce que tu veux savoir faire, si tu as un but précis : ces pages passent en premier.
+- « Seulement cette partie du site » limite la lecture à la rubrique de ton lien.
+- Appuie sur « Apprendre ce site ».
+
+**Exemple** : Un forum d'électronique, avec « Dépanner des alimentations ».
+
+**Conseil** : Sur un site immense, colle le lien d'une rubrique et choisis « Seulement cette partie du site ». Une fiche peut contenir une erreur : les sources sont en bas, vérifie avant de toucher au 230 V.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/apprendre-site.webp" alt="Capture : Apprendre un site entier" width="620">
+
+Voir aussi : [Suivre la lecture d'un site](#apprendre-site-suivi) · [Régler la lecture des sites](#apprendre-site-reglages) · [Lancer une exploration](#explorateur-lancer) · [La veille automatique (Apprentissage web)](#veille)
+
+<a name="apprendre-site-suivi"></a>
+### Suivre la lecture d'un site
+
+« Mes sites » montre les pages apprises, le temps restant, puis la conclusion et les fiches de chaque site.
+
+**Pourquoi ?** Une page prend souvent 30 à 60 secondes : un gros forum demande plusieurs heures. Le chat passe toujours avant.
+
+**Comment faire**
+
+- « Mettre en pause » garde tout ; « Reprendre » continue à la page suivante.
+- « Faire les fiches maintenant » conclut avec ce qui est déjà lu.
+- « Continuer » lit la suite quand la limite de pages est atteinte.
+- « Chercher les nouveautés » repasse dans les rubriques d'un site terminé.
+- « Oublier ce site » efface ses notes et ses fiches.
+
+**Exemple** : Tu fermes Atlas le soir : le lendemain, la lecture repart toute seule où elle s'était arrêtée.
+
+**Conseil** : « Dernières pages ouvertes » dit pourquoi une page n'a pas été gardée : réservée aux membres, refusée aux robots, déjà vue ou sans information.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/apprendre-site-suivi.webp" alt="Capture : Suivre la lecture d'un site" width="620">
+
+Voir aussi : [Apprendre un site entier](#apprendre-site) · [Régler la lecture des sites](#apprendre-site-reglages) · [Retrouver, modifier ou supprimer une note](#filtrer-notes)
+
+<a name="apprendre-site-reglages"></a>
+### Régler la lecture des sites
+
+Ces réglages fixent la quantité de pages, les images et les heures de travail.
+
+**Comment faire**
+
+- « Pages à apprendre par site » : 1 000 au départ, 5 000 au maximum.
+- « Regarder aussi les schémas et les photos » demande une IA locale qui voit.
+- Choisis les heures de travail.
+- Appuie sur « Enregistrer les réglages ».
+
+**Exemple** : De 23 h à 7 h, pour qu'il lise pendant la nuit.
+
+**Conseil** : Les horaires valent aussi pour un site en cours. Sans IA qui voit, les images attendent : installe-la, puis appuie sur « Reprendre » ou « Chercher les nouveautés ».
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/apprendre-site-reglages.webp" alt="Capture : Régler la lecture des sites" width="620">
+
+Voir aussi : [Apprendre un site entier](#apprendre-site) · [Suivre la lecture d'un site](#apprendre-site-suivi) · [Joindre un fichier ou une image](#joindre-fichier)
+
 <a name="explorateur-lancer"></a>
 ### Lancer une exploration
 
@@ -2391,11 +2457,11 @@ Ton IA locale cherche sur le web, lit des pages et écrit une note avec l'adress
 
 **Exemple** : « Les bases de données pour débutants. »
 
-**Conseil** : Il ne fait que lire : ni compte, ni achat, ni publication. Une page peut se tromper, vérifie ce qui est important.
+**Conseil** : Il cherche sur tout le web. Pour lire un site précis sans en sortir, utilise « Apprendre un site ». Il ne fait que lire : ni compte, ni achat, ni publication. Une page peut se tromper, vérifie ce qui est important.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/explorateur-lancer.webp" alt="Capture : Lancer une exploration" width="620">
 
-Voir aussi : [Explorer régulièrement](#explorateur-horaires) · [Les sites permis et interdits](#explorateur-sites) · [La veille automatique (Apprentissage web)](#veille)
+Voir aussi : [Explorer régulièrement](#explorateur-horaires) · [Les sites permis et interdits](#explorateur-sites) · [Apprendre un site entier](#apprendre-site) · [La veille automatique (Apprentissage web)](#veille)
 
 <a name="explorateur-horaires"></a>
 ### Explorer régulièrement
@@ -2462,7 +2528,7 @@ Voir aussi : [Explorer régulièrement](#explorateur-horaires)
 
 La veille collecte des pages sur tes thèmes, dans les sites de ta liste, et les garde dans la mémoire locale.
 
-**Pourquoi ?** Tu peux ensuite poser tes questions hors ligne. L'explorateur, lui, choisit ses recherches et rédige des notes.
+**Pourquoi ?** Tu peux ensuite poser tes questions hors ligne. L'explorateur, lui, choisit ses recherches et rédige des notes. « Apprendre un site » lit un seul site en entier.
 
 **Comment faire**
 
@@ -2477,7 +2543,7 @@ La veille collecte des pages sur tes thèmes, dans les sites de ta liste, et les
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/veille.webp" alt="Capture : La veille automatique (Apprentissage web)" width="620">
 
-Voir aussi : [Le rythme de la veille](#veille-rythme) · [Lancer une exploration](#explorateur-lancer)
+Voir aussi : [Le rythme de la veille](#veille-rythme) · [Lancer une exploration](#explorateur-lancer) · [Apprendre un site entier](#apprendre-site)
 
 <a name="veille-rythme"></a>
 ### Le rythme de la veille
@@ -4456,6 +4522,7 @@ Voir aussi : [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi) · 
 | [Empreinte (SHA-256)](#inscrire-machine) | Longue suite de caractères qui identifie un fichier ou une machine. Si elle change, il faut vérifier pourquoi. |
 | [Entraînement](#entrainer-memoire) | Modification du modèle à partir d'exemples, pour qu'il retienne quelque chose. |
 | [EPUB](#formats-fichiers) | Format de livre numérique, lisible sur liseuse et téléphone. |
+| [Fiche de savoir-faire](#apprendre-site-suivi) | Résumé écrit par Atlas après la lecture d'un site : pannes, causes, mesures, solutions et sources. |
 | [Fichier .env](#jeton-github) | Fichier texte qui garde tes clés et des réglages, sur ton PC. |
 | [Fusion (mélange de modèles)](#melanger-ia) | Calcul d'une IA à partir des neurones de deux IA de la même famille. |
 | [Gerber](#pcb-gerber) | Fichiers que lit un fabricant pour produire un circuit imprimé : une couche par fichier. |
@@ -4496,6 +4563,7 @@ Voir aussi : [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi) · 
 | [Réflexe](#reflexes) | Petit réseau de neurones créé par Atlas avec tes corrections. |
 | [Régression](#adopter-variante) | Une nouvelle version moins bonne que l'ancienne. |
 | [Rig](#rig-reseau) | PC équipé de plusieurs cartes graphiques. |
+| [Robots.txt](#apprendre-site-suivi) | Fichier où un site dit quelles pages un programme a le droit de lire. Atlas le respecte. |
 | [ROCm](#moteur-amd) | Outil d'AMD pour faire calculer certaines de ses cartes. |
 | [Routeur Atlas](#routeur) | Choisit une IA en ligne à ta place et en change en cas de panne. À ne pas confondre avec ta box Internet. |
 | [Schéma électronique](#atelier-pcb) | Dessin qui montre les composants et ce qui les relie, sans leur place réelle. |

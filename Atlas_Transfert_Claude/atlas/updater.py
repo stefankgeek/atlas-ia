@@ -364,7 +364,7 @@ AREAS = {
     "agent": "Travaux confiés à Atlas", "taches": "Tâches programmées", "reflexes": "Réflexes", "navigateur": "Navigateur d'Atlas", "pc": "Contrôle des logiciels", "plus": "Agent, accès et téléphone",
          "activity": "Activité en direct", "analyse": "Analyse de données", "artifacts": "Aperçus", "chat_confort": "Chat", "connectors": "Connecteurs",
     "core": "Fonctions de base", "direction": "Direction d'Atlas", "engine_orphan": "Moteur local",
-    "evolutive": "Intelligence évolutive", "exam": "Examen", "explorer": "Explorateur web", "files": "Fichiers", "documents": "Documents et archives",
+    "evolutive": "Intelligence évolutive", "exam": "Examen", "explorer": "Explorateur web", "site_web": "Apprendre un site", "files": "Fichiers", "documents": "Documents et archives",
     "neurolab": "Laboratoire neuronal", "stockage": "Rangement, protection du PC et machines", "routeur": "Choix de l'IA et travail à plusieurs", "interface": "Apparence, menu et arrêt général", "installation": "Installation des IA", "hub": "Catalogue et mises à jour des IA", "llamacpp": "Second moteur (llama.cpp)", "installed": "Mes IA installées",
     "generation": "Réponses du modèle", "gpu": "Carte graphique", "guide": "Premiers pas", "http": "Interface",
     "labo": "Labo sécurité", "load": "Charge du PC", "manual": "Manuel", "languages": "Langages du Studio", "memory_training": "Entraînement avec la mémoire",

@@ -61,6 +61,7 @@
             <button id="personal-open" title="Ce qu'Atlas retient sur toi" class="nav"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-user-round"/></svg> Mémoire personnelle <span id="personal-count" class="nav-count">0</span> <span class="nav-tag">Souvenirs</span></button>
             <button id="memory-open" title="Tes documents et tes notes, consultés pendant les réponses" class="nav"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-library"/></svg> Mémoire locale <span id="note-count" class="nav-count">0</span> <span class="nav-tag">Souvenirs</span></button>
             <button id="learning-open" title="Atlas lit des pages choisies et garde des notes" class="nav"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-globe"/></svg> Apprentissage web <span class="nav-tag">Souvenirs</span></button>
+            <button id="site-open" title="Colle un lien : Atlas lit tout ce site, sans en sortir, et en tire des fiches" class="nav"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-book-plus"/></svg> Apprendre un site <span class="nav-tag">Souvenirs</span></button>
             <button id="teacher-open" title="Une IA plus forte prépare des leçons, que tu valides" class="nav"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-library"/></svg> Mode Professeur <span id="teacher-count" class="nav-count hidden">0</span> <span class="nav-tag">Souvenirs</span></button>
             <button id="exam-open" title="Mesure si Atlas répond mieux qu'avant" class="nav"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-shield-check"/></svg> Examen <span class="nav-tag">Contrôle</span></button>
             <button id="reflex-open" class="nav" title="De petits réseaux de neurones qu'Atlas crée à partir de ton usage"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-waypoints"/></svg> Réflexes d'Atlas <span id="reflex-count" class="nav-count hidden" title="Un réseau attend ton accord">0</span> <span class="nav-tag">Neurones</span></button>
@@ -703,7 +704,7 @@
       <section class="panel">
         <div class="panel-heading"><h3>Explorer maintenant <button type="button" class="info" data-info="explorermaintenant" aria-label="À quoi ça sert ?">i</button></h3><span id="explorer-state" class="pill off">Arrêté</span></div>
         <p id="explorer-topics" class="hint"></p>
-        <div class="personal-add"><input id="explorer-topic" maxlength="300" placeholder="Sujet précis (facultatif)" aria-label="Sujet précis"><button id="explorer-start" class="primary">Partir</button><button id="explorer-stop" class="secondary danger">Stop</button></div>
+        <div class="personal-add"><input id="explorer-topic" maxlength="300" placeholder="Sujet précis (facultatif). Pour un lien : « Apprendre un site »" aria-label="Sujet précis"><button id="explorer-start" class="primary">Partir</button><button id="explorer-stop" class="secondary danger">Stop</button></div>
         <p id="explorer-message" class="hint" role="status"></p>
       </section>
       <section class="panel">
@@ -932,6 +933,36 @@
       <section class="panel">
         <div class="panel-heading"><h3>Défis <button type="button" class="info" data-info="labdefis" aria-label="À quoi ça sert ?">i</button> <span id="lab-score" class="pill off"></span></h3><button id="lab-train" class="secondary">Faire passer les défis à mon IA</button></div>
         <div id="lab-challenges" class="teacher-list"></div>
+      </section>
+    </div>
+  </dialog>
+  <dialog id="site-dialog" class="dialog">
+    <div class="dialog-header"><div><h2>Apprendre un site <button type="button" class="info" data-info="site" aria-label="À quoi ça sert ?">i</button></h2><p>Colle un lien : Atlas lit tout ce site, et rien d'autre, puis il en tire un savoir-faire.</p></div><button class="close" data-close="site-dialog" aria-label="Fermer">×</button></div>
+    <div class="dialog-body">
+      <section class="panel">
+        <h3>Nouveau site</h3>
+        <label class="field">Adresse du site<input id="site-url" type="url" maxlength="600" autocomplete="off" spellcheck="false" placeholder="https://www.exemple.fr/forum/"></label>
+        <label class="field">Ce que tu veux en retirer (facultatif)<input id="site-goal" maxlength="300" placeholder="Ex. dépanner des alimentations"></label>
+        <label class="field">Ce qu'il lit<select id="site-part"><option value="0">Tout le site</option><option value="1">Seulement cette partie du site</option></select></label>
+        <p id="site-part-hint" class="hint"></p>
+        <div class="button-row"><button id="site-start" class="primary">Apprendre ce site</button><span id="site-message" class="hint" role="status"></span></div>
+        <p id="site-eyes" class="notice hidden"></p>
+      </section>
+      <section class="panel">
+        <h3>Mes sites <button type="button" class="info" data-info="sitesuivi" aria-label="À quoi ça sert ?">i</button></h3>
+        <div id="site-list" class="site-list"></div>
+      </section>
+      <section class="panel">
+        <h3>Réglages <button type="button" class="info" data-info="sitereglages" aria-label="À quoi ça sert ?">i</button></h3>
+        <label class="memory-toggle"><input id="site-images" type="checkbox"> Regarder aussi les schémas et les photos</label>
+        <div class="two-fields">
+          <label class="field">Pages à apprendre par site, au maximum<input id="site-pages" type="number" min="5" max="5000"></label>
+          <span></span>
+          <label class="field">Travailler à partir de<select id="site-start-hour"><option value="0">0 h</option><option value="1">1 h</option><option value="2">2 h</option><option value="3">3 h</option><option value="4">4 h</option><option value="5">5 h</option><option value="6">6 h</option><option value="7">7 h</option><option value="8">8 h</option><option value="9">9 h</option><option value="10">10 h</option><option value="11">11 h</option><option value="12">12 h</option><option value="13">13 h</option><option value="14">14 h</option><option value="15">15 h</option><option value="16">16 h</option><option value="17">17 h</option><option value="18">18 h</option><option value="19">19 h</option><option value="20">20 h</option><option value="21">21 h</option><option value="22">22 h</option><option value="23">23 h</option></select></label>
+          <label class="field">Jusqu'à<select id="site-end-hour"><option value="0">0 h</option><option value="1">1 h</option><option value="2">2 h</option><option value="3">3 h</option><option value="4">4 h</option><option value="5">5 h</option><option value="6">6 h</option><option value="7">7 h</option><option value="8">8 h</option><option value="9">9 h</option><option value="10">10 h</option><option value="11">11 h</option><option value="12">12 h</option><option value="13">13 h</option><option value="14">14 h</option><option value="15">15 h</option><option value="16">16 h</option><option value="17">17 h</option><option value="18">18 h</option><option value="19">19 h</option><option value="20">20 h</option><option value="21">21 h</option><option value="22">22 h</option><option value="23">23 h</option></select></label>
+        </div>
+        <p class="hint">Même heure aux deux endroits : toute la journée.</p>
+        <div class="button-row"><button id="site-save" class="primary">Enregistrer les réglages</button><span id="site-feedback" class="hint" role="status"></span></div>
       </section>
     </div>
   </dialog>

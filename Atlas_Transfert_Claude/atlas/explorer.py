@@ -25,6 +25,7 @@ from .direction import SECRET_VALUE, block, words
 from .learner import DOMAIN_RE, canonical, domain_of
 from .web import USER_AGENT, HTMLText, WebError, fetch, host_allowed, read_page, search
 
+LINK = re.compile(r"^\s*(?:https?://|www\.)\S+\s*$", re.I)      # une adresse seule n'est pas un sujet de recherche
 ZONES = ("web", "liste")
 DEFAULT = {"enabled": False, "ask": True, "zone": "web", "sites": [], "blocked": [], "topics": [], "start_hour": 0, "end_hour": 0,
            "every_hours": 6, "pages_per_day": 30, "pages_per_trip": 6}
@@ -145,14 +146,55 @@ def clean(data):
     return out
 
 
-class Explorer(Job):
+class Polite:
+    """Politesse envers les sites : robots.txt et délai entre deux pages. ``_site_only(url)`` lève WebError hors des règles de la tâche."""
+
+    def _polite(self):
+        self.robots, self.last_hit = {}, {}
+
+    def _robots(self, url):
+        return self._rules(url).can_fetch(ROBOT, url)
+
+    def _rules(self, url):
+        p = urlsplit(url)
+        host = p.netloc.lower()
+        rules, at = self.robots.get(host, (None, 0))
+        if time.time() - at > 86400:
+            rules = urllib.robotparser.RobotFileParser()
+            try:
+                _, _, body = fetch(f"{p.scheme}://{host}/robots.txt", max_bytes=512 * 1024, check=self._site_only)
+                rules.parse(body.decode("utf-8", "replace").splitlines())
+            except WebError as exc:
+                # Pas de fichier : tout est permis. Accès refusé ou panne : on s'abstient.
+                if getattr(exc, "status", 0) in (404, 410):
+                    rules.allow_all = True
+                else:
+                    rules.disallow_all = True
+                    rules.unreachable = not getattr(exc, "status", 0)      # panne de réseau, et non un refus du site
+            rules.modified()
+            if len(self.robots) > 500:
+                self.robots.clear()
+            self.robots[host] = (rules, 0 if getattr(rules, "unreachable", False) else time.time())
+        return rules
+
+    def _pause(self, url, gap=0):
+        host = urlsplit(url).netloc.lower()
+        wait = max(GAP, gap) - (time.time() - self.last_hit.get(host, 0))
+        if wait > 0 and self.cancel.wait(wait):
+            raise Stopped()
+        if len(self.last_hit) > 1000:
+            self.last_hit.clear()
+        self.last_hit[host] = time.time()
+
+
+class Explorer(Polite, Job):
     FILE, DEFAULT = "explorer.json", DEFAULT
     clean = staticmethod(clean)
 
     def __init__(self, path, memory, share, direction):
         super().__init__(path, share)
         self.memory, self.direction = memory, direction
-        self.robots, self.last_hit = {}, {}
+        self._polite()
         with memory.connect() as c:
             c.executescript("""
                 CREATE TABLE IF NOT EXISTS explorer_trips(id INTEGER PRIMARY KEY AUTOINCREMENT, topic TEXT NOT NULL, state TEXT NOT NULL,
@@ -168,7 +210,7 @@ class Explorer(Job):
         """Sujets, par priorité : objectifs en cours, sujets ajoutés ici, sinon la mission."""
         d = self.direction.get()
         goals = [o["text"] for o in d["objectives"] if o["state"] != "atteint"] if d["enabled"] else []
-        rows = [t for t in map(topic_text, goals + self.config["topics"]) if t]
+        rows = [t for t in map(topic_text, goals + self.config["topics"]) if t and not LINK.match(t)]
         if not rows and d["enabled"] and d["mission"]:
             rows = [t for t in [topic_text(d["mission"])] if t]
         return list(dict.fromkeys(rows))
@@ -212,6 +254,8 @@ class Explorer(Job):
             self.ready()
             if self.today() >= self.config["pages_per_day"]:
                 raise ValueError("Le nombre de pages par jour est atteint. Augmente-le ou attends demain.")
+            if topic and LINK.match(topic):
+                raise ValueError("C'est l'adresse d'un site. Pour lire ce site sans en sortir, ouvre « Apprendre un site » dans Apprentissage.")
             if topic:
                 topic = topic_text(topic)
                 if not topic:
@@ -275,27 +319,6 @@ class Explorer(Job):
         why = self.refusal(url)
         if why:
             raise WebError(why)
-
-    def _robots(self, url):
-        p = urlsplit(url)
-        host = p.netloc.lower()
-        rules, at = self.robots.get(host, (None, 0))
-        if time.time() - at > 86400:
-            rules = urllib.robotparser.RobotFileParser()
-            try:
-                _, _, body = fetch(f"https://{host}/robots.txt", max_bytes=512 * 1024, check=self._site_only)
-                rules.parse(body.decode("utf-8", "replace").splitlines())
-            except WebError as exc:
-                # Pas de fichier : tout est permis. Accès refusé ou panne : on s'abstient.
-                if getattr(exc, "status", 0) in (404, 410):
-                    rules.allow_all = True
-                else:
-                    rules.disallow_all = True
-            rules.modified()
-            if len(self.robots) > 500:
-                self.robots.clear()
-            self.robots[host] = (rules, time.time())
-        return rules.can_fetch(ROBOT, url)
 
     # ------------------------------------------------------------------ exploration
     def _run(self, trip, propose):
@@ -427,15 +450,6 @@ class Explorer(Job):
         """Adresse finale d'une redirection : licence gardée sans compter une page de plus dans la journée."""
         with self.memory.connect() as c:
             c.execute("INSERT INTO explorer_visits(url,at,license) VALUES(?,0,?) ON CONFLICT(url) DO UPDATE SET license=excluded.license", (url, license))
-
-    def _pause(self, url):
-        host = urlsplit(url).netloc.lower()
-        wait = GAP - (time.time() - self.last_hit.get(host, 0))
-        if wait > 0 and self.cancel.wait(wait):
-            raise Stopped()
-        if len(self.last_hit) > 1000:
-            self.last_hit.clear()
-        self.last_hit[host] = time.time()
 
     def _links(self, base, links, want, seen):
         """Deux liens au plus, choisis par ressemblance avec le sujet."""

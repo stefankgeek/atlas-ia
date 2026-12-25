@@ -160,8 +160,9 @@ def pdf_text(data):
         raise WebError(f"PDF non lisible : {exc}") from exc
 
 
-def read_page(url, allowed_hosts=None, check=None, limit=MAX_TEXT, parser=None):
-    """``parser`` : lecteur HTML à utiliser à la place de HTMLText (l'explorateur y récupère aussi les liens)."""
+def read_page(url, allowed_hosts=None, check=None, limit=MAX_TEXT, parser=None, minimum=50):
+    """``parser`` : lecteur HTML à utiliser à la place de HTMLText (l'explorateur y récupère aussi les liens).
+    ``minimum`` : caractères sous lesquels la page est refusée ; 0 pour une page qui ne sert que par ses liens ou ses images."""
     final, kind, data = fetch(url, allowed_hosts=allowed_hosts, check=check)
     if "application/pdf" in kind or data.startswith(b"%PDF"):
         title = urllib.parse.urlsplit(final).path.rsplit("/", 1)[-1] or "Document PDF"
@@ -169,7 +170,9 @@ def read_page(url, allowed_hosts=None, check=None, limit=MAX_TEXT, parser=None):
     else:
         if kind and not any(k in kind for k in ("text/", "json", "xml", "html")):
             raise WebError(f"Format web non pris en charge : {kind}")
-        match = re.search(r"charset\s*=\s*['\"]?([^;\s'\"]+)", kind)
+        charset = r"charset\s*=\s*['\"]?([^;\s'\"/>]+)"
+        # Beaucoup d'anciens sites ne déclarent leur alphabet que dans la page.
+        match = re.search(charset, kind) or re.search(charset, data[:4096].decode("latin-1"), re.I)
         try:
             raw = data.decode(match[1] if match else "utf-8", errors="replace")
         except LookupError:
@@ -180,7 +183,7 @@ def read_page(url, allowed_hosts=None, check=None, limit=MAX_TEXT, parser=None):
             title, content = parser.title.strip() or final, parser.result()
         else:
             title, content = final, raw
-    if len(content.strip()) < 50:
+    if len(content.strip()) < minimum:
         raise WebError("Page sans texte exploitable (JavaScript, authentification ou blocage possible).")
     return {"url": final, "title": title[:250], "text": content[:limit], "kind": "page"}
 

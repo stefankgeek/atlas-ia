@@ -273,8 +273,9 @@ class Memory:
             if self.fts and c.execute("SELECT count(*) FROM notes").fetchone()[0]>250:
                 match=" OR ".join('"'+w.replace('"','""')+'"' for w in sorted(terms)[:32])
                 try:
-                    rows=c.execute("SELECT p.text,n.id,n.title,n.kind FROM pieces_fts f JOIN pieces p ON p.id=f.rowid JOIN notes n ON n.id=p.note WHERE pieces_fts MATCH ? ORDER BY bm25(pieces_fts) LIMIT ?",(match,max(1,min(100,limit)))).fetchall()
-                    return [dict(r) for r in rows]
+                    ask="SELECT -bm25(pieces_fts) AS score,p.text,n.id,n.title,n.kind FROM pieces_fts f JOIN pieces p ON p.id=f.rowid JOIN notes n ON n.id=p.note WHERE pieces_fts MATCH ? AND n.kind{}'savoir-faire' ORDER BY bm25(pieces_fts) LIMIT ?"
+                    rows=[r for sign in ("=","<>") for r in c.execute(ask.format(sign),(match,max(1,min(100,limit))))]
+                    return self._best([(r["score"],{k:r[k] for k in ("text","id","title","kind")}) for r in rows],limit)
                 except sqlite3.OperationalError:pass
             for r in c.execute("SELECT p.text,n.id,n.title,n.kind FROM pieces p JOIN notes n ON n.id=p.note"):
                 tokens = collections.Counter(words(r["text"]))
@@ -282,5 +283,11 @@ class Memory:
                 score = sum(min(tokens[w],3) + (2 if w in title else 0) for w in terms)
                 if score:
                     hits.append((score, dict(r)))
+        return self._best(hits,limit)
+
+    @staticmethod
+    def _best(hits, limit):
+        """Les plus proches de la question. v0.37.0 : deux fiches de savoir-faire au plus passent devant les extraits de pages, si elles en parlent vraiment."""
         hits.sort(key=lambda x: x[0], reverse=True)
-        return [r for _,r in hits[:limit]]
+        first=[h for h in hits if h[1]["kind"]=="savoir-faire" and h[0]>=hits[0][0]/3][:min(2,max(1,limit//2))]
+        return [r for _,r in (first+[h for h in hits if h not in first])[:limit]]
