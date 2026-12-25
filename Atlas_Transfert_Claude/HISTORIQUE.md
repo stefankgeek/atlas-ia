@@ -6,6 +6,11 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.36.1 : deux corrections
+
+- **Archives RAR** : un fichier que l'outil de Windows 10 n'arrive pas à lire n'est plus oublié sans le dire. Atlas passe par 7-Zip s'il est installé, sinon il prévient.
+- **Travaux confiés** : un nom réservé par Windows (« CON », « nul.txt »…) reçoit un refus clair. L'accès était déjà bloqué, mais avec une erreur brute de Windows 10.
+
 ## Nouveau v0.36.0 : Atlas agit, et construit ses propres réflexes
 
 - **Confier un travail** : un but, un dossier, et Atlas agit étape par étape. Il montre son plan, contrôle son résultat et tient un journal. « Annuler les changements » remet le dossier comme avant. Il crée aussi des PDF et des archives.

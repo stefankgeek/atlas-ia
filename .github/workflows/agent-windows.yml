@@ -42,6 +42,17 @@ jobs:
           PYTHONUTF8: "1"
           ATLAS_TEST_PC: "1"
         run: python -m unittest -v tests.test_agent tests.test_documents tests.test_navigateur tests.test_pc
+      - name: Les mêmes tests sans console, comme pendant une mise à jour
+        if: always()
+        shell: pwsh
+        working-directory: Atlas_Transfert_Claude
+        env:
+          PYTHONUTF8: "1"
+        run: |
+          $w = Join-Path (Split-Path (Get-Command python).Source) "pythonw.exe"
+          $p = Start-Process $w "-m unittest -v tests.test_agent tests.test_documents" -Wait -PassThru -RedirectStandardError sans_console.log
+          Get-Content sans_console.log -Tail 60
+          exit $p.ExitCode
       - name: Coffre, notification et Edge
         if: always()
         env:

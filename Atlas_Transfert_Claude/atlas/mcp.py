@@ -19,7 +19,7 @@ import time
 import urllib.parse
 from pathlib import Path
 
-from . import connexion
+from . import __version__, connexion
 
 PROTOCOL = "2025-06-18"
 STATELESS = "2026-07-28"      # à partir de cette version, un serveur distant n'a plus de session
@@ -241,7 +241,7 @@ class Remote(Server):
         return (self.safe.get("mcp:" + self.cfg["id"]) if self.safe else None) or {}
 
     def start(self, timeout=60):
-        me = {"name": "Atlas", "version": "0.36.0"}
+        me = {"name": "Atlas", "version": __version__.split("-")[0]}
         try:
             r = self.request("initialize", {"protocolVersion": PROTOCOL, "capabilities": {}, "clientInfo": me}, timeout=timeout)
             self.version, self.info = str(r.get("protocolVersion") or PROTOCOL), r.get("serverInfo", {})
@@ -310,7 +310,7 @@ class Remote(Server):
             rid = self.next_id; self.next_id += 1
         params = dict(params or {})
         if self.version == STATELESS:
-            params["_meta"] = {"io.modelcontextprotocol/protocolVersion": STATELESS, "io.modelcontextprotocol/clientCapabilities": {}, "io.modelcontextprotocol/clientInfo": {"name": "Atlas", "version": "0.36.0"}}
+            params["_meta"] = {"io.modelcontextprotocol/protocolVersion": STATELESS, "io.modelcontextprotocol/clientCapabilities": {}, "io.modelcontextprotocol/clientInfo": {"name": "Atlas", "version": __version__.split("-")[0]}}
         try:
             msg = self._post({"jsonrpc": "2.0", "id": rid, "method": method, "params": params}, timeout)
         except ValueError as exc:
