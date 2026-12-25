@@ -588,6 +588,12 @@ v0.36.0-exp (agent, tâches, réflexes, accès, téléphone), 25/12/2026 :
 - NON vérifié : un vrai compte Google, un vrai Tailscale, un vrai téléphone, un vrai connecteur en ligne, le choix d'un dossier dans la fenêtre de Windows, et la qualité
   des travaux avec une vraie IA locale. Le gain des réflexes ne se mesurera qu'à l'usage.
 
+v0.36.1-exp (deux corrections), 25/12/2026 :
+- Mise à jour 0.33.0 vers 0.36.0 réussie sur le PC de l'auteur (Windows 10) : 858 tests, deux en échec, relevés et expliqués sur ce PC.
+- Nom « CON » : reproduit sur ce PC sans console (pythonw). L'accès restait bloqué par une erreur de Windows ; le refus vient maintenant avant toute question au système.
+- RAR : le tar de Windows 10 saute certains fichiers et rend quand même le code 0. Test avec un faux tar, qui échoue sans la correction.
+- Le contrôle GitHub de l'agent et des documents tourne aussi sous Windows Server 2022, et sans console.
+
 v0.37.0-exp (apprendre un site entier), 25/12/2026 :
 - Exécuté avec le vrai moteur Ollama (Linux, processeur), Qwen3 1.7B et Qwen3-VL 2B, sur un mini-forum d'électronique fabriqué : discussion de panne, cours et schéma lus,
   2 fiches et une conclusion écrites, puis retrouvées en premier par la recherche du chat. Le lien vers Wikipédia n'a pas été ouvert.

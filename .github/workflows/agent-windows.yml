@@ -7,6 +7,7 @@ on:
     branches: ["claude/**"]
     paths:
       - "Atlas_Transfert_Claude/atlas/agent*.py"
+      - "Atlas_Transfert_Claude/atlas/archives.py"
       - "Atlas_Transfert_Claude/atlas/avis.py"
       - "Atlas_Transfert_Claude/atlas/coffre.py"
       - "Atlas_Transfert_Claude/atlas/navigateur.py"
@@ -22,7 +23,12 @@ permissions:
 
 jobs:
   agent:
-    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # windows-2022 traite les noms réservés (CON, nul.txt…) comme Windows 10 ; windows-latest comme Windows 11.
+        os: [windows-latest, windows-2022]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -35,7 +41,18 @@ jobs:
         env:
           PYTHONUTF8: "1"
           ATLAS_TEST_PC: "1"
-        run: python -m unittest -v tests.test_agent tests.test_navigateur tests.test_pc
+        run: python -m unittest -v tests.test_agent tests.test_documents tests.test_navigateur tests.test_pc
+      - name: Les mêmes tests sans console, comme pendant une mise à jour
+        if: always()
+        shell: pwsh
+        working-directory: Atlas_Transfert_Claude
+        env:
+          PYTHONUTF8: "1"
+        run: |
+          $w = Join-Path (Split-Path (Get-Command python).Source) "pythonw.exe"
+          $p = Start-Process $w "-m unittest -v tests.test_agent tests.test_documents" -Wait -PassThru -RedirectStandardError sans_console.log
+          Get-Content sans_console.log -Tail 60
+          exit $p.ExitCode
       - name: Coffre, notification et Edge
         if: always()
         env:

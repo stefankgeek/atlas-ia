@@ -26,6 +26,7 @@ MAX_READ = 25 * 1024 * 1024
 MAX_WRITE = 2_000_000
 PAGE = 6000
 MAX_LIST = 200
+RESERVED = re.compile(r"\s*(" + "|".join(map(re.escape, sorted(WINDOWS_RESERVED | {"conin$", "conout$"}))) + r"|(?:com|lpt)[¹²³])\s*(?:[.:]|$)", re.I)
 
 # Mots d'un bouton qui engage la personne : Atlas s'arrête et demande, même sur un site ou un logiciel autorisé.
 SENSITIVE = re.compile(r"\b(achet|pay|command|valid|confirm|envoy|envoi|publi|post|suppr|effac|desinstall|desabonn|resili|sign|souscri|inscri|reserv|transf|vir(?:er|ement)|"
@@ -122,14 +123,20 @@ class Folder:
         raw = str(rel if rel is not None else ".").strip().strip('"').replace("\\", "/")
         if "\x00" in raw:
             raise ToolError("Chemin invalide.")
+        # Avant toute question à Windows : pour Windows 10, « CON » ou « nul.txt » désignent un appareil, pas un fichier.
+        for part in raw.split("/"):
+            if RESERVED.match(part):
+                raise ToolError(f"Nom de fichier interdit : {part}")
         p = Path(raw)
         p = p if p.is_absolute() else self.root / raw
-        # resolve() suit les liens : un raccourci vers l'extérieur est donc refusé ici.
-        p = p.resolve()
+        try:
+            p = p.resolve()     # suit les liens : un raccourci vers l'extérieur est donc refusé ici
+        except (OSError, RuntimeError, ValueError) as exc:
+            raise ToolError("Chemin invalide.") from exc
         if p != self.root and self.root not in p.parents:
             raise ToolError("Ce chemin sort du dossier confié : refusé.")
         for part in p.relative_to(self.root).parts:
-            if ":" in part or part.split(".")[0].strip().lower() in WINDOWS_RESERVED or (new and re.search(r'[<>"|?*\x00-\x1f]', part)):
+            if ":" in part or RESERVED.match(part) or (new and re.search(r'[<>"|?*\x00-\x1f]', part)):
                 raise ToolError(f"Nom de fichier interdit : {part}")
         if new and p == self.root:
             raise ToolError("Donne un nom de fichier.")
