@@ -508,6 +508,8 @@ v0.35.0-exp (Atelier PCB), 25/12/2026 :
 - Défauts trouvés par ces essais et corrigés : KiCad refusait l'installation silencieuse sans « /allusers » ; la signature n'était pas lisible depuis PowerShell 7.
 - Essayé avec une vraie petite IA (Qwen3 4B, processeur) : inventé de zéro, un détecteur de nuit était faux après trois corrections, et Atlas l'a signalé. Depuis, une demande
   proche d'un circuit modèle part de ce modèle, et le même détecteur est correct.
+- Essayé avec une vraie IA qui voit (Qwen3-VL 4B) sur l'image nette du schéma du clignotant : la première méthode inventait des résistances sans fin. La nouvelle lit les 9
+  composants, un seul mal numéroté (R4 au lieu de R1), et relie 16 broches sur 18 comme l'original pour les 6 premiers. Le brouillon reste donc à comparer. Aucune photo prise au téléphone essayée.
 - NON vérifié : aucune carte n'a été commandée, montée ni mesurée. L'installation avec la fenêtre d'autorisation de Windows n'a pas été vue (la machine d'essai est déjà
   administrateur), ni la désinstallation de KiCad. Les règles de fabrication (pistes de 0,2 mm, trous de 0,3 mm) sont courantes, mais chaque fabricant a les siennes.
 
