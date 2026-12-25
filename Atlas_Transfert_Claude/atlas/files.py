@@ -717,6 +717,12 @@ class Files:
             raise ValueError("Fichier joint introuvable (supprimé ?).") from exc
         return meta
 
+    def forget(self, ids):
+        """Efface les fichiers joints à une conversation éphémère."""
+        for fid in ids:
+            if re.fullmatch(r"[0-9a-f]{16}", str(fid)):
+                shutil.rmtree(self.dir / fid, ignore_errors=True)
+
     def thumb(self, fid):
         """Miniature WebP d'un fichier joint, ou None."""
         if not re.fullmatch(r"[0-9a-f]{16}", str(fid)):

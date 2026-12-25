@@ -66,6 +66,46 @@ PLACES = [{"id": i, "label": label, "path": path, "note": note, "there": bool(pa
     ("data", "Conversations, souvenirs, réglages et journaux", "C:\\Users\\moi\\AppData\\Local\\Atlas IA Local", "Restent sur ce PC : une base ouverte sur un NAS s'abîme à la moindre coupure.", 0.2, 219.0))]
 
 
+NOW = 1798000000.0
+STEPS = [("lister", {}, "14 fichiers : facture_edf.pdf, facture_box.pdf…", ""), ("lire_fichier", {"chemin": "facture_edf.pdf"}, "EDF · 12/03/2026 · 84,20 €", "facture_edf.pdf"),
+         ("deplacer", {"source": "facture_edf.pdf", "destination": "2026/facture_edf.pdf"}, "Déplacé.", "2026/facture_edf.pdf"),
+         ("ecrire_fichier", {"chemin": "factures.xlsx", "contenu": "Date;Fournisseur;Montant"}, "14 lignes écrites.", "factures.xlsx")]
+
+
+def travail(ident, goal, state, **more):
+    steps = [{"n": i, "at": NOW, "tool": t, "arguments": a, "result": r, "state": "faite", "target": x, "etape": min(i, 3), "why": ""} for i, (t, a, r, x) in enumerate(STEPS, 1)]
+    return {"id": ident, "goal": goal, "folder": "D:\\Factures", "rights": ["dossier", "ecriture"], "state": state, "created": NOW, "updated": NOW, "steps": steps, "notes": [], "seen": [], "pending": None, "summary": "", "error": "",
+            "plan": ["Lire chaque facture", "Ranger par année", "Faire le tableau"], "ops": [{"op": "deplace", "path": "facture_edf.pdf", "to": "2026/facture_edf.pdf"}, {"op": "cree", "path": "factures.xlsx", "backup": None, "sha": ""}],
+            "verdict": None, "note": "", "source": "toi", "remarks": "", "ask_plan": True, "unattended": False, "resumes": 0, "seconds": 0, "checks": 1, "verified": True, **more}
+
+
+def agent(state):
+    """Travaux, tâches, réflexes et accès fictifs."""
+    from atlas.agent import Run
+    plus = state.plus
+    plus.agent.config["resume"] = False
+    for d in (travail("a" * 12, "Range les factures par année et fais un tableau des montants", "termine", summary="Les 14 factures sont rangées dans **2025** et **2026**. Le tableau **factures.xlsx** contient la date, le fournisseur et le montant. Total : 1 284,60 €."),
+              travail("b" * 12, "Prépare la liste des garanties qui se terminent cette année", "accord", created=NOW + 60, steps=[], ops=[], plan=[],
+                      pending={"id": "p1", "kind": "plan", "at": NOW, "plan": ["Lire les bons de garantie du dossier", "Garder ceux qui se terminent en 2026", "Écrire la liste dans garanties.xlsx"]})):
+        plus.agent.runs[d["id"]] = Run(plus.agent, d)
+    plus.methods.rows = [{"id": "m1", "goal": "Range les photos de vacances par mois", "good": True, "note": "Garde les noms d'origine", "path": [], "at": NOW, "words": []}]
+    plus.tasks.rows = [{"id": "t1", "created": NOW, "name": "Veille solaire", "goal": "Cherche les nouveautés sur les panneaux solaires et résume-les", "kind": "semaine", "time": "08:30", "days": [0], "every": 0, "at": 0, "folder": "", "rights": ["web"], "remind": False,
+                        "catch_up": True, "enabled": True, "next": NOW + 86400, "tries": 0, "late": [], "remarks": ["Cinq lignes au plus"], "history": [{"at": NOW - 600000, "run": "a" * 12}]},
+                       {"id": "t2", "created": NOW, "name": "Sortir les poubelles", "goal": "Sortir les poubelles", "kind": "semaine", "time": "19:00", "days": [3], "every": 0, "at": 0, "folder": "", "rights": [], "remind": True,
+                        "catch_up": False, "enabled": True, "next": NOW + 200000, "tries": 0, "late": [], "remarks": [], "history": []}]
+    reflex = plus.reflexes.status
+    shown = {"sujet": {"examples": 124, "needed": 12, "state": "prêt", "ready": True, "trial": 15, "score": [13, 10, 15]}, "outil": {"examples": 41, "needed": 19}, "risque": {"examples": 9, "needed": 51}}
+    plus.reflexes.status = lambda: (lambda r: {**r, "tasks": [{**t, **shown.get(t["id"], {})} for t in r["tasks"]]})(reflex())
+    tools = plus.tools_view
+    plus.tools_view = lambda: {**tools(), "google": {"app": True, "client": "", "connected": True, "account": "moi@exemple.fr", "waiting": False, "error": "",
+                                                     "services": [{"id": i, "name": n, "read": True, "write": i == "agenda"} for i, n in (("gmail", "Gmail"), ("agenda", "Agenda"), ("drive", "Drive"))]},
+                               "browser": {"ready": True, "sites": ["leboncoin.fr", "sncf-connect.com"]}, "pc": {"windows": True, "ready": True, "on": True, "apps": [{"key": "notepad", "name": "Bloc-notes"}]}}
+    from atlas.qr import matrix
+    phone = {"on": True, "running": True, "url": "https://mon-pc.exemple.ts.net:8443/", "error": "", "installed": True, "code": None, "devices": [{"id": "1", "name": "Mon téléphone", "created": NOW, "seen": NOW}]}
+    plus.phone.status = lambda: phone
+    plus.phone.new_code = lambda: {**phone, "code": {"text": "00000000", "until": NOW + 9e9}, "qr": matrix("https://exemple.fr")}
+
+
 def server(folder):
     from atlas import engine_report, hub
     from atlas.server import AppServer, Handler, State
@@ -106,6 +146,7 @@ def server(folder):
         state.setup.last = CHECKS
         return CHECKS
     state.setup.diagnose = diagnose
+    agent(state)
     state.memory.add_note("Conventions de mes projets Python", "Noms de variables en français.")
     state.personal.add("Je préfère des exemples courts")
     project = state.projects.create({"name": "Mon jeu vidéo", "description": "Un jeu de plateforme en pixel art."})

@@ -1,0 +1,43 @@
+name: Agent sur un vrai Windows
+
+# Le coffre (DPAPI), les notifications, le Bloc-notes et Edge n'existent que sur Windows : les autres tests ne les voient pas.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/**"]
+    paths:
+      - "Atlas_Transfert_Claude/atlas/agent*.py"
+      - "Atlas_Transfert_Claude/atlas/avis.py"
+      - "Atlas_Transfert_Claude/atlas/coffre.py"
+      - "Atlas_Transfert_Claude/atlas/navigateur.py"
+      - "Atlas_Transfert_Claude/atlas/pc.py"
+      - "Atlas_Transfert_Claude/tests/test_agent.py"
+      - "Atlas_Transfert_Claude/tests/test_navigateur.py"
+      - "Atlas_Transfert_Claude/tests/test_pc.py"
+      - "outils/agent_windows.py"
+      - ".github/workflows/agent-windows.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  agent:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r Atlas_Transfert_Claude/requirements.txt playwright uiautomation
+      - name: Tests de l'agent
+        working-directory: Atlas_Transfert_Claude
+        env:
+          PYTHONUTF8: "1"
+          ATLAS_TEST_PC: "1"
+        run: python -m unittest -v tests.test_agent tests.test_navigateur tests.test_pc
+      - name: Coffre, notification et Edge
+        if: always()
+        env:
+          PYTHONUTF8: "1"
+        run: python outils/agent_windows.py

@@ -1,0 +1,304 @@
+"""Bureau de l'agent (v0.36.0) : réunit l'agent, ses tâches, ses outils et leurs réglages, et répond aux adresses ``/api/plus/…``."""
+import base64
+import re
+import threading
+import time
+from urllib.parse import quote
+
+from . import navigateur, partage, pc
+from .agent import Agent
+from .avis import Notices
+from .google import WORDS, Google
+from .methodes import Methods
+from .reflexes import Reflexes
+from .routeur import LABELS
+from .sandbox import run_snippet
+from .taches import Tasks, offer_text, parse
+from .telephone import Phone, forwarder
+
+LOCAL = "atlas"         # « connecteur » qui désigne les outils d'Atlas dans le chat
+OPTIONAL = {"navigateur": ("playwright>=1.55,<2", "Navigateur d'Atlas", navigateur.available), "pc": ("uiautomation>=2.0.20,<3", "Contrôle du PC", pc.available)}
+
+
+class Plus:
+    def __init__(self, state):
+        self.state, path = state, state.path
+        self.closing = threading.Event()
+        self.notices = Notices()
+        self.google = Google(state.connectors.safe)
+        self.sites, self.apps = navigateur.Sites(path), pc.Apps(path)
+        self.reflexes = Reflexes(path, self.notices.add, self._journal)
+        self.methods = Methods(path)
+        self.agent = Agent(path, state.share, state.memory, state.connectors, self._code, self.methods, state.activity, self.notices.add)
+        self.agent.allowed = lambda: state.evolutive.mode != "strict"
+        self.agent.extras += [self._google_tools, self._browser_tools, self._pc_tools]
+        self.agent.on_end.append(self._learn)
+        self.agent.advice = self._advice
+        self.agent.risky = lambda data: self.reflexes.predict("risque", self.reflexes.features(data["goal"], data["rights"]), 0.7) == "à revoir"
+        self.agent.pick_model = self._model
+        self.tasks = Tasks(path, self.agent, self.notices.add)
+        self.phone = Phone(path, forwarder(self._address, state.token))
+        self.address = None
+        self.job = {"active": False, "id": "", "error": "", "done": ""}
+        state.router.hint = lambda text: self.reflexes.predict("sujet", self.reflexes.features(text))
+
+    def _address(self):
+        if not self.address:
+            raise OSError("Atlas démarre.")
+        return self.address
+
+    def start(self, address):
+        """Appelé une fois l'interface ouverte."""
+        self.address = address
+        self.tasks.start()
+        threading.Thread(target=self.phone.resume, daemon=True).start()
+        threading.Thread(target=self._background, daemon=True).start()
+
+    def close(self):
+        self.closing.set()
+        self.reflexes.stop.set()
+        self.tasks.close()
+        self.phone.close()
+        self.agent.close()
+
+    def _background(self):
+        """Reprend les travaux coupés quand le moteur répond, puis fait grandir les réflexes quand le PC est libre."""
+        for _ in range(60):
+            if self.closing.wait(5):
+                return
+            try:
+                if self.state.engine.tags():
+                    self.agent.resume_all()
+                    break
+            except Exception:
+                continue
+        while not self.closing.wait(120):
+            if self.state.chat_lock.locked() or self.agent.running:
+                continue
+            try:
+                self.grow()
+            except InterruptedError:
+                return
+            except Exception as exc:
+                self.state.activity.say("erreur", f"Réflexes : {exc}")
+
+    def grow(self):
+        task = self.reflexes.due()
+        if task:
+            self.state.activity.say("evolution", "Atlas crée un petit réseau à partir de son usage.")
+            self.reflexes.improve(task)
+        return task
+
+    def _journal(self, name, event, text):
+        """Les réflexes apparaissent aussi dans le journal de l'intelligence évolutive."""
+        try:
+            self.state.evolutive.store.experiment("dnge", f"Réflexe « {name} » : {event}", "Un petit réseau né de l'usage réel fait mieux que la méthode habituelle.", "Réseau de poche entraîné sur ce PC.", {}, event, {}, text)
+        except Exception:
+            pass
+
+    # ------------------------------------------------------------------ branchements de l'agent
+    def _code(self, language, code):
+        return run_snippet(language, code, hw=self.state.engine.refresh_hardware(), timeout=60)
+
+    def _google_tools(self, run, rights):
+        return self.google.tools() if rights & {"google", "google_ecrire"} else []
+
+    def _browser_tools(self, run, rights):
+        if "navigateur" not in rights or not navigateur.available():
+            return []
+        b = navigateur.Browser(self.state.path, run, self.sites.list())
+        run.cleanup.append(b.close)
+        return b.tools()
+
+    def _pc_tools(self, run, rights):
+        if "pc" not in rights or not self.apps.on or not pc.available():
+            return []
+        d = pc.Desk(run, self.apps, stop_all=self.agent.halt)
+        run.cleanup.append(d.close)
+        return d.tools()
+
+    def _learn(self, data, event, first):
+        if event == "avis" and first:
+            self.reflexes.learn_verdict(data, data["verdict"])
+            if data["verdict"]:
+                self.reflexes.learn_run(data)
+
+    def _advice(self, data):
+        done = [s["tool"] for s in data["steps"] if s["state"] == "faite" and s["tool"] != "question"]
+        tool = self.reflexes.predict("outil", self.reflexes.features(data["goal"], [done[-1] if done else "(début)"]))
+        return f"CONSEIL D'UN RÉSEAU D'ATLAS : l'action suivante est souvent « {tool} »." if tool else ""
+
+    def _model(self, goal):
+        try:
+            return self.state.router.route(goal)["model"]
+        except Exception:
+            return "auto"
+
+    # ------------------------------------------------------------------ chat
+    def chat_tools(self, text):
+        """Outils Google proposés dans le chat, seulement quand la demande en parle."""
+        from .skill_select import fold
+        if not WORDS.search(fold(text)):
+            return {}
+        out = {}
+        for t in self.google.tools():
+            props = {k.rstrip("?"): {"type": "string", "description": v or k.rstrip("?")} for k, v in t.args.items()}
+            out[t.name] = {"server": LOCAL, "tool": t.name, "label": t.label, "policy": "ask" if t.level == "demander" else "auto", "once": True, "run": t,
+                           "spec": {"type": "function", "function": {"name": t.name, "description": t.help, "parameters": {"type": "object", "properties": props, "required": [k for k in t.args if not k.endswith("?")]}}}}
+        return out
+
+    def call(self, info, args, sees=False):
+        """Exécute un outil du chat, et range les images renvoyées par un connecteur."""
+        if info["server"] == LOCAL:
+            try:
+                return {"text": info["run"].run(**info["run"].clean(args))}
+            except RuntimeError as exc:
+                return {"error": True, "text": str(exc)}
+        r = self.state.connectors.call(info["server"], info["tool"], args)
+        cards, seen = [], []
+        for i, im in enumerate(r.pop("images", []), 1):
+            ext = {"image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif"}.get(im["type"])
+            if not ext:
+                continue
+            try:
+                from .files import card
+                meta = self.state.files.upload(f"{info['tool']}-{i}.{ext}", im["data"])
+                cards.append(card(meta))
+                if sees:
+                    b = self.state.files.image(meta["id"])
+                    seen += [b] if b else []
+            except ValueError:
+                continue
+        return {**r, **({"cards": cards} if cards else {}), **({"seen": seen} if seen else {})}
+
+    def task_offer(self, text):
+        return parse(text)
+
+    def answer_offer(self, offer):
+        return offer_text(offer)
+
+    # ------------------------------------------------------------------ modules facultatifs
+    def install(self, what):
+        if what not in OPTIONAL:
+            raise ValueError("Module inconnu.")
+        if self.job["active"] or self.state.setup.job.get("active"):
+            raise ValueError("Une installation est déjà en cours.")
+        self.job = {"active": True, "id": what, "error": "", "done": ""}
+
+        def work():
+            import importlib
+            import sys
+            from .setup_auto import _run
+            spec, name, ready = OPTIONAL[what]
+            try:
+                ok = _run([sys.executable, "-m", "pip", "install", "--disable-pip-version-check", spec], self.state.setup._log, timeout=1200)
+                importlib.invalidate_caches()
+                if not ok or not ready():
+                    raise RuntimeError("Installation impossible. Vérifie la connexion Internet, puis recommence.")
+                self.job = {"active": False, "id": what, "error": "", "done": f"{name} : prêt."}
+            except Exception as exc:
+                self.job = {"active": False, "id": what, "error": str(exc)[:300], "done": ""}
+        threading.Thread(target=work, daemon=True).start()
+        return self.tools_view()
+
+    def tools_view(self):
+        import os
+        return {"google": self.google.status(), "browser": {"ready": navigateur.available(), "sites": self.sites.list()},
+                "pc": {"windows": os.name == "nt", "ready": pc.available(), "on": self.apps.on, "apps": [{k: a[k] for k in ("key", "name")} for a in self.apps.apps]}, "job": self.job}
+
+    # ------------------------------------------------------------------ adresses
+    def get(self, path, q):
+        if path == "agent":
+            return {**self.agent.status(), "methods": self.methods.list(), "skills": self.methods.ripe()}
+        if path == "agent/run":
+            return self.agent.detail(q.get("id", ""))
+        if path == "taches":
+            return self.tasks.status()
+        if path == "avis":
+            return {**self.notices.since(int(q.get("n", 0) or 0)), "waiting": self.agent.waiting, "running": self.agent.running}
+        if path == "reflexes":
+            return {**self.reflexes.status(), "subjects": [{"id": k, "label": v} for k, v in LABELS.items() if k != "images"]}
+        if path == "outils":
+            return self.tools_view()
+        if path == "pc/logiciels":
+            return {"apps": pc.installed()}
+        if path == "telephone":
+            return self.phone.status()
+        return None
+
+    def post(self, path, d):
+        a, t, r, g = self.agent, self.tasks, self.reflexes, self.google
+        rid, tid = str(d.get("id", "")), str(d.get("task", ""))
+        actions = {
+            "agent/start": lambda: a.start(d.get("goal"), d.get("folder"), d.get("rights"), d.get("plan")),
+            "agent/config": lambda: a.configure(d), "agent/stop": lambda: a.stop(rid), "agent/resume": lambda: a.resume(rid), "agent/delete": lambda: a.delete(rid), "agent/undo": lambda: a.undo(rid),
+            "agent/reply": lambda: a.reply(rid, d.get("pending"), d.get("allow"), d.get("text", ""), d.get("plan")),
+            "agent/judge": lambda: a.judge(rid, d.get("good") is True, d.get("note", "")),
+            "agent/method/delete": lambda: (self.methods.delete(rid), self.get("agent", {}))[1],
+            "agent/method/skill": lambda: self.make_skill(rid),
+            "taches/save": lambda: t.save_task(d), "taches/enable": lambda: t.enable(rid, d.get("on") is True), "taches/delete": lambda: t.delete(rid), "taches/run": lambda: t.run_now(rid),
+            "taches/remark/delete": lambda: t.forget_remark(rid, d.get("index", -1)), "taches/parse": lambda: {"task": parse(str(d.get("text", "")))},
+            "reflexes/config": lambda: r.configure(d), "reflexes/adopt": lambda: r.adopt(tid), "reflexes/refuse": lambda: r.refuse(tid), "reflexes/revert": lambda: r.revert(tid), "reflexes/forget": lambda: r.forget(tid),
+            "reflexes/subject": lambda: self.subject(d),
+            "google/app": lambda: g.set_app(d.get("client"), d.get("secret", "")), "google/connect": lambda: self.browse(g.connect(d.get("services"), d.get("write") is True)), "google/disconnect": g.disconnect,
+            "outils/dossier": lambda: {"path": pc.pick_folder()}, "outils/install": lambda: self.install(str(d.get("what", ""))), "sites/add": lambda: {"sites": self.sites.add(d.get("site"))}, "sites/delete": lambda: {"sites": self.sites.delete(d.get("site"))},
+            "pc/switch": lambda: (self.apps.switch(d.get("on") is True), self.tools_view())[1], "pc/add": lambda: (self.apps.add(d.get("exe"), d.get("name", "")), self.tools_view())[1], "pc/remove": lambda: (self.apps.remove(d.get("key")), self.tools_view())[1],
+            "telephone/on": self.phone.enable, "telephone/off": self.phone.disable, "telephone/code": self.phone.new_code, "telephone/forget": lambda: self.phone.forget(rid),
+            "connecteur/login": lambda: self.browse(self.state.connectors.login(rid)),
+            "partage": lambda: self.share(d), "pack/load": lambda: self.pack_load(d), "pack/build": lambda: self.pack_build(d),
+        }
+        return actions[path]() if path in actions else None
+
+    @staticmethod
+    def browse(url):
+        import webbrowser
+        webbrowser.open(url)
+        return {"url": url}
+
+    def subject(self, d):
+        """La personne dit quel était le vrai sujet d'une question : c'est la leçon du réflexe « sujet »."""
+        subject = str(d.get("subject", ""))
+        if subject not in LABELS:
+            raise ValueError("Sujet inconnu.")
+        rows = self.state.memory.messages(int(d["chat"]))
+        i = next((i for i, m in enumerate(rows) if m["id"] == int(d["message"]) and m["role"] == "assistant"), None)
+        if not i:
+            raise ValueError("Message introuvable.")
+        self.learn_subject(rows[i - 1]["content"], subject)
+        return {"ok": True, "label": LABELS[subject]}
+
+    def learn_subject(self, text, subject):
+        from .routeur import detect
+        self.reflexes.add("sujet", self.reflexes.features(text), subject, detect(text))
+
+    def make_skill(self, mid):
+        return self.state.evolver.create_from_request(self.methods.request(mid))
+
+    def share(self, d):
+        chat = int(d["chat"])
+        rows = self.state.memory.messages(chat)
+        title = next((c["title"] for c in self.state.memory.list_chats() if c["id"] == chat), "Conversation")
+        r = partage.page(title, rows, d.get("hide") is not False, [n for n in re.split(r"[,;\n]", str(d.get("names", "")))])
+        name = partage.filename(title if not d.get("names") else "atlas")
+        if d.get("save") is not True:
+            return {**{k: r[k] for k in ("hidden", "messages")}, "html": r["html"], "name": name}
+        folder = self.state.files.work / "Partages"
+        folder.mkdir(parents=True, exist_ok=True)
+        target = folder / name
+        if target.exists():
+            target = folder / f"{target.stem}-{time.strftime('%Y%m%d-%H%M%S')}.html"
+        target.write_text(r["html"], encoding="utf-8")
+        return {"path": str(target), "hidden": r["hidden"], "messages": r["messages"]}
+
+    def pack_load(self, d):
+        from . import packs
+        try:
+            raw = base64.b64decode(str(d.get("data", "")), validate=True)
+        except ValueError as exc:
+            raise ValueError("Fichier mal transmis.") from exc
+        return packs.load(raw, str(d.get("name", "pack.zip")), self.state.skills, self.state.connectors)
+
+    def pack_build(self, d):
+        from . import packs
+        name, raw = packs.build(str(d.get("name", "")), self.state.skills, self.state.connectors, d.get("skills") or [], d.get("servers") or [])
+        return {"name": name, "data": base64.b64encode(raw).decode(), "mime": "application/zip", "file": quote(name)}

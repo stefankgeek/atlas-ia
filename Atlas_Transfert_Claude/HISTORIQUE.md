@@ -6,6 +6,21 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.36.0 : Atlas agit, et construit ses propres réflexes
+
+- **Confier un travail** : un but, un dossier, et Atlas agit étape par étape. Il montre son plan, contrôle son résultat et tient un journal. « Annuler les changements » remet le dossier comme avant. Il crée aussi des PDF et des archives.
+- **Tâches programmées** : tous les jours, certains jours, toutes les x heures ou une fois, avec rattrapage si le PC était éteint. Une phrase dans le chat suffit pour en préparer une. Rappels simples aussi.
+- **Il apprend de tes avis** : « Bon résultat » garde la méthode, « À revoir » garde ta remarque. Après trois réussites, il propose un skill.
+- **Réflexes** : Atlas crée lui-même de petits réseaux de neurones avec tes corrections, les essaie en silence, et ne les propose que s'ils battent sa méthode habituelle sur des cas nouveaux.
+- **Google** : lire Gmail, Agenda et Drive avec une clé à toi ; écrire seulement après ton accord, à chaque fois.
+- **Navigateur et logiciels** : une fenêtre à part pour les sites de ta liste, et les logiciels Windows que tu autorises un par un.
+- **Téléphone** : discuter, suivre un travail et donner un accord, par le lien chiffré de Tailscale.
+- **Connecteurs en ligne**, images renvoyées par un outil, et **packs** de skills, d'agents et de connecteurs.
+- **Conversation éphémère** et **partage** d'une conversation dans une page web que tu envoies toi-même.
+- **Garde-fous écrits dans le code** : Atlas ne peut ni changer ses droits, ni sa liste de sites et de logiciels, ni son journal. Le texte d'une page ou d'un mail n'est jamais un ordre.
+
+Code : `atlas/agent.py`, `atlas/agent_outils.py`, `atlas/taches.py`, `atlas/reflexes.py`, `atlas/plus.py`. Essai sous Windows : `outils/agent_windows.py`. Mode d'emploi : chapitres « Confier un travail à Atlas », « Accès d'Atlas » et « Les réflexes » du manuel.
+
 ## Nouveau v0.35.0 : l'Atelier PCB
 
 - **D'une phrase à la carte électronique** : l'IA locale décrit le circuit, tu le relis, KiCad dessine le schéma, place les composants, trace les pistes et contrôle le tout.

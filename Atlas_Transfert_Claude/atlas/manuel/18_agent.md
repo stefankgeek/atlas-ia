@@ -1,0 +1,132 @@
+# Confier un travail à Atlas
+ouvre: agent-open
+fenetre: agent-dialog
+
+## confier-travail | Confier un travail à Atlas
+reglages: agent-goal agent-folder
+saisie: agent-goal=Range les factures de ce dossier par année, puis fais un tableau avec la date, le fournisseur et le montant ; agent-folder=D:\Factures
+montre: #agent-form
+questions: confier un travail à atlas ; atlas peut-il travailler tout seul ; c'est quoi le mode agent ; ranger mes fichiers automatiquement ; lui donner un dossier
+mots: agent autonome tâche but dossier trier ranger seul mission
+voir: droits-travail suivre-travail avis-travail taches-programmees
+Tu donnes un but et, si besoin, un dossier. Atlas prépare un plan, agit étape par étape, contrôle le résultat et te rend compte.
+Pourquoi: Dans le chat, Atlas te répond. Ici, il fait : il lit, trie, calcule, écrit des fichiers.
+Comment: Ouvre « Assistant », puis « Confier un travail ». | Décris le résultat que tu veux, pas la méthode. | Avec « Choisir… », donne un dossier si le travail porte sur des fichiers. Atlas ne sort jamais de ce dossier. | Coche ce qu'il a le droit de faire, puis « Confier ce travail ».
+Exemple: « Range les factures de ce dossier par année, puis fais un tableau avec la date, le fournisseur et le montant ». Il peut aussi rendre un PDF, un Word ou une archive ZIP.
+Conseil: Commence par un but court et un dossier de quelques fichiers. La réussite dépend de ton IA : une petite se perd vite. Vérifie toujours le résultat.
+
+## droits-travail | Ce qu'Atlas a le droit de faire
+montre: #agent-rights
+questions: qu'est-ce que l'agent a le droit de faire ; permissions d'un travail ; atlas peut-il supprimer mes fichiers ; est-ce que l'agent est dangereux
+mots: permission droit autorisation agent sécurité supprimer case
+voir: confier-travail acces-atlas avis-travail
+Chaque case ouvre une possibilité pour ce travail seulement. Ce qui n'est pas coché est bloqué par Atlas, pas par l'IA.
+Pourquoi: Une IA peut se tromper, ou lire un texte piégé dans une page ou un mail. Le blocage ne dépend donc pas d'elle.
+Comment: Coche seulement ce dont le travail a besoin. | Une case grise n'est pas prête : la raison est écrite dessous. | Quand Atlas veut envoyer, acheter ou publier, il s'arrête et te demande. Réponds « Autoriser cette fois » ou « Refuser ».
+Exemple: Pour trier des photos, « Lire le dossier » et « Modifier le dossier » suffisent.
+Conseil: Un fichier modifié ou supprimé est d'abord copié. « Annuler les changements » remet le dossier comme avant.
+
+## plan-travail | Voir le plan avant de commencer
+reglages: agent-plan
+questions: voir le plan avant de commencer ; corriger le plan de l'agent ; valider le plan
+mots: plan étapes valider agent avant
+voir: confier-travail suivre-travail
+Coché, Atlas te montre ses étapes et attend ton accord avant d'agir.
+Comment: Garde « Me montrer le plan avant de commencer » coché. | Quand le plan s'affiche, corrige-le si besoin, une étape par ligne. | Appuie sur « Valider et commencer ».
+Exemple: Ajoute une ligne « Ne touche pas au dossier 2024 ».
+Conseil: Même décoché, Atlas te montre le plan quand un travail proche avait été « à revoir ».
+
+## suivre-travail | Suivre un travail, l'arrêter ou l'annuler
+montre: #agent-runs
+questions: suivre un travail en cours ; annuler les changements de l'agent ; arrêter un travail ; reprendre un travail interrompu ; atlas attend ma réponse
+mots: journal étapes arrêter reprendre annuler travail agent historique
+voir: avis-travail reglages-agent tout-arreter
+La liste montre tes travaux. Ouvre-en un pour voir son plan, chaque action, les fichiers changés et le compte rendu.
+Pourquoi: Le journal dit ce qui a vraiment été fait, pas ce que l'IA raconte.
+Comment: « T'attend » : Atlas a une question ou demande un accord, ouvre le travail pour répondre. | « Arrêter » coupe tout de suite, « Reprendre » continue là où il en était. | « Annuler les changements » remet les fichiers comme avant, sauf ceux que tu as modifiés depuis.
+Exemple: Le PC redémarre au milieu d'un tri : Atlas reprend à l'action suivante.
+Conseil: Discuter pendant ce temps est possible : le chat passe avant, et le travail attend son tour.
+
+## avis-travail | Ton avis lui apprend à mieux travailler
+montre: #agent-methods-panel
+questions: comment l'agent apprend ; à quoi sert bon résultat ; atlas retient ses méthodes ; apprendre de ses erreurs ; en faire un skill
+mots: méthode apprise avis bon revoir remarque leçon agent progrès
+voir: reflexes suivre-travail skill-creer
+Quand tu dis « Bon résultat », Atlas garde la façon de faire et s'en inspire pour un travail proche. Avec « À revoir », il garde ta remarque.
+Pourquoi: Sans ton avis, il n'apprend rien : il ne peut pas savoir seul si c'est bien ce que tu voulais.
+Comment: À la fin d'un travail, écris une remarque si tu veux. | Appuie sur « Bon résultat » ou « À revoir ». | « Méthodes apprises » montre tout ce qu'il a retenu. « Oublier » efface une méthode.
+Exemple: « À revoir : garde les noms d'origine ». La fois suivante, cette remarque est sous ses yeux.
+Conseil: Après trois réussites du même genre, Atlas te propose d'en faire un skill, que tu valides.
+
+## reglages-agent | Régler l'agent
+reglages: agent-max-steps agent-max-minutes agent-ask-write agent-resume
+questions: régler l'agent ; limite de temps d'un travail ; me demander avant chaque modification de fichier ; reprendre tout seul après une coupure
+mots: réglage limite minutes actions agent coupure modification
+voir: suivre-travail droits-travail
+Ces réglages valent pour tous les travaux.
+Comment: « Actions au maximum » et « Minutes au maximum » : au-delà, Atlas s'arrête et tu peux le faire reprendre. | « Me demander avant chaque modification » : plus lent, mais tu vois tout. | « Reprendre tout seul après une coupure » : deux fois au plus par travail.
+Exemple: 40 actions et 60 minutes suffisent pour un dossier d'une vingtaine de fichiers.
+
+## taches-programmees | Programmer une tâche
+ouvre: tasks-open
+fenetre: tasks-dialog
+reglages: task-goal task-name task-kind
+saisie: task-goal=Cherche les nouveautés de la semaine sur les panneaux solaires et résume-les ; task-name=Veille solaire
+montre: #task-form
+questions: programmer une tâche ; faire quelque chose tous les matins ; travail automatique chaque semaine ; planifier un travail
+mots: programmer planifier horaire tous les jours semaine automatique régulier matin
+voir: tache-quand tache-rappel suivre-tache confier-travail
+Atlas lance un travail à l'heure que tu choisis, puis te prévient.
+Comment: Ouvre « Assistant », puis « Tâches programmées ». | Décris le travail et choisis quand. | Coche seulement les droits utiles, puis « Programmer ».
+Exemple: Dans le chat, écris « Chaque lundi à 9 h, résume les nouvelles de mon secteur » : Atlas prépare la tâche, tu confirmes avec « Programmer ».
+Conseil: Atlas doit être ouvert et le PC allumé. Une action sensible attend ton accord, même la nuit.
+
+## tache-quand | Choisir quand la tâche part
+ouvre: tasks-open
+fenetre: tasks-dialog
+reglages: task-time task-every task-at task-catch
+saisie: task-time=08:30
+questions: choisir l'heure d'une tâche ; le pc était éteint à l'heure prévue ; toutes les deux heures ; une seule fois à une date
+mots: heure jour date fréquence éteint rattraper retard tâche
+voir: taches-programmees suivre-tache
+Tous les jours, certains jours, toutes les x heures ou une seule fois.
+Comment: Choisis « Quand », puis l'heure, le nombre d'heures ou la date. | Laisse cochée la case « Si le PC était éteint à cette heure, le faire au retour » pour un rattrapage unique.
+Exemple: « Certains jours », lundi et jeudi, à 08:30.
+Conseil: Si ton PC est presque toujours éteint à cette heure, Atlas te propose une heure qui marche mieux.
+
+## tache-rappel | Un simple rappel
+ouvre: tasks-open
+fenetre: tasks-dialog
+reglages: task-remind
+questions: me rappeler quelque chose ; créer un rappel ; rappelle-moi de
+mots: rappel rappeler alarme pense-bête notification
+voir: taches-programmees notifications
+Coché, Atlas ne travaille pas : il te rappelle seulement ta phrase, à l'heure dite.
+Comment: Écris le rappel, coche « Seulement me le rappeler, sans travailler », puis choisis quand.
+Exemple: « Sortir les poubelles », le jeudi à 19:00. Tu peux aussi l'écrire dans le chat : « Rappelle-moi demain à 9 h d'appeler le garage ».
+
+## suivre-tache | Ses résultats et tes remarques
+ouvre: tasks-open
+fenetre: tasks-dialog
+reglages: task-folder
+saisie: task-folder=D:\Factures
+montre: #tasks-list
+questions: voir le résultat d'une tâche ; corriger une tâche programmée ; mettre une tâche en pause ; donner un dossier à une tâche
+mots: résultat historique remarque pause modifier tâche dossier
+voir: taches-programmees avis-travail tache-quand
+Chaque tâche garde ses dernières fois et les remarques que tu lui as faites.
+Pourquoi: Une remarque donnée sur un résultat est relue à chaque fois suivante : la tâche s'améliore avec toi.
+Comment: Ouvre « Les dernières fois », puis « Voir » pour lire un résultat et donner ton avis. | « Active » met la tâche en pause sans l'effacer. | « Modifier » change l'heure, les droits ou le dossier confié.
+Exemple: Remarque « Cinq lignes au plus » : les résumés suivants sont courts.
+Conseil: « Atlas te propose » apparaît quand tu confies le même travail au moins trois jours différents.
+
+## notifications | Les notifications d'Atlas
+ouvre: -
+montre: -
+questions: atlas envoie des notifications ; recevoir une notification windows ; je ne vois pas les notifications
+mots: notification alerte prévenir bulle windows centre
+voir: tache-rappel suivre-travail
+Atlas te prévient quand un travail est fini, quand il attend ton accord et quand un rappel arrive.
+Comment: La notification s'affiche dans Windows et dans la fenêtre d'Atlas. | « Voir » ouvre directement le travail.
+Exemple: « Atlas t'attend : un plan est à valider ».
+Conseil: Rien dans Windows ? Ouvre Paramètres de Windows, Système, Notifications, et coupe « Ne pas déranger ». Le message reste visible dans Atlas.

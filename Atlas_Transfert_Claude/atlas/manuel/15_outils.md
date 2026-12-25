@@ -22,6 +22,29 @@ Chaque outil d'un connecteur a sa propre règle.
 Comment: Appuie sur « Tester » pour voir la liste des outils. | Choisis la règle : « Demander », « Toujours autoriser » ou « Désactivé ».
 Exemple: « Toujours autoriser » pour lire l'heure, « Demander » pour écrire un fichier.
 
+## connecteur-en-ligne | Ajouter un connecteur en ligne
+reglages: cr-name cr-url cr-key
+saisie: cr-name=Notion ; cr-url=https://mcp.notion.com/mcp
+montre: #remote-form
+questions: ajouter un connecteur en ligne ; connecteur distant ; se connecter à un connecteur
+mots: connecteur distant adresse http service clé connexion oauth notion
+voir: connecteurs-ajouter connecteurs-regles
+Certains services donnent une simple adresse à la place d'un programme à installer.
+Comment: Écris un nom et colle l'adresse donnée par le service. | Remplis « Clé » seulement s'il t'en a donné une. | Appuie sur « Ajouter », puis sur « Se connecter » si le service demande un compte. | « Tester » montre ses outils.
+Exemple: Adresse https://mcp.notion.com/mcp, puis « Se connecter ».
+Conseil: Ce qu'Atlas envoie à ces outils part chez l'éditeur du service. La clé est gardée chiffrée sur ce PC.
+
+## packs | Installer ou créer un pack
+reglages: pack-file pack-name
+montre: #pack-file
+questions: installer un pack ; créer un pack ; partager mes skills ; installer un plugin claude code
+mots: pack plugin zip skills agents connecteurs partager installer
+voir: skills-activer connecteurs-ajouter connecteur-en-ligne
+Un pack est un fichier .zip qui réunit des skills, des agents et des connecteurs. Les plugins de Claude Code ont la même forme.
+Comment: Choisis le fichier dans « Installer un pack ». | Active ensuite ce que tu veux : tout arrive éteint. | Pour en créer un, ouvre « Faire mon pack », donne un nom, coche, puis « Créer le fichier ».
+Exemple: Un pack « Mes outils » avec trois skills à toi, à copier sur ton autre PC.
+Conseil: Les programmes contenus dans un pack ne sont jamais installés. Ton pack ne contient pas tes clés.
+
 ## ou-sont-mes-fichiers | Où Atlas range ses fichiers
 ouvre: storage-open
 fenetre: storage-dialog

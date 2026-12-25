@@ -87,12 +87,14 @@ un premier examen et lancer une première leçon. Rien ne démarre sans un clic,
 ## Ce qu'Atlas sait faire
 
 - **Discuter** avec une IA qui tourne sur ton PC, à l'écrit ou à la voix, et chercher sur le web avec ses sources.
+- **Agir à ta place** : tu confies un but et un dossier, Atlas travaille étape par étape, puis te rend compte. Tout changement s'annule. Il peut aussi [travailler à heure fixe](docs/MANUEL.md#taches-programmees).
 - **Choisir la bonne IA** : un catalogue ouvert sur Hugging Face et Ollama, trié selon ton PC, des IA gardées dans leur format d'origine, et une proposition
   de mise à jour quand elles évoluent.
 - **Faire travailler plusieurs IA** : Atlas choisit laquelle répond selon ta demande. Une IA peut préparer, une autre répondre, une troisième relire.
 - **Travailler sur tes fichiers** : lire PDF, Word, Excel, PowerPoint, LibreOffice, EPUB, archives, code et images, même scannés, et créer de vrais documents, PDF compris.
 - **Programmer** : écrire, tester et corriger du code en 18 langages, dans un bac à sable.
 - **Se souvenir** de tes préférences, de tes notes et de tes projets.
+- **Se relier à ton quotidien**, si tu l'ouvres : Gmail, Agenda et Drive, un navigateur à part, tes logiciels Windows et ton téléphone.
 - **Appeler du renfort**, si tu le veux : IA en ligne gratuites, outils MCP ou autres PC.
 - **Expérimenter** : fabriquer une variante d'une IA et la comparer à l'originale sur les mêmes questions.
 - **Protéger ton PC** : arrêt si la carte graphique chauffe trop, bouton « Tout arrêter », contrôle de tes appareils, de ton site et de ton code.
@@ -101,12 +103,14 @@ un premier examen et lancer une première leçon. Rien ne démarre sans un clic,
 
 ## Comment Atlas progresse
 
-Quatre choses différentes, qu'Atlas ne mélange pas :
+Six choses différentes, qu'Atlas ne mélange pas :
 
 | Façon de progresser | Ce qui change | L'IA elle-même change ? |
 |---|---|---|
 | **Souvenirs** | Tes notes, les pages lues et les leçons sont relues avant de répondre | Non |
 | **Skills et agents** | Des méthodes écrites sont ajoutées à la consigne | Non |
+| [**Méthodes**](docs/MANUEL.md#avis-travail) | Quand tu dis « Bon résultat » ou « À revoir », Atlas garde la façon de faire ou ta remarque pour un travail proche | Non |
+| [**Réflexes**](docs/MANUEL.md#reflexes) | Atlas crée de petits réseaux de neurones à partir de tes corrections et les utilise pour choisir : sujet, prochaine action, travail à surveiller. Un réseau ne sert que s'il bat la méthode habituelle | Non, ils travaillent à côté d'elle |
 | **Neurones** | Un entraînement, un mélange ou un allégement crée une variante, notée avant d'être utilisée | Oui |
 | **Nouvelle IA** | Tu installes un modèle plus récent, souvent le progrès le plus net | Remplacée |
 
@@ -118,10 +122,10 @@ et le plus souvent une capture. Les captures montrent des données d'exemple, pa
 
 | Entrée du menu | Ce que tu y trouves |
 |---|---|
-| [**Assistant**](#assistant) | [Le chat](#le-chat) · [Projets](#projets) · [Studio autonome](#studio-autonome) · [Atelier PCB](#atelier-pcb) · [Explorateur web et apprentissage web](#explorateur-web-et-apprentissage-web) · [Skills et agents](#skills-et-agents) · [Connecteurs](#connecteurs) · [Direction d'Atlas](#direction-datlas) |
+| [**Assistant**](#assistant) | [Le chat](#le-chat) · [Confier un travail](#confier-un-travail) · [Tâches programmées](#tâches-programmées) · [Projets](#projets) · [Studio autonome](#studio-autonome) · [Atelier PCB](#atelier-pcb) · [Explorateur web et apprentissage web](#explorateur-web-et-apprentissage-web) · [Skills et agents](#skills-et-agents) · [Connecteurs](#connecteurs) · [Accès d'Atlas](#accès-datlas) · [Direction d'Atlas](#direction-datlas) |
 | [**Mes IA et Catalogue IA**](#mes-ia-et-catalogue-ia) | [Modèles et moteur local](#modèles-et-moteur-local) · [IA en ligne](#ia-en-ligne) |
-| [**Apprentissage**](#apprentissage) | [Mémoire personnelle et mémoire locale](#mémoire-personnelle-et-mémoire-locale) · [Mode Professeur et Examen](#mode-professeur-et-examen) · [Atlas-MoE & évolution : entraîner ton modèle](#atlas-moe--évolution--entraîner-ton-modèle) |
-| [**Appareils connectés**](#appareils-connectés) | [Disques & NAS](#disques--nas) · [Plusieurs machines](#plusieurs-machines) |
+| [**Apprentissage**](#apprentissage) | [Mémoire personnelle et mémoire locale](#mémoire-personnelle-et-mémoire-locale) · [Mode Professeur et Examen](#mode-professeur-et-examen) · [Réflexes](#réflexes) · [Atlas-MoE & évolution : entraîner ton modèle](#atlas-moe--évolution--entraîner-ton-modèle) |
+| [**Appareils connectés**](#appareils-connectés) | [Mon téléphone](#mon-téléphone) · [Disques & NAS](#disques--nas) · [Plusieurs machines](#plusieurs-machines) |
 | [**Laboratoire IA**](#laboratoire-ia) | [Laboratoire neuronal](#laboratoire-neuronal) · [Labo sécurité](#labo-sécurité) · [Intelligence évolutive](#intelligence-évolutive) |
 | [**Paramètres**](#paramètres) | [Entretien et aide](#entretien-et-aide) |
 
@@ -162,9 +166,39 @@ Tu écris en bas de l'écran. Entrée envoie, Maj+Entrée va à la ligne, Échap
 | [Mes fichiers](docs/MANUEL.md#mes-fichiers) | Les documents créés par Atlas (PDF, `.docx`, `.xlsx`, `.pptx`, archives, code) vont dans `Documents\Atlas`. L'ancienne version est gardée. |
 | [Recherche](docs/MANUEL.md#retrouver-conversation) | Fouille les titres et les messages de toutes les conversations. |
 | [Exporter, supprimer](docs/MANUEL.md#exporter-conversation) | Enregistre une conversation en fichier texte, ou l'efface définitivement. |
+| [Partager](docs/MANUEL.md#partager-conversation) | Fabrique une page web à envoyer toi-même. Atlas ne met rien en ligne. |
+| [Conversation éphémère](docs/MANUEL.md#conversation-ephemere) | Rien n'est écrit sur le disque ni appris. Elle disparaît quand tu fermes Atlas. |
+| [Corriger le sujet](docs/MANUEL.md#corriger-sujet) | Sous une réponse, dis à Atlas s'il a mal reconnu le sujet. Il apprend de cette correction. |
 
 Atlas dessine aussi des graphiques en barres, en courbes ou en camembert, et affiche les formules mathématiques. « Exécuter », sur un bloc de code,
 le lance dans Docker.
+
+#### Confier un travail
+
+Dans le chat, Atlas répond. Ici, il agit : il lit, trie, calcule, écrit des fichiers et contrôle son résultat. La réussite dépend de ton IA : une petite se perd vite.
+
+| Fonction | Ce qu'elle fait |
+|---|---|
+| [Donner un but](docs/MANUEL.md#confier-travail) | Un résultat à atteindre et, si besoin, un dossier dont Atlas ne sort jamais. |
+| [Droits](docs/MANUEL.md#droits-travail) | Une case par possibilité, pour ce travail seulement. Envoyer, acheter ou publier demande ton accord à chaque fois. |
+| [Plan](docs/MANUEL.md#plan-travail) | Atlas montre ses étapes, que tu peux corriger avant le départ. |
+| [Suivre, arrêter, annuler](docs/MANUEL.md#suivre-travail) | Le journal de chaque action. « Annuler les changements » remet le dossier comme avant. |
+| [Bon résultat, À revoir](docs/MANUEL.md#avis-travail) | Ton avis devient une méthode, relue pour un travail proche. |
+| [Réglages](docs/MANUEL.md#reglages-agent) | Limites d'actions et de temps, accord avant chaque modification, reprise après une coupure. |
+
+![Un travail confié à Atlas](docs/captures/agent.webp)
+
+#### Tâches programmées
+
+Atlas doit être ouvert à l'heure prévue. Dans le chat, « Chaque lundi à 9 h, résume… » prépare la tâche, et tu confirmes.
+
+| Fonction | Ce qu'elle fait |
+|---|---|
+| [Programmer](docs/MANUEL.md#taches-programmees) | Un travail qui part tout seul, avec ses propres droits. |
+| [Quand](docs/MANUEL.md#tache-quand) | Tous les jours, certains jours, toutes les x heures ou une fois. Rattrapage si le PC était éteint. |
+| [Rappel](docs/MANUEL.md#tache-rappel) | Une phrase à te rappeler, sans travail. |
+| [Résultats et remarques](docs/MANUEL.md#suivre-tache) | Ta remarque est relue la fois suivante. |
+| [Notifications](docs/MANUEL.md#notifications) | Windows te prévient quand c'est fini ou quand Atlas t'attend. |
 
 #### Projets
 
@@ -245,6 +279,19 @@ Un **skill** est une méthode, un **agent** est un spécialiste. Atlas en fourni
 |---|---|
 | [Ajouter](docs/MANUEL.md#connecteurs-ajouter) | Donne un outil MCP à ton IA : fichiers, page web, Git, heure… Node.js ou uv est nécessaire pour les connecteurs officiels. |
 | [Règles](docs/MANUEL.md#connecteurs-regles) | Pour chaque outil : Demander, Toujours autoriser ou Désactivé. |
+| [Connecteur en ligne](docs/MANUEL.md#connecteur-en-ligne) | Relie un service par son adresse `https`, avec une clé ou une connexion dans ton navigateur. |
+| [Packs](docs/MANUEL.md#packs) | Un fichier `.zip` qui réunit skills, agents et connecteurs. Rien n'est activé sans toi. |
+
+#### Accès d'Atlas
+
+Tout est fermé au départ, et Atlas ne peut rien ouvrir lui-même. [Ce que cet écran réunit](docs/MANUEL.md#acces-atlas).
+
+| Fonction | Ce qu'elle fait |
+|---|---|
+| [Relier Google](docs/MANUEL.md#relier-google) | Lire Gmail, Agenda et Drive, avec une clé gratuite créée par toi. Compte dix minutes la première fois. |
+| [Écrire dans Google](docs/MANUEL.md#ecrire-google) | Brouillon, mail, rendez-vous ou fichier, montré avant chaque envoi. |
+| [Navigateur d'Atlas](docs/MANUEL.md#navigateur-atlas) | Une fenêtre à part, seulement sur les sites de ta liste. |
+| [Logiciels du PC](docs/MANUEL.md#logiciels-pc) | Lire une fenêtre, cliquer et écrire, seulement dans les logiciels de ta liste. Ta souris l'arrête. Windows seulement. |
 
 #### Direction d'Atlas
 
@@ -389,6 +436,15 @@ Le **Professeur** donne des exercices à ton IA locale, corrigés par deux IA en
 | [Réglages de l'examen](docs/MANUEL.md#examen-regler) | Examen automatique à chaque version, nombre de questions et horaires. |
 | [Tes questions](docs/MANUEL.md#ajouter-question-examen) | Ajoute les tiennes. Elles ne sont jamais apprises. |
 
+#### Réflexes
+
+De tout petits réseaux de neurones qu'Atlas crée lui-même à partir de ton usage. Ils l'aident à choisir, sans remplacer ton IA.
+
+| Fonction | Ce qu'elle fait |
+|---|---|
+| [Les trois réflexes](docs/MANUEL.md#reflexes) | Reconnaître le sujet d'une demande, prévoir la prochaine action, repérer un travail à surveiller. |
+| [Mise en service](docs/MANUEL.md#reflexe-service) | Un réseau est proposé s'il fait au moins 5 points de mieux sur des cas jamais vus. Il est retiré s'il baisse. |
+
 #### Atlas-MoE & évolution : entraîner ton modèle
 
 Le seul écran qui **modifie vraiment** le modèle, par une adaptation LoRA. Sans carte compatible, c'est lent et limité aux deux plus petits modèles.
@@ -405,7 +461,14 @@ Le seul écran qui **modifie vraiment** le modèle, par une adaptation LoRA. San
 
 ### Appareils connectés
 
-*Disques, NAS et autres PC.*
+*Téléphone, disques, NAS et autres PC.*
+
+#### Mon téléphone
+
+| Fonction | Ce qu'elle fait |
+|---|---|
+| [Relier ton téléphone](docs/MANUEL.md#telephone-atlas) | Discuter, suivre un travail et répondre à une demande d'accord, par le lien chiffré de Tailscale. Ton PC reste allumé. |
+| [Sécurité](docs/MANUEL.md#telephone-securite) | Ce que le téléphone peut faire, et comment le retirer. |
 
 #### Disques & NAS
 
@@ -533,6 +596,9 @@ Pour entraîner, il faut une carte compatible CUDA ou ROCm. Sinon, le processeur
 - **Local par défaut** : le moteur et l'interface n'écoutent que sur ton PC (`127.0.0.1`), et l'interface est protégée par un jeton de session.
 - **Ce qui peut sortir** : une recherche web envoie ta requête à un moteur public. Dans le chat, « Internet » est sur « Automatique » au départ :
   le modèle peut donc lancer une recherche. Choisis « Désactivé » pour une demande privée.
+- **Travaux confiés** : Atlas ne sort pas du dossier donné, garde une copie avant chaque changement et ne peut ni changer ses droits, ni sa liste de sites et de logiciels.
+  Le texte d'une page, d'un mail ou d'un fichier n'est jamais un ordre pour lui. Un modèle peut quand même se laisser influencer : n'ouvre que les droits utiles.
+- **Google, navigateur, logiciels, téléphone** : fermés au départ. Les clés sont chiffrées par Windows sur ce PC et jamais exportées. Atlas n'apprend rien de tes mails.
 - **IA en ligne** : si tu les actives, ta demande, les échanges en ligne de la conversation, les pages web trouvées et, avec ton accord, les fichiers
   joints sont envoyés. Tes souvenirs, tes notes et tes échanges avec le modèle local ne le sont pas. Ta « Direction » ne part que si tu l'autorises.
 - **Secrets** : un filtre écarte ce qui ressemble à un mot de passe, une clé, une carte ou un IBAN. Il peut en laisser passer.
@@ -558,7 +624,7 @@ Le [fichier `.env`](docs/MANUEL.md#jeton-github) garde tes clés et quelques ré
 | | Fonctions |
 |---|---|
 | **Utilisables** | Chat, fichiers, projets, mémoire, catalogue et mises à jour des IA, second moteur, choix de l'IA selon la demande, travail à plusieurs, rangement des IA, protection du PC |
-| **Expérimentales** | Atelier PCB, Laboratoire neuronal, entraînement, intelligence évolutive (ACEE, DNGE, ANRE), modèle réparti, rig, Android |
+| **Expérimentales** | Travaux confiés, tâches programmées, Google, navigateur, logiciels du PC, téléphone, réflexes, Atelier PCB, Laboratoire neuronal, entraînement, intelligence évolutive (ACEE, DNGE, ANRE), modèle réparti, rig, Android |
 | **Limites connues** | Pas d'entraînement rapide sur une carte AMD sous Windows, processeur sans température lisible sous Windows, une seule IA du second moteur à la fois, Heretic et Unsloth étudiés mais pas intégrés |
 
 ### Ce qui a été essayé pour de vrai
@@ -575,6 +641,11 @@ Le [fichier `.env`](docs/MANUEL.md#jeton-github) garde tes clés et quelques ré
 | Protection du PC | Coupure testée avec des mesures simulées ; température d'une vraie carte AMD sous Windows non vérifiée |
 | Laboratoire neuronal | Mélange, allégement et retrait de couches exécutés sur de vraies IA de 0,6 milliard de paramètres sous Linux, sur processeur ; pas sur une grande IA ni sous Windows |
 | Atelier PCB | KiCad installé par Atlas sur un Windows neuf, puis 8 circuits modèles fabriqués et simulés sans erreur, sous Windows et sous Linux ; aucune carte n'a été commandée ni montée |
+| Travaux confiés et tâches | Vrais fichiers, annulation et reprise après coupure, avec une IA simulée ; qualité avec une vraie IA inconnue |
+| Navigateur et logiciels du PC | Vrai Chromium sous Linux, vrais Edge et Bloc-notes sur un Windows de GitHub ; pas sur un PC personnel |
+| Google | Service simulé ; aucun vrai compte |
+| Téléphone | Page essayée avec un téléphone et un Tailscale simulés ; aucun vrai téléphone |
+| Réflexes | Vrais petits réseaux entraînés sur des exemples fabriqués ; gain réel inconnu avant ton usage |
 | Second moteur (llama.cpp) | Qwen4 35B installée et essayée pour de vrai sous Linux, sur processeur ; pas sur un PC Windows avec carte AMD |
 | Catalogue et mises à jour des IA | Essayés avec les vrais serveurs d'Ollama et de Hugging Face sous Linux ; pas sur un PC Windows avec carte AMD |
 | Installation d'une IA | Coupure, reprise, annulation et essai exécutés avec un vrai moteur sous Linux ; pas sur un PC Windows avec carte AMD |
@@ -613,6 +684,15 @@ atlas-ia/
 │   ├── atlas/                code Python
 │   │   ├── server.py         serveur local et API
 │   │   ├── assistant.py      chat, recherche et mémoire
+│   │   ├── agent.py          travaux confiés
+│   │   ├── agent_outils.py   dossier confié et outils de l'agent
+│   │   ├── taches.py         tâches programmées
+│   │   ├── methodes.py       méthodes apprises de tes avis
+│   │   ├── reflexes.py       petits réseaux créés par Atlas
+│   │   ├── google.py         Gmail, Agenda et Drive
+│   │   ├── navigateur.py     navigateur de l'agent
+│   │   ├── pc.py             logiciels Windows autorisés
+│   │   ├── telephone.py      accès depuis le téléphone
 │   │   ├── ollama.py         moteur local
 │   │   ├── llamacpp.py       second moteur
 │   │   ├── hub.py            catalogue et mises à jour des IA
@@ -697,6 +777,8 @@ Certains guides portent le numéro de la version qui a introduit la fonction. En
 ## Licences
 
 Aucune licence n'est encore choisie pour le code d'Atlas : par défaut, tous les droits sont réservés.
+
+Modules facultatifs, installés à ta demande : Playwright (Apache 2.0) pour le navigateur, uiautomation (Apache 2.0) pour les logiciels du PC.
 
 Atlas embarque KaTeX (MIT), Mermaid (MIT), des icônes Lucide (ISC) et deux voix de référence de
 [Kyutai](https://huggingface.co/kyutai/tts-voices) (CC0). Belles voix, téléchargées à ta demande : Kokoro-82M (Apache 2.0), dont la voix Siwis vient du corpus

@@ -382,14 +382,15 @@ function renderMessage(msg){
       }
       body.append(box);
     }
-    if(meta.routing&&meta.routing.domain!=="general")body.append(el("p","meta","Sujet reconnu : "+meta.routing.label+" · IA : "+meta.routing.why));
+    if(meta.routing)body.append(subjectLine(msg,meta.routing));
     if(meta.team)body.append(teamBox(meta.team));
     if(meta.metrics?.tokens_per_sec!=null)body.append(el("p","meta","Performance : "+meta.metrics.tokens_per_sec+" tokens/s · "+meta.metrics.total_sec+" s"));
     if(meta.experts?.length)body.append(el("p","meta","Experts réseau : "+meta.experts.map(x=>x.name+" ("+(x.ok?x.model:"indisponible")+")").join(" · ")));
     if(meta.query)body.append(el("p","meta","Requête envoyée : "+meta.query));
     if(meta.skills?.length)body.append(el("p","meta","Skills et agent utilisés : "+meta.skills.map(x=>x.name).join(" · ")));
-    if(state.chat&&(meta.model||!(meta.vision_offer||meta.pcb_offer)))body.append(button("En faire un skill",async ev=>{try{await api("/api/skills/evolution/from_chat",{chat:state.chat});ev.target.textContent="Atlas rédige le skill… (voir Skills & agents)";ev.target.disabled=true}catch(e){popError(e)}},"quiet skill-from-chat"));
-    if(meta.tools?.length)body.append(toolsBox(meta.tools));
+    if(state.chat>0&&!meta.task_offer&&(meta.model||!(meta.vision_offer||meta.pcb_offer)))body.append(button("En faire un skill",async ev=>{try{await api("/api/skills/evolution/from_chat",{chat:state.chat});ev.target.textContent="Atlas rédige le skill… (voir Skills & agents)";ev.target.disabled=true}catch(e){popError(e)}},"quiet skill-from-chat"));
+    if(meta.task_offer)body.append(iconButton("alarm-clock","Programmer",()=>openTasks(meta.task_offer),"primary task-offer"));
+    if(meta.tools?.length){body.append(toolsBox(meta.tools));const shots=meta.tools.flatMap(t=>t.images||[]);if(shots.length){const box=el("div","file-tiles"+(shots.length===1?" single":""));box.append(...shots.map(f=>fileTile(f)));body.append(box)}}
     if(meta.vision_offer)body.append(visionCard(msg));
     if(meta.pcb_offer)body.append(pcb.card(msg));
     if(meta.vision)body.append(el("p","meta","Image"+(meta.vision.images>1?"s":"")+" vue"+(meta.vision.images>1?"s":"")+" par le modèle "+meta.vision.model));
@@ -474,7 +475,9 @@ function renderChats(){
     b.append(document.createTextNode(x.title));b.title=x.title;list.append(b);
   }
   const cur=state.chats.find(x=>x.id===state.chat);
-  $("chat-title").textContent=cur?.title||"Nouvelle conversation";
+  const brief=state.chat<0;document.documentElement.classList.toggle("brief",brief);
+  $("chat-title").textContent=brief?"Conversation éphémère":cur?.title||"Nouvelle conversation";
+  $("share").disabled=state.busy||!state.messages.length;
   if(typeof renderProjectPicker==="function")renderProjectPicker(cur);
   $("delete-chat").disabled=state.busy||!state.chat;
   $("export").disabled=state.busy||!state.messages.length;
@@ -482,9 +485,9 @@ function renderChats(){
 async function loadChats(){state.chats=await api("/api/chats");renderChats()}
 async function selectChat(id){if(state.busy)return;const prev=currentProject();if(state.chat!==id&&typeof closeArtifact==="function")closeArtifact();state.chat=id;state.messages=await api("/api/messages?id="+id);renderChats();renderMessages();showNotice("");if(currentProject()&&currentProject()!==prev)applyProjectSettings(currentProject())}
 function currentProject(){const c=(state.chats||[]).find(x=>x.id===state.chat);return c&&c.project?c.project:null}
-async function newChat(){if(state.busy)return;const d=await api("/api/chats/new",{});await loadChats();await selectChat(d.id);$("prompt").focus()}
+async function newChat(brief=false){if(state.busy)return;const d=await api("/api/chats/new",{brief});await loadChats();await selectChat(d.id);$("prompt").focus()}
 function busy(value){
-  state.busy=value;$("send").disabled=value;$("new-chat").disabled=value;$("model").disabled=value||uncensored.on;$("freedom").disabled=value;
+  state.busy=value;$("send").disabled=value;$("new-chat").disabled=value;$("brief-chat").disabled=value;$("model").disabled=value||uncensored.on;$("freedom").disabled=value;
   $("persona").disabled=value;$("web-mode").disabled=value;
   $("send").classList.toggle("hidden",value);$("stop").classList.toggle("hidden",!value);$("stop").disabled=false;$("stop").lastChild.textContent=" Arrêter";
   clearInterval(state.liveTimer);state.liveText="";state.liveThink="";
@@ -675,6 +678,7 @@ async function importFiles(){
 }
 function openMemory(){loadNotes().catch(dialogError);$("memory-dialog").showModal()}
 $("new-chat").addEventListener("click",()=>newChat().catch(popError));
+$("brief-chat").addEventListener("click",()=>{if(state.chat<0&&state.messages.length&&!confirm("Remplacer la conversation éphémère en cours ? Elle sera effacée."))return;newChat(true).catch(popError)});
 $("settings-open").addEventListener("click",()=>{refreshStatus();loadGpu();$("settings-dialog").showModal()});
 // v0.9.9 : choix de la carte graphique (NVIDIA, AMD Vulkan/ROCm, processeur) et répartition réelle GPU/CPU.
 async function loadGpu(){
@@ -883,13 +887,14 @@ async function loadConnectors(){
   if(!d.servers.length)list.append(el("p","hint","Aucun connecteur. Ajoute-en un ci-dessous."));
   for(const s of d.servers){
     const card=el("div","connector-card");const head=el("div","connector-head");
-    const t=el("div");t.append(el("strong","",s.name),el("small","",s.command+" "+(s.args||[]).join(" ")));
+    const t=el("div");t.append(el("strong","",s.name),el("small","",s.url||s.command+" "+(s.args||[]).join(" ")));
     const tog=el("label","memory-toggle");const cb=el("input");cb.type="checkbox";cb.checked=s.enabled;tog.append(cb,document.createTextNode(" Activé"));
     cb.addEventListener("change",async()=>{try{await api("/api/connectors/update",{id:s.id,enabled:cb.checked});await loadConnectors()}catch(e){dialogError(e)}});
     const st=el("span","pill"+(s.running?" ok":""),s.running?"Démarré · "+s.tools.length+" outil(s)":s.error?"Erreur":"Arrêté");
     const test=button("Tester",async()=>{test.disabled=true;test.textContent="Démarrage…";try{const r=await api("/api/connectors/test",{id:s.id});await loadConnectors();showNotice("« "+s.name+" » répond : "+r.tools.length+" outil(s) en "+r.seconds+" s.")}catch(e){dialogError(e);await loadConnectors()}},"secondary");test.disabled=!s.enabled;
     const del=button("Supprimer",async()=>{if(!confirm("Supprimer le connecteur « "+s.name+" » ?"))return;try{await api("/api/connectors/delete",{id:s.id});await loadConnectors()}catch(e){dialogError(e)}},"secondary danger");
-    head.append(t,st,tog,test,del);card.append(head);
+    head.append(t,st,tog,test,...(s.url?[loginButton(s)]:[]),del);card.append(head);
+    if(s.login?.error)card.append(el("p","hint warning-text",s.login.error));
     if(s.error)card.append(el("p","hint warning-text",s.error));
     for(const tool of s.tools){
       const row=el("div","connector-tool");const tx=el("div");tx.append(el("strong","",tool.name),el("small","",tool.description));
@@ -918,7 +923,7 @@ function approvalCard(ap){
   card.append(el("strong","","Atlas veut utiliser « "+ap.label+" »"),el("pre","",JSON.stringify(ap.arguments||{},null,2).slice(0,3000)));
   const row=el("div","approval-actions");
   const send=(allow,always)=>async()=>{row.querySelectorAll("button").forEach(b=>b.disabled=true);try{await api("/api/chat/approve",{id:ap.id,allow,always})}catch(e){popError(e)}};
-  row.append(button("Refuser",send(false,false),"secondary"),button("Toujours autoriser cet outil",send(true,true),"secondary"),button("Autoriser une fois",send(true,false),"primary"));
+  row.append(button("Refuser",send(false,false),"secondary"),...(ap.once?[]:[button("Toujours autoriser cet outil",send(true,true),"secondary")]),button("Autoriser une fois",send(true,false),"primary"));
   card.append(row);return card;
 }
 function toolsBox(tools){
@@ -1024,6 +1029,22 @@ const INFOS={
   explorermaintenant:"« Partir » lance une exploration tout de suite. Sans sujet, Atlas prend le prochain objectif de ta page « Direction d'Atlas ». Tes mots-clés partent vers un moteur de recherche, comme quand tu cherches toi-même. Si tu écris dans le chat, l'explorateur s'interrompt pour te laisser la place, puis reprend.",
   explorerauto:"Atlas doit être ouvert pour explorer. « Il me demande mon accord » : il prépare ses recherches et attend ton feu vert dans le journal. « Il part seul » : il respecte quand même tes horaires, tes sites et ta limite de pages.",
   explorerzone:"Un site interdit ne sera jamais ouvert, même si une autre page y renvoie. Atlas respecte aussi les sites qui refusent les robots ou les IA, et n'ouvre jamais les appareils de ton réseau.",
+  agent:"Tu décris un résultat, pas une question. Atlas prépare un plan, utilise un outil à la fois, note tout ce qu'il fait et vérifie avant de dire que c'est fini. Tu peux continuer à discuter : le chat passe avant. Il travaille avec l'IA de ce PC, donc commence par un but court et précis.",
+  agentdroits:"Seules les actions cochées sont possibles : ce n'est pas l'IA qui décide, c'est Atlas qui bloque le reste. Il demande toujours ton accord avant d'envoyer, d'acheter ou de publier. Chaque fichier modifié ou supprimé est d'abord copié : « Annuler les changements » remet tout en place.",
+  agentmethodes:"Quand tu dis qu'un résultat est bon, Atlas garde la suite d'actions qui y a mené et s'en inspire pour un travail proche. Quand tu dis « à revoir », il garde ta remarque pour éviter la même erreur. Sans ton avis, il n'apprend rien.",
+  taches:"À l'heure choisie, Atlas lance le travail et te prévient. Il doit être ouvert et le PC allumé. Pendant une tâche programmée, une action sensible attend quand même ton accord.",
+  tachesidees:"Tu as confié à peu près le même travail au moins trois jours différents. Atlas te propose de le programmer. Il ne le fait jamais sans toi.",
+  tachesdroits:"Ces permissions restent celles que tu choisis ici : Atlas ne peut pas les changer. N'ouvre que ce dont la tâche a besoin.",
+  acces:"Chaque accès se donne ici, se coupe ici, et reste sur ce PC. Pour chaque travail, tu coches en plus ce qu'Atlas a le droit d'utiliser.",
+  google:"Google ne laisse pas une application comme Atlas lire ta boîte sans une clé à toi. Tu la crées une seule fois, en dix minutes environ. Atlas la garde chiffrée sur ce PC. Il peut lire et, si tu le permets, écrire un mail, un rendez-vous ou un fichier. Il te montre et te demande avant chaque envoi. Il n'apprend rien de tes mails.",
+  navigateur:"Atlas ouvre une page, la lit, remplit un champ ou clique. Il refuse tout site absent de la liste, tes appareils et les adresses privées. Avant un bouton qui envoie, achète, publie ou supprime, il te demande. Il ne remplit jamais un mot de passe ni une carte bancaire.",
+  controlepc:"Atlas lit le texte et les boutons d'une fenêtre, comme un lecteur d'écran. Les réglages de Windows, les mots de passe, les terminaux et les navigateurs sont interdits d'office. Tu le vois agir, et bouger la souris suffit à l'arrêter.",
+  reflexes:"Pour trois petites questions, Atlas crée un réseau de neurones de poche avec tes corrections. Il l'essaie en silence à côté de sa méthode habituelle, sur des cas qu'il n'a jamais vus. S'il fait nettement mieux, il te le propose. S'il baisse ensuite, il est retiré tout seul. Ces réseaux conseillent Atlas, ils ne remplacent pas ton IA.",
+  telephone:"Ton PC reste fermé à Internet. Tailscale crée un lien chiffré entre tes seuls appareils. En plus, chaque téléphone doit être relié une fois avec un code valable 5 minutes. Le PC doit être allumé et Atlas ouvert.",
+  telephones:"Un téléphone peut discuter, répondre à une demande, lancer une tâche déjà prête et tout arrêter. Il ne peut ni changer un réglage, ni donner une permission. Retire un téléphone perdu : il perd l'accès tout de suite.",
+  partage:"La page contient les questions et les réponses, sans tes fichiers joints ni la réflexion de l'IA. Atlas cache ce qu'il reconnaît, mais il peut en oublier : relis l'aperçu avant d'envoyer.",
+  connecteurdistant:"Un connecteur en ligne tourne chez son éditeur, pas sur ton PC. Colle son adresse, puis « Se connecter » : la page du service s'ouvre dans ton navigateur. Ce qu'Atlas envoie à ses outils part chez cet éditeur.",
+  packs:"Un pack ajoute plusieurs choses d'un coup. Les plugins de Claude Code ont la même forme. Rien ne se lance à l'installation : les skills et les connecteurs arrivent éteints, sans leurs scripts, et tu actives ce que tu veux. Ton propre pack ne contient jamais tes clés.",
   explorerjournal:"Chaque exploration y est notée : recherches, pages ouvertes ou refusées, et ce qu'Atlas en a retenu. Une page peut se tromper ou contenir un piège : vérifie les informations importantes. Effacer le journal ne supprime pas les notes, qui restent dans « Mémoire locale ».",
 };
 function toggleInfo(b,text,host){
@@ -3006,9 +3027,9 @@ function renderProjects(){
 function renderProjectPicker(cur){
   const sel=$("chat-project");const val=cur&&cur.project?String(cur.project):"";
   state.projects=state.projects||[];sel.replaceChildren(new Option("Aucun projet",""),...state.projects.map(p=>new Option(p.name,String(p.id))));
-  sel.value=val;sel.disabled=state.busy||!state.chat;
+  sel.value=val;sel.disabled=state.busy||!(state.chat>0);
   const p=state.projects.find(x=>String(x.id)===val);
-  $("subtitle").textContent=p?"Projet : "+p.name+(p.description?" — "+p.description:""):"Ton assistant personnel, sur ton ordinateur.";
+  $("subtitle").textContent=state.chat<0?"Rien n'est écrit sur le disque ni appris. Elle disparaît à la fermeture d'Atlas.":p?"Projet : "+p.name+(p.description?" — "+p.description:""):"Ton assistant personnel, sur ton ordinateur.";
   document.querySelectorAll(".project-entry").forEach((b,i)=>b.classList.toggle("active",state.projects[i]&&String(state.projects[i].id)===val));
 }
 $("chat-project").addEventListener("change",async()=>{if(!state.chat)return;try{await api("/api/projects/chat/move",{chat:state.chat,project:$("chat-project").value||null});await loadChats();await loadProjects();if(currentProject())applyProjectSettings(currentProject())}catch(e){popError(e)}});
@@ -3176,11 +3197,11 @@ loadProjects().catch(()=>{});
       const left=data.steps.filter(s=>s.skipped);
       return [text(left.length?"Tu as fait le tour. Étapes passées : "+left.map(s=>"« "+TITLES[s.id]+" »").join(", ")+". Tu peux y revenir quand tu veux."
           :"Ton IA est installée, elle a un objectif, une note de départ et une première séance derrière elle."),
-        text("Pour la suite, trois habitudes suffisent :"),
-        list(["Parle-lui dans le chat, comme à une personne. Glisse-lui un document, ou demande-lui d'en créer un : PDF, Word, Excel ou archive ZIP.","Lance une séance du Professeur de temps en temps, ou coche les séances régulières dans ses réglages.","Repasse un examen après un entraînement pour voir ses progrès."]),
+        text("Pour la suite, quatre habitudes suffisent :"),
+        list(["Parle-lui dans le chat, comme à une personne. Glisse-lui un document, ou demande-lui d'en créer un : PDF, Word, Excel ou archive ZIP.","Confie-lui un travail : un but, un dossier, et il agit étape par étape. Dis-lui ensuite si le résultat est bon, c'est ainsi qu'il apprend.","Lance une séance du Professeur de temps en temps, ou coche les séances régulières dans ses réglages.","Repasse un examen après un entraînement pour voir ses progrès."]),
         text("Tu préfères écouter ? « Lire », sous une réponse, la lit à voix haute. « Belles voix » installe une voix plus naturelle."),
         text("Tu aimes l'électronique ? L'« Atelier PCB » transforme une phrase en schéma, en simulation et en carte prête à commander."),
-        row(button("Aller au chat",()=>{$("guide-dialog").close();$("prompt").focus()},"primary"),open("Mode Professeur","teacher-open"),open("Atelier PCB","pcb-open"),open("Belles voix","speech-open"))];
+        row(button("Aller au chat",()=>{$("guide-dialog").close();$("prompt").focus()},"primary"),open("Confier un travail","agent-open"),open("Mode Professeur","teacher-open"),open("Atelier PCB","pcb-open"),open("Belles voix","speech-open"))];
     },
   };
   function row(...items){const r=el("div","button-row");r.append(...items);return r}
@@ -3429,7 +3450,7 @@ function moreOptions(open){$("rare-options").classList.toggle("open",open);$("mo
   $("chat-open").onclick=()=>{document.querySelectorAll("dialog[open]").forEach(d=>d.close());$("prompt").focus()};
   // Une pastille cachée dans un groupe fermé reste signalée par un point.
   const dots=()=>document.querySelectorAll(".nav-group-item").forEach(g=>{
-    const waiting=["guide-count","teacher-count","diag-count"].some(id=>{const n=$(id);return n&&g.contains(n)&&!n.classList.contains("hidden")&&n.textContent&&n.textContent!=="0"});
+    const waiting=["guide-count","teacher-count","diag-count","agent-count","reflex-count"].some(id=>{const n=$(id);return n&&g.contains(n)&&!n.classList.contains("hidden")&&n.textContent&&n.textContent!=="0"});
     g.querySelector(".nav-dot").classList.toggle("hidden",!waiting||g.open);
   });
   new MutationObserver(dots).observe(document.querySelector(".nav-group"),{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["open"]});dots();

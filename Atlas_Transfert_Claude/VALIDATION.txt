@@ -577,3 +577,13 @@ v0.28.0-exp (catalogue ouvert et mises à jour des IA), 23/12/2026 :
   puis mise à jour après une différence simulée.
 - NON vérifié : les réponses des autres IA de la sélection (seules leur existence et leur taille le sont), les vitesses, le PC Windows de l'auteur et
   sa carte AMD.
+
+v0.36.0-exp (agent, tâches, réflexes, accès, téléphone), 25/12/2026 :
+- Windows de GitHub (outils/agent_windows.py et tests) : coffre chiffré par Windows, notification, menu Démarrer, Edge conduit par l'agent, Bloc-notes lu et écrit.
+- tests/test_agent.py : vrais fichiers, avec une IA simulée. Travail complet puis annulation, fichier retouché par la personne gardé, accords, droits, sortie du
+  dossier refusée, reprise après coupure, arrêt immédiat, PDF et archives, archive piégée.
+- tests/test_taches.py (horloge réglable), tests/test_reflexes.py (vrais petits réseaux sur des exemples fabriqués), tests/test_navigateur.py (vrai Chromium, petit
+  site local), tests/test_pc.py (fausses fenêtres sous Linux), tests/test_plus.py (serveur, Google et connecteurs simulés, téléphone, partage, packs).
+- Page ouverte dans Chromium, taille PC et 390 px, clair et sombre. Page du téléphone : liaison par code, question et travaux, avec un téléphone émulé et un Tailscale simulé.
+- NON vérifié : un vrai compte Google, un vrai Tailscale, un vrai téléphone, un vrai connecteur en ligne, le choix d'un dossier dans la fenêtre de Windows, et la qualité
+  des travaux avec une vraie IA locale. Le gain des réflexes ne se mesurera qu'à l'usage.
