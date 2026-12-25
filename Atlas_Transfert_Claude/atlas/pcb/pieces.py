@@ -11,7 +11,7 @@ DIP = "Package_DIP:DIP-{}_W7.62mm"
 TO220 = "Package_TO_SOT_THT:TO-220-3_Vertical"
 TO92 = "Package_TO_SOT_THT:TO-92_Inline"
 AX = "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
-AB = {"1": "A", "2": "B"}
+AB = {"1": "1", "2": "2"}                                             # deux bornes sans sens : 1 et 2, comme dans les exemples
 LM = {"1": "OUT1", "2": "IN1-", "3": "IN1+", "5": "IN2+", "6": "IN2-", "7": "OUT2", "4": "GND", "8": "VCC"}
 
 # type: (nom affiché, symbole KiCad, empreinte, lettre, valeur par défaut, {numéro: nom clair}, modèle de simulation)
@@ -115,7 +115,7 @@ def find_pins(piece, wanted):
         return part
     same = {"VSS": "GND", "MASSE": "GND", "+5V": "5V", "ANODE": "A", "CATHODE": "K", "GATE": "G", "GRILLE": "G", "DRAIN": "D", "SOURCE": "S", "COLLECTEUR": "C", "BASE": "B",
             "EMETTEUR": "E", "ÉMETTEUR": "E", "RESET": "RST", "RST": "RESET", "VOUT": "OUT", "VIN": "IN", "3.3V": "3V3", "THR": "THRES", "THRESHOLD": "THRES", "TRIGGER": "TRIG",
-            "DISCHARGE": "DISCH", "DIS": "DISCH", "CTRL": "CONT", "CV": "CONT", "VCC": "VDD", "VDD": "VCC", "3V3": "VDD"}.get(text)
+            "DISCHARGE": "DISCH", "DIS": "DISCH", "CTRL": "CONT", "CV": "CONT", "VCC": "VDD", "VDD": "VCC", "3V3": "VDD", "A": "1", "B": "2"}.get(text)
     if same:
         found = [p["num"] for p in piece["pins"] if norm(p["name"]) == same]
         if found:

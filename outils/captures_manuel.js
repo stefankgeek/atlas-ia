@@ -11,6 +11,7 @@ dialog[open]{position:absolute!important;margin:20px auto!important;max-height:n
   // Écrans qui n'existent qu'avec un projet ouvert ou un aperçu affiché.
   const PREPARE={"projet-fichiers":()=>openProject(state.projects?.[0]?.id||1),"projet-memoire":()=>openProject(state.projects?.[0]?.id||1),
     "apercu-artefact":()=>openArtifact({kind:"html",title:"Ma page",content:"<h1>Bonjour</h1><p>Ma première page créée avec Atlas.</p>"})};
+  for(const id of ["pcb-corriger","pcb-simulation","pcb-gerber"])PREPARE[id]=async()=>{await pcb.launch();await pcb.enter((await api("/api/pcb")).projets[0].id)};
   // Fichiers d'exemple, joints comme si on les avait glissés.
   PREPARE["joindre-fichier"]=async()=>{
     const c=document.createElement("canvas");c.width=800;c.height=600;const g=c.getContext("2d");

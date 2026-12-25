@@ -118,7 +118,7 @@ et le plus souvent une capture. Les captures montrent des données d'exemple, pa
 
 | Entrée du menu | Ce que tu y trouves |
 |---|---|
-| [**Assistant**](#assistant) | [Le chat](#le-chat) · [Projets](#projets) · [Studio autonome](#studio-autonome) · [Explorateur web et apprentissage web](#explorateur-web-et-apprentissage-web) · [Skills et agents](#skills-et-agents) · [Connecteurs](#connecteurs) · [Direction d'Atlas](#direction-datlas) |
+| [**Assistant**](#assistant) | [Le chat](#le-chat) · [Projets](#projets) · [Studio autonome](#studio-autonome) · [Atelier PCB](#atelier-pcb) · [Explorateur web et apprentissage web](#explorateur-web-et-apprentissage-web) · [Skills et agents](#skills-et-agents) · [Connecteurs](#connecteurs) · [Direction d'Atlas](#direction-datlas) |
 | [**Mes IA et Catalogue IA**](#mes-ia-et-catalogue-ia) | [Modèles et moteur local](#modèles-et-moteur-local) · [IA en ligne](#ia-en-ligne) |
 | [**Apprentissage**](#apprentissage) | [Mémoire personnelle et mémoire locale](#mémoire-personnelle-et-mémoire-locale) · [Mode Professeur et Examen](#mode-professeur-et-examen) · [Atlas-MoE & évolution : entraîner ton modèle](#atlas-moe--évolution--entraîner-ton-modèle) |
 | [**Appareils connectés**](#appareils-connectés) | [Disques & NAS](#disques--nas) · [Plusieurs machines](#plusieurs-machines) |
@@ -190,6 +190,23 @@ Tu décris un programme. Atlas écrit les tests, puis le code, l'exécute et cor
 **18 langages exécutés** : Python, JavaScript, TypeScript, C, C++, Rust, Go, Java, Ruby, PHP, Haskell, Dart, Swift, Bash, Perl, Julia, Elixir et R.
 
 ![Le Studio autonome](docs/captures/studio.webp)
+
+#### Atelier PCB
+
+Tu décris un circuit. Ton IA locale choisit les composants et les relie, puis [KiCad](https://www.kicad.org) dessine le schéma, simule, trace les pistes et contrôle la carte.
+Tout se passe sur ton PC. Atlas ne commande rien.
+
+| Fonction | Ce qu'elle fait |
+|---|---|
+| [Créer une carte](docs/MANUEL.md#atelier-pcb) | Depuis une phrase, ou l'un des 8 circuits modèles déjà vérifiés. Le chat propose aussi l'atelier quand tu demandes un PCB. |
+| [Installer KiCad](docs/MANUEL.md#installer-kicad) | En un clic : 1 Go à télécharger, 10 Go sur le disque. |
+| [Partir d'une image](docs/MANUEL.md#pcb-image) | Une IA qui voit recopie un schéma. C'est un brouillon : tu dois le comparer avant de fabriquer. |
+| [Corriger](docs/MANUEL.md#pcb-corriger) | Change un composant ou un fil toi-même, ou demande-le à l'IA. Atlas refait ses vérifications. |
+| [Simuler](docs/MANUEL.md#pcb-simulation) | Tensions, courants et composants en surcharge, avec des courbes. |
+| [Fichiers Gerber](docs/MANUEL.md#pcb-gerber) | Le ZIP pour le fabricant, le schéma en PDF, la liste des composants et le projet KiCad. Aucun Gerber tant que KiCad trouve une erreur. |
+| [230 V et lithium](docs/MANUEL.md#pcb-danger) | Un avertissement, puis ton accord, avant de donner les fichiers. |
+
+![L'Atelier PCB](docs/captures/atelier-pcb.webp)
 
 #### Explorateur web et apprentissage web
 
@@ -538,7 +555,7 @@ Le [fichier `.env`](docs/MANUEL.md#jeton-github) garde tes clés et quelques ré
 | | Fonctions |
 |---|---|
 | **Utilisables** | Chat, fichiers, projets, mémoire, catalogue et mises à jour des IA, second moteur, choix de l'IA selon la demande, travail à plusieurs, rangement des IA, protection du PC |
-| **Expérimentales** | Laboratoire neuronal, entraînement, intelligence évolutive (ACEE, DNGE, ANRE), modèle réparti, rig, Android |
+| **Expérimentales** | Atelier PCB, Laboratoire neuronal, entraînement, intelligence évolutive (ACEE, DNGE, ANRE), modèle réparti, rig, Android |
 | **Limites connues** | Pas d'entraînement rapide sur une carte AMD sous Windows, processeur sans température lisible sous Windows, une seule IA du second moteur à la fois, Heretic et Unsloth étudiés mais pas intégrés |
 
 ### Ce qui a été essayé pour de vrai
@@ -554,6 +571,7 @@ Le [fichier `.env`](docs/MANUEL.md#jeton-github) garde tes clés et quelques ré
 | Rangement des IA | Déplacement de deux vraies IA vers un autre disque sous Linux ; pas sous Windows ni vers un vrai NAS |
 | Protection du PC | Coupure testée avec des mesures simulées ; température d'une vraie carte AMD sous Windows non vérifiée |
 | Laboratoire neuronal | Mélange, allégement et retrait de couches exécutés sur de vraies IA de 0,6 milliard de paramètres sous Linux, sur processeur ; pas sur une grande IA ni sous Windows |
+| Atelier PCB | KiCad installé par Atlas sur un Windows neuf, puis 8 circuits modèles fabriqués et simulés sans erreur, sous Windows et sous Linux ; aucune carte n'a été commandée ni montée |
 | Second moteur (llama.cpp) | Qwen4 35B installée et essayée pour de vrai sous Linux, sur processeur ; pas sur un PC Windows avec carte AMD |
 | Catalogue et mises à jour des IA | Essayés avec les vrais serveurs d'Ollama et de Hugging Face sous Linux ; pas sur un PC Windows avec carte AMD |
 | Installation d'une IA | Coupure, reprise, annulation et essai exécutés avec un vrai moteur sous Linux ; pas sur un PC Windows avec carte AMD |
@@ -606,6 +624,7 @@ atlas-ia/
 │   │   ├── evolution.py      entraînement et versions du modèle
 │   │   ├── evolutive/        ACEE, DNGE, ANRE et Guardian
 │   │   ├── neurolab.py       Laboratoire neuronal
+│   │   ├── pcb/              Atelier PCB
 │   │   ├── labo/             Labo sécurité
 │   │   ├── manuel/           fiches du manuel intégré
 │   │   ├── updater.py        mises à jour

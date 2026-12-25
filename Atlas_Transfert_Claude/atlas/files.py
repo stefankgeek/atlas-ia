@@ -367,10 +367,10 @@ _OCR = None
 
 def image_for_model(raw, side=1568):
     """Image réduite (côté max `side`) et réencodée en base64 pour les modèles qui voient."""
-    from PIL import Image
+    from PIL import Image, ImageOps
     img = Image.open(io.BytesIO(raw))
     img.seek(0)
-    img = img.convert("RGB")
+    img = ImageOps.exif_transpose(img).convert("RGB")      # photo de téléphone : dans le bon sens
     img.thumbnail((side, side))
     buf = io.BytesIO(); img.save(buf, "JPEG", quality=88)
     return base64.b64encode(buf.getvalue()).decode()

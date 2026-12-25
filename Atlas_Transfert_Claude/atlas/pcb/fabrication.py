@@ -48,6 +48,17 @@ def read_nets(path):
             for net in sexpr.children(sexpr.child(data, "nets") or [], "net") for n in sexpr.children(net, "node")}
 
 
+def crop(svg, margin=4):
+    """Recadre le schéma sur son dessin : à l'écran, une feuille A4 presque vide serait illisible."""
+    points = [(float(x), float(y)) for path in re.findall(r'<path[^>]*\sd="([^"]*)"', svg)
+              for x, y in re.findall(r"(-?\d+\.?\d*)[ ,]\s*(-?\d+\.?\d*)", re.sub(r"A\s*[\d.]+[ ,]+[\d.]+[ ,]+[\d.-]+[ ,]+[01][ ,]+[01]", "", path))]      # sans les rayons des arcs
+    if not points:
+        return svg
+    left, top = min(x for x, _ in points) - margin, min(y for _, y in points) - margin
+    width, height = max(x for x, _ in points) + margin - left, max(y for _, y in points) + margin - top
+    return re.sub(r'width="[^"]*" height="[^"]*" viewBox="[^"]*"', f'width="{width:.2f}mm" height="{height:.2f}mm" viewBox="{left:.2f} {top:.2f} {width:.2f} {height:.2f}"', svg, count=1)
+
+
 class Builder:
     def __init__(self, kicad, router, run, say):
         self.kicad, self.router, self.run, self.say = kicad, router, run, say
@@ -76,8 +87,9 @@ class Builder:
             raise ValueError("Le schéma relu par KiCad ne correspond pas à la description : Atlas s'arrête là. Signale ce problème avec le nom du circuit.")
         pdf = folder / (name + "-schema.pdf")
         self.export(pdf, "sch", "export", "pdf", "-o", pdf, sheet)
-        self.export(folder / (name + ".svg"), "sch", "export", "svg", "-o", folder, sheet)
-        (folder / (name + ".svg")).replace(folder / "schema.svg")
+        self.export(folder / (name + ".svg"), "sch", "export", "svg", "--exclude-drawing-sheet", "--no-background-color", "-o", folder, sheet)
+        (folder / "schema.svg").write_text(crop((folder / (name + ".svg")).read_text(encoding="utf-8")), encoding="utf-8")
+        (folder / (name + ".svg")).unlink()
         out = io.StringIO()
         table = csv.writer(out, delimiter=";", lineterminator="\r\n")
         table.writerow(["Nombre", "Composant", "Valeur", "Repères", "Empreinte KiCad"])

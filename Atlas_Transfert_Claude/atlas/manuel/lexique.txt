@@ -6,6 +6,7 @@ API | Porte d'entrée qui permet à deux programmes de se parler. | cle-hebergeu
 Artefact | Page, dessin ou schéma créé par Atlas et affiché à côté du chat. | apercu-artefact
 Bac à sable | Espace isolé où un programme peut tourner sans toucher au reste du PC. | docker
 Benchmark | Mesure de vitesse faite dans des conditions identiques. | mesurer-vitesse
+Broche | Point de connexion d'un composant. R1.2 est la broche 2 du composant R1. | pcb-corriger
 Certificat | Carte d'identité numérique d'une machine ou d'un site. | inscrire-machine
 Checkpoint | Fichiers complets d'un modèle, utilisés pour l'entraîner ou le répartir. | poids-prepares
 Clé API | Code secret qui relie une demande à ton compte chez un hébergeur. | cle-hebergeur
@@ -24,6 +25,7 @@ Empreinte (SHA-256) | Longue suite de caractères qui identifie un fichier ou un
 Entraînement | Modification du modèle à partir d'exemples, pour qu'il retienne quelque chose. | entrainer-memoire
 Fichier .env | Fichier texte qui garde tes clés et des réglages, sur ton PC. | jeton-github
 Fusion (mélange de modèles) | Calcul d'une IA à partir des neurones de deux IA de la même famille. | melanger-ia
+Gerber | Fichiers que lit un fabricant pour produire un circuit imprimé : une couche par fichier. | pcb-gerber
 GGUF | Format de fichier compact pour les modèles qui tournent sur un PC ou un téléphone. | fichiers-origine
 Gio | Unité de mémoire proche du Go : 1 Gio vaut environ 1,07 Go. | cluster-ressources
 GPU (carte graphique) | Puce spécialisée qui calcule très vite. Elle accélère beaucoup l'IA. | carte-graphique
@@ -32,6 +34,7 @@ Hébergeur | Organisation qui prête ses ordinateurs pour faire tourner une IA e
 Hugging Face | Site où les éditeurs publient leurs IA. Atlas y cherche et y télécharge des modèles gratuits. | chercher-ia
 Inférence | Le moment où un modèle calcule sa réponse. | mesurer-vitesse
 Jeton GitHub | Code qui donne accès à un dépôt GitHub privé. Atlas n'en a plus besoin pour ses mises à jour. | jeton-github
+KiCad | Logiciel libre et gratuit pour dessiner des schémas et des cartes électroniques. | installer-kicad
 Leçon | Question et réponse gardées pour aider ton IA plus tard. | lecons
 llama.cpp | Programme libre qui fait tourner une IA à partir d'un fichier GGUF. C'est le second moteur d'Atlas. | second-moteur
 LLM (modèle de langage) | Programme entraîné à écrire du texte. C'est ce qu'on appelle souvent « une IA ». | modele-chat
@@ -45,6 +48,8 @@ OCR | Lecture du texte contenu dans une image. | images-vision
 Ollama | Programme qui fait tourner les modèles sur ton PC. | moteur-ollama
 Paramètres | Nombres réglés pendant l'entraînement d'un modèle. « 4B » veut dire 4 milliards. | catalogue
 Pare-feu | Protection qui bloque les connexions non prévues. | ports-reseau
+PCB (circuit imprimé) | Plaque qui porte les composants électroniques et les relie par des pistes de cuivre. | atelier-pcb
+Piste | Trait de cuivre qui remplace un fil sur une carte. Plus le courant est fort, plus elle doit être large. | pcb-gerber
 Poids | Autre nom des paramètres d'un modèle. | poids-prepares
 Port | Numéro de porte d'un programme sur un PC. L'adresse IP est la rue, le port est la porte. | ports-reseau
 Prompt | Le texte de ta demande à l'IA. | poser-question
@@ -56,6 +61,8 @@ Rig | PC équipé de plusieurs cartes graphiques. | rig-reseau
 ROCm | Outil d'AMD pour faire calculer certaines de ses cartes. | moteur-amd
 Routeur Atlas | Choisit une IA en ligne à ta place et en change en cas de panne. À ne pas confondre avec ta box Internet. | routeur
 Régression | Une nouvelle version moins bonne que l'ancienne. | adopter-variante
+Schéma électronique | Dessin qui montre les composants et ce qui les relie, sans leur place réelle. | atelier-pcb
+Simulation | Calcul de ce que ferait un circuit, sans le fabriquer. | pcb-simulation
 Skill (compétence) | Fiche de méthode que l'IA suit pour mieux réussir une tâche. | skills-activer
 Synthèse vocale (TTS) | Programme qui transforme un texte écrit en voix. Kokoro et Qwen3-TTS en sont deux. | belles-voix
 Termux | Application Android qui permet de lancer des programmes comme Atlas. | android

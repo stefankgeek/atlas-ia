@@ -5,6 +5,7 @@
 - Pas de fichier Gerber tant que KiCad trouve une erreur, ni sans accord écrit si le circuit parle de 230 V ou de lithium.
 - Rien ne part sur Internet. Seuls KiCad et le traceur de pistes sont téléchargés, une fois.
 """
+import base64
 import hashlib
 import json
 import os
@@ -30,6 +31,7 @@ from .pieces import PIECES
 FOLDER, FILE, MAX_PROJECTS = "pcb", "circuit.json", 200
 PICTURES = {"schema.svg": "image/svg+xml", "pistes-dessus.svg": "image/svg+xml", "pistes-dessous.svg": "image/svg+xml", "carte-3d.png": "image/png", "carte-dessus.png": "image/png",
             "carte-dessous.png": "image/png"}
+PHOTO = "photo.jpg"
 KICAD_GB = 10                                    # place annoncée par KiCad
 
 
@@ -149,6 +151,8 @@ class Workshop:
         return (self.folder(ident) / "fabrication" / name).read_bytes()
 
     def picture(self, ident, name):
+        if name == PHOTO and (self.folder(ident) / PHOTO).is_file():
+            return (self.folder(ident) / PHOTO).read_bytes(), "image/jpeg"
         path = self.folder(ident) / "fabrication" / name
         return (path.read_bytes(), PICTURES[name]) if name in PICTURES and path.is_file() else None
 
@@ -301,6 +305,7 @@ class Workshop:
         look = lambda system, user, predict: self.share.ask(self, system, user, predict, model=eyes, images=[picture])
         raw, left, lack = redaction.from_image(look, self._ask, text, self._say)
         p = self._new(raw, left, origine="photo", photo=True, relu=False, manque=lack)
+        (self.folder(p["id"]) / PHOTO).write_bytes(base64.b64decode(picture))          # à comparer avec le brouillon
         return "Brouillon lu sur ton image : compare chaque ligne avec l'original.", p["id"]
 
     def change(self, ident, text):

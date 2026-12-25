@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 183 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 67 mots.
+Les 190 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 74 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -18,6 +18,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 - **[Mémoire](#theme-06_memoire)** : [Comment Atlas apprend vraiment](#facons-apprendre), [Ajouter une connaissance](#ajouter-note), [Importer des documents](#importer-documents), [Retrouver, modifier ou supprimer une note](#filtrer-notes), [La mémoire personnelle](#souvenirs), [Ajouter un souvenir](#ajouter-souvenir), [Écrire mon propre style](#style-personnalise)
 - **[Skills et agents](#theme-07_skills)** : [Trouver et activer un skill ou un agent](#skills-activer), [Créer un skill ou un agent](#skill-creer), [Laisser Atlas créer ses skills](#evolution-skills), [Demander un skill à Atlas](#demander-skill), [Skills conseillés pour un projet](#proposer-skills-projet), [Le choix automatique des skills](#choix-automatique), [Importer des skills depuis GitHub](#skills-github)
 - **[Studio et projets](#theme-08_studio)** : [Créer un programme avec le Studio](#studio-projet), [Corriger un code existant](#studio-corriger), [Demander l'avis d'autres PC](#studio-options), [Autoriser des bibliothèques externes](#studio-bibliotheques), [Retrouver un projet du Studio](#studio-resultats), [Docker, le bac à sable](#docker), [Créer et régler un projet](#projet-reglages), [Ajouter des fichiers à un projet](#projet-fichiers), [La mémoire d'un projet](#projet-memoire), [Exporter, importer ou archiver un projet](#projet-exporter)
+- **[Atelier PCB](#theme-08b_pcb)** : [Créer une carte électronique](#atelier-pcb), [Installer KiCad](#installer-kicad), [Partir d'une photo ou d'un dessin de schéma](#pcb-image), [Corriger un circuit](#pcb-corriger), [Simuler un circuit](#pcb-simulation), [Obtenir les fichiers Gerber](#pcb-gerber), [Circuits en 230 V ou avec une batterie au lithium](#pcb-danger)
 - **[Explorateur et apprentissage web](#theme-09_web)** : [Lancer une exploration](#explorateur-lancer), [Explorer régulièrement](#explorateur-horaires), [Les sites permis et interdits](#explorateur-sites), [Limiter le nombre de pages](#explorateur-pages), [La veille automatique (Apprentissage web)](#veille), [Le rythme de la veille](#veille-rythme)
 - **[Professeur et examen](#theme-10_professeur)** : [Lancer une séance du Professeur](#professeur-seance), [Choisir la bonne réponse](#professeur-trancher), [Régler les séances](#professeur-regler), [Passer un examen](#examen-passer), [Régler l'examen](#examen-regler), [Ajouter mes propres questions](#ajouter-question-examen)
 - **[Modèle Atlas et entraînement](#theme-11_entrainement)** : [Installer le modèle Atlas](#modele-atlas), [Enseigner une correction](#enseigner-correction), [Entraîner avec ma mémoire](#entrainer-memoire), [Préparer les poids et les modules](#poids-prepares), [L'entraînement automatique](#evolution-auto), [Étapes, exemples et progrès minimal](#entrainement-limites), [Les versions du modèle](#versions-modele)
@@ -61,7 +62,7 @@ Le menu de gauche a sept entrées : Assistant, Mes IA, Catalogue IA, Apprentissa
 
 **Comment faire**
 
-- « Assistant » : discuter, Studio, Explorateur, Skills, Connecteurs, Belles voix et Direction.
+- « Assistant » : discuter, Studio, Atelier PCB, Explorateur, Skills, Connecteurs, Belles voix et Direction.
 - « Mes IA » : tes IA installées, « Qui fait quoi » et les IA en ligne. « Catalogue IA » : en installer une autre.
 - « Apprentissage » : mémoires, veille web, Professeur, Examen et Atlas-MoE.
 - « Appareils connectés » : disques, NAS, autres PC et Rig GPU.
@@ -2112,6 +2113,160 @@ Un projet entier tient dans un fichier .zip, que tu peux garder ou ouvrir sur un
 
 Voir aussi : [Sauvegarder mes données](#sauvegarder) · [Créer et régler un projet](#projet-reglages)
 
+<a name="theme-08b_pcb"></a>
+## Atelier PCB
+
+<a name="atelier-pcb"></a>
+### Créer une carte électronique
+
+L'Atelier PCB va de l'idée au fichier pour le fabricant : ton IA locale décrit le circuit, puis KiCad dessine le schéma, trace les pistes et contrôle la carte.
+
+**Pourquoi ?** Une IA qui discute sait seulement parler d'un circuit. Ici, chaque dessin sort d'un vrai logiciel d'électronique, qui refuse les erreurs qu'il connaît.
+
+**Comment faire**
+
+- Ouvre « Assistant », puis « Atelier PCB ».
+- Décris ton circuit et appuie sur « Préparer le circuit », ou choisis un circuit modèle et appuie sur « Ouvrir ce modèle ».
+- Relis les composants et les fils.
+- Appuie sur « Simuler », puis sur « Fabriquer la carte ».
+
+**Exemple** : Dans le chat, écris « crée-moi un PCB qui fait clignoter une LED ». Atlas propose un bouton qui ouvre l'atelier.
+
+**Conseil** : Reste simple. Une petite IA réussit mieux dix composants que cinquante. Les circuits modèles sont essayés avec KiCad avant chaque version d'Atlas : ce sont les plus sûrs.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/atelier-pcb.webp" alt="Capture : Créer une carte électronique" width="620">
+
+Voir aussi : [Installer KiCad](#installer-kicad) · [Partir d'une photo ou d'un dessin de schéma](#pcb-image) · [Corriger un circuit](#pcb-corriger) · [Simuler un circuit](#pcb-simulation) · [Obtenir les fichiers Gerber](#pcb-gerber)
+
+<a name="installer-kicad"></a>
+### Installer KiCad
+
+KiCad est un logiciel libre et gratuit pour dessiner des cartes. Atlas s'en sert pour le schéma, la carte, les contrôles et la simulation.
+
+**Pourquoi ?** Sans KiCad, tu peux préparer et corriger un circuit, mais ni le simuler ni le fabriquer.
+
+**Comment faire**
+
+- Appuie sur « Installer KiCad ».
+- Attends la fin du téléchargement, 1 Go.
+- Réponds « Oui » quand Windows demande l'autorisation.
+- Atlas télécharge ensuite le traceur de pistes, Freerouting, 123 Mo.
+
+**Exemple** : Si tu as déjà KiCad 9 ou une version plus récente, Atlas la trouve tout seul.
+
+**Conseil** : Garde 11 Go libres sur le disque de Windows. Pour retirer KiCad, passe par la désinstallation d'Atlas ou par les Paramètres de Windows.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/installer-kicad.webp" alt="Capture : Installer KiCad" width="620">
+
+Voir aussi : [Créer une carte électronique](#atelier-pcb) · [Désinstaller Atlas](#desinstaller)
+
+<a name="pcb-image"></a>
+### Partir d'une photo ou d'un dessin de schéma
+
+Une IA qui voit regarde ton image et en recopie les composants et les fils. Le résultat est un brouillon, jamais une copie sûre.
+
+**Pourquoi ?** C'est plus rapide que tout écrire, à condition de vérifier.
+
+**Comment faire**
+
+- Appuie sur « Partir d'une image » et choisis le fichier.
+- Appuie sur « Préparer le circuit ».
+- Compare chaque composant et chaque fil avec ton image, affichée à côté.
+- Corrige, puis coche « J'ai comparé chaque composant et chaque fil avec mon image ».
+
+**Exemple** : Un schéma simple, dessiné droit et bien éclairé, avec des repères lisibles : R1, C1, U1.
+
+**Conseil** : Tant que la case n'est pas cochée, Atlas ne fabrique pas la carte. La photo d'une carte déjà faite ne suffit pas : on n'y voit pas les pistes cachées.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/pcb-image.webp" alt="Capture : Partir d'une photo ou d'un dessin de schéma" width="620">
+
+Voir aussi : [Créer une carte électronique](#atelier-pcb) · [Corriger un circuit](#pcb-corriger) · [Faire lire une image à Atlas](#images-vision)
+
+<a name="pcb-corriger"></a>
+### Corriger un circuit
+
+Un circuit est une liste de composants et une liste de fils. Chaque fil relie des broches écrites « repère.broche » : R1.2 est la broche 2 de R1.
+
+**Pourquoi ?** C'est ici que tu vérifies le travail de l'IA, avant tout dessin.
+
+**Comment faire**
+
+- Ouvre un circuit dans « Mes circuits ».
+- Déplie « Composants » ou « Fils » et change une ligne.
+- Appuie sur « Enregistrer » : Atlas refait ses vérifications.
+- Tu peux aussi écrire un changement, puis appuyer sur « Demander ».
+
+**Exemple** : « Ajoute un interrupteur sur l'alimentation ». Si l'IA n'y arrive pas, ton circuit reste tel quel.
+
+**Conseil** : Écris le courant d'un fil s'il dépasse 0,5 A : Atlas élargit alors la piste. GND est le nom de la masse.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/pcb-corriger.webp" alt="Capture : Corriger un circuit" width="620">
+
+Voir aussi : [Créer une carte électronique](#atelier-pcb) · [Simuler un circuit](#pcb-simulation)
+
+<a name="pcb-simulation"></a>
+### Simuler un circuit
+
+La simulation applique l'alimentation et calcule les tensions et les courants, comme si tu branchais un oscilloscope.
+
+**Pourquoi ?** Une LED sans bonne résistance ou une résistance trop chaude se voit avant d'acheter quoi que ce soit.
+
+**Comment faire**
+
+- Appuie sur « Simuler ».
+- Passe la souris sur les courbes pour lire les valeurs.
+- Déplie « Tensions et courants » pour le détail.
+- Si le circuit a des boutons, coche ceux que tu tiens appuyés.
+
+**Exemple** : Sur le modèle « Clignotant à NE555 », la sortie change environ une fois par seconde.
+
+**Conseil** : Les microcontrôleurs, les capteurs et ce que tu branches sur les connecteurs ne sont pas simulés. Atlas écrit ce qu'il a laissé de côté. Un bon résultat encourage, mais ne remplace pas un essai réel.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/pcb-simulation.webp" alt="Capture : Simuler un circuit" width="620">
+
+Voir aussi : [Corriger un circuit](#pcb-corriger) · [Obtenir les fichiers Gerber](#pcb-gerber)
+
+<a name="pcb-gerber"></a>
+### Obtenir les fichiers Gerber
+
+« Fabriquer la carte » place les composants, trace les pistes, contrôle tout, puis prépare le ZIP Gerber que demande un fabricant.
+
+**Pourquoi ?** Les fichiers Gerber sont le langage commun des fabricants de cartes : une couche par fichier, et les trous à part.
+
+**Comment faire**
+
+- Appuie sur « Fabriquer la carte » et attends, de quelques secondes à quelques minutes.
+- Regarde le schéma, les pistes et la carte en 3D.
+- Appuie sur « Télécharger » à côté de « Gerber pour le fabricant ».
+- « Tout enregistrer dans Documents » garde aussi le projet KiCad.
+
+**Exemple** : Sur le site du fabricant, envoie le ZIP, garde 2 couches et 1,6 mm d'épaisseur, puis compare son aperçu avec celui d'Atlas.
+
+**Conseil** : S'il reste une erreur, Atlas l'affiche et ne donne pas de Gerber. Commande d'abord la plus petite quantité, et essaie une carte avant de compter dessus. Atlas ne commande rien et n'envoie rien.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/pcb-gerber.webp" alt="Capture : Obtenir les fichiers Gerber" width="620">
+
+Voir aussi : [Circuits en 230 V ou avec une batterie au lithium](#pcb-danger) · [Simuler un circuit](#pcb-simulation) · [Installer KiCad](#installer-kicad)
+
+<a name="pcb-danger"></a>
+### Circuits en 230 V ou avec une batterie au lithium
+
+Si ton circuit parle du secteur ou d'une batterie au lithium, Atlas affiche un avertissement et attend ton accord avant de donner les fichiers Gerber.
+
+**Pourquoi ?** Le 230 V peut tuer et une batterie au lithium peut prendre feu. KiCad et Atlas ne vérifient ni les distances d'isolement ni les normes.
+
+**Comment faire**
+
+- Lis l'avertissement en haut du circuit.
+- Remplace le secteur par un bloc d'alimentation du commerce, en basse tension.
+- Pour le lithium, prends une batterie protégée et un module de charge du commerce.
+
+**Exemple** : Pour une lampe pilotée, garde la carte en 5 V et commande un module relais du commerce, déjà isolé.
+
+**Conseil** : Appuyer sur « J'ai lu et compris le risque » débloque les fichiers, mais ne rend pas la carte sûre. Fais-la vérifier par une personne du métier.
+
+Voir aussi : [Obtenir les fichiers Gerber](#pcb-gerber) · [Créer une carte électronique](#atelier-pcb)
+
 <a name="theme-09_web"></a>
 ## Explorateur et apprentissage web
 
@@ -3401,12 +3556,13 @@ Atlas s'appuie sur des logiciels gratuits reconnus. « Tout installer » les té
 - Conseillé pour qu'Atlas apprenne : PyTorch (200 Mo à 3 Go selon la carte graphique).
 - Pour exécuter et tester du code : WSL 2 (environ 500 Mo), Docker Desktop (environ 600 Mo, plus 2 à 4 Go une fois lancé) et deux images Docker (environ 300 Mo).
 - Facultatifs : la dictée Whisper (environ 570 Mo) et la lecture du texte des images, RapidOCR (environ 150 Mo).
+- Seulement si tu t'en sers : KiCad (1 Go à télécharger, 10 Go sur le disque), depuis l'« Atelier PCB ».
 
 **Exemple** : Sur un PC neuf avec 32 Go de mémoire, comptez environ 16 Go pour tout : 1 Go pour Ollama, 9,3 Go pour l'IA, 3,3 Go pour l'IA de vision, 200 Mo pour PyTorch, puis Docker et ses images.
 
 **Conseil** : Tous ces logiciels sont gratuits. Aucun ne demande de compte ni de carte bancaire. Docker demande seulement d'accepter son contrat, qui est gratuit pour un usage personnel.
 
-Voir aussi : [Tout installer en une fois](#tout-installer) · [Python et ses modules](#logiciel-python) · [Ollama, le moteur des IA locales](#logiciel-ollama) · [Ton IA locale (le modèle)](#logiciel-modele) · [L'IA de vision, pour regarder les images](#logiciel-vision) · [PyTorch, le moteur d'entraînement](#logiciel-pytorch) · [WSL 2, le Linux intégré à Windows](#wsl) · [Docker Desktop : l'installation pas à pas](#docker-desktop) · [Les images Docker d'Atlas](#docker-images) · [Whisper, la dictée vocale](#logiciel-whisper) · [RapidOCR, la lecture du texte des images](#logiciel-ocr) · [Retirer un logiciel installé par Atlas](#desinstaller-logiciels)
+Voir aussi : [Tout installer en une fois](#tout-installer) · [Installer KiCad](#installer-kicad) · [Python et ses modules](#logiciel-python) · [Ollama, le moteur des IA locales](#logiciel-ollama) · [Ton IA locale (le modèle)](#logiciel-modele) · [L'IA de vision, pour regarder les images](#logiciel-vision) · [PyTorch, le moteur d'entraînement](#logiciel-pytorch) · [WSL 2, le Linux intégré à Windows](#wsl) · [Docker Desktop : l'installation pas à pas](#docker-desktop) · [Les images Docker d'Atlas](#docker-images) · [Whisper, la dictée vocale](#logiciel-whisper) · [RapidOCR, la lecture du texte des images](#logiciel-ocr) · [Retirer un logiciel installé par Atlas](#desinstaller-logiciels)
 
 <a name="logiciel-python"></a>
 ### Python et ses modules
@@ -3691,7 +3847,7 @@ Chaque logiciel se retire séparément, comme n'importe quel programme Windows. 
 
 **Comment faire**
 
-- Ollama, Docker Desktop et Python : Paramètres de Windows, « Applications », « Applications installées », puis « Désinstaller ».
+- Ollama, Docker Desktop, KiCad et Python : Paramètres de Windows, « Applications », « Applications installées », puis « Désinstaller ».
 - Une IA locale seule : « Catalogue IA », ou la commande « ollama rm » suivie de son nom.
 - WSL 2 : Paramètres, « Applications », « Fonctionnalités facultatives », « Plus de fonctionnalités Windows », puis décoche « Sous-système Windows pour Linux ».
 - PyTorch, Whisper et RapidOCR sont dans le dossier d'Atlas : ils partent avec lui.
@@ -3715,6 +3871,7 @@ Voir aussi : [Désinstaller Atlas](#desinstaller) · [La liste des logiciels ins
 | [Artefact](#apercu-artefact) | Page, dessin ou schéma créé par Atlas et affiché à côté du chat. |
 | [Bac à sable](#docker) | Espace isolé où un programme peut tourner sans toucher au reste du PC. |
 | [Benchmark](#mesurer-vitesse) | Mesure de vitesse faite dans des conditions identiques. |
+| [Broche](#pcb-corriger) | Point de connexion d'un composant. R1.2 est la broche 2 du composant R1. |
 | [Certificat](#inscrire-machine) | Carte d'identité numérique d'une machine ou d'un site. |
 | [Checkpoint](#poids-prepares) | Fichiers complets d'un modèle, utilisés pour l'entraîner ou le répartir. |
 | [Clé API](#cle-hebergeur) | Code secret qui relie une demande à ton compte chez un hébergeur. |
@@ -3733,6 +3890,7 @@ Voir aussi : [Désinstaller Atlas](#desinstaller) · [La liste des logiciels ins
 | [Entraînement](#entrainer-memoire) | Modification du modèle à partir d'exemples, pour qu'il retienne quelque chose. |
 | [Fichier .env](#jeton-github) | Fichier texte qui garde tes clés et des réglages, sur ton PC. |
 | [Fusion (mélange de modèles)](#melanger-ia) | Calcul d'une IA à partir des neurones de deux IA de la même famille. |
+| [Gerber](#pcb-gerber) | Fichiers que lit un fabricant pour produire un circuit imprimé : une couche par fichier. |
 | [GGUF](#fichiers-origine) | Format de fichier compact pour les modèles qui tournent sur un PC ou un téléphone. |
 | [Gio](#cluster-ressources) | Unité de mémoire proche du Go : 1 Gio vaut environ 1,07 Go. |
 | [GPU (carte graphique)](#carte-graphique) | Puce spécialisée qui calcule très vite. Elle accélère beaucoup l'IA. |
@@ -3741,6 +3899,7 @@ Voir aussi : [Désinstaller Atlas](#desinstaller) · [La liste des logiciels ins
 | [Hugging Face](#chercher-ia) | Site où les éditeurs publient leurs IA. Atlas y cherche et y télécharge des modèles gratuits. |
 | [Inférence](#mesurer-vitesse) | Le moment où un modèle calcule sa réponse. |
 | [Jeton GitHub](#jeton-github) | Code qui donne accès à un dépôt GitHub privé. Atlas n'en a plus besoin pour ses mises à jour. |
+| [KiCad](#installer-kicad) | Logiciel libre et gratuit pour dessiner des schémas et des cartes électroniques. |
 | [Leçon](#lecons) | Question et réponse gardées pour aider ton IA plus tard. |
 | [llama.cpp](#second-moteur) | Programme libre qui fait tourner une IA à partir d'un fichier GGUF. C'est le second moteur d'Atlas. |
 | [LLM (modèle de langage)](#modele-chat) | Programme entraîné à écrire du texte. C'est ce qu'on appelle souvent « une IA ». |
@@ -3754,6 +3913,8 @@ Voir aussi : [Désinstaller Atlas](#desinstaller) · [La liste des logiciels ins
 | [Ollama](#moteur-ollama) | Programme qui fait tourner les modèles sur ton PC. |
 | [Paramètres](#catalogue) | Nombres réglés pendant l'entraînement d'un modèle. « 4B » veut dire 4 milliards. |
 | [Pare-feu](#ports-reseau) | Protection qui bloque les connexions non prévues. |
+| [PCB (circuit imprimé)](#atelier-pcb) | Plaque qui porte les composants électroniques et les relie par des pistes de cuivre. |
+| [Piste](#pcb-gerber) | Trait de cuivre qui remplace un fil sur une carte. Plus le courant est fort, plus elle doit être large. |
 | [Poids](#poids-prepares) | Autre nom des paramètres d'un modèle. |
 | [Port](#ports-reseau) | Numéro de porte d'un programme sur un PC. L'adresse IP est la rue, le port est la porte. |
 | [Prompt](#poser-question) | Le texte de ta demande à l'IA. |
@@ -3765,6 +3926,8 @@ Voir aussi : [Désinstaller Atlas](#desinstaller) · [La liste des logiciels ins
 | [ROCm](#moteur-amd) | Outil d'AMD pour faire calculer certaines de ses cartes. |
 | [Routeur Atlas](#routeur) | Choisit une IA en ligne à ta place et en change en cas de panne. À ne pas confondre avec ta box Internet. |
 | [Régression](#adopter-variante) | Une nouvelle version moins bonne que l'ancienne. |
+| [Schéma électronique](#atelier-pcb) | Dessin qui montre les composants et ce qui les relie, sans leur place réelle. |
+| [Simulation](#pcb-simulation) | Calcul de ce que ferait un circuit, sans le fabriquer. |
 | [Skill (compétence)](#skills-activer) | Fiche de méthode que l'IA suit pour mieux réussir une tâche. |
 | [Synthèse vocale (TTS)](#belles-voix) | Programme qui transforme un texte écrit en voix. Kokoro et Qwen3-TTS en sont deux. |
 | [Termux](#android) | Application Android qui permet de lancer des programmes comme Atlas. |
