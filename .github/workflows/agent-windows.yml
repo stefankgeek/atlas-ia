@@ -22,7 +22,12 @@ permissions:
 
 jobs:
   agent:
-    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # windows-2022 traite les noms réservés (CON, nul.txt…) comme Windows 10 ; windows-latest comme Windows 11.
+        os: [windows-latest, windows-2022]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -30,12 +35,14 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install -r Atlas_Transfert_Claude/requirements.txt playwright uiautomation
+      - name: Noms réservés
+        run: python outils/diag_noms.py
       - name: Tests de l'agent
         working-directory: Atlas_Transfert_Claude
         env:
           PYTHONUTF8: "1"
           ATLAS_TEST_PC: "1"
-        run: python -m unittest -v tests.test_agent tests.test_navigateur tests.test_pc
+        run: python -m unittest -v tests.test_agent tests.test_documents tests.test_navigateur tests.test_pc
       - name: Coffre, notification et Edge
         if: always()
         env:
