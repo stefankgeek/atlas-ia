@@ -1,4 +1,4 @@
-"""v0.34.0 : tâches programmées, avec une horloge réglable."""
+"""v0.36.0 : tâches programmées, avec une horloge réglable."""
 import tempfile
 import unittest
 from datetime import datetime

@@ -7,7 +7,7 @@ async function api(path,body){
   if(body!==undefined){init.method="POST";init.headers["Content-Type"]="application/json";init.body=JSON.stringify(body)}
   const response=await fetch(path,init);
   const data=await response.json();
-  if(!response.ok)throw Error(data.error||"Requête impossible");
+  if(!response.ok)throw Object.assign(Error(data.error||"Requête impossible"),{password:!!data.password,nearest:data.nearest||""});
   return data;
 }
 function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n}
@@ -31,11 +31,18 @@ function codeExtension(language){
 }
 function b64ToBlob(b64){const bin=atob(b64);const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return new Blob([bytes])}
 function downloadBlob(name,blob){const link=el("a");link.href=URL.createObjectURL(blob);link.download=name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),1000)}
+async function createFile(name,content,save){
+  // Un format impossible à fabriquer (.doc, .rar sans WinRAR…) : Atlas propose le plus proche, au lieu d'un faux fichier.
+  const send=n=>api("/api/files/create",{name:n,content,save:!!save,project:currentProject()});
+  try{return await send(name)}catch(e){if(!e.nearest||!confirm(e.message+"\n\nCréer « "+e.nearest+" » à la place ?"))throw e.nearest?null:e;return send(e.nearest)}
+}
+function fileFailed(e){if(e)dialogError(e)}      // null : la personne a refusé le format proposé
+async function working(b,text,job){const before=b.textContent;b.disabled=true;b.lastChild.textContent=text;try{await job()}catch(e){fileFailed(e)}finally{b.disabled=false;if(b.textContent===text)b.lastChild.textContent=before}}
 function fileBlock(name,content){
-  // Bloc ```fichier:nom.ext``` écrit par le modèle : Atlas fabrique le vrai fichier (docx, xlsx, pptx, texte).
-  const wrap=el("div","code-block file-block");const bar=el("div","code-bar");bar.append(el("span","","📄 "+name));
-  const dl=button("Télécharger",async()=>{try{const r=await api("/api/files/create",{name,content,project:currentProject()});downloadBlob(r.name,b64ToBlob(r.data))}catch(e){dialogError(e)}});
-  const sv=button("Enregistrer dans Mes fichiers",async()=>{try{const r=await api("/api/files/create",{name,content,save:true,project:currentProject()});sv.textContent="Enregistré ✓";showNotice("Fichier enregistré : "+r.path+(r.previous?" (ancienne version gardée dans "+r.previous+")":""))}catch(e){dialogError(e)}});
+  // Bloc ```fichier:nom.ext``` écrit par le modèle : Atlas fabrique le vrai fichier (PDF, Word, Excel, archive…).
+  const wrap=el("div","code-block file-block");wrap.file={name,content};const bar=el("div","code-bar");bar.append(el("span","","📄 "+name));
+  const dl=button("Télécharger",()=>working(dl,"Création…",async()=>{const r=await createFile(name,content);downloadBlob(r.name,b64ToBlob(r.data))}));dl.title="Fabriquer le vrai fichier et le télécharger";
+  const sv=button("Enregistrer dans Mes fichiers",()=>working(sv,"Création…",async()=>{const r=await createFile(name,content,true);sv.textContent="Enregistré ✓";showNotice("Fichier enregistré : "+r.path+(r.previous?" (ancienne version gardée dans "+r.previous+")":""))}));
   const c=button("Copier",()=>copyText(content,c));
   bar.append(dl,sv,c);const kind=artifactKind("fichier:"+name);
   if(kind){const pv=iconButton("eye","Aperçu",()=>openArtifact({kind,content,title:name}));pv.title="Afficher dans le panneau d'aperçu";bar.prepend(pv)}
@@ -278,7 +285,9 @@ function renderText(parent,text){
     const fence=line.match(/^\s*(```+|~~~+)(.*)$/);
     if(fence){
       const h=fence[2].trim();const lang=/^(fichier|file):/i.test(h)?h:h.split(/\s/)[0];const code=[];i++;
-      while(i<lines.length&&!lines[i].trim().startsWith(fence[1]))code.push(lines[i++]);
+      // Un document peut contenir du code : « ```python » y ouvre un bloc intérieur, que le « ``` » suivant referme.
+      const whole=/^(fichier|file):/i.test(h);let inner=false;
+      while(i<lines.length){const t=lines[i].trim();if(t.startsWith(fence[1])){if(inner)inner=false;else if(whole&&/^[\w+#-]+$/.test(t.slice(fence[1].length)))inner=true;else break}code.push(lines[i++])}
       i++;parent.append(codeBlock(lang,code.join("\n")));continue;
     }
     const mOpen=line.trim().match(/^(\$\$|\\\[)(.*)$/);
@@ -379,10 +388,11 @@ function renderMessage(msg){
     if(meta.experts?.length)body.append(el("p","meta","Experts réseau : "+meta.experts.map(x=>x.name+" ("+(x.ok?x.model:"indisponible")+")").join(" · ")));
     if(meta.query)body.append(el("p","meta","Requête envoyée : "+meta.query));
     if(meta.skills?.length)body.append(el("p","meta","Skills et agent utilisés : "+meta.skills.map(x=>x.name).join(" · ")));
-    if(state.chat>0&&!meta.task_offer&&(meta.model||!meta.vision_offer))body.append(button("En faire un skill",async ev=>{try{await api("/api/skills/evolution/from_chat",{chat:state.chat});ev.target.textContent="Atlas rédige le skill… (voir Skills & agents)";ev.target.disabled=true}catch(e){popError(e)}},"quiet skill-from-chat"));
+    if(state.chat>0&&!meta.task_offer&&(meta.model||!(meta.vision_offer||meta.pcb_offer)))body.append(button("En faire un skill",async ev=>{try{await api("/api/skills/evolution/from_chat",{chat:state.chat});ev.target.textContent="Atlas rédige le skill… (voir Skills & agents)";ev.target.disabled=true}catch(e){popError(e)}},"quiet skill-from-chat"));
     if(meta.task_offer)body.append(iconButton("alarm-clock","Programmer",()=>openTasks(meta.task_offer),"primary task-offer"));
     if(meta.tools?.length){body.append(toolsBox(meta.tools));const shots=meta.tools.flatMap(t=>t.images||[]);if(shots.length){const box=el("div","file-tiles"+(shots.length===1?" single":""));box.append(...shots.map(f=>fileTile(f)));body.append(box)}}
     if(meta.vision_offer)body.append(visionCard(msg));
+    if(meta.pcb_offer)body.append(pcb.card(msg));
     if(meta.vision)body.append(el("p","meta","Image"+(meta.vision.images>1?"s":"")+" vue"+(meta.vision.images>1?"s":"")+" par le modèle "+meta.vision.model));
     if(meta.remembered)body.append(el("p","meta","Souvenir ajouté à ta mémoire personnelle : « "+meta.remembered+" »"));
     if(meta.memory?.length)body.append(el("p","meta","Mémoire utilisée : "+[...new Set(meta.memory.map(x=>x.title))].join(" · ")));
@@ -402,6 +412,18 @@ function renderMessage(msg){
     });
     const seen=(meta.image||meta.vision)&&!(meta.vision_offer&&!meta.model);
     actions.append(c,seen?rememberImage(msg,body):memo);
+    if(msg.content.trim()){
+      const pdf=iconButton("download","Exporter en PDF",()=>working(pdf,"Création du PDF…",async()=>{
+        const r=await api("/api/files/create",{name:exportName(msg)+".pdf",content:msg.content,project:currentProject()});downloadBlob(r.name,b64ToBlob(r.data))}));
+      pdf.title="Télécharger cette réponse en PDF : titres, listes, tableaux et code sont mis en page";actions.append(pdf);
+    }
+    const made=[...body.querySelectorAll(".file-block")].map(n=>n.file).filter(Boolean);
+    if(made.length>1){
+      const zip=iconButton("download","Tout télécharger en ZIP",()=>working(zip,"Création du ZIP…",async()=>{
+        const r=await api("/api/files/archive",{name:exportName(msg)+".zip",files:made,project:currentProject()});downloadBlob(r.name,b64ToBlob(r.data));
+        if(r.refused.length)showNotice("Non mis dans le ZIP : "+r.refused.join(" | "))}));
+      zip.title="Les "+made.length+" fichiers de cette réponse dans une seule archive";actions.append(zip);
+    }
     {const sp=iconButton("volume-2","Lire",()=>speak(msg.content,sp),"speak-btn");sp.title="Lire la réponse à voix haute, sur ce PC. La voix se choisit dans « Belles voix »";actions.prepend(sp)}
     const idx=state.messages.indexOf(msg);
     if(idx===state.messages.length-1&&idx>0&&state.messages[idx-1].role==="user"&&state.messages[idx-1].id&&!state.busy){
@@ -503,13 +525,13 @@ async function stopGeneration(){
   if(!state.busy)return;$("stop").disabled=true;$("stop").lastChild.textContent=" Arrêt…";
   try{await api("/api/chat/stop",{})}catch(e){popError(e)}
 }
-async function resendFrom(userMsg,text){
+async function resendFrom(userMsg,text,more){
   // Modifier / Régénérer : on supprime la question et la suite, puis on renvoie, avec les mêmes fichiers joints (v0.25.0).
   if(state.busy)return;
   try{
     await api("/api/chats/truncate",{chat:state.chat,message:userMsg.id});
     state.messages=await api("/api/messages?id="+state.chat);renderMessages();
-    await sendMessage(text,userMsg.metadata?.files||[]);
+    await sendMessage(text,userMsg.metadata?.files||[],more);
   }catch(e){popError(e)}
 }
 function regenerate(userMsg){resendFrom(userMsg,stripAttach(userMsg.content))}
@@ -533,7 +555,7 @@ async function send(){
   const ok=await sendMessage(message,files);
   if(!ok){state.attachments=[...files,...state.attachments].slice(0,MAX_FILES);renderAttachments();if(!$("prompt").value)$("prompt").value=message}
 }
-async function sendMessage(message,joined){
+async function sendMessage(message,joined,more={}){
   const files=joined.map(f=>f.id),names=joined.map(f=>f.name);
   if(state.busy)return false;
   if(state.status?.evolution_active){showNotice("Atlas améliore actuellement son modèle neuronal. Attends la fin du cycle.");return false}
@@ -552,7 +574,7 @@ async function sendMessage(message,joined){
     state.messages.push({role:"user",content:message+(names.length?"\n\n📎 "+names.join(", "):""),metadata:{files:joined}});
     showNotice("");busy(true);
     try{
-      const data=await api("/api/chat",{chat:id,message,files,online_files:online&&files.length>0,level:uncensored.level,model:$("model").value,persona:$("persona").value,agent:$("chat-agent").value,skills_mode:$("use-skills").checked?"auto":"off",web_mode:$("web-mode").value,use_memory:$("use-memory").checked,think:$("use-think").checked,connectors:$("use-connectors").checked,experts:$("use-experts").checked,team:$("use-team").checked,num_ctx:Number($("num-ctx").value),num_predict:Number($("num-predict").value)});
+      const data=await api("/api/chat",{chat:id,message,files,online_files:online&&files.length>0,level:uncensored.level,model:$("model").value,persona:$("persona").value,agent:$("chat-agent").value,skills_mode:$("use-skills").checked?"auto":"off",web_mode:$("web-mode").value,use_memory:$("use-memory").checked,think:$("use-think").checked,connectors:$("use-connectors").checked,experts:$("use-experts").checked,team:$("use-team").checked,num_ctx:Number($("num-ctx").value),num_predict:Number($("num-predict").value),...more});
       state.messages.push({role:"assistant",content:data.answer,metadata:data.metadata});sent=true;
       try{if(state.chat===id)state.messages=await api("/api/messages?id="+id)}catch{}   // identifiants pour Modifier / Régénérer
       {const last=state.messages[state.messages.length-1];const a=last&&last.role==="assistant"?latestArtifactOf(last):null;if(a)setTimeout(()=>openArtifact(a),0)
@@ -630,9 +652,27 @@ async function saveNote(){
   }catch(e){dialogError(e)}
 }
 function base64File(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]);reader.onerror=reject;reader.readAsDataURL(file)})}
+// Fichier protégé (v0.34.0) : le mot de passe sert à la lecture, il n'est ni gardé ni envoyé ailleurs.
+let passwordAnswer=null;
+function askPassword(name,message){return new Promise(resolve=>{
+  $("password-sub").textContent=name;$("password-message").textContent=message?message[0].toUpperCase()+message.slice(1):"";$("file-password").value="";
+  passwordAnswer=resolve;$("password-dialog").showModal();$("file-password").focus()})}
+$("password-form").addEventListener("submit",e=>{e.preventDefault();const v=$("file-password").value;if(!v)return;const done=passwordAnswer;passwordAnswer=null;$("file-password").value="";$("password-dialog").close();done?.(v)});
+$("password-dialog").addEventListener("close",()=>{const done=passwordAnswer;passwordAnswer=null;$("file-password").value="";done?.(null)});
+async function sendFile(path,body){
+  try{return await api(path,body)}catch(e){
+    for(let error=e;;){
+      if(!error.password)throw error;
+      const password=await askPassword(body.name,error.message.startsWith(body.name)?error.message.slice(body.name.length+3):error.message);
+      if(password===null)throw Error("fichier protégé, non lu");
+      try{return await api(path,{...body,password})}catch(next){error=next}
+    }
+  }
+}
+function exportName(msg){return ((state.chats.find(x=>x.id===state.chat)?.title||"Réponse Atlas").replace(/[<>:"/\\|?*\x00-\x1f]/g,"_").trim().slice(0,80).replace(/[. ]+$/,"")||"Réponse Atlas")}
 async function importFiles(){
   const files=[...$("import-files").files];let done=0;const failures=[];$("import-files").disabled=true;
-  for(const f of files){try{$("import-feedback").textContent="Import de "+f.name+"…";if(f.size>8*1024*1024)throw Error("8 Mio maximum");await api("/api/notes/import",{name:f.name,data:await base64File(f)});done++}catch(e){failures.push(f.name+" : "+e.message)}}
+  for(const f of files){try{$("import-feedback").textContent="Import de "+f.name+"…";if(f.size>8*1024*1024)throw Error("8 Mio maximum");await sendFile("/api/notes/import",{name:f.name,data:await base64File(f)});done++}catch(e){failures.push(f.name+" : "+e.message)}}
   $("import-feedback").textContent=done+" fichier(s) importé(s). "+failures.join(" | ");$("import-files").value="";$("import-files").disabled=false;
   await loadNotes();
 }
@@ -901,6 +941,9 @@ async function onlineSave(path,data){
 }
 // v0.12.0 : bulles « i ». Le texte s'ouvre sous l'élément, au clic, à la souris comme au doigt.
 const INFOS={
+  importer:"Atlas lit le texte de tes documents et le garde sur ce PC, pour toutes tes conversations : PDF (même scannés), Word, Excel, PowerPoint, LibreOffice, EPUB, texte, code et archives ZIP, RAR ou 7z. Un fichier protégé demande son mot de passe, qui n'est pas gardé. Le texte lu, lui, est gardé en clair.",
+  motdepasse:"Le mot de passe sert à ouvrir ce fichier une fois, sur ce PC. Atlas ne le garde pas et ne l'envoie nulle part. Le texte lu est gardé avec la conversation, comme pour tout fichier joint.",
+  mesfichiers:"Le dossier où Atlas range ce qu'il crée : PDF, Word, Excel, PowerPoint, LibreOffice, RTF, EPUB, archives, code. Demande par exemple « Fais-moi un PDF de ce résumé », puis appuie sur « Enregistrer dans Mes fichiers ».",
   rangement:"La place prise par chaque sorte de fichier et le disque où elle se trouve. Les conversations et les souvenirs restent sur ce PC : une base ouverte sur un NAS s'abîme à la moindre coupure. Tu peux en faire une sauvegarde automatique plus bas.",
   deplacer:"Atlas copie tes IA, vérifie chaque fichier par son empreinte, change de dossier, puis contrôle que le moteur les retrouve toutes. Sinon il garde l'ancien dossier. L'ancienne copie reste là jusqu'à ce que tu l'effaces. Préfère un SSD : une IA rangée sur un disque dur ou un NAS met longtemps à se charger. Si tu utilises aussi Ollama en dehors d'Atlas, il continuera à chercher ses IA dans l'ancien dossier.",
   copierapide:"Pour une IA du second moteur rangée sur un NAS ou un disque externe : Atlas en garde une copie sur ce PC. Elle se charge plus vite et marche même si l'autre disque est débranché.",
@@ -963,6 +1006,12 @@ const INFOS={
   examquestions:"Il y a toujours 8 questions de base. Le mode Professeur garde aussi environ une question confirmée sur quatre pour l'examen, au lieu de l'apprendre. Tu peux ajouter les tiennes : si la réponse est un nombre, écris seulement le nombre. Pour mesurer un objectif, choisis son texte comme sujet.",
   limites:"Étapes : la durée de l'entraînement ; plus il y en a, plus c'est long, et trop d'étapes peuvent faire apprendre par cœur. Exemples : combien de tes données servent au maximum. Progrès minimal : en dessous, la nouvelle version est refusée ; à 0, elle doit quand même faire un peu mieux. Sur une autre machine ou un groupe de machines, Atlas reste à 200 étapes et 256 exemples. Les arrêts sur batterie et de durée restent actifs.",
   labo:"Un atelier pour protéger ce qui est à toi. Atlas contrôle seulement ce PC, tes appareils et un site dont tu prouves être responsable. Il n'exploite aucune faille, n'essaie aucun mot de passe et ne lance aucun fichier analysé. Contrôler le système de quelqu'un sans accord est interdit par la loi.",
+  pcb:"Un circuit imprimé (PCB) est la plaque qui porte et relie les composants. Ton IA locale écrit la liste des composants et des fils, tu la relis, puis KiCad dessine, trace les pistes et contrôle. Ces contrôles trouvent les erreurs de dessin, pas une idée fausse : fais un essai sur plaque d'essai avant de commander beaucoup de cartes. Tout se passe sur ton PC.",
+  pcbkicad:"KiCad est un logiciel libre et gratuit, utilisé par des professionnels. Atlas le télécharge depuis son adresse officielle, vérifie la signature de son éditeur, puis Windows te demande l'autorisation. Le traceur de pistes s'appelle Freerouting. Tu peux désinstaller KiCad depuis l'écran de désinstallation d'Atlas.",
+  pcbnouveau:"Dis à quoi sert le circuit, comment il est alimenté et ce qui s'y branche. Reste simple : une petite IA réussit mieux un circuit de dix composants que de cinquante. Une image donne seulement un brouillon : une IA lit mal un schéma chargé, donc compare tout. Les circuits modèles sont les plus sûrs.",
+  pcbcircuit:"R1.2 veut dire : la broche 2 de R1. Tous les points écrits sur la même ligne sont reliés ensemble. GND est la masse, le retour du courant. Atlas signale une broche inconnue, un court-circuit, une LED sans résistance ou une alimentation oubliée. « Enregistrer » refait ces vérifications.",
+  pcbsimulation:"Atlas applique la tension d'alimentation et calcule la suite, comme un oscilloscope. Les microcontrôleurs, les capteurs et ce que tu branches sur les connecteurs ne sont pas simulés. Les composants sont des modèles simplifiés : un bon résultat est encourageant, ce n'est pas une garantie.",
+  pcbcarte:"KiCad contrôle deux fois : le schéma, puis la carte. Tant qu'il trouve une erreur, Atlas ne donne pas de fichier Gerber. Le ZIP Gerber est ce que demande un fabricant de cartes. Vérifie son aperçu avant de payer. Atlas ne commande rien et n'envoie rien.",
   neurolab:"Un atelier séparé du reste d'Atlas pour modifier l'intérieur d'une IA. Ton IA de départ n'est jamais modifiée : chaque essai écrit un nouveau fichier. L'ancienne et la nouvelle répondent aux mêmes 48 questions, et Atlas corrige sans demander l'avis d'une IA. Tout reste sur ton PC.",
   neurolabessai:"Alléger : la même IA dans un fichier plus petit. Mélanger : la moyenne de deux IA de la même famille, par exemple deux variantes de Qwen3 8B. Retirer des couches : une IA plus courte, donc plus rapide, souvent moins bonne. Comparer : fait passer les épreuves à deux IA sans rien créer. Un essai dure de quelques minutes à plus d'une heure selon la taille.",
   neurolabresultats:"La note est le nombre de bonnes réponses. « À peu près pareil » : l'écart peut venir du hasard. Les refus sont comptés à part, car une IA qui refuse moins n'est pas plus intelligente. « Adopter » met la variante par défaut, puis Atlas la teste une fois en service : si elle est moins bonne, il remet la précédente.",
@@ -2914,7 +2963,7 @@ async function attachFiles(files){
       const data=await base64File(f);
       // L'image s'affiche tout de suite, sans attendre la lecture de son texte.
       if(/^image\/(png|jpeg|gif|webp|bmp)$/.test(f.type)){item.local="data:"+f.type+";base64,"+data;renderAttachments()}
-      const saved=await api("/api/files/upload",{name:f.name,data});
+      const saved=await sendFile("/api/files/upload",{name:f.name,data});
       if(saved.thumb)delete item.local;
       Object.assign(item,saved,{loading:false});
     }catch(e){const why=e.message||"lecture impossible";failures.push(why.startsWith(f.name)?why:f.name+" : "+why);state.attachments=state.attachments.filter(a=>a!==item)}
@@ -2960,7 +3009,7 @@ async function loadWorkspace(){
   const list=$("workspace-list");list.replaceChildren();
   if(!r.files.length)list.append(el("p","hint","Aucun fichier pour le moment. Demande à Atlas de créer un document, puis « Enregistrer dans Mes fichiers »."));
   for(const f of r.files){const row=el("div","diag-row ok");const t=el("div");t.append(el("strong","",f.name),el("small","",Math.ceil(f.size/1024)+" Ko · "+new Date(f.modified*1000).toLocaleString("fr-FR")));
-    row.append(t,button("Joindre",async()=>{try{state.attachments.push(await api("/api/files/open",{name:f.name,project:currentProject()}));renderAttachments();$("workspace-dialog").close();$("prompt").focus()}catch(e){dialogError(e)}},"secondary"));list.append(row)}
+    row.append(t,button("Joindre",async()=>{try{state.attachments.push(await sendFile("/api/files/open",{name:f.name,project:currentProject()}));renderAttachments();$("workspace-dialog").close();$("prompt").focus()}catch(e){dialogError(e)}},"secondary"));list.append(row)}
 }
 $("workspace-open").addEventListener("click",()=>{$("workspace-dialog").showModal();loadWorkspace().catch(dialogError)});
 
@@ -3032,7 +3081,7 @@ $("project-export").addEventListener("click",async()=>{try{const r=await api("/a
 $("project-chat-new").addEventListener("click",async()=>{try{const d=await api("/api/projects/chat/new",{project:proj.id});$("project-dialog").close();await loadChats();await loadProjects();await selectChat(d.id);applyProjectSettings(proj.id);$("prompt").focus()}catch(e){dialogError(e)}});
 $("project-file-add").addEventListener("change",async()=>{
   const input=$("project-file-add");const fails=[];
-  for(const f of [...input.files]){try{if(f.size>25*1024*1024)throw Error("25 Mo maximum");$("project-sub").textContent="Lecture de "+f.name+"…";await api("/api/projects/file/add",{project:proj.id,name:f.name,data:await base64File(f)})}catch(e){fails.push(f.name+" : "+e.message)}}
+  for(const f of [...input.files]){try{if(f.size>25*1024*1024)throw Error("25 Mo maximum");$("project-sub").textContent="Lecture de "+f.name+"…";await sendFile("/api/projects/file/add",{project:proj.id,name:f.name,data:await base64File(f)})}catch(e){fails.push(f.name+" : "+e.message)}}
   input.value="";await openProject(proj.id);await loadProjects();if(fails.length)dialogError(Error(fails.join("\n")))});
 $("project-memory-refresh").addEventListener("click",async()=>{const b=$("project-memory-refresh");b.disabled=true;b.textContent="Atlas résume…";
   try{const p=await api("/api/projects/memory/refresh",{id:proj.id,model:$("model").value||"auto"});$("project-memory").value=p.memory}catch(e){dialogError(e)}finally{b.disabled=false;b.textContent="Mettre à jour avec Atlas"}});
@@ -3149,9 +3198,10 @@ loadProjects().catch(()=>{});
       return [text(left.length?"Tu as fait le tour. Étapes passées : "+left.map(s=>"« "+TITLES[s.id]+" »").join(", ")+". Tu peux y revenir quand tu veux."
           :"Ton IA est installée, elle a un objectif, une note de départ et une première séance derrière elle."),
         text("Pour la suite, quatre habitudes suffisent :"),
-        list(["Parle-lui dans le chat, comme à une personne.","Confie-lui un travail : un but, un dossier, et il agit étape par étape. Dis-lui ensuite si le résultat est bon, c'est ainsi qu'il apprend.","Lance une séance du Professeur de temps en temps, ou coche les séances régulières dans ses réglages.","Repasse un examen après un entraînement pour voir ses progrès."]),
+        list(["Parle-lui dans le chat, comme à une personne. Glisse-lui un document, ou demande-lui d'en créer un : PDF, Word, Excel ou archive ZIP.","Confie-lui un travail : un but, un dossier, et il agit étape par étape. Dis-lui ensuite si le résultat est bon, c'est ainsi qu'il apprend.","Lance une séance du Professeur de temps en temps, ou coche les séances régulières dans ses réglages.","Repasse un examen après un entraînement pour voir ses progrès."]),
         text("Tu préfères écouter ? « Lire », sous une réponse, la lit à voix haute. « Belles voix » installe une voix plus naturelle."),
-        row(button("Aller au chat",()=>{$("guide-dialog").close();$("prompt").focus()},"primary"),open("Confier un travail","agent-open"),open("Mode Professeur","teacher-open"),open("Belles voix","speech-open"))];
+        text("Tu aimes l'électronique ? L'« Atelier PCB » transforme une phrase en schéma, en simulation et en carte prête à commander."),
+        row(button("Aller au chat",()=>{$("guide-dialog").close();$("prompt").focus()},"primary"),open("Confier un travail","agent-open"),open("Mode Professeur","teacher-open"),open("Atelier PCB","pcb-open"),open("Belles voix","speech-open"))];
     },
   };
   function row(...items){const r=el("div","button-row");r.append(...items);return r}
@@ -3596,4 +3646,220 @@ $("move-cancel").onclick=()=>api("/api/storage/cancel",{}).catch(dialogError);
   });
   $("neurolab-stop").onclick=()=>api("/api/neurolab/cancel",{}).catch(say);
   $("neurolab-tidy").onclick=async()=>{if(!confirm("Effacer les variantes qui ne sont ni la meilleure ni ton IA par défaut ? Leurs résultats restent dans la liste."))return;try{const r=await api("/api/neurolab/tidy",{confirm:true});await load();$("neurolab-text").textContent=goText(r.freed_gb)+" libérés."}catch(e){say(e)}};
+})();
+
+// v0.35.0 : Atelier PCB. L'IA écrit une description, Atlas la vérifie, KiCad dessine et contrôle.
+const pcb=(()=>{
+  const STATE={a_corriger:["À corriger"," warn"],a_fabriquer:["Pas encore fabriqué"," off"],erreurs:["Carte avec erreurs"," warn"],pret:["Prêt à fabriquer",""]};
+  const PICTURES={"schema.svg":"Schéma","carte-3d.png":"Carte en 3D","carte-dessus.png":"Dessus","carte-dessous.png":"Dessous","pistes-dessus.svg":"Pistes du dessus","pistes-dessous.svg":"Pistes du dessous"};
+  const COLORS=["#1a8a7a","#e07a3f","#3d7bd9","#b8901a","#8e5cc5","#d0516b"];
+  let data=null,open=null,busy=false,following=false,photo=null,shown="carte-3d.png",dirty=false;
+  const show=(id,on)=>$(id).classList.toggle("hidden",!on);
+  const say=e=>{const t=e&&e.message||String(e||"");$("pcb-text").textContent=t;show("pcb-text",!!t)};
+  const volts=v=>v.toLocaleString("fr-FR",{maximumFractionDigits:Math.abs(v)<0.1&&v?3:2})+" V";
+  const amps=a=>a>=1?a.toLocaleString("fr-FR",{maximumFractionDigits:2})+" A":(a*1000).toLocaleString("fr-FR",{maximumFractionDigits:1})+" mA";
+  const seconds=t=>!t?"0":t>=1?t.toLocaleString("fr-FR",{maximumFractionDigits:2})+" s":t>=1e-3?(t*1e3).toLocaleString("fr-FR",{maximumFractionDigits:1})+" ms":(t*1e6).toLocaleString("fr-FR",{maximumFractionDigits:0})+" µs";
+  const notes=(rows,cls)=>{const u=el("ul","pcb-notes"+(cls?" "+cls:""));u.append(...rows.map(t=>el("li","",t)));return u};
+  const act=fn=>async e=>{e&&e.preventDefault&&e.preventDefault();try{say("");await fn()}catch(x){say(x)}};
+  const table=(head,rows)=>{const t=el("table","neurolab-table"),add=(tag,cells)=>{const tr=el("tr");tr.append(...cells.map(c=>el(tag,"",c)));t.append(tr)};add("th",head);rows.forEach(r=>add("td",r));return t};
+
+  // Les images demandent la clé de la session, comme le reste : elles sont lues, puis affichées.
+  async function paint(img,name,version){
+    const want=open.id+"/"+name+"/"+(version||"");img.dataset.want=want;img.removeAttribute("src");
+    try{
+      const r=await fetch("/api/pcb/image?id="+open.id+"&nom="+encodeURIComponent(name),{headers:{"X-Local-Token":token}});if(!r.ok)throw Error("Cette image manque.");
+      const b=await r.blob(),data="data:"+b.type+";base64,"+await base64File(b);if(img.dataset.want===want)img.src=data;
+    }catch(e){say(e)}
+  }
+
+  // ----- liste et accueil
+  function home(){
+    const k=data.kicad,ready=k.installe;
+    $("pcb-kicad-state").textContent=ready?"Installé":"Absent";$("pcb-kicad-state").className="pill"+(ready?"":" off");
+    $("pcb-kicad-text").textContent=ready?"Version "+k.version+". "+(k.traceur?"Le traceur de pistes est prêt aussi.":"Le traceur de pistes ("+k.traceur_mo+" Mo) sera téléchargé à la première carte."):
+      k.possible?"KiCad est le logiciel gratuit qui dessine et contrôle les cartes. Téléchargement : 1 Go. Place prise : 10 Go. Sans lui, tu peux déjà préparer et corriger un circuit.":"Installe KiCad 9 ou plus avec le gestionnaire de paquets de ton système, puis rouvre l'atelier.";
+    show("pcb-install",!ready&&k.possible);
+    if(!$("pcb-model").options.length){$("pcb-model").append(...data.modeles.map(m=>{const o=el("option","",m.nom);o.value=m.id;return o}))}
+    model();
+    $("pcb-list").replaceChildren(...(data.projets.length?data.projets.map(p=>{
+      const row=el("div","note-item installed-row"),t=el("div"),h=el("div","neurolab-head");
+      h.append(el("strong","",p.nom),el("span","pill"+STATE[p.etat][1],STATE[p.etat][0]));
+      t.append(h,el("small","",new Date(p.modifie*1000).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})));
+      const b=button("Ouvrir",act(()=>enter(p.id)));b.title="Voir, corriger, simuler et fabriquer ce circuit";row.append(t,b);return row}):[el("p","hint","Aucun circuit pour l'instant. Le plus simple : ouvre un circuit modèle.")]));
+  }
+  function model(){$("pcb-model-text").textContent=(data.modeles.find(m=>m.id===$("pcb-model").value)||{}).description||""}
+  async function load(){
+    data=await api("/api/pcb");home();lock(data.job.active);
+    if(data.job.active){if(data.job.project&&!open)await enter(data.job.project);follow()}
+  }
+  function lock(on){busy=on;document.querySelectorAll("#pcb-install,#pcb-create,#pcb-model-go,#pcb-save,#pcb-change-go,#pcb-simulate,#pcb-build,#pcb-delete").forEach(b=>b.disabled=on);if(open)ready()}
+
+  // ----- circuit ouvert
+  async function enter(id){fill(await api("/api/pcb/circuit?id="+encodeURIComponent(id)))}
+  function leave(){if(dirty&&!confirm("Tes changements ne sont pas enregistrés. Quitter ce circuit ?"))return false;open=null;dirty=false;show("pcb-circuit",false);show("pcb-home",true);say("");return true}
+  function ready(){
+    const ok=data&&data.kicad.installe&&!open.problemes.length&&!busy;
+    $("pcb-simulate").disabled=!ok;$("pcb-build").disabled=!ok||(!!open.photo&&!open.relu);
+    const why=!data.kicad.installe?"Installe d'abord KiCad, depuis « ← Mes circuits ».":open.problemes.length?"Corrige d'abord le circuit.":"";
+    $("pcb-simulate").title=why||"Calcule les tensions et les courants, sans rien fabriquer";
+    $("pcb-build").title=why||(open.photo&&!open.relu?"Compare d'abord le circuit avec ton image, puis coche la case.":"Place les composants, trace les pistes, contrôle tout, puis prépare les fichiers");
+  }
+  function fill(p){
+    open=p;dirty=false;show("pcb-home",false);show("pcb-circuit",true);
+    $("pcb-title").textContent=p.brut.nom;$("pcb-state").textContent=STATE[p.etat][0];$("pcb-state").className="pill"+STATE[p.etat][1];
+    $("pcb-name").value=p.brut.nom;
+    const box=$("pcb-problems");box.replaceChildren();
+    if(p.brut.description)box.append(el("p","hint",p.brut.description));
+    if(p.manque)box.append(notes(["Atlas n'a pas ce composant dans sa bibliothèque : "+p.manque+" Le circuit utilise ce qui s'en approche, ou s'en passe."],"bad"));
+    if(p.problemes.length)box.append(notes(p.problemes,"bad"));
+    if(p.remarques.length)box.append(notes(p.remarques));
+    show("pcb-draft",!!p.photo);
+    if(p.photo){paint($("pcb-original"),"photo.jpg");$("pcb-checked").checked=!!p.relu}
+    danger(p);parts(p);nets(p);
+    const box2=$("pcb-buttons");box2.replaceChildren();
+    if(p.boutons.length){box2.append(el("span","","Boutons tenus appuyés pendant l'essai :"),...p.boutons.map(r=>{const l=el("label","memory-toggle"),i=el("input");i.type="checkbox";i.value=r;i.checked=!!p.simulation?.appuyes?.includes(r);l.title="Simule comme si tu gardais le doigt dessus";l.append(i," "+r);return l}))}
+    simulation(p.simulation);result(p.resultat);
+    $("pcb-bom").replaceChildren(p.achats.length?table(["Nombre","Composant","Valeur","Repères"],p.achats.map(a=>[a.nombre,a.nom,a.valeur||"–",a.refs.join(", ")])):el("p","hint","La liste apparaît quand le circuit est correct."));
+    if(p.problemes.length){$("pcb-parts-box").open=true;$("pcb-nets-box").open=true}
+    ready();
+  }
+  function danger(p){
+    const box=$("pcb-danger");box.replaceChildren();show("pcb-danger",!!p.dangers.length);if(!p.dangers.length)return;
+    box.append(...p.dangers.map(d=>el("p","",d.texte)));
+    if(p.accord)box.append(el("p","","Tu as confirmé avoir lu cet avertissement."));
+    else{const b=button("J'ai lu et compris le risque",act(async()=>fill(await api("/api/pcb/agree",{id:p.id,confirm:true}))),"secondary");b.title="Sans cet accord, Atlas ne donne pas les fichiers Gerber";box.append(b)}
+  }
+  const touch=()=>{dirty=true};
+  function input(value,label,title){const i=el("input");i.value=value??"";i.setAttribute("aria-label",label);i.title=title;i.oninput=touch;return i}
+  const remove=row=>{const b=button("×",()=>{row.remove();touch()});b.title="Retirer cette ligne";b.setAttribute("aria-label","Retirer");return b};
+  function part(c){
+    const row=el("div","pcb-row pcb-part"),s=el("select"),pins=el("small","hint");
+    s.setAttribute("aria-label","Type");s.title="Composant de la bibliothèque d'Atlas";
+    if(!data.pieces.some(p=>p.type===c.type)){const o=el("option","",c.type?"Inconnu : "+c.type:"Choisis…");o.value=c.type||"";s.append(o)}
+    s.append(...data.pieces.map(p=>{const o=el("option","",p.nom);o.value=p.type;return o}));s.value=c.type||"";
+    const ref=input(c.ref,"Repère","Nom court et unique : R1, C2, U1");
+    const tell=()=>{const p=data.pieces.find(x=>x.type===s.value);pins.textContent=p?"Broches : "+p.broches.join(", "):"";if(p&&!ref.value){let n=1;const used=[...document.querySelectorAll("#pcb-parts .pcb-part>input:first-child")].map(i=>i.value);while(used.includes(p.lettre+n))n++;ref.value=p.lettre+n}};
+    s.onchange=()=>{touch();tell()};row.append(ref,s,input(c.valeur,"Valeur","Exemple : 10k, 100n, Rouge"),remove(row),pins);pins.style.gridColumn="1/-1";tell();return row;
+  }
+  function parts(p){$("pcb-parts-title").textContent="Composants ("+p.brut.composants.length+")";$("pcb-parts").replaceChildren(...p.brut.composants.map(part))}
+  function net(name,ends,v,a){
+    const row=el("div","pcb-row pcb-net");
+    row.append(input(name,"Nom du fil","GND est la masse. Une tension s'écrit 5V, 3V3, 12V"),input(ends.join(", "),"Broches reliées","Exemple : R1.1, U1.VCC"),input(v,"Tension en volts","Tension fournie sur ce fil, si le nom ne la donne pas"),input(a,"Courant en ampères","Sert à choisir la largeur de la piste"),remove(row));return row;
+  }
+  function nets(p){
+    const list=Object.entries(p.brut.liaisons),head=el("div","pcb-row pcb-net pcb-head");head.append(...["Nom","Broches reliées","Volts","Ampères",""].map(t=>el("span","",t)));
+    $("pcb-nets-title").textContent="Fils ("+list.length+")";$("pcb-nets").replaceChildren(head,...list.map(([n,e])=>net(n,e,p.brut.tensions?.[n],p.brut.courants?.[n])));
+  }
+  function typed(){
+    const out={id:open.id,nom:$("pcb-name").value,description:open.brut.description,composants:[],liaisons:{},tensions:{},courants:{},relu:!!open.photo&&$("pcb-checked").checked};
+    for(const r of document.querySelectorAll("#pcb-parts .pcb-part")){const [ref,value]=r.querySelectorAll("input");out.composants.push({ref:ref.value.trim(),type:r.querySelector("select").value,valeur:value.value.trim()})}
+    for(const r of document.querySelectorAll("#pcb-nets .pcb-net:not(.pcb-head)")){
+      const [n,e,v,a]=[...r.querySelectorAll("input")].map(i=>i.value.trim());if(!n&&!e)continue;
+      if(!n)throw Error("Un fil n'a pas de nom.");if(out.liaisons[n])throw Error("Deux fils s'appellent « "+n+" » : réunis-les sur une seule ligne.");
+      out.liaisons[n]=e.split(/[,;\s]+/).filter(Boolean);if(v)out.tensions[n]=v;if(a)out.courants[n]=a;
+    }
+    return out;
+  }
+  async function save(){fill(await api("/api/pcb/save",typed()))}
+  async function start(path,body){if(dirty){await save();if(open.problemes.length)throw Error("Corrige d'abord le circuit.")}await api("/api/pcb/"+path,{id:open.id,...body});follow()}
+
+  // ----- simulation
+  function simulation(s){
+    const box=$("pcb-sim-result");box.replaceChildren();if(!s)return;
+    if(s.alertes.length)box.append(notes(s.alertes,"bad"));else box.append(el("p","hint","Aucun composant simulé n'est en surcharge."));
+    const names=Object.keys(s.courbes);if(names.length)box.append(...chart(s,names));
+    const facts=[...Object.entries(s.frequences).slice(0,1).map(([n,f])=>n+" se répète "+f.toLocaleString("fr-FR",{maximumFractionDigits:2})+" fois par seconde."),
+      ...Object.entries(s.alimentations).map(([n,a])=>n+" ("+volts(a.volts)+") : "+amps(a.moyen)+" en moyenne, "+amps(a.max)+" au plus."),
+      ...s.composants.map(c=>c.ref+" : "+c.texte+"."),...s.notes];
+    const d=el("details");d.append(el("summary","","Tensions et courants"),table(["Fil","À la fin","Minimum","Maximum"],s.tensions.map(t=>[t.nom,volts(t.fin),volts(t.min),volts(t.max)])),notes(facts));box.append(d);
+    if(s.ignores.length)box.append(el("p","hint","Pas simulé : "+s.ignores.join(", ")+". Le calcul montre le reste du circuit, sans leur programme."));
+  }
+  function chart(s,names){
+    const W=720,H=260,L=46,R=10,T=10,B=28,time=s.temps,end=time[time.length-1]||1,all=names.flatMap(n=>s.courbes[n]);
+    const ticks=niceTicks(Math.min(...all)>-0.3?0:Math.min(...all),Math.max(0.1,...all)),lo=ticks[0],hi=ticks[ticks.length-1],X=t=>L+t/end*(W-L-R),Y=v=>T+(hi-Math.max(lo,v))/(hi-lo)*(H-T-B);
+    const svg=svgEl("svg",{viewBox:`0 0 ${W} ${H}`,class:"pcb-chart",role:"img","aria-label":"Tensions pendant "+seconds(end)+" : "+names.join(", ")});
+    for(const t of ticks)svg.append(svgEl("line",{x1:L,x2:W-R,y1:Y(t),y2:Y(t),stroke:"currentColor","stroke-opacity":t===0?.35:.12}),svgEl("text",{x:L-6,y:Y(t)+4,"text-anchor":"end"},fmtNum(t)+" V"));
+    for(let i=0;i<=4;i++)svg.append(svgEl("text",{x:X(end*i/4),y:H-8,"text-anchor":i===0?"start":i===4?"end":"middle"},seconds(end*i/4)));
+    names.forEach((n,i)=>svg.append(svgEl("polyline",{points:s.courbes[n].map((v,k)=>X(time[k]).toFixed(1)+","+Y(v).toFixed(1)).join(" "),fill:"none",stroke:COLORS[i%COLORS.length],"stroke-width":2,"stroke-linejoin":"round"})));
+    const line=svgEl("line",{y1:T,y2:H-B,stroke:"currentColor","stroke-opacity":.4,visibility:"hidden"});svg.append(line);
+    const legend=el("div","pcb-legend"),labels=names.map((n,i)=>{const x=el("span"),c=el("i"),t=el("span","",n);c.style.background=COLORS[i%COLORS.length];x.append(c,t);legend.append(x);return t});const when=el("span","","");legend.append(when);
+    const at=e=>{const b=svg.getBoundingClientRect(),t=((e.clientX-b.left)/b.width*W-L)/(W-L-R)*end;if(t<0||t>end)return;let k=time.findIndex(x=>x>=t);if(k<0)k=time.length-1;
+      line.setAttribute("x1",X(time[k]));line.setAttribute("x2",X(time[k]));line.setAttribute("visibility","visible");names.forEach((n,i)=>{labels[i].textContent=n+" : "+volts(s.courbes[n][k])});when.textContent="à "+seconds(time[k])};
+    svg.addEventListener("pointermove",at);svg.addEventListener("pointerdown",at);
+    svg.addEventListener("pointerleave",()=>{line.setAttribute("visibility","hidden");names.forEach((n,i)=>{labels[i].textContent=n});when.textContent=""});
+    return [svg,legend];
+  }
+
+  // ----- carte
+  function result(r){
+    const box=$("pcb-result");box.replaceChildren();if(!r)return;
+    if(r.perime)box.append(notes(["Le circuit a changé depuis : ces images montrent l'ancienne carte. Fabrique-la de nouveau."],"bad"));
+    const c=r.carte;box.append(el("p","hint",(r.erreurs?"KiCad a trouvé "+r.erreurs+" erreur(s) : pas de fichier Gerber.":"KiCad n'a trouvé aucune erreur.")+" Carte de "+c.largeur+" × "+c.hauteur+" mm, 2 faces, "+c.pistes+" segments de piste, "+c.vias+" trous de liaison."));
+    const bad=r.alertes.filter(a=>a.niveau==="erreur").map(a=>a.texte),soft=r.alertes.filter(a=>a.niveau!=="erreur").map(a=>a.texte);
+    if(bad.length)box.append(notes(bad,"bad"));if(soft.length)box.append(notes(soft));
+    if(r.images.length){
+      if(!r.images.includes(shown))shown=r.images[0];
+      const tabs=el("div","pcb-tabs"),img=el("img","pcb-picture"),set=n=>{shown=n;paint(img,n,r.date);img.alt=PICTURES[n]+" de « "+open.brut.nom+" »";[...tabs.children].forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.n===n)))};
+      tabs.append(...r.images.map(n=>{const b=button(PICTURES[n],()=>set(n));b.type="button";b.dataset.n=n;return b}));
+      img.title="Clique pour agrandir";img.onclick=()=>img.classList.toggle("big");set(shown);box.append(tabs,img);
+    }
+    if(r.pistes.length)box.append(el("p","hint","Largeur des pistes d'alimentation : "+r.pistes.map(p=>p.nom+" "+p.largeur.toLocaleString("fr-FR")+" mm pour "+amps(p.courant)).join(", ")+"."));
+    if(r.perime)return;
+    if(!r.erreurs&&open.dangers.length&&!open.accord)box.append(notes(["Les fichiers Gerber t'attendent : lis d'abord l'avertissement en haut de la page."],"bad"));
+    const list=el("div","notes-list");
+    for(const f of r.fichiers){
+      const row=el("div","note-item"),t=el("div");t.append(el("strong","",f.texte),el("small","",f.nom+" · "+Math.max(1,Math.round(f.taille/1024)).toLocaleString("fr-FR")+" Ko"));
+      const b=button("Télécharger",act(async()=>{const x=await fetch("/api/pcb/file?id="+open.id+"&nom="+encodeURIComponent(f.nom),{headers:{"X-Local-Token":token}});if(!x.ok)throw Error("Ce fichier n'est plus disponible.");downloadBlob(f.nom,await x.blob())}));b.title="Garder une copie de ce fichier";row.append(t,b);list.append(row);
+    }
+    const bar=el("div","button-row"),put=(label,title,fn)=>{const b=button(label,act(fn),"secondary");b.type="button";b.title=title;bar.append(b)};
+    put("Tout enregistrer dans Documents","Copie le projet KiCad et les fichiers dans Documents, Atlas, PCB",async()=>{const x=await api("/api/pcb/export",{id:open.id});say("Enregistré dans "+x.dossier)});
+    put("Ouvrir dans KiCad","Ouvre une copie : tes changements dans KiCad n'abîment pas le circuit d'Atlas",async()=>{const x=await api("/api/pcb/open_kicad",{id:open.id});say("KiCad s'ouvre. Copie : "+x.dossier)});
+    box.append(list,bar);
+  }
+
+  // ----- travail en cours
+  async function follow(){
+    if(following)return;following=true;lock(true);show("pcb-job",true);let j;
+    for(;;){
+      try{j=await api("/api/pcb/job")}catch(e){j={active:true,text:"Atlas ne répond pas…",progress:0}}
+      $("pcb-job-text").textContent=j.text;$("pcb-bar").value=j.progress;if(!j.active)break;
+      await new Promise(r=>setTimeout(r,700));
+    }
+    following=false;show("pcb-job",false);
+    try{data=await api("/api/pcb");home();if(j.project)await enter(j.project)}catch(e){j.text=e.message}
+    lock(false);say(j.text);
+  }
+  async function begin(text,image){await api("/api/pcb/create",{texte:text,image});follow()}
+
+  $("pcb-open").onclick=()=>launch();
+  async function launch(){if(!$("pcb-dialog").open)$("pcb-dialog").showModal();try{await load()}catch(e){say(e)}}
+  $("pcb-dialog").addEventListener("cancel",e=>{if(open&&dirty&&!leave())e.preventDefault()});
+  $("pcb-back").onclick=act(async()=>{if(leave())await load()});
+  $("pcb-model").onchange=model;
+  $("pcb-install").onclick=act(async()=>{if(!confirm("Télécharger KiCad (1 Go) et l'installer sur ce PC ? Il faut 10 Go libres. Windows te demandera l'autorisation."))return;await api("/api/pcb/install",{confirm:true});follow()});
+  $("pcb-photo").onclick=()=>$("pcb-photo-file").click();
+  $("pcb-photo-file").onchange=()=>{photo=$("pcb-photo-file").files[0]||null;$("pcb-photo-name").textContent=photo?photo.name:"";$("pcb-photo-file").value=""};
+  $("pcb-form").addEventListener("submit",act(async()=>{
+    let image="";if(photo)image=(await api("/api/files/upload",{name:photo.name,data:await base64File(photo)})).id;
+    await begin($("pcb-idea").value,image);photo=null;$("pcb-photo-name").textContent="";
+  }));
+  $("pcb-model-go").onclick=act(async()=>fill(await api("/api/pcb/model",{modele:$("pcb-model").value})));
+  $("pcb-name").oninput=touch;$("pcb-checked").onchange=act(save);
+  $("pcb-add-part").onclick=()=>{$("pcb-parts").append(part({}));touch()};$("pcb-add-net").onclick=()=>{$("pcb-nets").append(net("",[]));touch()};
+  $("pcb-save").onclick=act(async()=>{await save();say(open.problemes.length?"Enregistré, mais le circuit est à corriger.":"Enregistré : le circuit est correct.")});
+  $("pcb-change-form").addEventListener("submit",act(async()=>{const text=$("pcb-change").value;await start("change",{texte:text});$("pcb-change").value=""}));
+  $("pcb-simulate").onclick=act(()=>start("simulate",{appuyes:[...document.querySelectorAll("#pcb-buttons input:checked")].map(i=>i.value)}));
+  $("pcb-build").onclick=act(()=>start("build",{trous:$("pcb-holes").checked}));
+  $("pcb-stop").onclick=act(()=>api("/api/pcb/cancel",{}));
+  $("pcb-delete").onclick=act(async()=>{if(!confirm("Supprimer « "+open.brut.nom+" » et ses fichiers ? Ce que tu as enregistré dans Documents reste."))return;await api("/api/pcb/delete",{id:open.id,confirm:true});dirty=false;leave();await load()});
+
+  // ----- proposition dans le chat
+  function card(msg){
+    const offer=msg.metadata.pcb_offer,box=el("div","vision-card"),head=el("div","vision-head"),bar=el("div","button-row"),note=el("p","vision-state",offer.image?"Une IA qui voit recopie ton image. Tu compares ensuite chaque ligne avec l'original.":"Ton IA locale choisit les composants et les relie. Tu relis avant de fabriquer.");
+    head.append(el("strong","","Faire ce circuit dans l'Atelier PCB"),infoButton(INFOS.pcb,"l'Atelier PCB",box));
+    const go=button("Préparer le circuit",async()=>{await launch();try{if(open&&!leave())return;await begin(offer.texte,offer.image)}catch(e){say(e)}},"primary");go.title="Ouvre l'Atelier PCB et lance la préparation";
+    const plain=button("Répondre seulement avec des mots",()=>{const at=state.messages.indexOf(msg),asked=state.messages[at-1];if(asked?.role==="user"&&!state.busy)resendFrom(asked,stripAttach(asked.content),{pcb:false})},"secondary");plain.title="Pose la même question à ton IA, sans l'atelier";
+    bar.append(go,plain);box.append(head,note,bar);return box;
+  }
+  return {card,launch,enter};
 })();

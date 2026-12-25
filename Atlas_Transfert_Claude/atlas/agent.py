@@ -1,4 +1,4 @@
-"""Mode agent (v0.34.0) : confier un but, et au besoin un dossier, à l'IA locale. Elle prévoit, agit étape par étape, vérifie et rend compte.
+"""Mode agent (v0.36.0) : confier un but, et au besoin un dossier, à l'IA locale. Elle prévoit, agit étape par étape, vérifie et rend compte.
 
 - Chaque action passe par un outil de ``agent_outils.py`` : l'IA choisit l'outil, le code décide si c'est permis.
 - Tout est écrit sur le disque avant et après chaque action. Après une coupure, le travail reprend ; une action interrompue est signalée à l'IA.

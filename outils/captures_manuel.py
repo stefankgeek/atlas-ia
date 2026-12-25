@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -133,6 +134,11 @@ def server(folder):
     state.storage.view = lambda: {"places": PLACES, "job": {"active": False, "text": "", "progress": 0}, "missing": "", "old": None, "fast": []}
     lab = state.neurolab.view
     state.neurolab.view = lambda: {**lab(), "models": NEURO_MODELS, "rows": NEURO_ROWS, "possible": True}
+    # Atelier PCB : un circuit modèle fabriqué pour de vrai par outils/pcb_essai.py (KiCad n'est pas sur ce PC).
+    state.pcb.kicad = lambda fresh=False: {"version": "10.0", "app": "", "cli": "", "python": "", "share": "", "ngspice": ""}
+    type(state.pcb.router).ready = True
+    with zipfile.ZipFile(Path(__file__).with_name("captures_pcb.zip")) as z:
+        z.extractall(state.pcb.root / json.loads(z.read("circuit.json"))["id"])
     state.originals.view = lambda: {"folder": "D:\\IA", "auto": True, "job": {"active": False, "text": "", "progress": 0}, "files": {}}
     state.speech.config = {"engine": "qwen", "voice": "claire"}      # une belle voix installée
 

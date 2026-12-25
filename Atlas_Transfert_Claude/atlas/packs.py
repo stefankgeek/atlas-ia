@@ -1,4 +1,4 @@
-"""Packs (v0.34.0) : un fichier .zip qui réunit des skills, des agents et des connecteurs. Les plugins de Claude Code ont la même forme.
+"""Packs (v0.36.0) : un fichier .zip qui réunit des skills, des agents et des connecteurs. Les plugins de Claude Code ont la même forme.
 
 Rien d'un pack ne s'exécute à l'import : les skills arrivent désactivés et sans leurs scripts, les connecteurs arrivent coupés.
 """

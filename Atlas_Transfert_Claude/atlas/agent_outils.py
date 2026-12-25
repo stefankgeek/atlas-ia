@@ -1,4 +1,4 @@
-"""Outils du mode agent (v0.34.0) : ce qu'Atlas peut faire tout seul, avec un niveau de prudence écrit dans le code.
+"""Outils du mode agent (v0.36.0) : ce qu'Atlas peut faire tout seul, avec un niveau de prudence écrit dans le code.
 
 Trois niveaux, qu'aucune IA ne peut changer :
 - ``lire`` : sans effet, fait directement ;
@@ -14,8 +14,9 @@ import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from . import archives
 from .assistant import calculate, clean_query
-from .files import WINDOWS_RESERVED, build, extract
+from .files import WINDOWS_RESERVED, CannotCreate, build, extract, safe_name
 from .web import WebError, public_target, read_page, search, urls_in
 
 GROUPS = {"dossier": "Lire le dossier", "ecriture": "Modifier le dossier", "web": "Chercher et lire sur Internet", "code": "Lancer un programme dans le bac à sable",
@@ -166,6 +167,8 @@ class Folder:
             raise ToolError("Fichier de plus de 25 Mo : trop gros à lire.")
         try:
             return extract(p.name, p.read_bytes())
+        except archives.PasswordNeeded as exc:
+            raise ToolError(f"{self.rel(p)} est protégé par un mot de passe : laisse-le de côté et dis-le dans le compte rendu.") from exc
         except ImportError as exc:
             raise ToolError(f"Module manquant ({exc.name}) : ouvre « Vérifier & réparer ».") from exc
         except Exception as exc:
@@ -229,8 +232,8 @@ class Folder:
             d.mkdir()
             self._note({"op": "dossier", "path": self.rel(d)})
 
-    def put(self, p, data):
-        if len(data) > MAX_WRITE * 5:
+    def put(self, p, data, limit=MAX_WRITE * 5):
+        if len(data) > limit:
             raise ToolError("Fichier trop gros.")
         if p.is_dir():
             raise ToolError("Un dossier porte déjà ce nom.")
@@ -247,15 +250,21 @@ class Folder:
         p = self.path(chemin, new=True)
         if len(str(contenu)) > MAX_WRITE:
             raise ToolError("Contenu trop long.")
+        return self.put(p, self._made(p, str(contenu)))
+
+    def _made(self, p, content):
         try:
-            data = build(p.name, str(contenu))[1]
+            return build(p.name, content)[1]
+        except CannotCreate as exc:
+            raise ToolError(f"{exc} {f'Crée plutôt {exc.nearest}.' if exc.nearest else ''}".strip()) from exc
+        except ImportError as exc:
+            raise ToolError(f"Module manquant ({exc.name}) : ouvre « Vérifier & réparer ».") from exc
         except ValueError as exc:
             raise ToolError(str(exc)) from exc
-        return self.put(p, data)
 
     def append(self, chemin, texte, **_):
         p = self.path(chemin, new=True)
-        if p.suffix.lower() in (".docx", ".xlsx", ".pptx", ".pdf", ".odt", ".ods", ".odp"):
+        if p.suffix.lower() in (".docx", ".xlsx", ".pptx", ".pdf", ".odt", ".ods", ".odp", ".rtf", ".epub") or archives.archive_ext(p.name):
             raise ToolError("Ajoute dans un fichier .csv ou .txt, puis utilise convertir.")
         before = self._plain(p) if p.exists() else ""
         return self.put(p, (before + ("\n" if before and not before.endswith("\n") else "") + str(texte) + "\n").encode("utf-8"))
@@ -278,7 +287,57 @@ class Folder:
 
     def convert(self, source, destination, **_):
         p, q = self.path(source), self.path(destination, new=True)
-        return self.put(q, build(q.name, self.text(p)[1])[1])
+        if archives.archive_ext(q.name):
+            raise ToolError("Pour une archive, utilise compresser.")
+        return self.put(q, self._made(q, self.text(p)[1]))
+
+    def pack(self, source, destination, **_):
+        """Archive d'un fichier ou d'un dossier entier, sans rien déplacer."""
+        p, q = self.path(source), self.path(destination, new=True)
+        ext = archives.archive_ext(q.name)
+        if ext not in (".zip", ".7z") and ext not in archives.TAR_ENDS or not archives.can_create(ext):
+            raise ToolError("Atlas crée ici des archives .zip, .tar.gz ou .7z : choisis .zip.")
+        if not p.exists():
+            raise ToolError("Fichier introuvable.")
+        files, total = [], 0
+        for f in ([p] if p.is_file() else self.walk(p)):
+            if f == q:
+                continue
+            total += f.stat().st_size
+            if total > archives.MAX_TOTAL or len(files) >= archives.MAX_ENTRIES:
+                raise ToolError("Trop de fichiers pour une seule archive (200 Mo au plus) : fais-en plusieurs.")
+            files.append((f.name if p.is_file() else f.relative_to(p).as_posix(), f.read_bytes()))
+        if not files:
+            raise ToolError("Ce dossier est vide.")
+        try:
+            data = archives.make_archive(ext, files)
+        except ValueError as exc:
+            raise ToolError(str(exc)) from exc
+        return self.put(q, data, archives.MAX_TOTAL + 10_000_000) + f", {len(files)} fichier(s) dedans"
+
+    def unpack(self, source, destination, **_):
+        """Extrait une archive dans un sous-dossier. Rien n'est lancé, et aucun fichier existant n'est remplacé."""
+        p, q = self.path(source), self.path(destination, new=True)
+        if not p.is_file() or not archives.archive_ext(p.name):
+            raise ToolError("Ce n'est pas une archive.")
+        if p.stat().st_size > MAX_READ:
+            raise ToolError("Archive de plus de 25 Mo.")
+        try:
+            rows, cut = archives.read_archive(p.name, p.read_bytes())
+        except archives.PasswordNeeded as exc:
+            raise ToolError("Cette archive est protégée par un mot de passe : laisse-la de côté et dis-le dans le compte rendu.") from exc
+        except ValueError as exc:
+            raise ToolError(f"{self.rel(p)} : {exc}") from exc
+        done, left = [], []
+        for name, _, data in rows:
+            target = self.path(str(q / archives.member_path(name, safe_name)), new=True)
+            if data is None or target.exists():
+                left.append(name)
+                continue
+            self.put(target, data, archives.MAX_MEMBER)
+            done.append(self.rel(target))
+        return (f"{len(done)} fichier(s) extrait(s) :\n" + "\n".join(done[:60]) + ("\n…" if len(done) > 60 else "")
+                + (f"\nLaissés de côté (déjà présents, trop gros ou illisibles) : {', '.join(left[:20])}" if left else "") + (f"\n{cut}" if cut else ""))
 
     def move(self, source, destination, **_):
         p, q = self.path(source), self.path(destination, new=True)
@@ -374,13 +433,15 @@ class Folder:
 def folder_tools(f):
     return [
         Tool("lister", "dossier", "lire", "fichiers du dossier confié et de ses sous-dossiers.", f.list, {"chemin?": ""}),
-        Tool("lire_fichier", "dossier", "lire", "texte d'un fichier : PDF, Word, Excel, image, code…", f.read, {"chemin": "", "debut?": ""}),
+        Tool("lire_fichier", "dossier", "lire", "texte d'un fichier : PDF, Word, Excel, LibreOffice, image, code, ou contenu d'une archive…", f.read, {"chemin": "", "debut?": ""}),
         Tool("chercher", "dossier", "lire", "fichiers dont le nom ou le contenu contient un texte.", f.find, {"texte": "", "chemin?": ""}),
-        Tool("ecrire_fichier", "ecriture", "ecrire", "crée ou remplace un fichier entier. Pour .xlsx, donne du CSV avec « ; ». Pour .docx et .pptx, donne du Markdown.", f.write,
+        Tool("ecrire_fichier", "ecriture", "ecrire", "crée ou remplace un fichier entier. Pour .xlsx et .ods, donne du CSV avec « ; ». Pour .pdf, .docx, .pptx, .odt, .rtf et .epub, donne du Markdown.", f.write,
              {"chemin": "", "contenu": ""}),
         Tool("ajouter_texte", "ecriture", "ecrire", "ajoute des lignes à la fin d'un .csv, .txt ou .md. Utile pour un long tableau, ligne par ligne.", f.append, {"chemin": "", "texte": ""}),
         Tool("remplacer_texte", "ecriture", "ecrire", "remplace un passage exact et unique d'un fichier texte.", f.replace, {"chemin": "", "ancien": "", "nouveau?": ""}),
-        Tool("convertir", "ecriture", "ecrire", "fabrique un fichier d'un autre format, par exemple tableau.csv vers tableau.xlsx.", f.convert, {"source": "", "destination": ""}),
+        Tool("convertir", "ecriture", "ecrire", "fabrique un fichier d'un autre format, par exemple tableau.csv vers tableau.xlsx, ou rapport.md vers rapport.pdf.", f.convert, {"source": "", "destination": ""}),
+        Tool("compresser", "ecriture", "ecrire", "met un fichier ou un dossier dans une archive .zip, .tar.gz ou .7z.", f.pack, {"source": "", "destination": ""}),
+        Tool("extraire", "ecriture", "ecrire", "extrait une archive dans un sous-dossier, sans remplacer de fichier.", f.unpack, {"source": "", "destination": ""}),
         Tool("deplacer", "ecriture", "ecrire", "déplace ou renomme.", f.move, {"source": "", "destination": ""}),
         Tool("copier", "ecriture", "ecrire", "copie un fichier.", f.copy, {"source": "", "destination": ""}),
         Tool("creer_dossier", "ecriture", "ecrire", "crée un sous-dossier.", f.mkdir, {"chemin": ""}),

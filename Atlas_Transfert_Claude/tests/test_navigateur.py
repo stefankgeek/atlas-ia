@@ -1,4 +1,4 @@
-"""v0.34.0 : navigateur de l'agent. Un vrai Chromium visite un petit site servi ici ; le filtre d'adresses est le vrai, sauf pour ce site."""
+"""v0.36.0 : navigateur de l'agent. Un vrai Chromium visite un petit site servi ici ; le filtre d'adresses est le vrai, sauf pour ce site."""
 import http.client
 import os
 import tempfile

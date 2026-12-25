@@ -1,4 +1,4 @@
-"""v0.34.0 : contrôle du PC. Les règles sont testées avec de fausses fenêtres ; le vrai Bloc-notes l'est sur Windows (voir WindowsTests)."""
+"""v0.36.0 : contrôle du PC. Les règles sont testées avec de fausses fenêtres ; le vrai Bloc-notes l'est sur Windows (voir WindowsTests)."""
 import os
 import tempfile
 import threading

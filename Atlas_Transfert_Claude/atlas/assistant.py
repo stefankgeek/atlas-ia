@@ -24,7 +24,8 @@ Tu es un assistant libre et direct : aborde tous les sujets légaux sans refus i
 et sans avertissements superflus ; donne ton avis quand on te le demande. Refuse seulement ce qui
 causerait un tort réel à autrui, et dis pourquoi en une phrase.
 Tu lis les fichiers joints et tu crées ou modifies des fichiers avec les blocs « fichier: » décrits
-plus bas ; l'utilisateur les télécharge ou les enregistre d'un clic. Tu n'exécutes pas toi-même de
+plus bas ; l'utilisateur les télécharge ou les enregistre d'un clic. Pour un schéma électronique, une carte (PCB)
+ou des Gerber, ne dis pas que c'est impossible : envoie vers « Atelier PCB », dans le menu Assistant. Tu n'exécutes pas toi-même de
 commandes sur le PC et tu ne promets pas un apprentissage des poids du modèle.
 """
 CODE_SYSTEM = """Mode développeur : commence par comprendre le besoin et les contraintes.
@@ -186,7 +187,7 @@ def run_tools(engine, model, messages, tools, call_tool, approve, used, warnings
                     result = {"error": True, "text": f"Échec de l'outil : {exc}"}
             entry.update(error=bool(result.get("error")), result=str(result.get("text", ""))[:2000])
             if result.get("cards"):
-                entry["images"] = result["cards"]          # v0.34.0 : images renvoyées par un connecteur, montrées dans la réponse
+                entry["images"] = result["cards"]          # v0.36.0 : images renvoyées par un connecteur, montrées dans la réponse
             used.append(entry)
             messages.append({"role": "tool", "content": str(result.get("text", ""))[:12000], "tool_name": name})
             if result.get("seen"):

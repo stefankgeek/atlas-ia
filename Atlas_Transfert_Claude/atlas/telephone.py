@@ -1,4 +1,4 @@
-"""Atlas depuis le téléphone (v0.34.0). Coupé par défaut.
+"""Atlas depuis le téléphone (v0.36.0). Coupé par défaut.
 
 Le PC reste fermé au réseau : cette porte n'écoute que sur ce PC, et Tailscale, installé par la personne sur ses deux appareils, y conduit
 son téléphone par un lien chiffré, visible de ses seuls appareils. En plus, chaque téléphone est relié une fois avec un code à usage unique.

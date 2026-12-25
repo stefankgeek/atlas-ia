@@ -6,7 +6,7 @@ par ligne). Atlas liste ses outils (tools/list) et les propose au modèle local,
 outil a sa règle : « Demander » (par défaut : une carte Autoriser / Refuser s'affiche dans le chat),
 « Toujours autoriser » ou « Désactivé ».
 
-v0.34.0 : un connecteur peut aussi être distant (adresse https, transport « Streamable HTTP »), avec une clé ou une connexion par navigateur."""
+v0.36.0 : un connecteur peut aussi être distant (adresse https, transport « Streamable HTTP »), avec une clé ou une connexion par navigateur."""
 import base64
 import json
 import os
@@ -241,7 +241,7 @@ class Remote(Server):
         return (self.safe.get("mcp:" + self.cfg["id"]) if self.safe else None) or {}
 
     def start(self, timeout=60):
-        me = {"name": "Atlas", "version": "0.34.0"}
+        me = {"name": "Atlas", "version": "0.36.0"}
         try:
             r = self.request("initialize", {"protocolVersion": PROTOCOL, "capabilities": {}, "clientInfo": me}, timeout=timeout)
             self.version, self.info = str(r.get("protocolVersion") or PROTOCOL), r.get("serverInfo", {})
@@ -310,7 +310,7 @@ class Remote(Server):
             rid = self.next_id; self.next_id += 1
         params = dict(params or {})
         if self.version == STATELESS:
-            params["_meta"] = {"io.modelcontextprotocol/protocolVersion": STATELESS, "io.modelcontextprotocol/clientCapabilities": {}, "io.modelcontextprotocol/clientInfo": {"name": "Atlas", "version": "0.34.0"}}
+            params["_meta"] = {"io.modelcontextprotocol/protocolVersion": STATELESS, "io.modelcontextprotocol/clientCapabilities": {}, "io.modelcontextprotocol/clientInfo": {"name": "Atlas", "version": "0.36.0"}}
         try:
             msg = self._post({"jsonrpc": "2.0", "id": rid, "method": method, "params": params}, timeout)
         except ValueError as exc:

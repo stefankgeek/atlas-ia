@@ -25,6 +25,9 @@ INSTALLERS = {
                "file": "DockerDesktopInstaller.exe", "signer": "Docker",
                # Sans --accept-license : Docker Desktop affiche son contrat au premier lancement, la personne l'accepte elle-même.
                "args": ["install", "--quiet", "--backend=wsl-2"], "admin": True},
+    # v0.35.0 : KiCad pour l'Atelier PCB. Version figée : c'est celle avec laquelle les circuits modèles sont essayés.
+    "kicad": {"url": "https://github.com/KiCad/kicad-source-mirror/releases/download/10.0.9/kicad-10.0.9-x86_64.exe", "file": "kicad-10.0.9-x86_64.exe", "signer": "KiCad",
+              "args": ["/allusers", "/S"], "admin": True},          # en silence, KiCad refuse de deviner : code 666660 sans /allusers
 }
 REBOOT_CODES = (3010, 1641)          # « réussi, redémarrage nécessaire »
 UAC_REFUSED = 1223                   # la personne a répondu « Non » à la fenêtre d'autorisation
@@ -32,9 +35,11 @@ UAC_REFUSED = 1223                   # la personne a répondu « Non » à la fe
 
 def powershell(script, timeout=60):
     """Lance un court script PowerShell et renvoie (code, sortie). Code -1 si PowerShell manque."""
+    # Lancé depuis PowerShell 7, Atlas hérite de ses modules : le PowerShell de Windows ne trouverait plus Get-AuthenticodeSignature.
+    env = {k: v for k, v in os.environ.items() if k.upper() != "PSMODULEPATH"}
     try:
         p = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", script],
-                           capture_output=True, timeout=timeout, creationflags=NO_WINDOW)
+                           capture_output=True, timeout=timeout, creationflags=NO_WINDOW, env=env)
     except (OSError, subprocess.TimeoutExpired):
         return -1, ""
     raw = p.stdout or b""

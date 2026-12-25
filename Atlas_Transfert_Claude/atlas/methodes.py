@@ -1,4 +1,4 @@
-"""Méthodes apprises (v0.34.0) : ce qui a marché, ou pas, dans les travaux de l'agent, d'après l'avis de la personne.
+"""Méthodes apprises (v0.36.0) : ce qui a marché, ou pas, dans les travaux de l'agent, d'après l'avis de la personne.
 
 Une méthode est retrouvée quand un but ressemble à un ancien. Elle dit quels outils ont servi, dans quel ordre, et ce qu'il faut éviter.
 Le contenu des mails, des fichiers et des pages n'y entre jamais ; les données sensibles reconnues du but sont masquées."""

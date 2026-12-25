@@ -1,4 +1,4 @@
-"""Connexion à un service depuis le navigateur habituel (v0.34.0) : OAuth avec PKCE et retour sur ce PC, sans jamais voir le mot de passe."""
+"""Connexion à un service depuis le navigateur habituel (v0.36.0) : OAuth avec PKCE et retour sur ce PC, sans jamais voir le mot de passe."""
 import base64
 import hashlib
 import http.client

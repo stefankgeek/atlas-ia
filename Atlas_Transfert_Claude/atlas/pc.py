@@ -1,4 +1,4 @@
-"""Contrôle du PC (v0.34.0) : l'agent utilise les logiciels Windows que la personne a autorisés, un par un. Coupé par défaut.
+"""Contrôle du PC (v0.36.0) : l'agent utilise les logiciels Windows que la personne a autorisés, un par un. Coupé par défaut.
 
 - Atlas lit les fenêtres par l'accessibilité de Windows (UI Automation) : noms des boutons et des champs, sans capture d'écran.
 - Il n'agit que dans une fenêtre d'un logiciel autorisé, relue juste avant chaque action.

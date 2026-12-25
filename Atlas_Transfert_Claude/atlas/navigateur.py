@@ -1,4 +1,4 @@
-"""Navigateur d'Atlas (v0.34.0) : une vraie fenêtre, avec un profil à part, que l'agent conduit sous les yeux de la personne.
+"""Navigateur d'Atlas (v0.36.0) : une vraie fenêtre, avec un profil à part, que l'agent conduit sous les yeux de la personne.
 
 Règles écrites dans le code :
 - un site s'ouvre seulement après l'accord de la personne, puis reste permis pour ce travail (ou toujours, si elle l'a ajouté à la liste) ;

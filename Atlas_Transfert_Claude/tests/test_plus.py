@@ -1,4 +1,4 @@
-"""v0.34.0 : l'agent vu par le serveur, conversation éphémère, téléphone, partage, packs, Google et connecteurs distants."""
+"""v0.36.0 : l'agent vu par le serveur, conversation éphémère, téléphone, partage, packs, Google et connecteurs distants."""
 import base64
 import http.client
 import io

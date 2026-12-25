@@ -58,7 +58,7 @@ pour WSL 2 et Docker, le contrat de Docker à son premier lancement, et la virtu
 
 | Logiciel | À quoi il sert | Taille | Sans lui |
 |---|---|---|---|
-| [Python et ses modules](docs/MANUEL.md#logiciel-python) | Fait tourner Atlas, lit PDF, Word, Excel, PowerPoint | environ 30 Mo de modules | Atlas ne démarre pas |
+| [Python et ses modules](docs/MANUEL.md#logiciel-python) | Fait tourner Atlas, lit et crée PDF, Word, Excel, PowerPoint | environ 30 Mo de modules | Atlas ne démarre pas |
 | [Ollama](docs/MANUEL.md#logiciel-ollama) | Moteur qui fait tourner l'IA sur ton PC | environ 1 Go | Seules les IA en ligne répondent |
 | [Ton IA locale](docs/MANUEL.md#logiciel-modele) | Le « cerveau », choisi pour la mémoire de ton PC | 1 à 20 Go | Pas d'IA sans Internet |
 | [IA de vision](docs/MANUEL.md#logiciel-vision) | Regarde tes images sur ton PC, taille choisie selon le matériel | 1,9 à 6,2 Go | Atlas ne voit pas les images |
@@ -67,7 +67,7 @@ pour WSL 2 et Docker, le contrat de Docker à son premier lancement, et la virtu
 | [Docker Desktop](docs/MANUEL.md#docker-desktop) | Boîtes isolées pour exécuter et tester le code | 600 Mo, puis 2 à 4 Go | Pas de « Exécuter » ni de Studio |
 | [Images Docker](docs/MANUEL.md#docker-images) | Python et JavaScript prêts à l'emploi | environ 300 Mo | Premier essai de code plus lent |
 | [Whisper](docs/MANUEL.md#logiciel-whisper) | Dictée vocale, facultative | environ 570 Mo | Micro grisé |
-| [RapidOCR](docs/MANUEL.md#logiciel-ocr) | Lit le texte des images, facultatif | environ 150 Mo | Un modèle de vision prend le relais |
+| [Lecture des scans](docs/MANUEL.md#logiciel-ocr) | Lit le texte des images et des PDF scannés | intégrée à Windows 10 et 11 | Un modèle de vision prend le relais pour les images |
 
 Pour Docker : [le contrat et la licence](docs/MANUEL.md#docker-contrat), [les pannes courantes](docs/MANUEL.md#docker-pannes),
 [activer la virtualisation](docs/MANUEL.md#virtualisation) et [le redémarrage pendant l'installation](docs/MANUEL.md#redemarrage-installation).
@@ -90,7 +90,7 @@ un premier examen et lancer une première leçon. Rien ne démarre sans un clic,
 - **Choisir la bonne IA** : un catalogue ouvert sur Hugging Face et Ollama, trié selon ton PC, des IA gardées dans leur format d'origine, et une proposition
   de mise à jour quand elles évoluent.
 - **Faire travailler plusieurs IA** : Atlas choisit laquelle répond selon ta demande. Une IA peut préparer, une autre répondre, une troisième relire.
-- **Travailler sur tes fichiers** : lire PDF, Word, Excel, PowerPoint, code et images, et créer de vrais documents.
+- **Travailler sur tes fichiers** : lire PDF, Word, Excel, PowerPoint, LibreOffice, EPUB, archives, code et images, même scannés, et créer de vrais documents, PDF compris.
 - **Programmer** : écrire, tester et corriger du code en 18 langages, dans un bac à sable.
 - **Se souvenir** de tes préférences, de tes notes et de tes projets.
 - **Appeler du renfort**, si tu le veux : IA en ligne gratuites, outils MCP ou autres PC.
@@ -118,7 +118,7 @@ et le plus souvent une capture. Les captures montrent des données d'exemple, pa
 
 | Entrée du menu | Ce que tu y trouves |
 |---|---|
-| [**Assistant**](#assistant) | [Le chat](#le-chat) · [Projets](#projets) · [Studio autonome](#studio-autonome) · [Explorateur web et apprentissage web](#explorateur-web-et-apprentissage-web) · [Skills et agents](#skills-et-agents) · [Connecteurs](#connecteurs) · [Direction d'Atlas](#direction-datlas) |
+| [**Assistant**](#assistant) | [Le chat](#le-chat) · [Projets](#projets) · [Studio autonome](#studio-autonome) · [Atelier PCB](#atelier-pcb) · [Explorateur web et apprentissage web](#explorateur-web-et-apprentissage-web) · [Skills et agents](#skills-et-agents) · [Connecteurs](#connecteurs) · [Direction d'Atlas](#direction-datlas) |
 | [**Mes IA et Catalogue IA**](#mes-ia-et-catalogue-ia) | [Modèles et moteur local](#modèles-et-moteur-local) · [IA en ligne](#ia-en-ligne) |
 | [**Apprentissage**](#apprentissage) | [Mémoire personnelle et mémoire locale](#mémoire-personnelle-et-mémoire-locale) · [Mode Professeur et Examen](#mode-professeur-et-examen) · [Atlas-MoE & évolution : entraîner ton modèle](#atlas-moe--évolution--entraîner-ton-modèle) |
 | [**Appareils connectés**](#appareils-connectés) | [Disques & NAS](#disques--nas) · [Plusieurs machines](#plusieurs-machines) |
@@ -148,7 +148,10 @@ Tu écris en bas de l'écran. Entrée envoie, Maj+Entrée va à la ligne, Échap
 | [Connecteurs](docs/MANUEL.md#connecteurs-chat) | Laisse l'IA utiliser les outils que tu as branchés. |
 | [Experts réseau](docs/MANUEL.md#experts-reseau) | Demande l'avis des autres PC que tu as inscrits. |
 | [Travail à plusieurs](docs/MANUEL.md#travail-a-plusieurs) | Une IA prépare, une autre répond, une troisième relit. Un petit programme est essayé dans Docker, puis corrigé. |
-| [Joindre un fichier](docs/MANUEL.md#joindre-fichier) | Glisse un PDF, un Word, un Excel, un PowerPoint, du code ou une image sur le chat, ou colle une capture : une miniature s'affiche. 25 Mo maximum chacun. Les totaux des tableaux sont calculés par Atlas. |
+| [Joindre un fichier](docs/MANUEL.md#joindre-fichier) | Glisse un PDF, un Word, un Excel, un PowerPoint, une archive, du code ou une image sur le chat, ou colle une capture : une miniature s'affiche. 25 Mo maximum chacun. Les totaux des tableaux sont calculés par Atlas. |
+| [Formats lus et créés](docs/MANUEL.md#formats-fichiers) | PDF, Office, LibreOffice, RTF, EPUB, ZIP, 7z, TAR. Les RAR sont lus ; en créer demande WinRAR. Les anciens `.doc` et `.ppt` demandent LibreOffice. |
+| [Créer un document](docs/MANUEL.md#creer-document) | « Fais-moi un PDF… » : Atlas fabrique le vrai fichier. « Exporter en PDF » marche sous chaque réponse, « Tout télécharger en ZIP » dès qu'il y a plusieurs fichiers. |
+| [Fichier protégé](docs/MANUEL.md#fichier-protege) | Atlas demande le mot de passe d'un PDF ou d'une archive, s'en sert une fois et l'oublie. |
 | [Images](docs/MANUEL.md#images-vision) | Un modèle « Vision » regarde photos et captures d'écran, sur ton PC. « Tout installer » l'ajoute ; s'il manque, Atlas le propose en un clic. |
 | [Retenir une image](docs/MANUEL.md#retenir-image) | Garde le texte que tu as vérifié. Sans ce clic, Atlas ne retient rien de sa réponse sur l'image. |
 | [Dictée](docs/MANUEL.md#dicter) | Ta parole transcrite sur ton PC. S'installe en option. |
@@ -156,7 +159,7 @@ Tu écris en bas de l'écran. Entrée envoie, Maj+Entrée va à la ligne, Échap
 | [Changer de voix](docs/MANUEL.md#changer-voix) | Une seule famille installée à la fois : la nouvelle remplace l'ancienne, supprimée seulement quand la nouvelle est essayée. |
 | [Ma voix](docs/MANUEL.md#ma-voix) | Qwen3-TTS peut lire avec un timbre proche du tien. L'enregistrement reste sur ton PC et s'efface d'un bouton. |
 | [Aperçu](docs/MANUEL.md#apercu-artefact) | Affiche à droite une page web, un dessin SVG ou un schéma Mermaid, dans un cadre isolé. |
-| [Mes fichiers](docs/MANUEL.md#mes-fichiers) | Les documents créés par Atlas (`.docx`, `.xlsx`, `.pptx`, code) vont dans `Documents\Atlas`. L'ancienne version est gardée. |
+| [Mes fichiers](docs/MANUEL.md#mes-fichiers) | Les documents créés par Atlas (PDF, `.docx`, `.xlsx`, `.pptx`, archives, code) vont dans `Documents\Atlas`. L'ancienne version est gardée. |
 | [Recherche](docs/MANUEL.md#retrouver-conversation) | Fouille les titres et les messages de toutes les conversations. |
 | [Exporter, supprimer](docs/MANUEL.md#exporter-conversation) | Enregistre une conversation en fichier texte, ou l'efface définitivement. |
 
@@ -190,6 +193,23 @@ Tu décris un programme. Atlas écrit les tests, puis le code, l'exécute et cor
 **18 langages exécutés** : Python, JavaScript, TypeScript, C, C++, Rust, Go, Java, Ruby, PHP, Haskell, Dart, Swift, Bash, Perl, Julia, Elixir et R.
 
 ![Le Studio autonome](docs/captures/studio.webp)
+
+#### Atelier PCB
+
+Tu décris un circuit. Ton IA locale choisit les composants et les relie, puis [KiCad](https://www.kicad.org) dessine le schéma, simule, trace les pistes et contrôle la carte.
+Tout se passe sur ton PC. Atlas ne commande rien.
+
+| Fonction | Ce qu'elle fait |
+|---|---|
+| [Créer une carte](docs/MANUEL.md#atelier-pcb) | Depuis une phrase, ou l'un des 8 circuits modèles déjà vérifiés. Le chat propose aussi l'atelier quand tu demandes un PCB. |
+| [Installer KiCad](docs/MANUEL.md#installer-kicad) | En un clic : 1 Go à télécharger, 10 Go sur le disque. |
+| [Partir d'une image](docs/MANUEL.md#pcb-image) | Une IA qui voit recopie un schéma. C'est un brouillon : tu dois le comparer avant de fabriquer. |
+| [Corriger](docs/MANUEL.md#pcb-corriger) | Change un composant ou un fil toi-même, ou demande-le à l'IA. Atlas refait ses vérifications. |
+| [Simuler](docs/MANUEL.md#pcb-simulation) | Tensions, courants et composants en surcharge, avec des courbes. |
+| [Fichiers Gerber](docs/MANUEL.md#pcb-gerber) | Le ZIP pour le fabricant, le schéma en PDF, la liste des composants et le projet KiCad. Aucun Gerber tant que KiCad trouve une erreur. |
+| [230 V et lithium](docs/MANUEL.md#pcb-danger) | Un avertissement, puis ton accord, avant de donner les fichiers. |
+
+![L'Atelier PCB](docs/captures/atelier-pcb.webp)
 
 #### Explorateur web et apprentissage web
 
@@ -538,7 +558,7 @@ Le [fichier `.env`](docs/MANUEL.md#jeton-github) garde tes clés et quelques ré
 | | Fonctions |
 |---|---|
 | **Utilisables** | Chat, fichiers, projets, mémoire, catalogue et mises à jour des IA, second moteur, choix de l'IA selon la demande, travail à plusieurs, rangement des IA, protection du PC |
-| **Expérimentales** | Laboratoire neuronal, entraînement, intelligence évolutive (ACEE, DNGE, ANRE), modèle réparti, rig, Android |
+| **Expérimentales** | Atelier PCB, Laboratoire neuronal, entraînement, intelligence évolutive (ACEE, DNGE, ANRE), modèle réparti, rig, Android |
 | **Limites connues** | Pas d'entraînement rapide sur une carte AMD sous Windows, processeur sans température lisible sous Windows, une seule IA du second moteur à la fois, Heretic et Unsloth étudiés mais pas intégrés |
 
 ### Ce qui a été essayé pour de vrai
@@ -554,6 +574,7 @@ Le [fichier `.env`](docs/MANUEL.md#jeton-github) garde tes clés et quelques ré
 | Rangement des IA | Déplacement de deux vraies IA vers un autre disque sous Linux ; pas sous Windows ni vers un vrai NAS |
 | Protection du PC | Coupure testée avec des mesures simulées ; température d'une vraie carte AMD sous Windows non vérifiée |
 | Laboratoire neuronal | Mélange, allégement et retrait de couches exécutés sur de vraies IA de 0,6 milliard de paramètres sous Linux, sur processeur ; pas sur une grande IA ni sous Windows |
+| Atelier PCB | KiCad installé par Atlas sur un Windows neuf, puis 8 circuits modèles fabriqués et simulés sans erreur, sous Windows et sous Linux ; aucune carte n'a été commandée ni montée |
 | Second moteur (llama.cpp) | Qwen4 35B installée et essayée pour de vrai sous Linux, sur processeur ; pas sur un PC Windows avec carte AMD |
 | Catalogue et mises à jour des IA | Essayés avec les vrais serveurs d'Ollama et de Hugging Face sous Linux ; pas sur un PC Windows avec carte AMD |
 | Installation d'une IA | Coupure, reprise, annulation et essai exécutés avec un vrai moteur sous Linux ; pas sur un PC Windows avec carte AMD |
@@ -606,6 +627,7 @@ atlas-ia/
 │   │   ├── evolution.py      entraînement et versions du modèle
 │   │   ├── evolutive/        ACEE, DNGE, ANRE et Guardian
 │   │   ├── neurolab.py       Laboratoire neuronal
+│   │   ├── pcb/              Atelier PCB
 │   │   ├── labo/             Labo sécurité
 │   │   ├── manuel/           fiches du manuel intégré
 │   │   ├── updater.py        mises à jour

@@ -1,0 +1,39 @@
+name: Atelier PCB (Windows réel, vrai KiCad)
+
+# Atlas installe lui-même KiCad et le traceur de pistes sur un Windows neuf, puis fabrique et simule les circuits modèles
+# jusqu'aux fichiers Gerber. Long (1 Go à télécharger) : lancé seulement quand l'atelier change, ou à la main.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/**"]
+    paths:
+      - "Atlas_Transfert_Claude/atlas/pcb/**"
+      - "Atlas_Transfert_Claude/atlas/windows_setup.py"
+      - "outils/pcb_essai.py"
+      - ".github/workflows/atelier-pcb.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  atelier:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+      - run: python -m pip install psutil cryptography
+      - name: Atlas installe KiCad, puis fabrique et simule chaque modèle
+        run: python outils\pcb_essai.py "${{ runner.temp }}\atelier" --installer
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cartes
+          path: |
+            ${{ runner.temp }}\atelier
+            !${{ runner.temp }}\atelier\donnees\traceur-pcb
+          if-no-files-found: ignore

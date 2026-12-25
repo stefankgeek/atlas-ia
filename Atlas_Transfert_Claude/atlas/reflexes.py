@@ -1,4 +1,4 @@
-"""Réflexes (v0.34.0) : de petits réseaux de neurones qu'Atlas crée lui-même à partir de son usage réel, et qu'il utilise vraiment.
+"""Réflexes (v0.36.0) : de petits réseaux de neurones qu'Atlas crée lui-même à partir de son usage réel, et qu'il utilise vraiment.
 
 Chaque réflexe répond à une seule question. Le cycle est toujours le même :
 1. récolter : seuls des numéros de mots brouillés avec une clé propre à ce PC sont gardés, jamais la phrase ;

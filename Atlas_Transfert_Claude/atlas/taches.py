@@ -1,4 +1,4 @@
-"""Tâches programmées (v0.34.0) : Atlas lance un travail d'agent, ou un simple rappel, à l'heure voulue.
+"""Tâches programmées (v0.36.0) : Atlas lance un travail d'agent, ou un simple rappel, à l'heure voulue.
 
 Les droits sont choisis à la création et ne changent plus tout seuls. Si le PC était éteint à l'heure prévue, la tâche part au retour, une seule fois.
 L'avis donné sur un résultat (« bon » ou « à revoir », avec une remarque) est transmis à la fois suivante.

@@ -7,10 +7,10 @@ ouvre: diag-open
 montre: -
 questions: quels logiciels s'installent avec Atlas ; qu'est-ce qu'Atlas installe sur mon PC ; liste des logiciels d'Atlas ; que télécharge Atlas
 mots: logiciels liste programmes installés téléchargements dépendances
-voir: tout-installer logiciel-python logiciel-ollama logiciel-modele logiciel-vision logiciel-pytorch wsl docker-desktop docker-images logiciel-whisper logiciel-ocr desinstaller-logiciels
+voir: tout-installer installer-kicad logiciel-python logiciel-ollama logiciel-modele logiciel-vision logiciel-pytorch wsl docker-desktop docker-images logiciel-whisper logiciel-ocr desinstaller-logiciels
 Atlas s'appuie sur des logiciels gratuits reconnus. « Tout installer » les télécharge tous à la suite, après ton accord, et chacun a sa fiche dans ce chapitre.
 Pourquoi: Tu sais exactement ce qui arrive sur ton PC, combien de place cela prend et ce qui manque si tu refuses un logiciel.
-Comment: Obligatoires pour que l'IA réponde : Python et ses modules (installés avec Atlas), Ollama (environ 1 Go) et ton IA locale (de 1 à 20 Go selon le PC). | Conseillé pour les images : une IA de vision (de 1,9 à 6,2 Go selon le PC). | Conseillé pour qu'Atlas apprenne : PyTorch (200 Mo à 3 Go selon la carte graphique). | Pour exécuter et tester du code : WSL 2 (environ 500 Mo), Docker Desktop (environ 600 Mo, plus 2 à 4 Go une fois lancé) et deux images Docker (environ 300 Mo). | Facultatifs : la dictée Whisper (environ 570 Mo) et la lecture du texte des images, RapidOCR (environ 150 Mo).
+Comment: Obligatoires pour que l'IA réponde : Python et ses modules (installés avec Atlas), Ollama (environ 1 Go) et ton IA locale (de 1 à 20 Go selon le PC). | Conseillé pour les images : une IA de vision (de 1,9 à 6,2 Go selon le PC). | Conseillé pour qu'Atlas apprenne : PyTorch (200 Mo à 3 Go selon la carte graphique). | Pour exécuter et tester du code : WSL 2 (environ 500 Mo), Docker Desktop (environ 600 Mo, plus 2 à 4 Go une fois lancé) et deux images Docker (environ 300 Mo). | Facultatifs : la dictée Whisper (environ 570 Mo) et LibreOffice, à installer toi-même si tu as d'anciens fichiers .doc ou .ppt. | Seulement si tu t'en sers : KiCad (1 Go à télécharger, 10 Go sur le disque), depuis l'« Atelier PCB ».
 Exemple: Sur un PC neuf avec 32 Go de mémoire, comptez environ 16 Go pour tout : 1 Go pour Ollama, 9,3 Go pour l'IA, 3,3 Go pour l'IA de vision, 200 Mo pour PyTorch, puis Docker et ses images.
 Conseil: Tous ces logiciels sont gratuits. Aucun ne demande de compte ni de carte bancaire. Docker demande seulement d'accepter son contrat, qui est gratuit pour un usage personnel.
 
@@ -20,8 +20,8 @@ montre: -
 questions: à quoi sert python dans Atlas ; python est-il obligatoire ; quels modules python ; installer python sans winget
 mots: python pip modules venv bibliothèques requirements
 voir: logiciels-atlas verifier-reparer
-Python est le langage dans lequel Atlas est écrit. Les modules sont des briques déjà écrites : lire un PDF, un fichier Word, Excel ou PowerPoint, chercher sur le web, dessiner une image.
-Pourquoi: Sans Python, Atlas ne démarre pas. Sans les modules, Atlas démarre mais ne lit plus certains fichiers.
+Python est le langage dans lequel Atlas est écrit. Les modules sont des briques déjà écrites : lire ou créer un PDF, un fichier Word, Excel ou PowerPoint, chercher sur le web, dessiner une image.
+Pourquoi: Sans Python, Atlas ne démarre pas. Sans les modules, Atlas démarre mais ne lit et ne crée plus certains fichiers.
 Comment: L'installeur d'Atlas installe Python 3.12 si ton PC n'en a pas : avec winget, ou en téléchargeant l'installateur officiel de python.org. | Les modules (environ 30 Mo) vont dans le dossier d'Atlas, dans « .venv » : ils ne touchent pas aux autres programmes. | Un module manquant se réinstalle avec « Vérifier & réparer ».
 Exemple: « Modules Python : manquants : docx » veut dire qu'Atlas ne lit plus les fichiers Word. « Réparer » le remet en quelques secondes.
 Conseil: Python est installé pour ton compte seulement, sans droits administrateur.
@@ -57,7 +57,7 @@ questions: à quoi sert l'ia de vision ; est-ce que la vision s'installe automat
 mots: vision image photo qwen3-vl modèle gigaoctets
 voir: images-vision logiciels-atlas logiciel-ocr
 C'est une deuxième IA, plus petite, qui sait regarder une photo ou une capture d'écran. Atlas la prend tout seul quand tu joins une image, puis revient à ton IA habituelle.
-Pourquoi: Une IA de texte ne voit rien. Sans IA de vision, Atlas ne connaît d'une image que sa taille et le texte lu par RapidOCR.
+Pourquoi: Une IA de texte ne voit rien. Sans IA de vision, Atlas ne connaît d'une image que sa taille et le texte lu par Windows ou RapidOCR.
 Comment: Sur un nouveau PC, elle se télécharge au premier démarrage, avec l'accord donné dans l'installeur. | « Tout installer » l'ajoute aussi, avec sa taille affichée : 1,9 Go, 3,3 Go ou 6,2 Go selon ta carte graphique et ta mémoire. | Si la place ou la mémoire manque, Atlas l'ignore et dit pourquoi. | Sur un Atlas déjà installé, joins une image : il te propose de l'installer en un clic.
 Exemple: Avec une carte AMD de 16 Go, Atlas prend qwen3-vl:4b-instruct (3,3 Go).
 Conseil: Tu peux la supprimer dans « Mes IA installées ». Atlas ne la retélécharge pas sans ton accord. La fenêtre de désinstallation la propose aussi.
@@ -170,17 +170,17 @@ Comment: Coche « Dictée vocale » dans « Tout installer », ou appuie sur « 
 Exemple: Après l'installation, appuie sur le micro sous la zone de message et parle.
 Conseil: Windows demande l'accès au micro la première fois : accepte-le.
 
-## logiciel-ocr | RapidOCR, la lecture du texte des images
+## logiciel-ocr | La lecture du texte des images et des scans
 ouvre: -
 montre: -
-questions: à quoi sert l'ocr ; lire le texte d'une image ; rapidocr facultatif ; installer l'ocr
-mots: ocr rapidocr texte image capture scan
-voir: logiciels-atlas
-RapidOCR lit le texte écrit dans une image : une capture d'écran, une photo de document, un scan.
-Pourquoi: Facultatif. Un modèle de vision lit aussi les images ; RapidOCR est plus léger et plus rapide pour le texte seul.
-Comment: Coche « Lecture du texte des images » dans « Tout installer », ou appuie sur « Réparer » à sa ligne. | Environ 150 Mo, sur ton PC, sans Internet ensuite.
+questions: à quoi sert l'ocr ; lire le texte d'une image ; rapidocr facultatif ; installer l'ocr ; lire un document scanné
+mots: ocr rapidocr windows texte image capture scan
+voir: logiciels-atlas joindre-fichier
+L'OCR lit le texte écrit dans une image : une capture d'écran, une photo de document, un PDF scanné. Windows 10 et 11 savent le faire : rien à installer.
+Pourquoi: Un modèle de vision lit aussi les images. L'OCR est plus rapide pour le texte seul, et il lit les scans de plusieurs pages.
+Comment: Joins l'image ou le PDF scanné : Atlas en lit le texte sur ton PC, 30 pages au plus par document. | Hors de Windows, « Réparer » propose RapidOCR (environ 150 Mo) si ta version de Python le permet (3.12 ou plus ancienne).
 Exemple: Joins la photo d'une facture : Atlas en lit le texte et peut en parler.
-Conseil: Pour les écritures manuscrites, un modèle de vision donne souvent un meilleur résultat.
+Conseil: Si Windows ne lit rien, ajoute le français dans Paramètres, « Heure et langue », « Langue et région ». Pour les écritures manuscrites, un modèle de vision donne souvent un meilleur résultat.
 
 ## desinstaller-logiciels | Retirer un logiciel installé par Atlas
 ouvre: -
@@ -190,6 +190,6 @@ mots: désinstaller retirer supprimer place disque
 voir: desinstaller logiciels-atlas
 Chaque logiciel se retire séparément, comme n'importe quel programme Windows. Atlas continue sans lui, avec moins de fonctions.
 Pourquoi: Tu restes maître de ton PC et de sa place libre. Pour tout retirer d'un coup, désinstalle Atlas : sa fenêtre propose aussi ces logiciels.
-Comment: Ollama, Docker Desktop et Python : Paramètres de Windows, « Applications », « Applications installées », puis « Désinstaller ». | Une IA locale seule : « Catalogue IA », ou la commande « ollama rm » suivie de son nom. | WSL 2 : Paramètres, « Applications », « Fonctionnalités facultatives », « Plus de fonctionnalités Windows », puis décoche « Sous-système Windows pour Linux ». | PyTorch, Whisper et RapidOCR sont dans le dossier d'Atlas : ils partent avec lui.
+Comment: Ollama, Docker Desktop, KiCad et Python : Paramètres de Windows, « Applications », « Applications installées », puis « Désinstaller ». | Une IA locale seule : « Catalogue IA », ou la commande « ollama rm » suivie de son nom. | WSL 2 : Paramètres, « Applications », « Fonctionnalités facultatives », « Plus de fonctionnalités Windows », puis décoche « Sous-système Windows pour Linux ». | PyTorch, Whisper et RapidOCR sont dans le dossier d'Atlas : ils partent avec lui.
 Exemple: Retirer Docker libère 2 à 4 Go. Atlas affiche alors « Docker absent » dans « Vérifier & réparer » : ce n'est pas une panne.
 Conseil: Après une désinstallation, « Tout installer » te propose de le remettre. Décoche-le si tu n'en veux plus.

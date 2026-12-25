@@ -1,4 +1,4 @@
-"""v0.34.0 : mode agent. Un faux moteur joue des réponses écrites à l'avance ; le dossier, les fichiers et les sauvegardes sont vrais."""
+"""v0.36.0 : mode agent. Un faux moteur joue des réponses écrites à l'avance ; le dossier, les fichiers et les sauvegardes sont vrais."""
 import json
 import os
 import tempfile
@@ -109,6 +109,33 @@ class LoopTests(AgentBase):
         self.assertEqual(r["undone"]["kept"], [])
         self.assertEqual(sorted(p.name for p in self.work.rglob("*")), ["a.txt", "b.txt"])
         self.assertEqual((self.work / "a.txt").read_text(encoding="utf-8"), "Facture A : 10,50 €")
+
+    def test_documents_et_archives(self):
+        a = self.agent(act("ecrire_fichier", chemin="rapport.pdf", contenu="# Rapport\n\nTotal : 15 €"), act("ecrire_fichier", chemin="vieux.doc", contenu="x"),
+                       act("compresser", source=".", destination="tout.zip"), act("extraire", source="tout.zip", destination="copie"),
+                       act("extraire", source="tout.zip", destination="copie"), act("compresser", source="a.txt", destination="a.rar"))
+        rid = self.go(a)
+        d = self.until(a, rid, "termine", "echec")
+        self.assertEqual([s["state"] for s in d["steps"]], ["faite", "erreur", "faite", "faite", "faite", "erreur"], d["steps"])
+        self.assertTrue((self.work / "rapport.pdf").read_bytes().startswith(b"%PDF"))
+        self.assertIn("vieux.docx", d["steps"][1]["result"])
+        self.assertEqual((self.work / "copie" / "a.txt").read_text(encoding="utf-8"), "Facture A : 10,50 €")
+        self.assertIn("Laissés de côté", d["steps"][4]["result"])
+        self.assertEqual(a.undo(rid)["undone"]["kept"], [])
+        self.assertEqual(sorted(p.name for p in self.work.rglob("*")), ["a.txt", "b.txt"])
+
+    def test_archive_piegee_ou_protegee(self):
+        import zipfile
+        with zipfile.ZipFile(self.work / "piege.zip", "w") as z:
+            z.writestr("../../dehors.txt", "x")
+            z.writestr("bon.txt", "y")
+        f = Folder(self.work, self.data / "garde")
+        f.unpack("piege.zip", "sorti")
+        self.assertEqual(sorted(p.name for p in (self.work / "sorti").iterdir()), ["bon.txt", "dehors.txt"])
+        self.assertFalse((self.root / "dehors.txt").exists() or (self.root / "moi" / "dehors.txt").exists())
+        from atlas.archives import PasswordNeeded
+        with patch("atlas.archives.read_archive", side_effect=PasswordNeeded("protégé")), self.assertRaisesRegex(ToolError, "mot de passe"):
+            f.unpack("piege.zip", "autre")
 
     def test_annuler_garde_ce_que_la_personne_a_change(self):
         a = self.agent(act("ecrire_fichier", chemin="a.txt", contenu="agent"), act("ecrire_fichier", chemin="b.txt", contenu="agent"))

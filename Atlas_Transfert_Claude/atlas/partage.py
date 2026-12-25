@@ -1,4 +1,4 @@
-"""Partager une conversation (v0.34.0) : une page web autonome, enregistrée sur ce PC. Rien n'est mis en ligne : la personne envoie le fichier à qui elle veut."""
+"""Partager une conversation (v0.36.0) : une page web autonome, enregistrée sur ce PC. Rien n'est mis en ligne : la personne envoie le fichier à qui elle veut."""
 import html
 import re
 import time

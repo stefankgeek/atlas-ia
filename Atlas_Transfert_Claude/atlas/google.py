@@ -1,4 +1,4 @@
-"""Gmail, Agenda et Drive (v0.34.0), avec l'application Google créée par la personne. Rien ne passe par un serveur d'Atlas : il n'y en a pas.
+"""Gmail, Agenda et Drive (v0.36.0), avec l'application Google créée par la personne. Rien ne passe par un serveur d'Atlas : il n'y en a pas.
 
 - Lecture seule d'abord ; le droit d'écrire se demande à part, et chaque envoi ou changement demande un accord.
 - Un message lu est une donnée : l'agent n'obéit pas à ce qu'il contient, et rien n'est gardé dans la mémoire d'Atlas.

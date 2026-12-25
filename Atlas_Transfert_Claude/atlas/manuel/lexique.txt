@@ -3,9 +3,11 @@ Adresse IP (IPv4) | Numéro d'un appareil sur un réseau, par exemple 192.168.1.
 Agent | Spécialiste décrit par un texte, qu'Atlas peut suivre pour une demande. | skills-activer
 ANRE | Partie d'Atlas qui invente et compare de petites architectures de réseaux. | dnge-anre
 API | Porte d'entrée qui permet à deux programmes de se parler. | cle-hebergeur
+Archive | Fichier qui en contient plusieurs, souvent compressés : ZIP, RAR, 7z, TAR. | formats-fichiers
 Artefact | Page, dessin ou schéma créé par Atlas et affiché à côté du chat. | apercu-artefact
 Bac à sable | Espace isolé où un programme peut tourner sans toucher au reste du PC. | docker
 Benchmark | Mesure de vitesse faite dans des conditions identiques. | mesurer-vitesse
+Broche | Point de connexion d'un composant. R1.2 est la broche 2 du composant R1. | pcb-corriger
 Certificat | Carte d'identité numérique d'une machine ou d'un site. | inscrire-machine
 Checkpoint | Fichiers complets d'un modèle, utilisés pour l'entraîner ou le répartir. | poids-prepares
 Clé API | Code secret qui relie une demande à ton compte chez un hébergeur. | cle-hebergeur
@@ -23,8 +25,10 @@ Docker | Programme qui crée des bacs à sable pour tester du code. | docker
 Embeddings | Façon de transformer un texte en nombres pour comparer les sens. | choix-automatique
 Empreinte (SHA-256) | Longue suite de caractères qui identifie un fichier ou une machine. Si elle change, il faut vérifier pourquoi. | inscrire-machine
 Entraînement | Modification du modèle à partir d'exemples, pour qu'il retienne quelque chose. | entrainer-memoire
+EPUB | Format de livre numérique, lisible sur liseuse et téléphone. | formats-fichiers
 Fichier .env | Fichier texte qui garde tes clés et des réglages, sur ton PC. | jeton-github
 Fusion (mélange de modèles) | Calcul d'une IA à partir des neurones de deux IA de la même famille. | melanger-ia
+Gerber | Fichiers que lit un fabricant pour produire un circuit imprimé : une couche par fichier. | pcb-gerber
 GGUF | Format de fichier compact pour les modèles qui tournent sur un PC ou un téléphone. | fichiers-origine
 Gio | Unité de mémoire proche du Go : 1 Gio vaut environ 1,07 Go. | cluster-ressources
 GPU (carte graphique) | Puce spécialisée qui calcule très vite. Elle accélère beaucoup l'IA. | carte-graphique
@@ -33,6 +37,7 @@ Hébergeur | Organisation qui prête ses ordinateurs pour faire tourner une IA e
 Hugging Face | Site où les éditeurs publient leurs IA. Atlas y cherche et y télécharge des modèles gratuits. | chercher-ia
 Inférence | Le moment où un modèle calcule sa réponse. | mesurer-vitesse
 Jeton GitHub | Code qui donne accès à un dépôt GitHub privé. Atlas n'en a plus besoin pour ses mises à jour. | jeton-github
+KiCad | Logiciel libre et gratuit pour dessiner des schémas et des cartes électroniques. | installer-kicad
 Leçon | Question et réponse gardées pour aider ton IA plus tard. | lecons
 llama.cpp | Programme libre qui fait tourner une IA à partir d'un fichier GGUF. C'est le second moteur d'Atlas. | second-moteur
 LLM (modèle de langage) | Programme entraîné à écrire du texte. C'est ce qu'on appelle souvent « une IA ». | modele-chat
@@ -44,11 +49,13 @@ NAS | Boîtier avec des disques, relié au réseau de la maison, pour ranger des
 Non censuré (abliterated) | Se dit d'un modèle dont on a retiré les refus. Il répond à presque tout, sans être plus fiable. | non-censure
 Nœud | Machine qui participe au travail d'un groupe. | inscrire-machine
 OAuth | Connexion où tu acceptes sur la page du service, sans donner ton mot de passe à Atlas. | relier-google
-OCR | Lecture du texte contenu dans une image. | images-vision
+OCR | Lecture du texte écrit dans une image ou un document scanné. | logiciel-ocr
 Ollama | Programme qui fait tourner les modèles sur ton PC. | moteur-ollama
 Pack | Fichier qui réunit des skills, des agents et des connecteurs. | packs
 Paramètres | Nombres réglés pendant l'entraînement d'un modèle. « 4B » veut dire 4 milliards. | catalogue
 Pare-feu | Protection qui bloque les connexions non prévues. | ports-reseau
+PCB (circuit imprimé) | Plaque qui porte les composants électroniques et les relie par des pistes de cuivre. | atelier-pcb
+Piste | Trait de cuivre qui remplace un fil sur une carte. Plus le courant est fort, plus elle doit être large. | pcb-gerber
 Poids | Autre nom des paramètres d'un modèle. | poids-prepares
 Port | Numéro de porte d'un programme sur un PC. L'adresse IP est la rue, le port est la porte. | ports-reseau
 Prompt | Le texte de ta demande à l'IA. | poser-question
@@ -61,6 +68,8 @@ Régression | Une nouvelle version moins bonne que l'ancienne. | adopter-variant
 Rig | PC équipé de plusieurs cartes graphiques. | rig-reseau
 ROCm | Outil d'AMD pour faire calculer certaines de ses cartes. | moteur-amd
 Routeur Atlas | Choisit une IA en ligne à ta place et en change en cas de panne. À ne pas confondre avec ta box Internet. | routeur
+Schéma électronique | Dessin qui montre les composants et ce qui les relie, sans leur place réelle. | atelier-pcb
+Simulation | Calcul de ce que ferait un circuit, sans le fabriquer. | pcb-simulation
 Skill (compétence) | Fiche de méthode que l'IA suit pour mieux réussir une tâche. | skills-activer
 Synthèse vocale (TTS) | Programme qui transforme un texte écrit en voix. Kokoro et Qwen3-TTS en sont deux. | belles-voix
 Tâche programmée | Travail ou rappel qui part tout seul à l'heure choisie. | taches-programmees

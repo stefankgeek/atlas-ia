@@ -363,11 +363,11 @@ RAN_RE = re.compile(r"^Ran (\d+) tests?", re.M)
 AREAS = {
     "activity": "Activité en direct", "analyse": "Analyse de données", "artifacts": "Aperçus", "chat_confort": "Chat", "connectors": "Connecteurs",
     "core": "Fonctions de base", "direction": "Direction d'Atlas", "engine_orphan": "Moteur local",
-    "evolutive": "Intelligence évolutive", "exam": "Examen", "explorer": "Explorateur web", "files": "Fichiers",
+    "evolutive": "Intelligence évolutive", "exam": "Examen", "explorer": "Explorateur web", "files": "Fichiers", "documents": "Documents et archives",
     "neurolab": "Laboratoire neuronal", "stockage": "Rangement, protection du PC et machines", "routeur": "Choix de l'IA et travail à plusieurs", "interface": "Apparence, menu et arrêt général", "installation": "Installation des IA", "hub": "Catalogue et mises à jour des IA", "llamacpp": "Second moteur (llama.cpp)", "installed": "Mes IA installées",
     "generation": "Réponses du modèle", "gpu": "Carte graphique", "guide": "Premiers pas", "http": "Interface",
     "labo": "Labo sécurité", "load": "Charge du PC", "manual": "Manuel", "languages": "Langages du Studio", "memory_training": "Entraînement avec la mémoire",
-    "moe": "Atlas-MoE", "online": "IA en ligne", "personal": "Mémoire personnelle", "pipeline": "Réseau de calcul",
+    "moe": "Atlas-MoE", "pcb": "Atelier PCB", "online": "IA en ligne", "personal": "Mémoire personnelle", "pipeline": "Réseau de calcul",
     "pipeline_neural": "Réseau de calcul", "projects": "Projets", "raccourcis": "Raccourcis Windows", "scripts_bat": "Scripts Windows",
     "setup_auto": "Vérifier et réparer", "install_all": "Tout installer", "instance": "Un seul Atlas à la fois", "skill_evolution": "Skills et agents", "skill_select": "Skills et agents",
     "skills": "Skills et agents", "teacher": "Mode Professeur", "think": "Réflexion du modèle", "uncensored": "Niveaux du chat",

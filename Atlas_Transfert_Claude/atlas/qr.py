@@ -1,4 +1,4 @@
-"""Code QR minimal (v0.34.0) : texte court (106 octets au plus), correction basse, un seul bloc. Sert à relier un téléphone."""
+"""Code QR minimal (v0.36.0) : texte court (106 octets au plus), correction basse, un seul bloc. Sert à relier un téléphone."""
 
 DATA = {1: (19, 7), 2: (34, 10), 3: (55, 15), 4: (80, 20), 5: (108, 26)}      # version : (octets utiles, octets de correction)
 

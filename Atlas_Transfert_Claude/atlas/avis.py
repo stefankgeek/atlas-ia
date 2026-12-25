@@ -1,4 +1,4 @@
-"""Avis d'Atlas (v0.34.0) : une notification Windows, et une ligne dans l'interface, quand un travail finit ou attend la personne."""
+"""Avis d'Atlas (v0.36.0) : une notification Windows, et une ligne dans l'interface, quand un travail finit ou attend la personne."""
 import os
 import subprocess
 import threading

@@ -1,4 +1,4 @@
-"""Petit coffre des jetons de connexion (v0.34.0) : Google et connecteurs distants.
+"""Petit coffre des jetons de connexion (v0.36.0) : Google et connecteurs distants.
 
 Sur Windows, le contenu est chiffré par Windows (DPAPI) : seul le compte Windows qui l'a écrit peut le relire. Ailleurs, le fichier n'est lisible
 que par son propriétaire. Un coffre illisible (autre compte, autre PC) est vu comme vide : il suffit de se reconnecter.

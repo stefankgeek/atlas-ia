@@ -1,4 +1,4 @@
-"""v0.34.0 : les réseaux créés par Atlas à partir de son usage."""
+"""v0.36.0 : les réseaux créés par Atlas à partir de son usage."""
 import random
 import tempfile
 import unittest

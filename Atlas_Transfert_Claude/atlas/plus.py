@@ -1,4 +1,4 @@
-"""Bureau de l'agent (v0.34.0) : réunit l'agent, ses tâches, ses outils et leurs réglages, et répond aux adresses ``/api/plus/…``."""
+"""Bureau de l'agent (v0.36.0) : réunit l'agent, ses tâches, ses outils et leurs réglages, et répond aux adresses ``/api/plus/…``."""
 import base64
 import re
 import threading

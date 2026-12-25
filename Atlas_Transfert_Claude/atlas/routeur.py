@@ -89,7 +89,7 @@ def strength(row):
 class Router:
     def __init__(self, path, engine):
         self.path, self.engine = path, engine
-        self.hint = lambda text: None       # v0.34.0 : sujet reconnu par un réseau créé par Atlas, quand il est sûr de lui
+        self.hint = lambda text: None       # v0.36.0 : sujet reconnu par un réseau créé par Atlas, quand il est sûr de lui
 
     def config(self):
         c = read(self.path, FILE)

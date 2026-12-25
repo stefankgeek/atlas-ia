@@ -54,12 +54,12 @@ NUMBERED = {"chats", "messages", "notes", "pieces", "personal_facts", "direction
             "teacher_items", "exam_questions", "exam_runs", "explorer_trips", "lab_targets", "lab_reports", "online_calls"}
 
 # Premier niveau du dossier de données -> type. Le reste : réglages, sauf ce qui est technique.
-FOLDERS = {"fichiers": "discussions", "projets": "projets", "neuronal": "apprentissage", "evolutive": "apprentissage",
+FOLDERS = {"fichiers": "discussions", "projets": "projets", "pcb": "projets", "neuronal": "apprentissage", "evolutive": "apprentissage",
            "examen": "apprentissage", "labo": "apprentissage", "professeur": "apprentissage", "distributed_versions": "apprentissage",
            "remote_jobs": "apprentissage", "skills": "skills", "agents": "skills", "skills_corbeille": "skills",
            "skills_versions": "skills", "_backups": "sauvegardes",
            "agent": "projets", "reflexes": "apprentissage"}
-TECHNICAL = {DB, DB + "-wal", DB + "-shm", DB + "-journal", "atlas.verrou", "ollama.pid", "cache", "telechargements", "telechargement_ia.json", "essais_ia.json", "maj_ia.json", "catalogue_ia.json", "moteur-llama", "llama.log", "setup.json",
+TECHNICAL = {DB, DB + "-wal", DB + "-shm", DB + "-journal", "atlas.verrou", "ollama.pid", "cache", "traceur-pcb", "telechargements", "telechargement_ia.json", "essais_ia.json", "maj_ia.json", "catalogue_ia.json", "moteur-llama", "llama.log", "setup.json",
              "installation_en_attente.json", "logiciels_installes.json", "python_installe_par_atlas.txt", "activite.log", PENDING, RESULT, DONE,
              "coffre.bin", "telephone.json", "navigateur"}      # accès liés à ce PC : jamais exportés
 
