@@ -23,6 +23,9 @@ dialog[open]{position:absolute!important;margin:20px auto!important;max-height:n
     const pdf="%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents 4 0 R/Resources<</Font<</F<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>>>>>>>endobj\n4 0 obj<</Length "+text.length+">>stream\n"+text+"\nendstream endobj\ntrailer<</Root 1 0 R/Size 5>>\nstartxref\n0\n%%EOF";
     await attachFiles([photo,new File([pdf],"facture.pdf"),new File(["Mois;Ventes;Achats\nJanvier;1200;800\nFévrier;1350;760\nMars;1580;910\nAvril;1490;870\n"],"ventes.csv")]);
   };
+  PREPARE["fichier-protege"]=()=>{askPassword("bulletin-de-paie.pdf","Ce PDF est protégé par un mot de passe.");$("file-password").value="exemple"};
+  PREPARE["creer-document"]=async()=>{await new Promise(r=>setTimeout(r,1500));state.chat=1;state.messages=[{id:1,role:"user",content:"Fais-moi un PDF et un tableau Excel de mes ventes du trimestre.",metadata:{}},
+    {id:2,role:"assistant",metadata:{model:"qwen3:8b"},content:"Voici les deux fichiers.\n\n```fichier:ventes.pdf\n# Ventes du trimestre\n\n| Mois | Ventes |\n|---|---|\n| Janvier | 1 200 € |\n| Février | 1 350 € |\n```\n\n```fichier:ventes.xlsx\nMois;Ventes\nJanvier;1200\nFévrier;1350\n```"}];renderMessages()};
   const queue=JSON.parse(fs.readFileSync(list,"utf8"));
   const worker=async()=>{
   const page=await browser.newPage({viewport:{width:1180,height:900},deviceScaleFactor:1.6,bypassCSP:true,locale:"fr-FR"});

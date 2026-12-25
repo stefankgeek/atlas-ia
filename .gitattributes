@@ -6,3 +6,4 @@
 *.py text eol=lf
 *.zip binary
 *.iss text eol=crlf
+*.rar binary

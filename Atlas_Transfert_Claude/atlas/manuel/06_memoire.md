@@ -29,13 +29,13 @@ Conseil: Mets dans le titre les mots que tu utiliseras dans tes questions. N'y �
 ## importer-documents | Importer des documents
 reglages: import-files
 montre: .file-button
-questions: importer un pdf dans la mémoire ; apprendre un document ; ajouter un livre
-mots: importer document pdf texte
-voir: ajouter-note joindre-fichier projet-fichiers
+questions: importer un pdf dans la mémoire ; apprendre un document ; ajouter un livre ; importer un word dans la mémoire
+mots: importer document pdf texte word excel epub
+voir: ajouter-note joindre-fichier formats-fichiers projet-fichiers
 Atlas découpe tes documents et les garde en mémoire pour toutes tes conversations.
-Comment: Ouvre « Mémoire locale ». | Appuie sur « Choisir des fichiers » (8 Mio maximum chacun).
+Comment: Ouvre « Mémoire locale ». | Appuie sur « Choisir des fichiers » (8 Mio maximum chacun) : PDF, Word, Excel, PowerPoint, LibreOffice, EPUB, texte, code ou archive.
 Exemple: Importe la notice PDF d'un appareil, puis demande « Comment le réinitialiser ? ».
-Conseil: Un PDF scanné est une image : Atlas ne peut pas lire son texte ici. Pour un seul message, utilise plutôt le trombone.
+Conseil: Windows lit le texte d'un PDF scanné ou d'une photo, avec parfois des erreurs. Pour un seul message, utilise plutôt le trombone.
 
 ## filtrer-notes | Retrouver, modifier ou supprimer une note
 reglages: note-filter

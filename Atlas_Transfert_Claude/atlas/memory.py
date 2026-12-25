@@ -7,9 +7,9 @@ import hashlib
 import re
 import sqlite3
 import time
+import zipfile
 from pathlib import Path
 
-from .web import HTMLText, pdf_text
 
 MAX_FILE = 8 * 1024 * 1024
 MAX_DOCUMENT_TEXT = 350_000
@@ -33,26 +33,23 @@ def decode_file(data):
     raw = base64.b64decode(data["data"], validate=True)
     if len(raw) > MAX_FILE:
         raise ValueError("Fichier trop volumineux (8 Mio maximum).")
-    extension = Path(name).suffix.lower()
-    if extension == ".pdf":
-        text = pdf_text(raw)
-    else:
-        try:
-            if raw[:2] in (b"\xff\xfe", b"\xfe\xff"):
-                text = raw.decode("utf-16")
-            else:
-                text = raw.decode("utf-8-sig")
-        except UnicodeDecodeError:
-            try:
-                text = raw.decode("cp1252")
-            except UnicodeDecodeError as exc:
-                raise ValueError("Fichier binaire ou encodage inconnu.") from exc
-        if "\x00" in text or sum(ord(c)<32 and c not in "\n\r\t\f" for c in text)>max(4,len(text)//100):
-            raise ValueError("Fichier binaire non pris en charge. Importe le code ou le texte source.")
-        if extension in {".html", ".htm"}:
-            parser = HTMLText()
-            parser.feed(text)
-            text = parser.result()
+    # v0.34.0 : mêmes documents que dans le chat. Import tardif : files n'est pas utile à la mémoire seule.
+    from .files import PasswordNeeded, extract
+    try:
+        kind, text = extract(name, raw, str(data.get("password") or "") or None)
+    except PasswordNeeded:
+        raise
+    except ImportError as exc:
+        raise ValueError(f"Module manquant ({exc.name}). Ouvre Vérifier & réparer.") from exc
+    except (zipfile.BadZipFile, KeyError, OSError) as exc:
+        raise ValueError("Fichier endommagé ou protégé.") from exc
+    if kind == "Image":
+        from .vision import OCR_MARK
+        if OCR_MARK not in text:
+            raise ValueError("Aucun texte lisible dans cette image. Pose plutôt ta question dans le chat, puis « Retenir cette image ».")
+        text = text[text.index(OCR_MARK):].partition("\n")[2].rpartition("\n")[0]
+    if not re.sub(r"\[Page \d+\]|\(PDF sans texte.*", "", text).strip():
+        raise ValueError("Aucun texte lisible dans ce fichier.")
     return name, text[:MAX_DOCUMENT_TEXT]
 
 
