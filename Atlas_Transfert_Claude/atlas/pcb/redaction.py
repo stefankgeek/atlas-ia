@@ -5,7 +5,7 @@ L'IA ne touche à aucun fichier de KiCad. Ses erreurs lui sont renvoyées, trois
 import json
 import re
 
-from .circuit import CircuitError, check
+from .circuit import CircuitError, check, number
 from .modeles import MODELES, closest
 from .pieces import PIECES
 
@@ -122,35 +122,72 @@ def change(ask, raw, text, say):
     return new, left, lack
 
 
-def from_image(look, ask, text, say):
-    """Une IA qui voit recopie le schéma, puis l'IA habituelle corrige la forme. Le résultat reste un brouillon à relire."""
-    say("Une IA qui voit lit ton image…")
-    listing = "\n".join(f"{k} : {p['label']}" for k, p in PIECES.items())
-    seen = look("Tu regardes la photo d'un schéma électronique ou d'une carte. Recopie ce que tu vois : chaque composant avec son repère et sa valeur, puis chaque fil avec les broches qu'il relie. "
-                "N'invente rien : laisse de côté ce que tu ne vois pas.\n" + FORMAT + "\nTypes possibles :\n" + listing, text or "Recopie ce schéma.", 2600)
-    if not seen or not seen.get("composants"):
+COLORS = re.compile(r"(?i)\bled\b|rouge|vert|bleu|jaune|blanc|orange|red|green|blue|yellow|white")
+NAMES = {"555": "ne555", "7805": "regulateur_5v", "7809": "regulateur_9v", "7812": "regulateur_12v", "1117": "regulateur_3v3", "317": "regulateur_reglable", "358": "ampli_op", "393": "comparateur",
+         "esp32c3": "esp32c3", "esp32": "esp32", "nano": "arduino_nano", "pico": "raspberry_pico", "328": "atmega328p", "tiny85": "attiny85", "dht": "dht11", "18b20": "ds18b20", "595": "registre_595",
+         "23017": "expandeur_i2c", "l293": "pont_h", "2003": "uln2003", "485": "rs485", "817": "optocoupleur", "ldr": "photoresistance", "1n4148": "diode_signal", "1n581": "diode_schottky"}
+
+
+def kind_of(ref, value, pins=0):
+    """Type d'un composant lu sur une image, d'après son repère et sa valeur. Un inconnu garde le texte lu, pour que la personne choisisse."""
+    letter, plain = re.match(r"[A-Z]*", ref)[0], re.sub(r"[\s\-_]", "", value.lower())
+    named = next((k for word, k in NAMES.items() if word in plain and (letter in ("U", "A", "IC", "D", "") or k == "photoresistance")), None)
+    if named:
+        return named
+    if letter == "D":
+        return "led" if COLORS.search(value) else "diode"
+    if letter == "C":
+        return "condensateur_polarise" if (number(value) or 0) >= 1e-6 else "condensateur"
+    if letter == "Q":
+        return "mosfet_n" if re.search(r"irl|irf|2n7000|bss|mos", plain) else "transistor_pnp" if "pnp" in plain or "557" in plain else "transistor_npn"
+    if letter in ("J", "P", "X", "CN"):
+        sizes = [n for n in (2, 3, 4, 5, 6, 8, 10) if n >= max(pins, 2)]
+        return ("bornier_2" if max(pins, 2) == 2 else f"connecteur_{sizes[0]}") if sizes else value
+    return {"R": "resistance", "L": "inductance", "RV": "potentiometre", "SW": "bouton", "S": "bouton", "K": "relais", "F": "fusible", "Y": "quartz", "BZ": "buzzer"}.get(letter, value or ref)
+
+
+def from_image(look, text, say, read=""):
+    """Une IA qui voit recopie un schéma, en deux questions courtes : les composants, puis le fil de chaque broche. C'est un brouillon à relire.
+
+    Demander tout d'un coup faisait inventer des résistances sans fin à une petite IA. Ici, la liste des broches à remplir est fixée par Atlas.
+    ``read`` : texte déjà lu sur l'image par la reconnaissance de caractères, s'il y en a."""
+    say("Une IA qui voit cherche les composants…")
+    aim = (" La personne précise : " + text) if text else ""
+    marks = list(dict.fromkeys(re.findall(r"\b(?:RV|SW|BZ|R|C|D|Q|U|J|K|L|F|Y|P|X)\d{1,2}\b", read)))[:40]
+    seen = look("Tu regardes un schéma électronique. Relève TOUS les composants dont le repère est écrit sur l'image : une lettre et un numéro. Balaye l'image de gauche à droite, famille par famille : "
+                "résistances (R), condensateurs (C), diodes et LED (D), transistors (Q), puces (U), connecteurs (J), boutons (SW), relais (K). À côté de chaque repère, relève la valeur ou le nom écrit. "
+                "N'invente aucun repère et n'écris chaque repère qu'une fois. Réponds SEULEMENT avec un objet JSON : {\"composants\":{ repère : valeur écrite, ... }}",
+                "Quels composants vois-tu sur cette image ?" + (" Repères déjà lus : " + ", ".join(marks) + "." if marks else "") + aim, 700) or {}
+    found = seen.get("composants") if isinstance(seen.get("composants"), dict) else {}
+    rows = []
+    for ref, value in list(found.items())[:40]:
+        ref, value = re.sub(r"\W", "", str(ref)).upper()[:8], " ".join(str(value or "").split())[:40]
+        many = re.search(r"(\d+)\s*(?:broches|pins|bornes|points)", value)
+        if re.fullmatch(r"[A-Z]{1,3}\d{1,3}", ref):
+            rows.append({"ref": ref, "type": kind_of(ref, value, int(many[1]) if many else 0), "valeur": value})
+    if not rows:
         raise ValueError("L'IA n'a reconnu aucun composant sur cette image. Essaie une photo plus nette, bien droite, ou décris le circuit avec des mots.")
-    raw = tidy(seen)
+    say("Une IA qui voit suit les fils…")
+    nets = {}
+    for start in range(0, len(rows), 6):                          # quelques composants à la fois : une réponse courte reste juste
+        pins = [f"{c['ref']}.{n}" for c in rows[start:start + 6] if c["type"] in PIECES
+                for n in dict.fromkeys(x["name"] for x in PIECES[c["type"]]["pins"] if x["role"] != "no_connect")][:60]
+        if not pins:
+            continue
+        answer = look("Tu regardes un schéma électronique. Pour chaque broche donnée, écris le nom du fil où elle est branchée : l'étiquette écrite au bout du trait (GND, 5V, SIGNAL...), "
+                      "ou N1, N2, N3... si le fil n'a pas de nom. Deux broches reliées par un trait ont le même nom. Laisse vide une broche que tu ne vois pas. "
+                      "Fils déjà nommés : " + (", ".join(nets) or "aucun") + ". Réponds SEULEMENT en complétant ce JSON, sans ajouter de ligne.",
+                      json.dumps(dict.fromkeys(pins, ""), ensure_ascii=False) + aim, 60 + 16 * len(pins)) or {}
+        for pin in pins:
+            name = re.sub(r"[^\w+\-]", "", str(answer.get(pin) or "")).upper()[:24]
+            if name:
+                nets.setdefault("GND" if name in ("GROUND", "MASSE", "VSS", "0V") else name, []).append(pin)
+    raw = tidy({"nom": "Circuit lu sur une image", "composants": rows, "liaisons": nets})
     try:
         check(raw)
-        return raw, [], ""
+        return raw, []
     except CircuitError as exc:
-        problems = exc.problems
-    kinds = list(dict.fromkeys(c["type"] for c in raw["composants"] if c["type"] in PIECES))
-    system = "Tu corriges la description d'un circuit lue sur une photo. N'ajoute aucun composant et ne devine aucune liaison : corrige seulement l'écriture.\n" + FORMAT \
-             + "\nComposants et broches :\n" + "\n".join(map(pins_of, kinds))
-    question = "Description lue :\n" + json.dumps(raw, ensure_ascii=False)[:6000] + "\n\nProblèmes :\n- " + "\n- ".join(problems[:12])
-    say("Atlas remet la description en ordre…")
-    fixed = ask(system, question, 2600)
-    if fixed:
-        fixed = tidy(fixed)
-        try:
-            check(fixed)
-            return fixed, [], ""
-        except CircuitError as exc:
-            if len(exc.problems) < len(problems):
-                raw, problems = fixed, exc.problems
-    return raw, problems, ""
+        return raw, exc.problems
 
 
 VERB = r"(?:cr[ée]{1,2}\w*|fai[st]\w*|fabriqu\w+|con[çc]o\w+|dessin\w+|g[ée]n[èée]r\w+|réalis\w+|realis\w+|prépar\w+|convert\w+|transform\w+|rout\w+|reprodui\w+|recopi\w+)"

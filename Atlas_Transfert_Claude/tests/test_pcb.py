@@ -141,7 +141,7 @@ class WritingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             redaction.from_text(lambda *a: None, "un objet inconnu", lambda t: None)
         with self.assertRaises(ValueError):
-            redaction.from_image(lambda *a: {"composants": []}, lambda *a: None, "", lambda t: None)
+            redaction.from_image(lambda *a: {"composants": []}, "", lambda t: None)
 
     def test_part_du_modele(self):
         """Une demande proche d'un modèle ne finit jamais en circuit faux : au pire, le modèle vérifié est rendu tel quel."""
@@ -154,6 +154,25 @@ class WritingTests(unittest.TestCase):
             raw, left, _, note = redaction.from_text(lambda system, user, predict: {"types": []} if predict == 500 else answer, "une LED qui clignote", lambda t: None)
             self.assertEqual((raw["liaisons"], left), (model()["liaisons"], []))
             self.assertIn("déjà" if answer and "convient" in answer else "pas réussi", note)
+
+    def look(self, system, user, predict):
+        """Une IA qui voit, simulée : elle lit les repères, puis le fil de chaque broche demandée."""
+        self.asked.append(user)
+        if "Quels composants" in user:
+            return {"composants": {"J1": "bornier 2 broches", "R1": "330", "D1": "Rouge", "PWR_FLAG": "1/0", "SW": "GND"}}
+        wires = {"J1.1": "5v", "J1.2": "masse", "R1.1": "5V", "R1.2": "N1", "D1.A": "n1", "D1.K": "GND", "Z9.1": "GND"}
+        return {k: wires.get(k, "") for k in [*json.loads(user), "Z9.1"]}
+
+    def test_lecture_d_image(self):
+        self.asked = []
+        raw, left = redaction.from_image(self.look, "", lambda t: None, "Schema R1 330 D1 J1")
+        self.assertEqual(left, [])
+        self.assertEqual([c["type"] for c in raw["composants"]], ["bornier_2", "resistance", "led"])
+        self.assertEqual(raw["liaisons"], {"5V": ["J1.1", "R1.1"], "GND": ["J1.2", "D1.K"], "N1": ["R1.2", "D1.A"]})
+        self.assertIn("Repères déjà lus : R1, D1, J1", self.asked[0])
+        for ref, value, kind in (("C1", "10u", "condensateur_polarise"), ("C2", "100n", "condensateur"), ("U1", "LM358", "ampli_op"), ("U2", "AMS1117-3.3", "regulateur_3v3"), ("D2", "1N4148", "diode_signal"),
+                                 ("Q1", "IRLZ44N", "mosfet_n"), ("U9", "XR2206", "XR2206")):
+            self.assertEqual(redaction.kind_of(ref, value), kind, value)
 
     def test_nettoyage(self):
         raw = redaction.tidy({"nom": "x" * 900, "composants": [{"ref": "r1", "type": "resistance", "valeur": 5, "pirate": 1}, "non"], "liaisons": {"A": "R1.1, R1.2"}, "tensions": {"A": "3,3", "B": "?"}})
@@ -276,7 +295,8 @@ class WorkshopTests(ServerBase):
         image = self.post("/api/files/upload", {"name": "schema.png", "data": base64.b64encode(buf.getvalue()).decode()})["id"]
         with patch.object(self.state.engine, "vision_models", lambda: [], create=True):
             self.assertIn("Aucune IA installée ne voit", self.post("/api/pcb/create", {"image": image}, 400)["error"])
-        with patch.object(self.shop, "_eyes", lambda: "voit"), patch.object(self.shop.share, "ask", lambda *a, **k: model()):
+        with patch.object(self.shop, "_eyes", lambda: "voit"), patch.object(self.shop.share, "ask", lambda job, system, user, predict, **k: WritingTests.look(self, system, user, predict)):
+            self.asked = []
             self.post("/api/pcb/create", {"image": image})
             self.assertIn("Brouillon", self.wait())
         p = self.get("/api/pcb/circuit?id=" + self.shop.job["project"])

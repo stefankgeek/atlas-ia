@@ -282,7 +282,7 @@ class Workshop:
             if not picture:
                 raise ValueError("Ce fichier n'est pas une image lisible.")
             eyes = self._eyes()
-            return self._launch(self._from_image, text, picture, eyes, first="Préparation de l'IA qui voit…")
+            return self._launch(self._from_image, text, picture, eyes, str(self.state.files.get(image).get("text") or ""), first="Préparation de l'IA qui voit…")
         if len(text) < 8:
             raise ValueError("Décris ton circuit en quelques mots.")
         if not self.state.engine.tags():
@@ -301,10 +301,10 @@ class Workshop:
         p = self._new(raw, left, origine="texte", manque=lack, note=note)
         return ("Circuit prêt : relis-le avant de fabriquer." if not left else "Circuit à corriger : Atlas montre ce qui ne va pas."), p["id"]
 
-    def _from_image(self, text, picture, eyes):
+    def _from_image(self, text, picture, eyes, read):
         look = lambda system, user, predict: self.share.ask(self, system, user, predict, model=eyes, images=[picture])
-        raw, left, lack = redaction.from_image(look, self._ask, text, self._say)
-        p = self._new(raw, left, origine="photo", photo=True, relu=False, manque=lack)
+        raw, left = redaction.from_image(look, text, self._say, read)
+        p = self._new(raw, left, origine="photo", photo=True, relu=False)
         (self.folder(p["id"]) / PHOTO).write_bytes(base64.b64decode(picture))          # à comparer avec le brouillon
         return "Brouillon lu sur ton image : compare chaque ligne avec l'original.", p["id"]
 
