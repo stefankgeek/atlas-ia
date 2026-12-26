@@ -38,7 +38,7 @@
   const HELP={telecommande:"La page d'Atlas est ouverte. Cet appareil envoie des demandes, ton PC fait tout le travail. Pour qu'il calcule : onglet « Calcul » sur le téléphone.",
     pret:"Il prête sa puissance et attend un travail.",expert:"Son propre Atlas peut répondre à une question du tien."};
   function text(d){
-    if(d.state==="a_relier")return(d.system||"")+(d.online?", visible en ce moment":", éteint ou hors ligne")+". Tailscale le montre, mais Atlas ne le connaît pas encore : relie-le avec le code.";
+    if(d.state==="a_relier")return(d.system||"")+(d.online?", visible en ce moment":", Tailscale y est coupé : allume-le sur l'appareil")+". Atlas ne le connaît pas encore : relie-le avec le code.";
     if(d.state==="absent")return(d.seen?"Vu le "+when(d.seen)+". ":"")+(d.via==="telephone"?"La page d'Atlas est fermée ou en veille sur le téléphone.":"Il est éteint, ou Atlas n'y tourne pas.");
     return d.work?d.work+(known(d.progress)?" · "+Math.round(d.progress*100)+" %":""):HELP[d.state]||"";
   }

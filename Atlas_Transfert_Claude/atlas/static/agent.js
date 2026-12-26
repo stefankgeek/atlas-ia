@@ -343,7 +343,7 @@ function subjectLine(msg,r){
     if(fresh)$("phone-done").textContent="« "+fresh.name+" » est relié. Tu peux ranger le code.";
     if(!d.code){$("phone-pair").classList.add("hidden");clearInterval(left)}
     $("phone-devices").replaceChildren(...(d.devices.length?d.devices.map(x=>noteItem(x.name,state(x),button("Retirer",act("telephone/forget",{id:x.id}),"secondary danger"))):[el("p","hint","Aucun téléphone relié.")]),
-      ...Object.values(core).filter(n=>n.state==="a_relier").map(n=>noteItem(n.name,n.system+", dans ton compte Tailscale, mais pas encore relié à Atlas."+(d.running?" Appuie sur « Relier un téléphone ».":" Appuie d'abord sur « Connecter mon téléphone »."))));
+      ...Object.values(core).filter(n=>n.state==="a_relier").map(n=>noteItem(n.name,n.system+(n.online?", dans ton compte Tailscale, mais pas encore relié à Atlas.":". Tailscale est coupé sur cet appareil : ouvre l'application Tailscale et allume l'interrupteur, même sur le même Wi-Fi.")+(!n.online?"":d.running?" Appuie sur « Relier un téléphone ».":" Appuie d'abord sur « Connecter mon téléphone »."))));
   }
   const act=(path,body)=>async()=>{$("phone-text").textContent="Un instant…";try{view(await plus(path,body))}catch(e){$("phone-text").textContent=e.message}};
   $("phone-on").onclick=()=>{wanted=true;act("telephone/on",{})()};$("phone-off").onclick=()=>{wanted=false;act("telephone/off",{})()};

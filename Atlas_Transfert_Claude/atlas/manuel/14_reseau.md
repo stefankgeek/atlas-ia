@@ -110,14 +110,14 @@ Conseil: Pour prêter la puissance du téléphone à ton PC, passe plutôt par �
 ouvre: phone-open
 fenetre: phone-dialog
 montre: #phone-code
-questions: pourquoi un code qr ; à quoi sert le numéro du téléphone ; le code qr ouvre une recherche google ; utiliser atlas depuis mon téléphone ; relier un téléphone ; parler à atlas hors de chez moi ; tailscale ; code qr du téléphone
+questions: ce site est inaccessible sur mon téléphone ; pourquoi un code qr ; à quoi sert le numéro du téléphone ; le code qr ouvre une recherche google ; utiliser atlas depuis mon téléphone ; relier un téléphone ; parler à atlas hors de chez moi ; tailscale ; code qr du téléphone
 mots: téléphone mobile distance dehors tailscale qr relier iphone android
 voir: telephone-securite suivre-travail android
 Ton téléphone, Android ou iPhone, devient une télécommande : c'est ton PC qui travaille, avec ton IA.
 Pourquoi: Tu peux discuter, répondre à une demande d'accord ou suivre un travail sans être devant le PC. Tailscale est le chemin privé entre tes appareils ; le code est la clé d'Atlas, demandée une seule fois.
 Comment: Sur le PC, Tailscale est installé avec Atlas. S'il manque, « Tout installer » l'ajoute. | Installe-le aussi sur le téléphone et connecte-toi. C'est gratuit pour un usage personnel. | Ouvre « Appareils connectés », puis « Mon téléphone », et appuie sur « Connecter mon téléphone ». Atlas règle ce PC tout seul. | La première fois, Tailscale peut demander ton accord : Atlas ouvre la page, tu acceptes, et il reprend tout seul. | Photographie le dessin : la page d'Atlas s'ouvre. Sans appareil photo, écris l'adresse affichée, puis les chiffres. | Dans le navigateur du téléphone, ajoute la page à l'écran d'accueil.
 Exemple: En courses, tu demandes « Que reste-t-il sur ma liste ? ».
-Conseil: Le PC doit être allumé et Atlas ouvert. Cet accord se donne une seule fois : sans lui, le téléphone ne peut pas entrer. Tailscale inscrit alors le nom de ton PC dans un registre public ; ce registre ne donne accès à rien.
+Conseil: « Ce site est inaccessible » : allume l'interrupteur de l'application Tailscale du téléphone, même sur le même Wi-Fi, et coupe tout autre VPN. Le PC doit être allumé et Atlas ouvert. Cet accord se donne une seule fois : sans lui, le téléphone ne peut pas entrer. Tailscale inscrit alors le nom de ton PC dans un registre public ; ce registre ne donne accès à rien.
 
 ## telephone-securite | Ce que ton téléphone a le droit de faire
 ouvre: phone-open
