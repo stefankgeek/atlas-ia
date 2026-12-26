@@ -309,6 +309,23 @@ class ParcTests(unittest.TestCase):
         self.parc.heard(c["id"], {"share": False})
         self.assertTrue(fits({"kind": "texte", "only": c["id"]}))
 
+    def test_partage_arrete_puis_redemande(self):
+        self.parc.switch(True)
+        i = self.join(start=False)["id"]
+        self.parc.share(i, True)
+        self.parc.beat(i, {"share": False})
+        self.assertFalse(self.parc.lending(i))
+        self.parc.beat(i, {"share": True})
+        self.assertTrue(self.parc.lending(i))
+        self.parc.share(i, False)
+        self.assertFalse(self.parc.beat(i, {"share": True})["share"])
+        self.parc.share(i, True)
+        self.assertFalse(self.parc.lending(i))              # il ferme son moteur : on attend qu'il l'ait rouvert
+        self.parc.beat(i, {"share": False})
+        self.assertFalse(self.parc.lending(i))
+        self.parc.beat(i, {"share": True})
+        self.assertTrue(self.parc.lending(i))
+
     def test_porte_fermee_par_defaut(self):
         self.assertIsNone(self.parc.gate)
         with self.assertRaises(ValueError):

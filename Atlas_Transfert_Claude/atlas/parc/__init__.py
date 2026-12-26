@@ -61,7 +61,7 @@ class Parc:
         except (OSError, ValueError):
             pass
         self.gate, self.error, self.code, self.address = None, "", None, None
-        self.live, self.tunnels, self.sharing, self.journal, self.seen_hosts = {}, {}, set(), [], (0, [])
+        self.live, self.tunnels, self.sharing, self.journal, self.seen_hosts, self.told = {}, {}, set(), [], (0, []), {}
         self.queue = Queue()
         self.meter, self.here, self.here_task, self.nodes = None, {}, None, []
         self.child = Child(self)
@@ -182,9 +182,9 @@ class Parc:
         return what == "taches" or not d.get("page") and bool(d["info"].get("engine"))
 
     def lending(self, i, age=LOST):
-        """L'appareil prête sa mémoire en ce moment : son moteur tourne et une prise du tunnel attend."""
+        """L'appareil prête sa mémoire en ce moment. ``told`` : si on vient de lui dire d'arrêter, son moteur se ferme, même s'il disait encore tourner."""
         t = self.tunnels.get(i)
-        return bool(t) and i in self.sharing and self.seen(i, age) and bool(self.live[i].get("share"))
+        return bool(t) and i in self.sharing and self.told.get(i, False) and self.seen(i, age) and bool(self.live[i].get("share"))
 
     def share(self, i, on):
         (self.sharing.add if on else self.sharing.discard)(i)
@@ -304,7 +304,8 @@ class Parc:
         task = str(data.get("task") or "")
         ours = not task or self.queue.beat(i, task, float(data.get("progress") or 0))
         busy = i in self.sharing or task
-        return {"limits": self.device(i)["limits"], "cancel": "" if ours else task, "share": i in self.sharing, "hosts": self.hosts(), "wait": 2 if busy else 3 if self.strategy.running else 5}
+        share = self.told[i] = i in self.sharing
+        return {"limits": self.device(i)["limits"], "cancel": "" if ours else task, "share": share, "hosts": self.hosts(), "wait": 2 if busy else 3 if self.strategy.running else 5}
 
     def fits(self, i):
         """Un appareil qui prête sa mémoire au chat ne reçoit rien d'autre : la réponse en cours passe avant tout."""
