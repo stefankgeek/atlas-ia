@@ -729,13 +729,11 @@ class Setup:
                            "detail": "Docker prêt, image Python présente." if ok else
                            "Docker prêt. Réparer télécharge les images Python et JavaScript (environ 300 Mo).",
                            "repair": None if ok else "images"})
-        import importlib.util
-        has = lambda m: importlib.util.find_spec(m) is not None
         from . import archives, voice
         from .pcb import kicad
         from .plus import missing_tools
         from .telephone import tailscale
-        heard, possible = has("faster_whisper"), voice.possible()
+        heard, possible = voice.available(), voice.possible()
         bad = heard and voice.broken()
         checks.append({"id": "voice", "label": "Dictée vocale locale (Whisper)", "status": "ok" if heard and not bad else "attention" if bad else "info",
                        "detail": "Installée, mais une bibliothèque audio trop récente l'empêche de marcher. Réparer installe la bonne version (environ 30 Mo)." if bad else

@@ -699,7 +699,7 @@ Le détail, version par version, est dans [VALIDATION.txt](Atlas_Transfert_Claud
 | [Mémoire insuffisante](docs/MANUEL.md#memoire-insuffisante) | Réduis le contexte dans « Diagnostics & modèles », ou change de modèle |
 | [« Port 11435 occupé »](docs/MANUEL.md#port-occupe) | Ferme toutes les fenêtres d'Atlas, puis rouvre-le |
 | [Un téléchargement échoue](docs/MANUEL.md#telechargement-bloque) | Vérifie la place libre et la connexion, puis appuie sur « Reprendre » : la partie reçue est gardée |
-| [Une mise à jour a été annulée](docs/MANUEL.md#maj-annulee) | La raison s'affiche dans Atlas ; si un fichier est occupé, redémarre le PC puis réessaie |
+| [Une mise à jour a été annulée](docs/MANUEL.md#maj-annulee) | La raison s'affiche dans Atlas ; si un fichier est occupé, redémarre le PC puis réessaie. Si Atlas ne s'ouvre plus, relance le dernier Setup : tes données restent |
 | [Le micro ne marche pas](docs/MANUEL.md#micro-refuse) | Autorise le micro dans Windows et installe la dictée |
 | [Un autre PC refuse la connexion](docs/MANUEL.md#noeud-refuse) | Vérifie l'adresse, le secret, l'empreinte et le pare-feu |
 | Le Studio ne lance pas les tests | Démarre Docker Desktop, puis clique sur « Vérifier Docker & image » |
