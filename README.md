@@ -515,7 +515,7 @@ Atlas essaie chaque répartition pour de vrai et garde la plus rapide : un appar
 
 | Fonction | Ce qu'elle fait |
 |---|---|
-| [Relier ton téléphone](docs/MANUEL.md#telephone-atlas) | Discuter, suivre un travail et répondre à une demande d'accord, par le lien chiffré de Tailscale. Ton PC reste allumé. |
+| [Relier ton téléphone](docs/MANUEL.md#telephone-atlas) | Discuter, suivre un travail et répondre à une demande d'accord, par le lien chiffré de Tailscale. Un code à photographier prouve une seule fois que ce téléphone est le tien. Ton PC reste allumé. |
 | [Sécurité](docs/MANUEL.md#telephone-securite) | Ce que le téléphone peut faire, et comment le retirer. |
 
 #### Disques & NAS

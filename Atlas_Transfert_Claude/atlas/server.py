@@ -89,6 +89,7 @@ class State:
         from .speech import Speech
         self.speech = Speech(path,self.load.read)   # v0.22.0 : Kokoro ou Qwen3-TTS
         self.progress = ""
+        self.using = None                      # v0.49.0 : agent, skills et IA de la dernière réponse
         self.last_error = ""
         self.path = path
         self.cluster=Cluster(path)
