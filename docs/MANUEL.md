@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 221 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 86 mots.
+Les 223 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 86 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -19,7 +19,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 - **[Skills et agents](#theme-07_skills)** : [Trouver et activer un skill ou un agent](#skills-activer), [Créer un skill ou un agent](#skill-creer), [Laisser Atlas créer ses skills](#evolution-skills), [Demander un skill à Atlas](#demander-skill), [Skills conseillés pour un projet](#proposer-skills-projet), [Le choix automatique des skills](#choix-automatique), [Importer des skills depuis GitHub](#skills-github)
 - **[Studio et projets](#theme-08_studio)** : [Créer un programme avec le Studio](#studio-projet), [Corriger un code existant](#studio-corriger), [Demander l'avis d'autres PC](#studio-options), [Autoriser des bibliothèques externes](#studio-bibliotheques), [Retrouver un projet du Studio](#studio-resultats), [Docker, le bac à sable](#docker), [Créer et régler un projet](#projet-reglages), [Ajouter des fichiers à un projet](#projet-fichiers), [La mémoire d'un projet](#projet-memoire), [Exporter, importer ou archiver un projet](#projet-exporter)
 - **[Atelier PCB](#theme-08b_pcb)** : [Créer une carte électronique](#atelier-pcb), [Installer KiCad](#installer-kicad), [Partir d'une photo ou d'un dessin de schéma](#pcb-image), [Corriger un circuit](#pcb-corriger), [Simuler un circuit](#pcb-simulation), [Obtenir les fichiers Gerber](#pcb-gerber), [Circuits en 230 V ou avec une batterie au lithium](#pcb-danger)
-- **[Explorateur et apprentissage web](#theme-09_web)** : [Apprendre un site entier](#apprendre-site), [Suivre la lecture d'un site](#apprendre-site-suivi), [Régler la lecture des sites](#apprendre-site-reglages), [Lancer une exploration](#explorateur-lancer), [Explorer régulièrement](#explorateur-horaires), [Les sites permis et interdits](#explorateur-sites), [Limiter le nombre de pages](#explorateur-pages), [La veille automatique (Apprentissage web)](#veille), [Le rythme de la veille](#veille-rythme)
+- **[Explorateur et apprentissage web](#theme-09_web)** : [Apprendre un site entier](#apprendre-site), [Suivre la lecture d'un site](#apprendre-site-suivi), [Régler la lecture des sites](#apprendre-site-reglages), [Lancer une exploration](#explorateur-lancer), [Explorer régulièrement](#explorateur-horaires), [Les sites permis et interdits](#explorateur-sites), [Limiter le nombre de pages](#explorateur-pages), [La veille automatique (Apprentissage web)](#veille), [La lecture approfondie de tes thèmes](#veille-profonde), [Suivre ce qu'Atlas étudie](#veille-suivi), [Le rythme de la veille](#veille-rythme)
 - **[Professeur et examen](#theme-10_professeur)** : [Lancer une séance du Professeur](#professeur-seance), [Choisir la bonne réponse](#professeur-trancher), [Régler les séances](#professeur-regler), [Passer un examen](#examen-passer), [Régler l'examen](#examen-regler), [Ajouter mes propres questions](#ajouter-question-examen)
 - **[Modèle Atlas et entraînement](#theme-11_entrainement)** : [Installer le modèle Atlas](#modele-atlas), [Enseigner une correction](#enseigner-correction), [Entraîner avec ma mémoire](#entrainer-memoire), [Préparer les poids et les modules](#poids-prepares), [L'entraînement automatique](#evolution-auto), [Étapes, exemples et progrès minimal](#entrainement-limites), [Les versions du modèle](#versions-modele)
 - **[Intelligence évolutive](#theme-12_evolutive)** : [Les modes de l'intelligence évolutive](#evolutive-mode), [Pause et arrêt d'urgence](#evolutive-urgence), [ACEE : raisonner sans modèle de langage](#acee), [DNGE et ANRE : créer des réseaux](#dnge-anre), [Guardian : protéger le PC](#limites-guardian), [Le rapport du jour](#rapport-jour)
@@ -2527,9 +2527,9 @@ Voir aussi : [Explorer régulièrement](#explorateur-horaires)
 <a name="veille"></a>
 ### La veille automatique (Apprentissage web)
 
-La veille collecte des pages sur tes thèmes, dans les sites de ta liste, et les garde dans la mémoire locale.
+La veille étudie tes thèmes dans les sites de ta liste, l'un après l'autre, et garde le résultat dans la mémoire locale.
 
-**Pourquoi ?** Tu peux ensuite poser tes questions hors ligne. L'explorateur, lui, choisit ses recherches et rédige des notes. « Apprendre un site » lit un seul site en entier.
+**Pourquoi ?** Tu peux ensuite poser tes questions hors ligne. L'explorateur, lui, choisit ses recherches sur tout le web. « Apprendre un site » lit un seul site en entier.
 
 **Comment faire**
 
@@ -2540,31 +2540,74 @@ La veille collecte des pages sur tes thèmes, dans les sites de ta liste, et les
 
 **Exemple** : Thème « Programmation Python », site docs.python.org.
 
-**Conseil** : Jusqu'à 100 thèmes et 500 sites. La veille ne modifie pas le modèle.
+**Conseil** : Jusqu'à 100 thèmes et 500 sites. Retire de la liste un site qui ne t'intéresse pas, comme Wikipédia : Atlas n'ouvre que les sites écrits ici. La veille ne modifie pas le modèle.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/veille.webp" alt="Capture : La veille automatique (Apprentissage web)" width="620">
 
-Voir aussi : [Le rythme de la veille](#veille-rythme) · [Lancer une exploration](#explorateur-lancer) · [Apprendre un site entier](#apprendre-site)
+Voir aussi : [La lecture approfondie de tes thèmes](#veille-profonde) · [Suivre ce qu'Atlas étudie](#veille-suivi) · [Le rythme de la veille](#veille-rythme) · [Lancer une exploration](#explorateur-lancer) · [Apprendre un site entier](#apprendre-site)
+
+<a name="veille-profonde"></a>
+### La lecture approfondie de tes thèmes
+
+Atlas lit les pages entières, suit les liens qui parlent de ton thème, regarde les schémas et les photos, puis écrit des fiches de savoir-faire.
+
+**Pourquoi ?** Le chat consulte ces fiches en premier. Sans la lecture approfondie, Atlas garde seulement le début du texte des pages.
+
+**Comment faire**
+
+- Coche « Lecture approfondie ».
+- « Regarder aussi les schémas et les photos » demande une IA locale qui voit.
+- « Pages par site à chaque visite » : 10 au départ. La visite suivante continue plus loin.
+- Appuie sur « Enregistrer ».
+
+**Exemple** : Thème « Dépanner une alimentation » : Atlas suit les discussions sur ce sujet et laisse les autres.
+
+**Conseil** : Compte 30 à 60 secondes par page, plus les images. Sur un petit PC, décoche la case ou baisse le nombre de pages.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/veille-profonde.webp" alt="Capture : La lecture approfondie de tes thèmes" width="620">
+
+Voir aussi : [La veille automatique (Apprentissage web)](#veille) · [Suivre ce qu'Atlas étudie](#veille-suivi) · [Apprendre un site entier](#apprendre-site)
+
+<a name="veille-suivi"></a>
+### Suivre ce qu'Atlas étudie
+
+« Ce qu'Atlas étudie » montre chaque visite : le thème, le site, les pages apprises, les images et les fiches.
+
+**Comment faire**
+
+- Déplie « fiches de savoir-faire » pour les lire.
+- « Dernières pages ouvertes » dit pourquoi une page a été écartée.
+- « Arrêter la lecture » coupe tout ; un prochain cycle continuera.
+- « Oublier cette visite » efface ses notes et ses fiches.
+- « Lire un de ces sites en entier », sous ta liste, l'envoie dans « Apprendre un site ».
+
+**Exemple** : « hors de ton thème » : la page parlait d'autre chose, Atlas ne l'a pas gardée.
+
+**Conseil** : Un site choisi dans « Apprendre un site » passe avant la veille. Une fiche peut contenir une erreur : vérifie avec les sources.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/veille-suivi.webp" alt="Capture : Suivre ce qu'Atlas étudie" width="620">
+
+Voir aussi : [La lecture approfondie de tes thèmes](#veille-profonde) · [Apprendre un site entier](#apprendre-site) · [Retrouver, modifier ou supprimer une note](#filtrer-notes)
 
 <a name="veille-rythme"></a>
 ### Le rythme de la veille
 
-Ces réglages fixent la fréquence et la quantité de pages collectées.
+Ces réglages fixent la fréquence et la quantité de pages lues.
 
 **Comment faire**
 
 - Coche « Activer la collecte périodique ».
 - « Intervalle » : 60 minutes au départ, 15 au minimum.
-- « Pages par cycle » : 4 au départ, 100 au maximum.
+- « Pages par cycle » : 20 au départ, 100 au maximum.
 - Appuie sur « Enregistrer », ou sur « Apprendre maintenant » pour un cycle immédiat.
 
 **Exemple** : Toutes les 1440 minutes, soit une fois par jour, avec 20 pages.
 
-**Conseil** : « Tester la recherche » vérifie que ta connexion fonctionne.
+**Conseil** : Un cycle attend que le précédent soit lu. « Tester la recherche » vérifie que ta connexion fonctionne.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/veille-rythme.webp" alt="Capture : Le rythme de la veille" width="620">
 
-Voir aussi : [La veille automatique (Apprentissage web)](#veille)
+Voir aussi : [La veille automatique (Apprentissage web)](#veille) · [La lecture approfondie de tes thèmes](#veille-profonde)
 
 <a name="theme-10_professeur"></a>
 ## Professeur et examen

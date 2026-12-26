@@ -270,6 +270,23 @@ class LearnTests(Base):
         self.assertEqual(len(fake.asked), asked)
         self.assertEqual(len(self.si.sheets(s["id"])), 2)                                # les anciennes fiches sont remplacées
 
+    def test_schema_decrit_mais_dit_inutile(self):
+        chat = self.engine.chat
+
+        def small(model, messages, **kw):
+            if messages[0]["content"].startswith("Tu regardes"):
+                return json.dumps({"useful": False, "kind": kind, "description": "Transformateur, pont D1 à D4, condensateur C1 puis régulateur vers la sortie 5 V.", "details": ["composant", "C1 1000 µF"]})
+            return chat(model, messages, **kw)
+        self.engine.chat = small
+        for kind, state in (("schéma", "vue"), ("photo", "ecartee")):
+            self.serve(forum())
+            self.si.add(ROOT)
+            s = self.wait()
+            self.assertEqual(s["pictures"].get(state), 1)
+            if state == "vue":
+                self.assertTrue([n for n in self.notes("web automatique") if "Détails : C1 1000 µF" in n["text"]])
+            self.si.forget(s["id"])
+
     def test_sans_ia_qui_voit(self):
         self.si.eyes = lambda: ""
         self.serve(forum())

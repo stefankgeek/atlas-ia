@@ -191,7 +191,7 @@ class Watcher:
 
     def tasks(self):
         s = self.state
-        for key, label, job in (("explorer", "Explorateur web", s.explorer), ("sites", "Apprendre un site", s.sites), ("teacher", "Professeur", s.teacher), ("exam", "Examen", s.exam), ("lab", "Labo sécurité", s.lab)):
+        for key, label, job in (("explorer", "Explorateur web", s.explorer), ("sites", "Apprendre un site", s.sites), ("topics", "Apprentissage web", s.topics), ("teacher", "Professeur", s.teacher), ("exam", "Examen", s.exam), ("lab", "Labo sécurité", s.lab)):
             message = str(job.message)
             if self.changed(key + ".message", message)[0] and message and job.running:
                 self.say("apprentissage", f"{label} : {message}")
@@ -200,7 +200,7 @@ class Watcher:
                 self.say("apprentissage", f"{label} : terminé.", repeat=2)
         new, _ = self.changed("learner", bool(s.learner.running))
         if new:
-            self.say("apprentissage", "Veille web : lecture des sources." if s.learner.running else "Veille web : terminée.", repeat=2)
+            self.say("apprentissage", "Veille web : recherche des pages." if s.learner.running else "Veille web : recherche terminée.", repeat=2)
         new, _ = self.changed("training", bool(s.evolution.running))
         if self.changed("training.message", s.evolution.message)[0] or new:
             self.say("apprentissage", "Entraînement : " + str(s.evolution.message))

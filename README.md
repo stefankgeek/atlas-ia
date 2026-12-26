@@ -247,7 +247,7 @@ Tout se passe sur ton PC. Atlas ne commande rien.
 
 #### Explorateur web et apprentissage web
 
-L'**apprentissage web** (la veille) collecte des pages dans une liste de sites. L'**explorateur** choisit lui-même ses recherches et rédige des notes.
+L'**apprentissage web** (la veille) étudie tes thèmes dans une liste de sites : pages entières, liens utiles, schémas et photos, puis fiches de savoir-faire. L'**explorateur** choisit lui-même ses recherches et rédige des notes.
 Ils ne font que lire, et seulement quand Atlas est ouvert.
 
 **Apprendre un site** lit un seul site en entier et en tire des fiches de savoir-faire. Tu colles un lien, et Atlas n'en sort jamais.
@@ -262,6 +262,8 @@ Ils ne font que lire, et seulement quand Atlas est ouvert.
 | [Sites permis et interdits](docs/MANUEL.md#explorateur-sites) | Tout le web public, ou seulement ta liste. |
 | [Nombre de pages](docs/MANUEL.md#explorateur-pages) | Une limite par exploration et une par jour. |
 | [Veille](docs/MANUEL.md#veille) | Tes thèmes et tes sites de confiance, avec des packs de documentation par langage. |
+| [Lecture approfondie](docs/MANUEL.md#veille-profonde) | L'IA locale suit les liens qui parlent de ton thème, sans quitter le site, regarde les images et écrit des fiches. |
+| [Suivre la veille](docs/MANUEL.md#veille-suivi) | Ce qu'Atlas étudie, ses fiches, et un bouton pour lire un site de ta liste en entier. |
 | [Rythme de la veille](docs/MANUEL.md#veille-rythme) | Intervalle et nombre de pages, ou un cycle immédiat. |
 
 ![Apprendre un site entier](docs/captures/apprendre-un-site.webp)
@@ -660,6 +662,7 @@ Le [fichier `.env`](docs/MANUEL.md#jeton-github) garde tes clés et quelques ré
 | IA en ligne | Hébergeurs simulés ; aucune vraie réponse vérifiée |
 | Niveaux « Non censuré » et « Extrême » | Testés avec un modèle simulé ; vrais modèles non essayés |
 | Apprendre un site | Mini-forum d'électronique fabriqué, lu par de vraies petites IA sous Linux, schéma compris ; pas de grand forum lu en entier. Une petite IA fait des erreurs dans ses fiches |
+| Apprentissage web approfondi | Même mini-forum : liens du thème suivis, page hors sujet écartée, fiche écrite ; pas encore de cycle complet sur de vrais sites |
 | Direction, Explorateur, Professeur, Examen | Testés avec des modèles simulés ; qualité réelle inconnue |
 | Entraînement LoRA | Testé avec un entraînement simulé ; aucun cycle réel sur carte graphique |
 | Modèle réparti, rig, NAS, Android | Prototypes, non validés sur de vraies machines |

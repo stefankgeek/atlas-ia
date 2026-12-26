@@ -13,12 +13,13 @@ from .assistant import clean_query
 from .web import search,read_page,host_allowed,fetch
 from .worker import secure_write
 
-DEFAULT={"enabled":False,"topics":[],"domains":[],"interval_minutes":60,"pages_per_cycle":4,"last_run":0}
+DEFAULT={"enabled":False,"topics":[],"domains":[],"interval_minutes":60,"pages_per_cycle":20,"deep":True,"images":True,"pages_per_site":10,"last_run":0}
 
 
 MAX_TOPICS=100
 MAX_DOMAINS=500
 MAX_PAGES=100
+DEEP_PAGES=20   # pages par cycle, au moins, au premier passage à la lecture approfondie
 DOMAIN_RE=re.compile(r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}")
 
 
@@ -50,14 +51,16 @@ def validate(data):
             raise ValueError(f"« {str(value)[:60]} » n'est pas un nom de domaine public (exemple : docs.python.org).")
         if d not in result:result.append(d)
     if len(result)>MAX_DOMAINS:raise ValueError(f"{len(result)} domaines saisis : {MAX_DOMAINS} maximum.")
-    try:interval=int(data.get("interval_minutes",60));pages=int(data.get("pages_per_cycle",4))
-    except (TypeError,ValueError):raise ValueError("Intervalle et pages par cycle : nombres entiers attendus.")
+    try:interval=int(data.get("interval_minutes",60));pages=int(data.get("pages_per_cycle",DEFAULT["pages_per_cycle"]));depth=int(data.get("pages_per_site",DEFAULT["pages_per_site"]))
+    except (TypeError,ValueError):raise ValueError("Intervalle, pages par cycle et pages par site : nombres entiers attendus.")
     if not 15<=interval<=10080:raise ValueError(f"Intervalle {interval} min : choisis entre 15 et 10080 minutes.")
     if not 1<=pages<=MAX_PAGES:raise ValueError(f"{pages} pages par cycle : choisis entre 1 et {MAX_PAGES}.")
+    if not 1<=depth<=MAX_PAGES:raise ValueError(f"{depth} pages par site : choisis entre 1 et {MAX_PAGES}.")
     if data.get("enabled") and not topics:raise ValueError("Pour activer la veille, ajoute au moins un thème.")
     if data.get("enabled") and not result:raise ValueError("Pour activer la veille, ajoute au moins un domaine.")
     return {"enabled":bool(data.get("enabled")),"topics":topics,"domains":result,
-            "interval_minutes":interval,"pages_per_cycle":pages}
+            "interval_minutes":interval,"pages_per_cycle":pages,
+            "deep":data.get("deep") is not False,"images":data.get("images") is not False,"pages_per_site":depth}
 
 
 def _words(text):
@@ -145,9 +148,11 @@ class Learner:
         self.cancel_cycle=threading.Event()
         self.config=dict(DEFAULT);self.running=False;self.last_result={};self.generation=0;self.cursor=0
         self.history=[]
+        self.study=None   # branché par le serveur (veille.TopicLearner) : lecture approfondie ; sans lui, simple collecte
         if self.path.is_file():
             try:
                 raw=json.loads(self.path.read_text(encoding="utf-8"))
+                if "deep" not in raw:raw["pages_per_cycle"]=max(DEEP_PAGES,int(raw.get("pages_per_cycle",0)))   # réglages d'avant la lecture approfondie
                 self.config.update(validate(raw))
                 self.config["last_run"]=float(raw.get("last_run",0))
                 self.cursor=int(raw.get("cursor",0))
@@ -168,6 +173,7 @@ class Learner:
             self.config={**new,"last_run":time.time()}
             self.cursor=0
             self.save()
+        if self.study:self.study.retain(new)
         return self.status()
     def status(self):
         with self.lock:
@@ -191,6 +197,8 @@ class Learner:
             if self.running:raise ValueError("Un cycle est déjà en cours.")
             if not self.config["topics"] or not self.config["domains"]:
                 raise ValueError("Enregistre d'abord des thèmes et des domaines.")
+            if self.config["deep"] and self.study and self.study.busy():
+                raise ValueError("Atlas lit encore les pages du cycle précédent. Le suivant partira après.")
             self.running=True
             self.cancel_cycle.clear()
             snapshot=dict(self.config);generation=self.generation
@@ -215,12 +223,18 @@ class Learner:
             pairs=pairs[start:]+pairs[:start]
             seen=set();visited=0
             budget=min(len(pairs),max(4,cfg["pages_per_cycle"]))
+            deep=cfg["deep"] and self.study is not None and self.study.ready()   # sans IA locale : collecte simple
+            counts["deep"]=bool(deep);counts["planned"]=0
             for topic,domain in pairs[:budget]:
-                if self.cancel_cycle.is_set() or self.stop.is_set() or counts["read"]>=cfg["pages_per_cycle"]:break
+                if self.cancel_cycle.is_set() or self.stop.is_set() or max(counts["read"],counts["planned"])>=cfg["pages_per_cycle"]:break
                 visited+=1
                 try:rows=find(topic,domain)
                 except Exception as exc:counts["errors"].append(f"{domain} · {topic} : {str(exc)[:220]}");continue
                 if not rows:counts["empty"]=counts.get("empty",0)+1;continue
+                if deep:
+                    try:counts["planned"]+=self.study.add_visit(topic,domain,[r["url"] for r in rows],min(cfg["pages_per_site"],cfg["pages_per_cycle"]-counts["planned"]),cfg["images"])
+                    except Exception as exc:counts["errors"].append(f"{domain} · {topic} : {str(exc)[:220]}")
+                    continue
                 for row in rows:
                     if self.cancel_cycle.is_set() or self.stop.is_set() or counts["read"]>=cfg["pages_per_cycle"]:break
                     try:
@@ -242,10 +256,10 @@ class Learner:
                 counts["cancelled"]=self.cancel_cycle.is_set() or self.stop.is_set()
                 counts["time"]=time.time()
                 counts["errors"]=counts["errors"][:8]
-                if counts.get("empty") and not counts["read"] and not counts["errors"]:
+                if counts.get("empty") and not counts["read"] and not counts.get("planned") and not counts["errors"]:
                     counts["errors"].append("Aucun résultat de recherche : essaie des thèmes plus précis ou d'autres domaines (bouton Tester).")
                 self.last_result=counts;self.running=False
-                self.history=(self.history+[{k:counts.get(k,0) for k in ("time","added","updated","duplicate","read","empty")}|
+                self.history=(self.history+[{k:counts.get(k,0) for k in ("time","added","updated","duplicate","read","empty","planned")}|
                                             {"errors":len(counts["errors"])}])[-20:]
                 if generation==self.generation:
                     self.config["last_run"]=time.time()

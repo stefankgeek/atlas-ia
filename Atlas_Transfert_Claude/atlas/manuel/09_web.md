@@ -90,20 +90,45 @@ reglages: learning-topics learning-domains
 saisie: learning-topics=Programmation Python ; learning-domains=docs.python.org
 questions: à quoi sert l'apprentissage web ; ajouter des sites à apprendre ; différence entre explorateur et apprentissage web
 mots: veille thèmes domaines collecte documentation
-voir: veille-rythme explorateur-lancer apprendre-site
-La veille collecte des pages sur tes thèmes, dans les sites de ta liste, et les garde dans la mémoire locale.
-Pourquoi: Tu peux ensuite poser tes questions hors ligne. L'explorateur, lui, choisit ses recherches et rédige des notes. « Apprendre un site » lit un seul site en entier.
+voir: veille-profonde veille-suivi veille-rythme explorateur-lancer apprendre-site
+La veille étudie tes thèmes dans les sites de ta liste, l'un après l'autre, et garde le résultat dans la mémoire locale.
+Pourquoi: Tu peux ensuite poser tes questions hors ligne. L'explorateur, lui, choisit ses recherches sur tout le web. « Apprendre un site » lit un seul site en entier.
 Comment: Ouvre « Apprentissage web ». | Écris un thème par ligne et un site de confiance par ligne. | Ou déplie « Pack documentation officielle des langages » et coche tes langages. | Appuie sur « Enregistrer ».
 Exemple: Thème « Programmation Python », site docs.python.org.
-Conseil: Jusqu'à 100 thèmes et 500 sites. La veille ne modifie pas le modèle.
+Conseil: Jusqu'à 100 thèmes et 500 sites. Retire de la liste un site qui ne t'intéresse pas, comme Wikipédia : Atlas n'ouvre que les sites écrits ici. La veille ne modifie pas le modèle.
+
+## veille-profonde | La lecture approfondie de tes thèmes
+ouvre: learning-open
+fenetre: learning-dialog
+reglages: learning-deep learning-images learning-site-pages
+questions: l'apprentissage web lit-il les liens et les photos ; apprendre un thème en profondeur ; regarder les schémas pendant la veille
+mots: approfondie liens schémas photos fiches thème images
+voir: veille veille-suivi apprendre-site
+Atlas lit les pages entières, suit les liens qui parlent de ton thème, regarde les schémas et les photos, puis écrit des fiches de savoir-faire.
+Pourquoi: Le chat consulte ces fiches en premier. Sans la lecture approfondie, Atlas garde seulement le début du texte des pages.
+Comment: Coche « Lecture approfondie ». | « Regarder aussi les schémas et les photos » demande une IA locale qui voit. | « Pages par site à chaque visite » : 10 au départ. La visite suivante continue plus loin. | Appuie sur « Enregistrer ».
+Exemple: Thème « Dépanner une alimentation » : Atlas suit les discussions sur ce sujet et laisse les autres.
+Conseil: Compte 30 à 60 secondes par page, plus les images. Sur un petit PC, décoche la case ou baisse le nombre de pages.
+
+## veille-suivi | Suivre ce qu'Atlas étudie
+ouvre: learning-open
+fenetre: learning-dialog
+montre: #learning-visits
+questions: voir ce que la veille a appris ; arrêter la lecture de la veille ; lire en entier un site de ma liste
+mots: visites fiches arrêter oublier progression entier
+voir: veille-profonde apprendre-site filtrer-notes
+« Ce qu'Atlas étudie » montre chaque visite : le thème, le site, les pages apprises, les images et les fiches.
+Comment: Déplie « fiches de savoir-faire » pour les lire. | « Dernières pages ouvertes » dit pourquoi une page a été écartée. | « Arrêter la lecture » coupe tout ; un prochain cycle continuera. | « Oublier cette visite » efface ses notes et ses fiches. | « Lire un de ces sites en entier », sous ta liste, l'envoie dans « Apprendre un site ».
+Exemple: « hors de ton thème » : la page parlait d'autre chose, Atlas ne l'a pas gardée.
+Conseil: Un site choisi dans « Apprendre un site » passe avant la veille. Une fiche peut contenir une erreur : vérifie avec les sources.
 
 ## veille-rythme | Le rythme de la veille
 ouvre: learning-open
 reglages: learning-interval learning-pages learning-enabled
 questions: à quelle fréquence atlas apprend ; activer la collecte ; apprendre maintenant
 mots: intervalle minutes cycle pages activer
-voir: veille
-Ces réglages fixent la fréquence et la quantité de pages collectées.
-Comment: Coche « Activer la collecte périodique ». | « Intervalle » : 60 minutes au départ, 15 au minimum. | « Pages par cycle » : 4 au départ, 100 au maximum. | Appuie sur « Enregistrer », ou sur « Apprendre maintenant » pour un cycle immédiat.
+voir: veille veille-profonde
+Ces réglages fixent la fréquence et la quantité de pages lues.
+Comment: Coche « Activer la collecte périodique ». | « Intervalle » : 60 minutes au départ, 15 au minimum. | « Pages par cycle » : 20 au départ, 100 au maximum. | Appuie sur « Enregistrer », ou sur « Apprendre maintenant » pour un cycle immédiat.
 Exemple: Toutes les 1440 minutes, soit une fois par jour, avec 20 pages.
-Conseil: « Tester la recherche » vérifie que ta connexion fonctionne.
+Conseil: Un cycle attend que le précédent soit lu. « Tester la recherche » vérifie que ta connexion fonctionne.

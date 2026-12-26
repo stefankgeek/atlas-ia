@@ -616,3 +616,13 @@ v0.38.0-exp (une miniature pour chaque fichier de la discussion), 25/12/2026 :
   page HTML montrée sans lancer son script ni charger son image en ligne.
 - Le schéma KiCad essayé est un petit schéma écrit à la main.
 - NON vérifié : le rendu de documents Office complexes par rapport à Office (Atlas les dessine lui-même, la mise en page peut différer), et le PC Windows de l'auteur.
+
+v0.41.0-exp (apprentissage web approfondi), 26/12/2026 :
+- tests/test_veille.py (faux web, fausse IA) : liens suivis sans quitter le site, page hors du thème écartée sans appeler l'IA, schéma regardé, fiches et conclusion retrouvées par le chat,
+  visite suivante qui continue plus loin sans rien relire, page relue après un mois, page déjà apprise pour un autre thème, arrêt, réglages, limite de pages, site choisi qui passe avant,
+  collecte simple sans IA locale ou au choix, anciens réglages repris.
+- Exécuté avec le vrai moteur Ollama (Linux, processeur), Qwen3 1.7B et Qwen3-VL 2B, sur un mini-forum fabriqué : une discussion de départ, un cours trouvé par les liens, une recette
+  écartée, une fiche et une conclusion. Le lien vers Wikipédia n'a pas été ouvert. La petite IA avait bien décrit le schéma, mais l'avait dit « inutile » : un schéma décrit est maintenant gardé.
+- Constat : cette petite IA confond encore diode coupée et diode en court-circuit dans sa fiche. Les sources sont citées pour vérifier.
+- Page ouverte dans Chromium, taille PC et 390 px, clair et sombre. « Lire ce site en entier » ouvre « Apprendre un site » avec l'adresse remplie.
+- NON vérifié : un cycle complet avec un vrai moteur de recherche et de vrais sites, le PC Windows de l'auteur avec sa carte AMD, et le temps réel d'un cycle avec images.
