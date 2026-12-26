@@ -660,3 +660,9 @@ v0.43.0-exp (le code s'ouvre à droite), 26/12/2026 :
 - Page ouverte dans Chromium, de 360 à 1440 px, clair et sombre : ouverture, menu, copie au bouton et à la souris identiques au code, téléchargement, longues lignes, Échap, aperçu HTML.
 - « Exécuter » dans le panneau : seul le message d'erreur sans Docker a été vu, avec « Vérifier & réparer ». Le bac à sable lui-même n'a pas changé.
 - NON vérifié : la vraie fenêtre Windows de l'auteur, et une vraie réponse d'IA du début à la fin.
+
+v0.46.0-exp (les options du message se cachent), 26/12/2026 :
+- tests/test_options_chat.py : les 12 options derrière le bouton, cachées au départ ; résumé limité à ce qui a changé.
+- Page ouverte dans Chromium à 1280, 390 et 340 px, clair et sombre : ouverture, choix gardés, fermeture au clic dans le message, à la frappe et avec Échap, « Ouvrir ce réglage » du manuel, Mode expert.
+- Hauteur de la zone de message mesurée à 1280 px : 223 px avant (283 en Mode expert), 170 px après. À 390 px : 388 avant (633 en Mode expert), 170 après.
+- NON vérifié : la vraie fenêtre Windows de l'auteur.

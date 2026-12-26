@@ -335,7 +335,7 @@ div.math-raw{display:block;white-space:pre-wrap;padding:8px 10px}
 .artifact-head .mini .ico+*{margin-left:5px}.artifact-head .mini{gap:5px;white-space:nowrap}
 /* La discussion rétrécit à côté du panneau : la barre du haut et les réglages du message se resserrent. */
 @media(min-width:1101px){.with-artifact .topbar{padding:14px 20px;gap:12px}.with-artifact .topbar p,.with-artifact .top-actions span,.with-artifact .chat-project>span{display:none}.with-artifact h1{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.with-artifact .chat-project{min-width:0}.with-artifact .chat-project select{max-width:130px}
-.with-artifact .messages{padding-left:20px;padding-right:20px}.with-artifact .composer-controls{flex-wrap:wrap;justify-content:flex-end}.with-artifact .controls-left{flex:1 1 100%}.with-artifact .controls-left select{max-width:130px}}
+.with-artifact .messages{padding-left:20px;padding-right:20px}.with-artifact .controls-left select{max-width:130px}}
 .artifact-panel{container-type:inline-size}.artifact-head select{min-width:80px;flex:0 1 auto}.artifact-head>:not(select){flex-shrink:0}.artifact-spacer{flex-shrink:1!important}
 @container (max-width:600px){.artifact-head{gap:4px}.artifact-head>.ico,#artifact-run span{display:none}.artifact-tabs button{padding:5px 7px}}
 @media(max-width:1100px){#artifact-wide{display:none}}
@@ -768,11 +768,18 @@ textarea.lab-input{font-family:ui-monospace,Consolas,monospace;font-size:13px}
 .nav-more{color:#a3b8bd}
 .nav-advanced{display:none;gap:1px}
 .nav-children.more .nav-advanced,:root[data-expert] .nav-advanced{display:grid}
-:root[data-expert] .nav-more,:root[data-expert] .more-options{display:none}
-.rare-options{display:none;align-items:flex-end;gap:9px;flex-wrap:wrap}
-.rare-options.open,:root[data-expert] .rare-options{display:flex}
-.more-options{border:1px solid var(--line);border-radius:7px;padding:7px 9px;font-size:12px;color:var(--sub);background:none}
-.more-options:hover{color:var(--ink)}
+:root[data-expert] .nav-more{display:none}
+#chat-options{padding:11px 14px 9px;border-top:1px solid var(--line);max-height:45vh;overflow:auto}
+#chat-options>.hint{flex-basis:100%;margin:0;font-size:11px}
+.options-toggle{display:flex;align-items:center;gap:7px;min-width:0;margin-right:auto;border:1px solid var(--line);border-radius:9px;padding:9px 11px;font-size:12px;color:var(--ink);background:none;white-space:nowrap}
+.options-toggle:hover,.options-toggle[aria-expanded=true]{border-color:var(--accent)}
+.options-toggle .ico{width:15px;height:15px;flex:none}
+.options-toggle small{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:11px;color:var(--sub)}
+.options-toggle small:empty{display:none}
+#options-label{overflow:hidden;text-overflow:ellipsis}
+@media(max-width:480px){.options-toggle{padding:9px}.options-toggle small{display:none}}
+@media(max-width:360px){.options-toggle .ico{display:none}}
+.composer-controls>:not(.options-toggle){flex-shrink:0}
 .stop-all{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-bottom:12px;padding:8px;border:1px solid #7d5552;border-radius:8px;color:#f3c9c4;font-size:13px;font-weight:600}
 .stop-all:hover{background:#4a2f33;color:#fff}
 .stop-all .ico{width:16px;height:16px}

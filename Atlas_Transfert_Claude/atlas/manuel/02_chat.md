@@ -5,7 +5,7 @@ fenetre:
 reglages: prompt
 questions: comment poser une question ; comment écrire à Atlas ; envoyer un message ; aller à la ligne
 mots: message demande envoyer entrée
-voir: modele-chat joindre-fichier dicter calcul-direct
+voir: options-message modele-chat joindre-fichier dicter calcul-direct
 La zone du bas est l'endroit où tu parles à Atlas. Il répond avec l'IA choisie dans le menu « Modèle ».
 Comment: Écris ta demande. | Appuie sur Entrée pour l'envoyer. | Appuie sur Maj+Entrée pour aller à la ligne. | Appuie sur Échap ou « Arrêter » pour stopper une réponse.
 Exemple: « Écris un mail poli pour demander un report de rendez-vous à jeudi. »
@@ -22,6 +22,17 @@ Pourquoi: Le résultat est exact et immédiat. Une IA peut se tromper dans un ca
 Comment: Écris = suivi de ton calcul. | Appuie sur Entrée.
 Exemple: = 1250*1.2 affiche 1500.
 
+## options-message | Ouvrir et cacher les options du message
+montre: #chat-options
+questions: où sont les options du message ; cacher les options ; où est passé le menu modèle ; réduire la zone de texte ; où sont le mode, le style et l'agent
+mots: options cacher afficher bouton zone message réglages taille
+voir: modele-chat internet-chat agent-chat
+Le bouton « Options », sous la zone de texte, montre ou cache les réglages du message : modèle, Internet, réflexion, mémoire, niveau, mode, style, agent et le reste.
+Pourquoi: La zone de texte prend moins de place, et la discussion en gagne.
+Comment: Appuie sur « Options ». | Fais tes choix. | Clique dans ton message ou commence à écrire : les options se recachent. « Cacher » et Échap le font aussi.
+Exemple: Choisis « Approfondie » dans « Internet », puis reviens à ton message : « Recherche approfondie » reste écrit à côté du bouton.
+Conseil: Cachées, les options restent actives. À côté du bouton, Atlas écrit l'IA choisie et ce que tu as changé. Sur un écran étroit, seul le bouton reste.
+
 ## modele-chat | Choisir l'IA qui répond
 reglages: model
 valeur: modele
@@ -30,7 +41,7 @@ mots: modèle automatique routeur sélection
 voir: catalogue routeur non-censure aucun-modele
 Le menu « Modèle » choisit l'IA qui répond à cette conversation.
 Pourquoi: Un petit modèle répond vite. Un gros modèle répond mieux, mais plus lentement.
-Comment: Ouvre le menu « Modèle » sous ton message. | Garde « Automatique » si tu hésites : Atlas prend le meilleur modèle qui tient dans ton PC. | Choisis « Routeur Atlas » pour utiliser une IA en ligne gratuite.
+Comment: Appuie sur « Options », sous la zone de texte. | Ouvre le menu « Modèle ». | Garde « Automatique » si tu hésites : Atlas prend le meilleur modèle qui tient dans ton PC. | Choisis « Routeur Atlas » pour utiliser une IA en ligne gratuite.
 Exemple: qwen3:4b pour une question simple, qwen2.5-coder:7b pour du code.
 Conseil: À chaque démarrage, Atlas revient à l'IA locale par défaut, que tu choisis dans « Mes IA installées ». Une IA en ligne n'est jamais choisie dans ton dos. Le menu est grisé quand le niveau « Non censuré » ou « Extrême » est actif.
 
@@ -41,7 +52,7 @@ mots: mode persona code programmation
 voir: modele-chat studio-projet
 Le mode donne une consigne de départ à l'IA : répondre à tout, ou se concentrer sur le code.
 Pourquoi: En mode Développeur, elle donne les fichiers, les commandes d'installation et les tests.
-Comment: Sous la zone de texte, appuie sur « Plus d'options ». | Ouvre « Mode » sous ton message. | Choisis « Développeur » pour programmer, « Généraliste » pour le reste.
+Comment: Appuie sur « Options », sous la zone de texte. | Ouvre « Mode ». | Choisis « Développeur » pour programmer, « Généraliste » pour le reste.
 Exemple: Pour « crée un site vitrine », prends « Développeur ».
 
 ## style-reponse | Style de réponse
@@ -50,7 +61,7 @@ questions: réponses plus courtes ; réponses trop longues ; changer le style ; 
 mots: style concis détaillé pédagogue formel ton longueur
 voir: style-personnalise caractere
 Le style règle la façon de répondre : Normal, Concis, Détaillé, Pédagogue, Formel ou Personnalisé.
-Comment: Sous la zone de texte, appuie sur « Plus d'options ». | Ouvre « Style » sous ton message. | Choisis un style : il reste actif jusqu'à ce que tu le changes.
+Comment: Appuie sur « Options », sous la zone de texte. | Ouvre « Style ». | Choisis un style : il reste actif jusqu'à ce que tu le changes.
 Exemple: « Pédagogue » explique comme à un débutant, avec un exemple. « Concis » va droit au but.
 Conseil: « Personnalisé » utilise le texte que tu écris dans « Mémoire personnelle ».
 
@@ -61,7 +72,7 @@ mots: agent skill spécialiste automatique
 voir: creer-discussion skills-activer choix-automatique
 Un agent est un spécialiste, un skill est une méthode. Atlas les ajoute à sa consigne quand ils sont utiles.
 Pourquoi: L'IA suit alors une vraie méthode au lieu d'improviser.
-Comment: Sous la zone de texte, appuie sur « Plus d'options ». | Laisse « Agent » sur « Automatique ». | Choisis un agent précis pour l'imposer, ou « Aucun » pour t'en passer. | Décoche « Skills » pour une réponse sans méthode ajoutée.
+Comment: Appuie sur « Options », sous la zone de texte. | Laisse « Agent » sur « Automatique ». | Choisis un agent précis pour l'imposer, ou « Aucun » pour t'en passer. | Décoche « Skills » pour une réponse sans méthode ajoutée.
 Exemple: Pour contrôler un formulaire, force un agent de sécurité.
 Conseil: Un agent choisi à la main apporte aussi ses skills et son IA. Pour en créer un, écris « Crée un agent qui… ».
 
@@ -72,7 +83,7 @@ mots: web recherche sources google hors ligne
 voir: explorateur-lancer veille
 Ce menu décide si Atlas peut chercher sur le web avant de répondre.
 Pourquoi: Une IA ne connaît pas l'actualité. Une recherche lui donne des pages récentes, citées sous la réponse.
-Comment: « Automatique » : Atlas cherche seulement si c'est utile. | « Forcé » : il cherche à chaque fois. | « Approfondie » : plusieurs recherches, jusqu'à 12 pages, puis un rapport. | « Désactivé » : aucune recherche web pour ce message.
+Comment: Appuie sur « Options », sous la zone de texte. | « Automatique » : Atlas cherche seulement si c'est utile. | « Forcé » : il cherche à chaque fois. | « Approfondie » : plusieurs recherches, jusqu'à 12 pages, puis un rapport. | « Désactivé » : aucune recherche web pour ce message.
 Exemple: « Compare trois aspirateurs robots de cette année » : prends « Approfondie ».
 Conseil: Les mots-clés partent vers un moteur de recherche public. N'y mets rien de confidentiel.
 
@@ -82,7 +93,7 @@ questions: à quoi sert réflexion ; faire réfléchir l'ia ; thinking
 mots: réflexion raisonnement réfléchir lent
 voir: modele-chat atlas-lent
 Le modèle réfléchit avant de répondre. C'est plus lent, mais meilleur pour les questions difficiles.
-Comment: Coche « Réflexion » sous ton message. | Lis la réflexion en direct ; elle se replie ensuite au-dessus de la réponse.
+Comment: Appuie sur « Options », sous la zone de texte. | Coche « Réflexion ». | Lis la réflexion en direct ; elle se replie ensuite au-dessus de la réponse.
 Exemple: Coche-la pour un problème de logique ou un bug compliqué. Décoche-la pour une question simple.
 Conseil: Elle marche avec Qwen3, les modèles Atlas et DeepSeek-R1. Avec un autre modèle, Atlas répond directement et te le dit.
 
@@ -93,7 +104,7 @@ mots: mémoire notes documents
 voir: ajouter-note souvenirs
 Cochée, Atlas cherche dans tes notes et tes documents les passages utiles à ta question.
 Pourquoi: Il répond avec tes informations à toi, pas seulement avec ce qu'il a appris.
-Comment: Laisse la case cochée en général. | Décoche-la pour une réponse neutre, sans tes notes.
+Comment: Appuie sur « Options », sous la zone de texte. | Laisse la case cochée en général. | Décoche-la pour une réponse neutre, sans tes notes.
 Exemple: « Quelles sont les conventions de mon projet ? » a besoin de la mémoire.
 
 ## non-censure | Le niveau : Normal, Non censuré ou Extrême
@@ -103,18 +114,18 @@ mots: censure censuré refus refuse uncensored abliterated libre morale tabou ex
 voir: modele-chat catalogue memoire-insuffisante
 Le menu « Niveau » règle la liberté de ton d'Atlas dans le chat. Il revient à « Normal » à chaque ouverture.
 Pourquoi: Un modèle normal refuse parfois une question légale par excès de prudence. Les deux autres niveaux utilisent un modèle local dont on a retiré les refus.
-Comment: « Normal » : le modèle choisi répond, avec ses refus habituels. | « Non censuré » : presque tous les sujets, sans morale ; un danger réel est encore signalé. | « Extrême » : sans avertissement ni détour, y compris des sujets crus ou sombres et la fiction pour adultes. Atlas te demande de confirmer. | La première fois, accepte le téléchargement : Atlas propose la taille adaptée à ce PC. | Un bandeau reste affiché, rouge pour « Extrême ». Remets « Normal » pour retrouver ton modèle.
+Comment: Appuie sur « Options », sous la zone de texte. | « Normal » : le modèle choisi répond, avec ses refus habituels. | « Non censuré » : presque tous les sujets, sans morale ; un danger réel est encore signalé. | « Extrême » : sans avertissement ni détour, y compris des sujets crus ou sombres et la fiction pour adultes. Atlas te demande de confirmer. | La première fois, accepte le téléchargement : Atlas propose la taille adaptée à ce PC. | Un bandeau reste affiché, rouge pour « Extrême ». Remets « Normal » pour retrouver ton modèle.
 Exemple: Carte de 16 Go : Qwen3 14B (9 Go). Carte de 8 Go : Qwen3 8B (5 Go). Petit PC sans carte : 0.6B ou 1.7B.
 Conseil: Le guide « Premiers pas » explique aussi ces niveaux. Ce modèle n'est pas plus intelligent et se trompe plus souvent : vérifie ce qui touche à la santé, à l'argent ou à la loi. À tous les niveaux, Atlas a pour consigne de refuser d'aider à causer un tort grave à quelqu'un (armes, virus, piratage d'autrui) et tout contenu sexuel impliquant un mineur. Le Professeur, l'explorateur, le Labo, le Studio et l'entraînement gardent le modèle normal. Les connecteurs demandent toujours ton accord. Si tu changes de matériel, Atlas te propose une autre taille.
 
 ## connecteurs-chat | La case Connecteurs
-montre: .composer-controls
+montre: #chat-options
 reglages: use-connectors
 questions: où est la case connecteurs ; utiliser un connecteur dans le chat
 mots: outils mcp
 voir: connecteurs-ajouter connecteurs-regles
 Cochée, l'IA peut utiliser les outils des connecteurs que tu as activés, avec ton accord.
-Comment: Sous la zone de texte, appuie sur « Plus d'options ». | Ajoute et active d'abord un connecteur : la case apparaît ensuite sous ton message. | Coche-la. | Quand une demande d'accord s'affiche, choisis « Autoriser une fois », « Toujours autoriser cet outil » ou « Refuser ».
+Comment: Ajoute et active d'abord un connecteur. | Appuie sur « Options », sous la zone de texte. | Coche « Connecteurs ». | Quand une demande d'accord s'affiche, choisis « Autoriser une fois », « Toujours autoriser cet outil » ou « Refuser ».
 Exemple: Avec le connecteur « heure », demande « Quelle heure est-il à Tokyo ? ».
 Conseil: Aux niveaux « Non censuré » et « Extrême », Atlas demande ton accord à chaque outil, même réglé sur « Toujours ».
 
@@ -125,7 +136,7 @@ mots: réseau experts pc partage
 voir: inscrire-machine
 Cochée, Atlas envoie ta demande aux PC que tu as inscrits, puis fait la synthèse de leurs réponses.
 Pourquoi: Plusieurs modèles donnent plusieurs avis. Cela ne réunit pas leur mémoire.
-Comment: Sous la zone de texte, appuie sur « Plus d'options ». | Inscris d'abord une machine dans « Réseau de calcul ». | Coche « Experts réseau » pour les demandes que tu acceptes de partager.
+Comment: Inscris d'abord une machine dans « Réseau de calcul ». | Appuie sur « Options », sous la zone de texte. | Coche « Experts réseau » pour les demandes que tu acceptes de partager.
 Exemple: Un PC propose une solution, un autre la relit.
 
 ## travail-a-plusieurs | Le travail à plusieurs
@@ -135,7 +146,7 @@ mots: équipe ensemble collaboration relecture vérifier corriger plusieurs ia
 voir: qui-fait-quoi experts-reseau modele-atlas
 Tes IA se partagent une demande : une prépare, une répond, une autre relit, puis la réponse est corrigée si besoin.
 Pourquoi: Une seconde IA voit des erreurs que la première laisse passer.
-Comment: Sous la zone de texte, appuie sur « Plus d'options ». | Coche « Travail à plusieurs ». | Sous la réponse, ouvre « Travail à plusieurs » pour voir qui a fait quoi et la première réponse.
+Comment: Appuie sur « Options », sous la zone de texte. | Coche « Travail à plusieurs ». | Sous la réponse, ouvre « Travail à plusieurs » pour voir qui a fait quoi et la première réponse.
 Exemple: Pour un petit programme Python complet, Atlas l'exécute aussi dans Docker, sans réseau ni accès à tes fichiers, et fait corriger ce qui échoue.
 Conseil: Compte deux à quatre fois plus de temps. Une relecture n'est pas une preuve. Avec une seule IA installée, elle relit son propre travail : c'est moins utile. Ce n'est pas un modèle MoE : là, les experts sont à l'intérieur d'une seule IA.
 
