@@ -661,6 +661,14 @@ v0.43.0-exp (le code s'ouvre à droite), 26/12/2026 :
 - « Exécuter » dans le panneau : seul le message d'erreur sans Docker a été vu, avec « Vérifier & réparer ». Le bac à sable lui-même n'a pas changé.
 - NON vérifié : la vraie fenêtre Windows de l'auteur, et une vraie réponse d'IA du début à la fin.
 
+v0.44.0-exp (télécharger ses fichiers, compressés ou non), 26/12/2026 :
+- tests/test_telechargement.py : fichier tel quel, vrai 7z et vrai ZIP, RAR refusé sans WinRAR, archive existante gardée telle quelle, plusieurs fichiers dans un dossier ou une archive,
+  fichier présent jamais remplacé, dossier introuvable, disque plein sans morceau laissé, réglages gardés, chemins sortant du dossier refusés.
+- Page ouverte dans Chromium (1 180 px, et 390 px en sombre) avec un vrai serveur Atlas : nom et format choisis, annulation, mauvais dossier puis un autre, sélection dans « Mes fichiers »,
+  « Garder ces choix et ne plus me demander », « Tout télécharger ».
+- Un ZIP est fait par Atlas même si WinZip est installé : le format est le même.
+- NON vérifié : un vrai RAR avec WinRAR, la fenêtre Windows « Choisir un dossier » et le PC Windows de l'auteur.
+
 v0.46.0-exp (les options du message se cachent), 26/12/2026 :
 - tests/test_options_chat.py : les 12 options derrière le bouton, cachées au départ ; résumé limité à ce qui a changé.
 - Page ouverte dans Chromium à 1280, 390 et 340 px, clair et sombre : ouverture, choix gardés, fermeture au clic dans le message, à la frappe et avec Échap, « Ouvrir ce réglage » du manuel, Mode expert.

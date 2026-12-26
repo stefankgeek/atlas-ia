@@ -385,7 +385,7 @@ function loginButton(s){
       choices("pack-items",rows,[]);if(!rows.length)$("pack-items").append(el("p","hint","Il faut au moins un skill ou un agent à toi, ou un connecteur."));
     }catch(e){dialogError(e)}
   });
-  $("pack-build").onclick=()=>attempt("pack-result",async()=>{const all=chosen("pack-items"),r=await plus("pack/build",{name:$("pack-name").value,skills:all.filter(x=>x[0]==="s").map(x=>x.slice(2)),servers:all.filter(x=>x[0]==="c").map(x=>x.slice(2))});downloadBlob(r.name,b64ToBlob(r.data));$("pack-result").textContent="Pack « "+r.name+" » téléchargé, sans tes clés."});
+  $("pack-build").onclick=()=>attempt("pack-result",async()=>{const all=chosen("pack-items"),r=await plus("pack/build",{name:$("pack-name").value,skills:all.filter(x=>x[0]==="s").map(x=>x.slice(2)),servers:all.filter(x=>x[0]==="c").map(x=>x.slice(2))});if(await downloadBlob(r.name,b64ToBlob(r.data)))$("pack-result").textContent="Pack « "+r.name+" » téléchargé, sans tes clés."});
 })();
 
 // --- v0.39.0 : créer des skills et des agents, par une phrase, à la main ou depuis un fichier

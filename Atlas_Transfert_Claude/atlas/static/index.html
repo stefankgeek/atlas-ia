@@ -12,6 +12,7 @@
   <script defer src="/vendor/katex/katex.min.js"></script>
   <script defer src="/code.js"></script>
   <script defer src="/app.js"></script>
+  <script defer src="/telecharger.js"></script>
   <script defer src="/agent.js"></script>
 </head>
 <body>
@@ -107,6 +108,7 @@
             <button id="manual-open" title="Une réponse à chaque question sur Atlas" class="nav"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-book-open"/></svg> Manuel</button>
             <button id="protection-open" class="nav" title="Limites de chaleur et de mémoire"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-shield-check"/></svg> Protection du PC</button>
             <button id="interface-open" class="nav" title="Thème clair ou sombre, Mode expert"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-contrast"/></svg> Apparence &amp; mode</button>
+            <button id="downloads-open" class="nav" title="Format et dossier de tes téléchargements"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-download"/></svg> Téléchargements</button>
             <button id="diag-open" title="Contrôler Atlas et réparer ce qui manque" class="nav"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-wrench"/></svg> Vérifier &amp; réparer <span id="diag-count" class="nav-count">0</span></button>
             <button id="settings-open" title="Moteur, carte graphique et mémoire" class="nav"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-settings"/></svg> Diagnostics &amp; modèles</button>
             <button type="button" class="nav nav-more" title="Outils avancés de cette partie. Le Mode expert les montre toujours">Plus d'outils (1)</button>
@@ -179,7 +181,7 @@
             <button id="options-toggle" type="button" class="options-toggle" aria-expanded="false" aria-controls="chat-options" title="Modèle, Internet, réflexion, mémoire, niveau, mode, style, agent… Elles se recachent quand tu reviens à ton message"><svg class="ico" aria-hidden="true"><use href="#i-sliders"/></svg> <span id="options-label">Options</span> <small id="options-now"></small></button>
             <label class="attach-button" title="Joindre des fichiers : choisis-les, glisse-les sur la fenêtre ou colle une capture avec Ctrl+V (10 par message, 25 Mo maximum chacun). Une miniature montre le contenu de chacun. PDF, Word, Excel, PowerPoint, LibreOffice, EPUB, archives ZIP, RAR et 7z, code et images. Pour une image, Atlas prend tout seul un modèle qui voit" aria-label="Joindre des fichiers"><svg class="ico" aria-hidden="true"><use href="#i-paperclip"/></svg><input type="file" id="attach-files" multiple></label>
             <button id="mic" class="attach-button" title="Dicter (reconnaissance vocale sur ce PC)" aria-label="Dicter"><svg class="ico" aria-hidden="true"><use href="#i-mic"/></svg><span id="mic-time" class="mic-time hidden"></span></button>
-            <button id="workspace-open" class="attach-button" title="Mes fichiers (Documents/Atlas)" aria-label="Mes fichiers"><svg class="ico" aria-hidden="true"><use href="#i-folder-open"/></svg></button>
+            <button id="workspace-open" class="attach-button" title="Mes fichiers (Documents/Atlas) : les retrouver, les joindre, les télécharger" aria-label="Mes fichiers"><svg class="ico" aria-hidden="true"><use href="#i-folder-open"/></svg></button>
             <button id="send" class="send" aria-label="Envoyer">Envoyer <svg class="ico" aria-hidden="true"><use href="#i-arrow-up"/></svg></button>
             <button id="stop" class="send stop hidden" aria-label="Arrêter la réponse" title="Arrêter la réponse (Échap)"><svg class="ico" aria-hidden="true"><use href="#i-square"/></svg> Arrêter</button>
           </div>
@@ -260,6 +262,36 @@
         <p class="hint">Sans lui, rien ne disparaît : ces outils se trouvent derrière « Plus d'outils » et « Réglages avancés ».</p>
       </section>
     </div>
+  </dialog>
+  <dialog id="download-dialog" class="dialog" aria-labelledby="download-title">
+    <div class="dialog-header"><div><h2 id="download-title">Télécharger <button type="button" class="info" data-info="telechargements" aria-label="À quoi ça sert ?">i</button></h2><p id="download-sub"></p></div><button class="close" data-close="download-dialog" aria-label="Fermer">×</button></div>
+    <div class="dialog-body"><form id="download-form" class="panel download-form">
+        <label id="download-name-row" class="field">Nom du fichier<input id="download-name" type="text" maxlength="150" autocomplete="off" spellcheck="false" title="Le nom du fichier enregistré"></label>
+        <fieldset class="download-format"><legend>Format</legend>
+          <label class="memory-toggle"><input type="radio" name="download-kind" id="download-normal" checked title="Le fichier tel quel, prêt à ouvrir"> Normal, tel quel</label>
+          <label class="memory-toggle"><input type="radio" name="download-kind" id="download-compress" title="Une seule archive, plus légère"> Compressé en</label>
+          <select id="download-format" aria-label="Format compressé" title="7z : le plus léger. ZIP : s'ouvre partout. RAR : seulement si WinRAR est installé"></select></fieldset>
+        <p id="download-format-hint" class="hint"></p>
+        <label class="field">Dossier<span class="path-row"><input id="download-folder" type="text" maxlength="400" autocomplete="off" spellcheck="false" title="Seulement pour ce téléchargement, sauf si tu coches la case du dessous"><button id="download-pick" type="button" class="secondary" title="Choisir le dossier dans une fenêtre de Windows">Choisir…</button></span></label>
+        <label class="memory-toggle"><input id="download-keep" type="checkbox" title="Se change ensuite dans Paramètres, Téléchargements"> Garder ces choix et ne plus me demander</label>
+        <p id="download-error" class="notice hidden" role="alert"></p>
+        <div class="button-row"><button id="download-go" class="primary">Télécharger</button></div>
+    </form></div>
+  </dialog>
+  <dialog id="downloads-dialog" class="dialog">
+    <div class="dialog-header"><div><h2>Téléchargements</h2><p>Où et comment Atlas enregistre ce que tu télécharges.</p></div><button class="close" data-close="downloads-dialog" aria-label="Fermer">×</button></div>
+    <div class="dialog-body"><form id="downloads-form" class="panel download-form">
+        <div class="panel-heading"><h3>Choix de départ</h3><button type="button" class="info" data-info="telechargements" aria-label="À quoi ça sert ?">i</button></div>
+        <fieldset class="download-format"><legend>Format</legend>
+          <label class="memory-toggle"><input type="radio" name="downloads-kind" id="downloads-normal" checked title="Le fichier tel quel, prêt à ouvrir"> Normal, tel quel</label>
+          <label class="memory-toggle"><input type="radio" name="downloads-kind" id="downloads-compress" title="Une seule archive, plus légère"> Compressé en</label>
+          <select id="downloads-format" aria-label="Format compressé" title="7z : le plus léger. ZIP : s'ouvre partout. RAR : seulement si WinRAR est installé"></select></fieldset>
+        <p id="downloads-format-hint" class="hint"></p>
+        <label class="field">Dossier<span class="path-row"><input id="downloads-folder" type="text" maxlength="400" autocomplete="off" spellcheck="false" title="Utilisé pour tous tes téléchargements"><button id="downloads-pick" type="button" class="secondary" title="Choisir le dossier dans une fenêtre de Windows">Choisir…</button></span></label>
+        <label class="memory-toggle"><input id="downloads-ask" type="checkbox" title="Décochée, un clic sur « Télécharger » enregistre tout de suite"> Me demander le format et le dossier à chaque fois</label>
+        <p id="downloads-state" class="notice hidden" role="status"></p>
+        <div class="button-row"><button class="primary">Enregistrer</button><button id="downloads-reset" type="button" class="secondary" title="Reprendre le dossier Téléchargements de Windows">Remettre le dossier Téléchargements</button></div>
+    </form></div>
   </dialog>
   <dialog id="settings-dialog" class="dialog">
     <div class="dialog-header"><div><h2>Diagnostics &amp; modèles</h2><p>Configure le moteur d'IA sur ce PC.</p></div><button class="close" data-close="settings-dialog" aria-label="Fermer">×</button></div>
@@ -721,7 +753,7 @@
         <div class="panel-heading"><h3>Projets réalisés</h3><button id="studio-refresh" class="secondary">Actualiser</button></div>
         <select id="studio-jobs" aria-label="Choisir un projet"></select>
         <div id="studio-result" class="project-result"></div>
-        <div class="button-row"><button id="studio-cancel" class="secondary" disabled>Arrêter le projet</button><button id="studio-export" class="primary" disabled>Télécharger ZIP</button></div>
+        <div class="button-row"><button id="studio-cancel" class="secondary" disabled>Arrêter le projet</button><button id="studio-export" class="primary" disabled title="Tout le projet, dans un dossier ou une seule archive">Télécharger le projet</button></div>
         <label class="field">Fichiers générés<select id="studio-files"></select></label>
         <pre id="studio-preview" class="code-preview">Choisis un fichier pour l'afficher.</pre>
       </section>
@@ -1101,7 +1133,7 @@ docs.ollama.com"></textarea></label>
   </dialog>
   <dialog id="workspace-dialog" class="dialog">
     <div class="dialog-header"><div><h2>Mes fichiers <button type="button" class="info" data-info="mesfichiers" aria-label="À quoi ça sert ?">i</button></h2><p id="workspace-path">Espace de travail d'Atlas.</p></div><button class="close" data-close="workspace-dialog" aria-label="Fermer">×</button></div>
-    <div class="dialog-body"><section class="panel"><p class="hint">Atlas enregistre ici les fichiers qu'il crée. Un fichier remplacé est d'abord copié dans le sous-dossier .versions. « Joindre » l'ajoute à ton prochain message pour le relire ou le modifier.</p><div id="workspace-list" class="diag-list"></div></section></div>
+    <div class="dialog-body"><section class="panel"><p class="hint">Atlas enregistre ici les fichiers qu'il crée. Un fichier remplacé est d'abord copié dans le sous-dossier .versions. « Joindre » l'ajoute à ton prochain message pour le relire ou le modifier.</p><div id="workspace-tools" class="button-row hidden"><label class="memory-toggle"><input id="workspace-all" type="checkbox" title="Cocher ou décocher tous les fichiers de la liste"> Tout choisir</label><button id="workspace-download" class="primary" disabled title="Les fichiers cochés, tels quels ou dans une seule archive">Télécharger la sélection</button></div><div id="workspace-list" class="diag-list"></div></section></div>
   </dialog>
   <dialog id="activity-dialog" class="dialog wide-dialog">
     <div class="dialog-header"><div><h2>Activité en direct <button type="button" class="info" data-info="activite" aria-label="À quoi ça sert ?">i</button></h2><p>Ce que fait Atlas en ce moment, et ce qui entre ou sort de la mémoire.</p></div><button class="close" data-close="activity-dialog" aria-label="Fermer">×</button></div>

@@ -88,12 +88,26 @@ def install_7zip(data, log=print):
     return True
 
 
+def _winrar_folder():
+    """WinRAR installé ailleurs que dans Program Files : Windows garde son adresse."""
+    import winreg
+    for hive in (winreg.HKEY_LOCAL_MACHINE, winreg.HKEY_CURRENT_USER):
+        try:
+            with winreg.OpenKey(hive, r"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\WinRAR.exe") as key:
+                folder = Path(str(winreg.QueryValueEx(key, "")[0]).strip('"')).parent
+            return [folder]
+        except OSError:
+            continue
+    return []
+
+
 def _tool(kind):
     """Chemin d'un outil d'archives de ce PC, ou None. Sous Windows, jamais le ``tar`` d'un autre programme."""
     if os.name == "nt":
         roots = [Path(os.environ[v]) for v in ("ProgramFiles", "ProgramW6432", "ProgramFiles(x86)") if os.environ.get(v)]
+        winrar = _winrar_folder()
         places = {"tar": [Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "tar.exe"], "7z": [r / "7-Zip" / "7z.exe" for r in roots] + ([Path(HOME) / "7zip" / "7z.exe"] if HOME else []),
-                  "unrar": [r / "WinRAR" / "UnRAR.exe" for r in roots], "rar": [r / "WinRAR" / "Rar.exe" for r in roots]}[kind]
+                  "unrar": [r / "WinRAR" / "UnRAR.exe" for r in roots] + [d / "UnRAR.exe" for d in winrar], "rar": [r / "WinRAR" / "Rar.exe" for r in roots] + [d / "Rar.exe" for d in winrar]}[kind]
         return next((str(p) for p in places if p.is_file()), None)
     return next((p for n in {"tar": ("bsdtar",), "7z": ("7z", "7zz", "7za"), "unrar": ("unrar",), "rar": ("rar",)}[kind] if (p := shutil.which(n))), None)
 
