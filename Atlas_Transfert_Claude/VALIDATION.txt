@@ -660,6 +660,7 @@ v0.43.0-exp (le code s'ouvre à droite), 26/12/2026 :
 - Page ouverte dans Chromium, de 360 à 1440 px, clair et sombre : ouverture, menu, copie au bouton et à la souris identiques au code, téléchargement, longues lignes, Échap, aperçu HTML.
 - « Exécuter » dans le panneau : seul le message d'erreur sans Docker a été vu, avec « Vérifier & réparer ». Le bac à sable lui-même n'a pas changé.
 - NON vérifié : la vraie fenêtre Windows de l'auteur, et une vraie réponse d'IA du début à la fin.
+
 v0.44.0-exp (télécharger ses fichiers, compressés ou non), 26/12/2026 :
 - tests/test_telechargement.py : fichier tel quel, vrai 7z et vrai ZIP, RAR refusé sans WinRAR, archive existante gardée telle quelle, plusieurs fichiers dans un dossier ou une archive,
   fichier présent jamais remplacé, dossier introuvable, disque plein sans morceau laissé, réglages gardés, chemins sortant du dossier refusés.
