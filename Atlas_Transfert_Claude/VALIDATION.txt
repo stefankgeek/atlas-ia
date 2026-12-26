@@ -682,12 +682,12 @@ v0.45.0-exp (de belles pages web), 26/12/2026 :
 v0.48.0-exp (mini-datacenter), 26/12/2026 :
 - tests/test_parc.py : liaison TLS et empreinte, invitation à usage unique, jeton par appareil, adresses publiques refusées, limites, file de tâches (appareil perdu, coupé puis relancé), placement des couches et des experts,
   choix selon le mode, reprise d'une réponse, même entraînement en JavaScript, numpy et Python pur, apprentissage fédéré, intégration à DNGE sans régression.
-- outils/parc_reel.py, lancé par GitHub sur Windows x64, Windows ARM, Linux x64 et Linux ARM (vrai moteur llama.cpp b13638, Qwen3 0.6B, appareil = programme séparé sur la même machine) :
-    PC seul 62 à 103 tokens/s ; écriture anticipée 60 à 111 ; couches réparties 36 à 55 (donc plus lent, et écarté en mode Automatique).
-    Appareil tué en pleine réponse : la réponse continue après 7 à 9 s. Appareil relancé : revenu tout seul. Petit réseau en commun : 100 % au test scellé. Aucun programme oublié à la fin.
+- outils/parc_reel.py, lancé par GitHub sur Windows x64, Windows ARM, macOS (Apple M1 virtuel), Linux x64 et Linux ARM (vrai moteur llama.cpp b13638, Qwen3 0.6B, appareil = programme séparé sur la même machine) :
+    PC seul 62 à 103 tokens/s ; écriture anticipée 60 à 111 ; couches réparties 36 à 55 (donc plus lent, et écarté en mode Automatique). macOS, bien plus lent sur cette machine virtuelle : 9,3, 10,8 et 5,9.
+    Appareil tué en pleine réponse : la réponse continue après 7 à 11 s. Appareil relancé : revenu tout seul. Petit réseau en commun : 100 % au test scellé. Aucun programme oublié à la fin.
 - Modèle MoE (Granite 1B, Linux x64) : PC seul 77 tokens/s, écriture anticipée 91, couches réparties 36, experts de 12 couches sur l'appareil 11,5.
-- Défaut trouvé par ces essais et corrigé : un appareil coupé puis relancé pouvait bloquer une tâche 45 secondes.
+- Défauts trouvés par ces essais et corrigés : un appareil coupé puis relancé pouvait bloquer une tâche 45 secondes ; un texte était refusé par un appareil qui finissait de prêter sa mémoire ; la porte mettait 35 secondes à s'ouvrir sur macOS.
 - Vrai serveur Atlas dans Chromium : appareil relié par invitation puis par la ligne à coller, discussion avec l'IA répartie, écran vu à 1 100 px clair et 420 px sombre.
 - Petite IA installée sur l'appareil par Atlas, puis un texte de fond écrit par elle (Linux x64, même machine, 39 tokens/s).
 - Client seul sous Python 3.7.
-- NON vérifié : deux machines séparées par un vrai réseau, un vrai téléphone (Termux ou page), un iPhone, un Raspberry Pi, un NAS, macOS, une carte graphique partagée, Tailscale entre deux appareils, et le PC Windows de l'auteur.
+- NON vérifié : deux machines séparées par un vrai réseau, un vrai téléphone (Termux ou page), un iPhone, un Raspberry Pi, un NAS, une carte graphique partagée, Tailscale entre deux appareils, et le PC Windows de l'auteur.
