@@ -50,7 +50,7 @@ from .lessons import Lessons
 
 STATIC = Path(__file__).parent / "static"
 DATA = Path(os.getenv("LOCALAPPDATA", Path.home() / ".local/share")) / "Atlas IA Local"
-SCREEN = ("/app.js","/code.js","/agent.js","/telecharger.js","/atelier.js","/style.css","/atelier.css")   # fichiers de l'interface
+SCREEN = ("/app.js","/code.js","/agent.js","/telecharger.js","/atelier.js","/savoir.js","/style.css","/atelier.css")   # fichiers de l'interface
 MAX_BODY = 36 * 1024 * 1024   # fichiers joints de 25 Mo encodés en base64
 
 
@@ -1277,6 +1277,12 @@ class Handler(BaseHTTPRequestHandler):
                         prepared=team.plan(user,self.state.router.route("",domain="raisonnement")["model"])
                         if ev is not None and ev.is_set():raise ValueError("Demande arrêtée.")
                         if prepared:skills_context=(skills_context+"\n\n" if skills_context else "")+prepared
+                    # v0.50.0 : fiches de dépannage livrées avec Atlas et bibliothèques téléchargées, si la question parle d'électronique.
+                    knowledge=("",{})
+                    if not user.strip().startswith("="):
+                        rows=m.messages(cid)[-2:]
+                        before=(rows[0]["content"],((rows[1].get("metadata") or {}).get("savoir") or {}).get("fiches")) if len(rows)==2 and rows[1]["role"]=="assistant" else ()
+                        knowledge=self.state.plus.savoir.consult(user,before,None if online else self.state.engine,model,num_ctx or 8192,self.progress,libraries=not online)
                     with (self.state.online.allow("chat") if online else nullcontext()) as scope:
                       answer, meta = reply(self.state.engine,m,cid,user,model,
                         web_mode=data.get("web_mode","off"), persona=data.get("persona","general"),
@@ -1284,7 +1290,7 @@ class Handler(BaseHTTPRequestHandler):
                         num_ctx=num_ctx or 8192,num_predict=num_predict or 2048,expert_advice=advice,
                         skills_context=skills_context,skills_used=skills_used,files=files,think=data.get("think") is True,images=images,
                         tools=tools,call_tool=lambda info,args:self.state.plus.call(info,args,sees),
-                        approve=self.state.ask_approval,level=level if is_uncensored(model) else "normal")
+                        approve=self.state.ask_approval,level=level if is_uncensored(model) else "normal",knowledge=knowledge)
                     if routing:meta["routing"]={k:routing[k] for k in ("domain","label","why","learned") if k in routing}
                     if team and not meta.get("metrics",{}).get("cancelled"):
                         facts="\n\n".join([str(f.get("text",""))[:2500] for f in files]+[s["excerpt"][:1200] for s in meta["sources"]])

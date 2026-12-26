@@ -14,6 +14,7 @@ from .methodes import Methods
 from .reflexes import Reflexes
 from .routeur import LABELS
 from .sandbox import run_snippet
+from .savoir.bibliotheques import Libraries
 from .taches import Tasks, offer_text, parse
 from .telephone import Phone, forwarder
 
@@ -44,6 +45,7 @@ class Plus:
         self.sites, self.apps = navigateur.Sites(path), pc.Apps(path)
         self.reflexes = Reflexes(path, self.notices.add, self._journal)
         self.methods = Methods(path)
+        self.savoir = Libraries(path)                       # v0.50.0 : fiches et bibliothèques techniques
         self.agent = Agent(path, state.share, state.memory, state.connectors, self._code, self.methods, state.activity, self.notices.add)
         self.agent.allowed = lambda: state.evolutive.mode != "strict"
         self.agent.extras += [self._google_tools, self._browser_tools, self._pc_tools]
@@ -75,6 +77,7 @@ class Plus:
         self.closing.set()
         self.reflexes.stop.set()
         self.tasks.close()
+        self.savoir.close()
         self.phone.close()
         self.agent.close()
 
@@ -241,6 +244,8 @@ class Plus:
             return {"apps": pc.installed()}
         if path == "telephone":
             return self.phone.status()
+        if path == "savoir":
+            return self.savoir.view()
         return None
 
     def post(self, path, d):
@@ -264,6 +269,8 @@ class Plus:
             "connecteur/login": lambda: self.browse(self.state.connectors.login(rid)),
             "creer": lambda: self.create(d), "creer/ajouter": lambda: self.create_add(d), "creer/retirer": lambda: self.create_remove(d), "creer/essayer": lambda: self.busy(lambda: self.creator.trial(d)),
             "creer/fichier": lambda: self.create_file(d), "creer/discussion": lambda: {"added": self.busy(lambda: self.creator.add([self.creator.from_chat(d["chat"])], "depuis une conversation"))},
+            "savoir/chercher": lambda: self.search_savoir(str(d.get("text", ""))), "savoir/installer": lambda: self.savoir.install(rid), "savoir/pause": self.savoir.pause,
+            "savoir/supprimer": lambda: self.savoir.delete(rid), "savoir/reglage": lambda: self.savoir.configure(d.get("chat")),
             "partage": lambda: self.share(d), "pack/load": lambda: self.pack_load(d), "pack/build": lambda: self.pack_build(d),
         }
         return actions[path]() if path in actions else None
@@ -289,6 +296,17 @@ class Plus:
     def learn_subject(self, text, subject):
         from .routeur import detect
         self.reflexes.add("sujet", self.reflexes.features(text), subject, detect(text))
+
+    def search_savoir(self, text):
+        """L'IA locale traduit les mots pour les bibliothèques en anglais, sauf si elle est déjà en train de répondre."""
+        if not self.savoir.ready() or self.state.evolutive.mode == "strict" or not self.state.share.claim():
+            return self.savoir.look(text)
+        try:
+            return self.savoir.look(text, self.state.engine, self.state.engine.resolve("auto", 0, 0)[0])
+        except RuntimeError:                                  # Ollama est arrêté : la recherche se fait sans traduction
+            return self.savoir.look(text)
+        finally:
+            self.state.chat_lock.release()
 
     def make_skill(self, mid):
         return self.state.evolver.create_from_request(self.methods.request(mid))
