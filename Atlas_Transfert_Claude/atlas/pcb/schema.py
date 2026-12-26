@@ -8,6 +8,7 @@ import uuid
 from pathlib import Path
 
 from . import sexpr
+from .bibliotheque import symbol
 from .circuit import net_volts, track_width
 from .pieces import PIECES, numbers
 from .sexpr import Q
@@ -30,17 +31,12 @@ def snap(v, grid=2.54):
 
 class Library:
     def __init__(self, share):
-        self.folder, self.files, self.symbols = Path(share) / "symbols", {}, {}
+        self.share, self.files, self.symbols = share, {}, {}
 
     def get(self, name):
         if name not in self.symbols:
             lib, part = name.split(":")
-            if lib not in self.files:
-                try:
-                    self.files[lib] = sexpr.loads((self.folder / (lib + ".kicad_sym")).read_text(encoding="utf-8"))
-                except OSError as exc:
-                    raise ValueError(f"La bibliothèque de symboles {lib} manque dans KiCad. Réinstalle KiCad avec ses bibliothèques.") from exc
-            self.symbols[name] = sexpr.symbol(self.files[lib], lib, part)
+            self.symbols[name] = symbol(self.share, lib, part, self.files)
         return self.symbols[name]
 
 

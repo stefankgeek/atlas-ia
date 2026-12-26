@@ -8,13 +8,15 @@ Valeurs des fiches : ST L78, AMS1117, TI LM317, NE555, LM358, LM393, SN74HC595 e
 """
 import re
 
+from .cartes import BOARDS, INPUT_ONLY
 from .pieces import PIECES
 
 SAFE = 60                                             # volts continus : au-delà, une carte d'amateur devient dangereuse
 MAINS = re.compile(r"(?i)\b(?:2[23]0|240|1[12]0)\s*v(?:olts?|ac|~)?\b|\bsecteur\b|\bprise murale\b|\bcourant alternatif\b|\bmains\b|\bphase et neutre\b")
 SUPPLY_MAX = {"regulateur_5v": 35, "regulateur_9v": 35, "regulateur_12v": 35, "regulateur_3v3": 15, "regulateur_reglable": 40, "ne555": 16, "ampli_op": 32, "comparateur": 36, "registre_595": 6,
-              "expandeur_i2c": 5.5, "pont_h": 36, "rs485": 5.5, "dht11": 5.5, "ds18b20": 5.5, "led_adressable": 5.5, "esp32": 3.6, "esp32c3": 3.6, "atmega328p": 5.5, "attiny85": 5.5}
-PIN_MAX = {("arduino_nano", "5V"): 5.5, ("arduino_nano", "3V3"): 3.6, ("arduino_nano", "VIN"): 12, ("raspberry_pico", "VSYS"): 5.5, ("raspberry_pico", "VBUS"): 5.5, ("raspberry_pico", "3V3"): 3.6,
+              "expandeur_i2c": 5.5, "pont_h": 36, "rs485": 5.5, "dht11": 5.5, "ds18b20": 5.5, "led_adressable": 5.5, **{k: b["limite"] for k, b in BOARDS.items() if "fournit" not in b}}
+PIN_MAX = {("arduino_nano", "5V"): 5.5, ("arduino_nano", "3V3"): 3.6, ("arduino_nano", "VIN"): 12, ("arduino_uno", "+5V"): 5.5, ("arduino_uno", "3V3"): 3.6, ("arduino_uno", "VIN"): 12, ("raspberry_pi", "5V"): 5.25, ("raspberry_pi", "3V3"): 3.6,
+           ("raspberry_pico_w", "VSYS"): 5.5, ("raspberry_pico_w", "VBUS"): 5.5, ("raspberry_pico_w", "3V3"): 3.6, ("raspberry_pico", "VSYS"): 5.5, ("raspberry_pico", "VBUS"): 5.5, ("raspberry_pico", "3V3"): 3.6,
            ("pont_h", "VCC1"): 7, ("usb_c", "VBUS"): 5.5}
 REGULATOR_AMPS = {"regulateur_5v": 1.5, "regulateur_9v": 1.5, "regulateur_12v": 1.5, "regulateur_3v3": 0.8, "regulateur_reglable": 1.5}
 MAINS_OK = {"fusible", "relais", "bornier_2", "bornier_3"}
@@ -65,6 +67,13 @@ def dangerous(parts, nets, owner, known, amps):
             if k in REGULATOR_AMPS and pin["name"] == "OUT" and amps.get(net, 0) > REGULATOR_AMPS[k]:
                 wrong.append(f"{ref} ({PIECES[k]['label']}) ne peut pas fournir {amount(amps[net])} A : sa limite est {amount(REGULATOR_AMPS[k])} A, avec un radiateur. "
                              "Au-delà, prends un module convertisseur du commerce (« buck »).")
+        for pin in PIECES[k]["pins"]:
+            net = owner.get((ref, pin["num"]))
+            if pin["name"] in INPUT_ONLY.get(k, ()) and net:
+                reach = {net} | {owner.get((r, "2" if n == "1" else "1")) for r, n in nets[net] if kind[r] == "resistance"} - {None, "GND"} - set(volts)
+                driven = sorted({r for x in reach for r, n in nets[x] if kind[r] in ("led", "relais", "buzzer") or kind[r] in WHOLE and kind[r].startswith(("transistor", "mosfet", "darlington")) and n == {"transistor_npn": "2", "transistor_pnp": "2", "mosfet_n_petit": "2"}.get(kind[r], "1")})
+                if driven:
+                    wrong.append(f"{ref} : la broche {pin['name']} est seulement une entrée, elle ne peut pas commander {', '.join(driven)}. Prends une autre broche.")
         if k in WHOLE and (lost := [p["name"] for p in PIECES[k]["pins"] if (ref, p["num"]) not in owner]) and len(lost) < len(PIECES[k]["pins"]):
             wrong.append(f"{ref} ({PIECES[k]['label']}) : la broche {', '.join(lost)} n'est reliée à rien, donc il ne sert à rien.")
     return list(dict.fromkeys(wrong))

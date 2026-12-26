@@ -252,13 +252,19 @@ Tout se passe sur ton PC. Atlas ne commande rien.
 
 | Fonction | Ce qu'elle fait |
 |---|---|
-| [Créer une carte](docs/MANUEL.md#atelier-pcb) | Depuis une phrase, ou l'un des 8 circuits modèles déjà vérifiés. Le chat propose aussi l'atelier quand tu demandes un PCB. |
+| [Dans la discussion](docs/MANUEL.md#pcb-discussion) | « Crée un PCB avec un ESP32 et un relais » : circuit, simulation, carte et fichiers arrivent dans la réponse. Un changement se demande de la même façon. |
+| [Créer une carte](docs/MANUEL.md#atelier-pcb) | Depuis une phrase, ou l'un des 12 circuits modèles déjà vérifiés : Arduino Nano et Uno, ESP32, Raspberry Pi et Pico, relais, moteurs, alimentations. |
 | [Installer KiCad](docs/MANUEL.md#installer-kicad) | En un clic : 1 Go à télécharger, 10 Go sur le disque. |
 | [Partir d'une image](docs/MANUEL.md#pcb-image) | Une IA qui voit recopie un schéma. C'est un brouillon : tu dois le comparer avant de fabriquer. |
 | [Corriger](docs/MANUEL.md#pcb-corriger) | Change un composant ou un fil toi-même, ou demande-le à l'IA. Atlas refait ses vérifications. |
-| [Simuler](docs/MANUEL.md#pcb-simulation) | Tensions, courants et composants en surcharge, avec des courbes. |
+| [Trouver un composant](docs/MANUEL.md#pcb-bibliotheque) | Plus de 20 000 composants des bibliothèques de KiCad, en plus de la soixantaine qu'Atlas connaît bien. Pour ceux-là, compare avec la notice : Atlas ne connaît pas leurs limites. |
+| [Catalogue du commerce](docs/MANUEL.md#pcb-catalogue) | Facultatif, 520 Mo : plus de 600 000 composants en stock chez JLCPCB, avec prix et notices, cherchés sur ton PC. |
+| [Pièces et prix](docs/MANUEL.md#pcb-acheter) | Une référence en stock pour chaque pièce de ta carte, le boîtier comparé, le prix estimé. Atlas ne commande rien. |
+| [Simuler](docs/MANUEL.md#pcb-simulation) | Le circuit animé : LED, relais, moteurs, boutons, lumière. Tu règles l'essai et les sorties de la carte programmable. Atlas ne lit pas encore ton programme. |
 | [Fichiers Gerber](docs/MANUEL.md#pcb-gerber) | Le ZIP pour le fabricant, le schéma en PDF, la liste des composants et le projet KiCad. Aucun Gerber tant que KiCad trouve une erreur. |
 | [230 V et lithium](docs/MANUEL.md#pcb-danger) | Atlas refuse une carte alimentée par la prise, une puce qui reçoit trop de volts ou un régulateur trop chargé. Pour le reste, un avertissement, puis ton accord. |
+
+![Un circuit créé dans la discussion](docs/captures/pcb-discussion.webp)
 
 ![L'Atelier PCB](docs/captures/atelier-pcb.webp)
 
@@ -704,7 +710,7 @@ Le [fichier `.env`](docs/MANUEL.md#jeton-github) garde tes clés et quelques ré
 | Rangement des IA | Déplacement de deux vraies IA vers un autre disque sous Linux ; pas sous Windows ni vers un vrai NAS |
 | Protection du PC | Coupure testée avec des mesures simulées ; température d'une vraie carte AMD sous Windows non vérifiée |
 | Laboratoire neuronal | Mélange, allégement et retrait de couches exécutés sur de vraies IA de 0,6 milliard de paramètres sous Linux, sur processeur ; pas sur une grande IA ni sous Windows |
-| Atelier PCB | KiCad installé par Atlas sur un Windows neuf, puis 8 circuits modèles fabriqués et simulés sans erreur, sous Windows et sous Linux ; aucune carte n'a été commandée ni montée |
+| Atelier PCB | KiCad installé par Atlas sur un Windows neuf, puis 8 circuits modèles fabriqués et simulés sans erreur sous Windows, et 12 sous Linux ; aucune carte n'a été commandée ni montée |
 | Savoir technique | Trois vraies bibliothèques (iFixit FR, Electronics Stack Exchange, LibreTexts) téléchargées, contrôlées et lues sous Linux ; une petite téléchargée, mise en pause, reprise, lue et supprimée sur un Windows de GitHub. Fiches écrites d'après des sources ouvertes une par une ; aucune panne réparée pour de vrai |
 | Travaux confiés et tâches | Vrais fichiers, annulation et reprise après coupure, avec une IA simulée ; qualité avec une vraie IA inconnue |
 | Navigateur et logiciels du PC | Vrai Chromium sous Linux, vrais Edge et Bloc-notes sur un Windows de GitHub ; pas sur un PC personnel |

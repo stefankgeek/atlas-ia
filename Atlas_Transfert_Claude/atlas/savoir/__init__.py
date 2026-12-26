@@ -28,7 +28,12 @@ EMPTY = set("avec dans pour faire fais comment quel quelle quels quelles est son
 # Mots courants seuls trop vagues : ils ne suffisent pas à dire que la demande parle d'électronique.
 VAGUE = {w[:6] for w in "chauffe image ecran signal lampe lumiere telephone ordinateur machine four eau liquide feu pile disque ligne lignes couleur bruit son chaud froid lent lente morte mort charge batterie methode ordre etapes piece pieces reference "
          "schema mode eteint allume bouton remplacer solution alternative chercher recherche trouver ventilateur poussiere cafe calcaire filtre courroie moteur regler securite danger regles main pro slim bleu bleue jaune blanche rouge orange "
-         "vert noir noire bloque erreur code mise froide change changer rien toujours encore essaye essayer programme lit choisir acheter panne  jour jeu jeux tension courant source port porte commande contact contacts etage photo".split()}
+         "vert noir noire bloque erreur code mise froide change changer rien toujours encore essaye essayer programme lit choisir acheter panne  jour jeu jeux tension courant source port porte commande contact contacts etage photo "
+         # v0.51.0 : mots des fiches de conception qui servent aussi tous les jours
+         "actif adresse ajouter allumer allumage appel appuis attention autonomie avant bilan bus cablage cahier calcul calculer chaleur commencer comparer concevoir conflit contre convertir couper deduire dessin dessiner deux dimensions distance double duree emploi "
+         "entree entrees envers essais etapes eviter faces formule formules gain gros humidite isoler largeur libre lire logique longue lumiere luminosite maximum meme minimum minute montage moyen niveau ouvert parallele passer passif perdre perdue perte petit petits "
+         "piegeux place placement placer plage plan plusieurs point points portee pose poser pretes prevoir projet quart reduire regler regle relecture repos reserve retour rotation roue ruban seize select sens sept serial serie servir seuil suppression supprimer total trace tracer "
+         "trous type usage utile verifier vers via vin vitesse vraiment personne choix ".split()}
 
 # Un appareil seul ne dit pas qu'il est en panne (« quel jeu acheter sur Switch ») : il faut un deuxième mot utile.
 PRODUCTS = set("ps1 ps2 ps3 ps4 ps5 psp xbox xbox360 switch switch2 wii gameboy game boy ninten playst arduin raspbe esp32 nes snes megadr dreamc gamecu consol manett".split())

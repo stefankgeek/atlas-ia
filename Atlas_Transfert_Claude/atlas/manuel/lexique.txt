@@ -31,6 +31,7 @@ Dense | Modèle qui utilise tous ses paramètres à chaque mot. Le contraire de 
 DNGE | Partie d'Atlas qui fait grandir de petits réseaux neuronaux. | dnge-anre
 Docker | Programme qui crée des bacs à sable pour tester du code. | docker
 Embeddings | Façon de transformer un texte en nombres pour comparer les sens. | choix-automatique
+Empreinte (carte électronique) | Le dessin des pastilles de cuivre où l'on soude un composant. Elle dépend du boîtier : achète la même version que celle de la carte. | pcb-bibliotheque
 Empreinte (SHA-256) | Longue suite de caractères qui identifie un fichier ou une machine. Si elle change, il faut vérifier pourquoi. | inscrire-machine
 Entraînement | Modification du modèle à partir d'exemples, pour qu'il retienne quelque chose. | entrainer-memoire
 EPUB | Format de livre numérique, lisible sur liseuse et téléphone. | formats-fichiers
@@ -49,6 +50,7 @@ Inférence | Le moment où un modèle calcule sa réponse. | mesurer-vitesse
 Jeton GitHub | Code qui donne accès à un dépôt GitHub privé. Atlas n'en a plus besoin pour ses mises à jour. | jeton-github
 KiCad | Logiciel libre et gratuit pour dessiner des schémas et des cartes électroniques. | installer-kicad
 Kiwix | Projet libre qui prépare des copies de grands sites, lisibles sans Internet. | savoir-bibliotheques
+LCSC (code) | Numéro d'une pièce chez le vendeur de composants de JLCPCB, écrit C suivi de chiffres. Il désigne une pièce exacte, avec son boîtier. | pcb-catalogue
 Leçon | Question et réponse gardées pour aider ton IA plus tard. | lecons
 llama.cpp | Programme libre qui fait tourner une IA à partir d'un fichier GGUF. C'est le second moteur d'Atlas. | second-moteur
 LLM (modèle de langage) | Programme entraîné à écrire du texte. C'est ce qu'on appelle souvent « une IA ». | modele-chat
@@ -88,6 +90,7 @@ ROCm | Outil d'AMD pour faire calculer certaines de ses cartes. | moteur-amd
 Routeur Atlas | Choisit une IA en ligne à ta place et en change en cas de panne. À ne pas confondre avec ta box Internet. | routeur
 Schéma électronique | Dessin qui montre les composants et ce qui les relie, sans leur place réelle. | atelier-pcb
 Simulation | Calcul de ce que ferait un circuit, sans le fabriquer. | pcb-simulation
+Sortie à 1 ou à 0 | Une broche de carte programmable à 1 donne sa tension, 5 V ou 3,3 V. À 0, elle donne 0 V. | pcb-simulation
 Skill (compétence) | Fiche de méthode que l'IA suit pour mieux réussir une tâche. | skills-activer
 Synthèse vocale (TTS) | Programme qui transforme un texte écrit en voix. Kokoro et Qwen3-TTS en sont deux. | belles-voix
 Tâche programmée | Travail ou rappel qui part tout seul à l'heure choisie. | taches-programmees

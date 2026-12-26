@@ -222,6 +222,17 @@ def server(folder):
     # Atelier PCB : un circuit modèle fabriqué pour de vrai par outils/pcb_essai.py (KiCad n'est pas sur ce PC).
     state.pcb.kicad = lambda fresh=False: {"version": "10.0", "app": "", "cli": "", "python": "", "share": "", "ngspice": ""}
     type(state.pcb.router).ready = True
+    shop_view, sold = state.pcb.catalogue.view, [
+        {"code": code, "nom": name, "boitier": body, "marque": brand, "famille": "", "texte": about, "notice": "https://jlcpcb.com/x", "lien": "https://jlcpcb.com/partdetail/" + code, "stock": stock, "prix": price, "paliers": f"1-:{price}", "base": 0, "vu": 0, "va": True}
+        for code, name, body, brand, about, stock, price in (("C92489", "BME280", "LGA-8(2.5x2.5)", "Bosch Sensortec", "-40℃~+85℃ 0%RH~100%RH 1.71V~3.6V 16bit I2C、SPI ±0.5℃ ±3%RH", 10703, 8.048),
+                                                             ("C46749", "NE555P", "DIP-8", "Texas Instruments", "0℃~+70℃ 100kHz 10mA 4.5V~16V", 38148, 0.2669), ("C2903232", "MF1/4W-10K±1%-ST52", "traversant,D2.7xL6.2mm", "", "10kΩ", 174357, 0.0094),
+                                                             ("C88726", "50YXF10MEFC5X11", "traversant,D5xL11mm", "", "10uF", 284224, 0.0512), ("C254085", "CC1H104MC1FD3F6C10MF", "traversant,P=5.08mm", "", "100nF", 262864, 0.0261),
+                                                             ("C263209", "CC3A103MC1IEF48C30MF", "traversant,P=5.08mm", "", "10nF", 21000, 0.0392))]
+    state.pcb.catalogue.view = lambda: {**shop_view(), "pret": True, "total": 611631, "date": 1798264538}
+    state.pcb.catalogue.search = lambda text, limit=20, strict=False: [r for r in sold if r["code"] == text or text.split()[0] in (r["texte"], r["nom"], r["nom"][:-1])]
+    state.pcb.parts = lambda text: {"total": 21870, "resultats": [
+        {"type": f"kicad:{family}:{name}", "nom": name, "famille": family.replace("_", " "), "texte": about, "broches": 8, "notice": f"https://www.bosch-sensortec.com/{name.lower()}", "empreinte": "LGA-8", "lettre": "U"} for family, name, about in (
+            ("Sensor", "BME280", "3-in-1 sensor, humidity, pressure, temperature, I2C and SPI interface, 1.71-3.6V, LGA-8"), ("Sensor_Pressure", "BMP280", "Absolute Barometric Pressure Sensor, LGA-8"))]}
     with zipfile.ZipFile(Path(__file__).with_name("captures_pcb.zip")) as z:
         z.extractall(state.pcb.root / json.loads(z.read("circuit.json"))["id"])
     state.originals.view = lambda: {"folder": "D:\\IA", "auto": True, "job": {"active": False, "text": "", "progress": 0}, "files": {}}

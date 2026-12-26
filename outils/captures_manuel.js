@@ -28,6 +28,13 @@ dialog[open]{position:absolute!important;margin:20px auto!important;max-height:n
   for(const [id,name] of [["page-style","style"],["page-ambiance","style"],["page-retoucher","retouche"],["page-controle","controle"],["page-site","ajouter"]])PREPARE[id]=tiroir(name,id==="page-ambiance"?"document.getElementById('atelier-site').scrollIntoView({block:'center'})":"");
   PREPARE["suivre-travail"]=()=>agentPanel.show("a".repeat(12));
   for(const id of ["pcb-corriger","pcb-simulation","pcb-gerber"])PREPARE[id]=async()=>{await pcb.launch();await pcb.enter((await api("/api/pcb")).projets[0].id)};
+  PREPARE["pcb-bibliotheque"]=async()=>{await pcb.launch();await pcb.enter((await api("/api/pcb")).projets[0].id);$("pcb-find-text").value="capteur de pression";$("pcb-find").requestSubmit();
+    for(let i=0;i<50&&!$("pcb-found").children.length;i++)await new Promise(r=>setTimeout(r,100))};
+  PREPARE["pcb-catalogue"]=async()=>{await pcb.launch();$("pcb-shop-find").value="BME280";$("pcb-shop-form").requestSubmit();for(let i=0;i<50&&!$("pcb-shop-found").children.length;i++)await new Promise(r=>setTimeout(r,100))};
+  PREPARE["pcb-acheter"]=async()=>{await pcb.launch();await pcb.enter((await api("/api/pcb")).projets[0].id);$("pcb-propose").click();for(let i=0;i<50&&!document.querySelector("#pcb-bom a");i++)await new Promise(r=>setTimeout(r,100))};
+  PREPARE["pcb-discussion"]=async()=>{await new Promise(r=>setTimeout(r,1500));const id=(await api("/api/pcb")).projets[0].id;state.chat=1;
+    state.messages=[{id:1,role:"user",content:"Crée un PCB qui fait clignoter une LED avec une pile 9 V.",metadata:{}},{id:2,role:"assistant",content:"**Clignotant à NE555** : la carte est prête. Pour changer quelque chose, écris-le ici.",metadata:{pcb:{id}}}];renderMessages();
+    for(let i=0;i<80&&!document.querySelector(".pcb-live .pcb-picture[src]");i++)await new Promise(r=>setTimeout(r,100))};
   // Fichiers d'exemple, joints comme si on les avait glissés.
   PREPARE["joindre-fichier"]=async()=>{
     const c=document.createElement("canvas");c.width=800;c.height=600;const g=c.getContext("2d");

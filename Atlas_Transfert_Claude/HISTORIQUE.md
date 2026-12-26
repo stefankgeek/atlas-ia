@@ -6,6 +6,25 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.51.0 : le PCB se fait dans la discussion, et la simulation montre le circuit en marche
+
+- **Dans la discussion** : « crée un PCB qui… » lance tout dans la réponse, sans ouvrir l'atelier. Le circuit, la simulation, le schéma, la carte et les fichiers y arrivent étape par étape.
+- **Corriger en parlant** : « ajoute un interrupteur » modifie le circuit, refait la simulation et la carte. « Annuler ce changement » rend la version d'avant. Une question comme « à quoi sert R3 ? » est posée à l'IA avec le vrai circuit sous les yeux.
+- **Une simulation qui ressemble à la réalité** : avant, l'Arduino ou l'ESP32 était retiré du calcul, donc tout restait à zéro. Maintenant ses sorties fonctionnent, un bouton est appuyé, la nuit tombe, un moteur est branché, et chaque réglage se change.
+  L'écran est animé et des phrases disent ce qui se passe : « Le relais K1 colle quand l'ESP32 met IO26 à 1 ».
+- **Vérifications en plus** : courant de chaque broche, tension trop forte sur une entrée, température d'un régulateur, condensateur à l'envers, broche réservée aux entrées, broches de démarrage de l'ESP32.
+- **Cartes ajoutées** : Arduino Uno, ESP32-S3, ESP8266, Raspberry Pi (40 broches) et Pico W. Quatre nouveaux circuits modèles.
+- **Ce qu'Atlas a appris sert aussi** : les tutoriels et notes de sa mémoire sont donnés à l'IA quand ils parlent du sujet, et leurs titres sont cités.
+
+- **82 fiches de conception** : alimentations, transistors, moteurs, bus, mesures, cartes, tracé et premier essai, écrites d'après les notices des fabricants, avec leurs liens.
+  L'IA les reçoit quand elle dessine un circuit, l'atelier montre celles qui concernent ton circuit, et le chat s'en sert aussi.
+- **Plus de 20 000 composants** : la recherche de l'atelier lit les bibliothèques de KiCad. Une référence écrite dans ta demande, comme « BME280 », y est cherchée toute seule.
+  Atlas contrôle l'accord entre broches et pastilles, puis te rappelle de comparer avec la notice : il ne connaît pas les limites de ces composants et ne les simule pas.
+- **Catalogue du commerce, facultatif** : 611 631 composants en stock chez JLCPCB le 26/12/2026, avec prix, stock et notices, téléchargés en un clic (520 Mo) puis cherchés sur ton PC.
+  « Proposer les références » cherche une pièce en stock pour chaque ligne de ton circuit, compare le boîtier et estime le prix. Tes choix vont dans la liste Excel et dans un fichier pour le montage.
+
+Atlas ne lit pas encore ton programme : c'est toi qui dis ce que fait chaque sortie. Code : `atlas/pcb/discussion.py`, `essai.py`, `verdict.py`, `cartes.py`, `bibliotheque.py`, `catalogue.py`, `atlas/savoir/conception_*.md`. Mode d'emploi : fiche « Créer un PCB dans la discussion » du manuel.
+
 ## Nouveau v0.50.0 : Atlas apprend le dépannage électronique
 
 - **« Savoir technique »**, dans le menu « Assistant » : 72 fiches livrées avec Atlas. Sécurité, mesures, recherche de panne, pièces équivalentes, consoles (PS1 à PS5, Xbox, Nintendo, rétro),
@@ -16,7 +35,7 @@ nombre de langages, fonctions « à développer ») ne correspondent plus toujou
 - **Pages en anglais** : ton IA traduit les mots cherchés, lit les pages, te répond en français et donne le lien d'origine.
 - **20 sites à connaître**, en sept langues, avec un bouton qui ouvre « Apprendre un site » sur l'adresse choisie.
 
-Code : `atlas/savoir/`. Mode d'emploi : chapitre « Dépannage électronique » du manuel.
+Code : `atlas/savoir/`. Mode d'emploi : chapitre « Savoir en électronique » du manuel.
 
 ## Nouveau v0.49.0 : le noyau, tes appareils d'un coup d'œil
 

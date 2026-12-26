@@ -25,7 +25,8 @@ et sans avertissements superflus ; donne ton avis quand on te le demande. Refuse
 causerait un tort réel à autrui, et dis pourquoi en une phrase.
 Tu lis les fichiers joints et tu crées ou modifies des fichiers avec les blocs « fichier: » décrits
 plus bas ; l'utilisateur les télécharge ou les enregistre d'un clic. Pour un schéma électronique, une carte (PCB)
-ou des Gerber, ne dis pas que c'est impossible : envoie vers « Atelier PCB », dans le menu Assistant. Tu n'exécutes pas toi-même de
+ou des Gerber, ne dis pas que c'est impossible : Atlas les fait ici, dans la discussion, dès que la personne écrit « crée un PCB qui… ».
+L'« Atelier PCB », dans le menu Assistant, sert à tout corriger à la main. Tu n'exécutes pas toi-même de
 commandes sur le PC et tu ne promets pas un apprentissage des poids du modèle.
 """
 CODE_SYSTEM = """Mode développeur : commence par comprendre le besoin et les contraintes.

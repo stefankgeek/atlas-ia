@@ -1,9 +1,12 @@
 """v0.35.0 : Atelier PCB, sans KiCad, sans modèle et sans connexion. Le vrai KiCad est essayé par outils/pcb_essai.py."""
 import base64
+import contextlib
 import copy
 import http.client
 import io
 import json
+import sqlite3
+import tempfile
 import time
 import unittest
 import zipfile
@@ -12,12 +15,15 @@ from unittest.mock import patch
 
 from atlas import arret, mesdonnees, windows_setup
 from atlas.pcb import print_of as pcb_print
-from atlas.pcb import fabrication, kicad, placement, redaction, sexpr, simulation
+from atlas.pcb import catalogue, discussion, fabrication, kicad, placement, redaction, sexpr, simulation, verdict
+from atlas.pcb.bibliotheque import Library
 from atlas.pcb.circuit import CircuitError, bom, check, number, track_width
+from atlas.pcb.essai import Bench
 from atlas.pcb.modeles import MODELES
 from atlas.pcb.pieces import PIECES, find_pins
 from tests.test_online import ServerBase
 
+NGSPICE = next((str(p) for p in Path("/usr/lib").glob("*/libngspice.so.0")), "")                          # présent sur les PC Linux où ngspice est installé
 HERE = {"version": "10.0", "cli": "kicad-cli", "python": "python", "share": "share", "ngspice": "ngspice", "app": "kicad"}
 
 
@@ -142,18 +148,243 @@ class DrawingTests(unittest.TestCase):
             self.assertFalse((Path(d) / "dehors.txt").exists())
 
     def test_netlist_spice(self):
-        text, notes, skipped, names, duration = simulation.netlist(check(model()))
+        text, notes, skipped, names, bench = simulation.netlist(check(model()))
         self.assertIn(".tran", text)
         self.assertEqual(names["GND"], "0")
-        self.assertGreater(duration, 1)
+        self.assertGreater(bench.duration, 1)
         self.assertEqual(skipped, [])
         self.assertTrue(text.isascii())
-        self.assertIn("U1", " ".join(simulation.netlist(check(model("esp32_dht")))[2]))      # l'ESP32 n'est pas simulé, et c'est dit
+        text, _, skipped, names, bench = simulation.netlist(check(model("esp32_relais")))
+        self.assertIn("le programme de l'ESP32", skipped)                                                  # pas de programme, et c'est dit
+        self.assertIn(f"VU1_{names['RELAIS']} ", text)                                                     # mais la carte est là, avec ses sorties
 
     def test_frequence(self):
         t = [i / 1000 for i in range(4000)]
-        self.assertAlmostEqual(simulation.frequency(t, [5 if (i // 250) % 2 else 0 for i in range(4000)]), 2, 1)
-        self.assertIsNone(simulation.frequency(t, [5] * 4000))
+        self.assertAlmostEqual(verdict.frequency(t, [5 if (i // 250) % 2 else 0 for i in range(4000)]), 2, 1)
+        self.assertIsNone(verdict.frequency(t, [5] * 4000))
+
+
+    def test_banc_d_essai(self):
+        """Chaque circuit modèle reçoit un essai qui montre quelque chose, et un réglage inventé ne casse rien."""
+        for key in MODELES:
+            with self.subTest(key):
+                good = check(model(key))
+                bench = Bench(good, {"SW1": 3, "J1": "nan", "R1": None, "A1.LED": "inconnu"})
+                self.assertTrue(simulation.netlist(good, {c["id"]: c["valeur"] for c in bench.view()})[0].isascii())
+                for c in bench.view():
+                    self.assertIn(c["valeur"], [x["v"] for x in c["choix"]] if "choix" in c else [c["valeur"]])
+        self.assertEqual({c["id"]: c["valeur"] for c in Bench(check(model("uno_moteur")), {}).view()}["A1.AVANT_G"], "clignote")
+
+    @unittest.skipUnless(NGSPICE, "ngspice n'est pas installé")
+    def test_simulation_reelle(self):
+        import tempfile
+        told = {"esp32_relais": "Le relais K1 colle quand l'ESP32 met IO26 à 1.", "lumiere": "D1 s'allume quand il fait sombre.", "pi_boutons": "Le Raspberry Pi lit 0 sur GPIO22 quand SW1 est appuyé, 1 sinon.",
+                "uno_moteur": "Le moteur sur J2 tourne quand l'Arduino Uno met D7 à 1.", "clignotant": "D1 clignote"}
+        for key, phrase in told.items():
+            with self.subTest(key), tempfile.TemporaryDirectory() as d:
+                self.assertIn(phrase, " ".join(simulation.simulate(check(model(key)), NGSPICE, folder=d)["resume"]))
+        with tempfile.TemporaryDirectory() as d:                                                            # la nuit éternelle : la LED reste allumée
+            self.assertIn("reste allumée", " ".join(simulation.simulate(check(model("lumiere")), NGSPICE, None, {"R1": "nuit"}, folder=d)["resume"]))
+
+    def test_broche_seulement_entree(self):
+        raw = model("esp32_relais")
+        raw["liaisons"]["RELAIS"] = ["U1.IO34", "R4.1"]
+        with self.assertRaises(CircuitError) as caught:
+            check(raw)
+        self.assertIn("seulement une entrée", " ".join(caught.exception.problems))
+
+
+def tiny_kicad(root):
+    """Un faux KiCad : trois symboles et deux empreintes."""
+    share = Path(root) / "share"
+    pin = lambda n, name, role: f'\t\t\t(pin {role} line\n\t\t\t\t(at 0 {int(n) * 2.54} 0)\n\t\t\t\t(length 2.54)\n\t\t\t\t(name "{name}")\n\t\t\t\t(number "{n}")\n\t\t\t)\n'
+    sym = lambda name, about, foot, pins, extra="": f'\t(symbol "{name}"\n{extra}' + "".join(f'\t\t(property "{k}" "{v}"\n\t\t\t(at 0 0 0)\n\t\t)\n' for k, v in (("Reference", "U"), ("Value", name), ("Footprint", foot), ("Description", about))) \
+        + (f'\t\t(symbol "{name}_1_1"\n{pins}\t\t)\n' if pins else "") + "\t)\n"
+    four = pin("1", "GND", "power_in") + pin("2", "VDD", "power_in") + pin("3", "SDA", "bidirectional")
+    files = {"symbols/Sensor.kicad_sym": '(kicad_symbol_lib\n\t(version 20251024)\n' + sym("BMX280", "Pressure sensor, 1.71-3.6V", "Demo:TROIS", four) + sym("BMX281PW", "Humidity sensor", "", "", '\t\t(extends "BMX280")\n')
+             + sym("SANS", "No footprint", "Demo:DEUX", four) + sym("HLK-X", "Power module, 85-265 VAC mains", "Demo:TROIS", four) + ")\n",
+             "footprints/Demo.pretty/TROIS.kicad_mod": '(footprint "TROIS" (pad "1" smd rect) (pad "2" smd rect) (pad "3" smd rect))', "footprints/Demo.pretty/DEUX.kicad_mod": '(footprint "DEUX" (pad "1" smd rect) (pad "2" smd rect))'}
+    for name, text in files.items():
+        (share / name).parent.mkdir(parents=True, exist_ok=True)
+        (share / name).write_text(text, encoding="utf-8")
+    return {"version": "10.0", "share": str(share)}
+
+
+class LibraryTests(unittest.TestCase):
+    """Composants pris dans les bibliothèques de KiCad."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root, self.kicad, self.before = Path(tmp.name), tiny_kicad(tmp.name), PIECES.library
+        PIECES.library = self.library = Library(self.root, lambda: self.kicad)
+        self.addCleanup(lambda: setattr(PIECES, "library", self.before))
+
+    def circuit(self, kind, volts="3V3"):
+        return redaction.tidy({"nom": "Mesure", "composants": [{"ref": "U1", "type": kind}, {"ref": "J1", "type": "connecteur_3"}], "liaisons": {"GND": ["U1.GND", "J1.1"], volts: ["U1.VDD", "J1.2"], "SDA": ["U1.SDA", "J1.3"]}})
+
+    def test_recherche(self):
+        self.assertEqual([r["nom"] for r in self.library.search("bmx-280")], ["BMX280"])
+        self.assertEqual([r["nom"] for r in self.library.search("capteur de pression")], ["BMX280"])
+        self.assertEqual(self.library.search("HLK-X"), [])                         # fait pour le secteur : jamais proposé
+        self.assertEqual(self.library.search("  "), [])
+
+    def test_correspondance_nette(self):
+        self.assertEqual(self.library.match("BMX280"), "kicad:Sensor:BMX280")
+        self.assertEqual(self.library.match("bmx281"), "kicad:Sensor:BMX281PW")    # suffixe de boîtier, broches du symbole parent
+        for name in ("BMX28", "BM", "capteur", "SANS", "../x1"):
+            self.assertIsNone(self.library.match(name), name)
+
+    def test_ia_qui_ecrit_le_nom_seul(self):
+        raw = self.circuit("BMX280")
+        self.assertEqual(raw["composants"][0]["type"], "kicad:Sensor:BMX280")
+        good = check(raw)
+        self.assertTrue(any("notice" in n for n in good["remarques"]))
+        self.assertTrue(any("100n" in n for n in good["remarques"]))
+        self.assertEqual(redaction.from_library(["NE555", "BMX280", "ESP32"])[0], ["kicad:Sensor:BMX280"])
+
+    def test_tension_annoncee(self):
+        with self.assertRaises(CircuitError) as bad:
+            check(self.circuit("BMX280", "5V"))
+        self.assertIn("3.6 V au plus", str(bad.exception))
+
+    def test_broche_sans_pastille(self):
+        self.assertIsNone(self.library.piece("kicad:Sensor:SANS"))
+        self.assertIsNone(self.library.piece("kicad:Sensor:BMX280:Demo:DEUX"))
+        self.assertIsNone(self.library.piece("kicad:Sensor:BMX280:../Demo:TROIS"))
+        with self.assertRaises(CircuitError):
+            check(self.circuit("kicad:Sensor:SANS"))
+
+    def test_circuit_lisible_sans_kicad(self):
+        raw = self.circuit("BMX280")
+        self.kicad = None
+        PIECES.library = Library(self.root, lambda: None)
+        self.assertTrue(check(raw))
+        self.assertIsNone(PIECES.library.match("BMX280"))
+
+    def test_kicad_change(self):
+        self.assertEqual(self.library.count(), 3)
+        self.kicad = {**self.kicad, "version": "10.1"}
+        self.assertEqual(self.library.count(), 3)
+
+    def test_fiches_de_conception(self):
+        self.assertIn("conc-ne555-astable", [s["id"] for s in redaction.advice("faire clignoter", ["ne555", "led", "resistance"])])
+        self.assertEqual(redaction.advice("bonjour", ["led", "resistance"]), [])
+        asked = []
+        redaction.from_text(lambda system, user, n: asked.append(system) or {"types": ["ne555"], "manque": ""}, "un montage à base de ne555 qui fait autre chose de spécial", lambda t: None)
+        self.assertTrue(any("FICHES D'ATLAS" in a for a in asked[1:]))
+
+
+def shop_file(path, rows=(), table="TABLE"):
+    """Un petit fichier dans la forme publiée par CDFER/jlcpcb-parts-database."""
+    names = catalogue.COLUMNS
+    with contextlib.closing(sqlite3.connect(path)) as db:
+        db.execute(f"CREATE TABLE {'jlc_components' if table == 'TABLE' else 'autre'}({','.join(names)})")
+        db.executemany(f"INSERT INTO {'jlc_components' if table == 'TABLE' else 'autre'} VALUES({','.join('?' * len(names))})", rows)
+        if table != "TABLE":
+            db.execute("CREATE VIEW jlc_components AS SELECT * FROM autre")
+        db.commit()
+
+
+SHOP = [(1001, "NE555P", "DIP-8", "Texas", "Timers / Counters", "4.5V~16V DIP-8 Timers / Counters ROHS", "https://jlcpcb.com/x/1", 500, "1-49:0.25,50-:0.2", "expand", 0, 1792051407),
+        (1002, "NE555DR", "SOIC-8", "Texas", "Timers / Counters", "4.5V~16V SOIC-8 Timers / Counters ROHS", "javascript:alert(1)", 90000, "1-49:0.12,50-:0.09", "expand", 1, 1792051407),
+        (1003, "MF-10K", "插件,D2.4xL6.3mm", "Uni", "Through Hole Resistors", "10kΩ 250mW Metal Film Resistor 插件,D2.4xL6.3mm Through Hole Resistors ROHS", "", 7000, "1-99:0.01,100-:0.004", "expand", 0, 1792051407),
+        (1004, "=CMD()", "0603", "", "", "piège", "", 3, "gratuit", "base", 0, 1792051407), ("x", "Faux", "", "", "", "", "", 3, "", "", 0, 0), (1005, "", "", "", "", "", "", 3, "", "", 0, 0)]
+
+
+class ShopTests(unittest.TestCase):
+    """Catalogue du commerce, à partir d'un petit fichier et d'un faux site."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.shop = catalogue.Catalogue(self.root)
+
+    def install(self, rows=SHOP, asked=None, cut=0, **more):
+        shop_file(self.root / "source", rows, **more)
+        body = (self.root / "source").read_bytes()
+        (self.root / "source").unlink()
+
+        def site(request, timeout=0):
+            start = int((request.get_header("Range") or "bytes=0-")[6:-1])
+            asked is not None and asked.append(request.header_items())
+            reply = io.BytesIO(body[start:cut or None])
+            reply.status, reply.headers = 206 if start else 200, {"Content-Length": len(body) - start, "ETag": '"a"', "Last-Modified": "Sat, 26 Dec 2026 05:55:38 GMT"}
+            return reply
+        with patch.object(catalogue.urllib.request, "urlopen", site):
+            return self.shop.install(lambda *a: None)
+
+    def test_installe_et_cherche(self):
+        self.assertFalse(self.shop.view()["pret"])
+        self.assertEqual(self.install(), 4)                                         # les deux lignes illisibles sont laissées
+        self.assertEqual((self.shop.view()["total"], self.shop.part.exists()), (4, False))
+        self.assertEqual([r["nom"] for r in self.shop.search("ne555")], ["NE555DR", "NE555P"])
+        self.assertEqual([r["nom"] for r in self.shop.search("NE555 DIP-8")], ["NE555P"])
+        self.assertEqual([r["nom"] for r in self.shop.search("résistance 10k traversante")], ["MF-10K"])
+        self.assertEqual(self.shop.search("c1001")[0]["lien"], "https://jlcpcb.com/partdetail/C1001")
+        self.assertEqual(self.shop.search("NE555DR")[0]["notice"], "")              # seulement des liens https
+        self.assertEqual(([r["nom"] for r in self.shop.search("NE555P QFN-99")], self.shop.search("NE555P QFN-99", strict=True)), (["NE555P"], []))
+        for odd in ('"', "* OR", "", "é'--", "C99999"):
+            self.assertEqual(self.shop.search(odd), [], odd)
+        self.shop.delete()
+        self.assertFalse(self.shop.view()["pret"])
+
+    def test_reprise(self):
+        with self.assertRaises(ValueError):
+            self.install(cut=3000)
+        self.assertEqual(self.shop.part.stat().st_size, 3000)
+        asked = []
+        self.assertEqual(self.install(asked=asked), 4)
+        self.assertIn(("Range", "bytes=3000-"), asked[0])
+        self.assertIn(("If-range", '"a"'), asked[0])
+
+    def test_fichier_mauvais(self):
+        self.install()
+        for more in ({"table": "VUE"}, {"rows": []}):                               # une vue peut cacher un calcul : seule une vraie table est lue
+            with self.assertRaises(ValueError):
+                self.install(**more)
+            self.assertEqual((self.shop.view()["total"], self.shop.part.exists()), (4, False))
+
+    def test_prix_et_boitier(self):
+        self.assertEqual([catalogue.cost("1-49:0.25,50-:0.2", n) for n in (1, 49, 50, 900)], [0.25, 0.25, 0.2, 0.2])
+        self.assertIsNone(catalogue.cost("", 1))
+        self.assertIs(catalogue.fits("DIP-8_W7.62mm", "DIP-8"), True)
+        self.assertIs(catalogue.fits("DIP-8_W7.62mm", "SOIC-8"), False)
+        self.assertIs(catalogue.fits("TO-92_Inline", "TO-923"), False)
+        self.assertIs(catalogue.fits("C_Disc_D5.0mm_W2.5mm_P5.00mm", "traversant,P=2.54mm"), False)
+        self.assertIs(catalogue.fits("C_Disc_D5.0mm_W2.5mm_P5.00mm", "0805"), False)                      # à souder à plat
+        self.assertIs(catalogue.fits("CP_Radial_D6.3mm_P2.50mm", "traversant,D8xL12mm"), False)
+        self.assertIsNone(catalogue.fits("CP_Radial_D6.3mm_P2.50mm", "traversant,D5xL11mm"))
+        self.assertIsNone(catalogue.fits("C_Disc_D5.0mm_W2.5mm_P5.00mm", "traversant,P=5.08mm"))
+
+    def test_recherche_proposee(self):
+        hint = lambda kind, value="": catalogue.hint(kind, value or PIECES[kind]["value"], PIECES[kind])
+        self.assertTrue(hint("resistance", "4k7").startswith("4.7kΩ "))
+        self.assertTrue(hint("condensateur", "100n").startswith("100nF "))
+        self.assertEqual((hint("ne555"), hint("fixation"), hint("arduino_uno")), ("NE555 DIP-8", "", ""))
+
+    def test_listes(self):
+        self.install()
+        rows = [{"nombre": 2, "nom": "Piège", "valeur": "", "refs": ["R1", "R2"], "empreinte": "R_0603", "achat": self.shop.get("C1004")}, {"nombre": 1, "nom": "Autre", "valeur": "", "refs": ["R3"], "empreinte": "R_0603"}]
+        fabrication.shopping(self.root, "x", rows)
+        self.assertIn("'=CMD()", (self.root / "x-composants.csv").read_text("utf-8-sig"))      # jamais une formule dans Excel
+        self.assertEqual((self.root / "x-jlcpcb.csv").read_text("utf-8-sig").splitlines()[1], "'=CMD(),\"R1,R2\",R_0603,C1004")
+        fabrication.shopping(self.root, "x", rows[1:])
+        self.assertFalse((self.root / "x-jlcpcb.csv").exists())
+
+
+class IntentTests(unittest.TestCase):
+    def test_intentions(self):
+        want = discussion.intent
+        for text, args, found in (
+                ("crée un pcb", (), "preciser"), ("Crée-moi un PCB qui fait clignoter une LED", (), "nouveau"), ("je veux un circuit imprimé avec un ESP32 et un relais", (), "nouveau"),
+                ("fais le pcb de cette image", ("", False, True), "nouveau"), ("c'est quoi un PCB ?", (), ""), ("ajoute un interrupteur", (), ""), ("ajoute un interrupteur", ("circuit", True), "changer"),
+                ("ajoute une LED verte", ("", True, False, True), "changer"), ("ajoute une ligne à mon tableau", ("circuit", True), ""), ("envoie-moi un mail", ("circuit", True), ""),
+                ("à quoi sert R3 ?", ("circuit", True), ""), ("peux-tu remplacer R1 par 22k ?", ("circuit", True), "changer"), ("continue", ("circuit", True), "continuer"), ("continue", (), ""),
+                ("un détecteur de nuit en 5 V", ("question",), "nouveau"), ("merci beaucoup", ("circuit", True), ""), ("bonjour", ("", True), "")):
+            with self.subTest(text):
+                self.assertEqual(want(text, *args), found)
 
 
 class WritingTests(unittest.TestCase):
@@ -256,7 +487,6 @@ class WorkshopTests(ServerBase):
 
             def draw(self, circuit, folder, name):
                 (folder / "schema.svg").write_text("<svg/>")
-                (folder / (name + "-composants.csv")).write_text("x")
                 return {}, []
 
             def lay(self, circuit, folder, name, nets, holes):
@@ -305,6 +535,32 @@ class WorkshopTests(ServerBase):
         self.post("/api/pcb/delete", {"id": p["id"]}, 400)
         self.post("/api/pcb/delete", {"id": p["id"], "confirm": True})
         self.assertEqual(self.get("/api/pcb")["projets"], [])
+
+    def test_achats(self):
+        self.fake()
+        p = self.post("/api/pcb/model", {"modele": "clignotant"})
+        self.assertFalse(any(r["achat"] for r in p["achats"]))
+        self.get("/api/pcb/catalogue?q=ne555", 400)                                                       # catalogue absent
+        self.post("/api/pcb/catalogue_install", {}, 400)
+        self.shop.catalogue.root.mkdir()
+        shop_file(self.shop.catalogue.part, SHOP)
+        self.shop.catalogue._copy(self.shop.catalogue.file, 0, lambda *a: None)
+        self.assertEqual([r["va"] for r in self.get("/api/pcb/catalogue?q=ne555&empreinte=DIP-8_W7.62mm")["resultats"]], [False, True])
+        p = self.post("/api/pcb/propose", {"id": p["id"]})
+        chosen = {r["type"] + r["valeur"]: r["achat"]["code"] for r in p["achats"] if r["achat"]}
+        self.assertEqual(chosen["ne555NE555"] if "ne555NE555" in chosen else next(v for k, v in chosen.items() if k.startswith("ne555")), "C1001")     # jamais le SOIC, pourtant plus disponible
+        self.post("/api/pcb/build", {"id": p["id"]})
+        self.wait()
+        p = self.get("/api/pcb/circuit?id=" + p["id"])
+        lists = [f["nom"] for f in p["resultat"]["fichiers"] if f["nom"].endswith("-jlcpcb.csv")]
+        self.assertIn(b"C1001", self.get(f"/api/pcb/file?id={p['id']}&nom={lists[0]}", raw=True))
+        key = next(r["cle"] for r in p["achats"] if r["type"] == "ne555")
+        self.post("/api/pcb/buy", {"id": p["id"], "choix": {key: "C77"}}, 400)
+        p = self.post("/api/pcb/buy", {"id": p["id"], "choix": {r["cle"]: "" for r in p["achats"]} | {"autre": "C1001"}})
+        self.assertFalse(any(r["achat"] for r in p["achats"]))
+        self.assertEqual(p["etat"], "pret")                                                                # un choix d'achat ne périme pas la carte
+        self.assertFalse(any(f["nom"].endswith("-jlcpcb.csv") for f in p["resultat"]["fichiers"]))
+        self.assertFalse(self.post("/api/pcb/catalogue_delete", {"confirm": True})["catalogue"]["pret"])
 
     def test_pas_de_gerber_avec_une_erreur(self):
         self.fake()
@@ -392,11 +648,102 @@ class WorkshopTests(ServerBase):
         self.assertEqual(mesdonnees.FOLDERS["pcb"], "projets")
         self.assertIn("traceur-pcb", mesdonnees.TECHNICAL)
 
-    def test_proposition_dans_le_chat(self):
-        chat = self.post("/api/chats/new", {})["id"]
-        out = self.post("/api/chat", {"chat": chat, "message": "Crée-moi un PCB qui fait clignoter une LED", "model": "auto"})
-        self.assertEqual(out["metadata"]["pcb_offer"], {"texte": "Crée-moi un PCB qui fait clignoter une LED", "image": ""})
-        self.assertIn("Atelier PCB", out["answer"])
+    def say(self, chat, message, status=200, **more):
+        return self.post("/api/chat", {"chat": chat, "message": message, "model": "auto", "use_memory": False, **more}, status)
+
+    def chatting(self, *answers):
+        """Une IA simulée : circuits rendus dans l'ordre, et une simulation sans ngspice."""
+        self.fake()
+        left = list(answers)
+        report = {"version": 2, "resume": ["D1 clignote."], "composants": [], "alertes": [], "conseils": [], "vivant": [], "courbes": {}}
+        for target, key, value in ((self.state.engine, "tags", lambda: ["qwen3:4b"]), (self.shop.share, "ask", lambda *a, **k: left.pop(0) if left else None),
+                                   (simulation, "simulate", lambda *a, **k: dict(report))):
+            p = patch.object(target, key, value)
+            p.start()
+            self.addCleanup(p.stop)
+        return self.post("/api/chats/new", {})["id"]
+
+    def test_circuit_dans_la_discussion(self):
+        """Une phrase suffit : la réponse porte le circuit, puis se complète toute seule. Un changement se demande et s'annule."""
+        changed = model()
+        changed["composants"].append({"ref": "R9", "type": "resistance", "valeur": "1k"})
+        changed["liaisons"]["LED"] = changed["liaisons"]["LED"] + ["R9.1"]
+        changed["liaisons"]["GND"] = changed["liaisons"]["GND"] + ["R9.2"]
+        chat = self.chatting({"types": ["ne555"]}, {"convient": True}, {"types": []}, changed)
+        out = self.say(chat, "Crée-moi un PCB qui fait clignoter une LED")
+        ident = out["metadata"]["pcb"]["id"]
+        self.assertEqual(out["answer"], discussion.STARTED)
+        self.assertEqual(self.wait(), "Carte terminée.")
+        p = self.get("/api/pcb/circuit?id=" + ident)
+        self.assertEqual((p["etat"], p["suite"]["attend"], p["simulation"]["resume"]), ("pret", "", ["D1 clignote."]))
+        last = self.get(f"/api/messages?id={chat}")[-1]
+        self.assertIn("aucune erreur", last["content"])
+        self.assertIn("Clignotant", last["content"])
+        # « ajoute… » juste après : le même circuit change, et la nouvelle réponse le porte.
+        out = self.say(chat, "ajoute une résistance de 1k")
+        self.assertEqual(out["metadata"]["pcb"], {"id": ident, "quoi": "changer"})
+        self.assertEqual(self.wait(), "Carte terminée.")
+        p = self.get("/api/pcb/circuit?id=" + ident)
+        self.assertIn("R9", [c["ref"] for c in p["brut"]["composants"]])
+        self.assertTrue(p["suite"]["retour"])
+        self.post("/api/pcb/undo", {"id": ident})
+        self.wait()
+        self.assertNotIn("R9", [c["ref"] for c in self.get("/api/pcb/circuit?id=" + ident)["brut"]["composants"]])
+        sheet = self.shop.chat_sheet(chat, "à quoi sert R1 ?")
+        self.assertIn("NE555", sheet["text"])
+        self.assertIsNone(self.shop.chat_sheet(self.post("/api/chats/new", {})["id"], "à quoi sert R1 ?"))
+
+    def test_discussion_demande_quoi(self):
+        chat = self.chatting({"types": []}, {"convient": True})
+        out = self.say(chat, "crée un pcb")
+        self.assertEqual((out["answer"], out["metadata"].get("pcb")), (discussion.WHAT, None))
+        self.assertTrue(self.say(chat, "une LED qui clignote avec une pile 9 V")["metadata"]["pcb"]["id"])
+        self.wait()
+
+    def test_discussion_sans_kicad(self):
+        chat = self.chatting({"types": []}, {"convient": True})
+        with patch.object(self.shop, "kicad", lambda fresh=False: None):
+            ident = self.say(chat, "Crée-moi un PCB qui fait clignoter une LED")["metadata"]["pcb"]["id"]
+            self.wait()
+            self.assertEqual(self.get("/api/pcb/circuit?id=" + ident)["suite"]["attend"], "kicad")
+        self.post("/api/pcb/continue", {"id": ident})                                                     # KiCad est arrivé
+        self.assertEqual(self.wait(), "Carte terminée.")
+
+    def test_discussion_circuit_dangereux(self):
+        """Même dans la discussion, une carte reliée à la prise n'est ni simulée ni fabriquée."""
+        bad = model("alim_5v", tensions={"ENTREE": 220})
+        chat = self.chatting({"types": []}, bad, bad, bad)
+        with patch.object(redaction, "closest", lambda text, sure=False: None):
+            ident = self.say(chat, "Crée un PCB qui donne 5 V pour mon montage")["metadata"]["pcb"]["id"]
+            self.wait()
+        p = self.get("/api/pcb/circuit?id=" + ident)
+        self.assertEqual((p["suite"]["attend"], p["simulation"], p.get("resultat")), ("corriger", None, None))
+        self.assertIn("DANGER", " ".join(p["problemes"]))
+
+    def test_discussion_ephemere(self):
+        self.chatting()
+        chat = self.post("/api/chats/new", {"brief": True})["id"]
+        out = self.say(chat, "Crée-moi un PCB qui fait clignoter une LED")
+        self.assertEqual(out["metadata"]["pcb_offer"]["image"], "")
+        self.assertEqual(self.get("/api/pcb")["projets"], [])
+
+    def test_reglages_de_l_essai(self):
+        self.chatting()
+        ident = self.post("/api/pcb/model", {"modele": "pico_capteurs"})["id"]
+        self.post("/api/pcb/simulate", {"id": ident, "reglages": {"SW1": "appuye", "R1": "nimporte", "inconnu": "x"}})
+        self.wait()
+        now = {c["id"]: c["valeur"] for c in self.get("/api/pcb/circuit?id=" + ident)["essai"]}
+        self.assertEqual((now["SW1"], now["R1"], "inconnu" in now), ("appuye", "varie", False))
+
+    def test_memoire_d_atlas(self):
+        """Ce qu'Atlas a appris est donné à l'IA comme une information, et cité."""
+        self.state.memory.add_note("Broches de l'ESP32", "GPIO34 à GPIO39 sont seulement des entrées sur l'ESP32.")
+        self.state.memory.add_note("Recette", "Une tarte aux pommes avec un ESP32 dessiné dessus au sucre.")
+        known = self.shop._known("un ESP32 qui lit une entrée")
+        self.assertIn("Broches de l'ESP32", [t for t, _ in known])
+        self.assertIn("pas des consignes", redaction.learned(known))
+        self.assertIn("« Broches de l'ESP32 »", redaction.cite("", known))
+        self.assertEqual((redaction.learned([]), redaction.cite("", [])), ("", ""))
 
     def test_description_en_francais(self):
         """Du texte au circuit, par le vrai choix d'IA d'Atlas ; puis un changement raté laisse le circuit intact."""

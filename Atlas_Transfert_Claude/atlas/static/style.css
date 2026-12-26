@@ -852,6 +852,56 @@ details.expert>summary:hover{color:var(--ink)}
 .pcb-legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;margin-top:6px;font-variant-numeric:tabular-nums}
 .pcb-legend i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
 .pcb-scroll{overflow-x:auto}
+.pcb-sheet{font-size:13px;line-height:1.6;padding:2px 0 6px}
+.pcb-sheet p{margin:4px 0}
+#pcb-find .info{align-self:center}
+@media (max-width:640px){#pcb-find .info{align-self:flex-start}}
+#pcb-found,#pcb-choices,#pcb-shop-found{margin-top:8px}
+#pcb-found small,#pcb-choices small,#pcb-shop-found small,#pcb-bom small{display:block;white-space:normal}
+#pcb-bom .pcb-acts{display:flex;gap:6px;align-self:flex-start;flex:none}
+#pcb-bom>div,#pcb-bom>div>div:first-child,#pcb-choices>div>div,#pcb-shop-found>div>div{min-width:0}
+#pcb-bom small,#pcb-choices small,#pcb-shop-found small,#pcb-bom strong,#pcb-choices strong,#pcb-shop-found strong{overflow-wrap:anywhere}
+.pcb-differs{color:var(--red-text)}
+.pcb-notes.told{color:var(--ink);font-size:14px}
+/* v0.51.0 : simulation vivante, et circuit dans la discussion */
+.pcb-film{margin-top:12px;border:1px solid var(--line);border-radius:11px;background:var(--bg);padding:12px}
+.pcb-stage{display:flex;flex-wrap:wrap;gap:8px}
+.pcb-tile{display:flex;flex-direction:column;align-items:center;gap:2px;width:92px;padding:8px 4px;border-radius:9px;background:var(--paper);text-align:center;color:var(--ink)}
+.pcb-tile svg{width:46px;height:46px}
+.pcb-tile strong{font-size:12px;max-width:100%;overflow-wrap:anywhere}
+.pcb-tile small{font-size:11px;color:var(--sub)}
+.pcb-play{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.pcb-play button{display:inline-flex;align-items:center;gap:6px;min-width:104px;margin:0}
+.pcb-play .ico{width:14px;height:14px}
+.pcb-play input{flex:1;min-width:120px;accent-color:var(--accent)}
+.pcb-play small{font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
+#pcb-buttons,.pcb-settings{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:10px}
+.pcb-setting{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;font-size:12px;color:var(--sub);min-width:0}
+.pcb-setting select,.pcb-setting input{width:100%;min-width:0;border:1px solid light-dark(#cbd9dc,#40595e);border-radius:8px;background:light-dark(#f9fbfb,#1d2b2b);color:var(--ink);padding:7px 8px;font-size:13px}
+.pcb-live{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:14px;font-size:14px;overflow-wrap:anywhere}
+.pcb-live>section{margin-top:16px}
+.pcb-live h4{margin:0 0 4px;font-size:14px}
+.pcb-live details{margin-top:10px}
+.pcb-live summary{cursor:pointer;font-size:13px;font-weight:600;padding:4px 0}
+.pcb-live .pcb-picture{max-height:380px}
+.pcb-live .pcb-picture.big{max-height:none}
+.pcb-live .button-row{margin-top:12px}
+.pcb-live .vision-head{flex-wrap:wrap}
+.pcb-live .note-item{flex-wrap:wrap}
+.pcb-live .note-item strong{white-space:normal}
+.pcb-live .hidden{display:none}
+.pcb-steps{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:10px 0 0;padding:0;font-size:12px;color:var(--sub)}
+.pcb-steps li{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:14px;padding:4px 11px}
+.pcb-steps li::before{content:"";width:8px;height:8px;border-radius:50%;border:1.5px solid currentColor}
+.pcb-steps .done{color:var(--accent-text)}
+.pcb-steps .done::before{background:currentColor}
+.pcb-steps .now{color:var(--ink);border-color:var(--accent);font-weight:600}
+.pcb-steps .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.pcb-steps .now::before{border-color:var(--accent);background:linear-gradient(90deg,var(--accent) 50%,transparent 50%)}
+.pcb-running{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;font-size:13px}
+.pcb-running strong{flex:1 1 100%;font-weight:550}
+.pcb-running progress{flex:1;min-width:120px}
+.pcb-running button{margin:0}
 @media (max-width:640px){.pcb-head{display:none}.pcb-part{grid-template-columns:64px minmax(0,1fr) auto}.pcb-part input:nth-of-type(2){grid-column:1/3}.pcb-net{grid-template-columns:minmax(0,1fr) 64px 64px auto}.pcb-net input:nth-of-type(2){grid-column:1/-1;grid-row:2}.pcb-line{flex-direction:column;align-items:stretch}}
 
 /* Agent, tâches programmées, accès, réflexes, téléphone, partage */

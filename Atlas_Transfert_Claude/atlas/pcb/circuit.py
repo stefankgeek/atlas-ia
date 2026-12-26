@@ -7,8 +7,10 @@ Une erreur bloque la fabrication. Une remarque prévient, et laisse la personne 
 """
 import re
 
+from .cartes import BOARDS, ESP, INPUT_ONLY
 from .limites import MAINS, dangerous
-from .pieces import DECOUPLED, LOW_VOLTAGE, PIECES, find_pins
+from .bibliotheque import RANGE, WARNING
+from .pieces import LOW_VOLTAGE, PIECES, decoupled, find_pins
 
 MAX_PARTS, MAX_NETS = 80, 150
 REF = re.compile(r"[A-Z]{1,3}[0-9]{1,3}")
@@ -67,13 +69,14 @@ def _parts(data, wrong):
         if not isinstance(row, dict):
             wrong.append("Un composant est mal écrit.")
             continue
-        ref, kind = str(row.get("ref", "")).strip().upper(), str(row.get("type", "")).strip().lower()
+        ref, kind = str(row.get("ref", "")).strip().upper(), str(row.get("type", "")).strip()
+        kind = kind if kind.startswith("kicad:") else kind.lower()
         if not REF.fullmatch(ref):
             wrong.append(f"« {ref[:12]} » n'est pas un repère valable : écris par exemple R1, C2 ou U1.")
         elif ref in seen:
             wrong.append(f"Le repère {ref} sert deux fois.")
         elif kind not in PIECES:
-            wrong.append(f"{ref} : Atlas ne connaît pas le composant « {kind[:40]} ».")
+            wrong.append(f"{ref} : Atlas ne connaît pas le composant « {kind.split(':')[-1][:40]} ».")
         else:
             value = " ".join(str(row.get("valeur") or PIECES[kind]["value"]).split())[:40]
             if PIECES[kind]["sim"] in ("R", "C", "L", "POT") and number(value) in (None, 0):
@@ -137,14 +140,15 @@ def check(data):
             twins = [used[x["num"]] for x in piece["pins"] if x["name"] == pin["name"]]
             if used[pin["num"]] or (pin["role"] != "power_in" and any(twins)):
                 continue
-            if pin["role"] == "power_in" and not (p["type"] == "arduino_nano" and pin["name"] == "VIN") and not (p["type"] == "raspberry_pico"):
+            if pin["role"] == "power_in" and "fournit" not in BOARDS.get(p["type"], {}):
                 wrong.append(f"{p['ref']} ({piece['label']}) : la broche d'alimentation {pin['name']} n'est pas reliée.")
-            elif pin["role"] == "input" and p["type"] not in ("esp32", "arduino_nano"):
+            elif pin["role"] == "input" and p["type"] not in BOARDS:
                 notes.append(f"{p['ref']} : l'entrée {pin['name']} n'est reliée à rien. Une entrée en l'air peut réagir au hasard.")
         if len(piece["pins"]) == 2 and len(set(used.values())) == 1:
             wrong.append(f"{p['ref']} a ses deux broches sur la même liaison : il est court-circuité.")
     known = {**{n: v for n in nets if (v := net_volts(n))}, **_numbers(data.get("tensions"), nets, 1e6)}
     wrong += dangerous(parts, nets, owner, known, _numbers(data.get("courants"), nets, 1e4))
+    wrong += _too_high(parts, owner, known)
     if wrong:
         raise CircuitError(dict.fromkeys(wrong))
     notes += _advice(parts, nets, owner)
@@ -167,6 +171,24 @@ def _numbers(rows, nets, limit):
     return out
 
 
+def _too_high(parts, owner, known):
+    """Composant de KiCad alimenté au-dessus de toutes les tensions citées dans sa description. Un régulateur est laissé de côté : sa description parle aussi de sa sortie."""
+    for p in parts:
+        piece = PIECES[p["type"]]
+        most = max((float(m[2]) for m in RANGE.finditer(piece.get("about", ""))), default=0)
+        if not most or piece["symbol"].startswith(("Regulator", "Converter", "Reference", "Battery")):
+            continue
+        for pin in piece["pins"]:
+            net = owner.get((p["ref"], pin["num"]))
+            if pin["role"] == "power_in" and net != "GND" and known.get(net, 0) > most * 1.05:
+                yield f"{p['ref']} ({piece['label']}) : sa broche {pin['name']} reçoit {known[net]:g} V, alors que KiCad annonce {most:g} V au plus pour ce composant."
+
+
+STRAPS = {"esp32": {"IO12": "S'il est à 1 à l'allumage, le module ne démarre pas. Prends plutôt IO16 à IO33.", "IO2": "Il doit rester libre ou à 0 pendant la programmation. Prends plutôt IO16 à IO33."},
+          "esp32c3": {"IO9": "À 0 à l'allumage, il attend un programme. Garde-le pour le bouton BOOT."},
+          "esp32s3": {"IO46": "Laisse-le libre.", "IO45": "Il choisit la tension de la mémoire. Laisse-le libre."}}
+
+
 def _advice(parts, nets, owner):
     """Oublis fréquents qui n'empêchent pas la fabrication."""
     kind = {p["ref"]: p["type"] for p in parts}
@@ -187,9 +209,19 @@ def _advice(parts, nets, owner):
             out.append(f"{ref} : relie CC1 et CC2 à GND, chacune par une résistance de 5,1 kΩ. Sinon beaucoup de chargeurs ne donnent rien.")
         if k in LOW_VOLTAGE:
             supply = pin(ref, "VDD") or pin(ref, "3V3")
-            if supply and (net_volts(supply) or 0) > 3.6:
-                out.append(f"{ref} : l'ESP32 est relié à {supply}, or il ne supporte pas plus de 3,6 V. Ajoute un régulateur 3,3 V.")
-        if k in DECOUPLED:
+            if supply is None:
+                out.append(f"{ref} : alimente ce module en 3,3 V, jamais en 5 V.")
+        if k in ESP:
+            start = pin(ref, "EN")
+            if not start or not around(start, "resistance"):
+                out.append(f"{ref} : relie EN à 3V3 par une résistance de 10k. Sans elle, le module peut ne pas démarrer.")
+            for name, why in STRAPS.get(k, {}).items():
+                net = pin(ref, name)
+                if net and net not in ("GND",) and around(net, "led", "relais", "transistor_npn", "mosfet_n", "resistance", "mosfet_n_petit") and not around(net, "bouton"):
+                    out.append(f"{ref} : {name} décide du démarrage. {why}")
+        if PIECES[k].get("kicad"):
+            out.append(f"{ref} ({PIECES[k]['label']}) {WARNING}")
+        if decoupled(k):
             supply = next((owner.get((ref, x["num"])) for x in PIECES[k]["pins"] if x["role"] == "power_in" and owner.get((ref, x["num"])) not in (None, "GND")), None)
             if supply and not around(supply, "condensateur"):
                 out.append(f"{ref} : ajoute un condensateur de 100n entre {supply} et GND, au plus près de la puce.")
@@ -207,7 +239,7 @@ def neighbours(circuit):
     big = [(p["ref"], {owner.get((p["ref"], "1")), owner.get((p["ref"], "2"))}) for p in circuit["composants"] if p["type"] == "condensateur_polarise"]
     out, used = [], set()
     for ref, k in kind.items():
-        if k not in DECOUPLED and not k.startswith("regulateur"):
+        if not decoupled(k) and not k.startswith("regulateur"):
             continue
         for net in dict.fromkeys(owner.get((ref, x["num"])) for x in PIECES[k]["pins"] if x["role"] in ("power_in", "power_out")):
             found = next((c for c, ends in caps + (big if k.startswith("regulateur") else []) if net not in (None, "GND") and ends == {net, "GND"} and c not in used), None)
@@ -222,7 +254,7 @@ def bom(circuit):
     rows = {}
     for p in circuit["composants"]:
         piece = PIECES[p["type"]]
-        rows.setdefault((p["type"], p["valeur"]), {"nom": piece["label"], "valeur": p["valeur"], "refs": [], "empreinte": piece["footprint"].split(":")[1]})["refs"].append(p["ref"])
+        rows.setdefault((p["type"], p["valeur"]), {"nom": piece["label"], "type": p["type"], "valeur": p["valeur"], "refs": [], "empreinte": piece["footprint"].split(":")[1]})["refs"].append(p["ref"])
     return [{**r, "nombre": len(r["refs"])} for r in rows.values()]
 
 

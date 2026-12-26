@@ -505,6 +505,12 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(self.state.pcb.job)
             elif path == "/api/pcb/circuit":
                 self.json(self.state.pcb.get((query.get("id") or [""])[0]))
+            elif path == "/api/pcb/composants":
+                self.json(self.state.pcb.parts((query.get("q") or [""])[0]))
+            elif path == "/api/pcb/composant":
+                self.json(self.state.pcb.part((query.get("type") or [""])[0]))
+            elif path == "/api/pcb/catalogue":
+                self.json(self.state.pcb.shop((query.get("q") or [""])[0],(query.get("empreinte") or [""])[0][:160]))
             elif path == "/api/pcb/image":
                 found=self.state.pcb.picture((query.get("id") or [""])[0],(query.get("nom") or [""])[0])
                 if found:self.send_data(200,*found,policy="default-src 'none'; style-src 'unsafe-inline'")
@@ -803,12 +809,21 @@ class Handler(BaseHTTPRequestHandler):
             elif path == "/api/pcb/change":
                 self.json(self.state.pcb.change(str(data.get("id","")),data.get("texte")))
             elif path == "/api/pcb/simulate":
-                self.json(self.state.pcb.simulate(str(data.get("id","")),data.get("appuyes") or []))
+                self.json(self.state.pcb.simulate(str(data.get("id","")),data.get("reglages")))
             elif path == "/api/pcb/build":
                 self.json(self.state.pcb.build(str(data.get("id","")),data.get("trous") is not False))
+            elif path in ("/api/pcb/continue","/api/pcb/undo"):
+                self.json(getattr(self.state.pcb,"resume" if path.endswith("continue") else "undo")(str(data.get("id",""))))
             elif path == "/api/pcb/install":
                 if data.get("confirm") is not True:raise ValueError("Confirme l'installation de KiCad.")
-                self.json(self.state.pcb.install())
+                self.json(self.state.pcb.install(str(data.get("then") or "")))
+            elif path == "/api/pcb/buy":
+                self.json(self.state.pcb.buy(str(data.get("id","")),data.get("choix")))
+            elif path == "/api/pcb/propose":
+                self.json(self.state.pcb.propose(str(data.get("id",""))))
+            elif path in ("/api/pcb/catalogue_install","/api/pcb/catalogue_delete"):
+                if data.get("confirm") is not True: raise ValueError("Confirme d'abord.")
+                self.json(self.state.pcb.install_catalogue() if path.endswith("install") else self.state.pcb.delete_catalogue())
             elif path == "/api/pcb/cancel":
                 self.state.pcb.halt();self.json({"ok":True})
             elif path in ("/api/pcb/agree","/api/pcb/delete"):
@@ -1172,15 +1187,11 @@ class Handler(BaseHTTPRequestHandler):
                         m.add_exchange(cid,user,answer,meta)
                         self.state.activity.say("question","Réponse donnée par ACEE, sans modèle de langage.",repeat=0)
                         self.json({"answer":answer,"metadata":meta});return
-                    if data.get("pcb") is not False and not user.strip().startswith("=") and not is_online(str(data.get("model","auto"))):
-                        # v0.35.0 : une IA de langage ne sait que décrire un circuit. L'Atelier PCB, lui, le fabrique.
-                        from .pcb.redaction import CHAT_ANSWER, wants
-                        if wants(user):
-                            pictures=[f["id"] for f in attached if f.get("kind")=="Image"]
-                            meta={"sources":[],"memory":[],"query":"","warnings":[],"model":"","pcb_offer":{"texte":user[:3000],"image":pictures[0] if pictures else ""},
-                                  "files":[{"id":f["id"],"name":f["name"],"kind":f["kind"]} for f in attached]}
-                            m.add_exchange(cid,shown,CHAT_ANSWER,meta,cards)
-                            self.json({"answer":CHAT_ANSWER,"metadata":meta});return
+                    if data.get("pcb") is not False and not user.strip().startswith("="):
+                        # v0.51.0 : le circuit se fait ici, dans la réponse. L'Atelier PCB reste l'endroit pour tout régler à la main.
+                        made=self.state.pcb.chat_reply(cid,user,shown,attached,cards,is_online(str(data.get("model","auto"))))
+                        if made:
+                            self.json({"answer":made[0],"metadata":made[1]});return
                     if data.get("create") is not False and evo.mode!="strict":
                         # v0.39.0 : « crée un agent qui… » : l'IA locale rédige la fiche, un clic l'ajoute à Atlas.
                         from .createur import wants as wants_card
@@ -1220,6 +1231,9 @@ class Handler(BaseHTTPRequestHandler):
                         # Projet : instructions + mémoire dans le système, connaissances pertinentes comme données.
                         block,knowledge,_=self.state.projects.context(pid,user)
                         files=files+knowledge
+                    if not online and not user.strip().startswith("="):
+                        sheet=self.state.pcb.chat_sheet(cid,user)     # une question sur le circuit de la conversation : l'IA le relit
+                        if sheet:files=files+[sheet]
                     vision_note="";offer=None;routing=None;team=None
                     if not user.strip().startswith("="):
                         if model in ("","auto") and not online and evo.mode!="strict":

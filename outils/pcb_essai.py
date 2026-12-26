@@ -15,6 +15,23 @@ from types import SimpleNamespace
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "Atlas_Transfert_Claude"))
 from atlas.pcb import Workshop                    # noqa: E402
 from atlas.pcb.modeles import MODELES             # noqa: E402
+from atlas.pcb.redaction import tidy              # noqa: E402
+
+
+# Ce que la simulation doit raconter : un circuit qui ne fait rien à l'écran est un défaut.
+TOLD = {"clignotant": "clignote", "esp32_relais": "colle quand l'ESP32", "relais": "colle quand", "moteur": "tourne quand", "lumiere": "quand il fait sombre", "uno_moteur": "tourne quand l'Arduino Uno",
+        "pico_capteurs": "s'allume quand le Pico", "pi_boutons": "s'allume quand le Raspberry Pi", "nano_sonde": "s'allume quand l'Arduino Nano"}
+
+
+# Un circuit fait avec des composants qu'Atlas ne connaît pas : ils viennent des bibliothèques de KiCad, écrits comme le ferait une petite IA.
+LIBRARY = {"nom": "Meteo et moteur", "composants": [
+    *({"ref": r, "type": t} for r, t in (("U1", "esp32c3"), ("U2", "BME280"), ("U3", "DRV8833PW"), ("J1", "bornier_2"), ("J2", "bornier_2"), ("C1", "condensateur"), ("C2", "condensateur"), ("C3", "condensateur"))),
+    {"ref": "C4", "type": "condensateur", "valeur": "2.2u"}, {"ref": "C5", "type": "condensateur", "valeur": "10n"}, {"ref": "C6", "type": "condensateur_polarise", "valeur": "10u"},
+    *({"ref": f"R{i}", "type": "resistance", "valeur": v} for i, v in ((1, "4k7"), (2, "4k7"), (3, "10k")))],
+    "liaisons": {"GND": ["U1.GND", "U2.GND", "U2.SDO", "U3.GND", "U3.AISEN", "U3.BISEN", "J1.2", "C1.2", "C2.2", "C3.2", "C4.2", "C6.-"],
+                 "3V3": ["U1.3V3", "U2.VDD", "U2.VDDIO", "U2.CSB", "U3.VM", "U3.~{SLEEP}", "J1.1", "C1.1", "C2.1", "C3.1", "C5.1", "C6.+", "R1.1", "R2.1", "R3.1"],
+                 "SDA": ["U1.IO4", "U2.SDI", "R1.2"], "SCL": ["U1.IO5", "U2.SCK", "R2.2"], "EN": ["U1.EN", "R3.2"], "MOT1": ["U3.AOUT1", "J2.1"], "MOT2": ["U3.AOUT2", "J2.2"],
+                 "AV": ["U1.IO6", "U3.AIN1"], "AR": ["U1.IO7", "U3.AIN2"], "VINT": ["U3.VINT", "C4.1"], "VCP": ["U3.VCP", "C5.2"]}}
 
 
 def wait(shop, limit):
@@ -47,8 +64,9 @@ def main():
         from atlas.uninstall import kicad_uninstaller
         print("Désinstallateur :", kicad_uninstaller() or sys.exit("introuvable"))
     wrong = 0
-    for key in [a for a in sys.argv[2:] if a in MODELES] or list(MODELES):
-        started, ident = time.monotonic(), shop.from_model(key)["id"]
+    print(shop.library.count(), "composants dans les bibliothèques de KiCad")
+    for key in [a for a in sys.argv[2:] if a in MODELES or a == "bibliotheque"] or [*MODELES, "bibliotheque"]:
+        started, ident = time.monotonic(), shop._new(tidy(LIBRARY))["id"] if key == "bibliotheque" else shop.from_model(key)["id"]
         shop.simulate(ident)
         said = wait(shop, 200)
         shop.build(ident)
@@ -56,6 +74,9 @@ def main():
         p = shop.get(ident)
         done = p.get("resultat")
         good = bool(done and done["gerber"] and p["simulation"] and len(done["images"]) == 6)
+        story = " ".join((p["simulation"] or {}).get("resume", []))
+        good = good and (key == "bibliotheque" or bool(story)) and TOLD.get(key, "") in story
+        print("   ", story)
         wrong += not good
         print(("OK   " if good else "RATÉ ") + key, f"{time.monotonic() - started:.0f} s", said, text, done and {k: done[k] for k in ("carte", "erreurs", "images")}, flush=True)
         for a in (done or {}).get("alertes", []):

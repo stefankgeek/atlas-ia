@@ -743,3 +743,16 @@ v0.50.0-exp (Savoir technique), 26/12/2026 :
 - Écran vu dans Chromium, clair, sombre et 390 px.
 - Windows et Ubuntu de GitHub, Python 3.12 : tests des fiches, puis vraie bibliothèque de 20 Mo mise en pause, reprise, lue et supprimée.
 - NON vérifié : une vraie réparation faite avec ces fiches, et le PC Windows de l'auteur.
+
+v0.51.0-exp (PCB dans la discussion, simulation vivante), 26/12/2026 :
+- Avec le vrai KiCad 10.0 (image Docker officielle, Linux) et une fausse IA qui répond des circuits préparés : demande dans la discussion, simulation, carte sans erreur, changement demandé en écrivant, annulation, image comparée puis fabriquée, conversation éphémère.
+- Les 12 circuits modèles fabriqués et simulés avec KiCad 10.0 sous Linux, et la phrase attendue de chaque simulation vérifiée par outils/pcb_essai.py.
+- Simulation comparée au calcul : NE555, 0,99 fois par seconde pour 0,986 par la formule ; L7805 à 0,5 A sous 12 V, 3,1 W et alerte de chaleur.
+- Écran essayé dans Chromium : clair, sombre, téléphone (Pixel 7, rien ne dépasse), mouvement réduit prévu.
+- Bibliothèques de KiCad 10.0 : 21 870 composants retenus. Sur 150 tirés au hasard, 139 ont un symbole et une empreinte qui s'accordent ; les autres sont refusés. Une carte ESP32-C3 + BME280 + DRV8833 fabriquée sans erreur KiCad.
+- Fiches de conception : 82, écrites après lecture des notices citées. Elles ne remplacent pas la notice du composant que tu achètes.
+- Catalogue du commerce : vrai fichier de 516 Mo téléchargé et rangé par Atlas en moins d'une minute sous Linux, 611 631 composants, recherche en moins de 0,1 s. Il ne contient que les pièces en stock ce jour-là. Aucune empreinte n'est publiée pour ce fichier : Atlas recopie seulement du texte et des nombres.
+- NON vérifié : la justesse des prix, du stock et des notices, qui viennent de JLCPCB ; une commande ou un montage réel ; une petite IA n'utilise pas ce catalogue.
+- NON vérifié : la recherche de composants sous Windows ; le brochage de chaque composant de KiCad, qui vient de KiCad.
+- NON vérifié : une vraie petite IA ne réussit pas toujours un circuit nouveau ; ici ses réponses étaient simulées. Aucune carte n'a été montée pour comparer la simulation à la réalité.
+- NON simulé : le programme des cartes, le Wi-Fi, les échanges I2C, SPI et 1-Wire, les pointes de courant réelles.
