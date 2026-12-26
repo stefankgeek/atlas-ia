@@ -90,7 +90,7 @@
     for(let e=n;e;e=e.parentElement){const s=getComputedStyle(e);if(s.backgroundImage!=="none"&&!(e===document.body&&root.hasAttribute("data-atlas")))return null;const c=color(s.backgroundColor);if(c.a>.95)return c.hex;if(c.a>.05)return null}
     return "#ffffff";
   }
-  const TODO=/^(00( |$)|Ton adresse|Code postal et ville|Colle ici|Son prénom|Son rôle|Ta réponse|Une phrase qu|Prénom$|Ce que compte ce chiffre|Un (deuxième|troisième) chiffre|Première offre|Ce qui est compris|Un titre qui dit|Deux ou trois phrases|Le bouton$|Légende$)/;
+  const TODO=/^(00( |$)|Ton adresse|Code postal et ville|Colle ici|Son prénom|Son rôle|Ta réponse|Une phrase qu|Prénom$|Ce que compte ce chiffre|Un (deuxième|troisième) chiffre|Première offre|Ce qui est compris|Un titre qui dit|Deux ou trois phrases|Le bouton$|Légende$)|à compléter|^prix$/i;
   function look(){
     const out=[],seen=new Set(),wide=innerWidth,add=(genre,n,more)=>{const k=genre+n?.dataset.a;if(!n?.dataset.a||seen.has(k))return;seen.add(k);out.push({genre,n:num(n),extrait:n.textContent.trim().replace(/\s+/g," ").slice(0,60),...more})};
     let spill=null;

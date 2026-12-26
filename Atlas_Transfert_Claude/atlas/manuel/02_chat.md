@@ -322,11 +322,11 @@ Conseil: « Exécuter » a besoin de Docker. Le programme tourne alors sans Inte
 montre: #artifact-panel
 questions: voir un aperçu ; afficher une page html ; artefact ; tester un mini jeu
 mots: aperçu html svg schéma mermaid page version
-voir: code-a-droite studio-projet mes-fichiers
+voir: page-web code-a-droite studio-projet mes-fichiers
 Quand Atlas écrit une page web, un dessin ou un schéma, le résultat s'affiche à droite du chat.
 Comment: Demande par exemple un mini-jeu en HTML. | Appuie sur « Aperçu » au-dessus du code. | « Aperçu » et « Code », en haut du panneau, montrent le résultat ou le texte du programme. | Le menu du panneau permet de revenir à une version précédente.
 Exemple: « Fais un jeu de memory en HTML » : tu peux y jouer dans le panneau.
-Conseil: L'aperçu est isolé : il ne peut lire ni tes fichiers ni Atlas.
+Conseil: L'aperçu est isolé : il ne peut lire ni tes fichiers ni Atlas. Une page web a en plus sa barre d'outils, pour changer son design.
 
 ## conversation-ephemere | Une conversation éphémère
 montre: #brief-chat

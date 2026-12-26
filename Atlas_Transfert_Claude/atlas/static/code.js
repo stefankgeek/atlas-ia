@@ -169,7 +169,7 @@ function openArtifact(a,code=false){
 }
 function closeArtifact(){
   $("artifact-panel").classList.add("hidden");
-  document.querySelector(".shell").classList.remove("with-artifact","artifact-wide");$("artifact-frame").removeAttribute("src");art.current=art.drawn=null;atelier.toggle(false);
+  document.querySelector(".shell").classList.remove("with-artifact","artifact-wide");$("artifact-frame").removeAttribute("src");const opened=art.current;art.current=art.drawn=null;if(opened)atelier.toggle(false);
 }
 /** Ce qui s'ouvre tout seul à la fin d'une réponse : un aperçu, ou le nouveau code quand le panneau montrait déjà du code. */
 function latestArtifactOf(msg){

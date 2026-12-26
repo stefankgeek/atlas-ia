@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 233 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 88 mots.
+Les 240 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 90 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -11,7 +11,8 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 ## Sommaire
 
 - **[Bien démarrer](#theme-01_demarrer)** : [Par où commencer ?](#premiers-pas), [Où se trouve chaque outil ?](#menu), [Thème clair ou sombre](#apparence), [Choisir le dossier des téléchargements](#telechargements-reglages), [Le Mode expert](#mode-expert), [Protéger mon PC de la chaleur](#protection-pc), [Tout arrêter d'un coup](#tout-arreter), [Tout installer en une fois](#tout-installer), [Vérifier et réparer Atlas](#verifier-reparer), [L'adresse IP de ce PC](#adresse-ip), [Une seule fenêtre d'Atlas à la fois](#une-seule-fenetre), [L'adresse et le port de l'interface d'Atlas](#adresse-interface), [Où sont mes données ?](#dossier-donnees), [Sauvegarder mes données](#sauvegarder), [Mettre Atlas à jour](#mises-a-jour), [Le fichier .env](#jeton-github), [Les jauges CPU, GPU, RAM et VRAM](#charge-pc), [Voir ce que fait Atlas en direct](#activite), [La fenêtre noire qui s'ouvre avec Atlas](#fenetre-noire), [Désinstaller Atlas](#desinstaller), [Reprendre mes données après une réinstallation](#reprendre-donnees)
-- **[Le chat](#theme-02_chat)** : [Poser une question](#poser-question), [Faire un calcul sans IA](#calcul-direct), [Choisir l'IA qui répond](#modele-chat), [Mode Généraliste ou Développeur](#mode-chat), [Style de réponse](#style-reponse), [Agents et skills dans le chat](#agent-chat), [Recherche Internet dans le chat](#internet-chat), [Le mode Réflexion](#reflexion), [La case Mémoire](#memoire-chat), [Le niveau : Normal, Non censuré ou Extrême](#non-censure), [La case Connecteurs](#connecteurs-chat), [La case Experts réseau](#experts-reseau), [Le travail à plusieurs](#travail-a-plusieurs), [Joindre un fichier ou une image](#joindre-fichier), [Quels fichiers Atlas sait lire et créer](#formats-fichiers), [Créer un PDF, un Word ou une archive](#creer-document), [Télécharger un fichier, compressé ou non](#telecharger), [Ouvrir un fichier protégé par un mot de passe](#fichier-protege), [Faire lire une image à Atlas](#images-vision), [Retenir ce que montre une image](#retenir-image), [Dicter et écouter les réponses](#dicter), [Installer une belle voix](#belles-voix), [Changer ou désinstaller la voix](#changer-voix), [Faire lire Atlas avec ma voix](#ma-voix), [Mes fichiers](#mes-fichiers), [Retrouver une conversation](#retrouver-conversation), [Exporter ou supprimer une conversation](#exporter-conversation), [Le panneau d'aperçu](#apercu-artefact), [Une conversation éphémère](#conversation-ephemere), [Partager une conversation](#partager-conversation)
+- **[Le chat](#theme-02_chat)** : [Poser une question](#poser-question), [Faire un calcul sans IA](#calcul-direct), [Choisir l'IA qui répond](#modele-chat), [Mode Généraliste ou Développeur](#mode-chat), [Style de réponse](#style-reponse), [Agents et skills dans le chat](#agent-chat), [Recherche Internet dans le chat](#internet-chat), [Le mode Réflexion](#reflexion), [La case Mémoire](#memoire-chat), [Le niveau : Normal, Non censuré ou Extrême](#non-censure), [La case Connecteurs](#connecteurs-chat), [La case Experts réseau](#experts-reseau), [Le travail à plusieurs](#travail-a-plusieurs), [Joindre un fichier ou une image](#joindre-fichier), [Quels fichiers Atlas sait lire et créer](#formats-fichiers), [Créer un PDF, un Word ou une archive](#creer-document), [Télécharger un fichier, compressé ou non](#telecharger), [Ouvrir un fichier protégé par un mot de passe](#fichier-protege), [Faire lire une image à Atlas](#images-vision), [Retenir ce que montre une image](#retenir-image), [Dicter et écouter les réponses](#dicter), [Installer une belle voix](#belles-voix), [Changer ou désinstaller la voix](#changer-voix), [Faire lire Atlas avec ma voix](#ma-voix), [Mes fichiers](#mes-fichiers), [Retrouver une conversation](#retrouver-conversation), [Exporter ou supprimer une conversation](#exporter-conversation), [Ouvrir le code à droite](#code-a-droite), [Le panneau d'aperçu](#apercu-artefact), [Une conversation éphémère](#conversation-ephemere), [Partager une conversation](#partager-conversation)
+- **[Pages web et sites](#theme-02b_pages)** : [Créer une belle page web](#page-web), [Changer le style et les couleurs d'une page](#page-style), [S'inspirer d'un site que tu aimes](#page-ambiance), [Modifier une page à la souris](#page-retoucher), [Vérifier qu'une page est lisible](#page-controle), [Faire un site de plusieurs pages](#page-site)
 - **[Modèles et moteur local](#theme-03_modeles)** : [Choisir et installer une IA locale](#catalogue), [Choisir la meilleure IA pour mon PC](#meilleure-ia), [Chercher une autre IA](#chercher-ia), [Ajouter une source d'IA](#sources-ia), [Le second moteur : Qwen4 et les IA en plusieurs fichiers](#second-moteur), [Utiliser une IA déjà sur un disque](#ajouter-gguf), [Mettre à jour mes IA](#maj-ia), [Garder les fichiers d'origine des IA](#fichiers-origine), [Mes IA installées](#mes-ia), [Choisir l'IA par défaut](#ia-par-defaut), [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi), [Donner une IA à un sujet](#ia-par-sujet), [Comparer deux IA](#comparer-ia), [Supprimer une IA du PC](#supprimer-ia), [Le moteur Ollama](#moteur-ollama), [Le matériel détecté](#materiel-detecte), [Choisir la carte graphique](#carte-graphique), [Vulkan ou ROCm pour les cartes AMD](#moteur-amd), [Économiser la mémoire de la carte](#economie-vram), [Mesurer la vitesse de l'IA](#mesurer-vitesse), [Installer un modèle précis](#installer-par-nom), [Contexte maximal](#contexte), [Réponse maximale](#reponse-maximale)
 - **[IA en ligne](#theme-04_en_ligne)** : [Autoriser ou couper les IA en ligne](#enligne-activer), [Ajouter la clé d'un hébergeur gratuit](#cle-hebergeur), [Le Routeur Atlas](#routeur), [Les limites gratuites](#quotas), [Les leçons apprises en ligne](#lecons)
 - **[Direction d'Atlas](#theme-05_direction)** : [Appliquer ma direction](#direction-activer), [La mission](#mission), [Les objectifs](#objectifs), [Les règles « Toujours » et « Jamais »](#regles), [Ton, longueur et franchise](#caractere), [L'autonomie d'Atlas](#autonomie-skills), [Envoyer ma direction aux IA en ligne](#direction-en-ligne), [Essayer et revenir en arrière](#direction-essayer)
@@ -1066,11 +1067,11 @@ Quand Atlas écrit une page web, un dessin ou un schéma, le résultat s'affiche
 
 **Exemple** : « Fais un jeu de memory en HTML » : tu peux y jouer dans le panneau.
 
-**Conseil** : L'aperçu est isolé : il ne peut lire ni tes fichiers ni Atlas.
+**Conseil** : L'aperçu est isolé : il ne peut lire ni tes fichiers ni Atlas. Une page web a en plus sa barre d'outils, pour changer son design.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/apercu-artefact.webp" alt="Capture : Le panneau d'aperçu" width="620">
 
-Voir aussi : [Ouvrir le code à droite](#code-a-droite) · [Créer un programme avec le Studio](#studio-projet) · [Mes fichiers](#mes-fichiers)
+Voir aussi : [Créer une belle page web](#page-web) · [Ouvrir le code à droite](#code-a-droite) · [Créer un programme avec le Studio](#studio-projet) · [Mes fichiers](#mes-fichiers)
 
 <a name="conversation-ephemere"></a>
 ### Une conversation éphémère
@@ -1112,6 +1113,134 @@ Atlas fait une page web de la conversation, que tu envoies par mail ou message. 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/partager-conversation.webp" alt="Capture : Partager une conversation" width="620">
 
 Voir aussi : [Exporter ou supprimer une conversation](#exporter-conversation) · [Une conversation éphémère](#conversation-ephemere)
+
+<a name="theme-02b_pages"></a>
+## Pages web et sites
+
+<a name="page-web"></a>
+### Créer une belle page web
+
+Demande une page web dans le chat : l'IA écrit le contenu, Atlas ajoute le design. Le résultat s'affiche à droite, avec une barre d'outils.
+
+**Pourquoi ?** Une petite IA écrit mal le CSS. Ici, les couleurs, les polices, les dessins et les animations viennent d'Atlas, et rien n'est chargé sur Internet.
+
+**Comment faire**
+
+- Décris ta page : pour qui, quoi montrer, quelle ambiance.
+- Atlas propose la même page dans trois styles : clique sur celle que tu préfères.
+- Change le reste avec « Design », « Retoucher » et « Ajouter ».
+- Télécharge la page en haut du panneau, ou tout le site avec « Ajouter », puis « Télécharger le site ».
+
+**Exemple** : « Crée une page web pour ma boulangerie, avec les pains du jour et les horaires. »
+
+**Conseil** : Donne tes vraies informations dès la demande : nom, horaires, prix. Sinon, l'IA peut en inventer : relis tout avant de publier. Pour écrire toi-même le CSS, ajoute « avec ton propre CSS ». Tes retouches restent dans la discussion ; l'effacer les efface aussi.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/page-web.webp" alt="Capture : Créer une belle page web" width="556">
+
+Voir aussi : [Changer le style et les couleurs d'une page](#page-style) · [Modifier une page à la souris](#page-retoucher) · [Faire un site de plusieurs pages](#page-site) · [Vérifier qu'une page est lisible](#page-controle) · [S'inspirer d'un site que tu aimes](#page-ambiance)
+
+<a name="page-style"></a>
+### Changer le style et les couleurs d'une page
+
+« Design » change toute la page en un clic, sans relancer l'IA : 18 styles, les couleurs, les polices, le fond, le mode sombre.
+
+**Comment faire**
+
+- Au-dessus de l'aperçu, appuie sur « Design » et choisis un style.
+- « Accueil » déplace l'image et le titre du haut de la page.
+- « Clair ou sombre » suit l'appareil du visiteur, ou impose l'un des deux.
+- Choisis la couleur principale et celle des bandes, ou prends-les dans un logo ou une photo.
+- « Couleurs du style » enlève tes couleurs.
+
+**Exemple** : Choisis la photo de ta devanture : Atlas y trouve jusqu'à six couleurs, et un clic en fait la couleur principale.
+
+**Conseil** : Atlas ajuste ta couleur quand un texte deviendrait illisible. Une page qui avait déjà son propre design le perd à l'affichage, mais « Revenir à la page d'origine » le rend.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/page-style.webp" alt="Capture : Changer le style et les couleurs d'une page" width="555">
+
+Voir aussi : [Créer une belle page web](#page-web) · [S'inspirer d'un site que tu aimes](#page-ambiance) · [Modifier une page à la souris](#page-retoucher)
+
+<a name="page-ambiance"></a>
+### S'inspirer d'un site que tu aimes
+
+Donne l'adresse d'un site : Atlas en reprend les couleurs, le genre de police et la forme des boutons, puis choisit le style le plus proche.
+
+**Pourquoi ?** C'est plus simple que de décrire une ambiance avec des mots.
+
+**Comment faire**
+
+- Ouvre « Design ».
+- Colle l'adresse, puis appuie sur « Reprendre l'ambiance ».
+- Ajuste ensuite les couleurs si besoin.
+
+**Exemple** : Un site sombre avec des boutons orange donne une page sombre avec un accent orange.
+
+**Conseil** : Le résultat est approchant. Atlas ne copie ni textes, ni images, ni logo : ils appartiennent à leur auteur. Cette lecture passe par Internet.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/page-ambiance.webp" alt="Capture : S'inspirer d'un site que tu aimes" width="541">
+
+Voir aussi : [Changer le style et les couleurs d'une page](#page-style) · [Créer une belle page web](#page-web)
+
+<a name="page-retoucher"></a>
+### Modifier une page à la souris
+
+Clique sur un élément de la page pour changer son texte, sa couleur, son image ou sa place.
+
+**Comment faire**
+
+- Appuie sur « Retoucher », puis clique dans la page.
+- Écris directement dans un texte ; Entrée ou un clic ailleurs garde le changement.
+- Les boutons du bas changent la couleur, le fond, l'ordre, ou suppriment l'élément. « Élargir » choisit le bloc qui le contient.
+- Sur une image : prends ta photo, ou un des 15 dessins d'Atlas.
+- Les flèches en haut annulent et rétablissent.
+
+**Exemple** : Clique sur le dessin de l'accueil, puis « Changer l'image » et « Ma photo… ».
+
+**Conseil** : Ta photo est réduite et écrite dans la page : elle ne part pas sur Internet. Pour demander un gros changement à l'IA, passe par « Améliorer avec l'IA », dans le contrôle : elle recevra ta version retouchée.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/page-retoucher.webp" alt="Capture : Modifier une page à la souris" width="555">
+
+Voir aussi : [Créer une belle page web](#page-web) · [Changer le style et les couleurs d'une page](#page-style) · [Faire un site de plusieurs pages](#page-site)
+
+<a name="page-controle"></a>
+### Vérifier qu'une page est lisible
+
+Atlas regarde la page à la taille d'un téléphone et d'un ordinateur, en clair et en sombre, et te dit ce qui gêne.
+
+**Comment faire**
+
+- Le bouton au bouclier affiche « Lisible » ou le nombre de points à voir. Appuie dessus pour la liste.
+- « Montrer » va à l'endroit concerné.
+- « Corriger » règle seul les contrastes et ce qui dépasse.
+- « Améliorer avec l'IA » joint la page à ton message : relis la demande, puis envoie-la.
+
+**Exemple** : « Texte à compléter » signale un exemple posé par Atlas, comme « Ton adresse ».
+
+**Conseil** : Ce contrôle ne juge ni l'orthographe ni la vérité des textes. Le bouton au téléphone montre la page en largeur de téléphone.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/page-controle.webp" alt="Capture : Vérifier qu'une page est lisible" width="555">
+
+Voir aussi : [Créer une belle page web](#page-web) · [Modifier une page à la souris](#page-retoucher)
+
+<a name="page-site"></a>
+### Faire un site de plusieurs pages
+
+« Ajouter » pose un bloc prêt (galerie, tarifs, avis, questions, formulaire…) ou une page entière, et met le menu à jour.
+
+**Comment faire**
+
+- Appuie sur « Ajouter », puis sur un bloc : il arrive en bas de la page.
+- Pour une nouvelle page, écris son nom, choisis son contenu et appuie sur « Ajouter la page ».
+- S'il y a un formulaire, indique ton e-mail et appuie sur « Relier ».
+- « Télécharger le site » donne un dossier avec les pages, les polices et les photos.
+
+**Exemple** : Accueil, Tarifs et Contact, avec le même menu et le même style partout.
+
+**Conseil** : Le formulaire ouvre la messagerie du visiteur avec le message prêt : ton adresse est donc visible dans la page. Le plan d'accès est un dessin avec un lien vers une carte. Les avis sont à remplir avec de vrais avis. Pour la mise en ligne, copie le dossier chez un hébergeur de ton choix.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/page-site.webp" alt="Capture : Faire un site de plusieurs pages" width="555">
+
+Voir aussi : [Créer une belle page web](#page-web) · [Modifier une page à la souris](#page-retoucher) · [Télécharger un fichier, compressé ou non](#telecharger)
 
 <a name="theme-03_modeles"></a>
 ## Modèles et moteur local
@@ -4803,10 +4932,12 @@ Voir aussi : [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi) · 
 | [Connecteur (MCP)](#connecteurs-ajouter) | Petit programme qui donne un outil à l'IA, comme lire un fichier. |
 | [Console (fenêtre noire)](#fenetre-noire) | Fenêtre qui n'affiche que du texte. Celle d'Atlas montre son activité en direct. |
 | [Contexte](#contexte) | Quantité de texte que le modèle garde sous les yeux pendant une réponse. |
+| [Contraste](#page-controle) | Écart de clarté entre un texte et son fond. Trop faible, le texte se lit mal. |
 | [Couche](#modele-reparti) | Étage d'un modèle. Un gros modèle en a plusieurs dizaines, que l'on peut répartir entre des PC. |
 | [Couche](#retirer-couches) | Étage de calcul d'un modèle. Le texte les traverse l'une après l'autre. |
 | [CPU (processeur)](#carte-graphique) | Le cerveau général du PC. Il peut faire tourner une IA, plus lentement qu'une carte graphique. |
 | [CUDA](#carte-graphique) | Outil de NVIDIA pour faire calculer ses cartes graphiques. |
+| [CSS](#page-web) | Langage qui décrit l'apparence d'une page web : couleurs, polices, disposition. Atlas l'ajoute pour toi. |
 | [Dense](#modele-atlas) | Modèle qui utilise tous ses paramètres à chaque mot. Le contraire de MoE. |
 | [DNGE](#dnge-anre) | Partie d'Atlas qui fait grandir de petits réseaux neuronaux. |
 | [Docker](#docker) | Programme qui crée des bacs à sable pour tester du code. |

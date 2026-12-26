@@ -115,6 +115,19 @@ class Habillage(unittest.TestCase):
         plain = "<!DOCTYPE html><html><body><p>Rien à changer</p></body></html>"
         self.assertEqual(page.finish(plain), plain)
 
+    def test_ecritures_des_petites_ia(self):
+        """Relevé dans de vraies réponses de Qwen3 1.7B et 4B."""
+        self.assertEqual([page.find_icon(*a) for a in (("pain",), ("gâteau",), ("heart",), ("zzz", "Nos livraisons"), ("zzz",), ("",))],
+                         ["wheat", "cake-slice", "heart", "truck", "sparkles", ""])
+        one = SIMPLE.replace("<main>", '<main data-page="Accueil" id="accueil">').replace('data-style="artisan"', 'data-style="artiste"').replace("</head>", '<link rel="stylesheet" href="style.css"></head>')
+        out = page.finish(one)
+        self.assertIn(">Pains</a>", out)                        # une seule page : son menu reste
+        self.assertNotIn('href="style.css"', out)
+        self.assertIn(page.describe(one)["style"], styles.STYLES)
+        long = SIMPLE.replace("</main>", "<section><h2>A</h2><p>a</p></section><section><h2>H</h2><dl class='horaires'><dt>Lundi</dt><dd>9 h</dd></dl></section></main>")
+        self.assertRegex(page.finish(long), r'<section class="bande"[^>]*><h2>H</h2>')
+        self.assertNotIn('class="bande"', page.finish(SIMPLE))
+
     def test_page_d_ailleurs_puis_retour(self):
         old = '<!DOCTYPE html><html><head><title>V</title><style>body{color:red}</style></head><body><h1 style="color:pink">V</h1></body></html>'
         self.assertNotIn("@font-face", page.preview(old))

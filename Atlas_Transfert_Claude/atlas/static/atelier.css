@@ -1,8 +1,9 @@
 /* Atelier des pages web (v0.45.0) : barre, tiroirs, trois versions et contrôle, au-dessus de l'aperçu. */
-.atelier{border-bottom:1px solid var(--line);background:var(--paper);flex:none;max-height:62%;overflow:auto}
+.atelier{container-type:inline-size;border-bottom:1px solid var(--line);background:var(--paper);flex:none;max-height:62%;overflow:auto}
 .atelier-bar{display:flex;flex-wrap:wrap;gap:2px;align-items:center;padding:7px 10px;position:sticky;top:0;background:var(--paper);z-index:2}
 .atelier-bar button:not(.info){display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:5px 7px;border-radius:8px;font-size:13px;color:var(--ink)}
 .atelier-bar .ico{width:16px;height:16px}
+@container(max-width:620px){.atelier-bar button:not(.mini,#atelier-controle) .ico{display:none}}
 .atelier-bar button:not(.info):hover{background:var(--bg)}
 .atelier-bar button[aria-expanded=true],.atelier-bar button[aria-pressed=true]{background:light-dark(#d7efe9,#1e4d47)}
 .atelier button:disabled{opacity:.45;cursor:default}

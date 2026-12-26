@@ -154,3 +154,7 @@ main[data-page]:not(.ici){display:none}
  td,th{padding-right:8px;font-size:15px}
 }
 @media print{.mode{display:none}*{animation:none!important}}
+
+/* Écritures fréquentes des petites IA : horaires sans <div>, section réduite à un titre et un texte. */
+dl.horaires:has(>dt){display:grid;grid-template-columns:max-content 1fr;gap:10px 34px;align-items:baseline;max-width:640px}dl.horaires:has(>dt) dd{font-size:19px;margin:0}
+@media(min-width:800px){section:not(.hero):has(>h2:first-child+p:last-child){display:grid;grid-template-columns:1fr 1.5fr;gap:46px;align-items:baseline}section:not(.hero):has(>h2:first-child+p:last-child)>p{margin:0}}

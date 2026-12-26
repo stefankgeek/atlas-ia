@@ -17,6 +17,15 @@ dialog[open]{position:absolute!important;margin:20px auto!important;max-height:n
     state.chat=1;state.messages=[{id:1,role:"user",content:"Écris un programme Python qui range mes photos par date.",metadata:{}},{id:2,role:"assistant",content:code(["année","%Y"]),metadata:{model:"qwen3:8b"}},
       {id:3,role:"user",content:"Plutôt par mois.",metadata:{}},{id:4,role:"assistant",content:"Voici la nouvelle version.\n\n"+code(["mois","%Y-%m"]),metadata:{model:"qwen3:8b"}}];renderMessages();
     const all=document.querySelectorAll(".open-side");all[all.length-1].click()};
+  // Une page web d'exemple, avec le tiroir que décrit chaque fiche.
+  const pageWeb=async(auto)=>{
+    await new Promise(r=>setTimeout(r,1500));localStorage.setItem("atlas-trois",auto?"1":"0");
+    const card=(i,t,d,p)=>'<article><i data-icone="'+i+'"></i><h3>'+t+"</h3><p>"+d+"</p><b>"+p+"</b></article>";
+    const content='<!DOCTYPE html><html lang="fr" data-atlas data-style="artisan"><head><title>Le Fournil</title></head><body><header><strong>Le Fournil</strong><nav><a href="#pains">Nos pains</a></nav></header><main><section class="hero"><div><h1>Du pain chaud, chaque matin</h1><p>Farine locale et levain maison.</p><a class="btn" href="#pains">Voir nos pains</a></div><figure data-image="collines" data-icone="croissant"></figure></section><section id="pains"><h2>Nos pains du jour</h2><div class="cartes">'+card("wheat","La miche au levain","Croûte épaisse, mie souple.","5,80 €")+card("croissant","La baguette","Trois fournées par jour.","1,40 €")+"</div></section></main><footer>Le Fournil</footer></body></html>";
+    if(auto)atelier.fresh=content;openArtifact({kind:"html",title:"Le Fournil",content});await new Promise(r=>setTimeout(r,2500))};
+  const tiroir=(name,then)=>new Function("return ("+pageWeb+")(false).then(async()=>{document.getElementById('atelier-"+name+"').click();await new Promise(r=>setTimeout(r,2500));"+(then||"")+"})");
+  PREPARE["page-web"]=new Function("return ("+pageWeb+")(true)");
+  for(const [id,name] of [["page-style","style"],["page-ambiance","style"],["page-retoucher","retouche"],["page-controle","controle"],["page-site","ajouter"]])PREPARE[id]=tiroir(name,id==="page-ambiance"?"document.getElementById('atelier-site').scrollIntoView({block:'center'})":"");
   PREPARE["suivre-travail"]=()=>agentPanel.show("a".repeat(12));
   for(const id of ["pcb-corriger","pcb-simulation","pcb-gerber"])PREPARE[id]=async()=>{await pcb.launch();await pcb.enter((await api("/api/pcb")).projets[0].id)};
   // Fichiers d'exemple, joints comme si on les avait glissés.

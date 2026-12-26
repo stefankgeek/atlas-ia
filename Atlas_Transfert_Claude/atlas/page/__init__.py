@@ -28,7 +28,7 @@ STRUCTURE = {"header", "section", "main", "nav", "footer", "article"}
 
 WANTS = re.compile(r"\b(?:cre(?:e|er|es|ez)|fai(?:s|re|tes)|fabrique|genere|ecri(?:s|re)|constru\w+|concoi\w+|concevoir|realise\w*|prepare\w*|dessine|code|developpe\w*|veux|voudrais|aimerais|besoin|refai\w+|amelior\w*|embelli\w*|modernis\w*|make|build|create|design)\b"
                    r"[^.?!\n]{0,60}?\b(?:page (?:web|internet|html|d'accueil|de vente|perso\w*|d'atterrissage)|(?:une|la|ma|mon|un) page pour|(?:mini[- ])?site(?! (?:que|qui))|landing(?: page)?|portfolio|page html|cv en (?:ligne|html)|website|web page)\b")
-NOT_PAGE = re.compile(r"\b(?:resume\w*|resumer|analyse\w*|tradui\w*|expliqu\w*|lis|lire|cherche\w*|apprend\w*|telecharg\w*|scrap\w*|surveill\w*|liste des sites)\b")
+NOT_PAGE = re.compile(r"\b(?:referencement|seo|resume\w*|resumer|analyse\w*|tradui\w*|expliqu\w*|lis|lire|cherche\w*|apprend\w*|telecharg\w*|scrap\w*|surveill\w*|liste des sites)\b")
 
 
 def wants_page(text):
@@ -47,10 +47,10 @@ BRIEF = """DESIGN DES PAGES WEB (pour elles, cette règle passe avant celle des 
 <!DOCTYPE html><html lang="fr" data-atlas data-style="STYLE"><head><title>…</title></head><body>
 <header><strong>Nom</strong><nav><a href="#offre">…</a></nav></header><main>
 <section class="hero"><div><h1>…</h1><p>…</p><a class="btn" href="#contact">…</a></div><figure data-image="collines" data-icone="croissant"></figure></section>
-<section id="offre"><h2>…</h2><div class="cartes"><article><i data-icone="heart"></i><h3>…</h3><p>…</p><b>prix</b></article></div></section></main><footer>…</footer></body></html>
+<section id="offre"><h2>…</h2><div class="cartes"><article><i data-icone="heart"></i><h3>…</h3><p>…</p><b>5 € ou à compléter</b></article></div></section></main><footer>…</footer></body></html>
 STYLE : """ + ", ".join(styles.STYLES) + """.
 Autres blocs : div.galerie (figure), div.tarifs (article, p.prix, ul), div.avis (figure, blockquote, cite), details+summary, ol.etapes, dl.horaires (div, dt, dd), dl.chiffres, form data-mail="adresse", section.bande.
-Textes concrets et complets. N'invente ni avis, ni chiffre, ni adresse."""
+Textes concrets et complets. N'invente ni avis, ni prix, ni chiffre, ni date, ni adresse : écris « à compléter ». Après le bloc, une phrase au plus, aucun autre fichier."""
 
 
 @lru_cache(1)
@@ -68,8 +68,32 @@ def font_file(name):
     return (HERE / "polices" / (name + ".woff2")).read_bytes()
 
 
-def icon_svg(name):
-    body = icons().get(str(name).strip().lower())
+ICONES_FR = {k: v for v, words in {
+    "wheat": "pain farine ble cereale", "croissant": "viennoiserie boulangerie", "cake-slice": "gateau patisserie dessert", "cherry": "tarte fruit fruits confiture",
+    "utensils": "repas plat menu restaurant couverts", "coffee": "cafe the", "house": "maison logement", "map-pin": "adresse lieu plan localisation", "calendar": "date agenda evenement",
+    "clock": "heure horaire horaires temps", "mail": "email courriel message contact", "phone": "telephone appel", "users": "equipe groupe communaute", "user": "personne profil",
+    "leaf": "nature bio feuille ecologie", "truck": "livraison transport", "shield": "securite protection", "zap": "rapide vitesse energie eclair fast", "music": "musique concert",
+    "camera": "photo photographie", "book-open": "livre lecture formation cours", "wrench": "outil reparation service", "dumbbell": "sport musculation fitness", "euro": "prix tarif argent",
+    "trophy": "victoire prix-gagne competition", "gift": "cadeau offre", "paw-print": "animal animaux", "lightbulb": "idee conseil", "handshake": "partenaire confiance", "rocket": "lancement projet",
+    "palette": "art couleur design", "heart": "amour sante", "flower": "fleur fleurs", "tree-pine": "foret arbre", "chart-line": "statistiques croissance analytics", "code": "developpement programmation",
+}.items() for k in words.split()}
+
+
+def find_icon(name, near=""):
+    """Nom d'icône le plus proche : « gâteau » donne une part de gâteau. ``near`` : titre voisin, quand l'IA invente un nom."""
+    from ..manual import fold
+    name = str(name).strip().lower()
+    if name in icons():
+        return name
+    for w in re.findall(r"[a-z]+", fold(name + " " + near)):
+        for w in (w, w.rstrip("s")):
+            if w in ICONES_FR or w in icons():
+                return ICONES_FR.get(w, w)
+    return "sparkles" if name else ""
+
+
+def icon_svg(name, near=""):
+    body = icons().get(find_icon(name, near))
     return f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{body}</svg>' if body else ""
 
 
@@ -188,6 +212,15 @@ def _classes(node):
     return more
 
 
+def _band(tree):
+    """Une longue page sans aucune bande de couleur en reçoit une, sur ses horaires, ses étapes ou un court texte."""
+    rows = [n for n in tree.nodes if n.tag == "section" and "hero" not in n.classes()]
+    if len(rows) < 3 or any("bande" in n.classes() for n in rows):
+        return None
+    inside = lambda n: {c.tag for c in tree.nodes if _inside(c, n)}
+    return next((n for n in rows[1:] if "dl" in inside(n)), None) or next((n for n in rows[1:-1] if inside(n) <= {"h2", "p", "a", "strong", "em"}), None)
+
+
 def dress(text, *, edit=False, where=None, still=False):
     """Page complète avec le kit. ``where`` : dossier des polices d'un site exporté. ``edit`` : numéros pour l'aperçu."""
     text = prepare(text)
@@ -203,8 +236,9 @@ def dress(text, *, edit=False, where=None, still=False):
         hero = next((n for n in tree.nodes if "hero" in n.classes()), None)
         h1 = tree.first("h1")
         order = 0
+        band = _band(tree)
         for n in tree.nodes:
-            more = _classes(n)
+            more = _classes(n) + (["bande"] if n is band else [])
             if more:
                 new.setdefault(n.n, {})["class"] = " ".join(n.classes() + more)
             if s["remplace"] and n.get("style") and n.get("data-retouche") != "oui":
@@ -214,23 +248,23 @@ def dress(text, *, edit=False, where=None, still=False):
                     changes.append((n.start, n.end, ""))
                 else:                                           # styles écrits par l'IA : gardés, mais le kit passe devant
                     changes.append((n.inner, n.close, "@layer page{" + re.sub(r"\s*!important|@import[^;]+;|@charset[^;]+;", "", text[n.inner:n.close]) + "}"))
-            if n.tag == "link" and "stylesheet" in (n.get("rel") or "") and s["remplace"]:
-                changes.append((n.start, n.end, ""))
+            if n.tag == "link" and "stylesheet" in (n.get("rel") or "") and (s["remplace"] or not (n.get("href") or "").startswith("data:")):
+                changes.append((n.start, n.end, ""))      # ni feuille absente, ni police chargée sur Internet
             shown = n.get("data-image")
             if shown is not None and not plain_children(n):
                 order += 1
                 seed = n.get("data-graine") or f"{tree.words(h1) if h1 else ''}{order}"
                 name = shown if shown in motifs.MOTIFS else one["motif"]
-                inner = motifs.draw(name, seed, icons().get((n.get("data-icone") or "").lower(), ""), esc(n.get("data-alt") or ""))
+                inner = motifs.draw(name, seed, icons().get(find_icon(n.get("data-icone") or ""), ""), esc(n.get("data-alt") or ""))
                 changes.append((n.inner, n.inner, inner))
                 new.setdefault(n.n, {})["class"] = " ".join(dict.fromkeys(new.get(n.n, {}).get("class", " ".join(n.classes())).split() + ["visuel"]))
             elif n.get("data-icone") and shown is None:         # sans </i>, la balise contient du texte : il reste
-                changes.append((n.inner, n.inner if tree.words(n) or n.children else n.close, icon_svg(n.get("data-icone"))))
+                changes.append((n.inner, n.inner if tree.words(n) or n.children else n.close, icon_svg(n.get("data-icone"), " ".join(tree.words(c) for c in n.parent.children if c.tag in ("h2", "h3", "h4")))))
         for i in (n for n in tree.nodes if n.tag in ("img", "picture", "figure") and n.parent is hero and hero is not None):
             if "data-image" not in i.attrs:
                 new.setdefault(i.n, {})["class"] = " ".join(dict.fromkeys(i.classes() + ["visuel"]))
         top = tree.first("header")
-        if pages and top is not None:
+        if len(pages) > 1 and top is not None:
             links = "".join(f'<a href="#{esc(p.get("id") or slug(p.get("data-page")))}">{esc(p.get("data-page"))}</a>' for p in pages)
             nav = next((n for n in tree.nodes if n.tag == "nav" and _inside(n, top)), None)
             changes.append((nav.inner, nav.close, links) if nav else (top.close, top.close, f"<nav>{links}</nav>"))
