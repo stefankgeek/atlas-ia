@@ -341,7 +341,7 @@ Au démarrage, Atlas regarde si une nouvelle version existe et te demande ton ac
 - S'il te demande de fermer un autre Atlas, ferme-le, puis appuie sur « Réessayer ».
 - Laisse sa fenêtre ouverte : une barre montre chaque étape (téléchargement, sauvegarde, remplacement, vérification), puis Atlas s'ouvre. Compte une à deux minutes, plus si des modules sont à télécharger.
 
-**Exemple** : « Mise à jour vers la version 0.47.0, Téléchargement : 6 Mo sur 9 Mo ». Tu peux aussi lancer METTRE\_A\_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
+**Exemple** : « Mise à jour vers la version 0.47.1, Téléchargement : 6 Mo sur 9 Mo ». Tu peux aussi lancer METTRE\_A\_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
 
 **Conseil** : Pour ne plus vérifier au démarrage, mets ATLAS\_UPDATE\_AUTO=0 dans le fichier .env.
 
@@ -2603,11 +2603,11 @@ KiCad est un logiciel libre et gratuit pour dessiner des cartes. Atlas s'en sert
 
 **Exemple** : Si tu as déjà KiCad 9 ou une version plus récente, Atlas la trouve tout seul.
 
-**Conseil** : Garde 11 Go libres sur le disque de Windows. Pour retirer KiCad, passe par la désinstallation d'Atlas ou par les Paramètres de Windows.
+**Conseil** : Garde 11 Go libres sur le disque de Windows. Si le téléchargement échoue, Atlas écrit la raison : appuie de nouveau sur « Installer KiCad ». Pour retirer KiCad, passe par la désinstallation d'Atlas ou par les Paramètres de Windows.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/installer-kicad.webp" alt="Capture : Installer KiCad" width="620">
 
-Voir aussi : [Créer une carte électronique](#atelier-pcb) · [Désinstaller Atlas](#desinstaller)
+Voir aussi : [Créer une carte électronique](#atelier-pcb) · [Un téléchargement échoue](#telechargement-bloque) · [Désinstaller Atlas](#desinstaller)
 
 <a name="pcb-image"></a>
 ### Partir d'une photo ou d'un dessin de schéma
@@ -4290,6 +4290,7 @@ La connexion a coupé, ou il manque de la place sur le disque. Atlas essaie de r
 - Vérifie ta connexion.
 - Appuie sur « Reprendre » : la partie déjà reçue est gardée.
 - « Annuler » arrête le téléchargement et abandonne cette partie.
+- « Windows ne reconnaît pas le certificat de sécurité du site » : règle la date et l'heure du PC, puis réessaie. Un antivirus ou le réseau d'une entreprise peut aussi en être la cause.
 
 **Exemple** : « 1,2 sur 5,2 Go · 26 Mo/s · reste environ 3 min » : quantité reçue, vitesse et temps restant. Ce modèle demande environ 8 Go libres.
 

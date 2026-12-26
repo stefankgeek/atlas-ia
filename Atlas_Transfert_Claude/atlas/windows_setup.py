@@ -15,6 +15,8 @@ import time
 import urllib.request
 from pathlib import Path
 
+from .tls import refused
+
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 # Adresses officielles des installateurs, et éditeur qui doit avoir signé le fichier.
@@ -33,6 +35,8 @@ INSTALLERS = {
                   "args": ["/quiet", "/norestart", "TS_NOLAUNCH=1"], "admin": True},
 }
 REBOOT_CODES = (3010, 1641)          # « réussi, redémarrage nécessaire »
+CERTIFICATE = ("Windows ne reconnaît pas le certificat de sécurité du site. Vérifie la date et l'heure du PC, puis réessaie. "
+               "Un antivirus ou un réseau d'entreprise peut aussi en être la cause.")
 UAC_REFUSED = 1223                   # la personne a répondu « Non » à la fenêtre d'autorisation
 
 
@@ -81,7 +85,7 @@ def download(key, folder, log=print, opener=None):
                     log(f"{spec['file']} : {pct} % ({done // (1 << 20)} Mo sur {total // (1 << 20)} Mo)")
         part.replace(target)
     except OSError as exc:
-        log(f"Téléchargement impossible : {exc}")
+        log(f"Téléchargement impossible : {CERTIFICATE if refused(exc) else exc}")
         try:
             part.unlink()
         except OSError:
