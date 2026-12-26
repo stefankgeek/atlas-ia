@@ -783,7 +783,7 @@ async function toggleMic(){
   if(voice.rec){voice.rec.stop();return}
   try{
     const st=await api("/api/voice");
-    if(!st.available){if(confirm("La dictée vocale locale n'est pas encore installée (environ 100 Mo, puis 470 Mo au premier usage). Ouvrir « Vérifier & réparer » ?"))$("diag-open").click();return}
+    if(!st.available){if(confirm("La dictée vocale locale n'est pas encore installée (environ 570 Mo). Ouvrir « Vérifier & réparer » ?"))$("diag-open").click();return}
     const stream=await navigator.mediaDevices.getUserMedia({audio:true});
     const mime=["audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus","audio/mp4"].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||"";
     const rec=new MediaRecorder(stream,mime?{mimeType:mime}:{});voice.rec=rec;voice.chunks=[];voice.start=Date.now();
@@ -962,7 +962,7 @@ const INFOS={
   theme:"Choisis si Atlas s'affiche sur fond clair ou sombre. « Comme Windows » suit le réglage de ton PC, même s'il change le soir.",
   modeexpert:"Atlas range ses outils avancés pour garder un écran simple. Coche cette case pour les voir tout le temps. Décochée, ils restent à un clic : « Plus d'outils » dans le menu, « Plus d'options » sous la zone de texte et « Réglages avancés » dans les fenêtres. Aucune fonction n'est retirée.",
   comparer:"Atlas pose la même question à deux IA installées, l'une après l'autre, et affiche les deux réponses avec leur vitesse. La seconde attend que la première soit sortie de la mémoire. Rien n'est ajouté à tes conversations.",
-  toutinstaller:"Un seul accord prépare ton PC : Atlas télécharge et installe chaque logiciel coché, l'un après l'autre, y compris l'IA qui regarde les images. S'il manque de la place ou de la mémoire, elle est ignorée et la liste dit pourquoi. Sans winget, il prend l'installateur officiel et vérifie sa signature. Restent à toi : la fenêtre d'autorisation de Windows (WSL et Docker) et le contrat de Docker à son premier lancement. Chaque « i » de la liste ouvre la fiche du logiciel.",
+  toutinstaller:"Un seul accord prépare ton PC : Atlas télécharge et installe chaque logiciel coché, l'un après l'autre, y compris l'IA qui regarde les images. S'il manque de la place ou de la mémoire, elle est ignorée et la liste dit pourquoi. Sans winget, il prend l'installateur officiel et vérifie sa signature. Restent à toi : les fenêtres d'autorisation de Windows (KiCad, Tailscale, WSL et Docker), le contrat de Docker à son premier lancement et la connexion à ton compte Tailscale. Chaque « i » de la liste ouvre la fiche du logiciel.",
   activite:"Chaque ligne donne l'heure, le type et ce qui se passe : modèle chargé ou retiré de la mémoire, mémoire du PC et de la carte graphique, question traitée, souvenir enregistré, apprentissage, téléchargement, erreur. Le texte de tes conversations et de tes souvenirs n'y est jamais écrit, et les clés sont masquées. Remonte dans la liste pour arrêter le défilement.",
   fenetrenoire:"C'est la même liste, dans une fenêtre à part. Tu peux la fermer à tout moment : Atlas continue de marcher. Décoche la case si tu ne veux plus la voir au démarrage.",
   reprendre:"À la désinstallation, « Exporter puis retirer » copie tes données dans un dossier « Atlas-export ». Ici, Atlas le relit : il vérifie que chaque fichier est intact, puis ajoute discussions, souvenirs, projets, apprentissage, skills et réglages au prochain démarrage. Rien n'est effacé : un fichier différent déjà présent est d'abord copié dans _backups, et une clé déjà renseignée est gardée.",
@@ -2896,11 +2896,11 @@ loadStatus().catch(()=>{});setInterval(()=>{if(!$("ev8-dialog").open)loadStatus(
     for(const c of checks){
       const row=el("div","diag-row "+c.status);const t=el("div");t.append(el("strong","",c.label+" · "+(LABEL[c.status]||c.status)),el("small","",c.detail||""));row.append(t);
       if(c.fiche){const i=button("En savoir plus",()=>window.openManualSheet&&window.openManualSheet(c.fiche),"link-inline");t.append(i)}
-      if(c.repair){const b=button(["model","vision"].includes(c.repair)?"Installer":"Réparer",()=>fix([c.repair]),"secondary");b.disabled=!!job.active;row.append(b)}
+      if(c.repair){const b=button(c.status==="info"||["model","vision"].includes(c.repair)?"Installer":"Réparer",()=>fix([c.repair]),"secondary");b.disabled=!!job.active;row.append(b)}
       list.append(row);
     }
     $("engine-repair").disabled=!!job.active;
-    $("diag-fix-all").disabled=!!job.active||!checks.some(c=>c.repair&&!["model","vision","docker","voice","ocr"].includes(c.repair)&&c.status!=="info");
+    $("diag-fix-all").disabled=!!job.active||!checks.some(c=>c.repair&&!HEAVY.includes(c.repair)&&c.status!=="info");
     $("diag-log").textContent=(job.log||[]).join("\n")||"Aucune réparation.";
   }
   // v0.27.0 : le moteur des IA, contrôle par contrôle. L'essai d'Internet peut prendre quelques secondes.
@@ -2913,10 +2913,13 @@ loadStatus().catch(()=>{});setInterval(()=>{if(!$("ev8-dialog").open)loadStatus(
     }catch(e){$("engine-state").textContent="Illisible";$("engine-report").replaceChildren(el("p","hint",e.message))}
   }
   async function load(){const was=last&&last.job&&last.job.active;try{render(await api("/api/diagnostic"))}catch(e){return}if(was&&!last.job.active&&$("diag-dialog").open)engineReport()}
+  // Trop gros, ou seulement utiles à certains : installés un par un, ou par « Tout installer ».
+  const HEAVY=["model","vision","docker","kicad","tailscale"];
   async function fix(ids){
     if(ids.includes("model")&&!confirm("Télécharger le modèle Atlas recommandé ? Plusieurs gigaoctets."))return;
     if(ids.includes("vision")&&!confirm("Télécharger l'IA de vision ("+((last&&last.checks||[]).find(c=>c.id==="vision")||{}).size+") ? Elle regarde tes images sur ce PC."))return;
     if(ids.includes("docker")&&!confirm("Installer Docker Desktop (environ 600 Mo) ? Windows demandera l'autorisation administrateur."))return;
+    if(ids.includes("kicad")&&!confirm("Installer KiCad ? 1 Go à télécharger, 10 Go sur le disque. Windows demandera ton autorisation."))return;
     try{render(await api("/api/diagnostic/repair",{ids}))}catch(e){dialogError(e)}
   }
   function open(){$("diag-dialog").showModal();engineReport();api("/api/diagnostic/run",{}).then(render).catch(()=>{})}
@@ -2924,7 +2927,7 @@ loadStatus().catch(()=>{});setInterval(()=>{if(!$("ev8-dialog").open)loadStatus(
   $("diag-banner-install").addEventListener("click",()=>window.openInstallAll&&window.openInstallAll());
   $("engine-repair").addEventListener("click",()=>fix(["ollama"]));
   $("diag-refresh").addEventListener("click",()=>{engineReport();api("/api/diagnostic/run",{}).then(render).catch(dialogError)});
-  $("diag-fix-all").addEventListener("click",()=>fix((last&&last.checks||[]).filter(c=>c.repair&&!["model","vision","docker"].includes(c.repair)).map(c=>c.repair)));
+  $("diag-fix-all").addEventListener("click",()=>fix((last&&last.checks||[]).filter(c=>c.repair&&!HEAVY.includes(c.repair)&&c.status!=="info").map(c=>c.repair)));
   load();timer=setInterval(()=>{if($("diag-dialog").open||(last&&last.job&&last.job.active)||!last||!(last.checks||[]).length)load()},4000);
 })();
 
@@ -2939,7 +2942,7 @@ loadStatus().catch(()=>{});setInterval(()=>{if(!$("ev8-dialog").open)loadStatus(
       const lab=el("label","install-step"+(r.needed?"":" done")),c=el("input");c.type="checkbox";c.value=r.id;
       c.checked=r.needed&&(r.default||r.checkedByUser);c.disabled=!r.needed||busy;
       c.addEventListener("change",()=>{r.checkedByUser=c.checked;r.default=c.checked;total()});
-      const t=el("span");t.append(el("strong","",r.label+(r.needed?"":" · déjà prêt")),el("small","",r.size+(r.note&&r.needed?" · "+r.note:"")));
+      const t=el("span");t.append(el("strong","",r.label+(r.needed?"":r.impossible?" · impossible ici":" · déjà prêt")),el("small","",r.impossible||r.size+(r.note&&r.needed?" · "+r.note:"")));
       lab.append(c,t);
       if(r.fiche){const i=button("i",e=>{e.preventDefault();window.openManualSheet&&window.openManualSheet(r.fiche)},"info");i.type="button";i.title="Ce logiciel expliqué : à quoi il sert, sa taille, ce qui manque sans lui";i.setAttribute("aria-label","Explication : "+r.label);lab.append(i)}
       if(r.blocked)lab.classList.add("blocked");box.append(lab);
@@ -2950,7 +2953,7 @@ loadStatus().catch(()=>{});setInterval(()=>{if(!$("ev8-dialog").open)loadStatus(
   function total(){
     const ids=chosen(),busy=!!(plan.job&&plan.job.active);$("install-blocked").classList.toggle("hidden",!plan.steps.some(r=>r.blocked&&r.needed));
     $("install-total").textContent=busy?"Installation en cours":ids.length?ids.length+" étape"+(ids.length>1?"s":""):"Tout est prêt";
-    $("install-go").disabled=busy||!ids.length;$("install-admin").classList.toggle("hidden",!ids.some(i=>i==="docker"||i==="wsl"));
+    $("install-go").disabled=busy||!ids.length;$("install-admin").classList.toggle("hidden",!plan.steps.some(r=>r.admin&&ids.includes(r.id)));
   }
   function progress(job){
     const steps=job&&job.id==="tout"?job.steps||{}:null;$("install-progress").classList.toggle("hidden",!steps);if(!steps)return;

@@ -68,7 +68,7 @@ echo S'il contient encore _backups ou .env, ce sont tes sauvegardes et tes cles,
 pause
 exit /b 0
 :environnements
-for %%D in (.venv .venv_pipeline .venv_neural) do if exist "%%D" rmdir /s /q "%%D"
+for %%D in (.venv .venv_pipeline .venv_neural .venv_ancien .venv_neural_ancien) do if exist "%%D" rmdir /s /q "%%D"
 for /d /r %%D in (__pycache__) do if exist "%%D" rmdir /s /q "%%D"
 echo Environnements Python supprimes.
 exit /b 0

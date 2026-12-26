@@ -17,6 +17,18 @@ nombre de langages, fonctions « à développer ») ne correspondent plus toujou
 
 Code : `atlas/veille.py`. Mode d'emploi : chapitre « Explorateur et apprentissage web » du manuel.
 
+## Nouveau v0.40.0 : tout installé dès la première fois, et tout retiré à la fin
+
+- **L'installeur met tout** : quatre cases de plus, cochées d'office. Dictée, navigateur d'Atlas, contrôle du PC et 7-Zip ; WSL 2 et Docker ; KiCad ; Tailscale. Décoche ce qui ne te sert pas.
+- **Redémarrage proposé à la fin** si WSL 2 ou Docker en ont besoin. Atlas se rouvre ensuite et termine seul.
+- **Python 3.12 pour Atlas**, même si ton PC a une version plus récente : la dictée n'existe pas pour Python 3.15. Un Atlas déjà installé y passe en relançant le Setup, sans toucher à tes données.
+- **« Tout installer » et « Vérifier & réparer »** connaissent aussi 7-Zip, le navigateur, KiCad et Tailscale, et signalent les modules d'entraînement qui manquent.
+- **Dictée prête tout de suite** : son modèle est téléchargé à l'installation, plus à la première phrase.
+- **Une installation ne se bloque plus** à cause d'un seul test ou d'une fenêtre qui attend une touche. L'essentiel est vérifié ; la suite complète reste dans `TESTER.bat`.
+- **Désinstallation** : Tailscale et les copies « IA d'Atlas » sont proposés, et l'accès de ton téléphone est toujours refermé.
+
+Mode d'emploi : chapitre « Logiciels installés avec Atlas » du manuel.
+
 ## Nouveau v0.39.0 : tes skills et tes agents, en une phrase et un clic
 
 - **Dans la discussion** : « Crée un agent qui relit mes devis ». Atlas rédige la fiche, « Ajouter à Atlas » l'intègre et l'active. « Retirer » la met dans la corbeille.

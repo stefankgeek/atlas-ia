@@ -9,8 +9,8 @@
 2. Lance-le. Aucun droit administrateur n'est demandé. Atlas s'installe dans
    `%LOCALAPPDATA%\Programs\Atlas IA`.
 3. Aucun compte ni jeton GitHub n'est nécessaire : les mises à jour sont publiques.
-4. Laisse cochée « Préparer Python et lancer les tests ». Une fenêtre noire installe
-   l'environnement Python puis vérifie Atlas. Si Python 3.10+ manque, elle l'installe : avec
+4. Laisse cochée « Préparer Python et vérifier Atlas ». Une fenêtre noire installe
+   l'environnement Python puis vérifie l'essentiel. Si Python 3.12 manque, elle l'installe, même à côté d'une version plus récente : avec
    winget s'il est présent, sinon depuis python.org (signature de l'installateur vérifiée).
 5. Menu Démarrer > **Atlas IA** contient : Atlas IA, Mettre à jour Atlas, Réparer l'installation,
    Guide d'installation, Désinstaller Atlas.
@@ -24,21 +24,28 @@ lance `INSTALLER.bat` et `DEMARRER.bat` comme avant.
 
 ## Installation automatique (v0.8.4)
 
-Sous « Préparer Python », trois cases supplémentaires, cochées par défaut :
+Sous « Préparer Python », sept cases supplémentaires, cochées par défaut. Tout garder demande plus de 15 Go à télécharger et environ 30 Go sur le disque :
 
 | Case | Ce qui est fait | Téléchargement |
 |---|---|---|
 | Moteur neuronal PyTorch | Crée `.venv_neural` et installe PyTorch officiel : CUDA 12.8 si un GPU NVIDIA est détecté, sinon CPU. DNGE et ANRE démarrent dès qu'il est prêt. | ~200 Mo (CPU) ou ~2,5 Go (CUDA) |
 | Intelligence évolutive | Active le mode « évolution » sous ATLAS Guardian. L'observation du chat reste désactivée tant que tu ne l'actives pas. | aucun |
 | Ollama et modèle Atlas | Installe Ollama s'il manque (winget, sinon l'installateur officiel d'ollama.com, signature vérifiée), puis le modèle Atlas qui tient dans la mémoire du PC. Une boîte Oui/Non affiche sa taille avant téléchargement. | 1,4 à 19 Go |
+| Dictée, navigateur, contrôle du PC et 7-Zip | Modules rangés dans le dossier d'Atlas, avec le modèle de reconnaissance vocale. Aucun accès n'est ouvert sans toi. | ~620 Mo |
+| WSL 2 et Docker | Installés avec l'autorisation de Windows. Un redémarrage est proposé à la fin : Atlas se rouvre et télécharge les images. | ~1,4 Go |
+| KiCad | Avec son traceur de pistes, pour l'Atelier PCB. Autorisation de Windows. | 1 Go, 10 Go sur le disque |
+| Tailscale | Pour Atlas sur ton téléphone. Autorisation de Windows, puis connexion à ton compte, gratuit. | ~165 Mo |
+
+**Déjà installé avec un autre Python ?** Ferme Atlas et relance le dernier Setup : l'environnement est refait avec Python 3.12, l'ancien est remis
+en place si quelque chose échoue, et tes données ne bougent pas. La dictée n'existe pas pour Python 3.15.
 
 Une veille web de départ (documentation Python, MDN, Wikipédia) est créée si aucune n'existe ;
 elle ne remplace jamais ta propre configuration.
 
-**Tout installer (v0.22.0)** : dans Atlas, « Vérifier & réparer » puis « Tout installer » ajoute aussi WSL 2,
-Docker Desktop et ses images, l'IA qui regarde les images (1,9 à 6,2 Go selon le PC), la dictée et l'OCR, d'un seul accord. Si Windows doit redémarrer, Atlas se
+**Tout installer (v0.22.0)** : dans Atlas, « Vérifier & réparer » puis « Tout installer » ajoute tout ce que tu avais décoché
+ou qui a échoué, et l'IA qui regarde les images (1,9 à 6,2 Go selon le PC), d'un seul accord. Si Windows doit redémarrer, Atlas se
 rouvre seul ensuite (clé RunOnce) et termine. Chaque logiciel est expliqué dans le manuel, chapitre
-« Logiciels installés avec Atlas ». Restent à toi : la fenêtre d'autorisation de Windows (WSL 2, Docker),
+« Logiciels installés avec Atlas ». Restent à toi : les fenêtres d'autorisation de Windows (KiCad, Tailscale, WSL 2, Docker), la connexion à Tailscale,
 le contrat de Docker à son premier lancement et, si elle est coupée, la virtualisation dans le BIOS.
 
 **Téléchargement d'une IA (v0.27.0)** : Atlas affiche la quantité reçue, la vitesse et le temps restant. Une coupure ou la fermeture d'Atlas
@@ -126,7 +133,7 @@ Une fenêtre s'ouvre, en trois écrans. Rien n'est supprimé avant la confirmati
 
 1. **Tes données**, type par type, avec leur taille : discussions, souvenirs, projets, fichiers créés, apprentissage, skills,
    réglages et clés, sauvegardes. **Garder** (choix de départ), **Exporter puis retirer** ou **Supprimer**.
-2. **Modèles et logiciels** : Ollama, Docker Desktop, WSL 2, Python, modèles d'IA, voix, images Docker. Seul ce qu'Atlas a installé
+2. **Modèles et logiciels** : Ollama, Docker Desktop, WSL 2, KiCad, Tailscale, Python, modèles d'IA, fichiers d'origine, voix, images Docker. Seul ce qu'Atlas a installé
    lui-même est coché, et il est décoché si autre chose s'en sert. « Origine inconnue » reste, sauf si tu le coches.
 3. **Résumé** : ce qui part, ce qui reste. Une case à cocher est demandée si des données vont être effacées.
 
@@ -134,6 +141,8 @@ L'export est relu fichier par fichier avant toute suppression ; s'il échoue, ri
 contient tes clés : ne le partage pas.
 
 **Réinstaller** : les données gardées reviennent seules. Pour un export, ouvre « Vérifier & réparer » > « Reprendre mes données ».
+
+L'accès de ton téléphone est refermé dans Tailscale à chaque désinstallation, même si tu gardes Tailscale.
 
 **Restent en place** : les copies faites sur un NAS ou un autre disque, l'option Windows « Plateforme de machine virtuelle », et un
 dossier de travail choisi avec `ATLAS_WORKSPACE`. Une désinstallation silencieuse (`/VERYSILENT`) garde toutes les données et tous les logiciels.

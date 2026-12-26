@@ -36,6 +36,8 @@ TORCH_INDEX = {"cuda": "https://download.pytorch.org/whl/cu128", "cpu": "https:/
 LIBS = {"ddgs": "recherche web", "pypdf": "lecture PDF", "psutil": "Guardian (mesures matérielles)",
         "cryptography": "certificats des nœuds", "docx": "documents Word", "openpyxl": "classeurs Excel",
         "pptx": "présentations PowerPoint", "reportlab": "création de PDF", "xlrd": "anciens classeurs Excel", "PIL": "images", "pypdfium2": "miniatures des fichiers"}
+# Modules d'entraînement (LoRA) attendus à côté de PyTorch dans .venv_neural.
+LORA = ("transformers", "accelerate", "peft", "huggingface_hub", "safetensors")
 # Veille de départ, uniquement si aucun thème n'a encore été choisi : documentation publique.
 LEARNING_START = {"enabled": True,
                   "topics": ["Bibliothèque standard Python", "Référence JavaScript MDN", "apprentissage automatique"],
@@ -128,8 +130,9 @@ def torch_status(python=None):
     if not py.is_file():
         return None
     # torch.cuda est aussi l'interface des cartes AMD avec PyTorch ROCm : torch.version.hip les distingue.
-    code = ("import json,torch;print(json.dumps({'version':torch.__version__,'cuda':bool(torch.cuda.is_available()),"
-            "'hip':getattr(torch.version,'hip',None)}))")
+    code = ("import importlib.util,json,sys,torch;print(json.dumps({'version':torch.__version__,'cuda':bool(torch.cuda.is_available()),"
+            "'hip':getattr(torch.version,'hip',None),'python':'%d.%d'%sys.version_info[:2],"
+            "'missing':[n for n in " + repr(LORA) + " if importlib.util.find_spec(n) is None]}))")
     try:
         out = subprocess.run([str(py), "-c", code], capture_output=True, text=True, errors="replace", timeout=180, creationflags=NO_WINDOW)
         return json.loads(out.stdout.strip().splitlines()[-1]) if out.returncode == 0 and out.stdout.strip() else None
@@ -193,6 +196,27 @@ def install_neural(profile=None, log=print):
             + " trouvé) : installation de la version CPU. Installe Python 3.12 puis clique sur Réparer pour utiliser la carte AMD.")
         profile = "cpu"
     py = venv_python(".venv_neural")
+    if py.is_file() and python_version(py) != python_version(base_python()):
+        # Atlas est passé à une autre version de Python : l'ancien environnement garderait des modules incompatibles.
+        log("L'environnement d'entraînement utilise une autre version de Python : Atlas le refait.")
+        old = APP / ".venv_neural_ancien"
+        shutil.rmtree(old, ignore_errors=True)
+        try:
+            os.replace(APP / ".venv_neural", old)
+        except OSError as exc:
+            log(f"Il est utilisé en ce moment ({exc}) : ferme Atlas, puis relance l'installeur.")
+            return False
+        done = False
+        try:
+            done = install_neural(profile, log)
+        finally:
+            if done:
+                shutil.rmtree(old, ignore_errors=True)
+            else:                                  # hors ligne, par exemple : l'ancien reste utilisable
+                shutil.rmtree(APP / ".venv_neural", ignore_errors=True)
+                if not (APP / ".venv_neural").exists():
+                    os.replace(old, APP / ".venv_neural")
+        return done
     created = not py.is_file()
     if created:
         log("Création de l'environnement neuronal .venv_neural…")
@@ -220,7 +244,9 @@ def install_neural(profile=None, log=print):
     _run([py, "-m", "pip", "install", "--disable-pip-version-check", *req], log)
     status = torch_status(py)
     log("PyTorch prêt : " + json.dumps(status) if status else "PyTorch reste introuvable après installation.")
-    return bool(status)
+    if status and status.get("missing"):
+        log("Modules d'entraînement encore absents : " + ", ".join(status["missing"]) + ".")
+    return bool(status) and not status.get("missing")
 
 
 # ---------------------------------------------------------------------------- Ollama et modèle
@@ -440,7 +466,43 @@ def enable_evolutive(data_dir):
     write_json(path, cfg)
 
 
-def installer(neural=False, evolutive=False, model=False, ask=True, data_dir=DATA, log=print):
+def neural_ready(status):
+    """PyTorch, ses modules d'entraînement, et la même version de Python qu'Atlas."""
+    return bool(status) and not status.get("missing") and status.get("python") in (None, python_version(base_python()))
+
+
+def install_extras(ids, data_dir, log=print):
+    """Logiciels cochés dans l'installeur, avec les mêmes étapes que « Tout installer ». Renvoie (étapes, étapes à finir dans Atlas, redémarrage nécessaire)."""
+    s = Setup(data_dir, autostart=False)
+    s.on_log = log
+    checks = s.extra_checks()
+    need = {c["repair"] for c in checks if c.get("repair")}
+    blocked = "virtualisation" in {c["id"] for c in checks}
+    if "docker" in need:
+        need.add("images")
+    steps = {}
+    for rid in [i for i in INSTALL_ORDER if i in ids and i in need]:
+        if blocked and rid in ("wsl", "docker", "images"):
+            log("La virtualisation est coupée dans le BIOS : WSL 2 et Docker sont remis à plus tard. Le manuel explique comment l'activer.")
+            steps[rid] = False
+            continue
+        if rid == "images" and (s.reboot_needed or steps.get("docker") is False):
+            continue                                       # Docker doit d'abord démarrer : Atlas s'en charge à son ouverture
+        log(f"— {rid}")
+        try:
+            steps[rid] = bool(s._do(rid))
+        except Exception as exc:                           # Skipped compris : la raison est affichée
+            log(f"Non installé : {exc}")
+            steps[rid] = False
+    later = [r for r in ("docker", "images") if r in ids and r in need and steps.get("docker", True) and not steps.get("images") and not blocked]
+    later += [r for r in ("voice", "tools", "archives") if steps.get(r) is False]        # sans fenêtre d'autorisation : Atlas peut réessayer seul
+    return steps, later, s.reboot_needed
+
+
+EXTRAS = {"outils": ("voice", "tools", "archives"), "docker": ("wsl", "docker", "images"), "kicad": ("kicad",), "telephone": ("tailscale",)}
+
+
+def installer(neural=False, evolutive=False, model=False, ask=True, data_dir=DATA, log=print, extras=()):
     """Étapes choisies dans l'installeur. Chaque étape est indépendante : un échec n'arrête pas les autres."""
     data_dir = Path(data_dir)
     fresh = not (data_dir / "setup.json").is_file()
@@ -454,7 +516,7 @@ def installer(neural=False, evolutive=False, model=False, ask=True, data_dir=DAT
         log("Modules manquants : " + ", ".join(missing))
         report["steps"]["libs"] = install_libs(log)
     if neural:
-        report["steps"]["neural"] = bool(torch_status()) or install_neural(prof["torch"], log)
+        report["steps"]["neural"] = neural_ready(torch_status()) or install_neural(prof["torch"], log)
     report["steps"]["learning_seeded"] = seed_learning(data_dir)
     if evolutive:
         enable_evolutive(data_dir)
@@ -467,6 +529,19 @@ def installer(neural=False, evolutive=False, model=False, ask=True, data_dir=DAT
         report["model_refused"] = bool(install_model.refused)
         # v0.25.0 : l'accord couvre aussi l'IA de vision, téléchargée au premier démarrage. Une réinstallation sans question n'y touche pas.
         report["vision"] = not install_model.refused and (ask or fresh)
+    if extras:
+        steps, later, reboot = install_extras([i for name in extras for i in EXTRAS[name]], data_dir, log)
+        report["steps"].update(steps)
+        if later or reboot:
+            if report.get("vision"):
+                later.append("vision")                     # la reprise remplace le premier démarrage habituel
+            if model and not report["model_refused"] and not report["steps"].get("model"):
+                later += ["ollama", "model"]
+            write_json(data_dir / PENDING, {"ids": [i for i in INSTALL_ORDER if i in later], "count": 0, "time": time.time(), "reboot": reboot})
+        if reboot:
+            from .windows_setup import relaunch_after_reboot
+            relaunch_after_reboot(APP)
+            (data_dir / REBOOT).write_text("1", encoding="ascii")           # l'installeur propose alors de redémarrer
     write_json(data_dir / "setup.json", report)
     log("Préparation terminée : " + json.dumps(report["steps"], ensure_ascii=False))
     return report
@@ -474,14 +549,17 @@ def installer(neural=False, evolutive=False, model=False, ask=True, data_dir=DAT
 
 # ---------------------------------------------------------------------------- autodiagnostic (serveur)
 # Ordre de « Tout installer » : d'abord ce qui fait marcher l'IA, puis l'entraînement, puis les options.
-INSTALL_ORDER = ("libs", "ollama", "model", "vision", "neural", "learning", "evolutive", "wsl", "docker", "images", "voice", "ocr")
+INSTALL_ORDER = ("libs", "ollama", "model", "vision", "neural", "learning", "evolutive", "voice", "tools", "archives", "kicad", "tailscale",
+                 "wsl", "docker", "images", "ocr")
 PENDING = "installation_en_attente.json"   # étapes à reprendre après un redémarrage de Windows
+REBOOT = "redemarrage_requis.txt"          # lu par l'installeur Windows (atlas.iss), qui propose de redémarrer
 MAX_RESUMES = 3
-OPTIONAL = ("voice", "ocr")
+OPTIONAL = ("ocr",)
 # Fiche du manuel qui explique le logiciel installé par chaque étape (bouton « i » de « Tout installer »).
 FICHES = {"libs": "logiciel-python", "ollama": "logiciel-ollama", "model": "logiciel-modele", "vision": "logiciel-vision", "neural": "logiciel-pytorch",
           "learning": "veille", "evolutive": "evolutive-mode", "wsl": "wsl", "docker": "docker-desktop", "images": "docker-images",
-          "voice": "logiciel-whisper", "ocr": "logiciel-ocr"}
+          "voice": "logiciel-whisper", "tools": "logiciel-acces", "archives": "logiciel-7zip", "kicad": "installer-kicad",
+          "tailscale": "logiciel-tailscale", "ocr": "logiciel-ocr"}
 
 class Skipped(Exception):
     """Étape impossible sur ce PC (mémoire, disque) : ignorée, sans compter comme un échec."""
@@ -490,7 +568,7 @@ class Skipped(Exception):
 class Setup:
     """Diagnostic au démarrage et réparations en arrière-plan, pilotés depuis l'interface."""
 
-    REPAIRS = ("libs", "neural", "ollama", "model", "vision", "learning", "evolutive", "wsl", "docker", "images", "voice", "ocr")
+    REPAIRS = ("libs", "neural", "ollama", "model", "vision", "learning", "evolutive", "wsl", "docker", "images", "voice", "tools", "archives", "kicad", "tailscale", "ocr")
     POLL = 2                  # secondes entre deux lectures de la progression du téléchargement
     catalog = None            # catalogue des modèles, branché par le serveur (même choix d'IA que le guide)
 
@@ -543,15 +621,17 @@ class Setup:
                        "detail": ("Manquants : " + ", ".join(f"{m} ({LIBS[m]})" for m in missing)) if missing else "Tous présents.",
                        "repair": "libs" if missing else None})
         ts = torch_status()
+        lack = (ts or {}).get("missing") or []
         checks.append({"id": "neural", "label": "Moteur neuronal PyTorch (croissance DNGE/ANRE)",
-                       "status": "ok" if ts else "erreur",
+                       "status": "erreur" if not ts else "attention" if lack else "ok",
                        "detail": (f"PyTorch {ts['version']} ({('ROCm ' + ts['hip']) if ts.get('hip') and ts['cuda'] else 'CUDA' if ts['cuda'] else 'CPU'})"
                                   + (f". Ta carte permet mieux : Réparer installe PyTorch {TORCH_LABEL[prof['torch']]}."
-                                     if not ts['cuda'] and prof['torch'] != 'cpu' else "") if ts else
+                                     if not ts['cuda'] and prof['torch'] != 'cpu' else "")
+                                  + (". Modules d'entraînement manquants : " + ", ".join(lack) + ". Réparer les installe." if lack else "") if ts else
                                   f"Absent : DNGE et ANRE attendent. Réparer installe PyTorch {TORCH_LABEL[prof['torch']]} "
                                   f"({TORCH_SIZE[prof['torch']]})."),
                        "status_hint": "upgrade" if ts and not ts['cuda'] and prof['torch'] != 'cpu' else "",
-                       "repair": None if ts and (ts['cuda'] or prof['torch'] == 'cpu') else "neural"})
+                       "repair": None if ts and not lack and (ts['cuda'] or prof['torch'] == 'cpu') else "neural"})
         from .ollama import executable
         exe = executable()
         running = bool(self.engine is None or self.engine.ready())
@@ -601,6 +681,25 @@ class Setup:
             checks.append({"id": "evolutive", "label": "Intelligence évolutive", "status": "ok" if on else "attention",
                            "detail": ("Active, mode " + self.evolutive.mode) if on else "Arrêtée (mode classique).",
                            "repair": None if on else "evolutive"})
+        checks += self.extra_checks()
+        import importlib.util
+        has = lambda m: importlib.util.find_spec(m) is not None
+        # v0.34.0 : Windows lit lui-même le texte des images et des scans. RapidOCR n'existe pas pour Python 3.13 et suivants.
+        rapid, windows, possible = has("rapidocr_onnxruntime"), os.name == "nt", sys.version_info < (3, 13)
+        checks.append({"id": "ocr", "label": "Lecture du texte des images et des scans (OCR)", "status": "ok" if rapid or windows else "info",
+                       "detail": "RapidOCR présent." if rapid else "Windows lit le texte lui-même : rien à installer." if windows else
+                       "Optionnel (un modèle Vision lit aussi les images). Réparer installe RapidOCR (environ 150 Mo)." if possible else
+                       "RapidOCR n'existe pas pour cette version de Python. Un modèle Vision lit aussi les images.",
+                       "repair": "ocr" if possible and not rapid and not windows else None})
+        checks.append({"id": "hardware", "label": "Matériel", "status": "ok" if prof["nvidia"] else "info",
+                       "detail": " ".join(prof["notes"]) or "GPU NVIDIA détecté.",
+                       "cards": [c["name"] for c in prof["cards"]], "repair": None})
+        self.last = checks
+        return checks
+
+    def extra_checks(self):
+        """Logiciels en plus du moteur et des IA. Sert aussi à l'installeur, avant le premier démarrage d'Atlas."""
+        checks = []
         from . import sandbox, windows_setup as win
         dock = sandbox.prepare_status("python")
         if not dock["available"]:
@@ -630,27 +729,36 @@ class Setup:
                            "detail": "Docker prêt, image Python présente." if ok else
                            "Docker prêt. Réparer télécharge les images Python et JavaScript (environ 300 Mo).",
                            "repair": None if ok else "images"})
-        # v0.9.5 : options (jamais réparées d'office) : dictée vocale locale et lecture du texte des images.
         import importlib.util
         has = lambda m: importlib.util.find_spec(m) is not None
-        from .voice import broken
-        checks.append({"id": "voice", "label": "Dictée vocale locale (Whisper)",
-                       "status": "info" if not has("faster_whisper") else "attention" if broken() else "ok",
-                       "detail": "Installée, mais une bibliothèque audio trop récente l'empêche de marcher. Réparer installe la bonne version (environ 30 Mo)."
-                       if has("faster_whisper") and broken() else "faster-whisper présent : bouton micro actif." if has("faster_whisper") else
-                       "Optionnel. Réparer installe faster-whisper (environ 100 Mo) ; le modèle Whisper (≈ 470 Mo) se "
-                       "télécharge à la première dictée.", "repair": None if has("faster_whisper") and not broken() else "voice"})
-        # v0.34.0 : Windows lit lui-même le texte des images et des scans. RapidOCR n'existe pas pour Python 3.13 et suivants.
-        rapid, windows, possible = has("rapidocr_onnxruntime"), os.name == "nt", sys.version_info < (3, 13)
-        checks.append({"id": "ocr", "label": "Lecture du texte des images et des scans (OCR)", "status": "ok" if rapid or windows else "info",
-                       "detail": "RapidOCR présent." if rapid else "Windows lit le texte lui-même : rien à installer." if windows else
-                       "Optionnel (un modèle Vision lit aussi les images). Réparer installe RapidOCR (environ 150 Mo)." if possible else
-                       "RapidOCR n'existe pas pour cette version de Python. Un modèle Vision lit aussi les images.",
-                       "repair": "ocr" if possible and not rapid and not windows else None})
-        checks.append({"id": "hardware", "label": "Matériel", "status": "ok" if prof["nvidia"] else "info",
-                       "detail": " ".join(prof["notes"]) or "GPU NVIDIA détecté.",
-                       "cards": [c["name"] for c in prof["cards"]], "repair": None})
-        self.last = checks
+        from . import archives, voice
+        from .pcb import kicad
+        from .plus import missing_tools
+        from .telephone import tailscale
+        heard, possible = has("faster_whisper"), voice.possible()
+        bad = heard and voice.broken()
+        checks.append({"id": "voice", "label": "Dictée vocale locale (Whisper)", "status": "ok" if heard and not bad else "attention" if bad else "info",
+                       "detail": "Installée, mais une bibliothèque audio trop récente l'empêche de marcher. Réparer installe la bonne version (environ 30 Mo)." if bad else
+                       "faster-whisper présent : bouton micro actif." if heard else
+                       "Absente. « Installer » ajoute faster-whisper (environ 100 Mo) et son modèle (environ 470 Mo)." if possible else
+                       f"Impossible avec Python {sys.version_info[0]}.{sys.version_info[1]}, trop récent pour elle. Ferme Atlas et relance le dernier Atlas-IA-Setup : "
+                       "il lui donne Python 3.12, sans toucher à tes données.",
+                       "impossible": not heard and not possible, "repair": "voice" if bad or (not heard and possible) else None})
+        lack = missing_tools()
+        checks.append({"id": "tools", "label": "Navigateur d'Atlas et contrôle du PC", "status": "info" if lack else "ok",
+                       "detail": "Absent : " + ", ".join(lack) + ". « Installer » ajoute ces modules (environ 50 Mo). Aucun accès n'est ouvert pour autant." if lack else
+                       "Modules présents. Les accès se donnent dans « Accès d'Atlas ».", "repair": "tools" if lack else None})
+        if os.name == "nt":
+            seven, found, tail = archives._tool("7z"), kicad.find(), tailscale()
+            checks.append({"id": "archives", "label": "7-Zip (archives RAR et 7z)", "status": "ok" if seven else "info", "repair": None if seven else "archives",
+                           "detail": seven or "Absent : certaines archives RAR ou 7z ne s'ouvrent pas. « Installer » l'ajoute au dossier d'Atlas (2 Mo)."})
+            ready = found and kicad.Router(self.data).ready
+            checks.append({"id": "kicad", "label": "KiCad et traceur de pistes (Atelier PCB)", "status": "ok" if ready else "info", "repair": None if ready else "kicad",
+                           "detail": f"KiCad {found['version']} présent." if ready else "KiCad est là, mais il manque le traceur de pistes (environ 123 Mo)." if found else
+                           f"Absent : pas de schéma ni de carte électronique. « Installer » l'ajoute (1 Go à télécharger, {kicad.GB} Go sur le disque)."})
+            checks.append({"id": "tailscale", "label": "Tailscale (Atlas depuis ton téléphone)", "status": "ok" if tail else "info", "repair": None if tail else "tailscale",
+                           "detail": "Installé. Connecte-toi à ton compte Tailscale pour relier ton téléphone." if tail else
+                           "Absent : Atlas n'est pas accessible depuis ton téléphone. « Installer » l'ajoute, puis tu te connectes à ton compte (gratuit)."})
         return checks
 
     def _virtualization(self):
@@ -851,7 +959,37 @@ class Setup:
                 if not present and isinstance(r, dict) and r.get("ok"):
                     record_installed(self.data, "images", item=image)
         elif rid == "voice":
+            from . import voice
+            if not voice.possible():
+                raise Skipped("la dictée ne marche pas avec cette version de Python. Relance le dernier Atlas-IA-Setup : il donne Python 3.12 à Atlas.")
             ok &= _run([sys.executable, "-m", "pip", "install", "--disable-pip-version-check", "faster-whisper>=1.1,<2", "av<19"], self._log)
+            if ok:
+                importlib.invalidate_caches()
+                from .resources import hardware
+                voice.fetch_model(self.data, hardware().get("ram", 0), self._log)
+        elif rid == "tools":
+            from .plus import missing_tools, tool_specs
+            ok &= _run([sys.executable, "-m", "pip", "install", "--disable-pip-version-check", *tool_specs()], self._log, timeout=1200)
+            importlib.invalidate_caches()
+            ok &= not missing_tools()
+        elif rid == "archives":
+            from .archives import install_7zip
+            ok &= install_7zip(self.data, self._log)
+        elif rid == "kicad":
+            from .pcb import kicad
+            if not kicad.find() and kicad.room() < kicad.GB + 1:
+                raise Skipped(f"il faut {kicad.GB + 1} Go libres sur le disque de Windows, il en reste {kicad.room():.0f}.")
+            kicad.install(self.data, self._log)
+        elif rid == "tailscale":
+            from .telephone import tailscale
+            from .windows_setup import install_from_web
+            if not tailscale():
+                good, reboot = install_from_web("tailscale", self.data / "telechargements", self._log)
+                self.reboot_needed |= reboot
+                ok &= good and bool(tailscale() or reboot)
+                if ok:
+                    record_installed(self.data, "tailscale", "téléchargement direct")
+                    self._log("Tailscale est installé. Pour ton téléphone : ouvre Tailscale près de l'horloge et connecte-toi à ton compte.")
         elif rid == "ocr":
             ok &= _run([sys.executable, "-m", "pip", "install", "--disable-pip-version-check", "rapidocr_onnxruntime>=1.3,<2"], self._log)
         elif rid == "evolutive":
@@ -919,17 +1057,24 @@ class Setup:
                        "accepte-le. Un redémarrage peut être nécessaire, Atlas reprend ensuite tout seul."),
             "images": ("Images Python et JavaScript pour Docker", "environ 300 Mo",
                        "Atlas démarre Docker et les télécharge dès qu'il répond, au besoin après le redémarrage."),
-            "voice": ("Dictée vocale locale (Whisper)", "environ 570 Mo", "Optionnel."),
+            "voice": ("Dictée vocale locale (Whisper)", "environ 570 Mo", "Le micro du chat : ta voix reste sur ce PC."),
+            "tools": ("Navigateur d'Atlas et contrôle du PC", "environ 50 Mo", "Seulement les modules : aucun site ni logiciel n'est autorisé sans toi."),
+            "archives": ("7-Zip, pour les archives RAR et 7z", "2 Mo", "Rangé dans le dossier d'Atlas, sans rien ajouter à Windows."),
+            "kicad": ("KiCad et le traceur de pistes, pour l'Atelier PCB", "1 Go à télécharger, 10 Go sur le disque",
+                      "Windows demande ton autorisation. Décoche-le si tu ne fabriques pas de cartes électroniques."),
+            "tailscale": ("Tailscale, pour Atlas sur ton téléphone", "environ 165 Mo",
+                          "Windows demande ton autorisation. Tu te connectes ensuite toi-même à ton compte, gratuit."),
             "ocr": ("Lecture du texte des images et des scans (OCR)", "environ 150 Mo", "Optionnel."),
         }
         seen = ids | need | ({"images"} if "docker" in ids else set())
         rows = []
         for rid in INSTALL_ORDER:
-            if rid == "wsl" and os.name != "nt":
+            if rid in ("wsl", "archives", "kicad", "tailscale") and os.name != "nt":
                 continue                 # WSL n'existe que sous Windows : pas de ligne « déjà prêt » trompeuse
             label, weight, note = info[rid]
             rows.append({"id": rid, "label": label, "size": weight, "note": note, "needed": rid in need,
-                         "optional": rid in OPTIONAL, "admin": rid in ("docker", "wsl"), "checked": rid in seen,
+                         "optional": rid in OPTIONAL, "admin": rid in ("docker", "wsl", "kicad", "tailscale"), "checked": rid in seen,
+                         "impossible": next((c["detail"] for c in checks if c["id"] == rid and c.get("impossible")), ""),
                          "fiche": FICHES.get(rid, ""), "blocked": blocked and rid in ("wsl", "docker", "images"),
                          "default": rid in need and rid not in OPTIONAL and not (rid == "model" and not name)
                                     and not (rid == "vision" and not eyes)
@@ -990,6 +1135,19 @@ class Setup:
         ids = [i for i in pending.get("ids", []) if i in INSTALL_ORDER]
         if not ids:
             return False
+        if pending.get("reboot") and not self._rebooted(pending.get("time", 0)):
+            # Atlas rouvert avant le redémarrage : Docker ne démarrerait pas. Le reste peut avancer.
+            wait = [i for i in ids if i in ("docker", "images")]
+            ids = [i for i in ids if i not in wait]
+            write_json(self.data / PENDING, {**pending, "ids": wait})
+            self._log("Redémarre Windows pour finir d'installer Docker : Atlas se rouvrira et terminera seul.")
+            if not ids:
+                return False
+            try:
+                self.install_all(ids, resumed=True)
+            except ValueError:
+                return False
+            return True
         count = int(pending.get("count", 0)) + 1
         try:
             (self.data / PENDING).unlink()
@@ -1005,6 +1163,15 @@ class Setup:
             return False                 # tout est déjà prêt
         self._log(f"Reprise après redémarrage ({count}/{MAX_RESUMES}) : " + ", ".join(ids) + ".")
         return True
+
+    @staticmethod
+    def _rebooted(since):
+        """Vrai si Windows a redémarré depuis ``since``."""
+        try:
+            import psutil
+            return psutil.boot_time() > since
+        except Exception:
+            return True
 
     def _mark(self, rid, state):
         with self.lock:
@@ -1075,7 +1242,7 @@ class Setup:
                 # Après le redémarrage, Atlas se relance (clé RunOnce) et termine seul ce qui attend Windows.
                 from .windows_setup import relaunch_after_reboot
                 wait = [r for r in ("docker", "images") if r in results and results[r] != "échec"]
-                write_json(self.data / PENDING, {"ids": wait or later, "count": getattr(self, "_resumes", 0), "time": time.time()})
+                write_json(self.data / PENDING, {"ids": wait or later, "count": getattr(self, "_resumes", 0), "time": time.time(), "reboot": True})
                 relaunch_after_reboot(APP)
                 with self.lock:
                     self.job["reboot"] = True
@@ -1096,13 +1263,25 @@ class Setup:
                 self.job["ok"] = all(v != "échec" for v in results.values())
 
 
+def printable():
+    """Sortie redirigée vers un fichier avec Python 3.12 : un signe inconnu de Windows (barre de winget…) devient « ? » au lieu d'arrêter Atlas."""
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")
+
+
 def main(argv=None):
+    printable()
     p = argparse.ArgumentParser(description="Préparation automatique d'Atlas")
     sub = p.add_subparsers(dest="cmd", required=True)
     i = sub.add_parser("installer", help="étapes de l'installeur")
     i.add_argument("--neuronal", action="store_true", help="installer PyTorch adapté au matériel")
     i.add_argument("--evolutive", action="store_true", help="activer l'intelligence évolutive")
     i.add_argument("--modele", action="store_true", help="installer Ollama et le modèle Atlas recommandé")
+    i.add_argument("--outils", action="store_true", help="dictée, navigateur d'Atlas, contrôle du PC et 7-Zip")
+    i.add_argument("--docker", action="store_true", help="WSL 2, Docker Desktop et ses images")
+    i.add_argument("--kicad", action="store_true", help="KiCad et le traceur de pistes")
+    i.add_argument("--telephone", action="store_true", help="Tailscale, pour utiliser Atlas depuis un téléphone")
     i.add_argument("--oui", action="store_true", help="ne pas demander de confirmation pour le modèle")
     i.add_argument("--data-dir", type=Path, default=DATA)
     sub.add_parser("diagnostic", help="afficher le profil matériel et l'état de PyTorch")
@@ -1111,7 +1290,8 @@ def main(argv=None):
     t.add_argument("--data-dir", type=Path, default=DATA)
     a = p.parse_args(argv)
     if a.cmd == "installer":
-        installer(a.neuronal, a.evolutive, a.modele, ask=not a.oui, data_dir=a.data_dir)
+        installer(a.neuronal, a.evolutive, a.modele, ask=not a.oui, data_dir=a.data_dir,
+                  extras=[name for name in EXTRAS if getattr(a, name)])
         return 0
     if a.cmd == "tout":
         from .ollama import Engine

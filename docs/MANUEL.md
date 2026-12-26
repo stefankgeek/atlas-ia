@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 228 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 86 mots.
+Les 231 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 87 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -28,7 +28,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 - **[Plusieurs machines](#theme-14_reseau)** : [Relier un autre PC](#inscrire-machine), [Les ports utilisés par Atlas](#ports-reseau), [Limiter les ressources de ce PC](#cluster-ressources), [Brancher un autre moteur local](#moteur-externe), [Entraîner sur plusieurs PC](#cluster-entrainement), [Répartir un seul modèle sur plusieurs PC](#modele-reparti), [Configurer un rig : nom, adresse et cartes](#rig-reseau), [Budgets de mémoire du rig](#rig-memoire), [Atlas sur un téléphone Android](#android), [Utiliser Atlas depuis ton téléphone](#telephone-atlas), [Ce que ton téléphone a le droit de faire](#telephone-securite)
 - **[Connecteurs, disques et NAS](#theme-15_outils)** : [Ajouter un connecteur](#connecteurs-ajouter), [Autoriser ou bloquer un outil](#connecteurs-regles), [Ajouter un connecteur en ligne](#connecteur-en-ligne), [Installer ou créer un pack](#packs), [Où Atlas range ses fichiers](#ou-sont-mes-fichiers), [Déplacer les IA sur un autre disque](#deplacer-ia), [Garder une copie rapide d'une IA du NAS](#copie-rapide), [Utiliser un disque externe ou un NAS](#bibliotheque-externe), [Taille et rythme de l'archive](#bibliotheque-limites)
 - **[Dépannage](#theme-16_depannage)** : [« Aucun modèle » ou Atlas ne répond pas](#aucun-modele), [Contrôler et réparer le moteur des IA](#diagnostic-moteur), [Atlas est lent](#atlas-lent), [Mémoire insuffisante](#memoire-insuffisante), [« Port 11435 occupé »](#port-occupe), [Un téléchargement échoue](#telechargement-bloque), [Une mise à jour a été annulée](#maj-annulee), [Le micro ne marche pas](#micro-refuse), [Un autre PC refuse la connexion](#noeud-refuse), [Lire le journal de réparation](#journal)
-- **[Logiciels installés avec Atlas](#theme-17_logiciels)** : [La liste des logiciels installés avec Atlas](#logiciels-atlas), [Python et ses modules](#logiciel-python), [Ollama, le moteur des IA locales](#logiciel-ollama), [Ton IA locale (le modèle)](#logiciel-modele), [L'IA de vision, pour regarder les images](#logiciel-vision), [PyTorch, le moteur d'entraînement](#logiciel-pytorch), [WSL 2, le Linux intégré à Windows](#wsl), [Docker Desktop : l'installation pas à pas](#docker-desktop), [Le contrat et la licence de Docker](#docker-contrat), [Les images Docker d'Atlas](#docker-images), [Docker ne démarre pas : les pannes courantes](#docker-pannes), [Activer la virtualisation dans le BIOS](#virtualisation), [Redémarrer pendant l'installation](#redemarrage-installation), [Whisper, la dictée vocale](#logiciel-whisper), [La lecture du texte des images et des scans](#logiciel-ocr), [Retirer un logiciel installé par Atlas](#desinstaller-logiciels)
+- **[Logiciels installés avec Atlas](#theme-17_logiciels)** : [La liste des logiciels installés avec Atlas](#logiciels-atlas), [Python et ses modules](#logiciel-python), [Ollama, le moteur des IA locales](#logiciel-ollama), [Ton IA locale (le modèle)](#logiciel-modele), [L'IA de vision, pour regarder les images](#logiciel-vision), [PyTorch, le moteur d'entraînement](#logiciel-pytorch), [WSL 2, le Linux intégré à Windows](#wsl), [Docker Desktop : l'installation pas à pas](#docker-desktop), [Le contrat et la licence de Docker](#docker-contrat), [Les images Docker d'Atlas](#docker-images), [Docker ne démarre pas : les pannes courantes](#docker-pannes), [Activer la virtualisation dans le BIOS](#virtualisation), [Redémarrer pendant l'installation](#redemarrage-installation), [Whisper, la dictée vocale](#logiciel-whisper), [Le navigateur d'Atlas et le contrôle du PC](#logiciel-acces), [7-Zip, pour les archives RAR et 7z](#logiciel-7zip), [Tailscale, pour ton téléphone](#logiciel-tailscale), [La lecture du texte des images et des scans](#logiciel-ocr), [Retirer un logiciel installé par Atlas](#desinstaller-logiciels)
 - **[Confier un travail à Atlas](#theme-18_agent)** : [Confier un travail à Atlas](#confier-travail), [Ce qu'Atlas a le droit de faire](#droits-travail), [Voir le plan avant de commencer](#plan-travail), [Suivre un travail, l'arrêter ou l'annuler](#suivre-travail), [Ton avis lui apprend à mieux travailler](#avis-travail), [Régler l'agent](#reglages-agent), [Programmer une tâche](#taches-programmees), [Choisir quand la tâche part](#tache-quand), [Un simple rappel](#tache-rappel), [Ses résultats et tes remarques](#suivre-tache), [Les notifications d'Atlas](#notifications)
 - **[Accès d'Atlas : Google, navigateur, logiciels](#theme-19_acces)** : [Ce qu'Atlas peut utiliser en dehors de lui](#acces-atlas), [Relier Gmail, Agenda et Drive](#relier-google), [Laisser Atlas écrire un mail ou un rendez-vous](#ecrire-google), [Le navigateur d'Atlas](#navigateur-atlas), [Laisser Atlas utiliser un logiciel](#logiciels-pc)
 - **[Les réflexes : des réseaux créés par Atlas](#theme-20_reflexes)** : [Les réflexes d'Atlas](#reflexes), [Mettre un réflexe en service](#reflexe-service), [Corriger le sujet d'une réponse](#corriger-sujet)
@@ -161,9 +161,9 @@ Voir aussi : [Les jauges CPU, GPU, RAM et VRAM](#charge-pc) · [Voir ce que fait
 <a name="tout-installer"></a>
 ### Tout installer en une fois
 
-Un seul bouton prépare ton PC : moteur Ollama, IA conseillée, IA de vision, moteur d'entraînement, veille web, WSL 2, Docker et ses images. Tout se télécharge et s'installe à la suite, sans autre clic.
+Un seul bouton prépare ton PC : moteur Ollama, IA conseillée, IA de vision, moteur d'entraînement, veille web, dictée, navigateur d'Atlas, 7-Zip, KiCad, Tailscale, WSL 2, Docker et ses images. Tout se télécharge et s'installe à la suite, sans autre clic.
 
-**Pourquoi ?** Tu évites d'installer chaque outil à la main. Atlas affiche la taille de chaque téléchargement avant de commencer, et un « i » à chaque ligne explique le logiciel.
+**Pourquoi ?** Tu évites d'installer chaque outil à la main. L'installeur a déjà tout mis si tu as gardé ses cases ; ce bouton ajoute ce qui manque. Atlas affiche la taille de chaque téléchargement avant de commencer, et un « i » à chaque ligne explique le logiciel.
 
 **Comment faire**
 
@@ -171,12 +171,12 @@ Un seul bouton prépare ton PC : moteur Ollama, IA conseillée, IA de vision, mo
 - Appuie sur « Tout installer ».
 - Décoche ce que tu ne veux pas. Appuie sur un « i » pour savoir à quoi sert un logiciel.
 - Appuie une fois sur « Tout installer » et laisse Atlas ouvert.
-- Réponds Oui à la fenêtre d'autorisation de Windows (WSL 2 et Docker).
+- Réponds Oui aux fenêtres d'autorisation de Windows (KiCad, Tailscale, WSL 2 et Docker).
 - Si Atlas affiche « Redémarrer maintenant », redémarre : Atlas se rouvre seul et termine.
 
-**Exemple** : Tu ne veux pas tester de code ? Décoche WSL 2, Docker et ses images, tu gagnes plusieurs Go.
+**Exemple** : Tu ne veux pas tester de code ? Décoche WSL 2, Docker et ses images, tu gagnes plusieurs Go. Pas de carte électronique ? Décoche KiCad, tu en gagnes 10.
 
-**Conseil** : Sans winget, Atlas télécharge les installateurs officiels (ollama.com, docker.com) et vérifie leur signature avant de les lancer. Au premier lancement de Docker, accepte son contrat.
+**Conseil** : Sans winget, Atlas télécharge les installateurs officiels (ollama.com, docker.com, kicad.org, tailscale.com) et vérifie leur signature avant de les lancer. Au premier lancement de Docker, accepte son contrat.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/tout-installer.webp" alt="Capture : Tout installer en une fois" width="620">
 
@@ -198,7 +198,7 @@ Atlas contrôle ses composants à chaque démarrage et te dit lesquels manquent.
 
 **Exemple** : « Moteur Ollama : installé, mais pas démarré » se règle avec « Réparer ».
 
-**Conseil** : La dictée vocale et la lecture du texte des images sont facultatives. Leur absence n'est pas une panne.
+**Conseil** : Une ligne « Info » n'est pas une panne : c'est une fonction en plus, comme la dictée, KiCad ou Tailscale. « Tout réparer » n'y touche pas ; « Tout installer » les ajoute.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/verifier-reparer.webp" alt="Capture : Vérifier et réparer Atlas" width="620">
 
@@ -418,7 +418,8 @@ Une fenêtre te demande quoi faire de tes données et des logiciels, avant de su
 
 - Ouvre les Paramètres de Windows, puis « Applications », cherche « Atlas IA » et choisis « Désinstaller ».
 - Pour chaque type de données (discussions, souvenirs, projets, apprentissage, skills, réglages, sauvegardes), choisis « Garder », « Exporter puis retirer » ou « Supprimer ».
-- Coche les modèles et logiciels à retirer. Ceux qu'Atlas a installés sont déjà cochés, sauf si autre chose s'en sert.
+- Coche les modèles et logiciels à retirer. Ceux qu'Atlas a installés sont déjà cochés, sauf si autre chose s'en sert. Les copies rangées dans « IA d'Atlas » sont montrées, jamais cochées d'avance.
+- L'accès de ton téléphone est refermé dans tous les cas.
 - Relis le résumé, puis confirme.
 - Si tu avais décompressé Atlas à la main, lance plutôt DESINSTALLER.bat dans son dossier.
 
@@ -753,7 +754,7 @@ Atlas lit et crée de vrais fichiers, sur ton PC. Quand il ne sait pas fabriquer
 
 **Exemple** : Joins une archive de factures et demande « Fais la liste des montants » : Atlas lit les documents rangés dedans.
 
-**Conseil** : Si une archive RAR ou 7z ne s'ouvre pas, ou si Atlas signale qu'il y manque des fichiers (noms en grec, en russe, en chinois…), installe 7-Zip (gratuit) : Atlas s'en sert tout seul. Une archive en plusieurs morceaux doit d'abord être extraite. Rien de ce qu'elle contient n'est lancé.
+**Conseil** : Si une archive RAR ou 7z ne s'ouvre pas, ou si Atlas signale qu'il y manque des fichiers (noms en grec, en russe, en chinois…), ajoute 7-Zip avec « Tout installer » : Atlas s'en sert tout seul. Une archive en plusieurs morceaux doit d'abord être extraite. Rien de ce qu'elle contient n'est lancé.
 
 Voir aussi : [Joindre un fichier ou une image](#joindre-fichier) · [Créer un PDF, un Word ou une archive](#creer-document) · [Ouvrir un fichier protégé par un mot de passe](#fichier-protege) · [Importer des documents](#importer-documents)
 
@@ -795,7 +796,7 @@ Quand un PDF ou une archive est protégé, Atlas demande son mot de passe au mom
 
 **Exemple** : Un bulletin de paie en PDF, protégé par ta date de naissance.
 
-**Conseil** : Le texte lu est gardé en clair sur ton PC, comme pour tout fichier joint. Pour un Word ou un Excel protégé, retire d'abord le mot de passe dans Office. Une archive RAR ou 7z protégée demande 7-Zip (gratuit).
+**Conseil** : Le texte lu est gardé en clair sur ton PC, comme pour tout fichier joint. Pour un Word ou un Excel protégé, retire d'abord le mot de passe dans Office. Une archive RAR ou 7z protégée demande 7-Zip, installé avec Atlas ou ajouté par « Tout installer ».
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/fichier-protege.webp" alt="Capture : Ouvrir un fichier protégé par un mot de passe" width="620">
 
@@ -852,13 +853,13 @@ Le micro transforme ta voix en texte, sur ton PC. « Lire », sous une réponse,
 
 **Comment faire**
 
-- Installe la dictée une fois dans « Vérifier & réparer » (environ 100 Mo).
+- La dictée est installée avec Atlas (environ 570 Mo). Si elle manque, ajoute-la dans « Vérifier & réparer ».
 - Appuie sur le micro, parle, puis appuie de nouveau.
 - Relis le texte et envoie.
 
 **Exemple** : Une question dictée est lue automatiquement à la réponse.
 
-**Conseil** : Au premier essai, Atlas télécharge environ 470 Mo. Une dictée dure 5 minutes au maximum.
+**Conseil** : Le premier essai prend quelques secondes de plus, le temps de charger la reconnaissance. Une dictée dure 5 minutes au maximum.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/dicter.webp" alt="Capture : Dicter et écouter les réponses" width="620">
 
@@ -2365,7 +2366,8 @@ KiCad est un logiciel libre et gratuit pour dessiner des cartes. Atlas s'en sert
 
 **Comment faire**
 
-- Appuie sur « Installer KiCad ».
+- L'installeur d'Atlas l'ajoute si sa case « KiCad » reste cochée.
+- Sinon, appuie sur « Installer KiCad » ici, ou passe par « Tout installer ».
 - Attends la fin du téléchargement, 1 Go.
 - Réponds « Oui » quand Windows demande l'autorisation.
 - Atlas télécharge ensuite le traceur de pistes, Freerouting, 123 Mo.
@@ -3549,7 +3551,8 @@ Ton téléphone, Android ou iPhone, devient une télécommande : c'est ton PC qu
 
 **Comment faire**
 
-- Installe Tailscale sur le PC et sur le téléphone, avec le même compte. C'est gratuit pour un usage personnel.
+- Sur le PC, Tailscale est installé avec Atlas : ouvre-le près de l'horloge et connecte-toi. S'il manque, « Tout installer » l'ajoute.
+- Installe-le aussi sur le téléphone, avec le même compte. C'est gratuit pour un usage personnel.
 - Ouvre « Appareils connectés », puis « Mon téléphone », et appuie sur « Activer ».
 - Appuie sur « Relier un téléphone » et photographie le code.
 - Dans le navigateur du téléphone, ajoute la page à l'écran d'accueil.
@@ -3953,7 +3956,7 @@ Voir aussi : [Voir ce que fait Atlas en direct](#activite) · [Vérifier et rép
 <a name="logiciels-atlas"></a>
 ### La liste des logiciels installés avec Atlas
 
-Atlas s'appuie sur des logiciels gratuits reconnus. « Tout installer » les télécharge tous à la suite, après ton accord, et chacun a sa fiche dans ce chapitre.
+Atlas s'appuie sur des logiciels gratuits reconnus. L'installeur les met tous dès la première fois, sauf ceux que tu décoches. « Tout installer » ajoute ensuite ce qui manque, et chacun a sa fiche dans ce chapitre.
 
 **Pourquoi ?** Tu sais exactement ce qui arrive sur ton PC, combien de place cela prend et ce qui manque si tu refuses un logiciel.
 
@@ -3963,14 +3966,16 @@ Atlas s'appuie sur des logiciels gratuits reconnus. « Tout installer » les té
 - Conseillé pour les images : une IA de vision (de 1,9 à 6,2 Go selon le PC).
 - Conseillé pour qu'Atlas apprenne : PyTorch (200 Mo à 3 Go selon la carte graphique).
 - Pour exécuter et tester du code : WSL 2 (environ 500 Mo), Docker Desktop (environ 600 Mo, plus 2 à 4 Go une fois lancé) et deux images Docker (environ 300 Mo).
-- Facultatifs : la dictée Whisper (environ 570 Mo) et LibreOffice, à installer toi-même si tu as d'anciens fichiers .doc ou .ppt.
-- Seulement si tu t'en sers : KiCad (1 Go à télécharger, 10 Go sur le disque), depuis l'« Atelier PCB ».
+- Pour parler, agir et ouvrir plus de fichiers : la dictée Whisper (environ 570 Mo), le navigateur d'Atlas et le contrôle du PC (environ 50 Mo), 7-Zip (2 Mo).
+- Pour les cartes électroniques : KiCad (1 Go à télécharger, 10 Go sur le disque).
+- Pour ton téléphone : Tailscale (environ 165 Mo).
+- À installer toi-même, seulement si tu as d'anciens fichiers .doc ou .ppt : LibreOffice.
 
-**Exemple** : Sur un PC neuf avec 32 Go de mémoire, comptez environ 16 Go pour tout : 1 Go pour Ollama, 9,3 Go pour l'IA, 3,3 Go pour l'IA de vision, 200 Mo pour PyTorch, puis Docker et ses images.
+**Exemple** : Sur un PC neuf avec 32 Go de mémoire, compte environ 30 Go sur le disque pour tout : 1 Go pour Ollama, 9,3 Go pour l'IA, 3,3 Go pour l'IA de vision, 10 Go pour KiCad, puis PyTorch, Docker et le reste.
 
-**Conseil** : Tous ces logiciels sont gratuits. Aucun ne demande de compte ni de carte bancaire. Docker demande seulement d'accepter son contrat, qui est gratuit pour un usage personnel.
+**Conseil** : Tous ces logiciels sont gratuits. Aucun ne demande de carte bancaire. Seul Tailscale demande un compte, gratuit, et seulement pour utiliser ton téléphone. Docker demande seulement d'accepter son contrat, qui est gratuit pour un usage personnel.
 
-Voir aussi : [Tout installer en une fois](#tout-installer) · [Installer KiCad](#installer-kicad) · [Python et ses modules](#logiciel-python) · [Ollama, le moteur des IA locales](#logiciel-ollama) · [Ton IA locale (le modèle)](#logiciel-modele) · [L'IA de vision, pour regarder les images](#logiciel-vision) · [PyTorch, le moteur d'entraînement](#logiciel-pytorch) · [WSL 2, le Linux intégré à Windows](#wsl) · [Docker Desktop : l'installation pas à pas](#docker-desktop) · [Les images Docker d'Atlas](#docker-images) · [Whisper, la dictée vocale](#logiciel-whisper) · [La lecture du texte des images et des scans](#logiciel-ocr) · [Retirer un logiciel installé par Atlas](#desinstaller-logiciels)
+Voir aussi : [Tout installer en une fois](#tout-installer) · [Installer KiCad](#installer-kicad) · [Python et ses modules](#logiciel-python) · [Ollama, le moteur des IA locales](#logiciel-ollama) · [Ton IA locale (le modèle)](#logiciel-modele) · [L'IA de vision, pour regarder les images](#logiciel-vision) · [PyTorch, le moteur d'entraînement](#logiciel-pytorch) · [WSL 2, le Linux intégré à Windows](#wsl) · [Docker Desktop : l'installation pas à pas](#docker-desktop) · [Les images Docker d'Atlas](#docker-images) · [Whisper, la dictée vocale](#logiciel-whisper) · [Le navigateur d'Atlas et le contrôle du PC](#logiciel-acces) · [7-Zip, pour les archives RAR et 7z](#logiciel-7zip) · [Tailscale, pour ton téléphone](#logiciel-tailscale) · [La lecture du texte des images et des scans](#logiciel-ocr) · [Retirer un logiciel installé par Atlas](#desinstaller-logiciels)
 
 <a name="logiciel-python"></a>
 ### Python et ses modules
@@ -3981,13 +3986,14 @@ Python est le langage dans lequel Atlas est écrit. Les modules sont des briques
 
 **Comment faire**
 
-- L'installeur d'Atlas installe Python 3.12 si ton PC n'en a pas : avec winget, ou en téléchargeant l'installateur officiel de python.org.
+- L'installeur d'Atlas installe Python 3.12 s'il manque, même si ton PC a déjà une version plus récente : avec winget, ou en téléchargeant l'installateur officiel de python.org.
+- Un Atlas installé avec un autre Python passe à Python 3.12 quand tu relances Atlas-IA-Setup, Atlas fermé. Tes données ne bougent pas.
 - Les modules (environ 30 Mo) vont dans le dossier d'Atlas, dans « .venv » : ils ne touchent pas aux autres programmes.
 - Un module manquant se réinstalle avec « Vérifier & réparer ».
 
 **Exemple** : « Modules Python : manquants : docx » veut dire qu'Atlas ne lit plus les fichiers Word. « Réparer » le remet en quelques secondes.
 
-**Conseil** : Python est installé pour ton compte seulement, sans droits administrateur.
+**Conseil** : Pourquoi 3.12 ? La dictée et PyTorch pour les cartes AMD n'existent pas encore pour les versions les plus récentes. Les deux Python cohabitent sans se gêner, et celui d'Atlas est installé pour ton compte, sans droits administrateur.
 
 Voir aussi : [La liste des logiciels installés avec Atlas](#logiciels-atlas) · [Vérifier et réparer Atlas](#verifier-reparer)
 
@@ -4215,18 +4221,78 @@ Voir aussi : [WSL 2, le Linux intégré à Windows](#wsl) · [Docker Desktop : l
 
 Whisper transforme ta voix en texte, sur ton PC, sans rien envoyer sur Internet. Atlas utilise sa version rapide, faster-whisper.
 
-**Pourquoi ?** Facultatif. Sans lui, le bouton micro reste grisé et tout le reste marche.
+**Pourquoi ?** Sans lui, le micro ne marche pas ; tout le reste marche.
 
 **Comment faire**
 
-- Coche « Dictée vocale » dans « Tout installer », ou appuie sur « Réparer » à sa ligne dans « Vérifier & réparer ».
-- Le module fait environ 100 Mo. Le modèle de reconnaissance (environ 470 Mo) se télécharge à la première dictée.
+- L'installeur s'en charge si la case « Dictée vocale » reste cochée.
+- Sinon, passe par « Tout installer », ou « Installer » à sa ligne dans « Vérifier & réparer ».
+- Le module fait environ 100 Mo et son modèle de reconnaissance environ 470 Mo : les deux arrivent en même temps.
+- « Impossible avec Python 3.15 » ? Ferme Atlas et relance le dernier Atlas-IA-Setup : il lui donne Python 3.12.
 
 **Exemple** : Après l'installation, appuie sur le micro sous la zone de message et parle.
 
 **Conseil** : Windows demande l'accès au micro la première fois : accepte-le.
 
 Voir aussi : [Dicter et écouter les réponses](#dicter) · [La liste des logiciels installés avec Atlas](#logiciels-atlas)
+
+<a name="logiciel-acces"></a>
+### Le navigateur d'Atlas et le contrôle du PC
+
+Deux petits modules permettent à Atlas d'ouvrir un site ou de se servir d'un logiciel à ta demande : Playwright pour le navigateur, UIAutomation pour les programmes de Windows.
+
+**Pourquoi ?** Sans eux, Atlas peut chercher sur le web, mais pas agir sur une page ni dans un logiciel.
+
+**Comment faire**
+
+- L'installeur les met avec la dictée et 7-Zip (environ 50 Mo).
+- S'ils manquent, passe par « Tout installer » ou « Installer » à leur ligne dans « Vérifier & réparer ».
+- Choisis ensuite toi-même les sites et les logiciels permis dans « Accès d'Atlas ».
+
+**Exemple** : Le navigateur d'Atlas utilise Edge ou Chrome, déjà sur ton PC, dans une fenêtre à part.
+
+**Conseil** : Installer ces modules n'ouvre aucun accès : tant que tu n'as rien permis, Atlas ne touche à rien.
+
+Voir aussi : [La liste des logiciels installés avec Atlas](#logiciels-atlas) · [Vérifier et réparer Atlas](#verifier-reparer)
+
+<a name="logiciel-7zip"></a>
+### 7-Zip, pour les archives RAR et 7z
+
+7-Zip est un logiciel libre qui ouvre presque toutes les archives. Atlas s'en sert pour les RAR et les 7z que Windows ne lit pas bien, ou qui ont un mot de passe.
+
+**Pourquoi ?** Sans lui, certaines archives ne s'ouvrent pas, ou il y manque des fichiers.
+
+**Comment faire**
+
+- L'installeur l'ajoute (2 Mo) dans le dossier d'Atlas : rien n'est ajouté à Windows.
+- Si 7-Zip est déjà sur ton PC, Atlas utilise le tien.
+- S'il manque, passe par « Tout installer ».
+
+**Exemple** : Joins une archive .rar avec des noms de fichiers en grec : ils sont lus correctement.
+
+**Conseil** : Il part avec Atlas quand tu le désinstalles. Celui que tu avais installé toi-même reste.
+
+Voir aussi : [La liste des logiciels installés avec Atlas](#logiciels-atlas) · [Joindre un fichier ou une image](#joindre-fichier)
+
+<a name="logiciel-tailscale"></a>
+### Tailscale, pour ton téléphone
+
+Tailscale relie ton PC et ton téléphone par un lien chiffré, sans ouvrir ta box à Internet.
+
+**Pourquoi ?** Sans lui, Atlas marche normalement sur le PC, mais pas depuis ton téléphone.
+
+**Comment faire**
+
+- L'installeur l'ajoute (environ 165 Mo). Réponds « Oui » quand Windows demande l'autorisation.
+- Ouvre Tailscale près de l'horloge et connecte-toi : c'est la seule étape qu'Atlas ne peut pas faire à ta place.
+- Installe Tailscale sur ton téléphone, avec le même compte.
+- Suis ensuite « Mon téléphone ».
+
+**Exemple** : Tu ne comptes pas utiliser Atlas depuis ton téléphone ? Décoche-le, rien d'autre n'en dépend.
+
+**Conseil** : Gratuit pour un usage personnel. Quand tu désinstalles Atlas, l'accès du téléphone est refermé, et Tailscale est proposé au retrait seulement si Atlas l'a installé.
+
+Voir aussi : [Utiliser Atlas depuis ton téléphone](#telephone-atlas) · [Ce que ton téléphone a le droit de faire](#telephone-securite) · [La liste des logiciels installés avec Atlas](#logiciels-atlas)
 
 <a name="logiciel-ocr"></a>
 ### La lecture du texte des images et des scans
@@ -4255,10 +4321,10 @@ Chaque logiciel se retire séparément, comme n'importe quel programme Windows. 
 
 **Comment faire**
 
-- Ollama, Docker Desktop, KiCad et Python : Paramètres de Windows, « Applications », « Applications installées », puis « Désinstaller ».
+- Ollama, Docker Desktop, KiCad, Tailscale et Python : Paramètres de Windows, « Applications », « Applications installées », puis « Désinstaller ».
 - Une IA locale seule : « Catalogue IA », ou la commande « ollama rm » suivie de son nom.
 - WSL 2 : Paramètres, « Applications », « Fonctionnalités facultatives », « Plus de fonctionnalités Windows », puis décoche « Sous-système Windows pour Linux ».
-- PyTorch, Whisper et RapidOCR sont dans le dossier d'Atlas : ils partent avec lui.
+- PyTorch, Whisper, 7-Zip, le navigateur d'Atlas et RapidOCR sont dans le dossier d'Atlas : ils partent avec lui.
 
 **Exemple** : Retirer Docker libère 2 à 4 Go. Atlas affiche alors « Docker absent » dans « Vérifier & réparer » : ce n'est pas une panne.
 
@@ -4648,6 +4714,7 @@ Voir aussi : [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi) · 
 
 | Mot | Ce que ça veut dire |
 |---|---|
+| [7-Zip](#logiciel-7zip) | Logiciel libre qui ouvre les archives RAR, 7z et bien d'autres. |
 | [ACEE](#acee) | Partie d'Atlas qui raisonne avec des faits et des règles, sans modèle de langage. |
 | [Adresse IP (IPv4)](#adresse-ip) | Numéro d'un appareil sur un réseau, par exemple 192.168.1.20. |
 | [Agent](#creer-discussion) | Spécialiste décrit par un texte, avec ses skills, son IA et ses droits. Tu peux lui parler ou lui confier un travail. |
@@ -4726,7 +4793,7 @@ Voir aussi : [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi) · 
 | [Skill (compétence)](#skills-activer) | Fiche de méthode que l'IA suit pour mieux réussir une tâche. |
 | [Synthèse vocale (TTS)](#belles-voix) | Programme qui transforme un texte écrit en voix. Kokoro et Qwen3-TTS en sont deux. |
 | [Tâche programmée](#taches-programmees) | Travail ou rappel qui part tout seul à l'heure choisie. |
-| [Tailscale](#telephone-atlas) | Application gratuite qui relie tes appareils par un lien chiffré, sans ouvrir ta box. |
+| [Tailscale](#logiciel-tailscale) | Application gratuite qui relie tes appareils par un lien chiffré, sans ouvrir ta box. |
 | [Termux](#android) | Application Android qui permet de lancer des programmes comme Atlas. |
 | [Thread](#cluster-ressources) | File de travail du processeur. Plus il y en a, plus il fait de choses en même temps. |
 | [Token](#contexte) | Petit morceau de texte. 1 000 tokens font environ 700 mots. |

@@ -64,7 +64,9 @@ class Diagnostic(unittest.TestCase):
             s = setup_auto.Setup(Path(d), None, None, None, autostart=False)
             with patch("importlib.util.find_spec", return_value=None):
                 checks = {c["id"]: c for c in s.diagnose()}
-        self.assertEqual((checks["voice"]["status"], checks["voice"]["repair"]), ("info", "voice"))
+        # v0.40.0 : la dictée n'existe pas pour Python 3.15 ; Atlas l'explique au lieu de proposer une installation vouée à l'échec.
+        self.assertEqual((checks["voice"]["status"], checks["voice"]["repair"], checks["voice"]["impossible"]),
+                         ("info", "voice", False) if sys.version_info < (3, 15) else ("info", None, True))
         # v0.34.0 : Windows lit lui-même le texte des images ; ailleurs, RapidOCR s'arrête à Python 3.12.
         self.assertEqual((checks["ocr"]["status"], checks["ocr"]["repair"]),
                          ("ok", None) if os.name == "nt" else ("info", "ocr" if sys.version_info < (3, 13) else None))

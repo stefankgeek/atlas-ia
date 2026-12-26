@@ -628,6 +628,15 @@ v0.39.0-exp (créer des skills et des agents), 25/12/2026 :
 - tests/test_createur.py (fausse IA) : phrases reconnues ou non, droits limités même si la fiche en demande plus, fichier éteint et sans programme, nom déjà pris.
 - NON vérifié : un travail complet mené par un agent créé ainsi avec une vraie IA, et le PC Windows de l'auteur avec sa carte AMD.
 
+v0.40.0-exp (tout installé dès la première fois, tout retiré à la fin), 26/12/2026 :
+- tests/test_install_all.py, test_uninstall.py, test_scripts_bat.py : nouvelles étapes (dictée, navigateur, 7-Zip, KiCad, Tailscale), reprise avant et après le redémarrage,
+  virtualisation coupée, disque trop petit, Python trop récent expliqué, modules d'entraînement manquants, copies « IA d'Atlas », accès du téléphone refermé.
+- Vrai Windows de GitHub (premier-demarrage.yml) : INSTALLER.bat lancé avec Python 3.15 et un ancien .venv, qui doit être refait en Python 3.12.
+- Vrai Windows de GitHub (desinstallation.yml) : dictée et son modèle, modules du navigateur et du contrôle du PC, 7-Zip et Tailscale installés sans fenêtre, puis retirés.
+- « Tout installer » et « Vérifier & réparer » regardés dans Chromium, taille PC et 390 px.
+- NON vérifié : Docker Desktop et WSL 2 installés par le Setup puis repris après un vrai redémarrage, la connexion à un compte Tailscale, un vrai téléphone,
+  l'entraînement avec une carte AMD sous Python 3.12, et le PC Windows de l'auteur.
+
 v0.41.0-exp (apprentissage web approfondi), 26/12/2026 :
 - tests/test_veille.py (faux web, fausse IA) : liens suivis sans quitter le site, page hors du thème écartée sans appeler l'IA, schéma regardé, fiches et conclusion retrouvées par le chat,
   visite suivante qui continue plus loin sans rien relire, page relue après un mois, page déjà apprise pour un autre thème, arrêt, réglages, limite de pages, site choisi qui passe avant,

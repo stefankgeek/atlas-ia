@@ -53,11 +53,46 @@ def kind_of(ext):
     return KINDS.get(ext, "TAR")
 
 
+# 7-Zip (LGPL, avec le code unRAR) : version et empreintes SHA-256 figées. Atlas le range dans son dossier de données, sans rien ajouter à Windows.
+SEVEN = "26.05"
+_SEVEN = f"https://github.com/ip7z/7zip/releases/download/{SEVEN}/"
+SEVEN_FILES = [{"name": "7zr.exe", "url": _SEVEN + "7zr.exe", "size": 602624, "label": "programme 7-Zip",
+                "sha": "9bf582b894dfa665f852d7e9112b02290a1c303c2d95a21fcdc41ffcb03143b7"},
+               {"name": "7z-x64.exe", "url": _SEVEN + "7z2605-x64.exe", "size": 1663506, "label": "programme 7-Zip",
+                "sha": "fd99e86f57d8f429ef5ed045bf98315af962e2309b0f1ba87a147a44c71647d0"}]
+HOME = None               # dossier de données d'Atlas, donné au démarrage
+
+
+def install_7zip(data, log=print):
+    """Télécharge 7-Zip et l'ouvre dans le dossier d'Atlas. Aucun droit administrateur."""
+    from .pcb.kicad import fetch
+    global HOME
+    data = Path(data)
+    work, target = data / "7zip.tmp", data / "7zip"
+    shutil.rmtree(work, ignore_errors=True)
+    work.mkdir(parents=True)
+    try:
+        log(f"Téléchargement de 7-Zip {SEVEN}…")
+        for spec in SEVEN_FILES:
+            fetch(spec, work / spec["name"])
+        code = subprocess.run([str(work / "7zr.exe"), "x", "-y", "-o" + str(work / "7zip"), str(work / "7z-x64.exe")], stdin=subprocess.DEVNULL,
+                              capture_output=True, timeout=120, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).returncode
+        if code or not (work / "7zip" / "7z.exe").is_file():
+            raise ValueError(f"7-Zip n'a pas pu être préparé (code {code}).")
+        shutil.rmtree(target, ignore_errors=True)
+        os.replace(work / "7zip", target)
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+    HOME = data
+    log("7-Zip est prêt.")
+    return True
+
+
 def _tool(kind):
     """Chemin d'un outil d'archives de ce PC, ou None. Sous Windows, jamais le ``tar`` d'un autre programme."""
     if os.name == "nt":
         roots = [Path(os.environ[v]) for v in ("ProgramFiles", "ProgramW6432", "ProgramFiles(x86)") if os.environ.get(v)]
-        places = {"tar": [Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "tar.exe"], "7z": [r / "7-Zip" / "7z.exe" for r in roots],
+        places = {"tar": [Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "tar.exe"], "7z": [r / "7-Zip" / "7z.exe" for r in roots] + ([Path(HOME) / "7zip" / "7z.exe"] if HOME else []),
                   "unrar": [r / "WinRAR" / "UnRAR.exe" for r in roots], "rar": [r / "WinRAR" / "Rar.exe" for r in roots]}[kind]
         return next((str(p) for p in places if p.is_file()), None)
     return next((p for n in {"tar": ("bsdtar",), "7z": ("7z", "7zz", "7za"), "unrar": ("unrar",), "rar": ("rar",)}[kind] if (p := shutil.which(n))), None)

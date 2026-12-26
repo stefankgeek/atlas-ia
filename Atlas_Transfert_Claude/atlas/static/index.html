@@ -443,7 +443,7 @@
       <section class="panel">
         <div class="panel-heading"><h3>Accès depuis le téléphone</h3><span id="phone-state" class="pill off">Coupé</span></div>
         <ol class="steps">
-          <li>Installe <a href="https://tailscale.com/download" target="_blank" rel="noopener noreferrer">Tailscale</a> sur ce PC et sur ton téléphone. C'est gratuit pour un usage personnel.</li>
+          <li>Installe <a href="https://tailscale.com/download" target="_blank" rel="noopener noreferrer">Tailscale</a> sur ton téléphone. Sur ce PC, l'installation d'Atlas s'en charge ; s'il manque, « Tout installer » l'ajoute. C'est gratuit pour un usage personnel.</li>
           <li>Connecte-toi avec le même compte sur les deux.</li>
           <li>Appuie sur « Activer », puis montre le code à ton téléphone.</li>
         </ol>
@@ -1135,7 +1135,7 @@ docs.ollama.com"></textarea></label>
     <div class="dialog-body">
       <section class="panel"><div class="panel-heading"><h3>Ce qui sera installé</h3><span id="install-total" class="pill">…</span></div>
         <div id="install-steps" class="install-steps" role="group" aria-label="Étapes d'installation"></div>
-        <p id="install-admin" class="hint hidden">Pour WSL 2 et Docker, Windows affichera sa propre fenêtre d'autorisation : réponds Oui. Au premier lancement, Docker affiche son contrat : accepte-le. Ce sont les seules choses à faire toi-même.</p>
+        <p id="install-admin" class="hint hidden">Pour KiCad, Tailscale, WSL 2 et Docker, Windows affichera sa propre fenêtre d'autorisation : réponds Oui. Au premier lancement, Docker affiche son contrat : accepte-le. Pour ton téléphone, connecte-toi ensuite à ton compte Tailscale. Ce sont les seules choses à faire toi-même.</p>
         <p id="install-blocked" class="notice hidden">La virtualisation du processeur est coupée dans le BIOS : WSL 2 et Docker ne peuvent pas démarrer. <button type="button" class="link-inline" id="install-bios">Comment l'activer</button></p>
         <p class="hint">Tout est gratuit. Sans winget, Atlas télécharge les installateurs officiels et vérifie leur signature. Si Windows doit redémarrer, Atlas se rouvre seul ensuite et termine. Laisse Atlas ouvert ; tu peux fermer cette fenêtre et suivre l'avancement dans « Vérifier &amp; réparer ».</p>
         <div class="button-row"><button id="install-go" class="primary">Tout installer</button><button id="install-software" class="secondary" title="Ce que fait chaque logiciel, sa taille, et ce qui manque sans lui">Les logiciels expliqués</button><button class="secondary" data-close="install-dialog">Annuler</button></div>

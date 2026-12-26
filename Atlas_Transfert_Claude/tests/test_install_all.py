@@ -92,7 +92,7 @@ class WindowsOs:
 
 
 def blank_pc():
-    return {"libs": False, "torch": False, "ollama": False, "engine": False, "models": [], "docker": False, "calls": [],
+    return {"libs": False, "torch": False, "ollama": False, "engine": False, "models": [], "docker": False, "calls": [], "extras": [],
             "wsl": False, "virt": {"hypervisor": False, "firmware": True}}
 
 
@@ -126,7 +126,13 @@ class ToutInstaller(unittest.TestCase):
             pc["calls"].append("neural"); pc["torch"] = True; return True
 
         def run(cmd, log, timeout=3600):
-            pc["calls"].append("docker" if "Docker.DockerDesktop" in cmd else "pip"); return True
+            tools = any("playwright" in str(c) for c in cmd)
+            if tools:
+                pc["extras"].append("tools")
+            pc["calls"].append("tools" if tools else "voice" if any("faster-whisper" in str(c) for c in cmd) else "pip"); return True
+
+        def web(key, folder, log):
+            pc["calls"].append(key); pc["extras"].append(key); return True, False
         self.patches = [
             patch.object(setup_auto, "missing_libs", lambda *a: [] if pc["libs"] else ["docx"]),
             patch.object(setup_auto, "torch_status", lambda *a: {"version": "2", "cuda": False} if pc["torch"] else None),
@@ -134,6 +140,17 @@ class ToutInstaller(unittest.TestCase):
             patch.object(setup_auto, "install_ollama", install_ollama),
             patch.object(setup_auto, "install_neural", install_neural),
             patch.object(setup_auto, "_run", run),
+            patch("atlas.voice.available", lambda: False), patch("atlas.voice.possible", lambda: True), patch("atlas.voice.fetch_model", lambda *a: True),
+            patch("atlas.plus.missing_tools", lambda: [] if "tools" in pc["extras"] else ["Navigateur d'Atlas"]),
+            patch("atlas.archives._tool", lambda kind: "7z.exe" if "archives" in pc["extras"] else None),
+            patch("atlas.archives.install_7zip", lambda data, log: pc["calls"].append("archives") or pc["extras"].append("archives") or True),
+            patch("atlas.pcb.kicad.find", lambda: {"version": "10.0"} if "kicad" in pc["extras"] else None),
+            patch("atlas.pcb.kicad.Router.ready", property(lambda r: "kicad" in pc["extras"])),
+            patch("atlas.pcb.kicad.room", lambda: pc.get("free", 200)),
+            patch("atlas.pcb.kicad.install", lambda data, log: pc["calls"].append("kicad") or pc["extras"].append("kicad")),
+            patch("atlas.telephone.tailscale", lambda: "tailscale.exe" if "tailscale" in pc["extras"] else ""),
+            patch("atlas.windows_setup.install_from_web", web),
+            patch.object(setup_auto.Setup, "_rebooted", staticmethod(lambda since: pc.get("rebooted", True))),
             patch("atlas.windows_setup.install_docker", install_docker),
             patch("atlas.windows_setup.install_wsl", install_wsl),
             patch("atlas.windows_setup.start_docker", start_docker),
@@ -165,10 +182,11 @@ class ToutInstaller(unittest.TestCase):
     def test_plan_pc_vierge(self):
         plan = self.s.plan()
         rows = {r["id"]: r for r in plan["steps"]}
-        self.assertEqual(plan["todo"], ["libs", "ollama", "model", "vision", "neural", "learning", "evolutive", "wsl", "docker", "images"])
-        self.assertTrue(rows["docker"]["admin"] and rows["wsl"]["admin"])
+        self.assertEqual(plan["todo"], ["libs", "ollama", "model", "vision", "neural", "learning", "evolutive", "voice", "tools", "archives",
+                                        "kicad", "tailscale", "wsl", "docker", "images"])
+        self.assertTrue(rows["docker"]["admin"] and rows["wsl"]["admin"] and rows["kicad"]["admin"] and rows["tailscale"]["admin"])
         self.assertEqual(rows["docker"]["fiche"], "docker-desktop")
-        self.assertTrue(rows["voice"]["optional"] and rows["voice"]["needed"] and not rows["voice"]["default"])
+        self.assertTrue(rows["ocr"]["optional"] and not rows["ocr"]["default"])
         self.assertIn("qwen3:14b", rows["model"]["label"])
         self.assertEqual(rows["model"]["size"], "environ 9,3 Go")
 
@@ -177,12 +195,13 @@ class ToutInstaller(unittest.TestCase):
         job = self.wait()
         # Ordre : l'IA d'abord (moteur puis modèle, téléchargement attendu), puis l'entraînement, WSL et Docker.
         self.assertEqual([c for c in self.pc["calls"] if c != "start"],
-                         ["libs", "ollama", "model", "vision", "neural", "learning", "evolutive", "wsl", "docker", "runonce"])
+                         ["libs", "ollama", "model", "vision", "neural", "learning", "evolutive", "voice", "tools", "archives",
+                          "kicad", "tailscale", "wsl", "docker", "runonce"])
         self.assertEqual(self.pc["models"], ["qwen3:14b", "qwen3-vl:4b-instruct"])
         self.assertEqual(job["steps"]["images"], "plus tard")   # Windows doit d'abord redémarrer
         self.assertTrue(job["ok"] and job["reboot"])
         log = "\n".join(job["log"])
-        self.assertIn("Étape 3/10", log)
+        self.assertIn("Étape 3/15", log)
         self.assertIn("Téléchargement de l'IA : 70 %", log)
         self.assertIn("Redémarrer maintenant", log)
         self.assertEqual(setup_auto.read_json(self.s.data / setup_auto.PENDING, {})["ids"], ["docker", "images"])
@@ -198,6 +217,60 @@ class ToutInstaller(unittest.TestCase):
         self.assertIn("start_docker", self.pc["calls"])
         self.assertFalse((self.s.data / setup_auto.PENDING).exists())
         self.assertFalse(self.s.resume())                       # rien à reprendre ensuite
+
+    def test_rouvert_avant_le_redemarrage(self):
+        """Docker attend Windows ; le reste de l'installation avance, et rien n'est oublié."""
+        self.pc.update(rebooted=False, docker_installed=True, wsl=True)
+        setup_auto.write_json(self.s.data / setup_auto.PENDING, {"ids": ["archives", "docker", "images"], "count": 0, "time": 1, "reboot": True})
+        self.assertTrue(self.s.resume())
+        self.assertEqual(self.wait()["steps"], {"archives": "faite"})
+        self.assertEqual(setup_auto.read_json(self.s.data / setup_auto.PENDING, {})["ids"], ["docker", "images"])
+        self.assertFalse(self.s.resume())
+        self.pc["rebooted"] = True
+        with patch("atlas.sandbox.pull_image", lambda lang: {"ok": True}):
+            self.assertTrue(self.s.resume())
+            self.assertEqual(self.wait()["steps"], {"docker": "faite", "images": "faite"})
+
+    def test_kicad_sans_place(self):
+        self.pc["free"] = 5
+        self.s.install_all(["kicad"])
+        job = self.wait()
+        self.assertEqual(job["steps"], {"kicad": "ignorée"})
+        self.assertIn("Go libres", "\n".join(job["log"]))
+
+    def installer(self, **choices):
+        with patch.object(setup_auto, "detect", lambda *a: {"notes": [], "torch": "cpu"}), patch.object(setup_auto, "seed_learning", lambda d: True):
+            return setup_auto.installer(data_dir=self.s.data, log=lambda *_: None, **choices)
+
+    def test_tout_des_l_installeur(self):
+        report = self.installer(extras=list(setup_auto.EXTRAS))
+        self.assertEqual(self.pc["calls"], ["libs", "voice", "tools", "archives", "kicad", "tailscale", "wsl", "docker", "runonce"])
+        self.assertTrue(all(report["steps"][k] for k in ("voice", "tools", "archives", "kicad", "tailscale", "wsl", "docker")))
+        pending = setup_auto.read_json(self.s.data / setup_auto.PENDING, {})
+        self.assertEqual((pending["ids"], pending["reboot"]), (["docker", "images"], True))
+        self.assertTrue((self.s.data / setup_auto.REBOOT).is_file())         # atlas.iss propose alors de redémarrer
+        self.assertEqual(setup_auto.read_json(self.s.data / setup_auto.INSTALLED, {})["tailscale"]["methode"], "téléchargement direct")
+
+    def test_la_reprise_n_oublie_pas_la_vision(self):
+        with patch.object(setup_auto, "install_model", lambda **k: True):
+            setup_auto.install_model.refused = False
+            self.installer(model=True, ask=False, extras=["docker"])
+        self.assertEqual(setup_auto.read_json(self.s.data / setup_auto.PENDING, {})["ids"], ["vision", "docker", "images"])
+
+    def test_installeur_sans_virtualisation(self):
+        self.pc["virt"] = {"hypervisor": False, "firmware": False}
+        report = self.installer(extras=["docker", "outils"])
+        self.assertNotIn("wsl", self.pc["calls"])
+        self.assertFalse(report["steps"]["docker"])
+        self.assertFalse((self.s.data / setup_auto.PENDING).exists())
+
+    def test_modules_d_entrainement_absents(self):
+        state = {"version": "2", "cuda": False, "missing": ["peft"]}
+        with patch.object(setup_auto, "torch_status", lambda *a: state):
+            check = {c["id"]: c for c in self.s.diagnose()}["neural"]
+            self.assertEqual((check["status"], check["repair"]), ("attention", "neural"))
+            self.assertIn("peft", check["detail"])
+            self.assertFalse(setup_auto.neural_ready(state))
 
     def test_reprise_limitee(self):
         setup_auto.write_json(self.s.data / setup_auto.PENDING, {"ids": ["images"], "count": setup_auto.MAX_RESUMES})
@@ -226,9 +299,13 @@ class ToutInstaller(unittest.TestCase):
         self.s.learner.cfg.update(topics=["python"], enabled=True)
         self.s.evolutive.mode = "évolution"
         with patch("atlas.sandbox.prepare_status", lambda *a: {"available": True, "images": {"python": True}}):
-            self.assertEqual(self.s.plan()["todo"], [])
-            with self.assertRaises(ValueError):
-                self.s.install_all()
+            self.assertEqual(self.s.plan()["todo"], ["voice", "tools", "archives", "kicad", "tailscale"])
+            self.pc["extras"] += ["tools", "archives", "kicad", "tailscale"]
+            with patch("atlas.voice.possible", lambda: False):           # Python trop récent : expliqué, pas proposé
+                rows = {r["id"]: r for r in self.s.plan()["steps"]}
+                self.assertIn("Atlas-IA-Setup", rows["voice"]["impossible"])
+                with self.assertRaises(ValueError):
+                    self.s.install_all()
             self.s.install_all(["voice", "docker"])     # docker déjà prêt : ignoré
             job = self.wait()
         self.assertEqual(job["steps"], {"voice": "faite"})
