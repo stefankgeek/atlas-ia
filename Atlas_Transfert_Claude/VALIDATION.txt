@@ -707,3 +707,5 @@ v0.48.0-exp (mini-datacenter), 26/12/2026 :
 - NON vérifié : deux machines séparées par un vrai réseau, un vrai téléphone (Termux ou page), un iPhone, un Raspberry Pi, un NAS, une carte graphique partagée, Tailscale entre deux appareils, et le PC Windows de l'auteur.
 - « Relier un téléphone » : cause trouvée dans le code de Tailscale (« serve » attend une autorisation sans fin) et confirmée sur le PC de l'auteur, où l'activation n'avait jamais abouti. Reproduit puis corrigé
   (tests/test_plus.py, test_pas_de_code_pendant_l_activation, test_autorisation_tailscale et test_connexion_guidee). Le dessin affiché dans Chromium est relu par OpenCV : adresse complète et code. NON vérifié : la connexion et l'accord sur un vrai compte Tailscale.
+- Voix Kokoro : l'archive de GitHub remplacée par son éditeur le 26/12/2026 a été comparée à son dépôt Hugging Face (377 fichiers identiques). Les quatre fichiers utilisés par Atlas n'ont pas changé depuis la version du 08/09/2026 ;
+  seul un dictionnaire chinois, qu'Atlas ne garde pas, est différent. Atlas télécharge ces quatre fichiers à une révision figée, avec leur empreinte.
