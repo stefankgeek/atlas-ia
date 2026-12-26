@@ -1,6 +1,6 @@
 """Essai réel du mini-datacenter sur cette machine : moteur officiel, vraie IA, vrai appareil dans un programme séparé.
 
-Mesure le PC seul et réparti, coupe l'appareil au milieu d'une réponse, puis entraîne un petit réseau à plusieurs.
+Mesure le PC seul et réparti, coupe l'appareil au milieu d'une réponse, entraîne un petit réseau à plusieurs, puis installe une petite IA sur l'appareil.
 Le PC et l'appareil partagent ici le même processeur et le réseau est interne : ces vitesses ne disent rien de deux machines séparées.
 
     python outils/parc_reel.py [dossier de travail]
@@ -138,6 +138,13 @@ def main():
             raise SystemExit(parc.learning.error)
         step("reseau_commun", {k: parc.learning.report[k] for k in ("sealed", "verdict", "seconds", "compute", "work")})
         assert parc.learning.report["sealed"] > 0.9
+        parc.install_ai(ident, name)
+        until(lambda: parc.config["devices"][0].get("ia_vitesse"), 300, "petite IA de l'appareil")
+        parc.config["petites"] = True
+        s.engine.resolve = lambda n: (name, None)
+        answer = parc.write(types.SimpleNamespace(check=lambda: None), "Réponds seulement en JSON.", 'Donne la capitale de la France, sous la forme {"capitale": "..."}.', 200)
+        step("ia_de_l_appareil", {"tokens_par_s": parc.config["devices"][0]["ia_vitesse"], "texte": answer})
+        assert "Paris" in (answer or "")
     finally:
         parc.close()
         s.llama.stop()

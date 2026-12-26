@@ -688,5 +688,6 @@ v0.48.0-exp (mini-datacenter), 26/12/2026 :
 - Modèle MoE (Granite 1B, Linux x64) : PC seul 77 tokens/s, écriture anticipée 91, couches réparties 36, experts de 12 couches sur l'appareil 11,5.
 - Défaut trouvé par ces essais et corrigé : un appareil coupé puis relancé pouvait bloquer une tâche 45 secondes.
 - Vrai serveur Atlas dans Chromium : appareil relié par invitation puis par la ligne à coller, discussion avec l'IA répartie, écran vu à 1 100 px clair et 420 px sombre.
+- Petite IA installée sur l'appareil par Atlas, puis un texte de fond écrit par elle (Linux x64, même machine, 39 tokens/s).
 - Client seul sous Python 3.7.
-- NON vérifié : deux machines séparées par un vrai réseau, un vrai téléphone (Termux ou page), un iPhone, un Raspberry Pi, un NAS, macOS, une carte graphique partagée, l'IA d'un appareil installée puis utilisée, Tailscale entre deux appareils, et le PC Windows de l'auteur.
+- NON vérifié : deux machines séparées par un vrai réseau, un vrai téléphone (Termux ou page), un iPhone, un Raspberry Pi, un NAS, macOS, une carte graphique partagée, Tailscale entre deux appareils, et le PC Windows de l'auteur.
