@@ -703,6 +703,13 @@ v0.47.1-exp (téléchargement de KiCad), 26/12/2026 :
 - KiCad téléchargé et installé par Atlas sur un Windows neuf de GitHub avec Python 3.12.10, puis les 8 circuits modèles fabriqués et simulés sans erreur.
 - Voix Kokoro : l'archive de l'éditeur a changé le 26/12/2026 (seul lexicon-zh.txt, non utilisé, diffère). Les quatre fichiers utilisés viennent d'une version figée, empreintes comparées aux anciennes.
 
+v0.47.2-exp (cartes dangereuses refusées), 26/12/2026 :
+- Défaut trouvé dans un circuit réel du PC de l'auteur : 220 V sur l'entrée d'un L7805, trois condensateurs reliés d'un seul côté, 5 A demandés à un régulateur de 1,5 A, et des fichiers Gerber donnés.
+  Le même circuit est maintenant refusé, avec 8 problèmes expliqués. L'autre circuit de l'auteur (Arduino Nano) et les 8 circuits modèles restent acceptés.
+- tests/test_pcb.py : ce circuit, le même sans « 220 V » dans le nom du fil, une puce au-dessus de sa limite, la tension suivie à travers une diode, les contacts de relais, une carte ancienne contrôlée de nouveau.
+- Limites lues dans les fiches : L78 (35 V), AMS1117 (15 V, 0,8 A), NE555 (16 V conseillés), LM393 (36 V), LM358 (32 V), L293D (36 V). Les autres valeurs n'ont pas été relues dans la fiche ce jour-là.
+- NON vérifié : ce contrôle ne prouve pas qu'un circuit est sûr. Il ne connaît ni les distances d'isolement, ni l'échauffement, ni ce qui est branché dehors.
+
 v0.48.0-exp (mini-datacenter), 26/12/2026 :
 - tests/test_parc.py : liaison TLS et empreinte, invitation à usage unique, jeton par appareil, adresses publiques refusées, limites, file de tâches (appareil perdu, coupé puis relancé), placement des couches et des experts,
   choix selon le mode, reprise d'une réponse, même entraînement en JavaScript, numpy et Python pur, apprentissage fédéré, intégration à DNGE sans régression.

@@ -32,6 +32,15 @@ Une bibliothèque de plus, installée toute seule par la mise à jour : numpy (l
 
 Code : `atlas/parc/`, `atlas/static/parc.js` et `atlas/static/telephone-calcul.js`. Mode d'emploi : chapitre « Mini-datacenter » du manuel.
 
+## Nouveau v0.47.2 : l'Atelier PCB refuse les cartes dangereuses
+
+- **Le défaut** : une carte décrite par l'IA envoyait le 220 V de la prise sur un régulateur prévu pour 35 V, et Atlas donnait quand même ses fichiers Gerber.
+- **Bloqué maintenant, sans dépendre de l'IA** : le courant d'une prise, un fil à plus de 60 V, une puce qui reçoit plus de volts que sa fiche ne permet, un régulateur trop chargé, un composant relié d'un seul côté.
+- **Les cartes déjà faites sont contrôlées de nouveau** : une carte dangereuse passe en « À corriger » et ses fichiers ne sont plus donnés.
+- **L'IA reçoit la consigne** de prévoir un bloc d'alimentation du commerce, même si la demande parle du 230 V.
+
+Les contacts d'un relais peuvent encore aller vers un bornier 230 V, avec l'accord écrit. Code : `atlas/pcb/limites.py`. Mode d'emploi : fiche « Circuits en 230 V ou avec une batterie au lithium » du manuel.
+
 ## Nouveau v0.47.1 : KiCad se télécharge de nouveau
 
 - **Le téléchargement de KiCad échouait** au premier contact avec github.com (« certificate verify failed »), environ une fois sur deux selon le lancement d'Atlas.

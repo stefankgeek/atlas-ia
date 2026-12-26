@@ -1003,7 +1003,7 @@ const INFOS={
   pcb:"Un circuit imprimé (PCB) est la plaque qui porte et relie les composants. Ton IA locale écrit la liste des composants et des fils, tu la relis, puis KiCad dessine, trace les pistes et contrôle. Ces contrôles trouvent les erreurs de dessin, pas une idée fausse : fais un essai sur plaque d'essai avant de commander beaucoup de cartes. Tout se passe sur ton PC.",
   pcbkicad:"KiCad est un logiciel libre et gratuit, utilisé par des professionnels. Atlas le télécharge depuis son adresse officielle, vérifie la signature de son éditeur, puis Windows te demande l'autorisation. Le traceur de pistes s'appelle Freerouting. Tu peux désinstaller KiCad depuis l'écran de désinstallation d'Atlas.",
   pcbnouveau:"Dis à quoi sert le circuit, comment il est alimenté et ce qui s'y branche. Reste simple : une petite IA réussit mieux un circuit de dix composants que de cinquante. Une image donne seulement un brouillon : une IA lit mal un schéma chargé, donc compare tout. Les circuits modèles sont les plus sûrs.",
-  pcbcircuit:"R1.2 veut dire : la broche 2 de R1. Tous les points écrits sur la même ligne sont reliés ensemble. GND est la masse, le retour du courant. Atlas signale une broche inconnue, un court-circuit, une LED sans résistance ou une alimentation oubliée. « Enregistrer » refait ces vérifications.",
+  pcbcircuit:"R1.2 veut dire : la broche 2 de R1. Tous les points écrits sur la même ligne sont reliés ensemble. GND est la masse, le retour du courant. Atlas signale une broche inconnue, un court-circuit, une LED sans résistance, une alimentation oubliée, trop de volts pour une puce ou le courant d'une prise. « Enregistrer » refait ces vérifications.",
   pcbsimulation:"Atlas applique la tension d'alimentation et calcule la suite, comme un oscilloscope. Les microcontrôleurs, les capteurs et ce que tu branches sur les connecteurs ne sont pas simulés. Les composants sont des modèles simplifiés : un bon résultat est encourageant, ce n'est pas une garantie.",
   pcbcarte:"KiCad contrôle deux fois : le schéma, puis la carte. Tant qu'il trouve une erreur, Atlas ne donne pas de fichier Gerber. Le ZIP Gerber est ce que demande un fabricant de cartes. Vérifie son aperçu avant de payer. Atlas ne commande rien et n'envoie rien.",
   neurolab:"Un atelier séparé du reste d'Atlas pour modifier l'intérieur d'une IA. Ton IA de départ n'est jamais modifiée : chaque essai écrit un nouveau fichier. L'ancienne et la nouvelle répondent aux mêmes 48 questions, et Atlas corrige sans demander l'avis d'une IA. Tout reste sur ton PC.",
@@ -3976,6 +3976,7 @@ const pcb=(()=>{
     }
     if(r.pistes.length)box.append(el("p","hint","Largeur des pistes d'alimentation : "+r.pistes.map(p=>p.nom+" "+p.largeur.toLocaleString("fr-FR")+" mm pour "+amps(p.courant)).join(", ")+"."));
     if(r.perime)return;
+    if(open.problemes.length){box.append(notes(["Atlas ne donne pas les fichiers de cette carte : corrige d'abord ce qui est écrit en rouge en haut de la page. Si tu as déjà téléchargé ses fichiers Gerber, ne la commande pas."],"bad"));return}
     if(!r.erreurs&&open.dangers.length&&!open.accord)box.append(notes(["Les fichiers Gerber t'attendent : lis d'abord l'avertissement en haut de la page."],"bad"));
     const list=el("div","notes-list");
     for(const f of r.fichiers){

@@ -5,11 +5,12 @@ L'IA ne touche à aucun fichier de KiCad. Ses erreurs lui sont renvoyées, trois
 import json
 import re
 
-from .circuit import CircuitError, check, number
+from .circuit import CircuitError, check, dangers, number
 from .modeles import MODELES, closest
 from .pieces import PIECES
 
 TRIES = 3
+NO_MAINS = "Atlas ne relie jamais une carte à la prise de courant : ce circuit attend un bloc d'alimentation du commerce, en basse tension."
 FORMAT = """Réponds SEULEMENT avec un objet JSON :
 {"nom":"...","description":"...","composants":[{"ref":"R1","type":"resistance","valeur":"330"}],"liaisons":{"GND":["U1.GND","D1.K"]},"courants":{"5V":0.5},"tensions":{"5V":5}}
 Règles :
@@ -18,6 +19,8 @@ Règles :
 - "liaisons" : chaque nom de fil donne la liste de TOUTES les broches qu'il relie, écrites REPERE.BROCHE avec les noms de broches donnés.
 - La masse s'appelle GND. Une alimentation porte sa tension : 5V, 3V3, 12V.
 - Une broche n'est que dans une seule liaison. Une liaison relie au moins deux broches.
+- Le circuit est alimenté en continu, 24 V au plus, par un bloc du commerce. Jamais de 230 V, jamais de prise de courant : même si la demande en parle, prévois une entrée 5, 9 ou 12 V.
+- Chaque composant a toutes ses broches utiles reliées.
 - Ajoute un connecteur pour l'alimentation, une résistance en série avec chaque LED, un condensateur de 100n par puce, une diode sur chaque bobine de relais ou moteur.
 - "courants" (en ampères) et "tensions" (en volts) : seulement pour les liaisons d'alimentation et les signaux d'entrée."""
 
@@ -110,7 +113,7 @@ def from_text(ask, text, say):
     system = "Tu es un électronicien prudent. Tu décris un circuit simple et complet.\n" + FORMAT + "\nComposants possibles et leurs broches :\n" + "\n".join(map(pins_of, kinds)) \
              + "\nExemple d'un circuit correct :\n" + example(kinds, text)
     raw, left = _loop(ask, system, "Circuit demandé : " + text, say)
-    return raw, left, lack, ""
+    return raw, left, lack, NO_MAINS if "secteur" in dangers(text) else ""
 
 
 def change(ask, raw, text, say):
