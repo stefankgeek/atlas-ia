@@ -169,6 +169,7 @@ Tu écris en bas de l'écran. Entrée envoie, Maj+Entrée va à la ligne, Échap
 | [Belles voix](docs/MANUEL.md#belles-voix) | « Lire » lit une réponse avec les voix de Windows, ou une voix plus naturelle à installer : Kokoro (0,4 Go, sur le processeur) ou Qwen3-TTS (2,3 Go, sur la carte graphique). |
 | [Changer de voix](docs/MANUEL.md#changer-voix) | Une seule famille installée à la fois : la nouvelle remplace l'ancienne, supprimée seulement quand la nouvelle est essayée. |
 | [Ma voix](docs/MANUEL.md#ma-voix) | Qwen3-TTS peut lire avec un timbre proche du tien. L'enregistrement reste sur ton PC et s'efface d'un bouton. |
+| [Code à droite](docs/MANUEL.md#code-a-droite) | « Ouvrir à droite » affiche un bloc de code en grand à côté de la discussion : lignes numérotées, couleurs, versions, « Exécuter », copie et téléchargement. |
 | [Aperçu](docs/MANUEL.md#apercu-artefact) | Affiche à droite une page web, un dessin SVG ou un schéma Mermaid, dans un cadre isolé. |
 | [Mes fichiers](docs/MANUEL.md#mes-fichiers) | Les documents créés par Atlas (PDF, `.docx`, `.xlsx`, `.pptx`, archives, code) vont dans `Documents\Atlas`. L'ancienne version est gardée. Un ou plusieurs se téléchargent ensemble, compressés ou non. |
 | [Recherche](docs/MANUEL.md#retrouver-conversation) | Fouille les titres et les messages de toutes les conversations. |

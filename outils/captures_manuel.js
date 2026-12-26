@@ -10,7 +10,13 @@ dialog[open]{position:absolute!important;margin:20px auto!important;max-height:n
   const browser=await chromium.launch({args:["--lang=fr-FR"],env:{...process.env,LANGUAGE:"fr"}});let failed=0;
   // Écrans qui n'existent qu'avec un projet ouvert ou un aperçu affiché.
   const PREPARE={"projet-fichiers":()=>openProject(state.projects?.[0]?.id||1),"projet-memoire":()=>openProject(state.projects?.[0]?.id||1),
-    "apercu-artefact":()=>openArtifact({kind:"html",title:"Ma page",content:"<h1>Bonjour</h1><p>Ma première page créée avec Atlas.</p>"})};
+    "apercu-artefact":async()=>{await new Promise(r=>setTimeout(r,1500));openArtifact({kind:"html",title:"Ma page",content:"<h1>Bonjour</h1><p>Ma première page créée avec Atlas.</p>"})}};
+  // Un programme et sa correction, ouverts dans le panneau de droite.
+  PREPARE["code-a-droite"]=async()=>{await new Promise(r=>setTimeout(r,1500));
+    const code=(tri)=>"```python\n# ranger_photos.py\nfrom datetime import datetime\nfrom pathlib import Path\n\nDOSSIER = Path(\"Photos\")\nTYPES = {\".jpg\", \".jpeg\", \".png\"}\n\n\ndef ranger(dossier):\n    \"\"\"Range chaque photo dans un dossier par "+tri[0]+".\"\"\"\n    total = 0\n    for photo in list(dossier.iterdir()):\n        if photo.suffix.lower() not in TYPES:\n            continue\n        date = datetime.fromtimestamp(photo.stat().st_mtime)\n        cible = dossier / date.strftime(\""+tri[1]+"\")\n        cible.mkdir(exist_ok=True)\n        photo.rename(cible / photo.name)\n        total += 1\n    return total\n\n\nprint(ranger(DOSSIER), \"photos rangées\")\n```";
+    state.chat=1;state.messages=[{id:1,role:"user",content:"Écris un programme Python qui range mes photos par date.",metadata:{}},{id:2,role:"assistant",content:code(["année","%Y"]),metadata:{model:"qwen3:8b"}},
+      {id:3,role:"user",content:"Plutôt par mois.",metadata:{}},{id:4,role:"assistant",content:"Voici la nouvelle version.\n\n"+code(["mois","%Y-%m"]),metadata:{model:"qwen3:8b"}}];renderMessages();
+    const all=document.querySelectorAll(".open-side");all[all.length-1].click()};
   PREPARE["suivre-travail"]=()=>agentPanel.show("a".repeat(12));
   for(const id of ["pcb-corriger","pcb-simulation","pcb-gerber"])PREPARE[id]=async()=>{await pcb.launch();await pcb.enter((await api("/api/pcb")).projets[0].id)};
   // Fichiers d'exemple, joints comme si on les avait glissés.

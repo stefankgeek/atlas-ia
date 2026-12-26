@@ -51,7 +51,7 @@ def interface_et_memoire(folder, tmp):
         if not ok:
             raise RuntimeError(message)
 
-    for path in ("/", "/app.js", "/style.css", "/api/status", "/api/chats"):
+    for path in ("/", "/app.js", "/code.js", "/style.css", "/api/status", "/api/chats"):
         status, data = call(path)
         attendu(status == 200 and data, f"{path} répond {status}")
     attendu(call("/api/chats", token=False)[0] == 403, "l'accès sans jeton n'est plus refusé")

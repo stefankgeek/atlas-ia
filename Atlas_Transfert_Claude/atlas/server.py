@@ -365,15 +365,15 @@ class Handler(BaseHTTPRequestHandler):
         if not self.authorized():
             return
         path = urlsplit(self.path).path
-        if path in ("/","/app.js","/agent.js","/telecharger.js","/style.css"):
-            name = {"/":"index.html","/app.js":"app.js","/agent.js":"agent.js","/telecharger.js":"telecharger.js","/style.css":"style.css"}[path]
+        if path in ("/","/app.js","/code.js","/agent.js","/telecharger.js","/style.css"):
+            name = {"/":"index.html","/app.js":"app.js","/code.js":"code.js","/agent.js":"agent.js","/telecharger.js":"telecharger.js","/style.css":"style.css"}[path]
             data = (STATIC/name).read_bytes()
             if path == "/":
                 from . import interface
                 data = interface.paint(data.replace(b"__ATLAS_TOKEN__",self.state.token.encode("ascii")),interface.load(self.state.path))
                 if os.getenv("ATLAS_MOBILE")=="1":
                     data=data.replace(b'value="auto" selected>Automatique</option><option value="on">Forc',b'value="auto">Automatique</option><option value="on">Forc').replace(b'value="off">D',b'value="off" selected>D')
-            self.send_data(200,data, {"index.html":"text/html","app.js":"application/javascript","agent.js":"application/javascript","telecharger.js":"application/javascript","style.css":"text/css"}[name]+"; charset=utf-8")
+            self.send_data(200,data, {"index.html":"text/html","app.js":"application/javascript","code.js":"application/javascript","agent.js":"application/javascript","telecharger.js":"application/javascript","style.css":"text/css"}[name]+"; charset=utf-8")
             return
         if path == "/favicon.svg":
             self.send_data(200,(STATIC/"favicon.svg").read_bytes(),"image/svg+xml")

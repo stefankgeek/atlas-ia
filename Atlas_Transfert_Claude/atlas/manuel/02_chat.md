@@ -306,14 +306,25 @@ Comment: Ouvre la conversation. | Appuie sur « Exporter » ou « Supprimer », 
 Exemple: Le fichier s'appelle conversation-atlas.md. Il s'ouvre avec le Bloc-notes.
 Conseil: Une conversation supprimée ne peut pas être récupérée.
 
-## apercu-artefact | Le panneau d'aperçu
+## code-a-droite | Ouvrir le code à droite
 montre: #artifact-panel
 reglages: artifact-version
+questions: ouvrir le code à droite ; voir le code en grand ; agrandir un bloc de code ; numéros de ligne ; retrouver une ancienne version du code ; télécharger le code
+mots: code bloc programme droite panneau côté agrandir lignes couleurs version copier exécuter
+voir: apercu-artefact docker studio-projet
+Chaque bloc de code de la discussion peut s'ouvrir en grand à droite, avec ses numéros de ligne et ses couleurs.
+Pourquoi: Tu lis un long programme sans perdre la discussion, et tu compares facilement ses versions.
+Comment: Appuie sur « Ouvrir à droite », au-dessus du code. | Un programme de plus de 30 lignes est raccourci dans la discussion : « Voir les lignes à droite » l'ouvre en entier, « Tout afficher ici » le déplie sur place. | Le menu du panneau passe d'un bloc à l'autre et d'une version à l'autre. | En haut, tu peux aussi exécuter le code, l'envoyer au Studio, couper les longues lignes, le copier, le télécharger ou agrandir le panneau. | La croix ou la touche Échap ferme le panneau.
+Exemple: « Écris un programme Python qui range mes photos par date », puis « Ouvrir à droite ». Demande ensuite un changement : la nouvelle version s'affiche dans le panneau.
+Conseil: « Exécuter » a besoin de Docker. Le programme tourne alors sans Internet et sans accès à tes fichiers.
+
+## apercu-artefact | Le panneau d'aperçu
+montre: #artifact-panel
 questions: voir un aperçu ; afficher une page html ; artefact ; tester un mini jeu
 mots: aperçu html svg schéma mermaid page version
-voir: studio-projet mes-fichiers
+voir: code-a-droite studio-projet mes-fichiers
 Quand Atlas écrit une page web, un dessin ou un schéma, le résultat s'affiche à droite du chat.
-Comment: Demande par exemple un mini-jeu en HTML. | Appuie sur « Aperçu » au-dessus du code. | Le menu du panneau permet de revenir à une version précédente.
+Comment: Demande par exemple un mini-jeu en HTML. | Appuie sur « Aperçu » au-dessus du code. | « Aperçu » et « Code », en haut du panneau, montrent le résultat ou le texte du programme. | Le menu du panneau permet de revenir à une version précédente.
 Exemple: « Fais un jeu de memory en HTML » : tu peux y jouer dans le panneau.
 Conseil: L'aperçu est isolé : il ne peut lire ni tes fichiers ni Atlas.
 
