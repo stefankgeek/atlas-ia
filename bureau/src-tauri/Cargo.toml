@@ -1,6 +1,6 @@
 [package]
 name = "atlas-ia"
-version = "0.47.1"
+version = "0.47.2"
 description = "Fenêtre de bureau d'Atlas IA Local"
 edition = "2021"
 
