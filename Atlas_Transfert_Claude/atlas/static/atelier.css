@@ -1,0 +1,46 @@
+/* Atelier des pages web (v0.45.0) : barre, tiroirs, trois versions et contrôle, au-dessus de l'aperçu. */
+.atelier{container-type:inline-size;border-bottom:1px solid var(--line);background:var(--paper);flex:none;max-height:62%;overflow:auto}
+.atelier-bar{display:flex;flex-wrap:wrap;gap:2px;align-items:center;padding:7px 10px;position:sticky;top:0;background:var(--paper);z-index:2}
+.atelier-bar button:not(.info){display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:5px 7px;border-radius:8px;font-size:13px;color:var(--ink)}
+.atelier-bar .ico{width:16px;height:16px}
+@container(max-width:620px){.atelier-bar button:not(.mini,#atelier-controle) .ico{display:none}}
+.atelier-bar button:not(.info):hover{background:var(--bg)}
+.atelier-bar button[aria-expanded=true],.atelier-bar button[aria-pressed=true]{background:light-dark(#d7efe9,#1e4d47)}
+.atelier button:disabled{opacity:.45;cursor:default}
+.atelier-bar .bien .ico{color:light-dark(#0b7a4b,#6fdca6)}.atelier-bar .points .ico{color:light-dark(#b35300,#ffb35c)}
+.atelier-tiroir{padding:4px 14px 14px;font-size:13px}
+.atelier-tiroir h4{margin:16px 0 8px;font-size:13.5px}
+.atelier-tiroir .info-text{margin:0 0 10px}
+.atelier-styles{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px;margin:6px 0 14px}
+.atelier-styles button{display:grid;text-align:left;gap:1px;padding:0 0 7px;border:1px solid var(--line);border-radius:9px;overflow:hidden;color:var(--ink);background:var(--paper);align-content:start}
+.atelier-styles button:hover{border-color:var(--sub)}
+.atelier-styles button[aria-pressed=true]{outline:3px solid light-dark(#0b7a6b,#6fd3c3);outline-offset:-1px}
+.atelier-styles strong{padding:6px 9px 0}
+.atelier-teintes{display:flex;height:26px}.atelier-teintes i{flex:1}.atelier-teintes i:first-child{flex:2}
+.atelier-champs{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:8px 0}
+.atelier-champs label{display:grid;gap:4px;font-size:12.5px;color:var(--sub);flex:0 1 170px;min-width:0}
+.atelier-champs .atelier-large{flex:1 1 220px}
+.atelier-champs select,.atelier-champs input:not([type=color]):not([type=checkbox]):not([type=file]){width:100%;box-sizing:border-box;min-height:36px;margin:0;padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:light-dark(#f8fafb,#1b282f);color:var(--ink);font-size:13px}
+.atelier-champs input[type=color]{width:64px;height:36px;padding:2px;border:1px solid var(--line);border-radius:8px;background:none}
+.atelier-champs label:has([type=color]){flex:0 0 auto}
+.atelier-fichier .file-button{padding:8px 12px;border-radius:8px;min-height:36px;box-sizing:border-box}.atelier-fichier:focus-within .file-button{outline:3px solid light-dark(#0b7a6b,#6fd3c3)}.atelier-champs .file-button input{display:block;position:absolute;width:1px;height:1px;opacity:0}.atelier-champs .atelier-fichier{flex:0 0 auto}
+.atelier-champs .atelier-case{display:flex;align-items:center;gap:7px;color:var(--ink);min-height:36px;flex:0 1 auto}
+.atelier-champs button,.atelier-blocs button,.atelier-pages button,.atelier-probleme button{min-height:36px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;font-size:13px;color:var(--ink);background:var(--paper)}
+.atelier-champs button:hover:not(:disabled),.atelier-blocs button:hover,.atelier-pages button:hover,.atelier-probleme button:hover{background:var(--bg)}
+.atelier-champs button.primary{background:light-dark(#0b6157,#8fe3d4);color:light-dark(#fff,#0c2a27);border-color:transparent}
+.atelier-tirees{display:flex;gap:6px}.atelier-tirees button{width:36px;padding:0}
+.atelier-blocs{display:flex;flex-wrap:wrap;gap:6px}
+.atelier-pages>div,.atelier-probleme{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)}
+.atelier-probleme small{display:block;color:var(--sub);font-size:12.5px}
+#atelier-problemes{max-height:230px;overflow:auto;margin-top:6px}
+.atelier-erreur{margin:0;padding:9px 14px;font-size:13px;background:light-dark(#fde8e4,#4a1f18);color:light-dark(#7c1d0c,#ffd2c8)}
+.atelier-trois{flex:none;border-bottom:1px solid var(--line);padding:12px 14px;background:var(--bg);font-size:13px}
+.atelier-trois p{margin:0 0 10px}
+.atelier-trois-liste{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.atelier-carte{display:grid;gap:7px;color:var(--ink);text-align:center;padding:0;background:none}
+.atelier-vue{display:block;position:relative;aspect-ratio:4/5;overflow:hidden;border-radius:9px;border:1px solid var(--line);background:#fff;container-type:inline-size}
+.atelier-vue iframe{position:absolute;top:0;left:0;width:1000px;height:1250px;border:0;transform-origin:0 0;transform:scale(calc(100cqw / 1000px));pointer-events:none}
+.atelier-carte:hover .atelier-vue,.atelier-carte:focus-visible .atelier-vue{outline:3px solid light-dark(#0b7a6b,#6fd3c3)}
+.artifact-body.telephone{background:light-dark(#dfe6e7,#0f171a);padding:12px}
+.artifact-body.telephone iframe{width:390px;max-width:100%;align-self:center;border-radius:20px}
+.atelier-sonde{position:fixed;left:-5000px;top:0;height:900px;border:0;visibility:hidden}

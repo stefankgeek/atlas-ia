@@ -37,7 +37,7 @@ IDS = tuple(c[0] for c in CATEGORIES)
 LABELS = {c[0]: c[1] for c in CATEGORIES}
 
 TABLES = {
-    "discussions": ("chats", "messages"),
+    "discussions": ("chats", "messages", "retouches"),
     "souvenirs": ("notes", "pieces", "learned", "lessons", "personal_facts", "personal_settings", "direction"),
     "projets": ("projects", "project_files", "project_pieces"),
     "apprentissage": ("experience", "teacher_items", "exam_questions", "exam_runs", "explorer_trips", "explorer_visits",
@@ -48,11 +48,11 @@ TABLES = {
 INTERNAL = {"local_index_meta", "sqlite_sequence", "sqlite_stat1"}       # et l'index pieces_fts*, recalculé tout seul
 
 # Liens entre tables : colonne -> table visée. Les numéros sont décalés ensemble pendant une reprise.
-LINKS = {"messages": {"chat": "chats"}, "chats": {"project": "projects"}, "pieces": {"note": "notes"}, "learned": {"note": "notes"},
+LINKS = {"messages": {"chat": "chats"}, "retouches": {"chat": "chats"}, "chats": {"project": "projects"}, "pieces": {"note": "notes"}, "learned": {"note": "notes"},
          "lessons": {"note": "notes"}, "experience": {"note": "notes"}, "project_files": {"project": "projects"},
          "project_pieces": {"file": "project_files", "project": "projects"},
          "site_pages": {"site": "sites", "note": "notes"}, "site_images": {"site": "sites"}, "site_sheets": {"site": "sites", "note": "notes"}}
-NUMBERED = {"chats", "messages", "notes", "pieces", "personal_facts", "direction", "projects", "project_files", "project_pieces",
+NUMBERED = {"chats", "messages", "retouches", "notes", "pieces", "personal_facts", "direction", "projects", "project_files", "project_pieces",
             "teacher_items", "exam_questions", "exam_runs", "explorer_trips", "sites", "site_sheets", "lab_targets", "lab_reports", "online_calls"}
 
 # Premier niveau du dossier de données -> type. Le reste : réglages, sauf ce qui est technique.

@@ -17,10 +17,12 @@ Client JSON (Google) | Petit fichier qui identifie ta propre application chez Go
 Connecteur (MCP) | Petit programme qui donne un outil à l'IA, comme lire un fichier. | connecteurs-ajouter
 Console (fenêtre noire) | Fenêtre qui n'affiche que du texte. Celle d'Atlas montre son activité en direct. | fenetre-noire
 Contexte | Quantité de texte que le modèle garde sous les yeux pendant une réponse. | contexte
+Contraste | Écart de clarté entre un texte et son fond. Trop faible, le texte se lit mal. | page-controle
 Couche | Étage d'un modèle. Un gros modèle en a plusieurs dizaines, que l'on peut répartir entre des PC. | modele-reparti
 Couche | Étage de calcul d'un modèle. Le texte les traverse l'une après l'autre. | retirer-couches
 CPU (processeur) | Le cerveau général du PC. Il peut faire tourner une IA, plus lentement qu'une carte graphique. | carte-graphique
 CUDA | Outil de NVIDIA pour faire calculer ses cartes graphiques. | carte-graphique
+CSS | Langage qui décrit l'apparence d'une page web : couleurs, polices, disposition. Atlas l'ajoute pour toi. | page-web
 Dense | Modèle qui utilise tous ses paramètres à chaque mot. Le contraire de MoE. | modele-atlas
 DNGE | Partie d'Atlas qui fait grandir de petits réseaux neuronaux. | dnge-anre
 Docker | Programme qui crée des bacs à sable pour tester du code. | docker

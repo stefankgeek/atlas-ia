@@ -31,6 +31,7 @@ function b64ToBlob(b64){const bin=atob(b64);const bytes=new Uint8Array(bin.lengt
 // downloadBlob(nom, blob, options) est dans telecharger.js : format, dossier, puis enregistrement par Atlas.
 async function createFile(name,content,save){
   // Un format impossible à fabriquer (.doc, .rar sans WinRAR…) : Atlas propose le plus proche, au lieu d'un faux fichier.
+  if(/\.html?$/i.test(name))content=await atelier.kept(content);      // page retouchée dans l'atelier
   const send=n=>api("/api/files/create",{name:n,content,save:!!save,project:currentProject()});
   try{return await send(name)}catch(e){if(!e.nearest||!confirm(e.message+"\n\nCréer « "+e.nearest+" » à la place ?"))throw e.nearest?null:e;return send(e.nearest)}
 }
@@ -351,7 +352,7 @@ function renderMessage(msg){
     const made=[...body.querySelectorAll(".file-block")].map(n=>n.file).filter(Boolean);
     if(made.length>1){
       const zip=iconButton("download","Tout télécharger",()=>working(zip,"Préparation…",async()=>{
-        const r=await api("/api/files/archive",{name:exportName(msg)+".zip",files:made,project:currentProject()});downloadBlob(r.name,b64ToBlob(r.data),{bundle:true});
+        const files=await Promise.all(made.map(async f=>/\.html?$/i.test(f.name)?{...f,content:await atelier.kept(f.content)}:f));const r=await api("/api/files/archive",{name:exportName(msg)+".zip",files,project:currentProject()});downloadBlob(r.name,b64ToBlob(r.data),{bundle:true});
         if(r.refused.length)showNotice("Fichiers impossibles à créer : "+r.refused.join(" | "))}));
       zip.title="Les "+made.length+" fichiers de cette réponse, dans un dossier ou une seule archive";actions.append(zip);
     }
@@ -508,7 +509,7 @@ async function sendMessage(message,joined,more={}){
       const data=await api("/api/chat",{chat:id,message,files,online_files:online&&files.length>0,level:uncensored.level,model:$("model").value,persona:$("persona").value,agent:$("chat-agent").value,skills_mode:$("use-skills").checked?"auto":"off",web_mode:$("web-mode").value,use_memory:$("use-memory").checked,think:$("use-think").checked,connectors:$("use-connectors").checked,experts:$("use-experts").checked,team:$("use-team").checked,num_ctx:Number($("num-ctx").value),num_predict:Number($("num-predict").value),...more});
       state.messages.push({role:"assistant",content:data.answer,metadata:data.metadata});sent=true;
       try{if(state.chat===id)state.messages=await api("/api/messages?id="+id)}catch{}   // identifiants pour Modifier / Régénérer
-      {const last=state.messages[state.messages.length-1];const a=last&&last.role==="assistant"?latestArtifactOf(last):null;if(a)setTimeout(()=>openArtifact(a),0)
+      {const last=state.messages[state.messages.length-1];const a=last&&last.role==="assistant"?latestArtifactOf(last):null;if(a)setTimeout(()=>{atelier.fresh=a.content;openArtifact(a)},0)
        if(voice.auto&&last?.role==="assistant")setTimeout(()=>{const btns=[...document.querySelectorAll(".message.assistant .response-actions")];const b=btns[btns.length-1]?.querySelector(".speak-btn");speak(last.content,b)},300);voice.auto=false}
       await loadChats();loadPersonal().catch(()=>{});
     }catch(error){state.messages=original;$("prompt").value=message;popError(error)}
@@ -990,6 +991,10 @@ const INFOS={
   partage:"La page contient les questions et les réponses, sans tes fichiers joints ni la réflexion de l'IA. Atlas cache ce qu'il reconnaît, mais il peut en oublier : relis l'aperçu avant d'envoyer.",
   connecteurdistant:"Un connecteur en ligne tourne chez son éditeur, pas sur ton PC. Colle son adresse, puis « Se connecter » : la page du service s'ouvre dans ton navigateur. Ce qu'Atlas envoie à ses outils part chez cet éditeur.",
   packs:"Un pack ajoute plusieurs choses d'un coup. Les plugins de Claude Code ont la même forme. Rien ne se lance à l'installation : les skills et les connecteurs arrivent éteints, sans leurs scripts, et tu actives ce que tu veux. Ton propre pack ne contient jamais tes clés.",
+  atelierpage:"L'IA a écrit le contenu, Atlas fournit le design. « Design » change le style, « Retoucher » modifie un élément que tu cliques, « Ajouter » pose un bloc ou une page. Le bouclier dit si tout est lisible. Tes changements restent sur ce PC et s'annulent avec les flèches.",
+  couleurspage:"Choisis une couleur, ou une image : Atlas y cherche les couleurs principales, sans l'envoyer nulle part. Il accorde les autres couleurs et fonce ou éclaircit la tienne si un texte devenait illisible.",
+  ambiancesite:"Atlas lit cette page sur Internet et en reprend les couleurs, le genre de police et la forme des boutons. Il ne copie ni textes, ni images, ni logo. Le résultat est approchant.",
+  sitepages:"Chaque page garde le même style, et le menu se met à jour tout seul. « Télécharger le site » donne un dossier prêt à copier chez un hébergeur. Atlas ne met rien en ligne lui-même.",
   explorerjournal:"Chaque exploration y est notée : recherches, pages ouvertes ou refusées, et ce qu'Atlas en a retenu. Une page peut se tromper ou contenir un piège : vérifie les informations importantes. Effacer le journal ne supprime pas les notes, qui restent dans « Mémoire locale ».",
 };
 function toggleInfo(b,text,host){
@@ -3264,6 +3269,7 @@ loadProjects().catch(()=>{});
         text("Pour la suite, quatre habitudes suffisent :"),
         list(["Parle-lui dans le chat, comme à une personne. Glisse-lui un document, ou demande-lui d'en créer un : PDF, Word, Excel ou archive ZIP. Une miniature montre chaque fichier.","Confie-lui un travail : un but, un dossier, et il agit étape par étape. Dis-lui ensuite si le résultat est bon, c'est ainsi qu'il apprend.","Lance une séance du Professeur de temps en temps, ou coche les séances régulières dans ses réglages.","Repasse un examen après un entraînement pour voir ses progrès."]),
         text("Atlas t'a écrit un programme ? « Ouvrir à droite », sur le bloc de code, l'affiche en grand à côté de la discussion."),
+        text("Besoin d'une page web ? Écris « Crée une page web pour… » : Atlas la montre dans trois styles, puis tu changes les textes et les photos en cliquant dessus."),
         text("Tu préfères écouter ? « Lire », sous une réponse, la lit à voix haute. « Belles voix » installe une voix plus naturelle."),
         text("Tu connais un bon forum ou un cours en ligne ? « Apprendre un site » : colle le lien, et Atlas lit tout ce site, sans en sortir, pour en tirer des fiches."),
         text("Tu aimes l'électronique ? L'« Atelier PCB » transforme une phrase en schéma, en simulation et en carte prête à commander."),

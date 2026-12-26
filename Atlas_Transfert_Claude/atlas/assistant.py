@@ -264,6 +264,10 @@ def reply(engine, memory, chat, user, model, web_mode="off", persona="general", 
     if num_ctx > 2048 and (not images or vision.wants_file(user)):
         from .files import FILE_GUIDE
         system += "\n\n" + FILE_GUIDE
+        from . import page
+        last = next((h["content"] for h in reversed(history) if h["role"] == "assistant"), "")
+        if page.wants_page(user) or "data-atlas" in last:       # « ajoute des tarifs » juste après la page
+            system += "\n\n" + page.BRIEF                       # v0.45.0 : l'IA écrit le contenu, Atlas le design
     if images:
         system += "\n\n" + vision.RULE
     # Plafonds distincts pour conserver de la place à la question et à la réponse.
@@ -286,8 +290,11 @@ def reply(engine, memory, chat, user, model, web_mode="off", persona="general", 
         if persona=="code":system+=" Écris du code explicite et ne prétends pas l’avoir testé."
         if len(user)>max(300,(num_ctx-num_predict)*2):raise ValueError("Message trop long pour le petit modèle. Raccourcis-le ou sélectionne un modèle avec davantage de contexte.")
     messages = [{"role":"system", "content":system}]
-    for item in history[-(1 if num_ctx<=2048 else 6):]:
-        messages.append({"role":item["role"], "content":item["content"][:(200 if num_ctx<=2048 else 4000 if online else 900)]})
+    recent = history[-(1 if num_ctx<=2048 else 6):]
+    whole = next((h for h in reversed(recent) if "data-atlas" in h["content"] and h["role"] == "assistant"), None) if num_ctx >= 8192 else None
+    for item in recent:
+        # La dernière page web reste entière : une suite (« ajoute des tarifs ») part d'elle.
+        messages.append({"role":item["role"], "content":item["content"][:(200 if num_ctx<=2048 else 8000 if item is whole else 4000 if online else 900)]})
     char_budget=max(0,(num_ctx-num_predict)*2-len(system)-len(user)-450) if num_ctx<=2048 else \
         max(10000,min(60000,int((num_ctx-num_predict)*2.4)-len(system)-len(user))) if deep else 10000
     extra = "\n\n".join(context)[:char_budget]

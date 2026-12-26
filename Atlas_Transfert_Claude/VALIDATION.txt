@@ -669,6 +669,16 @@ v0.44.0-exp (télécharger ses fichiers, compressés ou non), 26/12/2026 :
 - Un ZIP est fait par Atlas même si WinZip est installé : le format est le même.
 - NON vérifié : un vrai RAR avec WinRAR, la fenêtre Windows « Choisir un dossier » et le PC Windows de l'auteur.
 
+v0.45.0-exp (de belles pages web), 26/12/2026 :
+- tests/test_page.py : contraste d'au moins 4,5 dans les 18 styles, en clair et en sombre, avec des couleurs imposées ; retouches nettoyées (scripts, liens javascript, images externes refusées) ;
+  13 blocs ; site de plusieurs pages en ZIP dont chaque lien mène à un fichier présent ; adresse privée refusée pour l'ambiance d'un site ; retouches effacées avec la discussion.
+- Page ouverte dans Chromium avec un vrai serveur Atlas : trois versions, style, texte tapé, couleur, dessin, duplication, bloc, page « Contact », e-mail du formulaire, ZIP,
+  annuler et rétablir, couleurs d'un logo, largeur téléphone, retouches retrouvées après rechargement, retour à la page d'origine, contrôle et « Corriger » sur une page venue d'ailleurs.
+- Les 18 styles rendus à 1 280 px (clair et sombre) et 390 px : aucune erreur, aucun débordement.
+- Deux vraies IA locales par Ollama (Linux, processeur) : Qwen3 1.7B et Qwen3 4B ont écrit une boulangerie et un club de judo utilisables du premier coup, sans CSS dans la page.
+  Constat : malgré la consigne, elles ont inventé des horaires et une adresse. Le manuel demande de tout relire.
+- NON vérifié : l'ambiance d'un vrai site Internet, une vraie IA dans la fenêtre d'Atlas du début à la fin, l'envoi réel du formulaire, une mise en ligne, et le PC Windows de l'auteur.
+
 v0.46.0-exp (les options du message se cachent), 26/12/2026 :
 - tests/test_options_chat.py : les 12 options derrière le bouton, cachées au départ ; résumé limité à ce qui a changé.
 - Page ouverte dans Chromium à 1280, 390 et 340 px, clair et sombre : ouverture, choix gardés, fermeture au clic dans le message, à la frappe et avec Échap, « Ouvrir ce réglage » du manuel, Mode expert.

@@ -97,6 +97,7 @@ un premier examen et lancer une première leçon. Rien ne démarre sans un clic,
   de mise à jour quand elles évoluent.
 - **Faire travailler plusieurs IA** : Atlas choisit laquelle répond selon ta demande. Une IA peut préparer, une autre répondre, une troisième relire.
 - **Travailler sur tes fichiers** : lire PDF, Word, Excel, PowerPoint, LibreOffice, EPUB, archives, code et images, même scannés, et créer de vrais documents, PDF compris.
+- **Créer des pages web soignées** : tu décris, l'IA écrit, Atlas fait le design. Tu retouches ensuite à la souris, et tu télécharges le site.
 - **Programmer** : écrire, tester et corriger du code en 18 langages, dans un bac à sable.
 - **Se souvenir** de tes préférences, de tes notes et de tes projets.
 - **Se relier à ton quotidien**, si tu l'ouvres : Gmail, Agenda et Drive, un navigateur à part, tes logiciels Windows et ton téléphone.
@@ -172,6 +173,12 @@ Tu écris en bas de l'écran. Entrée envoie, Maj+Entrée va à la ligne, Échap
 | [Ma voix](docs/MANUEL.md#ma-voix) | Qwen3-TTS peut lire avec un timbre proche du tien. L'enregistrement reste sur ton PC et s'efface d'un bouton. |
 | [Code à droite](docs/MANUEL.md#code-a-droite) | « Ouvrir à droite » affiche un bloc de code en grand à côté de la discussion : lignes numérotées, couleurs, versions, « Exécuter », copie et téléchargement. |
 | [Aperçu](docs/MANUEL.md#apercu-artefact) | Affiche à droite une page web, un dessin SVG ou un schéma Mermaid, dans un cadre isolé. |
+| [Belles pages web](docs/MANUEL.md#page-web) | « Crée une page web pour… » : l'IA écrit le contenu, Atlas ajoute le design et propose trois versions. Polices, icônes et dessins sont écrits dans la page : rien n'est chargé sur Internet. |
+| [Style et couleurs](docs/MANUEL.md#page-style) | 18 styles, clair et sombre, polices, fond, animations, couleurs tirées d'un logo ou d'une photo, sans relancer l'IA. |
+| [Ambiance d'un site](docs/MANUEL.md#page-ambiance) | Reprend les couleurs et les formes d'un site que tu aimes, sans copier ses textes ni ses images. |
+| [Retoucher à la souris](docs/MANUEL.md#page-retoucher) | Clique dans la page pour changer un texte, une photo, une couleur ou l'ordre. Chaque geste s'annule. |
+| [Contrôle de la page](docs/MANUEL.md#page-controle) | Contraste, débordements et textes à compléter, sur téléphone et sur ordinateur. « Corriger » règle l'essentiel sans IA. |
+| [Site de plusieurs pages](docs/MANUEL.md#page-site) | 13 blocs prêts (galerie, tarifs, avis, questions, formulaire…), pages avec menu commun, et le site complet à télécharger. |
 | [Mes fichiers](docs/MANUEL.md#mes-fichiers) | Les documents créés par Atlas (PDF, `.docx`, `.xlsx`, `.pptx`, archives, code) vont dans `Documents\Atlas`. L'ancienne version est gardée. Un ou plusieurs se téléchargent ensemble, compressés ou non. |
 | [Recherche](docs/MANUEL.md#retrouver-conversation) | Fouille les titres et les messages de toutes les conversations. |
 | [Exporter, supprimer](docs/MANUEL.md#exporter-conversation) | Enregistre une conversation en fichier texte, ou l'efface définitivement. |
@@ -807,7 +814,7 @@ Aucune licence n'est encore choisie pour le code d'Atlas : par défaut, tous les
 
 Modules facultatifs, installés à ta demande : Playwright (Apache 2.0) pour le navigateur, uiautomation (Apache 2.0) pour les logiciels du PC.
 
-Atlas embarque KaTeX (MIT), Mermaid (MIT), des icônes Lucide (ISC) et deux voix de référence de
+Atlas embarque KaTeX (MIT), Mermaid (MIT), des icônes Lucide (ISC), des polices libres pour les pages web (SIL Open Font License, liste dans `atlas/page/polices/LICENCES.txt`) et deux voix de référence de
 [Kyutai](https://huggingface.co/kyutai/tts-voices) (CC0). Belles voix, téléchargées à ta demande : Kokoro-82M (Apache 2.0), dont la voix Siwis vient du corpus
 SIWIS (CC BY 4.0), avec sherpa-onnx (Apache 2.0) et espeak-ng (GPL 3) ; Qwen3-TTS (Apache 2.0) avec llama.cpp (MIT). Les modèles, Ollama, Docker Desktop et les hébergeurs en ligne ont
 leurs propres conditions : vérifie celles du modèle que tu installes.
