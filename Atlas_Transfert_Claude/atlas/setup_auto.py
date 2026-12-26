@@ -1062,7 +1062,7 @@ class Setup:
             "archives": ("7-Zip, pour les archives RAR et 7z", "2 Mo", "Rangé dans le dossier d'Atlas, sans rien ajouter à Windows."),
             "kicad": ("KiCad et le traceur de pistes, pour l'Atelier PCB", "1 Go à télécharger, 10 Go sur le disque",
                       "Windows demande ton autorisation. Décoche-le si tu ne fabriques pas de cartes électroniques."),
-            "tailscale": ("Tailscale, pour Atlas sur ton téléphone", "environ 40 Mo",
+            "tailscale": ("Tailscale, pour Atlas sur ton téléphone", "environ 165 Mo",
                           "Windows demande ton autorisation. Tu te connectes ensuite toi-même à ton compte, gratuit."),
             "ocr": ("Lecture du texte des images et des scans (OCR)", "environ 150 Mo", "Optionnel."),
         }

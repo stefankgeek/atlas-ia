@@ -3815,7 +3815,7 @@ Atlas s'appuie sur des logiciels gratuits reconnus. L'installeur les met tous d�
 - Pour exécuter et tester du code : WSL 2 (environ 500 Mo), Docker Desktop (environ 600 Mo, plus 2 à 4 Go une fois lancé) et deux images Docker (environ 300 Mo).
 - Pour parler, agir et ouvrir plus de fichiers : la dictée Whisper (environ 570 Mo), le navigateur d'Atlas et le contrôle du PC (environ 50 Mo), 7-Zip (2 Mo).
 - Pour les cartes électroniques : KiCad (1 Go à télécharger, 10 Go sur le disque).
-- Pour ton téléphone : Tailscale (environ 40 Mo).
+- Pour ton téléphone : Tailscale (environ 165 Mo).
 - À installer toi-même, seulement si tu as d'anciens fichiers .doc ou .ppt : LibreOffice.
 
 **Exemple** : Sur un PC neuf avec 32 Go de mémoire, compte environ 30 Go sur le disque pour tout : 1 Go pour Ollama, 9,3 Go pour l'IA, 3,3 Go pour l'IA de vision, 10 Go pour KiCad, puis PyTorch, Docker et le reste.
@@ -4130,7 +4130,7 @@ Tailscale relie ton PC et ton téléphone par un lien chiffré, sans ouvrir ta b
 
 **Comment faire**
 
-- L'installeur l'ajoute (environ 40 Mo). Réponds « Oui » quand Windows demande l'autorisation.
+- L'installeur l'ajoute (environ 165 Mo). Réponds « Oui » quand Windows demande l'autorisation.
 - Ouvre Tailscale près de l'horloge et connecte-toi : c'est la seule étape qu'Atlas ne peut pas faire à ta place.
 - Installe Tailscale sur ton téléphone, avec le même compte.
 - Suis ensuite « Mon téléphone ».

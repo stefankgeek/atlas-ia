@@ -34,7 +34,7 @@ Sous « Préparer Python », sept cases supplémentaires, cochées par défaut. 
 | Dictée, navigateur, contrôle du PC et 7-Zip | Modules rangés dans le dossier d'Atlas, avec le modèle de reconnaissance vocale. Aucun accès n'est ouvert sans toi. | ~620 Mo |
 | WSL 2 et Docker | Installés avec l'autorisation de Windows. Un redémarrage est proposé à la fin : Atlas se rouvre et télécharge les images. | ~1,4 Go |
 | KiCad | Avec son traceur de pistes, pour l'Atelier PCB. Autorisation de Windows. | 1 Go, 10 Go sur le disque |
-| Tailscale | Pour Atlas sur ton téléphone. Autorisation de Windows, puis connexion à ton compte, gratuit. | ~40 Mo |
+| Tailscale | Pour Atlas sur ton téléphone. Autorisation de Windows, puis connexion à ton compte, gratuit. | ~165 Mo |
 
 **Déjà installé avec un autre Python ?** Ferme Atlas et relance le dernier Setup : l'environnement est refait avec Python 3.12, l'ancien est remis
 en place si quelque chose échoue, et tes données ne bougent pas. La dictée n'existe pas pour Python 3.15.

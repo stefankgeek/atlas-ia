@@ -163,15 +163,20 @@ import numpy,time
 from atlas import archives,plus,voice
 from atlas.telephone import tailscale
 from faster_whisper import WhisperModel
-archives.HOME=P.data
+# 7-Zip est déjà sur le Windows de GitHub : Atlas s'en contente. Sa propre copie est donc essayée à part.
+import subprocess
+found=archives._tool('7z')
+archives.install_7zip(P.data)
+subprocess.run([P.data/'7zip/7z.exe','a',P.data/'essai.7z',P.app/'README.md'],check=True,capture_output=True)
+subprocess.run([P.data/'7zip/7z.exe','t',P.data/'essai.7z'],check=True,capture_output=True)
 name=next((Path.home()/'.cache/huggingface/hub').glob('models--Systran--faster-whisper-*')).name.rsplit('-',1)[-1]
 t=time.monotonic();model=WhisperModel(name,device='cpu',compute_type='int8',local_files_only=True)
 list(model.transcribe(numpy.zeros(16000,dtype='float32'),language='fr')[0])
-print(json.dumps({'manque':plus.missing_tools(),'7z':archives._tool('7z'),'tailscale':tailscale(),'dictee':round(time.monotonic()-t,1)}))
+print(json.dumps({'manque':plus.missing_tools(),'7z':found,'tailscale':tailscale(),'dictee':round(time.monotonic()-t,1)}))
 """).splitlines()[-1])
     print(state)
     check(state["manque"] == [], "navigateur et contrôle du PC installés")
-    check((DATA / "7zip/7z.exe").is_file() and bool(state["7z"]), "7-Zip est dans le dossier d'Atlas")
+    check((DATA / "7zip/7z.exe").is_file() and bool(state["7z"]), "7-Zip d'Atlas, sans droits administrateur, crée et relit une archive")
     check(Path(state["tailscale"] or "absent").is_file(), "Tailscale est installé, sans fenêtre")
     folder_ia = WORK / "IA d'Atlas"
     (folder_ia / "essai").mkdir(parents=True)

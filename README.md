@@ -71,7 +71,7 @@ pour KiCad, Tailscale, WSL 2 et Docker, le contrat de Docker à son premier lanc
 | [Navigateur et contrôle du PC](docs/MANUEL.md#logiciel-acces) | Agir sur un site ou dans un logiciel, avec ta permission | environ 50 Mo | Atlas cherche sur le web mais n'agit pas |
 | [7-Zip](docs/MANUEL.md#logiciel-7zip) | Archives RAR et 7z, mots de passe compris | 2 Mo | Certaines archives ne s'ouvrent pas |
 | [KiCad](docs/MANUEL.md#installer-kicad) | Schémas et cartes de l'Atelier PCB | 1 Go, puis 10 Go sur le disque | Un circuit se prépare, mais ne se fabrique pas |
-| [Tailscale](docs/MANUEL.md#logiciel-tailscale) | Atlas depuis ton téléphone | environ 40 Mo | Atlas reste sur le PC |
+| [Tailscale](docs/MANUEL.md#logiciel-tailscale) | Atlas depuis ton téléphone | environ 165 Mo | Atlas reste sur le PC |
 | [Lecture des scans](docs/MANUEL.md#logiciel-ocr) | Lit le texte des images et des PDF scannés | intégrée à Windows 10 et 11 | Un modèle de vision prend le relais pour les images |
 
 Pour Docker : [le contrat et la licence](docs/MANUEL.md#docker-contrat), [les pannes courantes](docs/MANUEL.md#docker-pannes),

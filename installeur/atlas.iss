@@ -46,7 +46,7 @@ Name: "prepare\modele"; Description: "Installer Ollama, le modèle Atlas et l'IA
 Name: "prepare\outils"; Description: "Dictée vocale, navigateur d'Atlas, contrôle du PC et 7-Zip (environ 620 Mo)"
 Name: "prepare\docker"; Description: "WSL 2 et Docker, pour exécuter du code (environ 1,4 Go, autorisation et redémarrage de Windows)"
 Name: "prepare\kicad"; Description: "KiCad, pour les cartes électroniques (1 Go à télécharger, 10 Go sur le disque, autorisation de Windows)"
-Name: "prepare\telephone"; Description: "Tailscale, pour Atlas sur ton téléphone (environ 40 Mo, autorisation de Windows, compte gratuit à créer)"
+Name: "prepare\telephone"; Description: "Tailscale, pour Atlas sur ton téléphone (environ 165 Mo, autorisation de Windows, compte gratuit à créer)"
 
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; \
