@@ -686,7 +686,7 @@ Le [fichier `.env`](docs/MANUEL.md#jeton-github) garde tes clés et quelques ré
 | Protection du PC | Coupure testée avec des mesures simulées ; température d'une vraie carte AMD sous Windows non vérifiée |
 | Laboratoire neuronal | Mélange, allégement et retrait de couches exécutés sur de vraies IA de 0,6 milliard de paramètres sous Linux, sur processeur ; pas sur une grande IA ni sous Windows |
 | Atelier PCB | KiCad installé par Atlas sur un Windows neuf, puis 8 circuits modèles fabriqués et simulés sans erreur, sous Windows et sous Linux ; aucune carte n'a été commandée ni montée |
-| Savoir technique | Trois vraies bibliothèques (iFixit FR, Electronics Stack Exchange, LibreTexts) téléchargées, contrôlées et lues sous Linux, sur processeur ; pas encore sous Windows. Fiches écrites d'après des sources ouvertes une par une ; aucune panne réparée pour de vrai |
+| Savoir technique | Trois vraies bibliothèques (iFixit FR, Electronics Stack Exchange, LibreTexts) téléchargées, contrôlées et lues sous Linux ; une petite téléchargée, mise en pause, reprise, lue et supprimée sur un Windows de GitHub. Fiches écrites d'après des sources ouvertes une par une ; aucune panne réparée pour de vrai |
 | Travaux confiés et tâches | Vrais fichiers, annulation et reprise après coupure, avec une IA simulée ; qualité avec une vraie IA inconnue |
 | Navigateur et logiciels du PC | Vrai Chromium sous Linux, vrais Edge et Bloc-notes sur un Windows de GitHub ; pas sur un PC personnel |
 | Google | Service simulé ; aucun vrai compte |

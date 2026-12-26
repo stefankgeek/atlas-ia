@@ -713,4 +713,5 @@ v0.50.0-exp (Savoir technique), 26/12/2026 :
 - Chat essayé avec une vraie petite IA (qwen2.5:3b, processeur) : bonnes fiches choisies, mots traduits en anglais. Cette petite IA oublie parfois le danger et déforme un détail :
   le danger est donc affiché par Atlas avant la réponse, et les pages à côté du sujet sont écartées. La qualité avec une plus grande IA n'est pas mesurée.
 - Écran vu dans Chromium, clair, sombre et 390 px.
+- Windows et Ubuntu de GitHub, Python 3.12 : tests des fiches, puis vraie bibliothèque de 20 Mo mise en pause, reprise, lue et supprimée.
 - NON vérifié : une vraie réparation faite avec ces fiches, et le PC Windows de l'auteur.
