@@ -631,7 +631,7 @@ Pour entraîner, il faut une carte compatible CUDA ou ROCm. Sinon, le processeur
 ## Mettre à jour, sauvegarder, désinstaller
 
 - **[Mettre à jour](docs/MANUEL.md#mises-a-jour)** : Atlas vérifie GitHub à chaque démarrage et demande ton accord. Il contrôle le fichier reçu, sauvegarde l'ancienne version
-  dans `_backups` et la remet en cas de problème grave. Laisse la fenêtre ouverte pendant l'opération. À la main : `METTRE_A_JOUR.bat`, Atlas fermé.
+  dans `_backups` et la remet en cas de problème. Une barre montre chaque étape : laisse la fenêtre ouverte, une à deux minutes en général. À la main : `METTRE_A_JOUR.bat`, Atlas fermé.
 - **Sauvegarder** : tes conversations, souvenirs et réglages sont dans `%LOCALAPPDATA%\Atlas IA Local`. Ferme Atlas et copie ce dossier, ou règle
   une copie automatique dans « Disques & NAS ».
 - **[Désinstaller](docs/MANUEL.md#desinstaller)** : Paramètres de Windows > Applications > Atlas IA. Une fenêtre te demande, type par type, s'il faut garder, exporter ou supprimer tes données, puis quels modèles et logiciels retirer. Par défaut, tes données sont gardées, et seul ce qu'Atlas a installé lui-même est coché. L'accès de ton téléphone est toujours refermé.

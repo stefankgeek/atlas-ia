@@ -1,6 +1,8 @@
 """Tests de la mise à jour GitHub (atlas/updater.py), sans accès réseau."""
 import hashlib
 import http.client
+import io
+import json
 import tempfile
 import unittest
 import zipfile
@@ -169,7 +171,7 @@ class ApplyTests(unittest.TestCase):
         with patch.object(u, "essential_check", return_value=(None, "")), \
              patch.object(u, "run_tests", return_value=("11 vérifications sur 12 ont échoué.", [], "trace")):
             with self.assertRaisesRegex(u.UpdateError, "Retour à la version 0.8.0 effectué"):
-                u.apply_archive(self.zip, self.app, "0.8.0", tests=True, log=lambda *a: None)
+                u.apply_archive(self.zip, self.app, "0.8.0", complete=True, log=lambda *a: None)
         self.assert_restored()
         r = u.notice(self.app, "0.8.0")
         self.assertEqual((r["state"], r["version"], r["detail"]), ("annulee", "0.9.0", "trace"))
@@ -189,10 +191,30 @@ class ApplyTests(unittest.TestCase):
         full.assert_not_called()
         self.assert_restored()
 
+    def test_avancement_visible_et_verification_courte(self):
+        """La fenêtre d'Atlas montre chaque étape ; toute la suite de tests ne tourne plus sur le PC de la personne."""
+        data = self.zip.read_bytes()
+        rel = {"version": "0.9.0", "zip": {"name": "atlas_v0.9.0.zip", "url": "zip", "size": len(data)}, "sums": {"name": "s", "url": "sums"}}
+        sums = f"{u.sha256(self.zip)}  atlas_v0.9.0.zip\n".encode()
+        seen = []
+        with patch.object(u, "_open", side_effect=lambda url, *a: io.BytesIO(data if url == "zip" else sums)), \
+             patch.object(u, "essential_check", return_value=(None, "")) as essential, patch.object(u, "run_tests") as full, \
+             patch.object(u, "other_instances", return_value=[]), \
+             patch.object(u, "show_progress", side_effect=lambda app, text, percent: seen.append((text, percent))):
+            u.update({"token": ""}, {"newer": True, "current": "0.8.0", "release": rel}, self.app, log=lambda *a: None)
+        essential.assert_called_once()
+        full.assert_not_called()
+        self.assertTrue(all(t.startswith("Mise à jour vers la version 0.9.0\n") for t, _ in seen))
+        percents = [p for _, p in seen]
+        self.assertEqual((percents, percents[0], percents[-1]), (sorted(percents), 0, 100))
+        self.assertIn(("Mise à jour vers la version 0.9.0\nTéléchargement : 0 Mo sur 0 Mo", 40), seen)
+        u.show_progress(self.app, "Étape", 12)
+        self.assertEqual(json.loads((self.app / "_backups/avancement.json").read_text("utf-8")), {"text": "Étape", "percent": 12})
+
     def test_minor_failure_keeps_new_version_and_warns(self):
         with patch.object(u, "essential_check", return_value=(None, "")), \
              patch.object(u, "run_tests", return_value=(None, ["Examen (test_x)"], "trace")):
-            _, warnings = u.apply_archive(self.zip, self.app, "0.8.0", log=lambda *a: None)
+            _, warnings = u.apply_archive(self.zip, self.app, "0.8.0", complete=True, log=lambda *a: None)
         self.assertEqual(warnings, ["Examen (test_x)"])
         self.assertEqual(u.installed_version(self.app), "0.9.0")
         self.assertEqual(u.notice(self.app, "0.9.0")["warnings"], ["Examen (test_x)"])

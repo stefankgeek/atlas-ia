@@ -648,3 +648,9 @@ v0.41.0-exp (apprentissage web approfondi), 26/12/2026 :
 - Cycle complet sur un vrai site (nodejs.org, thème « asynchronous programming »), sans moteur de recherche : pages trouvées par le plan du site, 2 apprises, une fiche et une conclusion,
   95 adresses gardées pour les visites suivantes. 6 adresses demandées, toutes sur nodejs.org. La connexion passait par le proxy de la machine de développement.
 - NON vérifié : un cycle avec un vrai moteur de recherche, des images d'un vrai site, le PC Windows de l'auteur avec sa carte AMD, et le temps réel d'un cycle avec images.
+
+v0.42.0-exp (une mise à jour visible et plus courte), 26/12/2026 :
+- Constaté sur le PC Windows de l'auteur : la mise à jour vers la 0.41.0 a duré 6 minutes, presque entièrement pour les tests, sans que la fenêtre ne bouge.
+- tests/test_updater.py : étapes montrées dans l'ordre, essentiel vérifié, suite complète seulement sur demande, retour arrière inchangé.
+- outils/test_mise_a_jour.py, sur un Windows de GitHub : vraie fenêtre Atlas-IA.exe photographiée pendant une mise à jour complète ; seuls GitHub et la question Oui/Non sont simulés.
+- NON vérifié : la même mise à jour sur le PC de l'auteur. Elle se verra à partir de la version qui suivra la 0.42.0.

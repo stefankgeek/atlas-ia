@@ -69,7 +69,7 @@ montre: #diag-state
 questions: mise à jour annulée ; la mise à jour échoue ; revenir à l'ancienne version
 mots: mise à jour annulée échec retour version
 voir: mises-a-jour une-seule-fenetre verifier-reparer
-Atlas teste chaque nouvelle version. S'il trouve un problème grave, il remet l'ancienne, et tes données restent intactes. Pour un petit défaut, il garde la nouvelle et t'indique la fonction concernée.
+Après une mise à jour, Atlas vérifie l'essentiel : il démarre, protège l'accès, garde tes conversations et saura se remettre à jour. S'il trouve un problème, il remet l'ancienne version, et tes données restent intactes.
 Comment: Lis la raison affichée en haut d'Atlas. | Si un fichier est utilisé par un autre programme, redémarre le PC, ouvre Atlas, puis réponds « Oui ». | Si l'erreur revient, garde ta version et attends la suivante. | Le détail est dans le fichier atlas-bureau.log, dans le dossier d'Atlas.
 Exemple: Un antivirus qui bloque un fichier peut faire échouer une mise à jour.
 

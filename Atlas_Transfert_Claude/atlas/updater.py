@@ -5,11 +5,12 @@ Fonctionnement :
 2. ``apply`` télécharge le zip de la Release et vérifie son empreinte SHA-256 dans
    ``SHA256SUMS.txt``. Il sauvegarde ensuite la version actuelle dans ``_backups/`` et
    remplace les fichiers du programme.
-3. La nouvelle version est vérifiée en deux temps. L'essentiel (``atlas/verification.py``)
-   doit réussir, sinon la sauvegarde est restaurée. Les tests complets cherchent ensuite les
-   défauts plus petits : jusqu'à ``MAX_MINOR`` échecs, la version est gardée avec un
-   avertissement ; au-delà, elle est annulée.
-4. Le résultat est écrit dans ``_backups/derniere-maj.json`` et affiché dans l'interface.
+3. L'essentiel de la nouvelle version est vérifié (``atlas/verification.py``) : un échec restaure la
+   sauvegarde. Les tests complets ont déjà réussi sous Windows avant la publication ; ``--tests-complets``
+   les relance ici : jusqu'à ``MAX_MINOR`` échecs, la version est gardée avec un avertissement ; au-delà,
+   elle est annulée.
+4. Chaque étape est écrite dans ``_backups/avancement.json``, que la fenêtre Atlas-IA.exe affiche.
+5. Le résultat est écrit dans ``_backups/derniere-maj.json`` et affiché dans l'interface.
 
 Le dépôt est public : aucun jeton n'est nécessaire. Pour surveiller une copie privée, un jeton GitHub
 (lecture seule) peut être mis dans la variable d'environnement ``ATLAS_GITHUB_TOKEN`` ou dans le fichier ``.env`` du dossier d'Atlas.
@@ -180,7 +181,7 @@ def check(cfg=None, current=__version__, timeout=10):
             "newer": newer, "release": rel}
 
 
-def download(asset, token, dest, timeout=60):
+def download(asset, token, dest, timeout=60, show=lambda done, size: None):
     url = asset.get("url") or asset["browser_download_url"]
     accept = "application/octet-stream"
     total = 0
@@ -194,6 +195,8 @@ def download(asset, token, dest, timeout=60):
                 if total > MAX_DOWNLOAD:
                     raise UpdateError("Téléchargement anormalement gros : abandon.")
                 out.write(chunk)
+                if asset.get("size"):
+                    show(min(total, asset["size"]), asset["size"])
     except (OSError, http.client.HTTPException) as exc:
         raise UpdateError(f"Téléchargement interrompu ({exc}). Rien n'a été modifié.") from exc
     return dest
@@ -494,6 +497,22 @@ def mark_seen(app_dir=APP_DIR):
         write_result(app_dir, {**r, "seen": True})
 
 
+def _progress_file(app_dir):
+    return Path(app_dir) / "_backups" / "avancement.json"
+
+
+def show_progress(app_dir, text, percent):
+    """Étape en cours, lue par la fenêtre Atlas-IA.exe. Un échec d'écriture n'arrête jamais la mise à jour."""
+    path = _progress_file(app_dir)
+    try:
+        path.parent.mkdir(exist_ok=True)
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text(json.dumps({"text": text, "percent": percent}, ensure_ascii=False), encoding="utf-8")
+        tmp.replace(path)
+    except OSError:
+        pass                      # fichier tenu un instant par la fenêtre qui le lit : l'étape suivante s'affichera
+
+
 def install_requirements(app_dir, before, python=None):
     req = Path(app_dir) / "requirements.txt"
     if not req.exists() or req.read_bytes() == before:
@@ -505,8 +524,11 @@ def install_requirements(app_dir, before, python=None):
     return r.returncode == 0
 
 
-def apply_archive(zip_path, app_dir=APP_DIR, label=__version__, tests=True, python=None, log=print):
+def apply_archive(zip_path, app_dir=APP_DIR, label=__version__, tests=True, python=None, log=print, complete=False,
+                  show=lambda text, percent: None):
     """Installe une archive déjà vérifiée. Renvoie (sauvegarde, avertissements).
+
+    ``tests`` : vérifie l'essentiel. ``complete`` : lance aussi toute la suite de tests, plusieurs minutes.
 
     Un problème grave restaure la sauvegarde ; un petit défaut est seulement signalé."""
     app_dir = Path(app_dir)
@@ -518,23 +540,29 @@ def apply_archive(zip_path, app_dir=APP_DIR, label=__version__, tests=True, pyth
     try:
         new_root = safe_extract(zip_path, stage / "nouveau")
         version = installed_version(new_root)
+        show("Sauvegarde de ta version actuelle…", 45)
         saved = backup(app_dir, label)
         log(f"Sauvegarde : {saved}")
         result = {"version": version, "previous": label, "date": time.strftime("%Y-%m-%d %H:%M"), "warnings": [],
                   "reason": "", "detail": "", "seen": False}
         done, warnings, output = [], [], ""
         try:
+            show("Remplacement des fichiers d'Atlas…", 60)
             try:
                 replace(app_dir, new_root, stage, done)
             except OSError as exc:
                 raise UpdateError(f"Un fichier d'Atlas est utilisé par un autre programme ({exc}).") from exc
+            if req.exists() and req.read_bytes() != req_before:
+                show("Installation des modules Python qui ont changé…", 70)
             if not install_requirements(app_dir, req_before, python):
                 raise UpdateError("Installation des dépendances échouée.")
             if tests:
                 log("Vérification de l'essentiel…")
+                show("Vérification de la nouvelle version…", 80)
                 problem, output = essential_check(app_dir, python)
-                if not problem:
+                if not problem and complete:
                     log("Vérification complète (tests)…")
+                    show("Tests complets : plusieurs minutes…", 90)
                     problem, warnings, output = run_tests(app_dir, python)
                 if problem or warnings:
                     log(output)
@@ -542,6 +570,7 @@ def apply_archive(zip_path, app_dir=APP_DIR, label=__version__, tests=True, pyth
                     raise UpdateError(problem)
         except BaseException as exc:
             log(f"Mise à jour annulée : {type(exc).__name__} : {exc}")
+            show("Problème rencontré : retour à la version précédente…", 90)
             req_new = req.read_bytes() if req.exists() else b""
             try:
                 undo(app_dir, stage, done)
@@ -570,7 +599,7 @@ def warning_text(warnings):
             f"{'ont' if n > 1 else 'a'} échoué :\n" + "\n".join("- " + w for w in warnings))
 
 
-def update(cfg=None, info=None, app_dir=APP_DIR, tests=True, log=print):
+def update(cfg=None, info=None, app_dir=APP_DIR, tests=True, log=print, complete=False):
     cfg = cfg or settings()
     info = info or check(cfg)
     if not info["newer"]:
@@ -578,13 +607,19 @@ def update(cfg=None, info=None, app_dir=APP_DIR, tests=True, log=print):
     if other_instances(app_dir):
         raise UpdateError(BUSY)
     rel = info["release"]
+    title = f"Mise à jour vers la version {rel['version']}\n"
+    show = lambda text, percent: show_progress(app_dir, title + text, percent)
+    show("Téléchargement…", 0)
     with tempfile.TemporaryDirectory(prefix="atlas-dl-", ignore_cleanup_errors=True) as tmp:
         log(f"Téléchargement de la version {rel['version']}…")
-        zip_path = download(rel["zip"], cfg["token"], Path(tmp) / rel["zip"]["name"])
+        zip_path = download(rel["zip"], cfg["token"], Path(tmp) / rel["zip"]["name"],
+                            show=lambda done, size: show(f"Téléchargement : {done / 1e6:.0f} Mo sur {size / 1e6:.0f} Mo", 40 * done // size))
         sums = download(rel["sums"], cfg["token"], Path(tmp) / SUMS_NAME).read_text("utf-8")
         verify(zip_path, rel["zip"]["name"], sums)
         log("Empreinte SHA-256 vérifiée.")
-        return apply_archive(zip_path, app_dir, info["current"], tests, log=log)
+        saved = apply_archive(zip_path, app_dir, info["current"], tests, log=log, complete=complete, show=show)
+        show("Terminé.", 100)
+        return saved
 
 
 # --- Ligne de commande -----------------------------------------------------------------------
@@ -625,8 +660,8 @@ def gui(cfg):
              if last.get("state") == "annulee" and last.get("version") == rel["version"] else "")
     question = (f"Une nouvelle version d'Atlas est disponible : {rel['version']}\n"
                 f"Version installée : {info['current']}\n\n{again}{notes}\n\n"
-                "L'installer maintenant ? (sauvegarde automatique, puis vérification ; "
-                "cela peut prendre quelques minutes)")
+                "L'installer maintenant ? Atlas sauvegarde ta version, installe la nouvelle et la vérifie. "
+                "La fenêtre d'Atlas montre l'avancement : laisse-la ouverte.")
     if _message_box(question, title, 0x04 | 0x20) != 6:  # MB_YESNO | MB_ICONQUESTION
         return 0
     while other_instances():
@@ -651,7 +686,8 @@ def main(argv=None):
     p = argparse.ArgumentParser(description="Mise à jour d'Atlas depuis GitHub")
     p.add_argument("action", choices=["check", "apply", "demarrage", "gui"], nargs="?", default="apply")
     p.add_argument("--oui", action="store_true", help="Installer sans demander confirmation")
-    p.add_argument("--sans-tests", action="store_true", help="Ne pas lancer les tests après mise à jour")
+    p.add_argument("--sans-tests", action="store_true", help="Ne rien vérifier après la mise à jour")
+    p.add_argument("--tests-complets", action="store_true", help="Lancer aussi toute la suite de tests (plusieurs minutes)")
     args = p.parse_args(argv)
     cfg = settings()
     cleanup_old()
@@ -679,7 +715,7 @@ def main(argv=None):
         print("Mise à jour reportée.")
         return 0
     try:
-        _, warnings = update(cfg, info, tests=not args.sans_tests)
+        _, warnings = update(cfg, info, tests=not args.sans_tests, complete=args.tests_complets)
     except UpdateError as exc:
         print(f"Échec de la mise à jour : {exc}")
         return 1

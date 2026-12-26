@@ -315,9 +315,9 @@ Au démarrage, Atlas regarde si une nouvelle version existe et te demande ton ac
 - Ferme Atlas, puis rouvre-le.
 - Réponds « Oui » quand il propose la mise à jour.
 - S'il te demande de fermer un autre Atlas, ferme-le, puis appuie sur « Réessayer ».
-- Laisse-le travailler sans fermer la fenêtre : il installe la version, la vérifie, puis s'ouvre.
+- Laisse sa fenêtre ouverte : une barre montre chaque étape (téléchargement, sauvegarde, remplacement, vérification), puis Atlas s'ouvre. Compte une à deux minutes, plus si des modules sont à télécharger.
 
-**Exemple** : Tu peux aussi lancer METTRE\_A\_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
+**Exemple** : « Mise à jour vers la version 0.43.0, Téléchargement : 6 Mo sur 9 Mo ». Tu peux aussi lancer METTRE\_A\_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
 
 **Conseil** : Pour ne plus vérifier au démarrage, mets ATLAS\_UPDATE\_AUTO=0 dans le fichier .env.
 
@@ -3883,7 +3883,7 @@ Voir aussi : [Contrôler et réparer le moteur des IA](#diagnostic-moteur) · [C
 <a name="maj-annulee"></a>
 ### Une mise à jour a été annulée
 
-Atlas teste chaque nouvelle version. S'il trouve un problème grave, il remet l'ancienne, et tes données restent intactes. Pour un petit défaut, il garde la nouvelle et t'indique la fonction concernée.
+Après une mise à jour, Atlas vérifie l'essentiel : il démarre, protège l'accès, garde tes conversations et saura se remettre à jour. S'il trouve un problème, il remet l'ancienne version, et tes données restent intactes.
 
 **Comment faire**
 
