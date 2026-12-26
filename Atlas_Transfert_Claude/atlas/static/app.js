@@ -31,6 +31,7 @@ function b64ToBlob(b64){const bin=atob(b64);const bytes=new Uint8Array(bin.lengt
 // downloadBlob(nom, blob, options) est dans telecharger.js : format, dossier, puis enregistrement par Atlas.
 async function createFile(name,content,save){
   // Un format impossible à fabriquer (.doc, .rar sans WinRAR…) : Atlas propose le plus proche, au lieu d'un faux fichier.
+  if(/\.html?$/i.test(name))content=await atelier.kept(content);      // page retouchée dans l'atelier
   const send=n=>api("/api/files/create",{name:n,content,save:!!save,project:currentProject()});
   try{return await send(name)}catch(e){if(!e.nearest||!confirm(e.message+"\n\nCréer « "+e.nearest+" » à la place ?"))throw e.nearest?null:e;return send(e.nearest)}
 }
@@ -351,7 +352,7 @@ function renderMessage(msg){
     const made=[...body.querySelectorAll(".file-block")].map(n=>n.file).filter(Boolean);
     if(made.length>1){
       const zip=iconButton("download","Tout télécharger",()=>working(zip,"Préparation…",async()=>{
-        const r=await api("/api/files/archive",{name:exportName(msg)+".zip",files:made,project:currentProject()});downloadBlob(r.name,b64ToBlob(r.data),{bundle:true});
+        const files=await Promise.all(made.map(async f=>/\.html?$/i.test(f.name)?{...f,content:await atelier.kept(f.content)}:f));const r=await api("/api/files/archive",{name:exportName(msg)+".zip",files,project:currentProject()});downloadBlob(r.name,b64ToBlob(r.data),{bundle:true});
         if(r.refused.length)showNotice("Fichiers impossibles à créer : "+r.refused.join(" | "))}));
       zip.title="Les "+made.length+" fichiers de cette réponse, dans un dossier ou une seule archive";actions.append(zip);
     }
@@ -508,7 +509,7 @@ async function sendMessage(message,joined,more={}){
       const data=await api("/api/chat",{chat:id,message,files,online_files:online&&files.length>0,level:uncensored.level,model:$("model").value,persona:$("persona").value,agent:$("chat-agent").value,skills_mode:$("use-skills").checked?"auto":"off",web_mode:$("web-mode").value,use_memory:$("use-memory").checked,think:$("use-think").checked,connectors:$("use-connectors").checked,experts:$("use-experts").checked,team:$("use-team").checked,num_ctx:Number($("num-ctx").value),num_predict:Number($("num-predict").value),...more});
       state.messages.push({role:"assistant",content:data.answer,metadata:data.metadata});sent=true;
       try{if(state.chat===id)state.messages=await api("/api/messages?id="+id)}catch{}   // identifiants pour Modifier / Régénérer
-      {const last=state.messages[state.messages.length-1];const a=last&&last.role==="assistant"?latestArtifactOf(last):null;if(a)setTimeout(()=>openArtifact(a),0)
+      {const last=state.messages[state.messages.length-1];const a=last&&last.role==="assistant"?latestArtifactOf(last):null;if(a)setTimeout(()=>{atelier.fresh=a.content;openArtifact(a)},0)
        if(voice.auto&&last?.role==="assistant")setTimeout(()=>{const btns=[...document.querySelectorAll(".message.assistant .response-actions")];const b=btns[btns.length-1]?.querySelector(".speak-btn");speak(last.content,b)},300);voice.auto=false}
       await loadChats();loadPersonal().catch(()=>{});
     }catch(error){state.messages=original;$("prompt").value=message;popError(error)}

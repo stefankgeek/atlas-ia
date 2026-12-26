@@ -74,6 +74,8 @@ class State:
         self.chat_lock = threading.Lock()
         from .artifacts import Artifacts
         self.artifacts = Artifacts()
+        from .page import Store
+        self.pages = Store(self.memory)    # v0.45.0 : pages web retouchées
         self.stills = Artifacts()          # pages montrées en miniature : immobiles, sans script (v0.38.0)
         from .personal import PersonalMemory
         self.personal = PersonalMemory(self.memory)
@@ -460,6 +462,9 @@ class Handler(BaseHTTPRequestHandler):
                 pid=query.get("project",[""])[0]
                 folder=self.state.projects.folder(self.state.projects.get(int(pid))) if pid else None
                 self.json(self.state.files.listing(folder))
+            elif path == "/api/page":
+                from .page import catalogue
+                self.json(catalogue())
             elif path == "/api/downloads":
                 self.json(self.state.downloads.view())
             elif path == "/api/projects":
@@ -720,6 +725,9 @@ class Handler(BaseHTTPRequestHandler):
                     try:self.json(cn.test(str(data.get("id",""))))
                     except MCPError as exc:raise ValueError(str(exc))
                 else:self.json({"error":"Adresse inconnue."},404)
+            elif path.startswith("/api/page/"):
+                from . import page
+                self.json(page.post(self.state,path[len("/api/page/"):],data))
             elif path == "/api/artifacts":
                 aid=self.state.artifacts.add(data.get("kind",""),data.get("content",""),data.get("title",""),self.server.server_port)
                 self.json({"id":aid,"url":"/artifact/"+aid})

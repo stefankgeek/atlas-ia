@@ -491,6 +491,9 @@ def build(name, content):
             raise CannotCreate(f"Atlas ne sait pas fabriquer une image {ext}, mais ce dessin existe en SVG.", Path(name).stem + ".svg")
         raise CannotCreate(f"Atlas ne sait pas fabriquer un vrai fichier {ext}." + (
             " Demande plutôt un dessin SVG." if ext in IMAGE_EXT else ""))
+    if ext in (".html", ".htm"):                         # v0.45.0 : le design d'Atlas est écrit dans le fichier
+        from .page import finish
+        content = finish(content)
     return name, content.encode("utf-8")
 
 

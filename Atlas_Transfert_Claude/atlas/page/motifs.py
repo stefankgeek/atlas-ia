@@ -180,7 +180,7 @@ def draw(name, seed, icon="", label=""):
     """SVG complet. ``icon`` : tracé d'une icône posée en grand au centre, pour montrer le sujet."""
     body = MOTIFS[name if name in MOTIFS else "soleil"][1](random.Random(f"{name}|{seed}"))
     if icon:
-        body += (f'<circle cx="400" cy="300" r="172" fill="{C["ciel"]}"/><circle cx="400" cy="300" r="152" fill="{C["sujet"]}"/>'
-                 f'<g transform="translate(286 186) scale(9.5)" fill="none" stroke="{C["ciel"]}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">{icon}</g>')
+        body += (f'<g class="embleme"><circle cx="400" cy="300" r="136" fill="{C["ciel"]}"/><circle cx="400" cy="300" r="120" fill="{C["sujet"]}"/>'
+                 f'<g transform="translate(310 210) scale(7.5)" fill="none" stroke="{C["ciel"]}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">{icon}</g></g>')
     role = f'role="img" aria-label="{label}"' if label else 'aria-hidden="true"'
     return f'<svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid slice" {role}><rect width="{W}" height="{H}" fill="{C["ciel"]}"/>{body}</svg>'
