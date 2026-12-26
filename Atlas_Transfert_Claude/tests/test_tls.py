@@ -67,7 +67,7 @@ class Certificates(unittest.TestCase):
         (cls.dir / "autre.pem").write_bytes(certificate("Autre", old, "Autre", old))
 
     def serve(self, name="localhost", end=30 * DAY):
-        pem = Path(tempfile.mkstemp(suffix=".pem", dir=self.dir)[1])
+        pem = self.dir / (self.id() + name + str(end.days) + ".pem")
         pem.write_bytes(self.site.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption())
                         + certificate(name, self.site, "Intermediaire", self.middle_key, ca=False, end=end) + self.middle)
         ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
