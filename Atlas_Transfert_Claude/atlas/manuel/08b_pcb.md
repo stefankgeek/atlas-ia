@@ -17,14 +17,14 @@ Conseil: Reste simple. Une petite IA réussit mieux dix composants que cinquante
 
 ## installer-kicad | Installer KiCad
 montre: #pcb-kicad
-questions: installer kicad ; kicad est absent ; pourquoi il faut kicad ; le bouton fabriquer la carte est grisé ; désinstaller kicad
+questions: installer kicad ; kicad est absent ; pourquoi il faut kicad ; le bouton fabriquer la carte est grisé ; désinstaller kicad ; kicad ne se télécharge pas
 mots: kicad freerouting installer logiciel électronique traceur pistes
-voir: atelier-pcb desinstaller
+voir: atelier-pcb telechargement-bloque desinstaller
 KiCad est un logiciel libre et gratuit pour dessiner des cartes. Atlas s'en sert pour le schéma, la carte, les contrôles et la simulation.
 Pourquoi: Sans KiCad, tu peux préparer et corriger un circuit, mais ni le simuler ni le fabriquer.
 Comment: L'installeur d'Atlas l'ajoute si sa case « KiCad » reste cochée. | Sinon, appuie sur « Installer KiCad » ici, ou passe par « Tout installer ». | Attends la fin du téléchargement, 1 Go. | Réponds « Oui » quand Windows demande l'autorisation. | Atlas télécharge ensuite le traceur de pistes, Freerouting, 123 Mo.
 Exemple: Si tu as déjà KiCad 9 ou une version plus récente, Atlas la trouve tout seul.
-Conseil: Garde 11 Go libres sur le disque de Windows. Pour retirer KiCad, passe par la désinstallation d'Atlas ou par les Paramètres de Windows.
+Conseil: Garde 11 Go libres sur le disque de Windows. Si le téléchargement échoue, Atlas écrit la raison : appuie de nouveau sur « Installer KiCad ». Pour retirer KiCad, passe par la désinstallation d'Atlas ou par les Paramètres de Windows.
 
 ## pcb-image | Partir d'une photo ou d'un dessin de schéma
 montre: #pcb-photo

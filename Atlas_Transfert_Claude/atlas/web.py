@@ -4,10 +4,11 @@ import io
 import ipaddress
 import re
 import socket
-import ssl
 import urllib.parse
 from html.parser import HTMLParser
 from concurrent.futures import ThreadPoolExecutor
+
+from . import tls
 
 MAX_BYTES = 8 * 1024 * 1024
 MAX_TEXT = 6000
@@ -42,7 +43,7 @@ def public_target(url):
 
 class PinnedHTTPS(http.client.HTTPSConnection):
     def __init__(self, host, port, ip, timeout=12):
-        super().__init__(host, port, timeout=timeout, context=ssl.create_default_context())
+        super().__init__(host, port, timeout=timeout, context=tls.context())
         self.ip = ip
 
     def connect(self):
