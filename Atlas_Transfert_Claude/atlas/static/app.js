@@ -44,12 +44,11 @@ function fileBlock(name,content){
   const dl=button("Télécharger",()=>working(dl,"Création…",async()=>{const r=await createFile(name,content);downloadBlob(r.name,b64ToBlob(r.data))}));dl.title="Fabriquer le vrai fichier et le télécharger";
   const sv=button("Enregistrer dans Mes fichiers",()=>working(sv,"Création…",async()=>{const r=await createFile(name,content,true);sv.textContent="Enregistré ✓";showNotice("Fichier enregistré : "+r.path+(r.previous?" (ancienne version gardée dans "+r.previous+")":""))}));
   const c=button("Copier",()=>copyText(content,c));
-  bar.append(dl,sv,c);const kind=artifactKind("fichier:"+name);
-  if(kind){const pv=iconButton("eye","Aperçu",()=>openArtifact({kind,content,title:name}));pv.title="Afficher dans le panneau d'aperçu";bar.prepend(pv)}
+  bar.append(dl,sv,c);const item=state.writing?null:panelItem("fichier:"+name,content);if(item)bar.prepend(sideButton(item));
   const text=el("pre","",content);
   if(state.writing){wrap.append(bar,text);return wrap}      // réponse en cours : le fichier n'est pas fini, pas encore de miniature
   const tiles=el("div","file-tiles made single");tiles.append(fileTile({name,content,kind:fileExt(name),excerpt:content.slice(0,700)}));wrap.append(bar,tiles);
-  if(!BUILT.test(name)){wrap.append(text);return wrap}
+  if(!BUILT.test(name)){wrap.append(text);if(item)shorten(wrap,text,item);return wrap}
   const more=el("details","file-source");const head=el("summary","","Voir le texte écrit par Atlas");head.title="Tout le contenu du fichier, avant sa mise en page";more.append(head,text);wrap.append(more);return wrap;
 }
 // Formats fabriqués par Atlas : la miniature montre le résultat, le texte de départ est replié.
@@ -62,8 +61,8 @@ function codeBlock(lang,code){
   const c=button("Copier",()=>copyText(code,c));
   const d=button("Enregistrer",()=>{const name=prompt("Nom du fichier à télécharger :",codeExtension(lang)==="Dockerfile"?"Dockerfile":"programme."+codeExtension(lang));if(name)saveFile(name.replace(/[<>:"/\\|?*\x00-\x1f]/g,"_"),code)});
   bar.append(c,d);const pre=el("pre","",code);wrap.append(bar,pre);
-  const kind=artifactKind(lang);
-  if(kind){const pv=iconButton("eye","Aperçu",()=>openArtifact({kind,content:code,title:artifactTitle(kind,code)}));pv.title="Afficher dans le panneau d'aperçu";bar.prepend(pv)}
+  const item=state.writing?null:panelItem(lang,code);      // réponse en cours : le bloc n'est pas fini, il s'ouvrira à la fin
+  if(item){bar.prepend(sideButton(item));shorten(wrap,pre,item)}
   const runtime=RUN_ALIASES[String(lang||"").toLowerCase()]||String(lang||"").toLowerCase();
   if(RUNNABLE.has(runtime)){
     const out=el("pre","run-output hidden");
@@ -84,7 +83,7 @@ async function runCode(runtime,code,out,btn){
   }catch(e){
     out.classList.add("fail");out.textContent=e.message;
     if(/absente/.test(e.message)){out.append("\n");out.append(button("Télécharger l'environnement "+runtime,async()=>{out.textContent="Téléchargement de l'image Docker (quelques minutes)…";try{await api("/api/run/prepare",{language:runtime});out.textContent="Environnement prêt : clique de nouveau sur Exécuter."}catch(x){out.textContent=x.message}},"secondary"))}
-    else if(/Docker/.test(e.message)){out.append("\n");out.append(button("Vérifier & réparer",()=>$("diag-open").click(),"secondary"))}
+    else if(/docker/i.test(e.message)){out.append("\n");out.append(button("Vérifier & réparer",()=>$("diag-open").click(),"secondary"))}
   }finally{btn.disabled=false}
 }
 function toStudio(runtime,code){
@@ -167,75 +166,6 @@ function chartBlock(code){
   return wrap;
 }
 
-// --- Artefacts (v0.9.1) : aperçu HTML / SVG / Mermaid dans un panneau isolé (iframe sandbox). ---
-function artifactKind(lang){
-  const l=String(lang||"").trim().toLowerCase();const f=l.match(/^(?:fichier|file):.*\.([a-z0-9]+)$/);const ext=f?f[1]:l;
-  if(["html","htm","xhtml"].includes(ext))return "html";
-  if(ext==="svg")return "svg";
-  if(["mermaid","mmd"].includes(ext))return "mermaid";
-  return null;
-}
-function artifactTitle(kind,code){
-  const t=kind==="html"?(code.match(/<title[^>]*>([^<]{1,80})<\/title>/i)||[])[1]:kind==="svg"?"Dessin SVG":({graph:"Organigramme",flowchart:"Organigramme",sequencediagram:"Diagramme de séquence",gantt:"Diagramme de Gantt",classdiagram:"Diagramme de classes",statediagram:"Diagramme d'états","statediagram-v2":"Diagramme d'états",erdiagram:"Schéma de base de données",pie:"Camembert",mindmap:"Carte mentale",timeline:"Frise chronologique",journey:"Parcours utilisateur"}[(code.trim().split(/\s/)[0]||"").toLowerCase()]||"Schéma");
-  return (t||"Page HTML").trim();
-}
-function artifactsOfChat(){
-  const out=[];
-  state.messages.forEach((m,mi)=>{
-    if(m.role!=="assistant")return;
-    const lines=String(m.content).split("\n");let code=null,lang="";
-    for(const line of lines){
-      const f=line.match(/^\s*(```+|~~~+)(.*)$/);
-      if(f){if(code===null){code=[];const h=f[2].trim();lang=/^(fichier|file):/i.test(h)?h:h.split(/\s/)[0]}else{const kind=artifactKind(lang);const content=code.join("\n");if(kind&&content.trim()){const t=/^(fichier|file):/i.test(lang)?lang.replace(/^(fichier|file):/i,"").trim():artifactTitle(kind,content);out.push({kind,content,title:t,message:mi})}code=null}continue}
-      if(code!==null)code.push(line);
-    }
-  });
-  return out;
-}
-const art={items:[],current:null,code:false};
-function renderArtifactVersions(){
-  const sel=$("artifact-version");sel.replaceChildren();
-  art.items=artifactsOfChat();
-  if(art.current&&!art.items.some(x=>x.content===art.current.content))art.items.push(art.current);
-  const counts={};
-  art.items.forEach((a,i)=>{counts[a.title]=(counts[a.title]||0)+1;const o=new Option(a.title+(counts[a.title]>1?" · version "+counts[a.title]:""),String(i));sel.append(o)});
-  const idx=art.items.findIndex(x=>x===art.current||x.content===art.current?.content);
-  if(idx>=0)sel.value=String(idx);
-  sel.disabled=art.items.length<2;
-}
-async function showArtifact(){
-  const a=art.current;if(!a)return;
-  $("artifact-code").textContent=a.content;
-  $("artifact-code").classList.toggle("hidden",!art.code);$("artifact-frame").classList.toggle("hidden",art.code);
-  $("artifact-tab-code").classList.toggle("active",art.code);$("artifact-tab-preview").classList.toggle("active",!art.code);
-  if(!art.code){
-    try{const r=await api("/api/artifacts",{kind:a.kind,content:a.content,title:a.title});if(art.current===a)$("artifact-frame").src=r.url}
-    catch(e){$("artifact-frame").removeAttribute("src");art.code=true;showArtifact();popError(e)}
-  }
-}
-function openArtifact(a){
-  art.current=a;art.code=false;
-  $("artifact-panel").classList.remove("hidden");document.querySelector(".shell").classList.add("with-artifact");
-  renderArtifactVersions();showArtifact();
-}
-function closeArtifact(){
-  $("artifact-panel").classList.add("hidden");$("artifact-panel").classList.remove("wide");
-  document.querySelector(".shell").classList.remove("with-artifact","artifact-wide");$("artifact-frame").removeAttribute("src");art.current=null;
-}
-function latestArtifactOf(msg){const all=artifactsOfChat();const i=state.messages.indexOf(msg);const mine=all.filter(a=>a.message===i);return mine[mine.length-1]||null}
-$("artifact-close").addEventListener("click",closeArtifact);
-$("artifact-tab-preview").addEventListener("click",()=>{art.code=false;showArtifact()});
-$("artifact-tab-code").addEventListener("click",()=>{art.code=true;showArtifact()});
-$("artifact-reload").addEventListener("click",()=>{art.code=false;showArtifact()});
-$("artifact-wide").addEventListener("click",()=>{document.querySelector(".shell").classList.toggle("artifact-wide")});
-$("artifact-version").addEventListener("change",()=>{const a=art.items[Number($("artifact-version").value)];if(a){art.current=a;showArtifact()}});
-$("artifact-copy").addEventListener("click",()=>{if(art.current)copyText(art.current.content,$("artifact-copy"))});
-$("artifact-download").addEventListener("click",()=>{
-  const a=art.current;if(!a)return;const ext={html:"html",svg:"svg",mermaid:"mmd"}[a.kind];
-  let name=/\.[a-z0-9]+$/i.test(a.title)?a.title:a.title+"."+ext;name=name.replace(/[<>:"/\\|?*\x00-\x1f]/g,"_");
-  downloadBlob(name,new Blob([a.content],{type:a.kind==="svg"?"image/svg+xml":"text/plain;charset=utf-8"}));
-});
-
 // --- Markdown sûr (v0.9) : construit le DOM élément par élément, aucun HTML du modèle n'est interprété. ---
 const INLINE_RE=/(`+)([\s\S]*?[^`])\1(?!`)|\\\((.+?)\\\)|\$(?![\s$])([^$\n]+?)(?<!\s)\$(?![\w$])|\*\*(?!\s)(.+?)(?<!\s)\*\*|__(?!\s)(.+?)(?<!\s)__|~~(.+?)~~|\*(?![\s*])(.+?)(?<![\s*])\*|(?<![\w\\])_(?![\s_])(.+?)(?<![\s_])_(?!\w)|\[([^\]\n]+)\]\(([^)\s]+)\)|(https?:\/\/[^\s<>()]+[^\s<>().,;:!?'"»])/g;
 function mathNode(tex,display){
@@ -288,14 +218,8 @@ function renderText(parent,text){
   const isBlank=l=>!l.trim();
   while(i<lines.length){
     const line=lines[i];
-    const fence=line.match(/^\s*(```+|~~~+)(.*)$/);
-    if(fence){
-      const h=fence[2].trim();const lang=/^(fichier|file):/i.test(h)?h:h.split(/\s/)[0];const code=[];i++;
-      // Un document peut contenir du code : « ```python » y ouvre un bloc intérieur, que le « ``` » suivant referme.
-      const whole=/^(fichier|file):/i.test(h);let inner=false;
-      while(i<lines.length){const t=lines[i].trim();if(t.startsWith(fence[1])){if(inner)inner=false;else if(whole&&/^[\w+#-]+$/.test(t.slice(fence[1].length)))inner=true;else break}code.push(lines[i++])}
-      i++;parent.append(codeBlock(lang,code.join("\n")));continue;
-    }
+    const fence=readFence(lines,i);
+    if(fence){parent.append(codeBlock(fence.lang,fence.code));i=fence.next;continue}
     const mOpen=line.trim().match(/^(\$\$|\\\[)(.*)$/);
     if(mOpen){
       const close=mOpen[1]==="$$"?"$$":"\\]";let body=mOpen[2];
@@ -966,6 +890,7 @@ const INFOS={
   activite:"Chaque ligne donne l'heure, le type et ce qui se passe : modèle chargé ou retiré de la mémoire, mémoire du PC et de la carte graphique, question traitée, souvenir enregistré, apprentissage, téléchargement, erreur. Le texte de tes conversations et de tes souvenirs n'y est jamais écrit, et les clés sont masquées. Remonte dans la liste pour arrêter le défilement.",
   fenetrenoire:"C'est la même liste, dans une fenêtre à part. Tu peux la fermer à tout moment : Atlas continue de marcher. Décoche la case si tu ne veux plus la voir au démarrage.",
   reprendre:"À la désinstallation, « Exporter puis retirer » copie tes données dans un dossier « Atlas-export ». Ici, Atlas le relit : il vérifie que chaque fichier est intact, puis ajoute discussions, souvenirs, projets, apprentissage, skills et réglages au prochain démarrage. Rien n'est effacé : un fichier différent déjà présent est d'abord copié dans _backups, et une clé déjà renseignée est gardée.",
+  panneaucode:"Le code de la discussion s'ouvre ici en grand, avec ses numéros de ligne. Le menu du haut passe d'un bloc à l'autre et d'une version à l'autre. « Exécuter » lance le programme dans un bac à sable, sans Internet ni accès à tes fichiers : il lui faut Docker. Une page web, un dessin SVG ou un schéma s'affiche aussi en vrai, avec « Aperçu ». Échap ferme le panneau.",
   miseajour:"Atlas vérifie chaque nouvelle version avant de la garder. Problème grave : il remet l'ancienne tout seul. Petit défaut : il garde la nouvelle et te dit quelle fonction est concernée. Tes conversations et tes réglages ne sont jamais touchés. Plus de détails : « Manuel », fiche « Mettre Atlas à jour ».",
   // v0.25.0 : images jointes.
   retenirimage:"Atlas garde le texte que tu valides, pas l'image. Il s'en sert ensuite pour répondre à tes questions, avec toutes tes IA locales, sans que tu remettes la photo. Une IA peut mal lire une image : sans ce clic, Atlas ne retient rien de sa réponse. Ce que tu écris toi-même alimente tes souvenirs comme avant. Le texte reste sur ton PC et se supprime dans « Mémoire locale ».",
@@ -3335,6 +3260,7 @@ loadProjects().catch(()=>{});
           :"Ton IA est installée, elle a un objectif, une note de départ et une première séance derrière elle."),
         text("Pour la suite, quatre habitudes suffisent :"),
         list(["Parle-lui dans le chat, comme à une personne. Glisse-lui un document, ou demande-lui d'en créer un : PDF, Word, Excel ou archive ZIP. Une miniature montre chaque fichier.","Confie-lui un travail : un but, un dossier, et il agit étape par étape. Dis-lui ensuite si le résultat est bon, c'est ainsi qu'il apprend.","Lance une séance du Professeur de temps en temps, ou coche les séances régulières dans ses réglages.","Repasse un examen après un entraînement pour voir ses progrès."]),
+        text("Atlas t'a écrit un programme ? « Ouvrir à droite », sur le bloc de code, l'affiche en grand à côté de la discussion."),
         text("Tu préfères écouter ? « Lire », sous une réponse, la lit à voix haute. « Belles voix » installe une voix plus naturelle."),
         text("Tu connais un bon forum ou un cours en ligne ? « Apprendre un site » : colle le lien, et Atlas lit tout ce site, sans en sortir, pour en tirer des fiches."),
         text("Tu aimes l'électronique ? L'« Atelier PCB » transforme une phrase en schéma, en simulation et en carte prête à commander."),
