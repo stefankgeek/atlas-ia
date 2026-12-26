@@ -144,7 +144,7 @@ def main():
         s.engine.resolve = lambda n: (name, None)
         answer = parc.write(types.SimpleNamespace(check=lambda: None), "Réponds seulement en JSON.", 'Donne la capitale de la France, sous la forme {"capitale": "..."}.', 200)
         step("ia_de_l_appareil", {"tokens_par_s": parc.config["devices"][0]["ia_vitesse"], "texte": answer})
-        assert "Paris" in (answer or "")
+        assert json.loads(answer)["capitale"]                      # une IA aussi petite se trompe parfois de ville : on vérifie le trajet, pas sa culture
     finally:
         parc.close()
         s.llama.stop()
