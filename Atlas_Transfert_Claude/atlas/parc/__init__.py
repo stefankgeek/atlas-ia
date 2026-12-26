@@ -61,7 +61,7 @@ class Parc:
         except (OSError, ValueError):
             pass
         self.gate, self.error, self.code, self.address = None, "", None, None
-        self.live, self.tunnels, self.sharing, self.journal = {}, {}, set(), []
+        self.live, self.tunnels, self.sharing, self.journal, self.seen_hosts = {}, {}, set(), [], (0, [])
         self.queue = Queue()
         self.meter, self.here, self.here_task, self.nodes = None, {}, None, []
         self.child = Child(self)
@@ -292,12 +292,19 @@ class Parc:
         if fresh:
             self.say(f"{self.name(i)} est connecté.")
 
+    def hosts(self):
+        """Adresses de ce PC, relues au plus une fois par minute : certains systèmes mettent des secondes à répondre."""
+        at, found = self.seen_hosts
+        if not found or time.monotonic() - at > 60:
+            self.seen_hosts = at, found = time.monotonic(), porte.addresses()
+        return found
+
     def beat(self, i, data):
         self.heard(i, data)
         task = str(data.get("task") or "")
         ours = not task or self.queue.beat(i, task, float(data.get("progress") or 0))
         busy = i in self.sharing or task
-        return {"limits": self.device(i)["limits"], "cancel": "" if ours else task, "share": i in self.sharing, "hosts": porte.addresses(), "wait": 2 if busy else 3 if self.strategy.running else 5}
+        return {"limits": self.device(i)["limits"], "cancel": "" if ours else task, "share": i in self.sharing, "hosts": self.hosts(), "wait": 2 if busy else 3 if self.strategy.running else 5}
 
     def fits(self, i):
         """Un appareil qui prête sa mémoire au chat ne reçoit rien d'autre : la réponse en cours passe avant tout."""

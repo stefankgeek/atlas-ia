@@ -12,6 +12,7 @@ import os
 import queue
 import re
 import socket
+import socketserver
 import ssl
 import threading
 import time
@@ -85,6 +86,11 @@ class Gate(ThreadingHTTPServer):
         self.fingerprint, self.pin, self.tls = identity["fingerprint"], public_pin(crt), server_context(crt, key)
         self.slots = threading.BoundedSemaphore(200)
         super().__init__((host, port), Handler)
+
+    def server_bind(self):
+        """Sans la recherche du nom de la machine que fait HTTPServer : elle peut bloquer longtemps, sur macOS surtout."""
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = "atlas", self.server_address[1]
 
     def verify_request(self, request, address):
         return private_ip(address[0])
