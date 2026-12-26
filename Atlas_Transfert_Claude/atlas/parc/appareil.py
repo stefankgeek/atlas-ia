@@ -22,6 +22,7 @@ import random
 import re
 import select
 import shutil
+import signal
 import socket
 import ssl
 import subprocess
@@ -1259,6 +1260,7 @@ class Client:
         os.execv(sys.executable, [sys.executable, str(here), "travailler"])
 
     def run(self):
+        signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))       # arrêt demandé par le système : le moteur s'arrête aussi
         say("Appareil « %s » au service d'Atlas. Ctrl+C pour arrêter." % self.config["name"])
         sweep()
         threading.Thread(target=self.beating, daemon=True).start()

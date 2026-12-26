@@ -195,10 +195,10 @@ class LlamaCpp:
                 self._tidy(p.parent, self.path)
         self._save(models=c)
 
-    def items(self):
-        """Mêmes champs que la liste d'Ollama. ``size`` est la place en mémoire, ``disk`` celle sur le disque."""
+    def items(self, shared=True):
+        """Mêmes champs que la liste d'Ollama. ``size`` est la place en mémoire, ``disk`` celle sur le disque. ``shared`` : avec l'IA répartie du mini-datacenter."""
         return [{"name": n, "size": sum(f["size"] for f in m["files"] if not f.get("table")), "disk": sum(f["size"] for f in m["files"]),
-                 "digest": m["digest"], "atlas_llama": True} for n, m in self.models().items()]
+                 "digest": m["digest"], "atlas_llama": True, **({"reparti": True} if n.startswith(PREFIX + "reparti/") else {})} for n, m in self.models().items() if shared or not n.startswith(PREFIX + "reparti/")]
 
     def missing(self):
         here = self.models()

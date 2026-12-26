@@ -86,7 +86,7 @@ def select_installed(items,hw,limit=0):
     """``limit`` (Go) : le mode Économique préfère une IA plus petite, s'il y en a une."""
     # v0.22.0 : un modèle « Non censuré » ne répond que dans le chat, quand l'option est active.
     from .uncensored import is_uncensored
-    items=[x for x in items if not is_uncensored(x.get("name"))]
+    items=[x for x in items if not is_uncensored(x.get("name")) and not x.get("reparti")]   # v0.48.0 : l'IA répartie se choisit à la main
     if not items:
         raise ValueError("Aucun modèle local installé.")
     # v0.25.0 : un modèle de vision ne répond au texte que s'il est seul.

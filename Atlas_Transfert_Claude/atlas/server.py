@@ -50,7 +50,7 @@ from .lessons import Lessons
 
 STATIC = Path(__file__).parent / "static"
 DATA = Path(os.getenv("LOCALAPPDATA", Path.home() / ".local/share")) / "Atlas IA Local"
-SCREEN = ("/app.js","/code.js","/agent.js","/telecharger.js","/atelier.js","/style.css","/atelier.css")   # fichiers de l'interface
+SCREEN = ("/app.js","/code.js","/agent.js","/telecharger.js","/atelier.js","/parc.js","/style.css","/atelier.css","/parc.css")   # fichiers de l'interface
 MAX_BODY = 36 * 1024 * 1024   # fichiers joints de 25 Mo encodés en base64
 
 

@@ -425,10 +425,16 @@ class Strategy:
             self.running, self.last_run = False, time.time()
 
     def choose(self, rows):
-        """Le plus rapide pour une réponse habituelle ; en mode économie, le moins d'énergie par réponse."""
-        if self.parc.config["mode"] == "eco" and all(r.get("watts") for r in rows):
+        """Selon le mode : la réponse la plus rapide, la moins gourmande, ou celle qui libère la mémoire de ce PC."""
+        mode, alone = self.parc.config["mode"], next((r for r in rows if r["id"] == "local"), None)
+        if mode == "eco" and all(r.get("watts") for r in rows):
             return min(rows, key=lambda r: answer_time(r) * r["watts"])
-        return min(rows, key=answer_time)
+        if mode == "capacite":
+            rows = [r for r in rows if r["devices"]] or rows
+        best = min(rows, key=answer_time)
+        if mode in ("auto", "apprentissage") and alone and best["devices"] and answer_time(alone) <= answer_time(best) * 1.1:
+            return alone                                # moins de 10 % de gain : les appareils restent libres
+        return best
 
     def use(self, name, files, caps, model, row):
         stamp = "".join(f"{f}{Path(f).stat().st_size}" for f in files) + json.dumps(row["args"])

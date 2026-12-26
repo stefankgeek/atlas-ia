@@ -533,7 +533,7 @@ class Parc:
     def models(self):
         out = []
         for m in self.state.neurolab.models():
-            if m["ok"] and not m["name"].startswith("llama.cpp/reparti/"):
+            if m["ok"] or m["name"].startswith("llama.cpp/"):      # une IA en plusieurs fichiers se répartit aussi
                 out.append({"name": m["name"], "gb": m["gb"]})
         return out
 
@@ -577,6 +577,9 @@ class Parc:
             return self.view()
         if name == "arreter":
             self.halt()
+            return self.view()
+        if name == "fin":
+            self.strategy.stop()
             return self.view()
         if name == "ia":
             return self.install_ai(i, str(data.get("name", "")))
