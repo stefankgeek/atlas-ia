@@ -682,6 +682,12 @@ v0.45.0-exp (de belles pages web), 26/12/2026 :
   outils/test_depuis_ancienne.py part de la vraie 0.41.0 : la nouvelle version est gardée, et une version cassée exprès laisse l'ancienne intacte. Lancé aussi sous Windows avant chaque publication.
 
 
+v0.46.0-exp (les options du message se cachent), 26/12/2026 :
+- tests/test_options_chat.py : les 12 options derrière le bouton, cachées au départ ; résumé limité à ce qui a changé.
+- Page ouverte dans Chromium à 1280, 390 et 340 px, clair et sombre : ouverture, choix gardés, fermeture au clic dans le message, à la frappe et avec Échap, « Ouvrir ce réglage » du manuel, Mode expert.
+- Hauteur de la zone de message mesurée à 1280 px : 223 px avant (283 en Mode expert), 170 px après. À 390 px : 388 avant (633 en Mode expert), 170 après.
+- NON vérifié : la vraie fenêtre Windows de l'auteur.
+
 v0.47.0-exp (un dossier entier dans la mémoire), 26/12/2026 :
 - tests/test_import_folder.py : même nom dans deux sous-dossiers, dossier choisi deux fois, fichier modifié ajouté sans remplacer l'ancien, chemin très long, tri des fichiers, envoi au vrai serveur.
 - Page ouverte dans Chromium avec un vrai dossier de 47 fichiers (Word, Excel, textes, PDF protégé, vidéo, fichier vide, node_modules) sur trois niveaux : arrêt en cours, reprise,

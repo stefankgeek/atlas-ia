@@ -54,13 +54,13 @@ Conseil: Si le dossier choisi est introuvable, par exemple sur une clé USB déb
 ouvre: interface-open
 fenetre: interface-dialog
 reglages: interface-expert
-questions: à quoi sert le mode expert ; afficher tous les outils ; où sont les réglages avancés ; plus d'options
+questions: à quoi sert le mode expert ; afficher tous les outils ; où sont les réglages avancés
 mots: expert avancé simple options réglages afficher cachés
 voir: menu apparence
 Le Mode expert montre tout le temps les outils et les réglages avancés.
 Pourquoi: Sans lui, l'écran reste simple. Aucune fonction n'est retirée : elles restent à un clic.
 Comment: Ouvre « Paramètres », puis « Apparence & mode ». | Coche « Toujours montrer les outils et réglages avancés ».
-Exemple: Sans le Mode expert, l'agent et le style de réponse sont derrière « Plus d'options », sous la zone de texte.
+Exemple: Sans le Mode expert, « Activité en direct » est derrière « Plus d'outils », dans « Paramètres ».
 
 ## protection-pc | Protéger mon PC de la chaleur
 ouvre: protection-open

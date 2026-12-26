@@ -555,7 +555,7 @@ async function refreshStatus(){
     }
     $("pull-model").disabled=s.download.active||state.busy||!!s.evolution_active;
     $("download-progress").value=s.download.progress;$("download-text").textContent=downloadText(s.download);downloadActions("download-actions",s.download);
-    $("data-path").textContent=s.data_path;
+    $("data-path").textContent=s.data_path;optionsNow();
     $("stage").textContent=s.evolution_active?"Évolution neuronale en cours…":s.progress||"Entrée pour envoyer · Maj+Entrée pour sauter une ligne · Échap pour arrêter";
     if(state.busy&&$("pending-stage"))$("pending-stage").textContent=s.progress||"Atlas travaille…";
   }catch(e){$("sidebar-status").textContent="Interface déconnectée";$("sidebar-dot").classList.remove("on")}finally{state.statusLoading=false}
@@ -938,7 +938,8 @@ const INFOS={
   sujets:"Laisse « Atlas choisit », ou donne toi-même une IA à un sujet. L'estimation d'Atlas vient de la taille et de la spécialité de l'IA, pas d'un examen : « Comparer deux IA », dans « Mes IA installées », te donne une vraie réponse. Les IA sans refus ne sont jamais proposées ici.",
   theme:"Choisis si Atlas s'affiche sur fond clair ou sombre. « Comme Windows » suit le réglage de ton PC, même s'il change le soir.",
   telechargements:"Chaque bouton « Télécharger » d'Atlas suit ces choix. « Compressé » réunit et réduit les fichiers : 7z par défaut, ZIP, ou RAR si WinRAR est installé. Le dossier de départ est Téléchargements. Un fichier déjà présent n'est jamais remplacé : le nouveau s'appelle « nom (2) ».",
-  modeexpert:"Atlas range ses outils avancés pour garder un écran simple. Coche cette case pour les voir tout le temps. Décochée, ils restent à un clic : « Plus d'outils » dans le menu, « Plus d'options » sous la zone de texte et « Réglages avancés » dans les fenêtres. Aucune fonction n'est retirée.",
+  optionschat:"« Options » montre les réglages du message : l'IA, Internet, la réflexion, la mémoire, le niveau, le mode, le style, l'agent et les autres. Choisis, puis clique dans ton message : elles se recachent et laissent plus de place à la discussion. Tes choix restent actifs. À côté du bouton, Atlas écrit l'IA choisie et ce que tu as changé.",
+  modeexpert:"Atlas range ses outils avancés pour garder un écran simple. Coche cette case pour les voir tout le temps. Décochée, ils restent à un clic : « Plus d'outils » dans le menu et « Réglages avancés » dans les fenêtres. Les options du message ont leur propre bouton, « Options ». Aucune fonction n'est retirée.",
   comparer:"Atlas pose la même question à deux IA installées, l'une après l'autre, et affiche les deux réponses avec leur vitesse. La seconde attend que la première soit sortie de la mémoire. Rien n'est ajouté à tes conversations.",
   toutinstaller:"Un seul accord prépare ton PC : Atlas télécharge et installe chaque logiciel coché, l'un après l'autre, y compris l'IA qui regarde les images. S'il manque de la place ou de la mémoire, elle est ignorée et la liste dit pourquoi. Sans winget, il prend l'installateur officiel et vérifie sa signature. Restent à toi : les fenêtres d'autorisation de Windows (KiCad, Tailscale, WSL et Docker), le contrat de Docker à son premier lancement et la connexion à ton compte Tailscale. Chaque « i » de la liste ouvre la fiche du logiciel.",
   activite:"Chaque ligne donne l'heure, le type et ce qui se passe : modèle chargé ou retiré de la mémoire, mémoire du PC et de la carte graphique, question traitée, souvenir enregistré, apprentissage, téléchargement, erreur. Le texte de tes conversations et de tes souvenirs n'y est jamais écrit, et les clés sont masquées. Remonte dans la liste pour arrêter le défilement.",
@@ -1238,6 +1239,7 @@ $("export").addEventListener("click",()=>{
   saveFile("conversation-atlas.md",text);
 });
 function updatePrivacy(){
+  optionsNow();
   if(!uncensored.on&&isOnline($("model").value)){
     $("privacy-label").textContent="IA en ligne gratuite : ta demande part sur Internet, sans tes souvenirs ni tes notes. Évite les données privées.";return;
   }
@@ -3162,6 +3164,7 @@ function applyProjectSettings(pid){
   if(s.web_mode){$("web-mode").value=s.web_mode;if(typeof updatePrivacy==="function")updatePrivacy()}
   if(s.model&&[...$("model").options].some(o=>o.value===s.model))$("model").value=s.model;
   if(s.agent&&[...$("chat-agent").options].some(o=>o.value===s.agent))$("chat-agent").value=s.agent;
+  optionsNow();
 }
 function fillSelect(id,source){const sel=$(id);const keep=sel.options[0];sel.replaceChildren(keep,...[...$(source).options].filter(o=>o.value&&o.value!=="auto"&&o.value!=="none"&&!isOnline(o.value)).map(o=>new Option(o.textContent,o.value)))}
 async function openProject(id){
@@ -3260,7 +3263,7 @@ loadProjects().catch(()=>{});
         row(action("Installer cette IA","/api/catalogue/install",()=>({backend:"ollama",id:s.suggested.id,confirm:true}),"Lancement du téléchargement…"),installAll("secondary"),open("Voir toutes les IA","catalogue-open"))];
     },
     niveau(s){
-      const out=[text("Une IA refuse parfois une question légale par excès de prudence. Le menu « Niveau », sous ton message dans le chat, te laisse choisir. Il revient à « Normal » à chaque ouverture d'Atlas."),
+      const out=[text("Une IA refuse parfois une question légale par excès de prudence. Le menu « Niveau », derrière « Options » sous ton message, te laisse choisir. Il revient à « Normal » à chaque ouverture d'Atlas."),
         list(["Normal : ton IA habituelle, avec ses refus.","Non censuré : une autre IA locale, dont on a retiré les refus. Elle parle de presque tout sans faire la morale, et signale encore un danger réel.","Extrême : la même IA, sans avertissement ni détour, même sur des sujets crus ou sombres. Réservé aux adultes, avec une confirmation."]),
         text("Ce qui reste protégé, même en « Extrême » :"),
         list(["Atlas demande à l'IA de ne pas aider à causer un tort grave à quelqu'un (armes, virus, piratage) et de refuser tout contenu sexuel impliquant un mineur. C'est une consigne : elle peut parfois ne pas la suivre.",
@@ -3437,7 +3440,8 @@ loadProjects().catch(()=>{});
 
   // « Ouvrir ce réglage » : ouvre l'écran par son bouton habituel, puis entoure le réglage. Rien n'est modifié.
   const visible=n=>!!n&&n.getClientRects().length>0;
-  const canOpen=s=>!!s.ouvre&&s.ouvre!=="-"||visible(target(s));
+  const tucked=n=>!!n?.closest("#chat-options")&&!n.closest("label.hidden");      // derrière « Options »
+  const canOpen=s=>!!s.ouvre&&s.ouvre!=="-"||visible(target(s))||tucked(target(s));
   async function show(s){
     const inside=target(s)?.closest("dialog")||(target(s)?null:$(s.fenetre));
     document.querySelectorAll("dialog[open]").forEach(d=>{if(d!==inside)d.close()});
@@ -3559,18 +3563,47 @@ loadProjects().catch(()=>{});
 })();
 
 // v0.30.0 : menu à 7 entrées, thème, Mode expert et « Tout arrêter ».
-/** Rend visible un élément rangé : groupes du menu, « Plus d'outils », « Plus d'options », « Réglages avancés ». */
+/** Rend visible un élément rangé : groupes du menu, « Plus d'outils », « Options » du message, « Réglages avancés ». */
 function reveal(n){
   if(!n)return;
   for(let d=n.closest("details");d;d=d.parentElement.closest("details"))d.open=true;
   n.closest(".nav-children")?.classList.toggle("more",!!n.closest(".nav-advanced")||n.closest(".nav-children").classList.contains("more"));
-  if(n.closest("#rare-options"))moreOptions(true);
+  if(n.closest("#chat-options"))chatOptions(true);
 }
-function moreOptions(open){$("rare-options").classList.toggle("open",open);$("more-options").setAttribute("aria-expanded",open);$("more-options").textContent=open?"Moins d'options":"Plus d'options"}
+/** Options du message : ouvertes par leur bouton, recachées dès qu'on revient au message ou ailleurs. */
+function chatOptions(open){
+  $("chat-options").classList.toggle("hidden",!open);$("options-toggle").setAttribute("aria-expanded",open);
+  $("options-label").textContent=open?"Cacher":"Options";optionsNow();
+}
+/** Résumé à côté du bouton : l'IA, puis seulement ce qui a été changé. */
+function optionsNow(){
+  const name=id=>$(id).selectedOptions[0]?.textContent||"",on=id=>$(id).checked,out=[];
+  const level=$("freedom").value!=="normal";
+  out.push(level?name("freedom"):name("model").replace(" (matériel)",""));
+  const web={on:"Internet forcé",deep:"Recherche approfondie",off:"Sans Internet"}[$("web-mode").value];if(web)out.push(web);
+  if(on("use-think"))out.push("Réflexion");
+  if(!on("use-memory"))out.push("Sans mémoire");
+  if($("persona").value!=="general")out.push(name("persona"));
+  if($("reply-style").value!=="normal")out.push("Style "+name("reply-style").toLowerCase());
+  if($("chat-agent").value==="none")out.push("Sans agent");else if($("chat-agent").value!=="auto")out.push("Agent "+name("chat-agent"));
+  if(!on("use-skills"))out.push("Sans skills");
+  if(!on("use-connectors")&&!$("use-connectors-wrap").classList.contains("hidden"))out.push("Sans connecteurs");
+  if(on("use-team"))out.push("Travail à plusieurs");
+  if(on("use-experts"))out.push("Experts réseau");
+  const text=$("chat-options").classList.contains("hidden")?out.filter(Boolean).join(" · "):"";
+  if($("options-now").textContent!==text)$("options-now").textContent=$("options-now").title=text;
+}
 (()=>{
   const root=document.documentElement,expert=()=>root.dataset.expert==="1";
   const openPanels=()=>document.querySelectorAll("details.expert").forEach(d=>{d.open=expert()});
-  $("more-options").onclick=()=>moreOptions(!$("rare-options").classList.contains("open"));
+  const box=$("chat-options"),toggle=$("options-toggle"),shown=()=>!box.classList.contains("hidden");
+  toggle.onclick=()=>chatOptions(!shown());
+  box.addEventListener("change",optionsNow);
+  // En capture : un bouton qui ouvre les options (manuel, fiche d'agent) passe après cette fermeture.
+  document.addEventListener("click",e=>{if(shown()&&!box.contains(e.target)&&!toggle.contains(e.target))chatOptions(false)},true);
+  $("prompt").addEventListener("input",()=>{if(shown())chatOptions(false)});
+  for(const n of [box,toggle])n.addEventListener("keydown",e=>{if(e.key==="Escape"&&shown()){e.preventDefault();e.stopPropagation();chatOptions(false);toggle.focus()}});
+  optionsNow();
   document.querySelectorAll(".nav-more").forEach(b=>{const label=b.textContent;b.setAttribute("aria-expanded","false");b.onclick=()=>{const open=b.parentElement.classList.toggle("more");b.setAttribute("aria-expanded",open);b.textContent=open?"Moins d'outils":label}});
   // Le groupe ouvert reste entier à l'écran, même en bas du menu.
   document.querySelectorAll(".nav-group-item>summary").forEach(b=>b.addEventListener("click",()=>setTimeout(()=>{if(b.parentElement.open)b.parentElement.scrollIntoView({block:"center"})},0)));
