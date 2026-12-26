@@ -680,3 +680,10 @@ v0.45.0-exp (de belles pages web), 26/12/2026 :
 - NON vérifié : l'ambiance d'un vrai site Internet, une vraie IA dans la fenêtre d'Atlas du début à la fin, l'envoi réel du formulaire, une mise en ligne, et le PC Windows de l'auteur.
 - Mise à jour du 26/12/2026 annulée sur le PC de l'auteur (0.41.0 vers 0.44.0), programme déplacé : 12 échecs reproduits à l'identique sous Linux avec la dictée installée, puis corrigés.
   outils/test_depuis_ancienne.py part de la vraie 0.41.0 : la nouvelle version est gardée, et une version cassée exprès laisse l'ancienne intacte. Lancé aussi sous Windows avant chaque publication.
+
+
+v0.46.0-exp (les options du message se cachent), 26/12/2026 :
+- tests/test_options_chat.py : les 12 options derrière le bouton, cachées au départ ; résumé limité à ce qui a changé.
+- Page ouverte dans Chromium à 1280, 390 et 340 px, clair et sombre : ouverture, choix gardés, fermeture au clic dans le message, à la frappe et avec Échap, « Ouvrir ce réglage » du manuel, Mode expert.
+- Hauteur de la zone de message mesurée à 1280 px : 223 px avant (283 en Mode expert), 170 px après. À 390 px : 388 avant (633 en Mode expert), 170 après.
+- NON vérifié : la vraie fenêtre Windows de l'auteur.

@@ -6,6 +6,14 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.46.0 : les options du message se cachent
+
+- **Un seul bouton « Options »** sous la zone de texte montre le modèle, Internet, la réflexion, la mémoire, le niveau, le mode, le style, l'agent et le reste. Il remplace « Plus d'options ».
+- **Cachées au départ**, elles se recachent dès que tu cliques dans ton message, que tu écris ou que tu appuies sur Échap. La zone de texte prend moins de place, même en Mode expert.
+- **À côté du bouton**, Atlas écrit l'IA choisie et seulement ce que tu as changé : « Recherche approfondie », « Réflexion », « Extrême »…
+
+Code : `chatOptions` et `optionsNow` dans `atlas/static/app.js`. Mode d'emploi : fiche « Ouvrir et cacher les options du message » du manuel.
+
 ## Nouveau v0.45.0 : de belles pages web
 
 - **L'IA écrit le contenu, Atlas fait le design** : couleurs, polices, dessins, icônes et animations sont fournis par Atlas. Même une petite IA donne une page soignée, et rien n'est chargé sur Internet.

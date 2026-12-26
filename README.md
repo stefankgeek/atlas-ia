@@ -148,6 +148,7 @@ Tu écris en bas de l'écran. Entrée envoie, Maj+Entrée va à la ligne, Échap
 | [Question](docs/MANUEL.md#poser-question) | La réponse s'écrit en direct. Tu peux modifier ta question ou régénérer la dernière réponse. |
 | [Calcul direct](docs/MANUEL.md#calcul-direct) | `= 1250*1.2` donne le résultat exact, sans IA. |
 | [Modèle](docs/MANUEL.md#modele-chat) | Choisit l'IA qui répond. « Automatique » prend le meilleur modèle installé qui tient dans ton PC. |
+| [Options du message](docs/MANUEL.md#options-message) | Un bouton montre ou cache tous les réglages ci-dessous. Cachés, ils restent actifs, et ce que tu as changé est écrit à côté. |
 | [Mode](docs/MANUEL.md#mode-chat) | « Généraliste » pour tout, « Développeur » pour le code. |
 | [Style](docs/MANUEL.md#style-reponse) | Normal, Concis, Détaillé, Pédagogue, Formel ou Personnalisé. |
 | [Agent et Skills](docs/MANUEL.md#agent-chat) | Ajoute un spécialiste ou une méthode à la consigne, tout seul ou selon ton choix. |
