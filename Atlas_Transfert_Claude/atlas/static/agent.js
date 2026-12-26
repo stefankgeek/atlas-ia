@@ -327,6 +327,12 @@ function subjectLine(msg,r){
     const n=rows.length,svg=svgEl("svg",{viewBox:`-4 -4 ${n+8} ${n+8}`,class:"phone-qr",role:"img","aria-label":"Code à photographier avec le téléphone","shape-rendering":"crispEdges"});svg.append(svgEl("rect",{x:-4,y:-4,width:n+8,height:n+8,fill:"#fff"}));
     let path="";rows.forEach((r,y)=>[...r].forEach((v,x)=>{if(Number(v))path+=`M${x} ${y}h1v1h-1z`}));svg.append(svgEl("path",{d:path,fill:"#000"}));return svg;
   }
+  let core={};
+  /** Dit pour chaque téléphone s'il est connecté, et s'il calcule ou sert seulement de télécommande. */
+  function state(x){
+    const n=core["tel-"+x.id],seen="Relié le "+when(x.created)+" · vu le "+when(n?.seen||x.seen);if(!n)return seen;
+    return n.state==="absent"?"Pas connecté en ce moment : la page d'Atlas est fermée ou en veille. "+seen:n.label+(n.work?" : "+n.work:n.state==="telecommande"?". Ton PC fait tout le travail":"")+".";
+  }
   function view(d){
     $("phone-state").textContent=d.running?"Ouvert":"Coupé";$("phone-state").classList.toggle("off",!d.running);
     $("phone-on").classList.toggle("hidden",d.running);$("phone-code").classList.toggle("hidden",!d.running);$("phone-off").classList.toggle("hidden",!d.on);
@@ -335,7 +341,8 @@ function subjectLine(msg,r){
     const fresh=known&&d.devices.find(x=>!known.includes(x.id));known=d.devices.map(x=>x.id);
     if(fresh)$("phone-done").textContent="« "+fresh.name+" » est relié. Tu peux ranger le code.";
     if(!d.code){$("phone-pair").classList.add("hidden");clearInterval(left)}
-    $("phone-devices").replaceChildren(...(d.devices.length?d.devices.map(x=>noteItem(x.name,"Relié le "+when(x.created)+" · vu le "+when(x.seen),button("Retirer",act("telephone/forget",{id:x.id}),"secondary danger"))):[el("p","hint","Aucun téléphone relié.")]));
+    $("phone-devices").replaceChildren(...(d.devices.length?d.devices.map(x=>noteItem(x.name,state(x),button("Retirer",act("telephone/forget",{id:x.id}),"secondary danger"))):[el("p","hint","Aucun téléphone relié.")]),
+      ...Object.values(core).filter(n=>n.state==="a_relier").map(n=>noteItem(n.name,n.system+", dans ton compte Tailscale, mais pas encore relié à Atlas."+(d.running?" Appuie sur « Relier un téléphone ».":" Appuie d'abord sur « Activer »."))));
   }
   const act=(path,body)=>async()=>{$("phone-text").textContent="Un instant…";try{view(await plus(path,body))}catch(e){$("phone-text").textContent=e.message}};
   $("phone-on").onclick=act("telephone/on",{});$("phone-off").onclick=act("telephone/off",{});
@@ -350,7 +357,7 @@ function subjectLine(msg,r){
   };
   // De retour de la page de Tailscale : Atlas réessaie tout seul.
   addEventListener("focus",()=>{if($("phone-dialog").open&&!$("phone-link").classList.contains("hidden"))act("telephone/on",{})()});
-  $("phone-open").onclick=async()=>{$("phone-dialog").showModal();const load=async()=>view(await plus("telephone"));try{await load()}catch(e){dialogError(e)}clearInterval(timer);timer=setInterval(()=>{if(!$("phone-dialog").open){clearInterval(timer);clearInterval(left);return}load().catch(()=>{})},4000)};
+  $("phone-open").onclick=async()=>{$("phone-dialog").showModal();const load=async()=>{const [d,n]=await Promise.all([plus("telephone"),api("/api/noyau").catch(()=>({devices:[]}))]);core=Object.fromEntries(n.devices.map(x=>[x.id,x]));view(d)};try{await load()}catch(e){dialogError(e)}clearInterval(timer);timer=setInterval(()=>{if(!$("phone-dialog").open){clearInterval(timer);clearInterval(left);return}load().catch(()=>{})},4000)};
 })();
 
 // --- Partager une conversation

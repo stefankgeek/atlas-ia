@@ -73,7 +73,7 @@ class Core:
             row = lent.pop("tel-" + p["id"], None)
             at = phone.last.get(p["id"], p["seen"])
             if not row or row["state"] == "absent":         # la page est ouverte, ou fermée, sans prêter sa puissance
-                row = {"id": "tel-" + p["id"], "kind": "telephone", "state": "telecommande" if phone.server and now - at < FRESH else "absent",
+                row = {"id": "tel-" + p["id"], "kind": "telephone", "state": "telecommande" if phone.open and now - at < FRESH else "absent",
                        "cpu": None, "gpu": None, "ram": None, "work": "", "progress": None}
             rows.append({**row, "name": p["name"], "seen": at, "via": "telephone"})
         rows += lent.values()
