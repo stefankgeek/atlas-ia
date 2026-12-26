@@ -3789,7 +3789,7 @@ Ton téléphone, Android ou iPhone, devient une télécommande : c'est ton PC qu
 
 **Exemple** : En courses, tu demandes « Que reste-t-il sur ma liste ? ».
 
-**Conseil** : Le PC doit être allumé et Atlas ouvert. Si Atlas affiche « Ouvrir la page de Tailscale », accepte sur cette page, une seule fois : sans cet accord, le téléphone ne peut pas entrer.
+**Conseil** : Le PC doit être allumé et Atlas ouvert. Si Atlas affiche « Ouvrir la page de Tailscale », accepte sur cette page, une seule fois : sans cet accord, le téléphone ne peut pas entrer. Tailscale inscrit alors le nom de ton PC dans un registre public ; ce registre ne donne accès à rien.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/telephone-atlas.webp" alt="Capture : Utiliser Atlas depuis ton téléphone" width="620">
 
