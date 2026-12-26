@@ -215,8 +215,8 @@ Conseil: « — » veut dire que la valeur n'est pas mesurable sur ce PC. Ce n'e
 ouvre: core-open
 fenetre: core-dialog
 montre: #core-picture
-questions: quels appareils sont connectés ; mon téléphone est-il connecté ; mon téléphone partage-t-il le calcul ; quel agent travaille ; quel skill est utilisé ; à quoi sert le dessin au-dessus des jauges
-mots: noyau neurone appareil connecté charge agent skill télécommande calcul téléphone
+questions: quels appareils sont connectés ; mon téléphone est-il connecté ; mon téléphone partage-t-il le calcul ; quel agent travaille ; à quoi sert le dessin au-dessus des jauges
+mots: noyau neurone appareil connecté charge agent télécommande calcul téléphone
 voir: charge-pc telephone-atlas parc-ajouter parc-telephone
 Au-dessus des jauges, un dessin montre ton PC au centre et tes appareils autour, avec l'agent et le skill qui travaillent.
 Pourquoi: Tu vois d'un coup d'œil si un appareil est connecté, s'il sert de télécommande ou s'il calcule vraiment.
