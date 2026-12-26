@@ -385,7 +385,7 @@ class ParcTests(unittest.TestCase):
         self.parc.start()
         a, b = self.join("Un"), self.join("Deux")
         self.assertTrue(until(lambda: all(d["bench"].get("sha") for d in self.parc.config["devices"]), 60))
-        rows = self.parc.queue.gather([self.parc.queue.add("reseau", {"plan": apprentissage.plan(tasks_data.get("addition"), [16], 4, "relu", 0.003, 1500, k), "exemples": tasks_data.get("addition")["train"][:500]}) for k in range(4)], timeout=90)
+        rows = self.parc.queue.gather([self.parc.queue.add("reseau", {"plan": apprentissage.plan(tasks_data.get("addition"), [16], 4, "relu", 0.003, 1500 if appareil.numpy() else 60, k), "exemples": tasks_data.get("addition")["train"][:500]}) for k in range(4)], timeout=90)
         self.assertEqual({r["state"] for r in rows}, {"fait"}, rows)
         self.assertEqual({r["device"] for r in rows}, {a["id"], b["id"]})
         v = self.parc.view()

@@ -18,6 +18,8 @@ nombre de langages, fonctions « à développer ») ne correspondent plus toujou
 - **Prêter ce PC à un autre Atlas** avec une invitation.
 - À savoir : si ton IA tient déjà sur ta carte graphique, ton PC seul reste presque toujours le plus rapide. Répartir sert surtout à charger une IA trop grosse. Aucun vrai téléphone ni aucune paire de machines séparées n'a encore été essayé.
 
+Une bibliothèque de plus, installée toute seule par la mise à jour : numpy (licence BSD), pour entraîner les petits réseaux environ cent fois plus vite.
+
 Code : `atlas/parc/`, `atlas/static/parc.js` et `atlas/static/telephone-calcul.js`. Mode d'emploi : chapitre « Mini-datacenter » du manuel.
 
 ## Nouveau v0.45.0 : de belles pages web
