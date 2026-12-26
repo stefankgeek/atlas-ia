@@ -11,7 +11,7 @@ mots: panne dépannage réparer réparation console ps4 ps5 xbox switch nes cart
 voir: savoir-bibliotheques savoir-sites atelier-pcb
 « Savoir technique » contient des fiches de panne, de mesure et de remplacement, avec leurs sources. Atlas les consulte aussi quand tu lui poses une question dans le chat.
 Pourquoi: Une petite IA se trompe vite sur une valeur. Avec la bonne fiche sous les yeux, elle suit la bonne méthode et te donne les liens pour vérifier.
-Comment: Pose ta question dans le chat, avec l'appareil et la panne. | Sous la réponse, regarde « Savoir technique consulté » : les dangers, les fiches et leurs liens. | Pour chercher toi-même, ouvre « Assistant », puis « Savoir technique », et écris l'appareil et la panne. | « En parler à Atlas » prépare une question sur la fiche.
+Comment: Pose ta question dans le chat, avec l'appareil et la panne. | Lis d'abord l'encadré rouge « Danger », s'il y en a un. | Sous la réponse, regarde « Savoir technique consulté » : les fiches et leurs liens. | Pour chercher toi-même, ouvre « Assistant », puis « Savoir technique », et écris l'appareil et la panne. | « En parler à Atlas » prépare une question sur la fiche.
 Exemple: « Ma PS4 clignote en bleu puis s'éteint » ouvre la fiche de la lumière bleue, avec les causes à vérifier dans l'ordre.
 Conseil: Lis toujours l'encadré rouge avant d'ouvrir un appareil. Le 220 V et un condensateur chargé peuvent tuer, même prise débranchée. Dans le doute, confie l'appareil à un professionnel. Décoche « Consulter ce savoir dans les discussions » si tu préfères une réponse sans fiches.
 

@@ -118,8 +118,12 @@ def look(job):
         except (KeyError, ValueError, RuntimeError):
             continue
         said = row.pop("parle")
-        if len(row["texte"]) > 80 and terms[0] in said:            # une page qui ne parle pas de l'appareil ne sert à rien
-            row["note"] = (len(said) + sum(speaks(t, title) for t in terms)) / len(terms)
+        named = sum(speaks(t, title) for t in terms)
+        # Pour le chat, une page à côté du sujet égare une petite IA : le titre doit nommer l'appareil et la panne, ou la page parler de tout.
+        if job.get("sur") and not (named >= min(2, len(terms)) or named and len(said) == len(terms)):
+            continue
+        if len(row["texte"]) > 80 and terms[0] in said and len(said) * 2 >= len(terms):     # la page parle bien de l'appareil et de la panne
+            row["note"] = (len(said) + named) / len(terms)
             out.append({**row, "bibliotheque": job["id"]})
     return sorted(out, key=lambda r: -r["note"])[:job["pages"]]
 

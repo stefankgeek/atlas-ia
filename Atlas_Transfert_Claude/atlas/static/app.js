@@ -295,6 +295,7 @@ function renderMessage(msg){
   const joined=msg.role==="user"&&Array.isArray(msg.metadata?.files)?msg.metadata.files:[];
   if(joined.length){const box=el("div","file-tiles"+(joined.length===1?" single":""));box.append(...joined.map(f=>fileTile(f)));body.append(box)}
   if(msg.role==="user")txt.textContent=joined.length?stripAttach(msg.content):msg.content;else renderText(txt,msg.content);
+  if(msg.metadata?.savoir)body.append(...savoir.warn(msg.metadata.savoir));
   body.append(txt);
   if(msg.role==="user"&&msg.id&&!state.busy){
     const bar=el("div","user-actions");const c=button("Copier",()=>copyText(stripAttach(msg.content),c),"quiet");
@@ -1041,7 +1042,7 @@ const INFOS={
   navigateur:"Atlas ouvre une page, la lit, remplit un champ ou clique. Il refuse tout site absent de la liste, tes appareils et les adresses privées. Avant un bouton qui envoie, achète, publie ou supprime, il te demande. Il ne remplit jamais un mot de passe ni une carte bancaire.",
   controlepc:"Atlas lit le texte et les boutons d'une fenêtre, comme un lecteur d'écran. Les réglages de Windows, les mots de passe, les terminaux et les navigateurs sont interdits d'office. Tu le vois agir, et bouger la souris suffit à l'arrêter.",
   reflexes:"Pour trois petites questions, Atlas crée un réseau de neurones de poche avec tes corrections. Il l'essaie en silence à côté de sa méthode habituelle, sur des cas qu'il n'a jamais vus. S'il fait nettement mieux, il te le propose. S'il baisse ensuite, il est retiré tout seul. Ces réseaux conseillent Atlas, ils ne remplacent pas ton IA.",
-  savoir:"Une petite IA se trompe vite sur une valeur ou une panne. Atlas lui donne donc les fiches utiles à ta question, et te montre sous la réponse lesquelles, avec leurs liens et les dangers. Une fiche résume des sources lues une par une. Elle ne remplace ni la notice de ton appareil, ni un professionnel pour le 220 V.",
+  savoir:"Une petite IA se trompe vite sur une valeur ou une panne. Atlas lui donne donc les fiches utiles à ta question, affiche les dangers avant la réponse et les fiches avec leurs liens en dessous. Une fiche résume des sources lues une par une. Elle ne remplace ni la notice de ton appareil, ni un professionnel pour le 220 V.",
   savoirbibliotheques:"Ce sont des copies complètes de grands sites : guides iFixit, questions et réponses d'ingénieurs, cours. Elles viennent de Kiwix, un projet libre. Atlas contrôle le fichier, puis le lit sans Internet. Les pages en anglais servent aussi : ton IA traduit les mots cherchés et te répond en français. Les avis viennent d'internautes et peuvent se tromper.",
   savoirsites:"Ces sites sont utiles pour l'électronique, dans plusieurs langues. « Apprendre » ouvre « Apprendre un site » avec l'adresse déjà remplie : Atlas lit alors le site petit à petit et en tire des fiches en français. Certains sites refusent d'être lus par un programme, Atlas te le dit.",
   telephone:"Ton PC reste fermé à Internet. Tailscale crée un lien chiffré entre tes seuls appareils. En plus, chaque téléphone doit être relié une fois avec un code valable 5 minutes. Le PC doit être allumé et Atlas ouvert.",

@@ -41,7 +41,7 @@ IRREGULAR = {"irf": "mosfet", "irl": "mosfet", "bc": "transi", "2n": "transi", "
 def words(text):
     """Mots utiles d'une demande, entiers et dans l'ordre : ceux qu'on cherche dans une bibliothèque."""
     text = re.sub(r"(?i)\b(playstation|xbox|ps|switch) (\d+)\b", r"\1_\2", str(text))
-    out = [w for w in re.findall(r"[^\W_][\w-]*", text) if len(w) > 2 or re.search(r"\d", w)]
+    out = [w for w in re.findall(r"[^\W_][\w-]*", text) if (len(w) > 2 or re.search(r"\d", w)) and not re.fullmatch(r"\d+[a-zA-Z]?", w)]      # « 12 V » se trouve partout
     plain = lambda w: unicodedata.normalize("NFKD", w).encode("ascii", "ignore").decode().lower()
     return [w.replace("_", " ") for w in dict.fromkeys(out) if plain(w) not in EMPTY]
 

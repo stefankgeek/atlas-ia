@@ -963,6 +963,7 @@ details.expert>summary:hover{color:var(--ink)}
 @media(max-width:480px){#downloads-dialog h2{font-size:17px}}
 /* v0.50.0 : Savoir technique */
 .savoir-danger,.panel p.savoir-danger{margin:0;color:var(--ink,inherit);padding:8px 10px;border-radius:8px;border:1px solid light-dark(#e3a3a3,#7c3a3a);background:light-dark(#fdf0f0,#341c1c);font-size:13px;line-height:1.5}
+.message-inner>.savoir-danger{margin-bottom:8px}
 .savoir-line{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:12px}
 .savoir-line button{text-align:left;font-size:13px}
 .savoir-line a,.savoir-site a,.savoir-sheet a{color:var(--accent-text)}

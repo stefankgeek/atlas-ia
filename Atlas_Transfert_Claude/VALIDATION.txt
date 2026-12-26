@@ -703,3 +703,14 @@ v0.47.1-exp (téléchargement de KiCad), 26/12/2026 :
 - NON vérifié : le téléchargement complet et l'installation de KiCad sur le PC de l'auteur.
 - KiCad téléchargé et installé par Atlas sur un Windows neuf de GitHub avec Python 3.12.10, puis les 8 circuits modèles fabriqués et simulés sans erreur.
 - Voix Kokoro : l'archive de l'éditeur a changé le 26/12/2026 (seul lexicon-zh.txt, non utilisé, diffère). Les quatre fichiers utilisés viennent d'une version figée, empreintes comparées aux anciennes.
+
+v0.50.0-exp (Savoir technique), 26/12/2026 :
+- Suite complète sous Linux : 1 034 tests, 21 ignorés, un seul échec (nom de « test_savoir » absent de la liste des mises à jour), corrigé puis relancé seul avec succès.
+- tests/test_savoir.py : 72 fiches bien formées et sourcées, 13 questions courantes et leur fiche, 12 demandes hors sujet sans fiche, danger en tête, suite d'une question, reprise d'un téléchargement
+  sur le miroir, fichier modifié refusé, pause, disque plein, bibliothèque illisible, réglage coupé.
+- Vrais téléchargements chez Kiwix : iFixit en français (reprise à 3 Go sur 3,7), Objets connectés (pause et reprise). Electronics Stack Exchange (empreinte comparée à celle de Kiwix) et LibreTexts lus aussi.
+  Une recherche dans trois bibliothèques à la fois : environ une seconde.
+- Chat essayé avec une vraie petite IA (qwen2.5:3b, processeur) : bonnes fiches choisies, mots traduits en anglais. Cette petite IA oublie parfois le danger et déforme un détail :
+  le danger est donc affiché par Atlas avant la réponse, et les pages à côté du sujet sont écartées. La qualité avec une plus grande IA n'est pas mesurée.
+- Écran vu dans Chromium, clair, sombre et 390 px.
+- NON vérifié : une vraie réparation faite avec ces fiches, et le PC Windows de l'auteur.

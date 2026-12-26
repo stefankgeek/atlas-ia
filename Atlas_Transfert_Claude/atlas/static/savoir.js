@@ -5,12 +5,12 @@ const savoir=(()=>{
   const danger=text=>{const p=el("p","savoir-danger");p.append(el("strong","","Danger : "),document.createTextNode(text));return p};
   const row=(id,title,url,kind)=>{const a=link(url,"");a.className="source";a.append(el("span","",id),el("span","",title),el("small","",kind+" ↗"));return a};
 
-  // ----- sous une réponse du chat -----
+  // ----- avec une réponse du chat : les dangers avant le texte, car une petite IA les oublie souvent -----
+  const warn=k=>[...new Set((k.fiches||[]).map(s=>s.danger).filter(Boolean))].map(danger);
   function box(k){
     const out=el("div","sources savoir-used"),sheets=k.fiches||[],pages=k.pages||[];
     if(!sheets.length&&!pages.length)return el("span");
     out.append(el("div","sources-title","Savoir technique consulté sur ce PC"));
-    for(const text of new Set(sheets.map(s=>s.danger).filter(Boolean)))out.append(danger(text));
     for(const s of sheets){
       const line=el("div","savoir-line"),open=button(s.titre,()=>launch(s.id),"quiet");open.title="Ouvrir la fiche";line.append(open);
       for(const x of s.sources)line.append(link(x.lien,x.nom+" ↗"));
@@ -94,5 +94,5 @@ const savoir=(()=>{
   }
   $("savoir-open").onclick=()=>launch();$("savoir-form").onsubmit=e=>{e.preventDefault();search()};
   $("savoir-chat").onchange=()=>act("reglage",{chat:$("savoir-chat").checked})();$("savoir-dialog").addEventListener("close",()=>clearTimeout(timer));
-  return {box,launch};
+  return {box,launch,warn};
 })();

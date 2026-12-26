@@ -289,9 +289,9 @@ class Libraries:
         except ValueError as exc:
             raise RuntimeError("le lecteur de bibliothèques ne répond pas : " + (r.stderr.decode("utf-8", "replace").strip().splitlines() or ["arrêt"])[-1][:200]) from exc
 
-    def search(self, terms, limit=3, size=1300):
+    def search(self, terms, limit=3, size=1300, sure=False):
         """``terms`` : {"français": [mots], "anglais": [mots]}. Les pages les plus proches, toutes bibliothèques confondues."""
-        jobs = [{"id": k, "fichier": str(self.file(k)), "genre": LIBRARIES[k]["genre"], "mots": terms[LIBRARIES[k]["langue"]][:6], "pages": max(2, limit), "taille": size}
+        jobs = [{"id": k, "fichier": str(self.file(k)), "genre": LIBRARIES[k]["genre"], "mots": terms[LIBRARIES[k]["langue"]][:6], "pages": max(2, limit), "taille": size, "sur": sure}
                 for k in self.ready() if terms.get(LIBRARIES[k]["langue"])]
         if not jobs:
             return [], []
@@ -310,7 +310,7 @@ class Libraries:
             try:
                 data = json.loads(engine.chat(model, [{"role": "system", "content": KEYWORDS}, {"role": "user", "content": text[:1500]}], json_mode=True, num_ctx=2048, num_predict=120))
                 for key, lang in (("francais", "français"), ("anglais", "anglais")):
-                    found = re.findall(r"[^\W_][\w.+-]*", str(data.get(key, ""))) if isinstance(data, dict) else []
+                    found = words(data.get(key) or "") if isinstance(data, dict) else []
                     if found:
                         out[lang] = found[:6]
             except Exception:                                     # l'IA n'a pas rendu de mots : les mots de la demande suffisent
@@ -323,7 +323,7 @@ class Libraries:
         if not text:
             raise ValueError("Écris ce que tu cherches.")
         pages, notes = self.search(self.terms(text, engine, model), limit=8, size=700)
-        return {"fiches": [s["id"] for s in find(text, limit=8) or find(text, limit=5, floor=2.0, strict=False)], "pages": pages, "notes": notes, "mots": self.ready() != []}
+        return {"fiches": [s["id"] for s in find(text, limit=8) or find(text, limit=3, floor=2.0, strict=False)], "pages": pages, "notes": notes, "mots": self.ready() != []}
 
     def consult(self, text, before=(), engine=None, model="", num_ctx=8192, progress=lambda _: None, libraries=True):
         """Ce qu'Atlas donne à l'IA pour cette question : (texte, détails affichés sous la réponse). ``before`` : (question, fiches) du message précédent."""
@@ -339,7 +339,7 @@ class Libraries:
         if libraries and not small and self.ready() and (found or about(text)):
             progress("Lecture des bibliothèques techniques…")
             try:
-                pages, notes = self.search(self.terms(asked, engine, model), limit=1 if num_ctx < 8192 else 3)
+                pages, notes = self.search(self.terms(asked, engine, model), limit=1 if num_ctx < 8192 else 2 if found else 3, sure=True)
             except (OSError, RuntimeError, subprocess.TimeoutExpired) as exc:
                 notes = [f"Bibliothèques non consultées : {str(exc)[:200]}"]
             if pages:
