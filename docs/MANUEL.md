@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 231 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 87 mots.
+Les 232 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 87 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -11,7 +11,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 ## Sommaire
 
 - **[Bien démarrer](#theme-01_demarrer)** : [Par où commencer ?](#premiers-pas), [Où se trouve chaque outil ?](#menu), [Thème clair ou sombre](#apparence), [Le Mode expert](#mode-expert), [Protéger mon PC de la chaleur](#protection-pc), [Tout arrêter d'un coup](#tout-arreter), [Tout installer en une fois](#tout-installer), [Vérifier et réparer Atlas](#verifier-reparer), [L'adresse IP de ce PC](#adresse-ip), [Une seule fenêtre d'Atlas à la fois](#une-seule-fenetre), [L'adresse et le port de l'interface d'Atlas](#adresse-interface), [Où sont mes données ?](#dossier-donnees), [Sauvegarder mes données](#sauvegarder), [Mettre Atlas à jour](#mises-a-jour), [Le fichier .env](#jeton-github), [Les jauges CPU, GPU, RAM et VRAM](#charge-pc), [Voir ce que fait Atlas en direct](#activite), [La fenêtre noire qui s'ouvre avec Atlas](#fenetre-noire), [Désinstaller Atlas](#desinstaller), [Reprendre mes données après une réinstallation](#reprendre-donnees)
-- **[Le chat](#theme-02_chat)** : [Poser une question](#poser-question), [Faire un calcul sans IA](#calcul-direct), [Choisir l'IA qui répond](#modele-chat), [Mode Généraliste ou Développeur](#mode-chat), [Style de réponse](#style-reponse), [Agents et skills dans le chat](#agent-chat), [Recherche Internet dans le chat](#internet-chat), [Le mode Réflexion](#reflexion), [La case Mémoire](#memoire-chat), [Le niveau : Normal, Non censuré ou Extrême](#non-censure), [La case Connecteurs](#connecteurs-chat), [La case Experts réseau](#experts-reseau), [Le travail à plusieurs](#travail-a-plusieurs), [Joindre un fichier ou une image](#joindre-fichier), [Quels fichiers Atlas sait lire et créer](#formats-fichiers), [Créer un PDF, un Word ou une archive](#creer-document), [Ouvrir un fichier protégé par un mot de passe](#fichier-protege), [Faire lire une image à Atlas](#images-vision), [Retenir ce que montre une image](#retenir-image), [Dicter et écouter les réponses](#dicter), [Installer une belle voix](#belles-voix), [Changer ou désinstaller la voix](#changer-voix), [Faire lire Atlas avec ma voix](#ma-voix), [Mes fichiers](#mes-fichiers), [Retrouver une conversation](#retrouver-conversation), [Exporter ou supprimer une conversation](#exporter-conversation), [Le panneau d'aperçu](#apercu-artefact), [Une conversation éphémère](#conversation-ephemere), [Partager une conversation](#partager-conversation)
+- **[Le chat](#theme-02_chat)** : [Poser une question](#poser-question), [Faire un calcul sans IA](#calcul-direct), [Choisir l'IA qui répond](#modele-chat), [Mode Généraliste ou Développeur](#mode-chat), [Style de réponse](#style-reponse), [Agents et skills dans le chat](#agent-chat), [Recherche Internet dans le chat](#internet-chat), [Le mode Réflexion](#reflexion), [La case Mémoire](#memoire-chat), [Le niveau : Normal, Non censuré ou Extrême](#non-censure), [La case Connecteurs](#connecteurs-chat), [La case Experts réseau](#experts-reseau), [Le travail à plusieurs](#travail-a-plusieurs), [Joindre un fichier ou une image](#joindre-fichier), [Quels fichiers Atlas sait lire et créer](#formats-fichiers), [Créer un PDF, un Word ou une archive](#creer-document), [Ouvrir un fichier protégé par un mot de passe](#fichier-protege), [Faire lire une image à Atlas](#images-vision), [Retenir ce que montre une image](#retenir-image), [Dicter et écouter les réponses](#dicter), [Installer une belle voix](#belles-voix), [Changer ou désinstaller la voix](#changer-voix), [Faire lire Atlas avec ma voix](#ma-voix), [Mes fichiers](#mes-fichiers), [Retrouver une conversation](#retrouver-conversation), [Exporter ou supprimer une conversation](#exporter-conversation), [Ouvrir le code à droite](#code-a-droite), [Le panneau d'aperçu](#apercu-artefact), [Une conversation éphémère](#conversation-ephemere), [Partager une conversation](#partager-conversation)
 - **[Modèles et moteur local](#theme-03_modeles)** : [Choisir et installer une IA locale](#catalogue), [Choisir la meilleure IA pour mon PC](#meilleure-ia), [Chercher une autre IA](#chercher-ia), [Ajouter une source d'IA](#sources-ia), [Le second moteur : Qwen4 et les IA en plusieurs fichiers](#second-moteur), [Utiliser une IA déjà sur un disque](#ajouter-gguf), [Mettre à jour mes IA](#maj-ia), [Garder les fichiers d'origine des IA](#fichiers-origine), [Mes IA installées](#mes-ia), [Choisir l'IA par défaut](#ia-par-defaut), [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi), [Donner une IA à un sujet](#ia-par-sujet), [Comparer deux IA](#comparer-ia), [Supprimer une IA du PC](#supprimer-ia), [Le moteur Ollama](#moteur-ollama), [Le matériel détecté](#materiel-detecte), [Choisir la carte graphique](#carte-graphique), [Vulkan ou ROCm pour les cartes AMD](#moteur-amd), [Économiser la mémoire de la carte](#economie-vram), [Mesurer la vitesse de l'IA](#mesurer-vitesse), [Installer un modèle précis](#installer-par-nom), [Contexte maximal](#contexte), [Réponse maximale](#reponse-maximale)
 - **[IA en ligne](#theme-04_en_ligne)** : [Autoriser ou couper les IA en ligne](#enligne-activer), [Ajouter la clé d'un hébergeur gratuit](#cle-hebergeur), [Le Routeur Atlas](#routeur), [Les limites gratuites](#quotas), [Les leçons apprises en ligne](#lecons)
 - **[Direction d'Atlas](#theme-05_direction)** : [Appliquer ma direction](#direction-activer), [La mission](#mission), [Les objectifs](#objectifs), [Les règles « Toujours » et « Jamais »](#regles), [Ton, longueur et franchise](#caractere), [L'autonomie d'Atlas](#autonomie-skills), [Envoyer ma direction aux IA en ligne](#direction-en-ligne), [Essayer et revenir en arrière](#direction-essayer)
@@ -983,6 +983,29 @@ Voir aussi : [Exporter ou supprimer une conversation](#exporter-conversation) ·
 
 Voir aussi : [Sauvegarder mes données](#sauvegarder) · [Retrouver une conversation](#retrouver-conversation)
 
+<a name="code-a-droite"></a>
+### Ouvrir le code à droite
+
+Chaque bloc de code de la discussion peut s'ouvrir en grand à droite, avec ses numéros de ligne et ses couleurs.
+
+**Pourquoi ?** Tu lis un long programme sans perdre la discussion, et tu compares facilement ses versions.
+
+**Comment faire**
+
+- Appuie sur « Ouvrir à droite », au-dessus du code.
+- Un programme de plus de 30 lignes est raccourci dans la discussion : « Voir les lignes à droite » l'ouvre en entier, « Tout afficher ici » le déplie sur place.
+- Le menu du panneau passe d'un bloc à l'autre et d'une version à l'autre.
+- En haut, tu peux aussi exécuter le code, l'envoyer au Studio, couper les longues lignes, le copier, le télécharger ou agrandir le panneau.
+- La croix ou la touche Échap ferme le panneau.
+
+**Exemple** : « Écris un programme Python qui range mes photos par date », puis « Ouvrir à droite ». Demande ensuite un changement : la nouvelle version s'affiche dans le panneau.
+
+**Conseil** : « Exécuter » a besoin de Docker. Le programme tourne alors sans Internet et sans accès à tes fichiers.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/code-a-droite.webp" alt="Capture : Ouvrir le code à droite" width="620">
+
+Voir aussi : [Le panneau d'aperçu](#apercu-artefact) · [Docker, le bac à sable](#docker) · [Créer un programme avec le Studio](#studio-projet)
+
 <a name="apercu-artefact"></a>
 ### Le panneau d'aperçu
 
@@ -992,6 +1015,7 @@ Quand Atlas écrit une page web, un dessin ou un schéma, le résultat s'affiche
 
 - Demande par exemple un mini-jeu en HTML.
 - Appuie sur « Aperçu » au-dessus du code.
+- « Aperçu » et « Code », en haut du panneau, montrent le résultat ou le texte du programme.
 - Le menu du panneau permet de revenir à une version précédente.
 
 **Exemple** : « Fais un jeu de memory en HTML » : tu peux y jouer dans le panneau.
@@ -1000,7 +1024,7 @@ Quand Atlas écrit une page web, un dessin ou un schéma, le résultat s'affiche
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/apercu-artefact.webp" alt="Capture : Le panneau d'aperçu" width="620">
 
-Voir aussi : [Créer un programme avec le Studio](#studio-projet) · [Mes fichiers](#mes-fichiers)
+Voir aussi : [Ouvrir le code à droite](#code-a-droite) · [Créer un programme avec le Studio](#studio-projet) · [Mes fichiers](#mes-fichiers)
 
 <a name="conversation-ephemere"></a>
 ### Une conversation éphémère
