@@ -171,6 +171,9 @@ class State:
         self.downloads=Downloads(path,self.files,self.projects)   # v0.44.0 : normal ou compressé, dossier choisi
         self.plus=Plus(self)   # v0.36.0 : agent, tâches, réflexes, Google, navigateur, téléphone, PC
         self.agent=self.plus.agent
+        from .parc import Parc
+        self.parc=Parc(self)   # v0.48.0 : mini-datacenter
+        self.plus.phone.compute=self.parc.page
 
     def uncensored_view(self,names=None):
         """Modèle sans refus du chat (v0.22.0) : taille adaptée à ce PC, recalculée à chaque lecture car le matériel peut changer."""
@@ -255,6 +258,7 @@ class State:
     def close(self):
         for cid in list(self.memory.brief):self.memory.delete_chat(cid)
         if self.watcher:self.watcher.stop.set()
+        self.parc.close()
         self.plus.close()
         self.activity.close()
         try:self.connectors.close()
@@ -615,6 +619,8 @@ class Handler(BaseHTTPRequestHandler):
             elif path.startswith("/api/plus/"):
                 r=self.state.plus.get(path[len("/api/plus/"):],{k:v[0] for k,v in query.items()})
                 self.json({"error":"Adresse inconnue."} if r is None else r,404 if r is None else 200)
+            elif path == "/api/parc" or path.startswith("/api/parc/"):
+                self.json(self.state.parc.get(path[len("/api/parc"):].strip("/"),{k:v[0] for k,v in query.items()}))
             elif path == "/api/notes":
                 self.json(self.state.memory.list_notes())
             elif path == "/api/note":
@@ -644,6 +650,8 @@ class Handler(BaseHTTPRequestHandler):
             elif path.startswith("/api/plus/"):
                 r=self.state.plus.post(path[len("/api/plus/"):],data)
                 self.json({"error":"Adresse inconnue."} if r is None else r,404 if r is None else 200)
+            elif path.startswith("/api/parc/"):
+                self.json(self.state.parc.post(path[len("/api/parc/"):],data))
             elif path == "/api/activity/config":
                 self.state.activity.configure(data); self.json(self.state.activity.view())
             elif path == "/api/activity/window":
@@ -1284,6 +1292,7 @@ class Handler(BaseHTTPRequestHandler):
                         tools=tools,call_tool=lambda info,args:self.state.plus.call(info,args,sees),
                         approve=self.state.ask_approval,level=level if is_uncensored(model) else "normal")
                     if routing:meta["routing"]={k:routing[k] for k in ("domain","label","why","learned") if k in routing}
+                    if meta.get("metrics",{}).get("tokens_per_sec"):self.state.parc.last_speed={k:meta["metrics"].get(k) for k in ("model","tokens_per_sec","timestamp")}
                     if team and not meta.get("metrics",{}).get("cancelled"):
                         facts="\n\n".join([str(f.get("text",""))[:2500] for f in files]+[s["excerpt"][:1200] for s in meta["sources"]])
                         answer=team.finish(user,answer,model,domain,facts)
@@ -1376,6 +1385,7 @@ def main():
     print(f"\nAtlas IA Local — interface : {url}\nDonnées : {state.path}\n"
           "Ne ferme pas cette fenêtre pendant l'utilisation. Ctrl+C pour arrêter.\n",flush=True)
     state.plus.start(("127.0.0.1",server.server_port))
+    state.parc.start()
     # Sans console (Atlas-IA.exe), l'activité défile dans une fenêtre noire à part ; avec DEMARRER.bat /console, ici même.
     from . import __version__
     from .activity import Watcher

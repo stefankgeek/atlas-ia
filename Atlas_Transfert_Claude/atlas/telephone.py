@@ -24,7 +24,8 @@ STATIC = Path(__file__).parent / "static"
 PORT, OUTSIDE = 47813, 8443
 CODE_LIFE, TRIES, LIFE = 300, 5, 90 * 86400
 MAX_BODY = 200_000
-PAGES = {"/": ("telephone.html", "text/html"), "/telephone.js": ("telephone.js", "application/javascript"), "/telephone.css": ("telephone.css", "text/css"),
+MAX_WORK = 16 << 20             # poids d'un petit réseau entraîné dans la page
+PAGES = {"/": ("telephone.html", "text/html"), "/telephone.js": ("telephone.js", "application/javascript"), "/telephone.css": ("telephone.css", "text/css"), "/telephone-calcul.js": ("telephone-calcul.js", "application/javascript"),
          "/telephone.webmanifest": ("telephone.webmanifest", "application/manifest+json"), "/favicon.svg": ("favicon.svg", "image/svg+xml")}
 READ = {"/api/chats": (), "/api/messages": ("id",), "/api/chat/partial": (), "/api/plus/agent": (), "/api/plus/agent/run": ("id",), "/api/plus/taches": (), "/api/plus/avis": ("n",)}
 # Adresse -> champs transmis. Tout le reste est retiré, par exemple « always » (toujours autoriser) ou « files ».
@@ -64,6 +65,7 @@ class Phone:
         """``forward(méthode, chemin, données)`` interroge Atlas et renvoie (statut, type, contenu)."""
         self.file, self.forward, self.run, self.port, self.clock = Path(path) / "telephone.json", forward, run, port, clock
         self.lock, self.server, self.code, self.error = threading.RLock(), None, None, ""
+        self.compute = None                    # v0.48.0 : calcul dans la page, branché par le mini-datacenter
         self.config = {"on": False, "host": "", "devices": []}
         try:
             self.config.update({k: v for k, v in json.loads(self.file.read_text(encoding="utf-8")).items() if k in self.config})
@@ -203,7 +205,7 @@ def make_handler(phone, host):
             self.send_response(code)
             for k, v in (("Content-Type", kind + ("" if kind.startswith("image/w") else "; charset=utf-8")), ("Content-Length", str(len(body))), ("Cache-Control", "no-store"), ("X-Content-Type-Options", "nosniff"),
                          ("X-Frame-Options", "DENY"), ("Referrer-Policy", "no-referrer"),
-                         ("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")):
+                         ("Content-Security-Policy", "default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")):
                 self.send_header(k, v)
             if cookie:
                 self.send_header("Set-Cookie", cookie)
@@ -218,8 +220,9 @@ def make_handler(phone, host):
 
         def known(self):
             m = re.search(r"(?:^|;\s*)atlas=([\w-]{20,80})(?:;|$)", self.headers.get("Cookie", ""))
-            if m and phone.device(m[1]):
-                return True
+            found = m and phone.device(m[1])
+            if found:
+                return found
             self.out(401, {"error": "Relie d'abord ce téléphone."})
             return False
 
@@ -242,7 +245,7 @@ def make_handler(phone, host):
                 return
             try:
                 n = int(self.headers.get("Content-Length", "0"))
-                data = json.loads(self.rfile.read(n)) if 0 < n <= MAX_BODY else None
+                data = json.loads(self.rfile.read(n)) if 0 < n <= (MAX_WORK if self.path == "/calcul" else MAX_BODY) else None
             except ValueError:
                 data = None
             if not isinstance(data, dict):
@@ -253,8 +256,14 @@ def make_handler(phone, host):
                     time.sleep(1)
                     return self.out(403, {"error": "Code faux ou expiré. Demande un nouveau code sur le PC."})
                 return self.out(200, {"ok": True}, cookie=f"atlas={token}; Path=/; Max-Age={LIFE}; HttpOnly; Secure; SameSite=Strict")
-            if not self.known():
+            me = self.known()
+            if not me:
                 return
+            if self.path == "/calcul" and phone.compute:       # v0.48.0 : la page prête la puissance du téléphone
+                try:
+                    return self.out(200, phone.compute(me, data))
+                except ValueError as exc:
+                    return self.out(400, {"error": str(exc)})
             if self.path not in WRITE:
                 return self.out(404, {"error": "Action non permise depuis un téléphone."})
             clean = {k: data[k] for k in WRITE[self.path] if k in data}
