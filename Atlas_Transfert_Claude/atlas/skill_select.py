@@ -266,7 +266,9 @@ class Selector:
             best = self.rank(text, "agent", limit=1)
             if best:
                 chosen_agent = self.library.get(best[0]["id"])
-        skills = [self.library.get(s["id"]) for s in self.rank(text, "skill", limit=n)] if n else []
+        skills = self.library.linked(chosen_agent)[:n] if chosen_agent and n else []      # ceux de l'agent d'abord
+        have = {s["id"] for s in skills}
+        skills += [self.library.get(s["id"]) for s in (self.rank(text, "skill", limit=n) if len(skills) < n else []) if s["id"] not in have][:n - len(skills)]
         return chosen_agent, skills
 
     def suggest_for_folder(self, folder, limit=6):

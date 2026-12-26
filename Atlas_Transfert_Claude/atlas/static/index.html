@@ -336,6 +336,7 @@
       <form id="agent-form" class="panel">
         <label class="field">Ce qu'Atlas doit faire<textarea id="agent-goal" autofocus rows="3" maxlength="4000" placeholder="Ex. Range les factures de ce dossier par année, puis fais un tableau avec la date, le fournisseur et le montant"></textarea></label>
         <label class="field">Dossier confié (facultatif)<span class="path-row"><input id="agent-folder" type="text" maxlength="400" placeholder="Ex. D:\Factures" autocomplete="off"><button type="button" class="secondary" data-pick="agent-folder" title="Choisir le dossier dans une fenêtre de Windows"><svg class="ico" aria-hidden="true"><use href="#i-folder-search"/></svg> Choisir…</button></span></label>
+        <label class="field">Qui fait le travail<select id="agent-helper" title="Un agent travaille avec sa méthode, son IA et ses droits maximum"><option value="">Atlas, avec tes skills utiles</option></select></label>
         <div class="panel-heading"><h3>Ce qu'il a le droit de faire</h3><button type="button" class="info" data-info="agentdroits" aria-label="À quoi ça sert ?">i</button></div>
         <div id="agent-rights" class="rights"></div>
         <label class="memory-toggle"><input id="agent-plan" type="checkbox"> Me montrer le plan avant de commencer</label>
@@ -378,6 +379,7 @@
         <div id="task-days" class="rights" data-when="semaine" role="group" aria-label="Jours"></div>
         <div id="task-work">
           <label class="field">Dossier confié (facultatif)<span class="path-row"><input id="task-folder" type="text" maxlength="400" placeholder="Ex. D:\Factures" autocomplete="off"><button type="button" class="secondary" data-pick="task-folder" title="Choisir le dossier dans une fenêtre de Windows"><svg class="ico" aria-hidden="true"><use href="#i-folder-search"/></svg> Choisir…</button></span></label>
+          <label class="field">Qui fait le travail<select id="task-helper" title="Un agent travaille avec sa méthode, son IA et ses droits maximum"><option value="">Atlas, avec tes skills utiles</option></select></label>
           <div class="panel-heading"><h3>Ce qu'il a le droit de faire</h3><button type="button" class="info" data-info="tachesdroits" aria-label="À quoi ça sert ?">i</button></div>
           <div id="task-rights" class="rights"></div>
         </div>
@@ -542,7 +544,7 @@
       </section>
       <section class="panel">
         <h3>Autonomie <button type="button" class="info" data-info="autonomie" aria-label="À quoi ça sert ?">i</button></h3>
-        <label class="field">Quand Atlas crée une nouvelle compétence (skill)<select id="direction-autonomy"><option value="propose">Il propose, je valide</option><option value="montre">Il l'active si ses tests passent, puis me la montre</option><option value="seul">Il l'active et l'améliore seul</option></select></label>
+        <label class="field">Quand Atlas crée de lui-même une compétence (skill)<select id="direction-autonomy"><option value="propose">Il propose, je valide</option><option value="montre">Il l'active si ses tests passent, puis me la montre</option><option value="seul">Il l'active et l'améliore seul</option></select></label>
         <label class="memory-toggle"><input id="direction-online" type="checkbox"> Envoyer aussi ma direction aux IA en ligne <button type="button" class="info" data-info="directionenligne" aria-label="À quoi ça sert ?">i</button></label>
       </section>
       <section class="panel">
@@ -581,8 +583,21 @@
     </div>
   </dialog>
   <dialog id="skills-dialog" class="dialog wide-dialog">
-    <div class="dialog-header"><div><h2>Skills &amp; agents</h2><p>Compétences et spécialistes au format Markdown standard. Active ceux dont tu as besoin, crée les tiens, importe ceux de GitHub.</p></div><button class="close" data-close="skills-dialog" aria-label="Fermer">×</button></div>
+    <div class="dialog-header"><div><h2>Skills &amp; agents <button type="button" class="info" data-info="skillsagents" aria-label="À quoi ça sert ?">i</button></h2><p>Un skill est une méthode, un agent est un spécialiste. Demande-les à Atlas, écris les tiens ou ajoute un fichier.</p></div><button class="close" data-close="skills-dialog" aria-label="Fermer">×</button></div>
     <div class="dialog-body">
+      <section class="panel" id="create-panel">
+        <div class="panel-heading"><h3>Demander à Atlas</h3><button type="button" class="info" data-info="creerdemande" aria-label="À quoi ça sert ?">i</button></div>
+        <div class="two-fields">
+          <label class="field">Je veux<select id="create-kind" title="Un skill est une méthode à suivre, un agent est un spécialiste qui peut travailler pour toi"><option value="agent">Un agent (spécialiste)</option><option value="skill">Un skill (méthode)</option></select></label>
+        </div>
+        <label class="field">Ce qu'il doit savoir faire<textarea id="evo-request" rows="2" maxlength="4000" placeholder="Ex. relire mes devis, refaire les calculs et signaler les erreurs"></textarea></label>
+        <div class="button-row"><button id="evo-create" class="primary" title="Ton IA locale écrit la fiche. Tu la lis, puis un clic l'ajoute">Créer avec Atlas</button><span id="create-feedback" class="hint" role="status"></span></div>
+        <div id="create-result"></div>
+        <p class="hint">Tu peux aussi l'écrire dans la discussion : « Crée un agent qui relit mes devis ».</p>
+        <div class="panel-heading"><h3>Ajouter un fichier</h3><button type="button" class="info" data-info="creerfichier" aria-label="À quoi ça sert ?">i</button></div>
+        <label class="field">Fiche .md ou archive .zip, à choisir ou à glisser dans cette fenêtre<input id="create-file" type="file" accept=".md,.markdown,.txt,.zip,.skill"></label>
+        <p id="create-file-result" class="hint" role="status"></p>
+      </section>
       <section class="panel">
         <div class="panel-heading"><div class="button-row skill-tabs"><button id="skills-tab-skill" class="primary">Skills <span id="skills-n-skill"></span></button><button id="skills-tab-agent" class="secondary">Agents <span id="skills-n-agent"></span></button></div><button id="skills-reload" class="secondary" title="Relire les fichiers modifiés à la main">Recharger</button></div>
         <div class="two-fields">
@@ -598,29 +613,39 @@
         <p id="skill-view-meta" class="hint"></p>
         <pre id="skill-view-text" class="code-preview"></pre>
       </section>
-      <section class="panel">
-        <h3 id="skill-form-heading">Créer un skill ou un agent</h3>
+      <section class="panel" id="skill-form">
+        <div class="panel-heading"><h3 id="skill-form-heading">Écrire un skill ou un agent</h3><button type="button" class="info" data-info="creerfiche" aria-label="À quoi ça sert ?">i</button></div>
         <div class="two-fields">
-          <label class="field">Type<select id="skill-kind"><option value="skill">Skill (compétence)</option><option value="agent">Agent (spécialiste)</option></select></label>
-          <label class="field">Nom (minuscules et tirets)<input id="skill-name" maxlength="64" placeholder="deploiement-netlify" autocomplete="off"></label>
+          <label class="field">Type<select id="skill-kind"><option value="skill">Skill (méthode)</option><option value="agent">Agent (spécialiste)</option></select></label>
+          <label class="field">Partir d'un modèle<select id="skill-template" title="Remplit la fiche avec un exemple à adapter"></select></label>
         </div>
-        <label class="field">Description : ce qu'il fait et quand l'utiliser<input id="skill-description" maxlength="1024" placeholder="Déployer un site statique sur Netlify. À utiliser quand…"></label>
-        <label class="field">Instructions (Markdown)<textarea id="skill-body" rows="7" placeholder="1. …"></textarea></label>
-        <label class="field">Tests (un par ligne : question =&gt; mots attendus, séparés par des virgules)<textarea id="skill-tests" rows="3" placeholder="Comment déployer mon site sur Netlify ? =&gt; netlify, build, dossier"></textarea></label>
-        <div class="button-row"><button id="skill-save" class="primary">Créer</button><button id="skill-cancel" class="secondary hidden">Annuler</button></div>
+        <label class="field">Nom<input id="skill-name" maxlength="64" placeholder="Ex. Relecture de devis" autocomplete="off"></label>
+        <label class="field">Ce qu'il fait, et quand l'utiliser<input id="skill-description" maxlength="1024" placeholder="Ex. Relit un devis et signale les erreurs. À utiliser quand je donne un devis." title="Atlas lit cette phrase pour choisir la bonne fiche"></label>
+        <label class="field">Ses instructions, étape par étape<textarea id="skill-body" rows="7" placeholder="1. Lis tout le devis.&#10;2. Refais chaque calcul.&#10;3. Liste les erreurs dans un tableau."></textarea></label>
+        <div id="agent-extra" class="hidden">
+          <div class="panel-heading"><h3>Ce qu'il a le droit de faire, au maximum</h3><button type="button" class="info" data-info="creerdroits" aria-label="À quoi ça sert ?">i</button></div>
+          <div id="skill-rights" class="rights"></div>
+          <label class="field">Son IA<select id="skill-model" title="L'IA qui répond quand tu choisis cet agent. Automatique convient presque toujours"><option value="">Automatique</option></select></label>
+          <details id="skill-links-box"><summary>Ses skills (6 au plus)</summary><div id="skill-links" class="rights"></div></details>
+        </div>
+        <label class="field">Une demande pour l'essayer<input id="skill-question" maxlength="4000" placeholder="Ex. Contrôle ce devis : 3 portes à 120 €, total 380 €" autocomplete="off"></label>
+        <div class="button-row"><button id="skill-try" class="secondary" title="Ton IA locale répond avec cette fiche. Rien n'est enregistré">Essayer</button><span id="skill-try-state" class="hint" role="status"></span></div>
+        <div id="skill-try-answer" class="message-text md hidden"></div>
+        <details><summary>Tests automatiques (facultatif)</summary>
+          <label class="field">Un par ligne : question =&gt; mots attendus, séparés par des virgules<textarea id="skill-tests" rows="3" placeholder="Contrôle ce devis =&gt; total, erreur"></textarea></label>
+        </details>
+        <div class="button-row"><button id="skill-save" class="primary">Ajouter à Atlas</button><button id="skill-cancel" class="secondary hidden">Annuler</button></div>
         <p class="hint">Les fichiers sont aussi modifiables à la main dans le dossier de données d'Atlas : <code>skills/&lt;nom&gt;/SKILL.md</code> et <code>agents/&lt;nom&gt;.md</code>. Clique ensuite sur Recharger.</p>
       </section>
       <section class="panel">
         <div class="panel-heading"><h3>Évolution autonome</h3><span id="evo-state" class="pill off">Prêt</span></div>
-        <p>Atlas peut créer ses propres skills (à ta demande, depuis une conversation ou après un projet réussi du Studio) et les améliorer d'après leurs tests. Chaque changement est versionné et réversible.</p>
+        <p>Atlas peut proposer de lui-même un skill, après un projet du Studio ou des travaux réussis, et améliorer les tiens d'après leurs tests. Ce réglage ne concerne pas ce que tu lui demandes toi-même. Chaque version est gardée.</p>
         <div class="two-fields">
           <label class="field">Niveau d'autonomie<select id="evo-level"><option value="proposer">Proposer : je valide tout</option><option value="semi">Semi-auto : activé si les tests passent</option><option value="auto">Auto : tout est activé, amélioration régulière</option></select></label>
           <label class="field">Amélioration automatique tous les (heures, mode Auto)<input id="evo-hours" type="number" min="1" max="720" value="24"></label>
         </div>
         <label class="memory-toggle"><input id="evo-studio" type="checkbox" checked> Proposer un skill après chaque projet réussi du Studio</label>
         <div class="button-row"><button id="evo-save" class="secondary">Enregistrer</button></div>
-        <label class="field">Demander un nouveau skill à Atlas<textarea id="evo-request" rows="2" placeholder="Ex. un skill pour écrire des tests Playwright pour mes sites"></textarea></label>
-        <div class="button-row"><button id="evo-create" class="primary">Créer avec Atlas</button></div>
         <p id="evo-message" class="hint"></p>
         <h3>Brouillons à valider</h3><div id="evo-drafts" class="notes-list"></div>
         <details><summary>Journal des changements</summary><div id="evo-journal" class="notes-list"></div></details>
