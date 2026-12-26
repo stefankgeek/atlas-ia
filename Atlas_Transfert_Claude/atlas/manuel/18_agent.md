@@ -8,7 +8,7 @@ saisie: agent-goal=Range les factures de ce dossier par année, puis fais un tab
 montre: #agent-form
 questions: confier un travail à atlas ; atlas peut-il travailler tout seul ; c'est quoi le mode agent ; ranger mes fichiers automatiquement ; lui donner un dossier
 mots: agent autonome tâche but dossier trier ranger seul mission
-voir: droits-travail suivre-travail avis-travail taches-programmees
+voir: droits-travail agent-travail suivre-travail avis-travail taches-programmees
 Tu donnes un but et, si besoin, un dossier. Atlas prépare un plan, agit étape par étape, contrôle le résultat et te rend compte.
 Pourquoi: Dans le chat, Atlas te répond. Ici, il fait : il lit, trie, calcule, écrit des fichiers.
 Comment: Ouvre « Assistant », puis « Confier un travail ». | Décris le résultat que tu veux, pas la méthode. | Avec « Choisir… », donne un dossier si le travail porte sur des fichiers. Atlas ne sort jamais de ce dossier. | Coche ce qu'il a le droit de faire, puis « Confier ce travail ».
@@ -22,7 +22,7 @@ mots: permission droit autorisation agent sécurité supprimer case
 voir: confier-travail acces-atlas avis-travail
 Chaque case ouvre une possibilité pour ce travail seulement. Ce qui n'est pas coché est bloqué par Atlas, pas par l'IA.
 Pourquoi: Une IA peut se tromper, ou lire un texte piégé dans une page ou un mail. Le blocage ne dépend donc pas d'elle.
-Comment: Coche seulement ce dont le travail a besoin. | Une case grise n'est pas prête : la raison est écrite dessous. | Quand Atlas veut envoyer, acheter ou publier, il s'arrête et te demande. Réponds « Autoriser cette fois » ou « Refuser ».
+Comment: Coche seulement ce dont le travail a besoin. | Une case grise n'est pas prête, ou n'est pas permise à l'agent choisi : la raison est écrite dessous. | Quand Atlas veut envoyer, acheter ou publier, il s'arrête et te demande. Réponds « Autoriser cette fois » ou « Refuser ».
 Exemple: Pour trier des photos, « Lire le dossier » et « Modifier le dossier » suffisent.
 Conseil: Un fichier modifié ou supprimé est d'abord copié. « Annuler les changements » remet le dossier comme avant.
 
@@ -75,7 +75,7 @@ saisie: task-goal=Cherche les nouveautés de la semaine sur les panneaux solaire
 montre: #task-form
 questions: programmer une tâche ; faire quelque chose tous les matins ; travail automatique chaque semaine ; planifier un travail
 mots: programmer planifier horaire tous les jours semaine automatique régulier matin
-voir: tache-quand tache-rappel suivre-tache confier-travail
+voir: tache-quand agent-travail tache-rappel suivre-tache confier-travail
 Atlas lance un travail à l'heure que tu choisis, puis te prévient.
 Comment: Ouvre « Assistant », puis « Tâches programmées ». | Décris le travail et choisis quand. | Coche seulement les droits utiles, puis « Programmer ».
 Exemple: Dans le chat, écris « Chaque lundi à 9 h, résume les nouvelles de mon secteur » : Atlas prépare la tâche, tu confirmes avec « Programmer ».

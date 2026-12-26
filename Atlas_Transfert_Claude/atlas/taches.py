@@ -106,6 +106,9 @@ class Tasks:
             if out["at"] <= self.clock():
                 raise ValueError("Cette heure est déjà passée.")
         out["folder"] = "" if out["remind"] or not str(data.get("folder") or "").strip() else str(check_folder(data["folder"], self.data_dir))
+        out["agent"] = "" if out["remind"] else str(data.get("agent") or "")
+        if out["agent"]:
+            self.agent.expert(out["agent"], goal)          # refuse un agent inconnu ou éteint dès l'enregistrement
         asked = data.get("rights")
         out["rights"] = [] if out["remind"] else [g for g in GROUPS if g in (DEFAULT_RIGHTS if asked is None else asked)]
         return out
@@ -157,7 +160,7 @@ class Tasks:
             for h in t["history"][-10:][::-1]:
                 run = self.agent.runs.get(h.get("run"))
                 history.append({**h, **({"state": run.data["state"], "summary": run.data["summary"][:300], "verdict": run.data["verdict"]} if run else {"gone": bool(h.get("run"))})})
-            rows.append({**{k: t[k] for k in ("id", "name", "goal", "kind", "time", "days", "every", "at", "folder", "rights", "remind", "catch_up", "enabled", "next", "remarks")},
+            rows.append({**{k: t[k] for k in ("id", "name", "goal", "kind", "time", "days", "every", "at", "folder", "rights", "remind", "catch_up", "enabled", "next", "remarks")}, "agent": t.get("agent", ""),
                          "label": label(t), "history": history, "advice": self.better_hour(t)})
         return {"tasks": rows, "suggestions": self.suggestions()}
 
@@ -233,7 +236,7 @@ class Tasks:
             self._log(t, now, reminded=True)
             return True
         try:
-            run = self.agent.start(t["goal"], t["folder"], t["rights"], plan=False, source="tache:" + t["id"], remarks="\n".join("- " + r for r in t["remarks"]), unattended=True)
+            run = self.agent.start(t["goal"], t["folder"], t["rights"], plan=False, source="tache:" + t["id"], remarks="\n".join("- " + r for r in t["remarks"]), unattended=True, agent=t.get("agent", ""))
         except ValueError as exc:
             t["tries"] += 1
             if t["tries"] < 3:
@@ -253,7 +256,7 @@ class Tasks:
             if t["remind"]:
                 self.notify("Rappel", t["goal"], kind="rappel", task=t["id"])
                 return self.status()
-            run = self.agent.start(t["goal"], t["folder"], t["rights"], plan=False, source="tache:" + t["id"], remarks="\n".join("- " + r for r in t["remarks"]), unattended=True)
+            run = self.agent.start(t["goal"], t["folder"], t["rights"], plan=False, source="tache:" + t["id"], remarks="\n".join("- " + r for r in t["remarks"]), unattended=True, agent=t.get("agent", ""))
             self._log(t, self.clock(), run=run["id"])
             self.save()
         return self.status()

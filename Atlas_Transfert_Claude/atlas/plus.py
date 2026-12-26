@@ -8,6 +8,7 @@ from urllib.parse import quote
 from . import navigateur, partage, pc
 from .agent import Agent
 from .avis import Notices
+from .createur import Creator
 from .google import WORDS, Google
 from .methodes import Methods
 from .reflexes import Reflexes
@@ -50,6 +51,8 @@ class Plus:
         self.agent.advice = self._advice
         self.agent.risky = lambda data: self.reflexes.predict("risque", self.reflexes.features(data["goal"], data["rights"]), 0.7) == "à revoir"
         self.agent.pick_model = self._model
+        self.creator = Creator(state.skills, state.skill_select, state.evolver, state.engine, state.memory)   # v0.39.0
+        self.agent.expert, self.agent.usable = self.creator.expert, self.creator.usable
         self.tasks = Tasks(path, self.agent, self.notices.add)
         self.phone = Phone(path, forwarder(self._address, state.token))
         self.address = None
@@ -244,7 +247,7 @@ class Plus:
         a, t, r, g = self.agent, self.tasks, self.reflexes, self.google
         rid, tid = str(d.get("id", "")), str(d.get("task", ""))
         actions = {
-            "agent/start": lambda: a.start(d.get("goal"), d.get("folder"), d.get("rights"), d.get("plan")),
+            "agent/start": lambda: a.start(d.get("goal"), d.get("folder"), d.get("rights"), d.get("plan"), agent=d.get("agent", "")),
             "agent/config": lambda: a.configure(d), "agent/stop": lambda: a.stop(rid), "agent/resume": lambda: a.resume(rid), "agent/delete": lambda: a.delete(rid), "agent/undo": lambda: a.undo(rid),
             "agent/reply": lambda: a.reply(rid, d.get("pending"), d.get("allow"), d.get("text", ""), d.get("plan")),
             "agent/judge": lambda: a.judge(rid, d.get("good") is True, d.get("note", "")),
@@ -259,6 +262,8 @@ class Plus:
             "pc/switch": lambda: (self.apps.switch(d.get("on") is True), self.tools_view())[1], "pc/add": lambda: (self.apps.add(d.get("exe"), d.get("name", "")), self.tools_view())[1], "pc/remove": lambda: (self.apps.remove(d.get("key")), self.tools_view())[1],
             "telephone/on": self.phone.enable, "telephone/off": self.phone.disable, "telephone/code": self.phone.new_code, "telephone/forget": lambda: self.phone.forget(rid),
             "connecteur/login": lambda: self.browse(self.state.connectors.login(rid)),
+            "creer": lambda: self.create(d), "creer/ajouter": lambda: self.create_add(d), "creer/retirer": lambda: self.create_remove(d), "creer/essayer": lambda: self.busy(lambda: self.creator.trial(d)),
+            "creer/fichier": lambda: self.create_file(d), "creer/discussion": lambda: {"added": self.busy(lambda: self.creator.add([self.creator.from_chat(d["chat"])], "depuis une conversation"))},
             "partage": lambda: self.share(d), "pack/load": lambda: self.pack_load(d), "pack/build": lambda: self.pack_build(d),
         }
         return actions[path]() if path in actions else None
@@ -287,6 +292,45 @@ class Plus:
 
     def make_skill(self, mid):
         return self.state.evolver.create_from_request(self.methods.request(mid))
+
+    # ------------------------------------------------------------------ skills et agents créés à la demande
+    def busy(self, work):
+        """Une demande de la personne : elle passe avant les travaux autonomes, comme un message du chat."""
+        if not self.state.share.claim():
+            raise ValueError("Une autre génération est en cours. Attends sa fin, puis recommence.")
+        try:
+            event = getattr(self.state.engine, "cancel_event", None)
+            if event is not None:
+                event.clear()
+            return work()
+        finally:
+            self.state.chat_lock.release()
+
+    def create(self, d):
+        kinds = ["agent" if d.get("kind") == "agent" else "skill"]
+        return {"items": self.busy(lambda: self.creator.draft(kinds, d.get("request", "")))}
+
+    def create_add(self, d):
+        if d.get("message"):
+            return self.creator.add_from_message(d["chat"], d["message"])
+        return {"added": self.creator.add(d.get("items"))}
+
+    def create_remove(self, d):
+        if d.get("message"):
+            return self.creator.remove_from_message(d["chat"], d["message"])
+        return self.creator.remove(d.get("ids") or [])
+
+    def create_file(self, d):
+        try:
+            raw = base64.b64decode(str(d.get("data", "")), validate=True)
+        except ValueError as exc:
+            raise ValueError("Fichier mal transmis.") from exc
+        name = str(d.get("name", ""))
+        if name.lower().endswith((".zip", ".skill")):
+            return {"pack": self.pack_load(d)}
+        if not name.lower().endswith((".md", ".markdown", ".txt")):
+            raise ValueError("Choisis une fiche .md ou une archive .zip.")
+        return self.creator.load_file(name, raw, str(d.get("kind", "skill")))
 
     def share(self, d):
         chat = int(d["chat"])

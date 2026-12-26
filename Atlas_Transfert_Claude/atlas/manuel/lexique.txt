@@ -1,7 +1,7 @@
 7-Zip | Logiciel libre qui ouvre les archives RAR, 7z et bien d'autres. | logiciel-7zip
 ACEE | Partie d'Atlas qui raisonne avec des faits et des règles, sans modèle de langage. | acee
 Adresse IP (IPv4) | Numéro d'un appareil sur un réseau, par exemple 192.168.1.20. | adresse-ip
-Agent | Spécialiste décrit par un texte, qu'Atlas peut suivre pour une demande. | skills-activer
+Agent | Spécialiste décrit par un texte, avec ses skills, son IA et ses droits. Tu peux lui parler ou lui confier un travail. | creer-discussion
 ANRE | Partie d'Atlas qui invente et compare de petites architectures de réseaux. | dnge-anre
 API | Porte d'entrée qui permet à deux programmes de se parler. | cle-hebergeur
 Archive | Fichier qui en contient plusieurs, souvent compressés : ZIP, RAR, 7z, TAR. | formats-fichiers

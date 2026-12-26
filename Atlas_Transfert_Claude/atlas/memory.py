@@ -146,6 +146,15 @@ class Memory:
             title = user.splitlines()[0][:64] if found["title"] == "Nouvelle conversation" else found["title"]
             c.execute("UPDATE chats SET title=?,updated=? WHERE id=?", (title,time.time(),chat))
 
+    def set_metadata(self, chat, message_id, metadata):
+        """v0.39.0 : garde l'état d'une carte de la conversation, par exemple une fiche ajoutée à Atlas."""
+        if chat<0:
+            for m in self.brief.get(chat,[]):
+                if m["id"]==message_id:m["metadata"]=json.loads(json.dumps(metadata))
+            return
+        with self.connect() as c:
+            c.execute("UPDATE messages SET metadata=? WHERE chat=? AND id=?",(json.dumps(metadata,ensure_ascii=False),chat,message_id))
+
     def truncate(self, chat, message_id):
         """Régénérer / Modifier : supprime le message `message_id` et tout ce qui le suit dans la conversation."""
         if chat<0:

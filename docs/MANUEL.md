@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 224 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 87 mots.
+Les 229 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 87 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -16,7 +16,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 - **[IA en ligne](#theme-04_en_ligne)** : [Autoriser ou couper les IA en ligne](#enligne-activer), [Ajouter la clé d'un hébergeur gratuit](#cle-hebergeur), [Le Routeur Atlas](#routeur), [Les limites gratuites](#quotas), [Les leçons apprises en ligne](#lecons)
 - **[Direction d'Atlas](#theme-05_direction)** : [Appliquer ma direction](#direction-activer), [La mission](#mission), [Les objectifs](#objectifs), [Les règles « Toujours » et « Jamais »](#regles), [Ton, longueur et franchise](#caractere), [L'autonomie d'Atlas](#autonomie-skills), [Envoyer ma direction aux IA en ligne](#direction-en-ligne), [Essayer et revenir en arrière](#direction-essayer)
 - **[Mémoire](#theme-06_memoire)** : [Comment Atlas apprend vraiment](#facons-apprendre), [Ajouter une connaissance](#ajouter-note), [Importer des documents](#importer-documents), [Retrouver, modifier ou supprimer une note](#filtrer-notes), [La mémoire personnelle](#souvenirs), [Ajouter un souvenir](#ajouter-souvenir), [Écrire mon propre style](#style-personnalise)
-- **[Skills et agents](#theme-07_skills)** : [Trouver et activer un skill ou un agent](#skills-activer), [Créer un skill ou un agent](#skill-creer), [Laisser Atlas créer ses skills](#evolution-skills), [Demander un skill à Atlas](#demander-skill), [Skills conseillés pour un projet](#proposer-skills-projet), [Le choix automatique des skills](#choix-automatique), [Importer des skills depuis GitHub](#skills-github)
+- **[Skills et agents](#theme-07_skills)** : [Trouver et activer un skill ou un agent](#skills-activer), [Créer un skill ou un agent dans la discussion](#creer-discussion), [Écrire soi-même un skill ou un agent](#skill-creer), [Les skills, l'IA et les droits d'un agent](#creer-agent), [Choisir l'agent qui fait un travail](#agent-travail), [Essayer une fiche avant de l'ajouter](#essayer-fiche), [Ajouter un skill ou un agent depuis un fichier](#fiche-fichier), [Laisser Atlas créer ses skills tout seul](#evolution-skills), [Demander un skill ou un agent à Atlas](#demander-skill), [Skills conseillés pour un projet](#proposer-skills-projet), [Le choix automatique des skills](#choix-automatique), [Importer des skills depuis GitHub](#skills-github)
 - **[Studio et projets](#theme-08_studio)** : [Créer un programme avec le Studio](#studio-projet), [Corriger un code existant](#studio-corriger), [Demander l'avis d'autres PC](#studio-options), [Autoriser des bibliothèques externes](#studio-bibliotheques), [Retrouver un projet du Studio](#studio-resultats), [Docker, le bac à sable](#docker), [Créer et régler un projet](#projet-reglages), [Ajouter des fichiers à un projet](#projet-fichiers), [La mémoire d'un projet](#projet-memoire), [Exporter, importer ou archiver un projet](#projet-exporter)
 - **[Atelier PCB](#theme-08b_pcb)** : [Créer une carte électronique](#atelier-pcb), [Installer KiCad](#installer-kicad), [Partir d'une photo ou d'un dessin de schéma](#pcb-image), [Corriger un circuit](#pcb-corriger), [Simuler un circuit](#pcb-simulation), [Obtenir les fichiers Gerber](#pcb-gerber), [Circuits en 230 V ou avec une batterie au lithium](#pcb-danger)
 - **[Explorateur et apprentissage web](#theme-09_web)** : [Apprendre un site entier](#apprendre-site), [Suivre la lecture d'un site](#apprendre-site-suivi), [Régler la lecture des sites](#apprendre-site-reglages), [Lancer une exploration](#explorateur-lancer), [Explorer régulièrement](#explorateur-horaires), [Les sites permis et interdits](#explorateur-sites), [Limiter le nombre de pages](#explorateur-pages), [La veille automatique (Apprentissage web)](#veille), [Le rythme de la veille](#veille-rythme)
@@ -569,9 +569,11 @@ Un agent est un spécialiste, un skill est une méthode. Atlas les ajoute à sa 
 
 **Exemple** : Pour contrôler un formulaire, force un agent de sécurité.
 
+**Conseil** : Un agent choisi à la main apporte aussi ses skills et son IA. Pour en créer un, écris « Crée un agent qui… ».
+
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/agent-chat.webp" alt="Capture : Agents et skills dans le chat" width="620">
 
-Voir aussi : [Trouver et activer un skill ou un agent](#skills-activer) · [Le choix automatique des skills](#choix-automatique)
+Voir aussi : [Créer un skill ou un agent dans la discussion](#creer-discussion) · [Trouver et activer un skill ou un agent](#skills-activer) · [Le choix automatique des skills](#choix-automatique)
 
 <a name="internet-chat"></a>
 ### Recherche Internet dans le chat
@@ -1710,7 +1712,7 @@ Voir aussi : [Style de réponse](#style-reponse) · [Écrire mon propre style](#
 <a name="autonomie-skills"></a>
 ### L'autonomie d'Atlas
 
-Ce menu dit si Atlas peut activer sans toi les compétences (skills) qu'il écrit.
+Ce menu dit si Atlas peut activer sans toi les compétences (skills) qu'il écrit de sa propre initiative. Celles que tu lui demandes s'ajoutent d'un clic.
 
 **Comment faire**
 
@@ -1724,7 +1726,7 @@ Ce menu dit si Atlas peut activer sans toi les compétences (skills) qu'il écri
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/autonomie-skills.webp" alt="Capture : L'autonomie d'Atlas" width="620">
 
-Voir aussi : [Laisser Atlas créer ses skills](#evolution-skills) · [Les règles « Toujours » et « Jamais »](#regles)
+Voir aussi : [Laisser Atlas créer ses skills tout seul](#evolution-skills) · [Les règles « Toujours » et « Jamais »](#regles)
 
 <a name="direction-en-ligne"></a>
 ### Envoyer ma direction aux IA en ligne
@@ -1917,34 +1919,139 @@ Un skill est une fiche de méthode, un agent est un spécialiste. Atlas n'utilis
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/skills-activer.webp" alt="Capture : Trouver et activer un skill ou un agent" width="620">
 
-Voir aussi : [Le choix automatique des skills](#choix-automatique) · [Créer un skill ou un agent](#skill-creer) · [Importer des skills depuis GitHub](#skills-github)
+Voir aussi : [Le choix automatique des skills](#choix-automatique) · [Créer un skill ou un agent dans la discussion](#creer-discussion) · [Importer des skills depuis GitHub](#skills-github)
 
-<a name="skill-creer"></a>
-### Créer un skill ou un agent
+<a name="creer-discussion"></a>
+### Créer un skill ou un agent dans la discussion
 
-Tu peux écrire ta propre fiche de méthode, en texte simple.
+Écris ta demande comme à une personne. Atlas rédige la fiche, et un clic l'ajoute.
+
+**Pourquoi ?** Tu n'as ni fichier ni formulaire à remplir.
 
 **Comment faire**
 
-- « Type » : skill pour une méthode, agent pour un spécialiste.
-- « Nom » : en minuscules, avec des tirets.
-- « Description » : ce qu'il fait et quand l'utiliser. C'est ce texte qui sert à le choisir.
-- « Instructions » : les étapes à suivre.
-- « Tests » : une question par ligne, puis =\> et les mots attendus.
-- Appuie sur « Créer ».
+- Écris « Crée un agent qui… » ou « Crée un skill pour… ». Tu peux demander les deux dans la même phrase.
+- Déplie « Lire la fiche » pour la relire.
+- Appuie sur « Ajouter à Atlas » : elle est rangée et active tout de suite.
+- « Lui confier un travail », « Modifier » et « Retirer » apparaissent ensuite.
+- Sous une réponse qui t'a plu, « En faire un skill » garde sa méthode en un clic.
 
-**Exemple** : Nom deploiement-netlify, test « Comment déployer mon site ? =\> netlify, build ».
+**Exemple** : « Crée un agent qui relit mes devis et refait les calculs ».
 
-**Conseil** : Soigne la description : trop vague, le skill ne sera jamais choisi.
+**Conseil** : C'est ton IA locale qui écrit, même si une IA en ligne est choisie. Une petite IA écrit des fiches simples : relis-les. Si Atlas a mal compris, « Répondre avec des mots » pose la même question sans créer de fiche.
 
-<img src="../Atlas_Transfert_Claude/atlas/static/manuel/skill-creer.webp" alt="Capture : Créer un skill ou un agent" width="620">
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/creer-discussion.webp" alt="Capture : Créer un skill ou un agent dans la discussion" width="620">
 
-Voir aussi : [Laisser Atlas créer ses skills](#evolution-skills) · [Trouver et activer un skill ou un agent](#skills-activer)
+Voir aussi : [Demander un skill ou un agent à Atlas](#demander-skill) · [Les skills, l'IA et les droits d'un agent](#creer-agent) · [Écrire soi-même un skill ou un agent](#skill-creer) · [Choisir l'agent qui fait un travail](#agent-travail)
+
+<a name="skill-creer"></a>
+### Écrire soi-même un skill ou un agent
+
+Un formulaire pour écrire ta propre fiche, en texte simple.
+
+**Comment faire**
+
+- Choisis « Type » : skill pour une méthode, agent pour un spécialiste.
+- « Partir d'un modèle » remplit un exemple à adapter.
+- Donne un nom normal, comme « Relecture de devis » : Atlas l'écrit sans accents ni espaces.
+- Dans « Ce qu'il fait, et quand l'utiliser », reprends les mots que tu emploies.
+- Écris les étapes, puis appuie sur « Ajouter à Atlas ».
+
+**Exemple** : Le modèle « Relecteur de documents » contrôle l'orthographe, les dates et les calculs.
+
+**Conseil** : Les tests sont facultatifs : une question par ligne, puis =\> et les mots attendus. Ils servent au bouton « Améliorer » d'un skill.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/skill-creer.webp" alt="Capture : Écrire soi-même un skill ou un agent" width="620">
+
+Voir aussi : [Créer un skill ou un agent dans la discussion](#creer-discussion) · [Essayer une fiche avant de l'ajouter](#essayer-fiche) · [Les skills, l'IA et les droits d'un agent](#creer-agent) · [Laisser Atlas créer ses skills tout seul](#evolution-skills)
+
+<a name="creer-agent"></a>
+### Les skills, l'IA et les droits d'un agent
+
+Un agent a en plus ses propres skills, son IA préférée et ses droits maximum.
+
+**Pourquoi ?** Un agent qui ne fait que relire n'a pas besoin de pouvoir modifier tes fichiers.
+
+**Comment faire**
+
+- Ouvre la fiche avec « Modifier », ou choisis le type « Agent ».
+- Coche ce qu'il a le droit de faire, au maximum.
+- « Son IA » : laisse « Automatique », ou prends une IA installée. Elle sert quand tu choisis cet agent toi-même.
+- « Ses skills » : jusqu'à 6, utilisés avant les autres. Un travail en suit 3 au plus.
+
+**Exemple** : Un organisateur de photos : « Lire le dossier » et « Modifier le dossier », rien d'autre.
+
+**Conseil** : Un agent écrit par Atlas démarre avec trois droits : lire le dossier, chercher sur Internet et lire ta mémoire locale. Les agents fournis avec Atlas n'ont pas de limite propre : ce sont les cases du travail qui comptent.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/creer-agent.webp" alt="Capture : Les skills, l'IA et les droits d'un agent" width="620">
+
+Voir aussi : [Choisir l'agent qui fait un travail](#agent-travail) · [Ce qu'Atlas a le droit de faire](#droits-travail) · [Écrire soi-même un skill ou un agent](#skill-creer)
+
+<a name="agent-travail"></a>
+### Choisir l'agent qui fait un travail
+
+« Qui fait le travail » choisit l'agent, dans « Confier un travail » et dans « Tâches programmées ».
+
+**Pourquoi ?** L'agent travaille alors avec sa méthode, ses skills et son IA, au lieu d'improviser.
+
+**Comment faire**
+
+- Choisis ton agent dans la liste.
+- Les droits qu'il n'a pas deviennent gris.
+- Coche ce que tu permets cette fois, puis lance.
+- Sans agent, Atlas suit tes propres skills quand ils conviennent au but.
+
+**Exemple** : Chaque vendredi à 17 h, ton agent « organisateur » range le dossier « Téléchargements ».
+
+**Conseil** : Un agent éteint ou supprimé ne peut plus travailler : une tâche qui l'utilise te prévient au lieu de partir.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/agent-travail.webp" alt="Capture : Choisir l'agent qui fait un travail" width="620">
+
+Voir aussi : [Confier un travail à Atlas](#confier-travail) · [Les skills, l'IA et les droits d'un agent](#creer-agent) · [Programmer une tâche](#taches-programmees)
+
+<a name="essayer-fiche"></a>
+### Essayer une fiche avant de l'ajouter
+
+Ton IA répond à une vraie demande avec ta fiche, sans rien enregistrer.
+
+**Comment faire**
+
+- Écris une demande comme tu la ferais dans la discussion.
+- Appuie sur « Essayer ».
+- Lis la réponse, et la phrase qui dit si Atlas choisirait cette fiche tout seul.
+- Corrige, puis essaie encore.
+
+**Exemple** : « Contrôle ce devis : 3 portes à 120 €, total 380 € » doit signaler que le total fait 360 €.
+
+**Conseil** : Si Atlas ne choisirait pas la fiche, mets les mots de ta demande dans « Ce qu'il fait, et quand l'utiliser ».
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/essayer-fiche.webp" alt="Capture : Essayer une fiche avant de l'ajouter" width="620">
+
+Voir aussi : [Écrire soi-même un skill ou un agent](#skill-creer) · [Le choix automatique des skills](#choix-automatique)
+
+<a name="fiche-fichier"></a>
+### Ajouter un skill ou un agent depuis un fichier
+
+Choisis une fiche .md ou une archive .zip, ou glisse-la dans la fenêtre « Skills & agents ».
+
+**Comment faire**
+
+- Glisse le fichier n'importe où dans la fenêtre.
+- Appuie sur « Voir » et lis la fiche.
+- Coche-la dans la liste pour l'activer.
+
+**Exemple** : Un fichier SKILL.md téléchargé sur GitHub.
+
+**Conseil** : Tout arrive éteint, et les programmes d'une archive ne sont jamais copiés. Un agent venu d'un fichier ne peut ni modifier tes fichiers ni agir sur ton PC tant que tu ne l'as pas permis dans sa fiche. Un agent d'une archive n'a pas de limite propre : seules comptent les cases du travail.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/fiche-fichier.webp" alt="Capture : Ajouter un skill ou un agent depuis un fichier" width="620">
+
+Voir aussi : [Trouver et activer un skill ou un agent](#skills-activer) · [Installer ou créer un pack](#packs) · [Importer des skills depuis GitHub](#skills-github)
 
 <a name="evolution-skills"></a>
-### Laisser Atlas créer ses skills
+### Laisser Atlas créer ses skills tout seul
 
-Atlas peut écrire de nouveaux skills et les améliorer d'après leurs tests. Chaque version est gardée.
+Atlas peut proposer de lui-même de nouveaux skills et améliorer les tiens d'après leurs tests. Chaque version est gardée.
 
 **Comment faire**
 
@@ -1956,28 +2063,31 @@ Atlas peut écrire de nouveaux skills et les améliorer d'après leurs tests. Ch
 
 **Exemple** : « Semi-auto » avec une amélioration toutes les 24 heures est un bon départ.
 
-**Conseil** : Le délai en heures ne sert qu'en mode « Auto ».
+**Conseil** : Ce réglage ne concerne pas ce que tu demandes toi-même : cela s'ajoute d'un clic. Le délai en heures ne sert qu'en mode « Auto ».
 
-<img src="../Atlas_Transfert_Claude/atlas/static/manuel/evolution-skills.webp" alt="Capture : Laisser Atlas créer ses skills" width="620">
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/evolution-skills.webp" alt="Capture : Laisser Atlas créer ses skills tout seul" width="620">
 
-Voir aussi : [L'autonomie d'Atlas](#autonomie-skills) · [Demander un skill à Atlas](#demander-skill) · [Créer un skill ou un agent](#skill-creer)
+Voir aussi : [L'autonomie d'Atlas](#autonomie-skills) · [Demander un skill ou un agent à Atlas](#demander-skill) · [Écrire soi-même un skill ou un agent](#skill-creer)
 
 <a name="demander-skill"></a>
-### Demander un skill à Atlas
+### Demander un skill ou un agent à Atlas
 
-Décris la compétence voulue, et Atlas écrit la fiche et ses tests.
+Décris ce qu'il doit savoir faire, et ton IA locale écrit la fiche.
 
 **Comment faire**
 
-- Écris ta demande dans « Demander un nouveau skill à Atlas ».
-- Appuie sur « Créer avec Atlas ».
-- Relis le brouillon dans « Brouillons à valider », puis accepte ou refuse.
+- Choisis « Un agent » ou « Un skill ».
+- Écris ce qu'il doit savoir faire, en une ou deux phrases.
+- Appuie sur « Créer avec Atlas », puis lis la fiche.
+- « Ajouter à Atlas » la range et l'active, « Modifier avant » l'ouvre dans le formulaire.
 
-**Exemple** : « Un skill pour écrire des tests Playwright pour mes sites. »
+**Exemple** : « Relire mes devis, refaire les calculs et signaler les erreurs ».
 
-<img src="../Atlas_Transfert_Claude/atlas/static/manuel/demander-skill.webp" alt="Capture : Demander un skill à Atlas" width="620">
+**Conseil** : Rien n'est ajouté avant ton clic, et rien n'est envoyé sur Internet.
 
-Voir aussi : [Laisser Atlas créer ses skills](#evolution-skills) · [Créer un skill ou un agent](#skill-creer)
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/demander-skill.webp" alt="Capture : Demander un skill ou un agent à Atlas" width="620">
+
+Voir aussi : [Créer un skill ou un agent dans la discussion](#creer-discussion) · [Écrire soi-même un skill ou un agent](#skill-creer) · [Laisser Atlas créer ses skills tout seul](#evolution-skills)
 
 <a name="proposer-skills-projet"></a>
 ### Skills conseillés pour un projet
@@ -4202,7 +4312,7 @@ Tu donnes un but et, si besoin, un dossier. Atlas prépare un plan, agit étape 
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/confier-travail.webp" alt="Capture : Confier un travail à Atlas" width="620">
 
-Voir aussi : [Ce qu'Atlas a le droit de faire](#droits-travail) · [Suivre un travail, l'arrêter ou l'annuler](#suivre-travail) · [Ton avis lui apprend à mieux travailler](#avis-travail) · [Programmer une tâche](#taches-programmees)
+Voir aussi : [Ce qu'Atlas a le droit de faire](#droits-travail) · [Choisir l'agent qui fait un travail](#agent-travail) · [Suivre un travail, l'arrêter ou l'annuler](#suivre-travail) · [Ton avis lui apprend à mieux travailler](#avis-travail) · [Programmer une tâche](#taches-programmees)
 
 <a name="droits-travail"></a>
 ### Ce qu'Atlas a le droit de faire
@@ -4214,7 +4324,7 @@ Chaque case ouvre une possibilité pour ce travail seulement. Ce qui n'est pas c
 **Comment faire**
 
 - Coche seulement ce dont le travail a besoin.
-- Une case grise n'est pas prête : la raison est écrite dessous.
+- Une case grise n'est pas prête, ou n'est pas permise à l'agent choisi : la raison est écrite dessous.
 - Quand Atlas veut envoyer, acheter ou publier, il s'arrête et te demande. Réponds « Autoriser cette fois » ou « Refuser ».
 
 **Exemple** : Pour trier des photos, « Lire le dossier » et « Modifier le dossier » suffisent.
@@ -4284,7 +4394,7 @@ Quand tu dis « Bon résultat », Atlas garde la façon de faire et s'en inspire
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/avis-travail.webp" alt="Capture : Ton avis lui apprend à mieux travailler" width="620">
 
-Voir aussi : [Les réflexes d'Atlas](#reflexes) · [Suivre un travail, l'arrêter ou l'annuler](#suivre-travail) · [Créer un skill ou un agent](#skill-creer)
+Voir aussi : [Les réflexes d'Atlas](#reflexes) · [Suivre un travail, l'arrêter ou l'annuler](#suivre-travail) · [Écrire soi-même un skill ou un agent](#skill-creer)
 
 <a name="reglages-agent"></a>
 ### Régler l'agent
@@ -4320,7 +4430,7 @@ Atlas lance un travail à l'heure que tu choisis, puis te prévient.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/taches-programmees.webp" alt="Capture : Programmer une tâche" width="620">
 
-Voir aussi : [Choisir quand la tâche part](#tache-quand) · [Un simple rappel](#tache-rappel) · [Ses résultats et tes remarques](#suivre-tache) · [Confier un travail à Atlas](#confier-travail)
+Voir aussi : [Choisir quand la tâche part](#tache-quand) · [Choisir l'agent qui fait un travail](#agent-travail) · [Un simple rappel](#tache-rappel) · [Ses résultats et tes remarques](#suivre-tache) · [Confier un travail à Atlas](#confier-travail)
 
 <a name="tache-quand"></a>
 ### Choisir quand la tâche part
@@ -4564,7 +4674,7 @@ Voir aussi : [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi) · 
 | [7-Zip](#logiciel-7zip) | Logiciel libre qui ouvre les archives RAR, 7z et bien d'autres. |
 | [ACEE](#acee) | Partie d'Atlas qui raisonne avec des faits et des règles, sans modèle de langage. |
 | [Adresse IP (IPv4)](#adresse-ip) | Numéro d'un appareil sur un réseau, par exemple 192.168.1.20. |
-| [Agent](#skills-activer) | Spécialiste décrit par un texte, qu'Atlas peut suivre pour une demande. |
+| [Agent](#creer-discussion) | Spécialiste décrit par un texte, avec ses skills, son IA et ses droits. Tu peux lui parler ou lui confier un travail. |
 | [ANRE](#dnge-anre) | Partie d'Atlas qui invente et compare de petites architectures de réseaux. |
 | [API](#cle-hebergeur) | Porte d'entrée qui permet à deux programmes de se parler. |
 | [Archive](#formats-fichiers) | Fichier qui en contient plusieurs, souvent compressés : ZIP, RAR, 7z, TAR. |

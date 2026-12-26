@@ -90,6 +90,8 @@ class Agent:
         self.advice = lambda data: ""    # conseil d'un réseau créé par Atlas, s'il y en a un
         self.risky = lambda data: False  # ce travail ressemble-t-il à ceux qu'il a fallu revoir ?
         self.pick_model = lambda goal: "auto"
+        self.expert = lambda ident, goal: None      # rôle, skills, droits maximum et IA de l'agent choisi (createur.py)
+        self.usable = lambda name: name             # l'IA de cet agent est-elle encore installée ?
         self.last_run = 0.0
         self.config = dict(DEFAULT)
         try:
@@ -149,7 +151,7 @@ class Agent:
 
     def view(self, run, full=False):
         d = run.data
-        out = {k: d.get(k) for k in ("id", "goal", "folder", "state", "created", "updated", "plan", "pending", "summary", "error", "verdict", "source", "rights", "note", "verified", "risky")}
+        out = {k: d.get(k) for k in ("id", "goal", "folder", "state", "created", "updated", "plan", "pending", "summary", "error", "verdict", "source", "rights", "note", "verified", "risky", "agent", "skills")}
         out["label"] = STATES[d["state"]]
         out["count"], out["changes"] = len(d["steps"]), len(d["ops"])
         if full:
@@ -177,13 +179,16 @@ class Agent:
         return self.view(self.get(rid), full=True)
 
     # ------------------------------------------------------------------ commandes
-    def start(self, goal, folder="", rights=None, plan=None, source="toi", remarks="", unattended=False):
+    def start(self, goal, folder="", rights=None, plan=None, source="toi", remarks="", unattended=False, agent=""):
         goal = str(goal or "").strip()
         if not 5 <= len(goal) <= MAX_GOAL:
             raise ValueError(f"Décris le but en 5 à {MAX_GOAL} caractères.")
         if not self.allowed():
             raise ValueError("Mode indépendance stricte : l'agent est coupé.")
         rights = [g for g in GROUPS if g in (DEFAULT_RIGHTS if rights is None else rights)]
+        expert = self.expert(str(agent or ""), goal) or {}
+        if expert.get("droits") is not None:
+            rights = [g for g in rights if g in expert["droits"]]       # un plafond : un agent n'ajoute jamais un droit
         root = str(check_folder(folder, self.path)) if str(folder or "").strip() else ""
         with self.lock:
             live = [r for r in self.runs.values() if r.data["state"] in ACTIVE]
@@ -193,7 +198,8 @@ class Agent:
                 raise ValueError("Un autre travail utilise déjà ce dossier.")
             data = {"id": secrets.token_hex(6), "goal": goal, "folder": root, "rights": rights, "state": "prevoit", "created": now(), "updated": now(), "plan": [], "steps": [],
                     "ops": [], "notes": [], "seen": [], "pending": None, "summary": "", "error": "", "verdict": None, "source": source, "remarks": str(remarks)[:1500],
-                    "ask_plan": self.config["plan"] if plan is None else bool(plan), "unattended": bool(unattended), "resumes": 0, "seconds": 0, "checks": 0, "verified": None}
+                    "ask_plan": self.config["plan"] if plan is None else bool(plan), "unattended": bool(unattended), "resumes": 0, "seconds": 0, "checks": 0, "verified": None,
+                    "agent": expert.get("agent"), "skills": expert.get("skills") or [], "brief": expert.get("text", ""), "ia": expert.get("ia", "")}
             if not unattended and not data["ask_plan"] and self.risky(data):
                 data["ask_plan"] = data["risky"] = True
             run = self.runs[data["id"]] = Run(self, data)
@@ -394,7 +400,7 @@ class Agent:
 
     def _ask(self, run, system, user, predict=700):
         run.check()
-        data = self.share.ask(run, system, user, predict=predict, ctx_max=16384, model=self.pick_model(run.data["goal"]))
+        data = self.share.ask(run, system, user, predict=predict, ctx_max=16384, model=self.usable(run.data.get("ia") or "") or self.pick_model(run.data["goal"]))
         if data is None:
             raise ToolError("Le modèle local n'a pas donné de réponse lisible.")
         return data
@@ -436,6 +442,7 @@ class Agent:
             self._enter(run)
             tools = self.tools(run)
             system = RULES + "\n".join(t.spec() for t in tools.values())
+            system += self._role(d, (self._budget() - 900) * 2 - len(system) - 3500)
             room = lambda: max(2500, (self._budget() - 900) * 2 - len(system))
             if not d["plan"]:
                 self._plan(run, tools)
@@ -496,6 +503,12 @@ class Agent:
                     except Exception as exc:
                         self._log(run, f"suite impossible ({exc}).")
 
+    @staticmethod
+    def _role(data, room):
+        """Rôle et méthodes de l'agent choisi, raccourcis si le contexte de l'IA est petit."""
+        text = data.get("brief") or ""
+        return "\n\n" + text[:max(600, min(6000, room))] if text else ""
+
     def _plan(self, run, tools):
         d = run.data
         listing = ""
@@ -503,7 +516,7 @@ class Agent:
             listing = "\nCONTENU DU DOSSIER :\n" + self._folder(run).list()[:2500]
         brief = "\n".join(f"- {t.name} : {t.help[:90]}" for t in tools.values())
         user = self._head(run) + listing + "\n" + (self.methods.advice(d["goal"]) or "") + "\nOUTILS :\n" + brief
-        data = self._ask(run, PLANNER, user, predict=600)
+        data = self._ask(run, PLANNER + self._role(d, 2500), user, predict=600)
         steps = strings(data.get("etapes"), 8, 300)
         question = str(data.get("question") or "").strip()[:600]
         if question and not steps:

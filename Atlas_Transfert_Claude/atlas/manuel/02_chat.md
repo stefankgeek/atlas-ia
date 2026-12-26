@@ -58,11 +58,12 @@ Conseil: « Personnalisé » utilise le texte que tu écris dans « Mémoire per
 reglages: chat-agent use-skills
 questions: à quoi sert le menu agent ; à quoi sert la case skills ; choisir un agent
 mots: agent skill spécialiste automatique
-voir: skills-activer choix-automatique
+voir: creer-discussion skills-activer choix-automatique
 Un agent est un spécialiste, un skill est une méthode. Atlas les ajoute à sa consigne quand ils sont utiles.
 Pourquoi: L'IA suit alors une vraie méthode au lieu d'improviser.
 Comment: Sous la zone de texte, appuie sur « Plus d'options ». | Laisse « Agent » sur « Automatique ». | Choisis un agent précis pour l'imposer, ou « Aucun » pour t'en passer. | Décoche « Skills » pour une réponse sans méthode ajoutée.
 Exemple: Pour contrôler un formulaire, force un agent de sécurité.
+Conseil: Un agent choisi à la main apporte aussi ses skills et son IA. Pour en créer un, écris « Crée un agent qui… ».
 
 ## internet-chat | Recherche Internet dans le chat
 reglages: web-mode

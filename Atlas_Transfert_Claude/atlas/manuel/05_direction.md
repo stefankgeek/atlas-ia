@@ -57,7 +57,7 @@ reglages: direction-autonomy
 questions: atlas peut-il créer des skills seul ; valider les compétences ; autonomie
 mots: autonomie valider compétence seul
 voir: evolution-skills regles
-Ce menu dit si Atlas peut activer sans toi les compétences (skills) qu'il écrit.
+Ce menu dit si Atlas peut activer sans toi les compétences (skills) qu'il écrit de sa propre initiative. Celles que tu lui demandes s'ajoutent d'un clic.
 Comment: « Il propose, je valide » : rien ne change sans toi. | « Il l'active si ses tests passent, puis me la montre » : bon équilibre. | « Il l'active et l'améliore seul » : le plus libre.
 Exemple: Pour débuter, prends « Il propose, je valide ».
 Conseil: C'est le même réglage que « Niveau d'autonomie » dans « Skills & agents ».

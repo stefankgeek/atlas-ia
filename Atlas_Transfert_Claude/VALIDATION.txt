@@ -617,6 +617,17 @@ v0.38.0-exp (une miniature pour chaque fichier de la discussion), 25/12/2026 :
 - Le schéma KiCad essayé est un petit schéma écrit à la main.
 - NON vérifié : le rendu de documents Office complexes par rapport à Office (Atlas les dessine lui-même, la mise en page peut différer), et le PC Windows de l'auteur.
 
+v0.39.0-exp (créer des skills et des agents), 25/12/2026 :
+- Suite complète lancée en trois parties sous Linux (901 tests) : 2 échecs et 4 erreurs, un libellé oublié (corrigé) et deux bibliothèques absentes du conteneur (installées). Les quatre
+  modules touchés ont été relancés : 87 tests, 8 ignorés, aucun échec.
+- Exécuté avec le vrai moteur Ollama lancé par Atlas (Linux, processeur, Qwen3 4B) : un agent et un skill demandés en une phrase, rédigés puis ajoutés. De 49 à 68 secondes par fiche, 189 au premier appel.
+- Défaut trouvé par cet essai : « contrôle mes devis » avait donné un agent qui « génère des devis » et répond en JSON. La consigne de rédaction a été corrigée, le même essai donne maintenant
+  un agent qui contrôle, en français. Une petite IA reste approximative : relire la fiche avant de cliquer sur « Ajouter à Atlas ».
+- Page ouverte dans Chromium (1 180 px, et 390 px en sombre) avec une fausse IA : fiche dans la discussion, ajout en un clic, retrait, « En faire un skill », formulaire guidé, essai, fichier déposé,
+  travail et tâche confiés à un agent.
+- tests/test_createur.py (fausse IA) : phrases reconnues ou non, droits limités même si la fiche en demande plus, fichier éteint et sans programme, nom déjà pris.
+- NON vérifié : un travail complet mené par un agent créé ainsi avec une vraie IA, et le PC Windows de l'auteur avec sa carte AMD.
+
 v0.40.0-exp (tout installé dès la première fois, tout retiré à la fin), 26/12/2026 :
 - tests/test_install_all.py, test_uninstall.py, test_scripts_bat.py : nouvelles étapes (dictée, navigateur, 7-Zip, KiCad, Tailscale), reprise avant et après le redémarrage,
   virtualisation coupée, disque trop petit, Python trop récent expliqué, modules d'entraînement manquants, copies « IA d'Atlas », accès du téléphone refermé.
