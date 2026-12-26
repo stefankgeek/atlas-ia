@@ -662,7 +662,7 @@ Le [fichier `.env`](docs/MANUEL.md#jeton-github) garde tes clés et quelques ré
 | IA en ligne | Hébergeurs simulés ; aucune vraie réponse vérifiée |
 | Niveaux « Non censuré » et « Extrême » | Testés avec un modèle simulé ; vrais modèles non essayés |
 | Apprendre un site | Mini-forum d'électronique fabriqué, lu par de vraies petites IA sous Linux, schéma compris ; pas de grand forum lu en entier. Une petite IA fait des erreurs dans ses fiches |
-| Apprentissage web approfondi | Même mini-forum : liens du thème suivis, page hors sujet écartée, fiche écrite ; pas encore de cycle complet sur de vrais sites |
+| Apprentissage web approfondi | Même mini-forum, puis un cycle de deux pages sur un vrai site : liens du thème suivis, page hors sujet écartée, fiches écrites ; pas encore de longue veille |
 | Direction, Explorateur, Professeur, Examen | Testés avec des modèles simulés ; qualité réelle inconnue |
 | Entraînement LoRA | Testé avec un entraînement simulé ; aucun cycle réel sur carte graphique |
 | Modèle réparti, rig, NAS, Android | Prototypes, non validés sur de vraies machines |

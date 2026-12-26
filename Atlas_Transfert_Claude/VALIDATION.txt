@@ -625,4 +625,6 @@ v0.41.0-exp (apprentissage web approfondi), 26/12/2026 :
   écartée, une fiche et une conclusion. Le lien vers Wikipédia n'a pas été ouvert. La petite IA avait bien décrit le schéma, mais l'avait dit « inutile » : un schéma décrit est maintenant gardé.
 - Constat : cette petite IA confond encore diode coupée et diode en court-circuit dans sa fiche. Les sources sont citées pour vérifier.
 - Page ouverte dans Chromium, taille PC et 390 px, clair et sombre. « Lire ce site en entier » ouvre « Apprendre un site » avec l'adresse remplie.
-- NON vérifié : un cycle complet avec un vrai moteur de recherche et de vrais sites, le PC Windows de l'auteur avec sa carte AMD, et le temps réel d'un cycle avec images.
+- Cycle complet sur un vrai site (nodejs.org, thème « asynchronous programming »), sans moteur de recherche : pages trouvées par le plan du site, 2 apprises, une fiche et une conclusion,
+  95 adresses gardées pour les visites suivantes. 6 adresses demandées, toutes sur nodejs.org. La connexion passait par le proxy de la machine de développement.
+- NON vérifié : un cycle avec un vrai moteur de recherche, des images d'un vrai site, le PC Windows de l'auteur avec sa carte AMD, et le temps réel d'un cycle avec images.
