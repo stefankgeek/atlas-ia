@@ -6,6 +6,16 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.43.0 : le code s'ouvre à droite
+
+- **« Ouvrir à droite »** sur chaque bloc de code de la discussion : le programme s'affiche en grand, à côté, avec ses numéros de ligne et ses couleurs.
+- **Les longs programmes** (plus de 30 lignes) sont raccourcis dans la discussion. Le code entier s'ouvre à droite, ou se déplie sur place.
+- **Un menu** passe d'un bloc à l'autre et d'une version à l'autre. Si le panneau montre du code, la nouvelle version s'y affiche à la fin de la réponse.
+- **Dans le panneau** : exécuter dans le bac à sable avec le résultat dessous, envoyer au Studio, couper les longues lignes, copier, télécharger, agrandir. Échap le ferme.
+- **À côté du panneau**, la barre du haut et les réglages du message se resserrent au lieu de se chevaucher.
+
+Code : `atlas/static/code.js`. Mode d'emploi : fiche « Ouvrir le code à droite » du manuel.
+
 ## Nouveau v0.42.0 : une mise à jour visible et plus courte
 
 - **La fenêtre d'Atlas montre l'avancement** : téléchargement, sauvegarde, remplacement, vérification. Avant, rien ne bougeait à l'écran pendant plusieurs minutes.
