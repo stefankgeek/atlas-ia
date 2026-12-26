@@ -289,6 +289,7 @@ def note_body(note):
 class SiteLearner(Polite, Job):
     FILE, DEFAULT = "sites.json", DEFAULT
     clean = staticmethod(clean)
+    ROWS = "json_extract(data,'$.topic') IS NULL"      # les visites de l'apprentissage web (voir veille.py) partagent ces tables
 
     def __init__(self, path, memory, share):
         super().__init__(path, share)
@@ -320,7 +321,7 @@ class SiteLearner(Polite, Job):
 
     def sites(self):
         with self.memory.connect() as c:
-            return [self._site(r) for r in c.execute("SELECT * FROM sites ORDER BY id DESC")]
+            return [self._site(r) for r in c.execute(f"SELECT * FROM sites WHERE {self.ROWS} ORDER BY id DESC")]
 
     def get(self, site_id):
         with self.memory.connect() as c:
@@ -469,7 +470,7 @@ class SiteLearner(Polite, Job):
             if self.running or self.closing.is_set() or not self.allowed() or not in_hours(self.config, time.localtime(now).tm_hour):
                 return False
             with self.memory.connect() as c:
-                row = c.execute("SELECT * FROM sites WHERE state IN ('en_cours','en_attente') ORDER BY state DESC,id LIMIT 1").fetchone()
+                row = c.execute(f"SELECT * FROM sites WHERE {self.ROWS} AND state IN ('en_cours','en_attente') ORDER BY state DESC,id LIMIT 1").fetchone()
             if not row:
                 return False
             try:
@@ -568,7 +569,14 @@ class SiteLearner(Polite, Job):
             if not c.execute("SELECT 1 FROM site_pages WHERE site=? AND state='lue'", (site["id"],)).fetchone() \
                     and not c.execute("SELECT 1 FROM site_images WHERE site=? AND state IN ('a_voir','vue')", (site["id"],)).fetchone():
                 why = c.execute("SELECT result FROM site_pages WHERE site=? AND url=?", (site["id"], site["url"])).fetchone()
-                raise Trouble("Atlas n'a rien pu apprendre sur ce site" + (f" : {why[0]}." if why and why[0] else "."))
+                self._nothing(why[0] if why and why[0] else "")
+
+    def _nothing(self, why):
+        raise Trouble("Atlas n'a rien pu apprendre sur ce site" + (f" : {why}." if why else "."))
+
+    def _fits(self, site, row, title, text):
+        """Une page qui parle d'autre chose que la demande est écartée. Ici, tout le site est voulu."""
+        return True
 
     def _mark(self, site, url, state, result="", **more):
         fields = {"state": state, "result": result[:200], "at": time.time(), **more}
@@ -620,6 +628,9 @@ class SiteLearner(Polite, Job):
         text = MAIL.sub("[adresse]", self._own_text(page["text"]))
         links = len(parser.found)
         listing = len(text) < THIN or links > 15 and parser.linked > 0.6 * max(1, len(text))
+        if not self._fits(site, row, page["title"], text):
+            self._mark(site, url, "ecartee", "hors de ton thème", title=page["title"])
+            return 0
         self._follow(site, row, final, parser, listing, want)
         if parser.password and len(text) < 1500:
             self._mark(site, url, "ecartee", "réservée aux membres", title=page["title"])
@@ -853,9 +864,13 @@ class SiteLearner(Polite, Job):
             raise ValueError("image trop grande") from exc
         ask = f"Site : {site['host']}\nPage : {(row['title'] or '')[:200]}\nLégende : {row['alt'] or 'aucune'}"
         data = self.share.ask(self, LOOK, ask, 600, model=eyes, images=[picture])
-        if not data or data.get("useful") is not True or not one(data.get("description")):
+        kind, description = (one(data.get("kind"), 30), one(data.get("description"), 900)) if data else ("", "")
+        # Une petite IA décrit parfois un vrai schéma puis le dit « inutile » : ce qu'elle a vu compte plus.
+        drawn = re.search(r"sch[eé]ma|courbe|tableau", kind, re.I) and "," not in kind and len(description) >= 60
+        if not description or data.get("useful") is not True and not drawn:
             return "ecartee", digest, None
-        return "vue", digest, {"kind": one(data.get("kind"), 30) or "image", "description": one(data["description"], 900), "details": strings(data.get("details"), 12, 200)}
+        details = [d for d in strings(data.get("details"), 12, 200) if d.lower() not in ("composant", "valeur", "repère", "liaison", "repère ou liaison lisible")]      # mots de la consigne recopiés
+        return "vue", digest, {"kind": kind or "image", "description": description, "details": details}
 
     def _add_picture(self, site, row, seen):
         """La description rejoint la note de sa page, ou crée la note d'une page qui n'a que des images."""
@@ -880,12 +895,9 @@ class SiteLearner(Polite, Job):
             for r in c.execute("SELECT page,data FROM site_images WHERE site=? AND state='vue'", (site["id"],)):
                 pictures.setdefault(r["page"], []).append(json.loads(r["data"]))
         if not pages:
-            raise Trouble("Atlas n'a rien pu apprendre sur ce site.")
+            return self._nothing("")
         if site["themes"] is None:
-            site["themes"] = self._group(site, pages)
-            with self.memory.connect() as c:                # les nouvelles fiches remplacent celles de la lecture précédente
-                c.execute("DELETE FROM notes WHERE id IN (SELECT note FROM site_sheets WHERE site=?)", (site["id"],))
-                c.execute("DELETE FROM site_sheets WHERE site=?", (site["id"],))
+            self._plan(site, pages)
             self._save_site(site)
         for i, theme in enumerate(site["themes"], 1):
             batches = self._batches([pages[u] for u in theme["pages"] if u in pages], pictures)
@@ -899,6 +911,15 @@ class SiteLearner(Polite, Job):
                 self._save_site(site)
         self._step()
         self._conclusion(site, len(pages))
+
+    def _plan(self, site, pages):
+        site["themes"] = self._group(site, pages)
+        self._drop_sheets(site)                # les nouvelles fiches remplacent celles de la lecture précédente
+
+    def _drop_sheets(self, site, which="1"):
+        with self.memory.connect() as c:
+            c.execute(f"DELETE FROM notes WHERE id IN (SELECT note FROM site_sheets WHERE site=? AND {which})", (site["id"],))
+            c.execute(f"DELETE FROM site_sheets WHERE site=? AND {which}", (site["id"],))
 
     def _group(self, site, pages):
         """Réunit les thèmes proches notés page par page."""

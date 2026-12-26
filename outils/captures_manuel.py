@@ -128,6 +128,20 @@ def sites():
                      skills=["Tester un pont de diodes au multimètre", "Reconnaître un condensateur usé"], gaps=["Les alimentations à découpage sont à peine abordées"])]}
 
 
+def visits():
+    """Apprentissage web approfondi, avec des sites fictifs."""
+    recent = [{"url": "https://www.forum-exemple.fr/sujet-12", "title": "Alimentation 12 V qui ne démarre plus", "state": "lue", "result": "apprise", "license": ""},
+              {"url": "https://www.forum-exemple.fr/recettes", "title": "Le coin des recettes", "state": "ecartee", "result": "hors de ton thème", "license": ""}]
+    topic = "Dépanner une alimentation"
+    return {**sites(), "running": True, "current": 4, "message": "forum-exemple.fr : page 8, /electronique/alimentation-12v-en-panne", "behind": False,
+            "totals": {"visits": 2, "pages": 27, "pictures": 9, "sheets": 5, "waiting": 1}, "sites": [
+                site(4, "forum-exemple.fr", "en_cours", {"lue": 7, "rubrique": 2, "ecartee": 5, "a_lire": 31}, topic=topic, max=10, recent=recent, pictures={"vue": 3}),
+                site(3, "cours-exemple.fr", "terminee", {"lue": 20, "ecartee": 6}, topic=topic, pictures={"vue": 6}, recent=recent[:1],
+                     sheets=[{"title": topic + ", conclusion", "last": True}, {"title": topic, "last": False}, {"title": topic + " (2)", "last": False}],
+                     summary="Une panne d'alimentation se cherche dans l'ordre : fusible, pont de diodes, condensateur, puis régulateur.",
+                     skills=["Tester un pont de diodes au multimètre"], gaps=[])]}
+
+
 def server(folder):
     from atlas import engine_report, hub
     from atlas.server import AppServer, Handler, State
@@ -170,6 +184,7 @@ def server(folder):
     state.setup.diagnose = diagnose
     agent(state)
     state.sites.status = sites
+    state.topics.status = visits
     state.memory.add_note("Conventions de mes projets Python", "Noms de variables en français.")
     state.personal.add("Je préfère des exemples courts")
     project = state.projects.create({"name": "Mon jeu vidéo", "description": "Un jeu de plateforme en pixel art."})

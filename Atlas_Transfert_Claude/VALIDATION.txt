@@ -636,3 +636,15 @@ v0.40.0-exp (tout installé dès la première fois, tout retiré à la fin), 26/
 - « Tout installer » et « Vérifier & réparer » regardés dans Chromium, taille PC et 390 px.
 - NON vérifié : Docker Desktop et WSL 2 installés par le Setup puis repris après un vrai redémarrage, la connexion à un compte Tailscale, un vrai téléphone,
   l'entraînement avec une carte AMD sous Python 3.12, et le PC Windows de l'auteur.
+
+v0.41.0-exp (apprentissage web approfondi), 26/12/2026 :
+- tests/test_veille.py (faux web, fausse IA) : liens suivis sans quitter le site, page hors du thème écartée sans appeler l'IA, schéma regardé, fiches et conclusion retrouvées par le chat,
+  visite suivante qui continue plus loin sans rien relire, page relue après un mois, page déjà apprise pour un autre thème, arrêt, réglages, limite de pages, site choisi qui passe avant,
+  collecte simple sans IA locale ou au choix, anciens réglages repris.
+- Exécuté avec le vrai moteur Ollama (Linux, processeur), Qwen3 1.7B et Qwen3-VL 2B, sur un mini-forum fabriqué : une discussion de départ, un cours trouvé par les liens, une recette
+  écartée, une fiche et une conclusion. Le lien vers Wikipédia n'a pas été ouvert. La petite IA avait bien décrit le schéma, mais l'avait dit « inutile » : un schéma décrit est maintenant gardé.
+- Constat : cette petite IA confond encore diode coupée et diode en court-circuit dans sa fiche. Les sources sont citées pour vérifier.
+- Page ouverte dans Chromium, taille PC et 390 px, clair et sombre. « Lire ce site en entier » ouvre « Apprendre un site » avec l'adresse remplie.
+- Cycle complet sur un vrai site (nodejs.org, thème « asynchronous programming »), sans moteur de recherche : pages trouvées par le plan du site, 2 apprises, une fiche et une conclusion,
+  95 adresses gardées pour les visites suivantes. 6 adresses demandées, toutes sur nodejs.org. La connexion passait par le proxy de la machine de développement.
+- NON vérifié : un cycle avec un vrai moteur de recherche, des images d'un vrai site, le PC Windows de l'auteur avec sa carte AMD, et le temps réel d'un cycle avec images.

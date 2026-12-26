@@ -1041,6 +1041,9 @@ const INFOS={
   labdefis:"Des failles inventées, simulées dans Atlas, pour apprendre sans risque. Après chaque défi, tu vois l'explication et surtout la protection. Tu peux aussi les faire passer à ton IA locale : quand elle se trompe, la solution devient une leçon.",
   explorateur:"Atlas choisit une recherche d'après tes objectifs, ouvre des pages, suit quelques liens et écrit une note avec l'adresse de chaque source. Il ne fait que lire : il ne se connecte à aucun compte, n'achète rien, ne publie rien et ne lance aucun fichier.",
   site:"Atlas part de ton lien et suit les rubriques, les discussions page après page, les tutoriels, les cours et les PDF. Il n'utilise aucun moteur de recherche et n'ouvre jamais un autre site, même si une page y renvoie. À la fin, il écrit des fiches par thème et une conclusion : le chat s'en sert pour te répondre. Le tout va dans sa mémoire, sans modifier l'IA elle-même.",
+  veille:"À chaque cycle, Atlas prend un thème et un site de ta liste, trouve les pages qui en parlent et les étudie. Tous tes thèmes et tous tes sites passent à tour de rôle. Pour lire un site entier d'un coup, utilise plutôt « Apprendre un site ».",
+  veilleprofonde:"Cochée, l'IA locale lit la page entière, suit les liens qui parlent de ton thème sans quitter le site, regarde les schémas et écrit des fiches de savoir-faire. Compte 30 à 60 secondes par page, plus les images. Décochée, Atlas garde seulement le début du texte de chaque page : c'est rapide, mais sans fiche ni image.",
+  veillevisites:"Une visite, c'est un thème sur un site. À la visite suivante, Atlas continue avec des pages qu'il n'a pas encore lues et ajoute des fiches. « hors de ton thème » veut dire que la page parlait d'autre chose. Tu peux discuter pendant ce temps, le chat passe avant. Une fiche peut contenir une erreur : les sources sont en bas.",
   sitesuivi:"Compte 30 à 60 secondes par page sur une bonne carte graphique : un gros forum prend des heures. Tu peux discuter pendant ce temps, le chat passe avant. Après une fermeture d'Atlas, la lecture reprend toute seule à la page suivante ; après une pause, elle t'attend. « Faire les fiches maintenant » conclut avec ce qui est déjà lu. Les pages réservées aux membres et les sites qui refusent les robots ne sont pas lus.",
   sitereglages:"Les schémas et les photos sont regardés par une IA locale qui voit, et rien n'est envoyé. C'est plus long, et elle peut se tromper sur une valeur : vérifie sur l'image d'origine. Les images hébergées sur un autre site ne sont pas ouvertes. Pour travailler seulement la nuit, choisis par exemple de 23 h à 7 h : Atlas et le PC doivent rester allumés.",
   explorermaintenant:"« Partir » lance une exploration tout de suite. Sans sujet, Atlas prend le prochain objectif de ta page « Direction d'Atlas ». Si tu colles un lien, Atlas te propose plutôt « Apprendre un site ». Tes mots-clés partent vers un moteur de recherche, comme quand tu cherches toi-même. Si tu écris dans le chat, l'explorateur s'interrompt pour te laisser la place, puis reprend.",
@@ -1468,28 +1471,50 @@ $("studio-export").addEventListener("click",async()=>{
   }catch(e){dialogError(e)}
 });
 async function loadLearning(fill=false){
-  if(ops.learningPolling)return;ops.learningPolling=true;
+  if(ops.learningPolling&&!fill)return;ops.learningPolling=true;
   try{
     const r=await api("/api/learning");
     if(fill){
-      $("learning-topics").value=r.topics.join("\n");$("learning-domains").value=r.domains.join("\n");$("learning-interval").value=r.interval_minutes;$("learning-pages").value=r.pages_per_cycle;$("learning-enabled").checked=r.enabled;learningCounts();
+      $("learning-topics").value=r.topics.join("\n");$("learning-domains").value=r.domains.join("\n");$("learning-interval").value=r.interval_minutes;$("learning-pages").value=r.pages_per_cycle;$("learning-enabled").checked=r.enabled;$("learning-deep").checked=r.deep;$("learning-images").checked=r.images;$("learning-site-pages").value=r.pages_per_site;learningDeep();learningCounts();
     }
-    $("learning-state").textContent=r.running?"Collecte en cours":r.enabled?"Activée":"Arrêtée";
-    $("learning-state").classList.toggle("off",!r.enabled&&!r.running);
-    $("learning-run").disabled=r.running;
-    const a=r.last_result||{};if(a.time&&ops.lastLearningTime!==a.time){ops.lastLearningTime=a.time;loadNotes().catch(()=>{})}$("learning-result").textContent=r.stored_sources+" sources automatiques enregistrées."+(a.time?" Dernier cycle : "+a.added+" nouvelles, "+a.updated+" actualisées, "+a.duplicate+" identiques.":"");
+    $("learning-state").textContent=r.running?"Recherche des pages":r.study.totals.waiting?"Lecture en cours":r.enabled?"Activée":"Arrêtée";
+    $("learning-state").classList.toggle("off",!r.enabled&&!r.running&&!r.study.totals.waiting);
+    $("learning-run").disabled=r.running||r.deep&&r.study.totals.waiting>0;learningStudy(r);
+    const a=r.last_result||{};if(a.time&&ops.lastLearningTime!==a.time){ops.lastLearningTime=a.time;loadNotes().catch(()=>{})}$("learning-result").textContent=a.deep?"Dernier cycle : "+siteCount(a.planned,"page à étudier","pages à étudier")+".":r.stored_sources+" sources automatiques enregistrées."+(a.time?" Dernier cycle : "+a.added+" nouvelles, "+a.updated+" actualisées, "+a.duplicate+" identiques.":"");
     $("learning-next").textContent=r.enabled?"Prochain cycle prévu : "+new Date((r.last_run+r.interval_minutes*60)*1000).toLocaleString("fr-FR"):"Veille périodique inactive.";
     const errors=$("learning-errors");errors.replaceChildren();for(const e of a.errors||[])errors.append(el("p","",e));
     const hist=$("learning-history");hist.replaceChildren();
-    if((r.history||[]).length){hist.append(el("strong","","Cycles récents"));for(const h of r.history.slice(-6).reverse())hist.append(el("p","",new Date(h.time*1000).toLocaleString("fr-FR")+" : "+h.read+" pages lues, "+h.added+" nouvelles, "+h.updated+" actualisées"+(h.empty?", "+h.empty+" recherches sans résultat":"")+(h.errors?", "+h.errors+" erreurs":"")))}
+    if((r.history||[]).length){hist.append(el("strong","","Cycles récents"));for(const h of r.history.slice(-6).reverse())hist.append(el("p","",new Date(h.time*1000).toLocaleString("fr-FR")+" : "+(h.planned?siteCount(h.planned,"page à étudier","pages à étudier"):h.read+" pages lues, "+h.added+" nouvelles, "+h.updated+" actualisées")+(h.empty?", "+h.empty+" recherches sans résultat":"")+(h.errors?", "+h.errors+" erreurs":"")))}
   }catch(e){$("learning-result").textContent=e.message}
   finally{ops.learningPolling=false}
 }
+// ----- v0.41.0 : lecture approfondie -----
+function learningDeep(){$("learning-deep-fields").classList.toggle("hidden",!$("learning-deep").checked)}
+$("learning-deep").addEventListener("change",learningDeep);
+function learningStudy(r){
+  const s=r.study,t=s.totals,eyes=$("learning-eyes"),blind=r.deep&&r.images&&!s.eyes;
+  $("learning-totals").textContent=t.pages?[siteCount(t.pages,"page apprise","pages apprises"),siteCount(t.pictures,"image comprise","images comprises"),siteCount(t.sheets,"fiche de savoir-faire","fiches de savoir-faire")].join(" · ")
+    :r.deep?"Rien pour l'instant. Appuie sur « Apprendre maintenant ».":"La lecture approfondie est décochée : Atlas garde seulement le début des pages.";
+  if(t.waiting&&s.behind)$("learning-totals").textContent+=" « Apprendre un site » passe avant : la suite viendra après.";
+  $("learning-stop").classList.toggle("hidden",!t.waiting);
+  eyes.classList.toggle("hidden",!blind);
+  if(blind)eyes.replaceChildren("Aucune IA installée ne sait regarder une image : les schémas attendront. ",button("Installer une IA qui voit",()=>{$("learning-dialog").close();$("diag-open").click()},"link-inline"));
+  siteCards($("learning-visits"),s);
+}
+$("learning-stop").addEventListener("click",async()=>{try{await api("/api/learning/stop",{});await loadLearning()}catch(e){dialogError(e)}});
+function learningWhole(){
+  const seen=new Set();
+  for(const x of $("learning-domains").value.split("\n")){try{const v=x.trim();if(v)seen.add(new URL(/^https?:/i.test(v)?v:"https://"+v).hostname)}catch{}}
+  $("learning-whole-list").replaceChildren(...(seen.size?[...seen].map(host=>{const row=el("div","learning-whole-row");
+    row.append(el("span","",host),button("Lire ce site en entier",()=>{$("learning-dialog").close();openSite("https://"+host+"/")},"secondary"));return row}):[el("p","hint","Ajoute d'abord un site à ta liste.")]));
+}
+$("learning-whole").addEventListener("toggle",()=>{if($("learning-whole").open)learningWhole()});
+$("learning-domains").addEventListener("input",()=>{if($("learning-whole").open)learningWhole()});
 $("learning-open").addEventListener("click",()=>{$("learning-dialog").showModal();loadLearning(true)});
 $("learning-save").addEventListener("click",async()=>{
   try{
     const list=id=>$(id).value.split("\n").map(x=>x.trim()).filter(Boolean);
-    await api("/api/learning/config",{topics:list("learning-topics"),domains:list("learning-domains"),interval_minutes:Number($("learning-interval").value),pages_per_cycle:Number($("learning-pages").value),enabled:$("learning-enabled").checked});
+    await api("/api/learning/config",{topics:list("learning-topics"),domains:list("learning-domains"),interval_minutes:Number($("learning-interval").value),pages_per_cycle:Number($("learning-pages").value),deep:$("learning-deep").checked,images:$("learning-images").checked,pages_per_site:Number($("learning-site-pages").value),enabled:$("learning-enabled").checked});
     await loadLearning(true);await loadNotes();
   }catch(e){dialogError(e)}
 });
@@ -2407,7 +2432,7 @@ async function siteDo(path,data){try{siteShow(await api("/api/sites/"+path,data)
 function siteCard(s,r){
   const box=el("article","explorer-trip site-card"),head=el("div","site-head"),live=r.running&&r.current===s.id,p=s.pages,read=p.lue||0,left=p.a_lire||0,seen=Object.values(p).reduce((a,b)=>a+b,0)-left;
   box.dataset.id=s.id;
-  head.append(el("strong","",s.host+s.prefix),el("span","pill"+(s.state==="echec"?" warn":s.state==="terminee"?"":" off"),SITE_STATE[s.state]||s.state));box.append(head);
+  head.append(el("strong","",s.topic?s.topic+" · "+s.host:s.host+s.prefix),el("span","pill"+(s.state==="echec"?" warn":s.state==="terminee"?"":" off"),SITE_STATE[s.state]||s.state));box.append(head);
   if(s.state!=="terminee"&&seen+left){const bar=el("progress");bar.max=Math.max(1,Math.min(s.max,read+left));bar.value=read;bar.setAttribute("aria-label","Pages apprises");box.append(bar)}
   const facts=[siteCount(read,"page apprise","pages apprises"),siteCount(seen,"page ouverte","pages ouvertes")];
   if(left)facts.push(siteCount(left,"adresse à lire","adresses à lire"));
@@ -2418,19 +2443,25 @@ function siteCard(s,r){
   if(live)box.append(el("p","site-now",r.message));
   else if(s.state==="en_cours"||s.state==="en_attente")box.append(el("p","hint",!r.hours?"Hors des heures choisies : la lecture partira toute seule.":r.running?"Son tour viendra après le site en cours.":r.message||"La lecture part dans un instant."));
   if(s.error)box.append(el("p","notice",s.error));
-  if(s.limit)box.append(el("p","hint","La limite de pages est atteinte. « Continuer » lit la suite sans relire le début."));
+  if(s.limit&&!s.topic)box.append(el("p","hint","La limite de pages est atteinte. « Continuer » lit la suite sans relire le début."));
   if(s.summary){box.append(el("p","",s.summary))}
   for(const [title,rows] of [["Ce qu'Atlas sait maintenant faire",s.skills],["Ce qui manque ou reste incertain",s.gaps]])if(rows.length){const u=el("ul","guide-list");u.append(...rows.map(t=>el("li","",t)));box.append(el("strong","",title),u)}
   if(s.sheets.length){
     const d=el("details"),body=el("div","site-sheets");d.dataset.key="fiches";d.append(el("summary","",siteCount(s.sheets.filter(x=>!x.last).length,"fiche de savoir-faire","fiches de savoir-faire")),body);
     d.addEventListener("toggle",async()=>{if(!d.open||body.childElementCount)return;try{
-      body.replaceChildren(...(await api("/api/sites/sheets",{id:s.id})).map(x=>{const f=el("details");f.append(el("summary","",x.last?"Conclusion":x.title),el("pre","lesson-text",x.text));return f}))}catch(e){dialogError(e)}});
+      body.replaceChildren(...(await api(s.topic?"/api/learning/sheets":"/api/sites/sheets",{id:s.id})).map(x=>{const f=el("details");f.append(el("summary","",x.last?"Conclusion":x.title),el("pre","lesson-text",x.text));return f}))}catch(e){dialogError(e)}});
     box.append(d);
   }
   if(s.recent.length){
     const d=el("details"),list=el("ul","explorer-pages");d.dataset.key="journal";d.append(el("summary","","Dernières pages ouvertes"));
     for(const x of s.recent){const li=el("li"),a=el("a","",x.title||x.url);if(/^https?:\/\//.test(x.url)){a.href=x.url;a.target="_blank";a.rel="noopener noreferrer"}li.append(a,el("small",""," "+x.result+(x.license?" · licence libre ("+x.license+")":"")));list.append(li)}
     d.append(list);box.append(d);
+  }
+  if(s.topic){           // visite de l'apprentissage web : le prochain cycle la continue tout seul
+    if(!live&&s.state!=="en_attente"&&s.state!=="en_cours"){const row=el("div","button-row");row.append(button("Oublier cette visite",async()=>{
+      if(!confirm("Oublier « "+s.topic+" » sur "+s.host+" ? Ses notes et ses fiches seront effacées de la mémoire locale."))return;
+      try{await api("/api/learning/forget",{id:s.id});await loadLearning()}catch(e){dialogError(e)}},"secondary danger"));box.append(row)}
+    return box;
   }
   const row=el("div","button-row"),act=(label,path,cls="secondary")=>{const b=button(label,async()=>{b.disabled=true;await siteDo(path,{id:s.id});b.disabled=false},cls);return b};
   if(live||s.state==="en_cours"||s.state==="en_attente")row.append(act("Mettre en pause","pause"));
@@ -2441,23 +2472,25 @@ function siteCard(s,r){
   }
   box.append(row);return box;
 }
+function siteCards(list,r){
+  const cards=new Map([...list.children].map(n=>[n.dataset.id,n]));
+  // Une carte inchangée reste en place : une fiche ouverte ne se referme pas pendant la lecture.
+  const rows=r.sites.map(s=>{
+    const key=JSON.stringify([s,r.running&&r.current===s.id?r.message:"",r.running,r.hours]),old=cards.get(String(s.id));
+    if(old&&old.dataset.key===key)return old;
+    const card=siteCard(s,r);card.dataset.key=key;
+    if(old)for(const d of old.querySelectorAll(":scope > details[open]")){const now=card.querySelector(':scope > details[data-key="'+d.dataset.key+'"]');
+      if(now&&d.dataset.key==="fiches"&&now.firstChild.textContent===d.firstChild.textContent)now.replaceWith(d);else if(now)now.open=true}
+    return card;
+  });
+  list.replaceChildren(...rows);
+}
 function siteShow(r,fill=false){
-  const list=$("site-list"),cards=new Map([...list.children].map(n=>[n.dataset.id,n]));
+  const list=$("site-list");
   const eyes=$("site-eyes"),blind=!r.eyes&&r.config.images;eyes.classList.toggle("hidden",!blind);
   if(blind)eyes.replaceChildren("Aucune IA installée ne sait regarder une image : Atlas lira les textes et gardera les schémas pour plus tard. ",button("Installer une IA qui voit",()=>{$("site-dialog").close();$("diag-open").click()},"link-inline"));
   if(!r.sites.length)list.replaceChildren(el("p","hint","Aucun site pour l'instant. Colle une adresse ci-dessus."));
-  else{
-    // Une carte inchangée reste en place : une fiche ouverte ne se referme pas pendant la lecture.
-    const rows=r.sites.map(s=>{
-      const key=JSON.stringify([s,r.running&&r.current===s.id?r.message:"",r.running,r.hours]),old=cards.get(String(s.id));
-      if(old&&old.dataset.key===key)return old;
-      const card=siteCard(s,r);card.dataset.key=key;
-      if(old)for(const d of old.querySelectorAll(":scope > details[open]")){const now=card.querySelector(':scope > details[data-key="'+d.dataset.key+'"]');
-        if(now&&d.dataset.key==="fiches"&&now.firstChild.textContent===d.firstChild.textContent)now.replaceWith(d);else if(now)now.open=true}
-      return card;
-    });
-    list.replaceChildren(...rows);
-  }
+  else siteCards(list,r);
   if(fill){$("site-images").checked=r.config.images;$("site-pages").value=r.config.max_pages;$("site-start-hour").value=r.config.start_hour;$("site-end-hour").value=r.config.end_hour;$("site-feedback").textContent=""}
   clearTimeout(siteTimer);
   if($("site-dialog").open&&(r.running||r.sites.some(s=>s.state==="en_cours"||s.state==="en_attente")))siteTimer=setTimeout(()=>loadSites().catch(()=>{}),3000);

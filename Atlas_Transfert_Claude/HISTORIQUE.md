@@ -6,6 +6,17 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.41.0 : un apprentissage web approfondi
+
+- **Lecture approfondie de tes thèmes** : l'IA locale lit les pages entières, au lieu de garder le début du texte, et suit les liens qui parlent de ton thème, sans quitter le site.
+- **Schémas et photos** regardés par une IA locale qui voit.
+- **Fiches de savoir-faire** par thème et par site, que le chat consulte en premier. Une visite suivante continue plus loin et ajoute des fiches.
+- **Ce qu'Atlas étudie** : les pages, les images, les fiches et la raison de chaque page écartée, avec « Arrêter la lecture » et « Oublier cette visite ».
+- **Lire un de ces sites en entier** : chaque site de ta liste peut partir dans « Apprendre un site ».
+- **Au premier démarrage**, la lecture approfondie est cochée et un cycle passe à 20 pages au moins. La décocher redonne la collecte simple, utilisée aussi quand aucune IA locale n'est prête.
+
+Code : `atlas/veille.py`. Mode d'emploi : chapitre « Explorateur et apprentissage web » du manuel.
+
 ## Nouveau v0.40.0 : tout installé dès la première fois, et tout retiré à la fin
 
 - **L'installeur met tout** : quatre cases de plus, cochées d'office. Dictée, navigateur d'Atlas, contrôle du PC et 7-Zip ; WSL 2 et Docker ; KiCad ; Tailscale. Décoche ce qui ne te sert pas.

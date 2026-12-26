@@ -670,7 +670,7 @@ class Setup:
                 status, detail = "attention", "Aucun thème : Réparer active une veille de départ (documentation publique)."
             elif not st["enabled"]:
                 status, detail = "attention", "Veille configurée mais arrêtée."
-            elif res.get("errors") and not (res.get("added") or res.get("updated") or res.get("duplicate")):
+            elif res.get("errors") and not (res.get("added") or res.get("updated") or res.get("duplicate") or res.get("planned")):
                 status, detail = "erreur", "Dernier cycle sans page : " + "; ".join(res["errors"][:2])
             else:
                 status, detail = "ok", f"{st['stored_sources']} sources apprises."
