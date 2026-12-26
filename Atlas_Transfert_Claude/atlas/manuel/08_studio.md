@@ -48,9 +48,9 @@ reglages: studio-jobs studio-files
 montre: #studio-jobs
 questions: télécharger mon programme ; voir les fichiers du studio ; retrouver un projet réalisé
 mots: résultat zip télécharger fichiers
-voir: studio-projet
+voir: studio-projet telecharger
 Tes projets et leurs résultats de tests restent dans « Projets réalisés ».
-Comment: Choisis un projet dans la liste. | Choisis un fichier pour le lire. | Appuie sur « Télécharger ZIP » pour tout récupérer.
+Comment: Choisis un projet dans la liste. | Choisis un fichier pour le lire. | Appuie sur « Télécharger le projet » pour tout récupérer, dans un dossier ou une seule archive.
 Exemple: « Arrêter le projet » stoppe un travail en cours.
 
 ## docker | Docker, le bac à sable

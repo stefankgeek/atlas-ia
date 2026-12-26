@@ -654,3 +654,11 @@ v0.42.0-exp (une mise à jour visible et plus courte), 26/12/2026 :
 - tests/test_updater.py : étapes montrées dans l'ordre, essentiel vérifié, suite complète seulement sur demande, retour arrière inchangé.
 - outils/test_mise_a_jour.py, sur un Windows de GitHub : vraie fenêtre Atlas-IA.exe photographiée pendant une mise à jour complète ; seuls GitHub et la question Oui/Non sont simulés.
 - NON vérifié : la même mise à jour sur le PC de l'auteur. Elle se verra à partir de la version qui suivra la 0.42.0.
+
+v0.44.0-exp (télécharger ses fichiers, compressés ou non), 26/12/2026 :
+- tests/test_telechargement.py : fichier tel quel, vrai 7z et vrai ZIP, RAR refusé sans WinRAR, archive existante gardée telle quelle, plusieurs fichiers dans un dossier ou une archive,
+  fichier présent jamais remplacé, dossier introuvable, disque plein sans morceau laissé, réglages gardés, chemins sortant du dossier refusés.
+- Page ouverte dans Chromium (1 180 px, et 390 px en sombre) avec un vrai serveur Atlas : nom et format choisis, annulation, mauvais dossier puis un autre, sélection dans « Mes fichiers »,
+  « Garder ces choix et ne plus me demander », « Tout télécharger ».
+- Un ZIP est fait par Atlas même si WinZip est installé : le format est le même.
+- NON vérifié : un vrai RAR avec WinRAR, la fenêtre Windows « Choisir un dossier » et le PC Windows de l'auteur.

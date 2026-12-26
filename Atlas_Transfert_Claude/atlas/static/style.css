@@ -911,3 +911,16 @@ details.expert>summary:hover{color:var(--ink)}
 #skills-dialog.dropping{outline:3px dashed var(--accent);outline-offset:-6px}
 .creation-card .button-row .primary{display:inline-flex;align-items:center;gap:7px}
 .creation-card>.hint{margin:10px 0 8px}
+.download-form{display:flex;flex-direction:column;gap:12px}
+.download-form .memory-toggle{white-space:normal}
+.download-form .panel-heading{margin:0}
+.download-format{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0;padding:8px 12px;border:1px solid var(--line);border-radius:9px;min-width:0}
+.download-format legend{font-size:12px;color:var(--sub);padding:0 4px}
+.download-format select{border:1px solid light-dark(#cbd9dc,#40595e);border-radius:8px;background:light-dark(#f9fbfb,#1d2b2b);color:var(--ink);padding:7px 9px;font-size:13px}
+.download-format select:disabled{opacity:.5}
+.download-form .hint{margin:0}
+#workspace-tools{align-items:center;justify-content:space-between;margin:10px 0}
+#workspace-list .diag-row{flex-wrap:wrap;align-items:center}
+#workspace-list .diag-row>div{flex:1 1 160px}
+#workspace-list .diag-row button{margin:0}
+@media(max-width:480px){#downloads-dialog h2{font-size:17px}}

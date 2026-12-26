@@ -6,6 +6,17 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.44.0 : télécharger ses fichiers, compressés ou non
+
+- **Format au choix** sur chaque bouton « Télécharger » : le fichier tel quel, ou compressé en 7z (par défaut), en ZIP, ou en RAR si WinRAR est installé.
+- **Dossier au choix** : Téléchargements par défaut, ou un autre dossier choisi au moment du téléchargement.
+- **Paramètres, « Téléchargements »** : le format et le dossier de départ. « Garder ces choix et ne plus me demander » enregistre ensuite en un clic.
+- **Mes fichiers** : chaque fichier se télécharge, seul ou avec d'autres dans une seule archive.
+- **« Tout télécharger »** et les projets du Studio arrivent dans un dossier, ou dans une archive.
+- Un fichier déjà présent n'est jamais remplacé, et « Ouvrir le dossier » montre le résultat.
+
+Code : `atlas/telechargement.py` et `atlas/static/telecharger.js`. Mode d'emploi : fiches « Télécharger un fichier, compressé ou non » et « Choisir le dossier des téléchargements » du manuel.
+
 ## Nouveau v0.42.0 : une mise à jour visible et plus courte
 
 - **La fenêtre d'Atlas montre l'avancement** : téléchargement, sauvegarde, remplacement, vérification. Avant, rien ne bougeait à l'écran pendant plusieurs minutes.

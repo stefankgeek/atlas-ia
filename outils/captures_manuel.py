@@ -165,6 +165,9 @@ def server(folder):
     hub.Hub.refresh_selection = lambda self: None
     hub.fetch = lambda url, **_: HF_REPO if "blobs=true" in url else [] if "author=unsloth" not in url else [HF_REPO, {**HF_REPO, "id": "unsloth/Qwen3.5-4B-GGUF", "downloads": 2235915, "gguf": {"total": 4.2e9}}]
     hub.write(folder, hub.UPDATES, {"at": 1798000000, "rows": [{"name": "qwen2.5-coder:7b", "digest": "", "kind": "version", "gb": 4.7, "key": "maj:qwen2.5-coder:7b:1"}]})
+    state.downloads.view = lambda: {"folder": "C:\\Users\\moi\\Downloads", "default": "C:\\Users\\moi\\Downloads", "compress": True, "ask": True, "format": ".7z", "formats": [".7z", ".zip", ".rar"], "winzip": False}
+    state.files.listing = lambda folder=None: {"workspace": "C:\\Users\\moi\\Documents\\Atlas", "files": [
+        {"name": n, "size": s, "modified": NOW} for n, s in (("budget.xlsx", 18400), ("lettre au syndic.docx", 32100), ("rapport.pdf", 214000))]}
     state.protection.stop.set()
     state.protection.sensors = type("S", (), {"read": lambda _: {"gpu_c": 64.0, "cpu_c": None, "ram_gb": 18.8}})()
     state.storage.view = lambda: {"places": PLACES, "job": {"active": False, "text": "", "progress": 0}, "missing": "", "old": None, "fast": []}
