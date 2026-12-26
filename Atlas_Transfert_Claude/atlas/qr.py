@@ -1,6 +1,7 @@
-"""Code QR minimal (v0.36.0) : texte court (106 octets au plus), correction basse, un seul bloc. Sert à relier un téléphone."""
+"""Code QR minimal (v0.36.0) : texte court (134 octets au plus), correction basse. Sert à relier un téléphone ou un appareil."""
 
-DATA = {1: (19, 7), 2: (34, 10), 3: (55, 15), 4: (80, 20), 5: (108, 26)}      # version : (octets utiles, octets de correction)
+DATA = {1: (19, 7), 2: (34, 10), 3: (55, 15), 4: (80, 20), 5: (108, 26), 6: (136, 18)}      # version : (octets utiles, octets de correction par bloc)
+BLOCKS = {6: 2}
 
 
 def _tables():
@@ -47,7 +48,10 @@ def matrix(text):
     data = [int(bits[i:i + 8], 2) for i in range(0, len(bits), 8)]
     data += [0xEC, 0x11] * size
     data = data[:size]
-    stream = "".join(f"{b:08b}" for b in data + correction(data, ec)) + "0" * 7
+    count = BLOCKS.get(version, 1)
+    parts = [data[i * size // count:(i + 1) * size // count] for i in range(count)]
+    words = [w for group in (parts, [correction(p, ec) for p in parts]) for row in zip(*group) for w in row]        # blocs entrelacés
+    stream = "".join(f"{b:08b}" for b in words) + "0" * 7
     n = 17 + 4 * version
     m = [[None] * n for _ in range(n)]
 

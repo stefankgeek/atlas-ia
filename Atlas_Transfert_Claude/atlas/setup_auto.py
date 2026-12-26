@@ -35,7 +35,7 @@ TORCH_INDEX = {"cuda": "https://download.pytorch.org/whl/cu128", "cpu": "https:/
 # Modules Python que l'installation de base doit fournir (nom d'import -> rôle).
 LIBS = {"ddgs": "recherche web", "pypdf": "lecture PDF", "psutil": "Guardian (mesures matérielles)",
         "cryptography": "certificats des nœuds", "docx": "documents Word", "openpyxl": "classeurs Excel",
-        "pptx": "présentations PowerPoint", "reportlab": "création de PDF", "xlrd": "anciens classeurs Excel", "PIL": "images", "pypdfium2": "miniatures des fichiers"}
+        "pptx": "présentations PowerPoint", "reportlab": "création de PDF", "xlrd": "anciens classeurs Excel", "numpy": "petits réseaux du mini-datacenter", "PIL": "images", "pypdfium2": "miniatures des fichiers"}
 # Modules d'entraînement (LoRA) attendus à côté de PyTorch dans .venv_neural.
 LORA = ("transformers", "accelerate", "peft", "huggingface_hub", "safetensors")
 # Veille de départ, uniquement si aucun thème n'a encore été choisi : documentation publique.

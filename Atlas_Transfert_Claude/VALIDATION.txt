@@ -681,7 +681,6 @@ v0.45.0-exp (de belles pages web), 26/12/2026 :
 - Mise à jour du 26/12/2026 annulée sur le PC de l'auteur (0.41.0 vers 0.44.0), programme déplacé : 12 échecs reproduits à l'identique sous Linux avec la dictée installée, puis corrigés.
   outils/test_depuis_ancienne.py part de la vraie 0.41.0 : la nouvelle version est gardée, et une version cassée exprès laisse l'ancienne intacte. Lancé aussi sous Windows avant chaque publication.
 
-
 v0.46.0-exp (les options du message se cachent), 26/12/2026 :
 - tests/test_options_chat.py : les 12 options derrière le bouton, cachées au départ ; résumé limité à ce qui a changé.
 - Page ouverte dans Chromium à 1280, 390 et 340 px, clair et sombre : ouverture, choix gardés, fermeture au clic dans le message, à la frappe et avec Échap, « Ouvrir ce réglage » du manuel, Mode expert.
@@ -710,3 +709,18 @@ v0.47.2-exp (cartes dangereuses refusées), 26/12/2026 :
 - tests/test_pcb.py : ce circuit, le même sans « 220 V » dans le nom du fil, une puce au-dessus de sa limite, la tension suivie à travers une diode, les contacts de relais, une carte ancienne contrôlée de nouveau.
 - Limites lues dans les fiches : L78 (35 V), AMS1117 (15 V, 0,8 A), NE555 (16 V conseillés), LM393 (36 V), LM358 (32 V), L293D (36 V). Les autres valeurs n'ont pas été relues dans la fiche ce jour-là.
 - NON vérifié : ce contrôle ne prouve pas qu'un circuit est sûr. Il ne connaît ni les distances d'isolement, ni l'échauffement, ni ce qui est branché dehors.
+
+v0.48.0-exp (mini-datacenter), 26/12/2026 :
+- tests/test_parc.py : liaison TLS et empreinte, invitation à usage unique, jeton par appareil, adresses publiques refusées, limites, file de tâches (appareil perdu, coupé puis relancé), placement des couches et des experts,
+  choix selon le mode, reprise d'une réponse, même entraînement en JavaScript, numpy et Python pur, apprentissage fédéré, intégration à DNGE sans régression.
+- outils/parc_reel.py, lancé par GitHub sur Windows x64, Windows ARM, macOS (Apple M1 virtuel), Linux x64 et Linux ARM (vrai moteur llama.cpp b13638, Qwen3 0.6B, appareil = programme séparé sur la même machine) :
+    PC seul 62 à 103 tokens/s ; écriture anticipée 60 à 111 ; couches réparties 36 à 55 (donc plus lent, et écarté en mode Automatique). macOS, bien plus lent sur cette machine virtuelle : 9,3, 10,8 et 5,9.
+    Appareil tué en pleine réponse : la réponse continue après 7 à 11 s. Appareil relancé : revenu tout seul. Petit réseau en commun : 100 % au test scellé. Aucun programme oublié à la fin.
+- Modèle MoE (Granite 1B, Linux x64) : PC seul 77 tokens/s, écriture anticipée 91, couches réparties 36, experts de 12 couches sur l'appareil 11,5.
+- Défauts trouvés par ces essais et corrigés : un appareil coupé puis relancé pouvait bloquer une tâche 45 secondes ; un texte était refusé par un appareil qui finissait de prêter sa mémoire ; deux optimisations rapprochées pouvaient échouer ; la porte mettait 35 secondes à s'ouvrir sur macOS.
+- Vrai serveur Atlas dans Chromium : appareil relié par invitation puis par la ligne à coller, discussion avec l'IA répartie, écran vu à 1 100 px clair et 420 px sombre.
+- Petite IA installée sur l'appareil par Atlas, puis un texte de fond écrit par elle (Linux x64, même machine, 39 tokens/s).
+- Client seul sous Python 3.7.
+- NON vérifié : deux machines séparées par un vrai réseau, un vrai téléphone (Termux ou page), un iPhone, un Raspberry Pi, un NAS, une carte graphique partagée, Tailscale entre deux appareils, et le PC Windows de l'auteur.
+- « Relier un téléphone » : cause trouvée dans le code de Tailscale (« serve » attend une autorisation sans fin) et confirmée sur le PC de l'auteur, où l'activation n'avait jamais abouti. Reproduit puis corrigé
+  (tests/test_plus.py, test_pas_de_code_pendant_l_activation, test_autorisation_tailscale et test_connexion_guidee). Le dessin affiché dans Chromium est relu par OpenCV : adresse complète et code. NON vérifié : la connexion et l'accord sur un vrai compte Tailscale.

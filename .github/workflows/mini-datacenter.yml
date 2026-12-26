@@ -1,0 +1,42 @@
+name: Mini-datacenter sur de vrais systèmes
+
+# Le client doit marcher sur Windows, macOS, Linux et les puces ARM : cette machine de développement n'est qu'un Linux x64.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/**"]
+    paths:
+      - "Atlas_Transfert_Claude/atlas/parc/**"
+      - "Atlas_Transfert_Claude/atlas/llamacpp.py"
+      - "Atlas_Transfert_Claude/tests/test_parc.py"
+      - "outils/parc_reel.py"
+      - ".github/workflows/mini-datacenter.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  essai:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, windows-11-arm, macos-latest, ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install cryptography numpy
+      - name: Tests du mini-datacenter
+        working-directory: Atlas_Transfert_Claude
+        run: python -m unittest -v tests.test_parc
+      - name: Essai réel (moteur, IA répartie, appareil coupé, petits réseaux)
+        if: always()
+        run: python outils/parc_reel.py "${{ runner.temp }}/parc"
+      - name: Client seul avec un vieux Python
+        if: matrix.os == 'ubuntu-latest'
+        run: docker run --rm -v "$PWD/Atlas_Transfert_Claude/atlas/parc:/c:ro" python:3.7-slim python /c/appareil.py etat

@@ -8,7 +8,12 @@ TABLES = ("per_layer_token_embd.weight",)       # tables consultées ligne par l
 
 
 def header(stream):
-    """(réglages, [(nom, dimensions, type)]). ``stream`` est un fichier ouvert en binaire. Lève ValueError si ce n'est pas un GGUF complet."""
+    settings, rows = _header(stream)
+    return settings, [r[:3] for r in rows]
+
+
+def _header(stream):
+    """(réglages, [(nom, dimensions, type, position)]). ``stream`` est un fichier ouvert en binaire. Lève ValueError si ce n'est pas un GGUF complet."""
     def take(n):
         data = stream.read(n)
         if len(data) != n:
@@ -54,9 +59,19 @@ def header(stream):
     for _ in range(tensors):
         name = text()
         dims = [number("Q") for _ in range(min(number("I"), 8))]
-        rows.append((name, dims, number("I")))
-        number("Q")
+        rows.append((name, dims, number("I"), number("Q")))
     return settings, rows
+
+
+def sizes(path):
+    """(réglages, {nom du tableau: octets}) : la place que prend chaque tableau, d'après sa position dans le fichier."""
+    with open(path, "rb") as f:
+        settings, rows = _header(f)
+        begin, align = f.tell(), max(1, int(settings.get("general.alignment") or 32))
+        data = f.seek(0, 2) - -(-begin // align) * align
+    order = sorted(rows, key=lambda r: r[3])
+    ends = [r[3] for r in order[1:]] + [data]
+    return settings, {r[0]: max(0, e - r[3]) for r, e in zip(order, ends)}
 
 
 def only_tables(stream):

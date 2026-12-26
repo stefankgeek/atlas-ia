@@ -14,6 +14,8 @@ def running(state):
         job = getattr(state, key)
         if job.running:
             out[label] = lambda job=job: halt(job)
+    if state.parc.running or state.parc.strategy.running:
+        out["Mini-datacenter"] = state.parc.halt
     if state.learner.running:
         out["Apprentissage web"] = state.learner.cancel_cycle.set
     if state.studio.active:

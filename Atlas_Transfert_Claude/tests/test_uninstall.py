@@ -1,5 +1,6 @@
 """v0.23.0 : désinstallation complète. Tout se passe dans des dossiers temporaires : aucun vrai logiciel n'est touché."""
 import hashlib
+import io
 import json
 import shutil
 import subprocess
@@ -8,6 +9,7 @@ import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from atlas import mesdonnees as md
@@ -352,7 +354,7 @@ class PlanTests(Base):
         self.places.data.mkdir(parents=True, exist_ok=True)
         file = self.places.data / "telephone.json"
         with patch("atlas.telephone.tailscale", return_value="tailscale.exe"), \
-                patch("atlas.telephone.subprocess.run", side_effect=lambda cmd, **k: calls.append(cmd[1:]) or subprocess.CompletedProcess(cmd, 0, b"", b"")):
+                patch("atlas.telephone.subprocess.Popen", side_effect=lambda cmd, **k: calls.append(cmd[1:]) or SimpleNamespace(stdout=io.BytesIO(), stderr=io.BytesIO(), poll=lambda: 0, returncode=0)):
             self.assertEqual(un.close_phone(self.places, lambda t: None), [])
             self.assertEqual(calls, [])                                      # jamais activé : rien à refermer
             file.write_text(json.dumps({"on": True, "host": "pc.x.ts.net", "devices": []}))

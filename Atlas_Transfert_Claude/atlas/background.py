@@ -56,6 +56,7 @@ class EngineShare:
         self.engine, self.lock = engine, lock
         self.wanted = threading.Event()
         self.holder = None             # tâche qui utilise le moteur en ce moment
+        self.remote = None             # v0.48.0 : petite IA d'un appareil du mini-datacenter, quand le chat occupe le PC
 
     def interrupt(self, job=None):
         """Coupe la génération d'une tâche autonome ; sans effet sur une réponse du chat."""
@@ -84,6 +85,9 @@ class EngineShare:
         while failures < 2:
             job.check()
             if self.wanted.is_set() or not self.lock.acquire(timeout=1):
+                data = parse_object(self.remote(job, system, user, predict)) if self.remote and model == "auto" and not images else None
+                if data is not None:
+                    return data
                 time.sleep(0.05)
                 continue
             self.holder = job

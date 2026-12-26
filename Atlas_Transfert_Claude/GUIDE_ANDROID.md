@@ -1,4 +1,6 @@
 # Atlas Mobile — v0.6.0 (prototype Termux)
+
+> Depuis la v0.48.0, « Mini-datacenter » (menu « Appareils connectés ») prête la puissance d'un téléphone Android à ton PC, sans suivre ce guide.
 Le téléphone peut faire tourner lui-même un modèle GGUF, sans PC ni service IA cloud.
 La branche Windows, le cluster NVIDIA et la formation neuronale PyTorch ne sont pas automatiquement disponibles sur Android.
 Pas d'APK compilé dans cette version : le lanceur Termux est fourni mais n'a pas été testé sur un appareil Android réel. Android 7+ est la cible Termux actuelle (selon appareil/architecture), de préférence système encore maintenu et ARM64. Impossible de promettre toutes les versions : Android 5/6 n'ont plus les mises à jour de paquets Termux.

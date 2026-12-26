@@ -110,6 +110,38 @@ def agent(state):
     plus.phone.new_code = lambda: {**phone, "code": {"text": "00000000", "until": NOW + 9e9}, "qr": matrix("https://exemple.fr")}
 
 
+def datacenter(state):
+    """Quatre appareils fictifs, dont un absent."""
+    from atlas.parc import MODES
+    from atlas.qr import matrix
+    from atlas.parc.apprentissage import HOWS
+    from atlas.parc.appareil import MODELS as SMALL
+    battery = {"present": True, "percent": 86, "plugged": True, "temp": 31}
+
+    def device(i, name, kind, cpu, cores, power, nn, ram, free, watts, what, gpus=(), live=None, net=None, **more):
+        return {"id": i, "name": name, "online": what != "absent", "state": what, "blocked": "", "info": {"kind": kind, "cpu": cpu, "cores": cores, "model": "", "system": "windows" if i == "pc" else "linux", "machine": "x64" if kind == "pc" else "arm64", "gpus": list(gpus), "npus": [], "engine": True},
+                "bench": {"reseau_pc": net} if net else {}, "live": {"cpu": 38, "ram": ram, "ram_free": free, "temp": 54, "gpus": list(gpus), "battery": {}, **(live or {})}, "limits": {}, "effective": {}, "watts": watts, "watts_measured": i == "pi", "power": power, "nn_power": nn, "created": NOW, **more}
+    card = {"name": "NVIDIA GeForce RTX 4060", "vram": 8.0, "vram_free": 1.8, "load": 64}
+    rows = [device("pc", "Ce PC", "pc", "AMD Ryzen 7", 16, 100, 185000, 31.9, 18.8, 200, "principal", [card]),
+            device("fixe", "PC du salon", "pc", "Intel Core i5", 6, 41, 92000, 16.0, 11.2, 200, "prête sa mémoire", net={"latence": 0.6, "envoi": 870, "reception": 910}),
+            device("tel", "Mon téléphone", "telephone", "Snapdragon 8 Gen 2", 8, 34, 61000, 11.0, 4.1, 5, "calcule", [{"name": "Adreno", "vram": 0}], {"battery": battery, "temp": None}, {"latence": 6.2, "envoi": 240, "reception": 310}),
+            device("pi", "Raspberry du garage", "mini", "Cortex-A76", 4, 9, 14000, 7.8, 6.3, 6.4, "en veille", net={"latence": 0.9, "envoi": 610, "reception": 640})]
+    trial = lambda i, label, w, r, first, watts, *d: {"id": i, "label": label, "devices": list(d), "ecriture": w, "lecture": r, "attente_ms": first, "watts": watts, "watts_measured": False}
+    name = "qwen3-moe:30b"
+    active = {"name": "llama.cpp/reparti/x", "source": name, "label": "Couches réparties avec PC du salon", "devices": ["fixe"], "ecriture": 7.9, "lecture": 96, "attente_ms": 1240, "loaded": True, "degraded": False, "gib": 17.3,
+              "parts": [{"device": "", "label": "Carte de ce PC", "weights": 6100, "cache": 410}, {"device": "", "label": "Processeur de ce PC", "weights": 6900, "cache": 460}, {"device": "fixe", "label": "PC du salon", "weights": 4700, "cache": 310}]}
+    work = [{"name": n, "taches": t, "exemples": e, "secondes": s} for n, t, e, s in (("Ce PC", 6, 384000, 9.2), ("Mon téléphone", 4, 230400, 14.8), ("Raspberry du garage", 4, 153600, 21.5))]
+    learning = {"running": False, "message": "", "progress": 0, "error": "", "hows": HOWS, "tasks": {"inversion": "Inverser une suite de 5 chiffres", "addition": "Addition de deux nombres écrits en octets"},
+                "report": {"title": "Inverser une suite de 5 chiffres", "sealed": 0.996, "verdict": "Intégré à l'usine neuronale.", "network": "octets 12, 128 puis 64, relu", "params": 22386, "seconds": 24, "work": work}}
+    view = {"on": True, "running": True, "error": "", "mode": "auto", "modes": MODES, "petites": False, "devices": rows, "journal": [], "invited": "", "nodes": [], "joined": None, "speed": {"tokens_per_sec": 7.8},
+            "tasks": {"rows": [{"id": "1", "kind": "reseau", "label": "Manche 2 : octets 12, 128 puis 64, relu", "state": "encours", "device": "tel", "progress": 0.6, "error": ""}], "done": []},
+            "sum": {"count": 4, "power": 184, "unmeasured": 0, "ram": 66.7, "ram_free": 40.4, "vram": 8.0, "vram_free": 1.8, "watts": 411, "watts_measured": False},
+            "strategy": {"running": False, "message": "", "progress": 0, "error": "", "active": active}, "learning": learning, "models": [{"name": name, "gb": 18.6}], "ai": [{"name": m[0], "gb": round(m[3] / 1e9, 1), "ram": m[5]} for m in SMALL],
+            "results": {name: {"at": NOW, "rows": [trial("local", "Ce PC seul", 5.1, 88, 1390, 200), trial("couches", active["label"], 7.9, 96, 1240, 400, "fixe"), trial("experts", "Experts de 14 couches sur PC du salon", 4.2, 71, 1610, 400, "fixe")]}}}
+    state.parc.get = lambda path, query: view
+    state.parc.post = lambda path, data: {"invitation": "atlas:192.168.1.20:47814:12345678:…", "command": "curl -kfsS --pinnedpubkey sha256//… https://192.168.1.20:47814/a/12345678|sh", "until": NOW + 9e9, "hosts": [], "qr": matrix("https://exemple.fr")} if path == "inviter" else view
+
+
 def site(ident, host, state, pages, **more):
     return {"id": ident, "url": f"https://www.{host}/", "host": host, "prefix": "", "state": state, "created": NOW, "goal": "", "max": 1000, "images": True, "summary": "", "skills": [], "gaps": [],
             "error": "", "limit": False, "pages": pages, "pictures": {"vue": 38, "a_voir": 12}, "sheets": [], "recent": [], "eta": 0, "step": "lecture", **more}
@@ -155,7 +187,7 @@ def server(folder):
     engine.installed_ollama = lambda: MODELS
     engine.tests = lambda: {"qwen3:8b": {"ok": True, "detail": "", "speed": 38.5}, "qwen2.5-coder:7b": {"ok": True, "detail": "", "speed": 41.2}}
     qwen4 = "llama.cpp/unsloth/Qwen4-35B-A3B-GGUF:UD-IQ4_XS"
-    state.llama.items = lambda: [{"name": qwen4, "size": 21.4e9, "disk": 32.9e9, "digest": "q", "atlas_llama": True}]
+    state.llama.items = lambda *a: [{"name": qwen4, "size": 21.4e9, "disk": 32.9e9, "digest": "q", "atlas_llama": True}]
     state.llama.paths = lambda name: ["D:\\IA\\unsloth\\Qwen4-35B-A3B-GGUF\\UD-IQ4_XS\\Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"]
     engine_report.report = lambda e: {"ok": True, "rows": [{"label": a, "status": s, "detail": d} for a, s, d in ENGINE]}
     state.installed._detail = lambda item: ("", ["completion"])
@@ -186,6 +218,7 @@ def server(folder):
         return CHECKS
     state.setup.diagnose = diagnose
     agent(state)
+    datacenter(state)
     state.sites.status = sites
     state.topics.status = visits
     state.memory.add_note("Conventions de mes projets Python", "Noms de variables en français.")

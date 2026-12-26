@@ -22,7 +22,7 @@ questions: quel port ouvrir ; pare-feu ; port 9443 ; ouvrir un port sur la box
 mots: port pare-feu firewall 9443 9553 9600 11435 box
 voir: inscrire-machine port-occupe adresse-interface
 Atlas n'ouvre aucun port sur Internet. Seuls les PC que tu relies ont besoin d'un port sur ton réseau.
-Comment: 11435 : le moteur Ollama d'Atlas, réservé à ce PC. | 9443 : un PC relié avec NOEUD_ATLAS.bat. | 9553 : un PC relié avec NOEUD_MODELE.bat. | 9600 et suivants : un rig. | Si le pare-feu bloque, autorise seulement le port utile, sur le réseau privé.
+Comment: 11435 : le moteur Ollama d'Atlas, réservé à ce PC. | 9443 : un PC relié avec NOEUD_ATLAS.bat. | 9553 : un PC relié avec NOEUD_MODELE.bat. | 9600 et suivants : un rig. | 47814 : le mini-datacenter, sur ce PC, quand il est démarré. | Si le pare-feu bloque, autorise seulement le port utile, sur le réseau privé.
 Exemple: Règle d'entrée TCP 9443 sur l'autre PC, limitée à l'adresse de ton PC principal.
 Conseil: Ne redirige jamais ces ports depuis ta box. Pour l'extérieur, utilise un VPN.
 
@@ -66,11 +66,11 @@ ouvre: managed-open
 montre: #managed-message
 questions: réunir la mémoire de plusieurs pc ; un seul cerveau sur plusieurs machines ; modèle partagé ; atlas-shared
 mots: réparti distribué cerveau partagé couches coordinateur
-voir: cluster-ressources rig-reseau inscrire-machine
+voir: cluster-ressources rig-reseau inscrire-machine parc-ia
 Chaque PC garde quelques couches du même modèle. Ensemble, ils font tourner un modèle trop gros pour un seul.
 Comment: Lance INSTALLER_DISTRIBUE.bat sur chaque PC. | Prépare le même modèle partout, en commençant par « mini ». | Lance NOEUD_MODELE.bat sur les PC de calcul. | Sur le PC principal, lance ATLAS_DISTRIBUE.bat et inscris les PC. | Choisis « atlas-shared » dans le menu « Modèle » du chat.
 Exemple: Les étapes complètes sont dans GUIDE_DISTRIBUE.md, dans le dossier d'Atlas.
-Conseil: C'est expérimental, et souvent plus lent qu'une seule bonne carte : le réseau freine.
+Conseil: C'est expérimental, et souvent plus lent qu'une seule bonne carte : le réseau freine. « Mini-datacenter » fait la même chose avec n'importe quelle IA GGUF, sans rien préparer sur les autres appareils.
 
 ## rig-reseau | Configurer un rig : nom, adresse et cartes
 ouvre: rig-open
@@ -100,24 +100,24 @@ ouvre: -
 montre: -
 questions: installer atlas sur mon téléphone ; android ; termux ; apk ; tablette ; iphone
 mots: téléphone mobile android termux apk ios
-voir: adresse-interface modele-reparti
+voir: adresse-interface modele-reparti parc-telephone
 Un téléphone Android peut faire tourner un petit modèle avec l'application Termux. C'est un prototype.
 Comment: Installe Termux depuis sa source officielle. | Copie le dossier d'Atlas dans Termux. | Copie un petit modèle au format GGUF. | Lance : bash ATLAS_ANDROID.sh
 Exemple: Un modèle de 0,6 milliard de paramètres tient dans environ 0,5 Go.
-Conseil: Il n'y a pas encore d'application .apk, ni de version iPhone. Tout est expliqué dans GUIDE_ANDROID.md.
+Conseil: Pour prêter la puissance du téléphone à ton PC, passe plutôt par « Mini-datacenter ». Il n'y a pas encore d'application .apk, ni de version iPhone. Tout est expliqué dans GUIDE_ANDROID.md.
 
 ## telephone-atlas | Utiliser Atlas depuis ton téléphone
 ouvre: phone-open
 fenetre: phone-dialog
 montre: #phone-code
-questions: utiliser atlas depuis mon téléphone ; relier un téléphone ; parler à atlas hors de chez moi ; tailscale ; code qr du téléphone
+questions: pourquoi un code qr ; à quoi sert le numéro du téléphone ; le code qr ouvre une recherche google ; utiliser atlas depuis mon téléphone ; relier un téléphone ; parler à atlas hors de chez moi ; tailscale ; code qr du téléphone
 mots: téléphone mobile distance dehors tailscale qr relier iphone android
 voir: telephone-securite suivre-travail android
 Ton téléphone, Android ou iPhone, devient une télécommande : c'est ton PC qui travaille, avec ton IA.
-Pourquoi: Tu peux discuter, répondre à une demande d'accord ou suivre un travail sans être devant le PC.
-Comment: Sur le PC, Tailscale est installé avec Atlas : ouvre-le près de l'horloge et connecte-toi. S'il manque, « Tout installer » l'ajoute. | Installe-le aussi sur le téléphone, avec le même compte. C'est gratuit pour un usage personnel. | Ouvre « Appareils connectés », puis « Mon téléphone », et appuie sur « Activer ». | Appuie sur « Relier un téléphone » et photographie le code. | Dans le navigateur du téléphone, ajoute la page à l'écran d'accueil.
+Pourquoi: Tu peux discuter, répondre à une demande d'accord ou suivre un travail sans être devant le PC. Tailscale est le chemin privé entre tes appareils ; le code est la clé d'Atlas, demandée une seule fois.
+Comment: Sur le PC, Tailscale est installé avec Atlas. S'il manque, « Tout installer » l'ajoute. | Installe-le aussi sur le téléphone et connecte-toi. C'est gratuit pour un usage personnel. | Ouvre « Appareils connectés », puis « Mon téléphone », et appuie sur « Connecter mon téléphone ». Atlas règle ce PC tout seul. | La première fois, Tailscale peut demander ton accord : Atlas ouvre la page, tu acceptes, et il reprend tout seul. | Photographie le dessin : la page d'Atlas s'ouvre. Sans appareil photo, écris l'adresse affichée, puis les chiffres. | Dans le navigateur du téléphone, ajoute la page à l'écran d'accueil.
 Exemple: En courses, tu demandes « Que reste-t-il sur ma liste ? ».
-Conseil: Le PC doit être allumé et Atlas ouvert. Si Tailscale demande d'activer HTTPS, suis le lien affiché, une seule fois.
+Conseil: Le PC doit être allumé et Atlas ouvert. Cet accord se donne une seule fois : sans lui, le téléphone ne peut pas entrer. Tailscale inscrit alors le nom de ton PC dans un registre public ; ce registre ne donne accès à rien.
 
 ## telephone-securite | Ce que ton téléphone a le droit de faire
 ouvre: phone-open
@@ -126,7 +126,7 @@ montre: #phone-devices
 questions: j'ai perdu mon téléphone ; retirer un téléphone ; est-ce que l'accès du téléphone est sûr ; qui peut se connecter à atlas
 mots: téléphone perdu volé retirer sécurité accès code
 voir: telephone-atlas acces-atlas
-Un téléphone relié peut discuter, répondre à une demande, lancer une tâche déjà prête et tout arrêter. Rien d'autre.
+Un téléphone relié peut discuter, répondre à une demande, lancer une tâche déjà prête, prêter sa puissance et tout arrêter. Rien d'autre.
 Pourquoi: Il ne peut ni changer un réglage, ni ouvrir un accès, ni donner un accord permanent.
 Comment: « Retirer » coupe un téléphone tout de suite. | « Couper l'accès » ferme la porte pour tous.
 Exemple: Téléphone perdu : retire-le ici, et aussi dans ton compte Tailscale.
