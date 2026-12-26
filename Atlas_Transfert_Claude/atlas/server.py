@@ -15,6 +15,7 @@ from pathlib import Path
 from urllib.parse import urlsplit, parse_qs
 
 from .assistant import reply
+from . import archives
 from .archives import PasswordNeeded
 from .memory import Memory, decode_file
 from .ollama import OllamaError
@@ -138,6 +139,7 @@ class State:
         self.approval=None
         self.run_lock=threading.Lock()
         self.projects=Projects(self.memory,path,self.files.work)
+        archives.HOME=path
         self.setup=Setup(path,self.engine,self.learner,self.evolutive,autostart=autostart_setup)
         def on_setup(text):
             if not str(text).startswith((">","WARNING","Looking in","Requirement already")):   # bavardage de pip : gardé dans le journal de réparation

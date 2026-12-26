@@ -39,14 +39,18 @@ Name: "fr"; MessagesFile: "compiler:Languages\French.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "Créer un raccourci sur le Bureau"; GroupDescription: "Raccourcis :"
-Name: "prepare"; Description: "Préparer Python et lancer les tests maintenant (recommandé, Internet requis)"; GroupDescription: "Installation :"
+Name: "prepare"; Description: "Préparer Python et vérifier Atlas maintenant (recommandé, Internet requis)"; GroupDescription: "Installation :"
 Name: "prepare\neural"; Description: "Installer le moteur neuronal PyTorch adapté à ce PC (CPU ~200 Mo, ou CUDA ~2,5 Go avec NVIDIA)"
 Name: "prepare\evolutive"; Description: "Activer l'intelligence évolutive (ACEE, DNGE, ANRE sous ATLAS Guardian)"
 Name: "prepare\modele"; Description: "Installer Ollama, le modèle Atlas et l'IA qui voit les images, adaptés à ce PC (tailles confirmées avant téléchargement)"
+Name: "prepare\outils"; Description: "Dictée vocale, navigateur d'Atlas, contrôle du PC et 7-Zip (environ 620 Mo)"
+Name: "prepare\docker"; Description: "WSL 2 et Docker, pour exécuter du code (environ 1,4 Go, autorisation et redémarrage de Windows)"
+Name: "prepare\kicad"; Description: "KiCad, pour les cartes électroniques (1 Go à télécharger, 10 Go sur le disque, autorisation de Windows)"
+Name: "prepare\telephone"; Description: "Tailscale, pour Atlas sur ton téléphone (environ 40 Mo, autorisation de Windows, compte gratuit à créer)"
 
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; \
-  Excludes: "historique_versions,.venv,.venv_pipeline,.venv_neural,__pycache__,*.pyc,_backups,.env"; \
+  Excludes: "historique_versions,.venv,.venv_pipeline,.venv_neural,.venv_ancien,.venv_neural_ancien,__pycache__,*.pyc,_backups,.env"; \
   Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
@@ -62,7 +66,7 @@ Name: "{autodesktop}\Atlas IA"; Filename: "{app}\Atlas-IA.exe"; WorkingDir: "{ap
 Filename: "{cmd}"; Parameters: "/c call ""{app}\INSTALLER.bat"" /auto"; WorkingDir: "{app}"; \
   StatusMsg: "Préparation de Python et vérification d'Atlas (quelques minutes)..."; Flags: waituntilterminated; Tasks: prepare
 Filename: "{app}\.venv\Scripts\python.exe"; Parameters: "-m atlas.setup_auto installer{code:SetupFlags}"; WorkingDir: "{app}"; \
-  StatusMsg: "Installation automatique : moteur neuronal, intelligence évolutive, modèle Atlas (peut être long)..."; \
+  StatusMsg: "Installation des logiciels cochés (peut être long). Réponds Oui aux fenêtres d'autorisation de Windows..."; \
   Flags: waituntilterminated skipifdoesntexist; Tasks: prepare
 Filename: "{app}\Atlas-IA.exe"; WorkingDir: "{app}"; Description: "Démarrer Atlas maintenant"; \
   Flags: postinstall nowait skipifsilent
@@ -74,7 +78,41 @@ begin
   if WizardIsTaskSelected('prepare\neural') then Result := Result + ' --neuronal';
   if WizardIsTaskSelected('prepare\evolutive') then Result := Result + ' --evolutive';
   if WizardIsTaskSelected('prepare\modele') then Result := Result + ' --modele';
+  if WizardIsTaskSelected('prepare\outils') then Result := Result + ' --outils';
+  if WizardIsTaskSelected('prepare\docker') then Result := Result + ' --docker';
+  if WizardIsTaskSelected('prepare\kicad') then Result := Result + ' --kicad';
+  if WizardIsTaskSelected('prepare\telephone') then Result := Result + ' --telephone';
   if WizardSilent then Result := Result + ' --oui';
+end;
+
+{ WSL 2 et Docker finissent de s'installer après un redémarrage : la dernière page le propose, puis Atlas se rouvre et termine.
+  L'événement NeedRestart d'Inno Setup ne convient pas : il est lu avant les étapes de [Run], donc avant l'installation de Docker. }
+var
+  RestartWindows: Boolean;
+
+procedure CurPageChanged(CurPageID: Integer);
+var
+  Marker: String;
+  I: Integer;
+begin
+  Marker := ExpandConstant('{localappdata}\Atlas IA Local\redemarrage_requis.txt');
+  if (CurPageID <> wpFinished) or not FileExists(Marker) then
+    Exit;
+  DeleteFile(Marker);
+  RestartWindows := SuppressibleMsgBox('Windows doit redémarrer pour finir d''installer WSL 2 et Docker.' + #13#10 + #13#10 +
+    'Après le redémarrage, Atlas se rouvre tout seul et termine.' + #13#10 + #13#10 +
+    'Enregistre ton travail. Redémarrer quand tu appuieras sur « Terminer » ?', mbConfirmation, MB_YESNO, IDNO) = IDYES;
+  if RestartWindows then
+    for I := 0 to WizardForm.RunList.Items.Count - 1 do
+      WizardForm.RunList.Checked[I] := False;
+end;
+
+procedure DeinitializeSetup;
+var
+  Code: Integer;
+begin
+  if RestartWindows then
+    Exec(ExpandConstant('{sys}\shutdown.exe'), '/r /t 10 /c "Atlas IA : Windows redémarre pour finir l''installation."', '', SW_HIDE, ewNoWait, Code);
 end;
 
 var

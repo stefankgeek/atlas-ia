@@ -1,6 +1,6 @@
 name: Désinstallation (Windows réel)
 
-# Installe puis désinstalle vraiment Atlas, Ollama et Python sur un Windows jetable.
+# Installe puis désinstalle vraiment Atlas, Ollama, la dictée, 7-Zip, Tailscale et Python sur un Windows jetable.
 on:
   workflow_dispatch:
   pull_request:
@@ -8,6 +8,10 @@ on:
       - "Atlas_Transfert_Claude/atlas/uninstall.py"
       - "Atlas_Transfert_Claude/atlas/uninstall_ui.py"
       - "Atlas_Transfert_Claude/atlas/mesdonnees.py"
+      - "Atlas_Transfert_Claude/atlas/setup_auto.py"
+      - "Atlas_Transfert_Claude/atlas/windows_setup.py"
+      - "Atlas_Transfert_Claude/atlas/archives.py"
+      - "Atlas_Transfert_Claude/atlas/voice.py"
       - "Atlas_Transfert_Claude/DESINSTALLER.bat"
       - "installeur/atlas.iss"
       - "outils/test_desinstallation.py"
@@ -19,7 +23,7 @@ permissions:
 jobs:
   desinstallation:
     runs-on: windows-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     env:
       PYTHONUTF8: "1"
     steps:

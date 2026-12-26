@@ -115,7 +115,7 @@ mots: téléphone mobile distance dehors tailscale qr relier iphone android
 voir: telephone-securite suivre-travail android
 Ton téléphone, Android ou iPhone, devient une télécommande : c'est ton PC qui travaille, avec ton IA.
 Pourquoi: Tu peux discuter, répondre à une demande d'accord ou suivre un travail sans être devant le PC.
-Comment: Installe Tailscale sur le PC et sur le téléphone, avec le même compte. C'est gratuit pour un usage personnel. | Ouvre « Appareils connectés », puis « Mon téléphone », et appuie sur « Activer ». | Appuie sur « Relier un téléphone » et photographie le code. | Dans le navigateur du téléphone, ajoute la page à l'écran d'accueil.
+Comment: Sur le PC, Tailscale est installé avec Atlas : ouvre-le près de l'horloge et connecte-toi. S'il manque, « Tout installer » l'ajoute. | Installe-le aussi sur le téléphone, avec le même compte. C'est gratuit pour un usage personnel. | Ouvre « Appareils connectés », puis « Mon téléphone », et appuie sur « Activer ». | Appuie sur « Relier un téléphone » et photographie le code. | Dans le navigateur du téléphone, ajoute la page à l'écran d'accueil.
 Exemple: En courses, tu demandes « Que reste-t-il sur ma liste ? ».
 Conseil: Le PC doit être allumé et Atlas ouvert. Si Tailscale demande d'activer HTTPS, suis le lien affiché, une seule fois.
 

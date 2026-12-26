@@ -20,6 +20,20 @@ LOCAL = "atlas"         # « connecteur » qui désigne les outils d'Atlas dans 
 OPTIONAL = {"navigateur": ("playwright>=1.55,<2", "Navigateur d'Atlas", navigateur.available), "pc": ("uiautomation>=2.0.20,<3", "Contrôle du PC", pc.available)}
 
 
+
+def missing_tools():
+    """Modules facultatifs absents : le contrôle du PC n'existe que sous Windows."""
+    import importlib.util
+    import os
+    modules = {"navigateur": "playwright", "pc": "uiautomation"}
+    return [name for key, (_, name, _) in OPTIONAL.items() if (key != "pc" or os.name == "nt") and importlib.util.find_spec(modules[key]) is None]
+
+
+def tool_specs():
+    import os
+    return [spec for key, (spec, _, _) in OPTIONAL.items() if key != "pc" or os.name == "nt"]
+
+
 class Plus:
     def __init__(self, state):
         self.state, path = state, state.path

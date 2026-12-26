@@ -1,3 +1,4 @@
+7-Zip | Logiciel libre qui ouvre les archives RAR, 7z et bien d'autres. | logiciel-7zip
 ACEE | Partie d'Atlas qui raisonne avec des faits et des règles, sans modèle de langage. | acee
 Adresse IP (IPv4) | Numéro d'un appareil sur un réseau, par exemple 192.168.1.20. | adresse-ip
 Agent | Spécialiste décrit par un texte, qu'Atlas peut suivre pour une demande. | skills-activer
@@ -76,7 +77,7 @@ Simulation | Calcul de ce que ferait un circuit, sans le fabriquer. | pcb-simula
 Skill (compétence) | Fiche de méthode que l'IA suit pour mieux réussir une tâche. | skills-activer
 Synthèse vocale (TTS) | Programme qui transforme un texte écrit en voix. Kokoro et Qwen3-TTS en sont deux. | belles-voix
 Tâche programmée | Travail ou rappel qui part tout seul à l'heure choisie. | taches-programmees
-Tailscale | Application gratuite qui relie tes appareils par un lien chiffré, sans ouvrir ta box. | telephone-atlas
+Tailscale | Application gratuite qui relie tes appareils par un lien chiffré, sans ouvrir ta box. | logiciel-tailscale
 Termux | Application Android qui permet de lancer des programmes comme Atlas. | android
 Thread | File de travail du processeur. Plus il y en a, plus il fait de choses en même temps. | cluster-ressources
 Token | Petit morceau de texte. 1 000 tokens font environ 700 mots. | contexte
