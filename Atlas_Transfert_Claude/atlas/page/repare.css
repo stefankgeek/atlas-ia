@@ -1,0 +1,7 @@
+/* Réparations posées par « Corriger » : rien ne déborde sur un téléphone. */
+img,svg,video,canvas,iframe{max-width:100%!important}
+img,video{height:auto}
+pre,table{max-width:100%;overflow-x:auto}table{display:block}
+body,h1,h2,h3,p,li,a,td{overflow-wrap:anywhere}
+@media(max-width:760px){[data-repare-large]{width:auto!important;min-width:0!important;max-width:100%!important;flex-wrap:wrap!important}[data-repare-large]>*{min-width:0!important;max-width:100%!important}h1{font-size:min(3rem,11vw)!important}}
+button,input,select,.btn,[class*=btn],[class*=button]{min-height:44px}

@@ -259,14 +259,17 @@ class Selector:
     def select(self, text, agent="auto", max_skills=None, num_ctx=8192):
         """Renvoie (agent ou None, [skills]) avec leur corps, prêts à injecter."""
         n = self.config["max_skills"] if max_skills is None else max_skills
+        from .page import wants_page
+        page = wants_page(text)                                 # v0.45.0 : une page web prend le designer et son skill
         chosen_agent = None
         if agent not in ("auto", "none", "", None):
             chosen_agent = self.library.get(agent)
         elif agent == "auto":
-            best = self.rank(text, "agent", limit=1)
+            best = [i for i in self.library.active("agent") if page and i["id"] == "builtin:agent:design"] or self.rank(text, "agent", limit=1)
             if best:
                 chosen_agent = self.library.get(best[0]["id"])
-        skills = self.library.linked(chosen_agent)[:n] if chosen_agent and n else []      # ceux de l'agent d'abord
+        skills = [self.library.get(i["id"]) for i in self.library.active("skill") if page and n and i["id"] == "builtin:skill:belle-page-web"]
+        skills += [s for s in (self.library.linked(chosen_agent) if chosen_agent and n else []) if s["id"] not in {k["id"] for k in skills}][:n - len(skills)]   # puis ceux de l'agent
         have = {s["id"] for s in skills}
         skills += [self.library.get(s["id"]) for s in (self.rank(text, "skill", limit=n) if len(skills) < n else []) if s["id"] not in have][:n - len(skills)]
         return chosen_agent, skills

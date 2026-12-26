@@ -50,6 +50,7 @@ from .lessons import Lessons
 
 STATIC = Path(__file__).parent / "static"
 DATA = Path(os.getenv("LOCALAPPDATA", Path.home() / ".local/share")) / "Atlas IA Local"
+SCREEN = ("/app.js","/code.js","/agent.js","/telecharger.js","/atelier.js","/style.css","/atelier.css")   # fichiers de l'interface
 MAX_BODY = 36 * 1024 * 1024   # fichiers joints de 25 Mo encodés en base64
 
 
@@ -73,6 +74,8 @@ class State:
         self.chat_lock = threading.Lock()
         from .artifacts import Artifacts
         self.artifacts = Artifacts()
+        from .page import Store
+        self.pages = Store(self.memory)    # v0.45.0 : pages web retouchées
         self.stills = Artifacts()          # pages montrées en miniature : immobiles, sans script (v0.38.0)
         from .personal import PersonalMemory
         self.personal = PersonalMemory(self.memory)
@@ -365,15 +368,15 @@ class Handler(BaseHTTPRequestHandler):
         if not self.authorized():
             return
         path = urlsplit(self.path).path
-        if path in ("/","/app.js","/code.js","/agent.js","/telecharger.js","/style.css"):
-            name = {"/":"index.html","/app.js":"app.js","/code.js":"code.js","/agent.js":"agent.js","/telecharger.js":"telecharger.js","/style.css":"style.css"}[path]
+        if path=="/" or path in SCREEN:
+            name = "index.html" if path=="/" else path[1:]
             data = (STATIC/name).read_bytes()
             if path == "/":
                 from . import interface
                 data = interface.paint(data.replace(b"__ATLAS_TOKEN__",self.state.token.encode("ascii")),interface.load(self.state.path))
                 if os.getenv("ATLAS_MOBILE")=="1":
                     data=data.replace(b'value="auto" selected>Automatique</option><option value="on">Forc',b'value="auto">Automatique</option><option value="on">Forc').replace(b'value="off">D',b'value="off" selected>D')
-            self.send_data(200,data, {"index.html":"text/html","app.js":"application/javascript","code.js":"application/javascript","agent.js":"application/javascript","telecharger.js":"application/javascript","style.css":"text/css"}[name]+"; charset=utf-8")
+            self.send_data(200,data,{".html":"text/html",".js":"application/javascript",".css":"text/css"}[Path(name).suffix]+"; charset=utf-8")
             return
         if path == "/favicon.svg":
             self.send_data(200,(STATIC/"favicon.svg").read_bytes(),"image/svg+xml")
@@ -459,6 +462,9 @@ class Handler(BaseHTTPRequestHandler):
                 pid=query.get("project",[""])[0]
                 folder=self.state.projects.folder(self.state.projects.get(int(pid))) if pid else None
                 self.json(self.state.files.listing(folder))
+            elif path == "/api/page":
+                from .page import catalogue
+                self.json(catalogue())
             elif path == "/api/downloads":
                 self.json(self.state.downloads.view())
             elif path == "/api/projects":
@@ -719,6 +725,9 @@ class Handler(BaseHTTPRequestHandler):
                     try:self.json(cn.test(str(data.get("id",""))))
                     except MCPError as exc:raise ValueError(str(exc))
                 else:self.json({"error":"Adresse inconnue."},404)
+            elif path.startswith("/api/page/"):
+                from . import page
+                self.json(page.post(self.state,path[len("/api/page/"):],data))
             elif path == "/api/artifacts":
                 aid=self.state.artifacts.add(data.get("kind",""),data.get("content",""),data.get("title",""),self.server.server_port)
                 self.json({"id":aid,"url":"/artifact/"+aid})
