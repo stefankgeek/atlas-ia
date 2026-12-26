@@ -293,6 +293,38 @@ class PhoneTests(Base):
                 self.assertRegex(p.new_code()["qr"], r"^https://pc\.essai\.ts\.net:8443/#\d{8}$")
             p.close()
 
+    def test_connexion_guidee(self):
+        """Un seul bouton : connexion au compte, accord HTTPS, puis accès ouvert. Atlas reprend seul après chaque geste."""
+        with tempfile.TemporaryDirectory() as t:
+            info, ran = {"BackendState": "NeedsLogin"}, []
+
+            def run(args):
+                ran.append("ouvrir" if "--bg" in args else args[0])
+                if args == ["up"]:
+                    raise Permission("https://login.tailscale.com/a/1")
+                if "--bg" in args and not info.get("CertDomains"):
+                    raise Permission("https://login.tailscale.com/f/serve?node=n1")
+                return json.dumps(info) if args[0] == "status" else "{}"
+            plus = self.state.plus
+            before = plus.phone
+            plus.phone = p = Phone(t, None, run=run, port=0)
+            try:
+                with patch.object(plus, "browse") as opened:
+                    self.assertTrue(self.post("/api/plus/telephone/on")["link"].endswith("/a/1"))
+                    self.assertTrue(self.post("/api/plus/telephone/suite")["link"].endswith("/a/1"))
+                    self.assertEqual(ran.count("up"), 1)
+                    info.update(BackendState="Running", Self={"DNSName": "pc.essai.ts.net."})
+                    self.assertTrue(self.post("/api/plus/telephone/suite")["link"].endswith("n1"))
+                    self.assertFalse(self.post("/api/plus/telephone/suite")["running"])
+                    self.assertEqual(ran.count("ouvrir"), 1)
+                    info["CertDomains"] = ["pc.essai.ts.net"]
+                    d = self.post("/api/plus/telephone/suite")
+                    self.assertEqual((d["running"], d["link"], d["error"]), (True, "", ""))
+                    self.assertEqual(opened.call_count, 2)           # chaque page une seule fois
+            finally:
+                p.close()
+                plus.phone = before
+
     def test_autorisation_tailscale(self):
         """Le vrai programme attend sans fin, ou se termine sans erreur, en affichant l'adresse à ouvrir."""
         ask = "print('Serve is not enabled on your tailnet.\\nTo enable, visit:\\n\\n         https://login.tailscale.com/f/serve?node=n1\\n',flush=True)"
