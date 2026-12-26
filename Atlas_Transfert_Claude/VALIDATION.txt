@@ -701,3 +701,5 @@ v0.47.1-exp (téléchargement de KiCad), 26/12/2026 :
 - Sur le PC de l'auteur, 12 lancements du Python d'Atlas : 5 échecs sans la correction, 12 réussites avec, sur l'adresse réelle de KiCad (premier Ko lu seulement).
   Certificat expiré, mauvais nom et certificat autosigné (badssl.com) toujours refusés.
 - NON vérifié : le téléchargement complet et l'installation de KiCad sur le PC de l'auteur.
+- KiCad téléchargé et installé par Atlas sur un Windows neuf de GitHub avec Python 3.12.10, puis les 8 circuits modèles fabriqués et simulés sans erreur.
+- Voix Kokoro : l'archive de l'éditeur a changé le 26/12/2026 (seul lexicon-zh.txt, non utilisé, diffère). Les quatre fichiers utilisés viennent d'une version figée, empreintes comparées aux anciennes.

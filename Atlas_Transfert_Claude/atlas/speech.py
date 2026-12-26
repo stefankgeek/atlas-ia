@@ -44,15 +44,22 @@ READ_ME = ("Bonjour, je prête ma voix à Atlas sur mon ordinateur. Ce matin, le
 LLAMA = "b13638"
 LLAMA_URL = f"https://github.com/ggml-org/llama.cpp/releases/download/{LLAMA}/llama-{LLAMA}-bin-"
 QWEN_URL = "https://huggingface.co/ggml-org/Qwen3-TTS-12Hz-1.7B-Base-GGUF/resolve/ca27d74bc954b73dadab5b71ca265d87fc861a7c/"
+KOKORO_URL = "https://huggingface.co/csukuangfj/kokoro-multi-lang-v1_0/resolve/f7b96bb6bef5c5da4d3aa4f4e0498fbbf62dc78b/"
 ENGINES = {
     "kokoro": {
         "name": "Kokoro", "gb": 0.4, "disk": 1.3, "vram": 0,
         "summary": "Légère. Elle tourne sur le processeur : ta carte graphique reste libre pour l'IA.",
         "licence": "Kokoro-82M, licence Apache 2.0. Voix française Siwis : corpus SIWIS, licence CC BY 4.0.",
         "pip": ["sherpa-onnx==2.0.4", "sherpa-onnx-core==2.0.4", "espeakng-loader==0.2.4"],
-        "files": [{"url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-multi-lang-v1_0.tar.bz2",
-                   "sha256": "60703707bc05ccd48d60e1eb723f38b07d6e474795a0b6a588d7220400e0f7a4", "size": 349886476,
-                   "folder": "modele", "keep": ("model.onnx", "voices.bin", "tokens.txt", "LICENSE")}],
+        # v0.47.1 : version figée. L'archive publiée sur GitHub est refaite sous le même nom (26/12/2026), son empreinte changeait donc.
+        "files": [{"url": KOKORO_URL + "model.onnx", "size": 325560556, "folder": "modele", "name": "model.onnx",
+                   "sha256": "b40f62b166ac8164b0627ef48a0b358eda0985e272fb03ef5252e7206305da11"},
+                  {"url": KOKORO_URL + "voices.bin", "size": 28200960, "folder": "modele", "name": "voices.bin",
+                   "sha256": "1c5a5b983d3d50d8586d437a51f3faa2da7919ce76a013c081e65671a3447c29"},
+                  {"url": KOKORO_URL + "tokens.txt", "size": 687, "folder": "modele", "name": "tokens.txt",
+                   "sha256": "6ebb6bb288f20f3ae8d004d3c2ca27697da27c037d75e81a60e2a6a663f95425"},
+                  {"url": KOKORO_URL + "LICENSE", "size": 11358, "folder": "modele", "name": "LICENSE",
+                   "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"}],
         "voices": {"siwis": {"label": "Siwis", "note": "voix de femme, française", "speaker": 30},
                    "nicola": {"label": "Nicola", "note": "voix d'homme, accent italien", "speaker": 36}},
     },
