@@ -4279,6 +4279,7 @@ Après une mise à jour, Atlas vérifie l'essentiel : il démarre, protège l'ac
 - Lis la raison affichée en haut d'Atlas.
 - Si un fichier est utilisé par un autre programme, redémarre le PC, ouvre Atlas, puis réponds « Oui ».
 - Si l'erreur revient, garde ta version et attends la suivante.
+- Si Atlas ne s'ouvre plus du tout, télécharge le dernier Atlas-IA-Setup sur GitHub et lance-le dans le même dossier : il remet le programme en place et garde tes données.
 - Le détail est dans le fichier atlas-bureau.log, dans le dossier d'Atlas.
 
 **Exemple** : Un antivirus qui bloque un fichier peut faire échouer une mise à jour.
