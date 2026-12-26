@@ -44,19 +44,51 @@ def tailscale():
     return ""
 
 
-def command(args):
-    exe = tailscale()
+class Permission(ValueError):
+    """Tailscale attend un accord que seule la personne peut donner, sur la page ``link``."""
+    def __init__(self, link):
+        super().__init__("Il manque une autorisation dans ton compte Tailscale. Ouvre la page ci-dessous, accepte, puis reviens ici.")
+        self.link = link
+
+
+def command(args, exe="", wait=30):
+    """Sortie de Tailscale. Tant que HTTPS n'est pas autorisé dans le compte, « tailscale serve » affiche une adresse
+    puis attend sans fin, ou se termine sans erreur : l'adresse est donc cherchée pendant qu'il tourne."""
+    exe = exe or tailscale()
     if not exe:
         raise ValueError("Tailscale n'est pas installé sur ce PC.")
     try:
-        p = subprocess.run([exe, *args], capture_output=True, timeout=30, stdin=subprocess.DEVNULL, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-    except (OSError, subprocess.TimeoutExpired) as exc:
+        p = subprocess.Popen([exe, *args], stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    except OSError as exc:
         raise ValueError("Tailscale ne répond pas.") from exc
-    out = p.stdout.decode("utf-8", "replace")
+    said = {"out": b"", "err": b""}
+
+    def listen(name, pipe):
+        with pipe:
+            for line in pipe:
+                said[name] += line
+    readers = [threading.Thread(target=listen, args=x, daemon=True) for x in (("out", p.stdout), ("err", p.stderr))]
+    for t in readers:
+        t.start()
+    asks = args[0] == "serve" and args[1] != "status"
+    link = lambda: re.search(rb"https://login\.tailscale\.com/\S+(?=\s)", said["err"] + b"\n" + said["out"] + b"\n") if asks else None
+    end = time.monotonic() + wait
+    while p.poll() is None and not link() and time.monotonic() < end:
+        time.sleep(0.05)
+    late = p.poll() is None
+    if late:
+        p.kill()
+        p.wait()
+    for t in readers:
+        t.join(2)
+    found = link()
+    if found:
+        raise Permission(found[0].decode())
+    if late:
+        raise ValueError("Tailscale ne répond pas.")
+    out = said["out"].decode("utf-8", "replace")
     if p.returncode:
-        err = (p.stderr.decode("utf-8", "replace") + out).strip()
-        link = re.search(r"https://login\.tailscale\.com/\S+", err)
-        raise ValueError("Tailscale demande d'activer HTTPS pour ton réseau : " + link[0] if link else "Tailscale a refusé : " + err[:200])
+        raise ValueError("Tailscale a refusé : " + (said["err"].decode("utf-8", "replace") + out).strip()[:200])
     return out
 
 
@@ -64,7 +96,7 @@ class Phone:
     def __init__(self, path, forward, run=command, port=PORT, clock=time.time):
         """``forward(méthode, chemin, données)`` interroge Atlas et renvoie (statut, type, contenu)."""
         self.file, self.forward, self.run, self.port, self.clock = Path(path) / "telephone.json", forward, run, port, clock
-        self.lock, self.server, self.code, self.error = threading.RLock(), None, None, ""
+        self.lock, self.server, self.code, self.error, self.link = threading.RLock(), None, None, "", ""
         self.compute = None                    # v0.48.0 : calcul dans la page, branché par le mini-datacenter
         self.config = {"on": False, "host": "", "devices": []}
         try:
@@ -80,9 +112,14 @@ class Phone:
     def url(self):
         return f"https://{self.config['host']}:{OUTSIDE}/" if self.config["host"] else ""
 
+    @property
+    def open(self):
+        """Vrai seulement quand le téléphone peut entrer. Pendant l'activation, la porte existe déjà sur ce PC, mais Tailscale n'y conduit pas encore."""
+        return bool(self.server and self.config["on"] and self.config["host"])
+
     def status(self):
         code = self.code if self.code and self.code["until"] > self.clock() else None
-        return {"on": self.config["on"], "running": bool(self.server), "url": self.url, "error": self.error, "installed": bool(tailscale()), "code": {"text": code["text"], "until": code["until"]} if code else None,
+        return {"on": self.config["on"], "running": self.open, "url": self.url, "error": self.error, "link": self.link, "installed": bool(tailscale()), "code": {"text": code["text"], "until": code["until"]} if code else None,
                 "devices": [{k: d[k] for k in ("id", "name", "created", "seen")} for d in self.config["devices"]]}
 
     def enable(self):
@@ -101,16 +138,22 @@ class Phone:
             self._listen(host)
             try:
                 self.run(["serve", "--bg", f"--https={OUTSIDE}", f"http://127.0.0.1:{self.port}"])
-            except ValueError:
+            except ValueError as exc:
                 self._unlisten()
-                raise
+                self.config["on"] = False
+                self.save()
+                if not isinstance(exc, Permission):
+                    raise
+                self.error, self.link = str(exc), exc.link
+                return self.status()
             self.config.update(on=True, host=host)
-            self.error = ""
+            self.error = self.link = ""
             self.save()
         return self.status()
 
     def disable(self):
         with self.lock:
+            self.link = ""
             self.config["on"], self.code = False, None
             self.save()
             self._unlisten()
@@ -147,7 +190,7 @@ class Phone:
 
     # ------------------------------------------------------------------ téléphones
     def new_code(self):
-        if not self.server:
+        if not self.open:
             raise ValueError("Active d'abord l'accès depuis le téléphone.")
         self.code = {"text": f"{secrets.randbelow(10 ** 8):08d}", "until": self.clock() + CODE_LIFE, "tries": 0}
         from .qr import matrix

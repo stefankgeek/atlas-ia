@@ -592,10 +592,13 @@
         <ol class="steps">
           <li>Installe <a href="https://tailscale.com/download" target="_blank" rel="noopener noreferrer">Tailscale</a> sur ton téléphone. Sur ce PC, l'installation d'Atlas s'en charge ; s'il manque, « Tout installer » l'ajoute. C'est gratuit pour un usage personnel.</li>
           <li>Connecte-toi avec le même compte sur les deux.</li>
-          <li>Appuie sur « Activer », puis montre le code à ton téléphone.</li>
+          <li>Appuie sur « Activer », puis sur « Relier un téléphone » : ce PC affiche un dessin à photographier.</li>
         </ol>
+        <p class="hint"><strong>Pourquoi un code, si Tailscale montre déjà ce PC ?</strong> Tailscale est le chemin privé entre tes appareils. Le code est la clé d'Atlas : il prouve que ce téléphone a le droit d'entrer. Il sert une seule fois. Ensuite, tu ouvres Atlas sans code.</p>
         <p id="phone-text" class="hint" role="status"></p>
+        <a id="phone-link" class="hidden" target="_blank" rel="noopener noreferrer">Ouvrir la page de Tailscale</a>
         <div class="button-row"><button id="phone-on" class="primary">Activer</button><button id="phone-code" class="primary hidden" title="Un code à usage unique, valable 5 minutes">Relier un téléphone</button><button id="phone-off" class="secondary hidden">Couper l'accès</button></div>
+        <p id="phone-done" class="hint" role="status"></p>
         <div id="phone-pair" class="phone-pair hidden"></div>
       </section>
       <section class="panel"><div class="panel-heading"><h3>Téléphones reliés</h3><button type="button" class="info" data-info="telephones" aria-label="À quoi ça sert ?">i</button></div><div id="phone-devices" class="notes-list"></div></section>

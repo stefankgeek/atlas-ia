@@ -110,14 +110,14 @@ Conseil: Pour prêter la puissance du téléphone à ton PC, passe plutôt par �
 ouvre: phone-open
 fenetre: phone-dialog
 montre: #phone-code
-questions: utiliser atlas depuis mon téléphone ; relier un téléphone ; parler à atlas hors de chez moi ; tailscale ; code qr du téléphone
+questions: pourquoi un code qr ; à quoi sert le numéro du téléphone ; le code qr ouvre une recherche google ; utiliser atlas depuis mon téléphone ; relier un téléphone ; parler à atlas hors de chez moi ; tailscale ; code qr du téléphone
 mots: téléphone mobile distance dehors tailscale qr relier iphone android
 voir: telephone-securite suivre-travail android
 Ton téléphone, Android ou iPhone, devient une télécommande : c'est ton PC qui travaille, avec ton IA.
-Pourquoi: Tu peux discuter, répondre à une demande d'accord ou suivre un travail sans être devant le PC.
-Comment: Sur le PC, Tailscale est installé avec Atlas : ouvre-le près de l'horloge et connecte-toi. S'il manque, « Tout installer » l'ajoute. | Installe-le aussi sur le téléphone, avec le même compte. C'est gratuit pour un usage personnel. | Ouvre « Appareils connectés », puis « Mon téléphone », et appuie sur « Activer ». | Appuie sur « Relier un téléphone » et photographie le code. | Dans le navigateur du téléphone, ajoute la page à l'écran d'accueil.
+Pourquoi: Tu peux discuter, répondre à une demande d'accord ou suivre un travail sans être devant le PC. Tailscale est le chemin privé entre tes appareils ; le code est la clé d'Atlas, demandée une seule fois.
+Comment: Sur le PC, Tailscale est installé avec Atlas : ouvre-le près de l'horloge et connecte-toi. S'il manque, « Tout installer » l'ajoute. | Installe-le aussi sur le téléphone, avec le même compte. C'est gratuit pour un usage personnel. | Ouvre « Appareils connectés », puis « Mon téléphone », et appuie sur « Activer ». | Appuie sur « Relier un téléphone » et photographie le dessin : la page d'Atlas s'ouvre. Sans appareil photo, écris l'adresse affichée, puis les chiffres. | Dans le navigateur du téléphone, ajoute la page à l'écran d'accueil.
 Exemple: En courses, tu demandes « Que reste-t-il sur ma liste ? ».
-Conseil: Le PC doit être allumé et Atlas ouvert. Si Tailscale demande d'activer HTTPS, suis le lien affiché, une seule fois.
+Conseil: Le PC doit être allumé et Atlas ouvert. Si Atlas affiche « Ouvrir la page de Tailscale », accepte sur cette page, une seule fois : sans cet accord, le téléphone ne peut pas entrer.
 
 ## telephone-securite | Ce que ton téléphone a le droit de faire
 ouvre: phone-open

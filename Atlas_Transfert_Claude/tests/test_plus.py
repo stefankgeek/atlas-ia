@@ -4,6 +4,7 @@ import http.client
 import io
 import json
 import os
+import sys
 import tempfile
 import threading
 import time
@@ -22,7 +23,7 @@ from atlas.google import READ, WRITE, Google
 from atlas.mcp import Connectors, MCPError
 from atlas.server import AppServer, Handler, State
 from atlas.skills import Library
-from atlas.telephone import OUTSIDE, Phone
+from atlas.telephone import OUTSIDE, Permission, Phone, command
 from tests.test_agent import act
 
 PNG = "iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAIAAAACUFjqAAAAEklEQVR4nGP4z8CAB+GTG8HSALfKY52fTcuYAAAAAElFTkSuQmCC"
@@ -266,6 +267,47 @@ class PhoneTests(Base):
                 with self.assertRaises(ValueError):
                     p.enable()
                 self.assertFalse(p.config["on"])
+
+
+    def test_pas_de_code_pendant_l_activation(self):
+        """Activation en cours : l'adresse n'existe pas encore. Avant la 0.48.0, le code ne contenait alors que « #12345678 »."""
+        with tempfile.TemporaryDirectory() as t:
+            seen, p = [], None
+
+            def run(args):
+                if args[0] == "status":
+                    return '{"BackendState":"Running","Self":{"DNSName":"pc.essai.ts.net."}}'
+                if "--bg" in args:
+                    seen.append(p.status()["running"])
+                    with self.assertRaises(ValueError):
+                        p.new_code()
+                    if len(seen) == 1:
+                        raise Permission("https://login.tailscale.com/f/serve?node=n1")
+                return "{}"
+            p = Phone(t, None, run=run, port=0)
+            d = p.enable()
+            self.assertEqual((d["running"], d["on"], d["link"]), (False, False, "https://login.tailscale.com/f/serve?node=n1"))
+            d = p.enable()
+            self.assertEqual((d["running"], d["link"], d["error"], seen), (True, "", "", [False, False]))
+            with patch("atlas.qr.matrix", side_effect=lambda text: text):
+                self.assertRegex(p.new_code()["qr"], r"^https://pc\.essai\.ts\.net:8443/#\d{8}$")
+            p.close()
+
+    def test_autorisation_tailscale(self):
+        """Le vrai programme attend sans fin, ou se termine sans erreur, en affichant l'adresse à ouvrir."""
+        ask = "print('Serve is not enabled on your tailnet.\\nTo enable, visit:\\n\\n         https://login.tailscale.com/f/serve?node=n1\\n',flush=True)"
+        for after in ("import time;time.sleep(60)", "pass"):
+            with self.subTest(after), tempfile.TemporaryDirectory() as t:
+                (Path(t) / "serve").write_text(ask + "\n" + after, encoding="utf-8")
+                old, begin = os.getcwd(), time.monotonic()
+                os.chdir(t)
+                try:
+                    with self.assertRaises(Permission) as c:
+                        command(["serve", "--bg"], exe=sys.executable)
+                finally:
+                    os.chdir(old)
+                self.assertEqual(c.exception.link, "https://login.tailscale.com/f/serve?node=n1")
+                self.assertLess(time.monotonic() - begin, 20)
 
 
 class ShareTests(unittest.TestCase):
