@@ -26,6 +26,7 @@ from .learner import Learner
 from .studio import Studio
 from .vault import Vault
 from . import local_backend
+from . import telechargement
 from . import updater
 from .limits import read as read_limits,save as save_limits
 from .managed import read_config as managed_config,save_config as save_managed,read_status as managed_status
@@ -49,6 +50,7 @@ from .lessons import Lessons
 
 STATIC = Path(__file__).parent / "static"
 DATA = Path(os.getenv("LOCALAPPDATA", Path.home() / ".local/share")) / "Atlas IA Local"
+SCREEN = ("/app.js","/code.js","/agent.js","/telecharger.js","/atelier.js","/style.css","/atelier.css")   # fichiers de l'interface
 MAX_BODY = 36 * 1024 * 1024   # fichiers joints de 25 Mo encodés en base64
 
 
@@ -163,6 +165,8 @@ class State:
         self.pcb=Workshop(self)   # v0.35.0 : Atelier PCB
         self.guide=Guide(path,self)   # v0.18.0 : « Premiers pas »
         from .plus import Plus
+        from .telechargement import Downloads
+        self.downloads=Downloads(path,self.files,self.projects)   # v0.44.0 : normal ou compressé, dossier choisi
         self.plus=Plus(self)   # v0.36.0 : agent, tâches, réflexes, Google, navigateur, téléphone, PC
         self.agent=self.plus.agent
 
@@ -362,15 +366,15 @@ class Handler(BaseHTTPRequestHandler):
         if not self.authorized():
             return
         path = urlsplit(self.path).path
-        if path in ("/","/app.js","/code.js","/agent.js","/style.css"):
-            name = {"/":"index.html","/app.js":"app.js","/code.js":"code.js","/agent.js":"agent.js","/style.css":"style.css"}[path]
+        if path=="/" or path in SCREEN:
+            name = "index.html" if path=="/" else path[1:]
             data = (STATIC/name).read_bytes()
             if path == "/":
                 from . import interface
                 data = interface.paint(data.replace(b"__ATLAS_TOKEN__",self.state.token.encode("ascii")),interface.load(self.state.path))
                 if os.getenv("ATLAS_MOBILE")=="1":
                     data=data.replace(b'value="auto" selected>Automatique</option><option value="on">Forc',b'value="auto">Automatique</option><option value="on">Forc').replace(b'value="off">D',b'value="off" selected>D')
-            self.send_data(200,data, {"index.html":"text/html","app.js":"application/javascript","code.js":"application/javascript","agent.js":"application/javascript","style.css":"text/css"}[name]+"; charset=utf-8")
+            self.send_data(200,data,{".html":"text/html",".js":"application/javascript",".css":"text/css"}[Path(name).suffix]+"; charset=utf-8")
             return
         if path == "/favicon.svg":
             self.send_data(200,(STATIC/"favicon.svg").read_bytes(),"image/svg+xml")
@@ -456,6 +460,8 @@ class Handler(BaseHTTPRequestHandler):
                 pid=query.get("project",[""])[0]
                 folder=self.state.projects.folder(self.state.projects.get(int(pid))) if pid else None
                 self.json(self.state.files.listing(folder))
+            elif path == "/api/downloads":
+                self.json(self.state.downloads.view())
             elif path == "/api/projects":
                 self.json(self.state.projects.list(archived=query.get("archived",["0"])[0]=="1"))
             elif path == "/api/project":
@@ -621,12 +627,12 @@ class Handler(BaseHTTPRequestHandler):
             if self.headers.get("Content-Type","").split(";")[0] != "application/json":
                 raise ValueError("Format JSON obligatoire.")
             length = int(self.headers.get("Content-Length","0"))
-            if not 0 < length <= MAX_BODY:
+            path = urlsplit(self.path).path
+            if not 0 < length <= (telechargement.MAX_BODY if path == "/api/downloads/save" else MAX_BODY):
                 raise ValueError("Requête trop grande ou vide.")
             data = json.loads(self.rfile.read(length))
             if not isinstance(data,dict):
                 raise ValueError("Objet JSON attendu.")
-            path = urlsplit(self.path).path
             m = self.state.memory
             if path == "/api/chats/new":
                 self.json({"id":m.new_brief() if data.get("brief") is True else m.new_chat()})
@@ -994,6 +1000,12 @@ class Handler(BaseHTTPRequestHandler):
                         record_installed(self.state.path,"images",item=done["image"])
                     self.json(done)
                 except SandboxError as exc:self.json({"error":str(exc)},400)
+            elif path == "/api/downloads/save":
+                self.json(self.state.downloads.save(data))
+            elif path == "/api/downloads/config":
+                self.json(self.state.downloads.configure(data))
+            elif path == "/api/downloads/open":
+                self.json(self.state.downloads.reveal(data.get("folder")))
             elif path == "/api/files/upload":
                 self.json(self.state.files.upload(str(data.get("name","")),str(data.get("data","")),str(data.get("password") or "") or None))
             elif path == "/api/files/preview":

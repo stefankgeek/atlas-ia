@@ -92,7 +92,7 @@ STYLES = {
         css="h1{text-transform:uppercase;letter-spacing:-.045em}h2{letter-spacing:-.04em}header,.cartes>article,details{border:0;border-top:4px solid}section{border-top:4px solid}.cartes>article{background:none;padding-inline:0}.btn:hover{background:var(--band);color:var(--bandink)}",
         mots="architecte architecture collectif manifeste brut studio skate"),
     "pastel": style("Pastel", "naissance, bien-être, loisirs créatifs",
-        "#ffeef2 #46304f #ffffff #7b4bb3 #ffffff #cfe8ff #2f2a55", "#2a2035 #ffe9f0 #3a2d49 #ffb8d2 #2a2035 #334468 #e4f1ff", "#cfe8ff #ffd9a8 #ffc2d4 #b79be0 #8464b8",
+        "#ffeef2 #46304f #ffffff #7b4bb3 #ffffff #cfe8ff #2f2a55", "#2a2035 #ffe9f0 #3a2d49 #ffb8d2 #2a2035 #334468 #e4f1ff", "#cfe8ff #ffd9a8 #ffc2d4 #9c78d0 #7350ab",
         "baloo-2", "karla", ref="bg", motif="nuages", r="99px", r2="32px", css=".visuel{border-radius:44% 56% 52% 48%/54% 46% 54% 46%}",
         mots="bebe naissance bapteme creche couture tricot massage douceur creatif"),
     "journal": style("Journal", "actualités, dossiers, histoire",

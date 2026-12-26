@@ -1,2 +1,2 @@
 """Atlas-MoE Local Ultimate."""
-__version__="0.43.0-exp"
+__version__="0.45.0-exp"
