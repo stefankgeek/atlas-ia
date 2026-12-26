@@ -661,6 +661,24 @@ v0.43.0-exp (le code s'ouvre à droite), 26/12/2026 :
 - « Exécuter » dans le panneau : seul le message d'erreur sans Docker a été vu, avec « Vérifier & réparer ». Le bac à sable lui-même n'a pas changé.
 - NON vérifié : la vraie fenêtre Windows de l'auteur, et une vraie réponse d'IA du début à la fin.
 
+v0.44.0-exp (télécharger ses fichiers, compressés ou non), 26/12/2026 :
+- tests/test_telechargement.py : fichier tel quel, vrai 7z et vrai ZIP, RAR refusé sans WinRAR, archive existante gardée telle quelle, plusieurs fichiers dans un dossier ou une archive,
+  fichier présent jamais remplacé, dossier introuvable, disque plein sans morceau laissé, réglages gardés, chemins sortant du dossier refusés.
+- Page ouverte dans Chromium (1 180 px, et 390 px en sombre) avec un vrai serveur Atlas : nom et format choisis, annulation, mauvais dossier puis un autre, sélection dans « Mes fichiers »,
+  « Garder ces choix et ne plus me demander », « Tout télécharger ».
+- Un ZIP est fait par Atlas même si WinZip est installé : le format est le même.
+- NON vérifié : un vrai RAR avec WinRAR, la fenêtre Windows « Choisir un dossier » et le PC Windows de l'auteur.
+
+v0.45.0-exp (de belles pages web), 26/12/2026 :
+- tests/test_page.py : contraste d'au moins 4,5 dans les 18 styles, en clair et en sombre, avec des couleurs imposées ; retouches nettoyées (scripts, liens javascript, images externes refusées) ;
+  13 blocs ; site de plusieurs pages en ZIP dont chaque lien mène à un fichier présent ; adresse privée refusée pour l'ambiance d'un site ; retouches effacées avec la discussion.
+- Page ouverte dans Chromium avec un vrai serveur Atlas : trois versions, style, texte tapé, couleur, dessin, duplication, bloc, page « Contact », e-mail du formulaire, ZIP,
+  annuler et rétablir, couleurs d'un logo, largeur téléphone, retouches retrouvées après rechargement, retour à la page d'origine, contrôle et « Corriger » sur une page venue d'ailleurs.
+- Les 18 styles rendus à 1 280 px (clair et sombre) et 390 px : aucune erreur, aucun débordement.
+- Deux vraies IA locales par Ollama (Linux, processeur) : Qwen3 1.7B et Qwen3 4B ont écrit une boulangerie et un club de judo utilisables du premier coup, sans CSS dans la page.
+  Constat : malgré la consigne, elles ont inventé des horaires et une adresse. Le manuel demande de tout relire.
+- NON vérifié : l'ambiance d'un vrai site Internet, une vraie IA dans la fenêtre d'Atlas du début à la fin, l'envoi réel du formulaire, une mise en ligne, et le PC Windows de l'auteur.
+
 v0.47.0-exp (un dossier entier dans la mémoire), 26/12/2026 :
 - tests/test_import_folder.py : même nom dans deux sous-dossiers, dossier choisi deux fois, fichier modifié ajouté sans remplacer l'ancien, chemin très long, tri des fichiers, envoi au vrai serveur.
 - Page ouverte dans Chromium avec un vrai dossier de 47 fichiers (Word, Excel, textes, PDF protégé, vidéo, fichier vide, node_modules) sur trois niveaux : arrêt en cours, reprise,

@@ -187,13 +187,14 @@ def escape_held():
     return bool(ctypes.windll.user32.GetAsyncKeyState(0x1B) & 0x8000)
 
 
-def pick_folder():
+def pick_folder(download=False):
     """Fenêtre de Windows « Choisir un dossier ». Chemin choisi, ou texte vide."""
     if os.name != "nt":
         raise ValueError("Écris le chemin du dossier : cette fenêtre n'existe que sous Windows.")
     shell = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32", "WindowsPowerShell", "v1.0", "powershell.exe")
+    title = "Où enregistrer tes fichiers ?" if download else "Dossier que tu confies à Atlas"
     script = ("[Console]::OutputEncoding=[Text.Encoding]::UTF8;Add-Type -AssemblyName System.Windows.Forms;$o=New-Object System.Windows.Forms.Form -Property @{TopMost=$true;ShowInTaskbar=$false};"
-              "$d=New-Object System.Windows.Forms.FolderBrowserDialog;$d.Description='Dossier que tu confies à Atlas';if($d.ShowDialog($o) -eq 'OK'){[Console]::Write($d.SelectedPath)}")
+              "$d=New-Object System.Windows.Forms.FolderBrowserDialog;$d.Description='" + title + "';if($d.ShowDialog($o) -eq 'OK'){[Console]::Write($d.SelectedPath)}")
     try:
         r = subprocess.run([shell, "-NoProfile", "-STA", "-Command", script], capture_output=True, timeout=600, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     except (OSError, subprocess.TimeoutExpired) as exc:

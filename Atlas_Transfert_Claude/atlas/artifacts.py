@@ -12,6 +12,7 @@ import threading
 KINDS = ("html", "svg", "mermaid")
 MAX_BYTES = 2 * 1024 * 1024
 KEEP = 50
+MAX_TOTAL = 120 * 1024 * 1024       # une page avec des photos pèse plusieurs Mo
 
 
 def csp(port):
@@ -64,11 +65,17 @@ class Artifacts:
         self.lock = threading.Lock()
 
     def add(self, kind, content, title, port):
-        doc = build(kind, content, title, port).encode("utf-8")
+        return self._keep(build(kind, content, title, port).encode("utf-8"))
+
+    def add_page(self, page):
+        """Page déjà mise en forme par l'atelier (v0.45.0), servie avec la même politique d'isolement."""
+        return self._keep(page.encode("utf-8"))
+
+    def _keep(self, doc):
         aid = secrets.token_urlsafe(18)
         with self.lock:
             self.items[aid] = doc
-            while len(self.items) > KEEP:
+            while len(self.items) > 1 and (len(self.items) > KEEP or sum(map(len, self.items.values())) > MAX_TOTAL):
                 self.items.popitem(last=False)
         return aid
 

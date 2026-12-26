@@ -15,6 +15,30 @@ nombre de langages, fonctions « à développer ») ne correspondent plus toujou
 
 Mode d'emploi : fiche « Importer des documents » du manuel.
 
+## Nouveau v0.45.0 : de belles pages web
+
+- **L'IA écrit le contenu, Atlas fait le design** : couleurs, polices, dessins, icônes et animations sont fournis par Atlas. Même une petite IA donne une page soignée, et rien n'est chargé sur Internet.
+- **Trois versions** de chaque nouvelle page, dans trois styles. Une case suffit pour ne plus les proposer.
+- **« Design »** : 18 styles, couleurs, polices, fond, animations, clair et sombre. Les couleurs peuvent venir d'un logo, d'une photo ou d'un site que tu aimes.
+- **« Retoucher »** : clique dans la page pour changer un texte, une photo, une couleur, un lien ou l'ordre. Annuler et rétablir.
+- **« Ajouter »** : 13 blocs prêts (galerie, tarifs, avis, questions, plan d'accès, formulaire…) et des sites de plusieurs pages, avec menu commun et téléchargement complet.
+- **Un contrôle** du contraste, du téléphone et des débordements, avec « Corriger » sans IA et « Améliorer avec l'IA ».
+- **Skill « Belle page web »** et agent Design choisis d'office pour une page web.
+- À savoir : le formulaire passe par la messagerie du visiteur, le plan d'accès est un dessin avec un lien, et les avis sont à remplir toi-même.
+
+Code : `atlas/page/` et `atlas/static/atelier.js`. Mode d'emploi : chapitre « Pages web et sites » du manuel.
+
+## Nouveau v0.44.0 : télécharger ses fichiers, compressés ou non
+
+- **Format au choix** sur chaque bouton « Télécharger » : le fichier tel quel, ou compressé en 7z (par défaut), en ZIP, ou en RAR si WinRAR est installé.
+- **Dossier au choix** : Téléchargements par défaut, ou un autre dossier choisi au moment du téléchargement.
+- **Paramètres, « Téléchargements »** : le format et le dossier de départ. « Garder ces choix et ne plus me demander » enregistre ensuite en un clic.
+- **Mes fichiers** : chaque fichier se télécharge, seul ou avec d'autres dans une seule archive.
+- **« Tout télécharger »** et les projets du Studio arrivent dans un dossier, ou dans une archive.
+- Un fichier déjà présent n'est jamais remplacé, et « Ouvrir le dossier » montre le résultat.
+
+Code : `atlas/telechargement.py` et `atlas/static/telecharger.js`. Mode d'emploi : fiches « Télécharger un fichier, compressé ou non » et « Choisir le dossier des téléchargements » du manuel.
+
 ## Nouveau v0.43.0 : le code s'ouvre à droite
 
 - **« Ouvrir à droite »** sur chaque bloc de code de la discussion : le programme s'affiche en grand, à côté, avec ses numéros de ligne et ses couleurs.

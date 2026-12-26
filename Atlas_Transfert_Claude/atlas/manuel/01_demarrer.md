@@ -36,6 +36,20 @@ Pourquoi: Un fond sombre fatigue moins les yeux le soir.
 Comment: Ouvre « Paramètres », puis « Apparence & mode ». | Choisis « Clair », « Sombre » ou « Comme Windows ». Le changement est immédiat.
 Exemple: Avec « Comme Windows », Atlas passe en sombre dès que ton PC y passe.
 
+## telechargements-reglages | Choisir le dossier des téléchargements
+ouvre: downloads-open
+fenetre: downloads-dialog
+montre: #downloads-form
+reglages: downloads-normal downloads-compress downloads-format downloads-folder downloads-ask
+questions: changer le dossier de téléchargement ; choisir le répertoire de téléchargement par défaut ; télécharger toujours en 7z ; ne plus demander où enregistrer ; remettre le dossier téléchargements
+mots: téléchargements dossier répertoire défaut format compressé réglage destination
+voir: telecharger mes-fichiers
+Ces réglages fixent le format et le dossier de départ de tous tes téléchargements.
+Pourquoi: Tu ne refais pas les mêmes choix à chaque fichier.
+Comment: Ouvre « Paramètres », puis « Téléchargements ». | Choisis « Normal » ou « Compressé ». | Appuie sur « Choisir… » pour prendre un autre dossier. | Appuie sur « Enregistrer ».
+Exemple: Décoche « Me demander le format et le dossier à chaque fois » : un clic sur « Télécharger » enregistre tout de suite.
+Conseil: Si le dossier choisi est introuvable, par exemple sur une clé USB débranchée, Atlas te redemande où enregistrer. Les IA ne vont pas dans ce dossier : leur place se règle dans « Disques & NAS ».
+
 ## mode-expert | Le Mode expert
 ouvre: interface-open
 fenetre: interface-dialog

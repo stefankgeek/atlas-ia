@@ -147,16 +147,18 @@ function renderArtifactVersions(){
 async function showArtifact(){
   const a=art.current;if(!a)return;
   const only=a.kind==="code",code=only||art.code,lang=a.lang||a.kind,runtime=RUN_ALIASES[lang]||lang;
-  if(art.drawn!==a){drawCode($("artifact-code"),a.content,lang);$("artifact-output").replaceChildren();art.drawn=a}
+  const text=atelier.text(a);      // page retouchée dans l'atelier, ou bloc tel quel
+  if(art.drawn!==text){drawCode($("artifact-code"),text,lang);$("artifact-output").replaceChildren();art.drawn=text}
   $("artifact-code").classList.toggle("hidden",!code);$("artifact-frame").classList.toggle("hidden",code);
   $("artifact-tab-code").classList.toggle("active",code);$("artifact-tab-preview").classList.toggle("active",!code);
   $("artifact-tabs").classList.toggle("hidden",only);$("artifact-reload").classList.toggle("hidden",code);$("artifact-wrap").classList.toggle("hidden",!code);
   $("artifact-output").classList.toggle("hidden",!code);
   for(const id of ["artifact-run","artifact-studio"])$(id).classList.toggle("hidden",!code||!RUNNABLE.has(runtime));
-  $("artifact-foot-text").textContent=code?langName(lang)+" · "+linesText(lineCount(a.content)):"Aperçu isolé : sans accès à tes fichiers, à Atlas ni au réseau local.";
+  $("artifact-foot-text").textContent=code?langName(lang)+" · "+linesText(lineCount(text)):"Aperçu isolé : sans accès à tes fichiers, à Atlas ni au réseau local.";
   if(only)$("artifact-frame").removeAttribute("src");
+  atelier.toggle(a.kind==="html"&&!code);
   if(!code){
-    try{const r=await api("/api/artifacts",{kind:a.kind,content:a.content,title:a.title});if(art.current===a)$("artifact-frame").src=r.url}
+    try{const r=a.kind==="html"?await atelier.show(a):await api("/api/artifacts",{kind:a.kind,content:a.content,title:a.title});if(art.current===a&&!art.code)$("artifact-frame").src=r.url}
     catch(e){if(art.current!==a)return;$("artifact-frame").removeAttribute("src");art.code=true;showArtifact();popError(e)}
   }
 }
@@ -167,7 +169,7 @@ function openArtifact(a,code=false){
 }
 function closeArtifact(){
   $("artifact-panel").classList.add("hidden");
-  document.querySelector(".shell").classList.remove("with-artifact","artifact-wide");$("artifact-frame").removeAttribute("src");art.current=art.drawn=null;
+  document.querySelector(".shell").classList.remove("with-artifact","artifact-wide");$("artifact-frame").removeAttribute("src");const opened=art.current;art.current=art.drawn=null;if(opened)atelier.toggle(false);
 }
 /** Ce qui s'ouvre tout seul à la fin d'une réponse : un aperçu, ou le nouveau code quand le panneau montrait déjà du code. */
 function latestArtifactOf(msg){
@@ -202,11 +204,12 @@ function shorten(wrap,pre,item){
     const wide=document.querySelector(".shell").classList.toggle("artifact-wide");$("artifact-wide").setAttribute("aria-pressed",wide);
   });
   on("artifact-version",()=>{const a=art.items[Number($("artifact-version").value)];if(a){art.current=a;showArtifact()}},"change");
-  on("artifact-copy",()=>{if(art.current)copyText(art.current.content,$("artifact-copy"))});
-  on("artifact-download",()=>{
+  on("artifact-copy",()=>{if(art.current)copyText(atelier.text(art.current),$("artifact-copy"))});
+  on("artifact-download",async()=>{
     const a=art.current;if(!a)return;const ext={html:"html",svg:"svg",mermaid:"mmd"}[a.kind]||codeExtension(a.lang);
     const name=/\.[a-z0-9]+$/i.test(a.title)||ext==="Dockerfile"?(ext==="Dockerfile"?ext:a.title):(a.kind==="code"?"programme":a.title)+"."+ext;
-    downloadBlob(safeName(name),new Blob([a.content],{type:a.kind==="svg"?"image/svg+xml":"text/plain;charset=utf-8"}));
+    const content=a.kind==="html"?await atelier.finished(a).catch(e=>{popError(e);return null}):a.content;if(content===null)return;
+    downloadBlob(safeName(name),new Blob([content],{type:a.kind==="svg"?"image/svg+xml":"text/plain;charset=utf-8"}));
   });
   on("artifact-run",()=>{
     const a=art.current;if(!a)return;const out=el("pre","run-output");$("artifact-output").replaceChildren(out);

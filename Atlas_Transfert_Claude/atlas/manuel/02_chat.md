@@ -167,12 +167,25 @@ montre: .file-block
 ouvre: -
 questions: créer un pdf ; faire un document word ; exporter une réponse en pdf ; télécharger tous les fichiers ; créer un zip ; voir un fichier avant de le télécharger ; atlas peut-il faire un tableau excel
 mots: créer fabriquer pdf word excel powerpoint zip télécharger exporter document
-voir: formats-fichiers mes-fichiers apercu-artefact
+voir: formats-fichiers telecharger mes-fichiers apercu-artefact
 Demande un document dans le chat : Atlas l'écrit et te montre une miniature du vrai fichier, prêt à télécharger.
 Pourquoi: Titres, listes, tableaux et accents sont mis en page. Tout se fait sur ton PC, sans service en ligne.
-Comment: Dis le format voulu : « en PDF », « dans un Excel », « dans un ZIP ». | Clique sur la miniature pour l'agrandir. « Voir le texte écrit par Atlas » montre tout le contenu. | Appuie sur « Télécharger », ou sur « Enregistrer dans Mes fichiers ». | « Exporter en PDF », sous n'importe quelle réponse, en fait un PDF. | « Tout télécharger en ZIP » apparaît quand une réponse contient plusieurs fichiers.
+Comment: Dis le format voulu : « en PDF », « dans un Excel », « dans un ZIP ». | Clique sur la miniature pour l'agrandir. « Voir le texte écrit par Atlas » montre tout le contenu. | Appuie sur « Télécharger », ou sur « Enregistrer dans Mes fichiers ». | « Exporter en PDF », sous n'importe quelle réponse, en fait un PDF. | « Tout télécharger » apparaît quand une réponse contient plusieurs fichiers.
 Exemple: « Fais-moi un PDF d'une page sur les volcans, avec un tableau des cinq plus hauts. »
 Conseil: Relis tout le contenu avant de télécharger : la miniature ne montre que la première page, et une IA peut se tromper. Un graphique devient un tableau de chiffres dans le PDF.
+
+## telecharger | Télécharger un fichier, compressé ou non
+reglages: download-name download-normal download-compress download-format download-folder download-keep
+montre: #download-form
+fenetre: download-dialog
+questions: télécharger un fichier compressé ; télécharger en 7z ; télécharger en zip ou en rar ; choisir où enregistrer un fichier ; où vont mes téléchargements ; compresser mes fichiers avant de les télécharger
+mots: télécharger téléchargement compressé compresser 7z zip rar winrar winzip dossier format enregistrer
+voir: telechargements-reglages mes-fichiers creer-document formats-fichiers
+Chaque bouton « Télécharger » te laisse choisir le format et le dossier, puis enregistre le fichier sur ce PC.
+Pourquoi: Un fichier compressé prend moins de place et réunit plusieurs documents en un seul, plus simple à envoyer.
+Comment: Appuie sur « Télécharger ». | Garde « Normal », ou choisis « Compressé » : 7z par défaut, ZIP, ou RAR si WinRAR est installé. | Garde le dossier Téléchargements, ou appuie sur « Choisir… ». | Appuie sur « Télécharger », puis sur « Ouvrir le dossier » pour voir le résultat.
+Exemple: Trois documents choisis dans « Mes fichiers » deviennent une seule archive « Mes fichiers.7z ».
+Conseil: Un fichier déjà présent n'est jamais remplacé : le nouveau s'appelle « nom (2) ». Windows 11 à jour ouvre les 7z ; sur un Windows plus ancien, choisis ZIP ou installe 7-Zip. Une archive existante est enregistrée telle quelle.
 
 ## fichier-protege | Ouvrir un fichier protégé par un mot de passe
 reglages: file-password
@@ -264,13 +277,14 @@ Conseil: N'enregistre une autre personne qu'avec son accord. Imiter la voix de q
 
 ## mes-fichiers | Mes fichiers
 ouvre: workspace-open
+reglages: workspace-all
 montre: #workspace-path
 questions: où sont les fichiers créés par atlas ; retrouver un fichier ; ancienne version d'un fichier
 mots: documents dossier fichiers création versions
-voir: creer-document joindre-fichier dossier-donnees
+voir: telecharger creer-document joindre-fichier dossier-donnees
 C'est le dossier où Atlas enregistre les fichiers qu'il crée pour toi : Documents\Atlas.
-Pourquoi: Atlas n'écrit tes fichiers que dans ce dossier. Le reste de ton PC n'est pas modifié.
-Comment: Appuie sur l'icône de dossier à côté du micro. | « Joindre » ajoute un fichier à ton prochain message pour le relire ou le modifier.
+Pourquoi: Tout ce qu'Atlas crée pour toi se retrouve au même endroit. Il n'écrit ailleurs que si tu le demandes, avec « Télécharger » par exemple.
+Comment: Appuie sur l'icône de dossier à côté du micro. | « Joindre » ajoute un fichier à ton prochain message pour le relire ou le modifier. | « Télécharger » en enregistre une copie, telle quelle ou compressée, dans le dossier de ton choix. | Coche plusieurs fichiers, ou « Tout choisir », pour les télécharger ensemble.
 Exemple: Un fichier remplacé est d'abord copié dans le sous-dossier .versions : tu peux le reprendre.
 
 ## retrouver-conversation | Retrouver une conversation
@@ -287,7 +301,7 @@ montre: .top-actions
 questions: exporter une conversation ; supprimer une conversation ; télécharger la discussion ; imprimer
 mots: export télécharger effacer markdown
 voir: sauvegarder retrouver-conversation
-« Exporter » enregistre la conversation dans un fichier texte. « Supprimer » l'efface définitivement.
+« Exporter » télécharge la conversation dans un fichier texte. « Supprimer » l'efface définitivement.
 Comment: Ouvre la conversation. | Appuie sur « Exporter » ou « Supprimer », en haut à droite.
 Exemple: Le fichier s'appelle conversation-atlas.md. Il s'ouvre avec le Bloc-notes.
 Conseil: Une conversation supprimée ne peut pas être récupérée.
@@ -308,11 +322,11 @@ Conseil: « Exécuter » a besoin de Docker. Le programme tourne alors sans Inte
 montre: #artifact-panel
 questions: voir un aperçu ; afficher une page html ; artefact ; tester un mini jeu
 mots: aperçu html svg schéma mermaid page version
-voir: code-a-droite studio-projet mes-fichiers
+voir: page-web code-a-droite studio-projet mes-fichiers
 Quand Atlas écrit une page web, un dessin ou un schéma, le résultat s'affiche à droite du chat.
 Comment: Demande par exemple un mini-jeu en HTML. | Appuie sur « Aperçu » au-dessus du code. | « Aperçu » et « Code », en haut du panneau, montrent le résultat ou le texte du programme. | Le menu du panneau permet de revenir à une version précédente.
 Exemple: « Fais un jeu de memory en HTML » : tu peux y jouer dans le panneau.
-Conseil: L'aperçu est isolé : il ne peut lire ni tes fichiers ni Atlas.
+Conseil: L'aperçu est isolé : il ne peut lire ni tes fichiers ni Atlas. Une page web a en plus sa barre d'outils, pour changer son design.
 
 ## conversation-ephemere | Une conversation éphémère
 montre: #brief-chat
