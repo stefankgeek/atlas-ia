@@ -1,4 +1,6 @@
 """Lit le résultat de ngspice comme un technicien : ce que fait le circuit, ce qui chauffe, ce qui casse."""
+import itertools
+
 from .cartes import BOARDS, REGULATORS
 from .circuit import number
 from .pieces import PIECES
@@ -66,7 +68,7 @@ class Reader:
 def _events(bench, time, moving):
     """[(texte « quand… », masque)] : ce qui peut expliquer qu'une LED s'allume."""
     out = []
-    for ident, c in bench.controls.items():
+    for ident, c in {**bench.controls, **bench.outputs}.items():
         inside = lambda spans: [any(a <= t <= b for a, b in spans) for t in time]
         if c["genre"] == "bouton":
             out.append((f"{ident} est appuyé", inside(bench.windows(ident))))
@@ -78,11 +80,36 @@ def _events(bench, time, moving):
         elif c["genre"] == "signal":
             out.append((f"le signal {ident} est à 1", inside(bench.windows(ident))))
         elif c["genre"] == "lumiere":
-            out.append(("il fait sombre", [bench.sensed(ident, t) < 30 for t in time]))
+            out += [("il fait sombre", [bench.sensed(ident, t) < lux for t in time]) for lux in ((100, 30, 10, 3) if bench.driven else (30,))]     # chaque programme choisit son seuil
         elif c["genre"] == "temperature":
-            out.append(("il fait chaud", [bench.sensed(ident, t) > 25 for t in time]))
+            out += [("il fait chaud", [bench.sensed(ident, t) > heat for t in time]) for heat in ((22, 25, 30, 38) if bench.driven else (25,))]
     out += [(f"le relais {m['ref']} est collé", m["masque"]) for m in moving if m["genre"] == "relais"]
     return [e for e in out if any(e[1]) and not all(e[1])]
+
+
+def _cause(on, events, live, start, stop):
+    """La phrase qui explique le mieux ce changement. Un bouton ou la lumière passent avant une broche : c'est le programme qui les a suivis."""
+    for pins in (False, True):
+        best = (0, "")
+        for text, mask in events:
+            if (" met " in text) != pins:
+                continue
+            same = sum(on[k] == mask[k] for k in live) / len(live)
+            best = max(best, (same, f"{start} quand {text}."), (1 - same, f"{stop} quand {text}."))
+        alone = best if best[0] > 0.85 else (0, "")
+        if alone[0] > 0.97:
+            return alone[1]
+        for (one, a), (two, b) in () if pins else itertools.combinations(events[:12], 2):
+            if " met " in one + two or one == two:
+                continue
+            for word, mask in (("ou", [x or y for x, y in zip(a, b)]), ("et", [x and y for x, y in zip(a, b)])):
+                same = sum(on[k] == mask[k] for k in live) / len(live)
+                best = max(best, (same, f"{start} quand {one} {word} quand {two}.") if any(mask) else (0, ""))
+        if best[0] > max(0.88, alone[0] + 0.03):                             # une seconde cause ne se dit que si elle explique nettement mieux
+            return best[1]
+        if alone[1]:
+            return alone[1]
+    return ""
 
 
 def _phrase(actor, events, time, live):
@@ -91,40 +118,58 @@ def _phrase(actor, events, time, live):
     start, stop, always, never, beats = VERBS[actor["genre"]]
     share = sum(on[k] for k in live) / len(live)
     if share > 0.98:
-        return f"{name} {always}."
+        row = actor["ligne"]
+        low, high = min(row[k] for k in live), min(1.2, max(row[k] for k in live))
+        if actor["genre"] not in ("led", "moteur") or high - low < 0.25:
+            return f"{name} {always}."
+        change = "luminosité" if actor["genre"] == "led" else "vitesse"
+        return (_cause([x > (low + high) / 2 for x in row], events, live, f"{name} {'brille plus fort' if change == 'luminosité' else 'tourne plus vite'}", f"{name} {'brille moins' if change == 'luminosité' else 'ralentit'}")
+                or f"{name} {always}, et change de {change}.")
     if share < 0.02:
         return f"{name} {never}."
-    best = (0, "")
-    for text, mask in events:
-        same = sum(on[k] == mask[k] for k in live) / len(live)
-        best = max(best, (same, f"{name} {start} quand {text}."), (1 - same, f"{name} {stop} quand {text}."))
-    if best[0] > 0.85:
-        return best[1]
+    if told := _cause(on, events, live, f"{name} {start}", f"{name} {stop}"):
+        return told
     beat = frequency(time, [float(x) for x in on])
     if beat:
         return f"{name} {beats} {fr(beat)} fois par seconde." if beat >= 0.95 else f"{name} {beats}, une fois toutes les {fr(1 / beat, 1)} secondes."
     return f"{name} {start} pendant {fr(share * 100, 0)} % de l'essai."
 
 
+def _steady(r):
+    """Moyenne sur une période : l'œil et un moteur ne voient pas une sortie hachée, seulement son niveau moyen."""
+    n = max(1, round(r.bench.beat / (r.time[-1] / (len(r.time) - 1))))
+
+    def flat(row):
+        total, out = [0.0], []
+        for x in row:
+            total.append(total[-1] + x)
+        for k in range(len(row)):
+            a, b = max(0, k - n // 2), min(len(row), k - n // 2 + n)
+            out.append((total[b] - total[a]) / (b - a))
+        return out
+    return flat
+
+
 def _actors(circuit, r):
     """Ce qui se voit ou s'entend : intensité entre 0 et 1 à chaque instant."""
     out = []
+    flat = _steady(r) if r.bench.chopped else lambda row: row
     for p in circuit["composants"]:
         ref, kind, row, genre, level = p["ref"], p["type"], None, "", 0.3
         if kind == "led" and (i := r.current(f"@d{ref}[id]")):
-            row, genre, level = [min(1.5, max(0, x) / 0.012) for x in i], "led", 0.05       # 12 mA : franchement allumée ; 0,6 mA : à peine visible
+            row, genre, level = [min(1.5, max(0, x) / 0.012) for x in flat(i)], "led", 0.05       # 12 mA : franchement allumée ; 0,6 mA : à peine visible
         elif kind == "relais" and (v := r.across(ref, "2", "5")):
             row, held = [], False
-            for x in v:
+            for x in flat(v):
                 held = abs(x) > (0.5 if held else 3.75)
                 row.append(float(held))
             genre = "relais"
         elif kind == "buzzer" and (v := r.across(ref, "1", "2")):
-            row, genre = [min(1, abs(x) / 5) for x in v], "buzzer"
+            row, genre = flat([min(1, abs(x) / 5) for x in v]), "buzzer"
         elif ref in r.bench.loads and r.bench.loads[ref]["ampères"] > 0:
             load = r.bench.loads[ref]
             a, b = r.curves.get(load["de"], r.zero), r.curves.get(load["vers"], r.zero)
-            row, genre = [min(1.2, abs(x - y) / load["volts"]) for x, y in zip(a, b)], "moteur" if load["moteur"] else "charge"
+            row, genre = flat([min(1.2, abs(x - y) / load["volts"]) for x, y in zip(a, b)]), "moteur" if load["moteur"] else "charge"
             level = 0.5
         if row:
             name = {"moteur": f"Le moteur sur {ref}", "charge": f"L'appareil sur {ref}", "relais": f"Le relais {ref}", "buzzer": f"Le buzzer {ref}"}.get(genre, ref)
@@ -148,7 +193,7 @@ def _inputs(r, bench, live):
             if high > level + 0.4:
                 out.append(("alerte", f"{who} : sa broche {pin} reçoit {fr(high, 1)} V, or elle supporte {fr(level, 1)} V. Ajoute deux résistances en diviseur, ou un adaptateur de niveau."))
             if near & {"photoresistance", "thermistance", "potentiometre"} and BOARDS[kind]["adc"]:
-                scale = lambda v: round(min(1, max(0, v / level)) * BOARDS[kind]["adc"])
+                scale = lambda v: round(min(1, max(0, v / level)) * (1023 if ref in bench.driven and kind != "esp32" else BOARDS[kind]["adc"]))      # analogRead compte jusqu'à 1023, même sur un Pico, mais 4095 sur un ESP32
                 a, b = scale(low), scale(high)
                 out.append(("lecture", f"{who} mesure {a} sur {pin}." if b - a < 3 else f"{who} mesure entre {a} et {b} sur {pin}, selon les réglages de l'essai."))
             elif near & {"bouton", "interrupteur"}:
@@ -245,6 +290,17 @@ def _wear(circuit, r, bench):
     return parts, alerts, tips
 
 
+def _outline(time, row):
+    """La courbe en moins de points : seulement là où elle change."""
+    out = [[time[0], round(row[0], 3)]]
+    for k in range(1, len(row)):
+        if abs(row[k] - out[-1][1]) > 0.01:
+            if time[k - 1] > out[-1][0]:
+                out.append([time[k - 1], out[-1][1] if abs(row[k - 1] - out[-1][1]) <= 0.01 else round(row[k - 1], 3)])
+            out.append([time[k], round(row[k], 3)])
+    return [*out, [time[-1], round(row[-1], 3)]]
+
+
 def report(circuit, data, names, notes, skipped, bench):
     r = Reader(circuit, data, names, bench)
     time, curves, source = r.time, r.curves, bench.sources
@@ -267,6 +323,7 @@ def report(circuit, data, names, notes, skipped, bench):
     alerts += [t for k, t in seen if k == "alerte"]
     story += [t for k, t in seen if k == "lecture"]
     rhythm = {x["nom"]: f for x in alive if x["max"] - x["min"] > 0.5 and (f := frequency(time, curves[x["nom"]]))}
+    rhythm = {n: f for n, f in rhythm.items() if not bench.chopped or abs(f * bench.beat - 1) > 0.1}
     for ref in bench.pins:                                                # bouton RESET : la broche EN ou RST tombe à zéro
         for n, name in ((n, x) for (o, n), x in bench.names.items() if o == ref and x.strip("~").split("/")[0] in ("EN", "RST", "RESET", "RUN")):
             net = bench.owner.get((ref, n))
@@ -277,12 +334,15 @@ def report(circuit, data, names, notes, skipped, bench):
         story += [f"{n} se répète {fr(f)} fois par seconde." for n, f in list(rhythm.items())[:1]]
     step = [round(k * (len(time) - 1) / (FRAMES - 1)) for k in range(FRAMES)]
     films = [{"ref": a["ref"], "genre": a["genre"], "valeur": a["valeur"], "serie": [round(a["ligne"][k], 2) for k in step]} for a in moving]
-    for ident, c in bench.controls.items():
+    for ident, c in {**bench.controls, **bench.outputs}.items():
         if c["genre"] in ("bouton", "interrupteur", "broche", "signal") and not (c["genre"] == "broche" and c["valeur"] == "lecture"):
             spans = bench.windows(ident)
             films.append({"ref": ident, "genre": c["genre"], "valeur": "", "serie": [int(any(a <= time[k] <= b for a, b in spans)) for k in step]})
         elif c["genre"] in ("lumiere", "temperature"):
             films.append({"ref": ident, "genre": c["genre"], "valeur": "", "serie": [float(f"{bench.sensed(ident, time[k]):.3g}") for k in step]})
-    return {"version": 2, "duree": bench.duration, "resume": story, "vivant": films, "reglages": {k: c["valeur"] for k, c in bench.controls.items()}, "temps": time,
+    fed = {ref: {net: _outline(time, curves[net]) for net, mode in bench.pins[ref].items() if mode == "lecture" and net in curves} for ref in bench.driven if ref in bench.pins}
+    if bench.chopped:
+        notes = [*notes, "Une sortie réglée par analogWrite change des centaines de fois par seconde. Les courbes la montrent ralentie, avec le même niveau moyen."]
+    return {**({"entrees": fed} if fed else {}), "version": 2, "duree": bench.duration, "resume": story, "vivant": films, "reglages": {k: c["valeur"] for k, c in bench.controls.items()}, "temps": time,
             "courbes": {n: curves[n] for n in kept if n in curves}, "tensions": rows, "alimentations": drawn, "composants": parts, "alertes": alerts, "conseils": tips,
             "frequences": rhythm, "notes": notes, "ignores": skipped}

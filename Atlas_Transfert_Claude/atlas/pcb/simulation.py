@@ -40,12 +40,12 @@ def _led(value):
     return f"D(IS={20e-3 / 2.718281828 ** (drop / (2.0 * 0.02585)):.4g} N=2.0 RS=3)"          # 20 mA à la tension habituelle de cette couleur
 
 
-def netlist(circuit, chosen=None):
+def netlist(circuit, chosen=None, driven=None):
     """(texte SPICE, notes, pièces ignorées, nœuds, banc d'essai). ``chosen`` : réglages de l'essai choisis par la personne."""
     owner = {(r, n): net for net, ends in circuit["liaisons"].items() for r, n in ends}
     node = lambda net: "0" if net == "GND" else "n_" + re.sub(r"\W", lambda m: f"_{ord(m[0]):x}_", net.lower())
     names = {n: node(n) for n in circuit["liaisons"]}
-    bench = Bench(circuit, chosen or {})
+    bench = Bench(circuit, chosen or {}, driven)
     lines, extra, notes, skipped, probes = [], [], list(bench.notes), [], []
     for p in circuit["composants"]:
         ref, kind, sim, value = p["ref"], p["type"], PIECES[p["type"]]["sim"], p["valeur"]
@@ -128,7 +128,8 @@ def netlist(circuit, chosen=None):
                                  f"S{ref}Y{y} m_{ref}{y} s_{ref}{y} c_{ref}{y} 0 SWOP\nV{ref}Y{y} s_{ref}{y} {at(y)} 0\nB{ref}V{y} {at('8')} {at('4')} I = max(0, i(V{ref}Y{y}))")
         elif kind in BOARDS:
             lines.append(_board(ref, kind, bench, names))
-            skipped.append(f"le programme de {bench.board(ref)}".replace("de le ", "du "))
+            if ref not in bench.driven:
+                skipped.append(f"le programme de {bench.board(ref)}".replace("de le ", "du "))
         elif kind in IDLE:
             power = next((names[owner[ref, x["num"]]] for x in PIECES[kind]["pins"] if x["role"] == "power_in" and owner.get((ref, x["num"])) not in (None, "GND")), None)
             if power:
@@ -185,9 +186,9 @@ def _ne555(ref, at):
                       f"B{ref}D x_{ref} 0 V = 1-V(q_{ref})", f"S{ref} {dis} {g} x_{ref} 0 SWDI", f"R{ref}V {v} {g} 3k"])
 
 
-def simulate(circuit, library, run=None, chosen=None, folder=None):
+def simulate(circuit, library, run=None, chosen=None, folder=None, driven=None):
     """Lance la simulation dans un programme à part. Renvoie le verdict, les courbes, les valeurs finales et les remarques."""
-    text, notes, skipped, names, bench = netlist(circuit, chosen)
+    text, notes, skipped, names, bench = netlist(circuit, chosen, driven)
     if not library:
         raise ValueError("ngspice manque dans ton KiCad : réinstalle KiCad avec son simulateur.")
     source = Path(folder) / "simulation.cir"

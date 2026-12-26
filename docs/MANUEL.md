@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 258 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 106 mots.
+Les 259 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 108 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -19,7 +19,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 - **[Mémoire](#theme-06_memoire)** : [Comment Atlas apprend vraiment](#facons-apprendre), [Ajouter une connaissance](#ajouter-note), [Importer des documents](#importer-documents), [Retrouver, modifier ou supprimer une note](#filtrer-notes), [La mémoire personnelle](#souvenirs), [Ajouter un souvenir](#ajouter-souvenir), [Écrire mon propre style](#style-personnalise)
 - **[Skills et agents](#theme-07_skills)** : [Trouver et activer un skill ou un agent](#skills-activer), [Créer un skill ou un agent dans la discussion](#creer-discussion), [Écrire soi-même un skill ou un agent](#skill-creer), [Les skills, l'IA et les droits d'un agent](#creer-agent), [Choisir l'agent qui fait un travail](#agent-travail), [Essayer une fiche avant de l'ajouter](#essayer-fiche), [Ajouter un skill ou un agent depuis un fichier](#fiche-fichier), [Laisser Atlas créer ses skills tout seul](#evolution-skills), [Demander un skill ou un agent à Atlas](#demander-skill), [Skills conseillés pour un projet](#proposer-skills-projet), [Le choix automatique des skills](#choix-automatique), [Importer des skills depuis GitHub](#skills-github)
 - **[Studio et projets](#theme-08_studio)** : [Créer un programme avec le Studio](#studio-projet), [Corriger un code existant](#studio-corriger), [Demander l'avis d'autres PC](#studio-options), [Autoriser des bibliothèques externes](#studio-bibliotheques), [Retrouver un projet du Studio](#studio-resultats), [Docker, le bac à sable](#docker), [Créer et régler un projet](#projet-reglages), [Ajouter des fichiers à un projet](#projet-fichiers), [La mémoire d'un projet](#projet-memoire), [Exporter, importer ou archiver un projet](#projet-exporter)
-- **[Atelier PCB](#theme-08b_pcb)** : [Créer une carte électronique](#atelier-pcb), [Créer un PCB dans la discussion](#pcb-discussion), [Installer KiCad](#installer-kicad), [Partir d'une photo ou d'un dessin de schéma](#pcb-image), [Corriger un circuit](#pcb-corriger), [Trouver un composant parmi les 20 000 de KiCad](#pcb-bibliotheque), [Télécharger le catalogue du commerce](#pcb-catalogue), [Trouver les pièces de ta carte et leur prix](#pcb-acheter), [Simuler un circuit](#pcb-simulation), [Obtenir les fichiers Gerber](#pcb-gerber), [Circuits en 230 V ou avec une batterie au lithium](#pcb-danger)
+- **[Atelier PCB](#theme-08b_pcb)** : [Créer une carte électronique](#atelier-pcb), [Créer un PCB dans la discussion](#pcb-discussion), [Installer KiCad](#installer-kicad), [Partir d'une photo ou d'un dessin de schéma](#pcb-image), [Corriger un circuit](#pcb-corriger), [Trouver un composant parmi les 20 000 de KiCad](#pcb-bibliotheque), [Télécharger le catalogue du commerce](#pcb-catalogue), [Trouver les pièces de ta carte et leur prix](#pcb-acheter), [Simuler un circuit](#pcb-simulation), [Essayer un vrai programme Arduino, Pico ou ESP32](#pcb-programme), [Obtenir les fichiers Gerber](#pcb-gerber), [Circuits en 230 V ou avec une batterie au lithium](#pcb-danger)
 - **[Savoir en électronique](#theme-08c_savoir)** : [Trouver une panne avec le Savoir technique](#savoir-technique), [Télécharger une bibliothèque de réparation](#savoir-bibliotheques), [Des sites d'électronique à faire apprendre](#savoir-sites)
 - **[Explorateur et apprentissage web](#theme-09_web)** : [Apprendre un site entier](#apprendre-site), [Suivre la lecture d'un site](#apprendre-site-suivi), [Régler la lecture des sites](#apprendre-site-reglages), [Lancer une exploration](#explorateur-lancer), [Explorer régulièrement](#explorateur-horaires), [Les sites permis et interdits](#explorateur-sites), [Limiter le nombre de pages](#explorateur-pages), [La veille automatique (Apprentissage web)](#veille), [La lecture approfondie de tes thèmes](#veille-profonde), [Suivre ce qu'Atlas étudie](#veille-suivi), [Le rythme de la veille](#veille-rythme)
 - **[Professeur et examen](#theme-10_professeur)** : [Lancer une séance du Professeur](#professeur-seance), [Choisir la bonne réponse](#professeur-trancher), [Régler les séances](#professeur-regler), [Passer un examen](#examen-passer), [Régler l'examen](#examen-regler), [Ajouter mes propres questions](#ajouter-question-examen)
@@ -342,7 +342,7 @@ Au démarrage, Atlas regarde si une nouvelle version existe et te demande ton ac
 - S'il te demande de fermer un autre Atlas, ferme-le, puis appuie sur « Réessayer ».
 - Laisse sa fenêtre ouverte : une barre montre chaque étape (téléchargement, sauvegarde, remplacement, vérification), puis Atlas s'ouvre. Compte une à deux minutes, plus si des modules sont à télécharger.
 
-**Exemple** : « Mise à jour vers la version 0.51.0, Téléchargement : 6 Mo sur 9 Mo ». Tu peux aussi lancer METTRE\_A\_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
+**Exemple** : « Mise à jour vers la version 0.52.0, Téléchargement : 6 Mo sur 9 Mo ». Tu peux aussi lancer METTRE\_A\_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
 
 **Conseil** : Pour ne plus vérifier au démarrage, mets ATLAS\_UPDATE\_AUTO=0 dans le fichier .env.
 
@@ -2631,7 +2631,7 @@ Demande ton circuit comme à une personne. Atlas le décrit, le simule et fait l
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/pcb-discussion.webp" alt="Capture : Créer un PCB dans la discussion" width="620">
 
-Voir aussi : [Créer une carte électronique](#atelier-pcb) · [Simuler un circuit](#pcb-simulation) · [Corriger un circuit](#pcb-corriger) · [Installer KiCad](#installer-kicad)
+Voir aussi : [Créer une carte électronique](#atelier-pcb) · [Simuler un circuit](#pcb-simulation) · [Essayer un vrai programme Arduino, Pico ou ESP32](#pcb-programme) · [Corriger un circuit](#pcb-corriger)
 
 <a name="installer-kicad"></a>
 ### Installer KiCad
@@ -2774,18 +2774,40 @@ La simulation montre le circuit en marche : la LED s'allume, le relais colle, le
 
 **Comment faire**
 
-- Appuie sur « Simuler ». Atlas choisit un essai utile : un bouton est appuyé un moment, la nuit tombe, une sortie clignote.
+- Appuie sur « Simuler » (« Simuler sans programme » s'il y a un Arduino). Atlas choisit un essai utile : un bouton est appuyé un moment, la nuit tombe, une sortie clignote.
 - Change un réglage : le calcul est refait.
 - Fais glisser le curseur pour choisir un moment.
 - Déplie « Courbes » ou « Tensions et courants » pour les valeurs.
 
-**Exemple** : Avec un Arduino ou un ESP32, tu décides si une sortie est à 1, à 0 ou clignote. Atlas te dit ce que la carte lit sur ses entrées, et si un courant est trop fort pour une broche.
+**Exemple** : Sans programme, tu décides si une sortie de la carte est à 1, à 0 ou clignote. Atlas te dit ce que la carte lit sur ses entrées, et si un courant est trop fort pour une broche.
 
-**Conseil** : Atlas ne lit pas ton programme, et les capteurs qui envoient des messages, comme le DHT11, ne répondent pas. Il écrit ce qu'il a laissé de côté. Pour un moteur, indique son courant en mA. Un bon résultat encourage, mais ne remplace pas un essai réel.
+**Conseil** : Atlas sait exécuter le programme d'un Arduino Uno, d'un Nano, d'un ATmega328P, d'un Raspberry Pi Pico ou d'un ESP32 : ouvre « Programme de la carte ». Pas encore celui d'un ESP32-S3, d'un ESP32-C3, d'un ESP8266 ou d'un grand Raspberry Pi. Les capteurs qui envoient des messages, comme le DHT11, ne répondent pas. Il écrit ce qu'il a laissé de côté. Pour un moteur, indique son courant en mA. Un bon résultat encourage, mais ne remplace pas un essai réel.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/pcb-simulation.webp" alt="Capture : Simuler un circuit" width="620">
 
-Voir aussi : [Corriger un circuit](#pcb-corriger) · [Obtenir les fichiers Gerber](#pcb-gerber)
+Voir aussi : [Essayer un vrai programme Arduino, Pico ou ESP32](#pcb-programme) · [Corriger un circuit](#pcb-corriger) · [Obtenir les fichiers Gerber](#pcb-gerber)
+
+<a name="pcb-programme"></a>
+### Essayer un vrai programme Arduino, Pico ou ESP32
+
+Atlas exécute le vrai programme de ton Arduino Uno, de ton Nano, de ton ATmega328P, de ton Raspberry Pi Pico ou de ton ESP32, relié au circuit simulé. Le programme lit les boutons et les capteurs, et ses sorties commandent les LED, les relais et les moteurs.
+
+**Pourquoi ?** Tu vois si le programme et le circuit vont ensemble avant d'acheter ou de souder quoi que ce soit.
+
+**Comment faire**
+
+- Ouvre un circuit qui contient une de ces cartes et déplie « Programme de la carte ».
+- La première fois, appuie sur « Installer les outils d'Arduino » (60 Mo à télécharger, 250 Mo sur le disque) ou « Installer les outils du Pico » (140 Mo, puis 600 Mo) ou « Installer les outils de l'ESP32 » (514 Mo, puis 1,7 Go).
+- Écris ton programme, garde celui de départ, ou dis à ton IA ce qu'il doit faire et appuie sur « Demander à l'IA ».
+- Appuie sur « Essayer le programme » : l'animation, les phrases et la console série montrent le résultat.
+
+**Exemple** : « La LED s'allume quand il fait sombre ». Après l'essai, Atlas écrit ce qu'il a constaté : « D1 s'allume quand il fait sombre ou quand SW1 est appuyé ».
+
+**Conseil** : S'il y a une erreur, Atlas donne la ligne et la cause en français. « Enregistrer en .ino » donne le fichier à ouvrir dans le logiciel Arduino pour l'envoyer à ta vraie carte. L'essai montre quelques secondes de la vie du circuit ; le calcul prend jusqu'à une minute pour un Pico, et jusqu'à deux pour un ESP32 dont le programme tourne sans « delay ». Le Pico et l'ESP32 se programment ici en langage Arduino, pas en MicroPython, sans Wi-Fi ni Bluetooth. Sur un ESP32, analogRead va de 0 à 4095, et millis() retarde d'environ 2 %. Les capteurs et les écrans qui parlent en I2C, SPI ou 1-Wire ne répondent pas, et seules les bibliothèques livrées avec Arduino sont acceptées : EEPROM, HID, SPI, SoftwareSerial et Wire (SPI et Wire pour le Pico ; EEPROM, SPI et Wire pour l'ESP32). Dans la discussion, « change le programme pour que… » marche aussi.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/pcb-programme.webp" alt="Capture : Essayer un vrai programme Arduino, Pico ou ESP32" width="620">
+
+Voir aussi : [Simuler un circuit](#pcb-simulation) · [Créer un PCB dans la discussion](#pcb-discussion) · [Corriger un circuit](#pcb-corriger)
 
 <a name="pcb-gerber"></a>
 ### Obtenir les fichiers Gerber
@@ -5337,9 +5359,11 @@ Voir aussi : [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi) · 
 | [Checkpoint](#poids-prepares) | Fichiers complets d'un modèle, utilisés pour l'entraîner ou le répartir. |
 | [Clé API](#cle-hebergeur) | Code secret qui relie une demande à ton compte chez un hébergeur. |
 | [Client JSON (Google)](#relier-google) | Petit fichier qui identifie ta propre application chez Google. |
+| [Compiler](#pcb-programme) | Traduire un programme en instructions que la puce comprend. Une faute arrête la traduction. |
 | [Condensateur](#savoir-technique) | Composant qui stocke de l'électricité. Il peut rester chargé longtemps après avoir débranché l'appareil. |
 | [Connecteur (MCP)](#connecteurs-ajouter) | Petit programme qui donne un outil à l'IA, comme lire un fichier. |
 | [Console (fenêtre noire)](#fenetre-noire) | Fenêtre qui n'affiche que du texte. Celle d'Atlas montre son activité en direct. |
+| [Console série](#pcb-programme) | Ce que la carte écrit avec Serial.print. On la lit sur l'ordinateur pour savoir ce que fait le programme. |
 | [Contexte](#contexte) | Quantité de texte que le modèle garde sous les yeux pendant une réponse. |
 | [Contraste](#page-controle) | Écart de clarté entre un texte et son fond. Trop faible, le texte se lit mal. |
 | [Couche](#modele-reparti) | Étage d'un modèle. Un gros modèle en a plusieurs dizaines, que l'on peut répartir entre des PC. |

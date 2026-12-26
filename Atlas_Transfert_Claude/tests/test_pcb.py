@@ -1,4 +1,6 @@
 """v0.35.0 : Atelier PCB, sans KiCad, sans modèle et sans connexion. Le vrai KiCad est essayé par outils/pcb_essai.py."""
+import hashlib
+import struct
 import base64
 import contextlib
 import copy
@@ -15,7 +17,7 @@ from unittest.mock import patch
 
 from atlas import arret, mesdonnees, windows_setup
 from atlas.pcb import print_of as pcb_print
-from atlas.pcb import catalogue, discussion, fabrication, kicad, placement, redaction, sexpr, simulation, verdict
+from atlas.pcb import catalogue, discussion, fabrication, kicad, placement, programme, redaction, sexpr, simulation, verdict
 from atlas.pcb.bibliotheque import Library
 from atlas.pcb.circuit import CircuitError, bom, check, number, track_width
 from atlas.pcb.essai import Bench
@@ -453,6 +455,110 @@ class WritingTests(unittest.TestCase):
         self.assertEqual(redaction.tidy({"composants": "non", "liaisons": 3})["composants"], [])
 
 
+class CodeTests(unittest.TestCase):
+    """v0.52.0 : programme Arduino. Le compilateur et la puce imitée sont essayés à part, avec les vrais outils."""
+
+    def bench(self, key="nano_sonde", driven=None):
+        return Bench(check(model(key)), {}, driven)
+
+    def test_programme_de_depart(self):
+        code = programme.starter(self.bench(), "A1")
+        for text in ("const int BROCHE_LED = 5;", "const int BROCHE_BOUTON = 3;", "pinMode(BROCHE_LED, OUTPUT);", "pinMode(BROCHE_BOUTON, INPUT_PULLUP);", "digitalRead(BROCHE_BOUTON)"):
+            self.assertIn(text, code)
+        self.assertNotIn("SONDE", code)                                                                    # un capteur à messages ne se lit pas ainsi
+        self.assertEqual(programme.boards(check(model("esp32_dht"))), ["U1"])
+        self.assertEqual([programme.pin_number("esp32", n) for n in ("IO4", "RXD0/IO3", "SENSOR_VP", "EN")], [4, 3, 36, None])
+        self.assertEqual((programme.written(34, "esp32"), programme.measures("esp32", 34), programme.measures("esp32", 5), programme.family("esp32s3")), ("34", True, False, ""))
+        pico = self.bench("pico_capteurs")
+        self.assertEqual(programme.boards(pico.circuit), ["A1"])
+        self.assertIn("void loop() {", programme.starter(pico, "A1"))
+        self.assertEqual((programme.pin_number("raspberry_pico", "GPIO26_ADC0"), programme.pin_number("raspberry_pico", "3V3"), programme.written(26, "raspberry_pico"), programme.written(15, "raspberry_pico"), programme.written(15)), (26, None, "A0", "15", "A1"))
+
+    def test_outils_choisis(self):
+        """Tout ce qui se télécharge a une taille et une empreinte fixées, et le bon système."""
+        for tools in programme.FAMILIES.values():
+            self.assertEqual(tools.archives("darwin"), ())
+            for system in ("windows", "linux"):
+                for spec in tools.archives(system):
+                    self.assertRegex(spec["sha"], "^[0-9a-f]{64}$")
+                    self.assertTrue(spec["url"].startswith("https://") and spec["size"] > 0)
+            self.assertLessEqual(sum(s["size"] for s in tools.archives("windows")) / 1e6, tools.download_mb)
+
+    def test_image_esp32(self):
+        """Le fichier que lit le chargeur de l'ESP32 : parties alignées sur 64 Ko, somme et empreinte justes."""
+        parts = ((0x3F400020, b"abcdef"), (0x3FFB0000, b"1234"), (0x3FFB0004, b"5678"), (0x400D0020, b"code"))
+        head, table, data = bytearray(52), b"", b""
+        for k, (address, raw) in enumerate(parts):
+            table += struct.pack("<10L", 0, 1, 2, address, 52 + 40 * len(parts) + len(data), len(raw), 0, 0, 0, 0)
+            data += raw
+        head[24:36], head[46:50] = struct.pack("<3L", 0x400D0020, 0, 52), struct.pack("<2H", 40, len(parts))
+        out = programme.image(bytes(head) + table + data)
+        self.assertEqual((out[0], struct.unpack_from("<L", out, 4)[0], len(out) % 16), (0xE9, 0x400D0020, 0))
+        self.assertEqual(out[-32:], hashlib.sha256(out[:-32]).digest())
+        at, seen, total = 24, {}, 0xEF
+        for _ in range(out[1]):
+            address, size = struct.unpack_from("<2L", out, at)
+            if address:
+                seen[address] = out[at + 8:at + 8 + size]
+                if address in (0x3F400020, 0x400D0020):
+                    self.assertEqual((at + 8 - address) % 0x10000, 0)
+            for x in out[at + 8:at + 8 + size]:
+                total ^= x
+            at += 8 + size
+        self.assertEqual(seen, {0x3F400020: b"abcdef\0\0", 0x3FFB0000: b"12345678", 0x400D0020: b"code"})
+        self.assertEqual(out[-33], total)
+
+    def test_erreurs_en_francais(self):
+        text = "programme.ino:8:1: error: expected ';' before '}' token\nprogramme.ino:3:5: error: 'toto' was not declared in this scope\nprogramme.ino:1:10: fatal error: DHT.h: No such file or directory"
+        self.assertEqual([x.split(" : ")[0] for x in programme.explain(text)], ["Ligne 8", "Ligne 3", "Ligne 1"])
+        self.assertIn("« DHT.h » n'est pas livrée", " ".join(programme.explain(text)))
+
+    def test_fonctions_annoncees(self):
+        where, found = programme.prototypes("// int faux() {\nint a = 1;\nvoid setup() { clignote(2); }\nvoid loop() {}\nvoid clignote(int n) { }\n")
+        self.assertEqual(found, ["void clignote(int n);"])
+
+    def test_aucun_fichier_du_pc(self):
+        with tempfile.TemporaryDirectory() as d:
+            tools = programme.Tools(d)
+            with self.assertRaisesRegex(ValueError, "Installe"):
+                tools.compile("arduino_uno", "void setup(){}")
+            with patch.object(programme.Tools, "ready", True), patch.object(tools, "_run", side_effect=AssertionError):
+                for bad in ('#include "../../secret"', '#include "/etc/passwd"', '#include "C:/x"', 'asm(".incbin \\"x\\"");'):
+                    with self.assertRaises(programme.CodeError, msg=bad):
+                        tools.compile("arduino_uno", bad + "\nvoid setup(){}\nvoid loop(){}")
+
+    def test_trace_nettoyee(self):
+        self.assertEqual(programme.clean_trace([[0, 1, 0], [0, 0], [1, 2], ["x", 1], None, [2, 0.5, 490], [99, 1]], 10), [(0, 1, 0), (2, 0.5, 490)])
+        self.assertEqual(programme.clean_trace("non", 10), [])
+
+    def test_ia_corrigee_par_le_compilateur(self):
+        asked = []
+
+        def ask(system, question, predict):
+            asked.append(question)
+            return {"programme": "```cpp\nvoid setup(){}\nvoid loop(){" + ("x" if len(asked) == 1 else "") + "}\n```"}
+
+        def build(code):
+            if "x" in code:
+                raise programme.CodeError(["Ligne 2 : il manque « ; » juste avant."])
+        code, left = programme.ask_code(ask, self.bench(), "A1", None, "fais clignoter", build, lambda t: None)
+        self.assertEqual((code, left, len(asked)), ("void setup(){}\nvoid loop(){}\n", [], 2))
+        self.assertIn("Ligne 2 : il manque", asked[1])
+
+    @unittest.skipUnless(NGSPICE, "ngspice absent")
+    def test_le_programme_commande_la_led(self):
+        raw = {"nom": "Lampe", "description": "", "composants": [{"ref": "A1", "type": "arduino_nano", "valeur": ""}, {"ref": "R1", "type": "resistance", "valeur": "330"}, {"ref": "D1", "type": "led", "valeur": "Rouge"},
+               {"ref": "SW1", "type": "bouton", "valeur": ""}, {"ref": "J1", "type": "connecteur_2", "valeur": ""}],
+               "liaisons": {"GND": ["A1.GND", "D1.K", "SW1.2", "J1.2"], "VIN": ["J1.1", "A1.VIN"], "LED": ["A1.D9", "R1.1"], "ANODE": ["R1.2", "D1.A"], "BOUTON": ["A1.D2", "SW1.1"]}, "tensions": {"VIN": 9}}
+        circuit = check(redaction.tidy(raw))
+        with tempfile.TemporaryDirectory() as d:
+            first = simulation.simulate(circuit, NGSPICE, folder=d, driven={"A1": {"sorties": {}, "rappels": None}})
+            held = [t for t, v in first["entrees"]["A1"]["BOUTON"] if v < 1 and t > 0.1]
+            self.assertTrue(held)
+            out = simulation.simulate(circuit, NGSPICE, folder=d, driven={"A1": {"sorties": {"LED": [(0, 0.25, 490), (held[0], 1, 0), (held[-1], 0.25, 490)]}, "rappels": ["BOUTON"]}})
+        self.assertIn("D1 brille plus fort quand SW1 est appuyé.", out["resume"])
+
+
 class WorkshopTests(ServerBase):
     def setUp(self):
         super().setUp()
@@ -535,6 +641,52 @@ class WorkshopTests(ServerBase):
         self.post("/api/pcb/delete", {"id": p["id"]}, 400)
         self.post("/api/pcb/delete", {"id": p["id"], "confirm": True})
         self.assertEqual(self.get("/api/pcb")["projets"], [])
+
+    def test_puce_sans_reseau(self):
+        """La puce imitée peut calculer (WebAssembly), sans pouvoir joindre ni le réseau ni les données d'Atlas."""
+        for path, rule in (("/puce.js", "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'"), ("/app.js", None)):
+            c = http.client.HTTPConnection("127.0.0.1", self.app.server_port, timeout=10)
+            c.request("GET", path)
+            r = c.getresponse()
+            r.read()
+            c.close()
+            self.assertEqual(r.status, 200)
+            policy = r.getheader("Content-Security-Policy")
+            self.assertEqual(policy, rule) if rule else self.assertNotIn("wasm", policy)
+
+    def test_programme_arduino(self):
+        p = self.post("/api/pcb/model", {"modele": "nano_sonde"})
+        ident, ready = p["id"], patch.object(programme.Tools, "ready", True)
+        self.assertEqual((p["programme"]["pret"], p["programme"]["cartes"][0]["depart"]), (False, True))
+        self.post("/api/pcb/arduino_install", {"confirm": True, "famille": "autre"}, 400)
+        self.assertEqual([t["famille"] for t in p["programme"]["outils"]], ["avr"])
+        self.post("/api/pcb/arduino_install", {}, 400)                                                     # 60 Mo : jamais sans accord
+        code = "void setup(){}\nvoid loop(){}\n"
+        card = self.post("/api/pcb/code", {"id": ident, "ref": "A1", "code": code})["programme"]["cartes"][0]
+        self.assertEqual((card["code"], card["depart"]), (code, False))
+        self.post("/api/pcb/code", {"id": ident, "ref": "U1", "code": code}, 400)
+        self.post("/api/pcb/compile", {"id": ident, "ref": "A1"}, 400)
+        with ready, patch.object(programme.Tools, "compile", side_effect=programme.CodeError(["Ligne 1 : faute."])):
+            self.assertEqual(self.post("/api/pcb/compile", {"id": ident, "ref": "A1"}), {"erreurs": ["Ligne 1 : faute."]})
+        given = []
+
+        def simulate(circuit, engine, run, chosen, folder=None, driven=None):
+            given.append((chosen, driven))
+            return {"version": 2, "duree": 6, "resume": [], "notes": [], "entrees": {"A1": {"BOUTON": [[0, 5], [6, 0]]}}}
+        with patch("atlas.pcb.simulation.simulate", simulate):
+            self.post("/api/pcb/trial", {"id": ident, "puces": {"U1": None}}, 400)
+            seen = self.post("/api/pcb/trial", {"id": ident, "puces": {"A1": None}, "reglages": {"SW1": "appuye"}})
+            self.assertEqual((seen["duree"], seen["volts"], seen["entrees"]), (6, {"A1": 5.0}, {"A1": {"3": [[0, 5], [6, 0]]}}))
+            self.assertIsNone(self.get("/api/pcb/circuit?id=" + ident)["simulation"])                       # rien n'est gardé avant la fin
+            self.post("/api/pcb/trial", {"id": ident, "reglages": {"SW1": "appuye"}, "fini": True, "stable": False, "serie": {"A1": "bonjour", "X": "non"},
+                                         "puces": {"A1": {"sorties": {"5": [[0, 1, 0]], "99": [[0, 1, 0]], "x": 1}, "rappels": [3, "a", 98]}}})
+        self.assertEqual(given[1][0]["SW1"], "appuye")
+        self.assertEqual(given[1][1], {"A1": {"sorties": {"LED": [(0, 1, 0)]}, "rappels": ["BOUTON"]}})
+        done = self.get("/api/pcb/circuit?id=" + ident)["simulation"]
+        self.assertEqual(done["programme"], {"A1": "bonjour"})
+        self.assertIn("approche", " ".join(done["notes"]))
+        self.assertNotIn("entrees", done)
+        self.assertTrue(self.post("/api/pcb/code", {"id": ident, "ref": "A1", "code": ""})["programme"]["cartes"][0]["depart"])
 
     def test_achats(self):
         self.fake()

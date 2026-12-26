@@ -235,6 +235,11 @@ def server(folder):
             ("Sensor", "BME280", "3-in-1 sensor, humidity, pressure, temperature, I2C and SPI interface, 1.71-3.6V, LGA-8"), ("Sensor_Pressure", "BMP280", "Absolute Barometric Pressure Sensor, LGA-8"))]}
     with zipfile.ZipFile(Path(__file__).with_name("captures_pcb.zip")) as z:
         z.extractall(state.pcb.root / json.loads(z.read("circuit.json"))["id"])
+    # Le même atelier avec un vrai programme Arduino, déjà traduit et essayé dans l'écran d'Atlas.
+    lamp = json.loads(Path(__file__).with_name("captures_programme.json").read_text(encoding="utf-8"))
+    (state.pcb.root / lamp["id"]).mkdir(parents=True, exist_ok=True)
+    (state.pcb.root / lamp["id"] / "circuit.json").write_text(json.dumps({**lamp, "modifie": 1}), encoding="utf-8")
+    type(state.pcb.tools["avr"]).ready = True
     state.originals.view = lambda: {"folder": "D:\\IA", "auto": True, "job": {"active": False, "text": "", "progress": 0}, "files": {}}
     state.speech.config = {"engine": "qwen", "voice": "claire"}      # une belle voix installée
 

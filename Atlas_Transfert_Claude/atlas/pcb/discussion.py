@@ -27,9 +27,10 @@ WAITS = {"corriger": "Ton circuit est à corriger. Écris ici ce qu'il faut chan
 POLITE = r"(?:(?:et|puis|maintenant|ok|oui|non|alors|mais|en fait|finalement|stp|svp|s'il te pla[iî]t|peux[- ]tu|tu peux|pourrais[- ]tu|il faut(?: que tu)?|(?:je veux|j'aimerais?|je voudrais)(?: que tu)?|me|m'|le|la|les|l'|y|lui)[ ,:]*)*"
 CHANGE = re.compile(rf"(?i)^\W*{POLITE}(?:r?ajout|chang|remplac|enl[eè]v|retir|supprim|mets?\b|mettre|modifi|augment|diminu|r[ée]dui|baiss|pass(?:e|er)\b|utilis|corrig|branch|reli|refai|ralenti|acc[ée]l[eè]r|plut[ôo]t|sans\b|avec\b)")
 ELSEWHERE = re.compile(r"(?i)\b(?:pdf|e-?mails?|mails?|courriel|textes?|r[ée]ponses?|agenda|rappels?|pages?|sites?|tableaux?|excel|word|m[ée]moire|souvenirs?|phrases?|lettres?|images?|t[âa]ches?)\b")
-ABOUT = re.compile(r"(?i)\b(?:le|la|du|au|mon|ma|ce|cette|sur|son)\s+(?:circuit|pcb|carte|sch[ée]ma|montage)\b|\b[RCDQUJK]\d{1,2}\b")
+ABOUT = re.compile(r"(?i)\b(?:le|la|du|au|mon|ma|ce|cette|sur|son)\s+(?:circuit|pcb|carte|sch[ée]ma|montage|programme|sketch|croquis)\b|\b[RCDQUJK]\d{1,2}\b")
 PART = re.compile(r"(?i)\b(?:leds?|diodes?|r[ée]sistances?|condensateurs?|transistors?|mosfets?|relais|moteurs?|boutons?|interrupteurs?|potentiom[èe]tres?|buzzers?|connecteurs?|borniers?|r[ée]gulateurs?|fusibles?|capteurs?|"
                   r"arduino|esp\w*|raspberry|pico|usb|alimentation|piles?|batteries?|trous?|broches?|\d+(?:[,.]\d+)?\s?(?:v|volts?|ohms?|[kµnp][fω]?|ma))\b")
+PROGRAM = re.compile(r"(?i)\b(?:programmes?|code|sketch|croquis|firmware)\b")
 AGAIN = re.compile(rf"(?i)^\W*{POLITE}(?:simul|fabriqu|relanc|continu|termin|fini)\w*")
 EMPTY = set("moi me m un une le la les l de des du d ce cet cette ces mon ma mes ton ta en et a à au aux avec pour je tu il veux veut voudrais aimerais besoin faut que qu peux peut peut-être pourrais vas va "
             "stp svp s te t plait plaît maintenant alors puis fichier fichiers fabricant partir image photo ici ça ca cela sur dans atlas ia nouveau nouvelle simple petit petite bonjour salut merci directement "
@@ -238,6 +239,12 @@ class ChatSide:
             p.update(brut=raw, problemes=left, **more)
             p["suite"]["vide"] = False
             self._save(p)
+        elif ask and PROGRAM.search(ask) and self._programmable(p):
+            self._stage("simulation")
+            left = self._program(ident, ask)
+            p = self._load(ident)
+            p["note"] = "J'ai changé le programme. Ouvre « Programme de la carte », puis essaie-le." + (" Il reste à corriger : " + " ".join(left[:3]) if left else "")
+            self._save(p)
         elif ask:
             self._stage("circuit")
             raw, left, lack = rewrite(self._ask, p["brut"], ask, self._say, self._known(ask))
@@ -257,6 +264,12 @@ class ChatSide:
                 self._simulate(ident, found, circuit, print_of(p["brut"]), p.get("essai"))
             except (ValueError, OSError) as exc:
                 note = "La simulation n'a pas abouti : " + str(exc)
+        if self._programmable(p) and self._tools_ready(p) and not p.get("programmes") and p["suite"]["texte"] and self.state.engine.tags():
+            self._stage("simulation")
+            try:
+                self._program(ident, p["suite"]["texte"])
+            except (ValueError, OSError):
+                pass                                            # le programme de départ d'Atlas reste proposé
         done = p.get("resultat")
         if not done or done["empreinte"] != print_of(p["brut"]) or done["erreurs"]:
             self._stage("carte")

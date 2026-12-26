@@ -16,9 +16,11 @@ Certificat | Carte d'identité numérique d'une machine ou d'un site. | inscrire
 Checkpoint | Fichiers complets d'un modèle, utilisés pour l'entraîner ou le répartir. | poids-prepares
 Clé API | Code secret qui relie une demande à ton compte chez un hébergeur. | cle-hebergeur
 Client JSON (Google) | Petit fichier qui identifie ta propre application chez Google. | relier-google
+Compiler | Traduire un programme en instructions que la puce comprend. Une faute arrête la traduction. | pcb-programme
 Condensateur | Composant qui stocke de l'électricité. Il peut rester chargé longtemps après avoir débranché l'appareil. | savoir-technique
 Connecteur (MCP) | Petit programme qui donne un outil à l'IA, comme lire un fichier. | connecteurs-ajouter
 Console (fenêtre noire) | Fenêtre qui n'affiche que du texte. Celle d'Atlas montre son activité en direct. | fenetre-noire
+Console série | Ce que la carte écrit avec Serial.print. On la lit sur l'ordinateur pour savoir ce que fait le programme. | pcb-programme
 Contexte | Quantité de texte que le modèle garde sous les yeux pendant une réponse. | contexte
 Contraste | Écart de clarté entre un texte et son fond. Trop faible, le texte se lit mal. | page-controle
 Couche | Étage d'un modèle. Un gros modèle en a plusieurs dizaines, que l'on peut répartir entre des PC. | modele-reparti

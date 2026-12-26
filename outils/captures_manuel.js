@@ -28,6 +28,7 @@ dialog[open]{position:absolute!important;margin:20px auto!important;max-height:n
   for(const [id,name] of [["page-style","style"],["page-ambiance","style"],["page-retoucher","retouche"],["page-controle","controle"],["page-site","ajouter"]])PREPARE[id]=tiroir(name,id==="page-ambiance"?"document.getElementById('atelier-site').scrollIntoView({block:'center'})":"");
   PREPARE["suivre-travail"]=()=>agentPanel.show("a".repeat(12));
   for(const id of ["pcb-corriger","pcb-simulation","pcb-gerber"])PREPARE[id]=async()=>{await pcb.launch();await pcb.enter((await api("/api/pcb")).projets[0].id)};
+  PREPARE["pcb-programme"]=async()=>{await pcb.launch();await pcb.enter((await api("/api/pcb")).projets.find(p=>p.nom==="Lampe de nuit").id);document.querySelector("#pcb-programme details").open=true};
   PREPARE["pcb-bibliotheque"]=async()=>{await pcb.launch();await pcb.enter((await api("/api/pcb")).projets[0].id);$("pcb-find-text").value="capteur de pression";$("pcb-find").requestSubmit();
     for(let i=0;i<50&&!$("pcb-found").children.length;i++)await new Promise(r=>setTimeout(r,100))};
   PREPARE["pcb-catalogue"]=async()=>{await pcb.launch();$("pcb-shop-find").value="BME280";$("pcb-shop-form").requestSubmit();for(let i=0;i<50&&!$("pcb-shop-found").children.length;i++)await new Promise(r=>setTimeout(r,100))};
