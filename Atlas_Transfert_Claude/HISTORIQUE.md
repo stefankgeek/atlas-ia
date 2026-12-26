@@ -23,6 +23,7 @@ Code : `chatOptions` et `optionsNow` dans `atlas/static/app.js`. Mode d'emploi :
 - **« Ajouter »** : 13 blocs prêts (galerie, tarifs, avis, questions, plan d'accès, formulaire…) et des sites de plusieurs pages, avec menu commun et téléchargement complet.
 - **Un contrôle** du contraste, du téléphone et des débordements, avec « Corriger » sans IA et « Améliorer avec l'IA ».
 - **Skill « Belle page web »** et agent Design choisis d'office pour une page web.
+- **Mise à jour plus sûre** : si l'ancienne version mise de côté disparaît pendant une mise à jour, Atlas la reprend dans sa sauvegarde et s'ouvre toujours. Avoir déjà la dictée ne fait plus échouer les vérifications.
 - À savoir : le formulaire passe par la messagerie du visiteur, le plan d'accès est un dessin avec un lien, et les avis sont à remplir toi-même.
 
 Code : `atlas/page/` et `atlas/static/atelier.js`. Mode d'emploi : chapitre « Pages web et sites » du manuel.

@@ -52,6 +52,7 @@ KEEP_NAME = "a-conserver.txt"  # présent si le retour arrière a échoué : le 
 # Sous Windows, n'ouvre pas de console pour les sous-processus (pip, tests).
 NO_WINDOW = {"creationflags": 0x08000000} if os.name == "nt" else {}
 KEEP_BACKUPS = 5
+STAGE_REST = 2 * 3600          # un dossier de mise à jour plus récent peut encore servir au retour en arrière
 MAX_DOWNLOAD = 500 * 1024 * 1024
 
 
@@ -281,15 +282,21 @@ def _rename(src, dst, attempts=6):
             time.sleep(0.3 * (i + 1))
 
 
-def cleanup_old(app_dir=APP_DIR):
-    """Efface les restes des mises à jour précédentes (un exécutable en cours d'usage ne peut l'être qu'ensuite)."""
+def cleanup_old(app_dir=APP_DIR, rest=STAGE_REST):
+    """Efface les restes des mises à jour précédentes (un exécutable en cours d'usage ne peut l'être qu'ensuite).
+
+    Un dossier de moins de ``rest`` secondes est laissé : une mise à jour en cours y garde l'ancienne version."""
     for old in Path(app_dir).glob("*" + OLD_SUFFIX):
         try:
             old.unlink()
         except OSError:
             pass
     for stage in (Path(app_dir) / "_backups").glob(STAGE_PREFIX + "*"):
-        if not (stage / KEEP_NAME).exists():
+        try:
+            recent = time.time() - stage.stat().st_mtime < rest
+        except OSError:
+            continue
+        if not recent and not (stage / KEEP_NAME).exists():
             shutil.rmtree(stage, ignore_errors=True)
 
 
@@ -330,6 +337,20 @@ def undo(app_dir, stage, done):
             failure = exc
     if failure:
         raise failure
+
+
+def restore(app_dir, saved, done):
+    """Dernier recours quand ``undo`` échoue : remet depuis la sauvegarde ce que ``replace`` avait changé."""
+    app_dir = Path(app_dir)
+    names = {name for name, existed in done if existed}
+    with zipfile.ZipFile(saved) as z:
+        for member in z.infolist():
+            if member.filename.split("/")[0] not in names or member.is_dir():
+                continue
+            target = app_dir / member.filename
+            if target.is_file() and target.read_bytes() == z.read(member):
+                continue                       # déjà le bon fichier, peut-être utilisé en ce moment
+            z.extract(member, app_dir)
 
 
 def other_instances(app_dir=APP_DIR):
@@ -575,9 +596,13 @@ def apply_archive(zip_path, app_dir=APP_DIR, label=__version__, tests=True, pyth
             try:
                 undo(app_dir, stage, done)
             except OSError as failure:
-                (stage / KEEP_NAME).write_text(f"Version {label} mise de côté : {failure}", encoding="utf-8")
-                raise UpdateError(f"{exc} Le retour à la version {label} n'a pas pu se terminer ({failure}). "
-                                  f"Ferme Atlas, puis décompresse {saved} par-dessus son dossier.") from exc
+                log(f"Retour en arrière incomplet ({failure}) : fichiers repris dans la sauvegarde.")
+                try:
+                    restore(app_dir, saved, done)
+                except (OSError, zipfile.BadZipFile) as last:
+                    (stage / KEEP_NAME).write_text(f"Version {label} mise de côté : {last}", encoding="utf-8")
+                    raise UpdateError(f"{exc} Le retour à la version {label} n'a pas pu se terminer ({last}). "
+                                      f"Ferme Atlas, puis décompresse {saved} par-dessus son dossier.") from exc
             if req.exists() and not install_requirements(app_dir, req_new, python):
                 log("Les dépendances de l'ancienne version n'ont pas pu être remises : utilise « Vérifier & réparer ».")
             write_result(app_dir, {**result, "state": "annulee", "reason": str(exc) or type(exc).__name__,

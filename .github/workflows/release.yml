@@ -112,6 +112,21 @@ jobs:
           path: dist/*
           if-no-files-found: error
 
+  # Depuis la 0.41.0, dernière version qui lance toute la suite de tests sur le PC, avec la dictée et le navigateur déjà installés.
+  depuis-ancienne:
+    needs: tests
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r Atlas_Transfert_Claude/requirements.txt faster-whisper "av<19" playwright uiautomation
+      - run: python outils/test_depuis_ancienne.py "${{ runner.temp }}/ancienne"
+
   # Vraies voix sur un vrai Windows. Séparé : un téléchargement indisponible ne bloque pas une version.
   voix:
     needs: tests
@@ -137,7 +152,7 @@ jobs:
 
   publier:
     if: github.ref_type == 'tag' || (github.event_name == 'workflow_dispatch' && inputs.publier && github.ref == 'refs/heads/main')
-    needs: windows
+    needs: [windows, depuis-ancienne]
     runs-on: ubuntu-latest
     permissions:
       contents: write

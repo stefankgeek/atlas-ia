@@ -678,6 +678,9 @@ v0.45.0-exp (de belles pages web), 26/12/2026 :
 - Deux vraies IA locales par Ollama (Linux, processeur) : Qwen3 1.7B et Qwen3 4B ont écrit une boulangerie et un club de judo utilisables du premier coup, sans CSS dans la page.
   Constat : malgré la consigne, elles ont inventé des horaires et une adresse. Le manuel demande de tout relire.
 - NON vérifié : l'ambiance d'un vrai site Internet, une vraie IA dans la fenêtre d'Atlas du début à la fin, l'envoi réel du formulaire, une mise en ligne, et le PC Windows de l'auteur.
+- Mise à jour du 26/12/2026 annulée sur le PC de l'auteur (0.41.0 vers 0.44.0), programme déplacé : 12 échecs reproduits à l'identique sous Linux avec la dictée installée, puis corrigés.
+  outils/test_depuis_ancienne.py part de la vraie 0.41.0 : la nouvelle version est gardée, et une version cassée exprès laisse l'ancienne intacte. Lancé aussi sous Windows avant chaque publication.
+
 
 v0.46.0-exp (les options du message se cachent), 26/12/2026 :
 - tests/test_options_chat.py : les 12 options derrière le bouton, cachées au départ ; résumé limité à ce qui a changé.
