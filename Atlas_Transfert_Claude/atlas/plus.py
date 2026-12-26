@@ -265,7 +265,7 @@ class Plus:
             "google/app": lambda: g.set_app(d.get("client"), d.get("secret", "")), "google/connect": lambda: self.browse(g.connect(d.get("services"), d.get("write") is True)), "google/disconnect": g.disconnect,
             "outils/dossier": lambda: {"path": pc.pick_folder(download=d.get("download") is True)}, "outils/install": lambda: self.install(str(d.get("what", ""))), "sites/add": lambda: {"sites": self.sites.add(d.get("site"))}, "sites/delete": lambda: {"sites": self.sites.delete(d.get("site"))},
             "pc/switch": lambda: (self.apps.switch(d.get("on") is True), self.tools_view())[1], "pc/add": lambda: (self.apps.add(d.get("exe"), d.get("name", "")), self.tools_view())[1], "pc/remove": lambda: (self.apps.remove(d.get("key")), self.tools_view())[1],
-            "telephone/on": self.phone.enable, "telephone/off": self.phone.disable, "telephone/code": self.phone.new_code, "telephone/forget": lambda: self.phone.forget(rid),
+            "telephone/on": lambda: self.guide_phone(self.phone.enable, True), "telephone/suite": lambda: self.guide_phone(self.phone.follow), "telephone/off": self.phone.disable, "telephone/code": self.phone.new_code, "telephone/forget": lambda: self.phone.forget(rid),
             "connecteur/login": lambda: self.browse(self.state.connectors.login(rid)),
             "creer": lambda: self.create(d), "creer/ajouter": lambda: self.create_add(d), "creer/retirer": lambda: self.create_remove(d), "creer/essayer": lambda: self.busy(lambda: self.creator.trial(d)),
             "creer/fichier": lambda: self.create_file(d), "creer/discussion": lambda: {"added": self.busy(lambda: self.creator.add([self.creator.from_chat(d["chat"])], "depuis une conversation"))},
@@ -274,6 +274,14 @@ class Plus:
             "partage": lambda: self.share(d), "pack/load": lambda: self.pack_load(d), "pack/build": lambda: self.pack_build(d),
         }
         return actions[path]() if path in actions else None
+
+    def guide_phone(self, step, again=False):
+        """Ouvre chaque page de Tailscale une seule fois, sauf si la personne redemande."""
+        before = "" if again else self.phone.link
+        view = step()
+        if view["link"] and view["link"] != before:
+            self.browse(view["link"])
+        return view
 
     @staticmethod
     def browse(url):

@@ -18,6 +18,41 @@ nombre de langages, fonctions « à développer ») ne correspondent plus toujou
 
 Code : `atlas/savoir/`. Mode d'emploi : chapitre « Dépannage électronique » du manuel.
 
+## Nouveau v0.49.0 : le noyau, tes appareils d'un coup d'œil
+
+- **Le noyau**, au-dessus des jauges : ton PC au centre, tes appareils autour, leur charge mesurée, l'agent et le skill qui travaillent. Un clic ouvre le détail.
+- **Un état clair pour chaque appareil** : calcule, prêt à calculer, télécommande seulement, en pause, pas connecté, ou visible dans Tailscale mais pas encore relié à Atlas.
+- **« Mon téléphone »** dit si chaque téléphone est connecté en ce moment et s'il prête vraiment sa puissance. La page du téléphone l'affiche aussi, tout en haut.
+- Une charge qu'Atlas ne peut pas mesurer reste vide : rien n'est inventé.
+
+Code : `atlas/noyau.py` et `atlas/static/noyau.js`.
+
+## Nouveau v0.48.0 : le mini-datacenter personnel
+
+- **« Mini-datacenter »** (menu « Appareils connectés ») réunit PC Windows, Linux et Mac, téléphones, tablettes, Raspberry Pi et NAS. On ajoute un appareil avec un code à photographier ou une ligne à coller.
+- **Une IA sur plusieurs appareils** : ses couches, ou les experts d'un modèle MoE, se posent sur d'autres machines. Atlas mesure chaque façon de faire et garde la meilleure ; en mode Automatique, un appareil qui ralentit n'est pas retenu.
+- **Écriture anticipée** (décodage spéculatif) essayée aussi sur le PC seul : parfois plus rapide, avec le même texte.
+- **Un appareil disparaît pendant une réponse** : Atlas recharge l'IA sans lui et continue la phrase.
+- **Petits réseaux à plusieurs** : concours d'architectures et apprentissage fédéré, avec points de sauvegarde, test scellé et intégration à l'usine neuronale (DNGE) seulement en cas de progrès.
+- **Relier un téléphone, corrigé** : tant que ton compte Tailscale n'a pas donné son autorisation, Atlas pouvait afficher un code sans adresse, et le téléphone ouvrait une recherche. Maintenant, **un seul bouton, « Connecter mon téléphone »**, règle le PC, ouvre la page de Tailscale quand ton accord est nécessaire, reprend tout seul, puis affiche le code. L'écran explique aussi à quoi sert ce code.
+- **iPhone et Android sans installation** : onglet « Calcul » dans la page du téléphone.
+- **Cinq modes**, limites par appareil (cœurs, mémoire, batterie, température, charge), arrêt d'urgence, puissance électrique mesurée ou marquée « estimée ».
+- **Prêter ce PC à un autre Atlas** avec une invitation.
+- À savoir : si ton IA tient déjà sur ta carte graphique, ton PC seul reste presque toujours le plus rapide. Répartir sert surtout à charger une IA trop grosse. Aucun vrai téléphone ni aucune paire de machines séparées n'a encore été essayé.
+
+Une bibliothèque de plus, installée toute seule par la mise à jour : numpy (licence BSD), pour entraîner les petits réseaux environ cent fois plus vite.
+
+Code : `atlas/parc/`, `atlas/static/parc.js` et `atlas/static/telephone-calcul.js`. Mode d'emploi : chapitre « Mini-datacenter » du manuel.
+
+## Nouveau v0.47.2 : l'Atelier PCB refuse les cartes dangereuses
+
+- **Le défaut** : une carte décrite par l'IA envoyait le 220 V de la prise sur un régulateur prévu pour 35 V, et Atlas donnait quand même ses fichiers Gerber.
+- **Bloqué maintenant, sans dépendre de l'IA** : le courant d'une prise, un fil à plus de 60 V, une puce qui reçoit plus de volts que sa fiche ne permet, un régulateur trop chargé, un composant relié d'un seul côté.
+- **Les cartes déjà faites sont contrôlées de nouveau** : une carte dangereuse passe en « À corriger » et ses fichiers ne sont plus donnés.
+- **L'IA reçoit la consigne** de prévoir un bloc d'alimentation du commerce, même si la demande parle du 230 V.
+
+Les contacts d'un relais peuvent encore aller vers un bornier 230 V, avec l'accord écrit. Code : `atlas/pcb/limites.py`. Mode d'emploi : fiche « Circuits en 230 V ou avec une batterie au lithium » du manuel.
+
 ## Nouveau v0.47.1 : KiCad se télécharge de nouveau
 
 - **Le téléchargement de KiCad échouait** au premier contact avec github.com (« certificate verify failed »), environ une fois sur deux selon le lancement d'Atlas.

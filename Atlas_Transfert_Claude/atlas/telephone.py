@@ -6,6 +6,7 @@ Un téléphone n'a accès qu'à une courte liste d'actions. Il ne peut ni change
 """
 import hashlib
 import http.client
+import ipaddress
 import json
 import os
 import re
@@ -24,7 +25,8 @@ STATIC = Path(__file__).parent / "static"
 PORT, OUTSIDE = 47813, 8443
 CODE_LIFE, TRIES, LIFE = 300, 5, 90 * 86400
 MAX_BODY = 200_000
-PAGES = {"/": ("telephone.html", "text/html"), "/telephone.js": ("telephone.js", "application/javascript"), "/telephone.css": ("telephone.css", "text/css"),
+MAX_WORK = 16 << 20             # poids d'un petit réseau entraîné dans la page
+PAGES = {"/": ("telephone.html", "text/html"), "/telephone.js": ("telephone.js", "application/javascript"), "/telephone.css": ("telephone.css", "text/css"), "/telephone-calcul.js": ("telephone-calcul.js", "application/javascript"),
          "/telephone.webmanifest": ("telephone.webmanifest", "application/manifest+json"), "/favicon.svg": ("favicon.svg", "image/svg+xml")}
 READ = {"/api/chats": (), "/api/messages": ("id",), "/api/chat/partial": (), "/api/plus/agent": (), "/api/plus/agent/run": ("id",), "/api/plus/taches": (), "/api/plus/avis": ("n",)}
 # Adresse -> champs transmis. Tout le reste est retiré, par exemple « always » (toujours autoriser) ou « files ».
@@ -43,19 +45,51 @@ def tailscale():
     return ""
 
 
-def command(args):
-    exe = tailscale()
+class Permission(ValueError):
+    """Tailscale attend un geste que seule la personne peut faire, sur la page ``link``."""
+    def __init__(self, link, text="Il manque une autorisation dans ton compte Tailscale : accepte sur la page qui vient de s'ouvrir. Atlas continue ensuite tout seul."):
+        super().__init__(text)
+        self.link = link
+
+
+def command(args, exe="", wait=30):
+    """Sortie de Tailscale. Tant que HTTPS n'est pas autorisé dans le compte, « tailscale serve » affiche une adresse
+    puis attend sans fin, ou se termine sans erreur : l'adresse est donc cherchée pendant qu'il tourne."""
+    exe = exe or tailscale()
     if not exe:
         raise ValueError("Tailscale n'est pas installé sur ce PC.")
     try:
-        p = subprocess.run([exe, *args], capture_output=True, timeout=30, stdin=subprocess.DEVNULL, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-    except (OSError, subprocess.TimeoutExpired) as exc:
+        p = subprocess.Popen([exe, *args], stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    except OSError as exc:
         raise ValueError("Tailscale ne répond pas.") from exc
-    out = p.stdout.decode("utf-8", "replace")
+    said = {"out": b"", "err": b""}
+
+    def listen(name, pipe):
+        with pipe:
+            for line in pipe:
+                said[name] += line
+    readers = [threading.Thread(target=listen, args=x, daemon=True) for x in (("out", p.stdout), ("err", p.stderr))]
+    for t in readers:
+        t.start()
+    asks = args[0] == "up" or args[0] == "serve" and args[1] != "status"
+    link = lambda: re.search(rb"https://login\.tailscale\.com/\S+(?=\s)", said["err"] + b"\n" + said["out"] + b"\n") if asks else None
+    end = time.monotonic() + wait
+    while p.poll() is None and not link() and time.monotonic() < end:
+        time.sleep(0.05)
+    late = p.poll() is None
+    if late:
+        p.kill()
+        p.wait()
+    for t in readers:
+        t.join(2)
+    found = link()
+    if found:
+        raise Permission(found[0].decode())
+    if late:
+        raise ValueError("Tailscale ne répond pas.")
+    out = said["out"].decode("utf-8", "replace")
     if p.returncode:
-        err = (p.stderr.decode("utf-8", "replace") + out).strip()
-        link = re.search(r"https://login\.tailscale\.com/\S+", err)
-        raise ValueError("Tailscale demande d'activer HTTPS pour ton réseau : " + link[0] if link else "Tailscale a refusé : " + err[:200])
+        raise ValueError("Tailscale a refusé : " + (said["err"].decode("utf-8", "replace") + out).strip()[:200])
     return out
 
 
@@ -63,7 +97,9 @@ class Phone:
     def __init__(self, path, forward, run=command, port=PORT, clock=time.time):
         """``forward(méthode, chemin, données)`` interroge Atlas et renvoie (statut, type, contenu)."""
         self.file, self.forward, self.run, self.port, self.clock = Path(path) / "telephone.json", forward, run, port, clock
-        self.lock, self.server, self.code, self.error = threading.RLock(), None, None, ""
+        self.lock, self.server, self.code, self.error, self.link, self.signed = threading.RLock(), None, None, "", "", False
+        self.last = {}                         # v0.49.0 : dernière visite de chaque téléphone, à la seconde, en mémoire seulement
+        self.compute = None                    # v0.48.0 : calcul dans la page, branché par le mini-datacenter
         self.config = {"on": False, "host": "", "devices": []}
         try:
             self.config.update({k: v for k, v in json.loads(self.file.read_text(encoding="utf-8")).items() if k in self.config})
@@ -78,9 +114,14 @@ class Phone:
     def url(self):
         return f"https://{self.config['host']}:{OUTSIDE}/" if self.config["host"] else ""
 
+    @property
+    def open(self):
+        """Vrai seulement quand le téléphone peut entrer. Pendant l'activation, la porte existe déjà sur ce PC, mais Tailscale n'y conduit pas encore."""
+        return bool(self.server and self.config["on"] and self.config["host"])
+
     def status(self):
         code = self.code if self.code and self.code["until"] > self.clock() else None
-        return {"on": self.config["on"], "running": bool(self.server), "url": self.url, "error": self.error, "installed": bool(tailscale()), "code": {"text": code["text"], "until": code["until"]} if code else None,
+        return {"on": self.config["on"], "running": self.open, "url": self.url, "error": self.error, "link": self.link, "installed": bool(tailscale()), "code": {"text": code["text"], "until": code["until"]} if code else None,
                 "devices": [{k: d[k] for k in ("id", "name", "created", "seen")} for d in self.config["devices"]]}
 
     def enable(self):
@@ -89,6 +130,14 @@ class Phone:
                 info = json.loads(self.run(["status", "--json"]))
             except ValueError as exc:
                 raise ValueError(str(exc) if "Tailscale" in str(exc) else "Réponse inattendue de Tailscale.") from exc
+            if info.get("BackendState") in ("NeedsLogin", "NoState", "Stopped"):
+                try:
+                    if info.get("AuthURL"):
+                        raise Permission(info["AuthURL"])
+                    self.run(["up"])                # sans option : rallume Tailscale ou demande la connexion, sans changer un réglage
+                    info = json.loads(self.run(["status", "--json"]))
+                except Permission as exc:
+                    return self._pause(Permission(exc.link, "Connecte-toi à Tailscale sur la page qui vient de s'ouvrir, avec le même compte que sur ton téléphone. Atlas continue ensuite tout seul."))
             host = str((info.get("Self") or {}).get("DNSName", "")).rstrip(".").lower()
             if info.get("BackendState") != "Running" or not host.endswith(".ts.net"):
                 raise ValueError("Ouvre Tailscale sur ce PC et connecte-toi, puis recommence.")
@@ -99,16 +148,41 @@ class Phone:
             self._listen(host)
             try:
                 self.run(["serve", "--bg", f"--https={OUTSIDE}", f"http://127.0.0.1:{self.port}"])
-            except ValueError:
+            except ValueError as exc:
                 self._unlisten()
+                if isinstance(exc, Permission):
+                    return self._pause(exc)
+                self.config["on"] = False
+                self.save()
                 raise
             self.config.update(on=True, host=host)
-            self.error = ""
+            self.error = self.link = ""
             self.save()
+        return self.status()
+
+    def _pause(self, exc):
+        """La personne a un geste à faire sur une page de Tailscale."""
+        self.config["on"] = False
+        self.save()
+        self.error, self.link, self.signed = str(exc), exc.link, "/f/" in exc.link        # /f/ : autoriser une fonction, /a/ : se connecter
+        return self.status()
+
+    def follow(self):
+        """L'écran demande si le geste est fait. Tant qu'il ne l'est pas, Atlas lit seulement l'état de Tailscale sur ce PC."""
+        with self.lock:
+            if self.link:
+                try:
+                    info = json.loads(self.run(["status", "--json"]))
+                except ValueError:
+                    return self.status()
+                signed = info.get("BackendState") == "Running"
+                if signed and (not self.signed or info.get("CertDomains") or "https" in ((info.get("Self") or {}).get("CapMap") or {})):
+                    return self.enable()
         return self.status()
 
     def disable(self):
         with self.lock:
+            self.link = ""
             self.config["on"], self.code = False, None
             self.save()
             self._unlisten()
@@ -145,7 +219,7 @@ class Phone:
 
     # ------------------------------------------------------------------ téléphones
     def new_code(self):
-        if not self.server:
+        if not self.open:
             raise ValueError("Active d'abord l'accès depuis le téléphone.")
         self.code = {"text": f"{secrets.randbelow(10 ** 8):08d}", "until": self.clock() + CODE_LIFE, "tries": 0}
         from .qr import matrix
@@ -171,14 +245,17 @@ class Phone:
             self.save()
             return token
 
-    def device(self, token):
+    def device(self, token, ip=""):
         h = hashlib.sha256(str(token).encode()).hexdigest()
         d = next((d for d in self.config["devices"] if secrets.compare_digest(d["hash"], h)), None)
         if not d or d["created"] + LIFE < self.clock():
             return None
-        if self.clock() - d["seen"] > 60:
+        self.last[d["id"]] = self.clock()
+        if self.clock() - d["seen"] > 60 or ip and d.get("ip") != ip:
             with self.lock:
                 d["seen"] = self.clock()
+                if ip:
+                    d["ip"] = ip                # adresse Tailscale : reconnaît ce téléphone dans la liste de Tailscale
                 self.save()
         return d
 
@@ -203,7 +280,7 @@ def make_handler(phone, host):
             self.send_response(code)
             for k, v in (("Content-Type", kind + ("" if kind.startswith("image/w") else "; charset=utf-8")), ("Content-Length", str(len(body))), ("Cache-Control", "no-store"), ("X-Content-Type-Options", "nosniff"),
                          ("X-Frame-Options", "DENY"), ("Referrer-Policy", "no-referrer"),
-                         ("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")):
+                         ("Content-Security-Policy", "default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")):
                 self.send_header(k, v)
             if cookie:
                 self.send_header("Set-Cookie", cookie)
@@ -216,10 +293,18 @@ def make_handler(phone, host):
                 return False
             return True
 
+        def origin(self):
+            """Adresse Tailscale du téléphone. Elle sert à l'affichage, jamais à donner un accès."""
+            try:
+                return str(ipaddress.ip_address(self.headers.get("X-Forwarded-For", "").split(",")[0].strip()))
+            except ValueError:
+                return ""
+
         def known(self):
             m = re.search(r"(?:^|;\s*)atlas=([\w-]{20,80})(?:;|$)", self.headers.get("Cookie", ""))
-            if m and phone.device(m[1]):
-                return True
+            found = m and phone.device(m[1], self.origin())
+            if found:
+                return found
             self.out(401, {"error": "Relie d'abord ce téléphone."})
             return False
 
@@ -242,7 +327,7 @@ def make_handler(phone, host):
                 return
             try:
                 n = int(self.headers.get("Content-Length", "0"))
-                data = json.loads(self.rfile.read(n)) if 0 < n <= MAX_BODY else None
+                data = json.loads(self.rfile.read(n)) if 0 < n <= (MAX_WORK if self.path == "/calcul" else MAX_BODY) else None
             except ValueError:
                 data = None
             if not isinstance(data, dict):
@@ -253,8 +338,14 @@ def make_handler(phone, host):
                     time.sleep(1)
                     return self.out(403, {"error": "Code faux ou expiré. Demande un nouveau code sur le PC."})
                 return self.out(200, {"ok": True}, cookie=f"atlas={token}; Path=/; Max-Age={LIFE}; HttpOnly; Secure; SameSite=Strict")
-            if not self.known():
+            me = self.known()
+            if not me:
                 return
+            if self.path == "/calcul" and phone.compute:       # v0.48.0 : la page prête la puissance du téléphone
+                try:
+                    return self.out(200, phone.compute(me, data))
+                except ValueError as exc:
+                    return self.out(400, {"error": str(exc)})
             if self.path not in WRITE:
                 return self.out(404, {"error": "Action non permise depuis un téléphone."})
             clean = {k: data[k] for k in WRITE[self.path] if k in data}

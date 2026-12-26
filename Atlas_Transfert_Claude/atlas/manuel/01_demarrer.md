@@ -20,7 +20,7 @@ mots: menu rangement ranger retrouver outil gauche plus d'outils
 voir: mode-expert premiers-pas apparence
 Le menu de gauche a sept entrées : Assistant, Mes IA, Catalogue IA, Apprentissage, Appareils connectés, Laboratoire IA et Paramètres. Appuie sur l'une d'elles pour voir ses outils.
 Pourquoi: Tout est toujours là, rangé selon ce que tu veux faire.
-Comment: « Assistant » : discuter, confier un travail, tâches programmées, Studio, Atelier PCB, Savoir technique, Explorateur, Skills, Connecteurs, Accès d'Atlas, Belles voix et Direction. | « Mes IA » : tes IA installées, « Qui fait quoi » et les IA en ligne. « Catalogue IA » : en installer une autre. | « Apprentissage » : mémoires, veille web, « Apprendre un site », Professeur, Examen, Réflexes et Atlas-MoE. | « Appareils connectés » : ton téléphone, disques, NAS, autres PC et Rig GPU. | « Laboratoire IA » : Labo sécurité, Laboratoire neuronal et intelligence évolutive. | « Paramètres » : Premiers pas, Manuel, protection du PC, apparence, réparation, activité et réglages du moteur.
+Comment: « Assistant » : discuter, confier un travail, tâches programmées, Studio, Atelier PCB, Savoir technique, Explorateur, Skills, Connecteurs, Accès d'Atlas, Belles voix et Direction. | « Mes IA » : tes IA installées, « Qui fait quoi » et les IA en ligne. « Catalogue IA » : en installer une autre. | « Apprentissage » : mémoires, veille web, « Apprendre un site », Professeur, Examen, Réflexes et Atlas-MoE. | « Appareils connectés » : Mini-datacenter, ton téléphone, disques, NAS, autres PC et Rig GPU. | « Laboratoire IA » : Labo sécurité, Laboratoire neuronal et intelligence évolutive. | « Paramètres » : Premiers pas, Manuel, protection du PC, apparence, réparation, activité et réglages du moteur.
 Exemple: Tu cherches le Rig GPU ? « Appareils connectés », puis « Plus d'outils ».
 Conseil: Un point jaune à côté d'une entrée fermée signale que quelque chose t'attend à l'intérieur.
 
@@ -204,12 +204,25 @@ Conseil: Ne montre ce fichier à personne. Les clés des IA en ligne s'y rangent
 montre: #load-grid
 questions: à quoi servent les jauges ; mon pc est-il trop chargé ; charge du processeur ; que veut dire vram
 mots: jauge charge performance mémoire température utilisation
-voir: activite carte-graphique atlas-lent limites-guardian
+voir: noyau activite carte-graphique atlas-lent limites-guardian
 En bas du menu, quatre jauges montrent en direct le travail de ton PC : processeur, carte graphique, mémoire vive et mémoire de la carte.
 Pourquoi: Elles disent ce qui ralentit Atlas. Une jauge devient orange à partir de 90 %.
 Comment: Regarde-les pendant une réponse. | Passe la souris dessus pour voir le nom et le détail de chaque carte.
 Exemple: VRAM à 98 % : le modèle remplit ta carte. Prends un modèle plus petit ou réduis le contexte.
 Conseil: « — » veut dire que la valeur n'est pas mesurable sur ce PC. Ce n'est pas une panne.
+
+## noyau | Le noyau : tes appareils et ce qu'ils font
+ouvre: core-open
+fenetre: core-dialog
+montre: #core-picture
+questions: quels appareils sont connectés ; mon téléphone est-il connecté ; mon téléphone partage-t-il le calcul ; quel agent travaille ; à quoi sert le dessin au-dessus des jauges
+mots: noyau neurone appareil connecté charge agent télécommande calcul téléphone
+voir: charge-pc telephone-atlas parc-ajouter parc-telephone
+Au-dessus des jauges, un dessin montre ton PC au centre et tes appareils autour, avec l'agent et le skill qui travaillent.
+Pourquoi: Tu vois d'un coup d'œil si un appareil est connecté, s'il sert de télécommande ou s'il calcule vraiment.
+Comment: Clique sur le dessin pour lire le détail de chaque appareil. | Vert plein, avec un trait animé : il calcule. | Vert vide : il est prêt à calculer. | Bleu : télécommande, ou PC qui répond comme expert. | Pointillés : pas connecté, ou visible dans Tailscale mais pas encore relié à Atlas. | L'anneau montre la charge mesurée.
+Exemple: « 2 connectés · 1 calcule » et « Agent Rédacteur · Skill Écrire clairement ».
+Conseil: Un téléphone en bleu ne calcule pas : ouvre l'onglet « Calcul » de sa page. Sa charge n'est pas affichée, car une page web ne peut pas la mesurer. Il passe en « Pas connecté » quand sa page est fermée ou son écran éteint.
 
 ## activite | Voir ce que fait Atlas en direct
 ouvre: activity-open

@@ -50,7 +50,7 @@ from .lessons import Lessons
 
 STATIC = Path(__file__).parent / "static"
 DATA = Path(os.getenv("LOCALAPPDATA", Path.home() / ".local/share")) / "Atlas IA Local"
-SCREEN = ("/app.js","/code.js","/agent.js","/telecharger.js","/atelier.js","/savoir.js","/style.css","/atelier.css")   # fichiers de l'interface
+SCREEN = ("/app.js","/code.js","/agent.js","/telecharger.js","/atelier.js","/savoir.js","/parc.js","/noyau.js","/style.css","/atelier.css","/parc.css","/noyau.css")   # fichiers de l'interface
 MAX_BODY = 36 * 1024 * 1024   # fichiers joints de 25 Mo encodés en base64
 
 
@@ -89,6 +89,7 @@ class State:
         from .speech import Speech
         self.speech = Speech(path,self.load.read)   # v0.22.0 : Kokoro ou Qwen3-TTS
         self.progress = ""
+        self.using = None                      # v0.49.0 : agent, skills et IA de la dernière réponse
         self.last_error = ""
         self.path = path
         self.cluster=Cluster(path)
@@ -171,6 +172,11 @@ class State:
         self.downloads=Downloads(path,self.files,self.projects)   # v0.44.0 : normal ou compressé, dossier choisi
         self.plus=Plus(self)   # v0.36.0 : agent, tâches, réflexes, Google, navigateur, téléphone, PC
         self.agent=self.plus.agent
+        from .parc import Parc
+        self.parc=Parc(self)   # v0.48.0 : mini-datacenter
+        self.plus.phone.compute=self.parc.page
+        from .noyau import Core
+        self.core=Core(self)   # v0.49.0 : ce PC, ses appareils et ce qu'ils font
 
     def uncensored_view(self,names=None):
         """Modèle sans refus du chat (v0.22.0) : taille adaptée à ce PC, recalculée à chaque lecture car le matériel peut changer."""
@@ -255,6 +261,7 @@ class State:
     def close(self):
         for cid in list(self.memory.brief):self.memory.delete_chat(cid)
         if self.watcher:self.watcher.stop.set()
+        self.parc.close()
         self.plus.close()
         self.activity.close()
         try:self.connectors.close()
@@ -421,6 +428,8 @@ class Handler(BaseHTTPRequestHandler):
                 from . import interface
                 status.update(protection=self.state.protection.alert,default_model=interface.load(self.state.path)["default_model"])
                 self.json(status)
+            elif path == "/api/noyau":
+                self.json(self.state.core.view())   # appareils connectés, charge, agent et skill en cours
             elif path == "/api/load":
                 self.json(self.state.load.read())   # charge CPU, GPU, RAM et VRAM en direct
             elif path == "/api/activity":
@@ -615,6 +624,8 @@ class Handler(BaseHTTPRequestHandler):
             elif path.startswith("/api/plus/"):
                 r=self.state.plus.get(path[len("/api/plus/"):],{k:v[0] for k,v in query.items()})
                 self.json({"error":"Adresse inconnue."} if r is None else r,404 if r is None else 200)
+            elif path == "/api/parc" or path.startswith("/api/parc/"):
+                self.json(self.state.parc.get(path[len("/api/parc"):].strip("/"),{k:v[0] for k,v in query.items()}))
             elif path == "/api/notes":
                 self.json(self.state.memory.list_notes())
             elif path == "/api/note":
@@ -644,6 +655,8 @@ class Handler(BaseHTTPRequestHandler):
             elif path.startswith("/api/plus/"):
                 r=self.state.plus.post(path[len("/api/plus/"):],data)
                 self.json({"error":"Adresse inconnue."} if r is None else r,404 if r is None else 200)
+            elif path.startswith("/api/parc/"):
+                self.json(self.state.parc.post(path[len("/api/parc/"):],data))
             elif path == "/api/activity/config":
                 self.state.activity.configure(data); self.json(self.state.activity.view())
             elif path == "/api/activity/window":
@@ -1251,6 +1264,7 @@ class Handler(BaseHTTPRequestHandler):
                         agent,chosen=self.state.skill_select.select(user,str(data.get("agent","auto")),num_ctx=num_ctx or 8192)
                         skills_context=context_block(agent,chosen,num_ctx or 8192)
                         skills_used=([agent] if agent else [])+chosen if skills_context else []
+                    self.state.using={"agent":next((s["name"] for s in skills_used if s["kind"]=="agent"),""),"skills":[s["name"] for s in skills_used if s["kind"]=="skill"],"model":model,"end":0}
                     if project_block:skills_context=project_block+("\n\n"+skills_context if skills_context else "")
                     # v0.9.2 : mémoire personnelle (souvenirs) et style de réponse, avant le projet et les skills.
                     remembered=None
@@ -1292,6 +1306,7 @@ class Handler(BaseHTTPRequestHandler):
                         tools=tools,call_tool=lambda info,args:self.state.plus.call(info,args,sees),
                         approve=self.state.ask_approval,level=level if is_uncensored(model) else "normal",knowledge=knowledge)
                     if routing:meta["routing"]={k:routing[k] for k in ("domain","label","why","learned") if k in routing}
+                    if meta.get("metrics",{}).get("tokens_per_sec"):self.state.parc.last_speed={k:meta["metrics"].get(k) for k in ("model","tokens_per_sec","timestamp")}
                     if team and not meta.get("metrics",{}).get("cancelled"):
                         facts="\n\n".join([str(f.get("text",""))[:2500] for f in files]+[s["excerpt"][:1200] for s in meta["sources"]])
                         answer=team.finish(user,answer,model,domain,facts)
@@ -1338,6 +1353,7 @@ class Handler(BaseHTTPRequestHandler):
                     self.json({"answer":answer,"metadata":meta})
                 finally:
                     self.state.progress = ""
+                    if self.state.using:self.state.using["end"]=time.time()
                     ev=getattr(self.state.engine,"cancel_event",None)
                     if ev is not None:ev.clear()   # ne pas arrêter les tâches de fond qui suivent
                     self.state.chat_lock.release()
@@ -1384,6 +1400,7 @@ def main():
     print(f"\nAtlas IA Local — interface : {url}\nDonnées : {state.path}\n"
           "Ne ferme pas cette fenêtre pendant l'utilisation. Ctrl+C pour arrêter.\n",flush=True)
     state.plus.start(("127.0.0.1",server.server_port))
+    state.parc.start()
     # Sans console (Atlas-IA.exe), l'activité défile dans une fenêtre noire à part ; avec DEMARRER.bat /console, ici même.
     from . import __version__
     from .activity import Watcher

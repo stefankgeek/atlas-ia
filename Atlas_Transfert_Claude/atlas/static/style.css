@@ -908,6 +908,7 @@ details.expert>summary:hover{color:var(--ink)}
 #agent-dialog details.expert{padding:4px 16px}#agent-dialog details.expert[open]{padding-bottom:16px}
 .phone-pair{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:12px}
 .phone-qr{width:min(260px,80%);border-radius:10px}
+.phone-pair .steps{text-align:left;max-width:460px}.phone-pair p{margin:0}.phone-url{font-size:15px;overflow-wrap:anywhere;user-select:all}
 .phone-digits{font-size:26px;letter-spacing:3px;font-variant-numeric:tabular-nums}
 .share-view{width:100%;height:min(420px,50vh);border:1px solid var(--line);border-radius:9px;background:#fff}
 .toasts{position:fixed;inset:auto 18px 18px auto;margin:0;padding:0;border:0;background:none;overflow:visible}

@@ -11,6 +11,7 @@
 import base64
 import binascii
 import hashlib
+import http.client
 import json
 import os
 import platform
@@ -153,6 +154,7 @@ class LlamaCpp:
         self.path, self.engine = Path(path), engine
         self.lock = threading.RLock()
         self.proc, self.name, self.ctx, self.key, self.port, self.options = None, "", 0, "", 0, None
+        self.shared = None              # v0.48.0 : IA répartie entre plusieurs appareils (atlas/parc)
         if engine is not None:
             engine.llama = self
 
@@ -173,7 +175,7 @@ class LlamaCpp:
                 out[n] = {**m, "files": [{**f, "path": f["fast"]} for f in m["files"]]}
             elif all(Path(f["path"]).is_file() for f in m["files"]):
                 out[n] = m
-        return out
+        return {**out, **(self.shared.models() if self.shared else {})}
 
     def set_fast(self, name, paths):
         c = self.config()["models"]
@@ -193,17 +195,17 @@ class LlamaCpp:
                 self._tidy(p.parent, self.path)
         self._save(models=c)
 
-    def items(self):
-        """Mêmes champs que la liste d'Ollama. ``size`` est la place en mémoire, ``disk`` celle sur le disque."""
+    def items(self, shared=True):
+        """Mêmes champs que la liste d'Ollama. ``size`` est la place en mémoire, ``disk`` celle sur le disque. ``shared`` : avec l'IA répartie du mini-datacenter."""
         return [{"name": n, "size": sum(f["size"] for f in m["files"] if not f.get("table")), "disk": sum(f["size"] for f in m["files"]),
-                 "digest": m["digest"], "atlas_llama": True} for n, m in self.models().items()]
+                 "digest": m["digest"], "atlas_llama": True, **({"reparti": True} if n.startswith(PREFIX + "reparti/") else {})} for n, m in self.models().items() if shared or not n.startswith(PREFIX + "reparti/")]
 
     def missing(self):
         here = self.models()
         return [n for n in self.config()["models"] if n not in here]
 
     def capabilities(self, name):
-        return list(self.config()["models"].get(name, {}).get("caps") or [])
+        return list((self.models() if self.shared else self.config()["models"]).get(name, {}).get("caps") or [])
 
     def paths(self, name):
         return [f["path"] for f in self.config()["models"].get(name, {}).get("files") or []]
@@ -280,7 +282,10 @@ class LlamaCpp:
         if model.get("mmproj"):
             args += ["--mmproj", model["mmproj"]]
         env = gpu.apply(os.environ, cfg)
-        if cfg.get("device") == "cpu":
+        args += model.get("args") or []
+        if model.get("args"):
+            env["GGML_RPC_NO_RDMA"] = "1"
+        if cfg.get("device") == "cpu" and "--device" not in args:
             args += ["--device", "none"]
             env.pop("GGML_VK_VISIBLE_DEVICES", None)
         if cfg.get("memory_saver"):
@@ -299,7 +304,7 @@ class LlamaCpp:
             if not model:
                 raise OllamaError("Les fichiers de cette IA sont introuvables. Si elle est sur un disque externe ou un NAS, rebranche-le.")
             ctx = max(ctx, MIN_CTX)
-            options = self._settings()
+            options = (*self._settings(), model.get("args"))
             if self.alive() and self.name == name and self.ctx >= ctx and self.options == options:
                 return
             self.stop()
@@ -338,7 +343,23 @@ class LlamaCpp:
 
     # ------------------------------------------------------------------ réponses
     def stream(self, payload, timeout=900):
-        """Réponse à la question, morceau par morceau, comme ``/api/chat`` d'Ollama."""
+        """Réponse à la question, morceau par morceau, comme ``/api/chat`` d'Ollama. Une IA répartie qui perd un appareil reprend là où elle en était."""
+        from .ollama import OllamaError
+        said = ""
+        for left in (2, 1, 0):
+            try:
+                for piece in self._stream(payload, timeout):
+                    said += piece["message"].get("content") or ""
+                    yield piece
+                return
+            except OllamaError:
+                if not left or not self.shared or not self.shared.recover(payload["model"]):
+                    raise
+                if said:
+                    before = [m for m in payload["messages"] if not m.get("_debut")]
+                    payload = {**payload, "think": False, "messages": [*before, {"role": "assistant", "content": said, "_debut": True}]}
+
+    def _stream(self, payload, timeout=900):
         from .ollama import OllamaError
         begin = time.monotonic()
         try:
@@ -346,7 +367,7 @@ class LlamaCpp:
         except Cancelled:
             yield {"message": {}, "done": True, "done_reason": "cancel"}
             return
-        loading, reason, calls, timing = time.monotonic() - begin, "stop", {}, {}
+        loading, reason, calls, timing, ended = time.monotonic() - begin, "stop", {}, {}, False
         try:
             with self._open("/v1/chat/completions", body_for(payload), timeout) as r:
                 for line in r:
@@ -358,16 +379,19 @@ class LlamaCpp:
                     timing = data.get("timings") or timing
                     for choice in data.get("choices") or []:
                         reason, delta = choice.get("finish_reason") or reason, choice.get("delta") or {}
+                        ended = ended or bool(choice.get("finish_reason"))
                         for c in delta.get("tool_calls") or []:
                             part = calls.setdefault(c.get("index", 0), {"name": "", "arguments": ""})
                             part["name"] += (c.get("function") or {}).get("name") or ""
                             part["arguments"] += (c.get("function") or {}).get("arguments") or ""
                         if delta.get("content") or delta.get("reasoning_content"):
                             yield {"message": {"content": delta.get("content") or "", "thinking": delta.get("reasoning_content") or ""}}
+            if self.shared and not ended and payload["model"].startswith(PREFIX + "reparti/"):
+                raise ConnectionError("moteur arrêté")           # un appareil a disparu : llama-server s'est arrêté au milieu de la réponse
         except urllib.error.HTTPError as exc:
             detail = exc.read(2000).decode("utf-8", "replace")
             raise OllamaError(f"Le second moteur a refusé la question ({exc.code}). {detail}") from exc
-        except OSError as exc:
+        except (OSError, http.client.HTTPException) as exc:
             raise OllamaError("Le second moteur ne répond plus. " + self._tail()) from exc
         ns = lambda key: int(float(timing.get(key) or 0) * 1e6)
         yield {"message": {"tool_calls": tool_calls(calls)} if calls else {}, "done": True, "done_reason": "length" if reason == "length" else "stop",

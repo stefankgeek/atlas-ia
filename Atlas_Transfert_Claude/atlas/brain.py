@@ -95,7 +95,7 @@ class AtlasBrain(Engine):
         except (OllamaError,OSError,ValueError):return []
     def installed_all(self):
         """IA installées, tous moteurs confondus."""
-        return self.installed_ollama()+(self.llama.items() if self.llama else [])
+        return self.installed_ollama()+(self.llama.items(False) if self.llama else [])
     def model_items(self):
         error=None
         try:rows=super().model_items()

@@ -24,7 +24,7 @@
   </section>
   <div id="app" hidden>
     <header>
-      <h1 id="title">Atlas</h1>
+      <div><h1 id="title">Atlas</h1><small id="link-state" role="status"></small></div>
       <button id="stop-all" class="danger" title="Coupe tout ce qu'Atlas est en train de faire">Tout arrêter</button>
     </header>
     <main>
@@ -35,9 +35,17 @@
       </section>
       <section id="tab-work" hidden><div id="work"></div></section>
       <section id="tab-tasks" hidden><div id="tasks"></div></section>
+      <section id="tab-power" hidden><div id="power"><div class="card">
+        <h2>Prêter la puissance de ce téléphone</h2>
+        <p>Ce téléphone entraîne de petits réseaux de neurones pour ton Atlas. Il ne reçoit que des exemples d'exercices, jamais tes conversations.</p>
+        <label class="check"><input id="power-charge" type="checkbox" checked> Seulement pendant la charge</label>
+        <p id="power-state" role="status">Arrêté.</p><progress id="power-progress" max="1" value="0" hidden></progress>
+        <div class="bar"><button id="power-on" type="button">Commencer</button></div>
+        <small id="power-note">Garde cette page ouverte : le téléphone met en pause une page cachée. Pour travailler écran éteint, installe l'appareil avec Termux depuis ton PC (« Mini-datacenter », Android seulement).</small>
+      </div></div></section>
     </main>
     <p id="error" class="error" role="alert"></p>
-    <nav><button data-tab="chat" aria-current="page">Discuter</button><button data-tab="work">Travaux<span id="waiting" hidden></span></button><button data-tab="tasks">Tâches</button></nav>
+    <nav><button data-tab="chat" aria-current="page">Discuter</button><button data-tab="work">Travaux<span id="waiting" hidden></span></button><button data-tab="tasks">Tâches</button><button data-tab="power">Calcul</button></nav>
   </div>
 </body>
 </html>

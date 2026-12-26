@@ -93,21 +93,45 @@ async function loadTasks(){
     if(h?.summary){const s=el("p");write(s,h.summary);c.append(s)}bar.append(button("Lancer maintenant",async()=>{await api("/api/plus/taches/run",{id:t.id});show(t.remind?"tasks":"work")}));c.append(bar);return c;
   }):[el("p","empty","Aucune tâche programmée. Tu les crées depuis le PC.")]);
 }
+/** En haut de la page : relié ou non, et si ce téléphone calcule. */
+function linked(ok){const t=$("link-state"),text=!ok?"Ton PC ne répond pas":power.busy?"Relié · calcule pour ton PC":power.worker?"Relié · prêt à calculer":"Relié · télécommande";if(t.textContent!==text)t.textContent=text;t.classList.toggle("off",!ok);t.classList.toggle("on",ok&&!!power.worker)}
 async function tick(){
   if(document.hidden||$("app").hidden)return;
   try{
-    const n=(await api("/api/plus/avis?n=0")).waiting;$("waiting").textContent=n;$("waiting").hidden=!n;
+    const n=(await api("/api/plus/avis?n=0")).waiting;$("waiting").textContent=n;$("waiting").hidden=!n;linked(true);
     if(st.tab==="work")await loadWork();if(st.tab==="tasks")await loadTasks();if($("error").dataset.net){say("");delete $("error").dataset.net}
-  }catch(e){if(!$("app").hidden){say(e);$("error").dataset.net="1"}}
+  }catch(e){if(!$("app").hidden){linked(false);say(e);$("error").dataset.net="1"}}
 }
 function show(tab){
-  st.tab=tab;for(const t of["chat","work","tasks"])$("tab-"+t).hidden=t!==tab;
+  st.tab=tab;for(const t of["chat","work","tasks","power"])$("tab-"+t).hidden=t!==tab;
   document.querySelectorAll("nav button").forEach(b=>b.dataset.tab===tab?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));tick();
 }
 async function start(){
   try{await loadChats();$("pair").hidden=true;$("app").hidden=false;await openChat(st.chat);tick()}
   catch(e){if($("pair").hidden){$("app").hidden=false;say(e)}}
 }
+// Prêter la puissance de ce téléphone au mini-datacenter
+const power={worker:null,lock:null,battery:null,busy:false};
+function battery(){const b=power.battery;return b?{present:true,percent:Math.round(b.level*100),plugged:b.charging}:{}}
+function graphics(){try{const gl=document.createElement("canvas").getContext("webgl"),x=gl.getExtension("WEBGL_debug_renderer_info");return String(gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER))}catch{return""}}
+async function awake(){try{if(power.worker&&!document.hidden)power.lock=await navigator.wakeLock?.request("screen")}catch{}}
+function powerState(text,progress){$("power-state").textContent=text;$("power-progress").hidden=progress===undefined;if(progress!==undefined)$("power-progress").value=progress}
+function powerOff(text){power.worker?.postMessage({on:false});const w=power.worker;power.worker=null;power.busy=false;linked(true);setTimeout(()=>w?.terminate(),6000);power.lock?.release().catch(()=>{});power.lock=null;$("power-on").textContent="Commencer";powerState(text||"Arrêté.")}
+function holdBack(){const b=power.battery;return $("power-charge").checked&&b&&!b.charging}
+$("power-on").onclick=async()=>{
+  if(power.worker)return powerOff();
+  say("");
+  try{
+    const d=await api("/calcul",{action:"etat"});if(!d.on)return powerState("Le mini-datacenter est arrêté. Démarre-le sur ton PC, dans « Mini-datacenter ».");
+    if(!power.battery&&navigator.getBattery){power.battery=await navigator.getBattery();for(const e of["chargingchange","levelchange"])power.battery.addEventListener(e,()=>{power.worker?.postMessage({power:battery()});if(power.worker&&holdBack())powerOff("Téléphone débranché : calcul arrêté.")})}
+    if(holdBack())return powerState("Branche ce téléphone, ou décoche « Seulement pendant la charge ».");
+    const w=power.worker=new Worker("/telephone-calcul.js");$("power-on").textContent="Arrêter";powerState("Connexion…");
+    w.onmessage=e=>{const m=e.data;if(power.worker!==w)return;power.busy=m.state==="travaille";linked(m.state!=="coupé");if(m.state==="travaille")powerState("Un réseau s'entraîne sur ce téléphone.",m.progress);else powerState(m.state==="prêt"?"Prêt. "+(m.done?m.done+(m.done>1?" calculs faits.":" calcul fait."):"En attente d'un calcul."):m.state==="attend"?"En pause : "+m.why+".":m.why||m.state)};
+    w.onerror=()=>powerOff("Le calcul s'est arrêté sur ce téléphone.");
+    w.postMessage({on:true,power:battery(),info:{cores:navigator.hardwareConcurrency||1,ram:navigator.deviceMemory||0,gpu:graphics(),tablet:Math.min(screen.width,screen.height)>=600,cpu:navigator.userAgentData?.platform||navigator.platform||""}});awake();
+  }catch(e){powerState(e.message)}
+};
+document.addEventListener("visibilitychange",awake);
 $("pair-form").onsubmit=async e=>{
   e.preventDefault();$("pair-error").textContent="";
   try{await api("/relier",{code:$("code").value,name:$("device").value});$("code").value="";await start()}catch(x){$("pair-error").textContent=x.message}
