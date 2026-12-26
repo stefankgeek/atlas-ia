@@ -777,8 +777,10 @@ textarea.lab-input{font-family:ui-monospace,Consolas,monospace;font-size:13px}
 .options-toggle small{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:11px;color:var(--sub)}
 .options-toggle small:empty{display:none}
 #options-label{overflow:hidden;text-overflow:ellipsis}
-@media(max-width:480px){.options-toggle{padding:9px}.options-toggle small{display:none}}
-@media(max-width:360px){.options-toggle .ico{display:none}}
+/* Selon la largeur de la zone elle-même : elle est étroite aussi à côté du panneau de droite. */
+.composer{container:message/inline-size}
+@container message (max-width:460px){.composer-controls{gap:6px}.options-toggle{padding:9px}.options-toggle small{display:none}.composer-controls .send{padding:9px;gap:6px;font-size:12px}}
+@container message (max-width:350px){.options-toggle{padding:9px 6px}.options-toggle .ico{display:none}}
 .composer-controls>:not(.options-toggle){flex-shrink:0}
 .stop-all{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-bottom:12px;padding:8px;border:1px solid #7d5552;border-radius:8px;color:#f3c9c4;font-size:13px;font-weight:600}
 .stop-all:hover{background:#4a2f33;color:#fff}
