@@ -1307,6 +1307,8 @@ def main():
     parser.add_argument("--no-ollama", action="store_true",help="Utiliser uniquement un moteur GGUF local, par exemple sur Android.")
     args = parser.parse_args()
     from . import instance
+    from .setup_auto import printable
+    printable()
     lock = instance.acquire(args.data_dir)
     if lock is None:
         url = instance.running(args.data_dir).get("url", "")

@@ -1263,7 +1263,15 @@ class Setup:
                 self.job["ok"] = all(v != "échec" for v in results.values())
 
 
+def printable():
+    """Sortie redirigée vers un fichier avec Python 3.12 : un signe inconnu de Windows (barre de winget…) devient « ? » au lieu d'arrêter Atlas."""
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")
+
+
 def main(argv=None):
+    printable()
     p = argparse.ArgumentParser(description="Préparation automatique d'Atlas")
     sub = p.add_subparsers(dest="cmd", required=True)
     i = sub.add_parser("installer", help="étapes de l'installeur")
