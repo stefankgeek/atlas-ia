@@ -269,7 +269,7 @@ class Chooser(Window):
         tk, ttk = self.tk, self.ttk
         self.page("2 sur 3 · Modèles et logiciels", "Coché : désinstallé. Ce qu'Atlas a installé est coché. Ce qui était déjà là, ou dont l'origine est inconnue, reste sauf si tu le coches.")
         self.checks = {}
-        for title, kinds in (("Logiciels", ("logiciel",)), ("Modèles d'IA, voix et images Docker", ("modele", "voix", "base", "dictee", "image"))):
+        for title, kinds in (("Logiciels", ("logiciel",)), ("Modèles d'IA, fichiers d'origine, voix et images Docker", ("modele", "origine", "voix", "base", "dictee", "image"))):
             rows = [r for r in self.rows if r["kind"] in kinds]
             if not rows:
                 continue

@@ -39,9 +39,10 @@ de 1 à 20 Go pour la plupart des modèles. Une carte graphique accélère beauc
 
 1. Télécharge `Atlas-IA-Setup-<version>.exe` depuis la [dernière version](https://github.com/stefankgeek/atlas-ia/releases/latest).
    Aucun compte GitHub n'est nécessaire.
-2. Lance-le. Aucun droit administrateur n'est demandé.
-3. Garde les cases cochées. L'installeur prépare Python (il l'installe s'il manque, avec winget ou depuis python.org), puis Ollama et un modèle
-   adapté à ton PC. La taille du modèle est annoncée avant son téléchargement.
+2. Lance-le. Atlas lui-même ne demande aucun droit administrateur ; KiCad, Tailscale, WSL 2 et Docker, oui.
+3. Garde les cases cochées pour tout avoir dès la première fois : Python 3.12, Ollama et une IA adaptée à ton PC, le moteur d'entraînement, la dictée, 7-Zip,
+   KiCad, Tailscale, WSL 2 et Docker. Prévois plus de 15 Go à télécharger et environ 30 Go sur le disque. Décoche ce qui ne te sert pas.
+   Réponds Oui aux fenêtres d'autorisation de Windows, et redémarre si l'installeur le propose : Atlas se rouvre et termine seul.
 4. Ouvre **Atlas IA** depuis le Bureau ou le menu Démarrer.
 
 L'installeur n'est pas signé, donc Windows peut afficher « Windows a protégé votre ordinateur ». Clique sur
@@ -51,10 +52,10 @@ L'installeur n'est pas signé, donc Windows peut afficher « Windows a protégé
 
 ## Les logiciels installés avec Atlas
 
-Atlas s'appuie sur des logiciels gratuits. **Tout installer** (dans « Vérifier & réparer » ou « Premiers pas ») les télécharge à la suite,
-après un seul accord : winget s'il est présent, sinon l'installateur officiel, dont la signature est vérifiée avant le lancement.
-Si Windows doit redémarrer, Atlas se rouvre tout seul ensuite et termine. Restent à toi : la fenêtre d'autorisation de Windows
-pour WSL 2 et Docker, le contrat de Docker à son premier lancement, et la virtualisation du BIOS si elle est coupée.
+Atlas s'appuie sur des logiciels gratuits. L'installeur les met tous dès la première fois, sauf ceux que tu décoches. **Tout installer** (dans
+« Vérifier & réparer » ou « Premiers pas ») ajoute ce qui manque, après un seul accord : winget s'il est présent, sinon l'installateur officiel, dont la signature est vérifiée avant le lancement.
+Si Windows doit redémarrer, Atlas se rouvre tout seul ensuite et termine. Restent à toi : les fenêtres d'autorisation de Windows
+pour KiCad, Tailscale, WSL 2 et Docker, le contrat de Docker à son premier lancement, la connexion à ton compte Tailscale, et la virtualisation du BIOS si elle est coupée.
 
 | Logiciel | À quoi il sert | Taille | Sans lui |
 |---|---|---|---|
@@ -66,7 +67,11 @@ pour WSL 2 et Docker, le contrat de Docker à son premier lancement, et la virtu
 | [WSL 2](docs/MANUEL.md#wsl) | Petit Linux de Windows, utilisé par Docker | environ 500 Mo | Docker ne démarre pas |
 | [Docker Desktop](docs/MANUEL.md#docker-desktop) | Boîtes isolées pour exécuter et tester le code | 600 Mo, puis 2 à 4 Go | Pas de « Exécuter » ni de Studio |
 | [Images Docker](docs/MANUEL.md#docker-images) | Python et JavaScript prêts à l'emploi | environ 300 Mo | Premier essai de code plus lent |
-| [Whisper](docs/MANUEL.md#logiciel-whisper) | Dictée vocale, facultative | environ 570 Mo | Micro grisé |
+| [Whisper](docs/MANUEL.md#logiciel-whisper) | Dictée vocale, sur ton PC | environ 570 Mo | Pas de micro |
+| [Navigateur et contrôle du PC](docs/MANUEL.md#logiciel-acces) | Agir sur un site ou dans un logiciel, avec ta permission | environ 50 Mo | Atlas cherche sur le web mais n'agit pas |
+| [7-Zip](docs/MANUEL.md#logiciel-7zip) | Archives RAR et 7z, mots de passe compris | 2 Mo | Certaines archives ne s'ouvrent pas |
+| [KiCad](docs/MANUEL.md#installer-kicad) | Schémas et cartes de l'Atelier PCB | 1 Go, puis 10 Go sur le disque | Un circuit se prépare, mais ne se fabrique pas |
+| [Tailscale](docs/MANUEL.md#logiciel-tailscale) | Atlas depuis ton téléphone | environ 165 Mo | Atlas reste sur le PC |
 | [Lecture des scans](docs/MANUEL.md#logiciel-ocr) | Lit le texte des images et des PDF scannés | intégrée à Windows 10 et 11 | Un modèle de vision prend le relais pour les images |
 
 Pour Docker : [le contrat et la licence](docs/MANUEL.md#docker-contrat), [les pannes courantes](docs/MANUEL.md#docker-pannes),
@@ -627,7 +632,7 @@ Pour entraîner, il faut une carte compatible CUDA ou ROCm. Sinon, le processeur
   dans `_backups` et la remet en cas de problème grave. Laisse la fenêtre ouverte pendant l'opération. À la main : `METTRE_A_JOUR.bat`, Atlas fermé.
 - **Sauvegarder** : tes conversations, souvenirs et réglages sont dans `%LOCALAPPDATA%\Atlas IA Local`. Ferme Atlas et copie ce dossier, ou règle
   une copie automatique dans « Disques & NAS ».
-- **[Désinstaller](docs/MANUEL.md#desinstaller)** : Paramètres de Windows > Applications > Atlas IA. Une fenêtre te demande, type par type, s'il faut garder, exporter ou supprimer tes données, puis quels modèles et logiciels retirer. Par défaut, tes données sont gardées, et seul ce qu'Atlas a installé lui-même est coché.
+- **[Désinstaller](docs/MANUEL.md#desinstaller)** : Paramètres de Windows > Applications > Atlas IA. Une fenêtre te demande, type par type, s'il faut garder, exporter ou supprimer tes données, puis quels modèles et logiciels retirer. Par défaut, tes données sont gardées, et seul ce qu'Atlas a installé lui-même est coché. L'accès de ton téléphone est toujours refermé.
 - **[Reprendre tes données](docs/MANUEL.md#reprendre-donnees)** : gardées, elles reviennent seules à la réinstallation ; exportées, elles se reprennent dans « Vérifier & réparer ».
 
 Le [fichier `.env`](docs/MANUEL.md#jeton-github) garde tes clés et quelques réglages, tous expliqués dans [`.env.example`](Atlas_Transfert_Claude/.env.example).
@@ -662,7 +667,7 @@ Le [fichier `.env`](docs/MANUEL.md#jeton-github) garde tes clés et quelques ré
 | Second moteur (llama.cpp) | Qwen4 35B installée et essayée pour de vrai sous Linux, sur processeur ; pas sur un PC Windows avec carte AMD |
 | Catalogue et mises à jour des IA | Essayés avec les vrais serveurs d'Ollama et de Hugging Face sous Linux ; pas sur un PC Windows avec carte AMD |
 | Installation d'une IA | Coupure, reprise, annulation et essai exécutés avec un vrai moteur sous Linux ; pas sur un PC Windows avec carte AMD |
-| « Tout installer » | Simulé sur un Windows neuf ; vrais téléchargements non vérifiés |
+| Installation et désinstallation | Sur un vrai Windows neuf de GitHub : Python 3.12, Ollama, une IA qui répond, l'IA de vision, la dictée, 7-Zip, Tailscale et KiCad ; Python, Ollama et ses modèles, la dictée, 7-Zip et Tailscale y sont aussi retirés pour de vrai. Docker et WSL 2 seulement simulés, redémarrage compris |
 | IA en ligne | Hébergeurs simulés ; aucune vraie réponse vérifiée |
 | Niveaux « Non censuré » et « Extrême » | Testés avec un modèle simulé ; vrais modèles non essayés |
 | Apprendre un site | Mini-forum d'électronique fabriqué, lu par de vraies petites IA sous Linux, schéma compris ; pas de grand forum lu en entier. Une petite IA fait des erreurs dans ses fiches |

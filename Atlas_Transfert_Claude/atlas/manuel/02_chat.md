@@ -160,7 +160,7 @@ Atlas lit et crée de vrais fichiers, sur ton PC. Quand il ne sait pas fabriquer
 Pourquoi: Un fichier au bon nom mais au mauvais contenu ne s'ouvre pas. Atlas refuse d'en créer.
 Comment: Lire et créer : PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), LibreOffice (.odt, .ods, .odp), RTF, EPUB, texte, code, CSV, HTML, ZIP, 7z, TAR et GZ. | Lire seulement : PDF scannés (Windows en lit le texte), anciens Excel (.xls), images et RAR. | Avec LibreOffice installé : anciens Word (.doc) et PowerPoint (.ppt). | Créer un RAR demande WinRAR, car ce format lui est réservé. Sinon, Atlas propose un 7z ou un ZIP.
 Exemple: Joins une archive de factures et demande « Fais la liste des montants » : Atlas lit les documents rangés dedans.
-Conseil: Si une archive RAR ou 7z ne s'ouvre pas, ou si Atlas signale qu'il y manque des fichiers (noms en grec, en russe, en chinois…), installe 7-Zip (gratuit) : Atlas s'en sert tout seul. Une archive en plusieurs morceaux doit d'abord être extraite. Rien de ce qu'elle contient n'est lancé.
+Conseil: Si une archive RAR ou 7z ne s'ouvre pas, ou si Atlas signale qu'il y manque des fichiers (noms en grec, en russe, en chinois…), ajoute 7-Zip avec « Tout installer » : Atlas s'en sert tout seul. Une archive en plusieurs morceaux doit d'abord être extraite. Rien de ce qu'elle contient n'est lancé.
 
 ## creer-document | Créer un PDF, un Word ou une archive
 montre: .file-block
@@ -186,7 +186,7 @@ Quand un PDF ou une archive est protégé, Atlas demande son mot de passe au mom
 Pourquoi: Le mot de passe sert une fois, sur ton PC. Il n'est ni gardé, ni envoyé.
 Comment: Joins le fichier. | Écris son mot de passe, puis appuie sur « Ouvrir ». | Ferme la fenêtre pour renoncer : le fichier n'est pas joint.
 Exemple: Un bulletin de paie en PDF, protégé par ta date de naissance.
-Conseil: Le texte lu est gardé en clair sur ton PC, comme pour tout fichier joint. Pour un Word ou un Excel protégé, retire d'abord le mot de passe dans Office. Une archive RAR ou 7z protégée demande 7-Zip (gratuit).
+Conseil: Le texte lu est gardé en clair sur ton PC, comme pour tout fichier joint. Pour un Word ou un Excel protégé, retire d'abord le mot de passe dans Office. Une archive RAR ou 7z protégée demande 7-Zip, installé avec Atlas ou ajouté par « Tout installer ».
 
 ## images-vision | Faire lire une image à Atlas
 ouvre: catalogue-open
@@ -219,9 +219,9 @@ mots: micro dictée audio whisper écouter parler
 voir: belles-voix micro-refuse verifier-reparer
 Le micro transforme ta voix en texte, sur ton PC. « Lire », sous une réponse, la lit à voix haute.
 Pourquoi: L'enregistrement n'est ni envoyé sur Internet ni gardé.
-Comment: Installe la dictée une fois dans « Vérifier & réparer » (environ 100 Mo). | Appuie sur le micro, parle, puis appuie de nouveau. | Relis le texte et envoie.
+Comment: La dictée est installée avec Atlas (environ 570 Mo). Si elle manque, ajoute-la dans « Vérifier & réparer ». | Appuie sur le micro, parle, puis appuie de nouveau. | Relis le texte et envoie.
 Exemple: Une question dictée est lue automatiquement à la réponse.
-Conseil: Au premier essai, Atlas télécharge environ 470 Mo. Une dictée dure 5 minutes au maximum.
+Conseil: Le premier essai prend quelques secondes de plus, le temps de charger la reconnaissance. Une dictée dure 5 minutes au maximum.
 
 ## belles-voix | Installer une belle voix
 ouvre: speech-open

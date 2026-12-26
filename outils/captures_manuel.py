@@ -37,7 +37,11 @@ CHECKS = [
     check("model", "IA locale", "ok", "Installées : qwen3:8b, qwen2.5-coder:7b"),
     check("vision", "IA de vision (regarder les images)", "ok", "Installée : qwen3-vl:4b-instruct"),
     check("docker", "Bac à sable Docker (exécuter et tester du code)", "attention", "Docker est absent. Réparer installe Docker Desktop.", "docker"),
-    check("voice", "Dictée vocale locale (Whisper)", "info", "Optionnel. Réparer installe faster-whisper (environ 100 Mo).", "voice"),
+    check("voice", "Dictée vocale locale (Whisper)", "ok", "faster-whisper présent : bouton micro actif."),
+    check("tools", "Navigateur d'Atlas et contrôle du PC", "ok", "Modules présents. Les accès se donnent dans « Accès d'Atlas »."),
+    check("archives", "7-Zip (archives RAR et 7z)", "ok", "C:\\Users\\moi\\AppData\\Local\\Atlas IA Local\\7zip\\7z.exe"),
+    check("kicad", "KiCad et traceur de pistes (Atelier PCB)", "info", "Absent : pas de schéma ni de carte électronique. « Installer » l'ajoute (1 Go à télécharger, 10 Go sur le disque).", "kicad"),
+    check("tailscale", "Tailscale (Atlas depuis ton téléphone)", "ok", "Installé. Connecte-toi à ton compte Tailscale pour relier ton téléphone."),
 ]
 
 HF_REPO = {"id": "unsloth/Qwen3.5-9B-GGUF", "gated": False, "downloads": 3993877, "lastModified": "2026-03-02T00:00:00Z", "gguf": {"total": 9e9}, "tags": [],

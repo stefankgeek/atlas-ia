@@ -200,6 +200,14 @@ def items(places):
         if m["mine"]:           # un fichier ajouté à la main appartient à la personne : il n'est jamais proposé
             out.append(_item("modele", name, "Modèle " + name, md.human(sum(f["size"] for f in m["files"])), True, text="Téléchargé par Atlas dans " + m["folder"] + "."))
 
+    for name, files in original_files(places).items():
+        # Rangés dans un dossier choisi par la personne, et utilisables sans Atlas : montrés, jamais cochés d'office.
+        weight = sum(Path(f["path"]).stat().st_size for f in files)
+        out.append({**_item("origine", name, "Fichier d'origine de " + name, md.human(weight), True,
+                            text="Copie rangée par Atlas dans " + str(Path(files[0]["path"]).parent) + ". Elle s'ouvre aussi avec d'autres programmes."
+                            + (" C'est le même fichier que dans Ollama : la place n'est libérée que si les deux partent." if any(f["linked"] for f in files) else "")),
+                    "checked": False})
+
     docker = docker_view()
     for name, size in docker["images"].items():
         out.append(_item("image", name, "Image Docker " + name, size, name in known.get("images", [])))
@@ -223,6 +231,10 @@ def items(places):
         kicad = kicad_uninstaller()
         if kicad:                     # v0.35.0 : installé depuis l'Atelier PCB
             out.append(_item("logiciel", "kicad", "KiCad (cartes électroniques)", "", "kicad" in known, admin=True, command=str(kicad), possible=True))
+        row = next((r for r in rows if r["name"].startswith("Tailscale")), None)
+        if row:                       # v0.40.0 : installé pour l'accès par téléphone
+            code = msi_code(row)
+            out.append(_item("logiciel", "tailscale", "Tailscale (accès par téléphone)", "", "tailscale" in known, admin=True, command=code, possible=bool(code)))
         if win.wsl_ready():
             others = wsl_distributions()
             out.append(_item("logiciel", "wsl", "WSL 2 (sous-système Linux)", "", "wsl" in known,
@@ -233,6 +245,60 @@ def items(places):
                              "D'autres modules y sont installés : " + ", ".join(extra[:4]) + ("…" if len(extra) > 4 else "") + "." if extra else "",
                              command=row["quiet"], possible=True))
     return out
+
+
+def original_files(places):
+    """{IA: fichiers} des copies faites par « Fichiers d'origine » et encore présentes."""
+    from types import SimpleNamespace
+    from .originals import Originals
+    try:
+        return {n: f for n, f in Originals(places.data, SimpleNamespace(), None).view()["files"].items() if f}
+    except (AttributeError, KeyError, OSError, TypeError, ValueError):
+        return {}
+
+
+def remove_originals(name, places):
+    base, left = Path(read_json(places.data / "originaux_ia.json", {}).get("folder") or places.home / "IA d'Atlas"), False
+    for f in original_files(places).get(name, []):
+        path = Path(f["path"])
+        left |= not md.remove(path)
+        for folder in path.parents:                        # dossiers de rangement devenus vides, sans remonter plus haut
+            if folder != base and base not in folder.parents:
+                break
+            try:
+                folder.rmdir()
+            except OSError:
+                break
+    return left
+
+
+def msi_code(row):
+    """Code {…} d'un programme installé par Windows Installer, ou "" s'il a son propre désinstallateur."""
+    m = re.search(r"msiexec.*?(\{[0-9A-F-]{36}\})", row["quiet"] + " " + row["uninstall"], re.I)
+    return m[1] if m else ""
+
+
+def remove_tailscale(code, log=print):
+    from . import windows_setup as win
+    from .telephone import tailscale
+    log("Windows va te demander l'autorisation pour désinstaller Tailscale : réponds Oui.")
+    msiexec = str(Path(os.getenv("SystemRoot", r"C:\Windows")) / "System32" / "msiexec.exe")
+    win.run_installer(msiexec, ["/x", code, "/quiet", "/norestart"], True, lambda t: log("Autorisation refusée : Tailscale reste en place.") if "refusée" in t else None, timeout=900)
+    return [] if _wait(lambda: not tailscale(), 60) else ["Tailscale"]
+
+
+def close_phone(places, log=print):
+    """Referme la porte ouverte dans Tailscale pour le téléphone : sans cela, elle resterait dans ses réglages après Atlas."""
+    from .telephone import Phone, tailscale
+    phone = Phone(places.data, None)
+    if not phone.config["on"] or not tailscale():
+        return []
+    error = phone.disable()["error"]
+    if error:
+        log("Accès par téléphone : " + error)
+        return ["L'accès par téléphone dans Tailscale"]
+    log("Accès par téléphone refermé.")
+    return []
 
 
 def kicad_uninstaller():
@@ -507,6 +573,9 @@ def execute(plan, places, log=print):
 
     if not close_atlas(places, log):
         left.append("Une tâche d'Atlas encore ouverte")
+    step("Accès par téléphone", lambda: close_phone(places, log))
+    for r in pick("origine"):                              # avant les modèles et les réglages, qui disent où sont ces copies
+        step(r["label"], lambda r=r: [r["label"]] if remove_originals(r["name"], places) else [])
     step("Modèles", lambda: remove_models([r["name"] for r in pick("modele")], places, log))
     if "docker" not in soft:
         for r in pick("image"):
@@ -517,6 +586,8 @@ def execute(plan, places, log=print):
         step("Docker et WSL", lambda: remove_admin(soft["docker"]["command"] if "docker" in soft else "", "wsl" in soft, places, log))
     if "kicad" in soft:
         step("KiCad", lambda: remove_kicad(soft["kicad"]["command"], log))
+    if "tailscale" in soft:
+        step("Tailscale", lambda: remove_tailscale(soft["tailscale"]["command"], log))
     for r in pick("voix"):
         step(r["label"], lambda r=r: [] if md.remove(places.data / "voix" / r["name"]) else [r["label"]])
     for r in pick("base"):

@@ -80,11 +80,11 @@ montre: #diag-install-all
 questions: comment tout installer ; installation automatique ; qu'est-ce qu'il faut installer
 mots: installer ollama pytorch docker modules wsl automatique
 voir: logiciels-atlas verifier-reparer docker-desktop redemarrage-installation
-Un seul bouton prépare ton PC : moteur Ollama, IA conseillée, IA de vision, moteur d'entraînement, veille web, WSL 2, Docker et ses images. Tout se télécharge et s'installe à la suite, sans autre clic.
-Pourquoi: Tu évites d'installer chaque outil à la main. Atlas affiche la taille de chaque téléchargement avant de commencer, et un « i » à chaque ligne explique le logiciel.
-Comment: Ouvre « Vérifier & réparer ». | Appuie sur « Tout installer ». | Décoche ce que tu ne veux pas. Appuie sur un « i » pour savoir à quoi sert un logiciel. | Appuie une fois sur « Tout installer » et laisse Atlas ouvert. | Réponds Oui à la fenêtre d'autorisation de Windows (WSL 2 et Docker). | Si Atlas affiche « Redémarrer maintenant », redémarre : Atlas se rouvre seul et termine.
-Exemple: Tu ne veux pas tester de code ? Décoche WSL 2, Docker et ses images, tu gagnes plusieurs Go.
-Conseil: Sans winget, Atlas télécharge les installateurs officiels (ollama.com, docker.com) et vérifie leur signature avant de les lancer. Au premier lancement de Docker, accepte son contrat.
+Un seul bouton prépare ton PC : moteur Ollama, IA conseillée, IA de vision, moteur d'entraînement, veille web, dictée, navigateur d'Atlas, 7-Zip, KiCad, Tailscale, WSL 2, Docker et ses images. Tout se télécharge et s'installe à la suite, sans autre clic.
+Pourquoi: Tu évites d'installer chaque outil à la main. L'installeur a déjà tout mis si tu as gardé ses cases ; ce bouton ajoute ce qui manque. Atlas affiche la taille de chaque téléchargement avant de commencer, et un « i » à chaque ligne explique le logiciel.
+Comment: Ouvre « Vérifier & réparer ». | Appuie sur « Tout installer ». | Décoche ce que tu ne veux pas. Appuie sur un « i » pour savoir à quoi sert un logiciel. | Appuie une fois sur « Tout installer » et laisse Atlas ouvert. | Réponds Oui aux fenêtres d'autorisation de Windows (KiCad, Tailscale, WSL 2 et Docker). | Si Atlas affiche « Redémarrer maintenant », redémarre : Atlas se rouvre seul et termine.
+Exemple: Tu ne veux pas tester de code ? Décoche WSL 2, Docker et ses images, tu gagnes plusieurs Go. Pas de carte électronique ? Décoche KiCad, tu en gagnes 10.
+Conseil: Sans winget, Atlas télécharge les installateurs officiels (ollama.com, docker.com, kicad.org, tailscale.com) et vérifie leur signature avant de les lancer. Au premier lancement de Docker, accepte son contrat.
 
 ## verifier-reparer | Vérifier et réparer Atlas
 ouvre: diag-open
@@ -96,7 +96,7 @@ Atlas contrôle ses composants à chaque démarrage et te dit lesquels manquent.
 Pourquoi: C'est le premier endroit à regarder quand quelque chose ne marche pas.
 Comment: Ouvre « Vérifier & réparer ». | Lis les lignes en rouge ou en orange. | Appuie sur « Réparer » à côté de la ligne, ou sur « Tout réparer ». | Appuie sur « Revérifier » à la fin.
 Exemple: « Moteur Ollama : installé, mais pas démarré » se règle avec « Réparer ».
-Conseil: La dictée vocale et la lecture du texte des images sont facultatives. Leur absence n'est pas une panne.
+Conseil: Une ligne « Info » n'est pas une panne : c'est une fonction en plus, comme la dictée, KiCad ou Tailscale. « Tout réparer » n'y touche pas ; « Tout installer » les ajoute.
 
 ## adresse-ip | L'adresse IP de ce PC
 ouvre: rig-open
@@ -230,7 +230,7 @@ mots: désinstallation supprimer effacer garder exporter données logiciels
 voir: reprendre-donnees desinstaller-logiciels dossier-donnees
 Une fenêtre te demande quoi faire de tes données et des logiciels, avant de supprimer quoi que ce soit.
 Pourquoi: Tout peut partir, et rien de personnel ne disparaît sans ton accord. Au départ, toutes tes données sont sur « Garder ».
-Comment: Ouvre les Paramètres de Windows, puis « Applications », cherche « Atlas IA » et choisis « Désinstaller ». | Pour chaque type de données (discussions, souvenirs, projets, apprentissage, skills, réglages, sauvegardes), choisis « Garder », « Exporter puis retirer » ou « Supprimer ». | Coche les modèles et logiciels à retirer. Ceux qu'Atlas a installés sont déjà cochés, sauf si autre chose s'en sert. | Relis le résumé, puis confirme. | Si tu avais décompressé Atlas à la main, lance plutôt DESINSTALLER.bat dans son dossier.
+Comment: Ouvre les Paramètres de Windows, puis « Applications », cherche « Atlas IA » et choisis « Désinstaller ». | Pour chaque type de données (discussions, souvenirs, projets, apprentissage, skills, réglages, sauvegardes), choisis « Garder », « Exporter puis retirer » ou « Supprimer ». | Coche les modèles et logiciels à retirer. Ceux qu'Atlas a installés sont déjà cochés, sauf si autre chose s'en sert. Les copies rangées dans « IA d'Atlas » sont montrées, jamais cochées d'avance. | L'accès de ton téléphone est refermé dans tous les cas. | Relis le résumé, puis confirme. | Si tu avais décompressé Atlas à la main, lance plutôt DESINSTALLER.bat dans son dossier.
 Exemple: Tu changes de PC ? Appuie sur « Tout exporter », choisis une clé USB, puis reprends ce dossier dans Atlas sur le nouveau PC.
 Conseil: « Origine inconnue » veut dire qu'Atlas ne sait pas qui a installé le logiciel : il reste, sauf si tu le coches. L'export est relu avant toute suppression ; s'il échoue, rien n'est effacé.
 

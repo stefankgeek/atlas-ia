@@ -5,6 +5,7 @@ installée (``speech.py``) : rien n'est envoyé sur Internet. faster-whisper est
 le modèle Whisper (environ 470 Mo pour « small ») est téléchargé une fois, au premier usage."""
 import importlib.util
 import os
+import sys
 import tempfile
 import threading
 import time
@@ -44,6 +45,26 @@ def status(ram_gb=0):
 def _cached(name):
     """Dossier où Hugging Face range ce modèle Whisper, partagé avec les autres programmes."""
     return Path(os.getenv("HF_HOME") or Path.home() / ".cache" / "huggingface") / "hub" / ("models--Systran--faster-whisper-" + name)
+
+
+def possible():
+    """onnxruntime, dont la dictée a besoin, n'existe pas encore pour les Python plus récents que 3.14."""
+    return sys.version_info < (3, 15)
+
+
+def fetch_model(data_dir, ram_gb=0, log=print):
+    """Télécharge le modèle Whisper d'avance, pour que la première dictée réponde tout de suite. Un échec n'est pas grave : il viendra alors."""
+    from .setup_auto import _run, record_installed
+    name = model_name(ram_gb)
+    if _cached(name).is_dir():
+        return True
+    log("Téléchargement du modèle de dictée…")
+    ok = _run([sys.executable, "-c", "import sys;from faster_whisper.utils import download_model;download_model(sys.argv[1])", name], log, timeout=3600)
+    if _cached(name).is_dir():
+        record_installed(data_dir, "dictee", item=_cached(name).name)
+    if not ok:
+        log("Modèle de dictée non téléchargé : Atlas le prendra à la première dictée.")
+    return ok
 
 
 def transcribe(raw, ext=".webm", ram_gb=0, language=None, data_dir=None):

@@ -32,7 +32,7 @@ FOLDER, FILE, MAX_PROJECTS = "pcb", "circuit.json", 200
 PICTURES = {"schema.svg": "image/svg+xml", "pistes-dessus.svg": "image/svg+xml", "pistes-dessous.svg": "image/svg+xml", "carte-3d.png": "image/png", "carte-dessus.png": "image/png",
             "carte-dessous.png": "image/png"}
 PHOTO = "photo.jpg"
-KICAD_GB = 10                                    # place annoncée par KiCad
+KICAD_GB = kicad.GB
 
 
 def slug(text):
@@ -330,27 +330,16 @@ class Workshop:
             raise ValueError("KiCad est déjà installé.")
         if os.name != "nt":
             raise ValueError("Sous Linux, installe KiCad 9 ou plus avec le gestionnaire de paquets (paquets kicad, kicad-symbols et kicad-footprints).")
-        free = shutil.disk_usage(os.getenv("ProgramFiles") or "C:\\").free / 1e9
+        free = kicad.room()
         if free < KICAD_GB + 1:
             raise ValueError(f"Il faut {KICAD_GB + 1} Go libres sur le disque de Windows, il en reste {free:.0f}.")
 
         def work():
-            from ..setup_auto import record_installed
-            from ..windows_setup import install_from_web
-
-            told = []
-
             def log(line):
                 self.check()
-                told.append(line)
                 m = re.search(r": (\d+) %", line)
                 self._say(line[:200], int(m[1]) * 0.7 if m else None)
-            ok, _ = install_from_web("kicad", self.path / "telechargements", log)
-            if not self.kicad(fresh=True):
-                raise ValueError("KiCad n'a pas été installé. " + ("Redémarre Windows, puis réessaie." if ok else told[-1] if told else "Réessaie."))
-            record_installed(self.path, "kicad", "téléchargement direct")
-            self._say("Installation du traceur de pistes…", 80)
-            self.router.prepare(lambda t: self._say(t), self.cancel)
+            kicad.install(self.path, log, lambda t: self._say(t, 80), self.cancel)
             return "KiCad est prêt.", ""
         return self._launch(work, first="Téléchargement de KiCad…")
 

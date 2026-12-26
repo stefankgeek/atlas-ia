@@ -1,5 +1,8 @@
 """Tests v0.8.4 : préparation automatique, autodiagnostic, veille web et messages du modèle Atlas."""
 import json
+import os
+import subprocess
+import sys
 import tempfile
 import time
 import unittest
@@ -266,6 +269,15 @@ class MoteurNonDemarre(unittest.TestCase):
         self.assertEqual(checks["ollama"]["status"], "attention")
         self.assertEqual(checks["ollama"]["repair"], "ollama")
         self.assertIn("11435", checks["ollama"]["detail"])
+
+
+class Sortie(unittest.TestCase):
+    def test_signes_de_winget_vers_un_fichier(self):
+        """Python 3.12 écrit un fichier en cp1252 sous Windows : la barre de progression de winget arrêtait tout."""
+        code = "from atlas.setup_auto import printable; printable(); print('\u2588\u2592 40 %')"
+        done = subprocess.run([sys.executable, "-X", "utf8=0", "-c", code], cwd=Path(__file__).resolve().parents[1], capture_output=True,
+                              env={**os.environ, "PYTHONIOENCODING": "cp1252"}, timeout=60)
+        self.assertEqual((done.returncode, done.stdout.strip()), (0, b"?? 40 %"))
 
 
 if __name__ == "__main__":

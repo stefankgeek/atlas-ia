@@ -7,12 +7,12 @@ ouvre: diag-open
 montre: -
 questions: quels logiciels s'installent avec Atlas ; qu'est-ce qu'Atlas installe sur mon PC ; liste des logiciels d'Atlas ; que télécharge Atlas
 mots: logiciels liste programmes installés téléchargements dépendances
-voir: tout-installer installer-kicad logiciel-python logiciel-ollama logiciel-modele logiciel-vision logiciel-pytorch wsl docker-desktop docker-images logiciel-whisper logiciel-ocr desinstaller-logiciels
-Atlas s'appuie sur des logiciels gratuits reconnus. « Tout installer » les télécharge tous à la suite, après ton accord, et chacun a sa fiche dans ce chapitre.
+voir: tout-installer installer-kicad logiciel-python logiciel-ollama logiciel-modele logiciel-vision logiciel-pytorch wsl docker-desktop docker-images logiciel-whisper logiciel-acces logiciel-7zip logiciel-tailscale logiciel-ocr desinstaller-logiciels
+Atlas s'appuie sur des logiciels gratuits reconnus. L'installeur les met tous dès la première fois, sauf ceux que tu décoches. « Tout installer » ajoute ensuite ce qui manque, et chacun a sa fiche dans ce chapitre.
 Pourquoi: Tu sais exactement ce qui arrive sur ton PC, combien de place cela prend et ce qui manque si tu refuses un logiciel.
-Comment: Obligatoires pour que l'IA réponde : Python et ses modules (installés avec Atlas), Ollama (environ 1 Go) et ton IA locale (de 1 à 20 Go selon le PC). | Conseillé pour les images : une IA de vision (de 1,9 à 6,2 Go selon le PC). | Conseillé pour qu'Atlas apprenne : PyTorch (200 Mo à 3 Go selon la carte graphique). | Pour exécuter et tester du code : WSL 2 (environ 500 Mo), Docker Desktop (environ 600 Mo, plus 2 à 4 Go une fois lancé) et deux images Docker (environ 300 Mo). | Facultatifs : la dictée Whisper (environ 570 Mo) et LibreOffice, à installer toi-même si tu as d'anciens fichiers .doc ou .ppt. | Seulement si tu t'en sers : KiCad (1 Go à télécharger, 10 Go sur le disque), depuis l'« Atelier PCB ».
-Exemple: Sur un PC neuf avec 32 Go de mémoire, comptez environ 16 Go pour tout : 1 Go pour Ollama, 9,3 Go pour l'IA, 3,3 Go pour l'IA de vision, 200 Mo pour PyTorch, puis Docker et ses images.
-Conseil: Tous ces logiciels sont gratuits. Aucun ne demande de compte ni de carte bancaire. Docker demande seulement d'accepter son contrat, qui est gratuit pour un usage personnel.
+Comment: Obligatoires pour que l'IA réponde : Python et ses modules (installés avec Atlas), Ollama (environ 1 Go) et ton IA locale (de 1 à 20 Go selon le PC). | Conseillé pour les images : une IA de vision (de 1,9 à 6,2 Go selon le PC). | Conseillé pour qu'Atlas apprenne : PyTorch (200 Mo à 3 Go selon la carte graphique). | Pour exécuter et tester du code : WSL 2 (environ 500 Mo), Docker Desktop (environ 600 Mo, plus 2 à 4 Go une fois lancé) et deux images Docker (environ 300 Mo). | Pour parler, agir et ouvrir plus de fichiers : la dictée Whisper (environ 570 Mo), le navigateur d'Atlas et le contrôle du PC (environ 50 Mo), 7-Zip (2 Mo). | Pour les cartes électroniques : KiCad (1 Go à télécharger, 10 Go sur le disque). | Pour ton téléphone : Tailscale (environ 165 Mo). | À installer toi-même, seulement si tu as d'anciens fichiers .doc ou .ppt : LibreOffice.
+Exemple: Sur un PC neuf avec 32 Go de mémoire, compte environ 30 Go sur le disque pour tout : 1 Go pour Ollama, 9,3 Go pour l'IA, 3,3 Go pour l'IA de vision, 10 Go pour KiCad, puis PyTorch, Docker et le reste.
+Conseil: Tous ces logiciels sont gratuits. Aucun ne demande de carte bancaire. Seul Tailscale demande un compte, gratuit, et seulement pour utiliser ton téléphone. Docker demande seulement d'accepter son contrat, qui est gratuit pour un usage personnel.
 
 ## logiciel-python | Python et ses modules
 ouvre: -
@@ -22,9 +22,9 @@ mots: python pip modules venv bibliothèques requirements
 voir: logiciels-atlas verifier-reparer
 Python est le langage dans lequel Atlas est écrit. Les modules sont des briques déjà écrites : lire ou créer un PDF, un fichier Word, Excel ou PowerPoint, chercher sur le web, dessiner une image.
 Pourquoi: Sans Python, Atlas ne démarre pas. Sans les modules, Atlas démarre mais ne lit et ne crée plus certains fichiers.
-Comment: L'installeur d'Atlas installe Python 3.12 si ton PC n'en a pas : avec winget, ou en téléchargeant l'installateur officiel de python.org. | Les modules (environ 30 Mo) vont dans le dossier d'Atlas, dans « .venv » : ils ne touchent pas aux autres programmes. | Un module manquant se réinstalle avec « Vérifier & réparer ».
+Comment: L'installeur d'Atlas installe Python 3.12 s'il manque, même si ton PC a déjà une version plus récente : avec winget, ou en téléchargeant l'installateur officiel de python.org. | Un Atlas installé avec un autre Python passe à Python 3.12 quand tu relances Atlas-IA-Setup, Atlas fermé. Tes données ne bougent pas. | Les modules (environ 30 Mo) vont dans le dossier d'Atlas, dans « .venv » : ils ne touchent pas aux autres programmes. | Un module manquant se réinstalle avec « Vérifier & réparer ».
 Exemple: « Modules Python : manquants : docx » veut dire qu'Atlas ne lit plus les fichiers Word. « Réparer » le remet en quelques secondes.
-Conseil: Python est installé pour ton compte seulement, sans droits administrateur.
+Conseil: Pourquoi 3.12 ? La dictée et PyTorch pour les cartes AMD n'existent pas encore pour les versions les plus récentes. Les deux Python cohabitent sans se gêner, et celui d'Atlas est installé pour ton compte, sans droits administrateur.
 
 ## logiciel-ollama | Ollama, le moteur des IA locales
 ouvre: -
@@ -161,14 +161,50 @@ Conseil: Tu as changé d'avis ? « Annuler le redémarrage » l'arrête tant que
 ## logiciel-whisper | Whisper, la dictée vocale
 ouvre: -
 montre: -
-questions: à quoi sert whisper ; dictée vocale facultative ; installer la dictée ; faster-whisper
+questions: à quoi sert whisper ; la dictée est impossible à installer ; installer la dictée ; faster-whisper
 mots: whisper dictée micro voix transcription faster-whisper
 voir: dicter logiciels-atlas
 Whisper transforme ta voix en texte, sur ton PC, sans rien envoyer sur Internet. Atlas utilise sa version rapide, faster-whisper.
-Pourquoi: Facultatif. Sans lui, le bouton micro reste grisé et tout le reste marche.
-Comment: Coche « Dictée vocale » dans « Tout installer », ou appuie sur « Réparer » à sa ligne dans « Vérifier & réparer ». | Le module fait environ 100 Mo. Le modèle de reconnaissance (environ 470 Mo) se télécharge à la première dictée.
+Pourquoi: Sans lui, le micro ne marche pas ; tout le reste marche.
+Comment: L'installeur s'en charge si la case « Dictée vocale » reste cochée. | Sinon, passe par « Tout installer », ou « Installer » à sa ligne dans « Vérifier & réparer ». | Le module fait environ 100 Mo et son modèle de reconnaissance environ 470 Mo : les deux arrivent en même temps. | « Impossible avec Python 3.15 » ? Ferme Atlas et relance le dernier Atlas-IA-Setup : il lui donne Python 3.12.
 Exemple: Après l'installation, appuie sur le micro sous la zone de message et parle.
 Conseil: Windows demande l'accès au micro la première fois : accepte-le.
+
+## logiciel-acces | Le navigateur d'Atlas et le contrôle du PC
+ouvre: diag-open
+montre: -
+questions: à quoi sert playwright ; à quoi sert uiautomation ; installer le navigateur d'atlas ; installer le contrôle du pc
+mots: playwright uiautomation navigateur contrôle modules edge
+voir: logiciels-atlas verifier-reparer
+Deux petits modules permettent à Atlas d'ouvrir un site ou de se servir d'un logiciel à ta demande : Playwright pour le navigateur, UIAutomation pour les programmes de Windows.
+Pourquoi: Sans eux, Atlas peut chercher sur le web, mais pas agir sur une page ni dans un logiciel.
+Comment: L'installeur les met avec la dictée et 7-Zip (environ 50 Mo). | S'ils manquent, passe par « Tout installer » ou « Installer » à leur ligne dans « Vérifier & réparer ». | Choisis ensuite toi-même les sites et les logiciels permis dans « Accès d'Atlas ».
+Exemple: Le navigateur d'Atlas utilise Edge ou Chrome, déjà sur ton PC, dans une fenêtre à part.
+Conseil: Installer ces modules n'ouvre aucun accès : tant que tu n'as rien permis, Atlas ne touche à rien.
+
+## logiciel-7zip | 7-Zip, pour les archives RAR et 7z
+ouvre: diag-open
+montre: -
+questions: à quoi sert 7-zip ; ouvrir une archive rar ; archive 7z protégée ; installer 7-zip
+mots: 7zip 7-zip rar 7z archive décompresser
+voir: logiciels-atlas joindre-fichier
+7-Zip est un logiciel libre qui ouvre presque toutes les archives. Atlas s'en sert pour les RAR et les 7z que Windows ne lit pas bien, ou qui ont un mot de passe.
+Pourquoi: Sans lui, certaines archives ne s'ouvrent pas, ou il y manque des fichiers.
+Comment: L'installeur l'ajoute (2 Mo) dans le dossier d'Atlas : rien n'est ajouté à Windows. | Si 7-Zip est déjà sur ton PC, Atlas utilise le tien. | S'il manque, passe par « Tout installer ».
+Exemple: Joins une archive .rar avec des noms de fichiers en grec : ils sont lus correctement.
+Conseil: Il part avec Atlas quand tu le désinstalles. Celui que tu avais installé toi-même reste.
+
+## logiciel-tailscale | Tailscale, pour ton téléphone
+ouvre: phone-open
+montre: -
+questions: à quoi sert tailscale ; tailscale est-il gratuit ; faut-il un compte tailscale ; installer tailscale ; désinstaller tailscale
+mots: tailscale téléphone vpn réseau compte lien chiffré
+voir: telephone-atlas telephone-securite logiciels-atlas
+Tailscale relie ton PC et ton téléphone par un lien chiffré, sans ouvrir ta box à Internet.
+Pourquoi: Sans lui, Atlas marche normalement sur le PC, mais pas depuis ton téléphone.
+Comment: L'installeur l'ajoute (environ 165 Mo). Réponds « Oui » quand Windows demande l'autorisation. | Ouvre Tailscale près de l'horloge et connecte-toi : c'est la seule étape qu'Atlas ne peut pas faire à ta place. | Installe Tailscale sur ton téléphone, avec le même compte. | Suis ensuite « Mon téléphone ».
+Exemple: Tu ne comptes pas utiliser Atlas depuis ton téléphone ? Décoche-le, rien d'autre n'en dépend.
+Conseil: Gratuit pour un usage personnel. Quand tu désinstalles Atlas, l'accès du téléphone est refermé, et Tailscale est proposé au retrait seulement si Atlas l'a installé.
 
 ## logiciel-ocr | La lecture du texte des images et des scans
 ouvre: -
@@ -190,6 +226,6 @@ mots: désinstaller retirer supprimer place disque
 voir: desinstaller logiciels-atlas
 Chaque logiciel se retire séparément, comme n'importe quel programme Windows. Atlas continue sans lui, avec moins de fonctions.
 Pourquoi: Tu restes maître de ton PC et de sa place libre. Pour tout retirer d'un coup, désinstalle Atlas : sa fenêtre propose aussi ces logiciels.
-Comment: Ollama, Docker Desktop, KiCad et Python : Paramètres de Windows, « Applications », « Applications installées », puis « Désinstaller ». | Une IA locale seule : « Catalogue IA », ou la commande « ollama rm » suivie de son nom. | WSL 2 : Paramètres, « Applications », « Fonctionnalités facultatives », « Plus de fonctionnalités Windows », puis décoche « Sous-système Windows pour Linux ». | PyTorch, Whisper et RapidOCR sont dans le dossier d'Atlas : ils partent avec lui.
+Comment: Ollama, Docker Desktop, KiCad, Tailscale et Python : Paramètres de Windows, « Applications », « Applications installées », puis « Désinstaller ». | Une IA locale seule : « Catalogue IA », ou la commande « ollama rm » suivie de son nom. | WSL 2 : Paramètres, « Applications », « Fonctionnalités facultatives », « Plus de fonctionnalités Windows », puis décoche « Sous-système Windows pour Linux ». | PyTorch, Whisper, 7-Zip, le navigateur d'Atlas et RapidOCR sont dans le dossier d'Atlas : ils partent avec lui.
 Exemple: Retirer Docker libère 2 à 4 Go. Atlas affiche alors « Docker absent » dans « Vérifier & réparer » : ce n'est pas une panne.
 Conseil: Après une désinstallation, « Tout installer » te propose de le remettre. Décoche-le si tu n'en veux plus.

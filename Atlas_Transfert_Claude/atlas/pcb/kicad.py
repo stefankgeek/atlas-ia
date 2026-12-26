@@ -20,6 +20,7 @@ from ..installation import Cancelled
 WINDOWS = os.name == "nt"
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 LOW = getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0)
+GB = 10                                          # place annoncée par KiCad
 OLDEST = 9                                       # version minimale de KiCad
 FREEROUTING = "2.5.0"
 ROUTER = {"name": f"freerouting-{FREEROUTING}.jar", "url": f"https://github.com/freerouting/freerouting/releases/download/v{FREEROUTING}/freerouting-{FREEROUTING}.jar",
@@ -171,6 +172,29 @@ class Router:
         return int(left[-1]) if left else None
 
 
+def install(data, log=print, show=None, stop=None):
+    """Installe KiCad (installateur officiel, signature vérifiée), puis le traceur de pistes. Ce qui est déjà là n'est pas refait."""
+    from ..setup_auto import record_installed
+    from ..windows_setup import install_from_web
+    if not find():
+        told = []
+
+        def tell(line):
+            told.append(line)
+            log(line)
+        ok, _ = install_from_web("kicad", Path(data) / "telechargements", tell)
+        if not find():
+            raise ValueError("KiCad n'a pas été installé. " + ("Redémarre Windows, puis réessaie." if ok else told[-1] if told else "Réessaie."))
+        record_installed(data, "kicad", "téléchargement direct")
+    (show or log)("Installation du traceur de pistes…")
+    Router(data).prepare(show or log, stop)
+
+
+def room():
+    """Place libre sur le disque de Windows, en Go."""
+    return shutil.disk_usage(os.getenv("ProgramFiles") or "C:\\" if WINDOWS else "/").free / 1e9
+
+
 def extract(archive, folder):
     """Ouvre l'archive de Java, déjà vérifiée par son empreinte, en refusant tout chemin qui sortirait du dossier."""
     if str(archive).endswith(".zip"):
@@ -184,6 +208,7 @@ def extract(archive, folder):
 def fetch(spec, target, show=lambda text: None, stop=None):
     """Télécharge un fichier dont la taille et l'empreinte sont connues d'avance. Un fichier différent est effacé."""
     import hashlib
+    what = spec.get("label", "traceur de pistes")
     part, digest, got = target.with_name(target.name + ".part"), hashlib.sha256(), 0
     try:
         with urllib.request.urlopen(urllib.request.Request(spec["url"], headers={"User-Agent": "Atlas-IA"}), timeout=60) as r, part.open("wb") as out:
@@ -195,11 +220,11 @@ def fetch(spec, target, show=lambda text: None, stop=None):
                     break
                 digest.update(chunk)
                 out.write(chunk)
-                show(f"Téléchargement du traceur de pistes : {got * 100 // spec['size']} % de {spec['size'] // 10 ** 6} Mo")
+                show(f"Téléchargement du {what} : {got * 100 // spec['size']} % de {spec['size'] // 10 ** 6} Mo")
         if got != spec["size"] or digest.hexdigest() != spec["sha"]:
-            raise ValueError("Le traceur de pistes reçu est incomplet ou modifié : Atlas ne l'a pas utilisé. Réessaie.")
+            raise ValueError(f"Le {what} reçu est incomplet ou modifié : Atlas ne l'a pas utilisé. Réessaie.")
         os.replace(part, target)
     except OSError as exc:
-        raise ValueError(f"Le traceur de pistes n'a pas pu être téléchargé. Vérifie Internet et la place libre. (Détail : {exc})") from exc
+        raise ValueError(f"Le {what} n'a pas pu être téléchargé. Vérifie Internet et la place libre. (Détail : {exc})") from exc
     finally:
         part.unlink(missing_ok=True)

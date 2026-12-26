@@ -28,6 +28,9 @@ INSTALLERS = {
     # v0.35.0 : KiCad pour l'Atelier PCB. Version figée : c'est celle avec laquelle les circuits modèles sont essayés.
     "kicad": {"url": "https://github.com/KiCad/kicad-source-mirror/releases/download/10.0.9/kicad-10.0.9-x86_64.exe", "file": "kicad-10.0.9-x86_64.exe", "signer": "KiCad",
               "args": ["/allusers", "/S"], "admin": True},          # en silence, KiCad refuse de deviner : code 666660 sans /allusers
+    # v0.40.0 : accès par téléphone. La personne se connecte elle-même à son compte Tailscale ensuite.
+    "tailscale": {"url": "https://pkgs.tailscale.com/stable/tailscale-setup-latest-amd64.msi", "file": "tailscale-setup-amd64.msi", "signer": "Tailscale",
+                  "args": ["/quiet", "/norestart", "TS_NOLAUNCH=1"], "admin": True},
 }
 REBOOT_CODES = (3010, 1641)          # « réussi, redémarrage nécessaire »
 UAC_REFUSED = 1223                   # la personne a répondu « Non » à la fenêtre d'autorisation
@@ -132,7 +135,11 @@ def install_from_web(key, folder, log=print):
             pass
         return False, False
     log(f"Signature vérifiée : {spec['signer']}.")
-    code = run_installer(path, spec["args"], spec["admin"], log)
+    if path.suffix == ".msi":
+        msiexec = str(Path(os.getenv("SystemRoot", r"C:\Windows")) / "System32" / "msiexec.exe")
+        code = run_installer(msiexec, ["/i", f'"{path}"', *spec["args"]], spec["admin"], log)       # guillemets : le chemin peut contenir une espace
+    else:
+        code = run_installer(path, spec["args"], spec["admin"], log)
     try:
         path.unlink()                       # l'installateur ne sert plus : place libérée
     except OSError:

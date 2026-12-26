@@ -1,13 +1,15 @@
 """Vraie désinstallation d'Atlas sur un Windows jetable (CI) : python outils/test_desinstallation.py dist/Atlas-IA-Setup-X.exe <captures>
 
-NE PAS lancer sur un PC personnel : le test installe puis supprime réellement Atlas, Ollama et Python 3.12 du compte courant.
+NE PAS lancer sur un PC personnel : le test installe puis supprime réellement Atlas, Ollama, Tailscale et Python 3.12 du compte courant.
 Il refuse de tourner ailleurs que sur GitHub Actions.
 
 1. plan sans export valable : refusé, Atlas reste installé ;
 2. discussions exportées, souvenirs supprimés, le reste gardé ; réinstallation ; reprise de l'export ;
 3. Ollama et un petit modèle installés par Atlas : Ollama n'est pas coché tant qu'un modèle d'ailleurs s'en sert ;
 4. la vraie fenêtre, photographiée ;
-5. tout supprimer : programme, données, modèles, Ollama et Python disparaissent.
+5. tout supprimer : programme, données, modèles, Ollama, Tailscale et Python disparaissent.
+
+Entre 3 et 4 (« 3 bis »), les cases « dictée, navigateur, contrôle du PC, 7-Zip » et « Tailscale » de l'installeur sont exécutées pour de vrai.
 """
 import base64
 import functools
@@ -152,6 +154,40 @@ e.close()
     check(not rows["logiciel:ollama"]["checked"] and "perso" in rows["logiciel:ollama"]["warning"], "Ollama n'est pas coché : un autre modèle s'en sert")
     check(rows["logiciel:python"]["checked"], "Python, installé par Atlas et utilisé par lui seul, est coché")
 
+    print("\n== 3 bis. Dictée, navigateur, contrôle du PC, 7-Zip et Tailscale ==")
+    code = subprocess.run([APP / ".venv/Scripts/python.exe", "-m", "atlas.setup_auto", "installer", "--outils", "--telephone"], cwd=APP,
+                          env={**os.environ, "PYTHONUTF8": "1"}, timeout=1800).returncode
+    check(code == 0, f"installation des options : code {code}")
+    state = json.loads(atlas("""
+import numpy,time
+from atlas import archives,plus,voice
+from atlas.telephone import tailscale
+from faster_whisper import WhisperModel
+# 7-Zip est déjà sur le Windows de GitHub : Atlas s'en contente. Sa propre copie est donc essayée à part.
+import subprocess
+found=archives._tool('7z')
+archives.install_7zip(P.data)
+subprocess.run([P.data/'7zip/7z.exe','a',P.data/'essai.7z',P.app/'README.md'],check=True,capture_output=True)
+subprocess.run([P.data/'7zip/7z.exe','t',P.data/'essai.7z'],check=True,capture_output=True)
+name=next((Path.home()/'.cache/huggingface/hub').glob('models--Systran--faster-whisper-*')).name.rsplit('-',1)[-1]
+t=time.monotonic();model=WhisperModel(name,device='cpu',compute_type='int8',local_files_only=True)
+list(model.transcribe(numpy.zeros(16000,dtype='float32'),language='fr')[0])
+print(json.dumps({'manque':plus.missing_tools(),'7z':found,'tailscale':tailscale(),'dictee':round(time.monotonic()-t,1)}))
+""").splitlines()[-1])
+    print(state)
+    check(state["manque"] == [], "navigateur et contrôle du PC installés")
+    check((DATA / "7zip/7z.exe").is_file() and bool(state["7z"]), "7-Zip d'Atlas, sans droits administrateur, crée et relit une archive")
+    check(Path(state["tailscale"] or "absent").is_file(), "Tailscale est installé, sans fenêtre")
+    folder_ia = WORK / "IA d'Atlas"
+    (folder_ia / "essai").mkdir(parents=True)
+    (folder_ia / "essai/x.gguf").write_text("poids")
+    (folder_ia / "a-moi.txt").write_text("à garder")
+    (DATA / "originaux_ia.json").write_text(json.dumps({"folder": str(folder_ia), "files": {"essai": [{"path": str(folder_ia / "essai/x.gguf"), "digest": ""}]}}), encoding="utf-8")
+    rows = {r["id"]: r for r in json.loads(atlas("print(json.dumps(un.items(P)))"))}
+    check(rows["logiciel:tailscale"]["checked"] and rows["logiciel:tailscale"]["possible"], "Tailscale, installé par Atlas, est coché")
+    check("dictee" in {r["kind"] for r in rows.values()}, "le modèle de dictée est proposé au retrait")
+    check(not rows["origine:essai"]["checked"], "la copie « IA d'Atlas » est montrée, pas cochée")
+
     print("\n== 4. La vraie fenêtre ==")
     print(atlas(f"""
 from atlas import uninstall_ui as ui
@@ -186,6 +222,10 @@ print('annuler ne renvoie aucun plan ; le bouton final attend la case « compris
     check(not DATA.exists(), "données supprimées")
     check(not (HOME / "Documents/Atlas").exists() and not (LOCAL / "fr.atlas.ia.local").exists(), "Documents\\Atlas et cache supprimés")
     check(not (LOCAL / "Programs/Ollama/ollama.exe").exists() and not (HOME / ".ollama").exists(), "Ollama et ses modèles supprimés")
+    check(not Path(state["tailscale"]).exists(), "Tailscale désinstallé")
+    check([p.name for p in folder_ia.iterdir()] == ["a-moi.txt"], "copie « IA d'Atlas » retirée, le fichier personnel reste")
+    whisper = [p.name for p in (HOME / ".cache/huggingface/hub").glob("*whisper*")]
+    check(not whisper, f"modèle de dictée supprimé : {whisper}")
     wait(lambda: not PY312.exists(), "Python 3.12 désinstallé en dernier")
     menu = Path(os.environ["APPDATA"]) / "Microsoft/Windows/Start Menu/Programs/Atlas IA"
     check(not menu.exists() and not (HOME / "Desktop/Atlas IA.lnk").exists(), "raccourcis supprimés")

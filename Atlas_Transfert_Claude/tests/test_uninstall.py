@@ -2,6 +2,7 @@
 import hashlib
 import json
 import shutil
+import subprocess
 import os
 import sqlite3
 import tempfile
@@ -328,6 +329,35 @@ class PlanTests(Base):
         self.assertTrue(row()["checked"])
         self.assertIn("IA de vision", row()["label"])
         self.assertEqual(row()["text"], "Téléchargé par Atlas.")
+
+    def test_fichiers_d_origine(self):
+        folder = self.root / "IA"
+        mine, other = folder / "bartowski/x/x.gguf", folder / "a-moi.txt"
+        mine.parent.mkdir(parents=True)
+        mine.write_text("poids")
+        other.write_text("à garder")
+        self.places.data.mkdir(parents=True, exist_ok=True)
+        (self.places.data / "originaux_ia.json").write_text(json.dumps({"folder": str(folder), "files": {"x:1": [{"path": str(mine), "digest": SHA}]}}), encoding="utf-8")
+        row = {r["id"]: r for r in un.items(self.places)}["origine:x:1"]
+        self.assertFalse(row["checked"])                                     # montré, jamais coché d'office
+        self.assertIn(str(mine.parent), row["text"])
+        self.assertFalse(un.remove_originals("x:1", self.places))
+        self.assertEqual([p.name for p in folder.iterdir()], ["a-moi.txt"])
+
+    def test_tailscale(self):
+        guid = "{0F64E7F4-4BB8-4F09-821D-A23B1003FDAA}"
+        self.assertEqual(un.msi_code({"quiet": "", "uninstall": "MsiExec.exe /X" + guid}), guid)
+        self.assertEqual(un.msi_code({"quiet": "", "uninstall": r"C:\x\uninstall.exe"}), "")
+        calls = []
+        self.places.data.mkdir(parents=True, exist_ok=True)
+        file = self.places.data / "telephone.json"
+        with patch("atlas.telephone.tailscale", return_value="tailscale.exe"), \
+                patch("atlas.telephone.subprocess.run", side_effect=lambda cmd, **k: calls.append(cmd[1:]) or subprocess.CompletedProcess(cmd, 0, b"", b"")):
+            self.assertEqual(un.close_phone(self.places, lambda t: None), [])
+            self.assertEqual(calls, [])                                      # jamais activé : rien à refermer
+            file.write_text(json.dumps({"on": True, "host": "pc.x.ts.net", "devices": []}))
+            self.assertEqual(un.close_phone(self.places, lambda t: None), [])
+        self.assertEqual(calls, [["serve", "--https=8443", "off"]])
 
     def test_modeles_sans_moteur(self):
         """Ollama déjà parti : les fichiers du modèle choisi sont effacés, pas ceux qu'un autre modèle utilise."""
