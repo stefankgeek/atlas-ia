@@ -20,7 +20,7 @@ mots: menu rangement ranger retrouver outil gauche plus d'outils
 voir: mode-expert premiers-pas apparence
 Le menu de gauche a sept entrées : Assistant, Mes IA, Catalogue IA, Apprentissage, Appareils connectés, Laboratoire IA et Paramètres. Appuie sur l'une d'elles pour voir ses outils.
 Pourquoi: Tout est toujours là, rangé selon ce que tu veux faire.
-Comment: « Assistant » : discuter, confier un travail, tâches programmées, Studio, Atelier PCB, Explorateur, Skills, Connecteurs, Accès d'Atlas, Belles voix et Direction. | « Mes IA » : tes IA installées, « Qui fait quoi » et les IA en ligne. « Catalogue IA » : en installer une autre. | « Apprentissage » : mémoires, veille web, « Apprendre un site », Professeur, Examen, Réflexes et Atlas-MoE. | « Appareils connectés » : Mini-datacenter, ton téléphone, disques, NAS, autres PC et Rig GPU. | « Laboratoire IA » : Labo sécurité, Laboratoire neuronal et intelligence évolutive. | « Paramètres » : Premiers pas, Manuel, protection du PC, apparence, réparation, activité et réglages du moteur.
+Comment: « Assistant » : discuter, confier un travail, tâches programmées, Studio, Atelier PCB, Savoir technique, Explorateur, Skills, Connecteurs, Accès d'Atlas, Belles voix et Direction. | « Mes IA » : tes IA installées, « Qui fait quoi » et les IA en ligne. « Catalogue IA » : en installer une autre. | « Apprentissage » : mémoires, veille web, « Apprendre un site », Professeur, Examen, Réflexes et Atlas-MoE. | « Appareils connectés » : Mini-datacenter, ton téléphone, disques, NAS, autres PC et Rig GPU. | « Laboratoire IA » : Labo sécurité, Laboratoire neuronal et intelligence évolutive. | « Paramètres » : Premiers pas, Manuel, protection du PC, apparence, réparation, activité et réglages du moteur.
 Exemple: Tu cherches le Rig GPU ? « Appareils connectés », puis « Plus d'outils ».
 Conseil: Un point jaune à côté d'une entrée fermée signale que quelque chose t'attend à l'intérieur.
 
@@ -185,7 +185,7 @@ voir: maj-annulee une-seule-fenetre sauvegarder jeton-github
 Au démarrage, Atlas regarde si une nouvelle version existe et te demande ton accord avant de l'installer.
 Pourquoi: Les nouvelles versions apportent des fonctions et des corrections. Tes données ne sont pas touchées.
 Comment: Ferme Atlas, puis rouvre-le. | Réponds « Oui » quand il propose la mise à jour. | S'il te demande de fermer un autre Atlas, ferme-le, puis appuie sur « Réessayer ». | Laisse sa fenêtre ouverte : une barre montre chaque étape (téléchargement, sauvegarde, remplacement, vérification), puis Atlas s'ouvre. Compte une à deux minutes, plus si des modules sont à télécharger.
-Exemple: « Mise à jour vers la version 0.47.2, Téléchargement : 6 Mo sur 9 Mo ». Tu peux aussi lancer METTRE_A_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
+Exemple: « Mise à jour vers la version 0.50.0, Téléchargement : 6 Mo sur 9 Mo ». Tu peux aussi lancer METTRE_A_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
 Conseil: Pour ne plus vérifier au démarrage, mets ATLAS_UPDATE_AUTO=0 dans le fichier .env.
 
 ## jeton-github | Le fichier .env

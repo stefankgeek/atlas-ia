@@ -175,6 +175,11 @@ def items(places):
     for key, label in VOICES.items():
         if (places.data / "voix" / key).is_dir():
             out.append(_item("voix", key, label, md.human(md.size(places.data / "voix" / key)), True, text="Rangée dans le dossier d'Atlas."))
+    from .savoir.bibliotheques import LIBRARIES
+    for key, row in LIBRARIES.items():
+        parts = [f for f in (places.data / "bibliotheques").glob(key + ".*") if f.suffix in (".zim", ".partiel")]
+        if parts:
+            out.append(_item("bibliotheque", key, "Bibliothèque « " + row["nom"] + " »", md.human(sum(f.stat().st_size for f in parts)), True, text="Rangée dans le dossier d'Atlas."))
     bases = places.data / "neuronal" / "bases"
     for p in sorted(bases.iterdir()) if bases.is_dir() else []:
         if p.name != "native" and p.is_dir():
@@ -590,6 +595,8 @@ def execute(plan, places, log=print):
         step("Tailscale", lambda: remove_tailscale(soft["tailscale"]["command"], log))
     for r in pick("voix"):
         step(r["label"], lambda r=r: [] if md.remove(places.data / "voix" / r["name"]) else [r["label"]])
+    for r in pick("bibliotheque"):
+        step(r["label"], lambda r=r: [] if all([md.remove(f) for f in (places.data / "bibliotheques").glob(r["name"] + ".*")]) else [r["label"]])
     for r in pick("base"):
         step(r["label"], lambda r=r: [] if md.remove(places.data / "neuronal" / "bases" / r["name"]) else [r["label"]])
     for r in pick("dictee"):

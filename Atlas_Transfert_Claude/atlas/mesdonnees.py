@@ -63,7 +63,7 @@ FOLDERS = {"fichiers": "discussions", "projets": "projets", "pcb": "projets", "n
            "agent": "projets", "reflexes": "apprentissage", "parc-reseaux": "apprentissage"}
 TECHNICAL = {DB, DB + "-wal", DB + "-shm", DB + "-journal", "atlas.verrou", "ollama.pid", "cache", "traceur-pcb", "telechargements", "telechargement_ia.json", "essais_ia.json", "maj_ia.json", "catalogue_ia.json", "moteur-llama", "7zip", "7zip.tmp", "redemarrage_requis.txt", "llama.log", "setup.json",
              "installation_en_attente.json", "logiciels_installes.json", "python_installe_par_atlas.txt", "activite.log", PENDING, RESULT, DONE,
-             "coffre.bin", "telephone.json", "navigateur", "parc.json", "parc-porte", "parc-client"}      # accès liés à ce PC : jamais exportés
+             "coffre.bin", "telephone.json", "navigateur", "parc.json", "parc-porte", "parc-client", "bibliotheques"}      # accès liés à ce PC : jamais exportés
 
 
 class Places:

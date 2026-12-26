@@ -6,6 +6,18 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.50.0 : Atlas apprend le dépannage électronique
+
+- **« Savoir technique »**, dans le menu « Assistant » : 72 fiches livrées avec Atlas. Sécurité, mesures, recherche de panne, pièces équivalentes, consoles (PS1 à PS5, Xbox, Nintendo, rétro),
+  PC et téléphones, appareils de la maison, cartes Arduino, ESP32 et Raspberry Pi. Chaque fiche cite ses sources avec leurs liens.
+- **Dans le chat**, Atlas donne à l'IA seulement les fiches utiles à ta question. Les dangers passent avant la réponse, les fiches et les liens sont dessous. Une question sans rapport n'en reçoit aucune.
+- **18 bibliothèques à télécharger**, lues ensuite sans Internet : iFixit en français (105 678 pages), Electronics Stack Exchange (325 921 pages), Arduino, Raspberry Pi, cours d'ingénierie…
+  Le téléchargement se met en pause et reprend, et l'empreinte publiée par Kiwix est contrôlée avant usage.
+- **Pages en anglais** : ton IA traduit les mots cherchés, lit les pages, te répond en français et donne le lien d'origine.
+- **20 sites à connaître**, en sept langues, avec un bouton qui ouvre « Apprendre un site » sur l'adresse choisie.
+
+Code : `atlas/savoir/`. Mode d'emploi : chapitre « Dépannage électronique » du manuel.
+
 ## Nouveau v0.49.0 : le noyau, tes appareils d'un coup d'œil
 
 - **Le noyau**, au-dessus des jauges : ton PC au centre, tes appareils autour, leur charge mesurée, l'agent et le skill qui travaillent. Un clic ouvre le détail.

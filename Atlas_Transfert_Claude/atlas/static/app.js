@@ -295,6 +295,7 @@ function renderMessage(msg){
   const joined=msg.role==="user"&&Array.isArray(msg.metadata?.files)?msg.metadata.files:[];
   if(joined.length){const box=el("div","file-tiles"+(joined.length===1?" single":""));box.append(...joined.map(f=>fileTile(f)));body.append(box)}
   if(msg.role==="user")txt.textContent=joined.length?stripAttach(msg.content):msg.content;else renderText(txt,msg.content);
+  if(msg.metadata?.savoir)body.append(...savoir.warn(msg.metadata.savoir));
   body.append(txt);
   if(msg.role==="user"&&msg.id&&!state.busy){
     const bar=el("div","user-actions");const c=button("Copier",()=>copyText(stripAttach(msg.content),c),"quiet");
@@ -311,6 +312,7 @@ function renderMessage(msg){
       }
       body.append(box);
     }
+    if(meta.savoir)body.append(savoir.box(meta.savoir));
     if(meta.routing)body.append(subjectLine(msg,meta.routing));
     if(meta.team)body.append(teamBox(meta.team));
     if(meta.metrics?.tokens_per_sec!=null)body.append(el("p","meta","Performance : "+meta.metrics.tokens_per_sec+" tokens/s · "+meta.metrics.total_sec+" s"));
@@ -1040,6 +1042,9 @@ const INFOS={
   navigateur:"Atlas ouvre une page, la lit, remplit un champ ou clique. Il refuse tout site absent de la liste, tes appareils et les adresses privées. Avant un bouton qui envoie, achète, publie ou supprime, il te demande. Il ne remplit jamais un mot de passe ni une carte bancaire.",
   controlepc:"Atlas lit le texte et les boutons d'une fenêtre, comme un lecteur d'écran. Les réglages de Windows, les mots de passe, les terminaux et les navigateurs sont interdits d'office. Tu le vois agir, et bouger la souris suffit à l'arrêter.",
   reflexes:"Pour trois petites questions, Atlas crée un réseau de neurones de poche avec tes corrections. Il l'essaie en silence à côté de sa méthode habituelle, sur des cas qu'il n'a jamais vus. S'il fait nettement mieux, il te le propose. S'il baisse ensuite, il est retiré tout seul. Ces réseaux conseillent Atlas, ils ne remplacent pas ton IA.",
+  savoir:"Une petite IA se trompe vite sur une valeur ou une panne. Atlas lui donne donc les fiches utiles à ta question, affiche les dangers avant la réponse et les fiches avec leurs liens en dessous. Une fiche résume des sources lues une par une. Elle ne remplace ni la notice de ton appareil, ni un professionnel pour le 220 V.",
+  savoirbibliotheques:"Ce sont des copies complètes de grands sites : guides iFixit, questions et réponses d'ingénieurs, cours. Elles viennent de Kiwix, un projet libre. Atlas contrôle le fichier, puis le lit sans Internet. Les pages en anglais servent aussi : ton IA traduit les mots cherchés et te répond en français. Les avis viennent d'internautes et peuvent se tromper.",
+  savoirsites:"Ces sites sont utiles pour l'électronique, dans plusieurs langues. « Apprendre » ouvre « Apprendre un site » avec l'adresse déjà remplie : Atlas lit alors le site petit à petit et en tire des fiches en français. Certains sites refusent d'être lus par un programme, Atlas te le dit.",
   parc:"Tes appareils se relient à ce PC par un lien chiffré, avec une invitation valable une fois. Tu choisis ce que chacun prête : cœurs, mémoire, batterie, température. Chez toi, le Wi-Fi suffit ; dehors, passe par Tailscale. Atlas ne passe jamais par un service sur Internet.",
   parcmode:"Automatique garde la répartition la plus rapide pour une réponse habituelle. Performance fait pareil sans jamais mettre un appareil au repos. Capacité maximale libère la mémoire de ce PC en utilisant les appareils. Économie d'énergie choisit la réponse qui consomme le moins et laisse dormir les appareils. Apprentissage continu lance de petites expériences quand tu n'utilises pas Atlas.",
   parcreparti:"Une IA trop grosse pour ce PC peut poser une partie de ses couches, ou des experts d'un modèle MoE, sur d'autres appareils. Le réseau ralentit souvent : Atlas essaie chaque façon pour de vrai et garde la plus rapide, parfois ce PC seul. Si un appareil disparaît, la réponse reprend sans lui.",
@@ -3341,7 +3346,7 @@ loadProjects().catch(()=>{});
         text("Tu as d'autres appareils, même anciens ? « Mini-datacenter » les relie à ce PC pour porter une IA trop grosse ou entraîner de petits réseaux."),
         text("En bas du menu, « le noyau » dessine ton PC et tes appareils : qui est connecté, qui calcule, et quel agent travaille. Clique dessus pour le détail."),
         text("Tu refais souvent la même demande ? Écris « Crée un agent qui… » dans le chat : Atlas rédige la fiche, et un clic l'ajoute. Tu pourras ensuite lui confier un travail."),
-        row(button("Aller au chat",()=>{$("guide-dialog").close();$("prompt").focus()},"primary"),open("Confier un travail","agent-open"),open("Créer un agent","skills-open"),open("Mode Professeur","teacher-open"),open("Apprendre un site","site-open"),open("Atelier PCB","pcb-open"),open("Mini-datacenter","parc-open"),open("Belles voix","speech-open"))];
+        row(button("Aller au chat",()=>{$("guide-dialog").close();$("prompt").focus()},"primary"),open("Confier un travail","agent-open"),open("Créer un agent","skills-open"),open("Mode Professeur","teacher-open"),open("Apprendre un site","site-open"),open("Atelier PCB","pcb-open"),open("Savoir technique","savoir-open"),open("Mini-datacenter","parc-open"),open("Belles voix","speech-open"))];
     },
   };
   function row(...items){const r=el("div","button-row");r.append(...items);return r}

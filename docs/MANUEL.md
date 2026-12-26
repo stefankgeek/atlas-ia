@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 251 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 97 mots.
+Les 254 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 103 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -20,6 +20,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 - **[Skills et agents](#theme-07_skills)** : [Trouver et activer un skill ou un agent](#skills-activer), [Créer un skill ou un agent dans la discussion](#creer-discussion), [Écrire soi-même un skill ou un agent](#skill-creer), [Les skills, l'IA et les droits d'un agent](#creer-agent), [Choisir l'agent qui fait un travail](#agent-travail), [Essayer une fiche avant de l'ajouter](#essayer-fiche), [Ajouter un skill ou un agent depuis un fichier](#fiche-fichier), [Laisser Atlas créer ses skills tout seul](#evolution-skills), [Demander un skill ou un agent à Atlas](#demander-skill), [Skills conseillés pour un projet](#proposer-skills-projet), [Le choix automatique des skills](#choix-automatique), [Importer des skills depuis GitHub](#skills-github)
 - **[Studio et projets](#theme-08_studio)** : [Créer un programme avec le Studio](#studio-projet), [Corriger un code existant](#studio-corriger), [Demander l'avis d'autres PC](#studio-options), [Autoriser des bibliothèques externes](#studio-bibliotheques), [Retrouver un projet du Studio](#studio-resultats), [Docker, le bac à sable](#docker), [Créer et régler un projet](#projet-reglages), [Ajouter des fichiers à un projet](#projet-fichiers), [La mémoire d'un projet](#projet-memoire), [Exporter, importer ou archiver un projet](#projet-exporter)
 - **[Atelier PCB](#theme-08b_pcb)** : [Créer une carte électronique](#atelier-pcb), [Installer KiCad](#installer-kicad), [Partir d'une photo ou d'un dessin de schéma](#pcb-image), [Corriger un circuit](#pcb-corriger), [Simuler un circuit](#pcb-simulation), [Obtenir les fichiers Gerber](#pcb-gerber), [Circuits en 230 V ou avec une batterie au lithium](#pcb-danger)
+- **[Dépannage électronique](#theme-08c_savoir)** : [Trouver une panne avec le Savoir technique](#savoir-technique), [Télécharger une bibliothèque de réparation](#savoir-bibliotheques), [Des sites d'électronique à faire apprendre](#savoir-sites)
 - **[Explorateur et apprentissage web](#theme-09_web)** : [Apprendre un site entier](#apprendre-site), [Suivre la lecture d'un site](#apprendre-site-suivi), [Régler la lecture des sites](#apprendre-site-reglages), [Lancer une exploration](#explorateur-lancer), [Explorer régulièrement](#explorateur-horaires), [Les sites permis et interdits](#explorateur-sites), [Limiter le nombre de pages](#explorateur-pages), [La veille automatique (Apprentissage web)](#veille), [La lecture approfondie de tes thèmes](#veille-profonde), [Suivre ce qu'Atlas étudie](#veille-suivi), [Le rythme de la veille](#veille-rythme)
 - **[Professeur et examen](#theme-10_professeur)** : [Lancer une séance du Professeur](#professeur-seance), [Choisir la bonne réponse](#professeur-trancher), [Régler les séances](#professeur-regler), [Passer un examen](#examen-passer), [Régler l'examen](#examen-regler), [Ajouter mes propres questions](#ajouter-question-examen)
 - **[Modèle Atlas et entraînement](#theme-11_entrainement)** : [Installer le modèle Atlas](#modele-atlas), [Enseigner une correction](#enseigner-correction), [Entraîner avec ma mémoire](#entrainer-memoire), [Préparer les poids et les modules](#poids-prepares), [L'entraînement automatique](#evolution-auto), [Étapes, exemples et progrès minimal](#entrainement-limites), [Les versions du modèle](#versions-modele)
@@ -67,7 +68,7 @@ Le menu de gauche a sept entrées : Assistant, Mes IA, Catalogue IA, Apprentissa
 
 **Comment faire**
 
-- « Assistant » : discuter, confier un travail, tâches programmées, Studio, Atelier PCB, Explorateur, Skills, Connecteurs, Accès d'Atlas, Belles voix et Direction.
+- « Assistant » : discuter, confier un travail, tâches programmées, Studio, Atelier PCB, Savoir technique, Explorateur, Skills, Connecteurs, Accès d'Atlas, Belles voix et Direction.
 - « Mes IA » : tes IA installées, « Qui fait quoi » et les IA en ligne. « Catalogue IA » : en installer une autre.
 - « Apprentissage » : mémoires, veille web, « Apprendre un site », Professeur, Examen, Réflexes et Atlas-MoE.
 - « Appareils connectés » : Mini-datacenter, ton téléphone, disques, NAS, autres PC et Rig GPU.
@@ -341,7 +342,7 @@ Au démarrage, Atlas regarde si une nouvelle version existe et te demande ton ac
 - S'il te demande de fermer un autre Atlas, ferme-le, puis appuie sur « Réessayer ».
 - Laisse sa fenêtre ouverte : une barre montre chaque étape (téléchargement, sauvegarde, remplacement, vérification), puis Atlas s'ouvre. Compte une à deux minutes, plus si des modules sont à télécharger.
 
-**Exemple** : « Mise à jour vers la version 0.47.2, Téléchargement : 6 Mo sur 9 Mo ». Tu peux aussi lancer METTRE\_A\_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
+**Exemple** : « Mise à jour vers la version 0.50.0, Téléchargement : 6 Mo sur 9 Mo ». Tu peux aussi lancer METTRE\_A\_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
 
 **Conseil** : Pour ne plus vérifier au démarrage, mets ATLAS\_UPDATE\_AUTO=0 dans le fichier .env.
 
@@ -2739,6 +2740,76 @@ Atlas refuse une carte alimentée par la prise de courant ou au-dessus de 60 V :
 **Conseil** : Appuyer sur « J'ai lu et compris le risque » débloque les fichiers, mais ne rend pas la carte sûre. Fais-la vérifier par une personne du métier. Une carte faite avec une version d'Atlas plus ancienne que la 0.47.2 est contrôlée de nouveau à l'ouverture : si elle passe en « À corriger », ne la commande pas.
 
 Voir aussi : [Obtenir les fichiers Gerber](#pcb-gerber) · [Créer une carte électronique](#atelier-pcb)
+
+<a name="theme-08c_savoir"></a>
+## Dépannage électronique
+
+<a name="savoir-technique"></a>
+### Trouver une panne avec le Savoir technique
+
+« Savoir technique » contient des fiches de panne, de mesure et de remplacement, avec leurs sources. Atlas les consulte aussi quand tu lui poses une question dans le chat.
+
+**Pourquoi ?** Une petite IA se trompe vite sur une valeur. Avec la bonne fiche sous les yeux, elle suit la bonne méthode et te donne les liens pour vérifier.
+
+**Comment faire**
+
+- Pose ta question dans le chat, avec l'appareil et la panne.
+- Lis d'abord l'encadré rouge « Danger », s'il y en a un.
+- Sous la réponse, regarde « Savoir technique consulté » : les fiches et leurs liens.
+- Pour chercher toi-même, ouvre « Assistant », puis « Savoir technique », et écris l'appareil et la panne.
+- « En parler à Atlas » prépare une question sur la fiche.
+
+**Exemple** : « Ma PS4 clignote en bleu puis s'éteint » ouvre la fiche de la lumière bleue, avec les causes à vérifier dans l'ordre.
+
+**Conseil** : Lis toujours l'encadré rouge avant d'ouvrir un appareil. Le 220 V et un condensateur chargé peuvent tuer, même prise débranchée. Dans le doute, confie l'appareil à un professionnel. Décoche « Consulter ce savoir dans les discussions » si tu préfères une réponse sans fiches.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/savoir-technique.webp" alt="Capture : Trouver une panne avec le Savoir technique" width="620">
+
+Voir aussi : [Télécharger une bibliothèque de réparation](#savoir-bibliotheques) · [Des sites d'électronique à faire apprendre](#savoir-sites) · [Créer une carte électronique](#atelier-pcb)
+
+<a name="savoir-bibliotheques"></a>
+### Télécharger une bibliothèque de réparation
+
+Une bibliothèque est la copie complète d'un grand site de réparation ou d'électronique. Atlas la lit ensuite sans Internet.
+
+**Pourquoi ?** Les fiches couvrent les pannes fréquentes. Les bibliothèques ajoutent des centaines de milliers de pages : démontages pas à pas et réponses d'ingénieurs.
+
+**Comment faire**
+
+- Ouvre « Savoir technique », partie « Bibliothèques à télécharger ».
+- Appuie sur « Télécharger ». iFixit en français est un bon début.
+- Laisse Atlas ouvert. « Mettre en pause » garde ce qui est déjà là, « Reprendre » continue.
+- Quand elle est « Prête », pose ta question dans le chat : les pages utilisées sont en bas de la réponse.
+
+**Exemple** : Avec « Electronics Stack Exchange », en anglais, demande « pourquoi mon régulateur chauffe ». Ton IA traduit les mots cherchés et te répond en français.
+
+**Conseil** : Compte de 20 Mo à 4,3 Go par bibliothèque, plus 1 Go libre. Les pages sont écrites par des internautes : recoupe avant une réparation chère ou risquée. « Supprimer » rend la place tout de suite.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/savoir-bibliotheques.webp" alt="Capture : Télécharger une bibliothèque de réparation" width="620">
+
+Voir aussi : [Trouver une panne avec le Savoir technique](#savoir-technique) · [Des sites d'électronique à faire apprendre](#savoir-sites) · [Un téléchargement échoue](#telechargement-bloque)
+
+<a name="savoir-sites"></a>
+### Des sites d'électronique à faire apprendre
+
+Une liste de sites et de forums utiles, dans plusieurs langues, avec un bouton pour les faire apprendre à Atlas.
+
+**Pourquoi ?** Les meilleurs dépannages sont souvent dans une autre langue. Atlas lit la page et écrit ses fiches en français.
+
+**Comment faire**
+
+- Ouvre « Savoir technique » et descends à « Sites à connaître ».
+- Clique sur un nom pour ouvrir le site.
+- « Apprendre » ouvre « Apprendre un site » avec l'adresse déjà remplie.
+- Écris ce que tu veux retenir, puis démarre.
+
+**Exemple** : Pour une console rétro, choisis « ConsoleMods » et écris « pannes de la Mega Drive ».
+
+**Conseil** : Un forum entier est très long à lire. Donne un thème précis, ou l'adresse d'une rubrique. Certains sites refusent d'être lus par un programme : Atlas te le dit et s'arrête.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/savoir-sites.webp" alt="Capture : Des sites d'électronique à faire apprendre" width="620">
+
+Voir aussi : [Trouver une panne avec le Savoir technique](#savoir-technique) · [Télécharger une bibliothèque de réparation](#savoir-bibliotheques) · [Apprendre un site entier](#apprendre-site)
 
 <a name="theme-09_web"></a>
 ## Explorateur et apprentissage web
@@ -5179,6 +5250,7 @@ Voir aussi : [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi) · 
 | [Checkpoint](#poids-prepares) | Fichiers complets d'un modèle, utilisés pour l'entraîner ou le répartir. |
 | [Clé API](#cle-hebergeur) | Code secret qui relie une demande à ton compte chez un hébergeur. |
 | [Client JSON (Google)](#relier-google) | Petit fichier qui identifie ta propre application chez Google. |
+| [Condensateur](#savoir-technique) | Composant qui stocke de l'électricité. Il peut rester chargé longtemps après avoir débranché l'appareil. |
 | [Connecteur (MCP)](#connecteurs-ajouter) | Petit programme qui donne un outil à l'IA, comme lire un fichier. |
 | [Console (fenêtre noire)](#fenetre-noire) | Fenêtre qui n'affiche que du texte. Celle d'Atlas montre son activité en direct. |
 | [Contexte](#contexte) | Quantité de texte que le modèle garde sous les yeux pendant une réponse. |
@@ -5197,6 +5269,7 @@ Voir aussi : [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi) · 
 | [Entraînement](#entrainer-memoire) | Modification du modèle à partir d'exemples, pour qu'il retienne quelque chose. |
 | [EPUB](#formats-fichiers) | Format de livre numérique, lisible sur liseuse et téléphone. |
 | [Fiche de savoir-faire](#apprendre-site-suivi) | Résumé écrit par Atlas après la lecture d'un site : pannes, causes, mesures, solutions et sources. |
+| [Fiche technique (datasheet)](#savoir-technique) | Document du fabricant qui donne les valeurs et les limites d'un composant. |
 | [Fichier .env](#jeton-github) | Fichier texte qui garde tes clés et des réglages, sur ton PC. |
 | [Fusion (mélange de modèles)](#melanger-ia) | Calcul d'une IA à partir des neurones de deux IA de la même famille. |
 | [Gerber](#pcb-gerber) | Fichiers que lit un fabricant pour produire un circuit imprimé : une couche par fichier. |
@@ -5209,6 +5282,7 @@ Voir aussi : [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi) · 
 | [Inférence](#mesurer-vitesse) | Le moment où un modèle calcule sa réponse. |
 | [Jeton GitHub](#jeton-github) | Code qui donne accès à un dépôt GitHub privé. Atlas n'en a plus besoin pour ses mises à jour. |
 | [KiCad](#installer-kicad) | Logiciel libre et gratuit pour dessiner des schémas et des cartes électroniques. |
+| [Kiwix](#savoir-bibliotheques) | Projet libre qui prépare des copies de grands sites, lisibles sans Internet. |
 | [Leçon](#lecons) | Question et réponse gardées pour aider ton IA plus tard. |
 | [llama.cpp](#second-moteur) | Programme libre qui fait tourner une IA à partir d'un fichier GGUF. C'est le second moteur d'Atlas. |
 | [LLM (modèle de langage)](#modele-chat) | Programme entraîné à écrire du texte. C'est ce qu'on appelle souvent « une IA ». |
@@ -5218,6 +5292,8 @@ Voir aussi : [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi) · 
 | [Mode agent](#confier-travail) | Façon de travailler où Atlas agit seul, étape par étape, vers un but. |
 | [Modèle](#catalogue) | Le fichier qui contient ce que l'IA a appris. |
 | [MoE (mélange d'experts)](#modele-atlas) | Modèle divisé en experts, dont une partie seulement travaille à chaque mot. |
+| [Mosfet](#savoir-technique) | Transistor qui commute de forts courants, très courant dans les alimentations et les cartes mères. |
+| [Multimètre](#savoir-technique) | Appareil qui mesure les tensions, les courants et les résistances. |
 | [NAS](#bibliotheque-externe) | Boîtier avec des disques, relié au réseau de la maison, pour ranger des fichiers. |
 | [Non censuré (abliterated)](#non-censure) | Se dit d'un modèle dont on a retiré les refus. Il répond à presque tout, sans être plus fiable. |
 | [Noyau](#noyau) | Dessin de ton PC et de ses appareils, avec leur charge et l'agent qui travaille. |
@@ -5258,3 +5334,4 @@ Voir aussi : [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi) · 
 | [VPN](#ports-reseau) | Tunnel privé entre des machines éloignées. |
 | [VRAM](#economie-vram) | Mémoire de la carte graphique. C'est elle qui limite souvent la taille du modèle. |
 | [Vulkan](#moteur-amd) | Façon de faire calculer une carte graphique, compatible avec toutes les Radeon récentes. |
+| [ZIM](#savoir-bibliotheques) | Format des bibliothèques de Kiwix : un site entier dans un seul fichier. |

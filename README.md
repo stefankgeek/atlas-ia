@@ -128,7 +128,7 @@ et le plus souvent une capture. Les captures montrent des données d'exemple, pa
 
 | Entrée du menu | Ce que tu y trouves |
 |---|---|
-| [**Assistant**](#assistant) | [Le chat](#le-chat) · [Confier un travail](#confier-un-travail) · [Tâches programmées](#tâches-programmées) · [Projets](#projets) · [Studio autonome](#studio-autonome) · [Atelier PCB](#atelier-pcb) · [Explorateur web, apprentissage web et « Apprendre un site »](#explorateur-web-et-apprentissage-web) · [Skills et agents](#skills-et-agents) · [Connecteurs](#connecteurs) · [Accès d'Atlas](#accès-datlas) · [Direction d'Atlas](#direction-datlas) |
+| [**Assistant**](#assistant) | [Le chat](#le-chat) · [Confier un travail](#confier-un-travail) · [Tâches programmées](#tâches-programmées) · [Projets](#projets) · [Studio autonome](#studio-autonome) · [Atelier PCB](#atelier-pcb) · [Savoir technique](#savoir-technique) · [Explorateur web, apprentissage web et « Apprendre un site »](#explorateur-web-et-apprentissage-web) · [Skills et agents](#skills-et-agents) · [Connecteurs](#connecteurs) · [Accès d'Atlas](#accès-datlas) · [Direction d'Atlas](#direction-datlas) |
 | [**Mes IA et Catalogue IA**](#mes-ia-et-catalogue-ia) | [Modèles et moteur local](#modèles-et-moteur-local) · [IA en ligne](#ia-en-ligne) |
 | [**Apprentissage**](#apprentissage) | [Mémoire personnelle et mémoire locale](#mémoire-personnelle-et-mémoire-locale) · [Mode Professeur et Examen](#mode-professeur-et-examen) · [Réflexes](#réflexes) · [Atlas-MoE & évolution : entraîner ton modèle](#atlas-moe--évolution--entraîner-ton-modèle) |
 | [**Appareils connectés**](#appareils-connectés) | [Mini-datacenter](#mini-datacenter) · [Mon téléphone](#mon-téléphone) · [Disques & NAS](#disques--nas) · [Plusieurs machines](#plusieurs-machines) |
@@ -261,6 +261,20 @@ Tout se passe sur ton PC. Atlas ne commande rien.
 | [230 V et lithium](docs/MANUEL.md#pcb-danger) | Atlas refuse une carte alimentée par la prise, une puce qui reçoit trop de volts ou un régulateur trop chargé. Pour le reste, un avertissement, puis ton accord. |
 
 ![L'Atelier PCB](docs/captures/atelier-pcb.webp)
+
+#### Savoir technique
+
+Pannes, mesures, réparations et pièces de remplacement. Quand ta question parle d'électronique, Atlas donne à l'IA les fiches utiles, affiche les dangers avant la réponse et les liens dessous.
+
+| Fonction | Ce qu'elle fait |
+|---|---|
+| [72 fiches de dépannage](docs/MANUEL.md#savoir-technique) | Déjà dans Atlas, avec leurs sources : sécurité, mesures, consoles, PC, téléphones, appareils de la maison, Arduino, ESP32, Raspberry Pi. |
+| [18 bibliothèques à télécharger](docs/MANUEL.md#savoir-bibliotheques) | iFixit, Electronics Stack Exchange, cours LibreTexts… De 20 Mo à 4,3 Go chacune, lues ensuite sans Internet. |
+| [20 sites à connaître](docs/MANUEL.md#savoir-sites) | En plusieurs langues, avec un bouton pour les faire apprendre à Atlas. |
+
+Ces conseils ne remplacent ni la notice de l'appareil, ni un professionnel : le 220 V et un condensateur chargé peuvent tuer.
+
+![Le Savoir technique](docs/captures/savoir-technique.webp)
 
 #### Explorateur web et apprentissage web
 
@@ -691,6 +705,7 @@ Le [fichier `.env`](docs/MANUEL.md#jeton-github) garde tes clés et quelques ré
 | Protection du PC | Coupure testée avec des mesures simulées ; température d'une vraie carte AMD sous Windows non vérifiée |
 | Laboratoire neuronal | Mélange, allégement et retrait de couches exécutés sur de vraies IA de 0,6 milliard de paramètres sous Linux, sur processeur ; pas sur une grande IA ni sous Windows |
 | Atelier PCB | KiCad installé par Atlas sur un Windows neuf, puis 8 circuits modèles fabriqués et simulés sans erreur, sous Windows et sous Linux ; aucune carte n'a été commandée ni montée |
+| Savoir technique | Trois vraies bibliothèques (iFixit FR, Electronics Stack Exchange, LibreTexts) téléchargées, contrôlées et lues sous Linux ; une petite téléchargée, mise en pause, reprise, lue et supprimée sur un Windows de GitHub. Fiches écrites d'après des sources ouvertes une par une ; aucune panne réparée pour de vrai |
 | Travaux confiés et tâches | Vrais fichiers, annulation et reprise après coupure, avec une IA simulée ; qualité avec une vraie IA inconnue |
 | Navigateur et logiciels du PC | Vrai Chromium sous Linux, vrais Edge et Bloc-notes sur un Windows de GitHub ; pas sur un PC personnel |
 | Google | Service simulé ; aucun vrai compte |
@@ -763,6 +778,7 @@ atlas-ia/
 │   │   ├── evolutive/        ACEE, DNGE, ANRE et Guardian
 │   │   ├── neurolab.py       Laboratoire neuronal
 │   │   ├── pcb/              Atelier PCB
+│   │   ├── savoir/           fiches de dépannage et bibliothèques
 │   │   ├── labo/             Labo sécurité
 │   │   ├── manuel/           fiches du manuel intégré
 │   │   ├── updater.py        mises à jour

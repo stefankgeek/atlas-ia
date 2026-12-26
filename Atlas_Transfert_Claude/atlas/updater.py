@@ -392,7 +392,7 @@ AREAS = {"page": "Pages web", "noyau": "Noyau et appareils connectés", "parc": 
     "neurolab": "Laboratoire neuronal", "stockage": "Rangement, protection du PC et machines", "routeur": "Choix de l'IA et travail à plusieurs", "interface": "Apparence, menu et arrêt général", "installation": "Installation des IA", "hub": "Catalogue et mises à jour des IA", "llamacpp": "Second moteur (llama.cpp)", "installed": "Mes IA installées",
     "generation": "Réponses du modèle", "gpu": "Carte graphique", "guide": "Premiers pas", "http": "Interface",
     "labo": "Labo sécurité", "load": "Charge du PC", "manual": "Manuel", "languages": "Langages du Studio", "memory_training": "Entraînement avec la mémoire",
-    "moe": "Atlas-MoE", "pcb": "Atelier PCB", "online": "IA en ligne", "personal": "Mémoire personnelle", "pipeline": "Réseau de calcul",
+    "moe": "Atlas-MoE", "pcb": "Atelier PCB", "savoir": "Savoir technique", "online": "IA en ligne", "personal": "Mémoire personnelle", "pipeline": "Réseau de calcul",
     "pipeline_neural": "Réseau de calcul", "projects": "Projets", "raccourcis": "Raccourcis Windows", "scripts_bat": "Scripts Windows",
     "setup_auto": "Vérifier et réparer", "install_all": "Tout installer", "instance": "Un seul Atlas à la fois", "skill_evolution": "Skills et agents", "skill_select": "Skills et agents",
     "skills": "Skills et agents", "teacher": "Mode Professeur", "think": "Réflexion du modèle", "uncensored": "Niveaux du chat",

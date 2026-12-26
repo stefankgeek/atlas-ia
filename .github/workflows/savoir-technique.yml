@@ -1,0 +1,37 @@
+name: Savoir technique
+
+# Le lecteur de bibliothèques (libzim), la reprise du téléchargement et la suppression du fichier sont essayés sur de vrais systèmes.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/**"]
+    paths:
+      - "Atlas_Transfert_Claude/atlas/savoir/**"
+      - "Atlas_Transfert_Claude/tests/test_savoir.py"
+      - "outils/savoir_essai.py"
+      - ".github/workflows/savoir-technique.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  bibliotheque:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r Atlas_Transfert_Claude/requirements.txt
+      - name: Tests des fiches
+        working-directory: Atlas_Transfert_Claude
+        run: python -m unittest -v tests.test_savoir
+      - name: Vraie bibliothèque de 20 Mo, avec pause et reprise
+        run: python outils/savoir_essai.py

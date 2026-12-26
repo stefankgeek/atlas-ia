@@ -198,7 +198,7 @@ def run_tools(engine, model, messages, tools, call_tool, approve, used, warnings
 
 def reply(engine, memory, chat, user, model, web_mode="off", persona="general", use_memory=True,
           progress=lambda _: None, num_ctx=8192, num_predict=2048, expert_advice=(), skills_context="", skills_used=(), files=(), think=False, images=(),
-          tools=None, call_tool=None, approve=None, level="normal"):
+          tools=None, call_tool=None, approve=None, level="normal", knowledge=("", {})):
     user = user.strip()
     if not user:
         raise ValueError("Écris un message.")
@@ -271,7 +271,7 @@ def reply(engine, memory, chat, user, model, web_mode="off", persona="general", 
     if images:
         system += "\n\n" + vision.RULE
     # Plafonds distincts pour conserver de la place à la question et à la réponse.
-    context = []
+    context = [knowledge[0]] if knowledge[0] else []            # v0.50.0 : fiches et bibliothèques techniques, en premier car elles sont vérifiées
     for i, source in enumerate(sources):
         context.append(f"[S{i+1}] {source['title']}\nURL : {source['url']}\nType : {source['kind']}\n{source['text'][:3500 if deep else 1500]}")
     if matches:
@@ -326,6 +326,7 @@ def reply(engine, memory, chat, user, model, web_mode="off", persona="general", 
         "thinking": thinking[:60000], "tools": used_tools,
         "sources": [{"id":f"S{i+1}","url":s["url"],"title":s["title"],"kind":s["kind"],"excerpt":s["text"][:6000]} for i,s in enumerate(sources)],
         "memory": [{"id":h["id"],"title":h["title"]} for h in matches],
+        **({"savoir": knowledge[1]} if knowledge[1] else {}),
         "query": query, "warnings":warnings, "model":model, "experts": [ {k:v for k,v in e.items() if k != "answer"} for e in expert_advice ], "metrics":getattr(engine,"last_metrics",{}),
         "skills": [{"id":s["id"],"name":s["name"],"kind":s["kind"]} for s in skills_used],
         "standalone": not history,

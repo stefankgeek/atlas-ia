@@ -962,3 +962,22 @@ details.expert>summary:hover{color:var(--ink)}
 #workspace-list .diag-row>div{flex:1 1 160px}
 #workspace-list .diag-row button{margin:0}
 @media(max-width:480px){#downloads-dialog h2{font-size:17px}}
+/* v0.50.0 : Savoir technique */
+.savoir-danger,.panel p.savoir-danger{margin:0;color:var(--ink,inherit);padding:8px 10px;border-radius:8px;border:1px solid light-dark(#e3a3a3,#7c3a3a);background:light-dark(#fdf0f0,#341c1c);font-size:13px;line-height:1.5}
+.message-inner>.savoir-danger{margin-bottom:8px}
+.savoir-line{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:12px}
+.savoir-line button{text-align:left;font-size:13px}
+.savoir-line a,.savoir-site a,.savoir-sheet a{color:var(--accent-text)}
+.savoir-chapter{border:1px solid var(--line);border-radius:10px;margin-top:8px;padding:0 12px}
+.savoir-chapter>summary{padding:12px 0;font-weight:650;cursor:pointer}
+.savoir-chapter>summary small{margin-left:8px;color:var(--sub);font-weight:400}
+.savoir-sheet{border-top:1px solid var(--line);padding:2px 0;font-size:14px}
+.savoir-sheet>summary{padding:9px 0;cursor:pointer}
+.savoir-sheet ul{margin:8px 0;padding-left:20px;line-height:1.55}
+.savoir-sheet>button{margin:8px 0 12px}
+.savoir-page{white-space:pre-line;line-height:1.55}
+.savoir-library{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:8px}
+.savoir-library p{margin:6px 0;font-size:13px;line-height:1.5}
+.savoir-library progress{width:100%}
+.savoir-site{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:9px 0}
+.savoir-site small{display:block;color:var(--sub);line-height:1.45}

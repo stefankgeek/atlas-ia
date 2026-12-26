@@ -16,6 +16,7 @@ Certificat | Carte d'identité numérique d'une machine ou d'un site. | inscrire
 Checkpoint | Fichiers complets d'un modèle, utilisés pour l'entraîner ou le répartir. | poids-prepares
 Clé API | Code secret qui relie une demande à ton compte chez un hébergeur. | cle-hebergeur
 Client JSON (Google) | Petit fichier qui identifie ta propre application chez Google. | relier-google
+Condensateur | Composant qui stocke de l'électricité. Il peut rester chargé longtemps après avoir débranché l'appareil. | savoir-technique
 Connecteur (MCP) | Petit programme qui donne un outil à l'IA, comme lire un fichier. | connecteurs-ajouter
 Console (fenêtre noire) | Fenêtre qui n'affiche que du texte. Celle d'Atlas montre son activité en direct. | fenetre-noire
 Contexte | Quantité de texte que le modèle garde sous les yeux pendant une réponse. | contexte
@@ -34,6 +35,7 @@ Empreinte (SHA-256) | Longue suite de caractères qui identifie un fichier ou un
 Entraînement | Modification du modèle à partir d'exemples, pour qu'il retienne quelque chose. | entrainer-memoire
 EPUB | Format de livre numérique, lisible sur liseuse et téléphone. | formats-fichiers
 Fiche de savoir-faire | Résumé écrit par Atlas après la lecture d'un site : pannes, causes, mesures, solutions et sources. | apprendre-site-suivi
+Fiche technique (datasheet) | Document du fabricant qui donne les valeurs et les limites d'un composant. | savoir-technique
 Fichier .env | Fichier texte qui garde tes clés et des réglages, sur ton PC. | jeton-github
 Fusion (mélange de modèles) | Calcul d'une IA à partir des neurones de deux IA de la même famille. | melanger-ia
 Gerber | Fichiers que lit un fabricant pour produire un circuit imprimé : une couche par fichier. | pcb-gerber
@@ -46,6 +48,7 @@ Hugging Face | Site où les éditeurs publient leurs IA. Atlas y cherche et y t�
 Inférence | Le moment où un modèle calcule sa réponse. | mesurer-vitesse
 Jeton GitHub | Code qui donne accès à un dépôt GitHub privé. Atlas n'en a plus besoin pour ses mises à jour. | jeton-github
 KiCad | Logiciel libre et gratuit pour dessiner des schémas et des cartes électroniques. | installer-kicad
+Kiwix | Projet libre qui prépare des copies de grands sites, lisibles sans Internet. | savoir-bibliotheques
 Leçon | Question et réponse gardées pour aider ton IA plus tard. | lecons
 llama.cpp | Programme libre qui fait tourner une IA à partir d'un fichier GGUF. C'est le second moteur d'Atlas. | second-moteur
 LLM (modèle de langage) | Programme entraîné à écrire du texte. C'est ce qu'on appelle souvent « une IA ». | modele-chat
@@ -55,6 +58,8 @@ Miniature | Petite image qui montre le contenu d'un fichier sans l'ouvrir. | joi
 Mode agent | Façon de travailler où Atlas agit seul, étape par étape, vers un but. | confier-travail
 Modèle | Le fichier qui contient ce que l'IA a appris. | catalogue
 MoE (mélange d'experts) | Modèle divisé en experts, dont une partie seulement travaille à chaque mot. | modele-atlas
+Mosfet | Transistor qui commute de forts courants, très courant dans les alimentations et les cartes mères. | savoir-technique
+Multimètre | Appareil qui mesure les tensions, les courants et les résistances. | savoir-technique
 NAS | Boîtier avec des disques, relié au réseau de la maison, pour ranger des fichiers. | bibliotheque-externe
 Non censuré (abliterated) | Se dit d'un modèle dont on a retiré les refus. Il répond à presque tout, sans être plus fiable. | non-censure
 Noyau | Dessin de ton PC et de ses appareils, avec leur charge et l'agent qui travaille. | noyau
@@ -95,3 +100,4 @@ Validation | Exemples mis de côté pour vérifier qu'un entraînement a vraimen
 VPN | Tunnel privé entre des machines éloignées. | ports-reseau
 VRAM | Mémoire de la carte graphique. C'est elle qui limite souvent la taille du modèle. | economie-vram
 Vulkan | Façon de faire calculer une carte graphique, compatible avec toutes les Radeon récentes. | moteur-amd
+ZIM | Format des bibliothèques de Kiwix : un site entier dans un seul fichier. | savoir-bibliotheques

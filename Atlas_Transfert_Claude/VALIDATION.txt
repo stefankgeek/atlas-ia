@@ -731,3 +731,15 @@ v0.49.0-exp (le noyau), 26/12/2026 :
 - tests/test_noyau.py : état de chaque appareil (page ouverte, fermée, calcul, pause, absent, dans Tailscale sans être relié), agent et skills pendant et après une vraie demande au serveur, charge inconnue laissée vide.
 - Page ouverte dans Chromium à 1280 px (clair et sombre) et 390 px : menu, fenêtre, aucun débordement. Appareils fictifs.
 - NON vérifié : un vrai téléphone relié et la liste Tailscale d'un vrai compte.
+
+v0.50.0-exp (Savoir technique), 26/12/2026 :
+- Suite complète sous Linux : 1 034 tests, 21 ignorés, un seul échec (nom de « test_savoir » absent de la liste des mises à jour), corrigé puis relancé seul avec succès.
+- tests/test_savoir.py : 72 fiches bien formées et sourcées, 13 questions courantes et leur fiche, 12 demandes hors sujet sans fiche, danger en tête, suite d'une question, reprise d'un téléchargement
+  sur le miroir, fichier modifié refusé, pause, disque plein, bibliothèque illisible, réglage coupé.
+- Vrais téléchargements chez Kiwix : iFixit en français (reprise à 3 Go sur 3,7), Objets connectés (pause et reprise). Electronics Stack Exchange (empreinte comparée à celle de Kiwix) et LibreTexts lus aussi.
+  Une recherche dans trois bibliothèques à la fois : environ une seconde.
+- Chat essayé avec une vraie petite IA (qwen2.5:3b, processeur) : bonnes fiches choisies, mots traduits en anglais. Cette petite IA oublie parfois le danger et déforme un détail :
+  le danger est donc affiché par Atlas avant la réponse, et les pages à côté du sujet sont écartées. La qualité avec une plus grande IA n'est pas mesurée.
+- Écran vu dans Chromium, clair, sombre et 390 px.
+- Windows et Ubuntu de GitHub, Python 3.12 : tests des fiches, puis vraie bibliothèque de 20 Mo mise en pause, reprise, lue et supprimée.
+- NON vérifié : une vraie réparation faite avec ces fiches, et le PC Windows de l'auteur.
