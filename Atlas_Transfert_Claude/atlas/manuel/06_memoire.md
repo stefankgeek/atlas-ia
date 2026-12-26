@@ -27,15 +27,15 @@ Exemple: Titre « Conventions de mes projets Python », contenu « Noms de varia
 Conseil: Mets dans le titre les mots que tu utiliseras dans tes questions. N'y écris pas de mot de passe.
 
 ## importer-documents | Importer des documents
-reglages: import-files
-montre: .file-button
-questions: importer un pdf dans la mémoire ; apprendre un document ; ajouter un livre ; importer un word dans la mémoire
-mots: importer document pdf texte word excel epub
+reglages: import-files import-folder
+montre: .import-choices
+questions: importer un pdf dans la mémoire ; importer un dossier entier ; ajouter tous les fichiers d'un dossier à la mémoire ; apprendre un document ; ajouter un livre ; importer un word dans la mémoire
+mots: importer document dossier sous-dossier répertoire pdf texte word excel epub
 voir: ajouter-note joindre-fichier formats-fichiers projet-fichiers
 Atlas découpe tes documents et les garde en mémoire pour toutes tes conversations.
-Comment: Ouvre « Mémoire locale ». | Appuie sur « Choisir des fichiers » (8 Mio maximum chacun) : PDF, Word, Excel, PowerPoint, LibreOffice, EPUB, texte, code ou archive.
-Exemple: Importe la notice PDF d'un appareil, puis demande « Comment le réinitialiser ? ».
-Conseil: Windows lit le texte d'un PDF scanné ou d'une photo, avec parfois des erreurs. Pour un seul message, utilise plutôt le trombone.
+Comment: Ouvre « Mémoire locale ». | « Choisir des fichiers » (8 Mio maximum chacun) : PDF, Word, Excel, PowerPoint, LibreOffice, EPUB, texte, code ou archive. | « Choisir un dossier » : Atlas lit tous ses fichiers, sous-dossiers compris. Si une fenêtre demande de confirmer l'envoi des fichiers, accepte : ils restent sur ton PC. | Garde Atlas ouvert jusqu'à la fin. « Arrêter » garde ce qui est déjà ajouté. | Ouvre « Voir les fichiers non lus » pour savoir ce qui manque, et pourquoi.
+Exemple: Choisis le dossier « Notices » de ta maison, puis demande « Comment réinitialiser la chaudière ? ».
+Conseil: Tu peux choisir de nouveau le même dossier plus tard : Atlas ajoute seulement les fichiers nouveaux ou modifiés. L'ancienne version d'un fichier modifié reste, à toi de la supprimer. Les vidéos, la musique et les programmes n'ont pas de texte à lire. Windows lit le texte d'un PDF scanné ou d'une photo, avec parfois des erreurs. Pour un seul message, utilise plutôt le trombone.
 
 ## filtrer-notes | Retrouver, modifier ou supprimer une note
 reglages: note-filter

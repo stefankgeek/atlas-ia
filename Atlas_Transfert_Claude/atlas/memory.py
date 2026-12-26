@@ -74,6 +74,7 @@ class Memory:
                 CREATE TABLE IF NOT EXISTS pieces(id INTEGER PRIMARY KEY, note INTEGER NOT NULL REFERENCES notes(id) ON DELETE CASCADE, text TEXT NOT NULL);
                 CREATE TABLE IF NOT EXISTS learned(url TEXT PRIMARY KEY, note INTEGER NOT NULL REFERENCES notes(id) ON DELETE CASCADE,
                     digest TEXT NOT NULL, retrieved REAL NOT NULL);
+                CREATE INDEX IF NOT EXISTS notes_debut ON notes(kind, substr(text,1,120));
             """)
             try:
                 c.executescript("""
@@ -215,6 +216,23 @@ class Memory:
                             (title,text,kind,time.time())).lastrowid
             c.executemany("INSERT INTO pieces(note,text) VALUES(?,?)", ((nid,p) for p in chunks(text)))
             return nid
+
+    def import_document(self, path, text):
+        """v0.47.0 : document venu d'un dossier, nommé par son chemin. Rien n'est remplacé : un texte déjà en mémoire
+        n'est pas ajouté deux fois, un fichier modifié donne une deuxième connaissance, datée."""
+        parts = [p for p in re.sub(r"[\x00-\x1f]", " ", path).replace("\\", "/").split("/") if p.strip()]
+        title = "/".join(parts)
+        if len(title) > 160:                    # la fin du chemin porte le nom du fichier
+            title = "…" + title[-159:]
+        text = text.strip()[:MAX_DOCUMENT_TEXT]
+        with self.connect() as c:
+            same = c.execute("SELECT id FROM notes WHERE kind='document' AND substr(text,1,120)=substr(?,1,120) AND text=?", (text, text)).fetchone()
+            if same:
+                return same["id"], "connu"
+            changed = c.execute("SELECT 1 FROM notes WHERE kind='document' AND title=?", (title,)).fetchone()
+        if changed:
+            title += time.strftime(" (%d/%m/%Y)")
+        return self.add_note(title, text, "document"), "modifie" if changed else "ajoute"
 
     def learn_source(self,source,max_sources=None):
         max_sources=self.max_sources if max_sources is None else max_sources

@@ -22,6 +22,23 @@ Une bibliothèque de plus, installée toute seule par la mise à jour : numpy (l
 
 Code : `atlas/parc/`, `atlas/static/parc.js` et `atlas/static/telephone-calcul.js`. Mode d'emploi : chapitre « Mini-datacenter » du manuel.
 
+## Nouveau v0.47.0 : un dossier entier dans la mémoire
+
+- **« Choisir un dossier »**, dans « Enrichir la mémoire » : Atlas lit tous les fichiers du dossier et de ses sous-dossiers, avec une barre d'avancement et un bouton « Arrêter ».
+- **Chaque connaissance porte le chemin du fichier**, par exemple « Notices/Cuisine/four.pdf » : deux fichiers du même nom ne se confondent pas.
+- **Choisir de nouveau le même dossier** ajoute seulement ce qui est nouveau ou modifié. Rien n'est remplacé ni supprimé.
+- **Les fichiers non lus** sont listés à la fin, avec la raison : vidéo, mot de passe, plus de 8 Mio…
+
+Mode d'emploi : fiche « Importer des documents » du manuel.
+
+## Nouveau v0.46.0 : les options du message se cachent
+
+- **Un seul bouton « Options »** sous la zone de texte montre le modèle, Internet, la réflexion, la mémoire, le niveau, le mode, le style, l'agent et le reste. Il remplace « Plus d'options ».
+- **Cachées au départ**, elles se recachent dès que tu cliques dans ton message, que tu écris ou que tu appuies sur Échap. La zone de texte prend moins de place, même en Mode expert.
+- **À côté du bouton**, Atlas écrit l'IA choisie et seulement ce que tu as changé : « Recherche approfondie », « Réflexion », « Extrême »…
+
+Code : `chatOptions` et `optionsNow` dans `atlas/static/app.js`. Mode d'emploi : fiche « Ouvrir et cacher les options du message » du manuel.
+
 ## Nouveau v0.45.0 : de belles pages web
 
 - **L'IA écrit le contenu, Atlas fait le design** : couleurs, polices, dessins, icônes et animations sont fournis par Atlas. Même une petite IA donne une page soignée, et rien n'est chargé sur Internet.

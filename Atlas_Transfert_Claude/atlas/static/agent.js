@@ -434,7 +434,7 @@ const creation=(()=>{
     box.append(note,bar);return box;
   }
   const closeAll=()=>document.querySelectorAll("dialog[open]").forEach(d=>d.close());
-  async function talk(id){await loadChatAgents();moreOptions(true);$("chat-agent").value=id;$("use-skills").checked=true;$("prompt").focus()}
+  async function talk(id){await loadChatAgents();$("chat-agent").value=id;$("use-skills").checked=true;optionsNow();$("prompt").focus()}
   function card(msg){
     const again=button("Répondre avec des mots",()=>{const asked=state.messages[state.messages.indexOf(msg)-1];if(asked?.role==="user"&&!state.busy)resendFrom(asked,stripAttach(asked.content),{create:false})},"secondary");
     again.title="Pose la même question à ton IA, sans créer de fiche";

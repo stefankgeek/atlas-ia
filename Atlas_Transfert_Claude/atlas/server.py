@@ -750,7 +750,9 @@ class Handler(BaseHTTPRequestHandler):
                 self.json({"id":m.add_note(str(data["title"]),str(data["text"]),str(data.get("kind","note"))[:30])})
             elif path == "/api/notes/import":
                 name,text = decode_file(data)
-                self.json({"id":m.add_note(name,text,"document")})
+                if data.get("path"):
+                    nid,result = m.import_document(str(data["path"])[:2000],text); self.json({"id":nid,"result":result})
+                else:self.json({"id":m.add_note(name,text,"document")})
             elif path == "/api/notes/update":
                 m.update_note(int(data["id"]),str(data["title"]),str(data["text"])); self.json({"ok":True})
             elif path == "/api/notes/delete":

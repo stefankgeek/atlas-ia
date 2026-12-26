@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 249 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 96 mots.
+Les 250 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 96 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -11,7 +11,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 ## Sommaire
 
 - **[Bien démarrer](#theme-01_demarrer)** : [Par où commencer ?](#premiers-pas), [Où se trouve chaque outil ?](#menu), [Thème clair ou sombre](#apparence), [Choisir le dossier des téléchargements](#telechargements-reglages), [Le Mode expert](#mode-expert), [Protéger mon PC de la chaleur](#protection-pc), [Tout arrêter d'un coup](#tout-arreter), [Tout installer en une fois](#tout-installer), [Vérifier et réparer Atlas](#verifier-reparer), [L'adresse IP de ce PC](#adresse-ip), [Une seule fenêtre d'Atlas à la fois](#une-seule-fenetre), [L'adresse et le port de l'interface d'Atlas](#adresse-interface), [Où sont mes données ?](#dossier-donnees), [Sauvegarder mes données](#sauvegarder), [Mettre Atlas à jour](#mises-a-jour), [Le fichier .env](#jeton-github), [Les jauges CPU, GPU, RAM et VRAM](#charge-pc), [Voir ce que fait Atlas en direct](#activite), [La fenêtre noire qui s'ouvre avec Atlas](#fenetre-noire), [Désinstaller Atlas](#desinstaller), [Reprendre mes données après une réinstallation](#reprendre-donnees)
-- **[Le chat](#theme-02_chat)** : [Poser une question](#poser-question), [Faire un calcul sans IA](#calcul-direct), [Choisir l'IA qui répond](#modele-chat), [Mode Généraliste ou Développeur](#mode-chat), [Style de réponse](#style-reponse), [Agents et skills dans le chat](#agent-chat), [Recherche Internet dans le chat](#internet-chat), [Le mode Réflexion](#reflexion), [La case Mémoire](#memoire-chat), [Le niveau : Normal, Non censuré ou Extrême](#non-censure), [La case Connecteurs](#connecteurs-chat), [La case Experts réseau](#experts-reseau), [Le travail à plusieurs](#travail-a-plusieurs), [Joindre un fichier ou une image](#joindre-fichier), [Quels fichiers Atlas sait lire et créer](#formats-fichiers), [Créer un PDF, un Word ou une archive](#creer-document), [Télécharger un fichier, compressé ou non](#telecharger), [Ouvrir un fichier protégé par un mot de passe](#fichier-protege), [Faire lire une image à Atlas](#images-vision), [Retenir ce que montre une image](#retenir-image), [Dicter et écouter les réponses](#dicter), [Installer une belle voix](#belles-voix), [Changer ou désinstaller la voix](#changer-voix), [Faire lire Atlas avec ma voix](#ma-voix), [Mes fichiers](#mes-fichiers), [Retrouver une conversation](#retrouver-conversation), [Exporter ou supprimer une conversation](#exporter-conversation), [Ouvrir le code à droite](#code-a-droite), [Le panneau d'aperçu](#apercu-artefact), [Une conversation éphémère](#conversation-ephemere), [Partager une conversation](#partager-conversation)
+- **[Le chat](#theme-02_chat)** : [Poser une question](#poser-question), [Faire un calcul sans IA](#calcul-direct), [Ouvrir et cacher les options du message](#options-message), [Choisir l'IA qui répond](#modele-chat), [Mode Généraliste ou Développeur](#mode-chat), [Style de réponse](#style-reponse), [Agents et skills dans le chat](#agent-chat), [Recherche Internet dans le chat](#internet-chat), [Le mode Réflexion](#reflexion), [La case Mémoire](#memoire-chat), [Le niveau : Normal, Non censuré ou Extrême](#non-censure), [La case Connecteurs](#connecteurs-chat), [La case Experts réseau](#experts-reseau), [Le travail à plusieurs](#travail-a-plusieurs), [Joindre un fichier ou une image](#joindre-fichier), [Quels fichiers Atlas sait lire et créer](#formats-fichiers), [Créer un PDF, un Word ou une archive](#creer-document), [Télécharger un fichier, compressé ou non](#telecharger), [Ouvrir un fichier protégé par un mot de passe](#fichier-protege), [Faire lire une image à Atlas](#images-vision), [Retenir ce que montre une image](#retenir-image), [Dicter et écouter les réponses](#dicter), [Installer une belle voix](#belles-voix), [Changer ou désinstaller la voix](#changer-voix), [Faire lire Atlas avec ma voix](#ma-voix), [Mes fichiers](#mes-fichiers), [Retrouver une conversation](#retrouver-conversation), [Exporter ou supprimer une conversation](#exporter-conversation), [Ouvrir le code à droite](#code-a-droite), [Le panneau d'aperçu](#apercu-artefact), [Une conversation éphémère](#conversation-ephemere), [Partager une conversation](#partager-conversation)
 - **[Pages web et sites](#theme-02b_pages)** : [Créer une belle page web](#page-web), [Changer le style et les couleurs d'une page](#page-style), [S'inspirer d'un site que tu aimes](#page-ambiance), [Modifier une page à la souris](#page-retoucher), [Vérifier qu'une page est lisible](#page-controle), [Faire un site de plusieurs pages](#page-site)
 - **[Modèles et moteur local](#theme-03_modeles)** : [Choisir et installer une IA locale](#catalogue), [Choisir la meilleure IA pour mon PC](#meilleure-ia), [Chercher une autre IA](#chercher-ia), [Ajouter une source d'IA](#sources-ia), [Le second moteur : Qwen4 et les IA en plusieurs fichiers](#second-moteur), [Utiliser une IA déjà sur un disque](#ajouter-gguf), [Mettre à jour mes IA](#maj-ia), [Garder les fichiers d'origine des IA](#fichiers-origine), [Mes IA installées](#mes-ia), [Choisir l'IA par défaut](#ia-par-defaut), [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi), [Donner une IA à un sujet](#ia-par-sujet), [Comparer deux IA](#comparer-ia), [Supprimer une IA du PC](#supprimer-ia), [Le moteur Ollama](#moteur-ollama), [Le matériel détecté](#materiel-detecte), [Choisir la carte graphique](#carte-graphique), [Vulkan ou ROCm pour les cartes AMD](#moteur-amd), [Économiser la mémoire de la carte](#economie-vram), [Mesurer la vitesse de l'IA](#mesurer-vitesse), [Installer un modèle précis](#installer-par-nom), [Contexte maximal](#contexte), [Réponse maximale](#reponse-maximale)
 - **[IA en ligne](#theme-04_en_ligne)** : [Autoriser ou couper les IA en ligne](#enligne-activer), [Ajouter la clé d'un hébergeur gratuit](#cle-hebergeur), [Le Routeur Atlas](#routeur), [Les limites gratuites](#quotas), [Les leçons apprises en ligne](#lecons)
@@ -134,7 +134,7 @@ Le Mode expert montre tout le temps les outils et les réglages avancés.
 - Ouvre « Paramètres », puis « Apparence & mode ».
 - Coche « Toujours montrer les outils et réglages avancés ».
 
-**Exemple** : Sans le Mode expert, l'agent et le style de réponse sont derrière « Plus d'options », sous la zone de texte.
+**Exemple** : Sans le Mode expert, « Activité en direct » est derrière « Plus d'outils », dans « Paramètres ».
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/mode-expert.webp" alt="Capture : Le Mode expert" width="620">
 
@@ -341,7 +341,7 @@ Au démarrage, Atlas regarde si une nouvelle version existe et te demande ton ac
 - S'il te demande de fermer un autre Atlas, ferme-le, puis appuie sur « Réessayer ».
 - Laisse sa fenêtre ouverte : une barre montre chaque étape (téléchargement, sauvegarde, remplacement, vérification), puis Atlas s'ouvre. Compte une à deux minutes, plus si des modules sont à télécharger.
 
-**Exemple** : « Mise à jour vers la version 0.43.0, Téléchargement : 6 Mo sur 9 Mo ». Tu peux aussi lancer METTRE\_A\_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
+**Exemple** : « Mise à jour vers la version 0.47.0, Téléchargement : 6 Mo sur 9 Mo ». Tu peux aussi lancer METTRE\_A\_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
 
 **Conseil** : Pour ne plus vérifier au démarrage, mets ATLAS\_UPDATE\_AUTO=0 dans le fichier .env.
 
@@ -498,7 +498,7 @@ La zone du bas est l'endroit où tu parles à Atlas. Il répond avec l'IA choisi
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/poser-question.webp" alt="Capture : Poser une question" width="620">
 
-Voir aussi : [Choisir l'IA qui répond](#modele-chat) · [Joindre un fichier ou une image](#joindre-fichier) · [Dicter et écouter les réponses](#dicter) · [Faire un calcul sans IA](#calcul-direct)
+Voir aussi : [Ouvrir et cacher les options du message](#options-message) · [Choisir l'IA qui répond](#modele-chat) · [Joindre un fichier ou une image](#joindre-fichier) · [Dicter et écouter les réponses](#dicter) · [Faire un calcul sans IA](#calcul-direct)
 
 <a name="calcul-direct"></a>
 ### Faire un calcul sans IA
@@ -518,6 +518,27 @@ Commence ton message par le signe = et Atlas calcule lui-même, sans utiliser de
 
 Voir aussi : [Poser une question](#poser-question)
 
+<a name="options-message"></a>
+### Ouvrir et cacher les options du message
+
+Le bouton « Options », sous la zone de texte, montre ou cache les réglages du message : modèle, Internet, réflexion, mémoire, niveau, mode, style, agent et le reste.
+
+**Pourquoi ?** La zone de texte prend moins de place, et la discussion en gagne.
+
+**Comment faire**
+
+- Appuie sur « Options ».
+- Fais tes choix.
+- Clique dans ton message ou commence à écrire : les options se recachent. « Cacher » et Échap le font aussi.
+
+**Exemple** : Choisis « Approfondie » dans « Internet », puis reviens à ton message : « Recherche approfondie » reste écrit à côté du bouton.
+
+**Conseil** : Cachées, les options restent actives. À côté du bouton, Atlas écrit l'IA choisie et ce que tu as changé. Sur un écran étroit, seul le bouton reste.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/options-message.webp" alt="Capture : Ouvrir et cacher les options du message" width="620">
+
+Voir aussi : [Choisir l'IA qui répond](#modele-chat) · [Recherche Internet dans le chat](#internet-chat) · [Agents et skills dans le chat](#agent-chat)
+
 <a name="modele-chat"></a>
 ### Choisir l'IA qui répond
 
@@ -527,7 +548,8 @@ Le menu « Modèle » choisit l'IA qui répond à cette conversation.
 
 **Comment faire**
 
-- Ouvre le menu « Modèle » sous ton message.
+- Appuie sur « Options », sous la zone de texte.
+- Ouvre le menu « Modèle ».
 - Garde « Automatique » si tu hésites : Atlas prend le meilleur modèle qui tient dans ton PC.
 - Choisis « Routeur Atlas » pour utiliser une IA en ligne gratuite.
 
@@ -548,8 +570,8 @@ Le mode donne une consigne de départ à l'IA : répondre à tout, ou se concent
 
 **Comment faire**
 
-- Sous la zone de texte, appuie sur « Plus d'options ».
-- Ouvre « Mode » sous ton message.
+- Appuie sur « Options », sous la zone de texte.
+- Ouvre « Mode ».
 - Choisis « Développeur » pour programmer, « Généraliste » pour le reste.
 
 **Exemple** : Pour « crée un site vitrine », prends « Développeur ».
@@ -565,8 +587,8 @@ Le style règle la façon de répondre : Normal, Concis, Détaillé, Pédagogue,
 
 **Comment faire**
 
-- Sous la zone de texte, appuie sur « Plus d'options ».
-- Ouvre « Style » sous ton message.
+- Appuie sur « Options », sous la zone de texte.
+- Ouvre « Style ».
 - Choisis un style : il reste actif jusqu'à ce que tu le changes.
 
 **Exemple** : « Pédagogue » explique comme à un débutant, avec un exemple. « Concis » va droit au but.
@@ -586,7 +608,7 @@ Un agent est un spécialiste, un skill est une méthode. Atlas les ajoute à sa 
 
 **Comment faire**
 
-- Sous la zone de texte, appuie sur « Plus d'options ».
+- Appuie sur « Options », sous la zone de texte.
 - Laisse « Agent » sur « Automatique ».
 - Choisis un agent précis pour l'imposer, ou « Aucun » pour t'en passer.
 - Décoche « Skills » pour une réponse sans méthode ajoutée.
@@ -608,6 +630,7 @@ Ce menu décide si Atlas peut chercher sur le web avant de répondre.
 
 **Comment faire**
 
+- Appuie sur « Options », sous la zone de texte.
 - « Automatique » : Atlas cherche seulement si c'est utile.
 - « Forcé » : il cherche à chaque fois.
 - « Approfondie » : plusieurs recherches, jusqu'à 12 pages, puis un rapport.
@@ -628,7 +651,8 @@ Le modèle réfléchit avant de répondre. C'est plus lent, mais meilleur pour l
 
 **Comment faire**
 
-- Coche « Réflexion » sous ton message.
+- Appuie sur « Options », sous la zone de texte.
+- Coche « Réflexion ».
 - Lis la réflexion en direct ; elle se replie ensuite au-dessus de la réponse.
 
 **Exemple** : Coche-la pour un problème de logique ou un bug compliqué. Décoche-la pour une question simple.
@@ -648,6 +672,7 @@ Cochée, Atlas cherche dans tes notes et tes documents les passages utiles à ta
 
 **Comment faire**
 
+- Appuie sur « Options », sous la zone de texte.
 - Laisse la case cochée en général.
 - Décoche-la pour une réponse neutre, sans tes notes.
 
@@ -666,6 +691,7 @@ Le menu « Niveau » règle la liberté de ton d'Atlas dans le chat. Il revient 
 
 **Comment faire**
 
+- Appuie sur « Options », sous la zone de texte.
 - « Normal » : le modèle choisi répond, avec ses refus habituels.
 - « Non censuré » : presque tous les sujets, sans morale ; un danger réel est encore signalé.
 - « Extrême » : sans avertissement ni détour, y compris des sujets crus ou sombres et la fiction pour adultes. Atlas te demande de confirmer.
@@ -687,9 +713,9 @@ Cochée, l'IA peut utiliser les outils des connecteurs que tu as activés, avec 
 
 **Comment faire**
 
-- Sous la zone de texte, appuie sur « Plus d'options ».
-- Ajoute et active d'abord un connecteur : la case apparaît ensuite sous ton message.
-- Coche-la.
+- Ajoute et active d'abord un connecteur.
+- Appuie sur « Options », sous la zone de texte.
+- Coche « Connecteurs ».
 - Quand une demande d'accord s'affiche, choisis « Autoriser une fois », « Toujours autoriser cet outil » ou « Refuser ».
 
 **Exemple** : Avec le connecteur « heure », demande « Quelle heure est-il à Tokyo ? ».
@@ -709,8 +735,8 @@ Cochée, Atlas envoie ta demande aux PC que tu as inscrits, puis fait la synthè
 
 **Comment faire**
 
-- Sous la zone de texte, appuie sur « Plus d'options ».
 - Inscris d'abord une machine dans « Réseau de calcul ».
+- Appuie sur « Options », sous la zone de texte.
 - Coche « Experts réseau » pour les demandes que tu acceptes de partager.
 
 **Exemple** : Un PC propose une solution, un autre la relit.
@@ -728,7 +754,7 @@ Tes IA se partagent une demande : une prépare, une répond, une autre relit, pu
 
 **Comment faire**
 
-- Sous la zone de texte, appuie sur « Plus d'options ».
+- Appuie sur « Options », sous la zone de texte.
 - Coche « Travail à plusieurs ».
 - Sous la réponse, ouvre « Travail à plusieurs » pour voir qui a fait quoi et la première réponse.
 
@@ -2018,11 +2044,14 @@ Atlas découpe tes documents et les garde en mémoire pour toutes tes conversati
 **Comment faire**
 
 - Ouvre « Mémoire locale ».
-- Appuie sur « Choisir des fichiers » (8 Mio maximum chacun) : PDF, Word, Excel, PowerPoint, LibreOffice, EPUB, texte, code ou archive.
+- « Choisir des fichiers » (8 Mio maximum chacun) : PDF, Word, Excel, PowerPoint, LibreOffice, EPUB, texte, code ou archive.
+- « Choisir un dossier » : Atlas lit tous ses fichiers, sous-dossiers compris. Si une fenêtre demande de confirmer l'envoi des fichiers, accepte : ils restent sur ton PC.
+- Garde Atlas ouvert jusqu'à la fin. « Arrêter » garde ce qui est déjà ajouté.
+- Ouvre « Voir les fichiers non lus » pour savoir ce qui manque, et pourquoi.
 
-**Exemple** : Importe la notice PDF d'un appareil, puis demande « Comment le réinitialiser ? ».
+**Exemple** : Choisis le dossier « Notices » de ta maison, puis demande « Comment réinitialiser la chaudière ? ».
 
-**Conseil** : Windows lit le texte d'un PDF scanné ou d'une photo, avec parfois des erreurs. Pour un seul message, utilise plutôt le trombone.
+**Conseil** : Tu peux choisir de nouveau le même dossier plus tard : Atlas ajoute seulement les fichiers nouveaux ou modifiés. L'ancienne version d'un fichier modifié reste, à toi de la supprimer. Les vidéos, la musique et les programmes n'ont pas de texte à lire. Windows lit le texte d'un PDF scanné ou d'une photo, avec parfois des erreurs. Pour un seul message, utilise plutôt le trombone.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/importer-documents.webp" alt="Capture : Importer des documents" width="620">
 
