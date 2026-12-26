@@ -131,7 +131,7 @@ et le plus souvent une capture. Les captures montrent des données d'exemple, pa
 | [**Assistant**](#assistant) | [Le chat](#le-chat) · [Confier un travail](#confier-un-travail) · [Tâches programmées](#tâches-programmées) · [Projets](#projets) · [Studio autonome](#studio-autonome) · [Atelier PCB](#atelier-pcb) · [Explorateur web, apprentissage web et « Apprendre un site »](#explorateur-web-et-apprentissage-web) · [Skills et agents](#skills-et-agents) · [Connecteurs](#connecteurs) · [Accès d'Atlas](#accès-datlas) · [Direction d'Atlas](#direction-datlas) |
 | [**Mes IA et Catalogue IA**](#mes-ia-et-catalogue-ia) | [Modèles et moteur local](#modèles-et-moteur-local) · [IA en ligne](#ia-en-ligne) |
 | [**Apprentissage**](#apprentissage) | [Mémoire personnelle et mémoire locale](#mémoire-personnelle-et-mémoire-locale) · [Mode Professeur et Examen](#mode-professeur-et-examen) · [Réflexes](#réflexes) · [Atlas-MoE & évolution : entraîner ton modèle](#atlas-moe--évolution--entraîner-ton-modèle) |
-| [**Appareils connectés**](#appareils-connectés) | [Mon téléphone](#mon-téléphone) · [Disques & NAS](#disques--nas) · [Plusieurs machines](#plusieurs-machines) |
+| [**Appareils connectés**](#appareils-connectés) | [Mini-datacenter](#mini-datacenter) · [Mon téléphone](#mon-téléphone) · [Disques & NAS](#disques--nas) · [Plusieurs machines](#plusieurs-machines) |
 | [**Laboratoire IA**](#laboratoire-ia) | [Laboratoire neuronal](#laboratoire-neuronal) · [Labo sécurité](#labo-sécurité) · [Intelligence évolutive](#intelligence-évolutive) |
 | [**Paramètres**](#paramètres) | [Entretien et aide](#entretien-et-aide) |
 
@@ -493,6 +493,23 @@ Le seul écran qui **modifie vraiment** le modèle, par une adaptation LoRA. San
 
 *Téléphone, disques, NAS et autres PC.*
 
+#### Mini-datacenter
+
+Réunit la puissance de tes appareils : PC Windows, Linux et Mac, téléphones et tablettes, Raspberry Pi et NAS. Tout passe par une liaison chiffrée, chez toi ou par Tailscale.
+Atlas essaie chaque répartition pour de vrai et garde la plus rapide : un appareil qui ralentit l'ensemble n'est pas utilisé.
+
+| Fonction | Ce qu'elle fait |
+|---|---|
+| [Vue d'ensemble et modes](docs/MANUEL.md#mini-datacenter) | Puissance mesurée, mémoire, températures, électricité. Cinq modes : Automatique, Performance, Capacité maximale, Économie d'énergie, Apprentissage continu. |
+| [Ajouter un appareil](docs/MANUEL.md#parc-ajouter) | Un code à photographier ou une ligne à coller, valable une fois. |
+| [Une IA sur plusieurs appareils](docs/MANUEL.md#parc-ia) | Pose des couches, ou des experts d'un modèle MoE, sur d'autres appareils. Si l'un disparaît, la réponse reprend sans lui. |
+| [Ressources autorisées](docs/MANUEL.md#parc-limites) | Cœurs, mémoire, batterie, température, « seulement pendant la charge ». |
+| [Petits réseaux à plusieurs](docs/MANUEL.md#parc-reseaux) | Concours d'architectures et apprentissage fédéré pour l'usine neuronale (DNGE). |
+| [IA d'un appareil](docs/MANUEL.md#parc-petites) | Avance le travail de fond pendant que tu discutes. |
+| [Prêter ce PC](docs/MANUEL.md#parc-rejoindre) | Un second PC avec Atlas aide le premier. |
+| [iPhone et Android sans installation](docs/MANUEL.md#parc-telephone) | L'onglet « Calcul » de la page du téléphone. |
+| [Sécurité et arrêt d'urgence](docs/MANUEL.md#parc-securite) | Ce qui est chiffré, ce qui passe sur les appareils, et comment tout couper. |
+
 #### Mon téléphone
 
 | Fonction | Ce qu'elle fait |
@@ -629,6 +646,7 @@ Pour entraîner, il faut une carte compatible CUDA ou ROCm. Sinon, le processeur
 - **Travaux confiés** : Atlas ne sort pas du dossier donné, garde une copie avant chaque changement et ne peut ni changer ses droits, ni sa liste de sites et de logiciels.
   Le texte d'une page, d'un mail ou d'un fichier n'est jamais un ordre pour lui. Un modèle peut quand même se laisser influencer : n'ouvre que les droits utiles.
 - **Google, navigateur, logiciels, téléphone** : fermés au départ. Les clés sont chiffrées par Windows sur ce PC et jamais exportées. Atlas n'apprend rien de tes mails.
+- **Mini-datacenter** : éteint au départ. Liaisons chiffrées, un jeton par appareil, aucune adresse d'Internet acceptée. Un appareil qui porte des couches d'une IA voit passer des calculs tirés de tes questions : n'ajoute que des appareils à toi.
 - **IA en ligne** : si tu les actives, ta demande, les échanges en ligne de la conversation, les pages web trouvées et, avec ton accord, les fichiers
   joints sont envoyés. Tes souvenirs, tes notes et tes échanges avec le modèle local ne le sont pas. Ta « Direction » ne part que si tu l'autorises.
 - **Secrets** : un filtre écarte ce qui ressemble à un mot de passe, une clé, une carte ou un IBAN. Il peut en laisser passer.
@@ -654,7 +672,7 @@ Le [fichier `.env`](docs/MANUEL.md#jeton-github) garde tes clés et quelques ré
 | | Fonctions |
 |---|---|
 | **Utilisables** | Chat, fichiers, projets, mémoire, catalogue et mises à jour des IA, second moteur, choix de l'IA selon la demande, travail à plusieurs, rangement des IA, protection du PC |
-| **Expérimentales** | Travaux confiés, tâches programmées, Google, navigateur, logiciels du PC, téléphone, réflexes, Atelier PCB, Laboratoire neuronal, entraînement, intelligence évolutive (ACEE, DNGE, ANRE), modèle réparti, rig, Android |
+| **Expérimentales** | Travaux confiés, tâches programmées, Google, navigateur, logiciels du PC, téléphone, mini-datacenter, réflexes, Atelier PCB, Laboratoire neuronal, entraînement, intelligence évolutive (ACEE, DNGE, ANRE), modèle réparti, rig, Android |
 | **Limites connues** | Pas d'entraînement rapide sur une carte AMD sous Windows, processeur sans température lisible sous Windows, une seule IA du second moteur à la fois, Heretic et Unsloth étudiés mais pas intégrés |
 
 ### Ce qui a été essayé pour de vrai
@@ -686,6 +704,7 @@ Le [fichier `.env`](docs/MANUEL.md#jeton-github) garde tes clés et quelques ré
 | Apprentissage web approfondi | Même mini-forum, puis un cycle de deux pages sur un vrai site : liens du thème suivis, page hors sujet écartée, fiches écrites ; pas encore de longue veille |
 | Direction, Explorateur, Professeur, Examen | Testés avec des modèles simulés ; qualité réelle inconnue |
 | Entraînement LoRA | Testé avec un entraînement simulé ; aucun cycle réel sur carte graphique |
+| Mini-datacenter | IA réellement répartie, appareil coupé en pleine réponse et petits réseaux entraînés à deux sous Windows, Linux et Linux ARM, sur des machines de GitHub où le PC et l'appareil étaient le même ordinateur. Pas encore entre deux machines séparées, ni sur un vrai téléphone, un Raspberry Pi, un NAS ou une carte AMD |
 | Modèle réparti, rig, NAS, Android | Prototypes, non validés sur de vraies machines |
 
 Le détail, version par version, est dans [VALIDATION.txt](Atlas_Transfert_Claude/VALIDATION.txt).
@@ -726,6 +745,7 @@ atlas-ia/
 │   │   ├── navigateur.py     navigateur de l'agent
 │   │   ├── pc.py             logiciels Windows autorisés
 │   │   ├── telephone.py      accès depuis le téléphone
+│   │   ├── parc/             mini-datacenter : porte, client, tâches, IA répartie, petits réseaux
 │   │   ├── ollama.py         moteur local
 │   │   ├── llamacpp.py       second moteur
 │   │   ├── hub.py            catalogue et mises à jour des IA

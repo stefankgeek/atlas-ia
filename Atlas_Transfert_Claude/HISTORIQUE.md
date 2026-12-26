@@ -6,6 +6,20 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.48.0 : le mini-datacenter personnel
+
+- **« Mini-datacenter »** (menu « Appareils connectés ») réunit PC Windows, Linux et Mac, téléphones, tablettes, Raspberry Pi et NAS. On ajoute un appareil avec un code à photographier ou une ligne à coller.
+- **Une IA sur plusieurs appareils** : ses couches, ou les experts d'un modèle MoE, se posent sur d'autres machines. Atlas mesure chaque façon de faire et garde la meilleure ; en mode Automatique, un appareil qui ralentit n'est pas retenu.
+- **Écriture anticipée** (décodage spéculatif) essayée aussi sur le PC seul : parfois plus rapide, avec le même texte.
+- **Un appareil disparaît pendant une réponse** : Atlas recharge l'IA sans lui et continue la phrase.
+- **Petits réseaux à plusieurs** : concours d'architectures et apprentissage fédéré, avec points de sauvegarde, test scellé et intégration à l'usine neuronale (DNGE) seulement en cas de progrès.
+- **iPhone et Android sans installation** : onglet « Calcul » dans la page du téléphone.
+- **Cinq modes**, limites par appareil (cœurs, mémoire, batterie, température, charge), arrêt d'urgence, puissance électrique mesurée ou marquée « estimée ».
+- **Prêter ce PC à un autre Atlas** avec une invitation.
+- À savoir : si ton IA tient déjà sur ta carte graphique, ton PC seul reste presque toujours le plus rapide. Répartir sert surtout à charger une IA trop grosse. Aucun vrai téléphone ni aucune paire de machines séparées n'a encore été essayé.
+
+Code : `atlas/parc/`, `atlas/static/parc.js` et `atlas/static/telephone-calcul.js`. Mode d'emploi : chapitre « Mini-datacenter » du manuel.
+
 ## Nouveau v0.45.0 : de belles pages web
 
 - **L'IA écrit le contenu, Atlas fait le design** : couleurs, polices, dessins, icônes et animations sont fournis par Atlas. Même une petite IA donne une page soignée, et rien n'est chargé sur Internet.

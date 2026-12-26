@@ -13,7 +13,7 @@ LEASE, TRIES, KEEP = 45, 3, 60
 class Queue:
     def __init__(self, clock=time.monotonic):
         self.clock, self.changed = clock, threading.Condition(threading.RLock())
-        self.rows, self.history = {}, []
+        self.rows, self.history, self.turns = {}, [], {}
 
     def add(self, kind, data, label="", only="", priority=5, fits=None, tries=TRIES):
         """``only`` : réservée à cet appareil. ``fits(appareil)`` : l'appareil peut-il la faire ? Petite ``priority`` : passe devant."""
@@ -49,9 +49,15 @@ class Queue:
         return None
 
     def wait_task(self, device, seconds, fits=lambda t: True, still=lambda: True):
-        end = time.monotonic() + seconds
+        """Seule la dernière demande d'un appareil compte : celle d'un programme coupé sans prévenir attendrait encore ici et prendrait une tâche pour rien."""
+        end, turn = time.monotonic() + seconds, object()
+        with self.changed:
+            self.turns[device] = turn
+            self.changed.notify_all()
         while still():
             with self.changed:
+                if self.turns[device] is not turn:
+                    return None
                 got = self.take(device, fits)
                 left = end - time.monotonic()
                 if got or left <= 0:

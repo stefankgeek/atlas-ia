@@ -5,11 +5,13 @@ Adresse IP (IPv4) | Numéro d'un appareil sur un réseau, par exemple 192.168.1.
 Agent | Spécialiste décrit par un texte, avec ses skills, son IA et ses droits. Tu peux lui parler ou lui confier un travail. | creer-discussion
 ANRE | Partie d'Atlas qui invente et compare de petites architectures de réseaux. | dnge-anre
 API | Porte d'entrée qui permet à deux programmes de se parler. | cle-hebergeur
+Apprentissage fédéré | Chaque appareil apprend sur sa part des exemples, puis on fait la moyenne des réseaux. | parc-reseaux
 Archive | Fichier qui en contient plusieurs, souvent compressés : ZIP, RAR, 7z, TAR. | formats-fichiers
 Artefact | Page, dessin ou schéma créé par Atlas et affiché à côté du chat. | apercu-artefact
 Bac à sable | Espace isolé où un programme peut tourner sans toucher au reste du PC. | docker
 Benchmark | Mesure de vitesse faite dans des conditions identiques. | mesurer-vitesse
 Broche | Point de connexion d'un composant. R1.2 est la broche 2 du composant R1. | pcb-corriger
+Cache KV | Mémoire de la conversation en cours. Une IA répartie en garde un morceau sur chaque appareil. | parc-ia
 Certificat | Carte d'identité numérique d'une machine ou d'un site. | inscrire-machine
 Checkpoint | Fichiers complets d'un modèle, utilisés pour l'entraîner ou le répartir. | poids-prepares
 Clé API | Code secret qui relie une demande à ton compte chez un hébergeur. | cle-hebergeur
@@ -23,6 +25,7 @@ Couche | Étage de calcul d'un modèle. Le texte les traverse l'une après l'aut
 CPU (processeur) | Le cerveau général du PC. Il peut faire tourner une IA, plus lentement qu'une carte graphique. | carte-graphique
 CUDA | Outil de NVIDIA pour faire calculer ses cartes graphiques. | carte-graphique
 CSS | Langage qui décrit l'apparence d'une page web : couleurs, polices, disposition. Atlas l'ajoute pour toi. | page-web
+Décodage spéculatif | L'IA devine plusieurs mots d'avance, puis les vérifie d'un coup : le texte est le même, plus vite. | parc-ia
 Dense | Modèle qui utilise tous ses paramètres à chaque mot. Le contraire de MoE. | modele-atlas
 DNGE | Partie d'Atlas qui fait grandir de petits réseaux neuronaux. | dnge-anre
 Docker | Programme qui crée des bacs à sable pour tester du code. | docker
@@ -47,12 +50,14 @@ Leçon | Question et réponse gardées pour aider ton IA plus tard. | lecons
 llama.cpp | Programme libre qui fait tourner une IA à partir d'un fichier GGUF. C'est le second moteur d'Atlas. | second-moteur
 LLM (modèle de langage) | Programme entraîné à écrire du texte. C'est ce qu'on appelle souvent « une IA ». | modele-chat
 LoRA | Méthode d'entraînement légère : on ajoute un petit complément au modèle au lieu de tout refaire. | entrainer-memoire
+Mini-datacenter | Tes propres appareils réunis pour calculer ensemble. | mini-datacenter
 Miniature | Petite image qui montre le contenu d'un fichier sans l'ouvrir. | joindre-fichier
 Mode agent | Façon de travailler où Atlas agit seul, étape par étape, vers un but. | confier-travail
 Modèle | Le fichier qui contient ce que l'IA a appris. | catalogue
 MoE (mélange d'experts) | Modèle divisé en experts, dont une partie seulement travaille à chaque mot. | modele-atlas
 NAS | Boîtier avec des disques, relié au réseau de la maison, pour ranger des fichiers. | bibliotheque-externe
 Non censuré (abliterated) | Se dit d'un modèle dont on a retiré les refus. Il répond à presque tout, sans être plus fiable. | non-censure
+NPU | Puce spécialisée dans les réseaux de neurones, présente dans des téléphones et des PC récents. Atlas la signale sans l'utiliser encore. | mini-datacenter
 Nœud | Machine qui participe au travail d'un groupe. | inscrire-machine
 OAuth | Connexion où tu acceptes sur la page du service, sans donner ton mot de passe à Atlas. | relier-google
 OCR | Lecture du texte écrit dans une image ou un document scanné. | logiciel-ocr
@@ -82,6 +87,7 @@ Synthèse vocale (TTS) | Programme qui transforme un texte écrit en voix. Kokor
 Tâche programmée | Travail ou rappel qui part tout seul à l'heure choisie. | taches-programmees
 Tailscale | Application gratuite qui relie tes appareils par un lien chiffré, sans ouvrir ta box. | logiciel-tailscale
 Termux | Application Android qui permet de lancer des programmes comme Atlas. | android
+Termux | Application Android qui ouvre un terminal. Elle fait tourner le client du mini-datacenter. | parc-ajouter
 Thread | File de travail du processeur. Plus il y en a, plus il fait de choses en même temps. | cluster-ressources
 Token | Petit morceau de texte. 1 000 tokens font environ 700 mots. | contexte
 Validation | Exemples mis de côté pour vérifier qu'un entraînement a vraiment servi. | entrainement-limites

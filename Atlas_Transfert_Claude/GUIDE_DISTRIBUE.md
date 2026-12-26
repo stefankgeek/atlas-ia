@@ -1,5 +1,7 @@
 # Atlas-MoE v0.4 — un seul modèle, plusieurs ordinateurs (expérimental)
 
+> Depuis la v0.48.0, « Mini-datacenter » (menu « Appareils connectés ») répartit une IA GGUF entre plusieurs appareils depuis l'interface. Ce guide décrit l'ancien moteur Safetensors, qui marche toujours.
+
 ## Ce que réalise le nouveau moteur
 
 Un modèle transformer est composé d'un embedding initial, d'une succession de couches

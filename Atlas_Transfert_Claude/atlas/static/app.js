@@ -993,7 +993,7 @@ const INFOS={
   parcpetites:"Quand tu discutes, un appareil équipé d'une IA peut avancer un travail de fond à la place du PC. Sans cette case, Atlas n'accepte qu'une IA au moins à moitié aussi grosse que la tienne, pour garder la qualité.",
   parcrejoindre:"Ce PC devient un appareil d'un autre Atlas : il lui prête sa puissance, jamais tes conversations ni tes fichiers. Sur l'autre PC, appuie sur « Ajouter un appareil », copie l'invitation et colle-la ici.",
   telephone:"Ton PC reste fermé à Internet. Tailscale crée un lien chiffré entre tes seuls appareils. En plus, chaque téléphone doit être relié une fois avec un code valable 5 minutes. Le PC doit être allumé et Atlas ouvert.",
-  telephones:"Un téléphone peut discuter, répondre à une demande, lancer une tâche déjà prête et tout arrêter. Il ne peut ni changer un réglage, ni donner une permission. Retire un téléphone perdu : il perd l'accès tout de suite.",
+  telephones:"Un téléphone peut discuter, répondre à une demande, lancer une tâche déjà prête, prêter sa puissance (onglet « Calcul ») et tout arrêter. Il ne peut ni changer un réglage, ni donner une permission. Retire un téléphone perdu : il perd l'accès tout de suite.",
   partage:"La page contient les questions et les réponses, sans tes fichiers joints ni la réflexion de l'IA. Atlas cache ce qu'il reconnaît, mais il peut en oublier : relis l'aperçu avant d'envoyer.",
   connecteurdistant:"Un connecteur en ligne tourne chez son éditeur, pas sur ton PC. Colle son adresse, puis « Se connecter » : la page du service s'ouvre dans ton navigateur. Ce qu'Atlas envoie à ses outils part chez cet éditeur.",
   packs:"Un pack ajoute plusieurs choses d'un coup. Les plugins de Claude Code ont la même forme. Rien ne se lance à l'installation : les skills et les connecteurs arrivent éteints, sans leurs scripts, et tu actives ce que tu veux. Ton propre pack ne contient jamais tes clés.",
@@ -3277,8 +3277,9 @@ loadProjects().catch(()=>{});
         text("Tu préfères écouter ? « Lire », sous une réponse, la lit à voix haute. « Belles voix » installe une voix plus naturelle."),
         text("Tu connais un bon forum ou un cours en ligne ? « Apprendre un site » : colle le lien, et Atlas lit tout ce site, sans en sortir, pour en tirer des fiches."),
         text("Tu aimes l'électronique ? L'« Atelier PCB » transforme une phrase en schéma, en simulation et en carte prête à commander."),
+        text("Tu as d'autres appareils, même anciens ? « Mini-datacenter » les relie à ce PC pour porter une IA trop grosse ou entraîner de petits réseaux."),
         text("Tu refais souvent la même demande ? Écris « Crée un agent qui… » dans le chat : Atlas rédige la fiche, et un clic l'ajoute. Tu pourras ensuite lui confier un travail."),
-        row(button("Aller au chat",()=>{$("guide-dialog").close();$("prompt").focus()},"primary"),open("Confier un travail","agent-open"),open("Créer un agent","skills-open"),open("Mode Professeur","teacher-open"),open("Apprendre un site","site-open"),open("Atelier PCB","pcb-open"),open("Belles voix","speech-open"))];
+        row(button("Aller au chat",()=>{$("guide-dialog").close();$("prompt").focus()},"primary"),open("Confier un travail","agent-open"),open("Créer un agent","skills-open"),open("Mode Professeur","teacher-open"),open("Apprendre un site","site-open"),open("Atelier PCB","pcb-open"),open("Mini-datacenter","parc-open"),open("Belles voix","speech-open"))];
     },
   };
   function row(...items){const r=el("div","button-row");r.append(...items);return r}

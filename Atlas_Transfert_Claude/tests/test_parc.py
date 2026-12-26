@@ -281,6 +281,25 @@ class ParcTests(unittest.TestCase):
     def link(self, c):
         return appareil.Link(["127.0.0.1"], c["port"], c["fingerprint"], c["id"], c["token"])
 
+    def test_appareil_coupe_et_relance_ne_perd_pas_de_tache(self):
+        self.parc.switch(True)
+        c = self.join(start=False)
+        self.parc.queue.cancel()
+        old = []
+        waiting = threading.Thread(target=lambda: old.append(self.parc.next_task(c["id"], {})))       # programme coupé : sa demande attend encore
+        waiting.start()
+        self.assertTrue(until(lambda: c["id"] in self.parc.queue.turns))
+        new = []
+        again = threading.Thread(target=lambda: new.append(self.parc.next_task(c["id"], {})))
+        first = self.parc.queue.turns[c["id"]]
+        again.start()
+        self.assertTrue(until(lambda: self.parc.queue.turns[c["id"]] is not first))
+        tid = self.parc.queue.add("texte", {}, only=c["id"])
+        waiting.join(5), again.join(5)
+        self.assertIsNone(old[0]["task"])
+        self.assertEqual(new[0]["task"]["id"], tid)
+        self.assertEqual(self.parc.next_task(c["id"], {})["task"]["id"], tid)                        # relancé pendant la tâche : il la reprend tout de suite
+
     def test_porte_fermee_par_defaut(self):
         self.assertIsNone(self.parc.gate)
         with self.assertRaises(ValueError):

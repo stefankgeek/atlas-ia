@@ -311,6 +311,7 @@ class Parc:
 
     def next_task(self, i, data):
         self.heard(i, data)
+        self.queue.lost(i, back=True)                       # il demande du travail : il n'a donc plus la tâche d'avant (programme relancé)
         gate = self.gate
         task = self.queue.wait_task(i, 25, self.fits(i), lambda: self.gate is gate and i in self.tunnels) if not data.get("blocked") else None
         eco = self.config["mode"] == "eco" and not task and i not in self.sharing
