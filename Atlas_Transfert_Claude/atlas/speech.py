@@ -43,15 +43,15 @@ READ_ME = ("Bonjour, je prête ma voix à Atlas sur mon ordinateur. Ce matin, le
 # -------------------------------------------------------------------------------- voix proposées
 LLAMA = "b13638"
 LLAMA_URL = f"https://github.com/ggml-org/llama.cpp/releases/download/{LLAMA}/llama-{LLAMA}-bin-"
-# Version figée du dépôt de l'éditeur (sherpa-onnx). Son archive sur GitHub garde le même nom quand il en change le contenu : l'installation échouait alors.
-KOKORO_URL = "https://huggingface.co/csukuangfj/kokoro-multi-lang-v1_0/resolve/8da34122463e59320677a45b8b86ff182ba07c82/"
 QWEN_URL = "https://huggingface.co/ggml-org/Qwen3-TTS-12Hz-1.7B-Base-GGUF/resolve/ca27d74bc954b73dadab5b71ca265d87fc861a7c/"
+KOKORO_URL = "https://huggingface.co/csukuangfj/kokoro-multi-lang-v1_0/resolve/f7b96bb6bef5c5da4d3aa4f4e0498fbbf62dc78b/"
 ENGINES = {
     "kokoro": {
         "name": "Kokoro", "gb": 0.4, "disk": 1.3, "vram": 0,
         "summary": "Légère. Elle tourne sur le processeur : ta carte graphique reste libre pour l'IA.",
         "licence": "Kokoro-82M, licence Apache 2.0. Voix française Siwis : corpus SIWIS, licence CC BY 4.0.",
         "pip": ["sherpa-onnx==2.0.4", "sherpa-onnx-core==2.0.4", "espeakng-loader==0.2.4"],
+        # v0.47.1 : version figée. L'archive publiée sur GitHub est refaite sous le même nom (26/12/2026), son empreinte changeait donc.
         "files": [{"url": KOKORO_URL + "model.onnx", "size": 325560556, "folder": "modele", "name": "model.onnx",
                    "sha256": "b40f62b166ac8164b0627ef48a0b358eda0985e272fb03ef5252e7206305da11"},
                   {"url": KOKORO_URL + "voices.bin", "size": 28200960, "folder": "modele", "name": "voices.bin",

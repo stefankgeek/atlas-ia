@@ -23,7 +23,6 @@ Code : `atlas/noyau.py` et `atlas/static/noyau.js`.
 - **Un appareil disparaît pendant une réponse** : Atlas recharge l'IA sans lui et continue la phrase.
 - **Petits réseaux à plusieurs** : concours d'architectures et apprentissage fédéré, avec points de sauvegarde, test scellé et intégration à l'usine neuronale (DNGE) seulement en cas de progrès.
 - **Relier un téléphone, corrigé** : tant que ton compte Tailscale n'a pas donné son autorisation, Atlas pouvait afficher un code sans adresse, et le téléphone ouvrait une recherche. Maintenant, **un seul bouton, « Connecter mon téléphone »**, règle le PC, ouvre la page de Tailscale quand ton accord est nécessaire, reprend tout seul, puis affiche le code. L'écran explique aussi à quoi sert ce code.
-- **Voix Kokoro, corrigée** : son éditeur a remplacé le fichier le 26 décembre 2026, et l'installation le refusait. Atlas télécharge maintenant une version figée, qui ne peut plus changer.
 - **iPhone et Android sans installation** : onglet « Calcul » dans la page du téléphone.
 - **Cinq modes**, limites par appareil (cœurs, mémoire, batterie, température, charge), arrêt d'urgence, puissance électrique mesurée ou marquée « estimée ».
 - **Prêter ce PC à un autre Atlas** avec une invitation.
@@ -32,6 +31,16 @@ Code : `atlas/noyau.py` et `atlas/static/noyau.js`.
 Une bibliothèque de plus, installée toute seule par la mise à jour : numpy (licence BSD), pour entraîner les petits réseaux environ cent fois plus vite.
 
 Code : `atlas/parc/`, `atlas/static/parc.js` et `atlas/static/telephone-calcul.js`. Mode d'emploi : chapitre « Mini-datacenter » du manuel.
+
+## Nouveau v0.47.1 : KiCad se télécharge de nouveau
+
+- **Le téléchargement de KiCad échouait** au premier contact avec github.com (« certificate verify failed »), environ une fois sur deux selon le lancement d'Atlas.
+  Windows peut garder deux certificats de la même autorité, dont un ancien signé par une autorité absente du PC : Python 3.12 refusait le site quand il tombait sur celui-là.
+- **Tous les téléchargements d'Atlas** suivent maintenant la règle de Python 3.13, qui n'a pas ce défaut. Un site inconnu, expiré ou au mauvais nom est toujours refusé.
+- **Si un certificat est vraiment refusé**, Atlas l'écrit en français et dit quoi vérifier.
+- **La voix Kokoro s'installe de nouveau** : son archive avait été remplacée le 26/12/2026 chez son éditeur, et Atlas la refusait. Il prend maintenant une version figée des mêmes fichiers.
+
+Code : `atlas/tls.py`. Mode d'emploi : fiche « Un téléchargement échoue » du manuel.
 
 ## Nouveau v0.47.0 : un dossier entier dans la mémoire
 
