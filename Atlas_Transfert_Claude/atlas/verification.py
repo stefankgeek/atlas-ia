@@ -2,7 +2,7 @@
 
 Il répond à une seule question : cette version d'Atlas démarre-t-elle, protège-t-elle l'accès, et garde-t-elle
 ce qu'on lui confie ? Un échec ici est grave : la mise à jour revient à la version précédente. Les défauts plus
-petits sont trouvés par les tests du dossier ``tests`` et ne donnent qu'un avertissement (voir ``updater.py``).
+petits sont cherchés par les tests du dossier ``tests``, lancés sous Windows avant chaque publication (voir ``updater.py``).
 
 Tout se passe dans un dossier temporaire : les données de l'utilisateur ne sont ni lues ni modifiées.
 """

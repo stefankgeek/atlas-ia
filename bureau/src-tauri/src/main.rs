@@ -2,7 +2,8 @@
 //!
 //! L'exécutable est placé à la racine du dossier d'Atlas (à côté de DEMARRER.bat). Il :
 //! 1. affiche un écran de chargement ;
-//! 2. lance `pythonw -m atlas.updater gui` (mise à jour proposée dans une boîte de dialogue) ;
+//! 2. lance `pythonw -m atlas.updater gui` (mise à jour proposée dans une boîte de dialogue) et affiche
+//!    son avancement, écrit dans `_backups/avancement.json` ;
 //! 3. démarre le serveur local d'Atlas sur 127.0.0.1, sans navigateur et sans console ;
 //! 4. affiche l'interface dans sa propre fenêtre ;
 //! 5. arrête le serveur (et ses processus enfants) quand la fenêtre est fermée.
@@ -80,7 +81,29 @@ fn free_port() -> u16 {
 fn show(win: &WebviewWindow, text: &str, done: bool) {
     let msg = serde_json::to_string(text).unwrap_or_default();
     let hide = if done { "document.getElementById('spin').style.display='none';" } else { "" };
-    let _ = win.eval(&format!("document.getElementById('etat').textContent={msg};{hide}"));
+    let _ = win.eval(&format!("avancement({msg},null);{hide}"));
+}
+
+/// Recherche et installe une mise à jour. Chaque étape écrite par `atlas/updater.py` est affichée aussitôt.
+fn update(win: &WebviewWindow, dir: &Path, py: &Path) {
+    let file = dir.join("_backups").join("avancement.json");
+    let _ = std::fs::remove_file(&file); // reste d'une mise à jour précédente
+    let Ok(mut child) = command(py, dir).args(["-m", "atlas.updater", "gui"]).spawn() else {
+        return;
+    };
+    let mut last = String::new();
+    while let Ok(None) = child.try_wait() {
+        if let Ok(now) = std::fs::read_to_string(&file) {
+            if now != last {
+                if let Ok(step) = serde_json::from_str::<serde_json::Value>(&now) {
+                    let _ = win.eval(&format!("avancement({},{})", step["text"], step["percent"]));
+                    last = now;
+                }
+            }
+        }
+        thread::sleep(Duration::from_millis(200));
+    }
+    let _ = std::fs::remove_file(&file);
 }
 
 fn stop_server(child: &mut Child) {
@@ -108,7 +131,7 @@ fn start(win: WebviewWindow) {
     }
     // Les éventuelles questions de mise à jour s'affichent dans des boîtes de dialogue Windows.
     UPDATING.store(true, Ordering::SeqCst);
-    let _ = command(&py, &dir).args(["-m", "atlas.updater", "gui"]).status();
+    update(&win, &dir, &py);
     UPDATING.store(false, Ordering::SeqCst);
     show(&win, "Démarrage d'Atlas…", false);
 

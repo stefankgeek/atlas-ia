@@ -98,8 +98,9 @@ Ce que fait la mise à jour, dans l'ordre :
 5. Réinstalle les dépendances si `requirements.txt` a changé.
 6. Vérifie l'essentiel : Atlas démarre, refuse un accès sans jeton, garde une conversation et saura
    installer la version suivante. **Sinon, l'ancienne version est restaurée automatiquement.**
-7. Lance tous les tests. De 1 à 10 échecs, la nouvelle version est gardée et Atlas affiche un
-   avertissement avec les fonctions concernées. Au-delà, l'ancienne version est restaurée.
+
+La fenêtre d'Atlas montre chaque étape. Compte une à deux minutes, plus si des modules sont à télécharger. Les tests complets tournent sous
+Windows avant chaque publication ; pour les relancer chez toi, Atlas fermé : `.venv\Scripts\python.exe -m atlas.updater apply --tests-complets`.
 
 Le résultat est noté dans `_backups\derniere-maj.json`.
 

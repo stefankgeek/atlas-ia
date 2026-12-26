@@ -170,8 +170,8 @@ mots: mise à jour update version numéro
 voir: maj-annulee une-seule-fenetre sauvegarder jeton-github
 Au démarrage, Atlas regarde si une nouvelle version existe et te demande ton accord avant de l'installer.
 Pourquoi: Les nouvelles versions apportent des fonctions et des corrections. Tes données ne sont pas touchées.
-Comment: Ferme Atlas, puis rouvre-le. | Réponds « Oui » quand il propose la mise à jour. | S'il te demande de fermer un autre Atlas, ferme-le, puis appuie sur « Réessayer ». | Laisse-le travailler sans fermer la fenêtre : il installe la version, la vérifie, puis s'ouvre.
-Exemple: Tu peux aussi lancer METTRE_A_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
+Comment: Ferme Atlas, puis rouvre-le. | Réponds « Oui » quand il propose la mise à jour. | S'il te demande de fermer un autre Atlas, ferme-le, puis appuie sur « Réessayer ». | Laisse sa fenêtre ouverte : une barre montre chaque étape (téléchargement, sauvegarde, remplacement, vérification), puis Atlas s'ouvre. Compte une à deux minutes, plus si des modules sont à télécharger.
+Exemple: « Mise à jour vers la version 0.43.0, Téléchargement : 6 Mo sur 9 Mo ». Tu peux aussi lancer METTRE_A_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
 Conseil: Pour ne plus vérifier au démarrage, mets ATLAS_UPDATE_AUTO=0 dans le fichier .env.
 
 ## jeton-github | Le fichier .env

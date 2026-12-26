@@ -6,6 +6,14 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.42.0 : une mise à jour visible et plus courte
+
+- **La fenêtre d'Atlas montre l'avancement** : téléchargement, sauvegarde, remplacement, vérification. Avant, rien ne bougeait à l'écran pendant plusieurs minutes.
+- **Une vérification courte** : Atlas contrôle l'essentiel de la nouvelle version, et remet l'ancienne en cas de problème. Les 900 tests, déjà lancés sous Windows avant chaque publication, ne tournent plus sur ton PC. `python -m atlas.updater apply --tests-complets` les relance si tu le veux.
+- Ce progrès se voit à partir de la mise à jour **suivante** : celle vers la 0.42.0 est encore faite par l'ancien système.
+
+Mode d'emploi : fiche « Mettre Atlas à jour » du manuel.
+
 ## Nouveau v0.41.0 : un apprentissage web approfondi
 
 - **Lecture approfondie de tes thèmes** : l'IA locale lit les pages entières, au lieu de garder le début du texte, et suit les liens qui parlent de ton thème, sans quitter le site.

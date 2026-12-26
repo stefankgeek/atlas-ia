@@ -12,12 +12,25 @@
   .spin{width:28px;height:28px;border:3px solid #3a4680;border-top-color:#8cc8ff;border-radius:50%;
         animation:t 1s linear infinite}
   @keyframes t{to{transform:rotate(360deg)}}
-  #etat{max-width:560px;text-align:center;line-height:1.5}
+  #etat{max-width:560px;text-align:center;line-height:1.5;white-space:pre-line}
+  #barre{width:min(360px,80vw);height:8px;border-radius:4px;overflow:hidden;background:#3a4680}
+  #barre[hidden]{display:none}
+  #barre i{display:block;height:100%;width:0;background:#8cc8ff;transition:width .3s}
 </style>
 </head>
 <body>
   <div class="logo">A</div>
   <div class="spin" id="spin"></div>
   <div id="etat">Recherche d'une mise à jour…</div>
+  <div id="barre" role="progressbar" aria-label="Avancement de la mise à jour" aria-valuemin="0" aria-valuemax="100" hidden><i></i></div>
+  <script>
+    // Appelée par Atlas-IA.exe. Sans pourcentage, la barre disparaît.
+    function avancement(texte, pourcent) {
+      document.getElementById("etat").textContent = texte;
+      const barre = document.getElementById("barre");
+      barre.hidden = pourcent === null;
+      if (pourcent !== null) { barre.firstElementChild.style.width = pourcent + "%"; barre.setAttribute("aria-valuenow", pourcent); }
+    }
+  </script>
 </body>
 </html>
