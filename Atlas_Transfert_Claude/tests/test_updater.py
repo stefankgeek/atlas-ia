@@ -281,7 +281,7 @@ class ApplyTests(unittest.TestCase):
         finally:
             run.kill()
             run.communicate()
-        u.cleanup_old(self.app)
+        u.cleanup_old(self.app, rest=0)
         self.assertEqual(list((self.app / "_backups").glob(u.STAGE_PREFIX + "*")), [])
 
     def test_rollback_restores_old_requirements(self):
@@ -302,12 +302,33 @@ class ApplyTests(unittest.TestCase):
 
     def test_impossible_rollback_keeps_the_old_version_aside(self):
         with patch.object(u, "essential_check", return_value=("cassé.", "")), \
-             patch.object(u, "undo", side_effect=PermissionError("verrou")):
+             patch.object(u, "undo", side_effect=PermissionError("verrou")), \
+             patch.object(u, "restore", side_effect=PermissionError("verrou")):
             with self.assertRaisesRegex(u.UpdateError, r"décompresse .*avant-maj_0\.8\.0"):
                 u.apply_archive(self.zip, self.app, "0.8.0", log=lambda *a: None)
-        u.cleanup_old(self.app)
+        u.cleanup_old(self.app, rest=0)
         stage, = (self.app / "_backups").glob(u.STAGE_PREFIX + "*")
         self.assertTrue((stage / "ancien" / "atlas" / "__init__.py").is_file())
+
+    def test_second_launch_during_an_update_keeps_the_old_version(self):
+        """Plantage du 26/12/2026 : le nettoyage d'un autre lancement effaçait l'ancienne version en pleine mise à jour."""
+        def check(*a):
+            u.cleanup_old(self.app)
+            return "cassé.", ""
+        with patch.object(u, "essential_check", check), self.assertRaisesRegex(u.UpdateError, "Retour à la version"):
+            u.apply_archive(self.zip, self.app, "0.8.0", log=lambda *a: None)
+        self.assert_restored()
+
+    def test_lost_old_version_comes_back_from_the_backup(self):
+        def check(*a):
+            u.cleanup_old(self.app, rest=0)       # l'ancienne version mise de côté disparaît
+            return "cassé.", ""
+        logs = []
+        with patch.object(u, "essential_check", check), self.assertRaisesRegex(u.UpdateError, "Retour à la version"):
+            u.apply_archive(self.zip, self.app, "0.8.0", log=logs.append)
+        self.assertIn("fichiers repris dans la sauvegarde", "\n".join(logs))
+        self.assert_restored()
+        self.assertEqual(u.last_result(self.app)["state"], "annulee")
 
     def test_other_instances_only_counts_this_folder(self):
         import psutil
@@ -342,8 +363,9 @@ class ApplyTests(unittest.TestCase):
     def test_main_startup_offline_is_silent_success(self):
         with patch.object(u, "check", side_effect=u.UpdateError("GitHub injoignable")), \
              patch.object(u, "settings", return_value={"token": "", "repo": "a/b", "canal": "auto", "actif": True}), \
-             patch("builtins.print"):
+             patch.object(u, "cleanup_old") as clean, patch("builtins.print"):     # sinon le nettoyage viserait le vrai dossier d'Atlas
             self.assertEqual(u.main(["demarrage"]), 0)
+        clean.assert_called_once_with()
 
 
 class RetryTests(unittest.TestCase):
