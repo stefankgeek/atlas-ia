@@ -50,7 +50,7 @@ from .lessons import Lessons
 
 STATIC = Path(__file__).parent / "static"
 DATA = Path(os.getenv("LOCALAPPDATA", Path.home() / ".local/share")) / "Atlas IA Local"
-SCREEN = ("/app.js","/code.js","/agent.js","/telecharger.js","/atelier.js","/parc.js","/style.css","/atelier.css","/parc.css")   # fichiers de l'interface
+SCREEN = ("/app.js","/code.js","/agent.js","/telecharger.js","/atelier.js","/parc.js","/noyau.js","/style.css","/atelier.css","/parc.css","/noyau.css")   # fichiers de l'interface
 MAX_BODY = 36 * 1024 * 1024   # fichiers joints de 25 Mo encodés en base64
 
 
@@ -174,6 +174,8 @@ class State:
         from .parc import Parc
         self.parc=Parc(self)   # v0.48.0 : mini-datacenter
         self.plus.phone.compute=self.parc.page
+        from .noyau import Core
+        self.core=Core(self)   # v0.49.0 : ce PC, ses appareils et ce qu'ils font
 
     def uncensored_view(self,names=None):
         """Modèle sans refus du chat (v0.22.0) : taille adaptée à ce PC, recalculée à chaque lecture car le matériel peut changer."""
@@ -425,6 +427,8 @@ class Handler(BaseHTTPRequestHandler):
                 from . import interface
                 status.update(protection=self.state.protection.alert,default_model=interface.load(self.state.path)["default_model"])
                 self.json(status)
+            elif path == "/api/noyau":
+                self.json(self.state.core.view())   # appareils connectés, charge, agent et skill en cours
             elif path == "/api/load":
                 self.json(self.state.load.read())   # charge CPU, GPU, RAM et VRAM en direct
             elif path == "/api/activity":
@@ -1259,6 +1263,7 @@ class Handler(BaseHTTPRequestHandler):
                         agent,chosen=self.state.skill_select.select(user,str(data.get("agent","auto")),num_ctx=num_ctx or 8192)
                         skills_context=context_block(agent,chosen,num_ctx or 8192)
                         skills_used=([agent] if agent else [])+chosen if skills_context else []
+                    self.state.using={"agent":next((s["name"] for s in skills_used if s["kind"]=="agent"),""),"skills":[s["name"] for s in skills_used if s["kind"]=="skill"],"model":model,"end":0}
                     if project_block:skills_context=project_block+("\n\n"+skills_context if skills_context else "")
                     # v0.9.2 : mémoire personnelle (souvenirs) et style de réponse, avant le projet et les skills.
                     remembered=None
@@ -1341,6 +1346,7 @@ class Handler(BaseHTTPRequestHandler):
                     self.json({"answer":answer,"metadata":meta})
                 finally:
                     self.state.progress = ""
+                    if self.state.using:self.state.using["end"]=time.time()
                     ev=getattr(self.state.engine,"cancel_event",None)
                     if ev is not None:ev.clear()   # ne pas arrêter les tâches de fond qui suivent
                     self.state.chat_lock.release()
