@@ -667,7 +667,7 @@ Le [fichier `.env`](docs/MANUEL.md#jeton-github) garde tes clés et quelques ré
 | Second moteur (llama.cpp) | Qwen4 35B installée et essayée pour de vrai sous Linux, sur processeur ; pas sur un PC Windows avec carte AMD |
 | Catalogue et mises à jour des IA | Essayés avec les vrais serveurs d'Ollama et de Hugging Face sous Linux ; pas sur un PC Windows avec carte AMD |
 | Installation d'une IA | Coupure, reprise, annulation et essai exécutés avec un vrai moteur sous Linux ; pas sur un PC Windows avec carte AMD |
-| « Tout installer » | Simulé sur un Windows neuf ; vrais téléchargements non vérifiés |
+| Installation et désinstallation | Sur un vrai Windows neuf de GitHub : Python 3.12, Ollama, une IA qui répond, l'IA de vision, la dictée, 7-Zip, Tailscale et KiCad ; Python, Ollama et ses modèles, la dictée, 7-Zip et Tailscale y sont aussi retirés pour de vrai. Docker et WSL 2 seulement simulés, redémarrage compris |
 | IA en ligne | Hébergeurs simulés ; aucune vraie réponse vérifiée |
 | Niveaux « Non censuré » et « Extrême » | Testés avec un modèle simulé ; vrais modèles non essayés |
 | Apprendre un site | Mini-forum d'électronique fabriqué, lu par de vraies petites IA sous Linux, schéma compris ; pas de grand forum lu en entier. Une petite IA fait des erreurs dans ses fiches |
