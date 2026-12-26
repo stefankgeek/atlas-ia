@@ -41,8 +41,6 @@ def main(library, source, duration):
             EXIT(lambda *_: say({"erreur": errors() or "ngspice s'est arrêté."}) or 0), DATA(lambda *_: 0), INIT(lambda *_: 0), BACK(lambda *_: 0))
     lib.ngSpice_Init(*keep, None)
     rows = Path(source).read_text(encoding="ascii").splitlines()
-    leds = [r.split()[0].lower() for r in rows if r.startswith("DD") and " DD" in r]
-    rows.insert(-1, ".save all " + " ".join(f"@{d}[id]" for d in leds))
     lib.ngSpice_Circ((c.c_char_p * (len(rows) + 1))(*(r.encode() for r in rows), None))
     threading.Timer(120, lambda: say({"erreur": "Le calcul prend trop de temps."})).start()
     lib.ngSpice_Command(b"run")

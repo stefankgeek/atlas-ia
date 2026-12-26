@@ -1,4 +1,4 @@
-# Dépannage électronique
+# Savoir en électronique
 ouvre: savoir-open
 fenetre: savoir-dialog
 
@@ -6,13 +6,13 @@ fenetre: savoir-dialog
 montre: #savoir-results
 reglages: savoir-text savoir-chat
 saisie: savoir-text=PS4 lumière bleue
-questions: réparer une console ; trouver une panne électronique ; ma ps5 ne s'allume plus ; tester un composant au multimètre ; remplacer un composant par un équivalent ; fiches de dépannage ; diagnostiquer une carte électronique
+questions: réparer une console ; trouver une panne électronique ; calculer une résistance ; quelle largeur de piste ; règles pour concevoir un circuit ; ma ps5 ne s'allume plus ; tester un composant au multimètre ; remplacer un composant par un équivalent ; fiches de dépannage ; diagnostiquer une carte électronique
 mots: panne dépannage réparer réparation console ps4 ps5 xbox switch nes carte mère composant multimètre mesure équivalent condensateur mosfet fiche savoir technique électronique
 voir: savoir-bibliotheques savoir-sites atelier-pcb
-« Savoir technique » contient des fiches de panne, de mesure et de remplacement, avec leurs sources. Atlas les consulte aussi quand tu lui poses une question dans le chat.
+« Savoir technique » contient des fiches de panne, de mesure, de remplacement et de conception de circuits, avec leurs sources. Atlas les consulte aussi quand tu lui poses une question dans le chat.
 Pourquoi: Une petite IA se trompe vite sur une valeur. Avec la bonne fiche sous les yeux, elle suit la bonne méthode et te donne les liens pour vérifier.
 Comment: Pose ta question dans le chat, avec l'appareil et la panne. | Lis d'abord l'encadré rouge « Danger », s'il y en a un. | Sous la réponse, regarde « Savoir technique consulté » : les fiches et leurs liens. | Pour chercher toi-même, ouvre « Assistant », puis « Savoir technique », et écris l'appareil et la panne. | « En parler à Atlas » prépare une question sur la fiche.
-Exemple: « Ma PS4 clignote en bleu puis s'éteint » ouvre la fiche de la lumière bleue, avec les causes à vérifier dans l'ordre.
+Exemple: « Quelle résistance pour une LED bleue en 5 V ? » donne la formule et les valeurs. « Ma PS4 clignote en bleu puis s'éteint » ouvre la fiche de la lumière bleue, avec les causes à vérifier dans l'ordre.
 Conseil: Lis toujours l'encadré rouge avant d'ouvrir un appareil. Le 220 V et un condensateur chargé peuvent tuer, même prise débranchée. Dans le doute, confie l'appareil à un professionnel. Décoche « Consulter ce savoir dans les discussions » si tu préfères une réponse sans fiches.
 
 ## savoir-bibliotheques | Télécharger une bibliothèque de réparation

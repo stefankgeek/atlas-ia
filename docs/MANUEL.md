@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 254 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 103 mots.
+Les 258 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 106 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -19,8 +19,8 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 - **[Mémoire](#theme-06_memoire)** : [Comment Atlas apprend vraiment](#facons-apprendre), [Ajouter une connaissance](#ajouter-note), [Importer des documents](#importer-documents), [Retrouver, modifier ou supprimer une note](#filtrer-notes), [La mémoire personnelle](#souvenirs), [Ajouter un souvenir](#ajouter-souvenir), [Écrire mon propre style](#style-personnalise)
 - **[Skills et agents](#theme-07_skills)** : [Trouver et activer un skill ou un agent](#skills-activer), [Créer un skill ou un agent dans la discussion](#creer-discussion), [Écrire soi-même un skill ou un agent](#skill-creer), [Les skills, l'IA et les droits d'un agent](#creer-agent), [Choisir l'agent qui fait un travail](#agent-travail), [Essayer une fiche avant de l'ajouter](#essayer-fiche), [Ajouter un skill ou un agent depuis un fichier](#fiche-fichier), [Laisser Atlas créer ses skills tout seul](#evolution-skills), [Demander un skill ou un agent à Atlas](#demander-skill), [Skills conseillés pour un projet](#proposer-skills-projet), [Le choix automatique des skills](#choix-automatique), [Importer des skills depuis GitHub](#skills-github)
 - **[Studio et projets](#theme-08_studio)** : [Créer un programme avec le Studio](#studio-projet), [Corriger un code existant](#studio-corriger), [Demander l'avis d'autres PC](#studio-options), [Autoriser des bibliothèques externes](#studio-bibliotheques), [Retrouver un projet du Studio](#studio-resultats), [Docker, le bac à sable](#docker), [Créer et régler un projet](#projet-reglages), [Ajouter des fichiers à un projet](#projet-fichiers), [La mémoire d'un projet](#projet-memoire), [Exporter, importer ou archiver un projet](#projet-exporter)
-- **[Atelier PCB](#theme-08b_pcb)** : [Créer une carte électronique](#atelier-pcb), [Installer KiCad](#installer-kicad), [Partir d'une photo ou d'un dessin de schéma](#pcb-image), [Corriger un circuit](#pcb-corriger), [Simuler un circuit](#pcb-simulation), [Obtenir les fichiers Gerber](#pcb-gerber), [Circuits en 230 V ou avec une batterie au lithium](#pcb-danger)
-- **[Dépannage électronique](#theme-08c_savoir)** : [Trouver une panne avec le Savoir technique](#savoir-technique), [Télécharger une bibliothèque de réparation](#savoir-bibliotheques), [Des sites d'électronique à faire apprendre](#savoir-sites)
+- **[Atelier PCB](#theme-08b_pcb)** : [Créer une carte électronique](#atelier-pcb), [Créer un PCB dans la discussion](#pcb-discussion), [Installer KiCad](#installer-kicad), [Partir d'une photo ou d'un dessin de schéma](#pcb-image), [Corriger un circuit](#pcb-corriger), [Trouver un composant parmi les 20 000 de KiCad](#pcb-bibliotheque), [Télécharger le catalogue du commerce](#pcb-catalogue), [Trouver les pièces de ta carte et leur prix](#pcb-acheter), [Simuler un circuit](#pcb-simulation), [Obtenir les fichiers Gerber](#pcb-gerber), [Circuits en 230 V ou avec une batterie au lithium](#pcb-danger)
+- **[Savoir en électronique](#theme-08c_savoir)** : [Trouver une panne avec le Savoir technique](#savoir-technique), [Télécharger une bibliothèque de réparation](#savoir-bibliotheques), [Des sites d'électronique à faire apprendre](#savoir-sites)
 - **[Explorateur et apprentissage web](#theme-09_web)** : [Apprendre un site entier](#apprendre-site), [Suivre la lecture d'un site](#apprendre-site-suivi), [Régler la lecture des sites](#apprendre-site-reglages), [Lancer une exploration](#explorateur-lancer), [Explorer régulièrement](#explorateur-horaires), [Les sites permis et interdits](#explorateur-sites), [Limiter le nombre de pages](#explorateur-pages), [La veille automatique (Apprentissage web)](#veille), [La lecture approfondie de tes thèmes](#veille-profonde), [Suivre ce qu'Atlas étudie](#veille-suivi), [Le rythme de la veille](#veille-rythme)
 - **[Professeur et examen](#theme-10_professeur)** : [Lancer une séance du Professeur](#professeur-seance), [Choisir la bonne réponse](#professeur-trancher), [Régler les séances](#professeur-regler), [Passer un examen](#examen-passer), [Régler l'examen](#examen-regler), [Ajouter mes propres questions](#ajouter-question-examen)
 - **[Modèle Atlas et entraînement](#theme-11_entrainement)** : [Installer le modèle Atlas](#modele-atlas), [Enseigner une correction](#enseigner-correction), [Entraîner avec ma mémoire](#entrainer-memoire), [Préparer les poids et les modules](#poids-prepares), [L'entraînement automatique](#evolution-auto), [Étapes, exemples et progrès minimal](#entrainement-limites), [Les versions du modèle](#versions-modele)
@@ -342,7 +342,7 @@ Au démarrage, Atlas regarde si une nouvelle version existe et te demande ton ac
 - S'il te demande de fermer un autre Atlas, ferme-le, puis appuie sur « Réessayer ».
 - Laisse sa fenêtre ouverte : une barre montre chaque étape (téléchargement, sauvegarde, remplacement, vérification), puis Atlas s'ouvre. Compte une à deux minutes, plus si des modules sont à télécharger.
 
-**Exemple** : « Mise à jour vers la version 0.50.0, Téléchargement : 6 Mo sur 9 Mo ». Tu peux aussi lancer METTRE\_A\_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
+**Exemple** : « Mise à jour vers la version 0.51.0, Téléchargement : 6 Mo sur 9 Mo ». Tu peux aussi lancer METTRE\_A\_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
 
 **Conseil** : Pour ne plus vérifier au démarrage, mets ATLAS\_UPDATE\_AUTO=0 dans le fichier .env.
 
@@ -2603,13 +2603,35 @@ L'Atelier PCB va de l'idée au fichier pour le fabricant : ton IA locale décrit
 - Relis les composants et les fils.
 - Appuie sur « Simuler », puis sur « Fabriquer la carte ».
 
-**Exemple** : Dans le chat, écris « crée-moi un PCB qui fait clignoter une LED ». Atlas propose un bouton qui ouvre l'atelier.
+**Exemple** : Tu peux aussi tout faire sans ouvrir l'atelier : écris « crée-moi un PCB qui fait clignoter une LED » dans la discussion.
 
 **Conseil** : Reste simple. Une petite IA réussit mieux dix composants que cinquante. Les circuits modèles sont essayés avec KiCad avant chaque version d'Atlas : ce sont les plus sûrs.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/atelier-pcb.webp" alt="Capture : Créer une carte électronique" width="620">
 
-Voir aussi : [Installer KiCad](#installer-kicad) · [Partir d'une photo ou d'un dessin de schéma](#pcb-image) · [Corriger un circuit](#pcb-corriger) · [Simuler un circuit](#pcb-simulation) · [Obtenir les fichiers Gerber](#pcb-gerber)
+Voir aussi : [Créer un PCB dans la discussion](#pcb-discussion) · [Installer KiCad](#installer-kicad) · [Partir d'une photo ou d'un dessin de schéma](#pcb-image) · [Corriger un circuit](#pcb-corriger) · [Simuler un circuit](#pcb-simulation) · [Obtenir les fichiers Gerber](#pcb-gerber)
+
+<a name="pcb-discussion"></a>
+### Créer un PCB dans la discussion
+
+Demande ton circuit comme à une personne. Atlas le décrit, le simule et fait la carte dans sa réponse, étape par étape.
+
+**Pourquoi ?** Tu restes dans la conversation. Tu vois le circuit marcher, tu demandes un changement, et tout est refait.
+
+**Comment faire**
+
+- Écris ce que le circuit doit faire et comment il est alimenté. Tu peux joindre l'image d'un schéma.
+- Regarde les trois étapes avancer : circuit, simulation, carte.
+- Pour changer quelque chose, écris-le : « ajoute un interrupteur », « passe en 12 V ».
+- Télécharge les fichiers sous la carte.
+
+**Exemple** : « Crée un PCB avec un ESP32 qui commande un relais », puis « ajoute un capteur DHT11 ».
+
+**Conseil** : « Annuler ce changement » rend la version d'avant. « Répondre seulement avec des mots » pose la question à ton IA, sans circuit. Le circuit est aussi rangé dans l'Atelier PCB. Une conversation éphémère ne garde rien : elle propose seulement le bouton de l'atelier.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/pcb-discussion.webp" alt="Capture : Créer un PCB dans la discussion" width="620">
+
+Voir aussi : [Créer une carte électronique](#atelier-pcb) · [Simuler un circuit](#pcb-simulation) · [Corriger un circuit](#pcb-corriger) · [Installer KiCad](#installer-kicad)
 
 <a name="installer-kicad"></a>
 ### Installer KiCad
@@ -2672,29 +2694,94 @@ Un circuit est une liste de composants et une liste de fils. Chaque fil relie de
 
 **Exemple** : « Ajoute un interrupteur sur l'alimentation ». Si l'IA n'y arrive pas, ton circuit reste tel quel.
 
-**Conseil** : Écris le courant d'un fil s'il dépasse 0,5 A : Atlas élargit alors la piste. GND est le nom de la masse.
+**Conseil** : Écris le courant d'un fil s'il dépasse 0,5 A : Atlas élargit alors la piste. GND est le nom de la masse. « Fiches utiles pour ce circuit » donne les règles de conception, avec leurs sources : ton IA les reçoit aussi.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/pcb-corriger.webp" alt="Capture : Corriger un circuit" width="620">
 
-Voir aussi : [Créer une carte électronique](#atelier-pcb) · [Simuler un circuit](#pcb-simulation)
+Voir aussi : [Trouver un composant parmi les 20 000 de KiCad](#pcb-bibliotheque) · [Créer une carte électronique](#atelier-pcb) · [Simuler un circuit](#pcb-simulation)
+
+<a name="pcb-bibliotheque"></a>
+### Trouver un composant parmi les 20 000 de KiCad
+
+Atlas connaît bien une soixantaine de composants. Les bibliothèques de KiCad en ajoutent plus de 20 000 : puces, capteurs, connecteurs, modules.
+
+**Pourquoi ?** Ton projet a souvent besoin d'une pièce précise. Atlas la prend dans KiCad, avec son symbole et son empreinte, au lieu de l'inventer.
+
+**Comment faire**
+
+- Ouvre un circuit et déplie « Composants ».
+- Écris une référence ou un usage, puis appuie sur « Chercher ».
+- Appuie sur « Ajouter ». S'il y a plusieurs boîtiers, choisis celui que tu achètes, puis « Poser ».
+- Relie ses broches dans « Fils », puis appuie sur « Enregistrer ».
+
+**Exemple** : Tu peux aussi écrire la référence dans ta demande : « un PCB avec un ESP32 et un BME280 ». Atlas la cherche dans KiCad et donne ses vraies broches à ton IA.
+
+**Conseil** : Ouvre toujours la notice. Pour ces composants, Atlas vérifie que chaque broche a sa pastille, et refuse une tension plus haute que celles citées par KiCad. Il ne les simule pas et ne connaît pas leurs autres limites. Les composants faits pour le secteur ne sont pas proposés.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/pcb-bibliotheque.webp" alt="Capture : Trouver un composant parmi les 20 000 de KiCad" width="620">
+
+Voir aussi : [Corriger un circuit](#pcb-corriger) · [Créer une carte électronique](#atelier-pcb) · [Circuits en 230 V ou avec une batterie au lithium](#pcb-danger)
+
+<a name="pcb-catalogue"></a>
+### Télécharger le catalogue du commerce
+
+Ce catalogue facultatif donne plus de 600 000 composants que le fabricant JLCPCB a vraiment en stock, avec leur prix et leur notice.
+
+**Pourquoi ?** Tu vérifies qu'une pièce se trouve encore, ce qu'elle coûte, et tu ouvres sa notice en un clic.
+
+**Comment faire**
+
+- Appuie sur « Télécharger le catalogue » : 520 Mo, une seule fois.
+- Écris une référence, un code comme C92489, ou un usage comme « capteur de pression ».
+- Appuie sur « Chercher », puis ouvre la notice ou la page de la pièce.
+
+**Exemple** : « résistance 10k 0603 » donne d'abord les modèles les plus disponibles.
+
+**Conseil** : Les prix sont en dollars et le stock change chaque jour : appuie sur « Mettre à jour » avant d'acheter. La recherche se fait sur ton PC, rien ne part sur Internet. Une référence du catalogue sert à acheter ; pour la poser sur une carte, cherche-la aussi dans les bibliothèques de KiCad.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/pcb-catalogue.webp" alt="Capture : Télécharger le catalogue du commerce" width="620">
+
+Voir aussi : [Trouver les pièces de ta carte et leur prix](#pcb-acheter) · [Trouver un composant parmi les 20 000 de KiCad](#pcb-bibliotheque)
+
+<a name="pcb-acheter"></a>
+### Trouver les pièces de ta carte et leur prix
+
+« Composants à acheter » donne la liste des pièces du circuit. Avec le catalogue du commerce, chaque ligne reçoit une référence en stock et un prix.
+
+**Pourquoi ?** Une carte ne sert à rien si une pièce est introuvable ou a le mauvais boîtier.
+
+**Comment faire**
+
+- Ouvre un circuit et descends à « Composants à acheter ».
+- Appuie sur « Proposer les références ».
+- Vérifie chaque ligne, puis « Changer » pour en choisir une autre.
+- Fabrique la carte : la liste Excel contient tes choix.
+
+**Exemple** : Le modèle « ESP32 et DHT11 » coûtait environ 6 dollars de composants le 26 décembre 2026.
+
+**Conseil** : Atlas compare le boîtier quand il le peut, et te demande de comparer les dimensions sinon. Vérifie aussi la tension : un condensateur doit supporter au moins une fois et demie celle du circuit. Il ne lit pas la notice à ta place et ne commande rien. Le fichier « Références pour le montage » se donne à JLCPCB si tu veux qu'il soude les pièces : vérifie le sens de chaque puce sur leur aperçu.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/pcb-acheter.webp" alt="Capture : Trouver les pièces de ta carte et leur prix" width="620">
+
+Voir aussi : [Télécharger le catalogue du commerce](#pcb-catalogue) · [Obtenir les fichiers Gerber](#pcb-gerber)
 
 <a name="pcb-simulation"></a>
 ### Simuler un circuit
 
-La simulation applique l'alimentation et calcule les tensions et les courants, comme si tu branchais un oscilloscope.
+La simulation montre le circuit en marche : la LED s'allume, le relais colle, le moteur tourne. Atlas dit aussi ce qui se passe avec des mots.
 
 **Pourquoi ?** Une LED sans bonne résistance ou une résistance trop chaude se voit avant d'acheter quoi que ce soit.
 
 **Comment faire**
 
-- Appuie sur « Simuler ».
-- Passe la souris sur les courbes pour lire les valeurs.
-- Déplie « Tensions et courants » pour le détail.
-- Si le circuit a des boutons, coche ceux que tu tiens appuyés.
+- Appuie sur « Simuler ». Atlas choisit un essai utile : un bouton est appuyé un moment, la nuit tombe, une sortie clignote.
+- Change un réglage : le calcul est refait.
+- Fais glisser le curseur pour choisir un moment.
+- Déplie « Courbes » ou « Tensions et courants » pour les valeurs.
 
-**Exemple** : Sur le modèle « Clignotant à NE555 », la sortie change environ une fois par seconde.
+**Exemple** : Avec un Arduino ou un ESP32, tu décides si une sortie est à 1, à 0 ou clignote. Atlas te dit ce que la carte lit sur ses entrées, et si un courant est trop fort pour une broche.
 
-**Conseil** : Les microcontrôleurs, les capteurs et ce que tu branches sur les connecteurs ne sont pas simulés. Atlas écrit ce qu'il a laissé de côté. Un bon résultat encourage, mais ne remplace pas un essai réel.
+**Conseil** : Atlas ne lit pas ton programme, et les capteurs qui envoient des messages, comme le DHT11, ne répondent pas. Il écrit ce qu'il a laissé de côté. Pour un moteur, indique son courant en mA. Un bon résultat encourage, mais ne remplace pas un essai réel.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/pcb-simulation.webp" alt="Capture : Simuler un circuit" width="620">
 
@@ -2742,12 +2829,12 @@ Atlas refuse une carte alimentée par la prise de courant ou au-dessus de 60 V :
 Voir aussi : [Obtenir les fichiers Gerber](#pcb-gerber) · [Créer une carte électronique](#atelier-pcb)
 
 <a name="theme-08c_savoir"></a>
-## Dépannage électronique
+## Savoir en électronique
 
 <a name="savoir-technique"></a>
 ### Trouver une panne avec le Savoir technique
 
-« Savoir technique » contient des fiches de panne, de mesure et de remplacement, avec leurs sources. Atlas les consulte aussi quand tu lui poses une question dans le chat.
+« Savoir technique » contient des fiches de panne, de mesure, de remplacement et de conception de circuits, avec leurs sources. Atlas les consulte aussi quand tu lui poses une question dans le chat.
 
 **Pourquoi ?** Une petite IA se trompe vite sur une valeur. Avec la bonne fiche sous les yeux, elle suit la bonne méthode et te donne les liens pour vérifier.
 
@@ -2759,7 +2846,7 @@ Voir aussi : [Obtenir les fichiers Gerber](#pcb-gerber) · [Créer une carte él
 - Pour chercher toi-même, ouvre « Assistant », puis « Savoir technique », et écris l'appareil et la panne.
 - « En parler à Atlas » prépare une question sur la fiche.
 
-**Exemple** : « Ma PS4 clignote en bleu puis s'éteint » ouvre la fiche de la lumière bleue, avec les causes à vérifier dans l'ordre.
+**Exemple** : « Quelle résistance pour une LED bleue en 5 V ? » donne la formule et les valeurs. « Ma PS4 clignote en bleu puis s'éteint » ouvre la fiche de la lumière bleue, avec les causes à vérifier dans l'ordre.
 
 **Conseil** : Lis toujours l'encadré rouge avant d'ouvrir un appareil. Le 220 V et un condensateur chargé peuvent tuer, même prise débranchée. Dans le doute, confie l'appareil à un professionnel. Décoche « Consulter ce savoir dans les discussions » si tu préfères une réponse sans fiches.
 
@@ -5265,6 +5352,7 @@ Voir aussi : [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi) · 
 | [DNGE](#dnge-anre) | Partie d'Atlas qui fait grandir de petits réseaux neuronaux. |
 | [Docker](#docker) | Programme qui crée des bacs à sable pour tester du code. |
 | [Embeddings](#choix-automatique) | Façon de transformer un texte en nombres pour comparer les sens. |
+| [Empreinte (carte électronique)](#pcb-bibliotheque) | Le dessin des pastilles de cuivre où l'on soude un composant. Elle dépend du boîtier : achète la même version que celle de la carte. |
 | [Empreinte (SHA-256)](#inscrire-machine) | Longue suite de caractères qui identifie un fichier ou une machine. Si elle change, il faut vérifier pourquoi. |
 | [Entraînement](#entrainer-memoire) | Modification du modèle à partir d'exemples, pour qu'il retienne quelque chose. |
 | [EPUB](#formats-fichiers) | Format de livre numérique, lisible sur liseuse et téléphone. |
@@ -5283,6 +5371,7 @@ Voir aussi : [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi) · 
 | [Jeton GitHub](#jeton-github) | Code qui donne accès à un dépôt GitHub privé. Atlas n'en a plus besoin pour ses mises à jour. |
 | [KiCad](#installer-kicad) | Logiciel libre et gratuit pour dessiner des schémas et des cartes électroniques. |
 | [Kiwix](#savoir-bibliotheques) | Projet libre qui prépare des copies de grands sites, lisibles sans Internet. |
+| [LCSC (code)](#pcb-catalogue) | Numéro d'une pièce chez le vendeur de composants de JLCPCB, écrit C suivi de chiffres. Il désigne une pièce exacte, avec son boîtier. |
 | [Leçon](#lecons) | Question et réponse gardées pour aider ton IA plus tard. |
 | [llama.cpp](#second-moteur) | Programme libre qui fait tourner une IA à partir d'un fichier GGUF. C'est le second moteur d'Atlas. |
 | [LLM (modèle de langage)](#modele-chat) | Programme entraîné à écrire du texte. C'est ce qu'on appelle souvent « une IA ». |
@@ -5322,6 +5411,7 @@ Voir aussi : [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi) · 
 | [Routeur Atlas](#routeur) | Choisit une IA en ligne à ta place et en change en cas de panne. À ne pas confondre avec ta box Internet. |
 | [Schéma électronique](#atelier-pcb) | Dessin qui montre les composants et ce qui les relie, sans leur place réelle. |
 | [Simulation](#pcb-simulation) | Calcul de ce que ferait un circuit, sans le fabriquer. |
+| [Sortie à 1 ou à 0](#pcb-simulation) | Une broche de carte programmable à 1 donne sa tension, 5 V ou 3,3 V. À 0, elle donne 0 V. |
 | [Skill (compétence)](#skills-activer) | Fiche de méthode que l'IA suit pour mieux réussir une tâche. |
 | [Synthèse vocale (TTS)](#belles-voix) | Programme qui transforme un texte écrit en voix. Kokoro et Qwen3-TTS en sont deux. |
 | [Tâche programmée](#taches-programmees) | Travail ou rappel qui part tout seul à l'heure choisie. |

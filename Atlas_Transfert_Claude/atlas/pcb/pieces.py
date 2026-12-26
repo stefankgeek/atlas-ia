@@ -44,6 +44,11 @@ TABLE = {
     "esp32c3": ("Module ESP32-C3-WROOM-02", "RF_Module:ESP32-C3-WROOM-02", "RF_Module:ESP32-C3-WROOM-02", "U", "ESP32-C3-WROOM-02", {}, ""),
     "arduino_nano": ("Arduino Nano", "MCU_Module:Arduino_Nano_v3.x", "Module:Arduino_Nano", "A", "Arduino Nano", {"27": "5V"}, ""),
     "raspberry_pico": ("Raspberry Pi Pico", "MCU_Module:RaspberryPi_Pico", "Module:RaspberryPi_Pico_Common_THT", "A", "Raspberry Pi Pico", {}, ""),
+    "esp32s3": ("Module ESP32-S3-WROOM-1", "RF_Module:ESP32-S3-WROOM-1", "RF_Module:ESP32-S3-WROOM-1", "U", "ESP32-S3-WROOM-1", {}, ""),
+    "esp8266": ("Module ESP8266 ESP-12F", "RF_Module:ESP-12F", "RF_Module:ESP-12E", "U", "ESP-12F", {}, ""),
+    "arduino_uno": ("Arduino Uno R3 (la carte se pose dessus)", "MCU_Module:Arduino_UNO_R3", "Module:Arduino_UNO_R3", "A", "Arduino Uno R3", {}, ""),
+    "raspberry_pico_w": ("Raspberry Pi Pico W (Wi-Fi)", "MCU_Module:RaspberryPi_Pico_W", "Module:RaspberryPi_Pico_Common_THT", "A", "Raspberry Pi Pico W", {}, ""),
+    "raspberry_pi": ("Raspberry Pi, prise 40 broches", "Connector:Raspberry_Pi_4", "Connector_PinSocket_2.54mm:PinSocket_2x20_P2.54mm_Vertical", "J", "Raspberry Pi 4", {}, ""),
     "atmega328p": ("Microcontrôleur ATmega328P", "MCU_Microchip_ATmega:ATmega328P-P", DIP.format(28), "U", "ATmega328P", {}, ""),
     "attiny85": ("Microcontrôleur ATtiny85", "MCU_Microchip_ATtiny:ATtiny85-20P", DIP.format(8), "U", "ATtiny85", {}, ""),
     "dht11": ("Capteur température et humidité DHT11", "Sensor:DHT11", "Sensor:Aosong_DHT11_5.5x12.0_P2.54mm", "U", "DHT11", {}, ""),
@@ -74,8 +79,8 @@ for _n in (2, 3, 4, 5, 6, 8, 10):
                                  {str(i): str(i) for i in range(1, _n + 1)}, "CONN")
 
 EDGE = {"usb_c", "bornier_2", "bornier_3"} | {k for k in TABLE if k.startswith("connecteur_")}      # posés au bord de la carte
-LOW_VOLTAGE = {"esp32", "esp32c3"}                                                                  # 3,6 V au plus
-DECOUPLED = {"ne555", "ampli_op", "comparateur", "esp32", "esp32c3", "atmega328p", "attiny85", "registre_595", "expandeur_i2c", "pont_h", "rs485"}
+LOW_VOLTAGE = {"esp32", "esp32c3", "esp32s3", "esp8266"}                                                                  # 3,6 V au plus
+DECOUPLED = {"ne555", "ampli_op", "comparateur", "esp32", "esp32c3", "esp32s3", "esp8266", "atmega328p", "attiny85", "registre_595", "expandeur_i2c", "pont_h", "rs485"}
 
 
 def numbers(text):
@@ -98,7 +103,29 @@ def _load():
     return out
 
 
-PIECES = _load() if Path(__file__).with_name("pieces.json").is_file() else {}
+def decoupled(kind):
+    """Cette puce veut un petit condensateur collé à son alimentation."""
+    return kind in DECOUPLED or bool(kind.startswith("kicad:") and PIECES[kind]["letter"] in ("U", "IC") and not PIECES[kind]["symbol"].startswith("Regulator"))
+
+
+class Pieces(dict):
+    """Composants connus d'Atlas. Ceux des bibliothèques de KiCad (« kicad:… ») sont lus à la demande par ``library`` et n'apparaissent pas dans la liste."""
+    library = None
+
+    def _other(self, key):
+        return self.library.piece(key) if self.library and isinstance(key, str) and key.startswith("kicad:") else None
+
+    def __contains__(self, key):
+        return super().__contains__(key) or bool(self._other(key))
+
+    def __missing__(self, key):
+        found = self._other(key)
+        if not found:
+            raise KeyError(key)
+        return found
+
+
+PIECES = Pieces(_load() if Path(__file__).with_name("pieces.json").is_file() else {})
 
 
 def find_pins(piece, wanted):

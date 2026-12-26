@@ -8,12 +8,24 @@ reglages: pcb-idea pcb-model
 saisie: pcb-idea=Un détecteur qui allume une LED quand il fait nuit, alimenté en 5 V.
 questions: créer un pcb ; faire une carte électronique ; dessiner un circuit imprimé ; faire un schéma électronique ; atelier pcb
 mots: pcb carte électronique circuit imprimé schéma électronique composants atelier kicad
-voir: installer-kicad pcb-image pcb-corriger pcb-simulation pcb-gerber
+voir: pcb-discussion installer-kicad pcb-image pcb-corriger pcb-simulation pcb-gerber
 L'Atelier PCB va de l'idée au fichier pour le fabricant : ton IA locale décrit le circuit, puis KiCad dessine le schéma, trace les pistes et contrôle la carte.
 Pourquoi: Une IA qui discute sait seulement parler d'un circuit. Ici, chaque dessin sort d'un vrai logiciel d'électronique, qui refuse les erreurs qu'il connaît.
 Comment: Ouvre « Assistant », puis « Atelier PCB ». | Décris ton circuit et appuie sur « Préparer le circuit », ou choisis un circuit modèle et appuie sur « Ouvrir ce modèle ». | Relis les composants et les fils. | Appuie sur « Simuler », puis sur « Fabriquer la carte ».
-Exemple: Dans le chat, écris « crée-moi un PCB qui fait clignoter une LED ». Atlas propose un bouton qui ouvre l'atelier.
+Exemple: Tu peux aussi tout faire sans ouvrir l'atelier : écris « crée-moi un PCB qui fait clignoter une LED » dans la discussion.
 Conseil: Reste simple. Une petite IA réussit mieux dix composants que cinquante. Les circuits modèles sont essayés avec KiCad avant chaque version d'Atlas : ce sont les plus sûrs.
+
+## pcb-discussion | Créer un PCB dans la discussion
+ouvre: -
+montre: .pcb-steps
+questions: créer un pcb dans le chat ; faire un circuit dans la discussion ; modifier mon circuit en discutant ; annuler un changement de circuit ; atlas répond avec un circuit alors que je veux du texte
+mots: discussion chat pcb circuit créer modifier annuler continuer étapes réponse
+voir: atelier-pcb pcb-simulation pcb-corriger installer-kicad
+Demande ton circuit comme à une personne. Atlas le décrit, le simule et fait la carte dans sa réponse, étape par étape.
+Pourquoi: Tu restes dans la conversation. Tu vois le circuit marcher, tu demandes un changement, et tout est refait.
+Comment: Écris ce que le circuit doit faire et comment il est alimenté. Tu peux joindre l'image d'un schéma. | Regarde les trois étapes avancer : circuit, simulation, carte. | Pour changer quelque chose, écris-le : « ajoute un interrupteur », « passe en 12 V ». | Télécharge les fichiers sous la carte.
+Exemple: « Crée un PCB avec un ESP32 qui commande un relais », puis « ajoute un capteur DHT11 ».
+Conseil: « Annuler ce changement » rend la version d'avant. « Répondre seulement avec des mots » pose la question à ton IA, sans circuit. Le circuit est aussi rangé dans l'Atelier PCB. Une conversation éphémère ne garde rien : elle propose seulement le bouton de l'atelier.
 
 ## installer-kicad | Installer KiCad
 montre: #pcb-kicad
@@ -44,24 +56,63 @@ montre: #pcb-edit
 reglages: pcb-name pcb-change
 questions: modifier un circuit ; ajouter un composant à mon circuit ; que veut dire R1.2 ; relier deux broches ; le circuit est à corriger
 mots: composant fil broche repère liaison valeur corriger modifier circuit masse gnd
-voir: atelier-pcb pcb-simulation
+voir: pcb-bibliotheque atelier-pcb pcb-simulation
 Un circuit est une liste de composants et une liste de fils. Chaque fil relie des broches écrites « repère.broche » : R1.2 est la broche 2 de R1.
 Pourquoi: C'est ici que tu vérifies le travail de l'IA, avant tout dessin.
 Comment: Ouvre un circuit dans « Mes circuits ». | Déplie « Composants » ou « Fils » et change une ligne. | Appuie sur « Enregistrer » : Atlas refait ses vérifications. | Tu peux aussi écrire un changement, puis appuyer sur « Demander ».
 Exemple: « Ajoute un interrupteur sur l'alimentation ». Si l'IA n'y arrive pas, ton circuit reste tel quel.
-Conseil: Écris le courant d'un fil s'il dépasse 0,5 A : Atlas élargit alors la piste. GND est le nom de la masse.
+Conseil: Écris le courant d'un fil s'il dépasse 0,5 A : Atlas élargit alors la piste. GND est le nom de la masse. « Fiches utiles pour ce circuit » donne les règles de conception, avec leurs sources : ton IA les reçoit aussi.
+
+## pcb-bibliotheque | Trouver un composant parmi les 20 000 de KiCad
+ouvre: -
+montre: #pcb-parts-box
+reglages: pcb-find-text
+questions: ajouter un composant qui manque ; chercher un composant ; atlas ne connaît pas mon composant ; utiliser un bme280 dans mon pcb ; bibliothèque de composants kicad ; choisir une empreinte ; quel boîtier choisir
+mots: composant bibliothèque kicad référence empreinte boîtier chercher bme280 drv8833 stm32 notice datasheet symbole
+voir: pcb-corriger atelier-pcb pcb-danger
+Atlas connaît bien une soixantaine de composants. Les bibliothèques de KiCad en ajoutent plus de 20 000 : puces, capteurs, connecteurs, modules.
+Pourquoi: Ton projet a souvent besoin d'une pièce précise. Atlas la prend dans KiCad, avec son symbole et son empreinte, au lieu de l'inventer.
+Comment: Ouvre un circuit et déplie « Composants ». | Écris une référence ou un usage, puis appuie sur « Chercher ». | Appuie sur « Ajouter ». S'il y a plusieurs boîtiers, choisis celui que tu achètes, puis « Poser ». | Relie ses broches dans « Fils », puis appuie sur « Enregistrer ».
+Exemple: Tu peux aussi écrire la référence dans ta demande : « un PCB avec un ESP32 et un BME280 ». Atlas la cherche dans KiCad et donne ses vraies broches à ton IA.
+Conseil: Ouvre toujours la notice. Pour ces composants, Atlas vérifie que chaque broche a sa pastille, et refuse une tension plus haute que celles citées par KiCad. Il ne les simule pas et ne connaît pas leurs autres limites. Les composants faits pour le secteur ne sont pas proposés.
+
+## pcb-catalogue | Télécharger le catalogue du commerce
+ouvre: pcb-open
+montre: #pcb-shop
+reglages: pcb-shop-find
+questions: où acheter un composant ; prix d'un composant ; composant en stock ; catalogue jlcpcb ; catalogue de composants ; chercher une référence ; code lcsc ; télécharger le catalogue de composants
+mots: catalogue composant acheter prix stock jlcpcb lcsc référence commerce boutique dollars notice
+voir: pcb-acheter pcb-bibliotheque
+Ce catalogue facultatif donne plus de 600 000 composants que le fabricant JLCPCB a vraiment en stock, avec leur prix et leur notice.
+Pourquoi: Tu vérifies qu'une pièce se trouve encore, ce qu'elle coûte, et tu ouvres sa notice en un clic.
+Comment: Appuie sur « Télécharger le catalogue » : 520 Mo, une seule fois. | Écris une référence, un code comme C92489, ou un usage comme « capteur de pression ». | Appuie sur « Chercher », puis ouvre la notice ou la page de la pièce.
+Exemple: « résistance 10k 0603 » donne d'abord les modèles les plus disponibles.
+Conseil: Les prix sont en dollars et le stock change chaque jour : appuie sur « Mettre à jour » avant d'acheter. La recherche se fait sur ton PC, rien ne part sur Internet. Une référence du catalogue sert à acheter ; pour la poser sur une carte, cherche-la aussi dans les bibliothèques de KiCad.
+
+## pcb-acheter | Trouver les pièces de ta carte et leur prix
+ouvre: -
+montre: #pcb-buy
+reglages: pcb-choose-text
+questions: liste des composants à acheter ; combien coûte ma carte ; prix des composants ; références pour jlcpcb ; faire monter ma carte ; nomenclature ; bom
+mots: acheter prix total référence nomenclature bom liste composants jlcpcb montage boîtier stock
+voir: pcb-catalogue pcb-gerber
+« Composants à acheter » donne la liste des pièces du circuit. Avec le catalogue du commerce, chaque ligne reçoit une référence en stock et un prix.
+Pourquoi: Une carte ne sert à rien si une pièce est introuvable ou a le mauvais boîtier.
+Comment: Ouvre un circuit et descends à « Composants à acheter ». | Appuie sur « Proposer les références ». | Vérifie chaque ligne, puis « Changer » pour en choisir une autre. | Fabrique la carte : la liste Excel contient tes choix.
+Exemple: Le modèle « ESP32 et DHT11 » coûtait environ 6 dollars de composants le 26 décembre 2026.
+Conseil: Atlas compare le boîtier quand il le peut, et te demande de comparer les dimensions sinon. Vérifie aussi la tension : un condensateur doit supporter au moins une fois et demie celle du circuit. Il ne lit pas la notice à ta place et ne commande rien. Le fichier « Références pour le montage » se donne à JLCPCB si tu veux qu'il soude les pièces : vérifie le sens de chaque puce sur leur aperçu.
 
 ## pcb-simulation | Simuler un circuit
 ouvre: -
 montre: #pcb-sim
-questions: tester un circuit avant de le fabriquer ; simuler mon circuit ; voir la tension d'un fil ; ma led va-t-elle griller
-mots: simulation simuler tension courant volt ampère oscilloscope courbe ngspice tester circuit
+questions: simuler un arduino ; simuler un esp32 ; appuyer sur un bouton dans la simulation ; tester un circuit avant de le fabriquer ; simuler mon circuit ; voir la tension d'un fil ; ma led va-t-elle griller
+mots: simulation simuler arduino esp32 raspberry pico bouton lumière réglage essai tension courant volt ampère oscilloscope courbe ngspice tester circuit
 voir: pcb-corriger pcb-gerber
-La simulation applique l'alimentation et calcule les tensions et les courants, comme si tu branchais un oscilloscope.
+La simulation montre le circuit en marche : la LED s'allume, le relais colle, le moteur tourne. Atlas dit aussi ce qui se passe avec des mots.
 Pourquoi: Une LED sans bonne résistance ou une résistance trop chaude se voit avant d'acheter quoi que ce soit.
-Comment: Appuie sur « Simuler ». | Passe la souris sur les courbes pour lire les valeurs. | Déplie « Tensions et courants » pour le détail. | Si le circuit a des boutons, coche ceux que tu tiens appuyés.
-Exemple: Sur le modèle « Clignotant à NE555 », la sortie change environ une fois par seconde.
-Conseil: Les microcontrôleurs, les capteurs et ce que tu branches sur les connecteurs ne sont pas simulés. Atlas écrit ce qu'il a laissé de côté. Un bon résultat encourage, mais ne remplace pas un essai réel.
+Comment: Appuie sur « Simuler ». Atlas choisit un essai utile : un bouton est appuyé un moment, la nuit tombe, une sortie clignote. | Change un réglage : le calcul est refait. | Fais glisser le curseur pour choisir un moment. | Déplie « Courbes » ou « Tensions et courants » pour les valeurs.
+Exemple: Avec un Arduino ou un ESP32, tu décides si une sortie est à 1, à 0 ou clignote. Atlas te dit ce que la carte lit sur ses entrées, et si un courant est trop fort pour une broche.
+Conseil: Atlas ne lit pas ton programme, et les capteurs qui envoient des messages, comme le DHT11, ne répondent pas. Il écrit ce qu'il a laissé de côté. Pour un moteur, indique son courant en mA. Un bon résultat encourage, mais ne remplace pas un essai réel.
 
 ## pcb-gerber | Obtenir les fichiers Gerber
 ouvre: -

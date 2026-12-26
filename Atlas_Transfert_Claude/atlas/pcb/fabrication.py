@@ -8,7 +8,7 @@ import zipfile
 from pathlib import Path
 
 from . import schema, sexpr
-from .circuit import bom, neighbours, track_width
+from .circuit import neighbours, track_width
 from .kicad import worker
 from .pieces import PIECES
 
@@ -59,6 +59,24 @@ def crop(svg, margin=4):
     return re.sub(r'width="[^"]*" height="[^"]*" viewBox="[^"]*"', f'width="{width:.2f}mm" height="{height:.2f}mm" viewBox="{left:.2f} {top:.2f} {width:.2f} {height:.2f}"', svg, count=1)
 
 
+def shopping(folder, name, rows):
+    """Liste des composants à acheter, avec les références choisies dans le catalogue, puis celle que JLCPCB demande pour monter la carte."""
+    def table(file, sep, head, lines):
+        out = io.StringIO()
+        sheet = csv.writer(out, delimiter=sep, lineterminator="\r\n")
+        sheet.writerow(head)
+        sheet.writerows(lines)
+        (Path(folder) / (name + file)).write_bytes(b"\xef\xbb\xbf" + out.getvalue().encode("utf-8"))      # Excel lit alors les accents
+    safe = lambda text: "'" + text if text[:1] in tuple("=+-@") else text                                  # un texte venu d'Internet n'est jamais une formule
+    table("-composants.csv", ";", ["Nombre", "Composant", "Valeur", "Repères", "Empreinte KiCad", "Code JLCPCB", "Référence", "Prix unitaire (USD)"],
+          [[r["nombre"], r["nom"], r["valeur"], " ".join(r["refs"]), r["empreinte"], *([r["achat"]["code"], safe(r["achat"]["nom"]), str(r["achat"]["prix"] or "").replace(".", ",")] if r.get("achat") else ["", "", ""])] for r in rows])
+    chosen = [[safe(r["achat"]["nom"]), ",".join(r["refs"]), r["empreinte"], r["achat"]["code"]] for r in rows if r.get("achat")]
+    if chosen:
+        table("-jlcpcb.csv", ",", ["Comment", "Designator", "Footprint", "LCSC Part #"], chosen)
+    else:
+        (Path(folder) / (name + "-jlcpcb.csv")).unlink(missing_ok=True)
+
+
 class Builder:
     def __init__(self, kicad, router, run, say):
         self.kicad, self.router, self.run, self.say = kicad, router, run, say
@@ -90,11 +108,6 @@ class Builder:
         self.export(folder / (name + ".svg"), "sch", "export", "svg", "--exclude-drawing-sheet", "--no-background-color", "-o", folder, sheet)
         (folder / "schema.svg").write_text(crop((folder / (name + ".svg")).read_text(encoding="utf-8")), encoding="utf-8")
         (folder / (name + ".svg")).unlink()
-        out = io.StringIO()
-        table = csv.writer(out, delimiter=";", lineterminator="\r\n")
-        table.writerow(["Nombre", "Composant", "Valeur", "Repères", "Empreinte KiCad"])
-        table.writerows([r["nombre"], r["nom"], r["valeur"], " ".join(r["refs"]), r["empreinte"]] for r in bom(circuit))
-        (folder / (name + "-composants.csv")).write_bytes(b"\xef\xbb\xbf" + out.getvalue().encode("utf-8"))      # Excel lit alors les accents
         return found, violations(json.loads(report.read_text(encoding="utf-8")))
 
     # ------------------------------------------------------------------ carte

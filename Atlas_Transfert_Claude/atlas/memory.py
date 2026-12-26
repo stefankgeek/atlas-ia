@@ -156,6 +156,11 @@ class Memory:
         with self.connect() as c:
             c.execute("UPDATE messages SET metadata=? WHERE chat=? AND id=?",(json.dumps(metadata,ensure_ascii=False),chat,message_id))
 
+    def rewrite(self, chat, message_id, answer):
+        """v0.51.0 : la réponse d'un travail long est complétée quand il finit. Sans effet si le message a été supprimé."""
+        with self.connect() as c:
+            c.execute("UPDATE messages SET content=? WHERE chat=? AND id=? AND role='assistant'",(answer,chat,message_id))
+
     def truncate(self, chat, message_id):
         """Régénérer / Modifier : supprime le message `message_id` et tout ce qui le suit dans la conversation."""
         if chat<0:
