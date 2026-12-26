@@ -119,6 +119,9 @@ class Certificates(unittest.TestCase):
             self.assertIsNone(windows_setup.download("kicad", self.dir / "t", said.append, opener=opener.open))
         self.assertIn("date et l'heure", said[-1])
         self.assertNotIn("SSL", said[-1])
+        alone = ssl.SSLCertVerificationError(1, "refusé")
+        self.assertTrue(tls.refused(alone) and tls.refused(urllib.error.URLError(alone)))
+        self.assertFalse(tls.refused(urllib.error.URLError("coupure")) or tls.refused(OSError("disque plein")))
 
     def test_la_lecture_web_suit_la_meme_regle(self):
         ctx = web.PinnedHTTPS("exemple.fr", 443, "127.0.0.1")._context

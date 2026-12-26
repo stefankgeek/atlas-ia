@@ -698,3 +698,6 @@ v0.47.1-exp (téléchargement de KiCad), 26/12/2026 :
 - Panne lue dans le journal du PC de l'auteur (Python 3.12.10) : github.com refusé, « unable to get issuer certificate ». Cause mesurée sur ce PC : deux certificats « USERTrust ECC »,
   dont un signé par « AAA Certificate Services », absent de Windows. Contexte par défaut : 3 échecs sur 6 lancements.
 - tests/test_tls.py : la même panne refaite avec un serveur local, puis le téléchargement réussi avec la correction ; mauvais nom, certificat expiré et autorité inconnue toujours refusés.
+- Sur le PC de l'auteur, 12 lancements du Python d'Atlas : 5 échecs sans la correction, 12 réussites avec, sur l'adresse réelle de KiCad (premier Ko lu seulement).
+  Certificat expiré, mauvais nom et certificat autosigné (badssl.com) toujours refusés.
+- NON vérifié : le téléchargement complet et l'installation de KiCad sur le PC de l'auteur.

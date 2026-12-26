@@ -22,4 +22,4 @@ def install():
 
 def refused(exc):
     """Vrai si l'erreur vient d'un certificat refusé."""
-    return isinstance(getattr(exc, "reason", exc), ssl.SSLCertVerificationError)
+    return any(isinstance(e, ssl.SSLCertVerificationError) for e in (exc, getattr(exc, "reason", None)))      # seule, ou emballée par urllib
