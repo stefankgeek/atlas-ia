@@ -20,7 +20,7 @@ ouvre: -
 montre: .pcb-steps
 questions: créer un pcb dans le chat ; faire un circuit dans la discussion ; modifier mon circuit en discutant ; annuler un changement de circuit ; atlas répond avec un circuit alors que je veux du texte
 mots: discussion chat pcb circuit créer modifier annuler continuer étapes réponse
-voir: atelier-pcb pcb-simulation pcb-corriger installer-kicad
+voir: atelier-pcb pcb-simulation pcb-programme pcb-corriger
 Demande ton circuit comme à une personne. Atlas le décrit, le simule et fait la carte dans sa réponse, étape par étape.
 Pourquoi: Tu restes dans la conversation. Tu vois le circuit marcher, tu demandes un changement, et tout est refait.
 Comment: Écris ce que le circuit doit faire et comment il est alimenté. Tu peux joindre l'image d'un schéma. | Regarde les trois étapes avancer : circuit, simulation, carte. | Pour changer quelque chose, écris-le : « ajoute un interrupteur », « passe en 12 V ». | Télécharge les fichiers sous la carte.
@@ -107,12 +107,24 @@ ouvre: -
 montre: #pcb-sim
 questions: simuler un arduino ; simuler un esp32 ; appuyer sur un bouton dans la simulation ; tester un circuit avant de le fabriquer ; simuler mon circuit ; voir la tension d'un fil ; ma led va-t-elle griller
 mots: simulation simuler arduino esp32 raspberry pico bouton lumière réglage essai tension courant volt ampère oscilloscope courbe ngspice tester circuit
-voir: pcb-corriger pcb-gerber
+voir: pcb-programme pcb-corriger pcb-gerber
 La simulation montre le circuit en marche : la LED s'allume, le relais colle, le moteur tourne. Atlas dit aussi ce qui se passe avec des mots.
 Pourquoi: Une LED sans bonne résistance ou une résistance trop chaude se voit avant d'acheter quoi que ce soit.
-Comment: Appuie sur « Simuler ». Atlas choisit un essai utile : un bouton est appuyé un moment, la nuit tombe, une sortie clignote. | Change un réglage : le calcul est refait. | Fais glisser le curseur pour choisir un moment. | Déplie « Courbes » ou « Tensions et courants » pour les valeurs.
-Exemple: Avec un Arduino ou un ESP32, tu décides si une sortie est à 1, à 0 ou clignote. Atlas te dit ce que la carte lit sur ses entrées, et si un courant est trop fort pour une broche.
-Conseil: Atlas ne lit pas ton programme, et les capteurs qui envoient des messages, comme le DHT11, ne répondent pas. Il écrit ce qu'il a laissé de côté. Pour un moteur, indique son courant en mA. Un bon résultat encourage, mais ne remplace pas un essai réel.
+Comment: Appuie sur « Simuler » (« Simuler sans programme » s'il y a un Arduino). Atlas choisit un essai utile : un bouton est appuyé un moment, la nuit tombe, une sortie clignote. | Change un réglage : le calcul est refait. | Fais glisser le curseur pour choisir un moment. | Déplie « Courbes » ou « Tensions et courants » pour les valeurs.
+Exemple: Sans programme, tu décides si une sortie de la carte est à 1, à 0 ou clignote. Atlas te dit ce que la carte lit sur ses entrées, et si un courant est trop fort pour une broche.
+Conseil: Atlas sait exécuter le programme d'un Arduino Uno, d'un Nano, d'un ATmega328P, d'un Raspberry Pi Pico ou d'un ESP32 : ouvre « Programme de la carte ». Pas encore celui d'un ESP32-S3, d'un ESP32-C3, d'un ESP8266 ou d'un grand Raspberry Pi. Les capteurs qui envoient des messages, comme le DHT11, ne répondent pas. Il écrit ce qu'il a laissé de côté. Pour un moteur, indique son courant en mA. Un bon résultat encourage, mais ne remplace pas un essai réel.
+
+## pcb-programme | Essayer un vrai programme Arduino, Pico ou ESP32
+ouvre: -
+montre: #pcb-programme
+questions: écrire un programme arduino ; tester un programme arduino ; essayer mon code arduino sans carte ; simuler un programme ; mon programme arduino a une erreur ; ouvrir un fichier ino ; voir la console série ; l'ia écrit le code de mon circuit ; programmer un raspberry pi pico ; programmer un esp32 ; tester un programme esp32 sans carte
+mots: programme code arduino pico esp32 espressif wroom rp2040 uno nano atmega328p sketch croquis ino console série serial compiler compilateur avr analogwrite digitalread
+voir: pcb-simulation pcb-discussion pcb-corriger
+Atlas exécute le vrai programme de ton Arduino Uno, de ton Nano, de ton ATmega328P, de ton Raspberry Pi Pico ou de ton ESP32, relié au circuit simulé. Le programme lit les boutons et les capteurs, et ses sorties commandent les LED, les relais et les moteurs.
+Pourquoi: Tu vois si le programme et le circuit vont ensemble avant d'acheter ou de souder quoi que ce soit.
+Comment: Ouvre un circuit qui contient une de ces cartes et déplie « Programme de la carte ». | La première fois, appuie sur « Installer les outils d'Arduino » (60 Mo à télécharger, 250 Mo sur le disque) ou « Installer les outils du Pico » (140 Mo, puis 600 Mo) ou « Installer les outils de l'ESP32 » (514 Mo, puis 1,7 Go). | Écris ton programme, garde celui de départ, ou dis à ton IA ce qu'il doit faire et appuie sur « Demander à l'IA ». | Appuie sur « Essayer le programme » : l'animation, les phrases et la console série montrent le résultat.
+Exemple: « La LED s'allume quand il fait sombre ». Après l'essai, Atlas écrit ce qu'il a constaté : « D1 s'allume quand il fait sombre ou quand SW1 est appuyé ».
+Conseil: S'il y a une erreur, Atlas donne la ligne et la cause en français. « Enregistrer en .ino » donne le fichier à ouvrir dans le logiciel Arduino pour l'envoyer à ta vraie carte. L'essai montre quelques secondes de la vie du circuit ; le calcul prend jusqu'à une minute pour un Pico, et jusqu'à deux pour un ESP32 dont le programme tourne sans « delay ». Le Pico et l'ESP32 se programment ici en langage Arduino, pas en MicroPython, sans Wi-Fi ni Bluetooth. Sur un ESP32, analogRead va de 0 à 4095, et millis() retarde d'environ 2 %. Les capteurs et les écrans qui parlent en I2C, SPI ou 1-Wire ne répondent pas, et seules les bibliothèques livrées avec Arduino sont acceptées : EEPROM, HID, SPI, SoftwareSerial et Wire (SPI et Wire pour le Pico ; EEPROM, SPI et Wire pour l'ESP32). Dans la discussion, « change le programme pour que… » marche aussi.
 
 ## pcb-gerber | Obtenir les fichiers Gerber
 ouvre: -

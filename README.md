@@ -260,7 +260,8 @@ Tout se passe sur ton PC. Atlas ne commande rien.
 | [Trouver un composant](docs/MANUEL.md#pcb-bibliotheque) | Plus de 20 000 composants des bibliothèques de KiCad, en plus de la soixantaine qu'Atlas connaît bien. Pour ceux-là, compare avec la notice : Atlas ne connaît pas leurs limites. |
 | [Catalogue du commerce](docs/MANUEL.md#pcb-catalogue) | Facultatif, 520 Mo : plus de 600 000 composants en stock chez JLCPCB, avec prix et notices, cherchés sur ton PC. |
 | [Pièces et prix](docs/MANUEL.md#pcb-acheter) | Une référence en stock pour chaque pièce de ta carte, le boîtier comparé, le prix estimé. Atlas ne commande rien. |
-| [Simuler](docs/MANUEL.md#pcb-simulation) | Le circuit animé : LED, relais, moteurs, boutons, lumière. Tu règles l'essai et les sorties de la carte programmable. Atlas ne lit pas encore ton programme. |
+| [Simuler](docs/MANUEL.md#pcb-simulation) | Le circuit animé : LED, relais, moteurs, boutons, lumière. Tu règles l'essai et les sorties de la carte programmable. |
+| [Programme Arduino, Pico ou ESP32](docs/MANUEL.md#pcb-programme) | Uno, Nano, ATmega328P, Raspberry Pi Pico et ESP32 : ton vrai programme est exécuté avec le circuit, avec sa console série. Ton IA peut l'écrire, et les erreurs sont expliquées en français. Outils à télécharger : 60 Mo pour Arduino, 140 Mo pour le Pico, 514 Mo pour l'ESP32. Sans Wi-Fi ni Bluetooth. |
 | [Fichiers Gerber](docs/MANUEL.md#pcb-gerber) | Le ZIP pour le fabricant, le schéma en PDF, la liste des composants et le projet KiCad. Aucun Gerber tant que KiCad trouve une erreur. |
 | [230 V et lithium](docs/MANUEL.md#pcb-danger) | Atlas refuse une carte alimentée par la prise, une puce qui reçoit trop de volts ou un régulateur trop chargé. Pour le reste, un avertissement, puis ton accord. |
 
@@ -857,7 +858,7 @@ Aucune licence n'est encore choisie pour le code d'Atlas : par défaut, tous les
 
 Modules facultatifs, installés à ta demande : Playwright (Apache 2.0) pour le navigateur, uiautomation (Apache 2.0) pour les logiciels du PC.
 
-Atlas embarque KaTeX (MIT), Mermaid (MIT), des icônes Lucide (ISC), des polices libres pour les pages web (SIL Open Font License, liste dans `atlas/page/polices/LICENCES.txt`) et deux voix de référence de
+Atlas embarque KaTeX (MIT), Mermaid (MIT), avr8js, rp2040js et esp32-emu (MIT ; mémoire de démarrage de l'ESP32 : Espressif, Apache 2.0), des icônes Lucide (ISC), des polices libres pour les pages web (SIL Open Font License, liste dans `atlas/page/polices/LICENCES.txt`) et deux voix de référence de
 [Kyutai](https://huggingface.co/kyutai/tts-voices) (CC0). Belles voix, téléchargées à ta demande : Kokoro-82M (Apache 2.0), dont la voix Siwis vient du corpus
-SIWIS (CC BY 4.0), avec sherpa-onnx (Apache 2.0) et espeak-ng (GPL 3) ; Qwen3-TTS (Apache 2.0) avec llama.cpp (MIT). Les modèles, Ollama, Docker Desktop et les hébergeurs en ligne ont
+SIWIS (CC BY 4.0), avec sherpa-onnx (Apache 2.0) et espeak-ng (GPL 3) ; Qwen3-TTS (Apache 2.0) avec llama.cpp (MIT). Les outils d'Arduino (compilateur GCC, GPL 3 ; socles, LGPL 2.1 et Apache 2.0), téléchargés à ta demande, viennent du site d'Arduino ; ceux de l'ESP32 (compilateur GCC, GPL 3 ; socle, LGPL 2.1 ; système ESP-IDF, Apache 2.0) viennent des dépôts d'Espressif ; la mémoire de démarrage du Pico (Raspberry Pi, en partie GPL 2) vient du dépôt de rp2040js. Les modèles, Ollama, Docker Desktop et les hébergeurs en ligne ont
 leurs propres conditions : vérifie celles du modèle que tu installes.
