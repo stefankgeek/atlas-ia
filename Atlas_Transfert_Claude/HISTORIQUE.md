@@ -6,6 +6,15 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.49.0 : le noyau, tes appareils d'un coup d'œil
+
+- **Le noyau**, au-dessus des jauges : ton PC au centre, tes appareils autour, leur charge mesurée, l'agent et le skill qui travaillent. Un clic ouvre le détail.
+- **Un état clair pour chaque appareil** : calcule, prêt à calculer, télécommande seulement, en pause, pas connecté, ou visible dans Tailscale mais pas encore relié à Atlas.
+- **« Mon téléphone »** dit si chaque téléphone est connecté en ce moment et s'il prête vraiment sa puissance. La page du téléphone l'affiche aussi, tout en haut.
+- Une charge qu'Atlas ne peut pas mesurer reste vide : rien n'est inventé.
+
+Code : `atlas/noyau.py` et `atlas/static/noyau.js`.
+
 ## Nouveau v0.48.0 : le mini-datacenter personnel
 
 - **« Mini-datacenter »** (menu « Appareils connectés ») réunit PC Windows, Linux et Mac, téléphones, tablettes, Raspberry Pi et NAS. On ajoute un appareil avec un code à photographier ou une ligne à coller.

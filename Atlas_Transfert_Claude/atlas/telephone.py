@@ -6,6 +6,7 @@ Un téléphone n'a accès qu'à une courte liste d'actions. Il ne peut ni change
 """
 import hashlib
 import http.client
+import ipaddress
 import json
 import os
 import re
@@ -97,6 +98,7 @@ class Phone:
         """``forward(méthode, chemin, données)`` interroge Atlas et renvoie (statut, type, contenu)."""
         self.file, self.forward, self.run, self.port, self.clock = Path(path) / "telephone.json", forward, run, port, clock
         self.lock, self.server, self.code, self.error, self.link, self.signed = threading.RLock(), None, None, "", "", False
+        self.last = {}                         # v0.49.0 : dernière visite de chaque téléphone, à la seconde, en mémoire seulement
         self.compute = None                    # v0.48.0 : calcul dans la page, branché par le mini-datacenter
         self.config = {"on": False, "host": "", "devices": []}
         try:
@@ -243,14 +245,17 @@ class Phone:
             self.save()
             return token
 
-    def device(self, token):
+    def device(self, token, ip=""):
         h = hashlib.sha256(str(token).encode()).hexdigest()
         d = next((d for d in self.config["devices"] if secrets.compare_digest(d["hash"], h)), None)
         if not d or d["created"] + LIFE < self.clock():
             return None
-        if self.clock() - d["seen"] > 60:
+        self.last[d["id"]] = self.clock()
+        if self.clock() - d["seen"] > 60 or ip and d.get("ip") != ip:
             with self.lock:
                 d["seen"] = self.clock()
+                if ip:
+                    d["ip"] = ip                # adresse Tailscale : reconnaît ce téléphone dans la liste de Tailscale
                 self.save()
         return d
 
@@ -288,9 +293,16 @@ def make_handler(phone, host):
                 return False
             return True
 
+        def origin(self):
+            """Adresse Tailscale du téléphone. Elle sert à l'affichage, jamais à donner un accès."""
+            try:
+                return str(ipaddress.ip_address(self.headers.get("X-Forwarded-For", "").split(",")[0].strip()))
+            except ValueError:
+                return ""
+
         def known(self):
             m = re.search(r"(?:^|;\s*)atlas=([\w-]{20,80})(?:;|$)", self.headers.get("Cookie", ""))
-            found = m and phone.device(m[1])
+            found = m and phone.device(m[1], self.origin())
             if found:
                 return found
             self.out(401, {"error": "Relie d'abord ce téléphone."})

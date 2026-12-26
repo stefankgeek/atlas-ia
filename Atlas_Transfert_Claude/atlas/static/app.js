@@ -1047,6 +1047,7 @@ const INFOS={
   parcreseaux:"Le concours entraîne huit petits réseaux différents en même temps et élimine les moins bons. L'entraînement en commun donne à chaque appareil sa part des exemples, puis fait la moyenne. Ce sont des réseaux de poche pour l'usine neuronale d'Atlas : ils ne remplacent pas ton IA du chat.",
   parcpetites:"Quand tu discutes, un appareil équipé d'une IA peut avancer un travail de fond à la place du PC. Sans cette case, Atlas n'accepte qu'une IA au moins à moitié aussi grosse que la tienne, pour garder la qualité.",
   parcrejoindre:"Ce PC devient un appareil d'un autre Atlas : il lui prête sa puissance, jamais tes conversations ni tes fichiers. Sur l'autre PC, appuie sur « Ajouter un appareil », copie l'invitation et colle-la ici.",
+  noyau:"Un anneau plein montre la charge mesurée. Un appareil en télécommande ouvre seulement la page : ton PC fait tout le travail. Un appareil qui calcule prête vraiment sa puissance. La page d'un téléphone ne sait pas mesurer sa charge : Atlas ne l'invente pas.",
   telephone:"Ton PC reste fermé à Internet. Tailscale crée un lien chiffré entre tes seuls appareils. Le code est différent : c'est la clé d'Atlas. Il prouve une seule fois que ce téléphone est le tien, et il est valable 5 minutes. Le PC doit être allumé et Atlas ouvert.",
   telephones:"Un téléphone peut discuter, répondre à une demande, lancer une tâche déjà prête, prêter sa puissance (onglet « Calcul ») et tout arrêter. Il ne peut ni changer un réglage, ni donner une permission. Retire un téléphone perdu : il perd l'accès tout de suite.",
   partage:"La page contient les questions et les réponses, sans tes fichiers joints ni la réflexion de l'IA. Atlas cache ce qu'il reconnaît, mais il peut en oublier : relis l'aperçu avant d'envoyer.",
@@ -3338,6 +3339,7 @@ loadProjects().catch(()=>{});
         text("Tu connais un bon forum ou un cours en ligne ? « Apprendre un site » : colle le lien, et Atlas lit tout ce site, sans en sortir, pour en tirer des fiches."),
         text("Tu aimes l'électronique ? L'« Atelier PCB » transforme une phrase en schéma, en simulation et en carte prête à commander."),
         text("Tu as d'autres appareils, même anciens ? « Mini-datacenter » les relie à ce PC pour porter une IA trop grosse ou entraîner de petits réseaux."),
+        text("En bas du menu, « le noyau » dessine ton PC et tes appareils : qui est connecté, qui calcule, et quel agent travaille. Clique dessus pour le détail."),
         text("Tu refais souvent la même demande ? Écris « Crée un agent qui… » dans le chat : Atlas rédige la fiche, et un clic l'ajoute. Tu pourras ensuite lui confier un travail."),
         row(button("Aller au chat",()=>{$("guide-dialog").close();$("prompt").focus()},"primary"),open("Confier un travail","agent-open"),open("Créer un agent","skills-open"),open("Mode Professeur","teacher-open"),open("Apprendre un site","site-open"),open("Atelier PCB","pcb-open"),open("Mini-datacenter","parc-open"),open("Belles voix","speech-open"))];
     },

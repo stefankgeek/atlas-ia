@@ -35,3 +35,5 @@ nav button{background:none;color:var(--sub);border-radius:0;min-height:52px}nav 
 
 #power progress{width:100%;margin:6px 0}
 #power .check{display:flex;gap:9px;align-items:center;min-height:44px}
+
+#link-state{display:block;font-size:12px;color:#a9c8ff}#link-state.on{color:#8ff0c6}#link-state.off{color:#ffc9c3}

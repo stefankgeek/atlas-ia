@@ -84,7 +84,7 @@ questions: faire calculer mon iphone ; prêter la puissance de mon téléphone ;
 mots: iphone ipad android téléphone calcul onglet page puissance charge
 voir: telephone-atlas parc-ajouter parc-limites
 La page d'Atlas sur le téléphone a un onglet « Calcul ». Le téléphone entraîne alors de petits réseaux, sans application à installer.
-Comment: Relie le téléphone dans « Mon téléphone ». | Démarre le mini-datacenter sur le PC. | Sur le téléphone, onglet « Calcul », puis « Commencer ». | Garde la page ouverte et le téléphone branché.
+Comment: Relie le téléphone dans « Mon téléphone ». | Démarre le mini-datacenter sur le PC. | Sur le téléphone, onglet « Calcul », puis « Commencer ». | En haut de la page, « Relié · calcule pour ton PC » confirme que ça marche. | Garde la page ouverte et le téléphone branché.
 Exemple: iPhone posé sur son chargeur, écran allumé : il participe à un concours d'architectures.
 Conseil: Une page ne peut pas prêter sa mémoire à une IA, ni travailler écran éteint : Apple et Google l'interdisent. Sur Android, Termux permet les deux.
 

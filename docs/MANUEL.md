@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 250 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 96 mots.
+Les 251 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 97 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -10,7 +10,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 
 ## Sommaire
 
-- **[Bien démarrer](#theme-01_demarrer)** : [Par où commencer ?](#premiers-pas), [Où se trouve chaque outil ?](#menu), [Thème clair ou sombre](#apparence), [Choisir le dossier des téléchargements](#telechargements-reglages), [Le Mode expert](#mode-expert), [Protéger mon PC de la chaleur](#protection-pc), [Tout arrêter d'un coup](#tout-arreter), [Tout installer en une fois](#tout-installer), [Vérifier et réparer Atlas](#verifier-reparer), [L'adresse IP de ce PC](#adresse-ip), [Une seule fenêtre d'Atlas à la fois](#une-seule-fenetre), [L'adresse et le port de l'interface d'Atlas](#adresse-interface), [Où sont mes données ?](#dossier-donnees), [Sauvegarder mes données](#sauvegarder), [Mettre Atlas à jour](#mises-a-jour), [Le fichier .env](#jeton-github), [Les jauges CPU, GPU, RAM et VRAM](#charge-pc), [Voir ce que fait Atlas en direct](#activite), [La fenêtre noire qui s'ouvre avec Atlas](#fenetre-noire), [Désinstaller Atlas](#desinstaller), [Reprendre mes données après une réinstallation](#reprendre-donnees)
+- **[Bien démarrer](#theme-01_demarrer)** : [Par où commencer ?](#premiers-pas), [Où se trouve chaque outil ?](#menu), [Thème clair ou sombre](#apparence), [Choisir le dossier des téléchargements](#telechargements-reglages), [Le Mode expert](#mode-expert), [Protéger mon PC de la chaleur](#protection-pc), [Tout arrêter d'un coup](#tout-arreter), [Tout installer en une fois](#tout-installer), [Vérifier et réparer Atlas](#verifier-reparer), [L'adresse IP de ce PC](#adresse-ip), [Une seule fenêtre d'Atlas à la fois](#une-seule-fenetre), [L'adresse et le port de l'interface d'Atlas](#adresse-interface), [Où sont mes données ?](#dossier-donnees), [Sauvegarder mes données](#sauvegarder), [Mettre Atlas à jour](#mises-a-jour), [Le fichier .env](#jeton-github), [Les jauges CPU, GPU, RAM et VRAM](#charge-pc), [Le noyau : tes appareils et ce qu'ils font](#noyau), [Voir ce que fait Atlas en direct](#activite), [La fenêtre noire qui s'ouvre avec Atlas](#fenetre-noire), [Désinstaller Atlas](#desinstaller), [Reprendre mes données après une réinstallation](#reprendre-donnees)
 - **[Le chat](#theme-02_chat)** : [Poser une question](#poser-question), [Faire un calcul sans IA](#calcul-direct), [Ouvrir et cacher les options du message](#options-message), [Choisir l'IA qui répond](#modele-chat), [Mode Généraliste ou Développeur](#mode-chat), [Style de réponse](#style-reponse), [Agents et skills dans le chat](#agent-chat), [Recherche Internet dans le chat](#internet-chat), [Le mode Réflexion](#reflexion), [La case Mémoire](#memoire-chat), [Le niveau : Normal, Non censuré ou Extrême](#non-censure), [La case Connecteurs](#connecteurs-chat), [La case Experts réseau](#experts-reseau), [Le travail à plusieurs](#travail-a-plusieurs), [Joindre un fichier ou une image](#joindre-fichier), [Quels fichiers Atlas sait lire et créer](#formats-fichiers), [Créer un PDF, un Word ou une archive](#creer-document), [Télécharger un fichier, compressé ou non](#telecharger), [Ouvrir un fichier protégé par un mot de passe](#fichier-protege), [Faire lire une image à Atlas](#images-vision), [Retenir ce que montre une image](#retenir-image), [Dicter et écouter les réponses](#dicter), [Installer une belle voix](#belles-voix), [Changer ou désinstaller la voix](#changer-voix), [Faire lire Atlas avec ma voix](#ma-voix), [Mes fichiers](#mes-fichiers), [Retrouver une conversation](#retrouver-conversation), [Exporter ou supprimer une conversation](#exporter-conversation), [Ouvrir le code à droite](#code-a-droite), [Le panneau d'aperçu](#apercu-artefact), [Une conversation éphémère](#conversation-ephemere), [Partager une conversation](#partager-conversation)
 - **[Pages web et sites](#theme-02b_pages)** : [Créer une belle page web](#page-web), [Changer le style et les couleurs d'une page](#page-style), [S'inspirer d'un site que tu aimes](#page-ambiance), [Modifier une page à la souris](#page-retoucher), [Vérifier qu'une page est lisible](#page-controle), [Faire un site de plusieurs pages](#page-site)
 - **[Modèles et moteur local](#theme-03_modeles)** : [Choisir et installer une IA locale](#catalogue), [Choisir la meilleure IA pour mon PC](#meilleure-ia), [Chercher une autre IA](#chercher-ia), [Ajouter une source d'IA](#sources-ia), [Le second moteur : Qwen4 et les IA en plusieurs fichiers](#second-moteur), [Utiliser une IA déjà sur un disque](#ajouter-gguf), [Mettre à jour mes IA](#maj-ia), [Garder les fichiers d'origine des IA](#fichiers-origine), [Mes IA installées](#mes-ia), [Choisir l'IA par défaut](#ia-par-defaut), [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi), [Donner une IA à un sujet](#ia-par-sujet), [Comparer deux IA](#comparer-ia), [Supprimer une IA du PC](#supprimer-ia), [Le moteur Ollama](#moteur-ollama), [Le matériel détecté](#materiel-detecte), [Choisir la carte graphique](#carte-graphique), [Vulkan ou ROCm pour les cartes AMD](#moteur-amd), [Économiser la mémoire de la carte](#economie-vram), [Mesurer la vitesse de l'IA](#mesurer-vitesse), [Installer un modèle précis](#installer-par-nom), [Contexte maximal](#contexte), [Réponse maximale](#reponse-maximale)
@@ -387,7 +387,31 @@ En bas du menu, quatre jauges montrent en direct le travail de ton PC : processe
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/charge-pc.webp" alt="Capture : Les jauges CPU, GPU, RAM et VRAM" width="264">
 
-Voir aussi : [Voir ce que fait Atlas en direct](#activite) · [Choisir la carte graphique](#carte-graphique) · [Atlas est lent](#atlas-lent) · [Guardian : protéger le PC](#limites-guardian)
+Voir aussi : [Le noyau : tes appareils et ce qu'ils font](#noyau) · [Voir ce que fait Atlas en direct](#activite) · [Choisir la carte graphique](#carte-graphique) · [Atlas est lent](#atlas-lent) · [Guardian : protéger le PC](#limites-guardian)
+
+<a name="noyau"></a>
+### Le noyau : tes appareils et ce qu'ils font
+
+Au-dessus des jauges, un dessin montre ton PC au centre et tes appareils autour, avec l'agent et le skill qui travaillent.
+
+**Pourquoi ?** Tu vois d'un coup d'œil si un appareil est connecté, s'il sert de télécommande ou s'il calcule vraiment.
+
+**Comment faire**
+
+- Clique sur le dessin pour lire le détail de chaque appareil.
+- Vert plein, avec un trait animé : il calcule.
+- Vert vide : il est prêt à calculer.
+- Bleu : télécommande, ou PC qui répond comme expert.
+- Pointillés : pas connecté, ou visible dans Tailscale mais pas encore relié à Atlas.
+- L'anneau montre la charge mesurée.
+
+**Exemple** : « 2 connectés · 1 calcule » et « Agent Rédacteur · Skill Écrire clairement ».
+
+**Conseil** : Un téléphone en bleu ne calcule pas : ouvre l'onglet « Calcul » de sa page. Sa charge n'est pas affichée, car une page web ne peut pas la mesurer. Il passe en « Pas connecté » quand sa page est fermée ou son écran éteint.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/noyau.webp" alt="Capture : Le noyau : tes appareils et ce qu'ils font" width="620">
+
+Voir aussi : [Les jauges CPU, GPU, RAM et VRAM](#charge-pc) · [Utiliser Atlas depuis ton téléphone](#telephone-atlas) · [Ajouter un appareil au mini-datacenter](#parc-ajouter) · [Faire calculer un iPhone ou un Android sans rien installer](#parc-telephone)
 
 <a name="activite"></a>
 ### Voir ce que fait Atlas en direct
@@ -3790,7 +3814,7 @@ Ton téléphone, Android ou iPhone, devient une télécommande : c'est ton PC qu
 
 **Exemple** : En courses, tu demandes « Que reste-t-il sur ma liste ? ».
 
-**Conseil** : Le PC doit être allumé et Atlas ouvert. Cet accord se donne une seule fois : sans lui, le téléphone ne peut pas entrer. Tailscale inscrit alors le nom de ton PC dans un registre public ; ce registre ne donne accès à rien.
+**Conseil** : « Ce site est inaccessible » : allume l'interrupteur de l'application Tailscale du téléphone, même sur le même Wi-Fi, et coupe tout autre VPN. Le PC doit être allumé et Atlas ouvert. Cet accord se donne une seule fois : sans lui, le téléphone ne peut pas entrer. Tailscale inscrit alors le nom de ton PC dans un registre public ; ce registre ne donne accès à rien.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/telephone-atlas.webp" alt="Capture : Utiliser Atlas depuis ton téléphone" width="620">
 
@@ -3805,6 +3829,7 @@ Un téléphone relié peut discuter, répondre à une demande, lancer une tâche
 
 **Comment faire**
 
+- Sous chaque nom, lis s'il est connecté, et s'il calcule ou sert seulement de télécommande.
 - « Retirer » coupe un téléphone tout de suite.
 - « Couper l'accès » ferme la porte pour tous.
 
@@ -3814,7 +3839,7 @@ Un téléphone relié peut discuter, répondre à une demande, lancer une tâche
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/telephone-securite.webp" alt="Capture : Ce que ton téléphone a le droit de faire" width="620">
 
-Voir aussi : [Utiliser Atlas depuis ton téléphone](#telephone-atlas) · [Ce qu'Atlas peut utiliser en dehors de lui](#acces-atlas)
+Voir aussi : [Utiliser Atlas depuis ton téléphone](#telephone-atlas) · [Le noyau : tes appareils et ce qu'ils font](#noyau) · [Ce qu'Atlas peut utiliser en dehors de lui](#acces-atlas)
 
 <a name="theme-14b_parc"></a>
 ## Mini-datacenter
@@ -3975,6 +4000,7 @@ La page d'Atlas sur le téléphone a un onglet « Calcul ». Le téléphone entr
 - Relie le téléphone dans « Mon téléphone ».
 - Démarre le mini-datacenter sur le PC.
 - Sur le téléphone, onglet « Calcul », puis « Commencer ».
+- En haut de la page, « Relié · calcule pour ton PC » confirme que ça marche.
 - Garde la page ouverte et le téléphone branché.
 
 **Exemple** : iPhone posé sur son chargeur, écran allumé : il participe à un concours d'architectures.
@@ -5194,6 +5220,7 @@ Voir aussi : [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi) · 
 | [MoE (mélange d'experts)](#modele-atlas) | Modèle divisé en experts, dont une partie seulement travaille à chaque mot. |
 | [NAS](#bibliotheque-externe) | Boîtier avec des disques, relié au réseau de la maison, pour ranger des fichiers. |
 | [Non censuré (abliterated)](#non-censure) | Se dit d'un modèle dont on a retiré les refus. Il répond à presque tout, sans être plus fiable. |
+| [Noyau](#noyau) | Dessin de ton PC et de ses appareils, avec leur charge et l'agent qui travaille. |
 | [NPU](#mini-datacenter) | Puce spécialisée dans les réseaux de neurones, présente dans des téléphones et des PC récents. Atlas la signale sans l'utiliser encore. |
 | [Nœud](#inscrire-machine) | Machine qui participe au travail d'un groupe. |
 | [OAuth](#relier-google) | Connexion où tu acceptes sur la page du service, sans donner ton mot de passe à Atlas. |
