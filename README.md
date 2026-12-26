@@ -159,7 +159,9 @@ Tu écris en bas de l'écran. Entrée envoie, Maj+Entrée va à la ligne, Échap
 | [Travail à plusieurs](docs/MANUEL.md#travail-a-plusieurs) | Une IA prépare, une autre répond, une troisième relit. Un petit programme est essayé dans Docker, puis corrigé. |
 | [Joindre un fichier](docs/MANUEL.md#joindre-fichier) | Glisse un PDF, un Word, un Excel, un PowerPoint, une archive, du code ou une image sur le chat, ou colle une capture : une miniature montre le contenu de chacun, et reste dans la conversation. 25 Mo maximum chacun. Les totaux des tableaux sont calculés par Atlas. |
 | [Formats lus et créés](docs/MANUEL.md#formats-fichiers) | PDF, Office, LibreOffice, RTF, EPUB, ZIP, 7z, TAR. Les RAR sont lus ; en créer demande WinRAR. Les anciens `.doc` et `.ppt` demandent LibreOffice. |
-| [Créer un document](docs/MANUEL.md#creer-document) | « Fais-moi un PDF… » : Atlas fabrique le vrai fichier et t'en montre une miniature. « Exporter en PDF » marche sous chaque réponse, « Tout télécharger en ZIP » dès qu'il y a plusieurs fichiers. |
+| [Télécharger](docs/MANUEL.md#telecharger) | Chaque fichier s'enregistre tel quel ou compressé : 7z par défaut, ZIP, ou RAR si WinRAR est installé. Le dossier se choisit au moment du téléchargement. |
+| [Dossier des téléchargements](docs/MANUEL.md#telechargements-reglages) | Paramètres, « Téléchargements » : format et dossier de départ, Téléchargements de Windows par défaut. |
+| [Créer un document](docs/MANUEL.md#creer-document) | « Fais-moi un PDF… » : Atlas fabrique le vrai fichier et t'en montre une miniature. « Exporter en PDF » marche sous chaque réponse, « Tout télécharger » dès qu'il y a plusieurs fichiers. |
 | [Fichier protégé](docs/MANUEL.md#fichier-protege) | Atlas demande le mot de passe d'un PDF ou d'une archive, s'en sert une fois et l'oublie. |
 | [Images](docs/MANUEL.md#images-vision) | Un modèle « Vision » regarde photos et captures d'écran, sur ton PC. « Tout installer » l'ajoute ; s'il manque, Atlas le propose en un clic. |
 | [Retenir une image](docs/MANUEL.md#retenir-image) | Garde le texte que tu as vérifié. Sans ce clic, Atlas ne retient rien de sa réponse sur l'image. |
@@ -169,7 +171,7 @@ Tu écris en bas de l'écran. Entrée envoie, Maj+Entrée va à la ligne, Échap
 | [Ma voix](docs/MANUEL.md#ma-voix) | Qwen3-TTS peut lire avec un timbre proche du tien. L'enregistrement reste sur ton PC et s'efface d'un bouton. |
 | [Code à droite](docs/MANUEL.md#code-a-droite) | « Ouvrir à droite » affiche un bloc de code en grand à côté de la discussion : lignes numérotées, couleurs, versions, « Exécuter », copie et téléchargement. |
 | [Aperçu](docs/MANUEL.md#apercu-artefact) | Affiche à droite une page web, un dessin SVG ou un schéma Mermaid, dans un cadre isolé. |
-| [Mes fichiers](docs/MANUEL.md#mes-fichiers) | Les documents créés par Atlas (PDF, `.docx`, `.xlsx`, `.pptx`, archives, code) vont dans `Documents\Atlas`. L'ancienne version est gardée. |
+| [Mes fichiers](docs/MANUEL.md#mes-fichiers) | Les documents créés par Atlas (PDF, `.docx`, `.xlsx`, `.pptx`, archives, code) vont dans `Documents\Atlas`. L'ancienne version est gardée. Un ou plusieurs se téléchargent ensemble, compressés ou non. |
 | [Recherche](docs/MANUEL.md#retrouver-conversation) | Fouille les titres et les messages de toutes les conversations. |
 | [Exporter, supprimer](docs/MANUEL.md#exporter-conversation) | Enregistre une conversation en fichier texte, ou l'efface définitivement. |
 | [Partager](docs/MANUEL.md#partager-conversation) | Fabrique une page web à envoyer toi-même. Atlas ne met rien en ligne. |
@@ -228,7 +230,7 @@ Tu décris un programme. Atlas écrit les tests, puis le code, l'exécute et cor
 | [Corriger un code](docs/MANUEL.md#studio-corriger) | Part de ton fichier et, si tu veux, de tes propres tests. |
 | [Avis d'autres PC](docs/MANUEL.md#studio-options) | Envoie le cahier des charges, et le code si tu l'autorises, à tes PC inscrits. |
 | [Bibliothèques externes](docs/MANUEL.md#studio-bibliotheques) | Permet des paquets Python et JavaScript approuvés. |
-| [Projets réalisés](docs/MANUEL.md#studio-resultats) | Relis les fichiers et les tests, ou télécharge le ZIP. |
+| [Projets réalisés](docs/MANUEL.md#studio-resultats) | Relis les fichiers et les tests, ou télécharge le projet, compressé ou non. |
 | [Docker](docs/MANUEL.md#docker) | Le bac à sable sans Internet où tourne le code. Sans lui, le chat marche, pas le Studio. |
 
 **18 langages exécutés** : Python, JavaScript, TypeScript, C, C++, Rust, Go, Java, Ruby, PHP, Haskell, Dart, Swift, Bash, Perl, Julia, Elixir et R.

@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 232 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 87 mots.
+Les 234 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 88 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -10,8 +10,8 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 
 ## Sommaire
 
-- **[Bien démarrer](#theme-01_demarrer)** : [Par où commencer ?](#premiers-pas), [Où se trouve chaque outil ?](#menu), [Thème clair ou sombre](#apparence), [Le Mode expert](#mode-expert), [Protéger mon PC de la chaleur](#protection-pc), [Tout arrêter d'un coup](#tout-arreter), [Tout installer en une fois](#tout-installer), [Vérifier et réparer Atlas](#verifier-reparer), [L'adresse IP de ce PC](#adresse-ip), [Une seule fenêtre d'Atlas à la fois](#une-seule-fenetre), [L'adresse et le port de l'interface d'Atlas](#adresse-interface), [Où sont mes données ?](#dossier-donnees), [Sauvegarder mes données](#sauvegarder), [Mettre Atlas à jour](#mises-a-jour), [Le fichier .env](#jeton-github), [Les jauges CPU, GPU, RAM et VRAM](#charge-pc), [Voir ce que fait Atlas en direct](#activite), [La fenêtre noire qui s'ouvre avec Atlas](#fenetre-noire), [Désinstaller Atlas](#desinstaller), [Reprendre mes données après une réinstallation](#reprendre-donnees)
-- **[Le chat](#theme-02_chat)** : [Poser une question](#poser-question), [Faire un calcul sans IA](#calcul-direct), [Choisir l'IA qui répond](#modele-chat), [Mode Généraliste ou Développeur](#mode-chat), [Style de réponse](#style-reponse), [Agents et skills dans le chat](#agent-chat), [Recherche Internet dans le chat](#internet-chat), [Le mode Réflexion](#reflexion), [La case Mémoire](#memoire-chat), [Le niveau : Normal, Non censuré ou Extrême](#non-censure), [La case Connecteurs](#connecteurs-chat), [La case Experts réseau](#experts-reseau), [Le travail à plusieurs](#travail-a-plusieurs), [Joindre un fichier ou une image](#joindre-fichier), [Quels fichiers Atlas sait lire et créer](#formats-fichiers), [Créer un PDF, un Word ou une archive](#creer-document), [Ouvrir un fichier protégé par un mot de passe](#fichier-protege), [Faire lire une image à Atlas](#images-vision), [Retenir ce que montre une image](#retenir-image), [Dicter et écouter les réponses](#dicter), [Installer une belle voix](#belles-voix), [Changer ou désinstaller la voix](#changer-voix), [Faire lire Atlas avec ma voix](#ma-voix), [Mes fichiers](#mes-fichiers), [Retrouver une conversation](#retrouver-conversation), [Exporter ou supprimer une conversation](#exporter-conversation), [Ouvrir le code à droite](#code-a-droite), [Le panneau d'aperçu](#apercu-artefact), [Une conversation éphémère](#conversation-ephemere), [Partager une conversation](#partager-conversation)
+- **[Bien démarrer](#theme-01_demarrer)** : [Par où commencer ?](#premiers-pas), [Où se trouve chaque outil ?](#menu), [Thème clair ou sombre](#apparence), [Choisir le dossier des téléchargements](#telechargements-reglages), [Le Mode expert](#mode-expert), [Protéger mon PC de la chaleur](#protection-pc), [Tout arrêter d'un coup](#tout-arreter), [Tout installer en une fois](#tout-installer), [Vérifier et réparer Atlas](#verifier-reparer), [L'adresse IP de ce PC](#adresse-ip), [Une seule fenêtre d'Atlas à la fois](#une-seule-fenetre), [L'adresse et le port de l'interface d'Atlas](#adresse-interface), [Où sont mes données ?](#dossier-donnees), [Sauvegarder mes données](#sauvegarder), [Mettre Atlas à jour](#mises-a-jour), [Le fichier .env](#jeton-github), [Les jauges CPU, GPU, RAM et VRAM](#charge-pc), [Voir ce que fait Atlas en direct](#activite), [La fenêtre noire qui s'ouvre avec Atlas](#fenetre-noire), [Désinstaller Atlas](#desinstaller), [Reprendre mes données après une réinstallation](#reprendre-donnees)
+- **[Le chat](#theme-02_chat)** : [Poser une question](#poser-question), [Faire un calcul sans IA](#calcul-direct), [Choisir l'IA qui répond](#modele-chat), [Mode Généraliste ou Développeur](#mode-chat), [Style de réponse](#style-reponse), [Agents et skills dans le chat](#agent-chat), [Recherche Internet dans le chat](#internet-chat), [Le mode Réflexion](#reflexion), [La case Mémoire](#memoire-chat), [Le niveau : Normal, Non censuré ou Extrême](#non-censure), [La case Connecteurs](#connecteurs-chat), [La case Experts réseau](#experts-reseau), [Le travail à plusieurs](#travail-a-plusieurs), [Joindre un fichier ou une image](#joindre-fichier), [Quels fichiers Atlas sait lire et créer](#formats-fichiers), [Créer un PDF, un Word ou une archive](#creer-document), [Télécharger un fichier, compressé ou non](#telecharger), [Ouvrir un fichier protégé par un mot de passe](#fichier-protege), [Faire lire une image à Atlas](#images-vision), [Retenir ce que montre une image](#retenir-image), [Dicter et écouter les réponses](#dicter), [Installer une belle voix](#belles-voix), [Changer ou désinstaller la voix](#changer-voix), [Faire lire Atlas avec ma voix](#ma-voix), [Mes fichiers](#mes-fichiers), [Retrouver une conversation](#retrouver-conversation), [Exporter ou supprimer une conversation](#exporter-conversation), [Ouvrir le code à droite](#code-a-droite), [Le panneau d'aperçu](#apercu-artefact), [Une conversation éphémère](#conversation-ephemere), [Partager une conversation](#partager-conversation)
 - **[Modèles et moteur local](#theme-03_modeles)** : [Choisir et installer une IA locale](#catalogue), [Choisir la meilleure IA pour mon PC](#meilleure-ia), [Chercher une autre IA](#chercher-ia), [Ajouter une source d'IA](#sources-ia), [Le second moteur : Qwen4 et les IA en plusieurs fichiers](#second-moteur), [Utiliser une IA déjà sur un disque](#ajouter-gguf), [Mettre à jour mes IA](#maj-ia), [Garder les fichiers d'origine des IA](#fichiers-origine), [Mes IA installées](#mes-ia), [Choisir l'IA par défaut](#ia-par-defaut), [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi), [Donner une IA à un sujet](#ia-par-sujet), [Comparer deux IA](#comparer-ia), [Supprimer une IA du PC](#supprimer-ia), [Le moteur Ollama](#moteur-ollama), [Le matériel détecté](#materiel-detecte), [Choisir la carte graphique](#carte-graphique), [Vulkan ou ROCm pour les cartes AMD](#moteur-amd), [Économiser la mémoire de la carte](#economie-vram), [Mesurer la vitesse de l'IA](#mesurer-vitesse), [Installer un modèle précis](#installer-par-nom), [Contexte maximal](#contexte), [Réponse maximale](#reponse-maximale)
 - **[IA en ligne](#theme-04_en_ligne)** : [Autoriser ou couper les IA en ligne](#enligne-activer), [Ajouter la clé d'un hébergeur gratuit](#cle-hebergeur), [Le Routeur Atlas](#routeur), [Les limites gratuites](#quotas), [Les leçons apprises en ligne](#lecons)
 - **[Direction d'Atlas](#theme-05_direction)** : [Appliquer ma direction](#direction-activer), [La mission](#mission), [Les objectifs](#objectifs), [Les règles « Toujours » et « Jamais »](#regles), [Ton, longueur et franchise](#caractere), [L'autonomie d'Atlas](#autonomie-skills), [Envoyer ma direction aux IA en ligne](#direction-en-ligne), [Essayer et revenir en arrière](#direction-essayer)
@@ -97,6 +97,28 @@ Atlas peut s'afficher sur fond clair ou sombre.
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/apparence.webp" alt="Capture : Thème clair ou sombre" width="620">
 
 Voir aussi : [Le Mode expert](#mode-expert) · [Où se trouve chaque outil ?](#menu)
+
+<a name="telechargements-reglages"></a>
+### Choisir le dossier des téléchargements
+
+Ces réglages fixent le format et le dossier de départ de tous tes téléchargements.
+
+**Pourquoi ?** Tu ne refais pas les mêmes choix à chaque fichier.
+
+**Comment faire**
+
+- Ouvre « Paramètres », puis « Téléchargements ».
+- Choisis « Normal » ou « Compressé ».
+- Appuie sur « Choisir… » pour prendre un autre dossier.
+- Appuie sur « Enregistrer ».
+
+**Exemple** : Décoche « Me demander le format et le dossier à chaque fois » : un clic sur « Télécharger » enregistre tout de suite.
+
+**Conseil** : Si le dossier choisi est introuvable, par exemple sur une clé USB débranchée, Atlas te redemande où enregistrer. Les IA ne vont pas dans ce dossier : leur place se règle dans « Disques & NAS ».
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/telechargements-reglages.webp" alt="Capture : Choisir le dossier des téléchargements" width="620">
+
+Voir aussi : [Télécharger un fichier, compressé ou non](#telecharger) · [Mes fichiers](#mes-fichiers)
 
 <a name="mode-expert"></a>
 ### Le Mode expert
@@ -771,7 +793,7 @@ Demande un document dans le chat : Atlas l'écrit et te montre une miniature du 
 - Clique sur la miniature pour l'agrandir. « Voir le texte écrit par Atlas » montre tout le contenu.
 - Appuie sur « Télécharger », ou sur « Enregistrer dans Mes fichiers ».
 - « Exporter en PDF », sous n'importe quelle réponse, en fait un PDF.
-- « Tout télécharger en ZIP » apparaît quand une réponse contient plusieurs fichiers.
+- « Tout télécharger » apparaît quand une réponse contient plusieurs fichiers.
 
 **Exemple** : « Fais-moi un PDF d'une page sur les volcans, avec un tableau des cinq plus hauts. »
 
@@ -779,7 +801,29 @@ Demande un document dans le chat : Atlas l'écrit et te montre une miniature du 
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/creer-document.webp" alt="Capture : Créer un PDF, un Word ou une archive" width="620">
 
-Voir aussi : [Quels fichiers Atlas sait lire et créer](#formats-fichiers) · [Mes fichiers](#mes-fichiers) · [Le panneau d'aperçu](#apercu-artefact)
+Voir aussi : [Quels fichiers Atlas sait lire et créer](#formats-fichiers) · [Télécharger un fichier, compressé ou non](#telecharger) · [Mes fichiers](#mes-fichiers) · [Le panneau d'aperçu](#apercu-artefact)
+
+<a name="telecharger"></a>
+### Télécharger un fichier, compressé ou non
+
+Chaque bouton « Télécharger » te laisse choisir le format et le dossier, puis enregistre le fichier sur ce PC.
+
+**Pourquoi ?** Un fichier compressé prend moins de place et réunit plusieurs documents en un seul, plus simple à envoyer.
+
+**Comment faire**
+
+- Appuie sur « Télécharger ».
+- Garde « Normal », ou choisis « Compressé » : 7z par défaut, ZIP, ou RAR si WinRAR est installé.
+- Garde le dossier Téléchargements, ou appuie sur « Choisir… ».
+- Appuie sur « Télécharger », puis sur « Ouvrir le dossier » pour voir le résultat.
+
+**Exemple** : Trois documents choisis dans « Mes fichiers » deviennent une seule archive « Mes fichiers.7z ».
+
+**Conseil** : Un fichier déjà présent n'est jamais remplacé : le nouveau s'appelle « nom (2) ». Windows 11 à jour ouvre les 7z ; sur un Windows plus ancien, choisis ZIP ou installe 7-Zip. Une archive existante est enregistrée telle quelle.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/telecharger.webp" alt="Capture : Télécharger un fichier, compressé ou non" width="620">
+
+Voir aussi : [Choisir le dossier des téléchargements](#telechargements-reglages) · [Mes fichiers](#mes-fichiers) · [Créer un PDF, un Word ou une archive](#creer-document) · [Quels fichiers Atlas sait lire et créer](#formats-fichiers)
 
 <a name="fichier-protege"></a>
 ### Ouvrir un fichier protégé par un mot de passe
@@ -936,18 +980,20 @@ Voir aussi : [Changer ou désinstaller la voix](#changer-voix) · [Le micro ne m
 
 C'est le dossier où Atlas enregistre les fichiers qu'il crée pour toi : Documents\\Atlas.
 
-**Pourquoi ?** Atlas n'écrit tes fichiers que dans ce dossier. Le reste de ton PC n'est pas modifié.
+**Pourquoi ?** Tout ce qu'Atlas crée pour toi se retrouve au même endroit. Il n'écrit ailleurs que si tu le demandes, avec « Télécharger » par exemple.
 
 **Comment faire**
 
 - Appuie sur l'icône de dossier à côté du micro.
 - « Joindre » ajoute un fichier à ton prochain message pour le relire ou le modifier.
+- « Télécharger » en enregistre une copie, telle quelle ou compressée, dans le dossier de ton choix.
+- Coche plusieurs fichiers, ou « Tout choisir », pour les télécharger ensemble.
 
 **Exemple** : Un fichier remplacé est d'abord copié dans le sous-dossier .versions : tu peux le reprendre.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/mes-fichiers.webp" alt="Capture : Mes fichiers" width="620">
 
-Voir aussi : [Créer un PDF, un Word ou une archive](#creer-document) · [Joindre un fichier ou une image](#joindre-fichier) · [Où sont mes données ?](#dossier-donnees)
+Voir aussi : [Télécharger un fichier, compressé ou non](#telecharger) · [Créer un PDF, un Word ou une archive](#creer-document) · [Joindre un fichier ou une image](#joindre-fichier) · [Où sont mes données ?](#dossier-donnees)
 
 <a name="retrouver-conversation"></a>
 ### Retrouver une conversation
@@ -968,7 +1014,7 @@ Voir aussi : [Exporter ou supprimer une conversation](#exporter-conversation) ·
 <a name="exporter-conversation"></a>
 ### Exporter ou supprimer une conversation
 
-« Exporter » enregistre la conversation dans un fichier texte. « Supprimer » l'efface définitivement.
+« Exporter » télécharge la conversation dans un fichier texte. « Supprimer » l'efface définitivement.
 
 **Comment faire**
 
@@ -2256,13 +2302,13 @@ Tes projets et leurs résultats de tests restent dans « Projets réalisés ».
 
 - Choisis un projet dans la liste.
 - Choisis un fichier pour le lire.
-- Appuie sur « Télécharger ZIP » pour tout récupérer.
+- Appuie sur « Télécharger le projet » pour tout récupérer, dans un dossier ou une seule archive.
 
 **Exemple** : « Arrêter le projet » stoppe un travail en cours.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/studio-resultats.webp" alt="Capture : Retrouver un projet du Studio" width="620">
 
-Voir aussi : [Créer un programme avec le Studio](#studio-projet)
+Voir aussi : [Créer un programme avec le Studio](#studio-projet) · [Télécharger un fichier, compressé ou non](#telecharger)
 
 <a name="docker"></a>
 ### Docker, le bac à sable
@@ -4738,6 +4784,7 @@ Voir aussi : [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi) · 
 
 | Mot | Ce que ça veut dire |
 |---|---|
+| [7z](#telecharger) | Format d'archive qui compresse plus que le ZIP. Windows 11 à jour et 7-Zip l'ouvrent. |
 | [7-Zip](#logiciel-7zip) | Logiciel libre qui ouvre les archives RAR, 7z et bien d'autres. |
 | [ACEE](#acee) | Partie d'Atlas qui raisonne avec des faits et des règles, sans modèle de langage. |
 | [Adresse IP (IPv4)](#adresse-ip) | Numéro d'un appareil sur un réseau, par exemple 192.168.1.20. |

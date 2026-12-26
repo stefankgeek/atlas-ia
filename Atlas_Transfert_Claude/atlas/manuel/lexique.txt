@@ -1,3 +1,4 @@
+7z | Format d'archive qui compresse plus que le ZIP. Windows 11 à jour et 7-Zip l'ouvrent. | telecharger
 7-Zip | Logiciel libre qui ouvre les archives RAR, 7z et bien d'autres. | logiciel-7zip
 ACEE | Partie d'Atlas qui raisonne avec des faits et des règles, sans modèle de langage. | acee
 Adresse IP (IPv4) | Numéro d'un appareil sur un réseau, par exemple 192.168.1.20. | adresse-ip
