@@ -306,6 +306,8 @@ class Parc:
                 return True
             if i in self.sharing or self.live.get(i, {}).get("blocked"):
                 return False
+            if t["kind"] == "texte" and self.live.get(i, {}).get("share"):
+                return False                                # le partage vient de finir ici, mais l'appareil ne l'a pas encore arrêté
             return self.limits(i)["ia" if t["kind"] in ("ia", "texte") else "taches"]
         return ok
 

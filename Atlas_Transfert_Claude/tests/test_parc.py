@@ -300,6 +300,15 @@ class ParcTests(unittest.TestCase):
         self.assertEqual(new[0]["task"]["id"], tid)
         self.assertEqual(self.parc.next_task(c["id"], {})["task"]["id"], tid)                        # relancé pendant la tâche : il la reprend tout de suite
 
+    def test_texte_attend_la_fin_du_partage(self):
+        self.parc.switch(True)
+        c = self.join(start=False)
+        fits = self.parc.fits(c["id"])
+        self.parc.heard(c["id"], {"share": True})
+        self.assertFalse(fits({"kind": "texte", "only": c["id"]}))
+        self.parc.heard(c["id"], {"share": False})
+        self.assertTrue(fits({"kind": "texte", "only": c["id"]}))
+
     def test_porte_fermee_par_defaut(self):
         self.assertIsNone(self.parc.gate)
         with self.assertRaises(ValueError):
