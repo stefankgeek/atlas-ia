@@ -6,6 +6,17 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.38.0 : une miniature pour chaque fichier de la discussion
+
+- **Les fichiers que tu joins** montrent leur contenu : première page d'un Word, d'un LibreOffice, d'un RTF ou d'un livre EPUB, grille d'un Excel ou d'un CSV, première diapositive d'un PowerPoint, liste du contenu d'une archive, texte ou code mis en page.
+- **Les fichiers créés par Atlas** aussi, au-dessus de leur texte. Un clic agrandit la miniature. « Voir le texte écrit par Atlas » déplie le contenu complet.
+- **Dessins et circuits** : dessins SVG, cartes et schémas KiCad, couches de fabrication Gerber et perçages.
+- **Pages HTML** : la page est montrée en réduction, sans lancer ses scripts ni appeler Internet.
+- **Conversations déjà enregistrées** : les miniatures qui manquaient sont faites à l'ouverture.
+- Tout est dessiné sur ton PC, sans Office ni LibreOffice : le contenu est le bon, mais la mise en page peut différer un peu du vrai document. Les très anciens Word et PowerPoint (.doc, .ppt) demandent toujours LibreOffice.
+
+Code : `atlas/miniatures.py`. Mode d'emploi : chapitre « Discuter avec Atlas » du manuel.
+
 ## Nouveau v0.37.0 : apprendre un site entier
 
 - **« Apprendre un site »**, dans Apprentissage : colle un lien, et Atlas lit tout ce site (rubriques, discussions jusqu'à la dernière page, tutoriels, cours, PDF).

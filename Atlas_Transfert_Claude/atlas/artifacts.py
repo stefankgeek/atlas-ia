@@ -26,6 +26,10 @@ def csp(port):
             "form-action 'none'; base-uri 'none'; frame-ancestors 'self'")
 
 
+# Miniature d'une page (v0.38.0) : ni script, ni adresse Internet. Elle s'affiche sans que personne n'ait cliqué.
+STILL = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; form-action 'none'; base-uri 'none'; frame-ancestors 'self'"
+
+
 def build(kind, content, title, port):
     kind = str(kind).lower()
     if kind not in KINDS:

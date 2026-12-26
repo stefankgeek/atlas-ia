@@ -706,6 +706,21 @@ textarea.lab-input{font-family:ui-monospace,Consolas,monospace;font-size:13px}
 .drop-zone>div{display:grid;justify-items:center;align-content:center;gap:8px;width:100%;height:100%;border:3px dashed light-dark(#7edac7,#336b5f);border-radius:18px;color:#fff;text-align:center}
 .drop-zone .ico{width:44px;height:44px;color:#7edac7}
 .drop-zone strong{font-size:24px}.drop-zone span{font-size:14px;color:var(--nav-text)}
+/* v0.38.0 : miniatures de tous les formats, et des fichiers créés par Atlas */
+.thumb-image.thumb-drawing{object-fit:contain;background:#fff}
+.thumb-wait{width:100%;height:100%;background:linear-gradient(100deg,transparent 35%,light-dark(#ffffffb0,#ffffff14) 50%,transparent 65%) 0 0/250% 100%;animation:thumb-wait 1.3s linear infinite}
+@keyframes thumb-wait{from{background-position:120% 0}to{background-position:-60% 0}}
+.thumb-frame{position:relative;display:block;width:100%;height:100%;overflow:hidden;background:#fff}
+.thumb-frame iframe{position:absolute;left:0;top:0;width:1100px;border:0;transform-origin:0 0;pointer-events:none}
+.code-block.file-block{background:var(--paper);border:1px solid var(--line)}
+.file-block>pre,.file-source>pre{background:light-dark(#112b32,#0d1f24)}
+.file-tiles.made{justify-content:flex-start;margin:0;padding:12px}
+.file-tiles.made .file-open{color:var(--ink)}
+.file-source{border-top:1px solid var(--line)}
+.file-source>summary{padding:8px 12px;font-size:12px;cursor:pointer;color:var(--accent-text)}
+.preview-body .thumb-wait{min-height:50vh}
+.preview-body .thumb-frame{height:70vh}
+.preview-body .thumb-frame iframe{pointer-events:auto}
 .preview-dialog{width:min(960px,94vw)}
 .preview-body{display:grid;place-items:center;padding:18px;background:var(--bg);overflow:auto}
 .preview-body .thumb-image{width:auto;height:auto;max-width:100%;max-height:72vh;object-fit:contain;box-shadow:0 2px 14px #14332726;background:var(--paper)}
@@ -713,7 +728,7 @@ textarea.lab-input{font-family:ui-monospace,Consolas,monospace;font-size:13px}
 .preview-body .thumb-table{padding:0}.preview-body .thumb-table td{padding:6px 9px}
 .preview-body .thumb-type{padding:60px;font-size:44px}
 @media(max-width:620px){.file-tile{width:104px}.file-picture{height:78px}}
-@media(prefers-reduced-motion:reduce){.file-tile.loading .file-picture::after{animation:none}}
+@media(prefers-reduced-motion:reduce){.file-tile.loading .file-picture::after,.thumb-wait{animation:none}}
 
 /* v0.30.0 : menu à 7 entrées, outils avancés rangés, comparaison, « Tout arrêter » */
 .nav-group{padding-top:14px;padding-bottom:14px}

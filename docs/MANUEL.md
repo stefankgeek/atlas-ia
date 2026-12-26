@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 221 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 85 mots.
+Les 221 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 86 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -716,9 +716,9 @@ Voir aussi : [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi) · 
 <a name="joindre-fichier"></a>
 ### Joindre un fichier ou une image
 
-Glisse des fichiers sur la fenêtre d'Atlas : PDF, Word, Excel, PowerPoint, archives, code ou images. Une miniature montre chacun d'eux.
+Glisse des fichiers sur la fenêtre d'Atlas : PDF, Word, Excel, PowerPoint, archives, code ou images. Une miniature montre le contenu de chacun.
 
-**Pourquoi ?** Tu vérifies d'un coup d'œil que c'est le bon fichier, avant et après l'envoi. Les miniatures sont faites sur ton PC.
+**Pourquoi ?** Tu vérifies d'un coup d'œil que c'est le bon fichier, avant et après l'envoi, et quand tu rouvres la conversation. Les miniatures sont faites sur ton PC.
 
 **Comment faire**
 
@@ -729,7 +729,7 @@ Glisse des fichiers sur la fenêtre d'Atlas : PDF, Word, Excel, PowerPoint, arch
 
 **Exemple** : Joins un tableau Excel et demande « Fais un graphique des ventes par mois ».
 
-**Conseil** : Pour les tableaux, Atlas calcule lui-même les sommes et les moyennes : elles sont exactes.
+**Conseil** : La miniature montre la première page, feuille ou diapositive. Atlas la dessine lui-même, sans Office : le contenu est le bon, la mise en page peut différer un peu. Pour les tableaux, Atlas calcule les sommes et les moyennes : elles sont exactes.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/joindre-fichier.webp" alt="Capture : Joindre un fichier ou une image" width="620">
 
@@ -758,20 +758,21 @@ Voir aussi : [Joindre un fichier ou une image](#joindre-fichier) · [Créer un P
 <a name="creer-document"></a>
 ### Créer un PDF, un Word ou une archive
 
-Demande un document dans le chat : Atlas l'écrit, puis fabrique le vrai fichier quand tu appuies sur « Télécharger ».
+Demande un document dans le chat : Atlas l'écrit et te montre une miniature du vrai fichier, prêt à télécharger.
 
 **Pourquoi ?** Titres, listes, tableaux et accents sont mis en page. Tout se fait sur ton PC, sans service en ligne.
 
 **Comment faire**
 
 - Dis le format voulu : « en PDF », « dans un Excel », « dans un ZIP ».
+- Clique sur la miniature pour l'agrandir. « Voir le texte écrit par Atlas » montre tout le contenu.
 - Appuie sur « Télécharger », ou sur « Enregistrer dans Mes fichiers ».
 - « Exporter en PDF », sous n'importe quelle réponse, en fait un PDF.
 - « Tout télécharger en ZIP » apparaît quand une réponse contient plusieurs fichiers.
 
 **Exemple** : « Fais-moi un PDF d'une page sur les volcans, avec un tableau des cinq plus hauts. »
 
-**Conseil** : Relis le contenu affiché avant de télécharger : une IA peut se tromper. Un graphique devient un tableau de chiffres dans le PDF.
+**Conseil** : Relis tout le contenu avant de télécharger : la miniature ne montre que la première page, et une IA peut se tromper. Un graphique devient un tableau de chiffres dans le PDF.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/creer-document.webp" alt="Capture : Créer un PDF, un Word ou une archive" width="620">
 
@@ -4539,6 +4540,7 @@ Voir aussi : [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi) · 
 | [llama.cpp](#second-moteur) | Programme libre qui fait tourner une IA à partir d'un fichier GGUF. C'est le second moteur d'Atlas. |
 | [LLM (modèle de langage)](#modele-chat) | Programme entraîné à écrire du texte. C'est ce qu'on appelle souvent « une IA ». |
 | [LoRA](#entrainer-memoire) | Méthode d'entraînement légère : on ajoute un petit complément au modèle au lieu de tout refaire. |
+| [Miniature](#joindre-fichier) | Petite image qui montre le contenu d'un fichier sans l'ouvrir. |
 | [Mode agent](#confier-travail) | Façon de travailler où Atlas agit seul, étape par étape, vers un but. |
 | [Modèle](#catalogue) | Le fichier qui contient ce que l'IA a appris. |
 | [MoE (mélange d'experts)](#modele-atlas) | Modèle divisé en experts, dont une partie seulement travaille à chaque mot. |
