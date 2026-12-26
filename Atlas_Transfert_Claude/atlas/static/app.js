@@ -603,11 +603,65 @@ async function sendFile(path,body){
   }
 }
 function exportName(msg){return ((state.chats.find(x=>x.id===state.chat)?.title||"Réponse Atlas").replace(/[<>:"/\\|?*\x00-\x1f]/g,"_").trim().slice(0,80).replace(/[. ]+$/,"")||"Réponse Atlas")}
+function importBusy(on){for(const id of ["import-files-open","import-folder-open"])$(id).disabled=on;if(on)$("import-skipped").classList.add("hidden")}
 async function importFiles(){
-  const files=[...$("import-files").files];let done=0;const failures=[];$("import-files").disabled=true;
-  for(const f of files){try{$("import-feedback").textContent="Import de "+f.name+"…";if(f.size>8*1024*1024)throw Error("8 Mio maximum");await sendFile("/api/notes/import",{name:f.name,data:await base64File(f)});done++}catch(e){failures.push(f.name+" : "+e.message)}}
-  $("import-feedback").textContent=done+" fichier(s) importé(s). "+failures.join(" | ");$("import-files").value="";$("import-files").disabled=false;
+  const files=[...$("import-files").files];let done=0;const failures=[];importBusy(true);
+  try{
+    for(const f of files){try{$("import-feedback").textContent="Import de "+f.name+"…";if(f.size>8*1024*1024)throw Error("8 Mio maximum");await sendFile("/api/notes/import",{name:f.name,data:await base64File(f)});done++}catch(e){failures.push(f.name+" : "+e.message)}}
+    $("import-feedback").textContent=done+" fichier(s) importé(s). "+failures.join(" | ");
+  }finally{$("import-files").value="";importBusy(false)}
   await loadNotes();
+}
+// --- Dossier entier (v0.47.0) ---
+const NOT_TEXT=new Set("exe dll sys msi cab iso img bin dat db sqlite lnk url pyc class jar o so obj lib pdb mp3 wav flac ogg m4a aac wma mp4 mkv avi mov wmv webm flv m4v ttf otf woff woff2 psd blend fbx uasset umap gguf safetensors pt onnx vhdx tmp bak".split(" "));
+/** Trie les fichiers d'un dossier : à lire, écartés avec leur raison, et fichiers techniques passés sous silence. */
+function folderPlan(files){
+  const plan={read:[],skipped:[],hidden:0};
+  for(const file of files){
+    const path=file.webkitRelativePath||file.name,parts=path.split("/"),name=parts[parts.length-1];
+    const technical=parts.slice(1).some(p=>p.startsWith(".")||/^(node_modules|__pycache__|venv|\$RECYCLE\.BIN|System Volume Information)$/i.test(p))||/^(~\$.*|thumbs\.db|desktop\.ini)$/i.test(name);
+    const ext=(/\.([^.]+)$/.exec(name)?.[1]||"").toLowerCase();
+    if(technical)plan.hidden++;
+    else if(NOT_TEXT.has(ext))plan.skipped.push([path,"pas de texte à lire (."+ext+")"]);
+    else if(!file.size)plan.skipped.push([path,"fichier vide"]);
+    else if(file.size>8*1024*1024)plan.skipped.push([path,"plus de 8 Mio"]);
+    else plan.read.push({file,path,name});
+  }
+  plan.read.sort((a,b)=>a.path.localeCompare(b.path,"fr",{numeric:true}));
+  return plan;
+}
+const folderImport={stop:false};
+async function importFolder(){
+  const input=$("import-folder"),files=[...input.files];if(!files.length)return;
+  const folder=(files[0].webkitRelativePath||"").split("/")[0]||"Dossier",{read,skipped,hidden}=folderPlan(files);
+  const count={ajoute:0,modifie:0,connu:0},bar=$("import-progress"),say=t=>$("import-feedback").textContent=t;let seen=0,lost=false;
+  folderImport.stop=false;importBusy(true);bar.max=read.length||1;bar.value=0;bar.classList.remove("hidden");$("import-stop").disabled=false;$("import-stop").classList.remove("hidden");
+  try{
+    for(const {file,path,name} of read){
+      if(folderImport.stop)break;
+      say("« "+folder+" » : "+(seen+1)+" sur "+read.length+". Lecture de "+name+"…");
+      try{count[(await api("/api/notes/import",{name,path,data:await base64File(file)})).result]++}
+      catch(e){
+        if(e instanceof TypeError){lost=true;break}                 // Atlas ne répond plus : inutile d'essayer les suivants
+        // Un mot de passe par fichier bloquerait tout le dossier : on le dit dans la liste.
+        const why=e.password?"protégé par un mot de passe. Ajoute-le avec « Choisir des fichiers »":e.message||"fichier devenu illisible";
+        skipped.push([path,why.startsWith(name+" : ")?why.slice(name.length+3):why]);
+      }
+      bar.value=++seen;
+    }
+  }finally{input.value="";bar.classList.add("hidden");$("import-stop").classList.add("hidden");importBusy(false)}
+  const parts=[count.ajoute+" fichier(s) ajouté(s)"];
+  if(count.modifie)parts.push(count.modifie+" modifié(s), ajouté(s) à côté de l'ancienne version");
+  if(count.connu)parts.push(count.connu+" déjà en mémoire");
+  if(skipped.length)parts.push(skipped.length+" non lu(s)");
+  if(hidden)parts.push(hidden+" fichier(s) technique(s) ignoré(s)");
+  say((lost?"Atlas ne répond plus. ":folderImport.stop&&seen<read.length?"Arrêté à "+seen+" sur "+read.length+". ":"")+"« "+folder+" » : "+parts.join(", ")+"."+(seen<read.length?" Choisis de nouveau ce dossier pour continuer.":""));
+  if(skipped.length){
+    const box=$("import-skipped"),shown=skipped.slice(0,300).map(([p,why])=>el("li","",p+" : "+why));
+    if(skipped.length>300)shown.push(el("li","","… et "+(skipped.length-300)+" autre(s)"));
+    box.querySelector("summary").textContent="Voir les fichiers non lus ("+skipped.length+")";box.querySelector("ul").replaceChildren(...shown);box.open=false;box.classList.remove("hidden");
+  }
+  if(!lost)await loadNotes();
 }
 function openMemory(){loadNotes().catch(dialogError);$("memory-dialog").showModal()}
 $("new-chat").addEventListener("click",()=>newChat().catch(popError));
@@ -874,7 +928,7 @@ async function onlineSave(path,data){
 }
 // v0.12.0 : bulles « i ». Le texte s'ouvre sous l'élément, au clic, à la souris comme au doigt.
 const INFOS={
-  importer:"Atlas lit le texte de tes documents et le garde sur ce PC, pour toutes tes conversations : PDF (même scannés), Word, Excel, PowerPoint, LibreOffice, EPUB, texte, code et archives ZIP, RAR ou 7z. Un fichier protégé demande son mot de passe, qui n'est pas gardé. Le texte lu, lui, est gardé en clair.",
+  importer:"Atlas lit le texte de tes documents et le garde sur ce PC, pour toutes tes conversations : PDF (même scannés), Word, Excel, PowerPoint, LibreOffice, EPUB, texte, code et archives ZIP, RAR ou 7z. Un fichier protégé demande son mot de passe, qui n'est pas gardé. Le texte lu, lui, est gardé en clair. « Choisir un dossier » prend tous les fichiers lisibles, sous-dossiers compris, et rien ne quitte ton PC. Un fichier déjà en mémoire n'est pas ajouté deux fois. À la fin, Atlas liste ceux qu'il n'a pas pu lire.",
   motdepasse:"Le mot de passe sert à ouvrir ce fichier une fois, sur ce PC. Atlas ne le garde pas et ne l'envoie nulle part. Le texte lu est gardé avec la conversation, comme pour tout fichier joint.",
   mesfichiers:"Le dossier où Atlas range ce qu'il crée : PDF, Word, Excel, PowerPoint, LibreOffice, RTF, EPUB, archives, code. Demande par exemple « Fais-moi un PDF de ce résumé », puis appuie sur « Enregistrer dans Mes fichiers ».",
   rangement:"La place prise par chaque sorte de fichier et le disque où elle se trouve. Les conversations et les souvenirs restent sur ce PC : une base ouverte sur un NAS s'abîme à la moindre coupure. Tu peux en faire une sauvegarde automatique plus bas.",
@@ -1170,7 +1224,10 @@ $("chat-search").addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropa
 $("chat-search-clear").addEventListener("click",clearSearch);
 $("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}});
 $("save-note").addEventListener("click",saveNote);$("cancel-edit").addEventListener("click",clearNote);
-$("import-files").addEventListener("change",()=>importFiles().catch(dialogError));$("note-filter").addEventListener("input",renderNotes);
+$("import-files").addEventListener("change",()=>importFiles().catch(dialogError));$("import-folder").addEventListener("change",()=>importFolder().catch(dialogError));
+$("import-files-open").addEventListener("click",()=>$("import-files").click());$("import-folder-open").addEventListener("click",()=>$("import-folder").click());
+$("import-stop").addEventListener("click",()=>{folderImport.stop=true;$("import-stop").disabled=true});
+$("note-filter").addEventListener("input",renderNotes);
 $("delete-chat").addEventListener("click",async()=>{if(!state.chat||!confirm("Supprimer définitivement cette conversation ?"))return;try{await api("/api/chats/delete",{id:state.chat});await loadChats();if(state.chats.length)await selectChat(state.chats[0].id);else await newChat()}catch(e){popError(e)}});
 $("export").addEventListener("click",()=>{
   const text=state.messages.map(m=>"## "+(m.role==="user"?"Moi":"Atlas")+"\n\n"+m.content+((m.metadata?.sources||[]).length?"\n\nSources :\n"+m.metadata.sources.map(s=>"- "+s.title+" : "+s.url).join("\n"):"")).join("\n\n");

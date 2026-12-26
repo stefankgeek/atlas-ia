@@ -660,3 +660,9 @@ v0.43.0-exp (le code s'ouvre à droite), 26/12/2026 :
 - Page ouverte dans Chromium, de 360 à 1440 px, clair et sombre : ouverture, menu, copie au bouton et à la souris identiques au code, téléchargement, longues lignes, Échap, aperçu HTML.
 - « Exécuter » dans le panneau : seul le message d'erreur sans Docker a été vu, avec « Vérifier & réparer ». Le bac à sable lui-même n'a pas changé.
 - NON vérifié : la vraie fenêtre Windows de l'auteur, et une vraie réponse d'IA du début à la fin.
+
+v0.47.0-exp (un dossier entier dans la mémoire), 26/12/2026 :
+- tests/test_import_folder.py : même nom dans deux sous-dossiers, dossier choisi deux fois, fichier modifié ajouté sans remplacer l'ancien, chemin très long, tri des fichiers, envoi au vrai serveur.
+- Page ouverte dans Chromium avec un vrai dossier de 47 fichiers (Word, Excel, textes, PDF protégé, vidéo, fichier vide, node_modules) sur trois niveaux : arrêt en cours, reprise,
+  liste des fichiers non lus, puis le même dossier choisi une troisième fois sans doublon. « Choisir des fichiers » marche comme avant. Taille PC et 390 px.
+- NON vérifié : la fenêtre de choix de dossier dans la vraie fenêtre Windows de l'auteur, et un dossier de plusieurs milliers de fichiers.
