@@ -23,6 +23,7 @@ Code : `atlas/noyau.py` et `atlas/static/noyau.js`.
 - **Un appareil disparaît pendant une réponse** : Atlas recharge l'IA sans lui et continue la phrase.
 - **Petits réseaux à plusieurs** : concours d'architectures et apprentissage fédéré, avec points de sauvegarde, test scellé et intégration à l'usine neuronale (DNGE) seulement en cas de progrès.
 - **Relier un téléphone, corrigé** : tant que ton compte Tailscale n'a pas donné son autorisation, Atlas pouvait afficher un code sans adresse, et le téléphone ouvrait une recherche. Maintenant, **un seul bouton, « Connecter mon téléphone »**, règle le PC, ouvre la page de Tailscale quand ton accord est nécessaire, reprend tout seul, puis affiche le code. L'écran explique aussi à quoi sert ce code.
+- **Voix Kokoro, corrigée** : son éditeur a remplacé le fichier le 26 décembre 2026, et l'installation le refusait. Atlas télécharge maintenant une version figée, qui ne peut plus changer.
 - **iPhone et Android sans installation** : onglet « Calcul » dans la page du téléphone.
 - **Cinq modes**, limites par appareil (cœurs, mémoire, batterie, température, charge), arrêt d'urgence, puissance électrique mesurée ou marquée « estimée ».
 - **Prêter ce PC à un autre Atlas** avec une invitation.
