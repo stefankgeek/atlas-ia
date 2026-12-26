@@ -693,3 +693,13 @@ v0.47.0-exp (un dossier entier dans la mémoire), 26/12/2026 :
 - Page ouverte dans Chromium avec un vrai dossier de 47 fichiers (Word, Excel, textes, PDF protégé, vidéo, fichier vide, node_modules) sur trois niveaux : arrêt en cours, reprise,
   liste des fichiers non lus, puis le même dossier choisi une troisième fois sans doublon. « Choisir des fichiers » marche comme avant. Taille PC et 390 px.
 - NON vérifié : la fenêtre de choix de dossier dans la vraie fenêtre Windows de l'auteur, et un dossier de plusieurs milliers de fichiers.
+
+v0.47.1-exp (téléchargement de KiCad), 26/12/2026 :
+- Panne lue dans le journal du PC de l'auteur (Python 3.12.10) : github.com refusé, « unable to get issuer certificate ». Cause mesurée sur ce PC : deux certificats « USERTrust ECC »,
+  dont un signé par « AAA Certificate Services », absent de Windows. Contexte par défaut : 3 échecs sur 6 lancements.
+- tests/test_tls.py : la même panne refaite avec un serveur local, puis le téléchargement réussi avec la correction ; mauvais nom, certificat expiré et autorité inconnue toujours refusés.
+- Sur le PC de l'auteur, 12 lancements du Python d'Atlas : 5 échecs sans la correction, 12 réussites avec, sur l'adresse réelle de KiCad (premier Ko lu seulement).
+  Certificat expiré, mauvais nom et certificat autosigné (badssl.com) toujours refusés.
+- NON vérifié : le téléchargement complet et l'installation de KiCad sur le PC de l'auteur.
+- KiCad téléchargé et installé par Atlas sur un Windows neuf de GitHub avec Python 3.12.10, puis les 8 circuits modèles fabriqués et simulés sans erreur.
+- Voix Kokoro : l'archive de l'éditeur a changé le 26/12/2026 (seul lexicon-zh.txt, non utilisé, diffère). Les quatre fichiers utilisés viennent d'une version figée, empreintes comparées aux anciennes.

@@ -56,11 +56,11 @@ Exemple: Un même PC ne peut pas être à la fois ton Atlas principal et un nœu
 ## telechargement-bloque | Un téléchargement échoue
 ouvre: catalogue-open
 montre: #catalogue-progress
-questions: téléchargement bloqué ; téléchargement échoué ; plus de place sur le disque ; installation interrompue ; annuler un téléchargement ; reprendre un téléchargement
-mots: téléchargement échec annuler reprendre espace disque internet interrompu
+questions: téléchargement bloqué ; téléchargement échoué ; plus de place sur le disque ; installation interrompue ; annuler un téléchargement ; reprendre un téléchargement ; certificat de sécurité refusé ; CERTIFICATE_VERIFY_FAILED
+mots: téléchargement échec annuler reprendre espace disque internet interrompu certificat sécurité ssl date heure
 voir: diagnostic-moteur catalogue supprimer-ia
 La connexion a coupé, ou il manque de la place sur le disque. Atlas essaie de reprendre tout seul là où il en était, même si tu l'as fermé entre-temps.
-Comment: Vérifie la place libre : il faut un peu plus que la taille du modèle. | Vérifie ta connexion. | Appuie sur « Reprendre » : la partie déjà reçue est gardée. | « Annuler » arrête le téléchargement et abandonne cette partie.
+Comment: Vérifie la place libre : il faut un peu plus que la taille du modèle. | Vérifie ta connexion. | Appuie sur « Reprendre » : la partie déjà reçue est gardée. | « Annuler » arrête le téléchargement et abandonne cette partie. | « Windows ne reconnaît pas le certificat de sécurité du site » : règle la date et l'heure du PC, puis réessaie. Un antivirus ou le réseau d'une entreprise peut aussi en être la cause.
 Exemple: « 1,2 sur 5,2 Go · 26 Mo/s · reste environ 3 min » : quantité reçue, vitesse et temps restant. Ce modèle demande environ 8 Go libres.
 Conseil: « Échec : … téléchargée, mais elle ne répond pas » : le fichier est là, mais l'essai a échoué. Lis la raison, puis réessaie avec « Tester » dans « Mes IA installées ».
 

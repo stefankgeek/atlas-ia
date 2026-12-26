@@ -6,6 +6,16 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.47.1 : KiCad se télécharge de nouveau
+
+- **Le téléchargement de KiCad échouait** au premier contact avec github.com (« certificate verify failed »), environ une fois sur deux selon le lancement d'Atlas.
+  Windows peut garder deux certificats de la même autorité, dont un ancien signé par une autorité absente du PC : Python 3.12 refusait le site quand il tombait sur celui-là.
+- **Tous les téléchargements d'Atlas** suivent maintenant la règle de Python 3.13, qui n'a pas ce défaut. Un site inconnu, expiré ou au mauvais nom est toujours refusé.
+- **Si un certificat est vraiment refusé**, Atlas l'écrit en français et dit quoi vérifier.
+- **La voix Kokoro s'installe de nouveau** : son archive avait été remplacée le 26/12/2026 chez son éditeur, et Atlas la refusait. Il prend maintenant une version figée des mêmes fichiers.
+
+Code : `atlas/tls.py`. Mode d'emploi : fiche « Un téléchargement échoue » du manuel.
+
 ## Nouveau v0.47.0 : un dossier entier dans la mémoire
 
 - **« Choisir un dossier »**, dans « Enrichir la mémoire » : Atlas lit tous les fichiers du dossier et de ses sous-dossiers, avec une barre d'avancement et un bouton « Arrêter ».
