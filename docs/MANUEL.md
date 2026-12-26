@@ -341,7 +341,7 @@ Au démarrage, Atlas regarde si une nouvelle version existe et te demande ton ac
 - S'il te demande de fermer un autre Atlas, ferme-le, puis appuie sur « Réessayer ».
 - Laisse sa fenêtre ouverte : une barre montre chaque étape (téléchargement, sauvegarde, remplacement, vérification), puis Atlas s'ouvre. Compte une à deux minutes, plus si des modules sont à télécharger.
 
-**Exemple** : « Mise à jour vers la version 0.47.1, Téléchargement : 6 Mo sur 9 Mo ». Tu peux aussi lancer METTRE\_A\_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
+**Exemple** : « Mise à jour vers la version 0.47.2, Téléchargement : 6 Mo sur 9 Mo ». Tu peux aussi lancer METTRE\_A\_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
 
 **Conseil** : Pour ne plus vérifier au démarrage, mets ATLAS\_UPDATE\_AUTO=0 dans le fichier .env.
 
@@ -2700,19 +2700,19 @@ Voir aussi : [Circuits en 230 V ou avec une batterie au lithium](#pcb-danger) ·
 <a name="pcb-danger"></a>
 ### Circuits en 230 V ou avec une batterie au lithium
 
-Si ton circuit parle du secteur ou d'une batterie au lithium, Atlas affiche un avertissement et attend ton accord avant de donner les fichiers Gerber.
+Atlas refuse une carte alimentée par la prise de courant ou au-dessus de 60 V : pas de carte, pas de fichier Gerber. Si ton circuit parle seulement du secteur ou d'une batterie au lithium, il affiche un avertissement et attend ton accord.
 
 **Pourquoi ?** Le 230 V peut tuer et une batterie au lithium peut prendre feu. KiCad et Atlas ne vérifient ni les distances d'isolement ni les normes.
 
 **Comment faire**
 
-- Lis l'avertissement en haut du circuit.
+- Lis le message rouge ou l'avertissement en haut du circuit.
 - Remplace le secteur par un bloc d'alimentation du commerce, en basse tension.
 - Pour le lithium, prends une batterie protégée et un module de charge du commerce.
 
-**Exemple** : Pour une lampe pilotée, garde la carte en 5 V et commande un module relais du commerce, déjà isolé.
+**Exemple** : Si une puce reçoit trop de volts, si un régulateur doit fournir trop de courant ou si un composant n'est relié que d'un côté, Atlas bloque aussi la carte et dit pourquoi. Pour une lampe pilotée, garde la carte en 5 V et commande un module relais du commerce, déjà isolé.
 
-**Conseil** : Appuyer sur « J'ai lu et compris le risque » débloque les fichiers, mais ne rend pas la carte sûre. Fais-la vérifier par une personne du métier.
+**Conseil** : Appuyer sur « J'ai lu et compris le risque » débloque les fichiers, mais ne rend pas la carte sûre. Fais-la vérifier par une personne du métier. Une carte faite avec une version d'Atlas plus ancienne que la 0.47.2 est contrôlée de nouveau à l'ouverture : si elle passe en « À corriger », ne la commande pas.
 
 Voir aussi : [Obtenir les fichiers Gerber](#pcb-gerber) · [Créer une carte électronique](#atelier-pcb)
 

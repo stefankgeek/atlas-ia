@@ -11,6 +11,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from atlas import arret, mesdonnees, windows_setup
+from atlas.pcb import print_of as pcb_print
 from atlas.pcb import fabrication, kicad, placement, redaction, sexpr, simulation
 from atlas.pcb.circuit import CircuitError, bom, check, number, track_width
 from atlas.pcb.modeles import MODELES
@@ -67,6 +68,47 @@ class CircuitTests(unittest.TestCase):
     def test_dangers(self):
         self.assertEqual(check(model(description="Relié au secteur 230 V"))["dangers"], ["secteur"])
         self.assertEqual(check(model(description="Alimenté par une batterie 18650"))["dangers"], ["lithium"])
+
+    def test_220_volts_refuse(self):
+        """Le circuit réel du 26/12/2026 : 220 V de la prise sur un L7805, et Atlas donnait les Gerber."""
+        raw = {"nom": "Alimentation 5 V 5 A", "description": "Alimentée en 220 V AC.",
+               "composants": [{"ref": "U1", "type": "regulateur_5v"}, {"ref": "R1", "type": "resistance", "valeur": "1"}, {"ref": "R2", "type": "resistance", "valeur": "0.1"},
+                              {"ref": "C1", "type": "condensateur_polarise", "valeur": "1000u"}, {"ref": "D1", "type": "led", "valeur": "Rouge"}, {"ref": "F1", "type": "fusible", "valeur": "5A"},
+                              {"ref": "J1", "type": "bornier_2", "valeur": "5V"}, {"ref": "J2", "type": "bornier_2", "valeur": "220V"}],
+               "liaisons": {"220V": ["J2.1", "F1.1", "U1.IN"], "GND": ["J2.2", "U1.GND", "C1.-", "D1.K"], "5V": ["U1.OUT", "J1.1", "R1.1"], "PROTECTION": ["F1.2", "R2.1"], "LED": ["R1.2", "D1.A"]},
+               "courants": {"220V": 5, "5V": 5}, "tensions": {"220V": 220, "5V": 5}}
+        said = self.wrong(raw)
+        for part in ("DANGER : ", "220 V", "J2 amène le courant de la prise", "U1 (Régulateur 5 V L7805) ne peut pas fournir 5 A", "C1 (Condensateur chimique (polarisé)) : la broche +"):
+            self.assertIn(part, said)
+        raw["liaisons"]["ENTREE"] = raw["liaisons"].pop("220V")                    # le même, sans le dire dans le nom du fil
+        raw["tensions"] = {}
+        self.assertIn("J2 amène le courant de la prise", self.wrong(raw))
+        raw["composants"][-1]["valeur"], raw["tensions"] = "Entrée", {"ENTREE": 325}
+        self.assertIn("ce fil porte 325 V", self.wrong(raw))
+
+    def test_hors_limites(self):
+        raw = model("esp32_dht")
+        raw["liaisons"]["5V"].append("U1.VDD")
+        raw["liaisons"]["3V3"].remove("U1.VDD")
+        self.assertIn("U1 (Module ESP32-WROOM-32E) serait détruit : sa broche VDD reçoit 5 V et supporte 3,6 V", self.wrong(raw))
+        raw = model("alim_5v")
+        raw["tensions"] = {"ENTREE": 48}                                           # la tension suit la diode d'entrée
+        self.assertIn("U1 (Régulateur 5 V L7805) serait détruit : sa broche IN reçoit 48 V", self.wrong(raw))
+        raw = model()
+        raw["liaisons"]["24V"] = raw["liaisons"].pop("9V")
+        self.assertIn("supporte 16 V", self.wrong(raw))
+        raw = model()
+        raw["liaisons"]["LED"] = ["R3.2"]
+        raw["liaisons"]["SORTIE"].append("D1.A")
+        self.assertIn("LED", self.wrong(raw))
+
+    def test_contacts_de_relais_au_secteur(self):
+        """Les contacts d'un relais restent possibles, avec l'accord écrit. La bobine et la masse, jamais."""
+        raw = model("relais")
+        raw["composants"][-1]["valeur"] = "Lampe 230 V"
+        self.assertEqual(check(raw)["dangers"], ["secteur"])
+        raw["liaisons"]["GND"].append(raw["liaisons"].pop("NC")[1])
+        self.assertIn("DANGER : J2", self.wrong(raw))
 
     def test_valeurs(self):
         for text, value in {"10k": 1e4, "4k7": 4700, "100n": 1e-7, "10u": 1e-5, "470": 470, "2.2M": 2.2e6, "4,7k": 4700}.items():
@@ -273,6 +315,24 @@ class WorkshopTests(ServerBase):
         p = self.get("/api/pcb/circuit?id=" + p["id"])
         self.assertEqual((p["etat"], p["resultat"]["gerber"]), ("erreurs", ""))
         self.assertFalse(any("gerber" in f["nom"] for f in p["resultat"]["fichiers"]))
+
+    def test_ancienne_carte_dangereuse(self):
+        """Une carte fabriquée avant ces contrôles ne donne plus de Gerber."""
+        self.fake()
+        p = self.post("/api/pcb/model", {"modele": "alim_5v"})
+        self.post("/api/pcb/build", {"id": p["id"]})
+        self.wait()
+        file = self.shop.folder(p["id"]) / "circuit.json"
+        saved = json.loads(file.read_text(encoding="utf-8"))
+        saved["brut"]["tensions"] = {"ENTREE": 220}
+        saved["resultat"]["empreinte"] = pcb_print(saved["brut"])
+        file.write_text(json.dumps(saved), encoding="utf-8")
+        p = self.get("/api/pcb/circuit?id=" + p["id"])
+        self.assertEqual((p["etat"], p["resultat"]["fichiers"]), ("a_corriger", []))
+        self.assertIn("DANGER", " ".join(p["problemes"]))
+        self.assertEqual(self.get("/api/pcb")["projets"][0]["etat"], "a_corriger")
+        self.post("/api/pcb/export", {"id": p["id"]}, 400)
+        self.post("/api/pcb/build", {"id": p["id"]}, 400)
 
     def test_danger_demande_un_accord(self):
         self.fake()

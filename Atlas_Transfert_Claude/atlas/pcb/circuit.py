@@ -7,6 +7,7 @@ Une erreur bloque la fabrication. Une remarque prévient, et laisse la personne 
 """
 import re
 
+from .limites import MAINS, dangerous
 from .pieces import DECOUPLED, LOW_VOLTAGE, PIECES, find_pins
 
 MAX_PARTS, MAX_NETS = 80, 150
@@ -14,7 +15,6 @@ REF = re.compile(r"[A-Z]{1,3}[0-9]{1,3}")
 NET = re.compile(r"[A-Za-z0-9_+\-./]{1,24}")
 GROUND = re.compile(r"(?i)^(gnd|masse|0v|vss)$")
 VOLTS = re.compile(r"(?i)^\+?(\d{1,3})(?:[.,v](\d{1,2}))?v?$")
-MAINS = re.compile(r"(?i)\b(?:2[23]0|240|1[12]0)\s*v(?:olts?|ac)?\b|\bsecteur\b|\bprise murale\b|\bcourant alternatif\b|\bmains\b|\bphase et neutre\b")
 LITHIUM = re.compile(r"(?i)\bli-?(?:ion|po|fepo4)\b|\blithium\b|\b(?:18650|21700|tp4056)\b|\bbatteries? (?:au )?li\b|\blipo\b")
 DANGERS = {
     "secteur": "Ce circuit parle du 230 V. Le secteur peut tuer et mettre le feu. Atlas ne vérifie ni les distances d'isolement, ni les fusibles, ni les normes. "
@@ -143,6 +143,8 @@ def check(data):
                 notes.append(f"{p['ref']} : l'entrée {pin['name']} n'est reliée à rien. Une entrée en l'air peut réagir au hasard.")
         if len(piece["pins"]) == 2 and len(set(used.values())) == 1:
             wrong.append(f"{p['ref']} a ses deux broches sur la même liaison : il est court-circuité.")
+    known = {**{n: v for n in nets if (v := net_volts(n))}, **_numbers(data.get("tensions"), nets, 1e6)}
+    wrong += dangerous(parts, nets, owner, known, _numbers(data.get("courants"), nets, 1e4))
     if wrong:
         raise CircuitError(dict.fromkeys(wrong))
     notes += _advice(parts, nets, owner)

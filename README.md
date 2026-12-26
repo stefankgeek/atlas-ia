@@ -258,7 +258,7 @@ Tout se passe sur ton PC. Atlas ne commande rien.
 | [Corriger](docs/MANUEL.md#pcb-corriger) | Change un composant ou un fil toi-même, ou demande-le à l'IA. Atlas refait ses vérifications. |
 | [Simuler](docs/MANUEL.md#pcb-simulation) | Tensions, courants et composants en surcharge, avec des courbes. |
 | [Fichiers Gerber](docs/MANUEL.md#pcb-gerber) | Le ZIP pour le fabricant, le schéma en PDF, la liste des composants et le projet KiCad. Aucun Gerber tant que KiCad trouve une erreur. |
-| [230 V et lithium](docs/MANUEL.md#pcb-danger) | Un avertissement, puis ton accord, avant de donner les fichiers. |
+| [230 V et lithium](docs/MANUEL.md#pcb-danger) | Atlas refuse une carte alimentée par la prise, une puce qui reçoit trop de volts ou un régulateur trop chargé. Pour le reste, un avertissement, puis ton accord. |
 
 ![L'Atelier PCB](docs/captures/atelier-pcb.webp)
 

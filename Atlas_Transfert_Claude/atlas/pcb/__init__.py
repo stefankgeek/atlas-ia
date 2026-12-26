@@ -79,11 +79,20 @@ class Workshop:
 
     def _state(self, p):
         done = p.get("resultat")
-        if p["problemes"]:
+        if p["problemes"] or self._broken(p["brut"]):
             return "a_corriger"
         if not done or done["empreinte"] != print_of(p["brut"]):
             return "a_fabriquer"
         return "pret" if done.get("gerber") else "erreurs"
+
+    @staticmethod
+    def _broken(raw):
+        """Un circuit gardé par une ancienne version repasse par les contrôles d'aujourd'hui."""
+        try:
+            check(raw)
+            return False
+        except CircuitError:
+            return True
 
     # ------------------------------------------------------------------ fichiers d'un circuit
     def folder(self, ident):
@@ -131,7 +140,7 @@ class Workshop:
         if done:
             here = self.folder(ident) / "fabrication"
             out["resultat"] = {**done, "perime": done["empreinte"] != print_of(p["brut"]), "images": [n for n in PICTURES if (here / n).is_file()],
-                               "fichiers": self._files(p, out["accord"] or not out["dangers"])}
+                               "fichiers": [] if out["problemes"] else self._files(p, out["accord"] or not out["dangers"])}
         return out
 
     def _files(self, p, agreed):
@@ -201,6 +210,8 @@ class Workshop:
     def export(self, ident):
         """Copie le projet KiCad et les fichiers proposés dans Documents/Atlas/PCB, sans écraser une copie précédente."""
         p = self.get(ident)
+        if p["problemes"]:
+            raise ValueError("Corrige d'abord le circuit : " + p["problemes"][0])
         done = p.get("resultat")
         if not done or done["perime"]:
             raise ValueError("Fabrique d'abord la carte.")
