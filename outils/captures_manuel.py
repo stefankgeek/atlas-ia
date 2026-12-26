@@ -142,6 +142,19 @@ def datacenter(state):
     state.parc.post = lambda path, data: {"invitation": "atlas:192.168.1.20:47814:12345678:…", "command": "curl -kfsS --pinnedpubkey sha256//… https://192.168.1.20:47814/a/12345678|sh", "until": NOW + 9e9, "hosts": [], "qr": matrix("https://exemple.fr")} if path == "inviter" else view
 
 
+def core(state):
+    """Le noyau, avec un appareil fictif dans chaque état."""
+    from atlas.noyau import LABELS, ONLINE
+
+    def row(i, name, kind, what, cpu=None, gpu=None, ram=None, work="", progress=None, **more):
+        return {"id": i, "name": name, "kind": kind, "state": what, "label": LABELS[what], "connected": what in ONLINE, "cpu": cpu, "gpu": gpu, "ram": ram, "work": work, "progress": progress, "seen": None, "via": "parc", **more}
+    rows = [row("fixe", "PC du salon", "pc", "calcule", 58, 71, 46, "Prête sa mémoire à ton IA"), row("pi", "Raspberry du garage", "mini", "pret", 6, None, 19), row("tel-1", "Mon téléphone", "telephone", "telecommande", via="telephone", seen=NOW),
+            row("nas", "NAS du bureau", "nas", "absent"), row("ts-tablette", "tablette-salon", "telephone", "a_relier", via="tailscale", system="Android", online=True)]
+    view = {"pc": {"name": "Ce PC", "cpu": 23, "ram": 41, "gpu": 64, "vram": 78, "busy": True}, "devices": rows, "last": None, "connected": 3, "computing": 1, "sharing": True,
+            "work": [{"what": "Réponse en cours", "agent": "Rédacteur", "skills": ["Écrire clairement"], "model": "qwen3:8b"}]}
+    state.core.view = lambda: view
+
+
 def site(ident, host, state, pages, **more):
     return {"id": ident, "url": f"https://www.{host}/", "host": host, "prefix": "", "state": state, "created": NOW, "goal": "", "max": 1000, "images": True, "summary": "", "skills": [], "gaps": [],
             "error": "", "limit": False, "pages": pages, "pictures": {"vue": 38, "a_voir": 12}, "sheets": [], "recent": [], "eta": 0, "step": "lecture", **more}
@@ -193,6 +206,7 @@ def server(folder):
     state.installed._detail = lambda item: ("", ["completion"])
     state.installed._loaded = lambda: {"qwen3:8b": "100 % GPU"}
     state.load.read = lambda: LOAD
+    core(state)
     hub.disk_free = lambda path: 219.0
     hub.Hub.refresh_selection = lambda self: None
     hub.fetch = lambda url, **_: HF_REPO if "blobs=true" in url else [] if "author=unsloth" not in url else [HF_REPO, {**HF_REPO, "id": "unsloth/Qwen3.5-4B-GGUF", "downloads": 2235915, "gguf": {"total": 4.2e9}}]

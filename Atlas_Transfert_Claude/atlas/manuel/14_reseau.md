@@ -115,9 +115,9 @@ mots: téléphone mobile distance dehors tailscale qr relier iphone android
 voir: telephone-securite suivre-travail android
 Ton téléphone, Android ou iPhone, devient une télécommande : c'est ton PC qui travaille, avec ton IA.
 Pourquoi: Tu peux discuter, répondre à une demande d'accord ou suivre un travail sans être devant le PC. Tailscale est le chemin privé entre tes appareils ; le code est la clé d'Atlas, demandée une seule fois.
-Comment: Sur le PC, Tailscale est installé avec Atlas : ouvre-le près de l'horloge et connecte-toi. S'il manque, « Tout installer » l'ajoute. | Installe-le aussi sur le téléphone, avec le même compte. C'est gratuit pour un usage personnel. | Ouvre « Appareils connectés », puis « Mon téléphone », et appuie sur « Activer ». | Appuie sur « Relier un téléphone » et photographie le dessin : la page d'Atlas s'ouvre. Sans appareil photo, écris l'adresse affichée, puis les chiffres. | Dans le navigateur du téléphone, ajoute la page à l'écran d'accueil.
+Comment: Sur le PC, Tailscale est installé avec Atlas. S'il manque, « Tout installer » l'ajoute. | Installe-le aussi sur le téléphone et connecte-toi. C'est gratuit pour un usage personnel. | Ouvre « Appareils connectés », puis « Mon téléphone », et appuie sur « Connecter mon téléphone ». Atlas règle ce PC tout seul. | La première fois, Tailscale peut demander ton accord : Atlas ouvre la page, tu acceptes, et il reprend tout seul. | Photographie le dessin : la page d'Atlas s'ouvre. Sans appareil photo, écris l'adresse affichée, puis les chiffres. | Dans le navigateur du téléphone, ajoute la page à l'écran d'accueil.
 Exemple: En courses, tu demandes « Que reste-t-il sur ma liste ? ».
-Conseil: Le PC doit être allumé et Atlas ouvert. Si Atlas affiche « Ouvrir la page de Tailscale », accepte sur cette page, une seule fois : sans cet accord, le téléphone ne peut pas entrer. Tailscale inscrit alors le nom de ton PC dans un registre public ; ce registre ne donne accès à rien.
+Conseil: Le PC doit être allumé et Atlas ouvert. Cet accord se donne une seule fois : sans lui, le téléphone ne peut pas entrer. Tailscale inscrit alors le nom de ton PC dans un registre public ; ce registre ne donne accès à rien.
 
 ## telephone-securite | Ce que ton téléphone a le droit de faire
 ouvre: phone-open
@@ -125,9 +125,9 @@ fenetre: phone-dialog
 montre: #phone-devices
 questions: j'ai perdu mon téléphone ; retirer un téléphone ; est-ce que l'accès du téléphone est sûr ; qui peut se connecter à atlas
 mots: téléphone perdu volé retirer sécurité accès code
-voir: telephone-atlas acces-atlas
+voir: telephone-atlas noyau acces-atlas
 Un téléphone relié peut discuter, répondre à une demande, lancer une tâche déjà prête, prêter sa puissance et tout arrêter. Rien d'autre.
 Pourquoi: Il ne peut ni changer un réglage, ni ouvrir un accès, ni donner un accord permanent.
-Comment: « Retirer » coupe un téléphone tout de suite. | « Couper l'accès » ferme la porte pour tous.
+Comment: Sous chaque nom, lis s'il est connecté, et s'il calcule ou sert seulement de télécommande. | « Retirer » coupe un téléphone tout de suite. | « Couper l'accès » ferme la porte pour tous.
 Exemple: Téléphone perdu : retire-le ici, et aussi dans ton compte Tailscale.
 Conseil: Ton PC n'est jamais visible sur Internet : seuls les appareils de ton compte Tailscale voient l'adresse. Le code ne sert qu'une fois, pendant 5 minutes, et un téléphone doit être relié de nouveau après 90 jours.

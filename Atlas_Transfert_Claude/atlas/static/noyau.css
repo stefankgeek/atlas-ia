@@ -17,7 +17,8 @@
 .core-pulse{fill:none;stroke:#e9fff5;stroke-width:2.6;stroke-linecap:round;stroke-dasharray:2 22;animation:core-flow 1.1s linear infinite}
 @keyframes core-flow{to{stroke-dashoffset:24}}
 @keyframes core-beat{50%{fill:#2a8073}}
-.core-panel{background:#112b32;border-radius:14px;padding:12px;color:#e5efee}.core-panel .core-svg{max-width:640px;margin:auto}
+.core-svg .halo{fill:var(--nav)}
+.core-panel{background:var(--nav);border-radius:14px;padding:12px;color:#e5efee}.core-panel .core-svg{max-width:640px;margin:auto}
 .core-legend{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;font-size:12px;color:#c8d8dc;margin:8px 0 0;padding:0;list-style:none}
 .core-legend i{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:50%;border:2px solid #6ad9a9;vertical-align:-1px}
 .core-legend .on{background:#6ad9a9}.core-legend .far{border-color:#8cb8ff}.core-legend .off{border:2px dashed #7d979d}.core-legend .cpu,.core-legend .gpu{height:0;width:16px;border:0;border-top:3px solid #6ad9a9;border-radius:0;vertical-align:4px}.core-legend .gpu{border-color:#8cb8ff}
@@ -34,5 +35,7 @@
 .core-meter{display:grid;grid-template-columns:40px 1fr 42px;gap:8px;align-items:center;font-size:12px;color:var(--sub)}
 .core-meter strong{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
 .core-meter i{height:5px;border-radius:3px;background:var(--line);overflow:hidden}.core-meter b{display:block;height:100%;background:var(--accent)}.core-meter b.high{background:#c8592b}
-@media(max-width:620px){.core{grid-template-columns:110px minmax(0,1fr);gap:0 10px;align-items:center;text-align:left;margin:0 0 6px}.core>span{grid-row:1/3}.core strong{align-self:end}.core small{align-self:start}.core-panel .name{font-size:16px}}
+/* Peu de place : le dessin à gauche, le texte à droite, pour laisser le menu visible. */
+@media(max-width:620px),(max-height:940px){.core{grid-template-columns:96px minmax(0,1fr);gap:0 10px;align-items:center;text-align:left;margin:0 0 6px;padding:2px 4px}.core>span{grid-row:1/3}.core strong{align-self:end;line-height:1.3}.core small{align-self:start}}
+@media(max-width:620px){.core-panel .name{font-size:15px}}
 @media(prefers-reduced-motion:reduce){.core-pulse,.core-pc.busy .body{animation:none}.core-ring .front{transition:none}}

@@ -15,19 +15,19 @@
     const W=big?520:220,H=big?300:112,cx=W/2,cy=H/2,svg=svgEl("svg",{viewBox:`0 0 ${W} ${H}`,class:"core-svg","aria-hidden":"true"}),core=big?34:17,cell=big?21:11,shown=d.devices.slice(0,MAX),extra=d.devices.length-shown.length;
     const links=svgEl("g"),cells=svgEl("g"),n=shown.length;
     shown.forEach((row,i)=>{
-      const a=(n===2?0:-Math.PI/2+(n%2?0:Math.PI/n))+2*Math.PI*i/n,x=cx+Math.cos(a)*(big?186:84),y=cy-(big?8:0)+Math.sin(a)*(big?98:39),bend=big?26:11,mx=(cx+x)/2-Math.sin(a)*bend,my=(cy+y)/2+Math.cos(a)*bend,path=`M${cx} ${cy}Q${mx} ${my} ${x} ${y}`;
+      const a=(n===2?0:-Math.PI/2+(n%2?0:Math.PI/n))+2*Math.PI*i/n,x=cx+Math.cos(a)*(big?186:84),y=cy+Math.sin(a)*(big?98:39),bend=big?26:11,mx=(cx+x)/2-Math.sin(a)*bend,my=(cy+y)/2+Math.cos(a)*bend,path=`M${cx} ${cy}Q${mx} ${my} ${x} ${y}`;
       links.append(svgEl("path",{d:path,class:"core-link "+row.state}));
       if(row.state==="calcule")links.append(svgEl("path",{d:path,class:"core-pulse"}));
       const g=svgEl("g",{class:"core-cell "+row.state}),size=cell*1.05;g.append(svgEl("title",{},describe(row)),svgEl("circle",{cx:x,cy:y,r:cell-(big?4:2),class:"body"}),ring(x,y,cell,load(row),"cell"),svgEl("use",{href:"#i-"+(KIND[row.kind]||"monitor"),x:x-size/2,y:y-size/2,width:size,height:size}));
-      if(big)g.append(svgEl("text",{x,y:y+cell+15,class:"name"},row.name.length>20?row.name.slice(0,19)+"…":row.name));
+      if(big)g.append(svgEl("text",{x,y:y<cy-20?y-cell-8:y+cell+15,class:"name"},row.name.length>20?row.name.slice(0,19)+"…":row.name));
       cells.append(g);
     });
     const middle=svgEl("g",{class:"core-pc"+(d.pc.busy?" busy":"")});
-    middle.append(svgEl("title",{},`Ce PC : processeur ${percent(d.pc.cpu)}, carte graphique ${percent(d.pc.gpu)}`),svgEl("circle",{cx,cy,r:core,class:"body"}),ring(cx,cy,core+(big?5:3),d.pc.cpu,"cpu"),ring(cx,cy,core+(big?12:7),d.pc.gpu,"gpu"),svgEl("text",{x:cx,y:cy+(big?6:4),class:"pc"},"PC"));
+    middle.append(svgEl("title",{},`Ce PC : processeur ${percent(d.pc.cpu)}, carte graphique ${percent(d.pc.gpu)}`),svgEl("circle",{cx,cy,r:core+(big?15:9),class:"halo"}),svgEl("circle",{cx,cy,r:core,class:"body"}),ring(cx,cy,core+(big?5:3),d.pc.cpu,"cpu"),ring(cx,cy,core+(big?12:7),d.pc.gpu,"gpu"),svgEl("text",{x:cx,y:cy+(big?6:4),class:"pc"},"PC"));
     svg.append(links,cells,middle);if(extra>0)svg.append(svgEl("text",{x:W-4,y:H-4,class:"extra"},"+ "+extra));
     return svg;
   }
-  function count(d){return!d.connected?"Aucun appareil connecté":plural(d.connected,"appareil connecté","appareils connectés")+(d.computing?" · "+plural(d.computing,"calcule","calculent"):"")}
+  function count(d){return!d.connected?"Aucun appareil connecté":plural(d.connected,"connecté")+(d.computing?" · "+plural(d.computing,"calcule","calculent"):"")}
   function who(w){return[w.agent&&"Agent "+w.agent,w.skills.length&&(w.skills.length>1?"Skills ":"Skill ")+w.skills.join(", ")].filter(Boolean).join(" · ")}
   function now(d){const w=d.work.find(w=>w.agent||w.skills.length)||d.work[0];return w?who(w)||w.what:"Au repos"}
   function meter(name,value){const r=el("div","core-meter"),bar=el("i"),b=el("b");b.style.width=(known(value)?Math.min(100,value):0)+"%";if(value>=90)b.className="high";bar.append(b);r.append(el("span","",name),bar,el("strong","",percent(value)));return r}

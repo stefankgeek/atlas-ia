@@ -322,7 +322,7 @@ function subjectLine(msg,r){
 
 // --- Téléphone
 (()=>{
-  let timer=null,left=null,known=null;
+  let timer=null,left=null,known=null,wanted=false;
   function qrCode(rows){
     const n=rows.length,svg=svgEl("svg",{viewBox:`-4 -4 ${n+8} ${n+8}`,class:"phone-qr",role:"img","aria-label":"Code à photographier avec le téléphone","shape-rendering":"crispEdges"});svg.append(svgEl("rect",{x:-4,y:-4,width:n+8,height:n+8,fill:"#fff"}));
     let path="";rows.forEach((r,y)=>[...r].forEach((v,x)=>{if(Number(v))path+=`M${x} ${y}h1v1h-1z`}));svg.append(svgEl("path",{d:path,fill:"#000"}));return svg;
@@ -338,14 +338,15 @@ function subjectLine(msg,r){
     $("phone-on").classList.toggle("hidden",d.running);$("phone-code").classList.toggle("hidden",!d.running);$("phone-off").classList.toggle("hidden",!d.on);
     $("phone-text").textContent=d.error||(d.running?"Adresse, visible de tes seuls appareils : "+d.url:d.installed?"Tailscale est installé sur ce PC.":"Tailscale n'est pas encore installé sur ce PC.");
     $("phone-link").classList.toggle("hidden",!d.link);if(d.link)$("phone-link").href=d.link;
+    if(wanted&&d.running){wanted=false;setTimeout(()=>$("phone-code").click())}
     const fresh=known&&d.devices.find(x=>!known.includes(x.id));known=d.devices.map(x=>x.id);
     if(fresh)$("phone-done").textContent="« "+fresh.name+" » est relié. Tu peux ranger le code.";
     if(!d.code){$("phone-pair").classList.add("hidden");clearInterval(left)}
     $("phone-devices").replaceChildren(...(d.devices.length?d.devices.map(x=>noteItem(x.name,state(x),button("Retirer",act("telephone/forget",{id:x.id}),"secondary danger"))):[el("p","hint","Aucun téléphone relié.")]),
-      ...Object.values(core).filter(n=>n.state==="a_relier").map(n=>noteItem(n.name,n.system+", dans ton compte Tailscale, mais pas encore relié à Atlas."+(d.running?" Appuie sur « Relier un téléphone ».":" Appuie d'abord sur « Activer »."))));
+      ...Object.values(core).filter(n=>n.state==="a_relier").map(n=>noteItem(n.name,n.system+", dans ton compte Tailscale, mais pas encore relié à Atlas."+(d.running?" Appuie sur « Relier un téléphone ».":" Appuie d'abord sur « Connecter mon téléphone »."))));
   }
   const act=(path,body)=>async()=>{$("phone-text").textContent="Un instant…";try{view(await plus(path,body))}catch(e){$("phone-text").textContent=e.message}};
-  $("phone-on").onclick=act("telephone/on",{});$("phone-off").onclick=act("telephone/off",{});
+  $("phone-on").onclick=()=>{wanted=true;act("telephone/on",{})()};$("phone-off").onclick=()=>{wanted=false;act("telephone/off",{})()};
   $("phone-code").onclick=async()=>{
     try{
       const d=await plus("telephone/code",{});view(d);const box=$("phone-pair"),count=el("p","hint");box.classList.remove("hidden");
@@ -355,9 +356,8 @@ function subjectLine(msg,r){
       clearInterval(left);const tick=()=>{const s=Math.max(0,Math.round(d.code.until-Date.now()/1000));count.textContent=s?"Valable encore "+Math.floor(s/60)+" min "+String(s%60).padStart(2,"0")+" s, une seule fois.":"Code expiré.";if(!s)clearInterval(left)};tick();left=setInterval(tick,1000);
     }catch(e){$("phone-text").textContent=e.message}
   };
-  // De retour de la page de Tailscale : Atlas réessaie tout seul.
-  addEventListener("focus",()=>{if($("phone-dialog").open&&!$("phone-link").classList.contains("hidden"))act("telephone/on",{})()});
-  $("phone-open").onclick=async()=>{$("phone-dialog").showModal();const load=async()=>{const [d,n]=await Promise.all([plus("telephone"),api("/api/noyau").catch(()=>({devices:[]}))]);core=Object.fromEntries(n.devices.map(x=>[x.id,x]));view(d)};try{await load()}catch(e){dialogError(e)}clearInterval(timer);timer=setInterval(()=>{if(!$("phone-dialog").open){clearInterval(timer);clearInterval(left);return}load().catch(()=>{})},4000)};
+  $("phone-open").onclick=async()=>{$("phone-dialog").showModal();const asks=()=>!$("phone-link").classList.contains("hidden"),load=async()=>{const [d,n]=await Promise.all([asks()?plus("telephone/suite",{}):plus("telephone"),api("/api/noyau").catch(()=>({devices:[]}))]);core=Object.fromEntries(n.devices.map(x=>[x.id,x]));view(d)};   // après ton accord chez Tailscale, Atlas continue seul
+    known=null;try{await load()}catch(e){dialogError(e)}clearInterval(timer);timer=setInterval(()=>{if(!$("phone-dialog").open){clearInterval(timer);clearInterval(left);return}load().catch(()=>{})},4000)};
 })();
 
 // --- Partager une conversation

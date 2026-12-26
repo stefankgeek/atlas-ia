@@ -706,4 +706,9 @@ v0.48.0-exp (mini-datacenter), 26/12/2026 :
 - Client seul sous Python 3.7.
 - NON vérifié : deux machines séparées par un vrai réseau, un vrai téléphone (Termux ou page), un iPhone, un Raspberry Pi, un NAS, une carte graphique partagée, Tailscale entre deux appareils, et le PC Windows de l'auteur.
 - « Relier un téléphone » : cause trouvée dans le code de Tailscale (« serve » attend une autorisation sans fin) et confirmée sur le PC de l'auteur, où l'activation n'avait jamais abouti. Reproduit puis corrigé
-  (tests/test_plus.py, test_pas_de_code_pendant_l_activation et test_autorisation_tailscale). Le dessin affiché dans Chromium est relu par OpenCV : adresse complète et code. NON vérifié : la page d'autorisation du vrai compte Tailscale.
+  (tests/test_plus.py, test_pas_de_code_pendant_l_activation, test_autorisation_tailscale et test_connexion_guidee). Le dessin affiché dans Chromium est relu par OpenCV : adresse complète et code. NON vérifié : la connexion et l'accord sur un vrai compte Tailscale.
+
+v0.49.0-exp (le noyau), 26/12/2026 :
+- tests/test_noyau.py : état de chaque appareil (page ouverte, fermée, calcul, pause, absent, dans Tailscale sans être relié), agent et skills pendant et après une vraie demande au serveur, charge inconnue laissée vide.
+- Page ouverte dans Chromium à 1280 px (clair et sombre) et 390 px : menu, fenêtre, aucun débordement. Appareils fictifs.
+- NON vérifié : un vrai téléphone relié et la liste Tailscale d'un vrai compte.

@@ -46,9 +46,9 @@ def tailscale():
 
 
 class Permission(ValueError):
-    """Tailscale attend un accord que seule la personne peut donner, sur la page ``link``."""
-    def __init__(self, link):
-        super().__init__("Il manque une autorisation dans ton compte Tailscale. Ouvre la page ci-dessous, accepte, puis reviens ici.")
+    """Tailscale attend un geste que seule la personne peut faire, sur la page ``link``."""
+    def __init__(self, link, text="Il manque une autorisation dans ton compte Tailscale : accepte sur la page qui vient de s'ouvrir. Atlas continue ensuite tout seul."):
+        super().__init__(text)
         self.link = link
 
 
@@ -71,7 +71,7 @@ def command(args, exe="", wait=30):
     readers = [threading.Thread(target=listen, args=x, daemon=True) for x in (("out", p.stdout), ("err", p.stderr))]
     for t in readers:
         t.start()
-    asks = args[0] == "serve" and args[1] != "status"
+    asks = args[0] == "up" or args[0] == "serve" and args[1] != "status"
     link = lambda: re.search(rb"https://login\.tailscale\.com/\S+(?=\s)", said["err"] + b"\n" + said["out"] + b"\n") if asks else None
     end = time.monotonic() + wait
     while p.poll() is None and not link() and time.monotonic() < end:
@@ -97,7 +97,7 @@ class Phone:
     def __init__(self, path, forward, run=command, port=PORT, clock=time.time):
         """``forward(méthode, chemin, données)`` interroge Atlas et renvoie (statut, type, contenu)."""
         self.file, self.forward, self.run, self.port, self.clock = Path(path) / "telephone.json", forward, run, port, clock
-        self.lock, self.server, self.code, self.error, self.link = threading.RLock(), None, None, "", ""
+        self.lock, self.server, self.code, self.error, self.link, self.signed = threading.RLock(), None, None, "", "", False
         self.last = {}                         # v0.49.0 : dernière visite de chaque téléphone, à la seconde, en mémoire seulement
         self.compute = None                    # v0.48.0 : calcul dans la page, branché par le mini-datacenter
         self.config = {"on": False, "host": "", "devices": []}
@@ -130,6 +130,14 @@ class Phone:
                 info = json.loads(self.run(["status", "--json"]))
             except ValueError as exc:
                 raise ValueError(str(exc) if "Tailscale" in str(exc) else "Réponse inattendue de Tailscale.") from exc
+            if info.get("BackendState") in ("NeedsLogin", "NoState", "Stopped"):
+                try:
+                    if info.get("AuthURL"):
+                        raise Permission(info["AuthURL"])
+                    self.run(["up"])                # sans option : rallume Tailscale ou demande la connexion, sans changer un réglage
+                    info = json.loads(self.run(["status", "--json"]))
+                except Permission as exc:
+                    return self._pause(Permission(exc.link, "Connecte-toi à Tailscale sur la page qui vient de s'ouvrir, avec le même compte que sur ton téléphone. Atlas continue ensuite tout seul."))
             host = str((info.get("Self") or {}).get("DNSName", "")).rstrip(".").lower()
             if info.get("BackendState") != "Running" or not host.endswith(".ts.net"):
                 raise ValueError("Ouvre Tailscale sur ce PC et connecte-toi, puis recommence.")
@@ -142,15 +150,34 @@ class Phone:
                 self.run(["serve", "--bg", f"--https={OUTSIDE}", f"http://127.0.0.1:{self.port}"])
             except ValueError as exc:
                 self._unlisten()
+                if isinstance(exc, Permission):
+                    return self._pause(exc)
                 self.config["on"] = False
                 self.save()
-                if not isinstance(exc, Permission):
-                    raise
-                self.error, self.link = str(exc), exc.link
-                return self.status()
+                raise
             self.config.update(on=True, host=host)
             self.error = self.link = ""
             self.save()
+        return self.status()
+
+    def _pause(self, exc):
+        """La personne a un geste à faire sur une page de Tailscale."""
+        self.config["on"] = False
+        self.save()
+        self.error, self.link, self.signed = str(exc), exc.link, "/f/" in exc.link        # /f/ : autoriser une fonction, /a/ : se connecter
+        return self.status()
+
+    def follow(self):
+        """L'écran demande si le geste est fait. Tant qu'il ne l'est pas, Atlas lit seulement l'état de Tailscale sur ce PC."""
+        with self.lock:
+            if self.link:
+                try:
+                    info = json.loads(self.run(["status", "--json"]))
+                except ValueError:
+                    return self.status()
+                signed = info.get("BackendState") == "Running"
+                if signed and (not self.signed or info.get("CertDomains") or "https" in ((info.get("Self") or {}).get("CapMap") or {})):
+                    return self.enable()
         return self.status()
 
     def disable(self):

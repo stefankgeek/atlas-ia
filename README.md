@@ -610,6 +610,7 @@ Un second système, **expérimental**, à côté du modèle de langage. Ses rés
 | [Mode expert](docs/MANUEL.md#mode-expert) | Montre tout le temps les outils et réglages avancés, sinon rangés à un clic. |
 | [Protection du PC](docs/MANUEL.md#protection-pc) | Arrête Atlas si la carte graphique chauffe trop ou si la mémoire vive manque. |
 | [Tout arrêter](docs/MANUEL.md#tout-arreter) | Coupe ce qu'Atlas est en train de faire et libère la mémoire. |
+| [Le noyau](docs/MANUEL.md#noyau) | Ton PC et tes appareils en un dessin : connecté ou non, télécommande ou calcul, charge, agent et skill en cours. |
 | [Jauges](docs/MANUEL.md#charge-pc) | CPU, GPU, RAM et VRAM en direct, en bas du menu. |
 | [Activité en direct](docs/MANUEL.md#activite) | Fait défiler ce qu'Atlas fait : modèles chargés en mémoire, questions, souvenirs, apprentissage, erreurs. |
 | [Fenêtre noire](docs/MANUEL.md#fenetre-noire) | La même liste dans une fenêtre à part, ouverte avec Atlas. Un réglage la désactive. |

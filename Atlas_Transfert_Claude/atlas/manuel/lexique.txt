@@ -57,6 +57,7 @@ Modèle | Le fichier qui contient ce que l'IA a appris. | catalogue
 MoE (mélange d'experts) | Modèle divisé en experts, dont une partie seulement travaille à chaque mot. | modele-atlas
 NAS | Boîtier avec des disques, relié au réseau de la maison, pour ranger des fichiers. | bibliotheque-externe
 Non censuré (abliterated) | Se dit d'un modèle dont on a retiré les refus. Il répond à presque tout, sans être plus fiable. | non-censure
+Noyau | Dessin de ton PC et de ses appareils, avec leur charge et l'agent qui travaille. | noyau
 NPU | Puce spécialisée dans les réseaux de neurones, présente dans des téléphones et des PC récents. Atlas la signale sans l'utiliser encore. | mini-datacenter
 Nœud | Machine qui participe au travail d'un groupe. | inscrire-machine
 OAuth | Connexion où tu acceptes sur la page du service, sans donner ton mot de passe à Atlas. | relier-google
