@@ -55,7 +55,8 @@ def pin_name(pin):
 
 
 class Bench:
-    def __init__(self, circuit, chosen):
+    def __init__(self, circuit, chosen, driven=None):
+        """``driven`` : {carte: {"sorties": {fil: tracé}, "rappels": [fils] ou None}} quand un vrai programme commande ces cartes."""
         self.circuit, self.chosen = circuit, {str(k): v for k, v in chosen.items()} if isinstance(chosen, dict) else {}
         self.parts, self.nets = circuit["composants"], circuit["liaisons"]
         self.kind = {p["ref"]: p["type"] for p in self.parts}
@@ -64,6 +65,7 @@ class Bench:
         self.names = {(p["ref"], x["num"]): x["name"] for p in self.parts for x in PIECES[p["type"]]["pins"]}
         self.sources = supplies(circuit)
         self.volts = potentials(self.parts, self.nets, self.owner, {**self.sources, **self._regulated()})
+        self.driven, self.outputs, self.defaults = driven or {}, {}, {}
         self.controls, self.notes, self.loads, self.pullups = {}, [], {}, set()
         self.power, self.level, self.pins = {}, {}, {}
         self._sensors()
@@ -89,6 +91,7 @@ class Bench:
             except (TypeError, ValueError):
                 value = default
             value = default if value != value else value
+        self.defaults[ident] = default
         self.controls[ident] = {"id": ident, "genre": genre, "texte": text, "valeur": value, **more}
 
     def value(self, ident):
@@ -158,6 +161,9 @@ class Bench:
                 if drives and any(self.pins[o].get(net, "lecture") != "lecture" for o in self.pins if o != ref):
                     drives = False                                      # une autre carte commande déjà ce fil
                 self.pins[ref][net] = "lecture"
+                if ref in self.driven:
+                    self._programme(ref, net, pin, close)
+                    continue
                 plug = not drives and pin["name"] not in INPUT_ONLY.get(k, ()) and all(PIECES[x]["edge"] or x == "resistance" for x in kinds) and kinds
                 if (drives or plug) and count < 16:
                     ident, count = ref + "." + net, count + 1
@@ -168,6 +174,31 @@ class Bench:
                 if self.pins[ref][net] == "lecture" and "bouton" in close and not self._pulled(net):
                     self.pullups.add((ref, net))
                     self.notes.append(f"Le bouton de {net} n'a pas de résistance de rappel : l'essai suppose que ton programme active celle de la carte (INPUT_PULLUP).")
+
+    def _programme(self, ref, net, pin, close):
+        """Broche d'une carte dont le programme est exécuté : elle suit ce que le programme a fait."""
+        done, wants = self.driven[ref], "bouton" in close and not self._pulled(net)
+        if done["sorties"].get(net):
+            ident = ref + "." + net
+            self.outputs[ident] = {"id": ident, "genre": "broche", "texte": f"{pin_name(pin)} ({net})", "valeur": "programme", "carte": self.board(ref), "trace": done["sorties"][net]}
+            self.pins[ref][net] = "programme"
+        elif net in done["rappels"] if done["rappels"] is not None else wants:
+            self.pullups.add((ref, net))
+        elif wants:
+            self.notes.append(f"Rien ne fixe {net} quand le bouton est relâché : écris INPUT_PULLUP dans le programme, ou ajoute une résistance de rappel.")
+
+    def smooth(self, net):
+        """Un condensateur ou une bobine lisse une sortie hachée : le calcul prend alors sa moyenne."""
+        return any(self.kind[r].startswith("condensateur") or self.kind[r] == "inductance" for r, _ in self.reach(net))
+
+    @property
+    def beat(self):
+        """Période à laquelle une sortie hachée est montrée : la vraie, 490 fois par seconde ou plus, serait trop longue à calculer."""
+        return self.duration / 125
+
+    @property
+    def chopped(self):
+        return any(hz and 0 < level < 1 for o in self.outputs.values() for _, level, hz in o["trace"])
 
     def _pulled(self, net):
         return any(self.kind[r] in ("resistance", "photoresistance", "potentiometre") for r, _ in self.nets[net]) or not any(
@@ -202,6 +233,8 @@ class Bench:
         """Durée utile : quelques fois la plus grande constante de temps RC, et assez longtemps pour voir ce qui change."""
         values = lambda *sims: [number(p["valeur"]) or 0 for p in self.parts if PIECES[p["type"]]["sim"] in sims]
         r, c = values("R", "POT"), values("C")
+        if self.driven:
+            return min(10.0, max(6.0, 5 * max(r, default=0) * max(c, default=0)))
         if any(p["type"] == "ne555" for p in self.parts) and r and c:
             return min(10.0, max(0.005, 6 * sum(sorted(r)[-2:]) * max(c)))
         moves = any(x["genre"] not in ("charge", "position") for x in self.controls.values())
@@ -214,6 +247,9 @@ class Bench:
 
     def windows(self, ident):
         """Moments [(début, fin)] où ce bouton est appuyé ou cette sortie à 1."""
+        if ident in self.outputs:
+            rows = [*self.outputs[ident]["trace"], (self.duration, 0, 0)]
+            return [(a[0], b[0]) for a, b in zip(rows, rows[1:]) if a[1] > 0.02]
         c, end = self.controls[ident], self.duration
         mode, (k, n) = c["valeur"], self._turn(c["genre"], ident)
         if mode in ("appuye", "haut", "c"):
@@ -222,6 +258,8 @@ class Bench:
             return []
         if mode == "bascule":
             return [(end / 2, end)]
+        if mode == "appui" and self.driven and any(x["valeur"] == "varie" for x in self.controls.values()):
+            return [((0.04 + 0.22 * (k + 0.1) / n) * end, (0.04 + 0.22 * (k + 0.9) / n) * end)]      # avant la nuit : on voit ce que fait chaque cause
         if mode == "appui":
             return [((k + 0.3) / n * end, (k + 0.75) / n * end)]
         period = 1.0 if end >= 3 else end / 4
@@ -234,6 +272,23 @@ class Bench:
     def wave(self, ident, high=1.0):
         """La même chose pour SPICE."""
         edge, points = min(1e-4, self.duration / 1e4), [(0, 0)]
+        if ident in self.outputs:
+            net, rows = ident.split(".", 1)[1], [*self.outputs[ident]["trace"], (self.duration, 0, 0)]
+            for (t, level, hz), (after, *_) in zip(rows, rows[1:]):
+                if hz and 0 < level < 1 and not self.smooth(net):
+                    k = math.floor(t / self.beat)
+                    while k * self.beat < after:
+                        points += [(max(t, k * self.beat), high), (min(after, (k + level) * self.beat), 0)]
+                        k += 1
+                else:
+                    points.append((t, high * level))
+            line, now, last = [(0, 0)], 0, 0
+            for t, v in points[1:]:                                       # des marches, avec un front court
+                if v != now:
+                    t = max(t, last + 1e-6)
+                    line += [(t, now), (t + edge, v)]
+                    now, last = v, t + edge
+            return "PWL(" + " ".join(f"{t:.7g} {v:g}" for t, v in line) + ")"
         spans = self.windows(ident)
         if spans and spans[0][0] <= 0:
             points = [(0, 0), (1e-5, high)] + ([(spans[0][1], high)] if len(spans) > 1 else [])

@@ -31,6 +31,7 @@ from .fabrication import Builder, limits, shopping
 from .modeles import MODELES
 from .bibliotheque import Library
 from .pieces import PIECES
+from .programme import FAMILIES, CodeSide
 
 FOLDER, FILE, MAX_PROJECTS = "pcb", "circuit.json", 200
 PICTURES = {"schema.svg": "image/svg+xml", "pistes-dessus.svg": "image/svg+xml", "pistes-dessous.svg": "image/svg+xml", "carte-3d.png": "image/png", "carte-dessus.png": "image/png",
@@ -52,7 +53,7 @@ def print_of(raw):
     return hashlib.sha256(json.dumps({k: raw.get(k) for k in ("nom", "composants", "liaisons", "courants")}, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
 
 
-class Workshop(ChatSide):
+class Workshop(ChatSide, CodeSide):
     def __init__(self, state):
         self.state, self.path, self.share = state, Path(state.path), state.share
         self.root = self.path / FOLDER
@@ -61,6 +62,7 @@ class Workshop(ChatSide):
         self.running, self.last_run, self.worker, self.run = False, 0.0, None, None
         self.job = {"active": False, "text": "", "progress": 0, "project": ""}
         self._kicad = (0.0, None)
+        self.tools = {f: tools(self.path) for f, tools in FAMILIES.items()}
         self.catalogue = catalogue.Catalogue(self.path)
         PIECES.library = self.library = Library(self.path, self.kicad)
 
@@ -222,10 +224,11 @@ class Workshop(ChatSide):
         out = {k: p.get(k) for k in ("id", "brut", "origine", "photo", "relu", "manque", "note", "simulation")}
         try:
             good = check(p["brut"])
+            bench = self._bench(p, good)
             out.update(problemes=[], remarques=good["remarques"], dangers=[{"id": d, "texte": DANGERS[d]} for d in good["dangers"]], achats=self._purchases(p, good),
-                       tensions=simulation.supplies(good), essai=Bench(good, p.get("essai") or {}).view())
+                       tensions=simulation.supplies(good), essai=bench.view(), programme=self._code_view(p, good, bench))
         except CircuitError as exc:
-            out.update(problemes=exc.problems, remarques=[], dangers=[], achats=[], tensions={}, essai=[])
+            out.update(problemes=exc.problems, remarques=[], dangers=[], achats=[], tensions={}, essai=[], programme=None)
         p["problemes"] = out["problemes"]
         out["pieces"] = [self._show(PIECES[k]) for k in dict.fromkeys(c["type"] for c in p["brut"]["composants"]) if k.startswith("kicad:") and k in PIECES]
         out["fiches"] = [{"titre": s["titre"], "texte": s["texte"], "danger": s["danger"], "sources": s["sources"]}
@@ -240,6 +243,14 @@ class Workshop(ChatSide):
             out["resultat"] = {**done, "perime": done["empreinte"] != print_of(p["brut"]), "images": [n for n in PICTURES if (here / n).is_file()],
                                "fichiers": [] if out["problemes"] else self._files(p, out["accord"] or not out["dangers"])}
         return out
+
+    @staticmethod
+    def _checked(p):
+        return check(p["brut"])
+
+    @staticmethod
+    def _bench(p, circuit):
+        return Bench(circuit, p.get("essai") or {})
 
     def _files(self, p, agreed):
         done, here = p["resultat"], self.folder(p["id"]) / "fabrication"

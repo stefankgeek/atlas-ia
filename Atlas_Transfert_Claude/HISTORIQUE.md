@@ -6,6 +6,17 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.52.0 : Atlas exécute ton vrai programme, sur Arduino, Pico et ESP32
+
+- **Le programme et le circuit ensemble** : pour un Arduino Uno, un Nano, un ATmega328P, un Raspberry Pi Pico ou un ESP32, « Programme de la carte » traduit ton programme avec les outils officiels d'Arduino ou d'Espressif, l'exécute sur une puce imitée et le relie au circuit simulé.
+  Un bouton appuyé change ce que lit le programme, et ses sorties allument vraiment les LED, `analogWrite` compris.
+- **Ce que fait ton programme, en français** : « D1 s'allume quand il fait sombre ou quand SW1 est appuyé », et la console série montre ce qu'il écrit.
+- **Ton IA écrit le programme** : dis ce qu'il doit faire, dans l'atelier ou dans la discussion. Atlas essaie de le traduire et renvoie les erreurs à l'IA, trois fois au plus.
+- **Des erreurs compréhensibles** : « Ligne 8 : il manque « ; » juste avant ». « Enregistrer en .ino » donne le fichier pour le logiciel Arduino.
+- **Outils facultatifs** : 60 Mo pour Arduino, 140 Mo pour le Pico et 514 Mo pour l'ESP32 (1,7 Go une fois rangés), à télécharger une seule fois depuis les sites d'Arduino et d'Espressif, avec contrôle de leur empreinte. Le programme n'est jamais exécuté par ton PC, seulement par la puce imitée.
+
+Pas encore possible : ESP32-S3, ESP32-C3, ESP8266, grand Raspberry Pi, MicroPython, Wi-Fi et Bluetooth, les échanges I2C, SPI et 1-Wire, les bibliothèques à ajouter. Code : `atlas/pcb/programme.py`, `atlas/static/puce.js`. Mode d'emploi : fiche « Essayer un vrai programme Arduino, Pico ou ESP32 » du manuel.
+
 ## Nouveau v0.51.0 : le PCB se fait dans la discussion, et la simulation montre le circuit en marche
 
 - **Dans la discussion** : « crée un PCB qui… » lance tout dans la réponse, sans ouvrir l'atelier. Le circuit, la simulation, le schéma, la carte et les fichiers y arrivent étape par étape.
@@ -23,7 +34,7 @@ nombre de langages, fonctions « à développer ») ne correspondent plus toujou
 - **Catalogue du commerce, facultatif** : 611 631 composants en stock chez JLCPCB le 26/12/2026, avec prix, stock et notices, téléchargés en un clic (520 Mo) puis cherchés sur ton PC.
   « Proposer les références » cherche une pièce en stock pour chaque ligne de ton circuit, compare le boîtier et estime le prix. Tes choix vont dans la liste Excel et dans un fichier pour le montage.
 
-Atlas ne lit pas encore ton programme : c'est toi qui dis ce que fait chaque sortie. Code : `atlas/pcb/discussion.py`, `essai.py`, `verdict.py`, `cartes.py`, `bibliotheque.py`, `catalogue.py`, `atlas/savoir/conception_*.md`. Mode d'emploi : fiche « Créer un PCB dans la discussion » du manuel.
+Dans cette version, Atlas ne lit pas ton programme : c'est toi qui dis ce que fait chaque sortie. Code : `atlas/pcb/discussion.py`, `essai.py`, `verdict.py`, `cartes.py`, `bibliotheque.py`, `catalogue.py`, `atlas/savoir/conception_*.md`. Mode d'emploi : fiche « Créer un PCB dans la discussion » du manuel.
 
 ## Nouveau v0.50.0 : Atlas apprend le dépannage électronique
 

@@ -50,7 +50,8 @@ from .lessons import Lessons
 
 STATIC = Path(__file__).parent / "static"
 DATA = Path(os.getenv("LOCALAPPDATA", Path.home() / ".local/share")) / "Atlas IA Local"
-SCREEN = ("/app.js","/code.js","/agent.js","/telecharger.js","/atelier.js","/savoir.js","/parc.js","/noyau.js","/style.css","/atelier.css","/parc.css","/noyau.css")   # fichiers de l'interface
+SCREEN = ("/app.js","/code.js","/agent.js","/telecharger.js","/atelier.js","/savoir.js","/puce.js","/parc.js","/noyau.js","/style.css","/atelier.css","/parc.css","/noyau.css")   # fichiers de l'interface
+PUCE = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'"   # puces imitées : du calcul, sans aucun accès au réseau ni aux données
 MAX_BODY = 36 * 1024 * 1024   # fichiers joints de 25 Mo encodés en base64
 
 
@@ -383,7 +384,7 @@ class Handler(BaseHTTPRequestHandler):
                 data = interface.paint(data.replace(b"__ATLAS_TOKEN__",self.state.token.encode("ascii")),interface.load(self.state.path))
                 if os.getenv("ATLAS_MOBILE")=="1":
                     data=data.replace(b'value="auto" selected>Automatique</option><option value="on">Forc',b'value="auto">Automatique</option><option value="on">Forc').replace(b'value="off">D',b'value="off" selected>D')
-            self.send_data(200,data,{".html":"text/html",".js":"application/javascript",".css":"text/css"}[Path(name).suffix]+"; charset=utf-8")
+            self.send_data(200,data,{".html":"text/html",".js":"application/javascript",".css":"text/css"}[Path(name).suffix]+"; charset=utf-8",PUCE if name=="puce.js" else None)
             return
         if path == "/favicon.svg":
             self.send_data(200,(STATIC/"favicon.svg").read_bytes(),"image/svg+xml")
@@ -411,7 +412,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         if path.startswith("/vendor/"):
             # Bibliothèques livrées avec Atlas (KaTeX pour les formules) : jamais de CDN.
-            types={".js":"application/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".woff2":"font/woff2"}
+            types={".js":"application/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".woff2":"font/woff2",".wasm":"application/wasm",".rom":"application/octet-stream"}
             root=(STATIC/"vendor").resolve();target=(STATIC/path.lstrip("/")).resolve()
             if root in target.parents and target.suffix in types and target.is_file():
                 self.send_data(200,target.read_bytes(),types[target.suffix])
@@ -817,6 +818,17 @@ class Handler(BaseHTTPRequestHandler):
             elif path == "/api/pcb/install":
                 if data.get("confirm") is not True:raise ValueError("Confirme l'installation de KiCad.")
                 self.json(self.state.pcb.install(str(data.get("then") or "")))
+            elif path == "/api/pcb/arduino_install":
+                if data.get("confirm") is not True: raise ValueError("Confirme d'abord.")
+                self.json(self.state.pcb.install_arduino(str(data.get("famille") or "avr")))
+            elif path == "/api/pcb/code":
+                self.json(self.state.pcb.save_code(str(data.get("id","")),str(data.get("ref","")),data.get("code")))
+            elif path == "/api/pcb/code_ia":
+                self.json(self.state.pcb.write_code(str(data.get("id","")),str(data.get("ref","")),data.get("texte")))
+            elif path == "/api/pcb/compile":
+                self.json(self.state.pcb.compile_code(str(data.get("id","")),str(data.get("ref",""))))
+            elif path == "/api/pcb/trial":
+                self.json(self.state.pcb.trial(str(data.get("id","")),data))
             elif path == "/api/pcb/buy":
                 self.json(self.state.pcb.buy(str(data.get("id","")),data.get("choix")))
             elif path == "/api/pcb/propose":

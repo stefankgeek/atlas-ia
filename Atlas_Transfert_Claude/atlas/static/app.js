@@ -1010,7 +1010,7 @@ const INFOS={
   pcbkicad:"KiCad est un logiciel libre et gratuit, utilisé par des professionnels. Atlas le télécharge depuis son adresse officielle, vérifie la signature de son éditeur, puis Windows te demande l'autorisation. Le traceur de pistes s'appelle Freerouting. Tu peux désinstaller KiCad depuis l'écran de désinstallation d'Atlas.",
   pcbnouveau:"Dis à quoi sert le circuit, comment il est alimenté et ce qui s'y branche. Reste simple : une petite IA réussit mieux un circuit de dix composants que de cinquante. Une image donne seulement un brouillon : une IA lit mal un schéma chargé, donc compare tout. Les circuits modèles sont les plus sûrs.",
   pcbcircuit:"R1.2 veut dire : la broche 2 de R1. Tous les points écrits sur la même ligne sont reliés ensemble. GND est la masse, le retour du courant. Atlas signale une broche inconnue, un court-circuit, une LED sans résistance, une alimentation oubliée, trop de volts pour une puce ou le courant d'une prise. « Enregistrer » refait ces vérifications.",
-  pcbsimulation:"Atlas branche le circuit pour de faux et calcule la suite, comme un oscilloscope. Il invente un essai utile : un bouton est appuyé un moment, la nuit tombe, une sortie de l'Arduino ou de l'ESP32 clignote, un moteur est branché. Tu peux changer chaque réglage. Atlas ne lit pas ton programme : c'est toi qui dis ce que fait chaque sortie. Les composants sont des modèles simplifiés : un bon résultat est encourageant, ce n'est pas une preuve.",
+  pcbsimulation:"Atlas branche le circuit pour de faux et calcule la suite, comme un oscilloscope. Il invente un essai utile : un bouton est appuyé un moment, la nuit tombe, une sortie de l'Arduino ou de l'ESP32 clignote, un moteur est branché. Tu peux changer chaque réglage. Pour un Arduino Uno, un Nano, un ATmega328P, un Raspberry Pi Pico ou un ESP32, « Programme de la carte » exécute ton vrai programme avec le circuit. Pour les autres cartes, c'est toi qui dis ce que fait chaque sortie. Les composants sont des modèles simplifiés : un bon résultat est encourageant, ce n'est pas une preuve.",
   pcbchat:"Atlas fait le circuit ici, étape par étape : la liste des composants et des fils, la simulation, puis la carte avec KiCad. Pour changer quelque chose, écris-le dans la discussion, par exemple « ajoute un interrupteur ». Le circuit est aussi rangé dans l'Atelier PCB, où tu peux tout corriger à la main. Relis-le et fais un essai sur plaque avant de payer une carte.",
   pcbcarte:"KiCad contrôle deux fois : le schéma, puis la carte. Tant qu'il trouve une erreur, Atlas ne donne pas de fichier Gerber. Le ZIP Gerber est ce que demande un fabricant de cartes. Vérifie son aperçu avant de payer. Atlas ne commande rien et n'envoie rien.",
   neurolab:"Un atelier séparé du reste d'Atlas pour modifier l'intérieur d'une IA. Ton IA de départ n'est jamais modifiée : chaque essai écrit un nouveau fichier. L'ancienne et la nouvelle répondent aux mêmes 48 questions, et Atlas corrige sans demander l'avis d'une IA. Tout reste sur ton PC.",
@@ -3882,9 +3882,9 @@ const pcb=(()=>{
   function leave(){if(dirty&&!confirm("Tes changements ne sont pas enregistrés. Quitter ce circuit ?"))return false;open=null;dirty=false;show("pcb-circuit",false);show("pcb-home",true);say("");return true}
   function ready(){
     const ok=data&&data.kicad.installe&&!open.problemes.length&&!busy;
-    $("pcb-simulate").disabled=!ok;$("pcb-build").disabled=!ok||(!!open.photo&&!open.relu);
+    $("pcb-simulate").disabled=!ok;$("pcb-simulate").textContent=open.programme?.cartes.length?"Simuler sans programme":"Simuler";$("pcb-simulate").className=open.programme?.cartes.length?"secondary":"primary";$("pcb-build").disabled=!ok||(!!open.photo&&!open.relu);
     const why=!data.kicad.installe?"Installe d'abord KiCad, depuis « ← Mes circuits ».":open.problemes.length?"Corrige d'abord le circuit.":"";
-    $("pcb-simulate").title=why||"Calcule les tensions et les courants, sans rien fabriquer";
+    $("pcb-simulate").title=why||(open.programme?.cartes.length?"Calcule le circuit avec des sorties que tu choisis toi-même":"Calcule les tensions et les courants, sans rien fabriquer");
     $("pcb-build").title=why||(open.photo&&!open.relu?"Compare d'abord le circuit avec ton image, puis coche la case.":"Place les composants, trace les pistes, contrôle tout, puis prépare les fichiers");
   }
   function fill(p){
@@ -3901,7 +3901,7 @@ const pcb=(()=>{
     show("pcb-draft",!!p.photo);
     if(p.photo){paint($("pcb-original"),p.id,"photo.jpg",1);$("pcb-checked").checked=!!p.relu}
     danger(p);parts(p);nets(p);sheets(p);
-    $("pcb-buttons").replaceChildren(...settings(p.essai,sheet));
+    $("pcb-buttons").replaceChildren(...settings(p.essai,sheet));$("pcb-programme").replaceChildren(...code(sheet));
     $("pcb-sim-result").replaceChildren(...simulation(p.simulation));$("pcb-result").replaceChildren(...result(sheet));
     buying(p);
     if(p.problemes.length){$("pcb-parts-box").open=true;$("pcb-nets-box").open=true}
@@ -4033,12 +4033,68 @@ const pcb=(()=>{
   // ----- simulation
   function settings(list,on){
     if(!list?.length)return [];
-    const values=()=>Object.fromEntries(fields.map(([id,i])=>[id,i.value])),fields=[];
-    const go=()=>on.run("simulate",{reglages:values()}).catch(on.say);
-    return list.map(c=>{
+    const ran=on.p?.simulation?.programme,values=()=>({...Object.fromEntries(list.map(c=>[c.id,c.valeur])),...Object.fromEntries(fields.map(([id,i])=>[id,i.value]))}),fields=[];
+    const go=()=>(ran?tryCode(on,values()):on.run("simulate",{reglages:values()})).catch(on.say);
+    return list.filter(c=>!ran||c.genre!=="broche"||!ran[c.id.split(".")[0]]&&ran[c.id.split(".")[0]]!=="").map(c=>{                 // le programme commande lui-même ses sorties
       const l=el("label","pcb-setting"),i=el(c.choix?"select":"input");l.append(el("span","",c.texte+(c.unite?" ("+c.unite+")":"")),i);
       if(c.choix)i.append(...c.choix.map(o=>{const x=el("option","",o.t);x.value=o.v;return x}));else{i.type="number";i.min=c.min;i.max=c.max;i.step="any"}
       i.value=c.valeur;i.title="Change l'essai et refait le calcul";i.dataset.essai=c.id;i.onchange=go;fields.push([c.id,i]);return l});
+  }
+  // ----- v0.52.0 : programme de la carte. La puce est imitée dans la page, le circuit est calculé par Atlas, et ils se répondent.
+  const drafts=new Map(),told=new Map();let chip=null,turn=0,trying=false;
+  function puce(body){
+    chip??=new Worker("/puce.js");const id=++turn;
+    return new Promise((ok,no)=>{
+      const late=setTimeout(()=>{chip.terminate();chip=null;no(Error("Ce programme demande trop de calcul : l'essai est arrêté."))},240000),hear=e=>{if(e.data.id!==id)return;clearTimeout(late);chip.removeEventListener("message",hear);e.data.erreur?no(Error("La puce imitée s'est arrêtée. ("+e.data.erreur+")")):ok(e.data)};
+      chip.addEventListener("message",hear);chip.onerror=()=>{clearTimeout(late);chip=null;no(Error("La puce imitée n'a pas pu démarrer."))};chip.postMessage({...body,id});
+    });
+  }
+  // L'ESP32 imité pèse 2 Mo : chargé à la première demande, et remis à la puce, qui n'a aucun accès au réseau.
+  let parts32=null;
+  const engine32=()=>parts32??=Promise.all(["esp32emu.wasm","esp32.rom"].map(async f=>{const r=await fetch("/vendor/esp32emu/"+f);if(!r.ok)throw Error("L'ESP32 imité manque dans Atlas : réinstalle la dernière version.");return r.arrayBuffer()})).then(([moteur,demarrage32])=>({moteur,demarrage32})).catch(e=>{parts32=null;throw e});
+  const same=(a,b)=>Object.keys(a).length===Object.keys(b).length&&Object.entries(a).every(([ref,x])=>{
+    const y=b[ref];return y&&x.rappels.join()===y.rappels.join()&&Object.keys(x.sorties).join()===Object.keys(y.sorties).join()&&Object.entries(x.sorties).every(([n,rows])=>rows.length===y.sorties[n].length&&rows.every((r,i)=>Math.abs(r[0]-y.sorties[n][i][0])<.02&&Math.abs(r[1]-y.sorties[n][i][1])<.05))});
+  async function tryCode(on,reglages){
+    if(trying)return;trying=true;const id=on.p.id,refs=on.p.programme.cartes.map(c=>c.ref),tell=t=>{told.set(id,t);document.querySelectorAll('.pcb-code-state[data-id="'+id+'"]').forEach(x=>{x.textContent=t})};
+    try{
+      const hex={};
+      for(const c of on.p.programme.cartes){
+        const draft=drafts.get(id+c.ref);if(draft!=null&&draft!==c.code)await api("/api/pcb/code",{id,ref:c.ref,code:draft});
+        tell("Traduction du programme de "+c.nom+"…");const r=await api("/api/pcb/compile",{id,ref:c.ref});
+        if(r.erreurs)throw Error("Programme à corriger. "+r.erreurs.join(" "));hex[c.ref]=r.flash32?{...r,...await engine32()}:r;
+      }
+      tell("Calcul du circuit…");
+      let puces=Object.fromEntries(refs.map(r=>[r,null])),stable=false,serie={},world=await api("/api/pcb/trial",{id,reglages,puces});
+      for(let n=1;n<=4&&!stable;n++){
+        tell("Le programme tourne avec le circuit ("+n+")…"+(refs.some(r=>hex[r].flash32)?" Un ESP32 demande quelques secondes, ou deux minutes si son programme tourne sans pause.":refs.some(r=>hex[r].bin)?" Un Pico demande jusqu'à une minute.":""));const next={};
+        for(const r of refs){const x=await puce({...hex[r],duree:world.duree,entrees:world.entrees[r],volts:world.volts[r]});next[r]={sorties:x.sorties,rappels:x.rappels};serie[r]=x.serie}
+        stable=n>1&&same(puces,next);puces=next;if(!stable)world=await api("/api/pcb/trial",{id,reglages,puces});
+      }
+      await api("/api/pcb/trial",{id,reglages,puces,fini:true,stable,serie});for(const r of refs)drafts.delete(id+r);tell("");await on.refresh();
+    }catch(e){tell(e.message)}finally{trying=false}
+  }
+  function code(on){
+    const p=on.p,g=p.programme;if(!g)return [];
+    const box=el("details","pcb-code"),out=[];box.open=drafts.has(p.id+"ouvert");box.ontoggle=()=>box.open?drafts.set(p.id+"ouvert",1):drafts.delete(p.id+"ouvert");
+    if(!g.cartes.length)return g.autres.length?[el("p","hint","Atlas n'exécute pas encore le programme de "+g.autres.join(", ")+" : choisis toi-même ce que fait chaque sortie. L'Arduino Uno, le Nano, l'ATmega328P, le Raspberry Pi Pico et l'ESP32 (WROOM-32) sont prêts.")]:[];
+    const go=(label,title,fn,cls="secondary")=>{const b=button(label,()=>Promise.resolve(fn()).catch(on.say),cls);b.type="button";b.title=title;b.dataset.go="1";b.disabled=job.active;return b};
+    const heading=el("summary","","Programme de la carte");box.append(heading);
+    for(const c of g.cartes){
+      const l=el("label","field"),t=el("textarea","pcb-source"),key=p.id+c.ref;l.append(el("span","","Programme de "+c.nom+(c.depart?" (écrit par Atlas pour ce circuit, à changer)":"")),t);
+      t.value=drafts.get(key)??c.code;t.rows=14;t.spellcheck=false;t.maxLength=60000;t.title="Le programme Arduino. Atlas le garde avec ce circuit";t.oninput=()=>drafts.set(key,t.value);
+      t.onkeydown=e=>{if(e.key==="Tab"&&!e.shiftKey&&t.selectionStart!==t.selectionEnd){e.preventDefault();t.setRangeText("  ",t.selectionStart,t.selectionStart,"end")}};
+      const wires=el("p","hint",c.broches.length?"Broches : "+c.broches.map(b=>b.broche+" ("+b.fil+")").join(", ")+".":"Aucune broche de cette carte n'est reliée.");
+      const f=el("form","pcb-line"),q=el("label","field"),i=el("input"),b=el("button","secondary","Demander à l'IA");q.append("Ce que le programme doit faire",i);i.maxLength=2000;i.placeholder="Exemple : la LED s'allume quand il fait sombre";i.title="Ton IA locale écrit le programme, et Atlas vérifie qu'il se traduit";
+      b.title="Remplace le programme ci-dessus";b.dataset.go="1";b.disabled=job.active;f.append(q,b);
+      f.onsubmit=async e=>{e.preventDefault();try{if(drafts.has(key))await api("/api/pcb/code",{id:p.id,ref:c.ref,code:t.value});drafts.delete(key);drafts.set(p.id+"ouvert",1);await on.run("code_ia",{ref:c.ref,texte:i.value})}catch(x){on.say(x)}};
+      box.append(wires,l,f);
+    }
+    const bar=el("div","button-row"),state=el("p","hint pcb-code-state",told.get(p.id)||"");state.dataset.id=p.id;state.setAttribute("role","status");
+    if(!g.pret)bar.append(...g.outils.map(o=>go("Installer "+o.nom,"Télécharge les outils officiels d'Arduino pour cette carte, une seule fois",async()=>{if(!confirm("Télécharger "+o.nom+" ("+o.mo+" Mo) ? Ils prennent "+o.disque+" Mo sur le disque."))return;drafts.set(p.id+"ouvert",1);await on.run("arduino_install",{confirm:true,famille:o.famille})},"primary")));
+    else bar.append(go("Essayer le programme","Traduit le programme, l'exécute et simule le circuit avec lui",()=>tryCode(on),"primary"));
+    for(const c of g.cartes)bar.append(go("Enregistrer en .ino"+(g.cartes.length>1?" ("+c.ref+")":""),"Pour l'ouvrir dans le logiciel Arduino et l'envoyer à ta vraie carte",()=>downloadBlob("programme-"+c.ref.toLowerCase()+".ino",new Blob([drafts.get(p.id+c.ref)??c.code]))),
+      ...(c.depart&&!drafts.has(p.id+c.ref)?[]:[go("Programme de départ","Remet le programme simple écrit par Atlas",async()=>{if(!confirm("Remplacer ton programme par celui de départ ?"))return;await api("/api/pcb/code",{id:p.id,ref:c.ref,code:""});drafts.delete(p.id+c.ref);await on.refresh()})]));
+    box.append(bar,state);out.push(box);return out;
   }
   const GLOW={rouge:"#ff3b30",red:"#ff3b30",verte:"#1fc45a",vert:"#1fc45a",green:"#1fc45a",bleue:"#3b8bff",bleu:"#3b8bff",blue:"#3b8bff",jaune:"#ffc400",yellow:"#ffc400",orange:"#ff8a00",blanche:"#cfe6ff",blanc:"#cfe6ff",white:"#cfe6ff"};
   const calm=matchMedia("(prefers-reduced-motion: reduce)");
@@ -4102,6 +4158,8 @@ const pcb=(()=>{
     const facts=[...Object.entries(s.alimentations).map(([n,a])=>n+" ("+volts(a.volts)+") : "+amps(a.moyen)+" en moyenne, "+amps(a.max)+" au plus."),
       ...s.composants.map(c=>c.ref+" : "+c.texte+"."),...s.notes];
     const d=el("details");d.append(el("summary","","Tensions et courants"),table(["Fil","À la fin","Minimum","Maximum"],s.tensions.map(t=>[t.nom,volts(t.fin),volts(t.min),volts(t.max)])),notes(facts));box.append(d);
+    for(const [ref,text] of Object.entries(s.programme||{})){const c=el("details");c.open=!!text;c.append(el("summary","","Console série de "+ref),text?el("pre","pcb-serial",text.split(/\r?\n/).slice(0,200).join("\n")):el("p","hint","Le programme n'a rien écrit avec Serial."));box.append(c)}
+    if(s.programme)box.append(el("p","hint","Le vrai programme a été exécuté pendant "+seconds(s.duree)+"."));
     if(s.ignores.length)box.append(el("p","hint","Pas simulé : "+s.ignores.join(", ")+"."));
     return [...box.childNodes];
   }
@@ -4235,6 +4293,7 @@ const pcb=(()=>{
       const p=seen.get(id);if(!p){box.replaceChildren(el("p","hint","Lecture du circuit…"));return}
       if(p.perdu){box.replaceChildren(el("p","hint","Ce circuit n'est plus dans l'Atelier PCB."));return}
       if(!latest()){box.replaceChildren(el("p","hint","La suite de ce circuit est plus bas dans la conversation."));return}
+      const on2={p,run,say:tell,refresh:async()=>{await reload(id)}};
       const wait=p.suite.attend,on=mine(),made=p.resultat&&!p.resultat.perime,atelier=()=>go("Ouvrir dans l'Atelier PCB","Pour corriger chaque composant et chaque fil à la main",async()=>{await launch();if(open&&open.id!==id&&!leave())return;await enter(id)});
       const head=el("div","vision-head"),steps=el("ol","pcb-steps"),done=[!p.suite.vide&&!p.problemes.length,!!p.simulation,!!made];
       const mark=on?["En cours",""]:p.suite.vide?["Pas fini"," off"]:wait==="comparer"?["À comparer"," warn"]:STATE[p.etat];
@@ -4246,8 +4305,8 @@ const pcb=(()=>{
       if(!on&&wait==="comparer"){const img=el("img","pcb-picture");img.alt="Ton image de départ";paint(img,id,"photo.jpg",1);list.push(img)}
       if(p.simulation){
         const part=el("section"),d=el("details");part.append(el("h4","","Simulation"),...simulation(p.simulation));
-        if(p.essai.length){const g=el("div","pcb-settings");g.append(...settings(p.essai,{run,say:tell}));g.querySelectorAll("select,input").forEach(i=>{i.dataset.go="1";i.disabled=job.active});d.append(el("summary","","Changer l'essai : boutons, lumière, sorties"),g);part.append(d)}
-        list.push(part);
+        if(p.essai.length){const g=el("div","pcb-settings");g.append(...settings(p.essai,on2));g.querySelectorAll("select,input").forEach(i=>{i.dataset.go="1";i.disabled=job.active});d.append(el("summary","","Changer l'essai : boutons, lumière, sorties"),g);part.append(d)}
+        part.append(...code(on2));list.push(part);
       }
       if(p.resultat){const part=el("section");part.append(el("h4","","Schéma, carte et fichiers"),...result({p,say:tell}));list.push(part)}
       if(!p.suite.vide&&p.brut.composants.length){

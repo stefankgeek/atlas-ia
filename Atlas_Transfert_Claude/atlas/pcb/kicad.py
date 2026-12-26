@@ -195,11 +195,11 @@ def room():
     return shutil.disk_usage(os.getenv("ProgramFiles") or "C:\\" if WINDOWS else "/").free / 1e9
 
 
-def extract(archive, folder):
-    """Ouvre l'archive de Java, déjà vérifiée par son empreinte, en refusant tout chemin qui sortirait du dossier."""
+def extract(archive, folder, without=""):
+    """Ouvre une archive déjà vérifiée par son empreinte, en refusant tout chemin qui sortirait du dossier. ``without`` : partie inutile à laisser de côté."""
     if str(archive).endswith(".zip"):
         with zipfile.ZipFile(archive) as z:
-            z.extractall(folder)                  # zipfile retire les « .. » et les chemins absolus
+            z.extractall(folder, [n for n in z.namelist() if not without or without not in n])      # zipfile retire les « .. » et les chemins absolus
     else:
         with tarfile.open(archive) as t:
             t.extractall(folder, filter="data")

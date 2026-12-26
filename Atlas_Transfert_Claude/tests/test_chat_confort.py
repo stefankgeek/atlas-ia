@@ -145,6 +145,8 @@ class HTTP(unittest.TestCase):
         self.assertEqual(st, 200); self.assertIn("javascript", kind)
         st, _, kind = self.call("/vendor/katex/fonts/KaTeX_Main-Regular.woff2", token=False)
         self.assertEqual((st, kind), (200, "font/woff2"))
+        for name in ("esp32emu.min.js", "esp32emu.wasm", "esp32.rom"):                       # v0.52.0 : l'ESP32 imité
+            self.assertEqual(self.call("/vendor/esp32emu/" + name, token=False)[0], 200, name)
         self.assertEqual(self.call("/vendor/katex/LICENSE.txt", token=False)[0], 404)   # extension non servie
         self.assertEqual(self.call("/vendor/../server.py", token=False)[0], 404)
         self.assertEqual(self.call("/vendor/%2e%2e/%2e%2e/server.py", token=False)[0], 404)

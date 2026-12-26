@@ -861,6 +861,9 @@ details.expert>summary:hover{color:var(--ink)}
 #pcb-bom .pcb-acts{display:flex;gap:6px;align-self:flex-start;flex:none}
 #pcb-bom>div,#pcb-bom>div>div:first-child,#pcb-choices>div>div,#pcb-shop-found>div>div{min-width:0}
 #pcb-bom small,#pcb-choices small,#pcb-shop-found small,#pcb-bom strong,#pcb-choices strong,#pcb-shop-found strong{overflow-wrap:anywhere}
+.pcb-code{margin:10px 0}
+.pcb-source{width:100%;font:13px/1.5 Consolas,"Cascadia Mono",monospace;white-space:pre;overflow:auto;tab-size:2;resize:vertical}
+.pcb-serial{max-height:220px;overflow:auto;padding:10px;border-radius:8px;background:var(--bg);font:12px/1.5 Consolas,"Cascadia Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 .pcb-differs{color:var(--red-text)}
 .pcb-notes.told{color:var(--ink);font-size:14px}
 /* v0.51.0 : simulation vivante, et circuit dans la discussion */

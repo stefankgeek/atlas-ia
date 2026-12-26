@@ -756,3 +756,15 @@ v0.51.0-exp (PCB dans la discussion, simulation vivante), 26/12/2026 :
 - NON vérifié : la recherche de composants sous Windows ; le brochage de chaque composant de KiCad, qui vient de KiCad.
 - NON vérifié : une vraie petite IA ne réussit pas toujours un circuit nouveau ; ici ses réponses étaient simulées. Aucune carte n'a été montée pour comparer la simulation à la réalité.
 - NON simulé : le programme des cartes, le Wi-Fi, les échanges I2C, SPI et 1-Wire, les pointes de courant réelles.
+
+v0.52.0-exp (vrai programme Arduino, Pico ou ESP32 dans la simulation), 26/12/2026 :
+- Outils officiels d'Arduino (avr-gcc 7.3.0, socle 1.8.8) téléchargés et installés par Atlas sous Linux en 8 s, empreintes SHA-256 contrôlées. Programmes traduits en moins d'une seconde.
+- Avec le vrai ngspice de KiCad 10.0 : un Nano avec photorésistance, bouton et LED, essayé en 5 s dans Chromium (ordinateur et Pixel 7, rien ne dépasse). La console série montre des mesures de 10 à 982, et la LED suit la lumière et le bouton comme le programme le demande, analogWrite compris.
+- Raspberry Pi Pico : outils officiels installés par Atlas sous Linux en 20 s, même circuit et même programme que le Nano essayés en 31 s dans Chromium, avec les mêmes phrases et les mêmes mesures.
+- ESP32 (WROOM-32) : outils officiels d'Espressif sous Linux, programme traduit en 18 s la première fois, puis 2 s. Avec le vrai ngspice : photorésistance, bouton et LED essayés en 7 à 10 s (ordinateur et Pixel 7, rien ne dépasse), en 71 s si le programme tourne sans « delay ». Mesures de 41 à 3935, « D21 s'allume quand il fait sombre ou quand SW21 est appuyé ».
+- ESP32 : analogWrite, ledcWrite, tone, dacWrite, EEPROM et la console série essayés. delay() est juste ; millis() retarde de 2,4 %. La puce imitée tourne sans aucun accès au réseau (politique de sécurité de la page).
+- L'imitation de l'ESP32 vient du paquet esp32-emu 1.2.0 (MIT). Son moteur est livré déjà compilé : son code n'a pas pu être relu ligne à ligne.
+- Dans la discussion : demande, circuit, programme écrit par une fausse IA dont la première réponse contient une faute, corrigée après l'erreur du compilateur, puis essai du programme.
+- Neuf programmes fautifs : la ligne et la cause sont données en français.
+- NON vérifié : les outils d'Arduino, du Pico et de l'ESP32 sous Windows ; une vraie petite IA qui écrit un programme ; la comparaison avec une vraie carte.
+- NON simulé : ESP32-S3, ESP32-C3, ESP8266, grand Raspberry Pi, MicroPython, Wi-Fi et Bluetooth ; I2C, SPI et 1-Wire ; les bibliothèques qui ne sont pas livrées avec Arduino.
