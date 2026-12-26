@@ -6,6 +6,15 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.47.0 : un dossier entier dans la mémoire
+
+- **« Choisir un dossier »**, dans « Enrichir la mémoire » : Atlas lit tous les fichiers du dossier et de ses sous-dossiers, avec une barre d'avancement et un bouton « Arrêter ».
+- **Chaque connaissance porte le chemin du fichier**, par exemple « Notices/Cuisine/four.pdf » : deux fichiers du même nom ne se confondent pas.
+- **Choisir de nouveau le même dossier** ajoute seulement ce qui est nouveau ou modifié. Rien n'est remplacé ni supprimé.
+- **Les fichiers non lus** sont listés à la fin, avec la raison : vidéo, mot de passe, plus de 8 Mio…
+
+Mode d'emploi : fiche « Importer des documents » du manuel.
+
 ## Nouveau v0.46.0 : les options du message se cachent
 
 - **Un seul bouton « Options »** sous la zone de texte montre le modèle, Internet, la réflexion, la mémoire, le niveau, le mode, le style, l'agent et le reste. Il remplace « Plus d'options ».

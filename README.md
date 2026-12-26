@@ -451,7 +451,7 @@ elles ne modifient pas le modèle.
 | [Ajouter un souvenir](docs/MANUEL.md#ajouter-souvenir) | Écris-le ici, ou commence un message par « Retiens que ». |
 | [Style personnalisé](docs/MANUEL.md#style-personnalise) | Ta propre consigne, utilisée par le style « Personnalisé ». |
 | [Ajouter une connaissance](docs/MANUEL.md#ajouter-note) | Une note avec un titre, retrouvée quand elle est utile. |
-| [Importer des documents](docs/MANUEL.md#importer-documents) | Garde tes documents en mémoire pour toutes les conversations. |
+| [Importer des documents](docs/MANUEL.md#importer-documents) | Garde tes documents, ou un dossier entier avec ses sous-dossiers, en mémoire pour toutes les conversations. |
 | [Retrouver une note](docs/MANUEL.md#filtrer-notes) | Filtre, modifie ou supprime ce qui est enregistré. |
 
 #### Mode Professeur et Examen
