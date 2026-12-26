@@ -37,7 +37,7 @@ from .skill_select import Selector, context_block
 from .skill_evolution import Evolver
 from .evolutive.controller import Evolutive
 from .setup_auto import Setup
-from .files import Files, card
+from .files import CannotCreate, Files, build, card
 from .projects import Projects
 from .online import Online, is_online, local_only
 from .installed import Installed
@@ -71,6 +71,7 @@ class State:
         self.chat_lock = threading.Lock()
         from .artifacts import Artifacts
         self.artifacts = Artifacts()
+        self.stills = Artifacts()          # pages montrées en miniature : immobiles, sans script (v0.38.0)
         from .personal import PersonalMemory
         self.personal = PersonalMemory(self.memory)
         from .direction import Direction
@@ -299,6 +300,17 @@ class Handler(BaseHTTPRequestHandler):
         except (BrokenPipeError, ConnectionResetError):
             pass
 
+    def file_preview(self, data):
+        """Miniature d'un fichier de la discussion : {"image"} (adresse « data: »), {"page"} (page HTML immobile) ou {} (v0.38.0)."""
+        from .miniatures import data_url, thumbnail, web_page
+        files,fid=self.state.files,str(data.get("id") or "")
+        try:name,raw=files.original(fid) if fid else build(str(data.get("name","")),str(data.get("content","")))
+        except CannotCreate:return {}
+        page=web_page(name,raw)
+        if page:return {"page":"/artifact/fixe/"+self.state.stills.add("html",page,name,self.server.server_port)}
+        image=files.thumb(fid) if fid else thumbnail(name,raw)
+        return {"image":data_url(image)} if image else {}
+
     def project_folder(self, data):
         pid=data.get("project")
         return self.state.projects.folder(self.state.projects.get(int(pid))) if pid else None
@@ -356,10 +368,11 @@ class Handler(BaseHTTPRequestHandler):
             self.send_data(200,(STATIC/"favicon.svg").read_bytes(),"image/svg+xml")
             return
         if path.startswith("/artifact/"):
-            from .artifacts import csp
-            doc=self.state.artifacts.get(path[len("/artifact/"):])
+            from .artifacts import STILL, csp
+            still=path.startswith("/artifact/fixe/")
+            doc=self.state.stills.get(path[len("/artifact/fixe/"):]) if still else self.state.artifacts.get(path[len("/artifact/"):])
             if doc is None:self.send_data(404,"Aperçu expiré : clique de nouveau sur Aperçu.".encode("utf-8"),"text/plain; charset=utf-8")
-            else:self.send_data(200,doc,"text/html; charset=utf-8",csp(self.server.server_port))
+            else:self.send_data(200,doc,"text/html; charset=utf-8",STILL if still else csp(self.server.server_port))
             return
         if path.startswith("/manuel/"):
             # Captures du manuel intégré (v0.21.0).
@@ -431,11 +444,6 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(self.state.cluster.list())
             elif path == "/api/cluster/health":
                 self.json(self.state.cluster.health())
-            elif path == "/api/files/thumb":
-                # Miniature d'un fichier joint (v0.24.0) ; l'identifiant aléatoire vient de la conversation.
-                image=self.state.files.thumb((query.get("id") or [""])[0])
-                if image:self.send_data(200,image,"image/webp")
-                else:self.json({"error":"Pas de miniature pour ce fichier."},404)
             elif path == "/api/files":
                 pid=query.get("project",[""])[0]
                 folder=self.state.projects.folder(self.state.projects.get(int(pid))) if pid else None
@@ -974,6 +982,8 @@ class Handler(BaseHTTPRequestHandler):
                 except SandboxError as exc:self.json({"error":str(exc)},400)
             elif path == "/api/files/upload":
                 self.json(self.state.files.upload(str(data.get("name","")),str(data.get("data","")),str(data.get("password") or "") or None))
+            elif path == "/api/files/preview":
+                self.json(self.file_preview(data))
             elif path == "/api/files/create":
                 folder=self.project_folder(data)
                 self.json(self.state.files.create(str(data.get("name","")),str(data.get("content","")),save=data.get("save") is True,folder=folder))

@@ -152,9 +152,9 @@ Tu écris en bas de l'écran. Entrée envoie, Maj+Entrée va à la ligne, Échap
 | [Connecteurs](docs/MANUEL.md#connecteurs-chat) | Laisse l'IA utiliser les outils que tu as branchés. |
 | [Experts réseau](docs/MANUEL.md#experts-reseau) | Demande l'avis des autres PC que tu as inscrits. |
 | [Travail à plusieurs](docs/MANUEL.md#travail-a-plusieurs) | Une IA prépare, une autre répond, une troisième relit. Un petit programme est essayé dans Docker, puis corrigé. |
-| [Joindre un fichier](docs/MANUEL.md#joindre-fichier) | Glisse un PDF, un Word, un Excel, un PowerPoint, une archive, du code ou une image sur le chat, ou colle une capture : une miniature s'affiche. 25 Mo maximum chacun. Les totaux des tableaux sont calculés par Atlas. |
+| [Joindre un fichier](docs/MANUEL.md#joindre-fichier) | Glisse un PDF, un Word, un Excel, un PowerPoint, une archive, du code ou une image sur le chat, ou colle une capture : une miniature montre le contenu de chacun, et reste dans la conversation. 25 Mo maximum chacun. Les totaux des tableaux sont calculés par Atlas. |
 | [Formats lus et créés](docs/MANUEL.md#formats-fichiers) | PDF, Office, LibreOffice, RTF, EPUB, ZIP, 7z, TAR. Les RAR sont lus ; en créer demande WinRAR. Les anciens `.doc` et `.ppt` demandent LibreOffice. |
-| [Créer un document](docs/MANUEL.md#creer-document) | « Fais-moi un PDF… » : Atlas fabrique le vrai fichier. « Exporter en PDF » marche sous chaque réponse, « Tout télécharger en ZIP » dès qu'il y a plusieurs fichiers. |
+| [Créer un document](docs/MANUEL.md#creer-document) | « Fais-moi un PDF… » : Atlas fabrique le vrai fichier et t'en montre une miniature. « Exporter en PDF » marche sous chaque réponse, « Tout télécharger en ZIP » dès qu'il y a plusieurs fichiers. |
 | [Fichier protégé](docs/MANUEL.md#fichier-protege) | Atlas demande le mot de passe d'un PDF ou d'une archive, s'en sert une fois et l'oublie. |
 | [Images](docs/MANUEL.md#images-vision) | Un modèle « Vision » regarde photos et captures d'écran, sur ton PC. « Tout installer » l'ajoute ; s'il manque, Atlas le propose en un clic. |
 | [Retenir une image](docs/MANUEL.md#retenir-image) | Garde le texte que tu as vérifié. Sans ce clic, Atlas ne retient rien de sa réponse sur l'image. |
