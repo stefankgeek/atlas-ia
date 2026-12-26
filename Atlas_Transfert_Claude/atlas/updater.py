@@ -361,7 +361,7 @@ COUNT_RE = re.compile(r"^FAILED \((.*)\)\s*$", re.M)
 RAN_RE = re.compile(r"^Ran (\d+) tests?", re.M)
 # Nom compréhensible de ce que vérifie chaque fichier de tests, pour les avertissements.
 AREAS = {
-    "agent": "Travaux confiés à Atlas", "taches": "Tâches programmées", "reflexes": "Réflexes", "navigateur": "Navigateur d'Atlas", "pc": "Contrôle des logiciels", "plus": "Agent, accès et téléphone",
+    "agent": "Travaux confiés à Atlas", "createur": "Création de skills et d'agents", "taches": "Tâches programmées", "reflexes": "Réflexes", "navigateur": "Navigateur d'Atlas", "pc": "Contrôle des logiciels", "plus": "Agent, accès et téléphone",
          "activity": "Activité en direct", "analyse": "Analyse de données", "artifacts": "Aperçus", "chat_confort": "Chat", "connectors": "Connecteurs",
     "core": "Fonctions de base", "direction": "Direction d'Atlas", "engine_orphan": "Moteur local",
     "evolutive": "Intelligence évolutive", "exam": "Examen", "explorer": "Explorateur web", "site_web": "Apprendre un site", "files": "Fichiers", "documents": "Documents et archives", "miniatures": "Miniatures des fichiers",

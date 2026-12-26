@@ -48,12 +48,24 @@ pollNews();setInterval(pollNews,4000);
 document.querySelectorAll("[data-pick]").forEach(b=>b.addEventListener("click",async()=>{
   b.disabled=true;try{const r=await plus("outils/dossier",{});if(r.path)$(b.dataset.pick).value=r.path}catch(e){dialogError(e)}finally{b.disabled=false}
 }));
-/** Droits proposés : ce qui n'est pas prêt est grisé, avec la raison. */
-async function rightsList(groups){
+/** Agents actifs, à choisir pour un travail ou une tâche. */
+const helpers={rows:[]};
+async function loadHelpers(target,keep){
+  const s=$(target);keep=keep??s.value;
+  helpers.rows=(await api("/api/skills?kind=agent&filter=enabled&limit=200")).items;
+  const mine=el("optgroup"),others=el("optgroup");mine.label="Mes agents";others.label="Agents fournis";
+  for(const a of helpers.rows){const o=new Option(a.name,a.id);o.title=a.description;(a.origin==="user"?mine:others).append(o)}
+  const gone=keep&&!helpers.rows.some(a=>a.id===keep);
+  s.replaceChildren(new Option("Atlas, avec tes skills utiles",""),...[mine,others].filter(g=>g.children.length));
+  if(gone)s.append(new Option("Agent éteint ou supprimé",keep));s.value=keep;
+}
+/** Droits proposés : ce qui n'est pas prêt, ou refusé à l'agent choisi, est grisé avec la raison. */
+async function rightsList(groups,helper=""){
+  const limit=helpers.rows.find(a=>a.id===helper)?.droits;
   const o=await plus("outils"),google=o.google.connected;
   const off={google:google?"":"Relie Google dans « Accès d'Atlas ».",google_ecrire:google&&o.google.services.some(s=>s.write)?"":"À permettre dans « Accès d'Atlas ».",
     navigateur:o.browser.ready&&o.browser.sites.length?"":"À installer dans « Accès d'Atlas », avec au moins un site.",pc:o.pc.ready&&o.pc.on&&o.pc.apps.length?"":"À activer dans « Accès d'Atlas »."};
-  return Object.entries(groups).map(([id,label])=>({id,label,off:off[id]||""}));
+  return Object.entries(groups).map(([id,label])=>({id,label,off:limit&&!limit.includes(id)?"Cet agent n'a pas ce droit.":off[id]||""}));
 }
 
 // --- Confier un travail
@@ -99,6 +111,7 @@ const agentPanel=(()=>{
   function detail(d){
     const box=el("div","agent-detail"),live=["prevoit","en_cours","accord"].includes(d.state);
     if(d.pending)box.append(pendingCard(d));
+    if(d.skills?.length)box.append(el("p","hint","Méthodes suivies : "+d.skills.join(", ")+"."));
     if(d.error)box.append(el("p","hint warning-text",d.error));
     if(d.summary){const t=el("div","message-text md");renderText(t,d.summary);box.append(t,el("p","hint",d.verified?"Contrôlé : le journal montre que chaque partie du but est faite.":"Le contrôle n'a pas pu tout confirmer : vérifie le résultat."))}
     if(d.plan?.length){const now=[...d.steps].reverse().find(s=>s.etape)?.etape,ol=el("ol","agent-plan");d.plan.forEach((p,i)=>ol.append(el("li",live&&Number(now)===i+1?"now":"",p)));box.append(el("h4","","Plan"),ol)}
@@ -112,7 +125,7 @@ const agentPanel=(()=>{
     if(["interrompu","arrete","echec"].includes(d.state)&&!d.undone)bar.append(button("Reprendre",act("agent/resume",{id:d.id}),"secondary"));
     if(!live&&d.ops.length)bar.append(button("Annuler les changements",()=>{if(confirm("Remettre le dossier comme avant ce travail ? Un fichier que tu as modifié depuis ne sera pas touché."))act("agent/undo",{id:d.id})()},"secondary"));
     if(!live){
-      bar.append(button("Programmer",()=>openTasks({goal:d.goal,folder:d.folder,rights:d.rights}),"secondary"));
+      bar.append(button("Programmer",()=>openTasks({goal:d.goal,folder:d.folder,rights:d.rights,agent:d.agent?.id}),"secondary"));
       bar.append(button("Effacer",()=>{if(confirm("Effacer ce travail et les copies qui servent à l'annuler ? Les fichiers produits restent."))act("agent/delete",{id:d.id})()},"secondary danger"));
     }
     box.append(bar);return box;
@@ -125,7 +138,7 @@ const agentPanel=(()=>{
     seen=key;const list=$("agent-runs"),opened=[...list.querySelectorAll("details[open]>summary")].map(s=>s.textContent);
     list.replaceChildren(...(d.runs.length?d.runs.map(r=>{
       const card=el("div","agent-run"),head=button("",()=>{open=open===r.id?"":r.id;load(true).catch(dialogError)},"agent-head");head.setAttribute("aria-expanded",open===r.id);
-      const t=el("span");t.append(el("strong","",r.goal),el("small","",when(r.created)+(r.folder?" · "+r.folder:"")+(r.count?" · "+plural(r.count,"action"):"")+(String(r.source).startsWith("tache:")?" · tâche programmée":"")));
+      const t=el("span");t.append(el("strong","",r.goal),el("small","",when(r.created)+(r.folder?" · "+r.folder:"")+(r.count?" · "+plural(r.count,"action"):"")+(r.agent?" · agent "+r.agent.name:"")+(String(r.source).startsWith("tache:")?" · tâche programmée":"")));
       head.append(t,el("span","pill "+(PILL[r.state]||""),r.label));card.append(head);if(full&&r.id===open)card.append(detail(full));return card;
     }):[el("p","hint","Aucun travail pour l'instant. Commence par un but court, avec un dossier de quelques fichiers.")]));
     list.querySelectorAll("details>summary").forEach(s=>{if(opened.includes(s.textContent))s.parentElement.open=true});
@@ -140,19 +153,27 @@ const agentPanel=(()=>{
     clearInterval(timer);timer=setInterval(()=>{if(!$("agent-dialog").open){clearInterval(timer);return}load().catch(()=>{})},1500);
     await load(true);const c=data.config;
     $("agent-max-steps").value=c.max_steps;$("agent-max-minutes").value=c.max_minutes;$("agent-ask-write").checked=c.ask_write;$("agent-resume").checked=c.resume;$("agent-plan").checked=c.plan;
-    if(!ready||!$("agent-rights").children.length){choices("agent-rights",await rightsList(data.groups),data.defaults);ready=true}
-    else{const keep=chosen("agent-rights");choices("agent-rights",await rightsList(data.groups),keep)}
+    await loadHelpers("agent-helper");await rights(ready?undefined:data.defaults);ready=true;
   }
+  let wanted=[];         // cases cochées par la personne, retrouvées quand elle change d'agent
+  async function rights(first){
+    const boxes=[...$("agent-rights").querySelectorAll("input:not(:disabled)")];
+    if(first)wanted=[...first];else wanted=[...wanted.filter(r=>!boxes.some(b=>b.value===r)),...boxes.filter(b=>b.checked).map(b=>b.value)];
+    choices("agent-rights",await rightsList(data.groups,$("agent-helper").value),wanted);
+  }
+  $("agent-helper").onchange=()=>rights().catch(dialogError);
   async function show(id){if(id)open=id;$("agent-dialog").open||$("agent-dialog").showModal();try{await start()}catch(e){dialogError(e)}}
   $("agent-open").onclick=()=>show("");
   $("agent-form").addEventListener("submit",async e=>{
     e.preventDefault();const b=e.submitter;
-    const r=await attempt("agent-feedback",()=>plus("agent/start",{goal:$("agent-goal").value,folder:$("agent-folder").value,rights:chosen("agent-rights"),plan:$("agent-plan").checked}),b);
+    const r=await attempt("agent-feedback",()=>plus("agent/start",{goal:$("agent-goal").value,folder:$("agent-folder").value,rights:chosen("agent-rights"),agent:$("agent-helper").value,plan:$("agent-plan").checked}),b);
     if(r){open=r.id;$("agent-goal").value="";await load(true);$("agent-runs").scrollIntoView({behavior:"smooth"})}
   });
   for(const[id,key]of[["agent-max-steps","max_steps"],["agent-max-minutes","max_minutes"],["agent-ask-write","ask_write"],["agent-resume","resume"]])
     $(id).addEventListener("change",()=>attempt("agent-feedback",()=>plus("agent/config",{[key]:$(id).type==="checkbox"?$(id).checked:Number($(id).value)})));
-  return {show,groups:async()=>(await plus("agent"))};
+  /** Ouvre la fenêtre avec cet agent déjà choisi. */
+  async function use(id){await show("");$("agent-helper").value=id;await rights().catch(dialogError);$("agent-goal").focus()}
+  return {show,use,groups:async()=>(await plus("agent"))};
 })();
 
 // --- Tâches programmées
@@ -163,13 +184,20 @@ const taskPanel=(()=>{
     const k=$("task-kind").value;document.querySelectorAll("#task-form [data-when]").forEach(n=>n.classList.toggle("hidden",!n.dataset.when.split(" ").includes(k)));
     $("task-work").classList.toggle("hidden",$("task-remind").checked);
   }
+  let groups={},wanted=[];
+  async function rights(g,first){
+    if(g)groups=g;const boxes=[...$("task-rights").querySelectorAll("input:not(:disabled)")];
+    wanted=first?[...first]:[...wanted.filter(r=>!boxes.some(b=>b.value===r)),...boxes.filter(b=>b.checked).map(b=>b.value)];
+    choices("task-rights",await rightsList(groups,$("task-helper").value),wanted);
+  }
+  $("task-helper").onchange=()=>rights().catch(dialogError);
   async function fill(t={}){
     const d=await agentPanel.groups();editing=t.id||"";
     $("task-goal").value=t.goal||"";$("task-name").value=t.name||"";$("task-kind").value=t.kind||"jour";$("task-time").value=t.time||"08:00";$("task-every").value=t.every||4;
     $("task-at").value=typeof t.at==="number"?(t.at?new Date(t.at*1000-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16):""):t.at||"";
     $("task-folder").value=t.folder||"";$("task-remind").checked=!!t.remind;$("task-catch").checked=t.catch_up!==false;
     const days=(t.days?.length?t.days:[0,1,2,3,4]).map(String);$("task-days").querySelectorAll("input").forEach(c=>{c.checked=days.includes(c.value)});
-    choices("task-rights",await rightsList(d.groups),t.rights||d.defaults.filter(r=>r!=="google"&&r!=="navigateur"));
+    await loadHelpers("task-helper",t.agent||"");await rights(d.groups,t.rights||d.defaults.filter(r=>r!=="google"&&r!=="navigateur"));
     $("task-heading").textContent=editing?"Modifier la tâche":"Nouvelle tâche";$("task-save").textContent=editing?"Enregistrer":"Programmer";$("task-cancel").classList.toggle("hidden",!editing);$("task-feedback").textContent="";fields();
   }
   const act=(path,body)=>async()=>{try{await plus(path,body);await load(true)}catch(e){dialogError(e);await load(true).catch(()=>{})}};
@@ -201,7 +229,7 @@ const taskPanel=(()=>{
   $("task-form").addEventListener("submit",async e=>{
     e.preventDefault();const k=$("task-kind").value;
     const r=await attempt("task-feedback",()=>plus("taches/save",{id:editing,goal:$("task-goal").value,name:$("task-name").value,kind:k,time:$("task-time").value,every:Number($("task-every").value),at:$("task-at").value,days:chosen("task-days").map(Number),
-      folder:$("task-folder").value,rights:chosen("task-rights"),remind:$("task-remind").checked,catch_up:$("task-catch").checked}),$("task-save"));
+      folder:$("task-folder").value,rights:chosen("task-rights"),agent:$("task-helper").value,remind:$("task-remind").checked,catch_up:$("task-catch").checked}),$("task-save"));
     if(r){await fill();await load(true);$("tasks-dialog").querySelector(".dialog-body").scrollTo({top:0,behavior:"smooth"})}
   });
   async function show(t){
@@ -359,3 +387,145 @@ function loginButton(s){
   });
   $("pack-build").onclick=()=>attempt("pack-result",async()=>{const all=chosen("pack-items"),r=await plus("pack/build",{name:$("pack-name").value,skills:all.filter(x=>x[0]==="s").map(x=>x.slice(2)),servers:all.filter(x=>x[0]==="c").map(x=>x.slice(2))});downloadBlob(r.name,b64ToBlob(r.data));$("pack-result").textContent="Pack « "+r.name+" » téléchargé, sans tes clés."});
 })();
+
+// --- v0.39.0 : créer des skills et des agents, par une phrase, à la main ou depuis un fichier
+const TEMPLATES={
+  skill:[
+    {label:"Écrire un mail professionnel",name:"Mail professionnel",description:"Écrit un mail clair et poli. À utiliser quand je demande d'écrire ou de répondre à un mail.",body:"1. Repère à qui le mail s'adresse et ce que je veux obtenir.\n2. Propose un objet court.\n3. Écris 3 à 6 phrases simples, une idée par paragraphe.\n4. Termine par l'action attendue et une formule de politesse.\n5. S'il manque une information, laisse un blanc entre crochets, n'invente rien.",question:"Écris un mail pour décaler mon rendez-vous de mardi à jeudi"},
+    {label:"Résumer un document",name:"Résumé de document",description:"Résume un document long en points clés. À utiliser quand je donne un texte ou un fichier à résumer.",body:"1. Dis en une phrase de quoi parle le document.\n2. Donne 5 points clés au plus, avec les chiffres et les dates exacts.\n3. Liste ce que je dois faire, et pour quand.\n4. Signale ce qui est flou ou contradictoire.\n5. N'ajoute rien qui ne soit pas dans le document.",question:"Résume ce texte : la réunion est avancée au 12 mars, il faut envoyer le budget avant le 5"},
+    {label:"Suivre une liste de contrôle",name:"Liste de contrôle",description:"Vérifie un travail point par point. À utiliser quand je demande de contrôler quelque chose avant de l'envoyer.",body:"Contrôle chaque point et réponds par un tableau : point, OK ou à revoir, raison.\n\n- Point 1 : …\n- Point 2 : …\n- Point 3 : …\n\nTermine par la correction la plus urgente.",question:"Contrôle mon annonce avant que je la publie"}],
+  agent:[
+    {label:"Relecteur de documents",name:"Relecteur",description:"Relit mes textes et mes devis, et signale les erreurs. À utiliser pour contrôler un document.",body:"Tu es un relecteur attentif.\n1. Lis tout le document avant de répondre.\n2. Contrôle l'orthographe, les dates, les noms et chaque calcul.\n3. Présente les erreurs dans un tableau : passage, problème, correction.\n4. Ne change jamais le sens. Dis quand tu n'es pas sûr.",droits:["dossier","memoire"],question:"Contrôle ce devis : 3 portes à 120 €, total 380 €"},
+    {label:"Organisateur de fichiers",name:"Organisateur",description:"Range et renomme les fichiers d'un dossier. À utiliser dans « Confier un travail » avec un dossier.",body:"Tu es un organisateur méthodique.\n1. Fais la liste des fichiers avant de toucher à quoi que ce soit.\n2. Range par année, puis par sujet.\n3. Garde le nom d'origine quand il est clair.\n4. Ne supprime rien : mets les doublons dans un dossier « À vérifier ».\n5. Termine par la liste de ce qui a bougé.",droits:["dossier","ecriture"],question:"Comment rangerais-tu un dossier de 200 photos ?"},
+    {label:"Chercheur sur Internet",name:"Chercheur",description:"Cherche une information sur Internet et cite ses sources. À utiliser pour comparer ou vérifier un fait.",body:"Tu es un chercheur prudent.\n1. Reformule la question en une phrase.\n2. Consulte au moins trois pages différentes.\n3. Compare ce qu'elles disent et donne leur date.\n4. Réponds en 5 points au plus, avec l'adresse de chaque source.\n5. Dis clairement ce qui n'est pas confirmé.",droits:["web","memoire"],question:"Quelles questions poserais-tu avant d'acheter une pompe à chaleur ?"},
+    {label:"Professeur patient",name:"Professeur patient",description:"Explique un sujet pas à pas, avec des exercices. À utiliser quand je veux apprendre ou comprendre.",body:"Tu es un professeur patient.\n1. Demande ce que je sais déjà si ce n'est pas clair.\n2. Explique avec des mots simples et un exemple de la vie courante.\n3. Une seule idée nouvelle à la fois.\n4. Pose une petite question pour vérifier, puis attends ma réponse.",droits:["memoire"],question:"Explique-moi ce qu'est une résistance électrique"}]
+};
+const creation=(()=>{
+  const WORD={skill:"Skill",agent:"Agent"};
+  let editing=null,groups=null,defaults=["dossier","web","memoire"];
+  /** Une fiche proposée ou ajoutée, avec son texte à déplier. */
+  function sheet(i){
+    const box=el("div","creation-item"),d=el("details");box.append(el("strong","",WORD[i.kind]+" · "+i.name),el("p","",i.description));
+    d.append(el("summary","","Lire la fiche"),el("pre","",i.body));box.append(d);
+    if(i.kind==="agent")box.append(el("p","hint","Il peut lire et chercher. Il ne peut ni modifier tes fichiers, ni agir sur ton PC, tant que tu ne l'as pas permis."));
+    return box;
+  }
+  async function refresh(){loadChatAgents();if($("skills-dialog").open)await loadSkills();else{const r=await api("/api/skills?limit=1");$("skills-count").textContent=r.counts.skill.enabled+r.counts.agent.enabled}}
+  /** Carte commune à la discussion et à la fenêtre. `body` désigne la fiche : un message, ou les fiches elles-mêmes. */
+  function build(c,body,done,more=[]){
+    const box=el("div","creation-card"),note=el("p","hint"),bar=el("div","button-row"),added=c.added||[];note.setAttribute("role","status");
+    const run=(b,work)=>async()=>{b.disabled=true;note.classList.remove("warning-text");try{await work();await refresh().catch(()=>{})}catch(e){note.textContent=e.message;note.classList.add("warning-text");b.disabled=false}};
+    box.append(...c.items.map(sheet));
+    if(!added.length){
+      const go=iconButton("puzzle","Ajouter à Atlas",null,"primary");go.title="Range la fiche dans Atlas et l'active tout de suite";
+      go.addEventListener("click",run(go,async()=>{const r=await plus("creer/ajouter",body);done(r.creation||{...c,added:r.added})}));
+      bar.append(go);
+      if(c.items.length===1){const e=button("Modifier avant",()=>open(c.items[0]),"secondary");e.title="Ouvre la fiche dans le formulaire";bar.append(e)}
+      bar.append(...more);note.textContent="Rien n'est ajouté avant ton clic.";
+    }else{
+      note.textContent=added.map(a=>WORD[a.kind]+" « "+a.name+" »").join(" et ")+(added.length>1?" ajoutés et actifs.":" ajouté et actif.");note.classList.add("created");
+      for(const a of added){
+        if(a.kind==="agent"){const t=button("Lui confier un travail",()=>{closeAll();agentPanel.use(a.id)},"primary");t.title="Ouvre « Confier un travail » avec cet agent";const u=button("Discuter avec lui",()=>{closeAll();talk(a.id)},"secondary");u.title="Le choisit pour cette discussion";bar.append(t,u)}
+        const e=button("Modifier"+(added.length>1?" "+a.name:""),()=>edit(a.id),"secondary");e.title="Texte, skills, IA et droits";bar.append(e);
+      }
+      const undo=button("Retirer",null,"secondary danger");undo.title="Met la fiche dans la corbeille d'Atlas";
+      undo.addEventListener("click",run(undo,async()=>{const r=await plus("creer/retirer",body.message?body:{ids:added.map(a=>a.id)});done(r.creation||{...c,added:[]})}));bar.append(undo);
+    }
+    box.append(note,bar);return box;
+  }
+  const closeAll=()=>document.querySelectorAll("dialog[open]").forEach(d=>d.close());
+  async function talk(id){await loadChatAgents();moreOptions(true);$("chat-agent").value=id;$("use-skills").checked=true;$("prompt").focus()}
+  function card(msg){
+    const again=button("Répondre avec des mots",()=>{const asked=state.messages[state.messages.indexOf(msg)-1];if(asked?.role==="user"&&!state.busy)resendFrom(asked,stripAttach(asked.content),{create:false})},"secondary");
+    again.title="Pose la même question à ton IA, sans créer de fiche";
+    const box=build(msg.metadata.creation,{chat:state.chat,message:msg.id},c=>{msg.metadata.creation=c;box.replaceWith(card(msg))},[again]);return box;
+  }
+  function place(target,c){const box=$(target);box.replaceChildren(build(c,{items:c.items},n=>place(target,n)))}
+  async function fromChat(b){
+    b.disabled=true;b.textContent="Atlas écrit la méthode…";
+    try{
+      const r=await plus("creer/discussion",{chat:state.chat}),full=await api("/api/skills/item?id="+encodeURIComponent(r.added[0].id)),c={items:[full],added:r.added};
+      const show=(old,n)=>{const box=build(n,{items:n.items},x=>show(box,x));old.replaceWith(box)};show(b,c);await refresh().catch(()=>{});
+    }catch(e){popError(e);b.disabled=false;b.textContent="En faire un skill"}
+  }
+  // Formulaire
+  async function extras(it){
+    if(!groups){const d=await plus("agent");groups=d.groups}
+    choices("skill-rights",Object.entries(groups).map(([id,label])=>({id,label})),it?.droits===null?Object.keys(groups):it?.droits||defaults);
+    const rows=(await api("/api/skills?filter=enabled&limit=200")).items,mine=it?.skills||[];
+    choices("skill-links",rows.map(s=>({id:s.id,label:s.name})),rows.filter(s=>mine.includes(s.id)||mine.includes(s.name)).map(s=>s.id));
+    $("skill-links").querySelectorAll("label").forEach((l,i)=>{l.title=rows[i].description});
+    const names=[...$("model").options].filter(o=>o.value&&o.value!=="auto"&&!isOnline(o.value)).map(o=>o.value),ia=it?.ia||"";
+    $("skill-model").replaceChildren(new Option("Automatique",""),...names.map(n=>new Option(n,n)),...(ia&&!names.includes(ia)?[new Option(ia+" (absente)",ia)]:[]));$("skill-model").value=ia;
+  }
+  function kind(){
+    const agent=$("skill-kind").value==="agent";$("agent-extra").classList.toggle("hidden",!agent);
+    $("skill-template").replaceChildren(new Option("Page blanche",""),...TEMPLATES[$("skill-kind").value].map((t,i)=>new Option(t.label,i)));
+  }
+  async function fill(it,saved){
+    editing=saved?it:null;$("skill-form-heading").textContent=saved?"Modifier « "+it.name+" »":"Écrire un skill ou un agent";
+    $("skill-kind").value=it?.kind||$("skill-kind").value;kind();$("skill-kind").disabled=$("skill-name").disabled=$("skill-template").disabled=!!saved;
+    $("skill-name").value=it?.name||"";$("skill-description").value=it?.description||"";$("skill-body").value=it?.body||"";
+    $("skill-question").value=it?.question||it?.tests?.[0]?.question||"";$("skill-try-state").textContent="";$("skill-try-answer").classList.add("hidden");
+    let tests=it?.tests||[];if(saved)try{tests=await api("/api/skills/tests?kind="+it.kind+"&name="+encodeURIComponent(it.name))}catch{}
+    $("skill-tests").value=tests.map(x=>x.question+" => "+x.expect.join(", ")).join("\n");
+    $("skill-save").textContent=saved?"Enregistrer":"Ajouter à Atlas";$("skill-cancel").classList.toggle("hidden",!it);
+    await extras(it);
+  }
+  async function open(it,saved=false){
+    if(!$("skills-dialog").open){closeAll();$("skills-open").click()}
+    await fill(it,saved);$("skill-form").scrollIntoView({behavior:"smooth"});$("skill-body").focus({preventScroll:true});
+  }
+  const edit=async id=>{try{await open(await api("/api/skills/item?id="+encodeURIComponent(id)),true)}catch(e){dialogError(e)}};
+  const values=()=>({kind:$("skill-kind").value,name:$("skill-name").value,description:$("skill-description").value,body:$("skill-body").value,category:editing?.category||"",tools:editing?.tools||"",
+    ...($("skill-kind").value==="agent"?{skills:chosen("skill-links"),ia:$("skill-model").value,droits:chosen("skill-rights")}:{})});
+  $("skill-kind").addEventListener("change",()=>{kind()});
+  $("skill-template").addEventListener("change",()=>{
+    const t=TEMPLATES[$("skill-kind").value][$("skill-template").value],i=$("skill-template").value;
+    fill(t?{...t,kind:$("skill-kind").value}:null).then(()=>{$("skill-template").value=i}).catch(dialogError);
+  });
+  $("skill-save").addEventListener("click",async()=>{
+    try{
+      const e=editing,v=values(),saved=await api("/api/skills/save",{...v,overwrite:!!e});
+      if($("skill-tests").value.trim()||e)await api("/api/skills/tests/save",{kind:saved.kind,name:saved.name,tests:$("skill-tests").value});
+      await fill(null);sk.kind=saved.kind;sk.offset=0;$("skills-filter").value="user";$("skills-query").value="";setSkillTab();await loadSkills();$("skills-list").closest(".panel").scrollIntoView({behavior:"smooth"});
+      $("skill-try-state").textContent="« "+saved.name+" » est "+(e?"enregistré.":"ajouté et actif.");
+    }catch(err){dialogError(err)}
+  });
+  $("skill-cancel").addEventListener("click",()=>fill(null).catch(dialogError));
+  $("skill-try").addEventListener("click",async()=>{
+    $("skill-try-answer").classList.add("hidden");
+    const r=await attempt("skill-try-state",()=>{$("skill-try-state").textContent="Ton IA répond…";return plus("creer/essayer",{...values(),question:$("skill-question").value})},$("skill-try"));
+    if(!r)return;
+    renderText($("skill-try-answer"),r.answer);$("skill-try-answer").classList.remove("hidden");
+    $("skill-try-state").textContent="Réponse de "+r.model+" en "+String(r.seconds).replace(".",",")+" s. "+(r.picked?"Atlas choisirait bien cette fiche pour cette demande.":"Atlas ne choisirait pas cette fiche tout seul : reprends les mots de ta demande dans « Ce qu'il fait ».");
+  });
+  $("evo-create").addEventListener("click",async()=>{
+    const r=await attempt("create-feedback",()=>{$("create-result").replaceChildren();$("create-feedback").textContent="Ton IA écrit la fiche…";return plus("creer",{kind:$("create-kind").value,request:$("evo-request").value})},$("evo-create"));
+    if(r){$("create-feedback").textContent="";place("create-result",r)}
+  });
+  // Fichiers, choisis ou glissés n'importe où dans la fenêtre
+  async function read(files){
+    const out=$("create-file-result"),lines=[];let filter="";
+    for(const f of [...files].slice(0,10)){
+      out.textContent="Lecture de "+f.name+"…";
+      try{
+        if(f.size>20*1024*1024)throw Error("trop gros (20 Mo au plus).");
+        const r=await plus("creer/fichier",{name:f.name,data:await base64File(f),kind:sk.kind});
+        if(r.item){lines.push(WORD[r.item.kind]+" « "+r.item.name+" » ajouté, éteint."+(r.incomplete?" Sa description est à compléter avec « Modifier ».":""));sk.kind=r.item.kind;filter="user";$("skills-query").value=""}
+        else{const p=r.pack;lines.push("« "+f.name+" » : "+plural(p.skills,"skill")+" et "+plural(p.agents,"agent")+", éteints."+(p.connectors?.length?" Connecteurs ajoutés, éteints : "+p.connectors.join(", ")+".":"")+(p.duplicates?" Déjà présents : "+p.duplicates+".":""));if(p.agents&&!p.skills)sk.kind="agent";else if(p.skills)sk.kind="skill";filter="lib";$("skills-query").value="pack/"+p.name}
+      }catch(e){lines.push(f.name+" : "+e.message)}
+    }
+    out.textContent=lines.join(" ")+(filter?" Lis la fiche, puis coche-la dans la liste ci-dessous.":"");
+    if(filter){$("skills-filter").value=filter;sk.offset=0;setSkillTab();await loadSkills().catch(dialogError)}
+  }
+  $("create-file").addEventListener("change",async()=>{const f=[...$("create-file").files];$("create-file").value="";if(f.length)await read(f)});
+  const zone=$("skills-dialog"),dragged=e=>[...(e.dataTransfer?.types||[])].includes("Files");
+  zone.addEventListener("dragover",e=>{if(!dragged(e))return;e.preventDefault();e.stopPropagation();e.dataTransfer.dropEffect="copy";zone.classList.add("dropping")});
+  zone.addEventListener("dragleave",e=>{if(!zone.contains(e.relatedTarget))zone.classList.remove("dropping")});
+  zone.addEventListener("drop",e=>{if(!dragged(e))return;e.preventDefault();e.stopPropagation();zone.classList.remove("dropping");read(e.dataTransfer.files)});
+  $("skills-open").addEventListener("click",()=>{if(!editing&&!$("skill-body").value)fill(null).catch(()=>{})});
+  kind();
+  return {card,fromChat,edit};
+})();
+const editSkill=id=>creation.edit(id);

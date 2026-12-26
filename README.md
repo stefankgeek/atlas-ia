@@ -181,6 +181,7 @@ Dans le chat, Atlas répond. Ici, il agit : il lit, trie, calcule, écrit des fi
 |---|---|
 | [Donner un but](docs/MANUEL.md#confier-travail) | Un résultat à atteindre et, si besoin, un dossier dont Atlas ne sort jamais. |
 | [Droits](docs/MANUEL.md#droits-travail) | Une case par possibilité, pour ce travail seulement. Envoyer, acheter ou publier demande ton accord à chaque fois. |
+| [Choisir l'agent](docs/MANUEL.md#agent-travail) | Un de tes agents fait le travail, avec sa méthode, son IA et ses droits maximum. Aussi dans les tâches programmées. |
 | [Plan](docs/MANUEL.md#plan-travail) | Atlas montre ses étapes, que tu peux corriger avant le départ. |
 | [Suivre, arrêter, annuler](docs/MANUEL.md#suivre-travail) | Le journal de chaque action. « Annuler les changements » remet le dossier comme avant. |
 | [Bon résultat, À revoir](docs/MANUEL.md#avis-travail) | Ton avis devient une méthode, relue pour un travail proche. |
@@ -269,13 +270,18 @@ Ils ne font que lire, et seulement quand Atlas est ouvert.
 #### Skills et agents
 
 Un **skill** est une méthode, un **agent** est un spécialiste. Atlas en fournit 6 et 12, et n'utilise que ceux qui sont activés.
+Pour créer les tiens, écris « Crée un agent qui relit mes devis » dans la discussion : Atlas rédige la fiche et un clic l'ajoute.
 
 | Fonction | Ce qu'elle fait |
 |---|---|
 | [Trouver et activer](docs/MANUEL.md#skills-activer) | Cherche dans la bibliothèque et active ce qui te sert. |
-| [Créer](docs/MANUEL.md#skill-creer) | Écris ta propre fiche, avec ses tests. |
-| [Demander à Atlas](docs/MANUEL.md#demander-skill) | Décris la compétence : Atlas écrit un brouillon à valider. |
-| [Évolution autonome](docs/MANUEL.md#evolution-skills) | Proposer, Semi-auto ou Auto. Chaque version est gardée. |
+| [Créer dans la discussion](docs/MANUEL.md#creer-discussion) | Une phrase, puis « Ajouter à Atlas ». Une bonne réponse devient aussi un skill en un clic. |
+| [Demander à Atlas](docs/MANUEL.md#demander-skill) | La même chose depuis la fenêtre « Skills & agents ». |
+| [Écrire soi-même](docs/MANUEL.md#skill-creer) | Un formulaire guidé, avec des modèles prêts à remplir. |
+| [Essayer](docs/MANUEL.md#essayer-fiche) | Ton IA répond avec la fiche, sans rien enregistrer. |
+| [Depuis un fichier](docs/MANUEL.md#fiche-fichier) | Glisse un `.md` ou un `.zip`. Tout arrive éteint, sans programme. |
+| [Skills, IA et droits d'un agent](docs/MANUEL.md#creer-agent) | Un plafond : un agent ne peut jamais s'ajouter un droit. |
+| [Évolution autonome](docs/MANUEL.md#evolution-skills) | Ce qu'Atlas crée de lui-même : Proposer, Semi-auto ou Auto. Chaque version est gardée. |
 | [Skills d'un projet](docs/MANUEL.md#proposer-skills-projet) | Regarde un dossier et propose ce qui lui convient. |
 | [Choix automatique](docs/MANUEL.md#choix-automatique) | Règle combien de skills Atlas ajoute à chaque message. |
 | [Import GitHub](docs/MANUEL.md#skills-github) | Copie les textes de skills publics sous licence libre, jamais leurs programmes. |
@@ -311,7 +317,7 @@ Tu écris ici ce que ton IA locale doit devenir. Elle relit ce texte avant de r�
 | [Objectifs](docs/MANUEL.md#objectifs) | Ce qu'elle doit savoir faire. Le Professeur et l'Explorateur y prennent leurs sujets. |
 | [Règles](docs/MANUEL.md#regles) | « Toujours » ou « Jamais », à suspendre d'un clic. |
 | [Caractère](docs/MANUEL.md#caractere) | Ton, longueur et franchise. |
-| [Autonomie](docs/MANUEL.md#autonomie-skills) | Dit si Atlas peut activer sans toi les skills qu'il écrit. |
+| [Autonomie](docs/MANUEL.md#autonomie-skills) | Dit si Atlas peut activer sans toi les skills qu'il écrit de lui-même. |
 | [IA en ligne](docs/MANUEL.md#direction-en-ligne) | Envoie ou non ta direction aux IA en ligne. Décoché au départ. |
 | [Essayer et historique](docs/MANUEL.md#direction-essayer) | Compare les réponses sans et avec ta direction, et reprend une des 100 dernières versions. |
 
@@ -693,6 +699,7 @@ atlas-ia/
 │   │   ├── server.py         serveur local et API
 │   │   ├── assistant.py      chat, recherche et mémoire
 │   │   ├── agent.py          travaux confiés
+│   │   ├── createur.py       skills et agents créés à la demande
 │   │   ├── agent_outils.py   dossier confié et outils de l'agent
 │   │   ├── taches.py         tâches programmées
 │   │   ├── methodes.py       méthodes apprises de tes avis

@@ -17,6 +17,7 @@ import re
 import shutil
 import threading
 import time
+import unicodedata
 from pathlib import Path
 
 BUILTIN = Path(__file__).parent / "bibliotheque"
@@ -103,7 +104,7 @@ def render(meta, body):
 def validate(kind, name, description, body):
     if kind not in KINDS:
         raise ValueError("Type inconnu : skill ou agent.")
-    name = slug(name)
+    name = slug("".join(c for c in unicodedata.normalize("NFD", str(name)) if not unicodedata.combining(c)))   # « Relecture vérifiée » → relecture-verifiee
     if not NAME.fullmatch(name or ""):
         raise ValueError("Nom invalide : lettres minuscules, chiffres et tirets, 64 caractères maximum.")
     description = " ".join(str(description).split())
@@ -165,9 +166,27 @@ class Library:
         if isinstance(item["tools"], list):
             item["tools"] = ", ".join(map(str, item["tools"]))
         item["tools"] = str(item["tools"])[:200]
+        if kind == "agent":
+            # v0.39.0 : skills de l'agent, IA préférée et droits maximum. Sans la ligne « droits », l'agent ne limite rien.
+            item["skills"], item["ia"] = self.words(meta.get("skills", ""))[:6], str(meta.get("ia", ""))[:200]
+            item["droits"] = [w for w in self.words(meta["droits"]) if w != "aucun"] if "droits" in meta else None
         if extra:
             item.update(extra)
         return item
+
+    @staticmethod
+    def words(value):
+        """Liste écrite « a, b » ou « [a, b] » dans l'en-tête d'une fiche."""
+        return [w for w in (str(x).strip()[:200] for x in (value if isinstance(value, list) else str(value or "").split(","))) if w]
+
+    def linked(self, agent):
+        """Skills rattachés à un agent, avec leur texte. Un skill éteint n'est jamais utilisé."""
+        out, rows = [], sorted(self._all().values(), key=lambda i: ("user", "builtin", "lib").index(i["origin"]))
+        for ref in agent.get("skills") or []:
+            it = next((i for i in rows if i["kind"] == "skill" and self.enabled(i) and (i["id"] == ref or i["name"] == ref)), None)
+            if it and it["id"] not in {o["id"] for o in out}:
+                out.append(self.get(it["id"]))
+        return out
 
     def _scan_origin(self, root, origin, prefix):
         found = []
@@ -319,6 +338,12 @@ class Library:
             v = " ".join(str(data.get(k, "")).split())[:200]
             if v:
                 meta[k] = v
+        if kind == "agent":
+            from .agent_outils import GROUPS
+            meta["skills"] = self.words(data.get("skills"))[:6]
+            meta["ia"] = " ".join(str(data.get("ia") or "").split())[:200]
+            if data.get("droits") is not None:
+                meta["droits"] = [g for g in GROUPS if g in self.words(data["droits"])] or "aucun"
         target = self._target(kind, name)
         with self.lock:
             if target.exists() and not overwrite:
@@ -335,7 +360,8 @@ class Library:
         src = self.get(ident)
         new = slug(name or src["name"])
         data = {"kind": src["kind"], "name": new, "description": src["description"], "body": src["body"],
-                "category": src.get("category", ""), "tools": src.get("tools", "")}
+                "category": src.get("category", ""), "tools": src.get("tools", ""),
+                **{k: src.get(k) for k in ("skills", "ia", "droits")}}
         if src["origin"] == "lib":
             data["body"] = src["body"] + f"\n\n<!-- Copié depuis {src['source']} ({src['license']}) {src['url']} -->"
         if src["origin"] == "lib" and src.get("scripts"):
