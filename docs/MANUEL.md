@@ -3477,11 +3477,11 @@ Atlas lit le fichier de ton IA couche par couche depuis le disque. Elle n'a jama
 - Dans « Où entraîner », laisse « Automatique » ou choisis « Ce PC, morceau par morceau ».
 - Appuie sur « Entraîner avec ma mémoire ». Le journal annonce la durée la plus longue possible après les deux premières couches.
 - Continue à te servir d'Atlas : l'entraînement laisse la place aux autres programmes.
-- À la fin, l'ancienne et la nouvelle version passent le même examen sur ce PC. La nouvelle n'est gardée que si elle fait mieux.
+- À la fin, l'ancienne et la nouvelle version passent le même examen sur ce PC. La nouvelle n'est gardée que si elle fait mieux et n'a rien oublié.
 
 **Exemple** : Une machine reliée a une carte NVIDIA et la même IA installée : inscris-la dans « Réseau de calcul » en autorisant l'entraînement. Elle calcule, ton PC fait passer l'examen.
 
-**Conseil** : Garde libre sur le disque deux fois la taille de l'IA. Pour l'instant, seules les IA de la famille Qwen, dont celles d'Atlas, peuvent apprendre ainsi. Ce sont les dernières couches qui apprennent, autant que ta mémoire le permet.
+**Conseil** : Pendant qu'elle apprend, l'IA revoit aussi des questions générales, pour ne pas oublier ce qu'elle savait. L'examen en pose d'autres : une seule réponse perdue, et la version est refusée. Garde libre sur le disque deux fois la taille de l'IA. Pour l'instant, seules les IA de la famille Qwen, dont celles d'Atlas, peuvent apprendre ainsi. Ce sont les dernières couches qui apprennent, autant que ta mémoire le permet.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/entrainer-morceaux.webp" alt="Capture : Entraîner une grande IA sans grosse carte" width="620">
 

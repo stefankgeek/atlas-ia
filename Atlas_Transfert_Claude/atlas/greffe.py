@@ -12,6 +12,7 @@ from pathlib import Path
 from . import morceaux, ollama
 from .brain_config import IDENTITY
 from .experience import BENCH, normalized_answer
+from .temoins import CULTURE, right
 
 OCTETS = 16 << 20
 QUESTIONS = 12                      # questions de vérification posées aux deux IA
@@ -114,13 +115,17 @@ def near(answer, wanted):
 
 
 def exam(model, valid, check=lambda: None):
-    """{"regression": réussites au petit examen de calcul, "proche": ressemblance moyenne aux réponses attendues}, mesurées avec Ollama."""
+    """{"regression": réussites au petit examen de calcul, "culture": à celui de connaissances générales, "proche": ressemblance moyenne aux réponses attendues}, mesurées avec Ollama."""
     marks = []
     for question, answer in BENCH:
         check()
         marks.append(normalized_answer(_ask(model, question, 24)) == normalized_answer(answer))
+    culture = []
+    for question, wanted in CULTURE:
+        check()
+        culture.append(right(_ask(model, question, 80), wanted))
     scores = []
     for row in valid[:QUESTIONS]:
         check()
         scores.append(near(_ask(model, row["question"], 160), row["answer"]))
-    return {"regression": marks, "proche": round(sum(scores) / len(scores), 4) if scores else 0.0}
+    return {"regression": marks, "culture": culture, "proche": round(sum(scores) / len(scores), 4) if scores else 0.0}

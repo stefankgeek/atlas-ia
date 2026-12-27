@@ -21,6 +21,7 @@ nombre de langages, fonctions « à développer ») ne correspondent plus toujou
 - **Exercices inventés** : quand elle réussit, elle s'en crée de plus difficiles. Elle règle aussi sa vitesse de calcul, et apprend quelle machine confier à quelle tâche.
 - **Entraîner une grande IA sans grosse carte** : Atlas lit l'IA couche par couche depuis le disque. Les modèles MoE aussi. Une machine NVIDIA reliée peut faire le calcul ; ton PC fait toujours passer l'examen.
 - **Elle continue tant qu'elle progresse** sur des questions mises de côté, puis garde sa meilleure version.
+- **Apprendre sans oublier** : elle revoit aussi des questions générales pendant l'entraînement. L'examen vérifie 12 autres connaissances ; une seule perdue, et la version est refusée.
 - **Bits** : « Ses progrès » dit si ta carte a la place pour une version plus précise. Un modèle MoE garde au moins 4 bits en débordant sur la mémoire vive.
 - **« Ses progrès »**, nouvelle page : scores avant et après, neurones, réponses à côté semaine par semaine, et ce que le matériel permet. Rien ne dépend d'une liste de cartes.
 

@@ -106,6 +106,7 @@ def decision(base,candidate,min_gain=MIN_GAIN):
     b=base.get("regression",[]);c=candidate.get("regression",[])
     if len(b)!=len(BENCH) or len(c)!=len(BENCH):reasons.append("Suite de régression incomplète.")
     elif any(x and not y for x,y in zip(b,c)):reasons.append("Au moins un test réussi auparavant est devenu incorrect.")
+    if any(x and not y for x,y in zip(base.get("culture",[]),candidate.get("culture",[]))):reasons.append("Elle a oublié une connaissance générale qu'elle avait avant.")
     # v0.63.0 : réponses des deux IA comparées à celles attendues, sur ce PC.
     if "proche" in base and candidate.get("proche",0)<base["proche"]-0.02:reasons.append("Ses réponses ressemblent moins à celles attendues qu'avant.")
     if int(candidate.get("validation_count",0))<MIN_VALID:reasons.append("Pas assez d'exemples de validation utilisables.")

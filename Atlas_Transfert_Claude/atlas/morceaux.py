@@ -24,12 +24,13 @@ import sys
 import time
 from pathlib import Path
 
-from . import gguf_file
+from . import gguf_file, temoins
 from .worker import secure_write
 
 ARCHS = ("qwen3", "qwen3moe", "qwen2")      # architectures que ce calcul reproduit exactement ; les autres sont refusées
 GIB = 1024 ** 3
 RANK, ALPHA = 8, 16
+GUARDS, KEEP = 2, 1.0       # questions témoins par étape, et leur poids face aux leçons
 PASSES, LONGEST, PATIENCE = 15, 10, 2        # passages visés sur les exemples, étapes au plus (fois le minimum choisi), contrôles sans progrès avant de s'arrêter
 F32, F16, Q4_0, Q8_0, Q4_K, Q5_K, Q6_K, BF16 = 0, 1, 2, 8, 12, 14 - 1, 14, 30
 # type : (octets par bloc, nombres par bloc)
@@ -344,7 +345,9 @@ def train(spec):
     learn = learn[-keep:] if keep else []
     if len(learn) < spec.get("min_train", 20):
         raise RuntimeError("Mémoire libre insuffisante pour garder les exemples.")
-    batch, count = learn + valid, len(learn)
+    count, stop = len(learn), len(learn) + len(valid)
+    guard = examples(tok, [{"question": q, "answer": a} for q, a in temoins.WITNESS], spec["system"], longest)
+    batch, held = learn + valid + guard, stop + max(0, len(guard) - temoins.HOLD)       # ... | témoins appris | témoins qui mesurent l'écart
     tokens = sum(len(x[0]) for x in batch)
     parent = load_adapter(torch, spec["parent_adapter"], device) if spec.get("parent_adapter") else {}
     say(f"{shape['couches']} couches à lire, {count} exemples pour apprendre, {len(valid)} pour vérifier. Calcul sur {'la carte graphique' if device != 'cpu' else 'le processeur'}, nombres de {size * 8} bits.")
@@ -373,7 +376,7 @@ def train(spec):
                 # D'abord assez de passages pour retenir vraiment ; sur un PC trop lent, moins de passages plutôt qu'une ou deux couches seulement.
                 goal, plan = max(1, file.layers // 3), max(steps, min(longest_run, PASSES * math.ceil(count / accum)))
                 while True:
-                    each = rates[-1] * 3.2 * plan * accum * sum(len(x[0]) for x in learn) / count
+                    each = rates[-1] * 3.2 * plan * (accum + GUARDS) * sum(len(x[0]) for x in learn) / count
                     fit = [k for k in range(1, goal + 1) if need_gb(shape, k, size) * GIB <= room and each * k <= hours * 3600]
                     learning = max(fit, default=1)
                     if plan <= steps or learning >= min(8, goal) or need_gb(shape, learning + 1, size) * GIB > room:
@@ -405,29 +408,46 @@ def train(spec):
         layer.lora = lora[i] = row
     F = torch.nn.functional
 
-    def loss_of(j):
-        h, (words, n) = states[j].to(device, dtype), batch[j]
+    def scores(j):
+        """Notes données à chaque mot possible, pour chaque mot de la réponse."""
+        h, n = states[j].to(device, dtype), batch[j][1]
         for layer in tail:
             h = layer(h, cos, sin)
         h = h[-n - 1:-1]
         x = h.float()
         x = (x * torch.rsqrt(x.pow(2).mean(-1, keepdim=True) + file.eps)).to(dtype) * final
-        return F.cross_entropy(F.linear(x, head).float(), torch.tensor(words[-n:], device=device), reduction="sum"), n
+        return F.linear(x, head).float()
+
+    def loss_of(j):
+        words, n = batch[j]
+        return F.cross_entropy(scores(j), torch.tensor(words[-n:], device=device), reduction="sum"), n
+
+    def drift(j):
+        """Écart entre l'IA qui apprend et son originale sur une question témoin, par mot."""
+        return F.kl_div(F.log_softmax(scores(j), -1), F.log_softmax(origin[j].to(device).float(), -1), log_target=True, reduction="batchmean")
+
+    with torch.no_grad():
+        origin = {j: scores(j).to("cpu", torch.bfloat16) for j in range(stop, len(batch))}
 
     def check():
         with torch.no_grad():
-            rows = [loss_of(j) for j in range(count, len(batch))]
+            rows = [loss_of(j) for j in range(count, stop)]
         value = sum(float(a) for a, _ in rows) / sum(n for _, n in rows)
         if not math.isfinite(value):
             raise RuntimeError("Calcul de vérification impossible (nombre infini).")
         return value
 
+    def gap():
+        with torch.no_grad():
+            return sum(float(drift(j)) for j in range(held, len(batch))) / max(1, len(batch) - held)
+
     before = check()
     say(f"Erreur avant l'entraînement : {before:.4f}")
     rate, best, kept, late, pace = float(spec.get("lr", 5e-4)), before, None, 0, max(5, math.ceil(count / accum))
     optimizer = torch.optim.AdamW(params, lr=rate, weight_decay=.01)
-    order = list(range(count))
+    order, guards = list(range(count)), list(range(stop, held))
     rnd.shuffle(order)
+    rnd.shuffle(guards)
     # « steps » est un minimum : l'IA continue tant qu'elle répond mieux aux questions mises de côté, puis la meilleure version est reprise.
     for step in range(longest_run):
         for g in optimizer.param_groups:
@@ -442,6 +462,8 @@ def train(spec):
                 raise RuntimeError("Erreur infinie : entraînement arrêté.")
             (value / n / accum).backward()
             total += float(value.detach()) / n / accum
+        for j in range(GUARDS if guards else 0):            # ce qu'elle savait déjà ne doit pas bouger
+            (KEEP * drift(guards[(step * GUARDS + j) % len(guards)]) / GUARDS).backward()
         torch.nn.utils.clip_grad_norm_(params, 1.0)
         optimizer.step()
         optimizer.zero_grad(set_to_none=True)
@@ -450,8 +472,9 @@ def train(spec):
             say(f"Étape {done} · erreur {total:.4f}")
         over = done == longest_run or done >= steps and time.time() - begin > hours * 3600
         if done % pace == 0 or over:
-            now = check()
-            say(f"Étape {done} · erreur sur les questions mises de côté : {now:.4f}")
+            now, moved = check(), gap()
+            say(f"Étape {done} · erreur sur les questions mises de côté : {now:.4f} · écart avec l'IA d'origine : {moved:.4f}")
+            now += moved                # apprendre sans oublier : les deux comptent pour choisir la meilleure version
             if now < best - max(.01, best * .005):
                 best, kept, late = now, [p.detach().to("cpu", copy=True) for p in params], 0
             else:
@@ -462,8 +485,8 @@ def train(spec):
         with torch.no_grad():
             for p, value in zip(params, kept):
                 p.copy_(value)
-    after = check()
-    say(f"Erreur après l'entraînement : {after:.4f}")
+    after, moved = check(), gap()
+    say(f"Erreur après l'entraînement : {after:.4f} · écart avec l'IA d'origine : {moved:.4f}")
     keep_parent = {i: {k: (a, b * scale * RANK / ALPHA, ALPHA / RANK) for k, (a, b, scale) in row.items()} for i, row in parent.items() if i < index}
     folder = Path(spec["job"])
     save_adapter(torch, folder / "adapter", {**keep_parent, **lora})
@@ -473,7 +496,7 @@ def train(spec):
               "train_count": count, "steps": done, "base": spec["base"], "base_revision": spec["base_revision"], "parent": spec.get("parent"), "digest": spec["digest"], "method": "morceaux",
               "trainable_parameters": sum(p.numel() for p in params),
               "mesures": {"couches": file.layers, "apprises": len(tail), "appareil": "carte graphique" if device != "cpu" else "processeur", "bits": size * 8, "secondes": round(time.time() - begin),
-                          "s_token_couche": sum(rates) / len(rates), "tokens": tokens}}
+                          "écart": round(moved, 4), "s_token_couche": sum(rates) / len(rates), "tokens": tokens}}
     secure_write(folder / "neural_report.json", json.dumps(report, ensure_ascii=False, indent=2).encode())
     file.close()
 

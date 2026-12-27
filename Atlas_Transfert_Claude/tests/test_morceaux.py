@@ -14,6 +14,7 @@ from unittest.mock import MagicMock, patch
 from atlas import greffe, gguf_file, morceaux
 from atlas.evolution import Evolution
 from atlas.experience import BENCH, decision
+from atlas.temoins import CULTURE, WITNESS, right
 from atlas.memory import Memory
 from atlas.train_node import TrainingNode, slices, validate_job
 from tests.test_memory_training import FakeEngine, fill, wait_for
@@ -208,12 +209,12 @@ class CycleTests(unittest.TestCase):
         blob = self.dir / ("sha256-" + "a" * 64)
         tiny(blob)
         s.file, s.models, s.blobs, s.created = blob, {"atlas-dense:14b"}, {}, []
-        s.better, s.worse = True, False
-        bench = dict(BENCH)
+        s.better, s.worse, s.forgets = True, False, ""
+        bench, culture = dict(BENCH), {q: w[0] for q, w in CULTURE}
 
         def answer(handler, model, question):
             learned = ":rev-" in model
-            text = bench.get(question)
+            text = "oublié" if learned and question == s.forgets else bench.get(question) or culture.get(question)
             if text is None:
                 text = self.wanted.get(question, "") if learned and s.better else "je ne sais pas"
             elif learned and s.worse:
@@ -286,6 +287,19 @@ class CycleTests(unittest.TestCase):
         self.assertEqual(r["state"], "rejected")
         self.assertIsNone(self.e.active_info())
         self.assertEqual(self.ollama.models, {"atlas-dense:14b"})
+
+    def test_connaissance_generale_oubliee_refusee(self):
+        self.ollama.forgets = CULTURE[0][0]
+        r = self.cycle()
+        self.assertEqual(r["state"], "rejected")
+        self.assertIn("oublié une connaissance", " ".join(r["evaluation"]["decision"]["reasons"]))
+        self.assertEqual(self.ollama.models, {"atlas-dense:14b"})
+
+    def test_questions_temoins(self):
+        asked = {q for q, _ in WITNESS}
+        self.assertFalse(asked & {q for q, _ in CULTURE} | asked & set(dict(BENCH)))
+        self.assertTrue(right("La formule est **H₂O**.", ("h2o",)) and right("C'est Lisbonne.", ("lisbonne",)))
+        self.assertFalse(right("La capitale du Portugal est Lyon.", ("lisbonne",)))
 
     def test_reponses_moins_proches_refusees(self):
         row = {"loss": 1.0, "regression": [True] * len(BENCH), "validation_count": 9}
