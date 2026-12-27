@@ -1199,6 +1199,12 @@ class Handler(BaseHTTPRequestHandler):
                         meta={"sources":[],"memory":[],"query":"","warnings":[],"model":"","task_offer":offer_task}
                         m.add_exchange(cid,user,answer,meta)
                         self.json({"answer":answer,"metadata":meta});return
+                    seen=None if files or images or user.strip().startswith("=") else self.state.core.answer(user)
+                    if seen:
+                        # v0.56.0 : « vois-tu mes téléphones ? » : l'état réel, sans IA qui devine.
+                        meta={"sources":[],"memory":[],"query":"","warnings":[],"model":"","devices":True}
+                        m.add_exchange(cid,user,seen,meta)
+                        self.json({"answer":seen,"metadata":meta});return
                     evo.user_active()   # Guardian suspend les moteurs : ta demande reste prioritaire
                     own=None if user.strip().startswith("=") or files else evo.chat_answer(user)
                     if own:
@@ -1327,15 +1333,14 @@ class Handler(BaseHTTPRequestHandler):
                         if prepared:skills_context=(skills_context+"\n\n" if skills_context else "")+prepared
                     # v0.50.0 : fiches de dépannage livrées avec Atlas et bibliothèques téléchargées, si la question parle d'électronique.
                     knowledge=("",{})
-                    inventory=not online and not files and not images and self.state.core.only(user)   # v0.58.0 : la liste des appareils suffit
-                    if not user.strip().startswith("=") and not inventory:
+                    if not user.strip().startswith("="):
                         rows=m.messages(cid)[-2:]
                         before=(rows[0]["content"],((rows[1].get("metadata") or {}).get("savoir") or {}).get("fiches")) if len(rows)==2 and rows[1]["role"]=="assistant" else ()
                         knowledge=self.state.plus.savoir.consult(user,before,None if online else self.state.engine,model,num_ctx or 8192,self.progress,libraries=not online)
                     with (self.state.online.allow("chat") if online else nullcontext()) as scope:
                       answer, meta = reply(self.state.engine,m,cid,user,model,
                         web_mode=data.get("web_mode","off"), persona=data.get("persona","general"),
-                        use_memory=bool(data.get("use_memory",True)) and not brief and not inventory,progress=self.progress,
+                        use_memory=bool(data.get("use_memory",True)) and not brief,progress=self.progress,
                         num_ctx=num_ctx or 8192,num_predict=num_predict or 2048,expert_advice=advice,
                         skills_context=skills_context,skills_used=skills_used,files=files,think=data.get("think") is True,images=images,
                         tools=tools,call_tool=lambda info,args:self.state.plus.call(info,args,sees),

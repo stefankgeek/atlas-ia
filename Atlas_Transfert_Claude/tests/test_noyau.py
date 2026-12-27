@@ -64,10 +64,20 @@ class CoreTests(test_plus.Base):
         self.mobile("GET", "/api/chats", cookie=cookie)
         self.assertIn("- Mon téléphone : connecté, télécommande seulement", self.core.brief("Vois-tu mon téléphone ?"))
         self.assertEqual(self.core.brief("Donne-moi une recette de crêpes"), "")
-        for q in ("vois tu les telephone connecté sur atlas", "Quels appareils sont connectés ?", "Mon téléphone est-il relié ?"):
-            self.assertTrue(self.core.only(q), q)
-        for q in ("Mon téléphone ne charge plus", "Comment relier un téléphone à un ESP32 ?", "un téléphone connecté en bluetooth à un arduino", "Donne-moi une recette de crêpes"):
-            self.assertFalse(self.core.only(q), q)
+
+    def test_vois_tu_les_telephones(self):
+        said = "vois tu les telephone connecté sur atlas"            # phrase réelle, à laquelle une IA répondait « je ne peux pas voir »
+        with patch.object(self.core, "refresh"):
+            self.assertIn("Aucun appareil n'est relié", self.core.answer(said))
+            _, cookie = self.pair()
+            self.mobile("GET", "/api/chats", cookie=cookie)
+            for q in (said, "Quels appareils sont connectés ?", "Est-ce que tu vois mon téléphone ?", "que fait mon téléphone", "combien de batterie reste-t-il sur mon téléphone ?", "liste les appareils reliés", "pourquoi tu ne voi pas mon telephone ?"):
+                self.assertIn("**Mon téléphone**", self.core.answer(q) or "", q)
+            for q in ("Mon téléphone ne se connecte pas au wifi", "Comment voir les appareils connectés à mon ESP32 ?", "Quel téléphone acheter ?", "La batterie de mon téléphone est gonflée", "Pourquoi mon téléphone n'est pas connecté ?",
+                      "Écris un script qui liste les téléphones connectés", "Bonjour", "connecte mon téléphone", "Quel est l'état de ma voiture ?"):
+                self.assertIsNone(self.core.answer(q), q)
+            chat = self.post("/api/chats/new")["id"]
+            self.assertIn("**Mon téléphone**", self.post("/api/chat", {"chat": chat, "message": said})["answer"])
 
     def test_petite_ia_donnee_au_telephone(self):
         _, cookie = self.pair()

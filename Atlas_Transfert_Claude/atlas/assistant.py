@@ -272,10 +272,10 @@ def reply(engine, memory, chat, user, model, web_mode="off", persona="general", 
             system += "\n\n" + page.BRIEF                       # v0.45.0 : l'IA écrit le contenu, Atlas le design
     if images:
         system += "\n\n" + vision.RULE
+    if devices and not online:
+        system += "\n\n" + devices                               # v0.56.0 : jamais envoyé à une IA en ligne
     # Plafonds distincts pour conserver de la place à la question et à la réponse.
     context = [knowledge[0]] if knowledge[0] else []            # v0.50.0 : fiches et bibliothèques techniques, en premier car elles sont vérifiées
-    if devices and not online:
-        context.insert(0, devices)                              # v0.56.0 : jamais envoyé à une IA en ligne
     for i, source in enumerate(sources):
         context.append(f"[S{i+1}] {source['title']}\nURL : {source['url']}\nType : {source['kind']}\n{source['text'][:3500 if deep else 1500]}")
     if matches:

@@ -239,15 +239,12 @@ class ChatTests(Base):
 
     def test_appareils_connectes_sans_hors_sujet(self):
         """v0.58.0 : la phrase exacte qui donnait une fiche de batterie et des pages sur l'ESP32."""
-        note = "Le téléphone se connecte à l'ESP32. Une fois connecté, l'application Bluetooth affiche les appareils connectés."
+        note = "Le téléphone se connecte à l'ESP32. Une fois connecté, l'application DIYables affiche les appareils connectés."
         self.post("/api/notes/add", {"title": "ESP32 et téléphone connecté", "text": note})
         r = self.ask("vois tu les telephone connecté sur atlas")
-        sent = self.local.seen[-1][0][-1]["content"]
-        self.assertNotIn("savoir", r["metadata"])
-        self.assertEqual(r["metadata"]["memory"], [])
-        self.assertIn("APPAREILS D'ATLAS", sent)
-        for word in ("ESP32", "Batterie", "DANGER"):
-            self.assertNotIn(word, sent)
+        self.assertFalse(r["metadata"].get("savoir") or r["metadata"].get("memory"))
+        for word in ("ESP32", "Batterie gonflée"):
+            self.assertNotIn(word, r["answer"])
         r = self.ask("comment relier un téléphone à un ESP32 en bluetooth")
         self.assertEqual(len(r["metadata"]["memory"]), 1)
 
