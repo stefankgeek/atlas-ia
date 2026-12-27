@@ -1,0 +1,51 @@
+/* Thèmes de couleur (v0.60.0) : trois clairs, trois sombres. « Classique » (style.css) reste l'apparence d'origine.
+   Chaque thème donne ses couleurs ici ; style.css, atelier.css et noyau.css prennent « --t-… » s'il existe, sinon la couleur d'origine.
+   Un thème ajouté ici doit aussi l'être dans interface.py et index.html : tests/test_interface.py vérifie les contrastes. */
+[data-palette=sable]{
+  --bg:#f8f3ea;--paper:#fffdf8;--ink:#33261c;--sub:#75614f;--line:#e8dcca;--soft:#f8e9dc;
+  --accent:#a3481f;--accent-dark:#853815;--accent-text:#983f18;
+  --nav:#3a2a20;--nav-text:#ecdfd2;--t-nav-raise:#50392c;--t-nav-raise2:#624838;--t-nav-line:#6f5443;--t-nav-mark:#f2b48c;--t-nav-sub:#cdb5a2;
+  --t-ring:#c26a3e;--t-edge:#d9c8b1;--t-field:#fdf9f1;--t-tint:#f3eadc;--t-mine:#f4dfcd;--t-code:#33251c;--t-code-bar:#47342a;--t-code-btn:#624a3c;--t-code-btn2:#75594a}
+[data-palette=ciel]{
+  --bg:#f0f5fb;--paper:#ffffff;--ink:#14243a;--sub:#50637d;--line:#d7e2ef;--soft:#e1edfb;
+  --accent:#1c5fae;--accent-dark:#164c8c;--accent-text:#1a589f;
+  --nav:#142c4c;--nav-text:#d3e0f0;--t-nav-raise:#21426d;--t-nav-raise2:#2d5384;--t-nav-line:#3d5f8a;--t-nav-mark:#8cc3ff;--t-nav-sub:#a6bcd7;
+  --t-ring:#4a8ad6;--t-edge:#c2d2e5;--t-field:#f8fbff;--t-tint:#eaf1f9;--t-mine:#d6e6f9;--t-code:#142943;--t-code-bar:#203a5b;--t-code-btn:#355377;--t-code-btn2:#45668e}
+[data-palette=lavande]{
+  --bg:#f6f3fb;--paper:#ffffff;--ink:#281f3d;--sub:#64597d;--line:#e2daef;--soft:#eee7fb;
+  --accent:#6b42b8;--accent-dark:#56329a;--accent-text:#623ba9;
+  --nav:#2d2149;--nav-text:#e0d8f0;--t-nav-raise:#433265;--t-nav-raise2:#53407a;--t-nav-line:#604d88;--t-nav-mark:#ccb0ff;--t-nav-sub:#baaed3;
+  --t-ring:#9570da;--t-edge:#d1c5e4;--t-field:#fcfaff;--t-tint:#f1ecf8;--t-mine:#e5daf8;--t-code:#291f40;--t-code-bar:#3a2d58;--t-code-btn:#524273;--t-code-btn2:#64528a}
+[data-palette=nuit]{
+  --bg:#0c1424;--paper:#142036;--ink:#e2eaf6;--sub:#9fb1cb;--line:#293a58;--soft:#1a3158;
+  --accent:#2965bd;--accent-dark:#2055a3;--accent-text:#8fc0ff;
+  --nav:#080e1b;--nav-text:#c9d6e9;--t-nav-raise:#182843;--t-nav-raise2:#233a60;--t-nav-line:#2b4166;--t-nav-mark:#83b9ff;--t-nav-sub:#94a7c3;
+  --t-ring:#5a9cf0;--t-edge:#3b5279;--t-field:#18273f;--t-tint:#1c2c47;--t-mine:#20406f;--t-code:#0a1220;--t-code-bar:#1b2b46;--t-code-btn:#304668;--t-code-btn2:#3d5780}
+[data-palette=braise]{
+  --bg:#1b1512;--paper:#27201b;--ink:#f3e9e0;--sub:#c0aea0;--line:#44372e;--soft:#472c1a;
+  --accent:#b04c14;--accent-dark:#944010;--accent-text:#ffb27c;
+  --nav:#120d0a;--nav-text:#e2d5ca;--t-nav-raise:#33271f;--t-nav-raise2:#49362a;--t-nav-line:#4f3d31;--t-nav-mark:#ffa768;--t-nav-sub:#b8a596;
+  --t-ring:#e58443;--t-edge:#604d40;--t-field:#2e2520;--t-tint:#342a24;--t-mine:#553620;--t-code:#150f0c;--t-code-bar:#35291f;--t-code-btn:#523f32;--t-code-btn2:#664f40}
+[data-palette=carbone]{
+  --bg:#000000;--paper:#121212;--ink:#ededed;--sub:#adadad;--line:#303030;--soft:#1f2c12;
+  --accent:#44751a;--accent-dark:#386214;--accent-text:#aee06d;
+  --nav:#0a0a0a;--nav-text:#d6d6d6;--t-nav-raise:#222222;--t-nav-raise2:#333333;--t-nav-line:#3a3a3a;--t-nav-mark:#a8db66;--t-nav-sub:#a3a3a3;
+  --t-ring:#84b84a;--t-edge:#474747;--t-field:#1a1a1a;--t-tint:#212121;--t-mine:#2b3d19;--t-code:#0b0b0b;--t-code-bar:#232323;--t-code-btn:#3b3b3b;--t-code-btn2:#4b4b4b}
+[data-palette]:not([data-palette=classique]){--t-soft:var(--soft);--t-sub:var(--sub);--t-accent:var(--accent);--t-accent-text:var(--accent-text);--t-nav-text:var(--nav-text);--t-veil:color-mix(in srgb,var(--nav) 63%,transparent)}
+
+/* Le choix, dans « Apparence & mode » : chaque carte montre les vraies couleurs de son thème. */
+.theme-list{border:0;margin:0;padding:0;min-width:0;display:grid;gap:14px}
+.theme-group{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:620px){.theme-group{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.theme-group>.theme-card:nth-child(2):last-child{grid-column:span 2}
+.theme-group>h4{grid-column:1/-1;margin:0;font-size:13px;font-weight:600;color:var(--sub)}
+.theme-card{display:grid;gap:7px;padding:7px;border:2px solid var(--line);border-radius:12px;background:var(--paper);font-size:13px;font-weight:600;cursor:pointer;position:relative}
+.theme-card:hover{border-color:var(--sub)}
+.theme-card:has(input:checked){border-color:var(--accent-text);background:var(--soft)}
+.theme-card:has(input:focus-visible){outline:2px solid var(--accent-text);outline-offset:3px}
+.theme-card span:last-child{display:flex;align-items:center;gap:7px;padding:0 3px 2px}
+.theme-card input{margin:0;flex:none;accent-color:var(--accent)}
+.theme-view{display:flex;height:62px;border-radius:7px;overflow:hidden;border:1px solid var(--line)}
+.theme-view>i{flex:1;display:grid;grid-template:1fr 11px/26% 1fr;gap:6px 0;background:linear-gradient(90deg,var(--nav) 26%,var(--bg) 26%)}
+.theme-view>i::before{content:"";grid-column:2;margin:8px 8px 0;border-radius:4px;background:linear-gradient(var(--ink),var(--ink)) 6px 6px/58% 3px no-repeat,linear-gradient(var(--sub),var(--sub)) 6px 13px/38% 3px no-repeat,var(--paper);border:1px solid var(--line)}
+.theme-view>i::after{content:"";grid-column:2;justify-self:end;width:22px;height:8px;margin-right:8px;border-radius:4px;background:var(--accent)}

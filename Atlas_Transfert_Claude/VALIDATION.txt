@@ -800,3 +800,8 @@ v0.58.0-exp (réponses sans hors-sujet), 27/12/2026 :
 - Choix des fiches et des souvenirs essayés sur des questions d'électronique et des questions sans rapport.
 - Comparé avant et après avec une vraie petite IA (Qwen2.5 3B, processeur seul, liste d'appareils imitée) : avant, elle parlait de charge et d'ESP32 ; après, elle nommait le téléphone connecté (depuis, Atlas répond lui-même à cette question, voir v0.56.0). Un seul essai par question.
 - NON vérifié : la réponse d'atlas-dense:14b sur le vrai PC, avec la vraie mémoire de la personne.
+
+v0.60.0-exp (six thèmes de couleur), 27/12/2026 :
+- Chromium, données fictives : les six thèmes choisis un par un, accueil, discussion, code, tableau, noyau et jauges regardés sur captures. Six fenêtres et un graphique regardés en Lavande et en Braise. Neural Live ouvert depuis un thème clair.
+- Contraste calculé pour les textes principaux de chaque thème : 4,5 au moins.
+- NON vérifié : l'affichage dans la vraie fenêtre Windows, et toutes les autres fenêtres dans chaque thème.

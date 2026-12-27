@@ -6,6 +6,16 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.60.0 : six thèmes de couleur
+
+- **Trois thèmes clairs** : Sable (crème et terre cuite), Ciel (bleu), Lavande (violet).
+- **Trois thèmes sombres** : Nuit bleue, Braise (brun et orange), Carbone (noir pur et vert).
+- **Choix en images** : dans « Apparence & mode », chaque carte montre les vraies couleurs de son thème. Les couleurs classiques et « Comme Windows » restent disponibles.
+- **Partout dans Atlas** : menu, fenêtres, discussion, code et jauges. Atlas Neural Live garde son fond sombre.
+- **Lisibilité** : un essai automatique vérifie le contraste des textes principaux de chaque thème.
+
+Code : `atlas/static/themes.css`, `atlas/interface.py`. Tests : `tests/test_interface.py`. Mode d'emploi : fiche « Choisir les couleurs d'Atlas ».
+
 ## Nouveau v0.59.0 : Atlas Neural Live
 
 - **Atlas en 3D et en direct** : programmes et fils d'exécution, cœurs du processeur, carte graphique, mémoires, IA, couches et experts, agents, tâches, apprentissage, notes, appareils, réseau et disques. Chaque point existe vraiment, sa lumière et sa taille suivent sa mesure.

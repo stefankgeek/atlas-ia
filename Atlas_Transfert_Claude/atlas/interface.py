@@ -2,8 +2,11 @@
 from .installation import read, write
 
 FILE = "interface.json"
-THEMES = ("auto", "clair", "sombre")
-ATTRIBUTES = {"clair": "light", "sombre": "dark"}
+# Fond de chaque thème, puis ses couleurs dans themes.css (aucune : l'apparence d'origine). « auto » suit Windows.
+ATTRIBUTES = {"clair": ("light", ""), "sombre": ("dark", ""),
+              "sable": ("light", "sable"), "ciel": ("light", "ciel"), "lavande": ("light", "lavande"),
+              "nuit": ("dark", "nuit"), "braise": ("dark", "braise"), "carbone": ("dark", "carbone")}
+THEMES = ("auto", *ATTRIBUTES)
 
 
 def load(path):
@@ -23,5 +26,6 @@ def save(path, data):
 
 def paint(html, config):
     """Pose le thème et le mode dans la page avant son envoi : elle ne clignote pas à l'ouverture."""
-    extra = (f' data-theme="{ATTRIBUTES[config["theme"]]}"' if config["theme"] in ATTRIBUTES else "") + (' data-expert="1"' if config["expert"] else "")
+    mode, palette = ATTRIBUTES.get(config["theme"], ("", ""))
+    extra = (f' data-theme="{mode}"' if mode else "") + (f' data-palette="{palette}"' if palette else "") + (' data-expert="1"' if config["expert"] else "")
     return html.replace(b'<html lang="fr">', b'<html lang="fr"' + extra.encode() + b">", 1)

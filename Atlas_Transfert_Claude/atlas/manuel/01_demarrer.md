@@ -24,17 +24,19 @@ Comment: « Assistant » : discuter, confier un travail, tâches programmées, S
 Exemple: Tu cherches le Rig GPU ? « Appareils connectés », puis « Plus d'outils ».
 Conseil: Un point jaune à côté d'une entrée fermée signale que quelque chose t'attend à l'intérieur.
 
-## apparence | Thème clair ou sombre
+## apparence | Choisir les couleurs d'Atlas
 ouvre: interface-open
 fenetre: interface-dialog
-reglages: interface-theme
-questions: mettre atlas en sombre ; thème sombre ; thème clair ; changer les couleurs ; mode nuit
-mots: apparence thème sombre clair noir blanc couleur nuit yeux
+montre: #interface-theme
+reglages: theme-auto theme-clair theme-sable theme-ciel theme-lavande theme-sombre theme-nuit theme-braise theme-carbone
+questions: mettre atlas en sombre ; thème sombre ; thème clair ; changer les couleurs ; mode nuit ; quels sont les thèmes ; mettre atlas en bleu ; fond noir
+mots: apparence thème sombre clair noir blanc couleur nuit yeux sable ciel lavande braise carbone bleu violet orange vert crème
 voir: mode-expert menu
-Atlas peut s'afficher sur fond clair ou sombre.
+Atlas propose quatre thèmes clairs (Classique, Sable, Ciel, Lavande) et quatre thèmes sombres (Classique, Nuit bleue, Braise, Carbone).
 Pourquoi: Un fond sombre fatigue moins les yeux le soir.
-Comment: Ouvre « Paramètres », puis « Apparence & mode ». | Choisis « Clair », « Sombre » ou « Comme Windows ». Le changement est immédiat.
-Exemple: Avec « Comme Windows », Atlas passe en sombre dès que ton PC y passe.
+Comment: Ouvre « Paramètres », puis « Apparence & mode ». | Appuie sur la carte qui te plaît : elle montre les vraies couleurs du thème. Le changement est immédiat et Atlas s'en souvient.
+Exemple: « Sable » est crème et terre cuite, « Ciel » bleu, « Lavande » violet. « Nuit bleue » est bleu foncé, « Braise » brun et orange, « Carbone » noir pur et vert.
+Conseil: Avec « Comme Windows », Atlas prend les couleurs classiques et passe en sombre dès que ton PC y passe. Atlas Neural Live reste toujours sur fond sombre, et la page du téléphone suit le réglage du téléphone.
 
 ## telechargements-reglages | Choisir le dossier des téléchargements
 ouvre: downloads-open
@@ -199,7 +201,7 @@ voir: maj-annulee une-seule-fenetre sauvegarder jeton-github
 Au démarrage, Atlas regarde si une nouvelle version existe et te demande ton accord avant de l'installer.
 Pourquoi: Les nouvelles versions apportent des fonctions et des corrections. Tes données ne sont pas touchées.
 Comment: Ferme Atlas, puis rouvre-le. | Réponds « Oui » quand il propose la mise à jour. | S'il te demande de fermer un autre Atlas, ferme-le, puis appuie sur « Réessayer ». | Laisse sa fenêtre ouverte : une barre montre chaque étape (téléchargement, sauvegarde, remplacement, vérification), puis Atlas s'ouvre. Compte une à deux minutes, plus si des modules sont à télécharger.
-Exemple: « Mise à jour vers la version 0.59.0, Téléchargement : 6 Mo sur 9 Mo ». Tu peux aussi lancer METTRE_A_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
+Exemple: « Mise à jour vers la version 0.60.0, Téléchargement : 6 Mo sur 9 Mo ». Tu peux aussi lancer METTRE_A_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
 Conseil: Pour ne plus vérifier au démarrage, mets ATLAS_UPDATE_AUTO=0 dans le fichier .env.
 
 ## jeton-github | Le fichier .env

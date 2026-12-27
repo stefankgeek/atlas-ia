@@ -940,7 +940,7 @@ const INFOS={
   protection:"Pendant qu'Atlas travaille, il lit la température et la mémoire toutes les 5 secondes. Si une limite est dépassée trois fois de suite, il fait la même chose que « Tout arrêter » et te dit pourquoi. « Non lisible » : ton PC ne donne pas cette température aux programmes, Atlas ne peut donc pas la surveiller. Windows ne donne jamais celle du processeur.",
   routeur:"Atlas reconnaît le sujet de ta demande avec des mots-clés, puis choisit l'IA installée la mieux placée. Rien n'est envoyé sur Internet. Cela ne sert que si le menu « Modèle » du chat est sur « Automatique ». Changer d'IA prend quelques secondes, le temps de la charger.",
   sujets:"Laisse « Atlas choisit », ou donne toi-même une IA à un sujet. L'estimation d'Atlas vient de la taille et de la spécialité de l'IA, pas d'un examen : « Comparer deux IA », dans « Mes IA installées », te donne une vraie réponse. Les IA sans refus ne sont jamais proposées ici.",
-  theme:"Choisis si Atlas s'affiche sur fond clair ou sombre. « Comme Windows » suit le réglage de ton PC, même s'il change le soir.",
+  theme:"Choisis les couleurs d'Atlas. Chaque carte montre celles de son thème : quatre clairs et quatre sombres. « Comme Windows » garde les couleurs classiques et suit le réglage de ton PC, même s'il change le soir. Atlas Neural Live et la page du téléphone gardent leurs propres couleurs.",
   telechargements:"Chaque bouton « Télécharger » d'Atlas suit ces choix. « Compressé » réunit et réduit les fichiers : 7z par défaut, ZIP, ou RAR si WinRAR est installé. Le dossier de départ est Téléchargements. Un fichier déjà présent n'est jamais remplacé : le nouveau s'appelle « nom (2) ».",
   optionschat:"« Options » montre les réglages du message : l'IA, Internet, la réflexion, la mémoire, le niveau, le mode, le style, l'agent et les autres. Choisis, puis clique dans ton message : elles se recachent et laissent plus de place à la discussion. Tes choix restent actifs. À côté du bouton, Atlas écrit l'IA choisie et ce que tu as changé.",
   modeexpert:"Atlas range ses outils avancés pour garder un écran simple. Coche cette case pour les voir tout le temps. Décochée, ils restent à un clic : « Plus d'outils » dans le menu et « Réglages avancés » dans les fenêtres. Les options du message ont leur propre bouton, « Options ». Aucune fonction n'est retirée.",
@@ -3641,15 +3641,15 @@ function optionsNow(){
   openPanels();
   async function save(change){
     try{
-      const c=await api("/api/interface",change),name={clair:"light",sombre:"dark"}[c.theme];
-      if(name)root.dataset.theme=name;else delete root.dataset.theme;
+      const c=await api("/api/interface",change),look=c.theme==="auto"?{}:$("theme-"+c.theme).closest("label").querySelector("i").dataset;
+      for(const k of ["theme","palette"])if(look[k]&&look[k]!=="classique")root.dataset[k]=look[k];else delete root.dataset[k];
       if(c.expert)root.dataset.expert="1";else delete root.dataset.expert;
       if("expert" in change)openPanels();
     }catch(e){dialogError(e)}
   }
   $("interface-open").onclick=async()=>{
     $("interface-dialog").showModal();
-    try{const c=await api("/api/interface");$("interface-theme").value=c.theme;$("interface-expert").checked=c.expert}catch(e){dialogError(e)}
+    try{const c=await api("/api/interface");$("theme-"+c.theme).checked=true;$("interface-expert").checked=c.expert}catch(e){dialogError(e)}
   };
   $("interface-theme").onchange=e=>save({theme:e.target.value});
   $("interface-expert").onchange=e=>save({expert:e.target.checked});
