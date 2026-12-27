@@ -161,8 +161,10 @@ precision mediump float;in vec4 c;uniform float ink;out vec4 o;void main(){o.rgb
     zone(x,y){let best=null,far=110;for(const [k,z] of Object.entries(REGIONS)){const p=this.project(z.at);if(p){const d=Math.hypot(p[0]-x,p[1]-y);if(d<far){far=d;best=k}}}return best}
     // ------------------------------------------------ caméra
     axes(){const {yaw,pitch}=this.cam,cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);return{back:[sy*cp,sp,cy*cp],right:[cy,0,-sy],upv:[-sy*sp,cp,-cy*sp]}}
-    matrix(){const {back,right,upv}=this.axes(),c=this.cam,e=[0,1,2].map(i=>c.at[i]+back[i]*c.dist),f=1/Math.tan(.42),ar=this.W/this.H,k=ar<1.15?f*ar/1.15:f,near=1,far=900,A=(far+near)/(near-far),B=2*far*near/(near-far),d=v=>-(v[0]*e[0]+v[1]*e[1]+v[2]*e[2]);this.eye=e;
-      const X=k/ar,Y=k;return this.m=new Float32Array([right[0]*X,upv[0]*Y,back[0]*A,-back[0],right[1]*X,upv[1]*Y,back[1]*A,-back[1],right[2]*X,upv[2]*Y,back[2]*A,-back[2],d(right)*X,d(upv)*Y,d(back)*A+B,-d(back)])}
+    matrix(){const {back,right,upv}=this.axes(),c=this.cam,e=[0,1,2].map(i=>c.at[i]+back[i]*c.dist),f=1/Math.tan(.42),ar=this.W/this.H,side=this.W>700?this.inset||0:0,room=(this.W-side)/this.H,k=room<1.15?f*room/1.15:f,near=1,far=900,A=(far+near)/(near-far),B=2*far*near/(near-far),d=v=>-(v[0]*e[0]+v[1]*e[1]+v[2]*e[2]);this.eye=e;
+      const X=k/ar,Y=k;const m=this.m=new Float32Array([right[0]*X,upv[0]*Y,back[0]*A,-back[0],right[1]*X,upv[1]*Y,back[1]*A,-back[1],right[2]*X,upv[2]*Y,back[2]*A,-back[2],d(right)*X,d(upv)*Y,d(back)*A+B,-d(back)]);
+      // Le cadre des nouveaux neurones ne cache rien : le dessin se centre dans la place qui reste.
+      if(side)for(let i=0;i<16;i+=4)m[i]+=side/this.W*m[i+3];return m}
     project(p){const m=this.m;if(!m)return null;const w=m[3]*p[0]+m[7]*p[1]+m[11]*p[2]+m[15];if(w<1)return null;return[(1+(m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12])/w)*this.W/2,(1-(m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13])/w)*this.H/2,w]}
     // ------------------------------------------------ une image
     loop(ms){
@@ -266,6 +268,7 @@ precision mediump float;in vec4 c;uniform float ink;out vec4 o;void main(){o.rgb
       const focus=more.contains(document.activeElement)?document.activeElement.dataset.id:null;
       more.replaceChildren(...lines.map(t=>make("p","",t)),...rows.slice(0,6).map(r=>{const x=button("",r.name+" : aller à ce réseau",()=>{view.off.delete("appr");view.select(r.id);view.go({id:r.id})},"nl-birth");x.dataset.id=r.id;x.append(make("b","",r.name),make("span","",`${r.grown?"+"+plural(r.fresh,"neurone","neurones"):plural(r.fresh,"neurone","neurones")}${r.score==null?"":` · examen ${Math.round(r.score*100)} %`} · ${ago(r.born)}`));return x}));
       if(b.nets){const all=button(rows.length>6?`Les voir tous (${rows.length})`:"Voir les réseaux d'Atlas","Zoome sur la région Apprentissage",()=>{view.off.delete("appr");view.go({region:"appr"})});all.dataset.id="all";more.append(all)}
+      if(view)view.inset=open?births.offsetWidth+births.offsetLeft:0;
       if(focus)[...more.querySelectorAll("button")].find(x=>x.dataset.id===focus)?.focus();
     }
     const top=make("div","nl-events-head"),choose=(label,all,options,set)=>{const l=make("label","",label),s=make("select");s.append(new Option(all,""),...Object.entries(options).map(([k,v])=>new Option(v,k)));s.onchange=()=>{set(s.value);rows()};l.append(s);return l};
