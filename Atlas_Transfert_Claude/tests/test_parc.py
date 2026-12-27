@@ -287,7 +287,8 @@ class StrategyTests(unittest.TestCase):
             s.parc, s.cancel = parc, threading.Event()
             s.state = types.SimpleNamespace(path=Path(d), llama=types.SimpleNamespace(binary=lambda: "llama-server", folder=d))
             empty, full = (types.SimpleNamespace(stdout=x) for x in (b"Available devices:\n", b"Available devices:\n  RPC0: 127.0.0.1:5001 (8000 MiB, 6000 MiB free)\n"))
-            with patch.object(strategie.subprocess, "run", side_effect=[empty, empty, full]) as run, patch.object(strategie.time, "sleep"):
+            with patch.object(strategie.subprocess, "run", side_effect=[empty, empty, full]) as run, patch.object(strategie.time, "sleep"), \
+                    patch.object(appareil, "memory", return_value=(16.0, 8.0)):          # sur macOS, la mémoire se lit aussi par subprocess.run
                 self.assertEqual([r["kind"] for r in s.spots(["a"])], ["rpc", "cpu"])
             self.assertEqual(run.call_count, 3)
             with patch.object(strategie.subprocess, "run", return_value=empty), patch.object(strategie, "BACK", 0), self.assertRaisesRegex(ValueError, "pas répondu"):
