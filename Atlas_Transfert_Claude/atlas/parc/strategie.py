@@ -32,6 +32,7 @@ MODES = {"auto": "Automatique", "performance": "Performance", "capacite": "Capac
 PROMPTS = ("Explique en français comment fonctionne un moteur électrique : le rotor, le stator, le champ magnétique et le courant. Donne ensuite trois exemples d'appareils de la maison qui en contiennent un, avec leur puissance habituelle.\n\nRéponse :",
            "Recopie ce programme Python en ajoutant un commentaire à chaque ligne.\n\ndef moyenne(valeurs):\n    total = 0\n    for v in valeurs:\n        total = total + v\n    if len(valeurs) == 0:\n        return 0\n    return total / len(valeurs)\n\nRéponse :\n\ndef moyenne(valeurs):")
 TOKENS = 64
+BACK = 20               # secondes laissées au moteur d'un appareil qui vient de revenir
 HISTORY, KEEP = "parc-mesures.jsonl", 500       # chaque essai réel, réussi ou raté : matière première pour améliorer la répartition
 
 
@@ -271,10 +272,16 @@ class Strategy:
         points = {i: "127.0.0.1:%d" % self.parc.tunnels[i].port for i in devices}
         args = [str(llama.binary()), *(["--rpc", ",".join(points.values())] if points else []), "--list-devices"]
         env = {**gpu.apply(__import__("os").environ, cfg), "GGML_RPC_NO_RDMA": "1"}
-        try:
-            out = subprocess.run(args, capture_output=True, timeout=60, cwd=llama.folder, env=env, stdin=subprocess.DEVNULL, creationflags=NO_WINDOW).stdout.decode("utf-8", "replace")
-        except subprocess.TimeoutExpired as exc:
-            raise ValueError("Un appareil ne répond pas au moteur.") from exc
+        end = time.monotonic() + BACK
+        while True:
+            try:
+                out = subprocess.run(args, capture_output=True, timeout=60, cwd=llama.folder, env=env, stdin=subprocess.DEVNULL, creationflags=NO_WINDOW).stdout.decode("utf-8", "replace")
+            except subprocess.TimeoutExpired as exc:
+                raise ValueError("Un appareil ne répond pas au moteur.") from exc
+            if all(p in out for p in points.values()) or time.monotonic() > end:
+                break
+            self.check()                                # un appareil qui vient de redémarrer passe encore pour prêt : son moteur a besoin de quelques secondes
+            time.sleep(0.5)
         rows, order = [], list(points)
         for name, label, total, free in re.findall(r"(?m)^\s+(\w+): (.*) \((\d+) MiB, (\d+) MiB free\)", out):
             i = next((k for k, p in points.items() if p in label), None)
