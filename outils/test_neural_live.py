@@ -73,7 +73,8 @@ try:
     ImageGrab.grab().save(ROOT / "dist" / "neural-live.png")
     psutil.Process(pid).kill()
     wait("fermée par la personne", lambda: "Atlas Neural Live" not in titles(), 20)
-    assert call("/api/neural/window", {"ouvrir": True}) == {"window": True}
+    again = call("/api/neural/window", {"ouvrir": True})
+    assert again == {"window": True}, again
     wait("elle se rouvre", lambda: titles().get("Atlas Neural Live"))
 finally:
     server.kill()

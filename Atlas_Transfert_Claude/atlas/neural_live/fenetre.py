@@ -12,10 +12,10 @@ MARK = b"--neural-live"            # option absente des Atlas-IA.exe d'avant la 
 
 
 def forward(pid):
-    """Ramène devant la fenêtre de ce programme."""
+    """Ramène devant la fenêtre de ce programme. Faux s'il n'en a pas."""
     import ctypes
     from ctypes import wintypes
-    user = ctypes.WinDLL("user32")
+    user, found = ctypes.WinDLL("user32"), []
     visit = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
 
     def look(hwnd, _):
@@ -25,9 +25,20 @@ def forward(pid):
             if user.IsIconic(wintypes.HWND(hwnd)):
                 user.ShowWindow(wintypes.HWND(hwnd), 9)          # SW_RESTORE
             user.SetForegroundWindow(wintypes.HWND(hwnd))
+            found.append(hwnd)
             return False
         return True
     user.EnumWindows(visit(look), 0)
+    return bool(found)
+
+
+def leaving(process):
+    """Sans fenêtre, ce programme s'ouvre encore ou finit de se fermer : vrai s'il se ferme dans les 3 secondes."""
+    try:
+        process.wait(3)
+        return True
+    except subprocess.TimeoutExpired:
+        return False
 
 
 class Window:
@@ -48,8 +59,7 @@ class Window:
         """{"window": True} si la fenêtre s'ouvre ou est déjà là ; False : à l'interface d'ouvrir une fenêtre du navigateur."""
         if os.name != "nt" or not self._knows():
             return {"window": False}
-        if self.process and self.process.poll() is None:
-            forward(self.process.pid)
+        if self.process and self.process.poll() is None and (forward(self.process.pid) or not leaving(self.process)):
             return {"window": True, "already": True}
         try:
             self.process = subprocess.Popen([str(self.program), MARK.decode(), str(int(port))], cwd=self.program.parent, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))

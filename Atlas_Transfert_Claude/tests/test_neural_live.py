@@ -253,6 +253,13 @@ class WindowTests(unittest.TestCase):
                 os.utime(exe, (1, 1))
                 self.assertEqual(w.open(8000), {"window": True})
                 self.assertEqual(run.call_args[0][0][1:], ["--neural-live", "8000"])
+                run.return_value.poll.return_value = None                       # encore là
+                with patch("atlas.neural_live.fenetre.forward", return_value=True):
+                    self.assertTrue(w.open(8000)["already"])
+                with patch("atlas.neural_live.fenetre.forward", return_value=False):
+                    self.assertEqual((w.open(8000), run.call_count), ({"window": True}, 2))     # elle finissait de se fermer : une nouvelle s'ouvre
+                    run.return_value.wait.side_effect = fenetre.subprocess.TimeoutExpired("x", 3)
+                    self.assertTrue(w.open(8000)["already"])                    # elle s'ouvre encore : pas de seconde fenêtre
 
     def test_le_programme_connait_l_option(self):
         source = (Path(carte.__file__).parents[3] / "bureau/src-tauri/src/main.rs")
