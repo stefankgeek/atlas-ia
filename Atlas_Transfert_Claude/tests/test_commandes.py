@@ -35,7 +35,11 @@ class EditTests(Base):
             f.lines("calcul.py", 99)
         self.assertEqual(f.grep("somme(").splitlines()[0], "calcul.py:1: def somme(a, b):")
         self.assertEqual(len(f.grep("SOMME|double", fichiers="calcul.py").splitlines()), 2)
-        self.assertEqual(f.grep("introuvable"), "Aucune ligne trouvée.")
+        self.assertIn("Aucune ligne trouvée", f.grep("introuvable"))
+        # Une petite IA sépare aussi les fichiers par « | ».
+        self.assertIn("calcul.py:1:", f.grep("somme(", fichiers="absent.py|calcul.py"))
+        self.assertIn("calcul.py", f.list(motif="absent.py, calcul.py"))
+        self.assertIn("Aucun fichier de code", f.grep("somme(", fichiers="absent.py"))
         self.assertIn("1-2: def somme", f.outline("calcul.py"))
         self.assertIn("test_calcul.py (12 lignes)", f.outline("."))
         self.assertEqual(f.list(motif="test_*.py").count("\n"), 0)

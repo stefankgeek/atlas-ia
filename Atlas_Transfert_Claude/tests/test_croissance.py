@@ -60,8 +60,9 @@ class LogicTests(Base):
 
     def test_reglage_refait_si_le_materiel_change(self):
         self.assertTrue(reglage.due(self.s))
-        self.s.set_meta("réglage", {"ts": time.time(), "matériel": reglage.signature(), "threads": 2})
-        self.assertFalse(reglage.due(self.s))
+        with patch.object(reglage, "signature", return_value="ma carte"):       # la vraie signature demande PyTorch
+            self.s.set_meta("réglage", {"ts": time.time(), "matériel": reglage.signature(), "threads": 2})
+            self.assertFalse(reglage.due(self.s))
         with patch.object(reglage, "signature", return_value="une carte de plus"):
             self.assertTrue(reglage.due(self.s))
 

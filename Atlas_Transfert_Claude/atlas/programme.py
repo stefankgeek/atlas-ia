@@ -481,9 +481,9 @@ class Programme:
             if not (str(wanted) == row["tested"]["digest"] == digest({k: sha(v) for k, v in contents.items()})):
                 raise ValueError("La copie a changé depuis que tu l'as regardée : relis les changements et teste de nouveau.")
             rows = [(rel, self._original(row, rel), contents.get(rel)) for rel in view["files"]] if view["count"] <= 200 else self._rows(row)
-            goals = [g for r in sorted(self.agent.runs.values(), key=lambda r: r.data["created"]) if r.data["folder"] == row["path"] and r.data["created"] >= row["created"]
-                     for g in [r.data["goal"], *(t["text"] for t in r.data.get("talk") or [] if t["who"] == "toi")]]
-            title = row.get("why") or (goals[-1] if goals else "Changement fait à la main")
+            runs = [r.data for r in sorted(self.agent.runs.values(), key=lambda r: r.data["created"]) if r.data["folder"] == row["path"] and r.data["created"] >= row["created"]]
+            goals = [g for d in runs for g in [d["goal"], *(t["text"] for t in d.get("talk") or [] if t["who"] == "toi")]]
+            title = row.get("why") or (runs[-1]["goal"] if runs else "Changement fait à la main")
             change = {"id": secrets.token_hex(6), "title": " ".join(title.split())[:120], "goals": [g[:600] for g in goals][-20:], "at": time.time(), "version": __version__,
                       "files": [r[0] for r in rows], "tests": row["tested"]["text"], "copy": cid, "applied": False}
             self.dir.mkdir(parents=True, exist_ok=True)

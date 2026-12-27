@@ -220,7 +220,7 @@ def command_tools(folder, run):
     def why(arguments):
         return "" if key(arguments) in run.data.get("allowed", []) else "Atlas veut lancer cette commande dans le dossier. Elle tourne avec tes droits sur ce PC : lis-la avant d'accepter."
 
-    tool = Tool("lancer_commande", "commandes", "commande", "lance un programme du PC dans le dossier (tests, compilation, git…), un seul à la fois, et rend sa sortie. Exemple : python -m unittest tests.test_x",
+    tool = Tool("lancer_commande", "commandes", "commande", "lance un programme du PC dans le dossier (tests, compilation, git…), un seul à la fois, et rend sa sortie. Pour tous les tests d'un projet Python : python -m unittest",
                 do, {"commande": "programme et arguments, sans && ni |", "delai?": "secondes au plus, 120 par défaut"}, label="Lancer une commande", why=why, key=key)
     clean = tool.clean
 

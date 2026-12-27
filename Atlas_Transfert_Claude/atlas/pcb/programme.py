@@ -18,6 +18,7 @@ from pathlib import Path
 
 from . import kicad
 from .cartes import BOARDS
+from .circuit import CircuitError
 from .pieces import PIECES
 
 SITE = "https://downloads.arduino.cc/"

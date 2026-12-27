@@ -151,6 +151,13 @@ class Moteur(unittest.TestCase):
         cfg = gpu.remember(cfg, [])          # carte masquée par le choix : reste proposée
         self.assertEqual([d["key"] for d in cfg["known"]], ["Vulkan:1"])
 
+    def test_etat_du_materiel_reel(self):
+        """La vraie lecture du matériel, sans remplaçant : l'état du moteur en dépend à chaque ouverture d'Atlas."""
+        from atlas.ollama import Engine
+        self.assertFalse(Engine(self.path).refresh_hardware(force=True)["kv8"])
+        gpu.save(self.path, {**gpu.load(self.path), "memory_saver": True})
+        self.assertTrue(Engine(self.path).refresh_hardware(force=True)["kv8"])
+
     def test_moteur_arrete_statut_et_choix(self):
         from atlas.ollama import Engine
         eng = Engine(self.path)
