@@ -1,4 +1,4 @@
-"""Atlas s'invente des exercices (v0.64.0), pour progresser sans attendre une mise à jour.
+"""Atlas s'invente des exercices (v0.63.0), pour progresser sans attendre une mise à jour.
 
 Quand un réseau maîtrise ses exercices, Atlas en fabrique de nouveaux : la même matière en plus difficile, ou une matière jamais
 travaillée. La réponse vient toujours d'un calcul, jamais d'une IA : Atlas ne peut donc pas apprendre ses propres erreurs.

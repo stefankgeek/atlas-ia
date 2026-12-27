@@ -51,7 +51,7 @@ from .neural_live import paquets
 
 STATIC = Path(__file__).parent / "static"
 DATA = Path(os.getenv("LOCALAPPDATA", Path.home() / ".local/share")) / "Atlas IA Local"
-SCREEN = ("/app.js","/code.js","/agent.js","/telecharger.js","/atelier.js","/savoir.js","/puce.js","/parc.js","/noyau.js","/neural.js","/neural-page.js","/style.css","/themes.css","/atelier.css","/parc.css","/noyau.css","/neural.css")   # fichiers de l'interface
+SCREEN = ("/app.js","/code.js","/agent.js","/telecharger.js","/atelier.js","/savoir.js","/puce.js","/parc.js","/voisins.js","/noyau.js","/neural.js","/neural-page.js","/style.css","/themes.css","/atelier.css","/parc.css","/noyau.css","/neural.css")   # fichiers de l'interface
 PUCE = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'"   # puces imitées : du calcul, sans aucun accès au réseau ni aux données
 QUIET = {"/api/neural","/api/neural/window"}   # Atlas Neural Live ne se montre pas lui-même
 MAX_BODY = 36 * 1024 * 1024   # fichiers joints de 25 Mo encodés en base64
@@ -144,7 +144,7 @@ class State:
         # Intelligence évolutive (ACEE, DNGE, ANRE, Guardian) : rien ne démarre sans activation explicite.
         self.evolutive=Evolutive(path)
         from .comprehension import Journal
-        self.journal=Journal(path)   # v0.64.0 : des nombres par jour, jamais un texte
+        self.journal=Journal(path)   # v0.63.0 : des nombres par jour, jamais un texte
         self.explorer.allowed=self.sites.allowed=self.topics.allowed=self.teacher.allowed=self.lab.allowed=lambda:self.evolutive.mode!="strict"
         # Autodiagnostic au démarrage : réparations légères automatiques, le reste en un clic.
         self.files=Files(path)
@@ -181,7 +181,7 @@ class State:
         self.agent=self.plus.agent
         from .parc import Parc
         self.parc=Parc(self)   # v0.48.0 : mini-datacenter
-        self.parc.queue.done,self.parc.queue.handicap=self.evolutive.machine_run,self.evolutive.handicap   # v0.64.0 : durées par appareil
+        self.parc.queue.done,self.parc.queue.handicap=self.evolutive.machine_run,self.evolutive.handicap   # v0.63.0 : durées par appareil
         self.plus.phone.compute=self.parc.page
         self.plus.phone.brain=self.parc.page_model
         from .noyau import Core

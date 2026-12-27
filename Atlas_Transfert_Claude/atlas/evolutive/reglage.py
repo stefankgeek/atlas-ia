@@ -1,4 +1,4 @@
-"""Atlas règle ses propres moteurs (v0.64.0) : il essaie les façons d'entraîner permises sur ce PC et garde la plus rapide.
+"""Atlas règle ses propres moteurs (v0.63.0) : il essaie les façons d'entraîner permises sur ce PC et garde la plus rapide.
 
 Guardian fixe les limites (processeur, carte graphique) et ce module ne les dépasse pas : il choisit seulement à l'intérieur.
 Il recommence quand le matériel change, donc une nouvelle carte est essayée toute seule. Seule la mesure décide.

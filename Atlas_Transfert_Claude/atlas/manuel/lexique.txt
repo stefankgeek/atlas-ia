@@ -80,6 +80,7 @@ PCB (circuit imprimé) | Plaque qui porte les composants électroniques et les r
 Piste | Trait de cuivre qui remplace un fil sur une carte. Plus le courant est fort, plus elle doit être large. | pcb-gerber
 Poids | Autre nom des paramètres d'un modèle. | poids-prepares
 Port | Numéro de porte d'un programme sur un PC. L'adresse IP est la rue, le port est la porte. | ports-reseau
+Prêt éphémère | Prêt de la puissance d'un PC qui s'arrête tout seul, après quelques heures ou à la fermeture d'Atlas. | parc-autres-pc
 Prompt | Le texte de ta demande à l'IA. | poser-question
 PyTorch | Outil de calcul utilisé pour entraîner des modèles. | poids-prepares
 Quantification | Compression d'un modèle pour qu'il prenne moins de mémoire, avec une petite perte de précision. | alleger-ia

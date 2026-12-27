@@ -1,4 +1,4 @@
-"""Comprendre la demande (v0.64.0) : ce que l'IA locale reçoit pour répondre à la bonne question.
+"""Comprendre la demande (v0.63.0) : ce que l'IA locale reçoit pour répondre à la bonne question.
 
 Une petite IA dérive surtout quand on lui donne trop, ou pas ce qu'il faut. Ce module décide donc, sans aucun modèle :
 

@@ -1,4 +1,4 @@
-"""Le réseau du réseau (v0.64.0) : quelle machine est la plus à l'aise pour quelle tâche.
+"""Le réseau du réseau (v0.63.0) : quelle machine est la plus à l'aise pour quelle tâche.
 
 Un petit réseau DNGE apprend, sur les durées mesurées par le mini-datacenter, combien de temps chaque appareil met pour chaque
 genre de tâche. Il n'entre en service que s'il devine mieux que la règle simple (la durée habituelle de cet appareil), sur des

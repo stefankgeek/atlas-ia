@@ -69,7 +69,7 @@ def templates(task):
         {**base, "nom": "convolution", "couches": [{"op": "embed_octets", "dim": 16}, {"op": "conv1d", "dim": 32, "noyau": 3},
                                                    {"op": "activation", "f": "relu"}, {"op": "aplatir"},
                                                    {"op": "dense", "dim": 64}, {"op": "activation", "f": "relu"}]},
-        # v0.64.0 : une activation périodique. Les problèmes de « pair ou impair » restaient au hasard avec les trois autres.
+        # v0.63.0 : une activation périodique. Les problèmes de « pair ou impair » restaient au hasard avec les trois autres.
         {**base, "nom": "périodique", "couches": [{"op": "embed_octets", "dim": 8}, {"op": "aplatir"},
                                                   {"op": "dense", "dim": 64}, {"op": "activation", "f": {"formule": ["sin", "x"]}}]},
     ]
@@ -211,7 +211,7 @@ class DNGE:
         """Couches denses élargissables : [(clé, clé de la couche qui lit sa sortie ou « head »)].
 
         Une clé est un chemin dans les couches : ``(3,)`` ou ``(5, 0)`` pour la première couche du corps d'un bloc résiduel.
-        Avant la v0.64.0, seules les couches du premier niveau comptaient : après une croissance « approfondir », plus rien
+        Avant la v0.63.0, seules les couches du premier niveau comptaient : après une croissance « approfondir », plus rien
         n'était élargissable et le réseau ne grandissait plus jamais."""
         out = []
 

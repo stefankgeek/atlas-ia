@@ -182,10 +182,10 @@ class TopicLearner(SiteLearner):
         site["themes"] = [{"title": site["topic"], "pages": fresh, "done": 0}] if fresh else []
         site["sheeted"] += fresh
 
-    def _sheet(self, site, title, batch):
+    def _sheet(self, site, title, batch, data):
         with self.memory.connect() as c:
             n = c.execute("SELECT COUNT(*) FROM site_sheets WHERE site=? AND last=0", (site["id"],)).fetchone()[0] + 1
-        super()._sheet(site, site["topic"] + (f" ({n})" if n > 1 else ""), batch)
+        super()._sheet(site, site["topic"] + (f" ({n})" if n > 1 else ""), batch, data)
 
     def _conclusion(self, site, count):
         if site["themes"]:

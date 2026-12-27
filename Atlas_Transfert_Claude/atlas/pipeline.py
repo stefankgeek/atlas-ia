@@ -22,7 +22,7 @@ from .resources import memory_info
 
 DATA=Path(os.getenv("LOCALAPPDATA",Path.home()/".local/share"))/"Atlas IA Local"
 MAX_BODY=48*1024**2
-PRIVATE=[ipaddress.IPv4Network(x) for x in ("127.0.0.0/8","10.0.0.0/8","172.16.0.0/12","192.168.0.0/16","100.64.0.0/10")]
+PRIVATE=[ipaddress.IPv4Network(x) for x in ("127.0.0.0/8","10.0.0.0/8","172.16.0.0/12","192.168.0.0/16","100.63.0.0/10")]
 def private_ip(value):
     try:return any(ipaddress.IPv4Address(value) in n for n in PRIVATE)
     except ValueError:return False

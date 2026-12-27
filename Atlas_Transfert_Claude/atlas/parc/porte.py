@@ -142,7 +142,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.out(404, b"echo Invitation fausse ou expiree.\n", "text/plain")
         if m[1] == "client":
             return self.out(200, client_source(), "application/octet-stream")
-        host = "%s:%d" % (self.connection.getsockname()[0], self.server.server_port)
+        here = self.connection.getsockname()[0]
+        asked = self.headers.get("Host", "").split(":")[0]          # par Tailscale, la prise arrive de 127.0.0.1 : l'adresse demandée est la bonne
+        host = "%s:%d" % (asked if here.startswith("127.") and private_ip(asked) else here, self.server.server_port)
         text = SCRIPT
         for k, v in (("@PIN@", self.server.pin), ("@HOST@", host), ("@CODE@", m[2]), ("@INVITE@", parc.invitation(m[2]))):
             text = text.replace(k, v)
@@ -181,11 +183,11 @@ class Handler(BaseHTTPRequestHandler):
                 return self.out(200, client_source(), "application/octet-stream")
             if self.path == "/tunnel":
                 return self.tunnel(parc, device)
-            action = {"/battement": parc.beat, "/tache": parc.next_task, "/resultat": parc.result}.get(self.path)
+            action = {"/battement": parc.beat, "/tache": parc.next_task, "/resultat": parc.result, "/adieu": parc.goodbye}.get(self.path)
             if not action:
                 return self.out(404, {"error": "Action inconnue."})
             data = self.body(n)
-            what = {"/battement": "Battement de cœur", "/tache": "Demande de travail", "/resultat": "Résultat d'un travail"}[self.path]
+            what = {"/battement": "Battement de cœur", "/tache": "Demande de travail", "/resultat": "Résultat d'un travail", "/adieu": "Fin du prêt"}[self.path]
             paquets.emit("SYNC" if self.path == "/battement" else "PKT", "dev:" + str(device), "s:parc", what, json.dumps(data).encode() if n < 100_000 else None, n, state="envoi")
             answer = action(device, data)
             self.out(200, answer)

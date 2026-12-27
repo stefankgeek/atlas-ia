@@ -275,7 +275,7 @@ class Evolutive:
 
     # ------------------------------------------------------------------ mini-datacenter
     def machine_run(self, kind, data, device, seconds):
-        """v0.64.0 : durée mesurée d'une tâche. Le réseau « quelle machine pour quelle tâche » s'entraîne dessus."""
+        """v0.63.0 : durée mesurée d'une tâche. Le réseau « quelle machine pour quelle tâche » s'entraîne dessus."""
         from . import machines
         try:
             machines.record(self.store, kind, data, device, seconds)

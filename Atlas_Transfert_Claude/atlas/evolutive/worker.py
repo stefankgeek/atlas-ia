@@ -109,7 +109,7 @@ class Worker:
             return None
         return self.rng.choice(choices)
 
-    # v0.64.0 : chaque réseau a son carnet : échecs de suite, tours passés, repos jusqu'à une date. Un moteur sans rien d'utile
+    # v0.63.0 : chaque réseau a son carnet : échecs de suite, tours passés, repos jusqu'à une date. Un moteur sans rien d'utile
     # à faire attend, au lieu de relancer sans fin une croissance impossible.
     def rest(self, book, name, change=None):
         rows = self.store.get_meta(book, {}) or {}
@@ -200,7 +200,7 @@ class Worker:
         return r
 
     def tidy(self):
-        """Une fois : retire de la file les tâches à vide laissées par la panne d'avant la v0.64.0. Aucun réseau ni résultat n'est touché."""
+        """Une fois : retire de la file les tâches à vide laissées par la panne d'avant la v0.63.0. Aucun réseau ni résultat n'est touché."""
         if self.store.get_meta("dnge_réparé"):
             return
         with self.store.connect() as c:

@@ -6,6 +6,18 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.63.0 : tes PC travaillent ensemble, d'un clic
+
+- **Mes autres PC** : Atlas trouve tes PC où il est ouvert. « Inviter » affiche la demande sur l'autre écran, avec le même code des deux côtés. Tu acceptes pour 1, 4, 12 ou 24 heures, ou pour toujours. Plus de lien à copier.
+- **Avec ou sans Tailscale** : par Tailscale, rien ne s'ouvre dans le pare-feu. Sans lui, une case permet de rester sur le réseau de la maison.
+- **Puissance en %** : un curseur de 10 à 100 % par appareil, sur les deux PC. Le réglage le plus bas gagne. Une pause est possible quand quelqu'un se sert du PC, et son propre Atlas passe toujours avant.
+- **Notes et fiches réparties** : chaque machine libre prend une page ou une fiche. Un PC qui a Atlas prête aussi son IA, sans la modifier.
+- **Contrôle** : une information dont le nombre n'est pas dans la source est retirée. Ton PC refait un texte trop douteux, et la note de chaque réseau.
+- **IA plus grosse que la mémoire** : carte graphique, mémoire, machines reliées et SSD servent ensemble. C'est lent, surtout sans modèle MoE.
+- **Mesures gardées** : chaque essai réel, réussi ou raté, reste sur ton PC pour améliorer la répartition.
+
+Code : `atlas/parc/sonnette.py`, `atlas/parc/controle.py`, `atlas/parc/strategie.py`, `atlas/background.py`. Tests : `tests/test_sonnette.py`, `tests/test_parc.py`. Mode d'emploi : fiches « Inviter un autre PC d'un clic » et « Choisir la puissance prêtée, en % ».
+
 ## Nouveau v0.62.0 : le logo animé d'Atlas pendant les chargements
 
 - **Fenêtre de démarrage du PC** : le vrai logo d'Atlas, avec l'anneau et les points qui tournent, remplace l'ancien rond bleu. Il se fige si Atlas ne peut pas démarrer.

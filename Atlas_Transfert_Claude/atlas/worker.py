@@ -191,7 +191,7 @@ def main():
         args.bind=input("Adresse d'écoute [127.0.0.1] : ").strip() or "127.0.0.1"
     try:
         addr=ipaddress.IPv4Address(args.bind)
-        private=any(addr in ipaddress.IPv4Network(x) for x in ("127.0.0.0/8","10.0.0.0/8","172.16.0.0/12","192.168.0.0/16","100.64.0.0/10"))
+        private=any(addr in ipaddress.IPv4Network(x) for x in ("127.0.0.0/8","10.0.0.0/8","172.16.0.0/12","192.168.0.0/16","100.63.0.0/10"))
         if not private:raise ValueError()
     except ValueError:
         parser.error("Adresse IPv4 privée, loopback ou VPN CGNAT obligatoire ; aucune écoute publique.")

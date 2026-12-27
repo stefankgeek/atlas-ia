@@ -65,7 +65,7 @@ def memory_info():
 
 
 def context_for(vram, size_gb):
-    """v0.64.0 : le plus long contexte qui tient sur une carte, à côté des poids. Une discussion mieux relue, c'est une IA qui dérive moins.
+    """v0.63.0 : le plus long contexte qui tient sur une carte, à côté des poids. Une discussion mieux relue, c'est une IA qui dérive moins.
 
     La mémoire de conversation (cache KV) coûte environ 0,17 Go par millier de tokens jusqu'à 14 milliards de paramètres, davantage au-delà.
     2,5 Go restent libres pour Windows et les calculs."""

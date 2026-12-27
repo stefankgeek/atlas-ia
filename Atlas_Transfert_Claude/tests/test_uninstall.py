@@ -361,6 +361,17 @@ class PlanTests(Base):
             self.assertEqual(un.close_phone(self.places, lambda t: None), [])
         self.assertEqual(calls, [["serve", "--https=8443", "off"]])
 
+    def test_chemins_des_autres_pc(self):
+        """Seuls les chemins posés par Atlas sont retirés de Tailscale."""
+        calls = []
+
+        def run(args):
+            calls.append(args)
+            return json.dumps({"TCP": {"47815": {"TCPForward": "127.0.0.1:47815"}, "47814": {"TCPForward": "127.0.0.1:22"}}}) if args[1] == "status" else ""
+        with patch("atlas.telephone.tailscale", return_value="tailscale.exe"), patch("atlas.telephone.command", run):
+            self.assertEqual(un.close_bell(self.places, lambda t: None), [])
+        self.assertEqual([c for c in calls if c[-1] == "off"], [["serve", "--tcp=47815", "off"]])
+
     def test_modeles_sans_moteur(self):
         """Ollama déjà parti : les fichiers du modèle choisi sont effacés, pas ceux qu'un autre modèle utilise."""
         self.model("a:1", SHA, SHB)

@@ -52,7 +52,7 @@ SYNONYMS = {
     "creer": "create build", "construire": "build", "ameliorer": "improve refactor", "refactoriser": "refactor refactoring",
     "nettoyer": "cleanup refactor", "architecture": "architecture design system", "api": "api rest backend",
 }
-# v0.64.0 : mots présents dans presque toutes les demandes ou toutes les fiches. Seuls, ils ne choisissent rien : « crée-moi trois LED »
+# v0.63.0 : mots présents dans presque toutes les demandes ou toutes les fiches. Seuls, ils ne choisissent rien : « crée-moi trois LED »
 # ne doit pas appeler un skill dont le seul point commun est « créer ».
 WEAK = set("""creer cree crees create build faire fais donne donner donnes donnee donnees information informations infos info utiliser utilise utilisant utilisez
 utilisateur utilisateurs demande demander demandes demandee complet complete puissant puissante modulable dedie dedies document documents fournis fourni fichier file
@@ -269,7 +269,7 @@ class Selector:
         from .page import wants_page
         page = wants_page(text)                                 # v0.45.0 : une page web prend le designer et son skill
         from .comprehension import about_atlas
-        chosen_agent, found = None, not about_atlas(text)       # v0.64.0 : sur Atlas lui-même, le manuel répond, pas un skill
+        chosen_agent, found = None, not about_atlas(text)       # v0.63.0 : sur Atlas lui-même, le manuel répond, pas un skill
         if agent not in ("auto", "none", "", None):
             chosen_agent = self.library.get(agent)
         elif agent == "auto":

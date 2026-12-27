@@ -223,7 +223,7 @@ def reply(engine, memory, chat, user, model, web_mode="off", persona="general", 
     history = [h for h in memory.messages(chat) if not ((h.get("metadata") or {}).get("vision_offer") and not h["metadata"].get("model"))]
     warnings, sources, query = [], [], ""
     small = num_ctx <= 2048
-    # v0.64.0 : comprendre d'abord. La réponse d'avant était-elle à côté ? Faut-il réfléchir ? Parle-t-on d'Atlas ?
+    # v0.63.0 : comprendre d'abord. La réponse d'avant était-elle à côté ? Faut-il réfléchir ? Parle-t-on d'Atlas ?
     misread = bool(history) and history[-1]["role"] == "assistant" and comprehension.missed(user)
     reflex = bool(auto_think and not think and not online and not small and not images and comprehension.hard(user, misread))
     sheet, sheets = ("", []) if online or small else comprehension.atlas_context(user)
@@ -273,7 +273,7 @@ def reply(engine, memory, chat, user, model, web_mode="off", persona="general", 
     from . import vision
     if num_ctx > 2048 and (not images or vision.wants_file(user)):
         from .files import FILE_GUIDE
-        # v0.64.0 : le long mode d'emploi des fichiers ne part que s'il sert. Sinon, il pousse l'IA à fabriquer un fichier pour rien.
+        # v0.63.0 : le long mode d'emploi des fichiers ne part que s'il sert. Sinon, il pousse l'IA à fabriquer un fichier pour rien.
         system += "\n\n" + (FILE_GUIDE if online or images or files or comprehension.wants_files(user, history) else comprehension.FILE_NOTE)
         from . import page
         last = next((h["content"] for h in reversed(history) if h["role"] == "assistant"), "")
@@ -313,7 +313,7 @@ def reply(engine, memory, chat, user, model, web_mode="off", persona="general", 
         return comprehension.recall(history, budget)
     char_budget=max(0,(num_ctx-num_predict)*2-len(system)-len(user)-450) if num_ctx<=2048 else \
         max(10000,min(60000,int((num_ctx-num_predict)*2.4)-len(system)-len(user))) if deep else 10000
-    # v0.64.0 : la place restante se partage entre la discussion, les documents et les fichiers, selon le contexte de ce PC.
+    # v0.63.0 : la place restante se partage entre la discussion, les documents et les fichiers, selon le contexte de ce PC.
     room = max(0, int((num_ctx - num_predict) * 2.8) - len(system) - len(user) - 600)
     if not small and not deep and not online:
         char_budget = min(char_budget if num_ctx <= 8192 else 20000, max(1500, int(room * (.45 if history else .8))))

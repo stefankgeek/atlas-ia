@@ -22,7 +22,7 @@ questions: quel port ouvrir ; pare-feu ; port 9443 ; ouvrir un port sur la box
 mots: port pare-feu firewall 9443 9553 9600 11435 box
 voir: inscrire-machine port-occupe adresse-interface
 Atlas n'ouvre aucun port sur Internet. Seuls les PC que tu relies ont besoin d'un port sur ton réseau.
-Comment: 11435 : le moteur Ollama d'Atlas, réservé à ce PC. | 9443 : un PC relié avec NOEUD_ATLAS.bat. | 9553 : un PC relié avec NOEUD_MODELE.bat. | 9600 et suivants : un rig. | 47814 : le mini-datacenter, sur ce PC, quand il est démarré. | Si le pare-feu bloque, autorise seulement le port utile, sur le réseau privé.
+Comment: 11435 : le moteur Ollama d'Atlas, réservé à ce PC. | 9443 : un PC relié avec NOEUD_ATLAS.bat. | 9553 : un PC relié avec NOEUD_MODELE.bat. | 9600 et suivants : un rig. | 47814 : le mini-datacenter, sur ce PC, quand il est démarré. | 47815 : les invitations entre tes PC, par Tailscale, ou sur le réseau de la maison si tu l'as coché. | Si le pare-feu bloque, autorise seulement le port utile, sur le réseau privé.
 Exemple: Règle d'entrée TCP 9443 sur l'autre PC, limitée à l'adresse de ton PC principal.
 Conseil: Ne redirige jamais ces ports depuis ta box. Pour l'extérieur, utilise un VPN.
 

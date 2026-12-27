@@ -1,4 +1,4 @@
-"""« Ses progrès » (v0.64.0) : ce que ton IA a gagné, d'où elle partait, et ce que chaque matériel débloque.
+"""« Ses progrès » (v0.63.0) : ce que ton IA a gagné, d'où elle partait, et ce que chaque matériel débloque.
 
 Rien n'est estimé ici : les scores viennent des examens déjà passés, les dates de la base, le matériel de ce PC.
 """

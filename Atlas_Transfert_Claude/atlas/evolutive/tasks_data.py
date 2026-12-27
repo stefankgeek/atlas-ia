@@ -66,7 +66,7 @@ def _rows(name, items):
     return rows
 
 
-# v0.64.0 : exercices de code et d'électronique, avec une réponse que le calcul donne exactement.
+# v0.63.0 : exercices de code et d'électronique, avec une réponse que le calcul donne exactement.
 def brackets():
     """Le code est-il bien refermé ? Autant de oui que de non, et beaucoup de « non » ont le bon nombre de chaque signe."""
     rng, pairs, seen = random.Random(11), {"(": ")", "[": "]", "{": "}"}, {}

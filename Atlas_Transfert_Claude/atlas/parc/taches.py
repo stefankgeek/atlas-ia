@@ -14,7 +14,7 @@ class Queue:
     def __init__(self, clock=time.monotonic):
         self.clock, self.changed = clock, threading.Condition(threading.RLock())
         self.rows, self.history, self.turns = {}, [], {}
-        # v0.64.0, branchés par le serveur : ce qu'une tâche a duré, et le retard prévu de cet appareil sur le plus rapide.
+        # v0.63.0, branchés par le serveur : ce qu'une tâche a duré, et le retard prévu de cet appareil sur le plus rapide.
         self.done, self.handicap = lambda kind, data, device, seconds: None, lambda device, kind, data: 0
 
     def add(self, kind, data, label="", only="", priority=5, fits=None, tries=TRIES):
