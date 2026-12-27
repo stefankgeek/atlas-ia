@@ -37,6 +37,18 @@ Code : `atlas/comprehension.py`, `atlas/progres.py`, `atlas/morceaux.py`, `atlas
 
 Code : `atlas/parc/sonnette.py`, `atlas/parc/controle.py`, `atlas/parc/strategie.py`, `atlas/background.py`. Tests : `tests/test_sonnette.py`, `tests/test_parc.py`. Mode d'emploi : fiches « Inviter un autre PC d'un clic » et « Choisir la puissance prêtée, en % ».
 
+### Atlas travaille dans un dossier de code, et sur son propre programme
+
+- **Dans un dossier** : « Confier un travail » lit le plan du code, cherche, change des lignes précises et vérifie la syntaxe. Il suit les consignes d'un fichier ATLAS.md, AGENTS.md ou CLAUDE.md.
+- **Commandes et tests** : nouveau droit, décoché au départ. Atlas te montre chaque commande avant de la lancer. Elle a les mêmes droits que toi sur le PC : lis-la avant d'accepter.
+- **Avant et après** : chaque ligne changée, en rouge et en vert. « Annuler les changements » remet aussi ce qu'une commande a modifié.
+- **Continuer la conversation** : donne une précision pendant le travail, ou la suite quand il est fini.
+- **Le programme d'Atlas** : Atlas modifie une copie, jamais l'Atlas ouvert. La copie est testée, essayée à part, puis installée seulement si tu le décides, au démarrage suivant.
+- **Retour en arrière** : une version qui ne démarre pas est annulée toute seule. « Revenir à la version officielle » ou REVENIR_VERSION_OFFICIELLE.bat défait tout. Tes discussions et tes données ne changent pas.
+- **Tout reste sur ton PC** : c'est ton IA locale qui travaille.
+
+Code : `atlas/agent.py`, `atlas/agent_outils.py`, `atlas/commandes.py`, `atlas/programme.py`. Tests : `tests/test_commandes.py`, `tests/test_programme.py`. Mode d'emploi : fiches « Coder avec Atlas dans un dossier » et « Faire travailler Atlas sur son propre programme ».
+
 ### Le logo animé d'Atlas pendant les chargements
 
 - **Fenêtre de démarrage du PC** : le vrai logo d'Atlas, avec l'anneau et les points qui tournent, remplace l'ancien rond bleu. Il se fige si Atlas ne peut pas démarrer.
