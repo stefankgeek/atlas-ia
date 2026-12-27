@@ -179,6 +179,15 @@ def outline(name, text):
     return [f"{i}: {line.strip()[:110]}" for i, line in enumerate(text.split("\n"), 1) if len(line) < 2000 and OUTLINE.match(line)]
 
 
+DEFINED = re.compile(r"\b(?:def|class|function|func|fn|struct|interface|enum)\s+([A-Za-z_]\w*)")
+
+
+def lost(before, after):
+    """Fonctions et classes disparues dans un remplacement. Un simple renommage n'en fait pas partie."""
+    old, new = set(DEFINED.findall(before)), set(DEFINED.findall(after))
+    return [] if new - old else sorted(old - new)
+
+
 def digest(path):
     h = hashlib.sha256()
     with open(path, "rb") as f:
@@ -495,7 +504,7 @@ class Folder:
         n = body.count(old)
         if n != 1:
             raise ToolError("Texte introuvable : relis le fichier." if not n else f"Ce texte apparaît {n} fois : donne un passage plus long.")
-        return self._edited(p, body.replace(old, new), style, body[:body.index(old)].count("\n") + 1, new.count("\n") + 1)
+        return self._edited(p, body.replace(old, new), style, body[:body.index(old)].count("\n") + 1, new.count("\n") + 1, body if new.strip() else "")
 
     def replace_lines(self, chemin, debut, fin, contenu="", **_):
         """Remplace les lignes ``debut`` à ``fin`` comprises. ``fin`` = ``debut`` - 1 : insère avant ``debut``."""
@@ -509,14 +518,17 @@ class Folder:
         if re.match(r"\s*\d+\| ", new):
             raise ToolError("Donne le texte sans les numéros de ligne.")
         put = new.split("\n") if str(contenu) else []
-        return self._edited(p, "\n".join(rows[:first - 1] + put + rows[last:]), style, first, len(put))
+        said = self._edited(p, "\n".join(rows[:first - 1] + put + rows[last:]), style, first, len(put), body if put else "")
+        gone = rows[first - 1:last]
+        return said + ("\nLignes retirées :\n" + numbered([x[:300] for x in gone[:12]], first) + (f"\n… et {len(gone) - 12} autres" if len(gone) > 12 else "") if gone else "")
 
-    def _edited(self, p, text, style, first, count):
+    def _edited(self, p, text, style, first, count, before=""):
         """Écrit, puis montre l'endroit modifié : l'IA voit son erreur tout de suite."""
         said = self.put(p, source_bytes(text, style))
         rows, a = text.split("\n"), max(1, first - 3)
         b = min(len(rows), first + min(count, 40) + 2)
-        return f"{said}\n" + numbered([x[:300] for x in rows[a - 1:b]], a) + self._warn(p, text)
+        return f"{said}\n" + numbered([x[:300] for x in rows[a - 1:b]], a) + self._warn(p, text) + (
+            f"\nATTENTION, ce changement a retiré {', '.join(gone[:5])} du fichier. Si ce n'est pas voulu, remets tout de suite la ligne qui manque." if (gone := lost(before, text)) else "")
 
     def convert(self, source, destination, **_):
         p, q = self.path(source), self.path(destination, new=True)
