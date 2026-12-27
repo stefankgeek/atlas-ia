@@ -1199,6 +1199,12 @@ class Handler(BaseHTTPRequestHandler):
                         meta={"sources":[],"memory":[],"query":"","warnings":[],"model":"","task_offer":offer_task}
                         m.add_exchange(cid,user,answer,meta)
                         self.json({"answer":answer,"metadata":meta});return
+                    seen=None if files or images or user.strip().startswith("=") else self.state.core.answer(user)
+                    if seen:
+                        # v0.56.0 : « vois-tu mes téléphones ? » : l'état réel, sans IA qui devine.
+                        meta={"sources":[],"memory":[],"query":"","warnings":[],"model":"","devices":True}
+                        m.add_exchange(cid,user,seen,meta)
+                        self.json({"answer":seen,"metadata":meta});return
                     evo.user_active()   # Guardian suspend les moteurs : ta demande reste prioritaire
                     own=None if user.strip().startswith("=") or files else evo.chat_answer(user)
                     if own:

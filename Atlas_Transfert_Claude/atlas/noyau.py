@@ -7,6 +7,7 @@ import json
 import re
 import threading
 import time
+import unicodedata
 
 FRESH = 15                       # la page ouverte d'un téléphone appelle toutes les 4 secondes
 SLOW = 30                        # Tailscale et les PC experts ne sont interrogés qu'au plus toutes les 30 secondes
@@ -14,6 +15,10 @@ MOBILE = {"android": "Android", "ios": "iPhone ou iPad"}
 LABELS = {"calcule": "Calcule", "pret": "Prêt à calculer", "telecommande": "Connecté, télécommande seulement", "pause": "Connecté, calcul en pause", "expert": "Connecté, répond comme expert",
           "absent": "Pas connecté", "a_relier": "Dans Tailscale, pas relié à Atlas"}
 ABOUT = re.compile(r"t[ée]l[ée]phone|smartphone|tablette|appareil|mini-?\s?data|datacenter|noyau|batterie|puissance|t[âa]ches? de fond|\b(pixel|iphone|android|samsung)\b|autres? pc|qui (calcule|travaille)|connect[ée]s?\b|reli[ée]s?\b", re.I)
+# Question dont la réponse est la liste des appareils : Atlas la donne lui-même, car une petite IA prétend ne rien voir.
+NOUN = r"(?:telephones?|smartphones?|portables?|tablettes?|appareils?|pixel|iphones?|ipads?|android)"
+SEE = re.compile(r"\b(?:voi[srt]?|voyez|detectes?|reconnais|connait|connais|connectee?s?|reliee?s?|en ligne|disponibles?|calculent?|travaillent?|branchee?s?|en charge|statut|status|etat|que fai(?:t|s)|que font|fait quoi|font quoi|(?:combien|niveau|quelle)\b.*\bbatterie)\b")
+OTHER = re.compile(r"\b(?:comment|pourquoi|pas|aide|aider|panne|repar\w*|esp32|esp8266|arduino|raspberry|bluetooth|usb|wifi|wi-fi|ecran|gonfl\w*|chauff\w*|achet\w*|choisir|meilleure?s?|conseil\w*|code|script|programme|application|site|page|circuit|schema|chang\w*|rempla\w*|ecris|explique|c'est quoi|qu'est-ce)\b")
 ONLINE = ("calcule", "pret", "telecommande", "pause", "expert")
 
 
@@ -105,10 +110,33 @@ class Core:
         order = list(LABELS)
         return sorted(({**r, "label": LABELS[r["state"]], "connected": r["state"] in ONLINE} for r in rows), key=lambda r: order.index(r["state"]))
 
+    def names(self):
+        return [d["name"].split()[0] for d in [*self.state.plus.phone.config["devices"], *self.state.parc.config["devices"]] if d["name"].split() and len(d["name"].split()[0]) > 3]
+
+    def answer(self, question):
+        """v0.56.0 : « vois-tu les téléphones connectés ? » : la liste réelle, écrite par Atlas sans passer par une IA. None pour toute autre question."""
+        q = "".join(c for c in unicodedata.normalize("NFD", question.lower().replace("\u2019", "'")) if not unicodedata.combining(c)).strip()
+        if re.search(r"\btu\b.{0,12}\bvoi|\bvoi[st]?[- ]tu\b", q):         # « pourquoi tu ne vois pas mon téléphone ? » : la même réponse convient
+            q = re.sub(r"\b(?:pourquoi|pas)\b", "", q)
+        named = any(re.search(r"\b" + re.escape(n.lower()) + r"\b", q) for n in self.names())
+        if len(q) > 110 or "\n" in q or q.startswith(("connecte ", "relie ")) or not (named or re.search(r"\b" + NOUN + r"\b", q)) or not SEE.search(q) or OTHER.search(q):
+            return None
+        self.refresh()
+        rows, brains = self.devices(), {d["id"]: d["ia"] for d in self.state.parc.config["devices"] if d.get("ia")}
+        on, off = [r for r in rows if r["connected"]], [r for r in rows if not r["connected"]]
+        if not rows:
+            return "Aucun appareil n'est relié à Atlas pour l'instant. Pour relier un téléphone, ouvre « Appareils connectés », puis « Mon téléphone »."
+        lines = [(f"Je vois {len(on)} appareil{'s' if len(on) > 1 else ''} connecté{'s' if len(on) > 1 else ''} en ce moment :" if on else "Aucun appareil n'est connecté en ce moment."), ""]
+        for r in on:
+            facts = [f"{r['label'].lower()}" + (f" ({r['work']})" if r["work"] else ""), *[f for f in r.get("facts") or [] if f.startswith(("batterie", "dernier"))], f"petite IA : {brains[r['id']]}" if r["id"] in brains else ""]
+            lines.append(f"- **{r['name']}** : " + ", ".join(f for f in facts if f) + ".")
+        if off:
+            lines += ["", "Pas connecté" + ("s" if len(off) > 1 else "") + " : " + ", ".join(r["name"] + (" (dans Tailscale, pas relié à Atlas)" if r["state"] == "a_relier" else "") for r in off) + ". Un téléphone apparaît quand sa page d'Atlas est ouverte."]
+        return "\n".join(lines)
+
     def brief(self, question):
         """v0.56.0 : ce que l'IA locale sait des appareils, seulement si la question en parle. Rien pour une IA en ligne."""
-        names = [d["name"].split()[0] for d in [*self.state.plus.phone.config["devices"], *self.state.parc.config["devices"]] if d["name"].split()]
-        if not ABOUT.search(question) and not any(len(n) > 3 and n.lower() in question.lower() for n in names):
+        if not ABOUT.search(question) and not any(n.lower() in question.lower() for n in self.names()):
             return ""
         self.refresh()
         brains = {d["id"]: d["ia"] for d in self.state.parc.config["devices"] if d.get("ia")}
@@ -117,7 +145,7 @@ class Core:
             facts = [r["work"] if r["work"] and r["work"] != r["label"] else "", *(r.get("facts") or [] if r["connected"] else []), f"petite IA {brains[r['id']]}" if r["id"] in brains else "",
                      f"Atlas occupe {r['atlas']} % de son processeur" if r.get("atlas") is not None else ""]
             lines.append(f"- {r['name']} : {r['label'].lower()}" + "".join(" ; " + x for x in facts if x))
-        return ("APPAREILS D'ATLAS (état réel, lu à l'instant ; réponds avec ces valeurs, sans en inventer) :\n" + ("\n".join(lines) or "- aucun appareil relié à Atlas") +
+        return ("APPAREILS RELIÉS À ATLAS. Tu les vois vraiment : Atlas vient de lire leur état. Si on te parle d'eux, réponds avec ces valeurs, sans en inventer, et ne dis jamais que tu ne peux pas les voir.\n" + ("\n".join(lines) or "- aucun appareil relié à Atlas") +
                 f"\nMini-datacenter : {'en marche' if self.state.parc.config['on'] else 'arrêté'}. Un appareil qui prête sa puissance entraîne de petits réseaux et, s'il a une petite IA, prend des notes et trouve des titres. "
                 "Cette réponse-ci est écrite par le PC.")
 
