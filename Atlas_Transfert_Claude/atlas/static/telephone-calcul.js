@@ -1,14 +1,16 @@
 "use strict";
 // Calcul dans la page du téléphone (v0.48.0), sans rien installer. Un seul fil, hors de l'affichage : la page reste fluide.
 // Même réseau et même apprentissage (Adam, entropie croisée) que atlas/parc/appareil.py. Le PC refait la note de chaque résultat.
-let on=false,power={},info={};
+let on=false,power={},info={},worked=0,mark=performance.now(),used=0;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function api(data){
   const r=await fetch("/calcul",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)}),d=await r.json().catch(()=>({}));
   if(!r.ok)throw Error(d.error||"Le PC a refusé.");return d;
 }
 const tell=(state,more={})=>postMessage({state,...more});
-const report=(task="",progress=0)=>({battery:power,task,progress,threads:1,share:false,cpu:null});
+/** Part de tout le processeur du téléphone que ce calcul occupe, mesurée depuis le dernier envoi. La page ne voit pas le reste. */
+function share(){const now=performance.now();if(now-mark>1000){used=100*Math.min(1,worked/(now-mark))/(info.cores||1);worked=0;mark=now}return Math.round(used)}
+const report=(task="",progress=0)=>({atlas:share(),battery:power,task,progress,threads:1,share:false,cpu:null});
 /** Deux nombres au hasard, reproductibles : même graine, même tirage. */
 function random(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function shapes(p){
@@ -28,7 +30,7 @@ async function train(p,rows,steps,weights,check){
   if(!f||!rows.length||weights&&weights.length!==n)throw Error("Réseau demandé invalide.");
   const W=weights?Float32Array.from(weights):startWeights(p),G=new Float32Array(n),M=new Float32Array(n),V=new Float32Array(n),L=p.longueur,D=p.dim,P=p.positions,C=p.classes,batch=Math.min(p.lot,rows.length),rnd=random((p.graine||0)+1);
   const layers=[];let at=256*D,size=L*D;for(const m of[...p.couches,P*C]){layers.push({m,size,w:at,b:at+m*size,h:new Float32Array(m),d:new Float32Array(m),g:new Float32Array(m)});at+=m*size+m;size=m}
-  const x0=new Float32Array(L*D),g0=new Float32Array(L*D),last=layers.length-1,losses=[];let seen=performance.now();
+  const x0=new Float32Array(L*D),g0=new Float32Array(L*D),last=layers.length-1,losses=[];let seen=performance.now(),begin=seen;
   for(let step=1;step<=steps;step++){
     G.fill(0);let loss=0;
     for(let k=0;k<batch;k++){
@@ -50,7 +52,7 @@ async function train(p,rows,steps,weights,check){
     losses.push(loss/(batch*P));if(!Number.isFinite(loss))throw Error("Ce réseau diverge.");
     const c1=1-.9**step,c2=1-.999**step;
     for(let i=0;i<n;i++){M[i]=.9*M[i]+.1*G[i];V[i]=.999*V[i]+.001*G[i]*G[i];W[i]-=p.lr*(M[i]/c1)/(Math.sqrt(V[i]/c2)+1e-8)}
-    if(performance.now()-seen>4000||step===steps){seen=performance.now();await check(step/steps)}
+    if(performance.now()-seen>4000||step===steps){seen=performance.now();worked+=seen-begin;await check(step/steps);begin=performance.now()}
   }
   const end=losses.slice(-20);return{weights:W,loss:end.reduce((a,b)=>a+b,0)/end.length,done:steps*batch};
 }

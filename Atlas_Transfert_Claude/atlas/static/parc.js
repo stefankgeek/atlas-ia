@@ -67,6 +67,7 @@
     f.append(fact("Puissance mesurée",d.power==null?"Pas encore mesurée":d.power+" % de ce PC"));if(d.nn_power)f.append(fact("Petits réseaux",num(d.nn_power)+" exemples/s"));
     if(d.online){
       if(l.cpu!=null)f.append(fact("Processeur",num(l.cpu)+" %",l.cpu));
+      if(l.atlas!=null)f.append(fact("Processeur utilisé par Atlas",num(l.atlas)+" %",l.atlas));
       if(l.ram)f.append(fact("RAM libre",gib(l.ram_free)+" sur "+gib(l.ram),100-l.ram_free*100/l.ram));
       if(g?.vram)f.append(fact("VRAM libre",(g.vram_free==null?"–":gib(g.vram_free))+" sur "+gib(g.vram),g.vram_free==null?null:100-g.vram_free*100/g.vram));if(g?.load!=null)f.append(fact("Carte graphique",num(g.load)+" %",g.load));
       f.append(fact("Température",l.temp?num(l.temp)+" °C":b.temp?num(b.temp)+" °C (batterie)":"Non lisible"));if(b.present)f.append(fact("Batterie",num(b.percent)+" %"+(b.plugged?", en charge":""),b.percent));

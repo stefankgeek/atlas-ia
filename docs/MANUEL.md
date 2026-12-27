@@ -408,7 +408,7 @@ Au-dessus des jauges, un dessin montre ton PC au centre et tes appareils autour,
 
 **Exemple** : « 2 connectés · 1 calcule » et « Agent Rédacteur · Skill Écrire clairement ».
 
-**Conseil** : Un téléphone en bleu ne calcule pas : appuie sur « Utiliser sa puissance », puis accepte sur le téléphone. Sa charge n'est pas affichée, car une page web ne peut pas la mesurer. Il passe en « Pas connecté » quand sa page est fermée ou son écran éteint.
+**Conseil** : Un téléphone en bleu ne calcule pas : appuie sur « Utiliser sa puissance », puis accepte sur le téléphone. Quand il calcule, tu lis sa batterie, sa vitesse et la part de processeur utilisée par Atlas ; sa charge totale et sa mémoire libre restent inconnues d'une page web. Il passe en « Pas connecté » quand sa page est fermée ou son écran éteint.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/noyau.webp" alt="Capture : Le noyau : tes appareils et ce qu'ils font" width="620">
 

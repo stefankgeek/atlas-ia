@@ -148,9 +148,9 @@ def core(state):
 
     def row(i, name, kind, what, cpu=None, gpu=None, ram=None, work="", progress=None, **more):
         return {"id": i, "name": name, "kind": kind, "state": what, "label": LABELS[what], "connected": what in ONLINE, "cpu": cpu, "gpu": gpu, "ram": ram, "work": work, "progress": progress, "seen": None, "via": "parc", **more}
-    rows = [row("fixe", "PC du salon", "pc", "calcule", 58, 71, 46, "Prête sa mémoire à ton IA"), row("pi", "Raspberry du garage", "mini", "pret", 6, None, 19), row("tel-1", "Mon téléphone", "telephone", "telecommande", via="telephone", seen=NOW),
+    rows = [row("fixe", "PC du salon", "pc", "calcule", 58, 71, 46, "Prête sa mémoire à ton IA"), row("pi", "Raspberry du garage", "mini", "pret", 6, None, 19), row("tel-1", "Mon téléphone", "telephone", "pret", via="telephone", seen=NOW, atlas=0, facts=["9 cœurs", "8 Go de mémoire", "Mali-G715", "20 900 exemples par seconde", "batterie 86 %, en charge"]), row("tel-2", "Tablette", "tablette", "telecommande", via="telephone", seen=NOW),
             row("nas", "NAS du bureau", "nas", "absent"), row("ts-tablette", "tablette-salon", "telephone", "a_relier", via="tailscale", system="Android", online=True)]
-    view = {"pc": {"name": "Ce PC", "cpu": 23, "ram": 41, "gpu": 64, "vram": 78, "busy": True}, "devices": rows, "last": None, "connected": 3, "computing": 1, "sharing": True,
+    view = {"pc": {"name": "Ce PC", "cpu": 23, "ram": 41, "gpu": 64, "vram": 78, "busy": True}, "devices": rows, "last": None, "connected": 4, "computing": 1, "sharing": True,
             "work": [{"what": "Réponse en cours", "agent": "Rédacteur", "skills": ["Écrire clairement"], "model": "qwen3:8b"}]}
     state.core.view = lambda: view
 

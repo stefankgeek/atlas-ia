@@ -9,8 +9,8 @@
     if(known(value))g.append(svgEl("circle",{cx:x,cy:y,r,class:"front"+(value>=90?" high":""),"stroke-dasharray":`${round*Math.min(100,value)/100} ${round}`,transform:`rotate(-90 ${x} ${y})`}));
     return g;
   }
-  const load=d=>d.gpu??d.cpu;
-  function describe(d){return d.name+" : "+d.label.toLowerCase()+(d.work?", "+d.work:"")+(known(d.cpu)?", processeur "+percent(d.cpu):"")+(known(d.gpu)?", carte graphique "+percent(d.gpu):"")}
+  const load=d=>d.gpu??d.cpu??d.atlas;
+  function describe(d){return d.name+" : "+d.label.toLowerCase()+(d.work?", "+d.work:"")+(known(d.cpu)?", processeur "+percent(d.cpu):"")+(known(d.gpu)?", carte graphique "+percent(d.gpu):"")+(known(d.atlas)?", Atlas y utilise "+percent(d.atlas)+" du processeur":"")}
   function picture(d,big){
     const W=big?520:220,H=big?300:112,cx=W/2,cy=H/2,svg=svgEl("svg",{viewBox:`0 0 ${W} ${H}`,class:"core-svg","aria-hidden":"true"}),core=big?34:17,cell=big?21:11,shown=d.devices.slice(0,MAX),extra=d.devices.length-shown.length;
     const links=svgEl("g"),cells=svgEl("g"),n=shown.length;
@@ -49,7 +49,9 @@
     $("core-works").replaceChildren(...(works.length?works:[el("p","hint",d.last?"Rien en ce moment. Dernière réponse, le "+when(d.last.end)+" : "+(who(d.last)||"sans agent ni skill")+(d.last.model?" · IA "+short(d.last.model):"")+".":"Rien en ce moment.")]));
     const pc=card("Ce PC","principal","Le centre","Il répond et partage le travail.",[["CPU",d.pc.cpu],["GPU",d.pc.gpu],["RAM",d.pc.ram],["VRAM",d.pc.vram]]);
     $("core-devices").replaceChildren(pc,...d.devices.map(x=>{
-      const c=card(x.name,x.state,x.label,text(x),[["CPU",x.cpu],["GPU",x.gpu],["RAM",x.ram]]);
+      const c=card(x.name,x.state,x.label,text(x),[["CPU",x.cpu],["GPU",x.gpu],["RAM",x.ram],["Atlas",x.atlas]]);
+      if(x.facts?.length){const f=x.facts.join(" · ");c.append(el("p","core-facts",f[0].toUpperCase()+f.slice(1)+"."))}
+      if(known(x.atlas))c.append(el("p","core-facts","« Atlas » est la part du processeur du téléphone utilisée par ce calcul. Android et iOS ne donnent pas à une page le reste de l'usage, ni la mémoire libre."));
       if(x.via==="telephone"&&!x.asked&&(x.state==="telecommande"||x.state==="absent")){const row=el("div","button-row");row.append(button("Utiliser sa puissance",async()=>{try{await api("/api/parc/demander",{id:x.id.slice(4)});last="";await refresh()}catch(e){$("core-count").textContent=e.message}},"secondary"));c.append(row)}
       return c;
     }));

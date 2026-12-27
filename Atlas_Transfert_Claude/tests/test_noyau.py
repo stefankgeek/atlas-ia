@@ -4,7 +4,7 @@ import time
 import unittest
 from unittest.mock import patch
 
-from atlas import noyau
+from atlas import noyau, parc
 from tests import test_plus
 
 TAILSCALE = {"BackendState": "Running", "Self": {"DNSName": "pc.essai.ts.net.", "UserID": 1}, "Peer": {
@@ -75,6 +75,24 @@ class CoreTests(test_plus.Base):
             self.assertEqual(ask("tache", info={"cores": 8})["task"]["kind"], "mesure")
             self.assertEqual((ask("etat")["ask"], self.get("/api/parc")["phones"], self.rows()["Mon téléphone"]["connected"]), (False, [], True))
             self.parc.switch(False)
+
+    def test_etat_reel_du_telephone(self):
+        self.assertLess(parc.PAGE_WAIT + 3, parc.LOST, "le téléphone paraîtrait absent entre deux demandes")
+        _, cookie = self.pair()
+        self.parc.config["on"] = True
+        try:
+            call = lambda **kw: json.loads(self.mobile("POST", "/calcul", kw, cookie)[1])
+            t = call(action="tache", info={"cores": 9, "ram": 8, "gpu": "ANGLE (ARM, Mali-G715, OpenGL ES 3.2)"}, atlas=11.2, battery={"present": True, "percent": 86, "plugged": True})["task"]
+            with patch.object(self.parc.child, "bench") as bench:
+                call(action="resultat", id=t["id"], result={"sha": 947, "reseau": 20949, "reseau_pc": {"latence": 17.9}})
+            bench.assert_called_once()
+            self.parc.queue.collect(t["id"])
+            d = self.rows()["Mon téléphone"]
+            self.assertEqual((d["atlas"], d["cpu"], d["ram"]), (11, None, None))
+            self.assertEqual(d["facts"][:6], ["9 cœurs", "8 Go de mémoire", "Mali-G715", "20\u202f949 exemples par seconde", "réponse en 18 ms", "batterie 86 %, en charge"])
+            self.assertTrue(d["facts"][6].startswith("dernier travail fini : Mesurer"), d["facts"])
+        finally:
+            self.parc.config["on"] = False
 
     def test_page_ouverte_laisse_une_trace(self):
         said = []

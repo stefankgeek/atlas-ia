@@ -27,6 +27,7 @@ CODE_LIFE, TRIES, MAX_DEVICES = 600, 5, 32
 LOST = 15               # secondes sans nouvelles avant de dire qu'un appareil est absent
 WATTS = {"telephone": 5, "tablette": 8, "mini": 8, "nas": 30, "portable": 45, "pc": 200, "serveur": 300}       # ordres de grandeur en plein calcul
 ASK_LIFE = 600                  # une demande faite à un téléphone tient 10 minutes
+PAGE_WAIT = 8                   # attente d'un travail par la page : bien plus courte que LOST, sinon le téléphone paraît absent entre deux appels
 PAGE_FRESH = 15                 # la page ouverte d'un téléphone appelle toutes les 4 secondes
 DEFAULT = {"on": False, "mode": "auto", "port": porte.PORT, "devices": [], "bench": {}, "results": {}, "active": None, "petites": False, "limits": {}}
 NUMBERS = {"coeurs": (0, 512), "ram": (0, 4096), "batterie": (5, 100), "chaleur": (0, 110)}
@@ -285,10 +286,12 @@ class Parc:
 
     def heard(self, i, data):
         """Garde les nouvelles de l'appareil. Les valeurs viennent du réseau : seuls les champs connus sont lus."""
-        keep = {k: data.get(k) for k in ("cpu", "ram", "ram_free", "temp", "watts", "disk_free", "threads", "lend", "progress") if isinstance(data.get(k), (int, float))}
+        keep = {k: data.get(k) for k in ("cpu", "ram", "ram_free", "temp", "watts", "disk_free", "threads", "lend", "progress", "atlas") if isinstance(data.get(k), (int, float))}
         keep.update({k: str(data.get(k) or "")[:200] for k in ("blocked", "task", "brain", "error")}, share=bool(data.get("share")), engine_ready=bool(data.get("engine_ready")), local=clean_safe(data.get("local")),
                     battery={k: v for k, v in (data.get("battery") if isinstance(data.get("battery"), dict) else {}).items() if isinstance(v, (int, float, bool))},
                     gpus=[{k: g.get(k) for k in ("name", "vendor", "vram", "vram_free", "load", "temp", "watts") if isinstance(g.get(k), (str, int, float))} for g in (data.get("gpus") if isinstance(data.get("gpus"), list) else [])[:16] if isinstance(g, dict)])
+        if "atlas" in keep:
+            keep["atlas"] = max(0, min(100, round(keep["atlas"])))
         with self.lock:
             fresh = not self.seen(i)
             self.live[i] = {**keep, "seen": time.monotonic()}
@@ -338,6 +341,8 @@ class Parc:
                 self.device(i)["bench"] = {**{k: v for k, v in value.items() if k in ("sha", "memoire", "reseau", "threads", "numpy") and isinstance(v, (int, float, bool))}, "at": time.time(),
                                            "reseau_pc": {k: v for k, v in (value.get("reseau_pc") or {}).items() if isinstance(v, (int, float))}}
                 self.save()
+                if not self.config["bench"]:
+                    self.child.bench()              # sans mesure de ce PC, la puissance de l'appareil ne se compare à rien
         return {"ok": self.queue.finish(i, tid, value if isinstance(value, dict) else None, str(data.get("error") or "")[:300], str(data.get("stopped") or "")[:200])}
 
     # ------------------------------------------------------------------ téléphone sans installation (page web)
@@ -374,7 +379,7 @@ class Parc:
         b, L = self.live[i]["battery"], self.limits(i)
         if b and not b.get("plugged") and (L["secteur"] or (b.get("percent") or 100) < L["batterie"]):
             return {"task": None, "blocked": "branche ce téléphone pour reprendre", "rest": 20}
-        return {"task": self.queue.wait_task(i, 15, self.fits(i)), "rest": 1}
+        return {"task": self.queue.wait_task(i, PAGE_WAIT, self.fits(i)), "rest": 1}
 
     def linked(self):
         """Téléphones reliés à Atlas dans « Mon téléphone »."""

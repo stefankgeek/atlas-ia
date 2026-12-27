@@ -772,4 +772,5 @@ v0.52.0-exp (vrai programme Arduino, Pico ou ESP32 dans la simulation), 26/12/20
 v0.53.0-exp (le téléphone prête sa puissance), 27/12/2026 :
 - Constaté chez l'utilisateur, en lecture seule : le Pixel 8a était relié, mais n'avait jamais prêté sa puissance ; le mini-datacenter ne le montrait pas.
 - Page du téléphone dans Chromium (Pixel 7 imité) : Atlas muet, script jamais reçu, erreur 502, téléphone non relié, demande du PC, reprise automatique, mini-datacenter arrêté. Un message est affiché dans chaque cas.
-- NON vérifié : l'accord et la reprise sur un vrai téléphone, l'autonomie de la batterie pendant un long calcul.
+- Vrai Pixel 8a, avec la 0.52.0 : relié, premier calcul fait (20 949 exemples par seconde sur un cœur, 18 ms). Part de processeur mesurée dans Chromium : 25 % sur 4 cœurs pendant un calcul, 0 % au repos.
+- NON vérifié : le bouton « Utiliser sa puissance » et la reprise sur un vrai téléphone, la batterie pendant un long calcul. Page noire vue une fois sur le Pixel : aucune demande n'arrivait au PC, cause non prouvée.

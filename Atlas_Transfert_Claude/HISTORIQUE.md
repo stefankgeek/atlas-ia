@@ -11,6 +11,7 @@ nombre de langages, fonctions « à développer ») ne correspondent plus toujou
 - **Un bouton sur le PC** : « Utiliser sa puissance », dans « Mini-datacenter » et dans le noyau, démarre le partage et le demande au téléphone. Sur le téléphone, « Prêter sa puissance » suffit, une seule fois : il reprend ensuite tout seul quand sa page est ouverte.
 - **Le mini-datacenter montre les téléphones reliés**, même quand ils ne prêtent rien, et dit ce qui manque. Avant, ils n'y étaient pas, et l'on croyait le partage en marche.
 - **Plus besoin du chargeur pour commencer** : « Seulement pendant la charge » devient un choix. Sous 30 % de batterie, le calcul se met en pause.
+- **L'état réel du téléphone dans le noyau** : batterie, vitesse mesurée, dernier travail fini et part du processeur utilisée par Atlas. Il ne passe plus pour absent entre deux demandes de travail.
 - **« Ajouter un appareil » propose d'abord un téléphone.** Le dessin réservé à Termux, qui ouvrait une recherche avec l'appareil photo, est rangé à part.
 - **Jamais de page vide** : la page du téléphone affiche « Connexion à ton PC… », abandonne une connexion morte, réessaie et dit quoi vérifier. Chaque ouverture laisse une ligne dans le journal d'activité.
 

@@ -4,6 +4,7 @@ Pour chacun : connecté ou non, simple télécommande ou vrai calcul, charge mes
 Rien n'est deviné : une charge inconnue vaut None. Un téléphone qui ouvre seulement la page ne sait pas donner sa charge.
 """
 import json
+import re
 import threading
 import time
 
@@ -52,6 +53,18 @@ class Core:
             self.busy = False
 
     # ------------------------------------------------------------------ appareils
+    def facts(self, d, live):
+        """Ce que l'appareil a mesuré ou annoncé, en phrases courtes. Une valeur inconnue est absente."""
+        info, bench, b = d["info"], d.get("bench") or {}, live.get("battery") or {}
+        number = lambda n: f"{n:,.0f}".replace(",", "\u202f")
+        gpu = str(((info.get("gpus") or [{}])[0]).get("name") or "")
+        gpu = re.sub(r"^ANGLE \([^,]*,\s*([^,)]*).*$", r"\1", gpu)
+        done = next((t for t in self.state.parc.queue.view()["done"] if t.get("device") == d["id"] and t.get("state") == "fait"), None)
+        out = [f"{info['cores']} cœurs" if (info.get("cores") or 0) > 1 else "", f"{info['ram']:g} Go de mémoire" if d.get("page") and info.get("ram") else "", gpu,
+               f"{number(bench['reseau'])} exemples par seconde" if bench.get("reseau") else "", f"réponse en {number(bench['reseau_pc']['latence'])} ms" if (bench.get("reseau_pc") or {}).get("latence") else "",
+               f"batterie {number(b['percent'])} %" + (", en charge" if b.get("plugged") else "") if b.get("present") and b.get("percent") is not None else "", f"dernier travail fini : {done['label']}" if done else ""]
+        return [x for x in out if x]
+
     def lent(self, d, tasks):
         """Un appareil du mini-datacenter."""
         parc, i = self.state.parc, d["id"]
@@ -62,7 +75,8 @@ class Core:
         gpu = next((g for g in live.get("gpus") or [] if g.get("load") is not None), {})
         ram, free = live.get("ram"), live.get("ram_free")
         return {"id": i, "name": d["name"], "kind": d["info"].get("kind", "pc"), "state": state, "cpu": live.get("cpu"), "gpu": gpu.get("load"), "ram": round(100 * (ram - free) / ram) if ram and free is not None else None,
-                "work": task["label"] if task else "Prête sa mémoire à ton IA" if state == "calcule" else live.get("blocked", ""), "progress": task["progress"] if task else None, "seen": None, "via": "parc"}
+                "work": task["label"] if task else "Prête sa mémoire à ton IA" if state == "calcule" else live.get("blocked", ""), "progress": task["progress"] if task else None, "seen": None, "via": "parc",
+                "atlas": live.get("atlas"), "facts": self.facts(d, live)}
 
     def devices(self):
         parc, phone = self.state.parc, self.state.plus.phone
