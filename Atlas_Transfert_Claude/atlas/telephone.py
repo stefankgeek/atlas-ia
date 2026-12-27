@@ -99,6 +99,7 @@ class Phone:
         self.file, self.forward, self.run, self.port, self.clock = Path(path) / "telephone.json", forward, run, port, clock
         self.lock, self.server, self.code, self.error, self.link, self.signed = threading.RLock(), None, None, "", "", False
         self.last = {}                         # v0.49.0 : dernière visite de chaque téléphone, à la seconde, en mémoire seulement
+        self.opened, self.note = {}, lambda text: None      # v0.53.0 : pages ouvertes, écrites au journal d'activité
         self.compute = None                    # v0.48.0 : calcul dans la page, branché par le mini-datacenter
         self.config = {"on": False, "host": "", "devices": []}
         try:
@@ -259,6 +260,16 @@ class Phone:
                 self.save()
         return d
 
+    def visit(self, ip):
+        """Une page ouverte laisse une ligne au journal, au plus une par minute et par appareil : si l'écran reste vide, on sait que le PC a répondu."""
+        now, before = self.clock(), self.opened.get(ip, 0)
+        if now - before > 60:
+            if len(self.opened) > 50:
+                self.opened.clear()
+            self.opened[ip] = now
+            d = next((d for d in self.config["devices"] if ip and d.get("ip") == ip), None)
+            self.note("Page du téléphone ouverte" + (f" par « {d['name']} »." if d else ", par un téléphone pas encore reconnu."))
+
     def forget(self, did):
         with self.lock:
             self.config["devices"] = [d for d in self.config["devices"] if d["id"] != did]
@@ -314,6 +325,8 @@ def make_handler(phone, host):
             parts = urlsplit(self.path)
             if parts.path in PAGES:
                 name, kind = PAGES[parts.path]
+                if parts.path == "/":
+                    phone.visit(self.origin())
                 return self.out(200, (STATIC / name).read_bytes(), kind)
             if not self.known():
                 return
@@ -367,7 +380,7 @@ def forwarder(address, token):
     """Transmet à Atlas, sur ce PC, avec le jeton que le téléphone ne voit jamais. ``address()`` donne (hôte, port)."""
     def forward(method, path, data):
         host = "%s:%s" % address()
-        c = http.client.HTTPConnection(*address(), timeout=1800)
+        c = http.client.HTTPConnection(*address(), timeout=1800 if data is not None else 20)      # une lecture est immédiate ; une réponse de l'IA peut être longue
         try:
             body = json.dumps(data).encode() if data is not None else None
             c.request(method, path, body, {"Host": host, "Origin": "http://" + host, "X-Local-Token": token, **({"Content-Type": "application/json"} if body is not None else {})})

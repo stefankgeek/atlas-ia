@@ -11,6 +11,11 @@
   <script defer src="/telephone.js"></script>
 </head>
 <body>
+  <section id="boot" class="pair">
+    <img src="/favicon.svg" alt="" width="64" height="64">
+    <h1 id="boot-title">Connexion à ton PC…</h1>
+    <div class="late"><p id="boot-text">C'est plus long que d'habitude. Vérifie que ton PC est allumé, qu'Atlas y est ouvert et que l'interrupteur de Tailscale est allumé sur ce téléphone.</p><p><a class="retry" href="/">Réessayer</a></p></div>
+  </section>
   <section id="pair" class="pair" hidden>
     <img src="/favicon.svg" alt="" width="64" height="64">
     <h1>Relier ce téléphone</h1>
@@ -27,6 +32,8 @@
       <div><h1 id="title">Atlas</h1><small id="link-state" role="status"></small></div>
       <button id="stop-all" class="danger" title="Coupe tout ce qu'Atlas est en train de faire">Tout arrêter</button>
     </header>
+    <div id="offer" class="offer" role="status" hidden><p id="offer-text"></p><small>Il entraîne de petits réseaux de neurones, page ouverte. Il reprendra tout seul les fois suivantes.</small>
+      <div class="bar"><button id="offer-yes" type="button">Prêter sa puissance</button><button id="offer-no" type="button" class="second">Non merci</button></div></div>
     <main>
       <section id="tab-chat">
         <div class="bar"><select id="chats" aria-label="Conversation"></select><button id="new">Nouvelle</button></div>
@@ -38,10 +45,10 @@
       <section id="tab-power" hidden><div id="power"><div class="card">
         <h2>Prêter la puissance de ce téléphone</h2>
         <p>Ce téléphone entraîne de petits réseaux de neurones pour ton Atlas. Il ne reçoit que des exemples d'exercices, jamais tes conversations.</p>
-        <label class="check"><input id="power-charge" type="checkbox" checked> Seulement pendant la charge</label>
+        <label class="check"><input id="power-charge" type="checkbox"> Seulement pendant la charge</label>
         <p id="power-state" role="status">Arrêté.</p><progress id="power-progress" max="1" value="0" hidden></progress>
         <div class="bar"><button id="power-on" type="button">Commencer</button></div>
-        <small id="power-note">Garde cette page ouverte : le téléphone met en pause une page cachée. Pour travailler écran éteint, installe l'appareil avec Termux depuis ton PC (« Mini-datacenter », Android seulement).</small>
+        <small id="power-note">Sous 30 % de batterie, il se met en pause. Garde cette page ouverte : le téléphone met en pause une page cachée. Pour travailler écran éteint, installe l'appareil avec Termux depuis ton PC (« Mini-datacenter », Android seulement).</small>
       </div></div></section>
     </main>
     <p id="error" class="error" role="alert"></p>

@@ -18,14 +18,25 @@
     const n=rows.length,svg=svgEl("svg",{viewBox:`-4 -4 ${n+8} ${n+8}`,class:"phone-qr",role:"img","aria-label":"Code à photographier avec l'appareil","shape-rendering":"crispEdges"});let path="";
     rows.forEach((r,y)=>[...r].forEach((v,x)=>{if(Number(v))path+=`M${x} ${y}h1v1h-1z`}));svg.append(svgEl("rect",{x:-4,y:-4,width:n+8,height:n+8,fill:"#fff"}),svgEl("path",{d:path,fill:"#000"}));return svg;
   }
+  function toPhone(){$("parc-dialog").close();$("phone-open").click()}
+  /** Un téléphone relié qui ne prête rien : ce qui manque, et le bouton pour le lui demander. */
+  function phone(p){
+    const c=el("section","parc-device"),head=el("div","parc-device-head"),row=el("div","button-row");
+    head.append(el("strong","",p.name),el("small","","Téléphone"),el("span","pill off",p.asked?"attend ta réponse":p.open?"télécommande seulement":"page fermée"));
+    c.append(head,el("p","hint",p.asked?"Demande faite. "+(p.open?"Sur le téléphone":"Ouvre "+p.url+" sur le téléphone, Tailscale allumé, puis")+(p.open?", touche « Prêter sa puissance ».":" touche « Prêter sa puissance »."):
+      "Il est relié à Atlas, mais il ne partage pas sa puissance."+(p.open?"":" Dernière visite : "+when(p.seen)+".")));
+    if(!p.asked){row.append(button("Utiliser sa puissance",act("demander",{id:p.id}),"primary"));c.append(row)}
+    return c;
+  }
   async function invite(){
     say("");try{
       if(!data.on)draw(await call("marche",{on:true}));
-      const d=await call("inviter",{}),box=$("parc-invite"),text=el("div"),count=el("p","hint");invited="";
-      text.append(el("h4","","Android, Raspberry Pi, NAS, Linux ou Mac"),el("p","hint","Photographie le code, ou colle cette ligne dans un terminal. Sur Android, installe d'abord Termux depuis F-Droid et colle la ligne dedans."),copyRow(d.command),
-        el("h4","","Un autre PC Windows"),el("p","hint","Installe Atlas dessus, puis colle cette invitation dans « Mini-datacenter », « Prêter ce PC à un autre Atlas »."),copyRow(d.invitation),
-        el("h4","","iPhone, iPad, ou Android sans rien installer"),el("p","hint","Relie-le dans « Mon téléphone », puis ouvre l'onglet « Calcul » de la page."),count);
-      box.replaceChildren(qr(d.qr),text);box.classList.remove("hidden");
+      const d=await call("inviter",{}),box=$("parc-invite"),text=el("div"),count=el("p","hint"),more=el("details"),inside=el("div");invited="";
+      inside.append(qr(d.qr),el("p","hint","Installe Termux depuis F-Droid. Ce dessin contient la ligne à y coller, pas une adresse : l'appareil photo seul ouvrirait une recherche."));more.append(el("summary","","Android avec Termux, pour travailler écran éteint"),inside);
+      text.append(el("h4","","Un téléphone ou une tablette"),el("p","hint","Rien à installer dessus, sauf Tailscale. Atlas affiche un dessin à photographier."),button("Relier un téléphone",toPhone,"primary"),
+        el("h4","","Raspberry Pi, NAS, Linux ou Mac"),el("p","hint","Colle cette ligne dans un terminal de l'appareil."),copyRow(d.command),
+        el("h4","","Un autre PC Windows"),el("p","hint","Installe Atlas dessus, puis colle cette invitation dans « Mini-datacenter », « Prêter ce PC à un autre Atlas »."),copyRow(d.invitation),more,count);
+      box.replaceChildren(text);box.classList.remove("hidden");
       clearInterval(left);const tick=()=>{const s=Math.max(0,Math.round(d.until-Date.now()/1000));count.textContent=s?"Valable encore "+Math.floor(s/60)+" min "+String(s%60).padStart(2,"0")+" s, pour un seul appareil.":"Invitation expirée.";if(!s)clearInterval(left)};tick();left=setInterval(tick,1000);
     }catch(e){say(e.message)}
   }
@@ -96,7 +107,8 @@
     const busy=d.strategy.running;for(const id of["parc-optimize","parc-start"])$(id).disabled=busy||!models.length;$("parc-end").classList.toggle("hidden",!a&&!busy);$("parc-progress").classList.toggle("hidden",!busy);$("parc-progress").value=d.strategy.progress;
     $("parc-strategy").textContent=d.strategy.error||(busy||d.strategy.message&&!a?d.strategy.message:"");$("parc-strategy").classList.toggle("warning-text",!!d.strategy.error);
     part("parc-active",a,()=>a?active(a):[]);part("parc-results",[d.results,$("parc-model").value,a?.label],results);
-    part("parc-devices",[d.devices,d.nodes],()=>[...d.devices.map(device),...d.nodes.map(n=>noteItem(n.name,"Machine de « Réseau de calcul » : elle garde ses propres réglages."))]);
+    const idle=new Set(d.phones.map(p=>"tel-"+p.id));
+    part("parc-devices",[d.devices,d.nodes,d.phones],()=>[device(d.devices[0]),...d.phones.map(phone),...d.devices.slice(1).filter(x=>!idle.has(x.id)).map(device),...d.nodes.map(n=>noteItem(n.name,"Machine de « Réseau de calcul » : elle garde ses propres réglages."))]);
     const L=d.learning;options("parc-task",Object.entries(L.tasks));options("parc-how",Object.entries(L.hows));$("parc-learn").disabled=L.running;$("parc-learn-progress").classList.toggle("hidden",!L.running);$("parc-learn-progress").value=L.progress;
     $("parc-learn-text").textContent=L.error||(L.running?L.message:"");$("parc-learn-text").classList.toggle("warning-text",!!L.error);part("parc-report",L.report,()=>report(L.report));
     const who=i=>d.devices.find(x=>x.id===i)?.name||"";

@@ -26,6 +26,8 @@ from .taches import Queue
 CODE_LIFE, TRIES, MAX_DEVICES = 600, 5, 32
 LOST = 15               # secondes sans nouvelles avant de dire qu'un appareil est absent
 WATTS = {"telephone": 5, "tablette": 8, "mini": 8, "nas": 30, "portable": 45, "pc": 200, "serveur": 300}       # ordres de grandeur en plein calcul
+ASK_LIFE = 600                  # une demande faite à un téléphone tient 10 minutes
+PAGE_FRESH = 15                 # la page ouverte d'un téléphone appelle toutes les 4 secondes
 DEFAULT = {"on": False, "mode": "auto", "port": porte.PORT, "devices": [], "bench": {}, "results": {}, "active": None, "petites": False, "limits": {}}
 NUMBERS = {"coeurs": (0, 512), "ram": (0, 4096), "batterie": (5, 100), "chaleur": (0, 110)}
 
@@ -61,6 +63,7 @@ class Parc:
         except (OSError, ValueError):
             pass
         self.gate, self.error, self.code, self.address = None, "", None, None
+        self.asked = {}                        # v0.53.0 : téléphones à qui ce PC a demandé leur puissance
         self.live, self.tunnels, self.sharing, self.journal, self.seen_hosts, self.told = {}, {}, set(), [], (0, []), {}
         self.queue = Queue()
         self.meter, self.here, self.here_task, self.nodes = None, {}, None, []
@@ -344,7 +347,10 @@ class Parc:
         with self.lock:
             d = next((d for d in self.config["devices"] if d["id"] == i), None)
             if data.get("action") == "etat":
-                return {"on": self.config["on"], "joined": bool(d)}
+                return {"on": self.config["on"], "joined": bool(d), "ask": self.waiting(phone["id"])}
+            if data.get("action") == "non":                    # refusé sur le téléphone : le PC n'insiste pas
+                self.asked.pop(phone["id"], None)
+                return {"ok": True}
             if not self.config["on"]:
                 raise ValueError("Le mini-datacenter est arrêté sur le PC.")
             if data.get("action") == "stop":
@@ -359,6 +365,7 @@ class Parc:
                 self.config["devices"].append(d)
                 self.save()
                 self.queue.add("mesure", {}, "Mesurer " + d["name"], only=i, priority=1)
+        self.asked.pop(phone["id"], None)
         if data.get("action") == "resultat":
             return self.result(i, data)
         if data.get("action") == "battement":
@@ -368,6 +375,34 @@ class Parc:
         if b and not b.get("plugged") and (L["secteur"] or (b.get("percent") or 100) < L["batterie"]):
             return {"task": None, "blocked": "branche ce téléphone pour reprendre", "rest": 20}
         return {"task": self.queue.wait_task(i, 15, self.fits(i)), "rest": 1}
+
+    def linked(self):
+        """Téléphones reliés à Atlas dans « Mon téléphone »."""
+        plus = getattr(self.state, "plus", None)
+        return plus.phone if plus else None
+
+    def waiting(self, pid):
+        """Le PC a demandé la puissance de ce téléphone il y a peu, et il n'a pas encore répondu."""
+        return pid in self.asked and time.monotonic() - self.asked[pid] < ASK_LIFE
+
+    def ask(self, pid):
+        """Demande sa puissance à un téléphone relié : sa page affiche un bouton, et la personne y répond une seule fois."""
+        phone = self.linked()
+        p = next((p for p in phone.config["devices"] if p["id"] == pid), None) if phone else None
+        if not p:
+            raise ValueError("Téléphone introuvable. Relie-le d'abord dans « Mon téléphone ».")
+        self.switch(True)
+        self.asked[pid] = time.monotonic()
+        self.say(f"Puissance demandée à {p['name']}.")
+        return self.view()
+
+    def phones(self):
+        """Téléphones reliés qui ne prêtent rien en ce moment. ``open`` : leur page d'Atlas est ouverte."""
+        phone, now = self.linked(), time.time()
+        if not phone:
+            return []
+        rows = [(p, phone.last.get(p["id"], p["seen"])) for p in list(phone.config["devices"]) if not self.seen("tel-" + p["id"])]
+        return [{"id": p["id"], "name": p["name"], "open": bool(phone.open and now - at < PAGE_FRESH), "asked": self.waiting(p["id"]), "seen": at, "url": phone.url} for p, at in rows]
 
     # ------------------------------------------------------------------ travaux de fond confiés à un appareil
     def write(self, job, system, user, predict):
@@ -534,7 +569,7 @@ class Parc:
         on = [r for r in rows if r["online"]]
         total = lambda f: round(sum(f(r) or 0 for r in on), 1)
         code = self.code if self.code and (self.code["until"] > time.time() or self.code["id"]) else None
-        return {"on": self.config["on"], "running": bool(self.gate), "error": self.error, "mode": self.config["mode"], "modes": MODES, "petites": self.config["petites"], "devices": rows, "tasks": tasks, "journal": self.journal[::-1][:15], "invited": self.code["id"] if code else "",
+        return {"on": self.config["on"], "running": bool(self.gate), "error": self.error, "mode": self.config["mode"], "modes": MODES, "petites": self.config["petites"], "devices": rows, "phones": self.phones(), "tasks": tasks, "journal": self.journal[::-1][:15], "invited": self.code["id"] if code else "",
                 "sum": {"count": len(on), "power": sum(r["power"] or 0 for r in on) or None, "unmeasured": sum(r["power"] is None for r in on), "ram": total(lambda r: r["live"].get("ram") or r["info"].get("ram")), "ram_free": total(lambda r: r["live"].get("ram_free")),
                         "vram": total(lambda r: sum(g.get("vram") or 0 for g in r["live"].get("gpus") or [])), "vram_free": total(lambda r: sum(g.get("vram_free") or 0 for g in r["live"].get("gpus") or [])),
                         "watts": total(lambda r: r["watts"]), "watts_measured": all(r["watts_measured"] for r in on)},
@@ -560,6 +595,8 @@ class Parc:
         i = str(data.get("id", ""))
         if name == "marche":
             return self.switch(bool(data.get("on")))
+        if name == "demander":
+            return self.ask(i)
         if name == "inviter":
             from ..qr import matrix
             out = self.invite()

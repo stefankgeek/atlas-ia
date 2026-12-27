@@ -57,6 +57,32 @@ class CoreTests(test_plus.Base):
         finally:
             self.parc.config["on"] = False
 
+    def test_le_pc_demande_sa_puissance(self):
+        _, cookie = self.pair()
+        pid = self.phone.config["devices"][0]["id"]
+        ask = lambda action, **kw: json.loads(self.mobile("POST", "/calcul", {"action": action, **kw}, cookie)[1])
+        with patch.object(self.parc, "_open"), patch.object(self.parc, "_shut"):
+            self.assertEqual(ask("etat"), {"on": False, "joined": False, "ask": False})
+            p = self.get("/api/parc")["phones"][0]
+            self.assertEqual((p["id"], p["open"], p["asked"]), (pid, True, False))
+            self.post("/api/parc/demander", {"id": "inconnu"}, 400)
+            self.assertFalse(self.parc.config["on"], "un téléphone inconnu ne démarre rien")
+            self.assertTrue(self.post("/api/parc/demander", {"id": pid})["phones"][0]["asked"])
+            self.assertEqual((ask("etat")["on"], ask("etat")["ask"], self.rows()["Mon téléphone"]["asked"]), (True, True, True))
+            ask("non")
+            self.assertFalse(ask("etat")["ask"])
+            self.post("/api/parc/demander", {"id": pid})
+            self.assertEqual(ask("tache", info={"cores": 8})["task"]["kind"], "mesure")
+            self.assertEqual((ask("etat")["ask"], self.get("/api/parc")["phones"], self.rows()["Mon téléphone"]["connected"]), (False, [], True))
+            self.parc.switch(False)
+
+    def test_page_ouverte_laisse_une_trace(self):
+        said = []
+        self.phone.note = said.append
+        self.mobile("GET", "/")
+        self.mobile("GET", "/")
+        self.assertEqual(said, ["Page du téléphone ouverte, par un téléphone pas encore reconnu."])
+
     def test_dans_tailscale_sans_etre_relie(self):
         self.core._slow()
         rows = self.rows()

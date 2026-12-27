@@ -57,6 +57,7 @@ class Plus:
         self.agent.expert, self.agent.usable = self.creator.expert, self.creator.usable
         self.tasks = Tasks(path, self.agent, self.notices.add)
         self.phone = Phone(path, forwarder(self._address, state.token))
+        self.phone.note = lambda text: state.activity.say("atlas", text)
         self.address = None
         self.job = {"active": False, "id": "", "error": "", "done": ""}
         state.router.hint = lambda text: self.reflexes.predict("sujet", self.reflexes.features(text))

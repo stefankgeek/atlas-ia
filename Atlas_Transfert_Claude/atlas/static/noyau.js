@@ -35,10 +35,11 @@
     const c=el("div","core-card"),head=el("div","core-head"),pill=el("span","core-state "+state,label);head.append(el("strong","",title),pill);c.append(head);if(text)c.append(el("p","",text));
     const rows=meters.filter(m=>known(m[1]));if(rows.length){const box=el("div","core-meters");box.append(...rows.map(m=>meter(...m)));c.append(box)}return c;
   }
-  const HELP={telecommande:"La page d'Atlas est ouverte. Cet appareil envoie des demandes, ton PC fait tout le travail. Pour qu'il calcule : onglet « Calcul » sur le téléphone.",
+  const HELP={telecommande:"La page d'Atlas est ouverte. Cet appareil envoie des demandes, ton PC fait tout le travail. Pour qu'il calcule aussi, appuie sur « Utiliser sa puissance ».",
     pret:"Il prête sa puissance et attend un travail.",expert:"Son propre Atlas peut répondre à une question du tien."};
   function text(d){
     if(d.state==="a_relier")return(d.system||"")+(d.online?", visible en ce moment":", Tailscale y est coupé : allume-le sur l'appareil")+". Atlas ne le connaît pas encore : relie-le avec le code.";
+    if(d.asked&&d.via==="telephone"&&(d.state==="telecommande"||d.state==="absent"))return d.state==="absent"?"Demande prête. Ouvre la page d'Atlas sur le téléphone, puis touche « Prêter sa puissance ».":"Demande envoyée. Sur le téléphone, touche « Prêter sa puissance ».";
     if(d.state==="absent")return(d.seen?"Vu le "+when(d.seen)+". ":"")+(d.via==="telephone"?"La page d'Atlas est fermée ou en veille sur le téléphone.":"Il est éteint, ou Atlas n'y tourne pas.");
     return d.work?d.work+(known(d.progress)?" · "+Math.round(d.progress*100)+" %":""):HELP[d.state]||"";
   }
@@ -47,7 +48,11 @@
     const works=d.work.map(w=>{const r=el("div","note-item"),t=el("div");t.append(el("strong","",w.what),el("small","",[who(w)||"Sans agent ni skill",w.model&&"IA "+short(w.model),w.waiting&&"attend ta réponse"].filter(Boolean).join(" · ")));r.append(t);return r});
     $("core-works").replaceChildren(...(works.length?works:[el("p","hint",d.last?"Rien en ce moment. Dernière réponse, le "+when(d.last.end)+" : "+(who(d.last)||"sans agent ni skill")+(d.last.model?" · IA "+short(d.last.model):"")+".":"Rien en ce moment.")]));
     const pc=card("Ce PC","principal","Le centre","Il répond et partage le travail.",[["CPU",d.pc.cpu],["GPU",d.pc.gpu],["RAM",d.pc.ram],["VRAM",d.pc.vram]]);
-    $("core-devices").replaceChildren(pc,...d.devices.map(x=>card(x.name,x.state,x.label,text(x),[["CPU",x.cpu],["GPU",x.gpu],["RAM",x.ram]])));
+    $("core-devices").replaceChildren(pc,...d.devices.map(x=>{
+      const c=card(x.name,x.state,x.label,text(x),[["CPU",x.cpu],["GPU",x.gpu],["RAM",x.ram]]);
+      if(x.via==="telephone"&&!x.asked&&(x.state==="telecommande"||x.state==="absent")){const row=el("div","button-row");row.append(button("Utiliser sa puissance",async()=>{try{await api("/api/parc/demander",{id:x.id.slice(4)});last="";await refresh()}catch(e){$("core-count").textContent=e.message}},"secondary"));c.append(row)}
+      return c;
+    }));
     $("core-empty").classList.toggle("hidden",d.devices.length>0);
   }
   let busy=false,last="";

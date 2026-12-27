@@ -19,7 +19,7 @@ questions: ajouter un appareil au mini datacenter ; relier un raspberry pi ; rel
 mots: ajouter relier invitation qr code raspberry nas synology linux mac termux détection
 voir: mini-datacenter parc-telephone parc-rejoindre parc-securite
 Un appareil se relie avec une invitation valable 10 minutes, une seule fois.
-Comment: Appuie sur « Ajouter un appareil ». | Android : installe Termux depuis F-Droid, puis colle la ligne affichée. | Raspberry Pi, NAS, Linux ou Mac : colle la même ligne dans un terminal. Il faut Python 3.7 ou plus récent. | Autre PC Windows : installe Atlas dessus et colle l'invitation dans « Prêter ce PC à un autre Atlas ». | iPhone et iPad : passe par « Mon téléphone », onglet « Calcul ».
+Comment: Appuie sur « Ajouter un appareil ». | Téléphone ou tablette : « Relier un téléphone », sans rien installer d'autre que Tailscale. | Android écran éteint : ouvre « Android avec Termux », installe Termux depuis F-Droid et colle la ligne dedans. | Raspberry Pi, NAS, Linux ou Mac : colle la même ligne dans un terminal. Il faut Python 3.7 ou plus récent. | Autre PC Windows : installe Atlas dessus et colle l'invitation dans « Prêter ce PC à un autre Atlas ».
 Exemple: Sur un Raspberry Pi, la ligne copiée installe le client, le relie et le lance à chaque démarrage.
 Conseil: Hors de chez toi, installe Tailscale sur les deux appareils. « Détection automatique » montre les appareils que ton PC connaît déjà, sans rien leur envoyer. Pour arrêter le démarrage automatique sur l'appareil : python3 ~/.atlas-appareil/appareil.py demarrage non.
 
@@ -80,13 +80,13 @@ Conseil: Tes conversations et tes fichiers ne sont pas partagés entre les deux 
 ouvre: phone-open
 fenetre: phone-dialog
 montre: -
-questions: faire calculer mon iphone ; prêter la puissance de mon téléphone ; onglet calcul du téléphone ; calcul écran éteint
+questions: pourquoi mon téléphone ne partage pas sa puissance ; pourquoi mon téléphone est une télécommande ; faire calculer mon iphone ; prêter la puissance de mon téléphone ; onglet calcul du téléphone ; calcul écran éteint
 mots: iphone ipad android téléphone calcul onglet page puissance charge
 voir: telephone-atlas parc-ajouter parc-limites
-La page d'Atlas sur le téléphone a un onglet « Calcul ». Le téléphone entraîne alors de petits réseaux, sans application à installer.
-Comment: Relie le téléphone dans « Mon téléphone ». | Démarre le mini-datacenter sur le PC. | Sur le téléphone, onglet « Calcul », puis « Commencer ». | En haut de la page, « Relié · calcule pour ton PC » confirme que ça marche. | Garde la page ouverte et le téléphone branché.
+Un téléphone relié est d'abord une télécommande. S'il accepte de prêter sa puissance, il entraîne aussi de petits réseaux de neurones, sans application à installer.
+Comment: Relie le téléphone dans « Mon téléphone ». | Dans « Mini-datacenter », appuie sur « Utiliser sa puissance » à côté de son nom. | Sur le téléphone, touche « Prêter sa puissance ». C'est à faire une seule fois : il reprend tout seul quand sa page est ouverte. | En haut de la page, « Relié · prêt à calculer » confirme que ça marche. | Pour lui donner du travail : « Petits réseaux entraînés à plusieurs », puis « Lancer l'expérience ». | Pour arrêter : onglet « Calcul » du téléphone, « Arrêter ».
 Exemple: iPhone posé sur son chargeur, écran allumé : il participe à un concours d'architectures.
-Conseil: Une page ne peut pas prêter sa mémoire à une IA, ni travailler écran éteint : Apple et Google l'interdisent. Sur Android, Termux permet les deux.
+Conseil: Il n'accélère pas les réponses du chat : une page ne peut pas prêter sa mémoire à une IA, ni travailler écran éteint : Apple et Google l'interdisent. Sur Android, Termux permet les deux. Sous 30 % de batterie, le téléphone se met en pause.
 
 ## parc-securite | Sécurité et arrêt d'urgence du mini-datacenter
 montre: #parc-stop

@@ -342,7 +342,7 @@ Au démarrage, Atlas regarde si une nouvelle version existe et te demande ton ac
 - S'il te demande de fermer un autre Atlas, ferme-le, puis appuie sur « Réessayer ».
 - Laisse sa fenêtre ouverte : une barre montre chaque étape (téléchargement, sauvegarde, remplacement, vérification), puis Atlas s'ouvre. Compte une à deux minutes, plus si des modules sont à télécharger.
 
-**Exemple** : « Mise à jour vers la version 0.52.0, Téléchargement : 6 Mo sur 9 Mo ». Tu peux aussi lancer METTRE\_A\_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
+**Exemple** : « Mise à jour vers la version 0.53.0, Téléchargement : 6 Mo sur 9 Mo ». Tu peux aussi lancer METTRE\_A\_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
 
 **Conseil** : Pour ne plus vérifier au démarrage, mets ATLAS\_UPDATE\_AUTO=0 dans le fichier .env.
 
@@ -408,7 +408,7 @@ Au-dessus des jauges, un dessin montre ton PC au centre et tes appareils autour,
 
 **Exemple** : « 2 connectés · 1 calcule » et « Agent Rédacteur · Skill Écrire clairement ».
 
-**Conseil** : Un téléphone en bleu ne calcule pas : ouvre l'onglet « Calcul » de sa page. Sa charge n'est pas affichée, car une page web ne peut pas la mesurer. Il passe en « Pas connecté » quand sa page est fermée ou son écran éteint.
+**Conseil** : Un téléphone en bleu ne calcule pas : appuie sur « Utiliser sa puissance », puis accepte sur le téléphone. Sa charge n'est pas affichée, car une page web ne peut pas la mesurer. Il passe en « Pas connecté » quand sa page est fermée ou son écran éteint.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/noyau.webp" alt="Capture : Le noyau : tes appareils et ce qu'ils font" width="620">
 
@@ -3994,7 +3994,7 @@ Ton téléphone, Android ou iPhone, devient une télécommande : c'est ton PC qu
 
 **Exemple** : En courses, tu demandes « Que reste-t-il sur ma liste ? ».
 
-**Conseil** : « Ce site est inaccessible » : allume l'interrupteur de l'application Tailscale du téléphone, même sur le même Wi-Fi, et coupe tout autre VPN. Le PC doit être allumé et Atlas ouvert. Cet accord se donne une seule fois : sans lui, le téléphone ne peut pas entrer. Tailscale inscrit alors le nom de ton PC dans un registre public ; ce registre ne donne accès à rien.
+**Conseil** : Page vide, ou « Connexion à ton PC… » qui dure : touche « Réessayer », puis éteins et rallume Tailscale sur le téléphone. « Ce site est inaccessible » : allume l'interrupteur de l'application Tailscale du téléphone, même sur le même Wi-Fi, et coupe tout autre VPN. Le PC doit être allumé et Atlas ouvert. Cet accord se donne une seule fois : sans lui, le téléphone ne peut pas entrer. Tailscale inscrit alors le nom de ton PC dans un registre public ; ce registre ne donne accès à rien.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/telephone-atlas.webp" alt="Capture : Utiliser Atlas depuis ton téléphone" width="620">
 
@@ -4056,10 +4056,10 @@ Un appareil se relie avec une invitation valable 10 minutes, une seule fois.
 **Comment faire**
 
 - Appuie sur « Ajouter un appareil ».
-- Android : installe Termux depuis F-Droid, puis colle la ligne affichée.
+- Téléphone ou tablette : « Relier un téléphone », sans rien installer d'autre que Tailscale.
+- Android écran éteint : ouvre « Android avec Termux », installe Termux depuis F-Droid et colle la ligne dedans.
 - Raspberry Pi, NAS, Linux ou Mac : colle la même ligne dans un terminal. Il faut Python 3.7 ou plus récent.
 - Autre PC Windows : installe Atlas dessus et colle l'invitation dans « Prêter ce PC à un autre Atlas ».
-- iPhone et iPad : passe par « Mon téléphone », onglet « Calcul ».
 
 **Exemple** : Sur un Raspberry Pi, la ligne copiée installe le client, le relie et le lance à chaque démarrage.
 
@@ -4173,19 +4173,20 @@ Voir aussi : [Ajouter un appareil au mini-datacenter](#parc-ajouter) · [Relier 
 <a name="parc-telephone"></a>
 ### Faire calculer un iPhone ou un Android sans rien installer
 
-La page d'Atlas sur le téléphone a un onglet « Calcul ». Le téléphone entraîne alors de petits réseaux, sans application à installer.
+Un téléphone relié est d'abord une télécommande. S'il accepte de prêter sa puissance, il entraîne aussi de petits réseaux de neurones, sans application à installer.
 
 **Comment faire**
 
 - Relie le téléphone dans « Mon téléphone ».
-- Démarre le mini-datacenter sur le PC.
-- Sur le téléphone, onglet « Calcul », puis « Commencer ».
-- En haut de la page, « Relié · calcule pour ton PC » confirme que ça marche.
-- Garde la page ouverte et le téléphone branché.
+- Dans « Mini-datacenter », appuie sur « Utiliser sa puissance » à côté de son nom.
+- Sur le téléphone, touche « Prêter sa puissance ». C'est à faire une seule fois : il reprend tout seul quand sa page est ouverte.
+- En haut de la page, « Relié · prêt à calculer » confirme que ça marche.
+- Pour lui donner du travail : « Petits réseaux entraînés à plusieurs », puis « Lancer l'expérience ».
+- Pour arrêter : onglet « Calcul » du téléphone, « Arrêter ».
 
 **Exemple** : iPhone posé sur son chargeur, écran allumé : il participe à un concours d'architectures.
 
-**Conseil** : Une page ne peut pas prêter sa mémoire à une IA, ni travailler écran éteint : Apple et Google l'interdisent. Sur Android, Termux permet les deux.
+**Conseil** : Il n'accélère pas les réponses du chat : une page ne peut pas prêter sa mémoire à une IA, ni travailler écran éteint : Apple et Google l'interdisent. Sur Android, Termux permet les deux. Sous 30 % de batterie, le téléphone se met en pause.
 
 Voir aussi : [Utiliser Atlas depuis ton téléphone](#telephone-atlas) · [Ajouter un appareil au mini-datacenter](#parc-ajouter) · [Choisir ce qu'un appareil prête](#parc-limites)
 

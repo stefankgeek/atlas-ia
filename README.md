@@ -529,7 +529,7 @@ Atlas essaie chaque répartition pour de vrai et garde la plus rapide : un appar
 | [Petits réseaux à plusieurs](docs/MANUEL.md#parc-reseaux) | Concours d'architectures et apprentissage fédéré pour l'usine neuronale (DNGE). |
 | [IA d'un appareil](docs/MANUEL.md#parc-petites) | Avance le travail de fond pendant que tu discutes. |
 | [Prêter ce PC](docs/MANUEL.md#parc-rejoindre) | Un second PC avec Atlas aide le premier. |
-| [iPhone et Android sans installation](docs/MANUEL.md#parc-telephone) | L'onglet « Calcul » de la page du téléphone. |
+| [iPhone et Android sans installation](docs/MANUEL.md#parc-telephone) | « Utiliser sa puissance » sur le PC, puis « Prêter sa puissance » sur le téléphone, une seule fois. Il entraîne de petits réseaux, page ouverte. Il n'accélère pas le chat. |
 | [Sécurité et arrêt d'urgence](docs/MANUEL.md#parc-securite) | Ce qui est chiffré, ce qui passe sur les appareils, et comment tout couper. |
 
 #### Mon téléphone

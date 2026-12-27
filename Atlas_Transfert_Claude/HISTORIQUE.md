@@ -6,6 +6,16 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.53.0 : ton téléphone prête vraiment sa puissance
+
+- **Un bouton sur le PC** : « Utiliser sa puissance », dans « Mini-datacenter » et dans le noyau, démarre le partage et le demande au téléphone. Sur le téléphone, « Prêter sa puissance » suffit, une seule fois : il reprend ensuite tout seul quand sa page est ouverte.
+- **Le mini-datacenter montre les téléphones reliés**, même quand ils ne prêtent rien, et dit ce qui manque. Avant, ils n'y étaient pas, et l'on croyait le partage en marche.
+- **Plus besoin du chargeur pour commencer** : « Seulement pendant la charge » devient un choix. Sous 30 % de batterie, le calcul se met en pause.
+- **« Ajouter un appareil » propose d'abord un téléphone.** Le dessin réservé à Termux, qui ouvrait une recherche avec l'appareil photo, est rangé à part.
+- **Jamais de page vide** : la page du téléphone affiche « Connexion à ton PC… », abandonne une connexion morte, réessaie et dit quoi vérifier. Chaque ouverture laisse une ligne dans le journal d'activité.
+
+Limite : la page d'un téléphone entraîne de petits réseaux de neurones. Elle n'accélère pas les réponses du chat. Code : `atlas/parc/__init__.py`, `atlas/static/telephone.js`. Mode d'emploi : fiche « Faire calculer un iPhone ou un Android sans rien installer ».
+
 ## Nouveau v0.52.0 : Atlas exécute ton vrai programme, sur Arduino, Pico et ESP32
 
 - **Le programme et le circuit ensemble** : pour un Arduino Uno, un Nano, un ATmega328P, un Raspberry Pi Pico ou un ESP32, « Programme de la carte » traduit ton programme avec les outils officiels d'Arduino ou d'Espressif, l'exécute sur une puce imitée et le relie au circuit simulé.

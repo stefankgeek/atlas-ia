@@ -75,7 +75,7 @@ class Core:
             if not row or row["state"] == "absent":         # la page est ouverte, ou fermée, sans prêter sa puissance
                 row = {"id": "tel-" + p["id"], "kind": "telephone", "state": "telecommande" if phone.open and now - at < FRESH else "absent",
                        "cpu": None, "gpu": None, "ram": None, "work": "", "progress": None}
-            rows.append({**row, "name": p["name"], "seen": at, "via": "telephone"})
+            rows.append({**row, "name": p["name"], "seen": at, "via": "telephone", "asked": parc.waiting(p["id"])})
         rows += lent.values()
         for n in self.state.cluster.list():
             h = self.experts.get(n["key"])

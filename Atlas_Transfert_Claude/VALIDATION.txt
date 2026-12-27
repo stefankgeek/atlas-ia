@@ -768,3 +768,8 @@ v0.52.0-exp (vrai programme Arduino, Pico ou ESP32 dans la simulation), 26/12/20
 - Neuf programmes fautifs : la ligne et la cause sont données en français.
 - NON vérifié : les outils d'Arduino, du Pico et de l'ESP32 sous Windows ; une vraie petite IA qui écrit un programme ; la comparaison avec une vraie carte.
 - NON simulé : ESP32-S3, ESP32-C3, ESP8266, grand Raspberry Pi, MicroPython, Wi-Fi et Bluetooth ; I2C, SPI et 1-Wire ; les bibliothèques qui ne sont pas livrées avec Arduino.
+
+v0.53.0-exp (le téléphone prête sa puissance), 27/12/2026 :
+- Constaté chez l'utilisateur, en lecture seule : le Pixel 8a était relié, mais n'avait jamais prêté sa puissance ; le mini-datacenter ne le montrait pas.
+- Page du téléphone dans Chromium (Pixel 7 imité) : Atlas muet, script jamais reçu, erreur 502, téléphone non relié, demande du PC, reprise automatique, mini-datacenter arrêté. Un message est affiché dans chaque cas.
+- NON vérifié : l'accord et la reprise sur un vrai téléphone, l'autonomie de la batterie pendant un long calcul.
