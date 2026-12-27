@@ -278,6 +278,21 @@ class StrategyTests(unittest.TestCase):
         hw = {"ram": 32, "ram_free": 30, "gpu": [], "gpu_other": [], "cores": 8, "recommended": ""}
         self.assertEqual(select_installed([{"name": "llama.cpp/reparti/x", "size": 9e9, "reparti": True}, {"name": "petite:1b", "size": 1e9}], hw)[0], "petite:1b")
 
+    def test_an_engine_just_restarted_gets_a_few_seconds(self):
+        """Un appareil relancé passe encore pour prêt : une liste sans lui n'est pas une panne tant que son moteur démarre."""
+        parc = types.SimpleNamespace(tunnels={"a": types.SimpleNamespace(port=5001)}, live={"a": {"lend": 4}}, device=lambda i: {"info": {}}, limits=lambda i: {"puissance": 0}, config={},
+                                     closing=threading.Event())
+        with tempfile.TemporaryDirectory() as d:
+            s = strategie.Strategy.__new__(strategie.Strategy)
+            s.parc, s.cancel = parc, threading.Event()
+            s.state = types.SimpleNamespace(path=Path(d), llama=types.SimpleNamespace(binary=lambda: "llama-server", folder=d))
+            empty, full = (types.SimpleNamespace(stdout=x) for x in (b"Available devices:\n", b"Available devices:\n  RPC0: 127.0.0.1:5001 (8000 MiB, 6000 MiB free)\n"))
+            with patch.object(strategie.subprocess, "run", side_effect=[empty, empty, full]) as run, patch.object(strategie.time, "sleep"):
+                self.assertEqual([r["kind"] for r in s.spots(["a"])], ["rpc", "cpu"])
+            self.assertEqual(run.call_count, 3)
+            with patch.object(strategie.subprocess, "run", return_value=empty), patch.object(strategie, "BACK", 0), self.assertRaisesRegex(ValueError, "pas répondu"):
+                s.spots(["a"])
+
 
 class ParcTests(unittest.TestCase):
     """Un vrai PC et de vrais appareils : programmes séparés, TLS, sur cette machine."""

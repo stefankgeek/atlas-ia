@@ -154,8 +154,9 @@ def main():
                 step("reprise_s", round(time.monotonic() - killed, 1))
         step("reponse", {"caracteres": len(text), "apres_la_perte": parc.strategy.active["label"], "debut": text[:80], "fin": text[-80:]})
         assert parc.strategy.degraded and not parc.strategy.active["devices"] and len(text) > 300
+        gone = time.monotonic()
         device = subprocess.Popen([*client, "travailler"], env=env)
-        until(lambda: parc.live[ident].get("share"), 60, "retour de l'appareil")
+        until(lambda: parc.live[ident]["seen"] > gone and parc.live[ident].get("share"), 60, "retour de l'appareil")     # les nouvelles d'avant la coupure ne comptent pas
         step("retour", "appareil revenu tout seul")
         parc.strategy.stop()
         too_big(parc, s, ident)
