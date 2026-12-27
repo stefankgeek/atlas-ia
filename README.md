@@ -156,7 +156,7 @@ Tu écris en bas de l'écran. Entrée envoie, Maj+Entrée va à la ligne, Échap
 
 | Fonction | Ce qu'elle fait |
 |---|---|
-| [Question](docs/MANUEL.md#poser-question) | La réponse s'écrit en direct. Tu peux modifier ta question ou régénérer la dernière réponse. |
+| [Question](docs/MANUEL.md#poser-question) | La réponse s'écrit en direct, jusqu'au bout même sur plusieurs milliers de lignes. Tu peux modifier ta question ou régénérer la dernière réponse. |
 | [Calcul direct](docs/MANUEL.md#calcul-direct) | `= 1250*1.2` donne le résultat exact, sans IA. |
 | [Modèle](docs/MANUEL.md#modele-chat) | Choisit l'IA qui répond. « Automatique » prend le meilleur modèle installé qui tient dans ton PC. |
 | [Options du message](docs/MANUEL.md#options-message) | Un bouton montre ou cache tous les réglages ci-dessous. Cachés, ils restent actifs, et ce que tu as changé est écrit à côté. |
@@ -646,7 +646,7 @@ Un second système, **expérimental**, à côté du modèle de langage. Ses rés
 | [Modes](docs/MANUEL.md#evolutive-mode) | De « Observation », sans effet sur le chat, à « Indépendance stricte », sans aucun modèle de langage. |
 | [Pause et urgence](docs/MANUEL.md#evolutive-urgence) | Suspend ou coupe les moteurs. |
 | [ACEE](docs/MANUEL.md#acee) | Raisonne avec des faits et des règles : calcul, suites, logique, comparaison. |
-| [DNGE et ANRE](docs/MANUEL.md#dnge-anre) | DNGE fait grandir de petits réseaux, ANRE invente et compare des architectures. |
+| [DNGE et ANRE](docs/MANUEL.md#dnge-anre) | DNGE fait grandir de petits réseaux, ANRE invente et compare des architectures. La version de PyTorch utilisée est affichée. |
 | [Guardian](docs/MANUEL.md#limites-guardian) | Limite processeur, mémoire et températures, et arrête ce qui dépasse. |
 | [Rapport du jour](docs/MANUEL.md#rapport-jour) | Ce qui a été appris, créé et rejeté. |
 
