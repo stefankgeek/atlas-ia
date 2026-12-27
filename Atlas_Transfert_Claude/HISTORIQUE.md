@@ -6,6 +6,14 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.54.0 : le calcul se voit
+
+- **Sur le téléphone** : quand il prête sa puissance, sa page affiche le logo d'Atlas entouré d'un anneau et de points en orbite. Ils tournent vite pendant un calcul, lentement en attente, et se figent en pause. La page ne change pas toute seule pendant que tu écris.
+- **Dans le noyau** : des signaux courent entre le PC et chaque appareil connecté, un arc tourne autour de ceux qui calculent et des ondes partent du PC quand il travaille.
+- Les animations respectent le réglage « réduire les animations » du téléphone et de Windows.
+
+Code : `atlas/static/telephone.css`, `atlas/static/noyau.js`, `atlas/static/noyau.css`.
+
 ## Nouveau v0.53.0 : ton téléphone prête vraiment sa puissance
 
 - **Un bouton sur le PC** : « Utiliser sa puissance », dans « Mini-datacenter » et dans le noyau, démarre le partage et le demande au téléphone. Sur le téléphone, « Prêter sa puissance » suffit, une seule fois : il reprend ensuite tout seul quand sa page est ouverte.
