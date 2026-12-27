@@ -118,7 +118,7 @@ questions: voir ce que la veille a appris ; arrêter la lecture de la veille ; l
 mots: visites fiches arrêter oublier progression entier
 voir: veille-profonde apprendre-site filtrer-notes
 « Ce qu'Atlas étudie » montre chaque visite : le thème, le site, les pages apprises, les images et les fiches.
-Comment: Déplie « fiches de savoir-faire » pour les lire. | « Dernières pages ouvertes » dit pourquoi une page a été écartée. | « Arrêter la lecture » coupe tout ; un prochain cycle continuera. | « Oublier cette visite » efface ses notes et ses fiches. | « Lire un de ces sites en entier », sous ta liste, l'envoie dans « Apprendre un site ».
+Comment: Déplie « fiches de savoir-faire » pour les lire. | « Dernières pages ouvertes » dit pourquoi une page a été écartée. | « Arrêter la lecture » coupe tout, même une visite qui attend son tour ; un prochain cycle continuera. Tant que « Arrêt en cours… » s'affiche, Atlas finit de couper : c'est parfois long si une page ou l'IA est en train de se charger. | « Oublier cette visite » efface ses notes et ses fiches. | « Lire un de ces sites en entier », sous ta liste, l'envoie dans « Apprendre un site ».
 Exemple: « hors de ton thème » : la page parlait d'autre chose, Atlas ne l'a pas gardée.
 Conseil: Un site choisi dans « Apprendre un site » passe avant la veille. Une fiche peut contenir une erreur : vérifie avec les sources.
 

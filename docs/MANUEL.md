@@ -365,7 +365,7 @@ Au démarrage, Atlas regarde si une nouvelle version existe et te demande ton ac
 - S'il te demande de fermer un autre Atlas, ferme-le, puis appuie sur « Réessayer ».
 - Laisse sa fenêtre ouverte : une barre montre chaque étape (téléchargement, sauvegarde, remplacement, vérification), puis Atlas s'ouvre. Compte une à deux minutes, plus si des modules sont à télécharger.
 
-**Exemple** : « Mise à jour vers la version 0.60.0, Téléchargement : 6 Mo sur 9 Mo ». Tu peux aussi lancer METTRE\_A\_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
+**Exemple** : « Mise à jour vers la version 0.60.1, Téléchargement : 6 Mo sur 9 Mo ». Tu peux aussi lancer METTRE\_A\_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
 
 **Conseil** : Pour ne plus vérifier au démarrage, mets ATLAS\_UPDATE\_AUTO=0 dans le fichier .env.
 
@@ -3172,7 +3172,7 @@ Voir aussi : [La veille automatique (Apprentissage web)](#veille) · [Suivre ce 
 
 - Déplie « fiches de savoir-faire » pour les lire.
 - « Dernières pages ouvertes » dit pourquoi une page a été écartée.
-- « Arrêter la lecture » coupe tout ; un prochain cycle continuera.
+- « Arrêter la lecture » coupe tout, même une visite qui attend son tour ; un prochain cycle continuera. Tant que « Arrêt en cours… » s'affiche, Atlas finit de couper : c'est parfois long si une page ou l'IA est en train de se charger.
 - « Oublier cette visite » efface ses notes et ses fiches.
 - « Lire un de ces sites en entier », sous ta liste, l'envoie dans « Apprendre un site ».
 

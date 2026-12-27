@@ -6,6 +6,14 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.60.1 : « Arrêter la lecture » arrête vraiment
+
+- **Visite qui attend son tour** : quand « Apprendre un site » passait devant, la visite en pause d'office restait « en cours » et le bouton n'avait aucun effet. Il la coupe maintenant.
+- **Pendant la recherche des pages** : le bouton est là aussi, et ce que la recherche trouve après l'arrêt n'est plus mis en lecture.
+- **Réponse visible** : le bouton affiche « Arrêt en cours… » jusqu'à ce que la lecture soit coupée.
+
+Code : `atlas/veille.py`, `atlas/site_web.py`, `atlas/learner.py`. Tests : `tests/test_veille.py`. Mode d'emploi : fiche « Suivre ce qu'Atlas étudie ».
+
 ## Nouveau v0.60.0 : six thèmes de couleur
 
 - **Trois thèmes clairs** : Sable (crème et terre cuite), Ciel (bleu), Lavande (violet).
