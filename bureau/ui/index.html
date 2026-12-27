@@ -3,30 +3,38 @@
 <head>
 <meta charset="utf-8">
 <title>Atlas IA</title>
+<!-- themes.css, logo-anime.css et favicon.svg viennent d'atlas/static : build.rs les copie ici. -->
+<link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="logo-anime.css">
+<script>
+  // Atlas-IA.exe donne le thème choisi après « # » ; sans lui, les couleurs classiques suivent Windows.
+  const theme = location.hash.slice(1), fond = {clair: "light", sombre: "dark"}[theme];
+  if (fond) document.documentElement.dataset.theme = fond;
+  else if (theme) document.documentElement.dataset.palette = theme;
+</script>
 <style>
   html,body{height:100%;margin:0}
-  body{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;
-       background:#0f1530;color:#e8ecff;font:16px "Segoe UI",system-ui,sans-serif}
-  .logo{width:96px;height:96px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-        background:radial-gradient(circle,#6466e6,#2a3c96);border:5px solid #8cc8ff;font-size:56px;font-weight:700}
-  .spin{width:28px;height:28px;border:3px solid #3a4680;border-top-color:#8cc8ff;border-radius:50%;
-        animation:t 1s linear infinite}
-  @keyframes t{to{transform:rotate(360deg)}}
+  body{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:26px;
+       background:var(--bg);color:var(--ink);font:16px "Segoe UI",system-ui,sans-serif}
+  .logo-anime{--taille:220px}
   #etat{max-width:560px;text-align:center;line-height:1.5;white-space:pre-line}
-  #barre{width:min(360px,80vw);height:8px;border-radius:4px;overflow:hidden;background:#3a4680}
+  #barre{width:min(360px,80vw);height:8px;border-radius:4px;overflow:hidden;background:var(--line)}
   #barre[hidden]{display:none}
-  #barre i{display:block;height:100%;width:0;background:#8cc8ff;transition:width .3s}
+  #barre i{display:block;height:100%;width:0;background:var(--accent-text);transition:width .3s}
 </style>
 </head>
 <body>
-  <div class="logo">A</div>
-  <div class="spin" id="spin"></div>
-  <div id="etat">Recherche d'une mise à jour…</div>
+  <div id="logo" class="logo-anime vite" aria-hidden="true"><i class="glow"></i><i class="ring"></i>
+      <svg viewBox="0 0 240 240"><g class="orbit one"><circle class="path" cx="120" cy="120" r="82"/><circle class="dot" cx="202" cy="120" r="5"/><circle class="dot" cx="38" cy="120" r="3.5"/></g>
+      <g class="orbit two"><circle class="path" cx="120" cy="120" r="64"/><circle class="dot" cx="120" cy="56" r="4"/><circle class="dot" cx="175.4" cy="152" r="3"/><circle class="dot" cx="64.6" cy="152" r="3"/></g></svg>
+      <img src="favicon.svg" alt="" width="76" height="76"></div>
+  <div id="etat" role="status">Recherche d'une mise à jour…</div>
   <div id="barre" role="progressbar" aria-label="Avancement de la mise à jour" aria-valuemin="0" aria-valuemax="100" hidden><i></i></div>
   <script>
-    // Appelée par Atlas-IA.exe. Sans pourcentage, la barre disparaît.
-    function avancement(texte, pourcent) {
+    // Appelée par Atlas-IA.exe. Sans pourcentage, la barre disparaît. « arret » : Atlas ne peut pas démarrer, le logo se fige.
+    function avancement(texte, pourcent, arret) {
       document.getElementById("etat").textContent = texte;
+      document.getElementById("logo").className = "logo-anime " + (arret ? "fige" : "vite");
       const barre = document.getElementById("barre");
       barre.hidden = pourcent === null;
       if (pourcent !== null) { barre.firstElementChild.style.width = pourcent + "%"; barre.setAttribute("aria-valuenow", pourcent); }

@@ -97,7 +97,7 @@ Atlas propose cinq thèmes clairs (Classique, Sable, Ciel, Lavande, Menthe) et s
 
 **Exemple** : « Sable » est crème et terre cuite, « Ciel » bleu, « Lavande » violet, « Menthe » vert frais. « Nuit bleue » est bleu foncé, « Braise » brun et orange, « Carbone » noir pur et vert, « Néon » violet foncé, rose et cyan, « Océan » bleu pétrole et turquoise.
 
-**Conseil** : Avec « Comme Windows », Atlas prend les couleurs classiques et passe en sombre dès que ton PC y passe. Atlas Neural Live suit ton choix, même si sa fenêtre séparée est déjà ouverte. La page du téléphone suit le réglage du téléphone.
+**Conseil** : Avec « Comme Windows », Atlas prend les couleurs classiques et passe en sombre dès que ton PC y passe. Atlas Neural Live suit ton choix, même si sa fenêtre séparée est déjà ouverte. La fenêtre de démarrage prend tes couleurs au prochain lancement, et la page du téléphone quand tu la recharges. Avec « Comme Windows », cette page suit le réglage du téléphone.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/apparence.webp" alt="Capture : Choisir les couleurs d'Atlas" width="620">
 
@@ -363,9 +363,9 @@ Au démarrage, Atlas regarde si une nouvelle version existe et te demande ton ac
 - Ferme Atlas, puis rouvre-le.
 - Réponds « Oui » quand il propose la mise à jour.
 - S'il te demande de fermer un autre Atlas, ferme-le, puis appuie sur « Réessayer ».
-- Laisse sa fenêtre ouverte : une barre montre chaque étape (téléchargement, sauvegarde, remplacement, vérification), puis Atlas s'ouvre. Compte une à deux minutes, plus si des modules sont à télécharger.
+- Laisse sa fenêtre ouverte : le logo d'Atlas tourne et une barre montre chaque étape (téléchargement, sauvegarde, remplacement, vérification), puis Atlas s'ouvre. Compte une à deux minutes, plus si des modules sont à télécharger.
 
-**Exemple** : « Mise à jour vers la version 0.61.0, Téléchargement : 6 Mo sur 9 Mo ». Tu peux aussi lancer METTRE\_A\_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
+**Exemple** : « Mise à jour vers la version 0.62.0, Téléchargement : 6 Mo sur 9 Mo ». Tu peux aussi lancer METTRE\_A\_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
 
 **Conseil** : Pour ne plus vérifier au démarrage, mets ATLAS\_UPDATE\_AUTO=0 dans le fichier .env.
 
@@ -4029,7 +4029,7 @@ Voir aussi : [L'adresse et le port de l'interface d'Atlas](#adresse-interface) �
 <a name="telephone-atlas"></a>
 ### Utiliser Atlas depuis ton téléphone
 
-Ton téléphone, Android ou iPhone, devient une télécommande : c'est ton PC qui te répond, avec ton IA. Page ouverte, le téléphone l'aide aussi pour les tâches de fond.
+Ton téléphone, Android ou iPhone, devient une télécommande : c'est ton PC qui te répond, avec ton IA. Page ouverte, le téléphone l'aide aussi pour les tâches de fond. Le logo animé d'Atlas tourne à l'ouverture de la page et pendant qu'Atlas prépare sa réponse.
 
 **Pourquoi ?** Tu peux discuter, répondre à une demande d'accord ou suivre un travail sans être devant le PC. Tailscale est le chemin privé entre tes appareils ; le code est la clé d'Atlas, demandée une seule fois.
 
@@ -4236,7 +4236,7 @@ Un téléphone relié aide ton PC dès que sa page d'Atlas est ouverte : il entr
 
 - Relie le téléphone dans « Mon téléphone », puis garde sa page ouverte : il commence tout seul.
 - La première fois, un téléphone Android de 8 Go reçoit une petite IA de ton PC : 1,3 Go, seulement en wifi.
-- En haut de la page, « Relié · prêt à calculer » confirme que ça marche. Le logo tourne lentement quand il attend, vite quand il calcule, et se fige en pause.
+- En haut de la page, « Relié · prêt à calculer » confirme que ça marche. Dans l'onglet « Calcul », le logo tourne lentement quand il attend, vite quand il calcule, et se fige en pause. Si les animations sont coupées sur le téléphone, par exemple par l'économie de batterie, son anneau s'éclaire doucement au lieu de tourner.
 - Pour arrêter : onglet « Calcul » du téléphone, « Arrêter ». Il ne reprend plus seul ; « Commencer », ou « Utiliser sa puissance » sur le PC, le relance.
 
 **Exemple** : Pixel posé sur son chargeur, écran allumé : il lit les pages de l'Explorateur pendant que tu discutes sur le PC.

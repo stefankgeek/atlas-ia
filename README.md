@@ -17,6 +17,10 @@ Neuf autres thèmes au choix : Sable, Ciel, Lavande et Menthe en clair ; Nuit bl
 
 ![Les neuf thèmes de couleur d'Atlas](docs/captures/themes.webp)
 
+La fenêtre de démarrage et la page du téléphone prennent aussi le thème choisi, avec le logo animé d'Atlas.
+
+![La fenêtre de démarrage dans quatre thèmes](docs/captures/demarrage.webp)
+
 > **Projet expérimental.** Les versions portent le suffixe `-exp`. Lis [Ce qui est vérifié](#ce-qui-est-vérifié-et-ce-qui-ne-lest-pas) avant de t'y fier.
 
 ## Sommaire
@@ -631,7 +635,7 @@ Un second système, **expérimental**, à côté du modèle de langage. Ses rés
 | [Moteur des IA](docs/MANUEL.md#diagnostic-moteur) | Interroge vraiment le moteur, explique ce qui bloque et le répare en un clic. |
 | [Journal](docs/MANUEL.md#journal) | Le détail des réparations. |
 | [Une seule fenêtre](docs/MANUEL.md#une-seule-fenetre) | Relancer Atlas ramène la fenêtre déjà ouverte. S'il est resté bloqué, il propose de le fermer. |
-| [Apparence](docs/MANUEL.md#apparence) | Cinq thèmes clairs, six sombres, ou comme Windows. |
+| [Apparence](docs/MANUEL.md#apparence) | Cinq thèmes clairs, six sombres, ou comme Windows, dès la fenêtre de démarrage. |
 | [Mode expert](docs/MANUEL.md#mode-expert) | Montre tout le temps les outils et réglages avancés, sinon rangés à un clic. |
 | [Windows fluide](docs/MANUEL.md#windows-fluide) | Les tâches de fond attendent quand tu te sers du PC et reprennent en ton absence. |
 | [Protection du PC](docs/MANUEL.md#protection-pc) | Arrête Atlas si la carte graphique chauffe trop ou si la mémoire vive manque. |

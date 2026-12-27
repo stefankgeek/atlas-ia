@@ -816,3 +816,9 @@ v0.61.0-exp (Neural Live suit le thème, trois nouveaux thèmes), 27/12/2026 :
 - Contraste des noms de régions calculé sur chaque fond : 4,5 au moins.
 - Dessin de secours sans WebGL regardé en Sable.
 - NON vérifié : la vraie fenêtre séparée sous Windows avec un thème clair.
+
+v0.62.0-exp (logo animé pendant les chargements), 27/12/2026 :
+- Chromium : fenêtre de démarrage regardée dans les onze thèmes et avec « Comme Windows », avec une mise à jour, avec un arrêt, et avec les animations coupées dans le système.
+- Chromium, taille d'un téléphone, réponses du PC imitées : ouverture de la page, attente d'une réponse et onglet « Calcul » regardés en Carbone ; l'attente aussi en Lavande et sans thème choisi.
+- Vrai programme de la fenêtre, compilé et lancé sous Linux (WebKit) : thème lu dans les réglages et logo qui tourne, en Carbone, en Lavande et avec « Comme Windows ».
+- NON vérifié : un vrai téléphone, et la fenêtre sur le vrai PC Windows.

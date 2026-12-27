@@ -6,6 +6,16 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.62.0 : le logo animé d'Atlas pendant les chargements
+
+- **Fenêtre de démarrage du PC** : le vrai logo d'Atlas, avec l'anneau et les points qui tournent, remplace l'ancien rond bleu. Il se fige si Atlas ne peut pas démarrer.
+- **Aux couleurs du thème choisi**, dès l'ouverture. Avec « Comme Windows », en clair ou en sombre selon le PC.
+- **Téléphone** : le logo animé n'existait que dans l'onglet « Calcul », quand le téléphone prêtait sa puissance. Il tourne maintenant à l'ouverture de la page et pendant qu'Atlas prépare sa réponse.
+- **La page du téléphone suit le thème choisi sur le PC**, à sa prochaine ouverture.
+- **Animations coupées dans le système** (l'économie de batterie d'Android peut le faire) : l'anneau s'éclaire doucement au lieu de rester immobile.
+
+Code : `atlas/static/logo-anime.css`, `atlas/static/telephone.*`, `atlas/telephone.py`, `bureau/`. Tests : `tests/test_logo_anime.py`. Mode d'emploi : fiches « Choisir les couleurs d'Atlas » et « Utiliser Atlas depuis ton téléphone ».
+
 ## Nouveau v0.61.0 : Neural Live suit le thème, trois nouveaux thèmes
 
 - **Atlas Neural Live prend les couleurs du thème choisi**, clair ou sombre : dans Atlas, dans la fenêtre du noyau et dans sa fenêtre séparée. Une fenêtre séparée déjà ouverte change en une à deux secondes.
