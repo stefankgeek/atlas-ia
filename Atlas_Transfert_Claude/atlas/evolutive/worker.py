@@ -191,11 +191,12 @@ class Worker:
     def confirm(self, p):
         """Confirmation d'ANRE. Une architecture qui gagne passe tout de suite à l'usine : la recherche sert enfin aux réseaux en service."""
         name = p.get("task", "addition")
-        self.rest("anre_carnet", name, {"générations": 0, "repos": time.time() + DAY})
         try:
             r = self.anre.confirm(name, seeds=int(p.get("seeds", 3)))
         except ValueError as exc:
+            self.rest("anre_carnet", name, {"générations": 0, "repos": time.time() + DAY})
             return {"non_applicable": str(exc)}
+        self.rest("anre_carnet", name, {"générations": 0, "repos": time.time() + DAY})
         if r["verdict"] == "amélioration confirmée" and self.dnge.active(name):
             row = self.store.one("SELECT spec FROM archs WHERE hash=?", (r["candidate"]["hash"],))
             made = self.dnge.create_for(name, "architecture confirmée par la recherche", candidates=[json.loads(row["spec"])], steps=2000, origin="usine (trouvé par ANRE)")

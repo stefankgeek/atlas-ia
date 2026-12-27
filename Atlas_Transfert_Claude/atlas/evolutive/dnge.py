@@ -12,11 +12,15 @@ import copy
 import json
 import math
 import random
+import shutil
+import tempfile
 import time
 from pathlib import Path
 
 from . import adl, eteint, tasks_data
 from .store import dumps
+
+_UNCONDITIONAL = object()
 
 
 def torch_available():
@@ -129,17 +133,30 @@ class DNGE:
     def save(self, model, spec, task_name, metrics, origin, parent=None, state="candidat"):
         import torch
         h = adl.digest(spec)
-        version = (self.store.one("SELECT MAX(version) v FROM networks WHERE domain=?", (task_name,)) or {}).get("v") or 0
-        version += 1
-        folder = self.root / task_name / f"v{version:04d}-{h}"
-        folder.mkdir(parents=True, exist_ok=True)
-        torch.save(model.state_dict(), folder / "model.pt")
-        (folder / "spec.adl.json").write_text(json.dumps(spec, ensure_ascii=False, indent=2), encoding="utf-8")
-        (folder / "metrics.json").write_text(json.dumps(metrics, ensure_ascii=False, indent=2), encoding="utf-8")
-        nid = self.store.execute("""INSERT INTO networks(name,domain,hash,version,spec,params,state,metrics,path,parent,origin,created)
-            VALUES(?,?,?,?,?,?,?,?,?,?,?,?)""", (spec.get("nom", h), task_name, h, version, dumps(spec), metrics["paramètres"], state,
-                                                 dumps(metrics), str(folder), parent, origin, time.time()))
-        return nid
+        parent_folder = self.root / task_name
+        parent_folder.mkdir(parents=True, exist_ok=True)
+        staging = Path(tempfile.mkdtemp(prefix=".en-cours-", dir=parent_folder))
+        try:
+            # La copie coûteuse se fait avant le verrou SQLite.
+            torch.save(model.state_dict(), staging / "model.pt")
+            (staging / "spec.adl.json").write_text(json.dumps(spec, ensure_ascii=False, indent=2), encoding="utf-8")
+            (staging / "metrics.json").write_text(json.dumps(metrics, ensure_ascii=False, indent=2), encoding="utf-8")
+            with self.store.connect() as c:
+                c.execute("BEGIN IMMEDIATE")
+                version = c.execute("SELECT COALESCE(MAX(version), 0) FROM networks WHERE domain=?", (task_name,)).fetchone()[0] + 1
+                folder = parent_folder / f"v{version:04d}-{h}"
+                # Un arrêt brutal peut avoir laissé un fichier sans ligne SQLite : ne jamais l'écraser.
+                while folder.exists():
+                    version += 1
+                    folder = parent_folder / f"v{version:04d}-{h}"
+                staging.rename(folder)
+                nid = c.execute("""INSERT INTO networks(name,domain,hash,version,spec,params,state,metrics,path,parent,origin,created)
+                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?)""", (spec.get("nom", h), task_name, h, version, dumps(spec), metrics["paramètres"], state,
+                                                         dumps(metrics), str(folder), parent, origin, time.time())).lastrowid
+                c.execute("COMMIT")
+            return nid
+        finally:
+            shutil.rmtree(staging, ignore_errors=True)
 
     def load(self, nid):
         import torch
@@ -154,19 +171,31 @@ class DNGE:
     def active(self, task_name):
         return self.store.one("SELECT * FROM networks WHERE domain=? AND state='actif' ORDER BY id DESC LIMIT 1", (task_name,))
 
-    def activate(self, nid, reason):
-        r = self.store.one("SELECT * FROM networks WHERE id=?", (int(nid),))
-        if not r:
-            raise ValueError("Réseau introuvable.")
-        if not (Path(r["path"]) / "model.pt").is_file():
-            raise ValueError("Fichier du réseau absent : restauration impossible.")
-        if eteint.off(self.store, "réseau:" + r["domain"]):     # éteint pendant l'entraînement : le résultat est gardé, sans servir
-            self.store.log("dnge", f"Réseau {r['name']} non activé : « {r['domain']} » est éteint dans « Créations d'Atlas ».")
-            return r
+    def activate(self, nid, reason, expected_active=_UNCONDITIONAL):
+        """Activation atomique. Un candidat automatique ne remplace pas un réseau changé entre-temps."""
         with self.store.connect() as c:
-            c.execute("UPDATE networks SET state='archivé' WHERE domain=? AND state='actif'", (r["domain"],))
-            c.execute("UPDATE networks SET state='actif' WHERE id=?", (int(nid),))
-        self.store.log("dnge", f"Réseau {r['name']} v{r['version']} activé pour « {r['domain']} » : {reason}.")
+            c.execute("BEGIN IMMEDIATE")
+            row = c.execute("SELECT * FROM networks WHERE id=?", (int(nid),)).fetchone()
+            if not row:
+                raise ValueError("Réseau introuvable.")
+            r = dict(row)
+            if not (Path(r["path"]) / "model.pt").is_file():
+                raise ValueError("Fichier du réseau absent : restauration impossible.")
+            marks = c.execute("SELECT value FROM meta WHERE key=?", (eteint.KEY,)).fetchone()
+            marks = json.loads(marks["value"]) if marks else {}
+            active = c.execute("SELECT id FROM networks WHERE domain=? AND state='actif' ORDER BY id DESC LIMIT 1", (r["domain"],)).fetchone()
+            active_id = active["id"] if active else None
+            if any(k + r["domain"] in marks for k in ("réseau:", "exercice:")):
+                message = f"Réseau {r['name']} non activé : « {r['domain']} » est éteint dans « Créations d'Atlas »."
+            elif expected_active is not _UNCONDITIONAL and active_id != expected_active:
+                message = f"Réseau {r['name']} gardé comme candidat : le réseau en service a changé pendant l'entraînement."
+            else:
+                c.execute("UPDATE networks SET state='archivé' WHERE domain=? AND state='actif'", (r["domain"],))
+                c.execute("UPDATE networks SET state='actif' WHERE id=?", (int(nid),))
+                r["state"] = "actif"
+                message = f"Réseau {r['name']} v{r['version']} activé pour « {r['domain']} » : {reason}."
+            c.execute("COMMIT")
+        self.store.log("dnge", message)
         return r
 
     # ------------------------------------------------------------------ usine neuronale
@@ -195,9 +224,11 @@ class DNGE:
         for r in ok:
             if r is not best:
                 self.save(r["model"], r["spec"], task_name, r["metrics"], "usine (non retenu)", state="rejeté")
+        verdict = "rejeté (régression)"
         if accepted:
-            self.activate(nid, "meilleure architecture candidate, sans régression")
-        verdict = "intégré" if accepted else "rejeté (régression)"
+            r = self.activate(nid, "meilleure architecture candidate, sans régression", expected_active=cur["id"] if cur else None)
+            accepted = r["state"] == "actif"
+            verdict = "intégré" if accepted else "gardé sans activation"
         table = [{"nom": r["nom"], **({k: r["metrics"][k] for k in ("validation", "paramètres", "durée_s")} if "metrics" in r else {"erreur": r["erreur"]})} for r in results]
         self.store.experiment("dnge", f"Création d'un réseau pour « {task['titre']} »",
                               f"Une des {len(results)} architectures candidates résout la tâche ({reason}).",
@@ -348,10 +379,12 @@ class DNGE:
             ok = m["test_scellé"] >= before.get("test_scellé", 0) and (m["validation"] > before["validation"] or m["test_scellé"] > before.get("test_scellé", 0))
         nid = self.save(new, new_spec, task_name, m, f"croissance : {how}", cur["id"])
         if ok:
-            self.activate(nid, f"{how} validé")
+            r = self.activate(nid, f"{how} validé", expected_active=cur["id"])
+            ok = r["state"] == "actif"
+            verdict = "validé" if ok else "gardé sans activation"
         else:
             self.store.execute("UPDATE networks SET state='rejeté' WHERE id=?", (nid,))
-        verdict = "validé" if ok else "rejeté (pas de bénéfice mesuré)"
+            verdict = "rejeté (pas de bénéfice mesuré)"
         self.store.experiment("dnge", f"Croissance « {how} » du réseau {row['name']}", f"{how.capitalize()} le réseau améliore la tâche « {task['titre']} ».",
                               f"{how} {detail} ; écart de fonction juste après la transformation : {drift:.2e}.",
                               {"avant": {k: before.get(k) for k in ("validation", "test_scellé", "paramètres")},

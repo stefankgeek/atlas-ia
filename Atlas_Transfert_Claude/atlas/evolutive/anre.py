@@ -223,6 +223,8 @@ class ANRE:
     # ------------------------------------------------------------------ confirmation scientifique
     def confirm(self, task_name="addition", seeds=3, steps=None):
         """Répète la meilleure candidate et les références sur plusieurs graines, mesure sur le test scellé."""
+        if not isinstance(seeds, int) or seeds < 2:
+            raise ValueError("Il faut au moins deux graines pour confirmer une architecture.")
         task = tasks_data.get(task_name)
         done = set(self.store.get_meta("anre_confirmées", []))
         cands = [r for r in self.population(task_name, 10 ** 6) if r["status"] == "évaluée" and r["hash"] not in done]   # pas de re-confirmation
@@ -231,7 +233,6 @@ class ANRE:
             raise ValueError("Pas encore de candidate ou de référence à comparer.")
         t0 = time.time()
         cand = cands[0]
-        self.store.set_meta("anre_confirmées", [*done, cand["hash"]])
 
         def runs(row):
             spec = json.loads(row["spec"])
@@ -270,6 +271,8 @@ class ANRE:
                               f"Candidate : {mc:.1%} ± {sc:.1%} ; meilleure référence : {mr:.1%} ± {sr:.1%}. Verdict : {verdict}. "
                               + (f"Nouveaux mots ajoutés au langage ADL : {', '.join(new_ops)}. " if new_ops else "")
                               + "Je n'ai pas fait de recherche bibliographique : je ne déclare pas cette architecture nouvelle.")
+        # Une confirmation interrompue (arrêt, changement de mode, panne GPU) reste à refaire.
+        self.store.set_meta("anre_confirmées", sorted(done | {cand["hash"]}))
         return {"verdict": verdict, **res}
 
     # ------------------------------------------------------------------ tableau de bord
