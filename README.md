@@ -390,6 +390,7 @@ Menus « Mes IA installées », « Catalogue IA » et « Diagnostics & modèles 
 | Fonction | Ce qu'elle fait |
 |---|---|
 | [Mes IA installées](docs/MANUEL.md#mes-ia) | La taille de chaque IA et celle qui est en mémoire. La disquette en installe une autre, l'essaie, puis la choisit dans le chat. « Tester » vérifie qu'une IA répond et mesure sa vitesse. |
+| [Retrouver mes IA sur un nouveau PC](docs/MANUEL.md#ia-nouveau-pc) | Chaque PC garde ses propres IA : comment remettre l'IA « Atlas », l'IA sans refus et tes discussions. |
 | [IA par défaut](docs/MANUEL.md#ia-par-defaut) | L'IA qui répond à chaque ouverture d'Atlas. |
 | [Qui fait quoi](docs/MANUEL.md#qui-fait-quoi) | Atlas reconnaît le sujet de ta demande et prend l'IA installée la mieux placée. |
 | [Une IA par sujet](docs/MANUEL.md#ia-par-sujet) | Choisis toi-même l'IA du code, de l'électronique, des traductions ou des images. |

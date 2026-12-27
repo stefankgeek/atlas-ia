@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 277 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 118 mots.
+Les 278 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 118 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -13,7 +13,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 - **[Bien démarrer](#theme-01_demarrer)** : [Par où commencer ?](#premiers-pas), [Où se trouve chaque outil ?](#menu), [Choisir les couleurs d'Atlas](#apparence), [Choisir le dossier des téléchargements](#telechargements-reglages), [Le Mode expert](#mode-expert), [Protéger mon PC de la chaleur](#protection-pc), [Garder Windows fluide](#windows-fluide), [Tout arrêter d'un coup](#tout-arreter), [Tout installer en une fois](#tout-installer), [Vérifier et réparer Atlas](#verifier-reparer), [L'adresse IP de ce PC](#adresse-ip), [Une seule fenêtre d'Atlas à la fois](#une-seule-fenetre), [L'adresse et le port de l'interface d'Atlas](#adresse-interface), [Où sont mes données ?](#dossier-donnees), [Sauvegarder mes données](#sauvegarder), [Mettre Atlas à jour](#mises-a-jour), [Le fichier .env](#jeton-github), [Les jauges CPU, GPU, RAM et VRAM](#charge-pc), [Le noyau : tes appareils et ce qu'ils font](#noyau), [Atlas Neural Live : voir Atlas travailler en 3D](#neural-live), [Voir ce que fait Atlas en direct](#activite), [La fenêtre noire qui s'ouvre avec Atlas](#fenetre-noire), [Désinstaller Atlas](#desinstaller), [Reprendre mes données après une réinstallation](#reprendre-donnees)
 - **[Le chat](#theme-02_chat)** : [Poser une question](#poser-question), [Faire un calcul sans IA](#calcul-direct), [Ouvrir et cacher les options du message](#options-message), [Choisir l'IA qui répond](#modele-chat), [Mode Généraliste ou Développeur](#mode-chat), [Style de réponse](#style-reponse), [Agents et skills dans le chat](#agent-chat), [Recherche Internet dans le chat](#internet-chat), [Le mode Réflexion](#reflexion), [La réflexion automatique](#reflexion-automatique), [Quand Atlas répond à côté](#comprendre-demande), [« Cette fois c'est bon, retiens-le »](#retiens-le), [La case Mémoire](#memoire-chat), [Le niveau : Normal, Non censuré ou Extrême](#non-censure), [La case Connecteurs](#connecteurs-chat), [La case Experts réseau](#experts-reseau), [Le travail à plusieurs](#travail-a-plusieurs), [Joindre un fichier ou une image](#joindre-fichier), [Quels fichiers Atlas sait lire et créer](#formats-fichiers), [Créer un PDF, un Word ou une archive](#creer-document), [Télécharger un fichier, compressé ou non](#telecharger), [Ouvrir un fichier protégé par un mot de passe](#fichier-protege), [Faire lire une image à Atlas](#images-vision), [Retenir ce que montre une image](#retenir-image), [Dicter et écouter les réponses](#dicter), [Installer une belle voix](#belles-voix), [Changer ou désinstaller la voix](#changer-voix), [Faire lire Atlas avec ma voix](#ma-voix), [Mes fichiers](#mes-fichiers), [Retrouver une conversation](#retrouver-conversation), [Exporter ou supprimer une conversation](#exporter-conversation), [Ouvrir le code à droite](#code-a-droite), [Le panneau d'aperçu](#apercu-artefact), [Une conversation éphémère](#conversation-ephemere), [Partager une conversation](#partager-conversation)
 - **[Pages web et sites](#theme-02b_pages)** : [Créer une belle page web](#page-web), [Changer le style et les couleurs d'une page](#page-style), [S'inspirer d'un site que tu aimes](#page-ambiance), [Modifier une page à la souris](#page-retoucher), [Vérifier qu'une page est lisible](#page-controle), [Faire un site de plusieurs pages](#page-site)
-- **[Modèles et moteur local](#theme-03_modeles)** : [Choisir et installer une IA locale](#catalogue), [Choisir la meilleure IA pour mon PC](#meilleure-ia), [Chercher une autre IA](#chercher-ia), [Les bits : la précision de ton IA](#bits-ia), [Ajouter une source d'IA](#sources-ia), [Le second moteur : Qwen4 et les IA en plusieurs fichiers](#second-moteur), [Utiliser une IA déjà sur un disque](#ajouter-gguf), [Mettre à jour mes IA](#maj-ia), [Garder les fichiers d'origine des IA](#fichiers-origine), [Mes IA installées](#mes-ia), [Choisir l'IA par défaut](#ia-par-defaut), [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi), [Donner une IA à un sujet](#ia-par-sujet), [Comparer deux IA](#comparer-ia), [Supprimer une IA du PC](#supprimer-ia), [Le moteur Ollama](#moteur-ollama), [Le matériel détecté](#materiel-detecte), [Choisir la carte graphique](#carte-graphique), [Vulkan ou ROCm pour les cartes AMD](#moteur-amd), [Économiser la mémoire de la carte](#economie-vram), [Mesurer la vitesse de l'IA](#mesurer-vitesse), [Installer un modèle précis](#installer-par-nom), [Contexte maximal](#contexte), [Réponse maximale](#reponse-maximale)
+- **[Modèles et moteur local](#theme-03_modeles)** : [Choisir et installer une IA locale](#catalogue), [Choisir la meilleure IA pour mon PC](#meilleure-ia), [Chercher une autre IA](#chercher-ia), [Les bits : la précision de ton IA](#bits-ia), [Ajouter une source d'IA](#sources-ia), [Le second moteur : Qwen4 et les IA en plusieurs fichiers](#second-moteur), [Utiliser une IA déjà sur un disque](#ajouter-gguf), [Mettre à jour mes IA](#maj-ia), [Garder les fichiers d'origine des IA](#fichiers-origine), [Mes IA installées](#mes-ia), [Retrouver mes IA sur un nouveau PC](#ia-nouveau-pc), [Choisir l'IA par défaut](#ia-par-defaut), [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi), [Donner une IA à un sujet](#ia-par-sujet), [Comparer deux IA](#comparer-ia), [Supprimer une IA du PC](#supprimer-ia), [Le moteur Ollama](#moteur-ollama), [Le matériel détecté](#materiel-detecte), [Choisir la carte graphique](#carte-graphique), [Vulkan ou ROCm pour les cartes AMD](#moteur-amd), [Économiser la mémoire de la carte](#economie-vram), [Mesurer la vitesse de l'IA](#mesurer-vitesse), [Installer un modèle précis](#installer-par-nom), [Contexte maximal](#contexte), [Réponse maximale](#reponse-maximale)
 - **[IA en ligne](#theme-04_en_ligne)** : [Autoriser ou couper les IA en ligne](#enligne-activer), [Ajouter la clé d'un hébergeur gratuit](#cle-hebergeur), [Le Routeur Atlas](#routeur), [Les limites gratuites](#quotas), [Les leçons apprises en ligne](#lecons)
 - **[Direction d'Atlas](#theme-05_direction)** : [Appliquer ma direction](#direction-activer), [La mission](#mission), [Les objectifs](#objectifs), [Les règles « Toujours » et « Jamais »](#regles), [Ton, longueur et franchise](#caractere), [L'autonomie d'Atlas](#autonomie-skills), [Envoyer ma direction aux IA en ligne](#direction-en-ligne), [Essayer et revenir en arrière](#direction-essayer)
 - **[Mémoire](#theme-06_memoire)** : [Comment Atlas apprend vraiment](#facons-apprendre), [Ajouter une connaissance](#ajouter-note), [Importer des documents](#importer-documents), [Retrouver, modifier ou supprimer une note](#filtrer-notes), [La mémoire personnelle](#souvenirs), [Ajouter un souvenir](#ajouter-souvenir), [Écrire mon propre style](#style-personnalise)
@@ -1608,7 +1608,27 @@ Cette page montre les IA présentes sur ton PC, la place que prend chacune et ce
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/mes-ia.webp" alt="Capture : Mes IA installées" width="620">
 
-Voir aussi : [Choisir l'IA par défaut](#ia-par-defaut) · [Comparer deux IA](#comparer-ia) · [Mettre à jour mes IA](#maj-ia) · [Supprimer une IA du PC](#supprimer-ia)
+Voir aussi : [Retrouver mes IA sur un nouveau PC](#ia-nouveau-pc) · [Choisir l'IA par défaut](#ia-par-defaut) · [Comparer deux IA](#comparer-ia) · [Mettre à jour mes IA](#maj-ia) · [Supprimer une IA du PC](#supprimer-ia)
+
+<a name="ia-nouveau-pc"></a>
+### Retrouver mes IA sur un nouveau PC
+
+Chaque PC garde ses propres IA. Sur un nouveau PC, il faut les installer de nouveau : ce n'est pas une panne.
+
+**Pourquoi ?** Une IA pèse plusieurs gigaoctets. Atlas choisit donc sur chaque PC celles qui vont avec sa mémoire et sa carte.
+
+**Comment faire**
+
+- L'IA « Atlas » : ouvre « Atlas-MoE & évolution » et appuie sur « Installer le modèle Atlas ».
+- L'IA sans refus « Huihui » : elle n'apparaît pas dans le menu Modèle. Choisis « Non censuré » dans « Niveau », sous ton message : Atlas propose de l'installer.
+- Une autre IA : ouvre le « Catalogue IA ».
+- Tes discussions et tes souvenirs : « Tout exporter » sur l'ancien PC, puis reprends ce dossier sur le nouveau.
+
+**Exemple** : Sur le nouveau PC, « Mes IA installées » montre seulement Qwen3. Installe le modèle Atlas, puis choisis-le dans le menu Modèle.
+
+**Conseil** : Si le nouveau PC a moins de mémoire, Atlas propose une version plus petite de la même IA. C'est normal.
+
+Voir aussi : [Choisir et installer une IA locale](#catalogue) · [Installer le modèle Atlas](#modele-atlas) · [Le niveau : Normal, Non censuré ou Extrême](#non-censure) · [Reprendre mes données après une réinstallation](#reprendre-donnees) · [Où sont mes données ?](#dossier-donnees)
 
 <a name="ia-par-defaut"></a>
 ### Choisir l'IA par défaut

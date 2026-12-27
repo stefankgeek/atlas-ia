@@ -125,12 +125,23 @@ fenetre: installed-dialog
 montre: #installed-list
 questions: voir mes ia installées ; plusieurs ia sur mon pc ; combien de place prennent les ia ; quelle ia est chargée ; installer plusieurs modèles ; à quoi sert la disquette ; tester une ia ; vérifier qu'une ia marche
 mots: installées tester essai liste taille disque place chargée mémoire disquette plusieurs
-voir: ia-par-defaut comparer-ia maj-ia supprimer-ia
+voir: ia-nouveau-pc ia-par-defaut comparer-ia maj-ia supprimer-ia
 Cette page montre les IA présentes sur ton PC, la place que prend chacune et celle qui est en mémoire.
 Pourquoi: Tu peux garder plusieurs IA, par exemple une pour discuter et une pour le code. Elles prennent de la place sur le disque, mais une IA qui ne sert pas ne ralentit pas ton PC.
 Comment: Ouvre « Mes IA installées ». | « Utiliser » choisit cette IA pour le chat. | La disquette verte installe une autre IA, l'essaie, puis la choisit dans le chat. | « Tester » pose une question à une IA et mesure sa vitesse. | « Démarrer » la charge en mémoire, « Décharger » l'en retire. | La poubelle rouge supprime une IA, après une question.
 Exemple: « Essai réussi · 38 tokens/s » : cette IA a vraiment répondu, à cette vitesse. « En mémoire · 100 % GPU » : elle est chargée dans la carte graphique et répond vite.
 Conseil: Si la mémoire manque quand tu changes d'IA, le moteur décharge l'ancienne tout seul : la première réponse est plus lente. Au redémarrage, Atlas revient à ton IA par défaut, ou à son choix automatique.
+
+## ia-nouveau-pc | Retrouver mes IA sur un nouveau PC
+ouvre: installed-open
+questions: mes ia ont disparu ; je ne trouve plus mes ia ; retrouver mes ia sur un autre pc ; où est l'ia atlas ; où est huihui ; mon ia n'est pas dans le menu ; nouveau pc sans mes ia
+mots: nouveau pc retrouver disparu manque huihui atlas non censuré réinstaller
+voir: catalogue modele-atlas non-censure reprendre-donnees dossier-donnees
+Chaque PC garde ses propres IA. Sur un nouveau PC, il faut les installer de nouveau : ce n'est pas une panne.
+Pourquoi: Une IA pèse plusieurs gigaoctets. Atlas choisit donc sur chaque PC celles qui vont avec sa mémoire et sa carte.
+Comment: L'IA « Atlas » : ouvre « Atlas-MoE & évolution » et appuie sur « Installer le modèle Atlas ». | L'IA sans refus « Huihui » : elle n'apparaît pas dans le menu Modèle. Choisis « Non censuré » dans « Niveau », sous ton message : Atlas propose de l'installer. | Une autre IA : ouvre le « Catalogue IA ». | Tes discussions et tes souvenirs : « Tout exporter » sur l'ancien PC, puis reprends ce dossier sur le nouveau.
+Exemple: Sur le nouveau PC, « Mes IA installées » montre seulement Qwen3. Installe le modèle Atlas, puis choisis-le dans le menu Modèle.
+Conseil: Si le nouveau PC a moins de mémoire, Atlas propose une version plus petite de la même IA. C'est normal.
 
 ## ia-par-defaut | Choisir l'IA par défaut
 ouvre: installed-open
