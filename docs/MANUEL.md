@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 275 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 117 mots.
+Les 277 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 118 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -35,6 +35,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 - **[Confier un travail à Atlas](#theme-18_agent)** : [Confier un travail à Atlas](#confier-travail), [Ce qu'Atlas a le droit de faire](#droits-travail), [Coder avec Atlas dans un dossier](#coder-dossier), [Continuer la conversation sur un travail](#continuer-travail), [Voir l'avant et l'après d'un fichier](#avant-apres), [Faire travailler Atlas sur son propre programme](#programme-atlas), [Installer ta version d'Atlas, ou revenir en arrière](#programme-installer), [Voir le plan avant de commencer](#plan-travail), [Suivre un travail, l'arrêter ou l'annuler](#suivre-travail), [Ton avis lui apprend à mieux travailler](#avis-travail), [Régler l'agent](#reglages-agent), [Programmer une tâche](#taches-programmees), [Choisir quand la tâche part](#tache-quand), [Un simple rappel](#tache-rappel), [Ses résultats et tes remarques](#suivre-tache), [Les notifications d'Atlas](#notifications)
 - **[Accès d'Atlas : Google, navigateur, logiciels](#theme-19_acces)** : [Ce qu'Atlas peut utiliser en dehors de lui](#acces-atlas), [Relier Gmail, Agenda et Drive](#relier-google), [Laisser Atlas écrire un mail ou un rendez-vous](#ecrire-google), [Le navigateur d'Atlas](#navigateur-atlas), [Laisser Atlas utiliser un logiciel](#logiciels-pc)
 - **[Les réflexes : des réseaux créés par Atlas](#theme-20_reflexes)** : [Les réflexes d'Atlas](#reflexes), [Mettre un réflexe en service](#reflexe-service), [Corriger le sujet d'une réponse](#corriger-sujet)
+- **[Créations d'Atlas : voir, éteindre, supprimer](#theme-20b_creations)** : [Voir et éteindre ce qu'Atlas a créé](#creations), [Supprimer une création, ou la reprendre](#creations-corbeille)
 - **[Lexique](#lexique)**
 
 <a name="theme-01_demarrer"></a>
@@ -62,7 +63,7 @@ Voir aussi : [Tout installer en une fois](#tout-installer) · [Choisir et instal
 <a name="menu"></a>
 ### Où se trouve chaque outil ?
 
-Le menu de gauche a sept entrées : Assistant, Mes IA, Catalogue IA, Apprentissage, Appareils connectés, Laboratoire IA et Paramètres. Appuie sur l'une d'elles pour voir ses outils.
+Le menu de gauche a huit entrées : Assistant, Mes IA, Catalogue IA, Créations d'Atlas, Apprentissage, Appareils connectés, Laboratoire IA et Paramètres. Appuie sur l'une d'elles pour voir ses outils.
 
 **Pourquoi ?** Tout est toujours là, rangé selon ce que tu veux faire.
 
@@ -70,6 +71,7 @@ Le menu de gauche a sept entrées : Assistant, Mes IA, Catalogue IA, Apprentissa
 
 - « Assistant » : discuter, confier un travail, tâches programmées, Studio, Atelier PCB, Savoir technique, Explorateur, Skills, Connecteurs, Accès d'Atlas, Belles voix et Direction.
 - « Mes IA » : tes IA installées, « Qui fait quoi » et les IA en ligne. « Catalogue IA » : en installer une autre.
+- « Créations d'Atlas » : voir, éteindre ou supprimer ce qu'il a créé.
 - « Apprentissage » : mémoires, veille web, « Apprendre un site », Professeur, Examen, Réflexes et Atlas-MoE.
 - « Appareils connectés » : Mini-datacenter, le noyau, ton téléphone, disques, NAS, autres PC et Rig GPU.
 - « Laboratoire IA » : Labo sécurité, Laboratoire neuronal, intelligence évolutive et « Ses progrès ».
@@ -3585,7 +3587,7 @@ Ton IA avance de trois façons, et « Ses progrès » montre ce qui a vraiment �
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/ia-se-developpe.webp" alt="Capture : Comment ton IA se développe, et comment t'en rendre compte" width="620">
 
-Voir aussi : [Elle s'invente des exercices et se règle seule](#exercices-inventes) · [Entraîner une grande IA sans grosse carte](#entrainer-morceaux) · [Atlas Neural Live : voir Atlas travailler en 3D](#neural-live) · [DNGE et ANRE : créer des réseaux](#dnge-anre) · [« Cette fois c'est bon, retiens-le »](#retiens-le)
+Voir aussi : [Elle s'invente des exercices et se règle seule](#exercices-inventes) · [Entraîner une grande IA sans grosse carte](#entrainer-morceaux) · [Atlas Neural Live : voir Atlas travailler en 3D](#neural-live) · [DNGE et ANRE : créer des réseaux](#dnge-anre) · [« Cette fois c'est bon, retiens-le »](#retiens-le) · [Voir et éteindre ce qu'Atlas a créé](#creations)
 
 <a name="exercices-inventes"></a>
 ### Elle s'invente des exercices et se règle seule
@@ -5643,7 +5645,7 @@ Un réflexe est un tout petit réseau de neurones qu'Atlas crée avec tes correc
 
 **Exemple** : Trois réflexes existent : reconnaître le sujet d'une demande, prévoir la prochaine action d'un travail, repérer un travail à surveiller.
 
-**Conseil** : Décoche la case et Atlas n'ajoute plus d'exemple. « Tout oublier » efface les exemples et les réseaux d'un réflexe. Tout reste sur ce PC.
+**Conseil** : Décoche la case et Atlas n'ajoute plus d'exemple. « Tout oublier » efface les exemples et les réseaux d'un réflexe. Pour l'arrêter sans rien perdre, éteins-le dans « Créations d'Atlas ». Tout reste sur ce PC.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/reflexes.webp" alt="Capture : Les réflexes d'Atlas" width="620">
 
@@ -5684,6 +5686,53 @@ Sous une réponse, Atlas écrit le sujet qu'il a reconnu. C'est ce qui choisit l
 
 Voir aussi : [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi) · [Les réflexes d'Atlas](#reflexes) · [Donner une IA à un sujet](#ia-par-sujet)
 
+<a name="theme-20b_creations"></a>
+## Créations d'Atlas : voir, éteindre, supprimer
+
+<a name="creations"></a>
+### Voir et éteindre ce qu'Atlas a créé
+
+Chaque chose qu'Atlas a fabriquée est une brique. Un interrupteur la met en service ou l'arrête.
+
+**Pourquoi ?** Tu gardes la main sur ce qu'Atlas ajoute à son fonctionnement. Une brique éteinte ne sert plus du tout, et Atlas ne la refait pas dans ton dos.
+
+**Comment faire**
+
+- Ouvre « Créations d'Atlas » dans le menu de gauche.
+- Lis la brique : son nom, ce qu'elle fait, d'où elle vient et sa date.
+- Appuie sur l'interrupteur pour l'éteindre ou la rallumer.
+- Pour les pages lues sur un site, « Voir les notes » permet d'en éteindre une seule.
+- « Rechercher » et « Montrer » trient la liste.
+
+**Exemple** : Atlas a appris un forum et ses réponses s'en ressentent ? Éteins la brique de ce forum : il répond sans elle. Les pages qu'il y lira ensuite arrivent éteintes.
+
+**Conseil** : Tes documents, tes discussions, tes projets, tes propres notes et tes propres skills ne sont pas ici. Un changement du programme d'Atlas se gère dans « Le programme d'Atlas » : la brique t'y emmène.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/creations.webp" alt="Capture : Voir et éteindre ce qu'Atlas a créé" width="620">
+
+Voir aussi : [Supprimer une création, ou la reprendre](#creations-corbeille) · [Comment ton IA se développe, et comment t'en rendre compte](#ia-se-developpe) · [Les réflexes d'Atlas](#reflexes) · [La mémoire personnelle](#souvenirs)
+
+<a name="creations-corbeille"></a>
+### Supprimer une création, ou la reprendre
+
+Une brique supprimée va d'abord dans la corbeille. Rien n'est perdu tant que tu n'effaces pas.
+
+**Pourquoi ?** Une création peut servir à une autre. Atlas te dit ce qui en dépend avant de la retirer.
+
+**Comment faire**
+
+- Appuie sur « Supprimer », lis ce qui en dépend, puis « Mettre dans la corbeille ».
+- En bas de la page, « Reprendre » la remet comme elle était, allumée ou éteinte.
+- « Effacer » ou « Vider la corbeille » la supprime pour de bon.
+
+**Exemple** : Un agent utilise un skill que tu supprimes : Atlas le nomme avant de continuer.
+
+**Conseil** : « Ce qu'Atlas ne refera pas » garde le nom des briques effacées. Appuie sur « Autoriser » si tu changes d'avis. Effacer une version entraînée retire aussi son IA du disque, jamais l'IA d'origine.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/creations-corbeille.webp" alt="Capture : Supprimer une création, ou la reprendre" width="620">
+
+Voir aussi : [Voir et éteindre ce qu'Atlas a créé](#creations) · [Faire travailler Atlas sur son propre programme](#programme-atlas) · [Comment ton IA se développe, et comment t'en rendre compte](#ia-se-developpe)
+
 <a name="lexique"></a>
 ## Lexique
 
@@ -5703,6 +5752,7 @@ Voir aussi : [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi) · 
 | [Bac à sable](#docker) | Espace isolé où un programme peut tourner sans toucher au reste du PC. |
 | [Benchmark](#mesurer-vitesse) | Mesure de vitesse faite dans des conditions identiques. |
 | [Bits](#bits-ia) | Précision avec laquelle chaque nombre d'une IA est gardé. Plus il y en a, plus l'IA est juste et lourde. |
+| [Brique](#creations) | Une chose créée par Atlas, que tu peux éteindre, rallumer ou supprimer : un réseau, un skill, des notes. |
 | [Broche](#pcb-corriger) | Point de connexion d'un composant. R1.2 est la broche 2 du composant R1. |
 | [Cache KV](#parc-ia) | Mémoire de la conversation en cours. Une IA répartie en garde un morceau sur chaque appareil. |
 | [Certificat](#inscrire-machine) | Carte d'identité numérique d'une machine ou d'un site. |
