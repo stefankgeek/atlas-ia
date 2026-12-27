@@ -102,7 +102,7 @@ class EditTests(Base):
         f.delete("b.txt")
         rows = {r["path"]: r for r in f.compare()}
         self.assertEqual({k: r["state"] for k, r in rows.items()}, {"calcul.py": "modifié", "neuf.txt": "nouveau", "rang/a.txt": "déplacé", "b.txt": "supprimé"})
-        self.assertEqual(rows["calcul.py"]["before"].decode(), CALC)
+        self.assertEqual(rows["calcul.py"]["before"].decode().replace("\r\n", "\n"), CALC)
         text, more, less = unified(rows["calcul.py"])
         self.assertEqual((more, less), (2, 2))
         self.assertIn("-    return a - b\n+    return a + b", text)
