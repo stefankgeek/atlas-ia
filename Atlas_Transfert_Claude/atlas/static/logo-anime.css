@@ -1,4 +1,4 @@
-/* Le logo animé d'Atlas (v0.62.0) : fenêtre de démarrage du PC (bureau/ui, copié par build.rs) et page du téléphone.
+/* Le logo animé d'Atlas (v0.63.0) : fenêtre de démarrage du PC (bureau/ui, copié par build.rs) et page du téléphone.
    Couleurs du thème choisi (themes.css), sinon celles d'origine. « vite » : Atlas travaille ; « fige » : arrêté.
    Seules des rotations sont animées : l'appareil garde sa puissance pour le calcul. */
 .logo-anime{--taille:180px;--turn:9s;--un:var(--t-nav-mark,#6ad9a9);--deux:var(--t-ring,#8cb8ff);--trois:var(--t-accent-text,#c79bff);--trait:max(2px,calc(var(--taille)*.024));

@@ -20,7 +20,7 @@ mots: menu rangement ranger retrouver outil gauche plus d'outils
 voir: mode-expert premiers-pas apparence
 Le menu de gauche a sept entrées : Assistant, Mes IA, Catalogue IA, Apprentissage, Appareils connectés, Laboratoire IA et Paramètres. Appuie sur l'une d'elles pour voir ses outils.
 Pourquoi: Tout est toujours là, rangé selon ce que tu veux faire.
-Comment: « Assistant » : discuter, confier un travail, tâches programmées, Studio, Atelier PCB, Savoir technique, Explorateur, Skills, Connecteurs, Accès d'Atlas, Belles voix et Direction. | « Mes IA » : tes IA installées, « Qui fait quoi » et les IA en ligne. « Catalogue IA » : en installer une autre. | « Apprentissage » : mémoires, veille web, « Apprendre un site », Professeur, Examen, Réflexes et Atlas-MoE. | « Appareils connectés » : Mini-datacenter, le noyau, ton téléphone, disques, NAS, autres PC et Rig GPU. | « Laboratoire IA » : Labo sécurité, Laboratoire neuronal et intelligence évolutive. | « Paramètres » : Premiers pas, Manuel, protection du PC, apparence, réparation, activité, Atlas Neural Live et réglages du moteur.
+Comment: « Assistant » : discuter, confier un travail, tâches programmées, Studio, Atelier PCB, Savoir technique, Explorateur, Skills, Connecteurs, Accès d'Atlas, Belles voix et Direction. | « Mes IA » : tes IA installées, « Qui fait quoi » et les IA en ligne. « Catalogue IA » : en installer une autre. | « Apprentissage » : mémoires, veille web, « Apprendre un site », Professeur, Examen, Réflexes et Atlas-MoE. | « Appareils connectés » : Mini-datacenter, le noyau, ton téléphone, disques, NAS, autres PC et Rig GPU. | « Laboratoire IA » : Labo sécurité, Laboratoire neuronal, intelligence évolutive et « Ses progrès ». | « Paramètres » : Premiers pas, Manuel, protection du PC, apparence, réparation, activité, Atlas Neural Live et réglages du moteur.
 Exemple: Tu cherches le Rig GPU ? « Appareils connectés », puis « Plus d'outils ».
 Conseil: Un point jaune à côté d'une entrée fermée signale que quelque chose t'attend à l'intérieur.
 
@@ -201,7 +201,7 @@ voir: maj-annulee une-seule-fenetre sauvegarder jeton-github
 Au démarrage, Atlas regarde si une nouvelle version existe et te demande ton accord avant de l'installer.
 Pourquoi: Les nouvelles versions apportent des fonctions et des corrections. Tes données ne sont pas touchées.
 Comment: Ferme Atlas, puis rouvre-le. | Réponds « Oui » quand il propose la mise à jour. | S'il te demande de fermer un autre Atlas, ferme-le, puis appuie sur « Réessayer ». | Laisse sa fenêtre ouverte : le logo d'Atlas tourne et une barre montre chaque étape (téléchargement, sauvegarde, remplacement, vérification), puis Atlas s'ouvre. Compte une à deux minutes, plus si des modules sont à télécharger.
-Exemple: « Mise à jour vers la version 0.62.0, Téléchargement : 6 Mo sur 9 Mo ». Tu peux aussi lancer METTRE_A_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
+Exemple: « Mise à jour vers la version 0.63.0, Téléchargement : 6 Mo sur 9 Mo ». Tu peux aussi lancer METTRE_A_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
 Conseil: Pour ne plus vérifier au démarrage, mets ATLAS_UPDATE_AUTO=0 dans le fichier .env.
 
 ## jeton-github | Le fichier .env
@@ -246,10 +246,10 @@ fenetre: neural-dialog
 montre: #neural-root
 questions: à quoi sert le dessin au-dessus des jauges ; voir atlas penser en direct ; ouvrir la fenêtre de surveillance ; que veulent dire les points lumineux ; voir les paquets en temps réel ; changer les couleurs de neural live ; pourquoi certains points sont des anneaux vides
 mots: neural live 3d réseau neuronal visualisation surveillance monitoring points impulsions experts couches paquets hexadécimal
-voir: noyau charge-pc activite modele-atlas
+voir: noyau charge-pc activite modele-atlas ia-se-developpe
 Une vue en 3D de tout ce qui existe et travaille dans Atlas. Chaque point est un élément réel, chaque trait une vraie relation, chaque impulsion un échange qui vient d'avoir lieu.
 Pourquoi: Tu vois d'un coup d'œil ce qui travaille : le processeur, la carte graphique, l'IA chargée, la mémoire, un agent ou un téléphone.
-Comment: Clique sur le dessin au-dessus des jauges. | « Fenêtre séparée » l'ouvre à côté d'Atlas. | Fais tourner avec la souris, zoome avec la molette, déplace avec le clic droit. | Clique un point pour lire ses mesures. Double-clique pour entrer dedans, puis Échap pour remonter. | Plus un point est grand et vif, plus il travaille. | Un anneau vide : l'élément existe, mais son activité n'est pas mesurable. | En bas, chaque ligne est un échange réel. Clique dessus pour voir d'où il vient.
+Comment: Clique sur le dessin au-dessus des jauges. | « Fenêtre séparée » l'ouvre à côté d'Atlas. | Fais tourner avec la souris, zoome avec la molette, déplace avec le clic droit. | Clique un point pour lire ses mesures. Double-clique pour entrer dedans, puis Échap pour remonter. | Plus un point est grand et vif, plus il travaille. | Un anneau vide : l'élément existe, mais son activité n'est pas mesurable. | En bas, chaque ligne est un échange réel. Clique dessus pour voir d'où il vient. | Clique un petit réseau : ce qu'il sait faire, ses neurones gagnés, sa note avant et après, la machine qui l'a entraîné. Pendant un entraînement de l'IA, un point montre la couche en cours.
 Exemple: Pendant une réponse, une impulsion part du chat vers le moteur, le modèle s'allume, puis les morceaux de réponse reviennent.
 Conseil: Ollama et llama.cpp ne disent pas quels experts ils choisissent : Atlas les montre en anneaux vides. Seul le cerveau neuronal d'Atlas donne l'activité de ses couches et de ses experts. Tes textes, tes mots de passe et tes codes sont masqués par « ·· ». La vue ne mesure rien quand elle est fermée ou cachée. Ses couleurs suivent le thème choisi dans « Apparence & mode ».
 

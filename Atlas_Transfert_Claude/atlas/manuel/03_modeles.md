@@ -43,6 +43,17 @@ Comment: Écris une partie du nom. | Choisis où chercher et l'ordre des résult
 Exemple: « Q4_K_M · 6,6 Go » : IA compressée en 4 bits, le compromis habituel. « IQ2 » est plus léger, mais se trompe souvent.
 Conseil: Atlas ne télécharge que les poids de l'IA, jamais un programme du dépôt. « Second moteur » : Ollama ne sait pas installer cette version, Atlas la fait tourner avec llama.cpp.
 
+## bits-ia | Les bits : la précision de ton IA
+ouvre: evotab:progres
+montre: #ev8-tab-progres section.panel:last-child
+questions: améliorer les bits ; combien de bits ; 4 bits ou 8 bits ; q4 q5 q6 q8 ; précision de l'ia ; quantification
+mots: bits précision compression quantification q4 q5 q6 q8 gguf moe contexte
+voir: alleger-ia economie-vram entrainer-morceaux ia-se-developpe
+Les bits disent avec quelle précision chaque nombre de l'IA est gardé. Plus de bits : elle est plus juste, mais prend plus de place.
+Comment: Ouvre « Ses progrès » : la ligne « Précision de l'IA (bits) » dit si ta carte a la place pour mieux. | Dans « Catalogue IA », la version conseillée est la plus précise qui tient sur ce PC. | Un modèle MoE garde au moins 4 bits en débordant sur la mémoire vive : il n'ouvre que quelques experts à chaque mot.
+Exemple: Une IA de 9 Go en 4 bits pèse environ 11 Go en 5 bits, 12,5 Go en 6 bits et 16 Go en 8 bits.
+Conseil: Au-delà de 6 bits, le gain est faible. Atlas ne propose pas plus de bits si la discussion relue devait raccourcir.
+
 ## sources-ia | Ajouter une source d'IA
 ouvre: catalogue-open
 fenetre: catalogue-dialog

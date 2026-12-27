@@ -2,6 +2,29 @@
 ouvre: evotab:acee
 fenetre: ev8-dialog
 
+## ia-se-developpe | Comment ton IA se développe, et comment t'en rendre compte
+ouvre: evotab:progres
+montre: #ev8-tab-progres section.panel
+questions: comment mon ia se développe ; est-ce que mon ia progresse ; comment savoir si l'ia apprend ; mon ia crée des neurones ; voir les nouveaux neurones ; l'ia évolue seule ; auto évolution
+mots: progrès développement évolution neurones grandir apprendre score examen seule autonome
+voir: exercices-inventes entrainer-morceaux neural-live dnge-anre retiens-le
+Ton IA avance de trois façons, et « Ses progrès » montre ce qui a vraiment été mesuré.
+Pourquoi: Une IA ne grandit pas parce qu'on lui parle. Elle grandit quand quelque chose de nouveau est créé, passe un examen et est gardé.
+Comment: Ses petits réseaux : ils naissent, gagnent des neurones et passent un examen. Un changement n'est gardé que si la note ne baisse pas. | L'IA qui te parle : elle apprend tes corrections et tes notes pendant un entraînement. Elle ne change pas entre deux entraînements. | Sa façon de t'écouter : elle relit plus de la discussion, consulte le manuel et réfléchit seule quand la question est difficile. | Pour le voir : ouvre « Laboratoire IA », puis « Ses progrès ». Compare « Score au départ » et « Score aujourd'hui ». | Dans Atlas Neural Live, clique sur un réseau : neurones gagnés, note avant et après, machine qui l'a entraîné.
+Exemple: « Nombres hexadécimaux : 8 % au départ, 95 % aujourd'hui, 96 neurones puis 160 » veut dire que ce réseau a grandi et réussit mieux.
+Conseil: Les petits réseaux travaillent à côté : ils ne rendent pas l'IA du chat plus savante. Pour elle, regarde « Versions de l'IA du chat entraînées » et « À côté, selon toi ».
+
+## exercices-inventes | Elle s'invente des exercices et se règle seule
+ouvre: evotab:progres
+montre: #ev8-tab-progres section.panel:nth-of-type(3)
+questions: exercices inventés ; atlas invente ses exercices ; auto-réglage ; atlas s'optimise tout seul ; quelle machine pour quelle tâche
+mots: inventer exercice niveau autonome réglage optimiser vitesse machines répartir
+voir: ia-se-developpe parc-reseaux limites-guardian
+Quand elle réussit ses exercices, elle en crée de plus difficiles, dans cinq matières : calcul, code, électronique, texte et bases de numération.
+Comment: Active l'intelligence évolutive en mode « Évolution permanente ». | Atlas essaie plusieurs réglages de calcul sur ce PC et garde le plus rapide. Il recommence si le matériel change. | Il crée un réseau, le fait grandir, puis s'invente un exercice du niveau suivant. | Avec au moins deux appareils reliés et 150 mesures, un réseau apprend quelle machine confier à quelle tâche.
+Exemple: Un PC portable lent sur les gros calculs en reçoit moins, sans réglage de ta part.
+Conseil: Le réseau des machines n'est utilisé que s'il fait mieux que la règle simple. Sinon, Atlas garde la règle simple.
+
 ## evolutive-mode | Les modes de l'intelligence évolutive
 reglages: ev8-mode
 questions: à quoi sert l'intelligence évolutive ; quel mode choisir ; mode strict ; mode classique ; indépendance stricte

@@ -1,4 +1,4 @@
-/* Thèmes de couleur (v0.60.0, neuf depuis la v0.61.0). « Classique » est l'apparence d'origine.
+/* Thèmes de couleur (v0.60.0, neuf depuis la v0.63.0). « Classique » est l'apparence d'origine.
    Chaque thème donne ses couleurs ici, pour Atlas et pour la fenêtre Neural Live. Les autres feuilles prennent « --t-… » s'il existe, sinon la couleur d'origine.
    Un thème ajouté ici doit aussi l'être dans interface.py et index.html : tests/test_interface.py vérifie les contrastes. */
 :root,[data-palette=classique]{

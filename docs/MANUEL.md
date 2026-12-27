@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 263 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 110 mots.
+Les 270 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 114 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -11,9 +11,9 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 ## Sommaire
 
 - **[Bien démarrer](#theme-01_demarrer)** : [Par où commencer ?](#premiers-pas), [Où se trouve chaque outil ?](#menu), [Choisir les couleurs d'Atlas](#apparence), [Choisir le dossier des téléchargements](#telechargements-reglages), [Le Mode expert](#mode-expert), [Protéger mon PC de la chaleur](#protection-pc), [Garder Windows fluide](#windows-fluide), [Tout arrêter d'un coup](#tout-arreter), [Tout installer en une fois](#tout-installer), [Vérifier et réparer Atlas](#verifier-reparer), [L'adresse IP de ce PC](#adresse-ip), [Une seule fenêtre d'Atlas à la fois](#une-seule-fenetre), [L'adresse et le port de l'interface d'Atlas](#adresse-interface), [Où sont mes données ?](#dossier-donnees), [Sauvegarder mes données](#sauvegarder), [Mettre Atlas à jour](#mises-a-jour), [Le fichier .env](#jeton-github), [Les jauges CPU, GPU, RAM et VRAM](#charge-pc), [Le noyau : tes appareils et ce qu'ils font](#noyau), [Atlas Neural Live : voir Atlas travailler en 3D](#neural-live), [Voir ce que fait Atlas en direct](#activite), [La fenêtre noire qui s'ouvre avec Atlas](#fenetre-noire), [Désinstaller Atlas](#desinstaller), [Reprendre mes données après une réinstallation](#reprendre-donnees)
-- **[Le chat](#theme-02_chat)** : [Poser une question](#poser-question), [Faire un calcul sans IA](#calcul-direct), [Ouvrir et cacher les options du message](#options-message), [Choisir l'IA qui répond](#modele-chat), [Mode Généraliste ou Développeur](#mode-chat), [Style de réponse](#style-reponse), [Agents et skills dans le chat](#agent-chat), [Recherche Internet dans le chat](#internet-chat), [Le mode Réflexion](#reflexion), [La case Mémoire](#memoire-chat), [Le niveau : Normal, Non censuré ou Extrême](#non-censure), [La case Connecteurs](#connecteurs-chat), [La case Experts réseau](#experts-reseau), [Le travail à plusieurs](#travail-a-plusieurs), [Joindre un fichier ou une image](#joindre-fichier), [Quels fichiers Atlas sait lire et créer](#formats-fichiers), [Créer un PDF, un Word ou une archive](#creer-document), [Télécharger un fichier, compressé ou non](#telecharger), [Ouvrir un fichier protégé par un mot de passe](#fichier-protege), [Faire lire une image à Atlas](#images-vision), [Retenir ce que montre une image](#retenir-image), [Dicter et écouter les réponses](#dicter), [Installer une belle voix](#belles-voix), [Changer ou désinstaller la voix](#changer-voix), [Faire lire Atlas avec ma voix](#ma-voix), [Mes fichiers](#mes-fichiers), [Retrouver une conversation](#retrouver-conversation), [Exporter ou supprimer une conversation](#exporter-conversation), [Ouvrir le code à droite](#code-a-droite), [Le panneau d'aperçu](#apercu-artefact), [Une conversation éphémère](#conversation-ephemere), [Partager une conversation](#partager-conversation)
+- **[Le chat](#theme-02_chat)** : [Poser une question](#poser-question), [Faire un calcul sans IA](#calcul-direct), [Ouvrir et cacher les options du message](#options-message), [Choisir l'IA qui répond](#modele-chat), [Mode Généraliste ou Développeur](#mode-chat), [Style de réponse](#style-reponse), [Agents et skills dans le chat](#agent-chat), [Recherche Internet dans le chat](#internet-chat), [Le mode Réflexion](#reflexion), [La réflexion automatique](#reflexion-automatique), [Quand Atlas répond à côté](#comprendre-demande), [« Cette fois c'est bon, retiens-le »](#retiens-le), [La case Mémoire](#memoire-chat), [Le niveau : Normal, Non censuré ou Extrême](#non-censure), [La case Connecteurs](#connecteurs-chat), [La case Experts réseau](#experts-reseau), [Le travail à plusieurs](#travail-a-plusieurs), [Joindre un fichier ou une image](#joindre-fichier), [Quels fichiers Atlas sait lire et créer](#formats-fichiers), [Créer un PDF, un Word ou une archive](#creer-document), [Télécharger un fichier, compressé ou non](#telecharger), [Ouvrir un fichier protégé par un mot de passe](#fichier-protege), [Faire lire une image à Atlas](#images-vision), [Retenir ce que montre une image](#retenir-image), [Dicter et écouter les réponses](#dicter), [Installer une belle voix](#belles-voix), [Changer ou désinstaller la voix](#changer-voix), [Faire lire Atlas avec ma voix](#ma-voix), [Mes fichiers](#mes-fichiers), [Retrouver une conversation](#retrouver-conversation), [Exporter ou supprimer une conversation](#exporter-conversation), [Ouvrir le code à droite](#code-a-droite), [Le panneau d'aperçu](#apercu-artefact), [Une conversation éphémère](#conversation-ephemere), [Partager une conversation](#partager-conversation)
 - **[Pages web et sites](#theme-02b_pages)** : [Créer une belle page web](#page-web), [Changer le style et les couleurs d'une page](#page-style), [S'inspirer d'un site que tu aimes](#page-ambiance), [Modifier une page à la souris](#page-retoucher), [Vérifier qu'une page est lisible](#page-controle), [Faire un site de plusieurs pages](#page-site)
-- **[Modèles et moteur local](#theme-03_modeles)** : [Choisir et installer une IA locale](#catalogue), [Choisir la meilleure IA pour mon PC](#meilleure-ia), [Chercher une autre IA](#chercher-ia), [Ajouter une source d'IA](#sources-ia), [Le second moteur : Qwen4 et les IA en plusieurs fichiers](#second-moteur), [Utiliser une IA déjà sur un disque](#ajouter-gguf), [Mettre à jour mes IA](#maj-ia), [Garder les fichiers d'origine des IA](#fichiers-origine), [Mes IA installées](#mes-ia), [Choisir l'IA par défaut](#ia-par-defaut), [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi), [Donner une IA à un sujet](#ia-par-sujet), [Comparer deux IA](#comparer-ia), [Supprimer une IA du PC](#supprimer-ia), [Le moteur Ollama](#moteur-ollama), [Le matériel détecté](#materiel-detecte), [Choisir la carte graphique](#carte-graphique), [Vulkan ou ROCm pour les cartes AMD](#moteur-amd), [Économiser la mémoire de la carte](#economie-vram), [Mesurer la vitesse de l'IA](#mesurer-vitesse), [Installer un modèle précis](#installer-par-nom), [Contexte maximal](#contexte), [Réponse maximale](#reponse-maximale)
+- **[Modèles et moteur local](#theme-03_modeles)** : [Choisir et installer une IA locale](#catalogue), [Choisir la meilleure IA pour mon PC](#meilleure-ia), [Chercher une autre IA](#chercher-ia), [Les bits : la précision de ton IA](#bits-ia), [Ajouter une source d'IA](#sources-ia), [Le second moteur : Qwen4 et les IA en plusieurs fichiers](#second-moteur), [Utiliser une IA déjà sur un disque](#ajouter-gguf), [Mettre à jour mes IA](#maj-ia), [Garder les fichiers d'origine des IA](#fichiers-origine), [Mes IA installées](#mes-ia), [Choisir l'IA par défaut](#ia-par-defaut), [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi), [Donner une IA à un sujet](#ia-par-sujet), [Comparer deux IA](#comparer-ia), [Supprimer une IA du PC](#supprimer-ia), [Le moteur Ollama](#moteur-ollama), [Le matériel détecté](#materiel-detecte), [Choisir la carte graphique](#carte-graphique), [Vulkan ou ROCm pour les cartes AMD](#moteur-amd), [Économiser la mémoire de la carte](#economie-vram), [Mesurer la vitesse de l'IA](#mesurer-vitesse), [Installer un modèle précis](#installer-par-nom), [Contexte maximal](#contexte), [Réponse maximale](#reponse-maximale)
 - **[IA en ligne](#theme-04_en_ligne)** : [Autoriser ou couper les IA en ligne](#enligne-activer), [Ajouter la clé d'un hébergeur gratuit](#cle-hebergeur), [Le Routeur Atlas](#routeur), [Les limites gratuites](#quotas), [Les leçons apprises en ligne](#lecons)
 - **[Direction d'Atlas](#theme-05_direction)** : [Appliquer ma direction](#direction-activer), [La mission](#mission), [Les objectifs](#objectifs), [Les règles « Toujours » et « Jamais »](#regles), [Ton, longueur et franchise](#caractere), [L'autonomie d'Atlas](#autonomie-skills), [Envoyer ma direction aux IA en ligne](#direction-en-ligne), [Essayer et revenir en arrière](#direction-essayer)
 - **[Mémoire](#theme-06_memoire)** : [Comment Atlas apprend vraiment](#facons-apprendre), [Ajouter une connaissance](#ajouter-note), [Importer des documents](#importer-documents), [Retrouver, modifier ou supprimer une note](#filtrer-notes), [La mémoire personnelle](#souvenirs), [Ajouter un souvenir](#ajouter-souvenir), [Écrire mon propre style](#style-personnalise)
@@ -23,8 +23,8 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 - **[Savoir en électronique](#theme-08c_savoir)** : [Trouver une panne avec le Savoir technique](#savoir-technique), [Télécharger une bibliothèque de réparation](#savoir-bibliotheques), [Des sites d'électronique à faire apprendre](#savoir-sites)
 - **[Explorateur et apprentissage web](#theme-09_web)** : [Apprendre un site entier](#apprendre-site), [Suivre la lecture d'un site](#apprendre-site-suivi), [Régler la lecture des sites](#apprendre-site-reglages), [Lancer une exploration](#explorateur-lancer), [Explorer régulièrement](#explorateur-horaires), [Les sites permis et interdits](#explorateur-sites), [Limiter le nombre de pages](#explorateur-pages), [La veille automatique (Apprentissage web)](#veille), [La lecture approfondie de tes thèmes](#veille-profonde), [Suivre ce qu'Atlas étudie](#veille-suivi), [Le rythme de la veille](#veille-rythme)
 - **[Professeur et examen](#theme-10_professeur)** : [Lancer une séance du Professeur](#professeur-seance), [Choisir la bonne réponse](#professeur-trancher), [Régler les séances](#professeur-regler), [Passer un examen](#examen-passer), [Régler l'examen](#examen-regler), [Ajouter mes propres questions](#ajouter-question-examen)
-- **[Modèle Atlas et entraînement](#theme-11_entrainement)** : [Installer le modèle Atlas](#modele-atlas), [Enseigner une correction](#enseigner-correction), [Entraîner avec ma mémoire](#entrainer-memoire), [Préparer les poids et les modules](#poids-prepares), [L'entraînement automatique](#evolution-auto), [Étapes, exemples et progrès minimal](#entrainement-limites), [Les versions du modèle](#versions-modele)
-- **[Intelligence évolutive](#theme-12_evolutive)** : [Les modes de l'intelligence évolutive](#evolutive-mode), [Pause et arrêt d'urgence](#evolutive-urgence), [ACEE : raisonner sans modèle de langage](#acee), [DNGE et ANRE : créer des réseaux](#dnge-anre), [Guardian : protéger le PC](#limites-guardian), [Le rapport du jour](#rapport-jour)
+- **[Modèle Atlas et entraînement](#theme-11_entrainement)** : [Installer le modèle Atlas](#modele-atlas), [Enseigner une correction](#enseigner-correction), [Entraîner avec ma mémoire](#entrainer-memoire), [Entraîner une grande IA sans grosse carte](#entrainer-morceaux), [Préparer les poids et les modules](#poids-prepares), [L'entraînement automatique](#evolution-auto), [Étapes, exemples et progrès minimal](#entrainement-limites), [Les versions du modèle](#versions-modele)
+- **[Intelligence évolutive](#theme-12_evolutive)** : [Comment ton IA se développe, et comment t'en rendre compte](#ia-se-developpe), [Elle s'invente des exercices et se règle seule](#exercices-inventes), [Les modes de l'intelligence évolutive](#evolutive-mode), [Pause et arrêt d'urgence](#evolutive-urgence), [ACEE : raisonner sans modèle de langage](#acee), [DNGE et ANRE : créer des réseaux](#dnge-anre), [Guardian : protéger le PC](#limites-guardian), [Le rapport du jour](#rapport-jour)
 - **[Labo sécurité](#theme-13_labo)** : [Contrôler un appareil ou un site](#labo-appareils), [Chercher des failles dans mon code](#labo-code), [Comprendre un fichier inconnu](#labo-fichier), [Lire un rapport](#labo-rapports), [Les défis](#labo-defis)
 - **[Laboratoire neuronal](#theme-13b_labo_neuronal)** : [Fabriquer une variante d'une IA](#labo-neuronal), [Alléger une IA](#alleger-ia), [Mélanger deux IA](#melanger-ia), [Essayer une nouvelle architecture](#retirer-couches), [Savoir si une IA est meilleure](#noter-ia), [Utiliser une variante, ou revenir en arrière](#adopter-variante), [Les outils étudiés pour le labo](#outils-labo)
 - **[Plusieurs machines](#theme-14_reseau)** : [Relier un autre PC](#inscrire-machine), [Les ports utilisés par Atlas](#ports-reseau), [Limiter les ressources de ce PC](#cluster-ressources), [Brancher un autre moteur local](#moteur-externe), [Entraîner sur plusieurs PC](#cluster-entrainement), [Répartir un seul modèle sur plusieurs PC](#modele-reparti), [Configurer un rig : nom, adresse et cartes](#rig-reseau), [Budgets de mémoire du rig](#rig-memoire), [Atlas sur un téléphone Android](#android), [Utiliser Atlas depuis ton téléphone](#telephone-atlas), [Ce que ton téléphone a le droit de faire](#telephone-securite)
@@ -72,7 +72,7 @@ Le menu de gauche a sept entrées : Assistant, Mes IA, Catalogue IA, Apprentissa
 - « Mes IA » : tes IA installées, « Qui fait quoi » et les IA en ligne. « Catalogue IA » : en installer une autre.
 - « Apprentissage » : mémoires, veille web, « Apprendre un site », Professeur, Examen, Réflexes et Atlas-MoE.
 - « Appareils connectés » : Mini-datacenter, le noyau, ton téléphone, disques, NAS, autres PC et Rig GPU.
-- « Laboratoire IA » : Labo sécurité, Laboratoire neuronal et intelligence évolutive.
+- « Laboratoire IA » : Labo sécurité, Laboratoire neuronal, intelligence évolutive et « Ses progrès ».
 - « Paramètres » : Premiers pas, Manuel, protection du PC, apparence, réparation, activité, Atlas Neural Live et réglages du moteur.
 
 **Exemple** : Tu cherches le Rig GPU ? « Appareils connectés », puis « Plus d'outils ».
@@ -365,7 +365,7 @@ Au démarrage, Atlas regarde si une nouvelle version existe et te demande ton ac
 - S'il te demande de fermer un autre Atlas, ferme-le, puis appuie sur « Réessayer ».
 - Laisse sa fenêtre ouverte : le logo d'Atlas tourne et une barre montre chaque étape (téléchargement, sauvegarde, remplacement, vérification), puis Atlas s'ouvre. Compte une à deux minutes, plus si des modules sont à télécharger.
 
-**Exemple** : « Mise à jour vers la version 0.62.0, Téléchargement : 6 Mo sur 9 Mo ». Tu peux aussi lancer METTRE\_A\_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
+**Exemple** : « Mise à jour vers la version 0.63.0, Téléchargement : 6 Mo sur 9 Mo ». Tu peux aussi lancer METTRE\_A\_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
 
 **Conseil** : Pour ne plus vérifier au démarrage, mets ATLAS\_UPDATE\_AUTO=0 dans le fichier .env.
 
@@ -452,6 +452,7 @@ Une vue en 3D de tout ce qui existe et travaille dans Atlas. Chaque point est un
 - Plus un point est grand et vif, plus il travaille.
 - Un anneau vide : l'élément existe, mais son activité n'est pas mesurable.
 - En bas, chaque ligne est un échange réel. Clique dessus pour voir d'où il vient.
+- Clique un petit réseau : ce qu'il sait faire, ses neurones gagnés, sa note avant et après, la machine qui l'a entraîné. Pendant un entraînement de l'IA, un point montre la couche en cours.
 
 **Exemple** : Pendant une réponse, une impulsion part du chat vers le moteur, le modèle s'allume, puis les morceaux de réponse reviennent.
 
@@ -459,7 +460,7 @@ Une vue en 3D de tout ce qui existe et travaille dans Atlas. Chaque point est un
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/neural-live.webp" alt="Capture : Atlas Neural Live : voir Atlas travailler en 3D" width="620">
 
-Voir aussi : [Le noyau : tes appareils et ce qu'ils font](#noyau) · [Les jauges CPU, GPU, RAM et VRAM](#charge-pc) · [Voir ce que fait Atlas en direct](#activite) · [Installer le modèle Atlas](#modele-atlas)
+Voir aussi : [Le noyau : tes appareils et ce qu'ils font](#noyau) · [Les jauges CPU, GPU, RAM et VRAM](#charge-pc) · [Voir ce que fait Atlas en direct](#activite) · [Installer le modèle Atlas](#modele-atlas) · [Comment ton IA se développe, et comment t'en rendre compte](#ia-se-developpe)
 
 <a name="activite"></a>
 ### Voir ce que fait Atlas en direct
@@ -734,6 +735,61 @@ Le modèle réfléchit avant de répondre. C'est plus lent, mais meilleur pour l
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/reflexion.webp" alt="Capture : Le mode Réflexion" width="620">
 
 Voir aussi : [Choisir l'IA qui répond](#modele-chat) · [Atlas est lent](#atlas-lent)
+
+<a name="reflexion-automatique"></a>
+### La réflexion automatique
+
+Atlas allume la réflexion seulement quand la question le demande : calcul, bug, comparaison, plan, ou quand tu dis qu'il t'a mal compris.
+
+**Comment faire**
+
+- Appuie sur « Options », sous la zone de texte.
+- Laisse « Réflexion automatique » cochée.
+- Pour qu'il réfléchisse à chaque fois, coche « Réflexion ».
+
+**Exemple** : « Bonjour » reçoit une réponse directe. « Pourquoi mon code plante ? » est réfléchi avant.
+
+**Conseil** : Décoche-la si tu préfères des réponses toujours rapides.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/reflexion-automatique.webp" alt="Capture : La réflexion automatique" width="620">
+
+Voir aussi : [Le mode Réflexion](#reflexion) · [Quand Atlas répond à côté](#comprendre-demande)
+
+<a name="comprendre-demande"></a>
+### Quand Atlas répond à côté
+
+Atlas relit ta demande avant de répondre, garde le début de la discussion en tête et consulte son manuel quand tu parles de lui.
+
+**Comment faire**
+
+- Écris comme tu parles : les fautes ne le gênent pas.
+- S'il est à côté, dis-le simplement : « non, ce n'est pas ce que je demande ». Il repart de ta question, dit ce qu'il a compris et corrige.
+- Si le deuxième essai est bon, appuie sur « Cette fois c'est bon, retiens-le ».
+
+**Exemple** : « comment te donner accès à un dossier ? » : il lit la fiche des accès au lieu d'inventer.
+
+**Conseil** : « Ses progrès » compte les réponses à côté, semaine par semaine. Tes phrases n'y sont jamais gardées.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/comprendre-demande.webp" alt="Capture : Quand Atlas répond à côté" width="620">
+
+Voir aussi : [La réflexion automatique](#reflexion-automatique) · [« Cette fois c'est bon, retiens-le »](#retiens-le) · [Enseigner une correction](#enseigner-correction) · [Comment ton IA se développe, et comment t'en rendre compte](#ia-se-developpe) · [Contexte maximal](#contexte)
+
+<a name="retiens-le"></a>
+### « Cette fois c'est bon, retiens-le »
+
+Ce bouton apparaît quand tu as dit qu'une réponse n'allait pas et qu'Atlas a recommencé. Il garde ta question et la bonne réponse.
+
+**Comment faire**
+
+- Vérifie que la nouvelle réponse est juste.
+- Appuie sur « Cette fois c'est bon, retiens-le ».
+- Atlas s'en sert dès la prochaine question proche, puis au prochain entraînement.
+
+**Exemple** : 25 corrections suffisent pour un premier entraînement.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/retiens-le.webp" alt="Capture : « Cette fois c'est bon, retiens-le »" width="620">
+
+Voir aussi : [Enseigner une correction](#enseigner-correction) · [Entraîner avec ma mémoire](#entrainer-memoire) · [Quand Atlas répond à côté](#comprendre-demande)
 
 <a name="memoire-chat"></a>
 ### La case Mémoire
@@ -1408,6 +1464,25 @@ Hugging Face est le site où les éditeurs publient leurs IA. Atlas y cherche et
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/chercher-ia.webp" alt="Capture : Chercher une autre IA" width="620">
 
 Voir aussi : [Ajouter une source d'IA](#sources-ia) · [Choisir et installer une IA locale](#catalogue) · [Garder les fichiers d'origine des IA](#fichiers-origine)
+
+<a name="bits-ia"></a>
+### Les bits : la précision de ton IA
+
+Les bits disent avec quelle précision chaque nombre de l'IA est gardé. Plus de bits : elle est plus juste, mais prend plus de place.
+
+**Comment faire**
+
+- Ouvre « Ses progrès » : la ligne « Précision de l'IA (bits) » dit si ta carte a la place pour mieux.
+- Dans « Catalogue IA », la version conseillée est la plus précise qui tient sur ce PC.
+- Un modèle MoE garde au moins 4 bits en débordant sur la mémoire vive : il n'ouvre que quelques experts à chaque mot.
+
+**Exemple** : Une IA de 9 Go en 4 bits pèse environ 11 Go en 5 bits, 12,5 Go en 6 bits et 16 Go en 8 bits.
+
+**Conseil** : Au-delà de 6 bits, le gain est faible. Atlas ne propose pas plus de bits si la discussion relue devait raccourcir.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/bits-ia.webp" alt="Capture : Les bits : la précision de ton IA" width="620">
+
+Voir aussi : [Alléger une IA](#alleger-ia) · [Économiser la mémoire de la carte](#economie-vram) · [Entraîner une grande IA sans grosse carte](#entrainer-morceaux) · [Comment ton IA se développe, et comment t'en rendre compte](#ia-se-developpe)
 
 <a name="sources-ia"></a>
 ### Ajouter une source d'IA
@@ -3379,23 +3454,46 @@ L'entraînement modifie vraiment le modèle avec tes souvenirs, tes notes et tes
 - Laisse « Où entraîner » sur « Automatique ».
 - Appuie sur « Entraîner avec ma mémoire ».
 
-**Exemple** : Avec une carte compatible, c'est assez rapide. Sur le processeur, compte environ une heure pour « mini » sur 8 cœurs.
+**Exemple** : « Automatique » prend d'abord une carte compatible, puis une machine reliée, puis ce PC, morceau par morceau.
 
-**Conseil** : Branche le PC sur le secteur. Sans carte compatible, seuls « mini » et « light » sont possibles, avec 16 ou 32 Go de mémoire.
+**Conseil** : Branche le PC sur le secteur. Sans grosse carte, c'est possible aussi, plus lentement : voir « Entraîner une grande IA sans grosse carte ».
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/entrainer-memoire.webp" alt="Capture : Entraîner avec ma mémoire" width="620">
 
-Voir aussi : [Étapes, exemples et progrès minimal](#entrainement-limites) · [Les versions du modèle](#versions-modele) · [Passer un examen](#examen-passer) · [Préparer les poids et les modules](#poids-prepares)
+Voir aussi : [Entraîner une grande IA sans grosse carte](#entrainer-morceaux) · [Étapes, exemples et progrès minimal](#entrainement-limites) · [Les versions du modèle](#versions-modele) · [Passer un examen](#examen-passer) · [Préparer les poids et les modules](#poids-prepares)
+
+<a name="entrainer-morceaux"></a>
+### Entraîner une grande IA sans grosse carte
+
+Atlas lit le fichier de ton IA couche par couche depuis le disque. Elle n'a jamais besoin de tenir en entier en mémoire.
+
+**Pourquoi ?** L'IA que tu utilises peut apprendre, même si elle est plus grande que ta carte graphique. Rien de plus n'est téléchargé.
+
+**Comment faire**
+
+- Installe les modules d'entraînement une fois.
+- Dans « Où entraîner », laisse « Automatique » ou choisis « Ce PC, morceau par morceau ».
+- Appuie sur « Entraîner avec ma mémoire ». Le journal annonce la durée après les deux premières couches.
+- Continue à te servir d'Atlas : l'entraînement laisse la place aux autres programmes.
+- À la fin, l'ancienne et la nouvelle version passent le même examen sur ce PC. La nouvelle n'est gardée que si elle fait mieux.
+
+**Exemple** : Une machine reliée a une carte NVIDIA et la même IA installée : inscris-la dans « Réseau de calcul » en autorisant l'entraînement. Elle calcule, ton PC fait passer l'examen.
+
+**Conseil** : Garde libre sur le disque deux fois la taille de l'IA. Pour l'instant, seules les IA de la famille Qwen, dont celles d'Atlas, peuvent apprendre ainsi. Ce sont les dernières couches qui apprennent, autant que ta mémoire le permet.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/entrainer-morceaux.webp" alt="Capture : Entraîner une grande IA sans grosse carte" width="620">
+
+Voir aussi : [Entraîner avec ma mémoire](#entrainer-memoire) · [Les versions du modèle](#versions-modele) · [Relier un autre PC](#inscrire-machine) · [Les bits : la précision de ton IA](#bits-ia) · [Comment ton IA se développe, et comment t'en rendre compte](#ia-se-developpe)
 
 <a name="poids-prepares"></a>
 ### Préparer les poids et les modules
 
-Pour entraîner, il faut le modèle complet, plus gros que celui du chat, et des modules de calcul.
+Pour entraîner, il faut des modules de calcul. Les poids complets, eux, ne servent qu'à l'entraînement sur une carte graphique compatible.
 
 **Comment faire**
 
-- Appuie sur « Installer les modules d'entraînement ».
-- Appuie sur « Préparer les poids « mini » » (environ 4 Go).
+- Appuie sur « Installer les modules d'entraînement ». Cela suffit pour l'entraînement morceau par morceau.
+- Avec une carte compatible, appuie sur « Préparer les poids « mini » » (environ 4 Go).
 - Laisse « Base neuronale » sur « Automatique ».
 
 **Exemple** : Pour une autre taille, lance PREPARER\_NEURONAL.bat dans le dossier d'Atlas.
@@ -3457,12 +3555,57 @@ Chaque entraînement crée une version. Tu peux en changer ou revenir au modèle
 
 **Exemple** : « Essayer quand même » met une version refusée en service jusqu'à la fermeture d'Atlas.
 
+**Conseil** : Une version apprise pèse autant que l'IA. Atlas garde les deux dernières prêtes et refait les autres à la demande, en quelques minutes. L'IA d'origine n'est jamais modifiée.
+
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/versions-modele.webp" alt="Capture : Les versions du modèle" width="620">
 
 Voir aussi : [Étapes, exemples et progrès minimal](#entrainement-limites) · [Passer un examen](#examen-passer)
 
 <a name="theme-12_evolutive"></a>
 ## Intelligence évolutive
+
+<a name="ia-se-developpe"></a>
+### Comment ton IA se développe, et comment t'en rendre compte
+
+Ton IA avance de trois façons, et « Ses progrès » montre ce qui a vraiment été mesuré.
+
+**Pourquoi ?** Une IA ne grandit pas parce qu'on lui parle. Elle grandit quand quelque chose de nouveau est créé, passe un examen et est gardé.
+
+**Comment faire**
+
+- Ses petits réseaux : ils naissent, gagnent des neurones et passent un examen. Un changement n'est gardé que si la note ne baisse pas.
+- L'IA qui te parle : elle apprend tes corrections et tes notes pendant un entraînement. Elle ne change pas entre deux entraînements.
+- Sa façon de t'écouter : elle relit plus de la discussion, consulte le manuel et réfléchit seule quand la question est difficile.
+- Pour le voir : ouvre « Laboratoire IA », puis « Ses progrès ». Compare « Score au départ » et « Score aujourd'hui ».
+- Dans Atlas Neural Live, clique sur un réseau : neurones gagnés, note avant et après, machine qui l'a entraîné.
+
+**Exemple** : « Nombres hexadécimaux : 8 % au départ, 95 % aujourd'hui, 96 neurones puis 160 » veut dire que ce réseau a grandi et réussit mieux.
+
+**Conseil** : Les petits réseaux travaillent à côté : ils ne rendent pas l'IA du chat plus savante. Pour elle, regarde « Versions de l'IA du chat entraînées » et « À côté, selon toi ».
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/ia-se-developpe.webp" alt="Capture : Comment ton IA se développe, et comment t'en rendre compte" width="620">
+
+Voir aussi : [Elle s'invente des exercices et se règle seule](#exercices-inventes) · [Entraîner une grande IA sans grosse carte](#entrainer-morceaux) · [Atlas Neural Live : voir Atlas travailler en 3D](#neural-live) · [DNGE et ANRE : créer des réseaux](#dnge-anre) · [« Cette fois c'est bon, retiens-le »](#retiens-le)
+
+<a name="exercices-inventes"></a>
+### Elle s'invente des exercices et se règle seule
+
+Quand elle réussit ses exercices, elle en crée de plus difficiles, dans cinq matières : calcul, code, électronique, texte et bases de numération.
+
+**Comment faire**
+
+- Active l'intelligence évolutive en mode « Évolution permanente ».
+- Atlas essaie plusieurs réglages de calcul sur ce PC et garde le plus rapide. Il recommence si le matériel change.
+- Il crée un réseau, le fait grandir, puis s'invente un exercice du niveau suivant.
+- Avec au moins deux appareils reliés et 150 mesures, un réseau apprend quelle machine confier à quelle tâche.
+
+**Exemple** : Un PC portable lent sur les gros calculs en reçoit moins, sans réglage de ta part.
+
+**Conseil** : Le réseau des machines n'est utilisé que s'il fait mieux que la règle simple. Sinon, Atlas garde la règle simple.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/exercices-inventes.webp" alt="Capture : Elle s'invente des exercices et se règle seule" width="620">
+
+Voir aussi : [Comment ton IA se développe, et comment t'en rendre compte](#ia-se-developpe) · [Entraîner de petits réseaux à plusieurs](#parc-reseaux) · [Guardian : protéger le PC](#limites-guardian)
 
 <a name="evolutive-mode"></a>
 ### Les modes de l'intelligence évolutive
@@ -5456,6 +5599,7 @@ Voir aussi : [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi) · 
 | [Artefact](#apercu-artefact) | Page, dessin ou schéma créé par Atlas et affiché à côté du chat. |
 | [Bac à sable](#docker) | Espace isolé où un programme peut tourner sans toucher au reste du PC. |
 | [Benchmark](#mesurer-vitesse) | Mesure de vitesse faite dans des conditions identiques. |
+| [Bits](#bits-ia) | Précision avec laquelle chaque nombre d'une IA est gardé. Plus il y en a, plus l'IA est juste et lourde. |
 | [Broche](#pcb-corriger) | Point de connexion d'un composant. R1.2 est la broche 2 du composant R1. |
 | [Cache KV](#parc-ia) | Mémoire de la conversation en cours. Une IA répartie en garde un morceau sur chaque appareil. |
 | [Certificat](#inscrire-machine) | Carte d'identité numérique d'une machine ou d'un site. |
@@ -5471,6 +5615,7 @@ Voir aussi : [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi) · 
 | [Contraste](#page-controle) | Écart de clarté entre un texte et son fond. Trop faible, le texte se lit mal. |
 | [Couche](#modele-reparti) | Étage d'un modèle. Un gros modèle en a plusieurs dizaines, que l'on peut répartir entre des PC. |
 | [Couche](#retirer-couches) | Étage de calcul d'un modèle. Le texte les traverse l'une après l'autre. |
+| [Couche par couche](#entrainer-morceaux) | Façon d'entraîner une IA plus grande que la mémoire : Atlas la lit par morceaux depuis le disque. |
 | [CPU (processeur)](#carte-graphique) | Le cerveau général du PC. Il peut faire tourner une IA, plus lentement qu'une carte graphique. |
 | [CUDA](#carte-graphique) | Outil de NVIDIA pour faire calculer ses cartes graphiques. |
 | [CSS](#page-web) | Langage qui décrit l'apparence d'une page web : couleurs, polices, disposition. Atlas l'ajoute pour toi. |
@@ -5483,6 +5628,7 @@ Voir aussi : [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi) · 
 | [Empreinte (SHA-256)](#inscrire-machine) | Longue suite de caractères qui identifie un fichier ou une machine. Si elle change, il faut vérifier pourquoi. |
 | [Entraînement](#entrainer-memoire) | Modification du modèle à partir d'exemples, pour qu'il retienne quelque chose. |
 | [EPUB](#formats-fichiers) | Format de livre numérique, lisible sur liseuse et téléphone. |
+| [Examen scellé](#ia-se-developpe) | Questions jamais utilisées pour apprendre. Elles servent seulement à noter un réseau. |
 | [Fiche de savoir-faire](#apprendre-site-suivi) | Résumé écrit par Atlas après la lecture d'un site : pannes, causes, mesures, solutions et sources. |
 | [Fiche technique (datasheet)](#savoir-technique) | Document du fabricant qui donne les valeurs et les limites d'un composant. |
 | [Fichier .env](#jeton-github) | Fichier texte qui garde tes clés et des réglages, sur ton PC. |
@@ -5511,6 +5657,7 @@ Voir aussi : [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi) · 
 | [Mosfet](#savoir-technique) | Transistor qui commute de forts courants, très courant dans les alimentations et les cartes mères. |
 | [Multimètre](#savoir-technique) | Appareil qui mesure les tensions, les courants et les résistances. |
 | [NAS](#bibliotheque-externe) | Boîtier avec des disques, relié au réseau de la maison, pour ranger des fichiers. |
+| [Neurone](#ia-se-developpe) | Petite unité de calcul d'un réseau. Un réseau qui en gagne peut apprendre des choses plus difficiles. |
 | [Non censuré (abliterated)](#non-censure) | Se dit d'un modèle dont on a retiré les refus. Il répond à presque tout, sans être plus fiable. |
 | [Neural Live](#neural-live) | Vue 3D d'Atlas où chaque point est un élément réel et mesuré. |
 | [Noyau](#noyau) | Liste de ton PC et de ses appareils, avec leur charge et l'agent qui travaille. |

@@ -215,6 +215,19 @@ def visits():
                      skills=["Tester un pont de diodes au multimètre"], gaps=[])]}
 
 
+def progress(state):
+    """« Ses progrès » : une usine neuronale qui a déjà travaillé quelques jours (données fictives)."""
+    from atlas import progres
+    net = lambda name, a, b, n0, n, steps, where, own=False: {"id": 1, "matière": name, "titre": name, "avant": a, "après": b, "neurones_avant": n0, "neurones": n, "étapes": steps, "né_le": NOW, "changé_le": NOW, "machine": where, "inventé": own}
+    hw = {"ram": 31.9, "ram_free": 22.4, "gpu": HW["gpu"], "gpu_other": []}
+    training = {"eligible": True, "base": "qwen3:8b", "reasons": [], "estimated_minutes": 74}
+    steps = [("Nombres hexadécimaux : 64 neurones de plus", "gardé", "La note passe de 81 % à 95 %."), ("Exercice inventé : code, niveau 2", "créé", "Le niveau 1 est réussi à 98 %."), ("Additions : une couche de plus", "revenu en arrière", "La note baissait : l'ancien réseau reste en service.")]
+    progres.view = lambda s: {"actif": True, "réseaux": [net("Nombres hexadécimaux", .08, .95, 96, 160, 3, "ce PC"), net("Additions", .88, .976, 128, 192, 4, "PC-salon, ce PC"), net("Code, inventé par Atlas, niveau 2", .91, .98, 96, 96, 1, "ce PC", True)],
+                              "inventés": 4, "étapes": [{"ts": NOW, "engine": "dnge", "title": a, "verdict": b, "explanation": c} for a, b, c in steps], "réglage": None, "machines": {"réseau": .91, "règle": .84, "utilisé": True}, "mesures": 212, "à_vide": 0,
+                              "compréhension": [{"semaine": w, "réponses": n, "à_côté": m, "réflexions": r, "manuel": k} for w, n, m, r, k in (("2025-12-01", 61, 9, 14, 6), ("2025-12-08", 74, 5, 19, 8))],
+                              "corrections": {"total": 31, "besoin": 25, "prêt": True}, "versions": 1, "paliers": progres.levels(hw, 2, ("qwen3:8b", 5.2, "Q4_K_M"), training, 1), "ts": NOW}
+
+
 def server(folder):
     from atlas import engine_report, hub
     from atlas.server import AppServer, Handler, State
@@ -236,6 +249,7 @@ def server(folder):
     state.load.read = lambda: LOAD
     core(state)
     neural(state)
+    progress(state)
     hub.disk_free = lambda path: 219.0
     hub.Hub.refresh_selection = lambda self: None
     hub.fetch = lambda url, **_: HF_REPO if "blobs=true" in url else [] if "author=unsloth" not in url else [HF_REPO, {**HF_REPO, "id": "unsloth/Qwen3.5-4B-GGUF", "downloads": 2235915, "gguf": {"total": 4.2e9}}]

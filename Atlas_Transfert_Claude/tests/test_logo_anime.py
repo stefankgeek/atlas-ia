@@ -1,4 +1,4 @@
-"""v0.62.0 : le même logo animé au démarrage du PC et sur le téléphone, aux couleurs du thème choisi."""
+"""v0.63.0 : le même logo animé au démarrage du PC et sur le téléphone, aux couleurs du thème choisi."""
 import re
 import threading
 import tempfile

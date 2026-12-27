@@ -117,7 +117,7 @@ un premier examen et lancer une première leçon. Rien ne démarre sans un clic,
 
 ## Comment Atlas progresse
 
-Six choses différentes, qu'Atlas ne mélange pas :
+Sept choses différentes, qu'Atlas ne mélange pas :
 
 | Façon de progresser | Ce qui change | L'IA elle-même change ? |
 |---|---|---|
@@ -125,7 +125,8 @@ Six choses différentes, qu'Atlas ne mélange pas :
 | **Skills et agents** | Des méthodes écrites sont ajoutées à la consigne | Non |
 | [**Méthodes**](docs/MANUEL.md#avis-travail) | Quand tu dis « Bon résultat » ou « À revoir », Atlas garde la façon de faire ou ta remarque pour un travail proche | Non |
 | [**Réflexes**](docs/MANUEL.md#reflexes) | Atlas crée de petits réseaux de neurones à partir de tes corrections et les utilise pour choisir : sujet, prochaine action, travail à surveiller. Un réseau ne sert que s'il bat la méthode habituelle | Non, ils travaillent à côté d'elle |
-| **Neurones** | Un entraînement, un mélange ou un allégement crée une variante, notée avant d'être utilisée | Oui |
+| [**Petits réseaux**](docs/MANUEL.md#ia-se-developpe) | Ils naissent, gagnent des neurones et s'inventent des exercices. Un changement n'est gardé que si l'examen ne baisse pas | Non, ils travaillent à côté d'elle |
+| **Neurones de l'IA** | Un entraînement, un mélange ou un allégement crée une variante, notée avant d'être utilisée | Oui |
 | **Nouvelle IA** | Tu installes un modèle plus récent, souvent le progrès le plus net | Remplacée |
 
 ## Tous les écrans et toutes les fonctions
@@ -162,6 +163,9 @@ Tu écris en bas de l'écran. Entrée envoie, Maj+Entrée va à la ligne, Échap
 | [Agent et Skills](docs/MANUEL.md#agent-chat) | Ajoute un spécialiste ou une méthode à la consigne, tout seul ou selon ton choix. |
 | [Internet](docs/MANUEL.md#internet-chat) | Automatique, Forcé, Désactivé, ou Approfondie : jusqu'à 12 pages lues, puis un rapport avec ses sources. |
 | [Réflexion](docs/MANUEL.md#reflexion) | Le modèle réfléchit avant de répondre : plus lent, meilleur sur les questions difficiles. |
+| [Réflexion automatique](docs/MANUEL.md#reflexion-automatique) | Allumée seulement quand la question est difficile, ou quand tu dis qu'il a mal compris. |
+| [Quand il répond à côté](docs/MANUEL.md#comprendre-demande) | Il garde ta demande et le début de la discussion en tête, consulte son manuel et repart de ta question si tu le corriges. |
+| [Retiens-le](docs/MANUEL.md#retiens-le) | Garde la bonne réponse après une correction, pour les prochaines fois et pour l'entraînement. |
 | [Mémoire](docs/MANUEL.md#memoire-chat) | Cherche dans tes notes et documents les passages utiles. |
 | [Niveau](docs/MANUEL.md#non-censure) | Normal, Non censuré ou Extrême. Les deux derniers utilisent un modèle local sans refus, adapté à ton PC et téléchargé avec ton accord. Retour à Normal à chaque ouverture. |
 | [Connecteurs](docs/MANUEL.md#connecteurs-chat) | Laisse l'IA utiliser les outils que tu as branchés. |
@@ -400,6 +404,7 @@ Menus « Mes IA installées », « Catalogue IA » et « Diagnostics & modèles 
 | [Vitesse](docs/MANUEL.md#mesurer-vitesse) | Mesure le modèle choisi, en tokens par seconde. |
 | [Modèle précis](docs/MANUEL.md#installer-par-nom) | Télécharge un modèle que tu connais déjà. |
 | [Contexte maximal](docs/MANUEL.md#contexte) | La quantité de texte que le modèle garde sous les yeux. |
+| [Bits](docs/MANUEL.md#bits-ia) | La précision de l'IA. Atlas dit si ta carte a la place pour mieux. |
 | [Réponse maximale](docs/MANUEL.md#reponse-maximale) | La longueur d'une réponse avant qu'Atlas ne demande la suite. |
 
 ![Mes IA installées](docs/captures/mes-ia.webp)
@@ -507,13 +512,14 @@ De tout petits réseaux de neurones qu'Atlas crée lui-même à partir de ton us
 
 #### Atlas-MoE & évolution : entraîner ton modèle
 
-Le seul écran qui **modifie vraiment** le modèle, par une adaptation LoRA. Sans carte compatible, c'est lent et limité aux deux plus petits modèles.
+Le seul écran qui **modifie vraiment** le modèle, par une adaptation LoRA. Sans grosse carte, Atlas lit l'IA couche par couche depuis le disque : c'est plus lent, mais l'IA que tu utilises peut apprendre.
 
 | Fonction | Ce qu'elle fait |
 |---|---|
 | [Modèle Atlas](docs/MANUEL.md#modele-atlas) | Installe un modèle Qwen3 avec l'identité d'Atlas. |
 | [Corrections](docs/MANUEL.md#enseigner-correction) | Une question et sa bonne réponse, utilisées tout de suite puis à l'entraînement. |
 | [Entraîner avec ma mémoire](docs/MANUEL.md#entrainer-memoire) | Transforme souvenirs, notes et corrections en exercices. Tu décoches ce que tu ne veux pas. |
+| [Sans grosse carte](docs/MANUEL.md#entrainer-morceaux) | L'IA est lue morceau par morceau, ou entraînée par une machine NVIDIA reliée. Ton PC fait toujours passer l'examen final. |
 | [Poids et modules](docs/MANUEL.md#poids-prepares) | Prépare ce qu'il faut pour entraîner, environ 4 Go pour « mini ». |
 | [Entraînement automatique](docs/MANUEL.md#evolution-auto) | Se relance seul quand le PC est inactif et qu'il y a assez d'exemples. |
 | [Étapes, exemples, progrès](docs/MANUEL.md#entrainement-limites) | Durée et exigence. Une version sous le progrès minimal est refusée. |
@@ -616,6 +622,8 @@ Un second système, **expérimental**, à côté du modèle de langage. Ses rés
 
 | Fonction | Ce qu'elle fait |
 |---|---|
+| [Ses progrès](docs/MANUEL.md#ia-se-developpe) | Scores avant et après, neurones gagnés, réponses à côté semaine par semaine, et ce que ton matériel permet. |
+| [Exercices inventés](docs/MANUEL.md#exercices-inventes) | Atlas s'en crée de plus difficiles quand il réussit, règle sa vitesse et apprend quelle machine confier à quelle tâche. |
 | [Modes](docs/MANUEL.md#evolutive-mode) | De « Observation », sans effet sur le chat, à « Indépendance stricte », sans aucun modèle de langage. |
 | [Pause et urgence](docs/MANUEL.md#evolutive-urgence) | Suspend ou coupe les moteurs. |
 | [ACEE](docs/MANUEL.md#acee) | Raisonne avec des faits et des règles : calcul, suites, logique, comparaison. |
@@ -671,7 +679,7 @@ Toutes voient les images. La sélection propose aussi des versions sans refus, e
 Il faut plus de mémoire libre que la taille du téléchargement. La mémoire de la carte graphique compte plus que la RAM pour la vitesse.
 
 **Cartes graphiques** : pour discuter, Ollama utilise les cartes NVIDIA et AMD prises en charge, et le second moteur (llama.cpp) passe par Vulkan ; le réglage est dans « Diagnostics & modèles ».
-Pour entraîner, il faut une carte compatible CUDA ou ROCm. Sinon, le processeur peut entraîner les deux plus petits modèles, lentement.
+Pour entraîner, une carte compatible CUDA ou ROCm est plus rapide. Sans elle, Atlas lit l'IA couche par couche depuis le disque et calcule sur le processeur, plus lentement.
 
 ## Vie privée et sécurité
 

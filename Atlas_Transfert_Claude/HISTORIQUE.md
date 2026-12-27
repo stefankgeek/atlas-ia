@@ -6,7 +6,26 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
-## Nouveau v0.63.0 : tes PC travaillent ensemble, d'un clic
+## Nouveau v0.63.0 : une IA qui comprend mieux, grandit seule, et des PC qui travaillent ensemble
+
+### Elle comprend mieux ce que tu demandes
+
+- **Elle relit mieux la discussion** : le début de la conversation reste en tête, et la longueur relue augmente quand la carte a la place.
+- **Questions sur Atlas** : elle consulte son manuel avant de répondre. Les skills sans rapport ne s'invitent plus dans la réponse.
+- **Réflexion automatique** : elle réfléchit seulement quand la question est difficile.
+- **« Non, ce n'est pas ça »** : elle repart de ta question. Le bouton « Cette fois c'est bon, retiens-le » garde la bonne réponse.
+
+### Elle grandit seule
+
+- **Réparation** : depuis la création de l'usine neuronale, les réseaux ne gagnaient presque jamais de neurones, à cause d'une erreur dans le code. Ils grandissent maintenant, et chaque changement passe un examen.
+- **Exercices inventés** : quand elle réussit, elle s'en crée de plus difficiles. Elle règle aussi sa vitesse de calcul, et apprend quelle machine confier à quelle tâche.
+- **Entraîner une grande IA sans grosse carte** : Atlas lit l'IA couche par couche depuis le disque. Les modèles MoE aussi. Une machine NVIDIA reliée peut faire le calcul ; ton PC fait toujours passer l'examen.
+- **Bits** : « Ses progrès » dit si ta carte a la place pour une version plus précise. Un modèle MoE garde au moins 4 bits en débordant sur la mémoire vive.
+- **« Ses progrès »**, nouvelle page : scores avant et après, neurones, réponses à côté semaine par semaine, et ce que le matériel permet. Rien ne dépend d'une liste de cartes.
+
+Code : `atlas/comprehension.py`, `atlas/progres.py`, `atlas/morceaux.py`, `atlas/greffe.py`, `atlas/evolutive/`. Tests : `tests/test_comprehension.py`, `tests/test_morceaux.py`, `tests/test_croissance.py`. Mode d'emploi : fiches « Comment ton IA se développe » et « Entraîner une grande IA sans grosse carte ».
+
+### Tes PC travaillent ensemble, d'un clic
 
 - **Mes autres PC** : Atlas trouve tes PC où il est ouvert. « Inviter » affiche la demande sur l'autre écran, avec le même code des deux côtés. Tu acceptes pour 1, 4, 12 ou 24 heures, ou pour toujours. Plus de lien à copier.
 - **Avec ou sans Tailscale** : par Tailscale, rien ne s'ouvre dans le pare-feu. Sans lui, une case permet de rester sur le réseau de la maison.
@@ -18,7 +37,7 @@ nombre de langages, fonctions « à développer ») ne correspondent plus toujou
 
 Code : `atlas/parc/sonnette.py`, `atlas/parc/controle.py`, `atlas/parc/strategie.py`, `atlas/background.py`. Tests : `tests/test_sonnette.py`, `tests/test_parc.py`. Mode d'emploi : fiches « Inviter un autre PC d'un clic » et « Choisir la puissance prêtée, en % ».
 
-## Nouveau v0.62.0 : le logo animé d'Atlas pendant les chargements
+### Le logo animé d'Atlas pendant les chargements
 
 - **Fenêtre de démarrage du PC** : le vrai logo d'Atlas, avec l'anneau et les points qui tournent, remplace l'ancien rond bleu. Il se fige si Atlas ne peut pas démarrer.
 - **Aux couleurs du thème choisi**, dès l'ouverture. Avec « Comme Windows », en clair ou en sombre selon le PC.
@@ -28,7 +47,7 @@ Code : `atlas/parc/sonnette.py`, `atlas/parc/controle.py`, `atlas/parc/strategie
 
 Code : `atlas/static/logo-anime.css`, `atlas/static/telephone.*`, `atlas/telephone.py`, `bureau/`. Tests : `tests/test_logo_anime.py`. Mode d'emploi : fiches « Choisir les couleurs d'Atlas » et « Utiliser Atlas depuis ton téléphone ».
 
-## Nouveau v0.61.0 : Neural Live suit le thème, trois nouveaux thèmes
+### Neural Live suit le thème, trois nouveaux thèmes
 
 - **Atlas Neural Live prend les couleurs du thème choisi**, clair ou sombre : dans Atlas, dans la fenêtre du noyau et dans sa fenêtre séparée. Une fenêtre séparée déjà ouverte change en une à deux secondes.
 - **Sur fond clair**, les points et les liens sont dessinés comme de l'encre, avec des couleurs plus foncées. Chaque région garde sa teinte.
