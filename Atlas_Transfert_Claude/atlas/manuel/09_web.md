@@ -9,12 +9,12 @@ reglages: site-url site-goal site-part
 saisie: site-url=https://www.forum-exemple.fr/electronique/ ; site-goal=Dépanner des alimentations
 questions: apprendre un site entier ; lire tout un forum ; donner un lien à atlas pour qu'il apprenne ; atlas part sur wikipédia au lieu de rester sur mon site
 mots: site forum lien adresse cours tutoriel tuto discussion apprendre surfer pages wikipedia
-voir: apprendre-site-suivi apprendre-site-reglages explorateur-lancer veille
+voir: apprendre-site-suivi apprendre-site-reglages windows-fluide explorateur-lancer veille
 Tu colles un lien, et Atlas lit tout ce site : rubriques, discussions, tutoriels, cours, PDF, schémas et photos. Il n'ouvre jamais un autre site.
 Pourquoi: Il en tire des fiches de savoir-faire (pannes, causes, mesures, solutions, méthodes) et une conclusion. Le chat s'en sert ensuite pour te répondre.
 Comment: Ouvre « Apprendre un site », dans « Apprentissage ». | Colle l'adresse du site. | Écris ce que tu veux savoir faire, si tu as un but précis : ces pages passent en premier. | « Seulement cette partie du site » limite la lecture à la rubrique de ton lien. | Appuie sur « Apprendre ce site ».
 Exemple: Un forum d'électronique, avec « Dépanner des alimentations ».
-Conseil: Sur un site immense, colle le lien d'une rubrique et choisis « Seulement cette partie du site ». Une fiche peut contenir une erreur : les sources sont en bas, vérifie avant de toucher au 230 V.
+Conseil: Sur un site immense, colle le lien d'une rubrique et choisis « Seulement cette partie du site ». La lecture attend quand tu te sers du PC : voir « Garder Windows fluide ». Une fiche peut contenir une erreur : les sources sont en bas, vérifie avant de toucher au 230 V.
 
 ## apprendre-site-suivi | Suivre la lecture d'un site
 ouvre: site-open

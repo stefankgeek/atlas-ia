@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 259 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 108 mots.
+Les 260 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 108 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -10,7 +10,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 
 ## Sommaire
 
-- **[Bien démarrer](#theme-01_demarrer)** : [Par où commencer ?](#premiers-pas), [Où se trouve chaque outil ?](#menu), [Thème clair ou sombre](#apparence), [Choisir le dossier des téléchargements](#telechargements-reglages), [Le Mode expert](#mode-expert), [Protéger mon PC de la chaleur](#protection-pc), [Tout arrêter d'un coup](#tout-arreter), [Tout installer en une fois](#tout-installer), [Vérifier et réparer Atlas](#verifier-reparer), [L'adresse IP de ce PC](#adresse-ip), [Une seule fenêtre d'Atlas à la fois](#une-seule-fenetre), [L'adresse et le port de l'interface d'Atlas](#adresse-interface), [Où sont mes données ?](#dossier-donnees), [Sauvegarder mes données](#sauvegarder), [Mettre Atlas à jour](#mises-a-jour), [Le fichier .env](#jeton-github), [Les jauges CPU, GPU, RAM et VRAM](#charge-pc), [Le noyau : tes appareils et ce qu'ils font](#noyau), [Voir ce que fait Atlas en direct](#activite), [La fenêtre noire qui s'ouvre avec Atlas](#fenetre-noire), [Désinstaller Atlas](#desinstaller), [Reprendre mes données après une réinstallation](#reprendre-donnees)
+- **[Bien démarrer](#theme-01_demarrer)** : [Par où commencer ?](#premiers-pas), [Où se trouve chaque outil ?](#menu), [Thème clair ou sombre](#apparence), [Choisir le dossier des téléchargements](#telechargements-reglages), [Le Mode expert](#mode-expert), [Protéger mon PC de la chaleur](#protection-pc), [Garder Windows fluide](#windows-fluide), [Tout arrêter d'un coup](#tout-arreter), [Tout installer en une fois](#tout-installer), [Vérifier et réparer Atlas](#verifier-reparer), [L'adresse IP de ce PC](#adresse-ip), [Une seule fenêtre d'Atlas à la fois](#une-seule-fenetre), [L'adresse et le port de l'interface d'Atlas](#adresse-interface), [Où sont mes données ?](#dossier-donnees), [Sauvegarder mes données](#sauvegarder), [Mettre Atlas à jour](#mises-a-jour), [Le fichier .env](#jeton-github), [Les jauges CPU, GPU, RAM et VRAM](#charge-pc), [Le noyau : tes appareils et ce qu'ils font](#noyau), [Voir ce que fait Atlas en direct](#activite), [La fenêtre noire qui s'ouvre avec Atlas](#fenetre-noire), [Désinstaller Atlas](#desinstaller), [Reprendre mes données après une réinstallation](#reprendre-donnees)
 - **[Le chat](#theme-02_chat)** : [Poser une question](#poser-question), [Faire un calcul sans IA](#calcul-direct), [Ouvrir et cacher les options du message](#options-message), [Choisir l'IA qui répond](#modele-chat), [Mode Généraliste ou Développeur](#mode-chat), [Style de réponse](#style-reponse), [Agents et skills dans le chat](#agent-chat), [Recherche Internet dans le chat](#internet-chat), [Le mode Réflexion](#reflexion), [La case Mémoire](#memoire-chat), [Le niveau : Normal, Non censuré ou Extrême](#non-censure), [La case Connecteurs](#connecteurs-chat), [La case Experts réseau](#experts-reseau), [Le travail à plusieurs](#travail-a-plusieurs), [Joindre un fichier ou une image](#joindre-fichier), [Quels fichiers Atlas sait lire et créer](#formats-fichiers), [Créer un PDF, un Word ou une archive](#creer-document), [Télécharger un fichier, compressé ou non](#telecharger), [Ouvrir un fichier protégé par un mot de passe](#fichier-protege), [Faire lire une image à Atlas](#images-vision), [Retenir ce que montre une image](#retenir-image), [Dicter et écouter les réponses](#dicter), [Installer une belle voix](#belles-voix), [Changer ou désinstaller la voix](#changer-voix), [Faire lire Atlas avec ma voix](#ma-voix), [Mes fichiers](#mes-fichiers), [Retrouver une conversation](#retrouver-conversation), [Exporter ou supprimer une conversation](#exporter-conversation), [Ouvrir le code à droite](#code-a-droite), [Le panneau d'aperçu](#apercu-artefact), [Une conversation éphémère](#conversation-ephemere), [Partager une conversation](#partager-conversation)
 - **[Pages web et sites](#theme-02b_pages)** : [Créer une belle page web](#page-web), [Changer le style et les couleurs d'une page](#page-style), [S'inspirer d'un site que tu aimes](#page-ambiance), [Modifier une page à la souris](#page-retoucher), [Vérifier qu'une page est lisible](#page-controle), [Faire un site de plusieurs pages](#page-site)
 - **[Modèles et moteur local](#theme-03_modeles)** : [Choisir et installer une IA locale](#catalogue), [Choisir la meilleure IA pour mon PC](#meilleure-ia), [Chercher une autre IA](#chercher-ia), [Ajouter une source d'IA](#sources-ia), [Le second moteur : Qwen4 et les IA en plusieurs fichiers](#second-moteur), [Utiliser une IA déjà sur un disque](#ajouter-gguf), [Mettre à jour mes IA](#maj-ia), [Garder les fichiers d'origine des IA](#fichiers-origine), [Mes IA installées](#mes-ia), [Choisir l'IA par défaut](#ia-par-defaut), [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi), [Donner une IA à un sujet](#ia-par-sujet), [Comparer deux IA](#comparer-ia), [Supprimer une IA du PC](#supprimer-ia), [Le moteur Ollama](#moteur-ollama), [Le matériel détecté](#materiel-detecte), [Choisir la carte graphique](#carte-graphique), [Vulkan ou ROCm pour les cartes AMD](#moteur-amd), [Économiser la mémoire de la carte](#economie-vram), [Mesurer la vitesse de l'IA](#mesurer-vitesse), [Installer un modèle précis](#installer-par-nom), [Contexte maximal](#contexte), [Réponse maximale](#reponse-maximale)
@@ -160,7 +160,28 @@ Pendant qu'il travaille, Atlas surveille la chaleur et la mémoire vive. Au-del�
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/protection-pc.webp" alt="Capture : Protéger mon PC de la chaleur" width="620">
 
-Voir aussi : [Tout arrêter d'un coup](#tout-arreter) · [Les jauges CPU, GPU, RAM et VRAM](#charge-pc) · [Guardian : protéger le PC](#limites-guardian)
+Voir aussi : [Garder Windows fluide](#windows-fluide) · [Tout arrêter d'un coup](#tout-arreter) · [Les jauges CPU, GPU, RAM et VRAM](#charge-pc) · [Guardian : protéger le PC](#limites-guardian)
+
+<a name="windows-fluide"></a>
+### Garder Windows fluide
+
+Quand tu te sers du PC, les tâches de fond d'Atlas attendent. Elles reprennent après 2 minutes sans souris ni clavier.
+
+**Pourquoi ?** La carte graphique qui fait tourner ton IA affiche aussi ton écran. Occupée pendant des heures, elle laisse la barre des tâches et le menu Démarrer attendre leur tour.
+
+**Comment faire**
+
+- Ouvre « Paramètres », puis « Protection du PC ».
+- Dans « Garder Windows fluide », choisis « Attendre » ou « Continuer à pleine vitesse ».
+- La ligne du dessous dit si Atlas te voit utiliser le PC.
+
+**Exemple** : Tu lances la lecture d'un site de 2000 pages. Atlas lit pendant que tu es absent, et s'arrête dès que tu bouges la souris.
+
+**Conseil** : « Apprendre un site », la veille web et les séances automatiques attendent. Le chat, l'agent et une séance que tu viens de lancer toi-même n'attendent pas : Windows peut encore ralentir pendant une réponse. Un jeu ou un film en plein écran compte comme une utilisation. Fonctionne sous Windows seulement.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/windows-fluide.webp" alt="Capture : Garder Windows fluide" width="620">
+
+Voir aussi : [Tout arrêter d'un coup](#tout-arreter) · [Les jauges CPU, GPU, RAM et VRAM](#charge-pc) · [Apprendre un site entier](#apprendre-site) · [Atlas est lent](#atlas-lent)
 
 <a name="tout-arreter"></a>
 ### Tout arrêter d'un coup
@@ -342,7 +363,7 @@ Au démarrage, Atlas regarde si une nouvelle version existe et te demande ton ac
 - S'il te demande de fermer un autre Atlas, ferme-le, puis appuie sur « Réessayer ».
 - Laisse sa fenêtre ouverte : une barre montre chaque étape (téléchargement, sauvegarde, remplacement, vérification), puis Atlas s'ouvre. Compte une à deux minutes, plus si des modules sont à télécharger.
 
-**Exemple** : « Mise à jour vers la version 0.56.0, Téléchargement : 6 Mo sur 9 Mo ». Tu peux aussi lancer METTRE\_A\_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
+**Exemple** : « Mise à jour vers la version 0.57.0, Téléchargement : 6 Mo sur 9 Mo ». Tu peux aussi lancer METTRE\_A\_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
 
 **Conseil** : Pour ne plus vérifier au démarrage, mets ATLAS\_UPDATE\_AUTO=0 dans le fichier .env.
 
@@ -2941,11 +2962,11 @@ Tu colles un lien, et Atlas lit tout ce site : rubriques, discussions, tutoriels
 
 **Exemple** : Un forum d'électronique, avec « Dépanner des alimentations ».
 
-**Conseil** : Sur un site immense, colle le lien d'une rubrique et choisis « Seulement cette partie du site ». Une fiche peut contenir une erreur : les sources sont en bas, vérifie avant de toucher au 230 V.
+**Conseil** : Sur un site immense, colle le lien d'une rubrique et choisis « Seulement cette partie du site ». La lecture attend quand tu te sers du PC : voir « Garder Windows fluide ». Une fiche peut contenir une erreur : les sources sont en bas, vérifie avant de toucher au 230 V.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/apprendre-site.webp" alt="Capture : Apprendre un site entier" width="620">
 
-Voir aussi : [Suivre la lecture d'un site](#apprendre-site-suivi) · [Régler la lecture des sites](#apprendre-site-reglages) · [Lancer une exploration](#explorateur-lancer) · [La veille automatique (Apprentissage web)](#veille)
+Voir aussi : [Suivre la lecture d'un site](#apprendre-site-suivi) · [Régler la lecture des sites](#apprendre-site-reglages) · [Garder Windows fluide](#windows-fluide) · [Lancer une exploration](#explorateur-lancer) · [La veille automatique (Apprentissage web)](#veille)
 
 <a name="apprendre-site-suivi"></a>
 ### Suivre la lecture d'un site
@@ -4451,11 +4472,11 @@ La cause la plus fréquente est un modèle trop gros pour la carte graphique.
 
 **Exemple** : Passer de qwen3:14b à qwen3:8b sur une carte de 8 Go change tout.
 
-**Conseil** : Pour une question difficile, essaie une IA en ligne gratuite : ton PC ne travaille presque pas.
+**Conseil** : Pour une question difficile, essaie une IA en ligne gratuite : ton PC ne travaille presque pas. Si c'est Windows qui rame, lis « Garder Windows fluide ».
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/atlas-lent.webp" alt="Capture : Atlas est lent" width="620">
 
-Voir aussi : [Choisir la carte graphique](#carte-graphique) · [Mesurer la vitesse de l'IA](#mesurer-vitesse) · [Choisir et installer une IA locale](#catalogue) · [Contexte maximal](#contexte)
+Voir aussi : [Choisir la carte graphique](#carte-graphique) · [Mesurer la vitesse de l'IA](#mesurer-vitesse) · [Choisir et installer une IA locale](#catalogue) · [Contexte maximal](#contexte) · [Garder Windows fluide](#windows-fluide)
 
 <a name="memoire-insuffisante"></a>
 ### Mémoire insuffisante

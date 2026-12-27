@@ -215,6 +215,7 @@ def server(folder):
     state.files.listing = lambda folder=None: {"workspace": "C:\\Users\\moi\\Documents\\Atlas", "files": [
         {"name": n, "size": s, "modified": NOW} for n, s in (("budget.xlsx", 18400), ("lettre au syndic.docx", 32100), ("rapport.pdf", 214000))]}
     state.protection.stop.set()
+    state.fluidity.idle, state.fluidity.screen = lambda: 3, lambda: False       # quelqu'un se sert du PC
     state.protection.sensors = type("S", (), {"read": lambda _: {"gpu_c": 64.0, "cpu_c": None, "ram_gb": 18.8}})()
     state.storage.view = lambda: {"places": PLACES, "job": {"active": False, "text": "", "progress": 0}, "missing": "", "old": None, "fast": []}
     lab = state.neurolab.view

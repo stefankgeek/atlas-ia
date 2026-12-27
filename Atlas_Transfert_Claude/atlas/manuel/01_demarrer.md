@@ -69,12 +69,26 @@ reglages: protection-enabled protection-gpu protection-cpu protection-ram
 montre: #protection-form
 questions: mon pc chauffe trop ; limite de température ; température de la carte graphique ; protéger mon pc ; atlas s'est arrêté tout seul
 mots: chaleur chauffe température limite protection surchauffe mémoire vive saturation
-voir: tout-arreter charge-pc limites-guardian
+voir: windows-fluide tout-arreter charge-pc limites-guardian
 Pendant qu'il travaille, Atlas surveille la chaleur et la mémoire vive. Au-delà de tes limites, il arrête tout et te dit pourquoi.
 Pourquoi: Une IA fait travailler la carte graphique à fond pendant longtemps, et un PC sans mémoire libre se fige.
 Comment: Ouvre « Paramètres », puis « Protection du PC ». | Regarde les valeurs du moment. | Change une limite, puis « Enregistrer ».
 Exemple: Avec 90 °C pour la carte graphique, Atlas s'arrête si trois mesures de suite atteignent 90 °C, soit environ 15 secondes.
 Conseil: « Non lisible » veut dire que ton PC ne donne pas cette température aux programmes. C'est toujours le cas du processeur sous Windows. Ta carte et ton processeur ont aussi leur propre protection.
+
+## windows-fluide | Garder Windows fluide
+ouvre: protection-open
+fenetre: protection-dialog
+reglages: fluidity-mode
+montre: #fluidity-mode
+questions: windows rame quand atlas travaille ; le menu démarrer ne répond plus ; la barre des tâches est bloquée ; mon pc rame ; atlas ralentit mon pc ; les tâches de fond attendent
+mots: fluide lag rame ralentir windows barre tâches menu démarrer bloqué fond attendre priorité
+voir: tout-arreter charge-pc apprendre-site atlas-lent
+Quand tu te sers du PC, les tâches de fond d'Atlas attendent. Elles reprennent après 2 minutes sans souris ni clavier.
+Pourquoi: La carte graphique qui fait tourner ton IA affiche aussi ton écran. Occupée pendant des heures, elle laisse la barre des tâches et le menu Démarrer attendre leur tour.
+Comment: Ouvre « Paramètres », puis « Protection du PC ». | Dans « Garder Windows fluide », choisis « Attendre » ou « Continuer à pleine vitesse ». | La ligne du dessous dit si Atlas te voit utiliser le PC.
+Exemple: Tu lances la lecture d'un site de 2000 pages. Atlas lit pendant que tu es absent, et s'arrête dès que tu bouges la souris.
+Conseil: « Apprendre un site », la veille web et les séances automatiques attendent. Le chat, l'agent et une séance que tu viens de lancer toi-même n'attendent pas : Windows peut encore ralentir pendant une réponse. Un jeu ou un film en plein écran compte comme une utilisation. Fonctionne sous Windows seulement.
 
 ## tout-arreter | Tout arrêter d'un coup
 ouvre: -
@@ -185,7 +199,7 @@ voir: maj-annulee une-seule-fenetre sauvegarder jeton-github
 Au démarrage, Atlas regarde si une nouvelle version existe et te demande ton accord avant de l'installer.
 Pourquoi: Les nouvelles versions apportent des fonctions et des corrections. Tes données ne sont pas touchées.
 Comment: Ferme Atlas, puis rouvre-le. | Réponds « Oui » quand il propose la mise à jour. | S'il te demande de fermer un autre Atlas, ferme-le, puis appuie sur « Réessayer ». | Laisse sa fenêtre ouverte : une barre montre chaque étape (téléchargement, sauvegarde, remplacement, vérification), puis Atlas s'ouvre. Compte une à deux minutes, plus si des modules sont à télécharger.
-Exemple: « Mise à jour vers la version 0.56.0, Téléchargement : 6 Mo sur 9 Mo ». Tu peux aussi lancer METTRE_A_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
+Exemple: « Mise à jour vers la version 0.57.0, Téléchargement : 6 Mo sur 9 Mo ». Tu peux aussi lancer METTRE_A_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
 Conseil: Pour ne plus vérifier au démarrage, mets ATLAS_UPDATE_AUTO=0 dans le fichier .env.
 
 ## jeton-github | Le fichier .env

@@ -287,6 +287,7 @@ def note_body(note):
 
 
 class SiteLearner(Polite, Job):
+    ALWAYS_PATIENT = True          # v0.57.0 : une lecture de site dure des heures
     FILE, DEFAULT = "sites.json", DEFAULT
     clean = staticmethod(clean)
     ROWS = "json_extract(data,'$.topic') IS NULL"      # les visites de l'apprentissage web (voir veille.py) partagent ces tables

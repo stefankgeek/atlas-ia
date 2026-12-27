@@ -25,13 +25,13 @@ Conseil: La réparation installe Ollama s'il manque, relance un moteur figé et 
 ## atlas-lent | Atlas est lent
 ouvre: settings-open
 montre: #gpu-placement
-questions: atlas est lent ; accélérer atlas ; réponses trop lentes ; ça rame ; mon pc rame
+questions: atlas est lent ; accélérer atlas ; réponses trop lentes ; ça rame
 mots: lent lenteur vitesse accélérer rapide ram
-voir: carte-graphique mesurer-vitesse catalogue contexte
+voir: carte-graphique mesurer-vitesse catalogue contexte windows-fluide
 La cause la plus fréquente est un modèle trop gros pour la carte graphique.
 Comment: Regarde la jauge VRAM, puis « Carte graphique » dans « Diagnostics & modèles ». | Si une part tourne sur le processeur, installe un modèle plus petit. | Remets « Contexte maximal » sur « Automatique ». | Décoche « Réflexion » dans le chat. | Ferme les jeux et les programmes lourds.
 Exemple: Passer de qwen3:14b à qwen3:8b sur une carte de 8 Go change tout.
-Conseil: Pour une question difficile, essaie une IA en ligne gratuite : ton PC ne travaille presque pas.
+Conseil: Pour une question difficile, essaie une IA en ligne gratuite : ton PC ne travaille presque pas. Si c'est Windows qui rame, lis « Garder Windows fluide ».
 
 ## memoire-insuffisante | Mémoire insuffisante
 ouvre: catalogue-open
