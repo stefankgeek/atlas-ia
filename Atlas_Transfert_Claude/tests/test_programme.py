@@ -147,7 +147,7 @@ class ProgrammeTests(unittest.TestCase):
         self.p.install(cid, self.row(cid)["digest"])
         self.assertEqual(self.tool(), TOOL)                                  # rien ne bouge tant qu'Atlas est ouvert
         view = self.p.view()
-        self.assertEqual((view["changes"][0]["state"], view["changes"][0]["title"]), ("attente", "et ajoute un quadruple"))
+        self.assertEqual((view["changes"][0]["state"], view["changes"][0]["title"]), ("attente", "Écris le double autrement"))
         self.assertIn("attend déjà", view["copies"][0]["block"])
         self.assertEqual(updater.apply_local(self.app, log=lambda *a: None)["kind"], "perso")
         self.assertIn("2 * n", self.tool())

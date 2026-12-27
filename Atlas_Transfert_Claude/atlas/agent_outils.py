@@ -232,12 +232,12 @@ class Folder:
 
     # ----- lecture
     def list(self, chemin=".", motif="", **_):
-        top, motif = self.path(chemin), str(motif or "").strip().replace("\\", "/")
+        top, motif = self.path(chemin), str(motif or "").strip()
         if not top.is_dir():
             raise ToolError("Ce n'est pas un dossier.")
         rows, total = [], 0
         for p in self.walk(top):
-            if motif and not (fnmatch.fnmatch(p.name.lower(), motif.lower()) or fnmatch.fnmatch(self.rel(p).lower(), motif.lower())):
+            if not self._named(p, motif):
                 continue
             total += 1
             if len(rows) < MAX_LIST:
@@ -322,11 +322,16 @@ class Folder:
         except (TypeError, ValueError):
             return default
 
+    def _named(self, p, wanted):
+        """Ce fichier porte-t-il un des noms demandés ? Par exemple « *.js » ou « a.py | b.py »."""
+        names = [w.strip() for w in re.split(r"[|,;]", str(wanted or "").replace("\\", "/").lower()) if w.strip()]
+        return not names or any(fnmatch.fnmatch(x, w) for w in names for x in (p.name.lower(), self.rel(p).lower()))
+
     def _sources(self, chemin, fichiers=""):
         """Fichiers texte du dossier, avec leur contenu. Les documents et les images passent par « chercher »."""
-        top, pattern = self.path(chemin), str(fichiers or "").strip().replace("\\", "/").lower()
+        top = self.path(chemin)
         for p in ([top] if top.is_file() else self.walk(top)):
-            if pattern and not (fnmatch.fnmatch(p.name.lower(), pattern) or fnmatch.fnmatch(self.rel(p).lower(), pattern)):
+            if not self._named(p, fichiers):
                 continue
             if p.suffix.lower() in DOCUMENTS + IMAGES or p.stat().st_size > 5 * 1024 * 1024:
                 continue
@@ -340,6 +345,8 @@ class Folder:
     def grep(self, texte, chemin=".", fichiers="", **_):
         want = str(texte)
         files = list(self._sources(chemin, fichiers))
+        if fichiers and not files:
+            return f"Aucun fichier de code ne porte le nom « {fichiers} » : appelle lister, ou laisse « fichiers » vide."
         # D'abord le texte exact, puis sans tenir compte des majuscules, puis chaque possibilité séparée par « | ».
         tries = [lambda x: want in x, lambda x: want.lower() in x.lower()]
         if "|" in want:
@@ -357,7 +364,7 @@ class Folder:
                             hits.append(f"{self.rel(p)}:{i}: {line.strip()[:180]}")
             if hits:
                 return "\n".join(hits) + (f"\n… et {total - len(hits)} autres lignes : précise « texte » ou « fichiers »." if total > len(hits) else "")
-        return "Aucune ligne trouvée."
+        return f"Aucune ligne trouvée dans {len(files)} fichiers. Cherche un texte écrit dans le code, pas le message d'une erreur."
 
     def outline(self, chemin=".", **_):
         top = self.path(chemin)
