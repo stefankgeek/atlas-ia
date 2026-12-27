@@ -447,7 +447,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(self.state.core.view())   # appareils connectés, charge, agent et skill en cours
             elif path == "/api/neural":
                 q=lambda k,d="":query.get(k,[d])[0]
-                self.json(self.state.neural_live.view(int(q("after","0")),int(q("version","-1")),q("selected"),q("opened")))
+                from . import interface
+                self.json({**self.state.neural_live.view(int(q("after","0")),int(q("version","-1")),q("selected"),q("opened")),"theme":interface.look(interface.load(self.state.path))})
             elif path == "/api/load":
                 self.json(self.state.load.read())   # charge CPU, GPU, RAM et VRAM en direct
             elif path == "/api/activity":

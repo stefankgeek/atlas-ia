@@ -1,12 +1,4 @@
-:root,[data-palette=classique] {
-  color-scheme:light dark; font-family:"Segoe UI",Inter,Arial,sans-serif;
-  --bg:light-dark(#f4f6f7,#101a1e); --paper:light-dark(#ffffff,#18262b); --ink:light-dark(#14272c,#e3edef); --sub:light-dark(#65777d,#9fb2b8);
-  --line:light-dark(#dce4e6,#2d4047); --nav:light-dark(#112b32,#0b1417); --nav-text:#c8d8dc; --soft:light-dark(#e6f4f1,#1c3b3a);
-  --accent:#176c60; --accent-dark:#10594f; --accent-text:light-dark(#176c60,#7edac7); --red:#982525; --red-text:light-dark(#982525,#ff9d93);
-}
-/* v0.30.0 : sans choix, le thème suit celui de Windows. Les autres couleurs sont dans themes.css. */
-[data-theme=light]{color-scheme:light}
-[data-theme=dark]{color-scheme:dark}
+:root{font-family:"Segoe UI",Inter,Arial,sans-serif}   /* les couleurs sont dans themes.css */
 *{box-sizing:border-box}
 body{margin:0;color:var(--ink);background:var(--bg);height:100vh}
 button,select,input,textarea{font:inherit}

@@ -6,6 +6,15 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.61.0 : Neural Live suit le thème, trois nouveaux thèmes
+
+- **Atlas Neural Live prend les couleurs du thème choisi**, clair ou sombre : dans Atlas, dans la fenêtre du noyau et dans sa fenêtre séparée. Une fenêtre séparée déjà ouverte change en une à deux secondes.
+- **Sur fond clair**, les points et les liens sont dessinés comme de l'encre, avec des couleurs plus foncées. Chaque région garde sa teinte.
+- **Trois thèmes de plus** : Menthe (blanc et vert frais), Néon (violet très foncé, rose et cyan), Océan (bleu pétrole et turquoise).
+- **Le petit noyau du menu** reste sur le fond du menu, sombre dans tous les thèmes.
+
+Code : `atlas/static/themes.css`, `neural.css`, `neural.js`, `atlas/interface.py`. Tests : `tests/test_interface.py`, `tests/test_neural_live.py`. Mode d'emploi : fiches « Choisir les couleurs d'Atlas » et « Atlas Neural Live ».
+
 ## Nouveau v0.60.1 : « Arrêter la lecture » arrête vraiment
 
 - **Visite qui attend son tour** : quand « Apprendre un site » passait devant, la visite en pause d'office restait « en cours » et le bouton n'avait aucun effet. Il la coupe maintenant.

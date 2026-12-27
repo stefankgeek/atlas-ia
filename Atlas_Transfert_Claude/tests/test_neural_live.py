@@ -226,6 +226,10 @@ class LiveTests(test_plus.Base):
         no.exception.close()
         d = self.get("/api/neural?after=0&version=-1")
         self.assertGreater(d["totals"]["nodes"], 30)
+        self.assertEqual(d["theme"], ["", ""])
+        from atlas import interface
+        interface.save(self.state.path, {"theme": "neon"})                   # la fenêtre déjà ouverte change de couleurs
+        self.assertEqual(self.get("/api/neural")["theme"], ["dark", "neon"])
         before = BUS.count
         self.get("/api/neural")
         self.assertFalse(any("/api/neural" in e["label"] for e in BUS.since(before)))       # elle ne se montre pas elle-même

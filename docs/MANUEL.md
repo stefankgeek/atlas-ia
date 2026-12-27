@@ -86,7 +86,7 @@ Voir aussi : [Le Mode expert](#mode-expert) · [Par où commencer ?](#premiers-p
 <a name="apparence"></a>
 ### Choisir les couleurs d'Atlas
 
-Atlas propose quatre thèmes clairs (Classique, Sable, Ciel, Lavande) et quatre thèmes sombres (Classique, Nuit bleue, Braise, Carbone).
+Atlas propose cinq thèmes clairs (Classique, Sable, Ciel, Lavande, Menthe) et six thèmes sombres (Classique, Nuit bleue, Braise, Carbone, Néon, Océan).
 
 **Pourquoi ?** Un fond sombre fatigue moins les yeux le soir.
 
@@ -95,9 +95,9 @@ Atlas propose quatre thèmes clairs (Classique, Sable, Ciel, Lavande) et quatre 
 - Ouvre « Paramètres », puis « Apparence & mode ».
 - Appuie sur la carte qui te plaît : elle montre les vraies couleurs du thème. Le changement est immédiat et Atlas s'en souvient.
 
-**Exemple** : « Sable » est crème et terre cuite, « Ciel » bleu, « Lavande » violet. « Nuit bleue » est bleu foncé, « Braise » brun et orange, « Carbone » noir pur et vert.
+**Exemple** : « Sable » est crème et terre cuite, « Ciel » bleu, « Lavande » violet, « Menthe » vert frais. « Nuit bleue » est bleu foncé, « Braise » brun et orange, « Carbone » noir pur et vert, « Néon » violet foncé, rose et cyan, « Océan » bleu pétrole et turquoise.
 
-**Conseil** : Avec « Comme Windows », Atlas prend les couleurs classiques et passe en sombre dès que ton PC y passe. Atlas Neural Live reste toujours sur fond sombre, et la page du téléphone suit le réglage du téléphone.
+**Conseil** : Avec « Comme Windows », Atlas prend les couleurs classiques et passe en sombre dès que ton PC y passe. Atlas Neural Live suit ton choix, même si sa fenêtre séparée est déjà ouverte. La page du téléphone suit le réglage du téléphone.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/apparence.webp" alt="Capture : Choisir les couleurs d'Atlas" width="620">
 
@@ -365,7 +365,7 @@ Au démarrage, Atlas regarde si une nouvelle version existe et te demande ton ac
 - S'il te demande de fermer un autre Atlas, ferme-le, puis appuie sur « Réessayer ».
 - Laisse sa fenêtre ouverte : une barre montre chaque étape (téléchargement, sauvegarde, remplacement, vérification), puis Atlas s'ouvre. Compte une à deux minutes, plus si des modules sont à télécharger.
 
-**Exemple** : « Mise à jour vers la version 0.60.1, Téléchargement : 6 Mo sur 9 Mo ». Tu peux aussi lancer METTRE\_A\_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
+**Exemple** : « Mise à jour vers la version 0.61.0, Téléchargement : 6 Mo sur 9 Mo ». Tu peux aussi lancer METTRE\_A\_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
 
 **Conseil** : Pour ne plus vérifier au démarrage, mets ATLAS\_UPDATE\_AUTO=0 dans le fichier .env.
 
@@ -449,13 +449,13 @@ Une vue en 3D de tout ce qui existe et travaille dans Atlas. Chaque point est un
 - « Fenêtre séparée » l'ouvre à côté d'Atlas.
 - Fais tourner avec la souris, zoome avec la molette, déplace avec le clic droit.
 - Clique un point pour lire ses mesures. Double-clique pour entrer dedans, puis Échap pour remonter.
-- Plus un point est grand et lumineux, plus il travaille.
+- Plus un point est grand et vif, plus il travaille.
 - Un anneau vide : l'élément existe, mais son activité n'est pas mesurable.
 - En bas, chaque ligne est un échange réel. Clique dessus pour voir d'où il vient.
 
 **Exemple** : Pendant une réponse, une impulsion part du chat vers le moteur, le modèle s'allume, puis les morceaux de réponse reviennent.
 
-**Conseil** : Ollama et llama.cpp ne disent pas quels experts ils choisissent : Atlas les montre en anneaux vides. Seul le cerveau neuronal d'Atlas donne l'activité de ses couches et de ses experts. Tes textes, tes mots de passe et tes codes sont masqués par « ·· ». La vue ne mesure rien quand elle est fermée ou cachée.
+**Conseil** : Ollama et llama.cpp ne disent pas quels experts ils choisissent : Atlas les montre en anneaux vides. Seul le cerveau neuronal d'Atlas donne l'activité de ses couches et de ses experts. Tes textes, tes mots de passe et tes codes sont masqués par « ·· ». La vue ne mesure rien quand elle est fermée ou cachée. Ses couleurs suivent le thème choisi dans « Apparence & mode ».
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/neural-live.webp" alt="Capture : Atlas Neural Live : voir Atlas travailler en 3D" width="620">
 

@@ -61,6 +61,20 @@ class PageTests(unittest.TestCase):
                 with self.subTest(name, texte=text, fond=back):
                     self.assertGreaterEqual(contrast(colors.get(text, text), colors[back]), 4.5)
 
+    def test_neural_live_lisible_dans_chaque_theme(self):
+        script = (STATIC / "neural.js").read_text(encoding="utf-8")
+        regions = re.findall(r'(\w+):\{name:"[^"]+",c:\[\[([^\]]+)\],\[([^\]]+)\]\]', script)
+        self.assertEqual(len(regions), 7)
+        backs = {**{n: (interface.ATTRIBUTES[n][0], p["--bg"], p["--paper"]) for n, p in PALETTES.items()},
+                 "clair": ("light", "#f4f6f7", "#ffffff"), "sombre": ("dark", "#101a1e", "#18262b")}
+        for name, (mode, *colors) in backs.items():
+            for region, dark, light in regions:
+                text = "#" + "".join(f"{round(float(v) * 255):02x}" for v in (light if mode == "light" else dark).split(","))
+                for back in colors:
+                    with self.subTest(name, region=region, fond=back):
+                        self.assertGreaterEqual(contrast(text, back), 4.5)
+        self.assertIn('href="/themes.css"', (STATIC / "neural.html").read_text(encoding="utf-8"))
+
 
 class InterfaceTests(ServerBase):
     def setUp(self):

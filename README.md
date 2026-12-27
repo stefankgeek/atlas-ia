@@ -13,9 +13,9 @@ apprend de tes corrections. Le modèle local fonctionne sans abonnement et sans 
 |---|---|
 | ![Écran d'accueil d'Atlas](docs/captures/accueil.webp) | ![Le même écran en sombre](docs/captures/accueil-sombre.webp) |
 
-Six autres thèmes au choix : Sable, Ciel et Lavande en clair, Nuit bleue, Braise et Carbone en sombre.
+Neuf autres thèmes au choix : Sable, Ciel, Lavande et Menthe en clair ; Nuit bleue, Braise, Carbone, Néon et Océan en sombre.
 
-![Les six thèmes de couleur d'Atlas](docs/captures/themes.webp)
+![Les neuf thèmes de couleur d'Atlas](docs/captures/themes.webp)
 
 > **Projet expérimental.** Les versions portent le suffixe `-exp`. Lis [Ce qui est vérifié](#ce-qui-est-vérifié-et-ce-qui-ne-lest-pas) avant de t'y fier.
 
@@ -631,12 +631,12 @@ Un second système, **expérimental**, à côté du modèle de langage. Ses rés
 | [Moteur des IA](docs/MANUEL.md#diagnostic-moteur) | Interroge vraiment le moteur, explique ce qui bloque et le répare en un clic. |
 | [Journal](docs/MANUEL.md#journal) | Le détail des réparations. |
 | [Une seule fenêtre](docs/MANUEL.md#une-seule-fenetre) | Relancer Atlas ramène la fenêtre déjà ouverte. S'il est resté bloqué, il propose de le fermer. |
-| [Apparence](docs/MANUEL.md#apparence) | Quatre thèmes clairs, quatre sombres, ou comme Windows. |
+| [Apparence](docs/MANUEL.md#apparence) | Cinq thèmes clairs, six sombres, ou comme Windows. |
 | [Mode expert](docs/MANUEL.md#mode-expert) | Montre tout le temps les outils et réglages avancés, sinon rangés à un clic. |
 | [Windows fluide](docs/MANUEL.md#windows-fluide) | Les tâches de fond attendent quand tu te sers du PC et reprennent en ton absence. |
 | [Protection du PC](docs/MANUEL.md#protection-pc) | Arrête Atlas si la carte graphique chauffe trop ou si la mémoire vive manque. |
 | [Tout arrêter](docs/MANUEL.md#tout-arreter) | Coupe ce qu'Atlas est en train de faire et libère la mémoire. |
-| [Atlas Neural Live](docs/MANUEL.md#neural-live) | Atlas en 3D et en direct : processus, cœurs, carte graphique, IA, experts, mémoire, appareils et paquets. Uniquement du mesuré. Dans Atlas ou dans sa propre fenêtre. |
+| [Atlas Neural Live](docs/MANUEL.md#neural-live) | Atlas en 3D et en direct : processus, cœurs, carte graphique, IA, experts, mémoire, appareils et paquets. Uniquement du mesuré. Dans Atlas ou dans sa propre fenêtre, aux couleurs du thème choisi. |
 | [Le noyau](docs/MANUEL.md#noyau) | Ton PC et tes appareils un par un : connecté ou non, télécommande ou calcul, charge, agent et skill en cours. |
 | [Jauges](docs/MANUEL.md#charge-pc) | CPU, GPU, RAM et VRAM en direct, en bas du menu. |
 | [Activité en direct](docs/MANUEL.md#activite) | Fait défiler ce qu'Atlas fait : modèles chargés en mémoire, questions, souvenirs, apprentissage, erreurs. |

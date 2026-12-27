@@ -28,15 +28,15 @@ Conseil: Un point jaune à côté d'une entrée fermée signale que quelque chos
 ouvre: interface-open
 fenetre: interface-dialog
 montre: #interface-theme
-reglages: theme-auto theme-clair theme-sable theme-ciel theme-lavande theme-sombre theme-nuit theme-braise theme-carbone
+reglages: theme-auto theme-clair theme-sable theme-ciel theme-lavande theme-menthe theme-sombre theme-nuit theme-braise theme-carbone theme-neon theme-ocean
 questions: mettre atlas en sombre ; thème sombre ; thème clair ; changer les couleurs ; mode nuit ; quels sont les thèmes ; mettre atlas en bleu ; fond noir
-mots: apparence thème sombre clair noir blanc couleur nuit yeux sable ciel lavande braise carbone bleu violet orange vert crème
+mots: apparence thème sombre clair noir blanc couleur nuit yeux sable ciel lavande braise carbone menthe néon océan bleu violet orange vert crème rose turquoise
 voir: mode-expert menu
-Atlas propose quatre thèmes clairs (Classique, Sable, Ciel, Lavande) et quatre thèmes sombres (Classique, Nuit bleue, Braise, Carbone).
+Atlas propose cinq thèmes clairs (Classique, Sable, Ciel, Lavande, Menthe) et six thèmes sombres (Classique, Nuit bleue, Braise, Carbone, Néon, Océan).
 Pourquoi: Un fond sombre fatigue moins les yeux le soir.
 Comment: Ouvre « Paramètres », puis « Apparence & mode ». | Appuie sur la carte qui te plaît : elle montre les vraies couleurs du thème. Le changement est immédiat et Atlas s'en souvient.
-Exemple: « Sable » est crème et terre cuite, « Ciel » bleu, « Lavande » violet. « Nuit bleue » est bleu foncé, « Braise » brun et orange, « Carbone » noir pur et vert.
-Conseil: Avec « Comme Windows », Atlas prend les couleurs classiques et passe en sombre dès que ton PC y passe. Atlas Neural Live reste toujours sur fond sombre, et la page du téléphone suit le réglage du téléphone.
+Exemple: « Sable » est crème et terre cuite, « Ciel » bleu, « Lavande » violet, « Menthe » vert frais. « Nuit bleue » est bleu foncé, « Braise » brun et orange, « Carbone » noir pur et vert, « Néon » violet foncé, rose et cyan, « Océan » bleu pétrole et turquoise.
+Conseil: Avec « Comme Windows », Atlas prend les couleurs classiques et passe en sombre dès que ton PC y passe. Atlas Neural Live suit ton choix, même si sa fenêtre séparée est déjà ouverte. La page du téléphone suit le réglage du téléphone.
 
 ## telechargements-reglages | Choisir le dossier des téléchargements
 ouvre: downloads-open
@@ -201,7 +201,7 @@ voir: maj-annulee une-seule-fenetre sauvegarder jeton-github
 Au démarrage, Atlas regarde si une nouvelle version existe et te demande ton accord avant de l'installer.
 Pourquoi: Les nouvelles versions apportent des fonctions et des corrections. Tes données ne sont pas touchées.
 Comment: Ferme Atlas, puis rouvre-le. | Réponds « Oui » quand il propose la mise à jour. | S'il te demande de fermer un autre Atlas, ferme-le, puis appuie sur « Réessayer ». | Laisse sa fenêtre ouverte : une barre montre chaque étape (téléchargement, sauvegarde, remplacement, vérification), puis Atlas s'ouvre. Compte une à deux minutes, plus si des modules sont à télécharger.
-Exemple: « Mise à jour vers la version 0.60.1, Téléchargement : 6 Mo sur 9 Mo ». Tu peux aussi lancer METTRE_A_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
+Exemple: « Mise à jour vers la version 0.61.0, Téléchargement : 6 Mo sur 9 Mo ». Tu peux aussi lancer METTRE_A_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
 Conseil: Pour ne plus vérifier au démarrage, mets ATLAS_UPDATE_AUTO=0 dans le fichier .env.
 
 ## jeton-github | Le fichier .env
@@ -244,14 +244,14 @@ Conseil: Une télécommande ne calcule pas : appuie sur « Utiliser sa puissance
 ouvre: neural-open
 fenetre: neural-dialog
 montre: #neural-root
-questions: à quoi sert le dessin au-dessus des jauges ; voir atlas penser en direct ; ouvrir la fenêtre de surveillance ; que veulent dire les points lumineux ; voir les paquets en temps réel ; pourquoi certains points sont des anneaux vides
+questions: à quoi sert le dessin au-dessus des jauges ; voir atlas penser en direct ; ouvrir la fenêtre de surveillance ; que veulent dire les points lumineux ; voir les paquets en temps réel ; changer les couleurs de neural live ; pourquoi certains points sont des anneaux vides
 mots: neural live 3d réseau neuronal visualisation surveillance monitoring points impulsions experts couches paquets hexadécimal
 voir: noyau charge-pc activite modele-atlas
 Une vue en 3D de tout ce qui existe et travaille dans Atlas. Chaque point est un élément réel, chaque trait une vraie relation, chaque impulsion un échange qui vient d'avoir lieu.
 Pourquoi: Tu vois d'un coup d'œil ce qui travaille : le processeur, la carte graphique, l'IA chargée, la mémoire, un agent ou un téléphone.
-Comment: Clique sur le dessin au-dessus des jauges. | « Fenêtre séparée » l'ouvre à côté d'Atlas. | Fais tourner avec la souris, zoome avec la molette, déplace avec le clic droit. | Clique un point pour lire ses mesures. Double-clique pour entrer dedans, puis Échap pour remonter. | Plus un point est grand et lumineux, plus il travaille. | Un anneau vide : l'élément existe, mais son activité n'est pas mesurable. | En bas, chaque ligne est un échange réel. Clique dessus pour voir d'où il vient.
+Comment: Clique sur le dessin au-dessus des jauges. | « Fenêtre séparée » l'ouvre à côté d'Atlas. | Fais tourner avec la souris, zoome avec la molette, déplace avec le clic droit. | Clique un point pour lire ses mesures. Double-clique pour entrer dedans, puis Échap pour remonter. | Plus un point est grand et vif, plus il travaille. | Un anneau vide : l'élément existe, mais son activité n'est pas mesurable. | En bas, chaque ligne est un échange réel. Clique dessus pour voir d'où il vient.
 Exemple: Pendant une réponse, une impulsion part du chat vers le moteur, le modèle s'allume, puis les morceaux de réponse reviennent.
-Conseil: Ollama et llama.cpp ne disent pas quels experts ils choisissent : Atlas les montre en anneaux vides. Seul le cerveau neuronal d'Atlas donne l'activité de ses couches et de ses experts. Tes textes, tes mots de passe et tes codes sont masqués par « ·· ». La vue ne mesure rien quand elle est fermée ou cachée.
+Conseil: Ollama et llama.cpp ne disent pas quels experts ils choisissent : Atlas les montre en anneaux vides. Seul le cerveau neuronal d'Atlas donne l'activité de ses couches et de ses experts. Tes textes, tes mots de passe et tes codes sont masqués par « ·· ». La vue ne mesure rien quand elle est fermée ou cachée. Ses couleurs suivent le thème choisi dans « Apparence & mode ».
 
 ## activite | Voir ce que fait Atlas en direct
 ouvre: activity-open
