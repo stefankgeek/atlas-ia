@@ -93,8 +93,9 @@ def names():
         return {m["name"] for m in json.load(r).get("models", [])}
 
 
-def _ask(model, question, predict):
-    body = {"model": model, "messages": [{"role": "system", "content": IDENTITY}, {"role": "user", "content": question}], "stream": False, "think": False,
+def _ask(model, question, predict, last=False):
+    """``last`` : l'IA quitte la mémoire après sa réponse, pour laisser la place à l'autre version."""
+    body = {**({"keep_alive": 0} if last else {}), "model": model, "messages": [{"role": "system", "content": IDENTITY}, {"role": "user", "content": question}], "stream": False, "think": False,
             "options": {"temperature": 0, "seed": 1, "num_ctx": 4096, "num_predict": predict}}
     with ollama.request("/api/chat", body, timeout=1200) as r:
         return str(json.load(r).get("message", {}).get("content") or "")
@@ -125,7 +126,8 @@ def exam(model, valid, check=lambda: None):
         check()
         culture.append(right(_ask(model, question, 80), wanted))
     scores = []
-    for row in valid[:QUESTIONS]:
+    rows = valid[:QUESTIONS]
+    for i, row in enumerate(rows, 1):
         check()
-        scores.append(near(_ask(model, row["question"], 160), row["answer"]))
+        scores.append(near(_ask(model, row["question"], 160, i == len(rows)), row["answer"]))
     return {"regression": marks, "culture": culture, "proche": round(sum(scores) / len(scores), 4) if scores else 0.0}

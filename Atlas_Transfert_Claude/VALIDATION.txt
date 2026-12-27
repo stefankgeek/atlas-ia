@@ -811,14 +811,29 @@ v0.60.1-exp (« Arrêter la lecture »), 27/12/2026 :
 - Chromium, vrai serveur d'Atlas, visite fictive restée « en cours » : un clic la met en pause et le bouton disparaît. « Arrêt en cours… » regardé avec un état imité.
 - NON vérifié : le vrai PC, avec la vraie IA et de vrais sites.
 
-v0.61.0-exp (Neural Live suit le thème, trois nouveaux thèmes), 27/12/2026 :
+v0.63.0-exp, partie thèmes (Neural Live suit le thème, trois nouveaux thèmes), 27/12/2026 :
 - Chromium, données fictives : fenêtre Neural Live laissée ouverte pendant onze changements de thème, elle a suivi à chaque fois, sans erreur. Fenêtre du noyau regardée en Menthe et en Néon. Accueil regardé dans les trois nouveaux thèmes.
 - Contraste des noms de régions calculé sur chaque fond : 4,5 au moins.
 - Dessin de secours sans WebGL regardé en Sable.
 - NON vérifié : la vraie fenêtre séparée sous Windows avec un thème clair.
 
-v0.62.0-exp (logo animé pendant les chargements), 27/12/2026 :
+v0.63.0-exp, partie logo (logo animé pendant les chargements), 27/12/2026 :
 - Chromium : fenêtre de démarrage regardée dans les onze thèmes et avec « Comme Windows », avec une mise à jour, avec un arrêt, et avec les animations coupées dans le système.
 - Chromium, taille d'un téléphone, réponses du PC imitées : ouverture de la page, attente d'une réponse et onglet « Calcul » regardés en Carbone ; l'attente aussi en Lavande et sans thème choisi.
 - Vrai programme de la fenêtre, compilé et lancé sous Linux (WebKit) : thème lu dans les réglages et logo qui tourne, en Carbone, en Lavande et avec « Comme Windows ».
 - NON vérifié : un vrai téléphone, et la fenêtre sur le vrai PC Windows.
+
+v0.63.0-exp (une seule version pour tout), 27/12/2026 :
+- Suite complète sous Linux, fichier par fichier : 1 312 tests, aucun échec, 21 ignorés. GitHub la relance sous Linux et Windows.
+- Entraînement morceau par morceau, vraie IA Qwen3 de 14 milliards de paramètres, 4 fils d'un processeur de serveur, 16 Go de mémoire vive, sans carte graphique. Leçons : 6 noms inventés, 36 questions pour apprendre et 12 autres formulées autrement pour l'examen.
+  - Premier essai, 20 étapes : l'erreur passe de 2,74 à 1,97, mais les réponses restent fausses. L'entraînement continue depuis tant que l'IA progresse.
+  - Deuxième essai, 18 minutes : 12 bonnes réponses sur 12 et 8 calculs sur 8. Mais l'IA place la capitale du Portugal à Lyon : elle avait oublié, et l'examen ne le voyait pas. D'où les questions générales révisées pendant l'entraînement, et les 12 connaissances ajoutées à l'examen.
+  - Troisième essai avec cette protection, 27 minutes, 9 couches sur 40 : 12 leçons sur 12, 8 calculs sur 8, 12 connaissances sur 12, comme l'IA d'origine pour les deux derniers.
+  - Limite constatée : sur un nom inventé qu'elle n'a jamais appris, l'IA entraînée répond avec une de ses leçons au lieu de dire qu'elle ne sait pas.
+- Calcul comparé à celui d'Ollama et à celui de Transformers sur de petites IA, dense et MoE : même texte, écart de quelques millionièmes.
+- Petits réseaux, un essai chacun : parité de 48 à 100 %, hexadécimal de 8 à 95 %, addition de 88 à 98 %. La loi d'Ohm reste faible, à 15 %.
+- Partage de puissance : invitation et entraînement partagé entre deux machines virtuelles séparées, sans Tailscale ; le passage par Tailscale avec un faux Tailscale.
+- Atlas et son propre programme, IA simulée : copie, modification, tests complets de la copie, essai à part, installation au démarrage, retour à la version officielle avec des fichiers identiques. Une version cassée a été annulée toute seule.
+- Vraies IA locales sur un petit projet avec 3 erreurs : qwen2.5-coder:7b en corrige 1 en 17 actions, essai arrêté à la main ; qwen2.5-coder:14b en corrige 2 en 11 actions, puis la mémoire de la machine d'essai a manqué. Aucune n'a fini le projet.
+- Créations d'Atlas : page essayée dans Chromium en 1280 et 390 pixels, éteindre et rallumer une note, supprimer et reprendre un skill.
+- NON vérifié : le vrai PC Windows de la personne, l'entraînement sur une carte graphique, une vraie machine NVIDIA reliée, deux vrais PC par Tailscale, REVENIR_VERSION_OFFICIELLE.bat et l'arrêt d'une commande sous Windows, une vraie IA qui modifie le programme d'Atlas, l'effacement d'une vraie version entraînée depuis « Créations d'Atlas ».
