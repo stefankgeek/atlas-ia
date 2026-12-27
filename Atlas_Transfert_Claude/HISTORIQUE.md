@@ -6,6 +6,24 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.63.1 : des réponses longues jusqu'au bout, et PyTorch reconnu
+
+### Des réponses longues, jusqu'au bout
+
+- **Réparation** : avec une grosse IA, l'erreur « exceeds the available context size (4096 tokens) » faisait perdre la réponse déjà écrite. Elle est maintenant gardée.
+- **Milliers de lignes** : dans le chat, une IA locale continue jusqu'à la fin, même au-delà de son contexte. Elle relit la demande, le plan du texte et sa fin. Le bouton d'arrêt garde ce qui est écrit, et Atlas s'arrête seul si l'IA se répète.
+- **Contexte** : une IA qui tient sur la carte graphique a au moins 8 192 tokens, sauf en mode Économique.
+
+Code : `atlas/suites.py`, `atlas/ollama.py`, `atlas/resources.py`. Tests : `tests/test_generation.py`, `tests/test_comprehension.py`.
+
+### PyTorch reconnu dans la croissance neuronale
+
+- **Faux « PyTorch absent »** : la page « Croissance neuronale » cherchait PyTorch au mauvais endroit et le disait toujours absent, même bien installé. Elle montre maintenant la version réellement installée.
+- **Réseaux entraînés par tes appareils** : ils restaient de côté pour la même raison. Ils sont maintenant vérifiés, puis mis en service s'ils ne font pas moins bien.
+- **PyTorch installé mais bloqué** : la raison s'affiche. Avant, les moteurs s'arrêtaient et redémarraient sans fin.
+
+Code : `atlas/evolutive/usine.py`, `atlas/evolutive/worker.py`, `atlas/parc/apprentissage.py`. Tests : `tests/test_croissance.py`. Mode d'emploi : fiches « DNGE et ANRE : créer des réseaux » et « PyTorch, le moteur d'entraînement ».
+
 ## Nouveau v0.63.0 : une IA qui comprend mieux, grandit seule, et des PC qui travaillent ensemble
 
 ### Elle comprend mieux ce que tu demandes

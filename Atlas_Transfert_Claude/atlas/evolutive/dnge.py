@@ -23,7 +23,7 @@ def torch_available():
     try:
         import torch  # noqa: F401
         return True
-    except ImportError:
+    except (ImportError, OSError):          # OSError : PyTorch est là, mais Windows refuse un de ses fichiers
         return False
 
 
@@ -379,7 +379,7 @@ class DNGE:
         act = sum(n["params"] for n in active)
         out = {"réseaux": len(nets), "paramètres_total": total, "experts_actifs": len(active), "paramètres_actifs": act,
                "répartition": [{"appareil": "ce PC (cpu)", "rôle": "entraînement et inférence", "paramètres": act}],
-               "actifs": active, "historique": nets[:200], "pytorch": torch_available()}
+               "actifs": active, "historique": nets[:200]}
         if capacity:
             out["capacité"] = capacity
             out["agrandissement_possible"] = capacity.get("trainable_params", 0) > act * 4

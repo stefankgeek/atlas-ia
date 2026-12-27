@@ -1,5 +1,6 @@
 """Tests v0.63.0 : les petits réseaux grandissent vraiment, s'inventent des exercices et se règlent seuls."""
 import json
+import sys
 import tempfile
 import time
 import unittest
@@ -7,7 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from atlas import progres
-from atlas.evolutive import inventer, machines, reglage, tasks_data
+from atlas.evolutive import inventer, machines, reglage, tasks_data, usine
 from atlas.evolutive.dnge import grown_name, neurons
 from atlas.evolutive.store import Store
 
@@ -27,6 +28,58 @@ class Base(unittest.TestCase):
 
     def tearDown(self):
         self.t.cleanup()
+
+
+def trained(name="inversion"):
+    """Un réseau rendu par un appareil du mini-datacenter, avec sa note au test scellé."""
+    from atlas.parc import appareil, apprentissage
+    task = tasks_data.get(name)
+    plan = apprentissage.plan(task, [32], 6, "tanh", 0.01, 120, 3)
+    weights = appareil.train(plan, task["train"])[0]
+    return {"plan": plan, "poids": weights, "validation": 0.5, "test_scelle": round(appareil.score(plan, weights, task["sealed"]), 4), "travail": {"tel": {"secondes": 1.5}}}
+
+
+class PyTorchTests(Base):
+    """v0.63.1 : le serveur n'a pas PyTorch dans son environnement, celui des moteurs l'a."""
+
+    def neural(self, version="2.16.0+cpu"):
+        home = self.dir / ".venv_neural"
+        for site in ("Lib/site-packages/torch", "lib/python3.12/site-packages/torch"):
+            (home / site).mkdir(parents=True, exist_ok=True)
+            (home / site / "version.py").write_text(f"from typing import Optional\n__version__ = '{version}'\n", encoding="utf-8")
+        return patch.object(usine.guardian, "worker_python", return_value=str(home / "Scripts/python.exe"))
+
+    def test_pytorch_des_moteurs_est_vu_par_le_serveur(self):
+        with self.neural(), patch.object(usine, "torch_available", return_value=False):
+            self.assertEqual(usine.state(self.s), {"pytorch": True, "pytorch_version": "2.16.0+cpu", "pytorch_erreur": ""})
+            self.s.set_meta(usine.ERROR, "[WinError 1114] c10.dll")
+            self.assertFalse(usine.state(self.s)["pytorch"])
+            self.assertIn("c10.dll", usine.state(self.s)["pytorch_erreur"])
+
+    def test_pytorch_vraiment_absent(self):
+        self.s.set_meta(usine.ERROR, "ancienne erreur")
+        with patch.object(usine.guardian, "worker_python", return_value=str(self.dir / "vide/Scripts/python.exe")), patch.object(usine, "torch_available", return_value=False):
+            self.assertEqual(usine.state(self.s), {"pytorch": False, "pytorch_version": "", "pytorch_erreur": ""})
+            self.assertEqual(usine.integrate(self.s, self.dir, "inversion", {}, []), (usine.ABSENT, False))
+
+    def test_echec_des_moteurs_dit_pourquoi(self):
+        best = {"plan": {}, "poids": [], "validation": 0, "test_scelle": 0, "travail": {}}
+        with patch.object(usine, "torch_available", return_value=False), patch.object(usine, "version", return_value="2"), patch.object(usine.guardian, "worker_python", return_value=sys.executable):
+            verdict, kept = usine.integrate(self.s, self.dir, "inversion", best, [])
+        self.assertFalse(kept)
+        self.assertIn("n'a pas pu l'intégrer", verdict)
+
+    @unittest.skipUnless(TORCH, "PyTorch absent")
+    def test_reseau_du_telephone_integre_par_les_moteurs(self):
+        best = trained()
+        with patch.object(usine, "torch_available", return_value=False), patch.object(usine.guardian, "worker_python", return_value=sys.executable):
+            self.assertEqual(usine.integrate(self.s, self.dir, "inversion", best, ["Téléphone"]), ("Intégré à l'usine neuronale.", True))
+            verdict, kept = usine.integrate(self.s, self.dir, "inversion", {**best, "test_scelle": (best["test_scelle"] + 0.5) % 1}, [])
+        self.assertFalse(kept)
+        self.assertIn("Refusé", verdict)
+        net = self.s.one("SELECT * FROM networks WHERE state='actif'")
+        self.assertEqual((net["domain"], net["origin"], json.loads(net["metrics"])["machines"]), ("inversion", "mini-datacenter", ["Téléphone"]))
+        self.assertTrue((Path(net["path"]) / "model.pt").is_file())
 
 
 class LogicTests(Base):

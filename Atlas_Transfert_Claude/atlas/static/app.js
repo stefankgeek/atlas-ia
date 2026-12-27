@@ -2845,8 +2845,8 @@ async function renderACEE(){
 async function renderDNGE(){
   const d=await api("/api/evo/dnge");const root=$("ev8-tab-dnge");root.replaceChildren();
   const cap=d.capacité||{};
-  root.append(metrics([["Réseaux neuronaux",d.réseaux],["Paramètres (toutes versions)",num(d.paramètres_total)],["Experts actifs",d.experts_actifs],["Paramètres actifs",num(d.paramètres_actifs)],["Capacité entraînable estimée",cap.trainable_params?num(cap.trainable_params):"Guardian non démarré",cap.method||""],["Agrandissement possible",d.agrandissement_possible==null?"—":d.agrandissement_possible?"oui":"non"]]));
-  if(!d.pytorch)root.append(card("PyTorch absent",["DNGE et ANRE ont besoin de PyTorch. Lance INSTALLER_NEURONAL.bat (environnement .venv_neural)."]));
+  root.append(metrics([["Réseaux neuronaux",d.réseaux],["Paramètres (toutes versions)",num(d.paramètres_total)],["Experts actifs",d.experts_actifs],["Paramètres actifs",num(d.paramètres_actifs)],["Capacité entraînable estimée",cap.trainable_params?num(cap.trainable_params):"Guardian non démarré",cap.method||""],["Agrandissement possible",d.agrandissement_possible==null?"—":d.agrandissement_possible?"oui":"non"],["PyTorch",d.pytorch_version||"absent",/\+cpu/.test(d.pytorch_version||"")?"version processeur, suffisante pour ces petits réseaux":""]]));
+  if(!d.pytorch){const c=card(d.pytorch_erreur?"PyTorch ne démarre pas":"PyTorch absent",["DNGE et ANRE en ont besoin pour créer et faire grandir les réseaux.",d.pytorch_erreur&&"Raison : "+d.pytorch_erreur]);c.append(button("Vérifier & réparer",()=>$("diag-open").click(),"secondary"));root.append(c)}
   const p1=panel("Architectures actuellement chargées (une par compétence neuronale)");
   d.actifs.forEach(n=>p1.append(card(`${n.domain} · ${n.name} v${n.version} · ${num(n.params)} paramètres`,[`Validation ${pct(n.metrics.validation)} · test scellé ${pct(n.metrics.test_scellé)} · entraîné en ${n.metrics.durée_s} s sur ${n.metrics.appareil}`,n.explication])));
   if(!d.actifs.length)p1.append(el("p","hint","Aucun réseau encore : l'usine en créera dès que les moteurs tourneront."));

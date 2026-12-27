@@ -327,9 +327,10 @@ class Evolutive:
                 "vocabulaire": self.store.rows("SELECT word, count, first_seen FROM vocab ORDER BY first_seen DESC LIMIT 50")}
 
     def view_dnge(self):
+        from . import usine
         from .dnge import DNGE
         cap = self.guardian_status().get("capacity")
-        out = DNGE(self.store, self.dir).summary(cap)
+        out = {**DNGE(self.store, self.dir).summary(cap), **usine.state(self.store)}
         out["en_cours"] = self.store.rows("SELECT id, kind, payload, updated FROM tasks WHERE state='running' AND kind LIKE 'dnge.%'")
         out["expériences"] = self.store.rows("SELECT * FROM experiments WHERE engine='dnge' ORDER BY id DESC LIMIT 30")
         return out

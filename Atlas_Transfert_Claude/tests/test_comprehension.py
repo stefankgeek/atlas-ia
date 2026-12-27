@@ -117,6 +117,8 @@ class HardwareTests(unittest.TestCase):
         self.assertEqual(resources.model_profile(CARD, 9.3)["ctx"], 16384)
         self.assertEqual(resources.model_profile({**CARD, "kv8": True}, 9.3)["ctx"], 32768)
         self.assertEqual(resources.context_for(8, 9.3), 0)
+        for free in (7.4, 20.6):        # v0.63.1 : la mémoire vive du moment ne fait plus retomber à 4096
+            self.assertEqual(resources.model_profile({**CARD, "ram_free": free}, 12.0)["ctx"], 8192)
 
     def test_bits(self):
         self.assertIsNone(hub.better_bits(CARD, 9.3, "Q4_K_M"))                  # 5 bits raccourciraient la discussion relue

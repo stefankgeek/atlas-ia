@@ -164,7 +164,7 @@ def run_tools(engine, model, messages, tools, call_tool, approve, used, warnings
     thinking = ""
     for round_ in range(MAX_TOOL_ROUNDS + 1):
         offer = specs if round_ < MAX_TOOL_ROUNDS else None
-        answer = engine.chat(model, messages, num_ctx=num_ctx, num_predict=num_predict,
+        answer = engine.chat(model, messages, num_ctx=num_ctx, num_predict=num_predict, endless=True,
                              **({"think": True} if think else {}), **({"tools": offer} if offer else {}))
         if think:
             thinking += getattr(engine, "last_thinking", "")
@@ -344,7 +344,7 @@ def reply(engine, memory, chat, user, model, web_mode="off", persona="general", 
         answer, thinking = run_tools(engine, model, messages, tools, call_tool, approve, used_tools, warnings,
                                      num_ctx=num_ctx, num_predict=num_predict, think=think, progress=progress)
     else:
-        answer = engine.chat(model, messages, num_ctx=num_ctx, num_predict=num_predict, **({"think": True} if think else {}))
+        answer = engine.chat(model, messages, num_ctx=num_ctx, num_predict=num_predict, endless=True, **({"think": True} if think else {}))
         thinking = getattr(engine, "last_thinking", "") if think else ""
     if think and not reflex and getattr(engine, "think_note", ""):
         warnings.append(engine.think_note)

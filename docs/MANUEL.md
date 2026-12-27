@@ -1877,7 +1877,7 @@ Le contexte est la quantité de texte que le modèle garde sous les yeux : la co
 **Comment faire**
 
 - Ouvre « Diagnostics & modèles », partie « Capacité de génération ».
-- Garde « Automatique », ou choisis une valeur.
+- Garde « Automatique », ou choisis une valeur. Une IA qui tient sur ta carte graphique a au moins 8 192 tokens.
 - Reviens à « Automatique » si Atlas devient lent.
 
 **Exemple** : 4 096 tokens font environ 2 900 mots. 16 384 conviennent à un gros fichier joint.
@@ -1891,16 +1891,19 @@ Voir aussi : [Réponse maximale](#reponse-maximale) · [Économiser la mémoire 
 <a name="reponse-maximale"></a>
 ### Réponse maximale
 
-C'est la longueur maximale d'une réponse avant qu'Atlas ne demande la suite au modèle.
+C'est la longueur d'un morceau de réponse. Atlas demande ensuite la suite au modèle, et recolle les morceaux jusqu'à la fin.
+
+**Pourquoi ?** Une réponse peut ainsi dépasser le contexte et faire des milliers de lignes. L'IA relit alors ta demande, le plan de ce qu'elle a écrit et la fin de son texte.
 
 **Comment faire**
 
 - Ouvre « Diagnostics & modèles », partie « Capacité de génération ».
-- Augmente la valeur si tes réponses longues sont coupées.
+- Augmente la valeur pour des morceaux plus longs.
+- Pour arrêter une réponse trop longue, appuie sur le bouton d'arrêt du chat : ce qui est écrit est gardé.
 
 **Exemple** : 4 096 tokens pour un long programme, « Automatique » pour le reste.
 
-**Conseil** : Pour des réponses plus courtes, change plutôt le « Style ». Ce réglage revient à « Automatique » au redémarrage.
+**Conseil** : Atlas s'arrête seul si l'IA se répète. Pour des réponses plus courtes, change plutôt le « Style ». Ce réglage revient à « Automatique » au redémarrage.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/reponse-maximale.webp" alt="Capture : Réponse maximale" width="620">
 
@@ -3701,9 +3704,9 @@ DNGE fait grandir de petits réseaux neuronaux. ANRE invente et compare de nouve
 - Coche « Préautoriser les expériences courtes » pour qu'elles démarrent seules.
 - Dans DNGE, « Restaurer » remet un ancien réseau.
 
-**Exemple** : Si « PyTorch absent » s'affiche, installe-le depuis « Vérifier & réparer ».
+**Exemple** : La case « PyTorch » montre la version installée, comme « 2.16.0+cpu ». « +cpu » veut dire version processeur : elle suffit pour ces petits réseaux.
 
-**Conseil** : Ces réseaux sont petits et spécialisés. Ils ne remplacent pas l'IA du chat.
+**Conseil** : Si « PyTorch absent » s'affiche, appuie sur « Vérifier & réparer ». « PyTorch ne démarre pas » veut dire qu'il est installé mais que Windows refuse un de ses fichiers : la raison est écrite dessous. Ces réseaux sont petits et spécialisés. Ils ne remplacent pas l'IA du chat.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/dnge-anre.webp" alt="Capture : DNGE et ANRE : créer des réseaux" width="620">
 
@@ -4390,7 +4393,7 @@ Tes appareils peuvent entraîner ensemble de tout petits réseaux de neurones, p
 
 **Exemple** : « Inverser une suite de 5 chiffres », entraîné en commun par un PC et un téléphone.
 
-**Conseil** : Ton IA principale n'est jamais modifiée par une autre machine. Ce PC refait chaque note et garde un test que personne n'a vu : un réseau moins bon que celui en service est refusé. Ces réseaux restent minuscules : ils ne rendent pas ton IA du chat plus savante.
+**Conseil** : Ton IA principale n'est jamais modifiée par une autre machine. Ce PC refait chaque note et garde un test que personne n'a vu : un réseau moins bon que celui en service est refusé. Pour le mettre en service, ce PC a besoin de PyTorch ; sans lui, le réseau est gardé de côté. Ces réseaux restent minuscules : ils ne rendent pas ton IA du chat plus savante.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/parc-reseaux.webp" alt="Capture : Entraîner de petits réseaux à plusieurs" width="620">
 
@@ -4963,7 +4966,7 @@ PyTorch est la boîte à outils qui permet à Atlas d'apprendre : entraîner ton
 - Il va dans un dossier à part, « .venv\_neural », pour ne rien casser d'autre.
 - Un échec ne bloque pas les autres étapes.
 
-**Exemple** : Avec une carte AMD sous Windows, la version ROCm demande Python 3.12. Sinon, Atlas prend la version processeur et te le dit.
+**Exemple** : Sous Windows, la version ROCm demande une carte AMD RX 7000 ou 9000 et Python 3.12. Avec une RX 6800 XT, Atlas prend la version processeur : c'est normal, le chat utilise quand même la carte.
 
 **Conseil** : « Vérifier & réparer » propose de passer à la version GPU si ta carte le permet.
 
@@ -5785,7 +5788,7 @@ Voir aussi : [Voir et éteindre ce qu'Atlas a créé](#creations) · [Faire trav
 | [Connecteur (MCP)](#connecteurs-ajouter) | Petit programme qui donne un outil à l'IA, comme lire un fichier. |
 | [Console (fenêtre noire)](#fenetre-noire) | Fenêtre qui n'affiche que du texte. Celle d'Atlas montre son activité en direct. |
 | [Console série](#pcb-programme) | Ce que la carte écrit avec Serial.print. On la lit sur l'ordinateur pour savoir ce que fait le programme. |
-| [Contexte](#contexte) | Quantité de texte que le modèle garde sous les yeux pendant une réponse. |
+| [Contexte](#contexte) | Quantité de texte que le modèle garde sous les yeux pendant une réponse. Une réponse peut le dépasser : Atlas la fait écrire en plusieurs morceaux. |
 | [Contraste](#page-controle) | Écart de clarté entre un texte et son fond. Trop faible, le texte se lit mal. |
 | [Copie de travail](#programme-atlas) | Copie du programme d'Atlas dans tes Documents. Il s'y modifie sans toucher à l'Atlas que tu utilises. |
 | [Couche](#modele-reparti) | Étage d'un modèle. Un gros modèle en a plusieurs dizaines, que l'on peut répartir entre des PC. |
