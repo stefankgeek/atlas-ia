@@ -16,6 +16,7 @@ from collections import deque
 from pathlib import Path
 
 from .evolutive.privacy import PATTERNS
+from .neural_live import paquets
 from .worker import secure_write
 
 FILE, CONFIG = "activite.log", "activite.json"
@@ -73,6 +74,7 @@ class Activity:
             self.count += 1
             row = {"n": self.count, "time": now, "kind": kind, "text": text}
             self.rows.append(row)
+            paquets.emit("APP" if kind == "apprentissage" else "MEM" if kind in ("memoire", "souvenir") else "ETAT", *paquets.FROM.get(kind, paquets.FROM["atlas"]), text, state="erreur" if kind == "erreur" else "ok")
             try:
                 file = self.folder / FILE
                 fresh = not file.is_file() or file.stat().st_size > MAX_FILE

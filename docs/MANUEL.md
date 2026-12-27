@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 260 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 108 mots.
+Les 261 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 109 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -10,7 +10,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 
 ## Sommaire
 
-- **[Bien démarrer](#theme-01_demarrer)** : [Par où commencer ?](#premiers-pas), [Où se trouve chaque outil ?](#menu), [Thème clair ou sombre](#apparence), [Choisir le dossier des téléchargements](#telechargements-reglages), [Le Mode expert](#mode-expert), [Protéger mon PC de la chaleur](#protection-pc), [Garder Windows fluide](#windows-fluide), [Tout arrêter d'un coup](#tout-arreter), [Tout installer en une fois](#tout-installer), [Vérifier et réparer Atlas](#verifier-reparer), [L'adresse IP de ce PC](#adresse-ip), [Une seule fenêtre d'Atlas à la fois](#une-seule-fenetre), [L'adresse et le port de l'interface d'Atlas](#adresse-interface), [Où sont mes données ?](#dossier-donnees), [Sauvegarder mes données](#sauvegarder), [Mettre Atlas à jour](#mises-a-jour), [Le fichier .env](#jeton-github), [Les jauges CPU, GPU, RAM et VRAM](#charge-pc), [Le noyau : tes appareils et ce qu'ils font](#noyau), [Voir ce que fait Atlas en direct](#activite), [La fenêtre noire qui s'ouvre avec Atlas](#fenetre-noire), [Désinstaller Atlas](#desinstaller), [Reprendre mes données après une réinstallation](#reprendre-donnees)
+- **[Bien démarrer](#theme-01_demarrer)** : [Par où commencer ?](#premiers-pas), [Où se trouve chaque outil ?](#menu), [Thème clair ou sombre](#apparence), [Choisir le dossier des téléchargements](#telechargements-reglages), [Le Mode expert](#mode-expert), [Protéger mon PC de la chaleur](#protection-pc), [Garder Windows fluide](#windows-fluide), [Tout arrêter d'un coup](#tout-arreter), [Tout installer en une fois](#tout-installer), [Vérifier et réparer Atlas](#verifier-reparer), [L'adresse IP de ce PC](#adresse-ip), [Une seule fenêtre d'Atlas à la fois](#une-seule-fenetre), [L'adresse et le port de l'interface d'Atlas](#adresse-interface), [Où sont mes données ?](#dossier-donnees), [Sauvegarder mes données](#sauvegarder), [Mettre Atlas à jour](#mises-a-jour), [Le fichier .env](#jeton-github), [Les jauges CPU, GPU, RAM et VRAM](#charge-pc), [Le noyau : tes appareils et ce qu'ils font](#noyau), [Atlas Neural Live : voir Atlas travailler en 3D](#neural-live), [Voir ce que fait Atlas en direct](#activite), [La fenêtre noire qui s'ouvre avec Atlas](#fenetre-noire), [Désinstaller Atlas](#desinstaller), [Reprendre mes données après une réinstallation](#reprendre-donnees)
 - **[Le chat](#theme-02_chat)** : [Poser une question](#poser-question), [Faire un calcul sans IA](#calcul-direct), [Ouvrir et cacher les options du message](#options-message), [Choisir l'IA qui répond](#modele-chat), [Mode Généraliste ou Développeur](#mode-chat), [Style de réponse](#style-reponse), [Agents et skills dans le chat](#agent-chat), [Recherche Internet dans le chat](#internet-chat), [Le mode Réflexion](#reflexion), [La case Mémoire](#memoire-chat), [Le niveau : Normal, Non censuré ou Extrême](#non-censure), [La case Connecteurs](#connecteurs-chat), [La case Experts réseau](#experts-reseau), [Le travail à plusieurs](#travail-a-plusieurs), [Joindre un fichier ou une image](#joindre-fichier), [Quels fichiers Atlas sait lire et créer](#formats-fichiers), [Créer un PDF, un Word ou une archive](#creer-document), [Télécharger un fichier, compressé ou non](#telecharger), [Ouvrir un fichier protégé par un mot de passe](#fichier-protege), [Faire lire une image à Atlas](#images-vision), [Retenir ce que montre une image](#retenir-image), [Dicter et écouter les réponses](#dicter), [Installer une belle voix](#belles-voix), [Changer ou désinstaller la voix](#changer-voix), [Faire lire Atlas avec ma voix](#ma-voix), [Mes fichiers](#mes-fichiers), [Retrouver une conversation](#retrouver-conversation), [Exporter ou supprimer une conversation](#exporter-conversation), [Ouvrir le code à droite](#code-a-droite), [Le panneau d'aperçu](#apercu-artefact), [Une conversation éphémère](#conversation-ephemere), [Partager une conversation](#partager-conversation)
 - **[Pages web et sites](#theme-02b_pages)** : [Créer une belle page web](#page-web), [Changer le style et les couleurs d'une page](#page-style), [S'inspirer d'un site que tu aimes](#page-ambiance), [Modifier une page à la souris](#page-retoucher), [Vérifier qu'une page est lisible](#page-controle), [Faire un site de plusieurs pages](#page-site)
 - **[Modèles et moteur local](#theme-03_modeles)** : [Choisir et installer une IA locale](#catalogue), [Choisir la meilleure IA pour mon PC](#meilleure-ia), [Chercher une autre IA](#chercher-ia), [Ajouter une source d'IA](#sources-ia), [Le second moteur : Qwen4 et les IA en plusieurs fichiers](#second-moteur), [Utiliser une IA déjà sur un disque](#ajouter-gguf), [Mettre à jour mes IA](#maj-ia), [Garder les fichiers d'origine des IA](#fichiers-origine), [Mes IA installées](#mes-ia), [Choisir l'IA par défaut](#ia-par-defaut), [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi), [Donner une IA à un sujet](#ia-par-sujet), [Comparer deux IA](#comparer-ia), [Supprimer une IA du PC](#supprimer-ia), [Le moteur Ollama](#moteur-ollama), [Le matériel détecté](#materiel-detecte), [Choisir la carte graphique](#carte-graphique), [Vulkan ou ROCm pour les cartes AMD](#moteur-amd), [Économiser la mémoire de la carte](#economie-vram), [Mesurer la vitesse de l'IA](#mesurer-vitesse), [Installer un modèle précis](#installer-par-nom), [Contexte maximal](#contexte), [Réponse maximale](#reponse-maximale)
@@ -71,9 +71,9 @@ Le menu de gauche a sept entrées : Assistant, Mes IA, Catalogue IA, Apprentissa
 - « Assistant » : discuter, confier un travail, tâches programmées, Studio, Atelier PCB, Savoir technique, Explorateur, Skills, Connecteurs, Accès d'Atlas, Belles voix et Direction.
 - « Mes IA » : tes IA installées, « Qui fait quoi » et les IA en ligne. « Catalogue IA » : en installer une autre.
 - « Apprentissage » : mémoires, veille web, « Apprendre un site », Professeur, Examen, Réflexes et Atlas-MoE.
-- « Appareils connectés » : Mini-datacenter, ton téléphone, disques, NAS, autres PC et Rig GPU.
+- « Appareils connectés » : Mini-datacenter, le noyau, ton téléphone, disques, NAS, autres PC et Rig GPU.
 - « Laboratoire IA » : Labo sécurité, Laboratoire neuronal et intelligence évolutive.
-- « Paramètres » : Premiers pas, Manuel, protection du PC, apparence, réparation, activité et réglages du moteur.
+- « Paramètres » : Premiers pas, Manuel, protection du PC, apparence, réparation, activité, Atlas Neural Live et réglages du moteur.
 
 **Exemple** : Tu cherches le Rig GPU ? « Appareils connectés », puis « Plus d'outils ».
 
@@ -363,7 +363,7 @@ Au démarrage, Atlas regarde si une nouvelle version existe et te demande ton ac
 - S'il te demande de fermer un autre Atlas, ferme-le, puis appuie sur « Réessayer ».
 - Laisse sa fenêtre ouverte : une barre montre chaque étape (téléchargement, sauvegarde, remplacement, vérification), puis Atlas s'ouvre. Compte une à deux minutes, plus si des modules sont à télécharger.
 
-**Exemple** : « Mise à jour vers la version 0.58.0, Téléchargement : 6 Mo sur 9 Mo ». Tu peux aussi lancer METTRE\_A\_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
+**Exemple** : « Mise à jour vers la version 0.59.0, Téléchargement : 6 Mo sur 9 Mo ». Tu peux aussi lancer METTRE\_A\_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
 
 **Conseil** : Pour ne plus vérifier au démarrage, mets ATLAS\_UPDATE\_AUTO=0 dans le fichier .env.
 
@@ -409,32 +409,55 @@ En bas du menu, quatre jauges montrent en direct le travail de ton PC : processe
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/charge-pc.webp" alt="Capture : Les jauges CPU, GPU, RAM et VRAM" width="264">
 
-Voir aussi : [Le noyau : tes appareils et ce qu'ils font](#noyau) · [Voir ce que fait Atlas en direct](#activite) · [Choisir la carte graphique](#carte-graphique) · [Atlas est lent](#atlas-lent) · [Guardian : protéger le PC](#limites-guardian)
+Voir aussi : [Atlas Neural Live : voir Atlas travailler en 3D](#neural-live) · [Le noyau : tes appareils et ce qu'ils font](#noyau) · [Voir ce que fait Atlas en direct](#activite) · [Choisir la carte graphique](#carte-graphique) · [Atlas est lent](#atlas-lent) · [Guardian : protéger le PC](#limites-guardian)
 
 <a name="noyau"></a>
 ### Le noyau : tes appareils et ce qu'ils font
 
-Au-dessus des jauges, un dessin montre ton PC au centre et tes appareils autour, avec l'agent et le skill qui travaillent.
+Le noyau montre ton PC et tes appareils un par un, avec leur charge, l'agent et le skill qui travaillent.
 
 **Pourquoi ?** Tu vois d'un coup d'œil si un appareil est connecté, s'il sert de télécommande ou s'il calcule vraiment.
 
 **Comment faire**
 
-- Clique sur le dessin pour lire le détail de chaque appareil.
-- Vert, avec un arc qui tourne et des points rapides dans les deux sens : il calcule.
-- Vert, avec un point lent : il est prêt à calculer.
-- Bleu, avec un point qui va vers le PC : télécommande, ou PC qui répond comme expert.
-- Pointillés : pas connecté, ou visible dans Tailscale mais pas encore relié à Atlas.
-- L'anneau montre la charge mesurée.
-- Des ondes autour du PC : Atlas travaille.
+- Ouvre « Appareils connectés », puis « Le noyau ». Tu peux aussi cliquer sur le dessin au-dessus des jauges, puis sur « Appareils ».
+- Lis l'étiquette de chaque appareil : « Calcule », « Prêt à calculer », télécommande ou pas connecté.
+- Une étiquette en pointillés : pas connecté, ou visible dans Tailscale mais pas encore relié à Atlas.
+- Les barres montrent la charge mesurée.
+- « Voir en grand » ouvre Atlas Neural Live.
 
 **Exemple** : « 2 connectés · 1 calcule » et « Agent Rédacteur · Skill Écrire clairement ».
 
-**Conseil** : Un téléphone en bleu ne calcule pas : appuie sur « Utiliser sa puissance », puis accepte sur le téléphone. Quand il calcule, tu lis sa batterie, sa vitesse et la part de processeur utilisée par Atlas ; sa charge totale et sa mémoire libre restent inconnues d'une page web. Il passe en « Pas connecté » quand sa page est fermée ou son écran éteint.
+**Conseil** : Une télécommande ne calcule pas : appuie sur « Utiliser sa puissance », puis accepte sur le téléphone. Quand il calcule, tu lis sa batterie, sa vitesse et la part de processeur utilisée par Atlas ; sa charge totale et sa mémoire libre restent inconnues d'une page web. Il passe en « Pas connecté » quand sa page est fermée ou son écran éteint.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/noyau.webp" alt="Capture : Le noyau : tes appareils et ce qu'ils font" width="620">
 
-Voir aussi : [Les jauges CPU, GPU, RAM et VRAM](#charge-pc) · [Utiliser Atlas depuis ton téléphone](#telephone-atlas) · [Ajouter un appareil au mini-datacenter](#parc-ajouter) · [Faire calculer un iPhone ou un Android sans rien installer](#parc-telephone)
+Voir aussi : [Atlas Neural Live : voir Atlas travailler en 3D](#neural-live) · [Les jauges CPU, GPU, RAM et VRAM](#charge-pc) · [Utiliser Atlas depuis ton téléphone](#telephone-atlas) · [Ajouter un appareil au mini-datacenter](#parc-ajouter) · [Faire calculer un iPhone ou un Android sans rien installer](#parc-telephone)
+
+<a name="neural-live"></a>
+### Atlas Neural Live : voir Atlas travailler en 3D
+
+Une vue en 3D de tout ce qui existe et travaille dans Atlas. Chaque point est un élément réel, chaque trait une vraie relation, chaque impulsion un échange qui vient d'avoir lieu.
+
+**Pourquoi ?** Tu vois d'un coup d'œil ce qui travaille : le processeur, la carte graphique, l'IA chargée, la mémoire, un agent ou un téléphone.
+
+**Comment faire**
+
+- Clique sur le dessin au-dessus des jauges.
+- « Fenêtre séparée » l'ouvre à côté d'Atlas.
+- Fais tourner avec la souris, zoome avec la molette, déplace avec le clic droit.
+- Clique un point pour lire ses mesures. Double-clique pour entrer dedans, puis Échap pour remonter.
+- Plus un point est grand et lumineux, plus il travaille.
+- Un anneau vide : l'élément existe, mais son activité n'est pas mesurable.
+- En bas, chaque ligne est un échange réel. Clique dessus pour voir d'où il vient.
+
+**Exemple** : Pendant une réponse, une impulsion part du chat vers le moteur, le modèle s'allume, puis les morceaux de réponse reviennent.
+
+**Conseil** : Ollama et llama.cpp ne disent pas quels experts ils choisissent : Atlas les montre en anneaux vides. Seul le cerveau neuronal d'Atlas donne l'activité de ses couches et de ses experts. Tes textes, tes mots de passe et tes codes sont masqués par « ·· ». La vue ne mesure rien quand elle est fermée ou cachée.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/neural-live.webp" alt="Capture : Atlas Neural Live : voir Atlas travailler en 3D" width="620">
+
+Voir aussi : [Le noyau : tes appareils et ce qu'ils font](#noyau) · [Les jauges CPU, GPU, RAM et VRAM](#charge-pc) · [Voir ce que fait Atlas en direct](#activite) · [Installer le modèle Atlas](#modele-atlas)
 
 <a name="activite"></a>
 ### Voir ce que fait Atlas en direct
@@ -455,7 +478,7 @@ Chaque action d'Atlas s'affiche sur une ligne, avec l'heure : modèle chargé ou
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/activite.webp" alt="Capture : Voir ce que fait Atlas en direct" width="620">
 
-Voir aussi : [La fenêtre noire qui s'ouvre avec Atlas](#fenetre-noire) · [Les jauges CPU, GPU, RAM et VRAM](#charge-pc) · [Atlas est lent](#atlas-lent) · [Lire le journal de réparation](#journal)
+Voir aussi : [Atlas Neural Live : voir Atlas travailler en 3D](#neural-live) · [La fenêtre noire qui s'ouvre avec Atlas](#fenetre-noire) · [Les jauges CPU, GPU, RAM et VRAM](#charge-pc) · [Atlas est lent](#atlas-lent) · [Lire le journal de réparation](#journal)
 
 <a name="fenetre-noire"></a>
 ### La fenêtre noire qui s'ouvre avec Atlas
@@ -5440,7 +5463,8 @@ Voir aussi : [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi) · 
 | [Multimètre](#savoir-technique) | Appareil qui mesure les tensions, les courants et les résistances. |
 | [NAS](#bibliotheque-externe) | Boîtier avec des disques, relié au réseau de la maison, pour ranger des fichiers. |
 | [Non censuré (abliterated)](#non-censure) | Se dit d'un modèle dont on a retiré les refus. Il répond à presque tout, sans être plus fiable. |
-| [Noyau](#noyau) | Dessin de ton PC et de ses appareils, avec leur charge et l'agent qui travaille. |
+| [Neural Live](#neural-live) | Vue 3D d'Atlas où chaque point est un élément réel et mesuré. |
+| [Noyau](#noyau) | Liste de ton PC et de ses appareils, avec leur charge et l'agent qui travaille. |
 | [NPU](#mini-datacenter) | Puce spécialisée dans les réseaux de neurones, présente dans des téléphones et des PC récents. Atlas la signale sans l'utiliser encore. |
 | [Nœud](#inscrire-machine) | Machine qui participe au travail d'un groupe. |
 | [OAuth](#relier-google) | Connexion où tu acceptes sur la page du service, sans donner ton mot de passe à Atlas. |

@@ -6,11 +6,13 @@ import json
 import re
 import ssl
 import threading
+import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from .neural_live import paquets
 from .worker import secure_write
 
 ROLES=("design","review","debug")
@@ -54,8 +56,11 @@ def call(node,path,payload=None,timeout=None):
             raise RuntimeError("Certificat du nœud différent de l'empreinte enregistrée. Connexion rejetée.")
         body=json.dumps(payload,ensure_ascii=False).encode() if payload is not None else None
         headers={"X-Atlas-Id":node["id"],"Authorization":"Bearer "+node["token"],"Content-Type":"application/json"}
+        peer="dev:pc-"+str(node.get("key",""));start=time.monotonic()
+        paquets.emit("PKT","s:reseau",peer,"Demande "+path,body,len(body or b""),state="envoi")
         conn.request("POST" if body is not None else "GET",path,body=body,headers=headers)
         r=conn.getresponse();data=r.read(limit+1)
+        paquets.emit("PKT",peer,"s:reseau",f"Réponse à {path}, HTTP {r.status}",data,ms=(time.monotonic()-start)*1000)
         if len(data)>limit:raise RuntimeError("Réponse du nœud trop grande.")
         obj=json.loads(data)
         if not isinstance(obj,dict):raise RuntimeError("Réponse du nœud invalide.")

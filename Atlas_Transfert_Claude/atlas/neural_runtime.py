@@ -157,6 +157,49 @@ def loss_score(torch,model,device,examples):
             total+=loss*count;n+=count
     return total/n
 
+class Observer:
+    """v0.59.0 : ce que font vraiment les couches et les experts pendant une réponse, pour Atlas Neural Live.
+
+    Par couche : de combien elle change le dernier mot traité (norme de la différence, rapportée à l'entrée). Par expert : combien de fois
+    le routeur l'a choisi. Les calculs restent sur la carte ; un seul transfert, au plus quatre fois par seconde."""
+    def __init__(self,torch,model,send):
+        self.torch,self.send,self.hooks=torch,send,[]
+        self.change,self.chosen,self.passes,self.at={},{},0,time.perf_counter()
+        lists=[(n,m) for n,m in model.named_modules() if isinstance(m,torch.nn.ModuleList) and n.endswith("layers")]
+        layers=max((m for _,m in lists),key=len,default=[])
+        for i,layer in enumerate(layers):
+            self.hooks.append(layer.register_forward_hook(self._layer(i,len(layers))))
+            gate=getattr(getattr(layer,"mlp",None),"gate",None)
+            if isinstance(gate,torch.nn.Module):
+                count=getattr(layer.mlp,"top_k",None) or getattr(model.config,"num_experts_per_tok",1)
+                self.hooks.append(gate.register_forward_hook(self._gate(i,int(count))))
+    def _layer(self,i,last):
+        def hook(module,inputs,output):
+            before=inputs[0];after=output[0] if isinstance(output,tuple) else output
+            a,b=before[0,-1].float(),after[0,-1].float()
+            self.change[i]=(b-a).norm()/a.norm().clamp_min(1e-6)
+            if i==last-1:
+                self.passes+=1
+                if time.perf_counter()-self.at>=.25:self.flush()
+        return hook
+    def _gate(self,i,count):
+        def hook(module,inputs,output):
+            scores=output[0] if isinstance(output,tuple) else output
+            scores=scores.reshape(-1,scores.shape[-1])
+            picked=self.torch.bincount(scores.topk(count,dim=-1).indices.reshape(-1),minlength=scores.shape[-1])
+            self.chosen[i]=picked if i not in self.chosen else self.chosen[i]+picked
+        return hook
+    def flush(self):
+        if not self.change:return
+        layers=self.torch.stack([self.change[i] for i in sorted(self.change)]).cpu().tolist()
+        experts={i:c.cpu().tolist() for i,c in self.chosen.items()}
+        self.send({"trace":{"layers":[round(x,4) if math.isfinite(x) else None for x in layers],"experts":experts,"tokens":self.passes}})
+        self.change,self.chosen,self.passes,self.at={},{},0,time.perf_counter()
+    def __enter__(self):return self
+    def __exit__(self,*exc):
+        for h in self.hooks:h.remove()
+        if exc[0] is None:self.flush()
+
 def generate_text(torch,tok,model,device,messages,ctx,predict,json_mode=False):
     msgs=[{"role":str(m["role"]),"content":str(m["content"])} for m in messages]
     if not msgs or msgs[0]["role"]!="system":msgs.insert(0,{"role":"system","content":IDENTITY})
@@ -246,7 +289,7 @@ def serve(spec):
             messages=data["messages"]
             if not isinstance(messages,list) or len(messages)>30 or any(m.get("role") not in ("system","user","assistant") or not isinstance(m.get("content"),str) for m in messages):
                 raise ValueError("Messages invalides.")
-            with contextlib.redirect_stdout(sys.stderr):
+            with contextlib.redirect_stdout(sys.stderr),(Observer(torch,model,send) if data.get("trace") is True else contextlib.nullcontext()):
                 answer,metrics=generate_text(torch,tok,model,device,messages,data["ctx"],data["predict"],data.get("json_mode",False))
             metrics["load_sec"]=round(load_sec,3) if first else 0;first=False
             send({"answer":answer,"metrics":metrics})

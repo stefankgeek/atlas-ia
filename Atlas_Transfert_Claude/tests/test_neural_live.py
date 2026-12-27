@@ -1,0 +1,281 @@
+"""Atlas Neural Live (v0.59.0) : rien que du réel, et rien de privé."""
+import io
+import json
+import os
+import re
+import tempfile
+import time
+import unittest
+import urllib.request
+from pathlib import Path
+from unittest.mock import patch
+
+from atlas import ollama
+from atlas.neural_live import carte, fenetre, paquets, systeme
+from atlas.neural_live.paquets import BUS, masked
+from tests import test_plus
+
+STATIC = Path(carte.__file__).parents[1] / "static"
+
+
+def shown(data):
+    """Les octets réellement lisibles d'un paquet masqué."""
+    return "".join(chr(int(x, 16)) if x not in ("··", "…") else "·" for x in masked(data).split())
+
+
+class PacketTests(unittest.TestCase):
+    def setUp(self):
+        BUS.clear()
+
+    def test_aucun_texte_prive_dans_les_octets(self):
+        for data in ({"message": "mon mot de passe est zorglub"}, {"code": "48213377"}, {"code": 48213377}, {"content": "zorglub", "role": "user"}, {"zorglub": 1}, {"role": "zorglub"}, {"context": [48213377, 48213377]},
+                     {"stop": ["zorglub"]}, {"status": {"pin": 48213377}}, {"a": 'zor"glub'}, {"model": "zorglub"}, ["zorglub", 48213377], {"content": 'x","role":"user', "k": "zorglub"}, {"size": {"x": [48213377]}}):
+            for raw in (json.dumps(data).encode(), b"data: " + json.dumps(data).encode(), b"\n " + json.dumps(data, ensure_ascii=False).encode()):
+                for cut in range(1, len(raw) + 1):
+                    seen = shown(raw[:cut])
+                    self.assertNotRegex(seen, r"zor|glub|482|377", (raw[:cut], seen))
+
+    def test_la_forme_reste_lisible(self):
+        self.assertTrue(shown(b'{"stream":true,"messages":[{"role":"user","content":"bonjour"}]}').startswith('{"stream":true,"messages":[{"role":"user","co'))
+        self.assertEqual(shown(b"%PDF-1.7 secret"), "%PDF-" + "·" * 10)
+        self.assertEqual(shown("Bonjour, éà".encode()), "·" * len("Bonjour, éà".encode()))
+        self.assertEqual(masked(b""), "")
+        self.assertTrue(masked(b"{" * 60).endswith("…"))
+
+    def test_adresse_reduite_au_site(self):
+        self.assertEqual(paquets.host("https://exemple.fr/recherche?q=secret"), "exemple.fr")
+        self.assertEqual(paquets.host("https://93.184.216.34/x"), "93.184.×.×")
+        self.assertEqual(paquets.host("http://[x"), "?")
+
+    def test_un_echange_et_ses_morceaux(self):
+        body = b'{"done":false}\n{"done":true}\n'
+        with patch.object(ollama.LOCAL, "open", lambda req, timeout: io.BytesIO(body)):
+            with ollama.request("/api/chat", {"model": "essai", "messages": [{"role": "user", "content": "zorglub"}]}) as r:
+                self.assertEqual([json.loads(x)["done"] for x in r], [False, True])
+        sent, got = BUS.since(0)
+        self.assertEqual((sent["type"], sent["source"], sent["target"], sent["state"]), ("INF", "s:moteur", "ollama", "envoi"))
+        self.assertEqual((got["source"], got["size"], got["state"]), ("m:essai", len(body), "ok"))
+        self.assertGreater(sent["size"], 40)
+        self.assertNotIn("zorglub", json.dumps(BUS.since(0)))
+
+    def test_lecture_entiere_et_panne(self):
+        with patch.object(ollama.LOCAL, "open", lambda req, timeout: io.BytesIO(b'{"models":[]}')):
+            with ollama.request("/api/tags") as r:
+                self.assertEqual(json.load(r), {"models": []})
+        self.assertEqual([(e["type"], e["size"]) for e in BUS.since(0)], [("SYNC", 0), ("SYNC", 13)])
+
+        def broken(req, timeout):
+            raise OSError("fermé")
+        with patch.object(ollama.LOCAL, "open", broken), self.assertRaises(ollama.OllamaError):
+            ollama.request("/api/tags")
+        self.assertEqual(BUS.since(0)[-1]["state"], "erreur")
+
+    def test_ses_propres_lectures_ne_comptent_pas(self):
+        with BUS.silent():
+            self.assertEqual(paquets.emit("PKT", "a", "b", "x"), 0)
+        self.assertEqual((BUS.count, BUS.recent("a")), (0, (0, 0)))
+        paquets.emit("PKT", "a", "b", "x", size=5)
+        self.assertEqual(BUS.recent("a"), (1, 5))
+
+    def test_ne_gene_jamais_atlas(self):
+        self.assertEqual(paquets.emit("PKT", None, 3, object(), size="grand"), 0)
+        for i in range(paquets.KEEP + 50):
+            paquets.emit("PKT", "a", "b", i)
+        self.assertEqual(len(BUS.since(0)), paquets.KEEP)
+
+
+class SystemTests(unittest.TestCase):
+    def test_processus_et_fils_reels(self):
+        p = systeme.Processes()
+        p.read(os.getpid())
+        end = time.perf_counter() + .3
+        while time.perf_counter() < end:
+            pass
+        rows = {r["pid"]: r for r in p.read(os.getpid())}
+        me = rows[os.getpid()]
+        self.assertGreater(me["cpu"], .3)                       # ce test vient d'occuper un cœur
+        self.assertGreater(max(t["cpu"] or 0 for t in me["threads"]), .3)
+        self.assertGreater(me["ram"], 5_000_000)
+        self.assertTrue(all(r["parent"] is None or r["parent"] in rows for r in rows.values()))
+
+    def test_moteurs_de_la_carte(self):
+        rows = [("pid_12_luid_0x00000000_0x0000ABCD_phys_0_eng_2_engtype_Compute 0", 80.0), ("pid_7_luid_0x00000000_0x0000ABCD_phys_0_eng_2_engtype_Compute 0", 5.0), ("autre", 1.0)]
+        self.assertEqual(systeme.engines(rows), {((0, 0xABCD), 2): {"type": "Compute 0", "load": 85.0, "pids": {12: 80.0, 7: 5.0}}})
+        self.assertEqual(systeme.engines(None), {})
+        self.assertEqual(systeme.held([("pid_12_luid_0x00000000_0x0000ABCD_phys_0", 4096.0)]), {((0, 0xABCD), 12): 4096.0})
+
+
+class LiveTests(test_plus.Base):
+    def setUp(self):
+        super().setUp()
+        BUS.clear()
+        self.live = self.state.neural_live
+        debug = patch.dict(os.environ, {"ATLAS_NEURAL_DEBUG": "1"})
+        debug.start()
+        self.addCleanup(debug.stop)
+
+    def full(self, **kw):
+        """Une carte complète : les lectures lentes se font en arrière-plan."""
+        for _ in range(100):
+            self.live.at = None
+            self.live.view(**kw)
+            if not self.live.busy and "base" in self.live.slow:
+                break
+            time.sleep(.05)
+        self.live.at = None
+        return self.live.view(**kw)
+
+    def names(self, d):
+        return {n[0]: dict(zip(("id", "region", "kind", "name", "parent", "level"), n)) for n in d["nodes"]}
+
+    def test_carte_coherente(self):
+        d = self.full()
+        nodes = d["nodes"]
+        self.assertEqual(len({n[0] for n in nodes}), len(nodes))
+        self.assertEqual(len(nodes), len(d["a"]))
+        self.assertEqual(len(nodes), len(d["s"]))
+        self.assertTrue(all(-1 <= a <= 100 for a in d["a"]))
+        self.assertTrue(all(n[1] in carte.REGIONS and n[4] < len(nodes) for n in nodes))
+        self.assertTrue(all(i != j and max(i, j) < len(nodes) and k < len(carte.LINKS) for i, j, k in d["links"]))
+        self.assertEqual(d["totals"]["nodes"], sum(d["totals"][k] for k in "avh"))
+        by = self.names(d)
+        for ident in ("serveur", "cpu", "ram", "db:atlas", "table:notes", "s:moteur", "s:agent", "reflexe:sujet", "evo:dnge"):
+            self.assertIn(ident, by)
+        self.assertEqual(sum(n[2] == "Cœur CPU" for n in nodes), os.cpu_count())
+        self.assertEqual({n[1] for n in nodes} - {"ia"}, set(carte.REGIONS) - {"ia"})       # aucune IA installée ici : la région reste vide, rien n'est inventé
+        self.assertNotIn("ia", {n[1] for n in nodes})
+
+    def test_ni_titre_ni_texte(self):
+        self.state.memory.add_note("Zorglub confidentiel", "le code du coffre est zorglub", "note")
+        self.state.memory.relevant("quel est le code du coffre")
+        d = self.full(selected="note:1")
+        self.assertIn("note:1", self.names(d))
+        self.assertNotIn("orglub", json.dumps(d))
+        self.assertTrue(any(e["source"] == "note:1" for e in d["events"]), d["events"])
+        self.assertTrue(any(e["type"] == "MEM" and e["target"] == "db:atlas" for e in d["events"]))
+
+    def test_topologie_envoyee_une_seule_fois(self):
+        d = self.full()
+        again = self.live.view(after=d["count"], version=d["version"])
+        self.assertNotIn("nodes", again)
+        self.assertEqual(again["events"], [])
+
+    def test_pas_de_mesure_pas_de_valeur(self):
+        d = self.full(selected="table:notes")
+        self.assertIsNone(d["detail"]["activity"])
+        self.assertIn("non mesurable", json.dumps(d["detail"], ensure_ascii=False))
+        self.assertEqual(d["a"][list(self.names(d)).index("table:notes")], -1)
+
+    def models(self, experts):
+        return {"installed": [{"name": "essai:moe", "size": 5 << 30, "digest": "x"}], "loaded": {"essai:moe": {"engine": "ollama", "size": 100, "vram": 60, "ctx": 8192}},
+                "info": {"essai:moe": {"layers": 4, "experts": experts, "used": 2, "width": 64, "heads": 4, "file": ""}}}
+
+    def test_experts_d_ollama_presents_mais_sans_activite(self):
+        with patch.object(self.live, "_models", lambda: self.models(8)):
+            d = self.full(selected="expert:essai:moe:1:3")
+        by, order = self.names(d), list(self.names(d))
+        self.assertEqual((sum(k.startswith("couche:") for k in by), sum(k.startswith("expert:") for k in by)), (4, 32))
+        self.assertTrue(all(d["a"][order.index(k)] == -1 for k in by if k.startswith(("couche:", "expert:"))))
+        self.assertIn("ne dit pas quels experts", json.dumps(d["detail"], ensure_ascii=False))
+
+    def test_grand_moe_experts_a_la_demande(self):
+        big = self.models(128)
+        big["info"]["essai:moe"]["layers"] = 48
+        with patch.object(self.live, "_models", lambda: big):
+            self.assertFalse(any(k.startswith("expert:") for k in self.names(self.full())))
+            self.assertEqual(sum(k.startswith("expert:") for k in self.names(self.full(opened="couche:essai:moe:3"))), 128)
+
+    def test_experts_mesures_dans_le_cerveau_neuronal(self):
+        neural = self.state.engine.neural
+        neural.name = "cerveau"
+        neural._traced({"layers": [.2, .8], "experts": {"0": [0, 5, 1], "1": [3, 0, 0]}, "tokens": 6})
+        routes = [e for e in BUS.since(0) if e["type"] == "ROUTE"]
+        self.assertEqual([(e["source"], e["target"]) for e in routes], [("couche:cerveau:0", "expert:cerveau:0:1"), ("couche:cerveau:1", "expert:cerveau:1:0")])
+        m = carte.Sketch()
+        m.node("neuronal", "orch", "Processus", "Cerveau")
+        self.live.family, self.live.ident = [], {}
+        self.live.drives, self.live.notes = [], []
+        self.live._ia(m, {})
+        got = {n["id"]: n["a"] for n in m.nodes}
+        self.assertEqual((got["couche:cerveau:1"], got["couche:cerveau:0"], got["expert:cerveau:0:1"], got["expert:cerveau:0:0"]), (1.0, .25, 1.0, 0.0))
+        neural.name = None
+
+    def test_neurones_des_reflexes(self):
+        from atlas.reflexes import Net
+        r = self.state.plus.reflexes
+        net = Net(["code", "maison"], 4, 1)
+        with patch.object(r, "net", lambda task, version: net if task == "sujet" else None):
+            d = self.full()
+            row = lambda d, k: d["a"][list(self.names(d)).index(k)]
+            self.assertEqual(row(d, "reflexe:sujet:n0"), -1)                    # aucun calcul encore : rien à montrer
+            r.predict("sujet", r.features("écris un script"))
+            hidden = net.forward(r.features("écris un script"))[1]
+            d = self.full()
+        self.assertAlmostEqual(row(d, "reflexe:sujet:n0") / 100, abs(hidden[0]), delta=.08)
+        self.assertTrue(any(e["type"] == "CALC" and e["source"] == "reflexe:sujet" for e in d["events"]))
+
+    def test_page_et_protections(self):
+        base = f"http://127.0.0.1:{self.app.server_port}"
+        with urllib.request.urlopen(base + "/neural") as r:
+            page, csp = r.read().decode(), r.headers["Content-Security-Policy"]
+        self.assertIn(self.state.token, page)
+        self.assertIn("default-src 'self'", csp)
+        with self.assertRaises(urllib.error.HTTPError) as no:
+            urllib.request.urlopen(base + "/api/neural")
+        self.assertEqual(no.exception.code, 403)
+        no.exception.close()
+        d = self.get("/api/neural?after=0&version=-1")
+        self.assertGreater(d["totals"]["nodes"], 30)
+        before = BUS.count
+        self.get("/api/neural")
+        self.assertFalse(any("/api/neural" in e["label"] for e in BUS.since(before)))       # elle ne se montre pas elle-même
+        self.assertEqual(self.post("/api/neural/window"), {"window": False}) if os.name != "nt" else None
+
+    def test_rien_ne_tourne_sans_spectateur(self):
+        self.full()
+        at = self.live.at
+        time.sleep(.3)
+        self.assertEqual(self.live.at, at)
+        self.assertLess(self.state.load.gpu.wanted if hasattr(self.state.load.gpu, "wanted") else 0, time.monotonic() + 11)
+
+
+class WindowTests(unittest.TestCase):
+    def test_ancien_programme_jamais_lance(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            exe = Path(tmp) / "Atlas-IA.exe"
+            w = fenetre.Window(exe)
+            with patch("atlas.neural_live.fenetre.subprocess.Popen") as run, patch("atlas.neural_live.fenetre.os.name", "nt"):
+                self.assertEqual(w.open(8000), {"window": False})              # absent
+                exe.write_bytes(b"ancien Atlas")
+                self.assertEqual(w.open(8000), {"window": False})              # il ouvrirait un second Atlas
+                run.assert_not_called()
+                exe.write_bytes(b"x --neural-live x")
+                os.utime(exe, (1, 1))
+                self.assertEqual(w.open(8000), {"window": True})
+                self.assertEqual(run.call_args[0][0][1:], ["--neural-live", "8000"])
+
+    def test_le_programme_connait_l_option(self):
+        source = (Path(carte.__file__).parents[3] / "bureau/src-tauri/src/main.rs")
+        if not source.is_file():
+            self.skipTest("Sources de la fenêtre absentes de cette installation.")
+        self.assertIn('Some("--neural-live")', source.read_text(encoding="utf-8"))
+
+
+class ScreenTests(unittest.TestCase):
+    def test_pas_de_dessin_decoratif(self):
+        js = (STATIC / "neural.js").read_text(encoding="utf-8")
+        self.assertNotIn("Math.random()", js.replace("Math.random().toString(36)", ""))     # aucune place, aucun mouvement au hasard
+        self.assertEqual(set(re.findall(r'(\w+):\{name:"', js)), set(carte.REGIONS))
+        for name in carte.REGIONS.values():
+            self.assertIn(f'name:"{name}"', js)
+        self.assertEqual(set(re.findall(r"[A-Z]{3,5}(?=:\")", js.split("TYPES={")[1].split("}")[0])), set(paquets.TYPES))
+
+    def test_un_seul_ecran_pour_les_deux_fenetres(self):
+        page = (STATIC / "neural.html").read_text(encoding="utf-8")
+        self.assertNotRegex(page, r"<script>|style=|https?:")
+        self.assertIn('src="/neural.js"', page)
+        self.assertIn('src="/neural.js"', (STATIC / "index.html").read_text(encoding="utf-8"))
+
+
+if __name__ == "__main__":
+    unittest.main()

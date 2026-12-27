@@ -12,6 +12,7 @@ import urllib.request
 from pathlib import Path
 
 from .installation import PENDING, Installer
+from .neural_live import paquets
 from .resources import CATALOG as MODELS, hardware, select_installed, model_profile, generation_metrics
 from .uncensored import MODELS as UNCENSORED, is_uncensored
 
@@ -60,7 +61,7 @@ def request(path, data=None, timeout=10, method=None):
     req = urllib.request.Request(BASE + path, data=body, method=method,
                                  headers={"Content-Type": "application/json"})
     try:
-        return LOCAL.open(req, timeout=timeout)
+        return paquets.engine_call(lambda: LOCAL.open(req, timeout=timeout), path, body, data, "ollama")
     except urllib.error.HTTPError as exc:
         detail = exc.read(2000).decode("utf-8", "replace")
         raise OllamaError(f"Ollama : erreur HTTP {exc.code}. {detail}") from exc

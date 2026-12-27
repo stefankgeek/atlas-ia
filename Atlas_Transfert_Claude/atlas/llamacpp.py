@@ -28,6 +28,7 @@ from pathlib import Path
 
 from . import gguf_file, gpu
 from .installation import Cancelled, read, write
+from .neural_live import paquets
 from .speech import LLAMA, LLAMA_URL, WINDOWS, free_port, stop_process, unpack
 
 PREFIX = "llama.cpp/"
@@ -340,8 +341,9 @@ class LlamaCpp:
             raise OllamaError("Cette IA met trop de temps à se charger.")
 
     def _open(self, path, body=None, timeout=900):
-        return LOCAL.open(urllib.request.Request(f"http://127.0.0.1:{self.port}{path}", None if body is None else json.dumps(body).encode(),
-                                                 {"Content-Type": "application/json", "Authorization": "Bearer " + self.key}), timeout=timeout)
+        data = None if body is None else json.dumps(body).encode()
+        ask = urllib.request.Request(f"http://127.0.0.1:{self.port}{path}", data, {"Content-Type": "application/json", "Authorization": "Bearer " + self.key})
+        return paquets.engine_call(lambda: LOCAL.open(ask, timeout=timeout), path, data, {"model": self.name}, "llama")
 
     # ------------------------------------------------------------------ réponses
     def stream(self, payload, timeout=900):

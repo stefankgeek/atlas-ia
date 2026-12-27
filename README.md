@@ -632,7 +632,8 @@ Un second système, **expérimental**, à côté du modèle de langage. Ses rés
 | [Windows fluide](docs/MANUEL.md#windows-fluide) | Les tâches de fond attendent quand tu te sers du PC et reprennent en ton absence. |
 | [Protection du PC](docs/MANUEL.md#protection-pc) | Arrête Atlas si la carte graphique chauffe trop ou si la mémoire vive manque. |
 | [Tout arrêter](docs/MANUEL.md#tout-arreter) | Coupe ce qu'Atlas est en train de faire et libère la mémoire. |
-| [Le noyau](docs/MANUEL.md#noyau) | Ton PC et tes appareils en un dessin : connecté ou non, télécommande ou calcul, charge, agent et skill en cours. |
+| [Atlas Neural Live](docs/MANUEL.md#neural-live) | Atlas en 3D et en direct : processus, cœurs, carte graphique, IA, experts, mémoire, appareils et paquets. Uniquement du mesuré. Dans Atlas ou dans sa propre fenêtre. |
+| [Le noyau](docs/MANUEL.md#noyau) | Ton PC et tes appareils un par un : connecté ou non, télécommande ou calcul, charge, agent et skill en cours. |
 | [Jauges](docs/MANUEL.md#charge-pc) | CPU, GPU, RAM et VRAM en direct, en bas du menu. |
 | [Activité en direct](docs/MANUEL.md#activite) | Fait défiler ce qu'Atlas fait : modèles chargés en mémoire, questions, souvenirs, apprentissage, erreurs. |
 | [Fenêtre noire](docs/MANUEL.md#fenetre-noire) | La même liste dans une fenêtre à part, ouverte avec Atlas. Un réglage la désactive. |

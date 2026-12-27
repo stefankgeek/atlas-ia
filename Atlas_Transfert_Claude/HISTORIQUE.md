@@ -6,6 +6,17 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.59.0 : Atlas Neural Live
+
+- **Atlas en 3D et en direct** : programmes et fils d'exécution, cœurs du processeur, carte graphique, mémoires, IA, couches et experts, agents, tâches, apprentissage, notes, appareils, réseau et disques. Chaque point existe vraiment, sa lumière et sa taille suivent sa mesure.
+- **Rien d'inventé** : ce qui n'est pas mesurable reste un anneau vide, avec la raison. Ollama et llama.cpp ne disent pas quels experts ils choisissent. Le cerveau neuronal d'Atlas, lui, donne l'activité de ses couches et le choix de ses experts.
+- **Événements et paquets** : chaque impulsion correspond à une ligne du tableau, avec sa taille, sa durée et ses premiers octets. Textes, mots de passe et codes sont masqués.
+- **Trois endroits** : une fenêtre à part, une vue plein écran dans Atlas, et le noyau dans le même style au-dessus des jauges.
+- **Peu gourmand** : rien n'est mesuré quand aucune vue n'est affichée, et le dessin ralentit quand rien ne bouge.
+- **Le noyau** garde la liste des appareils, dans « Appareils connectés ».
+
+Code : `atlas/neural_live/`, `atlas/static/neural.js`, `bureau/src-tauri/src/main.rs`. Tests : `tests/test_neural_live.py`, `outils/test_neural_live.py`. Mode d'emploi : fiche « Atlas Neural Live ».
+
 ## Nouveau v0.58.0 : des réponses sans hors-sujet
 
 - **La cause** : « vois-tu les téléphones connectés sur Atlas » recevait une fiche de panne, parce que « connecté » était pris pour « connecteur », et des pages web sur l'ESP32 qui ne partageaient que des mots courants avec la question. L'IA les récitait.

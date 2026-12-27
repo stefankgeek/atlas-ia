@@ -47,11 +47,13 @@ from .routeur import Router, detect
 from .uncensored import LEVELS, ask_first, choose, is_uncensored
 from . import vision
 from .lessons import Lessons
+from .neural_live import paquets
 
 STATIC = Path(__file__).parent / "static"
 DATA = Path(os.getenv("LOCALAPPDATA", Path.home() / ".local/share")) / "Atlas IA Local"
-SCREEN = ("/app.js","/code.js","/agent.js","/telecharger.js","/atelier.js","/savoir.js","/puce.js","/parc.js","/noyau.js","/style.css","/atelier.css","/parc.css","/noyau.css")   # fichiers de l'interface
+SCREEN = ("/app.js","/code.js","/agent.js","/telecharger.js","/atelier.js","/savoir.js","/puce.js","/parc.js","/noyau.js","/neural.js","/neural-page.js","/style.css","/atelier.css","/parc.css","/noyau.css","/neural.css")   # fichiers de l'interface
 PUCE = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'"   # puces imitées : du calcul, sans aucun accès au réseau ni aux données
+QUIET = {"/api/neural","/api/neural/window"}   # Atlas Neural Live ne se montre pas lui-même
 MAX_BODY = 36 * 1024 * 1024   # fichiers joints de 25 Mo encodés en base64
 
 
@@ -181,6 +183,9 @@ class State:
         self.plus.phone.brain=self.parc.page_model
         from .noyau import Core
         self.core=Core(self)   # v0.49.0 : ce PC, ses appareils et ce qu'ils font
+        from .neural_live.carte import Live
+        from .neural_live.fenetre import Window
+        self.neural_live=Live(self);self.neural_window=Window()   # v0.59.0 : Atlas Neural Live
 
     def uncensored_view(self,names=None):
         """Modèle sans refus du chat (v0.22.0) : taille adaptée à ce PC, recalculée à chaque lecture car le matériel peut changer."""
@@ -265,6 +270,7 @@ class State:
     def close(self):
         for cid in list(self.memory.brief):self.memory.delete_chat(cid)
         if self.watcher:self.watcher.stop.set()
+        self.neural_window.close();self.neural_live.close()
         self.parc.close()
         self.plus.close()
         self.activity.close()
@@ -295,6 +301,7 @@ class State:
 
 
 class AppServer(ThreadingHTTPServer):
+    request_queue_size=64          # une page demande une vingtaine de fichiers à la fois : avec 5, Windows en refuse parfois un et l'écran reste mort
     daemon_threads = True
     allow_reuse_address = True
 
@@ -311,6 +318,9 @@ class Handler(BaseHTTPRequestHandler):
         return self.server.state
 
     def send_data(self, code, body, content_type, policy=None):
+        path=urlsplit(self.path).path
+        if path.startswith("/api/") and path not in QUIET:
+            paquets.emit("PKT","serveur","s:interface",("Réponse à " if code<400 else f"Refus {code} à ")+path,body)
         self.send_response(code)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
@@ -380,10 +390,10 @@ class Handler(BaseHTTPRequestHandler):
         if not self.authorized():
             return
         path = urlsplit(self.path).path
-        if path=="/" or path in SCREEN:
-            name = "index.html" if path=="/" else path[1:]
+        if path in ("/","/neural") or path in SCREEN:
+            name = {"/":"index.html","/neural":"neural.html"}.get(path) or path[1:]
             data = (STATIC/name).read_bytes()
-            if path == "/":
+            if path in ("/","/neural"):
                 from . import interface
                 data = interface.paint(data.replace(b"__ATLAS_TOKEN__",self.state.token.encode("ascii")),interface.load(self.state.path))
                 if os.getenv("ATLAS_MOBILE")=="1":
@@ -435,6 +445,9 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(status)
             elif path == "/api/noyau":
                 self.json(self.state.core.view())   # appareils connectés, charge, agent et skill en cours
+            elif path == "/api/neural":
+                q=lambda k,d="":query.get(k,[d])[0]
+                self.json(self.state.neural_live.view(int(q("after","0")),int(q("version","-1")),q("selected"),q("opened")))
             elif path == "/api/load":
                 self.json(self.state.load.read())   # charge CPU, GPU, RAM et VRAM en direct
             elif path == "/api/activity":
@@ -672,6 +685,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(self.state.parc.post(path[len("/api/parc/"):],data))
             elif path == "/api/activity/config":
                 self.state.activity.configure(data); self.json(self.state.activity.view())
+            elif path == "/api/neural/window":
+                self.json(self.state.neural_window.open(self.server.server_port))
             elif path == "/api/activity/window":
                 self.state.activity.open_window(); self.json(self.state.activity.view())
             elif path == "/api/update/seen":

@@ -4,11 +4,13 @@ import io
 import ipaddress
 import re
 import socket
+import time
 import urllib.parse
 from html.parser import HTMLParser
 from concurrent.futures import ThreadPoolExecutor
 
 from . import tls
+from .neural_live import paquets
 
 MAX_BYTES = 8 * 1024 * 1024
 MAX_TEXT = 6000
@@ -87,6 +89,8 @@ def fetch(url, max_bytes=MAX_BYTES, allowed_hosts=None, check=None):
             conn.request("GET", path, headers={"User-Agent": USER_AGENT,
                 "Accept": "text/html, text/plain, application/pdf, application/json, application/xml, */*;q=0.1",
                 "Accept-Encoding": "identity", "Connection": "close"})
+            start, site = time.monotonic(), "site:" + paquets.host(url)
+            paquets.emit("PKT", "s:web", site, "Page demandée", state="envoi")
             response = conn.getresponse()
             if response.status in (301, 302, 303, 307, 308):
                 redirect = response.getheader("Location")
@@ -100,6 +104,7 @@ def fetch(url, max_bytes=MAX_BYTES, allowed_hosts=None, check=None):
                 raise error
             kind = response.getheader("Content-Type", "").lower()
             body = response.read(max_bytes + 1)
+            paquets.emit("PKT", site, "s:web", f"Page reçue, HTTP {response.status}", body, ms=(time.monotonic() - start) * 1000)
             if len(body) > max_bytes:
                 raise WebError("Document trop volumineux (limite 8 Mio).")
             return url, kind, body

@@ -20,6 +20,7 @@ import urllib.parse
 from pathlib import Path
 
 from . import __version__, connexion
+from .neural_live import paquets
 
 PROTOCOL = "2025-06-18"
 STATELESS = "2026-07-28"      # à partir de cette version, un serveur distant n'a plus de session
@@ -143,6 +144,7 @@ class Server:
         with self.lock:
             self.proc.stdin.write(data)
             self.proc.stdin.flush()
+        paquets.emit("PKT", "s:connecteurs", "mcp:" + str(self.cfg.get("id", "")), "Message " + str(obj.get("method") or "de réponse"), data, state="envoi")
 
     def _read(self):
         out = self.proc.stdout
@@ -151,6 +153,7 @@ class Server:
                 msg = json.loads(line)
             except ValueError:
                 continue
+            paquets.emit("PKT", "mcp:" + str(self.cfg.get("id", "")), "s:connecteurs", "Message du connecteur", line)
             if isinstance(msg, dict) and "id" in msg and ("result" in msg or "error" in msg):
                 q = self.pending.pop(msg["id"], None)
                 if q:

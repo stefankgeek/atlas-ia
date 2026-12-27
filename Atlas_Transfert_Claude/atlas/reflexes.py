@@ -20,6 +20,7 @@ from collections import Counter
 from pathlib import Path
 
 from .memory import words
+from .neural_live import paquets
 from .worker import secure_write
 
 BUCKETS = 1024
@@ -135,6 +136,7 @@ def surely_better(wins, losses):
 
 class Reflexes:
     def __init__(self, path, notify=lambda *a, **k: None, journal=lambda *a: None):
+        self.seen = {}
         self.dir = Path(path) / "reflexes"
         self.dir.mkdir(parents=True, exist_ok=True)
         self.notify, self.journal = notify, journal
@@ -359,8 +361,11 @@ class Reflexes:
             net = self.net(task, self.state["tasks"][task]["active"])
         if not net or not x:
             return None
-        label, p = net.predict(x)
-        return label if p >= sure else None
+        out, hidden, _ = net.forward(x)
+        i = max(range(len(out)), key=out.__getitem__)
+        self.seen[task] = (time.time(), [round(abs(v), 3) for v in hidden] if net.h else [], [round(v, 3) for v in out])    # v0.59.0 : activations de ce calcul, pour Atlas Neural Live
+        paquets.emit("CALC", "reflexe:" + task, "s:reflexes", f"Réseau « {TASKS[task][0]} » : {net.labels[i]} ({out[i]:.0%})")
+        return net.labels[i] if out[i] >= sure else None
 
     def learn_run(self, data):
         """Un travail approuvé montre quelle action suit quelle autre."""
