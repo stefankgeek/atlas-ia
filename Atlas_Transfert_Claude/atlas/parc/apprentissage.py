@@ -83,8 +83,8 @@ class Learning:
 
     def _names(self):
         """Tous les exercices, y compris ceux qu'Atlas s'est inventés."""
-        evolutive = getattr(self.parc.state, "evolutive", None)
-        return tasks_data.names(evolutive.store) if evolutive else list(tasks_data.TASKS)
+        store = getattr(getattr(self.parc.state, "evolutive", None), "store", None)
+        return tasks_data.names(store) if store else list(tasks_data.TASKS)
 
     def due(self):
         """Une expérience lancée toute seule, au plus une par heure. Les appareils la font ; ce PC ne la reprend que s'il n'en reste aucun."""
