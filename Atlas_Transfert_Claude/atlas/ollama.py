@@ -148,7 +148,7 @@ def reclaim_orphan(path, wait=15):
         try:
             candidates.append(int((Path(path) / PIDFILE).read_text().strip()))
         except (OSError, ValueError):
-            pass
+            from . import gpu
     killed = False
     for pid in dict.fromkeys(candidates):
         if pid != os.getpid() and _image_name(pid).startswith("ollama"):
@@ -327,6 +327,7 @@ class Engine(Installer):
 
     def refresh_hardware(self, force=False):
         if force or time.monotonic()-self.hw_at>30:
+            from . import gpu
             self.hw=hardware();self.hw_at=time.monotonic()
             self.hw["kv8"]=bool(gpu.load(self.path).get("memory_saver"))      # v0.63.0 : contexte en 8 bits, donc deux fois plus long à place égale
         return self.hw
@@ -564,7 +565,7 @@ class Engine(Installer):
             with request("/api/ps", timeout=3) as r:
                 names = [m.get("name", "") for m in json.load(r).get("models", [])]
         except (OllamaError, OSError, ValueError):
-            pass
+            from . import gpu
         return names + ([self.llama.name] if self.llama and self.llama.alive() and self.llama.name else [])
 
     def warm(self, name):
@@ -603,4 +604,4 @@ class Engine(Installer):
         try:
             (self.path / PIDFILE).unlink()
         except OSError:
-            pass
+            from . import gpu
