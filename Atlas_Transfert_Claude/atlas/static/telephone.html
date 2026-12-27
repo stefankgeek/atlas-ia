@@ -42,9 +42,17 @@
       </section>
       <section id="tab-work" hidden><div id="work"></div></section>
       <section id="tab-tasks" hidden><div id="tasks"></div></section>
-      <section id="tab-power" hidden><div id="power"><div class="card">
-        <h2>Prêter la puissance de ce téléphone</h2>
-        <p>Ce téléphone entraîne de petits réseaux de neurones pour ton Atlas. Il ne reçoit que des exemples d'exercices, jamais tes conversations.</p>
+      <section id="tab-power" hidden><div id="power">
+        <div id="engine" class="engine" hidden>
+          <div class="engine-art" aria-hidden="true"><i class="glow"></i><i class="ring"></i>
+            <svg viewBox="0 0 240 240"><g class="orbit one"><circle class="path" cx="120" cy="120" r="82"/><circle class="dot" cx="202" cy="120" r="5"/><circle class="dot" cx="38" cy="120" r="3.5"/></g>
+              <g class="orbit two"><circle class="path" cx="120" cy="120" r="64"/><circle class="dot" cx="120" cy="56" r="4"/><circle class="dot" cx="175.4" cy="152" r="3"/><circle class="dot" cx="64.6" cy="152" r="3"/></g></svg>
+            <img src="/favicon.svg" alt="" width="76" height="76"></div>
+          <strong id="engine-title"></strong><span id="engine-text"></span>
+        </div>
+        <div class="card">
+        <h2 class="idle">Prêter la puissance de ce téléphone</h2>
+        <p class="idle">Ce téléphone entraîne de petits réseaux de neurones pour ton Atlas. Il ne reçoit que des exemples d'exercices, jamais tes conversations.</p>
         <label class="check"><input id="power-charge" type="checkbox"> Seulement pendant la charge</label>
         <p id="power-state" role="status">Arrêté.</p><progress id="power-progress" max="1" value="0" hidden></progress>
         <div class="bar"><button id="power-on" type="button">Commencer</button></div>

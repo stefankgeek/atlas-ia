@@ -774,3 +774,7 @@ v0.53.0-exp (le téléphone prête sa puissance), 27/12/2026 :
 - Page du téléphone dans Chromium (Pixel 7 imité) : Atlas muet, script jamais reçu, erreur 502, téléphone non relié, demande du PC, reprise automatique, mini-datacenter arrêté. Un message est affiché dans chaque cas.
 - Vrai Pixel 8a, avec la 0.52.0 : relié, premier calcul fait (20 949 exemples par seconde sur un cœur, 18 ms). Part de processeur mesurée dans Chromium : 25 % sur 4 cœurs pendant un calcul, 0 % au repos.
 - NON vérifié : le bouton « Utiliser sa puissance » et la reprise sur un vrai téléphone, la batterie pendant un long calcul. Page noire vue une fois sur le Pixel : aucune demande n'arrivait au PC, cause non prouvée.
+
+v0.54.0-exp (animations du calcul), 27/12/2026 :
+- Chromium, Pixel 7 imité : le logo tourne pendant un vrai entraînement, ralentit à la fin, sans erreur, avec la politique de sécurité de la page. Noyau essayé dans le menu et dans sa fenêtre.
+- NON vérifié : la fluidité et la consommation sur un vrai téléphone.

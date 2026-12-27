@@ -41,3 +41,21 @@ nav button{padding:9px 4px;background:none;color:var(--sub);border-radius:0;min-
 #power .check{display:flex;gap:9px;align-items:center;min-height:44px}
 
 #link-state{display:block;font-size:12px;color:#a9c8ff}#link-state.on{color:#8ff0c6}#link-state.off{color:#ffc9c3}
+
+/* L'emblème du calcul (v0.54.0). Seules des rotations sont animées : le téléphone garde sa puissance pour le calcul. */
+.engine{display:grid;justify-items:center;padding:14px 0 6px;text-align:center}
+.engine strong{font-size:22px}.engine span{color:var(--sub);font-size:15px}
+.engine-art{position:relative;width:min(64vw,250px,38dvh);aspect-ratio:1;margin-bottom:10px;display:grid;place-items:center;--turn:9s}
+.engine-art>*{grid-area:1/1}.engine-art svg,.engine-art img{position:relative;z-index:1}.engine-art svg{width:100%;height:100%}
+.engine-art img{width:32%;height:auto;border-radius:22%;box-shadow:0 0 34px #6ad9a955}
+.glow,.ring{width:100%;height:100%;border-radius:50%;background:conic-gradient(#6ad9a9,#8cb8ff 25%,transparent 45%,#c79bff 70%,#6ad9a9);animation:turn var(--turn) linear infinite}
+.glow{width:78%;height:78%;filter:blur(26px);opacity:.42}
+.ring{-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));mask:radial-gradient(closest-side,transparent calc(100% - 6px),#000 calc(100% - 5px))}
+.orbit{transform-origin:120px 120px;animation:turn var(--turn) linear infinite}.orbit.two{animation-direction:reverse}
+.orbit .path{fill:none;stroke:light-dark(#176c6033,#8fd9c633);stroke-width:1;stroke-dasharray:2 7}.orbit .dot{fill:light-dark(#176c60,#8ff0c6)}.orbit.two .dot{fill:light-dark(#3d5fa8,#8cb8ff)}
+.engine[data-state=travaille] .engine-art{--turn:1.9s}.engine[data-state=travaille] .orbit{animation-duration:4s}.engine[data-state=travaille] .glow{opacity:.7}
+.engine[data-state=travaille] img{animation:beat 1.4s ease-in-out infinite}
+.engine:is([data-state=attend],[data-state=coupé]) .engine-art *{animation-play-state:paused}.engine:is([data-state=attend],[data-state=coupé]) .engine-art{filter:grayscale(.8);opacity:.7}
+#power.running .idle{display:none}
+@keyframes turn{to{transform:rotate(1turn)}}@keyframes beat{50%{transform:scale(1.07)}}
+@media(prefers-reduced-motion:reduce){.engine-art *{animation:none!important}}

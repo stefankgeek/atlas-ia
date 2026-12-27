@@ -342,7 +342,7 @@ Au démarrage, Atlas regarde si une nouvelle version existe et te demande ton ac
 - S'il te demande de fermer un autre Atlas, ferme-le, puis appuie sur « Réessayer ».
 - Laisse sa fenêtre ouverte : une barre montre chaque étape (téléchargement, sauvegarde, remplacement, vérification), puis Atlas s'ouvre. Compte une à deux minutes, plus si des modules sont à télécharger.
 
-**Exemple** : « Mise à jour vers la version 0.53.0, Téléchargement : 6 Mo sur 9 Mo ». Tu peux aussi lancer METTRE\_A\_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
+**Exemple** : « Mise à jour vers la version 0.54.0, Téléchargement : 6 Mo sur 9 Mo ». Tu peux aussi lancer METTRE\_A\_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
 
 **Conseil** : Pour ne plus vérifier au démarrage, mets ATLAS\_UPDATE\_AUTO=0 dans le fichier .env.
 
@@ -400,11 +400,12 @@ Au-dessus des jauges, un dessin montre ton PC au centre et tes appareils autour,
 **Comment faire**
 
 - Clique sur le dessin pour lire le détail de chaque appareil.
-- Vert plein, avec un trait animé : il calcule.
-- Vert vide : il est prêt à calculer.
-- Bleu : télécommande, ou PC qui répond comme expert.
+- Vert, avec un arc qui tourne et des points rapides dans les deux sens : il calcule.
+- Vert, avec un point lent : il est prêt à calculer.
+- Bleu, avec un point qui va vers le PC : télécommande, ou PC qui répond comme expert.
 - Pointillés : pas connecté, ou visible dans Tailscale mais pas encore relié à Atlas.
 - L'anneau montre la charge mesurée.
+- Des ondes autour du PC : Atlas travaille.
 
 **Exemple** : « 2 connectés · 1 calcule » et « Agent Rédacteur · Skill Écrire clairement ».
 
@@ -4180,7 +4181,7 @@ Un téléphone relié est d'abord une télécommande. S'il accepte de prêter sa
 - Relie le téléphone dans « Mon téléphone ».
 - Dans « Mini-datacenter », appuie sur « Utiliser sa puissance » à côté de son nom.
 - Sur le téléphone, touche « Prêter sa puissance ». C'est à faire une seule fois : il reprend tout seul quand sa page est ouverte.
-- En haut de la page, « Relié · prêt à calculer » confirme que ça marche.
+- En haut de la page, « Relié · prêt à calculer » confirme que ça marche. Le logo tourne lentement quand il attend, vite quand il calcule, et se fige en pause.
 - Pour lui donner du travail : « Petits réseaux entraînés à plusieurs », puis « Lancer l'expérience ».
 - Pour arrêter : onglet « Calcul » du téléphone, « Arrêter ».
 

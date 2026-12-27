@@ -9,22 +9,30 @@
     if(known(value))g.append(svgEl("circle",{cx:x,cy:y,r,class:"front"+(value>=90?" high":""),"stroke-dasharray":`${round*Math.min(100,value)/100} ${round}`,transform:`rotate(-90 ${x} ${y})`}));
     return g;
   }
+  /** Le dessin est refait toutes les 3 secondes : chaque animation reprend là où l'horloge l'a menée, sans à-coup. */
+  function moving(node,seconds,shift=0){node.style.animationDuration=seconds+"s";node.style.animationDelay=-((performance.now()/1000+shift*seconds)%seconds)+"s";return node}
+  /** Des signaux qui courent le long d'un lien. ``back`` : de l'appareil vers le PC. */
+  function sparks(path,n,seconds,size,back){return Array.from({length:n},(_,i)=>{const c=svgEl("circle",{r:size,class:"core-spark"+(back?" back":"")});c.style.offsetPath=`path("${path}")`;return moving(c,seconds,i/n)})}
+  const FLOW={calcule:[[3,1.5,0],[2,2.1,1]],pret:[[1,3.6,0]],telecommande:[[1,3.2,1]],expert:[[1,3.2,1]]};
   const load=d=>d.gpu??d.cpu??d.atlas;
   function describe(d){return d.name+" : "+d.label.toLowerCase()+(d.work?", "+d.work:"")+(known(d.cpu)?", processeur "+percent(d.cpu):"")+(known(d.gpu)?", carte graphique "+percent(d.gpu):"")+(known(d.atlas)?", Atlas y utilise "+percent(d.atlas)+" du processeur":"")}
   function picture(d,big){
     const W=big?520:220,H=big?300:112,cx=W/2,cy=H/2,svg=svgEl("svg",{viewBox:`0 0 ${W} ${H}`,class:"core-svg","aria-hidden":"true"}),core=big?34:17,cell=big?21:11,shown=d.devices.slice(0,MAX),extra=d.devices.length-shown.length;
-    const links=svgEl("g"),cells=svgEl("g"),n=shown.length;
+    const links=svgEl("g"),cells=svgEl("g"),n=shown.length,back=svgEl("g",{class:"core-back"});
+    if(big)for(const [rx,ry,s] of [[186,98,40],[120,64,28]])back.append(moving(svgEl("ellipse",{cx,cy,rx,ry,class:"core-orbit"}),s));
+    if(big)for(let i=0;i<26;i++)back.append(moving(svgEl("circle",{cx:14+(i*.618034%1)*492,cy:12+(i*.754878%1)*276,r:1+i%3*.5,class:"core-star"}),3+i%4,i*.37%1));
     shown.forEach((row,i)=>{
       const a=(n===2?0:-Math.PI/2+(n%2?0:Math.PI/n))+2*Math.PI*i/n,x=cx+Math.cos(a)*(big?186:84),y=cy+Math.sin(a)*(big?98:39),bend=big?26:11,mx=(cx+x)/2-Math.sin(a)*bend,my=(cy+y)/2+Math.cos(a)*bend,path=`M${cx} ${cy}Q${mx} ${my} ${x} ${y}`;
       links.append(svgEl("path",{d:path,class:"core-link "+row.state}));
-      if(row.state==="calcule")links.append(svgEl("path",{d:path,class:"core-pulse"}));
+      for(const [k,s,to] of FLOW[row.state]||[])links.append(...sparks(path,k,s,big?3:1.7,to));
       const g=svgEl("g",{class:"core-cell "+row.state}),size=cell*1.05;g.append(svgEl("title",{},describe(row)),svgEl("circle",{cx:x,cy:y,r:cell-(big?4:2),class:"body"}),ring(x,y,cell,load(row),"cell"),svgEl("use",{href:"#i-"+(KIND[row.kind]||"monitor"),x:x-size/2,y:y-size/2,width:size,height:size}));
+      if(row.state==="calcule")g.append(moving(svgEl("circle",{cx:x,cy:y,r:cell+(big?6:3),class:"core-spin"}),1.4));
       if(big)g.append(svgEl("text",{x,y:y<cy-20?y-cell-8:y+cell+15,class:"name"},row.name.length>20?row.name.slice(0,19)+"…":row.name));
       cells.append(g);
     });
     const middle=svgEl("g",{class:"core-pc"+(d.pc.busy?" busy":"")});
-    middle.append(svgEl("title",{},`Ce PC : processeur ${percent(d.pc.cpu)}, carte graphique ${percent(d.pc.gpu)}`),svgEl("circle",{cx,cy,r:core+(big?15:9),class:"halo"}),svgEl("circle",{cx,cy,r:core,class:"body"}),ring(cx,cy,core+(big?5:3),d.pc.cpu,"cpu"),ring(cx,cy,core+(big?12:7),d.pc.gpu,"gpu"),svgEl("text",{x:cx,y:cy+(big?6:4),class:"pc"},"PC"));
-    svg.append(links,cells,middle);if(extra>0)svg.append(svgEl("text",{x:W-4,y:H-4,class:"extra"},"+ "+extra));
+    middle.append(svgEl("title",{},`Ce PC : processeur ${percent(d.pc.cpu)}, carte graphique ${percent(d.pc.gpu)}`),svgEl("circle",{cx,cy,r:core+(big?15:9),class:"halo"}),svgEl("circle",{cx,cy,r:core,class:"body"}),ring(cx,cy,core+(big?5:3),d.pc.cpu,"cpu"),ring(cx,cy,core+(big?12:7),d.pc.gpu,"gpu"),moving(svgEl("circle",{cx,cy,r:core+(big?19:11),class:"core-turn"}),d.pc.busy?5:22),...(d.pc.busy?[0,.5].map(s=>moving(svgEl("circle",{cx,cy,r:core+(big?19:11),class:"core-wave"}),2.6,s)):[]),svgEl("text",{x:cx,y:cy+(big?6:4),class:"pc"},"PC"));
+    svg.append(back,links,cells,middle);if(extra>0)svg.append(svgEl("text",{x:W-4,y:H-4,class:"extra"},"+ "+extra));
     return svg;
   }
   function count(d){return!d.connected?"Aucun appareil connecté":plural(d.connected,"connecté")+(d.computing?" · "+plural(d.computing,"calcule","calculent"):"")}
