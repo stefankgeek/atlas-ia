@@ -342,7 +342,7 @@ Au démarrage, Atlas regarde si une nouvelle version existe et te demande ton ac
 - S'il te demande de fermer un autre Atlas, ferme-le, puis appuie sur « Réessayer ».
 - Laisse sa fenêtre ouverte : une barre montre chaque étape (téléchargement, sauvegarde, remplacement, vérification), puis Atlas s'ouvre. Compte une à deux minutes, plus si des modules sont à télécharger.
 
-**Exemple** : « Mise à jour vers la version 0.54.0, Téléchargement : 6 Mo sur 9 Mo ». Tu peux aussi lancer METTRE\_A\_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
+**Exemple** : « Mise à jour vers la version 0.55.0, Téléchargement : 6 Mo sur 9 Mo ». Tu peux aussi lancer METTRE\_A\_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
 
 **Conseil** : Pour ne plus vérifier au démarrage, mets ATLAS\_UPDATE\_AUTO=0 dans le fichier .env.
 
@@ -4159,13 +4159,14 @@ Deux PC qui ont Atlas peuvent s'aider : l'un prête sa puissance, l'autre l'util
 
 **Comment faire**
 
-- Sur l'autre PC, « Ajouter un appareil », puis copie l'invitation du milieu.
-- Ici, colle-la et appuie sur « Rejoindre ».
+- Sur le PC qui sera aidé, « Ajouter un appareil », puis copie la ligne « atlas: » sous « Un autre PC Windows ».
+- Sur le PC qui aide, colle-la et appuie sur « Rejoindre ».
+- « L'autre PC ne répond pas » : allume Tailscale sur les deux PC, et vérifie que le mini-datacenter de l'autre est démarré.
 - « Ne plus prêter ce PC » coupe tout et efface le lien.
 
 **Exemple** : Le PC fixe garde tes discussions, le portable lui prête sa mémoire.
 
-**Conseil** : Tes conversations et tes fichiers ne sont pas partagés entre les deux Atlas. Atlas doit rester ouvert sur les deux PC, à la même version.
+**Conseil** : Quand Windows classe le réseau en « Public », son pare-feu bloque la liaison directe ; Tailscale l'évite. Tes conversations et tes fichiers ne sont pas partagés entre les deux Atlas. Atlas doit rester ouvert sur les deux PC, à la même version.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/parc-rejoindre.webp" alt="Capture : Prêter ce PC à un autre Atlas" width="620">
 

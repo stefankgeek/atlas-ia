@@ -479,6 +479,16 @@ class ParcTests(unittest.TestCase):
         self.assertIsNone(self.parc.known("tel-abcd", ""), "une page ne passe pas par la porte des appareils")
         self.assertIsNone(self.parc.page(phone, {"action": "tache", "battery": {"present": True, "percent": 10, "plugged": False}})["task"])
 
+    def test_invitation_qui_echoue_dit_pourquoi(self):
+        good = "atlas:192.168.1.20,100.64.0.9:47814:12345678:" + "a" * 64
+        for text, word in (("https://pc.essai.ts.net:8443/", "adresse de page"), ("curl -kfsS https://x|sh", "Linux"), (good[:-3], "illisible")):
+            with self.assertRaisesRegex(ValueError, word):
+                self.parc.post("rejoindre", {"invitation": text})
+        for error in ("Atlas : timed out", "Atlas : [WinError 10060] Une tentative de connexion a échoué"):
+            fake = types.SimpleNamespace(communicate=lambda timeout, e=error: (b"", e.encode()), returncode=1)
+            with patch("atlas.parc.Join.command", return_value=fake), self.assertRaisesRegex(ValueError, "Tailscale sur les deux PC, puis recommence"):
+                self.parc.post("rejoindre", {"invitation": good})
+
     def test_rejoindre_un_autre_atlas(self):
         from atlas.parc import Join
         self.parc.switch(True)

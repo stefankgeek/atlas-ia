@@ -778,3 +778,8 @@ v0.53.0-exp (le téléphone prête sa puissance), 27/12/2026 :
 v0.54.0-exp (animations du calcul), 27/12/2026 :
 - Chromium, Pixel 7 imité : le logo tourne pendant un vrai entraînement, ralentit à la fin, sans erreur, avec la politique de sécurité de la page. Noyau essayé dans le menu et dans sa fenêtre.
 - NON vérifié : la fluidité et la consommation sur un vrai téléphone.
+
+v0.55.0-exp (liaison entre deux PC), 27/12/2026 :
+- Constaté entre deux vrais PC Windows : Tailscale les relie, mais le port d'Atlas de l'un ne répond pas à l'autre. Sur l'un des deux, le pare-feu bloque Atlas sur le réseau classé « Public » et l'accepte par Tailscale.
+- Messages essayés avec des erreurs imitées.
+- NON vérifié : la liaison réussie entre ces deux PC, l'avertissement « Public » sur un vrai Windows.
