@@ -3701,9 +3701,9 @@ DNGE fait grandir de petits réseaux neuronaux. ANRE invente et compare de nouve
 - Coche « Préautoriser les expériences courtes » pour qu'elles démarrent seules.
 - Dans DNGE, « Restaurer » remet un ancien réseau.
 
-**Exemple** : Si « PyTorch absent » s'affiche, installe-le depuis « Vérifier & réparer ».
+**Exemple** : La case « PyTorch » montre la version installée, comme « 2.16.0+cpu ». « +cpu » veut dire version processeur : elle suffit pour ces petits réseaux.
 
-**Conseil** : Ces réseaux sont petits et spécialisés. Ils ne remplacent pas l'IA du chat.
+**Conseil** : Si « PyTorch absent » s'affiche, appuie sur « Vérifier & réparer ». « PyTorch ne démarre pas » veut dire qu'il est installé mais que Windows refuse un de ses fichiers : la raison est écrite dessous. Ces réseaux sont petits et spécialisés. Ils ne remplacent pas l'IA du chat.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/dnge-anre.webp" alt="Capture : DNGE et ANRE : créer des réseaux" width="620">
 
@@ -4390,7 +4390,7 @@ Tes appareils peuvent entraîner ensemble de tout petits réseaux de neurones, p
 
 **Exemple** : « Inverser une suite de 5 chiffres », entraîné en commun par un PC et un téléphone.
 
-**Conseil** : Ton IA principale n'est jamais modifiée par une autre machine. Ce PC refait chaque note et garde un test que personne n'a vu : un réseau moins bon que celui en service est refusé. Ces réseaux restent minuscules : ils ne rendent pas ton IA du chat plus savante.
+**Conseil** : Ton IA principale n'est jamais modifiée par une autre machine. Ce PC refait chaque note et garde un test que personne n'a vu : un réseau moins bon que celui en service est refusé. Pour le mettre en service, ce PC a besoin de PyTorch ; sans lui, le réseau est gardé de côté. Ces réseaux restent minuscules : ils ne rendent pas ton IA du chat plus savante.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/parc-reseaux.webp" alt="Capture : Entraîner de petits réseaux à plusieurs" width="620">
 
@@ -4963,7 +4963,7 @@ PyTorch est la boîte à outils qui permet à Atlas d'apprendre : entraîner ton
 - Il va dans un dossier à part, « .venv\_neural », pour ne rien casser d'autre.
 - Un échec ne bloque pas les autres étapes.
 
-**Exemple** : Avec une carte AMD sous Windows, la version ROCm demande Python 3.12. Sinon, Atlas prend la version processeur et te le dit.
+**Exemple** : Sous Windows, la version ROCm demande une carte AMD RX 7000 ou 9000 et Python 3.12. Avec une RX 6800 XT, Atlas prend la version processeur : c'est normal, le chat utilise quand même la carte.
 
 **Conseil** : « Vérifier & réparer » propose de passer à la version GPU si ta carte le permet.
 

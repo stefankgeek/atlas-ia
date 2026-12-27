@@ -206,22 +206,6 @@ class Learning:
 
     def integrate(self, name, best):
         """Remet le réseau à DNGE. (phrase, intégré ?)"""
-        from ..evolutive.dnge import DNGE, exact_accuracy, torch_available
-        if not torch_available():
-            return "Gardé dans le dossier des données : PyTorch est nécessaire pour l'intégrer à l'usine neuronale.", False
+        from ..evolutive import usine
         evo = self.parc.state.evolutive
-        dnge = DNGE(evo.store, evo.dir)
-        task = tasks_data.get(name)
-        model, spec = to_torch(best["plan"], best["poids"], dnge.known_ops())
-        again = exact_accuracy(model, task["sealed"])
-        if abs(again - best["test_scelle"]) > 0.005:
-            return "Refusé : la note recalculée par l'usine neuronale est différente.", False
-        before = dnge.active(name)
-        old = json.loads(before["metrics"]).get("test_scellé", 0) if before else None
-        metrics = {"validation": best["validation"], "test_scellé": again, "paramètres": appareil.count(best["plan"]), "durée_s": round(sum(w["secondes"] for w in best["travail"].values()), 1), "appareil": "mini-datacenter", "machines": [self.parc.name(i) for i in best["travail"]]}
-        kept = old is None or again >= old
-        nid = dnge.save(model, spec, name, metrics, "mini-datacenter", before["id"] if before else None, state="candidat" if kept else "rejeté")
-        if kept:
-            dnge.activate(nid, "entraîné par le mini-datacenter, sans régression")
-            return "Intégré à l'usine neuronale." if old is None else f"Intégré : il remplace un réseau à {old:.0%}.", True
-        return f"Non intégré : le réseau en service fait mieux ({old:.0%}).", False
+        return usine.integrate(evo.store, evo.dir, name, best, [self.parc.name(i) for i in best["travail"]])

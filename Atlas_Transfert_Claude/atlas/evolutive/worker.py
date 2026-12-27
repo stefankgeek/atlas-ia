@@ -45,8 +45,12 @@ class Worker:
         try:
             import torch
             torch.set_num_threads(max(1, threads))
-        except ImportError:
-            pass
+            self.store.set_meta("pytorch_erreur", "")
+        except ImportError as exc:
+            # Un module que PyTorch cherche et ne trouve pas n'est pas PyTorch absent.
+            self.store.set_meta("pytorch_erreur", "" if getattr(exc, "name", None) == "torch" else str(exc)[:300])
+        except OSError as exc:                  # v0.63.1 : un fichier refusé par Windows arrêtait les moteurs, relancés sans fin
+            self.store.set_meta("pytorch_erreur", str(exc)[:300])
         from .acee import ACEE
         teacher = None
         if self.mode in TEACHER_MODES and self.state.get("teacher", True):
@@ -67,7 +71,7 @@ class Worker:
                 reglage.use(self.store, self.dnge)
                 tasks_data.names(self.store)            # les exercices déjà inventés
             else:
-                self.store.log("dnge", "PyTorch absent : DNGE et ANRE en attente. Lance INSTALLER_NEURONAL.bat.", "alerte")
+                self.store.log("dnge", f"PyTorch ne démarre pas : {why}. DNGE et ANRE attendent." if (why := self.store.get_meta("pytorch_erreur")) else "PyTorch absent : DNGE et ANRE attendent. « Vérifier & réparer » l'installe.", "alerte")
         except Exception as exc:
             self.store.log("dnge", f"DNGE indisponible : {exc}", "alerte")
         self.allowed = set(MODES.get(self.mode, set()))

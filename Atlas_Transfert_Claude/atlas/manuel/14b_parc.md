@@ -78,7 +78,7 @@ Tes appareils peuvent entraîner ensemble de tout petits réseaux de neurones, p
 Pourquoi: Même un vieux téléphone peut entraîner un petit réseau. C'est le travail qui se partage le mieux.
 Comment: Sans rien faire : quand un appareil relié est libre, Atlas lance une expérience, au plus une par heure. Ce PC se repose, et il la continue seul si l'appareil s'en va. | Pour en lancer une toi-même, choisis un exercice. | « Concours d'architectures » : huit réseaux partent, les moins bons sont éliminés. | « Entraînement en commun » : chaque appareil apprend sur sa part des exemples, puis Atlas fait la moyenne. | Appuie sur « Lancer l'expérience ».
 Exemple: « Inverser une suite de 5 chiffres », entraîné en commun par un PC et un téléphone.
-Conseil: Ton IA principale n'est jamais modifiée par une autre machine. Ce PC refait chaque note et garde un test que personne n'a vu : un réseau moins bon que celui en service est refusé. Ces réseaux restent minuscules : ils ne rendent pas ton IA du chat plus savante.
+Conseil: Ton IA principale n'est jamais modifiée par une autre machine. Ce PC refait chaque note et garde un test que personne n'a vu : un réseau moins bon que celui en service est refusé. Pour le mettre en service, ce PC a besoin de PyTorch ; sans lui, le réseau est gardé de côté. Ces réseaux restent minuscules : ils ne rendent pas ton IA du chat plus savante.
 
 ## parc-petites | Répartir les notes et les fiches entre tes machines
 reglages: parc-small

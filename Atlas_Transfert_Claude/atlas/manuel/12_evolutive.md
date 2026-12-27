@@ -58,13 +58,13 @@ Conseil: Il n'observe tes conversations que si tu coches la case prévue, et mas
 ## dnge-anre | DNGE et ANRE : créer des réseaux
 ouvre: evotab:anre
 montre: #ev8-tab-anre .memory-toggle
-questions: c'est quoi dnge ; c'est quoi anre ; accepter une expérience ; préautoriser les expériences
+questions: c'est quoi dnge ; c'est quoi anre ; pytorch absent dans la croissance neuronale ; pytorch ne démarre pas ; accepter une expérience ; préautoriser les expériences
 mots: dnge anre réseau neuronal architecture recherche expérience pytorch
 voir: evolutive-mode limites-guardian poids-prepares
 DNGE fait grandir de petits réseaux neuronaux. ANRE invente et compare de nouvelles architectures.
 Comment: Ouvre « Croissance neuronale — DNGE » ou « Recherche neuronale — ANRE ». | Accepte ou refuse les expériences proposées. | Coche « Préautoriser les expériences courtes » pour qu'elles démarrent seules. | Dans DNGE, « Restaurer » remet un ancien réseau.
-Exemple: Si « PyTorch absent » s'affiche, installe-le depuis « Vérifier & réparer ».
-Conseil: Ces réseaux sont petits et spécialisés. Ils ne remplacent pas l'IA du chat.
+Exemple: La case « PyTorch » montre la version installée, comme « 2.16.0+cpu ». « +cpu » veut dire version processeur : elle suffit pour ces petits réseaux.
+Conseil: Si « PyTorch absent » s'affiche, appuie sur « Vérifier & réparer ». « PyTorch ne démarre pas » veut dire qu'il est installé mais que Windows refuse un de ses fichiers : la raison est écrite dessous. Ces réseaux sont petits et spécialisés. Ils ne remplacent pas l'IA du chat.
 
 ## limites-guardian | Guardian : protéger le PC
 ouvre: evotab:guardian

@@ -71,7 +71,7 @@ voir: logiciels-atlas dnge-anre carte-graphique
 PyTorch est la boîte à outils qui permet à Atlas d'apprendre : entraîner ton IA avec ta mémoire et faire grandir ses petits réseaux de neurones (DNGE et ANRE).
 Pourquoi: Le chat marche sans PyTorch. Sans lui, Atlas ne peut pas s'entraîner ni évoluer.
 Comment: Atlas choisit la version adaptée à ta carte graphique : CUDA pour NVIDIA (environ 2,5 Go), ROCm pour AMD (environ 3 Go), ou la version processeur (environ 200 Mo). | Il va dans un dossier à part, « .venv_neural », pour ne rien casser d'autre. | Un échec ne bloque pas les autres étapes.
-Exemple: Avec une carte AMD sous Windows, la version ROCm demande Python 3.12. Sinon, Atlas prend la version processeur et te le dit.
+Exemple: Sous Windows, la version ROCm demande une carte AMD RX 7000 ou 9000 et Python 3.12. Avec une RX 6800 XT, Atlas prend la version processeur : c'est normal, le chat utilise quand même la carte.
 Conseil: « Vérifier & réparer » propose de passer à la version GPU si ta carte le permet.
 
 ## wsl | WSL 2, le Linux intégré à Windows
