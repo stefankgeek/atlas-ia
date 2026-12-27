@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 261 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 109 mots.
+Les 263 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 110 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -28,7 +28,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 - **[Labo sécurité](#theme-13_labo)** : [Contrôler un appareil ou un site](#labo-appareils), [Chercher des failles dans mon code](#labo-code), [Comprendre un fichier inconnu](#labo-fichier), [Lire un rapport](#labo-rapports), [Les défis](#labo-defis)
 - **[Laboratoire neuronal](#theme-13b_labo_neuronal)** : [Fabriquer une variante d'une IA](#labo-neuronal), [Alléger une IA](#alleger-ia), [Mélanger deux IA](#melanger-ia), [Essayer une nouvelle architecture](#retirer-couches), [Savoir si une IA est meilleure](#noter-ia), [Utiliser une variante, ou revenir en arrière](#adopter-variante), [Les outils étudiés pour le labo](#outils-labo)
 - **[Plusieurs machines](#theme-14_reseau)** : [Relier un autre PC](#inscrire-machine), [Les ports utilisés par Atlas](#ports-reseau), [Limiter les ressources de ce PC](#cluster-ressources), [Brancher un autre moteur local](#moteur-externe), [Entraîner sur plusieurs PC](#cluster-entrainement), [Répartir un seul modèle sur plusieurs PC](#modele-reparti), [Configurer un rig : nom, adresse et cartes](#rig-reseau), [Budgets de mémoire du rig](#rig-memoire), [Atlas sur un téléphone Android](#android), [Utiliser Atlas depuis ton téléphone](#telephone-atlas), [Ce que ton téléphone a le droit de faire](#telephone-securite)
-- **[Mini-datacenter](#theme-14b_parc)** : [Réunir la puissance de tes appareils](#mini-datacenter), [Ajouter un appareil au mini-datacenter](#parc-ajouter), [Faire tourner une IA sur plusieurs appareils](#parc-ia), [Choisir ce qu'un appareil prête](#parc-limites), [Entraîner de petits réseaux à plusieurs](#parc-reseaux), [Confier des tâches de fond à l'IA d'un appareil](#parc-petites), [Prêter ce PC à un autre Atlas](#parc-rejoindre), [Faire calculer un iPhone ou un Android sans rien installer](#parc-telephone), [Sécurité et arrêt d'urgence du mini-datacenter](#parc-securite)
+- **[Mini-datacenter](#theme-14b_parc)** : [Réunir la puissance de tes appareils](#mini-datacenter), [Inviter un autre PC d'un clic](#parc-autres-pc), [Choisir la puissance prêtée, en %](#parc-puissance), [Ajouter un appareil au mini-datacenter](#parc-ajouter), [Faire tourner une IA sur plusieurs appareils](#parc-ia), [Choisir ce qu'un appareil prête](#parc-limites), [Entraîner de petits réseaux à plusieurs](#parc-reseaux), [Répartir les notes et les fiches entre tes machines](#parc-petites), [Prêter ce PC à un autre Atlas](#parc-rejoindre), [Faire calculer un iPhone ou un Android sans rien installer](#parc-telephone), [Sécurité et arrêt d'urgence du mini-datacenter](#parc-securite)
 - **[Connecteurs, disques et NAS](#theme-15_outils)** : [Ajouter un connecteur](#connecteurs-ajouter), [Autoriser ou bloquer un outil](#connecteurs-regles), [Ajouter un connecteur en ligne](#connecteur-en-ligne), [Installer ou créer un pack](#packs), [Où Atlas range ses fichiers](#ou-sont-mes-fichiers), [Déplacer les IA sur un autre disque](#deplacer-ia), [Garder une copie rapide d'une IA du NAS](#copie-rapide), [Utiliser un disque externe ou un NAS](#bibliotheque-externe), [Taille et rythme de l'archive](#bibliotheque-limites)
 - **[Dépannage](#theme-16_depannage)** : [« Aucun modèle » ou Atlas ne répond pas](#aucun-modele), [Contrôler et réparer le moteur des IA](#diagnostic-moteur), [Atlas est lent](#atlas-lent), [Mémoire insuffisante](#memoire-insuffisante), [« Port 11435 occupé »](#port-occupe), [Un téléchargement échoue](#telechargement-bloque), [Une mise à jour a été annulée](#maj-annulee), [Le micro ne marche pas](#micro-refuse), [Un autre PC refuse la connexion](#noeud-refuse), [Lire le journal de réparation](#journal)
 - **[Logiciels installés avec Atlas](#theme-17_logiciels)** : [La liste des logiciels installés avec Atlas](#logiciels-atlas), [Python et ses modules](#logiciel-python), [Ollama, le moteur des IA locales](#logiciel-ollama), [Ton IA locale (le modèle)](#logiciel-modele), [L'IA de vision, pour regarder les images](#logiciel-vision), [PyTorch, le moteur d'entraînement](#logiciel-pytorch), [WSL 2, le Linux intégré à Windows](#wsl), [Docker Desktop : l'installation pas à pas](#docker-desktop), [Le contrat et la licence de Docker](#docker-contrat), [Les images Docker d'Atlas](#docker-images), [Docker ne démarre pas : les pannes courantes](#docker-pannes), [Activer la virtualisation dans le BIOS](#virtualisation), [Redémarrer pendant l'installation](#redemarrage-installation), [Whisper, la dictée vocale](#logiciel-whisper), [Le navigateur d'Atlas et le contrôle du PC](#logiciel-acces), [7-Zip, pour les archives RAR et 7z](#logiciel-7zip), [Tailscale, pour ton téléphone](#logiciel-tailscale), [La lecture du texte des images et des scans](#logiciel-ocr), [Retirer un logiciel installé par Atlas](#desinstaller-logiciels)
@@ -3871,6 +3871,7 @@ Atlas n'ouvre aucun port sur Internet. Seuls les PC que tu relies ont besoin d'u
 - 9553 : un PC relié avec NOEUD\_MODELE.bat.
 - 9600 et suivants : un rig.
 - 47814 : le mini-datacenter, sur ce PC, quand il est démarré.
+- 47815 : les invitations entre tes PC, par Tailscale, ou sur le réseau de la maison si tu l'as coché.
 - Si le pare-feu bloque, autorise seulement le port utile, sur le réseau privé.
 
 **Exemple** : Règle d'entrée TCP 9443 sur l'autre PC, limitée à l'adresse de ton PC principal.
@@ -4093,11 +4094,55 @@ Tes PC, téléphones, tablettes, Raspberry Pi et NAS peuvent aider Atlas. Chacun
 
 **Exemple** : PC allumé, vieux portable branché, mode Automatique : le PC répond, le portable entraîne de petits réseaux.
 
-**Conseil** : Demande dans le chat « Vois-tu les téléphones connectés ? » : Atlas répond avec leur état réel. Une IA en ligne ne le reçoit jamais. Les mémoires des appareils ne fusionnent pas : chacun garde sa part et le réseau les relie. Les watts marqués « estimés » sont des ordres de grandeur, le reste est mesuré.
+**Conseil** : Demande dans le chat « Vois-tu les téléphones connectés ? » : Atlas répond avec leur état réel. Une IA en ligne ne le reçoit jamais. Ajoute, change ou retire une machine ou une carte quand tu veux : Atlas la mesure de nouveau et s'adapte. Les mémoires des appareils ne fusionnent pas : chacun garde sa part et le réseau les relie. Les watts marqués « estimés » sont des ordres de grandeur, le reste est mesuré.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/mini-datacenter.webp" alt="Capture : Réunir la puissance de tes appareils" width="620">
 
 Voir aussi : [Ajouter un appareil au mini-datacenter](#parc-ajouter) · [Faire tourner une IA sur plusieurs appareils](#parc-ia) · [Choisir ce qu'un appareil prête](#parc-limites) · [Sécurité et arrêt d'urgence du mini-datacenter](#parc-securite)
+
+<a name="parc-autres-pc"></a>
+### Inviter un autre PC d'un clic
+
+Ton PC trouve tes autres PC où Atlas est ouvert. Tu cliques sur « Inviter », tu acceptes sur l'autre PC, et c'est relié : aucun lien à copier.
+
+**Pourquoi ?** Le plus difficile était de transporter le lien. Ici il voyage tout seul, chiffré, entre tes deux PC.
+
+**Comment faire**
+
+- Ouvre Atlas et Tailscale sur les deux PC, avec le même compte.
+- Sur le PC à aider : « Appareils connectés », « Mes autres PC », puis « Inviter ».
+- Sur l'autre PC, une fenêtre s'ouvre : vérifie que le code est le même.
+- Règle la puissance, choisis la durée, puis « Accepter ».
+- Pour 1, 4, 12 ou 24 heures, le prêt s'arrête tout seul, ou dès que tu fermes Atlas. « Toujours » reprend à chaque ouverture.
+
+**Exemple** : Le soir, le PC fixe invite le PC du salon pour 4 heures à 80 %.
+
+**Conseil** : Les deux Atlas doivent avoir la version 0.63.0 ou plus. Sans Tailscale, coche « Aussi sur le réseau de la maison » sur les deux PC : rien ne sort alors de chez toi, mais Windows peut demander une autorisation, et son pare-feu bloque souvent un réseau classé « Public ». Tailscale connaît le nom et l'adresse de tes appareils, jamais ce qu'ils s'échangent.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/parc-autres-pc.webp" alt="Capture : Inviter un autre PC d'un clic" width="620">
+
+Voir aussi : [Choisir la puissance prêtée, en %](#parc-puissance) · [Prêter ce PC à un autre Atlas](#parc-rejoindre) · [Sécurité et arrêt d'urgence du mini-datacenter](#parc-securite)
+
+<a name="parc-puissance"></a>
+### Choisir la puissance prêtée, en %
+
+Un curseur de 10 à 100 % fixe la part de chaque appareil qu'Atlas peut utiliser au plus.
+
+**Comment faire**
+
+- Sur le PC qui prête : « Mes autres PC », « Ce que ce PC prête ».
+- Sur le PC aidé : « Mini-datacenter », sous chaque appareil, y compris « Ce PC ».
+- Si les deux réglages diffèrent, le plus bas gagne.
+- « Seulement quand personne ne se sert de ce PC » attend 2 minutes sans souris ni clavier.
+- Le changement s'applique en quelques secondes, sans couper le prêt.
+
+**Exemple** : À 50 %, un PC de 16 cœurs en prête 8, avec la moitié de sa mémoire libre.
+
+**Conseil** : Une carte graphique ne se ralentit pas : à 50 %, elle écrit un texte à pleine vitesse, puis se repose aussi longtemps. Quand elle porte une partie de l'IA du chat, seule sa mémoire est limitée. Si l'Atlas du PC qui prête te répond, il arrête aussitôt son travail pour l'autre. La pause « personne ne s'en sert » marche sous Windows et macOS.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/parc-puissance.webp" alt="Capture : Choisir la puissance prêtée, en %" width="620">
+
+Voir aussi : [Inviter un autre PC d'un clic](#parc-autres-pc) · [Choisir ce qu'un appareil prête](#parc-limites)
 
 <a name="parc-ajouter"></a>
 ### Ajouter un appareil au mini-datacenter
@@ -4110,7 +4155,7 @@ Un appareil se relie avec une invitation valable 10 minutes, une seule fois.
 - Téléphone ou tablette : « Relier un téléphone », sans rien installer d'autre que Tailscale.
 - Android écran éteint : ouvre « Android avec Termux », installe Termux depuis F-Droid et colle la ligne dedans.
 - Raspberry Pi, NAS, Linux ou Mac : colle la même ligne dans un terminal. Il faut Python 3.7 ou plus récent.
-- Autre PC Windows : installe Atlas dessus et colle l'invitation dans « Prêter ce PC à un autre Atlas ».
+- Autre PC : ouvre Atlas dessus, puis invite-le d'un clic dans « Mes autres PC ».
 
 **Exemple** : Sur un Raspberry Pi, la ligne copiée installe le client, le relie et le lance à chaque démarrage.
 
@@ -4118,12 +4163,12 @@ Un appareil se relie avec une invitation valable 10 minutes, une seule fois.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/parc-ajouter.webp" alt="Capture : Ajouter un appareil au mini-datacenter" width="620">
 
-Voir aussi : [Réunir la puissance de tes appareils](#mini-datacenter) · [Faire calculer un iPhone ou un Android sans rien installer](#parc-telephone) · [Prêter ce PC à un autre Atlas](#parc-rejoindre) · [Sécurité et arrêt d'urgence du mini-datacenter](#parc-securite)
+Voir aussi : [Inviter un autre PC d'un clic](#parc-autres-pc) · [Réunir la puissance de tes appareils](#mini-datacenter) · [Faire calculer un iPhone ou un Android sans rien installer](#parc-telephone) · [Sécurité et arrêt d'urgence du mini-datacenter](#parc-securite)
 
 <a name="parc-ia"></a>
 ### Faire tourner une IA sur plusieurs appareils
 
-Quand une IA ne tient pas sur ce PC, Atlas peut poser une partie de ses couches ou de ses experts sur d'autres appareils.
+Quand une IA ne tient pas sur ce PC, Atlas pose une partie de ses couches ou de ses experts sur d'autres appareils. Ce qui ne tient nulle part est relu sur le SSD.
 
 **Pourquoi ?** Tu peux charger une IA plus grosse. En échange, le réseau ralentit chaque mot : si l'IA tient déjà sur ta carte graphique, ton PC seul est presque toujours plus rapide.
 
@@ -4136,7 +4181,7 @@ Quand une IA ne tient pas sur ce PC, Atlas peut poser une partie de ses couches 
 
 **Exemple** : Le tableau montre la vitesse réelle de chaque façon de faire, en tokens par seconde.
 
-**Conseil** : Relie les appareils par câble si tu peux. Si l'un d'eux disparaît pendant une réponse, Atlas la reprend sans lui après quelques secondes, à condition que l'IA tienne encore. L'IA d'origine reste dans la liste, inchangée.
+**Conseil** : Choisis une IA « MoE » pour dépasser ta mémoire : à chaque mot, seuls quelques experts servent, donc le SSD relit bien moins. Même ainsi, compte plusieurs secondes par mot si une grande part reste sur le disque. Des cartes AMD et NVIDIA peuvent travailler ensemble. Relie les appareils par câble si tu peux. Si l'un d'eux disparaît pendant une réponse, Atlas la reprend sans lui après quelques secondes, à condition que l'IA tienne encore. L'IA d'origine reste dans la liste, inchangée.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/parc-ia.webp" alt="Capture : Faire tourner une IA sur plusieurs appareils" width="620">
 
@@ -4149,8 +4194,9 @@ Chaque appareil a ses propres limites : cœurs, mémoire, température, batterie
 
 **Comment faire**
 
-- Sous l'appareil, ouvre « Configurer les ressources autorisées ».
-- 0 veut dire automatique : la moitié des cœurs, et une part de la mémoire libre.
+- Le curseur « Puissance prêtée au plus » suffit presque toujours.
+- Pour aller plus loin, ouvre « Configurer les ressources autorisées » sous l'appareil.
+- 0 veut dire automatique : la part choisie avec le curseur.
 - « Seulement pendant la charge » protège la batterie d'un téléphone.
 - Appuie sur « Enregistrer ».
 
@@ -4160,7 +4206,7 @@ Chaque appareil a ses propres limites : cœurs, mémoire, température, batterie
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/parc-limites.webp" alt="Capture : Choisir ce qu'un appareil prête" width="620">
 
-Voir aussi : [Réunir la puissance de tes appareils](#mini-datacenter) · [Sécurité et arrêt d'urgence du mini-datacenter](#parc-securite) · [Confier des tâches de fond à l'IA d'un appareil](#parc-petites)
+Voir aussi : [Choisir la puissance prêtée, en %](#parc-puissance) · [Réunir la puissance de tes appareils](#mini-datacenter) · [Sécurité et arrêt d'urgence du mini-datacenter](#parc-securite)
 
 <a name="parc-reseaux"></a>
 ### Entraîner de petits réseaux à plusieurs
@@ -4179,21 +4225,22 @@ Tes appareils peuvent entraîner ensemble de tout petits réseaux de neurones, p
 
 **Exemple** : « Inverser une suite de 5 chiffres », entraîné en commun par un PC et un téléphone.
 
-**Conseil** : Ce PC refait chaque note et garde un test que personne n'a vu. Un réseau moins bon que celui en service est refusé. Ces réseaux restent minuscules : ils ne rendent pas ton IA du chat plus savante.
+**Conseil** : Ton IA principale n'est jamais modifiée par une autre machine. Ce PC refait chaque note et garde un test que personne n'a vu : un réseau moins bon que celui en service est refusé. Ces réseaux restent minuscules : ils ne rendent pas ton IA du chat plus savante.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/parc-reseaux.webp" alt="Capture : Entraîner de petits réseaux à plusieurs" width="620">
 
 Voir aussi : [Réunir la puissance de tes appareils](#mini-datacenter) · [DNGE et ANRE : créer des réseaux](#dnge-anre) · [Les réflexes d'Atlas](#reflexes)
 
 <a name="parc-petites"></a>
-### Confier des tâches de fond à l'IA d'un appareil
+### Répartir les notes et les fiches entre tes machines
 
-Un appareil assez puissant reçoit sa propre petite IA, une seule fois. Elle prend des tâches de fond à la place du PC, même pendant que tu discutes.
+Quand Atlas lit un site, chaque machine libre prend une page ou une fiche pendant que ton PC fait la suivante. Un appareil sans Atlas reçoit une petite IA, une seule fois ; un PC qui a Atlas prête aussi la sienne, sans la modifier.
 
 **Pourquoi ?** Les notes de l'Explorateur et d'« Apprendre un site » n'occupent plus ta carte graphique. Une nouvelle conversation reçoit aussi un vrai titre.
 
 **Comment faire**
 
+- Les petites IA prennent les notes. Une fiche demande une IA au moins à moitié aussi grosse que celle de ton PC.
 - Rien à faire si « Tout appareil relié prête sa puissance » est coché : Atlas mesure l'appareil, puis lui installe une IA adaptée.
 - Pour choisir une autre IA sur un PC, un Raspberry Pi ou Termux : sous l'appareil, ouvre « Configurer les ressources autorisées », puis « Installer cette IA ».
 - Pour refuser : au même endroit, décoche « Faire tourner une petite IA ».
@@ -4201,20 +4248,20 @@ Un appareil assez puissant reçoit sa propre petite IA, une seule fois. Elle pre
 
 **Exemple** : Un téléphone de 8 Go reçoit Qwen3 1.7B, 1,3 Go, en wifi.
 
-**Conseil** : Un téléphone est bien plus lent qu'une carte graphique : une page à lire lui prend souvent quelques minutes. Ton PC reste libre, mais une longue lecture avance moins vite ; le mode « Performance » la rend au PC. Si l'appareil part, le PC reprend. Sans la case, Atlas n'utilise qu'une IA au moins à moitié aussi grosse que celle du PC : une petite IA se trompe plus souvent.
+**Conseil** : Ton PC contrôle chaque texte reçu : une information dont le nombre n'est pas dans la page lue est retirée, et si la moitié est douteuse il refait le travail. Un téléphone est bien plus lent qu'une carte graphique : une page à lire lui prend souvent quelques minutes. Ton PC reste libre, mais une longue lecture avance moins vite ; le mode « Performance » la rend au PC. Si l'appareil part, le PC reprend. Sans la case, Atlas n'utilise qu'une IA au moins à moitié aussi grosse que celle du PC : une petite IA se trompe plus souvent.
 
-<img src="../Atlas_Transfert_Claude/atlas/static/manuel/parc-petites.webp" alt="Capture : Confier des tâches de fond à l'IA d'un appareil" width="620">
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/parc-petites.webp" alt="Capture : Répartir les notes et les fiches entre tes machines" width="620">
 
 Voir aussi : [Choisir ce qu'un appareil prête](#parc-limites) · [Réunir la puissance de tes appareils](#mini-datacenter) · [Le travail à plusieurs](#travail-a-plusieurs)
 
 <a name="parc-rejoindre"></a>
 ### Prêter ce PC à un autre Atlas
 
-Deux PC qui ont Atlas peuvent s'aider : l'un prête sa puissance, l'autre l'utilise.
+Le plus simple est l'invitation d'un clic, dans « Mes autres PC ». Coller une invitation reste possible quand les deux PC ne se trouvent pas.
 
 **Comment faire**
 
-- Sur le PC qui sera aidé, « Ajouter un appareil », puis copie la ligne « atlas: » sous « Un autre PC Windows ».
+- Sur le PC qui sera aidé, « Ajouter un appareil », puis copie la ligne « atlas: » sous « Un autre PC ».
 - Sur le PC qui aide, colle-la et appuie sur « Rejoindre ».
 - « L'autre PC ne répond pas » : allume Tailscale sur les deux PC, et vérifie que le mini-datacenter de l'autre est démarré.
 - « Ne plus prêter ce PC » coupe tout et efface le lien.
@@ -4225,7 +4272,7 @@ Deux PC qui ont Atlas peuvent s'aider : l'un prête sa puissance, l'autre l'util
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/parc-rejoindre.webp" alt="Capture : Prêter ce PC à un autre Atlas" width="620">
 
-Voir aussi : [Ajouter un appareil au mini-datacenter](#parc-ajouter) · [Relier un autre PC](#inscrire-machine) · [Sécurité et arrêt d'urgence du mini-datacenter](#parc-securite)
+Voir aussi : [Inviter un autre PC d'un clic](#parc-autres-pc) · [Choisir la puissance prêtée, en %](#parc-puissance) · [Sécurité et arrêt d'urgence du mini-datacenter](#parc-securite)
 
 <a name="parc-telephone"></a>
 ### Faire calculer un iPhone ou un Android sans rien installer
@@ -4260,7 +4307,7 @@ Tout est chiffré, chaque appareil a son propre jeton, et rien n'est ouvert vers
 
 **Exemple** : Au premier démarrage, Windows demande s'il faut autoriser Atlas sur le réseau : accepte pour les réseaux privés seulement.
 
-**Conseil** : La porte utilise le port 47814 et refuse toute adresse extérieure à ta maison ou à Tailscale. Ne l'ouvre jamais sur ta box. Un appareil qui porte des couches d'une IA voit passer des calculs tirés de tes questions : n'ajoute que des appareils à toi.
+**Conseil** : La porte utilise le port 47814, les invitations le port 47815, et chacun refuse toute adresse extérieure à ta maison ou à Tailscale. Ne l'ouvre jamais sur ta box. Un appareil qui porte des couches d'une IA voit passer des calculs tirés de tes questions : n'ajoute que des appareils à toi.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/parc-securite.webp" alt="Capture : Sécurité et arrêt d'urgence du mini-datacenter" width="620">
 
@@ -5479,6 +5526,7 @@ Voir aussi : [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi) · 
 | [Piste](#pcb-gerber) | Trait de cuivre qui remplace un fil sur une carte. Plus le courant est fort, plus elle doit être large. |
 | [Poids](#poids-prepares) | Autre nom des paramètres d'un modèle. |
 | [Port](#ports-reseau) | Numéro de porte d'un programme sur un PC. L'adresse IP est la rue, le port est la porte. |
+| [Prêt éphémère](#parc-autres-pc) | Prêt de la puissance d'un PC qui s'arrête tout seul, après quelques heures ou à la fermeture d'Atlas. |
 | [Prompt](#poser-question) | Le texte de ta demande à l'IA. |
 | [PyTorch](#poids-prepares) | Outil de calcul utilisé pour entraîner des modèles. |
 | [Quantification](#alleger-ia) | Compression d'un modèle pour qu'il prenne moins de mémoire, avec une petite perte de précision. |

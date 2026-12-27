@@ -19,6 +19,7 @@ import io
 import json
 import re
 import shutil
+import threading
 import time
 from collections import Counter
 from urllib.parse import unquote, urljoin, urlsplit, urlunsplit
@@ -36,6 +37,7 @@ MAX_KNOWN = 40_000             # adresses gardées pour un site
 OPEN_FACTOR = 5                # pages ouvertes au total, pour une page apprise : rubriques, doublons…
 PAGE_CHARS = 60_000            # une longue discussion est lue en entier jusque-là
 PASSAGE = 7000
+CREW = 16                       # pages dont les notes se prennent en même temps sur d'autres appareils
 EXTRACT = 6000                 # texte d'origine gardé sous les notes
 THIN = 400                     # en dessous, une page ne sert que par ses liens
 IMAGES_PER_PAGE = 4
@@ -547,11 +549,16 @@ class SiteLearner(Polite, Job):
         self.site, since = site, 0
         site["step"] = "lecture"
         want = words(site["goal"]) if site["goal"] else set()
+        self.crew = {}
         while True:
             self._step()
+            since += self._landed()
             with self.memory.connect() as c:
                 pages = self._count(c, "site_pages", site["id"])
-                row = c.execute("SELECT * FROM site_pages WHERE site=? AND state='a_lire' ORDER BY priority,rowid LIMIT 1", (site["id"],)).fetchone()
+                row = next((r for r in c.execute("SELECT * FROM site_pages WHERE site=? AND state='a_lire' ORDER BY priority,rowid LIMIT ?", (site["id"], len(self.crew) + 1)) if r["url"] not in self.crew), None)
+            if self.crew and (not row or pages.get("lue", 0) + len(self.crew) >= site["max"]):
+                self.cancel.wait(0.1)          # des appareils prennent encore des notes : leurs pages comptent
+                continue
             if not row:
                 break
             if pages.get("lue", 0) >= site["max"] or sum(pages.values()) - pages.get("a_lire", 0) >= site["max"] * OPEN_FACTOR:
@@ -574,6 +581,33 @@ class SiteLearner(Polite, Job):
                     and not c.execute("SELECT 1 FROM site_images WHERE site=? AND state IN ('a_voir','vue')", (site["id"],)).fetchone():
                 why = c.execute("SELECT result FROM site_pages WHERE site=? AND url=?", (site["id"], site["url"])).fetchone()
                 self._nothing(why[0] if why and why[0] else "")
+
+    def _landed(self):
+        """Pages confiées à un appareil et finies depuis le dernier passage. Une panne y est la même que sur ce PC."""
+        learned = 0
+        for url, job in list(self.crew.items()):
+            if not job["thread"].is_alive():
+                del self.crew[url]
+                if job["error"]:
+                    raise job["error"]
+                learned += job["learned"]
+        return learned
+
+    def _hand_over(self, url, digest, learn):
+        """v0.63.0 : un appareil est libre : il prend les notes de cette page pendant que ce PC ouvre la suivante. Faux si personne n'est libre."""
+        if self.share.hands(True) <= 0 or len(self.crew) >= CREW:
+            return False
+        job = {"learned": 0, "error": None, "digest": digest}
+
+        def go():
+            try:
+                job["learned"] = learn()
+            except Exception as exc:
+                job["error"] = exc
+        job["thread"] = threading.Thread(target=go, daemon=True)
+        self.crew[url] = job
+        job["thread"].start()
+        return True
 
     def _nothing(self, why):
         raise Trouble("Atlas n'a rien pu apprendre sur ce site" + (f" : {why}." if why else "."))
@@ -642,7 +676,7 @@ class SiteLearner(Polite, Job):
         digest = hashlib.sha256(text.encode()).hexdigest()
         with self.memory.connect() as c:
             twin = c.execute("SELECT url,note FROM site_pages WHERE site=? AND digest=? AND url<>?", (site["id"], digest, url)).fetchone() if len(text) >= THIN else None
-        if twin:
+        if twin or len(text) >= THIN and any(j["digest"] == digest for j in self.crew.values()):
             self._mark(site, url, "double", "même contenu qu'une autre page", title=page["title"])
             return 0
         pictures = self._candidates(site, url, final, parser) if site["images"] else 0
@@ -654,15 +688,21 @@ class SiteLearner(Polite, Job):
         if row["digest"] == digest and row["note"]:
             self._mark(site, url, "lue", "inchangée", title=page["title"])
             return 0
-        note = self._note(site, page["title"], text)
+        learn = lambda: self._learn(site, row, page["title"], final, text, digest, parser.license)
+        return 0 if self._hand_over(url, digest, learn) else learn()
+
+    def _learn(self, site, row, title, final, text, digest, license):
+        """Notes d'une page déjà ouverte. Renvoie 1 si elle a appris quelque chose."""
+        url = row["url"]
+        note = self._note(site, title, text)
         if not note:
             with self.memory.connect() as c:
                 c.execute("DELETE FROM site_images WHERE site=? AND page=? AND state='a_voir'", (site["id"], url))
-            self._mark(site, url, "ecartee", "rien d'utile à retenir", title=page["title"], digest=digest)
+            self._mark(site, url, "ecartee", "rien d'utile à retenir", title=title, digest=digest)
             return 0
         body = f"Source : {final}\nSite appris : {site['host']}\nThème : {note['theme']}\nNotes d'Atlas, à vérifier avec la source :\n\n{note_body(note)}\n\nExtrait de la page :\n{text[:EXTRACT]}"
-        nid = self._write(row["note"], "Site " + site["host"] + " : " + page["title"], body, "web automatique")
-        self._mark(site, url, "lue", "apprise", title=page["title"], theme=note["theme"], data=json.dumps(note, ensure_ascii=False), digest=digest, license=parser.license, note=nid)
+        nid = self._write(row["note"], "Site " + site["host"] + " : " + title, body, "web automatique")
+        self._mark(site, url, "lue", "apprise", title=title, theme=note["theme"], data=json.dumps(note, ensure_ascii=False), digest=digest, license=license, note=nid)
         return 1
 
     def _failed(self, site, row, exc):
@@ -765,12 +805,16 @@ class SiteLearner(Polite, Job):
 
     def _note(self, site, title, text):
         out = {"theme": "", "summary": "", "facts": [], "problems": [], "steps": []}
-        parts = pieces(text)
+        parts, asks = pieces(text), []
         for i, part in enumerate(parts, 1):
-            self._step()
             goal = f"Ce que la personne veut savoir faire : {site['goal']}\n" if site["goal"] else ""
             where = f" (partie {i} sur {len(parts)})" if len(parts) > 1 else ""
-            data = self._ask(READ, f"{goal}Site : {site['host']}\nPage : {title[:200]}{where}\nPassage :\n<<<\n{part}\n>>>", 1100, light=True)
+            asks.append({"system": READ, "user": f"{goal}Site : {site['host']}\nPage : {title[:200]}{where}\nPassage :\n<<<\n{part}\n>>>", "predict": 1100, "light": True, "source": title + "\n" + part})
+
+        def alone(**a):
+            self._step()
+            return self._ask(**a)
+        for data in self.share.spread(self, asks, alone):
             if not data:
                 continue
             facts, problems, steps = strings(data.get("facts"), 8), cases(data.get("problems"), 4), strings(data.get("steps"), 8)
@@ -903,16 +947,19 @@ class SiteLearner(Polite, Job):
         if site["themes"] is None:
             self._plan(site, pages)
             self._save_site(site)
+        todo = []
         for i, theme in enumerate(site["themes"], 1):
             batches = self._batches([pages[u] for u in theme["pages"] if u in pages], pictures)
-            for n, batch in enumerate(batches, 1):
-                if n <= theme["done"]:
-                    continue
-                self._step()
-                self.message = f"{site['host']} : fiche {i} sur {len(site['themes'])}, {theme['title']}"
-                self._sheet(site, theme["title"] + (f" ({n})" if len(batches) > 1 else ""), batch)
+            todo += [(i, theme, n, theme["title"] + (f" ({n})" if len(batches) > 1 else ""), batch) for n, batch in enumerate(batches, 1) if n > theme["done"]]
+        while todo:                            # v0.63.0 : une fiche par machine capable, écrites en même temps
+            self._step()
+            group = todo[:1 + self.share.hands("fiche")]
+            self.message = f"{site['host']} : fiche {group[0][0]} sur {len(site['themes'])}, {group[0][1]['title']}" + (f", et {len(group) - 1} autre{'s' if len(group) > 2 else ''} en même temps" if len(group) > 1 else "")
+            for (_, theme, n, title, batch), data in zip(group, self.share.spread(self, [self._sheet_ask(site, title, batch) for *_, title, batch in group], self._ask)):
+                self._sheet(site, title, batch, data)
                 theme["done"] = n
                 self._save_site(site)
+            todo = todo[len(group):]
         self._step()
         self._conclusion(site, len(pages))
 
@@ -967,10 +1014,13 @@ class SiteLearner(Polite, Job):
             size += len(text)
         return out
 
-    def _sheet(self, site, title, batch):
+    def _sheet_ask(self, site, title, batch):
         listing = "\n\n".join(f"[{i}] {p['title'][:120]}\n{text}" for i, (p, text) in enumerate(batch, 1))
         goal = f"Ce que la personne veut savoir faire : {site['goal']}\n" if site["goal"] else ""
-        data = self._ask(TEACH, f"{goal}Site : {site['host']}\nThème : {title}\n\nNotes :\n{listing}", 1700) or {}
+        return {"system": TEACH, "user": f"{goal}Site : {site['host']}\nThème : {title}\n\nNotes :\n{listing}", "predict": 1700, "light": "fiche", "source": title + "\n" + listing}
+
+    def _sheet(self, site, title, batch, data):
+        data = data or {}
         sheet = {"summary": one(data.get("summary"), 1500), "know": strings(data.get("know"), 10), "problems": cases(data.get("problems"), 10),
                  "method": strings(data.get("method"), 10), "care": strings(data.get("care"), 10)}
         if not any(sheet.values()):            # réponse illisible : les notes brutes valent mieux que rien

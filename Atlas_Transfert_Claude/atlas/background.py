@@ -5,6 +5,7 @@ import json
 import re
 import threading
 import time
+from collections import deque
 from pathlib import Path
 
 from .worker import secure_write
@@ -59,6 +60,7 @@ class EngineShare:
         self.calm = None               # v0.57.0 : « Garder Windows fluide », branché par fluidite.Fluidity
         self.guard, self.rested = threading.Lock(), False
         self.remote = None             # v0.48.0 : petite IA d'un appareil du mini-datacenter, quand le chat occupe le PC
+        self.hands = lambda light: 0   # v0.63.0 : appareils libres pour ce genre de texte, branché par le mini-datacenter
 
     def interrupt(self, job=None):
         """Coupe la génération d'une tâche autonome ; sans effet sur une réponse du chat."""
@@ -89,12 +91,13 @@ class EngineShare:
         finally:
             self.wanted.clear()
 
-    def ask(self, job, system, user, predict=700, ctx_max=8192, model="auto", images=(), light=False):
+    def ask(self, job, system, user, predict=700, ctx_max=8192, model="auto", images=(), light=False, source="", here=False):
         """Réponse JSON du modèle local, ou None après deux réponses illisibles. ``images`` : base64, pour un modèle qui voit.
 
-        ``light`` : une petite IA y suffit. Un appareil du mini-datacenter, s'il est libre, le fait à la place du PC."""
-        if light and self.remote and model == "auto" and not images:
-            data = parse_object(self.remote(job, system, user, predict, light=True))
+        ``light`` : une petite IA y suffit. Un appareil du mini-datacenter, s'il est libre, le fait à la place du PC.
+        ``source`` : texte lu, pour contrôler ce qu'un appareil en a retenu. ``here`` : ce PC commence tout de suite."""
+        if light is True and not here and self.remote and model == "auto" and not images:
+            data = self.afar(job, system, user, predict, True, source)
             if data is not None:
                 return data
         failures = 0
@@ -104,7 +107,7 @@ class EngineShare:
             if hasattr(job, "resting"):
                 job.resting = calm
             if calm or self.wanted.is_set() or not self.lock.acquire(timeout=1):
-                data = parse_object(self.remote(job, system, user, predict)) if self.remote and model == "auto" and not images else None
+                data = self.afar(job, system, user, predict, light, source) if self.remote and model == "auto" and not images else None
                 if data is not None:
                     return data
                 time.sleep(1 if calm else 0.05)
@@ -136,6 +139,69 @@ class EngineShare:
                 return data
             failures += 1
         return None
+
+
+    def afar(self, job, system, user, predict, light=False, source=""):
+        """Texte écrit par un appareil relié, contrôlé ici avant de servir. None : aucun appareil libre, ou réponse refusée."""
+        data = parse_object(self.remote(job, system, user, predict, light=light))
+        if data is None or not source:
+            return data
+        from .parc.controle import check
+        data, dropped = check(data, source)
+        if dropped:
+            self.told(f"{dropped} information{'s' if dropped > 1 else ''} d'un appareil retirée{'s' if dropped > 1 else ''} : introuvable{'s' if dropped > 1 else ''} dans la source." + ("" if data else " Ce PC refait ce texte."))
+        return data
+
+    told = staticmethod(lambda text: None)      # journal du mini-datacenter
+
+    def spread(self, job, asks, alone):
+        """v0.63.0 : plusieurs demandes à la fois, une par appareil libre, pendant que ce PC avance de son côté. Réponses dans l'ordre.
+
+        ``alone(**demande)`` : comment ce PC fait une demande lui-même. Ce qu'un appareil refuse ou rate revient toujours au PC."""
+        if len(asks) < 2 or not self.remote:
+            return [alone(**a) for a in asks]
+        todo, out, over = deque(enumerate(asks)), [None] * len(asks), threading.Event()
+
+        class Far:
+            message = getattr(job, "message", "")
+
+            @staticmethod
+            def check():
+                job.check()
+                if over.is_set():
+                    raise Stopped()
+
+        def far():
+            while not over.is_set():
+                try:
+                    i, a = todo.pop()               # le PC prend au début, les appareils à la fin
+                except IndexError:
+                    return
+                try:
+                    out[i] = self.afar(Far, a["system"], a["user"], a.get("predict", 700), a.get("light") or False, a.get("source", ""))
+                except Exception:
+                    out[i] = None
+                if out[i] is None:
+                    todo.append((i, a))
+                    return
+        team = [threading.Thread(target=far, daemon=True) for _ in range(min(self.hands(asks[0].get("light")), len(asks) - 1))]
+        for t in team:
+            t.start()
+        try:
+            while True:
+                try:
+                    i, a = todo.popleft()
+                except IndexError:
+                    if any(t.is_alive() for t in team):
+                        job.check()
+                        time.sleep(0.05)
+                        continue
+                    if todo:                        # rendue par un appareil entre les deux lectures
+                        continue
+                    return out
+                out[i] = alone(**a, here=bool(team))
+        finally:
+            over.set()
 
 
 class Job:

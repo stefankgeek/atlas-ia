@@ -21,6 +21,7 @@
   <script defer src="/atelier.js"></script>
   <script defer src="/savoir.js"></script>
   <script defer src="/agent.js"></script>
+  <script defer src="/voisins.js"></script>
   <script defer src="/parc.js"></script>
   <script defer src="/neural.js"></script>
   <script defer src="/noyau.js"></script>
@@ -88,6 +89,7 @@
           <summary class="nav" title="Tes disques, tes autres PC et tes cartes graphiques"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-network"/></svg> Appareils connectés<span class="nav-dot hidden" title="Quelque chose t'attend ici"></span></summary>
           <div class="nav-children">
             <button id="parc-open" class="nav" title="Réunir la puissance de tes PC, téléphones, tablettes et mini-ordinateurs"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-server-cog"/></svg> Mini-datacenter <span id="parc-count" class="nav-count hidden" title="Appareils présents">0</span></button>
+            <button id="pcs-open" class="nav" title="Inviter d'un clic un PC où Atlas est ouvert, et choisir la puissance prêtée"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-monitor"/></svg> Mes autres PC</button>
             <button id="core-list-open" class="nav" title="Tes appareils un par un : connecté ou non, charge, et ce qui travaille"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-monitor"/></svg> Le noyau</button>
             <button id="phone-open" class="nav" title="Parler à Atlas et suivre ses travaux depuis ton téléphone"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-smartphone"/></svg> Mon téléphone</button>
             <button id="storage-open" title="Où ranger les fichiers lourds" class="nav"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-hard-drive"/></svg> Disques &amp; NAS</button>
@@ -627,10 +629,34 @@
       </section>
       <section class="panel">
         <div class="panel-heading"><h3>Prêter ce PC à un autre Atlas</h3><button type="button" class="info" data-info="parcrejoindre" aria-label="À quoi ça sert ?">i</button></div>
-        <label class="field">Invitation copiée sur l'autre PC<input id="parc-invitation" autocomplete="off" spellcheck="false" placeholder="atlas:192.168.1.20:47814:…"></label>
+        <p class="hint">Le plus simple : invite l'autre PC d'un clic, sans rien copier.</p><div class="button-row"><button id="parc-pcs" class="primary">Mes autres PC</button></div>
+        <label class="field">Ou une invitation copiée sur l'autre PC<input id="parc-invitation" autocomplete="off" spellcheck="false" placeholder="atlas:192.168.1.20:47814:…"></label>
         <div class="button-row"><button id="parc-join" class="secondary">Rejoindre</button><button id="parc-leave" class="secondary danger hidden">Ne plus prêter ce PC</button></div>
         <p id="parc-join-text" class="hint" role="status"></p>
       </section>
+    </div>
+  </dialog>
+  <dialog id="pc-dialog" class="dialog wide-dialog">
+    <div class="dialog-header"><div><h2>Mes autres PC <button type="button" class="info" data-info="autrespc" aria-label="À quoi ça sert ?">i</button></h2><p>Un PC où Atlas est ouvert peut prêter sa puissance à celui-ci. Tu l'invites ici, tu acceptes là-bas.</p></div><button class="close" data-close="pc-dialog" aria-label="Fermer">×</button></div>
+    <div class="dialog-body">
+      <section class="panel"><div class="panel-heading"><h3>Inviter un PC</h3></div><div id="pc-machines" class="pc-list" aria-live="polite"></div><p id="pc-feedback" class="hint" role="status"></p></section>
+      <section class="panel"><div class="panel-heading"><h3>Ce que ce PC prête</h3><button type="button" class="info" data-info="puissance" aria-label="À quoi ça sert ?">i</button></div><div id="pc-lent"></div></section>
+      <section class="panel"><div class="panel-heading"><h3>Invitations</h3><button type="button" class="info" data-info="invitations" aria-label="À quoi ça sert ?">i</button></div>
+        <label class="memory-toggle"><input id="pc-bell" type="checkbox"> Mes autres PC peuvent envoyer une invitation à celui-ci</label>
+        <label class="memory-toggle"><input id="pc-home" type="checkbox"> Aussi sur le réseau de la maison, sans Tailscale</label>
+        <p id="pc-error" class="warning-text hidden"></p></section>
+    </div>
+  </dialog>
+  <dialog id="bell-dialog" class="dialog" aria-labelledby="bell-who">
+    <div class="dialog-header"><div><h2 id="bell-who">Invitation</h2><p id="bell-from"></p></div></div>
+    <div class="dialog-body">
+      <div><p class="hint">Code affiché sur les deux écrans</p><strong id="bell-code" class="pc-code"></strong></div>
+      <div id="bell-power"></div>
+      <label class="field">Pendant combien de temps<select id="bell-time" title="Un prêt pour un temps s'arrête tout seul, ou dès que tu fermes Atlas"></select></label>
+      <label class="memory-toggle"><input id="bell-free" type="checkbox"> Seulement quand personne ne se sert de ce PC</label>
+      <p class="hint">Tes conversations, tes fichiers et ton IA restent sur ce PC. Tu peux arrêter à tout moment dans « Mes autres PC ».</p>
+      <p id="bell-text" class="warning-text" role="status"></p>
+      <div class="button-row"><button id="bell-yes" class="primary">Accepter</button><button id="bell-no" class="secondary">Refuser</button></div>
     </div>
   </dialog>
   <dialog id="core-dialog" class="dialog wide-dialog">
@@ -641,7 +667,7 @@
       <section class="panel"><div class="panel-heading"><h3>Ce qui travaille en ce moment</h3></div><div id="core-works" class="notes-list"></div></section>
       <section class="panel"><div class="panel-heading"><h3>Appareils</h3><span id="core-count" class="hint" role="status"></span></div><div id="core-devices" class="core-list"></div>
         <p id="core-empty" class="hint hidden">Aucun autre appareil pour l'instant. Relie ton téléphone, ou ajoute un PC, un Raspberry Pi ou un NAS dans le mini-datacenter.</p>
-        <div class="button-row"><button id="core-phone" class="secondary">Mon téléphone</button><button id="core-parc" class="secondary">Mini-datacenter</button></div></section>
+        <div class="button-row"><button id="core-phone" class="secondary">Mon téléphone</button><button id="core-pcs" class="secondary">Mes autres PC</button><button id="core-parc" class="secondary">Mini-datacenter</button></div></section>
     </div>
   </dialog>
   <dialog id="neural-dialog" class="neural-dialog" aria-label="Atlas Neural Live"><div id="neural-root"></div><button id="neural-info" type="button" class="info" data-info="neural-live" aria-label="À quoi ça sert ?">i</button></dialog>

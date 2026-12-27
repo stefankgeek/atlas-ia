@@ -30,6 +30,7 @@ import sys
 import tarfile
 import threading
 import time
+import urllib.error
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -959,6 +960,17 @@ class Link:
         return s
 
 
+def certificate(host, port, timeout=8):
+    """Empreinte du certificat présenté à cette adresse. Rien n'est envoyé."""
+    with socket.create_connection((host, port), timeout) as raw:
+        raw.settimeout(timeout)
+        ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        ctx.check_hostname, ctx.verify_mode = False, ssl.CERT_NONE
+        ctx.minimum_version = ssl.TLSVersion.TLSv1_2
+        with ctx.wrap_socket(raw) as s:
+            return hashlib.sha256(s.getpeercert(binary_form=True) or b"").hexdigest()
+
+
 def parse_invite(value):
     if re.match(r"\s*https?://", value):
         raise ValueError("C'est une adresse de page, pas une invitation. Copie la ligne qui commence par « atlas: », sous « Un autre PC Windows ».")
@@ -979,15 +991,44 @@ def secure_write(path, data):
     os.replace(str(tmp), str(path))
 
 
-LIMITS = {"coeurs": 0, "ram": 0.0, "secteur": False, "batterie": 30, "chaleur": 0, "taches": True, "ia": True, "partage": True}
+# v0.63.0 : « puissance », la part de l'appareil prêtée au plus, en % ; « libre », seulement quand personne ne s'en sert.
+LIMITS = {"coeurs": 0, "ram": 0.0, "puissance": 0, "libre": False, "secteur": False, "batterie": 30, "chaleur": 0, "taches": True, "ia": True, "partage": True}
+QUIET = 120             # secondes sans souris ni clavier avant de considérer que personne ne se sert de l'appareil
 
 
 def merge(remote, local):
     """La plus prudente des deux limites gagne, réglage par réglage. 0 veut dire « automatique »."""
     r, l = {**LIMITS, **{k: v for k, v in (remote or {}).items() if k in LIMITS}}, {**LIMITS, **{k: v for k, v in (local or {}).items() if k in LIMITS}}
     least = lambda a, b: min(x for x in (a, b) if x) if a or b else 0
-    return {"coeurs": int(least(r["coeurs"], l["coeurs"])), "ram": float(least(r["ram"], l["ram"])), "secteur": bool(r["secteur"] or l["secteur"]), "batterie": max(r["batterie"], l["batterie"] if "batterie" in (local or {}) else 0),
+    return {"coeurs": int(least(r["coeurs"], l["coeurs"])), "ram": float(least(r["ram"], l["ram"])), "puissance": int(least(r["puissance"], l["puissance"])), "libre": bool(r["libre"] or l["libre"]), "secteur": bool(r["secteur"] or l["secteur"]), "batterie": max(r["batterie"], l["batterie"] if "batterie" in (local or {}) else 0),
             "chaleur": least(r["chaleur"], l["chaleur"]), **{k: bool(r[k] and l[k]) for k in ("taches", "ia", "partage")}}
+
+
+def cores_for(limits, cores=None):
+    """Cœurs prêtés au plus. Sans réglage, la moitié : l'appareil reste utilisable."""
+    cores = cores or os.cpu_count() or 1
+    auto = max(1, round(cores * limits["puissance"] / 100)) if limits.get("puissance") else max(1, cores // 2 if cores > 2 else cores)
+    return max(1, min(limits.get("coeurs") or auto, auto if limits.get("puissance") else cores, cores))
+
+
+def idle_seconds():
+    """Secondes depuis la dernière action à la souris ou au clavier. None quand le système ne le dit pas."""
+    try:
+        if WINDOWS:
+            import ctypes
+
+            class Info(ctypes.Structure):
+                _fields_ = [("size", ctypes.c_uint32), ("time", ctypes.c_uint32)]
+            info = Info(ctypes.sizeof(Info), 0)
+            if not ctypes.windll.user32.GetLastInputInfo(ctypes.byref(info)):
+                return None
+            return ((ctypes.windll.kernel32.GetTickCount() - info.time) & 0xFFFFFFFF) / 1000
+        if MAC:
+            found = re.search(r'"HIDIdleTime"\s*=\s*(\d+)', run(["ioreg", "-c", "IOHIDSystem", "-d", "4"]))
+            return int(found.group(1)) / 1e9 if found else None
+    except (OSError, AttributeError, ValueError):
+        pass
+    return None
 
 
 class Client:
@@ -1004,14 +1045,12 @@ class Client:
 
     # ------------------------------------------------------------------ limites
     def threads(self):
-        cores = os.cpu_count() or 1
-        auto = max(1, cores // 2 if cores > 2 else cores)          # par défaut, la moitié des cœurs : l'appareil reste utilisable
-        return max(1, min(self.limits["coeurs"] or auto, cores))
+        return cores_for(self.limits)
 
     def ram(self):
-        """RAM prêtable maintenant, en Gio : jamais plus que la moitié de la RAM libre d'un téléphone, 70 % ailleurs."""
+        """RAM prêtable maintenant, en Gio : la part choisie de la RAM libre. Sans réglage, la moitié sur un téléphone et 70 % ailleurs."""
         _, free = memory()
-        room = free * (0.5 if ANDROID else 0.7)
+        room = free * (min(0.9, self.limits["puissance"] / 100) if self.limits["puissance"] else 0.5 if ANDROID else 0.7)
         return round(max(0.0, min(room, self.limits["ram"] or room)), 1)
 
     def blocked(self):
@@ -1032,16 +1071,40 @@ class Client:
             return "trop chaud (%d °C)" % heat
         if any((g.get("temp") or 0) >= (L["chaleur"] or 88) for g in s.get("gpus") or ()):
             return "carte graphique trop chaude"
+        if L["libre"]:
+            idle = idle_seconds()
+            if idle is not None and idle < QUIET:
+                return "attend que personne ne s'en serve"
+        if not self.share.alive() and self.host_busy():
+            return "son propre Atlas répond en ce moment"
         return ""
+
+    def host_busy(self):
+        """L'Atlas de ce PC répond à la personne : il l'écrit dans un petit fichier, rafraîchi tant que la réponse dure."""
+        try:
+            return self.config.get("fixe", False) and time.time() - (HOME / "occupe").stat().st_mtime < 5
+        except OSError:
+            return False
+
+    def local(self):
+        """Relit les limites et la date de fin choisies sur cet appareil : le curseur agit sans rien redémarrer."""
+        fresh = load() or {}
+        for k in ("limits", "fin", "ia_pc"):
+            if k in fresh:
+                self.config[k] = fresh[k]
+        if self.config.get("fin") and time.time() > self.config["fin"]:       # invitation éphémère terminée
+            say("Le temps choisi pour ce prêt est écoulé.")
+            self.closing.set()
 
     def check(self, done=None):
         if done is not None:
             self.progress = round(done, 3)
-        if self.cancelled.is_set() or self.closing.is_set():
+        if self.cancelled.is_set() or self.closing.is_set() or not self.share.alive() and self.host_busy():
             raise Stop()
 
     # ------------------------------------------------------------------ battement
     def report(self):
+        self.local()
         self.state = self.meter.read()
         why = self.blocked()
         if why:
@@ -1051,13 +1114,15 @@ class Client:
             self.brain.stop()
         with self.lock:
             return {**self.state, "blocked": why, "threads": self.threads(), "lend": self.ram(), "task": self.task, "progress": self.progress if self.task else 0,
-                    "share": self.share.alive(), "engine_ready": engine_ready(), "brain": self.brain_name if self.brain.alive() else "", "error": self.error, "local": self.config.get("limits") or {}}
+                    "share": self.share.alive(), "engine_ready": engine_ready(), "brain": self.brain_name if self.brain.alive() else "", "error": self.error, "local": self.config.get("limits") or {}, "ia_pc": self.config.get("ia_pc") or {}}
 
-    brain_name = ""
+    brain_name, refused, described = "", False, False
 
     def beat(self):
         """Donne des nouvelles au PC et applique sa réponse."""
-        d = self.link.call("/battement", self.report())
+        first = {} if self.described else {"info": describe()}         # v0.63.0 : carte ajoutée ou mémoire changée depuis la dernière fois
+        d = self.link.call("/battement", dict(self.report(), **first))
+        self.described = True
         self.limits = merge(d.get("limits"), self.config.get("limits"))
         if self.task and d.get("cancel") == self.task:
             self.cancelled.set()
@@ -1075,6 +1140,7 @@ class Client:
                 d = self.beat()
                 wait = max(2, min(60, d.get("wait", 5)))
             except PermissionError:
+                self.refused = True
                 self.closing.set()
             except (OSError, ValueError, http.client.HTTPException):
                 wait = 5
@@ -1185,7 +1251,9 @@ class Client:
         return {"nom": name}
 
     def write(self, data):
-        """Fait répondre la petite IA installée sur cet appareil."""
+        """Fait répondre la petite IA installée sur cet appareil, ou l'IA de l'Atlas de ce PC si le travail le demande."""
+        if data.get("ia_pc"):
+            return self.write_big(data)
         model = next((m for m in MODELS if m[0] == self.config.get("model")), None)
         target = HOME / "ia" / model[2] if model else None
         if not target or not target.is_file():
@@ -1220,7 +1288,43 @@ class Client:
                         out.append((c.get("delta") or {}).get("content") or "")
         return {"texte": "".join(out), "ia": model[0], "tokens": timing.get("predicted_n"), "vitesse": round(timing.get("predicted_per_second") or 0, 2), "lecture": round(timing.get("prompt_per_second") or 0, 2)}
 
+    def write_big(self, data):
+        """v0.63.0 : l'IA principale d'un PC qui a son propre Atlas. Seul Ollama, sur ce PC, est appelé ; l'IA n'est jamais modifiée."""
+        own = self.config.get("ia_pc") or {}
+        if not own.get("nom") or not re.match(r"^http://127\.0\.0\.1:\d+$", str(own.get("url"))):
+            raise ValueError("Ce PC n'a pas d'IA à prêter.")
+        if self.share.alive():
+            raise ValueError("Cet appareil prête déjà sa mémoire à une IA répartie.")
+        body = {"model": own["nom"], "stream": True, "think": False, "messages": [{"role": "system", "content": str(data.get("system", ""))}, {"role": "user", "content": str(data.get("user", ""))}],
+                "options": {"num_ctx": 8192, "num_predict": max(16, min(4096, int(data.get("predict", 700)))), "num_thread": self.threads(), "temperature": 0.3}, **({"format": "json"} if data.get("json") else {})}
+        opener, out, last = urllib.request.build_opener(urllib.request.ProxyHandler({})), [], {}
+
+        def ask(body):
+            return opener.open(urllib.request.Request(own["url"] + "/api/chat", json.dumps(body).encode(), {"Content-Type": "application/json"}), timeout=300)
+        try:
+            r = ask(body)
+        except urllib.error.HTTPError as exc:
+            if exc.code != 400:
+                raise ValueError("L'IA de ce PC a refusé.") from None
+            body.pop("think")                               # une IA qui ne sait pas réfléchir refuse ce réglage
+            r = ask(body)
+        with r:                                             # fermer la prise arrête Ollama aussitôt
+            for line in r:
+                self.check()
+                last = json.loads(line.decode())
+                if last.get("error"):
+                    raise ValueError(str(last["error"])[:200])
+                out.append((last.get("message") or {}).get("content") or "")
+        speed = lambda n, t: round((last.get(n) or 0) * 1e9 / last[t], 2) if last.get(t) else 0
+        return {"texte": "".join(out), "ia": own["nom"], "tokens": last.get("eval_count"), "vitesse": speed("eval_count", "eval_duration"), "lecture": speed("prompt_eval_count", "prompt_eval_duration")}
+
+    def rest(self, kind, seconds):
+        """Une carte graphique ne se bride pas : après un texte, l'appareil se repose pour respecter la part choisie en moyenne."""
+        part = self.limits["puissance"]
+        return min(120, seconds * (100 - part) / part) if kind == "texte" and 0 < part < 100 else 0
+
     def work(self, task):
+        begin = time.monotonic()
         with self.lock:
             self.task, self.progress = task["id"], 0.0
             self.cancelled.clear()
@@ -1241,8 +1345,10 @@ class Client:
                 return
             try:
                 self.link.call("/resultat", answer, 60)
+                self.closing.wait(self.rest(task.get("kind"), time.monotonic() - begin))
                 return
             except PermissionError:
+                self.refused = True
                 self.closing.set()
             except (OSError, ValueError, http.client.HTTPException):
                 continue
@@ -1301,7 +1407,7 @@ class Client:
             pass
         finally:
             self.close()
-        return 0
+        return 2 if self.refused else 0
 
     def close(self):
         self.closing.set()
@@ -1381,6 +1487,8 @@ def main(argv=None):
     l = sub.add_parser("limites", help="limites de cet appareil, prioritaires sur celles d'Atlas")
     l.add_argument("--coeurs", type=int, help="0 : automatique")
     l.add_argument("--ram", type=float, help="Gio prêtés au plus, 0 : automatique")
+    l.add_argument("--puissance", type=int, help="pour cent de l'appareil prêtés au plus, de 10 à 100, 0 : automatique")
+    l.add_argument("--libre", choices=["oui", "non"], help="seulement quand personne ne s'en sert")
     l.add_argument("--secteur", choices=["oui", "non"], help="seulement pendant la charge")
     l.add_argument("--batterie", type=int, help="pour cent en dessous desquels l'appareil s'arrête")
     l.add_argument("--chaleur", type=int, help="°C à ne pas dépasser, 0 : automatique")
@@ -1398,7 +1506,7 @@ def main(argv=None):
     if args.command == "calcul":
         task = json.loads(sys.stdin.buffer.read().decode())
         data, cores = task.get("data") or {}, os.cpu_count() or 1
-        out = bench(max(1, cores // 2 if cores > 2 else cores)) if task["kind"] == "mesure" else reseau(data)
+        out = bench(cores_for({"puissance": int(data.get("puissance") or 0)}, cores)) if task["kind"] == "mesure" else reseau(data)
         sys.stdout.write(json.dumps(out))
         return 0
     if args.command == "etat":
@@ -1414,9 +1522,13 @@ def main(argv=None):
         raise ValueError("Cet appareil n'est pas encore relié. Dans Atlas : « Mini-datacenter », puis « Ajouter un appareil ».")
     if args.command == "limites":
         L = dict(config.get("limits") or {})
-        L.update({k: v for k, v in (("coeurs", args.coeurs), ("ram", args.ram), ("batterie", args.batterie), ("chaleur", args.chaleur)) if v is not None})
+        L.update({k: v for k, v in (("puissance", args.puissance), ("coeurs", args.coeurs), ("ram", args.ram), ("batterie", args.batterie), ("chaleur", args.chaleur)) if v is not None})
         if args.secteur:
             L["secteur"] = args.secteur == "oui"
+        if args.libre:
+            L["libre"] = args.libre == "oui"
+        if L.get("puissance") and not 10 <= L["puissance"] <= 100:
+            raise ValueError("Puissance : choisis entre 10 et 100, ou 0 pour automatique.")
         if any(isinstance(v, (int, float)) and not 0 <= v <= 4096 for v in L.values()):
             raise ValueError("Limite invalide.")
         config["limits"] = L

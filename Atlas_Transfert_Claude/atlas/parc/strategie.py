@@ -5,6 +5,8 @@ Un appareil qui ralentit l'ensemble n'est donc jamais retenu, sauf si l'IA ne ti
 
 - Par couches (pipeline) : chaque appareil garde quelques couches et leur mémoire de conversation (cache KV).
 - Par experts (MoE) : les couches restent sur le PC, seuls des experts partent sur un appareil.
+- Par le SSD (v0.63.0) : ce qui ne tient dans aucune mémoire reste dans le fichier, que llama.cpp relit au besoin (mmap). Très lent, mais une
+  IA trop grosse pour toutes les machines réunies démarre quand même. Avec un modèle MoE, seuls les experts choisis sont relus.
 - Décodage spéculatif : le PC devine plusieurs mots d'avance, avec une petite IA ou d'après le texte déjà écrit.
 
 Les vitesses affichées sont toujours mesurées. Une estimation sert seulement à choisir quoi essayer d'abord.
@@ -20,6 +22,7 @@ from pathlib import Path
 from .. import gguf_file, gpu
 from ..background import Stopped
 from ..llamacpp import LOG, NO_WINDOW, PREFIX, LlamaCpp
+from ..worker import secure_write
 
 SHARED = PREFIX + "reparti/"
 GIB, MIB = 1024 ** 3, 1024 ** 2
@@ -29,6 +32,7 @@ MODES = {"auto": "Automatique", "performance": "Performance", "capacite": "Capac
 PROMPTS = ("Explique en français comment fonctionne un moteur électrique : le rotor, le stator, le champ magnétique et le courant. Donne ensuite trois exemples d'appareils de la maison qui en contiennent un, avec leur puissance habituelle.\n\nRéponse :",
            "Recopie ce programme Python en ajoutant un commentaire à chaque ligne.\n\ndef moyenne(valeurs):\n    total = 0\n    for v in valeurs:\n        total = total + v\n    if len(valeurs) == 0:\n        return 0\n    return total / len(valeurs)\n\nRéponse :\n\ndef moyenne(valeurs):")
 TOKENS = 64
+HISTORY, KEEP = "parc-mesures.jsonl", 500       # chaque essai réel, réussi ou raté : matière première pour améliorer la répartition
 
 
 def anatomy(files):
@@ -64,7 +68,8 @@ def place(model, spots, ctx=CTX):
     ``spots`` : [{"id", "kind": "cpu" | "gpu" | "rpc", "free": octets, "speed": octets/s, "hop": secondes}]. Chaque appareil distant
     coûte un aller-retour par mot : Atlas compare donc toutes les combinaisons, y compris celle qui n'en utilise aucun."""
     n, unit = len(model["layers"]), max(model["layers"]) + model["kv"] * ctx
-    remote, local = [s for s in spots if s["kind"] == "rpc"][:6], [s for s in spots if s["kind"] != "rpc"]
+    # Autant de machines que la personne en relie ; au-delà de six, seules les plus rapides sont combinées, sinon le nombre de cas exploserait.
+    remote, local = sorted((s for s in spots if s["kind"] == "rpc"), key=lambda s: (-s["speed"], s.get("hop", 0)))[:6], [s for s in spots if s["kind"] != "rpc"]
     best = None
     for k in range(len(remote) + 1):
         for chosen in itertools.combinations(remote, k):
@@ -87,7 +92,9 @@ def layer_args(model, spots, plan):
     """Réglages de llama-server pour cette répartition. L'ordre : processeur du PC, appareils, carte du PC, puis la sortie.
 
     La dernière étape (la sortie, un nombre par mot du vocabulaire) reste toujours sur le PC : sinon elle traverserait le réseau à chaque mot."""
-    chosen = [s for s in spots if plan["counts"].get(s["id"]) and s["kind"] != "cpu"]
+    chosen = [s for s in spots if plan["counts"].get(s["id"]) and s["kind"] not in ("cpu", "ssd")]
+    if not chosen:
+        return ["-ngl", "0", "-fit", "off"]
     chosen.sort(key=lambda s: s["kind"] == "gpu")
     split = [plan["counts"][s["id"]] for s in chosen]
     away = sum(split)
@@ -112,6 +119,50 @@ def expert_args(model, spots, target, free):
                      "-ot", r"blk\.(%s)\.ffn_.*_exps.*=%s" % ("|".join(sorted(names, key=int)), target["buffer"])], "layers": len(names)}
 
 
+def cohesion(model, spots, ctx=CTX):
+    """Modèle MoE plus gros que la mémoire : tout ce qui sert à chaque mot au plus près, et les experts là où il reste de la place.
+
+    Ordre des experts : carte du PC, puis appareils du plus rapide au plus lent, puis mémoire et SSD du PC. None si ce PC ne peut pas porter le reste."""
+    if not model["moe"]:
+        return None
+    cards, away = [s for s in spots if s["kind"] == "gpu"], sorted((s for s in spots if s["kind"] == "rpc"), key=lambda s: (s.get("hop", 0), -s["speed"]))
+    ram = sum(s["free"] for s in spots if s["kind"] == "cpu")
+    base = model["total"] - sum(model["experts"]) + model["kv"] * ctx * len(model["layers"])
+    card = next((s for s in cards if s["free"] - SPARE >= base), None)
+    if not card and ram < base:
+        return None
+    left, rules, used = [i for i, e in enumerate(model["experts"]) if e], [], []
+    kept = 0
+    for s in [*([card] if card else []), *away]:
+        room, mine = s["free"] - SPARE - (base if s is card else 0), []
+        while left and room >= model["experts"][left[0]]:
+            room -= model["experts"][left[0]]
+            mine.append(str(left.pop(0)))
+        if mine and s is card:
+            kept = len(mine)
+        elif mine:
+            used.append(s)
+            rules += ["-ot", r"blk\.(%s)\.ffn_.*_exps.*=%s" % ("|".join(mine), s["buffer"])]
+    if left:
+        rules += ["-ot", r"blk\.(%s)\.ffn_.*_exps.*=CPU" % "|".join(map(str, left))]
+    devices = [*([card["device"]] if card else []), *(s["device"] for s in used)]
+    args = [*(["--device", ",".join(devices)] if devices else []), "-ngl", str(len(model["layers"]) + 1) if card else "0"]
+    if len(devices) > 1:
+        args += ["-ts", ",".join(["1"] * bool(card) + ["0"] * len(used))]
+    return {"args": [*args, "-fit", "off", *rules], "remote": [s["id"] for s in used], "ssd": bool(left) and sum(model["experts"][i] for i in left) + (0 if card else base) > ram, "layers": len(model["experts"]) - len(left), "card": kept}
+
+
+def disk_speed(path, size=32 * MIB, spots=4):
+    """Vitesse de lecture du disque qui porte cette IA, en octets par seconde, à des endroits pris au hasard."""
+    import random
+    total, begin, done = Path(path).stat().st_size, time.perf_counter(), 0
+    with open(path, "rb", buffering=0) as f:
+        for _ in range(spots):
+            f.seek(random.randrange(max(1, total - size)))
+            done += len(f.read(size))
+    return done / max(1e-6, time.perf_counter() - begin)
+
+
 def answer_time(r, prompt=400, words=300):
     """Durée d'une réponse habituelle, en secondes : lire la question, puis écrire."""
     return prompt / max(0.01, r["lecture"]) + words / max(0.01, r["ecriture"])
@@ -127,17 +178,20 @@ class Bench(LlamaCpp):
     def models(self):
         return self.files
 
-    def try_out(self, row, check):
-        """Charge l'IA avec ces réglages et la fait écrire. Le premier passage sert de mise en route et n'est pas compté."""
+    def try_out(self, row, check, slow=False):
+        """Charge l'IA avec ces réglages et la fait écrire. Le premier passage sert de mise en route et n'est pas compté.
+
+        ``slow`` : une partie est relue sur le SSD ; un essai court suffit pour la mesurer."""
         self.files = {"essai": row}
         begin = time.monotonic()
         self.load("essai", CTX)
         out = {"chargement": round(time.monotonic() - begin, 1), "parts": parts(self.path)}
         read = write = first = 0.0
         words = seen = 0
-        for i, prompt in enumerate((PROMPTS[0], *PROMPTS)):
+        for i, prompt in enumerate(("Bonjour", "Le moteur électrique contient") if slow else (PROMPTS[0], *PROMPTS)):
             check()
-            with self._open("/completion", {"prompt": prompt, "n_predict": 16 if not i else TOKENS, "temperature": 0, "ignore_eos": True, "cache_prompt": False}, 600) as r:
+            limit = 1800 if slow else 600
+            with self._open("/completion", {"prompt": prompt, "n_predict": (1 if not i else 8) if slow else 16 if not i else TOKENS, "temperature": 0, "ignore_eos": True, "cache_prompt": False}, limit) as r:
                 t = json.load(r)["timings"]
             if i:
                 read, write, words, seen = read + t["prompt_ms"], write + t["predicted_ms"], words + t["predicted_n"], seen + t["prompt_n"]
@@ -229,7 +283,8 @@ class Strategy:
                 lend, card = d.get("lend", 0) * GIB, next(iter(d.get("gpus") or ()), None) or next((g for g in self.parc.device(i)["info"].get("gpus") or () if (g.get("vram") or 0) >= 2), None)
                 net, m = self.parc.device(i).get("bench", {}).get("reseau_pc") or {}, self.parc.device(i).get("bench") or {}
                 fast = card and int(total) * MIB < (d.get("ram") or 0) * GIB * 0.9
-                rows.append({"id": i if i not in {r["id"] for r in rows} else i + "+" + name, "device": name, "buffer": "RPC0[@%d@]" % order.index(i), "kind": "rpc", "free": int(free) * MIB if fast else min(int(free) * MIB, lend),
+                part = (self.parc.limits(i)["puissance"] or 100) / 100              # v0.63.0 : la carte ne prête que la part de mémoire choisie
+                rows.append({"id": i if i not in {r["id"] for r in rows} else i + "+" + name, "device": name, "buffer": "RPC0[@%d@]" % order.index(i), "kind": "rpc", "free": int(free) * MIB * part if fast else min(int(free) * MIB, lend),
                              "speed": GPU_SPEED.get(card.get("vendor"), 150e9) if fast else (m.get("memoire") or 8) * 1e9, "hop": (net.get("latence") or 5) / 1000 + 8 * 4 * 2048 * 2 / ((net.get("envoi") or 50) * 1e6)})
             elif cfg.get("device") != "cpu":
                 rows.append({"id": name, "device": name, "buffer": name, "kind": "gpu", "free": int(free) * MIB, "speed": 150e9})
@@ -265,9 +320,29 @@ class Strategy:
         if model["moe"]:
             for s in [s for s in spots if s["kind"] == "rpc"][:1 if quick else 3]:
                 i = s["id"].split("+")[0]
-                e = expert_args(model, spots, s, min(s["free"], sum(model["experts"]) / 2 + SPARE if local else s["free"]))
+                e = local and expert_args(model, spots, s, min(s["free"], sum(model["experts"]) / 2 + SPARE if local else s["free"]))
                 if e:
                     out.append({"id": "experts-" + i, "label": f"Experts de {e['layers']} couches sur {self.parc.name(i)}", "devices": [i], "args": self.renumber(e["args"], spots, devices, [i])})
+        if not local:
+            out += self.beyond(files, model, devices, spots, bool(out))
+        return out
+
+    def beyond(self, files, model, devices, spots, fits):
+        """v0.63.0 : l'IA est trop grosse pour ce PC. Toutes les mémoires servent ensemble : carte, RAM, machines reliées, puis SSD."""
+        out, speed = [], disk_speed(files[0])
+        self.parc.say(f"IA plus grosse que la mémoire de ce PC : le reste sera relu sur le disque, mesuré à {speed / 1e9:.1f} Go par seconde.")
+        whole = cohesion(model, spots)
+        if whole:
+            mine = [i for i in devices if any(r.split("+")[0] == i for r in whole["remote"])]
+            where = [x for x in ("la carte" if whole["card"] else "", "la mémoire", ", ".join(self.parc.name(i) for i in mine), "le SSD" if whole["ssd"] else "") if x]
+            out.append({"id": "cohesion", "label": "Experts répartis entre " + ", ".join(where[:-1]) + " et " + where[-1], "devices": mine, "args": self.renumber(whole["args"], spots, devices, mine) if mine else whole["args"], "ssd": whole["ssd"]})
+        room = sum(s["free"] for s in spots if s["kind"] == "cpu")
+        if not fits and room > model["outside"] + model["kv"] * CTX * len(model["layers"]):
+            plan = place(model, [*spots, {"id": "ssd", "kind": "ssd", "free": model["total"] * 4, "speed": speed}])
+            if plan and plan["remote"]:
+                mine = [i for i in devices if any(r.split("+")[0] == i for r in plan["remote"])]
+                out.append({"id": "ssd-" + "-".join(mine), "label": "Couches réparties avec " + ", ".join(self.parc.name(i) for i in mine) + ", le reste sur le SSD", "devices": mine, "args": self.renumber(layer_args(model, spots, plan), spots, devices, mine), "ssd": True})
+            out.append({"id": "ssd", "label": "Ce PC et son SSD", "devices": [], "args": [], "ssd": True})
         return out
 
     @staticmethod
@@ -393,7 +468,7 @@ class Strategy:
                 self.say(f"Essai {k + 1} sur {len(plans)} : {p['label']}", 0.1 + 0.85 * k / len(plans))
                 row = {**p, "at": time.time()}
                 try:
-                    row.update(bench.try_out({"main": files[0], "files": [], "args": self.arguments(p)}, self.check))
+                    row.update(bench.try_out({"main": files[0], "files": [], "args": self.arguments(p)}, self.check, bool(p.get("ssd"))))
                     row["watts"], row["watts_measured"] = self.parc.watts(p["devices"])
                 except Stopped:
                     raise
@@ -401,6 +476,7 @@ class Strategy:
                     row["error"] = str(exc)[:300]
                 bench.stop()
                 rows.append(row)
+                self.remember(name, model, row)
             self.parc.keep_results(name, rows, model)
             good = [r for r in rows if "error" not in r]
             if not good:
@@ -423,6 +499,31 @@ class Strategy:
             for d in self.parc.config["devices"]:
                 self.parc.share(d["id"], d["id"] in keep)
             self.running, self.last_run = False, time.time()
+
+    def remember(self, name, model, row):
+        """Garde chaque essai avec l'état des machines à ce moment : vitesses, réseau, puissance prêtée, échecs. Rien ne quitte ce PC."""
+        def device(i):
+            d, live = self.parc.device(i), self.parc.live.get(i, {})
+            net = (d.get("bench") or {}).get("reseau_pc") or {}
+            return {"id": i, "nom": d["name"], "latence_ms": net.get("latence"), "envoi_mbit": net.get("envoi"), "reception_mbit": net.get("reception"), "puissance": self.parc.limits(i)["puissance"] or None, "memoire_gio": live.get("lend")}
+        entry = {"at": round(row["at"]), "ia": name, "octets": model["total"], "moe": model["moe"], "mode": self.parc.config["mode"], **{k: row.get(k) for k in ("id", "label", "ssd", "lecture", "ecriture", "attente_ms", "chargement", "parts", "watts", "error")}, "appareils": [device(i) for i in row["devices"]]}
+        try:
+            secure_write(self.parc.file.parent / HISTORY, "".join(json.dumps(x, ensure_ascii=False) + "\n" for x in [*self.history(), entry][-KEEP:]).encode())
+        except OSError as exc:
+            self.parc.say(f"Mesure non gardée : {exc}")
+
+    def history(self):
+        """Tous les essais gardés, du plus ancien au plus récent. Une ligne abîmée est ignorée."""
+        rows = []
+        try:
+            for line in (self.parc.file.parent / HISTORY).read_text(encoding="utf-8").splitlines():
+                try:
+                    rows.append(json.loads(line))
+                except ValueError:
+                    continue
+        except OSError:
+            pass
+        return rows
 
     def choose(self, rows):
         """Selon le mode : la réponse la plus rapide, la moins gourmande, ou celle qui libère la mémoire de ce PC."""

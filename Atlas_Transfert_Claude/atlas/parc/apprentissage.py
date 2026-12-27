@@ -212,7 +212,7 @@ class Learning:
             return "Refusé : la note recalculée par l'usine neuronale est différente.", False
         before = dnge.active(name)
         old = json.loads(before["metrics"]).get("test_scellé", 0) if before else None
-        metrics = {"validation": best["validation"], "test_scellé": again, "paramètres": appareil.count(best["plan"]), "durée_s": round(sum(w["secondes"] for w in best["travail"].values()), 1), "appareil": "mini-datacenter"}
+        metrics = {"validation": best["validation"], "test_scellé": again, "paramètres": appareil.count(best["plan"]), "durée_s": round(sum(w["secondes"] for w in best["travail"].values()), 1), "appareil": "mini-datacenter", "machines": [self.parc.name(i) for i in best["travail"]]}
         kept = old is None or again >= old
         nid = dnge.save(model, spec, name, metrics, "mini-datacenter", before["id"] if before else None, state="candidat" if kept else "rejeté")
         if kept:
