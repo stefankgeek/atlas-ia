@@ -18,6 +18,8 @@ version de modèle supprimée ; aucun changement de format de données ni de num
   aucune performance enregistrée pour une tâche expirée, interrompue ou rejetée.
   Les poids neuronaux distants doivent être représentables en float32 et finis.
   Si tous les exercices sont désactivés, le mode continu attend.
+- PyTorch : reconnaissance du Python Windows installé directement à la racine du dossier,
+  en plus des environnements virtuels existants. Un test reproduit ce cas.
 - CI : job additionnel PyTorch CPU Linux/Windows, bloquant la fabrication de l'installeur.
   Il ne prouve pas la compatibilité des GPU physiques, des téléphones ou du NAS.
 

@@ -23,7 +23,10 @@ ABSENT = "Gardé dans le dossier des données : PyTorch est nécessaire pour l'i
 
 def version():
     """Version de PyTorch dans l'environnement des moteurs, « » s'il n'y est pas. Lue dans ses fichiers : l'importer prend plusieurs secondes."""
-    home = Path(guardian.worker_python()).parents[1]
+    executable_dir = Path(guardian.worker_python()).parent
+    # Un Python Windows standard place python.exe à la racine, contrairement à un venv (Scripts/python.exe).
+    # Sous Unix, le Python est normalement dans bin/. Dans tous les cas, ne lire que son propre environnement.
+    home = executable_dir.parent if executable_dir.name.lower() in ("scripts", "bin") else executable_dir
     for file in (home / "Lib/site-packages/torch/version.py", *home.glob("lib/python*/site-packages/torch/version.py")):
         try:
             found = re.search(r"__version__\s*=\s*['\"]([^'\"]+)", file.read_text(encoding="utf-8", errors="replace"))
