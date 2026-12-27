@@ -845,7 +845,7 @@ v0.63.0-exp (une seule version pour tout), 27/12/2026 :
 - NON vérifié : le vrai PC Windows de la personne, l'entraînement sur une carte graphique, une vraie machine NVIDIA reliée, deux vrais PC par Tailscale, REVENIR_VERSION_OFFICIELLE.bat et l'arrêt d'une commande sous Windows, une vraie IA qui modifie le programme d'Atlas, l'effacement d'une vraie version entraînée depuis « Créations d'Atlas ».
 
 v0.63.1-exp (PyTorch reconnu, réponses longues), 27/12/2026 :
-- Suite complète sous Linux, fichier par fichier, avec un vrai PyTorch : 1 323 tests, 23 ignorés. Un échec, le numéro de version sous le logo, corrigé puis relancé seul avec succès.
+- Suite complète sous Linux, fichier par fichier, avec un vrai PyTorch : 1 323 tests, 23 ignorés. Un échec, le numéro de version oublié dans deux fichiers, corrigé puis relancé seul avec succès.
 - PyTorch : constat sur le vrai PC Windows, en lecture seule. PyTorch 2.16.0+cpu y est installé dans .venv_neural, et Atlas 0.60.1 le disait absent.
 - Même situation refaite sous Linux : Atlas sans PyTorch, moteurs dans un autre environnement qui l'a. Version affichée, réseau vérifié puis mis en service.
 - Page « Croissance neuronale » : les trois cas (installé, absent, bloqué) dessinés dans Chromium avec des données imitées.
