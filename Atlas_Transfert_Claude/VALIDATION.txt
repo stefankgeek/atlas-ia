@@ -854,6 +854,7 @@ v0.63.1-exp (PyTorch reconnu, réponses longues), 27/12/2026 :
 
 v0.63.2-exp (nouveaux neurones visibles dans Neural Live), 27/12/2026 :
 - Suite complète sous Linux, avec un vrai PyTorch : 1 327 tests réussis, 21 ignorés.
+- Certificat du mini-datacenter : 12 créations simultanées sur 12 échouaient, aucune après correction. Trouvé par un contrôle de GitHub.
 - Constat sur le vrai PC Windows, en lecture seule : 10 réseaux en service, dont 9 créés le même soir, et 128 neurones ajoutés à l'addition. Neural Live les montrait sans dire qu'ils étaient neufs.
 - Vraie création puis vraie croissance d'un réseau pendant que Neural Live était ouvert dans Chromium : le cadre passe de « Aucun réseau créé » à 256 nouveaux neurones, et la ligne apparaît au tableau.
 - Rendu regardé dans Chromium : thèmes clair et sombre, sans WebGL, fenêtre étroite.

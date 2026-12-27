@@ -21,6 +21,7 @@ from pathlib import Path
 from .ollama import Engine
 from .resources import hardware
 
+CREATING=threading.Lock()               # une seule identité par dossier, même demandée par deux parties d'Atlas à la fois
 DEFAULT=Path(os.getenv("LOCALAPPDATA",Path.home()/".local/share"))/"Atlas IA Worker"
 
 
@@ -34,6 +35,12 @@ def secure_write(path,data):
 
 
 def setup(path):
+    """Identité et certificat du dossier, créés la première fois."""
+    with CREATING:
+        return _setup(path)
+
+
+def _setup(path):
     path=Path(path);path.mkdir(parents=True,exist_ok=True)
     cfg=path/"identite.json";crt=path/"certificate.pem";key=path/"private.key"
     if cfg.exists() and crt.exists() and key.exists():

@@ -15,8 +15,9 @@ Les réseaux créés par l'intelligence évolutive étaient bien là, mais montr
 - **Des noms clairs** : « la loi d'Ohm » au lieu de « périodique v1 ». Le nom technique reste dans la fiche.
 - **Une ligne au tableau** quand un réseau entre en service pendant que tu regardes.
 - **Réparation** : après beaucoup d'essais non retenus, les réseaux en service les plus anciens disparaissaient de la vue. Ils sont maintenant tous montrés.
+- **Réparation** : au premier démarrage du mini-datacenter, deux parties d'Atlas pouvaient créer son certificat en même temps, et il refusait parfois de s'ouvrir.
 
-Code : `atlas/neural_live/carte.py`, `atlas/evolutive/dnge.py`, `atlas/static/neural.js`, `neural.css`. Tests : `tests/test_neural_live.py`.
+Code : `atlas/neural_live/carte.py`, `atlas/worker.py`, `atlas/evolutive/dnge.py`, `atlas/static/neural.js`, `neural.css`. Tests : `tests/test_neural_live.py`.
 
 ## Nouveau v0.63.1 : des réponses longues jusqu'au bout, et PyTorch reconnu
 
