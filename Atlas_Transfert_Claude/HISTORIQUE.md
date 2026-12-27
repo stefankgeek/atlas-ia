@@ -6,6 +6,15 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.57.0 : Windows reste fluide
+
+- **Les tâches de fond attendent quand tu te sers du PC** : « Apprendre un site », la veille web et les séances automatiques s'arrêtent dès que tu touches la souris ou le clavier, et reprennent après 2 minutes de calme. Avant, une lecture de plusieurs heures occupait la carte qui affiche aussi l'écran.
+- **Un réglage** : « Paramètres », « Protection du PC », « Garder Windows fluide ». Le chat, l'agent et une séance lancée à la main n'attendent pas.
+- **Jusqu'à 7 Go de mémoire vive rendus** : le moteur gardait 8 Go d'anciennes demandes, il en garde 1.
+- **Windows passe avant l'IA** : Ollama donnait à son moteur une priorité plus haute que les autres programmes. Elle est maintenant plus basse.
+
+Code : `atlas/fluidite.py`, `atlas/background.py`, `atlas/ollama.py`. Mode d'emploi : fiche « Garder Windows fluide ».
+
 ## Nouveau v0.55.0 : relier deux PC, avec la vraie cause quand ça bloque
 
 - **« L'autre PC ne répond pas »** : au lieu d'un message technique en anglais, Atlas dit quoi vérifier, et conseille Tailscale quand la liaison directe est bloquée.

@@ -38,6 +38,9 @@ def executable():
     return None
 
 
+CACHE_MIB = "1024"      # v0.57.0 : mémoire vive gardée pour d'anciennes demandes ; llama-server en prend 8 Go sinon
+
+
 def environment(path=None):
     """Environnement du moteur d'Atlas. Avec ``path`` (dossier de données), v0.9.9 ajoute le choix de carte
     graphique enregistré dans gpu.json (carte précise, processeur seul, moteur AMD Vulkan ou ROCm)."""
@@ -48,6 +51,7 @@ def environment(path=None):
         if (Path(path) / PENDING).is_file():
             env["OLLAMA_NOPRUNE"] = "1"      # v0.27.0 : sinon Ollama efface le téléchargement à reprendre
     env.update(OLLAMA_HOST=f"127.0.0.1:{PORT}", OLLAMA_NO_CLOUD="1")
+    env.setdefault("LLAMA_ARG_CACHE_RAM", CACHE_MIB)     # Ollama transmet son environnement à llama-server
     return env
 
 
@@ -159,7 +163,10 @@ def reclaim_orphan(path, wait=15):
 
 
 def bind_to_parent(proc):
-    """Windows : place le moteur dans un « job » fermé avec Atlas, pour qu'il ne survive pas à sa fermeture."""
+    """Windows : place le moteur dans un « job » fermé avec Atlas, pour qu'il ne survive pas à sa fermeture.
+
+    v0.57.0 : le job impose aussi une priorité sous la normale, enfants compris. Sans cela, Ollama lance llama-server
+    au-dessus de la normale et il passe avant la barre des tâches."""
     if os.name != "nt" or proc is None:
         return False
     try:
@@ -172,7 +179,7 @@ def bind_to_parent(proc):
         class Basic(ctypes.Structure):
             _fields_ = [("a", ctypes.c_int64), ("b", ctypes.c_int64), ("LimitFlags", wintypes.DWORD),
                         ("c", ctypes.c_size_t), ("d", ctypes.c_size_t), ("e", wintypes.DWORD),
-                        ("f", ctypes.c_size_t), ("g", wintypes.DWORD), ("h", wintypes.DWORD)]
+                        ("f", ctypes.c_size_t), ("PriorityClass", wintypes.DWORD), ("h", wintypes.DWORD)]
 
         class Io(ctypes.Structure):
             _fields_ = [(n, ctypes.c_uint64) for n in ("r", "w", "o", "rb", "wb", "ob")]
@@ -186,7 +193,8 @@ def bind_to_parent(proc):
         if not job:
             return False
         info = Extended()
-        info.Basic.LimitFlags = 0x2000  # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+        info.Basic.LimitFlags = 0x2000 | 0x20  # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE | JOB_OBJECT_LIMIT_PRIORITY_CLASS
+        info.Basic.PriorityClass = 0x4000      # BELOW_NORMAL_PRIORITY_CLASS
         if not k32.SetInformationJobObject(wintypes.HANDLE(job), 9, ctypes.byref(info), ctypes.sizeof(info)):
             return False
         handle = k32.OpenProcess(0x0001 | 0x0100, False, proc.pid)  # TERMINATE | SET_QUOTA

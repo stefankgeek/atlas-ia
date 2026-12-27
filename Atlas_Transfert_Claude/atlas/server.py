@@ -163,6 +163,8 @@ class State:
         self.storage=self.engine.storage=Storage(self)   # v0.32.0
         from .protection import Protection
         self.protection=Protection(self)
+        from .fluidite import Fluidity
+        self.fluidity=self.evolution.calm=Fluidity(path,self.share)   # v0.57.0 : les tâches de fond laissent la place
         from .neurolab import NeuralLab
         self.neurolab=NeuralLab(self)   # v0.33.0
         from .pcb import Workshop
@@ -271,6 +273,7 @@ class State:
         self.neurolab.close()
         self.pcb.close()
         self.protection.close()
+        self.fluidity.close()
         self.speech.close()
         self.evolutive.close()
         self.skill_import.close()
@@ -520,6 +523,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_data(200,self.state.pcb.file((query.get("id") or [""])[0],(query.get("nom") or [""])[0]),"application/octet-stream")
             elif path == "/api/protection":
                 self.json(self.state.protection.view())
+            elif path == "/api/fluidity":
+                self.json(self.state.fluidity.view())
             elif path == "/api/router":
                 self.json(self.state.router.view())
             elif path == "/api/interface":
@@ -858,6 +863,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(getattr(self.state.neurolab,path.rsplit("/",1)[1])(str(data.get("id","")),data.get("confirm")))
             elif path == "/api/protection":
                 self.json(self.state.protection.configure(data))
+            elif path == "/api/fluidity":
+                self.json(self.state.fluidity.configure(data))
             elif path == "/api/router":
                 self.json(self.state.router.configure(data))
             elif path == "/api/router/try":

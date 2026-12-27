@@ -629,6 +629,7 @@ Un second système, **expérimental**, à côté du modèle de langage. Ses rés
 | [Une seule fenêtre](docs/MANUEL.md#une-seule-fenetre) | Relancer Atlas ramène la fenêtre déjà ouverte. S'il est resté bloqué, il propose de le fermer. |
 | [Apparence](docs/MANUEL.md#apparence) | Thème clair, sombre, ou comme Windows. |
 | [Mode expert](docs/MANUEL.md#mode-expert) | Montre tout le temps les outils et réglages avancés, sinon rangés à un clic. |
+| [Windows fluide](docs/MANUEL.md#windows-fluide) | Les tâches de fond attendent quand tu te sers du PC et reprennent en ton absence. |
 | [Protection du PC](docs/MANUEL.md#protection-pc) | Arrête Atlas si la carte graphique chauffe trop ou si la mémoire vive manque. |
 | [Tout arrêter](docs/MANUEL.md#tout-arreter) | Coupe ce qu'Atlas est en train de faire et libère la mémoire. |
 | [Le noyau](docs/MANUEL.md#noyau) | Ton PC et tes appareils en un dessin : connecté ou non, télécommande ou calcul, charge, agent et skill en cours. |
@@ -709,6 +710,7 @@ Le [fichier `.env`](docs/MANUEL.md#jeton-github) garde tes clés et quelques ré
 | Labo sécurité | Testé sur des ports et des sites simulés ; aucun vrai réseau ni vrai site |
 | Choix de l'IA et travail à plusieurs | Essayés avec deux vraies petites IA sous Linux ; le gain de qualité n'est pas mesuré |
 | Rangement des IA | Déplacement de deux vraies IA vers un autre disque sous Linux ; pas sous Windows ni vers un vrai NAS |
+| Windows fluide | Attente et reprise testées avec un moteur imité ; effet sur le menu Démarrer pendant une vraie lecture non mesuré |
 | Protection du PC | Coupure testée avec des mesures simulées ; température d'une vraie carte AMD sous Windows non vérifiée |
 | Laboratoire neuronal | Mélange, allégement et retrait de couches exécutés sur de vraies IA de 0,6 milliard de paramètres sous Linux, sur processeur ; pas sur une grande IA ni sous Windows |
 | Atelier PCB | KiCad installé par Atlas sur un Windows neuf, puis 8 circuits modèles fabriqués et simulés sans erreur sous Windows, et 12 sous Linux ; aucune carte n'a été commandée ni montée |

@@ -56,6 +56,8 @@ class EngineShare:
         self.engine, self.lock = engine, lock
         self.wanted = threading.Event()
         self.holder = None             # tâche qui utilise le moteur en ce moment
+        self.calm = None               # v0.57.0 : « Garder Windows fluide », branché par fluidite.Fluidity
+        self.guard, self.rested = threading.Lock(), False
         self.remote = None             # v0.48.0 : petite IA d'un appareil du mini-datacenter, quand le chat occupe le PC
 
     def interrupt(self, job=None):
@@ -63,6 +65,14 @@ class EngineShare:
         event = getattr(self.engine, "cancel_event", None)
         if event is not None and self.holder is not None and job in (None, self.holder):
             event.set()
+
+    def rest(self, job):
+        """La personne se sert du PC : coupe la génération de cette tâche de fond, jamais celle d'une autre ni une réponse du chat."""
+        event = getattr(self.engine, "cancel_event", None)
+        with self.guard:
+            if event is not None and self.holder is job:
+                self.rested = True
+                event.set()
 
     def claim(self, timeout=30):
         """Demande venant de l'utilisateur. True si le verrou est obtenu ; à rendre avec ``lock.release()``."""
@@ -84,11 +94,14 @@ class EngineShare:
         failures = 0
         while failures < 2:
             job.check()
-            if self.wanted.is_set() or not self.lock.acquire(timeout=1):
+            calm = self.calm is not None and self.calm.waits(job)
+            if hasattr(job, "resting"):
+                job.resting = calm
+            if calm or self.wanted.is_set() or not self.lock.acquire(timeout=1):
                 data = parse_object(self.remote(job, system, user, predict)) if self.remote and model == "auto" and not images else None
                 if data is not None:
                     return data
-                time.sleep(0.05)
+                time.sleep(1 if calm else 0.05)
                 continue
             self.holder = job
             try:
@@ -100,14 +113,15 @@ class EngineShare:
             except Stopped:
                 raise
             except Exception:
-                if self.wanted.is_set() or job.cancel.is_set():
+                if self.wanted.is_set() or self.rested or job.cancel.is_set():
                     continue
                 raise
             finally:
-                self.holder = None
-                interrupted = self.wanted.is_set()
-                if getattr(self.engine, "cancel_event", None) is not None:
-                    self.engine.cancel_event.clear()
+                with self.guard:
+                    self.holder = None
+                    interrupted, self.rested = self.wanted.is_set() or self.rested, False
+                    if getattr(self.engine, "cancel_event", None) is not None:
+                        self.engine.cancel_event.clear()
                 self.lock.release()
             if interrupted:
                 continue
@@ -122,6 +136,8 @@ class Job:
     """Tâche autonome : réglages enregistrés, départs réguliers dans les horaires choisis, arrêt immédiat."""
     FILE = ""
     DEFAULT = {}
+    ALWAYS_PATIENT = False         # vrai pour une lecture qui dure des heures, même lancée par la personne
+    RESTING = "En attente : tu te sers du PC. Atlas reprend après 2 minutes sans souris ni clavier"
 
     def __init__(self, path, share):
         self.path = Path(path) / self.FILE
@@ -129,6 +145,8 @@ class Job:
         self.allowed = lambda: True            # branché par le serveur : faux en indépendance stricte
         self.lock = threading.RLock()
         self.closing, self.cancel = threading.Event(), threading.Event()
+        self.resting = False                   # v0.57.0 : attend que la personne ne se serve plus du PC
+        self.patient, self.scheduled = self.ALWAYS_PATIENT, False
         self.running, self.message = False, ""
         self.last_run, self.cursor = 0.0, 0
         self.config = json.loads(json.dumps(self.DEFAULT))
@@ -141,6 +159,14 @@ class Job:
                 pass
         self.thread = threading.Thread(target=self._scheduler, daemon=True)
         self.worker = None                     # séance en cours
+
+    @property
+    def message(self):
+        return self.RESTING if self.running and self.resting else self._message
+
+    @message.setter
+    def message(self, text):
+        self._message = text
 
     @staticmethod
     def clean(data):
@@ -180,6 +206,7 @@ class Job:
         self.last_run = time.time()
         self._save()
         self.cancel.clear()
+        self.patient, self.resting = self.ALWAYS_PATIENT or self.scheduled, False
         self.running, self.message = True, message
 
         def run():
@@ -209,7 +236,11 @@ class Job:
             if (not c["enabled"] or self.running or now - self.last_run < c["every_hours"] * 3600
                     or not in_hours(c, time.localtime(now).tm_hour) or not self.allowed()):
                 return False
-            return self.begin() is not False
+            self.scheduled = True              # départ automatique : cette séance laissera la place à la personne
+            try:
+                return self.begin() is not False
+            finally:
+                self.scheduled = False
 
     def _scheduler(self):
         while not self.closing.wait(20):

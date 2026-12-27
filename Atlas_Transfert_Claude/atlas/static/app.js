@@ -936,6 +936,7 @@ const INFOS={
   rangement:"La place prise par chaque sorte de fichier et le disque où elle se trouve. Les conversations et les souvenirs restent sur ce PC : une base ouverte sur un NAS s'abîme à la moindre coupure. Tu peux en faire une sauvegarde automatique plus bas.",
   deplacer:"Atlas copie tes IA, vérifie chaque fichier par son empreinte, change de dossier, puis contrôle que le moteur les retrouve toutes. Sinon il garde l'ancien dossier. L'ancienne copie reste là jusqu'à ce que tu l'effaces. Préfère un SSD : une IA rangée sur un disque dur ou un NAS met longtemps à se charger. Si tu utilises aussi Ollama en dehors d'Atlas, il continuera à chercher ses IA dans l'ancien dossier.",
   copierapide:"Pour une IA du second moteur rangée sur un NAS ou un disque externe : Atlas en garde une copie sur ce PC. Elle se charge plus vite et marche même si l'autre disque est débranché.",
+  fluidite:"La carte graphique qui fait tourner ton IA affiche aussi ton écran. Quand Atlas lit un site ou apprend pendant des heures, la barre des tâches et le menu Démarrer peuvent se bloquer. Avec « Attendre », ces tâches de fond s'arrêtent dès que tu touches la souris ou le clavier, ou qu'un jeu ou un film est en plein écran. Elles reprennent après 2 minutes de calme. Le chat, l'agent et ce que tu viens de lancer toi-même n'attendent pas, sauf « Apprendre un site », qui dure des heures.",
   protection:"Pendant qu'Atlas travaille, il lit la température et la mémoire toutes les 5 secondes. Si une limite est dépassée trois fois de suite, il fait la même chose que « Tout arrêter » et te dit pourquoi. « Non lisible » : ton PC ne donne pas cette température aux programmes, Atlas ne peut donc pas la surveiller. Windows ne donne jamais celle du processeur.",
   routeur:"Atlas reconnaît le sujet de ta demande avec des mots-clés, puis choisit l'IA installée la mieux placée. Rien n'est envoyé sur Internet. Cela ne sert que si le menu « Modèle » du chat est sur « Automatique ». Changer d'IA prend quelques secondes, le temps de la charger.",
   sujets:"Laisse « Atlas choisit », ou donne toi-même une IA à un sujet. L'estimation d'Atlas vient de la taille et de la spécialité de l'IA, pas d'un examen : « Comparer deux IA », dans « Mes IA installées », te donne une vraie réponse. Les IA sans refus ne sont jamais proposées ici.",
@@ -3731,7 +3732,13 @@ $("move-cancel").onclick=()=>api("/api/storage/cancel",{}).catch(dialogError);
     if(fill){$("protection-enabled").checked=c.enabled;$("protection-gpu").value=c.gpu_c;$("protection-cpu").value=c.cpu_c;$("protection-ram").value=c.ram_gb}
   }
   async function load(fill){if($("protection-dialog").open)try{draw(await api("/api/protection"),fill)}catch(e){$("protection-alert").textContent=e.message}}
-  $("protection-open").onclick=()=>{$("protection-dialog").showModal();load(true)};
+  function calm(d){
+    $("fluidity-mode").value=d.config.background;$("fluidity-mode").disabled=!d.available;
+    $("fluidity-now").textContent=!d.available?"Atlas ne sait mesurer ton activité que sous Windows : ici, rien n'attend.":d.config.background==="pleine"?"Les tâches de fond n'attendent pas : Windows peut ramer.":d.in_use?"Tu te sers du PC : les tâches de fond attendent.":"Le PC est libre : les tâches de fond peuvent travailler.";
+  }
+  const fluid=data=>api("/api/fluidity",data).then(calm).catch(e=>{$("fluidity-now").textContent=e.message});
+  $("protection-open").onclick=()=>{$("protection-dialog").showModal();load(true);fluid()};
+  $("fluidity-mode").onchange=()=>fluid({background:$("fluidity-mode").value});
   setInterval(()=>load(false),4000);
   $("protection-form").addEventListener("submit",async e=>{
     e.preventDefault();

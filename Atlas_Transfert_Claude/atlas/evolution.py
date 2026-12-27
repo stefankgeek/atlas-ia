@@ -24,7 +24,7 @@ CLUSTER_REQUEST="managed_memory_request.json"
 
 class Evolution:
     def __init__(self,path,memory,engine,engine_lock,cluster=None):
-        self.data=Path(path);self.cluster=cluster
+        self.data=Path(path);self.cluster=cluster;self.calm=None
         self.root=Path(path)/"neuronal";self.root.mkdir(parents=True,exist_ok=True)
         self.jobs=self.root/"versions";self.jobs.mkdir(exist_ok=True)
         self.config_path=self.root/"evolution.json";self.active_path=self.root/"active.json"
@@ -438,6 +438,7 @@ class Evolution:
                 if not self.config.get("enabled") or self.running:continue
                 if time.time()-self.config.get("last_attempt",0)<self.config.get("interval_hours",24)*3600:continue
                 if time.monotonic()-self.engine.last_activity<600:continue
+                if self.calm is not None and self.calm.must_wait():continue   # v0.57.0 : la personne se sert du PC
                 stats=self.experience.stats()
                 if not stats["ready"] or stats["digest"]==self.config["last_digest"]:continue
                 if stats["total"]-self.config["last_count"]<self.config["min_new"] and self.config["last_digest"]:continue

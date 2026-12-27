@@ -295,12 +295,17 @@
     </div>
   </dialog>
   <dialog id="protection-dialog" class="dialog">
-    <div class="dialog-header"><div><h2>Protection du PC</h2><p>Atlas s'arrête tout seul si ton PC chauffe trop ou manque de mémoire.</p></div><button class="close" data-close="protection-dialog" aria-label="Fermer">×</button></div>
+    <div class="dialog-header"><div><h2>Protection du PC</h2><p>Atlas laisse la place quand tu te sers du PC, et s'arrête s'il chauffe trop ou manque de mémoire.</p></div><button class="close" data-close="protection-dialog" aria-label="Fermer">×</button></div>
     <div class="dialog-body">
       <section class="panel">
         <div class="panel-heading"><h3>En ce moment</h3><button type="button" class="info" data-info="protection" aria-label="À quoi ça sert ?">i</button></div>
         <div id="protection-now" class="metric-grid"></div>
         <p id="protection-alert" class="hint" role="status"></p>
+      </section>
+      <section class="panel">
+        <div class="panel-heading"><h3>Garder Windows fluide</h3><button type="button" class="info" data-info="fluidite" aria-label="À quoi ça sert ?">i</button></div>
+        <label class="field">Tâches de fond quand je me sers du PC<select id="fluidity-mode" title="S'applique tout de suite. Le chat et l'agent ne sont pas concernés"><option value="attendre">Attendre que je ne m'en serve plus (conseillé)</option><option value="pleine">Continuer à pleine vitesse</option></select></label>
+        <p id="fluidity-now" class="hint" role="status"></p>
       </section>
       <section class="panel"><form id="protection-form">
         <h3>Mes limites</h3>

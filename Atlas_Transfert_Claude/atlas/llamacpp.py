@@ -276,12 +276,14 @@ class LlamaCpp:
                 stop_process(proc)
 
     def command(self, model, ctx):
+        from .ollama import CACHE_MIB
         cfg = gpu.load(self.path)
         args = [str(self.binary()), "-m", model["main"], "--host", "127.0.0.1", "--port", str(self.port), "-np", "1", "-c", str(ctx),
                 "--sleep-idle-seconds", str(IDLE.get(self._settings()[1], 300))]
         if model.get("mmproj"):
             args += ["--mmproj", model["mmproj"]]
         env = gpu.apply(os.environ, cfg)
+        env.setdefault("LLAMA_ARG_CACHE_RAM", CACHE_MIB)
         args += model.get("args") or []
         if model.get("args"):
             env["GGML_RPC_NO_RDMA"] = "1"
