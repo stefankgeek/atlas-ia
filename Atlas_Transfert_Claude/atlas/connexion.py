@@ -12,6 +12,8 @@ import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
+from .neural_live import paquets
+
 WAIT = 300
 DONE = "<!doctype html><meta charset=utf-8><title>Atlas</title><body style='font:18px sans-serif;margin:15vh auto;max-width:32em;text-align:center'><h1>{}</h1><p>{}</p>"
 
@@ -33,11 +35,14 @@ def request(method, url, headers=None, body=None, timeout=60, limit=25 * 1024 * 
     if parts.scheme != "https" and parts.hostname not in ("127.0.0.1", "localhost"):
         raise NetError("Adresse sécurisée (https) attendue.")
     req = urllib.request.Request(url, data=body, headers=headers or {}, method=method)
+    site, start = "site:" + paquets.host(url), time.monotonic()
+    paquets.emit("PKT", "s:connecteurs", site, "Demande à un service", body, len(body or b""), state="envoi")
     try:
         with urllib.request.build_opener(_Stay).open(req, timeout=timeout) as r:
             data = r.read(limit + 1)
             if len(data) > limit:
                 raise NetError("Réponse trop volumineuse.")
+            paquets.emit("PKT", site, "s:connecteurs", f"Réponse du service, HTTP {r.status}", data, ms=(time.monotonic() - start) * 1000)
             return r.status, r.headers, data
     except urllib.error.HTTPError as exc:
         raise NetError(f"Le service a répondu {exc.code}.", exc.code, exc.headers, exc.read(20000)) from exc

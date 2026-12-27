@@ -12,6 +12,8 @@ import unicodedata
 import zipfile
 from pathlib import Path
 
+from .neural_live import paquets
+
 
 MAX_FILE = 8 * 1024 * 1024
 MAX_DOCUMENT_TEXT = 350_000
@@ -115,6 +117,8 @@ class Memory:
         try:
             with conn:
                 yield conn
+            if conn.total_changes:
+                paquets.emit("MEM", "s:memoire", "db:atlas", f"{conn.total_changes} ligne{'s' if conn.total_changes > 1 else ''} écrite{'s' if conn.total_changes > 1 else ''}")
         finally:
             conn.close()
 
@@ -340,6 +344,8 @@ class Memory:
             common = asked & subject(text)
             if len(common) >= (web if read else mine) and (not read or {w for w in asked if re.search(r"\d", w)} <= common):       # « esp32 » demandé : la page doit en parler
                 out.append(r)
+        for r in out[:limit]:
+            paquets.emit("MEM", f"note:{r['id']}", "s:memoire", "Souvenir retrouvé pour une réponse", size=len(r["text"].encode()))
         return out[:limit]
 
     def retrieve(self, query, limit=4):

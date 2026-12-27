@@ -1,0 +1,68 @@
+name: Atlas Neural Live (vraie fenêtre Windows)
+
+# Construit Atlas-IA.exe, ouvre Atlas, demande la fenêtre de surveillance et la photographie.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/**"]
+    paths:
+      - "Atlas_Transfert_Claude/atlas/neural_live/**"
+      - "Atlas_Transfert_Claude/atlas/static/neural*"
+      - "bureau/src-tauri/**"
+      - "outils/test_neural_live.py"
+      - ".github/workflows/neural-live.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  mesures:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, python: "3.12"}
+          - {os: macos-latest, python: "3.12"}
+          - {os: windows-latest, python: "3.15"}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: "1"
+    defaults:
+      run:
+        working-directory: Atlas_Transfert_Claude
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest tests.test_neural_live tests.test_noyau tests.test_load -v
+
+  fenetre:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: bureau/src-tauri
+      - name: Fenêtre de bureau
+        shell: pwsh
+        run: |
+          cargo build --release --manifest-path bureau/src-tauri/Cargo.toml
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Copy-Item bureau/src-tauri/target/release/atlas-ia.exe Atlas_Transfert_Claude/Atlas-IA.exe
+          python -m pip install -q -r Atlas_Transfert_Claude/requirements.txt pillow
+      - run: python outils/test_neural_live.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: photo-neural-live
+          path: dist/neural-live.png
+          if-no-files-found: ignore

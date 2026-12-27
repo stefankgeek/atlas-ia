@@ -1,0 +1,282 @@
+"use strict";
+// Atlas Neural Live (v0.59.0) : l'activité mesurée d'Atlas, en 3D. Chaque point est un élément réel, chaque lien une relation réelle, chaque impulsion un échange qui vient d'avoir lieu.
+// Se suffit à lui-même : il sert dans Atlas (menu, fenêtre du noyau, vue plein écran) et dans la fenêtre de surveillance.
+window.NeuralLive=(()=>{
+  const REGIONS={orch:{name:"Orchestration",c:[.66,.82,1],at:[0,0,0],r:29},calcul:{name:"Calcul CPU et GPU",c:[.26,.60,1],at:[-68,6,14],r:25},ia:{name:"Modèles et experts",c:[1,.60,.22],at:[-30,45,-20],r:26},appr:{name:"Apprentissage",c:[.36,.90,.50],at:[34,43,18],r:26},
+    mem:{name:"Mémoire",c:[.70,.47,1],at:[69,4,-12],r:27},res:{name:"Réseau",c:[.13,.85,.92],at:[33,-42,20],r:24},stock:{name:"Stockage",c:[.60,.69,.82],at:[-33,-42,-16],r:23}};
+  const GPU=[.16,.86,.74],TYPES={INF:"Inférence",CALC:"Calcul",ROUTE:"Choix d'un expert",MEM:"Mémoire",APP:"Apprentissage",SYNC:"Synchronisation",PKT:"Paquet",ETAT:"Activité"},LABEL={ETAT:"ÉTAT"},STATES={ok:"Reçu",envoi:"Envoyé",flux:"En cours",erreur:"Erreur"},LIFE={a:"Actif",v:"En veille",h:"Hors ligne"};
+  const LINKS=["Contient","Lancé par","Calcule sur","Occupe la mémoire de","Connecté à","Suivi de","S'appuie sur","Rangé dans","Hébergé par"];
+  const CURVE=6,FAR=184,LATE=1.25,HISTORY=31,ROWS=160,still=matchMedia("(prefers-reduced-motion: reduce)");
+  const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
+  const css=c=>`rgb(${c.map(v=>Math.round(v*255)).join(" ")})`,mix=(a,b,t)=>a+(b-a)*t,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+  const bytes=n=>{if(n==null)return"–";let u=0;while(n>=1024&&u<3){n/=1024;u++}return(u&&n<100?n.toFixed(1):Math.round(n)).toString().replace(".",",")+" "+["o","Ko","Mo","Go"][u]};
+  const clock=t=>{const d=new Date(t*1000);return d.toLocaleTimeString("fr-FR")+","+String(d.getMilliseconds()).padStart(3,"0")};
+  /** Suite de nombres propre à un nom : le même élément retrouve toujours la même place. */
+  function dice(text){let h=2166136261;for(let i=0;i<text.length;i++)h=Math.imul(h^text.charCodeAt(i),16777619);return()=>{h=Math.imul(h^h>>>15,2246822519);h=Math.imul(h^h>>>13,3266489917);h^=h>>>16;return(h>>>0)/4294967296}}
+
+  // ---------------------------------------------------------------- une seule lecture par page, partagée par toutes ses vues
+  class Feed{
+    constructor(){this.views=new Set();this.nodes=[];this.links=[];this.index=new Map();this.place=new Map();this.version=-1;this.after=0;this.a=[];this.s="";this.w=[];this.l=[];this.samples=[];this.events=[];this.wait=[];this.selected="";this.opened="";this.detail=null;this.totals=null;this.first=true;this.timer=0;this.error="";
+      document.addEventListener("visibilitychange",()=>this.tick())}
+    get token(){return document.querySelector('meta[name="atlas-token"]')?.content||""}
+    add(view){this.views.add(view);if(this.nodes.length)view.topology();this.tick()}
+    remove(view){this.views.delete(view)}
+    /** Vues que quelqu'un peut voir. La petite vue du menu se contente d'une mesure toutes les deux secondes. */
+    seen(){return document.hidden?[]:[...this.views].filter(v=>v.visible())}
+    tick(){clearTimeout(this.timer);const seen=this.seen();if(!this.views.size)return;if(!seen.length){this.timer=setTimeout(()=>this.tick(),1500);return}
+      const start=performance.now();this.read().finally(()=>{this.timer=setTimeout(()=>this.tick(),Math.max(150,(seen.some(v=>!v.mini)?1000:2000)-(performance.now()-start)))})}
+    async read(){
+      if(this.busy)return;this.busy=true;
+      try{
+        const q=new URLSearchParams({after:this.after,version:this.version,selected:this.selected,opened:this.opened}),r=await fetch("/api/neural?"+q,{headers:{"X-Local-Token":this.token}});if(!r.ok)throw Error((await r.json().catch(()=>({}))).error||"Atlas ne répond pas.");
+        const d=await r.json();this.error="";if(d.count<this.after){this.events=[];this.wait=[]}
+        if(d.nodes){this.version=d.version;this.nodes=d.nodes.map(([id,r,k,n,p,z],i)=>({id,r,k,n,p,z,i,kids:[]}));this.links=d.links;this.index=new Map(this.nodes.map(n=>[n.id,n]));for(const n of this.nodes)if(n.p>=0)this.nodes[n.p].kids.push(n.i);this.layout()}
+        if(d.a.length===this.nodes.length){this.a=d.a;this.s=d.s;this.w=d.w;this.l=d.l;this.samples.push({t:d.time,index:this.index,a:d.a});if(this.samples.length>HISTORY)this.samples.shift()}
+        this.totals=d.totals;this.cost=d.cost;this.notes=d.notes;this.detail=d.detail||null;this.after=d.count;
+        const drift=Date.now()/1000-d.time,now=performance.now()/1000;
+        if(this.first){this.events=d.events.slice(-ROWS);this.first=false}else for(const e of d.events)this.wait.push([Math.max(now,now+(e.t+drift-Date.now()/1000)+LATE),e]);
+        for(const v of this.views){if(d.nodes)v.topology();v.values()}
+      }catch(e){this.error=e.message||"Atlas ne répond pas.";for(const v of this.views)v.values()}
+      finally{this.busy=false}
+    }
+    /** Les échanges sortent à l'écran dans l'ordre et au rythme où ils ont eu lieu, avec le même retard d'une seconde pour l'impulsion et pour la ligne du tableau. */
+    release(now){let n=0;while(this.wait.length&&this.wait[0][0]<=now){const e=this.wait.shift()[1];this.events.push(e);n++;for(const v of this.views)v.pulse(e,now)}if(n){if(this.events.length>ROWS)this.events.splice(0,this.events.length-ROWS);for(const v of this.views)v.rows()}}
+    /** L'élément nommé par un échange, ou celui qui le contient s'il n'est pas dessiné. */
+    find(id){let n=this.index.get(id);while(!n&&id.includes(":")){id=id.slice(0,id.lastIndexOf(":"));n=this.index.get(id)||this.index.get(id.replace(/^(couche|expert):/,"m:"))}return n}
+    layout(){
+      const near=(list,p)=>{let m=1e9;for(const q of list)m=Math.min(m,(q[0]-p[0])**2+(q[1]-p[1])**2+(q[2]-p[2])**2);return m},around=new Map();
+      const pick=(id,box,center,test,radius)=>{const list=around.get(box)||around.set(box,[]).get(box),d=dice(id);let best=null,far=-1;for(let k=0;k<14;k++){const u=2*d()-1,a=2*Math.PI*d(),s=Math.sqrt(1-u*u),r=radius(d()),p=[center[0]+r*s*Math.cos(a),center[1]+r*u*.86,center[2]+r*s*Math.sin(a)],m=near(list,p)*(test?test(p):1);if(m>far){far=m;best=p}}list.push(best);return best};
+      for(const n of this.nodes){const p=this.place.get(n.id);if(p){const box=n.p>=0&&this.nodes[n.p].r===n.r&&n.z?this.nodes[n.p].id:"="+n.r;(around.get(box)||around.set(box,[]).get(box)).push(p)}}
+      for(const n of this.nodes){
+        const parent=n.p>=0?this.nodes[n.p]:null,zone=REGIONS[n.r]||REGIONS.orch;
+        if(!this.place.has(n.id)){
+          let p;
+          if(!parent||parent.r!==n.r||!n.z)p=pick(n.id,"="+n.r,zone.at,null,v=>zone.r*(.2+.8*Math.cbrt(v)));
+          else{const c=this.place.get(parent.id),k=parent.kids.length;
+            if(n.k==="Couche neuronale"){const i=parent.kids.indexOf(n.i),a=i*.42;p=[c[0]+Math.cos(a)*9,c[1]+(i/k-.5)*20,c[2]+Math.sin(a)*9]}      // les couches se suivent : une spirale, dans leur ordre
+            else{const size=1.6+Math.sqrt(k)*(n.z===2?.95:1.35),out=q=>1+.5*Math.sign((q[0]-c[0])*(c[0]-zone.at[0])+(q[1]-c[1])*(c[1]-zone.at[1]));p=pick(n.id,parent.id,c,out,v=>size*(.45+.55*Math.sqrt(v)))}}
+          this.place.set(n.id,p);
+        }
+        n.at=this.place.get(n.id);n.c=/graphique|vidéo/.test(n.k)&&n.r==="calcul"?GPU:zone.c;
+      }
+      if(this.place.size>this.nodes.length+4000)for(const id of [...this.place.keys()])if(!this.index.has(id))this.place.delete(id);
+    }
+    path(n){const out=[];for(let x=n;x;x=x.p>=0?this.nodes[x.p]:null)out.unshift(x);return out}
+  }
+  const feed=new Feed();
+
+  // ---------------------------------------------------------------- dessin
+  const POINTS=[`#version 300 es
+in vec3 at;in vec4 color;in vec2 look;uniform mat4 view;uniform float scale;out vec4 c;out float kind;
+void main(){gl_Position=view*vec4(at,1.);float s=look.x*scale/gl_Position.w;gl_PointSize=clamp(s>70.?70.+(s-70.)*.3:s,1.6,170.);c=color;kind=look.y;}`,`#version 300 es
+precision mediump float;in vec4 c;in float kind;out vec4 o;
+void main(){vec2 p=gl_PointCoord*2.-1.;float d=length(p);if(d>1.)discard;float a;
+if(kind<.5){float core=smoothstep(.24,.15,d),halo=pow(1.-d,3.);a=core*.95+halo*.6;o.rgb=mix(c.rgb,vec3(1.),core*.5*min(1.,c.a))*a*c.a;}
+else if(kind<1.5){a=smoothstep(.08,.03,abs(d-.24))*.85+pow(1.-d,3.)*.2;o.rgb=c.rgb*a*c.a;}
+else if(kind<2.5){a=smoothstep(.07,.02,abs(d-.62));o.rgb=c.rgb*a*c.a;}
+else{a=smoothstep(.42,.1,d)+pow(1.-d,2.)*.7;o.rgb=mix(c.rgb,vec3(1.),.55)*a*c.a;}
+o.rgb=min(o.rgb,1.);o.a=max(o.r,max(o.g,o.b));}`],LINES=[`#version 300 es
+in vec3 at;in vec4 color;uniform mat4 view;out vec4 c;void main(){gl_Position=view*vec4(at,1.);c=color;}`,`#version 300 es
+precision mediump float;in vec4 c;out vec4 o;void main(){o.rgb=c.rgb*c.a;o.a=max(o.r,max(o.g,o.b));}`];
+  /** Courbe d'un lien : elle s'écarte un peu du centre, toujours de la même façon. */
+  function bend(a,b,t,out){const u=1-t,mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,mz=(a[2]+b[2])/2,len=Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]),k=.16*Math.min(1,len/40),cx=mx*(1+k),cy=my*(1+k),cz=mz+len*.12;out[0]=u*u*a[0]+2*u*t*cx+t*t*b[0];out[1]=u*u*a[1]+2*u*t*cy+t*t*b[1];out[2]=u*u*a[2]+2*u*t*cz+t*t*b[2];return out}
+
+  class View{
+    /** mini : petite vue du menu, sans texte ni souris. */
+    constructor(box,{mini=false,changed=()=>{},rows=()=>{},focused=()=>{}}={}){
+      Object.assign(this,{box,mini,changed,onrows:rows,focused});
+      this.canvas=make("canvas","nl-canvas");this.top=make("canvas","nl-labels");box.append(this.canvas,this.top);
+      this.cam={yaw:.1,pitch:.16,dist:mini?186:FAR,at:[0,0,0]};this.goal={...this.cam,at:[0,0,0]};this.turn=!still.matches;this.pulses=[];this.flash=new Map();this.now=new Float32Array(0);this.focus=null;this.hover=null;this.off=new Set();this.last=0;this.quality=1;this.slow=0;this.frames=0;this.spent=0;
+      this.gl=this.canvas.getContext("webgl2",{antialias:!mini,alpha:true,premultipliedAlpha:true,powerPreference:"low-power"});if(this.gl)this.setup();else this.flat=this.canvas.getContext("2d");
+      this.canvas.addEventListener("webglcontextlost",e=>{e.preventDefault();this.gl=null;this.lost=true});this.canvas.addEventListener("webglcontextrestored",()=>{this.lost=false;this.gl=this.canvas.getContext("webgl2");this.setup();this.topology()});
+      new ResizeObserver(()=>this.resize()).observe(box);this.resize();if(!mini)this.mouse();
+      this.loop=this.loop.bind(this);feed.add(this);requestAnimationFrame(this.loop);
+    }
+    destroy(){this.dead=true;feed.remove(this);this.gl?.getExtension("WEBGL_lose_context")?.loseContext();this.canvas.remove();this.top.remove()}
+    visible(){return!this.dead&&!document.hidden&&!(this.mini&&document.querySelector("dialog[open]"))&&this.box.offsetParent!==null&&this.box.clientWidth>8}
+    get accelerated(){return!!this.gl}
+    setup(){
+      const gl=this.gl,program=([v,f])=>{const p=gl.createProgram();for(const [t,s] of [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);gl.attachShader(p,x)}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));return p};
+      this.points=program(POINTS);this.lines=program(LINES);
+      const lay=(p,parts,stride)=>{const vao=gl.createVertexArray(),buffer=gl.createBuffer();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);for(const [n,size,off] of parts){const at=gl.getAttribLocation(p,n);gl.enableVertexAttribArray(at);gl.vertexAttribPointer(at,size,gl.FLOAT,false,stride*4,off*4)}return{vao,buffer}};
+      this.dots=lay(this.points,[["at",3,0],["color",4,3],["look",2,7]],9);this.wires=lay(this.lines,[["at",3,0],["color",4,3]],7);
+      gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.ONE,gl.ONE_MINUS_SRC_COLOR,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.disable(gl.DEPTH_TEST);
+    }
+    resize(){const ratio=Math.min(this.mini?1.5:2,window.devicePixelRatio||1)*this.quality,w=this.box.clientWidth,h=this.box.clientHeight;if(!w||!h)return;this.W=w;this.H=h;this.ratio=ratio;this.canvas.width=Math.round(w*ratio);this.canvas.height=Math.round(h*ratio);const r=Math.min(2,window.devicePixelRatio||1);this.top.width=Math.round(w*r);this.top.height=Math.round(h*r);this.sharp=r;this.last=0}
+    // ------------------------------------------------ données
+    topology(){const old=this.now,ids=this.ids||[],n=feed.nodes.length,now=new Float32Array(n),was=new Map(ids.map((id,i)=>[id,old[i]]));feed.nodes.forEach((x,i)=>now[i]=was.get(x.id)??0);this.now=now;this.ids=feed.nodes.map(x=>x.id);this.dotData=new Float32Array((n+400)*9);this.wireData=new Float32Array(feed.links.length*CURVE*14);
+      if(this.focus?.id&&!feed.index.has(this.focus.id))this.go(null);this.family();this.xy=new Float32Array(n*4);this.changed(true)}
+    values(){this.changed(false)}
+    rows(){this.onrows()}
+    pulse(e,now){
+      const a=feed.find(e.source),b=feed.find(e.target);for(const n of [a,b])if(n)this.flash.set(n.id,now);
+      if(!a||!b||a===b||this.pulses.length>220||this.off.has(a.r)&&this.off.has(b.r))return;
+      this.pulses.push({a:a.id,b:b.id,start:now,life:still.matches?.6:.9,size:2.6+Math.min(3.4,Math.log10(1+(e.size||0))*.7),c:e.state==="erreur"?[1,.32,.28]:a.c});
+    }
+    /** Ce qui reste bien visible quand on regarde l'intérieur d'un élément. */
+    family(){const f=this.focus;this.inside=null;if(!f)return;const set=new Set();if(f.region){for(const n of feed.nodes)if(n.r===f.region)set.add(n.i)}else{const root=feed.index.get(f.id);if(!root)return;const add=i=>{set.add(i);feed.nodes[i].kids.forEach(add)};add(root.i);for(const [a,b] of feed.links)if(a===root.i)set.add(b);else if(b===root.i)set.add(a)}this.inside=set}
+    // ------------------------------------------------ déplacements
+    /** null : tout Atlas. {region} : une région. {id} : un élément. */
+    go(f){
+      this.focus=f;this.family();const g=this.goal;
+      if(!f){g.at=[0,0,0];g.dist=this.mini?186:FAR;feed.opened=""}
+      else if(f.region){g.at=[...REGIONS[f.region].at];g.dist=88;feed.opened=""}
+      else{const n=feed.index.get(f.id);if(!n)return;g.at=[...n.at];let far=5;for(const k of n.kids){const p=feed.nodes[k].at;far=Math.max(far,Math.hypot(p[0]-n.at[0],p[1]-n.at[1],p[2]-n.at[2]))}g.dist=clamp(far*3.6,17,95);feed.opened=n.id}
+      this.last=0;this.focused();
+    }
+    up(){const f=this.focus;if(!f)return false;if(f.region)this.go(null);else{const n=feed.index.get(f.id),p=n&&n.p>=0?feed.nodes[n.p]:null;this.go(p&&p.r===n.r?{id:p.id}:n?{region:n.r}:null)}return true}
+    home(){Object.assign(this.goal,{yaw:.1,pitch:.16});this.go(null)}
+    zoom(k){this.goal.dist=clamp(this.goal.dist*k,9,420)}
+    mouse(){
+      const c=this.top,cam=this.goal,held=new Map();let moved=0,gap=0;c.tabIndex=0;c.setAttribute("role","img");c.setAttribute("aria-label","Activité d'Atlas en 3D. Flèches : tourner. Plus et moins : zoomer. Échap : revenir au niveau précédent. Le champ « Trouver un élément » donne accès à chaque point.");
+      const turn=(dx,dy)=>{cam.yaw-=dx*.006;cam.pitch=clamp(cam.pitch+dy*.006,-1.5,1.5)},pan=(dx,dy)=>{const k=this.cam.dist/this.H*.9,{right,upv}=this.axes();for(let i=0;i<3;i++)cam.at[i]=clamp(cam.at[i]-right[i]*dx*k+upv[i]*dy*k,-140,140)};
+      c.addEventListener("pointerdown",e=>{c.setPointerCapture(e.pointerId);held.set(e.pointerId,[e.clientX,e.clientY]);moved=0;gap=0;this.turn=false;this.focused()});
+      c.addEventListener("pointermove",e=>{
+        const p=held.get(e.pointerId);if(!p){const r=c.getBoundingClientRect();this.pointer=[e.clientX-r.left,e.clientY-r.top];return}
+        const dx=e.clientX-p[0],dy=e.clientY-p[1];held.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.abs(dx)+Math.abs(dy);
+        if(held.size===2){const [a,b]=[...held.values()],g=Math.hypot(a[0]-b[0],a[1]-b[1]);if(gap)this.zoom(gap/g);gap=g;pan(dx/2,dy/2)}else if(e.buttons&2||e.buttons&4||e.shiftKey)pan(dx,dy);else turn(dx,dy)});
+      const end=e=>{const was=held.has(e.pointerId);held.delete(e.pointerId);gap=0;if(was&&moved<5&&e.type==="pointerup"){const r=c.getBoundingClientRect(),n=this.pick(e.clientX-r.left,e.clientY-r.top);this.select(n?n.id:"")}};c.addEventListener("pointerup",end);c.addEventListener("pointercancel",end);
+      c.addEventListener("pointerleave",()=>{this.pointer=null;this.hover=null});c.addEventListener("contextmenu",e=>e.preventDefault());
+      c.addEventListener("dblclick",e=>{const r=c.getBoundingClientRect(),n=this.pick(e.clientX-r.left,e.clientY-r.top);if(n)this.go({id:n.id});else{const z=this.zone(e.clientX-r.left,e.clientY-r.top);if(z)this.go({region:z})}});
+      c.addEventListener("wheel",e=>{e.preventDefault();this.turn=false;this.zoom(Math.exp(clamp(e.deltaY,-120,120)*.0016));if(e.deltaY<0&&this.hover){const n=feed.index.get(this.hover);if(n)for(let i=0;i<3;i++)cam.at[i]=mix(cam.at[i],n.at[i],.16)}this.focused()},{passive:false});
+      c.addEventListener("keydown",e=>{const k={ArrowLeft:()=>turn(30,0),ArrowRight:()=>turn(-30,0),ArrowUp:()=>turn(0,30),ArrowDown:()=>turn(0,-30),"+":()=>this.zoom(.85),"=":()=>this.zoom(.85),"-":()=>this.zoom(1.18),Home:()=>this.home(),Enter:()=>feed.selected&&this.go({id:feed.selected})}[e.key];if(e.key==="Escape"&&this.up()){e.preventDefault();e.stopPropagation()}else if(k){e.preventDefault();this.turn=false;k()}});
+    }
+    select(id){feed.selected=id;feed.detail=null;this.changed(false);feed.tick()}
+    pick(x,y){let best=null,far=16;if(!this.xy)return null;for(const n of feed.nodes){const i=n.i*4,s=this.xy[i+3];if(s<=0)continue;const d=Math.hypot(this.xy[i]-x,this.xy[i+1]-y)-Math.min(10,s*.35);if(d<far){far=d;best=n}}return best}
+    zone(x,y){let best=null,far=110;for(const [k,z] of Object.entries(REGIONS)){const p=this.project(z.at);if(p){const d=Math.hypot(p[0]-x,p[1]-y);if(d<far){far=d;best=k}}}return best}
+    // ------------------------------------------------ caméra
+    axes(){const {yaw,pitch}=this.cam,cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);return{back:[sy*cp,sp,cy*cp],right:[cy,0,-sy],upv:[-sy*sp,cp,-cy*sp]}}
+    matrix(){const {back,right,upv}=this.axes(),c=this.cam,e=[0,1,2].map(i=>c.at[i]+back[i]*c.dist),f=1/Math.tan(.42),ar=this.W/this.H,k=ar<1.15?f*ar/1.15:f,near=1,far=900,A=(far+near)/(near-far),B=2*far*near/(near-far),d=v=>-(v[0]*e[0]+v[1]*e[1]+v[2]*e[2]);this.eye=e;
+      const X=k/ar,Y=k;return this.m=new Float32Array([right[0]*X,upv[0]*Y,back[0]*A,-back[0],right[1]*X,upv[1]*Y,back[1]*A,-back[1],right[2]*X,upv[2]*Y,back[2]*A,-back[2],d(right)*X,d(upv)*Y,d(back)*A+B,-d(back)])}
+    project(p){const m=this.m;if(!m)return null;const w=m[3]*p[0]+m[7]*p[1]+m[11]*p[2]+m[15];if(w<1)return null;return[(1+(m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12])/w)*this.W/2,(1-(m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13])/w)*this.H/2,w]}
+    // ------------------------------------------------ une image
+    loop(ms){
+      if(this.dead)return;requestAnimationFrame(this.loop);if(!this.visible()||this.lost)return;
+      const now=ms/1000;feed.release(now);
+      // Le PC passe avant : moins d'images quand la carte graphique travaille déjà pour l'IA, ou quand rien ne bouge.
+      const gpu=feed.index.get("gpu:0"),hot=gpu&&feed.a[gpu.i]>=90,c=this.cam,g=this.goal,moving=Math.abs(c.dist-g.dist)>.05||Math.abs(c.yaw-g.yaw)+Math.abs(c.pitch-g.pitch)>.0008||this.pulses.length||c.at.some((v,i)=>Math.abs(v-g.at[i])>.02);
+      const rate=this.mini?(hot?5:10):hot?20:moving||this.turn?30:12;if(ms-this.last<1000/rate-4)return;const step=Math.min(.12,(ms-(this.last||ms))/1000);this.last=ms;const start=performance.now();
+      if(this.turn&&!still.matches){this.sway=(this.sway||0)+step*(this.mini?.22:.12);g.yaw+=Math.cos(this.sway)*step*(this.mini?.14:.1)}const ease=still.matches?1:1-Math.exp(-step*6);c.yaw=mix(c.yaw,g.yaw,ease);c.pitch=mix(c.pitch,g.pitch,ease);c.dist=mix(c.dist,g.dist,ease);for(let i=0;i<3;i++)c.at[i]=mix(c.at[i],g.at[i],ease);
+      const m=this.matrix();this.build(now,step);if(this.gl)this.paint(m);else this.sketch();if(!this.mini)this.words();
+      const took=performance.now()-start;this.spent=this.spent*.95+took*.05;this.fps=rate;
+      // Machine lente : une image moins fine plutôt qu'un affichage saccadé.
+      if(took>18)this.slow++;else if(this.slow>0)this.slow-=.5;if(this.slow>25&&this.quality>.5){this.quality*=.75;this.slow=0;this.resize()}
+    }
+    /** Part visible d'un élément : son niveau de détail dépend de la distance et de ce qu'on regarde. */
+    detail(n,w){let v=n.z===0?1:n.z===1?mix(.62,1,clamp((230-w)/110,0,1)):mix(this.mini?.2:.42,1,clamp((95-w)/45,0,1));if(this.inside)v*=this.inside.has(n.i)?1.15:.16;return this.off.has(n.r)?0:v}
+    build(now,step){
+      const {nodes,links,a,s,w,l}=feed,d=this.dotData,q=this.xy;if(!d||!nodes.length||a.length!==nodes.length){this.count=this.wireCount=0;return}
+      const lit=this.lit=this.lit?.length===nodes.length?this.lit:new Float32Array(nodes.length),glow=1-Math.exp(-step*4);let k=0;const big=this.mini?1.7:1;
+      const put=(p,c,alpha,size,kind)=>{const i=k++*9;d[i]=p[0];d[i+1]=p[1];d[i+2]=p[2];d[i+3]=c[0];d[i+4]=c[1];d[i+5]=c[2];d[i+6]=alpha;d[i+7]=size;d[i+8]=kind};
+      for(const n of nodes){
+        const i=n.i,p=this.project(n.at);if(!p){q[i*4+3]=0;lit[i]=0;continue}
+        const v=this.detail(n,p[2]),known=a[i]>=0,target=known?a[i]/100:0;this.now[i]+=(target-this.now[i])*glow;const act=this.now[i],off=s[i]==="h",hit=this.flash.get(n.id),fresh=hit?Math.max(0,1-(now-hit)/.7):0;
+        // Luminosité, taille et battement viennent de la mesure ; un échange réel ajoute un bref éclat.
+        const beat=still.matches?0:act*.16*Math.sin(now*(1.5+act*6)+i),bright=(off?.24:known?.42+.62*Math.sqrt(act):.5)+fresh*.5,size=(1.7+w[i]/100*5)*(1+act*.4+beat+fresh*.35)*big*(n.z===2?.85:1);
+        lit[i]=v*(off?.35:.4+.6*Math.max(Math.sqrt(act),fresh));q[i*4]=p[0];q[i*4+1]=p[1];q[i*4+2]=p[2];q[i*4+3]=v>.03?size*this.H/p[2]*1.2:0;
+        if(v>.03)put(n.at,off?[.5,.55,.63]:n.c,Math.min(1.25,bright*v),size*3.4,known||off?0:1);
+      }
+      const chosen=feed.index.get(feed.selected);if(chosen)put(chosen.at,[1,1,1],.9,(5+w[chosen.i]/100*9)*2.2,2);
+      const t=[0,0,0];this.pulses=this.pulses.filter(x=>now-x.start<x.life);
+      for(const x of this.pulses){const A=feed.index.get(x.a),B=feed.index.get(x.b);if(!A||!B)continue;const u=clamp((now-x.start)/x.life,0,1),e=u*u*(3-2*u);for(let j=0;j<3&&k<nodes.length+398;j++){const z=e-j*.045;if(z<0)continue;put(bend(A.at,B.at,z,t),x.c,(1-j*.32)*Math.sin(Math.PI*clamp(u,.08,.95)),x.size*big*2.1*(1-j*.2),3)}}
+      this.count=k;
+      // Liens : leur éclat suit celui de leurs deux bouts. De loin, ceux des petits éléments s'effacent.
+      const W=this.wireData,P=this.points3||(this.points3=[[0,0,0],[0,0,0]]);let o=0;
+      const wire=(A,B,alpha)=>{let [p0,p1]=P;bend(A.at,B.at,0,p0);for(let j=1;j<=CURVE;j++){bend(A.at,B.at,j/CURVE,p1);const t0=(j-1)/CURVE,t1=j/CURVE;for(const [p,u] of [[p0,t0],[p1,t1]]){W[o++]=p[0];W[o++]=p[1];W[o++]=p[2];W[o++]=mix(A.c[0],B.c[0],u);W[o++]=mix(A.c[1],B.c[1],u);W[o++]=mix(A.c[2],B.c[2],u);W[o++]=alpha}[p0,p1]=[p1,p0]}};
+      const pick=feed.selected&&chosen?chosen.i:-1;
+      links.forEach(([i,j,kind],n)=>{const x=lit[i],y=lit[j];if(!x||!y)return;const near=i===pick||j===pick,A=nodes[i],B=nodes[j],small=Math.max(A.z,B.z);let v=Math.min(x,y)*(kind===8||kind===3?.3:small===2?.42:.75);if(l[n]>0)v+=l[n]/100*.3*Math.min(1,x+y);if(near)v=Math.max(v,.75);if(v>.02)wire(A,B,Math.min(.9,v))});
+      this.wireCount=o/7;
+    }
+    paint(m){
+      const gl=this.gl;gl.viewport(0,0,this.canvas.width,this.canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);if(!this.count)return;
+      const draw=(p,o,data,n,floats,mode)=>{if(!n)return;gl.useProgram(p);gl.bindVertexArray(o.vao);gl.bindBuffer(gl.ARRAY_BUFFER,o.buffer);gl.bufferData(gl.ARRAY_BUFFER,data.subarray(0,n*floats),gl.DYNAMIC_DRAW);gl.uniformMatrix4fv(gl.getUniformLocation(p,"view"),false,m);const s=gl.getUniformLocation(p,"scale");if(s)gl.uniform1f(s,this.canvas.height*1.1);gl.drawArrays(mode,0,n)};
+      draw(this.lines,this.wires,this.wireData,this.wireCount,7,gl.LINES);draw(this.points,this.dots,this.dotData,this.count,9,gl.POINTS);
+    }
+    /** Sans WebGL : le même dessin, plus simple, par le processeur. */
+    sketch(){
+      const x=this.flat;if(!x)return;x.setTransform(this.ratio,0,0,this.ratio,0,0);x.clearRect(0,0,this.W,this.H);x.globalCompositeOperation="lighter";
+      const W=this.wireData,D=this.dotData,at=i=>this.project([i[0],i[1],i[2]]),step=CURVE*2;
+      for(let i=0;i<this.wireCount;i+=step){const a=at(W.subarray(i*7,i*7+3)),e=(i+step-1)*7,b=at(W.subarray(e,e+3));if(!a||!b)continue;x.globalAlpha=W[i*7+6];x.strokeStyle=css([...W.subarray(i*7+3,i*7+6)]);x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke()}
+      for(let i=0;i<this.count;i++){const v=D.subarray(i*9,i*9+9),p=at(v);if(!p)continue;const r=Math.max(.8,v[7]*this.H*1.1/p[2]*.15);x.globalAlpha=Math.min(1,v[6]);x.fillStyle=x.strokeStyle=css([...v.subarray(3,6)]);x.beginPath();x.arc(p[0],p[1],v[8]===2?r*2.4:r,0,7);if(v[8]===1||v[8]===2)x.stroke();else x.fill()}
+      x.globalAlpha=1;x.globalCompositeOperation="source-over";
+    }
+    /** Noms : les régions de loin, les éléments de près. Jamais deux l'un sur l'autre. */
+    words(){
+      const x=this.top.getContext("2d");x.setTransform(this.sharp,0,0,this.sharp,0,0);x.clearRect(0,0,this.W,this.H);const taken=[],free=(a,b,w,h)=>!taken.some(t=>a<t[0]+t[2]&&a+w>t[0]&&b<t[1]+t[3]&&b+h>t[1])&&taken.push([a,b,w,h]);x.textBaseline="middle";
+      if(this.pointer){const n=this.pick(...this.pointer);this.hover=n?.id||null;this.top.classList.toggle("nl-point",!!n)}
+      const tag=(n,strong)=>{const i=n.i*4,s=this.xy[i+3];if(s<=0)return;const name=n.n.length>34?n.n.slice(0,33)+"…":n.n;x.font=(strong?"600 ":"")+"12px system-ui,sans-serif";const w=x.measureText(name).width,a=clamp(this.xy[i]+Math.min(14,s*.3)+6,4,this.W-w-8),b=this.xy[i+1];if(!free(a-3,b-8,w+6,16)&&!strong)return;x.fillStyle="rgb(4 10 20 / .72)";x.fillRect(a-3,b-8,w+6,16);x.fillStyle=strong?"#fff":"#c9d8ea";x.fillText(name,a,b)};
+      for(const id of [feed.selected,this.hover]){const n=feed.index.get(id);if(n)tag(n,true)}
+      const d=this.cam.dist;
+      if(d>105)for(const [k,z] of Object.entries(REGIONS)){
+        if(this.off.has(k)||this.focus?.region&&this.focus.region!==k||!feed.nodes.some(n=>n.r===k))continue;const p=this.project(z.at);if(!p)continue;const cx=this.W/2,left=p[0]<cx-20||k==="orch"&&false,R=z.r*this.H*1.12/p[2],dy=p[1]<this.H/2?-1:1;x.font="600 13px system-ui,sans-serif";const w=x.measureText(z.name).width;
+        let a=k==="orch"?p[0]-w/2:clamp(left?p[0]-R-w*.55:p[0]+R-w*.45,10,this.W-w-10),b=k==="orch"?p[1]-R*.98:clamp(p[1]+dy*R*.92,16,this.H-16);if(!free(a-6,b-10,w+12,20))continue;
+        x.strokeStyle=css(z.c);x.globalAlpha=.5;x.beginPath();x.moveTo(a+w/2,b+(b<p[1]?9:-9));x.lineTo(mix(a+w/2,p[0],.45),mix(b,p[1],.45));x.stroke();x.globalAlpha=1;x.fillStyle="rgb(4 10 20 / .6)";x.fillRect(a-6,b-10,w+12,20);x.fillStyle=css(z.c);x.fillText(z.name,a,b)}
+      const max=d>140?0:46,rows=[];for(const n of feed.nodes){const i=n.i*4;if(this.xy[i+3]<=0||this.inside&&!this.inside.has(n.i))continue;const w=this.xy[i+2];if(w<(n.z===0?135:n.z===1?80:38)&&this.xy[i]>0&&this.xy[i]<this.W&&this.xy[i+1]>0&&this.xy[i+1]<this.H)rows.push([w+n.z*25-this.now[n.i]*30,n])}
+      rows.sort((a,b)=>a[0]-b[0]);for(const [,n] of rows.slice(0,max))tag(n,false);
+    }
+  }
+
+  // ---------------------------------------------------------------- l'écran complet : vue, fiche, analyseur
+  function mount(root,{separate=null,close=null,devices=null,help=null}={}){
+    root.classList.add("nl");let view,playing=true,flow="",state="",frozen=null,known=0;
+    const head=make("header","nl-head"),title=make("strong","","ATLAS"),live=make("span","nl-live"),crumbs=make("nav","nl-crumbs"),tools=make("div","nl-tools"),stage=make("div","nl-stage"),side=make("aside","nl-side"),bar=make("div","nl-bar"),table=make("section","nl-events"),note=make("p","nl-note");
+    crumbs.setAttribute("aria-label","Niveau d'exploration");live.setAttribute("role","status");
+    const button=(text,tip,act,cls="")=>{const b=make("button",cls,text);b.type="button";b.title=tip;b.onclick=act;return b};
+    const find=make("input");find.type="search";find.placeholder="Trouver un élément";find.setAttribute("aria-label","Trouver un élément");find.title="Tape un nom : cœur, note, agent, expert… puis Entrée pour y aller";const list=make("datalist");list.id="nl-names-"+Math.random().toString(36).slice(2,8);find.setAttribute("list",list.id);
+    const seek=()=>{const t=find.value.trim().toLowerCase();if(!t)return;const n=feed.nodes.find(n=>n.n.toLowerCase()===t)||feed.nodes.find(n=>n.n.toLowerCase().includes(t))||feed.nodes.find(n=>n.k.toLowerCase().includes(t));if(n){view.select(n.id);view.go({id:n.id});find.value=""}else find.classList.add("nl-none")};find.oninput=()=>{find.classList.remove("nl-none");if(feed.nodes.some(n=>n.n===find.value))seek()};find.onkeydown=e=>{if(e.key==="Enter")seek()};
+    const spin=button("Rotation","Tourne lentement autour d'Atlas",()=>{view.turn=!view.turn;draw()});
+    tools.append(find,list,spin,button("Vue d'ensemble","Revient à tout Atlas",()=>view.home()));if(devices)tools.append(button("Appareils","Tes appareils un par un, et ce qui travaille",devices));if(separate)tools.append(button("Fenêtre séparée","Ouvre cette vue dans sa propre fenêtre, à côté d'Atlas",separate,"nl-main"));if(help)tools.append(help);if(close){const b=button("×","Fermer",close,"nl-close");b.setAttribute("aria-label","Fermer");tools.append(b)}
+    head.append(title,make("span","nl-title","Neural Live · activité interne"),live,crumbs,tools);
+    const play=button("❚❚","Met l'affichage en pause. Atlas, lui, continue",()=>{playing=!playing;frozen=playing?null:feed.events.slice();play.textContent=playing?"❚❚":"▶";play.title=playing?"Met l'affichage en pause. Atlas, lui, continue":"Reprend l'affichage en direct";play.setAttribute("aria-label",play.title);rows()},"nl-play");play.setAttribute("aria-label",play.title);
+    const legend=make("div","nl-legend"),counts=make("span","nl-counts"),cost=make("span","nl-cost");
+    for(const [k,z] of Object.entries(REGIONS)){const b=button("","Affiche ou cache cette région. Double-clic : y entrer",()=>{view.off.has(k)?view.off.delete(k):view.off.add(k);b.setAttribute("aria-pressed",!view.off.has(k))});b.setAttribute("aria-pressed","true");const dot=make("i");dot.style.background=css(z.c);b.append(dot,z.name);b.ondblclick=()=>{view.off.delete(k);b.setAttribute("aria-pressed","true");view.go({region:k})};legend.append(b)}
+    bar.append(play,legend,counts,cost);stage.append(note);
+    const top=make("div","nl-events-head"),choose=(label,all,options,set)=>{const l=make("label","",label),s=make("select");s.append(new Option(all,""),...Object.entries(options).map(([k,v])=>new Option(v,k)));s.onchange=()=>{set(s.value);rows()};l.append(s);return l};
+    top.append(make("strong","","Événements et paquets"),choose("Flux ","Tous",TYPES,v=>flow=v),choose("État ","Tous",STATES,v=>state=v),make("span","nl-hint","·· = octet privé masqué. Clique une ligne pour voir d'où elle vient."));
+    const wrap=make("div","nl-scroll"),grid=make("table"),thead=make("thead"),tr=make("tr"),body=make("tbody");for(const h of ["Heure","De","Vers","Type","Ce qui se passe","État","Taille","Durée","Données (hexadécimal)"])tr.append(make("th","",h));thead.append(tr);grid.append(thead,body);wrap.append(grid);table.append(top,wrap);
+    root.append(head,stage,side,bar,table);
+    view=new View(stage,{changed,rows,focused:draw});
+    const name=id=>{const n=feed.find(id);return n?n.n:id.startsWith("note:")?"Note "+id.slice(5):id.replace(/^\w+:/,"")};
+    function rows(){
+      if(!view?.visible()&&known)return;const source=(frozen||feed.events).filter(e=>(!flow||e.type===flow)&&(!state||e.state===state)).slice(-60).reverse(),have=new Map([...body.children].map(r=>[+r.dataset.n,r]));known=source.length;
+      body.replaceChildren(...(source.length?source.map(e=>have.get(e.n)||line(e)):[make("tr")]));if(!source.length){const c=make("td","nl-hint","Aucun échange pour l'instant. Pose une question à Atlas pour en voir passer.");c.colSpan=9;body.firstChild.append(c)}
+    }
+    function line(e){
+      const r=make("tr");r.dataset.n=e.n;r.tabIndex=0;const type=make("span","nl-type nl-"+e.type.toLowerCase(),LABEL[e.type]||e.type);type.title=TYPES[e.type]||"";const put=(v,cls)=>{const c=make("td",cls);c.append(v);r.append(c)};
+      put(clock(e.t),"nl-mono");put(name(e.source));put(name(e.target));put(type);put(e.label,"nl-what");put(STATES[e.state]||e.state,"nl-state nl-"+e.state);put(e.size==null?"–":`0x${e.size.toString(16).toUpperCase().padStart(4,"0")} (${bytes(e.size)})`,"nl-mono");put(e.ms==null?"–":e.ms>=1000?(e.ms/1000).toFixed(1).replace(".",",")+" s":Math.round(e.ms)+" ms","nl-mono");put(e.hex||"–","nl-mono nl-hex");
+      r.onclick=()=>{const n=feed.find(e.source);if(n){view.select(n.id);view.pulse(e,performance.now()/1000)}};r.onkeydown=k=>{if(k.key==="Enter")r.onclick()};return r;
+    }
+    function draw(){
+      if(!view)return;spin.setAttribute("aria-pressed",view.turn);const f=view.focus,parts=[["Atlas",null]];if(f?.region)parts.push([REGIONS[f.region].name,f]);else if(f?.id){const n=feed.index.get(f.id);if(n){parts.push([REGIONS[n.r].name,{region:n.r}]);for(const x of feed.path(n))if(x.r===n.r)parts.push([x.n,{id:x.id}])}}
+      crumbs.replaceChildren(...parts.flatMap(([t,to],i)=>{const b=button(t.length>26?t.slice(0,25)+"…":t,i<parts.length-1?"Revenir ici":"Niveau affiché",()=>view.go(to));if(i===parts.length-1)b.setAttribute("aria-current","true");return i?[make("span","","›"),b]:[b]}));
+    }
+    function chart(id){
+      const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg"),values=feed.samples.map(s=>{const n=s.index.get(id);return n?s.a[n.i]:null});svg.setAttribute("viewBox","0 0 300 64");svg.setAttribute("class","nl-chart");svg.setAttribute("role","img");
+      const points=values.map((v,i)=>v==null||v<0?null:[300-(values.length-1-i)*10,60-v*.56]).filter(Boolean);svg.setAttribute("aria-label",points.length?`Activité entre ${Math.min(...values.filter(v=>v>=0))} et ${Math.max(...values)} %`:"Pas encore de mesure");
+      if(points.length>1){const d=points.map(p=>p.join(" ")).join("L");for(const [cls,path] of [["area",`M${points[0][0]} 62L${d}L300 62Z`],["line","M"+d]]){const p=document.createElementNS(ns,"path");p.setAttribute("d",path);p.setAttribute("class",cls);svg.append(p)}}return svg;
+    }
+    function panel(){
+      const n=feed.index.get(feed.selected),d=feed.detail?.id===feed.selected?feed.detail:null;
+      if(!n){const t=feed.totals;side.replaceChildren(make("h3","","Aucun élément choisi"),make("p","nl-hint","Clique un point pour lire ses mesures. Double-clique pour entrer dedans, Échap pour remonter. Molette : zoom. Clic droit ou Maj : déplacer."),...(t?[row("Éléments réels",t.nodes),row("Sans mesure d'activité",t.unknown)]:[]),make("p","nl-hint","Un anneau vide : l'élément existe, mais rien ne permet de mesurer son activité. Atlas l'écrit au lieu de l'inventer."),...(feed.notes||[]).map(x=>make("p","nl-hint",x+".")));return}
+      const s=feed.s[n.i],a=feed.a[n.i],box=make("div","nl-node"),h=make("h3","",n.n),pill=make("span","nl-pill nl-"+s,LIFE[s]);h.append(pill);box.append(make("small","","Élément choisi"),h);
+      const facts=[["Type",n.k],["Région",REGIONS[n.r].name],["Identifiant",n.id.length>44?n.id.slice(0,43)+"…":n.id],...(d?.facts||[])];box.append(...facts.map(([k,v])=>row(k,v)),make("h4","","Activité, 30 dernières secondes"));
+      if(a<0)box.append(make("p","nl-hint","Non mesurable : ni Windows ni le moteur ne donnent cette valeur."));else box.append(chart(n.id),make("p","nl-now",a+" %"));
+      const bars=(d?.bars||[]);if(bars.length){box.append(make("h4","","Ressources"));for(const [k,v] of bars){const r=make("div","nl-meter"),i=make("i"),b=make("b");b.style.width=(v||0)+"%";i.append(b);r.append(make("span","",k),i,make("strong","",v==null?"–":String(v).replace(".",",")+" %"));box.append(r)}}
+      const near=new Map();for(const [i,j,k] of feed.links){if(i!==n.i&&j!==n.i)continue;const other=feed.nodes[i===n.i?j:i],what=k===0?i===n.i?"Contient":"Fait partie de":k===1?i===n.i?"A lancé":"Lancé par":k===8?i===n.i?"Héberge ou est hébergé par":"Hébergé par":k===5?i===n.i?"Suivi de":"Précédé de":LINKS[k];(near.get(what)||near.set(what,[]).get(what)).push(other)}
+      if(near.size){box.append(make("h4","","Relations"));for(const [k,v] of near){const p=make("p","nl-rel");p.append(make("span","",k+" : "));v.slice(0,5).forEach((x,i)=>{if(i)p.append(", ");p.append(button(x.n,"Choisir cet élément",()=>view.select(x.id),"nl-link"))});if(v.length>5)p.append(` et ${v.length-5} autres`);box.append(p)}}
+      const e=feed.events.findLast?.(e=>feed.find(e.source)===n||feed.find(e.target)===n);if(e)box.append(make("h4","","Dernier échange"),row(clock(e.t),e.label));
+      box.append(button("Entrer dans cet élément","Zoome et montre ce qu'il contient",()=>view.go({id:n.id}),"nl-main"));const at=side.scrollTop,focus=side.contains(document.activeElement)?document.activeElement.textContent:null;side.replaceChildren(box);side.scrollTop=at;if(focus)[...side.querySelectorAll("button")].find(b=>b.textContent===focus)?.focus();
+    }
+    function row(k,v){const r=make("div","nl-row");r.append(make("span","",k),make("b","",String(v)));return r}
+    function changed(fresh){
+      if(!view)return;const t=feed.totals;live.textContent=feed.error||(playing?"● Flux en direct":"❚❚ Affichage en pause");live.classList.toggle("nl-bad",!!feed.error);
+      if(t){const f=n=>n.toLocaleString("fr-FR");counts.textContent=`Nœuds : ${f(t.nodes)} (actifs : ${f(t.a)} · en veille : ${f(t.v)} · hors ligne : ${f(t.h)})`;counts.title=`${t.unknown} éléments existent sans que leur activité soit mesurable`;cost.textContent=`Coût : ${String(feed.cost).replace(".",",")} ms par mesure · ${view.accelerated?"WebGL":"sans carte graphique"} · ${view.fps||0} images/s`;cost.title="Temps de calcul pris par cette vue. Elle ralentit d'elle-même quand la carte graphique travaille pour l'IA, et s'arrête quand on ne la voit pas."}
+      note.textContent=feed.nodes.length?"":feed.error||"Atlas prend ses premières mesures…";
+      if(fresh){draw();const seen=new Set();list.replaceChildren(...feed.nodes.filter(n=>n.z<2&&!seen.has(n.n)&&seen.add(n.n)).slice(0,400).map(n=>new Option(n.k,n.n)))}
+      if(playing)panel();
+    }
+    changed(true);rows();
+    return{view,root,destroy(){view.destroy();root.replaceChildren();root.classList.remove("nl")}};
+  }
+  return{mount,view:(box,options)=>new View(box,options),feed};
+})();

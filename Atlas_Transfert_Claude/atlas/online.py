@@ -22,6 +22,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from .connexions import CONNEXIONS, explication, modele
+from .neural_live import paquets
 from .ollama import OllamaError
 from .uncensored import is_uncensored
 from .updater import APP_DIR, read_env
@@ -330,8 +331,10 @@ class Online:
         req = urllib.request.Request(conn.models_url(account) if body is None else conn.url(account),
                                      data=None if body is None else json.dumps(body).encode(),
                                      headers={"Content-Type": "application/json", "User-Agent": "Atlas-IA-Local", **conn.headers(key)})
+        node, start = "ia:" + conn.id, time.monotonic()
+        paquets.emit("PKT" if body is None else "INF", "s:enligne", node, "Liste des IA demandée" if body is None else "Question envoyée", req.data, len(req.data or b""), state="envoi")
         try:
-            return OPENER.open(req, timeout=timeout)
+            return paquets.Flow(OPENER.open(req, timeout=timeout), ("PKT" if body is None else "INF", node, "s:enligne", "Liste des IA" if body is None else "Réponse en ligne"), start)
         except urllib.error.HTTPError as exc:
             try:
                 raw = json.loads(exc.read(4000))

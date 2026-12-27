@@ -196,7 +196,36 @@ fn close_other_server(dir: &Path, py: &Path) -> bool {
         .is_ok_and(|s| s.success())
 }
 
+/// Fenêtre de surveillance « Atlas Neural Live » : `Atlas-IA.exe --neural-live PORT`, lancée par le serveur d'Atlas.
+/// Elle n'a ni serveur, ni mise à jour, ni verrou : elle montre une page de l'Atlas déjà ouvert et se ferme avec lui.
+fn neural_live(port: u16) {
+    let mut context = tauri::generate_context!();
+    if let (Some(win), Ok(url)) = (
+        context.config_mut().app.windows.first_mut(),
+        Url::parse(&format!("http://127.0.0.1:{port}/neural")),
+    ) {
+        win.url = tauri::WebviewUrl::External(url);
+        win.title = "Atlas Neural Live".into();
+        win.min_width = Some(520.0);
+        win.min_height = Some(420.0);
+    }
+    if let Err(e) = tauri::Builder::default().run(context) {
+        eprintln!("Atlas Neural Live : {e}");
+    }
+}
+
 fn main() {
+    // Seulement un numéro de port : cette fenêtre ne peut ouvrir que ce PC, jamais une autre adresse.
+    let mut args = std::env::args().skip(1);
+    // black_box garde ce texte entier dans le programme : le serveur l'y cherche pour savoir si cette version connaît
+    // l'option (atlas/neural_live/fenetre.py). Sans lui, le compilateur le découpe et il devient introuvable.
+    let option: &str = std::hint::black_box("--neural-live");
+    if args.next().as_deref() == Some(option) {
+        if let Some(port) = args.next().and_then(|p| p.parse::<u16>().ok()) {
+            neural_live(port);
+        }
+        return;
+    }
     #[cfg(windows)]
     if !instance::acquire() {
         return;

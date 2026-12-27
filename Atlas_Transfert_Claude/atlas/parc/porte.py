@@ -19,6 +19,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from ..neural_live import paquets
 from ..pipeline import private_ip
 from ..worker import server_context, setup
 from .appareil import pipe
@@ -183,7 +184,12 @@ class Handler(BaseHTTPRequestHandler):
             action = {"/battement": parc.beat, "/tache": parc.next_task, "/resultat": parc.result}.get(self.path)
             if not action:
                 return self.out(404, {"error": "Action inconnue."})
-            self.out(200, action(device, self.body(n)))
+            data = self.body(n)
+            what = {"/battement": "Battement de cœur", "/tache": "Demande de travail", "/resultat": "Résultat d'un travail"}[self.path]
+            paquets.emit("SYNC" if self.path == "/battement" else "PKT", "dev:" + str(device), "s:parc", what, json.dumps(data).encode() if n < 100_000 else None, n, state="envoi")
+            answer = action(device, data)
+            self.out(200, answer)
+            paquets.emit("SYNC" if self.path == "/battement" else "PKT", "s:parc", "dev:" + str(device), "Réponse : " + what.lower(), json.dumps(answer, ensure_ascii=False).encode())
         except ValueError as exc:
             self.out(400, {"error": str(exc)[:300]})
 

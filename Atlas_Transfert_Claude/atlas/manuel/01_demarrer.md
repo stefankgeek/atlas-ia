@@ -20,7 +20,7 @@ mots: menu rangement ranger retrouver outil gauche plus d'outils
 voir: mode-expert premiers-pas apparence
 Le menu de gauche a sept entrées : Assistant, Mes IA, Catalogue IA, Apprentissage, Appareils connectés, Laboratoire IA et Paramètres. Appuie sur l'une d'elles pour voir ses outils.
 Pourquoi: Tout est toujours là, rangé selon ce que tu veux faire.
-Comment: « Assistant » : discuter, confier un travail, tâches programmées, Studio, Atelier PCB, Savoir technique, Explorateur, Skills, Connecteurs, Accès d'Atlas, Belles voix et Direction. | « Mes IA » : tes IA installées, « Qui fait quoi » et les IA en ligne. « Catalogue IA » : en installer une autre. | « Apprentissage » : mémoires, veille web, « Apprendre un site », Professeur, Examen, Réflexes et Atlas-MoE. | « Appareils connectés » : Mini-datacenter, ton téléphone, disques, NAS, autres PC et Rig GPU. | « Laboratoire IA » : Labo sécurité, Laboratoire neuronal et intelligence évolutive. | « Paramètres » : Premiers pas, Manuel, protection du PC, apparence, réparation, activité et réglages du moteur.
+Comment: « Assistant » : discuter, confier un travail, tâches programmées, Studio, Atelier PCB, Savoir technique, Explorateur, Skills, Connecteurs, Accès d'Atlas, Belles voix et Direction. | « Mes IA » : tes IA installées, « Qui fait quoi » et les IA en ligne. « Catalogue IA » : en installer une autre. | « Apprentissage » : mémoires, veille web, « Apprendre un site », Professeur, Examen, Réflexes et Atlas-MoE. | « Appareils connectés » : Mini-datacenter, le noyau, ton téléphone, disques, NAS, autres PC et Rig GPU. | « Laboratoire IA » : Labo sécurité, Laboratoire neuronal et intelligence évolutive. | « Paramètres » : Premiers pas, Manuel, protection du PC, apparence, réparation, activité, Atlas Neural Live et réglages du moteur.
 Exemple: Tu cherches le Rig GPU ? « Appareils connectés », puis « Plus d'outils ».
 Conseil: Un point jaune à côté d'une entrée fermée signale que quelque chose t'attend à l'intérieur.
 
@@ -199,7 +199,7 @@ voir: maj-annulee une-seule-fenetre sauvegarder jeton-github
 Au démarrage, Atlas regarde si une nouvelle version existe et te demande ton accord avant de l'installer.
 Pourquoi: Les nouvelles versions apportent des fonctions et des corrections. Tes données ne sont pas touchées.
 Comment: Ferme Atlas, puis rouvre-le. | Réponds « Oui » quand il propose la mise à jour. | S'il te demande de fermer un autre Atlas, ferme-le, puis appuie sur « Réessayer ». | Laisse sa fenêtre ouverte : une barre montre chaque étape (téléchargement, sauvegarde, remplacement, vérification), puis Atlas s'ouvre. Compte une à deux minutes, plus si des modules sont à télécharger.
-Exemple: « Mise à jour vers la version 0.58.0, Téléchargement : 6 Mo sur 9 Mo ». Tu peux aussi lancer METTRE_A_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
+Exemple: « Mise à jour vers la version 0.59.0, Téléchargement : 6 Mo sur 9 Mo ». Tu peux aussi lancer METTRE_A_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
 Conseil: Pour ne plus vérifier au démarrage, mets ATLAS_UPDATE_AUTO=0 dans le fichier .env.
 
 ## jeton-github | Le fichier .env
@@ -218,7 +218,7 @@ Conseil: Ne montre ce fichier à personne. Les clés des IA en ligne s'y rangent
 montre: #load-grid
 questions: à quoi servent les jauges ; mon pc est-il trop chargé ; charge du processeur ; que veut dire vram
 mots: jauge charge performance mémoire température utilisation
-voir: noyau activite carte-graphique atlas-lent limites-guardian
+voir: neural-live noyau activite carte-graphique atlas-lent limites-guardian
 En bas du menu, quatre jauges montrent en direct le travail de ton PC : processeur, carte graphique, mémoire vive et mémoire de la carte.
 Pourquoi: Elles disent ce qui ralentit Atlas. Une jauge devient orange à partir de 90 %.
 Comment: Regarde-les pendant une réponse. | Passe la souris dessus pour voir le nom et le détail de chaque carte.
@@ -226,17 +226,30 @@ Exemple: VRAM à 98 % : le modèle remplit ta carte. Prends un modèle plus peti
 Conseil: « — » veut dire que la valeur n'est pas mesurable sur ce PC. Ce n'est pas une panne.
 
 ## noyau | Le noyau : tes appareils et ce qu'ils font
-ouvre: core-open
+ouvre: core-list-open
 fenetre: core-dialog
-montre: #core-picture
-questions: quels appareils sont connectés ; mon téléphone est-il connecté ; mon téléphone partage-t-il le calcul ; quel agent travaille ; à quoi sert le dessin au-dessus des jauges
+montre: #core-devices
+questions: quels appareils sont connectés ; mon téléphone est-il connecté ; mon téléphone partage-t-il le calcul ; quel agent travaille ; voir la charge de mes appareils
 mots: noyau neurone appareil connecté charge agent télécommande calcul téléphone
-voir: charge-pc telephone-atlas parc-ajouter parc-telephone
-Au-dessus des jauges, un dessin montre ton PC au centre et tes appareils autour, avec l'agent et le skill qui travaillent.
+voir: neural-live charge-pc telephone-atlas parc-ajouter parc-telephone
+Le noyau montre ton PC et tes appareils un par un, avec leur charge, l'agent et le skill qui travaillent.
 Pourquoi: Tu vois d'un coup d'œil si un appareil est connecté, s'il sert de télécommande ou s'il calcule vraiment.
-Comment: Clique sur le dessin pour lire le détail de chaque appareil. | Vert, avec un arc qui tourne et des points rapides dans les deux sens : il calcule. | Vert, avec un point lent : il est prêt à calculer. | Bleu, avec un point qui va vers le PC : télécommande, ou PC qui répond comme expert. | Pointillés : pas connecté, ou visible dans Tailscale mais pas encore relié à Atlas. | L'anneau montre la charge mesurée. | Des ondes autour du PC : Atlas travaille.
+Comment: Ouvre « Appareils connectés », puis « Le noyau ». Tu peux aussi cliquer sur le dessin au-dessus des jauges, puis sur « Appareils ». | Lis l'étiquette de chaque appareil : « Calcule », « Prêt à calculer », télécommande ou pas connecté. | Une étiquette en pointillés : pas connecté, ou visible dans Tailscale mais pas encore relié à Atlas. | Les barres montrent la charge mesurée. | « Voir en grand » ouvre Atlas Neural Live.
 Exemple: « 2 connectés · 1 calcule » et « Agent Rédacteur · Skill Écrire clairement ».
-Conseil: Un téléphone en bleu ne calcule pas : appuie sur « Utiliser sa puissance », puis accepte sur le téléphone. Quand il calcule, tu lis sa batterie, sa vitesse et la part de processeur utilisée par Atlas ; sa charge totale et sa mémoire libre restent inconnues d'une page web. Il passe en « Pas connecté » quand sa page est fermée ou son écran éteint.
+Conseil: Une télécommande ne calcule pas : appuie sur « Utiliser sa puissance », puis accepte sur le téléphone. Quand il calcule, tu lis sa batterie, sa vitesse et la part de processeur utilisée par Atlas ; sa charge totale et sa mémoire libre restent inconnues d'une page web. Il passe en « Pas connecté » quand sa page est fermée ou son écran éteint.
+
+## neural-live | Atlas Neural Live : voir Atlas travailler en 3D
+ouvre: neural-open
+fenetre: neural-dialog
+montre: #neural-root
+questions: à quoi sert le dessin au-dessus des jauges ; voir atlas penser en direct ; ouvrir la fenêtre de surveillance ; que veulent dire les points lumineux ; voir les paquets en temps réel ; pourquoi certains points sont des anneaux vides
+mots: neural live 3d réseau neuronal visualisation surveillance monitoring points impulsions experts couches paquets hexadécimal
+voir: noyau charge-pc activite modele-atlas
+Une vue en 3D de tout ce qui existe et travaille dans Atlas. Chaque point est un élément réel, chaque trait une vraie relation, chaque impulsion un échange qui vient d'avoir lieu.
+Pourquoi: Tu vois d'un coup d'œil ce qui travaille : le processeur, la carte graphique, l'IA chargée, la mémoire, un agent ou un téléphone.
+Comment: Clique sur le dessin au-dessus des jauges. | « Fenêtre séparée » l'ouvre à côté d'Atlas. | Fais tourner avec la souris, zoome avec la molette, déplace avec le clic droit. | Clique un point pour lire ses mesures. Double-clique pour entrer dedans, puis Échap pour remonter. | Plus un point est grand et lumineux, plus il travaille. | Un anneau vide : l'élément existe, mais son activité n'est pas mesurable. | En bas, chaque ligne est un échange réel. Clique dessus pour voir d'où il vient.
+Exemple: Pendant une réponse, une impulsion part du chat vers le moteur, le modèle s'allume, puis les morceaux de réponse reviennent.
+Conseil: Ollama et llama.cpp ne disent pas quels experts ils choisissent : Atlas les montre en anneaux vides. Seul le cerveau neuronal d'Atlas donne l'activité de ses couches et de ses experts. Tes textes, tes mots de passe et tes codes sont masqués par « ·· ». La vue ne mesure rien quand elle est fermée ou cachée.
 
 ## activite | Voir ce que fait Atlas en direct
 ouvre: activity-open
@@ -244,7 +257,7 @@ montre: #activity-log
 fenetre: activity-dialog
 questions: que fait atlas en ce moment ; voir ce qui se passe en mémoire ; à quoi sert l'activité en direct ; quel modèle est chargé en mémoire
 mots: activité direct défiler terminal console mémoire vive journal temps réel
-voir: fenetre-noire charge-pc atlas-lent journal
+voir: neural-live fenetre-noire charge-pc atlas-lent journal
 Chaque action d'Atlas s'affiche sur une ligne, avec l'heure : modèle chargé ou retiré de la mémoire, question traitée, souvenir enregistré, apprentissage, téléchargement, erreur.
 Pourquoi: Tu sais si Atlas travaille, ce qui occupe la mémoire de ton PC, et pourquoi il est lent.
 Comment: Ouvre « Paramètres », « Plus d'outils », puis « Activité en direct ». | Laisse les lignes défiler. | Remonte dans la liste pour lire tranquillement : le défilement s'arrête. Redescends en bas pour le reprendre.

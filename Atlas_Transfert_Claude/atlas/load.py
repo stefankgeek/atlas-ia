@@ -136,7 +136,8 @@ class WindowsGpu:
             raise OSError("Compteurs Windows indisponibles.")
         self.engine = self._add(r"\GPU Engine(*)\Utilization Percentage")
         self.memory = self._add(r"\GPU Adapter Memory(*)\Dedicated Usage")
-        self.cards, self.cards_at = [], None
+        self.held = self._add(r"\GPU Process Memory(*)\Dedicated Usage")
+        self.cards, self.cards_at, self.detail, self.wanted = [], None, None, 0      # v0.59.0 : détail par moteur et par programme, lu seulement si Atlas Neural Live regarde
 
     def _add(self, path):
         counter = ctypes.c_void_p()
@@ -168,6 +169,7 @@ class WindowsGpu:
         engines, memory = self._rows(self.engine), self._rows(self.memory)
         loads = None if engines is None else group_engines(engines)
         used = {} if memory is None else group_memory(memory)
+        self.detail = (self.cards, engines, self._rows(self.held)) if time.monotonic() < self.wanted else None
         return [card(c["name"], None if loads is None else loads.get(c["luid"], 0.0), used.get(c["luid"]), c["total"])
                 for c in self.cards]
 
@@ -203,6 +205,13 @@ def card(name, load, used, total):
 
 class LoadMonitor:
     """Mesure à la demande : rien ne tourne quand l'interface ne regarde pas."""
+
+    def detail(self):
+        """(cartes, moteurs, mémoire par programme) de la dernière mesure, ou None. Demander ce détail le fait lire pendant 10 secondes."""
+        if not isinstance(self.gpu, WindowsGpu):
+            return None
+        self.gpu.wanted = time.monotonic() + 10
+        return self.gpu.detail
 
     def __init__(self):
         self.lock = threading.Lock()

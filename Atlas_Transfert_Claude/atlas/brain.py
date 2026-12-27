@@ -9,6 +9,7 @@ from pathlib import Path
 from .ollama import Engine,OllamaError,request
 from .resources import model_profile,select_installed
 from .brain_config import BRAINS,IDENTITY,recommended_brain,training_profile,free_disk,cpu_training_profile
+from .neural_live import paquets
 from .worker import secure_write
 from .pipeline_bridge import bridge_request,bridge_status,PREFIX
 from . import local_backend
@@ -27,6 +28,7 @@ def offline_env():
 class NeuralProcess:
     def __init__(self,root):
         self.root=Path(root);self.proc=None;self.name=None;self.responses=None;self.reader=None
+        self.trace=None;self.trace_at=0;self.watched=0   # v0.59.0 : couches et experts réellement mesurés pendant la dernière réponse
         self.lock=threading.RLock()
     def stop(self):
         with self.lock:
@@ -44,10 +46,20 @@ class NeuralProcess:
     def _read(self,p,responses):
         try:
             for line in p.stdout:
-                try:responses.put(json.loads(line))
-                except ValueError:pass
+                try:data=json.loads(line)
+                except ValueError:continue
+                if isinstance(data,dict) and set(data)=={"trace"}:self._traced(data["trace"])
+                else:responses.put(data)
         except (OSError,ValueError):pass
         finally:responses.put({"error":"Le processus neuronal a quitté. Consulte neuronal_inference.log."})
+    def _traced(self,trace):
+        """v0.59.0 : mesures prises dans le réseau pendant qu'il écrit (neural_runtime.Observer)."""
+        self.trace,self.trace_at=trace,time.time()
+        name=self.name or ""
+        paquets.emit("CALC","neuronal","m:"+name,f"{trace['tokens']} passage(s) dans {len(trace['layers'])} couches")
+        for layer,counts in sorted((trace.get("experts") or {}).items(),key=lambda x:int(x[0])):
+            top=max(range(len(counts)),key=counts.__getitem__)
+            if counts[top]:paquets.emit("ROUTE",f"couche:{name}:{layer}",f"expert:{name}:{layer}:{top}",f"Couche {layer} : expert {top} choisi {counts[top]} fois")
     def _get(self,timeout=600):
         try:r=self.responses.get(timeout=timeout)
         except queue.Empty as exc:raise OllamaError("Délai du moteur neuronal dépassé.") from exc
@@ -75,9 +87,12 @@ class NeuralProcess:
         with self.lock:
             self.start(name,spec)
             try:
-                self.proc.stdin.write(json.dumps({"messages":messages,"ctx":ctx,"predict":predict,"json_mode":json_mode},ensure_ascii=False)+"\n")
+                line=json.dumps({"messages":messages,"ctx":ctx,"predict":predict,"json_mode":json_mode,"trace":time.time()<self.watched},ensure_ascii=False)+"\n";begin=time.monotonic()
+                self.proc.stdin.write(line)
                 self.proc.stdin.flush()
+                paquets.emit("INF","s:moteur","neuronal","Question à l'IA",line.encode(),state="envoi")
                 r=self._get(600)
+                paquets.emit("INF","m:"+name,"s:moteur","Réponse de l'IA",size=len(str(r.get("answer") or "").encode()),ms=(time.monotonic()-begin)*1000)
                 if not r.get("answer"):raise OllamaError("Réponse neuronale vide.")
                 return r
             except Exception:self.stop();raise

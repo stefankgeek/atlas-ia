@@ -19,6 +19,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlencode, urlsplit
 
+from .neural_live import paquets
 from .worker import secure_write
 
 STATIC = Path(__file__).parent / "static"
@@ -317,6 +318,7 @@ def make_handler(phone, host):
             m = re.search(r"(?:^|;\s*)atlas=([\w-]{20,80})(?:;|$)", self.headers.get("Cookie", ""))
             found = m and phone.device(m[1], self.origin())
             if found:
+                self.device = found
                 return found
             self.out(401, {"error": "Relie d'abord ce téléphone."})
             return False
@@ -392,8 +394,11 @@ def make_handler(phone, host):
             self.relay("POST", self.path, clean)
 
         def relay(self, method, path, data):
+            node = "dev:tel-" + str(((getattr(self, "device", None) or {}).get("id") or "?"))
+            paquets.emit("PKT", node, "s:telephone", "Demande du téléphone " + path.split("?")[0], json.dumps(data).encode() if data is not None else None, state="envoi")
             try:
                 status, kind, body = phone.forward(method, path, data)
+                paquets.emit("PKT", "s:telephone", node, f"Réponse au téléphone, HTTP {status}", body)
             except OSError:
                 return self.out(502, {"error": "Atlas ne répond pas sur le PC."})
             self.out(status, body, kind.split(";")[0])

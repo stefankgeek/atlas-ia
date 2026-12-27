@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import zipfile
 from pathlib import Path
 
@@ -155,6 +156,29 @@ def core(state):
     state.core.view = lambda: view
 
 
+def neural(state):
+    """Atlas Neural Live sans les disques, cartes réseau et programmes du PC qui fait les captures."""
+    from atlas.neural_live import systeme
+    systeme.interfaces = lambda: {"Ethernet": (0, 0, 1000)}
+    systeme.connections = lambda pids: []
+    systeme.disks = lambda: [{"id": "C:\\", "total": 1 << 40, "used": 805 << 30, "percent": 78.6}]
+    # Une IA à experts fictive, et les échanges d'une réponse : leurs octets passent par le vrai masque.
+    name = "qwen3-moe:30b"
+    state.neural_live._models = lambda: {"installed": [{"name": name, "size": 18.6e9, "digest": "x"}], "loaded": {name: {"engine": "ollama", "size": 19.5e9, "vram": 6.2e9, "ctx": 8192}},
+                                         "info": {name: {"layers": 48, "experts": 16, "used": 8, "width": 2048, "heads": 32, "file": ""}}}
+
+    def talk():
+        from atlas.neural_live.paquets import emit
+        ask = b'{"model":"qwen3-moe:30b","messages":[{"role":"user","content":"Explique les trous noirs"}],"stream":true}'
+        bit = b'{"model":"qwen3-moe:30b","message":{"role":"assistant","content":" noir"},"done":false}\n'
+        emit("MEM", "db:atlas", "s:memoire", "Souvenirs relus pour une réponse", None, 1840, 6)
+        emit("INF", "s:moteur", "ollama", "Question envoyée au modèle", ask, len(ask), None, "envoi")
+        while True:
+            emit("INF", "m:" + name, "s:moteur", "Morceau de réponse", bit, len(bit), 250, "flux")
+            time.sleep(1)
+    threading.Thread(target=talk, daemon=True).start()
+
+
 def site(ident, host, state, pages, **more):
     return {"id": ident, "url": f"https://www.{host}/", "host": host, "prefix": "", "state": state, "created": NOW, "goal": "", "max": 1000, "images": True, "summary": "", "skills": [], "gaps": [],
             "error": "", "limit": False, "pages": pages, "pictures": {"vue": 38, "a_voir": 12}, "sheets": [], "recent": [], "eta": 0, "step": "lecture", **more}
@@ -207,6 +231,7 @@ def server(folder):
     state.installed._loaded = lambda: {"qwen3:8b": "100 % GPU"}
     state.load.read = lambda: LOAD
     core(state)
+    neural(state)
     hub.disk_free = lambda path: 219.0
     hub.Hub.refresh_selection = lambda self: None
     hub.fetch = lambda url, **_: HF_REPO if "blobs=true" in url else [] if "author=unsloth" not in url else [HF_REPO, {**HF_REPO, "id": "unsloth/Qwen3.5-4B-GGUF", "downloads": 2235915, "gguf": {"total": 4.2e9}}]
