@@ -44,7 +44,7 @@ SYNONYMS = {
     "prive": "confidentialite donnees", "privee": "confidentialite donnees", "securise": "confidentialite securite", "pirate": "securite faille",
     "hacker": "securite faille", "virus": "fichier dangereux", "enlever": "supprimer", "effacer": "supprimer", "virer": "supprimer",
     "stopper": "arreter", "stop": "arreter", "cerveau": "modele", "ia": "modele", "llm": "modele", "competence": "skill", "competences": "skill",
-    "synology": "nas", "telecharger": "installer", "couper": "arreter desactiver", "eteindre": "arreter",
+    "synology": "nas", "autorisation": "acces dossier", "autorisations": "acces dossier", "repertoire": "dossier", "permission": "acces", "permissions": "acces", "telecharger": "installer", "couper": "arreter desactiver", "eteindre": "arreter",
 }
 
 

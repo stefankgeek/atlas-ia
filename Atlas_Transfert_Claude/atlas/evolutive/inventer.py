@@ -1,0 +1,103 @@
+"""Atlas s'invente des exercices (v0.64.0), pour progresser sans attendre une mise à jour.
+
+Quand un réseau maîtrise ses exercices, Atlas en fabrique de nouveaux : la même matière en plus difficile, ou une matière jamais
+travaillée. La réponse vient toujours d'un calcul, jamais d'une IA : Atlas ne peut donc pas apprendre ses propres erreurs.
+"""
+import random
+
+from . import tasks_data
+
+MATTERS = {"calcul": "Calcul", "code": "Code", "electronique": "Électronique", "texte": "Texte", "bases": "Nombres de l'informatique"}
+OPEN = 3                # exercices pas encore maîtrisés en même temps : au-delà, Atlas travaille ceux qu'il a
+MASTERED, SIZE = 0.9, 6000
+
+
+def _calcul(rng, n):
+    a, b, c = rng.randint(1, 20 * n), rng.randint(1, 10 * n), rng.randint(1, 5 * n)
+    return rng.choice(((f"{a + b}-{b}", a), (f"{a}+{b}-{min(a, c)}", a + b - min(a, c)), (f"{a}%{b}", a % b), (f"max({a},{b})", max(a, b))))
+
+
+def _code(rng, n):
+    a, b, c = rng.randint(1, 9 * n), rng.randint(1, 9), rng.randint(1, 9 * n)
+    items = [rng.randint(0, 9) for _ in range(3 + n)]
+    i = rng.randrange(len(items))
+    text = "[" + "".join(map(str, items)) + "]"
+    return rng.choice(((f"x={a};x+={c}", a + c), (f"{text}[{i}]", items[i]), (f"len{text[:1 + b % 3 + 1 + n]}]", len(text[1:1 + b % 3 + 1 + n])), (f"{a}if{a}>{c}else{c}", max(a, c))))
+
+
+def _electronique(rng, n):
+    u, led = rng.choice((5, 9, 12, 24)), rng.choice((2, 3))
+    i, r1, r2 = rng.randint(1, 10 * n), rng.randint(1, 40 * n), rng.randint(1, 40 * n)
+    return rng.choice(((f"{u}V{led}V{i}mA", round((u - led) * 1000 / i)), (f"{r1}+{r2}ohm", r1 + r2), (f"{u}V{i}A=W", u * i)))
+
+
+def _texte(rng, n):
+    size = 3 + n
+    s = "".join(rng.choice("0123456789") for _ in range(size))
+    return rng.choice((("tri" + s, "".join(sorted(s))), ("inv" + s, s[::-1]), ("dbl" + s, "".join(str(int(c) * 2 % 10) for c in s))))
+
+
+def _bases(rng, n):
+    v = rng.randrange(1 << (6 + n))
+    return rng.choice(((f"0b{v:b}", v), (f"0o{v:o}", v), (f"0x{v:X}", v)))
+
+
+MAKERS = {"calcul": _calcul, "code": _code, "electronique": _electronique, "texte": _texte, "bases": _bases}
+
+
+def build(matter, level):
+    """La tâche, toujours la même pour une matière et un niveau : même graine, mêmes exemples sur toutes les machines."""
+    rng, seen = random.Random(f"{matter}:{level}"), {}
+    for _ in range(SIZE * 6):
+        q, a = MAKERS[matter](rng, level)
+        seen[q] = str(a)
+        if len(seen) >= SIZE:
+            break
+    length, places = max(map(len, seen)), max(map(len, seen.values()))
+    name = f"inv-{matter}-{level}"
+    return {"name": name, "titre": f"{MATTERS[matter]}, exercices inventés par Atlas, niveau {level}", "length": length, "positions": places, "classes": 10,
+            **tasks_data._rows(name, ((q, tasks_data._pad(q, length), [int(c) for c in a.zfill(places)]) for q, a in sorted(seen.items())))}
+
+
+def known(store):
+    return store.get_meta("exercices_inventés", []) or []
+
+
+def load(store):
+    """Rend ces exercices disponibles par ``tasks_data.get`` dans ce processus."""
+    rows = known(store)
+    for r in rows:
+        tasks_data.INVENTED[r["name"]] = lambda r=r: build(r["matière"], r["niveau"])
+    return [r["name"] for r in rows]
+
+
+def next_one(store, score):
+    """Le prochain exercice à inventer, ou None s'il reste assez à apprendre. ``score(nom)`` : note scellée du réseau en service."""
+    rows = known(store)
+    if sum((score(r["name"]) or 0) < MASTERED for r in rows) >= OPEN:
+        return None
+    top = {}
+    for r in rows:
+        top[r["matière"]] = max(top.get(r["matière"], 0), r["niveau"])
+    fresh = [m for m in MAKERS if m not in top]
+    if fresh:
+        return {"matière": fresh[0], "niveau": 1, "pourquoi": "une matière jamais travaillée"}
+    ready = [(n, m) for m, n in top.items() if (score(f"inv-{m}-{n}") or 0) >= MASTERED]
+    if not ready:
+        return None
+    n, m = min(ready)
+    return {"matière": m, "niveau": n + 1, "pourquoi": f"niveau {n} maîtrisé à {score(f'inv-{m}-{n}'):.0%}"}
+
+
+def invent(store, score):
+    row = next_one(store, score)
+    if not row:
+        return None
+    name = f"inv-{row['matière']}-{row['niveau']}"
+    store.set_meta("exercices_inventés", [*known(store), {**row, "name": name}])
+    load(store)
+    task = tasks_data.get(name)
+    store.experiment("atlas", f"Exercices inventés : {MATTERS[row['matière']]}, niveau {row['niveau']}", "Un nouvel exercice fait apprendre quelque chose de plus.",
+                     f"{len(task['train'])} exemples pour apprendre, {len(task['sealed'])} gardés pour l'examen. Les réponses viennent d'un calcul.", {"tâche": name}, "créé", {"durée_s": 0},
+                     f"Atlas a choisi cette matière : {row['pourquoi']}.")
+    return {"tâche": name, "pourquoi": row["pourquoi"]}

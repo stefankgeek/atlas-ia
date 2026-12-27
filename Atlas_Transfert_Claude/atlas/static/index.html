@@ -104,6 +104,7 @@
           <div class="nav-children">
             <button id="lab-open" title="Vérifier la sécurité de tes propres appareils et t'entraîner" class="nav"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-flask-conical"/></svg> Labo sécurité</button>
             <button id="neurolab-open" title="Fabriquer une variante d'une IA et la comparer à l'originale" class="nav"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-brain"/></svg> Laboratoire neuronal <span class="nav-tag">Expérimental</span></button>
+            <button title="Ce que ton IA a appris, son score avant et après, et ce que chaque matériel débloque" class="nav evo-nav" data-evotab="progres"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-sparkles"/></svg> Ses progrès</button>
             <button type="button" class="nav nav-more" title="Outils avancés de cette partie. Le Mode expert les montre toujours">Plus d'outils (5)</button>
             <div class="nav-advanced">
               <div class="evo-side"><button id="ev8-toggle" class="ev8-toggle"><svg class="ico" aria-hidden="true"><use href="#i-sparkles"/></svg><span id="ev8-label">Activer l'intelligence évolutive ATLAS</span></button><small id="ev8-side-state">Mode classique</small></div>
@@ -181,6 +182,7 @@
             <label class="control"><span>Modèle</span><select id="model" aria-label="Modèle"><option value="">Aucun modèle</option></select></label>
             <label class="control web-control"><span>Internet</span><select id="web-mode"><option value="auto" selected>Automatique</option><option value="on">Forcé</option><option value="deep">Approfondie</option><option value="off">Désactivé</option></select></label>
             <label class="memory-toggle" title="Le modèle réfléchit avant de répondre (plus lent, meilleur sur les questions difficiles). Modèles compatibles : Qwen3, Atlas, DeepSeek-R1…"><input id="use-think" type="checkbox"> Réflexion</label>
+            <label class="memory-toggle" title="Atlas réfléchit tout seul avant de répondre quand la demande est difficile, ou quand tu dis que sa réponse était à côté. Les questions simples restent rapides"><input id="use-think-auto" type="checkbox" checked> Réflexion si c'est difficile</label>
             <label class="memory-toggle" title="Joint tes notes et documents proches de la question. Le reste n'est pas envoyé à l'IA."><input id="use-memory" type="checkbox" checked> Mémoire</label>
             <label class="control" title="Normal, Non censuré ou Extrême : la liberté de ton du modèle local"><span>Niveau <button type="button" class="info" data-info="noncensure" aria-label="À quoi ça sert ?">i</button></span><select id="freedom" aria-label="Niveau de liberté"><option value="normal" selected>Normal</option><option value="libre">Non censuré</option><option value="extreme">Extrême</option></select></label>
             <label class="control"><span>Mode</span><select id="persona"><option value="general">Généraliste</option><option value="code">Développeur</option></select></label>
@@ -1388,10 +1390,11 @@ docs.ollama.com"></textarea></label>
         <p id="ev8-queue" class="hint"></p>
       </section>
       <div class="button-row evo-tabs" role="tablist">
-        <button data-tab="acee" class="primary">ACEE</button><button data-tab="dnge" class="secondary">DNGE</button>
+        <button data-tab="progres" class="secondary">Ses progrès</button><button data-tab="acee" class="primary">ACEE</button><button data-tab="dnge" class="secondary">DNGE</button>
         <button data-tab="anre" class="secondary">ANRE</button><button data-tab="guardian" class="secondary">Guardian</button>
         <button data-tab="report" class="secondary">Rapport du jour</button>
       </div>
+      <div id="ev8-tab-progres" class="evo-tab hidden"></div>
       <div id="ev8-tab-acee" class="evo-tab"></div>
       <div id="ev8-tab-dnge" class="evo-tab hidden"></div>
       <div id="ev8-tab-anre" class="evo-tab hidden"></div>

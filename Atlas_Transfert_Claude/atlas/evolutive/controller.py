@@ -50,6 +50,7 @@ class Evolutive:
         self.conn = None
         self.last_error = ""
         self._acee = None
+        self._table = (0, {})
         self._publish_state()
         if autostart and self.config["active"] and self.config["mode"] != "classique":
             threading.Thread(target=self._safe_start, daemon=True).start()   # reprise après redémarrage d'ATLAS
@@ -248,10 +249,6 @@ class Evolutive:
         catalog = [
             ("anre", "Octets contre tokenizer", "Comparer un réseau qui lit les octets bruts et un réseau à tokenizer sur les guides d'ATLAS, même budget.",
              "≈ 1 à 3 min CPU", "aucun : expérience isolée", "bits par octet plus bas sur un texte jamais vu", {"kind": "anre.tokenizer", "payload": {}}, "courte"),
-            ("dnge", "Nouvel expert : parité de 12 bits", "Créer un réseau spécialisé dans un problème connu pour être difficile aux réseaux denses.",
-             "≈ 1 min CPU", "aucun", "≥ 95 % sur le test scellé", {"kind": "dnge.create", "payload": {"task": "parité", "reason": "nouvelle compétence proposée"}}, "courte"),
-            ("dnge", "Nouvel expert : inverser 5 chiffres", "Créer un réseau qui apprend à inverser une suite de chiffres (mémoire de position).",
-             "≈ 1 min CPU", "aucun", "≥ 95 % sur le test scellé", {"kind": "dnge.create", "payload": {"task": "inversion", "reason": "nouvelle compétence proposée"}}, "courte"),
             ("anre", "Recherche longue : 20 générations", "Laisser ANRE explorer 20 générations d'architectures sur l'addition en octets.",
              "≈ 10 à 30 min CPU", "charge CPU prolongée (limitée par Guardian)", "une candidate confirmée sur 3 graines",
              {"kind": "anre.generation", "payload": {"size": 8}, "repeat": 20}, "longue"),
@@ -272,13 +269,31 @@ class Evolutive:
         self.store.execute("UPDATE proposals SET state=?, answered=? WHERE id=?", (state, time.time(), int(pid)))
         if accept:
             task = json.loads(r["task"])
-            if task["kind"] in ("dnge.create",) and task["payload"].get("task"):
-                extra = self.store.get_meta("extra_tasks", [])
-                if task["payload"]["task"] not in extra:
-                    self.store.set_meta("extra_tasks", extra + [task["payload"]["task"]])
             for _ in range(int(task.get("repeat", 1))):
                 self.store.enqueue(task["kind"], task["payload"], priority=55)
         return {"id": pid, "state": state}
+
+    # ------------------------------------------------------------------ mini-datacenter
+    def machine_run(self, kind, data, device, seconds):
+        """v0.64.0 : durée mesurée d'une tâche. Le réseau « quelle machine pour quelle tâche » s'entraîne dessus."""
+        from . import machines
+        try:
+            machines.record(self.store, kind, data, device, seconds)
+        except Exception as exc:
+            self.last_error = str(exc)
+
+    def handicap(self, device, kind, data):
+        """Retard prévu de cet appareil sur le plus rapide, d'après le réseau en service. 0 sans réseau."""
+        from . import machines
+        try:
+            if time.time() - self._table[0] > 60:
+                row = self.store.get_meta("machines_table", {}) or {}
+                net = self.store.one("SELECT state FROM networks WHERE id=?", (row["réseau"],)) if row else None
+                self._table = (time.time(), row["table"] if net and net["state"] in ("actif", "archivé") else {})
+            return machines.handicap(self._table[1], device, kind, machines.effort(kind, data)) if self._table[1] else 0
+        except Exception as exc:                # un conseil perdu ne doit jamais bloquer une tâche
+            self.last_error = str(exc)
+            return 0
 
     # ------------------------------------------------------------------ lectures pour l'interface
     def guardian_status(self):

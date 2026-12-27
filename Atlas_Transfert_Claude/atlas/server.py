@@ -143,6 +143,8 @@ class State:
         self.studio.on_success=on_success
         # Intelligence évolutive (ACEE, DNGE, ANRE, Guardian) : rien ne démarre sans activation explicite.
         self.evolutive=Evolutive(path)
+        from .comprehension import Journal
+        self.journal=Journal(path)   # v0.64.0 : des nombres par jour, jamais un texte
         self.explorer.allowed=self.sites.allowed=self.topics.allowed=self.teacher.allowed=self.lab.allowed=lambda:self.evolutive.mode!="strict"
         # Autodiagnostic au démarrage : réparations légères automatiques, le reste en un clic.
         self.files=Files(path)
@@ -179,6 +181,7 @@ class State:
         self.agent=self.plus.agent
         from .parc import Parc
         self.parc=Parc(self)   # v0.48.0 : mini-datacenter
+        self.parc.queue.done,self.parc.queue.handicap=self.evolutive.machine_run,self.evolutive.handicap   # v0.64.0 : durées par appareil
         self.plus.phone.compute=self.parc.page
         self.plus.phone.brain=self.parc.page_model
         from .noyau import Core
@@ -619,6 +622,9 @@ class Handler(BaseHTTPRequestHandler):
                 views={"status":evo.status,"acee":evo.view_acee,"dnge":evo.view_dnge,"anre":evo.view_anre,"guardian":evo.view_guardian,
                        "events":evo.events}
                 if name=="report":self.json(evo.view_report((query.get("day") or [None])[0]))
+                elif name=="progres":
+                    from .progres import view as progress_view
+                    self.json(progress_view(self.state))
                 elif name in views:
                     if name=="anre":evo.ensure_proposals()
                     self.json(views[name]())
@@ -1360,7 +1366,10 @@ class Handler(BaseHTTPRequestHandler):
                         num_ctx=num_ctx or 8192,num_predict=num_predict or 2048,expert_advice=advice,
                         skills_context=skills_context,skills_used=skills_used,files=files,think=data.get("think") is True,images=images,
                         tools=tools,call_tool=lambda info,args:self.state.plus.call(info,args,sees),
-                        approve=self.state.ask_approval,level=level if is_uncensored(model) else "normal",knowledge=knowledge,devices="" if online else self.state.core.brief(user))
+                        approve=self.state.ask_approval,level=level if is_uncensored(model) else "normal",knowledge=knowledge,devices="" if online else self.state.core.brief(user),
+                        auto_think=data.get("auto_think",True) is not False)
+                    if not brief and not user.strip().startswith("="):
+                        self.state.journal.add(**{"réponses":1,"à_côté":bool(meta.get("misread")),"réflexions":bool(meta.get("auto_think")),"manuel":bool(meta.get("manual"))})
                     if routing:meta["routing"]={k:routing[k] for k in ("domain","label","why","learned") if k in routing}
                     if meta.get("metrics",{}).get("tokens_per_sec"):self.state.parc.last_speed={k:meta["metrics"].get(k) for k in ("model","tokens_per_sec","timestamp")}
                     if team and not meta.get("metrics",{}).get("cancelled"):

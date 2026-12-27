@@ -274,6 +274,15 @@ function onlineBadge(o){
   const b=el("span","online-badge",o.local?"Secours local":"En ligne · "+o.provider);
   b.title=(o.local?"Réponse de ton modèle local, à la place d'une IA en ligne.":"Réponse gratuite d'une IA en ligne, via "+o.provider+".")+(o.skipped?.length?"\nNon disponibles :\n"+o.skipped.join("\n"):"");return b;
 }
+/** La réponse d'avant était à côté : si celle-ci est la bonne, un clic la garde comme correction, pour la mémoire et l'entraînement. */
+function keepRight(msg){
+  const box=el("p","meta"),i=state.messages.indexOf(msg),asked=state.messages.slice(0,Math.max(0,i-1)).findLast(m=>m.role==="user");
+  if(!asked)return box;
+  const b=button("Cette fois c'est bon, retiens-le",async()=>{b.disabled=true;
+    try{await api("/api/evolution/feedback/add",{question:stripAttach(asked.content).slice(0,4000),answer:msg.content.slice(0,6000)});b.textContent="Retenu ✓"}catch(e){dialogError(e);b.disabled=false}},"quiet");
+  b.title="Atlas garde ta demande et cette réponse comme correction : il la relira pour une demande proche, et elle servira à l'entraînement";
+  box.append("Atlas a compris que sa réponse précédente n'allait pas. ",b);return box;
+}
 /** Détail du « Travail à plusieurs » : qui a fait quoi, et la première réponse si elle a été corrigée. */
 function teamBox(t){
   const d=el("details","team-box");d.append(el("summary","",t.corrected?"Travail à plusieurs : réponse corrigée après relecture":t.steps.some(s=>s.role==="Relecture"&&s.ok)?"Travail à plusieurs : la relecture n'a signalé aucune erreur":"Travail à plusieurs : voir le détail"));
@@ -330,6 +339,9 @@ function renderMessage(msg){
     if(meta.pcb?.id)body.append(pcb.live(msg));
     if(meta.vision)body.append(el("p","meta","Image"+(meta.vision.images>1?"s":"")+" vue"+(meta.vision.images>1?"s":"")+" par le modèle "+meta.vision.model));
     if(meta.remembered)body.append(el("p","meta","Souvenir ajouté à ta mémoire personnelle : « "+meta.remembered+" »"));
+    if(meta.auto_think)body.append(el("p","meta","Demande difficile : Atlas a réfléchi avant de répondre"));
+    if(meta.manual?.length)body.append(el("p","meta","Vérifié dans le manuel d'Atlas"));
+    if(meta.misread&&!meta.online)body.append(keepRight(msg));
     if(meta.memory?.length)body.append(el("p","meta","Mémoire utilisée : "+[...new Set(meta.memory.map(x=>x.title))].join(" · ")));
     if(meta.warnings?.length){
       const details=el("details","meta warning");details.append(el("summary","","Remarques ("+meta.warnings.length+")"));
@@ -509,7 +521,7 @@ async function sendMessage(message,joined,more={}){
     state.messages.push({role:"user",content:message+(names.length?"\n\n📎 "+names.join(", "):""),metadata:{files:joined}});
     showNotice("");busy(true);
     try{
-      const data=await api("/api/chat",{chat:id,message,files,online_files:online&&files.length>0,level:uncensored.level,model:$("model").value,persona:$("persona").value,agent:$("chat-agent").value,skills_mode:$("use-skills").checked?"auto":"off",web_mode:$("web-mode").value,use_memory:$("use-memory").checked,think:$("use-think").checked,connectors:$("use-connectors").checked,experts:$("use-experts").checked,team:$("use-team").checked,num_ctx:Number($("num-ctx").value),num_predict:Number($("num-predict").value),...more});
+      const data=await api("/api/chat",{chat:id,message,files,online_files:online&&files.length>0,level:uncensored.level,model:$("model").value,persona:$("persona").value,agent:$("chat-agent").value,skills_mode:$("use-skills").checked?"auto":"off",web_mode:$("web-mode").value,use_memory:$("use-memory").checked,think:$("use-think").checked,auto_think:$("use-think-auto").checked,connectors:$("use-connectors").checked,experts:$("use-experts").checked,team:$("use-team").checked,num_ctx:Number($("num-ctx").value),num_predict:Number($("num-predict").value),...more});
       state.messages.push({role:"assistant",content:data.answer,metadata:data.metadata});sent=true;
       try{if(state.chat===id)state.messages=await api("/api/messages?id="+id)}catch{}   // identifiants pour Modifier / Régénérer
       {const last=state.messages[state.messages.length-1];const a=last&&last.role==="assistant"?latestArtifactOf(last):null;if(a)setTimeout(()=>{atelier.fresh=a.content;openArtifact(a)},0)
@@ -930,6 +942,9 @@ async function onlineSave(path,data){
 }
 // v0.12.0 : bulles « i ». Le texte s'ouvre sous l'élément, au clic, à la souris comme au doigt.
 const INFOS={
+  evoprogres:"Un score est la part de bonnes réponses à un examen dont les questions ne servent jamais à apprendre. Le score de départ est celui du premier réseau de cette matière. Un changement n'est gardé que si l'examen ne baisse pas. Ces petits réseaux travaillent à côté de l'IA qui te parle : ils ne la rendent pas plus savante.",
+  evocomprehension:"Atlas compte les fois où tu lui dis que sa réponse n'allait pas : « non », « ce n'est pas ce que je demande », « tu n'as pas compris ». Il ne garde que des nombres, jamais tes phrases. Si la part baisse au fil des semaines, il te comprend mieux.",
+  evopaliers:"Atlas relit le matériel et applique ces seuils lui-même : une carte ajoutée est utilisée sans réglage. La mémoire de deux PC ne s'additionne pas ici. Entraîner une grande IA à plusieurs PC passe par le « Cluster intelligent » et demande des cartes NVIDIA.",
   importer:"Atlas lit le texte de tes documents et le garde sur ce PC, pour toutes tes conversations : PDF (même scannés), Word, Excel, PowerPoint, LibreOffice, EPUB, texte, code et archives ZIP, RAR ou 7z. Un fichier protégé demande son mot de passe, qui n'est pas gardé. Le texte lu, lui, est gardé en clair. « Choisir un dossier » prend tous les fichiers lisibles, sous-dossiers compris, et rien ne quitte ton PC. Un fichier déjà en mémoire n'est pas ajouté deux fois. À la fin, Atlas liste ceux qu'il n'a pas pu lire.",
   motdepasse:"Le mot de passe sert à ouvrir ce fichier une fois, sur ce PC. Atlas ne le garde pas et ne l'envoie nulle part. Le texte lu est gardé avec la conversation, comme pour tout fichier joint.",
   mesfichiers:"Le dossier où Atlas range ce qu'il crée : PDF, Word, Excel, PowerPoint, LibreOffice, RTF, EPUB, archives, code. Demande par exemple « Fais-moi un PDF de ce résumé », puis appuie sur « Enregistrer dans Mes fichiers ». Coche plusieurs fichiers pour les télécharger ensemble, tels quels ou dans une seule archive.",
@@ -1220,6 +1235,8 @@ $("reply-style").addEventListener("change",async()=>{
 });
 loadPersonal().catch(()=>{});
 $("use-think").checked=localStorage.getItem("atlas-think")==="1";
+$("use-think-auto").checked=localStorage.getItem("atlas-think-auto")!=="0";
+$("use-think-auto").addEventListener("change",()=>localStorage.setItem("atlas-think-auto",$("use-think-auto").checked?"1":"0"));
 $("use-think").addEventListener("change",()=>localStorage.setItem("atlas-think",$("use-think").checked?"1":"0"));
 $("memory-open").addEventListener("click",openMemory);$("quick-memory").addEventListener("click",openMemory);
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>$(b.dataset.close).close()));
@@ -2734,7 +2751,7 @@ $("skills-open").addEventListener("click",()=>{loadEvolution(true).catch(()=>{})
 
 /* ===================== Intelligence évolutive ATLAS (v0.8-exp) ===================== */
 (()=>{
-const evo={tab:"acee",timer:null,status:null,reportDay:""};
+const evo={tab:"progres",timer:null,status:null,reportDay:""};
 const pct=x=>x==null?"—":(x*100).toFixed(x<0.1&&x>0?1:0)+" %";
 const num=x=>x==null?"non mesurable":(typeof x==="number"?x.toLocaleString("fr-FR",{maximumFractionDigits:2}):String(x));
 const when=ts=>ts?new Date(ts*1000).toLocaleString("fr-FR"):"—";
@@ -2756,6 +2773,29 @@ async function loadStatus(){
   $("ev8-side-state").textContent=label+(g.pause_reasons&&g.pause_reasons.length?" ("+g.pause_reasons.join(", ")+")":"");
   $("ev8-label").textContent=s.active?"Intelligence évolutive active":"Activer l'intelligence évolutive ATLAS";$("ev8-toggle").classList.toggle("on",s.active);
   const q=s.queue;$("ev8-queue").textContent=`File persistante : ${q.queued} en attente, ${q.running} en cours, ${q.done} terminées, ${q.failed} en échec. Processus des moteurs : ${s.worker_alive?"vivant":"arrêté"}.${s.error?" Erreur : "+s.error:""}`;
+}
+
+async function renderProgres(){
+  const d=await api("/api/evo/progres");const root=$("ev8-tab-progres");
+  const info=(text,name)=>infoButton(text,name),delta=(a,b)=>a==null||b==null?"—":b>a?"+"+((b-a)*100).toFixed(1).replace(".",",")+" points":b<a?"−"+((a-b)*100).toFixed(1).replace(".",",")+" points":"stable";
+  const nets=d.réseaux,up=nets.filter(n=>n.après>n.avant).length,neur=nets.reduce((t,n)=>t+(n.neurones||0),0),born=nets.reduce((t,n)=>t+(n.neurones_avant||0),0);
+  const out=[];
+  if(!d.actif)out.push(card("Ton IA ne se développe pas en ce moment",["Appuie sur « Activer » plus haut, avec le mode « Évolution permanente ». Elle travaille ensuite seule, quand tu n'utilises pas Atlas."]));
+  out.push(metrics([["Petits réseaux en service",nets.length],["Neurones",num(neur),born?num(born)+" à leur naissance":""],["Matières en progrès",up+" / "+nets.length],["Exercices inventés par Atlas",d.inventés],["Corrections retenues",d.corrections.total,d.corrections.prêt?"assez pour un entraînement":d.corrections.besoin+" pour un entraînement"],["Versions de l'IA du chat entraînées",d.versions]]));
+  const p=panel("Ce qu'elle sait faire de mieux");p.append(info(INFOS.evoprogres,"ces scores"));
+  p.append(nets.length?table(["Matière","Score au départ","Score aujourd'hui","Gain","Neurones","Étapes","Entraîné par","Dernier changement"],nets.map(n=>[n.titre,pct(n.avant),pct(n.après),delta(n.avant,n.après),n.neurones_avant===n.neurones?num(n.neurones):num(n.neurones_avant)+" puis "+num(n.neurones),n.étapes,n.machine,when(n.changé_le)])):el("p","hint","Rien encore. Les premiers réseaux naissent quelques minutes après l'activation."));
+  if(d.à_vide)p.append(el("p","hint",num(d.à_vide)+" tentatives de croissance n'avaient rien donné à cause d'une panne, réparée dans la version 0.64.0."));
+  out.push(p);
+  const c=panel("Est-ce qu'elle te comprend mieux ?");c.append(info(INFOS.evocomprehension,"cette mesure"));
+  c.append(d.compréhension.length?table(["Semaine du","Réponses","À côté, selon toi","Part","Réflexions automatiques","Réponses vérifiées dans le manuel"],d.compréhension.slice(-12).reverse().map(w=>[new Date(w.semaine+"T12:00").toLocaleDateString("fr-FR"),w.réponses,w.à_côté,w.réponses?pct(w.à_côté/w.réponses):"—",w.réflexions,w.manuel])):el("p","hint","La mesure commence à ta prochaine question."));
+  out.push(c);
+  const l=panel("Ce qu'elle a fait toute seule");
+  l.append(d.étapes.length?table(["Date","Étape","Résultat","Détail"],d.étapes.map(e=>[when(e.ts),e.title,e.verdict,e.explanation])):el("p","hint","Rien encore."));
+  const m=d.machines;l.append(el("p","hint",m?`Réseau « quelle machine pour quelle tâche » : ${pct(m.réseau)} de bonnes réponses, contre ${pct(m.règle)} pour la règle simple. ${m.utilisé?"Il choisit donc l'ordre des tâches.":"Atlas garde donc la règle simple."}`:`Réseau « quelle machine pour quelle tâche » : ${d.mesures} mesure(s) sur 150, avec au moins deux appareils. Il naîtra tout seul.`));
+  out.push(l);
+  const t=panel("Sa puissance : maintenant et ensuite");t.append(info(INFOS.evopaliers,"ces paliers"));
+  t.append(el("p","hint",`Matériel lu sur ce PC : carte de ${num(d.paliers.carte_go)} Go, ${num(d.paliers.ram_go)} Go de mémoire vive.`),table(["Capacité","État","Détail"],d.paliers.lignes.map(r=>[r.nom,r.actif?"Active":"En attente de matériel",r.détail])));
+  out.push(t);root.replaceChildren(...out);
 }
 
 async function renderACEE(){
@@ -2805,7 +2845,7 @@ async function renderDNGE(){
   if(!d.actifs.length)p1.append(el("p","hint","Aucun réseau encore : l'usine en créera dès que les moteurs tourneront."));
   root.append(p1);
   const p2=panel("Répartition par appareil");p2.append(table(["Appareil","Rôle","Paramètres actifs"],d.répartition.map(r=>[r.appareil,r.rôle,num(r.paramètres)])));
-  p2.append(el("p","hint","Pour l'instant, seul ce PC participe. La répartition d'un même réseau sur plusieurs appareils est prévue (phase 11) et n'est pas encore active."));root.append(p2);
+  p2.append(el("p","hint","Ce PC utilise ces réseaux. Les appareils du mini-datacenter peuvent les entraîner : la colonne « Origine » le dit alors."));root.append(p2);
   const p3=panel("Réseaux en cours d'entraînement");p3.append(table(["Tâche","Détail","Depuis"],d.en_cours.map(t=>[t.kind,t.payload,when(t.updated)])));root.append(p3);
   const p4=panel("Historique des générations et restauration");
   p4.append(table(["#","Tâche","Nom","Version","Paramètres","Validation","Test scellé","Origine","État",""],d.historique.map(n=>[n.id,n.domain,n.name,n.version,num(n.params),pct(n.metrics.validation),pct(n.metrics.test_scellé),n.origin,n.state,n.state!=="actif"?button("Restaurer",async()=>{try{await api("/api/evo/network/restore",{id:n.id});renderDNGE()}catch(e){dialogError(e)}},"secondary"):""])));
@@ -2865,7 +2905,7 @@ async function renderReport(){
   const d=panel("Prochains objectifs");d.append(table(["Domaine","Priorité","État"],r.prochains_objectifs.map(s=>[s.domaine,s.priorité,s.état])));root.append(d);
 }
 
-const renderers={acee:renderACEE,dnge:renderDNGE,anre:renderANRE,guardian:renderGuardian,report:renderReport};
+const renderers={progres:renderProgres,acee:renderACEE,dnge:renderDNGE,anre:renderANRE,guardian:renderGuardian,report:renderReport};
 function showTab(name){evo.tab=name;document.querySelectorAll(".evo-tabs button").forEach(b=>b.className=b.dataset.tab===name?"primary":"secondary");for(const k of Object.keys(renderers))$("ev8-tab-"+k).classList.toggle("hidden",k!==name);refresh(true)}
 let busy=false;
 async function refresh(force){if(busy&&!force)return;busy=true;try{await loadStatus();if(force||!document.querySelector("#ev8-dialog input:focus, #ev8-dialog select:focus"))await renderers[evo.tab]()}catch(e){showNotice(e.message)}finally{busy=false}}
@@ -3606,7 +3646,7 @@ function optionsNow(){
   const level=$("freedom").value!=="normal";
   out.push(level?name("freedom"):name("model").replace(" (matériel)",""));
   const web={on:"Internet forcé",deep:"Recherche approfondie",off:"Sans Internet"}[$("web-mode").value];if(web)out.push(web);
-  if(on("use-think"))out.push("Réflexion");
+  if(on("use-think"))out.push("Réflexion");else if(!on("use-think-auto"))out.push("Sans réflexion");
   if(!on("use-memory"))out.push("Sans mémoire");
   if($("persona").value!=="general")out.push(name("persona"));
   if($("reply-style").value!=="normal")out.push("Style "+name("reply-style").toLowerCase());

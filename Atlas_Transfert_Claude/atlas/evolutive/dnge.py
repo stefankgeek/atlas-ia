@@ -34,6 +34,17 @@ def tensors(rows, device="cpu"):
     return x, y
 
 
+def neurons(layers):
+    """Neurones d'un réseau, couche par couche, blocs résiduels compris."""
+    return sum(neurons(x["corps"]) if x["op"] == "résiduel" else x.get("dim", 0) if x["op"] in ("dense", "gru", "conv1d") else 0 for x in layers)
+
+
+def grown_name(spec, step):
+    """Nom d'un réseau qui a grandi : le nom de départ et les trois dernières étapes, pour rester lisible."""
+    first, *steps = (spec.get("nom") or "réseau").split("+")
+    return first + "".join("+" + x for x in steps[-2:]) + step
+
+
 def exact_accuracy(model, rows, device="cpu"):
     import torch
     if not rows:
@@ -58,6 +69,9 @@ def templates(task):
         {**base, "nom": "convolution", "couches": [{"op": "embed_octets", "dim": 16}, {"op": "conv1d", "dim": 32, "noyau": 3},
                                                    {"op": "activation", "f": "relu"}, {"op": "aplatir"},
                                                    {"op": "dense", "dim": 64}, {"op": "activation", "f": "relu"}]},
+        # v0.64.0 : une activation périodique. Les problèmes de « pair ou impair » restaient au hasard avec les trois autres.
+        {**base, "nom": "périodique", "couches": [{"op": "embed_octets", "dim": 8}, {"op": "aplatir"},
+                                                  {"op": "dense", "dim": 64}, {"op": "activation", "f": {"formule": ["sin", "x"]}}]},
     ]
 
 
@@ -66,14 +80,16 @@ class DNGE:
         self.store = store
         self.root = Path(root) / "reseaux"
         self.root.mkdir(parents=True, exist_ok=True)
+        self.device = "cpu"                 # reglage.py le change si une carte permise se montre plus rapide
         self.stop_check = stop_check or (lambda: False)
 
     def known_ops(self):
         return {r["name"]: json.loads(r["formula"]) for r in self.store.rows("SELECT name, formula FROM ops")}
 
     # ------------------------------------------------------------------ entraînement
-    def train(self, spec, task, seed=0, steps=None, model=None, device="cpu"):
+    def train(self, spec, task, seed=0, steps=None, model=None, device=None):
         import torch
+        device = device or self.device
         torch.manual_seed(seed)
         random.seed(seed)
         ops = self.known_ops()
@@ -106,6 +122,7 @@ class DNGE:
         metrics = {"perte_finale": round(last, 4), "validation": exact_accuracy(model, task["valid"], device),
                    "paramètres": params, "durée_s": round(dur, 2), "pas": steps, "graine": seed,
                    "ram_estimée_mib": round(params * 16 / 1024 ** 2, 3), "appareil": device}
+        model.to("cpu")                     # la suite (examen, sauvegarde, croissance) se fait toujours au même endroit
         return model, spec, metrics
 
     # ------------------------------------------------------------------ sauvegarde / restauration
@@ -150,7 +167,7 @@ class DNGE:
         return r
 
     # ------------------------------------------------------------------ usine neuronale
-    def create_for(self, task_name, reason="compétence insuffisante", candidates=None, steps=None):
+    def create_for(self, task_name, reason="compétence insuffisante", candidates=None, steps=None, origin="usine"):
         task = tasks_data.get(task_name)
         t0 = time.time()
         results = []
@@ -168,8 +185,9 @@ class DNGE:
         best["metrics"]["test_scellé"] = exact_accuracy(best["model"], task["sealed"])
         cur = self.active(task_name)
         prev = json.loads(cur["metrics"]).get("test_scellé", 0) if cur else None
-        accepted = prev is None or best["metrics"]["test_scellé"] >= prev
-        nid = self.save(best["model"], best["spec"], task_name, best["metrics"], "usine", cur["id"] if cur else None,
+        accepted = prev is None or best["metrics"]["test_scellé"] > prev or (best["metrics"]["test_scellé"] == prev and best["metrics"]["paramètres"] <= cur["params"])
+        best["metrics"]["avant"] = prev
+        nid = self.save(best["model"], best["spec"], task_name, best["metrics"], origin, cur["id"] if cur else None,
                         state="candidat")
         for r in ok:
             if r is not best:
@@ -190,30 +208,52 @@ class DNGE:
 
     # ------------------------------------------------------------------ croissance
     def _top_dense(self, spec):
-        """Indices de couches denses élargissables : suivies seulement d'éléments par élément puis d'une dense ou de la tête."""
-        layers = spec["couches"]
+        """Couches denses élargissables : [(clé, clé de la couche qui lit sa sortie ou « head »)].
+
+        Une clé est un chemin dans les couches : ``(3,)`` ou ``(5, 0)`` pour la première couche du corps d'un bloc résiduel.
+        Avant la v0.64.0, seules les couches du premier niveau comptaient : après une croissance « approfondir », plus rien
+        n'était élargissable et le réseau ne grandissait plus jamais."""
         out = []
-        for i, L in enumerate(layers):
-            if L["op"] != "dense":
-                continue
-            j = i + 1
-            while j < len(layers) and layers[j]["op"] in ("activation", "abandon"):
-                j += 1
-            if j == len(layers) or layers[j]["op"] == "dense":
-                out.append((i, j if j < len(layers) else None))
+
+        def walk(layers, path, end):
+            for i, L in enumerate(layers):
+                if L["op"] == "résiduel":
+                    walk(L["corps"], path + (i,), None)         # la sortie d'un corps garde sa taille : elle s'ajoute à l'entrée
+                if L["op"] != "dense":
+                    continue
+                j = i + 1
+                while j < len(layers) and layers[j]["op"] in ("activation", "abandon"):
+                    j += 1
+                if j < len(layers) and layers[j]["op"] == "dense":
+                    out.append((path + (i,), path + (j,)))
+                elif j == len(layers) and end:
+                    out.append((path + (i,), end))
+        walk(spec["couches"], (), "head")
         return out
+
+    @staticmethod
+    def _key(path):
+        return "head" if path == "head" else "body." + ".body.".join(map(str, path))
+
+    @staticmethod
+    def _layer(spec, path):
+        layers = spec["couches"]
+        for i in path[:-1]:
+            layers = layers[i]["corps"]
+        return layers[path[-1]]
 
     def widen(self, model, spec, factor=2.0, noise=1e-4):
         import torch
         cands = self._top_dense(spec)
         if not cands:
             raise ValueError("Aucune couche dense élargissable.")
-        i, j = cands[-1]
+        # La plus étroite d'abord : c'est elle qui limite. À égalité, la plus proche de la sortie.
+        i, j = min(reversed(cands), key=lambda c: self._layer(spec, c[0])["dim"])
         new_spec = copy.deepcopy(spec)
-        d = spec["couches"][i]["dim"]
+        d = self._layer(spec, i)["dim"]
         d2 = int(math.ceil(d * factor))
-        new_spec["couches"][i]["dim"] = d2
-        new_spec["nom"] = spec.get("nom", "réseau") + f"+élargi{d2}"
+        self._layer(new_spec, i)["dim"] = d2
+        new_spec["nom"] = grown_name(spec, f"+élargi{d2}")
         new = adl.compile(new_spec, self.known_ops())
         old_sd, new_sd = model.state_dict(), new.state_dict()
         for k in new_sd:
@@ -224,71 +264,58 @@ class DNGE:
         counts = torch.zeros(d)
         for m in mapping:
             counts[m] += 1
-        W1, b1 = old_sd[f"body.{i}.weight"], old_sd[f"body.{i}.bias"]
-        new_sd[f"body.{i}.weight"] = W1[mapping].clone() + noise * torch.randn(d2, W1.shape[1], generator=g) * (torch.arange(d2) >= d).float()[:, None]
-        new_sd[f"body.{i}.bias"] = b1[mapping].clone()
-        consumer = f"body.{j}" if j is not None else "head"
+        layer, consumer = self._key(i), self._key(j)
+        W1, b1 = old_sd[f"{layer}.weight"], old_sd[f"{layer}.bias"]
+        new_sd[f"{layer}.weight"] = W1[mapping].clone() + noise * torch.randn(d2, W1.shape[1], generator=g) * (torch.arange(d2) >= d).float()[:, None]
+        new_sd[f"{layer}.bias"] = b1[mapping].clone()
         W2 = old_sd[f"{consumer}.weight"]
         new_sd[f"{consumer}.weight"] = W2[:, mapping] / counts[mapping][None, :]
         new_sd[f"{consumer}.bias"] = old_sd[f"{consumer}.bias"].clone()
         new.load_state_dict(new_sd)
-        return new, adl.validate(new_spec, self.known_ops()), {"couche": i, "avant": d, "après": d2}
+        return new, adl.validate(new_spec, self.known_ops()), {"couche": ".".join(map(str, i)), "avant": d, "après": d2, "neurones": d2 - d}
 
     def deepen(self, model, spec):
-        cands = self._top_dense(spec)
-        if not cands:
-            raise ValueError("Aucune couche dense où insérer un bloc.")
-        i, _ = cands[-1]
-        layers = spec["couches"]
-        k = i + 1
-        while k < len(layers) and layers[k]["op"] in ("activation", "abandon"):
-            k += 1
-        d = layers[i]["dim"]
+        """Ajoute un bloc résiduel juste avant la sortie. Il part de zéro : la réponse du réseau ne change pas."""
+        d, k = adl.validate(spec, self.known_ops())["_forme_finale"], len(spec["couches"])
         new_spec = copy.deepcopy(spec)
-        block = {"op": "résiduel", "corps": [{"op": "dense", "dim": d}, {"op": "activation", "f": "relu"}, {"op": "dense", "dim": d, "init": "zéro"}]}
-        new_spec["couches"].insert(k, block)
-        new_spec["nom"] = spec.get("nom", "réseau") + "+profond"
+        new_spec["couches"].append({"op": "résiduel", "corps": [{"op": "dense", "dim": d}, {"op": "activation", "f": "relu"}, {"op": "dense", "dim": d, "init": "zéro"}]})
+        new_spec["nom"] = grown_name(spec, "+profond")
         new = adl.compile(new_spec, self.known_ops())
-        old_sd, new_sd = model.state_dict(), new.state_dict()
-        for key, v in old_sd.items():
-            if key.startswith("body."):
-                idx = int(key.split(".")[1])
-                nk = "body." + str(idx + 1 if idx >= k else idx) + key[len("body." + str(idx)):]
-            else:
-                nk = key
-            if nk in new_sd and new_sd[nk].shape == v.shape:
-                new_sd[nk] = v.clone()
+        new_sd = new.state_dict()
+        new_sd.update({key: v.clone() for key, v in model.state_dict().items()})
         new.load_state_dict(new_sd)
-        return new, adl.validate(new_spec, self.known_ops()), {"position": k, "dim": d}
+        return new, adl.validate(new_spec, self.known_ops()), {"position": k, "dim": d, "neurones": 2 * d}
 
     def prune(self, model, spec, keep_ratio=0.6):
         import torch
         cands = self._top_dense(spec)
         if not cands:
             raise ValueError("Aucune couche dense à élaguer.")
-        i, j = cands[-1]
+        i, j = max(cands, key=lambda c: self._layer(spec, c[0])["dim"])        # la plus large : c'est là qu'il y a du superflu
         sd = model.state_dict()
-        consumer = f"body.{j}" if j is not None else "head"
-        W1, W2 = sd[f"body.{i}.weight"], sd[f"{consumer}.weight"]
+        layer, consumer = self._key(i), self._key(j)
+        W1, W2 = sd[f"{layer}.weight"], sd[f"{consumer}.weight"]
         d = W1.shape[0]
         k = max(1, int(round(d * keep_ratio)))
+        if k == d:
+            raise ValueError("Couche déjà réduite au minimum.")
         importance = W1.norm(dim=1) * W2.norm(dim=0)
         keep = torch.topk(importance, k).indices.sort().values
         new_spec = copy.deepcopy(spec)
-        new_spec["couches"][i]["dim"] = k
-        new_spec["nom"] = spec.get("nom", "réseau") + f"+élagué{k}"
+        self._layer(new_spec, i)["dim"] = k
+        new_spec["nom"] = grown_name(spec, f"+élagué{k}")
         new = adl.compile(new_spec, self.known_ops())
         nsd = new.state_dict()
         for key in nsd:
             if key in sd and sd[key].shape == nsd[key].shape:
                 nsd[key] = sd[key].clone()
-        nsd[f"body.{i}.weight"] = W1[keep].clone()
-        nsd[f"body.{i}.bias"] = sd[f"body.{i}.bias"][keep].clone()
+        nsd[f"{layer}.weight"] = W1[keep].clone()
+        nsd[f"{layer}.bias"] = sd[f"{layer}.bias"][keep].clone()
         nsd[f"{consumer}.weight"] = W2[:, keep].clone()
         new.load_state_dict(nsd)
-        return new, adl.validate(new_spec, self.known_ops()), {"couche": i, "avant": d, "après": k}
+        return new, adl.validate(new_spec, self.known_ops()), {"couche": ".".join(map(str, i)), "avant": d, "après": k, "neurones": k - d}
 
-    def grow(self, task_name, how="élargir", steps=300):
+    def grow(self, task_name, how="élargir", steps=300, seed=1):
         """Croissance d'un réseau actif ; gardée seulement si le bénéfice est mesuré sans régression."""
         import torch
         cur = self.active(task_name)
@@ -305,11 +332,15 @@ class DNGE:
             new.eval()
             drift = float((model(x) - new(x)).abs().max())
             new.train()
-        new, new_spec, m = self.train(new_spec, task, seed=1, steps=steps, model=new)
+        new, new_spec, m = self.train(new_spec, task, seed=seed, steps=steps, model=new)
         m["test_scellé"] = exact_accuracy(new, task["sealed"])
         m["écart_fonction_après_transformation"] = round(drift, 6)
-        if how == "élaguer":
-            ok = m["test_scellé"] >= before.get("test_scellé", 0) - 0.01 and m["paramètres"] < before["paramètres"]
+        m["avant"] = before.get("test_scellé")
+        m["neurones_ajoutés"] = detail["neurones"]
+        best = max(before.get("meilleur") or 0, before.get("test_scellé", 0))
+        m["meilleur"] = max(best, m["test_scellé"])
+        if how == "élaguer":        # la perte tolérée se compte depuis le meilleur score atteint : elle ne s'additionne pas d'un élagage à l'autre
+            ok = m["test_scellé"] >= best - 0.01 and m["paramètres"] < before["paramètres"]
         else:
             ok = m["test_scellé"] >= before.get("test_scellé", 0) and (m["validation"] > before["validation"] or m["test_scellé"] > before.get("test_scellé", 0))
         nid = self.save(new, new_spec, task_name, m, f"croissance : {how}", cur["id"])
