@@ -14,6 +14,9 @@ MOBILE = {"android": "Android", "ios": "iPhone ou iPad"}
 LABELS = {"calcule": "Calcule", "pret": "Prêt à calculer", "telecommande": "Connecté, télécommande seulement", "pause": "Connecté, calcul en pause", "expert": "Connecté, répond comme expert",
           "absent": "Pas connecté", "a_relier": "Dans Tailscale, pas relié à Atlas"}
 ABOUT = re.compile(r"t[ée]l[ée]phone|smartphone|tablette|appareil|mini-?\s?data|datacenter|noyau|batterie|puissance|t[âa]ches? de fond|\b(pixel|iphone|android|samsung)\b|autres? pc|qui (calcule|travaille)|connect[ée]s?\b|reli[ée]s?\b", re.I)
+# v0.58.0 : la question porte sur l'état des appareils reliés, pas sur une panne ni un montage : les fiches et les notes n'ont rien à y faire.
+STATE = re.compile(r"connect[ée]e?s?\b|reli[ée]e?s?\b|branch[ée]e?s?\b|en ligne|\batlas\b|calcule|travaille|mini-?\s?data|datacenter|noyau|\b(vois|voit|voyez)\b", re.I)
+OTHER = re.compile(r"panne|cass[ée]|r[ée]par|d[ée]pann|gonfl|chauff|charge(r|ur)?\b|marche (pas|plus)|fonctionne (pas|plus)|s.allume|esp ?\d|arduino|raspberry|pico\b|bluetooth|usb|circuit|montage|pcb|capteur|programme|code|achet|comment|pourquoi", re.I)
 ONLINE = ("calcule", "pret", "telecommande", "pause", "expert")
 
 
@@ -105,6 +108,10 @@ class Core:
         order = list(LABELS)
         return sorted(({**r, "label": LABELS[r["state"]], "connected": r["state"] in ONLINE} for r in rows), key=lambda r: order.index(r["state"]))
 
+    def only(self, question):
+        """La liste réelle des appareils suffit-elle à répondre ? « Vois-tu les téléphones connectés ? » oui, « mon téléphone ne charge plus » non."""
+        return bool(len(question) < 200 and STATE.search(question) and not OTHER.search(question) and self.brief(question))
+
     def brief(self, question):
         """v0.56.0 : ce que l'IA locale sait des appareils, seulement si la question en parle. Rien pour une IA en ligne."""
         names = [d["name"].split()[0] for d in [*self.state.plus.phone.config["devices"], *self.state.parc.config["devices"]] if d["name"].split()]
@@ -114,10 +121,11 @@ class Core:
         brains = {d["id"]: d["ia"] for d in self.state.parc.config["devices"] if d.get("ia")}
         lines = []
         for r in self.devices()[:12]:
+            kind = {"telephone": "téléphone", "tablette": "tablette", "nas": "NAS"}.get(r["kind"], "PC")
             facts = [r["work"] if r["work"] and r["work"] != r["label"] else "", *(r.get("facts") or [] if r["connected"] else []), f"petite IA {brains[r['id']]}" if r["id"] in brains else "",
                      f"Atlas occupe {r['atlas']} % de son processeur" if r.get("atlas") is not None else ""]
-            lines.append(f"- {r['name']} : {r['label'].lower()}" + "".join(" ; " + x for x in facts if x))
-        return ("APPAREILS D'ATLAS (état réel, lu à l'instant ; réponds avec ces valeurs, sans en inventer) :\n" + ("\n".join(lines) or "- aucun appareil relié à Atlas") +
+            lines.append(f"- {r['name']}" + (f" ({kind})" if kind.lower() not in r["name"].lower() else "") + f" : {r['label'].lower()}" + "".join(" ; " + x for x in facts if x))
+        return ("APPAREILS D'ATLAS (état réel, lu à l'instant ; réponds avec ces valeurs, sans en inventer ni dire que tu ne peux pas les voir) :\n" + ("\n".join(lines) or "- aucun appareil relié à Atlas") +
                 f"\nMini-datacenter : {'en marche' if self.state.parc.config['on'] else 'arrêté'}. Un appareil qui prête sa puissance entraîne de petits réseaux et, s'il a une petite IA, prend des notes et trouve des titres. "
                 "Cette réponse-ci est écrite par le PC.")
 

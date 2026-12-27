@@ -363,7 +363,7 @@ Au démarrage, Atlas regarde si une nouvelle version existe et te demande ton ac
 - S'il te demande de fermer un autre Atlas, ferme-le, puis appuie sur « Réessayer ».
 - Laisse sa fenêtre ouverte : une barre montre chaque étape (téléchargement, sauvegarde, remplacement, vérification), puis Atlas s'ouvre. Compte une à deux minutes, plus si des modules sont à télécharger.
 
-**Exemple** : « Mise à jour vers la version 0.57.0, Téléchargement : 6 Mo sur 9 Mo ». Tu peux aussi lancer METTRE\_A\_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
+**Exemple** : « Mise à jour vers la version 0.58.0, Téléchargement : 6 Mo sur 9 Mo ». Tu peux aussi lancer METTRE\_A\_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
 
 **Conseil** : Pour ne plus vérifier au démarrage, mets ATLAS\_UPDATE\_AUTO=0 dans le fichier .env.
 
@@ -724,6 +724,8 @@ Cochée, Atlas cherche dans tes notes et tes documents les passages utiles à ta
 - Décoche-la pour une réponse neutre, sans tes notes.
 
 **Exemple** : « Quelles sont les conventions de mon projet ? » a besoin de la mémoire.
+
+**Conseil** : Une page lue sur le web n'est jointe que si elle partage plusieurs mots avec ta question. Les titres utilisés sont sous la réponse. Si une note n'a rien à y faire, supprime-la dans « Mémoire locale », ou décoche la case.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/memoire-chat.webp" alt="Capture : La case Mémoire" width="620">
 
@@ -2878,13 +2880,14 @@ Voir aussi : [Obtenir les fichiers Gerber](#pcb-gerber) · [Créer une carte él
 <a name="savoir-technique"></a>
 ### Trouver une panne avec le Savoir technique
 
-« Savoir technique » contient des fiches de panne, de mesure, de remplacement et de conception de circuits, avec leurs sources. Atlas les consulte aussi quand tu lui poses une question dans le chat.
+« Savoir technique » contient des fiches de panne, de mesure, de remplacement et de conception de circuits, avec leurs sources. Atlas les consulte aussi dans le chat, seulement quand ta question parle d'une panne ou d'électronique.
 
 **Pourquoi ?** Une petite IA se trompe vite sur une valeur. Avec la bonne fiche sous les yeux, elle suit la bonne méthode et te donne les liens pour vérifier.
 
 **Comment faire**
 
 - Pose ta question dans le chat, avec l'appareil et la panne.
+- Nomme l'appareil : « mon iPhone ne charge plus » trouve la bonne fiche.
 - Lis d'abord l'encadré rouge « Danger », s'il y en a un.
 - Sous la réponse, regarde « Savoir technique consulté » : les fiches et leurs liens.
 - Pour chercher toi-même, ouvre « Assistant », puis « Savoir technique », et écris l'appareil et la panne.
@@ -4065,7 +4068,7 @@ Tes PC, téléphones, tablettes, Raspberry Pi et NAS peuvent aider Atlas. Chacun
 
 **Exemple** : PC allumé, vieux portable branché, mode Automatique : le PC répond, le portable entraîne de petits réseaux.
 
-**Conseil** : Demande à ton IA locale « Quels appareils sont connectés ? » : elle lit leur état réel. Une IA en ligne ne le reçoit jamais. Les mémoires des appareils ne fusionnent pas : chacun garde sa part et le réseau les relie. Les watts marqués « estimés » sont des ordres de grandeur, le reste est mesuré.
+**Conseil** : Demande à ton IA locale « Quels appareils sont connectés ? » : elle lit leur état réel et répond sans fiche de panne ni page web. Une IA en ligne ne le reçoit jamais. Les mémoires des appareils ne fusionnent pas : chacun garde sa part et le réseau les relie. Les watts marqués « estimés » sont des ordres de grandeur, le reste est mesuré.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/mini-datacenter.webp" alt="Capture : Réunir la puissance de tes appareils" width="620">
 

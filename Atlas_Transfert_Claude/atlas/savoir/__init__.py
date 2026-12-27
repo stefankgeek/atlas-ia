@@ -40,7 +40,12 @@ PRODUCTS = set("ps1 ps2 ps3 ps4 ps5 psp xbox xbox360 switch switch2 wii gameboy 
 TOPIC = {w[:6] for w in "electronique electrique electricite composant resistance condensateur transistor mosfet diode regulateur soudure souder dessouder multimetre oscilloscope panne depanner depannage reparer reparation "
          "datasheet pcb microcontroleur arduino esp32 raspberry alimentation relais fusible disjoncte varistance triac thyristor capteur demonter bobine inductance optocoupleur amplificateur oscillateur firmware bios gpio uart i2c spi "
          "volts ohms amperes ampere watts connecteur nappe".split()}
-IRREGULAR = {"irf": "mosfet", "irl": "mosfet", "bc": "transi", "2n": "transi", "1n": "diode", "lm78": "regula", "l78": "regula", "78": "regula"}   # référence écrite seule : sa famille
+# v0.58.0 : mots d'électronique qui ont aussi un sens courant (alimentation saine, bobine de fil, relais 4 × 100 m). Seuls, ils ne prouvent rien.
+DOUBLE = {w[:6] for w in "resistance alimentation relais bobine composant electrique electricite connecteur nappe demonter capteur reparer reparation".split()}
+# Mots d'une suite de conversation : ils ne changent pas de sujet.
+FOLLOW = {w[:6] for w in "fait faire essaye compris merci oui non voila voici resultat regarde regarder dis dire explique expliquer detaille detailler ensuite apres maintenant deja encore aussi puis sinon parce cela ceci suite continue continuer "
+          "autre autres possible normal pareil idem etape faut dois doit sais sait bon bonne moins lequel laquelle combien pourquoi quand tester teste mesure mesurer verifie marche fonctionne test".split()}
+IRREGULAR = {"irf": "mosfet", "irfz": "mosfet", "irl": "mosfet", "bc": "transi", "2n": "transi", "1n": "diode", "lm78": "regula", "l78": "regula", "78": "regula"}   # référence écrite seule : sa famille
 
 
 def words(text):
@@ -53,13 +58,25 @@ def words(text):
 
 def about(text):
     """La demande parle-t-elle d'électronique ou de réparation ? (pour ouvrir les bibliothèques même sans fiche)"""
-    return bool(roots(text) & TOPIC)
+    topic = roots(text) & TOPIC
+    return bool(topic - DOUBLE) or len(topic) > 1
+
+
+def follows(text, before, found):
+    """Ce message continue-t-il la même panne ? Oui s'il n'apporte aucun sujet nouveau (« et si ça ne change rien ? »), non pour « écris un poème »."""
+    strong, weak = _index()[:2]
+    known = roots(before).union(*(strong[s["id"]] | weak[s["id"]] for s in found))
+    said = roots(text) - FOLLOW
+    new = {w for w in said - known - VAGUE if not re.fullmatch(r"\d+[a-z]{0,2}", w)}       # « 12v » est une mesure, pas un sujet
+    return not new or len(said & known) >= len(new)
 
 
 def roots(text):
     """Débuts de mots sans accents : « clignote » et « clignotant » se rejoignent. Les références (l7805, bc547) restent entières."""
     plain = unicodedata.normalize("NFKD", str(text)).encode("ascii", "ignore").decode().lower()
     plain = re.sub(r"\b(ps|xbox|switch|play ?station) ?(\d)\b", lambda m: ("ps" if m[1].startswith(("ps", "play")) else m[1]) + m[2], plain)   # « ps 5 », « playstation 5 »
+    # v0.58.0 : « connecté » n'est pas un connecteur, ni « composition » un composant.
+    plain = re.sub(r"\b(?:re|de)?connect(?!eur)[a-z]*|\bcompos(?!ant)[a-z]*", lambda m: "relier" if "connect" in m[0] else "former", plain)
     found = (w for w in re.findall(r"[a-z0-9]+", plain) if len(w) > 2 or re.search(r"\d", w) and len(w) > 1)
     out = {w if re.search(r"\d", w) else w[:6] for w in found if w not in EMPTY}
     return out | {family for w in out if re.search(r"\d\d", w) for start, family in IRREGULAR.items() if re.fullmatch(start + r"\d+[a-z]*", w)}
@@ -110,15 +127,21 @@ def find(text, limit=3, domains=(), pieces=(), floor=5.0, strict=True):
     """Fiches utiles à cette demande, la meilleure d'abord. ``pieces`` : types de composants du circuit. Rien plutôt qu'une fiche hors sujet.
     ``strict=False`` : recherche faite exprès par la personne, un seul mot suffit."""
     strong, weak, title, rare = _index()
-    words, kinds, hits = roots(text), set(pieces), []
+    words, kinds, hits, last = roots(text), set(pieces), [], []
     for k, s in sheets().items():
         if domains and s["domaine"] not in domains:
             continue
         good, same = words & strong[k], kinds & set(s["pieces"].split())
         score = sum(rare[w] * (3 if w in title[k] else 2) for w in good) + sum(rare[w] * 0.5 for w in words & weak[k]) + 4 * len(same)
         sure = good - VAGUE
-        if score >= floor and (not strict and good or sure - PRODUCTS and (len(sure) > 1 or not words & PRODUCTS) or good & PRODUCTS and len(good) > 1 or same):
+        # v0.58.0 : un mot isolé ne suffit que s'il est propre à l'électronique ou s'il est une référence ; sinon il en faut un deuxième.
+        proof = {w for w in sure - PRODUCTS if w in TOPIC - DOUBLE or re.search(r"\d", w)}
+        enough = proof and (len(sure) > 1 or not words & PRODUCTS) or sure - PRODUCTS and len(good) > 1 or good & PRODUCTS and len(good) > 1
+        if score >= floor and (not strict and good or enough or same):
             hits.append((score, k))
+        elif score >= floor and "charge" in good and len(good & title[k]) > 1:
+            last.append((score, k))
+    hits = hits or last      # « mon téléphone ne charge plus » : deux mots courants, mais une panne. Jamais à côté d'une fiche plus sûre (batterie gonflée).
     hits.sort(key=lambda h: (-h[0], h[1]))
     return [sheets()[k] for score, k in hits[:limit] if score >= hits[0][0] * 0.4]
 

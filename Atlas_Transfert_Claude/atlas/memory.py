@@ -4,9 +4,11 @@ import collections
 from contextlib import contextmanager
 import json
 import hashlib
+import math
 import re
 import sqlite3
 import time
+import unicodedata
 import zipfile
 from pathlib import Path
 
@@ -18,6 +20,21 @@ STOP = set("avec alors dans pour plus vous nous sont être cette leur aussi tout
 
 def words(text):
     return [w for w in re.findall(r"[^\W\d_]+", text.lower(), re.UNICODE) if len(w) > 2 and w not in STOP]
+
+
+# v0.58.0 : mots d'une demande qui ne disent pas son sujet. Une note qui n'a qu'eux en commun avec la question n'y répond pas.
+ASKING = set("""atlas bonjour bonsoir salut merci stp svp voir vois voit voyez sais sait savoir peux peut pouvez pourrais veux veut voudrais dois doit faut fais fait faire faites dis dit dire donne donner montre montrer explique expliquer
+cherche chercher trouve trouver aide aider parle parler comment combien pourquoi quand quel quelle quels quelles quoi lequel laquelle est sont etre etait avoir avez avons ont ait suis moi toi lui elle elles ils nous vous mon mes ton tes son ses
+notre nos votre vos leur leurs cet cette ces ceci cela une des les aux par pas plus moins tres trop bien mal tout tous toute toutes rien encore deja alors donc mais car sans avec dans sur sous chez vers entre depuis pour que qui dont
+liste besoin chose choses exemple question reponse utilise utiliser utilisation marche marcher fonctionne fonctionner maintenant aujourd hui jour fois petit petite grand grande bon bonne meilleur meilleure nouveau nouvelle
+ecris ecrire cree creer resume resumer traduis the and for how what are you can does this that with from""".split())
+
+
+def subject(text):
+    """Mots qui portent le sujet, sans accents ni pluriel. « téléphones » et « telephone » se rejoignent, « esp32 » reste entier."""
+    plain = unicodedata.normalize("NFKD", str(text)).encode("ascii", "ignore").decode().lower()
+    found = [w for w in re.findall(r"[a-z0-9]+", plain) if (len(w) > 2 or re.search(r"[a-z]\d|\d[a-z]", w)) and w not in ASKING and w not in STOP]
+    return {w[:-1] if len(w) > 4 and w[-1] in "sx" else w for w in found}
 
 
 def chunks(text):
@@ -306,6 +323,25 @@ class Memory:
         with self.connect() as c:
             c.execute("DELETE FROM notes WHERE id=?", (nid,))
 
+    def relevant(self, query, limit=4):
+        """v0.58.0 : souvenirs à joindre à une réponse. Un seul mot en commun ne suffit pas : mieux vaut rien qu'une note hors sujet.
+        Une page lue sur le web doit partager plus de mots avec la question qu'une note écrite ou importée par la personne."""
+        asked = subject(query)
+        if not asked:
+            return []
+        n = len(asked)
+        mine, web = 1 if n < 4 else 2 if n < 9 else 3, n if n < 3 else min(6, math.ceil(n * .6))
+        out = []
+        for r in self.retrieve(query + " " + " ".join(w + "s" for w in sorted(asked)[:16]), limit=60):
+            read = r["kind"] in ("web automatique", "savoir-faire")
+            text = r["title"] + "\n" + r["text"]
+            if read:                                                # ce qu'Atlas écrit lui-même en tête d'une page ne compte pas
+                text = re.sub(r"(?m)^(Web : |Site \S+ : |Exploration : |(Source|Site appris|Collecté le|Type) : .*$)", "", text)
+            common = asked & subject(text)
+            if len(common) >= (web if read else mine) and (not read or {w for w in asked if re.search(r"\d", w)} <= common):       # « esp32 » demandé : la page doit en parler
+                out.append(r)
+        return out[:limit]
+
     def retrieve(self, query, limit=4):
         terms = set(words(query))
         if not terms:
@@ -313,7 +349,7 @@ class Memory:
         hits = []
         with self.connect() as c:
             if self.fts and c.execute("SELECT count(*) FROM notes").fetchone()[0]>250:
-                match=" OR ".join('"'+w.replace('"','""')+'"' for w in sorted(terms)[:32])
+                match=" OR ".join('"'+w.replace('"','""')+'"' for w in sorted(terms|subject(query))[:64])
                 try:
                     ask="SELECT -bm25(pieces_fts) AS score,p.text,n.id,n.title,n.kind FROM pieces_fts f JOIN pieces p ON p.id=f.rowid JOIN notes n ON n.id=p.note WHERE pieces_fts MATCH ? AND n.kind{}'savoir-faire' ORDER BY bm25(pieces_fts) LIMIT ?"
                     rows=[r for sign in ("=","<>") for r in c.execute(ask.format(sign),(match,max(1,min(100,limit))))]

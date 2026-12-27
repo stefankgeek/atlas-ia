@@ -64,6 +64,10 @@ class CoreTests(test_plus.Base):
         self.mobile("GET", "/api/chats", cookie=cookie)
         self.assertIn("- Mon téléphone : connecté, télécommande seulement", self.core.brief("Vois-tu mon téléphone ?"))
         self.assertEqual(self.core.brief("Donne-moi une recette de crêpes"), "")
+        for q in ("vois tu les telephone connecté sur atlas", "Quels appareils sont connectés ?", "Mon téléphone est-il relié ?"):
+            self.assertTrue(self.core.only(q), q)
+        for q in ("Mon téléphone ne charge plus", "Comment relier un téléphone à un ESP32 ?", "un téléphone connecté en bluetooth à un arduino", "Donne-moi une recette de crêpes"):
+            self.assertFalse(self.core.only(q), q)
 
     def test_petite_ia_donnee_au_telephone(self):
         _, cookie = self.pair()

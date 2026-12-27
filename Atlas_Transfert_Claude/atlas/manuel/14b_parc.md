@@ -11,7 +11,7 @@ Tes PC, téléphones, tablettes, Raspberry Pi et NAS peuvent aider Atlas. Chacun
 Pourquoi: Tu profites d'appareils que tu as déjà, sans abonnement et sans service sur Internet.
 Comment: Ouvre « Appareils connectés », puis « Mini-datacenter », et appuie sur « Démarrer ». Un téléphone relié le démarre tout seul. | « Tout appareil relié prête sa puissance » est coché d'avance : chacun travaille dès sa connexion. |  « Automatique » convient à presque tout le monde. | « Performance » garde tous les appareils prêts, et ce PC prend lui-même ses notes de fond tant qu'il est libre. | « Capacité maximale » utilise d'abord leur mémoire. | « Économie d'énergie » choisit la réponse qui consomme le moins. | « Apprentissage continu » lance une petite expérience par heure, même sans autre appareil.
 Exemple: PC allumé, vieux portable branché, mode Automatique : le PC répond, le portable entraîne de petits réseaux.
-Conseil: Demande à ton IA locale « Quels appareils sont connectés ? » : elle lit leur état réel. Une IA en ligne ne le reçoit jamais. Les mémoires des appareils ne fusionnent pas : chacun garde sa part et le réseau les relie. Les watts marqués « estimés » sont des ordres de grandeur, le reste est mesuré.
+Conseil: Demande à ton IA locale « Quels appareils sont connectés ? » : elle lit leur état réel et répond sans fiche de panne ni page web. Une IA en ligne ne le reçoit jamais. Les mémoires des appareils ne fusionnent pas : chacun garde sa part et le réseau les relie. Les watts marqués « estimés » sont des ordres de grandeur, le reste est mesuré.
 
 ## parc-ajouter | Ajouter un appareil au mini-datacenter
 montre: #parc-add

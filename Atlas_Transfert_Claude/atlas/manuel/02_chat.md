@@ -99,13 +99,14 @@ Conseil: Elle marche avec Qwen3, les modèles Atlas et DeepSeek-R1. Avec un autr
 
 ## memoire-chat | La case Mémoire
 reglages: use-memory
-questions: à quoi sert la case mémoire ; répondre sans mémoire
+questions: à quoi sert la case mémoire ; répondre sans mémoire ; atlas répond à côté ; réponse hors sujet
 mots: mémoire notes documents
 voir: ajouter-note souvenirs
 Cochée, Atlas cherche dans tes notes et tes documents les passages utiles à ta question.
 Pourquoi: Il répond avec tes informations à toi, pas seulement avec ce qu'il a appris.
 Comment: Appuie sur « Options », sous la zone de texte. | Laisse la case cochée en général. | Décoche-la pour une réponse neutre, sans tes notes.
 Exemple: « Quelles sont les conventions de mon projet ? » a besoin de la mémoire.
+Conseil: Une page lue sur le web n'est jointe que si elle partage plusieurs mots avec ta question. Les titres utilisés sont sous la réponse. Si une note n'a rien à y faire, supprime-la dans « Mémoire locale », ou décoche la case.
 
 ## non-censure | Le niveau : Normal, Non censuré ou Extrême
 reglages: freedom

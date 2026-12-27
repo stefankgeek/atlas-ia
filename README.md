@@ -271,7 +271,7 @@ Tout se passe sur ton PC. Atlas ne commande rien.
 
 #### Savoir technique
 
-Pannes, mesures, réparations et pièces de remplacement. Quand ta question parle d'électronique, Atlas donne à l'IA les fiches utiles, affiche les dangers avant la réponse et les liens dessous.
+Pannes, mesures, réparations et pièces de remplacement. Quand ta question parle d'une panne ou d'électronique, et seulement dans ce cas, Atlas donne à l'IA les fiches utiles, affiche les dangers avant la réponse et les liens dessous.
 
 | Fonction | Ce qu'elle fait |
 |---|---|
@@ -462,7 +462,7 @@ confidentiel. Ces limites viennent de pages publiques et de relevés tiers. Elle
 
 #### Mémoire personnelle et mémoire locale
 
-La **mémoire personnelle** retient de courtes phrases sur toi. La **mémoire locale** contient tes notes et tes documents. Les deux sont relues pour répondre :
+La **mémoire personnelle** retient de courtes phrases sur toi. La **mémoire locale** contient tes notes et tes documents. Les deux sont relues pour répondre, et seules les notes proches de ta question sont jointes :
 elles ne modifient pas le modèle.
 
 | Fonction | Ce qu'elle fait |

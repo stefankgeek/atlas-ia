@@ -6,6 +6,16 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.58.0 : des réponses sans hors-sujet
+
+- **La cause** : « vois-tu les téléphones connectés sur Atlas » recevait une fiche de panne, parce que « connecté » était pris pour « connecteur », et des pages web sur l'ESP32 qui ne partageaient que des mots courants avec la question. L'IA les récitait.
+- **Fiches** : un mot isolé ne suffit plus, sauf s'il est propre à l'électronique. « Alimentation équilibrée » ou « composition d'un gouvernement » n'ouvrent plus de fiche. « Mon téléphone ne charge plus » en trouve maintenant une.
+- **Changement de sujet** : une nouvelle question ne garde plus les fiches de la panne d'avant.
+- **Mémoire** : une page lue sur le web doit partager la plupart des mots de la question. Tes notes et documents restent plus faciles à retrouver.
+- **Tes appareils** : pour savoir lesquels sont connectés, ton IA locale reçoit seulement leur état réel.
+
+Code : `atlas/savoir/__init__.py`, `atlas/memory.py` (`relevant`), `atlas/noyau.py` (`only`), `atlas/assistant.py`. Mode d'emploi : fiches « La case Mémoire » et « Trouver une panne avec le Savoir technique ».
+
 ## Nouveau v0.57.0 : Windows reste fluide
 
 - **Les tâches de fond attendent quand tu te sers du PC** : « Apprendre un site », la veille web et les séances automatiques s'arrêtent dès que tu touches la souris ou le clavier, et reprennent après 2 minutes de calme. Avant, une lecture de plusieurs heures occupait la carte qui affiche aussi l'écran.

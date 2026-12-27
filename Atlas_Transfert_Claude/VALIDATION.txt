@@ -794,3 +794,9 @@ v0.57.0-exp (Windows reste fluide), 27/12/2026 :
 - Relevé en lecture seule sur un vrai PC (RX 6800 XT, 32 Go, Windows 10) : IA occupée environ 90 % du temps pendant six heures par « Apprendre un site », 28 Go de mémoire vive pris, dont 8 Go de cache de llama-server.
 - Attente, coupure au retour de la personne, reprise et arrêt essayés avec un moteur imité. Le chat n'est jamais coupé.
 - NON vérifié : le retour du menu Démarrer pendant une vraie lecture, la mémoire rendue sur ce PC.
+
+v0.58.0-exp (réponses sans hors-sujet), 27/12/2026 :
+- Reproduit avec la phrase exacte de la personne : la fiche « Téléphone qui ne charge pas » était jointe à « vois tu les telephone connecté sur atlas ».
+- Choix des fiches et des souvenirs essayés sur des questions d'électronique et des questions sans rapport.
+- Comparé avant et après avec une vraie petite IA (Qwen2.5 3B, processeur seul, liste d'appareils imitée) : avant, elle parlait de charge et d'ESP32 ; après, elle nomme le téléphone connecté. Un seul essai par question.
+- NON vérifié : la réponse d'atlas-dense:14b sur le vrai PC, avec la vraie mémoire de la personne.
