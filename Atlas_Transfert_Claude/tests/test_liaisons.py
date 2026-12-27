@@ -111,6 +111,28 @@ class LinkTests(Base):
             self.assertTrue(torch.equal(v, origin[k]), k)       # le réseau d'origine est intact
         w.dnge.load(r["id"])                                    # relisible seul, avec sa copie
 
+    def test_un_reseau_relie_voyage_seul(self):
+        """Reçu sur un PC qui n'a pas le réseau d'origine, il marche quand même : sa copie part avec lui."""
+        from atlas.evolutive import usine
+        w = self.worker()
+        a, b = w.dnge.create_for("addition", steps=30), w.dnge.create_for("parenthèses", steps=30)
+        for r in (a, b):
+            w.dnge.activate(r["id"], "test")
+        g = w.dnge.grow("addition", "relier", steps=20, donor=b["id"])
+        self.assertEqual(usine.pack(self.s, self.dir, [g["id"]]), [g["id"]])
+        raw = (Path(self.s.one("SELECT path FROM networks WHERE id=?", (g["id"],))["path"]) / usine.PACK).read_bytes()
+        there = self.dir / "autre"
+        there.mkdir()
+        other = Store(there / "evolutive.sqlite3")
+        said, kept = usine.receive(other, there, "addition", raw, {}, "croissance : relier", "PC-salon")
+        self.assertTrue(kept, said)
+        from atlas.evolutive.dnge import DNGE
+        net = DNGE(other, there).active("addition")
+        self.assertEqual([x["domaine"] for x in adl.links(json.loads(net["spec"])["couches"])], ["parenthèses"])
+        x = torch.randint(0, 256, (4, 8))
+        with torch.no_grad():
+            self.assertTrue(torch.equal(w.dnge.load(g["id"])[0].eval()(x), DNGE(other, there).load(net["id"])[0].eval()(x)))
+
 
 @unittest.skipUnless(torch, "PyTorch absent")
 class ServeTests(test_plus.Base):

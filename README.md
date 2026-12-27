@@ -557,6 +557,7 @@ Atlas essaie chaque répartition pour de vrai et garde la plus rapide : un appar
 |---|---|
 | [Vue d'ensemble et modes](docs/MANUEL.md#mini-datacenter) | Puissance mesurée, mémoire, températures, électricité. Cinq modes : Automatique, Performance, Capacité maximale, Économie d'énergie, Apprentissage continu. |
 | [Mes autres PC](docs/MANUEL.md#parc-autres-pc) | Atlas trouve tes autres PC et les invite d'un clic. Tu acceptes là-bas, pour quelques heures ou pour toujours, avec le même code sur les deux écrans. Par Tailscale, ou sur le réseau de la maison sans lui. |
+| [Apprentissage partagé](docs/MANUEL.md#savoir-partage) | Tes PC reliés s'envoient, dans les deux sens, réseaux de neurones, exercices, pages lues, fiches et corrections, et si tu le choisis tes discussions et tes souvenirs. Un réseau reçu repasse l'examen avant de servir. Tes documents ne partent jamais. |
 | [Puissance prêtée](docs/MANUEL.md#parc-puissance) | Un curseur de 10 à 100 % par appareil, réglable des deux côtés : le plus bas gagne. Pause possible quand quelqu'un se sert du PC. |
 | [Ajouter un appareil](docs/MANUEL.md#parc-ajouter) | Un code à photographier ou une ligne à coller, valable une fois. |
 | [Une IA sur plusieurs appareils](docs/MANUEL.md#parc-ia) | Pose des couches, ou des experts d'un modèle MoE, sur d'autres appareils, avec des cartes AMD et NVIDIA mélangées. Ce qui ne tient dans aucune mémoire est relu sur le SSD, très lentement. Si un appareil disparaît, la réponse reprend sans lui. |
@@ -591,7 +592,8 @@ Menus « Réseau de calcul », « Cluster intelligent » et « Rig GPU ». Avec 
 
 | Fonction | Ce qu'elle fait |
 |---|---|
-| [Relier un PC](docs/MANUEL.md#inscrire-machine) | Un autre PC répond avec son propre modèle, par une liaison chiffrée. |
+| [Activer ou désactiver un PC](docs/MANUEL.md#reseau-calcul) | Un PC accepté une fois se reconnecte tout seul et reste dans la liste, même éteint. Un interrupteur le met en pause. |
+| [Inscrire une machine à la main](docs/MANUEL.md#inscrire-machine) | Un autre PC répond avec son propre modèle, par une liaison chiffrée. |
 | [Ports](docs/MANUEL.md#ports-reseau) | Les ports à autoriser sur ton réseau privé. N'en ouvre jamais sur ta box. |
 | [Ressources de ce PC](docs/MANUEL.md#cluster-ressources) | La part de mémoire et de processeur à prêter. |
 | [Autre moteur local](docs/MANUEL.md#moteur-externe) | Branche un serveur d'IA déjà lancé sur ce PC, comme llama.cpp. |
@@ -709,7 +711,7 @@ Pour entraîner, une carte compatible CUDA ou ROCm est plus rapide. Sans elle, A
 - **Travaux confiés** : Atlas ne sort pas du dossier donné, garde une copie avant chaque changement et ne peut ni changer ses droits, ni sa liste de sites et de logiciels.
   Le texte d'une page, d'un mail ou d'un fichier n'est jamais un ordre pour lui. Un modèle peut quand même se laisser influencer : n'ouvre que les droits utiles.
 - **Google, navigateur, logiciels, téléphone** : fermés au départ. Les clés sont chiffrées par Windows sur ce PC et jamais exportées. Atlas n'apprend rien de tes mails.
-- **Mini-datacenter** : sa porte réseau est fermée au départ. Un téléphone relié passe par « Mon téléphone » et n'en ouvre pas d'autre. Il reçoit des passages de pages web et le début de tes nouvelles conversations, pour en trouver le titre ; il ne les garde pas. Liaisons chiffrées, un jeton par appareil, aucune adresse d'Internet acceptée. Tes PC peuvent s'envoyer une invitation par Tailscale, qui connaît leur nom et leur adresse mais pas ce qu'ils s'échangent ; rien n'est prêté sans un accord sur le PC invité, et ton IA principale n'est jamais modifiée par une autre machine. Un appareil qui porte des couches d'une IA voit passer des calculs tirés de tes questions : n'ajoute que des appareils à toi.
+- **Mini-datacenter** : sa porte réseau est fermée au départ. Un téléphone relié passe par « Mon téléphone » et n'en ouvre pas d'autre. Il reçoit des passages de pages web et le début de tes nouvelles conversations, pour en trouver le titre ; il ne les garde pas. Liaisons chiffrées, un jeton par appareil, aucune adresse d'Internet acceptée. Tes PC peuvent s'envoyer une invitation par Tailscale, qui connaît leur nom et leur adresse mais pas ce qu'ils s'échangent ; rien n'est prêté sans un accord sur le PC invité, et ton IA principale n'est jamais modifiée par une autre machine. Tes discussions et tes souvenirs ne vont que sur un PC relié pour toujours, avec le réglage « Tout ». Si tu le changes, plus rien ne part, mais ce qui est déjà copié là-bas y reste. Un appareil qui porte des couches d'une IA voit passer des calculs tirés de tes questions : n'ajoute que des appareils à toi.
 - **IA en ligne** : si tu les actives, ta demande, les échanges en ligne de la conversation, les pages web trouvées et, avec ton accord, les fichiers
   joints sont envoyés. Tes souvenirs, tes notes et tes échanges avec le modèle local ne le sont pas. Ta « Direction » ne part que si tu l'autorises.
 - **Secrets** : un filtre écarte ce qui ressemble à un mot de passe, une clé, une carte ou un IBAN. Il peut en laisser passer.
@@ -772,7 +774,7 @@ Le [fichier `.env`](docs/MANUEL.md#jeton-github) garde tes clés et quelques ré
 | Direction, Explorateur, Professeur, Examen | Testés avec des modèles simulés ; qualité réelle inconnue |
 | Entraînement LoRA | Morceau par morceau : une vraie IA de 14 milliards de paramètres entraînée puis remise dans Ollama sous Linux, sur processeur, 12 questions d'examen réussies sur 12 sans perdre les 12 connaissances contrôlées. Sur un nom qu'elle ne connaît pas, elle peut encore répondre avec une de ses leçons. Pas encore sur une carte graphique, ni sur un PC Windows, ni avec une vraie machine NVIDIA reliée |
 | Petite IA dans la page d'un téléphone | Vraie IA de 1,3 Go reçue, chargée et utilisée dans Chromium, sur un ordinateur. Pas encore mesurée sur un vrai téléphone |
-| Mini-datacenter | IA réellement répartie, appareil coupé en pleine réponse et petits réseaux entraînés à deux sous Windows, macOS, Linux et Linux ARM, sur des machines de GitHub où le PC et l'appareil étaient le même ordinateur. Invitation d'un clic et entraînement partagé essayés entre deux machines virtuelles séparées, sans Tailscale ; le passage par Tailscale est essayé avec un faux Tailscale. Pas encore entre deux vrais PC, ni sur un vrai téléphone, un Raspberry Pi, un NAS ou une carte AMD |
+| Mini-datacenter | IA réellement répartie, appareil coupé en pleine réponse et petits réseaux entraînés à deux sous Windows, macOS, Linux et Linux ARM, sur des machines de GitHub où le PC et l'appareil étaient le même ordinateur. Invitation d'un clic, entraînement et apprentissage partagés, pause et reconnexion essayés entre deux machines virtuelles séparées, sans Tailscale ; le passage par Tailscale est essayé avec un faux Tailscale. Pas encore entre deux vrais PC, ni sur un vrai téléphone, un Raspberry Pi, un NAS ou une carte AMD |
 | Modèle réparti, rig, NAS, Android | Prototypes, non validés sur de vraies machines |
 
 Le détail, version par version, est dans [VALIDATION.txt](Atlas_Transfert_Claude/VALIDATION.txt).

@@ -25,6 +25,11 @@ CREATING=threading.Lock()               # une seule identité par dossier, même
 DEFAULT=Path(os.getenv("LOCALAPPDATA",Path.home()/".local/share"))/"Atlas IA Worker"
 
 
+PROMPTS={"review":"Vérifie les erreurs, les hypothèses, les cas limites. Donne un avis concis.",
+         "design":"Propose une solution indépendante et précise, sans exécuter de code.",
+         "debug":"Diagnostique les erreurs du projet et suggère des corrections et tests."}
+
+
 def secure_write(path,data):
     path=Path(path)
     path.parent.mkdir(parents=True,exist_ok=True)
@@ -165,10 +170,7 @@ class WorkerHandler(BaseHTTPRequestHandler):
                 raise ValueError("Demande invalide.")
             engine=self.server.engine
             model,ctx,pred,profile=engine.resolve("auto")
-            prompts={"review":"Vérifie les erreurs, les hypothèses, les cas limites. Donne un avis concis.",
-                     "design":"Propose une solution indépendante et précise, sans exécuter de code.",
-                     "debug":"Diagnostique les erreurs du projet et suggère des corrections et tests."}
-            response=engine.chat(model,[{"role":"system","content":"Expert Atlas indépendant. "+prompts[role]},
+            response=engine.chat(model,[{"role":"system","content":"Expert Atlas indépendant. "+PROMPTS[role]},
                                       {"role":"user","content":question}],num_ctx=min(ctx,8192),num_predict=min(pred,900))
             self.send_json(200,{"answer":response[:8000],"model":model,"metrics":getattr(engine,"last_metrics",{})})
         except (ValueError,RuntimeError,OSError) as exc:self.send_json(400,{"error":str(exc)[:800]})

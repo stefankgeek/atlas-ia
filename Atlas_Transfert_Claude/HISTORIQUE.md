@@ -6,7 +6,7 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
-## Nouveau v0.64.0 : les réseaux grandissent d'abord, se relient, et l'un d'eux te répond
+## Nouveau v0.64.0 : des réseaux qui grandissent, se relient, te répondent et voyagent entre tes PC
 
 ### Grandir et se relier
 
@@ -19,9 +19,31 @@ nombre de langages, fonctions « à développer ») ne correspondent plus toujou
 
 - **Tes calculs, avec tes mots** : anneaux d'une résistance, loi d'Ohm, puissance, LED, hexadécimal, binaire, pourcentage, opération simple. Un réseau créé sur ton PC reconnaît la demande, même mal écrite. Une formule exacte répond.
 - **Au moindre doute, rien ne change** : l'IA répond comme avant. Le réseau n'entre en service que s'il ne donne aucune réponse fausse à un examen de phrases écrites à la main, et s'il en reconnaît plus que de simples mots-clés.
+- **Il répond plus souvent en grandissant** : dans nos essais, 72 phrases reconnues sur 89 à sa naissance, puis 77 à 85 après une à quatre croissances. Sur 60 phrases jamais vues, dont 31 calculs : 25 à 27 reconnus, aucune réponse fausse.
 - **Tu le vois** : la ligne « Reconnu par un réseau d'Atlas » sous la réponse, le réseau qui s'allume dans Neural Live, et le nombre de réponses dans « Créations d'Atlas », où il s'éteint.
 
 Code : `atlas/evolutive/demandes.py`, `adl.py`, `dnge.py`, `worker.py`, `atlas/neural_live/carte.py`. Tests : `tests/test_liaisons.py`. Mode d'emploi : fiches « Un calcul demandé avec tes mots » et « Comment ton IA se développe ».
+
+### L'apprentissage se partage
+
+- **Dans les deux sens** : toutes les minutes, tes PC reliés comparent ce qu'ils savent et s'envoient ce qui manque : réseaux de neurones, exercices, pages lues, fiches, leçons, corrections. Rien n'arrive en double, et une coupure ne fait que retarder la suite.
+- **Le meilleur réseau gagne** : un réseau reçu repasse l'examen sur ce PC, et ne sert que s'il fait mieux.
+- **Discussions et souvenirs**, si tu choisis « Tout » : seulement entre des PC reliés pour toujours. Une suppression est suivie partout. Si une discussion continue sur deux PC à la fois, les deux versions sont gardées.
+- **Ce que tu éteins reste éteint** : une création éteinte ou supprimée ici ne revient pas par un autre PC.
+- **Jamais envoyés** : tes documents et fichiers joints. Un PC prêté pour quelques heures ne reçoit que des réseaux et des exercices.
+
+### Réseau de calcul
+
+- Un PC accepté se reconnecte tout seul, au démarrage comme au retour du réseau, même si son adresse a changé.
+- Il reste dans la liste, même éteint, avec un interrupteur « Activé » ou « Désactivé ». « Retirer » est à part.
+- « Mes autres PC » et « Réseau de calcul » montrent la même liste : rien à relier deux fois.
+- « Experts réseau » demande aussi un avis à ces PC.
+
+### Des réseaux qui grandissent
+
+- Les machines libres agrandissent d'abord les réseaux les plus faibles, au plus une fois par quart d'heure. Le grand remplace le petit seulement s'il répond mieux.
+
+Code : `atlas/parc/echange.py`, `atlas/parc/apprentissage.py`, `atlas/evolutive/usine.py`, `atlas/cluster.py`. Tests : `tests/test_echange.py`.
 
 ## Nouveau v0.63.2 : les nouveaux neurones se voient dans Neural Live
 

@@ -3,7 +3,7 @@
 (()=>{
   const KIND={telephone:"Téléphone",tablette:"Tablette",mini:"Mini-ordinateur",nas:"NAS",portable:"PC portable",pc:"PC",serveur:"Serveur"},COLORS=["#176c60","#8a5a1f","#3d5fa8","#8d3f6d","#5b6b2a","#6a4bb0"];
   const MODE={auto:"Le plus rapide pour une réponse habituelle. Un appareil qui ralentit l'ensemble n'est jamais retenu.",performance:"Le plus rapide, sans mettre aucun appareil au repos. Les notes de fond restent sur ce PC tant qu'il est libre.",capacite:"Utilise d'abord la mémoire des appareils, pour garder celle de ce PC libre ou charger une plus grosse IA.",
-    eco:"Le moins d'énergie par réponse. Les appareils dorment quand ils n'ont rien à faire.",apprentissage:"Comme Automatique, avec une petite expérience par heure."};
+    eco:"Le moins d'énergie par réponse. Les appareils dorment quand ils n'ont rien à faire.",apprentissage:"Comme Automatique, avec une petite expérience tous les quarts d'heure."};
   const num=(n,digits=0)=>n==null?"–":Number(n).toLocaleString("fr-FR",{maximumFractionDigits:digits}),gib=n=>num(n,1)+" Gio",short=n=>n.replace(/^llama\.cpp\/(sur-ce-pc\/)?/,"");
   let data=null,timer=null,left=null,invited="",seen={};
   const call=(path,body)=>api("/api/parc"+(path?"/"+path:""),body);
@@ -111,7 +111,7 @@
     $("parc-strategy").textContent=d.strategy.error||(busy||d.strategy.message&&!a?d.strategy.message:"");$("parc-strategy").classList.toggle("warning-text",!!d.strategy.error);
     part("parc-active",a,()=>a?active(a):[]);part("parc-results",[d.results,$("parc-model").value,a?.label],results);
     const idle=new Set(d.phones.map(p=>"tel-"+p.id));
-    part("parc-devices",[d.devices,d.nodes,d.phones],()=>[device(d.devices[0]),...d.phones.map(phone),...d.devices.slice(1).filter(x=>!idle.has(x.id)).map(device),...d.nodes.map(n=>noteItem(n.name,"Machine de « Réseau de calcul » : elle garde ses propres réglages."))]);
+    part("parc-devices",[d.devices,d.nodes,d.phones],()=>[device(d.devices[0]),...d.phones.map(phone),...d.devices.slice(1).filter(x=>!idle.has(x.id)).map(device),...d.nodes.map(n=>noteItem(n.name,"Machine inscrite à la main dans « Réseau de calcul » : elle garde ses propres réglages."))]);
     const L=d.learning;options("parc-task",Object.entries(L.tasks));options("parc-how",Object.entries(L.hows));$("parc-learn").disabled=L.running;$("parc-learn-progress").classList.toggle("hidden",!L.running);$("parc-learn-progress").value=L.progress;
     $("parc-learn-text").textContent=L.error||(L.running?L.message:"");$("parc-learn-text").classList.toggle("warning-text",!!L.error);part("parc-report",L.report,()=>report(L.report));
     const who=i=>d.devices.find(x=>x.id===i)?.name||"";

@@ -4,18 +4,25 @@ PyTorch est rangé dans ``.venv_neural``, l'environnement des moteurs. Le serveu
 l'importer : il ne doit donc jamais conclure que PyTorch manque parce que ``import torch`` échoue chez lui.
 
 - ``state`` : ce que la page « Croissance neuronale » affiche, sans lancer PyTorch.
+- ``pack`` et ``receive`` (v0.64.0) : le réseau en service voyage d'un PC à l'autre dans un fichier de nombres, sans aucun code.
 - ``integrate`` : remet à DNGE un réseau entraîné par le mini-datacenter, dans l'environnement qui a PyTorch.
 """
+import array
+import base64
+import hashlib
 import json
+import math
 import os
 import re
+import struct
 import subprocess
 import sys
 from pathlib import Path
 
-from . import guardian, tasks_data
+from . import adl, eteint, guardian, inventer, tasks_data
 from .dnge import DNGE, exact_accuracy, torch_available
 from .store import Store
+from ..worker import secure_write
 
 ERROR = "pytorch_erreur"        # écrit par les moteurs à leur démarrage : pourquoi PyTorch, présent, refuse de démarrer
 ABSENT = "Gardé dans le dossier des données : PyTorch est nécessaire pour l'intégrer à l'usine neuronale."
@@ -56,8 +63,11 @@ def add(store, folder, name, best, machines):
     old = json.loads(before["metrics"]).get("test_scellé", 0) if before else None
     metrics = {"validation": best["validation"], "test_scellé": again, "paramètres": appareil.count(best["plan"]),
                "durée_s": round(sum(w["secondes"] for w in best["travail"].values()), 1), "appareil": "mini-datacenter", "machines": machines}
-    kept = old is None or again >= old
-    nid = dnge.save(model, spec, name, metrics, "mini-datacenter", before["id"] if before else None, state="candidat" if kept else "rejeté")
+    grown = best.get("origine", "")                 # v0.64.0 : un réseau agrandi doit faire mieux, pas seulement aussi bien
+    if grown:
+        metrics["neurones_ajoutés"] = best.get("ajoutés", 0)
+    kept = old is None or (again > old if grown else again >= old)
+    nid = dnge.save(model, spec, name, metrics, grown or "mini-datacenter", before["id"] if before else None, state="candidat" if kept else "rejeté")
     if kept:
         dnge.activate(nid, "entraîné par le mini-datacenter, sans régression")
         return "Intégré à l'usine neuronale." if old is None else f"Intégré : il remplace un réseau à {old:.0%}.", True
@@ -71,25 +81,188 @@ def integrate(store, folder, name, best, machines):
     if not version():
         return ABSENT, False
     job = json.dumps({"base": str(Path(store.path).resolve()), "dossier": str(Path(folder).resolve()), "nom": name, "machines": machines,
-                      "best": {k: best[k] for k in ("plan", "poids", "validation", "test_scelle", "travail")}})
+                      "best": {k: best[k] for k in ("plan", "poids", "validation", "test_scelle", "travail", "origine", "ajoutés") if k in best}})
+    try:
+        verdict, kept = _apart(job)
+        return verdict, kept
+    except RuntimeError as exc:
+        return f"Gardé dans le dossier des données : PyTorch n'a pas pu l'intégrer ({str(exc)[:200]}).", False
+
+
+def _apart(job):
+    """Fait ce travail dans le Python des moteurs. RuntimeError, avec la raison, s'il échoue."""
     try:
         out = subprocess.run([guardian.worker_python(), "-m", "atlas.evolutive.usine"], input=job, capture_output=True, text=True, encoding="utf-8",
                              errors="replace", timeout=300, cwd=str(guardian.PROJECT), env={**os.environ, "PYTHONUTF8": "1"},
                              creationflags=0x00004000 | 0x08000000 if os.name == "nt" else 0)          # priorité basse, sans fenêtre
         if out.returncode == 0:
-            verdict, kept = json.loads(out.stdout.strip().splitlines()[-1])
-            return verdict, kept
+            return json.loads(out.stdout.strip().splitlines()[-1])
         why = (out.stderr.strip().splitlines() or ["arrêt inattendu"])[-1]
     except subprocess.TimeoutExpired:
         why = "aucune réponse en 5 minutes"
     except (OSError, ValueError, IndexError) as exc:
         why = str(exc) or type(exc).__name__
-    return f"Gardé dans le dossier des données : PyTorch n'a pas pu l'intégrer ({why[:200]}).", False
+    raise RuntimeError(why)
+
+
+# ---------------------------------------------------------------------- réseaux échangés entre PC (v0.64.0)
+PACK, MAGIC = "echange.bin", b"ATLASNET1"
+MAX_NUMBERS = 8_000_000
+
+
+def split(raw):
+    """(description, nombres) d'un fichier d'échange. Sa forme est vérifiée, rien n'y est exécuté."""
+    if raw[:9] != MAGIC or len(raw) < 13:
+        raise ValueError("Fichier de réseau illisible.")
+    size = struct.unpack("<I", raw[9:13])[0]
+    head, body = json.loads(raw[13:13 + size].decode()), raw[13 + size:]
+    if not isinstance(head, dict) or sum(math.prod(shape) for _, shape in head["tenseurs"]) * 4 != len(body) or len(body) > MAX_NUMBERS * 4:
+        raise ValueError("Fichier de réseau incomplet.")
+    return head, body
+
+
+def mark(raw):
+    """Empreinte des nombres d'un réseau : deux copies du même réseau ont la même, quel que soit le PC."""
+    head, body = split(raw if isinstance(raw, bytes) else Path(raw).read_bytes())
+    return hashlib.sha256(json.dumps(head["tenseurs"]).encode() + body).hexdigest()[:32]
+
+
+def _pack(store, folder, ids):
+    import torch
+    done, formulas = [], {r["name"]: json.loads(r["formula"]) for r in store.rows("SELECT name, formula FROM ops")}
+    for nid in ids:
+        r = store.one("SELECT spec,path FROM networks WHERE id=?", (int(nid),))
+        try:
+            tensors = torch.load(Path(r["path"]) / "model.pt", weights_only=True, map_location="cpu")
+            if any(t.dtype != torch.float32 for t in tensors.values()) or sum(t.numel() for t in tensors.values()) > MAX_NUMBERS:
+                continue
+            head = json.dumps({"spec": json.loads(r["spec"]), "ops": {k: f for k, f in formulas.items() if json.dumps(k, ensure_ascii=False) in r["spec"]},
+                               "tenseurs": [[k, list(t.shape)] for k, t in tensors.items()]}, ensure_ascii=False).encode()
+            body = b"".join(t.contiguous().numpy().astype("<f4").tobytes() for t in tensors.values())
+            secure_write(Path(r["path"]) / PACK, MAGIC + struct.pack("<I", len(head)) + head + body)
+            done.append(nid)
+        except (OSError, RuntimeError, TypeError):
+            continue
+    return done
+
+
+def pack(store, folder, ids):
+    """Prépare le fichier d'échange de ces réseaux, à côté de leur ``model.pt``. Une seule fois par réseau : ses poids ne changent plus."""
+    if torch_available():
+        return _pack(store, folder, ids)
+    try:
+        return _apart(json.dumps({"base": str(Path(store.path).resolve()), "dossier": str(Path(folder).resolve()), "emballer": ids}))
+    except RuntimeError:
+        return []
+
+
+def _receive(store, folder, name, raw, metrics, origin, who):
+    """Le réseau d'un autre PC repasse l'examen ici. Il n'entre en service que s'il fait mieux. (phrase, gardé ?)"""
+    import torch
+    inventer.load(store)
+    if name not in tasks_data.names(store):
+        return "Refusé : cette matière est éteinte ou inconnue sur ce PC.", False
+    head, body = split(raw)
+    dnge, task = DNGE(store, folder), tasks_data.get(name)
+    ops = dnge.known_ops()
+    fresh = {k: f for k, f in head["ops"].items() if ops.get(k) != f}
+    for k, f in fresh.items():
+        adl.check_formula(f)
+        if k in ops or k in adl.ACTIVATIONS or not re.fullmatch(r"[\w-]{1,60}", k):
+            return "Refusé : il utilise une fonction qui porte le même nom qu'une autre ici.", False
+    ops.update(fresh)
+    spec = adl.validate(head["spec"], ops)
+    if (spec["entrée"]["longueur"], spec["sortie"]["positions"], spec["sortie"]["classes"]) != (task["length"], task["positions"], task["classes"]):
+        return "Refusé : il n'est pas fait pour cet exercice.", False
+    with torch.device("meta"):                      # la forme d'abord, sans réserver de mémoire
+        shapes = [[k, list(t.shape)] for k, t in adl.compile(spec, ops).state_dict().items()]
+    if shapes != head["tenseurs"]:
+        return "Refusé : ses nombres ne correspondent pas à sa description.", False
+    numbers, at, tensors = torch.frombuffer(bytearray(body), dtype=torch.float32), 0, {}
+    if not torch.isfinite(numbers).all():
+        return "Refusé : ses nombres ne sont pas valides.", False
+    for k, shape in shapes:
+        tensors[k] = numbers[at:at + math.prod(shape)].reshape(shape).clone()
+        at += math.prod(shape)
+    model = adl.compile(spec, ops)
+    model.load_state_dict(tensors)
+    model.eval()
+    score, params, before = exact_accuracy(model, task["sealed"]), adl.count_params(model), dnge.active(name)
+    old = json.loads(before["metrics"]).get("test_scellé", 0) if before else None
+    if old is not None and (score, -params) <= (old, -before["params"]):
+        return f"Pas gardé : {score:.0%} à l'examen de ce PC, le réseau d'ici fait {old:.0%}.", False
+    if eteint.off(store, "réseau:" + name):
+        return "Refusé : cette matière est éteinte sur ce PC.", False
+    for k, f in fresh.items():
+        store.execute("INSERT OR IGNORE INTO ops(name,formula,created,explanation) VALUES(?,?,strftime('%s','now'),?)", (k, json.dumps(f), f"Fonction inventée par {who}."))
+    clean = {k: v for k, v in (metrics if isinstance(metrics, dict) else {}).items() if k in ("validation", "durée_s", "neurones_ajoutés") and isinstance(v, (int, float))}
+    nid = dnge.save(model, spec, name, {**clean, "test_scellé": score, "paramètres": params, "avant": old, "machines": [who], "origine": origin}, "autre PC", before["id"] if before else None)
+    dnge.activate(nid, f"reçu de {who}, meilleur à l'examen de ce PC")
+    said = f"{score:.0%} à l'examen de ce PC" + ("." if old is None else f", contre {old:.0%} pour le réseau d'avant.")
+    store.experiment("dnge", f"Réseau reçu de {who} : « {task['titre']} »", "Ce qu'un autre PC a appris peut servir ici.", "Examen scellé refait sur ce PC, avec des questions jamais vues à l'entraînement.",
+                     {"test_scellé": score, "précédent": old}, "intégré", {"durée_s": 0}, f"J'ai repris le réseau de {who} : {said}")
+    return "Gardé : " + said, True
+
+
+def receive(store, folder, name, raw, metrics, origin, who):
+    try:
+        if torch_available():
+            return _receive(store, folder, name, raw, metrics, origin, who)
+        verdict, kept = _apart(json.dumps({"base": str(Path(store.path).resolve()), "dossier": str(Path(folder).resolve()), "nom": name, "recu": base64.b64encode(raw).decode(), "mesures": metrics, "origine": origin, "de": who}))
+        return verdict, kept
+    except (ValueError, RuntimeError, KeyError, TypeError) as exc:
+        return f"Refusé : {str(exc)[:200] or type(exc).__name__}", False
+
+
+def dense_plan(store, name):
+    """(plan, poids, paramètres) du réseau en service, dans la forme que les appareils savent entraîner. None s'il contient autre chose que des couches denses."""
+    from ..parc import appareil
+    from ..parc.apprentissage import spec_of
+    r = store.one("SELECT id,spec,path FROM networks WHERE domain=? AND state='actif' ORDER BY id DESC LIMIT 1", (name,))
+    if not r:
+        return None
+    spec, file = json.loads(r["spec"]), Path(r["path"]) / PACK
+    layers = spec["couches"]
+    sizes, functions = [x.get("dim") for x in layers[2::2]], {x.get("f") for x in layers[3::2]}
+    if len(layers) < 4 or len(functions) != 1:
+        return None
+    plan = {"longueur": spec["entrée"]["longueur"], "dim": layers[0].get("dim"), "couches": sizes, "f": functions.pop(), "positions": spec["sortie"]["positions"], "classes": spec["sortie"]["classes"], "lr": 0.002, "pas": 1500, "lot": 128, "graine": 0}
+    try:
+        if [{k: v for k, v in x.items() if k in ("op", "dim", "f")} for x in layers] != spec_of(appareil.check_plan(plan))["couches"]:
+            return None
+        if not file.is_file():
+            pack(store, store.path.parent, [r["id"]])
+        head, body = split(file.read_bytes())
+    except (ValueError, OSError, TypeError):
+        return None
+    numbers = array.array("f")
+    numbers.frombytes(body)
+    if sys.byteorder == "big":
+        numbers.byteswap()
+    tensors, at = {}, 0
+    for key, shape in head["tenseurs"]:
+        tensors[key] = numbers[at:at + math.prod(shape)]
+        at += math.prod(shape)
+    out, last, L, D = [], len(sizes), plan["longueur"], plan["dim"]
+    for key, a, b in appareil.shapes(plan):
+        k = 0 if key == "e" else int(key[1:])
+        t = tensors["body.0.e.weight" if key == "e" else ("head" if k == last else f"body.{2 + 2 * k}") + (".weight" if key[0] == "w" else ".bias")]
+        if key == "w0":                             # l'inverse de to_torch : par position, puis par dimension
+            t = [t[row * b + d * L + p] for row in range(a) for p in range(L) for d in range(D)]
+        out += t
+    return plan, out, r["id"]
 
 
 def main():
     job = json.loads(sys.stdin.read())
-    print(json.dumps(add(Store(job["base"]), job["dossier"], job["nom"], job["best"], job["machines"]), ensure_ascii=False))
+    store = Store(job["base"])
+    if "emballer" in job:
+        out = _pack(store, job["dossier"], job["emballer"])
+    elif "recu" in job:
+        out = _receive(store, job["dossier"], job["nom"], base64.b64decode(job["recu"]), job["mesures"], job["origine"], job["de"])
+    else:
+        out = add(store, job["dossier"], job["nom"], job["best"], job["machines"])
+    print(json.dumps(out, ensure_ascii=False))
 
 
 if __name__ == "__main__":
