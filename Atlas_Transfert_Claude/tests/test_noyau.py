@@ -4,7 +4,7 @@ import time
 import unittest
 from unittest.mock import patch
 
-from atlas import noyau
+from atlas import noyau, parc
 from tests import test_plus
 
 TAILSCALE = {"BackendState": "Running", "Self": {"DNSName": "pc.essai.ts.net.", "UserID": 1}, "Peer": {
@@ -56,6 +56,50 @@ class CoreTests(test_plus.Base):
             self.assertEqual(self.rows()["Mon téléphone"]["state"], "telecommande")
         finally:
             self.parc.config["on"] = False
+
+    def test_le_pc_demande_sa_puissance(self):
+        _, cookie = self.pair()
+        pid = self.phone.config["devices"][0]["id"]
+        ask = lambda action, **kw: json.loads(self.mobile("POST", "/calcul", {"action": action, **kw}, cookie)[1])
+        with patch.object(self.parc, "_open"), patch.object(self.parc, "_shut"):
+            self.assertEqual(ask("etat"), {"on": False, "joined": False, "ask": False})
+            p = self.get("/api/parc")["phones"][0]
+            self.assertEqual((p["id"], p["open"], p["asked"]), (pid, True, False))
+            self.post("/api/parc/demander", {"id": "inconnu"}, 400)
+            self.assertFalse(self.parc.config["on"], "un téléphone inconnu ne démarre rien")
+            self.assertTrue(self.post("/api/parc/demander", {"id": pid})["phones"][0]["asked"])
+            self.assertEqual((ask("etat")["on"], ask("etat")["ask"], self.rows()["Mon téléphone"]["asked"]), (True, True, True))
+            ask("non")
+            self.assertFalse(ask("etat")["ask"])
+            self.post("/api/parc/demander", {"id": pid})
+            self.assertEqual(ask("tache", info={"cores": 8})["task"]["kind"], "mesure")
+            self.assertEqual((ask("etat")["ask"], self.get("/api/parc")["phones"], self.rows()["Mon téléphone"]["connected"]), (False, [], True))
+            self.parc.switch(False)
+
+    def test_etat_reel_du_telephone(self):
+        self.assertLess(parc.PAGE_WAIT + 3, parc.LOST, "le téléphone paraîtrait absent entre deux demandes")
+        _, cookie = self.pair()
+        self.parc.config["on"] = True
+        try:
+            call = lambda **kw: json.loads(self.mobile("POST", "/calcul", kw, cookie)[1])
+            t = call(action="tache", info={"cores": 9, "ram": 8, "gpu": "ANGLE (ARM, Mali-G715, OpenGL ES 3.2)"}, atlas=11.2, battery={"present": True, "percent": 86, "plugged": True})["task"]
+            with patch.object(self.parc.child, "bench") as bench:
+                call(action="resultat", id=t["id"], result={"sha": 947, "reseau": 20949, "reseau_pc": {"latence": 17.9}})
+            bench.assert_called_once()
+            self.parc.queue.collect(t["id"])
+            d = self.rows()["Mon téléphone"]
+            self.assertEqual((d["atlas"], d["cpu"], d["ram"]), (11, None, None))
+            self.assertEqual(d["facts"][:6], ["9 cœurs", "8 Go de mémoire", "Mali-G715", "20\u202f949 exemples par seconde", "réponse en 18 ms", "batterie 86 %, en charge"])
+            self.assertTrue(d["facts"][6].startswith("dernier travail fini : Mesurer"), d["facts"])
+        finally:
+            self.parc.config["on"] = False
+
+    def test_page_ouverte_laisse_une_trace(self):
+        said = []
+        self.phone.note = said.append
+        self.mobile("GET", "/")
+        self.mobile("GET", "/")
+        self.assertEqual(said, ["Page du téléphone ouverte, par un téléphone pas encore reconnu."])
 
     def test_dans_tailscale_sans_etre_relie(self):
         self.core._slow()

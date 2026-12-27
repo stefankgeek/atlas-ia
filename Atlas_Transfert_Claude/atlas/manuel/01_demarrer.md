@@ -185,7 +185,7 @@ voir: maj-annulee une-seule-fenetre sauvegarder jeton-github
 Au démarrage, Atlas regarde si une nouvelle version existe et te demande ton accord avant de l'installer.
 Pourquoi: Les nouvelles versions apportent des fonctions et des corrections. Tes données ne sont pas touchées.
 Comment: Ferme Atlas, puis rouvre-le. | Réponds « Oui » quand il propose la mise à jour. | S'il te demande de fermer un autre Atlas, ferme-le, puis appuie sur « Réessayer ». | Laisse sa fenêtre ouverte : une barre montre chaque étape (téléchargement, sauvegarde, remplacement, vérification), puis Atlas s'ouvre. Compte une à deux minutes, plus si des modules sont à télécharger.
-Exemple: « Mise à jour vers la version 0.52.0, Téléchargement : 6 Mo sur 9 Mo ». Tu peux aussi lancer METTRE_A_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
+Exemple: « Mise à jour vers la version 0.53.0, Téléchargement : 6 Mo sur 9 Mo ». Tu peux aussi lancer METTRE_A_JOUR.bat dans le dossier d'Atlas, Atlas fermé.
 Conseil: Pour ne plus vérifier au démarrage, mets ATLAS_UPDATE_AUTO=0 dans le fichier .env.
 
 ## jeton-github | Le fichier .env
@@ -222,7 +222,7 @@ Au-dessus des jauges, un dessin montre ton PC au centre et tes appareils autour,
 Pourquoi: Tu vois d'un coup d'œil si un appareil est connecté, s'il sert de télécommande ou s'il calcule vraiment.
 Comment: Clique sur le dessin pour lire le détail de chaque appareil. | Vert plein, avec un trait animé : il calcule. | Vert vide : il est prêt à calculer. | Bleu : télécommande, ou PC qui répond comme expert. | Pointillés : pas connecté, ou visible dans Tailscale mais pas encore relié à Atlas. | L'anneau montre la charge mesurée.
 Exemple: « 2 connectés · 1 calcule » et « Agent Rédacteur · Skill Écrire clairement ».
-Conseil: Un téléphone en bleu ne calcule pas : ouvre l'onglet « Calcul » de sa page. Sa charge n'est pas affichée, car une page web ne peut pas la mesurer. Il passe en « Pas connecté » quand sa page est fermée ou son écran éteint.
+Conseil: Un téléphone en bleu ne calcule pas : appuie sur « Utiliser sa puissance », puis accepte sur le téléphone. Quand il calcule, tu lis sa batterie, sa vitesse et la part de processeur utilisée par Atlas ; sa charge totale et sa mémoire libre restent inconnues d'une page web. Il passe en « Pas connecté » quand sa page est fermée ou son écran éteint.
 
 ## activite | Voir ce que fait Atlas en direct
 ouvre: activity-open

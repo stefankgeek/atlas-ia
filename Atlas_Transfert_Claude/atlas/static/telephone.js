@@ -6,15 +6,21 @@ const button=(label,fn,cls)=>{const b=el("button",cls,label);b.type="button";b.o
 const say=e=>{$("error").textContent=e?e.message||String(e):""};
 const when=t=>new Date(t*1000).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
 const st={chat:0,busy:false,tab:"chat",seen:{},open:"",approval:""};
+// Une lecture qui ne revient pas est abandonnée : Android garde parfois une connexion morte après une veille.
+const WAIT=12000;
+/** Tant que rien n'est affiché, le panneau d'accueil reste : la page n'est jamais vide. */
+function boot(text){$("boot").hidden=!text;if(text){$("boot-title").textContent="Atlas ne s'ouvre pas";$("boot-text").textContent=text;document.querySelector(".late").classList.add("now")}}
+const broken=e=>{if($("app").hidden&&$("pair").hidden)boot("La page a rencontré une erreur : "+(e.message||e.reason?.message||"inconnue")+". Touche « Réessayer ».")};
+addEventListener("error",broken);addEventListener("unhandledrejection",broken);
 async function api(path,body){
   let r;
-  try{r=await fetch(path,body===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})}catch{throw Error("Ton PC ne répond pas. Vérifie qu'il est allumé, qu'Atlas est ouvert et que Tailscale est actif sur ce téléphone.")}
+  try{r=await fetch(path,body===undefined?{signal:AbortSignal.timeout?.(WAIT)}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})}catch{throw Error("Ton PC ne répond pas. Vérifie qu'il est allumé, qu'Atlas est ouvert et que Tailscale est actif sur ce téléphone.")}
   const d=await r.json().catch(()=>({}));
   if(r.status===401){pairing();throw Error(d.error||"Relie d'abord ce téléphone.")}
   if(!r.ok)throw Error(d.error||"Demande refusée.");
   return d;
 }
-function pairing(){$("app").hidden=true;$("pair").hidden=false}
+function pairing(){boot("");$("app").hidden=true;$("pair").hidden=false}
 /** Texte simple : seuls les blocs de code et le gras sont mis en forme. */
 function write(box,text){
   String(text).split(/```[^\n]*\n([\s\S]*?)(?:```|$)/).forEach((part,i)=>{
@@ -94,12 +100,14 @@ async function loadTasks(){
   }):[el("p","empty","Aucune tâche programmée. Tu les crées depuis le PC.")]);
 }
 /** En haut de la page : relié ou non, et si ce téléphone calcule. */
-function linked(ok){const t=$("link-state"),text=!ok?"Ton PC ne répond pas":power.busy?"Relié · calcule pour ton PC":power.worker?"Relié · prêt à calculer":"Relié · télécommande";if(t.textContent!==text)t.textContent=text;t.classList.toggle("off",!ok);t.classList.toggle("on",ok&&!!power.worker)}
+function linked(ok){const t=$("link-state"),text=!ok?"Ton PC ne répond pas":power.busy?"Relié · calcule pour ton PC":power.worker?"Relié · prêt à calculer":"Relié · ne prête pas sa puissance";if(t.textContent!==text)t.textContent=text;t.classList.toggle("off",!ok);t.classList.toggle("on",ok&&!!power.worker)}
 async function tick(){
-  if(document.hidden||$("app").hidden)return;
+  if(document.hidden)return;
+  if($("app").hidden){if($("pair").hidden)start();return}
   try{
     const n=(await api("/api/plus/avis?n=0")).waiting;$("waiting").textContent=n;$("waiting").hidden=!n;linked(true);
     if(st.tab==="work")await loadWork();if(st.tab==="tasks")await loadTasks();if($("error").dataset.net){say("");delete $("error").dataset.net}
+    await share();
   }catch(e){if(!$("app").hidden){linked(false);say(e);$("error").dataset.net="1"}}
 }
 function show(tab){
@@ -107,30 +115,48 @@ function show(tab){
   document.querySelectorAll("nav button").forEach(b=>b.dataset.tab===tab?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));tick();
 }
 async function start(){
-  try{await loadChats();$("pair").hidden=true;$("app").hidden=false;await openChat(st.chat);tick()}
-  catch(e){if($("pair").hidden){$("app").hidden=false;say(e)}}
+  if(st.starting)return;st.starting=true;
+  try{await loadChats();boot("");$("pair").hidden=true;$("app").hidden=false;await openChat(st.chat);tick()}
+  catch(e){if($("pair").hidden)$("app").hidden?boot(e.message+" Atlas réessaie tout seul."):say(e)}
+  finally{st.starting=false}
 }
 // Prêter la puissance de ce téléphone au mini-datacenter
-const power={worker:null,lock:null,battery:null,busy:false};
+const power={worker:null,lock:null,battery:null,busy:false,starting:false};
+// Le choix fait une fois sur ce téléphone : "1" prêter, "0" non. Rien d'écrit : la page le propose.
+const keep={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+/** À chaque passage : reprend le calcul si la personne l'a accepté, ou le lui propose. */
+async function share(){
+  if(power.starting)return;
+  const d=await api("/calcul",{action:"etat"}),choice=keep.get("atlas-calcul");
+  if(power.worker){offer("");if(!d.on)powerOff("Le mini-datacenter est arrêté sur ton PC. Ce téléphone reprendra tout seul.");return}
+  if(d.on&&choice==="1"){offer("");return powerStart()}
+  offer(d.ask?"Ton PC demande la puissance de ce téléphone.":d.on&&choice===null?"Ce téléphone peut aussi calculer pour ton PC.":"");
+}
+function offer(text){if($("offer-text").textContent!==text)$("offer-text").textContent=text;$("offer").hidden=!text}
 function battery(){const b=power.battery;return b?{present:true,percent:Math.round(b.level*100),plugged:b.charging}:{}}
 function graphics(){try{const gl=document.createElement("canvas").getContext("webgl"),x=gl.getExtension("WEBGL_debug_renderer_info");return String(gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER))}catch{return""}}
 async function awake(){try{if(power.worker&&!document.hidden)power.lock=await navigator.wakeLock?.request("screen")}catch{}}
 function powerState(text,progress){$("power-state").textContent=text;$("power-progress").hidden=progress===undefined;if(progress!==undefined)$("power-progress").value=progress}
 function powerOff(text){power.worker?.postMessage({on:false});const w=power.worker;power.worker=null;power.busy=false;linked(true);setTimeout(()=>w?.terminate(),6000);power.lock?.release().catch(()=>{});power.lock=null;$("power-on").textContent="Commencer";powerState(text||"Arrêté.")}
 function holdBack(){const b=power.battery;return $("power-charge").checked&&b&&!b.charging}
-$("power-on").onclick=async()=>{
-  if(power.worker)return powerOff();
-  say("");
+async function powerStart(){
+  if(power.worker||power.starting)return;
+  power.starting=true;
   try{
-    const d=await api("/calcul",{action:"etat"});if(!d.on)return powerState("Le mini-datacenter est arrêté. Démarre-le sur ton PC, dans « Mini-datacenter ».");
+    const d=await api("/calcul",{action:"etat"});if(!d.on)return powerState("Le mini-datacenter est arrêté. Sur ton PC, ouvre « Mini-datacenter » et appuie sur « Démarrer » : ce téléphone commencera tout seul.");
     if(!power.battery&&navigator.getBattery){power.battery=await navigator.getBattery();for(const e of["chargingchange","levelchange"])power.battery.addEventListener(e,()=>{power.worker?.postMessage({power:battery()});if(power.worker&&holdBack())powerOff("Téléphone débranché : calcul arrêté.")})}
-    if(holdBack())return powerState("Branche ce téléphone, ou décoche « Seulement pendant la charge ».");
+    if(holdBack())return powerState("Branche ce téléphone : il commencera tout seul. Ou décoche « Seulement pendant la charge ».");
     const w=power.worker=new Worker("/telephone-calcul.js");$("power-on").textContent="Arrêter";powerState("Connexion…");
-    w.onmessage=e=>{const m=e.data;if(power.worker!==w)return;power.busy=m.state==="travaille";linked(m.state!=="coupé");if(m.state==="travaille")powerState("Un réseau s'entraîne sur ce téléphone.",m.progress);else powerState(m.state==="prêt"?"Prêt. "+(m.done?m.done+(m.done>1?" calculs faits.":" calcul fait."):"En attente d'un calcul."):m.state==="attend"?"En pause : "+m.why+".":m.why||m.state)};
+    w.onmessage=e=>{const m=e.data;if(power.worker!==w)return;power.busy=m.state==="travaille";linked(m.state!=="coupé");if(m.state==="travaille")powerState("Un réseau s'entraîne sur ce téléphone.",m.progress);else powerState(m.state==="prêt"?"Prêt. "+(m.done?m.done+(m.done>1?" calculs faits.":" calcul fait."):"Ton PC lui enverra du travail quand il en aura."):m.state==="attend"?"En pause : "+m.why+".":m.why||m.state)};
     w.onerror=()=>powerOff("Le calcul s'est arrêté sur ce téléphone.");
     w.postMessage({on:true,power:battery(),info:{cores:navigator.hardwareConcurrency||1,ram:navigator.deviceMemory||0,gpu:graphics(),tablet:Math.min(screen.width,screen.height)>=600,cpu:navigator.userAgentData?.platform||navigator.platform||""}});awake();
-  }catch(e){powerState(e.message)}
-};
+  }catch(e){powerState(e.message)}finally{power.starting=false}
+}
+$("power-on").onclick=()=>{say("");if(power.worker){keep.set("atlas-calcul","0");return powerOff()}keep.set("atlas-calcul","1");return powerStart()};
+$("offer-yes").onclick=()=>{keep.set("atlas-calcul","1");offer("");show("power");return powerStart()};
+$("offer-no").onclick=()=>{keep.set("atlas-calcul","0");offer("");api("/calcul",{action:"non"}).catch(say)};
+$("power-charge").checked=keep.get("atlas-charge")==="1";
+$("power-charge").onchange=()=>{keep.set("atlas-charge",$("power-charge").checked?"1":"0");if(power.worker&&holdBack())powerOff("Téléphone débranché : calcul arrêté.")};
 document.addEventListener("visibilitychange",awake);
 $("pair-form").onsubmit=async e=>{
   e.preventDefault();$("pair-error").textContent="";

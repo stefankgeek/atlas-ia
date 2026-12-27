@@ -25,6 +25,7 @@
 .core-list{display:grid;gap:10px}
 .core-card{border:1px solid var(--line);border-radius:11px;padding:11px 13px;background:var(--bg);display:grid;gap:7px;min-width:0}
 .core-card p{margin:0;font-size:13px;line-height:1.5;color:var(--sub);overflow-wrap:anywhere}
+.core-card .core-facts{font-size:12px}
 .core-head{display:flex;gap:8px 12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .core-state{font-size:12px;font-weight:600;padding:3px 10px;border-radius:20px;background:var(--soft);color:var(--accent-text)}
 .core-state.calcule{background:var(--accent);color:#fff}

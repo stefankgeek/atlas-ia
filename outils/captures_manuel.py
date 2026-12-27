@@ -133,7 +133,7 @@ def datacenter(state):
     work = [{"name": n, "taches": t, "exemples": e, "secondes": s} for n, t, e, s in (("Ce PC", 6, 384000, 9.2), ("Mon téléphone", 4, 230400, 14.8), ("Raspberry du garage", 4, 153600, 21.5))]
     learning = {"running": False, "message": "", "progress": 0, "error": "", "hows": HOWS, "tasks": {"inversion": "Inverser une suite de 5 chiffres", "addition": "Addition de deux nombres écrits en octets"},
                 "report": {"title": "Inverser une suite de 5 chiffres", "sealed": 0.996, "verdict": "Intégré à l'usine neuronale.", "network": "octets 12, 128 puis 64, relu", "params": 22386, "seconds": 24, "work": work}}
-    view = {"on": True, "running": True, "error": "", "mode": "auto", "modes": MODES, "petites": False, "devices": rows, "journal": [], "invited": "", "nodes": [], "joined": None, "speed": {"tokens_per_sec": 7.8},
+    view = {"on": True, "running": True, "error": "", "mode": "auto", "modes": MODES, "petites": False, "devices": rows, "phones": [{"id": "9", "name": "Téléphone de Léa", "open": True, "asked": False, "seen": NOW, "url": ""}], "journal": [], "invited": "", "nodes": [], "joined": None, "speed": {"tokens_per_sec": 7.8},
             "tasks": {"rows": [{"id": "1", "kind": "reseau", "label": "Manche 2 : octets 12, 128 puis 64, relu", "state": "encours", "device": "tel", "progress": 0.6, "error": ""}], "done": []},
             "sum": {"count": 4, "power": 184, "unmeasured": 0, "ram": 66.7, "ram_free": 40.4, "vram": 8.0, "vram_free": 1.8, "watts": 411, "watts_measured": False},
             "strategy": {"running": False, "message": "", "progress": 0, "error": "", "active": active}, "learning": learning, "models": [{"name": name, "gb": 18.6}], "ai": [{"name": m[0], "gb": round(m[3] / 1e9, 1), "ram": m[5]} for m in SMALL],
@@ -148,9 +148,9 @@ def core(state):
 
     def row(i, name, kind, what, cpu=None, gpu=None, ram=None, work="", progress=None, **more):
         return {"id": i, "name": name, "kind": kind, "state": what, "label": LABELS[what], "connected": what in ONLINE, "cpu": cpu, "gpu": gpu, "ram": ram, "work": work, "progress": progress, "seen": None, "via": "parc", **more}
-    rows = [row("fixe", "PC du salon", "pc", "calcule", 58, 71, 46, "Prête sa mémoire à ton IA"), row("pi", "Raspberry du garage", "mini", "pret", 6, None, 19), row("tel-1", "Mon téléphone", "telephone", "telecommande", via="telephone", seen=NOW),
+    rows = [row("fixe", "PC du salon", "pc", "calcule", 58, 71, 46, "Prête sa mémoire à ton IA"), row("pi", "Raspberry du garage", "mini", "pret", 6, None, 19), row("tel-1", "Mon téléphone", "telephone", "pret", via="telephone", seen=NOW, atlas=0, facts=["9 cœurs", "8 Go de mémoire", "Mali-G715", "20 900 exemples par seconde", "batterie 86 %, en charge"]), row("tel-2", "Tablette", "tablette", "telecommande", via="telephone", seen=NOW),
             row("nas", "NAS du bureau", "nas", "absent"), row("ts-tablette", "tablette-salon", "telephone", "a_relier", via="tailscale", system="Android", online=True)]
-    view = {"pc": {"name": "Ce PC", "cpu": 23, "ram": 41, "gpu": 64, "vram": 78, "busy": True}, "devices": rows, "last": None, "connected": 3, "computing": 1, "sharing": True,
+    view = {"pc": {"name": "Ce PC", "cpu": 23, "ram": 41, "gpu": 64, "vram": 78, "busy": True}, "devices": rows, "last": None, "connected": 4, "computing": 1, "sharing": True,
             "work": [{"what": "Réponse en cours", "agent": "Rédacteur", "skills": ["Écrire clairement"], "model": "qwen3:8b"}]}
     state.core.view = lambda: view
 
