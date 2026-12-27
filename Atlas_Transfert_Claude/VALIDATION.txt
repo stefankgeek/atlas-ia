@@ -830,6 +830,12 @@ v0.63.0-exp (une seule version pour tout), 27/12/2026 :
   - Deuxième essai, 18 minutes : 12 bonnes réponses sur 12 et 8 calculs sur 8. Mais l'IA place la capitale du Portugal à Lyon : elle avait oublié, et l'examen ne le voyait pas. D'où les questions générales révisées pendant l'entraînement, et les 12 connaissances ajoutées à l'examen.
   - Troisième essai avec cette protection, 27 minutes, 9 couches sur 40 : 12 leçons sur 12, 8 calculs sur 8, 12 connaissances sur 12, comme l'IA d'origine pour les deux derniers.
   - Limite constatée : sur un nom inventé qu'elle n'a jamais appris, l'IA entraînée répond avec une de ses leçons au lieu de dire qu'elle ne sait pas.
+- Compréhension, avant et après, Qwen3 de 14 milliards, mêmes phrases écrites par la personne, un seul essai chacune, réponses coupées à 200 tokens. Quatre comparées :
+  - « comment te donnée access a un repertoire » : avant, le logiciel Microsoft Access ; après, le menu « Accès d'Atlas ».
+  - « fonctionnement de chaque onglet » : avant, un « Onglet Assistant » inventé ; après, les parties du manuel.
+  - « 3 led qui imite un feu rouge » : avant, une page web ; après, un programme Arduino pour trois LED.
+  - « je veu te donné les autorisation » : avant, un refus ; après, elle dit d'abord ne pas en avoir besoin, puis indique où les donner.
+  - Aucun skill hors sujet après, contre un à trois avant. Des détails des menus restent inexacts dans ses explications.
 - Calcul comparé à celui d'Ollama et à celui de Transformers sur de petites IA, dense et MoE : même texte, écart de quelques millionièmes.
 - Petits réseaux, un essai chacun : parité de 48 à 100 %, hexadécimal de 8 à 95 %, addition de 88 à 98 %. La loi d'Ohm reste faible, à 15 %.
 - Partage de puissance : invitation et entraînement partagé entre deux machines virtuelles séparées, sans Tailscale ; le passage par Tailscale avec un faux Tailscale.
