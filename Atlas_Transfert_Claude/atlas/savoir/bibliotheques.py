@@ -20,7 +20,7 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 from ..worker import secure_write
-from . import about, block, find, sheets, view, words
+from . import about, block, find, follows, sheets, view, words
 
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 READER = Path(__file__).with_name("lecteur_zim.py")
@@ -333,8 +333,9 @@ class Libraries:
         asked = text
         found = find(text, limit=1 if small else 3)
         if not found and before and before[1] and len(text) < 160:  # « et si ça ne change rien ? » continue la même panne
-            asked = before[0][:600] + "\n" + text
-            found = [sheets()[f["id"]] for f in before[1] if f.get("id") in sheets()][:1 if small else 3]
+            same = [sheets()[f["id"]] for f in before[1] if f.get("id") in sheets()][:1 if small else 3]
+            if same and follows(text, before[0], same):             # v0.58.0 : une question sur autre chose ne garde pas les fiches d'avant
+                asked, found = before[0][:600] + "\n" + text, same
         parts, notes, pages = [block(found, 900 if small else 2400 if num_ctx < 8192 else 3600)] if found else [], [], []
         if libraries and not small and self.ready() and (found or about(text)):
             progress("Lecture des bibliothèques techniques…")

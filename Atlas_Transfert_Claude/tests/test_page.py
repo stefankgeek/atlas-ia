@@ -83,7 +83,7 @@ class Demande(unittest.TestCase):
             def messages(self, chat, *a, **k):
                 return self.past
 
-            def retrieve(self, *a, **k):
+            def relevant(self, *a, **k):
                 return []
 
         def ask(text, history=(), num_ctx=8192):

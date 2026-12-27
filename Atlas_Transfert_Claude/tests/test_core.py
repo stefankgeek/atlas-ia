@@ -40,6 +40,18 @@ class MemoryTests(unittest.TestCase):
         self.assertEqual(m2.list_chats()[0]["title"],"Bonjour")
         m2.delete_chat(chat)
         self.assertEqual(m2.messages(chat),[])
+    def test_souvenirs_utiles_seulement(self):
+        self.m.add_note("Web : ESP32", "Le téléphone se connecte au serveur web de l'ESP32", "web automatique")
+        self.m.add_note("Wifi de la maison", "Le mot de passe est tulipe")
+        titles = lambda q: [r["title"] for r in self.m.relevant(q)]
+        for big in (False, True):                                   # recherche simple, puis index plein texte
+            if big:
+                for i in range(260):
+                    self.m.add_note(f"Web : page {i}", f"Le joueur {i} sur le serveur, téléphone du jeu", "web automatique")
+            self.assertEqual(titles("raconte une histoire de téléphone"), [])
+            self.assertEqual(titles("bonjour, comment vas-tu ?"), [])
+            self.assertEqual(titles("quel est mon mot de passe wifi ?"), ["Wifi de la maison"])
+            self.assertEqual(titles("un serveur web avec un esp32"), ["Web : ESP32"])
     def test_note_and_retrieve(self):
         note=self.m.add_note("Programmation Arduino","Arduino utilise des microcontrôleurs AVR.")
         self.assertEqual(self.m.retrieve("Arduino microcontrôleurs")[0]["id"],note)

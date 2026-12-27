@@ -18,9 +18,14 @@ EXPECTED = {
     "joycon qui dérive": "joycon-derive", "comment tester un mosfet": "mesure-mosfet", "quel équivalent pour un IRFZ44N": "remplacer-mosfet",
     "ma télé a du son mais pas d'image": "tele-noire", "le lave-linge fait disjoncter": "lave-linge-chauffe", "esp32 qui redémarre en boucle": "esp32-brownout",
     "comment trouver un court-circuit": "methode-court-circuit", "mon téléphone est tombé dans l'eau": "methode-liquide", "batterie gonflée que faire": "securite-batterie",
-    "carte graphique avec des artefacts": "carte-graphique"}
+    "carte graphique avec des artefacts": "carte-graphique",
+    "mon telephone ne charge plus": "iphone-charge", "le connecteur usb de mon téléphone est cassé": "iphone-charge", "comment souder un composant cms": "methode-soudure"}
 OTHER = ("recette de gâteau au chocolat", "écris un poème sur la mer", "résume ce texte sur la guerre froide", "je cherche une photo de chat orange", "fais une page web pour une pizzeria",
-         "crée un programme python qui lit un fichier", "quel jeu acheter sur switch", "programme de sport pour perdre du poids", "régler l'alimentation de mon chat", "bonjour", "", "???")
+         "crée un programme python qui lit un fichier", "quel jeu acheter sur switch", "programme de sport pour perdre du poids", "régler l'alimentation de mon chat", "bonjour", "", "???",
+         # v0.58.0 : « connecté » n'est pas un connecteur, et un mot courant isolé ne prouve rien
+         "vois tu les telephone connecté sur atlas", "quels appareils sont connectés", "comment se connecter à mon compte google", "comment connecter mon imprimante au wifi",
+         "fais moi une alimentation saine et équilibrée", "quelle résistance ont les bactéries aux antibiotiques", "explique la composition d'un gouvernement", "la bobine de fil à coudre",
+         "le relais 4x100 m aux jeux olympiques", "quelle est la puissance de ton moteur", "charge le fichier sur mon ordinateur")
 
 
 class SheetTests(unittest.TestCase):
@@ -51,6 +56,10 @@ class SheetTests(unittest.TestCase):
         for q in OTHER:
             with self.subTest(q):
                 self.assertEqual(savoir.find(q), [])
+
+    def test_batterie_gonflee_sans_conseil_de_charge(self):
+        """Une fiche de charge à côté ferait dire à une petite IA d'essayer un autre chargeur."""
+        self.assertEqual([s["id"] for s in savoir.find("mon telephone ne charge plus, la batterie est gonflée")], ["securite-batterie"])
 
     def test_texte_donne_a_l_ia(self):
         found = savoir.find("ps5 qui ne s'allume plus et pas d'image hdmi")
@@ -220,9 +229,24 @@ class ChatTests(Base):
         self.assertIn("FICHES D'ATLAS", self.local.seen[-1][0][-1]["content"])
         r = self.ask("Et si ça ne change rien ?", chat)             # la suite garde la même panne
         self.assertEqual(r["metadata"]["savoir"]["fiches"][0]["id"], "ps5-morte")
+        r = self.ask("Et avec un multimètre, je mesure quoi ?", chat)
+        self.assertIn("savoir", r["metadata"])
+        r = self.ask("Écris un poème sur la mer", chat)             # v0.58.0 : autre sujet dans la même conversation
+        self.assertNotIn("savoir", r["metadata"])
         r = self.ask("Écris un poème sur la mer")
         self.assertNotIn("savoir", r["metadata"])
         self.assertNotIn("FICHES D'ATLAS", self.local.seen[-1][0][-1]["content"])
+
+    def test_appareils_connectes_sans_hors_sujet(self):
+        """v0.58.0 : la phrase exacte qui donnait une fiche de batterie et des pages sur l'ESP32."""
+        note = "Le téléphone se connecte à l'ESP32. Une fois connecté, l'application DIYables affiche les appareils connectés."
+        self.post("/api/notes/add", {"title": "ESP32 et téléphone connecté", "text": note})
+        r = self.ask("vois tu les telephone connecté sur atlas")
+        self.assertFalse(r["metadata"].get("savoir") or r["metadata"].get("memory"))
+        for word in ("ESP32", "Batterie gonflée"):
+            self.assertNotIn(word, r["answer"])
+        r = self.ask("comment relier un téléphone à un ESP32 en bluetooth")
+        self.assertEqual(len(r["metadata"]["memory"]), 1)
 
     def test_ecran(self):
         d = self.get("/api/plus/savoir")
