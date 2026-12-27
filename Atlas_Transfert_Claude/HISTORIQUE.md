@@ -6,6 +6,14 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.55.0 : relier deux PC, avec la vraie cause quand ça bloque
+
+- **« L'autre PC ne répond pas »** : au lieu d'un message technique en anglais, Atlas dit quoi vérifier, et conseille Tailscale quand la liaison directe est bloquée.
+- **Mauvaise ligne collée** : Atlas reconnaît l'adresse du téléphone et la ligne prévue pour Linux, et dit laquelle copier.
+- **Réseau « Public »** : en créant une invitation, Atlas prévient si Windows classe ainsi le réseau du PC, car son pare-feu y bloque souvent les autres appareils. Atlas ne change aucun réglage de Windows.
+
+Code : `atlas/parc/__init__.py`, `atlas/parc/appareil.py`. Mode d'emploi : fiche « Prêter ce PC à un autre Atlas ».
+
 ## Nouveau v0.54.0 : le calcul se voit
 
 - **Sur le téléphone** : quand il prête sa puissance, sa page affiche le logo d'Atlas entouré d'un anneau et de points en orbite. Ils tournent vite pendant un calcul, lentement en attente, et se figent en pause. La page ne change pas toute seule pendant que tu écris.
