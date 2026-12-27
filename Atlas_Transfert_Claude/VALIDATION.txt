@@ -779,6 +779,12 @@ v0.54.0-exp (animations du calcul), 27/12/2026 :
 - Chromium, Pixel 7 imité : le logo tourne pendant un vrai entraînement, ralentit à la fin, sans erreur, avec la politique de sécurité de la page. Noyau essayé dans le menu et dans sa fenêtre.
 - NON vérifié : la fluidité et la consommation sur un vrai téléphone.
 
+v0.56.0-exp (tout appareil relié prête sa puissance), 27/12/2026 :
+- Vraie page du téléphone dans Chromium, sur un ordinateur, vrai serveur Atlas, vraie IA Qwen3 1.7B (1,3 Go) : reçue du PC, gardée par le navigateur, chargée sur 2 fils. Mesuré là : 5,7 à 6,3 tokens par seconde en écriture, 13 à 15 en lecture. Titre d'une conversation en 8 s, notes sur un court passage en 49 s, pendant que le verrou du chat était pris.
+- Petit réseau du Laboratoire entraîné par la page, puis repris par le PC quand elle s'en va (essai automatique).
+- Une IA de 0,6 milliard de paramètres a aussi été essayée : trop d'erreurs, elle n'est pas utilisée.
+- NON vérifié : vitesse, chaleur et batterie sur un vrai téléphone ; réception par Tailscale ; installation automatique d'une IA sur un second PC.
+
 v0.55.0-exp (liaison entre deux PC), 27/12/2026 :
 - Constaté entre deux vrais PC Windows : Tailscale les relie, mais le port d'Atlas de l'un ne répond pas à l'autre. Sur l'un des deux, le pare-feu bloque Atlas sur le réseau classé « Public » et l'accepte par Tailscale.
 - Messages essayés avec des erreurs imitées.

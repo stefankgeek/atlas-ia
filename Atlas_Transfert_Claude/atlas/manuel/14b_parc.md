@@ -3,15 +3,15 @@ ouvre: parc-open
 fenetre: parc-dialog
 
 ## mini-datacenter | Réunir la puissance de tes appareils
-reglages: parc-mode
-questions: mini datacenter ; réunir la puissance de mes appareils ; utiliser plusieurs pc et téléphones ensemble ; quel mode de calcul choisir ; économie d'énergie du calcul
+reglages: parc-mode parc-auto
+questions: que tout appareil relié prête sa puissance ; mini datacenter ; réunir la puissance de mes appareils ; utiliser plusieurs pc et téléphones ensemble ; quel mode de calcul choisir ; économie d'énergie du calcul
 mots: datacenter puissance appareils pool distribué mode performance économie énergie capacité
 voir: parc-ajouter parc-ia parc-limites parc-securite
 Tes PC, téléphones, tablettes, Raspberry Pi et NAS peuvent aider Atlas. Chacun reçoit seulement ce qu'il sait faire, et un appareil qui ralentit l'ensemble est laissé de côté.
 Pourquoi: Tu profites d'appareils que tu as déjà, sans abonnement et sans service sur Internet.
-Comment: Ouvre « Appareils connectés », puis « Mini-datacenter », et appuie sur « Démarrer ». | « Automatique » convient à presque tout le monde. | « Performance » garde tous les appareils prêts. | « Capacité maximale » utilise d'abord leur mémoire. | « Économie d'énergie » choisit la réponse qui consomme le moins. | « Apprentissage continu » lance une petite expérience par heure quand tu n'utilises pas Atlas.
+Comment: Ouvre « Appareils connectés », puis « Mini-datacenter », et appuie sur « Démarrer ». Un téléphone relié le démarre tout seul. | « Tout appareil relié prête sa puissance » est coché d'avance : chacun travaille dès sa connexion. |  « Automatique » convient à presque tout le monde. | « Performance » garde tous les appareils prêts, et ce PC prend lui-même ses notes de fond tant qu'il est libre. | « Capacité maximale » utilise d'abord leur mémoire. | « Économie d'énergie » choisit la réponse qui consomme le moins. | « Apprentissage continu » lance une petite expérience par heure, même sans autre appareil.
 Exemple: PC allumé, vieux portable branché, mode Automatique : le PC répond, le portable entraîne de petits réseaux.
-Conseil: Les mémoires des appareils ne fusionnent pas : chacun garde sa part et le réseau les relie. Les watts marqués « estimés » sont des ordres de grandeur, le reste est mesuré.
+Conseil: Demande à ton IA locale « Quels appareils sont connectés ? » : elle lit leur état réel. Une IA en ligne ne le reçoit jamais. Les mémoires des appareils ne fusionnent pas : chacun garde sa part et le réseau les relie. Les watts marqués « estimés » sont des ordres de grandeur, le reste est mesuré.
 
 ## parc-ajouter | Ajouter un appareil au mini-datacenter
 montre: #parc-add
@@ -51,19 +51,20 @@ mots: entraîner réseaux neurones concours architectures commun fédéré dnge 
 voir: mini-datacenter dnge-anre reflexes
 Tes appareils peuvent entraîner ensemble de tout petits réseaux de neurones, pour l'usine neuronale d'Atlas.
 Pourquoi: Même un vieux téléphone peut entraîner un petit réseau. C'est le travail qui se partage le mieux.
-Comment: Choisis un exercice. | « Concours d'architectures » : huit réseaux partent, les moins bons sont éliminés. | « Entraînement en commun » : chaque appareil apprend sur sa part des exemples, puis Atlas fait la moyenne. | Appuie sur « Lancer l'expérience ».
+Comment: Sans rien faire : quand un appareil relié est libre, Atlas lance une expérience, au plus une par heure. Ce PC se repose, et il la continue seul si l'appareil s'en va. | Pour en lancer une toi-même, choisis un exercice. | « Concours d'architectures » : huit réseaux partent, les moins bons sont éliminés. | « Entraînement en commun » : chaque appareil apprend sur sa part des exemples, puis Atlas fait la moyenne. | Appuie sur « Lancer l'expérience ».
 Exemple: « Inverser une suite de 5 chiffres », entraîné en commun par un PC et un téléphone.
 Conseil: Ce PC refait chaque note et garde un test que personne n'a vu. Un réseau moins bon que celui en service est refusé. Ces réseaux restent minuscules : ils ne rendent pas ton IA du chat plus savante.
 
-## parc-petites | Confier du texte à l'IA d'un appareil
+## parc-petites | Confier des tâches de fond à l'IA d'un appareil
 reglages: parc-small
 questions: installer une petite ia sur un appareil ; confier des tâches à une petite ia ; faire travailler le téléphone pendant que je discute
 mots: petite ia appareil texte tâche fond installer qwen
 voir: parc-limites mini-datacenter travail-a-plusieurs
-Un appareil peut avoir sa propre petite IA. Pendant que tu discutes, elle avance un travail de fond à la place du PC.
-Comment: Sous l'appareil, ouvre « Configurer les ressources autorisées », choisis une IA et appuie sur « Installer cette IA ». | Coche la case ci-dessus pour accepter aussi une IA bien plus petite que la tienne.
-Exemple: Une IA de 0,6 milliard de paramètres demande 0,4 Go et 1 Go de mémoire libre.
-Conseil: Sans la case, Atlas n'utilise qu'une IA au moins à moitié aussi grosse que celle du PC : une petite IA se trompe plus souvent.
+Un appareil assez puissant reçoit sa propre petite IA, une seule fois. Elle prend des tâches de fond à la place du PC, même pendant que tu discutes.
+Pourquoi: Les notes de l'Explorateur et d'« Apprendre un site » n'occupent plus ta carte graphique. Une nouvelle conversation reçoit aussi un vrai titre.
+Comment: Rien à faire si « Tout appareil relié prête sa puissance » est coché : Atlas mesure l'appareil, puis lui installe une IA adaptée. | Pour choisir une autre IA sur un PC, un Raspberry Pi ou Termux : sous l'appareil, ouvre « Configurer les ressources autorisées », puis « Installer cette IA ». | Pour refuser : au même endroit, décoche « Faire tourner une petite IA ». | La case ci-dessus lui confie aussi des travaux plus difficiles pendant que tu discutes.
+Exemple: Un téléphone de 8 Go reçoit Qwen3 1.7B, 1,3 Go, en wifi.
+Conseil: Un téléphone est bien plus lent qu'une carte graphique : une page à lire lui prend souvent quelques minutes. Ton PC reste libre, mais une longue lecture avance moins vite ; le mode « Performance » la rend au PC. Si l'appareil part, le PC reprend. Sans la case, Atlas n'utilise qu'une IA au moins à moitié aussi grosse que celle du PC : une petite IA se trompe plus souvent.
 
 ## parc-rejoindre | Prêter ce PC à un autre Atlas
 reglages: parc-invitation
@@ -83,10 +84,10 @@ montre: -
 questions: pourquoi mon téléphone ne partage pas sa puissance ; pourquoi mon téléphone est une télécommande ; faire calculer mon iphone ; prêter la puissance de mon téléphone ; onglet calcul du téléphone ; calcul écran éteint
 mots: iphone ipad android téléphone calcul onglet page puissance charge
 voir: telephone-atlas parc-ajouter parc-limites
-Un téléphone relié est d'abord une télécommande. S'il accepte de prêter sa puissance, il entraîne aussi de petits réseaux de neurones, sans application à installer.
-Comment: Relie le téléphone dans « Mon téléphone ». | Dans « Mini-datacenter », appuie sur « Utiliser sa puissance » à côté de son nom. | Sur le téléphone, touche « Prêter sa puissance ». C'est à faire une seule fois : il reprend tout seul quand sa page est ouverte. | En haut de la page, « Relié · prêt à calculer » confirme que ça marche. Le logo tourne lentement quand il attend, vite quand il calcule, et se fige en pause. | Pour lui donner du travail : « Petits réseaux entraînés à plusieurs », puis « Lancer l'expérience ». | Pour arrêter : onglet « Calcul » du téléphone, « Arrêter ».
-Exemple: iPhone posé sur son chargeur, écran allumé : il participe à un concours d'architectures.
-Conseil: Il n'accélère pas les réponses du chat : une page ne peut pas prêter sa mémoire à une IA, ni travailler écran éteint : Apple et Google l'interdisent. Sur Android, Termux permet les deux. Sous 30 % de batterie, le téléphone se met en pause.
+Un téléphone relié aide ton PC dès que sa page d'Atlas est ouverte : il entraîne de petits réseaux et, avec assez de mémoire, prend des notes et trouve des titres. Aucune application à installer.
+Comment: Relie le téléphone dans « Mon téléphone », puis garde sa page ouverte : il commence tout seul. | La première fois, un téléphone Android de 8 Go reçoit une petite IA de ton PC : 1,3 Go, seulement en wifi. | En haut de la page, « Relié · prêt à calculer » confirme que ça marche. Le logo tourne lentement quand il attend, vite quand il calcule, et se fige en pause. | Pour arrêter : onglet « Calcul » du téléphone, « Arrêter ». Il ne reprend plus seul ; « Commencer », ou « Utiliser sa puissance » sur le PC, le relance.
+Exemple: Pixel posé sur son chargeur, écran allumé : il lit les pages de l'Explorateur pendant que tu discutes sur le PC.
+Conseil: Un iPhone entraîne seulement de petits réseaux. Il n'accélère pas les réponses du chat : une page ne peut pas prêter sa mémoire à une IA, ni travailler écran éteint : Apple et Google l'interdisent. Sur Android, Termux permet les deux. Sous 30 % de batterie, le téléphone se met en pause.
 
 ## parc-securite | Sécurité et arrêt d'urgence du mini-datacenter
 montre: #parc-stop

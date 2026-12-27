@@ -526,10 +526,10 @@ Atlas essaie chaque répartition pour de vrai et garde la plus rapide : un appar
 | [Ajouter un appareil](docs/MANUEL.md#parc-ajouter) | Un code à photographier ou une ligne à coller, valable une fois. |
 | [Une IA sur plusieurs appareils](docs/MANUEL.md#parc-ia) | Pose des couches, ou des experts d'un modèle MoE, sur d'autres appareils. Si l'un disparaît, la réponse reprend sans lui. |
 | [Ressources autorisées](docs/MANUEL.md#parc-limites) | Cœurs, mémoire, batterie, température, « seulement pendant la charge ». |
-| [Petits réseaux à plusieurs](docs/MANUEL.md#parc-reseaux) | Concours d'architectures et apprentissage fédéré pour l'usine neuronale (DNGE). |
-| [IA d'un appareil](docs/MANUEL.md#parc-petites) | Avance le travail de fond pendant que tu discutes. |
+| [Petits réseaux à plusieurs](docs/MANUEL.md#parc-reseaux) | Concours d'architectures et apprentissage fédéré pour l'usine neuronale (DNGE). Lancés seuls quand un appareil est libre ; le PC continue s'il s'en va. |
+| [IA d'un appareil](docs/MANUEL.md#parc-petites) | Une petite IA s'installe sur chaque appareil assez puissant et prend des tâches de fond, même pendant que tu discutes. |
 | [Prêter ce PC](docs/MANUEL.md#parc-rejoindre) | Un second PC avec Atlas aide le premier. |
-| [iPhone et Android sans installation](docs/MANUEL.md#parc-telephone) | « Utiliser sa puissance » sur le PC, puis « Prêter sa puissance » sur le téléphone, une seule fois. Il entraîne de petits réseaux, page ouverte. Il n'accélère pas le chat. |
+| [iPhone et Android sans installation](docs/MANUEL.md#parc-telephone) | Il aide dès que sa page est ouverte : petits réseaux et, sur un Android de 8 Go, notes et titres grâce à une petite IA. Il n'accélère pas le chat. |
 | [Sécurité et arrêt d'urgence](docs/MANUEL.md#parc-securite) | Ce qui est chiffré, ce qui passe sur les appareils, et comment tout couper. |
 
 #### Mon téléphone
@@ -669,7 +669,7 @@ Pour entraîner, il faut une carte compatible CUDA ou ROCm. Sinon, le processeur
 - **Travaux confiés** : Atlas ne sort pas du dossier donné, garde une copie avant chaque changement et ne peut ni changer ses droits, ni sa liste de sites et de logiciels.
   Le texte d'une page, d'un mail ou d'un fichier n'est jamais un ordre pour lui. Un modèle peut quand même se laisser influencer : n'ouvre que les droits utiles.
 - **Google, navigateur, logiciels, téléphone** : fermés au départ. Les clés sont chiffrées par Windows sur ce PC et jamais exportées. Atlas n'apprend rien de tes mails.
-- **Mini-datacenter** : éteint au départ. Liaisons chiffrées, un jeton par appareil, aucune adresse d'Internet acceptée. Un appareil qui porte des couches d'une IA voit passer des calculs tirés de tes questions : n'ajoute que des appareils à toi.
+- **Mini-datacenter** : sa porte réseau est fermée au départ. Un téléphone relié passe par « Mon téléphone » et n'en ouvre pas d'autre. Il reçoit des passages de pages web et le début de tes nouvelles conversations, pour en trouver le titre ; il ne les garde pas. Liaisons chiffrées, un jeton par appareil, aucune adresse d'Internet acceptée. Un appareil qui porte des couches d'une IA voit passer des calculs tirés de tes questions : n'ajoute que des appareils à toi.
 - **IA en ligne** : si tu les actives, ta demande, les échanges en ligne de la conversation, les pages web trouvées et, avec ton accord, les fichiers
   joints sont envoyés. Tes souvenirs, tes notes et tes échanges avec le modèle local ne le sont pas. Ta « Direction » ne part que si tu l'autorises.
 - **Secrets** : un filtre écarte ce qui ressemble à un mot de passe, une clé, une carte ou un IBAN. Il peut en laisser passer.
@@ -728,6 +728,7 @@ Le [fichier `.env`](docs/MANUEL.md#jeton-github) garde tes clés et quelques ré
 | Apprentissage web approfondi | Même mini-forum, puis un cycle de deux pages sur un vrai site : liens du thème suivis, page hors sujet écartée, fiches écrites ; pas encore de longue veille |
 | Direction, Explorateur, Professeur, Examen | Testés avec des modèles simulés ; qualité réelle inconnue |
 | Entraînement LoRA | Testé avec un entraînement simulé ; aucun cycle réel sur carte graphique |
+| Petite IA dans la page d'un téléphone | Vraie IA de 1,3 Go reçue, chargée et utilisée dans Chromium, sur un ordinateur. Pas encore mesurée sur un vrai téléphone |
 | Mini-datacenter | IA réellement répartie, appareil coupé en pleine réponse et petits réseaux entraînés à deux sous Windows, macOS, Linux et Linux ARM, sur des machines de GitHub où le PC et l'appareil étaient le même ordinateur. Pas encore entre deux machines séparées, ni sur un vrai téléphone, un Raspberry Pi, un NAS ou une carte AMD |
 | Modèle réparti, rig, NAS, Android | Prototypes, non validés sur de vraies machines |
 
@@ -858,7 +859,7 @@ Aucune licence n'est encore choisie pour le code d'Atlas : par défaut, tous les
 
 Modules facultatifs, installés à ta demande : Playwright (Apache 2.0) pour le navigateur, uiautomation (Apache 2.0) pour les logiciels du PC.
 
-Atlas embarque KaTeX (MIT), Mermaid (MIT), avr8js, rp2040js et esp32-emu (MIT ; mémoire de démarrage de l'ESP32 : Espressif, Apache 2.0), des icônes Lucide (ISC), des polices libres pour les pages web (SIL Open Font License, liste dans `atlas/page/polices/LICENCES.txt`) et deux voix de référence de
+Atlas embarque KaTeX (MIT), Mermaid (MIT), wllama et llama.cpp (MIT), avr8js, rp2040js et esp32-emu (MIT ; mémoire de démarrage de l'ESP32 : Espressif, Apache 2.0), des icônes Lucide (ISC), des polices libres pour les pages web (SIL Open Font License, liste dans `atlas/page/polices/LICENCES.txt`) et deux voix de référence de
 [Kyutai](https://huggingface.co/kyutai/tts-voices) (CC0). Belles voix, téléchargées à ta demande : Kokoro-82M (Apache 2.0), dont la voix Siwis vient du corpus
 SIWIS (CC BY 4.0), avec sherpa-onnx (Apache 2.0) et espeak-ng (GPL 3) ; Qwen3-TTS (Apache 2.0) avec llama.cpp (MIT). Les outils d'Arduino (compilateur GCC, GPL 3 ; socles, LGPL 2.1 et Apache 2.0), téléchargés à ta demande, viennent du site d'Arduino ; ceux de l'ESP32 (compilateur GCC, GPL 3 ; socle, LGPL 2.1 ; système ESP-IDF, Apache 2.0) viennent des dépôts d'Espressif ; la mémoire de démarrage du Pico (Raspberry Pi, en partie GPL 2) vient du dépôt de rp2040js. Les modèles, Ollama, Docker Desktop et les hébergeurs en ligne ont
 leurs propres conditions : vérifie celles du modèle que tu installes.

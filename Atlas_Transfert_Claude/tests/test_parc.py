@@ -261,7 +261,7 @@ class ParcTests(unittest.TestCase):
         self.addCleanup(p.stop)
         self.state = make_state(self.tmp.name)
         self.parc = Parc(self.state)
-        self.parc.config["port"] = 0
+        self.parc.config.update(port=0, auto=False)      # les essais décident eux-mêmes de ce que fait chaque appareil
         self.addCleanup(self.parc.close)
         self.procs = []
         self.addCleanup(lambda: [(p.kill(), p.wait()) for p in self.procs])
@@ -516,6 +516,85 @@ class ParcTests(unittest.TestCase):
         self.parc.config["petites"] = False
         with patch.object(self.parc, "engine_size", return_value=5e9):
             self.assertIsNone(self.parc.write(job, "s", "u", 100), "IA trop petite : refusée sans accord")
+
+
+    def helper(self, **more):
+        """Un téléphone relié par sa page, avec sa petite IA déjà mesurée."""
+        self.parc.config.update(on=True, auto=True, devices=[{"id": "tel-a", "name": "Pixel", "page": True, "info": {"ia": True, "ram": 8, "kind": "telephone"}, "bench": {"sha": 1}, "limits": {}, "hash": "", "created": 0, "ia": "qwen3-1.7b", "ia_vitesse": 6, "ia_lecture": 15, **more}])
+        self.parc.heard("tel-a", {"brain": "qwen3-1.7b"})
+        return self.parc.config["devices"][0]
+
+    def test_tache_legere_faite_par_le_telephone(self):
+        self.helper()
+        job, asked = types.SimpleNamespace(check=lambda: None, message="", cancel=threading.Event()), []
+        self.state.engine.resolve = lambda m: ("pc", 8192, 0, 0)
+        self.state.engine.chat = lambda *a, **k: asked.append(1) or '{"par": "pc"}'
+
+        def device():
+            t = self.parc.queue.wait_task("tel-a", 10, self.parc.fits("tel-a"))
+            self.parc.queue.finish("tel-a", t["id"], {"texte": '{"par": "telephone"}'})
+        threading.Thread(target=device, daemon=True).start()
+        self.assertEqual((self.state.share.ask(job, "s", "u", light=True), asked), ({"par": "telephone"}, []), "le PC est libre, mais le téléphone s'en charge")
+        self.assertEqual(self.state.share.ask(job, "s", "u"), {"par": "pc"}, "un travail difficile reste sur le PC")
+        self.assertEqual(self.state.share.ask(job, "s", "u" * 20000, light=True), {"par": "pc"}, "trop long pour lui")
+        self.parc.live.clear()
+        self.assertEqual(self.state.share.ask(job, "s", "u", light=True), {"par": "pc"}, "téléphone parti : le PC prend le relais")
+
+    def test_ia_installee_sans_rien_demander(self):
+        d = self.helper(ia="", ram=0)
+        with patch.object(self.parc, "install_ai") as install:
+            d["info"]["mobile"] = True
+            self.parc.equip()
+            d["info"].update(mobile=False, ram=4)
+            self.parc.equip()
+            install.assert_not_called()                     # réseau mobile, ou pas assez de mémoire
+            d["info"]["ram"] = 8
+            self.parc.config["auto"] = False
+            self.parc.equip()
+            install.assert_not_called()
+            self.parc.config["auto"] = True
+            self.parc.equip()
+            self.parc.equip()
+            install.assert_called_once_with("tel-a", "qwen3-1.7b")
+            d.update(ia="qwen3-1.7b")
+            self.parc.heard("tel-a", {"brain": ""})          # navigateur vidé : à refaire
+            self.parc.equip()
+            self.assertEqual(d["ia"], "")
+
+    def test_telephone_relie_met_en_marche_sans_ouvrir_de_porte(self):
+        phone = {"id": "abcd", "name": "Pixel"}
+        self.parc.config["auto"] = True
+        self.assertTrue(self.parc.page(phone, {"action": "etat"})["on"])
+        self.assertIsNone(self.parc.gate)
+        self.parc.switch(False)
+        self.assertFalse(self.parc.page(phone, {"action": "etat"})["on"], "arrêté par la personne : un téléphone ne le relance pas")
+        self.parc.switch(True)
+        self.assertTrue(self.parc.gate)
+
+    def test_laboratoire_sur_le_telephone_puis_sur_le_pc(self):
+        self.helper()
+        self.parc.child.start()
+        done = {"reseau": 0}
+        with patch.object(self.parc.child, "run", side_effect=lambda t, *a: done.update(reseau=done["reseau"] + 1) or {}):
+            self.parc.tick(set())
+            self.assertTrue(self.parc.learning.running and self.parc.learning.alone)
+            self.assertTrue(until(lambda: self.parc.queue.view()["rows"]))
+            time.sleep(1.2)
+            self.assertEqual(done["reseau"], 0, "le téléphone est là : le PC se repose")
+            self.parc.live.clear()
+            self.assertTrue(until(lambda: done["reseau"], 5), "téléphone parti : le PC continue l'expérience")
+        self.parc.learning.cancel.set()
+        self.assertTrue(until(lambda: not self.parc.learning.running))
+
+    def test_titre_trouve_par_le_telephone(self):
+        self.helper()
+        kept = []
+        self.state.memory = types.SimpleNamespace(title=lambda c: "Bonjour, mon imprimante ne marche plus", retitle=lambda *a: kept.append(a))
+        with patch.object(self.parc, "write", return_value='{"titre": "Panne d\'imprimante"}'):
+            self.assertTrue(self.parc.title(3, "Bonjour, mon imprimante ne marche plus"))
+            self.assertTrue(until(lambda: kept))
+            self.assertFalse(self.parc.title(3, "Une seconde question, plus loin dans la discussion"))
+        self.assertEqual(kept, [(3, "Bonjour, mon imprimante ne marche plus", "Panne d'imprimante")])
 
 
 class ResumeTests(unittest.TestCase):

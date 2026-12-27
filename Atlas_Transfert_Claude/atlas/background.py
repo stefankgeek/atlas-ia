@@ -79,8 +79,14 @@ class EngineShare:
         finally:
             self.wanted.clear()
 
-    def ask(self, job, system, user, predict=700, ctx_max=8192, model="auto", images=()):
-        """Réponse JSON du modèle local, ou None après deux réponses illisibles. ``images`` : base64, pour un modèle qui voit."""
+    def ask(self, job, system, user, predict=700, ctx_max=8192, model="auto", images=(), light=False):
+        """Réponse JSON du modèle local, ou None après deux réponses illisibles. ``images`` : base64, pour un modèle qui voit.
+
+        ``light`` : une petite IA y suffit. Un appareil du mini-datacenter, s'il est libre, le fait à la place du PC."""
+        if light and self.remote and model == "auto" and not images:
+            data = parse_object(self.remote(job, system, user, predict, light=True))
+            if data is not None:
+                return data
         failures = 0
         while failures < 2:
             job.check()

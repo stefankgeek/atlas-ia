@@ -68,6 +68,7 @@ class Learning:
         self.parc, self.folder = parc, parc.file.parent / "parc-reseaux"
         self.cancel, self.lock = threading.Event(), threading.Lock()
         self.running, self.message, self.progress, self.error, self.report, self.last_run = False, "", 0.0, "", None, 0.0
+        self.alone = False                      # vrai : les appareils travaillent sans ce PC, tant qu'il en reste un
         try:
             self.report = json.loads((self.folder / "dernier.json").read_text(encoding="utf-8"))
         except (OSError, ValueError):
@@ -81,13 +82,13 @@ class Learning:
         return {"running": self.running, "message": self.message, "progress": round(self.progress, 2), "error": self.error, "report": self.report, "tasks": {k: tasks_data.get(k)["titre"] for k in tasks_data.TASKS}, "hows": HOWS}
 
     def due(self):
-        """Mode « Apprentissage continu » : une expérience quand personne ne se sert d'Atlas."""
+        """Une expérience lancée toute seule, au plus une par heure. Les appareils la font ; ce PC ne la reprend que s'il n'en reste aucun."""
         if self.running or time.time() - self.last_run < EVERY:
             return
         turn = int(time.time() // EVERY)
-        self.launch(list(tasks_data.TASKS)[turn % len(tasks_data.TASKS)], "commun" if turn % 4 == 3 else "concours", seed=turn % 10 ** 6)
+        self.launch(list(tasks_data.TASKS)[turn % len(tasks_data.TASKS)], "commun" if turn % 4 == 3 else "concours", seed=turn % 10 ** 6, alone=True)
 
-    def launch(self, name, how, seed=None):
+    def launch(self, name, how, seed=None, alone=False):
         task = tasks_data.get(name)
         if how not in HOWS:
             raise ValueError("Méthode inconnue.")
@@ -95,6 +96,7 @@ class Learning:
             if self.running:
                 raise ValueError("Une expérience est déjà en cours.")
             self.running, self.error, self.progress, self.message = True, "", 0.0, "Préparation…"
+            self.alone = alone
             self.cancel.clear()
         threading.Thread(target=self._work, args=(name, task, how, random.randrange(10 ** 6) if seed is None else seed), daemon=True).start()
 
