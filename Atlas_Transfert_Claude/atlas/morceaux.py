@@ -30,6 +30,7 @@ from .worker import secure_write
 ARCHS = ("qwen3", "qwen3moe", "qwen2")      # architectures que ce calcul reproduit exactement ; les autres sont refusées
 GIB = 1024 ** 3
 RANK, ALPHA = 8, 16
+PASSES, LONGEST, PATIENCE = 15, 10, 2        # passages visés sur les exemples, étapes au plus (fois le minimum choisi), contrôles sans progrès avant de s'arrêter
 F32, F16, Q4_0, Q8_0, Q4_K, Q5_K, Q6_K, BF16 = 0, 1, 2, 8, 12, 14 - 1, 14, 30
 # type : (octets par bloc, nombres par bloc)
 BLOCKS = {F32: (4, 1), F16: (2, 1), BF16: (2, 1), Q4_0: (18, 32), Q8_0: (34, 32), Q4_K: (144, 256), Q5_K: (176, 256), Q6_K: (210, 256)}
@@ -353,7 +354,7 @@ def train(spec):
     states = [torch.stack([table[i] for i in x[0]]).to(torch.bfloat16) for x in batch]
     del table
     hours = float(spec.get("hours", 3))
-    learning, rates = 1, []
+    learning, rates, longest_run = 1, [], steps * LONGEST
     index = 0
     with torch.no_grad():
         while index < file.layers - learning:
@@ -369,11 +370,17 @@ def train(spec):
             del layer
             if index == min(2, file.layers - 1):
                 # Combien de couches peuvent apprendre ? Autant que la mémoire libre et le temps accordé le permettent, au vu des deux premières.
-                each = rates[-1] * 3.2 * steps * accum * sum(len(x[0]) for x in learn) / count
-                fit = [k for k in range(1, max(1, file.layers // 3) + 1) if need_gb(shape, k, size) * GIB <= room and each * k <= hours * 3600]
-                learning = max(fit, default=1)
+                # D'abord assez de passages pour retenir vraiment ; sur un PC trop lent, moins de passages plutôt qu'une ou deux couches seulement.
+                goal, plan = max(1, file.layers // 3), max(steps, min(longest_run, PASSES * math.ceil(count / accum)))
+                while True:
+                    each = rates[-1] * 3.2 * plan * accum * sum(len(x[0]) for x in learn) / count
+                    fit = [k for k in range(1, goal + 1) if need_gb(shape, k, size) * GIB <= room and each * k <= hours * 3600]
+                    learning = max(fit, default=1)
+                    if plan <= steps or learning >= min(8, goal) or need_gb(shape, learning + 1, size) * GIB > room:
+                        break
+                    plan = max(steps, plan // 2)
                 left = (rates[-1] * tokens + read) * (file.layers - learning - index) + each * learning
-                say(f"{learning} couche(s) vont apprendre. Durée prévue d'après la vitesse mesurée : environ {max(1, round(left / 60))} minutes.")
+                say(f"{learning} couche(s) vont apprendre. Durée prévue d'après la vitesse mesurée : jusqu'à {max(1, round(left / 60))} minutes.")
             say(f"Couche {index}/{file.layers} lue et appliquée")
             if index == file.layers - learning:         # la mémoire a pu se remplir entre-temps : moins de couches, plutôt qu'un PC bloqué
                 now = free_memory(torch, device) * .75
@@ -417,13 +424,14 @@ def train(spec):
 
     before = check()
     say(f"Erreur avant l'entraînement : {before:.4f}")
-    rate = float(spec.get("lr", 2e-4))
+    rate, best, kept, late, pace = float(spec.get("lr", 5e-4)), before, None, 0, max(5, math.ceil(count / accum))
     optimizer = torch.optim.AdamW(params, lr=rate, weight_decay=.01)
     order = list(range(count))
     rnd.shuffle(order)
-    for step in range(steps):
+    # « steps » est un minimum : l'IA continue tant qu'elle répond mieux aux questions mises de côté, puis la meilleure version est reprise.
+    for step in range(longest_run):
         for g in optimizer.param_groups:
-            g["lr"] = rate * min(1, (step + 1) / 5) * (.1 + .9 * (1 + math.cos(math.pi * step / steps)) / 2)
+            g["lr"] = rate * min(1, (step + 1) / 5)
         total = 0.0
         for j in range(accum):
             at = (step * accum + j) % count
@@ -437,8 +445,23 @@ def train(spec):
         torch.nn.utils.clip_grad_norm_(params, 1.0)
         optimizer.step()
         optimizer.zero_grad(set_to_none=True)
-        if step == 0 or (step + 1) % 5 == 0 or step + 1 == steps:
-            say(f"Étape {step + 1}/{steps} · erreur {total:.4f}")
+        done = step + 1
+        if done == 1 or done % 5 == 0:
+            say(f"Étape {done} · erreur {total:.4f}")
+        over = done == longest_run or done >= steps and time.time() - begin > hours * 3600
+        if done % pace == 0 or over:
+            now = check()
+            say(f"Étape {done} · erreur sur les questions mises de côté : {now:.4f}")
+            if now < best - max(.01, best * .005):
+                best, kept, late = now, [p.detach().to("cpu", copy=True) for p in params], 0
+            else:
+                late, rate = late + 1, rate / 2         # plus de progrès : des pas plus petits, puis l'arrêt
+            if over or late >= PATIENCE and done >= steps:
+                break
+    if kept:
+        with torch.no_grad():
+            for p, value in zip(params, kept):
+                p.copy_(value)
     after = check()
     say(f"Erreur après l'entraînement : {after:.4f}")
     keep_parent = {i: {k: (a, b * scale * RANK / ALPHA, ALPHA / RANK) for k, (a, b, scale) in row.items()} for i, row in parent.items() if i < index}
@@ -447,7 +470,7 @@ def train(spec):
     from .experience import BENCH
     blank = [False] * len(BENCH)            # l'examen de calcul se passe ensuite sur le PC principal, avec la vraie IA et Ollama
     report = {"baseline": {"loss": before, "validation_count": len(valid), "regression": blank}, "candidate": {"loss": after, "validation_count": len(valid), "regression": blank},
-              "train_count": count, "steps": steps, "base": spec["base"], "base_revision": spec["base_revision"], "parent": spec.get("parent"), "digest": spec["digest"], "method": "morceaux",
+              "train_count": count, "steps": done, "base": spec["base"], "base_revision": spec["base_revision"], "parent": spec.get("parent"), "digest": spec["digest"], "method": "morceaux",
               "trainable_parameters": sum(p.numel() for p in params),
               "mesures": {"couches": file.layers, "apprises": len(tail), "appareil": "carte graphique" if device != "cpu" else "processeur", "bits": size * 8, "secondes": round(time.time() - begin),
                           "s_token_couche": sum(rates) / len(rates), "tokens": tokens}}
