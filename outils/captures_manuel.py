@@ -179,6 +179,21 @@ def core(state):
     state.core.view = lambda: view
 
 
+def networks(state):
+    """De petits réseaux fictifs dans la base évolutive : un ancien qui vient de grandir et cinq nés aujourd'hui."""
+    store, now = state.evolutive.store, time.time()
+    dense = lambda *dims: {"nom": "dense", "couches": [{"op": "embed_octets", "dim": 8}, {"op": "aplatir"}, *[x for d in dims for x in ({"op": "dense", "dim": d}, {"op": "activation", "f": "gelu"})]]}
+
+    def add(domain, spec, params, score, ago, version=1, state="actif", origin="usine", parent=None, **more):
+        return store.execute("INSERT INTO networks(name,domain,hash,version,spec,params,state,metrics,path,parent,origin,created) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+                             (spec["nom"], domain, "x", version, json.dumps(spec), params, state, json.dumps({"test_scellé": score, "avant": None, **more}), "", parent, origin, now - ago))
+    old = add("addition", dense(128, 128), 52382, .953, 6 * 86400, state="archivé")
+    add("addition", dense(128, 256), 85278, .97, 2400, 2, origin="croissance : élargir", parent=old, avant=.953, neurones_ajoutés=128)
+    for i, (domain, dims, params, score) in enumerate((("parenthèses", (64,), 19970, .985), ("résistances", (96,), 6760, 1.0), ("ohm", (128, 128), 53672, .146), ("inv-code-1", (128,), 22676, .976), ("hexadécimal", (64,), 7272, .083))):
+        add(domain, dense(*dims), params, score, 1900 - 300 * i)
+    state.evolutive.config["active"] = True
+
+
 def neural(state):
     """Atlas Neural Live sans les disques, cartes réseau et programmes du PC qui fait les captures."""
     from atlas.neural_live import systeme
@@ -284,6 +299,7 @@ def server(folder):
     state.installed._loaded = lambda: {"qwen3:8b": "100 % GPU"}
     state.load.read = lambda: LOAD
     core(state)
+    networks(state)
     neural(state)
     progress(state)
     creations(state)

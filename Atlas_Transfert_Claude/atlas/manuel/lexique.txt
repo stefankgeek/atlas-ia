@@ -74,7 +74,7 @@ Multimètre | Appareil qui mesure les tensions, les courants et les résistances
 NAS | Boîtier avec des disques, relié au réseau de la maison, pour ranger des fichiers. | bibliotheque-externe
 Neurone | Petite unité de calcul d'un réseau. Un réseau qui en gagne peut apprendre des choses plus difficiles. | ia-se-developpe
 Non censuré (abliterated) | Se dit d'un modèle dont on a retiré les refus. Il répond à presque tout, sans être plus fiable. | non-censure
-Neural Live | Vue 3D d'Atlas où chaque point est un élément réel et mesuré. | neural-live
+Neural Live | Vue 3D d'Atlas où chaque point est un élément réel et mesuré. Les neurones nés depuis moins de 24 heures y sont dorés. | neural-live
 Noyau | Liste de ton PC et de ses appareils, avec leur charge et l'agent qui travaille. | noyau
 NPU | Puce spécialisée dans les réseaux de neurones, présente dans des téléphones et des PC récents. Atlas la signale sans l'utiliser encore. | mini-datacenter
 Nœud | Machine qui participe au travail d'un groupe. | inscrire-machine

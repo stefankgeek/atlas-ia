@@ -851,3 +851,10 @@ v0.63.1-exp (PyTorch reconnu, réponses longues), 27/12/2026 :
 - Page « Croissance neuronale » : les trois cas (installé, absent, bloqué) dessinés dans Chromium avec des données imitées.
 - Suites longues : programme simulé de 5 000 lignes avec un contexte de 4 096, aucune ligne perdue ni répétée. Vrai Ollama, qwen3:0.6b sur processeur, contexte 2 048 et consignes de 1 863 tokens : 9 morceaux enchaînés, fin normale.
 - NON vérifié : la correction sur le vrai PC Windows, un vrai PyTorch bloqué par Windows, les suites longues avec la RX 6800 XT et Qwen3.8-27B.
+
+v0.63.2-exp (nouveaux neurones visibles dans Neural Live), 27/12/2026 :
+- Suite complète sous Linux, avec un vrai PyTorch : 1 327 tests réussis, 21 ignorés.
+- Constat sur le vrai PC Windows, en lecture seule : 10 réseaux en service, dont 8 matières nouvelles et 128 neurones ajoutés à l'addition le même soir. Neural Live les montrait sans dire qu'ils étaient neufs.
+- Vraie création puis vraie croissance d'un réseau pendant que Neural Live était ouvert dans Chromium : le cadre passe de « Aucun réseau créé » à 256 nouveaux neurones, et la ligne apparaît au tableau.
+- Rendu regardé dans Chromium : thèmes clair et sombre, sans WebGL, fenêtre étroite.
+- NON vérifié : le rendu sur le vrai PC Windows, avec sa carte graphique et tous ses réseaux.

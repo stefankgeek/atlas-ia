@@ -6,6 +6,18 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.63.2 : les nouveaux neurones se voient dans Neural Live
+
+Les réseaux créés par l'intelligence évolutive étaient bien là, mais montrés comme de simples points « en veille », avec un nom technique. Rien ne disait qu'ils venaient de naître.
+
+- **Un cadre les compte** : nombre de nouveaux neurones, réseaux en service, et les derniers nés avec leur note et leur âge. Un clic emmène au réseau. Si rien n'a été créé, ou si l'intelligence évolutive est éteinte, il le dit.
+- **Un point par neurone** autour de chaque réseau. Doré : né depuis moins de 24 heures. Quand un réseau grandit, seuls les neurones ajoutés sont dorés.
+- **Des noms clairs** : « la loi d'Ohm » au lieu de « périodique v1 ». Le nom technique reste dans la fiche.
+- **Une ligne au tableau** quand un réseau entre en service pendant que tu regardes.
+- **Réparation** : après beaucoup d'essais non retenus, les réseaux en service les plus anciens disparaissaient de la vue. Ils sont maintenant tous montrés.
+
+Code : `atlas/neural_live/carte.py`, `atlas/evolutive/dnge.py`, `atlas/static/neural.js`, `neural.css`. Tests : `tests/test_neural_live.py`.
+
 ## Nouveau v0.63.1 : des réponses longues jusqu'au bout, et PyTorch reconnu
 
 ### Des réponses longues, jusqu'au bout

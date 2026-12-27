@@ -454,11 +454,12 @@ Une vue en 3D de tout ce qui existe et travaille dans Atlas. Chaque point est un
 - Plus un point est grand et vif, plus il travaille.
 - Un anneau vide : l'élément existe, mais son activité n'est pas mesurable.
 - En bas, chaque ligne est un échange réel. Clique dessus pour voir d'où il vient.
-- Clique un petit réseau : ce qu'il sait faire, ses neurones gagnés, sa note avant et après, la machine qui l'a entraîné. Pendant un entraînement de l'IA, un point montre la couche en cours.
+- En haut à gauche, le cadre compte les nouveaux neurones créés par Atlas. Clique un réseau de la liste pour y aller : ses neurones gagnés, sa note, la machine qui l'a entraîné.
+- Autour de ces réseaux, chaque petit point est un neurone. Doré : né depuis moins de 24 heures. Pendant un entraînement de l'IA, un point montre la couche en cours.
 
 **Exemple** : Pendant une réponse, une impulsion part du chat vers le moteur, le modèle s'allume, puis les morceaux de réponse reviennent.
 
-**Conseil** : Ollama et llama.cpp ne disent pas quels experts ils choisissent : Atlas les montre en anneaux vides. Seul le cerveau neuronal d'Atlas donne l'activité de ses couches et de ses experts. Tes textes, tes mots de passe et tes codes sont masqués par « ·· ». La vue ne mesure rien quand elle est fermée ou cachée. Ses couleurs suivent le thème choisi dans « Apparence & mode ».
+**Conseil** : Ces réseaux restent « en veille » entre deux tâches, c'est normal : leur éclat doré montre leur âge, pas leur travail. S'il y a plus de 4 000 neurones, un petit point en représente plusieurs, et le cadre l'écrit. Ollama et llama.cpp ne disent pas quels experts ils choisissent : Atlas les montre en anneaux vides. Seul le cerveau neuronal d'Atlas donne l'activité de ses couches et de ses experts. Tes textes, tes mots de passe et tes codes sont masqués par « ·· ». La vue ne mesure rien quand elle est fermée ou cachée. Ses couleurs suivent le thème choisi dans « Apparence & mode ».
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/neural-live.webp" alt="Capture : Atlas Neural Live : voir Atlas travailler en 3D" width="620">
 
@@ -3602,7 +3603,7 @@ Ton IA avance de trois façons, et « Ses progrès » montre ce qui a vraiment �
 - L'IA qui te parle : elle apprend tes corrections et tes notes pendant un entraînement. Elle ne change pas entre deux entraînements.
 - Sa façon de t'écouter : elle relit plus de la discussion, consulte le manuel et réfléchit seule quand la question est difficile.
 - Pour le voir : ouvre « Laboratoire IA », puis « Ses progrès ». Compare « Score au départ » et « Score aujourd'hui ».
-- Dans Atlas Neural Live, clique sur un réseau : neurones gagnés, note avant et après, machine qui l'a entraîné.
+- Dans Atlas Neural Live, le cadre en haut à gauche compte les nouveaux neurones. Ils brillent en doré pendant 24 heures. Clique sur un réseau de la liste pour lire sa note et la machine qui l'a entraîné.
 
 **Exemple** : « Nombres hexadécimaux : 8 % au départ, 95 % aujourd'hui, 96 neurones puis 160 » veut dire que ce réseau a grandi et réussit mieux.
 
@@ -5837,7 +5838,7 @@ Voir aussi : [Voir et éteindre ce qu'Atlas a créé](#creations) · [Faire trav
 | [NAS](#bibliotheque-externe) | Boîtier avec des disques, relié au réseau de la maison, pour ranger des fichiers. |
 | [Neurone](#ia-se-developpe) | Petite unité de calcul d'un réseau. Un réseau qui en gagne peut apprendre des choses plus difficiles. |
 | [Non censuré (abliterated)](#non-censure) | Se dit d'un modèle dont on a retiré les refus. Il répond à presque tout, sans être plus fiable. |
-| [Neural Live](#neural-live) | Vue 3D d'Atlas où chaque point est un élément réel et mesuré. |
+| [Neural Live](#neural-live) | Vue 3D d'Atlas où chaque point est un élément réel et mesuré. Les neurones nés depuis moins de 24 heures y sont dorés. |
 | [Noyau](#noyau) | Liste de ton PC et de ses appareils, avec leur charge et l'agent qui travaille. |
 | [NPU](#mini-datacenter) | Puce spécialisée dans les réseaux de neurones, présente dans des téléphones et des PC récents. Atlas la signale sans l'utiliser encore. |
 | [Nœud](#inscrire-machine) | Machine qui participe au travail d'un groupe. |

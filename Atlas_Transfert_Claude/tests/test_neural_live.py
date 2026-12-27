@@ -214,6 +214,62 @@ class LiveTests(test_plus.Base):
         self.assertAlmostEqual(row(d, "reflexe:sujet:n0") / 100, abs(hidden[0]), delta=.08)
         self.assertTrue(any(e["type"] == "CALC" and e["source"] == "reflexe:sujet" for e in d["events"]))
 
+    def network(self, domain, dims, ago, state="actif", origin="usine", parent=None, version=1):
+        layers = [{"op": "embed_octets", "dim": 8}, {"op": "aplatir"}, *({"op": "dense", "dim": d} if isinstance(d, int) else {"op": "résiduel", "corps": [{"op": "dense", "dim": x} for x in d]} for d in dims)]
+        return self.state.evolutive.store.execute("INSERT INTO networks(name,domain,hash,version,spec,params,state,metrics,path,parent,origin,created) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+                                                  ("périodique", domain, "x", version, json.dumps({"nom": "x", "couches": layers}), 1000, state, '{"test_scellé":0.97}', "", parent, origin, time.time() - ago))
+
+    def births(self, **kw):
+        self.live.slow.pop("networks", None)
+        for _ in range(100):
+            d = self.full(**kw)
+            if d["births"]["ready"] and "networks" not in self.live.busy:
+                return d
+            time.sleep(.05)
+        self.fail("résumé des neurones jamais prêt")
+
+    def test_nouveaux_neurones(self):
+        day = 86400
+        old = self.network("addition", [128], 5 * day, state="archivé")
+        wide = self.network("addition", [192], 2 * day, "archivé", "croissance : élargir", old, 2)
+        grown = self.network("addition", [256, (64, 64)], 60, "actif", "croissance : approfondir", wide, 3)
+        born = self.network("ohm", [96], 120, parent=grown)                    # l'usine repart de zéro, même quand elle remplace un réseau
+        calm = self.network("parité", [32], 3 * day)
+        d = self.births(selected=f"dnge:{born}")
+        b, nodes = d["births"], {n[0]: n for n in d["nodes"]}
+        self.assertEqual((b["nets"], b["neurons"], b["fresh"]), (3, 384 + 96 + 32, 64 + 128 + 96))
+        self.assertEqual([(r["id"], r["fresh"], r["grown"]) for r in b["rows"]], [(f"dnge:{grown}", 192, True), (f"dnge:{born}", 96, False)])
+        self.assertEqual([nodes[f"dnge:{grown}:{j}"][7:] for j in (2, 3)], [[256, 64], [128, 128]])       # seuls les neurones ajoutés sont neufs
+        self.assertEqual(nodes[f"dnge:{calm}"][6:], [0, 32, 0])
+        self.assertIn("loi d'Ohm", nodes[f"dnge:{born}"][3])
+        self.assertIn(["Nouveaux neurones", "96 depuis moins de 24 heures"], d["detail"]["facts"])
+        self.assertEqual(d["detail"]["activity"], None)                       # nouveau ne veut pas dire actif
+        self.assertFalse(any(e["type"] == "APP" for e in BUS.since(0)))         # déjà là à l'ouverture : aucune fausse naissance
+        late = self.network("résistances", [64], 0)
+        self.births()
+        self.assertEqual([(e["source"], e["target"]) for e in BUS.since(0) if e["type"] == "APP"], [("evo:dnge", f"dnge:{late}")])
+
+    def test_les_essais_ne_chassent_pas_les_reseaux_en_service(self):
+        kept = self.network("addition", [128], 60)
+        for i in range(80):
+            self.network("addition", [64], 30, "rejeté", version=i + 2)
+        d = self.births()
+        nodes = {n[0]: n for n in d["nodes"]}
+        self.assertIn(f"dnge:{kept}", nodes)
+        self.assertEqual(sum(n[2] == "Essai non retenu" for n in nodes.values()), carte.TRIES)
+        self.assertEqual((d["births"]["nets"], d["births"]["fresh"]), (1, 128))
+
+    def test_aucun_neurone_le_dit(self):
+        b = self.births()["births"]
+        self.assertEqual((b["nets"], b["fresh"], b["rows"], b["making"]), (0, 0, [], False))
+        self.assertEqual(b["active"], bool(self.state.evolutive.config["active"]))
+
+    def test_neurones_elagues_puis_regagnes(self):
+        a = self.network("addition", [100], 2 * 86400, "archivé")
+        b = self.network("addition", [60], 90, "archivé", "croissance : élaguer", a, 2)
+        c = self.network("addition", [120], 60, "actif", "croissance : élargir", b, 3)
+        self.assertEqual({r["id"]: r["fresh"] for r in self.births()["births"]["rows"]}, {f"dnge:{c}": 60})
+
     def test_page_et_protections(self):
         base = f"http://127.0.0.1:{self.app.server_port}"
         with urllib.request.urlopen(base + "/neural") as r:
