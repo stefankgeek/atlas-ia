@@ -4,7 +4,8 @@ import json
 import unittest
 from unittest.mock import patch
 
-from atlas.ollama import Engine
+from atlas import suites
+from atlas.ollama import Engine, OllamaError
 
 
 class FakeResp(io.BytesIO):
@@ -59,6 +60,99 @@ class Suites(unittest.TestCase):
             out = e.chat("llama3:8b", [{"role": "user", "content": "j"}], json_mode=True)
         self.assertEqual(out, '{"a":1}')
         self.assertEqual(req.call_count, 1)
+
+
+class LonguesReponses(unittest.TestCase):
+    """v0.63.1 : ni réponse perdue quand le contexte est plein, ni arrêt au bout de quatre suites."""
+    engine = Suites.engine
+    ERROR = '{"error":"request (4096 tokens) exceeds the available context size (4096 tokens), try increasing it"}'
+
+    def model(self, lines, ctx=4096, per=60, prompt=3876):
+        """Faux Ollama : écrit un long programme, reprend d'après la fin relue, et refuse comme le vrai ce qui dépasse le contexte."""
+        self.asked = []
+
+        def fake(path, payload, timeout):
+            rows = payload["messages"]
+            self.asked.append(rows)
+            size = prompt if len(self.asked) == 1 else (prompt if rows[0]["content"] == "consignes" else 0) + sum(len(m["content"]) for m in rows) // 3
+            if size >= ctx:
+                raise OllamaError("Ollama : erreur HTTP 400. " + self.ERROR)
+            start = 0
+            if len(self.asked) > 1:
+                start = int(rows[-2]["content"].rstrip().splitlines()[-1].split("_")[1].split("(")[0]) + 1
+            end = min(lines, start + per)
+            body = "".join(f"def fonction_{i}(x): return x + {i}\n" for i in range(start, end))
+            last = json.dumps({"message": {"content": ""}, "done": True, "done_reason": "length" if end < lines else "stop",
+                               "prompt_eval_count": size, "eval_count": 220, "eval_duration": 10**9})
+            return FakeResp((json.dumps({"message": {"content": body}}) + "\n" + last + "\n").encode())
+        return patch("atlas.ollama.request", side_effect=fake)
+
+    def test_contexte_plein_et_milliers_de_lignes(self):
+        e = self.engine()
+        with self.model(5000):
+            out = e.chat("atlas-dense:14b", [{"role": "system", "content": "consignes"}, {"role": "user", "content": "écris le programme"}],
+                         num_ctx=4096, num_predict=1024, endless=True)
+        self.assertEqual(out.splitlines(), [f"def fonction_{i}(x): return x + {i}" for i in range(5000)])      # ni trou ni répétition
+        self.assertFalse(e.last_metrics["truncated"])
+        self.assertEqual(e.last_metrics["tokens"], 220 * len(self.asked))
+        self.assertEqual(self.asked[-1][1]["content"], "écris le programme")
+        self.assertIn("def fonction_0(x)", self.asked[-1][-1]["content"])                                       # le début reste connu
+
+    def test_demandes_internes_bornees(self):
+        e = self.engine()
+        with self.model(5000):
+            e.chat("atlas-dense:14b", [{"role": "user", "content": "x"}], num_ctx=4096, num_predict=1024)
+        self.assertEqual(len(self.asked), 1 + Engine.MAX_CONTINUATIONS)
+
+    def test_suite_en_echec_garde_le_texte(self):
+        for message, said in ((self.ERROR, "contexte de l'IA est plein"), ("moteur arrêté", "moteur arrêté")):
+            e, n = self.engine(), []
+
+            def fake(path, payload, timeout):
+                n.append(1)
+                if len(n) > 1:
+                    raise OllamaError(message)
+                return stream(["début utile"], "length")
+            with patch("atlas.ollama.request", side_effect=fake):
+                out = e.chat("llama3:8b", [{"role": "user", "content": "x"}], endless=True)
+            self.assertTrue(out.startswith("début utile"))
+            self.assertIn(said, out)
+
+    def test_contexte_plein_des_le_depart(self):
+        with patch("atlas.ollama.request", side_effect=OllamaError(self.ERROR)):
+            with self.assertRaisesRegex(OllamaError, "Contexte maximal"):
+                self.engine().chat("llama3:8b", [{"role": "user", "content": "x"}])
+
+    def test_boucle_arretee(self):
+        e, text = self.engine(), "".join(f"Une phrase assez longue numéro {i}.\n" for i in range(20))
+        with patch("atlas.ollama.request", side_effect=lambda *a, **k: stream([text], "length")) as req:
+            out = e.chat("llama3:8b", [{"role": "user", "content": "x"}], endless=True)
+        self.assertEqual(req.call_count, 2)
+        self.assertEqual(out.count("numéro 7."), 1)
+        self.assertIn("se répétait", out)
+
+    def test_arret_garde_le_texte(self):
+        import threading
+        e, n = self.engine(), []
+        e.cancel_event = threading.Event()
+
+        def fake(path, payload, timeout):
+            n.append(1)
+            if len(n) == 3:
+                e.cancel_event.set()
+            return stream([f"Morceau {len(n)}. "], "length")
+        with patch("atlas.ollama.request", side_effect=fake):
+            out = e.chat("llama3:8b", [{"role": "user", "content": "x"}], endless=True)
+        self.assertEqual(len(n), 3)
+        self.assertTrue(out.startswith("Morceau 1. Morceau 2."))
+        self.assertTrue(out.endswith(Engine.STOPPED))
+
+    def test_recoller(self):
+        self.assertEqual(suites.join("```python\na = 1\n", "```python\nb = 2\n```"), "```python\na = 1\nb = 2\n```")
+        self.assertEqual(suites.join("x\n    return self.val", "    return self.valeur\n"), "x\n    return self.valeur\n")
+        self.assertEqual(suites.join("def une_fonction(a, b):\n", "def une_fonction(a, b):\n    return a\n"), "def une_fonction(a, b):\n    return a\n")
+        row = "    [0, 0, 0, 0, 0, 0, 0],\n"
+        self.assertEqual(suites.join(row * 3, row * 2), row * 5)
 
 
 if __name__ == "__main__":

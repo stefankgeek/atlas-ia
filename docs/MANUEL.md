@@ -1877,7 +1877,7 @@ Le contexte est la quantité de texte que le modèle garde sous les yeux : la co
 **Comment faire**
 
 - Ouvre « Diagnostics & modèles », partie « Capacité de génération ».
-- Garde « Automatique », ou choisis une valeur.
+- Garde « Automatique », ou choisis une valeur. Une IA qui tient sur ta carte graphique a au moins 8 192 tokens.
 - Reviens à « Automatique » si Atlas devient lent.
 
 **Exemple** : 4 096 tokens font environ 2 900 mots. 16 384 conviennent à un gros fichier joint.
@@ -1891,16 +1891,19 @@ Voir aussi : [Réponse maximale](#reponse-maximale) · [Économiser la mémoire 
 <a name="reponse-maximale"></a>
 ### Réponse maximale
 
-C'est la longueur maximale d'une réponse avant qu'Atlas ne demande la suite au modèle.
+C'est la longueur d'un morceau de réponse. Atlas demande ensuite la suite au modèle, et recolle les morceaux jusqu'à la fin.
+
+**Pourquoi ?** Une réponse peut ainsi dépasser le contexte et faire des milliers de lignes. L'IA relit alors ta demande, le plan de ce qu'elle a écrit et la fin de son texte.
 
 **Comment faire**
 
 - Ouvre « Diagnostics & modèles », partie « Capacité de génération ».
-- Augmente la valeur si tes réponses longues sont coupées.
+- Augmente la valeur pour des morceaux plus longs.
+- Pour arrêter une réponse trop longue, appuie sur le bouton d'arrêt du chat : ce qui est écrit est gardé.
 
 **Exemple** : 4 096 tokens pour un long programme, « Automatique » pour le reste.
 
-**Conseil** : Pour des réponses plus courtes, change plutôt le « Style ». Ce réglage revient à « Automatique » au redémarrage.
+**Conseil** : Atlas s'arrête seul si l'IA se répète. Pour des réponses plus courtes, change plutôt le « Style ». Ce réglage revient à « Automatique » au redémarrage.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/reponse-maximale.webp" alt="Capture : Réponse maximale" width="620">
 
@@ -5785,7 +5788,7 @@ Voir aussi : [Voir et éteindre ce qu'Atlas a créé](#creations) · [Faire trav
 | [Connecteur (MCP)](#connecteurs-ajouter) | Petit programme qui donne un outil à l'IA, comme lire un fichier. |
 | [Console (fenêtre noire)](#fenetre-noire) | Fenêtre qui n'affiche que du texte. Celle d'Atlas montre son activité en direct. |
 | [Console série](#pcb-programme) | Ce que la carte écrit avec Serial.print. On la lit sur l'ordinateur pour savoir ce que fait le programme. |
-| [Contexte](#contexte) | Quantité de texte que le modèle garde sous les yeux pendant une réponse. |
+| [Contexte](#contexte) | Quantité de texte que le modèle garde sous les yeux pendant une réponse. Une réponse peut le dépasser : Atlas la fait écrire en plusieurs morceaux. |
 | [Contraste](#page-controle) | Écart de clarté entre un texte et son fond. Trop faible, le texte se lit mal. |
 | [Copie de travail](#programme-atlas) | Copie du programme d'Atlas dans tes Documents. Il s'y modifie sans toucher à l'Atlas que tu utilises. |
 | [Couche](#modele-reparti) | Étage d'un modèle. Un gros modèle en a plusieurs dizaines, que l'on peut répartir entre des PC. |

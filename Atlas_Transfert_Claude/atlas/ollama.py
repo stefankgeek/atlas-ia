@@ -11,6 +11,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+from . import suites
 from .installation import PENDING, Installer
 from .neural_live import paquets
 from .resources import CATALOG as MODELS, hardware, select_installed, model_profile, generation_metrics
@@ -369,10 +370,42 @@ class Engine(Installer):
         except (OllamaError,OSError,ValueError) as exc:
             return {**common,"connected":False,"models":[],"message":str(exc)}
 
-    CONTINUE = ("Ta réponse a été coupée par la limite de longueur. Continue EXACTEMENT là où tu t'es arrêté, "
-                "sans répéter ni résumer ce qui précède, sans phrase d'introduction. Si tu étais dans un bloc de code, "
-                "continue le code sans rouvrir le bloc.")
-    MAX_CONTINUATIONS = 4
+    MAX_CONTINUATIONS = 4        # demandes internes d'Atlas (examens, fiches…)
+    ENDLESS = 400                # v0.63.1 : réponses du chat ; on s'arrête quand l'IA a fini, ce plafond n'est qu'une sécurité
+    FULL = ("Le contexte de l'IA est plein : la discussion, les consignes et les fichiers dépassent {ctx} tokens. "
+            "Commence une nouvelle conversation, joins moins de texte, ou choisis un « Contexte maximal » plus grand dans "
+            "« Diagnostics & modèles » > « Réglages avancés » > « Capacité de génération ».")
+
+    @staticmethod
+    def _overflow(exc):
+        low = str(exc).lower()
+        return "context" in low and ("exceed" in low or "too long" in low)
+
+    def _continue(self, payload, messages, content, final, num_ctx, num_predict, rounds_max):
+        """Suites d'une réponse coupée : (texte, dernier état, nombre de suites, tokens écrits, raison d'un arrêt anormal)."""
+        prompt, whole, rounds, tokens = int(final.get("prompt_eval_count", 0) or 0), True, 0, int(final.get("eval_count", 0) or 0)
+        while final.get("done_reason") == "length" and rounds < rounds_max:
+            self.last_activity = time.monotonic()          # une longue réponse n'est pas un PC au repos
+            whole = whole and suites.fits(prompt, content, num_ctx, num_predict)
+            ask = {**payload, "messages": suites.follow(messages, content, num_ctx, num_predict, whole)}
+            if not whole:
+                ask.pop("tools", None)
+            try:
+                more, after = self._generate(ask, prefix=content)
+            except OllamaError as exc:
+                if whole and self._overflow(exc):
+                    whole = False                          # estimation trop optimiste : on relit moins
+                    continue
+                return content, final, rounds, tokens, self.FULL.format(ctx=num_ctx) if self._overflow(exc) else str(exc)
+            rounds, final = rounds + 1, after
+            tokens += int(after.get("eval_count", 0) or 0)
+            if not more.strip():
+                break
+            if after.get("done_reason") == "length" and suites.looping(content, more):
+                return content, final, rounds, tokens, "L'IA se répétait : Atlas l'a arrêtée."
+            content = suites.join(content, more)
+        return content, final, rounds, tokens, ""
+
     STOPPED = "[Réponse arrêtée par l'utilisateur.]"
 
     @contextlib.contextmanager
@@ -421,10 +454,10 @@ class Engine(Installer):
         self.gen_tool_calls = calls
         return "".join(parts), final
 
-    def chat(self, model, messages, *, json_mode=False, num_ctx=8192, num_predict=2048, think=False, tools=None):
+    def chat(self, model, messages, *, json_mode=False, num_ctx=8192, num_predict=2048, think=False, tools=None, endless=False):
         """think=True (v0.9.3, mode réflexion) : le modèle réfléchit avant de répondre ; la réflexion est
         rangée dans self.last_thinking. Si le modèle ne sait pas réfléchir, Atlas répond sans réflexion
-        et le signale dans self.think_note."""
+        et le signale dans self.think_note. endless=True (v0.63.1, réponses du chat) : la suite est demandée jusqu'à la fin."""
         think = bool(think) and not json_mode
         self.last_thinking, self.think_note, self.last_tool_calls, self.tools_note = "", "", [], ""
         if model not in self.tags():
@@ -470,6 +503,8 @@ class Engine(Installer):
                         self.think_note = "Ce modèle ne sait pas réfléchir avant de répondre : réponse directe."
                         payload = {k: v for k, v in payload.items() if k != "think"}
                         payload["options"] = {**payload["options"], "num_predict": num_predict}
+                    elif self._overflow(exc):
+                        raise OllamaError(self.FULL.format(ctx=num_ctx)) from exc
                     else:
                         raise
             if final is None:
@@ -482,17 +517,12 @@ class Engine(Installer):
                 payload = {k: v for k, v in payload.items() if k != "think"}   # les suites ne réfléchissent plus
                 if qwen3:
                     payload["think"] = False
-            rounds = 0
-            # Réponse coupée par num_predict : on demande la suite, jusqu'à MAX_CONTINUATIONS fois.
-            while not json_mode and final.get("done_reason") == "length" and rounds < self.MAX_CONTINUATIONS and content:
-                rounds += 1
-                follow = {**payload, "messages": list(messages) + [{"role": "assistant", "content": content[-6000:]},
-                                                                  {"role": "user", "content": self.CONTINUE}]}
-                more, final = self._generate(follow, prefix=content)
-                if not more.strip():
-                    break
-                content += more
-            self.last_metrics = {**generation_metrics(final, model), "continuations": rounds,
+            rounds, broken = 0, ""
+            tokens = int(final.get("eval_count", 0) or 0)
+            if not json_mode and content:
+                content, final, rounds, tokens, broken = self._continue(payload, messages, content, final, num_ctx, num_predict,
+                                                                        self.ENDLESS if endless else self.MAX_CONTINUATIONS)
+            self.last_metrics = {**generation_metrics(final, model), "continuations": rounds, "tokens": tokens,
                                  "truncated": final.get("done_reason") == "length",
                                  "cancelled": final.get("done_reason") == "cancel"}
         if self.last_metrics["cancelled"]:
@@ -501,7 +531,9 @@ class Engine(Installer):
             return (content.rstrip() + "\n\n" if content.strip() else "") + self.STOPPED
         if not content and not self.last_tool_calls:
             raise OllamaError(final.get("error", "Réponse vide du modèle."))
-        if self.last_metrics["truncated"] and not json_mode:
+        if broken:
+            content += "\n\n[Réponse incomplète. " + broken + "]"
+        elif self.last_metrics["truncated"] and not json_mode:
             content += "\n\n[Réponse encore incomplète après plusieurs suites : écris « continue » pour obtenir la fin.]"
         return content
 

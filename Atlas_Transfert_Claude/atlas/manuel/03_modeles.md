@@ -284,21 +284,22 @@ Conseil: Le « Catalogue IA » est plus simple : il dit aussi ce qui tient dans 
 ## contexte | Contexte maximal
 reglages: num-ctx
 valeur: contexte
-questions: à quoi sert le contexte ; atlas oublie le début de la conversation ; augmenter le contexte ; num_ctx
+questions: à quoi sert le contexte ; atlas oublie le début de la conversation ; augmenter le contexte ; num_ctx ; exceeds the available context size ; erreur 4096 tokens ; le contexte est plein
 mots: contexte tokens mémoire longueur oublie fenêtre
 voir: reponse-maximale economie-vram
 Le contexte est la quantité de texte que le modèle garde sous les yeux : la conversation, tes fichiers et sa réponse.
 Pourquoi: Trop petit, il oublie le début d'une longue discussion. Trop grand, il remplit la mémoire et ralentit.
-Comment: Ouvre « Diagnostics & modèles », partie « Capacité de génération ». | Garde « Automatique », ou choisis une valeur. | Reviens à « Automatique » si Atlas devient lent.
+Comment: Ouvre « Diagnostics & modèles », partie « Capacité de génération ». | Garde « Automatique », ou choisis une valeur. Une IA qui tient sur ta carte graphique a au moins 8 192 tokens. | Reviens à « Automatique » si Atlas devient lent.
 Exemple: 4 096 tokens font environ 2 900 mots. 16 384 conviennent à un gros fichier joint.
 Conseil: Ce réglage revient à « Automatique » quand tu redémarres Atlas.
 
 ## reponse-maximale | Réponse maximale
 reglages: num-predict
-questions: réponse coupée ; la réponse s'arrête au milieu ; réponse plus longue
+questions: réponse coupée ; la réponse s'arrête au milieu ; réponse plus longue ; écrire un programme de plusieurs milliers de lignes ; arrêter une réponse trop longue
 mots: longueur réponse limite coupée tokens
 voir: contexte style-reponse
-C'est la longueur maximale d'une réponse avant qu'Atlas ne demande la suite au modèle.
-Comment: Ouvre « Diagnostics & modèles », partie « Capacité de génération ». | Augmente la valeur si tes réponses longues sont coupées.
+C'est la longueur d'un morceau de réponse. Atlas demande ensuite la suite au modèle, et recolle les morceaux jusqu'à la fin.
+Pourquoi: Une réponse peut ainsi dépasser le contexte et faire des milliers de lignes. L'IA relit alors ta demande, le plan de ce qu'elle a écrit et la fin de son texte.
+Comment: Ouvre « Diagnostics & modèles », partie « Capacité de génération ». | Augmente la valeur pour des morceaux plus longs. | Pour arrêter une réponse trop longue, appuie sur le bouton d'arrêt du chat : ce qui est écrit est gardé.
 Exemple: 4 096 tokens pour un long programme, « Automatique » pour le reste.
-Conseil: Pour des réponses plus courtes, change plutôt le « Style ». Ce réglage revient à « Automatique » au redémarrage.
+Conseil: Atlas s'arrête seul si l'IA se répète. Pour des réponses plus courtes, change plutôt le « Style ». Ce réglage revient à « Automatique » au redémarrage.
