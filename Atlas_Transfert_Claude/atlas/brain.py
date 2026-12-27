@@ -236,7 +236,7 @@ class AtlasBrain(Engine):
         self.release_ollama()
         if self.llama:self.llama.stop()
         self.refresh_hardware(force=True)
-    def chat(self,model,messages,*,json_mode=False,num_ctx=8192,num_predict=2048,think=False,tools=None):
+    def chat(self,model,messages,*,json_mode=False,num_ctx=8192,num_predict=2048,think=False,tools=None,endless=False):
         self.last_activity=time.monotonic();self.last_thinking="";self.think_note="";self.last_tool_calls=[];self.tools_note=""
         try:
             if is_online(model):
@@ -274,7 +274,7 @@ class AtlasBrain(Engine):
             # Alias Atlas (Qwen3) : réflexion désactivée, génération en flux et suites automatiques dans Engine.chat.
             if model.startswith("atlas-") and model not in {x["name"] for x in self.installed_ollama()}:
                 raise OllamaError("Alias Atlas non installé.")
-            return super().chat(model,messages,json_mode=json_mode,num_ctx=num_ctx,num_predict=num_predict,think=think,tools=tools)
+            return super().chat(model,messages,json_mode=json_mode,num_ctx=num_ctx,num_predict=num_predict,think=think,tools=tools,endless=endless)
         finally:self.last_activity=time.monotonic()
     def status(self):
         s=super().status()

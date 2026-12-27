@@ -68,9 +68,12 @@ def context_for(vram, size_gb, kv8=False):
     """v0.63.0 : le plus long contexte qui tient sur une carte, à côté des poids. Une discussion mieux relue, c'est une IA qui dérive moins.
 
     La mémoire de conversation (cache KV) coûte environ 0,17 Go par millier de tokens jusqu'à 14 milliards de paramètres, davantage au-delà.
-    2,5 Go restent libres pour Windows et les calculs. ``kv8`` : « Économiser la mémoire du contexte » le garde en 8 bits au lieu de 16."""
+    2,5 Go restent libres pour Windows et les calculs. ``kv8`` : « Économiser la mémoire du contexte » le garde en 8 bits au lieu de 16.
+
+    v0.63.1 : une IA dont les poids tiennent sur la carte a au moins 8192 tokens. Avec 4096, les consignes et la discussion ne laissaient
+    presque rien à la réponse, et le choix changeait avec la mémoire vive libre du moment, ce qui rechargeait l'IA."""
     per=(0.17 if size_gb<12 else 0.30)*(0.55 if kv8 else 1)
-    return max((c for c in (16384,32768) if vram and size_gb+per*c/1000+2.5<=vram),default=0)
+    return max((c for c in (16384,32768) if vram and size_gb+per*c/1000+2.5<=vram),default=8192 if vram and size_gb+2.5<=vram else 0)
 
 
 def model_profile(hw, size_gb):

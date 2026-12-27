@@ -25,7 +25,7 @@ Condensateur | Composant qui stocke de l'électricité. Il peut rester chargé l
 Connecteur (MCP) | Petit programme qui donne un outil à l'IA, comme lire un fichier. | connecteurs-ajouter
 Console (fenêtre noire) | Fenêtre qui n'affiche que du texte. Celle d'Atlas montre son activité en direct. | fenetre-noire
 Console série | Ce que la carte écrit avec Serial.print. On la lit sur l'ordinateur pour savoir ce que fait le programme. | pcb-programme
-Contexte | Quantité de texte que le modèle garde sous les yeux pendant une réponse. | contexte
+Contexte | Quantité de texte que le modèle garde sous les yeux pendant une réponse. Une réponse peut le dépasser : Atlas la fait écrire en plusieurs morceaux. | contexte
 Contraste | Écart de clarté entre un texte et son fond. Trop faible, le texte se lit mal. | page-controle
 Copie de travail | Copie du programme d'Atlas dans tes Documents. Il s'y modifie sans toucher à l'Atlas que tu utilises. | programme-atlas
 Couche | Étage d'un modèle. Un gros modèle en a plusieurs dizaines, que l'on peut répartir entre des PC. | modele-reparti
