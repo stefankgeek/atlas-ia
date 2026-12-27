@@ -805,3 +805,8 @@ v0.60.0-exp (six thèmes de couleur), 27/12/2026 :
 - Chromium, données fictives : les six thèmes choisis un par un, accueil, discussion, code, tableau, noyau et jauges regardés sur captures. Six fenêtres et un graphique regardés en Lavande et en Braise. Neural Live ouvert depuis un thème clair.
 - Contraste calculé pour les textes principaux de chaque thème : 4,5 au moins.
 - NON vérifié : l'affichage dans la vraie fenêtre Windows, et toutes les autres fenêtres dans chaque thème.
+
+v0.60.1-exp (« Arrêter la lecture »), 27/12/2026 :
+- La panne est reproduite par des essais automatiques avant la correction : visite mise de côté par « Apprendre un site », arrêt au moment où elle laisse la place, arrêt pendant la recherche des pages.
+- Chromium, vrai serveur d'Atlas, visite fictive restée « en cours » : un clic la met en pause et le bouton disparaît. « Arrêt en cours… » regardé avec un état imité.
+- NON vérifié : le vrai PC, avec la vraie IA et de vrais sites.

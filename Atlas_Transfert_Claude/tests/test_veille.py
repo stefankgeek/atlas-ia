@@ -108,6 +108,46 @@ class VisitTests(Base):
         self.assertTrue(self.si.tick())
         self.assertEqual(self.wait()["state"], "terminee")
 
+    def test_arret_d_une_visite_mise_de_cote(self):
+        """« Apprendre un site » passe devant : la visite attend son tour, et « Arrêter la lecture » doit quand même la couper."""
+        self.serve(forum())
+        self.engine.gate.clear()
+        self.visit()
+        self.si.after = lambda: True
+        self.engine.gate.set()
+        end = time.time() + 20
+        while self.si.running and time.time() < end:
+            time.sleep(0.01)
+        self.assertEqual((self.si.running, self.si.sites()[0]["state"]), (False, "en_cours"))
+        self.si.halt()
+        self.assertEqual((self.si.sites()[0]["state"], self.si.status()["totals"]["waiting"]), ("pause", 0))
+        self.si.after = lambda: False
+        self.assertFalse(self.si.tick())                                                      # elle ne repart pas toute seule
+
+    def test_arret_pendant_le_passage_de_main(self):
+        """L'arrêt arrive juste quand la visite laisse la place : il gagne."""
+        self.serve(forum())
+
+        def after():
+            if self.si.running:
+                self.si.cancel.set()
+                return True
+            return False
+        self.si.after = after
+        self.visit()
+        self.assertEqual(self.wait()["state"], "pause")
+
+    def test_arret_en_cours_est_annonce(self):
+        self.serve(forum())
+        self.engine.gate.clear()
+        self.visit()
+        self.assertFalse(self.si.status()["stopping"])
+        self.si.cancel.set()                                                                  # la réponse de l'IA n'est pas encore rendue
+        self.assertTrue(self.si.status()["stopping"])
+        self.engine.gate.set()
+        self.wait()
+        self.assertFalse(self.si.status()["stopping"])
+
     def test_les_deux_listes_restent_separees(self):
         self.serve(forum())
         self.visit(1)
@@ -171,6 +211,20 @@ class LearnerTests(Base):
         self.si.tick()
         s = self.wait()
         self.assertEqual((s["topic"], s["max"]), (TOPIC, 4))
+
+    def test_arret_pendant_la_recherche(self):
+        """Arrêt demandé pendant la recherche des pages : ce qu'elle trouve n'est pas mis en lecture."""
+        self.serve(forum())
+        lr = self.learner()
+        lr.configure({"topics": [TOPIC], "domains": ["elec.fr"], "enabled": True})
+
+        def search(*a, **kw):
+            lr.cancel_cycle.set()
+            self.si.halt()
+            return [{"url": SEED, "title": "Sujet"}]
+        with patch("atlas.learner.search", side_effect=search):
+            r = self.cycle(lr)
+        self.assertEqual((r["planned"], r["cancelled"], self.si.busy()), (0, True, False))
 
     @patch("atlas.learner.read_page", side_effect=lambda url, allowed_hosts: {"url": url, "title": "t", "text": TEXT})
     @patch("atlas.learner.search", return_value=[{"url": SEED, "title": "Sujet"}])

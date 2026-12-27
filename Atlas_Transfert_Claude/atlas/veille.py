@@ -107,11 +107,11 @@ class TopicLearner(SiteLearner):
                         self._save_site(s)
 
     def halt(self):
-        """« Arrêter » vaut pour toutes les visites prévues ; le prochain cycle les reprendra."""
+        """« Arrêter » vaut pour toutes les visites, même celle qui a laissé la place à « Apprendre un site » ; un prochain cycle les reprendra."""
         with self.lock:
             if not self.closing.is_set():
                 with self.memory.connect() as c:
-                    c.execute(f"UPDATE sites SET state='pause' WHERE {self.ROWS} AND state='en_attente'")
+                    c.execute(f"UPDATE sites SET state='pause' WHERE {self.ROWS} AND state IN ('en_cours','en_attente')")
             super().halt()
 
     # ------------------------------------------------------------------ état
@@ -130,7 +130,7 @@ class TopicLearner(SiteLearner):
             totals = {"visits": count(f"SELECT COUNT(*) FROM sites WHERE {self.ROWS}"), "pages": count(f"SELECT COUNT(*) FROM site_pages WHERE {mine} AND state='lue'"),
                       "pictures": count(f"SELECT COUNT(*) FROM site_images WHERE {mine} AND state='vue'"), "sheets": count(f"SELECT COUNT(*) FROM site_sheets WHERE {mine} AND last=0"),
                       "waiting": count(f"SELECT COUNT(*) FROM sites WHERE {self.ROWS} AND state IN ('en_cours','en_attente')")}
-        return {**super().status(), "totals": totals, "behind": bool(self.after())}
+        return {**super().status(), "totals": totals, "behind": bool(self.after()), "stopping": self.running and self.cancel.is_set()}
 
     # ------------------------------------------------------------------ lecture
     def tick(self, now=None):

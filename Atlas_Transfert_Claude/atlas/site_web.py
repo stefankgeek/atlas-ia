@@ -504,7 +504,10 @@ class SiteLearner(Polite, Job):
         except Exception as exc:
             site["state"], site["error"] = "echec", str(exc)[:300]
         finally:
-            self._save_site(site)
+            with self.lock:                    # un arrêt demandé pendant que la lecture laisse la place n'est pas perdu
+                if site["state"] == "en_cours" and self.cancel.is_set() and not self.closing.is_set():
+                    site["state"] = "pause"
+                self._save_site(site)
 
     def _step(self):
         self.check()

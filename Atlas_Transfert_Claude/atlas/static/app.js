@@ -1031,7 +1031,7 @@ const INFOS={
   site:"Atlas part de ton lien et suit les rubriques, les discussions page après page, les tutoriels, les cours et les PDF. Il n'utilise aucun moteur de recherche et n'ouvre jamais un autre site, même si une page y renvoie. À la fin, il écrit des fiches par thème et une conclusion : le chat s'en sert pour te répondre. Le tout va dans sa mémoire, sans modifier l'IA elle-même.",
   veille:"À chaque cycle, Atlas prend un thème et un site de ta liste, trouve les pages qui en parlent et les étudie. Tous tes thèmes et tous tes sites passent à tour de rôle. Pour lire un site entier d'un coup, utilise plutôt « Apprendre un site ».",
   veilleprofonde:"Cochée, l'IA locale lit la page entière, suit les liens qui parlent de ton thème sans quitter le site, regarde les schémas et écrit des fiches de savoir-faire. Compte 30 à 60 secondes par page, plus les images. Décochée, Atlas garde seulement le début du texte de chaque page : c'est rapide, mais sans fiche ni image.",
-  veillevisites:"Une visite, c'est un thème sur un site. À la visite suivante, Atlas continue avec des pages qu'il n'a pas encore lues et ajoute des fiches. « hors de ton thème » veut dire que la page parlait d'autre chose. Tu peux discuter pendant ce temps, le chat passe avant. Une fiche peut contenir une erreur : les sources sont en bas.",
+  veillevisites:"Une visite, c'est un thème sur un site. À la visite suivante, Atlas continue avec des pages qu'il n'a pas encore lues et ajoute des fiches. « hors de ton thème » veut dire que la page parlait d'autre chose. Tu peux discuter pendant ce temps, le chat passe avant. « Arrêter la lecture » coupe tout, même une visite qui attend son tour ; un prochain cycle continuera. Une fiche peut contenir une erreur : les sources sont en bas.",
   sitesuivi:"Compte 30 à 60 secondes par page sur une bonne carte graphique : un gros forum prend des heures. Tu peux discuter pendant ce temps, le chat passe avant. Après une fermeture d'Atlas, la lecture reprend toute seule à la page suivante ; après une pause, elle t'attend. « Faire les fiches maintenant » conclut avec ce qui est déjà lu. Les pages réservées aux membres et les sites qui refusent les robots ne sont pas lus.",
   sitereglages:"Les schémas et les photos sont regardés par une IA locale qui voit, et rien n'est envoyé. C'est plus long, et elle peut se tromper sur une valeur : vérifie sur l'image d'origine. Les images hébergées sur un autre site ne sont pas ouvertes. Pour travailler seulement la nuit, choisis par exemple de 23 h à 7 h : Atlas et le PC doivent rester allumés.",
   explorermaintenant:"« Partir » lance une exploration tout de suite. Sans sujet, Atlas prend le prochain objectif de ta page « Direction d'Atlas ». Si tu colles un lien, Atlas te propose plutôt « Apprendre un site ». Tes mots-clés partent vers un moteur de recherche, comme quand tu cherches toi-même. Si tu écris dans le chat, l'explorateur s'interrompt pour te laisser la place, puis reprend.",
@@ -1486,9 +1486,11 @@ async function loadLearning(fill=false){
     if(fill){
       $("learning-topics").value=r.topics.join("\n");$("learning-domains").value=r.domains.join("\n");$("learning-interval").value=r.interval_minutes;$("learning-pages").value=r.pages_per_cycle;$("learning-enabled").checked=r.enabled;$("learning-deep").checked=r.deep;$("learning-images").checked=r.images;$("learning-site-pages").value=r.pages_per_site;learningDeep();learningCounts();
     }
-    $("learning-state").textContent=r.running?"Recherche des pages":r.study.totals.waiting?"Lecture en cours":r.enabled?"Activée":"Arrêtée";
-    $("learning-state").classList.toggle("off",!r.enabled&&!r.running&&!r.study.totals.waiting);
-    $("learning-run").disabled=r.running||r.deep&&r.study.totals.waiting>0;learningStudy(r);
+    const stopping=r.stopping||r.study.stopping,busy=r.running||r.study.running||r.study.totals.waiting>0,stop=$("learning-stop");
+    stop.classList.toggle("hidden",!busy);stop.disabled=stopping;stop.textContent=stopping?"Arrêt en cours…":"Arrêter la lecture";
+    $("learning-state").textContent=stopping?"Arrêt en cours":r.running?"Recherche des pages":r.study.totals.waiting?"Lecture en cours":r.enabled?"Activée":"Arrêtée";
+    $("learning-state").classList.toggle("off",!r.enabled&&!busy);
+    $("learning-run").disabled=r.running||r.deep&&busy;learningStudy(r);
     const a=r.last_result||{};if(a.time&&ops.lastLearningTime!==a.time){ops.lastLearningTime=a.time;loadNotes().catch(()=>{})}$("learning-result").textContent=a.deep?"Dernier cycle : "+siteCount(a.planned,"page à étudier","pages à étudier")+".":r.stored_sources+" sources automatiques enregistrées."+(a.time?" Dernier cycle : "+a.added+" nouvelles, "+a.updated+" actualisées, "+a.duplicate+" identiques.":"");
     $("learning-next").textContent=r.enabled?"Prochain cycle prévu : "+new Date((r.last_run+r.interval_minutes*60)*1000).toLocaleString("fr-FR"):"Veille périodique inactive.";
     const errors=$("learning-errors");errors.replaceChildren();for(const e of a.errors||[])errors.append(el("p","",e));
@@ -1505,12 +1507,11 @@ function learningStudy(r){
   $("learning-totals").textContent=t.pages?[siteCount(t.pages,"page apprise","pages apprises"),siteCount(t.pictures,"image comprise","images comprises"),siteCount(t.sheets,"fiche de savoir-faire","fiches de savoir-faire")].join(" · ")
     :r.deep?"Rien pour l'instant. Appuie sur « Apprendre maintenant ».":"La lecture approfondie est décochée : Atlas garde seulement le début des pages.";
   if(t.waiting&&s.behind)$("learning-totals").textContent+=" « Apprendre un site » passe avant : la suite viendra après.";
-  $("learning-stop").classList.toggle("hidden",!t.waiting);
   eyes.classList.toggle("hidden",!blind);
   if(blind)eyes.replaceChildren("Aucune IA installée ne sait regarder une image : les schémas attendront. ",button("Installer une IA qui voit",()=>{$("learning-dialog").close();$("diag-open").click()},"link-inline"));
   siteCards($("learning-visits"),s);
 }
-$("learning-stop").addEventListener("click",async()=>{try{await api("/api/learning/stop",{});await loadLearning()}catch(e){dialogError(e)}});
+$("learning-stop").addEventListener("click",async()=>{const b=$("learning-stop");b.disabled=true;b.textContent="Arrêt en cours…";try{await api("/api/learning/stop",{})}catch(e){dialogError(e)}await loadLearning()});
 function learningWhole(){
   const seen=new Set();
   for(const x of $("learning-domains").value.split("\n")){try{const v=x.trim();if(v)seen.add(new URL(/^https?:/i.test(v)?v:"https://"+v).hostname)}catch{}}

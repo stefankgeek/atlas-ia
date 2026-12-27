@@ -177,7 +177,7 @@ class Learner:
         return self.status()
     def status(self):
         with self.lock:
-            return {**self.config,"running":self.running,"last_result":dict(self.last_result),
+            return {**self.config,"running":self.running,"stopping":self.running and self.cancel_cycle.is_set(),"last_result":dict(self.last_result),
                     "history":list(self.history[-20:]),"stored_sources":self.memory.learned_stats(),
                     "limits":{"topics":MAX_TOPICS,"domains":MAX_DOMAINS,"pages":MAX_PAGES}}
     def test(self,data=None):
@@ -232,7 +232,10 @@ class Learner:
                 except Exception as exc:counts["errors"].append(f"{domain} · {topic} : {str(exc)[:220]}");continue
                 if not rows:counts["empty"]=counts.get("empty",0)+1;continue
                 if deep:
-                    try:counts["planned"]+=self.study.add_visit(topic,domain,[r["url"] for r in rows],min(cfg["pages_per_site"],cfg["pages_per_cycle"]-counts["planned"]),cfg["images"])
+                    try:
+                        with self.study.lock:   # un arrêt demandé pendant la recherche : rien n'est mis en lecture après lui
+                            if self.cancel_cycle.is_set() or self.stop.is_set():break
+                            counts["planned"]+=self.study.add_visit(topic,domain,[r["url"] for r in rows],min(cfg["pages_per_site"],cfg["pages_per_cycle"]-counts["planned"]),cfg["images"])
                     except Exception as exc:counts["errors"].append(f"{domain} · {topic} : {str(exc)[:220]}")
                     continue
                 for row in rows:

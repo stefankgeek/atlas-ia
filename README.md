@@ -305,7 +305,7 @@ Ils ne font que lire, et seulement quand Atlas est ouvert.
 | [Nombre de pages](docs/MANUEL.md#explorateur-pages) | Une limite par exploration et une par jour. |
 | [Veille](docs/MANUEL.md#veille) | Tes thèmes et tes sites de confiance, avec des packs de documentation par langage. |
 | [Lecture approfondie](docs/MANUEL.md#veille-profonde) | L'IA locale suit les liens qui parlent de ton thème, sans quitter le site, regarde les images et écrit des fiches. |
-| [Suivre la veille](docs/MANUEL.md#veille-suivi) | Ce qu'Atlas étudie, ses fiches, et un bouton pour lire un site de ta liste en entier. |
+| [Suivre la veille](docs/MANUEL.md#veille-suivi) | Ce qu'Atlas étudie, ses fiches, un bouton pour tout arrêter et un autre pour lire un site de ta liste en entier. |
 | [Rythme de la veille](docs/MANUEL.md#veille-rythme) | Intervalle et nombre de pages, ou un cycle immédiat. |
 
 ![Apprendre un site entier](docs/captures/apprendre-un-site.webp)
