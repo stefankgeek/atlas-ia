@@ -753,7 +753,7 @@ Le [fichier `.env`](docs/MANUEL.md#jeton-github) garde tes clés et quelques ré
 | Apprendre un site | Mini-forum d'électronique fabriqué, lu par de vraies petites IA sous Linux, schéma compris ; pas de grand forum lu en entier. Une petite IA fait des erreurs dans ses fiches |
 | Apprentissage web approfondi | Même mini-forum, puis un cycle de deux pages sur un vrai site : liens du thème suivis, page hors sujet écartée, fiches écrites ; pas encore de longue veille |
 | Direction, Explorateur, Professeur, Examen | Testés avec des modèles simulés ; qualité réelle inconnue |
-| Entraînement LoRA | Testé avec un entraînement simulé ; aucun cycle réel sur carte graphique |
+| Entraînement LoRA | Morceau par morceau : une vraie IA de 14 milliards de paramètres entraînée puis remise dans Ollama sous Linux, sur processeur, avec 12 informations inventées. Pas encore sur une carte graphique, ni sur un PC Windows, ni avec une vraie machine NVIDIA reliée |
 | Petite IA dans la page d'un téléphone | Vraie IA de 1,3 Go reçue, chargée et utilisée dans Chromium, sur un ordinateur. Pas encore mesurée sur un vrai téléphone |
 | Mini-datacenter | IA réellement répartie, appareil coupé en pleine réponse et petits réseaux entraînés à deux sous Windows, macOS, Linux et Linux ARM, sur des machines de GitHub où le PC et l'appareil étaient le même ordinateur. Invitation d'un clic et entraînement partagé essayés entre deux machines virtuelles séparées, sans Tailscale ; le passage par Tailscale est essayé avec un faux Tailscale. Pas encore entre deux vrais PC, ni sur un vrai téléphone, un Raspberry Pi, un NAS ou une carte AMD |
 | Modèle réparti, rig, NAS, Android | Prototypes, non validés sur de vraies machines |
