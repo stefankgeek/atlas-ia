@@ -395,6 +395,7 @@ class Handler(BaseHTTPRequestHandler):
             data = (STATIC/name).read_bytes()
             if path in ("/","/neural"):
                 from . import interface
+                if os.getenv("ATLAS_ESSAI")=="1":data = data.replace(b"<title>",b"<title>[Essai] ",1)
                 data = interface.paint(data.replace(b"__ATLAS_TOKEN__",self.state.token.encode("ascii")),interface.load(self.state.path))
                 if os.getenv("ATLAS_MOBILE")=="1":
                     data=data.replace(b'value="auto" selected>Automatique</option><option value="on">Forc',b'value="auto">Automatique</option><option value="on">Forc').replace(b'value="off">D',b'value="off" selected>D')
@@ -1449,7 +1450,8 @@ def main():
         return
     from . import mesdonnees
     mesdonnees.resume(mesdonnees.Places(data=args.data_dir))   # « Reprendre mes données » : avant d'ouvrir la base
-    state = State(args.data_dir, autostart_setup=True)
+    essai = os.getenv("ATLAS_ESSAI")=="1"   # v0.63.0 : copie de travail ouverte à côté (programme.py) : elle n'installe rien et ne touche pas aux raccourcis
+    state = State(args.data_dir, autostart_setup=not essai)
     server = AppServer(("127.0.0.1",args.port),Handler)
     server.state = state
     url = f"http://127.0.0.1:{server.server_port}/"
@@ -1457,7 +1459,7 @@ def main():
     print(f"\nAtlas IA Local — interface : {url}\nDonnées : {state.path}\n"
           "Ne ferme pas cette fenêtre pendant l'utilisation. Ctrl+C pour arrêter.\n",flush=True)
     state.plus.start(("127.0.0.1",server.server_port))
-    state.parc.start()
+    if not essai:state.parc.start()
     # Sans console (Atlas-IA.exe), l'activité défile dans une fenêtre noire à part ; avec DEMARRER.bat /console, ici même.
     from . import __version__
     from .activity import Watcher
@@ -1466,15 +1468,15 @@ def main():
     state.activity.say("atlas",f"Atlas {__version__} démarre ({time.strftime('%d/%m/%Y')}).")
     state.watcher = Watcher(state,state.activity)
     state.watcher.start()
-    if os.name=="nt" and not console and args.no_browser and state.activity.at_start:
+    if os.name=="nt" and not console and args.no_browser and state.activity.at_start and not essai:
         try:state.activity.open_window(focus=False)
         except OSError as exc:print("Fenêtre d'activité :",exc,file=sys.stderr)
-    if not args.no_ollama:
+    if not args.no_ollama and not essai:
         threading.Thread(target=state.engine.start_and_resume,daemon=True).start()
         threading.Thread(target=state.hub.daily,args=(threading.Event(),),daemon=True).start()   # v0.28.0 : nouveautés des IA installées
     # v0.9.8 : les anciens raccourcis (DEMARRER.bat, icône Windows) pointent vers Atlas-IA.exe et son icône.
     from .raccourcis import reparer as reparer_raccourcis
-    threading.Thread(target=reparer_raccourcis,kwargs={"log":print},daemon=True).start()
+    if not essai:threading.Thread(target=reparer_raccourcis,kwargs={"log":print},daemon=True).start()
     if not args.no_browser:
         webbrowser.open(url)
     try:

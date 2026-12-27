@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 261 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 109 mots.
+Les 266 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 112 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -32,7 +32,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 - **[Connecteurs, disques et NAS](#theme-15_outils)** : [Ajouter un connecteur](#connecteurs-ajouter), [Autoriser ou bloquer un outil](#connecteurs-regles), [Ajouter un connecteur en ligne](#connecteur-en-ligne), [Installer ou créer un pack](#packs), [Où Atlas range ses fichiers](#ou-sont-mes-fichiers), [Déplacer les IA sur un autre disque](#deplacer-ia), [Garder une copie rapide d'une IA du NAS](#copie-rapide), [Utiliser un disque externe ou un NAS](#bibliotheque-externe), [Taille et rythme de l'archive](#bibliotheque-limites)
 - **[Dépannage](#theme-16_depannage)** : [« Aucun modèle » ou Atlas ne répond pas](#aucun-modele), [Contrôler et réparer le moteur des IA](#diagnostic-moteur), [Atlas est lent](#atlas-lent), [Mémoire insuffisante](#memoire-insuffisante), [« Port 11435 occupé »](#port-occupe), [Un téléchargement échoue](#telechargement-bloque), [Une mise à jour a été annulée](#maj-annulee), [Le micro ne marche pas](#micro-refuse), [Un autre PC refuse la connexion](#noeud-refuse), [Lire le journal de réparation](#journal)
 - **[Logiciels installés avec Atlas](#theme-17_logiciels)** : [La liste des logiciels installés avec Atlas](#logiciels-atlas), [Python et ses modules](#logiciel-python), [Ollama, le moteur des IA locales](#logiciel-ollama), [Ton IA locale (le modèle)](#logiciel-modele), [L'IA de vision, pour regarder les images](#logiciel-vision), [PyTorch, le moteur d'entraînement](#logiciel-pytorch), [WSL 2, le Linux intégré à Windows](#wsl), [Docker Desktop : l'installation pas à pas](#docker-desktop), [Le contrat et la licence de Docker](#docker-contrat), [Les images Docker d'Atlas](#docker-images), [Docker ne démarre pas : les pannes courantes](#docker-pannes), [Activer la virtualisation dans le BIOS](#virtualisation), [Redémarrer pendant l'installation](#redemarrage-installation), [Whisper, la dictée vocale](#logiciel-whisper), [Le navigateur d'Atlas et le contrôle du PC](#logiciel-acces), [7-Zip, pour les archives RAR et 7z](#logiciel-7zip), [Tailscale, pour ton téléphone](#logiciel-tailscale), [La lecture du texte des images et des scans](#logiciel-ocr), [Retirer un logiciel installé par Atlas](#desinstaller-logiciels)
-- **[Confier un travail à Atlas](#theme-18_agent)** : [Confier un travail à Atlas](#confier-travail), [Ce qu'Atlas a le droit de faire](#droits-travail), [Voir le plan avant de commencer](#plan-travail), [Suivre un travail, l'arrêter ou l'annuler](#suivre-travail), [Ton avis lui apprend à mieux travailler](#avis-travail), [Régler l'agent](#reglages-agent), [Programmer une tâche](#taches-programmees), [Choisir quand la tâche part](#tache-quand), [Un simple rappel](#tache-rappel), [Ses résultats et tes remarques](#suivre-tache), [Les notifications d'Atlas](#notifications)
+- **[Confier un travail à Atlas](#theme-18_agent)** : [Confier un travail à Atlas](#confier-travail), [Ce qu'Atlas a le droit de faire](#droits-travail), [Coder avec Atlas dans un dossier](#coder-dossier), [Continuer la conversation sur un travail](#continuer-travail), [Voir l'avant et l'après d'un fichier](#avant-apres), [Faire travailler Atlas sur son propre programme](#programme-atlas), [Installer ta version d'Atlas, ou revenir en arrière](#programme-installer), [Voir le plan avant de commencer](#plan-travail), [Suivre un travail, l'arrêter ou l'annuler](#suivre-travail), [Ton avis lui apprend à mieux travailler](#avis-travail), [Régler l'agent](#reglages-agent), [Programmer une tâche](#taches-programmees), [Choisir quand la tâche part](#tache-quand), [Un simple rappel](#tache-rappel), [Ses résultats et tes remarques](#suivre-tache), [Les notifications d'Atlas](#notifications)
 - **[Accès d'Atlas : Google, navigateur, logiciels](#theme-19_acces)** : [Ce qu'Atlas peut utiliser en dehors de lui](#acces-atlas), [Relier Gmail, Agenda et Drive](#relier-google), [Laisser Atlas écrire un mail ou un rendez-vous](#ecrire-google), [Le navigateur d'Atlas](#navigateur-atlas), [Laisser Atlas utiliser un logiciel](#logiciels-pc)
 - **[Les réflexes : des réseaux créés par Atlas](#theme-20_reflexes)** : [Les réflexes d'Atlas](#reflexes), [Mettre un réflexe en service](#reflexe-service), [Corriger le sujet d'une réponse](#corriger-sujet)
 - **[Lexique](#lexique)**
@@ -5029,7 +5029,7 @@ Tu donnes un but et, si besoin, un dossier. Atlas prépare un plan, agit étape 
 
 - Ouvre « Assistant », puis « Confier un travail ».
 - Décris le résultat que tu veux, pas la méthode.
-- Avec « Choisir… », donne un dossier si le travail porte sur des fichiers. Atlas ne sort jamais de ce dossier.
+- Avec « Choisir… », donne un dossier si le travail porte sur des fichiers. Atlas ne sort jamais de ce dossier, sauf par une commande que tu autorises.
 - Coche ce qu'il a le droit de faire, puis « Confier ce travail ».
 
 **Exemple** : « Range les factures de ce dossier par année, puis fais un tableau avec la date, le fournisseur et le montant ». Il peut aussi rendre un PDF, un Word ou une archive ZIP.
@@ -5038,7 +5038,7 @@ Tu donnes un but et, si besoin, un dossier. Atlas prépare un plan, agit étape 
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/confier-travail.webp" alt="Capture : Confier un travail à Atlas" width="620">
 
-Voir aussi : [Ce qu'Atlas a le droit de faire](#droits-travail) · [Choisir l'agent qui fait un travail](#agent-travail) · [Suivre un travail, l'arrêter ou l'annuler](#suivre-travail) · [Ton avis lui apprend à mieux travailler](#avis-travail) · [Programmer une tâche](#taches-programmees)
+Voir aussi : [Ce qu'Atlas a le droit de faire](#droits-travail) · [Coder avec Atlas dans un dossier](#coder-dossier) · [Continuer la conversation sur un travail](#continuer-travail) · [Suivre un travail, l'arrêter ou l'annuler](#suivre-travail) · [Choisir l'agent qui fait un travail](#agent-travail) · [Ton avis lui apprend à mieux travailler](#avis-travail)
 
 <a name="droits-travail"></a>
 ### Ce qu'Atlas a le droit de faire
@@ -5060,6 +5060,108 @@ Chaque case ouvre une possibilité pour ce travail seulement. Ce qui n'est pas c
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/droits-travail.webp" alt="Capture : Ce qu'Atlas a le droit de faire" width="620">
 
 Voir aussi : [Confier un travail à Atlas](#confier-travail) · [Ce qu'Atlas peut utiliser en dehors de lui](#acces-atlas) · [Ton avis lui apprend à mieux travailler](#avis-travail)
+
+<a name="coder-dossier"></a>
+### Coder avec Atlas dans un dossier
+
+Atlas lit ton projet, trouve les bonnes lignes, les modifie, lance les tests et corrige d'après leur résultat.
+
+**Pourquoi ?** Un programme se vérifie en le lançant. Sans les tests, une IA croit souvent avoir réussi alors que non.
+
+**Comment faire**
+
+- Dans « Confier un travail », donne le dossier de ton projet.
+- Coche « Lire le dossier », « Modifier le dossier » et « Lancer des commandes et des tests dans le dossier ».
+- Quand Atlas veut lancer une commande, lis-la, puis choisis « Autoriser cette fois », « Autoriser pour tout ce travail » ou « Refuser ».
+
+**Exemple** : « Corrige l'erreur quand le panier est vide, ajoute un test et lance tous les tests ».
+
+**Conseil** : Une commande a les mêmes droits que toi sur ce PC, et Atlas ne peut pas la limiter au dossier : refuse celle que tu ne comprends pas. Écris les habitudes de ton projet dans un fichier ATLAS.md, AGENTS.md ou CLAUDE.md : il le lit à chaque fois.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/coder-dossier.webp" alt="Capture : Coder avec Atlas dans un dossier" width="620">
+
+Voir aussi : [Continuer la conversation sur un travail](#continuer-travail) · [Voir l'avant et l'après d'un fichier](#avant-apres) · [Faire travailler Atlas sur son propre programme](#programme-atlas) · [Ce qu'Atlas a le droit de faire](#droits-travail)
+
+<a name="continuer-travail"></a>
+### Continuer la conversation sur un travail
+
+Un travail est une conversation : Atlas garde le dossier, ses notes et ce qu'il a déjà fait.
+
+**Comment faire**
+
+- Ouvre le travail dans la liste.
+- Pendant qu'il travaille, écris une précision puis « Ajouter » : il la lit avant sa prochaine action.
+- Quand il a fini, écris la suite puis « Envoyer ».
+
+**Exemple** : « Maintenant, fais la même chose pour la page des clients ».
+
+**Conseil** : « Annuler les changements » défait tout le travail, suites comprises. Pour un but sans rapport, confie plutôt un nouveau travail.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/continuer-travail.webp" alt="Capture : Continuer la conversation sur un travail" width="620">
+
+Voir aussi : [Suivre un travail, l'arrêter ou l'annuler](#suivre-travail) · [Voir l'avant et l'après d'un fichier](#avant-apres) · [Coder avec Atlas dans un dossier](#coder-dossier)
+
+<a name="avant-apres"></a>
+### Voir l'avant et l'après d'un fichier
+
+Chaque fichier changé s'ouvre avec les lignes retirées en rouge et les lignes ajoutées en vert.
+
+**Pourquoi ?** C'est la façon la plus sûre de vérifier : tu vois ce qui a changé, pas ce que l'IA raconte.
+
+**Comment faire**
+
+- Ouvre un travail, puis « Avant et après ».
+- Clique sur un fichier pour montrer ou cacher ses lignes.
+
+**Exemple** : « modifié · calcul.py +1 −1 » : une ligne remplacée par une autre.
+
+**Conseil** : Les fichiers changés par une commande y sont aussi, et s'annulent comme les autres. Seuls les très gros dossiers, au-delà de 500 Mo, ne sont pas copiés en entier : Atlas le dit.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/avant-apres.webp" alt="Capture : Voir l'avant et l'après d'un fichier" width="620">
+
+Voir aussi : [Suivre un travail, l'arrêter ou l'annuler](#suivre-travail) · [Coder avec Atlas dans un dossier](#coder-dossier) · [Continuer la conversation sur un travail](#continuer-travail)
+
+<a name="programme-atlas"></a>
+### Faire travailler Atlas sur son propre programme
+
+Atlas copie son programme dans tes Documents et travaille dans cette copie. L'Atlas que tu utilises ne bouge pas.
+
+**Pourquoi ?** Un programme qui se modifie en marche peut se casser. La copie permet d'essayer sans risque pour ton Atlas.
+
+**Comment faire**
+
+- Dans « Confier un travail », ouvre « Le programme d'Atlas », puis « Créer la copie de travail ».
+- « Donner du travail à Atlas » prépare le formulaire : écris ce que tu veux changer.
+- « Tester » démarre la copie et lance tous ses tests, plusieurs minutes.
+- « Essayer » l'ouvre dans ton navigateur, avec des données vides.
+
+**Exemple** : « Ajoute un bouton pour effacer le texte de ma question ».
+
+**Conseil** : Demande une petite chose à la fois. Le programme d'Atlas est grand : une IA de moins de 14 milliards de paramètres s'y perd vite.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/programme-atlas.webp" alt="Capture : Faire travailler Atlas sur son propre programme" width="620">
+
+Voir aussi : [Installer ta version d'Atlas, ou revenir en arrière](#programme-installer) · [Coder avec Atlas dans un dossier](#coder-dossier) · [Voir l'avant et l'après d'un fichier](#avant-apres) · [Mettre Atlas à jour](#mises-a-jour)
+
+<a name="programme-installer"></a>
+### Installer ta version d'Atlas, ou revenir en arrière
+
+Toi seul peux installer une copie : Atlas n'a aucun outil pour le faire.
+
+**Comment faire**
+
+- « Installer… » s'active quand la copie est testée, et essayée si l'écran change. Relis les lignes, puis confirme.
+- Ferme Atlas et rouvre-le : il sauvegarde l'ancienne version, pose la nouvelle et la contrôle. Si elle ne démarre pas, il remet l'ancienne.
+- « Changements installés » permet de retirer ou de remettre un changement.
+- « Revenir à la version officielle » défait tout, au prochain démarrage.
+
+**Exemple** : Après une mise à jour officielle, « Reporter dans une copie neuve » remet tes changements dans la nouvelle version.
+
+**Conseil** : Si l'écran ne marche plus, ferme Atlas et lance REVENIR\_VERSION\_OFFICIELLE.bat dans son dossier. Tes discussions et tes données ne changent jamais.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/programme-installer.webp" alt="Capture : Installer ta version d'Atlas, ou revenir en arrière" width="620">
+
+Voir aussi : [Faire travailler Atlas sur son propre programme](#programme-atlas) · [Mettre Atlas à jour](#mises-a-jour) · [Sauvegarder mes données](#sauvegarder)
 
 <a name="plan-travail"></a>
 ### Voir le plan avant de commencer
@@ -5083,7 +5185,7 @@ Voir aussi : [Confier un travail à Atlas](#confier-travail) · [Suivre un trava
 <a name="suivre-travail"></a>
 ### Suivre un travail, l'arrêter ou l'annuler
 
-La liste montre tes travaux. Ouvre-en un pour voir son plan, chaque action, les fichiers changés et le compte rendu.
+La liste montre tes travaux. Ouvre-en un pour voir son compte rendu, son plan, chaque action, et l'avant et l'après de chaque fichier.
 
 **Pourquoi ?** Le journal dit ce qui a vraiment été fait, pas ce que l'IA raconte.
 
@@ -5099,7 +5201,7 @@ La liste montre tes travaux. Ouvre-en un pour voir son plan, chaque action, les 
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/suivre-travail.webp" alt="Capture : Suivre un travail, l'arrêter ou l'annuler" width="620">
 
-Voir aussi : [Ton avis lui apprend à mieux travailler](#avis-travail) · [Régler l'agent](#reglages-agent) · [Tout arrêter d'un coup](#tout-arreter)
+Voir aussi : [Continuer la conversation sur un travail](#continuer-travail) · [Voir l'avant et l'après d'un fichier](#avant-apres) · [Ton avis lui apprend à mieux travailler](#avis-travail) · [Régler l'agent](#reglages-agent) · [Tout arrêter d'un coup](#tout-arreter)
 
 <a name="avis-travail"></a>
 ### Ton avis lui apprend à mieux travailler
@@ -5133,7 +5235,7 @@ Ces réglages valent pour tous les travaux.
 - « Me demander avant chaque modification » : plus lent, mais tu vois tout.
 - « Reprendre tout seul après une coupure » : deux fois au plus par travail.
 
-**Exemple** : 40 actions et 60 minutes suffisent pour un dossier d'une vingtaine de fichiers.
+**Exemple** : 40 actions et 60 minutes suffisent pour un dossier d'une vingtaine de fichiers. Pour coder, monte à 100 actions.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/reglages-agent.webp" alt="Capture : Régler l'agent" width="620">
 
@@ -5407,6 +5509,7 @@ Voir aussi : [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi) · 
 | [Apprentissage fédéré](#parc-reseaux) | Chaque appareil apprend sur sa part des exemples, puis on fait la moyenne des réseaux. |
 | [Archive](#formats-fichiers) | Fichier qui en contient plusieurs, souvent compressés : ZIP, RAR, 7z, TAR. |
 | [Artefact](#apercu-artefact) | Page, dessin ou schéma créé par Atlas et affiché à côté du chat. |
+| [Avant / après (diff)](#avant-apres) | Vue des lignes retirées, en rouge, et ajoutées, en vert, dans un fichier. |
 | [Bac à sable](#docker) | Espace isolé où un programme peut tourner sans toucher au reste du PC. |
 | [Benchmark](#mesurer-vitesse) | Mesure de vitesse faite dans des conditions identiques. |
 | [Broche](#pcb-corriger) | Point de connexion d'un composant. R1.2 est la broche 2 du composant R1. |
@@ -5415,6 +5518,7 @@ Voir aussi : [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi) · 
 | [Checkpoint](#poids-prepares) | Fichiers complets d'un modèle, utilisés pour l'entraîner ou le répartir. |
 | [Clé API](#cle-hebergeur) | Code secret qui relie une demande à ton compte chez un hébergeur. |
 | [Client JSON (Google)](#relier-google) | Petit fichier qui identifie ta propre application chez Google. |
+| [Commande](#coder-dossier) | Ordre donné à un programme du PC, par exemple pour lancer des tests. Atlas te la montre avant. |
 | [Compiler](#pcb-programme) | Traduire un programme en instructions que la puce comprend. Une faute arrête la traduction. |
 | [Condensateur](#savoir-technique) | Composant qui stocke de l'électricité. Il peut rester chargé longtemps après avoir débranché l'appareil. |
 | [Connecteur (MCP)](#connecteurs-ajouter) | Petit programme qui donne un outil à l'IA, comme lire un fichier. |
@@ -5422,6 +5526,7 @@ Voir aussi : [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi) · 
 | [Console série](#pcb-programme) | Ce que la carte écrit avec Serial.print. On la lit sur l'ordinateur pour savoir ce que fait le programme. |
 | [Contexte](#contexte) | Quantité de texte que le modèle garde sous les yeux pendant une réponse. |
 | [Contraste](#page-controle) | Écart de clarté entre un texte et son fond. Trop faible, le texte se lit mal. |
+| [Copie de travail](#programme-atlas) | Copie du programme d'Atlas dans tes Documents. Il s'y modifie sans toucher à l'Atlas que tu utilises. |
 | [Couche](#modele-reparti) | Étage d'un modèle. Un gros modèle en a plusieurs dizaines, que l'on peut répartir entre des PC. |
 | [Couche](#retirer-couches) | Étage de calcul d'un modèle. Le texte les traverse l'une après l'autre. |
 | [CPU (processeur)](#carte-graphique) | Le cerveau général du PC. Il peut faire tourner une IA, plus lentement qu'une carte graphique. |

@@ -85,6 +85,7 @@ l'ancien est bloqué, sans fenêtre ou en mode console, Atlas propose de le ferm
   plus récente. Si oui, il affiche les nouveautés et demande `Installer maintenant ? [O/N]`.
   Sans Internet ou sans jeton, Atlas démarre normalement avec un message d'une ligne.
 - **Manuelle** : raccourci « Mettre à jour Atlas » ou `METTRE_A_JOUR.bat`. Ferme Atlas avant.
+- **Retour à la version officielle**, si tu as installé une version modifiée par Atlas : `REVENIR_VERSION_OFFICIELLE.bat`, Atlas fermé.
 
 Ce que fait la mise à jour, dans l'ordre :
 1. Télécharge `atlas_v<version>.zip` et `SHA256SUMS.txt` depuis la Release GitHub.

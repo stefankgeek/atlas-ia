@@ -203,7 +203,12 @@ Dans le chat, Atlas répond. Ici, il agit : il lit, trie, calcule, écrit des fi
 
 | Fonction | Ce qu'elle fait |
 |---|---|
-| [Donner un but](docs/MANUEL.md#confier-travail) | Un résultat à atteindre et, si besoin, un dossier dont Atlas ne sort jamais. |
+| [Donner un but](docs/MANUEL.md#confier-travail) | Un résultat à atteindre et, si besoin, un dossier. Atlas n'en sort jamais, sauf par une commande que tu as autorisée. |
+| [Coder dans un dossier](docs/MANUEL.md#coder-dossier) | Atlas cherche dans le code, le modifie, lance les tests et se corrige. Il montre chaque commande et attend ton accord. |
+| [Continuer la conversation](docs/MANUEL.md#continuer-travail) | Une précision pendant le travail, ou une nouvelle demande quand il est fini, dans le même dossier. |
+| [Avant et après](docs/MANUEL.md#avant-apres) | Les lignes retirées et ajoutées dans chaque fichier. |
+| [Le programme d'Atlas](docs/MANUEL.md#programme-atlas) | Atlas modifie une copie de son propre programme, la teste et te laisse l'essayer. |
+| [Installer ta version](docs/MANUEL.md#programme-installer) | Toi seul l'installes, au prochain démarrage, avec sauvegarde et retour à la version officielle. |
 | [Droits](docs/MANUEL.md#droits-travail) | Une case par possibilité, pour ce travail seulement. Envoyer, acheter ou publier demande ton accord à chaque fois. |
 | [Choisir l'agent](docs/MANUEL.md#agent-travail) | Un de tes agents fait le travail, avec sa méthode, son IA et ses droits maximum. Aussi dans les tâches programmées. |
 | [Plan](docs/MANUEL.md#plan-travail) | Atlas montre ses étapes, que tu peux corriger avant le départ. |
@@ -772,6 +777,8 @@ atlas-ia/
 │   │   ├── server.py         serveur local et API
 │   │   ├── assistant.py      chat, recherche et mémoire
 │   │   ├── agent.py          travaux confiés
+│   │   ├── commandes.py      commandes et tests lancés dans un dossier, avec accord
+│   │   ├── programme.py      copie de travail du programme d'Atlas
 │   │   ├── createur.py       skills et agents créés à la demande
 │   │   ├── agent_outils.py   dossier confié et outils de l'agent
 │   │   ├── taches.py         tâches programmées

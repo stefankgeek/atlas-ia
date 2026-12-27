@@ -8,10 +8,10 @@ saisie: agent-goal=Range les factures de ce dossier par année, puis fais un tab
 montre: #agent-form
 questions: confier un travail à atlas ; atlas peut-il travailler tout seul ; c'est quoi le mode agent ; ranger mes fichiers automatiquement ; lui donner un dossier
 mots: agent autonome tâche but dossier trier ranger seul mission
-voir: droits-travail agent-travail suivre-travail avis-travail taches-programmees
+voir: droits-travail coder-dossier continuer-travail suivre-travail agent-travail avis-travail
 Tu donnes un but et, si besoin, un dossier. Atlas prépare un plan, agit étape par étape, contrôle le résultat et te rend compte.
 Pourquoi: Dans le chat, Atlas te répond. Ici, il fait : il lit, trie, calcule, écrit des fichiers.
-Comment: Ouvre « Assistant », puis « Confier un travail ». | Décris le résultat que tu veux, pas la méthode. | Avec « Choisir… », donne un dossier si le travail porte sur des fichiers. Atlas ne sort jamais de ce dossier. | Coche ce qu'il a le droit de faire, puis « Confier ce travail ».
+Comment: Ouvre « Assistant », puis « Confier un travail ». | Décris le résultat que tu veux, pas la méthode. | Avec « Choisir… », donne un dossier si le travail porte sur des fichiers. Atlas ne sort jamais de ce dossier, sauf par une commande que tu autorises. | Coche ce qu'il a le droit de faire, puis « Confier ce travail ».
 Exemple: « Range les factures de ce dossier par année, puis fais un tableau avec la date, le fournisseur et le montant ». Il peut aussi rendre un PDF, un Word ou une archive ZIP.
 Conseil: Commence par un but court et un dossier de quelques fichiers. La réussite dépend de ton IA : une petite se perd vite. Vérifie toujours le résultat.
 
@@ -25,6 +25,59 @@ Pourquoi: Une IA peut se tromper, ou lire un texte piégé dans une page ou un m
 Comment: Coche seulement ce dont le travail a besoin. | Une case grise n'est pas prête, ou n'est pas permise à l'agent choisi : la raison est écrite dessous. | Quand Atlas veut envoyer, acheter ou publier, il s'arrête et te demande. Réponds « Autoriser cette fois » ou « Refuser ».
 Exemple: Pour trier des photos, « Lire le dossier » et « Modifier le dossier » suffisent.
 Conseil: Un fichier modifié ou supprimé est d'abord copié. « Annuler les changements » remet le dossier comme avant.
+
+## coder-dossier | Coder avec Atlas dans un dossier
+montre: #agent-runs .approval-card
+questions: coder avec atlas ; utiliser atlas comme claude code ; corriger un programme dans un dossier ; lancer des commandes ; atlas peut-il lancer les tests de mon projet ; autoriser une commande
+mots: code programme développer projet commande terminal test git corriger bug dossier
+voir: continuer-travail avant-apres programme-atlas droits-travail
+Atlas lit ton projet, trouve les bonnes lignes, les modifie, lance les tests et corrige d'après leur résultat.
+Pourquoi: Un programme se vérifie en le lançant. Sans les tests, une IA croit souvent avoir réussi alors que non.
+Comment: Dans « Confier un travail », donne le dossier de ton projet. | Coche « Lire le dossier », « Modifier le dossier » et « Lancer des commandes et des tests dans le dossier ». | Quand Atlas veut lancer une commande, lis-la, puis choisis « Autoriser cette fois », « Autoriser pour tout ce travail » ou « Refuser ».
+Exemple: « Corrige l'erreur quand le panier est vide, ajoute un test et lance tous les tests ».
+Conseil: Une commande a les mêmes droits que toi sur ce PC, et Atlas ne peut pas la limiter au dossier : refuse celle que tu ne comprends pas. Écris les habitudes de ton projet dans un fichier ATLAS.md, AGENTS.md ou CLAUDE.md : il le lit à chaque fois.
+
+## continuer-travail | Continuer la conversation sur un travail
+montre: #agent-runs .agent-follow
+questions: continuer un travail terminé ; ajouter une demande à un travail ; donner une précision pendant qu'il travaille ; parler à l'agent
+mots: continuer suite conversation précision ajouter demande travail
+voir: suivre-travail avant-apres coder-dossier
+Un travail est une conversation : Atlas garde le dossier, ses notes et ce qu'il a déjà fait.
+Comment: Ouvre le travail dans la liste. | Pendant qu'il travaille, écris une précision puis « Ajouter » : il la lit avant sa prochaine action. | Quand il a fini, écris la suite puis « Envoyer ».
+Exemple: « Maintenant, fais la même chose pour la page des clients ».
+Conseil: « Annuler les changements » défait tout le travail, suites comprises. Pour un but sans rapport, confie plutôt un nouveau travail.
+
+## avant-apres | Voir l'avant et l'après d'un fichier
+montre: #agent-runs .agent-diff
+questions: voir les lignes modifiées ; comparer avant et après ; qu'est-ce qu'atlas a changé dans mes fichiers
+mots: avant après différence comparer lignes modifiées vert rouge diff changement
+voir: suivre-travail coder-dossier continuer-travail
+Chaque fichier changé s'ouvre avec les lignes retirées en rouge et les lignes ajoutées en vert.
+Pourquoi: C'est la façon la plus sûre de vérifier : tu vois ce qui a changé, pas ce que l'IA raconte.
+Comment: Ouvre un travail, puis « Avant et après ». | Clique sur un fichier pour montrer ou cacher ses lignes.
+Exemple: « modifié · calcul.py +1 −1 » : une ligne remplacée par une autre.
+Conseil: Les fichiers changés par une commande y sont aussi, et s'annulent comme les autres. Seuls les très gros dossiers, au-delà de 500 Mo, ne sont pas copiés en entier : Atlas le dit.
+
+## programme-atlas | Faire travailler Atlas sur son propre programme
+montre: #program-panel
+questions: atlas peut-il modifier son propre programme ; améliorer atlas ; ajouter une fonction à atlas ; atlas travaille sur lui-même ; copie de travail d'atlas
+mots: programme atlas lui-même améliorer modifier fonction copie source évoluer
+voir: programme-installer coder-dossier avant-apres mises-a-jour
+Atlas copie son programme dans tes Documents et travaille dans cette copie. L'Atlas que tu utilises ne bouge pas.
+Pourquoi: Un programme qui se modifie en marche peut se casser. La copie permet d'essayer sans risque pour ton Atlas.
+Comment: Dans « Confier un travail », ouvre « Le programme d'Atlas », puis « Créer la copie de travail ». | « Donner du travail à Atlas » prépare le formulaire : écris ce que tu veux changer. | « Tester » démarre la copie et lance tous ses tests, plusieurs minutes. | « Essayer » l'ouvre dans ton navigateur, avec des données vides.
+Exemple: « Ajoute un bouton pour effacer le texte de ma question ».
+Conseil: Demande une petite chose à la fois. Le programme d'Atlas est grand : une IA de moins de 14 milliards de paramètres s'y perd vite.
+
+## programme-installer | Installer ta version d'Atlas, ou revenir en arrière
+montre: #program-panel .program-copy
+questions: installer la version modifiée d'atlas ; revenir à la version officielle ; retirer un changement fait à atlas ; ma version modifiée ne marche plus ; reporter mes changements après une mise à jour
+mots: installer version modifiée officielle retour arrière retirer remettre reporter changement secours
+voir: programme-atlas mises-a-jour sauvegarder
+Toi seul peux installer une copie : Atlas n'a aucun outil pour le faire.
+Comment: « Installer… » s'active quand la copie est testée, et essayée si l'écran change. Relis les lignes, puis confirme. | Ferme Atlas et rouvre-le : il sauvegarde l'ancienne version, pose la nouvelle et la contrôle. Si elle ne démarre pas, il remet l'ancienne. | « Changements installés » permet de retirer ou de remettre un changement. | « Revenir à la version officielle » défait tout, au prochain démarrage.
+Exemple: Après une mise à jour officielle, « Reporter dans une copie neuve » remet tes changements dans la nouvelle version.
+Conseil: Si l'écran ne marche plus, ferme Atlas et lance REVENIR_VERSION_OFFICIELLE.bat dans son dossier. Tes discussions et tes données ne changent jamais.
 
 ## plan-travail | Voir le plan avant de commencer
 reglages: agent-plan
@@ -40,8 +93,8 @@ Conseil: Même décoché, Atlas te montre le plan quand un travail proche avait 
 montre: #agent-runs
 questions: suivre un travail en cours ; annuler les changements de l'agent ; arrêter un travail ; reprendre un travail interrompu ; atlas attend ma réponse
 mots: journal étapes arrêter reprendre annuler travail agent historique
-voir: avis-travail reglages-agent tout-arreter
-La liste montre tes travaux. Ouvre-en un pour voir son plan, chaque action, les fichiers changés et le compte rendu.
+voir: continuer-travail avant-apres avis-travail reglages-agent tout-arreter
+La liste montre tes travaux. Ouvre-en un pour voir son compte rendu, son plan, chaque action, et l'avant et l'après de chaque fichier.
 Pourquoi: Le journal dit ce qui a vraiment été fait, pas ce que l'IA raconte.
 Comment: « T'attend » : Atlas a une question ou demande un accord, ouvre le travail pour répondre. | « Arrêter » coupe tout de suite, « Reprendre » continue là où il en était. | « Annuler les changements » remet les fichiers comme avant, sauf ceux que tu as modifiés depuis.
 Exemple: Le PC redémarre au milieu d'un tri : Atlas reprend à l'action suivante.
@@ -65,7 +118,7 @@ mots: réglage limite minutes actions agent coupure modification
 voir: suivre-travail droits-travail
 Ces réglages valent pour tous les travaux.
 Comment: « Actions au maximum » et « Minutes au maximum » : au-delà, Atlas s'arrête et tu peux le faire reprendre. | « Me demander avant chaque modification » : plus lent, mais tu vois tout. | « Reprendre tout seul après une coupure » : deux fois au plus par travail.
-Exemple: 40 actions et 60 minutes suffisent pour un dossier d'une vingtaine de fichiers.
+Exemple: 40 actions et 60 minutes suffisent pour un dossier d'une vingtaine de fichiers. Pour coder, monte à 100 actions.
 
 ## taches-programmees | Programmer une tâche
 ouvre: tasks-open

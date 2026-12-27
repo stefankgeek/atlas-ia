@@ -27,6 +27,9 @@ dialog[open]{position:absolute!important;margin:20px auto!important;max-height:n
   PREPARE["page-web"]=new Function("return ("+pageWeb+")(true)");
   for(const [id,name] of [["page-style","style"],["page-ambiance","style"],["page-retoucher","retouche"],["page-controle","controle"],["page-site","ajouter"]])PREPARE[id]=tiroir(name,id==="page-ambiance"?"document.getElementById('atelier-site').scrollIntoView({block:'center'})":"");
   PREPARE["neural-live"]=async()=>{await new Promise(r=>setTimeout(r,1500));document.getElementById("neural-open").click();await new Promise(r=>setTimeout(r,5000))};
+  PREPARE["coder-dossier"]=()=>agentPanel.show("d".repeat(12));PREPARE["continuer-travail"]=()=>agentPanel.show("c".repeat(12));
+  PREPARE["avant-apres"]=async()=>{await agentPanel.show("c".repeat(12));document.querySelector(".agent-diff").open=true;await new Promise(r=>setTimeout(r,800))};
+  for(const id of ["programme-atlas","programme-installer"])PREPARE[id]=async()=>{await agentPanel.show("");document.getElementById("program-panel").open=true;await new Promise(r=>setTimeout(r,800))};
   PREPARE["suivre-travail"]=()=>agentPanel.show("a".repeat(12));
   for(const id of ["pcb-corriger","pcb-simulation","pcb-gerber"])PREPARE[id]=async()=>{await pcb.launch();await pcb.enter((await api("/api/pcb")).projets[0].id)};
   PREPARE["pcb-programme"]=async()=>{await pcb.launch();await pcb.enter((await api("/api/pcb")).projets.find(p=>p.nom==="Lampe de nuit").id);document.querySelector("#pcb-programme details").open=true};

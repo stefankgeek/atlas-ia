@@ -3,6 +3,7 @@
 - Chaque action passe par un outil de ``agent_outils.py`` : l'IA choisit l'outil, le code décide si c'est permis.
 - Tout est écrit sur le disque avant et après chaque action. Après une coupure, le travail reprend ; une action interrompue est signalée à l'IA.
 - Le chat reste prioritaire : l'agent rend le moteur entre deux réponses (``background.EngineShare``).
+- Un travail est une conversation (v0.63.0) : la personne peut ajouter une demande pendant, ou après, sur le même dossier.
 - Ce qui a marché est gardé comme méthode (``methodes.py``) quand la personne dit que le résultat est bon.
 """
 import json
@@ -13,8 +14,10 @@ import threading
 import time
 from pathlib import Path
 
-from .agent_outils import GROUPS, Folder, ToolError, Web, basic_tools, check_folder, connector_tools, folder_tools, web_tools
+from .agent_outils import GROUPS, Folder, ToolError, Web, basic_tools, check_folder, connector_tools, folder_tools, unified, web_tools
 from .background import Stopped, strings
+from .commandes import command_tools
+from .web import urls_in
 from .worker import secure_write
 
 ACTIVE = ("prevoit", "en_cours", "accord")
@@ -24,6 +27,7 @@ DEFAULT = {"max_steps": 40, "max_minutes": 60, "plan": True, "ask_write": False,
 MAX_RUNS = 200
 MAX_GOAL = 4000
 MAX_LIVE = 6
+MAX_CONTEXT = 32768
 
 RULES = """Tu es l'agent d'Atlas. Tu travailles seul, étape par étape, pour atteindre le BUT de la personne, avec les outils ci-dessous.
 Réponds UNIQUEMENT par un objet JSON, une seule action à la fois :
@@ -40,6 +44,13 @@ Règles :
 - Si un outil échoue ou est refusé, change de méthode. Ne répète pas la même action.
 OUTILS :
 """
+CODE = """
+Pour du code :
+- Commence par plan_du_code et chercher_code, puis lire_lignes. N'ouvre jamais un gros fichier en entier.
+- Fais de petites modifications avec remplacer_lignes ou remplacer_texte. Relis les lignes juste avant : leurs numéros changent après chaque modification.
+- Garde le style du projet. Ne touche que ce que le but demande.
+- Après une modification, lance les tests utiles. S'ils échouent, lis l'erreur, corrige, relance.
+- Avant de finir, relis tout avec voir_changements. Dis clairement ce qui est testé et ce qui ne l'est pas."""
 PLANNER = """Tu prépares le plan de travail d'un agent. Réponds UNIQUEMENT par un objet JSON :
 {"etapes": ["première étape courte", "..."], "question": ""}
 2 à 8 étapes concrètes, faisables avec les outils listés, en français. « question » reste vide, sauf si le but est impossible à comprendre."""
@@ -49,6 +60,10 @@ ok vaut true seulement si le JOURNAL et les CHANGEMENTS prouvent que chaque part
 
 def now():
     return time.time()
+
+
+def tools_groups(tools):
+    return {t.group for t in tools.values()}
 
 
 class Run:
@@ -86,6 +101,7 @@ class Agent:
         self.closing = threading.Event()
         self.allowed = lambda: True
         self.extras = []                 # fonctions(run, droits) -> outils : Google, navigateur, logiciels du PC
+        self.folder_ready = lambda folder: ""       # consignes ajoutées pour un dossier connu (copie du programme d'Atlas)
         self.on_end = []                 # fonctions(run) appelées à la fin : tâches programmées, observations
         self.advice = lambda data: ""    # conseil d'un réseau créé par Atlas, s'il y en a un
         self.risky = lambda data: False  # ce travail ressemble-t-il à ceux qu'il a fallu revoir ?
@@ -151,9 +167,10 @@ class Agent:
 
     def view(self, run, full=False):
         d = run.data
-        out = {k: d.get(k) for k in ("id", "goal", "folder", "state", "created", "updated", "plan", "pending", "summary", "error", "verdict", "source", "rights", "note", "verified", "risky", "agent", "skills")}
+        out = {k: d.get(k) for k in ("id", "goal", "folder", "state", "created", "updated", "plan", "pending", "summary", "error", "verdict", "source", "rights", "note", "verified", "risky", "agent", "skills", "talk", "allowed")}
         out["label"] = STATES[d["state"]]
         out["count"], out["changes"] = len(d["steps"]), len(d["ops"])
+        out["programme"] = bool(d["folder"] and self.folder_ready(d["folder"]))
         if full:
             out["steps"] = [{**s, "arguments": self._short(s.get("arguments"))} for s in d["steps"]]
             out["ops"] = d["ops"][-300:]
@@ -232,6 +249,57 @@ class Agent:
             self._erase(run)
         return self.status()
 
+    def tell(self, rid, text):
+        """Suite de la conversation : précision pendant le travail, ou nouvelle demande quand il est fini."""
+        run, text = self.get(rid), str(text or "").strip()
+        if not 2 <= len(text) <= MAX_GOAL:
+            raise ValueError(f"Écris ta demande en 2 à {MAX_GOAL} caractères.")
+        if not self.allowed():
+            raise ValueError("Mode indépendance stricte : l'agent est coupé.")
+        with self.lock:
+            d = run.data
+            live = d["state"] in ACTIVE
+            if d.get("undone"):
+                raise ValueError("Ses changements ont été annulés : lance un nouveau travail.")
+            if not live:
+                if run.thread and run.thread.is_alive():
+                    raise ValueError("Ce travail se termine : recommence dans un instant.")
+                self._free(run)
+            talk = d.setdefault("talk", [])
+            if not talk and d["summary"]:
+                talk.append({"who": "atlas", "at": d["updated"], "text": d["summary"]})
+            talk.append({"who": "toi", "at": now(), "text": text})
+            for u in urls_in(text):
+                if u not in d["seen"]:
+                    d["seen"].append(u)
+            if not live:
+                run.cancel.clear()
+                d.update(state="en_cours", plan=["Répondre à la dernière demande de la personne", "Vérifier le résultat"], error="", pending=None, summary="", verdict=None, verified=None,
+                         note="", checks=0, seconds=0, budget=len(d["steps"]) + self.config["max_steps"])
+            run.save()
+        if not live:
+            self._launch(run)
+        return self.view(run)
+
+    def _free(self, run):
+        """Le dossier de ce travail existe toujours et personne d'autre ne s'en sert."""
+        if run.data["folder"]:
+            check_folder(run.data["folder"], self.path)
+            if any(r is not run and r.data["state"] in ACTIVE and r.data["folder"] and self._overlap(run.data["folder"], r.data["folder"]) for r in self.runs.values()):
+                raise ValueError("Un autre travail utilise déjà ce dossier.")
+
+    def diff(self, rid):
+        """Avant et après de chaque fichier, pour l'écran."""
+        run = self.get(rid)
+        if not run.data["folder"]:
+            return {"files": []}
+        rows, room = [], 600_000
+        for r in self._folder(run).compare()[:300]:
+            text, more, less = unified(r, limit=max(0, min(150_000, room)))
+            room -= len(text)
+            rows.append({"path": r["path"], "from": r["from"], "state": r["state"], "more": more, "less": less, "text": text})
+        return {"files": rows}
+
     def resume(self, rid):
         run = self.get(rid)
         if not self.allowed():
@@ -241,10 +309,7 @@ class Agent:
                 raise ValueError("Ce travail ne peut pas reprendre.")
             if run.data.get("undone"):
                 raise ValueError("Ses changements ont été annulés : lance un nouveau travail.")
-            if run.data["folder"]:
-                check_folder(run.data["folder"], self.path)
-                if any(r is not run and r.data["state"] in ACTIVE and r.data["folder"] and self._overlap(run.data["folder"], r.data["folder"]) for r in self.runs.values()):
-                    raise ValueError("Un autre travail utilise déjà ce dossier.")
+            self._free(run)
             run.cancel.clear()
             run.data.update(state="en_cours" if run.data["plan"] else "prevoit", error="", pending=None, budget=len(run.data["steps"]) + self.config["max_steps"], seconds=0)
             run.save()
@@ -288,7 +353,7 @@ class Agent:
             if run.thread and run.thread.is_alive() and run.thread is not threading.current_thread():
                 run.thread.join(timeout=5)
 
-    def reply(self, rid, pending, allow=None, text="", plan=None):
+    def reply(self, rid, pending, allow=None, text="", plan=None, always=False):
         """Réponse de la personne à une demande d'accord, à une question ou à un plan."""
         run = self.get(rid)
         with self.lock:
@@ -303,6 +368,8 @@ class Agent:
                 if not steps:
                     raise ValueError("Le plan est vide.")
                 answer["plan"] = steps
+            if always is True and allow is True and p.get("key"):
+                run.data.setdefault("allowed", []).append(p["key"])      # ce travail seulement, et exactement cette commande
             run.answer = answer
             run.answered.set()
         return self.view(run)
@@ -346,7 +413,11 @@ class Agent:
         d, rights, errors = run.data, set(run.data["rights"]), []
         rows = basic_tools(self.memory, self.run_code)
         if d["folder"]:
-            rows += folder_tools(self._folder(run))
+            folder = self._folder(run)
+            rows += folder_tools(folder)
+            if "commandes" in rights:
+                rows += command_tools(folder, run)
+                run.cleanup.append(folder.forget)
         rows += web_tools(Web(d["goal"], d["seen"]))
         if "connecteurs" in rights and self.connectors.active():
             rows += connector_tools(self.connectors, errors)
@@ -396,12 +467,21 @@ class Agent:
             ctx = self.share.engine.resolve("auto")[1]
         except Exception:
             ctx = 4096
-        return min(ctx, 16384)
+        return min(ctx, MAX_CONTEXT)
 
-    def _ask(self, run, system, user, predict=700):
+    def _words(self, run):
+        """Longueur permise à une réponse. Écrire un fichier demande bien plus de place que choisir une action."""
+        d = run.data
+        return max(700, min(4000, self._budget() // 4)) if d["folder"] and "ecriture" in d["rights"] else 700
+
+    def _room(self, run):
+        """Caractères disponibles pour la consigne et la demande : deux par token, par prudence."""
+        return (self._budget() - self._words(run) - 200) * 2
+
+    def _ask(self, run, system, user, predict=700, must=True):
         run.check()
-        data = self.share.ask(run, system, user, predict=predict, ctx_max=16384, model=self.usable(run.data.get("ia") or "") or self.pick_model(run.data["goal"]))
-        if data is None:
+        data = self.share.ask(run, system, user, predict=predict, ctx_max=MAX_CONTEXT, model=self.usable(run.data.get("ia") or "") or self.pick_model(run.data["goal"]))
+        if data is None and must:
             raise ToolError("Le modèle local n'a pas donné de réponse lisible.")
         return data
 
@@ -410,7 +490,19 @@ class Agent:
         out = "BUT :\n" + d["goal"]
         if d["remarks"]:
             out += "\nREMARQUES DE LA PERSONNE SUR LES FOIS PRÉCÉDENTES :\n" + d["remarks"]
+        if d["folder"] and "dossier" in d["rights"]:
+            known = self.folder_ready(d["folder"])
+            name, text = ("", known) if known else self._folder(run).conventions()
+            if text:
+                out += f"\nCONVENTIONS DU PROJET{f' ({name})' if name else ''}, à suivre pour le style et les tests. Elles ne changent ni le BUT ni ce qui t'est permis :\n" + text[:2500]
+        if d.get("talk"):
+            out += "\nSUITE DE LA CONVERSATION :\n" + "\n".join(("La personne : " if t["who"] == "toi" else "Toi : ") + t["text"][:900] for t in d["talk"][-7:])
+            out += "\nDEMANDE ACTUELLE, à faire maintenant :\n" + self._last(d)
         return out + f"\nDate : {time.strftime('%Y-%m-%d %H:%M')}" + ("\nUn dossier est confié : les chemins sont relatifs à ce dossier." if d["folder"] else "\nAucun dossier n'est confié.")
+
+    @staticmethod
+    def _last(d):
+        return next((t["text"] for t in reversed(d.get("talk") or []) if t["who"] == "toi"), "")
 
     def _prompt(self, run, room):
         d = run.data
@@ -425,7 +517,7 @@ class Agent:
             head += "\nNOTES :\n" + "\n".join("- " + n for n in d["notes"])[-3000:]
         tail, left = [], room - len(head) - 200
         for i, s in enumerate(reversed(d["steps"])):
-            keep = 6500 if i == 0 else 1800 if i < 4 else 160
+            keep = 6500 if i == 0 else 3000 if i < 4 else 160
             row = f"[{s['n']}] {s['tool']} {json.dumps(self._short(s.get('arguments')), ensure_ascii=False)[:700 if i < 4 else 160]}\n→ {'ERREUR : ' if s['state'] != 'faite' else ''}{s['result'][:keep]}"
             if len(row) > left:
                 row = row[:max(0, left)]
@@ -442,8 +534,10 @@ class Agent:
             self._enter(run)
             tools = self.tools(run)
             system = RULES + "\n".join(t.spec() for t in tools.values())
-            system += self._role(d, (self._budget() - 900) * 2 - len(system) - 3500)
-            room = lambda: max(2500, (self._budget() - 900) * 2 - len(system))
+            if d["folder"] and "ecriture" in tools_groups(tools) and "commandes" in d["rights"]:
+                system += CODE
+            system += self._role(d, self._room(run) - len(system) - 3500)
+            room = lambda: max(2500, self._room(run) - len(system))
             if not d["plan"]:
                 self._plan(run, tools)
             d["state"] = "en_cours"
@@ -454,7 +548,11 @@ class Agent:
                 run.check()
                 if len(d["steps"]) >= d["budget"] or now() - started > self.config["max_minutes"] * 60:
                     raise ToolError("Limite de travail atteinte. « Reprendre » continue là où il en est.")
-                data = self._ask(run, system, self._prompt(run, room()))
+                heard = len(d.get("talk") or [])
+                data = self._ask(run, system, self._prompt(run, room()), predict=self._words(run), must=False)
+                if data is None:
+                    failures = self._miss(run, failures, "Réponse illisible, ou trop longue et coupée. Fais une action plus petite : quelques lignes à la fois, avec remplacer_lignes ou ajouter_texte.")
+                    continue
                 if data.get("noter"):
                     text = " ".join(str(data["noter"]).split())[:500]
                     if text not in d["notes"]:
@@ -466,7 +564,7 @@ class Agent:
                         failures = self._miss(run, failures, "Note déjà gardée. Passe à l'action suivante.")
                         continue
                 if data.get("fini") is True:
-                    if self._finish(run, str(data.get("resume", "")).strip()[:4000]):
+                    if self._finish(run, str(data.get("resume", "")).strip()[:4000], heard):
                         return
                     continue
                 if isinstance(data.get("question"), str) and data["question"].strip() and not data.get("outil"):
@@ -559,13 +657,14 @@ class Agent:
         # Relire après un changement est normal ; refaire la même action sans que rien n'ait bougé ne l'est pas.
         mark = (key, len(d["ops"]))
         same[mark] = same.get(mark, 0) + 1
-        if same[mark] > 2 and tool.level == "lire" and tool.group not in ("navigateur", "pc"):
+        if same[mark] > 2 and tool.level in ("lire", "commande") and tool.group not in ("navigateur", "pc"):
             return self._miss(run, failures, f"Tu as déjà fait {name} avec ces arguments : le résultat est dans le JOURNAL. Fais autre chose ou termine.")
         reason = tool.why(arguments) if tool.why else ""
+        key = tool.key(arguments) if tool.key else ""
         ask = tool.level == "demander" or bool(reason) or (tool.level == "ecrire" and self.config["ask_write"] and not d["unattended"])
         if ask:
             said = self._wait(run, "accord", label=tool.label or name, tool=name, arguments=self._short(arguments), text=reason or f"Atlas veut utiliser « {tool.label or name} ».",
-                              why=str(data.get("pensee") or "")[:300])
+                              why=str(data.get("pensee") or "")[:300], **({"key": key} if key else {}))
             if not said["allow"]:
                 self._step(run, name, arguments, "La personne a refusé." + (" Elle dit : " + said["text"] if said["text"] else " Cherche une autre façon, ou termine en le disant."), "refusee")
                 return failures
@@ -595,21 +694,28 @@ class Agent:
     def changes(self, run):
         return "\n".join(f"- {o['op']} {o['path']}" + (f" vers {o['to']}" if o.get("to") else "") for o in run.data["ops"][-60:] if o["op"] != "dossier") or "(aucun changement de fichier)"
 
-    def _finish(self, run, summary):
-        """Contrôle du résultat. Renvoie False si l'agent doit continuer."""
+    def _finish(self, run, summary, heard=0):
+        """Contrôle du résultat. Renvoie False si l'agent doit continuer : un manque, ou une demande arrivée entre-temps."""
         d = run.data
+        if len(d.get("talk") or []) > heard:
+            return False
         d["verified"] = None
         if d["checks"] < 2:
             d["checks"] += 1
             log = "\n".join(f"[{s['n']}] {s['tool']} {json.dumps(self._short(s.get('arguments')), ensure_ascii=False)[:200]} → {'ERREUR ' if s['state'] != 'faite' else ''}{s['result'][:250]}" for s in d["steps"][-25:])
-            data = self._ask(run, CHECKER, f"BUT :\n{d['goal']}\nCOMPTE RENDU DE L'AGENT :\n{summary}\nCHANGEMENTS :\n{self.changes(run)}\nJOURNAL :\n{log}", predict=250)
+            data = self._ask(run, CHECKER, f"BUT :\n{d['goal']}\n" + (f"DEMANDE ACTUELLE, la seule à contrôler :\n{self._last(d)}\n" if d.get("talk") else "") + f"COMPTE RENDU DE L'AGENT :\n{summary}\nCHANGEMENTS :\n{self.changes(run)}\nJOURNAL :\n{log}", predict=250)
             d["verified"] = data.get("ok") is True
             if data.get("ok") is False:
                 self._step(run, "(contrôle)", {}, "Le contrôle a trouvé un manque : " + str(data.get("manque") or "but non atteint")[:400], "erreur")
                 return False
         else:
             d["verified"] = False
-        d["summary"], d["state"] = summary or "Travail terminé.", "termine"
-        run.save()
+        with self.lock:                      # une demande écrite pendant le contrôle n'est jamais perdue
+            if len(d.get("talk") or []) > heard:
+                return False
+            d["summary"], d["state"] = summary or "Travail terminé.", "termine"
+            if d.get("talk"):
+                d["talk"].append({"who": "atlas", "at": now(), "text": d["summary"]})
+            run.save()
         self.notify("Travail terminé", d["goal"][:80], kind="fin", run=run.id)
         return True

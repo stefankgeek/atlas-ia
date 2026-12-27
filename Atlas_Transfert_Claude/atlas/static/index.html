@@ -467,7 +467,7 @@
     <div class="dialog-header"><div><h2>Confier un travail <button type="button" class="info" data-info="agent" aria-label="À quoi ça sert ?">i</button></h2><p>Donne un but. Atlas prépare son plan, agit étape par étape, contrôle le résultat et te rend compte.</p></div><button class="close" data-close="agent-dialog" aria-label="Fermer">×</button></div>
     <div class="dialog-body">
       <form id="agent-form" class="panel">
-        <label class="field">Ce qu'Atlas doit faire<textarea id="agent-goal" autofocus rows="3" maxlength="4000" placeholder="Ex. Range les factures de ce dossier par année, puis fais un tableau avec la date, le fournisseur et le montant"></textarea></label>
+        <label class="field">Ce qu'Atlas doit faire<textarea id="agent-goal" autofocus rows="3" maxlength="4000" placeholder="Ex. Range les factures de ce dossier par année, puis fais un tableau. Ou : corrige l'erreur de ce programme et lance ses tests"></textarea></label>
         <label class="field">Dossier confié (facultatif)<span class="path-row"><input id="agent-folder" type="text" maxlength="400" placeholder="Ex. D:\Factures" autocomplete="off"><button type="button" class="secondary" data-pick="agent-folder" title="Choisir le dossier dans une fenêtre de Windows"><svg class="ico" aria-hidden="true"><use href="#i-folder-search"/></svg> Choisir…</button></span></label>
         <label class="field">Qui fait le travail<select id="agent-helper" title="Un agent travaille avec sa méthode, son IA et ses droits maximum"><option value="">Atlas, avec tes skills utiles</option></select></label>
         <div class="panel-heading"><h3>Ce qu'il a le droit de faire</h3><button type="button" class="info" data-info="agentdroits" aria-label="À quoi ça sert ?">i</button></div>
@@ -475,6 +475,10 @@
         <label class="memory-toggle"><input id="agent-plan" type="checkbox"> Me montrer le plan avant de commencer</label>
         <div class="button-row"><button class="primary" title="Atlas commence tout de suite. Tu peux continuer à discuter">Confier ce travail</button><span id="agent-feedback" class="hint" role="status"></span></div>
       </form>
+      <details id="program-panel" class="panel"><summary><strong>Le programme d'Atlas</strong> <span id="program-state" class="pill off">Version officielle</span></summary>
+        <div class="panel-heading"><p class="hint">Atlas peut modifier son propre programme, sur une copie. Toi seul décides de l'installer.</p><button type="button" class="info" data-info="programme" aria-label="À quoi ça sert ?">i</button></div>
+        <div id="program-body"></div><p id="program-feedback" class="hint" role="status"></p>
+      </details>
       <section><div class="panel-heading"><h3>Travaux</h3></div><div id="agent-runs" class="notes-list"></div></section>
       <section id="agent-methods-panel" class="panel hidden">
         <div class="panel-heading"><h3>Méthodes apprises</h3><button type="button" class="info" data-info="agentmethodes" aria-label="À quoi ça sert ?">i</button></div>
