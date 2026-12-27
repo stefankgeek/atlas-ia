@@ -1,7 +1,7 @@
 /* Le noyau (v0.49.0, en 3D depuis la v0.59.0) : toujours sur fond sombre, dans le menu comme dans la fenêtre. */
-.core{display:grid;gap:1px;width:100%;padding:4px 6px 8px;margin:0 0 10px;border:1px solid transparent;border-radius:12px;background:none;color:#e5efee;text-align:center;font:inherit;cursor:pointer}
-.core:hover,.core:focus-visible{border-color:#3b6268;background:#17343b}
-.core strong{font-size:12px;font-weight:600}.core small{font-size:11px;color:#a3b8bd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.core{display:grid;gap:1px;width:100%;padding:4px 6px 8px;margin:0 0 10px;border:1px solid transparent;border-radius:12px;background:none;color:var(--t-nav-text,#e5efee);text-align:center;font:inherit;cursor:pointer}
+.core:hover,.core:focus-visible{border-color:var(--t-nav-line,#3b6268);background:var(--t-nav-raise,#17343b)}
+.core strong{font-size:12px;font-weight:600}.core small{font-size:11px;color:var(--t-nav-sub,#a3b8bd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .core-list{display:grid;gap:10px}
 .core-card{border:1px solid var(--line);border-radius:11px;padding:11px 13px;background:var(--bg);display:grid;gap:7px;min-width:0}
 .core-card p{margin:0;font-size:13px;line-height:1.5;color:var(--sub);overflow-wrap:anywhere}

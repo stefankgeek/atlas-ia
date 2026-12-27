@@ -10,10 +10,22 @@ from atlas import arret, interface
 from tests.test_online import ServerBase
 
 HTML = (Path(__file__).parents[1] / "atlas" / "static" / "index.html").read_text(encoding="utf-8")
-CSS = (Path(__file__).parents[1] / "atlas" / "static" / "style.css").read_text(encoding="utf-8")
+STATIC = Path(__file__).parents[1] / "atlas" / "static"
+CSS = (STATIC / "style.css").read_text(encoding="utf-8")
+THEMES = (STATIC / "themes.css").read_text(encoding="utf-8")
+PALETTES = {name: dict(re.findall(r"(--[\w-]+):(#[0-9a-f]{6})", body)) for name, body in re.findall(r"^\[data-palette=(\w+)\]\{([^}]+)\}", THEMES, re.M)}
 # Les 29 entrées du menu avant la v0.30.0 : aucune ne doit disparaître.
 OLD = ["guide", "manual", "direction", "installed", "catalogue", "rig", "brain", "skills", "studio", "explorer", "teacher", "exam", "lab", "learning",
        "managed", "storage", "cluster", "connectors", "online", "speech", "personal", "memory", "activity", "diag", "settings"]
+
+
+def contrast(a, b):
+    """Rapport de contraste WCAG : 4,5 au moins pour un texte."""
+    def light(color):
+        rgb = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        return sum(w * (c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4) for w, c in zip((0.2126, 0.7152, 0.0722), rgb))
+    high, low = sorted((light(a), light(b)), reverse=True)
+    return (high + 0.05) / (low + 0.05)
 
 
 class PageTests(unittest.TestCase):
@@ -28,6 +40,26 @@ class PageTests(unittest.TestCase):
 
     def test_pas_de_fond_blanc_fixe(self):
         self.assertEqual(re.findall(r"background(?:-color)?:(?:white|#fff(?:fff)?)\b[^}]*color:var\(--ink\)", CSS), [])
+
+    def test_chaque_theme_a_sa_carte_et_ses_couleurs(self):
+        cards = re.findall(r'data-palette="(\w+)" data-theme="(\w+)"></i></span><span><input type="radio" name="theme" id="theme-(\w+)" value="(\w+)">', HTML)
+        shown = {value: (mode, "" if palette == "classique" else palette) for palette, mode, ident, value in cards if ident == value != "auto"}
+        self.assertEqual(shown, interface.ATTRIBUTES)
+        self.assertEqual(set(PALETTES), {p for _, p in interface.ATTRIBUTES.values() if p})
+        self.assertEqual(len({frozenset(p) for p in PALETTES.values()}), 1, "une couleur manque dans un thème")
+        used = set(re.findall(r"var\((--t-[\w-]+)", "".join((STATIC / f).read_text(encoding="utf-8") for f in ("style.css", "atelier.css", "noyau.css"))))
+        shared = set(re.findall(r"(--t-[\w-]+):(?:var|color-mix)", THEMES))
+        self.assertEqual(used - shared - set(PALETTES["sable"]), set())
+
+    def test_les_textes_restent_lisibles(self):
+        pairs = [(t, b) for t in ("--ink", "--sub", "--accent-text") for b in ("--bg", "--paper", "--soft", "--t-field", "--t-tint", "--t-mine")]
+        pairs += [(t, b) for t in ("--nav-text", "--t-nav-sub", "--t-nav-mark") for b in ("--nav", "--t-nav-raise")]
+        pairs += [("--nav-text", "--t-nav-raise2")] + [("#ffffff", b) for b in ("--accent", "--accent-dark", "--t-nav-raise2", "--t-code-btn2")]
+        pairs += [("#e1eeec", b) for b in ("--t-code", "--t-code-bar", "--t-code-btn")] + [("#93adb2", "--t-code")]
+        for name, colors in PALETTES.items():
+            for text, back in pairs:
+                with self.subTest(name, texte=text, fond=back):
+                    self.assertGreaterEqual(contrast(colors.get(text, text), colors[back]), 4.5)
 
 
 class InterfaceTests(ServerBase):
@@ -52,6 +84,8 @@ class InterfaceTests(ServerBase):
         self.assertIn('<html lang="fr" data-theme="dark" data-expert="1">', self.page())
         self.assertIn("error", self.post("/api/interface", {"theme": "rose"}, 400))
         self.assertEqual(interface.load(self.state.path)["theme"], "sombre")
+        self.post("/api/interface", {"theme": "lavande"})
+        self.assertIn('<html lang="fr" data-theme="light" data-palette="lavande" data-expert="1">', self.page())
 
     def test_ia_par_defaut(self):
         self.post("/api/models/default", {"name": "absente"}, 400)
