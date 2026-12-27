@@ -385,7 +385,7 @@ COUNT_RE = re.compile(r"^FAILED \((.*)\)\s*$", re.M)
 RAN_RE = re.compile(r"^Ran (\d+) tests?", re.M)
 # Nom compréhensible de ce que vérifie chaque fichier de tests, pour les avertissements.
 AREAS = {"morceaux": "Entraînement de l'IA morceau par morceau", "comprehension": "Compréhension des demandes", "croissance": "Croissance des petits réseaux", "page": "Pages web", "noyau": "Noyau et appareils connectés", "neural_live": "Atlas Neural Live", "parc": "Mini-datacenter", "sonnette": "Mes autres PC",
-    "agent": "Travaux confiés à Atlas", "createur": "Création de skills et d'agents", "taches": "Tâches programmées", "reflexes": "Réflexes", "navigateur": "Navigateur d'Atlas", "pc": "Contrôle des logiciels", "plus": "Agent, accès et téléphone",
+    "agent": "Travaux confiés à Atlas", "commandes": "Travail sur du code", "programme": "Le programme d'Atlas", "createur": "Création de skills et d'agents", "taches": "Tâches programmées", "reflexes": "Réflexes", "navigateur": "Navigateur d'Atlas", "pc": "Contrôle des logiciels", "plus": "Agent, accès et téléphone",
          "activity": "Activité en direct", "analyse": "Analyse de données", "artifacts": "Aperçus", "code_panel": "Panneau de code", "options_chat": "Options du message", "chat_confort": "Chat", "connectors": "Connecteurs",
     "core": "Fonctions de base", "direction": "Direction d'Atlas", "engine_orphan": "Moteur local",
     "evolutive": "Intelligence évolutive", "exam": "Examen", "explorer": "Explorateur web", "site_web": "Apprendre un site", "veille": "Apprentissage web approfondi", "files": "Fichiers", "import_folder": "Dossier dans la mémoire", "documents": "Documents et archives", "telechargement": "Téléchargements", "tls": "Connexion sécurisée", "miniatures": "Miniatures des fichiers",
@@ -618,6 +618,123 @@ def apply_archive(zip_path, app_dir=APP_DIR, label=__version__, tests=True, pyth
     return saved, warnings
 
 
+# --- Version personnelle : copie de travail modifiée par Atlas et acceptée par la personne (programme.py) ---
+
+LOCAL_ZIP, LOCAL_NOTE = "version-perso.zip", "version-perso.json"          # en attente du prochain démarrage
+OFFICIAL_ZIP, CUSTOM_NOTE = "version-officielle.zip", "version-perso-installee.json"
+
+
+def _read_note(app_dir, name):
+    try:
+        data = json.loads((Path(app_dir) / "_backups" / name).read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _write_note(app_dir, name, data):
+    path = Path(app_dir) / "_backups" / name
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    os.replace(tmp, path)
+
+
+def custom(app_dir=APP_DIR):
+    """Note de la version personnelle en service, ou {}."""
+    return _read_note(app_dir, CUSTOM_NOTE)
+
+
+def official_ready(app_dir=APP_DIR):
+    return bool(custom(app_dir)) and (Path(app_dir) / "_backups" / OFFICIAL_ZIP).is_file()
+
+
+def pending_local(app_dir=APP_DIR):
+    """Installation préparée pour le prochain démarrage, ou {}."""
+    note = _read_note(app_dir, LOCAL_NOTE)
+    return note if note.get("sha256") and (Path(app_dir) / "_backups" / LOCAL_ZIP).is_file() else {}
+
+
+def drop_local(app_dir=APP_DIR):
+    for name in (LOCAL_NOTE, LOCAL_ZIP):
+        (Path(app_dir) / "_backups" / name).unlink(missing_ok=True)
+
+
+def prepare_local(app_dir, contents, note):
+    """Range la version à poser. ``contents`` : {chemin: octets}. La note est écrite en dernier : sans elle, rien ne s'installe."""
+    drop_local(app_dir)
+    folder = Path(app_dir) / "_backups"
+    folder.mkdir(exist_ok=True)
+    with zipfile.ZipFile(folder / LOCAL_ZIP, "w", zipfile.ZIP_DEFLATED) as z:
+        for rel, body in sorted(contents.items()):
+            z.writestr(rel, body)
+    _write_note(app_dir, LOCAL_NOTE, {**note, "sha256": sha256(folder / LOCAL_ZIP), "at": time.time()})
+
+
+def prepare_official(app_dir=APP_DIR):
+    if not official_ready(app_dir):
+        raise ValueError("Aucune version officielle n'est gardée : la version en service est déjà l'officielle.")
+    drop_local(app_dir)
+    folder = Path(app_dir) / "_backups"
+    shutil.copy2(folder / OFFICIAL_ZIP, folder / LOCAL_ZIP)
+    _write_note(app_dir, LOCAL_NOTE, {"kind": "officielle", "title": "Version officielle", "sha256": sha256(folder / LOCAL_ZIP), "at": time.time()})
+
+
+def apply_local(app_dir=APP_DIR, log=print, tests=True, python=None):
+    """Pose la version préparée. Renvoie sa note, ou None. Même sauvegarde, même contrôle et même retour en arrière qu'une mise à jour."""
+    app_dir = Path(app_dir)
+    note = pending_local(app_dir)
+    if not note:
+        return None
+    folder = app_dir / "_backups"
+    if other_instances(app_dir):
+        raise UpdateError(BUSY)
+    official = note.get("kind") == "officielle"
+    # Retirée de l'attente avant de commencer : une version qui échoue n'est jamais réessayée en boucle.
+    ready = folder / f"pose-{LOCAL_ZIP}"
+    os.replace(folder / LOCAL_ZIP, ready)
+    drop_local(app_dir)
+    title = ("Retour à la version officielle" if official else "Installation de ta version modifiée") + "\n"
+    show = lambda text, percent: show_progress(app_dir, title + text, percent)
+    try:
+        if sha256(ready) != note["sha256"]:
+            raise UpdateError("Le fichier préparé a été modifié : installation refusée.")
+        before = custom(app_dir)
+        saved, _ = apply_archive(ready, app_dir, installed_version(app_dir), tests, python, log, show=show)
+        if official:
+            for name in (CUSTOM_NOTE, OFFICIAL_ZIP):
+                (folder / name).unlink(missing_ok=True)
+        else:
+            if not before:
+                shutil.copy2(saved, folder / OFFICIAL_ZIP)
+            for name in note.get("removed") or []:       # le remplacement ne retire pas un fichier absent de la nouvelle version
+                if re.fullmatch(r"[\w .()-]+", str(name)) and name not in PROTECTED:
+                    (app_dir / name).unlink(missing_ok=True)
+            _write_note(app_dir, CUSTOM_NOTE, {"title": note.get("title", ""), "at": time.time()})
+        show("Terminé.", 100)
+    finally:
+        ready.unlink(missing_ok=True)
+    return note
+
+
+def local_step(app_dir=APP_DIR, box=None, log=print):
+    """Au démarrage : pose la version préparée, s'il y en a une. Vrai si le démarrage doit continuer sans chercher d'autre mise à jour."""
+    if not pending_local(app_dir):
+        return False
+    while box and other_instances(app_dir):
+        if box(f"{BUSY}\n\nClique ensuite sur Réessayer, ou sur Annuler pour garder ta version actuelle.", "Atlas IA – installation", 0x05 | 0x30) != 4:
+            return True
+    try:
+        note = apply_local(app_dir, log)
+        said, icon = ("Atlas est revenu à la version officielle." if note.get("kind") == "officielle" else "Ta version modifiée d'Atlas est en service. Pour revenir en arrière : « Confier un travail », "
+                      "« Le programme d'Atlas », ou REVENIR_VERSION_OFFICIELLE.bat dans le dossier d'Atlas."), 0x40
+    except UpdateError as exc:
+        said, icon = f"L'installation n'a pas abouti :\n{exc}", 0x10
+    log(said)
+    if box:
+        box(said, "Atlas IA – installation", icon)
+    return True
+
+
 def warning_text(warnings):
     n = len(warnings)
     return (f"L'essentiel fonctionne, mais {n} petite{'s' * (n > 1)} vérification{'s' * (n > 1)} "
@@ -643,6 +760,9 @@ def update(cfg=None, info=None, app_dir=APP_DIR, tests=True, log=print, complete
         verify(zip_path, rel["zip"]["name"], sums)
         log("Empreinte SHA-256 vérifiée.")
         saved = apply_archive(zip_path, app_dir, info["current"], tests, log=log, complete=complete, show=show)
+        drop_local(app_dir)                          # préparée pour l'ancienne version : elle la remettrait
+        for name in (CUSTOM_NOTE, OFFICIAL_ZIP):
+            (Path(app_dir) / "_backups" / name).unlink(missing_ok=True)
         show("Terminé.", 100)
         return saved
 
@@ -665,9 +785,15 @@ def _message_box(text, title, flags):
     return ctypes.windll.user32.MessageBoxW(None, text, title, flags | MB_TOPMOST | MB_SETFOREGROUND)
 
 
+CUSTOM_WARNING = ("Attention : elle remplacera les changements faits au programme d'Atlas. Ils restent dans « Le programme d'Atlas », "
+                  "où tu pourras les reporter.\n\n")
+
+
 def gui(cfg):
     """Mode utilisé par la fenêtre Atlas-IA.exe : aucune console, questions en boîte de dialogue."""
     title = "Atlas IA – mise à jour"
+    if local_step(box=_message_box if os.name == "nt" else None, log=lambda *a: print(*a, flush=True)):
+        return 0
     if not cfg["actif"]:
         return 0
     try:
@@ -684,7 +810,7 @@ def gui(cfg):
              f"Raison : {last.get('reason', '')[:300]}\n\n"
              if last.get("state") == "annulee" and last.get("version") == rel["version"] else "")
     question = (f"Une nouvelle version d'Atlas est disponible : {rel['version']}\n"
-                f"Version installée : {info['current']}\n\n{again}{notes}\n\n"
+                f"Version installée : {info['current']}\n\n{again}{CUSTOM_WARNING if custom() else ''}{notes}\n\n"
                 "L'installer maintenant ? Atlas sauvegarde ta version, installe la nouvelle et la vérifie. "
                 "La fenêtre d'Atlas montre l'avancement : laisse-la ouverte.")
     if _message_box(question, title, 0x04 | 0x20) != 6:  # MB_YESNO | MB_ICONQUESTION
@@ -709,7 +835,7 @@ def gui(cfg):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description="Mise à jour d'Atlas depuis GitHub")
-    p.add_argument("action", choices=["check", "apply", "demarrage", "gui"], nargs="?", default="apply")
+    p.add_argument("action", choices=["check", "apply", "demarrage", "gui", "officielle"], nargs="?", default="apply")
     p.add_argument("--oui", action="store_true", help="Installer sans demander confirmation")
     p.add_argument("--sans-tests", action="store_true", help="Ne rien vérifier après la mise à jour")
     p.add_argument("--tests-complets", action="store_true", help="Lancer aussi toute la suite de tests (plusieurs minutes)")
@@ -718,7 +844,17 @@ def main(argv=None):
     cleanup_old()
     if args.action == "gui":
         return gui(cfg)
+    if args.action == "officielle":                  # secours, si l'écran d'une version modifiée ne marche plus
+        try:
+            prepare_official()
+        except ValueError as exc:
+            print(exc)
+            return 0
+        local_step()
+        return 0
     quiet = args.action == "demarrage"
+    if quiet and local_step():
+        return 0
     if quiet and not cfg["actif"]:
         return 0
     try:

@@ -11,6 +11,7 @@ from .avis import Notices
 from .createur import Creator
 from .google import WORDS, Google
 from .methodes import Methods
+from .programme import Programme
 from .reflexes import Reflexes
 from .routeur import LABELS
 from .sandbox import run_snippet
@@ -49,6 +50,9 @@ class Plus:
         self.agent = Agent(path, state.share, state.memory, state.connectors, self._code, self.methods, state.activity, self.notices.add)
         self.agent.allowed = lambda: state.evolutive.mode != "strict"
         self.agent.extras += [self._google_tools, self._browser_tools, self._pc_tools]
+        self.programme = Programme(path, self.agent, state.activity, self.notices.add)      # v0.63.0 : Atlas travaille sur une copie de lui-même
+        self.agent.extras.append(self.programme.tools)
+        self.agent.folder_ready = self.programme.guide
         self.agent.on_end.append(self._learn)
         self.agent.advice = self._advice
         self.agent.risky = lambda data: self.reflexes.predict("risque", self.reflexes.features(data["goal"], data["rights"]), 0.7) == "à revoir"
@@ -79,6 +83,7 @@ class Plus:
         self.reflexes.stop.set()
         self.tasks.close()
         self.savoir.close()
+        self.programme.close()
         self.phone.close()
         self.agent.close()
 
@@ -233,6 +238,12 @@ class Plus:
             return {**self.agent.status(), "methods": self.methods.list(), "skills": self.methods.ripe()}
         if path == "agent/run":
             return self.agent.detail(q.get("id", ""))
+        if path == "agent/diff":
+            return self.agent.diff(q.get("id", ""))
+        if path == "programme":
+            return self.programme.view()
+        if path == "programme/diff":
+            return self.programme.diff(q.get("id", ""))
         if path == "taches":
             return self.tasks.status()
         if path == "avis":
@@ -255,7 +266,12 @@ class Plus:
         actions = {
             "agent/start": lambda: a.start(d.get("goal"), d.get("folder"), d.get("rights"), d.get("plan"), agent=d.get("agent", "")),
             "agent/config": lambda: a.configure(d), "agent/stop": lambda: a.stop(rid), "agent/resume": lambda: a.resume(rid), "agent/delete": lambda: a.delete(rid), "agent/undo": lambda: a.undo(rid),
-            "agent/reply": lambda: a.reply(rid, d.get("pending"), d.get("allow"), d.get("text", ""), d.get("plan")),
+            "agent/reply": lambda: a.reply(rid, d.get("pending"), d.get("allow"), d.get("text", ""), d.get("plan"), d.get("always") is True),
+            "agent/tell": lambda: a.tell(rid, d.get("text")),
+            "programme/create": lambda: self.programme.create(d.get("folder")), "programme/renew": lambda: self.programme.renew(rid), "programme/forget": lambda: self.programme.forget(rid),
+            "programme/test": lambda: self.programme.test(rid), "programme/stop": lambda: self.programme.halt(), "programme/try": lambda: self.programme.trial(rid), "programme/try/stop": lambda: self.programme.trial_stop(),
+            "programme/install": lambda: self.programme.install(rid, d.get("digest")), "programme/cancel": lambda: self.programme.cancel_install(), "programme/official": lambda: self.programme.official(),
+            "programme/withdraw": lambda: self.programme.withdraw(rid), "programme/reapply": lambda: self.programme.reapply(rid), "programme/delete": lambda: self.programme.delete(rid),
             "agent/judge": lambda: a.judge(rid, d.get("good") is True, d.get("note", "")),
             "agent/method/delete": lambda: (self.methods.delete(rid), self.get("agent", {}))[1],
             "agent/method/skill": lambda: self.make_skill(rid),

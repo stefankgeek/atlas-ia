@@ -93,6 +93,25 @@ def agent(state):
               travail("b" * 12, "Prépare la liste des garanties qui se terminent cette année", "accord", created=NOW + 60, steps=[], ops=[], plan=[],
                       pending={"id": "p1", "kind": "plan", "at": NOW, "plan": ["Lire les bons de garantie du dossier", "Garder ceux qui se terminent en 2026", "Écrire la liste dans garanties.xlsx"]})):
         plus.agent.runs[d["id"]] = Run(plus.agent, d)
+    shop = {"folder": "D:\\Projets\\boutique", "rights": ["dossier", "ecriture", "commandes"], "plan": ["Trouver l'erreur", "La corriger", "Lancer les tests"]}
+    code = [{"n": i, "at": NOW, "tool": t, "arguments": a, "result": r, "state": "faite", "etape": i, "why": w} for i, (t, a, r, w) in enumerate((
+        ("chercher_code", {"texte": "def total"}, "panier.py:12: def total(articles):", "trouver le calcul"), ("remplacer_lignes", {"chemin": "panier.py", "debut": 13, "fin": 13}, "Modifié : panier.py", "le panier vide n'était pas prévu"),
+        ("lancer_commande", {"commande": "python -m unittest"}, "Réussie (code 0), 0.4 s", "vérifier")), 1)]
+    for d in (travail("c" * 12, "Corrige l'erreur quand le panier est vide", "termine", **{**shop, "created": NOW - 60}, steps=code, ops=[{"op": "modifie", "path": "panier.py", "backup": "x", "sha": ""}, {"op": "cree", "path": "test_vide.py", "backup": None, "sha": ""}],
+                      summary="La page des commandes utilise maintenant le même calcul. Les **8 tests** réussissent.",
+                      talk=[{"who": "atlas", "at": NOW, "text": "Un panier vide donne **0,00 €**. J'ai ajouté un test, et les 7 tests réussissent."}, {"who": "toi", "at": NOW, "text": "Maintenant, fais la même chose pour la page des commandes."},
+                            {"who": "atlas", "at": NOW, "text": "La page des commandes utilise maintenant le même calcul. Les **8 tests** réussissent."}]),
+              travail("d" * 12, "Ajoute un test pour les remises", "accord", **{**shop, "created": NOW - 90}, steps=code[:2], ops=[], pending={"id": "p2", "kind": "accord", "at": NOW, "tool": "lancer_commande", "label": "Lancer une commande", "key": "x",
+                      "text": "Atlas veut lancer cette commande dans le dossier. Elle tourne avec tes droits sur ce PC : lis-la avant d'accepter.", "why": "vérifier le nouveau test", "arguments": {"commande": "python -m unittest test_remises"}})):
+        plus.agent.runs[d["id"]] = Run(plus.agent, d)
+    plus.agent.diff = lambda rid: {"files": [
+        {"path": "panier.py", "from": "panier.py", "state": "modifié", "more": 3, "less": 1, "text": "@@ -10,5 +10,7 @@\n \n \n def total(articles):\n-    return max(a.prix for a in articles) + port(articles)\n+    if not articles:\n+        return 0\n+    return sum(a.prix for a in articles) + port(articles)"},
+        {"path": "test_vide.py", "from": "test_vide.py", "state": "nouveau", "more": 2, "less": 0, "text": "@@ -0,0 +1,2 @@\n+def test_panier_vide():\n+    assert total([]) == 0"}]}
+    plus.programme.view = lambda: {
+        "version": "", "app": "", "pending": {}, "job": {"active": False, "id": "", "text": "", "error": ""}, "trial": None, "custom": {"at": NOW}, "official": True,
+        "copies": [{"id": "c1", "path": "C:\\Users\\moi\\Documents\\Atlas - copie de travail", "exists": True, "count": 3, "files": [], "digest": "x", "outdated": False, "screen": True, "tried": True, "block": "", "conflicts": [],
+                    "tested": {"ok": True, "current": True, "text": "1 230 tests réussis.", "detail": ""}}],
+        "changes": [{"id": "g1", "title": "Ajoute un bouton pour effacer le texte de ma question", "at": NOW - 86400, "files": ["atlas/static/app.js", "atlas/static/index.html"], "tests": "1 229 tests réussis.", "state": "applique", "applied": True}]}
     plus.methods.rows = [{"id": "m1", "goal": "Range les photos de vacances par mois", "good": True, "note": "Garde les noms d'origine", "path": [], "at": NOW, "words": []}]
     plus.tasks.rows = [{"id": "t1", "created": NOW, "name": "Veille solaire", "goal": "Cherche les nouveautés sur les panneaux solaires et résume-les", "kind": "semaine", "time": "08:30", "days": [0], "every": 0, "at": 0, "folder": "", "rights": ["web"], "remind": False,
                         "catch_up": True, "enabled": True, "next": NOW + 86400, "tries": 0, "late": [], "remarks": ["Cinq lignes au plus"], "history": [{"at": NOW - 600000, "run": "a" * 12}]},
