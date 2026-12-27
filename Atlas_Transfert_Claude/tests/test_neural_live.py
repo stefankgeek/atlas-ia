@@ -258,7 +258,7 @@ class WindowTests(unittest.TestCase):
         source = (Path(carte.__file__).parents[3] / "bureau/src-tauri/src/main.rs")
         if not source.is_file():
             self.skipTest("Sources de la fenêtre absentes de cette installation.")
-        self.assertIn('Some("--neural-live")', source.read_text(encoding="utf-8"))
+        self.assertIn('black_box("--neural-live")', source.read_text(encoding="utf-8"))
 
 
 class ScreenTests(unittest.TestCase):
