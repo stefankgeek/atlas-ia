@@ -68,13 +68,13 @@ Conseil: Sans la case, Atlas n'utilise qu'une IA au moins à moitié aussi gross
 ## parc-rejoindre | Prêter ce PC à un autre Atlas
 reglages: parc-invitation
 saisie: parc-invitation=atlas:192.168.1.20:47814:12345678:empreinte-de-l-autre-pc
-questions: prêter mon pc à un autre atlas ; coller une invitation ; relier deux pc windows au mini datacenter ; ne plus prêter ce pc
+questions: prêter mon pc à un autre atlas ; l'autre pc ne répond pas ; rejoindre ne marche pas ; coller une invitation ; relier deux pc windows au mini datacenter ; ne plus prêter ce pc
 mots: prêter rejoindre invitation autre pc windows aider
 voir: parc-ajouter inscrire-machine parc-securite
 Deux PC qui ont Atlas peuvent s'aider : l'un prête sa puissance, l'autre l'utilise.
-Comment: Sur l'autre PC, « Ajouter un appareil », puis copie l'invitation du milieu. | Ici, colle-la et appuie sur « Rejoindre ». | « Ne plus prêter ce PC » coupe tout et efface le lien.
+Comment: Sur le PC qui sera aidé, « Ajouter un appareil », puis copie la ligne « atlas: » sous « Un autre PC Windows ». | Sur le PC qui aide, colle-la et appuie sur « Rejoindre ». | « L'autre PC ne répond pas » : allume Tailscale sur les deux PC, et vérifie que le mini-datacenter de l'autre est démarré. | « Ne plus prêter ce PC » coupe tout et efface le lien.
 Exemple: Le PC fixe garde tes discussions, le portable lui prête sa mémoire.
-Conseil: Tes conversations et tes fichiers ne sont pas partagés entre les deux Atlas. Atlas doit rester ouvert sur les deux PC, à la même version.
+Conseil: Quand Windows classe le réseau en « Public », son pare-feu bloque la liaison directe ; Tailscale l'évite. Tes conversations et tes fichiers ne sont pas partagés entre les deux Atlas. Atlas doit rester ouvert sur les deux PC, à la même version.
 
 ## parc-telephone | Faire calculer un iPhone ou un Android sans rien installer
 ouvre: phone-open

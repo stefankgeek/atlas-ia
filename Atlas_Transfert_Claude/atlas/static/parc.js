@@ -35,7 +35,7 @@
       inside.append(qr(d.qr),el("p","hint","Installe Termux depuis F-Droid. Ce dessin contient la ligne à y coller, pas une adresse : l'appareil photo seul ouvrirait une recherche."));more.append(el("summary","","Android avec Termux, pour travailler écran éteint"),inside);
       text.append(el("h4","","Un téléphone ou une tablette"),el("p","hint","Rien à installer dessus, sauf Tailscale. Atlas affiche un dessin à photographier."),button("Relier un téléphone",toPhone,"primary"),
         el("h4","","Raspberry Pi, NAS, Linux ou Mac"),el("p","hint","Colle cette ligne dans un terminal de l'appareil."),copyRow(d.command),
-        el("h4","","Un autre PC Windows"),el("p","hint","Installe Atlas dessus, puis colle cette invitation dans « Mini-datacenter », « Prêter ce PC à un autre Atlas »."),copyRow(d.invitation),more,count);
+        el("h4","","Un autre PC Windows"),el("p","hint","Installe Atlas dessus, puis colle cette invitation dans « Mini-datacenter », « Prêter ce PC à un autre Atlas »."),copyRow(d.invitation),...(d.public?[el("p","warning-text","Windows classe le réseau de ce PC en « Public » et peut bloquer la liaison. "+(d.away?"Garde Tailscale allumé sur les deux PC : la liaison passe alors par lui.":"Installe Tailscale sur les deux PC, avec le même compte, puis refais une invitation."))]:[]),more,count);
       box.replaceChildren(text);box.classList.remove("hidden");
       clearInterval(left);const tick=()=>{const s=Math.max(0,Math.round(d.until-Date.now()/1000));count.textContent=s?"Valable encore "+Math.floor(s/60)+" min "+String(s%60).padStart(2,"0")+" s, pour un seul appareil.":"Invitation expirée.";if(!s)clearInterval(left)};tick();left=setInterval(tick,1000);
     }catch(e){say(e.message)}

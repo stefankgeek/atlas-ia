@@ -4159,13 +4159,14 @@ Deux PC qui ont Atlas peuvent s'aider : l'un prête sa puissance, l'autre l'util
 
 **Comment faire**
 
-- Sur l'autre PC, « Ajouter un appareil », puis copie l'invitation du milieu.
-- Ici, colle-la et appuie sur « Rejoindre ».
+- Sur le PC qui sera aidé, « Ajouter un appareil », puis copie la ligne « atlas: » sous « Un autre PC Windows ».
+- Sur le PC qui aide, colle-la et appuie sur « Rejoindre ».
+- « L'autre PC ne répond pas » : allume Tailscale sur les deux PC, et vérifie que le mini-datacenter de l'autre est démarré.
 - « Ne plus prêter ce PC » coupe tout et efface le lien.
 
 **Exemple** : Le PC fixe garde tes discussions, le portable lui prête sa mémoire.
 
-**Conseil** : Tes conversations et tes fichiers ne sont pas partagés entre les deux Atlas. Atlas doit rester ouvert sur les deux PC, à la même version.
+**Conseil** : Quand Windows classe le réseau en « Public », son pare-feu bloque la liaison directe ; Tailscale l'évite. Tes conversations et tes fichiers ne sont pas partagés entre les deux Atlas. Atlas doit rester ouvert sur les deux PC, à la même version.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/parc-rejoindre.webp" alt="Capture : Prêter ce PC à un autre Atlas" width="620">
 

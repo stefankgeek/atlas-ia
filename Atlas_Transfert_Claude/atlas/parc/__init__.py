@@ -11,6 +11,7 @@ Rien n'est inventé : une puissance non mesurée reste vide, et des watts estim�
 import hashlib
 import hmac
 import json
+import re
 import secrets
 import subprocess
 import sys
@@ -605,7 +606,7 @@ class Parc:
         if name == "inviter":
             from ..qr import matrix
             out = self.invite()
-            return {**out, "qr": matrix(out["command"])}
+            return {**out, "qr": matrix(out["command"]), "public": public_network(), "away": any(h.startswith("100.") for h in out["hosts"])}
         if name == "mode":
             if data.get("mode") not in MODES:
                 raise ValueError("Mode inconnu.")
@@ -644,6 +645,13 @@ class Parc:
         if name == "quitter":
             return Join.leave(self)
         raise ValueError("Action inconnue.")
+
+
+def public_network():
+    """Windows classe un réseau de ce PC en « Public » : son pare-feu y refuse d'ordinaire les autres appareils. Lecture seule."""
+    if sys.platform != "win32":
+        return False
+    return "public" in appareil.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", "Get-NetConnectionProfile | ForEach-Object { $_.NetworkCategory.ToString() }"], 8).lower()
 
 
 def clean_safe(data):
@@ -762,11 +770,20 @@ class Join:
             _, err = p.communicate(timeout=60)
         except subprocess.TimeoutExpired:
             p.kill()
-            raise ValueError("L'autre PC ne répond pas.") from None
+            raise ValueError(cls.blocked(invitation)) from None
         if p.returncode:
+            if re.search(r"timed out|WinError 100(60|61|65|51)|refused|unreachable|No route", err.decode("utf-8", "replace")):
+                raise ValueError(cls.blocked(invitation))
             raise ValueError(err.decode("utf-8", "replace").strip().removeprefix("Atlas : ")[-300:] or "L'autre PC a refusé.")
         cls.resume(parc)
         return parc.view()
+
+    @staticmethod
+    def blocked(invitation):
+        """Aucune adresse de l'autre PC n'a répondu : ce qu'il faut vérifier, du plus simple au plus rare."""
+        away = any(h.startswith("100.") for h in appareil.parse_invite(invitation)[0])
+        return ("L'autre PC ne répond pas. Vérifie qu'Atlas y est ouvert et que son mini-datacenter est démarré. " +
+                ("Allume Tailscale sur les deux PC, puis recommence : Windows bloque souvent la liaison directe." if away else "Allume Tailscale sur les deux PC, puis crée une nouvelle invitation : le pare-feu de Windows bloque souvent la liaison directe."))
 
     @classmethod
     def resume(cls, parc):

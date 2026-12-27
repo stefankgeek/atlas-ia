@@ -960,6 +960,10 @@ class Link:
 
 
 def parse_invite(value):
+    if re.match(r"\s*https?://", value):
+        raise ValueError("C'est une adresse de page, pas une invitation. Copie la ligne qui commence par « atlas: », sous « Un autre PC Windows ».")
+    if re.match(r"\s*curl\b", value):
+        raise ValueError("Cette ligne est pour Linux, Mac ou un Raspberry Pi. Entre deux PC Windows, copie celle qui commence par « atlas: ».")
     m = re.match(r"^atlas:([0-9.,]+):(\d{2,5}):(\d{8}):([0-9a-f]{64})$", re.sub(r"\s+", "", value))
     if not m:
         raise ValueError("Invitation illisible. Copie-la en entier depuis Atlas, « Mini-datacenter », « Ajouter un appareil ».")
