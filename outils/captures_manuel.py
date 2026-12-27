@@ -191,6 +191,10 @@ def networks(state):
     add("addition", dense(128, 256), 85278, .97, 2400, 2, origin="croissance : élargir", parent=old, avant=.953, neurones_ajoutés=128)
     for i, (domain, dims, params, score) in enumerate((("parenthèses", (64,), 19970, .985), ("résistances", (96,), 6760, 1.0), ("ohm", (128, 128), 53672, .146), ("inv-code-1", (128,), 22676, .976), ("hexadécimal", (64,), 7272, .083))):
         add(domain, dense(*dims), params, score, 1900 - 300 * i)
+    # L'électronique de niveau 1 s'appuie sur ce que la loi d'Ohm a appris.
+    joined = dense(96)
+    joined["couches"].append({"op": "résiduel", "corps": [{"op": "liaison", "domaine": "ohm", "réseau": 1, "longueur": 8, "fenêtres": 1, "couches": dense(128, 128)["couches"]}, {"op": "dense", "dim": 32}, {"op": "activation", "f": "gelu"}, {"op": "dense", "dim": 96}]})
+    add("inv-electronique-1", joined, 76000, .904, 240, 2, origin="croissance : relier", neurones_ajoutés=128)
     state.evolutive.config["active"] = True
 
 

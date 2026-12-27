@@ -126,7 +126,7 @@ Sept choses différentes, qu'Atlas ne mélange pas :
 | **Skills et agents** | Des méthodes écrites sont ajoutées à la consigne | Non |
 | [**Méthodes**](docs/MANUEL.md#avis-travail) | Quand tu dis « Bon résultat » ou « À revoir », Atlas garde la façon de faire ou ta remarque pour un travail proche | Non |
 | [**Réflexes**](docs/MANUEL.md#reflexes) | Atlas crée de petits réseaux de neurones à partir de tes corrections et les utilise pour choisir : sujet, prochaine action, travail à surveiller. Un réseau ne sert que s'il bat la méthode habituelle | Non, ils travaillent à côté d'elle |
-| [**Petits réseaux**](docs/MANUEL.md#ia-se-developpe) | Ils naissent, gagnent des neurones et s'inventent des exercices. Un changement n'est gardé que si l'examen ne baisse pas | Non, ils travaillent à côté d'elle |
+| [**Petits réseaux**](docs/MANUEL.md#ia-se-developpe) | Ils naissent, gagnent des neurones, se relient entre eux et s'inventent des exercices. Un changement n'est gardé que si l'examen ne baisse pas | Non. L'un d'eux reconnaît les calculs que tu demandes, et une formule répond |
 | **Neurones de l'IA** | Un entraînement, un mélange ou un allégement crée une variante, notée avant d'être utilisée | Oui |
 | **Nouvelle IA** | Tu installes un modèle plus récent, souvent le progrès le plus net | Remplacée |
 
@@ -642,11 +642,12 @@ Un second système, **expérimental**, à côté du modèle de langage. Ses rés
 | Fonction | Ce qu'elle fait |
 |---|---|
 | [Ses progrès](docs/MANUEL.md#ia-se-developpe) | Scores avant et après, neurones gagnés, réponses à côté semaine par semaine, et ce que ton matériel permet. |
+| [Calcul reconnu](docs/MANUEL.md#calcul-reconnu) | Dans le chat, un réseau comprend un calcul demandé avec tes mots, même mal écrits ; une formule exacte répond. Au moindre doute, l'IA répond comme avant. |
 | [Exercices inventés](docs/MANUEL.md#exercices-inventes) | Atlas s'en crée de plus difficiles quand il réussit, règle sa vitesse et apprend quelle machine confier à quelle tâche. |
 | [Modes](docs/MANUEL.md#evolutive-mode) | De « Observation », sans effet sur le chat, à « Indépendance stricte », sans aucun modèle de langage. |
 | [Pause et urgence](docs/MANUEL.md#evolutive-urgence) | Suspend ou coupe les moteurs. |
 | [ACEE](docs/MANUEL.md#acee) | Raisonne avec des faits et des règles : calcul, suites, logique, comparaison. |
-| [DNGE et ANRE](docs/MANUEL.md#dnge-anre) | DNGE fait grandir de petits réseaux, ANRE invente et compare des architectures. La version de PyTorch utilisée est affichée. |
+| [DNGE et ANRE](docs/MANUEL.md#dnge-anre) | DNGE fait grandir de petits réseaux et les relie, ANRE invente et compare des architectures. La version de PyTorch utilisée est affichée. |
 | [Guardian](docs/MANUEL.md#limites-guardian) | Limite processeur, mémoire et températures, et arrête ce qui dépasse. |
 | [Rapport du jour](docs/MANUEL.md#rapport-jour) | Ce qui a été appris, créé et rejeté. |
 
@@ -669,7 +670,7 @@ Un second système, **expérimental**, à côté du modèle de langage. Ses rés
 | [Windows fluide](docs/MANUEL.md#windows-fluide) | Les tâches de fond attendent quand tu te sers du PC et reprennent en ton absence. |
 | [Protection du PC](docs/MANUEL.md#protection-pc) | Arrête Atlas si la carte graphique chauffe trop ou si la mémoire vive manque. |
 | [Tout arrêter](docs/MANUEL.md#tout-arreter) | Coupe ce qu'Atlas est en train de faire et libère la mémoire. |
-| [Atlas Neural Live](docs/MANUEL.md#neural-live) | Atlas en 3D et en direct : processus, cœurs, carte graphique, IA, experts, mémoire, appareils et paquets. Les neurones créés par Atlas y apparaissent un par un, en doré pendant 24 heures. Uniquement du mesuré. Dans Atlas ou dans sa propre fenêtre, aux couleurs du thème choisi. |
+| [Atlas Neural Live](docs/MANUEL.md#neural-live) | Atlas en 3D et en direct : processus, cœurs, carte graphique, IA, experts, mémoire, appareils et paquets. Les neurones créés par Atlas y apparaissent un par un, en doré pendant 24 heures, avec un trait doré entre deux réseaux reliés. Uniquement du mesuré. Dans Atlas ou dans sa propre fenêtre, aux couleurs du thème choisi. |
 | [Le noyau](docs/MANUEL.md#noyau) | Ton PC et tes appareils un par un : connecté ou non, télécommande ou calcul, charge, agent et skill en cours. |
 | [Jauges](docs/MANUEL.md#charge-pc) | CPU, GPU, RAM et VRAM en direct, en bas du menu. |
 | [Activité en direct](docs/MANUEL.md#activite) | Fait défiler ce qu'Atlas fait : modèles chargés en mémoire, questions, souvenirs, apprentissage, erreurs. |

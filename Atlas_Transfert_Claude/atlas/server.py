@@ -1234,6 +1234,15 @@ class Handler(BaseHTTPRequestHandler):
                         meta={"sources":[],"memory":[],"query":"","warnings":[],"model":"","devices":True}
                         m.add_exchange(cid,user,seen,meta)
                         self.json({"answer":seen,"metadata":meta});return
+                    solved=None if files or images or user.strip().startswith("=") else evo.calculate(user)
+                    if solved:
+                        # v0.64.0 : reconnu par un réseau créé par Atlas, puis calculé par une formule : aucune IA ne devine.
+                        answer,info=solved
+                        meta={"sources":[],"memory":[],"query":"","warnings":[],"model":"","reconnu":info}
+                        paquets.emit("APP","s:interface",f"dnge:{info['réseau']}",f"Demande reconnue : {info['genre']}")
+                        m.add_exchange(cid,user,answer,meta)
+                        self.state.activity.say("question","Calcul reconnu par un réseau d'Atlas et fait par une formule, sans modèle de langage.",repeat=0)
+                        self.json({"answer":answer,"metadata":meta});return
                     evo.user_active()   # Guardian suspend les moteurs : ta demande reste prioritaire
                     own=None if user.strip().startswith("=") or files else evo.chat_answer(user)
                     if own:

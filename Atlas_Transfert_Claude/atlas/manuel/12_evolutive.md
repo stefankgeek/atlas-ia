@@ -5,14 +5,14 @@ fenetre: ev8-dialog
 ## ia-se-developpe | Comment ton IA se développe, et comment t'en rendre compte
 ouvre: evotab:progres
 montre: #ev8-tab-progres section.panel
-questions: comment mon ia se développe ; est-ce que mon ia progresse ; comment savoir si l'ia apprend ; mon ia crée des neurones ; voir les nouveaux neurones ; l'ia évolue seule ; auto évolution
-mots: progrès développement évolution neurones grandir apprendre score examen seule autonome
-voir: exercices-inventes entrainer-morceaux neural-live dnge-anre retiens-le creations
+questions: comment mon ia se développe ; est-ce que mon ia progresse ; comment savoir si l'ia apprend ; mon ia crée des neurones ; voir les nouveaux neurones ; l'ia évolue seule ; est-ce que les nouveaux neurones servent ; relier les réseaux entre eux ; auto évolution
+mots: progrès développement évolution neurones liaison relier interconnexion grandir apprendre score examen seule autonome
+voir: calcul-reconnu exercices-inventes entrainer-morceaux neural-live dnge-anre retiens-le creations
 Ton IA avance de trois façons, et « Ses progrès » montre ce qui a vraiment été mesuré.
 Pourquoi: Une IA ne grandit pas parce qu'on lui parle. Elle grandit quand quelque chose de nouveau est créé, passe un examen et est gardé.
-Comment: Ses petits réseaux : ils naissent, gagnent des neurones et passent un examen. Un changement n'est gardé que si la note ne baisse pas. | L'IA qui te parle : elle apprend tes corrections et tes notes pendant un entraînement. Elle ne change pas entre deux entraînements. | Sa façon de t'écouter : elle relit plus de la discussion, consulte le manuel et réfléchit seule quand la question est difficile. | Pour le voir : ouvre « Laboratoire IA », puis « Ses progrès ». Compare « Score au départ » et « Score aujourd'hui ». | Dans Atlas Neural Live, le cadre en haut à gauche compte les nouveaux neurones. Ils brillent en doré pendant 24 heures. Clique sur un réseau de la liste pour lire sa note et la machine qui l'a entraîné.
+Comment: Ses petits réseaux : ils naissent, gagnent des neurones et passent un examen. Un changement n'est gardé que si la note ne baisse pas. | Ses liaisons : un réseau peut s'appuyer sur ce qu'un autre a appris. Il en reçoit une copie, qu'il adapte ; l'autre ne change pas. | L'IA qui te parle : elle apprend tes corrections et tes notes pendant un entraînement. Elle ne change pas entre deux entraînements. | Sa façon de t'écouter : elle relit plus de la discussion, consulte le manuel et réfléchit seule quand la question est difficile. | Pour le voir : ouvre « Laboratoire IA », puis « Ses progrès ». Compare « Score au départ » et « Score aujourd'hui ». | Dans Atlas Neural Live, le cadre en haut à gauche compte les nouveaux neurones. Ils brillent en doré pendant 24 heures. Un trait doré entre deux réseaux est une liaison. Clique sur un réseau de la liste pour lire sa note et la machine qui l'a entraîné.
 Exemple: « Nombres hexadécimaux : 8 % au départ, 95 % aujourd'hui, 96 neurones puis 160 » veut dire que ce réseau a grandi et réussit mieux.
-Conseil: Les petits réseaux travaillent à côté : ils ne rendent pas l'IA du chat plus savante. Pour elle, regarde « Versions de l'IA du chat entraînées » et « À côté, selon toi ».
+Conseil: Un réseau est en service dès qu'il a réussi son examen, mais la plupart servent à progresser sur des exercices, pas à te répondre. Trois sortes te servent directement : celui qui reconnaît tes calculs dans le chat, les Réflexes, et celui qui choisit la machine. Ils ne rendent pas l'IA du chat plus savante. Pour elle, regarde « Versions de l'IA du chat entraînées » et « À côté, selon toi ».
 
 ## exercices-inventes | Elle s'invente des exercices et se règle seule
 ouvre: evotab:progres
@@ -21,7 +21,7 @@ questions: exercices inventés ; atlas invente ses exercices ; auto-réglage ; a
 mots: inventer exercice niveau autonome réglage optimiser vitesse machines répartir
 voir: ia-se-developpe parc-reseaux limites-guardian
 Quand elle réussit ses exercices, elle en crée de plus difficiles, dans cinq matières : calcul, code, électronique, texte et bases de numération.
-Comment: Active l'intelligence évolutive en mode « Évolution permanente ». | Atlas essaie plusieurs réglages de calcul sur ce PC et garde le plus rapide. Il recommence si le matériel change. | Il crée un réseau, le fait grandir, puis s'invente un exercice du niveau suivant. | Avec au moins deux appareils reliés et 150 mesures, un réseau apprend quelle machine confier à quelle tâche.
+Comment: Active l'intelligence évolutive en mode « Évolution permanente ». | Atlas essaie plusieurs réglages de calcul sur ce PC et garde le plus rapide. Il recommence si le matériel change. | Il crée un réseau, l'agrandit et le relie aux autres en priorité, puis s'invente un exercice du niveau suivant. | Avec au moins deux appareils reliés et 150 mesures, un réseau apprend quelle machine confier à quelle tâche.
 Exemple: Un PC portable lent sur les gros calculs en reçoit moins, sans réglage de ta part.
 Conseil: Le réseau des machines n'est utilisé que s'il fait mieux que la règle simple. Sinon, Atlas garde la règle simple.
 
@@ -61,10 +61,10 @@ montre: #ev8-tab-anre .memory-toggle
 questions: c'est quoi dnge ; c'est quoi anre ; pytorch absent dans la croissance neuronale ; pytorch ne démarre pas ; accepter une expérience ; préautoriser les expériences
 mots: dnge anre réseau neuronal architecture recherche expérience pytorch
 voir: evolutive-mode limites-guardian poids-prepares
-DNGE fait grandir de petits réseaux neuronaux. ANRE invente et compare de nouvelles architectures.
-Comment: Ouvre « Croissance neuronale — DNGE » ou « Recherche neuronale — ANRE ». | Accepte ou refuse les expériences proposées. | Coche « Préautoriser les expériences courtes » pour qu'elles démarrent seules. | Dans DNGE, « Restaurer » remet un ancien réseau.
+DNGE fait grandir de petits réseaux neuronaux et les relie entre eux. ANRE invente et compare de nouvelles architectures.
+Comment: Ouvre « Croissance neuronale — DNGE » ou « Recherche neuronale — ANRE ». | Accepte ou refuse les expériences proposées. | Coche « Préautoriser les expériences courtes » pour qu'elles démarrent seules. | DNGE a trois façons d'agrandir : « élargir » ajoute des neurones à une couche, « approfondir » ajoute une couche, « relier » ajoute ce qu'un autre réseau a appris. | Un essai qui n'aide pas est rejeté. Après quatre essais sans progrès, ce réseau se repose et laisse la place aux autres. | Dans DNGE, « Restaurer » remet un ancien réseau.
 Exemple: La case « PyTorch » montre la version installée, comme « 2.16.0+cpu ». « +cpu » veut dire version processeur : elle suffit pour ces petits réseaux.
-Conseil: Si « PyTorch absent » s'affiche, appuie sur « Vérifier & réparer ». « PyTorch ne démarre pas » veut dire qu'il est installé mais que Windows refuse un de ses fichiers : la raison est écrite dessous. Ces réseaux sont petits et spécialisés. Ils ne remplacent pas l'IA du chat.
+Conseil: Si « PyTorch absent » s'affiche, appuie sur « Vérifier & réparer ». « PyTorch ne démarre pas » veut dire qu'il est installé mais que Windows refuse un de ses fichiers : la raison est écrite dessous. Atlas agrandit tant que la mémoire libre le permet : plus ton PC en a, plus ses réseaux peuvent grandir. Ces réseaux sont petits et spécialisés. Ils ne remplacent pas l'IA du chat.
 
 ## limites-guardian | Guardian : protéger le PC
 ouvre: evotab:guardian
