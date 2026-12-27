@@ -1218,7 +1218,7 @@ class Client:
                     timing = d.get("timings") or timing
                     for c in d.get("choices") or []:
                         out.append((c.get("delta") or {}).get("content") or "")
-        return {"texte": "".join(out), "ia": model[0], "tokens": timing.get("predicted_n"), "vitesse": round(timing.get("predicted_per_second") or 0, 2)}
+        return {"texte": "".join(out), "ia": model[0], "tokens": timing.get("predicted_n"), "vitesse": round(timing.get("predicted_per_second") or 0, 2), "lecture": round(timing.get("prompt_per_second") or 0, 2)}
 
     def work(self, task):
         with self.lock:

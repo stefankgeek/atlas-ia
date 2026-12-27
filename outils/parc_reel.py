@@ -89,7 +89,7 @@ def main():
     s.neurolab = types.SimpleNamespace(models=lambda: [{"name": name, "gb": model[3] / 1e9, "ok": True, "arch": "qwen3"}], source=lambda n: (path, {}))
     s.evolutive = types.SimpleNamespace(mode="classique", store=Store(data / "evolutive" / "evolutive.db"), dir=data / "evolutive")
     parc = Parc(s)
-    parc.config["port"] = 0
+    parc.config.update(port=0, auto=False)
     parc.start()
     parc.switch(True)
     home, device = WORK / "appareil", None

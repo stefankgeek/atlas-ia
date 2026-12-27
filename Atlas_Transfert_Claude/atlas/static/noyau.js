@@ -43,7 +43,7 @@
     const c=el("div","core-card"),head=el("div","core-head"),pill=el("span","core-state "+state,label);head.append(el("strong","",title),pill);c.append(head);if(text)c.append(el("p","",text));
     const rows=meters.filter(m=>known(m[1]));if(rows.length){const box=el("div","core-meters");box.append(...rows.map(m=>meter(...m)));c.append(box)}return c;
   }
-  const HELP={telecommande:"La page d'Atlas est ouverte. Cet appareil envoie des demandes, ton PC fait tout le travail. Pour qu'il calcule aussi, appuie sur « Utiliser sa puissance ».",
+  const HELP={telecommande:"La page d'Atlas est ouverte, mais le partage est arrêté sur cet appareil : ton PC fait tout le travail. Pour qu'il calcule aussi, appuie sur « Utiliser sa puissance ».",
     pret:"Il prête sa puissance et attend un travail.",expert:"Son propre Atlas peut répondre à une question du tien."};
   function text(d){
     if(d.state==="a_relier")return(d.system||"")+(d.online?", visible en ce moment":", Tailscale y est coupé : allume-le sur l'appareil")+". Atlas ne le connaît pas encore : relie-le avec le code.";

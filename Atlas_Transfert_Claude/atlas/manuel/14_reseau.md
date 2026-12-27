@@ -113,7 +113,7 @@ montre: #phone-code
 questions: page noire ou vide sur mon téléphone ; ce site est inaccessible sur mon téléphone ; pourquoi un code qr ; à quoi sert le numéro du téléphone ; le code qr ouvre une recherche google ; utiliser atlas depuis mon téléphone ; relier un téléphone ; parler à atlas hors de chez moi ; tailscale ; code qr du téléphone
 mots: téléphone mobile distance dehors tailscale qr relier iphone android
 voir: telephone-securite suivre-travail android
-Ton téléphone, Android ou iPhone, devient une télécommande : c'est ton PC qui travaille, avec ton IA.
+Ton téléphone, Android ou iPhone, devient une télécommande : c'est ton PC qui te répond, avec ton IA. Page ouverte, le téléphone l'aide aussi pour les tâches de fond.
 Pourquoi: Tu peux discuter, répondre à une demande d'accord ou suivre un travail sans être devant le PC. Tailscale est le chemin privé entre tes appareils ; le code est la clé d'Atlas, demandée une seule fois.
 Comment: Sur le PC, Tailscale est installé avec Atlas. S'il manque, « Tout installer » l'ajoute. | Installe-le aussi sur le téléphone et connecte-toi. C'est gratuit pour un usage personnel. | Ouvre « Appareils connectés », puis « Mon téléphone », et appuie sur « Connecter mon téléphone ». Atlas règle ce PC tout seul. | La première fois, Tailscale peut demander ton accord : Atlas ouvre la page, tu acceptes, et il reprend tout seul. | Photographie le dessin : la page d'Atlas s'ouvre. Sans appareil photo, écris l'adresse affichée, puis les chiffres. | Dans le navigateur du téléphone, ajoute la page à l'écran d'accueil.
 Exemple: En courses, tu demandes « Que reste-t-il sur ma liste ? ».

@@ -199,7 +199,7 @@ def run_tools(engine, model, messages, tools, call_tool, approve, used, warnings
 
 def reply(engine, memory, chat, user, model, web_mode="off", persona="general", use_memory=True,
           progress=lambda _: None, num_ctx=8192, num_predict=2048, expert_advice=(), skills_context="", skills_used=(), files=(), think=False, images=(),
-          tools=None, call_tool=None, approve=None, level="normal", knowledge=("", {})):
+          tools=None, call_tool=None, approve=None, level="normal", knowledge=("", {}), devices=""):
     user = user.strip()
     if not user:
         raise ValueError("Écris un message.")
@@ -271,6 +271,8 @@ def reply(engine, memory, chat, user, model, web_mode="off", persona="general", 
             system += "\n\n" + page.BRIEF                       # v0.45.0 : l'IA écrit le contenu, Atlas le design
     if images:
         system += "\n\n" + vision.RULE
+    if devices and not online:
+        system += "\n\n" + devices                               # v0.56.0 : jamais envoyé à une IA en ligne
     # Plafonds distincts pour conserver de la place à la question et à la réponse.
     context = [knowledge[0]] if knowledge[0] else []            # v0.50.0 : fiches et bibliothèques techniques, en premier car elles sont vérifiées
     for i, source in enumerate(sources):

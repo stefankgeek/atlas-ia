@@ -57,12 +57,45 @@ class CoreTests(test_plus.Base):
         finally:
             self.parc.config["on"] = False
 
+    def test_l_ia_locale_connait_les_appareils(self):
+        with patch.object(self.core, "refresh"):
+            self.assertIn("aucun appareil relié", self.core.brief("Mon téléphone est-il connecté ?"))
+        _, cookie = self.pair()
+        self.mobile("GET", "/api/chats", cookie=cookie)
+        self.assertIn("- Mon téléphone : connecté, télécommande seulement", self.core.brief("Vois-tu mon téléphone ?"))
+        self.assertEqual(self.core.brief("Donne-moi une recette de crêpes"), "")
+
+    def test_vois_tu_les_telephones(self):
+        said = "vois tu les telephone connecté sur atlas"            # phrase réelle, à laquelle une IA répondait « je ne peux pas voir »
+        with patch.object(self.core, "refresh"):
+            self.assertIn("Aucun appareil n'est relié", self.core.answer(said))
+            _, cookie = self.pair()
+            self.mobile("GET", "/api/chats", cookie=cookie)
+            for q in (said, "Quels appareils sont connectés ?", "Est-ce que tu vois mon téléphone ?", "que fait mon téléphone", "combien de batterie reste-t-il sur mon téléphone ?", "liste les appareils reliés", "pourquoi tu ne voi pas mon telephone ?"):
+                self.assertIn("**Mon téléphone**", self.core.answer(q) or "", q)
+            for q in ("Mon téléphone ne se connecte pas au wifi", "Comment voir les appareils connectés à mon ESP32 ?", "Quel téléphone acheter ?", "La batterie de mon téléphone est gonflée", "Pourquoi mon téléphone n'est pas connecté ?",
+                      "Écris un script qui liste les téléphones connectés", "Bonjour", "connecte mon téléphone", "Quel est l'état de ma voiture ?"):
+                self.assertIsNone(self.core.answer(q), q)
+            chat = self.post("/api/chats/new")["id"]
+            self.assertIn("**Mon téléphone**", self.post("/api/chat", {"chat": chat, "message": said})["answer"])
+
+    def test_petite_ia_donnee_au_telephone(self):
+        _, cookie = self.pair()
+        self.assertEqual(self.mobile("GET", "/ia/qwen3-1.7b", cookie=cookie)[0], 404)
+        self.assertEqual(self.mobile("GET", "/ia/..%2Fparc.json", cookie=cookie)[0], 404)
+        file = self.parc.file.parent / "essai.gguf"
+        file.write_bytes(b"0123456789")
+        self.phone.brain = lambda name: file
+        self.assertEqual(self.mobile("GET", "/ia/x")[0], 401)
+        self.assertEqual(self.mobile("GET", "/ia/x", cookie=cookie)[:2], (200, b"0123456789"))
+
     def test_le_pc_demande_sa_puissance(self):
         _, cookie = self.pair()
         pid = self.phone.config["devices"][0]["id"]
         ask = lambda action, **kw: json.loads(self.mobile("POST", "/calcul", {"action": action, **kw}, cookie)[1])
         with patch.object(self.parc, "_open"), patch.object(self.parc, "_shut"):
-            self.assertEqual(ask("etat"), {"on": False, "joined": False, "ask": False})
+            self.parc.config["auto"] = False
+            self.assertEqual(ask("etat"), {"on": False, "auto": False, "joined": False, "ask": False})
             p = self.get("/api/parc")["phones"][0]
             self.assertEqual((p["id"], p["open"], p["asked"]), (pid, True, False))
             self.post("/api/parc/demander", {"id": "inconnu"}, 400)
