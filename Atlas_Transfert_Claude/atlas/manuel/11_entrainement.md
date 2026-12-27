@@ -41,7 +41,7 @@ mots: morceau couche ssd disque ram carte amd nvidia moe grande vram entraîner 
 voir: entrainer-memoire versions-modele inscrire-machine bits-ia ia-se-developpe
 Atlas lit le fichier de ton IA couche par couche depuis le disque. Elle n'a jamais besoin de tenir en entier en mémoire.
 Pourquoi: L'IA que tu utilises peut apprendre, même si elle est plus grande que ta carte graphique. Rien de plus n'est téléchargé.
-Comment: Installe les modules d'entraînement une fois. | Dans « Où entraîner », laisse « Automatique » ou choisis « Ce PC, morceau par morceau ». | Appuie sur « Entraîner avec ma mémoire ». Le journal annonce la durée après les deux premières couches. | Continue à te servir d'Atlas : l'entraînement laisse la place aux autres programmes. | À la fin, l'ancienne et la nouvelle version passent le même examen sur ce PC. La nouvelle n'est gardée que si elle fait mieux.
+Comment: Installe les modules d'entraînement une fois. | Dans « Où entraîner », laisse « Automatique » ou choisis « Ce PC, morceau par morceau ». | Appuie sur « Entraîner avec ma mémoire ». Le journal annonce la durée la plus longue possible après les deux premières couches. | Continue à te servir d'Atlas : l'entraînement laisse la place aux autres programmes. | À la fin, l'ancienne et la nouvelle version passent le même examen sur ce PC. La nouvelle n'est gardée que si elle fait mieux.
 Exemple: Une machine reliée a une carte NVIDIA et la même IA installée : inscris-la dans « Réseau de calcul » en autorisant l'entraînement. Elle calcule, ton PC fait passer l'examen.
 Conseil: Garde libre sur le disque deux fois la taille de l'IA. Pour l'instant, seules les IA de la famille Qwen, dont celles d'Atlas, peuvent apprendre ainsi. Ce sont les dernières couches qui apprennent, autant que ta mémoire le permet.
 
@@ -70,7 +70,7 @@ questions: combien d'étapes d'entraînement ; progrès minimal ; entraînement 
 mots: étapes exemples gain progrès limite pourcentage
 voir: evolution-auto versions-modele
 Ces trois nombres fixent la durée et l'exigence de l'entraînement.
-Comment: « Étapes » : 40 au départ, de 10 à 1 000. Plus il y en a, plus c'est long. | « Exemples » : 256 au départ, de 32 à 2 000. | « Progrès minimal » : 2 % au départ. En dessous, la nouvelle version est refusée. | Appuie sur « Enregistrer le programme ».
+Comment: « Étapes » : 40 au départ, de 10 à 1 000. Plus il y en a, plus c'est long. Morceau par morceau, c'est un minimum : Atlas continue tant que l'IA progresse, jusqu'à dix fois plus, puis garde sa meilleure version. | « Exemples » : 256 au départ, de 32 à 2 000. | « Progrès minimal » : 2 % au départ. En dessous, la nouvelle version est refusée. | Appuie sur « Enregistrer le programme ».
 Exemple: 100 étapes et 512 exemples si tu as beaucoup de notes et une bonne carte.
 Conseil: Trop d'étapes font apprendre par cœur. Augmente peu à peu et compare avec un examen.
 

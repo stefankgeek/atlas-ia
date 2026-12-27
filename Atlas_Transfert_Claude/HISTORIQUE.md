@@ -20,6 +20,7 @@ nombre de langages, fonctions « à développer ») ne correspondent plus toujou
 - **Réparation** : depuis la création de l'usine neuronale, les réseaux ne gagnaient presque jamais de neurones, à cause d'une erreur dans le code. Ils grandissent maintenant, et chaque changement passe un examen.
 - **Exercices inventés** : quand elle réussit, elle s'en crée de plus difficiles. Elle règle aussi sa vitesse de calcul, et apprend quelle machine confier à quelle tâche.
 - **Entraîner une grande IA sans grosse carte** : Atlas lit l'IA couche par couche depuis le disque. Les modèles MoE aussi. Une machine NVIDIA reliée peut faire le calcul ; ton PC fait toujours passer l'examen.
+- **Elle continue tant qu'elle progresse** sur des questions mises de côté, puis garde sa meilleure version.
 - **Bits** : « Ses progrès » dit si ta carte a la place pour une version plus précise. Un modèle MoE garde au moins 4 bits en débordant sur la mémoire vive.
 - **« Ses progrès »**, nouvelle page : scores avant et après, neurones, réponses à côté semaine par semaine, et ce que le matériel permet. Rien ne dépend d'une liste de cartes.
 
@@ -48,6 +49,14 @@ Code : `atlas/parc/sonnette.py`, `atlas/parc/controle.py`, `atlas/parc/strategie
 - **Tout reste sur ton PC** : c'est ton IA locale qui travaille.
 
 Code : `atlas/agent.py`, `atlas/agent_outils.py`, `atlas/commandes.py`, `atlas/programme.py`. Tests : `tests/test_commandes.py`, `tests/test_programme.py`. Mode d'emploi : fiches « Coder avec Atlas dans un dossier » et « Faire travailler Atlas sur son propre programme ».
+
+### Créations d'Atlas : tu gardes la main
+
+- **Une page, une brique par création** : réseaux, réflexes, exercices inventés, réglage, skills, agents, notes de lecture, souvenirs, versions entraînées et changements du programme.
+- **Un interrupteur** : éteinte, une brique ne sert plus, et Atlas ne la refait pas.
+- **Une corbeille** : Atlas dit d'abord ce qui dépend de la brique. Tu la reprends comme elle était, ou tu l'effaces pour de bon.
+
+Code : `atlas/briques.py`, `atlas/evolutive/eteint.py`, `atlas/static/creations.js`. Tests : `tests/test_briques.py`. Mode d'emploi : fiche « Voir et éteindre ce qu'Atlas a créé ».
 
 ### Le logo animé d'Atlas pendant les chargements
 
