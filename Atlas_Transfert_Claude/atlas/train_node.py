@@ -89,9 +89,9 @@ def slices(hw):
             if not origin or not origin["digest"] or origin["digest"] in rows:
                 continue
             reason, shape = greffe.facts(origin["path"])
-            if reason or free and free < morceaux.need_gb(shape, 1, 2) / .8:
+            if reason or free and free < morceaux.need_gb(shape, 1, 2) / .75:
                 continue
-            rows[origin["digest"]] = {"name": name, "path": origin["path"], "label": card["name"] if card and float(card.get("free", 0) or 0) * .8 > morceaux.need_gb(shape, 1, 2) else "processeur, lent"}
+            rows[origin["digest"]] = {"name": name, "path": origin["path"], "label": card["name"] if card and float(card.get("free", 0) or 0) * .75 > morceaux.need_gb(shape, 1, 2) else "processeur, lent"}
         except Exception:
             continue                                # une IA illisible n'empêche pas de proposer les autres
     return rows

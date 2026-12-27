@@ -944,7 +944,7 @@ async function onlineSave(path,data){
 const INFOS={
   evoprogres:"Un score est la part de bonnes réponses à un examen dont les questions ne servent jamais à apprendre. Le score de départ est celui du premier réseau de cette matière. Un changement n'est gardé que si l'examen ne baisse pas. Ces petits réseaux travaillent à côté de l'IA qui te parle : ils ne la rendent pas plus savante.",
   evocomprehension:"Atlas compte les fois où tu lui dis que sa réponse n'allait pas : « non », « ce n'est pas ce que je demande », « tu n'as pas compris ». Il ne garde que des nombres, jamais tes phrases. Si la part baisse au fil des semaines, il te comprend mieux.",
-  evopaliers:"Atlas relit le matériel et applique ces seuils lui-même : une carte ajoutée est utilisée sans réglage. La mémoire de deux PC ne s'additionne pas ici. Entraîner une grande IA à plusieurs PC passe par le « Cluster intelligent » et demande des cartes NVIDIA.",
+  evopaliers:"Atlas mesure le matériel et refait ce tableau quand il change. Rien ne dépend d'une liste de cartes. Pour entraîner une IA plus grande que la carte, il lit son fichier morceau par morceau depuis le disque : seule la durée augmente.",
   importer:"Atlas lit le texte de tes documents et le garde sur ce PC, pour toutes tes conversations : PDF (même scannés), Word, Excel, PowerPoint, LibreOffice, EPUB, texte, code et archives ZIP, RAR ou 7z. Un fichier protégé demande son mot de passe, qui n'est pas gardé. Le texte lu, lui, est gardé en clair. « Choisir un dossier » prend tous les fichiers lisibles, sous-dossiers compris, et rien ne quitte ton PC. Un fichier déjà en mémoire n'est pas ajouté deux fois. À la fin, Atlas liste ceux qu'il n'a pas pu lire.",
   motdepasse:"Le mot de passe sert à ouvrir ce fichier une fois, sur ce PC. Atlas ne le garde pas et ne l'envoie nulle part. Le texte lu est gardé avec la conversation, comme pour tout fichier joint.",
   mesfichiers:"Le dossier où Atlas range ce qu'il crée : PDF, Word, Excel, PowerPoint, LibreOffice, RTF, EPUB, archives, code. Demande par exemple « Fais-moi un PDF de ce résumé », puis appuie sur « Enregistrer dans Mes fichiers ». Coche plusieurs fichiers pour les télécharger ensemble, tels quels ou dans une seule archive.",
@@ -1705,6 +1705,8 @@ function renderRevisions(e){
     if(d){
       txt.append(el("small","", "Perte avant : "+r.evaluation.baseline.loss.toFixed(4)+" · après : "+r.evaluation.candidate.loss.toFixed(4)+" · gain "+d.gain_pct+" %"));
       txt.append(el("small","", "Régression : "+d.baseline_tests+"/"+d.total_tests+" avant → "+d.candidate_tests+"/"+d.total_tests+" après"));
+      const near=[r.evaluation.baseline.proche,r.evaluation.candidate.proche];
+      if(near[0]!=null)txt.append(el("small","","Réponses proches de celles attendues : "+Math.round(near[0]*100)+" % avant, "+Math.round(near[1]*100)+" % après"));
       if(d.reasons.length)txt.append(el("small","",d.reasons.join(" ")));
     }
     const bar=el("div","revision-actions");
@@ -2780,24 +2782,24 @@ async function loadStatus(){
 
 async function renderProgres(){
   const d=await api("/api/evo/progres");const root=$("ev8-tab-progres");
-  const info=(text,name)=>infoButton(text,name),delta=(a,b)=>a==null||b==null?"—":b>a?"+"+((b-a)*100).toFixed(1).replace(".",",")+" points":b<a?"−"+((a-b)*100).toFixed(1).replace(".",",")+" points":"stable";
+  const info=(box,text,name)=>{const slot=el("div","info-slot"),head=box.firstElementChild;head.append(" ",infoButton(text,name,slot));head.after(slot)},delta=(a,b)=>a==null||b==null?"—":b>a?"+"+((b-a)*100).toFixed(1).replace(".",",")+" points":b<a?"−"+((a-b)*100).toFixed(1).replace(".",",")+" points":"stable";
   const nets=d.réseaux,up=nets.filter(n=>n.après>n.avant).length,neur=nets.reduce((t,n)=>t+(n.neurones||0),0),born=nets.reduce((t,n)=>t+(n.neurones_avant||0),0);
   const out=[];
   if(!d.actif)out.push(card("Ton IA ne se développe pas en ce moment",["Appuie sur « Activer » plus haut, avec le mode « Évolution permanente ». Elle travaille ensuite seule, quand tu n'utilises pas Atlas."]));
   out.push(metrics([["Petits réseaux en service",nets.length],["Neurones",num(neur),born?num(born)+" à leur naissance":""],["Matières en progrès",up+" / "+nets.length],["Exercices inventés par Atlas",d.inventés],["Corrections retenues",d.corrections.total,d.corrections.prêt?"assez pour un entraînement":d.corrections.besoin+" pour un entraînement"],["Versions de l'IA du chat entraînées",d.versions]]));
-  const p=panel("Ce qu'elle sait faire de mieux");p.append(info(INFOS.evoprogres,"ces scores"));
+  const p=panel("Ce qu'elle sait faire de mieux");info(p,INFOS.evoprogres,"ces scores");
   p.append(nets.length?table(["Matière","Score au départ","Score aujourd'hui","Gain","Neurones","Étapes","Entraîné par","Dernier changement"],nets.map(n=>[n.titre,pct(n.avant),pct(n.après),delta(n.avant,n.après),n.neurones_avant===n.neurones?num(n.neurones):num(n.neurones_avant)+" puis "+num(n.neurones),n.étapes,n.machine,when(n.changé_le)])):el("p","hint","Rien encore. Les premiers réseaux naissent quelques minutes après l'activation."));
   if(d.à_vide)p.append(el("p","hint",num(d.à_vide)+" tentatives de croissance n'avaient rien donné à cause d'une panne, réparée dans la version 0.63.0."));
   out.push(p);
-  const c=panel("Est-ce qu'elle te comprend mieux ?");c.append(info(INFOS.evocomprehension,"cette mesure"));
+  const c=panel("Est-ce qu'elle te comprend mieux ?");info(c,INFOS.evocomprehension,"cette mesure");
   c.append(d.compréhension.length?table(["Semaine du","Réponses","À côté, selon toi","Part","Réflexions automatiques","Réponses vérifiées dans le manuel"],d.compréhension.slice(-12).reverse().map(w=>[new Date(w.semaine+"T12:00").toLocaleDateString("fr-FR"),w.réponses,w.à_côté,w.réponses?pct(w.à_côté/w.réponses):"—",w.réflexions,w.manuel])):el("p","hint","La mesure commence à ta prochaine question."));
   out.push(c);
   const l=panel("Ce qu'elle a fait toute seule");
   l.append(d.étapes.length?table(["Date","Étape","Résultat","Détail"],d.étapes.map(e=>[when(e.ts),e.title,e.verdict,e.explanation])):el("p","hint","Rien encore."));
   const m=d.machines;l.append(el("p","hint",m?`Réseau « quelle machine pour quelle tâche » : ${pct(m.réseau)} de bonnes réponses, contre ${pct(m.règle)} pour la règle simple. ${m.utilisé?"Il choisit donc l'ordre des tâches.":"Atlas garde donc la règle simple."}`:`Réseau « quelle machine pour quelle tâche » : ${d.mesures} mesure(s) sur 150, avec au moins deux appareils. Il naîtra tout seul.`));
   out.push(l);
-  const t=panel("Sa puissance : maintenant et ensuite");t.append(info(INFOS.evopaliers,"ces paliers"));
-  t.append(el("p","hint",`Matériel lu sur ce PC : carte de ${num(d.paliers.carte_go)} Go, ${num(d.paliers.ram_go)} Go de mémoire vive.`),table(["Capacité","État","Détail"],d.paliers.lignes.map(r=>[r.nom,r.actif?"Active":"En attente de matériel",r.détail])));
+  const t=panel("Sa puissance : maintenant et ensuite");info(t,INFOS.evopaliers,"ces paliers");
+  t.append(el("p","hint",`Matériel lu sur ce PC : carte de ${num(d.paliers.carte_go)} Go, ${num(d.paliers.ram_go)} Go de mémoire vive.`),table(["Capacité","État","Ce que ça veut dire"],d.paliers.lignes.map(r=>[r.nom,r.actif?"Active":"Pas encore",r.détail])));
   out.push(t);root.replaceChildren(...out);
 }
 

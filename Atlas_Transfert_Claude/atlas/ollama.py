@@ -328,6 +328,7 @@ class Engine(Installer):
     def refresh_hardware(self, force=False):
         if force or time.monotonic()-self.hw_at>30:
             self.hw=hardware();self.hw_at=time.monotonic()
+            self.hw["kv8"]=bool(gpu.load(self.path).get("memory_saver"))      # v0.63.0 : contexte en 8 bits, donc deux fois plus long à place égale
         return self.hw
 
     def model_items(self):

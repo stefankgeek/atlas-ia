@@ -69,8 +69,8 @@ def shape_of(path):
 
 
 def need_gb(shape, layers=1, octets=4):
-    """Mémoire vive nécessaire (Go) pour faire apprendre ``layers`` couches : elles, une couche de passage, la tête et 1 Go de marge."""
-    return ((layers + 1) * (shape["couche"] * octets + shape["experts"]) + shape["tete"] * octets) / GIB + 1
+    """Mémoire vive nécessaire (Go) pour faire apprendre ``layers`` couches : elles, une couche de passage, la tête, les calculs en cours et 1 Go de marge."""
+    return ((layers + 1) * (shape["couche"] * octets + shape["experts"]) + shape["tete"] * octets) / GIB + 1 + .15 * layers
 
 
 # ------------------------------------------------------------------ lire les poids
@@ -131,8 +131,17 @@ class File:
         return self.torch.frombuffer(bytearray(self.stream.read(size)), dtype=self.torch.uint8)
 
     def tensor(self, name, dtype=None, device="cpu"):
+        """Le tableau entier, ouvert par tranches : la mémoire ne monte jamais plus haut que le résultat."""
         dims, kind, _, _ = self.tensors[name]
-        return decode(self.torch, self.raw(name).to(device), kind, dims).to(dtype or self.torch.float32)
+        dtype = dtype or self.torch.float32
+        if len(dims) != 2 or math.prod(dims) < 1 << 23:
+            return decode(self.torch, self.raw(name).to(device), kind, dims).to(dtype)
+        out, step = self.torch.empty(int(dims[1]), int(dims[0]), dtype=dtype, device=device), max(1, (1 << 22) // dims[0])
+        line = dims[0] // BLOCKS[kind][1] * BLOCKS[kind][0]
+        for i in range(0, dims[1], step):
+            n = min(step, dims[1] - i)
+            out[i:i + n] = decode(self.torch, self.raw(name, i * line, n * line).to(device), kind, (dims[0], n)).to(dtype)
+        return out
 
     def rows(self, name, ids):
         """Quelques lignes d'une grande table (les mots), sans la lire en entier."""
@@ -316,12 +325,12 @@ def train(spec):
         raise RuntimeError(reason)
     file, dtype = File(torch, spec["gguf"]), best_type(torch, device)
     size, shape = 4 if dtype == torch.float32 else 2, shape_of(spec["gguf"])
-    room = free_memory(torch, device) * .8
+    room = free_memory(torch, device) * .75
     if device != "cpu" and need_gb(shape, 1, size) * GIB > room:                # la carte est trop petite pour une couche : le processeur s'en charge
         device, dtype = "cpu", best_type(torch, "cpu")
-        size, room = 4 if dtype == torch.float32 else 2, free_memory(torch, "cpu") * .8
+        size, room = 4 if dtype == torch.float32 else 2, free_memory(torch, "cpu") * .75
     if need_gb(shape, 1, size) * GIB > room:
-        raise RuntimeError(f"Mémoire libre insuffisante : il faut environ {need_gb(shape, 1, size) / .8:.0f} Go libres. Ferme des applications, ou choisis une IA plus petite.")
+        raise RuntimeError(f"Mémoire libre insuffisante : il faut environ {need_gb(shape, 1, size) / .75:.0f} Go libres. Ferme des applications, ou choisis une IA plus petite.")
     tok, longest, steps, accum = tokenizer(file.settings), int(spec["max_length"]), int(spec["steps"]), 4
     learn = examples(tok, spec["train"], spec["system"], longest)
     valid = examples(tok, spec["valid"], spec["system"], longest)
@@ -367,7 +376,7 @@ def train(spec):
                 say(f"{learning} couche(s) vont apprendre. Durée prévue d'après la vitesse mesurée : environ {max(1, round(left / 60))} minutes.")
             say(f"Couche {index}/{file.layers} lue et appliquée")
             if index == file.layers - learning:         # la mémoire a pu se remplir entre-temps : moins de couches, plutôt qu'un PC bloqué
-                now = free_memory(torch, device) * .8
+                now = free_memory(torch, device) * .75
                 while learning > 1 and need_gb(shape, learning, size) * GIB > now:
                     learning -= 1
     tail = [Layer(file, i, dtype, device) for i in range(index, file.layers)]

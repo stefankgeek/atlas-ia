@@ -205,16 +205,25 @@ class Live:
         return {"tables": rows, "notes": notes}
 
     def _networks(self):
+        from ..evolutive.dnge import neurons
+        from ..progres import machine, title
         store = self.state.evolutive.store
-        nets = store.rows("SELECT id,name,domain,version,params,state,origin,spec FROM networks ORDER BY id DESC LIMIT 60")
+        nets = store.rows("SELECT id,name,domain,version,params,state,origin,created,spec,metrics FROM networks ORDER BY id DESC LIMIT 60")
         tasks = store.rows("SELECT id,kind,state,updated FROM tasks WHERE state IN ('running','queued') ORDER BY id LIMIT 30")
         out = []
         for n in nets:
             n = dict(n)
             try:
-                n["layers"] = [{k: v for k, v in x.items() if isinstance(v, (str, int, float))} for x in json.loads(n.pop("spec"))["couches"]]
+                layers = json.loads(n.pop("spec"))["couches"]
+                n["neurones"] = neurons(layers)
+                n["layers"] = [{k: v for k, v in x.items() if isinstance(v, (str, int, float))} for x in layers]
             except (ValueError, KeyError, TypeError):
-                n["layers"] = []
+                n["layers"], n["neurones"] = [], None
+            try:
+                n["metrics"] = json.loads(n["metrics"] or "{}")
+            except ValueError:
+                n["metrics"] = {}
+            n["titre"], n["machine"] = title(store, n["domain"]), machine(n)
             out.append(n)
         return {"nets": out, "tasks": [dict(t) for t in tasks]}
 
@@ -438,6 +447,9 @@ class Live:
                     m.node(f"{ident}:s{j}", "appr", "Neurone de sortie", str(label), ident, 2, None if v is None else v * fresh, "v" if v is None else None, .25, facts=[("Dernière probabilité", pct(v))])
                     for k in range(net.h):
                         m.link(f"{ident}:n{k}", f"{ident}:s{j}", 5)
+        study = self.every("apprentissage", 3, lambda: self.state.evolution.progress(), None)
+        if study:                               # la grande IA apprend : la couche affichée est celle qui vient vraiment d'être lue
+            m.node("evo:grande", "appr", "Grande IA qui apprend", study["base"], "s:evolutive", 0, 1.0, w=.7, facts=[("Étape", study["message"]), ("Avancement", study["last"] or "démarrage"), ("Lieu", study["target"])])
         evo = self.every("networks", 8, self._networks, {}) or {}
         for key, name, role in (("acee", "ACEE", "Étudie et se teste"), ("dnge", "DNGE", "Crée et fait grandir des réseaux"), ("anre", "ANRE", "Compare des architectures")):
             now = [t for t in evo.get("tasks", []) if t["kind"].startswith(key) and t["state"] == "running"]
@@ -446,7 +458,11 @@ class Live:
             m.node(f"evot:{t['id']}", "appr", "Tâche d'apprentissage", t["kind"], "evo:" + t["kind"].split(".")[0] if "evo:" + t["kind"].split(".")[0] in m.index else "s:evolutive", 1, 1.0 if t["state"] == "running" else 0.0, w=.3, facts=[("État", "en cours" if t["state"] == "running" else "en attente")])
         for n in evo.get("nets", []):
             ident, on = f"dnge:{n['id']}", n["state"] == "actif"
-            m.node(ident, "appr", "Architecture créée par DNGE", f"{n['name']} v{n['version']}", "evo:dnge", 0 if on else 2, None if on else 0.0, "v" if on else "h", .25 + .3 * scale(n["params"] * 4, 4 << 20), facts=[("Domaine", n["domain"]), ("Paramètres", n["params"]), ("État", n["state"]), ("Origine", n["origin"]), ("Activité", UNKNOWN + " entre deux tâches")])
+            grown, was, score = n["metrics"].get("neurones_ajoutés"), n["metrics"].get("avant"), n["metrics"].get("test_scellé")
+            change = [] if not grown else [("Neurones gagnés" if grown > 0 else "Neurones retirés", f"{abs(grown)} à la dernière étape")]
+            marks = [] if score is None else [("Examen", pct(score) + (f", contre {pct(was)} avant" if was is not None else ", premier score"))]
+            m.node(ident, "appr", "Réseau pour choisir les machines" if n["domain"] == "machines" else "Architecture créée par DNGE", f"{n['name']} v{n['version']}", "evo:dnge", 0 if on else 2, None if on else 0.0, "v" if on else "h", .25 + .3 * scale(n["params"] * 4, 4 << 20),
+                   facts=[("Sait faire", n["titre"]), ("Neurones", n["neurones"]), *change, *marks, ("Entraîné par", n["machine"]), ("Né le", time.strftime("%d/%m/%Y à %H:%M", time.localtime(n["created"]))), ("Paramètres", n["params"]), ("État", n["state"]), ("Origine", n["origin"]), ("Activité", UNKNOWN + " entre deux tâches")])
             before = None
             for j, layer in enumerate(n["layers"] if on else []):
                 c = f"{ident}:{j}"

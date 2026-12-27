@@ -104,7 +104,7 @@ class Evolution:
             active=self.active_info()
             # No private training prompts in status.
             return {"config":dict(self.config),"active":{k:v for k,v in active.items() if k!="adapter"} if active else None,
-                    "running":self.running,"message":self.message,"stats":self.experience.stats(),"disk_free":disk,
+                    "running":self.running,"message":self.message+(" "+p["last"] if (p:=self.progress()) and p["last"] else ""),"stats":self.experience.stats(),"disk_free":disk,
                     "recommended":key,"profile":profile,"runtime_installed":neural_python().is_file(),
                     "prepared":{k:prepared_base(self.root,k) for k in BRAINS},"revisions":rows[:20],
                     "ac_power":power_on_ac()}
@@ -255,7 +255,7 @@ class Evolution:
         except Exception as exc:return {**option,"reasons":[str(exc)[:200]]}
         option.update(label=f"Ce PC, morceau par morceau ({origin['name']})",base=origin["name"],slices=True,origin=origin)
         if reason:return {**option,"reasons":[reason]}
-        need=morceaux.need_gb(shape,1,2)/.8;hw=self.engine.refresh_hardware();free=float(hw.get("ram_free",0) or 0);size=shape["octets"]/1024**3
+        need=morceaux.need_gb(shape,1,2)/.75;hw=self.engine.refresh_hardware();free=float(hw.get("ram_free",0) or 0);size=shape["octets"]/1024**3
         if free and free<need:option["reasons"].append(f"{free:.0f} Go de mémoire libre ; il en faut environ {need:.0f} pour cette IA. Ferme des applications.")
         if free_disk(self.root)<2*size+2:option["reasons"].append(f"Il faut environ {2*size+2:.0f} Go libres sur le disque pour fabriquer la version qui a appris.")
         past=[x["evaluation"]["mesures"]["secondes"] for x in self.revisions() if x.get("base")==origin["name"] and (x.get("evaluation") or {}).get("mesures") and x["evaluation"].get("trained_on") is None]
@@ -555,6 +555,14 @@ class Evolution:
         if not p.is_file():return ""
         with p.open("rb") as f:
             f.seek(max(0,p.stat().st_size-16000));return f.read().decode("utf-8","replace")
+    def progress(self):
+        """Ce que fait l'entraînement en cours, d'après son journal ; None s'il n'y en a pas."""
+        rid=self.running
+        if not rid:return None
+        try:
+            r=self._report(rid);rows=[x for x in self.log(rid).splitlines() if x.strip()]
+            return {"id":rid,"base":r["base"],"target":r.get("target") or "Ce PC","message":r["message"],"last":rows[-1][:160] if rows else ""}
+        except (OSError,ValueError,KeyError):return None
     def probe(self):
         if not neural_python().is_file():return {"available":False,"message":"Environnement neuronal non installé.","gpu":[]}
         try:

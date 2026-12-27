@@ -213,14 +213,39 @@ def precision(quant):
     return int(m[1]) if m else 16
 
 
-def choose_variant(rows, hw, mode):
-    """Meilleure qualité qui tient, sans dépasser 6 bits ni descendre sous 3 : au-delà le gain est faible, en dessous l'IA se trompe trop."""
-    usable = [r for r in rows if not r["blocked"] and 3 <= precision(r["quant"]) <= 6]
-    for limit in (room(hw, mode), room(hw, "performance")):          # rien dans ce mode : la plus grande qui tient quand même sur la carte
-        fitting = [r for r in usable if r["mem"] <= limit]
-        if fitting:
-            return max(fitting, key=lambda r: r["mem"])
-    return None
+def everywhere(hw):
+    """Mémoire de la carte et mémoire vive réunies, en Go : assez pour un modèle MoE, qui n'ouvre que peu d'experts à chaque mot."""
+    return room({**hw, "ram": 0}, "performance") + max(0, float(hw.get("ram", 0) or 0) - 4) * 0.6
+
+
+def choose_variant(rows, hw, mode, moe=False):
+    """Meilleure qualité qui tient, sans descendre sous 3 bits : en dessous l'IA se trompe trop. Au-delà de 6 bits le gain est faible : 8 bits
+    ne sont choisis que s'ils laissent plus du tiers de la place libre. Un modèle MoE garde au moins 4 bits en débordant sur la mémoire vive."""
+    usable = [r for r in rows if not r["blocked"] and 3 <= precision(r["quant"]) <= 8]
+
+    def best(limit, least=3):
+        fitting = [r for r in usable if precision(r["quant"]) >= least and r["mem"] <= limit * (0.65 if precision(r["quant"]) > 6 else 1)]
+        return max(fitting, key=lambda r: r["mem"], default=None)
+    found = best(room(hw, mode)) or best(room(hw, "performance"))         # rien dans ce mode : la plus grande qui tient quand même sur la carte
+    if moe and mode != "eco" and (not found or precision(found["quant"]) < 4):
+        wide = [r for r in usable if precision(r["quant"]) == 4 and r["mem"] <= everywhere(hw)]
+        found = min(wide, key=lambda r: r["mem"], default=found)
+    return found
+
+
+WEIGHT = {4: 4.9, 5: 5.7, 6: 6.6, 8: 8.5}         # octets réels par milliard de nombres, x8 : les formats courants gardent quelques tableaux plus précis
+
+
+def better_bits(hw, gb, quant):
+    """(bits d'aujourd'hui, bits possibles sur la carte de ce PC avec la même IA, taille en Go), ou None si le gain n'en vaut pas la peine."""
+    now, limit = precision(quant), room(hw, "performance")
+    if now not in WEIGHT or not any(float(g.get("vram", 0) or 0) >= 4 for g in [*(hw.get("gpu") or []), *(hw.get("gpu_other") or [])]):
+        return None
+    vram = max(float(g.get("vram", 0) or 0) for g in [*(hw.get("gpu") or []), *(hw.get("gpu_other") or [])])
+    reads = lambda size: resources.context_for(vram, size, bool(hw.get("kv8")))
+    # Une discussion bien relue compte plus que des bits : jamais plus de bits si le contexte devait raccourcir.
+    fits = [(b, round(gb * w / WEIGHT[now], 1)) for b, w in WEIGHT.items() if b > now and gb * w / WEIGHT[now] <= limit and reads(gb * w / WEIGHT[now]) >= reads(gb)]
+    return (now, *max(fits)) if fits else None
 
 
 class Hub:
@@ -392,7 +417,7 @@ class Hub:
         info, hw = self.info(repo), self.engine.refresh_hardware()
         rows, eyes = variants(info)
         self._weigh(info, rows)
-        best = choose_variant(rows, hw, self.mode)
+        best = choose_variant(rows, hw, self.mode, bool(re.search(r"moe|\d+b-a\d+b", " ".join([info["id"], str((info.get("gguf") or {}).get("architecture") or ""), *map(str, info.get("tags") or [])]).lower())))
         names, free = {m["name"] for m in self.engine.installed_all()}, self._free()
         for r in rows:
             r["state"], r["why"] = ("erreur", r["blocked"]) if r["blocked"] else fit(hw, r["mem"])

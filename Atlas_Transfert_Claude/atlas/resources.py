@@ -64,12 +64,12 @@ def memory_info():
     return round(total,1),round(available,1)
 
 
-def context_for(vram, size_gb):
+def context_for(vram, size_gb, kv8=False):
     """v0.63.0 : le plus long contexte qui tient sur une carte, à côté des poids. Une discussion mieux relue, c'est une IA qui dérive moins.
 
     La mémoire de conversation (cache KV) coûte environ 0,17 Go par millier de tokens jusqu'à 14 milliards de paramètres, davantage au-delà.
-    2,5 Go restent libres pour Windows et les calculs."""
-    per=0.17 if size_gb<12 else 0.30
+    2,5 Go restent libres pour Windows et les calculs. ``kv8`` : « Économiser la mémoire du contexte » le garde en 8 bits au lieu de 16."""
+    per=(0.17 if size_gb<12 else 0.30)*(0.55 if kv8 else 1)
     return max((c for c in (16384,32768) if vram and size_gb+per*c/1000+2.5<=vram),default=0)
 
 
@@ -83,7 +83,7 @@ def model_profile(hw, size_gb):
     headroom=max(0,max(free-3,vram-1)-float(size_gb))
     ctx=4096 if headroom<4 else 8192 if headroom<12 else 16384 if headroom<28 else 32768
     # Mémoire totale de la carte, et non mémoire libre : le contexte ne doit pas changer dès que l'IA est chargée.
-    ctx=max(ctx,context_for(max((float(g.get("vram",0) or 0) for g in [*hw.get("gpu",[]),*hw.get("gpu_other",[])]),default=0),float(size_gb)))
+    ctx=max(ctx,context_for(max((float(g.get("vram",0) or 0) for g in [*hw.get("gpu",[]),*hw.get("gpu_other",[])]),default=0),float(size_gb),bool(hw.get("kv8"))))
     return {"budget_gb":round(budget,1),"ctx":ctx,"predict":1024 if ctx==4096 else 2048 if ctx==8192 else 4096,
             "fit":bool(size_gb>0 and size_gb<=budget)}
 
