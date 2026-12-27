@@ -63,6 +63,15 @@ class EditTests(Base):
         f.undo()
         self.assertEqual(self.read("calcul.py"), CALC)
 
+    def test_fonction_retiree_par_erreur(self):
+        """Une vraie IA a remplacé la ligne « def » par le corps de la fonction : le fichier restait lisible, sans la fonction."""
+        said = self.folder.replace_lines("calcul.py", 1, 1, "X = 1\nif X:")
+        self.assertIn("a retiré somme du fichier", said)
+        self.assertIn("Lignes retirées :\n    1| def somme(a, b):", said)
+        self.folder.undo()
+        self.assertNotIn("a retiré", self.folder.replace_lines("calcul.py", 1, 1, "def addition(a, b):"))     # renommée
+        self.assertNotIn("a retiré", self.folder.replace_lines("calcul.py", 1, 2))                              # effacée exprès
+
     def test_fins_de_ligne_gardees(self):
         p = self.work / "script.txt"
         p.write_bytes(b"\xef\xbb\xbfun\r\ndeux\r\ntrois\r\n")
