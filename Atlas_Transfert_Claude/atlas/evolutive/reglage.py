@@ -6,7 +6,7 @@ Il recommence quand le matériel change, donc une nouvelle carte est essayée to
 import os
 import time
 
-from . import tasks_data
+from . import eteint, tasks_data
 from .dnge import templates
 
 EVERY = 14 * 86400
@@ -23,6 +23,8 @@ def limit():
 
 
 def due(store):
+    if eteint.off(store, "réglage"):
+        return False
     row = store.get_meta("réglage", {}) or {}
     return time.time() - row.get("ts", 0) > EVERY or row.get("matériel") != signature()
 
@@ -31,7 +33,10 @@ def use(store, dnge):
     """Remet le réglage gagnant au démarrage des moteurs, s'il a été mesuré sur ce matériel."""
     import torch
     row = store.get_meta("réglage", {}) or {}
-    if row.get("matériel") == signature():
+    if eteint.off(store, "réglage"):                    # éteint : retour à la façon d'entraîner d'origine
+        torch.set_num_threads(limit())
+        dnge.device = "cpu"
+    elif row.get("matériel") == signature():
         torch.set_num_threads(row["threads"])
         dnge.device = row["appareil"]
 

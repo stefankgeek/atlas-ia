@@ -362,7 +362,12 @@ class Evolutive:
         return self.store.events(n)
 
     def restore_network(self, nid):
+        from . import eteint
         from .dnge import DNGE
+        row = self.store.one("SELECT domain FROM networks WHERE id=?", (int(nid),))
+        if row:                                 # demandé ici par la personne : l'interrupteur se rallume
+            eteint.mark(self.store, "réseau:" + row["domain"])
+            self.store.execute("UPDATE networks SET state='archivé' WHERE domain=? AND state='éteint'", (row["domain"],))
         r = DNGE(self.store, self.dir).activate(int(nid), "restauration demandée par le propriétaire")
         return {"id": r["id"], "name": r["name"], "version": r["version"]}
 

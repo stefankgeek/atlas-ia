@@ -192,7 +192,7 @@ class Reflexes:
     # ------------------------------------------------------------------ récolte
     def add(self, task, x, truth, usual, group=""):
         """Un exemple vérifié : ``truth`` vient de la personne, ``usual`` est la réponse de la méthode habituelle."""
-        if not self.state["learn"] or not x or not truth:
+        if not self.state["learn"] or not x or not truth or self.state["tasks"][task].get("off"):
             return
         with self.lock:
             s, row = self.state["tasks"][task], {"x": x, "y": str(truth), "u": str(usual), "g": str(group)}
@@ -244,7 +244,7 @@ class Reflexes:
     def due(self):
         for t in TASKS:
             s, rows = self.state["tasks"][t], self.data[t]
-            if not s["trial"] and len(rows) >= MIN_ROWS and len(rows) - s["trained"] >= (len(rows) // 4 if not s["trained"] else MIN_SEALED) and len({r["y"] for r in rows}) > 1:
+            if not s.get("off") and not s["trial"] and len(rows) >= MIN_ROWS and len(rows) - s["trained"] >= (len(rows) // 4 if not s["trained"] else MIN_SEALED) and len({r["y"] for r in rows}) > 1:
                 return t
         return None
 
@@ -329,6 +329,17 @@ class Reflexes:
             self.save()
         return self.status()
 
+    def switch(self, task, value=None):
+        """v0.63.0 : interrupteur de « Créations d'Atlas ». ``value`` : éteint, corbeille, effacé, ou None pour rallumer."""
+        with self.lock:
+            s = self._task(task)
+            if value == "effacé":
+                self.forget(task)
+                s = self.state["tasks"][task]
+            s["off"] = value or ""
+            self._note(task, value or "rallumé", "Demandé dans « Créations d'Atlas ».")
+            self.save()
+
     def forget(self, task):
         """Efface les exemples et les réseaux de cette question."""
         with self.lock:
@@ -358,7 +369,8 @@ class Reflexes:
     def predict(self, task, x, sure=0.6):
         """Réponse du réseau adopté, ou None s'il n'y en a pas ou s'il hésite."""
         with self.lock:
-            net = self.net(task, self.state["tasks"][task]["active"])
+            s = self.state["tasks"][task]
+            net = None if s.get("off") else self.net(task, s["active"])
         if not net or not x:
             return None
         out, hidden, _ = net.forward(x)
@@ -389,8 +401,8 @@ class Reflexes:
             s, n = self.state["tasks"][t], len(self.data[t])
             net = self.net(t, s["active"])
             seen = s["probe"] if s["ready"] or not s["active"] else s["watch"]     # réseau proposé, sinon réseau en service
-            state = "actif" if s["active"] else "prêt" if s["ready"] else "à l'essai" if s["trial"] else "récolte"
-            rows.append({"id": t, "name": name, "usual": usual, "how": how, "examples": n, "needed": max(0, (MIN_ROWS if not s["trained"] else s["trained"] + MIN_SEALED) - n), "state": state, "ready": s["ready"],
+            state = "éteint" if s.get("off") else "actif" if s["active"] else "prêt" if s["ready"] else "à l'essai" if s["trial"] else "récolte"
+            rows.append({"id": t, "name": name, "usual": usual, "how": how, "examples": n, "needed": max(0, (MIN_ROWS if not s["trained"] else s["trained"] + MIN_SEALED) - n), "state": state, "ready": s["ready"] and not s.get("off"),
                          "trial": len(s["probe"]) if s["trial"] else None, "trial_size": ESSAI, "weights": net.size if net else 0, "version": s["active"],
                          "score": [sum(a for a, _ in seen), sum(b for _, b in seen), len(seen)], "history": s["history"][::-1][:8]})
         return {"learn": self.state["learn"], "auto": self.state["auto"], "busy": self.busy, "tasks": rows}

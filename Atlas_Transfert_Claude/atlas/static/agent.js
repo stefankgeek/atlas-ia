@@ -404,7 +404,7 @@ function subjectLine(msg,r){
 
 // --- Réflexes
 (()=>{
-  const STATE={récolte:"Récolte des exemples","à l'essai":"À l'essai, en silence",prêt:"Prêt : à toi de dire",actif:"En service"};
+  const STATE={récolte:"Récolte des exemples","à l'essai":"À l'essai, en silence",prêt:"Prêt : à toi de dire",actif:"En service",éteint:"Éteint dans « Créations d'Atlas »"};
   let timer=null,seen="";
   const act=(path,body)=>async()=>{try{await plus(path,body);await load(true)}catch(e){dialogError(e)}};
   async function load(force=false){
@@ -418,7 +418,7 @@ function subjectLine(msg,r){
       card.append(p,el("p","",plural(t.examples,"exemple")+(t.needed?", encore "+t.needed+" avant le prochain essai.":".")+(t.state==="à l'essai"?" Essai sur "+t.trial+" cas réels sur "+t.trial_size+".":"")));
       if(t.score[2])card.append(el("p","","Sur "+plural(t.score[2],"cas récent","cas récents")+" : le réseau a eu juste "+t.score[0]+" fois, "+t.usual+" "+t.score[1]+" fois."));
       if(t.ready)bar.append(button("Mettre en service",act("reflexes/adopt",{task:t.id}),"primary"),button("Ne pas le garder",act("reflexes/refuse",{task:t.id}),"secondary"));
-      if(t.version)bar.append(button("Revenir en arrière",act("reflexes/revert",{task:t.id}),"secondary"));
+      if(t.version&&t.state!=="éteint")bar.append(button("Revenir en arrière",act("reflexes/revert",{task:t.id}),"secondary"));
       if(t.examples||t.version)bar.append(button("Tout oublier",()=>{if(confirm("Effacer les exemples et les réseaux de « "+t.name+" » ?"))act("reflexes/forget",{task:t.id})()},"secondary danger"));
       card.append(bar);
       if(t.history.length){const h=el("details");h.append(el("summary","","Son histoire"),...t.history.map(x=>el("p","hint",when(x.at)+" · "+x.event+(x.text?" · "+x.text:""))));card.append(h)}

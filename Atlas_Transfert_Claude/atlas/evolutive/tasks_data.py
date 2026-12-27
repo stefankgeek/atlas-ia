@@ -139,8 +139,9 @@ _cache = {}
 
 def names(store):
     """Tous les exercices que l'on peut entraîner n'importe où : ceux livrés avec Atlas et ceux qu'il s'est inventés."""
-    from . import inventer
-    return list(TASKS) + inventer.load(store)
+    from . import eteint, inventer
+    marks = eteint.marks(store)                 # éteint par la personne : ni entraîné, ni agrandi, ni recréé
+    return [n for n in list(TASKS) + inventer.load(store) if "réseau:" + n not in marks]
 
 
 def register(task):

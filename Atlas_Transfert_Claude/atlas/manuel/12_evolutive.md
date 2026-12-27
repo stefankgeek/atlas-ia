@@ -7,7 +7,7 @@ ouvre: evotab:progres
 montre: #ev8-tab-progres section.panel
 questions: comment mon ia se développe ; est-ce que mon ia progresse ; comment savoir si l'ia apprend ; mon ia crée des neurones ; voir les nouveaux neurones ; l'ia évolue seule ; auto évolution
 mots: progrès développement évolution neurones grandir apprendre score examen seule autonome
-voir: exercices-inventes entrainer-morceaux neural-live dnge-anre retiens-le
+voir: exercices-inventes entrainer-morceaux neural-live dnge-anre retiens-le creations
 Ton IA avance de trois façons, et « Ses progrès » montre ce qui a vraiment été mesuré.
 Pourquoi: Une IA ne grandit pas parce qu'on lui parle. Elle grandit quand quelque chose de nouveau est créé, passe un examen et est gardé.
 Comment: Ses petits réseaux : ils naissent, gagnent des neurones et passent un examen. Un changement n'est gardé que si la note ne baisse pas. | L'IA qui te parle : elle apprend tes corrections et tes notes pendant un entraînement. Elle ne change pas entre deux entraînements. | Sa façon de t'écouter : elle relit plus de la discussion, consulte le manuel et réfléchit seule quand la question est difficile. | Pour le voir : ouvre « Laboratoire IA », puis « Ses progrès ». Compare « Score au départ » et « Score aujourd'hui ». | Dans Atlas Neural Live, clique sur un réseau : neurones gagnés, note avant et après, machine qui l'a entraîné.

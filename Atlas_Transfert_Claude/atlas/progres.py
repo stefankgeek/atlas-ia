@@ -5,7 +5,7 @@ Rien n'est estimé ici : les scores viennent des examens déjà passés, les dat
 import json
 import time
 
-from .evolutive import tasks_data
+from .evolutive import eteint, tasks_data
 from .evolutive.dnge import neurons
 from .resources import CATALOG, context_for, model_profile
 
@@ -102,7 +102,7 @@ def current(engine):
 def view(state):
     store = state.evolutive.store
     nets = networks(store)
-    known = store.get_meta("exercices_inventés", []) or []
+    known, marks = store.get_meta("exercices_inventés", []) or [], eteint.marks(store)
     lessons = state.evolution.experience.stats()
     try:
         helpers = sum(state.parc.seen(d["id"]) for d in state.parc.config["devices"])
@@ -110,7 +110,7 @@ def view(state):
         helpers = 0
     steps = store.rows("SELECT ts,engine,title,verdict,explanation FROM experiments WHERE engine!='anre' OR verdict='amélioration confirmée' ORDER BY id DESC LIMIT 25")
     versions = [r for r in state.evolution.revisions() if r.get("state") == "accepted"]
-    return {"actif": state.evolutive.config["active"] and state.evolutive.mode in ("strict", "recherche", "évolution"), "réseaux": nets, "inventés": len(known), "étapes": steps,
+    return {"actif": state.evolutive.config["active"] and state.evolutive.mode in ("strict", "recherche", "évolution"), "réseaux": nets, "inventés": sum("exercice:" + r["name"] not in marks for r in known), "étapes": steps,
             "réglage": store.get_meta("réglage"), "machines": store.get_meta("machines_bilan"), "mesures": store.one("SELECT COUNT(*) n FROM machine_runs")["n"], "à_vide": store.get_meta("tâches_à_vide", 0),
             "compréhension": state.journal.view(), "corrections": {"total": lessons["total"], "besoin": 25, "prêt": lessons["ready"]}, "versions": len(versions),
             "paliers": levels(state.engine.hw or {}, helpers, current(state.engine), state.evolution._slice_option(), len(state.cluster.list())), "ts": time.time()}

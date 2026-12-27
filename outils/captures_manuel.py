@@ -247,6 +247,23 @@ def progress(state):
                               "corrections": {"total": 31, "besoin": 25, "prêt": True}, "versions": 1, "paliers": progres.levels(hw, 2, ("qwen3:8b", 5.2, "Q4_K_M"), training, 1), "ts": NOW}
 
 
+def creations(state):
+    """« Créations d'Atlas » : quelques briques fictives de chaque genre."""
+    brick = lambda ident, name, about, origin, on=True, detail="", **more: {"id": ident, "nom": name, "effet": about, "origine": origin, "créé": NOW - 86400 * len(name), "allumé": on, "détail": detail, **more}
+    shown = {"reseau": [brick("reseau:hex", "Nombres hexadécimaux", "Petit réseau qui convertit les nombres hexadécimaux.", "Entraîné par ce PC", detail="160 neurones, 95 % à l'examen")],
+             "skill": [brick("skill:devis", "Relire un devis", "Refait les calculs d'un devis et signale les écarts.", "Écrit par Atlas à ta demande"), brick("skill:recette", "Adapter une recette", "Change les quantités selon le nombre de personnes.", "Écrit par Atlas à ta demande", False)],
+             "notes": [brick("notes:forum", "forum-exemple.fr", "Relues avant de répondre quand ta question en parle.", "Pages lues sur le web", detail="312 notes", contenu=True), brick("notes:cours", "cours-exemple.fr", "Relues avant de répondre quand ta question en parle.", "Pages lues sur le web", detail="86 notes, 2 éteintes", contenu=True)],
+             "souvenir": [brick("souvenir:1", "Possède une imprimante 3D", "Ajouté à ta question quand il aide à répondre.", "Retenu pendant une discussion")]}
+    view = state.briques.view
+
+    def fake():
+        groups = [{**g, "erreur": "", "briques": shown.get(g["id"], [])} for g in view()["groupes"]]
+        rows = [b for g in groups for b in g["briques"]]
+        return {"groupes": groups, "total": len(rows), "allumées": sum(b["allumé"] is True for b in rows), "éteintes": sum(b["allumé"] is False for b in rows),
+                "corbeille": [{"n": 1, "nom": "recettes-exemple.fr", "genre": "Notes et fiches", "quand": NOW}], "écartées": [{"id": "reseau:tri", "nom": "Trier une suite de lettres"}]}
+    state.briques.view = fake
+
+
 def server(folder):
     from atlas import engine_report, hub
     from atlas.server import AppServer, Handler, State
@@ -269,6 +286,7 @@ def server(folder):
     core(state)
     neural(state)
     progress(state)
+    creations(state)
     hub.disk_free = lambda path: 219.0
     hub.Hub.refresh_selection = lambda self: None
     hub.fetch = lambda url, **_: HF_REPO if "blobs=true" in url else [] if "author=unsloth" not in url else [HF_REPO, {**HF_REPO, "id": "unsloth/Qwen3.5-4B-GGUF", "downloads": 2235915, "gguf": {"total": 4.2e9}}]

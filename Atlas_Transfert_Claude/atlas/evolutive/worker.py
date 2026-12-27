@@ -14,7 +14,7 @@ import time
 import traceback
 from pathlib import Path
 
-from . import inventer, machines, reglage, strict, tasks_data
+from . import eteint, inventer, machines, reglage, strict, tasks_data
 from .store import Store
 
 MODES = {
@@ -121,7 +121,8 @@ class Worker:
 
     def neural_tasks(self):
         """Les tâches connues, plus « quelle machine pour quelle tâche » dès que ce PC a assez de mesures."""
-        return tasks_data.names(self.store) + ([machines.NAME] if machines.ready(self.store) else [])
+        ready = machines.ready(self.store) and not eteint.off(self.store, "réseau:" + machines.NAME)
+        return tasks_data.names(self.store) + ([machines.NAME] if ready else [])
 
     def score(self, name):
         net = self.dnge.active(name)
@@ -213,6 +214,10 @@ class Worker:
     # ------------------------------------------------------------------ exécution
     def run_task(self, t):
         k, p = t["kind"], t["payload"]
+        if p.get("task") and k.startswith(("dnge.", "anre.")) and any(eteint.off(self.store, x + p["task"]) for x in ("réseau:", "exercice:")) or k == "atlas.réglage" and eteint.off(self.store, "réglage"):
+            return {"non_applicable": "éteint dans « Créations d'Atlas »"}
+        if self.dnge and k.startswith(("dnge.", "anre.")):
+            reglage.use(self.store, self.dnge)          # un réglage éteint ou rallumé compte dès l'entraînement suivant
         if k == "acee.observe":
             return self.acee.observe(int(p["observation"]))
         if k == "acee.study":

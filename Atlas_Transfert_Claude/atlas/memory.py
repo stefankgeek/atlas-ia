@@ -81,6 +81,7 @@ class Memory:
         self.max_sources=LOCAL_SOURCES;self.fts=False
         self.brief={}      # v0.36.0 : conversations éphémères, numérotées en négatif, jamais écrites sur le disque
         self.forget_files=lambda ids:None
+        self.muted=lambda title,text,kind:False      # v0.63.0 : cette source est-elle éteinte dans « Créations d'Atlas » ? Branché par le serveur
         self.db.parent.mkdir(parents=True, exist_ok=True)
         with self.connect() as c:
             c.executescript("""
@@ -95,6 +96,8 @@ class Memory:
                     digest TEXT NOT NULL, retrieved REAL NOT NULL);
                 CREATE INDEX IF NOT EXISTS notes_debut ON notes(kind, substr(text,1,120));
             """)
+            if "off" not in [r[1] for r in c.execute("PRAGMA table_info(notes)")]:
+                c.execute("ALTER TABLE notes ADD COLUMN off INTEGER NOT NULL DEFAULT 0")        # v0.63.0 : 0 sert aux réponses, 1 éteinte, 2 et 3 dans la corbeille
             try:
                 c.executescript("""
                     CREATE VIRTUAL TABLE IF NOT EXISTS pieces_fts USING fts5(text, content='pieces', content_rowid='id');
@@ -248,8 +251,8 @@ class Memory:
         if not title or not text:
             raise ValueError("Le titre et le contenu sont nécessaires.")
         with self.connect() as c:
-            nid = c.execute("INSERT INTO notes(title,text,kind,updated) VALUES(?,?,?,?)",
-                            (title,text,kind,time.time())).lastrowid
+            nid = c.execute("INSERT INTO notes(title,text,kind,updated,off) VALUES(?,?,?,?,?)",
+                            (title,text,kind,time.time(),int(self.muted(title,text,kind)))).lastrowid
             c.executemany("INSERT INTO pieces(note,text) VALUES(?,?)", ((nid,p) for p in chunks(text)))
             return nid
 
@@ -293,7 +296,7 @@ class Memory:
                 result="updated"
             else:
                 if c.execute("SELECT count(*) FROM learned").fetchone()[0]>=max_sources:return "full"
-                nid=c.execute("INSERT INTO notes(title,text,kind,updated) VALUES(?,?,?,?)",(title,text,"web automatique",time.time())).lastrowid
+                nid=c.execute("INSERT INTO notes(title,text,kind,updated,off) VALUES(?,?,?,?,?)",(title,text,"web automatique",time.time(),int(self.muted(title,text,"web automatique")))).lastrowid
                 c.execute("INSERT INTO learned(url,note,digest,retrieved) VALUES(?,?,?,?)",(url,nid,digest,time.time()))
                 result="added"
             c.executemany("INSERT INTO pieces(note,text) VALUES(?,?)",((nid,p) for p in chunks(text)))
@@ -305,7 +308,7 @@ class Memory:
 
     def list_notes(self):
         with self.connect() as c:
-            return [dict(r) for r in c.execute("SELECT id,title,kind,updated,length(text) AS chars FROM notes ORDER BY updated DESC")]
+            return [dict(r) for r in c.execute("SELECT id,title,kind,updated,length(text) AS chars,off FROM notes WHERE off<2 ORDER BY updated DESC")]
 
     def get_note(self, nid):
         with self.connect() as c:
@@ -357,11 +360,11 @@ class Memory:
             if self.fts and c.execute("SELECT count(*) FROM notes").fetchone()[0]>250:
                 match=" OR ".join('"'+w.replace('"','""')+'"' for w in sorted(terms|subject(query))[:64])
                 try:
-                    ask="SELECT -bm25(pieces_fts) AS score,p.text,n.id,n.title,n.kind FROM pieces_fts f JOIN pieces p ON p.id=f.rowid JOIN notes n ON n.id=p.note WHERE pieces_fts MATCH ? AND n.kind{}'savoir-faire' ORDER BY bm25(pieces_fts) LIMIT ?"
+                    ask="SELECT -bm25(pieces_fts) AS score,p.text,n.id,n.title,n.kind FROM pieces_fts f JOIN pieces p ON p.id=f.rowid JOIN notes n ON n.id=p.note WHERE pieces_fts MATCH ? AND n.off=0 AND n.kind{}'savoir-faire' ORDER BY bm25(pieces_fts) LIMIT ?"
                     rows=[r for sign in ("=","<>") for r in c.execute(ask.format(sign),(match,max(1,min(100,limit))))]
                     return self._best([(r["score"],{k:r[k] for k in ("text","id","title","kind")}) for r in rows],limit)
                 except sqlite3.OperationalError:pass
-            for r in c.execute("SELECT p.text,n.id,n.title,n.kind FROM pieces p JOIN notes n ON n.id=p.note"):
+            for r in c.execute("SELECT p.text,n.id,n.title,n.kind FROM pieces p JOIN notes n ON n.id=p.note WHERE n.off=0"):
                 tokens = collections.Counter(words(r["text"]))
                 title = set(words(r["title"]))
                 score = sum(min(tokens[w],3) + (2 if w in title else 0) for w in terms)

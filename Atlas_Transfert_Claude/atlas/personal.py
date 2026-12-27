@@ -7,6 +7,7 @@
   carte ou d'identité sont refusés.
 - Styles : manière de répondre (concis, détaillé, pédagogue, formel) ou style personnalisé.
 Tout reste dans la base SQLite locale d'Atlas."""
+import hashlib
 import json
 import re
 import time
@@ -60,6 +61,8 @@ class PersonalMemory:
                     source TEXT NOT NULL DEFAULT 'manuel', created REAL NOT NULL, updated REAL NOT NULL);
                 CREATE TABLE IF NOT EXISTS personal_settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);
             """)
+            if "off" not in [r[1] for r in c.execute("PRAGMA table_info(personal_facts)")]:
+                c.execute("ALTER TABLE personal_facts ADD COLUMN off INTEGER NOT NULL DEFAULT 0")       # v0.63.0 : comme les notes, voir memory.py
 
     # ------------------------------------------------------------------ réglages
     def settings(self):
@@ -70,7 +73,26 @@ class PersonalMemory:
                     out[r["key"]] = json.loads(r["value"])
                 except ValueError:
                     pass
+        out.pop("écartés", None)
         return out
+
+    # Un souvenir effacé pour de bon ne doit pas revenir à la prochaine relecture. Atlas n'en garde qu'une empreinte, pas le texte.
+    @staticmethod
+    def mark(key):
+        return hashlib.sha256(key.encode()).hexdigest()[:16]
+
+    def dropped(self):
+        with self.memory.connect() as c:
+            r = c.execute("SELECT value FROM personal_settings WHERE key='écartés'").fetchone()
+        return json.loads(r["value"]) if r else []
+
+    def drop(self, fid):
+        """Efface pour de bon et retient de ne plus le reprendre tout seul."""
+        with self.memory.connect() as c:
+            r = c.execute("SELECT text FROM personal_facts WHERE id=?", (int(fid),)).fetchone()
+        if r:
+            self._set("écartés", (self.dropped() + [self.mark(norm(r["text"]))])[-500:])
+            self.delete(fid)
 
     def configure(self, data):
         cur = self.settings()
@@ -100,7 +122,7 @@ class PersonalMemory:
     # ------------------------------------------------------------------ souvenirs
     def list(self):
         with self.memory.connect() as c:
-            return [dict(r) for r in c.execute("SELECT * FROM personal_facts ORDER BY updated DESC, id DESC")]
+            return [dict(r) for r in c.execute("SELECT * FROM personal_facts WHERE off<2 ORDER BY updated DESC, id DESC")]
 
     def add(self, text, source="manuel"):
         text = clean(text)
@@ -109,10 +131,14 @@ class PersonalMemory:
         if SECRET.search(text):
             raise ValueError("Atlas ne garde pas de secret (mot de passe, clé, numéro de carte…) dans sa mémoire personnelle.")
         key = norm(text)
+        if source == "auto" and self.mark(key) in self.dropped():
+            raise ValueError("Souvenir supprimé par la personne : Atlas ne le reprend pas tout seul.")
         with self.memory.connect() as c:
-            for r in c.execute("SELECT id,text FROM personal_facts"):
+            for r in c.execute("SELECT id,text,off FROM personal_facts").fetchall():
                 if norm(r["text"]) == key:
-                    c.execute("UPDATE personal_facts SET updated=? WHERE id=?", (time.time(), r["id"]))
+                    if source == "auto" and r["off"]:
+                        raise ValueError("Souvenir éteint par la personne.")
+                    c.execute("UPDATE personal_facts SET updated=?,off=0 WHERE id=?", (time.time(), r["id"]))
                     return r["id"]
             n = c.execute("SELECT COUNT(*) FROM personal_facts").fetchone()[0]
             if n >= MAX_FACTS:
@@ -168,6 +194,8 @@ class PersonalMemory:
         if private and s["enabled"]:
             facts, size = [], 0
             for f in self.list():
+                if f["off"]:                        # éteint dans « Créations d'Atlas »
+                    continue
                 line = "- " + f["text"]
                 if size + len(line) > CONTEXT_CHARS:
                     break

@@ -15,7 +15,7 @@ import random
 import time
 from pathlib import Path
 
-from . import adl, tasks_data
+from . import adl, eteint, tasks_data
 from .store import dumps
 
 
@@ -160,6 +160,9 @@ class DNGE:
             raise ValueError("Réseau introuvable.")
         if not (Path(r["path"]) / "model.pt").is_file():
             raise ValueError("Fichier du réseau absent : restauration impossible.")
+        if eteint.off(self.store, "réseau:" + r["domain"]):     # éteint pendant l'entraînement : le résultat est gardé, sans servir
+            self.store.log("dnge", f"Réseau {r['name']} non activé : « {r['domain']} » est éteint dans « Créations d'Atlas ».")
+            return r
         with self.store.connect() as c:
             c.execute("UPDATE networks SET state='archivé' WHERE domain=? AND state='actif'", (r["domain"],))
             c.execute("UPDATE networks SET state='actif' WHERE id=?", (int(nid),))

@@ -108,6 +108,7 @@ un premier examen et lancer une première leçon. Rien ne démarre sans un clic,
 - **Créer des pages web soignées** : tu décris, l'IA écrit, Atlas fait le design. Tu retouches ensuite à la souris, et tu télécharges le site.
 - **Programmer** : écrire, tester et corriger du code en 18 langages, dans un bac à sable.
 - **Se souvenir** de tes préférences, de tes notes et de tes projets.
+- **Te laisser la main** : [tout ce qu'Atlas a créé](docs/MANUEL.md#creations) est montré brique par brique. Tu éteins, tu rallumes, tu supprimes ou tu reprends.
 - **Se relier à ton quotidien**, si tu l'ouvres : Gmail, Agenda et Drive, un navigateur à part, tes logiciels Windows et ton téléphone.
 - **Appeler du renfort**, si tu le veux : IA en ligne gratuites, outils MCP ou autres PC.
 - **Expérimenter** : fabriquer une variante d'une IA et la comparer à l'originale sur les mêmes questions.
@@ -131,7 +132,7 @@ Sept choses différentes, qu'Atlas ne mélange pas :
 
 ## Tous les écrans et toutes les fonctions
 
-Le menu a sept entrées, et cette page suit le même ordre. [Où se trouve chaque outil ?](docs/MANUEL.md#menu) dit quoi ouvrir. Les outils avancés sont rangés sous
+Le menu a huit entrées, et cette page suit le même ordre. [Où se trouve chaque outil ?](docs/MANUEL.md#menu) dit quoi ouvrir. Les outils avancés sont rangés sous
 « Plus d'outils » ; le Mode expert les montre tout le temps. Chaque lien mène à la fiche du [manuel complet](docs/MANUEL.md) : à quoi ça sert, comment régler, un exemple
 et le plus souvent une capture. Les captures montrent des données d'exemple, pas de vrais résultats.
 
@@ -139,6 +140,7 @@ et le plus souvent une capture. Les captures montrent des données d'exemple, pa
 |---|---|
 | [**Assistant**](#assistant) | [Le chat](#le-chat) · [Confier un travail](#confier-un-travail) · [Tâches programmées](#tâches-programmées) · [Projets](#projets) · [Studio autonome](#studio-autonome) · [Atelier PCB](#atelier-pcb) · [Savoir technique](#savoir-technique) · [Explorateur web, apprentissage web et « Apprendre un site »](#explorateur-web-et-apprentissage-web) · [Skills et agents](#skills-et-agents) · [Connecteurs](#connecteurs) · [Accès d'Atlas](#accès-datlas) · [Direction d'Atlas](#direction-datlas) |
 | [**Mes IA et Catalogue IA**](#mes-ia-et-catalogue-ia) | [Modèles et moteur local](#modèles-et-moteur-local) · [IA en ligne](#ia-en-ligne) |
+| [**Créations d'Atlas**](#créations-datlas) | Voir, éteindre ou supprimer ce qu'Atlas a créé |
 | [**Apprentissage**](#apprentissage) | [Mémoire personnelle et mémoire locale](#mémoire-personnelle-et-mémoire-locale) · [Mode Professeur et Examen](#mode-professeur-et-examen) · [Réflexes](#réflexes) · [Atlas-MoE & évolution : entraîner ton modèle](#atlas-moe--évolution--entraîner-ton-modèle) |
 | [**Appareils connectés**](#appareils-connectés) | [Mini-datacenter](#mini-datacenter) · [Mon téléphone](#mon-téléphone) · [Disques & NAS](#disques--nas) · [Plusieurs machines](#plusieurs-machines) |
 | [**Laboratoire IA**](#laboratoire-ia) | [Laboratoire neuronal](#laboratoire-neuronal) · [Labo sécurité](#labo-sécurité) · [Intelligence évolutive](#intelligence-évolutive) |
@@ -474,6 +476,17 @@ confidentiel. Ces limites viennent de pages publiques et de relevés tiers. Elle
 
 </details>
 
+### Créations d'Atlas
+
+*Voir ce qu'Atlas a fabriqué, et décider ce qui sert.*
+
+Réseaux, réflexes, exercices inventés, réglages trouvés, skills et agents, notes de lecture, souvenirs, versions entraînées et changements de son programme : une brique pour chacun.
+
+| Fonction | Ce qu'elle fait |
+|---|---|
+| [Voir et éteindre](docs/MANUEL.md#creations) | Un interrupteur par brique. Éteinte, elle ne sert plus et Atlas ne la refait pas. |
+| [Supprimer et reprendre](docs/MANUEL.md#creations-corbeille) | Dit d'abord ce qui dépend de la brique, puis la met dans une corbeille. Elle revient comme elle était, ou s'efface pour de bon. |
+
 ### Apprentissage
 
 *Mémoire, exercices, entraînement.*
@@ -744,6 +757,7 @@ Le [fichier `.env`](docs/MANUEL.md#jeton-github) garde tes clés et quelques ré
 | Google | Service simulé ; aucun vrai compte |
 | Téléphone | Page essayée avec un téléphone et un Tailscale simulés ; aucun vrai téléphone |
 | Réflexes | Vrais petits réseaux entraînés sur des exemples fabriqués ; gain réel inconnu avant ton usage |
+| Créations d'Atlas | Chaque genre de brique éteint, supprimé, repris et effacé par des tests automatiques sous Linux ; pas sur un PC personnel, ni avec une vraie version entraînée retirée d'Ollama |
 | Second moteur (llama.cpp) | Qwen4 35B installée et essayée pour de vrai sous Linux, sur processeur ; pas sur un PC Windows avec carte AMD |
 | Catalogue et mises à jour des IA | Essayés avec les vrais serveurs d'Ollama et de Hugging Face sous Linux ; pas sur un PC Windows avec carte AMD |
 | Installation d'une IA | Coupure, reprise, annulation et essai exécutés avec un vrai moteur sous Linux ; pas sur un PC Windows avec carte AMD |
@@ -794,6 +808,7 @@ atlas-ia/
 │   │   ├── taches.py         tâches programmées
 │   │   ├── methodes.py       méthodes apprises de tes avis
 │   │   ├── reflexes.py       petits réseaux créés par Atlas
+│   │   ├── briques.py        créations d'Atlas : éteindre, supprimer, reprendre
 │   │   ├── google.py         Gmail, Agenda et Drive
 │   │   ├── navigateur.py     navigateur de l'agent
 │   │   ├── pc.py             logiciels Windows autorisés

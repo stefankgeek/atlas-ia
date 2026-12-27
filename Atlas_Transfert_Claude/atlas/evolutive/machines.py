@@ -93,6 +93,8 @@ def publish(store, dnge):
     """Écrit la table des durées devinées. Le serveur la lit sans PyTorch : {appareil: {genre: {taille: case}}}."""
     import torch
     net = dnge.active(NAME)
+    if not net:                                 # éteint entre-temps
+        return
     seen = store.rows("SELECT DISTINCT kind, effort FROM machine_runs")
     who = [r["device"] for r in store.rows("SELECT DISTINCT device FROM machine_runs")]
     asks = [(d, r["kind"], r["effort"]) for d in who for r in seen]

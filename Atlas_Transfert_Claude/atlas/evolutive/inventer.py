@@ -5,7 +5,7 @@ travaillée. La réponse vient toujours d'un calcul, jamais d'une IA : Atlas ne 
 """
 import random
 
-from . import tasks_data
+from . import eteint, tasks_data
 
 MATTERS = {"calcul": "Calcul", "code": "Code", "electronique": "Électronique", "texte": "Texte", "bases": "Nombres de l'informatique"}
 OPEN = 3                # exercices pas encore maîtrisés en même temps : au-delà, Atlas travaille ceux qu'il a
@@ -65,7 +65,8 @@ def known(store):
 
 def load(store):
     """Rend ces exercices disponibles par ``tasks_data.get`` dans ce processus."""
-    rows = known(store)
+    marks = eteint.marks(store)
+    rows = [r for r in known(store) if "exercice:" + r["name"] not in marks]
     for r in rows:
         tasks_data.INVENTED[r["name"]] = lambda r=r: build(r["matière"], r["niveau"])
     return [r["name"] for r in rows]
@@ -73,8 +74,8 @@ def load(store):
 
 def next_one(store, score):
     """Le prochain exercice à inventer, ou None s'il reste assez à apprendre. ``score(nom)`` : note scellée du réseau en service."""
-    rows = known(store)
-    if sum((score(r["name"]) or 0) < MASTERED for r in rows) >= OPEN:
+    rows, marks = known(store), eteint.marks(store)      # un exercice éteint ou supprimé compte encore ici : il n'est donc jamais réinventé
+    if sum((score(r["name"]) or 0) < MASTERED for r in rows if "exercice:" + r["name"] not in marks) >= OPEN:
         return None
     top = {}
     for r in rows:
