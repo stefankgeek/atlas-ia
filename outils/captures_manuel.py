@@ -133,6 +133,7 @@ def agent(state):
 def datacenter(state):
     """Quatre appareils fictifs, dont un absent."""
     from atlas.parc import MODES
+    from atlas.parc.echange import LEVELS
     from atlas.qr import matrix
     from atlas.parc.apprentissage import HOWS
     from atlas.parc.appareil import MODELS as SMALL
@@ -158,10 +159,14 @@ def datacenter(state):
             "sum": {"count": 4, "power": 184, "unmeasured": 0, "ram": 66.7, "ram_free": 40.4, "vram": 8.0, "vram_free": 1.8, "watts": 411, "watts_measured": False},
             "strategy": {"running": False, "message": "", "progress": 0, "error": "", "active": active}, "learning": learning, "models": [{"name": name, "gb": 18.6}], "ai": [{"name": m[0], "gb": round(m[3] / 1e9, 1), "ram": m[5]} for m in SMALL],
             "results": {name: {"at": NOW, "rows": [trial("local", "Ce PC seul", 5.1, 88, 1390, 200), trial("couches", active["label"], 7.9, 96, 1240, 400, "fixe"), trial("experts", "Experts de 14 couches sur PC du salon", 4.2, 71, 1610, 400, "fixe")]}}}
-    pcs = [{"name": "PC-salon", "ip": "100.64.0.20", "system": "Windows", "online": True, "via": "Tailscale", "state": "atlas", "version": "0.63.0", "device": "", "helps": False},
+    pcs = [{"name": "PC-salon", "ip": "100.64.0.20", "system": "Windows", "online": True, "via": "Tailscale", "state": "atlas", "version": "0.64.0", "device": "", "helps": False},
            {"name": "portable", "ip": "100.64.0.21", "system": "Linux", "online": False, "via": "Tailscale", "device": "", "helps": False}]
     bell = {"on": True, "home": False, "error": "", "tailscale": True, "incoming": None, "outgoing": None, "machines": pcs, "hours": [1, 4, 12, 24],
-            "joined": {"host": "100.64.0.10", "to": "PC-bureau", "name": "PC-exemple", "running": True, "limits": {"puissance": 60, "libre": True}, "end": 0}}
+            "joined": {"host": "100.64.0.10", "to": "PC-bureau", "name": "PC-exemple", "running": True, "limits": {"puissance": 60, "libre": True}, "end": 0, "enabled": True}, "discussions": 0}
+    link = lambda i, name, active, here, level, got, given: {"id": i, "nom": name, "active": active, "present": here, "fin": 0, "niveau": level, "max": 3, "autre": 3, "recu": got, "donne": given, "quand": NOW, "texte": ""}
+    view["savoir"] = bell["savoir"] = {"niveaux": LEVELS, "discussions": 0, "pytorch": True, "liens": [
+        link("fixe", "PC du salon", True, True, 3, {"reseau": 3, "page": 42, "chat": 5}, {"reseau": 2, "page": 118, "fiche": 6, "chat": 12, "souvenir": 4}),
+        link("atelier", "PC de l'atelier", False, False, 2, {"page": 27, "fiche": 2}, {"reseau": 2, "page": 118})]}
     state.parc.get = lambda path, query: bell if path == "sonnette" else view
     state.parc.post = lambda path, data: {"invitation": "atlas:192.168.1.20:47814:12345678:…", "command": "curl -kfsS --pinnedpubkey sha256//… https://192.168.1.20:47814/a/12345678|sh", "until": NOW + 9e9, "hosts": [], "qr": matrix("https://exemple.fr")} if path == "inviter" else view
 

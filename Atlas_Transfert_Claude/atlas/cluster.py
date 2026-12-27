@@ -13,7 +13,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from .neural_live import paquets
-from .worker import secure_write
+from .worker import PROMPTS,secure_write
 
 ROLES=("design","review","debug")
 MAX_RESPONSE=200000
@@ -78,6 +78,7 @@ def capacity(health):
 
 
 class Cluster:
+    parc=None      # v0.64.0 : le mini-datacenter, dont les PC reliés d'un clic donnent aussi leur avis
     def __init__(self,path):
         self.path=Path(path)/"nodes.json";self.lock=threading.Lock()
         self.nodes=[]
@@ -99,9 +100,14 @@ class Cluster:
     def delete(self,key):
         with self.lock:
             self.nodes=[n for n in self.nodes if n["key"]!=key];self.save()
+    def enable(self,key,on):
+        """Désactivée, une machine reste inscrite mais ne reçoit plus aucune demande."""
+        self.get(key)
+        with self.lock:
+            self.nodes=[{**n,"off":not on} if n["key"]==key else n for n in self.nodes];self.save()
     def list(self):
         with self.lock:
-            return [{k:n[k] for k in ("key","name","url","fingerprint","id")} for n in self.nodes]
+            return [{k:n[k] for k in ("key","name","url","fingerprint","id")}|{"enabled":not n.get("off")} for n in self.nodes]
     def get(self,key):
         with self.lock:
             node=next((dict(n) for n in self.nodes if n["key"]==key),None)
@@ -113,14 +119,14 @@ class Cluster:
             base={"key":n["key"],"name":n["name"]}
             try:return {**base,"online":True,**call(n,"/train/status",timeout=8)}
             except Exception as exc:return {**base,"online":False,"enabled":False,"error":str(exc)[:200]}
-        nodes=self._snapshot()
+        nodes=[n for n in self._snapshot() if not n.get("off")]
         if not nodes:return []
         with ThreadPoolExecutor(max_workers=8) as pool:return list(pool.map(probe,nodes))
     def _snapshot(self):
         with self.lock:return [dict(n) for n in self.nodes]
     def health(self):
         def probe(n):
-            technical={k:n[k] for k in ("key","name","url")}
+            technical={**{k:n[k] for k in ("key","name","url")},"enabled":not n.get("off")}
             try:
                 status=call(n,"/health")
                 row={**technical,"online":True,"connected":status.get("connected",False),"models":status.get("models",[]),
@@ -131,9 +137,14 @@ class Cluster:
         with ThreadPoolExecutor(max_workers=8) as pool:return list(pool.map(probe,nodes))
     def consult(self,question):
         # v0.32.0 : seules les machines disponibles travaillent, et la plus rapide relit (le rôle le plus long).
-        state={h["key"]:h.get("capacity",0) for h in self.health()};known=self._snapshot()
+        state={h["key"]:h.get("capacity",0) for h in self.health()};known=[n for n in self._snapshot() if not n.get("off")]
         nodes=sorted((n for n in known if state.get(n["key"])),key=lambda n:-state[n["key"]])
-        roles=("review","design","debug") if len(nodes)>1 else ROLES
+        linked=self.parc.advisers() if self.parc else []
+        roles=("review","design","debug") if len(nodes)+len(linked)>1 else ROLES
+        def near(pair):
+            i,d=pair;role=roles[i%len(roles)];name=self.parc.name(d)
+            try:return {"name":name,"model":self.parc.live[d]["ia_pc"]["nom"],"answer":self.parc.advise(d,"Expert Atlas indépendant. "+PROMPTS[role],question[:18000])[:8000],"metrics":{},"ok":True,"role":role}
+            except Exception as exc:return {"name":name,"ok":False,"error":str(exc)[:250],"role":role}
         def ask(pair):
             i,n=pair
             try:
@@ -143,5 +154,7 @@ class Cluster:
             except Exception as exc:return {"name":n["name"],"ok":False,"error":str(exc)[:250],"role":roles[i%len(roles)]}
         # Chaque nœud exécute une inférence indépendante ; l'ordinateur maître synthétise.
         absent=[{"name":n["name"],"ok":False,"error":"Machine éteinte, occupée ou sans IA.","role":""} for n in known if not state.get(n["key"])]
-        if not nodes:return absent
-        with ThreadPoolExecutor(max_workers=8) as pool:return list(pool.map(ask,enumerate(nodes)))+absent
+        if not nodes and not linked:return absent
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            ours=pool.map(near,enumerate(linked,len(nodes)))
+            return list(pool.map(ask,enumerate(nodes)))+list(ours)+absent

@@ -666,6 +666,7 @@
     <div class="dialog-header"><div><h2>Mes autres PC <button type="button" class="info" data-info="autrespc" aria-label="À quoi ça sert ?">i</button></h2><p>Un PC où Atlas est ouvert peut prêter sa puissance à celui-ci. Tu l'invites ici, tu acceptes là-bas.</p></div><button class="close" data-close="pc-dialog" aria-label="Fermer">×</button></div>
     <div class="dialog-body">
       <section class="panel"><div class="panel-heading"><h3>Inviter un PC</h3></div><div id="pc-machines" class="pc-list" aria-live="polite"></div><p id="pc-feedback" class="hint" role="status"></p></section>
+      <section class="panel"><div class="panel-heading"><h3>Tes PC reliés</h3><button type="button" class="info" data-info="savoirpartage" aria-label="À quoi ça sert ?">i</button></div><div id="pc-linked" class="pc-list"></div></section>
       <section class="panel"><div class="panel-heading"><h3>Ce que ce PC prête</h3><button type="button" class="info" data-info="puissance" aria-label="À quoi ça sert ?">i</button></div><div id="pc-lent"></div></section>
       <section class="panel"><div class="panel-heading"><h3>Invitations</h3><button type="button" class="info" data-info="invitations" aria-label="À quoi ça sert ?">i</button></div>
         <label class="memory-toggle"><input id="pc-bell" type="checkbox"> Mes autres PC peuvent envoyer une invitation à celui-ci</label>
@@ -680,7 +681,8 @@
       <div id="bell-power"></div>
       <label class="field">Pendant combien de temps<select id="bell-time" title="Un prêt pour un temps s'arrête tout seul, ou dès que tu fermes Atlas"></select></label>
       <label class="memory-toggle"><input id="bell-free" type="checkbox"> Seulement quand personne ne se sert de ce PC</label>
-      <p class="hint">Tes conversations, tes fichiers et ton IA restent sur ce PC. Tu peux arrêter à tout moment dans « Mes autres PC ».</p>
+      <label id="bell-share-box" class="field hidden">Ce que les deux Atlas partagent de leur apprentissage<select id="bell-share" title="Choisis « Tout » seulement si cet autre PC est à toi"></select></label>
+      <p id="bell-private" class="hint"></p>
       <p id="bell-text" class="warning-text" role="status"></p>
       <div class="button-row"><button id="bell-yes" class="primary">Accepter</button><button id="bell-no" class="secondary">Refuser</button></div>
     </div>
@@ -1450,16 +1452,18 @@ docs.ollama.com"></textarea></label>
     </div>
   </dialog>
   <dialog id="cluster-dialog" class="dialog wide-dialog">
-    <div class="dialog-header"><div><h2>Réseau de calcul Atlas</h2><p>Experts indépendants : des PC authentifiés répondent chacun avec leur propre modèle. Pour répartir un seul modèle, lance ATLAS_DISTRIBUE.bat (option 4) après avoir configuré les nœuds avec NOEUD_MODELE.bat. Le modèle atlas-shared apparaît ensuite dans le chat. Voir GUIDE_DISTRIBUE.md. Plus simple et plus complet : « Mini-datacenter », dans le même menu.</p></div><button class="close" data-close="cluster-dialog" aria-label="Fermer">×</button></div>
+    <div class="dialog-header"><div><h2>Réseau de calcul Atlas <button type="button" class="info" data-info="reseaucalcul" aria-label="À quoi ça sert ?">i</button></h2><p>Tes PC reliés se reconnectent tout seuls dès qu'Atlas y est ouvert. Ils restent dans la liste même éteints, et tu les actives ou les désactives d'un clic.</p></div><button class="close" data-close="cluster-dialog" aria-label="Fermer">×</button></div>
     <div class="dialog-body">
-      <section class="panel">
-        <h3>Inscrire une machine de confiance</h3><p>Sur le PC distant, installe Atlas et lance <code>NOEUD_ATLAS.bat</code>. Utilise l'adresse du réseau privé ou VPN et recopie les quatre informations affichées. Vérifie l'empreinte hors du réseau.</p>
+      <section class="panel"><div class="panel-heading"><h3>Tes PC reliés</h3><button id="cluster-pcs" class="primary" title="Trouver un autre PC et l'inviter d'un clic">Inviter un PC</button></div><div id="cluster-linked" class="pc-list" aria-live="polite"></div></section>
+      <details class="panel cluster-manual"><summary>Inscrire une machine à la main</summary>
+      <p class="hint">Pour une machine sans Atlas ouvert, ou un nœud d'entraînement NVIDIA. Pour répartir un seul modèle, lance ATLAS_DISTRIBUE.bat (option 4) après avoir configuré les nœuds avec NOEUD_MODELE.bat. Le modèle atlas-shared apparaît ensuite dans le chat. Voir GUIDE_DISTRIBUE.md.</p>
+        <p>Sur le PC distant, installe Atlas et lance <code>NOEUD_ATLAS.bat</code>. Utilise l'adresse du réseau privé ou VPN et recopie les quatre informations affichées. Vérifie l'empreinte hors du réseau.</p>
         <div class="two-fields"><label class="field">Nom<input id="node-name" placeholder="PC atelier"></label><label class="field">Adresse HTTPS<input id="node-url" placeholder="https://192.168.1.50:9443"></label></div>
         <label class="field">Identifiant<input id="node-id" maxlength="16" autocomplete="off"></label>
         <label class="field">Secret d'accès<input id="node-secret" type="password" autocomplete="new-password"></label>
         <label class="field">Empreinte SHA-256 du certificat<input id="node-fingerprint" maxlength="100" autocomplete="off"></label>
         <button id="node-add" class="primary">Vérifier et inscrire</button><p id="node-feedback" class="hint"></p>
-      </section>
+      </details>
       <section class="panel"><div class="panel-heading"><h3>Machines inscrites</h3><button id="node-refresh" class="secondary">Tester les connexions</button></div>
         <div id="node-list" class="notes-list"></div>
         <p class="hint">Le réseau est désactivé pour chaque demande tant que tu ne coches pas Experts réseau. Les machines partagent des tâches, pas la VRAM d'un modèle unique.</p>

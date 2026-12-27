@@ -306,6 +306,7 @@ function renderMessage(msg){
   if(msg.role==="user")txt.textContent=joined.length?stripAttach(msg.content):msg.content;else renderText(txt,msg.content);
   if(msg.metadata?.savoir)body.append(...savoir.warn(msg.metadata.savoir));
   body.append(txt);
+  if(msg.metadata?.ailleurs?.length)body.append(el("p","hint",(msg.metadata.ailleurs.length>1?"Fichiers restés":"Fichier resté")+" sur « "+(msg.metadata.chez||"l'autre PC")+" » : "+msg.metadata.ailleurs.join(", ")));
   if(msg.role==="user"&&msg.id&&!state.busy){
     const bar=el("div","user-actions");const c=button("Copier",()=>copyText(stripAttach(msg.content),c),"quiet");
     bar.append(c,iconButton("pencil","Modifier",()=>editUserMessage(msg,txt,bar),"quiet"));body.append(bar);
@@ -1069,13 +1070,15 @@ const INFOS={
   savoirbibliotheques:"Ce sont des copies complètes de grands sites : guides iFixit, questions et réponses d'ingénieurs, cours. Elles viennent de Kiwix, un projet libre. Atlas contrôle le fichier, puis le lit sans Internet. Les pages en anglais servent aussi : ton IA traduit les mots cherchés et te répond en français. Les avis viennent d'internautes et peuvent se tromper.",
   savoirsites:"Ces sites sont utiles pour l'électronique, dans plusieurs langues. « Apprendre » ouvre « Apprendre un site » avec l'adresse déjà remplie : Atlas lit alors le site petit à petit et en tire des fiches en français. Certains sites refusent d'être lus par un programme, Atlas te le dit.",
   parc:"Tes appareils se relient à ce PC par un lien chiffré, avec une invitation valable une fois. Tu choisis ce que chacun prête : cœurs, mémoire, batterie, température. Chez toi, le Wi-Fi suffit ; dehors, passe par Tailscale. Un téléphone déjà relié à Atlas prête sa puissance quand tu appuies sur « Utiliser sa puissance », puis sur « Prêter sa puissance » dans sa page. Atlas ne passe jamais par un service sur Internet.",
-  parcmode:"Automatique garde la répartition la plus rapide pour une réponse habituelle. Performance fait pareil sans jamais mettre un appareil au repos. Capacité maximale libère la mémoire de ce PC en utilisant les appareils. Économie d'énergie choisit la réponse qui consomme le moins et laisse dormir les appareils. Apprentissage continu lance de petites expériences, au plus une par heure.",
+  parcmode:"Automatique garde la répartition la plus rapide pour une réponse habituelle. Performance fait pareil sans jamais mettre un appareil au repos. Capacité maximale libère la mémoire de ce PC en utilisant les appareils. Économie d'énergie choisit la réponse qui consomme le moins et laisse dormir les appareils. Apprentissage continu lance de petites expériences, au plus une par quart d'heure.",
   parcauto:"Un téléphone, une tablette ou un PC relié à Atlas se met au travail dès sa connexion, sans bouton. S'il a assez de mémoire, il reçoit une seule fois une petite IA de 1,3 à 2,5 Go, en wifi pour un téléphone. Il prend alors des notes sur des pages web et donne un titre à tes conversations, même pendant que tu discutes. Sur un téléphone, la page d'Atlas doit rester ouverte. « Arrêter » sur l'appareil passe avant ce réglage.",
   parcreparti:"Une IA trop grosse pour ce PC peut poser une partie de ses couches, ou des experts d'un modèle MoE, sur d'autres appareils. Le réseau ralentit souvent : Atlas essaie chaque façon pour de vrai et garde la plus rapide, parfois ce PC seul. Si un appareil disparaît, la réponse reprend sans lui.",
   parcappareils:"Le pourcentage compare le processeur de l'appareil à celui de ce PC, avec la même mesure. « Estimés » veut dire que l'appareil ne sait pas mesurer ses watts : c'est un ordre de grandeur. Un appareil trop chaud, ou dont la batterie baisse, s'arrête tout seul.",
   parcreseaux:"Le concours entraîne huit petits réseaux différents en même temps et élimine les moins bons. L'entraînement en commun donne à chaque appareil sa part des exemples, puis fait la moyenne. Ce sont des réseaux de poche pour l'usine neuronale d'Atlas : ils ne remplacent pas ton IA du chat.",
   parcpetites:"Cette case concerne les travaux difficiles, comme ceux du professeur ou d'un agent. Quand tu discutes, un appareil équipé d'une IA peut avancer un travail de fond à la place du PC. Sans cette case, Atlas n'accepte qu'une IA au moins à moitié aussi grosse que la tienne, pour garder la qualité.",
-  parcrejoindre:"Ce PC devient un appareil d'un autre Atlas : il lui prête sa puissance, jamais tes conversations ni tes fichiers. Le plus simple est « Mes autres PC » : une invitation d'un clic. Coller une ligne reste possible si les deux PC ne se voient pas.",
+  parcrejoindre:"Ce PC devient un appareil d'un autre Atlas : il lui prête sa puissance, et ils partagent ce qu'ils apprennent, selon le choix fait dans « Mes autres PC ». Tes fichiers ne partent jamais. Le plus simple est « Mes autres PC » : une invitation d'un clic. Coller une ligne reste possible si les deux PC ne se voient pas.",
+  savoirpartage:"Toutes les minutes, tes PC reliés comparent ce qu'ils ont appris et s'envoient ce qui manque. Un réseau de neurones reçu repasse l'examen ici : il ne sert que s'il fait mieux. « Tout » ajoute tes discussions et tes souvenirs : choisis-le seulement entre tes propres PC. Une discussion supprimée l'est alors partout. Tes documents et fichiers joints ne partent jamais. Si les deux PC ont un choix différent, le plus prudent gagne.",
+  reseaucalcul:"Un PC accepté une fois se reconnecte tout seul, au démarrage d'Atlas comme au retour du réseau. L'interrupteur le met en pause : il garde sa place et sa liaison, mais ne reçoit plus de travail. « Retirer » coupe la liaison pour de bon. Avec « Experts réseau », chaque PC activé donne aussi un avis avec sa propre IA.",
   autrespc:"Atlas cherche les PC de ton compte Tailscale où Atlas est ouvert. « Inviter » affiche une demande sur l'autre PC, avec un code identique sur les deux écrans. Rien n'est prêté avant un accord là-bas, pour quelques heures ou pour toujours.",
   puissance:"La part de ce PC que l'autre peut utiliser au plus. Elle règle le nombre de cœurs, la mémoire et la mémoire graphique prêtés. Une carte graphique ne se ralentit pas : après chaque texte écrit, elle se repose le temps qu'il faut pour respecter cette part en moyenne. Si l'autre PC a choisi un autre réglage, le plus bas gagne.",
   invitations:"Par Tailscale, la demande passe par ton réseau privé, chiffrée, sans rien ouvrir dans le pare-feu. Tailscale connaît le nom et l'adresse de tes appareils, jamais ce qu'ils s'échangent. Sans Tailscale, coche la deuxième case sur les deux PC : tout reste alors sur le réseau de la maison, et Windows peut demander une autorisation la première fois.",
@@ -1566,8 +1569,8 @@ $("learning-run").addEventListener("click",async()=>{try{await api("/api/learnin
 async function loadNodes(probe=false){
   const list=$("node-list");if(probe)list.textContent="Vérification des connexions…";
   try{
-    const nodes=await api(probe?"/api/cluster/health":"/api/cluster");$("cluster-count").textContent=nodes.length;list.replaceChildren();
-    if(!nodes.length)list.append(el("p","hint","Aucune machine inscrite."));
+    const nodes=await api(probe?"/api/cluster/health":"/api/cluster");list.replaceChildren();
+    if(!nodes.length)list.append(el("p","hint","Aucune machine inscrite à la main."));
     for(const n of nodes){
       const row=el("div","note-item node-row");const txt=el("div");
       txt.append(el("strong","",n.name),el("small","",n.url));
@@ -1578,11 +1581,12 @@ async function loadNodes(probe=false){
         if(n.online)txt.append(el("small","",n.capacity?"Prête à aider":n.busy?"Occupée : elle ne recevra pas de demande":"Ne peut pas aider en ce moment"));
       }
       const del=button("Retirer",async()=>{if(!confirm("Retirer ce PC de confiance ?"))return;try{await api("/api/cluster/delete",{key:n.key});loadNodes()}catch(e){dialogError(e)}});
-      row.append(txt,del);list.append(row);
+      const on=onSwitch(n.enabled!==false,"Désactivée, elle reste inscrite mais ne reçoit plus rien",async v=>{try{await api("/api/cluster/enable",{key:n.key,on:v})}catch(e){dialogError(e)}loadNodes()});
+      row.append(txt,on,del);list.append(row);
     }
   }catch(e){list.textContent=e.message}
 }
-$("cluster-open").addEventListener("click",()=>{$("cluster-dialog").showModal();loadNodes()});
+$("cluster-open").addEventListener("click",()=>{$("cluster-dialog").showModal();loadNodes();document.dispatchEvent(new Event("pc-list"))});
 $("node-refresh").addEventListener("click",()=>loadNodes(true));
 $("node-add").addEventListener("click",async()=>{
   $("node-add").disabled=true;$("node-feedback").textContent="Vérification du certificat et de l'identité…";
@@ -3401,7 +3405,7 @@ loadProjects().catch(()=>{});
         text("Tu préfères écouter ? « Lire », sous une réponse, la lit à voix haute. « Belles voix » installe une voix plus naturelle."),
         text("Tu connais un bon forum ou un cours en ligne ? « Apprendre un site » : colle le lien, et Atlas lit tout ce site, sans en sortir, pour en tirer des fiches."),
         text("Tu aimes l'électronique ? L'« Atelier PCB » transforme une phrase en schéma, en simulation et en carte prête à commander. Tu peux aussi l'écrire dans le chat : « crée un PCB qui fait clignoter une LED »."),
-        text("Tu as d'autres appareils, même anciens ? « Mini-datacenter » les relie à ce PC pour porter une IA trop grosse ou entraîner de petits réseaux. Un autre PC où Atlas est ouvert s'invite d'un clic dans « Mes autres PC »."),
+        text("Tu as d'autres appareils, même anciens ? « Mini-datacenter » les relie à ce PC pour porter une IA trop grosse ou entraîner de petits réseaux. Un autre PC où Atlas est ouvert s'invite d'un clic dans « Mes autres PC » : ils partagent leur puissance et, si tu veux, tout ce qu'ils apprennent."),
         text("Tu veux savoir si ton IA progresse ? « Ses progrès », dans « Apprentissage », montre ses scores avant et après, ses nouveaux neurones et ce que ton matériel permet."),
         text("Atlas crée des choses de lui-même : des notes, des skills, de petits réseaux. « Créations d'Atlas », dans le menu, te les montre comme des briques à éteindre, rallumer ou supprimer."),
         text("En bas du menu, « le noyau » dessine ton PC et tes appareils : qui est connecté, qui calcule, et quel agent travaille. Clique dessus pour le détail."),

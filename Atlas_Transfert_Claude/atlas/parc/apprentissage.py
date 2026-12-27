@@ -1,6 +1,7 @@
 """Petits réseaux de neurones entraînés à plusieurs (v0.48.0), pour l'usine neuronale DNGE.
 
 - « concours » : plusieurs architectures partent en même temps sur les appareils. Les moins bonnes sont éliminées, les autres continuent.
+- « agrandir » (v0.64.0) : le réseau en service gagne des neurones ou une couche, sans rien oublier, puis continue à apprendre.
 - « commun » : chaque appareil s'entraîne sur sa part des exemples, puis Atlas fait la moyenne des réseaux (apprentissage fédéré).
 
 Un appareil ne note jamais son propre travail : ce PC recalcule chaque note, puis passe le test scellé une seule fois, à la fin.
@@ -16,8 +17,8 @@ from ..evolutive import tasks_data
 from ..worker import secure_write
 from . import appareil
 
-HOWS = {"concours": "Concours d'architectures", "commun": "Entraînement en commun"}
-EVERY = 3600            # mode « Apprentissage continu » : une expérience par heure au plus
+HOWS = {"concours": "Concours d'architectures", "commun": "Entraînement en commun", "agrandir": "Agrandir le réseau en service"}
+EVERY = 900             # une expérience par quart d'heure au plus, sur les appareils libres
 SIZES = ([48], [96], [160], [64, 64], [128, 64], [96, 96], [192, 96], [64, 64, 64])
 
 
@@ -63,6 +64,33 @@ def average(rows):
     return [sum(w * n for w, (_, n) in zip(ws, rows)) / total for ws in zip(*(w for w, _ in rows))]
 
 
+def grow(p, weights, add, rng):
+    """Élargit les couches : ``add[k]`` neurones de plus dans la couche k. Chaque nouveau neurone copie un ancien et partage son travail : la réponse ne change presque pas."""
+    parts, at = {}, 0
+    for name, a, b in appareil.shapes(p):
+        parts[name] = [list(weights[at + r * b:at + (r + 1) * b]) for r in range(a)]
+        at += a * b
+    for k, more in enumerate(add):
+        rows, biases, after = parts["w%d" % k], parts["b%d" % k], parts["w%d" % (k + 1)]
+        size = sum(abs(w) for r in rows for w in r) / (len(rows) * len(rows[0]))
+        for source in [rng.randrange(len(rows)) for _ in range(more)]:
+            rows.append([w + rng.gauss(0, 0.05 * size) for w in rows[source]])        # un léger écart, sinon les deux apprendraient la même chose
+            biases.append(list(biases[source]))
+            for r in after:
+                r[source] /= 2
+                r.append(r[source])
+    q = {**p, "couches": [n + more for n, more in zip(p["couches"], add)]}
+    return appareil.check_plan(q), [w for name, _, _ in appareil.shapes(q) for r in parts[name] for w in r]
+
+
+def deepen(p, weights):
+    """Ajoute une couche qui, au départ, recopie ce qu'elle reçoit. Exact avec « relu » seulement."""
+    n, out = p["couches"][-1], p["positions"] * p["classes"]
+    cut = len(weights) - out * n - out
+    q = {**p, "couches": [*p["couches"], n]}
+    return appareil.check_plan(q), [*weights[:cut], *(1.0 if i == j else 0.0 for i in range(n) for j in range(n)), *[0.0] * n, *weights[cut:]]
+
+
 class Learning:
     def __init__(self, parc):
         self.parc, self.folder = parc, parc.file.parent / "parc-reseaux"
@@ -92,7 +120,19 @@ class Learning:
             return
         turn = int(time.time() // EVERY)
         names = self._names()
-        self.launch(names[turn % len(names)], "commun" if turn % 4 == 3 else "concours", seed=turn % 10 ** 6, alone=True)
+        name, how = names[turn % len(names)], "commun" if turn % 4 == 3 else "concours"
+        weak = [n for n in names if (self._score(n) or 0) < 1]                      # rien à gagner sur un réseau parfait
+        if weak:                                            # v0.64.0 : grandir d'abord. Un exercice sans réseau commence par un concours
+            name = weak[turn % len(weak)]
+            if self._score(name) is not None and turn % 4 != 3:
+                how = "agrandir"
+        self.launch(name, how, seed=random.randrange(10 ** 6), alone=True)          # au hasard : deux PC reliés ne refont pas le même essai
+
+    def _score(self, name):
+        """Note scellée du réseau en service, ou None."""
+        store = getattr(getattr(self.parc.state, "evolutive", None), "store", None)
+        r = store and store.one("SELECT metrics FROM networks WHERE domain=? AND state='actif' ORDER BY id DESC LIMIT 1", (name,))
+        return json.loads(r["metrics"]).get("test_scellé", 0) if r else None
 
     def launch(self, name, how, seed=None, alone=False):
         task = tasks_data.get(name)
@@ -109,7 +149,7 @@ class Learning:
     def _work(self, name, task, how, seed):
         begin = time.time()
         try:
-            best = (self.contest if how == "concours" else self.together)(name, task, seed)
+            best = {"concours": self.contest, "commun": self.together, "agrandir": self.bigger}[how](name, task, seed)
             best["test_scelle"] = round(appareil.score(best["plan"], best["poids"], task["sealed"]), 4)
             verdict, kept = self.integrate(name, best)
             spent = sum(d["secondes"] for d in best["travail"].values())
@@ -152,8 +192,28 @@ class Learning:
         """Huit architectures, trois manches : la moitié est éliminée à chaque fois."""
         rng = random.Random(seed)
         plans = [plan(task, layers, rng.choice((8, 12, 16)), rng.choice(("relu", "tanh", "silu")), rng.choice((0.002, 0.003, 0.005)), 1500, seed + k) for k, layers in enumerate(SIZES)]
-        rows, work, table = [{"plan": p, "poids": None} for p in plans], {}, {}
-        rounds = ((400, 4), (700, 2), (1500, 1))
+        return self.race(name, task, [{"plan": p, "poids": None} for p in plans], ((400, 4), (700, 2), (1500, 1)))
+
+    def bigger(self, name, task, seed):
+        """Le réseau en service, agrandi de plusieurs façons à la fois : chaque version continue sur un appareil, la meilleure reste."""
+        from ..evolutive import usine
+        found = usine.dense_plan(self.parc.state.evolutive.store, name)
+        if not found or max(found[0]["couches"]) > 680:         # une forme que les appareils ne savent pas entraîner : l'intelligence évolutive l'agrandit sur ce PC
+            if self.alone:
+                return self.contest(name, task, seed)
+            raise ValueError("Le réseau en service ne peut pas grandir sur les appareils. L'intelligence évolutive l'agrandit sur ce PC.")
+        p, weights, _ = found
+        rng, n = random.Random(seed), len(p["couches"])
+        p = {**p, "graine": seed}
+        ways = [("élargir", [max(4, w // 2) if k == j else 0 for j, w in enumerate(p["couches"])]) for k in range(n)] + ([("élargir", [max(4, w // 4) for w in p["couches"]])] if n > 1 else [])
+        rows = [{"origine": how, "ajoutés": sum(add), **dict(zip(("plan", "poids"), grow(p, weights, add, rng)))} for how, add in ways]
+        if p["f"] == "relu" and n < 6:
+            rows.append({"origine": "approfondir", "ajoutés": p["couches"][-1], **dict(zip(("plan", "poids"), deepen(p, weights)))})
+        best = self.race(name, task, rows, ((800, 2), (1500, 1)))
+        return {**best, "origine": f"croissance : {best['origine']}, mini-datacenter"}
+
+    def race(self, name, task, rows, rounds):
+        work, table = {}, {}
         for k, (steps, keep) in enumerate(rounds):
             self.message = f"Manche {k + 1} sur {len(rounds)} : {len(rows)} réseaux en course."
             answers = self._send([{"plan": r["plan"], "exemples": task["train"], "pas": steps, **({"poids": r["poids"]} if r["poids"] else {})} for r in rows], work, f"Manche {k + 1}", k / len(rounds), 1 / len(rounds))

@@ -23,7 +23,7 @@ from pathlib import Path
 
 from ..background import parse_object
 from ..worker import secure_write
-from . import appareil, porte, sonnette
+from . import appareil, echange, porte, sonnette
 from .strategie import MODES, Strategy, answer_time
 from .taches import Queue
 
@@ -83,6 +83,9 @@ class Parc:
         self.learning = Learning(self)
         state.share.remote, state.share.hands, state.share.told = self.write, self.hands, self.say
         self.bell = sonnette.Bell(self)         # v0.63.0 : inviter un autre PC d'un clic
+        self.exchange = echange.Exchange(self)  # v0.64.0 : ce qu'un PC apprend profite aux autres
+        if hasattr(state.cluster, "parc"):
+            state.cluster.parc = self           # les PC reliés d'un clic donnent aussi leur avis dans « Réseau de calcul »
         self.last_chat, self.tested, self.last_speed = time.time(), set(), None     # last_speed : vitesse mesurée de la dernière réponse du chat
         self.thread = None
 
@@ -96,6 +99,7 @@ class Parc:
         self.child.start()
         Join.resume(self, True)
         self.bell.start()
+        self.exchange.start()
 
     def close(self):
         self.closing.set()
@@ -196,7 +200,7 @@ class Parc:
 
     def usable(self, i, what):
         d = self.device(i)
-        if not self.config["on"] or not self.seen(i) or self.live[i].get("blocked") or not self.limits(i)[what]:
+        if not self.config["on"] or d.get("actif") is False or not self.seen(i) or self.live[i].get("blocked") or not self.limits(i)[what]:
             return False
         if d.get("page"):                       # v0.56.0 : une page sait aussi faire tourner une petite IA, si le navigateur le permet
             return what == "taches" or what == "ia" and d["info"].get("ia") is True
@@ -278,9 +282,64 @@ class Parc:
         if notify:
             notify.add("Invitation d'un autre PC", f"{name} demande la puissance de ce PC. Ouvre Atlas pour répondre.", kind="accord")
 
-    def join(self, invitation, limits, end, name):
-        Join.start(self, invitation, "", limits, end, name)
+    def join(self, invitation, limits, end, name, sharing=echange.ALL):
+        Join.start(self, invitation, "", limits, end, name, sharing)
         self.say(f"Ce PC prête sa puissance à {name}.")
+
+    # ------------------------------------------------------------------ v0.64.0 : apprentissage partagé, et PC mis en pause sans les retirer
+    def lent(self):
+        """Réglages de la liaison vers le PC que celui-ci aide, ou None."""
+        return Join.config(self)
+
+    def find_lender(self):
+        return Join.find(self)
+
+    def set_sharing(self, link, value):
+        if link == "chez":
+            Join.adjust(self, savoir=value)
+            return
+        with self.lock:
+            d = self.device(link)
+            if "hash" not in d or d.get("page"):
+                raise ValueError("PC introuvable.")
+            d["savoir"] = value
+            self.save()
+
+    def enable(self, i, on):
+        """Éteint, un appareil garde sa liaison et sa place dans la liste, mais ne reçoit plus aucun travail."""
+        if i == "chez":
+            Join.adjust(self, actif=on)
+            if on:
+                Join.resume(self)
+            else:
+                Join.halt()
+            return self.view()
+        with self.lock:
+            d = self.device(i)
+            if "hash" not in d:
+                raise ValueError("Appareil introuvable.")
+            d["actif"] = on
+            self.save()
+        if not on:
+            self.queue.lost(i, back=True)
+            a = self.strategy.active
+            if a and i in a["devices"]:
+                self.strategy.stop()
+            self.share(i, False)
+        self.say(f"{d['name']} : {'activé' if on else 'désactivé, il reste relié'}.")
+        return self.view()
+
+    def advisers(self):
+        """PC reliés dont la propre IA peut donner un avis maintenant."""
+        return [d["id"] for d in self.config["devices"] if self.usable(d["id"], "ia") and (self.live[d["id"]].get("ia_pc") or {}).get("gb") and d["id"] not in self.sharing]
+
+    def advise(self, i, system, question):
+        tid = self.queue.add("texte", {"system": system, "user": question, "predict": 900, "ia_pc": True}, "Donner un avis", only=i, priority=1)
+        t = self.queue.gather([tid], lambda: None, 600)[0]
+        text = str((t.get("result") or {}).get("texte") or "")
+        if t["state"] != "fait" or not text:
+            raise ValueError(t.get("error") or "Pas de réponse.")
+        return text
 
     def goodbye(self, i, data):
         """L'appareil a cessé de prêter sa puissance : il n'a plus à rester dans la liste."""
@@ -388,7 +447,7 @@ class Parc:
                 return False
             if t["kind"] == "texte" and self.live.get(i, {}).get("share"):
                 return False                                # le partage vient de finir ici, mais l'appareil ne l'a pas encore arrêté
-            return self.limits(i)["ia" if t["kind"] in ("ia", "texte") else "taches"]
+            return self.device(i).get("actif") is not False and self.limits(i)["ia" if t["kind"] in ("ia", "texte") else "taches"]
         return ok
 
     def next_task(self, i, data):
@@ -398,6 +457,10 @@ class Parc:
         task = self.queue.wait_task(i, 25, self.fits(i), lambda: self.gate is gate and i in self.tunnels) if not data.get("blocked") else None
         eco = self.config["mode"] == "eco" and not task and i not in self.sharing
         return {"task": task, "client": porte.client_digest(), "rest": 20 if eco else 5 if data.get("blocked") else 0}
+
+    def learn(self, i, data):
+        """L'Atlas d'un PC relié compare ce qu'il sait avec celui-ci."""
+        return self.exchange.answer(i, data)
 
     def result(self, i, data):
         tid, value = str(data.get("id", "")), data.get("result")
@@ -753,9 +816,9 @@ class Parc:
         for d in self.config["devices"]:
             i, online = d["id"], self.seen(d["id"])
             live = self.live.get(i, {}) if online else {}
-            state = "absent" if not online else live.get("blocked") or ("prête sa mémoire" if live.get("share") else "calcule" if live.get("task") else "en veille")
+            state = "absent" if not online else "désactivé" if d.get("actif") is False else live.get("blocked") or ("prête sa mémoire" if live.get("share") else "calcule" if live.get("task") else "en veille")
             rows.append({"id": i, "name": d["name"], "online": online, "state": state, "blocked": live.get("blocked", ""), "info": d["info"], "bench": d["bench"], "live": {k: v for k, v in live.items() if k != "seen"}, "limits": d["limits"], "effective": self.limits(i),
-                         "page": bool(d.get("page")), "ia": d.get("ia", ""), "ia_speed": d.get("ia_vitesse"), "created": d["created"], "end": d.get("fin") or 0})
+                         "page": bool(d.get("page")), "ia": d.get("ia", ""), "ia_speed": d.get("ia_vitesse"), "created": d["created"], "end": d.get("fin") or 0, "enabled": d.get("actif") is not False, "pc": bool(d.get("pin") or live.get("ia_pc") or d["id"] in self.exchange.links)})
         for r in rows:
             w = r["live"].get("watts")
             r["watts"], r["watts_measured"] = (w, True) if w else (WATTS.get(r["info"].get("kind", "pc"), 100), False)
@@ -770,7 +833,7 @@ class Parc:
                         "vram": total(lambda r: sum(g.get("vram") or 0 for g in r["live"].get("gpus") or [])), "vram_free": total(lambda r: sum(g.get("vram_free") or 0 for g in r["live"].get("gpus") or [])),
                         "watts": total(lambda r: r["watts"]), "watts_measured": all(r["watts_measured"] for r in on)},
                 "strategy": self.strategy.view(), "learning": self.learning.view(), "results": self.config["results"], "models": self.models(), "ai": [{"name": m[0], "gb": round(m[3] / 1e9, 1), "ram": m[5]} for m in appareil.MODELS],
-                "nodes": [{"name": n["name"]} for n in self.state.cluster.list()], "joined": Join.status(self), "speed": self.last_speed, "bell": self.bell.view()}
+                "nodes": [{"name": n["name"]} for n in self.state.cluster.list()], "joined": Join.status(self), "speed": self.last_speed, "bell": self.bell.view(), "savoir": self.exchange.view()}
 
     def models(self):
         out = []
@@ -784,8 +847,8 @@ class Parc:
         if name == "":
             return self.view()
         if name == "sonnette":                  # lu toutes les 3 secondes par l'interface : une invitation peut arriver à tout moment
-            more = {"machines": self.bell.machines(), "joined": Join.status(self), "hours": sonnette.HOURS} if query.get("pc") else {}
-            return {**self.bell.view(), **more}
+            more = {"machines": self.bell.machines(), "joined": Join.status(self), "hours": sonnette.HOURS, "savoir": self.exchange.view()} if query.get("pc") else {}
+            return {**self.bell.view(), "discussions": self.exchange.changed, **more}
         if name == "mesures":
             return {"rows": self.strategy.history()[::-1][:100]}
         if name == "decouvrir":
@@ -810,11 +873,16 @@ class Parc:
             return self.view()
         if name == "repondre":
             hours = data.get("hours", 0)
-            self.bell.reply(bool(data.get("ok")), hours if isinstance(hours, int) else -1, clean_limits(data.get("limits")))
+            self.bell.reply(bool(data.get("ok")), hours if isinstance(hours, int) else -1, clean_limits(data.get("limits")), data.get("savoir", echange.ALL))
             return self.bell.view()
         if name == "sonnette":
             self.bell.configure(data)
             return self.view()
+        if name == "savoir":
+            self.exchange.configure(i, data.get("niveau"))
+            return self.view()
+        if name == "activer":
+            return self.enable(i, data.get("on") is True)
         if name == "preter":
             Join.adjust(self, clean_limits(data.get("limits")))
             return self.view()
@@ -991,7 +1059,7 @@ class Join:
     @classmethod
     def status(cls, parc):
         c = cls.config(parc)
-        return c and {"host": c["hosts"][0], "to": c.get("chez") or "", "name": c["name"], "running": bool(cls.proc and cls.proc.poll() is None), "limits": appareil.merge({}, c.get("limits")), "end": c.get("fin") or 0}
+        return c and {"host": c["hosts"][0], "to": c.get("chez") or "", "name": c["name"], "running": bool(cls.proc and cls.proc.poll() is None), "limits": appareil.merge({}, c.get("limits")), "end": c.get("fin") or 0, "enabled": c.get("actif") is not False}
 
     @classmethod
     def adjust(cls, parc, limits=None, **more):
@@ -1049,7 +1117,7 @@ class Join:
         cls.halt()
 
     @classmethod
-    def start(cls, parc, invitation, name, limits=None, end=0, to=""):
+    def start(cls, parc, invitation, name, limits=None, end=0, to="", sharing=None):
         appareil.parse_invite(invitation)
         if cls.config(parc):                                    # un seul prêt à la fois : le nouveau remplace l'ancien
             cls.leave(parc)
@@ -1063,7 +1131,7 @@ class Join:
             if re.search(r"timed out|WinError 100(60|61|65|51)|refused|unreachable|No route", err.decode("utf-8", "replace")):
                 raise ValueError(cls.blocked(invitation))
             raise ValueError(err.decode("utf-8", "replace").strip().removeprefix("Atlas : ")[-300:] or "L'autre PC a refusé.")
-        cls.adjust(parc, limits, fin=end, chez=to, ia_pc=cls.own_ai(parc))
+        cls.adjust(parc, limits, fin=end, chez=to, ia_pc=cls.own_ai(parc), **({} if sharing is None else {"savoir": sharing}))
         cls.resume(parc)
         return parc.view()
 
@@ -1078,10 +1146,24 @@ class Join:
     def resume(cls, parc, opening=False):
         if opening and (cls.config(parc) or {}).get("fin"):     # Atlas avait été coupé sans se fermer proprement
             cls.leave(parc)
-        if cls.status(parc) and not (cls.proc and cls.proc.poll() is None):
+        if (cls.status(parc) or {}).get("enabled") and not (cls.proc and cls.proc.poll() is None):
             cls.proc = cls.command(parc, "travailler")
             from ..ollama import bind_to_parent
             bind_to_parent(cls.proc)
+
+    @classmethod
+    def find(cls, parc):
+        """L'autre PC a changé d'adresse : le reconnaître à son certificat, sans nouvelle invitation. Vrai s'il est retrouvé."""
+        c = cls.config(parc)
+        parc.bell._scan()
+        ip = next((m["ip"] for m in parc.bell.found if c and m.get("fingerprint") == c["fingerprint"]), "")
+        if not ip or ip == c["hosts"][0]:
+            return False
+        cls.adjust(parc, hosts=[ip, *(h for h in c["hosts"] if h != ip)][:4])
+        cls.halt()
+        cls.resume(parc)
+        parc.say("L'autre PC a changé d'adresse : liaison retrouvée.")
+        return True
 
     @classmethod
     def halt(cls):

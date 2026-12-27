@@ -6,6 +6,7 @@ Agent | Spécialiste décrit par un texte, avec ses skills, son IA et ses droits
 ANRE | Partie d'Atlas qui invente et compare de petites architectures de réseaux. | dnge-anre
 API | Porte d'entrée qui permet à deux programmes de se parler. | cle-hebergeur
 Apprentissage fédéré | Chaque appareil apprend sur sa part des exemples, puis on fait la moyenne des réseaux. | parc-reseaux
+Apprentissage partagé | Ce que tes PC reliés s'envoient pour savoir les mêmes choses. | savoir-partage
 Archive | Fichier qui en contient plusieurs, souvent compressés : ZIP, RAR, 7z, TAR. | formats-fichiers
 Artefact | Page, dessin ou schéma créé par Atlas et affiché à côté du chat. | apercu-artefact
 Avant / après (diff) | Vue des lignes retirées, en rouge, et ajoutées, en vert, dans un fichier. | avant-apres
@@ -84,6 +85,7 @@ Ollama | Programme qui fait tourner les modèles sur ton PC. | moteur-ollama
 Pack | Fichier qui réunit des skills, des agents et des connecteurs. | packs
 Paramètres | Nombres réglés pendant l'entraînement d'un modèle. « 4B » veut dire 4 milliards. | catalogue
 Pare-feu | Protection qui bloque les connexions non prévues. | ports-reseau
+PC désactivé | Un PC relié, mis en pause : il garde sa place dans la liste sans travailler. | reseau-calcul
 PCB (circuit imprimé) | Plaque qui porte les composants électroniques et les relie par des pistes de cuivre. | atelier-pcb
 Piste | Trait de cuivre qui remplace un fil sur une carte. Plus le courant est fort, plus elle doit être large. | pcb-gerber
 Poids | Autre nom des paramètres d'un modèle. | poids-prepares

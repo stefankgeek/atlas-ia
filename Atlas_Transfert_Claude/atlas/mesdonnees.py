@@ -45,7 +45,7 @@ TABLES = {
                       "lab_targets", "lab_reports", "lab_defis"),
     "reglages": ("online_calls",),
 }
-INTERNAL = {"local_index_meta", "sqlite_sequence", "sqlite_stat1"}       # et l'index pieces_fts*, recalculé tout seul
+INTERNAL = {"echange", "local_index_meta", "sqlite_sequence", "sqlite_stat1"}       # et l'index pieces_fts*, recalculé tout seul
 
 # Liens entre tables : colonne -> table visée. Les numéros sont décalés ensemble pendant une reprise.
 LINKS = {"messages": {"chat": "chats"}, "retouches": {"chat": "chats"}, "chats": {"project": "projects"}, "pieces": {"note": "notes"}, "learned": {"note": "notes"},
@@ -63,7 +63,7 @@ FOLDERS = {"fichiers": "discussions", "projets": "projets", "pcb": "projets", "n
            "briques.json": "apprentissage", "agent": "projets", "reflexes": "apprentissage", "parc-reseaux": "apprentissage"}
 TECHNICAL = {DB, DB + "-wal", DB + "-shm", DB + "-journal", "atlas.verrou", "ollama.pid", "cache", "traceur-pcb", "catalogue-pcb", "arduino", "arduino-pico", "arduino-esp32", "composants-kicad.sqlite", "composants-kicad.json", "telechargements", "telechargement_ia.json", "essais_ia.json", "maj_ia.json", "catalogue_ia.json", "moteur-llama", "7zip", "7zip.tmp", "redemarrage_requis.txt", "llama.log", "setup.json",
              "installation_en_attente.json", "logiciels_installes.json", "python_installe_par_atlas.txt", "activite.log", PENDING, RESULT, DONE,
-             "coffre.bin", "telephone.json", "navigateur", "parc.json", "parc-porte", "parc-client", "parc-ia", "bibliotheques"}      # accès liés à ce PC : jamais exportés
+             "coffre.bin", "telephone.json", "navigateur", "parc.json", "parc-savoir.json", "parc-porte", "parc-client", "parc-ia", "bibliotheques"}      # accès liés à ce PC : jamais exportés
 
 
 class Places:
@@ -229,7 +229,11 @@ def purge_tables(db, kinds):
         c.execute("PRAGMA secure_delete=ON")
         present = _tables(c)
         with c:
-            for t in sorted(present):
+            if "echange" in present and kinds & {"discussions", "souvenirs"}:
+                c.execute("DROP TABLE echange")       # vider CE PC n'est pas une suppression à répéter sur les autres PC reliés
+                for t in ("echange_chat", "echange_souvenir"):
+                    c.execute(f"DROP TRIGGER IF EXISTS {t}")
+            for t in sorted(present - {"echange"}):
                 if owner(t) in kinds:
                     c.execute(f'DELETE FROM "{t}"')
             if "projets" in kinds and "chats" in present and "project" in [r[1] for r in c.execute("PRAGMA table_info(chats)")]:
