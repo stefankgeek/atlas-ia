@@ -1,7 +1,8 @@
 "use strict";
 // Calcul dans la page du téléphone (v0.48.0), sans rien installer. Un seul fil, hors de l'affichage : la page reste fluide.
 // Même réseau et même apprentissage (Adam, entropie croisée) que atlas/parc/appareil.py. Le PC refait la note de chaque résultat.
-let on=false,power={},info={},worked=0,mark=performance.now(),used=0;
+// v0.56.0 : la page fait aussi tourner une petite IA (llama.cpp en WebAssembly, par wllama), reçue du PC et gardée par le navigateur.
+let on=false,power={},info={},stored="",brain=null,worked=0,mark=performance.now(),used=0;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function api(data){
   const r=await fetch("/calcul",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)}),d=await r.json().catch(()=>({}));
@@ -10,7 +11,7 @@ async function api(data){
 const tell=(state,more={})=>postMessage({state,...more});
 /** Part de tout le processeur du téléphone que ce calcul occupe, mesurée depuis le dernier envoi. La page ne voit pas le reste. */
 function share(){const now=performance.now();if(now-mark>1000){used=100*Math.min(1,worked/(now-mark))/(info.cores||1);worked=0;mark=now}return Math.round(used)}
-const report=(task="",progress=0)=>({atlas:share(),battery:power,task,progress,threads:1,share:false,cpu:null});
+const report=(task="",progress=0)=>({atlas:share(),battery:power,task,progress,brain:stored,threads:brain?.threads||1,share:false,cpu:null});
 /** Deux nombres au hasard, reproductibles : même graine, même tirage. */
 function random(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function shapes(p){
@@ -63,16 +64,75 @@ async function measure(){
   const ping=[];for(let i=0;i<6;i++){const a=performance.now();await api({action:"etat"});ping.push(performance.now()-a)}
   return{sha:Math.round(n/((performance.now()-t)/1000)*10)/10,reseau:speed,threads:1,numpy:false,reseau_pc:{latence:Math.round(ping.sort((a,b)=>a-b)[3]*10)/10}};
 }
+// ---- petite IA
+const NAME=/^[\w.-]{1,40}$/,folder=async()=>(await navigator.storage.getDirectory()).getDirectoryHandle("ia",{create:true});
+/** Nom de l'IA déjà complète dans ce navigateur, ou "". */
+async function lookup(){try{for await(const[name,h]of(await folder()).entries())if(name.endsWith(".ok"))return name.slice(0,-3)}catch{}return""}
+/** Donne des nouvelles au PC toutes les 4 secondes pendant un long travail. `stop` est appelé s'il l'annule ou si la personne arrête. */
+function beating(t,part,stop){
+  let busy=false;const timer=setInterval(async()=>{
+    if(!on)return stop("arrêt");if(busy)return;busy=true;
+    try{if((await api({action:"battement",...report(t.id,part())})).cancel===t.id)stop("annulée")}catch{}finally{busy=false}
+  },4000);return()=>clearInterval(timer);
+}
+/** Reçoit l'IA du PC. Un envoi coupé reprend où il en était. */
+async function receive(t){
+  const{nom,taille}=t.data;if(!NAME.test(nom))throw Error("Nom d'IA invalide.");
+  await forget();const dir=await folder();for await(const name of dir.keys())if(!name.startsWith(nom))await dir.removeEntry(name);
+  const room=await navigator.storage.estimate?.();const file=await(await dir.getFileHandle(nom)
+    .catch(()=>dir.getFileHandle(nom,{create:true}))).createSyncAccessHandle();
+  let got=file.getSize(),seen=0;if(got>taille){file.truncate(0);got=0}
+  const cut=new AbortController(),done=beating(t,()=>got/taille,why=>cut.abort(Error(why)));
+  try{
+    if(room?.quota&&room.quota-room.usage<taille-got)throw Error("Pas assez de place dans le navigateur de ce téléphone.");
+    for(let tries=0;got<taille;){
+      try{
+        const r=await fetch("/ia/"+nom,{headers:got?{Range:"bytes="+got+"-"}:{},signal:cut.signal});if(!r.ok)throw Error("Le PC n'a pas envoyé l'IA.");
+        if(got&&r.status!==206){file.truncate(0);got=0}
+        const reader=r.body.getReader();for(;;){const{done:end,value}=await reader.read();if(end)break;file.write(value,{at:got});got+=value.length;tries=0;if(performance.now()-seen>700){seen=performance.now();tell("travaille",{progress:got/taille,what:"Je reçois une petite IA de ton PC, une seule fois."})}}
+      }catch(e){if(cut.signal.aborted||++tries>5)throw e;await sleep(2000*tries)}
+    }
+    file.flush();
+  }finally{done();file.close()}
+  if(got!==taille)throw Error("IA reçue incomplète.");
+  await dir.getFileHandle(nom+".ok",{create:true});navigator.storage.persist?.().catch(()=>{});stored=nom;return{ia:nom};
+}
+/** Libère la mémoire : une IA inutilisée deux minutes se décharge. */
+async function forget(){const b=brain;brain=null;if(b){clearTimeout(b.timer);await b.engine.exit().catch(()=>{})}}
+async function wake(){
+  if(brain){clearTimeout(brain.timer);return brain}
+  if(!stored)throw Error("Aucune IA sur ce téléphone.");
+  const{Wllama,LoggerWithoutDebug}=await import("/wllama.js"),file=await(await(await folder()).getFileHandle(stored)).getFile(),threads=Math.max(1,Math.min(4,Math.floor((info.cores||2)/2)));
+  const engine=new Wllama({default:new URL("/wllama.wasm",self.location.href).href},{logger:LoggerWithoutDebug,suppressNativeLog:true});
+  try{await engine.loadModel([file],{n_ctx:4096,n_threads:threads,n_gpu_layers:0})}catch(e){await engine.exit().catch(()=>{});throw Error("La petite IA n'a pas pu se charger sur ce téléphone : "+(e.message||e))}
+  return brain={engine,threads,timer:0};
+}
+async function writeText(t){
+  const d=t.data,max=Math.max(16,Math.min(1200,d.predict||300)),cut=new AbortController();let n=0,why="";
+  const done=beating(t,()=>Math.min(.95,n/max),x=>{why=x;cut.abort()}),begin=performance.now();let threads=1;
+  tell("travaille",{progress:0,what:"Ma petite IA lit et écrit pour ton PC."});
+  try{
+    const b=await wake();threads=b.threads;let text="",timing={};
+    const flow=await b.engine.createChatCompletion({messages:[{role:"system",content:String(d.system||"")},{role:"user",content:String(d.user||"")}],max_tokens:max,temperature:.3,stream:true,abortSignal:cut.signal,
+      chat_template_kwargs:{enable_thinking:false},...(d.json?{response_format:{type:"json_object"}}:{})});
+    for await(const x of flow){timing=x.timings||timing;const c=x.choices?.[0]?.delta?.content;if(c){text+=c;n++;if(n%8===0)tell("travaille",{progress:Math.min(.95,n/max),what:"Ma petite IA lit et écrit pour ton PC."})}}
+    if(why)throw Error(why);
+    const r=x=>Math.round((x||0)*100)/100;return{texte:text,ia:stored,tokens:timing.predicted_n??n,vitesse:r(timing.predicted_per_second),lecture:r(timing.prompt_per_second)};
+  }catch(e){if(!why)await forget();throw why?Error(why):e}
+  finally{done();worked+=(performance.now()-begin)*threads;if(brain)brain.timer=setTimeout(forget,120000)}
+}
 async function perform(t){
   if(t.kind==="mesure")return measure();
+  if(t.kind==="ia")return receive(t);
+  if(t.kind==="texte")return writeText(t);
   if(t.kind!=="reseau")throw Error("Tâche impossible dans une page web.");
   const begin=performance.now(),d=t.data,r=await train(d.plan,d.exemples,d.pas||d.plan.pas,d.poids||null,async part=>{
-    if(!on)throw Error("arrêt");tell("travaille",{progress:part});const b=await api({action:"battement",...report(t.id,part)});if(b.cancel===t.id)throw Error("annulée");
+    if(!on)throw Error("arrêt");tell("travaille",{progress:part,what:"J'entraîne un petit réseau pour ton PC."});const b=await api({action:"battement",...report(t.id,part)});if(b.cancel===t.id)throw Error("annulée");
   });
   return{poids:Array.from(r.weights,w=>Math.round(w*1e6)/1e6),perte:r.loss,exemples:r.done,secondes:Math.round((performance.now()-begin)/10)/100};
 }
 async function run(){
-  let done=0,wait=1;
+  let done=0,wait=1;stored=await lookup();
   while(on){
     try{
       const d=await api({action:"tache",info,...report()});wait=1;if(!on)break;
@@ -83,7 +143,7 @@ async function run(){
       await api(answer);
     }catch(e){tell("coupé",{why:e.message});await sleep(1000*wait);wait=Math.min(60,wait*2)}
   }
-  await api({action:"stop"}).catch(()=>{});tell("arrêté");
+  await forget();await api({action:"stop"}).catch(()=>{});tell("arrêté");
 }
 if(typeof postMessage==="function"&&typeof document==="undefined")onmessage=e=>{const d=e.data;if(d.power)power=d.power;if(d.info)info=d.info;if("on"in d){const before=on;on=d.on;if(on&&!before)run()}};
 if(typeof module!=="undefined")module.exports={train,count,startWeights};

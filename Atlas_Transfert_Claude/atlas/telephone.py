@@ -27,6 +27,7 @@ CODE_LIFE, TRIES, LIFE = 300, 5, 90 * 86400
 MAX_BODY = 200_000
 MAX_WORK = 16 << 20             # poids d'un petit réseau entraîné dans la page
 PAGES = {"/": ("telephone.html", "text/html"), "/telephone.js": ("telephone.js", "application/javascript"), "/telephone.css": ("telephone.css", "text/css"), "/telephone-calcul.js": ("telephone-calcul.js", "application/javascript"),
+         "/wllama.js": ("vendor/wllama/wllama.min.js", "application/javascript"), "/wllama.wasm": ("vendor/wllama/wllama.wasm", "application/wasm"),
          "/telephone.webmanifest": ("telephone.webmanifest", "application/manifest+json"), "/favicon.svg": ("favicon.svg", "image/svg+xml")}
 READ = {"/api/chats": (), "/api/messages": ("id",), "/api/chat/partial": (), "/api/plus/agent": (), "/api/plus/agent/run": ("id",), "/api/plus/taches": (), "/api/plus/avis": ("n",)}
 # Adresse -> champs transmis. Tout le reste est retiré, par exemple « always » (toujours autoriser) ou « files ».
@@ -100,6 +101,7 @@ class Phone:
         self.lock, self.server, self.code, self.error, self.link, self.signed = threading.RLock(), None, None, "", "", False
         self.last = {}                         # v0.49.0 : dernière visite de chaque téléphone, à la seconde, en mémoire seulement
         self.opened, self.note = {}, lambda text: None      # v0.53.0 : pages ouvertes, écrites au journal d'activité
+        self.brain = lambda name: None         # v0.56.0 : fichier d'une petite IA à donner à la page, branché par le mini-datacenter
         self.compute = None                    # v0.48.0 : calcul dans la page, branché par le mini-datacenter
         self.config = {"on": False, "host": "", "devices": []}
         try:
@@ -289,9 +291,9 @@ def make_handler(phone, host):
         def out(self, code, body, kind="application/json", cookie=""):
             body = body if isinstance(body, bytes) else json.dumps(body, ensure_ascii=False).encode()
             self.send_response(code)
-            for k, v in (("Content-Type", kind + ("" if kind.startswith("image/w") else "; charset=utf-8")), ("Content-Length", str(len(body))), ("Cache-Control", "no-store"), ("X-Content-Type-Options", "nosniff"),
-                         ("X-Frame-Options", "DENY"), ("Referrer-Policy", "no-referrer"),
-                         ("Content-Security-Policy", "default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")):
+            for k, v in (("Content-Type", kind + ("" if kind.startswith(("image/w", "application/wasm")) else "; charset=utf-8")), ("Content-Length", str(len(body))), ("Cache-Control", "no-store"), ("X-Content-Type-Options", "nosniff"),
+                         ("X-Frame-Options", "DENY"), ("Cross-Origin-Opener-Policy", "same-origin"), ("Cross-Origin-Embedder-Policy", "require-corp"), ("Referrer-Policy", "no-referrer"),
+                         ("Content-Security-Policy", "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")):
                 self.send_header(k, v)
             if cookie:
                 self.send_header("Set-Cookie", cookie)
@@ -330,10 +332,32 @@ def make_handler(phone, host):
                 return self.out(200, (STATIC / name).read_bytes(), kind)
             if not self.known():
                 return
+            if parts.path.startswith("/ia/"):           # v0.56.0 : la petite IA que ce PC garde pour ses téléphones
+                path = phone.brain(parts.path[4:])
+                return self.send(path) if path else self.out(404, {"error": "Cette IA n'est pas sur le PC."})
             if parts.path not in READ:
                 return self.out(404, {"error": "Action non permise depuis un téléphone."})
             q = {k: v[0] for k, v in parse_qs(parts.query).items() if k in READ[parts.path]}
             self.relay("GET", parts.path + ("?" + urlencode(q) if q else ""), None)
+
+        def send(self, path):
+            """Gros fichier, par morceaux. « Range: bytes=N- » reprend un téléchargement coupé."""
+            size = path.stat().st_size
+            m = re.fullmatch(r"bytes=(\d{1,15})-", self.headers.get("Range", ""))
+            start = int(m[1]) if m else 0
+            if start >= size:
+                return self.out(416, {"error": "Déjà complet."})
+            self.send_response(206 if m else 200)
+            for k, v in (("Content-Type", "application/octet-stream"), ("Content-Length", str(size - start)), ("Cache-Control", "no-store"), ("X-Content-Type-Options", "nosniff"), ("Cross-Origin-Resource-Policy", "same-origin"),
+                         *([("Content-Range", f"bytes {start}-{size - 1}/{size}")] if m else [])):
+                self.send_header(k, v)
+            self.end_headers()
+            with path.open("rb") as f:
+                f.seek(start)
+                try:
+                    shutil.copyfileobj(f, self.wfile, 1 << 20)
+                except OSError:
+                    pass                                # le téléphone est parti : il reprendra où il en était
 
         def do_POST(self):
             if not self.ready(True):

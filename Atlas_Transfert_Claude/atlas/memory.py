@@ -147,6 +147,16 @@ class Memory:
             title = user.splitlines()[0][:64] if found["title"] == "Nouvelle conversation" else found["title"]
             c.execute("UPDATE chats SET title=?,updated=? WHERE id=?", (title,time.time(),chat))
 
+    def title(self, chat):
+        with self.connect() as c:
+            row = c.execute("SELECT title FROM chats WHERE id=?", (chat,)).fetchone()
+        return row["title"] if row else ""
+
+    def retitle(self, chat, old, new):
+        """v0.56.0 : remplace le titre de départ, sauf si la personne l'a changé entre-temps."""
+        with self.connect() as c:
+            c.execute("UPDATE chats SET title=? WHERE id=? AND title=?", (new, chat, old))
+
     def set_metadata(self, chat, message_id, metadata):
         """v0.39.0 : garde l'état d'une carte de la conversation, par exemple une fiche ajoutée à Atlas."""
         if chat<0:

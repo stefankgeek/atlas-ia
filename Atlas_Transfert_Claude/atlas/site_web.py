@@ -767,7 +767,7 @@ class SiteLearner(Polite, Job):
             self._step()
             goal = f"Ce que la personne veut savoir faire : {site['goal']}\n" if site["goal"] else ""
             where = f" (partie {i} sur {len(parts)})" if len(parts) > 1 else ""
-            data = self._ask(READ, f"{goal}Site : {site['host']}\nPage : {title[:200]}{where}\nPassage :\n<<<\n{part}\n>>>", 1100)
+            data = self._ask(READ, f"{goal}Site : {site['host']}\nPage : {title[:200]}{where}\nPassage :\n<<<\n{part}\n>>>", 1100, light=True)
             if not data:
                 continue
             facts, problems, steps = strings(data.get("facts"), 8), cases(data.get("problems"), 4), strings(data.get("steps"), 8)

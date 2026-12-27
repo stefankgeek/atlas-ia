@@ -57,12 +57,31 @@ class CoreTests(test_plus.Base):
         finally:
             self.parc.config["on"] = False
 
+    def test_l_ia_locale_connait_les_appareils(self):
+        with patch.object(self.core, "refresh"):
+            self.assertIn("aucun appareil relié", self.core.brief("Mon téléphone est-il connecté ?"))
+        _, cookie = self.pair()
+        self.mobile("GET", "/api/chats", cookie=cookie)
+        self.assertIn("- Mon téléphone : connecté, télécommande seulement", self.core.brief("Vois-tu mon téléphone ?"))
+        self.assertEqual(self.core.brief("Donne-moi une recette de crêpes"), "")
+
+    def test_petite_ia_donnee_au_telephone(self):
+        _, cookie = self.pair()
+        self.assertEqual(self.mobile("GET", "/ia/qwen3-1.7b", cookie=cookie)[0], 404)
+        self.assertEqual(self.mobile("GET", "/ia/..%2Fparc.json", cookie=cookie)[0], 404)
+        file = self.parc.file.parent / "essai.gguf"
+        file.write_bytes(b"0123456789")
+        self.phone.brain = lambda name: file
+        self.assertEqual(self.mobile("GET", "/ia/x")[0], 401)
+        self.assertEqual(self.mobile("GET", "/ia/x", cookie=cookie)[:2], (200, b"0123456789"))
+
     def test_le_pc_demande_sa_puissance(self):
         _, cookie = self.pair()
         pid = self.phone.config["devices"][0]["id"]
         ask = lambda action, **kw: json.loads(self.mobile("POST", "/calcul", {"action": action, **kw}, cookie)[1])
         with patch.object(self.parc, "_open"), patch.object(self.parc, "_shut"):
-            self.assertEqual(ask("etat"), {"on": False, "joined": False, "ask": False})
+            self.parc.config["auto"] = False
+            self.assertEqual(ask("etat"), {"on": False, "auto": False, "joined": False, "ask": False})
             p = self.get("/api/parc")["phones"][0]
             self.assertEqual((p["id"], p["open"], p["asked"]), (pid, True, False))
             self.post("/api/parc/demander", {"id": "inconnu"}, 400)

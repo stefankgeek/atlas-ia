@@ -101,9 +101,10 @@ async function loadTasks(){
 }
 /** L'emblème animé : il tourne vite quand le téléphone calcule, lentement quand il attend, et s'arrête en pause. */
 const ENGINE={travaille:["Je calcule","pour ton PC"],"prêt":["Prêt à calculer","j'attends un travail de ton PC"],attend:["En pause",""],"coupé":["Connexion perdue","je réessaie"],"":["Connexion…",""]};
-function engine(state){
+function engine(state,what){
   const on=!!power.worker,[title,text]=ENGINE[state]||ENGINE[""];$("engine").hidden=!on;$("power").classList.toggle("running",on);
   if(on&&$("engine").dataset.state!==(state||"connexion")){$("engine").dataset.state=state||"connexion";$("engine-title").textContent=title;$("engine-text").textContent=text}
+  if(on&&state==="travaille"&&what&&$("engine-text").textContent!==what)$("engine-text").textContent=what;
 }
 /** En haut de la page : relié ou non, et si ce téléphone calcule. */
 function linked(ok){const t=$("link-state"),text=!ok?"Ton PC ne répond pas":power.busy?"Relié · calcule pour ton PC":power.worker?"Relié · prêt à calculer":"Relié · ne prête pas sa puissance";if(t.textContent!==text)t.textContent=text;t.classList.toggle("off",!ok);t.classList.toggle("on",ok&&!!power.worker)}
@@ -135,12 +136,14 @@ async function share(){
   if(power.starting)return;
   const d=await api("/calcul",{action:"etat"}),choice=keep.get("atlas-calcul");
   if(power.worker){offer("");if(!d.on)powerOff("Le mini-datacenter est arrêté sur ton PC. Ce téléphone reprendra tout seul.");return}
-  if(d.on&&choice==="1"){offer("");return powerStart()}
+  if(d.on&&(choice==="1"||d.auto&&choice===null)){offer("");return powerStart()}      // v0.56.0 : relié, donc il prête sa puissance ; « Arrêter » reste le dernier mot
   offer(d.ask?"Ton PC demande la puissance de ce téléphone.":d.on&&choice===null?"Ce téléphone peut aussi calculer pour ton PC.":"");
 }
 function offer(text){if($("offer-text").textContent!==text)$("offer-text").textContent=text;$("offer").hidden=!text}
 function battery(){const b=power.battery;return b?{present:true,percent:Math.round(b.level*100),plugged:b.charging}:{}}
 function graphics(){try{const gl=document.createElement("canvas").getContext("webgl"),x=gl.getExtension("WEBGL_debug_renderer_info");return String(gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER))}catch{return""}}
+/** Le navigateur sait-il faire tourner une petite IA ? Il faut plusieurs fils, un stockage à lui et assez de mémoire annoncée. */
+function smart(){return self.crossOriginIsolated===true&&typeof SharedArrayBuffer==="function"&&!!navigator.storage?.getDirectory&&!!navigator.deviceMemory}
 async function awake(){try{if(power.worker&&!document.hidden)power.lock=await navigator.wakeLock?.request("screen")}catch{}}
 function powerState(text,progress){$("power-state").textContent=text;$("power-progress").hidden=progress===undefined;if(progress!==undefined)$("power-progress").value=progress}
 function powerOff(text){power.worker?.postMessage({on:false});const w=power.worker;power.worker=null;power.busy=false;linked(true);setTimeout(()=>w?.terminate(),6000);power.lock?.release().catch(()=>{});power.lock=null;engine("");$("power-on").textContent="Commencer";powerState(text||"Arrêté.")}
@@ -153,9 +156,9 @@ async function powerStart(){
     if(!power.battery&&navigator.getBattery){power.battery=await navigator.getBattery();for(const e of["chargingchange","levelchange"])power.battery.addEventListener(e,()=>{power.worker?.postMessage({power:battery()});if(power.worker&&holdBack())powerOff("Téléphone débranché : calcul arrêté.")})}
     if(holdBack())return powerState("Branche ce téléphone : il commencera tout seul. Ou décoche « Seulement pendant la charge ».");
     const w=power.worker=new Worker("/telephone-calcul.js");$("power-on").textContent="Arrêter";powerState("Connexion…");engine("");if(st.tab==="chat"&&!st.busy&&!$("message").value)show("power");   // jamais pendant qu'on écrit ou qu'Atlas répond
-    w.onmessage=e=>{const m=e.data;if(power.worker!==w)return;power.busy=m.state==="travaille";linked(m.state!=="coupé");engine(m.state);if(m.state==="travaille")powerState("Un réseau s'entraîne sur ce téléphone.",m.progress);else powerState(m.state==="prêt"?"Prêt. "+(m.done?m.done+(m.done>1?" calculs faits.":" calcul fait."):"Ton PC lui enverra du travail quand il en aura."):m.state==="attend"?"En pause : "+m.why+".":m.why||m.state)};
+    w.onmessage=e=>{const m=e.data;if(power.worker!==w)return;power.busy=m.state==="travaille";linked(m.state!=="coupé");engine(m.state,m.what);if(m.state==="travaille")powerState(m.what||"Ce téléphone travaille pour ton PC.",m.progress);else powerState(m.state==="prêt"?"Prêt. "+(m.done?m.done+(m.done>1?" calculs faits.":" calcul fait."):"Ton PC lui enverra du travail quand il en aura."):m.state==="attend"?"En pause : "+m.why+".":m.why||m.state)};
     w.onerror=()=>powerOff("Le calcul s'est arrêté sur ce téléphone.");
-    w.postMessage({on:true,power:battery(),info:{cores:navigator.hardwareConcurrency||1,ram:navigator.deviceMemory||0,gpu:graphics(),tablet:Math.min(screen.width,screen.height)>=600,cpu:navigator.userAgentData?.platform||navigator.platform||""}});awake();
+    w.postMessage({on:true,power:battery(),info:{cores:navigator.hardwareConcurrency||1,ram:navigator.deviceMemory||0,gpu:graphics(),tablet:Math.min(screen.width,screen.height)>=600,ia:smart(),mobile:navigator.connection?.type==="cellular"||navigator.connection?.saveData===true,cpu:navigator.userAgentData?.platform||navigator.platform||""}});awake();
   }catch(e){powerState(e.message)}finally{power.starting=false}
 }
 $("power-on").onclick=()=>{say("");if(power.worker){keep.set("atlas-calcul","0");return powerOff()}keep.set("atlas-calcul","1");return powerStart()};

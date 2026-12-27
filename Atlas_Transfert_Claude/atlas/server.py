@@ -178,6 +178,7 @@ class State:
         from .parc import Parc
         self.parc=Parc(self)   # v0.48.0 : mini-datacenter
         self.plus.phone.compute=self.parc.page
+        self.plus.phone.brain=self.parc.page_model
         from .noyau import Core
         self.core=Core(self)   # v0.49.0 : ce PC, ses appareils et ce qu'ils font
 
@@ -1337,7 +1338,7 @@ class Handler(BaseHTTPRequestHandler):
                         num_ctx=num_ctx or 8192,num_predict=num_predict or 2048,expert_advice=advice,
                         skills_context=skills_context,skills_used=skills_used,files=files,think=data.get("think") is True,images=images,
                         tools=tools,call_tool=lambda info,args:self.state.plus.call(info,args,sees),
-                        approve=self.state.ask_approval,level=level if is_uncensored(model) else "normal",knowledge=knowledge)
+                        approve=self.state.ask_approval,level=level if is_uncensored(model) else "normal",knowledge=knowledge,devices="" if online else self.state.core.brief(user))
                     if routing:meta["routing"]={k:routing[k] for k in ("domain","label","why","learned") if k in routing}
                     if meta.get("metrics",{}).get("tokens_per_sec"):self.state.parc.last_speed={k:meta["metrics"].get(k) for k in ("model","tokens_per_sec","timestamp")}
                     if team and not meta.get("metrics",{}).get("cancelled"):
@@ -1375,6 +1376,7 @@ class Handler(BaseHTTPRequestHandler):
                         print("ACEE (hybride) :",repr(exc),file=sys.stderr)
                     m.add_exchange(cid,shown,answer,meta,cards)
                     self.state.activity.say("question",f"Réponse envoyée en {time.monotonic()-asked:.0f} s"+(" (arrêtée par toi)." if meta.get("metrics",{}).get("cancelled") else "."),repeat=0)
+                    if not brief and not user.strip().startswith("="):meta["titled"]=self.state.parc.title(cid,shown)   # v0.56.0 : un appareil libre trouve le titre
                     if brief:pass
                     elif pid and self.state.projects.memory_due(pid):
                         threading.Thread(target=self.state.refresh_project_memory,args=(pid,model),daemon=True).start()

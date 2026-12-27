@@ -2,8 +2,8 @@
 // Mini-datacenter (v0.48.0). Utilise les outils de app.js et agent.js ($, el, button, api, noteItem, when, plural).
 (()=>{
   const KIND={telephone:"Téléphone",tablette:"Tablette",mini:"Mini-ordinateur",nas:"NAS",portable:"PC portable",pc:"PC",serveur:"Serveur"},COLORS=["#176c60","#8a5a1f","#3d5fa8","#8d3f6d","#5b6b2a","#6a4bb0"];
-  const MODE={auto:"Le plus rapide pour une réponse habituelle. Un appareil qui ralentit l'ensemble n'est jamais retenu.",performance:"Le plus rapide, sans mettre aucun appareil au repos.",capacite:"Utilise d'abord la mémoire des appareils, pour garder celle de ce PC libre ou charger une plus grosse IA.",
-    eco:"Le moins d'énergie par réponse. Les appareils dorment quand ils n'ont rien à faire.",apprentissage:"Comme Automatique, avec une petite expérience par heure quand tu n'utilises pas Atlas."};
+  const MODE={auto:"Le plus rapide pour une réponse habituelle. Un appareil qui ralentit l'ensemble n'est jamais retenu.",performance:"Le plus rapide, sans mettre aucun appareil au repos. Les notes de fond restent sur ce PC tant qu'il est libre.",capacite:"Utilise d'abord la mémoire des appareils, pour garder celle de ce PC libre ou charger une plus grosse IA.",
+    eco:"Le moins d'énergie par réponse. Les appareils dorment quand ils n'ont rien à faire.",apprentissage:"Comme Automatique, avec une petite expérience par heure."};
   const num=(n,digits=0)=>n==null?"–":Number(n).toLocaleString("fr-FR",{maximumFractionDigits:digits}),gib=n=>num(n,1)+" Gio",short=n=>n.replace(/^llama\.cpp\/(sur-ce-pc\/)?/,"");
   let data=null,timer=null,left=null,invited="",seen={};
   const call=(path,body)=>api("/api/parc"+(path?"/"+path:""),body);
@@ -24,7 +24,7 @@
     const c=el("section","parc-device"),head=el("div","parc-device-head"),row=el("div","button-row");
     head.append(el("strong","",p.name),el("small","","Téléphone"),el("span","pill off",p.asked?"attend ta réponse":p.open?"télécommande seulement":"page fermée"));
     c.append(head,el("p","hint",p.asked?"Demande faite. "+(p.open?"Sur le téléphone":"Ouvre "+p.url+" sur le téléphone, Tailscale allumé, puis")+(p.open?", touche « Prêter sa puissance ».":" touche « Prêter sa puissance »."):
-      "Il est relié à Atlas, mais il ne partage pas sa puissance."+(p.open?"":" Dernière visite : "+when(p.seen)+".")));
+      p.open?"Il est relié à Atlas, mais son partage a été arrêté sur le téléphone.":"Il aidera ce PC dès que sa page d'Atlas sera ouverte. Dernière visite : "+when(p.seen)+"."));
     if(!p.asked){row.append(button("Utiliser sa puissance",act("demander",{id:p.id}),"primary"));c.append(row)}
     return c;
   }
@@ -53,7 +53,7 @@
     number("coeurs","Cœurs prêtés (0 : automatique)","Automatique prend la moitié des cœurs",512);if(!d.page){number("ram","Mémoire prêtée, en Gio (0 : automatique)","Automatique garde au moins 30 % de la mémoire libre",4096,.5)}
     number("chaleur","Température maximale, en °C (0 : automatique)","Au-delà, l'appareil s'arrête tout seul",110);number("batterie","Batterie minimale, en %","En dessous, l'appareil s'arrête s'il n'est pas branché",100);box.append(grid);
     const check=(k,label,on)=>{const l=el("label","memory-toggle"),c=el("input");c.type="checkbox";c.checked=on;l.append(c," "+label);box.append(l);fields[k]=()=>c.checked};
-    check("secteur","Seulement pendant la charge",!!L.secteur);check("taches","Accepter les petits calculs",L.taches!==false);if(!d.page){check("partage","Prêter sa mémoire à une IA répartie",L.partage!==false);check("ia","Faire tourner une petite IA",L.ia!==false)}
+    check("secteur","Seulement pendant la charge",!!L.secteur);check("taches","Accepter les petits calculs",L.taches!==false);check("ia","Faire tourner une petite IA",L.ia!==false);if(!d.page)check("partage","Prêter sa mémoire à une IA répartie",L.partage!==false);
     const bar=el("div","button-row"),name=el("input");name.value=d.name;name.maxLength=40;name.setAttribute("aria-label","Nom de l'appareil");
     bar.append(name,button("Enregistrer",()=>{document.activeElement?.blur();seen["parc-devices"]="";return act("appareil",{id:d.id,name:name.value,limits:Object.fromEntries(Object.entries(fields).map(([k,f])=>[k,f()]))},"Limites enregistrées. L'appareil les applique dans quelques secondes.")()},"primary"));
     if(!d.page&&d.info.engine&&data.ai){const s=el("select");s.setAttribute("aria-label","Petite IA à installer");s.append(...data.ai.map(a=>new Option(a.name+" ("+num(a.gb,1)+" Go)",a.name)));bar.append(s,button("Installer cette IA",act("ia",{id:d.id,get name(){return s.value}},"L'installation se fait sur l'appareil, en arrière-plan."),"secondary"))}
@@ -114,14 +114,14 @@
     $("parc-learn-text").textContent=L.error||(L.running?L.message:"");$("parc-learn-text").classList.toggle("warning-text",!!L.error);part("parc-report",L.report,()=>report(L.report));
     const who=i=>d.devices.find(x=>x.id===i)?.name||"";
     part("parc-tasks",d.tasks,()=>d.tasks.rows.length?d.tasks.rows.slice(0,20).map(t=>noteItem(t.label,t.state==="encours"?who(t.device)+", "+num(t.progress*100)+" %":"En attente"+(t.error?" : "+t.error:""))):[el("p","hint","Aucune tâche en cours."),...d.tasks.done.slice(0,5).map(t=>noteItem(t.label,(who(t.device)+" · "+({fait:"fait en "+num(t.seconds,1)+" s",echec:"raté : "+t.error,annule:"annulée"}[t.state])).replace(/^ · /,"")))]);
-    part("parc-journal",d.journal,()=>d.journal.map(j=>el("p","hint",when(j.at)+" · "+j.text)));$("parc-small").checked=d.petites;
+    part("parc-journal",d.journal,()=>d.journal.map(j=>el("p","hint",when(j.at)+" · "+j.text)));$("parc-small").checked=d.petites;$("parc-auto").checked=d.auto;
     const j=d.joined;$("parc-join-text").textContent=j?"Ce PC aide l'Atlas de "+j.host+(j.running?".":", mais il est arrêté. Rouvre Atlas pour reprendre."):"";$("parc-leave").classList.toggle("hidden",!j);$("parc-join").classList.toggle("hidden",!!j);$("parc-invitation").closest("label").classList.toggle("hidden",!!j);
     if(d.invited&&d.invited!==invited&&!$("parc-invite").classList.contains("hidden")){invited=d.invited;$("parc-invite").classList.add("hidden");clearInterval(left);say("« "+who(d.invited)+" » est relié. Atlas le mesure en ce moment.")}
     if(d.error)say(d.error);
   }
   $("parc-on").onclick=async()=>{if(data?.on&&!confirm("Éteindre le mini-datacenter ? Les calculs en cours s'arrêtent, les appareils restent reliés."))return;$("parc-invite").classList.add("hidden");await act("marche",{on:!data?.on})()};
   $("parc-add").onclick=invite;$("parc-find").onclick=find;$("parc-bench").onclick=act("mesurer",{},"Mesure lancée : elle dure quelques secondes par appareil.");$("parc-stop").onclick=act("arreter",{},"Tout calcul est arrêté.");
-  $("parc-mode").onchange=()=>act("mode",{mode:$("parc-mode").value})();$("parc-model").onchange=()=>{if(data)draw(data)};$("parc-small").onchange=()=>act("petites",{on:$("parc-small").checked})();
+  $("parc-mode").onchange=()=>act("mode",{mode:$("parc-mode").value})();$("parc-model").onchange=()=>{if(data)draw(data)};$("parc-auto").onchange=()=>act("auto",{on:$("parc-auto").checked})();$("parc-small").onchange=()=>act("petites",{on:$("parc-small").checked})();
   const launch=quick=>async()=>{say("");try{if(!data.on)draw(await call("marche",{on:true}));draw(await call("optimiser",{model:$("parc-model").value,quick}))}catch(e){$("parc-strategy").textContent=e.message;$("parc-strategy").classList.add("warning-text")}};
   $("parc-optimize").onclick=launch(false);$("parc-start").onclick=launch(true);$("parc-end").onclick=act("fin",{});
   $("parc-learn").onclick=async()=>{try{draw(await call("apprendre",{task:$("parc-task").value,how:$("parc-how").value}))}catch(e){$("parc-learn-text").textContent=e.message}};

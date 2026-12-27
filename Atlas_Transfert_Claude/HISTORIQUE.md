@@ -15,6 +15,16 @@ nombre de langages, fonctions « à développer ») ne correspondent plus toujou
 
 Code : `atlas/fluidite.py`, `atlas/background.py`, `atlas/ollama.py`. Mode d'emploi : fiche « Garder Windows fluide ».
 
+## Nouveau v0.56.0 : tout appareil relié prête sa puissance
+
+- **Sans bouton** : un téléphone relié aide dès que sa page d'Atlas est ouverte. Il met le mini-datacenter en marche tout seul, sans ouvrir de porte de plus sur le réseau. « Arrêter » sur l'appareil, ou « Tout éteindre » sur le PC, reste le dernier mot. Réglage : « Tout appareil relié prête sa puissance ».
+- **Une vraie petite IA dans la page du téléphone** : un Android de 8 Go la reçoit de ton PC, une seule fois, en wifi (Qwen3 1.7B, 1,3 Go). Il prend alors les notes de l'Explorateur et d'« Apprendre un site », même pendant que tu discutes, et donne un titre à tes nouvelles conversations. Un PC relié en reçoit une aussi.
+- **Le Laboratoire sur les appareils libres** : les petits réseaux de l'usine neuronale s'y entraînent tout seuls, au plus une expérience par heure. Si le dernier appareil s'en va, le PC continue l'expérience.
+- **Ton IA locale connaît tes appareils** : demande-lui lesquels sont connectés, leur batterie ou ce qu'ils font. Rien n'est envoyé à une IA en ligne.
+- **Limites** : la page doit rester ouverte, un iPhone n'entraîne que de petits réseaux, et un téléphone lit bien plus lentement qu'une carte graphique. Le mode « Performance » rend les notes au PC.
+
+Code : `atlas/parc/__init__.py`, `atlas/static/telephone-calcul.js`, `atlas/telephone.py`, `atlas/noyau.py`, `atlas/background.py`. Moteur de la page : wllama 4.1.0 (llama.cpp en WebAssembly, licence MIT). Mode d'emploi : fiches « Faire calculer un iPhone ou un Android » et « Confier des tâches de fond ».
+
 ## Nouveau v0.55.0 : relier deux PC, avec la vraie cause quand ça bloque
 
 - **« L'autre PC ne répond pas »** : au lieu d'un message technique en anglais, Atlas dit quoi vérifier, et conseille Tailscale quand la liaison directe est bloquée.
