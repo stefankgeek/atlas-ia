@@ -19,6 +19,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlencode, urlsplit
 
+from . import interface
 from .neural_live import paquets
 from .worker import secure_write
 
@@ -27,7 +28,7 @@ PORT, OUTSIDE = 47813, 8443
 CODE_LIFE, TRIES, LIFE = 300, 5, 90 * 86400
 MAX_BODY = 200_000
 MAX_WORK = 16 << 20             # poids d'un petit réseau entraîné dans la page
-PAGES = {"/": ("telephone.html", "text/html"), "/telephone.js": ("telephone.js", "application/javascript"), "/telephone.css": ("telephone.css", "text/css"), "/telephone-calcul.js": ("telephone-calcul.js", "application/javascript"),
+PAGES = {"/": ("telephone.html", "text/html"), "/telephone.js": ("telephone.js", "application/javascript"), "/telephone.css": ("telephone.css", "text/css"), "/themes.css": ("themes.css", "text/css"), "/logo-anime.css": ("logo-anime.css", "text/css"), "/telephone-calcul.js": ("telephone-calcul.js", "application/javascript"),
          "/wllama.js": ("vendor/wllama/wllama.min.js", "application/javascript"), "/wllama.wasm": ("vendor/wllama/wllama.wasm", "application/wasm"),
          "/telephone.webmanifest": ("telephone.webmanifest", "application/manifest+json"), "/favicon.svg": ("favicon.svg", "image/svg+xml")}
 READ = {"/api/chats": (), "/api/messages": ("id",), "/api/chat/partial": (), "/api/plus/agent": (), "/api/plus/agent/run": ("id",), "/api/plus/taches": (), "/api/plus/avis": ("n",)}
@@ -329,9 +330,11 @@ def make_handler(phone, host):
             parts = urlsplit(self.path)
             if parts.path in PAGES:
                 name, kind = PAGES[parts.path]
+                body = (STATIC / name).read_bytes()
                 if parts.path == "/":
                     phone.visit(self.origin())
-                return self.out(200, (STATIC / name).read_bytes(), kind)
+                    body = interface.paint(body, {**interface.load(phone.file.parent), "expert": False})     # aux couleurs du thème choisi sur le PC
+                return self.out(200, body, kind)
             if not self.known():
                 return
             if parts.path.startswith("/ia/"):           # v0.56.0 : la petite IA que ce PC garde pour ses téléphones

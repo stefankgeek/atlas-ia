@@ -116,7 +116,10 @@ class AtlasBrain(Engine):
         try:rows=super().model_items()
         except (OllamaError,OSError,ValueError) as exc:rows=[];error=exc
         active=self.evolution.active_info() if self.evolution else None
-        if active and neural_python().is_file():
+        served=active["name"] if active and active.get("served")=="ollama" else ""
+        # v0.63.0 : une version apprise vit dans Ollama ; seule celle en service est proposée, les autres attendent dans « Apprentissage ».
+        rows=[{**x,"atlas_revision":True,"base":active["base"]} if x["name"]==served else x for x in rows if ":rev-" not in x["name"] or x["name"]==served]
+        if active and not served and neural_python().is_file():
             b=BRAINS[active["base"]]
             rows.append({"name":active["name"],"size":int(b["gb"]*1e9),"atlas_revision":True,"base":active["base"]})
         shared=bridge_status(self.path)
@@ -137,6 +140,9 @@ class AtlasBrain(Engine):
             from .interface import load
             chosen=load(self.path)["default_model"]   # v0.30.0 : IA par défaut choisie dans « Mes IA installées »
             if any(x["name"]==chosen for x in rows):requested=chosen
+            # La version qui a appris prend la place de l'IA dont elle vient, jamais celle d'une autre IA choisie par la personne.
+            learned=next((x for x in rows if x.get("atlas_revision") and ":rev-" in x["name"] and x.get("base") not in BRAINS),None)
+            if learned and (requested==learned["base"] or requested in ("","auto")):requested=learned["name"]
         shared=next((x for x in rows if x.get("atlas_shared")),None)
         external=next((x for x in rows if x.get("atlas_external") and x["name"]==requested),None)
         if not external and requested in ("","auto") and rows and all(x.get("atlas_external") for x in rows):external=rows[0]
@@ -148,7 +154,7 @@ class AtlasBrain(Engine):
             return shared["name"],1024,128,{"fit":True,"budget_gb":0,"ctx":1024,"predict":128,"distributed":True}
         if requested in ("","auto"):
             active=self.evolution.active_info() if self.evolution else None
-            if active and neural_python().is_file() and (self.neural.name==active["name"] or training_profile(hw,active["base"],total=True)["eligible"]):
+            if active and active.get("served")!="ollama" and neural_python().is_file() and (self.neural.name==active["name"] or training_profile(hw,active["base"],total=True)["eligible"]):
                 model=active["name"];prof=model_profile(hw,BRAINS[active["base"]]["gb"]);prof["fit"]=True
             else:
                 aliases=[]
@@ -250,7 +256,7 @@ class AtlasBrain(Engine):
                 self.last_metrics={"model":model,"tokens":r["tokens"],"tokens_per_sec":r["tokens_per_sec"],"timestamp":time.time(),"done_reason":"stop"}
                 return r["answer"]
             active=self.evolution.active_info() if self.evolution else None
-            if active and model==active["name"]:
+            if active and model==active["name"] and active.get("served")!="ollama":
                 if self.neural.name!=model or not self.neural.proc or self.neural.proc.poll() is not None:
                     self.unload()
                 hw=self.refresh_hardware(force=True)

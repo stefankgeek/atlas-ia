@@ -29,6 +29,7 @@ def interface_et_memoire(folder, tmp):
     from .memory import Memory
     from .server import AppServer, Handler, State
     state = State(folder)
+    state.engine.hw_at = float("-inf")      # /api/status relit le matériel, comme il le fait après 30 secondes
     server = AppServer(("127.0.0.1", 0), Handler)
     server.state = state
     threading.Thread(target=server.serve_forever, daemon=True).start()

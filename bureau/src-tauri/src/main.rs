@@ -78,10 +78,22 @@ fn free_port() -> u16 {
         .unwrap_or(8765)
 }
 
+/// Thème choisi dans « Apparence & mode », donné à l'écran de chargement dans son adresse : il s'affiche dès la première image.
+fn loading_page() -> String {
+    let theme = std::env::var_os("LOCALAPPDATA")
+        .and_then(|d| std::fs::read(Path::new(&d).join("Atlas IA Local").join("interface.json")).ok())
+        .and_then(|b| serde_json::from_slice::<serde_json::Value>(&b).ok())
+        .and_then(|c| c["theme"].as_str().map(str::to_owned))
+        .filter(|t| t != "auto" && t.bytes().all(|b| b.is_ascii_lowercase()));
+    match theme {
+        Some(t) => format!("index.html#{t}"),
+        None => "index.html".into(),
+    }
+}
+
 fn show(win: &WebviewWindow, text: &str, done: bool) {
     let msg = serde_json::to_string(text).unwrap_or_default();
-    let hide = if done { "document.getElementById('spin').style.display='none';" } else { "" };
-    let _ = win.eval(&format!("avancement({msg},null);{hide}"));
+    let _ = win.eval(&format!("avancement({msg},null,{done})"));
 }
 
 /// Recherche et installe une mise à jour. Chaque étape écrite par `atlas/updater.py` est affichée aussitôt.
@@ -230,6 +242,10 @@ fn main() {
     if !instance::acquire() {
         return;
     }
+    let mut context = tauri::generate_context!();
+    if let Some(win) = context.config_mut().app.windows.first_mut() {
+        win.url = tauri::WebviewUrl::App(loading_page().into());
+    }
     let app = tauri::Builder::default()
         .manage(Server(Mutex::new(None)))
         .setup(|app| {
@@ -250,7 +266,7 @@ fn main() {
                 }
             }
         })
-        .build(tauri::generate_context!())
+        .build(context)
         .expect("impossible de créer la fenêtre Atlas");
     app.run(|handle, event| {
         if let RunEvent::Exit = event {

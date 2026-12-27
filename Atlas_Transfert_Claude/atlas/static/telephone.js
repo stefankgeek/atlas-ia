@@ -8,8 +8,11 @@ const when=t=>new Date(t*1000).toLocaleString("fr-FR",{day:"numeric",month:"shor
 const st={chat:0,busy:false,tab:"chat",seen:{},open:"",approval:""};
 // Une lecture qui ne revient pas est abandonnée : Android garde parfois une connexion morte après une veille.
 const WAIT=12000;
+/** Le logo animé, copié de celui de l'accueil : « vite » quand Atlas travaille, « fige » quand rien n'avance. */
+const logo=pace=>{const n=$("logo").cloneNode(true);n.removeAttribute("id");n.className="logo-anime "+pace;return n};
+const waiting=(box,text)=>{if(!box.classList.contains("wait")){box.classList.add("wait");box.replaceChildren(logo("vite"),el("span"))}box.lastChild.textContent=text};
 /** Tant que rien n'est affiché, le panneau d'accueil reste : la page n'est jamais vide. */
-function boot(text){$("boot").hidden=!text;if(text){$("boot-title").textContent="Atlas ne s'ouvre pas";$("boot-text").textContent=text;document.querySelector(".late").classList.add("now")}}
+function boot(text){$("boot").hidden=!text;$("logo").className="logo-anime "+(text?"fige":"vite");if(text){$("boot-title").textContent="Atlas ne s'ouvre pas";$("boot-text").textContent=text;document.querySelector(".late").classList.add("now")}}
 const broken=e=>{if($("app").hidden&&$("pair").hidden)boot("La page a rencontré une erreur : "+(e.message||e.reason?.message||"inconnue")+". Touche « Réessayer ».")};
 addEventListener("error",broken);addEventListener("unhandledrejection",broken);
 async function api(path,body){
@@ -49,13 +52,13 @@ async function live(box){
         st.approval=p.approval.id;const c=el("div","card ask"),bar=el("div","bar"),send=allow=>async()=>{await api("/api/chat/approve",{id:p.approval.id,allow});c.remove()};
         c.append(el("h2","","Atlas veut utiliser « "+p.approval.label+" »"),el("pre","",argumentsText(p.approval.arguments)));bar.append(button("Refuser",send(false),"second"),button("Autoriser une fois",send(true)));c.append(bar);$("messages").append(c);bottom();
       }else if(!p.approval)$("messages").querySelectorAll(".card.ask").forEach(c=>c.remove());
-      const text=p.text||p.progress||"Atlas travaille…";if(box.dataset.t!==text){box.dataset.t=text;box.replaceChildren();write(box,text);bottom()}
+      const text=p.text||p.progress||"Atlas travaille…";if(box.dataset.t!==text){box.dataset.t=text;if(p.text){box.classList.remove("wait");box.replaceChildren();write(box,text)}else waiting(box,text);bottom()}
     }catch{}
   }
 }
 async function send(e){
   e.preventDefault();const message=$("message").value.trim();if(!message||st.busy)return;say("");
-  const question=bubble({role:"user",content:message}),wait=bubble({role:"assistant",content:"Atlas travaille…"});
+  const question=bubble({role:"user",content:message}),wait=el("div","msg atlas");waiting(wait,"Atlas travaille…");
   try{
     if(!st.chat){st.chat=(await api("/api/chats/new",{})).id;$("messages").replaceChildren()}
     st.busy=true;$("message").value="";$("send").hidden=true;$("stop").hidden=false;$("chats").disabled=$("new").disabled=true;$("messages").append(question,wait);bottom();live(wait);
@@ -99,11 +102,11 @@ async function loadTasks(){
     if(h?.summary){const s=el("p");write(s,h.summary);c.append(s)}bar.append(button("Lancer maintenant",async()=>{await api("/api/plus/taches/run",{id:t.id});show(t.remind?"tasks":"work")}));c.append(bar);return c;
   }):[el("p","empty","Aucune tâche programmée. Tu les crées depuis le PC.")]);
 }
-/** L'emblème animé : il tourne vite quand le téléphone calcule, lentement quand il attend, et s'arrête en pause. */
+/** Le logo du calcul : il tourne vite quand le téléphone calcule, lentement quand il attend, et s'arrête en pause. */
 const ENGINE={travaille:["Je calcule","pour ton PC"],"prêt":["Prêt à calculer","j'attends un travail de ton PC"],attend:["En pause",""],"coupé":["Connexion perdue","je réessaie"],"":["Connexion…",""]};
 function engine(state,what){
   const on=!!power.worker,[title,text]=ENGINE[state]||ENGINE[""];$("engine").hidden=!on;$("power").classList.toggle("running",on);
-  if(on&&$("engine").dataset.state!==(state||"connexion")){$("engine").dataset.state=state||"connexion";$("engine-title").textContent=title;$("engine-text").textContent=text}
+  if(on&&$("engine").dataset.state!==(state||"connexion")){$("engine").dataset.state=state||"connexion";$("engine").querySelector(".logo-anime").className="logo-anime "+({travaille:"vite",attend:"fige","coupé":"fige"}[state]||"");$("engine-title").textContent=title;$("engine-text").textContent=text}
   if(on&&state==="travaille"&&what&&$("engine-text").textContent!==what)$("engine-text").textContent=what;
 }
 /** En haut de la page : relié ou non, et si ce téléphone calcule. */
@@ -167,6 +170,7 @@ $("offer-no").onclick=()=>{keep.set("atlas-calcul","0");offer("");api("/calcul",
 $("power-charge").checked=keep.get("atlas-charge")==="1";
 $("power-charge").onchange=()=>{keep.set("atlas-charge",$("power-charge").checked?"1":"0");if(power.worker&&holdBack())powerOff("Téléphone débranché : calcul arrêté.")};
 document.addEventListener("visibilitychange",awake);
+$("engine").prepend(logo(""));document.querySelector("meta[name=theme-color]").content=getComputedStyle(document.querySelector("header")).backgroundColor;
 $("pair-form").onsubmit=async e=>{
   e.preventDefault();$("pair-error").textContent="";
   try{await api("/relier",{code:$("code").value,name:$("device").value});$("code").value="";await start()}catch(x){$("pair-error").textContent=x.message}

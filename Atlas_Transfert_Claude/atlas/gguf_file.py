@@ -12,7 +12,7 @@ def header(stream):
     return settings, [r[:3] for r in rows]
 
 
-def _header(stream):
+def _header(stream, keep=KEPT, marks=None):
     """(réglages, [(nom, dimensions, type, position)]). ``stream`` est un fichier ouvert en binaire. Lève ValueError si ce n'est pas un GGUF complet."""
     def take(n):
         data = stream.read(n)
@@ -38,8 +38,8 @@ def _header(stream):
                 raise ValueError("Fichier GGUF abîmé.")
             if inner in SIMPLE:
                 raw, code = take(n * struct.calcsize("<" + SIMPLE[inner])), "<" + SIMPLE[inner]
-                return [x[0] for x in struct.iter_unpack(code, raw[:KEPT * struct.calcsize(code)])]
-            return [x for i, x in ((i, value(inner)) for i in range(n)) if i < KEPT]
+                return [x[0] for x in struct.iter_unpack(code, raw[:keep * struct.calcsize(code)])]
+            return [x for i, x in ((i, value(inner)) for i in range(n)) if i < keep]
         if kind not in SIMPLE:
             raise ValueError("Fichier GGUF abîmé.")
         return number(SIMPLE[kind])
@@ -55,6 +55,8 @@ def _header(stream):
     for _ in range(keys):
         name = text()
         settings[name] = value(number("I"))
+    if marks is not None:
+        marks["réglages"] = stream.tell()       # fin des réglages : greffe.py les recopie tels quels
     rows = []
     for _ in range(tensors):
         name = text()
@@ -72,6 +74,19 @@ def sizes(path):
     order = sorted(rows, key=lambda r: r[3])
     ends = [r[3] for r in order[1:]] + [data]
     return settings, {r[0]: max(0, e - r[3]) for r, e in zip(order, ends)}
+
+
+def layout(path):
+    """(réglages complets, {nom: (dimensions, type, position dans le fichier, octets)}, fin des réglages, alignement)."""
+    marks = {}
+    with open(path, "rb") as f:
+        settings, rows = _header(f, 1 << 30, marks)
+        align = max(1, int(settings.get("general.alignment") or 32))
+        begin = -(-f.tell() // align) * align
+        end = f.seek(0, 2) - begin
+    order = sorted(rows, key=lambda r: r[3])
+    ends = [r[3] for r in order[1:]] + [end]
+    return settings, {name: (dims, kind, begin + at, e - at) for (name, dims, kind, at), e in zip(order, ends)}, marks["réglages"], align
 
 
 def only_tables(stream):

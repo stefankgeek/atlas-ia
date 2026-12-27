@@ -93,6 +93,25 @@ def agent(state):
               travail("b" * 12, "Prépare la liste des garanties qui se terminent cette année", "accord", created=NOW + 60, steps=[], ops=[], plan=[],
                       pending={"id": "p1", "kind": "plan", "at": NOW, "plan": ["Lire les bons de garantie du dossier", "Garder ceux qui se terminent en 2026", "Écrire la liste dans garanties.xlsx"]})):
         plus.agent.runs[d["id"]] = Run(plus.agent, d)
+    shop = {"folder": "D:\\Projets\\boutique", "rights": ["dossier", "ecriture", "commandes"], "plan": ["Trouver l'erreur", "La corriger", "Lancer les tests"]}
+    code = [{"n": i, "at": NOW, "tool": t, "arguments": a, "result": r, "state": "faite", "etape": i, "why": w} for i, (t, a, r, w) in enumerate((
+        ("chercher_code", {"texte": "def total"}, "panier.py:12: def total(articles):", "trouver le calcul"), ("remplacer_lignes", {"chemin": "panier.py", "debut": 13, "fin": 13}, "Modifié : panier.py", "le panier vide n'était pas prévu"),
+        ("lancer_commande", {"commande": "python -m unittest"}, "Réussie (code 0), 0.4 s", "vérifier")), 1)]
+    for d in (travail("c" * 12, "Corrige l'erreur quand le panier est vide", "termine", **{**shop, "created": NOW - 60}, steps=code, ops=[{"op": "modifie", "path": "panier.py", "backup": "x", "sha": ""}, {"op": "cree", "path": "test_vide.py", "backup": None, "sha": ""}],
+                      summary="La page des commandes utilise maintenant le même calcul. Les **8 tests** réussissent.",
+                      talk=[{"who": "atlas", "at": NOW, "text": "Un panier vide donne **0,00 €**. J'ai ajouté un test, et les 7 tests réussissent."}, {"who": "toi", "at": NOW, "text": "Maintenant, fais la même chose pour la page des commandes."},
+                            {"who": "atlas", "at": NOW, "text": "La page des commandes utilise maintenant le même calcul. Les **8 tests** réussissent."}]),
+              travail("d" * 12, "Ajoute un test pour les remises", "accord", **{**shop, "created": NOW - 90}, steps=code[:2], ops=[], pending={"id": "p2", "kind": "accord", "at": NOW, "tool": "lancer_commande", "label": "Lancer une commande", "key": "x",
+                      "text": "Atlas veut lancer cette commande dans le dossier. Elle tourne avec tes droits sur ce PC : lis-la avant d'accepter.", "why": "vérifier le nouveau test", "arguments": {"commande": "python -m unittest test_remises"}})):
+        plus.agent.runs[d["id"]] = Run(plus.agent, d)
+    plus.agent.diff = lambda rid: {"files": [
+        {"path": "panier.py", "from": "panier.py", "state": "modifié", "more": 3, "less": 1, "text": "@@ -10,5 +10,7 @@\n \n \n def total(articles):\n-    return max(a.prix for a in articles) + port(articles)\n+    if not articles:\n+        return 0\n+    return sum(a.prix for a in articles) + port(articles)"},
+        {"path": "test_vide.py", "from": "test_vide.py", "state": "nouveau", "more": 2, "less": 0, "text": "@@ -0,0 +1,2 @@\n+def test_panier_vide():\n+    assert total([]) == 0"}]}
+    plus.programme.view = lambda: {
+        "version": "", "app": "", "pending": {}, "job": {"active": False, "id": "", "text": "", "error": ""}, "trial": None, "custom": {"at": NOW}, "official": True,
+        "copies": [{"id": "c1", "path": "C:\\Users\\moi\\Documents\\Atlas - copie de travail", "exists": True, "count": 3, "files": [], "digest": "x", "outdated": False, "screen": True, "tried": True, "block": "", "conflicts": [],
+                    "tested": {"ok": True, "current": True, "text": "1 230 tests réussis.", "detail": ""}}],
+        "changes": [{"id": "g1", "title": "Ajoute un bouton pour effacer le texte de ma question", "at": NOW - 86400, "files": ["atlas/static/app.js", "atlas/static/index.html"], "tests": "1 229 tests réussis.", "state": "applique", "applied": True}]}
     plus.methods.rows = [{"id": "m1", "goal": "Range les photos de vacances par mois", "good": True, "note": "Garde les noms d'origine", "path": [], "at": NOW, "words": []}]
     plus.tasks.rows = [{"id": "t1", "created": NOW, "name": "Veille solaire", "goal": "Cherche les nouveautés sur les panneaux solaires et résume-les", "kind": "semaine", "time": "08:30", "days": [0], "every": 0, "at": 0, "folder": "", "rights": ["web"], "remind": False,
                         "catch_up": True, "enabled": True, "next": NOW + 86400, "tries": 0, "late": [], "remarks": ["Cinq lignes au plus"], "history": [{"at": NOW - 600000, "run": "a" * 12}]},
@@ -139,7 +158,11 @@ def datacenter(state):
             "sum": {"count": 4, "power": 184, "unmeasured": 0, "ram": 66.7, "ram_free": 40.4, "vram": 8.0, "vram_free": 1.8, "watts": 411, "watts_measured": False},
             "strategy": {"running": False, "message": "", "progress": 0, "error": "", "active": active}, "learning": learning, "models": [{"name": name, "gb": 18.6}], "ai": [{"name": m[0], "gb": round(m[3] / 1e9, 1), "ram": m[5]} for m in SMALL],
             "results": {name: {"at": NOW, "rows": [trial("local", "Ce PC seul", 5.1, 88, 1390, 200), trial("couches", active["label"], 7.9, 96, 1240, 400, "fixe"), trial("experts", "Experts de 14 couches sur PC du salon", 4.2, 71, 1610, 400, "fixe")]}}}
-    state.parc.get = lambda path, query: view
+    pcs = [{"name": "PC-salon", "ip": "100.64.0.20", "system": "Windows", "online": True, "via": "Tailscale", "state": "atlas", "version": "0.63.0", "device": "", "helps": False},
+           {"name": "portable", "ip": "100.64.0.21", "system": "Linux", "online": False, "via": "Tailscale", "device": "", "helps": False}]
+    bell = {"on": True, "home": False, "error": "", "tailscale": True, "incoming": None, "outgoing": None, "machines": pcs, "hours": [1, 4, 12, 24],
+            "joined": {"host": "100.64.0.10", "to": "PC-bureau", "name": "PC-exemple", "running": True, "limits": {"puissance": 60, "libre": True}, "end": 0}}
+    state.parc.get = lambda path, query: bell if path == "sonnette" else view
     state.parc.post = lambda path, data: {"invitation": "atlas:192.168.1.20:47814:12345678:…", "command": "curl -kfsS --pinnedpubkey sha256//… https://192.168.1.20:47814/a/12345678|sh", "until": NOW + 9e9, "hosts": [], "qr": matrix("https://exemple.fr")} if path == "inviter" else view
 
 
@@ -211,6 +234,36 @@ def visits():
                      skills=["Tester un pont de diodes au multimètre"], gaps=[])]}
 
 
+def progress(state):
+    """« Ses progrès » : une usine neuronale qui a déjà travaillé quelques jours (données fictives)."""
+    from atlas import progres
+    net = lambda name, a, b, n0, n, steps, where, own=False: {"id": 1, "matière": name, "titre": name, "avant": a, "après": b, "neurones_avant": n0, "neurones": n, "étapes": steps, "né_le": NOW, "changé_le": NOW, "machine": where, "inventé": own}
+    hw = {"ram": 31.9, "ram_free": 22.4, "gpu": HW["gpu"], "gpu_other": []}
+    training = {"eligible": True, "base": "qwen3:8b", "reasons": [], "estimated_minutes": 74}
+    steps = [("Nombres hexadécimaux : 64 neurones de plus", "gardé", "La note passe de 81 % à 95 %."), ("Exercice inventé : code, niveau 2", "créé", "Le niveau 1 est réussi à 98 %."), ("Additions : une couche de plus", "revenu en arrière", "La note baissait : l'ancien réseau reste en service.")]
+    progres.view = lambda s: {"actif": True, "réseaux": [net("Nombres hexadécimaux", .08, .95, 96, 160, 3, "ce PC"), net("Additions", .88, .976, 128, 192, 4, "PC-salon, ce PC"), net("Code, inventé par Atlas, niveau 2", .91, .98, 96, 96, 1, "ce PC", True)],
+                              "inventés": 4, "étapes": [{"ts": NOW, "engine": "dnge", "title": a, "verdict": b, "explanation": c} for a, b, c in steps], "réglage": None, "machines": {"réseau": .91, "règle": .84, "utilisé": True}, "mesures": 212, "à_vide": 0,
+                              "compréhension": [{"semaine": w, "réponses": n, "à_côté": m, "réflexions": r, "manuel": k} for w, n, m, r, k in (("2025-12-01", 61, 9, 14, 6), ("2025-12-08", 74, 5, 19, 8))],
+                              "corrections": {"total": 31, "besoin": 25, "prêt": True}, "versions": 1, "paliers": progres.levels(hw, 2, ("qwen3:8b", 5.2, "Q4_K_M"), training, 1), "ts": NOW}
+
+
+def creations(state):
+    """« Créations d'Atlas » : quelques briques fictives de chaque genre."""
+    brick = lambda ident, name, about, origin, on=True, detail="", **more: {"id": ident, "nom": name, "effet": about, "origine": origin, "créé": NOW - 86400 * len(name), "allumé": on, "détail": detail, **more}
+    shown = {"reseau": [brick("reseau:hex", "Nombres hexadécimaux", "Petit réseau qui convertit les nombres hexadécimaux.", "Entraîné par ce PC", detail="160 neurones, 95 % à l'examen")],
+             "skill": [brick("skill:devis", "Relire un devis", "Refait les calculs d'un devis et signale les écarts.", "Écrit par Atlas à ta demande"), brick("skill:recette", "Adapter une recette", "Change les quantités selon le nombre de personnes.", "Écrit par Atlas à ta demande", False)],
+             "notes": [brick("notes:forum", "forum-exemple.fr", "Relues avant de répondre quand ta question en parle.", "Pages lues sur le web", detail="312 notes", contenu=True), brick("notes:cours", "cours-exemple.fr", "Relues avant de répondre quand ta question en parle.", "Pages lues sur le web", detail="86 notes, 2 éteintes", contenu=True)],
+             "souvenir": [brick("souvenir:1", "Possède une imprimante 3D", "Ajouté à ta question quand il aide à répondre.", "Retenu pendant une discussion")]}
+    view = state.briques.view
+
+    def fake():
+        groups = [{**g, "erreur": "", "briques": shown.get(g["id"], [])} for g in view()["groupes"]]
+        rows = [b for g in groups for b in g["briques"]]
+        return {"groupes": groups, "total": len(rows), "allumées": sum(b["allumé"] is True for b in rows), "éteintes": sum(b["allumé"] is False for b in rows),
+                "corbeille": [{"n": 1, "nom": "recettes-exemple.fr", "genre": "Notes et fiches", "quand": NOW}], "écartées": [{"id": "reseau:tri", "nom": "Trier une suite de lettres"}]}
+    state.briques.view = fake
+
+
 def server(folder):
     from atlas import engine_report, hub
     from atlas.server import AppServer, Handler, State
@@ -232,6 +285,8 @@ def server(folder):
     state.load.read = lambda: LOAD
     core(state)
     neural(state)
+    progress(state)
+    creations(state)
     hub.disk_free = lambda path: 219.0
     hub.Hub.refresh_selection = lambda self: None
     hub.fetch = lambda url, **_: HF_REPO if "blobs=true" in url else [] if "author=unsloth" not in url else [HF_REPO, {**HF_REPO, "id": "unsloth/Qwen3.5-4B-GGUF", "downloads": 2235915, "gguf": {"total": 4.2e9}}]

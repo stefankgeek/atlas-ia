@@ -1,12 +1,4 @@
-:root,[data-palette=classique] {
-  color-scheme:light dark; font-family:"Segoe UI",Inter,Arial,sans-serif;
-  --bg:light-dark(#f4f6f7,#101a1e); --paper:light-dark(#ffffff,#18262b); --ink:light-dark(#14272c,#e3edef); --sub:light-dark(#65777d,#9fb2b8);
-  --line:light-dark(#dce4e6,#2d4047); --nav:light-dark(#112b32,#0b1417); --nav-text:#c8d8dc; --soft:light-dark(#e6f4f1,#1c3b3a);
-  --accent:#176c60; --accent-dark:#10594f; --accent-text:light-dark(#176c60,#7edac7); --red:#982525; --red-text:light-dark(#982525,#ff9d93);
-}
-/* v0.30.0 : sans choix, le thème suit celui de Windows. Les autres couleurs sont dans themes.css. */
-[data-theme=light]{color-scheme:light}
-[data-theme=dark]{color-scheme:dark}
+:root{font-family:"Segoe UI",Inter,Arial,sans-serif}   /* les couleurs sont dans themes.css */
 *{box-sizing:border-box}
 body{margin:0;color:var(--ink);background:var(--bg);height:100vh}
 button,select,input,textarea{font:inherit}
@@ -941,6 +933,29 @@ details.expert>summary:hover{color:var(--ink)}
 .agent-step{padding:4px 0 4px 10px;border-left:2px solid var(--line)}
 .agent-step.erreur,.agent-step.refusee{border-left-color:var(--red)}
 .agent-step.lancee{border-left-color:var(--accent)}
+.agent-follow{display:flex;gap:8px;align-items:flex-end}
+.agent-follow textarea{flex:1;min-width:0;margin-top:0}
+.agent-talk{display:flex;flex-direction:column;gap:8px}
+.agent-talk>div{padding:8px 11px;border-radius:10px;background:var(--bg);overflow-wrap:anywhere}
+.agent-talk>.mine{margin-left:12%;border:1px solid var(--line);background:none;white-space:pre-wrap}
+.agent-talk small{color:var(--sub);font-size:11.5px}
+#program-panel>summary{cursor:pointer}
+#program-body{display:flex;flex-direction:column;gap:12px;align-items:stretch}
+#program-body>button{align-self:flex-start}
+#program-body h4{margin:4px 0 0;font-size:13px}
+.program-copy{border:1px solid var(--line);border-radius:11px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;overflow-wrap:anywhere;min-width:0}
+.program-copy p{margin:0}
+.program-copy pre{white-space:pre-wrap;max-height:260px;overflow:auto;font:12px/1.5 Consolas,monospace;background:var(--bg);border-radius:8px;padding:9px 11px}
+.diff-files{display:flex;flex-direction:column;gap:6px;min-width:0}
+.diff-file{border:1px solid var(--line);border-radius:8px;min-width:0}
+.diff-file summary{cursor:pointer;padding:7px 10px;font-size:12.5px;overflow-wrap:anywhere}
+.diff-file pre.diff-text{margin:0;padding:6px 0;border-top:1px solid var(--line);border-radius:0 0 8px 8px;background:var(--bg);font:12px/1.5 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;max-height:420px}
+.diff-text span{display:block;padding:0 10px 0 22px;text-indent:-12px}
+.diff-text .more{background:light-dark(#dff5e3,#173d25)}
+.diff-text .less{background:light-dark(#fde4e2,#4a2020)}
+.diff-text .place{color:var(--sub)}
+.diff-more{color:light-dark(#1b7a35,#7fd89a);font-weight:650}
+.diff-less{color:light-dark(#b3261e,#ff9d95);font-weight:650}
 .agent-verdict{display:flex;flex-direction:column;gap:8px}
 .agent-detail input,.agent-detail textarea{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);padding:9px 10px;font:inherit;font-size:13px;margin-top:8px}
 .agent-verdict input{margin-top:0}

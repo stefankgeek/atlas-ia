@@ -8,14 +8,18 @@ API | Porte d'entrée qui permet à deux programmes de se parler. | cle-hebergeu
 Apprentissage fédéré | Chaque appareil apprend sur sa part des exemples, puis on fait la moyenne des réseaux. | parc-reseaux
 Archive | Fichier qui en contient plusieurs, souvent compressés : ZIP, RAR, 7z, TAR. | formats-fichiers
 Artefact | Page, dessin ou schéma créé par Atlas et affiché à côté du chat. | apercu-artefact
+Avant / après (diff) | Vue des lignes retirées, en rouge, et ajoutées, en vert, dans un fichier. | avant-apres
 Bac à sable | Espace isolé où un programme peut tourner sans toucher au reste du PC. | docker
 Benchmark | Mesure de vitesse faite dans des conditions identiques. | mesurer-vitesse
+Bits | Précision avec laquelle chaque nombre d'une IA est gardé. Plus il y en a, plus l'IA est juste et lourde. | bits-ia
+Brique | Une chose créée par Atlas, que tu peux éteindre, rallumer ou supprimer : un réseau, un skill, des notes. | creations
 Broche | Point de connexion d'un composant. R1.2 est la broche 2 du composant R1. | pcb-corriger
 Cache KV | Mémoire de la conversation en cours. Une IA répartie en garde un morceau sur chaque appareil. | parc-ia
 Certificat | Carte d'identité numérique d'une machine ou d'un site. | inscrire-machine
 Checkpoint | Fichiers complets d'un modèle, utilisés pour l'entraîner ou le répartir. | poids-prepares
 Clé API | Code secret qui relie une demande à ton compte chez un hébergeur. | cle-hebergeur
 Client JSON (Google) | Petit fichier qui identifie ta propre application chez Google. | relier-google
+Commande | Ordre donné à un programme du PC, par exemple pour lancer des tests. Atlas te la montre avant. | coder-dossier
 Compiler | Traduire un programme en instructions que la puce comprend. Une faute arrête la traduction. | pcb-programme
 Condensateur | Composant qui stocke de l'électricité. Il peut rester chargé longtemps après avoir débranché l'appareil. | savoir-technique
 Connecteur (MCP) | Petit programme qui donne un outil à l'IA, comme lire un fichier. | connecteurs-ajouter
@@ -23,8 +27,10 @@ Console (fenêtre noire) | Fenêtre qui n'affiche que du texte. Celle d'Atlas mo
 Console série | Ce que la carte écrit avec Serial.print. On la lit sur l'ordinateur pour savoir ce que fait le programme. | pcb-programme
 Contexte | Quantité de texte que le modèle garde sous les yeux pendant une réponse. | contexte
 Contraste | Écart de clarté entre un texte et son fond. Trop faible, le texte se lit mal. | page-controle
+Copie de travail | Copie du programme d'Atlas dans tes Documents. Il s'y modifie sans toucher à l'Atlas que tu utilises. | programme-atlas
 Couche | Étage d'un modèle. Un gros modèle en a plusieurs dizaines, que l'on peut répartir entre des PC. | modele-reparti
 Couche | Étage de calcul d'un modèle. Le texte les traverse l'une après l'autre. | retirer-couches
+Couche par couche | Façon d'entraîner une IA plus grande que la mémoire : Atlas la lit par morceaux depuis le disque. | entrainer-morceaux
 CPU (processeur) | Le cerveau général du PC. Il peut faire tourner une IA, plus lentement qu'une carte graphique. | carte-graphique
 CUDA | Outil de NVIDIA pour faire calculer ses cartes graphiques. | carte-graphique
 CSS | Langage qui décrit l'apparence d'une page web : couleurs, polices, disposition. Atlas l'ajoute pour toi. | page-web
@@ -37,6 +43,7 @@ Empreinte (carte électronique) | Le dessin des pastilles de cuivre où l'on sou
 Empreinte (SHA-256) | Longue suite de caractères qui identifie un fichier ou une machine. Si elle change, il faut vérifier pourquoi. | inscrire-machine
 Entraînement | Modification du modèle à partir d'exemples, pour qu'il retienne quelque chose. | entrainer-memoire
 EPUB | Format de livre numérique, lisible sur liseuse et téléphone. | formats-fichiers
+Examen scellé | Questions jamais utilisées pour apprendre. Elles servent seulement à noter un réseau. | ia-se-developpe
 Fiche de savoir-faire | Résumé écrit par Atlas après la lecture d'un site : pannes, causes, mesures, solutions et sources. | apprendre-site-suivi
 Fiche technique (datasheet) | Document du fabricant qui donne les valeurs et les limites d'un composant. | savoir-technique
 Fichier .env | Fichier texte qui garde tes clés et des réglages, sur ton PC. | jeton-github
@@ -65,6 +72,7 @@ MoE (mélange d'experts) | Modèle divisé en experts, dont une partie seulement
 Mosfet | Transistor qui commute de forts courants, très courant dans les alimentations et les cartes mères. | savoir-technique
 Multimètre | Appareil qui mesure les tensions, les courants et les résistances. | savoir-technique
 NAS | Boîtier avec des disques, relié au réseau de la maison, pour ranger des fichiers. | bibliotheque-externe
+Neurone | Petite unité de calcul d'un réseau. Un réseau qui en gagne peut apprendre des choses plus difficiles. | ia-se-developpe
 Non censuré (abliterated) | Se dit d'un modèle dont on a retiré les refus. Il répond à presque tout, sans être plus fiable. | non-censure
 Neural Live | Vue 3D d'Atlas où chaque point est un élément réel et mesuré. | neural-live
 Noyau | Liste de ton PC et de ses appareils, avec leur charge et l'agent qui travaille. | noyau
@@ -80,6 +88,7 @@ PCB (circuit imprimé) | Plaque qui porte les composants électroniques et les r
 Piste | Trait de cuivre qui remplace un fil sur une carte. Plus le courant est fort, plus elle doit être large. | pcb-gerber
 Poids | Autre nom des paramètres d'un modèle. | poids-prepares
 Port | Numéro de porte d'un programme sur un PC. L'adresse IP est la rue, le port est la porte. | ports-reseau
+Prêt éphémère | Prêt de la puissance d'un PC qui s'arrête tout seul, après quelques heures ou à la fermeture d'Atlas. | parc-autres-pc
 Prompt | Le texte de ta demande à l'IA. | poser-question
 PyTorch | Outil de calcul utilisé pour entraîner des modèles. | poids-prepares
 Quantification | Compression d'un modèle pour qu'il prenne moins de mémoire, avec une petite perte de précision. | alleger-ia

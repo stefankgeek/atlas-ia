@@ -22,6 +22,7 @@ from .brain_config import BRAINS, base_revision, cpu_training_profile, free_disk
 from .experience import MIN_TRAIN, MIN_VALID, valid_pair
 from .worker import secure_write
 
+GGUF = "gguf"           # v0.63.0 : la base est l'IA d'Ollama elle-même, reconnue par l'empreinte de son fichier
 JOB = re.compile(r"[a-f0-9]{32}")
 DIGEST = re.compile(r"[a-f0-9]{64}")
 MAX_BODY = 8 * 1024 * 1024
@@ -49,7 +50,7 @@ def validate_job(data):
     if not JOB.fullmatch(job):
         raise ValueError("Identifiant de cycle invalide.")
     key = data.get("base")
-    if key not in BRAINS:
+    if key not in BRAINS and key != GGUF or key == GGUF and not DIGEST.fullmatch(str(data.get("base_revision", ""))):
         raise ValueError("Base inconnue.")
     steps = int(data.get("steps", 40))
     if not 10 <= steps <= 200:
@@ -71,6 +72,29 @@ def validate_job(data):
         raise ValueError(f"Au moins {MIN_TRAIN} exemples d'entraînement et {MIN_VALID} de validation.")
     return {"job": job, "base": key, "base_revision": str(data.get("base_revision", "")), "steps": steps,
             "digest": data["digest"], **rows}
+
+
+def slices(hw):
+    """{empreinte: {"name", "path", "label"}} : les IA installées ici que ce PC peut entraîner morceau par morceau, avec sa mémoire libre actuelle."""
+    from . import greffe, morceaux
+    rows, free = {}, float(hw.get("ram_free", 0) or 0)
+    card = max((g for g in hw.get("gpu", [])), key=lambda g: float(g.get("free", 0) or 0), default=None)
+    try:
+        names = sorted(n for n in greffe.names() if ":rev-" not in n)
+    except Exception:
+        return {}
+    for name in names:
+        try:
+            origin = greffe.source(name)
+            if not origin or not origin["digest"] or origin["digest"] in rows:
+                continue
+            reason, shape = greffe.facts(origin["path"])
+            if reason or free and free < morceaux.need_gb(shape, 1, 2) / .75:
+                continue
+            rows[origin["digest"]] = {"name": name, "path": origin["path"], "label": card["name"] if card and float(card.get("free", 0) or 0) * .75 > morceaux.need_gb(shape, 1, 2) else "processeur, lent"}
+        except Exception:
+            continue                                # une IA illisible n'empêche pas de proposer les autres
+    return rows
 
 
 class TrainingNode:
@@ -111,8 +135,9 @@ class TrainingNode:
         for k in prepared:
             d = device_for(hw, k, self.root)
             devices[k] = d or {"device": None}
+        found = {} if self.busy() else slices(hw)
         with self.lock:
-            return {"enabled": True, "runtime": Path(self.python()).is_file(), "prepared": prepared, "devices": devices,
+            return {"enabled": True, "slices": {d: {"name": v["name"], "label": v["label"]} for d, v in found.items()}, "runtime": Path(self.python()).is_file(), "prepared": prepared, "devices": devices,
                     **self.state, "progress": self._log_tail()}
 
     def start(self, data):
@@ -120,9 +145,13 @@ class TrainingNode:
         key = spec["base"]
         if not Path(self.python()).is_file():
             raise ValueError("Environnement neuronal absent sur ce nœud.")
-        if not prepared_base(self.root, key) or base_revision(self.root, key) != spec["base_revision"]:
+        found = slices(self.hardware()).get(spec["base_revision"]) if key == GGUF else None
+        if key == GGUF:
+            if not found:
+                raise ValueError("Ce nœud n'a pas la même IA que le PC maître, ou pas assez de mémoire libre.")
+        elif not prepared_base(self.root, key) or base_revision(self.root, key) != spec["base_revision"]:
             raise ValueError("Ce nœud n'a pas le même checkpoint préparé que le PC maître.")
-        device = device_for(self.hardware(), key, self.root)
+        device = {"device": "auto", "label": found["label"]} if found else device_for(self.hardware(), key, self.root)
         if not device:
             raise ValueError("Ce nœud n'a ni carte compatible ni assez de RAM pour cette base.")
         with self.lock:
@@ -133,7 +162,13 @@ class TrainingNode:
                 shutil.rmtree(folder, ignore_errors=True)
             folder.mkdir(parents=True)
             from .brain_config import CPU_MAX_LENGTH
-            run = {"root": str(self.root), "job": str(folder), "base": key, "base_revision": spec["base_revision"],
+            if found:
+                import os
+                from .brain_config import IDENTITY
+                run = {"gguf": found["path"], "job": str(folder), "base": key, "base_revision": spec["base_revision"], "train": spec["train"], "valid": spec["valid"], "digest": spec["digest"], "system": IDENTITY,
+                       "steps": spec["steps"], "max_length": 768, "hours": 3, "calm": True, "threads": max(1, (os.cpu_count() or 2) // 2), "seed": 734}
+            else:
+                run = {"root": str(self.root), "job": str(folder), "base": key, "base_revision": spec["base_revision"],
                    "parent": None, "parent_adapter": None, "gpu_index": device["gpu_index"],
                    "device": "cpu" if device["device"] == "cpu" else "gpu",
                    "train": spec["train"], "valid": spec["valid"], "digest": spec["digest"], "steps": spec["steps"],
@@ -145,7 +180,7 @@ class TrainingNode:
             self.state = {"job": spec["job"], "state": "running", "device": device["label"], "started": time.time(),
                           "message": "Entraînement LoRA sur " + device["label"] + "."}
             log = (folder / "training.log").open("wb")
-            self.proc = subprocess.Popen([str(self.python()), "-m", "atlas.neural_runtime", "train", "--spec", str(specfile)],
+            self.proc = subprocess.Popen([str(self.python()), "-m", "atlas.morceaux" if found else "atlas.neural_runtime", "train", "--spec", str(specfile)],
                                          cwd=self.project, stdout=log, stderr=log, env=self.env(),
                                          creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             threading.Thread(target=self._wait, args=(self.proc, log, folder), daemon=True).start()

@@ -274,6 +274,15 @@ function onlineBadge(o){
   const b=el("span","online-badge",o.local?"Secours local":"En ligne · "+o.provider);
   b.title=(o.local?"Réponse de ton modèle local, à la place d'une IA en ligne.":"Réponse gratuite d'une IA en ligne, via "+o.provider+".")+(o.skipped?.length?"\nNon disponibles :\n"+o.skipped.join("\n"):"");return b;
 }
+/** La réponse d'avant était à côté : si celle-ci est la bonne, un clic la garde comme correction, pour la mémoire et l'entraînement. */
+function keepRight(msg){
+  const box=el("p","meta"),i=state.messages.indexOf(msg),asked=state.messages.slice(0,Math.max(0,i-1)).findLast(m=>m.role==="user");
+  if(!asked)return box;
+  const b=button("Cette fois c'est bon, retiens-le",async()=>{b.disabled=true;
+    try{await api("/api/evolution/feedback/add",{question:stripAttach(asked.content).slice(0,4000),answer:msg.content.slice(0,6000)});b.textContent="Retenu ✓"}catch(e){dialogError(e);b.disabled=false}},"quiet");
+  b.title="Atlas garde ta demande et cette réponse comme correction : il la relira pour une demande proche, et elle servira à l'entraînement";
+  box.append("Atlas a compris que sa réponse précédente n'allait pas. ",b);return box;
+}
 /** Détail du « Travail à plusieurs » : qui a fait quoi, et la première réponse si elle a été corrigée. */
 function teamBox(t){
   const d=el("details","team-box");d.append(el("summary","",t.corrected?"Travail à plusieurs : réponse corrigée après relecture":t.steps.some(s=>s.role==="Relecture"&&s.ok)?"Travail à plusieurs : la relecture n'a signalé aucune erreur":"Travail à plusieurs : voir le détail"));
@@ -330,6 +339,9 @@ function renderMessage(msg){
     if(meta.pcb?.id)body.append(pcb.live(msg));
     if(meta.vision)body.append(el("p","meta","Image"+(meta.vision.images>1?"s":"")+" vue"+(meta.vision.images>1?"s":"")+" par le modèle "+meta.vision.model));
     if(meta.remembered)body.append(el("p","meta","Souvenir ajouté à ta mémoire personnelle : « "+meta.remembered+" »"));
+    if(meta.auto_think)body.append(el("p","meta","Demande difficile : Atlas a réfléchi avant de répondre"));
+    if(meta.manual?.length)body.append(el("p","meta","Vérifié dans le manuel d'Atlas"));
+    if(meta.misread&&!meta.online)body.append(keepRight(msg));
     if(meta.memory?.length)body.append(el("p","meta","Mémoire utilisée : "+[...new Set(meta.memory.map(x=>x.title))].join(" · ")));
     if(meta.warnings?.length){
       const details=el("details","meta warning");details.append(el("summary","","Remarques ("+meta.warnings.length+")"));
@@ -509,7 +521,7 @@ async function sendMessage(message,joined,more={}){
     state.messages.push({role:"user",content:message+(names.length?"\n\n📎 "+names.join(", "):""),metadata:{files:joined}});
     showNotice("");busy(true);
     try{
-      const data=await api("/api/chat",{chat:id,message,files,online_files:online&&files.length>0,level:uncensored.level,model:$("model").value,persona:$("persona").value,agent:$("chat-agent").value,skills_mode:$("use-skills").checked?"auto":"off",web_mode:$("web-mode").value,use_memory:$("use-memory").checked,think:$("use-think").checked,connectors:$("use-connectors").checked,experts:$("use-experts").checked,team:$("use-team").checked,num_ctx:Number($("num-ctx").value),num_predict:Number($("num-predict").value),...more});
+      const data=await api("/api/chat",{chat:id,message,files,online_files:online&&files.length>0,level:uncensored.level,model:$("model").value,persona:$("persona").value,agent:$("chat-agent").value,skills_mode:$("use-skills").checked?"auto":"off",web_mode:$("web-mode").value,use_memory:$("use-memory").checked,think:$("use-think").checked,auto_think:$("use-think-auto").checked,connectors:$("use-connectors").checked,experts:$("use-experts").checked,team:$("use-team").checked,num_ctx:Number($("num-ctx").value),num_predict:Number($("num-predict").value),...more});
       state.messages.push({role:"assistant",content:data.answer,metadata:data.metadata});sent=true;
       try{if(state.chat===id)state.messages=await api("/api/messages?id="+id)}catch{}   // identifiants pour Modifier / Régénérer
       {const last=state.messages[state.messages.length-1];const a=last&&last.role==="assistant"?latestArtifactOf(last):null;if(a)setTimeout(()=>{atelier.fresh=a.content;openArtifact(a)},0)
@@ -572,7 +584,7 @@ function renderNotes(){
   if(!notes.length)target.append(el("p","hint",filter?"Aucun résultat.":"Aucune connaissance enregistrée."));
   for(const n of notes){
     const item=el("div","note-item");const text=el("div");
-    text.append(el("strong","",n.title),el("small","",n.kind+" · "+n.chars.toLocaleString("fr-FR")+" caractères"));
+    text.append(el("strong","",n.title),el("small","",n.kind+" · "+n.chars.toLocaleString("fr-FR")+" caractères"+(n.off?" · éteinte dans « Créations d'Atlas »":"")));
     const edit=button("Ouvrir",async()=>{try{const data=await api("/api/note?id="+n.id);state.editing=n.id;$("note-heading").textContent="Modifier la connaissance";$("note-title").value=data.title;$("note-text").value=data.text;$("save-note").textContent="Enregistrer";$("cancel-edit").classList.remove("hidden");$("note-title").focus()}catch(e){dialogError(e)}});
     const del=button("Supprimer",async()=>{if(!confirm("Supprimer cette connaissance ?"))return;try{await api("/api/notes/delete",{id:n.id});if(state.editing===n.id)clearNote();await loadNotes()}catch(e){dialogError(e)}});
     item.append(text,edit,del);target.append(item);
@@ -930,6 +942,9 @@ async function onlineSave(path,data){
 }
 // v0.12.0 : bulles « i ». Le texte s'ouvre sous l'élément, au clic, à la souris comme au doigt.
 const INFOS={
+  evoprogres:"Un score est la part de bonnes réponses à un examen dont les questions ne servent jamais à apprendre. Le score de départ est celui du premier réseau de cette matière. Un changement n'est gardé que si l'examen ne baisse pas. Ces petits réseaux travaillent à côté de l'IA qui te parle : ils ne la rendent pas plus savante.",
+  evocomprehension:"Atlas compte les fois où tu lui dis que sa réponse n'allait pas : « non », « ce n'est pas ce que je demande », « tu n'as pas compris ». Il ne garde que des nombres, jamais tes phrases. Si la part baisse au fil des semaines, il te comprend mieux.",
+  evopaliers:"Atlas mesure le matériel et refait ce tableau quand il change. Rien ne dépend d'une liste de cartes. Pour entraîner une IA plus grande que la carte, il lit son fichier morceau par morceau depuis le disque : seule la durée augmente.",
   importer:"Atlas lit le texte de tes documents et le garde sur ce PC, pour toutes tes conversations : PDF (même scannés), Word, Excel, PowerPoint, LibreOffice, EPUB, texte, code et archives ZIP, RAR ou 7z. Un fichier protégé demande son mot de passe, qui n'est pas gardé. Le texte lu, lui, est gardé en clair. « Choisir un dossier » prend tous les fichiers lisibles, sous-dossiers compris, et rien ne quitte ton PC. Un fichier déjà en mémoire n'est pas ajouté deux fois. À la fin, Atlas liste ceux qu'il n'a pas pu lire.",
   motdepasse:"Le mot de passe sert à ouvrir ce fichier une fois, sur ce PC. Atlas ne le garde pas et ne l'envoie nulle part. Le texte lu est gardé avec la conversation, comme pour tout fichier joint.",
   mesfichiers:"Le dossier où Atlas range ce qu'il crée : PDF, Word, Excel, PowerPoint, LibreOffice, RTF, EPUB, archives, code. Demande par exemple « Fais-moi un PDF de ce résumé », puis appuie sur « Enregistrer dans Mes fichiers ». Coche plusieurs fichiers pour les télécharger ensemble, tels quels ou dans une seule archive.",
@@ -940,7 +955,7 @@ const INFOS={
   protection:"Pendant qu'Atlas travaille, il lit la température et la mémoire toutes les 5 secondes. Si une limite est dépassée trois fois de suite, il fait la même chose que « Tout arrêter » et te dit pourquoi. « Non lisible » : ton PC ne donne pas cette température aux programmes, Atlas ne peut donc pas la surveiller. Windows ne donne jamais celle du processeur.",
   routeur:"Atlas reconnaît le sujet de ta demande avec des mots-clés, puis choisit l'IA installée la mieux placée. Rien n'est envoyé sur Internet. Cela ne sert que si le menu « Modèle » du chat est sur « Automatique ». Changer d'IA prend quelques secondes, le temps de la charger.",
   sujets:"Laisse « Atlas choisit », ou donne toi-même une IA à un sujet. L'estimation d'Atlas vient de la taille et de la spécialité de l'IA, pas d'un examen : « Comparer deux IA », dans « Mes IA installées », te donne une vraie réponse. Les IA sans refus ne sont jamais proposées ici.",
-  theme:"Choisis les couleurs d'Atlas. Chaque carte montre celles de son thème : quatre clairs et quatre sombres. « Comme Windows » garde les couleurs classiques et suit le réglage de ton PC, même s'il change le soir. Atlas Neural Live et la page du téléphone gardent leurs propres couleurs.",
+  theme:"Choisis les couleurs d'Atlas. Chaque carte montre celles de son thème : cinq clairs et six sombres. « Comme Windows » garde les couleurs classiques et suit le réglage de ton PC, même s'il change le soir. Atlas Neural Live suit ton choix, même dans sa fenêtre séparée. La fenêtre de démarrage et la page du téléphone le suivent à leur prochaine ouverture.",
   telechargements:"Chaque bouton « Télécharger » d'Atlas suit ces choix. « Compressé » réunit et réduit les fichiers : 7z par défaut, ZIP, ou RAR si WinRAR est installé. Le dossier de départ est Téléchargements. Un fichier déjà présent n'est jamais remplacé : le nouveau s'appelle « nom (2) ».",
   optionschat:"« Options » montre les réglages du message : l'IA, Internet, la réflexion, la mémoire, le niveau, le mode, le style, l'agent et les autres. Choisis, puis clique dans ton message : elles se recachent et laissent plus de place à la discussion. Tes choix restent actifs. À côté du bouton, Atlas écrit l'IA choisie et ce que tu as changé.",
   modeexpert:"Atlas range ses outils avancés pour garder un écran simple. Coche cette case pour les voir tout le temps. Décochée, ils restent à un clic : « Plus d'outils » dans le menu et « Réglages avancés » dans les fenêtres. Les options du message ont leur propre bouton, « Options ». Aucune fonction n'est retirée.",
@@ -965,7 +980,7 @@ const INFOS={
   lecons:"Quand une IA en ligne te répond, Atlas garde la question et la réponse sur ton PC. Il peut les relire plus tard pour mieux t'aider, même sans Internet. Tu peux lire ou supprimer chaque leçon.",
   entrainement:"L'entraînement modifie l'IA locale pour qu'elle retienne des leçons. Seules servent les réponses dont l'autorisation est établie, et qui ne viennent ni d'une page web, ni d'un fichier, ni d'une suite de conversation. Les autres restent consultables dans la mémoire.",
   // v0.22.0 : page « Mes IA installées ».
-  iainstallees:"Chaque IA garde sa place sur le disque, même quand elle ne sert pas. Une seule remplit en général la mémoire à la fois : celle qui répond. En garder plusieurs ne ralentit donc pas ton PC. La poubelle rouge supprime une IA, après une question. Tu pourras toujours la télécharger de nouveau. « Tester » pose une petite question à l'IA et mesure sa vitesse.",
+  iainstallees:"Chaque IA garde sa place sur le disque, même quand elle ne sert pas. Une seule remplit en général la mémoire à la fois : celle qui répond. En garder plusieurs ne ralentit donc pas ton PC. La poubelle rouge supprime une IA, après une question. Tu pourras toujours la télécharger de nouveau. « Tester » pose une petite question à l'IA et mesure sa vitesse. Chaque PC garde ses propres IA : sur un nouveau PC, installe-les de nouveau.",
   moteuria:"Le moteur est le programme qui fait tourner les IA sur ton PC. Atlas le contrôle ici pour de vrai : il lui parle, vérifie son dossier, la connexion à Internet et ses dernières erreurs. « Réparer automatiquement » installe ce qui manque, relance le moteur s'il ne répond plus et reprend un téléchargement interrompu. Tes IA et tes conversations ne sont pas touchées.",
   // v0.28.0 : catalogue ouvert, mises à jour et fichiers d'origine.
   meilleureia:"Atlas regarde ta carte graphique et ta mémoire, puis choisit une seule IA dans sa sélection. Économique : petite IA, mémoire vite libérée. Équilibré : bonne IA, en laissant de la place à tes programmes. Performance maximale : la plus grande qui tient sur ta carte. Le mode change aussi la mémoire qu'Atlas utilise pendant ses réponses.",
@@ -1002,7 +1017,7 @@ const INFOS={
   examcomparer:"Atlas compare la version actuelle à la version précédente, seulement sur les questions posées aux deux. Avec peu de questions, un écart peut venir du hasard : Atlas te le dit. Les réponses rédigées sont corrigées par ton IA locale elle-même, donc c'est une estimation. Les nombres et le code sont contrôlés par Atlas.",
   examreglages:"Coché, Atlas passe un examen dès qu'une nouvelle version du modèle est en service, dans les horaires choisis et quand Atlas est ouvert. Mets la même heure de début et de fin pour ne pas limiter les horaires.",
   examquestions:"Il y a toujours 8 questions de base. Le mode Professeur garde aussi environ une question confirmée sur quatre pour l'examen, au lieu de l'apprendre. Tu peux ajouter les tiennes : si la réponse est un nombre, écris seulement le nombre. Pour mesurer un objectif, choisis son texte comme sujet.",
-  limites:"Étapes : la durée de l'entraînement ; plus il y en a, plus c'est long, et trop d'étapes peuvent faire apprendre par cœur. Exemples : combien de tes données servent au maximum. Progrès minimal : en dessous, la nouvelle version est refusée ; à 0, elle doit quand même faire un peu mieux. Sur une autre machine ou un groupe de machines, Atlas reste à 200 étapes et 256 exemples. Les arrêts sur batterie et de durée restent actifs.",
+  limites:"Étapes : la durée de l'entraînement ; plus il y en a, plus c'est long, et trop d'étapes peuvent faire apprendre par cœur. Morceau par morceau, c'est un minimum : Atlas continue tant que l'IA progresse, puis garde sa meilleure version. Exemples : combien de tes données servent au maximum. Progrès minimal : en dessous, la nouvelle version est refusée ; à 0, elle doit quand même faire un peu mieux. Sur une autre machine ou un groupe de machines, Atlas reste à 200 étapes et 256 exemples. Les arrêts sur batterie et de durée restent actifs.",
   labo:"Un atelier pour protéger ce qui est à toi. Atlas contrôle seulement ce PC, tes appareils et un site dont tu prouves être responsable. Il n'exploite aucune faille, n'essaie aucun mot de passe et ne lance aucun fichier analysé. Contrôler le système de quelqu'un sans accord est interdit par la loi.",
   pcbcatalogue:"La liste des composants que JLCPCB, un fabricant de cartes, a vraiment en stock : référence, boîtier, prix et notice. Elle vient d'un fichier public, refait chaque jour. Atlas la télécharge une fois, puis cherche sur ton PC : tes recherches ne partent nulle part. Une référence trouvée ici sert à acheter. Elle ne dit pas si la pièce convient à ton circuit : lis sa notice. Atlas ne commande rien.",
   pcbachat:"Tout ce qu'il faut pour monter une carte. Avec le catalogue du commerce, « Proposer les références » cherche une pièce en stock pour chaque ligne. Vérifie le boîtier : deux pièces du même nom peuvent avoir des pattes différentes. Vérifie aussi la tension supportée, surtout pour un condensateur : prends au moins une fois et demie celle du circuit. Les prix sont en dollars, sans livraison. Tes choix sont écrits dans la liste Excel et dans un fichier pour le montage chez JLCPCB.",
@@ -1038,7 +1053,8 @@ const INFOS={
   explorerauto:"Atlas doit être ouvert pour explorer. « Il me demande mon accord » : il prépare ses recherches et attend ton feu vert dans le journal. « Il part seul » : il respecte quand même tes horaires, tes sites et ta limite de pages.",
   explorerzone:"Un site interdit ne sera jamais ouvert, même si une autre page y renvoie. Atlas respecte aussi les sites qui refusent les robots ou les IA, et n'ouvre jamais les appareils de ton réseau.",
   agent:"Tu décris un résultat, pas une question. Atlas prépare un plan, utilise un outil à la fois, note tout ce qu'il fait et vérifie avant de dire que c'est fini. Tu peux continuer à discuter : le chat passe avant. Il travaille avec l'IA de ce PC, donc commence par un but court et précis.",
-  agentdroits:"Seules les actions cochées sont possibles : ce n'est pas l'IA qui décide, c'est Atlas qui bloque le reste. Il demande toujours ton accord avant d'envoyer, d'acheter ou de publier. Chaque fichier modifié ou supprimé est d'abord copié : « Annuler les changements » remet tout en place.",
+  agentdroits:"Seules les actions cochées sont possibles : ce n'est pas l'IA qui décide, c'est Atlas qui bloque le reste. Il demande toujours ton accord avant d'envoyer, d'acheter ou de publier. « Lancer des commandes » sert à coder : un programme lancé a les mêmes droits que toi sur ce PC, donc Atlas te montre chaque commande avant. Chaque fichier modifié ou supprimé est d'abord copié : « Annuler les changements » remet tout en place.",
+  programme:"Atlas copie son programme dans tes Documents et travaille dans cette copie. « Tester » la démarre et lance tous ses tests. « Essayer » l'ouvre à côté, avec des données vides. « Installer » te montre chaque ligne changée, puis la met en service au prochain démarrage, après une sauvegarde. Atlas ne peut pas l'installer lui-même, et « Revenir à la version officielle » défait tout.",
   agentmethodes:"Quand tu dis qu'un résultat est bon, Atlas garde la suite d'actions qui y a mené et s'en inspire pour un travail proche. Quand tu dis « à revoir », il garde ta remarque pour éviter la même erreur. Sans ton avis, il n'apprend rien.",
   taches:"À l'heure choisie, Atlas lance le travail et te prévient. Il doit être ouvert et le PC allumé. Pendant une tâche programmée, une action sensible attend quand même ton accord.",
   tachesidees:"Tu as confié à peu près le même travail au moins trois jours différents. Atlas te propose de le programmer. Il ne le fait jamais sans toi.",
@@ -1047,6 +1063,7 @@ const INFOS={
   google:"Google ne laisse pas une application comme Atlas lire ta boîte sans une clé à toi. Tu la crées une seule fois, en dix minutes environ. Atlas la garde chiffrée sur ce PC. Il peut lire et, si tu le permets, écrire un mail, un rendez-vous ou un fichier. Il te montre et te demande avant chaque envoi. Il n'apprend rien de tes mails.",
   navigateur:"Atlas ouvre une page, la lit, remplit un champ ou clique. Il refuse tout site absent de la liste, tes appareils et les adresses privées. Avant un bouton qui envoie, achète, publie ou supprime, il te demande. Il ne remplit jamais un mot de passe ni une carte bancaire.",
   controlepc:"Atlas lit le texte et les boutons d'une fenêtre, comme un lecteur d'écran. Les réglages de Windows, les mots de passe, les terminaux et les navigateurs sont interdits d'office. Tu le vois agir, et bouger la souris suffit à l'arrêter.",
+  creations:"Chaque brique est une chose qu'Atlas a fabriquée, seul ou à ta demande : un réseau, un skill, une fiche de lecture, un souvenir. Éteinte, elle ne sert plus et Atlas ne la refait pas. Supprimée, elle attend dans la corbeille : tu peux la reprendre ou l'effacer pour de bon. Tes documents, tes discussions et tes projets ne sont pas ici.",
   reflexes:"Pour trois petites questions, Atlas crée un réseau de neurones de poche avec tes corrections. Il l'essaie en silence à côté de sa méthode habituelle, sur des cas qu'il n'a jamais vus. S'il fait nettement mieux, il te le propose. S'il baisse ensuite, il est retiré tout seul. Ces réseaux conseillent Atlas, ils ne remplacent pas ton IA.",
   savoir:"Une petite IA se trompe vite sur une valeur ou une panne. Quand ta question en parle, Atlas lui donne donc les fiches utiles, affiche les dangers avant la réponse et les fiches avec leurs liens en dessous. Une fiche résume des sources lues une par une. Elle ne remplace ni la notice de ton appareil, ni un professionnel pour le 220 V.",
   savoirbibliotheques:"Ce sont des copies complètes de grands sites : guides iFixit, questions et réponses d'ingénieurs, cours. Elles viennent de Kiwix, un projet libre. Atlas contrôle le fichier, puis le lit sans Internet. Les pages en anglais servent aussi : ton IA traduit les mots cherchés et te répond en français. Les avis viennent d'internautes et peuvent se tromper.",
@@ -1058,9 +1075,12 @@ const INFOS={
   parcappareils:"Le pourcentage compare le processeur de l'appareil à celui de ce PC, avec la même mesure. « Estimés » veut dire que l'appareil ne sait pas mesurer ses watts : c'est un ordre de grandeur. Un appareil trop chaud, ou dont la batterie baisse, s'arrête tout seul.",
   parcreseaux:"Le concours entraîne huit petits réseaux différents en même temps et élimine les moins bons. L'entraînement en commun donne à chaque appareil sa part des exemples, puis fait la moyenne. Ce sont des réseaux de poche pour l'usine neuronale d'Atlas : ils ne remplacent pas ton IA du chat.",
   parcpetites:"Cette case concerne les travaux difficiles, comme ceux du professeur ou d'un agent. Quand tu discutes, un appareil équipé d'une IA peut avancer un travail de fond à la place du PC. Sans cette case, Atlas n'accepte qu'une IA au moins à moitié aussi grosse que la tienne, pour garder la qualité.",
-  parcrejoindre:"Ce PC devient un appareil d'un autre Atlas : il lui prête sa puissance, jamais tes conversations ni tes fichiers. Sur l'autre PC, appuie sur « Ajouter un appareil », copie l'invitation et colle-la ici.",
+  parcrejoindre:"Ce PC devient un appareil d'un autre Atlas : il lui prête sa puissance, jamais tes conversations ni tes fichiers. Le plus simple est « Mes autres PC » : une invitation d'un clic. Coller une ligne reste possible si les deux PC ne se voient pas.",
+  autrespc:"Atlas cherche les PC de ton compte Tailscale où Atlas est ouvert. « Inviter » affiche une demande sur l'autre PC, avec un code identique sur les deux écrans. Rien n'est prêté avant un accord là-bas, pour quelques heures ou pour toujours.",
+  puissance:"La part de ce PC que l'autre peut utiliser au plus. Elle règle le nombre de cœurs, la mémoire et la mémoire graphique prêtés. Une carte graphique ne se ralentit pas : après chaque texte écrit, elle se repose le temps qu'il faut pour respecter cette part en moyenne. Si l'autre PC a choisi un autre réglage, le plus bas gagne.",
+  invitations:"Par Tailscale, la demande passe par ton réseau privé, chiffrée, sans rien ouvrir dans le pare-feu. Tailscale connaît le nom et l'adresse de tes appareils, jamais ce qu'ils s'échangent. Sans Tailscale, coche la deuxième case sur les deux PC : tout reste alors sur le réseau de la maison, et Windows peut demander une autorisation la première fois.",
   noyau:"Le dessin est la vue Atlas Neural Live en plus petit : chaque point est un élément réel d'Atlas, plus lumineux quand il travaille. Dessous, tes appareils un par un. Un appareil relié calcule dès que sa page est ouverte. « Télécommande seulement » veut dire que le partage a été arrêté dessus ; « Utiliser sa puissance » le lui redemande. Pour un téléphone, « Atlas » est la part de processeur que le calcul utilise. Android et iOS ne donnent pas à une page le reste de sa charge, ni sa mémoire libre : Atlas ne les invente pas.",
-  "neural-live":"Chaque point est un élément réel : un programme, un cœur du processeur, une carte graphique, une IA, un expert, une note, un appareil. Sa lumière et sa taille suivent sa mesure. Un anneau vide veut dire « pas mesurable » : Ollama, par exemple, ne dit pas quels experts il choisit. Une impulsion est un échange qui vient d'avoir lieu, et tu le retrouves dans le tableau du bas. Tes textes, tes mots de passe et tes codes y sont masqués par « ·· ». Rien n'est lu quand aucune vue n'est affichée.",
+  "neural-live":"Chaque point est un élément réel : un programme, un cœur du processeur, une carte graphique, une IA, un expert, une note, un appareil. Sa taille et l'éclat de sa couleur suivent sa mesure. Le fond suit le thème choisi dans « Apparence & mode ». Un anneau vide veut dire « pas mesurable » : Ollama, par exemple, ne dit pas quels experts il choisit. Une impulsion est un échange qui vient d'avoir lieu, et tu le retrouves dans le tableau du bas. Tes textes, tes mots de passe et tes codes y sont masqués par « ·· ». Rien n'est lu quand aucune vue n'est affichée.",
   telephone:"Ton PC reste fermé à Internet. Tailscale crée un lien chiffré entre tes seuls appareils. Le code est différent : c'est la clé d'Atlas. Il prouve une seule fois que ce téléphone est le tien, et il est valable 5 minutes. Le PC doit être allumé et Atlas ouvert.",
   telephones:"Un téléphone peut discuter, répondre à une demande, lancer une tâche déjà prête, prêter sa puissance quand tu l'acceptes dessus et tout arrêter. Il ne peut ni changer un réglage, ni donner une permission. Retire un téléphone perdu : il perd l'accès tout de suite.",
   partage:"La page contient les questions et les réponses, sans tes fichiers joints ni la réflexion de l'IA. Atlas cache ce qu'il reconnaît, mais il peut en oublier : relis l'aperçu avant d'envoyer.",
@@ -1199,7 +1219,7 @@ function renderPersonal(){
   if(!facts.length)box.append(el("p","hint","Aucun souvenir pour l'instant."));
   for(const f of facts){
     const item=el("div","note-item");const text=el("div");
-    text.append(el("strong","",f.text),el("small","",{manuel:"Ajouté par toi",chat:"Demandé dans le chat",auto:"Appris automatiquement"}[f.source]||f.source));
+    text.append(el("strong","",f.text),el("small","",({manuel:"Ajouté par toi",chat:"Demandé dans le chat",auto:"Appris automatiquement"}[f.source]||f.source)+(f.off?" · éteint dans « Créations d'Atlas »":"")));
     const edit=button("Modifier",async()=>{const v=prompt("Modifier le souvenir :",f.text);if(v===null)return;try{await api("/api/personal/update",{id:f.id,text:v});await loadPersonal()}catch(e){dialogError(e)}});
     const del=button("Oublier",async()=>{try{await api("/api/personal/delete",{id:f.id});await loadPersonal()}catch(e){dialogError(e)}});
     item.append(text,edit,del);box.append(item);
@@ -1220,6 +1240,8 @@ $("reply-style").addEventListener("change",async()=>{
 });
 loadPersonal().catch(()=>{});
 $("use-think").checked=localStorage.getItem("atlas-think")==="1";
+$("use-think-auto").checked=localStorage.getItem("atlas-think-auto")!=="0";
+$("use-think-auto").addEventListener("change",()=>localStorage.setItem("atlas-think-auto",$("use-think-auto").checked?"1":"0"));
 $("use-think").addEventListener("change",()=>localStorage.setItem("atlas-think",$("use-think").checked?"1":"0"));
 $("memory-open").addEventListener("click",openMemory);$("quick-memory").addEventListener("click",openMemory);
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>$(b.dataset.close).close()));
@@ -1685,6 +1707,8 @@ function renderRevisions(e){
     if(d){
       txt.append(el("small","", "Perte avant : "+r.evaluation.baseline.loss.toFixed(4)+" · après : "+r.evaluation.candidate.loss.toFixed(4)+" · gain "+d.gain_pct+" %"));
       txt.append(el("small","", "Régression : "+d.baseline_tests+"/"+d.total_tests+" avant → "+d.candidate_tests+"/"+d.total_tests+" après"));
+      const near=[r.evaluation.baseline.proche,r.evaluation.candidate.proche];
+      if(near[0]!=null)txt.append(el("small","","Réponses proches de celles attendues : "+Math.round(near[0]*100)+" % avant, "+Math.round(near[1]*100)+" % après"));
       if(d.reasons.length)txt.append(el("small","",d.reasons.join(" ")));
     }
     const bar=el("div","revision-actions");
@@ -2734,7 +2758,7 @@ $("skills-open").addEventListener("click",()=>{loadEvolution(true).catch(()=>{})
 
 /* ===================== Intelligence évolutive ATLAS (v0.8-exp) ===================== */
 (()=>{
-const evo={tab:"acee",timer:null,status:null,reportDay:""};
+const evo={tab:"progres",timer:null,status:null,reportDay:""};
 const pct=x=>x==null?"—":(x*100).toFixed(x<0.1&&x>0?1:0)+" %";
 const num=x=>x==null?"non mesurable":(typeof x==="number"?x.toLocaleString("fr-FR",{maximumFractionDigits:2}):String(x));
 const when=ts=>ts?new Date(ts*1000).toLocaleString("fr-FR"):"—";
@@ -2756,6 +2780,29 @@ async function loadStatus(){
   $("ev8-side-state").textContent=label+(g.pause_reasons&&g.pause_reasons.length?" ("+g.pause_reasons.join(", ")+")":"");
   $("ev8-label").textContent=s.active?"Intelligence évolutive active":"Activer l'intelligence évolutive ATLAS";$("ev8-toggle").classList.toggle("on",s.active);
   const q=s.queue;$("ev8-queue").textContent=`File persistante : ${q.queued} en attente, ${q.running} en cours, ${q.done} terminées, ${q.failed} en échec. Processus des moteurs : ${s.worker_alive?"vivant":"arrêté"}.${s.error?" Erreur : "+s.error:""}`;
+}
+
+async function renderProgres(){
+  const d=await api("/api/evo/progres");const root=$("ev8-tab-progres");
+  const info=(box,text,name)=>{const slot=el("div","info-slot"),head=box.firstElementChild;head.append(" ",infoButton(text,name,slot));head.after(slot)},delta=(a,b)=>a==null||b==null?"—":b>a?"+"+((b-a)*100).toFixed(1).replace(".",",")+" points":b<a?"−"+((a-b)*100).toFixed(1).replace(".",",")+" points":"stable";
+  const nets=d.réseaux,up=nets.filter(n=>n.après>n.avant).length,neur=nets.reduce((t,n)=>t+(n.neurones||0),0),born=nets.reduce((t,n)=>t+(n.neurones_avant||0),0);
+  const out=[];
+  if(!d.actif)out.push(card("Ton IA ne se développe pas en ce moment",["Appuie sur « Activer » plus haut, avec le mode « Évolution permanente ». Elle travaille ensuite seule, quand tu n'utilises pas Atlas."]));
+  out.push(metrics([["Petits réseaux en service",nets.length],["Neurones",num(neur),born?num(born)+" à leur naissance":""],["Matières en progrès",up+" / "+nets.length],["Exercices inventés par Atlas",d.inventés],["Corrections retenues",d.corrections.total,d.corrections.prêt?"assez pour un entraînement":d.corrections.besoin+" pour un entraînement"],["Versions de l'IA du chat entraînées",d.versions]]));
+  const p=panel("Ce qu'elle sait faire de mieux");info(p,INFOS.evoprogres,"ces scores");
+  p.append(nets.length?table(["Matière","Score au départ","Score aujourd'hui","Gain","Neurones","Étapes","Entraîné par","Dernier changement"],nets.map(n=>[n.titre,pct(n.avant).replace(".",","),pct(n.après).replace(".",","),delta(n.avant,n.après),n.neurones_avant===n.neurones?num(n.neurones):num(n.neurones_avant)+" puis "+num(n.neurones),n.étapes,n.machine,when(n.changé_le)])):el("p","hint","Rien encore. Les premiers réseaux naissent quelques minutes après l'activation."));
+  if(d.à_vide)p.append(el("p","hint",num(d.à_vide)+" tentatives de croissance n'avaient rien donné à cause d'une panne, réparée dans la version 0.63.0."));
+  out.push(p);
+  const c=panel("Est-ce qu'elle te comprend mieux ?");info(c,INFOS.evocomprehension,"cette mesure");
+  c.append(d.compréhension.length?table(["Semaine du","Réponses","À côté, selon toi","Part","Réflexions automatiques","Réponses vérifiées dans le manuel"],d.compréhension.slice(-12).reverse().map(w=>[new Date(w.semaine+"T12:00").toLocaleDateString("fr-FR"),w.réponses,w.à_côté,w.réponses?pct(w.à_côté/w.réponses):"—",w.réflexions,w.manuel])):el("p","hint","La mesure commence à ta prochaine question."));
+  out.push(c);
+  const l=panel("Ce qu'elle a fait toute seule");
+  l.append(d.étapes.length?table(["Date","Étape","Résultat","Détail"],d.étapes.map(e=>[when(e.ts),e.title,e.verdict,e.explanation])):el("p","hint","Rien encore."));
+  const m=d.machines;l.append(el("p","hint",m?`Réseau « quelle machine pour quelle tâche » : ${pct(m.réseau)} de bonnes réponses, contre ${pct(m.règle)} pour la règle simple. ${m.utilisé?"Il choisit donc l'ordre des tâches.":"Atlas garde donc la règle simple."}`:`Réseau « quelle machine pour quelle tâche » : ${d.mesures} mesure(s) sur 150, avec au moins deux appareils. Il naîtra tout seul.`));
+  out.push(l);
+  const t=panel("Sa puissance : maintenant et ensuite");info(t,INFOS.evopaliers,"ces paliers");
+  t.append(el("p","hint",`Matériel lu sur ce PC : carte de ${num(d.paliers.carte_go)} Go, ${num(d.paliers.ram_go)} Go de mémoire vive.`),table(["Capacité","État","Ce que ça veut dire"],d.paliers.lignes.map(r=>[r.nom,r.actif?"Active":"Pas encore",r.détail])));
+  out.push(t,button("Éteindre ou supprimer une création",()=>$("creations-open").click(),"secondary"));root.replaceChildren(...out);
 }
 
 async function renderACEE(){
@@ -2805,7 +2852,7 @@ async function renderDNGE(){
   if(!d.actifs.length)p1.append(el("p","hint","Aucun réseau encore : l'usine en créera dès que les moteurs tourneront."));
   root.append(p1);
   const p2=panel("Répartition par appareil");p2.append(table(["Appareil","Rôle","Paramètres actifs"],d.répartition.map(r=>[r.appareil,r.rôle,num(r.paramètres)])));
-  p2.append(el("p","hint","Pour l'instant, seul ce PC participe. La répartition d'un même réseau sur plusieurs appareils est prévue (phase 11) et n'est pas encore active."));root.append(p2);
+  p2.append(el("p","hint","Ce PC utilise ces réseaux. Les appareils du mini-datacenter peuvent les entraîner : la colonne « Origine » le dit alors."));root.append(p2);
   const p3=panel("Réseaux en cours d'entraînement");p3.append(table(["Tâche","Détail","Depuis"],d.en_cours.map(t=>[t.kind,t.payload,when(t.updated)])));root.append(p3);
   const p4=panel("Historique des générations et restauration");
   p4.append(table(["#","Tâche","Nom","Version","Paramètres","Validation","Test scellé","Origine","État",""],d.historique.map(n=>[n.id,n.domain,n.name,n.version,num(n.params),pct(n.metrics.validation),pct(n.metrics.test_scellé),n.origin,n.state,n.state!=="actif"?button("Restaurer",async()=>{try{await api("/api/evo/network/restore",{id:n.id});renderDNGE()}catch(e){dialogError(e)}},"secondary"):""])));
@@ -2865,7 +2912,7 @@ async function renderReport(){
   const d=panel("Prochains objectifs");d.append(table(["Domaine","Priorité","État"],r.prochains_objectifs.map(s=>[s.domaine,s.priorité,s.état])));root.append(d);
 }
 
-const renderers={acee:renderACEE,dnge:renderDNGE,anre:renderANRE,guardian:renderGuardian,report:renderReport};
+const renderers={progres:renderProgres,acee:renderACEE,dnge:renderDNGE,anre:renderANRE,guardian:renderGuardian,report:renderReport};
 function showTab(name){evo.tab=name;document.querySelectorAll(".evo-tabs button").forEach(b=>b.className=b.dataset.tab===name?"primary":"secondary");for(const k of Object.keys(renderers))$("ev8-tab-"+k).classList.toggle("hidden",k!==name);refresh(true)}
 let busy=false;
 async function refresh(force){if(busy&&!force)return;busy=true;try{await loadStatus();if(force||!document.querySelector("#ev8-dialog input:focus, #ev8-dialog select:focus"))await renderers[evo.tab]()}catch(e){showNotice(e.message)}finally{busy=false}}
@@ -3271,7 +3318,7 @@ loadProjects().catch(()=>{});
       const out=[text("C'est le cerveau d'Atlas : un programme installé chez toi. Il répond sans Internet, il est gratuit, et ce que tu lui écris reste sur ton PC.")];
       if(s.done)return [...out,result("C'est prêt : "+(s.name||"ton IA")+" est installée."),
         text("Pour les images, Atlas utilise une autre IA, qui sait voir. « Tout installer » la télécharge avec le reste. Si elle manque, joins une image dans le chat : il te propose de l'installer en un clic."),
-        text("Tu peux en avoir plusieurs. « Mes IA installées » montre leur taille, en ajoute avec la disquette et en supprime avec la poubelle rouge."),row(open("Voir mes IA installées","installed-open"))];
+        text("Tu peux en avoir plusieurs. « Mes IA installées » montre leur taille, en ajoute avec la disquette et en supprime avec la poubelle rouge."),row(open("Voir mes IA installées","installed-open"),button("J'avais d'autres IA sur un autre PC",()=>window.openManualSheet&&window.openManualSheet("ia-nouveau-pc"),"link-inline"))];
       if(s.repair)return [...out,text("Atlas prépare ton PC : "+s.repair),progress(undefined,"Préparation en cours")];
       if(!s.connected)return [...out,text("Le moteur qui fait fonctionner l'IA ne tourne pas encore. Le plus simple : « Tout installer » installe le moteur, ton IA et le reste en une fois, après ton accord."),
         row(installAll("primary"),action("Démarrer le moteur","/api/engine/start",null,"Démarrage…","secondary"),open("Vérifier & réparer","diag-open")),
@@ -3347,16 +3394,19 @@ loadProjects().catch(()=>{});
       return [text(left.length?"Tu as fait le tour. Étapes passées : "+left.map(s=>"« "+TITLES[s.id]+" »").join(", ")+". Tu peux y revenir quand tu veux."
           :"Ton IA est installée, elle a un objectif, une note de départ et une première séance derrière elle."),
         text("Pour la suite, quatre habitudes suffisent :"),
-        list(["Parle-lui dans le chat, comme à une personne. Glisse-lui un document, ou demande-lui d'en créer un : PDF, Word, Excel ou archive ZIP. Une miniature montre chaque fichier.","Confie-lui un travail : un but, un dossier, et il agit étape par étape. Dis-lui ensuite si le résultat est bon, c'est ainsi qu'il apprend.","Lance une séance du Professeur de temps en temps, ou coche les séances régulières dans ses réglages.","Repasse un examen après un entraînement pour voir ses progrès."]),
+        list(["Parle-lui dans le chat, comme à une personne. Glisse-lui un document, ou demande-lui d'en créer un : PDF, Word, Excel ou archive ZIP. Une miniature montre chaque fichier.","Confie-lui un travail : un but, un dossier, et il agit étape par étape. Continue ensuite la conversation, et dis-lui si le résultat est bon : c'est ainsi qu'il apprend.","Lance une séance du Professeur de temps en temps, ou coche les séances régulières dans ses réglages.","Repasse un examen après un entraînement pour voir ses progrès."]),
         text("Atlas t'a écrit un programme ? « Ouvrir à droite », sur le bloc de code, l'affiche en grand à côté de la discussion."),
+        text("Tu veux améliorer Atlas lui-même ? Dans « Confier un travail », « Le programme d'Atlas » lui fait modifier une copie de son programme. Il la teste, tu l'essaies, et toi seul l'installes."),
         text("Besoin d'une page web ? Écris « Crée une page web pour… » : Atlas la montre dans trois styles, puis tu changes les textes et les photos en cliquant dessus."),
         text("Tu préfères écouter ? « Lire », sous une réponse, la lit à voix haute. « Belles voix » installe une voix plus naturelle."),
         text("Tu connais un bon forum ou un cours en ligne ? « Apprendre un site » : colle le lien, et Atlas lit tout ce site, sans en sortir, pour en tirer des fiches."),
         text("Tu aimes l'électronique ? L'« Atelier PCB » transforme une phrase en schéma, en simulation et en carte prête à commander. Tu peux aussi l'écrire dans le chat : « crée un PCB qui fait clignoter une LED »."),
-        text("Tu as d'autres appareils, même anciens ? « Mini-datacenter » les relie à ce PC pour porter une IA trop grosse ou entraîner de petits réseaux."),
+        text("Tu as d'autres appareils, même anciens ? « Mini-datacenter » les relie à ce PC pour porter une IA trop grosse ou entraîner de petits réseaux. Un autre PC où Atlas est ouvert s'invite d'un clic dans « Mes autres PC »."),
+        text("Tu veux savoir si ton IA progresse ? « Ses progrès », dans « Apprentissage », montre ses scores avant et après, ses nouveaux neurones et ce que ton matériel permet."),
+        text("Atlas crée des choses de lui-même : des notes, des skills, de petits réseaux. « Créations d'Atlas », dans le menu, te les montre comme des briques à éteindre, rallumer ou supprimer."),
         text("En bas du menu, « le noyau » dessine ton PC et tes appareils : qui est connecté, qui calcule, et quel agent travaille. Clique dessus pour le détail."),
         text("Tu refais souvent la même demande ? Écris « Crée un agent qui… » dans le chat : Atlas rédige la fiche, et un clic l'ajoute. Tu pourras ensuite lui confier un travail."),
-        row(button("Aller au chat",()=>{$("guide-dialog").close();$("prompt").focus()},"primary"),open("Confier un travail","agent-open"),open("Créer un agent","skills-open"),open("Mode Professeur","teacher-open"),open("Apprendre un site","site-open"),open("Atelier PCB","pcb-open"),open("Savoir technique","savoir-open"),open("Mini-datacenter","parc-open"),open("Belles voix","speech-open"))];
+        row(button("Aller au chat",()=>{$("guide-dialog").close();$("prompt").focus()},"primary"),open("Confier un travail","agent-open"),open("Créer un agent","skills-open"),open("Voir ses créations","creations-open"),open("Mode Professeur","teacher-open"),open("Apprendre un site","site-open"),open("Atelier PCB","pcb-open"),open("Savoir technique","savoir-open"),open("Mini-datacenter","parc-open"),open("Belles voix","speech-open"))];
     },
   };
   function row(...items){const r=el("div","button-row");r.append(...items);return r}
@@ -3606,7 +3656,7 @@ function optionsNow(){
   const level=$("freedom").value!=="normal";
   out.push(level?name("freedom"):name("model").replace(" (matériel)",""));
   const web={on:"Internet forcé",deep:"Recherche approfondie",off:"Sans Internet"}[$("web-mode").value];if(web)out.push(web);
-  if(on("use-think"))out.push("Réflexion");
+  if(on("use-think"))out.push("Réflexion");else if(!on("use-think-auto"))out.push("Sans réflexion");
   if(!on("use-memory"))out.push("Sans mémoire");
   if($("persona").value!=="general")out.push(name("persona"));
   if($("reply-style").value!=="normal")out.push("Style "+name("reply-style").toLowerCase());

@@ -14,6 +14,8 @@ class Queue:
     def __init__(self, clock=time.monotonic):
         self.clock, self.changed = clock, threading.Condition(threading.RLock())
         self.rows, self.history, self.turns = {}, [], {}
+        # v0.63.0, branchés par le serveur : ce qu'une tâche a duré, et le retard prévu de cet appareil sur le plus rapide.
+        self.done, self.handicap = lambda kind, data, device, seconds: None, lambda device, kind, data: 0
 
     def add(self, kind, data, label="", only="", priority=5, fits=None, tries=TRIES):
         """``only`` : réservée à cet appareil. ``fits(appareil)`` : l'appareil peut-il la faire ? Petite ``priority`` : passe devant."""
@@ -41,7 +43,9 @@ class Queue:
         """La prochaine tâche pour cet appareil, ou None. Il ne reprend pas une tâche qu'il a déjà ratée, sauf si elle lui est réservée."""
         with self.changed:
             self._expire()
-            for t in sorted(self.rows.values(), key=lambda t: (t["priority"], t["n"])):
+            waiting = [t for t in self.rows.values() if t["state"] == "attente"]
+            late = {t["id"]: self.handicap(device, t["kind"], t["data"]) for t in waiting} if len(waiting) > 1 else {}
+            for t in sorted(waiting, key=lambda t: (t["priority"], late.get(t["id"], 0), t["n"])):
                 if t["state"] == "attente" and t["only"] in ("", device) and (t["only"] or device not in t["failed"]) and (not t["fits"] or t["fits"](device)) and fits(t):
                     t.update(state="encours", device=device, until=self.clock() + LEASE, started=time.time(), progress=0.0)
                     self.changed.notify_all()
@@ -86,6 +90,7 @@ class Queue:
                 self._again(t, error)
             else:
                 t.update(state="fait", result=result, seconds=round(time.time() - t["started"], 1), progress=1.0, error="")
+                self.done(t["kind"], t["data"], device, t["seconds"])
                 self.changed.notify_all()
             return True
 

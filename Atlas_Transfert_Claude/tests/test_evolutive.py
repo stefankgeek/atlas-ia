@@ -238,7 +238,7 @@ class TestNeural(unittest.TestCase):
         from atlas.evolutive.dnge import templates, exact_accuracy
         from atlas.evolutive import tasks_data
         task = tasks_data.get("addition")
-        self.assertEqual(len({adl.digest(t) for t in templates(task)}), 3)   # configurations distinctes
+        self.assertEqual(len({adl.digest(t) for t in templates(task)}), 4)   # configurations distinctes
         r = self.dnge.create_for("addition", steps=400)
         self.assertTrue(r["accepted"])
         self.assertGreater(r["sealed"], 0.2)    # hasard : 0,1 %
@@ -264,7 +264,7 @@ class TestNeural(unittest.TestCase):
         from atlas.evolutive.anre import ANRE
         a = ANRE(self.s, self.dnge)
         g0 = a.generation("addition", steps=60, seed=1)
-        self.assertEqual(len(g0["evaluated"]), 3)
+        self.assertEqual(len(g0["evaluated"]), 4)
         g1 = a.generation("addition", size=3, steps=60, seed=2)
         self.assertTrue(all(e.get("hash") for e in g1["evaluated"]))
         hashes = [r["hash"] for r in self.s.rows("SELECT hash FROM archs")]

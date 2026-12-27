@@ -473,8 +473,8 @@ class Explorer(Polite, Job):
         parts = passages(page["text"], 7000)
         best = sorted(sorted(range(len(parts)), key=lambda i: -len(want & words(parts[i])))[:MAX_PASSAGES])
         out = {"summary": "", "facts": [], "questions": []}
-        for i in best:
-            data = self.share.ask(self, READER, f"Sujet : {trip['topic']}\nTitre : {page['title'][:200]}\nPassage :\n<<<\n{parts[i]}\n>>>", light=True)
+        asks = [{"system": READER, "user": f"Sujet : {trip['topic']}\nTitre : {page['title'][:200]}\nPassage :\n<<<\n{parts[i]}\n>>>", "light": True, "source": page["title"] + "\n" + parts[i]} for i in best]
+        for data in self.share.spread(self, asks, lambda **a: self.share.ask(self, **a)):
             if not data or data.get("useful") is not True:
                 continue
             summary = " ".join(str(data.get("summary") or "").split())[:900]

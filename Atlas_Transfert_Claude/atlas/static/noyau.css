@@ -1,4 +1,4 @@
-/* Le noyau (v0.49.0, en 3D depuis la v0.59.0) : toujours sur fond sombre, dans le menu comme dans la fenêtre. */
+/* Le noyau (v0.49.0, en 3D depuis la v0.59.0) : sur le fond du menu, sombre dans tous les thèmes, et aux couleurs du thème dans la fenêtre. */
 .core{display:grid;gap:1px;width:100%;padding:4px 6px 8px;margin:0 0 10px;border:1px solid transparent;border-radius:12px;background:none;color:var(--t-nav-text,#e5efee);text-align:center;font:inherit;cursor:pointer}
 .core:hover,.core:focus-visible{border-color:var(--t-nav-line,#3b6268);background:var(--t-nav-raise,#17343b)}
 .core strong{font-size:12px;font-weight:600}.core small{font-size:11px;color:var(--t-nav-sub,#a3b8bd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -19,6 +19,6 @@
 /* Peu de place : le dessin à gauche, le texte à droite, pour laisser le menu visible. */
 @media(max-width:620px),(max-height:940px){.core{grid-template-columns:128px minmax(0,1fr);gap:0 10px;align-items:center;text-align:left;margin:0 0 6px;padding:2px 4px}.core>span{grid-row:1/3}.core strong{align-self:end;line-height:1.3}.core small{align-self:start}}
 #core-mini{display:block;position:relative;width:100%;height:148px}
-.core-panel{background:radial-gradient(ellipse at 45% 35%,#0c1a30,#050b16 75%);border-radius:14px;padding:12px;color:#dfe9f6}#core-picture{position:relative;height:min(46vh,380px)}
+.core-panel{background:radial-gradient(ellipse at 45% 35%,var(--paper),var(--bg) 75%);border-radius:14px;padding:12px;color:var(--ink)}#core-picture{position:relative;height:min(46vh,380px)}
 .core-panel .button-row{justify-content:center;margin-top:8px}
 @media(max-width:620px),(max-height:940px){#core-mini{height:88px}}

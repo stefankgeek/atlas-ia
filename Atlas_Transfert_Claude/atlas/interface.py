@@ -4,8 +4,9 @@ from .installation import read, write
 FILE = "interface.json"
 # Fond de chaque thème, puis ses couleurs dans themes.css (aucune : l'apparence d'origine). « auto » suit Windows.
 ATTRIBUTES = {"clair": ("light", ""), "sombre": ("dark", ""),
-              "sable": ("light", "sable"), "ciel": ("light", "ciel"), "lavande": ("light", "lavande"),
-              "nuit": ("dark", "nuit"), "braise": ("dark", "braise"), "carbone": ("dark", "carbone")}
+              "sable": ("light", "sable"), "ciel": ("light", "ciel"), "lavande": ("light", "lavande"), "menthe": ("light", "menthe"),
+              "nuit": ("dark", "nuit"), "braise": ("dark", "braise"), "carbone": ("dark", "carbone"),
+              "neon": ("dark", "neon"), "ocean": ("dark", "ocean")}
 THEMES = ("auto", *ATTRIBUTES)
 
 
@@ -24,8 +25,13 @@ def save(path, data):
     return new
 
 
+def look(config):
+    """(fond, couleurs) du thème choisi ; vides avec « Comme Windows »."""
+    return ATTRIBUTES.get(config["theme"], ("", ""))
+
+
 def paint(html, config):
     """Pose le thème et le mode dans la page avant son envoi : elle ne clignote pas à l'ouverture."""
-    mode, palette = ATTRIBUTES.get(config["theme"], ("", ""))
+    mode, palette = look(config)
     extra = (f' data-theme="{mode}"' if mode else "") + (f' data-palette="{palette}"' if palette else "") + (' data-expert="1"' if config["expert"] else "")
     return html.replace(b'<html lang="fr">', b'<html lang="fr"' + extra.encode() + b">", 1)

@@ -97,6 +97,35 @@ Comment: Appuie sur « Options », sous la zone de texte. | Coche « Réflexion 
 Exemple: Coche-la pour un problème de logique ou un bug compliqué. Décoche-la pour une question simple.
 Conseil: Elle marche avec Qwen3, les modèles Atlas et DeepSeek-R1. Avec un autre modèle, Atlas répond directement et te le dit.
 
+## reflexion-automatique | La réflexion automatique
+reglages: use-think-auto
+questions: réflexion automatique ; atlas réfléchit tout seul ; quand réfléchit-il
+mots: réflexion automatique difficile réfléchir seul
+voir: reflexion comprendre-demande
+Atlas allume la réflexion seulement quand la question le demande : calcul, bug, comparaison, plan, ou quand tu dis qu'il t'a mal compris.
+Comment: Appuie sur « Options », sous la zone de texte. | Laisse « Réflexion automatique » cochée. | Pour qu'il réfléchisse à chaque fois, coche « Réflexion ».
+Exemple: « Bonjour » reçoit une réponse directe. « Pourquoi mon code plante ? » est réfléchi avant.
+Conseil: Décoche-la si tu préfères des réponses toujours rapides.
+
+## comprendre-demande | Quand Atlas répond à côté
+montre: #prompt
+questions: atlas ne me comprend pas ; il répond à côté ; mon ia dérive ; il perd le fil ; il oublie ce que j'ai dit
+mots: comprendre dérive hors sujet malentendu fil discussion oublier préciser
+voir: reflexion-automatique retiens-le enseigner-correction ia-se-developpe contexte
+Atlas relit ta demande avant de répondre, garde le début de la discussion en tête et consulte son manuel quand tu parles de lui.
+Comment: Écris comme tu parles : les fautes ne le gênent pas. | S'il est à côté, dis-le simplement : « non, ce n'est pas ce que je demande ». Il repart de ta question, dit ce qu'il a compris et corrige. | Si le deuxième essai est bon, appuie sur « Cette fois c'est bon, retiens-le ».
+Exemple: « comment te donner accès à un dossier ? » : il lit la fiche des accès au lieu d'inventer.
+Conseil: « Ses progrès » compte les réponses à côté, semaine par semaine. Tes phrases n'y sont jamais gardées.
+
+## retiens-le | « Cette fois c'est bon, retiens-le »
+montre: #prompt
+questions: retenir la bonne réponse ; bouton retiens-le ; apprendre de mes corrections
+mots: retenir bonne réponse correction bouton apprendre
+voir: enseigner-correction entrainer-memoire comprendre-demande
+Ce bouton apparaît quand tu as dit qu'une réponse n'allait pas et qu'Atlas a recommencé. Il garde ta question et la bonne réponse.
+Comment: Vérifie que la nouvelle réponse est juste. | Appuie sur « Cette fois c'est bon, retiens-le ». | Atlas s'en sert dès la prochaine question proche, puis au prochain entraînement.
+Exemple: 25 corrections suffisent pour un premier entraînement.
+
 ## memoire-chat | La case Mémoire
 reglages: use-memory
 questions: à quoi sert la case mémoire ; répondre sans mémoire ; atlas répond à côté ; réponse hors sujet

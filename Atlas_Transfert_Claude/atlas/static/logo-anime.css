@@ -1,0 +1,18 @@
+/* Le logo animé d'Atlas (v0.63.0) : fenêtre de démarrage du PC (bureau/ui, copié par build.rs) et page du téléphone.
+   Couleurs du thème choisi (themes.css), sinon celles d'origine. « vite » : Atlas travaille ; « fige » : arrêté.
+   Seules des rotations sont animées : l'appareil garde sa puissance pour le calcul. */
+.logo-anime{--taille:180px;--turn:9s;--un:var(--t-nav-mark,#6ad9a9);--deux:var(--t-ring,#8cb8ff);--trois:var(--t-accent-text,#c79bff);--trait:max(2px,calc(var(--taille)*.024));
+  position:relative;flex:none;width:var(--taille);aspect-ratio:1;display:grid;place-items:center}
+.logo-anime>*{grid-area:1/1}.logo-anime svg,.logo-anime img{position:relative;z-index:1}.logo-anime svg{width:100%;height:100%}
+.logo-anime img{width:32%;height:auto;border-radius:22%;box-shadow:0 0 calc(var(--taille)*.14) color-mix(in srgb,var(--un) 33%,transparent)}
+.glow,.ring{width:100%;height:100%;border-radius:50%;background:conic-gradient(var(--un),var(--deux) 25%,transparent 45%,var(--trois) 70%,var(--un));animation:turn var(--turn) linear infinite}
+.glow{width:78%;height:78%;filter:blur(calc(var(--taille)*.1));opacity:.42}
+.ring{-webkit-mask:radial-gradient(closest-side,transparent calc(100% - var(--trait)),#000 calc(100% - var(--trait) + 1px));mask:radial-gradient(closest-side,transparent calc(100% - var(--trait)),#000 calc(100% - var(--trait) + 1px))}
+.orbit{transform-origin:120px 120px;animation:turn var(--turn) linear infinite}.orbit.two{animation-direction:reverse}
+.orbit .path{fill:none;stroke:var(--accent-text);stroke-opacity:.25;stroke-width:1;stroke-dasharray:2 7}
+.orbit .dot{fill:var(--t-accent-text,light-dark(#176c60,#8ff0c6))}.orbit.two .dot{fill:var(--t-ring,light-dark(#3d5fa8,#8cb8ff))}
+.logo-anime.vite{--turn:1.9s}.vite .orbit{animation-duration:4s}.vite .glow{opacity:.7}.vite img{animation:beat 1.4s ease-in-out infinite}
+.logo-anime.fige{filter:grayscale(.8);opacity:.7}.fige *{animation-play-state:paused!important}
+@keyframes turn{to{transform:rotate(1turn)}}@keyframes beat{50%{transform:scale(1.07)}}@keyframes souffle{50%{opacity:.2}}
+/* Animations coupées dans le système (l'économie de batterie d'Android le fait aussi) : rien ne tourne, l'anneau respire doucement. */
+@media(prefers-reduced-motion:reduce){.logo-anime *{animation:none!important}.logo-anime .ring,.logo-anime .orbit{animation:souffle 2.4s ease-in-out infinite!important}}

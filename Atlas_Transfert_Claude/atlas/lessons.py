@@ -37,7 +37,7 @@ class Lessons:
         with self.memory.connect() as c:
             c.execute("BEGIN IMMEDIATE")
             c.execute("DELETE FROM notes WHERE id IN (SELECT note FROM lessons WHERE key=?)", (key,))
-            nid = c.execute("INSERT INTO notes(title,text,kind,updated) VALUES(?,?,?,?)", (title, text, KIND, now)).lastrowid
+            nid = c.execute("INSERT INTO notes(title,text,kind,updated,off) VALUES(?,?,?,?,?)", (title, text, KIND, now, int(self.memory.muted(title, text, KIND)))).lastrowid
             c.executemany("INSERT INTO pieces(note,text) VALUES(?,?)", ((nid, p) for p in chunks(text)))
             c.execute("INSERT INTO lessons(note,key,question,source,provider,model,verified,trainable,created) VALUES(?,?,?,?,?,?,?,?,?)",
                       (nid, key, question, source, provider, model, int(verified), int(trainable), now))
@@ -45,8 +45,8 @@ class Lessons:
 
     def list(self, limit=300):
         with self.memory.connect() as c:
-            total = c.execute("SELECT COUNT(*) FROM lessons").fetchone()[0]
-            rows = [dict(r) for r in c.execute("SELECT note AS id,question,source,provider,model,verified,trainable,created FROM lessons "
+            total = c.execute("SELECT COUNT(*) FROM lessons l JOIN notes n ON n.id=l.note WHERE n.off<2").fetchone()[0]
+            rows = [dict(r) for r in c.execute("SELECT note AS id,question,source,provider,model,verified,trainable,created FROM lessons l JOIN notes n ON n.id=l.note WHERE n.off<2 "
                                                "ORDER BY created DESC LIMIT ?", (limit,))]
         return {"total": total, "items": rows}
 
@@ -59,7 +59,7 @@ class Lessons:
 
 def training_rows(connection):
     """Paires question/réponse utilisables, lues dans la note : une correction faite dans la mémoire est prise en compte."""
-    for r in connection.execute("SELECT l.note,l.question,n.text FROM lessons l JOIN notes n ON n.id=l.note WHERE l.trainable=1 "
+    for r in connection.execute("SELECT l.note,l.question,n.text FROM lessons l JOIN notes n ON n.id=l.note WHERE l.trainable=1 AND n.off=0 "
                                 "ORDER BY l.verified DESC, l.created DESC"):
         if MARK in r["text"]:
             answer = r["text"].split(MARK, 1)[1].strip()

@@ -88,7 +88,7 @@ class Vision(unittest.TestCase):
                 self.system = messages[0]["content"]; return "ok"
         m = Memory(Path(self.tmp.name) / "b.db"); c = m.new_chat(); eng = Eng()
         for question, images, guide, rule in (("Que vois-tu ?", ["QUJD"], False, True), ("Fais un tableau Excel des prix", ["QUJD"], True, True),
-                                              ("Bonjour", [], True, False)):
+                                              ("Bonjour", [], False, False), ("Crée un fichier Word", [], True, False)):
             reply(eng, m, c, question, "v", use_memory=False, images=images)
             self.assertEqual((FILE_GUIDE in eng.system, vision.RULE in eng.system), (guide, rule), question)
 

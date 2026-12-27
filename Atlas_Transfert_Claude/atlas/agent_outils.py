@@ -1,15 +1,19 @@
 """Outils du mode agent (v0.36.0) : ce qu'Atlas peut faire tout seul, avec un niveau de prudence écrit dans le code.
 
-Trois niveaux, qu'aucune IA ne peut changer :
+Quatre niveaux, qu'aucune IA ne peut changer :
 - ``lire`` : sans effet, fait directement ;
 - ``ecrire`` : change le dossier confié ; l'état d'avant est toujours gardé, donc annulable ;
+- ``commande`` : lance un programme du PC dans le dossier (``commandes.py``) : accord demandé, retenu pour la même commande et ce travail seulement si la personne le veut ;
 - ``demander`` : sort du dossier (envoyer, acheter, supprimer en ligne…) : accord demandé à chaque fois, jamais mémorisé.
 
 Un outil fait partie d'un groupe. Une tâche n'a que les groupes que la personne lui a donnés.
 """
+import fnmatch
 import hashlib
+import json
 import os
 import re
+import secrets
 import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -20,12 +24,19 @@ from .files import WINDOWS_RESERVED, CannotCreate, build, extract, safe_name
 from .web import WebError, public_target, read_page, search, urls_in
 
 GROUPS = {"dossier": "Lire le dossier", "ecriture": "Modifier le dossier", "web": "Chercher et lire sur Internet", "code": "Lancer un programme dans le bac à sable",
+          "commandes": "Lancer des commandes et des tests dans le dossier",
           "memoire": "Lire ma mémoire locale", "connecteurs": "Utiliser mes connecteurs", "google": "Lire Gmail, Agenda et Drive",
           "google_ecrire": "Préparer des changements dans Google", "navigateur": "Utiliser le navigateur d'Atlas", "pc": "Utiliser mes logiciels"}
 MAX_READ = 25 * 1024 * 1024
 MAX_WRITE = 2_000_000
 PAGE = 6000
 MAX_LIST = 200
+SKIP = {".git", "node_modules", "__pycache__", ".venv", "venv", ".pytest_cache", ".mypy_cache"}       # jamais parcourus : trop gros, et refaits par les outils
+DOCUMENTS = (".docx", ".xlsx", ".pptx", ".pdf", ".odt", ".ods", ".odp", ".rtf", ".epub")
+IMAGES = (".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".tif", ".tiff", ".ico")
+CODE = (".py", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".html", ".htm", ".css", ".rs", ".go", ".java", ".kt", ".c", ".h", ".cpp", ".hpp", ".ino", ".cs", ".php", ".rb", ".sh", ".bat", ".ps1", ".sql")
+CONVENTIONS = ("ATLAS.md", "AGENTS.md", "CLAUDE.md")      # consignes d'un projet de code, dans cet ordre
+WATCH_FILES, WATCH_TOTAL, WATCH_ONE = 20_000, 500 * 1024 * 1024, 50 * 1024 * 1024
 RESERVED = re.compile(r"\s*(" + "|".join(map(re.escape, sorted(WINDOWS_RESERVED | {"conin$", "conout$"}))) + r"|(?:com|lpt)[¹²³])\s*(?:[.:]|$)", re.I)
 
 # Mots d'un bouton qui engage la personne : Atlas s'arrête et demande, même sur un site ou un logiciel autorisé.
@@ -49,6 +60,7 @@ class Tool:
     label: str = ""
     why: object = None                 # why(arguments) -> raison de demander, ou "" si l'action est anodine
     target: object = None              # target(arguments) -> nom du bouton visé, gardé dans la méthode apprise
+    key: object = None                 # key(arguments) -> ce que la personne peut autoriser pour tout ce travail
 
     def spec(self):
         return f"- {self.name}({', '.join(self.args)}) : {self.help}" + "".join(f"\n    {k} : {v}" for k, v in self.args.items() if v)
@@ -91,7 +103,7 @@ def check_folder(path, data_dir, home=None, app=None):
     app = Path(app or Path(__file__).resolve().parent.parent).resolve()
     for own in (Path(data_dir).resolve(), app):
         if p == own or own in p.parents or p in own.parents:
-            raise ValueError("Ce dossier contient les fichiers d'Atlas : il ne peut pas être confié à l'agent.")
+            raise ValueError("Ce dossier contient les fichiers d'Atlas en service : il ne peut pas être confié. Pour modifier son programme, utilise « Le programme d'Atlas », qui travaille sur une copie.")
     system = [os.environ.get(k) for k in ("SystemRoot", "ProgramFiles", "ProgramFiles(x86)", "ProgramData")] if os.name == "nt" else \
         ["/etc", "/usr", "/bin", "/sbin", "/lib", "/boot", "/dev", "/proc", "/sys", "/var/lib"]
     for s in filter(None, system):
@@ -102,6 +114,78 @@ def check_folder(path, data_dir, home=None, app=None):
     if parts & {"appdata", ".ssh", ".gnupg", ".aws", ".config", ".local"}:
         raise ValueError("Ce dossier contient des réglages ou des clés de logiciels : Atlas n'y touche pas.")
     return p
+
+
+def source_of(raw):
+    """Texte d'un fichier de code, avec ce qu'il faut pour le réécrire à l'identique : fins de ligne et marque UTF-8."""
+    bom = raw.startswith(b"\xef\xbb\xbf")
+    text = raw.decode("utf-8-sig")
+    crlf = "\r\n" in text and text.count("\r\n") == text.count("\n")
+    return (text.replace("\r\n", "\n") if crlf else text), {"bom": bom, "crlf": crlf}
+
+
+def source_bytes(text, style):
+    if style.get("crlf"):
+        text = text.replace("\r\n", "\n").replace("\n", "\r\n")
+    return (b"\xef\xbb\xbf" if style.get("bom") else b"") + text.encode("utf-8")
+
+
+def numbered(lines, first):
+    return "\n".join(f"{i:>5}| {x}" for i, x in enumerate(lines, first))
+
+
+def syntax_problem(name, text):
+    """Erreur d'écriture visible sans rien lancer, ou ""."""
+    ext = Path(name).suffix.lower()
+    if ext == ".py":
+        import warnings
+        try:
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                compile(text, name, "exec")
+        except (SyntaxError, ValueError, RecursionError) as exc:
+            return f"ligne {getattr(exc, 'lineno', '?')} : {getattr(exc, 'msg', exc)}"
+    elif ext == ".json" and Path(name).name not in ("tsconfig.json", "jsconfig.json"):
+        try:
+            json.loads(text)
+        except ValueError as exc:
+            return str(exc)
+    return ""
+
+
+OUTLINE = re.compile(r"^\s*(?:(?:export|default|async|public|private|protected|static|pub)\s+)*(?:function\*?|class|interface|struct|enum|trait|impl|fn|func|def|sub)\s+[\w$]|^(?:const|let|var)\s+[\w$]+\s*=\s*(?:async\s*)?\(|^\s*<(?:dialog|section|form)\b|^#{1,3} ")
+
+
+def outline(name, text):
+    """Fonctions, classes et grandes parties d'un fichier, avec leur ligne."""
+    if name.lower().endswith(".py"):
+        import ast
+        try:
+            tree = ast.parse(text)
+        except (SyntaxError, ValueError):
+            tree = None
+        if tree is not None:
+            out = []
+
+            def visit(node, depth):
+                for n in getattr(node, "body", []):
+                    if isinstance(n, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+                        doc = (ast.get_docstring(n) or "").split("\n")[0][:80]
+                        out.append(f"{n.lineno}-{n.end_lineno}: {'  ' * depth}{'class' if isinstance(n, ast.ClassDef) else 'def'} {n.name}" + (f" — {doc}" if doc else ""))
+                        if isinstance(n, ast.ClassDef):
+                            visit(n, depth + 1)
+            visit(tree, 0)
+            return out
+    return [f"{i}: {line.strip()[:110]}" for i, line in enumerate(text.split("\n"), 1) if len(line) < 2000 and OUTLINE.match(line)]
+
+
+DEFINED = re.compile(r"\b(?:def|class|function|func|fn|struct|interface|enum)\s+([A-Za-z_]\w*)")
+
+
+def lost(before, after):
+    """Fonctions et classes disparues dans un remplacement. Un simple renommage n'en fait pas partie."""
+    old, new = set(DEFINED.findall(before)), set(DEFINED.findall(after))
+    return [] if new - old else sorted(old - new)
 
 
 def digest(path):
@@ -118,6 +202,7 @@ class Folder:
     def __init__(self, root, keep, ops=None, saved=lambda: None):
         self.root, self.keep, self.saved = Path(root).resolve(), Path(keep), saved
         self.ops = ops if ops is not None else []
+        self.base, self.store = {}, None              # copie d'avant une commande : chemin -> (taille, date, copie)
 
     def path(self, rel, new=False):
         raw = str(rel if rel is not None else ".").strip().strip('"').replace("\\", "/")
@@ -148,24 +233,26 @@ class Folder:
     def walk(self, top=None):
         for folder, dirs, files in os.walk(top or self.root):
             dirs[:] = sorted(d for d in dirs if not (Path(folder) / d).is_symlink() and not getattr(os.path, "isjunction", lambda x: False)(Path(folder) / d)
-                             and d not in (".git", "node_modules", "__pycache__"))
+                             and d not in SKIP)
             for name in sorted(files):
                 p = Path(folder) / name
                 if not p.is_symlink():
                     yield p
 
     # ----- lecture
-    def list(self, chemin=".", **_):
-        top = self.path(chemin)
+    def list(self, chemin=".", motif="", **_):
+        top, motif = self.path(chemin), str(motif or "").strip()
         if not top.is_dir():
             raise ToolError("Ce n'est pas un dossier.")
         rows, total = [], 0
         for p in self.walk(top):
+            if not self._named(p, motif):
+                continue
             total += 1
             if len(rows) < MAX_LIST:
                 rows.append(f"{self.rel(p)} ({max(1, p.stat().st_size // 1024)} Ko)")
-        empty = [self.rel(d) + "/ (dossier vide)" for d in sorted(top.iterdir()) if d.is_dir() and not d.is_symlink() and not any(d.iterdir())][:20]
-        return "\n".join(rows + empty) + (f"\n… et {total - len(rows)} autres fichiers" if total > len(rows) else "") or "(dossier vide)"
+        empty = [] if motif else [self.rel(d) + "/ (dossier vide)" for d in sorted(top.iterdir()) if d.is_dir() and not d.is_symlink() and not any(d.iterdir())][:20]
+        return "\n".join(rows + empty) + (f"\n… et {total - len(rows)} autres fichiers" if total > len(rows) else "") or ("Aucun fichier ne correspond." if motif else "(dossier vide)")
 
     def text(self, p):
         if not p.is_file():
@@ -209,7 +296,7 @@ class Folder:
                 hits.append(self.rel(p) + " (nom)")
                 continue
             seen += 1
-            if p.stat().st_size > 5 * 1024 * 1024 or p.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".tif", ".tiff"):
+            if p.stat().st_size > 5 * 1024 * 1024 or p.suffix.lower() in IMAGES:
                 continue
             try:
                 body = extract(p.name, p.read_bytes())[1]
@@ -220,7 +307,111 @@ class Folder:
                 hits.append(f"{self.rel(p)} : …{' '.join(body[max(0, i - 60):i + 120].split())}…")
         return "\n".join(hits) or "Aucun fichier trouvé."
 
+    # ----- code : lignes numérotées, recherche exacte, plan d'un fichier
+    def lines(self, chemin, debut=1, nombre=150, **_):
+        p = self.path(chemin)
+        rows = self._source(p)[0].split("\n")
+        first, count = max(1, self._int(debut, 1)), min(400, max(1, self._int(nombre, 150)))
+        if first > len(rows):
+            raise ToolError(f"Ce fichier n'a que {len(rows)} lignes.")
+        out, size = [], 0
+        for x in rows[first - 1:first - 1 + count]:
+            x = x if len(x) <= 1500 else x[:1500] + " […ligne coupée]"
+            if out and size + len(x) + 7 > PAGE:
+                break
+            out.append(x)
+            size += len(x) + 7
+        last = first + len(out) - 1
+        return f"{self.rel(p)}, lignes {first} à {last} sur {len(rows)}\n" + numbered(out, first) + (f"\n[… suite : debut={last + 1}]" if last < len(rows) else "")
+
+    @staticmethod
+    def _int(value, default):
+        try:
+            return int(value)
+        except (TypeError, ValueError):
+            return default
+
+    def _named(self, p, wanted):
+        """Ce fichier porte-t-il un des noms demandés ? Par exemple « *.js » ou « a.py | b.py »."""
+        names = [w.strip() for w in re.split(r"[|,;]", str(wanted or "").replace("\\", "/").lower()) if w.strip()]
+        return not names or any(fnmatch.fnmatch(x, w) for w in names for x in (p.name.lower(), self.rel(p).lower()))
+
+    def _sources(self, chemin, fichiers=""):
+        """Fichiers texte du dossier, avec leur contenu. Les documents et les images passent par « chercher »."""
+        top = self.path(chemin)
+        for p in ([top] if top.is_file() else self.walk(top)):
+            if not self._named(p, fichiers):
+                continue
+            if p.suffix.lower() in DOCUMENTS + IMAGES or p.stat().st_size > 5 * 1024 * 1024:
+                continue
+            try:
+                raw = p.read_bytes()
+                if b"\x00" not in raw[:4096]:
+                    yield p, raw.decode("utf-8-sig")
+            except (OSError, UnicodeDecodeError):
+                continue
+
+    def grep(self, texte, chemin=".", fichiers="", **_):
+        want = str(texte)
+        files = list(self._sources(chemin, fichiers))
+        if fichiers and not files:
+            return f"Aucun fichier de code ne porte le nom « {fichiers} » : appelle lister, ou laisse « fichiers » vide."
+        # D'abord le texte exact, puis sans tenir compte des majuscules, puis chaque possibilité séparée par « | ».
+        tries = [lambda x: want in x, lambda x: want.lower() in x.lower()]
+        if "|" in want:
+            words = [w.strip().lower() for w in want.split("|") if w.strip()]
+            tries.append(lambda x: any(w in x.lower() for w in words))
+        for match in tries:
+            hits, total = [], 0
+            for p, body in files:
+                if not match(body):
+                    continue
+                for i, line in enumerate(body.splitlines(), 1):
+                    if match(line):
+                        total += 1
+                        if len(hits) < 60:
+                            hits.append(f"{self.rel(p)}:{i}: {line.strip()[:180]}")
+            if hits:
+                return "\n".join(hits) + (f"\n… et {total - len(hits)} autres lignes : précise « texte » ou « fichiers »." if total > len(hits) else "")
+        return f"Aucune ligne trouvée dans {len(files)} fichiers. Cherche un texte écrit dans le code, pas le message d'une erreur."
+
+    def outline(self, chemin=".", **_):
+        top = self.path(chemin)
+        if top.is_file():
+            text = self._source(top)[0]
+            rows = outline(top.name, text)
+            head = f"{self.rel(top)} : {len(text.split(chr(10)))} lignes\n"
+        else:
+            rows, head = [], "Fichiers de code, avec leur première phrase :\n"
+            for p, body in self._sources(chemin):
+                if p.suffix.lower() in CODE:
+                    first = next((x.strip(" \"'/*#!<>-") for x in body.split("\n")[:6] if len(x.strip(" \"'/*#!<>-")) > 8 and not x.startswith("#!")), "")
+                    rows.append(f"{self.rel(p)} ({body.count(chr(10)) + 1} lignes) {first[:90]}")
+        out, size = [], len(head)
+        for x in rows:
+            size += len(x) + 1
+            if size > PAGE:
+                return head + "\n".join(out) + f"\n… et {len(rows) - len(out)} de plus : donne un sous-dossier, ou utilise chercher_code."
+            out.append(x)
+        return head + ("\n".join(out) or "(rien à montrer)")
+
+    def conventions(self):
+        """Consignes du projet, comme le fait un développeur en arrivant : le premier fichier connu à la racine."""
+        for name in CONVENTIONS:
+            p = self.root / name
+            try:
+                if p.is_file() and not p.is_symlink() and p.stat().st_size < 200_000:
+                    return name, p.read_text(encoding="utf-8-sig", errors="replace").strip()
+            except OSError:
+                continue
+        return "", ""
+
     # ----- changements, tous annulables
+    def _writable(self, p):
+        if ".git" in {x.lower() for x in p.relative_to(self.root).parts}:
+            raise ToolError("Le dossier .git appartient à Git : utilise une commande git.")
+        return p
+
     def _keep(self, p, move=False):
         self.keep.mkdir(parents=True, exist_ok=True)
         target = self.keep / f"{len(self.ops):04d}-{p.name}"
@@ -240,6 +431,7 @@ class Folder:
             self._note({"op": "dossier", "path": self.rel(d)})
 
     def put(self, p, data, limit=MAX_WRITE * 5):
+        self._writable(p)
         if len(data) > limit:
             raise ToolError("Fichier trop gros.")
         if p.is_dir():
@@ -257,7 +449,36 @@ class Folder:
         p = self.path(chemin, new=True)
         if len(str(contenu)) > MAX_WRITE:
             raise ToolError("Contenu trop long.")
-        return self.put(p, self._made(p, str(contenu)))
+        text = str(contenu)
+        if p.is_file() and p.suffix.lower() not in DOCUMENTS and not archives.archive_ext(p.name):
+            try:                                     # un fichier de code garde ses fins de ligne
+                style = source_of(p.read_bytes())[1]
+                if p.suffix.lower() in (".html", ".htm"):
+                    text = self._made(p, text).decode("utf-8")
+                return self.put(p, source_bytes(text, style)) + self._warn(p, text)
+            except UnicodeDecodeError:
+                pass
+        if p.suffix.lower() in (".bat", ".cmd"):
+            return self.put(p, source_bytes(text, {"crlf": True}))
+        return self.put(p, self._made(p, text)) + self._warn(p, text)
+
+    @staticmethod
+    def _warn(p, text):
+        problem = syntax_problem(p.name, text)
+        return f"\nATTENTION, ce fichier ne marchera pas tel quel : {problem}. Corrige-le maintenant." if problem else ""
+
+    def _source(self, p):
+        if not p.is_file():
+            raise ToolError(f"Fichier introuvable : {self.rel(p)}")
+        if p.stat().st_size > MAX_READ:
+            raise ToolError("Fichier de plus de 25 Mo : trop gros à lire.")
+        raw = p.read_bytes()
+        if b"\x00" in raw[:4096]:
+            raise ToolError("Ce n'est pas un fichier texte : utilise lire_fichier.")
+        try:
+            return source_of(raw)
+        except UnicodeDecodeError as exc:
+            raise ToolError("Ce n'est pas un fichier texte en UTF-8.") from exc
 
     def _made(self, p, content):
         try:
@@ -271,26 +492,43 @@ class Folder:
 
     def append(self, chemin, texte, **_):
         p = self.path(chemin, new=True)
-        if p.suffix.lower() in (".docx", ".xlsx", ".pptx", ".pdf", ".odt", ".ods", ".odp", ".rtf", ".epub") or archives.archive_ext(p.name):
+        if p.suffix.lower() in DOCUMENTS or archives.archive_ext(p.name):
             raise ToolError("Ajoute dans un fichier .csv ou .txt, puis utilise convertir.")
-        before = self._plain(p) if p.exists() else ""
-        return self.put(p, (before + ("\n" if before and not before.endswith("\n") else "") + str(texte) + "\n").encode("utf-8"))
-
-    def _plain(self, p):
-        try:
-            return p.read_bytes().decode("utf-8-sig")
-        except UnicodeDecodeError as exc:
-            raise ToolError("Ce n'est pas un fichier texte en UTF-8.") from exc
+        before, style = self._source(p) if p.exists() else ("", {})
+        return self.put(p, source_bytes(before + ("\n" if before and not before.endswith("\n") else "") + str(texte) + "\n", style))
 
     def replace(self, chemin, ancien, nouveau="", **_):
         p = self.path(chemin)
-        if not p.is_file():
-            raise ToolError("Fichier introuvable.")
-        body = self._plain(p)
-        n = body.count(str(ancien))
+        body, style = self._source(p)
+        old, new = str(ancien).replace("\r\n", "\n"), str(nouveau).replace("\r\n", "\n")
+        n = body.count(old)
         if n != 1:
             raise ToolError("Texte introuvable : relis le fichier." if not n else f"Ce texte apparaît {n} fois : donne un passage plus long.")
-        return self.put(p, body.replace(str(ancien), str(nouveau)).encode("utf-8"))
+        return self._edited(p, body.replace(old, new), style, body[:body.index(old)].count("\n") + 1, new.count("\n") + 1, body if new.strip() else "")
+
+    def replace_lines(self, chemin, debut, fin, contenu="", **_):
+        """Remplace les lignes ``debut`` à ``fin`` comprises. ``fin`` = ``debut`` - 1 : insère avant ``debut``."""
+        p = self.path(chemin)
+        body, style = self._source(p)
+        rows, first, last = body.split("\n"), self._int(debut, 0), self._int(fin, -1)
+        if not (1 <= first <= len(rows) + 1 and first - 1 <= last <= len(rows)):
+            raise ToolError(f"Lignes invalides : ce fichier va de 1 à {len(rows)}.")
+        new = str(contenu).replace("\r\n", "\n")
+        new = new[:-1] if new.endswith("\n") else new
+        if re.match(r"\s*\d+\| ", new):
+            raise ToolError("Donne le texte sans les numéros de ligne.")
+        put = new.split("\n") if str(contenu) else []
+        said = self._edited(p, "\n".join(rows[:first - 1] + put + rows[last:]), style, first, len(put), body if put else "")
+        gone = rows[first - 1:last]
+        return said + ("\nLignes retirées :\n" + numbered([x[:300] for x in gone[:12]], first) + (f"\n… et {len(gone) - 12} autres" if len(gone) > 12 else "") if gone else "")
+
+    def _edited(self, p, text, style, first, count, before=""):
+        """Écrit, puis montre l'endroit modifié : l'IA voit son erreur tout de suite."""
+        said = self.put(p, source_bytes(text, style))
+        rows, a = text.split("\n"), max(1, first - 3)
+        b = min(len(rows), first + min(count, 40) + 2)
+        return f"{said}\n" + numbered([x[:300] for x in rows[a - 1:b]], a) + self._warn(p, text) + (
+            f"\nATTENTION, ce changement a retiré {', '.join(gone[:5])} du fichier. Si ce n'est pas voulu, remets tout de suite la ligne qui manque." if (gone := lost(before, text)) else "")
 
     def convert(self, source, destination, **_):
         p, q = self.path(source), self.path(destination, new=True)
@@ -347,7 +585,7 @@ class Folder:
                 + (f"\nLaissés de côté (déjà présents, trop gros ou illisibles) : {', '.join(left[:20])}" if left else "") + (f"\n{cut}" if cut else ""))
 
     def move(self, source, destination, **_):
-        p, q = self.path(source), self.path(destination, new=True)
+        p, q = self._writable(self.path(source)), self._writable(self.path(destination, new=True))
         if p == self.root or not p.exists():
             raise ToolError("Fichier introuvable.")
         if q.is_dir() and p.is_file():
@@ -363,7 +601,7 @@ class Folder:
         return f"Déplacé : {op['path']} vers {op['to']}"
 
     def copy(self, source, destination, **_):
-        p, q = self.path(source), self.path(destination, new=True)
+        p, q = self.path(source), self._writable(self.path(destination, new=True))
         if not p.is_file():
             raise ToolError("Fichier introuvable.")
         if q.is_dir():
@@ -378,14 +616,14 @@ class Folder:
         return f"Copié : {self.rel(q)}"
 
     def mkdir(self, chemin, **_):
-        p = self.path(chemin, new=True)
+        p = self._writable(self.path(chemin, new=True))
         if p.exists():
             return "Ce dossier existe déjà."
         self._parents(p / "x")
         return f"Dossier créé : {self.rel(p)}"
 
     def delete(self, chemin, **_):
-        p = self.path(chemin)
+        p = self._writable(self.path(chemin))
         if p == self.root or not p.exists():
             raise ToolError("Fichier introuvable.")
         rel, name = self.rel(p), f"{len(self.ops):04d}-{p.name}"
@@ -396,6 +634,131 @@ class Folder:
     def _keep_as(self, p, name):
         self.keep.mkdir(parents=True, exist_ok=True)
         shutil.move(str(p), str(self.keep / name))
+
+    # ----- commandes : ce qu'un programme change est noté après coup, donc annulable aussi
+    def before_command(self):
+        """Garde une copie des fichiers du dossier. Seuls ceux qui ont bougé depuis la dernière commande sont recopiés."""
+        if self.store is None:
+            self.store = self.keep / f"avant-{secrets.token_hex(4)}"
+        self.store.mkdir(parents=True, exist_ok=True)
+        base, total = {}, 0
+        for n, p in enumerate(self.walk()):
+            if n >= WATCH_FILES:
+                break
+            st, rel = p.stat(), self.rel(p)
+            mark, old = (st.st_size, st.st_mtime_ns), self.base.get(rel)
+            total += st.st_size
+            if old and old[:2] == mark and (old[2] is None or (self.store / old[2]).is_file()):
+                base[rel] = old
+                continue
+            name = None
+            if st.st_size <= WATCH_ONE and total <= WATCH_TOTAL:
+                name = secrets.token_hex(8)
+                try:
+                    shutil.copy2(p, self.store / name)
+                except OSError:
+                    name = None
+            base[rel] = (*mark, name)
+        kept = {x[2] for x in base.values()}
+        for x in self.base.values():
+            if x[2] and x[2] not in kept:
+                (self.store / x[2]).unlink(missing_ok=True)
+        self.base = base
+        self.dirs = {self.rel(d) for d in self._folders()}
+
+    def _folders(self):
+        for folder, dirs, _ in os.walk(self.root):
+            dirs[:] = sorted(d for d in dirs if d not in SKIP and not (Path(folder) / d).is_symlink())
+            yield from (Path(folder) / d for d in dirs)
+
+    def after_command(self):
+        """Compare avec la copie, note chaque changement et dit ce qui a bougé."""
+        now, ops, lost = {}, [], []
+        for p in self.walk():
+            st = p.stat()
+            now[self.rel(p)] = (st.st_size, st.st_mtime_ns)
+        ops += [{"op": "dossier", "path": d} for d in sorted({self.rel(d) for d in self._folders()} - self.dirs)]
+        whole = len(self.base) < WATCH_FILES
+
+        def take(name, rel):
+            target = f"{len(self.ops) + len(ops):04d}-{Path(rel).name}"
+            shutil.move(str(self.store / name), str(self.keep / target))
+            return target
+        for rel in sorted(now.keys() | self.base.keys()):
+            old, new = self.base.get(rel), now.get(rel)
+            if old is None:
+                if whole:
+                    ops.append({"op": "cree", "path": rel, "backup": None, "sha": digest(self.root / rel), "by": "commande"})
+            elif new == old[:2]:
+                continue
+            elif old[2] is None:
+                lost.append(rel)
+            elif new is None:
+                ops.append({"op": "supprime", "path": rel, "backup": take(old[2], rel), "by": "commande"})
+            elif digest(self.root / rel) != digest(self.store / old[2]):
+                sha = digest(self.root / rel)
+                ops.append({"op": "modifie", "path": rel, "backup": take(old[2], rel), "sha": sha, "by": "commande"})
+        self.ops.extend(ops)
+        if ops:
+            self.saved()
+        words = {"cree": "créé", "modifie": "modifié", "supprime": "supprimé"}
+        rows = [f"{words[o['op']]} : {o['path']}" for o in ops if o["op"] != "dossier"]
+        out = "Fichiers changés par cette commande :\n" + "\n".join(rows[:30]) + (f"\n… et {len(rows) - 30} autres" if len(rows) > 30 else "") if rows else ""
+        if lost or not whole:
+            out += ("\n" if out else "") + "Dossier ou fichier trop gros pour garder une copie : ces changements ne pourront pas être annulés" + (" : " + ", ".join(lost[:10]) if lost else ".")
+        return out
+
+    def forget(self):
+        """Fin du travail : les copies d'avant commande qui n'ont servi à rien."""
+        if self.store is not None:
+            shutil.rmtree(self.store, ignore_errors=True)
+        self.base, self.store = {}, None
+
+    # ----- avant / après
+    def compare(self):
+        """État de départ de chaque fichier changé : [{"path", "from", "state", "before", "after"}]. Rejoue ``ops`` sans rien toucher."""
+        files, gone = {}, {}
+        for op in self.ops:
+            kind, path = op["op"], op["path"]
+            if kind == "dossier":
+                continue
+            if kind == "cree":
+                files[path] = gone.pop(path, None) or {"from": path, "backup": None, "new": True}
+            elif kind == "modifie":
+                row = files.setdefault(path, {"from": path, "backup": op["backup"], "new": False})
+                if not row["new"] and not row["backup"]:
+                    row["backup"] = op["backup"]
+            elif kind == "deplace":
+                moved = {k: v for k, v in files.items() if k == path or k.startswith(path + "/")}
+                for k in moved:
+                    files[op["to"] + k[len(path):]] = files.pop(k)
+                if path not in moved and (self.root / op["to"]).is_file():
+                    files[op["to"]] = {"from": path, "backup": None, "new": False}
+                elif not moved:
+                    files[op["to"] + "/"] = {"from": path + "/", "backup": None, "new": False}
+            elif kind == "supprime":
+                inside = [k for k in files if k == path or k.startswith(path + "/")]
+                old = files.get(path)
+                for k in inside:
+                    files.pop(k)
+                if not (old and old["new"]):
+                    gone[path] = {"from": (old or {}).get("from", path), "backup": (old or {}).get("backup") or op["backup"], "new": False}
+        out = []
+        for path, row in [*files.items(), *((p, {**r, "gone": True}) for p, r in gone.items())]:
+            now = self.root / path
+            old = self.keep / row["backup"] if row["backup"] else (now if not row["new"] else None)
+            before = old.read_bytes() if old and old.is_file() else None
+            after = now.read_bytes() if not row.get("gone") and now.is_file() else None
+            if before == after and row["from"] == path:
+                continue
+            state = "supprimé" if row.get("gone") else "nouveau" if row["new"] else "déplacé" if row["from"] != path else "modifié"
+            out.append({"path": path, "from": row["from"], "state": state, "before": before, "after": after})
+        return sorted(out, key=lambda r: r["path"])
+
+    def diff(self, chemin="", **_):
+        rows = [r for r in self.compare() if not chemin or r["path"] == self.rel(self.path(chemin))]
+        text = "\n".join(f"{r['path']} : {r['state']}\n{unified(r)[0]}".rstrip() for r in rows)
+        return text[:PAGE] + ("\n[… coupé : donne « chemin » pour voir un seul fichier]" if len(text) > PAGE else "") or "Aucun changement pour l'instant."
 
     def undo(self):
         """Annule les changements, du dernier au premier. Un fichier retouché depuis par la personne n'est jamais écrasé."""
@@ -437,15 +800,37 @@ class Folder:
         return {"undone": done, "kept": kept}
 
 
+def unified(row, context=3, limit=400_000):
+    """Lignes changées d'un fichier : (texte au format diff, lignes ajoutées, lignes retirées)."""
+    import difflib
+    sides = []
+    for raw in (row["before"], row["after"]):
+        if raw is None:
+            sides.append([])
+            continue
+        if b"\x00" in raw[:4096] or len(raw) > limit * 5:
+            return "(fichier qui n'est pas du texte, ou trop gros)", 0, 0
+        sides.append(raw.decode("utf-8", "replace").replace("\r\n", "\n").split("\n"))
+    lines = list(difflib.unified_diff(*sides, lineterm="", n=context))[2:]
+    text = "\n".join(lines)
+    return (text[:limit] + ("\n[… coupé]" if len(text) > limit else ""), sum(x.startswith("+") for x in lines), sum(x.startswith("-") for x in lines))
+
+
 def folder_tools(f):
     return [
-        Tool("lister", "dossier", "lire", "fichiers du dossier confié et de ses sous-dossiers.", f.list, {"chemin?": ""}),
+        Tool("lister", "dossier", "lire", "fichiers du dossier confié et de ses sous-dossiers.", f.list, {"chemin?": "", "motif?": "par exemple *.py"}),
+        Tool("plan_du_code", "dossier", "lire", "d'un dossier : ses fichiers de code et leur rôle. D'un fichier : ses fonctions et leurs lignes. À lire en premier.", f.outline, {"chemin?": ""}),
+        Tool("chercher_code", "dossier", "lire", "toutes les lignes qui contiennent un texte exact, avec fichier et numéro de ligne.", f.grep, {"texte": "", "chemin?": "", "fichiers?": "par exemple *.js"}),
+        Tool("lire_lignes", "dossier", "lire", "lignes numérotées d'un fichier de code ou de texte.", f.lines, {"chemin": "", "debut?": "", "nombre?": ""}),
         Tool("lire_fichier", "dossier", "lire", "texte d'un fichier : PDF, Word, Excel, LibreOffice, image, code, ou contenu d'une archive…", f.read, {"chemin": "", "debut?": ""}),
         Tool("chercher", "dossier", "lire", "fichiers dont le nom ou le contenu contient un texte.", f.find, {"texte": "", "chemin?": ""}),
         Tool("ecrire_fichier", "ecriture", "ecrire", "crée ou remplace un fichier entier. Pour .xlsx et .ods, donne du CSV avec « ; ». Pour .pdf, .docx, .pptx, .odt, .rtf et .epub, donne du Markdown.", f.write,
              {"chemin": "", "contenu": ""}),
         Tool("ajouter_texte", "ecriture", "ecrire", "ajoute des lignes à la fin d'un .csv, .txt ou .md. Utile pour un long tableau, ligne par ligne.", f.append, {"chemin": "", "texte": ""}),
         Tool("remplacer_texte", "ecriture", "ecrire", "remplace un passage exact et unique d'un fichier texte.", f.replace, {"chemin": "", "ancien": "", "nouveau?": ""}),
+        Tool("remplacer_lignes", "ecriture", "ecrire", "remplace les lignes debut à fin d'un fichier de code, après les avoir lues. fin = debut - 1 insère sans rien remplacer. Sans contenu, les lignes sont supprimées.",
+             f.replace_lines, {"chemin": "", "debut": "", "fin": "", "contenu?": "sans les numéros de ligne"}),
+        Tool("voir_changements", "ecriture", "lire", "avant et après de ce que tu as changé dans ce travail. À relire avant de finir.", f.diff, {"chemin?": ""}),
         Tool("convertir", "ecriture", "ecrire", "fabrique un fichier d'un autre format, par exemple tableau.csv vers tableau.xlsx, ou rapport.md vers rapport.pdf.", f.convert, {"source": "", "destination": ""}),
         Tool("compresser", "ecriture", "ecrire", "met un fichier ou un dossier dans une archive .zip, .tar.gz ou .7z.", f.pack, {"source": "", "destination": ""}),
         Tool("extraire", "ecriture", "ecrire", "extrait une archive dans un sous-dossier, sans remplacer de fichier.", f.unpack, {"source": "", "destination": ""}),

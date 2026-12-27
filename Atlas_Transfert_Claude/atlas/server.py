@@ -51,7 +51,7 @@ from .neural_live import paquets
 
 STATIC = Path(__file__).parent / "static"
 DATA = Path(os.getenv("LOCALAPPDATA", Path.home() / ".local/share")) / "Atlas IA Local"
-SCREEN = ("/app.js","/code.js","/agent.js","/telecharger.js","/atelier.js","/savoir.js","/puce.js","/parc.js","/noyau.js","/neural.js","/neural-page.js","/style.css","/themes.css","/atelier.css","/parc.css","/noyau.css","/neural.css")   # fichiers de l'interface
+SCREEN = ("/app.js","/code.js","/agent.js","/telecharger.js","/atelier.js","/savoir.js","/puce.js","/parc.js","/voisins.js","/noyau.js","/creations.js","/creations.css","/neural.js","/neural-page.js","/style.css","/themes.css","/atelier.css","/parc.css","/noyau.css","/neural.css")   # fichiers de l'interface
 PUCE = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'"   # puces imitées : du calcul, sans aucun accès au réseau ni aux données
 QUIET = {"/api/neural","/api/neural/window"}   # Atlas Neural Live ne se montre pas lui-même
 MAX_BODY = 36 * 1024 * 1024   # fichiers joints de 25 Mo encodés en base64
@@ -143,6 +143,8 @@ class State:
         self.studio.on_success=on_success
         # Intelligence évolutive (ACEE, DNGE, ANRE, Guardian) : rien ne démarre sans activation explicite.
         self.evolutive=Evolutive(path)
+        from .comprehension import Journal
+        self.journal=Journal(path)   # v0.63.0 : des nombres par jour, jamais un texte
         self.explorer.allowed=self.sites.allowed=self.topics.allowed=self.teacher.allowed=self.lab.allowed=lambda:self.evolutive.mode!="strict"
         # Autodiagnostic au démarrage : réparations légères automatiques, le reste en un clic.
         self.files=Files(path)
@@ -179,8 +181,11 @@ class State:
         self.agent=self.plus.agent
         from .parc import Parc
         self.parc=Parc(self)   # v0.48.0 : mini-datacenter
+        self.parc.queue.done,self.parc.queue.handicap=self.evolutive.machine_run,self.evolutive.handicap   # v0.63.0 : durées par appareil
         self.plus.phone.compute=self.parc.page
         self.plus.phone.brain=self.parc.page_model
+        from .briques import Briques
+        self.briques=Briques(self)   # v0.63.0 : « Créations d'Atlas »
         from .noyau import Core
         self.core=Core(self)   # v0.49.0 : ce PC, ses appareils et ce qu'ils font
         from .neural_live.carte import Live
@@ -395,6 +400,7 @@ class Handler(BaseHTTPRequestHandler):
             data = (STATIC/name).read_bytes()
             if path in ("/","/neural"):
                 from . import interface
+                if os.getenv("ATLAS_ESSAI")=="1":data = data.replace(b"<title>",b"<title>[Essai] ",1)
                 data = interface.paint(data.replace(b"__ATLAS_TOKEN__",self.state.token.encode("ascii")),interface.load(self.state.path))
                 if os.getenv("ATLAS_MOBILE")=="1":
                     data=data.replace(b'value="auto" selected>Automatique</option><option value="on">Forc',b'value="auto">Automatique</option><option value="on">Forc').replace(b'value="off">D',b'value="off" selected>D')
@@ -447,7 +453,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(self.state.core.view())   # appareils connectés, charge, agent et skill en cours
             elif path == "/api/neural":
                 q=lambda k,d="":query.get(k,[d])[0]
-                self.json(self.state.neural_live.view(int(q("after","0")),int(q("version","-1")),q("selected"),q("opened")))
+                from . import interface
+                self.json({**self.state.neural_live.view(int(q("after","0")),int(q("version","-1")),q("selected"),q("opened")),"theme":interface.look(interface.load(self.state.path))})
             elif path == "/api/load":
                 self.json(self.state.load.read())   # charge CPU, GPU, RAM et VRAM en direct
             elif path == "/api/activity":
@@ -618,6 +625,9 @@ class Handler(BaseHTTPRequestHandler):
                 views={"status":evo.status,"acee":evo.view_acee,"dnge":evo.view_dnge,"anre":evo.view_anre,"guardian":evo.view_guardian,
                        "events":evo.events}
                 if name=="report":self.json(evo.view_report((query.get("day") or [None])[0]))
+                elif name=="progres":
+                    from .progres import view as progress_view
+                    self.json(progress_view(self.state))
                 elif name in views:
                     if name=="anre":evo.ensure_proposals()
                     self.json(views[name]())
@@ -652,6 +662,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.json({"error":"Adresse inconnue."} if r is None else r,404 if r is None else 200)
             elif path == "/api/parc" or path.startswith("/api/parc/"):
                 self.json(self.state.parc.get(path[len("/api/parc"):].strip("/"),{k:v[0] for k,v in query.items()}))
+            elif path == "/api/creations" or path.startswith("/api/creations/"):
+                self.json(self.state.briques.get(path[len("/api/creations"):].strip("/"),{k:v[0] for k,v in query.items()}))
             elif path == "/api/notes":
                 self.json(self.state.memory.list_notes())
             elif path == "/api/note":
@@ -681,6 +693,8 @@ class Handler(BaseHTTPRequestHandler):
             elif path.startswith("/api/plus/"):
                 r=self.state.plus.post(path[len("/api/plus/"):],data)
                 self.json({"error":"Adresse inconnue."} if r is None else r,404 if r is None else 200)
+            elif path.startswith("/api/creations/"):
+                self.json(self.state.briques.post(path[len("/api/creations/"):],data))
             elif path.startswith("/api/parc/"):
                 self.json(self.state.parc.post(path[len("/api/parc/"):],data))
             elif path == "/api/activity/config":
@@ -1359,7 +1373,10 @@ class Handler(BaseHTTPRequestHandler):
                         num_ctx=num_ctx or 8192,num_predict=num_predict or 2048,expert_advice=advice,
                         skills_context=skills_context,skills_used=skills_used,files=files,think=data.get("think") is True,images=images,
                         tools=tools,call_tool=lambda info,args:self.state.plus.call(info,args,sees),
-                        approve=self.state.ask_approval,level=level if is_uncensored(model) else "normal",knowledge=knowledge,devices="" if online else self.state.core.brief(user))
+                        approve=self.state.ask_approval,level=level if is_uncensored(model) else "normal",knowledge=knowledge,devices="" if online else self.state.core.brief(user),
+                        auto_think=data.get("auto_think",True) is not False)
+                    if not brief and not user.strip().startswith("="):
+                        self.state.journal.add(**{"réponses":1,"à_côté":bool(meta.get("misread")),"réflexions":bool(meta.get("auto_think")),"manuel":bool(meta.get("manual"))})
                     if routing:meta["routing"]={k:routing[k] for k in ("domain","label","why","learned") if k in routing}
                     if meta.get("metrics",{}).get("tokens_per_sec"):self.state.parc.last_speed={k:meta["metrics"].get(k) for k in ("model","tokens_per_sec","timestamp")}
                     if team and not meta.get("metrics",{}).get("cancelled"):
@@ -1448,7 +1465,8 @@ def main():
         return
     from . import mesdonnees
     mesdonnees.resume(mesdonnees.Places(data=args.data_dir))   # « Reprendre mes données » : avant d'ouvrir la base
-    state = State(args.data_dir, autostart_setup=True)
+    essai = os.getenv("ATLAS_ESSAI")=="1"   # v0.63.0 : copie de travail ouverte à côté (programme.py) : elle n'installe rien et ne touche pas aux raccourcis
+    state = State(args.data_dir, autostart_setup=not essai)
     server = AppServer(("127.0.0.1",args.port),Handler)
     server.state = state
     url = f"http://127.0.0.1:{server.server_port}/"
@@ -1456,7 +1474,7 @@ def main():
     print(f"\nAtlas IA Local — interface : {url}\nDonnées : {state.path}\n"
           "Ne ferme pas cette fenêtre pendant l'utilisation. Ctrl+C pour arrêter.\n",flush=True)
     state.plus.start(("127.0.0.1",server.server_port))
-    state.parc.start()
+    if not essai:state.parc.start()
     # Sans console (Atlas-IA.exe), l'activité défile dans une fenêtre noire à part ; avec DEMARRER.bat /console, ici même.
     from . import __version__
     from .activity import Watcher
@@ -1465,15 +1483,15 @@ def main():
     state.activity.say("atlas",f"Atlas {__version__} démarre ({time.strftime('%d/%m/%Y')}).")
     state.watcher = Watcher(state,state.activity)
     state.watcher.start()
-    if os.name=="nt" and not console and args.no_browser and state.activity.at_start:
+    if os.name=="nt" and not console and args.no_browser and state.activity.at_start and not essai:
         try:state.activity.open_window(focus=False)
         except OSError as exc:print("Fenêtre d'activité :",exc,file=sys.stderr)
-    if not args.no_ollama:
+    if not args.no_ollama and not essai:
         threading.Thread(target=state.engine.start_and_resume,daemon=True).start()
         threading.Thread(target=state.hub.daily,args=(threading.Event(),),daemon=True).start()   # v0.28.0 : nouveautés des IA installées
     # v0.9.8 : les anciens raccourcis (DEMARRER.bat, icône Windows) pointent vers Atlas-IA.exe et son icône.
     from .raccourcis import reparer as reparer_raccourcis
-    threading.Thread(target=reparer_raccourcis,kwargs={"log":print},daemon=True).start()
+    if not essai:threading.Thread(target=reparer_raccourcis,kwargs={"log":print},daemon=True).start()
     if not args.no_browser:
         webbrowser.open(url)
     try:

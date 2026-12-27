@@ -116,7 +116,7 @@ def _items(memory, selection):
             for note, question, answer in sorted(training_rows(c), key=lambda r: -len(goals & words(r[1]))):
                 items.append(("lecons", note, question[:120], [(question, answer)]))
         if "personal_facts" in tables:
-            facts = [dict(r) for r in c.execute("SELECT id,text FROM personal_facts ORDER BY updated DESC, id DESC")]
+            facts = [dict(r) for r in c.execute("SELECT id,text FROM personal_facts WHERE off=0 ORDER BY updated DESC, id DESC")]
             kept = [f for f in facts if f["id"] not in selection["exclude_facts"]]
             for f in facts:
                 items.append(("souvenirs", f["id"], f["text"][:120],
@@ -130,7 +130,7 @@ def _items(memory, selection):
             free = {r[0] for r in c.execute("SELECT l.note FROM learned l JOIN explorer_visits v ON v.url=l.url WHERE v.license<>''")}
         if "site_pages" in tables:             # v0.37.0 : pages d'un site appris, avec la même règle
             free |= {r[0] for r in c.execute("SELECT note FROM site_pages WHERE license<>'' AND note IS NOT NULL")}
-        for r in c.execute("SELECT id,title,text,kind FROM notes ORDER BY updated DESC"):
+        for r in c.execute("SELECT id,title,text,kind FROM notes WHERE off=0 ORDER BY updated DESC"):
             src = note_source(r["kind"])
             if src == "web" and r["id"] in free:
                 src = "web_libre"

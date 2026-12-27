@@ -79,14 +79,20 @@ class Learning:
             raise Stopped()
 
     def view(self):
-        return {"running": self.running, "message": self.message, "progress": round(self.progress, 2), "error": self.error, "report": self.report, "tasks": {k: tasks_data.get(k)["titre"] for k in tasks_data.TASKS}, "hows": HOWS}
+        return {"running": self.running, "message": self.message, "progress": round(self.progress, 2), "error": self.error, "report": self.report, "tasks": {k: tasks_data.get(k)["titre"] for k in self._names()}, "hows": HOWS}
+
+    def _names(self):
+        """Tous les exercices, y compris ceux qu'Atlas s'est inventés."""
+        store = getattr(getattr(self.parc.state, "evolutive", None), "store", None)
+        return tasks_data.names(store) if store else list(tasks_data.TASKS)
 
     def due(self):
         """Une expérience lancée toute seule, au plus une par heure. Les appareils la font ; ce PC ne la reprend que s'il n'en reste aucun."""
         if self.running or time.time() - self.last_run < EVERY:
             return
         turn = int(time.time() // EVERY)
-        self.launch(list(tasks_data.TASKS)[turn % len(tasks_data.TASKS)], "commun" if turn % 4 == 3 else "concours", seed=turn % 10 ** 6, alone=True)
+        names = self._names()
+        self.launch(names[turn % len(names)], "commun" if turn % 4 == 3 else "concours", seed=turn % 10 ** 6, alone=True)
 
     def launch(self, name, how, seed=None, alone=False):
         task = tasks_data.get(name)
@@ -212,7 +218,7 @@ class Learning:
             return "Refusé : la note recalculée par l'usine neuronale est différente.", False
         before = dnge.active(name)
         old = json.loads(before["metrics"]).get("test_scellé", 0) if before else None
-        metrics = {"validation": best["validation"], "test_scellé": again, "paramètres": appareil.count(best["plan"]), "durée_s": round(sum(w["secondes"] for w in best["travail"].values()), 1), "appareil": "mini-datacenter"}
+        metrics = {"validation": best["validation"], "test_scellé": again, "paramètres": appareil.count(best["plan"]), "durée_s": round(sum(w["secondes"] for w in best["travail"].values()), 1), "appareil": "mini-datacenter", "machines": [self.parc.name(i) for i in best["travail"]]}
         kept = old is None or again >= old
         nid = dnge.save(model, spec, name, metrics, "mini-datacenter", before["id"] if before else None, state="candidat" if kept else "rejeté")
         if kept:

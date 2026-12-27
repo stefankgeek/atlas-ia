@@ -165,6 +165,9 @@ class CoreTests(test_plus.Base):
                 {"kind": "agent", "name": "Rédacteur", "id": "x", "description": "", "body": "Écris."}, [{"kind": "skill", "name": "Écrire clairement", "id": "y", "description": "", "body": "Court."}])):
             self.post("/api/chat", {"chat": cid, "message": "Écris une phrase sur la mer"})
         self.assertEqual({k: seen[0][0][k] for k in ("what", "agent", "skills", "model")}, {"what": "Réponse en cours", "agent": "Rédacteur", "skills": ["Écrire clairement"], "model": "local:8b"})
+        end = time.monotonic() + 5              # la réponse arrive juste avant d'être notée comme finie
+        while self.core.work()[1] is None and time.monotonic() < end:
+            time.sleep(.02)
         now, last = self.core.work()
         self.assertEqual((now, last["agent"]), ([], "Rédacteur"))
 

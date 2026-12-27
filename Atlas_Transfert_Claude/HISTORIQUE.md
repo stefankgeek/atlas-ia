@@ -6,6 +6,78 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.63.0 : une IA qui comprend mieux, grandit seule, et des PC qui travaillent ensemble
+
+### Elle comprend mieux ce que tu demandes
+
+- **Elle relit mieux la discussion** : le début de la conversation reste en tête, et la longueur relue augmente quand la carte a la place.
+- **Questions sur Atlas** : elle consulte son manuel avant de répondre. Les skills sans rapport ne s'invitent plus dans la réponse.
+- **Réflexion automatique** : elle réfléchit seulement quand la question est difficile.
+- **« Non, ce n'est pas ça »** : elle repart de ta question. Le bouton « Cette fois c'est bon, retiens-le » garde la bonne réponse.
+
+### Elle grandit seule
+
+- **Réparation** : depuis la création de l'usine neuronale, les réseaux ne gagnaient presque jamais de neurones, à cause d'une erreur dans le code. Ils grandissent maintenant, et chaque changement passe un examen.
+- **Exercices inventés** : quand elle réussit, elle s'en crée de plus difficiles. Elle règle aussi sa vitesse de calcul, et apprend quelle machine confier à quelle tâche.
+- **Entraîner une grande IA sans grosse carte** : Atlas lit l'IA couche par couche depuis le disque. Les modèles MoE aussi. Une machine NVIDIA reliée peut faire le calcul ; ton PC fait toujours passer l'examen.
+- **Elle continue tant qu'elle progresse** sur des questions mises de côté, puis garde sa meilleure version.
+- **Apprendre sans oublier** : elle revoit aussi des questions générales pendant l'entraînement. L'examen vérifie 12 autres connaissances ; une seule perdue, et la version est refusée.
+- **Bits** : « Ses progrès » dit si ta carte a la place pour une version plus précise. Un modèle MoE garde au moins 4 bits en débordant sur la mémoire vive.
+- **« Ses progrès »**, nouvelle page : scores avant et après, neurones, réponses à côté semaine par semaine, et ce que le matériel permet. Rien ne dépend d'une liste de cartes.
+
+Code : `atlas/comprehension.py`, `atlas/progres.py`, `atlas/morceaux.py`, `atlas/greffe.py`, `atlas/evolutive/`. Tests : `tests/test_comprehension.py`, `tests/test_morceaux.py`, `tests/test_croissance.py`. Mode d'emploi : fiches « Comment ton IA se développe » et « Entraîner une grande IA sans grosse carte ».
+
+### Tes PC travaillent ensemble, d'un clic
+
+- **Mes autres PC** : Atlas trouve tes PC où il est ouvert. « Inviter » affiche la demande sur l'autre écran, avec le même code des deux côtés. Tu acceptes pour 1, 4, 12 ou 24 heures, ou pour toujours. Plus de lien à copier.
+- **Avec ou sans Tailscale** : par Tailscale, rien ne s'ouvre dans le pare-feu. Sans lui, une case permet de rester sur le réseau de la maison.
+- **Puissance en %** : un curseur de 10 à 100 % par appareil, sur les deux PC. Le réglage le plus bas gagne. Une pause est possible quand quelqu'un se sert du PC, et son propre Atlas passe toujours avant.
+- **Notes et fiches réparties** : chaque machine libre prend une page ou une fiche. Un PC qui a Atlas prête aussi son IA, sans la modifier.
+- **Contrôle** : une information dont le nombre n'est pas dans la source est retirée. Ton PC refait un texte trop douteux, et la note de chaque réseau.
+- **IA plus grosse que la mémoire** : carte graphique, mémoire, machines reliées et SSD servent ensemble. C'est lent, surtout sans modèle MoE.
+- **Mesures gardées** : chaque essai réel, réussi ou raté, reste sur ton PC pour améliorer la répartition.
+
+Code : `atlas/parc/sonnette.py`, `atlas/parc/controle.py`, `atlas/parc/strategie.py`, `atlas/background.py`. Tests : `tests/test_sonnette.py`, `tests/test_parc.py`. Mode d'emploi : fiches « Inviter un autre PC d'un clic » et « Choisir la puissance prêtée, en % ».
+
+### Atlas travaille dans un dossier de code, et sur son propre programme
+
+- **Dans un dossier** : « Confier un travail » lit le plan du code, cherche, change des lignes précises et vérifie la syntaxe. Il suit les consignes d'un fichier ATLAS.md, AGENTS.md ou CLAUDE.md.
+- **Commandes et tests** : nouveau droit, décoché au départ. Atlas te montre chaque commande avant de la lancer. Elle a les mêmes droits que toi sur le PC : lis-la avant d'accepter.
+- **Avant et après** : chaque ligne changée, en rouge et en vert. « Annuler les changements » remet aussi ce qu'une commande a modifié.
+- **Continuer la conversation** : donne une précision pendant le travail, ou la suite quand il est fini.
+- **Le programme d'Atlas** : Atlas modifie une copie, jamais l'Atlas ouvert. La copie est testée, essayée à part, puis installée seulement si tu le décides, au démarrage suivant.
+- **Retour en arrière** : une version qui ne démarre pas est annulée toute seule. « Revenir à la version officielle » ou REVENIR_VERSION_OFFICIELLE.bat défait tout. Tes discussions et tes données ne changent pas.
+- **Tout reste sur ton PC** : c'est ton IA locale qui travaille.
+
+Code : `atlas/agent.py`, `atlas/agent_outils.py`, `atlas/commandes.py`, `atlas/programme.py`. Tests : `tests/test_commandes.py`, `tests/test_programme.py`. Mode d'emploi : fiches « Coder avec Atlas dans un dossier » et « Faire travailler Atlas sur son propre programme ».
+
+### Créations d'Atlas : tu gardes la main
+
+- **Une page, une brique par création** : réseaux, réflexes, exercices inventés, réglage, skills, agents, notes de lecture, souvenirs, versions entraînées et changements du programme.
+- **Un interrupteur** : éteinte, une brique ne sert plus, et Atlas ne la refait pas.
+- **Une corbeille** : Atlas dit d'abord ce qui dépend de la brique. Tu la reprends comme elle était, ou tu l'effaces pour de bon.
+
+Code : `atlas/briques.py`, `atlas/evolutive/eteint.py`, `atlas/static/creations.js`. Tests : `tests/test_briques.py`. Mode d'emploi : fiche « Voir et éteindre ce qu'Atlas a créé ».
+
+### Le logo animé d'Atlas pendant les chargements
+
+- **Fenêtre de démarrage du PC** : le vrai logo d'Atlas, avec l'anneau et les points qui tournent, remplace l'ancien rond bleu. Il se fige si Atlas ne peut pas démarrer.
+- **Aux couleurs du thème choisi**, dès l'ouverture. Avec « Comme Windows », en clair ou en sombre selon le PC.
+- **Téléphone** : le logo animé n'existait que dans l'onglet « Calcul », quand le téléphone prêtait sa puissance. Il tourne maintenant à l'ouverture de la page et pendant qu'Atlas prépare sa réponse.
+- **La page du téléphone suit le thème choisi sur le PC**, à sa prochaine ouverture.
+- **Animations coupées dans le système** (l'économie de batterie d'Android peut le faire) : l'anneau s'éclaire doucement au lieu de rester immobile.
+
+Code : `atlas/static/logo-anime.css`, `atlas/static/telephone.*`, `atlas/telephone.py`, `bureau/`. Tests : `tests/test_logo_anime.py`. Mode d'emploi : fiches « Choisir les couleurs d'Atlas » et « Utiliser Atlas depuis ton téléphone ».
+
+### Neural Live suit le thème, trois nouveaux thèmes
+
+- **Atlas Neural Live prend les couleurs du thème choisi**, clair ou sombre : dans Atlas, dans la fenêtre du noyau et dans sa fenêtre séparée. Une fenêtre séparée déjà ouverte change en une à deux secondes.
+- **Sur fond clair**, les points et les liens sont dessinés comme de l'encre, avec des couleurs plus foncées. Chaque région garde sa teinte.
+- **Trois thèmes de plus** : Menthe (blanc et vert frais), Néon (violet très foncé, rose et cyan), Océan (bleu pétrole et turquoise).
+- **Le petit noyau du menu** reste sur le fond du menu, sombre dans tous les thèmes.
+
+Code : `atlas/static/themes.css`, `neural.css`, `neural.js`, `atlas/interface.py`. Tests : `tests/test_interface.py`, `tests/test_neural_live.py`. Mode d'emploi : fiches « Choisir les couleurs d'Atlas » et « Atlas Neural Live ».
+
 ## Nouveau v0.60.1 : « Arrêter la lecture » arrête vraiment
 
 - **Visite qui attend son tour** : quand « Apprendre un site » passait devant, la visite en pause d'office restait « en cours » et le bouton n'avait aucun effet. Il la coupe maintenant.

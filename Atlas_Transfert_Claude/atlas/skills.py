@@ -378,6 +378,7 @@ class Library:
             shutil.copytree(target.parent, dest / name, dirs_exist_ok=True)
         else:
             shutil.copy2(target, dest / target.name)
+        return dest / (name if kind == "skill" else target.name)
 
     def delete(self, ident):
         """Seules les créations personnelles se suppriment ; elles partent dans la corbeille."""
@@ -389,7 +390,7 @@ class Library:
                 raise ValueError("Les skills intégrés ou importés ne se suppriment pas : désactive-les.")
             name = Path(it["file"]).parent.name if it["kind"] == "skill" else Path(it["file"]).stem
             target = self._target(it["kind"], name)
-            self._backup(target, it["kind"], name)
+            copy = self._backup(target, it["kind"], name)
             if it["kind"] == "skill":
                 shutil.rmtree(target.parent)
             else:
@@ -397,4 +398,4 @@ class Library:
             self.state["enabled"].pop(it["id"], None)
             self._save_state()
             self.reload()
-            return {"ok": True, "corbeille": str(self.trash)}
+            return {"ok": True, "corbeille": str(self.trash), "copie": str(copy)}

@@ -528,7 +528,7 @@ class ServerTests(ServerBase):
         with patch("atlas.studio.prepare_status", return_value={"available": True, "images": {"python": True}, "message": ""}), \
                 patch("atlas.studio.parse_files", side_effect=[f["files"] for f in files]), patch("atlas.studio.run_tests", return_value=passed):
             job = self.post("/api/studio/start", {"spec": "la fonction zip", "runtime": "python", "model": CLOUD})["id"]
-            self.state.studio.thread.join(10)
+            self.state.studio.thread.join(130)       # Git range ensuite le skill créé : sous Windows il peut tarder, Atlas l'attend jusqu'à deux fois 60 s
         r = self.state.studio.get(job)
         self.assertEqual(r["state"], "passed", r["message"])
         self.assertEqual((r["online"]["label"], r["online"]["trainable"]), ("GPT-OSS 120B", True))

@@ -306,6 +306,25 @@ def close_phone(places, log=print):
     return []
 
 
+def close_bell(places, log=print):
+    """Retire aussi de Tailscale les deux chemins des autres PC : la sonnette et la porte du mini-datacenter."""
+    from .parc.porte import PORT as GATE
+    from .parc.sonnette import PORT as BELL
+    from .telephone import command, tailscale
+    if not tailscale():
+        return []
+    left = []
+    for port in (BELL, GATE):
+        try:
+            tcp = ((json.loads(command(["serve", "status", "--json"]) or "{}") or {}).get("TCP") or {}).get(str(port)) or {}
+            if tcp.get("TCPForward") == f"127.0.0.1:{port}":       # posé par Atlas ; un autre usage du port n'est pas touché
+                command(["serve", f"--tcp={port}", "off"])
+        except ValueError as exc:
+            log(f"Chemin {port} dans Tailscale : {exc}")
+            left.append(f"Le chemin {port} dans Tailscale")
+    return left
+
+
 def kicad_uninstaller():
     """Désinstallateur du KiCad trouvé sur ce PC, ou None."""
     from .pcb.kicad import find
@@ -579,6 +598,7 @@ def execute(plan, places, log=print):
     if not close_atlas(places, log):
         left.append("Une tâche d'Atlas encore ouverte")
     step("Accès par téléphone", lambda: close_phone(places, log))
+    step("Accès des autres PC", lambda: close_bell(places, log))
     for r in pick("origine"):                              # avant les modèles et les réglages, qui disent où sont ces copies
         step(r["label"], lambda r=r: [r["label"]] if remove_originals(r["name"], places) else [])
     step("Modèles", lambda: remove_models([r["name"] for r in pick("modele")], places, log))

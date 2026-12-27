@@ -52,6 +52,13 @@ SYNONYMS = {
     "creer": "create build", "construire": "build", "ameliorer": "improve refactor", "refactoriser": "refactor refactoring",
     "nettoyer": "cleanup refactor", "architecture": "architecture design system", "api": "api rest backend",
 }
+# v0.63.0 : mots présents dans presque toutes les demandes ou toutes les fiches. Seuls, ils ne choisissent rien : « crée-moi trois LED »
+# ne doit pas appeler un skill dont le seul point commun est « créer ».
+WEAK = set("""creer cree crees create build faire fais donne donner donnes donnee donnees information informations infos info utiliser utilise utilisant utilisez
+utilisateur utilisateurs demande demander demandes demandee complet complete puissant puissante modulable dedie dedies document documents fournis fourni fichier file
+app application code permet generer genere fournir exemple exemples lors lorsque souhaite souhaiter details detail base fonction fonctions fonctionnalite avancee developper
+tout toute pc ordinateur aide aider besoin connecte connecter liste list todo guide chose choses nouveau nouvelle new marche fonctionnement option options atlas
+road rouge vert bleu jour jours nom numero data system project projet page web website frontend plus premier dernier""".split())
 MARKERS = [  # (fichier ou dossier, mots-clés de recherche, libellé)
     ("package.json", "javascript typescript web frontend node", "Projet JavaScript / web"),
     ("tsconfig.json", "typescript", "TypeScript"),
@@ -177,7 +184,7 @@ class Selector:
                     continue
                 idf = math.log(1 + (n - index["df"][term] + 0.5) / (index["df"][term] + 0.5))
                 s += idf * f * (k1 + 1) / (f + k1 * (1 - b + b * length / index["avg"])) * min(qf, 2)
-            if s > 0:
+            if s > 0 and any(t in doc and t not in WEAK for t in q):
                 scores[ident] = s
         return scores
 
@@ -261,17 +268,18 @@ class Selector:
         n = self.config["max_skills"] if max_skills is None else max_skills
         from .page import wants_page
         page = wants_page(text)                                 # v0.45.0 : une page web prend le designer et son skill
-        chosen_agent = None
+        from .comprehension import about_atlas
+        chosen_agent, found = None, not about_atlas(text)       # v0.63.0 : sur Atlas lui-même, le manuel répond, pas un skill
         if agent not in ("auto", "none", "", None):
             chosen_agent = self.library.get(agent)
         elif agent == "auto":
-            best = [i for i in self.library.active("agent") if page and i["id"] == "builtin:agent:design"] or self.rank(text, "agent", limit=1)
+            best = [i for i in self.library.active("agent") if page and i["id"] == "builtin:agent:design"] or (self.rank(text, "agent", limit=1) if found else [])
             if best:
                 chosen_agent = self.library.get(best[0]["id"])
         skills = [self.library.get(i["id"]) for i in self.library.active("skill") if page and n and i["id"] == "builtin:skill:belle-page-web"]
         skills += [s for s in (self.library.linked(chosen_agent) if chosen_agent and n else []) if s["id"] not in {k["id"] for k in skills}][:n - len(skills)]   # puis ceux de l'agent
         have = {s["id"] for s in skills}
-        skills += [self.library.get(s["id"]) for s in (self.rank(text, "skill", limit=n) if len(skills) < n else []) if s["id"] not in have][:n - len(skills)]
+        skills += [self.library.get(s["id"]) for s in (self.rank(text, "skill", limit=n) if len(skills) < n and found else []) if s["id"] not in have][:n - len(skills)]
         return chosen_agent, skills
 
     def suggest_for_folder(self, folder, limit=6):

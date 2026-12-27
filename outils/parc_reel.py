@@ -25,7 +25,7 @@ from atlas.background import EngineShare                         # noqa: E402
 from atlas.evolutive.store import Store                          # noqa: E402
 from atlas.llamacpp import LlamaCpp                              # noqa: E402
 from atlas.load import LoadMonitor                               # noqa: E402
-from atlas.parc import Parc, appareil, porte                     # noqa: E402
+from atlas.parc import Parc, appareil, porte, strategie                     # noqa: E402
 
 porte.addresses = lambda: ["127.0.0.1"]
 report = {"systeme": platform.platform(), "puce": platform.machine(), "python": platform.python_version()}
@@ -58,6 +58,32 @@ class Engine:
 
     def capabilities(self, name):
         return ["completion"]
+
+
+def too_big(parc, s, ident):
+    """Petit modèle MoE déclaré plus gros que la mémoire libre : carte ou processeur, appareil et disque doivent servir ensemble."""
+    name, path = "stories-moe", WORK / "stories15M_MOE-F16.gguf"
+    if not path.is_file():
+        appareil.download("https://huggingface.co/ggml-org/stories15M_MOE/resolve/main/stories15M_MOE-F16.gguf", path, 73466432, "1240dfc1957df9f3550dd6c1d9e64b466fc2f452d8bc34bd4e45e1a1e2ca6055", lambda p: None, name)
+    before, spots = s.neurolab.source, parc.strategy.spots
+    s.neurolab.source = lambda n: (path, {})
+    m = strategie.anatomy([str(path)])
+    base = m["total"] - sum(m["experts"]) + m["kv"] * strategie.CTX * len(m["layers"])
+    lack = {"cpu": base + max(m["experts"]) * 1.2, "rpc": strategie.SPARE + max(m["experts"]) * 2.2, "gpu": 0}
+    parc.strategy.spots = lambda ids: [{**x, "free": lack[x["kind"]]} for x in spots(ids)]
+    try:
+        parc.strategy.launch(name)
+        until(lambda: not parc.strategy.running, 600, "essais d'une IA trop grosse")
+        rows = parc.config["results"][name]["rows"] if name in parc.config["results"] else []
+        step("ia_trop_grosse", [{k: x.get(k) for k in ("label", "lecture", "ecriture", "parts", "error") if x.get(k)} for x in rows])
+        if parc.strategy.error:
+            raise SystemExit(parc.strategy.error)
+        together = next(x for x in parc.strategy.history() if x["id"] == "cohesion")
+        assert not together["error"] and together["appareils"][0]["id"] == ident and any(p[0].startswith("RPC") and p[1] for p in together["parts"]), together
+        assert any(x["id"] == "ssd" and not x["error"] for x in parc.strategy.history()) or any(x["id"].startswith("couches") for x in parc.strategy.history())
+    finally:
+        s.neurolab.source, parc.strategy.spots = before, spots
+        parc.strategy.stop()
 
 
 def main():
@@ -128,10 +154,12 @@ def main():
                 step("reprise_s", round(time.monotonic() - killed, 1))
         step("reponse", {"caracteres": len(text), "apres_la_perte": parc.strategy.active["label"], "debut": text[:80], "fin": text[-80:]})
         assert parc.strategy.degraded and not parc.strategy.active["devices"] and len(text) > 300
+        gone = time.monotonic()
         device = subprocess.Popen([*client, "travailler"], env=env)
-        until(lambda: parc.live[ident].get("share"), 60, "retour de l'appareil")
+        until(lambda: parc.live[ident]["seen"] > gone and parc.live[ident].get("share"), 60, "retour de l'appareil")     # les nouvelles d'avant la coupure ne comptent pas
         step("retour", "appareil revenu tout seul")
         parc.strategy.stop()
+        too_big(parc, s, ident)
         parc.learning.launch("inversion", "commun", seed=5)
         until(lambda: not parc.learning.running, 600, "entraînement")
         if parc.learning.error:

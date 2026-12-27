@@ -68,12 +68,26 @@ async function rightsList(groups,helper=""){
   return Object.entries(groups).map(([id,label])=>({id,label,off:limit&&!limit.includes(id)?"Cet agent n'a pas ce droit.":off[id]||""}));
 }
 
+// --- Avant et après d'un fichier
+function diffView(files){
+  const box=el("div","diff-files");
+  if(!files.length)box.append(el("p","hint","Aucun changement."));
+  files.forEach((f,i)=>{
+    const d=el("details","diff-file"),s=el("summary","",f.state+" · "+(f.from!==f.path?f.from+" vers ":"")+f.path+" ");
+    s.append(el("span","diff-more","+"+f.more),document.createTextNode(" "),el("span","diff-less","−"+f.less));d.append(s);
+    const fill=()=>{if(d.querySelector("pre"))return;const pre=el("pre","diff-text");for(const line of f.text.split("\n"))pre.append(el("span",line[0]==="+"?"more":line[0]==="-"?"less":line.startsWith("@@")?"place":"",line+"\n"));d.append(pre)};
+    d.addEventListener("toggle",()=>{if(d.open)fill()});if(files.length<4&&i<3){d.open=true;fill()}box.append(d);
+  });
+  return box;
+}
+
 // --- Confier un travail
 const agentPanel=(()=>{
   const PILL={termine:"tested",echec:"warn",accord:"off",arrete:"off",interrompu:"off",prevoit:"loaded",en_cours:"loaded"};
   const OPS={cree:"Créé",ecrit:"Écrit",modifie:"Modifié",deplace:"Déplacé",supprime:"Supprimé",dossier:"Dossier créé"};
   let data=null,open="",seen="",timer=null,ready=false;
   const act=(path,body)=>async()=>{try{await plus(path,body);await load(true)}catch(e){dialogError(e)}};
+  const drafts={},diffs={};      // texte en cours d'écriture, et avant / après déjà chargés, gardés quand la liste se redessine
   function pendingCard(d){
     const p=d.pending,card=el("div","approval-card"),bar=el("div","approval-actions");
     const send=(more)=>act("agent/reply",{id:d.id,pending:p.id,...more});
@@ -87,9 +101,11 @@ const agentPanel=(()=>{
       bar.append(button("Fais au mieux",send({allow:false}),"secondary"),button("Répondre",()=>send({allow:true,text:ta.value})(),"primary"));
     }else{
       card.append(el("strong","",p.label),el("p","",p.text));if(p.why)card.append(el("p","hint","Sa raison : "+p.why));
-      card.append(el("pre","",Object.entries(p.arguments||{}).map(([k,v])=>k+" : "+(typeof v==="string"?v:JSON.stringify(v))).join("\n")));
+      card.append(el("pre","",p.tool==="lancer_commande"?p.arguments.commande:Object.entries(p.arguments||{}).map(([k,v])=>k+" : "+(typeof v==="string"?v:JSON.stringify(v))).join("\n")||"tous les fichiers changés"));
       const why=el("input");why.placeholder="Pourquoi tu refuses (facultatif)";why.setAttribute("aria-label","Pourquoi tu refuses");why.maxLength=500;card.append(why);
-      bar.append(button("Refuser",()=>send({allow:false,text:why.value})(),"secondary"),button("Autoriser cette fois",send({allow:true}),"primary"));
+      bar.append(button("Refuser",()=>send({allow:false,text:why.value})(),"secondary"));
+      if(p.key){const b=button("Autoriser pour tout ce travail",send({allow:true,always:true}),"secondary");b.title="Seulement cette action exacte, et seulement dans ce travail";bar.append(b)}
+      bar.append(button("Autoriser cette fois",send({allow:true}),"primary"));
     }
     card.append(bar);return card;
   }
@@ -98,6 +114,15 @@ const agentPanel=(()=>{
     d.append(el("summary","",mark+" "+s.tool.replaceAll("_"," ")+(s.target?" · "+s.target:"")+(s.why?" · "+s.why:"")));
     const args=Object.entries(s.arguments||{}).map(([k,v])=>k+" : "+(typeof v==="string"?v:JSON.stringify(v))).join("\n");
     d.append(el("pre","",(args?args+"\n\n":"")+(s.result||"En cours…")));return d;
+  }
+  /** La suite de la conversation : une précision pendant le travail, une nouvelle demande après. */
+  function follow(d,live){
+    const box=el("form","agent-follow"),ta=el("textarea"),b=el("button","primary",live?"Ajouter":"Envoyer");
+    ta.rows=2;ta.maxLength=4000;ta.value=drafts[d.id]||"";ta.placeholder=live?"Une précision pendant qu'il travaille":"Continue la conversation : « Maintenant, ajoute… »";ta.setAttribute("aria-label","Ta demande suivante");
+    b.title=live?"Atlas lit ta précision avant sa prochaine action":"Atlas reprend ce travail avec ta nouvelle demande, dans le même dossier";
+    ta.oninput=()=>{drafts[d.id]=ta.value};ta.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();box.requestSubmit()}};
+    box.onsubmit=async e=>{e.preventDefault();if(!ta.value.trim())return;b.disabled=true;try{await plus("agent/tell",{id:d.id,text:ta.value});delete drafts[d.id];ta.value="";await load(true)}catch(x){b.disabled=false;dialogError(x)}};
+    box.append(ta,b);return box;
   }
   function verdict(d){
     const box=el("div","agent-verdict");
@@ -113,13 +138,24 @@ const agentPanel=(()=>{
     if(d.pending)box.append(pendingCard(d));
     if(d.skills?.length)box.append(el("p","hint","Méthodes suivies : "+d.skills.join(", ")+"."));
     if(d.error)box.append(el("p","hint warning-text",d.error));
+    if(d.talk?.length>1||d.talk?.[0]?.who==="toi"){
+      const c=el("div","agent-talk");for(const t of d.talk.slice(d.summary?0:undefined,d.summary?-1:undefined)){const m=el("div",t.who==="toi"?"mine":"");m.append(el("small","",t.who==="toi"?"Toi":"Atlas"));const x=el("div","message-text md");if(t.who==="toi")x.textContent=t.text;else renderText(x,t.text);m.append(x);c.append(m)}
+      if(c.children.length)box.append(c);
+    }
     if(d.summary){const t=el("div","message-text md");renderText(t,d.summary);box.append(t,el("p","hint",d.verified?"Contrôlé : le journal montre que chaque partie du but est faite.":"Le contrôle n'a pas pu tout confirmer : vérifie le résultat."))}
+    if(!d.undone)box.append(follow(d,live));
     if(d.plan?.length){const now=[...d.steps].reverse().find(s=>s.etape)?.etape,ol=el("ol","agent-plan");d.plan.forEach((p,i)=>ol.append(el("li",live&&Number(now)===i+1?"now":"",p)));box.append(el("h4","","Plan"),ol)}
     if(d.steps.length){const j=el("details","agent-log");j.open=live;j.append(el("summary","","Journal ("+plural(d.steps.length,"action")+")"),...d.steps.slice(-60).map(stepLine));box.append(j)}
     const ops=d.ops.filter(o=>o.op!=="dossier");
-    if(ops.length){const c=el("details");c.append(el("summary","",plural(ops.length,"changement")+" de fichiers"),el("pre","",ops.map(o=>(OPS[o.op]||o.op)+" : "+o.path+(o.to?" vers "+o.to:"")).join("\n")));box.append(c)}
+    if(ops.length){
+      const c=el("details","agent-diff"),key=d.id+":"+d.ops.length;c.append(el("summary","","Avant et après ("+plural(ops.length,"changement")+")"));
+      const fill=async()=>{if(c.querySelector(".diff-files"))return;try{diffs[key]=diffs[key]||(await plus("agent/diff?id="+d.id)).files;if(!c.querySelector(".diff-files"))c.append(diffView(diffs[key]))}catch(e){c.append(el("p","hint warning-text",e.message))}};
+      c.addEventListener("toggle",()=>{if(c.open)fill()});box.append(c);
+      const j=el("details");j.append(el("summary","","Liste des changements"),el("pre","",ops.map(o=>(OPS[o.op]||o.op)+" : "+o.path+(o.to?" vers "+o.to:"")+(o.by?" (par une commande)":"")).join("\n")));box.append(j);
+    }
     if(d.undone)box.append(el("p","hint",plural(d.undone.undone,"changement annulé","changements annulés")+"."+(d.undone.kept.length?" Laissés tels quels, car tu les as modifiés depuis : "+d.undone.kept.join(", ")+".":"")));
     if(["termine","echec","arrete"].includes(d.state))box.append(verdict(d));
+    if(d.programme&&!live&&ops.length&&!d.undone)box.append(el("p","hint","C'est la copie du programme d'Atlas. Pour la tester, l'essayer et l'installer : « Le programme d'Atlas », plus haut."));
     const bar=el("div","button-row");
     if(live)bar.append(button("Arrêter",act("agent/stop",{id:d.id}),"secondary danger"));
     if(["interrompu","arrete","echec"].includes(d.state)&&!d.undone)bar.append(button("Reprendre",act("agent/resume",{id:d.id}),"secondary"));
@@ -135,13 +171,13 @@ const agentPanel=(()=>{
     const key=JSON.stringify([d.runs.map(r=>[r.id,r.state,r.count,r.verdict]),full&&{...full,updated:0},open]);data=d;
     if(!force&&key===seen)return;
     if(!force&&$("agent-runs").contains(document.activeElement)&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)&&document.activeElement.value)return;   // ne jamais effacer ce que tu écris
-    seen=key;const list=$("agent-runs"),opened=[...list.querySelectorAll("details[open]>summary")].map(s=>s.textContent);
+    seen=key;const list=$("agent-runs"),opened=[...list.querySelectorAll("details[open]>summary")].map(s=>s.textContent.replace(/\d+/g,""));
     list.replaceChildren(...(d.runs.length?d.runs.map(r=>{
       const card=el("div","agent-run"),head=button("",()=>{open=open===r.id?"":r.id;load(true).catch(dialogError)},"agent-head");head.setAttribute("aria-expanded",open===r.id);
       const t=el("span");t.append(el("strong","",r.goal),el("small","",when(r.created)+(r.folder?" · "+r.folder:"")+(r.count?" · "+plural(r.count,"action"):"")+(r.agent?" · agent "+r.agent.name:"")+(String(r.source).startsWith("tache:")?" · tâche programmée":"")));
       head.append(t,el("span","pill "+(PILL[r.state]||""),r.label));card.append(head);if(full&&r.id===open)card.append(detail(full));return card;
     }):[el("p","hint","Aucun travail pour l'instant. Commence par un but court, avec un dossier de quelques fichiers.")]));
-    list.querySelectorAll("details>summary").forEach(s=>{if(opened.includes(s.textContent))s.parentElement.open=true});
+    list.querySelectorAll("details>summary").forEach(s=>{if(opened.includes(s.textContent.replace(/\d+/g,"")))s.parentElement.open=true});
     methods(d);
   }
   function methods(d){
@@ -154,6 +190,7 @@ const agentPanel=(()=>{
     await load(true);const c=data.config;
     $("agent-max-steps").value=c.max_steps;$("agent-max-minutes").value=c.max_minutes;$("agent-ask-write").checked=c.ask_write;$("agent-resume").checked=c.resume;$("agent-plan").checked=c.plan;
     await loadHelpers("agent-helper");await rights(ready?undefined:data.defaults);ready=true;
+    await programPanel.load(true).catch(()=>{});
   }
   let wanted=[];         // cases cochées par la personne, retrouvées quand elle change d'agent
   async function rights(first){
@@ -173,7 +210,80 @@ const agentPanel=(()=>{
     $(id).addEventListener("change",()=>attempt("agent-feedback",()=>plus("agent/config",{[key]:$(id).type==="checkbox"?$(id).checked:Number($(id).value)})));
   /** Ouvre la fenêtre avec cet agent déjà choisi. */
   async function use(id){await show("");$("agent-helper").value=id;await rights().catch(dialogError);$("agent-goal").focus()}
-  return {show,use,groups:async()=>(await plus("agent"))};
+  /** Prépare le formulaire pour coder dans ce dossier. */
+  async function code(folder,placeholder){$("agent-folder").value=folder;$("agent-helper").value="";await rights(["dossier","ecriture","commandes","code"]);$("agent-goal").placeholder=placeholder;$("agent-goal").focus();$("agent-form").scrollIntoView({behavior:"smooth"})}
+  return {show,use,code,groups:async()=>(await plus("agent"))};
+})();
+
+// --- Le programme d'Atlas : une copie de travail, testée puis installée par la personne
+const programPanel=(()=>{
+  const STATE={attente:["Au prochain démarrage","loaded"],applique:["En service","tested"],retire:["Pas en service","off"],melange:["Remplacé en partie","off"],illisible:["Illisible","warn"]};
+  let data=null,seen="",timer=null,shown="",asking="";const diffs={};
+  const act=(path,body)=>async()=>{await attempt("program-feedback",async()=>{data=await plus("programme/"+path,body);draw()})};
+  async function toggle(id,key){
+    if(shown===id){shown="";return draw()}
+    await attempt("program-feedback",async()=>{diffs[key]=diffs[key]||(await plus("programme/diff?id="+id)).files;shown=id;draw()});
+  }
+  const line=(id,key)=>shown===id&&diffs[key]?[diffView(diffs[key])]:[];
+  function copyCard(c){
+    const card=el("div","program-copy"),bar=el("div","button-row"),busy=data.job.active;
+    card.append(el("strong","",c.path));
+    if(!c.exists){card.append(el("p","hint warning-text","Ce dossier a disparu."),button("Retirer de la liste",act("forget",{id:c.id}),"secondary"));return card}
+    const t=c.tested,fact=[c.count?plural(c.count,"fichier changé","fichiers changés"):"Identique au programme en service",t?(t.current?"":"avant le dernier changement : ")+t.text:"pas encore testée"];
+    card.append(el("p","hint",fact.join(" · ")));
+    const mine=busy&&data.job.id===c.id;
+    if(mine)card.append(el("p","",data.job.text||"Tests en cours…"));
+    if(t&&!t.ok&&t.detail){const d=el("details");d.append(el("summary","","Détail de l'échec"),el("pre","",t.detail));card.append(d)}
+    const work=button("Donner du travail à Atlas",()=>agentPanel.code(c.path,"Ex. Ajoute un bouton pour effacer le texte de ma question"),c.count?"secondary":"primary");work.title="Remplit le formulaire du haut avec cette copie et les droits utiles";bar.append(work);
+    if(c.count){const key=c.digest;bar.append(button(shown===c.id?"Cacher les changements":"Voir les changements",()=>toggle(c.id,key),"secondary"))}
+    if(mine)bar.append(button("Arrêter les tests",act("stop",{}),"secondary danger"));
+    else if(c.count){const b=button("Tester",act("test",{id:c.id}),t?.current&&t.ok?"secondary":"primary");b.title="Démarre la copie, puis lance tous ses tests : plusieurs minutes";b.disabled=busy;bar.append(b)}
+    if(data.trial?.id===c.id)bar.append(button("Fermer l'essai",act("try/stop",{}),"secondary"));
+    else if(c.count){const b=button("Essayer",act("try",{id:c.id}),"secondary");b.title="Ouvre la copie dans ton navigateur, avec des données vides. Atlas reste ouvert";b.disabled=busy;bar.append(b)}
+    if(c.outdated){const b=button("Reporter dans une copie neuve",act("renew",{id:c.id}),"primary");b.title="Copie le programme actuel et y remet tes changements";bar.append(b)}
+    if(c.count){const b=button("Installer…",()=>{asking=asking===c.id?"":c.id;if(asking&&shown!==c.id)toggle(c.id,c.digest);else draw()},c.block?"secondary":"primary");b.disabled=!!c.block||busy;b.title=c.block||"Relis les changements, puis confirme";bar.append(b)}
+    bar.append(button("Retirer de la liste",()=>{if(confirm("Retirer cette copie de la liste ? Son dossier reste sur ton PC."))act("forget",{id:c.id})()},"secondary danger"));
+    card.append(bar);if(c.count&&c.block&&!mine)card.append(el("p","hint",c.block));
+    card.append(...line(c.id,c.digest));
+    if(asking===c.id&&!c.block){
+      const ask=el("div","approval-card"),b2=el("div","approval-actions");
+      ask.append(el("strong","","Installer ces changements dans ton Atlas ?"),el("p","","Relis les lignes ci-dessus. Atlas les pose à son prochain démarrage, après une sauvegarde. Si la version modifiée ne démarre pas, il remet l'ancienne tout seul."));
+      b2.append(button("Pas maintenant",()=>{asking="";draw()},"secondary"),button("Installer au prochain démarrage",async()=>{asking="";await act("install",{id:c.id,digest:c.digest})()},"primary"));ask.append(b2);card.append(ask);
+    }
+    return card;
+  }
+  function changeRow(c){
+    const [label,pill]=STATE[c.state]||[c.state,""],box=el("div","program-change"),row=noteItem(c.title,when(c.at)+" · "+plural(c.files.length,"fichier")+" · "+c.tests,el("span","pill "+pill,label));
+    row.append(button(shown===c.id?"Cacher":"Voir",()=>toggle(c.id,c.id),"secondary"));
+    if(c.state==="applique"||c.state==="melange"&&c.applied){const b=button("Retirer",()=>{if(confirm("Préparer une copie d'Atlas sans ce changement ? Elle est testée, puis tu choisis de l'installer."))act("withdraw",{id:c.id})()},"secondary danger");bar(b)}
+    if(c.state==="retire"){bar(button("Remettre",act("reapply",{id:c.id}),"secondary"));bar(button("Oublier",()=>{if(confirm("Effacer ce changement de la liste ? Il ne pourra plus être remis."))act("delete",{id:c.id})()},"secondary danger"))}
+    function bar(b){row.append(b)}
+    box.append(row,...line(c.id,c.id));return box;
+  }
+  function draw(){
+    const box=$("program-body"),open=[...box.querySelectorAll("details[open]>summary")].map(s=>s.textContent),wait=data.pending?.sha256;
+    box.replaceChildren();
+    if(wait){
+      const card=el("div","approval-card"),b=el("div","approval-actions");
+      card.append(el("strong","","Prêt pour le prochain démarrage : "+data.pending.title),el("p","","Ferme Atlas, puis rouvre-le."));b.append(button("Annuler l'installation",act("cancel",{}),"secondary"));card.append(b);box.append(card);
+    }
+    if(!data.copies.length){box.append(el("p","","Atlas copie son programme dans tes Documents. Il travaille dans cette copie, jamais dans l'Atlas que tu utilises."),button("Créer la copie de travail",act("create",{}),"primary"))}
+    box.append(...data.copies.map(copyCard));
+    if(data.copies.length)box.append(button("Faire une autre copie",act("create",{}),"link-button"));
+    if(data.changes.length)box.append(el("h4","","Changements installés"),...data.changes.map(changeRow));
+    if(data.official&&!wait){const b=button("Revenir à la version officielle",()=>{if(confirm("Remettre la version officielle d'Atlas au prochain démarrage ? Tes discussions et tes données ne changent pas, et tes changements restent dans la liste."))act("official",{})()},"secondary danger");box.append(b)}
+    if(data.job.error)box.append(el("p","hint warning-text",data.job.error));
+    box.querySelectorAll("details>summary").forEach(s=>{if(open.includes(s.textContent))s.parentElement.open=true});
+    $("program-state").textContent=data.job.active?"Tests en cours":wait?"Prêt à installer":data.custom?.at?"Version modifiée":"Version officielle";$("program-state").className="pill"+(data.job.active||wait?" loaded":data.custom?.at?" tested":" off");
+  }
+  async function load(force=false){
+    if(!force&&!$("program-panel").open)return;
+    data=await plus("programme");const key=JSON.stringify(data);if(!force&&key===seen)return;seen=key;draw();
+  }
+  $("program-panel").addEventListener("toggle",()=>{clearInterval(timer);if(!$("program-panel").open)return;load(true).catch(dialogError);timer=setInterval(()=>{if(!$("agent-dialog").open){clearInterval(timer);$("program-panel").open=false;return}load().catch(()=>{})},2500)});
+  /** Ouvre directement cette partie. */
+  async function show(){await agentPanel.show("");$("program-panel").open=true;$("program-panel").scrollIntoView({behavior:"smooth"})}
+  return {load,show};
 })();
 
 // --- Tâches programmées
@@ -294,7 +404,7 @@ function subjectLine(msg,r){
 
 // --- Réflexes
 (()=>{
-  const STATE={récolte:"Récolte des exemples","à l'essai":"À l'essai, en silence",prêt:"Prêt : à toi de dire",actif:"En service"};
+  const STATE={récolte:"Récolte des exemples","à l'essai":"À l'essai, en silence",prêt:"Prêt : à toi de dire",actif:"En service",éteint:"Éteint dans « Créations d'Atlas »"};
   let timer=null,seen="";
   const act=(path,body)=>async()=>{try{await plus(path,body);await load(true)}catch(e){dialogError(e)}};
   async function load(force=false){
@@ -308,7 +418,7 @@ function subjectLine(msg,r){
       card.append(p,el("p","",plural(t.examples,"exemple")+(t.needed?", encore "+t.needed+" avant le prochain essai.":".")+(t.state==="à l'essai"?" Essai sur "+t.trial+" cas réels sur "+t.trial_size+".":"")));
       if(t.score[2])card.append(el("p","","Sur "+plural(t.score[2],"cas récent","cas récents")+" : le réseau a eu juste "+t.score[0]+" fois, "+t.usual+" "+t.score[1]+" fois."));
       if(t.ready)bar.append(button("Mettre en service",act("reflexes/adopt",{task:t.id}),"primary"),button("Ne pas le garder",act("reflexes/refuse",{task:t.id}),"secondary"));
-      if(t.version)bar.append(button("Revenir en arrière",act("reflexes/revert",{task:t.id}),"secondary"));
+      if(t.version&&t.state!=="éteint")bar.append(button("Revenir en arrière",act("reflexes/revert",{task:t.id}),"secondary"));
       if(t.examples||t.version)bar.append(button("Tout oublier",()=>{if(confirm("Effacer les exemples et les réseaux de « "+t.name+" » ?"))act("reflexes/forget",{task:t.id})()},"secondary danger"));
       card.append(bar);
       if(t.history.length){const h=el("details");h.append(el("summary","","Son histoire"),...t.history.map(x=>el("p","hint",when(x.at)+" · "+x.event+(x.text?" · "+x.text:""))));card.append(h)}

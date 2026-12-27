@@ -14,7 +14,7 @@ import time
 import traceback
 from pathlib import Path
 
-from . import strict
+from . import eteint, inventer, machines, reglage, strict, tasks_data
 from .store import Store
 
 MODES = {
@@ -22,14 +22,16 @@ MODES = {
     "élève": {"acee.observe", "acee.study", "acee.evaluate", "report.daily"},
     "hybride": {"acee.observe", "acee.study", "acee.evaluate", "report.daily"},
     "autonomie": {"acee.observe", "acee.study", "acee.evaluate", "report.daily"},
-    "strict": {"acee.observe", "acee.study", "acee.evaluate", "dnge.create", "dnge.grow", "anre.generation", "anre.confirm",
+    "strict": {"acee.observe", "acee.study", "acee.evaluate", "dnge.create", "dnge.grow", "atlas.réglage", "atlas.exercice", "anre.generation", "anre.confirm",
                "anre.tokenizer", "report.daily"},
-    "recherche": {"dnge.create", "dnge.grow", "anre.generation", "anre.confirm", "anre.tokenizer", "report.daily"},
-    "évolution": {"acee.observe", "acee.study", "acee.evaluate", "dnge.create", "dnge.grow", "anre.generation", "anre.confirm",
+    "recherche": {"dnge.create", "dnge.grow", "atlas.réglage", "atlas.exercice", "anre.generation", "anre.confirm", "anre.tokenizer", "report.daily"},
+    "évolution": {"acee.observe", "acee.study", "acee.evaluate", "dnge.create", "dnge.grow", "atlas.réglage", "atlas.exercice", "anre.generation", "anre.confirm",
                   "anre.tokenizer", "report.daily"},
 }
 TEACHER_MODES = {"élève", "hybride", "autonomie", "évolution"}
-NEURAL_TASKS = ["addition"]
+TEMPLATES = 4            # nombre de modèles de départ de l'usine (dnge.templates)
+GROWTHS = ("élargir", "approfondir", "élaguer")
+DAY = 86400
 
 
 class Worker:
@@ -62,13 +64,15 @@ class Worker:
                 from .anre import ANRE
                 self.dnge = DNGE(self.store, self.data / "evolutive", stop_check=self.should_stop)
                 self.anre = ANRE(self.store, self.dnge)
+                reglage.use(self.store, self.dnge)
+                tasks_data.names(self.store)            # les exercices déjà inventés
             else:
                 self.store.log("dnge", "PyTorch absent : DNGE et ANRE en attente. Lance INSTALLER_NEURONAL.bat.", "alerte")
         except Exception as exc:
             self.store.log("dnge", f"DNGE indisponible : {exc}", "alerte")
         self.allowed = set(MODES.get(self.mode, set()))
         if not self.dnge:
-            self.allowed -= {"dnge.create", "dnge.grow", "anre.generation", "anre.confirm", "anre.tokenizer"}
+            self.allowed -= {"dnge.create", "dnge.grow", "atlas.réglage", "atlas.exercice", "anre.generation", "anre.confirm", "anre.tokenizer"}
         self.rng = random.Random()
         self.idle = 0
         self.store.log("système", f"Moteurs démarrés en mode {self.mode} (pid {os.getpid()}). Indépendance stricte : {'oui' if self.mode == 'strict' else 'non'}.")
@@ -89,26 +93,131 @@ class Worker:
             if nxt:
                 choices.append((f"acee.{nxt['action']}", {"domain": nxt["domain"]}, 40))
         if "dnge.create" in self.allowed:
-            for t in NEURAL_TASKS + [x for x in self.store.get_meta("extra_tasks", []) if x not in NEURAL_TASKS]:
-                if not self.dnge.active(t):
-                    choices.append(("dnge.create", {"task": t}, 35))
-                    break
-            else:
-                plateau = self.store.get_meta("dnge_plateau", {})
-                for t in NEURAL_TASKS:
-                    if plateau.get(t, 0) < 3:
-                        choices.append(("dnge.grow", {"task": t, "how": self.rng.choice(["élargir", "approfondir", "élaguer"])}, 30))
-                        break
+            # La boucle : prendre ses repères, régler ses moteurs, puis inventer, créer ou faire grandir, et toujours mesurer.
+            if reglage.due(self.store):
+                return ("atlas.réglage", {}, 45)
+            if inventer.next_one(self.store, self.score):
+                return ("atlas.exercice", {}, 36)
+            nxt = self.next_network()
+            if nxt:
+                choices.append(nxt)
         if "anre.generation" in self.allowed:
-            n = int(self.store.get_meta("anre_since_confirm", 0))
-            choices.append(("anre.confirm" if n >= 3 else "anre.generation", {"task": "addition"}, 20))
+            nxt = self.next_research()
+            if nxt:
+                choices.append(nxt)
         if not choices:
             return None
         return self.rng.choice(choices)
 
+    # v0.63.0 : chaque réseau a son carnet : échecs de suite, tours passés, repos jusqu'à une date. Un moteur sans rien d'utile
+    # à faire attend, au lieu de relancer sans fin une croissance impossible.
+    def rest(self, book, name, change=None):
+        rows = self.store.get_meta(book, {}) or {}
+        row = {"échecs": 0, "tours": 0, "repos": 0, **rows.get(name, {})}
+        if change is not None:
+            row.update(change)
+            self.store.set_meta(book, {**rows, name: row})
+        return row
+
+    def neural_tasks(self):
+        """Les tâches connues, plus « quelle machine pour quelle tâche » dès que ce PC a assez de mesures."""
+        ready = machines.ready(self.store) and not eteint.off(self.store, "réseau:" + machines.NAME)
+        return tasks_data.names(self.store) + ([machines.NAME] if ready else [])
+
+    def score(self, name):
+        net = self.dnge.active(name)
+        return json.loads(net["metrics"]).get("test_scellé", 0) if net else None
+
+    def next_network(self):
+        """Créer d'abord les réseaux qui manquent, puis faire grandir le plus faible de ceux qui ne se reposent pas."""
+        now, rows = time.time(), []
+        for t in self.neural_tasks():
+            if self.rest("dnge_carnet", t)["repos"] > now:
+                continue
+            score = self.score(t)
+            # Un réseau faible, né avant l'arrivée de nouveaux modèles de départ, repasse une fois par l'usine.
+            if score is None or score < 0.9 and t != machines.NAME and self.rest("dnge_carnet", t).get("modèles", 0) < TEMPLATES:
+                return ("dnge.create", {"task": t, **({"reason": "réseau trop faible, nouveaux modèles de départ"} if score is not None else {})}, 35)
+            rows.append((score, t))
+        if not rows:
+            return None
+        score, t = min(rows)
+        how = "élaguer" if score >= 0.999 else self.rng.choice(GROWTHS)      # rien à gagner : seulement devenir plus petit
+        tours = self.rest("dnge_carnet", t)["tours"]
+        return ("dnge.grow", {"task": t, "how": how, "steps": min(3000, 600 * 2 ** tours)}, 30)
+
+    def next_research(self):
+        """ANRE cherche pour la tâche la moins bien réussie, trois générations puis une confirmation, puis elle passe à une autre."""
+        now, rows = time.time(), []
+        for t in tasks_data.names(self.store):
+            score = self.score(t)
+            if score is not None and score < 0.98 and self.rest("anre_carnet", t)["repos"] <= now:
+                rows.append((score, t))
+        if not rows:
+            return None
+        t = min(rows)[1]
+        done = self.rest("anre_carnet", t).get("générations", 0)
+        return ("anre.confirm" if done >= 3 else "anre.generation", {"task": t}, 20)
+
+    def grow(self, p):
+        """Essaie la croissance demandée, sinon une autre qui convient à ce réseau."""
+        name = p["task"]
+        if name == machines.NAME:
+            machines.refresh(self.store)
+        row, why = self.rest("dnge_carnet", name), ""
+        for how in (p.get("how", GROWTHS[0]), *(g for g in GROWTHS if g != p.get("how") and self.score(name) < 0.999)):
+            try:
+                r = self.dnge.grow(name, how, steps=int(p.get("steps", 600)), seed=self.rng.randrange(1, 10 ** 6))
+                break
+            except ValueError as exc:
+                why = str(exc)
+        else:
+            self.rest("dnge_carnet", name, {"échecs": 0, "repos": time.time() + 7 * DAY})
+            return {"non_applicable": why, "repos_jours": 7}
+        fails = 0 if r["accepted"] else row["échecs"] + 1
+        change = {"échecs": fails}
+        if fails >= 3:          # trois essais sans progrès : repos de plus en plus long, puis des entraînements plus longs
+            change = {"échecs": 0, "tours": row["tours"] + 1, "repos": time.time() + min(7, 2 ** row["tours"]) * DAY}
+            self.store.log("dnge", f"« {tasks_data.get(name)['titre']} » : trois essais sans progrès mesuré. Repos, puis des entraînements plus longs.")
+        self.rest("dnge_carnet", name, change)
+        if r["accepted"] and name == machines.NAME:
+            machines.publish(self.store, self.dnge)
+        return {"accepted": r["accepted"], "how": how, "detail": r["detail"], "avant": r["before"].get("test_scellé"), "après": r["after"]["test_scellé"]}
+
+    def confirm(self, p):
+        """Confirmation d'ANRE. Une architecture qui gagne passe tout de suite à l'usine : la recherche sert enfin aux réseaux en service."""
+        name = p.get("task", "addition")
+        self.rest("anre_carnet", name, {"générations": 0, "repos": time.time() + DAY})
+        try:
+            r = self.anre.confirm(name, seeds=int(p.get("seeds", 3)))
+        except ValueError as exc:
+            return {"non_applicable": str(exc)}
+        if r["verdict"] == "amélioration confirmée" and self.dnge.active(name):
+            row = self.store.one("SELECT spec FROM archs WHERE hash=?", (r["candidate"]["hash"],))
+            made = self.dnge.create_for(name, "architecture confirmée par la recherche", candidates=[json.loads(row["spec"])], steps=2000, origin="usine (trouvé par ANRE)")
+            r["réseau"] = {"id": made["id"], "intégré": made["accepted"]}
+            if made["accepted"]:
+                self.rest("dnge_carnet", name, {"échecs": 0, "tours": 0, "repos": 0})
+        return r
+
+    def tidy(self):
+        """Une fois : retire de la file les tâches à vide laissées par la panne d'avant la v0.63.0. Aucun réseau ni résultat n'est touché."""
+        if self.store.get_meta("dnge_réparé"):
+            return
+        with self.store.connect() as c:
+            n = c.execute("DELETE FROM tasks WHERE state='done' AND kind IN ('dnge.grow','anre.confirm') AND result LIKE '{\"non_applicable\"%'").rowcount
+        self.store.set_meta("dnge_réparé", time.time())
+        self.store.set_meta("tâches_à_vide", n)
+        if n:
+            self.store.log("dnge", f"Croissance neuronale réparée : {n} tâches qui tournaient à vide retirées de la file. Les réseaux peuvent de nouveau grandir.")
+
     # ------------------------------------------------------------------ exécution
     def run_task(self, t):
         k, p = t["kind"], t["payload"]
+        if p.get("task") and k.startswith(("dnge.", "anre.")) and any(eteint.off(self.store, x + p["task"]) for x in ("réseau:", "exercice:")) or k == "atlas.réglage" and eteint.off(self.store, "réglage"):
+            return {"non_applicable": "éteint dans « Créations d'Atlas »"}
+        if self.dnge and k.startswith(("dnge.", "anre.")):
+            reglage.use(self.store, self.dnge)          # un réglage éteint ou rallumé compte dès l'entraînement suivant
         if k == "acee.observe":
             return self.acee.observe(int(p["observation"]))
         if k == "acee.study":
@@ -116,27 +225,26 @@ class Worker:
             return self.acee.study(p["domain"], n=int(p.get("n", 20)), teacher_allowed=teacher)
         if k == "acee.evaluate":
             return self.acee.evaluate(p["domain"])
+        if k == "atlas.réglage":
+            return reglage.tune(self.store, self.dnge)
+        if k == "atlas.exercice":
+            return inventer.invent(self.store, self.score) or {"non_applicable": "il reste assez à apprendre"}
         if k == "dnge.create":
+            if p["task"] == machines.NAME:
+                return machines.build(self.store, self.dnge)
+            self.rest("dnge_carnet", p["task"], {"modèles": TEMPLATES})
             return {k2: v for k2, v in self.dnge.create_for(p["task"], p.get("reason", "aucun réseau pour cette tâche")).items()}
         if k == "dnge.grow":
-            try:
-                r = self.dnge.grow(p["task"], p.get("how", "élargir"), steps=int(p.get("steps", 300)))
-            except ValueError as exc:
-                return {"non_applicable": str(exc)}
-            plateau = self.store.get_meta("dnge_plateau", {})
-            plateau[p["task"]] = 0 if r["accepted"] else plateau.get(p["task"], 0) + 1
-            self.store.set_meta("dnge_plateau", plateau)
-            return {"accepted": r["accepted"], "detail": r["detail"]}
+            return self.grow(p)
         if k == "anre.generation":
-            r = self.anre.generation(p.get("task", "addition"), size=int(p.get("size", 6)), steps=int(p.get("steps", 300)))
-            self.store.set_meta("anre_since_confirm", int(self.store.get_meta("anre_since_confirm", 0)) + 1)
+            r = self.anre.generation(p.get("task", "addition"), size=int(p.get("size", 6)), steps=int(p.get("steps", 600)))
+            name = p.get("task", "addition")
+            row = self.rest("anre_carnet", name)
+            # Plus rien de nouveau à essayer : on confirme tout de suite au lieu de chercher encore.
+            self.rest("anre_carnet", name, {"générations": row.get("générations", 0) + 1 if r["evaluated"] else 3})
             return {"generation": r["generation"], "best": r["best"], "cost": r["cost"]}
         if k == "anre.confirm":
-            self.store.set_meta("anre_since_confirm", 0)
-            try:
-                return self.anre.confirm(p.get("task", "addition"), seeds=int(p.get("seeds", 3)))
-            except ValueError as exc:
-                return {"non_applicable": str(exc)}
+            return self.confirm(p)
         if k == "anre.tokenizer":
             from .anre import bytes_vs_tokenizer
             root = Path(__file__).resolve().parents[2]
@@ -161,6 +269,7 @@ class Worker:
 
     def loop(self):
         self.store.requeue_running()
+        self.tidy()
         while True:
             self.store.set_meta("worker_heartbeat", time.time())
             if self.should_stop():

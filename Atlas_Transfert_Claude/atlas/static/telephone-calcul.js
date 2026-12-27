@@ -2,13 +2,18 @@
 // Calcul dans la page du téléphone (v0.48.0), sans rien installer. Un seul fil, hors de l'affichage : la page reste fluide.
 // Même réseau et même apprentissage (Adam, entropie croisée) que atlas/parc/appareil.py. Le PC refait la note de chaque résultat.
 // v0.56.0 : la page fait aussi tourner une petite IA (llama.cpp en WebAssembly, par wllama), reçue du PC et gardée par le navigateur.
-let on=false,power={},info={},stored="",brain=null,worked=0,mark=performance.now(),used=0;
+let on=false,power={},info={},stored="",brain=null,worked=0,mark=performance.now(),used=0,part=0;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function api(data){
   const r=await fetch("/calcul",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)}),d=await r.json().catch(()=>({}));
   if(!r.ok)throw Error(d.error||"Le PC a refusé.");return d;
 }
 const tell=(state,more={})=>postMessage({state,...more});
+/** Fils à utiliser : la part choisie sur le PC (v0.63.0), ou la moitié des cœurs. Au-delà de 4, un téléphone chauffe sans aller plus vite. */
+const threadsFor=(part,cores)=>Math.max(1,Math.min(4,part?Math.round(cores*part/100):Math.floor(cores/2)));
+/** Repos après un travail, en ms, pour ne pas dépasser cette part en moyenne quand un seul cœur en représente déjà plus. */
+const restFor=(part,cores,threads,ms)=>{const used=100*threads/cores;return part&&used>part?Math.min(120000,ms*(used-part)/part):0};
+async function pause(ms){for(const end=performance.now()+ms;on&&performance.now()<end;){await sleep(Math.min(4000,end-performance.now()));await api({action:"battement",...report()}).catch(()=>{})}}
 /** Part de tout le processeur du téléphone que ce calcul occupe, mesurée depuis le dernier envoi. La page ne voit pas le reste. */
 function share(){const now=performance.now();if(now-mark>1000){used=100*Math.min(1,worked/(now-mark))/(info.cores||1);worked=0;mark=now}return Math.round(used)}
 const report=(task="",progress=0)=>({atlas:share(),battery:power,task,progress,brain:stored,threads:brain?.threads||1,share:false,cpu:null});
@@ -100,12 +105,13 @@ async function receive(t){
 /** Libère la mémoire : une IA inutilisée deux minutes se décharge. */
 async function forget(){const b=brain;brain=null;if(b){clearTimeout(b.timer);await b.engine.exit().catch(()=>{})}}
 async function wake(){
+  if(brain&&brain.threads!==threadsFor(part,info.cores||2)&&brain.multi)await forget();
   if(brain){clearTimeout(brain.timer);return brain}
   if(!stored)throw Error("Aucune IA sur ce téléphone.");
-  const{Wllama,LoggerWithoutDebug}=await import("/wllama.js"),file=await(await(await folder()).getFileHandle(stored)).getFile(),threads=Math.max(1,Math.min(4,Math.floor((info.cores||2)/2)));
+  const{Wllama,LoggerWithoutDebug}=await import("/wllama.js"),file=await(await(await folder()).getFileHandle(stored)).getFile(),threads=threadsFor(part,info.cores||2);
   const engine=new Wllama({default:new URL("/wllama.wasm",self.location.href).href},{logger:LoggerWithoutDebug,suppressNativeLog:true});
   try{await engine.loadModel([file],{n_ctx:4096,n_threads:threads,n_gpu_layers:0})}catch(e){await engine.exit().catch(()=>{});throw Error("La petite IA n'a pas pu se charger sur ce téléphone : "+(e.message||e))}
-  return brain={engine,threads,timer:0};
+  return brain={engine,threads,multi:!!self.crossOriginIsolated,timer:0};
 }
 async function writeText(t){
   const d=t.data,max=Math.max(16,Math.min(1200,d.predict||300)),cut=new AbortController();let n=0,why="";
@@ -135,15 +141,16 @@ async function run(){
   let done=0,wait=1;stored=await lookup();
   while(on){
     try{
-      const d=await api({action:"tache",info,...report()});wait=1;if(!on)break;
+      const d=await api({action:"tache",info,...report()});wait=1;part=d.part||0;if(!on)break;
       if(d.blocked){tell("attend",{why:d.blocked});await sleep(20000);continue}
       if(!d.task){tell("prêt",{done});await sleep(1000*(d.rest||1));continue}
-      tell("travaille",{progress:0});const answer={action:"resultat",id:d.task.id};
+      tell("travaille",{progress:0});const answer={action:"resultat",id:d.task.id},begin=performance.now();
       try{answer.result=await perform(d.task);done++}catch(e){if(on)answer.error=e.message;else answer.stopped="arrêté sur le téléphone"}
-      await api(answer);
+      await api(answer);const rest=restFor(part,info.cores||2,d.task.kind==="texte"&&brain?.threads||1,performance.now()-begin);
+      if(rest>500&&on){tell("attend",{why:"petite pause pour ne pas dépasser "+part+" % de sa puissance"});await pause(rest)}
     }catch(e){tell("coupé",{why:e.message});await sleep(1000*wait);wait=Math.min(60,wait*2)}
   }
   await forget();await api({action:"stop"}).catch(()=>{});tell("arrêté");
 }
 if(typeof postMessage==="function"&&typeof document==="undefined")onmessage=e=>{const d=e.data;if(d.power)power=d.power;if(d.info)info=d.info;if("on"in d){const before=on;on=d.on;if(on&&!before)run()}};
-if(typeof module!=="undefined")module.exports={train,count,startWeights};
+if(typeof module!=="undefined")module.exports={train,count,startWeights,threadsFor,restFor};

@@ -225,6 +225,35 @@ class StrategyTests(unittest.TestCase):
         self.assertTrue(e["args"][-1].endswith("=RPC0[@0@]"))
         self.assertIsNone(strategie.expert_args(self.MODEL, [self.CPU], self.FAR, 100 * MIB))
 
+    def test_plus_gros_que_toutes_les_memoires(self):
+        """v0.63.0 : la carte porte ce qui sert à chaque mot, les appareils des experts, et le SSD le reste."""
+        spots = [{**self.GPU, "free": 5 * GIB}, {**self.CPU, "free": 1 * GIB}, {**self.FAR, "free": 2 * GIB}]
+        c = strategie.cohesion(self.MODEL, spots)
+        self.assertEqual((c["card"], c["remote"], c["ssd"]), (4, ["tel"], True))
+        self.assertEqual(c["args"][:6], ["--device", "Vulkan0,RPC0", "-ngl", "21", "-ts", "1,0"])
+        rules = [a for a in c["args"] if "_exps" in a]
+        self.assertIn("(4|5|6)", rules[0])
+        self.assertTrue(rules[0].endswith("=RPC0[@0@]") and rules[1].endswith("=CPU"))
+        self.assertIsNone(strategie.cohesion({**self.MODEL, "moe": False}, spots))
+        self.assertIsNone(strategie.cohesion(self.MODEL, [{**self.CPU, "free": 1 * GIB}, self.FAR]), "rien ne peut porter le cœur du modèle")
+        disk = {"id": "ssd", "kind": "ssd", "free": 1e12, "speed": 1e9}
+        plan = strategie.place(self.MODEL, [*spots, disk])
+        self.assertEqual(sum(plan["counts"].values()), 20)
+        self.assertGreater(plan["counts"]["ssd"], 0)
+        self.assertNotIn("ssd", json.dumps(strategie.layer_args(self.MODEL, [*spots, disk], plan)))
+
+    def test_mesures_gardees(self):
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
+            parc = Parc(make_state(d))
+            self.addCleanup(parc.close)
+            row = {"id": "ssd", "label": "x", "devices": [], "at": 5, "error": "raté"}
+            for _ in range(3):
+                parc.strategy.remember("ia", self.MODEL, row)
+            with open(Path(d) / strategie.HISTORY, "a", encoding="utf-8") as f:
+                f.write("abîmé\n")
+            rows = parc.get("mesures", {})["rows"]
+            self.assertEqual((len(rows), rows[0]["error"], rows[0]["octets"]), (3, "raté", self.MODEL["total"]))
+
     def test_numeros_des_appareils_qui_servent(self):
         two = {**self.FAR, "id": "pi", "device": "RPC1", "buffer": "RPC0[@1@]"}
         out = strategie.Strategy.renumber(["--device", "RPC1,Vulkan0", "-ot", "x=RPC0[@1@]"], [self.GPU, self.FAR, two], ["tel", "pi"], ["pi"])
@@ -248,6 +277,21 @@ class StrategyTests(unittest.TestCase):
         from atlas.resources import select_installed
         hw = {"ram": 32, "ram_free": 30, "gpu": [], "gpu_other": [], "cores": 8, "recommended": ""}
         self.assertEqual(select_installed([{"name": "llama.cpp/reparti/x", "size": 9e9, "reparti": True}, {"name": "petite:1b", "size": 1e9}], hw)[0], "petite:1b")
+
+    def test_an_engine_just_restarted_gets_a_few_seconds(self):
+        """Un appareil relancé passe encore pour prêt : une liste sans lui n'est pas une panne tant que son moteur démarre."""
+        parc = types.SimpleNamespace(tunnels={"a": types.SimpleNamespace(port=5001)}, live={"a": {"lend": 4}}, device=lambda i: {"info": {}}, limits=lambda i: {"puissance": 0}, config={},
+                                     closing=threading.Event())
+        with tempfile.TemporaryDirectory() as d:
+            s = strategie.Strategy.__new__(strategie.Strategy)
+            s.parc, s.cancel = parc, threading.Event()
+            s.state = types.SimpleNamespace(path=Path(d), llama=types.SimpleNamespace(binary=lambda: "llama-server", folder=d))
+            empty, full = (types.SimpleNamespace(stdout=x) for x in (b"Available devices:\n", b"Available devices:\n  RPC0: 127.0.0.1:5001 (8000 MiB, 6000 MiB free)\n"))
+            with patch.object(strategie.subprocess, "run", side_effect=[empty, empty, full]) as run, patch.object(strategie.time, "sleep"):
+                self.assertEqual([r["kind"] for r in s.spots(["a"])], ["rpc", "cpu"])
+            self.assertEqual(run.call_count, 3)
+            with patch.object(strategie.subprocess, "run", return_value=empty), patch.object(strategie, "BACK", 0), self.assertRaisesRegex(ValueError, "pas répondu"):
+                s.spots(["a"])
 
 
 class ParcTests(unittest.TestCase):

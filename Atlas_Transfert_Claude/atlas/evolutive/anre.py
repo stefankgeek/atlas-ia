@@ -224,12 +224,14 @@ class ANRE:
     def confirm(self, task_name="addition", seeds=3, steps=None):
         """Répète la meilleure candidate et les références sur plusieurs graines, mesure sur le test scellé."""
         task = tasks_data.get(task_name)
-        cands = [r for r in self.population(task_name, 10) if r["status"] == "évaluée"]   # pas de re-confirmation
+        done = set(self.store.get_meta("anre_confirmées", []))
+        cands = [r for r in self.population(task_name, 10 ** 6) if r["status"] == "évaluée" and r["hash"] not in done]   # pas de re-confirmation
         refs = self.store.rows("SELECT * FROM archs WHERE status='référence' AND json_extract(fitness,'$.tâche')=?", (task_name,))
         if not cands or not refs:
             raise ValueError("Pas encore de candidate ou de référence à comparer.")
         t0 = time.time()
         cand = cands[0]
+        self.store.set_meta("anre_confirmées", [*done, cand["hash"]])
 
         def runs(row):
             spec = json.loads(row["spec"])

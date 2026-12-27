@@ -17,6 +17,7 @@ La présentation complète, avec les captures, est sur https://github.com/stefan
 |---|---|
 | `Atlas-IA.exe`, `DEMARRER.bat` | Lancer Atlas (`DEMARRER.bat /console` affiche les messages) |
 | `METTRE_A_JOUR.bat` | Installer la dernière version, Atlas fermé |
+| `REVENIR_VERSION_OFFICIELLE.bat` | Défaire une version d'Atlas que tu as modifiée, Atlas fermé |
 | `INSTALLER.bat` | Installer ou réparer l'environnement Python |
 | `TESTER.bat` | Lancer les tests |
 | `DESINSTALLER.bat` | Désinstaller la version dossier |

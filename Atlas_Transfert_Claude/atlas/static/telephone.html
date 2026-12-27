@@ -7,12 +7,17 @@
   <title>Atlas</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/telephone.webmanifest">
+  <link rel="stylesheet" href="/themes.css">
+  <link rel="stylesheet" href="/logo-anime.css">
   <link rel="stylesheet" href="/telephone.css">
   <script defer src="/telephone.js"></script>
 </head>
 <body>
   <section id="boot" class="pair">
-    <img src="/favicon.svg" alt="" width="64" height="64">
+    <div id="logo" class="logo-anime vite" aria-hidden="true"><i class="glow"></i><i class="ring"></i>
+        <svg viewBox="0 0 240 240"><g class="orbit one"><circle class="path" cx="120" cy="120" r="82"/><circle class="dot" cx="202" cy="120" r="5"/><circle class="dot" cx="38" cy="120" r="3.5"/></g>
+        <g class="orbit two"><circle class="path" cx="120" cy="120" r="64"/><circle class="dot" cx="120" cy="56" r="4"/><circle class="dot" cx="175.4" cy="152" r="3"/><circle class="dot" cx="64.6" cy="152" r="3"/></g></svg>
+        <img src="/favicon.svg" alt="" width="76" height="76"></div>
     <h1 id="boot-title">Connexion à ton PC…</h1>
     <div class="late"><p id="boot-text">C'est plus long que d'habitude. Vérifie que ton PC est allumé, qu'Atlas y est ouvert et que l'interrupteur de Tailscale est allumé sur ce téléphone.</p><p><a class="retry" href="/">Réessayer</a></p></div>
   </section>
@@ -44,10 +49,6 @@
       <section id="tab-tasks" hidden><div id="tasks"></div></section>
       <section id="tab-power" hidden><div id="power">
         <div id="engine" class="engine" hidden>
-          <div class="engine-art" aria-hidden="true"><i class="glow"></i><i class="ring"></i>
-            <svg viewBox="0 0 240 240"><g class="orbit one"><circle class="path" cx="120" cy="120" r="82"/><circle class="dot" cx="202" cy="120" r="5"/><circle class="dot" cx="38" cy="120" r="3.5"/></g>
-              <g class="orbit two"><circle class="path" cx="120" cy="120" r="64"/><circle class="dot" cx="120" cy="56" r="4"/><circle class="dot" cx="175.4" cy="152" r="3"/><circle class="dot" cx="64.6" cy="152" r="3"/></g></svg>
-            <img src="/favicon.svg" alt="" width="76" height="76"></div>
           <strong id="engine-title"></strong><span id="engine-text"></span>
         </div>
         <div class="card">

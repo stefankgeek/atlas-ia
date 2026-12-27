@@ -1,0 +1,34 @@
+/* Créations d'Atlas (v0.63.0) : des briques à tenons, une couleur par genre. Une brique éteinte perd sa couleur. */
+.creations-bar{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:12px}
+.creations section>.hint{margin-top:2px}
+.brick-group{margin-top:22px}
+.brick-group h3{margin:0;font-size:15px}
+.brick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:20px 14px;margin-top:18px}
+.brick{--brick:var(--accent);position:relative;display:flex;flex-direction:column;gap:7px;min-width:0;padding:14px;border:1px solid var(--line);border-top:5px solid var(--brick);border-radius:7px;background:var(--bg)}
+.brick::before{content:"";position:absolute;left:18px;right:18px;top:-12px;height:8px;background:repeating-linear-gradient(90deg,var(--brick) 0 24px,transparent 24px 38px);border-radius:3px 3px 0 0;max-width:138px}
+.brick[data-kind=reflexe]{--brick:#c2571a}.brick[data-kind=exercice]{--brick:#b8860b}.brick[data-kind=reglage]{--brick:#64748b}
+.brick[data-kind=skill]{--brick:#2f6fc4}.brick[data-kind=agent]{--brick:#7a4fc0}.brick[data-kind=notes]{--brick:#2e8b57}
+.brick[data-kind=souvenir]{--brick:#c23d6b}.brick[data-kind=version]{--brick:#b3372f}.brick[data-kind=programme]{--brick:#0e8296}
+.brick.off{--brick:var(--line);border-style:dashed;border-top-style:solid}
+.brick strong{font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+.brick.off strong{color:var(--sub)}
+.brick p{margin:0;font-size:12.5px;line-height:1.5;overflow-wrap:anywhere}
+.brick small{color:var(--sub);font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+.brick .clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.brick-foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:auto;padding-top:6px}
+.brick-switch{display:flex;align-items:center;gap:8px;margin-right:auto;font-size:12.5px;font-weight:600;cursor:pointer;min-height:32px}
+.brick-switch input{appearance:none;flex:none;width:38px;height:22px;margin:0;border-radius:11px;background:var(--sub);position:relative}
+.brick-switch input::after{content:"";position:absolute;width:16px;height:16px;left:3px;top:3px;border-radius:50%;background:#fff;transition:transform .15s}
+.brick-switch input:checked{background:var(--accent)}
+.brick-switch input:checked::after{transform:translateX(16px)}
+.brick-switch input:disabled{opacity:.5;cursor:wait}
+.brick-foot button{font-size:12.5px;padding:7px 11px}
+.brick-inside{grid-column:1/-1;margin:0}
+.brick-inside .note-item strong{white-space:normal}
+.brick-inside .brick-switch{margin:0}
+#creations-bin h4,.brick-inside h4{margin:0 0 6px}
+#creations-bin h4{margin-top:18px}
+#creations-ask{border:2px solid var(--red)}
+#creations-ask ul{margin:6px 0 12px;padding-left:20px;font-size:13px;line-height:1.6}
+@media(prefers-reduced-motion:reduce){.brick-switch input::after{transition:none}}
+@media(max-width:620px){.creations-bar{grid-template-columns:minmax(0,1fr)}.brick-inside .note-item{flex-wrap:wrap}.brick-inside .note-item>div{flex-basis:100%}}

@@ -13,6 +13,7 @@ from pathlib import Path
 
 from .brain_config import BRAINS,IDENTITY,base_folder,prepared_base,free_disk,training_profile,recommend_training,base_revision
 from .experience import BENCH,MIN_TRAIN,MIN_VALID,normalized_answer,decision
+from .temoins import CULTURE,right
 from .worker import secure_write
 
 def offline():
@@ -223,10 +224,13 @@ def generate_text(torch,tok,model,device,messages,ctx,predict,json_mode=False):
 
 def evaluate(torch,tok,model,device,valid):
     model.config.use_cache=False
-    metric={"loss":loss_score(torch,model,device,valid),"validation_count":len(valid),"regression":[]}
+    metric={"loss":loss_score(torch,model,device,valid),"validation_count":len(valid),"regression":[],"culture":[]}
     for prompt,answer in BENCH:
         actual,_=generate_text(torch,tok,model,device,[{"role":"user","content":prompt}],1024,24)
         metric["regression"].append(normalized_answer(actual)==normalized_answer(answer))
+    for prompt,wanted in CULTURE:
+        actual,_=generate_text(torch,tok,model,device,[{"role":"user","content":prompt}],1024,60)
+        metric["culture"].append(right(actual,wanted))
     return metric
 
 def train(spec):
