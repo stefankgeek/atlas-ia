@@ -95,6 +95,8 @@ class State:
         self.using = None                      # v0.49.0 : agent, skills et IA de la dernière réponse
         self.last_error = ""
         self.path = path
+        from .strata_updates import Maintenance
+        self.strata_maintenance = Maintenance(path)
         self.cluster=Cluster(path)
         self.vault=Vault(path,self.memory,busy=self.chat_lock.locked)
         self.learner=Learner(path,self.memory)
@@ -965,6 +967,11 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(local_backend.configure(self.state.path,data))
             elif path == "/api/backend/test":
                 self.json(local_backend.status(self.state.path))
+            elif path == "/api/strata/update":
+                if self.state.chat_lock.locked():raise ValueError("Attends la fin de la discussion.")
+                self.json(self.state.strata_maintenance.start(data.get("folder"), data.get("confirm")))
+            elif path == "/api/strata/update/status":
+                self.json(self.state.strata_maintenance.view())
             elif path == "/api/resources/config":
                 self.json(save_limits(self.state.path,data))
             elif path == "/api/managed/config":

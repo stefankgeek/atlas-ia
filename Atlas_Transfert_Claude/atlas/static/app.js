@@ -1929,8 +1929,24 @@ setInterval(()=>reloadVault(),2000);
 
 function updateBackendProfile(){
   const strata=$("backend-profile").value==="strata";
-  $("backend-strata-hint").hidden=!strata;$("backend-effort").disabled=!strata;
+  $("backend-strata-hint").hidden=!strata;$("backend-effort").disabled=!strata;$("strata-maintenance").hidden=!strata;if(strata)refreshStrataUpdate(true);
 }
+let strataUpdateTimer=null;
+async function refreshStrataUpdate(fill=false){
+  try{const r=await api("/api/strata/update/status",{});
+    if(fill&&!$("strata-folder").value)$("strata-folder").value=r.folder||"";
+    $("strata-update").disabled=!!r.running;$("strata-update-status").textContent=r.message+(r.log?" Journal : "+r.log:"");
+    if(strataUpdateTimer)clearTimeout(strataUpdateTimer);
+    if(r.running)strataUpdateTimer=setTimeout(()=>refreshStrataUpdate(false),2000);
+  }catch(e){$("strata-update-status").textContent=e.message}
+}
+$("strata-update").onclick=async()=>{
+  const folder=$("strata-folder").value.trim();
+  if(!folder||!confirm("Exécuter le script officiel de mise à jour dans ce dossier Strata de confiance ? Strata doit être arrêté. Le script peut télécharger des fichiers et demander une intervention. Aucun démarrage automatique du modèle."))return;
+  $("strata-update").disabled=true;
+  try{await api("/api/strata/update",{folder,confirm:true});await refreshStrataUpdate(false)}
+  catch(e){$("strata-update").disabled=false;dialogError(e)}
+};
 $("backend-profile").onchange=()=>{
   if($("backend-profile").value==="strata"&&Number($("backend-port").value)===0){$("backend-port").value=8080;$("backend-ctx").value=8192;$("backend-predict").value=2048}
   updateBackendProfile();

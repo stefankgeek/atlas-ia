@@ -1593,6 +1593,12 @@ docs.ollama.com"></textarea></label>
         <button id="backend-save" class="secondary">Enregistrer le moteur local</button>
         <button id="backend-test" class="secondary">Tester la liaison enregistrée</button>
         <p id="backend-result" class="hint" role="status" aria-live="polite"></p>
+        <div id="strata-maintenance" hidden>
+          <label class="field">Dossier de confiance Strata<input id="strata-folder" placeholder="D:\Strata"></label>
+          <p class="hint">Arrête Strata avant toute mise à jour. Pour récupérer aussi le nouveau code, utilise une installation Git. Une copie ZIP ne met à jour que son moteur et ses dépendances selon son script.</p>
+          <button id="strata-update" class="secondary">Mettre à jour Strata</button>
+          <p id="strata-update-status" class="hint" role="status" aria-live="polite"></p>
+        </div>
       </section>
       <section class="panel"><div class="panel-heading"><h3>État du modèle distribué</h3><span id="managed-state" class="pill">Inactif</span></div>
         <p id="managed-message" class="hint">Lance ATLAS_CLUSTER_AUTO.bat sur le coordinateur après avoir inscrit les nœuds de confiance.</p>
