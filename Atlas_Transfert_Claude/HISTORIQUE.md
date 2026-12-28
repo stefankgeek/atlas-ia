@@ -12,7 +12,7 @@ nombre de langages, fonctions « à développer ») ne correspondent plus toujou
 
 - **Dans les deux sens** : toutes les minutes, tes PC reliés comparent ce qu'ils savent et s'envoient ce qui manque : réseaux de neurones, exercices, pages lues, fiches, leçons, corrections. Rien n'arrive en double, et une coupure ne fait que retarder la suite.
 - **Le meilleur réseau gagne** : un réseau reçu repasse l'examen sur ce PC, et ne sert que s'il fait mieux.
-- **Discussions et souvenirs**, si tu choisis « Tout » : seulement entre des PC reliés pour toujours. Une suppression est suivie partout. Si une discussion continue sur deux PC à la fois, les deux versions sont gardées.
+- **Discussions et souvenirs**, si tu choisis « Tout » sur les deux PC : seulement entre des PC reliés pour toujours. Par défaut, une liaison partage uniquement les réseaux et exercices. Une suppression est suivie partout. Si une discussion continue sur deux PC à la fois, les deux versions sont gardées.
 - **Ce que tu éteins reste éteint** : une création éteinte ou supprimée ici ne revient pas par un autre PC.
 - **Jamais envoyés** : tes documents et fichiers joints. Un PC prêté pour quelques heures ne reçoit que des réseaux et des exercices.
 
@@ -27,9 +27,11 @@ nombre de langages, fonctions « à développer ») ne correspondent plus toujou
 
 - Les machines libres agrandissent d'abord les réseaux les plus faibles, au plus une fois par quart d'heure. Le grand remplace le petit seulement s'il répond mieux.
 
+- **Fiabilité conservée** : les corrections de la 0.63.2 protègent aussi les réseaux reçus pendant une activation concurrente. Le partage reste expérimental.
+
 Code : `atlas/parc/echange.py`, `atlas/parc/apprentissage.py`, `atlas/evolutive/usine.py`, `atlas/cluster.py`. Tests : `tests/test_echange.py`.
 
-## Nouveau v0.63.2 : les nouveaux neurones se voient dans Neural Live
+### Les nouveaux neurones se voient dans Neural Live (complément de Claude intégré dans la 0.64)
 
 Les réseaux créés par l'intelligence évolutive étaient bien là, mais montrés comme de simples points « en veille », avec un nom technique. Rien ne disait qu'ils venaient de naître.
 
@@ -41,6 +43,17 @@ Les réseaux créés par l'intelligence évolutive étaient bien là, mais montr
 - **Réparation** : au premier démarrage du mini-datacenter, deux parties d'Atlas pouvaient créer son certificat en même temps, et il refusait parfois de s'ouvrir.
 
 Code : `atlas/neural_live/carte.py`, `atlas/worker.py`, `atlas/evolutive/dnge.py`, `atlas/static/neural.js`, `neural.css`. Tests : `tests/test_neural_live.py`.
+
+## Nouveau v0.63.2 : fiabilité neuronale et mini-datacenter
+
+- Sauvegardes DNGE protégées contre les écritures concurrentes ; activation atomique et respect de l'arrêt d'un réseau ou exercice.
+- ANRE reprend les confirmations interrompues sans les déclarer terminées.
+- Réglage matériel : retour sûr au CPU et restauration des limites de threads en cas d'interruption.
+- Réseau distribué : tâches expirées et résultats invalides écartés, mesures de performance plus fiables.
+- PyTorch reconnu aussi avec un Python Windows installé hors environnement virtuel.
+- Tests de régression et entraînement CPU réel sous Linux et Windows avant fabrication de l'installateur.
+
+Aucun changement de format de données ; les fonctions existantes demeurent disponibles. Les gains de performances matérielles ne sont pas encore mesurés. Détails : `docs_transfert/FIABILITE_NEURONALE.md`.
 
 ## Nouveau v0.63.1 : des réponses longues jusqu'au bout, et PyTorch reconnu
 

@@ -58,6 +58,14 @@ def to_torch(p, weights, ops):
     return model, spec
 
 
+def valid_weights(weights, expected):
+    """Des poids reçus doivent être numériques, finis et représentables en float32."""
+    return isinstance(weights, list) and len(weights) == expected and all(
+        type(w) in (int, float) and -3.4028234663852886e38 <= w <= 3.4028234663852886e38
+        for w in weights
+    )
+
+
 def average(rows):
     """Moyenne des réseaux, chacun compté selon son nombre d'exemples."""
     total = sum(n for _, n in rows)
@@ -115,11 +123,13 @@ class Learning:
         return tasks_data.names(store) if store else list(tasks_data.TASKS)
 
     def due(self):
-        """Une expérience lancée toute seule, au plus une par heure. Les appareils la font ; ce PC ne la reprend que s'il n'en reste aucun."""
+        """Une expérience lancée toute seule, au plus une par quart d’heure. Les appareils la font ; ce PC ne la reprend que s'il n'en reste aucun."""
         if self.running or time.time() - self.last_run < EVERY:
             return
         turn = int(time.time() // EVERY)
         names = self._names()
+        if not names:
+            return                            # tout a été éteint par le propriétaire
         name, how = names[turn % len(names)], "commun" if turn % 4 == 3 else "concours"
         weak = [n for n in names if (self._score(n) or 0) < 1]                      # rien à gagner sur un réseau parfait
         if weak:                                            # v0.64.0 : grandir d'abord. Un exercice sans réseau commence par un concours
@@ -178,8 +188,9 @@ class Learning:
         ids = [self.parc.queue.add("reseau", j, share + " : " + label(j["plan"])) for j in jobs]
         rows = []
         for j, t in zip(jobs, self.parc.queue.gather(ids, self.check, 3600, each)):
-            r = t.get("result") or {}
-            good = isinstance(r.get("poids"), list) and len(r["poids"]) == appareil.count(j["plan"]) and all(isinstance(w, (int, float)) for w in r["poids"])
+            r = t.get("result")
+            good = (t["state"] == "fait" and isinstance(r, dict)
+                    and valid_weights(r.get("poids"), appareil.count(j["plan"])))
             if good:
                 w = work.setdefault(t["device"], {"taches": 0, "exemples": 0, "secondes": 0.0})
                 w["taches"] += 1

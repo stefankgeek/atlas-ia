@@ -106,8 +106,8 @@ class Exchange:
         """(choisi, plus haut possible). Un prêt pour un temps ne reçoit que des réseaux et des exercices : rien n'y vient de la personne."""
         c = (self.parc.lent() or {}) if link == "chez" else self.parc.device(link)
         top = NETS if c.get("fin") else ALL
-        known = c.get("chez") if link == "chez" else c.get("pin")          # relié d'un clic, avec le même code vu sur les deux écrans
-        return min(top, c.get("savoir", ALL if known else NETS)), top
+        # Une ancienne liaison n'implique pas l'accord de partager des données personnelles.
+        return min(top, c.get("savoir", NETS)), top
 
     def configure(self, link, value):
         if value not in LEVELS:

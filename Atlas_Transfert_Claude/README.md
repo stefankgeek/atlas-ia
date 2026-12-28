@@ -4,6 +4,14 @@ Ton assistant IA personnel, qui tourne sur ton propre PC, avec une interface en 
 
 La présentation complète, avec les captures, est sur https://github.com/stefankgeek/atlas-ia
 
+## Nouveautés de la 0.64 expérimentale
+
+- Les PC reliés peuvent s'échanger les réseaux neuronaux, les exercices et les connaissances. Le partage de discussions et souvenirs exige le choix « Tout » sur les deux PC ; par défaut seuls réseaux et exercices sont échangés.
+- Reconnexion automatique du réseau de calcul, croissance des réseaux faibles et affichage des nouveaux neurones.
+- Corrections de fiabilité de la 0.63.2 conservées, y compris les protections de l'activation des réseaux. Le CPU reste utilisable sans GPU dédié.
+
+Voir [l'historique](HISTORIQUE.md), le [guide](GUIDE_INSTALLATION.md) et le menu « Manuel » (rubrique Mini-datacenter).
+
 ## Démarrer
 
 - **Installé avec `Atlas-IA-Setup.exe`** : ouvre « Atlas IA » depuis le Bureau ou le menu Démarrer.

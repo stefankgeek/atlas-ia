@@ -30,7 +30,10 @@ ABSENT = "Gardé dans le dossier des données : PyTorch est nécessaire pour l'i
 
 def version():
     """Version de PyTorch dans l'environnement des moteurs, « » s'il n'y est pas. Lue dans ses fichiers : l'importer prend plusieurs secondes."""
-    home = Path(guardian.worker_python()).parents[1]
+    executable_dir = Path(guardian.worker_python()).parent
+    # Un Python Windows standard place python.exe à la racine, contrairement à un venv (Scripts/python.exe).
+    # Sous Unix, le Python est normalement dans bin/. Dans tous les cas, ne lire que son propre environnement.
+    home = executable_dir.parent if executable_dir.name.lower() in ("scripts", "bin") else executable_dir
     for file in (home / "Lib/site-packages/torch/version.py", *home.glob("lib/python*/site-packages/torch/version.py")):
         try:
             found = re.search(r"__version__\s*=\s*['\"]([^'\"]+)", file.read_text(encoding="utf-8", errors="replace"))
@@ -69,7 +72,9 @@ def add(store, folder, name, best, machines):
     kept = old is None or (again > old if grown else again >= old)
     nid = dnge.save(model, spec, name, metrics, grown or "mini-datacenter", before["id"] if before else None, state="candidat" if kept else "rejeté")
     if kept:
-        dnge.activate(nid, "entraîné par le mini-datacenter, sans régression")
+        row = dnge.activate(nid, "entraîné par le mini-datacenter, sans régression", expected_active=before["id"] if before else None)
+        if row["state"] != "actif":
+            return "Gardé sans activation : le réseau a changé ou a été éteint.", False
         return "Intégré à l'usine neuronale." if old is None else f"Intégré : il remplace un réseau à {old:.0%}.", True
     return f"Non intégré : le réseau en service fait mieux ({old:.0%}).", False
 
@@ -197,7 +202,9 @@ def _receive(store, folder, name, raw, metrics, origin, who):
         store.execute("INSERT OR IGNORE INTO ops(name,formula,created,explanation) VALUES(?,?,strftime('%s','now'),?)", (k, json.dumps(f), f"Fonction inventée par {who}."))
     clean = {k: v for k, v in (metrics if isinstance(metrics, dict) else {}).items() if k in ("validation", "durée_s", "neurones_ajoutés") and isinstance(v, (int, float))}
     nid = dnge.save(model, spec, name, {**clean, "test_scellé": score, "paramètres": params, "avant": old, "machines": [who], "origine": origin}, "autre PC", before["id"] if before else None)
-    dnge.activate(nid, f"reçu de {who}, meilleur à l'examen de ce PC")
+    activated = dnge.activate(nid, f"reçu de {who}, meilleur à l'examen de ce PC", expected_active=before["id"] if before else None)
+    if activated["state"] != "actif":
+        return "Gardé comme candidat : la matière a été éteinte ou le réseau en service a changé pendant la vérification.", False
     said = f"{score:.0%} à l'examen de ce PC" + ("." if old is None else f", contre {old:.0%} pour le réseau d'avant.")
     store.experiment("dnge", f"Réseau reçu de {who} : « {task['titre']} »", "Ce qu'un autre PC a appris peut servir ici.", "Examen scellé refait sur ce PC, avec des questions jamais vues à l'entraînement.",
                      {"test_scellé": score, "précédent": old}, "intégré", {"durée_s": 0}, f"J'ai repris le réseau de {who} : {said}")

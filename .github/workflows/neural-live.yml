@@ -12,6 +12,14 @@ on:
       - "outils/test_neural_live.py"
       - ".github/workflows/neural-live.yml"
 
+  pull_request:
+    paths:
+      - "Atlas_Transfert_Claude/atlas/neural_live/**"
+      - "Atlas_Transfert_Claude/atlas/static/neural*"
+      - "bureau/src-tauri/**"
+      - "outils/test_neural_live.py"
+      - ".github/workflows/neural-live.yml"
+
 permissions:
   contents: read
 

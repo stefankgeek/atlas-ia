@@ -56,6 +56,15 @@ class PyTorchTests(Base):
             self.assertFalse(usine.state(self.s)["pytorch"])
             self.assertIn("c10.dll", usine.state(self.s)["pytorch_erreur"])
 
+    def test_pytorch_python_windows_standard(self):
+        home = self.dir / "python312"
+        site = home / "Lib/site-packages/torch"
+        site.mkdir(parents=True)
+        (site / "version.py").write_text("__version__ = '2.16.0+cpu'\n", encoding="utf-8")
+        with patch.object(usine.guardian, "worker_python", return_value=str(home / "python.exe")), patch.object(usine, "torch_available", return_value=False):
+            self.assertEqual(usine.version(), "2.16.0+cpu")
+            self.assertTrue(usine.state(self.s)["pytorch"])
+
     def test_pytorch_vraiment_absent(self):
         self.s.set_meta(usine.ERROR, "ancienne erreur")
         with patch.object(usine.guardian, "worker_python", return_value=str(self.dir / "vide/Scripts/python.exe")), patch.object(usine, "torch_available", return_value=False):

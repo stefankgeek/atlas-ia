@@ -23,6 +23,17 @@ La fenêtre de démarrage et la page du téléphone prennent aussi le thème cho
 
 > **Projet expérimental.** Les versions portent le suffixe `-exp`. Lis [Ce qui est vérifié](#ce-qui-est-vérifié-et-ce-qui-ne-lest-pas) avant de t'y fier.
 
+## Nouveautés de la 0.64 (expérimentale)
+
+- **Apprendre ensemble** : les PC autorisés échangent réseaux neuronaux, exercices, connaissances et corrections, sans doublons. Par défaut, seuls les réseaux et exercices voyagent ; les discussions et souvenirs nécessitent le réglage « Tout » sur les deux PC et une liaison permanente.
+- **Réseau de calcul** : reconnexion automatique, appareils désactivables sans les retirer, et avis des experts des PC reliés.
+- **Croissance et Neural Live** : les machines disponibles priorisent les réseaux faibles ; les nouveaux neurones sont visibles. Un agrandissement est activé seulement si son examen local s'améliore.
+- **Fiabilité** : les sauvegardes et activations neuronales sont protégées contre les écritures concurrentes ; les résultats invalides ou expirés sont écartés. Les corrections de la 0.63.2 sont conservées.
+
+Le CPU reste utilisable sans carte graphique. NVIDIA peut accélérer PyTorch avec CUDA ; sur AMD sous Windows, le moteur neuronal utilise le CPU lorsque l'accélération n'est pas disponible. L'inférence locale et l'entraînement sont deux fonctions distinctes. Les gains sur des GPU physiques et un parc hétérogène ne sont pas garantis par les tests CPU. Ce réseau ne transforme pas les RAM/VRAM des appareils en mémoire unique et ne rend pas le modèle de chat autonome.
+
+Voir le [manuel](docs/MANUEL.md#savoir-partage), l'[historique](Atlas_Transfert_Claude/HISTORIQUE.md) et les [corrections de fiabilité](Atlas_Transfert_Claude/docs_transfert/FIABILITE_NEURONALE.md).
+
 ## Sommaire
 
 - [Installer Atlas](#installer-atlas)

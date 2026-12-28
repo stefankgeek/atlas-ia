@@ -43,6 +43,9 @@ class ExchangeCase(unittest.TestCase):
         self.addCleanup(p.stop)
         self.main, self.other = make_atlas(self, "fixe"), make_atlas(self, "salon")
         self.link()
+        # Les scénarios de partage personnel supposent un choix explicite des deux côtés.
+        self.main.post("savoir", {"id": self.id, "niveau": 3})
+        self.other.post("savoir", {"id": "chez", "niveau": 3})
 
     def link(self, end=0.0, pin="0" * 64):
         self.main.switch(True)
@@ -225,6 +228,16 @@ class RightsTests(ExchangeCase):
     def known(self):
         return [r["name"] for r in inventer.known(self.other.state.evolutive.store)]
 
+    def test_ancien_lien_ne_partage_pas_les_donnees_personnelles_par_defaut(self):
+        self.main.remove(self.id)
+        self.link()
+        self.fill()
+        self.assertEqual(self.main.exchange.level(self.id), (echange.NETS, echange.ALL))
+        self.assertEqual(self.other.exchange.level("chez"), (echange.NETS, echange.ALL))
+        self.visit()
+        self.assertEqual((self.known(), self.notes(self.other), self.chats(self.other), self.other.state.personal.list()),
+                         (["inv-calcul-1"], {}, {}, []))
+
     def test_prêt_éphémère(self):
         self.main.remove(self.id)
         self.link(end=time.time() + 600)
@@ -366,6 +379,45 @@ class NetworkTests(ExchangeCase):
         self.visit()
         self.assertEqual((self.main.exchange.nets, self.other.exchange.nets), ([], []), "la même copie ne voyage plus")
         self.assertEqual(self.active(self.main)["origin"], "usine")
+
+    def test_reseau_recu_ne_remplace_pas_activation_concurrente(self):
+        self.net(self.main, 5)
+        store = self.other.state.evolutive.store
+        raw = self.main.exchange._networks()["parité"]["fichier"].read_bytes()
+        original = DNGE.activate
+
+        def concurrent(dnge, nid, reason, **kwargs):
+            # L'utilisateur a éteint la matière après la vérification des poids.
+            eteint.mark(store, "réseau:parité", "éteint")
+            return original(dnge, nid, reason, **kwargs)
+
+        with patch.object(DNGE, "activate", concurrent):
+            verdict, kept = usine.receive(store, self.other.state.evolutive.dir, "parité", raw, {}, "", "fixe")
+        self.assertFalse(kept)
+        self.assertIn("candidat", verdict)
+        self.assertIsNone(self.active(self.other))
+        self.assertEqual(store.one("SELECT state FROM networks WHERE domain='parité'")["state"], "candidat")
+
+    def test_reseau_recu_ne_remplace_pas_reseau_active_entretemps(self):
+        self.net(self.main, 5)
+        self.net(self.other, 5)
+        store = self.other.state.evolutive.store
+        # Faites accepter le candidat à l'examen initial, puis simulez une autre activation.
+        raw = self.main.exchange._networks()["parité"]["fichier"].read_bytes()
+        original = DNGE.activate
+        before = self.active(self.other)
+        store.execute("UPDATE networks SET metrics=json_set(metrics,'$.test_scellé',-1) WHERE id=?", (before["id"],))
+
+        def concurrent(dnge, nid, reason, **kwargs):
+            with store.connect() as c:
+                c.execute("UPDATE networks SET state='archivé' WHERE id=?", (before["id"],))
+            return original(dnge, nid, reason, **kwargs)
+
+        with patch.object(DNGE, "activate", concurrent):
+            verdict, kept = usine.receive(store, self.other.state.evolutive.dir, "parité", raw, {}, "", "fixe")
+        self.assertFalse(kept)
+        self.assertIn("candidat", verdict)
+        self.assertIsNone(self.active(self.other))
 
     def test_note_mensongère(self):
         self.net(self.main, 5)

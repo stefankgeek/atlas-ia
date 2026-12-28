@@ -4332,7 +4332,7 @@ Ce qu'un PC apprend sert aussi aux autres. Toutes les minutes, tes PC reliés co
 
 **Exemple** : Le portable lit un site le soir ; le lendemain, le PC fixe répond avec ses fiches.
 
-**Conseil** : Un réseau reçu repasse l'examen ici, et sert seulement s'il fait mieux ; il faut PyTorch. Une discussion, un souvenir, une leçon ou une correction que tu supprimes l'est sur tous tes PC. Une création éteinte ou supprimée ici ne revient pas par un autre PC. Si tu écris dans la même discussion sur deux PC à la fois, les deux versions sont gardées. Tes documents et fichiers joints restent où ils sont. Un prêt pour quelques heures ne partage que les réseaux et les exercices. Si les deux PC ont un choix différent, le plus prudent gagne.
+**Conseil** : Un réseau reçu repasse l'examen ici, et sert seulement s'il fait mieux ; il faut PyTorch. Une discussion, un souvenir, une leçon ou une correction que tu supprimes l'est sur tous tes PC. Une création éteinte ou supprimée ici ne revient pas par un autre PC. Si tu écris dans la même discussion sur deux PC à la fois, les deux versions sont gardées. Tes documents et fichiers joints restent où ils sont. Un prêt pour quelques heures ne partage que les réseaux et les exercices. Par défaut seuls les réseaux et exercices sont partagés, même sur une ancienne liaison. Pour les fiches ou les discussions, choisis explicitement le niveau voulu sur les deux PC. Si les deux PC ont un choix différent, le plus prudent gagne.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/savoir-partage.webp" alt="Capture : Partager l'apprentissage entre tes PC" width="620">
 

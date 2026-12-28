@@ -77,7 +77,7 @@ function onSwitch(on,title,done){const l=el("label","brick-switch"),i=el("input"
     if(asking===i.code)return;asking=i.code;
     $("bell-who").textContent="« "+i.name+" » demande la puissance de ce PC";$("bell-code").textContent=i.code;
     $("bell-from").textContent=i.mine?"Il est dans ton compte Tailscale.":"Il est sur ton réseau local. Accepte seulement si le même code s'affiche sur son écran.";
-    slider=powerSlider(50,"Puissance maximum à prêter");$("bell-power").replaceChildren(slider);$("bell-free").checked=false;$("bell-time").value="4";$("bell-share").value="3";sharing();
+    slider=powerSlider(50,"Puissance maximum à prêter");$("bell-power").replaceChildren(slider);$("bell-free").checked=false;$("bell-time").value="4";$("bell-share").value="1";sharing();
     if(!dialog.open)dialog.showModal();
   }
   const answer=ok=>async()=>{

@@ -28,7 +28,7 @@ Sous « Préparer Python », sept cases supplémentaires, cochées par défaut. 
 
 | Case | Ce qui est fait | Téléchargement |
 |---|---|---|
-| Moteur neuronal PyTorch | Crée `.venv_neural` et installe PyTorch officiel : CUDA 12.8 si un GPU NVIDIA est détecté, sinon CPU. DNGE et ANRE démarrent dès qu'il est prêt. | ~200 Mo (CPU) ou ~2,5 Go (CUDA) |
+| Moteur neuronal PyTorch | Crée `.venv_neural` et installe PyTorch officiel : CUDA si un GPU NVIDIA compatible est détecté, ROCm sur les configurations AMD prises en charge, sinon CPU. DNGE et ANRE démarrent dès qu'il est prêt. | ~200 Mo (CPU) ou ~2,5 Go (CUDA) |
 | Intelligence évolutive | Active le mode « évolution » sous ATLAS Guardian. L'observation du chat reste désactivée tant que tu ne l'actives pas. | aucun |
 | Ollama et modèle Atlas | Installe Ollama s'il manque (winget, sinon l'installateur officiel d'ollama.com, signature vérifiée), puis le modèle Atlas qui tient dans la mémoire du PC. Une boîte Oui/Non affiche sa taille avant téléchargement. | 1,4 à 19 Go |
 | Dictée, navigateur, contrôle du PC et 7-Zip | Modules rangés dans le dossier d'Atlas, avec le modèle de reconnaissance vocale. Aucun accès n'est ouvert sans toi. | ~620 Mo |
@@ -53,8 +53,10 @@ ne fait rien perdre : le téléchargement reprend. L'IA n'est annoncée prête q
 
 **Ce qui ne peut pas être automatique** : la mise à jour du pilote graphique (AMD Adrenalin :
 https://www.amd.com/fr/support/download/drivers.html, NVIDIA : https://www.nvidia.com/fr-fr/drivers/).
-Sans GPU NVIDIA, l'entraînement LoRA du modèle Atlas n'est pas possible ; la discussion, la veille,
+L’entraînement LoRA accéléré dépend de la compatibilité du matériel et du moteur d’entraînement ; la discussion, la veille,
 ACEE, DNGE et ANRE fonctionnent sur CPU.
+
+**Version 0.64** : le partage des connaissances et le calcul entre PC autorisés ne nécessitent pas de carte graphique dédiée. Sur AMD sous Windows ou sans GPU compatible, DNGE/ANRE peuvent utiliser le CPU ; l’accélération de l’inférence locale dépend du moteur et du pilote. Active les machines de confiance dans « Mes autres PC » et consulte « Apprentissage partagé » dans le manuel. Par défaut les appareils échangent uniquement réseaux et exercices ; choisis « Tout » sur les deux PC pour partager aussi tes discussions. Les documents joints ne sont pas transférés par ce partage.
 
 **Vérifier & réparer** (barre latérale) : à chaque démarrage Atlas vérifie modules, PyTorch, Ollama,
 modèle Atlas, veille web et intelligence évolutive. Les modules et PyTorch manquants sont réparés
