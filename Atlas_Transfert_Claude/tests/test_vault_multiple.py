@@ -195,6 +195,23 @@ class RecoveryTests(VaultFixture):
         self.assertEqual(list(original.state_dict()),list(restored.state_dict()))
         self.assertTrue(all(torch.equal(v,restored.state_dict()[k]) for k,v in original.state_dict().items()))
 
+    def test_chemins_portables_windows_et_linux(self):
+        from atlas.vault_pack import _relocated_network
+        # Le chemin Windows enregistré dans SQLite peut employer un alias 8.3
+        # tandis que la racine du manifeste a été résolue en chemin long.
+        long = r"D:\Users\Agent de test\data"
+        alias = r"D:\Users\AGENTD~1\data\evolutive\reseaux\addition\v0001-abc"
+        relative = "addition/v0001-abc"
+        manifest = {"source_data": long, "network_paths": {"1": relative}}
+        self.assertEqual(_relocated_network(manifest, 1, alias).as_posix(), relative)
+        self.assertEqual(_relocated_network({"source_data": long}, 1, long + r"\evolutive\reseaux\addition\v0001-abc").as_posix(), relative)
+        self.assertEqual(_relocated_network({"source_data": "/home/atlas/data"}, 1, "/home/atlas/data/evolutive/reseaux/" + relative).as_posix(), relative)
+        for unsafe in ("../externe", "D:/externe", "addition/../externe", "/externe", r"addition\externe", ""):
+            with self.assertRaises(ValueError):
+                _relocated_network({"source_data": long, "network_paths": {"1": unsafe}}, 1, alias)
+        with self.assertRaises(ValueError):
+            _relocated_network(manifest, 2, alias)
+
     def test_portable_transfert_acquis_et_voix_vers_un_nouveau_pc(self):
         from atlas import mesdonnees
         from atlas.evolutive.store import Store
@@ -221,6 +238,7 @@ class RecoveryTests(VaultFixture):
         data,_=read(first)
         self.assertEqual(data,read(second)[0])
         self.assertIn("donnees/evolutive/evolutive.sqlite3",data["files"])
+        self.assertEqual(data["network_paths"],{"1":"addition/v0001-abc"})
         self.assertNotIn("donnees/coffre.bin",data["files"])
         self.assertNotIn("donnees/.env",data["files"])
         dest=mesdonnees.Places(data=self.root/"nouveau-pc",home=self.root/"home2",local=self.root/"local2",app=self.root/"app2")

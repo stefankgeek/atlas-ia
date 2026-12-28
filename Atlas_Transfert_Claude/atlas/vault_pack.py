@@ -8,7 +8,7 @@ import os
 import shutil
 import sqlite3
 from contextlib import closing
-from pathlib import Path, PurePosixPath
+from pathlib import Path, PurePosixPath, PureWindowsPath
 
 from . import mesdonnees
 from .vault import CHUNK, digest, safe_snapshot, _archive
@@ -40,6 +40,25 @@ def _allowed(rel):
             and all(x and x not in (".", "..") and not x.startswith(".en-cours-") and x not in TRANSIENT
                     and not x.endswith(("-wal", "-shm", "-journal", ".tmp", ".log", ".err", ".pyc")) for x in parts)
             and not any(x in rel for x in ("\\", ":")))
+
+
+def _network_rel(value):
+    """Le chemin portable est indépendant des lettres de lecteur, alias 8.3 et jonctions."""
+    if not isinstance(value, str) or not _allowed("donnees/evolutive/reseaux/" + value):
+        raise ValueError("Chemin de réseau portable invalide.")
+    return PurePosixPath(value)
+
+
+def _relocated_network(data, nid, original):
+    paths = data.get("network_paths")
+    if paths is not None:
+        return _network_rel(paths.get(str(nid)))
+    # Compatibilité avec les premiers manifestes portables. Ne pas convertir
+    # le chemin source via Path : son système peut être différent du destinataire.
+    old = data["source_data"]
+    path_class = PureWindowsPath if "\\" in old or ":" in old else PurePosixPath
+    relative = path_class(original).relative_to(path_class(old) / "evolutive" / "reseaux")
+    return _network_rel(relative.as_posix())
 
 
 def _hex(key):
@@ -111,20 +130,24 @@ def stage(root, primary, folder, primary_key, check, pace):
             objects.setdefault(key, (target, size))
     # Les fichiers d'un réseau actif doivent tous exister dans le même export.
     evo = folder / "donnees/evolutive/evolutive.sqlite3"
+    network_paths = {}
     if evo.is_file():
         with closing(sqlite3.connect(evo)) as c:
             if c.execute("SELECT 1 FROM sqlite_master WHERE name='networks' AND type='table'").fetchone():
-                for path, state in c.execute("SELECT path,state FROM networks WHERE state='actif'"):
+                for nid, path, state in c.execute("SELECT id,path,state FROM networks"):
                     try:
-                        rel = Path(path).resolve().relative_to((root / "evolutive").resolve()).as_posix()
-                    except ValueError:
-                        raise ValueError("Un réseau actif pointe hors de ses données ; vérifie le laboratoire.")
-                    if any("donnees/evolutive/"+rel+"/"+name not in files for name in ("model.pt","spec.adl.json","metrics.json")):
+                        rel = _network_rel(Path(path).resolve().relative_to((root / "evolutive" / "reseaux").resolve()).as_posix()).as_posix()
+                    except (ValueError, OSError):
+                        if state == "actif":
+                            raise ValueError("Un réseau actif pointe hors de ses données ; vérifie le laboratoire.")
+                        continue
+                    if state == "actif" and any("donnees/evolutive/reseaux/"+rel+"/"+name not in files for name in ("model.pt","spec.adl.json","metrics.json")):
                         raise ValueError("Un réseau actif est incomplet ; la sauvegarde sera réessayée.")
+                    network_paths[str(nid)] = rel
     identity = digest(json.dumps(files, ensure_ascii=False, sort_keys=True).encode())
     manifest = json.dumps({"format": mesdonnees.FORMAT, "id": identity, "version": __version__,
                            "types": list(CATEGORIES), "files": files,
-                           "source_data": str(root.resolve())}, ensure_ascii=False, sort_keys=True).encode()
+                           "source_data": str(root.resolve()), "network_paths": network_paths}, ensure_ascii=False, sort_keys=True).encode()
     return {"key": digest(manifest), "manifest": manifest, "objects": objects, "files": len(files)}
 
 
@@ -146,6 +169,12 @@ def read(source, verify=True):
     files = data["files"]
     if not _hex(data.get("id")) or not isinstance(data.get("source_data"), str):
         raise ValueError("Identité de sauvegarde invalide.")
+    if "network_paths" in data:
+        paths = data["network_paths"]
+        if not isinstance(paths, dict) or any(not isinstance(nid, str) or not nid.isdecimal() for nid in paths):
+            raise ValueError("Index des réseaux portable invalide.")
+        for relative in paths.values():
+            _network_rel(relative)
     if "base.sqlite3" not in files or files["base.sqlite3"] != catalog.get("snapshot"):
         raise ValueError("La base et la sauvegarde ne correspondent pas.")
     for rel, key in files.items():
@@ -176,20 +205,17 @@ def materialize(source, folder, target_data):
                 raise ValueError("Objet de sauvegarde altéré : " + rel)
         evo = folder / "donnees/evolutive/evolutive.sqlite3"
         if evo.is_file():
-            old = Path(data["source_data"])
-            # Une archive Windows peut être relue sur Linux et inversement ;
-            # les chemins enregistrés doivent rester dans leur domaine de réseau.
-            from pathlib import PureWindowsPath
-            path_class = PureWindowsPath if "\\" in str(old) or ":" in str(old) else PurePosixPath
-            old_root = path_class(data["source_data"]) / "evolutive" / "reseaux"
             with closing(sqlite3.connect(evo)) as c:
                 if c.execute("SELECT 1 FROM sqlite_master WHERE name='networks' AND type='table'").fetchone():
                     with c:
                         for nid, path, state in c.execute("SELECT id,path,state FROM networks").fetchall():
                             try:
-                                rel = path_class(path).relative_to(old_root)
-                                if ".." in rel.parts:
-                                    raise ValueError()
+                                rel = _relocated_network(data, nid, path)
+                                if state == "actif" and any(
+                                    "donnees/evolutive/reseaux/" + rel.as_posix() + "/" + name not in data["files"]
+                                    for name in ("model.pt", "spec.adl.json", "metrics.json")
+                                ):
+                                    raise ValueError("Réseau actif incomplet.")
                             except ValueError:
                                 if state == "actif":
                                     raise ValueError("Chemin d'un réseau actif invalide.")
