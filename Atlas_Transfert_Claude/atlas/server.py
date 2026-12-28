@@ -148,6 +148,7 @@ class State:
         from .comprehension import Journal
         self.journal=Journal(path)   # v0.63.0 : des nombres par jour, jamais un texte
         self.explorer.allowed=self.sites.allowed=self.topics.allowed=self.teacher.allowed=self.lab.allowed=lambda:self.evolutive.mode!="strict"
+        self.learner.no_model=lambda:self.evolutive.mode=="strict"
         # Autodiagnostic au démarrage : réparations légères automatiques, le reste en un clic.
         self.files=Files(path)
         self.memory.forget_files=self.files.forget
@@ -457,7 +458,7 @@ class Handler(BaseHTTPRequestHandler):
             elif path == "/api/neural":
                 q=lambda k,d="":query.get(k,[d])[0]
                 from . import interface
-                self.json({**self.state.neural_live.view(int(q("after","0")),int(q("version","-1")),q("selected"),q("opened")),"theme":interface.look(interface.load(self.state.path))})
+                self.json({**self.state.neural_live.view(int(q("after","0")),int(q("version","-1")),q("selected"),q("opened"),q("density")),"theme":interface.look(interface.load(self.state.path))})
             elif path == "/api/load":
                 self.json(self.state.load.read())   # charge CPU, GPU, RAM et VRAM en direct
             elif path == "/api/activity":
@@ -1278,7 +1279,21 @@ class Handler(BaseHTTPRequestHandler):
                                 evo.observe(cid,user,answer)
                             self.state.activity.say("question","Réponse issue d'un réseau spécialisé, précalcul vérifié.",repeat=0)
                             self.json({"answer":answer,"metadata":meta});return
-                    own=None if user.strip().startswith("=") or files else evo.chat_answer(user)
+                    if evo.mode=="strict" and not user.strip().startswith("="):
+                        # Le mode strict ne doit pas retomber sur un modèle pour un fichier ou une image.
+                        from .evolutive.ml_math import source_topic
+                        topic=source_topic(user)
+                        if files or images or attached:
+                            own=("Mode indépendance stricte : l'analyse de fichiers et d'images par un modèle est désactivée.", {"acee":True,"mode":"strict","llm":False,"unknown":True})
+                        elif topic is not None:
+                            allowed=bool(data.get("use_memory",True)) and not brief and cid not in evo.config.get("excluded_chats",[])
+                            sources=m.collected_web(topic) if allowed else []
+                            answer=("Extraits de pages déjà collectées (non vérifiés, sans synthèse ni appel à un LLM) :\n\n"+"\n\n".join(f"[{s['id']}] {s['title']}\n{s['excerpt']}" for s in sources)) if sources else ("Aucune source locale suffisamment pertinente n'a été retrouvée." if allowed else "La mémoire est désactivée pour cette discussion.")
+                            own=(answer,{"acee":True,"mode":"strict","llm":False,"sources":sources,"model":"Mémoire locale","unknown":not bool(sources)})
+                        else:
+                            own=evo.chat_answer(user)
+                    else:
+                        own=None if user.strip().startswith("=") or files else evo.chat_answer(user)
                     if own:
                         # Autonomie partielle (compétence validée) ou indépendance stricte : aucun LLM appelé.
                         answer,meta=own
@@ -1373,7 +1388,7 @@ class Handler(BaseHTTPRequestHandler):
                     project_block=block if pid and not online and not user.strip().startswith("=") else ""
                     if not online and not user.strip().startswith("=") and data.get("skills_mode","auto")!="off":
                         self.state.progress="Choix des skills et de l'agent…"
-                        agent,chosen=self.state.skill_select.select(user,str(data.get("agent","auto")),num_ctx=num_ctx or 8192)
+                        agent,chosen=self.state.skill_select.select(user,str(data.get("agent","auto")),num_ctx=num_ctx or 8192,history=m.messages(cid))
                         skills_context=context_block(agent,chosen,num_ctx or 8192)
                         skills_used=([agent] if agent else [])+chosen if skills_context else []
                     self.state.using={"agent":next((s["name"] for s in skills_used if s["kind"]=="agent"),""),"skills":[s["name"] for s in skills_used if s["kind"]=="skill"],"model":model,"end":0}
@@ -1417,9 +1432,14 @@ class Handler(BaseHTTPRequestHandler):
                         skills_context=skills_context,skills_used=skills_used,files=files,think=data.get("think") is True,images=images,
                         tools=tools,call_tool=lambda info,args:self.state.plus.call(info,args,sees),
                         approve=self.state.ask_approval,level=level if is_uncensored(model) else "normal",knowledge=knowledge,devices="" if online else self.state.core.brief(user),
-                        auto_think=data.get("auto_think",True) is not False)
+                        auto_think=data.get("auto_think",True) is not False,
+                        coherence_mode=self.state.hub.mode if not team and data.get("skills_mode","auto")!="off" and not is_uncensored(model) else "eco",
+                        excluded_chats=evo.config.get("excluded_chats",[]))
                     if not brief and not user.strip().startswith("="):
-                        self.state.journal.add(**{"réponses":1,"à_côté":bool(meta.get("misread")),"réflexions":bool(meta.get("auto_think")),"manuel":bool(meta.get("manual"))})
+                        coh=meta.get("coherence") or {}
+                        self.state.journal.context_exam()
+                        self.state.journal.add(**{"réponses":1,"à_côté":bool(meta.get("misread")),"réflexions":bool(meta.get("auto_think")),"manuel":bool(meta.get("manual")),
+                            "rappels_contextuels":bool(coh.get("contextual_recall")),"relectures_coherence":coh.get("status")=="reviewed","alertes_coherence":len(coh.get("issues",[]))})
                     if routing:meta["routing"]={k:routing[k] for k in ("domain","label","why","learned") if k in routing}
                     if meta.get("metrics",{}).get("tokens_per_sec"):self.state.parc.last_speed={k:meta["metrics"].get(k) for k in ("model","tokens_per_sec","timestamp")}
                     if team and not meta.get("metrics",{}).get("cancelled"):

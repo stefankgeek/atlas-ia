@@ -92,6 +92,21 @@ class Base(unittest.TestCase):
 
 
 class ServerTests(Base):
+    def test_strict_sources_web_et_fichier_sans_llm(self):
+        self.state.evolutive.config.update(active=True,mode="strict")
+        self.state.memory.learn_source({"url":"https://exemple.fr/cours", "title":"Produit scalaire", "text":"Le produit scalaire des vecteurs est un calcul."})
+        with patch.object(self.state.engine,"resolve",side_effect=AssertionError("LLM interdit")):
+            reply=self.ask("Sources web sur produit scalaire")
+            self.assertFalse(reply["metadata"]["llm"])
+            self.assertEqual(reply["metadata"]["sources"][0]["url"],"https://exemple.fr/cours")
+            reply=self.ask("Sources web sur produit scalaire",use_memory=False)
+            self.assertFalse(reply["metadata"]["sources"])
+            f=self.post("/api/files/upload",{"name":"a.txt","data":"dGV4dGU="})
+            reply=self.ask("Lis ce fichier",files=[f["id"]])
+            self.assertFalse(reply["metadata"]["llm"])
+            self.assertTrue(reply["metadata"]["unknown"])
+        self.assertFalse(self.local.seen)
+
     def test_agent_de_bout_en_bout(self):
         work = self.root / "dossier"
         work.mkdir()

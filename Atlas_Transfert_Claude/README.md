@@ -43,3 +43,7 @@ Tes données sont dans `%LOCALAPPDATA%\Atlas IA Local`, pas dans ce dossier. Une
 ### Strata (proposition 0.65.1, non publiée)
 
 Le profil facultatif de « Cluster intelligent → Autre moteur local » relie Atlas à un serveur [Strata](https://github.com/T-Crypt/strata) démarré sur le même PC. Voir [la note d'intégration](docs_transfert/PLAN_0651_STRATA.md). Aucun changement d'Ollama, de thème, de poids Atlas ou d'apprentissage autonome.
+
+### Proposition 0.65.2 : cohérence conversationnelle
+
+Rappel structuré, recherche volontaire des anciennes discussions, douze skills et quatre agents de cohérence, dix profils de méthode spécialisés. Neural Live : réglages de densité, panneau des ressources, mémoire cognitive et messages anonymisés à la demande. Pack pédagogique IA pour la veille. Voir [la note pour Claude](docs_transfert/PLAN_0652_COHERENCE.md). Non publiée.

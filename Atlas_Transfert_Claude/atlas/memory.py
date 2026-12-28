@@ -304,6 +304,31 @@ class Memory:
             c.executemany("INSERT INTO pieces(note,text) VALUES(?,?)",((nid,p) for p in chunks(text)))
             return result
 
+    def collected_web(self, topic, limit=3):
+        """Extraits locaux réellement collectés, jamais une synthèse ou une preuve. Aucun accès réseau."""
+        wanted = subject(topic)
+        if not wanted:
+            return []
+        rows = self.relevant(topic, limit=30)
+        out, seen = [], set()
+        with self.connect() as c:
+            for row in rows:
+                if row["kind"] != "web automatique" or row["id"] in seen:
+                    continue
+                source = c.execute("SELECT l.url,n.title,n.text FROM learned l JOIN notes n ON n.id=l.note WHERE n.id=? AND n.off=0 AND n.kind='web automatique'", (row["id"],)).fetchone()
+                if not source or not source["url"].startswith(("https://", "http://")):
+                    continue
+                excerpt = row["text"].split("\n\n", 1)[-1].strip()
+                # Vérifier la correspondance avec le texte encore actif, et pas les en-têtes ou le domaine.
+                body = source["text"].split("\n\n", 1)[-1]
+                if not excerpt or excerpt not in body or len(wanted & subject(excerpt)) < min(2, len(wanted)):
+                    continue
+                seen.add(row["id"])
+                out.append({"id": f"S{len(out)+1}", "url": source["url"], "title": source["title"], "kind": "page", "excerpt": excerpt[:600]})
+                if len(out) >= max(1,min(3,limit)):
+                    break
+        return out
+
     def learned_stats(self):
         with self.connect() as c:
             return c.execute("SELECT count(*) FROM learned").fetchone()[0]

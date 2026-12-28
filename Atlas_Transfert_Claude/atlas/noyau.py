@@ -78,11 +78,13 @@ class Core:
         live = dict(parc.live.get(i, {})) if online else {}
         task = next((t for t in tasks if t["state"] == "encours" and t["device"] == i), None)
         state = "absent" if not online else "calcule" if task or live.get("share") or i in parc.sharing else "pause" if live.get("blocked") else "pret"
-        gpu = next((g for g in live.get("gpus") or [] if g.get("load") is not None), {})
+        gpu = next((g for g in live.get("gpus") or [] if g.get("load") is not None or g.get("vram_free") is not None), {})
         ram, free = live.get("ram"), live.get("ram_free")
+        vt, vf = gpu.get("vram"), gpu.get("vram_free")
+        vram = max(0, min(100, round(100 * (vt - vf) / vt))) if isinstance(vt,(int,float)) and vt>0 and isinstance(vf,(int,float)) else None
         return {"id": i, "name": d["name"], "kind": d["info"].get("kind", "pc"), "state": state, "cpu": live.get("cpu"), "gpu": gpu.get("load"), "ram": round(100 * (ram - free) / ram) if ram and free is not None else None,
                 "work": task["label"] if task else "Prête sa mémoire à ton IA" if state == "calcule" else live.get("blocked", ""), "progress": task["progress"] if task else None, "seen": None, "via": "parc",
-                "atlas": live.get("atlas"), "facts": self.facts(d, live)}
+                "atlas": live.get("atlas"), "vram": vram, "facts": self.facts(d, live)}
 
     def devices(self):
         parc, phone = self.state.parc, self.state.plus.phone

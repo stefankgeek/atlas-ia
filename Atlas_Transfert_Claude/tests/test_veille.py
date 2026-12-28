@@ -239,6 +239,15 @@ class LearnerTests(Base):
         self.assertEqual(self.cycle(lr)["duplicate"], 1)
         self.assertEqual(self.si.sites(), [])
 
+    @patch("atlas.learner.read_page", return_value={"url":SEED,"title":"Cours","text":TEXT})
+    @patch("atlas.learner.search", return_value=[{"url":SEED,"title":"Cours"}])
+    def test_strict_collecte_sans_appeler_le_moteur(self,*_):
+        lr=self.learner();lr.no_model=lambda:True
+        lr.configure({"topics":[TOPIC],"domains":["elec.fr"],"deep":True,"enabled":True})
+        with patch.object(self.si,"ready",side_effect=AssertionError("LLM interdit")):
+            result=self.cycle(lr)
+        self.assertEqual((result["added"],result["planned"],result["collecte_sans_llm"]),(1,0,True))
+
     def test_anciens_reglages(self):
         with open(self.tmp.name + "/learning.json", "w", encoding="utf-8") as f:
             json.dump({"topics": ["x"], "domains": ["a.fr"], "enabled": False, "pages_per_cycle": 6}, f)

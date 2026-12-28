@@ -34,13 +34,18 @@ WEB_RULES = {
     "decalages": r"\b(decalages? (binaires?|de bits?)|bit shifts?|shift operator)\b",
     "energie": r"\b(energie electrique|electrical energy|joules?)\b",
     "series": r"\b(resistances? en serie|resistors? in series|series resistance)\b",
+    "scalaire": r"\b(produit scalaire|dot product|scalar product|linear layer|couche lineaire)\b",
+    "activation": r"\b(relu|rectified linear unit|fonction d.?activation)\b",
+    "perte": r"\b(erreur quadratique|squared error|mean squared error|loss function|fonction de perte)\b",
+    "evaluation": r"\b(matrice de confusion|confusion matrix|true positives|faux positifs|classification accuracy)\b",
 }
 WEB_PATTERNS = {m: re.compile(p) for m,p in WEB_RULES.items()}
 ACEES = {"calcul": ("arithmétique",), "code": ("logique",), "electronique": ("arithmétique", "équations"),
          "texte": ("tri", "comptage"), "bases": ("arithmétique",), "led": ("arithmétique", "équations"),
          "puissance": ("arithmétique", "équations"), "regulateur": ("arithmétique",), "diviseur": ("arithmétique", "équations"),
          "unites": ("arithmétique",), "logiquenum": ("logique",), "proportions": ("pourcentages", "arithmétique"),
-         "decalages": ("suites", "arithmétique"), "energie": ("arithmétique",), "series": ("arithmétique",)}
+         "decalages": ("suites", "arithmétique"), "energie": ("arithmétique",), "series": ("arithmétique",),
+         **{m: ("mathématiques IA",) for m in ("scalaire", "activation", "perte", "evaluation")}}
 
 
 def web_topics(title, text):
@@ -49,7 +54,7 @@ def web_topics(title, text):
 
 
 def web_demands(store):
-    """Fiches de savoir-faire locales ou reçues, uniquement actives. Pas de copie du texte dans la base neuronale."""
+    """Fiches locales/reçues et extraits Web bruts reliés à une collecte réelle, actifs. Aucun texte copié dans la base neuronale."""
     state = store.get_meta("evo_state", {}) or {}
     if not state.get("curriculum_web", True):
         return {}
@@ -61,6 +66,16 @@ def web_demands(store):
         # Lecture bornée, sans toucher ni verrouiller la source en écriture. L'oubli/arrêt est pris en compte à chaque appel.
         with closing(sqlite3.connect(db.resolve().as_uri() + "?mode=ro", uri=True, timeout=1)) as c:
             rows = c.execute("SELECT title,substr(text,1,6000) FROM notes WHERE kind='savoir-faire' AND off=0 ORDER BY updated DESC,id DESC LIMIT 300").fetchall()
+            raw = c.execute("SELECT n.title,substr(n.text,1,12000),l.digest FROM learned l JOIN notes n ON n.id=l.note WHERE n.kind='web automatique' AND n.off=0 ORDER BY l.retrieved DESC LIMIT 300").fetchall()
+        digests = set()
+        for title, text, digest in raw:
+            if digest in digests:
+                continue
+            digests.add(digest)
+            # Ne pas apprendre les mots de l'URL ou de la ligne de provenance.
+            excerpt = text.split("\n\n", 1)[-1]
+            for matter in web_topics(title, excerpt):
+                counts[matter] = counts.get(matter,0) + 1
         for title, text in rows:
             if title.lower().endswith(" : conclusion") or text.startswith("Conclusion de la lecture") or (title,text) in seen:
                 continue

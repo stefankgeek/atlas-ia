@@ -17,7 +17,7 @@ from .cogmem import CognitiveMemory
 from .store import dumps
 
 KIND_DOMAIN = {"calc": "arithmétique", "suite": "suites", "question": "logique", "extremum": "comparaison",
-               "pourcentage": "pourcentages", "équation": "équations", "tri": "tri", "comptage": "comptage"}
+               "pourcentage": "pourcentages", "équation": "équations", "tri": "tri", "comptage": "comptage", "ml_math": "mathématiques IA"}
 STATES = ["non acquis", "en apprentissage", "en cours de validation", "compétence assistée",
           "compétence autonome validée", "compétence à réévaluer"]
 TRAIN_OK = 0.8
@@ -48,6 +48,12 @@ class ACEE:
     def solve(self, text, context_only=False):
         """Résout seul. Retourne {kind, value, text, confidence, acl, route}."""
         t0 = time.time()
+        from .ml_math import solve as ml_solve
+        known = ml_solve(text)
+        if known is not None:
+            return {"kind": "ml_math", "acl": None, "route": "symbolique", "value": known,
+                    "domain": "mathématiques IA", "text": f"Résultat calculé sans LLM : {known}.",
+                    "confidence": self.confidence("mathématiques IA"), "duration": time.time()-t0}
         parsed = language.parse(text)
         kind, form = parsed["kind"], parsed["acl"]
         out = {"kind": kind, "acl": acl.dumps(form) if form else None, "route": "symbolique", "value": None}

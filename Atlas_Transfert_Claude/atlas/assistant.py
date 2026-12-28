@@ -201,7 +201,7 @@ def run_tools(engine, model, messages, tools, call_tool, approve, used, warnings
 
 def reply(engine, memory, chat, user, model, web_mode="off", persona="general", use_memory=True,
           progress=lambda _: None, num_ctx=8192, num_predict=2048, expert_advice=(), skills_context="", skills_used=(), files=(), think=False, images=(),
-          tools=None, call_tool=None, approve=None, level="normal", knowledge=("", {}), devices="", auto_think=False):
+          tools=None, call_tool=None, approve=None, level="normal", knowledge=("", {}), devices="", auto_think=False, coherence_mode="equilibre", excluded_chats=()):
     user = user.strip()
     if not user:
         raise ValueError("Écris un message.")
@@ -259,7 +259,10 @@ def reply(engine, memory, chat, user, model, web_mode="off", persona="general", 
             warnings.extend(web_warnings)
     if use_memory:
         progress("Recherche dans la mémoire locale…")
-    matches = memory.relevant(user, limit=4) if use_memory else []
+    from . import conversation
+    recall_query = conversation.contextual_query(user, history) if not online and not small else user
+    matches = memory.relevant(recall_query, limit=4) if use_memory else []
+    other = conversation.prior_discussions(memory, chat, user, excluded_chats) if use_memory and not online and not small else []
     system = (SYSTEM.replace(SYSTEM.splitlines()[0], ONLINE_INTRO, 1) if online else SYSTEM) + f"\nDate locale : {datetime.now().astimezone().date().isoformat()}. Mode Internet : {web_mode}."
     if level != "normal":
         system = system.replace(NORMAL_RULE, LEVELS[level], 1)   # v0.22.0
@@ -294,6 +297,10 @@ def reply(engine, memory, chat, user, model, web_mode="off", persona="general", 
         context.append("MÉMOIRE LOCALE (vérifier la validité des notes) :")
         for i, hit in enumerate(matches):
             context.append(f"[M{i+1}] {hit['title']}\n{hit['text'][:1000]}")
+    if other:
+        context.append("AUTRES DISCUSSIONS LOCALES (citations de l'utilisateur, contexte historique non vérifié) :")
+        for item in other:
+            context.append(f"[Discussion {item['chat']}, message {item['message']}] {item['text']}")
     if expert_advice:
         context.append("AVIS D'EXPERTS RÉSEAU (non vérifiés, à confronter) :")
         for expert in expert_advice:
@@ -310,7 +317,7 @@ def reply(engine, memory, chat, user, model, web_mode="off", persona="general", 
         if small or online:
             rows = history[-(1 if small else 6):]
             return "", [{"role": h["role"], "content": h["content"][:200 if small else 8000 if "data-atlas" in h["content"] else 4000]} for h in rows]
-        return comprehension.recall(history, budget)
+        return comprehension.recall(history, budget, recall_query)
     char_budget=max(0,(num_ctx-num_predict)*2-len(system)-len(user)-450) if num_ctx<=2048 else \
         max(10000,min(60000,int((num_ctx-num_predict)*2.4)-len(system)-len(user))) if deep else 10000
     # v0.63.0 : la place restante se partage entre la discussion, les documents et les fichiers, selon le contexte de ce PC.
@@ -346,6 +353,14 @@ def reply(engine, memory, chat, user, model, web_mode="off", persona="general", 
     else:
         answer = engine.chat(model, messages, num_ctx=num_ctx, num_predict=num_predict, endless=True, **({"think": True} if think else {}))
         thinking = getattr(engine, "last_thinking", "") if think else ""
+    coherence = {"contextual_recall": recall_query != user, "structured_history": bool(digest), "other_discussions": [{"chat":x["chat"],"message":x["message"]} for x in other], "status": "not_run", "issues": []}
+    if (coherence_mode == "performance" and not online and not files and not images and not tools and not deep
+            and not getattr(engine, "last_metrics", {}).get("cancelled") and not getattr(engine, "last_metrics", {}).get("truncated")
+            and (conversation.follows(user, history) or comprehension.missed(user))):
+        progress("Vérification locale de la cohérence…")
+        coherence.update(conversation.review(engine, model, user, history, answer, num_ctx))
+        if coherence["issues"]:
+            warnings.append("Relecture locale : contradiction(s) possible(s) à vérifier dans la réponse. " + " ; ".join(x["reason"] for x in coherence["issues"])[:700])
     if think and not reflex and getattr(engine, "think_note", ""):
         warnings.append(engine.think_note)
     if tools and getattr(engine, "tools_note", ""):
@@ -358,6 +373,7 @@ def reply(engine, memory, chat, user, model, web_mode="off", persona="general", 
         "query": query, "warnings":warnings, "model":model, "experts": [ {k:v for k,v in e.items() if k != "answer"} for e in expert_advice ], "metrics":getattr(engine,"last_metrics",{}),
         "skills": [{"id":s["id"],"name":s["name"],"kind":s["kind"]} for s in skills_used],
         "standalone": not history,
+        "coherence": coherence,
         **({"misread": True} if misread else {}), **({"auto_think": True} if reflex and thinking else {}), **({"manual": sheets} if sheets else {}),
         "files": [{"id":f["id"],"name":f["name"],"kind":f["kind"]} for f in files]
     }

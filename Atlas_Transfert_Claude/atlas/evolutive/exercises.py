@@ -133,9 +133,23 @@ def counting(rng, level):
     return f"Combien de fois la lettre « {letter} » apparaît-elle dans « {word} » ?", str(word.count(letter))
 
 
+def ml_math(rng, level):
+    n = 8 * level
+    a, b, c, d = (rng.randint(0, n) for _ in range(4))
+    kind = rng.randrange(4)
+    if kind == 0:
+        return f"Produit scalaire [{a},{b}] et [{c},{d}]", str(a*c+b*d)
+    if kind == 1:
+        x = rng.randint(-n, n)
+        return f"ReLU({x})", str(x if x > 0 else 0)
+    if kind == 2:
+        return f"Erreur quadratique somme [{a},{b}] et [{c},{d}]", str((a-c)**2+(b-d)**2)
+    return f"Classifications correctes VP={a} VN={b} FP={c} FN={d}", str(a+b)
+
+
 DOMAINS = {"arithmétique": (arithmetic, 5), "suites": (sequences, 5), "logique": (logic, 4), "comparaison": (comparison, 4),
            # v0.8.5 : nouveaux domaines ouverts à ACEE (chacun doit être validé sur son propre jeu scellé).
-           "pourcentages": (percent, 4), "équations": (equations, 3), "tri": (sorting, 4), "comptage": (counting, 4)}
+           "pourcentages": (percent, 4), "équations": (equations, 3), "tri": (sorting, 4), "comptage": (counting, 4), "mathématiques IA": (ml_math, 5)}
 
 
 def make(domain, level, seed):

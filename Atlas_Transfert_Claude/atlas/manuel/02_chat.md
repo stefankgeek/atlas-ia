@@ -11,6 +11,16 @@ Comment: Écris ta demande. | Appuie sur Entrée pour l'envoyer. | Appuie sur Ma
 Exemple: « Écris un mail poli pour demander un report de rendez-vous à jeudi. »
 Conseil: Passe la souris sur ta question pour la modifier, ou régénère la dernière réponse si elle ne te convient pas.
 
+## coherence-discussion | Garder le fil d'une discussion
+questions: reprendre une discussion ; atlas perd le contexte ; améliorer la cohérence ; retrouver une ancienne discussion ; continue le projet
+mots: mémoire conversation contexte continuité cohérence contradiction version
+voir: poser-question agent-chat
+Atlas garde les échanges récents, puis priorise des extraits de tes anciennes demandes, contraintes et corrections. Il ne considère pas ses anciennes réponses comme des faits vérifiés.
+Pourquoi: Les longues discussions perdent moins facilement leurs décisions et leurs exigences.
+Comment: Dans « Options », laisse les skills automatiques et la mémoire activés si tu le souhaites. | Pour une autre discussion, demande explicitement « Retrouve notre ancienne discussion sur… » avec un sujet précis. | En mode Performance, une demande de suite peut déclencher une relecture locale supplémentaire si le contexte est suffisant.
+Exemple: « Continue le projet Atlas 0.65.2, garde exactement le visuel ». Les contraintes sont rappelées si elles sont encore pertinentes.
+Conseil: Les discussions exclues et éphémères ne servent pas à récupérer d'autres discussions. Le mode en ligne ne reçoit pas ce rappel local. La relecture signale des contradictions possibles, elle ne garantit pas la vérité et ne modifie pas silencieusement le premier résultat. En mode Économique, aucune génération supplémentaire. L'examen quotidien mesure le rappel déterministe, pas l'intelligence générale du modèle.
+
 ## calcul-direct | Faire un calcul sans IA
 montre: #prompt
 saisie: prompt== 6*7

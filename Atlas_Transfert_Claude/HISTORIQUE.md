@@ -6,6 +6,16 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## 0.65.2 (proposition séparée, non publiée)
+- Contexte structuré borné : objectif, contraintes, préférences, corrections, projets/versions tirés des messages utilisateur, provenance par tour. Rappel ancré sur les demandes de suite ; recherche locale explicite dans d'autres discussions avec exclusions et mémoire désactivable.
+- Douze skills et quatre profils agents automatiques, sans droits d'action, sélection conditionnelle et limites conservées. Mode Performance : relecture locale supplémentaire sur certaines demandes, alertes avec citations contrôlées ; pas de réécriture silencieuse ni de vérité externe attestée.
+- Compteurs de cohérence et examen quotidien déterministe du rappel, pas de mesure inventée de l'intelligence générale. Thèmes, commandes d'apprentissage et modes précédents conservés.
+
+- Neural Live : qualité ajustable et mémorisée, cadre des neurones masquable, panneau de ressources mesurées repliable, catégories de fiches, messages anonymisés et relations cognitives à la demande.
+- Programme pédagogique IA ajouté à la veille existante sur consentement ; dix profils de méthode spécialisés, sans droits supplémentaires.
+
+- Apprentissage Web sans LLM : les pages brutes réellement collectées orientent ACEE, DNGE et ANRE. Quatre familles de mathématiques IA et un domaine ACEE supplémentaires, calculs exacts et jeux scellés séparés. Rappel explicite des extraits locaux en mode strict avec provenance. Aucune promesse de remplacement général des LLM.
+
 ## 0.65.1 (proposition séparée, non publiée)
 - Profil Strata facultatif dans Cluster intelligent : connexion sur la boucle locale, test de l'API en direct, limites et réflexion configurables. Utilise le moteur OpenAI-compatible existant, sans remplacer Ollama, llama.cpp ni l'apprentissage Atlas.
 - Strata est installé séparément. Aucun téléchargement automatique, aucune modification de ses poids, aucune promesse de vitesse ou de compatibilité physique. Clef facultative par variable d'environnement, jamais enregistrée.

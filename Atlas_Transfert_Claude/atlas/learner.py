@@ -148,6 +148,7 @@ class Learner:
         self.cancel_cycle=threading.Event()
         self.config=dict(DEFAULT);self.running=False;self.last_result={};self.generation=0;self.cursor=0
         self.history=[]
+        self.no_model=lambda:False
         self.study=None   # branché par le serveur (veille.TopicLearner) : lecture approfondie ; sans lui, simple collecte
         if self.path.is_file():
             try:
@@ -197,7 +198,7 @@ class Learner:
             if self.running:raise ValueError("Un cycle est déjà en cours.")
             if not self.config["topics"] or not self.config["domains"]:
                 raise ValueError("Enregistre d'abord des thèmes et des domaines.")
-            if self.config["deep"] and self.study and self.study.busy():
+            if not self.no_model() and self.config["deep"] and self.study and self.study.busy():
                 raise ValueError("Atlas lit encore les pages du cycle précédent. Le suivant partira après.")
             self.running=True
             self.cancel_cycle.clear()
@@ -223,8 +224,8 @@ class Learner:
             pairs=pairs[start:]+pairs[:start]
             seen=set();visited=0
             budget=min(len(pairs),max(4,cfg["pages_per_cycle"]))
-            deep=cfg["deep"] and self.study is not None and self.study.ready()   # sans IA locale : collecte simple
-            counts["deep"]=bool(deep);counts["planned"]=0
+            deep=not self.no_model() and cfg["deep"] and self.study is not None and self.study.ready()   # sans IA locale : collecte simple
+            counts["deep"]=bool(deep);counts["collecte_sans_llm"]=not deep;counts["planned"]=0
             for topic,domain in pairs[:budget]:
                 if self.cancel_cycle.is_set() or self.stop.is_set() or max(counts["read"],counts["planned"])>=cfg["pages_per_cycle"]:break
                 visited+=1

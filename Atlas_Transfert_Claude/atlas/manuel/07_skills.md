@@ -11,7 +11,7 @@ Un skill est une fiche de méthode, un agent est un spécialiste. Atlas n'utilis
 Pourquoi: Ils donnent à l'IA une façon de travailler éprouvée, par exemple pour la sécurité ou les tests.
 Comment: Ouvre « Skills & agents » et choisis l'onglet « Skills » ou « Agents ». | Cherche un mot, ou filtre la liste. | Active ceux dont tu as besoin.
 Exemple: Cherche « godot » pour un projet de jeu, « seo » pour un site.
-Conseil: N'active pas tout : des skills trop nombreux rendent le choix automatique moins précis.
+Conseil: N'active pas tout : des skills trop nombreux rendent le choix automatique moins précis. Le pack de cohérence comprend douze méthodes et quatre spécialistes sans droits d'action ; Atlas en sélectionne quelques-uns par demande et respecte leur désactivation. L'agent explicitement choisi reste prioritaire.
 
 ## creer-discussion | Créer un skill ou un agent dans la discussion
 montre: .creation-card
@@ -124,7 +124,7 @@ mots: embeddings sélection automatique nombre sens
 voir: skills-activer agent-chat
 À chaque message, Atlas choisit les skills activés les plus utiles.
 Comment: « Skills par message » : de 0 à 6, 3 au départ. | « Modèle d'embeddings » : laisse vide pour un choix par mots-clés, ou écris nomic-embed-text pour un choix par le sens. | « Essayer une demande » montre ce qu'Atlas choisirait.
-Exemple: Avec un petit modèle, mets 1 ou 2 : il a moins de texte à lire.
+Exemple: Avec un petit modèle, mets 1 ou 2 : il a moins de texte à lire. Les profils spécialisés (architecture neuronale, évaluation indépendante, gestion mémoire, recherche, professeur, optimisation, diagnostic, bibliothèque, calcul distribué, énergie) sont sélectionnés sur les demandes explicites, sans droit d’action supplémentaire ni processus autonome lancé.
 
 ## skills-github | Importer des skills depuis GitHub
 reglages: skills-add-repo skills-interval skills-auto skills-local-path skills-local-kind

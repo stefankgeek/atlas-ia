@@ -187,6 +187,7 @@ Tu écris en bas de l'écran. Entrée envoie, Maj+Entrée va à la ligne, Échap
 | [Options du message](docs/MANUEL.md#options-message) | Un bouton montre ou cache tous les réglages ci-dessous. Cachés, ils restent actifs, et ce que tu as changé est écrit à côté. |
 | [Mode](docs/MANUEL.md#mode-chat) | « Généraliste » pour tout, « Développeur » pour le code. |
 | [Style](docs/MANUEL.md#style-reponse) | Normal, Concis, Détaillé, Pédagogue, Formel ou Personnalisé. |
+| [Cohérence des discussions](docs/MANUEL.md#coherence-discussion) | Contexte structuré, rappel et relecture locale facultative. |
 | [Agent et Skills](docs/MANUEL.md#agent-chat) | Ajoute un spécialiste ou une méthode à la consigne, tout seul ou selon ton choix. |
 | [Internet](docs/MANUEL.md#internet-chat) | Automatique, Forcé, Désactivé, ou Approfondie : jusqu'à 12 pages lues, puis un rapport avec ses sources. |
 | [Réflexion](docs/MANUEL.md#reflexion) | Le modèle réfléchit avant de répondre : plus lent, meilleur sur les questions difficiles. |
@@ -939,3 +940,7 @@ leurs propres conditions : vérifie celles du modèle que tu installes.
 ### Proposition 0.65.1 : Strata
 
 [Strata](https://github.com/T-Crypt/strata), moteur MoE local facultatif, peut être relié à Atlas par son API compatible OpenAI. [Détails et limites](Atlas_Transfert_Claude/docs_transfert/PLAN_0651_STRATA.md). Cette branche de développement ne constitue pas une release.
+
+### Proposition 0.65.2 : cohérence conversationnelle
+
+[Architecture, tests et limites](Atlas_Transfert_Claude/docs_transfert/PLAN_0652_COHERENCE.md). Cette branche dépend de la 0.65.1, aucune publication prématurée.

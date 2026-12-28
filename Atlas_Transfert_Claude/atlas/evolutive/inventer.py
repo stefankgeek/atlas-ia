@@ -10,7 +10,7 @@ from . import curriculum, eteint, tasks_data
 
 MATTERS = {"calcul": "Calcul", "code": "Code", "electronique": "Électronique", "texte": "Texte", "bases": "Nombres de l'informatique", "led": "Résistances de LED", "puissance": "Puissance électrique",
            "regulateur": "Dissipation des régulateurs linéaires", "diviseur": "Diviseurs de tension", "unites": "Conversions d'unités", "logiquenum": "Logique numérique",
-           "proportions": "Proportionnalité", "decalages": "Décalages binaires", "energie": "Énergie électrique", "series": "Résistances en série"}
+           "proportions": "Proportionnalité", "decalages": "Décalages binaires", "energie": "Énergie électrique", "series": "Résistances en série", "scalaire": "Produit scalaire de vecteurs", "activation": "Activation ReLU", "perte": "Somme des erreurs quadratiques", "evaluation": "Évaluation de classification"}
 OPEN = 3                # exercices pas encore maîtrisés en même temps : au-delà, Atlas travaille ceux qu'il a
 MASTERED, SIZE = 0.9, 6000
 
@@ -98,7 +98,28 @@ def _series(rng, n):
     return f"SER:{a}R+{b}R+{c}R", a+b+c
 
 
-MAKERS = {"calcul": _calcul, "code": _code, "electronique": _electronique, "texte": _texte, "bases": _bases, "led": _led, "puissance": _puissance, "regulateur": _regulateur, "diviseur": _diviseur, "unites": _unites, "logiquenum": _logiquenum, "proportions": _proportions, "decalages": _decalages, "energie": _energie, "series": _series}
+def _scalaire(rng,n):
+    a,b,c,d = (rng.randint(0,50*n) for _ in range(4))
+    return f"DOT:{a},{b};{c},{d}", a*c+b*d
+
+
+def _activation(rng,n):
+    # Préactivation d'une couche affine : variations de signes avec une cible non négative.
+    a,b,c = (rng.randint(-30*n,30*n) for _ in range(3))
+    return f"RELU:{a}*{b}+({c})", max(0,a*b+c)
+
+
+def _perte(rng,n):
+    a,b,c,d = (rng.randint(0,50*n) for _ in range(4))
+    return f"SSE:{a},{b};{c},{d}", (a-c)**2+(b-d)**2
+
+
+def _evaluation(rng,n):
+    a,b,c,d = (rng.randint(0,50*n) for _ in range(4))
+    return f"OK:VP{a}VN{b}FP{c}FN{d}", a+b
+
+
+MAKERS = {"calcul": _calcul, "code": _code, "electronique": _electronique, "texte": _texte, "bases": _bases, "led": _led, "puissance": _puissance, "regulateur": _regulateur, "diviseur": _diviseur, "unites": _unites, "logiquenum": _logiquenum, "proportions": _proportions, "decalages": _decalages, "energie": _energie, "series": _series, "scalaire": _scalaire, "activation": _activation, "perte": _perte, "evaluation": _evaluation}
 
 
 def build(matter, level):
