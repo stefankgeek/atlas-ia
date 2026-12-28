@@ -6,7 +6,7 @@ La présentation complète, avec les captures, est sur https://github.com/stefan
 
 ## 0.65 — lot de développement (non publié)
 
-Sauvegardes multiples avec suivi réel, réglages par curseurs et information d'apprentissage des IA. L'installation conseillée ne requiert plus les alias Atlas ; les variantes restent accessibles. Voir la [note pour Claude](docs_transfert/PLAN_065.md) pour les points restant à valider.
+Sauvegardes multiples avec suivi réel, réglages par curseurs et information d'apprentissage des IA. L'installation conseillée ne requiert plus les alias Atlas ; les variantes restent accessibles. Les petits réseaux proposent 15 familles modulaires, un perfectionnement, des cycles 1–1 000 et ×1–×10, avec démarrage quand un appareil autorisé est prêt. Voir la [note pour Claude](docs_transfert/PLAN_065.md) pour les points restant à valider.
 
 ## Nouveautés de la 0.64 expérimentale
 

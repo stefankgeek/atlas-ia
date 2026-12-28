@@ -402,13 +402,7 @@ class Exchange:
         name = f"inv-{matter}-{level}"
         if matter not in inventer.MAKERS or not isinstance(level, int) or not 1 <= level <= 40 or item["uid"] != "exercice:" + name:
             raise ValueError("Exercice inconnu.")
-        with self.lock:
-            rows = inventer.known(self.store)
-            if name in {r["name"] for r in rows} or eteint.off(self.store, "exercice:" + name):
-                return False
-            self.store.set_meta("exercices_inventés", [*rows, {"matière": matter, "niveau": level, "pourquoi": str(e["pourquoi"])[:200], "name": name}])
-            inventer.load(self.store)
-        return True
+        return inventer.register(self.store, matter, level, e["pourquoi"])
 
     def _put(self, c, old, title, text, kind, updated):
         """Écrit une note reçue, à la place de l'ancienne s'il y en a une."""

@@ -57,6 +57,10 @@ def add(store, folder, name, best, machines):
     """Vérifie le réseau reçu, puis le met en service s'il ne fait pas moins bien. (phrase, intégré ?)"""
     from ..parc import appareil
     from ..parc.apprentissage import to_torch
+    # Le processus d'intégration peut être distinct du serveur qui a choisi le module.
+    # Il recharge le registre persistant avant de retrouver les exemples identiques.
+    if name not in tasks_data.names(store):
+        return "Non intégré : exercice inconnu ou désactivé.", False
     dnge, task = DNGE(store, folder), tasks_data.get(name)
     model, spec = to_torch(best["plan"], best["poids"], dnge.known_ops())
     again = exact_accuracy(model, task["sealed"])

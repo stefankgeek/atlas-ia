@@ -4435,16 +4435,18 @@ Tes appareils peuvent entraîner ensemble de tout petits réseaux de neurones, p
 
 **Comment faire**
 
-- Sans rien faire : quand un appareil relié est libre, Atlas lance une expérience, au plus une par quart d'heure. Ce PC se repose, et il la continue seul si l'appareil s'en va.
+- Sans rien faire : quand un appareil relié est mesuré, disponible et autorisé à calculer, Atlas lance une expérience si la case de démarrage automatique et le mode du mini-datacenter l'autorisent. Les expériences périodiques continuent comme avant. Un appareil supplémentaire rejoint les tâches en cours, sans créer une seconde expérience. Ce PC se repose, et il la continue seul si l'appareil s'en va. Le mode économie ne lance pas ces expériences automatiquement.
 - Pour en lancer une toi-même, choisis un exercice.
 - « Concours d'architectures » : huit réseaux partent, les moins bons sont éliminés.
 - « Entraînement en commun » : chaque appareil apprend sur sa part des exemples, puis Atlas fait la moyenne.
 - « Agrandir le réseau en service » : tes machines lui ajoutent des neurones ou des couches, et le grand ne le remplace que s'il répond mieux.
-- Appuie sur « Lancer l'expérience ».
+- « Perfectionner un réseau existant » reprend les poids sauvegardés, ou ceux du réseau en service.
+- Choisis 1 à 1 000 cycles et un multiplicateur de ×1 à ×10, aussi utilisés pour les prochaines expériences automatiques. 1 ×1 garde le budget d'origine. Le concours prolonge le réseau sélectionné, le commun répète les tours ; chaque tâche reste courte.
+- Appuie sur « Lancer l'expérience ». La progression indique les étapes terminées, le temps écoulé et une estimation du temps restant. Le bouton d'arrêt conserve le dernier point de sauvegarde.
 
 **Exemple** : « Inverser une suite de 5 chiffres », entraîné en commun par un PC et un téléphone.
 
-**Conseil** : Ton IA principale n'est jamais modifiée par une autre machine. Ce PC refait chaque note et garde un test que personne n'a vu : un réseau moins bon que celui en service est refusé. Pour le mettre en service, ce PC a besoin de PyTorch ; sans lui, le réseau est gardé de côté. Ces réseaux restent minuscules : ils ne rendent pas ton IA du chat plus savante.
+**Conseil** : Ton IA principale n'est jamais modifiée par une autre machine. Ce PC refait chaque note et garde un test que personne n'a vu : un réseau moins bon que celui en service est refusé. Pour le mettre en service, ce PC a besoin de PyTorch ; sans lui, le réseau est gardé de côté. Les exercices sont modulaires : 7 exercices initiaux, 15 familles de problèmes générés (dont proportionnalité, décalages binaires, énergie électrique et résistances en série), avec d'autres niveaux ouverts progressivement. Les entraînements longs peuvent durer des heures ou des jours ; ce n'est pas une accélération ×10 du matériel ni une garantie de progrès. Ces petits réseaux ne réentraînent pas directement ton modèle de chat.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/parc-reseaux.webp" alt="Capture : Entraîner de petits réseaux à plusieurs" width="620">
 

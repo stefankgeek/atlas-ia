@@ -643,7 +643,14 @@
       <section class="panel">
         <div class="panel-heading"><h3>Petits réseaux entraînés à plusieurs</h3><button type="button" class="info" data-info="parcreseaux" aria-label="À quoi ça sert ?">i</button></div>
         <div class="two-fields"><label class="field">Exercice<select id="parc-task"></select></label><label class="field">Méthode<select id="parc-how"></select></label></div>
-        <div class="button-row"><button id="parc-learn" class="primary" title="Répartit les entraînements, puis ce PC refait chaque note">Lancer l'expérience</button></div>
+        <div class="two-fields">
+          <label class="field">Cycles (1 à 1 000)<input id="parc-cycles" type="number" min="1" max="1000" step="1" value="1" list="parc-cycle-values"></label>
+          <datalist id="parc-cycle-values"><option value="1"></option><option value="2"></option><option value="5"></option><option value="10"></option><option value="20"></option><option value="50"></option><option value="100"></option><option value="250"></option><option value="500"></option><option value="1000"></option></datalist>
+          <label class="field">Multiplicateur<select id="parc-multiplier"><option value="1">×1</option><option value="2">×2</option><option value="3">×3</option><option value="4">×4</option><option value="5">×5</option><option value="6">×6</option><option value="7">×7</option><option value="8">×8</option><option value="9">×9</option><option value="10">×10</option></select></label>
+        </div>
+        <label class="memory-toggle"><input id="parc-learn-auto" type="checkbox" checked> Démarrer dès qu'un appareil compatible est disponible</label>
+        <p class="hint">Les cycles et le multiplicateur s'appliquent aussi aux expériences automatiques. Atlas choisit alors une matière à travailler. Les calculs restent découpés en petites tâches et respectent les limites de chaque appareil.</p>
+        <div class="button-row"><button id="parc-learn" class="primary" title="Répartit les entraînements, puis ce PC refait chaque note">Lancer l'expérience</button><button id="parc-learn-stop" class="secondary hidden">Arrêter l'expérience</button></div>
         <progress id="parc-learn-progress" class="hidden" max="1" value="0" aria-label="Avancement de l'expérience"></progress>
         <p id="parc-learn-text" class="hint" role="status"></p>
         <div id="parc-report"></div>

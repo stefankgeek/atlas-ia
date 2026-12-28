@@ -92,9 +92,12 @@
     return[el("h4","","Essais réels du "+when(r.at)),table([["Façon de faire"],["Écriture",1],["Lecture",1],["Premier mot",1],["Consommation",1]],r.rows.map(x=>({best:!x.error&&x.label===mine,cells:x.error?[x.label+" : "+x.error,"–","–","–","–"]:[x.label,num(x.ecriture,1)+" tok/s",num(x.lecture)+" tok/s",num(x.attente_ms)+" ms",num(x.watts)+" W"+(x.watts_measured?"":" estimés")]}))),
       ...(alone&&good.some(x=>x.devices.length)&&good.filter(x=>x.devices.length).every(x=>x.ecriture<=alone.ecriture)?[el("p","hint","Ici, les appareils ralentissent cette IA : elle tient déjà sur ce PC. Ils servent surtout pour une IA trop grosse, ou pour les tâches de fond.")]:[])];
   }
+  const duration=s=>{s=Math.max(0,Math.round(s||0));return s>=3600?Math.floor(s/3600)+" h "+Math.floor(s%3600/60)+" min":s>=60?Math.floor(s/60)+" min "+s%60+" s":s+" s"};
+  let savingLearning=false;
   function report(r){
     if(!r)return[];const total=r.work.reduce((s,w)=>s+w.secondes,0);
     return[el("p","","« "+r.title+" » : "+num(r.sealed*100,1)+" % de réussite sur des exemples jamais vus. "+r.verdict),el("p","hint",r.network+", "+num(r.params)+" paramètres. "+num(r.seconds)+" s au total, pour "+num(total)+" s de calcul cumulé."),
+      ...(r.cycles?[el("p","hint",num(r.cycles)+" cycle(s) ×"+r.multiplier+" · "+num(r.completed)+" / "+num(r.units)+" étapes effectuées.")]:[]),
       table([["Appareil"],["Entraînements",1],["Exemples",1],["Calcul",1]],r.work.map(w=>({cells:[w.name,num(w.taches),num(w.exemples),num(w.secondes)+" s"]})))];
   }
   function draw(d){
@@ -112,8 +115,15 @@
     part("parc-active",a,()=>a?active(a):[]);part("parc-results",[d.results,$("parc-model").value,a?.label],results);
     const idle=new Set(d.phones.map(p=>"tel-"+p.id));
     part("parc-devices",[d.devices,d.nodes,d.phones],()=>[device(d.devices[0]),...d.phones.map(phone),...d.devices.slice(1).filter(x=>!idle.has(x.id)).map(device),...d.nodes.map(n=>noteItem(n.name,"Machine inscrite à la main dans « Réseau de calcul » : elle garde ses propres réglages."))]);
-    const L=d.learning;options("parc-task",Object.entries(L.tasks));options("parc-how",Object.entries(L.hows));$("parc-learn").disabled=L.running;$("parc-learn-progress").classList.toggle("hidden",!L.running);$("parc-learn-progress").value=L.progress;
-    $("parc-learn-text").textContent=L.error||(L.running?L.message:"");$("parc-learn-text").classList.toggle("warning-text",!!L.error);part("parc-report",L.report,()=>report(L.report));
+    const L=d.learning;options("parc-task",Object.entries(L.tasks));options("parc-how",Object.entries(L.hows));$("parc-learn").disabled=L.running||!Object.keys(L.tasks).length;$("parc-learn-progress").classList.toggle("hidden",!L.running&&!L.outcome);$("parc-learn-progress").value=L.progress;
+    $("parc-learn-stop").classList.toggle("hidden",!L.running);
+    for(const id of ["parc-cycles","parc-multiplier","parc-task","parc-how"])$(id).disabled=L.running;
+    if(!savingLearning&&L.settings){
+      if(document.activeElement!==$("parc-cycles"))$("parc-cycles").value=L.settings.cycles;
+      if(document.activeElement!==$("parc-multiplier"))$("parc-multiplier").value=L.settings.multiplier;
+      $("parc-learn-auto").checked=L.settings.on_connect;
+    }
+    $("parc-learn-text").textContent=L.error||(L.message||"")+(L.running?" · "+num(L.progress*100,1)+" % · "+num(L.completed)+" / "+num(L.units)+" étapes · "+duration(L.elapsed)+(L.remaining!=null?" · reste estimé "+duration(L.remaining):""):"");$("parc-learn-text").classList.toggle("warning-text",!!L.error);part("parc-report",L.report,()=>report(L.report));
     const who=i=>d.devices.find(x=>x.id===i)?.name||"";
     part("parc-tasks",d.tasks,()=>d.tasks.rows.length?d.tasks.rows.slice(0,20).map(t=>noteItem(t.label,t.state==="encours"?who(t.device)+", "+num(t.progress*100)+" %"+(t.reason?" · "+t.reason:""):"En attente"+(t.error?" : "+t.error:""))):[el("p","hint","Aucune tâche en cours."),...d.tasks.done.slice(0,5).map(t=>noteItem(t.label,(who(t.device)+" · "+({fait:"fait en "+num(t.seconds,1)+" s",echec:"raté : "+t.error,annule:"annulée"}[t.state])).replace(/^ · /,"")))]);
     part("parc-journal",d.journal,()=>d.journal.map(j=>el("p","hint",when(j.at)+" · "+j.text)));$("parc-small").checked=d.petites;$("parc-auto").checked=d.auto;
@@ -126,7 +136,11 @@
   $("parc-mode").onchange=()=>act("mode",{mode:$("parc-mode").value})();$("parc-model").onchange=()=>{if(data)draw(data)};$("parc-auto").onchange=()=>act("auto",{on:$("parc-auto").checked})();$("parc-small").onchange=()=>act("petites",{on:$("parc-small").checked})();
   const launch=quick=>async()=>{say("");try{if(!data.on)draw(await call("marche",{on:true}));draw(await call("optimiser",{model:$("parc-model").value,quick}))}catch(e){$("parc-strategy").textContent=e.message;$("parc-strategy").classList.add("warning-text")}};
   $("parc-optimize").onclick=launch(false);$("parc-start").onclick=launch(true);$("parc-end").onclick=act("fin",{});
-  $("parc-learn").onclick=async()=>{try{draw(await call("apprendre",{task:$("parc-task").value,how:$("parc-how").value}))}catch(e){$("parc-learn-text").textContent=e.message}};
+  const learningSettings=()=>({cycles:Number($("parc-cycles").value),multiplier:Number($("parc-multiplier").value),on_connect:$("parc-learn-auto").checked});
+  const saveLearning=async()=>{if(!$("parc-cycles").reportValidity())return;savingLearning=true;try{const result=await call("apprendre-reglages",learningSettings());savingLearning=false;draw(result)}catch(e){$("parc-learn-text").textContent=e.message}finally{savingLearning=false}};
+  for(const id of ["parc-cycles","parc-multiplier","parc-learn-auto"])$(id).onchange=saveLearning;
+  $("parc-learn").onclick=async()=>{if(!$("parc-cycles").reportValidity())return;try{draw(await call("apprendre",{task:$("parc-task").value,how:$("parc-how").value,...learningSettings()}))}catch(e){$("parc-learn-text").textContent=e.message}};
+  $("parc-learn-stop").onclick=act("apprendre-arreter",{});
   $("parc-join").onclick=async()=>{const b=$("parc-join");b.disabled=true;$("parc-join-text").textContent="Connexion à l'autre PC…";try{const d=await call("rejoindre",{invitation:$("parc-invitation").value});$("parc-invitation").value="";draw(d)}catch(e){$("parc-join-text").textContent=e.message}finally{b.disabled=false}};
   $("parc-leave").onclick=act("quitter",{});
   const load=async()=>draw(await call(""));

@@ -3,12 +3,14 @@
 Quand un réseau maîtrise ses exercices, Atlas en fabrique de nouveaux : la même matière en plus difficile, ou une matière jamais
 travaillée. La réponse vient toujours d'un calcul, jamais d'une IA : Atlas ne peut donc pas apprendre ses propres erreurs.
 """
+import json
 import random
 
 from . import curriculum, eteint, tasks_data
 
 MATTERS = {"calcul": "Calcul", "code": "Code", "electronique": "Électronique", "texte": "Texte", "bases": "Nombres de l'informatique", "led": "Résistances de LED", "puissance": "Puissance électrique",
-           "regulateur": "Dissipation des régulateurs linéaires", "diviseur": "Diviseurs de tension", "unites": "Conversions d'unités", "logiquenum": "Logique numérique"}
+           "regulateur": "Dissipation des régulateurs linéaires", "diviseur": "Diviseurs de tension", "unites": "Conversions d'unités", "logiquenum": "Logique numérique",
+           "proportions": "Proportionnalité", "decalages": "Décalages binaires", "energie": "Énergie électrique", "series": "Résistances en série"}
 OPEN = 3                # exercices pas encore maîtrisés en même temps : au-delà, Atlas travaille ceux qu'il a
 MASTERED, SIZE = 0.9, 6000
 
@@ -75,8 +77,28 @@ def _logiquenum(rng,n):
     op = rng.choice(("AND","OR","XOR"))
     return f"{a}{op}{b}", {"AND":a&b,"OR":a|b,"XOR":a^b}[op]
 
+def _proportions(rng, n):
+    a, b, k = rng.randint(1, 100*n), rng.randint(1, 100*n), rng.randint(1, 20*n)
+    return f"PROP:{a}:{b}={a*k}:?", b*k
 
-MAKERS = {"calcul": _calcul, "code": _code, "electronique": _electronique, "texte": _texte, "bases": _bases, "led": _led, "puissance": _puissance, "regulateur": _regulateur, "diviseur": _diviseur, "unites": _unites, "logiquenum": _logiquenum}
+
+def _decalages(rng, n):
+    a, k = rng.randrange(1 << min(16, 5+n)), rng.randint(1, 8)
+    left = rng.choice((True, False))
+    return f"{a}{'<<' if left else '>>'}{k}", a << k if left else a >> k
+
+
+def _energie(rng, n):
+    p, t = rng.randint(1, 300*n), rng.randint(1, 100*n)
+    return f"E:{p}W{t}s", p*t  # joules
+
+
+def _series(rng, n):
+    a, b, c = (rng.randint(1, 200*n) for _ in range(3))
+    return f"SER:{a}R+{b}R+{c}R", a+b+c
+
+
+MAKERS = {"calcul": _calcul, "code": _code, "electronique": _electronique, "texte": _texte, "bases": _bases, "led": _led, "puissance": _puissance, "regulateur": _regulateur, "diviseur": _diviseur, "unites": _unites, "logiquenum": _logiquenum, "proportions": _proportions, "decalages": _decalages, "energie": _energie, "series": _series}
 
 
 def build(matter, level):
@@ -127,13 +149,35 @@ def next_one(store, score):
     return {"matière": m, "niveau": n + 1, "pourquoi": f"niveau {n} maîtrisé à {score(f'inv-{m}-{n}'):.0%}"}
 
 
+def register(store, matter, level, reason):
+    """Enregistre un module sans écraser un ajout simultané ni ressusciter un exercice éteint."""
+    if matter not in MAKERS or type(level) is not int or not 1 <= level <= 40:
+        raise ValueError("Exercice inconnu.")
+    name = f"inv-{matter}-{level}"
+    with store.connect() as c:
+        c.execute("BEGIN IMMEDIATE")
+        row = c.execute("SELECT value FROM meta WHERE key=?", (eteint.KEY,)).fetchone()
+        marks = json.loads(row["value"]) if row else {}
+        row = c.execute("SELECT value FROM meta WHERE key='exercices_inventés'").fetchone()
+        rows = json.loads(row["value"]) if row else []
+        if "exercice:" + name in marks or "réseau:" + name in marks or any(r["name"] == name for r in rows):
+            c.execute("COMMIT")
+            return False
+        rows.append({"matière": matter, "niveau": level, "pourquoi": str(reason)[:200], "name": name})
+        c.execute("INSERT INTO meta(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+                  ("exercices_inventés", json.dumps(rows, ensure_ascii=False)))
+        c.execute("COMMIT")
+    load(store)
+    return True
+
+
 def invent(store, score):
     row = next_one(store, score)
     if not row:
         return None
     name = f"inv-{row['matière']}-{row['niveau']}"
-    store.set_meta("exercices_inventés", [*known(store), {**row, "name": name}])
-    load(store)
+    if not register(store, row["matière"], row["niveau"], row["pourquoi"]):
+        return None
     task = tasks_data.get(name)
     store.experiment("atlas", f"Exercices inventés : {MATTERS[row['matière']]}, niveau {row['niveau']}", "Un nouvel exercice fait apprendre quelque chose de plus.",
                      f"{len(task['train'])} exemples pour apprendre, {len(task['sealed'])} gardés pour l'examen. Les réponses viennent d'un calcul.", {"tâche": name}, "créé", {"durée_s": 0},

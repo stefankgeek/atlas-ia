@@ -29,7 +29,8 @@ La fenêtre de démarrage et la page du téléphone prennent aussi le thème cho
 - Indication d'apprentissage neuronal fondée sur le fichier installé et les ressources, sans remplacer les badges du catalogue.
 - Installation automatique d'une IA locale adaptée ; les anciens alias Atlas restent facultatifs.
 - Curseurs de ressources en complément des champs numériques.
-- Apprentissage autonome : six familles d'exercices calculables supplémentaires, priorités issues des observations autorisées et corrections approuvées, sans apprendre des réponses non vérifiées.
+- Mini-datacenter : 15 familles d'exercices modulaires, choix de 1 à 1 000 cycles et ×1 à ×10, démarrage automatique à la disponibilité d'un appareil autorisé, progression et reprise d'un réseau.
+- Apprentissage autonome : dix nouvelles familles d'exercices calculables par rapport à la 0.64, priorités issues des observations autorisées et corrections approuvées, sans apprendre des réponses non vérifiées.
 - Neural Live : historique de notes, nombre de consultations/solutions neuronales réellement utilisées, mesures de sorties sur un lot, compétences ACEE, activité Guardian et affectations du cluster. Le rendu et les thèmes restent les mêmes. Les résultats neuronaux précalculés et vérifiés sont facultatifs dans le chat.
 
 La [note de développement 0.65](Atlas_Transfert_Claude/docs_transfert/PLAN_065.md) distingue les changements réalisés des travaux restant à valider. Ce lot n'est pas une nouvelle version publiée.
@@ -584,7 +585,7 @@ Atlas essaie chaque répartition pour de vrai et garde la plus rapide : un appar
 | [Ajouter un appareil](docs/MANUEL.md#parc-ajouter) | Un code à photographier ou une ligne à coller, valable une fois. |
 | [Une IA sur plusieurs appareils](docs/MANUEL.md#parc-ia) | Pose des couches, ou des experts d'un modèle MoE, sur d'autres appareils, avec des cartes AMD et NVIDIA mélangées. Ce qui ne tient dans aucune mémoire est relu sur le SSD, très lentement. Si un appareil disparaît, la réponse reprend sans lui. |
 | [Ressources autorisées](docs/MANUEL.md#parc-limites) | Cœurs, mémoire, batterie, température, « seulement pendant la charge ». |
-| [Petits réseaux à plusieurs](docs/MANUEL.md#parc-reseaux) | Concours d'architectures et apprentissage fédéré pour l'usine neuronale (DNGE). Lancés seuls quand un appareil est libre ; le PC continue s'il s'en va. |
+| [Petits réseaux à plusieurs](docs/MANUEL.md#parc-reseaux) | Concours, apprentissage fédéré, croissance et perfectionnement pour DNGE. Exercices modulaires, 1–1 000 cycles et ×1–×10 ; démarrage automatique dès qu'un appareil compatible est prêt (si autorisé), suivi et arrêt. Le PC continue si le dernier appareil s'en va. |
 | [Notes et fiches réparties](docs/MANUEL.md#parc-petites) | Chaque machine libre prend une page ou une fiche, avec une petite IA installée une seule fois ou l'IA de son propre Atlas. Ton PC contrôle chaque texte avant de le garder. |
 | [Coller une invitation](docs/MANUEL.md#parc-rejoindre) | Pour deux PC qui ne se trouvent pas tout seuls. |
 | [iPhone et Android sans installation](docs/MANUEL.md#parc-telephone) | Il aide dès que sa page est ouverte : petits réseaux et, sur un Android de 8 Go, notes et titres grâce à une petite IA. Il n'accélère pas le chat. |

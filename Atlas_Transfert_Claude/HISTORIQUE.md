@@ -16,6 +16,8 @@ nombre de langages, fonctions « à développer ») ne correspondent plus toujou
 - Experts neuronaux facultatifs : Guardian prépare des résultats exacts à partir des réseaux actifs et vérifiés, le chat ne les reprend que pour une question strictement reconnue.
 - Neural Live : historique des scores, usage réel, sorties mesurées sur un lot (pas un jugement d'utilité), activités ACEE/DNGE/ANRE et raisons des tâches distribuées. Pas de changement de thème ni d'animations décoratives.
 
+- Mini-datacenter : 15 familles modulaires d'exercices en plus des 7 d'origine, perfectionnement d'un réseau sauvegardé, 1 à 1 000 cycles et ×1 à ×10 (petites tâches répétées), déclenchement à la connexion d'un appareil prêt, progression, estimation et arrêt.
+
 ## Nouveau v0.64.0 : tes PC apprennent ensemble
 
 ### L'apprentissage se partage
