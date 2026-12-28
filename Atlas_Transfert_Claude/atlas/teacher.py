@@ -17,6 +17,8 @@ import re
 import shutil
 import time
 import uuid
+import random
+import unicodedata
 
 from .assistant import calculate
 from .background import Job, Stopped, midnight, number, parse_object
@@ -27,7 +29,7 @@ from .online import Refused, find_secret
 from .sandbox import SandboxError, local_docker, run_tests
 
 KINDS = {"code": "Code", "calcul": "Calcul", "savoir": "Connaissance"}
-DEFAULT = {"enabled": False, "subjects": [], "per_day": 10, "per_session": 3, "every_hours": 6, "start_hour": 0, "end_hour": 0}
+DEFAULT = {"enabled": False, "subjects": [], "per_day": 10, "per_session": 3, "every_hours": 6, "start_hour": 0, "end_hour": 0, "local_only": False}
 MAX_SUBJECTS = 50
 MAX_ITEMS = 500
 MAX_TEACHERS = 6               # IA essayées au plus pour obtenir une réponse
@@ -84,11 +86,45 @@ def clean(data):
             subjects.append(text)
     if len(subjects) > MAX_SUBJECTS:
         raise ValueError(f"{MAX_SUBJECTS} sujets maximum.")
-    return {"enabled": data.get("enabled") is True, "subjects": subjects,
+    return {"enabled": data.get("enabled") is True, "subjects": subjects, "local_only": data.get("local_only") is True,
             "per_day": number(data, "per_day", 1, 100, "Exercices par jour", DEFAULT["per_day"]),
             "per_session": number(data, "per_session", 1, 10, "Exercices par séance", DEFAULT["per_session"]),
             "every_hours": number(data, "every_hours", 1, 168, "Fréquence en heures", DEFAULT["every_hours"]),
             "start_hour": number(data, "start_hour", 0, 23, "Heure de début", 0), "end_hour": number(data, "end_hour", 0, 23, "Heure de fin", 0)}
+
+
+LOCAL_DOMAINS = {
+    "arithmétique": ("arithmetique", "calcul", "mathematiques", "multiplication", "addition"),
+    "suites": ("suites", "sequence"),
+    "comparaison": ("comparaison", "plus grand"),
+    "pourcentages": ("pourcentage", "proportion"),
+    "équations": ("equation", "algebre"),
+    "comptage": ("comptage", "compter"),
+    "électronique": ("electronique", "electricite", "ohm", "resistance", "tension", "puissance"),
+}
+
+
+def local_domain(topic):
+    text = "".join(c for c in unicodedata.normalize("NFKD", topic.lower()) if not unicodedata.combining(c))
+    return next((d for d, words in LOCAL_DOMAINS.items() if any(re.search(r"\b"+re.escape(w)+r"s?\b",text) for w in words)), None)
+
+
+def local_questions(domain, count, rng=None):
+    """La réponse vient d'un générateur indépendant, jamais du modèle interrogé."""
+    from .evolutive import exercises
+    rng = rng or random.Random()
+    if domain == "électronique":
+        items = []
+        for _ in range(count * 3):
+            r, i = rng.randint(2, 200), rng.randint(1, 15)
+            items.append({"question":f"Calcul théorique : une résistance de {r} ohms est traversée par {i} ampères. Quelle est la tension en volts ?",
+                          "answer":str(r*i)})
+        return items
+    if domain not in LOCAL_DOMAINS:
+        raise ValueError("Aucun correcteur local indépendant pour ce sujet.")
+    # Jeux d'apprentissage disjoints du jeu scellé d'ACEE.
+    level = min(3, exercises.max_level(domain))
+    return exercises.training(domain,level,count*3,rng)
 
 
 def family(label):
@@ -161,7 +197,11 @@ class Teacher(Job):
     def topics(self):
         d = self.direction.get()
         goals = [o["text"] for o in d["objectives"] if o["state"] != "atteint"] if d["enabled"] else []
-        return list(dict.fromkeys(t for t in map(topic_text, goals + self.config["subjects"]) if t and not find_secret(t)))
+        topics = list(dict.fromkeys(t for t in map(topic_text, goals + self.config["subjects"]) if t and not find_secret(t)))
+        if self.config["local_only"]:
+            domains = [d for t in topics if (d:=local_domain(t))]
+            return list(dict.fromkeys(domains)) or list(LOCAL_DOMAINS)
+        return topics
 
     def today(self):
         with self.memory.connect() as c:
@@ -194,6 +234,8 @@ class Teacher(Job):
 
     def obstacle(self, topic=""):
         """Ce qui empêche une séance, en clair, ou ""."""
+        if self.config["local_only"]:
+            return "" if not topic or local_domain(topic) else "Ce sujet n'a pas encore de correcteur indépendant local. Choisis : " + ", ".join(LOCAL_DOMAINS) + "."
         if not self.online.config["enabled"]:
             return "Autorise d'abord les IA en ligne, dans « IA en ligne »."
         if not self.online.models():
@@ -204,7 +246,7 @@ class Teacher(Job):
 
     def status(self):
         with self.lock:
-            families = {family(m["label"]) for m in self.online.models()} if self.online.config["enabled"] else set()
+            families = {family(m["label"]) for m in self.online.models()} if self.online.config["enabled"] and not self.config["local_only"] else set()
             return {"config": self.config, "running": self.running, "message": self.message, "today": self.today(), "topics": self.topics(),
                     "items": self.items(), "pending": self.items(100, "a_trancher"), "progress": self.progress(), "gaps": self.gaps(),
                     "obstacle": self.obstacle(), "alone": len(families) == 1, "next": self.next_run()}
@@ -240,14 +282,60 @@ class Teacher(Job):
                 rows = self.topics()
                 topic = rows[self.cursor % len(rows)]
                 self.cursor += 1
-            self.launch("Préparation : " + topic, self._session, topic, min(left, self.config["per_session"]))
+            if self.config["local_only"]:
+                self.launch("Préparation locale : " + topic, self._local_session, local_domain(topic), min(left, self.config["per_session"]))
+            else:
+                self.launch("Préparation : " + topic, self._session, topic, min(left, self.config["per_session"]))
         return self.status()
 
     def begin(self):
-        if self.obstacle() or self.today() >= self.config["per_day"] or len(self.items(30, "a_trancher")) >= 30:
+        if self.obstacle() or self.today() >= self.config["per_day"] or (not self.config["local_only"] and len(self.items(30, "a_trancher")) >= 30):
             return False
         self.start()
         return True
+
+    def _local_session(self, domain, count):
+        """Mode autonome, entièrement local. Pas d'accord de deux LLM utilisé comme preuve."""
+        with self.memory.connect() as c:
+            seen = {digest_question(r[0]) for r in c.execute("SELECT question FROM teacher_items")}
+        seen |= BENCH_HASHES | exam_keys(self.memory)
+        made = 0
+        try:
+            for ex in local_questions(domain, count):
+                self.check()
+                question, answer = ex["question"], as_number(ex["answer"])
+                key = digest_question(question)
+                if key in seen or answer is None:
+                    continue
+                seen.add(key)
+                item = self._record({"topic":domain,"kind":"calcul","question":question,"state":"en_cours","known":None,
+                                     "mine":"","answers":[],"why":"","proof":"","log":""})
+                try:
+                    self.message = "Exercice local vérifiable : " + question[:100]
+                    mine = self.share.ask(self,"Tu es Atlas, une IA locale. "+ANSWERS["calcul"],question,1500)
+                    self.check()
+                    item["mine"] = readable("calcul",mine)
+                    item["answers"] = [{"label":"Correcteur déterministe","provider":"Atlas local","trainable":True,
+                                         "text":f"Résultat : {answer:.12g}"}]
+                    item["proof"] = "Réponse calculée indépendamment, sans IA en ligne"
+                    if not item["mine"]:
+                        item["state"],item["why"]="echec","L'IA locale n'a pas fourni de réponse calculable."
+                    else:
+                        self._learn(item,close(as_number(mine.get("answer")),answer),True,{"value":answer})
+                except (Stopped, OllamaError, ValueError, OSError) as exc:
+                    item["state"],item["why"]="echec",str(exc)[:300] or "Séance arrêtée."
+                    if isinstance(exc,Stopped):
+                        raise
+                finally:
+                    self._record(item)
+                made += 1
+                if made >= count:
+                    break
+            if not made:
+                self._record({"topic":domain,"kind":"calcul","question":"Préparation locale","state":"echec","known":None,
+                              "mine":"","answers":[],"why":"Aucun nouvel exercice disponible pour ce niveau.","proof":"","log":""})
+        except Stopped:
+            pass
 
     def _session(self, topic, count):
         try:

@@ -21,6 +21,7 @@ import re
 import shutil
 import threading
 import time
+import uuid
 from collections import Counter
 from urllib.parse import unquote, urljoin, urlsplit, urlunsplit
 
@@ -41,6 +42,8 @@ CREW = 16                       # pages dont les notes se prennent en même temp
 EXTRACT = 6000                 # texte d'origine gardé sous les notes
 THIN = 400                     # en dessous, une page ne sert que par ses liens
 IMAGES_PER_PAGE = 4
+SHEET_BATCH = 5                 # première fiche dès la première page, puis petits lots
+SHEET_DELAY = 60                # ne pas attendre cinq pages sur un site lent
 IMAGE_BATCH = 25               # pages lues entre deux séries d'images : changer d'IA en mémoire est lent
 BATCH_CHARS = 9000
 MAX_THEMES = 24
@@ -315,6 +318,8 @@ class SiteLearner(Polite, Job):
                     digest TEXT NOT NULL DEFAULT '', data TEXT NOT NULL DEFAULT '', PRIMARY KEY(site,url));
                 CREATE TABLE IF NOT EXISTS site_sheets(id INTEGER PRIMARY KEY AUTOINCREMENT, site INTEGER NOT NULL, title TEXT NOT NULL, last INTEGER NOT NULL DEFAULT 0,
                     data TEXT NOT NULL, note INTEGER REFERENCES notes(id) ON DELETE SET NULL);
+                CREATE TABLE IF NOT EXISTS site_sheet_coverage(site INTEGER NOT NULL, url TEXT NOT NULL, digest TEXT NOT NULL,
+                    PRIMARY KEY(site,url));
             """)
         self.thread.start()
 
@@ -349,7 +354,7 @@ class SiteLearner(Polite, Job):
     def view(self, site):
         with self.memory.connect() as c:
             pages, images = self._count(c, "site_pages", site["id"]), self._count(c, "site_images", site["id"])
-            sheets = [{"title": r["title"], "last": bool(r["last"])} for r in c.execute("SELECT title,last FROM site_sheets WHERE site=? ORDER BY last DESC,id", (site["id"],))]
+            sheets = [{"title": r["title"], "last": bool(r["last"]), "provisoire": bool(json.loads(r["data"]).get("provisoire"))} for r in c.execute("SELECT title,last,data FROM site_sheets WHERE site=? AND note IS NOT NULL ORDER BY last DESC,id", (site["id"],))]
             recent = [dict(r) for r in c.execute("SELECT url,title,state,result,license FROM site_pages WHERE site=? AND at>0 ORDER BY at DESC LIMIT 40", (site["id"],))]
         left = min(pages.get("a_lire", 0), max(0, site["max"] - pages.get("lue", 0)))
         known = pages.get("lue", 0) + sum(pages.get(k, 0) for k in ("rubrique", "ecartee", "double"))
@@ -375,8 +380,8 @@ class SiteLearner(Polite, Job):
     def sheets(self, site_id):
         """Fiches et conclusion d'un site, pour les lire dans l'écran."""
         with self.memory.connect() as c:
-            rows = c.execute("SELECT s.title,s.last,n.text FROM site_sheets s JOIN notes n ON n.id=s.note WHERE s.site=? ORDER BY s.last DESC,s.id", (int(site_id),)).fetchall()
-        return [{"title": r["title"], "last": bool(r["last"]), "text": r["text"]} for r in rows]
+            rows = c.execute("SELECT s.title,s.last,s.data,n.text FROM site_sheets s JOIN notes n ON n.id=s.note WHERE s.site=? ORDER BY s.last DESC,s.id", (int(site_id),)).fetchall()
+        return [{"title": r["title"], "last": bool(r["last"]), "text": r["text"], "provisoire": bool(json.loads(r["data"]).get("provisoire"))} for r in rows]
 
     # ------------------------------------------------------------------ demandes de la personne
     def add(self, url, goal="", part=False):
@@ -461,7 +466,7 @@ class SiteLearner(Polite, Job):
             sid = self.get(site_id)["id"]
             with self.memory.connect() as c:
                 c.execute("DELETE FROM notes WHERE id IN (SELECT note FROM site_pages WHERE site=? UNION SELECT note FROM site_sheets WHERE site=?)", (sid, sid))
-                for table in ("site_pages", "site_images", "site_sheets"):
+                for table in ("site_pages", "site_images", "site_sheets", "site_sheet_coverage"):
                     c.execute(f"DELETE FROM {table} WHERE site=?", (sid,))
                 c.execute("DELETE FROM sites WHERE id=?", (sid,))
         return self.status()
@@ -497,6 +502,11 @@ class SiteLearner(Polite, Job):
                 self._read_all(site)
                 self._pictures(site)
             self._sheets(site)
+            # Une consolidation réussie remplace les fiches intermédiaires, jamais avant.
+            if site.get("sheet_generation") and not site.get("topic"):
+                self._drop_sheets(site, "COALESCE(json_extract(data,'$.generation'),'')<>?", (site["sheet_generation"],))
+            else:
+                self._drop_sheets(site, "COALESCE(json_extract(data,'$.provisoire'),0)=1")
             site.update(state="terminee", conclude=False, step="lecture")
         except Later:
             pass                               # reste « en_cours » : repris à l'heure choisie
@@ -553,6 +563,7 @@ class SiteLearner(Polite, Job):
         while True:
             self._step()
             since += self._landed()
+            self._progressive(site)
             with self.memory.connect() as c:
                 pages = self._count(c, "site_pages", site["id"])
                 row = next((r for r in c.execute("SELECT * FROM site_pages WHERE site=? AND state='a_lire' ORDER BY priority,rowid LIMIT ?", (site["id"], len(self.crew) + 1)) if r["url"] not in self.crew), None)
@@ -938,7 +949,7 @@ class SiteLearner(Polite, Job):
         """Fiches par thème, puis conclusion. L'avancement est gardé : une coupure ne recommence pas tout."""
         site["step"] = "fiches"
         with self.memory.connect() as c:
-            pages = {r["url"]: dict(r) for r in c.execute("SELECT url,title,theme,data,license FROM site_pages WHERE site=? AND state='lue' ORDER BY rowid", (site["id"],))}
+            pages = {r["url"]: dict(r) for r in c.execute("SELECT url,title,theme,data,license,digest FROM site_pages WHERE site=? AND state='lue' ORDER BY rowid", (site["id"],))}
             pictures = {}
             for r in c.execute("SELECT page,data FROM site_images WHERE site=? AND state='vue'", (site["id"],)):
                 pictures.setdefault(r["page"], []).append(json.loads(r["data"]))
@@ -963,14 +974,47 @@ class SiteLearner(Polite, Job):
         self._step()
         self._conclusion(site, len(pages))
 
+    def _progressive(self, site):
+        """Publie les fiches provisoires par petits lots ; couverture persistante et atomique.
+        La consolidation finale conserve le regroupement et les images d'origine.
+        """
+        with self.memory.connect() as c:
+            # Anciennes visites achevées : l'ancien contenu est déjà en mémoire.
+            # Sur un site interrompu avant sa première conclusion, les pages seront reprises.
+            if not site.get("coverage_initialized"):
+                if site.get("summary") and not c.execute("SELECT 1 FROM site_sheet_coverage WHERE site=?", (site["id"],)).fetchone():
+                    c.execute("INSERT OR IGNORE INTO site_sheet_coverage SELECT site,url,digest FROM site_pages WHERE site=? AND state='lue'", (site["id"],))
+                site["coverage_initialized"] = True
+            rows = [dict(r) for r in c.execute("""SELECT p.url,p.title,p.theme,p.data,p.license,p.digest,p.at FROM site_pages p
+                LEFT JOIN site_sheet_coverage q ON q.site=p.site AND q.url=p.url AND q.digest=p.digest
+                WHERE p.site=? AND p.state='lue' AND q.url IS NULL ORDER BY p.at,p.rowid LIMIT ?""", (site["id"], SHEET_BATCH))]
+            first = not c.execute("SELECT 1 FROM site_sheets WHERE site=?", (site["id"],)).fetchone()
+            if not rows or not first and len(rows) < SHEET_BATCH and time.time() - rows[0]["at"] < SHEET_DELAY:
+                return
+            pictures = {}
+            for r in c.execute("SELECT page,data FROM site_images WHERE site=? AND state='vue' AND page IN ("+",".join("?" for _ in rows)+")", (site["id"], *(r["url"] for r in rows))):
+                pictures.setdefault(r["page"], []).append(json.loads(r["data"]))
+        pages = {r["url"]: r for r in rows}
+        for theme in self._group(site, pages):
+            for batch in self._batches([pages[u] for u in theme["pages"]], pictures):
+                self._step()
+                site["step"] = "fiches"
+                self.message = f"{site['host']} : fiche en cours de lecture — {theme['title']}"
+                self._save_site(site)
+                ask = self._sheet_ask(site, theme["title"], batch)
+                data = self.share.spread(self, [ask], self._ask)[0]
+                self._step()
+                self._sheet(site, theme["title"], batch, data, provisional=True)
+        site["step"] = "lecture"
+
     def _plan(self, site, pages):
         site["themes"] = self._group(site, pages)
-        self._drop_sheets(site)                # les nouvelles fiches remplacent celles de la lecture précédente
+        site["sheet_generation"] = uuid.uuid4().hex     # l'ancien ensemble reste jusqu'à la fin du nouveau
 
-    def _drop_sheets(self, site, which="1"):
+    def _drop_sheets(self, site, which="1", args=()):
         with self.memory.connect() as c:
-            c.execute(f"DELETE FROM notes WHERE id IN (SELECT note FROM site_sheets WHERE site=? AND {which})", (site["id"],))
-            c.execute(f"DELETE FROM site_sheets WHERE site=? AND {which}", (site["id"],))
+            c.execute(f"DELETE FROM notes WHERE id IN (SELECT note FROM site_sheets WHERE site=? AND {which})", (site["id"], *args))
+            c.execute(f"DELETE FROM site_sheets WHERE site=? AND {which}", (site["id"], *args))
 
     def _group(self, site, pages):
         """Réunit les thèmes proches notés page par page."""
@@ -1019,7 +1063,7 @@ class SiteLearner(Polite, Job):
         goal = f"Ce que la personne veut savoir faire : {site['goal']}\n" if site["goal"] else ""
         return {"system": TEACH, "user": f"{goal}Site : {site['host']}\nThème : {title}\n\nNotes :\n{listing}", "predict": 1700, "light": "fiche", "source": title + "\n" + listing}
 
-    def _sheet(self, site, title, batch, data):
+    def _sheet(self, site, title, batch, data, provisional=False):
         data = data or {}
         sheet = {"summary": one(data.get("summary"), 1500), "know": strings(data.get("know"), 10), "problems": cases(data.get("problems"), 10),
                  "method": strings(data.get("method"), 10), "care": strings(data.get("care"), 10)}
@@ -1033,17 +1077,34 @@ class SiteLearner(Polite, Job):
             if items:
                 rows += ["", label + " :", *items]
         rows += ["", "Sources :", *(f"[{i}] {p['title'][:120]} : {p['url']}" for i, (p, _) in enumerate(batch, 1))]
-        self._keep(site, title, "\n".join(rows), {"summary": sheet["summary"]})
+        coverage = [[p["url"], p["digest"]] for p, _ in batch if "digest" in p]
+        self._keep(site, title, "\n".join(rows), {"summary": sheet["summary"], "provisoire": provisional, "coverage": coverage})
 
     def _keep(self, site, title, text, data, last=0):
-        nid = self.memory.add_note(f"Savoir-faire {site['host']} : {title}", text, KIND)
+        generation = site.get("sheet_generation", "") if not data.get("provisoire") else ""
+        data = {**data, "generation": generation}
+        identity = data.get("coverage") or title
+        key = hashlib.sha256(json.dumps([identity, last, generation, data.get("provisoire", False)], ensure_ascii=False).encode()).hexdigest()
+        data["key"] = key
         with self.memory.connect() as c:
+            # Pour les fiches d'un lot déterminé, une reprise après coupure ne les duplique pas.
+            # Le TopicLearner garde son historique de visites et remplace sa conclusion.
+            if (data.get("coverage") or generation) and c.execute("SELECT 1 FROM site_sheets WHERE site=? AND json_extract(data,'$.key')=? AND note IS NOT NULL", (site["id"], key)).fetchone():
+                return
+            nid = self.memory.add_note(f"Savoir-faire {site['host']} : {title}", text, KIND, connection=c)
             c.execute("INSERT INTO site_sheets(site,title,last,data,note) VALUES(?,?,?,?,?)", (site["id"], title, last, json.dumps(data, ensure_ascii=False), nid))
+            c.executemany("INSERT INTO site_sheet_coverage(site,url,digest) VALUES(?,?,?) ON CONFLICT(site,url) DO UPDATE SET digest=excluded.digest",
+                          [(site["id"], u, d) for u, d in data.get("coverage", [])])
 
     def _conclusion(self, site, count):
         self.message = f"{site['host']} : conclusion"
         with self.memory.connect() as c:
-            rows = [(r["title"], json.loads(r["data"])["summary"]) for r in c.execute("SELECT title,data FROM site_sheets WHERE site=? AND last=0 ORDER BY id", (site["id"],))]
+            query = "SELECT title,data FROM site_sheets WHERE site=? AND last=0 AND note IS NOT NULL AND COALESCE(json_extract(data,'$.provisoire'),0)=0"
+            args = [site["id"]]
+            if site.get("sheet_generation") and not site.get("topic"):
+                query += " AND json_extract(data,'$.generation')=?"
+                args.append(site["sheet_generation"])
+            rows = [(r["title"], json.loads(r["data"])["summary"]) for r in c.execute(query + " ORDER BY id", args)]
         share = max(150, 11_000 // max(1, len(rows)))
         data = self._ask(CONCLUDE, f"Site : {site['host']}\n\n" + "\n\n".join(f"{t}\n{s[:share]}" for t, s in rows), 1100) or {}
         site["summary"] = one(data.get("summary"), 2000) or f"Atlas a appris {count} pages sur {len(rows)} fiches."

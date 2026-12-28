@@ -82,6 +82,44 @@ class TeacherTests(unittest.TestCase):
         self.assertFalse(self.t.running)
         return self.t.items()[0]
 
+    def test_professeur_autonome_local_sans_connexion(self):
+        self.online.config["enabled"] = False
+        self.t.configure({"local_only":True,"subjects":["Loi d'Ohm"],"per_session":1})
+        self.assertEqual(self.t.topics(),["électronique"])
+        self.assertFalse(self.t.obstacle())
+        self.local.mine = {"answer":-999}
+        self.t.start()
+        end=time.time()+5
+        while self.t.running and time.time()<end:
+            time.sleep(.01)
+        self.assertFalse(self.t.running)
+        item=self.t.items()[0]
+        self.assertEqual((item["state"],item["known"]),("apprise",0))
+        self.assertIn("indépendamment",item["proof"])
+        self.assertEqual(self.sent,[])
+        result=self.lessons.list()["items"][0]
+        self.assertEqual((result["verified"],result["trainable"]),(1,1))
+        with self.assertRaises(ValueError):
+            self.t.start("Histoire de l'art")
+        self.assertFalse(self.t.running)
+
+    def test_local_ne_melange_pas_examen_acee_et_entrainement(self):
+        from atlas.teacher import local_questions
+        from atlas.evolutive import exercises
+        for domain in ("arithmétique","pourcentages","équations","comptage","comparaison","suites"):
+            _,sealed,_=exercises.sealed(domain,min(3,exercises.max_level(domain)))
+            self.assertFalse({exercises.digest(x["question"]) for x in local_questions(domain,10)} & sealed)
+        self.t.configure({"local_only":True,"per_session":1,"subjects":["calcul"]})
+        self.t.exam=Mock(**{"reserve.return_value":True})
+        self.local.mine={"answer":0}
+        self.assertTrue(self.t.begin())
+        end=time.time()+5
+        while self.t.running and time.time()<end:
+            time.sleep(.01)
+        self.assertEqual(self.t.items()[0]["state"],"examen")
+        self.assertEqual(self.lessons.list()["total"],0)
+        self.assertFalse(self.sent)
+
     def test_calcul_confirme_devient_une_lecon(self):
         self.local.mine = {"answer": 40}
         self.replies = {MODELS[0]["name"]: [{"answer": 42, "expression": "6*7", "explanation": "Produit"}],

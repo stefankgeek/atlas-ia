@@ -163,6 +163,25 @@ class ReadTests(Base):
         used["v"] = 4.0
         self.assertTrue(self.s.say("Bonjour"))
 
+    def test_reference_fidele_conserve_audio_et_mots(self):
+        self.install("qwen")
+        raw=sound(8)
+        text="Salut, j'parle avec mon accent, hein !"
+        with self.assertRaises(ValueError):
+            self.s.record(raw,True,True,"")
+        r=self.s.record(raw,True,True,text)
+        self.assertTrue(r["fidelity"])
+        self.assertEqual(self.s.original(),raw)
+        self.assertEqual(self.s.voices("qwen")["moi"]["text"],text)
+        self.s.reference(True,"Une transcription corrigée par moi")
+        self.assertEqual(self.s.original(),raw)
+        self.assertEqual(self.s.voices("qwen")["moi"]["text"],"Une transcription corrigée par moi")
+        self.assertEqual(self.s.reference(False,None)["fidelity"],False)
+        self.assertEqual(self.s.voices("qwen")["moi"]["text"],speech.READ_ME)
+        self.s.forget()
+        with self.assertRaises(ValueError):
+            self.s.original()
+
     def test_ma_voix(self):
         self.install("qwen")
         with self.assertRaises(ValueError):

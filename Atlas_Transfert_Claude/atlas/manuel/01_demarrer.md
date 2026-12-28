@@ -185,9 +185,9 @@ reglages: vault-db
 questions: comment sauvegarder ; faire une sauvegarde ; copier mes conversations ; backup ; changer de pc
 mots: sauvegarde backup copie restaurer
 voir: dossier-donnees bibliotheque-externe projet-exporter
-Atlas peut copier sa base complète, conversations comprises, sur un autre disque ou un NAS.
+Atlas peut copier sa base complète, conversations comprises, sur plusieurs disques ou NAS. La sauvegarde portable (opt-in) conserve aussi les données d'apprentissage et les réseaux entraînés.
 Pourquoi: Si ton disque tombe en panne, tu ne perds pas tes conversations.
-Comment: Branche ton disque ou monte le partage de ton NAS. | Ouvre « Disques & NAS » et écris le dossier. | Coche « Activer l'archivage automatique » et « Sauvegarder aussi la base complète ». | Appuie sur « Enregistrer », puis « Synchroniser maintenant ».
+Comment: Branche ton disque ou monte le partage de ton NAS. | Ouvre « Disques & NAS » et écris le dossier. | Coche « Activer l'archivage automatique » et « Sauvegarder aussi la base complète ». | Pour les acquis neuronaux et les autres données personnelles, coche aussi « Sauvegarde portable ». | Appuie sur « Enregistrer », puis « Synchroniser maintenant ».
 Exemple: Dossier D:\SauvegardeAtlas, synchronisation toutes les 30 minutes.
 Conseil: Cette copie contient tes conversations privées. Choisis un dossier que toi seul peux lire.
 

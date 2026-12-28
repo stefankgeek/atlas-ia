@@ -430,6 +430,13 @@ class Exchange:
         if u != digest("fiche", item["site"]) or not 1 <= len(rows) <= 500 or any(briques.group(n["title"], n["text"], "savoir-faire")[0] != item["site"] for n in rows) or digest(sorted([n["title"], n["text"]] for n in rows)) != item["empreinte"]:
             raise ValueError("Fiches différentes de leur empreinte.")
         with self.memory.connect() as c:
+            # Ne pas effacer les fiches intermédiaires d'un site que ce PC apprend.
+            # Le groupe distant sera réessayé après consolidation, sans le refuser.
+            c.execute("BEGIN IMMEDIATE")
+            if c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='sites'").fetchone():
+                active = c.execute("SELECT json_extract(data,'$.host') FROM sites WHERE state IN ('en_attente','en_cours','pause')")
+                if any(str(r[0]).lower().removeprefix("www.") == item["site"].rstrip(".") for r in active):
+                    raise Later()
             for old in c.execute("SELECT id,title,text,kind FROM notes WHERE kind='savoir-faire'").fetchall():
                 if briques.group(old["title"], old["text"], old["kind"])[0] == item["site"]:
                     c.execute("DELETE FROM notes WHERE id=?", (old["id"],))

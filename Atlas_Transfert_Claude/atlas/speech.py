@@ -211,7 +211,8 @@ class Speech:
         except (OSError, ValueError):
             data = {}
         engine = data.get("engine") if data.get("engine") in ENGINES and (self.root / str(data.get("engine"))).is_dir() else ""
-        self.config = {"engine": engine, "voice": str(data.get("voice", ""))}
+        self.config = {"engine": engine, "voice": str(data.get("voice", "")),
+                       "fidelity": data.get("fidelity") is True, "reference_text": str(data.get("reference_text", READ_ME))[:1500]}
         self._sweep()
 
     # ---------------------------------------------------------------- état
@@ -234,7 +235,8 @@ class Speech:
     def voices(self, engine):
         rows = {k: {**v, **({"clip": STATIC / v["clip"]} if "clip" in v else {})} for k, v in ENGINES[engine]["voices"].items()}
         if engine == "qwen" and self.clip.is_file():
-            rows["moi"] = {"label": "Ma voix", "note": "imitée depuis ton enregistrement", "clip": self.clip, "text": READ_ME}
+            rows["moi"] = {"label": "Ma voix", "note": "imitée depuis ton enregistrement"+(" (référence fidèle)" if self.config["fidelity"] else ""), "clip": self.clip,
+                           "text": self.config["reference_text"] if self.config["fidelity"] else READ_ME}
         return rows
 
     def voice(self):
@@ -252,7 +254,8 @@ class Speech:
                                      "sample": f"/voix/{eid}-{k}.mp3" if (STATIC / f"{eid}-{k}.mp3").is_file() else ""}
                                     for k, v in self.voices(eid).items()]})
         return {"engine": engine, "voice": self.voice() if engine else "", "engines": rows, "job": job,
-                "personal": self.clip.is_file(), "personal_text": READ_ME}
+                "personal": self.clip.is_file(), "personal_text": READ_ME, "fidelity":self.config["fidelity"],
+                "reference_text":self.config["reference_text"]}
 
     def configure(self, data):
         if not self.config["engine"]:
@@ -452,18 +455,41 @@ class Speech:
         return self.status()
 
     # ---------------------------------------------------------------- « Ma voix »
-    def record(self, raw, consent=False):
+    def record(self, raw, consent=False, fidelity=False, reference_text=None):
         if consent is not True:
             raise ValueError("Confirme que c'est ta voix, ou celle d'une personne qui est d'accord.")
         if len(raw) > MAX_CLIP or not 4 <= wav_seconds(raw) <= 30:
             raise ValueError("L'enregistrement doit durer entre 4 et 30 secondes.")
+        reference = self._reference(fidelity,reference_text)
         secure_write(self.clip, raw)
+        self._save(fidelity=fidelity is True,reference_text=reference)
         return self.status()
+
+    @staticmethod
+    def _reference(fidelity,text):
+        if fidelity is not True:
+            return READ_ME
+        if not isinstance(text,str) or not 1 <= len(text.strip()) <= 1500:
+            raise ValueError("Écris exactement les mots prononcés, sans corriger ton accent ni tes formulations.")
+        return text.strip()
+
+    def reference(self, fidelity, text):
+        if not self.clip.is_file():
+            raise ValueError("Enregistre d'abord ta voix.")
+        self._save(fidelity=fidelity is True,reference_text=self._reference(fidelity,text))
+        return self.status()
+
+    def original(self):
+        if not self.clip.is_file():
+            raise ValueError("Aucun enregistrement.")
+        raw = self.clip.read_bytes()
+        if len(raw)>MAX_CLIP or not 4<=wav_seconds(raw)<=30:
+            raise ValueError("Enregistrement invalide.")
+        return raw
 
     def forget(self):
         self.clip.unlink(missing_ok=True)
-        if self.config["voice"] == "moi":
-            self._save(voice="")
+        self._save(voice="" if self.config["voice"]=="moi" else self.config["voice"],fidelity=False,reference_text=READ_ME)
         return self.status()
 
     def close(self):

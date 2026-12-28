@@ -334,7 +334,7 @@ Voir aussi : [Sauvegarder mes données](#sauvegarder) · [Mes fichiers](#mes-fic
 <a name="sauvegarder"></a>
 ### Sauvegarder mes données
 
-Atlas peut copier sa base complète, conversations comprises, sur un autre disque ou un NAS.
+Atlas peut copier sa base complète, conversations comprises, sur plusieurs disques ou NAS. La sauvegarde portable (opt-in) conserve aussi les données d'apprentissage et les réseaux entraînés.
 
 **Pourquoi ?** Si ton disque tombe en panne, tu ne perds pas tes conversations.
 
@@ -343,6 +343,7 @@ Atlas peut copier sa base complète, conversations comprises, sur un autre disqu
 - Branche ton disque ou monte le partage de ton NAS.
 - Ouvre « Disques & NAS » et écris le dossier.
 - Coche « Activer l'archivage automatique » et « Sauvegarder aussi la base complète ».
+- Pour les acquis neuronaux et les autres données personnelles, coche aussi « Sauvegarde portable ».
 - Appuie sur « Enregistrer », puis « Synchroniser maintenant ».
 
 **Exemple** : Dossier D:\\SauvegardeAtlas, synchronisation toutes les 30 minutes.
@@ -1121,14 +1122,16 @@ Voir aussi : [Installer une belle voix](#belles-voix) · [Faire lire Atlas avec 
 
 Qwen3-TTS peut lire avec un timbre proche du tien, à partir d'un court enregistrement.
 
-**Pourquoi ?** L'enregistrement reste sur ton PC. Il sert seulement à la lecture et tu peux l'effacer.
+**Pourquoi ?** L'enregistrement reste sur ton PC, sauf si tu choisis la sauvegarde portable sur tes supports privés. Il sert à la lecture et tu peux l'effacer.
 
 **Comment faire**
 
 - Installe Qwen3-TTS.
 - Coche la case d'accord.
-- Appuie sur « Enregistrer », lis le texte affiché, puis « J'ai fini de lire ».
-- Choisis « Ma voix » dans le menu « Voix ».
+- Pour ton accent, coche « Rester fidèle à ma voix et à mon accent » et écris exactement les mots que tu prononces.
+- Appuie sur « Enregistrer », lis le texte affiché ou ta propre référence fidèle, puis « J'ai fini de lire ».
+- « Écouter l'original » permet de comparer ; « Enregistrer la référence » corrige la transcription, pas le son.
+- Choisis « Ma voix » dans le menu « Voix ». L'accent est fourni au moteur dans le son d'origine ; sa reproduction exacte n'est pas garantie par Qwen.
 
 **Exemple** : Lis au calme, à ta vitesse normale, pendant une dizaine de secondes.
 
@@ -2532,7 +2535,7 @@ Voir aussi : [Trouver et activer un skill ou un agent](#skills-activer) · [Agen
 <a name="skills-github"></a>
 ### Importer des skills depuis GitHub
 
-Atlas copie des skills publics sous licence libre. Il ne prend que les textes, jamais les programmes.
+Atlas copie des skills publics sous licence libre. Il ne prend que les textes, jamais les programmes. « Importer depuis un dossier » accepte aussi un dossier local contenant des skills (SKILL.md) et agents (fichiers Markdown avec nom et description).
 
 **Comment faire**
 
@@ -2540,6 +2543,7 @@ Atlas copie des skills publics sous licence libre. Il ne prend que les textes, j
 - Appuie sur « Importer / mettre à jour ».
 - Coche « Mettre à jour automatiquement » et choisis le nombre de jours, si tu le veux.
 - Active ensuite les skills qui t'intéressent.
+- Pour un dossier local, choisis le type et le chemin, puis « Importer le dossier ». Les nouvelles fiches arrivent désactivées ; les fichiers annexes, scripts et liens sont exclus, et aucune fiche existante n'est écrasée.
 
 **Exemple** : anthropics/skills
 
@@ -2640,7 +2644,7 @@ Tes projets et leurs résultats de tests restent dans « Projets réalisés ».
 - Choisis un fichier pour le lire.
 - Appuie sur « Télécharger le projet » pour tout récupérer, dans un dossier ou une seule archive.
 
-**Exemple** : « Arrêter le projet » stoppe un travail en cours.
+**Exemple** : « Arrêter le projet » stoppe un travail en cours. Si les tests ont déjà été figés, « Reprendre dans une copie » relance le dernier code et les mêmes tests dans un nouveau projet ; l'original est intact et aucun avis distant n'est réautorisé. Sélectionne une IA locale. Le Studio sert à créer et éprouver un programme isolé ; « Confier un travail » agit sur un dossier réel avec les droits autorisés, et conserve sa propre reprise et son journal.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/studio-resultats.webp" alt="Capture : Retrouver un projet du Studio" width="620">
 
@@ -3081,7 +3085,7 @@ Voir aussi : [Trouver une panne avec le Savoir technique](#savoir-technique) · 
 
 Tu colles un lien, et Atlas lit tout ce site : rubriques, discussions, tutoriels, cours, PDF, schémas et photos. Il n'ouvre jamais un autre site.
 
-**Pourquoi ?** Il en tire des fiches de savoir-faire (pannes, causes, mesures, solutions, méthodes) et une conclusion. Le chat s'en sert ensuite pour te répondre.
+**Pourquoi ?** Il en tire des fiches de savoir-faire (pannes, causes, mesures, solutions, méthodes) dès les premières pages. La première fiche est disponible pendant la lecture ; les suivantes par lots de cinq pages ou après environ une minute d'attente, lors de la prochaine étape. Le chat peut déjà les utiliser. Les fiches intermédiaires sont remplacées seulement quand la consolidation finale a réussi.
 
 **Comment faire**
 
@@ -3102,7 +3106,7 @@ Voir aussi : [Suivre la lecture d'un site](#apprendre-site-suivi) · [Régler la
 <a name="apprendre-site-suivi"></a>
 ### Suivre la lecture d'un site
 
-« Mes sites » montre les pages apprises, le temps restant, puis la conclusion et les fiches de chaque site.
+« Mes sites » montre les pages apprises, le temps restant et les fiches disponibles au fur et à mesure, marquées « en cours de lecture », puis la conclusion.
 
 **Pourquoi ?** Une page prend souvent 30 à 60 secondes : un gros forum demande plusieurs heures. Le chat passe toujours avant.
 
@@ -3116,7 +3120,7 @@ Voir aussi : [Suivre la lecture d'un site](#apprendre-site-suivi) · [Régler la
 
 **Exemple** : Tu fermes Atlas le soir : le lendemain, la lecture repart toute seule où elle s'était arrêtée.
 
-**Conseil** : « Dernières pages ouvertes » dit pourquoi une page n'a pas été gardée : réservée aux membres, refusée aux robots, déjà vue ou sans information.
+**Conseil** : Les thèmes des fiches, y compris celles reçues des PC autorisés, orientent automatiquement ACEE, DNGE et ANRE si l'intelligence évolutive et son programme web sont actifs. Seules les matières ayant des exercices vérifiables sont entraînées par cette voie ; le texte d'une fiche n'est pas une réponse d'examen. « Dernières pages ouvertes » dit pourquoi une page n'a pas été gardée : réservée aux membres, refusée aux robots, déjà vue ou sans information.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/apprendre-site-suivi.webp" alt="Capture : Suivre la lecture d'un site" width="620">
 
@@ -3313,20 +3317,20 @@ Voir aussi : [La veille automatique (Apprentissage web)](#veille) · [La lecture
 <a name="professeur-seance"></a>
 ### Lancer une séance du Professeur
 
-Ton IA locale fait des exercices, et deux IA en ligne gratuites la corrigent.
+Ton IA locale fait des exercices. Le mode historique consulte deux IA en ligne gratuites. Le mode local indépendant calcule lui-même les bonnes réponses.
 
 **Pourquoi ?** Elle retient les corrections confirmées, et les relit avant de répondre à une question proche.
 
 **Comment faire**
 
-- Autorise d'abord les IA en ligne.
 - Ouvre « Mode Professeur ».
+- Autorise les IA en ligne pour le mode historique, ou clique « Activer autonomie locale » pour des exercices vérifiables sans réseau.
 - Écris un sujet, ou laisse vide pour suivre tes objectifs.
 - Appuie sur « Commencer ».
 
 **Exemple** : « Les boucles en Python. »
 
-**Conseil** : Une séance peut durer plusieurs minutes. Seules les questions et les réponses de code partent en ligne.
+**Conseil** : Le mode local propose calcul, suites, comparaison, pourcentages, équations, comptage et loi d'Ohm théorique. Il n'apprend pas une matière arbitraire sans correcteur indépendant. Seules les questions et les réponses de code du mode historique partent en ligne.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/professeur-seance.webp" alt="Capture : Lancer une séance du Professeur" width="620">
 
@@ -3356,6 +3360,7 @@ Ces réglages laissent le Professeur travailler seul, dans tes limites.
 **Comment faire**
 
 - Coche « Faire des séances régulièrement quand Atlas est ouvert ».
+- Le bouton « Activer autonomie locale » programme les séances vérifiables sans IA en ligne, et « Suspendre autonomie locale » arrête les départs automatiques. Tu peux aussi choisir le correcteur dans les réglages.
 - Fréquence : 6 heures au départ.
 - Exercices par séance : 3 au départ, 10 au maximum.
 - Exercices par jour : 10 au départ, 100 au maximum.
@@ -3364,7 +3369,7 @@ Ces réglages laissent le Professeur travailler seul, dans tes limites.
 
 **Exemple** : 5 exercices par séance, de 20 h à 23 h.
 
-**Conseil** : Chaque exercice utilise deux ou trois demandes gratuites en ligne. Trop d'exercices épuisent tes quotas.
+**Conseil** : Le mode en ligne utilise deux ou trois demandes gratuites par exercice ; le mode local ne consomme aucun quota en ligne mais nécessite le modèle local.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/professeur-regler.webp" alt="Capture : Régler les séances" width="620">
 
@@ -3604,7 +3609,7 @@ Ton IA avance de trois façons, et « Ses progrès » montre ce qui a vraiment �
 - Ses petits réseaux : ils naissent, gagnent des neurones et passent un examen. Un changement n'est gardé que si la note ne baisse pas.
 - L'IA qui te parle : elle apprend tes corrections et tes notes pendant un entraînement. Elle ne change pas entre deux entraînements.
 - Sa façon de t'écouter : elle relit plus de la discussion, consulte le manuel et réfléchit seule quand la question est difficile.
-- Pour le voir : ouvre « Laboratoire IA », puis « Ses progrès ». Compare « Score au départ » et « Score aujourd'hui ».
+- Pour le voir : ouvre « Laboratoire IA », puis « Ses progrès ». Compare « Score au départ » et « Score aujourd'hui ». Le bilan ACEE compare seulement des examens complets, du même domaine, niveau et empreinte, sans professeur. Les domaines sans mesure restent vides.
 - Dans Atlas Neural Live, le cadre en haut à gauche compte les nouveaux neurones. Ils brillent en doré pendant 24 heures. Clique sur un réseau de la liste pour lire sa note et la machine qui l'a entraîné.
 
 **Exemple** : « Nombres hexadécimaux : 8 % au départ, 95 % aujourd'hui, 96 neurones puis 160 » veut dire que ce réseau a grandi et réussit mieux.
@@ -3618,14 +3623,14 @@ Voir aussi : [Elle s'invente des exercices et se règle seule](#exercices-invent
 <a name="exercices-inventes"></a>
 ### Elle s'invente des exercices et se règle seule
 
-Quand elle réussit ses exercices, elle en crée de plus difficiles, dans onze familles : calcul, code, électronique, texte, bases de numération, résistances de LED, puissance, régulateurs linéaires, diviseurs de tension, conversions d'unités et logique numérique.
+Quand elle réussit ses exercices, elle en crée de plus difficiles, dans quinze familles : calcul, code, électronique, texte, bases de numération, résistances de LED, puissance, régulateurs linéaires, diviseurs de tension, conversions d'unités, logique numérique, proportionnalité, décalages binaires, énergie électrique et résistances en série.
 
 **Comment faire**
 
 - Active l'intelligence évolutive en mode « Évolution permanente ».
 - Atlas essaie plusieurs réglages de calcul sur ce PC et garde le plus rapide. Il recommence si le matériel change.
 - Il crée un réseau, le fait grandir, puis s'invente un exercice du niveau suivant.
-- Dans « Programme d'apprentissage autonome », les discussions dont l'observation est autorisée et, si tu coches l'option, les thèmes des corrections approuvées orientent les choix. Les réponses d'exercices sont calculées et les examens restent séparés.
+- Dans « Programme d'apprentissage autonome », les discussions dont l'observation est autorisée et, si tu coches l'option, les thèmes des corrections approuvées orientent les choix. Les fiches de savoir-faire orientent, par défaut, le choix des matières d'ACEE, DNGE et ANRE, y compris celles reçues d'un autre PC autorisé. Tu peux couper ce lien dans le même panneau. Les réponses d'exercices sont calculées indépendamment et les examens restent séparés ; une fiche n'est pas un poids neuronal. Atlas révise aussi les compétences ACEE validées depuis plus de sept jours, puis réévalue toute régression.
 - Avec au moins deux appareils reliés et 150 mesures, un réseau apprend quelle machine confier à quelle tâche.
 
 **Exemple** : Un PC portable lent sur les gros calculs en reçoit moins, sans réglage de ta part.
@@ -4688,7 +4693,7 @@ Atlas peut archiver ses connaissances sur plusieurs disques ou NAS indépendants
 
 **Exemple** : Z:\\Atlas pour un partage relié à une lettre, \\\\NAS\\Atlas pour un partage réseau.
 
-**Conseil** : Chaque destination conserve une archive indépendante. Si l'une est hors ligne, l'autre continue une fois l'échec détecté. « Arrêter » préserve les fichiers déjà validés ; retire une destination sans effacer ses archives. La base active reste locale. La copie de la base complète inclut des conversations privées : n'utilise que des destinations de confiance. Si Atlas dit « Dossier inaccessible », ouvre le partage dans l'Explorateur Windows pour te connecter, puis réessaie.
+**Conseil** : Chaque destination conserve une archive indépendante. Les destinations se synchronisent en parallèle depuis la même copie SQLite. Si l'une est hors ligne, l'autre avance indépendamment ; la destination en échec est réessayée après environ une minute, dès que le passage courant est fini. Une opération réseau bloquée peut rester au délai d'attente du système. « Arrêter » préserve les fichiers déjà validés ; retire une destination sans effacer ses archives. La base active reste locale. La copie de la base complète inclut des conversations privées : n'utilise que des destinations de confiance. Si Atlas dit « Dossier inaccessible », ouvre le partage dans l'Explorateur Windows pour te connecter, puis réessaie.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/bibliotheque-externe.webp" alt="Capture : Utiliser un disque externe ou un NAS" width="620">
 
@@ -4704,9 +4709,14 @@ Ces réglages limitent la place prise par chaque archive et la fréquence commun
 - « Quota » : 100 Gio au départ.
 - « Synchronisation » : 30 minutes au départ, 5 au minimum.
 - « Nombre maximum de sources Web » : 10 000 au départ.
+- « Versions historiques à garder » : trois versions par défaut, 0 pour désactiver, 30 au maximum ; les objets valides identiques ne sont pas recopiés.
+- « Synchroniser aussi après de nouveaux savoir-faire » : Atlas vérifie au plus une fois par minute en dehors du chat.
+- Coche « Sauvegarde portable » pour garder aussi les acquis neuronaux, les poids, les projets, les skills, les agents, les pièces jointes et la voix personnelle. La base complète est alors requise.
 - Appuie sur « Enregistrer ».
 
 **Exemple** : Un NAS presque plein : quota à 20 Gio.
+
+**Conseil** : La copie portable exige de la place temporaire locale ; les bases SQLite sont cohérentes chacune à leur instant, pas toutes à un instant global. Les objets anciens restent conservés même après réduction de l'historique, donc le quota peut finir par être atteint. Le débit est réduit pendant les réponses. Les modèles téléchargés, clés API, liaisons et caches ne sont pas archivés. Les archives sont en clair : choisis des supports privés. Pour récupérer, ouvre « Vérifier & réparer », puis « Reprendre mes données », et choisis le dossier AtlasVault ou une version de son sous-dossier history. La reprise vérifie les empreintes, s'effectue au redémarrage et n'est jamais lancée sans ton accord.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/bibliotheque-limites.webp" alt="Capture : Taille et rythme de l'archive" width="620">
 

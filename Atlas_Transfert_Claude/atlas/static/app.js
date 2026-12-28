@@ -825,6 +825,9 @@ if(window.speechSynthesis)speechSynthesis.getVoices();
     $("speech-read").textContent=data.personal_text;
     $("speech-mine-state").textContent=data.personal?"Enregistrée":"Aucun enregistrement";$("speech-mine-state").classList.toggle("off",!data.personal);
     $("speech-forget").classList.toggle("hidden",!data.personal);
+    $("speech-original").classList.toggle("hidden",!data.personal);$("speech-reference-save").classList.toggle("hidden",!data.personal);
+    if(!rec&&!$("speech-reference").matches(":focus")){$("speech-fidelity").checked=!!data.fidelity;$("speech-reference").value=data.reference_text||data.personal_text}
+    $("speech-reference-panel").classList.toggle("hidden",!$("speech-fidelity").checked);
     clearTimeout(timer);if(job.active)timer=setTimeout(()=>load().catch(()=>{timer=setTimeout(load,3000)}),1000);
   }
   async function load(){data=await api("/api/speech");draw()}
@@ -847,6 +850,9 @@ if(window.speechSynthesis)speechSynthesis.getVoices();
   });
   $("speech-remove").addEventListener("click",()=>{if(confirm("Désinstaller cette voix ? Atlas lira de nouveau avec les voix de Windows."))act("remove")});
   $("speech-cancel").addEventListener("click",()=>act("cancel"));
+  $("speech-fidelity").onchange=()=>{$("speech-reference-panel").classList.toggle("hidden",!$("speech-fidelity").checked);if(!$("speech-reference").value)$("speech-reference").value=data.personal_text};
+  $("speech-reference-save").onclick=()=>act("reference",{fidelity:$("speech-fidelity").checked,reference_text:$("speech-reference").value});
+  $("speech-original").onclick=async()=>{try{speechStop();const r=await fetch("/api/speech/original",{method:"POST",headers:{"X-Local-Token":token,"Content-Type":"application/json"},body:"{}"});if(!r.ok)throw Error((await r.json()).error);speechPlay(await speechSound(await r.arrayBuffer()))}catch(e){dialogError(e)}};
   $("speech-consent").addEventListener("change",()=>{$("speech-record").disabled=!$("speech-consent").checked});
   $("speech-forget").addEventListener("click",()=>{if(confirm("Effacer ton enregistrement de ce PC ?"))act("forget")});
   // Le moteur attend un WAV : le navigateur convertit l'enregistrement en 24 kHz, une seule piste.
@@ -863,7 +869,8 @@ if(window.speechSynthesis)speechSynthesis.getVoices();
   $("speech-record").addEventListener("click",async()=>{
     if(rec){rec.stop();return}
     try{
-      const stream=await navigator.mediaDevices.getUserMedia({audio:true}),chunks=[];rec=new MediaRecorder(stream);
+      const fidelity=$("speech-fidelity").checked,reference=$("speech-reference").value;
+      const stream=await navigator.mediaDevices.getUserMedia({audio:fidelity?{echoCancellation:false,noiseSuppression:false,autoGainControl:false}:true}),chunks=[];rec=new MediaRecorder(stream);
       rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
       const limit=setTimeout(()=>rec?.stop(),29000);
       rec.onstop=async()=>{
@@ -871,7 +878,7 @@ if(window.speechSynthesis)speechSynthesis.getVoices();
         try{
           const wav=await toWav(new Blob(chunks,{type}));
           const b64=await new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]);r.onerror=ko;r.readAsDataURL(wav)});
-          await act("record",{data:b64,consent:$("speech-consent").checked});
+          await act("record",{data:b64,consent:$("speech-consent").checked,fidelity,reference_text:reference});
         }catch(e){dialogError(e)}
       };
       rec.start();$("speech-record").textContent="J'ai fini de lire";
@@ -1451,7 +1458,7 @@ function renderJob(r){
   ops.lastJobStamp=stamp;target.replaceChildren();
   const status=el("div","status-line");status.append(el("strong","",r.state==="passed"?"Tests générés réussis":r.state==="failed"?"Tests échoués":r.state==="running"?"Projet en cours":r.state==="queued"?"En attente":r.state),el("span","pill"+(r.passed?"":" off"),r.model));target.append(status);
   if(r.online)target.append(el("p","meta","IA en ligne : "+r.online.label+" via "+r.online.provider));
-  target.append(el("p","hint",r.message));
+  target.append(el("p","hint",r.message));if(r.resumed_from)target.append(el("p","hint","Reprise du projet "+r.resumed_from.slice(0,8)+" : tests figés conservés."));
   if(r.knowledge?.length)target.append(el("p","hint","Connaissances locales utilisées : "+r.knowledge.map(x=>x.title).join(" · ")));
   if(r.skills?.length)target.append(el("p","hint","Skills et agent utilisés : "+r.skills.map(x=>x.name).join(" · ")));
   if(r.pending_packages?.length){const p=el("p","hint","Bibliothèques en attente d'approbation : "+r.pending_packages.join(", ")+" ");p.append(button("Les approuver",async()=>{try{await api("/api/packages/approve",{runtime:r.runtime,names:r.pending_packages});await loadPackages();p.textContent="Approuvées. Relance le projet pour les utiliser."}catch(e){dialogError(e)}}));target.append(p)}
@@ -1464,7 +1471,7 @@ function renderJob(r){
     for(const ev of r.events)list.append(el("li","",ev.message));events.append(list);target.append(events);
   }
   const active=["queued","running"].includes(r.state);
-  $("studio-cancel").disabled=!active;$("studio-export").disabled=active;
+  $("studio-cancel").disabled=!active;$("studio-export").disabled=active;$("studio-retry").disabled=!r.test_frozen||!["failed","error","cancelled","interrupted"].includes(r.state);
   $("studio-start").disabled=active;
   const files=$("studio-files");const old=files.value;const names=r.files||[];
   if(JSON.stringify([...files.options].map(o=>o.value).filter(Boolean))!==JSON.stringify(names)){
@@ -1495,6 +1502,7 @@ $("studio-start").addEventListener("click",async()=>{
     $("studio-diagnostic").textContent="Projet démarré.";await loadJobs(j.id);
   }catch(e){$("studio-diagnostic").textContent=e.message;$("studio-start").disabled=false}
 });
+$("studio-retry").addEventListener("click",async()=>{if(!confirm("Reprendre dans un nouveau projet avec les mêmes tests, sans modifier l'ancien ni envoyer son code aux autres PC ?"))return;try{const j=await api("/api/studio/retry",{id:ops.studioId,model:$("model").value||"auto",attempts:Number($("studio-attempts").value)});await loadJobs(j.id)}catch(e){dialogError(e)}});
 $("studio-cancel").addEventListener("click",async()=>{try{await api("/api/studio/cancel",{id:ops.studioId});$("studio-diagnostic").textContent="Arrêt demandé. Une génération déjà lancée peut devoir se terminer."}catch(e){dialogError(e)}});
 $("studio-files").addEventListener("change",async()=>{
   try{const name=$("studio-files").value;if(!name)return;$("studio-preview").textContent=(await api("/api/studio/file?id="+ops.studioId+"&name="+encodeURIComponent(name))).text}catch(e){$("studio-preview").textContent=e.message}
@@ -1863,7 +1871,7 @@ function vaultExtra(row={}){
 }
 function vaultRows(){return [...$("vault-extra-list").children].map(card=>({directory:card.querySelector('[data-field="directory"]').value,location_kind:card.querySelector('[data-field="location_kind"]').value,budget_gib:Number(card.querySelector('[data-field="budget_gib"]').value)}))}
 function vaultLine(j){
-  const parts=[j.phase];
+  const parts=[j.phase];if(j.verified_at)parts.push("Vérifiée le "+new Date(j.verified_at*1000).toLocaleString("fr-FR"));if(j.history!=null)parts.push(j.history+" version(s) historique(s)");if(j.recovery_files!=null)parts.push(j.recovery_files+" fichier(s) de reprise");if(j.history_warning)parts.push(j.history_warning);
   if(j.total_bytes!=null){parts.push(vaultBytes(j.done_bytes)+" / "+vaultBytes(j.total_bytes));if(j.progress!=null)parts.push(Math.round(j.progress)+" %")}
   if(j.speed_bps>0&&j.state==="copie")parts.push(vaultBytes(j.speed_bps)+"/s");
   if(j.eta_seconds!=null&&j.eta_seconds>0&&j.state==="copie")parts.push(etaText(j.eta_seconds)+" restantes (estimation)");
@@ -1872,28 +1880,31 @@ function vaultLine(j){
 function drawVault(r,fill=false){
   const c=r.config,a=r.result,rows=r.destinations||[];
   if(fill){
-    $("vault-kind").value=c.location_kind||"local";$("vault-path").value=c.directory;$("vault-budget").value=c.budget_gib;$("vault-interval").value=c.interval_minutes;$("vault-sources").value=c.max_sources;$("vault-enabled").checked=c.enabled;$("vault-db").checked=c.backup_database;
+    $("vault-kind").value=c.location_kind||"local";$("vault-path").value=c.directory;$("vault-budget").value=c.budget_gib;$("vault-interval").value=c.interval_minutes;$("vault-sources").value=c.max_sources;$("vault-enabled").checked=c.enabled;$("vault-db").checked=c.backup_database;$("vault-history").value=c.history_count??3;$("vault-learning").checked=c.on_learning!==false;$("vault-intelligence").checked=!!c.backup_intelligence;
     $("vault-extra-list").replaceChildren();for(const extra of c.extra_destinations||[])vaultExtra(extra)
   }
-  for(const id of ["vault-kind","vault-path","vault-pick","vault-budget","vault-interval","vault-sources","vault-enabled","vault-db","vault-save"])$(id).disabled=r.running;
+  for(const id of ["vault-kind","vault-path","vault-pick","vault-budget","vault-interval","vault-sources","vault-enabled","vault-db","vault-history","vault-learning","vault-intelligence","vault-save"])$(id).disabled=r.running;
   $("vault-extra-list").querySelectorAll("input,select,button").forEach(e=>e.disabled=r.running);
   $("vault-add").disabled=r.running||$("vault-extra-list").children.length>=7;
   $("vault-sync").disabled=r.running||!c.enabled;$("vault-cancel").classList.toggle("hidden",!r.running);
   const finished=rows.filter(j=>j.state==="terminé").length;
   $("vault-status").textContent=r.running?"Synchronisation… "+finished+"/"+rows.length+" destinations terminées":a.error?a.error:a.ok?a.notes+" notes archivées · "+(a.succeeded??1)+" destination(s) vérifiée(s)":"Pas encore de synchronisation.";
+  const openHistory=new Set([...$("vault-progress-list").querySelectorAll(".note-item")].filter(x=>x.querySelector("details")?.open).map(x=>x.dataset.directory));
   $("vault-progress-list").replaceChildren(...rows.map(j=>{
     const row=el("div","note-item"),body=el("div","download-status"),bar=document.createElement("progress");row.append(body);
-    body.style.flex="1";bar.max=100;bar.setAttribute("aria-label","Synchronisation de "+j.directory);if(j.progress!=null)bar.value=j.progress;
-    body.append(el("strong","",j.directory),el("p","hint",vaultLine(j)),bar);return row
+    row.dataset.directory=j.directory;body.style.flex="1";bar.max=100;bar.setAttribute("aria-label","Synchronisation de "+j.directory);if(j.progress!=null)bar.value=j.progress;
+    body.append(el("strong","",j.directory),el("p","hint",vaultLine(j)),bar);
+    if(j.history_versions?.length){const history=el("details"),summary=el("summary","","Versions à reprendre");history.open=openHistory.has(j.directory);history.append(summary);for(const v of j.history_versions){const line=el("div","hint",new Date(v.date*1000).toLocaleString("fr-FR")+" · "+(v.portable?"Portable":v.database?"Base complète":"Fiches")+" · "+v.path);history.append(line)}body.append(history)}return row
   }));
   if(r.running&&!vaultPreviousRunning){vaultSeen=true;vaultDismissed=false}
   vaultPreviousRunning=r.running;
   $("vault-chat-banner").classList.toggle("hidden",!vaultSeen||vaultDismissed);
   if(vaultSeen&&!vaultDismissed){
-    const active=rows.find(j=>j.state==="copie"||j.state==="analyse")||rows.find(j=>j.state==="attente");
     $("vault-chat-title").textContent=r.running?"Sauvegarde Atlas · "+finished+"/"+rows.length:"Sauvegarde Atlas · "+(a.ok?"Terminée":"À vérifier");
-    $("vault-chat-text").textContent=active?active.directory+" · "+vaultLine(active):$("vault-status").textContent;
-    const bar=$("vault-chat-bar");if(active?.progress!=null)bar.value=active.progress;else if(!r.running)bar.value=a.ok?100:0;else bar.removeAttribute("value");
+    const pending=rows.filter(j=>["copie","analyse","attente"].includes(j.state));
+    $("vault-chat-text").textContent=pending.length?pending.map(j=>j.directory+" · "+vaultLine(j)).join(" | "):$("vault-status").textContent;
+    const bar=$("vault-chat-bar"),measurable=rows.length&&rows.every(j=>j.total_bytes!=null),total=rows.reduce((n,j)=>n+(j.total_bytes||0),0),done=rows.reduce((n,j)=>n+(j.done_bytes||0),0);
+    if(!r.running)bar.value=a.ok?100:0;else if(measurable&&total)bar.value=Math.min(99,100*done/total);else bar.removeAttribute("value");
     $("vault-chat-hide").classList.toggle("hidden",r.running)
   }
 }
@@ -1908,7 +1919,9 @@ $("vault-chat-open").onclick=()=>$("storage-open").click();
 $("vault-chat-hide").onclick=()=>{vaultDismissed=true;$("vault-chat-banner").classList.add("hidden")};
 $("vault-add").onclick=()=>vaultExtra();
 $("vault-pick").onclick=()=>chooseVaultFolder($("vault-path"),$("vault-pick"));
-$("vault-save").onclick=async()=>{try{if($("vault-db").checked&&!confirm("La base complète contient aussi des conversations et corrections privées. Confirmer cette sauvegarde sur toutes tes destinations de confiance ?"))return;drawVault(await api("/api/vault/config",{directory:$("vault-path").value,location_kind:$("vault-kind").value,budget_gib:Number($("vault-budget").value),interval_minutes:Number($("vault-interval").value),max_sources:Number($("vault-sources").value),enabled:$("vault-enabled").checked,backup_database:$("vault-db").checked,extra_destinations:vaultRows()}),true)}catch(e){dialogError(e)}};
+$("vault-intelligence").onchange=()=>{if($("vault-intelligence").checked)$("vault-db").checked=true};
+$("vault-db").onchange=()=>{if(!$("vault-db").checked)$("vault-intelligence").checked=false};
+$("vault-save").onclick=async()=>{try{if($("vault-db").checked&&!confirm("La base complète et la sauvegarde portable contiennent des données privées (conversations, corrections, fichiers et voix selon les options). Confirmer sur toutes tes destinations de confiance ?"))return;drawVault(await api("/api/vault/config",{directory:$("vault-path").value,location_kind:$("vault-kind").value,budget_gib:Number($("vault-budget").value),interval_minutes:Number($("vault-interval").value),max_sources:Number($("vault-sources").value),enabled:$("vault-enabled").checked,backup_database:$("vault-db").checked,history_count:Number($("vault-history").value),on_learning:$("vault-learning").checked,backup_intelligence:$("vault-intelligence").checked,extra_destinations:vaultRows()}),true)}catch(e){dialogError(e)}};
 $("vault-sync").onclick=async()=>{try{const r=await api("/api/vault/run",{});vaultSeen=true;vaultDismissed=false;drawVault(r)}catch(e){dialogError(e)}};
 $("vault-cancel").onclick=()=>api("/api/vault/cancel",{}).then(drawVault,dialogError);
 setInterval(()=>{if($("managed-dialog").open)reloadManaged()},5000);
@@ -2324,6 +2337,8 @@ $("skills-filter").addEventListener("change",()=>{sk.offset=0;loadSkills().catch
 $("skills-prev").addEventListener("click",()=>{sk.offset=Math.max(0,sk.offset-sk.limit);loadSkills().catch(dialogError)});
 $("skills-next").addEventListener("click",()=>{sk.offset+=sk.limit;loadSkills().catch(dialogError)});
 $("skills-reload").addEventListener("click",async()=>{try{await api("/api/skills/reload",{});await loadSkills()}catch(e){dialogError(e)}});
+$("skills-local-pick").onclick=()=>chooseVaultFolder($("skills-local-path"),$("skills-local-pick"));
+$("skills-local-run").onclick=async()=>{const b=$("skills-local-run");b.disabled=true;try{const r=await api("/api/skills/import/local",{directory:$("skills-local-path").value,kind:$("skills-local-kind").value});$("skills-local-result").textContent=r.imported+" importée(s), "+r.unchanged+" déjà présente(s), "+r.ignored+" ignorée(s). Active uniquement les fiches de confiance.";await loadSkills()}catch(e){dialogError(e)}finally{b.disabled=false}};
 async function loadSkillImport(fill=false){
   const r=await api("/api/skills/import");
   if(!r.running&&sk.wasRunning)fill=true;
@@ -2567,7 +2582,7 @@ function siteCard(s,r){
   if(s.sheets.length){
     const d=el("details"),body=el("div","site-sheets");d.dataset.key="fiches";d.append(el("summary","",siteCount(s.sheets.filter(x=>!x.last).length,"fiche de savoir-faire","fiches de savoir-faire")),body);
     d.addEventListener("toggle",async()=>{if(!d.open||body.childElementCount)return;try{
-      body.replaceChildren(...(await api(s.topic?"/api/learning/sheets":"/api/sites/sheets",{id:s.id})).map(x=>{const f=el("details");f.append(el("summary","",x.last?"Conclusion":x.title),el("pre","lesson-text",x.text));return f}))}catch(e){dialogError(e)}});
+      body.replaceChildren(...(await api(s.topic?"/api/learning/sheets":"/api/sites/sheets",{id:s.id})).map(x=>{const f=el("details");f.append(el("summary","",x.last?"Conclusion":x.title+(x.provisoire?" · en cours de lecture":"")),el("pre","lesson-text",x.text));return f}))}catch(e){dialogError(e)}});
     box.append(d);
   }
   if(s.recent.length){
@@ -2654,7 +2669,7 @@ function teacherDecision(t){
 }
 function teacherBadge(n){$("teacher-count").textContent=n;$("teacher-count").classList.toggle("hidden",!n)}
 function teacherShow(r,fill=false){
-  const c=r.config;$("teacher-state").textContent=r.running?"En cours":c.enabled?"Programmé":"Arrêté";$("teacher-state").classList.toggle("off",!r.running&&!c.enabled);
+  const c=r.config;$("teacher-auto").textContent=c.local_only&&c.enabled?"Suspendre autonomie locale":"Activer autonomie locale";$("teacher-auto").dataset.active=c.local_only&&c.enabled?"1":"0";$("teacher-auto").disabled=r.running;$("teacher-state").textContent=r.running?"En cours":c.enabled?"Programmé":"Arrêté";$("teacher-state").classList.toggle("off",!r.running&&!c.enabled);
   $("teacher-obstacle").textContent=r.obstacle||(r.alone?"Tes IA en ligne ont toutes le même créateur : rien ne pourra être confirmé. Ajoute un autre hébergeur dans « IA en ligne ».":"");
   $("teacher-obstacle").classList.toggle("hidden",!$("teacher-obstacle").textContent);
   $("teacher-topics").textContent=r.topics.length?"Prochains sujets : "+r.topics.slice(0,3).join(" · "):"Aucun sujet pour l'instant.";
@@ -2670,7 +2685,7 @@ function teacherShow(r,fill=false){
   box.replaceChildren(...r.items.map(teacherItem));if(!r.items.length)box.append(el("p","hint","Aucun exercice."));
   box.querySelectorAll("details").forEach(d=>{if(open.has(d.dataset.id))d.open=open.get(d.dataset.id)});
   if(fill){
-    $("teacher-enabled").checked=c.enabled;$("teacher-subjects").value=c.subjects.join("\n");$("teacher-feedback").textContent="";
+    $("teacher-enabled").checked=c.enabled;$("teacher-local").checked=!!c.local_only;$("teacher-subjects").value=c.subjects.join("\n");$("teacher-feedback").textContent="";
     for(const [id,k] of [["every","every_hours"],["session","per_session"],["day","per_day"],["start-hour","start_hour"],["end-hour","end_hour"]])$("teacher-"+id).value=c[k];
     $("teacher-gaps").replaceChildren(...(r.gaps.length?[el("p","hint","Questions que tu as déjà corrigées. Clique pour en faire un sujet :"),...r.gaps.map(g=>{const b=button("+ "+g,()=>{const s=$("teacher-subjects");s.value=(s.value.trim()+"\n"+g).trim();b.remove();$("teacher-feedback").textContent="Pense à enregistrer."},"secondary");return b})]:[]));
   }
@@ -2683,8 +2698,9 @@ $("teacher-dialog").addEventListener("close",()=>clearTimeout(teacherTimer));
 $("teacher-start").addEventListener("click",async()=>{try{teacherShow(await api("/api/teacher/start",{topic:$("teacher-topic").value}));$("teacher-topic").value=""}catch(e){dialogError(e)}});
 $("teacher-stop").addEventListener("click",async()=>{try{teacherShow(await api("/api/teacher/stop",{}));$("teacher-message").textContent="Arrêt en cours…"}catch(e){dialogError(e)}});
 $("teacher-clear").addEventListener("click",async()=>{if(!confirm("Effacer le cahier et les progrès affichés ? Les leçons apprises et les questions à trancher restent."))return;try{teacherShow(await api("/api/teacher/clear",{}))}catch(e){dialogError(e)}});
+$("teacher-auto").addEventListener("click",async()=>{try{const enabled=$("teacher-auto").dataset.active!=="1";teacherShow(await api("/api/teacher/config",{local_only:true,enabled}),true)}catch(e){dialogError(e)}});
 $("teacher-save").addEventListener("click",async()=>{try{
-  teacherShow(await api("/api/teacher/config",{enabled:$("teacher-enabled").checked,subjects:$("teacher-subjects").value,every_hours:Number($("teacher-every").value),
+  teacherShow(await api("/api/teacher/config",{enabled:$("teacher-enabled").checked,local_only:$("teacher-local").checked,subjects:$("teacher-subjects").value,every_hours:Number($("teacher-every").value),
     per_session:Number($("teacher-session").value),per_day:Number($("teacher-day").value),start_hour:Number($("teacher-start-hour").value),
     end_hour:Number($("teacher-end-hour").value)}),true);$("teacher-feedback").textContent="Réglages enregistrés."}catch(e){dialogError(e)}});
 api("/api/teacher").then(r=>teacherBadge(r.pending.length)).catch(()=>{});
@@ -2877,13 +2893,18 @@ async function renderProgres(){
   p.append(nets.length?table(["Matière","Score au départ","Score aujourd'hui","Gain","Neurones","Étapes","Entraîné par","Dernier changement"],nets.map(n=>[n.titre,pct(n.avant).replace(".",","),pct(n.après).replace(".",","),delta(n.avant,n.après),n.neurones_avant===n.neurones?num(n.neurones):num(n.neurones_avant)+" puis "+num(n.neurones),n.étapes,n.machine,when(n.changé_le)])):el("p","hint","Rien encore. Les premiers réseaux naissent quelques minutes après l'activation."));
   if(d.à_vide)p.append(el("p","hint",num(d.à_vide)+" tentatives de croissance n'avaient rien donné à cause d'une panne, réparée dans la version 0.63.0."));
   out.push(p);
+  const bilan=panel("Bilan d'intelligence vérifiée — ACEE");
+  bilan.append(el("p","hint","Examens complets du même niveau et de la même empreinte, sans professeur. Aucune note globale inventée ; un autre niveau est une autre mesure."));
+  bilan.append((d.bilan_acee||[]).length?table(["Domaine","Niveau","Premier examen","Dernier examen","Gain","Examens","Dernière mesure"],d.bilan_acee.map(r=>[r.domain,r.level,r.first.correct+"/"+r.first.total,r.latest.correct+"/"+r.latest.total,r.exams>1?delta(r.first.score,r.latest.score):"—",r.exams,when(r.latest.ts)])):el("p","hint","Aucun examen complet enregistré depuis la 0.65."));
+  out.push(bilan);
   const x=panel("Experts neuronaux dans les discussions");
   const configToggle=(title,key,value)=>{const label=el("label","memory-toggle"),cb=el("input");cb.type="checkbox";cb.checked=!!value;label.append(cb,document.createTextNode(" "+title));cb.addEventListener("change",async()=>{cb.disabled=true;try{await api("/api/evo/config",{[key]:cb.checked});await loadStatus();await renderProgres()}catch(e){dialogError(e);cb.checked=!cb.checked}finally{cb.disabled=false}});return label};
   x.append(configToggle("Utiliser les résultats neuronaux vérifiés dans le chat (modèle automatique)","expert_chat",d.config_experts),el("p","hint","Guardian prépare les résultats des petits réseaux qui ont au moins 90 % à leur examen. Une réponse calculée et vérifiée vaut pour cette question précise ; sinon la voie habituelle reste disponible. Pas d'entraînement dans le chat. Les consultations des conversations éphémères et exclues ne sont pas comptées."));
   x.append(table(["Réseau","État du précalcul","Calculs exacts","Consultations","Utilisations"],(d.experts||[]).map(r=>[nets.find(n=>n.id===r.id)?.titre||r.domain,r.state!=="actif"?"Ancienne version":r.ready?"Disponible si option active":r.tested==null?"Pas encore mesuré":"Non disponible",r.tested==null?"—":r.correct+" / "+r.tested,r.consulted,r.used])));
   const plan=panel("Programme d'apprentissage autonome");
   plan.append(configToggle("Prioriser les thèmes de mes corrections approuvées (sans apprendre leurs réponses ici)","curriculum_memory",d.config_mémoire),el("p","hint","Les thèmes détectés dans les discussions autorisées et corrections approuvées orientent le programme. Seuls des exercices calculables et vérifiables sont inventés ; les examens restent séparés."));
-  plan.append(table(["Famille","Niveaux créés","Discussions autorisées","Corrections approuvées","Fiches techniques"],(d.programme||[]).map(r=>[r.titre,r.niveaux.join(", ")||"—",r.discussions,r.corrections,r.fiches.length? r.fiches.join(", "):"—"])));
+  plan.append(configToggle("Apprendre automatiquement les thèmes vérifiables des fiches de savoir-faire (y compris les fiches reçues)", "curriculum_web", d.config_web),el("p","hint","ACEE travaille les compétences de base, DNGE entraîne les réseaux et ANRE compare les architectures lorsque le mode Évolution permanente est actif. Les réponses aux exercices viennent de calculs indépendants, pas des fiches elles-mêmes."));
+  plan.append(table(["Famille","Niveaux créés","Discussions autorisées","Corrections approuvées","Fiches web","Fiches techniques"],(d.programme||[]).map(r=>[r.titre,r.niveaux.join(", ")||"—",r.discussions,r.corrections,r.fiches_web||0,r.fiches.length? r.fiches.join(", "):"—"])));
   const c=panel("Est-ce qu'elle te comprend mieux ?");info(c,INFOS.evocomprehension,"cette mesure");
   c.append(d.compréhension.length?table(["Semaine du","Réponses","À côté, selon toi","Part","Réflexions automatiques","Réponses vérifiées dans le manuel"],d.compréhension.slice(-12).reverse().map(w=>[new Date(w.semaine+"T12:00").toLocaleDateString("fr-FR"),w.réponses,w.à_côté,w.réponses?pct(w.à_côté/w.réponses):"—",w.réflexions,w.manuel])):el("p","hint","La mesure commence à ta prochaine question."));
   out.push(c);
@@ -2919,7 +2940,7 @@ async function renderACEE(){
           button("Enseigner ce fait / cette règle",async()=>{try{const r=await api("/api/evo/teach",{text:ta.value});out.replaceChildren(el("strong",null,"Appris."),el("div",null,"ACL : "+r.acl),el("div",null,r.contradictions?`${r.contradictions} contradiction(s) détectée(s) : le fait est marqué contesté.`:"Aucune contradiction."))}catch(e){dialogError(e)}},"secondary"));
   p3.append(ta,row,out);root.append(p3);
   const p4=panel("Curiosité : ce qu'ACEE veut apprendre ensuite");
-  p4.append(table(["Domaine","Priorité","Lacune","Progrès","Besoin observé","État"],d.curiosité.sujets.map(s=>[s.domaine,s.priorité,s.lacune,s.progrès,s.besoin,s.état])));
+  p4.append(table(["Domaine","Priorité","Lacune","Progrès","Besoin observé","Fiches web","État"],d.curiosité.sujets.map(s=>[s.domaine,s.priorité,s.lacune,s.progrès,s.besoin,s.fiches_web||0,s.état])));
   root.append(p4);
   const p5=panel("Graphe des connaissances");
   p5.append(table(["Sujet","Relation","Objet","Confiance","Statut","Source"],d.graphe.edges.slice(0,80).map(f=>[f.subject.replaceAll("_"," "),f.relation,f.object.replaceAll("_"," "),pct(f.confidence),f.status,f.source])));

@@ -198,6 +198,7 @@ class ACEE:
             ok += good
             self._record(ex, "sealed", good, r["confidence"], "symbolique", False, r["duration"])
         acc = ok / len(items)
+        self.store.log("acee", "Examen autonome terminé", evaluation={"domain":domain,"level":level,"correct":ok,"total":len(items),"seal":seal})
         prev = comp["state"]
         if acc >= SEALED_OK:
             self._set_competence(domain, "compétence autonome validée", level, f"Jeu scellé {ok}/{len(items)} sans professeur (empreinte {seal[:12]}).")
@@ -257,6 +258,10 @@ class ACEE:
         week = time.time() - 7 * 86400
         needs = {r["d"]: r["n"] for r in self.store.rows(
             "SELECT json_extract(analysis,'$.domain') d, COUNT(*) n FROM observations WHERE ts>? AND analysis IS NOT NULL GROUP BY d", (week,)) if r["d"]}
+        from . import curriculum
+        web_needs = curriculum.web_acee(self.store)
+        for domain,n in web_needs.items():
+            needs[domain] = needs.get(domain,0) + n
         top_need = max(needs.values()) if needs else 1
         out = []
         for d in exercises.DOMAINS:
@@ -275,11 +280,16 @@ class ACEE:
             need = needs.get(d, 0) / top_need
             score = 0 if mastered else 0.4 * gap + 0.4 * progress + 0.2 * need + (0.3 if comp["state"] in ("en cours de validation", "compétence à réévaluer") else 0)
             out.append({"domaine": d, "priorité": round(score, 3), "lacune": round(gap, 3), "progrès": round(progress, 3),
-                        "besoin": round(need, 3), "état": comp["state"], "niveau": comp["level"]})
+                        "besoin": round(need, 3), "fiches_web": web_needs.get(d,0), "état": comp["state"], "niveau": comp["level"]})
         contested = (self.store.one("SELECT COUNT(*) n FROM facts WHERE status='contesté'") or {}).get("n", 0)
         return {"sujets": sorted(out, key=lambda x: -x["priorité"]), "contradictions_à_résoudre": contested}
 
     def next_study(self):
+        # Révision des compétences déjà validées ; une perte constatée repasse dans
+        # le parcours de validation. Pas de nouveau score mélangeant les niveaux.
+        review = self.store.one("SELECT domain FROM competences WHERE state='compétence autonome validée' AND updated<? ORDER BY updated LIMIT 1", (time.time()-7*86400,))
+        if review and review["domain"] in exercises.DOMAINS:
+            return {"domain":review["domain"],"action":"evaluate"}
         c = self.curiosity()["sujets"]
         best = c[0] if c and c[0]["priorité"] > 0 else None
         if not best:

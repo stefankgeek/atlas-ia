@@ -1,7 +1,7 @@
 """Conversations et mémoire documentaire dans SQLite, sans service distant."""
 import base64
 import collections
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 import json
 import hashlib
 import math
@@ -94,6 +94,7 @@ class Memory:
                 CREATE TABLE IF NOT EXISTS pieces(id INTEGER PRIMARY KEY, note INTEGER NOT NULL REFERENCES notes(id) ON DELETE CASCADE, text TEXT NOT NULL);
                 CREATE TABLE IF NOT EXISTS learned(url TEXT PRIMARY KEY, note INTEGER NOT NULL REFERENCES notes(id) ON DELETE CASCADE,
                     digest TEXT NOT NULL, retrieved REAL NOT NULL);
+                CREATE INDEX IF NOT EXISTS notes_updated ON notes(updated);
                 CREATE INDEX IF NOT EXISTS notes_debut ON notes(kind, substr(text,1,120));
             """)
             if "off" not in [r[1] for r in c.execute("PRAGMA table_info(notes)")]:
@@ -246,13 +247,14 @@ class Memory:
         with self.connect() as c:
             c.execute("DELETE FROM chats WHERE id=?", (chat,))
 
-    def add_note(self, title, text, kind="note"):
+    def add_note(self, title, text, kind="note", connection=None):
         title, text = title.strip()[:180], text.strip()[:MAX_DOCUMENT_TEXT]
         if not title or not text:
             raise ValueError("Le titre et le contenu sont nécessaires.")
-        with self.connect() as c:
+        off = int(self.muted(title, text, kind))
+        with (self.connect() if connection is None else nullcontext(connection)) as c:
             nid = c.execute("INSERT INTO notes(title,text,kind,updated,off) VALUES(?,?,?,?,?)",
-                            (title,text,kind,time.time(),int(self.muted(title,text,kind)))).lastrowid
+                            (title,text,kind,time.time(),off)).lastrowid
             c.executemany("INSERT INTO pieces(note,text) VALUES(?,?)", ((nid,p) for p in chunks(text)))
             return nid
 

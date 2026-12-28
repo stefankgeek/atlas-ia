@@ -79,6 +79,32 @@ class LibraryTests(unittest.TestCase):
         self.lib.set_enabled(it["id"], False)
         self.assertFalse(Library(Path(self.tmp.name)).list("agent", "redacteur")["items"][0]["enabled"])
 
+    def test_import_local_sans_ecrasement_ni_activation(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            skill=root/"skills"/"calcul"
+            skill.mkdir(parents=True)
+            content="---\nname: calcul-local\ndescription: Calculer les valeurs théoriques\n---\nInstructions"
+            (skill/"SKILL.md").write_text(content,encoding="utf-8")
+            (skill/"script.py").write_text("raise RuntimeError('ne pas lancer')")
+            (root/"agents").mkdir()
+            (root/"agents"/"agent.md").write_text("---\nname: agent-local\ndescription: Agent de test local\n---\nInstructions",encoding="utf-8")
+            r=self.lib.import_directory(root)
+            self.assertEqual(r["imported"],2)
+            self.assertEqual(self.lib.import_directory(root)["unchanged"],2)
+            items=self.lib.list("skill","calcul-local",filter="lib")["items"]+self.lib.list("agent","agent-local",filter="lib")["items"]
+            self.assertEqual(len(items),2)
+            self.assertTrue(all(not it["enabled"] for it in items))
+            self.assertFalse(list(Path(self.tmp.name).rglob("script.py")))
+            self.lib.set_enabled(items[0]["id"],True)
+            (skill/"SKILL.md").write_text(content+" nouvelle version",encoding="utf-8")
+            self.assertEqual(self.lib.import_directory(root,"skill")["imported"],1)
+            versions=self.lib.list("skill","calcul-local",filter="lib")["items"]
+            self.assertEqual(len(versions),2)
+            self.assertEqual(sum(it["enabled"] for it in versions),1)
+            with self.assertRaises(ValueError):
+                self.lib.import_directory(Path(self.tmp.name))
+
     def test_builtin_cannot_be_deleted_but_copied(self):
         cto = self.lib.list("agent", "cto", filter="builtin")["items"][0]
         with self.assertRaises(ValueError):

@@ -14,7 +14,7 @@ import time
 import traceback
 from pathlib import Path
 
-from . import eteint, expertise, inventer, machines, reglage, strict, tasks_data
+from . import curriculum, eteint, expertise, inventer, machines, reglage, strict, tasks_data
 from .store import Store
 
 MODES = {
@@ -139,7 +139,8 @@ class Worker:
     def next_network(self):
         """Créer d'abord les réseaux qui manquent, puis faire grandir le plus faible de ceux qui ne se reposent pas."""
         now, rows = time.time(), []
-        for t in self.neural_tasks():
+        web = curriculum.web_demands(self.store)
+        for t in sorted(self.neural_tasks(), key=lambda n: -curriculum.web_priority(n, web)):
             if self.rest("dnge_carnet", t)["repos"] > now:
                 continue
             score = self.score(t)
@@ -149,7 +150,7 @@ class Worker:
             rows.append((score, t))
         if not rows:
             return None
-        score, t = min(rows)
+        score, t = min(rows, key=lambda row: (row[0] - min(.15, .02 * curriculum.web_priority(row[1], web)), row[1]))
         how = "élaguer" if score >= 0.999 else self.rng.choice(GROWTHS)      # rien à gagner : seulement devenir plus petit
         tours = self.rest("dnge_carnet", t)["tours"]
         return ("dnge.grow", {"task": t, "how": how, "steps": min(3000, 600 * 2 ** tours)}, 30)
@@ -163,7 +164,8 @@ class Worker:
                 rows.append((score, t))
         if not rows:
             return None
-        t = min(rows)[1]
+        web = curriculum.web_demands(self.store)
+        t = min(rows, key=lambda row: (row[0] - min(.15, .02 * curriculum.web_priority(row[1], web)), row[1]))[1]
         done = self.rest("anre_carnet", t).get("générations", 0)
         return ("anre.confirm" if done >= 3 else "anre.generation", {"task": t}, 20)
 

@@ -120,6 +120,31 @@ class StudioTests(unittest.TestCase):
                 self.assertIn("projet/solution.py",z.namelist());self.assertIsNone(z.testzip())
                 self.assertEqual(json.loads(z.read("rapport_atlas.json"))["state"],"passed")
     @patch("atlas.studio.prepare_status",return_value={"available":True,"images":{"python":True}})
+    @patch("atlas.studio.run_tests")
+    def test_reprise_copie_garde_tests_et_original(self,runner,prep):
+        snapshots=[]
+        def execute(runtime,root,**kw):
+            snapshots.append((Path(root,"test_solution.py").read_text(),Path(root,"solution.py").read_text()))
+            ok="a+b" in snapshots[-1][1]
+            return {"passed":ok,"exit_code":0 if ok else 1,"log":"OK" if ok else "AssertionError","reason":"","seconds":.01}
+        runner.side_effect=execute
+        with tempfile.TemporaryDirectory() as d:
+            engine=FakeEngine();studio=Studio(d,engine,Cluster(d),threading.Lock())
+            first=studio.start({"spec":"Créer une fonction add","runtime":"python","attempts":1})
+            wait_for(lambda:studio.active is None)
+            self.assertEqual(studio.get(first)["state"],"failed")
+            old=studio.get(first)
+            j=studio.retry(first,attempts=2)
+            wait_for(lambda:studio.active is None)
+            r=studio.get(j)
+            self.assertEqual(r["state"],"passed",r)
+            self.assertEqual(r["resumed_from"],first)
+            self.assertEqual(snapshots[0],snapshots[1])
+            self.assertEqual(snapshots[0][0],snapshots[2][0])
+            self.assertEqual(studio.get(first),old)
+            self.assertEqual(studio.file(first,"solution.py"),"def add(a,b): return 0")
+
+    @patch("atlas.studio.prepare_status",return_value={"available":True,"images":{"python":True}})
     @patch("atlas.studio.run_tests",return_value={"passed":True,"exit_code":0,"log":"OK","reason":"","seconds":.1})
     def test_user_source_and_tests(self,runner,prep):
         with tempfile.TemporaryDirectory() as d:

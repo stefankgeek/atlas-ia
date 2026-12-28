@@ -131,18 +131,27 @@ def load(store):
 def next_one(store, score):
     """Le prochain exercice à inventer, ou None s'il reste assez à apprendre. ``score(nom)`` : note scellée du réseau en service."""
     rows, marks = known(store), eteint.marks(store)      # un exercice éteint ou supprimé compte encore ici : il n'est donc jamais réinventé
-    if sum((score(r["name"]) or 0) < MASTERED for r in rows if "exercice:" + r["name"] not in marks) >= OPEN:
-        return None
+    active = [r for r in rows if "exercice:" + r["name"] not in marks and "réseau:" + r["name"] not in marks]
     top = {}
     for r in rows:
         top[r["matière"]] = max(top.get(r["matière"], 0), r["niveau"])
-    fresh = [m for m in MAKERS if m not in top]
+    fresh = [m for m in MAKERS if m not in top and not any(p+f"inv-{m}-1" in marks for p in ("exercice:","réseau:"))]
+    web = curriculum.web_demands(store)
+    # Au plus trois nouveaux modules non maîtrisés liés aux fiches, même si les
+    # trois exercices du programme historique restent ouverts. Rien n'est rouvert de force.
+    candidates = [m for m in fresh if web.get(m,0)]
+    web_open = sum((score(r["name"]) or 0) < MASTERED for r in active if r.get("pourquoi") == "fiches de savoir-faire : sujet vérifiable")
+    if candidates and web_open < OPEN:
+        matter = max(candidates, key=lambda m: web[m])
+        return {"matière": matter, "niveau": 1, "pourquoi": "fiches de savoir-faire : sujet vérifiable"}
+    if sum((score(r["name"]) or 0) < MASTERED for r in active) >= OPEN:
+        return None
     if fresh:
         need = curriculum.demands(store)
         priority = lambda m: sum(need.get(m,{}).values())
         matter = max(fresh,key=priority)
         return {"matière": matter, "niveau": 1, "pourquoi": "besoin observé dans les sources autorisées" if priority(matter) else "une matière jamais travaillée"}
-    ready = [(n, m) for m, n in top.items() if m in MAKERS and n < 40 and (score(f"inv-{m}-{n}") or 0) >= MASTERED]
+    ready = [(n, m) for m, n in top.items() if m in MAKERS and n < 40 and (score(f"inv-{m}-{n}") or 0) >= MASTERED and not any(p+f"inv-{m}-{level}" in marks for p in ("exercice:","réseau:") for level in (n,n+1))]
     if not ready:
         return None
     n, m = min(ready)

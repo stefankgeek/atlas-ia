@@ -306,13 +306,13 @@ Conseil: Pendant un remplacement, il faut de la place pour les deux : environ 3 
 ## ma-voix | Faire lire Atlas avec ma voix
 ouvre: speech-open
 fenetre: speech-dialog
-reglages: speech-consent
+reglages: speech-consent speech-fidelity speech-reference
 questions: imiter ma voix ; cloner ma voix ; atlas avec ma voix ; enregistrer ma voix ; effacer ma voix
 mots: voix imiter cloner enregistrement timbre copie
 voir: changer-voix micro-refuse
 Qwen3-TTS peut lire avec un timbre proche du tien, à partir d'un court enregistrement.
-Pourquoi: L'enregistrement reste sur ton PC. Il sert seulement à la lecture et tu peux l'effacer.
-Comment: Installe Qwen3-TTS. | Coche la case d'accord. | Appuie sur « Enregistrer », lis le texte affiché, puis « J'ai fini de lire ». | Choisis « Ma voix » dans le menu « Voix ».
+Pourquoi: L'enregistrement reste sur ton PC, sauf si tu choisis la sauvegarde portable sur tes supports privés. Il sert à la lecture et tu peux l'effacer.
+Comment: Installe Qwen3-TTS. | Coche la case d'accord. | Pour ton accent, coche « Rester fidèle à ma voix et à mon accent » et écris exactement les mots que tu prononces. | Appuie sur « Enregistrer », lis le texte affiché ou ta propre référence fidèle, puis « J'ai fini de lire ». | « Écouter l'original » permet de comparer ; « Enregistrer la référence » corrige la transcription, pas le son. | Choisis « Ma voix » dans le menu « Voix ». L'accent est fourni au moteur dans le son d'origine ; sa reproduction exacte n'est pas garantie par Qwen.
 Exemple: Lis au calme, à ta vitesse normale, pendant une dizaine de secondes.
 Conseil: N'enregistre une autre personne qu'avec son accord. Imiter la voix de quelqu'un pour tromper est interdit.
 

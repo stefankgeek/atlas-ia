@@ -945,6 +945,13 @@
         <p id="select-result" class="hint"></p>
       </section>
       <section class="panel">
+        <h3>Importer depuis un dossier</h3>
+        <label class="field">Dossier de skills et agents<span class="path-row"><input id="skills-local-path" placeholder="Chemin du dossier"><button id="skills-local-pick" class="secondary" type="button">Parcourir</button></span></label>
+        <label class="field">Type<select id="skills-local-kind"><option value="both">Skills et agents</option><option value="skill">Skills</option><option value="agent">Agents</option></select></label>
+        <p class="hint">Les fiches Markdown reconnues sont copiées sans scripts, sans écraser les fiches existantes, et arrivent désactivées.</p>
+        <div class="button-row"><button id="skills-local-run" class="primary">Importer le dossier</button><span id="skills-local-result" class="hint" role="status"></span></div>
+      </section>
+      <section class="panel">
         <div class="panel-heading"><h3>Import depuis GitHub</h3><span id="skills-import-state" class="pill off">Arrêté</span></div>
         <p>Seuls les dépôts sous licence libre sont importés. Atlas copie uniquement les fichiers Markdown : aucun script n'est téléchargé ni exécuté. Les éléments importés arrivent désactivés, sauf le pack de départ.</p>
         <div id="skills-sources" class="notes-list"></div>
@@ -990,7 +997,7 @@
         <div class="panel-heading"><h3>Projets réalisés</h3><button id="studio-refresh" class="secondary">Actualiser</button></div>
         <select id="studio-jobs" aria-label="Choisir un projet"></select>
         <div id="studio-result" class="project-result"></div>
-        <div class="button-row"><button id="studio-cancel" class="secondary" disabled>Arrêter le projet</button><button id="studio-export" class="primary" disabled title="Tout le projet, dans un dossier ou une seule archive">Télécharger le projet</button></div>
+        <div class="button-row"><button id="studio-cancel" class="secondary" disabled>Arrêter le projet</button><button id="studio-retry" class="secondary" disabled>Reprendre dans une copie</button><button id="studio-export" class="primary" disabled title="Tout le projet, dans un dossier ou une seule archive">Télécharger le projet</button></div>
         <label class="field">Fichiers générés<select id="studio-files"></select></label>
         <pre id="studio-preview" class="code-preview">Choisis un fichier pour l'afficher.</pre>
       </section>
@@ -1035,13 +1042,14 @@
     </div>
   </dialog>
   <dialog id="teacher-dialog" class="dialog">
-    <div class="dialog-header"><div><h2>Mode Professeur <button type="button" class="info" data-info="professeur" aria-label="À quoi ça sert ?">i</button></h2><p>Ton IA locale s'entraîne sur des exercices, et des IA en ligne gratuites la corrigent.</p></div><button class="close" data-close="teacher-dialog" aria-label="Fermer">×</button></div>
+    <div class="dialog-header"><div><h2>Mode Professeur <button type="button" class="info" data-info="professeur" aria-label="À quoi ça sert ?">i</button></h2><p>Ton IA locale s'entraîne sur des exercices corrigés par des IA en ligne ou un correcteur local indépendant.</p></div><button class="close" data-close="teacher-dialog" aria-label="Fermer">×</button></div>
     <div class="dialog-body">
       <section class="panel">
         <div class="panel-heading"><h3>Faire une séance <button type="button" class="info" data-info="profseance" aria-label="À quoi ça sert ?">i</button></h3><span id="teacher-state" class="pill off">Arrêté</span></div>
         <p id="teacher-obstacle" class="notice hidden" role="status"></p>
         <p id="teacher-topics" class="hint"></p>
         <div class="personal-add"><input id="teacher-topic" maxlength="300" placeholder="Sujet précis (facultatif)" aria-label="Sujet précis"><button id="teacher-start" class="primary">Commencer</button><button id="teacher-stop" class="secondary" disabled>Arrêter</button></div>
+        <div class="button-row"><button id="teacher-auto" class="secondary">Activer autonomie locale</button></div>
         <p id="teacher-message" class="hint" role="status"></p>
       </section>
       <section id="teacher-pending-panel" class="panel hidden">
@@ -1055,6 +1063,7 @@
       <section class="panel">
         <h3>Réglages <button type="button" class="info" data-info="profreglages" aria-label="À quoi ça sert ?">i</button></h3>
         <label class="memory-toggle"><input id="teacher-enabled" type="checkbox"> Faire des séances régulièrement quand Atlas est ouvert</label>
+        <label class="memory-toggle"><input id="teacher-local" type="checkbox"> Correcteur local indépendant (calculs vérifiables, sans IA en ligne)</label>
         <div class="two-fields">
           <label class="field">Une séance toutes les (heures)<input id="teacher-every" type="number" min="1" max="168"></label>
           <label class="field">Exercices par séance<input id="teacher-session" type="number" min="1" max="10"></label>
@@ -1367,8 +1376,10 @@ docs.ollama.com"></textarea></label>
       <section class="panel" id="speech-mine"><div class="panel-heading"><h3>Ma voix <button type="button" class="info" data-info="mavoix" aria-label="À quoi ça sert ?">i</button></h3><span id="speech-mine-state" class="pill off">Aucun enregistrement</span></div>
         <p class="hint">Qwen3-TTS peut imiter ta voix. Lis ce texte à voix haute, au calme :</p>
         <blockquote id="speech-read" class="speech-read"></blockquote>
+        <label class="memory-toggle"><input id="speech-fidelity" type="checkbox"> Rester fidèle à ma voix et à mon accent</label>
+        <div id="speech-reference-panel" class="hidden"><label class="field">Transcription exacte des mots prononcés<textarea id="speech-reference" maxlength="1500" rows="3"></textarea></label><p class="hint">Atlas demande un micro sans corrections automatiques et transmet ton enregistrement et ses mots exacts à Qwen. La fidélité de l'accent dépend du modèle ; elle n'est pas garantie.</p></div>
         <label class="memory-toggle"><input id="speech-consent" type="checkbox"> C'est ma voix, ou celle d'une personne présente et d'accord</label>
-        <div class="button-row"><button id="speech-record" class="secondary" disabled title="Enregistrer 4 à 30 secondes de voix, gardées sur ce PC">Enregistrer</button><button id="speech-forget" class="secondary hidden" title="Effacer l'enregistrement de ce PC">Effacer ma voix</button></div>
+        <div class="button-row"><button id="speech-record" class="secondary" disabled title="Enregistrer 4 à 30 secondes de voix, gardées sur ce PC">Enregistrer</button><button id="speech-original" class="secondary hidden">Écouter l'original</button><button id="speech-reference-save" class="secondary hidden">Enregistrer la référence</button><button id="speech-forget" class="secondary hidden" title="Effacer l'enregistrement de ce PC">Effacer ma voix</button></div>
       </section>
     </div>
   </dialog>
@@ -1622,12 +1633,15 @@ docs.ollama.com"></textarea></label>
           <label class="field">Quota de bibliothèque (Gio)<input id="vault-budget" type="number" min="1"></label>
           <label class="field">Synchronisation (minutes)<input id="vault-interval" type="number" min="5"></label>
           <label class="field">Nombre maximum de sources Web<input id="vault-sources" type="number" min="250" max="1000000"></label>
+          <label class="field">Versions historiques à garder<input id="vault-history" type="number" min="0" max="30" value="3"></label>
         </div>
         <div id="vault-extra-list" class="notes-list"></div>
         <div class="button-row"><button id="vault-add" type="button" class="secondary">Ajouter une destination</button></div>
         <label class="memory-toggle"><input id="vault-enabled" type="checkbox"> Activer l'archivage automatique</label>
         <label class="memory-toggle"><input id="vault-db" type="checkbox"> Sauvegarder aussi la base complète (conversations et corrections privées)</label>
-        <p class="hint">Le partage doit être monté et accessible. Atlas garde l'index SQLite actif sur ce PC ; les objets documentaires et la sauvegarde sont sur chaque destination choisie. Les destinations sont synchronisées l'une après l'autre ; un échec ne bloque pas les autres. Les documents archivés restent même après une modification locale. Utilise un dossier privé.</p>
+        <label class="memory-toggle"><input id="vault-learning" type="checkbox" checked> Synchroniser aussi après de nouveaux savoir-faire</label>
+        <label class="memory-toggle"><input id="vault-intelligence" type="checkbox"> Sauvegarde portable : poids neuronaux, apprentissage, projets, skills, agents et voix (données privées)</label>
+        <p class="hint">Le partage doit être monté et accessible. Atlas garde l'index SQLite actif sur ce PC ; les objets documentaires et la sauvegarde sont sur chaque destination choisie. Les destinations se synchronisent indépendamment en parallèle. Un échec est réessayé automatiquement ; le débit est réduit pendant les réponses du chat. L’historique conserve les versions validées (0 : désactivé). La sauvegarde portable exclut les modèles téléchargés, clés et liaisons propres au PC. Pour restaurer, choisis le dossier AtlasVault ou une de ses versions dans « Reprendre mes données ». Les documents archivés restent même après une modification locale. Utilise un dossier privé.</p>
         <div class="button-row"><button id="vault-save" class="primary">Enregistrer</button><button id="vault-sync" class="secondary">Synchroniser maintenant</button><button id="vault-cancel" class="secondary hidden">Arrêter</button></div>
         <div id="vault-progress-list" class="notes-list" aria-live="polite"></div>
         <p id="vault-status" class="hint"></p>

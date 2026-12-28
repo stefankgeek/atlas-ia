@@ -8,11 +8,11 @@ saisie: teacher-topic=Les boucles en Python
 questions: à quoi sert le professeur ; entraîner mon ia avec des exercices ; lancer une séance
 mots: professeur exercice séance correction apprendre
 voir: professeur-regler professeur-trancher examen-passer enligne-activer
-Ton IA locale fait des exercices, et deux IA en ligne gratuites la corrigent.
+Ton IA locale fait des exercices. Le mode historique consulte deux IA en ligne gratuites. Le mode local indépendant calcule lui-même les bonnes réponses.
 Pourquoi: Elle retient les corrections confirmées, et les relit avant de répondre à une question proche.
-Comment: Autorise d'abord les IA en ligne. | Ouvre « Mode Professeur ». | Écris un sujet, ou laisse vide pour suivre tes objectifs. | Appuie sur « Commencer ».
+Comment: Ouvre « Mode Professeur ». | Autorise les IA en ligne pour le mode historique, ou clique « Activer autonomie locale » pour des exercices vérifiables sans réseau. | Écris un sujet, ou laisse vide pour suivre tes objectifs. | Appuie sur « Commencer ».
 Exemple: « Les boucles en Python. »
-Conseil: Une séance peut durer plusieurs minutes. Seules les questions et les réponses de code partent en ligne.
+Conseil: Le mode local propose calcul, suites, comparaison, pourcentages, équations, comptage et loi d'Ohm théorique. Il n'apprend pas une matière arbitraire sans correcteur indépendant. Seules les questions et les réponses de code du mode historique partent en ligne.
 
 ## professeur-trancher | Choisir la bonne réponse
 montre: #teacher-message
@@ -24,14 +24,14 @@ Comment: Ouvre « Mode Professeur », partie « À toi de trancher » (elle appa
 Exemple: Tu ne sais pas qui a raison ? Écarte la question : c'est mieux que d'apprendre une erreur.
 
 ## professeur-regler | Régler les séances
-reglages: teacher-enabled teacher-every teacher-session teacher-day teacher-start-hour teacher-end-hour teacher-subjects
+reglages: teacher-enabled teacher-local teacher-every teacher-session teacher-day teacher-start-hour teacher-end-hour teacher-subjects
 questions: séances automatiques ; combien d'exercices par jour ; horaires du professeur
 mots: fréquence horaire exercices jour automatique sujets
 voir: professeur-seance quotas
 Ces réglages laissent le Professeur travailler seul, dans tes limites.
-Comment: Coche « Faire des séances régulièrement quand Atlas est ouvert ». | Fréquence : 6 heures au départ. | Exercices par séance : 3 au départ, 10 au maximum. | Exercices par jour : 10 au départ, 100 au maximum. | Choisis les heures et les sujets en plus. | Appuie sur « Enregistrer les réglages ».
+Comment: Coche « Faire des séances régulièrement quand Atlas est ouvert ». | Le bouton « Activer autonomie locale » programme les séances vérifiables sans IA en ligne, et « Suspendre autonomie locale » arrête les départs automatiques. Tu peux aussi choisir le correcteur dans les réglages. | Fréquence : 6 heures au départ. | Exercices par séance : 3 au départ, 10 au maximum. | Exercices par jour : 10 au départ, 100 au maximum. | Choisis les heures et les sujets en plus. | Appuie sur « Enregistrer les réglages ».
 Exemple: 5 exercices par séance, de 20 h à 23 h.
-Conseil: Chaque exercice utilise deux ou trois demandes gratuites en ligne. Trop d'exercices épuisent tes quotas.
+Conseil: Le mode en ligne utilise deux ou trois demandes gratuites par exercice ; le mode local ne consomme aucun quota en ligne mais nécessite le modèle local.
 
 ## examen-passer | Passer un examen
 ouvre: exam-open

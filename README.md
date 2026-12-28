@@ -25,12 +25,14 @@ La fenêtre de démarrage et la page du téléphone prennent aussi le thème cho
 
 ## En développement : 0.65 expérimentale
 
-- Sauvegardes sur plusieurs disques/NAS, suivi par destination et dans le chat.
+- Sauvegardes parallèles sur plusieurs disques/NAS, reprise ciblée, historique vérifié, suivi par destination et dans le chat. Option de sauvegarde portable (base, réseaux entraînés, projets, skills, agents, voix) et reprise contrôlée sur un nouveau PC.
 - Indication d'apprentissage neuronal fondée sur le fichier installé et les ressources, sans remplacer les badges du catalogue.
 - Installation automatique d'une IA locale adaptée ; les anciens alias Atlas restent facultatifs.
 - Curseurs de ressources en complément des champs numériques.
 - Mini-datacenter : 15 familles d'exercices modulaires, choix de 1 à 1 000 cycles et ×1 à ×10, démarrage automatique à la disponibilité d'un appareil autorisé, progression et reprise d'un réseau.
 - Apprentissage autonome : dix nouvelles familles d'exercices calculables par rapport à la 0.64, priorités issues des observations autorisées et corrections approuvées, sans apprendre des réponses non vérifiées.
+- Fiches de savoir-faire disponibles pendant la lecture ; entraînement automatique des matières vérifiables prioritaires, y compris les fiches reçues. Bilan d'examens ACEE comparables et révision des compétences. Professeur local déterministe (opt-in).
+- Imports locaux Markdown de skills et agents, fidélité de la référence vocale et écoute de l'original, reprise du Studio dans une copie avec tests figés.
 - Neural Live : historique de notes, nombre de consultations/solutions neuronales réellement utilisées, mesures de sorties sur un lot, compétences ACEE, activité Guardian et affectations du cluster. Le rendu et les thèmes restent les mêmes. Les résultats neuronaux précalculés et vérifiés sont facultatifs dans le chat.
 
 La [note de développement 0.65](Atlas_Transfert_Claude/docs_transfert/PLAN_065.md) distingue les changements réalisés des travaux restant à valider. Ce lot n'est pas une nouvelle version publiée.

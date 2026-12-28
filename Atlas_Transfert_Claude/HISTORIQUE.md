@@ -18,6 +18,11 @@ nombre de langages, fonctions « à développer ») ne correspondent plus toujou
 
 - Mini-datacenter : 15 familles modulaires d'exercices en plus des 7 d'origine, perfectionnement d'un réseau sauvegardé, 1 à 1 000 cycles et ×1 à ×10 (petites tâches répétées), déclenchement à la connexion d'un appareil prêt, progression, estimation et arrêt.
 
+- Fiches de savoir-faire progressives, conservation des anciennes jusqu'à consolidation, thèmes vérifiables automatiquement pris en compte par ACEE, DNGE et ANRE y compris ceux reçus par partage autorisé. Révision des compétences ACEE et bilan des examens complets comparables.
+- Sauvegardes parallèles depuis un instantané commun, réessais ciblés, priorité chat, déclenchement après les nouveaux savoir-faire, historique vérifiable et sauvegarde portable facultative. Reconstitution des poids neuronaux et relogement des chemins lors d'une reprise sur un nouveau PC. Archives privées non chiffrées ; clés, modèles téléchargés et liaisons exclus.
+- Professeur entièrement local pour sept matières de calcul déterministe, avec bouton d'autonomie.
+- Import local de fiches Markdown de skills et agents sans écrasement ni activation ; reprise du Studio dans une copie à tests figés ; option de référence vocale fidèle (enregistrement conservé, transcription exacte, demande de micro sans corrections, pas de garantie sur l'accent généré).
+
 ## Nouveau v0.64.0 : tes PC apprennent ensemble
 
 ### L'apprentissage se partage

@@ -127,11 +127,11 @@ Comment: « Skills par message » : de 0 à 6, 3 au départ. | « Modèle d'embe
 Exemple: Avec un petit modèle, mets 1 ou 2 : il a moins de texte à lire.
 
 ## skills-github | Importer des skills depuis GitHub
-reglages: skills-add-repo skills-interval skills-auto
+reglages: skills-add-repo skills-interval skills-auto skills-local-path skills-local-kind
 questions: importer des skills github ; mettre à jour les skills ; ajouter un dépôt
 mots: github dépôt import licence
 voir: skills-activer
-Atlas copie des skills publics sous licence libre. Il ne prend que les textes, jamais les programmes.
-Comment: Écris un dépôt sous la forme propriétaire/nom. | Appuie sur « Importer / mettre à jour ». | Coche « Mettre à jour automatiquement » et choisis le nombre de jours, si tu le veux. | Active ensuite les skills qui t'intéressent.
+Atlas copie des skills publics sous licence libre. Il ne prend que les textes, jamais les programmes. « Importer depuis un dossier » accepte aussi un dossier local contenant des skills (SKILL.md) et agents (fichiers Markdown avec nom et description).
+Comment: Écris un dépôt sous la forme propriétaire/nom. | Appuie sur « Importer / mettre à jour ». | Coche « Mettre à jour automatiquement » et choisis le nombre de jours, si tu le veux. | Active ensuite les skills qui t'intéressent. | Pour un dossier local, choisis le type et le chemin, puis « Importer le dossier ». Les nouvelles fiches arrivent désactivées ; les fichiers annexes, scripts et liens sont exclus, et aucune fiche existante n'est écrasée.
 Exemple: anthropics/skills
 Conseil: Lis un skill avant de l'activer : ses instructions guident ton IA.

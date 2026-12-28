@@ -28,7 +28,7 @@ MODES = {
     "recherche": "Recherche : DNGE et ANRE expérimentent de nouvelles architectures.",
     "évolution": "Évolution permanente : ACEE, DNGE et ANRE travaillent ensemble en continu.",
 }
-DEFAULT = {"active": False, "mode": "évolution", "observe_chat": False, "excluded_chats": [], "expert_chat": False, "curriculum_memory": False, "teacher": True,
+DEFAULT = {"active": False, "mode": "évolution", "observe_chat": False, "excluded_chats": [], "expert_chat": False, "curriculum_memory": False, "curriculum_web": True, "teacher": True,
            "teacher_model": "", "auto_categories": ["courte"], "limits": DEFAULT_LIMITS}
 
 
@@ -67,7 +67,7 @@ class Evolutive:
                                           "mode": self.config["mode"], "teacher": self.config["teacher"],
                                           "teacher_model": self.config["teacher_model"], "expert_chat": self.config["expert_chat"],
                                           "observe_chat": self.config["observe_chat"], "excluded_chats": self.config["excluded_chats"],
-                                          "curriculum_memory": self.config["curriculum_memory"]})
+                                          "curriculum_memory": self.config["curriculum_memory"], "curriculum_web": self.config["curriculum_web"]})
 
     @property
     def mode(self):
@@ -168,7 +168,7 @@ class Evolutive:
     def configure(self, data):
         if "observe_chat" in data:
             self.config["observe_chat"] = data["observe_chat"] is True
-        for k in ("expert_chat", "curriculum_memory"):
+        for k in ("expert_chat", "curriculum_memory", "curriculum_web"):
             if k in data:
                 self.config[k] = data[k] is True
         if "teacher" in data:

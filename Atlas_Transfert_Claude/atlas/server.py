@@ -96,7 +96,7 @@ class State:
         self.last_error = ""
         self.path = path
         self.cluster=Cluster(path)
-        self.vault=Vault(path,self.memory)
+        self.vault=Vault(path,self.memory,busy=self.chat_lock.locked)
         self.learner=Learner(path,self.memory)
         from .background import EngineShare
         from .explorer import Explorer
@@ -763,7 +763,9 @@ class Handler(BaseHTTPRequestHandler):
                 elif act=="record":
                     try:raw=base64.b64decode(str(data.get("data","")),validate=True)
                     except ValueError:raise ValueError("Enregistrement mal transmis.")
-                    self.json(sp.record(raw,data.get("consent")))
+                    self.json(sp.record(raw,data.get("consent"),data.get("fidelity"),data.get("reference_text")))
+                elif act=="reference":self.json(sp.reference(data.get("fidelity"),data.get("reference_text")))
+                elif act=="original":self.send_data(200,sp.original(),"audio/wav")
                 elif act=="forget":self.json(sp.forget())
                 else:self.json({"error":"Adresse inconnue."},404)
             elif path == "/api/chat/approve":
@@ -1173,6 +1175,8 @@ class Handler(BaseHTTPRequestHandler):
                 ids=data.get("ids")
                 if not isinstance(ids,list) or len(ids)>500:raise ValueError("Liste d'identifiants attendue.")
                 self.json({"items":[self.state.skills.set_enabled(str(i),data.get("enabled",True) is True)["id"] for i in ids]})
+            elif path == "/api/skills/import/local":
+                self.json(self.state.skills.import_directory(data.get("directory",""),data.get("kind","both")))
             elif path == "/api/skills/import/config":
                 self.json(self.state.skill_import.configure(data))
             elif path == "/api/skills/import/run":
@@ -1181,6 +1185,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(self.state.studio.packages.approve(str(data.get("runtime","")),data.get("names"),data.get("approved",True) is not False))
             elif path == "/api/studio/start":
                 self.json({"id":self.state.studio.start(data)})
+            elif path == "/api/studio/retry":
+                self.json({"id":self.state.studio.retry(str(data["id"]),str(data.get("model","auto")),int(data.get("attempts",3)))})
             elif path == "/api/studio/cancel":
                 self.state.studio.cancel(str(data["id"]));self.json({"ok":True})
             elif path.startswith("/api/evo/"):

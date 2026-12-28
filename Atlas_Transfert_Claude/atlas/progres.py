@@ -50,6 +50,25 @@ def networks(store):
     return sorted(result, key=lambda r: -r["changé_le"])
 
 
+def assessment(store):
+    """Compare des examens COMPLETS et de même difficulté/empreinte, sans inventer de notes."""
+    groups = {}
+    for row in store.rows("SELECT ts,data FROM events WHERE engine='acee' AND message='Examen autonome terminé' ORDER BY id"):
+        try:
+            e = json.loads(row["data"])["evaluation"]
+            correct,total = int(e["correct"]),int(e["total"])
+            if not 0 <= correct <= total or total <= 0 or not e["seal"]:
+                continue
+            key = e["domain"],int(e["level"]),e["seal"]
+        except (ValueError,TypeError,KeyError):
+            continue
+        entry = {"ts":row["ts"],"correct":correct,"total":total,"score":correct/total}
+        g = groups.setdefault(key,{"domain":key[0],"level":key[1],"seal":key[2],"first":entry,"latest":entry,"exams":0})
+        g["latest"] = entry
+        g["exams"] += 1
+    return sorted(groups.values(),key=lambda g:(g["domain"],g["level"],g["latest"]["ts"]))
+
+
 def levels(hw, helpers=0, current=None, training=None, trainers=0):
     """Ce qui marche maintenant et ce que le prochain matériel débloque. Tout vient du matériel mesuré à l'instant : rien n'est lié à un modèle de carte."""
     cards = [*hw.get("gpu", []), *hw.get("gpu_other", [])]
@@ -110,7 +129,7 @@ def view(state):
         helpers = 0
     steps = store.rows("SELECT ts,engine,title,verdict,explanation FROM experiments WHERE engine!='anre' OR verdict='amélioration confirmée' ORDER BY id DESC LIMIT 25")
     versions = [r for r in state.evolution.revisions() if r.get("state") == "accepted"]
-    return {"experts":list(expertise.stats(store).values()), "programme":curriculum.view(store), "config_experts":bool(state.evolutive.config.get("expert_chat")), "config_mémoire":bool(state.evolutive.config.get("curriculum_memory")), "actif": state.evolutive.config["active"] and state.evolutive.mode in ("strict", "recherche", "évolution"), "réseaux": nets, "inventés": sum("exercice:" + r["name"] not in marks for r in known), "étapes": steps,
+    return {"bilan_acee":assessment(store),"experts":list(expertise.stats(store).values()), "programme":curriculum.view(store), "config_experts":bool(state.evolutive.config.get("expert_chat")), "config_mémoire":bool(state.evolutive.config.get("curriculum_memory")), "config_web":bool(state.evolutive.config.get("curriculum_web",True)), "actif": state.evolutive.config["active"] and state.evolutive.mode in ("strict", "recherche", "évolution"), "réseaux": nets, "inventés": sum("exercice:" + r["name"] not in marks for r in known), "étapes": steps,
             "réglage": store.get_meta("réglage"), "machines": store.get_meta("machines_bilan"), "mesures": store.one("SELECT COUNT(*) n FROM machine_runs")["n"], "à_vide": store.get_meta("tâches_à_vide", 0),
             "compréhension": state.journal.view(), "corrections": {"total": lessons["total"], "besoin": 25, "prêt": lessons["ready"]}, "versions": len(versions),
             "paliers": levels(state.engine.hw or {}, helpers, current(state.engine), state.evolution._slice_option(), len(state.cluster.list())), "ts": time.time()}
