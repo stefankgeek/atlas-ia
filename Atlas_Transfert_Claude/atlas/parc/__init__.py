@@ -401,15 +401,22 @@ class Parc:
 
     def result(self, i, data):
         tid, value = str(data.get("id", "")), data.get("result")
-        t = self.queue.rows.get(tid)
-        if t and t["kind"] == "mesure" and t["device"] == i and isinstance(value, dict):
+        error, stopped = str(data.get("error") or "")[:300], str(data.get("stopped") or "")[:200]
+        with self.queue.changed:
+            t = self.queue.rows.get(tid)
+            ok = self.queue.finish(i, tid, value if isinstance(value, dict) else None, error, stopped)
+            measured = ok and t["kind"] == "mesure" and t["state"] == "fait" and isinstance(value, dict)
+        if measured:
+            # Aucun résultat expiré, annulé, en erreur ou étranger ne modifie les performances de l'appareil.
+            finite = lambda v: isinstance(v, (int, float)) and 0 <= v < float("inf")
+            links = value.get("reseau_pc")
             with self.lock:
-                self.device(i)["bench"] = {**{k: v for k, v in value.items() if k in ("sha", "memoire", "reseau", "threads", "numpy") and isinstance(v, (int, float, bool))}, "at": time.time(),
-                                           "reseau_pc": {k: v for k, v in (value.get("reseau_pc") or {}).items() if isinstance(v, (int, float))}}
+                self.device(i)["bench"] = {**{k: v for k, v in value.items() if k in ("sha", "memoire", "reseau", "threads", "numpy") and finite(v)}, "at": time.time(),
+                                           "reseau_pc": {k: v for k, v in links.items() if finite(v)} if isinstance(links, dict) else {}}
                 self.save()
                 if not self.config["bench"]:
                     self.child.bench()              # sans mesure de ce PC, la puissance de l'appareil ne se compare à rien
-        return {"ok": self.queue.finish(i, tid, value if isinstance(value, dict) else None, str(data.get("error") or "")[:300], str(data.get("stopped") or "")[:200])}
+        return {"ok": ok}
 
     # ------------------------------------------------------------------ téléphone sans installation (page web)
     def page(self, phone, data):

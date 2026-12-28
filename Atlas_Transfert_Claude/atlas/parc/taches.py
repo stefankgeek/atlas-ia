@@ -72,6 +72,7 @@ class Queue:
     def beat(self, device, tid, progress=0.0):
         """Prolonge le prêt. Rend faux si cet appareil n'a plus cette tâche : il doit l'abandonner."""
         with self.changed:
+            self._expire()
             t = self.rows.get(tid)
             if not t or t["state"] != "encours" or t["device"] != device:
                 return False
@@ -80,6 +81,7 @@ class Queue:
 
     def finish(self, device, tid, result=None, error="", stopped=""):
         with self.changed:
+            self._expire()
             t = self.rows.get(tid)
             if not t or t["state"] != "encours" or t["device"] != device:
                 return False

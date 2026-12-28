@@ -23,7 +23,10 @@ ABSENT = "Gardé dans le dossier des données : PyTorch est nécessaire pour l'i
 
 def version():
     """Version de PyTorch dans l'environnement des moteurs, « » s'il n'y est pas. Lue dans ses fichiers : l'importer prend plusieurs secondes."""
-    home = Path(guardian.worker_python()).parents[1]
+    executable_dir = Path(guardian.worker_python()).parent
+    # Un Python Windows standard place python.exe à la racine, contrairement à un venv (Scripts/python.exe).
+    # Sous Unix, le Python est normalement dans bin/. Dans tous les cas, ne lire que son propre environnement.
+    home = executable_dir.parent if executable_dir.name.lower() in ("scripts", "bin") else executable_dir
     for file in (home / "Lib/site-packages/torch/version.py", *home.glob("lib/python*/site-packages/torch/version.py")):
         try:
             found = re.search(r"__version__\s*=\s*['\"]([^'\"]+)", file.read_text(encoding="utf-8", errors="replace"))
@@ -59,7 +62,9 @@ def add(store, folder, name, best, machines):
     kept = old is None or again >= old
     nid = dnge.save(model, spec, name, metrics, "mini-datacenter", before["id"] if before else None, state="candidat" if kept else "rejeté")
     if kept:
-        dnge.activate(nid, "entraîné par le mini-datacenter, sans régression")
+        row = dnge.activate(nid, "entraîné par le mini-datacenter, sans régression", expected_active=before["id"] if before else None)
+        if row["state"] != "actif":
+            return "Gardé sans activation : le réseau a changé ou a été éteint.", False
         return "Intégré à l'usine neuronale." if old is None else f"Intégré : il remplace un réseau à {old:.0%}.", True
     return f"Non intégré : le réseau en service fait mieux ({old:.0%}).", False
 

@@ -6,6 +6,17 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.63.2 : fiabilité neuronale et mini-datacenter
+
+- Sauvegardes DNGE protégées contre les écritures concurrentes ; activation atomique et respect de l'arrêt d'un réseau ou exercice.
+- ANRE reprend les confirmations interrompues sans les déclarer terminées.
+- Réglage matériel : retour sûr au CPU et restauration des limites de threads en cas d'interruption.
+- Réseau distribué : tâches expirées et résultats invalides écartés, mesures de performance plus fiables.
+- PyTorch reconnu aussi avec un Python Windows installé hors environnement virtuel.
+- Tests de régression et entraînement CPU réel sous Linux et Windows avant fabrication de l'installateur.
+
+Aucun changement de format de données ; les fonctions existantes demeurent disponibles. Les gains de performances matérielles ne sont pas encore mesurés. Détails : `docs_transfert/FIABILITE_NEURONALE.md`.
+
 ## Nouveau v0.63.1 : des réponses longues jusqu'au bout, et PyTorch reconnu
 
 ### Des réponses longues, jusqu'au bout
