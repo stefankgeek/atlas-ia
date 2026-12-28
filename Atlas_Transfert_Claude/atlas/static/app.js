@@ -1562,6 +1562,7 @@ $("learning-save").addEventListener("click",async()=>{
   }catch(e){dialogError(e)}
 });
 function learningCounts(){const n=id=>$(id).value.split("\n").filter(x=>x.trim()).length;$("learning-counts").textContent="("+n("learning-topics")+" thèmes, "+n("learning-domains")+" domaines)"}
+$("ai-pack-fill").addEventListener("click",()=>{const merge=(id,items)=>{$(id).value=[...new Set([...$(id).value.split("\n").map(x=>x.trim()).filter(Boolean),...items])].join("\n")};merge("learning-topics",["Mathématiques pour apprentissage automatique","Réseaux neuronaux et optimisation","Apprentissage continu et évaluations indépendantes","Transformers attention et modèles de langage","Architecture MoE et routage des experts","Entraînement distribué et efficacité énergétique","Programmation Python et PyTorch","Recherche documentaire et mémoire associative"]);merge("learning-domains",["docs.python.org","docs.pytorch.org","huggingface.co","ocw.mit.edu","scikit-learn.org","numpy.org","openstax.org","d2l.ai"]);learningCounts();if($("learning-whole").open)learningWhole()});
 $("learning-topics").addEventListener("input",learningCounts);$("learning-domains").addEventListener("input",learningCounts);
 $("learning-test").addEventListener("click",async()=>{
   const out=$("learning-test-result");out.textContent="Recherche d'essai en cours…";$("learning-test").disabled=true;

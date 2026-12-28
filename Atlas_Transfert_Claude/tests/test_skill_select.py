@@ -37,6 +37,17 @@ class SelectTests(unittest.TestCase):
             a, _ = self.sel.select(text)
             self.assertEqual(a and a["name"], agent, text)
 
+    def test_specialistes_autonomie_conditionnels(self):
+        for query, name in [("Conçois une architecture neuronale", "atlas-architect"),
+                            ("Prépare un benchmark indépendant", "atlas-evaluator"),
+                            ("Optimise la consommation électrique", "atlas-energy-manager")]:
+            a, _ = self.sel.select(query)
+            self.assertEqual(a["name"], name)
+        self.lib.set_enabled("builtin:agent:atlas-architect", False)
+        a, _ = self.sel.select("Conçois une architecture neuronale")
+        self.assertNotEqual(a and a["name"], "atlas-architect")
+        self.assertIsNone(self.sel.select("Conçois une architecture neuronale", agent="none")[0])
+
     def test_nothing_for_unrelated(self):
         a, skills = self.sel.select("Écris un poème sur la mer")
         self.assertIsNone(a)

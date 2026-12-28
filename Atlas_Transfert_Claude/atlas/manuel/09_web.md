@@ -93,7 +93,7 @@ mots: veille thèmes domaines collecte documentation
 voir: veille-profonde veille-suivi veille-rythme explorateur-lancer apprendre-site
 La veille étudie tes thèmes dans les sites de ta liste, l'un après l'autre, et garde le résultat dans la mémoire locale.
 Pourquoi: Tu peux ensuite poser tes questions hors ligne. L'explorateur, lui, choisit ses recherches sur tout le web. « Apprendre un site » lit un seul site en entier.
-Comment: Ouvre « Apprentissage web ». | Écris un thème par ligne et un site de confiance par ligne. | Ou déplie « Pack documentation officielle des langages » et coche tes langages. | Appuie sur « Enregistrer ».
+Comment: Ouvre « Apprentissage web ». | Écris un thème par ligne et un site de confiance par ligne. | Ou déplie « Pack documentation officielle des langages » et coche tes langages. | Ou déplie « Pack intelligence artificielle et réseaux neuronaux » et ajoute les thèmes et domaines pédagogiques à ta liste existante. | Coche « Activer la collecte périodique » si tu veux la veille en arrière-plan, puis appuie sur « Enregistrer ».
 Exemple: Thème « Programmation Python », site docs.python.org.
 Conseil: Jusqu'à 100 thèmes et 500 sites. Retire de la liste un site qui ne t'intéresse pas, comme Wikipédia : Atlas n'ouvre que les sites écrits ici. La veille ne modifie pas le modèle.
 

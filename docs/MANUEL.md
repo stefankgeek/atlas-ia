@@ -462,7 +462,7 @@ Une vue en 3D de tout ce qui existe et travaille dans Atlas. Chaque point est un
 
 **Exemple** : Pendant une réponse, une impulsion part du chat vers le moteur, le modèle s'allume, puis les morceaux de réponse reviennent.
 
-**Conseil** : Ces réseaux restent « en veille » entre deux tâches, c'est normal : leur éclat doré montre leur âge, pas leur travail. S'il y a plus de 4 000 neurones, un petit point en représente plusieurs, et le cadre l'écrit. Ollama et llama.cpp ne disent pas quels experts ils choisissent : Atlas les montre en anneaux vides. Seul le cerveau neuronal d'Atlas donne l'activité de ses couches et de ses experts. Tes textes, tes mots de passe et tes codes sont masqués par « ·· ». La vue ne mesure rien quand elle est fermée ou cachée. Ses couleurs suivent le thème choisi dans « Apparence & mode ».
+**Conseil** : Ces réseaux restent « en veille » entre deux tâches, c'est normal : leur éclat doré montre leur âge, pas leur travail. Le réglage « Qualité » (Basse, Moyenne, Haute, Maximale, Auto) change les limites de détail et le rythme cible, jamais les connaissances stockées. Sans WebGL, le rendu reste limité pour protéger le CPU. Le bouton « Neurones » réaffiche le cadre après fermeture par ×. Le panneau rétractable « Ressources » utilise les mesures du PC et des appareils connectés (CPU, GPU, RAM, VRAM lorsqu'elles existent) : un tiret signifie non mesuré, pas zéro. Double-clique sur la table des notes ou des messages pour voir les éléments récents anonymisés, ou sur Mémoire cognitive ACEE pour explorer les liaisons enregistrées entre faits et concepts. Atlas n'affiche pas tous les éléments d'une grande mémoire simultanément ; il indique les limites et regroupe les neurones si nécessaire. Ollama et llama.cpp ne disent pas quels experts ils choisissent : Atlas les montre en anneaux vides. Seul le cerveau neuronal d'Atlas donne l'activité de ses couches et de ses experts. Tes textes, tes mots de passe et tes codes sont masqués par « ·· ». La vue ne mesure rien quand elle est fermée ou cachée. Ses couleurs suivent le thème choisi dans « Apparence & mode ».
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/neural-live.webp" alt="Capture : Atlas Neural Live : voir Atlas travailler en 3D" width="620">
 
@@ -2545,7 +2545,7 @@ Voir aussi : [Trouver et activer un skill ou un agent](#skills-activer)
 - « Modèle d'embeddings » : laisse vide pour un choix par mots-clés, ou écris nomic-embed-text pour un choix par le sens.
 - « Essayer une demande » montre ce qu'Atlas choisirait.
 
-**Exemple** : Avec un petit modèle, mets 1 ou 2 : il a moins de texte à lire.
+**Exemple** : Avec un petit modèle, mets 1 ou 2 : il a moins de texte à lire. Les profils spécialisés (architecture neuronale, évaluation indépendante, gestion mémoire, recherche, professeur, optimisation, diagnostic, bibliothèque, calcul distribué, énergie) sont sélectionnés sur les demandes explicites, sans droit d’action supplémentaire ni processus autonome lancé.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/choix-automatique.webp" alt="Capture : Le choix automatique des skills" width="620">
 
@@ -3257,7 +3257,8 @@ La veille étudie tes thèmes dans les sites de ta liste, l'un après l'autre, e
 - Ouvre « Apprentissage web ».
 - Écris un thème par ligne et un site de confiance par ligne.
 - Ou déplie « Pack documentation officielle des langages » et coche tes langages.
-- Appuie sur « Enregistrer ».
+- Ou déplie « Pack intelligence artificielle et réseaux neuronaux » et ajoute les thèmes et domaines pédagogiques à ta liste existante.
+- Coche « Activer la collecte périodique » si tu veux la veille en arrière-plan, puis appuie sur « Enregistrer ».
 
 **Exemple** : Thème « Programmation Python », site docs.python.org.
 

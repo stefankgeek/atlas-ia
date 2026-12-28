@@ -46,4 +46,4 @@ Le profil facultatif de « Cluster intelligent → Autre moteur local » relie A
 
 ### Proposition 0.65.2 : cohérence conversationnelle
 
-Rappel structuré, recherche volontaire des anciennes discussions, douze skills et quatre agents de cohérence. Voir [la note pour Claude](docs_transfert/PLAN_0652_COHERENCE.md). Non publiée.
+Rappel structuré, recherche volontaire des anciennes discussions, douze skills et quatre agents de cohérence, dix profils de méthode spécialisés. Neural Live : réglages de densité, panneau des ressources, mémoire cognitive et messages anonymisés à la demande. Pack pédagogique IA pour la veille. Voir [la note pour Claude](docs_transfert/PLAN_0652_COHERENCE.md). Non publiée.

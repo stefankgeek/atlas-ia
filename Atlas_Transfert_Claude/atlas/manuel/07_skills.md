@@ -124,7 +124,7 @@ mots: embeddings sélection automatique nombre sens
 voir: skills-activer agent-chat
 À chaque message, Atlas choisit les skills activés les plus utiles.
 Comment: « Skills par message » : de 0 à 6, 3 au départ. | « Modèle d'embeddings » : laisse vide pour un choix par mots-clés, ou écris nomic-embed-text pour un choix par le sens. | « Essayer une demande » montre ce qu'Atlas choisirait.
-Exemple: Avec un petit modèle, mets 1 ou 2 : il a moins de texte à lire.
+Exemple: Avec un petit modèle, mets 1 ou 2 : il a moins de texte à lire. Les profils spécialisés (architecture neuronale, évaluation indépendante, gestion mémoire, recherche, professeur, optimisation, diagnostic, bibliothèque, calcul distribué, énergie) sont sélectionnés sur les demandes explicites, sans droit d’action supplémentaire ni processus autonome lancé.
 
 ## skills-github | Importer des skills depuis GitHub
 reglages: skills-add-repo skills-interval skills-auto skills-local-path skills-local-kind

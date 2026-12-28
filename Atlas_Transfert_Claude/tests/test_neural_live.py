@@ -154,6 +154,36 @@ class LiveTests(test_plus.Base):
         self.assertTrue(any(e["source"] == "note:1" for e in d["events"]), d["events"])
         self.assertTrue(any(e["type"] == "MEM" and e["target"] == "db:atlas" for e in d["events"]))
 
+    def test_qualite_memoire_et_ressources(self):
+        with self.state.memory.connect() as c:
+            c.executemany("INSERT INTO notes(title,text,kind,updated) VALUES(?,?,?,?)",
+                          [("secret unique", "texte confidentiel", "note", i) for i in range(260)])
+        cid = self.state.memory.new_chat()
+        self.state.memory.add_exchange(cid, "mot confidentiel", "réponse confidentielle", {})
+        d = self.full(opened="table:messages", density="low")
+        self.assertEqual(d["density"], "low")
+        self.assertEqual(sum(n[0].startswith("note:") for n in d["nodes"]), 120)
+        self.assertEqual(sum(n[0].startswith("msg:") for n in d["nodes"]), 2)
+        self.assertNotIn("confidentiel", json.dumps(d))
+        self.assertTrue(any(n[0].startswith("notetype:") for n in d["nodes"]))
+        self.assertTrue({"cpu", "ram"}.issubset({n["id"] for n in d["resources"]}))
+        d = self.full(opened="table:notes", density="max")
+        self.assertEqual(sum(n[0].startswith("note:") for n in d["nodes"]), 260)
+        with self.state.memory.connect() as c:
+            self.assertEqual(c.execute("SELECT COUNT(*) FROM notes").fetchone()[0], 260)
+        self.assertEqual(self.live.view(density="nonsense")["density"], "max")
+
+    def test_graphe_cognitif_reel_sans_texte(self):
+        from atlas.evolutive.cogmem import CognitiveMemory
+        cognitive = CognitiveMemory(self.state.evolutive.store)
+        cognitive.touch_concepts(["secretconcept", "secretobjet"], "test")
+        cognitive.add_fact("est-un", "secretconcept", "secretobjet", .8, "test")
+        d = self.full(opened="cog:memory")
+        self.assertTrue(any(n[0].startswith("cog:fact:") for n in d["nodes"]))
+        ids = [n[0] for n in d["nodes"]]
+        self.assertTrue(any(ids[a].startswith("cog:fact:") and ids[b].startswith("cog:concept:") for a,b,k in d["links"]))
+        self.assertNotIn("secretconcept", json.dumps(d))
+
     def test_topologie_envoyee_une_seule_fois(self):
         d = self.full()
         again = self.live.view(after=d["count"], version=d["version"])

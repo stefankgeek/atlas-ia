@@ -25,6 +25,8 @@ LINKS = ("contient", "lancé par", "calcule sur", "occupe la mémoire de", "conn
 MIN = 0.9                      # deux vues ouvertes partagent la même mesure
 WATCHED = 30                   # secondes après la dernière lecture
 MAX_NOTES, MAX_EXPERTS = 240, 1200
+# Budgets de détails, pas des limites sur les données stockées.
+DENSITY = {"low": (120, 300), "medium": (240, 1500), "high": (750, 2200), "max": (1500, 3000), "auto": (240, 1500)}
 YOUNG = 86400               # un neurone est « nouveau » pendant 24 heures
 TRIES = 24                  # derniers essais non retenus ou remplacés, montrés en retrait
 HIDDEN = re.compile(r"^(sqlite_|pieces_fts|local_index_meta)")
@@ -121,6 +123,7 @@ class Live:
         self.at, self.last, self.version, self.signature = None, None, 0, None
         self.processes, self.cores, self.commands, self.slow, self.busy = systeme.Processes(), None, {}, {}, set()
         self.open, self.threads, self.io, self.net, self.cost, self.linked = {}, {}, None, None, 0.0, {}
+        self.density = "auto"
         self.births, self.known = {}, None              # réseaux créés par Atlas : le résumé, et ceux déjà vus
 
     # ------------------------------------------------------------------ lectures lentes, hors de l'affichage
@@ -202,12 +205,26 @@ class Live:
     def _base(self):
         """Tables de la base de connaissances et dernières notes : des nombres et des types, jamais un titre ni un texte."""
         rows, wide = {}, self._opened("table:notes")
+        density = self.density
+        base, expanded = DENSITY[density]
+        limit = expanded if wide else base
+        # Messages : uniquement des identifiants, jamais le contenu ni le titre.
+        message_limit = min(1000, limit) if self._opened("table:messages") else 0
         with contextlib.closing(sqlite3.connect(f"file:{quote(Path(self.state.memory.db).as_posix())}?mode=ro", uri=True, timeout=5)) as c:
             for (name,) in c.execute("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name").fetchall():
                 if not HIDDEN.match(name):
                     rows[name] = c.execute(f'SELECT count(*) FROM "{name}"').fetchone()[0]
-            notes = c.execute("SELECT id,kind,length(text),updated FROM notes ORDER BY updated DESC LIMIT ?", (1500 if wide else MAX_NOTES,)).fetchall()
-        return {"tables": rows, "notes": notes}
+            notes = c.execute("SELECT id,kind,length(text),updated FROM notes ORDER BY updated DESC LIMIT ?", (limit,)).fetchall()
+            kinds = c.execute("SELECT kind, COUNT(*) FROM notes GROUP BY kind ORDER BY kind").fetchall()
+            excluded = [n for n in self.state.evolutive.config.get("excluded_chats", []) if isinstance(n, int)]
+            where = " WHERE chat NOT IN (" + ",".join("?" for _ in excluded) + ")" if excluded else ""
+            messages = c.execute("SELECT id, chat, role FROM messages" + where + " ORDER BY id DESC LIMIT ?", (*excluded, message_limit)).fetchall()
+        cognitive = None
+        if self._opened("cog:memory"):
+            store = self.state.evolutive.store
+            facts = store.rows("SELECT f.id, f.confidence, f.validations, f.refutations, f.status, s.id AS sid, o.id AS oid FROM facts f LEFT JOIN concepts s ON s.name=f.subject LEFT JOIN concepts o ON o.name=f.object ORDER BY f.updated DESC LIMIT ?", (min(limit, 750),))
+            cognitive = {"facts": facts, "count": store.one("SELECT COUNT(*) n FROM facts")["n"]}
+        return {"tables": rows, "notes": notes, "kinds": kinds, "messages": messages, "density": density, "cognitive": cognitive}
 
     def _networks(self):
         from ..evolutive.dnge import neurons, newborn
@@ -592,13 +609,40 @@ class Live:
                 paquets.emit("APP", "evo:dnge", r["id"], f"{r['name']} : {'réseau agrandi' if r['grown'] else 'nouveau réseau'}, {r['neurons']} neurones")
 
     def _memory(self, m):
-        base = self.every("base", 20 if not self._opened("table:notes") else 6, self._base, {}) or {}
+        base = self.every("base", 6 if self._opened("table:notes") or self._opened("table:messages") or self._opened("cog:memory") else 20, self._base, {}) or {}
+        if base and base.get("density") != self.density:
+            self.slow.pop("base", None)
         tables = base.get("tables", {})
         m.node("db:atlas", "mem", "Base de connaissances", "Base de connaissances", "s:memoire", 0, self._rate("db:atlas"), w=.8, facts=[("Tables", len(tables)), ("Notes", tables.get("notes", "–")), ("Messages", tables.get("messages", "–")), ("Écritures en 30 s", BUS.recent("db:atlas", 30)[0])], link=6)
         for name, n in tables.items():
             m.node("table:" + name, "mem", "Table", name, "db:atlas", 1, None, "v", .15 + .5 * min(1, math.log10(1 + n) / 5), facts=[("Lignes", n), ("Activité", UNKNOWN + " table par table")])
+        m.node("cog:memory", "mem", "Mémoire cognitive", "Mémoire cognitive ACEE", "s:memoire", 1, None, facts=[("Détail", "Double-clique pour lire les relations enregistrées ; aucun texte privé")])
+        cognitive = base.get("cognitive")
+        if cognitive:
+            for f in cognitive["facts"]:
+                ident = f"cog:fact:{f['id']}"
+                m.node(ident, "mem", "Fait cognitif", f"Fait {f['id']}", "cog:memory", 2, None, w=.2,
+                       facts=[("Confiance enregistrée", f["confidence"]), ("Validations", f["validations"]), ("Réfutations", f["refutations"]), ("État", f["status"])])
+                for cid in (f["sid"], f["oid"]):
+                    if cid is not None:
+                        concept = f"cog:concept:{cid}"
+                        m.node(concept, "mem", "Concept", f"Concept {cid}", "cog:memory", 2, None, w=.2)
+                        m.link(ident, concept, 6)
+            if cognitive["count"] > len(cognitive["facts"]):
+                self.notes.append(f"{len(cognitive['facts'])} faits cognitifs récents sur {cognitive['count']}")
+        for kind, total in base.get("kinds", []):
+            ident = "notetype:" + hashlib.sha1(kind.encode()).hexdigest()[:16]
+            m.node(ident, "mem", "Catégorie de fiches", kind, "table:notes", 2, None, w=.4, facts=[("Fiches totales", total)])
+        for mid, chat, role in base.get("messages", []):
+            ident = f"chat:{chat}"
+            m.node(ident, "mem", "Discussion", f"Discussion {chat}", "table:messages", 2, None, facts=[("Contenu", "jamais montré ici")])
+            m.node(f"msg:{mid}", "mem", "Message", f"Message {mid}", ident, 2, None, w=.1, facts=[("Rôle", "Utilisateur" if role == "user" else "Assistant"), ("Contenu", "jamais montré ici")])
+        if base.get("messages") and tables.get("messages", 0) > len(base["messages"]):
+            self.notes.append(f"{len(base['messages'])} messages récents montrés sur {tables['messages']}")
         for nid, kind, length, at in base.get("notes", []):
             m.node(f"note:{nid}", "mem", "Note", f"Note {nid}", "table:notes", 2, self._rate(f"note:{nid}"), w=.08 + .2 * scale(length, 200_000), facts=[("Type", kind), ("Longueur", f"{length} caractères"), ("Modifiée le", time.strftime("%d/%m/%Y à %H:%M", time.localtime(at))), ("Contenu", "jamais montré ici")])
+            # Relation réelle : cette fiche appartient à cette catégorie.
+            m.link("notetype:" + hashlib.sha1(kind.encode()).hexdigest()[:16], f"note:{nid}", 0)
         if tables.get("notes", 0) > len(base.get("notes", [])):
             self.notes.append(f"{len(base['notes'])} notes les plus récentes montrées sur {tables['notes']}")
 
@@ -638,7 +682,7 @@ class Live:
         for d in devices:
             v = d["gpu"] if d["gpu"] is not None else d["cpu"] if d["cpu"] is not None else d.get("atlas")
             m.node("dev:" + d["id"], "res", "Appareil", d["name"], None, 0, None if v is None else v / 100, "h" if not d["connected"] else "a" if d["state"] == "calcule" else "v", .65, facts=[("État", d["label"]), *([("Travail", d["work"])] if d["work"] else []), ("Processeur", pct(None if d["cpu"] is None else d["cpu"] / 100)), *[("Mesuré", f) for f in d.get("facts") or []]],
-                   bars=[("CPU", d["cpu"]), ("GPU", d["gpu"]), ("RAM", d["ram"])])
+                   bars=[("CPU", d["cpu"]), ("GPU", d["gpu"]), ("RAM", d["ram"]), ("VRAM", d.get("vram"))])
             m.link({"telephone": "s:telephone", "expert": "s:reseau", "tailscale": "s:telephone"}.get(d["via"], "s:parc"), "dev:" + d["id"], 4)
         for t in s.parc.queue.view()["rows"]:
             ident = "parc-task:"+t["id"]
@@ -710,12 +754,16 @@ class Live:
         self.last, self.at = m, time.monotonic()
 
     # ------------------------------------------------------------------ lecture par l'écran
-    def view(self, after=0, version=-1, selected="", opened=""):
+    def view(self, after=0, version=-1, selected="", opened="", density=""):
         """``version`` : carte que l'écran connaît déjà. ``opened`` : élément dont on veut voir l'intérieur."""
         with self.lock:
+            if density in DENSITY and density != self.density:
+                self.density = density
+                self.slow.pop("base", None)
+                self.at = None
             if opened:
                 if not self._opened(opened):
-                    self.slow.pop("base", None) if opened == "table:notes" else None
+                    self.slow.pop("base", None) if opened in ("table:notes", "table:messages", "cog:memory") else None
                 self.open = {k: t for k, t in self.open.items() if time.monotonic() - t < WATCHED}
                 if len(self.open) < 20 or opened in self.open:
                     self.open[opened] = time.monotonic()
@@ -726,6 +774,9 @@ class Live:
             counts = {k: sum(n["s"] == k for n in m.nodes) for k in STATES}
             out = {"version": self.version, "time": time.time(), "a": [number(n["a"]) for n in m.nodes], "s": "".join(n["s"] for n in m.nodes), "w": [number(n["w"]) for n in m.nodes], "l": [number(w) for w in m.links.values()],
                    "count": BUS.count, "events": BUS.since(max(after, BUS.count - KEEP)) if after <= BUS.count else BUS.since(0), "totals": {"nodes": len(m.nodes), **counts, "unknown": sum(n["a"] is None for n in m.nodes)}, "notes": self.notes, "births": self.births, "cost": round(self.cost, 1)}
+            out["resources"] = [{"id": n["id"], "name": n["n"], "state": STATES[n["s"]], "bars": [[k, None if v is None or n["s"] == "h" else round(v, 1)] for k, v in n["b"]]}
+                                for n in m.nodes if n["id"] in ("cpu", "ram") or n["id"].startswith(("gpu:", "vram:", "dev:"))]
+            out["density"] = self.density
             if version != self.version:
                 out["nodes"] = [[n["id"], n["r"], n["k"], n["n"], m.index.get(n["p"], -1), n["z"], *(n["new"] if n["new"][1] else ())] for n in m.nodes]
                 out["links"] = [[m.index[a], m.index[b], k] for a, b, k in m.links]

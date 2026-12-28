@@ -87,6 +87,8 @@ ALWAYS = ["builtin:agent:cto", "builtin:agent:project-manager", "builtin:agent:b
           "builtin:skill:plan-avant-action", "builtin:skill:sauvegarde-backups", "builtin:skill:git-github", "builtin:skill:todo-projet"]
 
 
+AUTONOMY_ROLES = [('architecture neuronale|architecture de reseau|neuroevolution|architecture mo[eé]', 'atlas-architect'), ('recherche documentaire|revue de litterature|sources scientifiques', 'atlas-researcher'), ('exercices adaptatifs|programme pedagogique|cours progressifs', 'atlas-teacher'), ('evaluation independante|benchmark independant|test scelle', 'atlas-evaluator'), ('optimisation de calcul|profilage neuronal|latence de calcul', 'atlas-optimizer'), ('memoire associative|graphe de connaissances|consolidation de memoire', 'atlas-memory-manager'), ('diagnostic technique|auto diagnostic|auto reparation', 'atlas-doctor'), ('classement documentaire|catalogage documentaire|bibliotheque documentaire', 'atlas-librarian'), ('calcul distribue|cluster intelligent|repartition des calculs', 'atlas-cluster-manager'), ('efficacite energetique|consommation electrique|budget energetique', 'atlas-energy-manager')]
+
 def fold(text):
     t = unicodedata.normalize("NFKD", str(text).lower())
     return "".join(c for c in t if not unicodedata.combining(c))
@@ -249,7 +251,7 @@ class Selector:
         items = [i for i in self.library.active(kind)] if only_enabled else \
             [self.library.public(i) for i in self.library._all().values() if i["kind"] == kind]
         if exclude_conversation:
-            items = [i for i in items if i.get("category") != "coherence-conversation"]
+            items = [i for i in items if i.get("category") not in ("coherence-conversation", "autonomie-atlas")]
         if not items:
             return []
         by_id = {i["id"]: i for i in items}
@@ -280,7 +282,11 @@ class Selector:
             chosen_agent = self.library.get(agent)
         elif agent == "auto":
             best = [i for i in self.library.active("agent") if page and i["id"] == "builtin:agent:design"] or (self.rank(query, "agent", limit=1, exclude_conversation=True) if found else [])
-            if best:
+            specialist = next((slug for pattern, slug in AUTONOMY_ROLES if re.search(r"\b(?:" + pattern + r")\b", fold(query))), None) if found and num_ctx > 2048 and not page else None
+            ident = "builtin:agent:" + specialist if specialist else ""
+            if ident and any(a["id"] == ident for a in self.library.active("agent")):
+                chosen_agent = self.library.get(ident)
+            elif best:
                 chosen_agent = self.library.get(best[0]["id"])
             elif role:
                 ident = "builtin:agent:" + role
