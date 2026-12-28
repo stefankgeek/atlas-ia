@@ -39,3 +39,7 @@ Voir [l'historique](HISTORIQUE.md), le [guide](GUIDE_INSTALLATION.md) et le menu
 | [VALIDATION.txt](VALIDATION.txt) | Ce qui a été vérifié, et ce qui ne l'a pas été |
 
 Tes données sont dans `%LOCALAPPDATA%\Atlas IA Local`, pas dans ce dossier. Une mise à jour n'y touche pas.
+
+### Strata (proposition 0.65.1, non publiée)
+
+Le profil facultatif de « Cluster intelligent → Autre moteur local » relie Atlas à un serveur [Strata](https://github.com/T-Crypt/strata) démarré sur le même PC. Voir [la note d'intégration](docs_transfert/PLAN_0651_STRATA.md). Aucun changement d'Ollama, de thème, de poids Atlas ou d'apprentissage autonome.

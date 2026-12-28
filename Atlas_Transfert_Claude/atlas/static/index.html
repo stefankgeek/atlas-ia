@@ -1581,9 +1581,18 @@ docs.ollama.com"></textarea></label>
         <button id="limits-save" class="primary">Enregistrer les ressources</button>
       </section>
       <section class="panel"><div class="panel-heading"><h3>Autre moteur local</h3></div>
+        <label class="field">Profil du moteur<select id="backend-profile"><option value="generic">OpenAI-compatible</option><option value="strata">Strata (local)</option></select></label>
         <label class="field">Port HTTP local (0 = désactivé)<input id="backend-port" type="number" min="0" max="65535"></label>
+        <div class="form-grid">
+          <label class="field">Contexte maximal<input id="backend-ctx" type="number" min="512" max="262144"></label>
+          <label class="field">Réponse maximale (tokens)<input id="backend-predict" type="number" min="1" max="8192"></label>
+          <label class="field">Réflexion Strata<select id="backend-effort"><option value="none">Désactivée</option><option value="low">Courte</option><option value="medium">Moyenne</option><option value="high">Approfondie</option></select></label>
+        </div>
+        <p id="backend-strata-hint" class="hint" hidden>Strata : GPU AMD/NVIDIA compatible avec 12 Go de VRAM minimum, 32 Go de RAM et environ 80 Go de disque selon le modèle. SSD conseillé. Démarre Strata sur 127.0.0.1:8080 ; évite de charger d'autres grosses IA simultanément. Pas d'installation automatique ni d'entraînement des poids Strata par Atlas. Sur CPU seul, conserve les moteurs habituels.</p>
         <p class="hint">Connecte un serveur de ton choix sur 127.0.0.1 (llama.cpp, vLLM, SGLang) compatible /v1/models et /v1/chat/completions. Atlas ne l'installe pas ; assure-toi que ce serveur n'envoie pas de données vers un cloud.</p>
         <button id="backend-save" class="secondary">Enregistrer le moteur local</button>
+        <button id="backend-test" class="secondary">Tester la liaison enregistrée</button>
+        <p id="backend-result" class="hint" role="status" aria-live="polite"></p>
       </section>
       <section class="panel"><div class="panel-heading"><h3>État du modèle distribué</h3><span id="managed-state" class="pill">Inactif</span></div>
         <p id="managed-message" class="hint">Lance ATLAS_CLUSTER_AUTO.bat sur le coordinateur après avoir inscrit les nœuds de confiance.</p>

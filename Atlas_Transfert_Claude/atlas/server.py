@@ -963,6 +963,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(self.state.vault.interrupt())
             elif path == "/api/backend/config":
                 self.json(local_backend.configure(self.state.path,data))
+            elif path == "/api/backend/test":
+                self.json(local_backend.status(self.state.path))
             elif path == "/api/resources/config":
                 self.json(save_limits(self.state.path,data))
             elif path == "/api/managed/config":

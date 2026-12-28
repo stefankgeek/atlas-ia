@@ -4117,7 +4117,7 @@ Si tu fais déjà tourner un autre serveur d'IA sur ce PC, Atlas peut l'utiliser
 
 **Exemple** : 8080 pour un serveur llama.cpp lancé avec ses réglages habituels.
 
-**Conseil** : Il doit proposer les adresses /v1/models et /v1/chat/completions.
+**Conseil** : Il doit proposer les adresses /v1/models et /v1/chat/completions. Pour Strata, installe d'abord le moteur depuis son dépôt officiel et démarre-le sur cette machine. Choisis le profil Strata, le port (8080 par défaut), les limites de contexte et de réponse compatibles avec ton installation, puis l'effort de réflexion. Enregistre et teste la liaison avant de sélectionner le modèle atlas-ext dans le chat. Si Strata exige une clé, définis ATLAS\_STRATA\_API\_KEY dans l'environnement du processus Atlas avant de le lancer. Atlas ne télécharge ni ne modifie les poids Strata. L'apprentissage Atlas reste distinct. Strata requiert normalement un GPU NVIDIA/AMD compatible (12 Go VRAM), 32 Go RAM et environ 80 Go de stockage selon les poids ; CPU seul : garde les moteurs habituels. Les réponses de ce moteur externe sont actuellement textuelles et non diffusées en continu dans Atlas. Ne charge pas deux modèles gourmands à la fois.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/moteur-externe.webp" alt="Capture : Brancher un autre moteur local" width="620">
 

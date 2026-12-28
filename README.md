@@ -935,3 +935,7 @@ Atlas embarque KaTeX (MIT), Mermaid (MIT), wllama et llama.cpp (MIT), avr8js, rp
 [Kyutai](https://huggingface.co/kyutai/tts-voices) (CC0). Belles voix, téléchargées à ta demande : Kokoro-82M (Apache 2.0), dont la voix Siwis vient du corpus
 SIWIS (CC BY 4.0), avec sherpa-onnx (Apache 2.0) et espeak-ng (GPL 3) ; Qwen3-TTS (Apache 2.0) avec llama.cpp (MIT). Les outils d'Arduino (compilateur GCC, GPL 3 ; socles, LGPL 2.1 et Apache 2.0), téléchargés à ta demande, viennent du site d'Arduino ; ceux de l'ESP32 (compilateur GCC, GPL 3 ; socle, LGPL 2.1 ; système ESP-IDF, Apache 2.0) viennent des dépôts d'Espressif ; la mémoire de démarrage du Pico (Raspberry Pi, en partie GPL 2) vient du dépôt de rp2040js. Les modèles, Ollama, Docker Desktop et les hébergeurs en ligne ont
 leurs propres conditions : vérifie celles du modèle que tu installes.
+
+### Proposition 0.65.1 : Strata
+
+[Strata](https://github.com/T-Crypt/strata), moteur MoE local facultatif, peut être relié à Atlas par son API compatible OpenAI. [Détails et limites](Atlas_Transfert_Claude/docs_transfert/PLAN_0651_STRATA.md). Cette branche de développement ne constitue pas une release.

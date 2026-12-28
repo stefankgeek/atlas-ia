@@ -51,15 +51,15 @@ Conseil: Ces budgets guident la répartition. Windows ne les impose pas. Avec un
 
 ## moteur-externe | Brancher un autre moteur local
 ouvre: managed-open
-reglages: backend-port
+reglages: backend-port backend-profile backend-ctx backend-predict backend-effort
 saisie: backend-port=8080
-questions: utiliser llama.cpp ; utiliser vllm ; utiliser lm studio ; port http local
-mots: llama.cpp vllm sglang port moteur api openai
+questions: utiliser llama.cpp ; utiliser vllm ; utiliser lm studio ; port http local ; utiliser Strata
+mots: llama.cpp vllm sglang port moteur api openai strata moe
 voir: moteur-ollama
 Si tu fais déjà tourner un autre serveur d'IA sur ce PC, Atlas peut l'utiliser.
 Comment: Démarre ton serveur sur 127.0.0.1. | Ouvre « Cluster intelligent », partie « Autre moteur local ». | Écris son port, puis « Enregistrer le moteur local ». | 0 désactive cette liaison.
 Exemple: 8080 pour un serveur llama.cpp lancé avec ses réglages habituels.
-Conseil: Il doit proposer les adresses /v1/models et /v1/chat/completions.
+Conseil: Il doit proposer les adresses /v1/models et /v1/chat/completions. Pour Strata, installe d'abord le moteur depuis son dépôt officiel et démarre-le sur cette machine. Choisis le profil Strata, le port (8080 par défaut), les limites de contexte et de réponse compatibles avec ton installation, puis l'effort de réflexion. Enregistre et teste la liaison avant de sélectionner le modèle atlas-ext dans le chat. Si Strata exige une clé, définis ATLAS_STRATA_API_KEY dans l'environnement du processus Atlas avant de le lancer. Atlas ne télécharge ni ne modifie les poids Strata. L'apprentissage Atlas reste distinct. Strata requiert normalement un GPU NVIDIA/AMD compatible (12 Go VRAM), 32 Go RAM et environ 80 Go de stockage selon les poids ; CPU seul : garde les moteurs habituels. Les réponses de ce moteur externe sont actuellement textuelles et non diffusées en continu dans Atlas. Ne charge pas deux modèles gourmands à la fois.
 
 ## cluster-entrainement | Entraîner sur plusieurs PC
 ouvre: managed-open
