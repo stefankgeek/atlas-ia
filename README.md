@@ -23,6 +23,15 @@ La fenêtre de démarrage et la page du téléphone prennent aussi le thème cho
 
 > **Projet expérimental.** Les versions portent le suffixe `-exp`. Lis [Ce qui est vérifié](#ce-qui-est-vérifié-et-ce-qui-ne-lest-pas) avant de t'y fier.
 
+## En développement : 0.65 expérimentale
+
+- Sauvegardes sur plusieurs disques/NAS, suivi par destination et dans le chat.
+- Indication d'apprentissage neuronal fondée sur le fichier installé et les ressources, sans remplacer les badges du catalogue.
+- Installation automatique d'une IA locale adaptée ; les anciens alias Atlas restent facultatifs.
+- Curseurs de ressources en complément des champs numériques.
+
+La [note de développement 0.65](Atlas_Transfert_Claude/docs_transfert/PLAN_065.md) distingue les changements réalisés des travaux restant à valider. Ce lot n'est pas une nouvelle version publiée.
+
 ## Nouveautés de la 0.64 (expérimentale)
 
 - **Apprendre ensemble** : les PC autorisés échangent réseaux neuronaux, exercices, connaissances et corrections, sans doublons. Par défaut, seuls les réseaux et exercices voyagent ; les discussions et souvenirs nécessitent le réglage « Tout » sur les deux PC et une liaison permanente.

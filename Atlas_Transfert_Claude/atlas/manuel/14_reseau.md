@@ -40,12 +40,12 @@ Conseil: Ne redirige jamais ces ports depuis ta box. Pour l'extérieur, utilise 
 ## cluster-ressources | Limiter les ressources de ce PC
 ouvre: managed-open
 fenetre: managed-dialog
-reglages: limit-device limit-role limit-cpu limit-ram limit-vram limit-disk limit-offload limit-root
+reglages: limit-device limit-role limit-cpu limit-ram limit-vram limit-disk limit-offload limit-root limit-cpu-slider limit-ram-slider limit-vram-slider limit-disk-slider
 questions: limiter la ram utilisée ; budget vram ; combien de threads ; couches ou experts ; dossier neuronal
 mots: budget ram vram threads disque couches limite cluster
 voir: cluster-entrainement rig-memoire limites-guardian
 Ces budgets disent quelle part de ce PC peut servir au modèle réparti entre plusieurs machines.
-Comment: « Calcul » : automatique ou processeur. | « Rôle » : garde « Couches neuronales », l'autre choix est expérimental. | « Threads », « RAM » et « VRAM » : 0 veut dire automatique. | « Budget poids sur disque » et « Charger les couches depuis le disque » vont ensemble, pour un PC qui manque de mémoire. | « Dossier neuronal » : où sont les gros fichiers du modèle. | Appuie sur « Enregistrer les ressources », puis redémarre NOEUD_MODELE.bat.
+Comment: « Calcul » : automatique ou processeur. | « Rôle » : garde « Couches neuronales », l'autre choix est expérimental. | « Threads », « RAM » et « VRAM » : ajuste le curseur ou sa valeur numérique ; 0 veut dire automatique. Sur un PC sans GPU dédié, la VRAM n'est pas nécessaire. | « Budget poids sur disque » et « Charger les couches depuis le disque » vont ensemble, pour un PC qui manque de mémoire. | « Dossier neuronal » : où sont les gros fichiers du modèle. | Appuie sur « Enregistrer les ressources », puis redémarre NOEUD_MODELE.bat.
 Exemple: PC de 32 Go que tu utilises aussi pour travailler : budget RAM à 16.
 Conseil: Ces budgets guident la répartition. Windows ne les impose pas. Avec un seul PC, tu peux ignorer cet écran.
 

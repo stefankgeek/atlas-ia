@@ -358,27 +358,38 @@ def suggested_vision(hw=None, reserve=0, data_dir=None):
 
 
 def install_model(key=None, ask=True, log=print):
-    """Démarre un Ollama temporaire sur le port d'Atlas, télécharge le modèle recommandé et crée l'alias Atlas."""
+    """Installe une IA générale adaptée au PC ; alias Atlas seulement sur demande explicite."""
     from .brain_config import BRAINS, IDENTITY
     from .ollama import executable, environment, request, OllamaError
+    from .model_catalog import disk_free, local_rows, ollama_folder, select
+    from .resources import hardware
     exe = executable()
     if not exe:
         log("Ollama absent : modèle non installé.")
         return False
-    if key is None:
-        key, b = choose_model()
-    else:
-        b = BRAINS[key]
-    eyes = suggested_vision(reserve=b["gb"])[0]
-    also = (f"\n\nAu premier démarrage, il téléchargera aussi {eyes['name']} (environ {eyes['size']}), qui regarde tes images sur ce PC."
-            if eyes else "")
-    if ask and not confirm(f"Atlas va télécharger son modèle {b['alias']} (base {b['ollama']}, environ {b['gb']} Go), "
-                           f"choisi d'après la mémoire de ce PC.{also}\n\nContinuer ?"):
-        log("Téléchargement du modèle refusé : tu pourras l'installer plus tard dans Cerveau Atlas.")
-        install_model.refused = True
+    if key is not None and key not in BRAINS:
+        log("Variante Atlas inconnue.")
         return False
     child = None
     try:
+        # L'accord (y compris pour la vision proposée ensuite) précède tout démarrage
+        # ou téléchargement. Un moteur indisponible ne doit jamais masquer un refus.
+        alias = ""
+        if key is not None:
+            b = BRAINS[key]
+            base, alias, size = b["ollama"], b["alias"], b["gb"]
+        else:
+            row = select(local_rows(hardware(), set(), disk_free(ollama_folder())), "general")
+            base, size = (row["name"], row["gb"]) if row else ("", 0)
+        name = alias or base
+        eyes = suggested_vision(reserve=size)[0]
+        also = (f"\n\nAu premier démarrage, Atlas pourra proposer aussi {eyes['name']} (environ {eyes['size']}), pour les images."
+                if eyes else "")
+        offer = f"{name} (environ {size} Go)" if name else "une IA locale compatible dès que les ressources le permettront"
+        if ask and not confirm(f"Atlas va utiliser ou télécharger {offer}, selon la mémoire et l'espace disque de ce PC.{also}\n\nContinuer ?"):
+            log("Téléchargement refusé : tu pourras choisir une IA dans le catalogue plus tard.")
+            install_model.refused = True
+            return False
         try:
             with request("/api/version", timeout=2):
                 pass
@@ -395,15 +406,36 @@ def install_model(key=None, ask=True, log=print):
             else:
                 log("Ollama n'a pas démarré.")
                 return False
-        with request("/api/tags", timeout=15) as r:
-            names = {m.get("name") for m in json.load(r).get("models", [])}
-        if b["alias"] in names:
-            log(b["alias"] + " est déjà installé.")
-            return True
-        if b["ollama"] not in names:
-            log(f"Téléchargement de {b['ollama']}…")
+        def installed_names():
+            with request("/api/tags", timeout=15) as r:
+                return {m.get("name") for m in json.load(r).get("models", []) if m.get("name")}
+        names = installed_names()
+        if key is not None:
+            if alias in names:
+                log(alias + " est déjà installé.")
+                return True
+        else:
+            from .vision import NAMES
+            from .uncensored import is_uncensored
+            # Réutilise une IA générale existante, sans télécharger inutilement une copie renommée.
+            for name in sorted(names):
+                if is_uncensored(name) or name in NAMES:
+                    continue
+                try:
+                    with request("/api/show", {"model": name}, timeout=10) as r:
+                        caps = json.load(r).get("capabilities") or []
+                except (OllamaError, OSError, ValueError):
+                    continue
+                if "completion" in caps and "vision" not in caps:
+                    log(name + " est déjà installée et servira d'IA locale.")
+                    return True
+            if not base:
+                log("Aucune IA générale adaptée à la mémoire et à l'espace disque. Le guide pourra réessayer.")
+                return False
+        if base not in names:
+            log(f"Téléchargement de {base}…")
             last = -10
-            with request("/api/pull", {"model": b["ollama"], "stream": True}, timeout=300) as r:
+            with request("/api/pull", {"model": base, "stream": True}, timeout=300) as r:
                 for line in r:
                     data = json.loads(line)
                     if data.get("error"):
@@ -413,13 +445,18 @@ def install_model(key=None, ask=True, log=print):
                     if pct >= last + 10:
                         last = pct
                         log(f"{data.get('status', '')} {pct} %")
-            record_installed(DATA, "modeles", item=b["ollama"])
-        with request("/api/create", {"model": b["alias"], "from": b["ollama"], "system": IDENTITY, "stream": False},
-                     timeout=300) as r:
-            body = json.load(r)
-        if body.get("error"):
-            raise OllamaError(body["error"])
-        log(b["alias"] + " prêt.")
+            if base not in installed_names():
+                raise OllamaError("Le téléchargement n'a pas été confirmé par Ollama.")
+            record_installed(DATA, "modeles", item=base)
+        if alias:
+            with request("/api/create", {"model": alias, "from": base, "system": IDENTITY, "stream": False},
+                         timeout=300) as r:
+                body = json.load(r)
+            if body.get("error"):
+                raise OllamaError(body["error"])
+            if alias not in installed_names():
+                raise OllamaError("Création de l'alias non confirmée par Ollama.")
+        log(name + " prêt.")
         return True
     except (OllamaError, OSError, ValueError) as exc:
         log(f"Installation du modèle interrompue : {exc}")

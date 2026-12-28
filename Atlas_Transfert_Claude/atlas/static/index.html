@@ -162,6 +162,7 @@
       </header>
       <div id="diag-banner" class="diag-banner hidden" role="status"><span id="diag-banner-text"></span><button id="diag-banner-install" class="primary hidden">Tout installer</button><button id="diag-banner-open" class="secondary">Voir et réparer</button></div>
       <div id="update-banner" class="diag-banner update-banner hidden" role="status"><div><h4><strong id="update-banner-title"></strong> <button type="button" class="info" data-info="miseajour" aria-label="À quoi ça sert ?">i</button></h4><p id="update-banner-text"></p><ul id="update-banner-list"></ul><details id="update-banner-details"><summary>Détails techniques</summary><pre id="update-banner-log"></pre></details></div><button id="update-banner-close" class="secondary" title="Masquer ce message">J'ai compris</button></div>
+      <div id="vault-chat-banner" class="diag-banner hidden" role="status"><div style="flex:1;min-width:0"><strong id="vault-chat-title"></strong><p id="vault-chat-text" class="hint"></p><progress id="vault-chat-bar" max="100" aria-label="Progression des sauvegardes"></progress></div><button id="vault-chat-open" class="secondary">Voir</button><button id="vault-chat-hide" class="quiet" title="Masquer ce suivi">×</button></div>
       <section id="messages" class="messages" aria-live="polite">
         <div class="welcome" id="welcome">
           <svg class="welcome-mark" aria-hidden="true" width="70" height="70" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#bcf3e5"/><path fill-rule="evenodd" d="M56 24 H72 L102 102 H84 L78 86 H50 L44 102 H26 Z M55 72 H73 L64 47 Z" fill="#103e3a"/><circle cx="104" cy="96" r="8" fill="#176c60"/></svg>
@@ -1551,10 +1552,10 @@ docs.ollama.com"></textarea></label>
         <div class="form-grid">
           <label class="field">Calcul CPU/GPU<select id="limit-device"><option value="auto">Automatique</option><option value="cpu">CPU</option></select></label>
           <label class="field">Rôle du nœud<select id="limit-role"><option value="layers">Couches neuronales</option><option value="experts">Experts MoE dédiés (inférence)</option></select></label>
-          <label class="field">Threads CPU (0 = auto)<input id="limit-cpu" type="number" min="0" value="0"></label>
-          <label class="field">Budget RAM (Gio, 0 = auto)<input id="limit-ram" type="number" min="0" step="0.5"></label>
-          <label class="field">Budget VRAM (Gio, 0 = auto)<input id="limit-vram" type="number" min="0" step="0.5"></label>
-          <label class="field">Budget poids sur disque (Gio)<input id="limit-disk" type="number" min="0" step="1"></label>
+          <label class="field">Threads CPU (0 = auto)<input id="limit-cpu" type="number" min="0" value="0"><input type="range" id="limit-cpu-slider" min="0" max="1" value="0" aria-label="Threads CPU (0 = automatique)"></label>
+          <label class="field">Budget RAM (Gio, 0 = auto)<input id="limit-ram" type="number" min="0" step="0.5"><input type="range" id="limit-ram-slider" min="0" max="1" value="0" aria-label="Budget RAM (0 = automatique)"></label>
+          <label class="field">Budget VRAM (Gio, 0 = auto)<input id="limit-vram" type="number" min="0" step="0.5"><input type="range" id="limit-vram-slider" min="0" max="1" value="0" aria-label="Budget VRAM (0 = automatique)"></label>
+          <label class="field">Budget poids sur disque (Gio)<input id="limit-disk" type="number" min="0" step="1"><input type="range" id="limit-disk-slider" min="0" max="1" value="0" aria-label="Budget disque (0 = aucun budget de poids sur disque)"></label>
           <label class="memory-toggle"><input id="limit-offload" type="checkbox"> Charger les couches depuis le disque (inférence)</label>
         </div>
         <label class="field">Dossier neuronal (local ou NAS, facultatif)<input id="limit-root" placeholder="D:\AtlasNeural ou Z:\Modeles"></label>
@@ -1597,6 +1598,7 @@ docs.ollama.com"></textarea></label>
         <div class="panel-heading"><h3>Déplacer les IA d'Ollama</h3><button type="button" class="info" data-info="deplacer" aria-label="À quoi ça sert ?">i</button></div>
         <form id="move-form"><label class="field">Nouveau dossier (chemin complet)<input id="move-path" type="text" maxlength="400" placeholder="D:\IA" title="Un dossier d'un disque SSD de préférence"></label>
           <div class="button-row"><button id="move-go" class="primary" title="Copie, vérifie, puis change de dossier">Déplacer mes IA</button><button id="move-cancel" type="button" class="secondary hidden" title="Arrête la copie. Rien n'est changé">Annuler</button></div></form>
+        <p class="hint">Pour libérer le disque système. Un SSD est recommandé : un NAS ou HDD ralentit le chargement, et les lectures répétées si la RAM/VRAM ne suffit pas. La première copie est conservée jusqu'à ce que tu l'effaces toi-même.</p>
         <div id="move-progress" class="hidden"><progress id="move-bar" max="100" value="0" aria-label="Rangement"></progress></div>
         <p id="move-text" class="hint" role="status"></p>
         <div id="move-old"></div>
@@ -1608,16 +1610,19 @@ docs.ollama.com"></textarea></label>
       <section class="panel">
         <h3>Archives et sauvegardes</h3>
         <label class="field">Support de la bibliothèque<select id="vault-kind"><option value="local">Disque dur / SSD local</option><option value="nas">NAS Synology / partage réseau monté</option></select></label>
-        <label class="field">Dossier existant (chemin absolu)<input id="vault-path" placeholder="Z:\Atlas ou \\NAS\Atlas"></label>
+        <label class="field">Dossier existant (chemin absolu)<span class="path-row"><input id="vault-path" placeholder="Z:\Atlas ou \\NAS\Atlas"><button id="vault-pick" type="button" class="secondary">Parcourir</button></span></label>
         <div class="form-grid">
           <label class="field">Quota de bibliothèque (Gio)<input id="vault-budget" type="number" min="1"></label>
           <label class="field">Synchronisation (minutes)<input id="vault-interval" type="number" min="5"></label>
           <label class="field">Nombre maximum de sources Web<input id="vault-sources" type="number" min="250" max="1000000"></label>
         </div>
+        <div id="vault-extra-list" class="notes-list"></div>
+        <div class="button-row"><button id="vault-add" type="button" class="secondary">Ajouter une destination</button></div>
         <label class="memory-toggle"><input id="vault-enabled" type="checkbox"> Activer l'archivage automatique</label>
         <label class="memory-toggle"><input id="vault-db" type="checkbox"> Sauvegarder aussi la base complète (conversations et corrections privées)</label>
-        <p class="hint">Le partage doit être monté et accessible. Atlas garde l'index SQLite actif sur ce PC ; les objets documentaires et la sauvegarde sont sur le disque choisi. Les documents archivés restent même après une modification locale. Utilise un dossier privé.</p>
-        <div class="button-row"><button id="vault-save" class="primary">Enregistrer</button><button id="vault-sync" class="secondary">Synchroniser maintenant</button></div>
+        <p class="hint">Le partage doit être monté et accessible. Atlas garde l'index SQLite actif sur ce PC ; les objets documentaires et la sauvegarde sont sur chaque destination choisie. Les destinations sont synchronisées l'une après l'autre ; un échec ne bloque pas les autres. Les documents archivés restent même après une modification locale. Utilise un dossier privé.</p>
+        <div class="button-row"><button id="vault-save" class="primary">Enregistrer</button><button id="vault-sync" class="secondary">Synchroniser maintenant</button><button id="vault-cancel" class="secondary hidden">Arrêter</button></div>
+        <div id="vault-progress-list" class="notes-list" aria-live="polite"></div>
         <p id="vault-status" class="hint"></p>
       </section>
     </div>

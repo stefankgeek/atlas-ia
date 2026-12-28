@@ -1803,6 +1803,19 @@ setInterval(()=>{if($("brain-dialog").open)loadMemoryTraining(false)},6000);
   setInterval(refreshStatus,2500);
 })();
 
+// Valeur zéro : automatique. Le curseur et le champ numérique restent synchronisés.
+function syncResourceSliders(hw,l){
+  const specs={cpu:[Math.max(1,hw.cores||1),1],ram:[Math.max(1,Math.ceil(hw.ram||0)),.5],
+    vram:[Math.max(0,...[...(hw.gpu||[]),...(hw.gpu_other||[])].map(g=>g.vram||0)),.5],disk:[Math.max(100,Math.ceil(l.disk_gib||0)),1]};
+  for(const [key,[max,step]] of Object.entries(specs)){
+    const input=$("limit-"+key),slider=$("limit-"+key+"-slider");
+    slider.max=Math.max(max,Number(input.value)||0);slider.step=step;slider.value=input.value;
+    slider.disabled=key==="vram"&&max===0;
+    slider.title=slider.disabled?"Aucune VRAM dédiée détectée":key==="disk"?"0 = aucun budget de poids sur disque":"0 = automatique";
+    slider.oninput=()=>{input.value=slider.value;slider.setAttribute("aria-valuetext",Number(slider.value)===0?(key==="disk"?"Aucun budget disque":"Automatique"):slider.value)};
+    input.oninput=()=>{let v=Number(input.value);if(Number.isFinite(v)&&v>=0){slider.max=Math.max(max,v);slider.value=v}};
+  }
+}
 async function reloadManaged(fill=false){
   try{
     const r=await api("/api/managed"),c=r.config,s=r.status;
@@ -1812,6 +1825,7 @@ async function reloadManaged(fill=false){
       for(const g of h.hardware.gpu||[])d.append(new Option(g.name+" (CUDA "+g.index+")","cuda:"+g.index));
       if(![...d.options].some(o=>o.value===l.device))d.append(new Option(l.device,l.device));
       d.value=l.device;$("limit-role").value=l.role||"layers";$("limit-cpu").value=l.cpu_threads;$("limit-ram").value=l.ram_gib;$("limit-vram").value=l.vram_gib;$("limit-disk").value=l.disk_gib;
+      syncResourceSliders(h.hardware,l);
       $("limit-offload").checked=l.offload;$("limit-root").value=l.model_root;
       $("managed-hardware").textContent=h.hardware.cores+" threads logiques · "+h.hardware.ram_free+" / "+h.hardware.ram+" Gio RAM libre · "+(h.hardware.gpu||[]).map(g=>g.name+" "+g.free+"/"+g.vram+" Gio VRAM").join(", ");
       $("managed-train").checked=c.auto_train;$("managed-activate").checked=c.auto_activate;$("managed-idle").value=c.idle_minutes;$("managed-hours").value=c.interval_hours;$("managed-new").value=c.min_new;$("managed-steps").value=c.steps;
@@ -1828,17 +1842,77 @@ $("managed-open").onclick=()=>{$("managed-dialog").showModal();reloadManaged(tru
 $("limits-save").onclick=async()=>{try{await api("/api/resources/config",{device:$("limit-device").value,role:$("limit-role").value,cpu_threads:Number($("limit-cpu").value),ram_gib:Number($("limit-ram").value),vram_gib:Number($("limit-vram").value),disk_gib:Number($("limit-disk").value),offload:$("limit-offload").checked,model_root:$("limit-root").value});alert("Ressources enregistrées. Redémarre le nœud de ce PC.");await reloadManaged(true)}catch(e){dialogError(e)}};
 $("managed-save").onclick=async()=>{try{if($("managed-train").checked&&!confirm("Autoriser l'envoi des activations et gradients de tes corrections validées uniquement aux PC inscrits ?"))return;await api("/api/managed/config",{auto_train:$("managed-train").checked,auto_activate:$("managed-activate").checked,idle_minutes:Number($("managed-idle").value),interval_hours:Number($("managed-hours").value),min_new:Number($("managed-new").value),steps:Number($("managed-steps").value)});await reloadManaged(true)}catch(e){dialogError(e)}};
 
+// v0.65 : mêmes composants graphiques qu'Atlas, suivi par support et dans la conversation.
+let vaultBusy=false, vaultSeen=false, vaultDismissed=false, vaultPreviousRunning=false;
+function vaultBytes(n){if(n==null)return "—";const units=["o","Kio","Mio","Gio","Tio"];let i=0;while(n>=1024&&i<units.length-1){n/=1024;i++}return n.toLocaleString("fr-FR",{maximumFractionDigits:i?1:0})+" "+units[i]}
+async function chooseVaultFolder(input,btn){
+  btn.disabled=true;try{const r=await plus("outils/dossier",{});if(r.path)input.value=r.path}catch(e){dialogError(e)}finally{btn.disabled=false}
+}
+function vaultExtra(row={}){
+  const card=el("div","panel"),title=el("div","panel-heading"),kind=document.createElement("select"),path=document.createElement("input"),budget=document.createElement("input");
+  kind.append(new Option("Disque dur / SSD local","local"),new Option("NAS Synology / partage réseau monté","nas"));kind.value=row.location_kind||"local";kind.dataset.field="location_kind";
+  path.value=row.directory||"";path.placeholder="Chemin absolu du disque ou du NAS";path.dataset.field="directory";
+  budget.type="number";budget.min="1";budget.max="100000";budget.value=row.budget_gib||100;budget.dataset.field="budget_gib";
+  const pick=button("Parcourir",()=>chooseVaultFolder(path,pick),"secondary");pick.type="button";
+  const remove=button("Retirer de la liste",()=>{card.remove();$("vault-add").disabled=$("vault-extra-list").children.length>=7},"secondary");remove.type="button";remove.title="Ne supprime pas les archives déjà écrites";
+  title.append(el("strong","","Destination supplémentaire"),remove);
+  const field=(label,control)=>{const l=el("label","field",label);l.append(control);return l};
+  const line=el("span","path-row");line.append(path,pick);
+  card.append(title,field("Support",kind),field("Dossier existant (chemin absolu)",line),field("Quota (Gio)",budget));$("vault-extra-list").append(card);
+  $("vault-add").disabled=$("vault-extra-list").children.length>=7;
+}
+function vaultRows(){return [...$("vault-extra-list").children].map(card=>({directory:card.querySelector('[data-field="directory"]').value,location_kind:card.querySelector('[data-field="location_kind"]').value,budget_gib:Number(card.querySelector('[data-field="budget_gib"]').value)}))}
+function vaultLine(j){
+  const parts=[j.phase];
+  if(j.total_bytes!=null){parts.push(vaultBytes(j.done_bytes)+" / "+vaultBytes(j.total_bytes));if(j.progress!=null)parts.push(Math.round(j.progress)+" %")}
+  if(j.speed_bps>0&&j.state==="copie")parts.push(vaultBytes(j.speed_bps)+"/s");
+  if(j.eta_seconds!=null&&j.eta_seconds>0&&j.state==="copie")parts.push(etaText(j.eta_seconds)+" restantes (estimation)");
+  return parts.filter(Boolean).join(" · ")
+}
+function drawVault(r,fill=false){
+  const c=r.config,a=r.result,rows=r.destinations||[];
+  if(fill){
+    $("vault-kind").value=c.location_kind||"local";$("vault-path").value=c.directory;$("vault-budget").value=c.budget_gib;$("vault-interval").value=c.interval_minutes;$("vault-sources").value=c.max_sources;$("vault-enabled").checked=c.enabled;$("vault-db").checked=c.backup_database;
+    $("vault-extra-list").replaceChildren();for(const extra of c.extra_destinations||[])vaultExtra(extra)
+  }
+  for(const id of ["vault-kind","vault-path","vault-pick","vault-budget","vault-interval","vault-sources","vault-enabled","vault-db","vault-save"])$(id).disabled=r.running;
+  $("vault-extra-list").querySelectorAll("input,select,button").forEach(e=>e.disabled=r.running);
+  $("vault-add").disabled=r.running||$("vault-extra-list").children.length>=7;
+  $("vault-sync").disabled=r.running||!c.enabled;$("vault-cancel").classList.toggle("hidden",!r.running);
+  const finished=rows.filter(j=>j.state==="terminé").length;
+  $("vault-status").textContent=r.running?"Synchronisation… "+finished+"/"+rows.length+" destinations terminées":a.error?a.error:a.ok?a.notes+" notes archivées · "+(a.succeeded??1)+" destination(s) vérifiée(s)":"Pas encore de synchronisation.";
+  $("vault-progress-list").replaceChildren(...rows.map(j=>{
+    const row=el("div","note-item"),body=el("div","download-status"),bar=document.createElement("progress");row.append(body);
+    body.style.flex="1";bar.max=100;bar.setAttribute("aria-label","Synchronisation de "+j.directory);if(j.progress!=null)bar.value=j.progress;
+    body.append(el("strong","",j.directory),el("p","hint",vaultLine(j)),bar);return row
+  }));
+  if(r.running&&!vaultPreviousRunning){vaultSeen=true;vaultDismissed=false}
+  vaultPreviousRunning=r.running;
+  $("vault-chat-banner").classList.toggle("hidden",!vaultSeen||vaultDismissed);
+  if(vaultSeen&&!vaultDismissed){
+    const active=rows.find(j=>j.state==="copie"||j.state==="analyse")||rows.find(j=>j.state==="attente");
+    $("vault-chat-title").textContent=r.running?"Sauvegarde Atlas · "+finished+"/"+rows.length:"Sauvegarde Atlas · "+(a.ok?"Terminée":"À vérifier");
+    $("vault-chat-text").textContent=active?active.directory+" · "+vaultLine(active):$("vault-status").textContent;
+    const bar=$("vault-chat-bar");if(active?.progress!=null)bar.value=active.progress;else if(!r.running)bar.value=a.ok?100:0;else bar.removeAttribute("value");
+    $("vault-chat-hide").classList.toggle("hidden",r.running)
+  }
+}
 async function reloadVault(fill=false){
-  try{const r=await api("/api/vault"),c=r.config,a=r.result;
-    if(fill){$("vault-kind").value=c.location_kind||"local";$("vault-path").value=c.directory;$("vault-budget").value=c.budget_gib;$("vault-interval").value=c.interval_minutes;$("vault-sources").value=c.max_sources;$("vault-enabled").checked=c.enabled;$("vault-db").checked=c.backup_database}
-    $("vault-sync").disabled=r.running||!c.enabled;
-    $("vault-status").textContent=r.running?"Synchronisation…":a.error?a.error:a.ok?a.notes+" notes archivées · "+a.new_objects+" nouveaux objets · "+a.used_gib+" Gio utilisés":"Pas encore de synchronisation.";
-  }catch(e){$("vault-status").textContent=e.message}
+  if(vaultBusy&&!fill)return;vaultBusy=true;
+  try{drawVault(await api("/api/vault"),fill)}
+  catch(e){if($("storage-dialog").open)$("vault-status").textContent=e.message}
+  finally{vaultBusy=false}
 }
 $("storage-open").onclick=()=>{$("storage-dialog").showModal();reloadVault(true);loadPlaces()};
-$("vault-save").onclick=async()=>{try{if($("vault-db").checked&&!confirm("La base complète contient aussi des conversations et corrections privées. Confirmer cette sauvegarde sur ton partage de confiance ?"))return;await api("/api/vault/config",{directory:$("vault-path").value,location_kind:$("vault-kind").value,budget_gib:Number($("vault-budget").value),interval_minutes:Number($("vault-interval").value),max_sources:Number($("vault-sources").value),enabled:$("vault-enabled").checked,backup_database:$("vault-db").checked});await reloadVault(true)}catch(e){dialogError(e)}};
-$("vault-sync").onclick=async()=>{try{await api("/api/vault/run",{});await reloadVault()}catch(e){dialogError(e)}};
-setInterval(()=>{if($("managed-dialog").open)reloadManaged();if($("storage-dialog").open)reloadVault()},5000);
+$("vault-chat-open").onclick=()=>$("storage-open").click();
+$("vault-chat-hide").onclick=()=>{vaultDismissed=true;$("vault-chat-banner").classList.add("hidden")};
+$("vault-add").onclick=()=>vaultExtra();
+$("vault-pick").onclick=()=>chooseVaultFolder($("vault-path"),$("vault-pick"));
+$("vault-save").onclick=async()=>{try{if($("vault-db").checked&&!confirm("La base complète contient aussi des conversations et corrections privées. Confirmer cette sauvegarde sur toutes tes destinations de confiance ?"))return;drawVault(await api("/api/vault/config",{directory:$("vault-path").value,location_kind:$("vault-kind").value,budget_gib:Number($("vault-budget").value),interval_minutes:Number($("vault-interval").value),max_sources:Number($("vault-sources").value),enabled:$("vault-enabled").checked,backup_database:$("vault-db").checked,extra_destinations:vaultRows()}),true)}catch(e){dialogError(e)}};
+$("vault-sync").onclick=async()=>{try{const r=await api("/api/vault/run",{});vaultSeen=true;vaultDismissed=false;drawVault(r)}catch(e){dialogError(e)}};
+$("vault-cancel").onclick=()=>api("/api/vault/cancel",{}).then(drawVault,dialogError);
+setInterval(()=>{if($("managed-dialog").open)reloadManaged()},5000);
+setInterval(()=>reloadVault(),2000);
 
 $("backend-save").onclick=async()=>{try{if(Number($("backend-port").value)>0&&!confirm("Ce serveur local est-il sous ton contrôle et sans relais cloud ?"))return;await api("/api/backend/config",{port:Number($("backend-port").value)});await reloadManaged(true);refreshStatus()}catch(e){dialogError(e)}};
 
@@ -1894,7 +1968,7 @@ function hubRow(m,busy){
   const row=el("div","note-item installed-row"),text=el("div"),tags=el("div","installed-tags");
   text.append(el("strong","",m.label),el("small","",m.about+" "+placeText(m)+"."),fitLine(m));
   if(m.vision)tags.append(el("span","pill","Voit les images"));if(m.uncensored)tags.append(el("span","pill off","Sans refus"));if(m.llama&&!m.blocked)tags.append(secondTag());
-  if(m.installed)tags.append(el("span","pill tested","Installée"));if(tags.childElementCount)text.append(tags);
+  if(m.installed)tags.append(el("span","pill tested","Installée"));if(tags.childElementCount)text.append(tags);learningTag(text,m.learning);
   const b=iconButton("save","Installer",()=>hubInstall(m.id,m.gb,m.uncensored,m.label),"install-button");b.title="Installer "+m.label;b.setAttribute("aria-label",b.title);
   b.disabled=busy||m.blocked||m.state==="erreur"||!m.disk_ok;row.append(text);if(!m.installed)row.append(b);return row;
 }
@@ -1936,7 +2010,7 @@ function hubResult(r){
   const row=el("div","note-item installed-row"),text=el("div"),tags=el("div","installed-tags");
   text.append(el("strong","",r.id),el("small","",r.kind==="ollama"?"Ollama":[r.params_b?r.params_b.toLocaleString("fr-FR")+" milliards de paramètres":"",r.downloads.toLocaleString("fr-FR")+" téléchargements","modifiée le "+new Date(r.date).toLocaleDateString("fr-FR")].filter(Boolean).join(" · ")));
   if(r.uncensored){tags.append(el("span","pill off","Sans refus"));text.append(tags)}
-  row.append(text);
+  learningTag(text,{state:"unknown",label:"Compatibilité à vérifier",detail:"Vérification du fichier après installation."});row.append(text);
   if(r.kind==="ollama"){const b=iconButton("save","Installer",()=>hubInstallOllama(r),"install-button");row.append(b);return row}
   const b=button("Versions",async()=>{
     const old=row.querySelector(".hub-versions");if(old){old.remove();return}
@@ -1956,7 +2030,7 @@ function hubVersions(d){
   const good=d.variants.filter(v=>v.state!=="erreur"&&!v.weak),rest=d.variants.filter(v=>!good.includes(v));
   const line=v=>{
     const row=el("div","hub-version"),t=el("div");t.append(el("strong","",(v.quant||v.file)+" · "+placeText(v)+(v.best?" · conseillée":"")),fitLine(v));
-    if(v.weak&&!v.blocked)t.append(el("small","","Très compressée : réponses souvent mauvaises."));row.append(t);
+    if(v.weak&&!v.blocked)t.append(el("small","","Très compressée : réponses souvent mauvaises."));learningTag(t,v.learning);row.append(t);
     if(v.llama&&!v.blocked)row.append(secondTag());
     if(v.installed)row.append(el("span","pill tested","Installée"));
     else{const b=iconButton("save","Installer",()=>hubInstall(v.name,v.gb,d.uncensored),"install-button"),no=v.state==="erreur"||!v.disk_ok||d.gated;b.dataset.no=no?"1":"";b.disabled=no||hub.data?.download.active;b.title="Installer "+v.file;b.setAttribute("aria-label",b.title);row.append(b)}
@@ -2013,6 +2087,11 @@ function installButton(row,disabled){
   const b=iconButton("save","Installer",()=>installCatalog(row),"install-button");b.disabled=disabled;
   b.title="Installer "+row.name+" et l'utiliser";b.setAttribute("aria-label",b.title);return b;
 }
+function learningTag(parent,info){
+  if(!info)return;
+  const tag=el("span","pill "+(info.state==="compatible"?"tested":info.state==="conditional"?"warn":"off"),info.label);
+  tag.title=info.detail;parent.append(tag,el("small","",info.detail));
+}
 function trashButton(name,disabled){
   const b=iconButton("trash","",()=>askDelete(name),"trash-button");b.disabled=!!disabled;
   b.title="Supprimer "+name;b.setAttribute("aria-label",b.title);return b;
@@ -2032,6 +2111,7 @@ async function reloadInstalled(){
     for(const m of d.models){
       const row=el("div","note-item installed-row"),text=el("div"),tags=el("div","installed-tags");
       text.append(el("strong","",m.name),el("small","",m.label+" · "+goText(m.gb)));
+      learningTag(text,m.learning);
       if(m.name===chosen)tags.append(el("span","pill","Choisie dans le chat"));
       if(m.name===d.default)tags.append(el("span","pill","Par défaut"));
       if(m.second)tags.append(secondTag());
@@ -2055,7 +2135,7 @@ async function reloadInstalled(){
     if(d.ready&&!d.available.length)more.append(el("p","hint","Aucune autre IA du catalogue ne tient dans la mémoire et le disque de ce PC en ce moment."));
     for(const r of d.available){
       const row=el("div","note-item installed-row"),text=el("div");text.append(el("strong","",r.name),el("small","",r.label+" · "+goText(r.gb)));
-      row.append(text,installButton(r,busy));more.append(row);
+      learningTag(text,r.learning);row.append(text,installButton(r,busy));more.append(row);
     }
   }catch(e){$("installed-summary").textContent=e.message}
 }
@@ -2155,7 +2235,7 @@ async function reloadCatalog(){
   if(! $("catalogue-dialog").open)return;
   try{
     const c=await api("/api/catalogue"),busy=c.download.active||c.pipeline_download.active;
-    $("catalogue-hardware").textContent=c.hardware.ram_free+" Go RAM libre · "+(c.hardware.gpu.map(g=>g.name+" "+g.free+" Go libres").join(" / ")||"CPU") +" · disque Ollama libre "+c.ollama_disk_free+" Gio";
+    $("catalogue-hardware").textContent=c.hardware.ram_free+" Go RAM libre · "+([...(c.hardware.gpu||[]),...(c.hardware.gpu_other||[])].map(g=>g.name+" "+(g.free==null?g.vram+" Go VRAM totale":g.free+" Go libres")).join(" / ")||"CPU") +" · disque Ollama libre "+c.ollama_disk_free+" Gio";
     $("catalogue-progress").textContent=downloadText(c.download)||(c.ollama_ready?"Aucun téléchargement en cours.":"Le moteur est arrêté : Atlas le démarrera tout seul quand tu installeras une IA.");downloadActions("catalogue-actions",c.download);
     $("catalogue-bar").value=c.download.progress;
     for(const purpose of ["general","code"]){
@@ -2166,7 +2246,7 @@ async function reloadCatalog(){
     for(const r of c.models){
       const item=el("div","note-item"),desc=el("div");item.dataset.model=r.name;
       desc.append(el("strong","",r.name+" • "+r.label),el("small","",r.gb+" Go · "+(r.installed?"Installé":!r.disk_ok?"Disque insuffisant":r.fit?(r.multi_gpu?"Estimation multi-GPU":"Estimation compatible"):"Mémoire insuffisante")));
-      item.append(desc);
+      learningTag(desc,r.learning);item.append(desc);
       if(r.installed)item.append(button("Utiliser",()=>{useModel(r.name);$("catalogue-dialog").close()}),trashButton(r.name,busy));
       else item.append(installButton(r,busy||!r.fit||!r.disk_ok));
       $("catalogue-local").append(item);

@@ -1,0 +1,21 @@
+# Note de passation pour Claude — Atlas 0.65 (lot 1)
+Base : v0.64.0-exp, commit 76de5b9. Ne pas supprimer de fonctions ni modifier les thèmes/identité graphique. Ce lot est destiné à une PR brouillon, pas à une release ni à une mise à jour automatique. Conserver la version publique 0.64 tant que les autres demandes et les validations ne sont pas achevées.
+
+## Ajouts de ce lot
+- Vault : premier chemin historique conservé, `extra_destinations` (maximum huit archives). Un snapshot cohérent est partagé entre les destinations. Chaque archive possède son catalogue, son quota et ses résultats ; un échec NAS ne bloque pas définitivement les autres. Analyse, copie par chunks, vérification SHA-256 et remplacement atomique ; annulation conserve les fichiers validés. Endpoint `/api/vault/cancel`. UI : suivi dans Disques & NAS et bandeau du chat, mêmes composants.
+- Sliders en plus des champs numériques des ressources réseau. No GPU : VRAM slider désactivé ; AMD inclus dans l'affichage matériel. Le budget de poids disque à zéro signifie aucun budget.
+- `model_learning.py` : état et raison d'après le vrai chemin de poids Ollama, `greffe.facts`/`morceaux`, mémoire et espace disque ; `Evolution._slice_option` réutilise les contraintes. Les modèles distants/non téléchargés ne sont jamais déclarés modifiables sur un nom. La compatibilité n'est pas une promesse de gain : préparation, exercices fiables, examen et activation conservés. Une version modifiée est distincte de l'original. Les badges « Sans refus », « Installée », « Voit les images » et les autres restent en place, dans le catalogue ouvert comme classique.
+- Installation : automatique (après accord) selon modèle général qui tient dans le matériel/espace, en réutilisant une IA générale déjà présente. Ollama doit confirmer la présence du modèle après pull. Alias Qwen d'Atlas restent accessibles par le choix explicite Cerveau Atlas. Refus et consentement vision préservés.
+- Aide, README et historique actualisés avec les informations vérifiées.
+
+## Tests
+Nouveaux : `test_model_learning.py` (vrais petits GGUF dense et MoE, refus d'une architecture non reconnue même nommée Atlas, conditions, AMD/CPU, téléchargement confirmé), `test_vault_multiple.py` (deux destinations, même snapshot, octets/progression, reprise, refus de doublon, quota invalide, annulation et destination hors ligne). Tests existants ciblés et suite globale à exécuter. Ne pas confondre la simulation des téléchargements avec un vrai téléchargement Ollama sur Windows, ni des dossiers temporaires avec un NAS physique.
+
+## Suite demandée par Stéphane — ne pas annoncer comme réalisée
+- ACEE/DNGE/ANRE : activité et mesures réelles par réseau, progression, pourquoi 13 matières, exercices renouvelés à partir de discussions autorisées et fiches Savoir technique ; pas de promesse d'exercices infinis valides, ni d'intelligence prouvée par le seul nombre de neurones. Examen indépendant, déduplication et limites matérielles préservés.
+- Cluster intelligent : indiquer motif concret des choix de nœuds, ressources (CPU, AMD, NVIDIA), charge, compatibilité, attente/échec et différencier inférence, entraînement, stockage. Nouveaux neurones déjà visibles en 0.64 : vérifier avant de refaire.
+- Mode Professeur : bouton autonomie, consentement et limites ; examiner une voie locale sans exiger d'IA en ligne, distinguer générateur de corrections réellement vérifiables.
+- Studio de programmation autonome et Confier un travail : clarifier rôle et diagnostiquer parcours, ne pas effacer l'un ou l'autre. Retours réels sur travail et reprise ; expliquer Savoir technique.
+- Import local de skills et agents depuis un dossier ; pas d'exécution ou activation implicite de scripts importés, valider chemins et collisions.
+- Belle voix : option fidélité, conserver la voix d'origine et accent, ne pas inventer un résultat de clonage ou promettre correction fiable de tous les accents.
+- Validation visuelle complète dans l'interface existante et tests Windows réels sur CPU seul / AMD / NVIDIA autant que possible ; lancer CI et résoudre ses erreurs avant merge/release. Mettre à jour README/manuel/historique, numéro de version et packager seulement lorsque le périmètre est prêt.

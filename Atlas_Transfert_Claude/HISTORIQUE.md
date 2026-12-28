@@ -6,6 +6,13 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## 0.65.0 (en développement, pas encore publiée)
+
+- Plusieurs archives indépendantes sur disques/NAS ; copie vérifiée, suivi par octets, pourcentage, débit, estimation et annulation.
+- Catalogue : l'information d'apprentissage est ajoutée aux étiquettes existantes ; la compatibilité n'est pas déduite du nom du modèle.
+- Installation initiale : choix général du catalogue, vérification de la présence réelle après téléchargement, confirmation conservée. Alias Atlas toujours disponibles sur demande.
+- Curseurs CPU, RAM, VRAM et poids sur disque, avec saisie numérique conservée.
+
 ## Nouveau v0.64.0 : tes PC apprennent ensemble
 
 ### L'apprentissage se partage

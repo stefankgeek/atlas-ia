@@ -1590,7 +1590,7 @@ Voir aussi : [Mes IA installées](#mes-ia) · [Utiliser une IA déjà sur un dis
 <a name="mes-ia"></a>
 ### Mes IA installées
 
-Cette page montre les IA présentes sur ton PC, la place que prend chacune et celle qui est en mémoire.
+Cette page montre les IA présentes sur ton PC, la place que prend chacune, celle qui est en mémoire et la possibilité de modifier réellement ses poids par la méthode d'apprentissage morceau par morceau.
 
 **Pourquoi ?** Tu peux garder plusieurs IA, par exemple une pour discuter et une pour le code. Elles prennent de la place sur le disque, mais une IA qui ne sert pas ne ralentit pas ton PC.
 
@@ -1605,7 +1605,7 @@ Cette page montre les IA présentes sur ton PC, la place que prend chacune et ce
 
 **Exemple** : « Essai réussi · 38 tokens/s » : cette IA a vraiment répondu, à cette vitesse. « En mémoire · 100 % GPU » : elle est chargée dans la carte graphique et répond vite.
 
-**Conseil** : Si la mémoire manque quand tu changes d'IA, le moteur décharge l'ancienne tout seul : la première réponse est plus lente. Au redémarrage, Atlas revient à ton IA par défaut, ou à son choix automatique.
+**Conseil** : Les étiquettes d'apprentissage ne remplacent pas « Sans refus », « Voit les images » ou « Installée ». Compatible signifie que le fichier et les contraintes ont été vérifiés ; sous conditions indique les ressources manquantes ; mémoire uniquement indique un format non pris en charge par la méthode actuelle ; à vérifier signifie que le fichier n'a pas encore été confirmé. Les exemples validés et l'examen restent indispensables avant d'activer une nouvelle version. Les anciens noms Atlas sont facultatifs. Si la mémoire manque quand tu changes d'IA, le moteur décharge l'ancienne tout seul : la première réponse est plus lente. Au redémarrage, Atlas revient à ton IA par défaut, ou à son choix automatique.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/mes-ia.webp" alt="Capture : Mes IA installées" width="620">
 
@@ -1625,7 +1625,7 @@ Chaque PC garde ses propres IA. Sur un nouveau PC, il faut les installer de nouv
 - Une autre IA : ouvre le « Catalogue IA ».
 - Tes discussions et tes souvenirs : « Tout exporter » sur l'ancien PC, puis reprends ce dossier sur le nouveau.
 
-**Exemple** : Sur le nouveau PC, « Mes IA installées » montre seulement Qwen3. Installe le modèle Atlas, puis choisis-le dans le menu Modèle.
+**Exemple** : Sur le nouveau PC, « Mes IA installées » montre seulement Qwen3. Tu peux déjà discuter avec Qwen3, ou installer la variante Atlas si tu préfères son identité personnalisée. Les variantes Atlas ne sont pas obligatoires.
 
 **Conseil** : Si le nouveau PC a moins de mémoire, Atlas propose une version plus petite de la même IA. C'est normal.
 
@@ -4082,7 +4082,7 @@ Ces budgets disent quelle part de ce PC peut servir au modèle réparti entre pl
 
 - « Calcul » : automatique ou processeur.
 - « Rôle » : garde « Couches neuronales », l'autre choix est expérimental.
-- « Threads », « RAM » et « VRAM » : 0 veut dire automatique.
+- « Threads », « RAM » et « VRAM » : ajuste le curseur ou sa valeur numérique ; 0 veut dire automatique. Sur un PC sans GPU dédié, la VRAM n'est pas nécessaire.
 - « Budget poids sur disque » et « Charger les couches depuis le disque » vont ensemble, pour un PC qui manque de mémoire.
 - « Dossier neuronal » : où sont les gros fichiers du modèle.
 - Appuie sur « Enregistrer les ressources », puis redémarre NOEUD\_MODELE.bat.
@@ -4642,7 +4642,7 @@ Atlas peut mettre toutes les IA d'Ollama sur un autre disque, sans les retéléc
 
 **Exemple** : D:\\IA : tes IA iront dans D:\\IA\\modeles-ollama.
 
-**Conseil** : Choisis un SSD. Sur un disque dur ou un NAS, une IA met longtemps à se charger. Si le disque est débranché, Atlas te demande de le rebrancher et ne perd rien. L'application Ollama, si tu l'utilises à côté d'Atlas, cherche toujours dans l'ancien dossier.
+**Conseil** : Choisis un SSD local pour les IA actives et le NAS pour les sauvegardes. Déplacer les fichiers libère de l'espace sur C: ; cela n'ajoute ni RAM ni VRAM. Sur un disque dur ou un NAS, la vitesse de lecture et les coupures réseau peuvent ralentir surtout le chargement, et aussi le calcul si le moteur lit les poids depuis le disque en cours de réponse. Si le disque est débranché, Atlas te demande de le rebrancher et ne perd rien. L'application Ollama, si tu l'utilises à côté d'Atlas, cherche toujours dans l'ancien dossier.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/deplacer-ia.webp" alt="Capture : Déplacer les IA sur un autre disque" width="620">
 
@@ -4670,18 +4670,20 @@ Voir aussi : [Utiliser une IA déjà sur un disque](#ajouter-gguf) · [Déplacer
 <a name="bibliotheque-externe"></a>
 ### Utiliser un disque externe ou un NAS
 
-Atlas peut archiver ses connaissances sur un autre disque ou sur un NAS.
+Atlas peut archiver ses connaissances sur plusieurs disques ou NAS indépendants (jusqu'à huit destinations).
 
 **Comment faire**
 
 - Crée d'abord le dossier sur le disque ou le NAS.
 - Ouvre « Disques & NAS » et, dans « Archives et sauvegardes », choisis le type de support.
-- Écris le chemin complet du dossier.
+- Écris le chemin complet du dossier ou utilise « Parcourir ».
+- « Ajouter une destination » permet une seconde sauvegarde, avec son propre quota, sur un autre disque ou un NAS.
 - Coche « Activer l'archivage automatique », puis « Enregistrer ».
+- « Synchroniser maintenant » montre les octets copiés, le pourcentage, le débit et le temps restant estimé ; le suivi reste visible en haut du chat.
 
 **Exemple** : Z:\\Atlas pour un partage relié à une lettre, \\\\NAS\\Atlas pour un partage réseau.
 
-**Conseil** : Si Atlas dit « Dossier inaccessible », ouvre le partage dans l'Explorateur Windows pour te connecter, puis réessaie.
+**Conseil** : Chaque destination conserve une archive indépendante. Si l'une est hors ligne, l'autre continue une fois l'échec détecté. « Arrêter » préserve les fichiers déjà validés ; retire une destination sans effacer ses archives. La base active reste locale. La copie de la base complète inclut des conversations privées : n'utilise que des destinations de confiance. Si Atlas dit « Dossier inaccessible », ouvre le partage dans l'Explorateur Windows pour te connecter, puis réessaie.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/bibliotheque-externe.webp" alt="Capture : Utiliser un disque externe ou un NAS" width="620">
 
@@ -4690,7 +4692,7 @@ Voir aussi : [Taille et rythme de l'archive](#bibliotheque-limites) · [Sauvegar
 <a name="bibliotheque-limites"></a>
 ### Taille et rythme de l'archive
 
-Ces réglages limitent la place prise par l'archive et sa fréquence.
+Ces réglages limitent la place prise par chaque archive et la fréquence commune des synchronisations.
 
 **Comment faire**
 

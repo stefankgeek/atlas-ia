@@ -164,6 +164,7 @@ class State:
         self.setup.catalog=self.catalog   # « Tout installer » choisit la même IA que le guide
         self.router=Router(path,self.engine);self.studio.router=self.router   # v0.31.0 : IA choisie selon la demande
         self.installed=Installed(self)   # v0.22.0 : « Mes IA installées »
+        self.catalog.learning_check=self.hub.learning_check=self.installed.model_learning
         self.storage=self.engine.storage=Storage(self)   # v0.32.0
         from .protection import Protection
         self.protection=Protection(self)
@@ -956,6 +957,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(self.state.vault.configure(data))
             elif path == "/api/vault/run":
                 self.json(self.state.vault.trigger())
+            elif path == "/api/vault/cancel":
+                self.json(self.state.vault.interrupt())
             elif path == "/api/backend/config":
                 self.json(local_backend.configure(self.state.path,data))
             elif path == "/api/resources/config":
