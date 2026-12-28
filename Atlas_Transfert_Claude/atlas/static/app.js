@@ -1524,7 +1524,7 @@ async function loadLearning(fill=false){
     $("learning-state").textContent=stopping?"Arrêt en cours":r.running?"Recherche des pages":r.study.totals.waiting?"Lecture en cours":r.enabled?"Activée":"Arrêtée";
     $("learning-state").classList.toggle("off",!r.enabled&&!busy);
     $("learning-run").disabled=r.running||r.deep&&busy;learningStudy(r);
-    const a=r.last_result||{};if(a.time&&ops.lastLearningTime!==a.time){ops.lastLearningTime=a.time;loadNotes().catch(()=>{})}$("learning-result").textContent=a.deep?"Dernier cycle : "+siteCount(a.planned,"page à étudier","pages à étudier")+".":r.stored_sources+" sources automatiques enregistrées."+(a.time?" Dernier cycle : "+a.added+" nouvelles, "+a.updated+" actualisées, "+a.duplicate+" identiques.":"");
+    const a=r.last_result||{};if(a.time&&ops.lastLearningTime!==a.time){ops.lastLearningTime=a.time;loadNotes().catch(()=>{})}$("learning-result").textContent=a.deep?"Dernier cycle : "+siteCount(a.planned,"page à étudier","pages à étudier")+".":r.stored_sources+" sources automatiques enregistrées."+(a.time?" Dernier cycle : "+a.added+" nouvelles, "+a.updated+" actualisées, "+a.duplicate+" identiques.":"")+(a.collecte_sans_llm?" Collecte de texte sans LLM.":"");
     $("learning-next").textContent=r.enabled?"Prochain cycle prévu : "+new Date((r.last_run+r.interval_minutes*60)*1000).toLocaleString("fr-FR"):"Veille périodique inactive.";
     const errors=$("learning-errors");errors.replaceChildren();for(const e of a.errors||[])errors.append(el("p","",e));
     const hist=$("learning-history");hist.replaceChildren();
@@ -2929,8 +2929,8 @@ async function renderProgres(){
   x.append(table(["Réseau","État du précalcul","Calculs exacts","Consultations","Utilisations"],(d.experts||[]).map(r=>[nets.find(n=>n.id===r.id)?.titre||r.domain,r.state!=="actif"?"Ancienne version":r.ready?"Disponible si option active":r.tested==null?"Pas encore mesuré":"Non disponible",r.tested==null?"—":r.correct+" / "+r.tested,r.consulted,r.used])));
   const plan=panel("Programme d'apprentissage autonome");
   plan.append(configToggle("Prioriser les thèmes de mes corrections approuvées (sans apprendre leurs réponses ici)","curriculum_memory",d.config_mémoire),el("p","hint","Les thèmes détectés dans les discussions autorisées et corrections approuvées orientent le programme. Seuls des exercices calculables et vérifiables sont inventés ; les examens restent séparés."));
-  plan.append(configToggle("Apprendre automatiquement les thèmes vérifiables des fiches de savoir-faire (y compris les fiches reçues)", "curriculum_web", d.config_web),el("p","hint","ACEE travaille les compétences de base, DNGE entraîne les réseaux et ANRE compare les architectures lorsque le mode Évolution permanente est actif. Les réponses aux exercices viennent de calculs indépendants, pas des fiches elles-mêmes."));
-  plan.append(table(["Famille","Niveaux créés","Discussions autorisées","Corrections approuvées","Fiches web","Fiches techniques"],(d.programme||[]).map(r=>[r.titre,r.niveaux.join(", ")||"—",r.discussions,r.corrections,r.fiches_web||0,r.fiches.length? r.fiches.join(", "):"—"])));
+  plan.append(configToggle("Apprendre automatiquement les thèmes des pages Web collectées et des fiches de savoir-faire", "curriculum_web", d.config_web),el("p","hint","ACEE travaille les compétences de base, DNGE entraîne les réseaux et ANRE compare les architectures en mode Évolution permanente ou Indépendance stricte. Les pages brutes fonctionnent sans Ollama ni résumé LLM. Les réponses aux exercices viennent de calculs indépendants, pas des pages elles-mêmes."));
+  plan.append(table(["Famille","Niveaux créés","Discussions autorisées","Corrections approuvées","Sources et fiches web","Fiches techniques"],(d.programme||[]).map(r=>[r.titre,r.niveaux.join(", ")||"—",r.discussions,r.corrections,r.fiches_web||0,r.fiches.length? r.fiches.join(", "):"—"])));
   const c=panel("Est-ce qu'elle te comprend mieux ?");info(c,INFOS.evocomprehension,"cette mesure");
   c.append(d.compréhension.length?table(["Semaine du","Réponses","À côté, selon toi","Part","Réflexions automatiques","Réponses vérifiées dans le manuel"],d.compréhension.slice(-12).reverse().map(w=>[new Date(w.semaine+"T12:00").toLocaleDateString("fr-FR"),w.réponses,w.à_côté,w.réponses?pct(w.à_côté/w.réponses):"—",w.réflexions,w.manuel])):el("p","hint","La mesure commence à ta prochaine question."));
   const cw=d.compréhension[ d.compréhension.length-1 ];
@@ -2968,7 +2968,7 @@ async function renderACEE(){
           button("Enseigner ce fait / cette règle",async()=>{try{const r=await api("/api/evo/teach",{text:ta.value});out.replaceChildren(el("strong",null,"Appris."),el("div",null,"ACL : "+r.acl),el("div",null,r.contradictions?`${r.contradictions} contradiction(s) détectée(s) : le fait est marqué contesté.`:"Aucune contradiction."))}catch(e){dialogError(e)}},"secondary"));
   p3.append(ta,row,out);root.append(p3);
   const p4=panel("Curiosité : ce qu'ACEE veut apprendre ensuite");
-  p4.append(table(["Domaine","Priorité","Lacune","Progrès","Besoin observé","Fiches web","État"],d.curiosité.sujets.map(s=>[s.domaine,s.priorité,s.lacune,s.progrès,s.besoin,s.fiches_web||0,s.état])));
+  p4.append(table(["Domaine","Priorité","Lacune","Progrès","Besoin observé","Sources et fiches web","État"],d.curiosité.sujets.map(s=>[s.domaine,s.priorité,s.lacune,s.progrès,s.besoin,s.fiches_web||0,s.état])));
   root.append(p4);
   const p5=panel("Graphe des connaissances");
   p5.append(table(["Sujet","Relation","Objet","Confiance","Statut","Source"],d.graphe.edges.slice(0,80).map(f=>[f.subject.replaceAll("_"," "),f.relation,f.object.replaceAll("_"," "),pct(f.confidence),f.status,f.source])));
