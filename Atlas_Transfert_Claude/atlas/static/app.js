@@ -2932,6 +2932,8 @@ async function renderProgres(){
   plan.append(table(["Famille","Niveaux créés","Discussions autorisées","Corrections approuvées","Fiches web","Fiches techniques"],(d.programme||[]).map(r=>[r.titre,r.niveaux.join(", ")||"—",r.discussions,r.corrections,r.fiches_web||0,r.fiches.length? r.fiches.join(", "):"—"])));
   const c=panel("Est-ce qu'elle te comprend mieux ?");info(c,INFOS.evocomprehension,"cette mesure");
   c.append(d.compréhension.length?table(["Semaine du","Réponses","À côté, selon toi","Part","Réflexions automatiques","Réponses vérifiées dans le manuel"],d.compréhension.slice(-12).reverse().map(w=>[new Date(w.semaine+"T12:00").toLocaleDateString("fr-FR"),w.réponses,w.à_côté,w.réponses?pct(w.à_côté/w.réponses):"—",w.réflexions,w.manuel])):el("p","hint","La mesure commence à ta prochaine question."));
+  const cw=d.compréhension[ d.compréhension.length-1 ];
+  if(cw)c.append(el("p","hint",`Rappels contextualisés : ${cw.rappels_contextuels||0} · Relectures de cohérence : ${cw.relectures_coherence||0} · Alertes : ${cw.alertes_coherence||0} · Examen du rappel (règles, pas jugement du modèle) : ${cw.examen_contexte_total?cw.examen_contexte_ok+"/"+cw.examen_contexte_total:"—"}.`));
   out.push(c);
   const l=panel("Ce qu'elle a fait toute seule");
   l.append(d.étapes.length?table(["Date","Étape","Résultat","Détail"],d.étapes.map(e=>[when(e.ts),e.title,e.verdict,e.explanation])):el("p","hint","Rien encore."));

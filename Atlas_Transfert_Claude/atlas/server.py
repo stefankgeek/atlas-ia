@@ -1373,7 +1373,7 @@ class Handler(BaseHTTPRequestHandler):
                     project_block=block if pid and not online and not user.strip().startswith("=") else ""
                     if not online and not user.strip().startswith("=") and data.get("skills_mode","auto")!="off":
                         self.state.progress="Choix des skills et de l'agent…"
-                        agent,chosen=self.state.skill_select.select(user,str(data.get("agent","auto")),num_ctx=num_ctx or 8192)
+                        agent,chosen=self.state.skill_select.select(user,str(data.get("agent","auto")),num_ctx=num_ctx or 8192,history=m.messages(cid))
                         skills_context=context_block(agent,chosen,num_ctx or 8192)
                         skills_used=([agent] if agent else [])+chosen if skills_context else []
                     self.state.using={"agent":next((s["name"] for s in skills_used if s["kind"]=="agent"),""),"skills":[s["name"] for s in skills_used if s["kind"]=="skill"],"model":model,"end":0}
@@ -1417,9 +1417,14 @@ class Handler(BaseHTTPRequestHandler):
                         skills_context=skills_context,skills_used=skills_used,files=files,think=data.get("think") is True,images=images,
                         tools=tools,call_tool=lambda info,args:self.state.plus.call(info,args,sees),
                         approve=self.state.ask_approval,level=level if is_uncensored(model) else "normal",knowledge=knowledge,devices="" if online else self.state.core.brief(user),
-                        auto_think=data.get("auto_think",True) is not False)
+                        auto_think=data.get("auto_think",True) is not False,
+                        coherence_mode=self.state.hub.mode if not team and data.get("skills_mode","auto")!="off" and not is_uncensored(model) else "eco",
+                        excluded_chats=evo.config.get("excluded_chats",[]))
                     if not brief and not user.strip().startswith("="):
-                        self.state.journal.add(**{"réponses":1,"à_côté":bool(meta.get("misread")),"réflexions":bool(meta.get("auto_think")),"manuel":bool(meta.get("manual"))})
+                        coh=meta.get("coherence") or {}
+                        self.state.journal.context_exam()
+                        self.state.journal.add(**{"réponses":1,"à_côté":bool(meta.get("misread")),"réflexions":bool(meta.get("auto_think")),"manuel":bool(meta.get("manual")),
+                            "rappels_contextuels":bool(coh.get("contextual_recall")),"relectures_coherence":coh.get("status")=="reviewed","alertes_coherence":len(coh.get("issues",[]))})
                     if routing:meta["routing"]={k:routing[k] for k in ("domain","label","why","learned") if k in routing}
                     if meta.get("metrics",{}).get("tokens_per_sec"):self.state.parc.last_speed={k:meta["metrics"].get(k) for k in ("model","tokens_per_sec","timestamp")}
                     if team and not meta.get("metrics",{}).get("cancelled"):

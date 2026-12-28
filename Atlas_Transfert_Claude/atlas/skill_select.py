@@ -245,9 +245,11 @@ class Selector:
         return out
 
     # ----- sélection -----
-    def rank(self, text, kind, only_enabled=True, limit=10):
+    def rank(self, text, kind, only_enabled=True, limit=10, *, exclude_conversation=False):
         items = [i for i in self.library.active(kind)] if only_enabled else \
             [self.library.public(i) for i in self.library._all().values() if i["kind"] == kind]
+        if exclude_conversation:
+            items = [i for i in items if i.get("category") != "coherence-conversation"]
         if not items:
             return []
         by_id = {i["id"]: i for i in items}
@@ -263,23 +265,37 @@ class Selector:
             ranked = self._rerank(text, ranked, by_id)
         return [dict(by_id[i], score=round(s, 3)) for i, s in ranked[:limit]]
 
-    def select(self, text, agent="auto", max_skills=None, num_ctx=8192):
+    def select(self, text, agent="auto", max_skills=None, num_ctx=8192, history=()):
         """Renvoie (agent ou None, [skills]) avec leur corps, prêts à injecter."""
         n = self.config["max_skills"] if max_skills is None else max_skills
         from .page import wants_page
         page = wants_page(text)                                 # v0.45.0 : une page web prend le designer et son skill
         from .comprehension import about_atlas
-        chosen_agent, found = None, not about_atlas(text)       # v0.63.0 : sur Atlas lui-même, le manuel répond, pas un skill
+        from .conversation import contextual_query, roles
+        query = contextual_query(text, history)
+        role, methods = roles(text, history) if num_ctx > 2048 else ("", [])
+        chosen_agent, found = None, not about_atlas(text)
+        if not found and not history:role,methods="",[]       # v0.63.0 : sur Atlas lui-même, le manuel répond, pas un skill
         if agent not in ("auto", "none", "", None):
             chosen_agent = self.library.get(agent)
         elif agent == "auto":
-            best = [i for i in self.library.active("agent") if page and i["id"] == "builtin:agent:design"] or (self.rank(text, "agent", limit=1) if found else [])
+            best = [i for i in self.library.active("agent") if page and i["id"] == "builtin:agent:design"] or (self.rank(query, "agent", limit=1, exclude_conversation=True) if found else [])
             if best:
                 chosen_agent = self.library.get(best[0]["id"])
+            elif role:
+                ident = "builtin:agent:" + role
+                if any(a["id"] == ident for a in self.library.active("agent")):
+                    chosen_agent = self.library.get(ident)
         skills = [self.library.get(i["id"]) for i in self.library.active("skill") if page and n and i["id"] == "builtin:skill:belle-page-web"]
         skills += [s for s in (self.library.linked(chosen_agent) if chosen_agent and n else []) if s["id"] not in {k["id"] for k in skills}][:n - len(skills)]   # puis ceux de l'agent
         have = {s["id"] for s in skills}
-        skills += [self.library.get(s["id"]) for s in (self.rank(text, "skill", limit=n) if len(skills) < n and found else []) if s["id"] not in have][:n - len(skills)]
+        active = {i["id"] for i in self.library.active("skill")}
+        for name in methods[:3]:
+            ident = "builtin:skill:" + name
+            if len(skills) >= n: break
+            if ident in active and ident not in have:
+                skills.append(self.library.get(ident)); have.add(ident)
+        skills += [self.library.get(s["id"]) for s in (self.rank(query, "skill", limit=n, exclude_conversation=True) if len(skills) < n and found else []) if s["id"] not in have][:n - len(skills)]
         return chosen_agent, skills
 
     def suggest_for_folder(self, folder, limit=6):

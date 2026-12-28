@@ -113,40 +113,30 @@ def first_sentence(text, size):
     return (m[0] if m else text)[:size]
 
 
-def recall(history, budget):
-    """(rappel du début, messages) : les échanges récents en entier, tant qu'il y a de la place, et le reste en une ligne chacun."""
-    kept, left = [], max(1200, budget)
+def recall(history, budget, query=""):
+    """Messages récents et extrait structuré des demandes anciennes, bornés."""
+    kept, left = [], max(0, budget)
     share = int(left * .82)                                 # le reste est pour le rappel
     for k, h in enumerate(reversed(history)):
         room = min(share, int(share * .75) if k < 2 else 2500)
         if room < 300 or k >= 2 and len(h["content"]) > 4 * room:
             break
-        text = clip(h["content"], room)
+        text = clip(h["content"], room)[:room]
         kept.append({"role": h["role"], "content": text})
         share -= len(text)
     kept.reverse()
     while kept and kept[0]["role"] != "user" and len(kept) < len(history):
         kept.pop(0)                                         # une réponse sans sa question ne s'explique pas
-    old, lines = history[:len(history) - len(kept)], []
-    for k, h in enumerate(old):
-        if h["role"] == "user":
-            answer = old[k + 1]["content"] if k + 1 < len(old) and old[k + 1]["role"] == "assistant" else ""
-            lines.append("- Demande : " + first_sentence(h["content"], 180) + (" Réponse : " + first_sentence(answer, 160) if answer else ""))
-    if not lines:
-        return "", kept
-    size, chosen = max(300, budget - sum(len(x["content"]) for x in kept)), []
-    for line in [lines[0], *reversed(lines[1:])]:           # la toute première demande donne le but, puis les plus récentes
-        if size - len(line) < 0:
-            break
-        size -= len(line)
-        chosen.append(line)
-    chosen = chosen[:1] + chosen[1:][::-1]
-    return "DÉBUT DE LA DISCUSSION (rappel fait par Atlas, une ligne par échange) :\n" + "\n".join(chosen), kept
+    old = history[:len(history) - len(kept)]
+    from .conversation import digest
+    size = max(0, budget - sum(len(x["content"]) for x in kept))
+    return digest(old, query, size), kept
+
 
 
 class Journal:
     """Des nombres par jour : réponses, réponses jugées à côté, réflexions automatiques, réponses tirées du manuel. Aucun texte."""
-    KEYS = ("réponses", "à_côté", "réflexions", "manuel", "corrections")
+    KEYS = ("réponses", "à_côté", "réflexions", "manuel", "corrections", "rappels_contextuels", "relectures_coherence", "alertes_coherence", "examen_contexte_ok", "examen_contexte_total")
 
     def __init__(self, path):
         self.file, self.lock, self.days = Path(path) / "comprehension.json", threading.Lock(), {}
@@ -160,6 +150,18 @@ class Journal:
             day = self.days.setdefault(time.strftime("%Y-%m-%d"), dict.fromkeys(self.KEYS, 0))
             for k, n in what.items():
                 day[k] = day.get(k, 0) + int(n)
+            self.days = dict(sorted(self.days.items())[-400:])
+            secure_write(self.file, json.dumps(self.days, ensure_ascii=False).encode())
+
+    def context_exam(self):
+        day = time.strftime("%Y-%m-%d")
+        with self.lock:
+            if self.days.get(day, {}).get("examen_contexte_total"):
+                return
+            from .conversation import context_exam
+            ok, total = context_exam()
+            row = self.days.setdefault(day, dict.fromkeys(self.KEYS, 0))
+            row.update(examen_contexte_ok=ok, examen_contexte_total=total)
             self.days = dict(sorted(self.days.items())[-400:])
             secure_write(self.file, json.dumps(self.days, ensure_ascii=False).encode())
 

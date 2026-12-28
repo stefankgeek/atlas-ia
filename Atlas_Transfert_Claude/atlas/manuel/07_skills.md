@@ -11,7 +11,7 @@ Un skill est une fiche de méthode, un agent est un spécialiste. Atlas n'utilis
 Pourquoi: Ils donnent à l'IA une façon de travailler éprouvée, par exemple pour la sécurité ou les tests.
 Comment: Ouvre « Skills & agents » et choisis l'onglet « Skills » ou « Agents ». | Cherche un mot, ou filtre la liste. | Active ceux dont tu as besoin.
 Exemple: Cherche « godot » pour un projet de jeu, « seo » pour un site.
-Conseil: N'active pas tout : des skills trop nombreux rendent le choix automatique moins précis.
+Conseil: N'active pas tout : des skills trop nombreux rendent le choix automatique moins précis. Le pack de cohérence comprend douze méthodes et quatre spécialistes sans droits d'action ; Atlas en sélectionne quelques-uns par demande et respecte leur désactivation. L'agent explicitement choisi reste prioritaire.
 
 ## creer-discussion | Créer un skill ou un agent dans la discussion
 montre: .creation-card
