@@ -163,10 +163,10 @@ Conseil: Aux niveaux « Non censuré » et « Extrême », Atlas demande ton acc
 reglages: use-experts
 questions: à quoi sert experts réseau ; utiliser mes autres pc
 mots: réseau experts pc partage
-voir: inscrire-machine
-Cochée, Atlas envoie ta demande aux PC que tu as inscrits, puis fait la synthèse de leurs réponses.
+voir: reseau-calcul inscrire-machine
+Cochée, Atlas envoie ta demande à tes PC reliés et activés, puis fait la synthèse de leurs réponses.
 Pourquoi: Plusieurs modèles donnent plusieurs avis. Cela ne réunit pas leur mémoire.
-Comment: Inscris d'abord une machine dans « Réseau de calcul ». | Appuie sur « Options », sous la zone de texte. | Coche « Experts réseau » pour les demandes que tu acceptes de partager.
+Comment: Relie d'abord un PC dans « Réseau de calcul ». | Appuie sur « Options », sous la zone de texte. | Coche « Experts réseau » pour les demandes que tu acceptes de partager.
 Exemple: Un PC propose une solution, un autre la relit.
 
 ## travail-a-plusieurs | Le travail à plusieurs

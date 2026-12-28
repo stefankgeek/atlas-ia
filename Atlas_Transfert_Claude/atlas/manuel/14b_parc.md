@@ -9,7 +9,7 @@ mots: datacenter puissance appareils pool distribué mode performance économie 
 voir: parc-ajouter parc-ia parc-limites parc-securite
 Tes PC, téléphones, tablettes, Raspberry Pi et NAS peuvent aider Atlas. Chacun reçoit seulement ce qu'il sait faire, et un appareil qui ralentit l'ensemble est laissé de côté.
 Pourquoi: Tu profites d'appareils que tu as déjà, sans abonnement et sans service sur Internet.
-Comment: Ouvre « Appareils connectés », puis « Mini-datacenter », et appuie sur « Démarrer ». Un téléphone relié le démarre tout seul. | « Tout appareil relié prête sa puissance » est coché d'avance : chacun travaille dès sa connexion. |  « Automatique » convient à presque tout le monde. | « Performance » garde tous les appareils prêts, et ce PC prend lui-même ses notes de fond tant qu'il est libre. | « Capacité maximale » utilise d'abord leur mémoire. | « Économie d'énergie » choisit la réponse qui consomme le moins. | « Apprentissage continu » lance une petite expérience par heure, même sans autre appareil.
+Comment: Ouvre « Appareils connectés », puis « Mini-datacenter », et appuie sur « Démarrer ». Un téléphone relié le démarre tout seul. | « Tout appareil relié prête sa puissance » est coché d'avance : chacun travaille dès sa connexion. |  « Automatique » convient à presque tout le monde. | « Performance » garde tous les appareils prêts, et ce PC prend lui-même ses notes de fond tant qu'il est libre. | « Capacité maximale » utilise d'abord leur mémoire. | « Économie d'énergie » choisit la réponse qui consomme le moins. | « Apprentissage continu » lance une petite expérience par quart d'heure, même sans autre appareil.
 Exemple: PC allumé, vieux portable branché, mode Automatique : le PC répond, le portable entraîne de petits réseaux.
 Conseil: Demande dans le chat « Vois-tu les téléphones connectés ? » : Atlas répond avec leur état réel. Une IA en ligne ne le reçoit jamais. Ajoute, change ou retire une machine ou une carte quand tu veux : Atlas la mesure de nouveau et s'adapte. Les mémoires des appareils ne fusionnent pas : chacun garde sa part et le réseau les relie. Les watts marqués « estimés » sont des ordres de grandeur, le reste est mesuré.
 
@@ -19,12 +19,26 @@ fenetre: pc-dialog
 reglages: pc-bell pc-home bell-time bell-free
 questions: inviter un autre pc ; relier deux pc sans copier de lien ; prêt éphémère ou permanent ; mon autre pc n'apparaît pas ; accepter une invitation ; relier deux pc sans tailscale
 mots: inviter invitation bouton accepter éphémère permanent autre pc code tailscale réseau local sonnette
-voir: parc-puissance parc-rejoindre parc-securite
+voir: savoir-partage reseau-calcul parc-puissance parc-securite
 Ton PC trouve tes autres PC où Atlas est ouvert. Tu cliques sur « Inviter », tu acceptes sur l'autre PC, et c'est relié : aucun lien à copier.
 Pourquoi: Le plus difficile était de transporter le lien. Ici il voyage tout seul, chiffré, entre tes deux PC.
-Comment: Ouvre Atlas et Tailscale sur les deux PC, avec le même compte. | Sur le PC à aider : « Appareils connectés », « Mes autres PC », puis « Inviter ». | Sur l'autre PC, une fenêtre s'ouvre : vérifie que le code est le même. | Règle la puissance, choisis la durée, puis « Accepter ». | Pour 1, 4, 12 ou 24 heures, le prêt s'arrête tout seul, ou dès que tu fermes Atlas. « Toujours » reprend à chaque ouverture.
+Comment: Ouvre Atlas et Tailscale sur les deux PC, avec le même compte. | Sur le PC à aider : « Appareils connectés », « Mes autres PC », puis « Inviter ». | Sur l'autre PC, une fenêtre s'ouvre : vérifie que le code est le même. | Règle la puissance, choisis la durée, puis « Accepter ». | Pour 1, 4, 12 ou 24 heures, le prêt s'arrête tout seul, ou dès que tu fermes Atlas. « Toujours » reprend à chaque ouverture. | Choisis aussi ce que les deux PC partagent de leur apprentissage.
 Exemple: Le soir, le PC fixe invite le PC du salon pour 4 heures à 80 %.
-Conseil: Les deux Atlas doivent avoir la version 0.63.0 ou plus. Sans Tailscale, coche « Aussi sur le réseau de la maison » sur les deux PC : rien ne sort alors de chez toi, mais Windows peut demander une autorisation, et son pare-feu bloque souvent un réseau classé « Public ». Tailscale connaît le nom et l'adresse de tes appareils, jamais ce qu'ils s'échangent.
+Conseil: Les deux Atlas doivent avoir la version 0.63.0 ou plus, et 0.64.0 pour partager l'apprentissage. Sans Tailscale, coche « Aussi sur le réseau de la maison » sur les deux PC : rien ne sort alors de chez toi, mais Windows peut demander une autorisation, et son pare-feu bloque souvent un réseau classé « Public ». Tailscale connaît le nom et l'adresse de tes appareils, jamais ce qu'ils s'échangent.
+
+## savoir-partage | Partager l'apprentissage entre tes PC
+ouvre: pcs-open
+fenetre: pc-dialog
+montre: #pc-linked
+reglages: bell-share
+questions: partager l'apprentissage entre mes pc ; retrouver mes discussions sur mon autre pc ; synchroniser deux atlas ; partager mes souvenirs entre pc ; ne pas partager mes discussions ; est-ce que mes pc apprennent ensemble
+mots: partager partage apprentissage synchroniser synchronisation discussions souvenirs réseaux neurones fiches corrections pc reliés
+voir: parc-autres-pc reseau-calcul parc-reseaux creations
+Ce qu'un PC apprend sert aussi aux autres. Toutes les minutes, tes PC reliés comparent ce qu'ils savent et s'envoient seulement ce qui manque.
+Pourquoi: Un site lu ou un réseau entraîné sur un PC n'est plus à refaire sur l'autre.
+Comment: Dans « Mes autres PC », partie « Tes PC reliés », choisis sous chaque PC. | « Rien » : seulement la puissance. | « Réseaux de neurones et exercices » : rien de personnel. | « Aussi les fiches, sites lus, leçons et corrections » : tout ce qu'Atlas a appris, sans tes discussions. | « Tout, avec mes discussions et mes souvenirs » : pour tes propres PC seulement.
+Exemple: Le portable lit un site le soir ; le lendemain, le PC fixe répond avec ses fiches.
+Conseil: Un réseau reçu repasse l'examen ici, et sert seulement s'il fait mieux ; il faut PyTorch. Une discussion, un souvenir, une leçon ou une correction que tu supprimes l'est sur tous tes PC. Une création éteinte ou supprimée ici ne revient pas par un autre PC. Si tu écris dans la même discussion sur deux PC à la fois, les deux versions sont gardées. Tes documents et fichiers joints restent où ils sont. Un prêt pour quelques heures ne partage que les réseaux et les exercices. Par défaut seuls les réseaux et exercices sont partagés, même sur une ancienne liaison. Pour les fiches ou les discussions, choisis explicitement le niveau voulu sur les deux PC. Si les deux PC ont un choix différent, le plus prudent gagne.
 
 ## parc-puissance | Choisir la puissance prêtée, en %
 ouvre: pcs-open
@@ -76,7 +90,7 @@ mots: entraîner réseaux neurones concours architectures commun fédéré dnge 
 voir: mini-datacenter dnge-anre reflexes
 Tes appareils peuvent entraîner ensemble de tout petits réseaux de neurones, pour l'usine neuronale d'Atlas.
 Pourquoi: Même un vieux téléphone peut entraîner un petit réseau. C'est le travail qui se partage le mieux.
-Comment: Sans rien faire : quand un appareil relié est libre, Atlas lance une expérience, au plus une par heure. Ce PC se repose, et il la continue seul si l'appareil s'en va. | Pour en lancer une toi-même, choisis un exercice. | « Concours d'architectures » : huit réseaux partent, les moins bons sont éliminés. | « Entraînement en commun » : chaque appareil apprend sur sa part des exemples, puis Atlas fait la moyenne. | Appuie sur « Lancer l'expérience ».
+Comment: Sans rien faire : quand un appareil relié est libre, Atlas lance une expérience, au plus une par quart d'heure. Ce PC se repose, et il la continue seul si l'appareil s'en va. | Pour en lancer une toi-même, choisis un exercice. | « Concours d'architectures » : huit réseaux partent, les moins bons sont éliminés. | « Entraînement en commun » : chaque appareil apprend sur sa part des exemples, puis Atlas fait la moyenne. | « Agrandir le réseau en service » : tes machines lui ajoutent des neurones ou des couches, et le grand ne le remplace que s'il répond mieux. | Appuie sur « Lancer l'expérience ».
 Exemple: « Inverser une suite de 5 chiffres », entraîné en commun par un PC et un téléphone.
 Conseil: Ton IA principale n'est jamais modifiée par une autre machine. Ce PC refait chaque note et garde un test que personne n'a vu : un réseau moins bon que celui en service est refusé. Pour le mettre en service, ce PC a besoin de PyTorch ; sans lui, le réseau est gardé de côté. Ces réseaux restent minuscules : ils ne rendent pas ton IA du chat plus savante.
 
@@ -100,7 +114,7 @@ voir: parc-autres-pc parc-puissance parc-securite
 Le plus simple est l'invitation d'un clic, dans « Mes autres PC ». Coller une invitation reste possible quand les deux PC ne se trouvent pas.
 Comment: Sur le PC qui sera aidé, « Ajouter un appareil », puis copie la ligne « atlas: » sous « Un autre PC ». | Sur le PC qui aide, colle-la et appuie sur « Rejoindre ». | « L'autre PC ne répond pas » : allume Tailscale sur les deux PC, et vérifie que le mini-datacenter de l'autre est démarré. | « Ne plus prêter ce PC » coupe tout et efface le lien.
 Exemple: Le PC fixe garde tes discussions, le portable lui prête sa mémoire.
-Conseil: Quand Windows classe le réseau en « Public », son pare-feu bloque la liaison directe ; Tailscale l'évite. Tes conversations et tes fichiers ne sont pas partagés entre les deux Atlas. Atlas doit rester ouvert sur les deux PC, à la même version.
+Conseil: Quand Windows classe le réseau en « Public », son pare-feu bloque la liaison directe ; Tailscale l'évite. Relié avec une ligne collée, un PC ne partage que les réseaux et les exercices, tant que tu ne choisis pas plus. Atlas doit rester ouvert sur les deux PC, à la même version.
 
 ## parc-telephone | Faire calculer un iPhone ou un Android sans rien installer
 ouvre: phone-open
@@ -123,4 +137,4 @@ Tout est chiffré, chaque appareil a son propre jeton, et rien n'est ouvert vers
 Pourquoi: Le programme de partage de mémoire de llama.cpp n'est pas sûr tout seul. Atlas ne l'expose jamais : il reste enfermé dans le lien chiffré de l'appareil.
 Comment: « Arrêt d'urgence » coupe chaque calcul en quelques secondes. | « Tout éteindre » ferme en plus la porte. | « Retirer l'appareil » lui enlève l'accès tout de suite.
 Exemple: Au premier démarrage, Windows demande s'il faut autoriser Atlas sur le réseau : accepte pour les réseaux privés seulement.
-Conseil: La porte utilise le port 47814, les invitations le port 47815, et chacun refuse toute adresse extérieure à ta maison ou à Tailscale. Ne l'ouvre jamais sur ta box. Un appareil qui porte des couches d'une IA voit passer des calculs tirés de tes questions : n'ajoute que des appareils à toi.
+Conseil: La porte utilise le port 47814, les invitations le port 47815, et chacun refuse toute adresse extérieure à ta maison ou à Tailscale. Ne l'ouvre jamais sur ta box. Un appareil qui porte des couches d'une IA voit passer des calculs tirés de tes questions : n'ajoute que des appareils à toi. Tes discussions ne vont que sur un PC relié pour toujours, avec « Tout, avec mes discussions et mes souvenirs ».

@@ -2,16 +2,27 @@
 ouvre: cluster-open
 fenetre: cluster-dialog
 
-## inscrire-machine | Relier un autre PC
+## reseau-calcul | Activer ou désactiver un PC relié
+montre: #cluster-linked
+questions: mes pc se reconnectent tout seuls ; désactiver un pc sans le supprimer ; mettre un pc en pause ; mon pc relié est éteint ; réseau de calcul ; retirer un pc relié
+mots: réseau calcul activer désactiver pause interrupteur reconnexion automatique relié liste
+voir: parc-autres-pc savoir-partage inscrire-machine
+Un PC accepté une fois se reconnecte tout seul dès qu'Atlas y est ouvert, et reste dans la liste même éteint.
+Pourquoi: Tu relies tes PC une fois, puis tu choisis d'un clic qui travaille.
+Comment: « Inviter un PC » en ajoute un. | L'interrupteur « Activé » le met en pause : il ne travaille plus et n'échange plus rien, mais il garde sa place. | Remets-le quand tu veux : il repart aussitôt. | « Retirer » coupe la liaison pour de bon.
+Exemple: Tu joues sur le PC du salon : désactive-le ici, puis réactive-le après.
+Conseil: Un prêt pour quelques heures ne se reconnecte pas après sa fin. C'est la même liste que « Mes autres PC » : rien à relier deux fois. Avec « Experts réseau », chaque PC activé donne aussi un avis avec sa propre IA.
+
+## inscrire-machine | Inscrire une machine à la main
 reglages: node-name node-url node-id node-secret node-fingerprint
 saisie: node-name=PC atelier ; node-url=https://192.168.1.50:9443 ; node-id=identifiant-affiche ; node-fingerprint=empreinte-affichee-sur-l-autre-pc
 valeur: ip
 questions: ajouter un pc ; relier deux ordinateurs ; où mettre l'adresse de l'autre pc ; empreinte sha-256 ; secret d'accès ; noeud atlas
 mots: nœud machine réseau https secret empreinte certificat identifiant ip
-voir: adresse-ip experts-reseau ports-reseau noeud-refuse
-Un autre PC peut répondre avec son propre modèle et aider le tien.
+voir: reseau-calcul adresse-ip experts-reseau ports-reseau noeud-refuse
+Un PC sans fenêtre, comme un serveur, peut répondre avec son propre modèle. Pour un PC où Atlas s'ouvre normalement, invite-le plutôt d'un clic.
 Pourquoi: Deux PC donnent deux avis ou se partagent le travail. Leur mémoire n'est pas réunie.
-Comment: Sur l'autre PC, installe Atlas et un modèle, puis ferme Atlas. | Lance NOEUD_ATLAS.bat et écris l'adresse IP de cet autre PC. | Il affiche un identifiant, un secret et une empreinte : laisse sa fenêtre ouverte. | Sur ton PC, ouvre « Réseau de calcul » et recopie ces informations. | Appuie sur « Vérifier et inscrire ».
+Comment: Sur l'autre PC, installe Atlas et un modèle, puis ferme Atlas. | Lance NOEUD_ATLAS.bat et écris l'adresse IP de cet autre PC. | Il affiche un identifiant, un secret et une empreinte : laisse sa fenêtre ouverte. | Sur ton PC, ouvre « Réseau de calcul », puis « Inscrire une machine à la main », et recopie ces informations. | Appuie sur « Vérifier et inscrire ».
 Exemple: Adresse https://192.168.1.50:9443, où 192.168.1.50 est l'adresse de l'autre PC.
 Conseil: « Tester les connexions » montre la mémoire, la carte et la vitesse de chaque PC, et s'il est prêt. Une demande ne part qu'aux PC prêts ; le plus rapide relit. « Retirer » coupe son accès. Vérifie l'empreinte sur l'écran de l'autre PC, pas par message. L'adresse affichée ci-dessus est celle de CE PC.
 

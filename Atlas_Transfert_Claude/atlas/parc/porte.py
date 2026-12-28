@@ -183,11 +183,11 @@ class Handler(BaseHTTPRequestHandler):
                 return self.out(200, client_source(), "application/octet-stream")
             if self.path == "/tunnel":
                 return self.tunnel(parc, device)
-            action = {"/battement": parc.beat, "/tache": parc.next_task, "/resultat": parc.result, "/adieu": parc.goodbye}.get(self.path)
+            action = {"/battement": parc.beat, "/tache": parc.next_task, "/resultat": parc.result, "/adieu": parc.goodbye, "/savoir": parc.learn}.get(self.path)
             if not action:
                 return self.out(404, {"error": "Action inconnue."})
             data = self.body(n)
-            what = {"/battement": "Battement de cœur", "/tache": "Demande de travail", "/resultat": "Résultat d'un travail", "/adieu": "Fin du prêt"}[self.path]
+            what = {"/battement": "Battement de cœur", "/tache": "Demande de travail", "/resultat": "Résultat d'un travail", "/adieu": "Fin du prêt", "/savoir": "Apprentissage partagé"}[self.path]
             paquets.emit("SYNC" if self.path == "/battement" else "PKT", "dev:" + str(device), "s:parc", what, json.dumps(data).encode() if n < 100_000 else None, n, state="envoi")
             answer = action(device, data)
             self.out(200, answer)

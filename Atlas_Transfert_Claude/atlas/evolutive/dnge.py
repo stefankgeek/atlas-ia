@@ -43,6 +43,40 @@ def neurons(layers):
     return sum(neurons(x["corps"]) if x["op"] == "résiduel" else x.get("dim", 0) if x["op"] in ("dense", "gru", "conv1d") else 0 for x in layers)
 
 
+def leaves(layers, path=()):
+    """Neurones de chaque couche, d'après sa place : {(3,): 256, (5, 0): 128…}. Un bloc résiduel est ouvert."""
+    out = {}
+    for i, x in enumerate(layers):
+        if x["op"] == "résiduel":
+            out.update(leaves(x["corps"], path + (i,)))
+        elif n := neurons([x]):
+            out[path + (i,)] = n
+    return out
+
+
+def newborn(store, net, since):
+    """Neurones de ``net`` nés après ``since``, couche par couche du premier niveau : {3: 128}.
+
+    Un réseau sorti de l'usine part de zéro : tous ses neurones sont nés avec lui. Une croissance garde ceux de son parent :
+    seuls les neurones ajoutés sont neufs, à la fin de leur couche."""
+    chain = [net]
+    while chain[-1]["created"] >= since and chain[-1]["origin"].startswith("croissance") and chain[-1]["parent"] and len(chain) < 200:
+        parent = store.one("SELECT id,spec,origin,created,parent FROM networks WHERE id=?", (chain[-1]["parent"],))
+        if not parent:                                          # ancêtre supprimé : on ne sait plus ce qui est neuf
+            return {}
+        chain.append(parent)
+    young, before = {}, {}
+    for n in reversed(chain):
+        now = leaves(json.loads(n["spec"])["couches"])
+        if n["created"] >= since:
+            young = {k: min(size, young.get(k, 0) + max(0, size - before.get(k, 0))) for k, size in now.items()}
+        before = now
+    out = {}
+    for path, n in young.items():
+        out[path[0]] = out.get(path[0], 0) + n
+    return {k: n for k, n in out.items() if n}
+
+
 def grown_name(spec, step):
     """Nom d'un réseau qui a grandi : le nom de départ et les trois dernières étapes, pour rester lisible."""
     first, *steps = (spec.get("nom") or "réseau").split("+")

@@ -14,6 +14,9 @@
 .nl-canvas,.nl-labels{position:absolute;inset:0;width:100%;height:100%;display:block}/* Couleurs lues par le dessin (neural.js) : texte des noms et fond derrière eux. */
 .nl-labels{color:var(--ink);caret-color:var(--bg);touch-action:none;cursor:grab}.nl-labels:active{cursor:grabbing}.nl-labels.nl-point{cursor:pointer}
 .nl-note{position:absolute;inset:auto 0 50%;margin:0;text-align:center;color:var(--d);pointer-events:none}
+.nl-births{position:absolute;z-index:1;top:12px;left:12px;width:min(310px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;background:color-mix(in srgb,var(--paper) 90%,transparent);border:1px solid var(--e);border-radius:10px;font-size:12.5px;color:var(--ink)}.nl-births[hidden],.nl-births-body[hidden]{display:none}
+.nl-births.nl-new{border-color:light-dark(#b37000,#ffcc33)}.nl .nl-births-head{display:block;width:100%;border:0;background:none;text-align:left;font-weight:600;font-size:14px;padding:9px 12px}.nl-new .nl-births-head{color:light-dark(#8a5200,#ffd566)}
+.nl-births-body{padding:0 12px 11px;display:grid;gap:6px}.nl-births-body p{margin:0;color:var(--d)}.nl .nl-birth{display:grid;gap:1px;text-align:left;padding:6px 9px}.nl-birth b,.nl-birth span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nl-birth b{font-weight:600}.nl-birth span{color:var(--d)}
 .nl-side{grid-area:side;border-left:1px solid var(--l);padding:14px;overflow:auto;background:color-mix(in srgb,var(--paper) 70%,transparent);min-width:0}
 .nl-side h3{margin:2px 0 10px;font-size:16px;overflow-wrap:anywhere;color:var(--ink)}.nl-side h4{margin:16px 0 6px;font-size:13px;color:var(--ink)}.nl-side small,.nl-hint{color:var(--d);font-size:12.5px}.nl-side p{margin:0 0 8px}
 .nl-side .nl-main{margin-top:14px;width:100%}

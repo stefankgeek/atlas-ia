@@ -1130,7 +1130,7 @@ class Client:
         if d.get("hosts") and sorted(d["hosts"]) != sorted(self.config["hosts"]):       # le PC a changé d'adresse : gardé pour la prochaine fois
             self.link.hosts = [h for h in self.link.hosts if h in d["hosts"]] + [h for h in d["hosts"] if h not in self.link.hosts]
             self.config["hosts"] = list(self.link.hosts)
-            save(self.config)
+            save({**self.config, **(load() or {}), "hosts": self.config["hosts"]})     # Atlas a pu y noter d'autres choix entre-temps
         return d
 
     def beating(self):

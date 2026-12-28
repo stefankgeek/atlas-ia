@@ -2,6 +2,7 @@
 # - Pull request / push sur main : tests + fabrication du zip et du Setup.exe (artefacts téléchargeables).
 # - Tag v* (ex. v0.8.1-exp) : idem, puis publication d'une Release GitHub avec les fichiers
 #   que la mise à jour automatique d'Atlas télécharge (atlas_v*.zip + SHA256SUMS.txt).
+# - Exception demandée pour la 0.64.0-exp : publication unique sur main après les tests et après la 0.63.2-exp.
 name: Version Atlas
 
 on:
@@ -59,6 +60,7 @@ jobs:
       - run: python -m unittest discover -s tests -p test_croissance.py -v
       - run: python -m unittest discover -s tests -p test_fiabilite_neuronale.py -v
       - run: python -m unittest discover -s tests -p test_parc.py -v
+      - run: python -m unittest discover -s tests -p test_echange.py -v
       - run: python -m pip install -r requirements-pipeline.txt
       - run: python -m unittest discover -s tests -p test_pipeline_neural.py -v
       - run: python -m unittest discover -s tests -p test_morceaux.py -v
@@ -181,8 +183,14 @@ jobs:
           if ("$reste" -ne "qwen") { Write-Error "Il reste : $reste"; exit 1 }
 
   publier:
-    if: github.ref_type == 'tag' || (github.event_name == 'workflow_dispatch' && inputs.publier && github.ref == 'refs/heads/main')
-    needs: [windows, depuis-ancienne]
+    # Ne pas publier une PR ; la 0.64.0-exp peut être publiée une seule fois après fusion sur main.
+    # Les autres versions gardent leur fonctionnement par tag ou déclenchement manuel.
+    if: >-
+      !cancelled() && needs.windows.result == 'success' && needs.depuis-ancienne.result == 'success' &&
+      (github.ref_type == 'tag' ||
+      (github.event_name == 'workflow_dispatch' && inputs.publier && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.windows.outputs.version == '0.64.0-exp' && needs.voix.result == 'success'))
+    needs: [windows, depuis-ancienne, voix]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -196,7 +204,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_type == 'tag' && github.ref_name || format('v{0}', needs.windows.outputs.version) }}
+          AUTO_064: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.windows.outputs.version == '0.64.0-exp' }}
         run: |
+          if [ "$AUTO_064" = "true" ]; then
+            # Ne jamais écraser une publication existante, ni dépasser la 0.63.2 avant sa sortie.
+            if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              echo "La release $TAG existe déjà : aucune modification."; exit 0
+            fi
+            gh release view v0.63.2-exp --repo "$GITHUB_REPOSITORY" >/dev/null || { echo "La 0.63.2 doit être publiée en premier."; exit 1; }
+          fi
           # Marquée « Latest » même pour une version -exp : Atlas reconnaît lui-même les
           # préversions grâce au suffixe et applique son canal (ATLAS_UPDATE_CANAL).
           gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --title "Atlas $TAG" \

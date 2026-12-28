@@ -6,6 +6,44 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.64.0 : tes PC apprennent ensemble
+
+### L'apprentissage se partage
+
+- **Dans les deux sens** : toutes les minutes, tes PC reliés comparent ce qu'ils savent et s'envoient ce qui manque : réseaux de neurones, exercices, pages lues, fiches, leçons, corrections. Rien n'arrive en double, et une coupure ne fait que retarder la suite.
+- **Le meilleur réseau gagne** : un réseau reçu repasse l'examen sur ce PC, et ne sert que s'il fait mieux.
+- **Discussions et souvenirs**, si tu choisis « Tout » sur les deux PC : seulement entre des PC reliés pour toujours. Par défaut, une liaison partage uniquement les réseaux et exercices. Une suppression est suivie partout. Si une discussion continue sur deux PC à la fois, les deux versions sont gardées.
+- **Ce que tu éteins reste éteint** : une création éteinte ou supprimée ici ne revient pas par un autre PC.
+- **Jamais envoyés** : tes documents et fichiers joints. Un PC prêté pour quelques heures ne reçoit que des réseaux et des exercices.
+
+### Réseau de calcul
+
+- Un PC accepté se reconnecte tout seul, au démarrage comme au retour du réseau, même si son adresse a changé.
+- Il reste dans la liste, même éteint, avec un interrupteur « Activé » ou « Désactivé ». « Retirer » est à part.
+- « Mes autres PC » et « Réseau de calcul » montrent la même liste : rien à relier deux fois.
+- « Experts réseau » demande aussi un avis à ces PC.
+
+### Des réseaux qui grandissent
+
+- Les machines libres agrandissent d'abord les réseaux les plus faibles, au plus une fois par quart d'heure. Le grand remplace le petit seulement s'il répond mieux.
+
+- **Fiabilité conservée** : les corrections de la 0.63.2 protègent aussi les réseaux reçus pendant une activation concurrente. Le partage reste expérimental.
+
+Code : `atlas/parc/echange.py`, `atlas/parc/apprentissage.py`, `atlas/evolutive/usine.py`, `atlas/cluster.py`. Tests : `tests/test_echange.py`.
+
+### Les nouveaux neurones se voient dans Neural Live (complément de Claude intégré dans la 0.64)
+
+Les réseaux créés par l'intelligence évolutive étaient bien là, mais montrés comme de simples points « en veille », avec un nom technique. Rien ne disait qu'ils venaient de naître.
+
+- **Un cadre les compte** : nombre de nouveaux neurones, réseaux en service, et les derniers nés avec leur note et leur âge. Un clic emmène au réseau. Si rien n'a été créé, ou si l'intelligence évolutive est éteinte, il le dit.
+- **Un point par neurone** autour de chaque réseau. Doré : né depuis moins de 24 heures. Quand un réseau grandit, seuls les neurones ajoutés sont dorés.
+- **Des noms clairs** : « la loi d'Ohm » au lieu de « périodique v1 ». Le nom technique reste dans la fiche.
+- **Une ligne au tableau** quand un réseau entre en service pendant que tu regardes.
+- **Réparation** : après beaucoup d'essais non retenus, les réseaux en service les plus anciens disparaissaient de la vue. Ils sont maintenant tous montrés.
+- **Réparation** : au premier démarrage du mini-datacenter, deux parties d'Atlas pouvaient créer son certificat en même temps, et il refusait parfois de s'ouvrir.
+
+Code : `atlas/neural_live/carte.py`, `atlas/worker.py`, `atlas/evolutive/dnge.py`, `atlas/static/neural.js`, `neural.css`. Tests : `tests/test_neural_live.py`.
+
 ## Nouveau v0.63.2 : fiabilité neuronale et mini-datacenter
 
 - Sauvegardes DNGE protégées contre les écritures concurrentes ; activation atomique et respect de l'arrêt d'un réseau ou exercice.

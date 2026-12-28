@@ -41,4 +41,6 @@
 .pc-going.bad{border-color:#c8592b}
 .pc-code{font-size:32px;letter-spacing:.12em;font-variant-numeric:tabular-nums;line-height:1.2}
 #bell-dialog .dialog-body{display:grid;gap:16px}#bell-dialog p{margin:0}
+.pc-link{flex-wrap:wrap}.pc-link>div:first-child{flex:1 1 260px}.pc-link>.field{flex:1 1 100%;margin:0}.pc-row .pc-side{display:flex;gap:12px;align-items:center}
 @media(max-width:560px){.pc-row{flex-direction:column;align-items:stretch}}
+.cluster-manual>summary{cursor:pointer;font-weight:600}.cluster-manual>*+*{margin-top:12px}

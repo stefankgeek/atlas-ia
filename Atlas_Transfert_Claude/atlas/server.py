@@ -445,7 +445,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if path == "/api/status":
                 status = self.state.engine.status()
-                status.update(progress=self.state.progress, data_path=str(self.state.path),studio_active=self.state.studio.active,cluster_count=len(self.state.cluster.list()),online_models=self.state.online.choices(),evolution_active=self.state.evolution.running,evolutive_mode=self.state.evolutive.mode,uncensored=self.state.uncensored_view(status.get("models",[])))
+                status.update(progress=self.state.progress, data_path=str(self.state.path),studio_active=self.state.studio.active,cluster_count=len(self.state.cluster.list())+len(self.state.parc.exchange.linked()),online_models=self.state.online.choices(),evolution_active=self.state.evolution.running,evolutive_mode=self.state.evolutive.mode,uncensored=self.state.uncensored_view(status.get("models",[])))
                 from . import interface
                 status.update(protection=self.state.protection.alert,default_model=interface.load(self.state.path)["default_model"])
                 self.json(status)
@@ -1002,6 +1002,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(self.state.engine.refresh_hardware(force=True))
             elif path == "/api/cluster/add":
                 self.json(self.state.cluster.add(data))
+            elif path == "/api/cluster/enable":
+                self.state.cluster.enable(str(data["key"]),data.get("on") is True);self.json({"ok":True})
             elif path == "/api/cluster/delete":
                 self.state.cluster.delete(str(data["key"]));self.json({"ok":True})
             elif path == "/api/guide":

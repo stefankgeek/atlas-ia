@@ -23,6 +23,17 @@ La fenêtre de démarrage et la page du téléphone prennent aussi le thème cho
 
 > **Projet expérimental.** Les versions portent le suffixe `-exp`. Lis [Ce qui est vérifié](#ce-qui-est-vérifié-et-ce-qui-ne-lest-pas) avant de t'y fier.
 
+## Nouveautés de la 0.64 (expérimentale)
+
+- **Apprendre ensemble** : les PC autorisés échangent réseaux neuronaux, exercices, connaissances et corrections, sans doublons. Par défaut, seuls les réseaux et exercices voyagent ; les discussions et souvenirs nécessitent le réglage « Tout » sur les deux PC et une liaison permanente.
+- **Réseau de calcul** : reconnexion automatique, appareils désactivables sans les retirer, et avis des experts des PC reliés.
+- **Croissance et Neural Live** : les machines disponibles priorisent les réseaux faibles ; les nouveaux neurones sont visibles. Un agrandissement est activé seulement si son examen local s'améliore.
+- **Fiabilité** : les sauvegardes et activations neuronales sont protégées contre les écritures concurrentes ; les résultats invalides ou expirés sont écartés. Les corrections de la 0.63.2 sont conservées.
+
+Le CPU reste utilisable sans carte graphique. NVIDIA peut accélérer PyTorch avec CUDA ; sur AMD sous Windows, le moteur neuronal utilise le CPU lorsque l'accélération n'est pas disponible. L'inférence locale et l'entraînement sont deux fonctions distinctes. Les gains sur des GPU physiques et un parc hétérogène ne sont pas garantis par les tests CPU. Ce réseau ne transforme pas les RAM/VRAM des appareils en mémoire unique et ne rend pas le modèle de chat autonome.
+
+Voir le [manuel](docs/MANUEL.md#savoir-partage), l'[historique](Atlas_Transfert_Claude/HISTORIQUE.md) et les [corrections de fiabilité](Atlas_Transfert_Claude/docs_transfert/FIABILITE_NEURONALE.md).
+
 ## Sommaire
 
 - [Installer Atlas](#installer-atlas)
@@ -557,6 +568,7 @@ Atlas essaie chaque répartition pour de vrai et garde la plus rapide : un appar
 |---|---|
 | [Vue d'ensemble et modes](docs/MANUEL.md#mini-datacenter) | Puissance mesurée, mémoire, températures, électricité. Cinq modes : Automatique, Performance, Capacité maximale, Économie d'énergie, Apprentissage continu. |
 | [Mes autres PC](docs/MANUEL.md#parc-autres-pc) | Atlas trouve tes autres PC et les invite d'un clic. Tu acceptes là-bas, pour quelques heures ou pour toujours, avec le même code sur les deux écrans. Par Tailscale, ou sur le réseau de la maison sans lui. |
+| [Apprentissage partagé](docs/MANUEL.md#savoir-partage) | Tes PC reliés s'envoient, dans les deux sens, réseaux de neurones, exercices, pages lues, fiches et corrections, et si tu le choisis tes discussions et tes souvenirs. Un réseau reçu repasse l'examen avant de servir. Tes documents ne partent jamais. |
 | [Puissance prêtée](docs/MANUEL.md#parc-puissance) | Un curseur de 10 à 100 % par appareil, réglable des deux côtés : le plus bas gagne. Pause possible quand quelqu'un se sert du PC. |
 | [Ajouter un appareil](docs/MANUEL.md#parc-ajouter) | Un code à photographier ou une ligne à coller, valable une fois. |
 | [Une IA sur plusieurs appareils](docs/MANUEL.md#parc-ia) | Pose des couches, ou des experts d'un modèle MoE, sur d'autres appareils, avec des cartes AMD et NVIDIA mélangées. Ce qui ne tient dans aucune mémoire est relu sur le SSD, très lentement. Si un appareil disparaît, la réponse reprend sans lui. |
@@ -591,7 +603,8 @@ Menus « Réseau de calcul », « Cluster intelligent » et « Rig GPU ». Avec 
 
 | Fonction | Ce qu'elle fait |
 |---|---|
-| [Relier un PC](docs/MANUEL.md#inscrire-machine) | Un autre PC répond avec son propre modèle, par une liaison chiffrée. |
+| [Activer ou désactiver un PC](docs/MANUEL.md#reseau-calcul) | Un PC accepté une fois se reconnecte tout seul et reste dans la liste, même éteint. Un interrupteur le met en pause. |
+| [Inscrire une machine à la main](docs/MANUEL.md#inscrire-machine) | Un autre PC répond avec son propre modèle, par une liaison chiffrée. |
 | [Ports](docs/MANUEL.md#ports-reseau) | Les ports à autoriser sur ton réseau privé. N'en ouvre jamais sur ta box. |
 | [Ressources de ce PC](docs/MANUEL.md#cluster-ressources) | La part de mémoire et de processeur à prêter. |
 | [Autre moteur local](docs/MANUEL.md#moteur-externe) | Branche un serveur d'IA déjà lancé sur ce PC, comme llama.cpp. |
@@ -669,7 +682,7 @@ Un second système, **expérimental**, à côté du modèle de langage. Ses rés
 | [Windows fluide](docs/MANUEL.md#windows-fluide) | Les tâches de fond attendent quand tu te sers du PC et reprennent en ton absence. |
 | [Protection du PC](docs/MANUEL.md#protection-pc) | Arrête Atlas si la carte graphique chauffe trop ou si la mémoire vive manque. |
 | [Tout arrêter](docs/MANUEL.md#tout-arreter) | Coupe ce qu'Atlas est en train de faire et libère la mémoire. |
-| [Atlas Neural Live](docs/MANUEL.md#neural-live) | Atlas en 3D et en direct : processus, cœurs, carte graphique, IA, experts, mémoire, appareils et paquets. Uniquement du mesuré. Dans Atlas ou dans sa propre fenêtre, aux couleurs du thème choisi. |
+| [Atlas Neural Live](docs/MANUEL.md#neural-live) | Atlas en 3D et en direct : processus, cœurs, carte graphique, IA, experts, mémoire, appareils et paquets. Les neurones créés par Atlas y apparaissent un par un, en doré pendant 24 heures. Uniquement du mesuré. Dans Atlas ou dans sa propre fenêtre, aux couleurs du thème choisi. |
 | [Le noyau](docs/MANUEL.md#noyau) | Ton PC et tes appareils un par un : connecté ou non, télécommande ou calcul, charge, agent et skill en cours. |
 | [Jauges](docs/MANUEL.md#charge-pc) | CPU, GPU, RAM et VRAM en direct, en bas du menu. |
 | [Activité en direct](docs/MANUEL.md#activite) | Fait défiler ce qu'Atlas fait : modèles chargés en mémoire, questions, souvenirs, apprentissage, erreurs. |
@@ -708,7 +721,7 @@ Pour entraîner, une carte compatible CUDA ou ROCm est plus rapide. Sans elle, A
 - **Travaux confiés** : Atlas ne sort pas du dossier donné, garde une copie avant chaque changement et ne peut ni changer ses droits, ni sa liste de sites et de logiciels.
   Le texte d'une page, d'un mail ou d'un fichier n'est jamais un ordre pour lui. Un modèle peut quand même se laisser influencer : n'ouvre que les droits utiles.
 - **Google, navigateur, logiciels, téléphone** : fermés au départ. Les clés sont chiffrées par Windows sur ce PC et jamais exportées. Atlas n'apprend rien de tes mails.
-- **Mini-datacenter** : sa porte réseau est fermée au départ. Un téléphone relié passe par « Mon téléphone » et n'en ouvre pas d'autre. Il reçoit des passages de pages web et le début de tes nouvelles conversations, pour en trouver le titre ; il ne les garde pas. Liaisons chiffrées, un jeton par appareil, aucune adresse d'Internet acceptée. Tes PC peuvent s'envoyer une invitation par Tailscale, qui connaît leur nom et leur adresse mais pas ce qu'ils s'échangent ; rien n'est prêté sans un accord sur le PC invité, et ton IA principale n'est jamais modifiée par une autre machine. Un appareil qui porte des couches d'une IA voit passer des calculs tirés de tes questions : n'ajoute que des appareils à toi.
+- **Mini-datacenter** : sa porte réseau est fermée au départ. Un téléphone relié passe par « Mon téléphone » et n'en ouvre pas d'autre. Il reçoit des passages de pages web et le début de tes nouvelles conversations, pour en trouver le titre ; il ne les garde pas. Liaisons chiffrées, un jeton par appareil, aucune adresse d'Internet acceptée. Tes PC peuvent s'envoyer une invitation par Tailscale, qui connaît leur nom et leur adresse mais pas ce qu'ils s'échangent ; rien n'est prêté sans un accord sur le PC invité, et ton IA principale n'est jamais modifiée par une autre machine. Tes discussions et tes souvenirs ne vont que sur un PC relié pour toujours, avec le réglage « Tout ». Si tu le changes, plus rien ne part, mais ce qui est déjà copié là-bas y reste. Un appareil qui porte des couches d'une IA voit passer des calculs tirés de tes questions : n'ajoute que des appareils à toi.
 - **IA en ligne** : si tu les actives, ta demande, les échanges en ligne de la conversation, les pages web trouvées et, avec ton accord, les fichiers
   joints sont envoyés. Tes souvenirs, tes notes et tes échanges avec le modèle local ne le sont pas. Ta « Direction » ne part que si tu l'autorises.
 - **Secrets** : un filtre écarte ce qui ressemble à un mot de passe, une clé, une carte ou un IBAN. Il peut en laisser passer.
@@ -771,7 +784,7 @@ Le [fichier `.env`](docs/MANUEL.md#jeton-github) garde tes clés et quelques ré
 | Direction, Explorateur, Professeur, Examen | Testés avec des modèles simulés ; qualité réelle inconnue |
 | Entraînement LoRA | Morceau par morceau : une vraie IA de 14 milliards de paramètres entraînée puis remise dans Ollama sous Linux, sur processeur, 12 questions d'examen réussies sur 12 sans perdre les 12 connaissances contrôlées. Sur un nom qu'elle ne connaît pas, elle peut encore répondre avec une de ses leçons. Pas encore sur une carte graphique, ni sur un PC Windows, ni avec une vraie machine NVIDIA reliée |
 | Petite IA dans la page d'un téléphone | Vraie IA de 1,3 Go reçue, chargée et utilisée dans Chromium, sur un ordinateur. Pas encore mesurée sur un vrai téléphone |
-| Mini-datacenter | IA réellement répartie, appareil coupé en pleine réponse et petits réseaux entraînés à deux sous Windows, macOS, Linux et Linux ARM, sur des machines de GitHub où le PC et l'appareil étaient le même ordinateur. Invitation d'un clic et entraînement partagé essayés entre deux machines virtuelles séparées, sans Tailscale ; le passage par Tailscale est essayé avec un faux Tailscale. Pas encore entre deux vrais PC, ni sur un vrai téléphone, un Raspberry Pi, un NAS ou une carte AMD |
+| Mini-datacenter | IA réellement répartie, appareil coupé en pleine réponse et petits réseaux entraînés à deux sous Windows, macOS, Linux et Linux ARM, sur des machines de GitHub où le PC et l'appareil étaient le même ordinateur. Invitation d'un clic, entraînement et apprentissage partagés, pause et reconnexion essayés entre deux machines virtuelles séparées, sans Tailscale ; le passage par Tailscale est essayé avec un faux Tailscale. Pas encore entre deux vrais PC, ni sur un vrai téléphone, un Raspberry Pi, un NAS ou une carte AMD |
 | Modèle réparti, rig, NAS, Android | Prototypes, non validés sur de vraies machines |
 
 Le détail, version par version, est dans [VALIDATION.txt](Atlas_Transfert_Claude/VALIDATION.txt).

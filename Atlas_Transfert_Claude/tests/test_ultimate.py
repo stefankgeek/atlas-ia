@@ -185,6 +185,14 @@ class TLSTests(unittest.TestCase):
         self.thread=threading.Thread(target=self.srv.serve_forever,daemon=True);self.thread.start()
         self.data={"url":f"https://127.0.0.1:{self.srv.server_port}","name":"PC test",**self.identity}
         self.data["name"]="PC test"
+    def test_une_seule_identite_meme_demandee_ensemble(self):
+        """v0.63.2 : la porte du mini-datacenter et la sonnette la demandent au même instant au premier démarrage."""
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(6) as pool:
+            made=list(pool.map(lambda _:setup(Path(self.tmp.name)/"neuf"),range(6)))
+        self.assertEqual(len({x[0]["fingerprint"] for x in made}),1)
+        server_context(*made[0][1:])                  # la clé va bien avec le certificat
+
     def tearDown(self):
         self.srv.shutdown();self.srv.server_close();self.thread.join();self.tmp.cleanup()
     def test_real_https_auth_and_inference(self):

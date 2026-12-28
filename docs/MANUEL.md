@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 278 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 118 mots.
+Les 280 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 120 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -27,8 +27,8 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 - **[Intelligence évolutive](#theme-12_evolutive)** : [Comment ton IA se développe, et comment t'en rendre compte](#ia-se-developpe), [Elle s'invente des exercices et se règle seule](#exercices-inventes), [Les modes de l'intelligence évolutive](#evolutive-mode), [Pause et arrêt d'urgence](#evolutive-urgence), [ACEE : raisonner sans modèle de langage](#acee), [DNGE et ANRE : créer des réseaux](#dnge-anre), [Guardian : protéger le PC](#limites-guardian), [Le rapport du jour](#rapport-jour)
 - **[Labo sécurité](#theme-13_labo)** : [Contrôler un appareil ou un site](#labo-appareils), [Chercher des failles dans mon code](#labo-code), [Comprendre un fichier inconnu](#labo-fichier), [Lire un rapport](#labo-rapports), [Les défis](#labo-defis)
 - **[Laboratoire neuronal](#theme-13b_labo_neuronal)** : [Fabriquer une variante d'une IA](#labo-neuronal), [Alléger une IA](#alleger-ia), [Mélanger deux IA](#melanger-ia), [Essayer une nouvelle architecture](#retirer-couches), [Savoir si une IA est meilleure](#noter-ia), [Utiliser une variante, ou revenir en arrière](#adopter-variante), [Les outils étudiés pour le labo](#outils-labo)
-- **[Plusieurs machines](#theme-14_reseau)** : [Relier un autre PC](#inscrire-machine), [Les ports utilisés par Atlas](#ports-reseau), [Limiter les ressources de ce PC](#cluster-ressources), [Brancher un autre moteur local](#moteur-externe), [Entraîner sur plusieurs PC](#cluster-entrainement), [Répartir un seul modèle sur plusieurs PC](#modele-reparti), [Configurer un rig : nom, adresse et cartes](#rig-reseau), [Budgets de mémoire du rig](#rig-memoire), [Atlas sur un téléphone Android](#android), [Utiliser Atlas depuis ton téléphone](#telephone-atlas), [Ce que ton téléphone a le droit de faire](#telephone-securite)
-- **[Mini-datacenter](#theme-14b_parc)** : [Réunir la puissance de tes appareils](#mini-datacenter), [Inviter un autre PC d'un clic](#parc-autres-pc), [Choisir la puissance prêtée, en %](#parc-puissance), [Ajouter un appareil au mini-datacenter](#parc-ajouter), [Faire tourner une IA sur plusieurs appareils](#parc-ia), [Choisir ce qu'un appareil prête](#parc-limites), [Entraîner de petits réseaux à plusieurs](#parc-reseaux), [Répartir les notes et les fiches entre tes machines](#parc-petites), [Prêter ce PC à un autre Atlas](#parc-rejoindre), [Faire calculer un iPhone ou un Android sans rien installer](#parc-telephone), [Sécurité et arrêt d'urgence du mini-datacenter](#parc-securite)
+- **[Plusieurs machines](#theme-14_reseau)** : [Activer ou désactiver un PC relié](#reseau-calcul), [Inscrire une machine à la main](#inscrire-machine), [Les ports utilisés par Atlas](#ports-reseau), [Limiter les ressources de ce PC](#cluster-ressources), [Brancher un autre moteur local](#moteur-externe), [Entraîner sur plusieurs PC](#cluster-entrainement), [Répartir un seul modèle sur plusieurs PC](#modele-reparti), [Configurer un rig : nom, adresse et cartes](#rig-reseau), [Budgets de mémoire du rig](#rig-memoire), [Atlas sur un téléphone Android](#android), [Utiliser Atlas depuis ton téléphone](#telephone-atlas), [Ce que ton téléphone a le droit de faire](#telephone-securite)
+- **[Mini-datacenter](#theme-14b_parc)** : [Réunir la puissance de tes appareils](#mini-datacenter), [Inviter un autre PC d'un clic](#parc-autres-pc), [Partager l'apprentissage entre tes PC](#savoir-partage), [Choisir la puissance prêtée, en %](#parc-puissance), [Ajouter un appareil au mini-datacenter](#parc-ajouter), [Faire tourner une IA sur plusieurs appareils](#parc-ia), [Choisir ce qu'un appareil prête](#parc-limites), [Entraîner de petits réseaux à plusieurs](#parc-reseaux), [Répartir les notes et les fiches entre tes machines](#parc-petites), [Prêter ce PC à un autre Atlas](#parc-rejoindre), [Faire calculer un iPhone ou un Android sans rien installer](#parc-telephone), [Sécurité et arrêt d'urgence du mini-datacenter](#parc-securite)
 - **[Connecteurs, disques et NAS](#theme-15_outils)** : [Ajouter un connecteur](#connecteurs-ajouter), [Autoriser ou bloquer un outil](#connecteurs-regles), [Ajouter un connecteur en ligne](#connecteur-en-ligne), [Installer ou créer un pack](#packs), [Où Atlas range ses fichiers](#ou-sont-mes-fichiers), [Déplacer les IA sur un autre disque](#deplacer-ia), [Garder une copie rapide d'une IA du NAS](#copie-rapide), [Utiliser un disque externe ou un NAS](#bibliotheque-externe), [Taille et rythme de l'archive](#bibliotheque-limites)
 - **[Dépannage](#theme-16_depannage)** : [« Aucun modèle » ou Atlas ne répond pas](#aucun-modele), [Contrôler et réparer le moteur des IA](#diagnostic-moteur), [Atlas est lent](#atlas-lent), [Mémoire insuffisante](#memoire-insuffisante), [« Port 11435 occupé »](#port-occupe), [Un téléchargement échoue](#telechargement-bloque), [Une mise à jour a été annulée](#maj-annulee), [Le micro ne marche pas](#micro-refuse), [Un autre PC refuse la connexion](#noeud-refuse), [Lire le journal de réparation](#journal)
 - **[Logiciels installés avec Atlas](#theme-17_logiciels)** : [La liste des logiciels installés avec Atlas](#logiciels-atlas), [Python et ses modules](#logiciel-python), [Ollama, le moteur des IA locales](#logiciel-ollama), [Ton IA locale (le modèle)](#logiciel-modele), [L'IA de vision, pour regarder les images](#logiciel-vision), [PyTorch, le moteur d'entraînement](#logiciel-pytorch), [WSL 2, le Linux intégré à Windows](#wsl), [Docker Desktop : l'installation pas à pas](#docker-desktop), [Le contrat et la licence de Docker](#docker-contrat), [Les images Docker d'Atlas](#docker-images), [Docker ne démarre pas : les pannes courantes](#docker-pannes), [Activer la virtualisation dans le BIOS](#virtualisation), [Redémarrer pendant l'installation](#redemarrage-installation), [Whisper, la dictée vocale](#logiciel-whisper), [Le navigateur d'Atlas et le contrôle du PC](#logiciel-acces), [7-Zip, pour les archives RAR et 7z](#logiciel-7zip), [Tailscale, pour ton téléphone](#logiciel-tailscale), [La lecture du texte des images et des scans](#logiciel-ocr), [Retirer un logiciel installé par Atlas](#desinstaller-logiciels)
@@ -274,7 +274,7 @@ L'adresse IP est le numéro de ton PC sur le réseau de la maison. Les autres ma
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/adresse-ip.webp" alt="Capture : L'adresse IP de ce PC" width="620">
 
-Voir aussi : [Relier un autre PC](#inscrire-machine) · [Configurer un rig : nom, adresse et cartes](#rig-reseau) · [L'adresse et le port de l'interface d'Atlas](#adresse-interface) · [Contrôler un appareil ou un site](#labo-appareils)
+Voir aussi : [Inscrire une machine à la main](#inscrire-machine) · [Configurer un rig : nom, adresse et cartes](#rig-reseau) · [L'adresse et le port de l'interface d'Atlas](#adresse-interface) · [Contrôler un appareil ou un site](#labo-appareils)
 
 <a name="une-seule-fenetre"></a>
 ### Une seule fenêtre d'Atlas à la fois
@@ -454,11 +454,12 @@ Une vue en 3D de tout ce qui existe et travaille dans Atlas. Chaque point est un
 - Plus un point est grand et vif, plus il travaille.
 - Un anneau vide : l'élément existe, mais son activité n'est pas mesurable.
 - En bas, chaque ligne est un échange réel. Clique dessus pour voir d'où il vient.
-- Clique un petit réseau : ce qu'il sait faire, ses neurones gagnés, sa note avant et après, la machine qui l'a entraîné. Pendant un entraînement de l'IA, un point montre la couche en cours.
+- En haut à gauche, le cadre compte les nouveaux neurones créés par Atlas. Clique un réseau de la liste pour y aller : ses neurones gagnés, sa note, la machine qui l'a entraîné.
+- Autour de ces réseaux, chaque petit point est un neurone. Doré : né depuis moins de 24 heures. Pendant un entraînement de l'IA, un point montre la couche en cours.
 
 **Exemple** : Pendant une réponse, une impulsion part du chat vers le moteur, le modèle s'allume, puis les morceaux de réponse reviennent.
 
-**Conseil** : Ollama et llama.cpp ne disent pas quels experts ils choisissent : Atlas les montre en anneaux vides. Seul le cerveau neuronal d'Atlas donne l'activité de ses couches et de ses experts. Tes textes, tes mots de passe et tes codes sont masqués par « ·· ». La vue ne mesure rien quand elle est fermée ou cachée. Ses couleurs suivent le thème choisi dans « Apparence & mode ».
+**Conseil** : Ces réseaux restent « en veille » entre deux tâches, c'est normal : leur éclat doré montre leur âge, pas leur travail. S'il y a plus de 4 000 neurones, un petit point en représente plusieurs, et le cadre l'écrit. Ollama et llama.cpp ne disent pas quels experts ils choisissent : Atlas les montre en anneaux vides. Seul le cerveau neuronal d'Atlas donne l'activité de ses couches et de ses experts. Tes textes, tes mots de passe et tes codes sont masqués par « ·· ». La vue ne mesure rien quand elle est fermée ou cachée. Ses couleurs suivent le thème choisi dans « Apparence & mode ».
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/neural-live.webp" alt="Capture : Atlas Neural Live : voir Atlas travailler en 3D" width="620">
 
@@ -861,13 +862,13 @@ Voir aussi : [Ajouter un connecteur](#connecteurs-ajouter) · [Autoriser ou bloq
 <a name="experts-reseau"></a>
 ### La case Experts réseau
 
-Cochée, Atlas envoie ta demande aux PC que tu as inscrits, puis fait la synthèse de leurs réponses.
+Cochée, Atlas envoie ta demande à tes PC reliés et activés, puis fait la synthèse de leurs réponses.
 
 **Pourquoi ?** Plusieurs modèles donnent plusieurs avis. Cela ne réunit pas leur mémoire.
 
 **Comment faire**
 
-- Inscris d'abord une machine dans « Réseau de calcul ».
+- Relie d'abord un PC dans « Réseau de calcul ».
 - Appuie sur « Options », sous la zone de texte.
 - Coche « Experts réseau » pour les demandes que tu acceptes de partager.
 
@@ -875,7 +876,7 @@ Cochée, Atlas envoie ta demande aux PC que tu as inscrits, puis fait la synthè
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/experts-reseau.webp" alt="Capture : La case Experts réseau" width="620">
 
-Voir aussi : [Relier un autre PC](#inscrire-machine)
+Voir aussi : [Activer ou désactiver un PC relié](#reseau-calcul) · [Inscrire une machine à la main](#inscrire-machine)
 
 <a name="travail-a-plusieurs"></a>
 ### Le travail à plusieurs
@@ -2603,7 +2604,7 @@ Le Studio peut consulter les PC que tu as inscrits.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/studio-options.webp" alt="Capture : Demander l'avis d'autres PC" width="620">
 
-Voir aussi : [Relier un autre PC](#inscrire-machine) · [La case Experts réseau](#experts-reseau)
+Voir aussi : [Inscrire une machine à la main](#inscrire-machine) · [La case Experts réseau](#experts-reseau)
 
 <a name="studio-bibliotheques"></a>
 ### Autoriser des bibliothèques externes
@@ -3508,7 +3509,7 @@ Atlas lit le fichier de ton IA couche par couche depuis le disque. Elle n'a jama
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/entrainer-morceaux.webp" alt="Capture : Entraîner une grande IA sans grosse carte" width="620">
 
-Voir aussi : [Entraîner avec ma mémoire](#entrainer-memoire) · [Les versions du modèle](#versions-modele) · [Relier un autre PC](#inscrire-machine) · [Les bits : la précision de ton IA](#bits-ia) · [Comment ton IA se développe, et comment t'en rendre compte](#ia-se-developpe)
+Voir aussi : [Entraîner avec ma mémoire](#entrainer-memoire) · [Les versions du modèle](#versions-modele) · [Inscrire une machine à la main](#inscrire-machine) · [Les bits : la précision de ton IA](#bits-ia) · [Comment ton IA se développe, et comment t'en rendre compte](#ia-se-developpe)
 
 <a name="poids-prepares"></a>
 ### Préparer les poids et les modules
@@ -3602,7 +3603,7 @@ Ton IA avance de trois façons, et « Ses progrès » montre ce qui a vraiment �
 - L'IA qui te parle : elle apprend tes corrections et tes notes pendant un entraînement. Elle ne change pas entre deux entraînements.
 - Sa façon de t'écouter : elle relit plus de la discussion, consulte le manuel et réfléchit seule quand la question est difficile.
 - Pour le voir : ouvre « Laboratoire IA », puis « Ses progrès ». Compare « Score au départ » et « Score aujourd'hui ».
-- Dans Atlas Neural Live, clique sur un réseau : neurones gagnés, note avant et après, machine qui l'a entraîné.
+- Dans Atlas Neural Live, le cadre en haut à gauche compte les nouveaux neurones. Ils brillent en doré pendant 24 heures. Clique sur un réseau de la liste pour lire sa note et la machine qui l'a entraîné.
 
 **Exemple** : « Nombres hexadécimaux : 8 % au départ, 95 % aujourd'hui, 96 neurones puis 160 » veut dire que ce réseau a grandi et réussit mieux.
 
@@ -4004,10 +4005,32 @@ Voir aussi : [Mélanger deux IA](#melanger-ia) · [Entraîner avec ma mémoire](
 <a name="theme-14_reseau"></a>
 ## Plusieurs machines
 
-<a name="inscrire-machine"></a>
-### Relier un autre PC
+<a name="reseau-calcul"></a>
+### Activer ou désactiver un PC relié
 
-Un autre PC peut répondre avec son propre modèle et aider le tien.
+Un PC accepté une fois se reconnecte tout seul dès qu'Atlas y est ouvert, et reste dans la liste même éteint.
+
+**Pourquoi ?** Tu relies tes PC une fois, puis tu choisis d'un clic qui travaille.
+
+**Comment faire**
+
+- « Inviter un PC » en ajoute un.
+- L'interrupteur « Activé » le met en pause : il ne travaille plus et n'échange plus rien, mais il garde sa place.
+- Remets-le quand tu veux : il repart aussitôt.
+- « Retirer » coupe la liaison pour de bon.
+
+**Exemple** : Tu joues sur le PC du salon : désactive-le ici, puis réactive-le après.
+
+**Conseil** : Un prêt pour quelques heures ne se reconnecte pas après sa fin. C'est la même liste que « Mes autres PC » : rien à relier deux fois. Avec « Experts réseau », chaque PC activé donne aussi un avis avec sa propre IA.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/reseau-calcul.webp" alt="Capture : Activer ou désactiver un PC relié" width="620">
+
+Voir aussi : [Inviter un autre PC d'un clic](#parc-autres-pc) · [Partager l'apprentissage entre tes PC](#savoir-partage) · [Inscrire une machine à la main](#inscrire-machine)
+
+<a name="inscrire-machine"></a>
+### Inscrire une machine à la main
+
+Un PC sans fenêtre, comme un serveur, peut répondre avec son propre modèle. Pour un PC où Atlas s'ouvre normalement, invite-le plutôt d'un clic.
 
 **Pourquoi ?** Deux PC donnent deux avis ou se partagent le travail. Leur mémoire n'est pas réunie.
 
@@ -4016,16 +4039,16 @@ Un autre PC peut répondre avec son propre modèle et aider le tien.
 - Sur l'autre PC, installe Atlas et un modèle, puis ferme Atlas.
 - Lance NOEUD\_ATLAS.bat et écris l'adresse IP de cet autre PC.
 - Il affiche un identifiant, un secret et une empreinte : laisse sa fenêtre ouverte.
-- Sur ton PC, ouvre « Réseau de calcul » et recopie ces informations.
+- Sur ton PC, ouvre « Réseau de calcul », puis « Inscrire une machine à la main », et recopie ces informations.
 - Appuie sur « Vérifier et inscrire ».
 
 **Exemple** : Adresse https://192.168.1.50:9443, où 192.168.1.50 est l'adresse de l'autre PC.
 
 **Conseil** : « Tester les connexions » montre la mémoire, la carte et la vitesse de chaque PC, et s'il est prêt. Une demande ne part qu'aux PC prêts ; le plus rapide relit. « Retirer » coupe son accès. Vérifie l'empreinte sur l'écran de l'autre PC, pas par message. L'adresse affichée ci-dessus est celle de CE PC.
 
-<img src="../Atlas_Transfert_Claude/atlas/static/manuel/inscrire-machine.webp" alt="Capture : Relier un autre PC" width="620">
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/inscrire-machine.webp" alt="Capture : Inscrire une machine à la main" width="620">
 
-Voir aussi : [L'adresse IP de ce PC](#adresse-ip) · [La case Experts réseau](#experts-reseau) · [Les ports utilisés par Atlas](#ports-reseau) · [Un autre PC refuse la connexion](#noeud-refuse)
+Voir aussi : [Activer ou désactiver un PC relié](#reseau-calcul) · [L'adresse IP de ce PC](#adresse-ip) · [La case Experts réseau](#experts-reseau) · [Les ports utilisés par Atlas](#ports-reseau) · [Un autre PC refuse la connexion](#noeud-refuse)
 
 <a name="ports-reseau"></a>
 ### Les ports utilisés par Atlas
@@ -4048,7 +4071,7 @@ Atlas n'ouvre aucun port sur Internet. Seuls les PC que tu relies ont besoin d'u
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/ports-reseau.webp" alt="Capture : Les ports utilisés par Atlas" width="620">
 
-Voir aussi : [Relier un autre PC](#inscrire-machine) · [« Port 11435 occupé »](#port-occupe) · [L'adresse et le port de l'interface d'Atlas](#adresse-interface)
+Voir aussi : [Inscrire une machine à la main](#inscrire-machine) · [« Port 11435 occupé »](#port-occupe) · [L'adresse et le port de l'interface d'Atlas](#adresse-interface)
 
 <a name="cluster-ressources"></a>
 ### Limiter les ressources de ce PC
@@ -4133,7 +4156,7 @@ Chaque PC garde quelques couches du même modèle. Ensemble, ils font tourner un
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/modele-reparti.webp" alt="Capture : Répartir un seul modèle sur plusieurs PC" width="620">
 
-Voir aussi : [Limiter les ressources de ce PC](#cluster-ressources) · [Configurer un rig : nom, adresse et cartes](#rig-reseau) · [Relier un autre PC](#inscrire-machine) · [Faire tourner une IA sur plusieurs appareils](#parc-ia)
+Voir aussi : [Limiter les ressources de ce PC](#cluster-ressources) · [Configurer un rig : nom, adresse et cartes](#rig-reseau) · [Inscrire une machine à la main](#inscrire-machine) · [Faire tourner une IA sur plusieurs appareils](#parc-ia)
 
 <a name="rig-reseau"></a>
 ### Configurer un rig : nom, adresse et cartes
@@ -4258,7 +4281,7 @@ Tes PC, téléphones, tablettes, Raspberry Pi et NAS peuvent aider Atlas. Chacun
 - « Performance » garde tous les appareils prêts, et ce PC prend lui-même ses notes de fond tant qu'il est libre.
 - « Capacité maximale » utilise d'abord leur mémoire.
 - « Économie d'énergie » choisit la réponse qui consomme le moins.
-- « Apprentissage continu » lance une petite expérience par heure, même sans autre appareil.
+- « Apprentissage continu » lance une petite expérience par quart d'heure, même sans autre appareil.
 
 **Exemple** : PC allumé, vieux portable branché, mode Automatique : le PC répond, le portable entraîne de petits réseaux.
 
@@ -4282,14 +4305,38 @@ Ton PC trouve tes autres PC où Atlas est ouvert. Tu cliques sur « Inviter », 
 - Sur l'autre PC, une fenêtre s'ouvre : vérifie que le code est le même.
 - Règle la puissance, choisis la durée, puis « Accepter ».
 - Pour 1, 4, 12 ou 24 heures, le prêt s'arrête tout seul, ou dès que tu fermes Atlas. « Toujours » reprend à chaque ouverture.
+- Choisis aussi ce que les deux PC partagent de leur apprentissage.
 
 **Exemple** : Le soir, le PC fixe invite le PC du salon pour 4 heures à 80 %.
 
-**Conseil** : Les deux Atlas doivent avoir la version 0.63.0 ou plus. Sans Tailscale, coche « Aussi sur le réseau de la maison » sur les deux PC : rien ne sort alors de chez toi, mais Windows peut demander une autorisation, et son pare-feu bloque souvent un réseau classé « Public ». Tailscale connaît le nom et l'adresse de tes appareils, jamais ce qu'ils s'échangent.
+**Conseil** : Les deux Atlas doivent avoir la version 0.63.0 ou plus, et 0.64.0 pour partager l'apprentissage. Sans Tailscale, coche « Aussi sur le réseau de la maison » sur les deux PC : rien ne sort alors de chez toi, mais Windows peut demander une autorisation, et son pare-feu bloque souvent un réseau classé « Public ». Tailscale connaît le nom et l'adresse de tes appareils, jamais ce qu'ils s'échangent.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/parc-autres-pc.webp" alt="Capture : Inviter un autre PC d'un clic" width="620">
 
-Voir aussi : [Choisir la puissance prêtée, en %](#parc-puissance) · [Prêter ce PC à un autre Atlas](#parc-rejoindre) · [Sécurité et arrêt d'urgence du mini-datacenter](#parc-securite)
+Voir aussi : [Partager l'apprentissage entre tes PC](#savoir-partage) · [Activer ou désactiver un PC relié](#reseau-calcul) · [Choisir la puissance prêtée, en %](#parc-puissance) · [Sécurité et arrêt d'urgence du mini-datacenter](#parc-securite)
+
+<a name="savoir-partage"></a>
+### Partager l'apprentissage entre tes PC
+
+Ce qu'un PC apprend sert aussi aux autres. Toutes les minutes, tes PC reliés comparent ce qu'ils savent et s'envoient seulement ce qui manque.
+
+**Pourquoi ?** Un site lu ou un réseau entraîné sur un PC n'est plus à refaire sur l'autre.
+
+**Comment faire**
+
+- Dans « Mes autres PC », partie « Tes PC reliés », choisis sous chaque PC.
+- « Rien » : seulement la puissance.
+- « Réseaux de neurones et exercices » : rien de personnel.
+- « Aussi les fiches, sites lus, leçons et corrections » : tout ce qu'Atlas a appris, sans tes discussions.
+- « Tout, avec mes discussions et mes souvenirs » : pour tes propres PC seulement.
+
+**Exemple** : Le portable lit un site le soir ; le lendemain, le PC fixe répond avec ses fiches.
+
+**Conseil** : Un réseau reçu repasse l'examen ici, et sert seulement s'il fait mieux ; il faut PyTorch. Une discussion, un souvenir, une leçon ou une correction que tu supprimes l'est sur tous tes PC. Une création éteinte ou supprimée ici ne revient pas par un autre PC. Si tu écris dans la même discussion sur deux PC à la fois, les deux versions sont gardées. Tes documents et fichiers joints restent où ils sont. Un prêt pour quelques heures ne partage que les réseaux et les exercices. Par défaut seuls les réseaux et exercices sont partagés, même sur une ancienne liaison. Pour les fiches ou les discussions, choisis explicitement le niveau voulu sur les deux PC. Si les deux PC ont un choix différent, le plus prudent gagne.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/savoir-partage.webp" alt="Capture : Partager l'apprentissage entre tes PC" width="620">
+
+Voir aussi : [Inviter un autre PC d'un clic](#parc-autres-pc) · [Activer ou désactiver un PC relié](#reseau-calcul) · [Entraîner de petits réseaux à plusieurs](#parc-reseaux) · [Voir et éteindre ce qu'Atlas a créé](#creations)
 
 <a name="parc-puissance"></a>
 ### Choisir la puissance prêtée, en %
@@ -4385,10 +4432,11 @@ Tes appareils peuvent entraîner ensemble de tout petits réseaux de neurones, p
 
 **Comment faire**
 
-- Sans rien faire : quand un appareil relié est libre, Atlas lance une expérience, au plus une par heure. Ce PC se repose, et il la continue seul si l'appareil s'en va.
+- Sans rien faire : quand un appareil relié est libre, Atlas lance une expérience, au plus une par quart d'heure. Ce PC se repose, et il la continue seul si l'appareil s'en va.
 - Pour en lancer une toi-même, choisis un exercice.
 - « Concours d'architectures » : huit réseaux partent, les moins bons sont éliminés.
 - « Entraînement en commun » : chaque appareil apprend sur sa part des exemples, puis Atlas fait la moyenne.
+- « Agrandir le réseau en service » : tes machines lui ajoutent des neurones ou des couches, et le grand ne le remplace que s'il répond mieux.
 - Appuie sur « Lancer l'expérience ».
 
 **Exemple** : « Inverser une suite de 5 chiffres », entraîné en commun par un PC et un téléphone.
@@ -4436,7 +4484,7 @@ Le plus simple est l'invitation d'un clic, dans « Mes autres PC ». Coller une 
 
 **Exemple** : Le PC fixe garde tes discussions, le portable lui prête sa mémoire.
 
-**Conseil** : Quand Windows classe le réseau en « Public », son pare-feu bloque la liaison directe ; Tailscale l'évite. Tes conversations et tes fichiers ne sont pas partagés entre les deux Atlas. Atlas doit rester ouvert sur les deux PC, à la même version.
+**Conseil** : Quand Windows classe le réseau en « Public », son pare-feu bloque la liaison directe ; Tailscale l'évite. Relié avec une ligne collée, un PC ne partage que les réseaux et les exercices, tant que tu ne choisis pas plus. Atlas doit rester ouvert sur les deux PC, à la même version.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/parc-rejoindre.webp" alt="Capture : Prêter ce PC à un autre Atlas" width="620">
 
@@ -4475,7 +4523,7 @@ Tout est chiffré, chaque appareil a son propre jeton, et rien n'est ouvert vers
 
 **Exemple** : Au premier démarrage, Windows demande s'il faut autoriser Atlas sur le réseau : accepte pour les réseaux privés seulement.
 
-**Conseil** : La porte utilise le port 47814, les invitations le port 47815, et chacun refuse toute adresse extérieure à ta maison ou à Tailscale. Ne l'ouvre jamais sur ta box. Un appareil qui porte des couches d'une IA voit passer des calculs tirés de tes questions : n'ajoute que des appareils à toi.
+**Conseil** : La porte utilise le port 47814, les invitations le port 47815, et chacun refuse toute adresse extérieure à ta maison ou à Tailscale. Ne l'ouvre jamais sur ta box. Un appareil qui porte des couches d'une IA voit passer des calculs tirés de tes questions : n'ajoute que des appareils à toi. Tes discussions ne vont que sur un PC relié pour toujours, avec « Tout, avec mes discussions et mes souvenirs ».
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/parc-securite.webp" alt="Capture : Sécurité et arrêt d'urgence du mini-datacenter" width="620">
 
@@ -4829,7 +4877,7 @@ L'adresse, le secret ou l'empreinte ne correspond pas, ou le pare-feu bloque.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/noeud-refuse.webp" alt="Capture : Un autre PC refuse la connexion" width="620">
 
-Voir aussi : [Relier un autre PC](#inscrire-machine) · [Les ports utilisés par Atlas](#ports-reseau) · [L'adresse IP de ce PC](#adresse-ip)
+Voir aussi : [Inscrire une machine à la main](#inscrire-machine) · [Les ports utilisés par Atlas](#ports-reseau) · [L'adresse IP de ce PC](#adresse-ip)
 
 <a name="journal"></a>
 ### Lire le journal de réparation
@@ -5769,6 +5817,7 @@ Voir aussi : [Voir et éteindre ce qu'Atlas a créé](#creations) · [Faire trav
 | [ANRE](#dnge-anre) | Partie d'Atlas qui invente et compare de petites architectures de réseaux. |
 | [API](#cle-hebergeur) | Porte d'entrée qui permet à deux programmes de se parler. |
 | [Apprentissage fédéré](#parc-reseaux) | Chaque appareil apprend sur sa part des exemples, puis on fait la moyenne des réseaux. |
+| [Apprentissage partagé](#savoir-partage) | Ce que tes PC reliés s'envoient pour savoir les mêmes choses. |
 | [Archive](#formats-fichiers) | Fichier qui en contient plusieurs, souvent compressés : ZIP, RAR, 7z, TAR. |
 | [Artefact](#apercu-artefact) | Page, dessin ou schéma créé par Atlas et affiché à côté du chat. |
 | [Avant / après (diff)](#avant-apres) | Vue des lignes retirées, en rouge, et ajoutées, en vert, dans un fichier. |
@@ -5837,7 +5886,7 @@ Voir aussi : [Voir et éteindre ce qu'Atlas a créé](#creations) · [Faire trav
 | [NAS](#bibliotheque-externe) | Boîtier avec des disques, relié au réseau de la maison, pour ranger des fichiers. |
 | [Neurone](#ia-se-developpe) | Petite unité de calcul d'un réseau. Un réseau qui en gagne peut apprendre des choses plus difficiles. |
 | [Non censuré (abliterated)](#non-censure) | Se dit d'un modèle dont on a retiré les refus. Il répond à presque tout, sans être plus fiable. |
-| [Neural Live](#neural-live) | Vue 3D d'Atlas où chaque point est un élément réel et mesuré. |
+| [Neural Live](#neural-live) | Vue 3D d'Atlas où chaque point est un élément réel et mesuré. Les neurones nés depuis moins de 24 heures y sont dorés. |
 | [Noyau](#noyau) | Liste de ton PC et de ses appareils, avec leur charge et l'agent qui travaille. |
 | [NPU](#mini-datacenter) | Puce spécialisée dans les réseaux de neurones, présente dans des téléphones et des PC récents. Atlas la signale sans l'utiliser encore. |
 | [Nœud](#inscrire-machine) | Machine qui participe au travail d'un groupe. |
@@ -5847,6 +5896,7 @@ Voir aussi : [Voir et éteindre ce qu'Atlas a créé](#creations) · [Faire trav
 | [Pack](#packs) | Fichier qui réunit des skills, des agents et des connecteurs. |
 | [Paramètres](#catalogue) | Nombres réglés pendant l'entraînement d'un modèle. « 4B » veut dire 4 milliards. |
 | [Pare-feu](#ports-reseau) | Protection qui bloque les connexions non prévues. |
+| [PC désactivé](#reseau-calcul) | Un PC relié, mis en pause : il garde sa place dans la liste sans travailler. |
 | [PCB (circuit imprimé)](#atelier-pcb) | Plaque qui porte les composants électroniques et les relie par des pistes de cuivre. |
 | [Piste](#pcb-gerber) | Trait de cuivre qui remplace un fil sur une carte. Plus le courant est fort, plus elle doit être large. |
 | [Poids](#poids-prepares) | Autre nom des paramètres d'un modèle. |
