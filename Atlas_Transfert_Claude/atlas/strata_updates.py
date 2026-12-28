@@ -26,7 +26,7 @@ def _origin(folder):
     try:
         result = subprocess.run([git, "config", "--local", "--get", "remote.origin.url"],
                                 cwd=folder, capture_output=True, text=True, timeout=5,
-                                check=True)
+                                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), check=True)
     except (OSError, subprocess.SubprocessError) as exc:
         raise ValueError("Origine Git Strata non vérifiable.") from exc
     url = result.stdout.strip().lower().rstrip("/")
@@ -148,7 +148,7 @@ class Maintenance:
                 else:
                     log = (self.root / "strata-update.log").open("wb")
                     proc = subprocess.Popen(["/bin/sh", "./update.sh"], cwd=folder, env=env,
-                                            stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
+                                            stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, creationflags=0)
             except OSError as exc:
                 if log:
                     log.close()
