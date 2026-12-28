@@ -164,12 +164,14 @@ def sealed(domain, level):
 def training(domain, level, n, rng=None):
     rng = rng or random.Random()
     _, hashes, _ = sealed(domain, level)
-    out = []
+    out, seen = [], set(hashes)
     tries = 0
     while len(out) < n and tries < n * 200:   # espace d'exercices épuisé : on rend ce qu'on a
         tries += 1
         x = make(domain, level, rng.randrange(0, SEALED_BASE))
-        if digest(x["question"]) not in hashes:
+        key = digest(x["question"])
+        if key not in seen:
+            seen.add(key)
             out.append(x)
     return out
 

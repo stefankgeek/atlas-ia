@@ -454,7 +454,9 @@ Une vue en 3D de tout ce qui existe et travaille dans Atlas. Chaque point est un
 - Plus un point est grand et vif, plus il travaille.
 - Un anneau vide : l'élément existe, mais son activité n'est pas mesurable.
 - En bas, chaque ligne est un échange réel. Clique dessus pour voir d'où il vient.
-- En haut à gauche, le cadre compte les nouveaux neurones créés par Atlas. Clique un réseau de la liste pour y aller : ses neurones gagnés, sa note, la machine qui l'a entraîné.
+- En haut à gauche, le cadre compte les nouveaux neurones créés par Atlas. Clique un réseau de la liste pour y aller : ses neurones gagnés, sa note, la machine qui l'a entraîné, l'historique des scores retenus et les consultations réellement comptées.
+- Clique une couche : si un précalcul a été réalisé, les sorties proches de zéro ou non nulles sur un lot sont indiquées ; ce n'est pas leur utilité générale.
+- Les compétences ACEE, les tâches distribuées et Savoir technique ont leur propre fiche. Une tâche suspendue par Guardian n'est pas affichée en calcul.
 - Autour de ces réseaux, chaque petit point est un neurone. Doré : né depuis moins de 24 heures. Pendant un entraînement de l'IA, un point montre la couche en cours.
 
 **Exemple** : Pendant une réponse, une impulsion part du chat vers le moteur, le modèle s'allume, puis les morceaux de réponse reviennent.
@@ -3607,7 +3609,7 @@ Ton IA avance de trois façons, et « Ses progrès » montre ce qui a vraiment �
 
 **Exemple** : « Nombres hexadécimaux : 8 % au départ, 95 % aujourd'hui, 96 neurones puis 160 » veut dire que ce réseau a grandi et réussit mieux.
 
-**Conseil** : Les petits réseaux travaillent à côté : ils ne rendent pas l'IA du chat plus savante. Pour elle, regarde « Versions de l'IA du chat entraînées » et « À côté, selon toi ».
+**Conseil** : Les petits réseaux ne changent pas les poids de l'IA du chat. Dans « Ses progrès », tu peux autoriser les résultats neuronaux vérifiés dans la discussion (mode automatique) : pour certains calculs précis, Guardian les prépare en arrière-plan, après un examen à 90 % minimum et une vérification de chaque sortie. Si le résultat manque, Atlas garde sa voie habituelle. Les compteurs indiquent les consultations réelles, pas des neurones supposés actifs. Pour l'IA du chat elle-même, regarde « Versions de l'IA du chat entraînées » et « À côté, selon toi ».
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/ia-se-developpe.webp" alt="Capture : Comment ton IA se développe, et comment t'en rendre compte" width="620">
 
@@ -3616,13 +3618,14 @@ Voir aussi : [Elle s'invente des exercices et se règle seule](#exercices-invent
 <a name="exercices-inventes"></a>
 ### Elle s'invente des exercices et se règle seule
 
-Quand elle réussit ses exercices, elle en crée de plus difficiles, dans cinq matières : calcul, code, électronique, texte et bases de numération.
+Quand elle réussit ses exercices, elle en crée de plus difficiles, dans onze familles : calcul, code, électronique, texte, bases de numération, résistances de LED, puissance, régulateurs linéaires, diviseurs de tension, conversions d'unités et logique numérique.
 
 **Comment faire**
 
 - Active l'intelligence évolutive en mode « Évolution permanente ».
 - Atlas essaie plusieurs réglages de calcul sur ce PC et garde le plus rapide. Il recommence si le matériel change.
 - Il crée un réseau, le fait grandir, puis s'invente un exercice du niveau suivant.
+- Dans « Programme d'apprentissage autonome », les discussions dont l'observation est autorisée et, si tu coches l'option, les thèmes des corrections approuvées orientent les choix. Les réponses d'exercices sont calculées et les examens restent séparés.
 - Avec au moins deux appareils reliés et 150 mesures, un réseau apprend quelle machine confier à quelle tâche.
 
 **Exemple** : Un PC portable lent sur les gros calculs en reçoit moins, sans réglage de ta part.

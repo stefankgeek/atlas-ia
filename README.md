@@ -29,6 +29,8 @@ La fenêtre de démarrage et la page du téléphone prennent aussi le thème cho
 - Indication d'apprentissage neuronal fondée sur le fichier installé et les ressources, sans remplacer les badges du catalogue.
 - Installation automatique d'une IA locale adaptée ; les anciens alias Atlas restent facultatifs.
 - Curseurs de ressources en complément des champs numériques.
+- Apprentissage autonome : six familles d'exercices calculables supplémentaires, priorités issues des observations autorisées et corrections approuvées, sans apprendre des réponses non vérifiées.
+- Neural Live : historique de notes, nombre de consultations/solutions neuronales réellement utilisées, mesures de sorties sur un lot, compétences ACEE, activité Guardian et affectations du cluster. Le rendu et les thèmes restent les mêmes. Les résultats neuronaux précalculés et vérifiés sont facultatifs dans le chat.
 
 La [note de développement 0.65](Atlas_Transfert_Claude/docs_transfert/PLAN_065.md) distingue les changements réalisés des travaux restant à valider. Ce lot n'est pas une nouvelle version publiée.
 

@@ -1240,6 +1240,29 @@ class Handler(BaseHTTPRequestHandler):
                         m.add_exchange(cid,user,seen,meta)
                         self.json({"answer":seen,"metadata":meta});return
                     evo.user_active()   # Guardian suspend les moteurs : ta demande reste prioritaire
+                    # Les experts validés ne remplacent ni un modèle choisi, ni un projet, ni les outils.
+                    expert=None
+                    if (evo.config.get("expert_chat") and not files and not user.strip().startswith("=")
+                        and data.get("model","auto") in ("","auto") and data.get("level","normal")=="normal"
+                        and data.get("agent","auto") in ("","auto","none") and data.get("team") is not True
+                        and data.get("web_mode","off") in ("off","auto") and data.get("persona","general")=="general"
+                        and data.get("think") is not True
+                        and not self.state.projects.project_of(cid)):
+                        from .evolutive import expertise
+                        record=not brief and cid not in evo.config.get("excluded_chats",[])
+                        try:
+                            expert=expertise.answer(evo.store,user,record=record)
+                        except Exception:
+                            # Un cache indisponible ne doit jamais interrompre le chat.
+                            expert=None
+                        if expert:
+                            answer,meta=expert
+                            meta.update(sources=[],memory=[],warnings=[],query="")
+                            m.add_exchange(cid,user,answer,meta)
+                            if record:
+                                evo.observe(cid,user,answer)
+                            self.state.activity.say("question","Réponse issue d'un réseau spécialisé, précalcul vérifié.",repeat=0)
+                            self.json({"answer":answer,"metadata":meta});return
                     own=None if user.strip().startswith("=") or files else evo.chat_answer(user)
                     if own:
                         # Autonomie partielle (compétence validée) ou indépendance stricte : aucun LLM appelé.

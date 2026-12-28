@@ -5,9 +5,10 @@ travaillée. La réponse vient toujours d'un calcul, jamais d'une IA : Atlas ne 
 """
 import random
 
-from . import eteint, tasks_data
+from . import curriculum, eteint, tasks_data
 
-MATTERS = {"calcul": "Calcul", "code": "Code", "electronique": "Électronique", "texte": "Texte", "bases": "Nombres de l'informatique"}
+MATTERS = {"calcul": "Calcul", "code": "Code", "electronique": "Électronique", "texte": "Texte", "bases": "Nombres de l'informatique", "led": "Résistances de LED", "puissance": "Puissance électrique",
+           "regulateur": "Dissipation des régulateurs linéaires", "diviseur": "Diviseurs de tension", "unites": "Conversions d'unités", "logiquenum": "Logique numérique"}
 OPEN = 3                # exercices pas encore maîtrisés en même temps : au-delà, Atlas travaille ceux qu'il a
 MASTERED, SIZE = 0.9, 6000
 
@@ -42,7 +43,40 @@ def _bases(rng, n):
     return rng.choice(((f"0b{v:b}", v), (f"0o{v:o}", v), (f"0x{v:X}", v)))
 
 
-MAKERS = {"calcul": _calcul, "code": _code, "electronique": _electronique, "texte": _texte, "bases": _bases}
+# Nouvelles familles v0.65 : les anciennes fabriques et leurs examens restent intacts.
+# Uniquement des opérations exactes, avec unités dans la question.
+def _led(rng,n):
+    vf, delta, i = rng.randint(1,5*n),rng.randint(1,40*n),rng.choice((1,2,4,5,8,10,20,25,40,50,100))
+    return f"LED:{vf+delta}V{vf}V{i}mA",delta*1000//i
+
+
+def _puissance(rng,n):
+    u,i = rng.randint(1,40*n),rng.randint(1,300*n)
+    return f"P:{u}V{i}mA",u*i  # milliwatts
+
+
+def _regulateur(rng,n):
+    v,delta,i = rng.randint(1,20*n),rng.randint(1,20*n),rng.randint(1,300*n)
+    return f"LDO:{v+delta}V{v}V{i}mA",delta*i  # milliwatts, courant propre négligé
+
+
+def _diviseur(rng,n):
+    r1,r2,k = rng.randint(1,40*n),rng.randint(1,40*n),rng.randint(1,100*n)
+    return f"DIV:{(r1+r2)*k}mV{r1}R{r2}R",r2*k  # millivolts, à vide
+
+
+def _unites(rng,n):
+    v,m = rng.randint(1,9000*n),rng.choice(("mA>uA","mV>uV","kR>R"))
+    return f"{v}{m}",v*1000
+
+
+def _logiquenum(rng,n):
+    a,b = rng.randrange(1 << min(16, 5+n)),rng.randrange(1 << min(16, 5+n))
+    op = rng.choice(("AND","OR","XOR"))
+    return f"{a}{op}{b}", {"AND":a&b,"OR":a|b,"XOR":a^b}[op]
+
+
+MAKERS = {"calcul": _calcul, "code": _code, "electronique": _electronique, "texte": _texte, "bases": _bases, "led": _led, "puissance": _puissance, "regulateur": _regulateur, "diviseur": _diviseur, "unites": _unites, "logiquenum": _logiquenum}
 
 
 def build(matter, level):
@@ -82,8 +116,11 @@ def next_one(store, score):
         top[r["matière"]] = max(top.get(r["matière"], 0), r["niveau"])
     fresh = [m for m in MAKERS if m not in top]
     if fresh:
-        return {"matière": fresh[0], "niveau": 1, "pourquoi": "une matière jamais travaillée"}
-    ready = [(n, m) for m, n in top.items() if (score(f"inv-{m}-{n}") or 0) >= MASTERED]
+        need = curriculum.demands(store)
+        priority = lambda m: sum(need.get(m,{}).values())
+        matter = max(fresh,key=priority)
+        return {"matière": matter, "niveau": 1, "pourquoi": "besoin observé dans les sources autorisées" if priority(matter) else "une matière jamais travaillée"}
+    ready = [(n, m) for m, n in top.items() if m in MAKERS and n < 40 and (score(f"inv-{m}-{n}") or 0) >= MASTERED]
     if not ready:
         return None
     n, m = min(ready)

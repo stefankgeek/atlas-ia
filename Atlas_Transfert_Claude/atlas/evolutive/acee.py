@@ -150,6 +150,7 @@ class ACEE:
         comp = self.competence(domain)
         level = level or comp["level"]
         items = exercises.training(domain, level, n, rng)
+        n = len(items)
         ok = 0
         teacher_ok = teacher_n = 0
         for ex in items:
@@ -219,7 +220,9 @@ class ACEE:
         self.memory.working = [obs["question"]]
         parsed = language.parse(obs["question"])
         kind = parsed["kind"]
-        analysis = {"kind": kind, "acl": acl.dumps(parsed["acl"]) if parsed["acl"] else None}
+        from . import curriculum
+        analysis = {"kind": kind, "acl": acl.dumps(parsed["acl"]) if parsed["acl"] else None,
+                    "matières_neuronales": curriculum.topics(obs["question"])}
         if parsed["acl"]:
             self.memory.touch_concepts(list(acl.words(parsed["acl"])), f"conversation {obs['chat']}")
         if kind == "fait":

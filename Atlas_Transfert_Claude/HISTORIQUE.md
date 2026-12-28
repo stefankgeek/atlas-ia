@@ -12,6 +12,9 @@ nombre de langages, fonctions « à développer ») ne correspondent plus toujou
 - Catalogue : l'information d'apprentissage est ajoutée aux étiquettes existantes ; la compatibilité n'est pas déduite du nom du modèle.
 - Installation initiale : choix général du catalogue, vérification de la présence réelle après téléchargement, confirmation conservée. Alias Atlas toujours disponibles sur demande.
 - Curseurs CPU, RAM, VRAM et poids sur disque, avec saisie numérique conservée.
+- Six nouvelles familles d'exercices déterministes et priorité par thèmes détectés dans les sources autorisées. ACEE compte ses huit domaines ; séances sans doublon.
+- Experts neuronaux facultatifs : Guardian prépare des résultats exacts à partir des réseaux actifs et vérifiés, le chat ne les reprend que pour une question strictement reconnue.
+- Neural Live : historique des scores, usage réel, sorties mesurées sur un lot (pas un jugement d'utilité), activités ACEE/DNGE/ANRE et raisons des tâches distribuées. Pas de changement de thème ni d'animations décoratives.
 
 ## Nouveau v0.64.0 : tes PC apprennent ensemble
 

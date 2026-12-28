@@ -12,7 +12,7 @@ Ton IA avance de trois façons, et « Ses progrès » montre ce qui a vraiment �
 Pourquoi: Une IA ne grandit pas parce qu'on lui parle. Elle grandit quand quelque chose de nouveau est créé, passe un examen et est gardé.
 Comment: Ses petits réseaux : ils naissent, gagnent des neurones et passent un examen. Un changement n'est gardé que si la note ne baisse pas. | L'IA qui te parle : elle apprend tes corrections et tes notes pendant un entraînement. Elle ne change pas entre deux entraînements. | Sa façon de t'écouter : elle relit plus de la discussion, consulte le manuel et réfléchit seule quand la question est difficile. | Pour le voir : ouvre « Laboratoire IA », puis « Ses progrès ». Compare « Score au départ » et « Score aujourd'hui ». | Dans Atlas Neural Live, le cadre en haut à gauche compte les nouveaux neurones. Ils brillent en doré pendant 24 heures. Clique sur un réseau de la liste pour lire sa note et la machine qui l'a entraîné.
 Exemple: « Nombres hexadécimaux : 8 % au départ, 95 % aujourd'hui, 96 neurones puis 160 » veut dire que ce réseau a grandi et réussit mieux.
-Conseil: Les petits réseaux travaillent à côté : ils ne rendent pas l'IA du chat plus savante. Pour elle, regarde « Versions de l'IA du chat entraînées » et « À côté, selon toi ».
+Conseil: Les petits réseaux ne changent pas les poids de l'IA du chat. Dans « Ses progrès », tu peux autoriser les résultats neuronaux vérifiés dans la discussion (mode automatique) : pour certains calculs précis, Guardian les prépare en arrière-plan, après un examen à 90 % minimum et une vérification de chaque sortie. Si le résultat manque, Atlas garde sa voie habituelle. Les compteurs indiquent les consultations réelles, pas des neurones supposés actifs. Pour l'IA du chat elle-même, regarde « Versions de l'IA du chat entraînées » et « À côté, selon toi ».
 
 ## exercices-inventes | Elle s'invente des exercices et se règle seule
 ouvre: evotab:progres
@@ -20,8 +20,8 @@ montre: #ev8-tab-progres section.panel:nth-of-type(3)
 questions: exercices inventés ; atlas invente ses exercices ; auto-réglage ; atlas s'optimise tout seul ; quelle machine pour quelle tâche
 mots: inventer exercice niveau autonome réglage optimiser vitesse machines répartir
 voir: ia-se-developpe parc-reseaux limites-guardian
-Quand elle réussit ses exercices, elle en crée de plus difficiles, dans cinq matières : calcul, code, électronique, texte et bases de numération.
-Comment: Active l'intelligence évolutive en mode « Évolution permanente ». | Atlas essaie plusieurs réglages de calcul sur ce PC et garde le plus rapide. Il recommence si le matériel change. | Il crée un réseau, le fait grandir, puis s'invente un exercice du niveau suivant. | Avec au moins deux appareils reliés et 150 mesures, un réseau apprend quelle machine confier à quelle tâche.
+Quand elle réussit ses exercices, elle en crée de plus difficiles, dans onze familles : calcul, code, électronique, texte, bases de numération, résistances de LED, puissance, régulateurs linéaires, diviseurs de tension, conversions d'unités et logique numérique.
+Comment: Active l'intelligence évolutive en mode « Évolution permanente ». | Atlas essaie plusieurs réglages de calcul sur ce PC et garde le plus rapide. Il recommence si le matériel change. | Il crée un réseau, le fait grandir, puis s'invente un exercice du niveau suivant. | Dans « Programme d'apprentissage autonome », les discussions dont l'observation est autorisée et, si tu coches l'option, les thèmes des corrections approuvées orientent les choix. Les réponses d'exercices sont calculées et les examens restent séparés. | Avec au moins deux appareils reliés et 150 mesures, un réseau apprend quelle machine confier à quelle tâche.
 Exemple: Un PC portable lent sur les gros calculs en reçoit moins, sans réglage de ta part.
 Conseil: Le réseau des machines n'est utilisé que s'il fait mieux que la règle simple. Sinon, Atlas garde la règle simple.
 

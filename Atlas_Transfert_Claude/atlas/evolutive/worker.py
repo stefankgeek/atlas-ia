@@ -14,7 +14,7 @@ import time
 import traceback
 from pathlib import Path
 
-from . import eteint, inventer, machines, reglage, strict, tasks_data
+from . import eteint, expertise, inventer, machines, reglage, strict, tasks_data
 from .store import Store
 
 MODES = {
@@ -75,6 +75,8 @@ class Worker:
         except Exception as exc:
             self.store.log("dnge", f"DNGE indisponible : {exc}", "alerte")
         self.allowed = set(MODES.get(self.mode, set()))
+        if self.dnge and self.mode in expertise.MODES:
+            self.allowed.add("atlas.expert")
         if not self.dnge:
             self.allowed -= {"dnge.create", "dnge.grow", "atlas.réglage", "atlas.exercice", "anre.generation", "anre.confirm", "anre.tokenizer"}
         self.rng = random.Random()
@@ -91,6 +93,8 @@ class Worker:
         today = time.strftime("%Y-%m-%d")
         if "report.daily" in self.allowed and self.store.get_meta("last_report_day") != today:
             return ("report.daily", {"day": today}, 10)
+        if "atlas.expert" in self.allowed and (nid := expertise.next_publication(self.store)) is not None:
+            return ("atlas.expert", {"network": nid}, 38)
         choices = []
         if "acee.study" in self.allowed:
             nxt = self.acee.next_study()
@@ -230,6 +234,10 @@ class Worker:
             return self.acee.study(p["domain"], n=int(p.get("n", 20)), teacher_allowed=teacher)
         if k == "acee.evaluate":
             return self.acee.evaluate(p["domain"])
+        if k == "atlas.expert":
+            if not expertise.enabled(self.store):
+                return {"non_applicable": "experts désactivés"}
+            return expertise.prepare(self.store, self.dnge, int(p["network"]))
         if k == "atlas.réglage":
             return reglage.tune(self.store, self.dnge)
         if k == "atlas.exercice":

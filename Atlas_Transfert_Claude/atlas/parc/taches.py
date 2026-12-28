@@ -20,7 +20,7 @@ class Queue:
     def add(self, kind, data, label="", only="", priority=5, fits=None, tries=TRIES):
         """``only`` : réservée à cet appareil. ``fits(appareil)`` : l'appareil peut-il la faire ? Petite ``priority`` : passe devant."""
         t = {"id": uuid.uuid4().hex, "kind": kind, "data": data, "label": label or kind, "only": only, "priority": priority, "fits": fits, "tries": tries, "state": "attente", "device": "", "until": 0.0, "failed": [],
-             "result": None, "error": "", "created": time.time(), "progress": 0.0, "n": len(self.rows) + len(self.history)}
+             "result": None, "reason": "", "error": "", "created": time.time(), "progress": 0.0, "n": len(self.rows) + len(self.history)}
         with self.changed:
             self.rows[t["id"]] = t
             self.changed.notify_all()
@@ -36,7 +36,7 @@ class Queue:
         if blame:
             t["tries"] -= 1
             t["failed"].append(t["device"])
-        t.update(state="attente" if t["tries"] > 0 else "echec", device="", progress=0.0, error=why)
+        t.update(state="attente" if t["tries"] > 0 else "echec", device="", progress=0.0, reason="", error=why)
         self.changed.notify_all()
 
     def take(self, device, fits=lambda t: True):
@@ -47,7 +47,11 @@ class Queue:
             late = {t["id"]: self.handicap(device, t["kind"], t["data"]) for t in waiting} if len(waiting) > 1 else {}
             for t in sorted(waiting, key=lambda t: (t["priority"], late.get(t["id"], 0), t["n"])):
                 if t["state"] == "attente" and t["only"] in ("", device) and (t["only"] or device not in t["failed"]) and (not t["fits"] or t["fits"](device)) and fits(t):
-                    t.update(state="encours", device=device, until=self.clock() + LEASE, started=time.time(), progress=0.0)
+                    reason = "Tâche réservée à cet appareil" if t["only"] else "Appareil disponible et compatible avec la tâche"
+                    reason += f" ; priorité {t['priority']} (plus petite = prioritaire)"
+                    if len(waiting)>1:
+                        reason += f" ; pénalité de durée (0 si inconnue) : {late.get(t['id'],0):g}"
+                    t.update(state="encours", device=device, until=self.clock() + LEASE, started=time.time(), progress=0.0, reason=reason)
                     self.changed.notify_all()
                     return {k: t[k] for k in ("id", "kind", "data")}
         return None
@@ -150,5 +154,5 @@ class Queue:
     def view(self):
         with self.changed:
             self._expire()
-            keys = ("id", "kind", "label", "state", "device", "progress", "error", "created")
+            keys = ("id", "kind", "label", "state", "device", "progress", "error", "created", "reason")
             return {"rows": [{k: t[k] for k in keys} for t in sorted(self.rows.values(), key=lambda t: t["n"]) if t["state"] in ("attente", "encours")], "done": self.history[::-1][:12]}

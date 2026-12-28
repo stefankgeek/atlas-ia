@@ -28,7 +28,7 @@ MODES = {
     "recherche": "Recherche : DNGE et ANRE expérimentent de nouvelles architectures.",
     "évolution": "Évolution permanente : ACEE, DNGE et ANRE travaillent ensemble en continu.",
 }
-DEFAULT = {"active": False, "mode": "évolution", "observe_chat": False, "excluded_chats": [], "teacher": True,
+DEFAULT = {"active": False, "mode": "évolution", "observe_chat": False, "excluded_chats": [], "expert_chat": False, "curriculum_memory": False, "teacher": True,
            "teacher_model": "", "auto_categories": ["courte"], "limits": DEFAULT_LIMITS}
 
 
@@ -65,7 +65,9 @@ class Evolutive:
     def _publish_state(self):
         self.store.set_meta("evo_state", {"active": bool(self.config["active"]) and self.config["mode"] != "classique",
                                           "mode": self.config["mode"], "teacher": self.config["teacher"],
-                                          "teacher_model": self.config["teacher_model"]})
+                                          "teacher_model": self.config["teacher_model"], "expert_chat": self.config["expert_chat"],
+                                          "observe_chat": self.config["observe_chat"], "excluded_chats": self.config["excluded_chats"],
+                                          "curriculum_memory": self.config["curriculum_memory"]})
 
     @property
     def mode(self):
@@ -166,6 +168,9 @@ class Evolutive:
     def configure(self, data):
         if "observe_chat" in data:
             self.config["observe_chat"] = data["observe_chat"] is True
+        for k in ("expert_chat", "curriculum_memory"):
+            if k in data:
+                self.config[k] = data[k] is True
         if "teacher" in data:
             self.config["teacher"] = data["teacher"] is True
         if "teacher_model" in data:
@@ -313,7 +318,8 @@ class Evolutive:
 
     def view_acee(self):
         a = self.acee()
-        comps = [a.competence(d) for d in ("arithmétique", "suites", "logique", "comparaison")]
+        from .exercises import DOMAINS
+        comps = [a.competence(d) for d in DOMAINS]
         llm = self.store.rows("SELECT mode, allowed, COUNT(*) n FROM llm_calls GROUP BY mode, allowed")
         evals = self.store.rows("""SELECT domain, difficulty, route, teacher, SUM(correct) ok, COUNT(*) n FROM attempts
                                     WHERE split='sealed' GROUP BY domain, difficulty, route, teacher ORDER BY domain, difficulty""")

@@ -295,11 +295,22 @@ precision mediump float;in vec4 c;uniform float ink;out vec4 o;void main(){o.rgb
       const points=values.map((v,i)=>v==null||v<0?null:[300-(values.length-1-i)*10,60-v*.56]).filter(Boolean);svg.setAttribute("aria-label",points.length?`Activité entre ${Math.min(...values.filter(v=>v>=0))} et ${Math.max(...values)} %`:"Pas encore de mesure");
       if(points.length>1){const d=points.map(p=>p.join(" ")).join("L");for(const [cls,path] of [["area",`M${points[0][0]} 62L${d}L300 62Z`],["line","M"+d]]){const p=document.createElementNS(ns,"path");p.setAttribute("d",path);p.setAttribute("class",cls);svg.append(p)}}return svg;
     }
+    function examChart(history){
+      const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg"),n=history.length;
+      svg.setAttribute("viewBox","0 0 300 64");svg.setAttribute("class","nl-chart");svg.setAttribute("role","img");
+      svg.setAttribute("aria-label","Scores des versions retenues : "+history.map(r=>Math.round(r.score*100)+" %").join(", "));
+      const points=history.map((r,i)=>[4+i*292/Math.max(1,n-1),60-r.score*56]);
+      if(n>1){const line=document.createElementNS(ns,"path");line.setAttribute("class","line");line.setAttribute("d","M"+points.map(p=>p.join(" ")).join("L"));svg.append(line)}
+      for(const [i,p] of points.entries()){const circle=document.createElementNS(ns,"circle"),title=document.createElementNS(ns,"title");circle.setAttribute("cx",p[0]);circle.setAttribute("cy",p[1]);circle.setAttribute("r",2.5);circle.setAttribute("fill","currentColor");title.textContent=new Date(history[i].ts*1000).toLocaleString("fr-FR")+" : "+Math.round(history[i].score*100)+" %, "+count(history[i].params)+" paramètres";circle.append(title);svg.append(circle)}
+      return svg;
+    }
     function panel(){
       const n=feed.index.get(feed.selected),d=feed.detail?.id===feed.selected?feed.detail:null;
       if(!n){const t=feed.totals;side.replaceChildren(make("h3","","Aucun élément choisi"),make("p","nl-hint","Clique un point pour lire ses mesures. Double-clique pour entrer dedans, Échap pour remonter. Molette : zoom. Clic droit ou Maj : déplacer."),...(t?[row("Éléments réels",t.nodes),row("Sans mesure d'activité",t.unknown)]:[]),make("p","nl-hint","Un anneau vide : l'élément existe, mais rien ne permet de mesurer son activité. Atlas l'écrit au lieu de l'inventer."),...(feed.notes||[]).map(x=>make("p","nl-hint",x+".")));return}
       const s=feed.s[n.i],a=feed.a[n.i],box=make("div","nl-node"),h=make("h3","",n.n),pill=make("span","nl-pill nl-"+s,LIFE[s]);h.append(pill);box.append(make("small","","Élément choisi"),h);
-      const facts=[["Type",n.k],["Région",REGIONS[n.r].name],["Identifiant",n.id.length>44?n.id.slice(0,43)+"…":n.id],...(d?.facts||[])];box.append(...facts.map(([k,v])=>row(k,v)),make("h4","","Activité, 30 dernières secondes"));
+      const facts=[["Type",n.k],["Région",REGIONS[n.r].name],["Identifiant",n.id.length>44?n.id.slice(0,43)+"…":n.id],...(d?.facts||[])];box.append(...facts.map(([k,v])=>row(k,v)));
+      if(d?.history?.length){const h=d.history,first=h[0],last=h[h.length-1];box.append(make("h4","","Évolution de l'examen scellé"),examChart(h),row("Versions retenues affichées",h.length),row("Première → dernière note",Math.round(first.score*100)+" % → "+Math.round(last.score*100)+" %"),make("p","nl-hint","Scores enregistrés, pas une mesure d'activité en direct."))}
+      box.append(make("h4","","Activité, 30 dernières secondes"));
       if(a<0)box.append(make("p","nl-hint","Non mesurable : ni Windows ni le moteur ne donnent cette valeur."));else box.append(chart(n.id),make("p","nl-now",a+" %"));
       const bars=(d?.bars||[]);if(bars.length){box.append(make("h4","","Ressources"));for(const [k,v] of bars){const r=make("div","nl-meter"),i=make("i"),b=make("b");b.style.width=(v||0)+"%";i.append(b);r.append(make("span","",k),i,make("strong","",v==null?"–":String(v).replace(".",",")+" %"));box.append(r)}}
       const near=new Map();for(const [i,j,k] of feed.links){if(i!==n.i&&j!==n.i)continue;const other=feed.nodes[i===n.i?j:i],what=k===0?i===n.i?"Contient":"Fait partie de":k===1?i===n.i?"A lancé":"Lancé par":k===8?i===n.i?"Héberge ou est hébergé par":"Hébergé par":k===5?i===n.i?"Suivi de":"Précédé de":LINKS[k];(near.get(what)||near.set(what,[]).get(what)).push(other)}
