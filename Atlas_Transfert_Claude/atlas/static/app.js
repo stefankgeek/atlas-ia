@@ -1828,7 +1828,7 @@ async function reloadManaged(fill=false){
   try{
     const r=await api("/api/managed"),c=r.config,s=r.status;
     if(fill){
-      const h=await api("/api/resources"),l=h.limits;$("backend-port").value=h.backend?.port||0;
+      const h=await api("/api/resources"),l=h.limits;$("backend-port").value=h.backend?.port||0;$("backend-profile").value=h.backend?.profile||"generic";$("backend-ctx").value=h.backend?.ctx||4096;$("backend-predict").value=h.backend?.predict||1024;$("backend-effort").value=h.backend?.effort||"low";updateBackendProfile();
       const d=$("limit-device");d.replaceChildren(new Option("Automatique","auto"),new Option("CPU","cpu"));
       for(const g of h.hardware.gpu||[])d.append(new Option(g.name+" (CUDA "+g.index+")","cuda:"+g.index));
       if(![...d.options].some(o=>o.value===l.device))d.append(new Option(l.device,l.device));
@@ -1927,7 +1927,32 @@ $("vault-cancel").onclick=()=>api("/api/vault/cancel",{}).then(drawVault,dialogE
 setInterval(()=>{if($("managed-dialog").open)reloadManaged()},5000);
 setInterval(()=>reloadVault(),2000);
 
-$("backend-save").onclick=async()=>{try{if(Number($("backend-port").value)>0&&!confirm("Ce serveur local est-il sous ton contrôle et sans relais cloud ?"))return;await api("/api/backend/config",{port:Number($("backend-port").value)});await reloadManaged(true);refreshStatus()}catch(e){dialogError(e)}};
+function updateBackendProfile(){
+  const strata=$("backend-profile").value==="strata";
+  $("backend-strata-hint").hidden=!strata;$("backend-effort").disabled=!strata;$("strata-maintenance").hidden=!strata;if(strata)refreshStrataUpdate(true);
+}
+let strataUpdateTimer=null;
+async function refreshStrataUpdate(fill=false){
+  try{const r=await api("/api/strata/update/status",{});
+    if(fill&&!$("strata-folder").value)$("strata-folder").value=r.folder||"";
+    $("strata-update").disabled=!!r.running;$("strata-update-status").textContent=r.message+(r.log?" Journal : "+r.log:"");
+    if(strataUpdateTimer)clearTimeout(strataUpdateTimer);
+    if(r.running)strataUpdateTimer=setTimeout(()=>refreshStrataUpdate(false),2000);
+  }catch(e){$("strata-update-status").textContent=e.message}
+}
+$("strata-update").onclick=async()=>{
+  const folder=$("strata-folder").value.trim();
+  if(!folder||!confirm("Exécuter le script officiel de mise à jour dans ce dossier Strata de confiance ? Strata doit être arrêté. Le script peut télécharger des fichiers et demander une intervention. Aucun démarrage automatique du modèle."))return;
+  $("strata-update").disabled=true;
+  try{await api("/api/strata/update",{folder,confirm:true});await refreshStrataUpdate(false)}
+  catch(e){$("strata-update").disabled=false;dialogError(e)}
+};
+$("backend-profile").onchange=()=>{
+  if($("backend-profile").value==="strata"&&Number($("backend-port").value)===0){$("backend-port").value=8080;$("backend-ctx").value=8192;$("backend-predict").value=2048}
+  updateBackendProfile();
+};
+$("backend-save").onclick=async()=>{try{if(Number($("backend-port").value)>0&&!confirm("Ce serveur local est-il sous ton contrôle et sans relais cloud ?"))return;await api("/api/backend/config",{port:Number($("backend-port").value),profile:$("backend-profile").value,ctx:Number($("backend-ctx").value),predict:Number($("backend-predict").value),effort:$("backend-effort").value});$("backend-result").textContent="Réglages enregistrés. Teste la liaison.";await reloadManaged(true);refreshStatus()}catch(e){dialogError(e)}};
+$("backend-test").onclick=async()=>{const b=$("backend-test");b.disabled=true;$("backend-result").textContent="Vérification de la liaison locale…";try{const r=await api("/api/backend/test",{});$("backend-result").textContent=r.message+(r.models.length?" "+r.models.join(", "):"");refreshStatus()}catch(e){$("backend-result").textContent="Test impossible.";dialogError(e)}finally{b.disabled=false}};
 
 // --- Téléchargement d'une IA (v0.27.0) : quantité, débit, temps restant, annuler, reprendre ---
 const goText=n=>n.toLocaleString("fr-FR",{maximumFractionDigits:1})+" Go";

@@ -6,6 +6,11 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## 0.65.1 (proposition séparée, non publiée)
+- Profil Strata facultatif dans Cluster intelligent : connexion sur la boucle locale, test de l'API en direct, limites et réflexion configurables. Utilise le moteur OpenAI-compatible existant, sans remplacer Ollama, llama.cpp ni l'apprentissage Atlas.
+- Strata est installé séparément. Aucun téléchargement automatique, aucune modification de ses poids, aucune promesse de vitesse ou de compatibilité physique. Clef facultative par variable d'environnement, jamais enregistrée.
+- Entretien Strata à la demande : dossier de confiance, contrôle de l'origine Git, arrêt préalable, confirmation, lancement du script officiel local et suivi du résultat. Les copies ZIP ne récupèrent pas le nouveau code automatiquement.
+
 ## 0.65.0 (en développement, pas encore publiée)
 
 - Plusieurs archives indépendantes sur disques/NAS ; copie vérifiée, suivi par octets, pourcentage, débit, estimation et annulation.
