@@ -70,3 +70,48 @@ de la synthèse inductive (la fonction est apprise avant génération des fichie
 Examen externe natif accepte un jeu JSON de 3 à 32 plans distincts et résultats
 attendus ; aucun entraînement, aucune promotion, aucune persistance dans la base
 évolutive. La provenance indépendante doit être garantie par l'auteur du jeu.
+
+## Lot d'approfondissement — routeur, fusion, causalité, savoir-faire
+
+Base : 5188da33b4f31d2b84f25882324bcbda486eae61. Le lot précédent reste intact.
+- `learned_router.py` : classifieur neuronal softmax entraîné sur CPU (poids
+  réellement ajustés par descente de gradient), six classes dont inconnu,
+  cinq compétences FR/EN, trois ensembles de formulations disjoints et
+  nombres générés. Le réglage des seuils utilise uniquement la validation ;
+  l'examen vérifie la classe ET les arguments, exige zéro fausse réponse
+  parmi les réponses données et toutes les abstentions hors périmètre.
+  En local : 33/33 plans typés corrects sur le jeu réservé, 24/24 abstentions
+  attendues, 21/33 plans corrects et 21/21 abstentions en validation. Les 114
+  exemples de départ comprennent plusieurs variations numériques d'une même
+  formulation ; ils ne sont pas 114 formulations distinctes. Cela ne mesure
+  pas le langage général. « Plan appris : » compose jusqu'à huit clauses
+  et valide toute la chaîne avant consultation des experts.
+- `fusion.py` : sélection automatique bornée à un modèle actif et un donneur
+  archivé, même hash d'architecture, même tâche et <=1 M paramètres. Trois
+  interpolations de poids ; candidat sélectionné uniquement sur validation,
+  puis contrôle scellé contre le réseau actif et son meilleur score historique.
+  Refus si pas de gain, activation atomique et ancien réseau conservé.
+  Une tentative par matière par semaine, interruption Guardian respectée.
+  Ce n'est pas une fusion arbitraire de réseaux hétérogènes.
+- `causal.py` : réseau binaire acyclique fourni explicitement, jusqu'à huit
+  variables, trois parents par variable. Probabilités rationnelles, calcul
+  exact par énumération, distinction entre conditionnement et intervention,
+  rejet des cycles et des conditions impossibles. Aucune découverte de causes
+  dans le monde réel ni exécution d'action. 5/5 contrôles synthétiques.
+- `native_skills.py` : réutilise la bibliothèque actuelle. La commande
+  « Mémorise un savoir-faire natif : » accepte un corpus numérique typé
+  séparé, infère une fonction, vérifie les cas réservés puis crée un SKILL.md
+  personnel (aucun script exécuté depuis ce fichier). « Utilise un savoir-faire
+  natif : » relit le corpus et vérifie avant usage. Pas d'écrasement, pas
+  d'apprentissage automatique des discussions, pas d'accès dans les chats
+  éphémères/exclus ou mémoire désactivée. Le contrôle ne garantit pas la
+  généralisation des nouveaux résultats. La désactivation et la suppression
+  habituelles empêchent la réutilisation.
+- Tests `test_intelligence_067.py` ajoutés à la CI CPU PyTorch et suite
+  intégrale. Le contrôle réel de fusion nécessite PyTorch, absent localement.
+  README et manuel GitHub régénérés, aucun changement de thème.
+- Toujours à développer : division autonome de réseaux hétérogènes, routage
+  généraliste sur problèmes ouverts, compréhension/génération libre,
+  apprentissage et programmation tous domaines, auto-réécriture générale,
+  distribution universelle de grands réseaux, benchmarks externes réels.
+  Ne pas annoncer ces capacités comme achevées.

@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 282 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 120 mots.
+Les 283 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 120 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -24,7 +24,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 - **[Explorateur et apprentissage web](#theme-09_web)** : [Apprendre un site entier](#apprendre-site), [Suivre la lecture d'un site](#apprendre-site-suivi), [Régler la lecture des sites](#apprendre-site-reglages), [Lancer une exploration](#explorateur-lancer), [Explorer régulièrement](#explorateur-horaires), [Les sites permis et interdits](#explorateur-sites), [Limiter le nombre de pages](#explorateur-pages), [La veille automatique (Apprentissage web)](#veille), [La lecture approfondie de tes thèmes](#veille-profonde), [Suivre ce qu'Atlas étudie](#veille-suivi), [Le rythme de la veille](#veille-rythme)
 - **[Professeur et examen](#theme-10_professeur)** : [Lancer une séance du Professeur](#professeur-seance), [Choisir la bonne réponse](#professeur-trancher), [Régler les séances](#professeur-regler), [Passer un examen](#examen-passer), [Régler l'examen](#examen-regler), [Ajouter mes propres questions](#ajouter-question-examen)
 - **[Modèle Atlas et entraînement](#theme-11_entrainement)** : [Installer le modèle Atlas](#modele-atlas), [Enseigner une correction](#enseigner-correction), [Entraîner avec ma mémoire](#entrainer-memoire), [Entraîner une grande IA sans grosse carte](#entrainer-morceaux), [Préparer les poids et les modules](#poids-prepares), [L'entraînement automatique](#evolution-auto), [Étapes, exemples et progrès minimal](#entrainement-limites), [Les versions du modèle](#versions-modele)
-- **[Intelligence évolutive](#theme-12_evolutive)** : [Comment ton IA se développe, et comment t'en rendre compte](#ia-se-developpe), [Elle s'invente des exercices et se règle seule](#exercices-inventes), [Les modes de l'intelligence évolutive](#evolutive-mode), [Pause et arrêt d'urgence](#evolutive-urgence), [ACEE : raisonner sans modèle de langage](#acee), [DNGE et ANRE : créer des réseaux](#dnge-anre), [Guardian : protéger le PC](#limites-guardian), [Le rapport du jour](#rapport-jour), [Comment Atlas compose plusieurs compétences sans LLM](#cooperation-native)
+- **[Intelligence évolutive](#theme-12_evolutive)** : [Comment ton IA se développe, et comment t'en rendre compte](#ia-se-developpe), [Elle s'invente des exercices et se règle seule](#exercices-inventes), [Les modes de l'intelligence évolutive](#evolutive-mode), [Pause et arrêt d'urgence](#evolutive-urgence), [ACEE : raisonner sans modèle de langage](#acee), [DNGE et ANRE : créer des réseaux](#dnge-anre), [Guardian : protéger le PC](#limites-guardian), [Le rapport du jour](#rapport-jour), [Comment Atlas compose plusieurs compétences sans LLM](#cooperation-native), [Comment employer le routeur appris et les savoir-faire natifs](#intelligence-native)
 - **[Labo sécurité](#theme-13_labo)** : [Contrôler un appareil ou un site](#labo-appareils), [Chercher des failles dans mon code](#labo-code), [Comprendre un fichier inconnu](#labo-fichier), [Lire un rapport](#labo-rapports), [Les défis](#labo-defis)
 - **[Laboratoire neuronal](#theme-13b_labo_neuronal)** : [Fabriquer une variante d'une IA](#labo-neuronal), [Alléger une IA](#alleger-ia), [Mélanger deux IA](#melanger-ia), [Essayer une nouvelle architecture](#retirer-couches), [Savoir si une IA est meilleure](#noter-ia), [Utiliser une variante, ou revenir en arrière](#adopter-variante), [Les outils étudiés pour le labo](#outils-labo)
 - **[Plusieurs machines](#theme-14_reseau)** : [Activer ou désactiver un PC relié](#reseau-calcul), [Inscrire une machine à la main](#inscrire-machine), [Les ports utilisés par Atlas](#ports-reseau), [Limiter les ressources de ce PC](#cluster-ressources), [Brancher un autre moteur local](#moteur-externe), [Entraîner sur plusieurs PC](#cluster-entrainement), [Répartir un seul modèle sur plusieurs PC](#modele-reparti), [Configurer un rig : nom, adresse et cartes](#rig-reseau), [Budgets de mémoire du rig](#rig-memoire), [Atlas sur un téléphone Android](#android), [Utiliser Atlas depuis ton téléphone](#telephone-atlas), [Ce que ton téléphone a le droit de faire](#telephone-securite)
@@ -3800,6 +3800,25 @@ En mode Indépendance stricte, la 0.67 compose des calculs bornés. Les compéte
 **Conseil** : La voie neuronale n'est annoncée que si l'expert actif a effectivement publié le résultat vérifié. Sinon Atlas effectue un calcul exact. Le nouveau réseau de parité d'une somme hexadécimale est une tâche d'entraînement séparée ; les examens des chaînes ne sont pas un score d'intelligence générale.
 
 Voir aussi : [Comment ton IA se développe, et comment t'en rendre compte](#ia-se-developpe) · [Elle s'invente des exercices et se règle seule](#exercices-inventes)
+
+<a name="intelligence-native"></a>
+### Comment employer le routeur appris et les savoir-faire natifs
+
+Dans le mode Indépendance stricte, le routeur apprend à classer cinq opérations à partir de formulations françaises et anglaises. Il s'entraîne dans Guardian sur CPU, sans LLM, puis n'est activé que si les contrôles réservés réussissent. La fusion automatique de deux réseaux de même architecture et même matière est essayée au plus une fois par semaine et gardée seulement si la validation progresse sans régression scellée.
+
+**Comment faire**
+
+- Active l'intelligence évolutive et attends le contrôle quotidien visible dans « Ses progrès ».
+- Dans le chat strict, écris « Plan appris : convertis 0x2a en décimal puis ajoute 5 au résultat puis parité du résultat ». Une clause non reconnue arrête le plan entier.
+- « Modèle causal natif : » accepte un objet JSON avec variables (nom, parents, p), requete, observation et intervention. Le calcul exact distingue une observation d'une intervention. Les relations sont des hypothèses fournies, pas des faits découverts.
+- « Mémorise un savoir-faire natif : » accepte un objet JSON nom, entrainement, validation, avec quatre à seize exemples d'entraînement et deux à seize réservés. Entrées entières, sorties entières ou booléennes. Le skill est créé dans ta bibliothèque habituelle, sans écraser un autre.
+- « Utilise un savoir-faire natif : » accepte nom et entrees. Les contrôles sont revérifiés avant chaque calcul. Sans mémoire autorisée aucun skill n'est enregistré ou lu. Éteins ou supprime le skill dans la bibliothèque pour empêcher sa réutilisation.
+
+**Exemple** : Mémorise un savoir-faire natif : {"nom":"increment","entrainement":\[\[\[1\],2\],\[\[2\],3\],\[\[3\],4\],\[\[4\],5\]\],"validation":\[\[\[5\],6\],\[\[6\],7\]\]} ; puis Utilise un savoir-faire natif : {"nom":"increment","entrees":\[10\]} donne 11.
+
+**Conseil** : Le contrôle du routeur mesure des plans typés et des refus attendus sur un petit corpus réservé, pas la compréhension universelle. Les fusions ne partagent pas encore des réseaux de tailles différentes. Les savoir-faire validés sur quelques exemples ne sont pas prouvés pour tous les cas.
+
+Voir aussi : [Comment Atlas compose plusieurs compétences sans LLM](#cooperation-native) · [Comment ton IA se développe, et comment t'en rendre compte](#ia-se-developpe)
 
 <a name="theme-13_labo"></a>
 ## Labo sécurité

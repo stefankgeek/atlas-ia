@@ -8,7 +8,7 @@ import re
 import sys
 
 from . import (native_answers,code_skill,code_pipeline,program_language,
-               program_workbench,web_aliases,web_claims,understanding,synthesis,context_learning,structured_program,cooperation)
+               program_workbench,web_aliases,web_claims,understanding,synthesis,context_learning,structured_program,cooperation,learned_router,causal,native_skills)
 
 BATCH=re.compile(r"^\s*(?:réponds aux questions suivantes|reponds aux questions suivantes|"
                  r"réponds à ces demandes|reponds a ces demandes|"
@@ -16,8 +16,14 @@ BATCH=re.compile(r"^\s*(?:réponds aux questions suivantes|reponds aux questions
 MAX_TASKS=5
 
 
-def single(memory,evo,chat,text,allow_memory=True,context=True):
+def single(memory,evo,chat,text,allow_memory=True,context=True,library=None):
     """L'ordre des voies strictes du chat reste inchangé."""
+    if native_skills.recognizes(text):
+        return native_skills.answer(library,text,"strict",allowed=allow_memory and context)
+    if learned_router.recognizes(text):
+        return learned_router.answer(evo.store,text,"strict")
+    if causal.recognizes(text):
+        return causal.answer(text,"strict")
     if cooperation.recognizes(text):
         if cooperation.AUDIT.match(text) and not allow_memory:
             return "Bilan personnel indisponible sans mémoire.", {"llm":False,"unknown":True,"route":"coopération native 067"}
@@ -75,10 +81,10 @@ def split(text):
     return items
 
 
-def answer(memory,evo,chat,text,allow_memory=True):
+def answer(memory,evo,chat,text,allow_memory=True,library=None):
     tasks=split(text)
     if tasks is None:
-        return single(memory,evo,chat,text,allow_memory)
+        return single(memory,evo,chat,text,allow_memory,library=library)
     metadata={"acee":True,"mode":"strict","llm":False,"route":"plan natif multi-demandes",
               "model":"Compétences locales","sources":[],"memory":[],"sous_demandes":[]}
     if not tasks:

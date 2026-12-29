@@ -14,7 +14,7 @@ import time
 import traceback
 from pathlib import Path
 
-from . import consolidation, curriculum, eteint, expertise, inventer, machines, reglage, strict, tasks_data
+from . import consolidation, curriculum, eteint, expertise, fusion, inventer, machines, reglage, strict, tasks_data
 from .store import Store
 
 MODES = {
@@ -22,10 +22,10 @@ MODES = {
     "élève": {"acee.observe", "acee.study", "acee.evaluate", "report.daily"},
     "hybride": {"acee.observe", "acee.study", "acee.evaluate", "report.daily"},
     "autonomie": {"acee.observe", "acee.study", "acee.evaluate", "report.daily"},
-    "strict": {"acee.observe", "acee.study", "acee.evaluate", "dnge.create", "dnge.grow", "atlas.réglage", "atlas.exercice", "anre.generation", "anre.confirm",
+    "strict": {"acee.observe", "acee.study", "acee.evaluate", "dnge.create", "dnge.grow", "dnge.merge", "atlas.réglage", "atlas.exercice", "anre.generation", "anre.confirm",
                "anre.tokenizer", "report.daily"},
-    "recherche": {"dnge.create", "dnge.grow", "atlas.réglage", "atlas.exercice", "anre.generation", "anre.confirm", "anre.tokenizer", "report.daily"},
-    "évolution": {"acee.observe", "acee.study", "acee.evaluate", "dnge.create", "dnge.grow", "atlas.réglage", "atlas.exercice", "anre.generation", "anre.confirm",
+    "recherche": {"dnge.create", "dnge.grow", "dnge.merge", "atlas.réglage", "atlas.exercice", "anre.generation", "anre.confirm", "anre.tokenizer", "report.daily"},
+    "évolution": {"acee.observe", "acee.study", "acee.evaluate", "dnge.create", "dnge.grow", "dnge.merge", "atlas.réglage", "atlas.exercice", "anre.generation", "anre.confirm",
                   "anre.tokenizer", "report.daily"},
 }
 TEACHER_MODES = {"élève", "hybride", "autonomie", "évolution"}
@@ -78,7 +78,7 @@ class Worker:
         if self.dnge and self.mode in expertise.MODES:
             self.allowed.add("atlas.expert")
         if not self.dnge:
-            self.allowed -= {"dnge.create", "dnge.grow", "atlas.réglage", "atlas.exercice", "anre.generation", "anre.confirm", "anre.tokenizer"}
+            self.allowed -= {"dnge.create", "dnge.grow", "dnge.merge", "atlas.réglage", "atlas.exercice", "anre.generation", "anre.confirm", "anre.tokenizer"}
         self.rng = random.Random()
         self.idle = 0
         self.store.log("système", f"Moteurs démarrés en mode {self.mode} (pid {os.getpid()}). Indépendance stricte : {'oui' if self.mode == 'strict' else 'non'}.")
@@ -91,7 +91,7 @@ class Worker:
     def plan(self):
         """File vide : les moteurs choisissent eux-mêmes leur prochaine activité (curiosité)."""
         today = time.strftime("%Y-%m-%d")
-        language_due = "acee.study" in self.allowed and (not self.store.get_meta("understanding_report") or not self.store.get_meta("program_language_report") or not self.store.get_meta("cooperation_067_benchmark"))
+        language_due = "acee.study" in self.allowed and (not self.store.get_meta("understanding_report") or not self.store.get_meta("program_language_report") or not self.store.get_meta("cooperation_067_benchmark") or not self.store.get_meta("routeur_appris_067_rapport"))
         if "report.daily" in self.allowed and (self.store.get_meta("last_report_day") != today or language_due):
             return ("report.daily", {"day": today}, 10)
         if "atlas.expert" in self.allowed and (nid := expertise.next_publication(self.store)) is not None:
@@ -109,7 +109,10 @@ class Worker:
                 return ("atlas.exercice", {}, 36)
             nxt = self.next_network()
             if nxt:
-                choices.append(nxt)
+                if nxt[0]=="dnge.grow" and "dnge.merge" in self.allowed and (candidate:=fusion.candidates(self.store)):
+                    choices.append(("dnge.merge",candidate,30))
+                else:
+                    choices.append(nxt)
         if "anre.generation" in self.allowed:
             nxt = self.next_research()
             if nxt:
@@ -273,6 +276,8 @@ class Worker:
             return {k2: v for k2, v in self.dnge.create_for(p["task"], p.get("reason", "aucun réseau pour cette tâche")).items()}
         if k == "dnge.grow":
             return self.grow(p)
+        if k == "dnge.merge":
+            return fusion.run(self.dnge,p["task"],int(p["active"]),int(p["donor"]))
         if k == "anre.generation":
             r = self.anre.generation(p.get("task", "addition"), size=int(p.get("size", 6)), steps=int(p.get("steps", 600)))
             name = p.get("task", "addition")
@@ -300,6 +305,13 @@ class Worker:
             from .report import daily
             rep = daily(self.store, self.acee, p.get("day"))
             if "acee.study" in self.allowed:
+                from .learned_router import train as train_router
+                from .causal import benchmark as benchmark_causal
+                router=train_router(self.store,rep["jour"],stop=self.should_stop)
+                if router is None:
+                    return {"jour":rep["jour"],"résumé":"Entraînement du routeur interrompu."}
+                rep["routeur_appris"]=router
+                rep["raisonnement_causal"]=benchmark_causal(self.store,rep["jour"])
                 from .cooperation import benchmark as cooperation_benchmark
                 result=cooperation_benchmark(self.store,rep["jour"],stop=self.should_stop)
                 if result is None:

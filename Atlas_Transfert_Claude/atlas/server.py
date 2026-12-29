@@ -1247,7 +1247,8 @@ class Handler(BaseHTTPRequestHandler):
                         from .evolutive import native_router
                         native_plan=(native_router.split(user) is not None or native_router.synthesis.recognizes(user)
                                      or native_router.context_learning.recognizes(user)
-                                     or native_router.structured_program.recognizes(user) or native_router.cooperation.recognizes(user))
+                                     or native_router.structured_program.recognizes(user) or native_router.cooperation.recognizes(user)
+                                     or native_router.learned_router.recognizes(user) or native_router.causal.recognizes(user) or native_router.native_skills.recognizes(user))
                     offer_task=self.state.plus.task_offer(user) if not files and not brief and not native_plan else None
                     if offer_task:
                         # v0.36.0 : « chaque matin à 8 h, … » : Atlas propose une tâche, la personne confirme.
@@ -1296,7 +1297,7 @@ class Handler(BaseHTTPRequestHandler):
                                 own=("Mode indépendance stricte : l'analyse de fichiers et d'images par un modèle est désactivée.", {"acee":True,"mode":"strict","llm":False,"unknown":True})
                         else:
                             from .evolutive import native_router
-                            own=native_router.answer(m,evo,cid,user,allow_memory=allow_memory)
+                            own=native_router.answer(m,evo,cid,user,allow_memory=allow_memory,library=self.state.skills)
                     else:
                         own=None if user.strip().startswith("=") or files else evo.chat_answer(user,prefer_native=native_ok,allow_memory=allow_memory)
                         # En évolution/autonomie, les sources sont retournées uniquement sur demande
@@ -1311,7 +1312,8 @@ class Handler(BaseHTTPRequestHandler):
                         # Le natif observe la demande autorisée, jamais sa propre réponse
                         # comme si elle provenait d'une vérification indépendante.
                         if allow_memory and not files and meta.get("route") not in ("plan natif multi-demandes","synthèse inductive locale",
-                                                                "contexte et correction natifs","programme structuré natif","coopération native 067"):
+                                                                "contexte et correction natifs","programme structuré natif","coopération native 067",
+                                                                "routeur neuronal appris 067","raisonnement causal natif 067","savoir-faire natif 067"):
                             try:
                                 evo.observe(cid,user,"")
                             except Exception as exc:

@@ -138,3 +138,10 @@ la programmation libre et l'autonomie générale restent non démontrées.
 - Projet natif : trois fichiers locaux proposés après vérification, non écrits ;
   bilan de composition quotidien dans « Ses progrès ».
 - Note, limites et plan de recherche : [PLAN_067_AUTONOMIE.md](docs_transfert/PLAN_067_AUTONOMIE.md).
+
+**0.67 — approfondissement :** un routeur neuronal local apprend à choisir
+cinq compétences et à composer un plan ; le contrôle des arguments et
+l'exécution restent bornés. DNGE expérimente une fusion de réseaux compatibles,
+l'inférence causale distingue observation et intervention, et les savoir-faire
+numériques appris par exemples sont conservés dans la bibliothèque de skills
+existante sur commande explicite. Aucun nouveau moteur LLM requis pour ces voies.

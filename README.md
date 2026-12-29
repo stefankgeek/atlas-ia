@@ -1035,3 +1035,11 @@ ou changement de thème ; Ollama reste disponible. Voir la note
 [Claude 0.67](Atlas_Transfert_Claude/docs_transfert/PLAN_067_AUTONOMIE.md).
 
 [Manuel : collaboration neuronale, chaînes et projets natifs](docs/MANUEL.md#cooperation-native).
+
+**0.67 — lot d'approfondissement** : routeur neuronal local entraîné par
+classification douce sur des formulations FR/EN, extraction et contrôle
+séparés des arguments ; fusion expérimentale de réseaux de même architecture
+avec validation et test scellé ; inférence causale exacte sur modèles binaires
+fournis ; savoir-faire numériques réutilisables dans la bibliothèque de skills
+existante, avec création explicitement demandée et contrôles réservés.
+[Manuel : routeur appris et savoir-faire natifs](docs/MANUEL.md#intelligence-native).
