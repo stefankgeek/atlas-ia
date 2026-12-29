@@ -192,6 +192,36 @@ class AutonomyTests(unittest.TestCase):
         with self.assertRaises(InterruptedError):
             distillation.train_pair(engine,model,donor,spec,task,steps=2)
 
+    def test_compression_selection_policy(self):
+        self.assertEqual(distillation.compression_choice(.9,.9,.95),1)
+        self.assertEqual(distillation.compression_choice(.9,.9,.9),0)
+        self.assertIsNone(distillation.compression_choice(.9,.8,.89))
+        self.assertIsNone(distillation.compression_choice(.9,.9,float("nan")))
+
+    def test_compression_cpu_and_sealed_guard(self):
+        if not dnge.torch_available():
+            self.skipTest("PyTorch absent")
+        import torch
+        torch.set_num_threads(1)
+        engine=dnge.DNGE(self.store,self.root)
+        task=tasks_data.get("hexadécimal")
+        model,spec,m=engine.train(dnge.templates(task)[0],task,steps=2)
+        m.update(test_scellé=1.0,meilleur=1.0)
+        ident=engine.save(model,spec,"hexadécimal",m,"test",state="actif")
+        self.assertEqual(distillation.compression_candidate(engine,"hexadécimal"),{"task":"hexadécimal","active":ident})
+        original={k:v.clone() for k,v in model.state_dict().items()}
+        reduced,rs,_=engine.prune(model,spec,keep_ratio=.75)
+        control,student=distillation.train_pair(engine,reduced,model,rs,task,steps=2)
+        self.assertLess(adl.count_params(student),adl.count_params(model))
+        self.assertTrue(all(torch.equal(v,model.state_dict()[k]) for k,v in original.items()))
+        for final,accept in ((.99,False),(1.,True)):
+            self.store.set_meta(distillation.COMPRESSION_KEY,{})
+            with patch.object(distillation,"train_pair",return_value=(control,student)), patch.object(distillation,"exact_accuracy",side_effect=[.8,.8,.9,1.,final]):
+                report=distillation.compress(engine,"hexadécimal",ident)
+            self.assertEqual(report["accepted"],accept)
+            self.assertEqual(engine.active("hexadécimal")["id"],report["id"] if accept else ident)
+        self.assertEqual(self.store.one("SELECT state FROM networks WHERE id=?",(ident,))["state"],"archivé")
+
     def test_partition_changes_only_selected_layer(self):
         if not dnge.torch_available():
             self.skipTest("PyTorch absent")

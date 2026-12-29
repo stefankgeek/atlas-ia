@@ -142,3 +142,87 @@ def run(dnge, task, active, donor):
                      "Le donneur reste intact ; le témoin évite de confondre distillation et entraînement supplémentaire.")
     store.set_meta(KEY, {**(store.get_meta(KEY, {}) or {}), task: time.time()})
     return report
+
+
+COMPRESSION_KEY = "compression_distillee_067_carnet"
+
+
+def compression_candidate(dnge,task):
+    """Propose une compression de la topologie déjà éligible à l'élagage."""
+    row=dnge.active(task)
+    if not row or task=="machines" or row["params"]>MAX_PARAMS or not (Path(row["path"])/"model.pt").is_file():
+        return None
+    if any(eteint.off(dnge.store,k+task) for k in ("réseau:","exercice:")) or time.time()-(dnge.store.get_meta(COMPRESSION_KEY,{}) or {}).get(task,0)<WEEK:
+        return None
+    metrics=json.loads(row["metrics"] or "{}")
+    if (metrics.get("test_scellé") or 0)<.999:
+        return None
+    spec=json.loads(row["spec"])
+    if not any(dnge._layer(spec,path)["dim"]>=16 for path,_ in dnge._top_dense(spec)):
+        return None
+    return {"task":task,"active":row["id"]}
+
+
+def compression_choice(parent,control,distilled):
+    if not all(math.isfinite(x) and 0<=x<=1 for x in (parent,control,distilled)):
+        return None
+    choice=1 if distilled>control else 0
+    return choice if max(control,distilled)>=parent else None
+
+
+def compress(dnge,task,active):
+    """Élagage existant suivi d'une comparaison avec et sans distillation.
+
+    Un réseau réellement plus petit ne peut être activé qu'à précision
+    égale ou supérieure (validation et test). Le parent n'est pas modifié.
+    """
+    if (compression_candidate(dnge,task) or {}).get("active")!=active:
+        return {"non_applicable":"réseau éteint, changé, en repos ou pas assez maîtrisé"}
+    start=time.monotonic()
+    store=dnge.store
+    model,spec,row=dnge.load(active)
+    data=tasks_data.get(task)
+    if dnge.stop_check():
+        raise InterruptedError("Compression interrompue.")
+    reduced,new_spec,detail=dnge.prune(model,spec,keep_ratio=.75)
+    new_count=adl.count_params(reduced)
+    before_count=adl.count_params(model)
+    if not 0<new_count<before_count:
+        return {"non_applicable":"aucune économie de paramètres"}
+    control,student=train_pair(dnge,reduced,model,new_spec,data)
+    parent_score=exact_accuracy(model,data["valid"])
+    scores=[exact_accuracy(net,data["valid"]) for net in (control,student)]
+    decision=compression_choice(parent_score,*scores)
+    index=decision if decision is not None else 0
+    chosen=(control,student)[index]
+    report={"actif":active,"paramètres_avant":before_count,"paramètres_après":new_count,
+            "réduction":detail,"avant_validation":parent_score,"témoin_validation":scores[0],
+            "distillation_validation":scores[1],"méthode":("distillation" if index else "supervisée") if decision is not None else "aucune",
+            "validation":scores[index],"accepted":False}
+    verdict="rejeté (régression en validation)"
+    if decision is not None and not dnge.stop_check():
+        previous=json.loads(row["metrics"] or "{}")
+        oldsealed=exact_accuracy(model,data["sealed"])
+        sealed=exact_accuracy(chosen,data["sealed"])
+        floor=max(oldsealed,previous.get("test_scellé") or 0,previous.get("meilleur") or 0)
+        report.update(test_scellé=sealed,avant_scellé=oldsealed)
+        verdict="rejeté (régression scellée)"
+        if sealed>=floor and not dnge.stop_check():
+            metrics={**previous,"validation":scores[index],"test_scellé":sealed,"meilleur":max(floor,sealed),
+                     "paramètres":new_count,"compression":report["méthode"],"neurones_ajoutés":detail["neurones"],
+                     "ram_estimée_mib":round(new_count*16/1024**2,3),"pas":STEPS,"appareil":"cpu",
+                     "avant":oldsealed,"durée_s":round(time.monotonic()-start,3)}
+            nid=dnge.save(chosen,new_spec,task,metrics,"compression contrôlée",active)
+            if dnge.stop_check():
+                raise InterruptedError("Compression interrompue.")
+            report.update(id=nid,accepted=dnge.activate(nid,"compression sans régression",expected_active=active)["state"]=="actif")
+            verdict="intégré" if report["accepted"] else "gardé sans activation"
+    if dnge.stop_check() and not report["accepted"]:
+        raise InterruptedError("Compression interrompue.")
+    store.experiment("dnge","Compression de réseau avec transfert de connaissances",
+                     "Une architecture plus petite peut conserver la précision.",
+                     "Élagage de 25 % d'une couche ; deux entraînements à budget égal, comparaison sur validation avant test scellé.",
+                     report,verdict,{"durée_s":round(time.monotonic()-start,3)},
+                     "Le parent et la topologie précédente restent archivés ; le gain de mémoire réelle n'est pas mesuré.")
+    store.set_meta(COMPRESSION_KEY,{**(store.get_meta(COMPRESSION_KEY,{}) or {}),task:time.time()})
+    return report

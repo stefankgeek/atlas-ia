@@ -200,3 +200,22 @@ Base GitHub 385447ed2fcc5733636b92ab8ef8e267a96e16d5.
   modification du protocole, ni d'usage du test scellé pour choisir le ratio.
 - Résultat local : 111 tests ciblés et de régression, 107 réussis, 4 ignorés
   faute de PyTorch. Vérifications CI et suite intégrale requises avant release.
+
+## Lot 6 — Compression neuronale assistée
+- Réutilise l'élagage ADL historique, sans supprimer son fonctionnement.
+  Pour une matière maîtrisée (score scellé >= 99,9 %), une couche d'au
+  moins 16 neurones et au plus un million de paramètres, Guardian
+  expérimente sur CPU le retrait de 25 % des neurones d'une couche.
+- Deux clones de la topologie réduite, mêmes lots, 200 pas chacun, avec
+  ou sans distillation depuis le réseau parent. Choix en validation
+  uniquement, puis contrôle scellé sans perte, y compris par rapport
+  au meilleur score historique ; sinon pas d'activation. Parent conservé.
+- Tentative hebdomadaire par tâche, interruption Guardian, activation
+  conditionnelle au parent actif. Le nombre de paramètres est réel ;
+  RAM/VRAM, latence et consommation nécessitent des mesures matérielles.
+- Aucun changement des vues/CSS ou du protocole des appareils.
+- Tests décisionnels sans PyTorch ; test réel de compression,
+  conservation des poids et garde scellée en CI PyTorch.
+- Résultat local : 113 tests ciblés et de régression, 108 réussis et 5
+  ignorés faute de PyTorch. La suite intégrale et les workflows sur le
+  nouveau SHA restent nécessaires. L'autonomie générale n'est pas démontrée.

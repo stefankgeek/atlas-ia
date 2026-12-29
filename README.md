@@ -1064,3 +1064,8 @@ chercher une condition numérique et deux expressions à partir d'exemples.
 L'examen externe contrôle une nouvelle entrée, distincte des exemples.
 En secours, un pas fédéré réduit peut conserver les progrès utiles de
 contributions distribuées hétérogènes, sans accepter de régression mesurée.
+
+**0.67 — compression neuronale mesurée :** pour les matières presque
+parfaitement maîtrisées, comparaison de deux entraînements d'un réseau
+élagué (avec ou sans distillation). Activation uniquement à taille
+réduite et sans régression de validation ni du meilleur test scellé.

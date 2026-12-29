@@ -22,10 +22,10 @@ MODES = {
     "élève": {"acee.observe", "acee.study", "acee.evaluate", "report.daily"},
     "hybride": {"acee.observe", "acee.study", "acee.evaluate", "report.daily"},
     "autonomie": {"acee.observe", "acee.study", "acee.evaluate", "report.daily"},
-    "strict": {"acee.observe", "acee.study", "acee.evaluate", "dnge.create", "dnge.grow", "dnge.merge", "dnge.partition", "dnge.distill", "atlas.réglage", "atlas.exercice", "anre.generation", "anre.confirm",
+    "strict": {"acee.observe", "acee.study", "acee.evaluate", "dnge.create", "dnge.grow", "dnge.merge", "dnge.partition", "dnge.distill", "dnge.compress", "atlas.réglage", "atlas.exercice", "anre.generation", "anre.confirm",
                "anre.tokenizer", "report.daily"},
-    "recherche": {"dnge.create", "dnge.grow", "dnge.merge", "dnge.partition", "dnge.distill", "atlas.réglage", "atlas.exercice", "anre.generation", "anre.confirm", "anre.tokenizer", "report.daily"},
-    "évolution": {"acee.observe", "acee.study", "acee.evaluate", "dnge.create", "dnge.grow", "dnge.merge", "dnge.partition", "dnge.distill", "atlas.réglage", "atlas.exercice", "anre.generation", "anre.confirm",
+    "recherche": {"dnge.create", "dnge.grow", "dnge.merge", "dnge.partition", "dnge.distill", "dnge.compress", "atlas.réglage", "atlas.exercice", "anre.generation", "anre.confirm", "anre.tokenizer", "report.daily"},
+    "évolution": {"acee.observe", "acee.study", "acee.evaluate", "dnge.create", "dnge.grow", "dnge.merge", "dnge.partition", "dnge.distill", "dnge.compress", "atlas.réglage", "atlas.exercice", "anre.generation", "anre.confirm",
                   "anre.tokenizer", "report.daily"},
 }
 TEACHER_MODES = {"élève", "hybride", "autonomie", "évolution"}
@@ -78,7 +78,7 @@ class Worker:
         if self.dnge and self.mode in expertise.MODES:
             self.allowed.add("atlas.expert")
         if not self.dnge:
-            self.allowed -= {"dnge.create", "dnge.grow", "dnge.merge", "dnge.partition", "dnge.distill", "atlas.réglage", "atlas.exercice", "anre.generation", "anre.confirm", "anre.tokenizer"}
+            self.allowed -= {"dnge.create", "dnge.grow", "dnge.merge", "dnge.partition", "dnge.distill", "dnge.compress", "atlas.réglage", "atlas.exercice", "anre.generation", "anre.confirm", "anre.tokenizer"}
         self.rng = random.Random()
         self.idle = 0
         self.store.log("système", f"Moteurs démarrés en mode {self.mode} (pid {os.getpid()}). Indépendance stricte : {'oui' if self.mode == 'strict' else 'non'}.")
@@ -109,7 +109,9 @@ class Worker:
                 return ("atlas.exercice", {}, 36)
             nxt = self.next_network()
             if nxt:
-                if nxt[0]=="dnge.grow" and "dnge.partition" in self.allowed and (candidate:=partition.candidates(self.dnge,nxt[1]["task"])):
+                if nxt[0]=="dnge.grow" and nxt[1].get("how")=="élaguer" and "dnge.compress" in self.allowed and (candidate:=distillation.compression_candidate(self.dnge,nxt[1]["task"])):
+                    choices.append(("dnge.compress",candidate,30))
+                elif nxt[0]=="dnge.grow" and "dnge.partition" in self.allowed and (candidate:=partition.candidates(self.dnge,nxt[1]["task"])):
                     choices.append(("dnge.partition",candidate,30))
                 elif nxt[0]=="dnge.grow" and "dnge.merge" in self.allowed and (candidate:=fusion.candidates(self.store)):
                     choices.append(("dnge.merge",candidate,30))
@@ -282,6 +284,8 @@ class Worker:
             return self.grow(p)
         if k == "dnge.partition":
             return partition.run(self.dnge,p["task"],int(p["active"]))
+        if k == "dnge.compress":
+            return distillation.compress(self.dnge,p["task"],int(p["active"]))
         if k == "dnge.distill":
             return distillation.run(self.dnge,p["task"],int(p["active"]),int(p["donor"]))
         if k == "dnge.merge":
