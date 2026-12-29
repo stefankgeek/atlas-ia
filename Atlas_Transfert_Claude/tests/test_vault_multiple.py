@@ -130,6 +130,83 @@ class CleanupTests(VaultFixture):
             self.age()
         return r
 
+    def skills(self, n=20):
+        folder = self.data / "skills"
+        folder.mkdir()
+        for i in range(n):
+            (folder / f"methode-{i}.md").write_text(f"Savoir-faire {i}")
+        self.age(*folder.iterdir())
+        return folder
+
+    def test_le_passage_suivant_ne_relit_que_les_nouveautes(self):
+        from atlas import vault_pack
+        from atlas.vault_pack import read
+        folder = self.skills()
+        self.portable(0)
+        self.passes(1)
+        (folder / "methode-3.md").write_text("Savoir-faire modifié")
+        self.age(folder / "methode-3.md")
+        with patch.object(vault_pack, "_copy_stable", side_effect=vault_pack._copy_stable) as staged, \
+             patch.object(self.v, "_copy", side_effect=self.v._copy) as sent:
+            self.assertTrue(self.run_sync()["result"]["ok"])
+        self.assertEqual([c.args[0].name for c in staged.call_args_list if c.args[0].suffix == ".md"], ["methode-3.md"])
+        self.assertLess(sent.call_count, 10)
+        self.age()
+        self.run_sync()
+        # L'âge vient d'être modifié : ce passage a tout relu. Le suivant ne relit que ce qu'il écrit.
+        with patch.object(self.v, "_hash", side_effect=self.v._hash) as hashed:
+            self.assertTrue(self.run_sync()["result"]["ok"])
+        self.assertLess(hashed.call_count, 10)
+        data, root = read(self.archive)
+        key = data["files"]["donnees/skills/methode-3.md"]
+        self.assertEqual((root / "recovery_objects" / key[:2] / key).read_text(), "Savoir-faire modifié")
+
+    def test_une_alteration_silencieuse_est_reparee_a_la_relecture(self):
+        from atlas import vault_index
+        self.skills()
+        self.portable(0)
+        self.passes(1)
+        self.assertTrue(self.run_sync()["result"]["ok"])
+        victim = next(p for p in (self.archive / "recovery_objects").rglob("*") if p.is_file() and p.read_bytes().startswith(b"Savoir"))
+        good, info = victim.read_bytes(), victim.stat()
+        victim.write_bytes(b"X" * len(good))
+        os.utime(victim, ns=(info.st_atime_ns, info.st_mtime_ns))
+        with patch.object(vault_index, "RECHECK_DAYS", 0), patch("atlas.vault.fresh", return_value=False):
+            self.assertTrue(self.run_sync()["result"]["ok"])
+        self.assertEqual(victim.read_bytes(), good)
+
+    def test_index_illisible_tout_est_relu(self):
+        from atlas import mesdonnees
+        self.skills()
+        self.portable(0)
+        self.passes(1)
+        index = self.data / "vault_index.json"
+        self.assertTrue(index.is_file())
+        self.assertIn(index.name, mesdonnees.TECHNICAL)
+        index.write_text('{"sources": 3}')
+        self.assertTrue(self.run_sync()["result"]["ok"])
+
+    def test_fichier_modifie_pendant_l_envoi_refuse_puis_repris(self):
+        from atlas.vault_pack import read
+        folder = self.skills()
+        self.portable(0)
+        self.passes(1)
+        import shutil
+        shutil.rmtree(self.archive / "recovery_objects")
+        real = self.v._one
+        def changed(*args, **kw):
+            (folder / "methode-5.md").write_text("Changé pendant l'envoi")
+            return real(*args, **kw)
+        with patch.object(self.v, "_one", side_effect=changed):
+            self.assertFalse(self.run_sync()["result"]["ok"])
+        self.assertTrue(self.run_sync()["result"]["ok"])
+        read(self.archive)
+
+    def test_intervalle_compte_depuis_la_fin(self):
+        self.portable(0)
+        self.run_sync()
+        self.assertGreaterEqual(self.v.full_done, self.v.last_full)
+
     def test_les_anciennes_bases_sont_retirees(self):
         from atlas.vault_pack import read
         self.portable(0)

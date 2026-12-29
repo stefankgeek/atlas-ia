@@ -6,6 +6,13 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## 0.68.1 : des sauvegardes bien plus courtes après la première
+- Atlas retient ce qu'il a déjà vérifié (`vault_index.json`, sur ce PC). Un fichier dont la taille et la date n'ont pas changé n'est plus recopié sur le PC ni relu sur le NAS. Avant, chaque passage reprenait tout.
+- Le contenu déjà sauvegardé est tout de même relu toutes les une à deux semaines, pour réparer une altération silencieuse du disque.
+- L'intervalle de synchronisation se compte depuis la fin du passage précédent : une longue sauvegarde n'est plus suivie aussitôt d'une autre.
+- Le nombre de fichiers préparés s'affiche pendant la préparation.
+- La première sauvegarde portable reste longue : tous les petits fichiers doivent être envoyés une fois.
+
 ## 0.68.0 : le menu « Configuration »
 - **« Configuration »**, dans « Paramètres » : trois curseurs (processeur, carte graphique, mémoire) et des profils Silencieux, Équilibré et Puissant. Les limites de l'intelligence évolutive, du Mini-datacenter et de « Cluster intelligent » suivent, dans les deux sens. « Automatique », le réglage de départ, ne change rien et remet tes valeurs d'avant.
 - **Apprentissages** : « Apprentissage web » et « Apprendre un site » ont chacun « Seulement quand je n'utilise pas le PC » et un curseur d'intensité.

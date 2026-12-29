@@ -872,3 +872,9 @@ v0.68.0-exp (menu « Configuration », Extrême, « Reprendre »), 29/12/2026 :
 - Écran essayé dans Chromium sur un vrai serveur Atlas, sans IA installée, en 1180 et 390 pixels : profil, curseur, Extrême, horaire, « Tout arrêter », « Reprendre », mêmes réglages dans « Apprentissage web », enregistrement de « Cluster intelligent » sans changement.
 - Simulé : le repos entre deux textes, l'activité de la personne, le moteur d'IA, l'arrêt et la relance de l'intelligence évolutive.
 - NON vérifié : le vrai PC Windows, la charge réelle d'une carte graphique avec un curseur sous 100 %, le nombre de cœurs pris par Ollama et llama.cpp, un entraînement avec une part réduite, un vrai prêt coupé puis repris, la page du téléphone sur un vrai téléphone.
+
+v0.68.1-exp (sauvegardes plus courtes), 29/12/2026 :
+- Mesure sous Linux, disque local, 16 000 petits fichiers et 36 000 fiches : deuxième passage de 14,2 s à 5,1 s, troisième de 10,2 s à 5,1 s. Première sauvegarde : 29,7 s contre 25,9 s.
+- Cinq tests nouveaux : seules les nouveautés sont reprises, altération silencieuse réparée à la relecture, index illisible, fichier modifié pendant l'envoi, intervalle compté depuis la fin.
+- Suite complète sous Linux, sans PyTorch : 1 562 tests, aucun échec.
+- NON vérifié : le gain sur le vrai NAS et sous Windows.
