@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from atlas.evolutive import autonomy_exam, document_synthesis, program_graph, partition, distillation, dnge, adl, tasks_data
+from atlas.evolutive import autonomy_exam, document_synthesis, document_compare, synthesis, program_graph, partition, distillation, dnge, adl, tasks_data
 from atlas.evolutive.store import Store
 from atlas.memory import Memory
 from atlas.parc import apprentissage as a, appareil
@@ -42,6 +42,44 @@ class AutonomyTests(unittest.TestCase):
         with patch.object(memory,"relevant",side_effect=AssertionError("mémoire privée")):
             self.assertTrue(document_synthesis.answer(memory,text,"strict",False)[1]["unknown"])
         self.assertIsNotNone(document_synthesis.parse("Explain batterie lithium; aspects: sécurité; capacité"))
+
+    def test_document_comparison_reloads_sources_and_context(self):
+        memory=Memory(self.root/"atlas.sqlite3")
+        memory.add_note("Vitesse SSD","Un disque SSD offre une vitesse de transfert élevée.")
+        memory.add_note("Vitesse HDD","Un disque HDD a une vitesse de transfert variable.")
+        memory.add_note("Capacité SSD","Un disque SSD a une capacité de stockage donnée.")
+        hdd=memory.add_note("Capacité HDD","Un disque HDD a une capacité de stockage donnée.")
+        chat=memory.new_chat()
+        body,meta=document_compare.answer(memory,chat,"Compare disque SSD et disque HDD sur vitesse de transfert","strict")
+        self.assertFalse(meta["unknown"])
+        self.assertEqual(meta["comparaison_native"]["documents"],[1,1])
+        memory.add_exchange(chat,"compare",body,meta)
+        memory.delete_note(hdd)
+        _,nextmeta=document_compare.answer(memory,chat,"Et sur capacité de stockage ?","strict")
+        self.assertTrue(nextmeta["unknown"])
+        self.assertEqual(nextmeta["comparaison_native"]["documents"],[1,0])
+        self.assertEqual(nextmeta["comparaison_native"]["aspect"],"capacité de stockage")
+        self.assertIsNone(document_compare.answer(memory,memory.new_chat(),"Et sur capacité de stockage ?","strict"))
+        self.assertIsNotNone(document_compare.parse("Compare disk SSD with disk HDD regarding speed"))
+        with patch.object(memory,"relevant",side_effect=AssertionError("mémoire privée")):
+            self.assertTrue(document_compare.answer(memory,chat,"Compare disque SSD et disque HDD sur vitesse","strict",False)[1]["unknown"])
+            self.assertIsNone(document_compare.answer(memory,chat,"Et sur capacité de stockage ?","strict",False))
+
+    def test_piecewise_induction_and_unseen_exam(self):
+        f=lambda x:x*x if x<0 else x+3
+        spec={"entrainement":[[[x],f(x)] for x in (-9,-7,-4,-1,1,3,5,9)],
+              "validation":[[[x],f(x)] for x in (-8,-2,2,8)]}
+        source,report=synthesis.synthesize(spec)
+        self.assertTrue(report["validé"])
+        self.assertIn(" if ",source)
+        self.assertGreater(report["tentatives_conditionnelles"],0)
+        self.assertLessEqual(report["tentatives_conditionnelles"],16000)
+        with patch.object(self.store,"set_meta",side_effect=AssertionError("pas d'apprentissage persistant")):
+            self.assertEqual(autonomy_exam.solve(self.store,"fonction",{"exemples":spec,"entree":[-6]}),36)
+        with self.assertRaises(ValueError):
+            autonomy_exam.solve(self.store,"fonction",{"exemples":spec,"entree":[-8]})
+        spec["validation"][0][1]=100
+        self.assertIsNone(synthesis.synthesize(spec)[0])
 
     def test_graph_independent_branches_and_code(self):
         spec=graph()
@@ -95,6 +133,15 @@ class AutonomyTests(unittest.TestCase):
         self.assertEqual(report["correct"],8)
         self.assertEqual(report["moteurs"]["langage"]["abstentions"],1)
         self.assertEqual(report["provenance"],"contrôle interne synthétique, non indépendant")
+
+    def test_federated_small_step_recovery(self):
+        p=a.plan({"length":1,"positions":1,"classes":2},[2],1,"relu",.01,2,1)
+        n=appareil.count(p)
+        original=[0.0]*n
+        proposals=[([2.0]*n,1),([6.0]*n,1)]
+        with patch.object(appareil,"score",side_effect=lambda p,w,rows:{0.:.6,1.:.9,2.:.4,3.:.5,4.:.3,6.:.2}.get(w[0],0.)):
+            self.assertEqual(a.validated_merge(p,original,proposals,[([1],[1])]),([1.0]*n,.9,"pas fédéré 0.25"))
+        self.assertEqual(original,[0.0]*n)
 
     def test_federated_real_cpu_validation(self):
         p=a.plan({"length":1,"positions":1,"classes":2},[4],2,"relu",.01,2,1)
@@ -173,6 +220,24 @@ class AutonomyTests(unittest.TestCase):
 from tests.test_plus import Base
 
 class ChatAutonomy(Base):
+    def test_document_comparison_in_actual_chat(self):
+        evo=self.state.evolutive
+        evo.config.update(active=True,mode="strict")
+        evo._publish_state()
+        try:
+            self.state.memory.add_note("Vitesse SSD","Le disque SSD offre une vitesse élevée.")
+            self.state.memory.add_note("Vitesse HDD","Le disque HDD offre une vitesse variable.")
+            self.state.memory.add_note("Capacité SSD","Le disque SSD a une capacité donnée.")
+            with patch.object(self.state.engine,"chat",side_effect=AssertionError("LLM interdit")):
+                chat=self.post("/api/chats/new")["id"]
+                first=self.ask("Compare disque SSD et disque HDD sur vitesse",chat=chat,web_mode="off")
+                self.assertEqual(first["metadata"]["comparaison_native"]["documents"],[1,1])
+                second=self.ask("Et sur capacité ?",chat=chat,web_mode="off")
+                self.assertEqual(second["metadata"]["comparaison_native"]["documents"],[1,0])
+        finally:
+            evo.config.update(active=False,mode="observation")
+            evo._publish_state()
+
     def test_graph_synthesis_and_exam_strict(self):
         evo=self.state.evolutive
         evo.config.update(active=True,mode="strict")

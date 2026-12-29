@@ -8,7 +8,7 @@ import re
 import sys
 
 from . import (native_answers,code_skill,code_pipeline,program_language,
-               program_workbench,web_aliases,web_claims,understanding,synthesis,context_learning,structured_program,cooperation,learned_router,causal,native_skills,document_synthesis,program_graph,autonomy_exam)
+               program_workbench,web_aliases,web_claims,understanding,synthesis,context_learning,structured_program,cooperation,learned_router,causal,native_skills,document_synthesis,program_graph,autonomy_exam,document_compare)
 
 BATCH=re.compile(r"^\s*(?:réponds aux questions suivantes|reponds aux questions suivantes|"
                  r"réponds à ces demandes|reponds a ces demandes|"
@@ -20,6 +20,9 @@ def single(memory,evo,chat,text,allow_memory=True,context=True,library=None):
     """L'ordre des voies strictes du chat reste inchangé."""
     if autonomy_exam.recognizes(text):
         return autonomy_exam.answer(evo.store,text,"strict")
+    comparison=document_compare.answer(memory,chat,text,"strict",allowed=allow_memory,context=context)
+    if comparison is not None:
+        return comparison
     if document_synthesis.recognizes(text):
         return document_synthesis.answer(memory,text,"strict",allowed=allow_memory and context)
     if program_graph.recognizes(text):

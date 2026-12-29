@@ -136,6 +136,55 @@ def search(train, types, budget=MAX_ATTEMPTS):
     return None, attempts
 
 
+def piecewise(train, types, budget=16000):
+    """Recherche d'une séparation numérique puis de deux expressions.
+
+    L'ordre et la sélection dépendent exclusivement des exemples d'entraînement.
+    Chaque branche doit être étayée par au moins deux exemples distincts.
+    """
+    import ast
+    inputs, output = types
+    used = 0
+    best = None
+    for i, kind in enumerate(inputs):
+        if kind is not int:
+            continue
+        thresholds = sorted({row[0][i] for row in train})
+        # Les seuils simples d'abord, puis les séparations observées.
+        thresholds = list(dict.fromkeys([0, -1, 1] + thresholds))
+        seen = set()
+        for limit in thresholds:
+            mask = tuple(row[0][i] < limit for row in train)
+            if mask in seen or min(sum(mask),len(mask)-sum(mask)) < 2:
+                continue
+            seen.add(mask)
+            if used >= budget:
+                return (best[1] if best else None), used
+            branches = []
+            for group in (True,False):
+                if used >= budget:
+                    break
+                rows = [r for r,m in zip(train,mask) if m is group]
+                # Deux branches ont des budgets indépendants ; aucune donnée
+                # réservée n'est transmise au chercheur.
+                expr, attempts = search(rows,types,budget=min(1600,budget-used))
+                used += max(1,attempts)
+                if expr is None:
+                    break
+                branches.append(expr)
+            if len(branches) != 2:
+                continue
+            a,b = branches
+            code = f"({a.code} if x{i} < {limit} else {b.code})"
+            run = lambda xs, a=a,b=b,i=i,limit=limit: (a if xs[i]<limit else b).run(xs)
+            expr = Expr(code,run,output,tuple(run(r[0]) for r in train))
+            score = sum(1 for _ in ast.walk(ast.parse(code,mode="eval")))
+            rank = (score,abs(limit),i,limit)
+            if best is None or rank < best[0]:
+                best = (rank,expr)
+    return (best[1] if best else None), used
+
+
 def matches(expr, rows):
     count = 0
     for args, result in rows:
@@ -150,8 +199,11 @@ def matches(expr, rows):
 def synthesize(payload, regression=()):
     train, check, types = parse(payload)
     expr, attempts = search(train, types)
+    branch_attempts=0
+    if expr is None:
+        expr,branch_attempts=piecewise(train,types)
     report = {"entraînement_total": len(train), "validation_total": len(check),
-              "tentatives": attempts, "validation_correct": 0, "validé": False}
+              "tentatives": attempts+branch_attempts, "tentatives_conditionnelles": branch_attempts, "validation_correct": 0, "validé": False}
     if expr is None:
         return None, report
     report["validation_correct"] = matches(expr, check)

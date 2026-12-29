@@ -1056,3 +1056,11 @@ entraînements identiques en budget, l'un imitant un donneur archivé de la
 même tâche. Le transfert doit battre le témoin et le réseau actif sur
 validation, puis ne pas régresser sur le test scellé. Aucun LLM requis ;
 le transfert reste limité aux tâches compatibles.
+
+**0.67 — contexte documentaire et induction conditionnelle :** comparaison
+FR/EN de deux sujets sur un aspect à partir d'extraits actifs ; reprise d'un
+autre aspect dans la même discussion. La synthèse inductive peut aussi
+chercher une condition numérique et deux expressions à partir d'exemples.
+L'examen externe contrôle une nouvelle entrée, distincte des exemples.
+En secours, un pas fédéré réduit peut conserver les progrès utiles de
+contributions distribuées hétérogènes, sans accepter de régression mesurée.

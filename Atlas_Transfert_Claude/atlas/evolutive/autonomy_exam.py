@@ -4,10 +4,10 @@ Le corpus n'est jamais enregistré dans la base évolutive.
 import hashlib
 import json
 import re
-from . import causal, cooperation, learned_router, program_graph, structured_program as sp
+from . import causal, cooperation, learned_router, program_graph, structured_program as sp, synthesis
 
 PREFIX=re.compile(r"^\s*(?:examen d.autonomie natif|native autonomy exam)\s*:\s*",re.I)
-ENGINES=("chaîne","langage","causal","programme")
+ENGINES=("chaîne","langage","causal","programme","fonction")
 
 
 def recognizes(text):
@@ -27,6 +27,22 @@ def solve(store,engine,entry):
     if engine=="causal":
         value,_=causal.infer(entry)
         return str(value) if value is not None else None
+    if engine=="fonction":
+        if type(entry) is not dict or set(entry)!={"exemples","entree"}:
+            raise ValueError("Exemples et entrée inédite attendus.")
+        train,check,types=synthesis.parse(entry["exemples"])
+        args=entry["entree"]
+        if type(args) is not list or tuple(map(type,args))!=types[0] or not all(synthesis.bounded(x,type(x)) for x in args):
+            raise ValueError("Entrée de fonction invalide.")
+        if any(args==row[0] for row in train+check):
+            raise ValueError("Le contrôle externe doit être inédit.")
+        source,_=synthesis.synthesize(entry["exemples"])
+        if source is None:
+            return None
+        env={"__builtins__":{"abs":abs,"min":min,"max":max,"len":len}}
+        exec(compile(source,"<atlas-examen-fonction>","exec"),env)
+        result=env["fonction"](*args)
+        return result if synthesis.bounded(result,types[1]) else None
     if type(entry) is not dict or set(entry)!={"noeuds","sortie","entree"}:
         raise ValueError("Entrée de programme invalide.")
     parsed,out,_=program_graph.compile_graph({"noeuds":entry["noeuds"],"sortie":entry["sortie"],"validation":[]})

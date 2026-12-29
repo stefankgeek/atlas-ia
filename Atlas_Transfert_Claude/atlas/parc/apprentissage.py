@@ -107,6 +107,18 @@ def validated_merge(p, previous, rows, validation):
         candidate = appareil.score(p,weights,validation)
         if 0 <= candidate <= 1 and candidate > note:
             best,note,chosen = weights,candidate,"individuel"
+    # Sur données hétérogènes, une mise à jour trop forte peut être nuisible
+    # alors qu'une fraction de la direction fédérée améliore le réseau.
+    # N'essayer ce secours que si aucune des méthodes historiques n'améliore
+    # le parent ; ne jamais regarder le test scellé pour choisir le ratio.
+    if chosen=="conservé" and len(rows)>=2 and valid_weights(merged,n):
+        for ratio in (.25,.5,.75):
+            trial=[a+(b-a)*ratio for a,b in zip(previous,merged)]
+            if not valid_weights(trial,n):
+                continue
+            candidate=appareil.score(p,trial,validation)
+            if 0 <= candidate <= 1 and candidate > note:
+                best,note,chosen=trial,candidate,"pas fédéré "+str(ratio)
     return best,note,chosen
 
 

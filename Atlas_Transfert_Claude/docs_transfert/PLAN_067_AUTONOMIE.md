@@ -173,3 +173,30 @@ Base GitHub 385447ed2fcc5733636b92ab8ef8e267a96e16d5.
   localement : exécution réelle requise en CI. Ne pas annoncer une fusion
   universelle : les sorties doivent avoir la même signification.
 - Aucun changement des vues ou des fonctionnalités historiques.
+
+## Lot 5 — Comparaison, contexte et programmation inductive
+- `document_compare.py` : comparaison de deux sujets sur un aspect,
+  formulations explicites FR/EN, extraction par sujet et aspect. Une
+  reprise du type « Et sur capacité ? » relit les extraits actifs dans
+  la même discussion ; aucun héritage de faits, aucune lecture privée.
+  Un manque de données reste une incertitude et aucun verdict de
+  supériorité n'est inventé. Pas de traduction ni de compréhension libre.
+- `synthesis.py` : si la grammaire historique ne trouve aucune expression,
+  recherche bornée d'un seuil sur une entrée entière et de deux branches,
+  au moins deux exemples par branche ; uniquement le jeu d'entraînement,
+  puis validation et tests de régression historiques. Maximum 16 000
+  tentatives supplémentaires. Les hypothèses non validées restent rejetées.
+- `autonomy_exam.py` : moteur « fonction », spécification d'exemples et
+  entrée externe inédite, aucune persistance des poids ou du corpus dans
+  la base évolutive. Le résultat attendu externe ne guide jamais la recherche.
+- Tests ciblés, régressions et tests du chat réel ; pas de changement CSS,
+  de rendu 3D, d'accès matériel ou de fonctionnalités historiques.
+- Cela ne démontre ni langage universel, ni programmation tous domaines,
+  ni indépendance complète des LLM. Les preuves restent limitées aux cas.
+- Entraînement distribué : lorsque deux contributions ou plus font régresser
+  la moyenne et que les replis historiques ne progressent pas, évaluer
+  trois fractions de l'écart fédéré (25 %, 50 %, 75 %) sur la validation.
+  Garder uniquement un gain strict ; sinon conserver le parent. Pas de
+  modification du protocole, ni d'usage du test scellé pour choisir le ratio.
+- Résultat local : 111 tests ciblés et de régression, 107 réussis, 4 ignorés
+  faute de PyTorch. Vérifications CI et suite intégrale requises avant release.
