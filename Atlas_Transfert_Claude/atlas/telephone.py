@@ -34,7 +34,7 @@ PAGES = {"/": ("telephone.html", "text/html"), "/telephone.js": ("telephone.js",
 READ = {"/api/chats": (), "/api/messages": ("id",), "/api/chat/partial": (), "/api/plus/agent": (), "/api/plus/agent/run": ("id",), "/api/plus/taches": (), "/api/plus/avis": ("n",)}
 # Adresse -> champs transmis. Tout le reste est retiré, par exemple « always » (toujours autoriser) ou « files ».
 WRITE = {"/api/chats/new": (), "/api/chat": ("chat", "message", "web_mode"), "/api/chat/stop": (), "/api/chat/approve": ("id", "allow"), "/api/plus/agent/reply": ("id", "pending", "allow", "text"),
-         "/api/plus/agent/stop": ("id",), "/api/plus/taches/run": ("id",), "/api/plus/agent/judge": ("id", "good", "note"), "/api/stop-all": ()}
+         "/api/plus/agent/stop": ("id",), "/api/plus/taches/run": ("id",), "/api/plus/agent/judge": ("id", "good", "note"), "/api/stop-all": (), "/api/resume-all": ()}
 
 
 def tailscale():

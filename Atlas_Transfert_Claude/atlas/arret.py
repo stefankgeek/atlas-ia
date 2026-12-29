@@ -1,6 +1,8 @@
 """« Tout arrêter » (v0.30.0) : coupe d'un coup ce qu'Atlas est en train de faire et rend la mémoire.
 
-Rien n'est effacé et aucun réglage ne change. Un téléchargement garde ce qu'il a reçu. Les tâches automatiques attendent leur prochain horaire.
+Rien n'est effacé. Un téléchargement garde ce qu'il a reçu. Depuis la v0.68.0, plus rien ne repart tout seul avant « Reprendre » :
+apprentissages, tâches programmées, intelligence évolutive et prêt de ce PC. « Extrême » est coupé et le reste ; les autres réglages ne changent pas.
+Le chat répond toujours, et un simple rappel sonne quand même.
 Une installation de logiciel (Ollama, Docker, Python) n'est jamais coupée au milieu : Atlas le dit.
 """
 import threading
@@ -38,6 +40,16 @@ def halt(job):
 
 def stop_all(state, wait=8):
     found, problems = running(state), []
+    # Noté et bloqué avant de couper : une tâche automatique ne peut pas repartir entre les deux.
+    halted = {"sites": state.sites.pending(), "topics": state.topics.pending(), "parc": state.parc.strategy.active if "Mini-datacenter" in found else None}
+    state.power.hold(halted)
+    others = []
+    for label, stop in (("Intelligence évolutive", state.evolutive.hold), ("Prêt de ce PC", state.parc.stop_lending)):
+        try:
+            if stop():
+                others.append(label)
+        except Exception as exc:
+            problems.append(f"{label} : {exc}")
     for label, stop in found.items():
         try:
             stop()
@@ -51,4 +63,16 @@ def stop_all(state, wait=8):
         problems.append("Une installation de logiciel se termine : la couper au milieu l'abîmerait.")
     if not state.chat_lock.locked():
         threading.Thread(target=state.engine.unload, daemon=True).start()       # rend la mémoire sans faire attendre
-    return {"stopped": [x for x in found if x not in left], "left": left, "notes": problems}
+    return {"stopped": [x for x in found if x not in left] + others, "left": left, "notes": problems}
+
+
+def resume_all(state):
+    """« Reprendre » : les réglages de base s'appliquent de nouveau, sans « Extrême ». Une séance lancée à la main n'est pas relancée."""
+    was, halted = state.power.paused, state.power.release()
+    state.sites.wake(halted.get("sites") or [])
+    state.topics.wake(halted.get("topics") or [])
+    state.parc.wake(halted.get("parc"))
+    if was:
+        state.evolutive.wake()
+    state.power.apply()
+    return {"resumed": was, "sites": len(halted.get("sites") or [])}

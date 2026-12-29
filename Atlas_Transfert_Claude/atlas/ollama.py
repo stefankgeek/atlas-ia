@@ -224,6 +224,7 @@ def model_is_local(model):
 class Engine(Installer):
     hub = None          # v0.28.0 : catalogue ouvert, branché par le serveur
     originals = None    # v0.28.0 : fichiers d'origine
+    threads = staticmethod(lambda: 0)      # v0.68.0 : fils du processeur, selon « Configuration ». 0 : Ollama choisit
 
     def __init__(self, path):
         self.path = Path(path)
@@ -465,6 +466,8 @@ class Engine(Installer):
         payload = {"model": model, "messages": messages,
                    "options": {"num_ctx": num_ctx, "temperature": 0.1 if json_mode else 0.5,
                                "num_predict": num_predict}}
+        if self.threads():
+            payload["options"]["num_thread"] = self.threads()      # v0.68.0 : part du processeur choisie dans « Configuration »
         if json_mode:
             payload["format"] = "json"
         if tools and not json_mode:

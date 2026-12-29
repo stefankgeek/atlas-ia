@@ -547,10 +547,29 @@ function modelList(models,online=[],preferred=""){
   select.value=[...select.options].some(o=>o.value===old)?old:models.length?"auto":"";
   updatePrivacy();
 }
+/** « Tout arrêter » devient « Reprendre » tant que tout est arrêté (v0.68.0). */
+function pausedNow(on){
+  const b=$("stop-all");b.classList.toggle("resume",!!on);b.querySelector("span").textContent=on?"Reprendre":"Tout arrêter";b.querySelector("use").setAttribute("href",on?"#i-play":"#i-octagon-x");
+  b.title=on?"Tout est arrêté. Relance ce qui était coupé, avec tes réglages de base. Extrême reste éteint":"Coupe tout ce qu'Atlas est en train de faire et rend la mémoire. Rien n'est effacé, et rien ne repart avant « Reprendre »";
+}
+/** Coupe tout ou relance, et renvoie la phrase à montrer. */
+async function stopOrResume(){
+  let text;
+  try{
+    if(state.status?.paused){await api("/api/resume-all",{});text="C'est reparti, avec tes réglages de base. Extrême reste éteint."}
+    else{
+      wantedModel.name="";
+      const r=await api("/api/stop-all",{}),parts=[r.stopped.length?"Arrêté : "+r.stopped.join(", ")+".":r.left.length?"":"Atlas ne faisait rien. La mémoire est libérée."];
+      if(r.left.length)parts.push("Encore en train de s'arrêter : "+r.left.join(", ")+".");
+      text=[...parts,...r.notes,"Rien ne repart tout seul avant « Reprendre »."].filter(Boolean).join(" ");
+    }
+  }catch(e){text=e.message||String(e)}
+  await refreshStatus();return text;
+}
 async function refreshStatus(){
   if(state.statusLoading)return;state.statusLoading=true;
   try{
-    const s=await api("/api/status");state.status=s;
+    const s=await api("/api/status");state.status=s;pausedNow(s.paused);
     $("sidebar-dot").classList.toggle("on",s.connected);
     $("sidebar-status").textContent=s.connected?"Moteur local actif":"Moteur indisponible";
     $("engine-indicator").textContent=s.connected?"Connecté":"Non connecté";
@@ -962,6 +981,12 @@ const INFOS={
   deplacer:"Atlas copie tes IA, vérifie chaque fichier par son empreinte, change de dossier, puis contrôle que le moteur les retrouve toutes. Sinon il garde l'ancien dossier. L'ancienne copie reste là jusqu'à ce que tu l'effaces. Préfère un SSD : une IA rangée sur un disque dur ou un NAS met longtemps à se charger. Si tu utilises aussi Ollama en dehors d'Atlas, il continuera à chercher ses IA dans l'ancien dossier.",
   copierapide:"Pour une IA du second moteur rangée sur un NAS ou un disque externe : Atlas en garde une copie sur ce PC. Elle se charge plus vite et marche même si l'autre disque est débranché.",
   fluidite:"La carte graphique qui fait tourner ton IA affiche aussi ton écran. Quand Atlas lit un site ou apprend pendant des heures, la barre des tâches et le menu Démarrer peuvent se bloquer. Avec « Attendre », ces tâches de fond s'arrêtent dès que tu touches la souris ou le clavier, ou qu'un jeu ou un film est en plein écran. Elles reprennent après 2 minutes de calme. Le chat, l'agent et ce que tu viens de lancer toi-même n'attendent pas, sauf « Apprendre un site », qui dure des heures.",
+  configuration:"Ici, tu règles d'un seul endroit ce qu'Atlas peut prendre sur ce PC. Les curseurs changent aussi les limites de l'intelligence évolutive, du Mini-datacenter et de « Cluster intelligent », et un changement fait là-bas se voit ici. Tout s'applique aussitôt. La protection contre la chaleur reste active dans tous les cas.",
+  puissance:"« Automatique » ne limite rien : chaque écran garde ses réglages. Un profil ou un curseur pose une limite dans tout Atlas. Pour le processeur, Atlas fait travailler moins de cœurs. Une carte graphique ne se bride pas : Atlas se repose entre deux calculs de fond pour respecter la part choisie en moyenne, donc sa charge monte et descend. Le chat n'attend jamais ce repos, mais il écrit moins vite si l'IA tourne sur un processeur limité. La mémoire vaut pour l'intelligence évolutive et « Cluster intelligent » : elle ne change pas la taille de l'IA du chat.",
+  apprentissagepc:"« Seulement quand je n'utilise pas le PC » : l'apprentissage s'arrête dès que tu touches la souris ou le clavier, ou qu'un film ou un jeu est en plein écran. Il reprend après 2 minutes de calme. « Intensité » : à 100 %, il enchaîne ; à 50 %, il se repose aussi longtemps qu'il travaille. Tu retrouves ces deux réglages dans « Configuration », « Apprentissage web » et « Apprendre un site » : ce sont les mêmes.",
+  extreme:"L'apprentissage web et « Apprendre un site » travaillent sans pause : ils n'attendent plus que tu quittes le PC, ignorent leur intensité, leurs heures et la limite de la carte graphique, et les recherches s'enchaînent. Windows peut ramer, le PC chauffe et consomme davantage. Tes questions passent toujours en premier. La limite du processeur, la protection contre la chaleur et le respect des sites (pauses, pages interdites) restent actifs. Extrême reste allumé, même après un redémarrage, jusqu'à ce que tu le coupes ou que tu appuies sur « Tout arrêter ».",
+  horairepuissance:"Entre ces deux heures, Atlas prend ce profil à la place de tes réglages. Par exemple « Puissant » de 22 h à 7 h. Ensuite, tes réglages reviennent tout seuls. Atlas doit être ouvert et le PC allumé.",
+  encemoment:"Ce qui travaille dans Atlas à cet instant, et la charge de tout le PC, autres programmes compris. « Tout arrêter » coupe aussi Extrême, l'intelligence évolutive et le prêt de ce PC. Rien ne repart tout seul avant « Reprendre », même si tu fermes Atlas : ni apprentissage, ni tâche programmée. Le chat répond toujours et les simples rappels sonnent.",
   protection:"Pendant qu'Atlas travaille, il lit la température et la mémoire toutes les 5 secondes. Si une limite est dépassée trois fois de suite, il fait la même chose que « Tout arrêter » et te dit pourquoi. « Non lisible » : ton PC ne donne pas cette température aux programmes, Atlas ne peut donc pas la surveiller. Windows ne donne jamais celle du processeur.",
   routeur:"Atlas reconnaît le sujet de ta demande avec des mots-clés, puis choisit l'IA installée la mieux placée. Rien n'est envoyé sur Internet. Cela ne sert que si le menu « Modèle » du chat est sur « Automatique ». Changer d'IA prend quelques secondes, le temps de la charger.",
   sujets:"Laisse « Atlas choisit », ou donne toi-même une IA à un sujet. L'estimation d'Atlas vient de la taille et de la spécialité de l'IA, pas d'un examen : « Comparer deux IA », dans « Mes IA installées », te donne une vraie réponse. Les IA sans refus ne sont jamais proposées ici.",
@@ -3567,6 +3592,7 @@ loadProjects().catch(()=>{});
         text("Besoin d'une page web ? Écris « Crée une page web pour… » : Atlas la montre dans trois styles, puis tu changes les textes et les photos en cliquant dessus."),
         text("Tu préfères écouter ? « Lire », sous une réponse, la lit à voix haute. « Belles voix » installe une voix plus naturelle."),
         text("Tu connais un bon forum ou un cours en ligne ? « Apprendre un site » : colle le lien, et Atlas lit tout ce site, sans en sortir, pour en tirer des fiches."),
+        text("Atlas prend trop de place, ou pas assez ? « Configuration », dans « Paramètres », règle sa puissance avec des curseurs, et le moment où il apprend. « Tout arrêter » coupe tout jusqu'à « Reprendre »."),
         text("Tu aimes l'électronique ? L'« Atelier PCB » transforme une phrase en schéma, en simulation et en carte prête à commander. Tu peux aussi l'écrire dans le chat : « crée un PCB qui fait clignoter une LED »."),
         text("Tu as d'autres appareils, même anciens ? « Mini-datacenter » les relie à ce PC pour porter une IA trop grosse ou entraîner de petits réseaux. Un autre PC où Atlas est ouvert s'invite d'un clic dans « Mes autres PC » : ils partagent leur puissance et, si tu veux, tout ce qu'ils apprennent."),
         text("Tu veux savoir si ton IA progresse ? « Ses progrès », dans « Apprentissage », montre ses scores avant et après, ses nouveaux neurones et ce que ton matériel permet."),
@@ -3871,17 +3897,7 @@ function optionsNow(){
   };
   $("interface-theme").onchange=e=>save({theme:e.target.value});
   $("interface-expert").onchange=e=>save({expert:e.target.checked});
-  $("stop-all").onclick=async()=>{
-    const b=$("stop-all");b.disabled=true;
-    try{
-      wantedModel.name="";
-      const r=await api("/api/stop-all",{});
-      const parts=[r.stopped.length?"Arrêté : "+r.stopped.join(", ")+".":r.left.length?"":"Atlas ne faisait rien. La mémoire est libérée."];
-      if(r.left.length)parts.push("Encore en train de s'arrêter : "+r.left.join(", ")+".");
-      showNotice([...parts,...r.notes].filter(Boolean).join(" "));
-    }catch(e){popError(e)}
-    b.disabled=false;refreshStatus();
-  };
+  $("stop-all").onclick=async()=>{const b=$("stop-all");b.disabled=true;showNotice(await stopOrResume());b.disabled=false};
 })();
 
 // v0.31.0 : « Qui fait quoi ».

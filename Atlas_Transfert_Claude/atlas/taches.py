@@ -65,6 +65,7 @@ class Tasks:
         self.file = self.data_dir / "agent" / "taches.json"
         self.file.parent.mkdir(parents=True, exist_ok=True)
         self.lock, self.stop, self.thread = threading.RLock(), threading.Event(), None
+        self.halted = lambda: False            # v0.68.0 : « Tout arrêter », branché par plus.py
         try:
             self.rows = json.loads(self.file.read_text(encoding="utf-8"))
             assert isinstance(self.rows, list)
@@ -210,10 +211,12 @@ class Tasks:
         now = self.clock()
         with self.lock:
             due = [t for t in self.rows if t["enabled"] and t["next"] is not None and t["next"] <= now]
+            if self.halted():                   # « Tout arrêter » : un travail attend « Reprendre », un simple rappel sonne quand même
+                due = [t for t in due if t["remind"]]
             for t in due:
                 late = now - t["next"]
                 if late > LATE and (not t["catch_up"] or late > GIVE_UP):
-                    self._log(t, now, error="Le PC était éteint à l'heure prévue.")
+                    self._log(t, now, error="Le PC était éteint, ou Atlas était en pause, à l'heure prévue.")
                     self._advance(t, now)
                     continue
                 if self.launch(t, late > LATE):

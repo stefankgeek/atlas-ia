@@ -95,6 +95,7 @@ class Evolver:
         self.message = "Aucune tâche en cours."
         self.stop_event = threading.Event()
         self.git = shutil.which("git")
+        self.halted = lambda: False            # v0.68.0 : « Tout arrêter », branché par le serveur
         self.thread = threading.Thread(target=self._scheduler, daemon=True)
         self.thread.start()
 
@@ -435,7 +436,7 @@ class Evolver:
     def _scheduler(self):
         while not self.stop_event.wait(900):
             c = self.config
-            if c["level"] != "auto" or self.running or time.time() - c["last_improve"] < c["improve_hours"] * 3600:
+            if self.halted() or c["level"] != "auto" or self.running or time.time() - c["last_improve"] < c["improve_hours"] * 3600:
                 continue
             c["last_improve"] = int(time.time())
             self._save_config()
