@@ -157,6 +157,24 @@ class ServerTests(Base):
             self.assertTrue(self.ask("Supprime produit scalaire")["metadata"]["unknown"])
         self.assertFalse(self.local.seen)
 
+    def test_strict_native_followup_and_circuit(self):
+        evo=self.state.evolutive
+        evo.config.update(active=True,mode="strict")
+        self.state.memory.learn_source({"url":"https://exemple.fr/scalaire","title":"Produit scalaire","text":"Le produit scalaire sert à mesurer une projection. Exemple : deux vecteurs orthogonaux."})
+        chat=self.post("/api/chats/new")["id"]
+        with patch.object(self.state.engine,"resolve",side_effect=AssertionError("LLM interdit")):
+            self.assertTrue(self.ask("Explique le produit scalaire",chat)["metadata"]["sources"])
+            r=self.ask("Et son rôle ?",chat)
+            self.assertEqual(r["metadata"]["route"],"reprise documentaire")
+            self.assertIn("projection",r["answer"])
+            self.assertTrue(self.ask("Et son rôle ?")["metadata"]["unknown"])
+            self.assertTrue(self.ask("Et son rôle ?",chat,use_memory=False)["metadata"]["unknown"])
+            r=self.ask("Pont diviseur de 6000 mV avec 1000 et 2000 ohms",chat)
+            self.assertIn("4000 mV",r["answer"])
+            self.assertFalse(r["metadata"]["llm"])
+            self.assertTrue(self.ask("Et son rôle ?",chat)["metadata"]["unknown"])
+        self.assertFalse(self.local.seen)
+
     def test_agent_de_bout_en_bout(self):
         work = self.root / "dossier"
         work.mkdir()

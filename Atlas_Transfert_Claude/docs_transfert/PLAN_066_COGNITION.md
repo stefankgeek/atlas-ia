@@ -207,3 +207,47 @@ momentanément inaccessible ne produit pas de source fictive.
   inédites. DNGE/ANRE poursuivent leurs recherches existantes ; les poids de
   cet interprète ne sont pas un réseau DNGE et ne doivent pas apparaître
   comme de nouveaux neurones fictifs. L'objectif de recherche reste ouvert.
+
+## Lot 5 — Reprises de discussion et savoir-faire vérifié par simulation
+
+- `native_answers.followup` reprend un sujet documenté dans le dernier
+  message assistant de **la même** conversation. Les reprises explicites
+  « Et son rôle ? », « Un exemple ? », « Et les sources ? » sont reliées
+  au sujet ; les extraits doivent contenir les termes du sujet et un
+  marqueur de fonction ou d'exemple lorsque pertinent. Les liens vers
+  l'ancien message sont des identifiants ; les sources sont relues à
+  chaque demande, et ne sont jamais reconstituées à partir des citations
+  anciennes. Après changement de sujet, discussion exclue ou éphémère,
+  mémoire désactivée, ou résultat absent, la reprise n'est pas forcée.
+  Une liste de sujets reste ambiguë. Ceci ne résout pas la coréférence
+  libre ni le contexte de toutes les discussions.
+- `circuit_skill.py` : solveur nodal CC idéal borné, avec rationnels
+  exacts et vérification de Kirchhoff, plus oracle fermé distinct pour
+  diviseurs à vide et résistances en parallèle. Le chat ACEE peut donner
+  les résultats en mV/ohms, avec mention explicite de la simulation
+  idéale. Les valeurs sont positives et l'alimentation est limitée à
+  12 V. Pas de validation matérielle ou de fabrication PCB. 48 cas
+  réservés à l'évaluation native, pas aux apprentissages.
+- `inventer.py` / `curriculum.py` : nouvelle famille partagée
+  `inv-parallele-N` à cible entière, partition déterministe entraînement/
+  validation/scellé, compatible avec les moteurs et le partage existants.
+  Une fiche ou demande sur le sujet oriente les exercices. Un échantillon
+  des cibles scellées est vérifié par le solveur indépendant. Les anciennes
+  familles et empreintes ne changent pas.
+- Le panneau « Ses progrès » montre les résultats de la simulation, sans
+  modification du thème. Les tests couvrent la confidentialité et la
+  suppression des sources en chat, les cas invalides et le partage de
+  la nouvelle famille d'exercices.
+
+Restent hors de cette candidate : compréhension générale et génération
+ouverte de langage, vérification de disciplines arbitraires, validation
+matérielle des simulations, entraînement continu d'un modèle de langue
+génératif, validation de la conservation globale des acquis et des
+économies d'énergie sur de vrais appareils. Ne pas déclarer une
+indépendance générale des LLM.
+
+Les exercices, examens scellés et révisions en logique à contexte
+fermé utilisent désormais uniquement les règles de départ, et non les
+règles apprises dans les conversations. Une règle de symétrie erronée
+introduite en mémoire ne fausse donc plus le résultat de l'examen.
+Les questions réelles continuent à utiliser les règles autorisées.

@@ -131,12 +131,20 @@ def _tension(rng,n):
     r,i = rng.randint(1,100*n),rng.randint(1,100*n)
     return f"U:{r}R{i}mA=mV", r*i
 
-MATTERS.update({"transfert":"Durée de transfert réseau", "stockage":"Dimensionnement du stockage", "tension":"Tension électrique (loi d'Ohm)"})
+def _parallele(rng,n):
+    # Construire deux résistances dont le parallèle est entier. Même
+    # générateur et mêmes labels sur tous les appareils (aucune cible LLM).
+    a,b=(rng.randint(1,min(100,40+5*(n-1))) for _ in range(2))
+    k=rng.randint(1,min(100,100000//((a+b)*max(a,b))))
+    r1,r2=(a+b)*a*k,(a+b)*b*k
+    return f"PAR:{r1}R|{r2}R",a*b*k
+
+MATTERS.update({"transfert":"Durée de transfert réseau", "stockage":"Dimensionnement du stockage", "tension":"Tension électrique (loi d'Ohm)", "parallele":"Résistances en parallèle"})
 
 
 MAKERS = {"calcul": _calcul, "code": _code, "electronique": _electronique, "texte": _texte, "bases": _bases, "led": _led, "puissance": _puissance, "regulateur": _regulateur, "diviseur": _diviseur, "unites": _unites, "logiquenum": _logiquenum, "proportions": _proportions, "decalages": _decalages, "energie": _energie, "series": _series, "scalaire": _scalaire, "activation": _activation, "perte": _perte, "evaluation": _evaluation}
 
-MAKERS.update({"transfert":_transfert,"stockage":_stockage,"tension":_tension})
+MAKERS.update({"transfert":_transfert,"stockage":_stockage,"tension":_tension,"parallele":_parallele})
 
 def valid_matter(matter):
     return isinstance(matter,str) and (matter in MAKERS or matter in recipes.CHAINS)

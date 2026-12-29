@@ -65,3 +65,7 @@ vérifiées ; le LLM n'est pas supprimé.
 **0.66 (candidate, lot 4)** — Interprète documentaire entraînable sur CPU,
 avec apprentissage quotidien de formulations et sujets, validation séparée et
 abstention. Complète le mode strict, ne remplace pas un LLM général.
+
+**0.66 (candidate, lot 5)** — Reprises documentaires limitées à la
+conversation en cours, simulateur CC résistif idéal vérifié par deux
+méthodes, exercices de résistances en parallèle pour DNGE/ANRE.

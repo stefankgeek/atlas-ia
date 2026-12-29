@@ -12,12 +12,12 @@ import re
 import time
 from fractions import Fraction
 
-from . import acl, consolidation, exercises, language, recipes, technical
+from . import acl, consolidation, exercises, language, recipes, technical, circuit_skill
 from .cogmem import BASE_RULES, CognitiveMemory
 from .store import dumps
 
 KIND_DOMAIN = {"calc": "arithmétique", "suite": "suites", "question": "logique", "extremum": "comparaison",
-               "pourcentage": "pourcentages", "équation": "équations", "tri": "tri", "comptage": "comptage", "ml_math": "mathématiques IA", "technical": technical.DOMAIN,"recipe":recipes.DOMAIN}
+               "pourcentage": "pourcentages", "équation": "équations", "tri": "tri", "comptage": "comptage", "ml_math": "mathématiques IA", "technical": technical.DOMAIN,"recipe":recipes.DOMAIN, "circuit_skill":technical.DOMAIN}
 STATES = ["non acquis", "en apprentissage", "en cours de validation", "compétence assistée",
           "compétence autonome validée", "compétence à réévaluer"]
 TRAIN_OK = 0.8
@@ -58,6 +58,14 @@ class ACEE:
         if composed is not None:
             value,unit = composed
             return {"kind":"recipe","acl":None,"route":"symbolique","value":value,"domain":recipes.DOMAIN,"text":f"Procédure calculée sans LLM : {value} {unit}.","confidence":self.confidence(recipes.DOMAIN),"duration":time.time()-t0}
+        circuit = circuit_skill.solve(text)
+        if circuit is not None:
+            value,unit,kind=circuit
+            # Fraction exacte, vérifiée par deux méthodes. Ne pas présenter
+            # l'idéalisation comme la mesure d'une carte physique.
+            return {"kind":"circuit_skill","acl":None,"route":"symbolique","value":value,
+                    "domain":technical.DOMAIN,"text":f"Simulation CC idéale, vérifiée par deux calculs : {acl.fmt_num(value)} {unit}.",
+                    "confidence":self.confidence(technical.DOMAIN),"duration":time.time()-t0}
         practical = technical.solve(text)
         if practical is not None:
             value, unit = practical
@@ -198,7 +206,7 @@ class ACEE:
         ok = 0
         teacher_ok = teacher_n = 0
         for ex in items:
-            r = self.solve(ex["question"], context_only=(domain == "logique"))
+            r = self.solve(ex["question"], context_only=(domain == "logique"), use_memory_rules=(domain != "logique"))
             good = r["value"] is not None and normalize_answer(acl.fmt_num(r["value"]) if isinstance(r["value"], Fraction) else r["value"]) == normalize_answer(ex["answer"])
             ok += good
             self._record(ex, "train", good, r["confidence"], "symbolique", False, r["duration"])
@@ -238,7 +246,7 @@ class ACEE:
         items, _, seal = exercises.sealed(domain, level)
         ok = 0
         for ex in items:
-            r = self.solve(ex["question"], context_only=(domain == "logique"))
+            r = self.solve(ex["question"], context_only=(domain == "logique"), use_memory_rules=(domain != "logique"))
             v = r["value"]
             good = v is not None and normalize_answer(acl.fmt_num(v) if isinstance(v, Fraction) else v) == normalize_answer(ex["answer"])
             ok += good
@@ -265,7 +273,7 @@ class ACEE:
         if not obs:
             return None
         self.memory.working = [obs["question"]]
-        parsed = {"kind":"recipe","acl":None} if recipes.solve(obs["question"]) is not None else {"kind":"technical","acl":None} if technical.solve(obs["question"]) is not None else language.parse(obs["question"])
+        parsed = {"kind":"circuit_skill","acl":None} if circuit_skill.solve(obs["question"]) is not None else {"kind":"recipe","acl":None} if recipes.solve(obs["question"]) is not None else {"kind":"technical","acl":None} if technical.solve(obs["question"]) is not None else language.parse(obs["question"])
         kind = parsed["kind"]
         from . import curriculum
         analysis = {"kind": kind, "acl": acl.dumps(parsed["acl"]) if parsed["acl"] else None,

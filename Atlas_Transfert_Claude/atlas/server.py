@@ -1293,6 +1293,8 @@ class Handler(BaseHTTPRequestHandler):
                                 if own and own[1].get("unknown") and not own[1].get("conflict"):
                                     fallback=native_answers.answer(m,user,"strict",allowed=allow_memory)
                                     if fallback is None and allow_memory:
+                                        fallback=native_answers.followup(m,cid,user,"strict")
+                                    if fallback is None and allow_memory:
                                         from .evolutive import understanding
                                         try:
                                             fallback=native_answers.answer(m,user,"strict",learned=understanding.active_model(evo.store))

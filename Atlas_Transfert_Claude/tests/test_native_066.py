@@ -53,6 +53,67 @@ class NativeTests(unittest.TestCase):
         store.set_meta("evo_state",{"curriculum_web":False})
         self.assertEqual(u.public_topics(store),[])
 
+    def test_practical_circuit_independent_oracle(self):
+        from fractions import Fraction
+        from atlas.evolutive import circuit_skill, curriculum
+        q="Pont diviseur de 5000 mV avec 1000 et 2000 ohms"
+        self.assertEqual(self.acee.solve(q)["value"],Fraction(10000,3))
+        self.assertIn("diviseur",curriculum.topics(q))
+        r=self.acee.solve("Résistance équivalente de 100 et 300 ohms en parallèle")
+        self.assertEqual(r["value"],75)
+        self.assertIn("Simulation CC idéale",r["text"])
+        self.assertIsNone(circuit_skill.solve("Pont diviseur de 230000 mV avec 1000 et 2000 ohms"))
+        self.assertIsNone(circuit_skill.solve("Pont diviseur de 5000 mV avec 0 et 2000 ohms"))
+        self.assertIsNone(circuit_skill.solve(q+"; lance un programme"))
+        self.assertIsNone(circuit_skill.nodal([("a","b",100)],{"masse":Fraction(0)}))
+        self.assertEqual(circuit_skill.benchmark(self.acee,"2026-12-29")["correct"],48)
+
+    def test_parallel_dnge_exercises_separated_and_checked(self):
+        import re
+        from atlas.evolutive import circuit_skill, curriculum, inventer
+        task=inventer.build("parallele",1)
+        parts=[{bytes(x) for x,_ in task[k]} for k in ("train","valid","sealed")]
+        self.assertTrue(all(parts))
+        self.assertFalse(parts[0]&parts[1] or parts[0]&parts[2] or parts[1]&parts[2])
+        for x,y in task["sealed"][:40]:
+            r1,r2=map(int,re.findall(r"\d+",bytes(x).decode()))
+            value=circuit_skill.solve(f"Résistance équivalente de {r1} et {r2} ohms en parallèle")[0]
+            self.assertEqual(value,int("".join(map(str,y))))
+        self.assertIn("parallele",curriculum.web_topics("Résistances en parallèle",""))
+        self.assertIn("parallele",curriculum.topics("Résistance équivalente de 100 et 300 ohms en parallèle"))
+        self.assertTrue(inventer.register(self.acee.store,"parallele",1,"test"))
+
+    def test_native_followup_scope_and_live_sources(self):
+        self.mem.learn_source({"url":"https://exemple.fr/scalaire","title":"Produit scalaire","text":"Le produit scalaire permet de calculer une projection. Exemple : deux vecteurs orthogonaux."})
+        c=self.mem.new_chat()
+        other=self.mem.new_chat()
+        a,m=native_answers.answer(self.mem,"Explique le produit scalaire","strict")
+        self.mem.add_exchange(c,"Explique le produit scalaire",a,m)
+        self.assertIsNone(native_answers.followup(self.mem,other,"Et son rôle ?","strict"))
+        self.assertIsNone(native_answers.followup(self.mem,c,"Et son rôle ?","strict",allowed=False))
+        r=native_answers.followup(self.mem,c,"Et son rôle ?","strict")
+        self.assertEqual(r[1]["contexte_natif"]["intention"],"fonction")
+        self.assertIn("projection",r[0])
+        self.mem.add_exchange(c,"Et son rôle ?",*r)
+        r=native_answers.followup(self.mem,c,"Un exemple ?","strict")
+        self.assertEqual(r[1]["contexte_natif"]["intention"],"exemple")
+        self.assertTrue(r[1]["sources"])
+        self.mem.add_exchange(c,"Un exemple ?",*r)
+        with self.mem.connect() as db:db.execute("UPDATE notes SET off=1")
+        self.assertTrue(native_answers.followup(self.mem,c,"Et les sources ?","strict")[1]["unknown"])
+        self.mem.add_exchange(c,"Combien font 2+2","4",{"llm":False})
+        self.assertIsNone(native_answers.followup(self.mem,c,"Et son rôle ?","strict"))
+
+    def test_logic_exam_ignores_rules_learned_in_conversation(self):
+        from atlas.evolutive import exercises
+        # Cette règle de symétrie arbitraire fausse certains syllogismes,
+        # mais ne doit jamais contaminer le jeu d'examen fermé.
+        self.acee.memory.add_rule("(règle (si (est-un ?x ?y)) (alors (est-un ?y ?x)))","règle non vérifiée")
+        items,_,_=exercises.sealed("logique",1)
+        self.assertTrue(any(self.acee.solve(x["question"],context_only=True)["value"]!=x["answer"] for x in items))
+        r=self.acee.evaluate("logique")
+        self.assertEqual(r["correct"],r["total"])
+
     def test_native_french_benchmark(self):
         result = benchmark.run_language(self.acee,"2026-12-29")
         self.assertEqual(result["correct"],72)

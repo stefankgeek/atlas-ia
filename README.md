@@ -959,3 +959,6 @@ pas démontrée.
 
 **0.66 (candidate)** — Prototype d'interprétation appris sans LLM, pour
 trois intentions documentaires. Entraînement local et contrôle séparé.
+
+**0.66 (candidate)** — Continuité documentaire dans une même discussion,
+simulation CC idéale et apprentissage neuronal des résistances en parallèle.

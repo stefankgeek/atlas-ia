@@ -104,3 +104,10 @@ définition, d'explication ou de fonction, puis retrouver un extrait de
 source réellement disponible. « Ses progrès » montre les résultats du
 dernier candidat et les abstentions. Il ne constitue pas un moteur de
 compréhension générale ; un modèle non validé n'est pas utilisé.
+
+Après une réponse documentaire en mode strict, « Et son rôle ? »,
+« Un exemple ? » ou « Et les sources ? » peuvent reprendre le sujet
+précédent si la mémoire est autorisée. Atlas relit les sources actives,
+sans inventer d'extrait. Le calcul d'un pont diviseur ou de résistances
+en parallèle utilise un banc CC idéal, non une carte physique. Les
+résultats du contrôle sont visibles dans « Ses progrès ».

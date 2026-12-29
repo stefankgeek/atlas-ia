@@ -64,7 +64,7 @@ def review(acee, domain, level):
     items, _, seal = exercises.sealed(domain, level)
     ok = 0
     for ex in items:
-        r = acee.solve(ex["question"], context_only=domain == "logique")
+        r = acee.solve(ex["question"], context_only=domain == "logique", use_memory_rules=domain != "logique")
         value = r["value"]
         good = value is not None and normalize_answer(acl.fmt_num(value) if isinstance(value,Fraction) else value) == normalize_answer(ex["answer"])
         ok += good

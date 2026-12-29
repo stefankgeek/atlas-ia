@@ -40,6 +40,7 @@ WEB_RULES = {
     "evaluation": r"\b(matrice de confusion|confusion matrix|true positives|faux positifs|classification accuracy)\b",
 }
 WEB_RULES.update({"transfert": r"\b(duree du transfert|temps de transfert|transfer time)\b", "stockage": r"\b(dimensionnement du stockage|storage sizing)\b", "tension": r"\b(tension electrique|voltage calculation)\b"})
+WEB_RULES["parallele"]=r"\b(resistances? en parallele|parallel resistors?|parallel resistance)\b"
 WEB_PATTERNS = {m: re.compile(p) for m,p in WEB_RULES.items()}
 ACEES = {"calcul": ("arithmétique",), "code": ("logique",), "electronique": ("arithmétique", "équations"),
          "texte": ("tri", "comptage"), "bases": ("arithmétique",), "led": ("arithmétique", "équations"),
@@ -48,7 +49,7 @@ ACEES = {"calcul": ("arithmétique",), "code": ("logique",), "electronique": ("a
          "decalages": ("suites", "arithmétique"), "energie": ("arithmétique",), "series": ("arithmétique",),
          **{m: ("mathématiques IA",) for m in ("scalaire", "activation", "perte", "evaluation")}}
 
-ACEES.update({m:("calculs techniques",) for m in ("transfert","stockage","tension")})
+ACEES.update({m:("calculs techniques",) for m in ("transfert","stockage","tension","parallele")})
 
 def web_topics(title, text):
     flat = unicodedata.normalize("NFKD", str(title) + " " + str(text)).encode("ascii", "ignore").decode().lower()
@@ -123,7 +124,9 @@ def topics(question):
     from .. import savoir
     from . import expertise, language
     found = set()
-    from . import technical
+    from . import technical, circuit_skill
+    if circuit_skill.solve(question) is not None:
+        found.update(("electronique","diviseur") if circuit_skill.parse(question)[0]=="diviseur" else ("electronique","parallele"))
     if recipes.solve(question) is not None:
         found.update(recipes.CHAINS[recipes.parse(question)[0]])
     if (result := technical.solve(question)) is not None:

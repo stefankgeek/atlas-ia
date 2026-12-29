@@ -303,6 +303,8 @@ class Worker:
                 from .benchmark import run as native_benchmark, run_language
                 rep["benchmark_natif"]=native_benchmark(self.acee,rep["jour"])
                 rep["benchmark_langage_natif"]=run_language(self.acee,rep["jour"])
+                from .circuit_skill import benchmark as circuit_benchmark
+                rep["benchmark_circuit_natif"]=circuit_benchmark(self.acee,rep["jour"])
                 from .understanding import train
                 result=train(self.store,rep["jour"],stop=self.should_stop)
                 if result is None:
