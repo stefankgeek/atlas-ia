@@ -118,9 +118,25 @@ def _evaluation(rng,n):
     a,b,c,d = (rng.randint(0,50*n) for _ in range(4))
     return f"OK:VP{a}VN{b}FP{c}FN{d}", a+b
 
+# 0.66 : savoir-faire de dimensionnement et calculs techniques, cibles entières.
+def _transfert(rng,n):
+    t,v = rng.randint(1,100*n),rng.randint(1,100*n)
+    return f"TRANS:{t*v}Mo/{v}Mo/s", t
+
+def _stockage(rng,n):
+    a,b = rng.randint(1,100*n),rng.randint(1,100*n)
+    return f"STOCK:{a}*{b}Mo", a*b
+
+def _tension(rng,n):
+    r,i = rng.randint(1,100*n),rng.randint(1,100*n)
+    return f"U:{r}R{i}mA=mV", r*i
+
+MATTERS.update({"transfert":"Durée de transfert réseau", "stockage":"Dimensionnement du stockage", "tension":"Tension électrique (loi d'Ohm)"})
+
 
 MAKERS = {"calcul": _calcul, "code": _code, "electronique": _electronique, "texte": _texte, "bases": _bases, "led": _led, "puissance": _puissance, "regulateur": _regulateur, "diviseur": _diviseur, "unites": _unites, "logiquenum": _logiquenum, "proportions": _proportions, "decalages": _decalages, "energie": _energie, "series": _series, "scalaire": _scalaire, "activation": _activation, "perte": _perte, "evaluation": _evaluation}
 
+MAKERS.update({"transfert":_transfert,"stockage":_stockage,"tension":_tension})
 
 def build(matter, level):
     """La tâche, toujours la même pour une matière et un niveau : même graine, mêmes exemples sur toutes les machines."""

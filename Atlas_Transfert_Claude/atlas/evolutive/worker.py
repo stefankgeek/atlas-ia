@@ -14,7 +14,7 @@ import time
 import traceback
 from pathlib import Path
 
-from . import curriculum, eteint, expertise, inventer, machines, reglage, strict, tasks_data
+from . import consolidation, curriculum, eteint, expertise, inventer, machines, reglage, strict, tasks_data
 from .store import Store
 
 MODES = {
@@ -99,7 +99,7 @@ class Worker:
         if "acee.study" in self.allowed:
             nxt = self.acee.next_study()
             if nxt:
-                choices.append((f"acee.{nxt['action']}", {"domain": nxt["domain"]}, 40))
+                choices.append((f"acee.{nxt['action']}", {"domain": nxt["domain"], **({"level":nxt["level"]} if "level" in nxt else {})}, 40))
         if "dnge.create" in self.allowed:
             # La boucle : prendre ses repères, régler ses moteurs, puis inventer, créer ou faire grandir, et toujours mesurer.
             if reglage.due(self.store):
@@ -235,6 +235,8 @@ class Worker:
             teacher = self.mode in TEACHER_MODES
             return self.acee.study(p["domain"], n=int(p.get("n", 20)), teacher_allowed=teacher)
         if k == "acee.evaluate":
+            if "level" in p:
+                return consolidation.review(self.acee,p["domain"],int(p["level"]))
             return self.acee.evaluate(p["domain"])
         if k == "atlas.expert":
             if not expertise.enabled(self.store):

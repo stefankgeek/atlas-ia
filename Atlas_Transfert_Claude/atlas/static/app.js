@@ -2923,6 +2923,17 @@ async function renderProgres(){
   bilan.append(el("p","hint","Examens complets du même niveau et de la même empreinte, sans professeur. Aucune note globale inventée ; un autre niveau est une autre mesure."));
   bilan.append((d.bilan_acee||[]).length?table(["Domaine","Niveau","Premier examen","Dernier examen","Gain","Examens","Dernière mesure"],d.bilan_acee.map(r=>[r.domain,r.level,r.first.correct+"/"+r.first.total,r.latest.correct+"/"+r.latest.total,r.exams>1?delta(r.first.score,r.latest.score):"—",r.exams,when(r.latest.ts)])):el("p","hint","Aucun examen complet enregistré depuis la 0.65."));
   out.push(bilan);
+  const cognitive=d.cognitif;
+  if(cognitive){
+    const p=panel("Mémoire cognitive et conservation des acquis");
+    p.append(el("p","hint","Liens entre sujets, sources, compétences et réseaux. Une fiche oriente l'apprentissage ; elle ne prouve ni la maîtrise ni la véracité. Les examens d'un ancien niveau sont revus chaque semaine, sans entraîner sur les réponses de l'examen."));
+    p.append(table(["Matière","Sources et corrections","ACEE","Réseaux actifs et score scellé","Régressions"],cognitive.matières.map(r=>[r.titre,r.sources+" sources · "+r.corrections+" corrections",r.acee.map(a=>a.domain+" : "+a.state+" (niveau "+a.level+")").join(" ; ")||"—",r.dnge.map(n=>n.domain+" : "+(n.score==null?"—":pct(n.score))).join(" ; ")||"—",r.régressions])));
+    p.append(table(["Acquis vérifié","Niveau","Dernier résultat","Conservé","Dernier contrôle"],cognitive.révisions.map(r=>[r.domain,r.level,r.correct+"/"+r.total,r.score>=.95?"Oui":"À réviser",when(r.ts)])));
+    if(d.routes_chat){const r=d.routes_chat;p.append(el("p","hint",`Voies de réponse (1000 dernières réponses enregistrées au maximum, hors discussions exclues) : ${r.natif} natives, ${r.inconnu_natif} abstentions sans LLM, ${r.llm} via LLM, ${r.non_classe} non classées. Ce n'est pas un taux de bonnes réponses.`));}
+
+    out.push(p);
+  }
+
   const x=panel("Experts neuronaux dans les discussions");
   const configToggle=(title,key,value)=>{const label=el("label","memory-toggle"),cb=el("input");cb.type="checkbox";cb.checked=!!value;label.append(cb,document.createTextNode(" "+title));cb.addEventListener("change",async()=>{cb.disabled=true;try{await api("/api/evo/config",{[key]:cb.checked});await loadStatus();await renderProgres()}catch(e){dialogError(e);cb.checked=!cb.checked}finally{cb.disabled=false}});return label};
   x.append(configToggle("Utiliser les résultats neuronaux vérifiés dans le chat (modèle automatique)","expert_chat",d.config_experts),el("p","hint","Guardian prépare les résultats des petits réseaux qui ont au moins 90 % à leur examen. Une réponse calculée et vérifiée vaut pour cette question précise ; sinon la voie habituelle reste disponible. Pas d'entraînement dans le chat. Les consultations des conversations éphémères et exclues ne sont pas comptées."));

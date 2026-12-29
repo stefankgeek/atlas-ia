@@ -569,6 +569,13 @@ class Live:
             doing = any(t["kind"]=="atlas.expert" and working(t) and json.loads(t.get("payload") or "{}").get("network")==n["id"] for t in evo.get("tasks",[]))
             activity = max(1.0 if doing else 0.0,self._rate(ident)) if doing or self._rate(ident)>0 else None
             activity = activity if on else 0.0
+            from ..evolutive import curriculum
+            matter = n["domain"].split("-")[1] if n["domain"].startswith("inv-") else None
+            linked = (matter,) if matter else curriculum.network_matters(n["domain"])
+            domains = sorted({d for mat in linked for d in curriculum.ACEES.get(mat,())})
+            if on:
+                for domain in domains:
+                    m.link("acee:domain:"+domain, ident, 5)
             metrics = n["metrics"]
             info = [("Consultations du résultat (depuis 0.65)",u.get("consulted",0)),("Réponses réellement utilisées",u.get("used",0)),
                     ("Précalcul vérifié",f"{u['correct']} / {u['tested']} réponses correctes" if u.get("tested") is not None else "pas encore mesuré"),

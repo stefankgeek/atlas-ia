@@ -12,12 +12,12 @@ import re
 import time
 from fractions import Fraction
 
-from . import acl, exercises, language
+from . import acl, consolidation, exercises, language, technical
 from .cogmem import CognitiveMemory
 from .store import dumps
 
 KIND_DOMAIN = {"calc": "arithmétique", "suite": "suites", "question": "logique", "extremum": "comparaison",
-               "pourcentage": "pourcentages", "équation": "équations", "tri": "tri", "comptage": "comptage", "ml_math": "mathématiques IA"}
+               "pourcentage": "pourcentages", "équation": "équations", "tri": "tri", "comptage": "comptage", "ml_math": "mathématiques IA", "technical": technical.DOMAIN}
 STATES = ["non acquis", "en apprentissage", "en cours de validation", "compétence assistée",
           "compétence autonome validée", "compétence à réévaluer"]
 TRAIN_OK = 0.8
@@ -54,6 +54,11 @@ class ACEE:
             return {"kind": "ml_math", "acl": None, "route": "symbolique", "value": known,
                     "domain": "mathématiques IA", "text": f"Résultat calculé sans LLM : {known}.",
                     "confidence": self.confidence("mathématiques IA"), "duration": time.time()-t0}
+        practical = technical.solve(text)
+        if practical is not None:
+            value, unit = practical
+            return {"kind":"technical","acl":None,"route":"symbolique","value":value,"domain":technical.DOMAIN,
+                    "text":f"Résultat calculé sans LLM : {value} {unit}.","confidence":self.confidence(technical.DOMAIN),"duration":time.time()-t0}
         parsed = language.parse(text)
         kind, form = parsed["kind"], parsed["acl"]
         out = {"kind": kind, "acl": acl.dumps(form) if form else None, "route": "symbolique", "value": None}
@@ -151,7 +156,7 @@ class ACEE:
         return (r.get("s") or 0) / r["n"] if r.get("n") else None, r.get("n") or 0
 
     # ---------------------------------------------------------------- apprentissage
-    def study(self, domain, level=None, n=20, teacher_allowed=False, rng=None):
+    def study(self, domain, level=None, n=20, teacher_allowed=False, rng=None, preserve_progress=False):
         """Séance d'étude : exercices d'entraînement vérifiables, mémoire des erreurs, stratégies."""
         comp = self.competence(domain)
         level = level or comp["level"]
@@ -185,6 +190,8 @@ class ACEE:
         self.store.set_meta("strategies_suites", self.strategies)
         acc, _ = self.train_accuracy(domain, level)
         state = comp["state"]
+        if preserve_progress:
+            return {"domain": domain, "level": level, "n": n, "correct": ok, "teacher_asked": teacher_n, "teacher_correct": teacher_ok}
         if state in ("non acquis",) or (state == "en apprentissage" and acc is not None and acc < TRAIN_OK):
             self._set_competence(domain, "en apprentissage", level, f"Entraînement : {ok}/{n} justes.")
         if acc is not None and acc >= TRAIN_OK and state in ("non acquis", "en apprentissage"):
@@ -225,7 +232,7 @@ class ACEE:
         if not obs:
             return None
         self.memory.working = [obs["question"]]
-        parsed = language.parse(obs["question"])
+        parsed = {"kind":"technical","acl":None} if technical.solve(obs["question"]) is not None else language.parse(obs["question"])
         kind = parsed["kind"]
         from . import curriculum
         analysis = {"kind": kind, "acl": acl.dumps(parsed["acl"]) if parsed["acl"] else None,
@@ -291,6 +298,9 @@ class ACEE:
         return {"sujets": sorted(out, key=lambda x: -x["priorité"]), "contradictions_à_résoudre": contested}
 
     def next_study(self):
+        older = consolidation.due(self.store)
+        if older:
+            return {"domain":older["domain"],"action":"evaluate","level":older["level"]}
         # Révision des compétences déjà validées ; une perte constatée repasse dans
         # le parcours de validation. Pas de nouveau score mélangeant les niveaux.
         review = self.store.one("SELECT domain FROM competences WHERE state='compétence autonome validée' AND updated<? ORDER BY updated LIMIT 1", (time.time()-7*86400,))
@@ -308,7 +318,7 @@ class ACEE:
         r = self.solve(text)
         if r["value"] is None or r["kind"] in ("fait", "règle", "inconnu"):
             return None if only_validated else r
-        if only_validated and self.competence(r["domain"])["state"] != "compétence autonome validée":
+        if only_validated and (self.competence(r["domain"])["state"] != "compétence autonome validée" or consolidation.regressions(self.store,r["domain"])):
             return None
         return r
 

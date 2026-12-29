@@ -5,7 +5,7 @@ Rien n'est estimé ici : les scores viennent des examens déjà passés, les dat
 import json
 import time
 
-from .evolutive import curriculum, eteint, expertise, tasks_data
+from .evolutive import cognitive, curriculum, eteint, expertise, tasks_data
 from .evolutive.dnge import neurons
 from .resources import CATALOG, context_for, model_profile
 
@@ -129,7 +129,8 @@ def view(state):
         helpers = 0
     steps = store.rows("SELECT ts,engine,title,verdict,explanation FROM experiments WHERE engine!='anre' OR verdict='amélioration confirmée' ORDER BY id DESC LIMIT 25")
     versions = [r for r in state.evolution.revisions() if r.get("state") == "accepted"]
-    return {"bilan_acee":assessment(store),"experts":list(expertise.stats(store).values()), "programme":curriculum.view(store), "config_experts":bool(state.evolutive.config.get("expert_chat")), "config_mémoire":bool(state.evolutive.config.get("curriculum_memory")), "config_web":bool(state.evolutive.config.get("curriculum_web",True)), "actif": state.evolutive.config["active"] and state.evolutive.mode in ("strict", "recherche", "évolution"), "réseaux": nets, "inventés": sum("exercice:" + r["name"] not in marks for r in known), "étapes": steps,
+    program = curriculum.view(store)
+    return {"cognitif":cognitive.view(store, program),"routes_chat":cognitive.chat_usage(state.memory,state.evolutive.config.get("excluded_chats",[])),"bilan_acee":assessment(store),"experts":list(expertise.stats(store).values()), "programme":program, "config_experts":bool(state.evolutive.config.get("expert_chat")), "config_mémoire":bool(state.evolutive.config.get("curriculum_memory")), "config_web":bool(state.evolutive.config.get("curriculum_web",True)), "actif": state.evolutive.config["active"] and state.evolutive.mode in ("strict", "recherche", "évolution"), "réseaux": nets, "inventés": sum("exercice:" + r["name"] not in marks for r in known), "étapes": steps,
             "réglage": store.get_meta("réglage"), "machines": store.get_meta("machines_bilan"), "mesures": store.one("SELECT COUNT(*) n FROM machine_runs")["n"], "à_vide": store.get_meta("tâches_à_vide", 0),
             "compréhension": state.journal.view(), "corrections": {"total": lessons["total"], "besoin": 25, "prêt": lessons["ready"]}, "versions": len(versions),
             "paliers": levels(state.engine.hw or {}, helpers, current(state.engine), state.evolution._slice_option(), len(state.cluster.list())), "ts": time.time()}

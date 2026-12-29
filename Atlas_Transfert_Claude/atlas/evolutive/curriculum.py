@@ -39,6 +39,7 @@ WEB_RULES = {
     "perte": r"\b(erreur quadratique|squared error|mean squared error|loss function|fonction de perte)\b",
     "evaluation": r"\b(matrice de confusion|confusion matrix|true positives|faux positifs|classification accuracy)\b",
 }
+WEB_RULES.update({"transfert": r"\b(duree du transfert|temps de transfert|transfer time)\b", "stockage": r"\b(dimensionnement du stockage|storage sizing)\b", "tension": r"\b(tension electrique|voltage calculation)\b"})
 WEB_PATTERNS = {m: re.compile(p) for m,p in WEB_RULES.items()}
 ACEES = {"calcul": ("arithmétique",), "code": ("logique",), "electronique": ("arithmétique", "équations"),
          "texte": ("tri", "comptage"), "bases": ("arithmétique",), "led": ("arithmétique", "équations"),
@@ -47,6 +48,7 @@ ACEES = {"calcul": ("arithmétique",), "code": ("logique",), "electronique": ("a
          "decalages": ("suites", "arithmétique"), "energie": ("arithmétique",), "series": ("arithmétique",),
          **{m: ("mathématiques IA",) for m in ("scalaire", "activation", "perte", "evaluation")}}
 
+ACEES.update({m:("calculs techniques",) for m in ("transfert","stockage","tension")})
 
 def web_topics(title, text):
     flat = unicodedata.normalize("NFKD", str(title) + " " + str(text)).encode("ascii", "ignore").decode().lower()
@@ -95,6 +97,12 @@ def web_acee(store):
     return out
 
 
+def network_matters(name):
+    return {"addition": ("calcul","proportions"), "ohm": ("electronique",),
+            "résistances": ("series","electronique"), "parité": ("logiquenum",),
+            "hexadécimal": ("bases",), "parenthèses": ("code",), "inversion": ("texte",)}.get(name, ())
+
+
 def web_priority(name, counts):
     if name.startswith("inv-"):
         return counts.get(name.split("-")[1],0)
@@ -107,6 +115,9 @@ def topics(question):
     from .. import savoir
     from . import expertise, language
     found = set()
+    from . import technical
+    if (result := technical.solve(question)) is not None:
+        found.add({"secondes":"transfert","Mo":"stockage","joules":"energie","mV":"tension"}[result[1]])
     for card in savoir.find(question, limit=3):
         if card["id"] in SHEETS and card["sources"]:
             found.add(SHEETS[card["id"]])

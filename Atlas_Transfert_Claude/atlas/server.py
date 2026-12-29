@@ -1258,12 +1258,13 @@ class Handler(BaseHTTPRequestHandler):
                     evo.user_active()   # Guardian suspend les moteurs : ta demande reste prioritaire
                     # Les experts validés ne remplacent ni un modèle choisi, ni un projet, ni les outils.
                     expert=None
-                    if (evo.config.get("expert_chat") and not files and not user.strip().startswith("=")
+                    native_ok=(evo.config.get("expert_chat") and not files and not images and not attached and not user.strip().startswith("=")
                         and data.get("model","auto") in ("","auto") and data.get("level","normal")=="normal"
                         and data.get("agent","auto") in ("","auto","none") and data.get("team") is not True
                         and data.get("web_mode","off") in ("off","auto") and data.get("persona","general")=="general"
                         and data.get("think") is not True
-                        and not self.state.projects.project_of(cid)):
+                        and not self.state.projects.project_of(cid))
+                    if native_ok:
                         from .evolutive import expertise
                         record=not brief and cid not in evo.config.get("excluded_chats",[])
                         try:
@@ -1293,7 +1294,7 @@ class Handler(BaseHTTPRequestHandler):
                         else:
                             own=evo.chat_answer(user)
                     else:
-                        own=None if user.strip().startswith("=") or files else evo.chat_answer(user)
+                        own=None if user.strip().startswith("=") or files else evo.chat_answer(user,prefer_native=native_ok)
                     if own:
                         # Autonomie partielle (compétence validée) ou indépendance stricte : aucun LLM appelé.
                         answer,meta=own
@@ -1435,6 +1436,8 @@ class Handler(BaseHTTPRequestHandler):
                         auto_think=data.get("auto_think",True) is not False,
                         coherence_mode=self.state.hub.mode if not team and data.get("skills_mode","auto")!="off" and not is_uncensored(model) else "eco",
                         excluded_chats=evo.config.get("excluded_chats",[]))
+                    if not user.strip().startswith("="):
+                        meta["llm"]=True
                     if not brief and not user.strip().startswith("="):
                         coh=meta.get("coherence") or {}
                         self.state.journal.context_exam()

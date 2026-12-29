@@ -944,3 +944,7 @@ leurs propres conditions : vérifie celles du modèle que tu installes.
 ### Proposition 0.65.2 : cohérence conversationnelle
 
 [Architecture, tests et limites](Atlas_Transfert_Claude/docs_transfert/PLAN_0652_COHERENCE.md). Cette branche dépend de la 0.65.1, aucune publication prématurée.
+
+### Proposition 0.66.0-exp — mémoire cognitive et conservation des acquis
+
+La page **Ses progrès** relie les thèmes des sources et corrections autorisées aux compétences ACEE et réseaux DNGE actifs. Les révisions espacées des niveaux précédemment réussis utilisent les exercices d'entraînement séparés des examens ; une régression suspend la préférence native pour le domaine concerné. Nouvelles familles vérifiables : transfert, stockage et tension électrique. Les résultats natifs validés sont prioritaires en mode Évolution permanente si l'option des experts est activée et si la demande n'impose ni modèle, ni projet, ni outil. Le mini-datacenter dispose d'une comparaison des durées observées avant de disposer d'un réseau d'ordonnancement validé. La carte 3D relie les matières correspondantes sans inventer des synapses. Voir [note pour Claude](Atlas_Transfert_Claude/docs_transfert/PLAN_066_COGNITION.md). Candidate non publiée ; indépendance générale, matières arbitraires et entraînement universel restent des objectifs.
