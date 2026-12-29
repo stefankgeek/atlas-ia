@@ -1,0 +1,38 @@
+name: Diagnostic plantage morceaux (temporaire)
+on:
+  push:
+    branches: ["claude/project-thread-rmr5fm"]
+    paths: [".github/workflows/diag-morceaux.yml"]
+permissions:
+  contents: read
+jobs:
+  essai:
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env: {OMP_NUM_THREADS: "2", MKL_NUM_THREADS: "2", PYTHONFAULTHANDLER: "1", PYTHONUTF8: "1"}
+    defaults: {run: {working-directory: Atlas_Transfert_Claude, shell: bash}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: python -m pip install -q -r requirements.txt && python -m pip install -q torch==2.16.0+cpu --index-url https://download.pytorch.org/whl/cpu && python -m pip install -q -r requirements-pipeline.txt
+      - name: Boucle
+        run: |
+          powershell -c "(Get-CimInstance Win32_Processor).Name"
+          python -c "import torch; print(torch.backends.cpu.get_cpu_capability()); from atlas.morceaux import best_type; print([str(best_type(torch,'cpu')) for _ in range(5)])"
+          ko=0
+          for i in $(seq 1 15); do
+            python -X faulthandler -m unittest tests.test_morceaux.NeuralTests.test_apprend_puis_se_greffe > sortie.txt 2>&1; c=$?
+            if [ $c != 0 ]; then ko=$((ko+1)); echo "ESSAI $i CODE $c"; tail -40 sortie.txt; fi
+          done
+          echo "ECHECS $ko / 15"
+          echo "-- bfloat16 impose"
+          for i in 1 2 3 4 5; do python -X faulthandler -c "
+          import unittest, torch
+          from atlas import morceaux
+          morceaux.best_type = lambda t, d: torch.bfloat16
+          unittest.main('tests.test_morceaux', argv=['x','NeuralTests.test_apprend_puis_se_greffe'])" > s.txt 2>&1; c=$?; echo "BF16 $i CODE $c"; [ $c = 0 ] || tail -30 s.txt; done
