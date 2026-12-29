@@ -8,7 +8,7 @@ import json
 import re
 import time
 
-from . import interface
+from . import interface, model_learning
 from .gpu import placement
 from .llamacpp import MINE, PREFIX, is_llama
 from .model_catalog import disk_free, local_rows, ollama_folder
@@ -31,15 +31,15 @@ class Installed:
     def _detail(self, item):
         key = (item["name"], item.get("digest", ""))
         if item.get("atlas_llama"):
-            return "", self.engine.capabilities(item["name"])
+            return "", self.engine.capabilities(item["name"]), ""
         if key not in self.details:
             try:
                 with request("/api/show", {"model": item["name"]}, timeout=10) as r:
                     data = json.load(r)
             except (OllamaError, OSError, ValueError):
-                return "", []                   # nouvel essai à la prochaine lecture
+                return "", [], ""               # nouvel essai à la prochaine lecture
             found = WEIGHTS.search(str(data.get("modelfile", "")))
-            self.details[key] = (found[1].lower() if found else "", [str(c) for c in data.get("capabilities") or []])
+            self.details[key] = (found[1].lower() if found else "", [str(c) for c in data.get("capabilities") or []], str(data.get("modelfile") or ""))
         return self.details[key]
 
     def _loaded(self):
@@ -78,7 +78,11 @@ class Installed:
             return self.state.originals.files(name)
         return [{"path": p, "gb": 0, "linked": True} for p in self.engine.llama.paths(name)]
 
-    def rows(self):
+    def model_learning(self, item, hw, detail=None):
+        d = self._detail(item) if detail is None else detail
+        return model_learning.installed(item["name"], d[2], d[1], bool(item.get("atlas_llama")), hw, self.state.evolution.root)
+
+    def rows(self, include_learning=False):
         items = self.engine.installed_all()
         loaded = self._loaded() if items else {}
         details = {m["name"]: self._detail(m) for m in items}
@@ -91,10 +95,14 @@ class Installed:
         rows = [{"name": n, "label": self._label(n), "gb": round(float(m.get("disk") or m.get("size", 0) or 0) / 1e9, 1), "second": is_llama(n), "mine": not n.startswith(PREFIX + MINE + "/"), "loaded": loaded.get(n, ""),
                  "uncensored": is_uncensored(n), "chat": "embedding" not in details[n][1], "uses": self._uses(n), "test": tests.get(n), "original": self._files(n),
                  "shares": [o for o in details if o != n and same(n, o)]} for m in items for n in [m["name"]]]
+        if include_learning:
+            hw = self.engine.refresh_hardware()
+            for row, item in zip(rows, items):
+                row["learning"] = self.model_learning(item, hw, details[item["name"]])
         return sorted(rows, key=lambda r: (-r["gb"], r["name"]))
 
     def status(self):
-        rows = self.rows()
+        rows = self.rows(include_learning=True)
         names = {r["name"] for r in rows}
         free = disk_free(ollama_folder())
         ready = self.engine.ready()

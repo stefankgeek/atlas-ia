@@ -14,7 +14,7 @@ import time
 import traceback
 from pathlib import Path
 
-from . import eteint, inventer, machines, reglage, strict, tasks_data
+from . import consolidation, curriculum, eteint, expertise, inventer, machines, reglage, strict, tasks_data
 from .store import Store
 
 MODES = {
@@ -75,6 +75,8 @@ class Worker:
         except Exception as exc:
             self.store.log("dnge", f"DNGE indisponible : {exc}", "alerte")
         self.allowed = set(MODES.get(self.mode, set()))
+        if self.dnge and self.mode in expertise.MODES:
+            self.allowed.add("atlas.expert")
         if not self.dnge:
             self.allowed -= {"dnge.create", "dnge.grow", "atlas.réglage", "atlas.exercice", "anre.generation", "anre.confirm", "anre.tokenizer"}
         self.rng = random.Random()
@@ -89,13 +91,16 @@ class Worker:
     def plan(self):
         """File vide : les moteurs choisissent eux-mêmes leur prochaine activité (curiosité)."""
         today = time.strftime("%Y-%m-%d")
-        if "report.daily" in self.allowed and self.store.get_meta("last_report_day") != today:
+        language_due = "acee.study" in self.allowed and (not self.store.get_meta("understanding_report") or not self.store.get_meta("program_language_report"))
+        if "report.daily" in self.allowed and (self.store.get_meta("last_report_day") != today or language_due):
             return ("report.daily", {"day": today}, 10)
+        if "atlas.expert" in self.allowed and (nid := expertise.next_publication(self.store)) is not None:
+            return ("atlas.expert", {"network": nid}, 38)
         choices = []
         if "acee.study" in self.allowed:
             nxt = self.acee.next_study()
             if nxt:
-                choices.append((f"acee.{nxt['action']}", {"domain": nxt["domain"]}, 40))
+                choices.append((f"acee.{nxt['action']}", {"domain": nxt["domain"], **({"level":nxt["level"]} if "level" in nxt else {})}, 40))
         if "dnge.create" in self.allowed:
             # La boucle : prendre ses repères, régler ses moteurs, puis inventer, créer ou faire grandir, et toujours mesurer.
             if reglage.due(self.store):
@@ -132,10 +137,21 @@ class Worker:
         net = self.dnge.active(name)
         return json.loads(net["metrics"]).get("test_scellé", 0) if net else None
 
+    def pick_growth(self, name):
+        evidence=self.rest("dnge_carnet",name).get("plasticité",{})
+        if not evidence:
+            return self.rng.choice(GROWTHS)
+        weights=[]
+        for how in GROWTHS:
+            row=evidence.get(how,[0,0])
+            weights.append(.1+(1+row[0])/(2+row[1]))
+        return self.rng.choices(GROWTHS,weights=weights)[0]
+
     def next_network(self):
         """Créer d'abord les réseaux qui manquent, puis faire grandir le plus faible de ceux qui ne se reposent pas."""
         now, rows = time.time(), []
-        for t in self.neural_tasks():
+        web = curriculum.web_demands(self.store)
+        for t in sorted(self.neural_tasks(), key=lambda n: -curriculum.web_priority(n, web)):
             if self.rest("dnge_carnet", t)["repos"] > now:
                 continue
             score = self.score(t)
@@ -145,8 +161,8 @@ class Worker:
             rows.append((score, t))
         if not rows:
             return None
-        score, t = min(rows)
-        how = "élaguer" if score >= 0.999 else self.rng.choice(GROWTHS)      # rien à gagner : seulement devenir plus petit
+        score, t = min(rows, key=lambda row: (row[0] - min(.15, .02 * curriculum.web_priority(row[1], web)), row[1]))
+        how = "élaguer" if score >= 0.999 else self.pick_growth(t)      # rien à gagner : seulement devenir plus petit
         tours = self.rest("dnge_carnet", t)["tours"]
         return ("dnge.grow", {"task": t, "how": how, "steps": min(3000, 600 * 2 ** tours)}, 30)
 
@@ -159,7 +175,8 @@ class Worker:
                 rows.append((score, t))
         if not rows:
             return None
-        t = min(rows)[1]
+        web = curriculum.web_demands(self.store)
+        t = min(rows, key=lambda row: (row[0] - min(.15, .02 * curriculum.web_priority(row[1], web)), row[1]))[1]
         done = self.rest("anre_carnet", t).get("générations", 0)
         return ("anre.confirm" if done >= 3 else "anre.generation", {"task": t}, 20)
 
@@ -180,6 +197,15 @@ class Worker:
             return {"non_applicable": why, "repos_jours": 7}
         fails = 0 if r["accepted"] else row["échecs"] + 1
         change = {"échecs": fails}
+        # Le choix des mutations apprend uniquement à partir de la validation, jamais de la note scellée.
+        before, after = r["before"].get("validation"),r["after"].get("validation")
+        if isinstance(before,(int,float)) and isinstance(after,(int,float)) and 0<=before<=1 and 0<=after<=1:
+            evidence=dict(row.get("plasticité",{}))
+            wins,n=evidence.get(how,[0,0])
+            old_size,new_size=r["before"].get("paramètres",0),r["after"].get("paramètres",0)
+            gain=after>before or (after==before and 0<new_size<old_size)
+            evidence[how]=[wins+int(gain),n+1]
+            change["plasticité"]=evidence
         if fails >= 3:          # trois essais sans progrès : repos de plus en plus long, puis des entraînements plus longs
             change = {"échecs": 0, "tours": row["tours"] + 1, "repos": time.time() + min(7, 2 ** row["tours"]) * DAY}
             self.store.log("dnge", f"« {tasks_data.get(name)['titre']} » : trois essais sans progrès mesuré. Repos, puis des entraînements plus longs.")
@@ -229,7 +255,13 @@ class Worker:
             teacher = self.mode in TEACHER_MODES
             return self.acee.study(p["domain"], n=int(p.get("n", 20)), teacher_allowed=teacher)
         if k == "acee.evaluate":
+            if "level" in p:
+                return consolidation.review(self.acee,p["domain"],int(p["level"]))
             return self.acee.evaluate(p["domain"])
+        if k == "atlas.expert":
+            if not expertise.enabled(self.store):
+                return {"non_applicable": "experts désactivés"}
+            return expertise.prepare(self.store, self.dnge, int(p["network"]))
         if k == "atlas.réglage":
             return reglage.tune(self.store, self.dnge)
         if k == "atlas.exercice":
@@ -267,6 +299,30 @@ class Worker:
         if k == "report.daily":
             from .report import daily
             rep = daily(self.store, self.acee, p.get("day"))
+            if "acee.study" in self.allowed:
+                from .benchmark import run as native_benchmark, run_language
+                rep["benchmark_natif"]=native_benchmark(self.acee,rep["jour"])
+                rep["benchmark_langage_natif"]=run_language(self.acee,rep["jour"])
+                from .circuit_skill import benchmark as circuit_benchmark
+                rep["benchmark_circuit_natif"]=circuit_benchmark(self.acee,rep["jour"])
+                from .code_skill import benchmark as code_benchmark
+                rep["benchmark_code_natif"]=code_benchmark(self.store,rep["jour"])
+                from .code_pipeline import benchmark as pipeline_benchmark
+                rep["benchmark_pipeline_natif"]=pipeline_benchmark(self.store,rep["jour"])
+                from .synthesis import benchmark as synthesis_benchmark
+                rep["benchmark_synthese_natif"]=synthesis_benchmark(self.store,rep["jour"])
+                from .structured_program import benchmark as projects_benchmark
+                rep["benchmark_projets_nat"]=projects_benchmark(self.store,rep["jour"])
+                from .program_language import report as program_report
+                rep["program_language"]=program_report(self.store,rep["jour"])
+                from .understanding import train
+                result=train(self.store,rep["jour"],stop=self.should_stop)
+                if result is None:
+                    return {"jour":rep["jour"],"résumé":"Apprentissage du langage interrompu ; à reprendre."}
+                rep["compréhension_native"]=result
+                from .web_claims import report as claims_report
+                rep["déclarations_web"]=claims_report(self.store)
+                self.store.set_meta("web_claims_report",rep["déclarations_web"])
             self.store.set_meta("report:" + rep["jour"], rep)
             self.store.set_meta("last_report_day", rep["jour"])
             return {"jour": rep["jour"], "résumé": rep["résumé"]}

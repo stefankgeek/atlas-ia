@@ -71,7 +71,7 @@ Atlas peut mettre toutes les IA d'Ollama sur un autre disque, sans les retéléc
 Pourquoi: Le disque de Windows se remplit vite.
 Comment: Ouvre « Disques & NAS ». | Écris le nouveau dossier, puis « Déplacer mes IA ». Tu peux continuer à discuter. | Quand tout marche, appuie sur « Effacer l'ancienne copie » pour libérer la place.
 Exemple: D:\IA : tes IA iront dans D:\IA\modeles-ollama.
-Conseil: Choisis un SSD. Sur un disque dur ou un NAS, une IA met longtemps à se charger. Si le disque est débranché, Atlas te demande de le rebrancher et ne perd rien. L'application Ollama, si tu l'utilises à côté d'Atlas, cherche toujours dans l'ancien dossier.
+Conseil: Choisis un SSD local pour les IA actives et le NAS pour les sauvegardes. Déplacer les fichiers libère de l'espace sur C: ; cela n'ajoute ni RAM ni VRAM. Sur un disque dur ou un NAS, la vitesse de lecture et les coupures réseau peuvent ralentir surtout le chargement, et aussi le calcul si le moteur lit les poids depuis le disque en cours de réponse. Si le disque est débranché, Atlas te demande de le rebrancher et ne perd rien. L'application Ollama, si tu l'utilises à côté d'Atlas, cherche toujours dans l'ancien dossier.
 
 ## copie-rapide | Garder une copie rapide d'une IA du NAS
 ouvre: storage-open
@@ -93,17 +93,18 @@ saisie: vault-kind=nas ; vault-path=\\NAS\Atlas
 questions: utiliser mon nas ; connecter un nas synology ; mettre atlas sur un disque externe ; chemin du nas
 mots: nas synology disque ssd partage réseau chemin archive
 voir: bibliotheque-limites sauvegarder
-Atlas peut archiver ses connaissances sur un autre disque ou sur un NAS.
-Comment: Crée d'abord le dossier sur le disque ou le NAS. | Ouvre « Disques & NAS » et, dans « Archives et sauvegardes », choisis le type de support. | Écris le chemin complet du dossier. | Coche « Activer l'archivage automatique », puis « Enregistrer ».
+Atlas peut archiver ses connaissances sur plusieurs disques ou NAS indépendants (jusqu'à huit destinations).
+Comment: Crée d'abord le dossier sur le disque ou le NAS. | Ouvre « Disques & NAS » et, dans « Archives et sauvegardes », choisis le type de support. | Écris le chemin complet du dossier ou utilise « Parcourir ». | « Ajouter une destination » permet une seconde sauvegarde, avec son propre quota, sur un autre disque ou un NAS. | Coche « Activer l'archivage automatique », puis « Enregistrer ». | « Synchroniser maintenant » montre les octets copiés, le pourcentage, le débit et le temps restant estimé ; le suivi reste visible en haut du chat.
 Exemple: Z:\Atlas pour un partage relié à une lettre, \\NAS\Atlas pour un partage réseau.
-Conseil: Si Atlas dit « Dossier inaccessible », ouvre le partage dans l'Explorateur Windows pour te connecter, puis réessaie.
+Conseil: Chaque destination conserve une archive indépendante. Les destinations se synchronisent en parallèle depuis la même copie SQLite. Si l'une est hors ligne, l'autre avance indépendamment ; la destination en échec est réessayée après environ une minute, dès que le passage courant est fini. Une opération réseau bloquée peut rester au délai d'attente du système. « Arrêter » préserve les fichiers déjà validés ; retire une destination sans effacer ses archives. La base active reste locale. La copie de la base complète inclut des conversations privées : n'utilise que des destinations de confiance. Si Atlas dit « Dossier inaccessible », ouvre le partage dans l'Explorateur Windows pour te connecter, puis réessaie.
 
 ## bibliotheque-limites | Taille et rythme de l'archive
 ouvre: storage-open
-reglages: vault-budget vault-interval vault-sources
+reglages: vault-budget vault-interval vault-sources vault-history vault-learning vault-intelligence
 questions: quota de la bibliothèque ; fréquence de synchronisation ; nombre de sources web
 mots: quota gio synchronisation minutes sources
 voir: bibliotheque-externe veille
-Ces réglages limitent la place prise par l'archive et sa fréquence.
-Comment: « Quota » : 100 Gio au départ. | « Synchronisation » : 30 minutes au départ, 5 au minimum. | « Nombre maximum de sources Web » : 10 000 au départ. | Appuie sur « Enregistrer ».
+Ces réglages limitent la place prise par chaque archive et la fréquence commune des synchronisations.
+Comment: « Quota » : 100 Gio au départ. | « Synchronisation » : 30 minutes au départ, 5 au minimum. | « Nombre maximum de sources Web » : 10 000 au départ. | « Versions historiques à garder » : trois versions par défaut, 0 pour désactiver, 30 au maximum ; les objets valides identiques ne sont pas recopiés. | « Synchroniser aussi après de nouveaux savoir-faire » : Atlas vérifie au plus une fois par minute en dehors du chat. | Coche « Sauvegarde portable » pour garder aussi les acquis neuronaux, les poids, les projets, les skills, les agents, les pièces jointes et la voix personnelle. La base complète est alors requise. | Appuie sur « Enregistrer ».
 Exemple: Un NAS presque plein : quota à 20 Gio.
+Conseil: La copie portable exige de la place temporaire locale ; les bases SQLite sont cohérentes chacune à leur instant, pas toutes à un instant global. Les objets anciens restent conservés même après réduction de l'historique, donc le quota peut finir par être atteint. Le débit est réduit pendant les réponses. Les modèles téléchargés, clés API, liaisons et caches ne sont pas archivés. Les archives sont en clair : choisis des supports privés. Pour récupérer, ouvre « Vérifier & réparer », puis « Reprendre mes données », et choisis le dossier AtlasVault ou une version de son sous-dossier history. La reprise vérifie les empreintes, s'effectue au redémarrage et n'est jamais lancée sans ton accord.

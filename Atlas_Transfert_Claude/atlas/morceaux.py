@@ -45,7 +45,7 @@ def why_not(path):
     except (OSError, ValueError) as exc:
         return "Le fichier de cette IA est illisible : " + str(exc)[:120]
     if settings.get("general.architecture") not in ARCHS or settings.get("tokenizer.ggml.pre") != "qwen2":
-        return "Seules les IA de la famille Qwen (celles d'Atlas) peuvent apprendre morceau par morceau."
+        return "Cette méthode prend en charge certains modèles de la famille Qwen (Qwen2, Qwen3 et Qwen3 MoE) ; ce fichier ne correspond pas."
     if any(kind not in BLOCKS for _, kind, _, _ in tensors.values()):
         return "La compression de cette IA n'est pas encore lisible par l'entraînement."
     if any(k.startswith(settings["general.architecture"] + ".rope.scaling") for k in settings):

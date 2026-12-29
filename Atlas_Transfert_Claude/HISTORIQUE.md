@@ -6,6 +6,38 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## 0.65.2 (proposition séparée, non publiée)
+- Contexte structuré borné : objectif, contraintes, préférences, corrections, projets/versions tirés des messages utilisateur, provenance par tour. Rappel ancré sur les demandes de suite ; recherche locale explicite dans d'autres discussions avec exclusions et mémoire désactivable.
+- Douze skills et quatre profils agents automatiques, sans droits d'action, sélection conditionnelle et limites conservées. Mode Performance : relecture locale supplémentaire sur certaines demandes, alertes avec citations contrôlées ; pas de réécriture silencieuse ni de vérité externe attestée.
+- Compteurs de cohérence et examen quotidien déterministe du rappel, pas de mesure inventée de l'intelligence générale. Thèmes, commandes d'apprentissage et modes précédents conservés.
+
+- Neural Live : qualité ajustable et mémorisée, cadre des neurones masquable, panneau de ressources mesurées repliable, catégories de fiches, messages anonymisés et relations cognitives à la demande.
+- Programme pédagogique IA ajouté à la veille existante sur consentement ; dix profils de méthode spécialisés, sans droits supplémentaires.
+
+- Apprentissage Web sans LLM : les pages brutes réellement collectées orientent ACEE, DNGE et ANRE. Quatre familles de mathématiques IA et un domaine ACEE supplémentaires, calculs exacts et jeux scellés séparés. Rappel explicite des extraits locaux en mode strict avec provenance. Aucune promesse de remplacement général des LLM.
+
+## 0.65.1 (proposition séparée, non publiée)
+- Profil Strata facultatif dans Cluster intelligent : connexion sur la boucle locale, test de l'API en direct, limites et réflexion configurables. Utilise le moteur OpenAI-compatible existant, sans remplacer Ollama, llama.cpp ni l'apprentissage Atlas.
+- Strata est installé séparément. Aucun téléchargement automatique, aucune modification de ses poids, aucune promesse de vitesse ou de compatibilité physique. Clef facultative par variable d'environnement, jamais enregistrée.
+- Entretien Strata à la demande : dossier de confiance, contrôle de l'origine Git, arrêt préalable, confirmation, lancement du script officiel local et suivi du résultat. Les copies ZIP ne récupèrent pas le nouveau code automatiquement.
+
+## 0.65.0 (en développement, pas encore publiée)
+
+- Plusieurs archives indépendantes sur disques/NAS ; copie vérifiée, suivi par octets, pourcentage, débit, estimation et annulation.
+- Catalogue : l'information d'apprentissage est ajoutée aux étiquettes existantes ; la compatibilité n'est pas déduite du nom du modèle.
+- Installation initiale : choix général du catalogue, vérification de la présence réelle après téléchargement, confirmation conservée. Alias Atlas toujours disponibles sur demande.
+- Curseurs CPU, RAM, VRAM et poids sur disque, avec saisie numérique conservée.
+- Six nouvelles familles d'exercices déterministes et priorité par thèmes détectés dans les sources autorisées. ACEE compte ses huit domaines ; séances sans doublon.
+- Experts neuronaux facultatifs : Guardian prépare des résultats exacts à partir des réseaux actifs et vérifiés, le chat ne les reprend que pour une question strictement reconnue.
+- Neural Live : historique des scores, usage réel, sorties mesurées sur un lot (pas un jugement d'utilité), activités ACEE/DNGE/ANRE et raisons des tâches distribuées. Pas de changement de thème ni d'animations décoratives.
+
+- Mini-datacenter : 15 familles modulaires d'exercices en plus des 7 d'origine, perfectionnement d'un réseau sauvegardé, 1 à 1 000 cycles et ×1 à ×10 (petites tâches répétées), déclenchement à la connexion d'un appareil prêt, progression, estimation et arrêt.
+
+- Fiches de savoir-faire progressives, conservation des anciennes jusqu'à consolidation, thèmes vérifiables automatiquement pris en compte par ACEE, DNGE et ANRE y compris ceux reçus par partage autorisé. Révision des compétences ACEE et bilan des examens complets comparables.
+- Sauvegardes parallèles depuis un instantané commun, réessais ciblés, priorité chat, déclenchement après les nouveaux savoir-faire, historique vérifiable et sauvegarde portable facultative. Reconstitution des poids neuronaux et relogement des chemins lors d'une reprise sur un nouveau PC. Archives privées non chiffrées ; clés, modèles téléchargés et liaisons exclus.
+- Professeur entièrement local pour sept matières de calcul déterministe, avec bouton d'autonomie.
+- Import local de fiches Markdown de skills et agents sans écrasement ni activation ; reprise du Studio dans une copie à tests figés ; option de référence vocale fidèle (enregistrement conservé, transcription exacte, demande de micro sans corrections, pas de garantie sur l'accent généré).
+
 ## Nouveau v0.64.0 : tes PC apprennent ensemble
 
 ### L'apprentissage se partage

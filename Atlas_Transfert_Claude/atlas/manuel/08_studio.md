@@ -51,7 +51,7 @@ mots: résultat zip télécharger fichiers
 voir: studio-projet telecharger
 Tes projets et leurs résultats de tests restent dans « Projets réalisés ».
 Comment: Choisis un projet dans la liste. | Choisis un fichier pour le lire. | Appuie sur « Télécharger le projet » pour tout récupérer, dans un dossier ou une seule archive.
-Exemple: « Arrêter le projet » stoppe un travail en cours.
+Exemple: « Arrêter le projet » stoppe un travail en cours. Si les tests ont déjà été figés, « Reprendre dans une copie » relance le dernier code et les mêmes tests dans un nouveau projet ; l'original est intact et aucun avis distant n'est réautorisé. Sélectionne une IA locale. Le Studio sert à créer et éprouver un programme isolé ; « Confier un travail » agit sur un dossier réel avec les droits autorisés, et conserve sa propre reprise et son journal.
 
 ## docker | Docker, le bac à sable
 ouvre: studio-open

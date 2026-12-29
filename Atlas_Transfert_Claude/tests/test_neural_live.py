@@ -154,6 +154,36 @@ class LiveTests(test_plus.Base):
         self.assertTrue(any(e["source"] == "note:1" for e in d["events"]), d["events"])
         self.assertTrue(any(e["type"] == "MEM" and e["target"] == "db:atlas" for e in d["events"]))
 
+    def test_qualite_memoire_et_ressources(self):
+        with self.state.memory.connect() as c:
+            c.executemany("INSERT INTO notes(title,text,kind,updated) VALUES(?,?,?,?)",
+                          [("secret unique", "texte confidentiel", "note", i) for i in range(260)])
+        cid = self.state.memory.new_chat()
+        self.state.memory.add_exchange(cid, "mot confidentiel", "réponse confidentielle", {})
+        d = self.full(opened="table:messages", density="low")
+        self.assertEqual(d["density"], "low")
+        self.assertEqual(sum(n[0].startswith("note:") for n in d["nodes"]), 120)
+        self.assertEqual(sum(n[0].startswith("msg:") for n in d["nodes"]), 2)
+        self.assertNotIn("confidentiel", json.dumps(d))
+        self.assertTrue(any(n[0].startswith("notetype:") for n in d["nodes"]))
+        self.assertTrue({"cpu", "ram"}.issubset({n["id"] for n in d["resources"]}))
+        d = self.full(opened="table:notes", density="max")
+        self.assertEqual(sum(n[0].startswith("note:") for n in d["nodes"]), 260)
+        with self.state.memory.connect() as c:
+            self.assertEqual(c.execute("SELECT COUNT(*) FROM notes").fetchone()[0], 260)
+        self.assertEqual(self.live.view(density="nonsense")["density"], "max")
+
+    def test_graphe_cognitif_reel_sans_texte(self):
+        from atlas.evolutive.cogmem import CognitiveMemory
+        cognitive = CognitiveMemory(self.state.evolutive.store)
+        cognitive.touch_concepts(["secretconcept", "secretobjet"], "test")
+        cognitive.add_fact("est-un", "secretconcept", "secretobjet", .8, "test")
+        d = self.full(opened="cog:memory")
+        self.assertTrue(any(n[0].startswith("cog:fact:") for n in d["nodes"]))
+        ids = [n[0] for n in d["nodes"]]
+        self.assertTrue(any(ids[a].startswith("cog:fact:") and ids[b].startswith("cog:concept:") for a,b,k in d["links"]))
+        self.assertNotIn("secretconcept", json.dumps(d))
+
     def test_topologie_envoyee_une_seule_fois(self):
         d = self.full()
         again = self.live.view(after=d["count"], version=d["version"])
@@ -248,6 +278,46 @@ class LiveTests(test_plus.Base):
         late = self.network("résistances", [64], 0)
         self.births()
         self.assertEqual([(e["source"], e["target"]) for e in BUS.since(0) if e["type"] == "APP"], [("evo:dnge", f"dnge:{late}")])
+
+    def test_historique_activite_et_utilisation_experts(self):
+        old = self.network("addition", [32], 3*86400, "archivé")
+        nid = self.network("addition", [48], 60, parent=old, version=2)
+        store = self.state.evolutive.store
+        store.execute("UPDATE networks SET metrics=? WHERE id=?", (json.dumps({"test_scellé":.81}),old))
+        store.execute("INSERT INTO expert_usage(network,consulted,used,last_used) VALUES(?,?,?,?)",(nid,3,2,time.time()))
+        store.execute("INSERT INTO expert_publications(network,fingerprint,tested,correct,seconds,created) VALUES(?,?,?,?,?,?)",(nid,"fixture",10,8,1,time.time()))
+        store.execute("INSERT INTO expert_layer_samples(network,layer,seen,total,examples) VALUES(?,?,?,?,?)",(nid,2,40,48,8))
+        r = self.births(selected=f"dnge:{nid}")
+        d = r["detail"]
+        self.assertEqual([x["score"] for x in d["history"]],[.81,.97])
+        self.assertIn(["Réponses réellement utilisées","2"],d["facts"])
+        self.assertIn(["Disponible dans le chat","non"],d["facts"])  # pas de poids disponible
+        self.assertIsNone(d["activity"])  # ni le score, ni l'âge, ni un compteur historique ne sont une activation
+        d = self.full(selected=f"dnge:{nid}:2")["detail"]
+        self.assertIn(["Sorties non nulles","40 / 48 sur 8 exemples du précalcul"],d["facts"])
+        self.assertIsNone(d["activity"])
+
+    def test_tache_suspendue_et_cluster(self):
+        from atlas.evolutive.exercises import DOMAINS
+        store=self.state.evolutive.store
+        tid=store.enqueue("acee.study",{"domain":"arithmétique"})
+        store.lease(["acee.study"])
+        store.set_meta("worker_current_task",tid)
+        nid=self.network("addition",[16],300)
+        snapshot={"active":True,"worker_alive":True,"guardian":{"state":"en pause","fresh":True},"queue":{"running":1}}
+        with patch.object(self.state.evolutive,"status",return_value=snapshot):
+            self.live.slow.pop("evo",None)
+            r=self.births(selected=f"evot:{tid}")
+        self.assertIn(["État","suspendue / reprise en attente"],r["detail"]["facts"])
+        self.assertEqual(r["detail"]["activity"],0)
+        self.assertTrue(all("acee:domain:"+d in self.names(r) for d in DOMAINS))
+        self.assertEqual(self.names(r)[f"dnge:{nid}"]["region"],"appr")
+        task=self.state.parc.queue.add("reseau",{},only="pc")
+        self.state.parc.queue.take("pc")
+        r=self.full(selected="parc-task:"+task)
+        self.assertTrue(any("réservée" in v for k,v in r["detail"]["facts"] if k=="Choix"))
+        by={n[0]:i for i,n in enumerate(r["nodes"])}
+        self.assertIn([by["parc-task:"+task],by["serveur"],2],r["links"])
 
     def test_les_essais_ne_chassent_pas_les_reseaux_en_service(self):
         kept = self.network("addition", [128], 60)

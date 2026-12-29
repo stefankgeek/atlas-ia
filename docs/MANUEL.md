@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 280 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 120 mots.
+Les 281 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 120 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -11,7 +11,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 ## Sommaire
 
 - **[Bien démarrer](#theme-01_demarrer)** : [Par où commencer ?](#premiers-pas), [Où se trouve chaque outil ?](#menu), [Choisir les couleurs d'Atlas](#apparence), [Choisir le dossier des téléchargements](#telechargements-reglages), [Le Mode expert](#mode-expert), [Protéger mon PC de la chaleur](#protection-pc), [Garder Windows fluide](#windows-fluide), [Tout arrêter d'un coup](#tout-arreter), [Tout installer en une fois](#tout-installer), [Vérifier et réparer Atlas](#verifier-reparer), [L'adresse IP de ce PC](#adresse-ip), [Une seule fenêtre d'Atlas à la fois](#une-seule-fenetre), [L'adresse et le port de l'interface d'Atlas](#adresse-interface), [Où sont mes données ?](#dossier-donnees), [Sauvegarder mes données](#sauvegarder), [Mettre Atlas à jour](#mises-a-jour), [Le fichier .env](#jeton-github), [Les jauges CPU, GPU, RAM et VRAM](#charge-pc), [Le noyau : tes appareils et ce qu'ils font](#noyau), [Atlas Neural Live : voir Atlas travailler en 3D](#neural-live), [Voir ce que fait Atlas en direct](#activite), [La fenêtre noire qui s'ouvre avec Atlas](#fenetre-noire), [Désinstaller Atlas](#desinstaller), [Reprendre mes données après une réinstallation](#reprendre-donnees)
-- **[Le chat](#theme-02_chat)** : [Poser une question](#poser-question), [Faire un calcul sans IA](#calcul-direct), [Ouvrir et cacher les options du message](#options-message), [Choisir l'IA qui répond](#modele-chat), [Mode Généraliste ou Développeur](#mode-chat), [Style de réponse](#style-reponse), [Agents et skills dans le chat](#agent-chat), [Recherche Internet dans le chat](#internet-chat), [Le mode Réflexion](#reflexion), [La réflexion automatique](#reflexion-automatique), [Quand Atlas répond à côté](#comprendre-demande), [« Cette fois c'est bon, retiens-le »](#retiens-le), [La case Mémoire](#memoire-chat), [Le niveau : Normal, Non censuré ou Extrême](#non-censure), [La case Connecteurs](#connecteurs-chat), [La case Experts réseau](#experts-reseau), [Le travail à plusieurs](#travail-a-plusieurs), [Joindre un fichier ou une image](#joindre-fichier), [Quels fichiers Atlas sait lire et créer](#formats-fichiers), [Créer un PDF, un Word ou une archive](#creer-document), [Télécharger un fichier, compressé ou non](#telecharger), [Ouvrir un fichier protégé par un mot de passe](#fichier-protege), [Faire lire une image à Atlas](#images-vision), [Retenir ce que montre une image](#retenir-image), [Dicter et écouter les réponses](#dicter), [Installer une belle voix](#belles-voix), [Changer ou désinstaller la voix](#changer-voix), [Faire lire Atlas avec ma voix](#ma-voix), [Mes fichiers](#mes-fichiers), [Retrouver une conversation](#retrouver-conversation), [Exporter ou supprimer une conversation](#exporter-conversation), [Ouvrir le code à droite](#code-a-droite), [Le panneau d'aperçu](#apercu-artefact), [Une conversation éphémère](#conversation-ephemere), [Partager une conversation](#partager-conversation)
+- **[Le chat](#theme-02_chat)** : [Poser une question](#poser-question), [Garder le fil d'une discussion](#coherence-discussion), [Faire un calcul sans IA](#calcul-direct), [Ouvrir et cacher les options du message](#options-message), [Choisir l'IA qui répond](#modele-chat), [Mode Généraliste ou Développeur](#mode-chat), [Style de réponse](#style-reponse), [Agents et skills dans le chat](#agent-chat), [Recherche Internet dans le chat](#internet-chat), [Le mode Réflexion](#reflexion), [La réflexion automatique](#reflexion-automatique), [Quand Atlas répond à côté](#comprendre-demande), [« Cette fois c'est bon, retiens-le »](#retiens-le), [La case Mémoire](#memoire-chat), [Le niveau : Normal, Non censuré ou Extrême](#non-censure), [La case Connecteurs](#connecteurs-chat), [La case Experts réseau](#experts-reseau), [Le travail à plusieurs](#travail-a-plusieurs), [Joindre un fichier ou une image](#joindre-fichier), [Quels fichiers Atlas sait lire et créer](#formats-fichiers), [Créer un PDF, un Word ou une archive](#creer-document), [Télécharger un fichier, compressé ou non](#telecharger), [Ouvrir un fichier protégé par un mot de passe](#fichier-protege), [Faire lire une image à Atlas](#images-vision), [Retenir ce que montre une image](#retenir-image), [Dicter et écouter les réponses](#dicter), [Installer une belle voix](#belles-voix), [Changer ou désinstaller la voix](#changer-voix), [Faire lire Atlas avec ma voix](#ma-voix), [Mes fichiers](#mes-fichiers), [Retrouver une conversation](#retrouver-conversation), [Exporter ou supprimer une conversation](#exporter-conversation), [Ouvrir le code à droite](#code-a-droite), [Le panneau d'aperçu](#apercu-artefact), [Une conversation éphémère](#conversation-ephemere), [Partager une conversation](#partager-conversation)
 - **[Pages web et sites](#theme-02b_pages)** : [Créer une belle page web](#page-web), [Changer le style et les couleurs d'une page](#page-style), [S'inspirer d'un site que tu aimes](#page-ambiance), [Modifier une page à la souris](#page-retoucher), [Vérifier qu'une page est lisible](#page-controle), [Faire un site de plusieurs pages](#page-site)
 - **[Modèles et moteur local](#theme-03_modeles)** : [Choisir et installer une IA locale](#catalogue), [Choisir la meilleure IA pour mon PC](#meilleure-ia), [Chercher une autre IA](#chercher-ia), [Les bits : la précision de ton IA](#bits-ia), [Ajouter une source d'IA](#sources-ia), [Le second moteur : Qwen4 et les IA en plusieurs fichiers](#second-moteur), [Utiliser une IA déjà sur un disque](#ajouter-gguf), [Mettre à jour mes IA](#maj-ia), [Garder les fichiers d'origine des IA](#fichiers-origine), [Mes IA installées](#mes-ia), [Retrouver mes IA sur un nouveau PC](#ia-nouveau-pc), [Choisir l'IA par défaut](#ia-par-defaut), [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi), [Donner une IA à un sujet](#ia-par-sujet), [Comparer deux IA](#comparer-ia), [Supprimer une IA du PC](#supprimer-ia), [Le moteur Ollama](#moteur-ollama), [Le matériel détecté](#materiel-detecte), [Choisir la carte graphique](#carte-graphique), [Vulkan ou ROCm pour les cartes AMD](#moteur-amd), [Économiser la mémoire de la carte](#economie-vram), [Mesurer la vitesse de l'IA](#mesurer-vitesse), [Installer un modèle précis](#installer-par-nom), [Contexte maximal](#contexte), [Réponse maximale](#reponse-maximale)
 - **[IA en ligne](#theme-04_en_ligne)** : [Autoriser ou couper les IA en ligne](#enligne-activer), [Ajouter la clé d'un hébergeur gratuit](#cle-hebergeur), [Le Routeur Atlas](#routeur), [Les limites gratuites](#quotas), [Les leçons apprises en ligne](#lecons)
@@ -334,7 +334,7 @@ Voir aussi : [Sauvegarder mes données](#sauvegarder) · [Mes fichiers](#mes-fic
 <a name="sauvegarder"></a>
 ### Sauvegarder mes données
 
-Atlas peut copier sa base complète, conversations comprises, sur un autre disque ou un NAS.
+Atlas peut copier sa base complète, conversations comprises, sur plusieurs disques ou NAS. La sauvegarde portable (opt-in) conserve aussi les données d'apprentissage et les réseaux entraînés.
 
 **Pourquoi ?** Si ton disque tombe en panne, tu ne perds pas tes conversations.
 
@@ -343,6 +343,7 @@ Atlas peut copier sa base complète, conversations comprises, sur un autre disqu
 - Branche ton disque ou monte le partage de ton NAS.
 - Ouvre « Disques & NAS » et écris le dossier.
 - Coche « Activer l'archivage automatique » et « Sauvegarder aussi la base complète ».
+- Pour les acquis neuronaux et les autres données personnelles, coche aussi « Sauvegarde portable ».
 - Appuie sur « Enregistrer », puis « Synchroniser maintenant ».
 
 **Exemple** : Dossier D:\\SauvegardeAtlas, synchronisation toutes les 30 minutes.
@@ -454,12 +455,14 @@ Une vue en 3D de tout ce qui existe et travaille dans Atlas. Chaque point est un
 - Plus un point est grand et vif, plus il travaille.
 - Un anneau vide : l'élément existe, mais son activité n'est pas mesurable.
 - En bas, chaque ligne est un échange réel. Clique dessus pour voir d'où il vient.
-- En haut à gauche, le cadre compte les nouveaux neurones créés par Atlas. Clique un réseau de la liste pour y aller : ses neurones gagnés, sa note, la machine qui l'a entraîné.
+- En haut à gauche, le cadre compte les nouveaux neurones créés par Atlas. Clique un réseau de la liste pour y aller : ses neurones gagnés, sa note, la machine qui l'a entraîné, l'historique des scores retenus et les consultations réellement comptées.
+- Clique une couche : si un précalcul a été réalisé, les sorties proches de zéro ou non nulles sur un lot sont indiquées ; ce n'est pas leur utilité générale.
+- Les compétences ACEE, les tâches distribuées et Savoir technique ont leur propre fiche. Une tâche suspendue par Guardian n'est pas affichée en calcul.
 - Autour de ces réseaux, chaque petit point est un neurone. Doré : né depuis moins de 24 heures. Pendant un entraînement de l'IA, un point montre la couche en cours.
 
 **Exemple** : Pendant une réponse, une impulsion part du chat vers le moteur, le modèle s'allume, puis les morceaux de réponse reviennent.
 
-**Conseil** : Ces réseaux restent « en veille » entre deux tâches, c'est normal : leur éclat doré montre leur âge, pas leur travail. S'il y a plus de 4 000 neurones, un petit point en représente plusieurs, et le cadre l'écrit. Ollama et llama.cpp ne disent pas quels experts ils choisissent : Atlas les montre en anneaux vides. Seul le cerveau neuronal d'Atlas donne l'activité de ses couches et de ses experts. Tes textes, tes mots de passe et tes codes sont masqués par « ·· ». La vue ne mesure rien quand elle est fermée ou cachée. Ses couleurs suivent le thème choisi dans « Apparence & mode ».
+**Conseil** : Ces réseaux restent « en veille » entre deux tâches, c'est normal : leur éclat doré montre leur âge, pas leur travail. Le réglage « Qualité » (Basse, Moyenne, Haute, Maximale, Auto) change les limites de détail et le rythme cible, jamais les connaissances stockées. Sans WebGL, le rendu reste limité pour protéger le CPU. Le bouton « Neurones » réaffiche le cadre après fermeture par ×. Le panneau rétractable « Ressources » utilise les mesures du PC et des appareils connectés (CPU, GPU, RAM, VRAM lorsqu'elles existent) : un tiret signifie non mesuré, pas zéro. Double-clique sur la table des notes ou des messages pour voir les éléments récents anonymisés, ou sur Mémoire cognitive ACEE pour explorer les liaisons enregistrées entre faits et concepts. Atlas n'affiche pas tous les éléments d'une grande mémoire simultanément ; il indique les limites et regroupe les neurones si nécessaire. Ollama et llama.cpp ne disent pas quels experts ils choisissent : Atlas les montre en anneaux vides. Seul le cerveau neuronal d'Atlas donne l'activité de ses couches et de ses experts. Tes textes, tes mots de passe et tes codes sont masqués par « ·· ». La vue ne mesure rien quand elle est fermée ou cachée. Ses couleurs suivent le thème choisi dans « Apparence & mode ».
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/neural-live.webp" alt="Capture : Atlas Neural Live : voir Atlas travailler en 3D" width="620">
 
@@ -575,6 +578,25 @@ La zone du bas est l'endroit où tu parles à Atlas. Il répond avec l'IA choisi
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/poser-question.webp" alt="Capture : Poser une question" width="620">
 
 Voir aussi : [Ouvrir et cacher les options du message](#options-message) · [Choisir l'IA qui répond](#modele-chat) · [Joindre un fichier ou une image](#joindre-fichier) · [Dicter et écouter les réponses](#dicter) · [Faire un calcul sans IA](#calcul-direct)
+
+<a name="coherence-discussion"></a>
+### Garder le fil d'une discussion
+
+Atlas garde les échanges récents, puis priorise des extraits de tes anciennes demandes, contraintes et corrections. Il ne considère pas ses anciennes réponses comme des faits vérifiés.
+
+**Pourquoi ?** Les longues discussions perdent moins facilement leurs décisions et leurs exigences.
+
+**Comment faire**
+
+- Dans « Options », laisse les skills automatiques et la mémoire activés si tu le souhaites.
+- Pour une autre discussion, demande explicitement « Retrouve notre ancienne discussion sur… » avec un sujet précis.
+- En mode Performance, une demande de suite peut déclencher une relecture locale supplémentaire si le contexte est suffisant.
+
+**Exemple** : « Continue le projet Atlas 0.65.2, garde exactement le visuel ». Les contraintes sont rappelées si elles sont encore pertinentes.
+
+**Conseil** : Les discussions exclues et éphémères ne servent pas à récupérer d'autres discussions. Le mode en ligne ne reçoit pas ce rappel local. La relecture signale des contradictions possibles, elle ne garantit pas la vérité et ne modifie pas silencieusement le premier résultat. En mode Économique, aucune génération supplémentaire. L'examen quotidien mesure le rappel déterministe, pas l'intelligence générale du modèle.
+
+Voir aussi : [Poser une question](#poser-question) · [Agents et skills dans le chat](#agent-chat)
 
 <a name="calcul-direct"></a>
 ### Faire un calcul sans IA
@@ -1119,14 +1141,16 @@ Voir aussi : [Installer une belle voix](#belles-voix) · [Faire lire Atlas avec 
 
 Qwen3-TTS peut lire avec un timbre proche du tien, à partir d'un court enregistrement.
 
-**Pourquoi ?** L'enregistrement reste sur ton PC. Il sert seulement à la lecture et tu peux l'effacer.
+**Pourquoi ?** L'enregistrement reste sur ton PC, sauf si tu choisis la sauvegarde portable sur tes supports privés. Il sert à la lecture et tu peux l'effacer.
 
 **Comment faire**
 
 - Installe Qwen3-TTS.
 - Coche la case d'accord.
-- Appuie sur « Enregistrer », lis le texte affiché, puis « J'ai fini de lire ».
-- Choisis « Ma voix » dans le menu « Voix ».
+- Pour ton accent, coche « Rester fidèle à ma voix et à mon accent » et écris exactement les mots que tu prononces.
+- Appuie sur « Enregistrer », lis le texte affiché ou ta propre référence fidèle, puis « J'ai fini de lire ».
+- « Écouter l'original » permet de comparer ; « Enregistrer la référence » corrige la transcription, pas le son.
+- Choisis « Ma voix » dans le menu « Voix ». L'accent est fourni au moteur dans le son d'origine ; sa reproduction exacte n'est pas garantie par Qwen.
 
 **Exemple** : Lis au calme, à ta vitesse normale, pendant une dizaine de secondes.
 
@@ -1590,7 +1614,7 @@ Voir aussi : [Mes IA installées](#mes-ia) · [Utiliser une IA déjà sur un dis
 <a name="mes-ia"></a>
 ### Mes IA installées
 
-Cette page montre les IA présentes sur ton PC, la place que prend chacune et celle qui est en mémoire.
+Cette page montre les IA présentes sur ton PC, la place que prend chacune, celle qui est en mémoire et la possibilité de modifier réellement ses poids par la méthode d'apprentissage morceau par morceau.
 
 **Pourquoi ?** Tu peux garder plusieurs IA, par exemple une pour discuter et une pour le code. Elles prennent de la place sur le disque, mais une IA qui ne sert pas ne ralentit pas ton PC.
 
@@ -1605,7 +1629,7 @@ Cette page montre les IA présentes sur ton PC, la place que prend chacune et ce
 
 **Exemple** : « Essai réussi · 38 tokens/s » : cette IA a vraiment répondu, à cette vitesse. « En mémoire · 100 % GPU » : elle est chargée dans la carte graphique et répond vite.
 
-**Conseil** : Si la mémoire manque quand tu changes d'IA, le moteur décharge l'ancienne tout seul : la première réponse est plus lente. Au redémarrage, Atlas revient à ton IA par défaut, ou à son choix automatique.
+**Conseil** : Les étiquettes d'apprentissage ne remplacent pas « Sans refus », « Voit les images » ou « Installée ». Compatible signifie que le fichier et les contraintes ont été vérifiés ; sous conditions indique les ressources manquantes ; mémoire uniquement indique un format non pris en charge par la méthode actuelle ; à vérifier signifie que le fichier n'a pas encore été confirmé. Les exemples validés et l'examen restent indispensables avant d'activer une nouvelle version. Les anciens noms Atlas sont facultatifs. Si la mémoire manque quand tu changes d'IA, le moteur décharge l'ancienne tout seul : la première réponse est plus lente. Au redémarrage, Atlas revient à ton IA par défaut, ou à son choix automatique.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/mes-ia.webp" alt="Capture : Mes IA installées" width="620">
 
@@ -1625,7 +1649,7 @@ Chaque PC garde ses propres IA. Sur un nouveau PC, il faut les installer de nouv
 - Une autre IA : ouvre le « Catalogue IA ».
 - Tes discussions et tes souvenirs : « Tout exporter » sur l'ancien PC, puis reprends ce dossier sur le nouveau.
 
-**Exemple** : Sur le nouveau PC, « Mes IA installées » montre seulement Qwen3. Installe le modèle Atlas, puis choisis-le dans le menu Modèle.
+**Exemple** : Sur le nouveau PC, « Mes IA installées » montre seulement Qwen3. Tu peux déjà discuter avec Qwen3, ou installer la variante Atlas si tu préfères son identité personnalisée. Les variantes Atlas ne sont pas obligatoires.
 
 **Conseil** : Si le nouveau PC a moins de mémoire, Atlas propose une version plus petite de la même IA. C'est normal.
 
@@ -2319,7 +2343,7 @@ Un skill est une fiche de méthode, un agent est un spécialiste. Atlas n'utilis
 
 **Exemple** : Cherche « godot » pour un projet de jeu, « seo » pour un site.
 
-**Conseil** : N'active pas tout : des skills trop nombreux rendent le choix automatique moins précis.
+**Conseil** : N'active pas tout : des skills trop nombreux rendent le choix automatique moins précis. Le pack de cohérence comprend douze méthodes et quatre spécialistes sans droits d'action ; Atlas en sélectionne quelques-uns par demande et respecte leur désactivation. L'agent explicitement choisi reste prioritaire.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/skills-activer.webp" alt="Capture : Trouver et activer un skill ou un agent" width="620">
 
@@ -2521,7 +2545,7 @@ Voir aussi : [Trouver et activer un skill ou un agent](#skills-activer)
 - « Modèle d'embeddings » : laisse vide pour un choix par mots-clés, ou écris nomic-embed-text pour un choix par le sens.
 - « Essayer une demande » montre ce qu'Atlas choisirait.
 
-**Exemple** : Avec un petit modèle, mets 1 ou 2 : il a moins de texte à lire.
+**Exemple** : Avec un petit modèle, mets 1 ou 2 : il a moins de texte à lire. Les profils spécialisés (architecture neuronale, évaluation indépendante, gestion mémoire, recherche, professeur, optimisation, diagnostic, bibliothèque, calcul distribué, énergie) sont sélectionnés sur les demandes explicites, sans droit d’action supplémentaire ni processus autonome lancé.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/choix-automatique.webp" alt="Capture : Le choix automatique des skills" width="620">
 
@@ -2530,7 +2554,7 @@ Voir aussi : [Trouver et activer un skill ou un agent](#skills-activer) · [Agen
 <a name="skills-github"></a>
 ### Importer des skills depuis GitHub
 
-Atlas copie des skills publics sous licence libre. Il ne prend que les textes, jamais les programmes.
+Atlas copie des skills publics sous licence libre. Il ne prend que les textes, jamais les programmes. « Importer depuis un dossier » accepte aussi un dossier local contenant des skills (SKILL.md) et agents (fichiers Markdown avec nom et description).
 
 **Comment faire**
 
@@ -2538,6 +2562,7 @@ Atlas copie des skills publics sous licence libre. Il ne prend que les textes, j
 - Appuie sur « Importer / mettre à jour ».
 - Coche « Mettre à jour automatiquement » et choisis le nombre de jours, si tu le veux.
 - Active ensuite les skills qui t'intéressent.
+- Pour un dossier local, choisis le type et le chemin, puis « Importer le dossier ». Les nouvelles fiches arrivent désactivées ; les fichiers annexes, scripts et liens sont exclus, et aucune fiche existante n'est écrasée.
 
 **Exemple** : anthropics/skills
 
@@ -2638,7 +2663,7 @@ Tes projets et leurs résultats de tests restent dans « Projets réalisés ».
 - Choisis un fichier pour le lire.
 - Appuie sur « Télécharger le projet » pour tout récupérer, dans un dossier ou une seule archive.
 
-**Exemple** : « Arrêter le projet » stoppe un travail en cours.
+**Exemple** : « Arrêter le projet » stoppe un travail en cours. Si les tests ont déjà été figés, « Reprendre dans une copie » relance le dernier code et les mêmes tests dans un nouveau projet ; l'original est intact et aucun avis distant n'est réautorisé. Sélectionne une IA locale. Le Studio sert à créer et éprouver un programme isolé ; « Confier un travail » agit sur un dossier réel avec les droits autorisés, et conserve sa propre reprise et son journal.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/studio-resultats.webp" alt="Capture : Retrouver un projet du Studio" width="620">
 
@@ -3079,7 +3104,7 @@ Voir aussi : [Trouver une panne avec le Savoir technique](#savoir-technique) · 
 
 Tu colles un lien, et Atlas lit tout ce site : rubriques, discussions, tutoriels, cours, PDF, schémas et photos. Il n'ouvre jamais un autre site.
 
-**Pourquoi ?** Il en tire des fiches de savoir-faire (pannes, causes, mesures, solutions, méthodes) et une conclusion. Le chat s'en sert ensuite pour te répondre.
+**Pourquoi ?** Il en tire des fiches de savoir-faire (pannes, causes, mesures, solutions, méthodes) dès les premières pages. La première fiche est disponible pendant la lecture ; les suivantes par lots de cinq pages ou après environ une minute d'attente, lors de la prochaine étape. Le chat peut déjà les utiliser. Les fiches intermédiaires sont remplacées seulement quand la consolidation finale a réussi.
 
 **Comment faire**
 
@@ -3100,7 +3125,7 @@ Voir aussi : [Suivre la lecture d'un site](#apprendre-site-suivi) · [Régler la
 <a name="apprendre-site-suivi"></a>
 ### Suivre la lecture d'un site
 
-« Mes sites » montre les pages apprises, le temps restant, puis la conclusion et les fiches de chaque site.
+« Mes sites » montre les pages apprises, le temps restant et les fiches disponibles au fur et à mesure, marquées « en cours de lecture », puis la conclusion.
 
 **Pourquoi ?** Une page prend souvent 30 à 60 secondes : un gros forum demande plusieurs heures. Le chat passe toujours avant.
 
@@ -3114,7 +3139,7 @@ Voir aussi : [Suivre la lecture d'un site](#apprendre-site-suivi) · [Régler la
 
 **Exemple** : Tu fermes Atlas le soir : le lendemain, la lecture repart toute seule où elle s'était arrêtée.
 
-**Conseil** : « Dernières pages ouvertes » dit pourquoi une page n'a pas été gardée : réservée aux membres, refusée aux robots, déjà vue ou sans information.
+**Conseil** : Les thèmes des fiches, y compris celles reçues des PC autorisés, orientent automatiquement ACEE, DNGE et ANRE si l'intelligence évolutive et son programme web sont actifs. Seules les matières ayant des exercices vérifiables sont entraînées par cette voie ; le texte d'une fiche n'est pas une réponse d'examen. « Dernières pages ouvertes » dit pourquoi une page n'a pas été gardée : réservée aux membres, refusée aux robots, déjà vue ou sans information.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/apprendre-site-suivi.webp" alt="Capture : Suivre la lecture d'un site" width="620">
 
@@ -3232,11 +3257,12 @@ La veille étudie tes thèmes dans les sites de ta liste, l'un après l'autre, e
 - Ouvre « Apprentissage web ».
 - Écris un thème par ligne et un site de confiance par ligne.
 - Ou déplie « Pack documentation officielle des langages » et coche tes langages.
-- Appuie sur « Enregistrer ».
+- Ou déplie « Pack intelligence artificielle et réseaux neuronaux » et ajoute les thèmes et domaines pédagogiques à ta liste existante.
+- Coche « Activer la collecte périodique » si tu veux la veille en arrière-plan, puis appuie sur « Enregistrer ».
 
 **Exemple** : Thème « Programmation Python », site docs.python.org.
 
-**Conseil** : Jusqu'à 100 thèmes et 500 sites. Retire de la liste un site qui ne t'intéresse pas, comme Wikipédia : Atlas n'ouvre que les sites écrits ici. La veille ne modifie pas le modèle.
+**Conseil** : Jusqu'à 100 thèmes et 500 sites. Retire de la liste un site qui ne t'intéresse pas, comme Wikipédia : Atlas n'ouvre que les sites écrits ici. La veille ne modifie pas le modèle. En mode Indépendance stricte, elle collecte le texte brut sans LLM ; les thèmes vérifiables orientent ACEE, DNGE et ANRE si leur programme web est activé. Les réponses aux exercices viennent de calculs indépendants, non des pages.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/veille.webp" alt="Capture : La veille automatique (Apprentissage web)" width="620">
 
@@ -3311,20 +3337,20 @@ Voir aussi : [La veille automatique (Apprentissage web)](#veille) · [La lecture
 <a name="professeur-seance"></a>
 ### Lancer une séance du Professeur
 
-Ton IA locale fait des exercices, et deux IA en ligne gratuites la corrigent.
+Ton IA locale fait des exercices. Le mode historique consulte deux IA en ligne gratuites. Le mode local indépendant calcule lui-même les bonnes réponses.
 
 **Pourquoi ?** Elle retient les corrections confirmées, et les relit avant de répondre à une question proche.
 
 **Comment faire**
 
-- Autorise d'abord les IA en ligne.
 - Ouvre « Mode Professeur ».
+- Autorise les IA en ligne pour le mode historique, ou clique « Activer autonomie locale » pour des exercices vérifiables sans réseau.
 - Écris un sujet, ou laisse vide pour suivre tes objectifs.
 - Appuie sur « Commencer ».
 
 **Exemple** : « Les boucles en Python. »
 
-**Conseil** : Une séance peut durer plusieurs minutes. Seules les questions et les réponses de code partent en ligne.
+**Conseil** : Le mode local propose calcul, suites, comparaison, pourcentages, équations, comptage et loi d'Ohm théorique. Il n'apprend pas une matière arbitraire sans correcteur indépendant. Seules les questions et les réponses de code du mode historique partent en ligne.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/professeur-seance.webp" alt="Capture : Lancer une séance du Professeur" width="620">
 
@@ -3354,6 +3380,7 @@ Ces réglages laissent le Professeur travailler seul, dans tes limites.
 **Comment faire**
 
 - Coche « Faire des séances régulièrement quand Atlas est ouvert ».
+- Le bouton « Activer autonomie locale » programme les séances vérifiables sans IA en ligne, et « Suspendre autonomie locale » arrête les départs automatiques. Tu peux aussi choisir le correcteur dans les réglages.
 - Fréquence : 6 heures au départ.
 - Exercices par séance : 3 au départ, 10 au maximum.
 - Exercices par jour : 10 au départ, 100 au maximum.
@@ -3362,7 +3389,7 @@ Ces réglages laissent le Professeur travailler seul, dans tes limites.
 
 **Exemple** : 5 exercices par séance, de 20 h à 23 h.
 
-**Conseil** : Chaque exercice utilise deux ou trois demandes gratuites en ligne. Trop d'exercices épuisent tes quotas.
+**Conseil** : Le mode en ligne utilise deux ou trois demandes gratuites par exercice ; le mode local ne consomme aucun quota en ligne mais nécessite le modèle local.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/professeur-regler.webp" alt="Capture : Régler les séances" width="620">
 
@@ -3602,12 +3629,12 @@ Ton IA avance de trois façons, et « Ses progrès » montre ce qui a vraiment �
 - Ses petits réseaux : ils naissent, gagnent des neurones et passent un examen. Un changement n'est gardé que si la note ne baisse pas.
 - L'IA qui te parle : elle apprend tes corrections et tes notes pendant un entraînement. Elle ne change pas entre deux entraînements.
 - Sa façon de t'écouter : elle relit plus de la discussion, consulte le manuel et réfléchit seule quand la question est difficile.
-- Pour le voir : ouvre « Laboratoire IA », puis « Ses progrès ». Compare « Score au départ » et « Score aujourd'hui ».
+- Pour le voir : ouvre « Laboratoire IA », puis « Ses progrès ». Compare « Score au départ » et « Score aujourd'hui ». Le bilan ACEE compare seulement des examens complets, du même domaine, niveau et empreinte, sans professeur. Les domaines sans mesure restent vides.
 - Dans Atlas Neural Live, le cadre en haut à gauche compte les nouveaux neurones. Ils brillent en doré pendant 24 heures. Clique sur un réseau de la liste pour lire sa note et la machine qui l'a entraîné.
 
 **Exemple** : « Nombres hexadécimaux : 8 % au départ, 95 % aujourd'hui, 96 neurones puis 160 » veut dire que ce réseau a grandi et réussit mieux.
 
-**Conseil** : Les petits réseaux travaillent à côté : ils ne rendent pas l'IA du chat plus savante. Pour elle, regarde « Versions de l'IA du chat entraînées » et « À côté, selon toi ».
+**Conseil** : Les petits réseaux ne changent pas les poids de l'IA du chat. Dans « Ses progrès », tu peux autoriser les résultats neuronaux vérifiés dans la discussion (mode automatique) : pour certains calculs précis, Guardian les prépare en arrière-plan, après un examen à 90 % minimum et une vérification de chaque sortie. Si le résultat manque, Atlas garde sa voie habituelle. Les compteurs indiquent les consultations réelles, pas des neurones supposés actifs. Pour l'IA du chat elle-même, regarde « Versions de l'IA du chat entraînées » et « À côté, selon toi ». Dans « Mémoire cognitive et conservation des acquis », les liens entre matières, sources et petits réseaux indiquent les compétences mesurées. Les anciens niveaux sont réexaminés sans entraîner sur les réponses de l'examen ; une régression suspend la préférence native. Avec le modèle automatique et les experts activés en Évolution permanente, ACEE peut répondre sans LLM sur un domaine validé : par exemple « Stockage de 120 fichiers de 5 Mo » ou « Tension de 220 ohms avec 20 mA ». Le comptage des voies de réponse n'est pas une mesure de justesse ; une fiche web n'est pas une preuve. La 0.66 compose aussi des opérations vérifiables : « PROC mixstockagextransfert : 24,5,10 » calcule la durée en millisecondes pour 24 fichiers de 5 Mo à 10 Mo/s. Les identifiants des notes actives et les contrôles du nouveau domaine apparaissent dans le bilan. L'examen natif mesure seulement ces procédures, pas l'intelligence générale.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/ia-se-developpe.webp" alt="Capture : Comment ton IA se développe, et comment t'en rendre compte" width="620">
 
@@ -3616,13 +3643,14 @@ Voir aussi : [Elle s'invente des exercices et se règle seule](#exercices-invent
 <a name="exercices-inventes"></a>
 ### Elle s'invente des exercices et se règle seule
 
-Quand elle réussit ses exercices, elle en crée de plus difficiles, dans cinq matières : calcul, code, électronique, texte et bases de numération.
+Quand elle réussit ses exercices, elle en crée de plus difficiles, dans quinze familles : calcul, code, électronique, texte, bases de numération, résistances de LED, puissance, régulateurs linéaires, diviseurs de tension, conversions d'unités, logique numérique, proportionnalité, décalages binaires, énergie électrique et résistances en série.
 
 **Comment faire**
 
 - Active l'intelligence évolutive en mode « Évolution permanente ».
 - Atlas essaie plusieurs réglages de calcul sur ce PC et garde le plus rapide. Il recommence si le matériel change.
 - Il crée un réseau, le fait grandir, puis s'invente un exercice du niveau suivant.
+- Dans « Programme d'apprentissage autonome », les discussions dont l'observation est autorisée et, si tu coches l'option, les thèmes des corrections approuvées orientent les choix. Les pages collectées sans LLM et les fiches de savoir-faire orientent, par défaut, le choix des matières d’ACEE, DNGE et ANRE, y compris les fiches reçues d’un autre PC autorisé. En mode « Indépendance stricte », la veille autorisée continue en texte brut sans moteur de langage ; le processus neuronal reste sans réseau. Les nouveaux exercices de mathématiques IA portent sur les produits scalaires, ReLU, la somme des erreurs quadratiques et les classifications correctes. Dans le chat strict, « Sources web sur produit scalaire » retrouve des extraits enregistrés et non vérifiés, sans faire de synthèse par LLM. Tu peux couper ce lien dans le même panneau. Les réponses d'exercices sont calculées indépendamment et les examens restent séparés ; une fiche n'est pas un poids neuronal. Atlas révise aussi les compétences ACEE validées depuis plus de sept jours, puis réévalue toute régression.
 - Avec au moins deux appareils reliés et 150 mesures, un réseau apprend quelle machine confier à quelle tâche.
 
 **Exemple** : Un PC portable lent sur les gros calculs en reçoit moins, sans réglage de ta part.
@@ -3740,7 +3768,7 @@ Voir aussi : [Pause et arrêt d'urgence](#evolutive-urgence) · [Les jauges CPU,
 <a name="rapport-jour"></a>
 ### Le rapport du jour
 
-Le rapport résume ce que les moteurs ont appris, créé et rejeté dans la journée.
+Le rapport résume ce que les moteurs ont appris, créé et rejeté dans la journée. En indépendance stricte, le moteur peut également retrouver des extraits de la mémoire locale avec certaines questions comme « Qu'est-ce qu'un produit scalaire ? » ou « Explique le stockage ». Les extraits sont cités, non vérifiés, et ne sont pas une synthèse. Une question factuelle inconnue n'implique pas que sa réponse soit non. Les discussions éphémères ou exclues et la mémoire désactivée n'accèdent pas aux fiches ni aux faits appris. Les calculs techniques et composés acceptent des formulations précises en français, avec unités ; leur contrôle natif (72 calculs et 8 demandes hors domaine) apparaît dans « Ses progrès ». Il ne mesure pas la maîtrise générale du langage. L'interprète appris complète la grammaire du mode strict après son entraînement automatique. Il peut reconnaître certaines demandes de définition, d'explication ou de fonction, puis retrouver un extrait de source réellement disponible. « Ses progrès » montre les résultats du dernier candidat et les abstentions. Il ne constitue pas un moteur de compréhension générale ; un modèle non validé n'est pas utilisé. Après une réponse documentaire en mode strict, « Et son rôle ? », « Un exemple ? » ou « Et les sources ? » peuvent reprendre le sujet précédent si la mémoire est autorisée. Atlas relit les sources actives, sans inventer d'extrait. Le calcul d'un pont diviseur ou de résistances en parallèle utilise un banc CC idéal, non une carte physique. Les résultats du contrôle sont visibles dans « Ses progrès ». En indépendance stricte, certaines questions fermées (« Est-ce que le zaro est un mammifère ? ») peuvent retrouver des affirmations simples ou leurs négations dans les dernières fiches web actives. Atlas montre les extraits et signale les oppositions lexicales, sans les valider ni les ajouter à ses faits. Les résultats du dernier contrôle apparaissent dans « Ses progrès » si le programme web est autorisé. Ce contrôle est borné à 60 fiches et 1 500 phrases ; aucune conclusion n'est tirée de l'absence d'une affirmation, et plusieurs sites peuvent copier la même information. En mode strict, « Écris une fonction Python pour calculer le PGCD », « Écris une fonction Python pour calculer la factorielle », « Écris une fonction Python pour trier une liste d'entiers » et « Écris une fonction Python pour tester la primalité » proposent des exemples du petit registre local. Atlas teste chaque fonction sur 40 cas avant de la montrer. Aucun code libre fourni par la discussion n'est exécuté. Le bilan de ces contrôles est dans « Ses progrès ». Le Studio habituel reste disponible ; ce registre ne génère pas des projets arbitraires. Atlas peut aussi relier certaines déclarations web avec des règles universelles explicites (« Tout X est un Y », « Chaque X a un Y ») en mode strict. La réponse montre la chaîne des sources et une conclusion conditionnelle. Une prémisse contredite bloque la chaîne ; une négation de la conclusion est affichée. Atlas ne tire pas de règle générale d'un seul exemple et ne valide pas les déclarations. La recherche est limitée à trois règles successives et aux dernières fiches actives. Pour lire un fichier sans LLM, joins-le à la discussion en mode strict et écris « Résume ce document », « Compte les mots du document » ou « Recherche dans le document : tension ». Atlas analyse le texte extrait par ses lecteurs habituels, affiche les passages réels et leur position, et indique si la lecture est partielle (40 000 caractères par fichier). Le résumé est un aperçu extractif, pas une interprétation générale. Les images restent hors du périmètre de cette lecture. Les documents joints à une discussion éphémère sont supprimés à sa fermeture. Tu peux composer des opérations de programmation en mode strict : « Écris une fonction Python pour supprimer les doublons puis trier la liste puis calculer la somme ». Atlas construit le programme à partir de deux à quatre étapes connues (nombres premiers, positifs, doublons, tri, inversion, somme ou comptage). La somme et le comptage doivent terminer la chaîne. Le programme est vérifié sur 40 cas avant affichage. Cela ne remplace pas le Studio de programmation général. Une fiche web peut déclarer explicitement le sens d'un sigle, par exemple « RAM signifie mémoire vive ». Si tu demandes « Que signifie RAM ? » en mode strict, Atlas peut retrouver cette déclaration et des extraits sur son développement. Si plusieurs développements coexistent, il les indique sans supposer qu'ils ont le même sens. Cette association reste non vérifiée, et seules les fiches actives sont consultées. Tu peux formuler le même programme autrement : « Je voudrais une fonction Python qui garde les nombres positifs, enlève les répétitions puis range les valeurs dans l'ordre croissant ». En mode strict, un interprète appris identifie les étapes connues et s'abstient si le sens est incertain. Avec la mémoire autorisée, demande ensuite « Teste ce programme sur \[5,2,-1,5,3\] » ou « Ajoute ensuite calculer la somme ». Atlas reprend le plan du dernier échange de cette discussion et contrôle le résultat. Il ne lance pas de code libre, de commande système ou de projet. Le contrôle de compréhension est visible dans « Ses progrès » ; il ne mesure que le domaine du registre. En mode strict, écris « Réponds aux questions suivantes : », puis deux à cinq demandes indépendantes, une par ligne ou séparées par un point-virgule. Atlas peut traiter un calcul, une recherche documentaire et une demande Python dans la même réponse, chacun avec son propre moteur. Il signale les demandes qu'il ne comprend pas. Les réponses ne deviennent pas des instructions pour les demandes suivantes ; ce mode ne lance pas des tâches système ou des projets autonomes. Si une composition Python native échoue au contrôle, Atlas peut essayer une autre implémentation connue du tri, de la déduplication ou de la primalité. Il la propose seulement si deux séries de contrôles sont réussies. Sinon il s'abstient. Le rapport mentionne les variantes de repli testées ; cela ne signifie pas qu'Atlas peut réparer n'importe quel logiciel. En indépendance stricte, la synthèse par exemples permet aussi de faire découvrir une fonction à Atlas sans connaître son nom. Dans le chat, écris par exemple : Apprends une fonction : -4 -\> 17 -1 -\> 2 2 -\> 5 5 -\> 26 Vérifie : -7 -\> 50 8 -\> 65 Saisis les exemples sous forme de lignes, sans puces. Pour deux entrées, utilise par exemple \[2,3\] -\> 5 ; pour du texte, utilise des guillemets doubles et pour un résultat booléen true ou false. Il faut 4 à 16 exemples d'entraînement et 2 à 16 exemples de validation, avec toutes les entrées distinctes. Atlas cherche une expression parmi des opérations arithmétiques, comparaisons et transformations de texte ; il ne consulte pas le contrôle réservé avant le choix de l'expression. Une réussite ne prouve pas une correction générale ; un échec entraîne une abstention, pas une modification d'Atlas. Aucun fichier n'est exécuté ou modifié. Le rapport « Ses progrès » présente le banc synthétique (3/4 au premier contrôle, dont une abstention justifiée). Le mode Ollama reste disponible. En mode strict, après une réponse native, « Qu'as-tu compris de ma demande ? » indique la voie utilisée, le sujet documentaire s'il a été identifié et si le moteur a dû s'abstenir. Après une réponse documentaire, « Même question sur : processeur » recherche de nouveaux extraits actifs sur ce sujet. Aucun accès aux autres discussions. Après une synthèse par exemples, « Corrige la fonction : » permet d'ajouter une à huit lignes entrée -\> résultat, suivies du bloc « Vérifie : » avec de nouveaux exemples indépendants. Les anciens contrôles restent obligatoires sauf si l'entrée devient explicitement un exemple corrigé. « Vérifie la fonction : » suivi directement du bloc « Vérifie : » ajoute uniquement des contrôles. Cela ne fonctionne que dans la discussion courante avec mémoire autorisée : pas de copie des exemples dans la base évolutive ou de modification d'Atlas. Pour les traitements de listes de données, « Programme natif : » suivi d'un objet JSON contenant etapes et validation produit une fonction Python. Exemple : Programme natif : {"etapes":\[{"map":"x\*2"},{"filter":"x\>3"}\],"validation":\[\[\[1,2\],\[4\]\],\[\[3\],\[6\]\],\[\[\],\[\]\]\]} Les étapes autorisées sont map (transformer), filter (condition), reduce (sum, min, max ou count, en dernier). Les expressions peuvent employer x, des constantes, des calculs et comparaisons, des conditions Python, abs, len et des champs d'enregistrement comme x\["prix"\]. Trois à seize cas distincts, jusqu'à 64 éléments par liste et huit étapes. Atlas interprète puis contrôle le code compilé avant de le remettre. Les entrées invalides ou les résultats divergent : abstention. Pas d'import, d'accès fichiers/réseau ni de code arbitraire. Le code remis n'est pas appliqué au projet et sa validité hors tests reste à vérifier. Le rapport « Ses progrès » montre quatre cas d'usage synthétiques, pas un score de maîtrise de tous les domaines.
 
 **Comment faire**
 
@@ -4082,7 +4110,7 @@ Ces budgets disent quelle part de ce PC peut servir au modèle réparti entre pl
 
 - « Calcul » : automatique ou processeur.
 - « Rôle » : garde « Couches neuronales », l'autre choix est expérimental.
-- « Threads », « RAM » et « VRAM » : 0 veut dire automatique.
+- « Threads », « RAM » et « VRAM » : ajuste le curseur ou sa valeur numérique ; 0 veut dire automatique. Sur un PC sans GPU dédié, la VRAM n'est pas nécessaire.
 - « Budget poids sur disque » et « Charger les couches depuis le disque » vont ensemble, pour un PC qui manque de mémoire.
 - « Dossier neuronal » : où sont les gros fichiers du modèle.
 - Appuie sur « Enregistrer les ressources », puis redémarre NOEUD\_MODELE.bat.
@@ -4109,7 +4137,7 @@ Si tu fais déjà tourner un autre serveur d'IA sur ce PC, Atlas peut l'utiliser
 
 **Exemple** : 8080 pour un serveur llama.cpp lancé avec ses réglages habituels.
 
-**Conseil** : Il doit proposer les adresses /v1/models et /v1/chat/completions.
+**Conseil** : Il doit proposer les adresses /v1/models et /v1/chat/completions. Pour Strata, installe d'abord le moteur depuis son dépôt officiel et démarre-le sur cette machine. Choisis le profil Strata, le port (8080 par défaut), les limites de contexte et de réponse compatibles avec ton installation, puis l'effort de réflexion. Enregistre et teste la liaison avant de sélectionner le modèle atlas-ext dans le chat. Si Strata exige une clé, définis ATLAS\_STRATA\_API\_KEY dans l'environnement du processus Atlas avant de le lancer. Atlas ne télécharge ni ne modifie les poids Strata. L'apprentissage Atlas reste distinct. Strata requiert normalement un GPU NVIDIA/AMD compatible (12 Go VRAM), 32 Go RAM et environ 80 Go de stockage selon les poids ; CPU seul : garde les moteurs habituels. Les réponses de ce moteur externe sont actuellement textuelles et non diffusées en continu dans Atlas. Ne charge pas deux modèles gourmands à la fois. Pour la mise à jour, arrête Strata, indique son dossier de confiance et confirme « Mettre à jour Strata ». Atlas lance le script local UPDATE.bat ou update.sh, suit son code de retour et n'élève pas les droits. Sous Windows, réponds aux demandes dans la console ; sous Linux, consulte le journal (si une interaction est nécessaire, lance le script manuellement). Une installation Git dont l'origine est reconnue peut récupérer le nouveau code ; une copie ZIP nécessite de télécharger séparément une nouvelle version du projet. Les mises à jour ne sont pas automatiques.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/moteur-externe.webp" alt="Capture : Brancher un autre moteur local" width="620">
 
@@ -4432,16 +4460,18 @@ Tes appareils peuvent entraîner ensemble de tout petits réseaux de neurones, p
 
 **Comment faire**
 
-- Sans rien faire : quand un appareil relié est libre, Atlas lance une expérience, au plus une par quart d'heure. Ce PC se repose, et il la continue seul si l'appareil s'en va.
+- Sans rien faire : quand un appareil relié est mesuré, disponible et autorisé à calculer, Atlas lance une expérience si la case de démarrage automatique et le mode du mini-datacenter l'autorisent. Les expériences périodiques continuent comme avant. Un appareil supplémentaire rejoint les tâches en cours, sans créer une seconde expérience. Ce PC se repose, et il la continue seul si l'appareil s'en va. Le mode économie ne lance pas ces expériences automatiquement.
 - Pour en lancer une toi-même, choisis un exercice.
 - « Concours d'architectures » : huit réseaux partent, les moins bons sont éliminés.
 - « Entraînement en commun » : chaque appareil apprend sur sa part des exemples, puis Atlas fait la moyenne.
 - « Agrandir le réseau en service » : tes machines lui ajoutent des neurones ou des couches, et le grand ne le remplace que s'il répond mieux.
-- Appuie sur « Lancer l'expérience ».
+- « Perfectionner un réseau existant » reprend les poids sauvegardés, ou ceux du réseau en service.
+- Choisis 1 à 1 000 cycles et un multiplicateur de ×1 à ×10, aussi utilisés pour les prochaines expériences automatiques. 1 ×1 garde le budget d'origine. Le concours prolonge le réseau sélectionné, le commun répète les tours ; chaque tâche reste courte.
+- Appuie sur « Lancer l'expérience ». La progression indique les étapes terminées, le temps écoulé et une estimation du temps restant. Le bouton d'arrêt conserve le dernier point de sauvegarde.
 
 **Exemple** : « Inverser une suite de 5 chiffres », entraîné en commun par un PC et un téléphone.
 
-**Conseil** : Ton IA principale n'est jamais modifiée par une autre machine. Ce PC refait chaque note et garde un test que personne n'a vu : un réseau moins bon que celui en service est refusé. Pour le mettre en service, ce PC a besoin de PyTorch ; sans lui, le réseau est gardé de côté. Ces réseaux restent minuscules : ils ne rendent pas ton IA du chat plus savante.
+**Conseil** : Ton IA principale n'est jamais modifiée par une autre machine. Ce PC refait chaque note et garde un test que personne n'a vu : un réseau moins bon que celui en service est refusé. Pour le mettre en service, ce PC a besoin de PyTorch ; sans lui, le réseau est gardé de côté. Les exercices sont modulaires : 7 exercices initiaux, 15 familles de problèmes générés (dont proportionnalité, décalages binaires, énergie électrique et résistances en série), avec d'autres niveaux ouverts progressivement. Les entraînements longs peuvent durer des heures ou des jours ; ce n'est pas une accélération ×10 du matériel ni une garantie de progrès. Ces petits réseaux ne réentraînent pas directement ton modèle de chat.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/parc-reseaux.webp" alt="Capture : Entraîner de petits réseaux à plusieurs" width="620">
 
@@ -4642,7 +4672,7 @@ Atlas peut mettre toutes les IA d'Ollama sur un autre disque, sans les retéléc
 
 **Exemple** : D:\\IA : tes IA iront dans D:\\IA\\modeles-ollama.
 
-**Conseil** : Choisis un SSD. Sur un disque dur ou un NAS, une IA met longtemps à se charger. Si le disque est débranché, Atlas te demande de le rebrancher et ne perd rien. L'application Ollama, si tu l'utilises à côté d'Atlas, cherche toujours dans l'ancien dossier.
+**Conseil** : Choisis un SSD local pour les IA actives et le NAS pour les sauvegardes. Déplacer les fichiers libère de l'espace sur C: ; cela n'ajoute ni RAM ni VRAM. Sur un disque dur ou un NAS, la vitesse de lecture et les coupures réseau peuvent ralentir surtout le chargement, et aussi le calcul si le moteur lit les poids depuis le disque en cours de réponse. Si le disque est débranché, Atlas te demande de le rebrancher et ne perd rien. L'application Ollama, si tu l'utilises à côté d'Atlas, cherche toujours dans l'ancien dossier.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/deplacer-ia.webp" alt="Capture : Déplacer les IA sur un autre disque" width="620">
 
@@ -4670,18 +4700,20 @@ Voir aussi : [Utiliser une IA déjà sur un disque](#ajouter-gguf) · [Déplacer
 <a name="bibliotheque-externe"></a>
 ### Utiliser un disque externe ou un NAS
 
-Atlas peut archiver ses connaissances sur un autre disque ou sur un NAS.
+Atlas peut archiver ses connaissances sur plusieurs disques ou NAS indépendants (jusqu'à huit destinations).
 
 **Comment faire**
 
 - Crée d'abord le dossier sur le disque ou le NAS.
 - Ouvre « Disques & NAS » et, dans « Archives et sauvegardes », choisis le type de support.
-- Écris le chemin complet du dossier.
+- Écris le chemin complet du dossier ou utilise « Parcourir ».
+- « Ajouter une destination » permet une seconde sauvegarde, avec son propre quota, sur un autre disque ou un NAS.
 - Coche « Activer l'archivage automatique », puis « Enregistrer ».
+- « Synchroniser maintenant » montre les octets copiés, le pourcentage, le débit et le temps restant estimé ; le suivi reste visible en haut du chat.
 
 **Exemple** : Z:\\Atlas pour un partage relié à une lettre, \\\\NAS\\Atlas pour un partage réseau.
 
-**Conseil** : Si Atlas dit « Dossier inaccessible », ouvre le partage dans l'Explorateur Windows pour te connecter, puis réessaie.
+**Conseil** : Chaque destination conserve une archive indépendante. Les destinations se synchronisent en parallèle depuis la même copie SQLite. Si l'une est hors ligne, l'autre avance indépendamment ; la destination en échec est réessayée après environ une minute, dès que le passage courant est fini. Une opération réseau bloquée peut rester au délai d'attente du système. « Arrêter » préserve les fichiers déjà validés ; retire une destination sans effacer ses archives. La base active reste locale. La copie de la base complète inclut des conversations privées : n'utilise que des destinations de confiance. Si Atlas dit « Dossier inaccessible », ouvre le partage dans l'Explorateur Windows pour te connecter, puis réessaie.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/bibliotheque-externe.webp" alt="Capture : Utiliser un disque externe ou un NAS" width="620">
 
@@ -4690,16 +4722,21 @@ Voir aussi : [Taille et rythme de l'archive](#bibliotheque-limites) · [Sauvegar
 <a name="bibliotheque-limites"></a>
 ### Taille et rythme de l'archive
 
-Ces réglages limitent la place prise par l'archive et sa fréquence.
+Ces réglages limitent la place prise par chaque archive et la fréquence commune des synchronisations.
 
 **Comment faire**
 
 - « Quota » : 100 Gio au départ.
 - « Synchronisation » : 30 minutes au départ, 5 au minimum.
 - « Nombre maximum de sources Web » : 10 000 au départ.
+- « Versions historiques à garder » : trois versions par défaut, 0 pour désactiver, 30 au maximum ; les objets valides identiques ne sont pas recopiés.
+- « Synchroniser aussi après de nouveaux savoir-faire » : Atlas vérifie au plus une fois par minute en dehors du chat.
+- Coche « Sauvegarde portable » pour garder aussi les acquis neuronaux, les poids, les projets, les skills, les agents, les pièces jointes et la voix personnelle. La base complète est alors requise.
 - Appuie sur « Enregistrer ».
 
 **Exemple** : Un NAS presque plein : quota à 20 Gio.
+
+**Conseil** : La copie portable exige de la place temporaire locale ; les bases SQLite sont cohérentes chacune à leur instant, pas toutes à un instant global. Les objets anciens restent conservés même après réduction de l'historique, donc le quota peut finir par être atteint. Le débit est réduit pendant les réponses. Les modèles téléchargés, clés API, liaisons et caches ne sont pas archivés. Les archives sont en clair : choisis des supports privés. Pour récupérer, ouvre « Vérifier & réparer », puis « Reprendre mes données », et choisis le dossier AtlasVault ou une version de son sous-dossier history. La reprise vérifie les empreintes, s'effectue au redémarrage et n'est jamais lancée sans ton accord.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/bibliotheque-limites.webp" alt="Capture : Taille et rythme de l'archive" width="620">
 

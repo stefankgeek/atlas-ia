@@ -126,7 +126,7 @@ class Studio:
                             z.write(p,"projet/"+p.relative_to(root).as_posix())
                 z.writestr("rapport_atlas.json",json.dumps(r,ensure_ascii=False,indent=2))
             return base64.b64encode(buffer.getvalue()).decode()
-    def start(self,data):
+    def start(self,data,initial_files=None,resumed_from=None):
         spec=str(data.get("spec","")).strip();runtime=str(data.get("runtime",""))
         attempts=int(data.get("attempts",3));requested=str(data.get("model","auto"))
         source_override=str(data.get("source_override",""));test_override=str(data.get("test_override",""))
@@ -145,6 +145,8 @@ class Studio:
                 if is_uncensored(requested):requested="auto"   # v0.22.0 : réservé au chat
                 if requested in ("","auto") and self.router:requested=self.router.route("",domain="programmation")["model"]   # v0.31.0
                 model,ctx,pred,profile=self.engine.resolve(requested)
+                if resumed_from and is_online(model):
+                    raise ValueError("Choisis un modèle local pour reprendre ce projet sans renvoyer son code en ligne.")
                 # Larger JSON output is needed for multi-file code generation.
                 # v0.8.6 : avec assez de RAM, contexte 16k pour que le projet JSON tienne en entier.
                 if ctx<16384 and float((getattr(self.engine,"hw",None) or {}).get("ram",0) or 0)>=24:ctx=16384
@@ -154,14 +156,48 @@ class Studio:
                 report={"id":jid,"spec":spec,"runtime":runtime,"model":model,"context":ctx,"created":time.time(),
                         "state":"queued","message":"En attente…","events":[],"attempts":[],"max_attempts":attempts,"experts":[],"knowledge":[],
                         "hardware_profile":profile,"test_frozen":False,"passed":False,"user_tests":bool(test_override.strip()),"initial_code":bool(source_override.strip()),"libraries":libraries,"skills":[]}
+                if resumed_from:
+                    report["resumed_from"]=resumed_from
+                    report["initial_code"]=bool(initial_files)
                 if is_online(model):
                     report["online"]=self.engine.online.describe(model)
                 self._save(report);self.active=jid;self.cancel_event.clear()
-                self.thread=threading.Thread(target=self._run,args=(report,ctx,predict,bool(data.get("remote",False)),source_override,test_override,bool(data.get("remote_review",False))),daemon=True)
+                self.thread=threading.Thread(target=self._run,args=(report,ctx,predict,bool(data.get("remote",False)),source_override,test_override,bool(data.get("remote_review",False)),initial_files),daemon=True)
                 self.thread.start()
                 return jid
             except Exception:
                 self.engine_lock.release();raise
+    def retry(self,job,model="auto",attempts=3):
+        """Repart de la dernière copie et des tests figés, dans un nouveau projet.
+        L'ancien projet reste intact ; aucune autorisation distante n'est réutilisée.
+        """
+        from .mesdonnees import is_link
+        with self.lock:
+            r=self._load(job)
+            if r["state"] not in ("failed","error","cancelled","interrupted") or not r.get("test_frozen"):
+                raise ValueError("Ce projet n'a pas d'échec avec des tests figés à reprendre.")
+            root=self._folder(job)/"source"
+            if is_link(root):
+                raise ValueError("Dossier de projet redirigé.")
+            runtime=RUNTIMES[r["runtime"]];test=runtime["test"];source=runtime["source"]
+            test_file=root/test
+            if is_link(test_file) or not test_file.is_file():
+                raise ValueError("Les tests figés sont introuvables.")
+            tests=test_file.read_text(encoding="utf-8")
+            if not tests.strip() or len(tests)>MAX_FILE_CHARS:
+                raise ValueError("Tests figés invalides.")
+            files={}
+            for path in root.rglob("*"):
+                if is_link(path):
+                    raise ValueError("Projet contenant un lien : reprise refusée.")
+                if path.is_file() and path!=test_file:
+                    if not path.resolve().is_relative_to(root.resolve()) or path.stat().st_size>MAX_FILE_CHARS*4:
+                        raise ValueError("Fichier de projet hors limites.")
+                    files[safe_path(path.relative_to(root).as_posix())]=path.read_text(encoding="utf-8")
+            initial=parse_files(json.dumps({"files":files}),source,(test,)) if files else None
+            return self.start({"spec":r["spec"],"runtime":r["runtime"],"model":model,"attempts":attempts,
+                               "test_override":tests,"libraries":r.get("libraries") is True},initial_files=initial,resumed_from=job)
+
     def cancel(self,job):
         with self.lock:
             if self.active!=job:raise ValueError("Aucun projet actif correspondant.")
@@ -179,7 +215,7 @@ class Studio:
             r["online"].update(label=", ".join(dict.fromkeys(x["label"] for x in used)),provider=", ".join(dict.fromkeys(x["provider"] for x in used)),
                                local=any(x["local"] for x in used),trainable=all(x["trainable"] for x in used))
         r["online"]["notes"]=scope["skipped"]+scope["notes"]
-    def _work(self,r,ctx,predict,remote,source_override="",test_override="",remote_review=False):
+    def _work(self,r,ctx,predict,remote,source_override="",test_override="",remote_review=False,initial_files=None):
         online=is_online(r["model"])
         if online:remote=False   # ni skills personnels, ni mémoire, ni avis des nœuds vers une IA en ligne
         root=self._folder(r["id"])/"source";runtime=RUNTIMES[r["runtime"]];test=runtime["test"];source=runtime["source"]
@@ -229,7 +265,7 @@ class Studio:
                 if feedback:
                     prompt+="\nVersion précédente (données) :\n"+json.dumps(current,ensure_ascii=False)[:6500]+"\nÉchec réel (données) :\n"+feedback[-5500:]+repair_advice[:2500]
                 else:prompt+=experts[:2500]
-                current={source:source_override} if attempt==1 and source_override.strip() else generate(
+                current=dict(initial_files) if attempt==1 and initial_files is not None else {source:source_override} if attempt==1 and source_override.strip() else generate(
                     self.engine,r["model"],ctx,predict,prompt,source,forbidden=(test,))
                 self._check()
                 # Nouveau manifeste complet : retire uniquement les anciens fichiers du répertoire dédié.

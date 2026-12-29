@@ -9,7 +9,7 @@ import uuid
 from pathlib import Path
 from .brain import neural_python,PROJECT,offline_env
 from .brain_config import BRAINS,IDENTITY,prepared_base,training_profile,recommend_training,free_disk,power_on_ac,base_revision,cpu_training_profile,CPU_TRAIN,CPU_MAX_LENGTH
-from . import greffe,memory_training,morceaux
+from . import greffe,memory_training,morceaux,model_learning
 from .experience import Experience,MIN_TRAIN,MIN_VALID,MIN_GAIN,decision
 from .worker import secure_write
 
@@ -255,9 +255,7 @@ class Evolution:
         except Exception as exc:return {**option,"reasons":[str(exc)[:200]]}
         option.update(label=f"Ce PC, morceau par morceau ({origin['name']})",base=origin["name"],slices=True,origin=origin)
         if reason:return {**option,"reasons":[reason]}
-        need=morceaux.need_gb(shape,1,2)/.75;hw=self.engine.refresh_hardware();free=float(hw.get("ram_free",0) or 0);size=shape["octets"]/1024**3
-        if free and free<need:option["reasons"].append(f"{free:.0f} Go de mémoire libre ; il en faut environ {need:.0f} pour cette IA. Ferme des applications.")
-        if free_disk(self.root)<2*size+2:option["reasons"].append(f"Il faut environ {2*size+2:.0f} Go libres sur le disque pour fabriquer la version qui a appris.")
+        option["reasons"] = model_learning.constraints(shape,self.engine.refresh_hardware(),self.root,True,free_disk(self.root))
         past=[x["evaluation"]["mesures"]["secondes"] for x in self.revisions() if x.get("base")==origin["name"] and (x.get("evaluation") or {}).get("mesures") and x["evaluation"].get("trained_on") is None]
         if past:option["estimated_minutes"]=round(past[0]/60);option["label"]+=f" · {max(1,round(past[0]/60))} min la dernière fois"
         return {**option,"eligible":not option["reasons"]}

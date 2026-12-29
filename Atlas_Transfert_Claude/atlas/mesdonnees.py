@@ -41,7 +41,7 @@ TABLES = {
     "souvenirs": ("notes", "pieces", "learned", "lessons", "personal_facts", "personal_settings", "direction"),
     "projets": ("projects", "project_files", "project_pieces"),
     "apprentissage": ("experience", "teacher_items", "exam_questions", "exam_runs", "explorer_trips", "explorer_visits",
-                      "sites", "site_pages", "site_images", "site_sheets",
+                      "sites", "site_pages", "site_images", "site_sheets", "site_sheet_coverage",
                       "lab_targets", "lab_reports", "lab_defis"),
     "reglages": ("online_calls",),
 }
@@ -51,7 +51,7 @@ INTERNAL = {"echange", "local_index_meta", "sqlite_sequence", "sqlite_stat1"}   
 LINKS = {"messages": {"chat": "chats"}, "retouches": {"chat": "chats"}, "chats": {"project": "projects"}, "pieces": {"note": "notes"}, "learned": {"note": "notes"},
          "lessons": {"note": "notes"}, "experience": {"note": "notes"}, "project_files": {"project": "projects"},
          "project_pieces": {"file": "project_files", "project": "projects"},
-         "site_pages": {"site": "sites", "note": "notes"}, "site_images": {"site": "sites"}, "site_sheets": {"site": "sites", "note": "notes"}}
+         "site_pages": {"site": "sites", "note": "notes"}, "site_images": {"site": "sites"}, "site_sheets": {"site": "sites", "note": "notes"}, "site_sheet_coverage": {"site": "sites"}}
 NUMBERED = {"chats", "messages", "retouches", "notes", "pieces", "personal_facts", "direction", "projects", "project_files", "project_pieces",
             "teacher_items", "exam_questions", "exam_runs", "explorer_trips", "sites", "site_sheets", "lab_targets", "lab_reports", "online_calls"}
 
@@ -495,7 +495,12 @@ def _save(path, data):
 
 def plan_restore(places, folder):
     """Bouton « Reprendre » : contrôle l'export, puis prévoit la reprise au prochain démarrage d'Atlas."""
-    folder, data = read_export(folder)
+    folder = Path(str(folder).strip().strip('"')).expanduser()
+    if folder.is_absolute() and not (folder / MANIFEST).is_file() and (folder / "catalog.json").is_file():
+        from .vault_pack import read
+        data, _ = read(folder)
+    else:
+        folder, data = read_export(folder)
     if data["id"] in _json(places.data / DONE, []):
         raise ValueError("Cet export a déjà été repris : recommencer créerait des doublons.")
     _save(places.data / PENDING, {"folder": str(folder)})
@@ -604,7 +609,14 @@ def resume(places, log=print):
     folder = _json(pending, {}).get("folder", "")
     remove(pending)                     # un seul essai : un export abîmé ne doit pas bloquer chaque démarrage
     try:
-        result = {"ok": True, **restore(places, folder, log)}
+        source = Path(folder)
+        if not (source / MANIFEST).is_file() and (source / "catalog.json").is_file():
+            from .vault_pack import materialize
+            with tempfile.TemporaryDirectory() as temp:
+                export = materialize(source, Path(temp)/"export", places.data)
+                result = {"ok": True, **restore(places, export, log)}
+        else:
+            result = {"ok": True, **restore(places, folder, log)}
     except Exception as exc:
         result = {"ok": False, "error": str(exc)}
         log(f"Reprise des données impossible : {exc}")

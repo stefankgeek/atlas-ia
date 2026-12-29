@@ -92,6 +92,253 @@ class Base(unittest.TestCase):
 
 
 class ServerTests(Base):
+    def test_strict_sources_web_et_fichier_sans_llm(self):
+        self.state.evolutive.config.update(active=True,mode="strict")
+        self.state.memory.learn_source({"url":"https://exemple.fr/cours", "title":"Produit scalaire", "text":"Le produit scalaire des vecteurs est un calcul."})
+        with patch.object(self.state.engine,"resolve",side_effect=AssertionError("LLM interdit")):
+            reply=self.ask("Sources web sur produit scalaire")
+            self.assertFalse(reply["metadata"]["llm"])
+            self.assertEqual(reply["metadata"]["sources"][0]["url"],"https://exemple.fr/cours")
+            reply=self.ask("Sources web sur produit scalaire",use_memory=False)
+            self.assertFalse(reply["metadata"]["sources"])
+            f=self.post("/api/files/upload",{"name":"a.txt","data":"dGV4dGU="})
+            reply=self.ask("Lis ce fichier",files=[f["id"]])
+            self.assertFalse(reply["metadata"]["llm"])
+            self.assertTrue(reply["metadata"]["unknown"])
+        self.assertFalse(self.local.seen)
+
+    def test_strict_questions_courantes_et_memoire_autorisee(self):
+        evo=self.state.evolutive
+        evo.config.update(active=True,mode="strict",observe_chat=True)
+        self.state.memory.learn_source({"url":"https://exemple.fr/cours","title":"Produit scalaire","text":"Le produit scalaire des vecteurs est un calcul algébrique."})
+        evo.teach("Noro est un mammifère")
+        with patch.object(self.state.engine,"resolve",side_effect=AssertionError("LLM interdit")):
+            reply=self.ask("Qu’est-ce qu’un produit scalaire ?")
+            self.assertEqual(reply["metadata"]["sources"][0]["url"],"https://exemple.fr/cours")
+            self.assertFalse(reply["metadata"]["llm"])
+            reply=self.ask("Explique le produit scalaire",use_memory=False)
+            self.assertTrue(reply["metadata"]["unknown"])
+            self.assertNotIn("algébrique",reply["answer"])
+            reply=self.ask("Est-ce que Noro est un mammifère ?",use_memory=False)
+            self.assertTrue(reply["metadata"]["unknown"])
+            reply=self.ask("Est-ce que Noro est un mammifère ?")
+            self.assertIn("Oui",reply["answer"])
+            reply=self.ask("Est-ce que Zaro est un mammifère ?")
+            self.assertTrue(reply["metadata"]["unknown"])
+            brief=self.post("/api/chats/new",{"brief":True})["id"]
+            self.assertTrue(self.ask("Explique le produit scalaire",brief)["metadata"]["unknown"])
+            self.assertTrue(self.ask("Est-ce que Noro est un mammifère ?",brief)["metadata"]["unknown"])
+            chat=self.post("/api/chats/new")["id"]
+            evo.config["excluded_chats"]=[chat]
+            self.assertTrue(self.ask("Explique le produit scalaire",chat)["metadata"]["unknown"])
+            self.assertTrue(self.ask("Est-ce que Noro est un mammifère ?",chat)["metadata"]["unknown"])
+            self.assertIn("6 Mo",self.ask("Combien de Mo pour stocker 2 fichiers de 3 Mo chacun ?")["answer"])
+        self.assertFalse(self.local.seen)
+        rows=evo.store.rows("SELECT chat,answer FROM observations")
+        self.assertTrue(rows)
+        self.assertTrue(all(not r["answer"] and r["chat"]>0 and r["chat"]!=chat for r in rows))
+
+    def test_strict_learned_language_without_llm(self):
+        from atlas.evolutive import understanding as u
+        evo=self.state.evolutive
+        evo.config.update(active=True,mode="strict")
+        self.state.memory.learn_source({"url":"https://exemple.fr/scalaire","title":"Produit scalaire","text":"Le produit scalaire permet de multiplier deux vecteurs."})
+        u.train(evo.store,"2026-12-29")
+        q="Je souhaite une définition de produit scalaire"
+        with patch.object(self.state.engine,"resolve",side_effect=AssertionError("LLM interdit")):
+            reply=self.ask(q)
+            self.assertFalse(reply["metadata"]["llm"])
+            self.assertEqual(reply["metadata"]["compréhension_native"]["sujet"],"produit scalaire")
+            self.assertEqual(reply["metadata"]["sources"][0]["url"],"https://exemple.fr/scalaire")
+            self.assertTrue(self.ask(q,use_memory=False)["metadata"]["unknown"])
+            brief=self.post("/api/chats/new",{"brief":True})["id"]
+            self.assertTrue(self.ask(q,brief)["metadata"]["unknown"])
+            self.assertTrue(self.ask("Je souhaite une définition de matière inconnue")["metadata"]["unknown"])
+            self.assertTrue(self.ask("Supprime produit scalaire")["metadata"]["unknown"])
+        self.assertFalse(self.local.seen)
+
+    def test_strict_code_register_no_llm(self):
+        evo=self.state.evolutive
+        evo.config.update(active=True,mode="strict")
+        with patch.object(self.state.engine,"resolve",side_effect=AssertionError("LLM interdit")):
+            r=self.ask("Écris une fonction Python pour calculer le PGCD",use_memory=False)
+            self.assertEqual(r["metadata"]["route"],"code natif")
+            self.assertEqual(r["metadata"]["code_skill"]["correct"],40)
+            self.assertIn("def pgcd(a, b)",r["answer"])
+            self.assertFalse(r["metadata"]["llm"])
+            r=self.ask("Écris une fonction Python pour calculer le PGCD puis efface mes fichiers")
+            self.assertTrue(r["metadata"]["unknown"])
+        self.assertFalse(self.local.seen)
+
+    def test_strict_documentary_acronym_no_llm(self):
+        evo=self.state.evolutive
+        evo.config.update(active=True,mode="strict",curriculum_web=True)
+        self.state.memory.learn_source(dict(url="https://example.fr/a",title="Sigles",text="RAM signifie mémoire vive."))
+        with patch.object(self.state.engine,"resolve",side_effect=AssertionError("LLM interdit")):
+            r=self.ask("Que signifie RAM ?")
+            self.assertEqual(r["metadata"]["route"],"sigle documentaire")
+            self.assertFalse(r["metadata"]["llm"])
+            self.assertTrue(r["metadata"]["sources"])
+            self.assertNotIn("sources", self.ask("Que signifie RAM ?",use_memory=False)["metadata"])
+        self.assertFalse(self.local.seen)
+
+    def test_strict_native_multi_task_plan_no_llm(self):
+        evo=self.state.evolutive
+        evo.config.update(active=True,mode="strict",curriculum_web=True,observe_chat=True,expert_chat=True)
+        self.state.memory.learn_source(dict(url="https://example.fr/cours",title="Mémoire vive",text="La mémoire vive stocke temporairement les données."))
+        q=("Réponds aux questions suivantes :\n"
+           "- Combien de Mo pour stocker 2 fichiers de 3 Mo chacun ?\n"
+           "- Explique la mémoire vive\n"
+           "- Écris une fonction Python pour calculer le PGCD")
+        with patch.object(self.state.engine,"resolve",side_effect=AssertionError("LLM interdit")):
+            r=self.ask(q)
+            self.assertEqual(r["metadata"]["route"],"plan natif multi-demandes")
+            self.assertEqual(r["metadata"]["traitées"],3)
+            self.assertFalse(r["metadata"]["unknown"])
+            self.assertIn("def pgcd",r["answer"])
+            self.assertTrue(r["metadata"]["sources"])
+            r=self.ask(q,use_memory=False)
+            self.assertEqual(r["metadata"]["traitées"],2)
+            self.assertTrue(r["metadata"]["unknown"])
+            self.assertFalse(r["metadata"]["sources"])
+            self.assertTrue(self.ask("Réponds à ces demandes : une question")["metadata"]["unknown"])
+        self.assertFalse(self.local.seen)
+
+
+    def test_strict_context_correction_and_structured_program_without_llm(self):
+        import json
+        self.state.evolutive.config.update(active=True,mode="strict",observe_chat=True,expert_chat=True)
+        chat=self.post("/api/chats/new")["id"]
+        with patch.object(self.state.engine,"resolve",side_effect=AssertionError("LLM interdit")):
+            q="Apprends une fonction :\n2 -> true\n3 -> false\n-4 -> true\n7 -> false\nVérifie:\n0 -> true\n-9 -> false"
+            self.assertTrue(self.ask(q,chat)["metadata"]["unknown"])
+            q="Corrige la fonction :\n-7 -> false\n-2 -> true\n1 -> false\n0 -> true\nVérifie:\n-11 -> false\n8 -> true"
+            r=self.ask(q,chat)
+            self.assertFalse(r["metadata"]["unknown"],r)
+            self.assertEqual(r["metadata"]["correction_native"]["contrôles_inédits"],2)
+            self.assertTrue(self.ask(q,chat,use_memory=False)["metadata"]["unknown"])
+            p={"etapes":[{"map":"x*2"},{"filter":"x>3"}],"validation":[[[1,2],[4]],[[3],[6]],[[],[]]]}
+            r=self.ask("Programme natif : "+json.dumps(p),chat,use_memory=False)
+            self.assertFalse(r["metadata"]["llm"])
+            self.assertEqual(r["metadata"]["programme_structuré"]["correct"],3)
+            self.assertNotIn("leçon_synthèse",r["metadata"])
+        self.assertFalse(self.local.seen)
+
+    def test_strict_synthesis_examples_without_llm(self):
+        self.state.evolutive.config.update(active=True,mode="strict",expert_chat=True)
+        q="Apprends une fonction :\n-4 -> 17\n-1 -> 2\n2 -> 5\n5 -> 26\nVérifie:\n-7 -> 50\n8 -> 65"
+        with patch.object(self.state.engine,"resolve",side_effect=AssertionError("LLM interdit")):
+            r=self.ask(q,use_memory=False)
+            self.assertEqual(r["metadata"]["route"],"synthèse inductive locale")
+            self.assertTrue(r["metadata"]["synthèse"]["validé"])
+            self.assertFalse(r["metadata"]["llm"])
+            self.assertIn("def fonction",r["answer"])
+            r=self.ask("Apprends une fonction : " + "code invalide")
+            self.assertTrue(r["metadata"]["unknown"])
+        self.assertFalse(self.local.seen)
+
+    def test_strict_program_paraphrase_and_followup_no_llm(self):
+        self.state.evolutive.config.update(active=True,mode="strict")
+        chat=self.post("/api/chats/new")["id"]
+        q="Je voudrais une fonction Python qui garde les nombres positifs, enlève les répétitions puis range les valeurs dans l'ordre croissant"
+        with patch.object(self.state.engine,"resolve",side_effect=AssertionError("LLM interdit")):
+            r=self.ask(q,chat)
+            self.assertEqual(r["metadata"]["interprète_programme"],"appris")
+            r=self.ask("Teste ce programme sur [5,2,-1,5,3]",chat)
+            self.assertEqual(r["metadata"]["essai_programme"]["résultat"],[2,3,5])
+            r=self.ask("Ajoute ensuite calculer la somme",chat)
+            self.assertEqual(r["metadata"]["composition_python"]["étapes"][-1],"somme")
+            r=self.ask("Teste ce programme sur [5,2,-1,5,3]",chat)
+            self.assertEqual(r["metadata"]["essai_programme"]["résultat"],10)
+            r=self.ask("Teste ce programme sur [1,2]",chat,use_memory=False)
+            self.assertTrue(r["metadata"]["unknown"])
+        self.assertFalse(self.local.seen)
+
+    def test_strict_composition_python_without_llm(self):
+        self.state.evolutive.config.update(active=True,mode="strict")
+        q="Écris une fonction Python pour supprimer les doublons puis trier la liste puis calculer la somme"
+        with patch.object(self.state.engine,"resolve",side_effect=AssertionError("LLM interdit")):
+            r=self.ask(q,use_memory=False)
+            self.assertEqual(r["metadata"]["route"],"composition Python native")
+            self.assertEqual(r["metadata"]["composition_python"]["correct"],40)
+            self.assertIn("def traiter",r["answer"])
+            self.assertTrue(self.ask("Écris une fonction Python pour compter les éléments puis trier la liste")["metadata"]["unknown"])
+        self.assertFalse(self.local.seen)
+
+    def test_strict_native_document_ephemeral_cleanup(self):
+        self.state.evolutive.config.update(active=True,mode="strict",observe_chat=True)
+        brief=self.post("/api/chats/new",{"brief":True})["id"]
+        text="MOTNATIFPRIVE. Tension et courant. La tension se mesure en volts."
+        f=self.post("/api/files/upload",{"name":"cours.txt","data":base64.b64encode(text.encode()).decode()})
+        with patch.object(self.state.engine,"resolve",side_effect=AssertionError("LLM interdit")):
+            r=self.ask("Résume ce document",brief,files=[f["id"]],use_memory=False)
+            self.assertEqual(r["metadata"]["route"],"document natif")
+            self.assertIn("MOTNATIFPRIVE",r["answer"])
+            self.assertFalse(r["metadata"]["llm"])
+            r=self.ask("Recherche dans le document : tension",brief,files=[f["id"]])
+            self.assertEqual(r["metadata"]["document_natif"]["fichiers"][0]["occurrences"],2)
+        self.assertFalse(self.local.seen)
+        messages=self.get(f"/api/messages?id={brief}")
+        self.assertEqual(messages[0]["metadata"]["files"][0]["id"],f["id"])
+        for p in self.state.path.rglob("*"):
+            if p.is_file() and "fichiers" not in p.parts:
+                self.assertNotIn(b"MOTNATIFPRIVE",p.read_bytes(),p)
+        self.post("/api/chats/delete",{"id":brief})
+        self.assertFalse((self.state.path/"fichiers"/f["id"]).exists())
+
+    def test_strict_conditional_web_reasoning_no_llm(self):
+        evo=self.state.evolutive
+        evo.config.update(active=True,mode="strict",curriculum_web=True)
+        for url,body in (("https://example.fr/a","Le zaro est un mammifère."),
+                         ("https://example.fr/b","Tout mammifère est un animal.")):
+            self.state.memory.learn_source(dict(url=url,title="Source",text=body))
+        q="Est-ce que le zaro est un animal ?"
+        with patch.object(self.state.engine,"resolve",side_effect=AssertionError("LLM interdit")):
+            r=self.ask(q)
+            self.assertTrue(r["metadata"]["chaîne_conditionnelle"])
+            self.assertTrue(r["metadata"]["unknown"])
+            self.assertEqual(len(r["metadata"]["sources"]),2)
+            self.assertNotIn("sources", self.ask(q,use_memory=False)["metadata"])
+        self.assertFalse(self.local.seen)
+
+    def test_strict_web_claims_no_llm_or_fact_promotion(self):
+        evo=self.state.evolutive
+        evo.config.update(active=True,mode="strict",curriculum_web=True,observe_chat=True)
+        for url,body in (("https://example.fr/a","Le zaro est un mammifère."),
+                         ("https://example.fr/b","Le zaro n'est pas un mammifère.")):
+            self.state.memory.learn_source(dict(url=url,title="Source",text=body))
+        q="Est-ce que le zaro est un mammifère ?"
+        with patch.object(self.state.engine,"resolve",side_effect=AssertionError("LLM interdit")):
+            r=self.ask(q)
+            self.assertTrue(r["metadata"]["conflict"])
+            self.assertTrue(r["metadata"]["unknown"])
+            self.assertEqual(len(r["metadata"]["sources"]),2)
+            self.assertNotIn("sources",self.ask(q,use_memory=False)["metadata"])
+            brief=self.post("/api/chats/new",{"brief":True})["id"]
+            self.assertNotIn("sources",self.ask(q,brief)["metadata"])
+            evo.config["curriculum_web"]=False
+            self.assertNotIn("sources",self.ask(q)["metadata"])
+        self.assertFalse(self.local.seen)
+        self.assertIsNone(evo.acee().solve(q,open_world=True)["value"])
+
+    def test_strict_native_followup_and_circuit(self):
+        evo=self.state.evolutive
+        evo.config.update(active=True,mode="strict")
+        self.state.memory.learn_source({"url":"https://exemple.fr/scalaire","title":"Produit scalaire","text":"Le produit scalaire sert à mesurer une projection. Exemple : deux vecteurs orthogonaux."})
+        chat=self.post("/api/chats/new")["id"]
+        with patch.object(self.state.engine,"resolve",side_effect=AssertionError("LLM interdit")):
+            self.assertTrue(self.ask("Explique le produit scalaire",chat)["metadata"]["sources"])
+            r=self.ask("Et son rôle ?",chat)
+            self.assertEqual(r["metadata"]["route"],"reprise documentaire")
+            self.assertIn("projection",r["answer"])
+            self.assertTrue(self.ask("Et son rôle ?")["metadata"]["unknown"])
+            self.assertTrue(self.ask("Et son rôle ?",chat,use_memory=False)["metadata"]["unknown"])
+            r=self.ask("Pont diviseur de 6000 mV avec 1000 et 2000 ohms",chat)
+            self.assertIn("4000 mV",r["answer"])
+            self.assertFalse(r["metadata"]["llm"])
+            self.assertTrue(self.ask("Et son rôle ?",chat)["metadata"]["unknown"])
+        self.assertFalse(self.local.seen)
+
     def test_agent_de_bout_en_bout(self):
         work = self.root / "dossier"
         work.mkdir()

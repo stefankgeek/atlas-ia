@@ -112,3 +112,24 @@ def handicap(table, device, kind, size):
     """Cases de retard de cet appareil sur le plus rapide pour cette tâche. 0 quand on ne sait pas."""
     known = {d: v[kind][str(size)] for d, v in table.items() if str(size) in v.get(kind, {})}
     return known[device] - min(known.values()) if device in known else 0
+
+
+def measured_table(store):
+    """Médiane récente des durées observées, par appareil, type et taille exacte.
+
+    Trois observations au minimum : aucun débit, watt ou puissance ne sont inventés.
+    Le conseil est seulement un départage des tâches de priorité égale.
+    """
+    samples = {}
+    for r in rows(store):
+        if not math.isfinite(r["seconds"]) or r["seconds"] <= 0:
+            continue
+        key = r["device"],r["kind"],str(r["effort"])
+        sample = samples.setdefault(key,[])
+        if len(sample) < 20:
+            sample.append(r["seconds"])
+    table = {}
+    for (device,kind,size), times in samples.items():
+        if len(times) >= 3:
+            table.setdefault(device,{}).setdefault(kind,{})[size] = bucket(statistics.median(times))
+    return table

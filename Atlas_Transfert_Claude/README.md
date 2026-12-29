@@ -4,6 +4,10 @@ Ton assistant IA personnel, qui tourne sur ton propre PC, avec une interface en 
 
 La présentation complète, avec les captures, est sur https://github.com/stefankgeek/atlas-ia
 
+## 0.65 — lot de développement (non publié)
+
+Sauvegardes parallèles multiples avec suivi réel, historique et reprise portable facultative, réglages par curseurs et information d'apprentissage des IA. L'installation conseillée ne requiert plus les alias Atlas ; les variantes restent accessibles. Les petits réseaux proposent 15 familles modulaires, un perfectionnement, des cycles 1–1 000 et ×1–×10, avec démarrage quand un appareil autorisé est prêt. Les fiches progressives orientent l'apprentissage autonome ; examen ACEE mesuré et révision, Professeur local, import local de skills et agents, référence vocale fidèle, reprise du Studio. Voir la [note pour Claude](docs_transfert/PLAN_065.md) pour les points restant à valider.
+
 ## Nouveautés de la 0.64 expérimentale
 
 - Les PC reliés peuvent s'échanger les réseaux neuronaux, les exercices et les connaissances. Le partage de discussions et souvenirs exige le choix « Tout » sur les deux PC ; par défaut seuls réseaux et exercices sont échangés.
@@ -35,3 +39,89 @@ Voir [l'historique](HISTORIQUE.md), le [guide](GUIDE_INSTALLATION.md) et le menu
 | [VALIDATION.txt](VALIDATION.txt) | Ce qui a été vérifié, et ce qui ne l'a pas été |
 
 Tes données sont dans `%LOCALAPPDATA%\Atlas IA Local`, pas dans ce dossier. Une mise à jour n'y touche pas.
+
+### Strata (proposition 0.65.1, non publiée)
+
+Le profil facultatif de « Cluster intelligent → Autre moteur local » relie Atlas à un serveur [Strata](https://github.com/T-Crypt/strata) démarré sur le même PC. Voir [la note d'intégration](docs_transfert/PLAN_0651_STRATA.md). Aucun changement d'Ollama, de thème, de poids Atlas ou d'apprentissage autonome.
+
+### Proposition 0.65.2 : cohérence conversationnelle
+
+Rappel structuré, recherche volontaire des anciennes discussions, douze skills et quatre agents de cohérence, dix profils de méthode spécialisés. Neural Live : réglages de densité, panneau des ressources, mémoire cognitive et messages anonymisés à la demande. Pack pédagogique IA pour la veille. Voir [la note pour Claude](docs_transfert/PLAN_0652_COHERENCE.md). Non publiée.
+
+### Proposition 0.66.0-exp : cognition et conservation des acquis
+
+Dans « Ses progrès », la nouvelle vue relie les sources autorisées, les compétences ACEE et les réseaux DNGE. Les anciennes réussites sont contrôlées à nouveau, et une régression est signalée. Trois nouvelles familles de petits réseaux (transfert, stockage, tension) rejoignent le programme. Des calculs techniques exacts peuvent être résolus par ACEE sans modèle de langage. Le style, les thèmes et les autres fonctions restent en place. Voir [la note pour Claude](docs_transfert/PLAN_066_COGNITION.md). Candidate expérimentale, non publiée.
+
+Lot 2 de la 0.66 : les procédures composées sont construites dans une grammaire fermée, avec vérification indépendante. Les preuves et le contrôle natif sont accessibles dans « Ses progrès ». ANRE et DNGE adaptent leurs choix aux résultats de validation par matière. Les capteurs AMD/Linux sont lus si le pilote les fournit.
+
+**0.66 (candidate, lot 3)** — En indépendance stricte, la recherche
+d'extraits locaux est accessible par certaines questions françaises
+courantes ; réponse avec provenance, sans synthèse inventée. Les faits
+inconnus ou contradictoires entraînent une abstention. Les formulations
+techniques et les procédures composées ont un contrôle séparé de 72 calculs
+et 8 demandes hors domaine. L'apprentissage reste limité à ces capacités
+vérifiées ; le LLM n'est pas supprimé.
+
+**0.66 (candidate, lot 4)** — Interprète documentaire entraînable sur CPU,
+avec apprentissage quotidien de formulations et sujets, validation séparée et
+abstention. Complète le mode strict, ne remplace pas un LLM général.
+
+**0.66 (candidate, lot 5)** — Reprises documentaires limitées à la
+conversation en cours, simulateur CC résistif idéal vérifié par deux
+méthodes, exercices de résistances en parallèle pour DNGE/ANRE.
+
+**0.66 (candidate, lot 6)** — Repérage borné des déclarations et négations
+simples dans les fiches publiques actives. Réponse sourcée et incertaine
+en mode strict, bilan des oppositions lexicales, aucune promotion
+automatique en faits vérifiés.
+
+**0.66 (candidate, lot 7)** — Registre local de quatre fonctions Python
+simples, contrôlé sur 160 cas avec des oracles distincts. Restitution
+sans LLM en mode strict, sans exécuter le texte de la discussion.
+
+**0.66 (candidate, lot 8)** — Chaînes de raisonnement web conditionnelles
+à partir de déclarations et règles universelles explicites ; provenance
+par étape, prémisses contredites exclues, aucune promotion en faits ACEE.
+
+**0.66 (candidate, lot 9)** — Texte des fichiers joints : aperçu
+extractif, recherche littérale, comptage et positions, sans LLM en mode
+strict. Suppression des pièces jointes éphémères également sur cette route.
+
+**0.66 (candidate, lot 10)** — Synthèse de fonctions Python composées
+de deux à quatre opérations du registre, contrôle de 40 cas par demande
+et banc journalier de 320 cas, sans exécution de texte libre.
+
+**0.66 (candidate, lot 11)** — Associations documentaires explicites
+des sigles, avec recherche du terme développé et abstention face aux
+ambiguïtés. Les sources web actives restent la seule provenance.
+
+**0.66 (candidate, lot 12)** — Interprète de paraphrases de programmation
+appris et contrôlé séparément ; quatre opérations supplémentaires,
+révision du plan dans la même discussion et essai local sur une liste
+d'entiers, sans LLM ni exécution de code libre.
+
+**0.66 (candidate, lot 13)** — Orchestrateur natif multidomaine :
+demandes indépendantes explicites, sélection des moteurs, sources et
+abstentions par sous-demande, sans LLM.
+
+**0.66 (candidate, lot 14)** — Réparation bornée des compositions Python
+par variantes indépendantes ; double contrôle avant restitution du
+programme de repli, essai de la variante réellement sélectionnée.
+
+**0.66 (candidate, lot 15)** — Synthèse inductive à partir d'exemples :
+Atlas compose une expression Python nouvelle dans une grammaire typée,
+sans LLM ni exécution du texte utilisateur. En mode strict, demande
+« Apprends une fonction : », puis quatre exemples minimum et un bloc
+« Vérifie : » de deux entrées inédites minimum. Entiers, chaînes et
+résultats booléens ; aucune garantie de généralisation hors exemples.
+Le rapport « Ses progrès » indique les validations réussies.
+
+**0.66 (candidate, lots 16–19)** — Reprises documentaires du dernier
+échange, explication de la voie réellement comprise, correction de
+fonctions par nouveaux exemples (contrôles historiques conservés,
+sauf correction explicite) et composition de traitements de données
+avec conditions, parcours et agrégations. Banc de quatre mini-applications
+(stocks, capteurs, documents, scolarité), interprète et artefact Python
+testés séparément ; aucune exécution de projet utilisateur. Fonctionne
+localement sur CPU sans LLM en mode strict. La compréhension universelle,
+la programmation libre et l'autonomie générale restent non démontrées.

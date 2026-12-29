@@ -133,8 +133,9 @@ class Guardian:
         flags = 0
         if os.name == "nt":
             flags = 0x00004000 | 0x08000000  # BELOW_NORMAL_PRIORITY_CLASS | CREATE_NO_WINDOW : sinon une console vide s'ouvre avec Atlas-IA.exe
-        self.proc = subprocess.Popen(cmd, cwd=str(PROJECT), env=env, stdin=subprocess.DEVNULL,
-                                     stdout=open(self.data / "worker.log", "ab"), stderr=subprocess.STDOUT, creationflags=flags)
+        with open(self.data / "worker.log", "ab") as log:
+            self.proc = subprocess.Popen(cmd, cwd=str(PROJECT), env=env, stdin=subprocess.DEVNULL,
+                                         stdout=log, stderr=subprocess.STDOUT, creationflags=flags)
         self.ps = psutil.Process(self.proc.pid)
         if os.name != "nt":
             try:
@@ -193,6 +194,7 @@ class Guardian:
                 self.owner_paused = False
             elif cmd == "pause":
                 self.owner_paused = True
+                self._pause_now("pause demandée par le propriétaire")
             elif cmd == "resume":
                 self.owner_paused = False
             elif cmd == "stop":
@@ -217,6 +219,8 @@ class Guardian:
                 self.alert("info", "Nouvelles limites appliquées.", limits=self.limits)
             elif cmd == "user_active":
                 self.user_active_until = time.time() + float(msg.get("seconds", 3))
+                if self.limits["pause_when_user_active"] and self.user_active_until > time.time():
+                    self._pause_now("tu utilises ATLAS : priorité à ta demande")
             elif cmd == "status":
                 pass
             elif cmd == "shutdown":
@@ -226,6 +230,18 @@ class Guardian:
             return {"ok": True, "status": self.status()}
 
     # --- boucle de protection
+    def _pause_now(self, reason):
+        """Sous le verrou de commande : ne pas attendre la fin d'un cycle CPU."""
+        if not self.wanted or self.emergency:
+            return
+        if reason not in self.pause_reasons:
+            self.alert("info", "Pause : " + reason + ".")
+            self.pause_reasons.add(reason)
+        if self.state != "en pause":
+            self._suspend(True)
+        self.measured_cpu = 0.0
+        self.state = "en pause"
+
     def _checks(self, eff):
         reasons = set()
         snap = self.snap
@@ -316,11 +332,16 @@ class Guardian:
                     self.state = "en pause"
                 else:
                     self.state = "actif" if self.proc else "démarrage"
+                # La reprise et les commandes de pause partagent le même verrou.
+                # Sinon une commande reçue entre le calcul des motifs et resume()
+                # peut laisser le worker actif durant tout un cycle.
+                running = bool(self.proc and self.ps and not reasons and self.wanted and not self.emergency)
+                if running:
+                    run = period * self.run_ratio
+                    self._suspend(False)
+                    self._cpu_sample(start=True)
             # Budget CPU : cycle marche / suspension mesuré.
-            if self.proc and self.ps and not reasons:
-                run = period * self.run_ratio
-                self._suspend(False)
-                self._cpu_sample(start=True)
+            if running:
                 self.stop_event.wait(run)
                 used = self._cpu_sample()
                 if self.run_ratio < 1:
@@ -328,11 +349,13 @@ class Guardian:
                     self.stop_event.wait(period - run)
                 share = used / (self.snap.get("cpu_logical") or 1)  # part machine pendant la marche
                 cap = eff["cpu_percent_max"]
-                self.measured_cpu = share * self.run_ratio
-                if share > 0.5:
-                    self.run_ratio = max(0.05, min(1.0, cap / share))
-                else:
-                    self.run_ratio = min(1.0, self.run_ratio + 0.1)
+                with self.lock:
+                    if self.state == "actif":
+                        self.measured_cpu = share * self.run_ratio
+                        if share > 0.5:
+                            self.run_ratio = max(0.05, min(1.0, cap / share))
+                        else:
+                            self.run_ratio = min(1.0, self.run_ratio + 0.1)
             else:
                 if self.proc and reasons:
                     self._suspend(True)

@@ -13,6 +13,8 @@ Trois origines :
 Ce module ne fait que lire et écrire du texte : aucun script n'est jamais exécuté.
 """
 import json
+import hashlib
+import os
 import re
 import shutil
 import threading
@@ -303,6 +305,74 @@ class Library:
         return [self.public(it) for it in self._all().values() if self.enabled(it) and (kind is None or it["kind"] == kind)]
 
     # ----- écriture -----
+    def import_directory(self, directory, kind="both"):
+        """Importer uniquement des fiches Markdown, sans écrasement ni activation.
+        Les dossiers et liens cachés sont ignorés (y compris les jonctions Windows).
+        """
+        from .mesdonnees import is_link
+        from .vault import atomic_file
+        root = Path(str(directory).strip())
+        if kind not in ("both", *KINDS) or not root.is_absolute() or not root.is_dir() or is_link(root):
+            raise ValueError("Choisis un dossier local existant et le type de fiches.")
+        real = root.resolve()
+        if any(real == d.resolve() or real.is_relative_to(d.resolve()) or d.resolve().is_relative_to(real) for d in self.dirs.values()):
+            raise ValueError("Choisis un dossier distinct de la bibliothèque d'Atlas.")
+        tag = "local-" + hashlib.sha256(os.fsencode(str(real))).hexdigest()[:16]
+        imported, unchanged, ignored, visited = 0, 0, 0, 0
+        candidates = []
+        for folder, dirs, names in os.walk(real):
+            folder = Path(folder)
+            depth = len(folder.relative_to(real).parts)
+            dirs[:] = [d for d in dirs if depth < 6 and not d.startswith((".", "_")) and not is_link(folder / d)]
+            has_skill = "SKILL.md" in names
+            # Le contenu d'un skill est ignoré ; ses fichiers annexes ne sont pas importés.
+            if has_skill:
+                dirs[:] = []
+            for name in sorted(names):
+                visited += 1
+                if visited > 10000:
+                    raise ValueError("Dossier trop vaste : choisis un dossier réservé aux skills et agents.")
+                flavor = "skill" if name == "SKILL.md" else "agent" if name.lower().endswith(".md") and not has_skill else ""
+                if not flavor or kind not in ("both", flavor):
+                    continue
+                path = folder / name
+                if is_link(path) or not path.is_file() or path.stat().st_size > MAX_FILE:
+                    ignored += 1
+                    continue
+                try:
+                    raw = path.read_bytes()
+                    if len(raw) > MAX_FILE:
+                        raise ValueError()
+                    text = raw.decode("utf-8-sig")
+                    meta, body = parse(text)
+                    name, _, _ = validate(flavor, meta.get("name",""), meta.get("description",""),body)
+                except (UnicodeError, ValueError, OSError):
+                    ignored += 1
+                    continue
+                candidates.append((flavor,name,raw))
+                if len(candidates) > 500:
+                    raise ValueError("500 fiches par import : divise ce dossier en plusieurs lots.")
+        with self.lock:
+            for flavor, name, raw in candidates:
+                base = self.dirs[flavor] / "_bibliotheque" / tag
+                key = name[:47] + "-" + hashlib.sha256(raw).hexdigest()[:16]
+                target = base / key / "SKILL.md" if flavor == "skill" else base / (key + ".md")
+                if any(is_link(p) for p in (target,target.parent,base,base.parent,self.dirs[flavor])):
+                    raise ValueError("Import refusé : bibliothèque redirigée.")
+                if target.is_file():
+                    if target.read_bytes() != raw:
+                        raise ValueError("Collision de fiche : aucune fiche existante n'a été remplacée.")
+                    unchanged += 1
+                    continue
+                base.mkdir(parents=True,exist_ok=True)
+                info = base / "SOURCE.json"
+                if not info.exists():
+                    atomic_file(info,json.dumps({"repo":"Dossier local : "+real.name,"license":"Locale, à vérifier"},ensure_ascii=False).encode())
+                atomic_file(target,raw)
+                imported += 1
+            self.reload()
+        return {"imported":imported,"unchanged":unchanged,"ignored":ignored}
+
     def set_enabled(self, ident, value):
         with self.lock:
             it = self._all().get(str(ident))

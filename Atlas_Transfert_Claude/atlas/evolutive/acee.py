@@ -12,12 +12,12 @@ import re
 import time
 from fractions import Fraction
 
-from . import acl, exercises, language
-from .cogmem import CognitiveMemory
+from . import acl, consolidation, exercises, language, recipes, technical, circuit_skill
+from .cogmem import BASE_RULES, CognitiveMemory
 from .store import dumps
 
 KIND_DOMAIN = {"calc": "arithmétique", "suite": "suites", "question": "logique", "extremum": "comparaison",
-               "pourcentage": "pourcentages", "équation": "équations", "tri": "tri", "comptage": "comptage"}
+               "pourcentage": "pourcentages", "équation": "équations", "tri": "tri", "comptage": "comptage", "ml_math": "mathématiques IA", "technical": technical.DOMAIN,"recipe":recipes.DOMAIN, "circuit_skill":technical.DOMAIN}
 STATES = ["non acquis", "en apprentissage", "en cours de validation", "compétence assistée",
           "compétence autonome validée", "compétence à réévaluer"]
 TRAIN_OK = 0.8
@@ -45,9 +45,32 @@ class ACEE:
     def _strategy_order(self):
         return sorted(self.strategies, key=lambda k: -(self.strategies[k][0] + 1) / (self.strategies[k][1] + 2))
 
-    def solve(self, text, context_only=False):
+    def solve(self, text, context_only=False, open_world=False, use_memory_rules=True):
         """Résout seul. Retourne {kind, value, text, confidence, acl, route}."""
         t0 = time.time()
+        from .ml_math import solve as ml_solve
+        known = ml_solve(text)
+        if known is not None:
+            return {"kind": "ml_math", "acl": None, "route": "symbolique", "value": known,
+                    "domain": "mathématiques IA", "text": f"Résultat calculé sans LLM : {known}.",
+                    "confidence": self.confidence("mathématiques IA"), "duration": time.time()-t0}
+        composed = recipes.solve(text)
+        if composed is not None:
+            value,unit = composed
+            return {"kind":"recipe","acl":None,"route":"symbolique","value":value,"domain":recipes.DOMAIN,"text":f"Procédure calculée sans LLM : {value} {unit}.","confidence":self.confidence(recipes.DOMAIN),"duration":time.time()-t0}
+        circuit = circuit_skill.solve(text)
+        if circuit is not None:
+            value,unit,kind=circuit
+            # Fraction exacte, vérifiée par deux méthodes. Ne pas présenter
+            # l'idéalisation comme la mesure d'une carte physique.
+            return {"kind":"circuit_skill","acl":None,"route":"symbolique","value":value,
+                    "domain":technical.DOMAIN,"text":f"Simulation CC idéale, vérifiée par deux calculs : {acl.fmt_num(value)} {unit}.",
+                    "confidence":self.confidence(technical.DOMAIN),"duration":time.time()-t0}
+        practical = technical.solve(text)
+        if practical is not None:
+            value, unit = practical
+            return {"kind":"technical","acl":None,"route":"symbolique","value":value,"domain":technical.DOMAIN,
+                    "text":f"Résultat calculé sans LLM : {value} {unit}.","confidence":self.confidence(technical.DOMAIN),"duration":time.time()-t0}
         parsed = language.parse(text)
         kind, form = parsed["kind"], parsed["acl"]
         out = {"kind": kind, "acl": acl.dumps(form) if form else None, "route": "symbolique", "value": None}
@@ -73,18 +96,47 @@ class ACEE:
                 facts = [tuple(f) for f in parsed.get("context", [])]
                 if not context_only:
                     facts += self.memory.active_facts()
-                answers = acl.ask(query, facts, self.memory.rules())
+                rules = self.memory.rules() if use_memory_rules else [
+                    acl.parse_rule(acl.parse(x)) for x in BASE_RULES]
                 closed = not any(acl.is_var(x) for x in query)
+                if open_world:
+                    # Dans le monde réel, l'absence de preuve n'est pas une preuve du contraire.
+                    known, why = acl.infer(facts, rules, max_work=200_000)
+                    answers = [(env, f, why.get(f)) for f in sorted(known, key=str)
+                               if (env := acl.unify(tuple(query), f, {})) is not None]
+                    if closed:
+                        rel, subj, obj = query
+                        opposite = (rel[4:] if rel.startswith("non-") else "non-"+rel, subj, obj)
+                        if opposite in known:
+                            out["conflict"] = bool(answers)
+                            if answers:
+                                answers = []
+                            else:
+                                out["value"] = "non"
+                                out["negative_evidence"] = [language.say_fact(*opposite)]
+                        elif answers:
+                            out["value"] = "oui"
+                    elif answers:
+                        # Les assertions contradictoires ne doivent pas devenir une réponse ouverte.
+                        answers = [a for a in answers if ((a[1][0][4:] if a[1][0].startswith("non-") else "non-"+a[1][0]), *a[1][1:]) not in known]
+                        if answers:
+                            out["value"] = language.say_concept(answers[0][1][2])
+                else:
+                    # Les exercices à contexte fermé conservent leur sémantique historique.
+                    answers = acl.ask(query, facts, rules)
+                    if closed:
+                        out["value"] = "oui" if answers else "non"
+                    elif answers:
+                        out["value"] = language.say_concept(answers[0][1][2])
                 out.update(answers=answers, closed=closed)
-                if closed:
-                    out["value"] = "oui" if answers else "non"
-                elif answers:
-                    out["value"] = language.say_concept(answers[0][1][2])
             elif kind in ("fait", "règle"):
                 out["value"] = "noté"
         except acl.ACLError as exc:
             out["error"] = str(exc)
         out["text"] = language.generate(out) if out["value"] is not None or kind == "question" else language.generate({"kind": "inconnu"})
+        if open_world and kind == "question" and out["value"] is not None:
+            prefix = "D’après les faits et règles disponibles (non vérifiés indépendamment) : " if not context_only else "D’après le contexte fourni : "
+            out["text"] = prefix + out["text"]
         domain = KIND_DOMAIN.get(kind)
         out["domain"] = domain
         out["confidence"] = self.confidence(domain) if out["value"] is not None and domain else 0.0
@@ -145,15 +197,16 @@ class ACEE:
         return (r.get("s") or 0) / r["n"] if r.get("n") else None, r.get("n") or 0
 
     # ---------------------------------------------------------------- apprentissage
-    def study(self, domain, level=None, n=20, teacher_allowed=False, rng=None):
+    def study(self, domain, level=None, n=20, teacher_allowed=False, rng=None, preserve_progress=False):
         """Séance d'étude : exercices d'entraînement vérifiables, mémoire des erreurs, stratégies."""
         comp = self.competence(domain)
         level = level or comp["level"]
         items = exercises.training(domain, level, n, rng)
+        n = len(items)
         ok = 0
         teacher_ok = teacher_n = 0
         for ex in items:
-            r = self.solve(ex["question"], context_only=(domain == "logique"))
+            r = self.solve(ex["question"], context_only=(domain == "logique"), use_memory_rules=(domain != "logique"))
             good = r["value"] is not None and normalize_answer(acl.fmt_num(r["value"]) if isinstance(r["value"], Fraction) else r["value"]) == normalize_answer(ex["answer"])
             ok += good
             self._record(ex, "train", good, r["confidence"], "symbolique", False, r["duration"])
@@ -178,6 +231,8 @@ class ACEE:
         self.store.set_meta("strategies_suites", self.strategies)
         acc, _ = self.train_accuracy(domain, level)
         state = comp["state"]
+        if preserve_progress:
+            return {"domain": domain, "level": level, "n": n, "correct": ok, "teacher_asked": teacher_n, "teacher_correct": teacher_ok}
         if state in ("non acquis",) or (state == "en apprentissage" and acc is not None and acc < TRAIN_OK):
             self._set_competence(domain, "en apprentissage", level, f"Entraînement : {ok}/{n} justes.")
         if acc is not None and acc >= TRAIN_OK and state in ("non acquis", "en apprentissage"):
@@ -191,12 +246,13 @@ class ACEE:
         items, _, seal = exercises.sealed(domain, level)
         ok = 0
         for ex in items:
-            r = self.solve(ex["question"], context_only=(domain == "logique"))
+            r = self.solve(ex["question"], context_only=(domain == "logique"), use_memory_rules=(domain != "logique"))
             v = r["value"]
             good = v is not None and normalize_answer(acl.fmt_num(v) if isinstance(v, Fraction) else v) == normalize_answer(ex["answer"])
             ok += good
             self._record(ex, "sealed", good, r["confidence"], "symbolique", False, r["duration"])
         acc = ok / len(items)
+        self.store.log("acee", "Examen autonome terminé", evaluation={"domain":domain,"level":level,"correct":ok,"total":len(items),"seal":seal})
         prev = comp["state"]
         if acc >= SEALED_OK:
             self._set_competence(domain, "compétence autonome validée", level, f"Jeu scellé {ok}/{len(items)} sans professeur (empreinte {seal[:12]}).")
@@ -217,9 +273,11 @@ class ACEE:
         if not obs:
             return None
         self.memory.working = [obs["question"]]
-        parsed = language.parse(obs["question"])
+        parsed = {"kind":"circuit_skill","acl":None} if circuit_skill.solve(obs["question"]) is not None else {"kind":"recipe","acl":None} if recipes.solve(obs["question"]) is not None else {"kind":"technical","acl":None} if technical.solve(obs["question"]) is not None else language.parse(obs["question"])
         kind = parsed["kind"]
-        analysis = {"kind": kind, "acl": acl.dumps(parsed["acl"]) if parsed["acl"] else None}
+        from . import curriculum
+        analysis = {"kind": kind, "acl": acl.dumps(parsed["acl"]) if parsed["acl"] else None,
+                    "matières_neuronales": curriculum.topics(obs["question"])}
         if parsed["acl"]:
             self.memory.touch_concepts(list(acl.words(parsed["acl"])), f"conversation {obs['chat']}")
         if kind == "fait":
@@ -254,6 +312,10 @@ class ACEE:
         week = time.time() - 7 * 86400
         needs = {r["d"]: r["n"] for r in self.store.rows(
             "SELECT json_extract(analysis,'$.domain') d, COUNT(*) n FROM observations WHERE ts>? AND analysis IS NOT NULL GROUP BY d", (week,)) if r["d"]}
+        from . import curriculum
+        web_needs = curriculum.web_acee(self.store)
+        for domain,n in web_needs.items():
+            needs[domain] = needs.get(domain,0) + n
         top_need = max(needs.values()) if needs else 1
         out = []
         for d in exercises.DOMAINS:
@@ -272,11 +334,19 @@ class ACEE:
             need = needs.get(d, 0) / top_need
             score = 0 if mastered else 0.4 * gap + 0.4 * progress + 0.2 * need + (0.3 if comp["state"] in ("en cours de validation", "compétence à réévaluer") else 0)
             out.append({"domaine": d, "priorité": round(score, 3), "lacune": round(gap, 3), "progrès": round(progress, 3),
-                        "besoin": round(need, 3), "état": comp["state"], "niveau": comp["level"]})
+                        "besoin": round(need, 3), "fiches_web": web_needs.get(d,0), "état": comp["state"], "niveau": comp["level"]})
         contested = (self.store.one("SELECT COUNT(*) n FROM facts WHERE status='contesté'") or {}).get("n", 0)
         return {"sujets": sorted(out, key=lambda x: -x["priorité"]), "contradictions_à_résoudre": contested}
 
     def next_study(self):
+        older = consolidation.due(self.store)
+        if older:
+            return {"domain":older["domain"],"action":"evaluate","level":older["level"]}
+        # Révision des compétences déjà validées ; une perte constatée repasse dans
+        # le parcours de validation. Pas de nouveau score mélangeant les niveaux.
+        review = self.store.one("SELECT domain FROM competences WHERE state='compétence autonome validée' AND updated<? ORDER BY updated LIMIT 1", (time.time()-7*86400,))
+        if review and review["domain"] in exercises.DOMAINS:
+            return {"domain":review["domain"],"action":"evaluate"}
         c = self.curiosity()["sujets"]
         best = c[0] if c and c[0]["priorité"] > 0 else None
         if not best:
@@ -285,11 +355,11 @@ class ACEE:
         return {"domain": best["domaine"], "action": action}
 
     # ---------------------------------------------------------------- réponse dans le chat
-    def answer_for_chat(self, text, only_validated=True):
-        r = self.solve(text)
+    def answer_for_chat(self, text, only_validated=True, allow_memory=True):
+        r = self.solve(text, context_only=not allow_memory, open_world=True, use_memory_rules=allow_memory)
         if r["value"] is None or r["kind"] in ("fait", "règle", "inconnu"):
             return None if only_validated else r
-        if only_validated and self.competence(r["domain"])["state"] != "compétence autonome validée":
+        if only_validated and (self.competence(r["domain"])["state"] != "compétence autonome validée" or consolidation.regressions(self.store,r["domain"])):
             return None
         return r
 

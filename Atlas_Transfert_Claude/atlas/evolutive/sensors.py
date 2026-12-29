@@ -7,6 +7,8 @@ import platform
 import shutil
 import subprocess
 import time
+import math
+from pathlib import Path
 
 try:
     import psutil
@@ -43,6 +45,44 @@ def _nvidia():
     return gpus
 
 
+def _amd(root="/sys/class/drm"):
+    """Capteurs amdgpu Linux en lecture seule. Pas de valeur inventée si le pilote ne fournit rien."""
+    def number(path,scale=1):
+        try:
+            n=float(path.read_text().strip())/scale
+            return n if math.isfinite(n) and n>=0 else None
+        except (OSError,ValueError):
+            return None
+    cards=[]
+    for card in sorted(Path(root).glob("card[0-9]*")):
+        if not card.name[4:].isdigit():
+            continue
+        dev=card/"device"
+        try:
+            if (dev/"vendor").read_text().strip().lower()!="0x1002":
+                continue
+        except OSError:
+            continue
+        temps=[]; watts=[]
+        for monitor in (dev/"hwmon").glob("hwmon*"):
+            for f in monitor.glob("temp*_input"):
+                val=number(f,1000)
+                if val is not None:
+                    temps.append(val)
+            val=number(monitor/"power1_average",1000000)
+            if val is None:
+                val=number(monitor/"power1_input",1000000)
+            if val is not None:
+                watts.append(val)
+        cards.append({"index":int(card.name[4:]),"name":"AMD "+card.name,"backend":"amdgpu",
+                      "vram_total_gib":number(dev/"mem_info_vram_total",GIB),
+                      "vram_used_gib":number(dev/"mem_info_vram_used",GIB),
+                      "temperature_c":max(temps) if temps else None,
+                      "power_w":max(watts) if watts else None,
+                      "utilization_pct":number(dev/"gpu_busy_percent")})
+    return cards
+
+
 def cpu_temperature():
     if not psutil or not hasattr(psutil, "sensors_temperatures"):
         return None
@@ -59,7 +99,7 @@ def snapshot(data_dir="."):
     snap = {"time": time.time(), "platform": platform.platform(), "machine": platform.machine(),
             "cpu_logical": os.cpu_count() or 1, "cpu_physical": None, "cpu_percent": None, "cpu_freq_mhz": None,
             "ram_total_gib": None, "ram_available_gib": None, "disk_total_gib": None, "disk_free_gib": None,
-            "cpu_temperature_c": cpu_temperature(), "battery": None, "gpus": _nvidia(), "net": None,
+            "cpu_temperature_c": cpu_temperature(), "battery": None, "gpus": _nvidia() + (_amd() if platform.system()=="Linux" else []), "net": None,
             "psutil": psutil is not None}
     try:
         du = shutil.disk_usage(data_dir)

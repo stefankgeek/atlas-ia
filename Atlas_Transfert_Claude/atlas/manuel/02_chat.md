@@ -11,6 +11,16 @@ Comment: Écris ta demande. | Appuie sur Entrée pour l'envoyer. | Appuie sur Ma
 Exemple: « Écris un mail poli pour demander un report de rendez-vous à jeudi. »
 Conseil: Passe la souris sur ta question pour la modifier, ou régénère la dernière réponse si elle ne te convient pas.
 
+## coherence-discussion | Garder le fil d'une discussion
+questions: reprendre une discussion ; atlas perd le contexte ; améliorer la cohérence ; retrouver une ancienne discussion ; continue le projet
+mots: mémoire conversation contexte continuité cohérence contradiction version
+voir: poser-question agent-chat
+Atlas garde les échanges récents, puis priorise des extraits de tes anciennes demandes, contraintes et corrections. Il ne considère pas ses anciennes réponses comme des faits vérifiés.
+Pourquoi: Les longues discussions perdent moins facilement leurs décisions et leurs exigences.
+Comment: Dans « Options », laisse les skills automatiques et la mémoire activés si tu le souhaites. | Pour une autre discussion, demande explicitement « Retrouve notre ancienne discussion sur… » avec un sujet précis. | En mode Performance, une demande de suite peut déclencher une relecture locale supplémentaire si le contexte est suffisant.
+Exemple: « Continue le projet Atlas 0.65.2, garde exactement le visuel ». Les contraintes sont rappelées si elles sont encore pertinentes.
+Conseil: Les discussions exclues et éphémères ne servent pas à récupérer d'autres discussions. Le mode en ligne ne reçoit pas ce rappel local. La relecture signale des contradictions possibles, elle ne garantit pas la vérité et ne modifie pas silencieusement le premier résultat. En mode Économique, aucune génération supplémentaire. L'examen quotidien mesure le rappel déterministe, pas l'intelligence générale du modèle.
+
 ## calcul-direct | Faire un calcul sans IA
 montre: #prompt
 saisie: prompt== 6*7
@@ -306,13 +316,13 @@ Conseil: Pendant un remplacement, il faut de la place pour les deux : environ 3 
 ## ma-voix | Faire lire Atlas avec ma voix
 ouvre: speech-open
 fenetre: speech-dialog
-reglages: speech-consent
+reglages: speech-consent speech-fidelity speech-reference
 questions: imiter ma voix ; cloner ma voix ; atlas avec ma voix ; enregistrer ma voix ; effacer ma voix
 mots: voix imiter cloner enregistrement timbre copie
 voir: changer-voix micro-refuse
 Qwen3-TTS peut lire avec un timbre proche du tien, à partir d'un court enregistrement.
-Pourquoi: L'enregistrement reste sur ton PC. Il sert seulement à la lecture et tu peux l'effacer.
-Comment: Installe Qwen3-TTS. | Coche la case d'accord. | Appuie sur « Enregistrer », lis le texte affiché, puis « J'ai fini de lire ». | Choisis « Ma voix » dans le menu « Voix ».
+Pourquoi: L'enregistrement reste sur ton PC, sauf si tu choisis la sauvegarde portable sur tes supports privés. Il sert à la lecture et tu peux l'effacer.
+Comment: Installe Qwen3-TTS. | Coche la case d'accord. | Pour ton accent, coche « Rester fidèle à ma voix et à mon accent » et écris exactement les mots que tu prononces. | Appuie sur « Enregistrer », lis le texte affiché ou ta propre référence fidèle, puis « J'ai fini de lire ». | « Écouter l'original » permet de comparer ; « Enregistrer la référence » corrige la transcription, pas le son. | Choisis « Ma voix » dans le menu « Voix ». L'accent est fourni au moteur dans le son d'origine ; sa reproduction exacte n'est pas garantie par Qwen.
 Exemple: Lis au calme, à ta vitesse normale, pendant une dizaine de secondes.
 Conseil: N'enregistre une autre personne qu'avec son accord. Imiter la voix de quelqu'un pour tromper est interdit.
 
