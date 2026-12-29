@@ -23,13 +23,14 @@ L'objectif de fond reste un cerveau neuronal local, réparti entre les appareils
 | `atlas/manuel/` | Fiches du manuel intégré et lexique |
 | `atlas/evolutive/` | Intelligence évolutive : ACEE, DNGE, ANRE, Guardian et moteurs natifs sans modèle de langage |
 | `atlas/morceaux.py`, `evolution.py`, `neural_runtime.py` | Entraînement de l'IA, examen, retour en arrière |
+| `atlas/puissance.py` | Menu « Configuration » : puissance, profils, horaire |
 | `atlas/parc/`, `cluster.py` | Mini-datacenter et PC reliés |
 | `atlas/vault.py` | Sauvegardes sur disques et NAS |
 | `atlas/online.py`, `connexions/` | IA en ligne facultatives |
 | `atlas/updater.py`, `verification.py` | Mise à jour et contrôle de l'essentiel |
 | `../bureau/` | Fenêtre Windows (Tauri) |
 | `../outils/` | Essais réels, captures, fabrication d'une version |
-| `docs_transfert/PLAN_*.md` | Notes de développement et limites, de la 0.65 à la 0.67 |
+| `docs_transfert/PLAN_*.md` | Notes de développement et limites, dont `PLAN_067` pour la 0.69 |
 
 Données de la personne : `%LOCALAPPDATA%\Atlas IA Local`, jamais dans ce dossier.
 

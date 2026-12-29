@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 285 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 120 mots.
+Les 289 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 122 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -10,7 +10,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 
 ## Sommaire
 
-- **[Bien démarrer](#theme-01_demarrer)** : [Par où commencer ?](#premiers-pas), [Où se trouve chaque outil ?](#menu), [Choisir les couleurs d'Atlas](#apparence), [Choisir le dossier des téléchargements](#telechargements-reglages), [Le Mode expert](#mode-expert), [Protéger mon PC de la chaleur](#protection-pc), [Garder Windows fluide](#windows-fluide), [Tout arrêter d'un coup](#tout-arreter), [Tout installer en une fois](#tout-installer), [Vérifier et réparer Atlas](#verifier-reparer), [L'adresse IP de ce PC](#adresse-ip), [Une seule fenêtre d'Atlas à la fois](#une-seule-fenetre), [L'adresse et le port de l'interface d'Atlas](#adresse-interface), [Où sont mes données ?](#dossier-donnees), [Sauvegarder mes données](#sauvegarder), [Mettre Atlas à jour](#mises-a-jour), [Le fichier .env](#jeton-github), [Les jauges CPU, GPU, RAM et VRAM](#charge-pc), [Le noyau : tes appareils et ce qu'ils font](#noyau), [Atlas Neural Live : voir Atlas travailler en 3D](#neural-live), [Voir ce que fait Atlas en direct](#activite), [La fenêtre noire qui s'ouvre avec Atlas](#fenetre-noire), [Désinstaller Atlas](#desinstaller), [Reprendre mes données après une réinstallation](#reprendre-donnees)
+- **[Bien démarrer](#theme-01_demarrer)** : [Par où commencer ?](#premiers-pas), [Où se trouve chaque outil ?](#menu), [Choisir les couleurs d'Atlas](#apparence), [Choisir le dossier des téléchargements](#telechargements-reglages), [Le Mode expert](#mode-expert), [Configuration : la puissance d'Atlas](#configuration), [Choisir quand Atlas apprend](#configuration-apprentissage), [Extrême : apprendre sans pause](#extreme), [Changer de puissance à certaines heures](#configuration-horaire), [Protéger mon PC de la chaleur](#protection-pc), [Garder Windows fluide](#windows-fluide), [Tout arrêter d'un coup](#tout-arreter), [Tout installer en une fois](#tout-installer), [Vérifier et réparer Atlas](#verifier-reparer), [L'adresse IP de ce PC](#adresse-ip), [Une seule fenêtre d'Atlas à la fois](#une-seule-fenetre), [L'adresse et le port de l'interface d'Atlas](#adresse-interface), [Où sont mes données ?](#dossier-donnees), [Sauvegarder mes données](#sauvegarder), [Mettre Atlas à jour](#mises-a-jour), [Le fichier .env](#jeton-github), [Les jauges CPU, GPU, RAM et VRAM](#charge-pc), [Le noyau : tes appareils et ce qu'ils font](#noyau), [Atlas Neural Live : voir Atlas travailler en 3D](#neural-live), [Voir ce que fait Atlas en direct](#activite), [La fenêtre noire qui s'ouvre avec Atlas](#fenetre-noire), [Désinstaller Atlas](#desinstaller), [Reprendre mes données après une réinstallation](#reprendre-donnees)
 - **[Le chat](#theme-02_chat)** : [Poser une question](#poser-question), [Garder le fil d'une discussion](#coherence-discussion), [D'où viennent M1, M2 et S1](#documents-cites), [Demander une vraie photo ou un brochage](#photo-originale), [Faire un calcul sans IA](#calcul-direct), [Ouvrir et cacher les options du message](#options-message), [Choisir l'IA qui répond](#modele-chat), [Mode Généraliste ou Développeur](#mode-chat), [Style de réponse](#style-reponse), [Agents et skills dans le chat](#agent-chat), [Recherche Internet dans le chat](#internet-chat), [Le mode Réflexion](#reflexion), [La réflexion automatique](#reflexion-automatique), [Quand Atlas répond à côté](#comprendre-demande), [« Cette fois c'est bon, retiens-le »](#retiens-le), [La case Mémoire](#memoire-chat), [Le niveau : Normal, Non censuré ou Extrême](#non-censure), [La case Connecteurs](#connecteurs-chat), [La case Experts réseau](#experts-reseau), [Le travail à plusieurs](#travail-a-plusieurs), [Joindre un fichier ou une image](#joindre-fichier), [Quels fichiers Atlas sait lire et créer](#formats-fichiers), [Créer un PDF, un Word ou une archive](#creer-document), [Télécharger un fichier, compressé ou non](#telecharger), [Ouvrir un fichier protégé par un mot de passe](#fichier-protege), [Faire lire une image à Atlas](#images-vision), [Retenir ce que montre une image](#retenir-image), [Dicter et écouter les réponses](#dicter), [Installer une belle voix](#belles-voix), [Changer ou désinstaller la voix](#changer-voix), [Faire lire Atlas avec ma voix](#ma-voix), [Mes fichiers](#mes-fichiers), [Retrouver une conversation](#retrouver-conversation), [Exporter ou supprimer une conversation](#exporter-conversation), [Ouvrir le code à droite](#code-a-droite), [Le panneau d'aperçu](#apercu-artefact), [Une conversation éphémère](#conversation-ephemere), [Partager une conversation](#partager-conversation)
 - **[Pages web et sites](#theme-02b_pages)** : [Créer une belle page web](#page-web), [Changer le style et les couleurs d'une page](#page-style), [S'inspirer d'un site que tu aimes](#page-ambiance), [Modifier une page à la souris](#page-retoucher), [Vérifier qu'une page est lisible](#page-controle), [Faire un site de plusieurs pages](#page-site)
 - **[Modèles et moteur local](#theme-03_modeles)** : [Choisir et installer une IA locale](#catalogue), [Choisir la meilleure IA pour mon PC](#meilleure-ia), [Chercher une autre IA](#chercher-ia), [Les bits : la précision de ton IA](#bits-ia), [Ajouter une source d'IA](#sources-ia), [Le second moteur : Qwen4 et les IA en plusieurs fichiers](#second-moteur), [Utiliser une IA déjà sur un disque](#ajouter-gguf), [Mettre à jour mes IA](#maj-ia), [Garder les fichiers d'origine des IA](#fichiers-origine), [Mes IA installées](#mes-ia), [Retrouver mes IA sur un nouveau PC](#ia-nouveau-pc), [Choisir l'IA par défaut](#ia-par-defaut), [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi), [Donner une IA à un sujet](#ia-par-sujet), [Comparer deux IA](#comparer-ia), [Supprimer une IA du PC](#supprimer-ia), [Le moteur Ollama](#moteur-ollama), [Le matériel détecté](#materiel-detecte), [Choisir la carte graphique](#carte-graphique), [Vulkan ou ROCm pour les cartes AMD](#moteur-amd), [Économiser la mémoire de la carte](#economie-vram), [Mesurer la vitesse de l'IA](#mesurer-vitesse), [Installer un modèle précis](#installer-par-nom), [Contexte maximal](#contexte), [Réponse maximale](#reponse-maximale)
@@ -145,6 +145,91 @@ Le Mode expert montre tout le temps les outils et les réglages avancés.
 
 Voir aussi : [Où se trouve chaque outil ?](#menu) · [Choisir les couleurs d'Atlas](#apparence)
 
+<a name="configuration"></a>
+### Configuration : la puissance d'Atlas
+
+Un seul écran règle ce qu'Atlas peut prendre sur ce PC : processeur, carte graphique et mémoire vive.
+
+**Pourquoi ?** Ces limites étaient dispersées. Ici, tu changes une valeur une fois : l'intelligence évolutive, le Mini-datacenter et « Cluster intelligent » suivent. Un changement fait là-bas se voit ici aussi.
+
+**Comment faire**
+
+- Ouvre « Paramètres », puis « Configuration ».
+- Choisis un profil : Automatique, Silencieux, Équilibré ou Puissant.
+- Ou bouge un curseur : il s'applique dès que tu le lâches.
+- « Automatique » retire les limites et remet dans les autres écrans tes valeurs d'avant.
+
+**Exemple** : Tu travailles sur un gros document. « Silencieux » laisse à Atlas un quart du processeur et 40 % de la carte graphique.
+
+**Conseil** : Une carte graphique ne se bride pas. Atlas se repose entre deux calculs de fond, pour respecter la part choisie en moyenne : sa charge monte et descend. Le chat ne fait pas ces pauses. Un entraînement garde les limites qu'il avait à son départ. La mémoire réglée ici ne change pas la taille de l'IA du chat. Si ce PC prête sa puissance à un autre, le curseur du prêt s'affiche aussi.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/configuration.webp" alt="Capture : Configuration : la puissance d'Atlas" width="620">
+
+Voir aussi : [Choisir quand Atlas apprend](#configuration-apprentissage) · [Changer de puissance à certaines heures](#configuration-horaire) · [Extrême : apprendre sans pause](#extreme) · [Tout arrêter d'un coup](#tout-arreter)
+
+<a name="configuration-apprentissage"></a>
+### Choisir quand Atlas apprend
+
+« Apprentissage web » et « Apprendre un site » ont chacun leur interrupteur et leur curseur d'intensité.
+
+**Pourquoi ?** Tu peux vouloir lire un site vite, pendant que la veille reste discrète.
+
+**Comment faire**
+
+- Ouvre « Configuration », partie « Apprentissages ».
+- Coche « Seulement quand je n'utilise pas le PC » pour qu'il attende ton absence.
+- Règle « Intensité » : à 50 %, il se repose aussi longtemps qu'il travaille.
+
+**Exemple** : Intensité à 50 % : après une page lue en 10 secondes, Atlas attend 10 secondes. Une carte graphique limitée allonge encore ce repos.
+
+**Conseil** : Les mêmes réglages sont dans « Apprentissage web » et « Apprendre un site ». Atlas reprend après 2 minutes sans souris ni clavier. Il ne sait mesurer ton activité que sous Windows. « Garder Windows fluide », dans « Protection du PC », change les deux interrupteurs d'un coup.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/configuration-apprentissage.webp" alt="Capture : Choisir quand Atlas apprend" width="620">
+
+Voir aussi : [Configuration : la puissance d'Atlas](#configuration) · [Extrême : apprendre sans pause](#extreme) · [Garder Windows fluide](#windows-fluide) · [La veille automatique (Apprentissage web)](#veille) · [Apprendre un site entier](#apprendre-site)
+
+<a name="extreme"></a>
+### Extrême : apprendre sans pause
+
+« Extrême » fait travailler l'apprentissage web et « Apprendre un site » en permanence, même quand tu te sers du PC.
+
+**Pourquoi ?** Tu veux qu'Atlas apprenne le plus possible, et tu acceptes que ton PC soit moins fluide.
+
+**Comment faire**
+
+- Ouvre « Configuration ».
+- Appuie sur « Extrême », puis confirme.
+- Pour l'éteindre, appuie sur « Couper Extrême » ou sur « Tout arrêter ».
+
+**Exemple** : Tu as 20 thèmes et 40 sites dans ta liste. Les recherches s'enchaînent au lieu de partir une fois par heure.
+
+**Conseil** : Windows peut ramer et le PC consomme davantage. Tes questions passent toujours en premier. La limite du processeur, la protection contre la chaleur et les règles des sites restent actives. Extrême ignore l'intensité, les heures choisies et la limite de la carte graphique. Il reste allumé après un redémarrage. Quand il ne trouve plus rien de nouveau, il espace ses recherches, jusqu'à une par heure.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/extreme.webp" alt="Capture : Extrême : apprendre sans pause" width="620">
+
+Voir aussi : [Choisir quand Atlas apprend](#configuration-apprentissage) · [Tout arrêter d'un coup](#tout-arreter) · [Protéger mon PC de la chaleur](#protection-pc) · [La veille automatique (Apprentissage web)](#veille)
+
+<a name="configuration-horaire"></a>
+### Changer de puissance à certaines heures
+
+Entre deux heures, Atlas prend un autre profil, puis revient tout seul à tes réglages.
+
+**Pourquoi ?** La nuit, ton PC est libre. Le jour, tu veux le garder pour toi.
+
+**Comment faire**
+
+- Ouvre « Configuration », partie « Horaire ».
+- Coche « Changer de profil à certaines heures ».
+- Choisis le profil, l'heure de début et l'heure de fin.
+
+**Exemple** : « Puissant » de 22 h à 7 h, et « Silencieux » le reste du temps.
+
+**Conseil** : Atlas doit être ouvert et le PC allumé. Pendant l'horaire, une limite changée dans un autre écran est refusée, avec un message : elle serait effacée aussitôt. Même heure aux deux endroits : le profil vaut toute la journée.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/configuration-horaire.webp" alt="Capture : Changer de puissance à certaines heures" width="620">
+
+Voir aussi : [Configuration : la puissance d'Atlas](#configuration) · [Extrême : apprendre sans pause](#extreme) · [Régler la lecture des sites](#apprendre-site-reglages)
+
 <a name="protection-pc"></a>
 ### Protéger mon PC de la chaleur
 
@@ -181,16 +266,16 @@ Quand tu te sers du PC, les tâches de fond d'Atlas attendent. Elles reprennent 
 
 **Exemple** : Tu lances la lecture d'un site de 2000 pages. Atlas lit pendant que tu es absent, et s'arrête dès que tu bouges la souris.
 
-**Conseil** : « Apprendre un site », la veille web et les séances automatiques attendent. Le chat, l'agent et une séance que tu viens de lancer toi-même n'attendent pas : Windows peut encore ralentir pendant une réponse. Un jeu ou un film en plein écran compte comme une utilisation. Fonctionne sous Windows seulement.
+**Conseil** : « Apprendre un site », la veille web et les séances automatiques attendent. Le chat, l'agent et une séance que tu viens de lancer toi-même n'attendent pas : Windows peut encore ralentir pendant une réponse. Un jeu ou un film en plein écran compte comme une utilisation. Ce choix règle aussi les deux apprentissages de « Configuration ». Fonctionne sous Windows seulement.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/windows-fluide.webp" alt="Capture : Garder Windows fluide" width="620">
 
-Voir aussi : [Tout arrêter d'un coup](#tout-arreter) · [Les jauges CPU, GPU, RAM et VRAM](#charge-pc) · [Apprendre un site entier](#apprendre-site) · [Atlas est lent](#atlas-lent)
+Voir aussi : [Tout arrêter d'un coup](#tout-arreter) · [Choisir quand Atlas apprend](#configuration-apprentissage) · [Les jauges CPU, GPU, RAM et VRAM](#charge-pc) · [Apprendre un site entier](#apprendre-site) · [Atlas est lent](#atlas-lent)
 
 <a name="tout-arreter"></a>
 ### Tout arrêter d'un coup
 
-« Tout arrêter », en bas du menu, coupe ce qu'Atlas est en train de faire et retire l'IA de la mémoire.
+« Tout arrêter », en bas du menu, coupe tout ce que fait Atlas et retire l'IA de la mémoire. Rien ne repart tout seul avant « Reprendre ».
 
 **Pourquoi ?** Ton PC retrouve toute sa puissance, par exemple avant un jeu.
 
@@ -198,15 +283,16 @@ Voir aussi : [Tout arrêter d'un coup](#tout-arreter) · [Les jauges CPU, GPU, R
 
 - Appuie sur « Tout arrêter ».
 - Lis la ligne en haut du chat : elle dit ce qui a été arrêté.
-- Reprends quand tu veux : ta prochaine question recharge l'IA.
+- Le bouton devient « Reprendre ». Appuie dessus pour relancer ce qui était coupé, avec tes réglages de base.
+- Le chat répond toujours : ta prochaine question recharge l'IA.
 
-**Exemple** : Réponse, téléchargement, Studio, Explorateur, Professeur, Examen, veille web et entraînement s'arrêtent ensemble.
+**Exemple** : Réponse, téléchargement, Studio, Explorateur, Professeur, Examen, veille web, entraînement, Extrême, intelligence évolutive et prêt de ce PC s'arrêtent ensemble.
 
-**Conseil** : Rien n'est effacé et le téléchargement reprendra où il en était. Les tâches automatiques attendent leur prochain horaire. L'installation d'un logiciel, comme Docker, va jusqu'au bout pour ne pas l'abîmer.
+**Conseil** : Rien n'est effacé et le téléchargement reprendra où il en était. Même après une fermeture d'Atlas, les apprentissages et les travaux programmés attendent « Reprendre ». Un simple rappel sonne quand même. « Reprendre » laisse Extrême éteint et ne relance pas une séance que tu avais lancée à la main. La protection contre la chaleur arrête tout de la même façon. L'installation d'un logiciel, comme Docker, va jusqu'au bout pour ne pas l'abîmer.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/tout-arreter.webp" alt="Capture : Tout arrêter d'un coup" width="264">
 
-Voir aussi : [Les jauges CPU, GPU, RAM et VRAM](#charge-pc) · [Voir ce que fait Atlas en direct](#activite) · [Atlas est lent](#atlas-lent)
+Voir aussi : [Configuration : la puissance d'Atlas](#configuration) · [Extrême : apprendre sans pause](#extreme) · [Les jauges CPU, GPU, RAM et VRAM](#charge-pc) · [Voir ce que fait Atlas en direct](#activite) · [Atlas est lent](#atlas-lent)
 
 <a name="tout-installer"></a>
 ### Tout installer en une fois
@@ -3154,7 +3240,7 @@ Tu colles un lien, et Atlas lit tout ce site : rubriques, discussions, tutoriels
 
 **Exemple** : Un forum d'électronique, avec « Dépanner des alimentations ».
 
-**Conseil** : Sur un site immense, colle le lien d'une rubrique et choisis « Seulement cette partie du site ». La lecture attend quand tu te sers du PC : voir « Garder Windows fluide ». Une fiche peut contenir une erreur : les sources sont en bas, vérifie avant de toucher au 230 V.
+**Conseil** : Sur un site immense, colle le lien d'une rubrique et choisis « Seulement cette partie du site ». La lecture attend quand tu te sers du PC : voir « Choisir quand Atlas apprend ». Une fiche peut contenir une erreur : les sources sont en bas, vérifie avant de toucher au 230 V.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/apprendre-site.webp" alt="Capture : Apprendre un site entier" width="620">
 
@@ -3797,7 +3883,7 @@ Guardian surveille ton PC et ralentit, suspend ou arrête les moteurs évolutifs
 
 **Exemple** : PC portable qui chauffe : budget CPU à 20 %, pause à 75 °C.
 
-**Conseil** : Windows ne donne pas toujours la température du processeur : « non mesurable » s'affiche alors.
+**Conseil** : Windows ne donne pas toujours la température du processeur : « non mesurable » s'affiche alors. Si tu as choisi un profil dans « Configuration », le budget du processeur et la mémoire sont les mêmes des deux côtés : change-les où tu veux.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/limites-guardian.webp" alt="Capture : Guardian : protéger le PC" width="620">
 
@@ -3823,7 +3909,7 @@ Voir aussi : [ACEE : raisonner sans modèle de langage](#acee) · [DNGE et ANRE 
 <a name="cooperation-native"></a>
 ### Comment Atlas compose plusieurs compétences sans LLM
 
-En mode Indépendance stricte, la 0.67 compose des calculs bornés. Les compétences peuvent transmettre leurs résultats à une autre étape, avec une vérification exacte : ce ne sont pas des synapses nouvellement entraînées.
+En mode Indépendance stricte, Atlas compose des calculs bornés. Les compétences peuvent transmettre leurs résultats à une autre étape, avec une vérification exacte : ce ne sont pas des synapses nouvellement entraînées.
 
 **Comment faire**
 
@@ -3842,7 +3928,7 @@ Voir aussi : [Comment ton IA se développe, et comment t'en rendre compte](#ia-s
 <a name="intelligence-native"></a>
 ### Comment employer le routeur appris et les savoir-faire natifs
 
-Dans le mode Indépendance stricte, le routeur apprend à classer cinq opérations à partir de formulations françaises et anglaises. Il s'entraîne dans Guardian sur CPU, sans LLM, puis n'est activé que si les contrôles réservés réussissent. La fusion automatique de deux réseaux de même architecture et même matière est essayée au plus une fois par semaine et gardée seulement si la validation progresse sans régression scellée. Complément 0.67 : « Synthèse native : batterie lithium ; sécurité ; capacité » recherche séparément chaque aspect dans les notes actives. Les extraits sont cités, et les aspects absents signalés ; sans mémoire autorisée la recherche est bloquée. « Graphe de programme natif : » accepte en JSON noeuds (nom, source, etapes), sortie (liste des noms), validation (au moins trois couples entrée/résultats). Les nœuds référencent uniquement une source antérieure ou entree, et emploient les opérations du programme natif. Aucun fichier écrit. « Examen d’autonomie natif : » accepte quatre à 32 objets moteur, entree, attendu (moteurs chaîne, langage, causal et programme, null pour un rejet attendu). Les résultats par moteur distinguent les abstentions des moteurs indisponibles ; le jeu externe n'est pas réutilisé pour apprendre. Le contrôle quotidien est distinct, synthétique. DNGE expérimente aussi la division d'une couche dense en deux groupes entraînés séparément, puis recomposés : même architecture et aucun neurone neuf. Le réseau parent reste conservé. Dans l'entraînement en commun, une médiane validée localement peut éviter une dégradation de la moyenne des contributions. DNGE expérimente aussi un transfert entre architectures différentes sur une même matière : un réseau archivé guide un candidat par distillation. Le carnet compare le réseau actif, un témoin entraîné sans imitation et le candidat. Seul un gain validé sans régression scellée autorise l'activation. CPU uniquement pour cette expérience, sans Ollama. Comparaison native : « Compare disque SSD et disque HDD sur vitesse » ou « Compare disk SSD with disk HDD regarding speed ». Atlas relit les extraits des deux sujets, identifie les données manquantes et cite les preuves locales ; il ne déclare pas de gagnant. « Et sur capacité ? » reprend les deux sujets dans la même discussion autorisée. La synthèse de fonctions sur exemples cherche aussi, en cas d'échec de sa grammaire initiale, une condition numérique et deux branches. L'examen externe accepte désormais le moteur fonction, dont entree contient exemples (entrainement, validation) et entree (nouvelle liste d'arguments distincte des exemples), et attendu reste le résultat externe. Dans l'entraînement en commun de plusieurs appareils, si la moyenne, la médiane et les contributions individuelles ne progressent pas, Atlas peut essayer une fraction de la mise à jour commune. Le carnet indique le pas fédéré retenu ; aucune baisse du score de validation n'est acceptée. Pour une matière dont le réseau est presque parfaitement maîtrisé, Atlas teste aussi une architecture plus petite, avec et sans distillation du parent. Cette expérience exige une réduction réelle des paramètres et aucun recul sur la validation et le meilleur test scellé. Le parent reste disponible. La RAM estimée n'est pas une mesure de consommation réelle. Complément 0.67 : « Question documentée : capacitor electrical energy » ou « What is a capacitor? », « ¿Qué es un condensador? », « Was ist ein Kondensator? » recherche des passages locaux contenant tous les termes du sujet, sans traduction ni invention. Les hôtes distincts ne garantissent pas des sources indépendantes. Le curriculum ignore les pages dont le corps ne correspond plus à l'empreinte collectée. Dans les programmes natifs, sort accepte asc ou desc (entiers), take un nombre de 0 à 64 et group-count un champ texte (sortie liste de clé et nombre). Le concours distribué peut archiver une architecture alternative validée au lieu de la perdre ; elle reste inactive pour servir de donneur. Dans l'examen externe, le moteur document accepte entree avec question et extraits (liste de phrases) : attendu contient langue, sujet, extraits, ou null. Le bilan distingue couverture, réponses justes, refus attendus et stabilité du modèle ; il ne constitue pas un score d'intelligence générale.
+Dans le mode Indépendance stricte, le routeur apprend à classer cinq opérations à partir de formulations françaises et anglaises. Il s'entraîne dans Guardian sur CPU, sans LLM, puis n'est activé que si les contrôles réservés réussissent. La fusion automatique de deux réseaux de même architecture et même matière est essayée au plus une fois par semaine et gardée seulement si la validation progresse sans régression scellée. « Synthèse native : batterie lithium ; sécurité ; capacité » recherche séparément chaque aspect dans les notes actives. Les extraits sont cités, et les aspects absents signalés ; sans mémoire autorisée la recherche est bloquée. « Graphe de programme natif : » accepte en JSON noeuds (nom, source, etapes), sortie (liste des noms), validation (au moins trois couples entrée/résultats). Les nœuds référencent uniquement une source antérieure ou entree, et emploient les opérations du programme natif. Aucun fichier écrit. « Examen d’autonomie natif : » accepte quatre à 32 objets moteur, entree, attendu (moteurs chaîne, langage, causal et programme, null pour un rejet attendu). Les résultats par moteur distinguent les abstentions des moteurs indisponibles ; le jeu externe n'est pas réutilisé pour apprendre. Le contrôle quotidien est distinct, synthétique. DNGE expérimente aussi la division d'une couche dense en deux groupes entraînés séparément, puis recomposés : même architecture et aucun neurone neuf. Le réseau parent reste conservé. Dans l'entraînement en commun, une médiane validée localement peut éviter une dégradation de la moyenne des contributions. DNGE expérimente aussi un transfert entre architectures différentes sur une même matière : un réseau archivé guide un candidat par distillation. Le carnet compare le réseau actif, un témoin entraîné sans imitation et le candidat. Seul un gain validé sans régression scellée autorise l'activation. CPU uniquement pour cette expérience, sans Ollama. Comparaison native : « Compare disque SSD et disque HDD sur vitesse » ou « Compare disk SSD with disk HDD regarding speed ». Atlas relit les extraits des deux sujets, identifie les données manquantes et cite les preuves locales ; il ne déclare pas de gagnant. « Et sur capacité ? » reprend les deux sujets dans la même discussion autorisée. La synthèse de fonctions sur exemples cherche aussi, en cas d'échec de sa grammaire initiale, une condition numérique et deux branches. L'examen externe accepte désormais le moteur fonction, dont entree contient exemples (entrainement, validation) et entree (nouvelle liste d'arguments distincte des exemples), et attendu reste le résultat externe. Dans l'entraînement en commun de plusieurs appareils, si la moyenne, la médiane et les contributions individuelles ne progressent pas, Atlas peut essayer une fraction de la mise à jour commune. Le carnet indique le pas fédéré retenu ; aucune baisse du score de validation n'est acceptée. Pour une matière dont le réseau est presque parfaitement maîtrisé, Atlas teste aussi une architecture plus petite, avec et sans distillation du parent. Cette expérience exige une réduction réelle des paramètres et aucun recul sur la validation et le meilleur test scellé. Le parent reste disponible. La RAM estimée n'est pas une mesure de consommation réelle. « Question documentée : capacitor electrical energy » ou « What is a capacitor? », « ¿Qué es un condensador? », « Was ist ein Kondensator? » recherche des passages locaux contenant tous les termes du sujet, sans traduction ni invention. Les hôtes distincts ne garantissent pas des sources indépendantes. Le curriculum ignore les pages dont le corps ne correspond plus à l'empreinte collectée. Dans les programmes natifs, sort accepte asc ou desc (entiers), take un nombre de 0 à 64 et group-count un champ texte (sortie liste de clé et nombre). Le concours distribué peut archiver une architecture alternative validée au lieu de la perdre ; elle reste inactive pour servir de donneur. Dans l'examen externe, le moteur document accepte entree avec question et extraits (liste de phrases) : attendu contient langue, sujet, extraits, ou null. Le bilan distingue couverture, réponses justes, refus attendus et stabilité du modèle ; il ne constitue pas un score d'intelligence générale.
 
 **Comment faire**
 
@@ -4193,7 +4279,7 @@ Ces budgets disent quelle part de ce PC peut servir au modèle réparti entre pl
 
 **Exemple** : PC de 32 Go que tu utilises aussi pour travailler : budget RAM à 16.
 
-**Conseil** : Ces budgets guident la répartition. Windows ne les impose pas. Avec un seul PC, tu peux ignorer cet écran.
+**Conseil** : Ces budgets guident la répartition. Windows ne les impose pas. Avec un profil de « Configuration », le processeur et les mémoires sont réglés là-bas, ou ici. Avec un seul PC, tu peux ignorer cet écran.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/cluster-ressources.webp" alt="Capture : Limiter les ressources de ce PC" width="620">
 
@@ -4806,13 +4892,13 @@ Ces réglages limitent la place prise par chaque archive et la fréquence commun
 - « Synchronisation » : 30 minutes au départ, 5 au minimum.
 - « Nombre maximum de sources Web » : 10 000 au départ.
 - « Versions historiques à garder » : trois versions par défaut, 0 pour désactiver, 30 au maximum ; les objets valides identiques ne sont pas recopiés.
-- « Synchroniser aussi après de nouveaux savoir-faire » : Atlas vérifie au plus une fois par minute en dehors du chat.
+- « Synchroniser aussi après de nouveaux savoir-faire » : en dehors du chat, au plus une fois par minute pour les fiches seules, et toutes les 15 minutes si la base complète est sauvegardée.
 - Coche « Sauvegarde portable » pour garder aussi les acquis neuronaux, les poids, les projets, les skills, les agents, les pièces jointes et la voix personnelle. La base complète est alors requise.
 - Appuie sur « Enregistrer ».
 
 **Exemple** : Un NAS presque plein : quota à 20 Gio.
 
-**Conseil** : La copie portable exige de la place temporaire locale ; les bases SQLite sont cohérentes chacune à leur instant, pas toutes à un instant global. Les objets anciens restent conservés même après réduction de l'historique, donc le quota peut finir par être atteint. Le débit est réduit pendant les réponses. Les modèles téléchargés, clés API, liaisons et caches ne sont pas archivés. Les archives sont en clair : choisis des supports privés. Pour récupérer, ouvre « Vérifier & réparer », puis « Reprendre mes données », et choisis le dossier AtlasVault ou une version de son sous-dossier history. La reprise vérifie les empreintes, s'effectue au redémarrage et n'est jamais lancée sans ton accord.
+**Conseil** : La copie portable exige de la place temporaire locale ; les bases SQLite sont cohérentes chacune à leur instant, pas toutes à un instant global. À chaque passage, Atlas retire les copies portables qu'aucune version conservée n'utilise et les copies interrompues, une heure au moins après leur écriture ; la place occupée et la place libérée s'affichent sous la destination. Compte environ deux fois la taille de ta base pour la dernière sauvegarde portable, et autant par version historique. Les fiches archivées, elles, sont toujours conservées. Sur un NAS, vide aussi la corbeille du partage : les fichiers remplacés ou retirés peuvent y rester. Dans les Propriétés de Windows, lis la ligne « Taille » : pour un partage réseau, « Taille sur le disque » peut afficher un chiffre bien plus grand que la réalité. La place vraiment utilisée se lit dans l'outil de stockage du NAS. Le débit est réduit pendant les réponses. Les modèles téléchargés, clés API, liaisons et caches ne sont pas archivés. Les archives sont en clair : choisis des supports privés. Pour récupérer, ouvre « Vérifier & réparer », puis « Reprendre mes données », et choisis le dossier AtlasVault ou une version de son sous-dossier history. La reprise vérifie les empreintes, s'effectue au redémarrage et n'est jamais lancée sans ton accord.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/bibliotheque-limites.webp" alt="Capture : Taille et rythme de l'archive" width="620">
 
@@ -5969,6 +6055,7 @@ Voir aussi : [Voir et éteindre ce qu'Atlas a créé](#creations) · [Faire trav
 | [Entraînement](#entrainer-memoire) | Modification du modèle à partir d'exemples, pour qu'il retienne quelque chose. |
 | [EPUB](#formats-fichiers) | Format de livre numérique, lisible sur liseuse et téléphone. |
 | [Examen scellé](#ia-se-developpe) | Questions jamais utilisées pour apprendre. Elles servent seulement à noter un réseau. |
+| [Extrême](#extreme) | Bouton de « Configuration » : l'apprentissage web et la lecture des sites travaillent en permanence, même quand tu te sers du PC. |
 | [Fiche de savoir-faire](#apprendre-site-suivi) | Résumé écrit par Atlas après la lecture d'un site : pannes, causes, mesures, solutions et sources. |
 | [Fiche technique (datasheet)](#savoir-technique) | Document du fabricant qui donne les valeurs et les limites d'un composant. |
 | [Fichier .env](#jeton-github) | Fichier texte qui garde tes clés et des réglages, sur ton PC. |
@@ -6015,6 +6102,7 @@ Voir aussi : [Voir et éteindre ce qu'Atlas a créé](#creations) · [Faire trav
 | [Poids](#poids-prepares) | Autre nom des paramètres d'un modèle. |
 | [Port](#ports-reseau) | Numéro de porte d'un programme sur un PC. L'adresse IP est la rue, le port est la porte. |
 | [Prêt éphémère](#parc-autres-pc) | Prêt de la puissance d'un PC qui s'arrête tout seul, après quelques heures ou à la fermeture d'Atlas. |
+| [Profil de puissance](#configuration) | Réglage tout prêt du processeur, de la carte graphique et de la mémoire : Silencieux, Équilibré ou Puissant. |
 | [Prompt](#poser-question) | Le texte de ta demande à l'IA. |
 | [PyTorch](#poids-prepares) | Outil de calcul utilisé pour entraîner des modèles. |
 | [Quantification](#alleger-ia) | Compression d'un modèle pour qu'il prenne moins de mémoire, avec une petite perte de précision. |

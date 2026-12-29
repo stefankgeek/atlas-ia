@@ -64,6 +64,61 @@ Pourquoi: Sans lui, l'écran reste simple. Aucune fonction n'est retirée : elle
 Comment: Ouvre « Paramètres », puis « Apparence & mode ». | Coche « Toujours montrer les outils et réglages avancés ».
 Exemple: Sans le Mode expert, « Activité en direct » est derrière « Plus d'outils », dans « Paramètres ».
 
+## configuration | Configuration : la puissance d'Atlas
+ouvre: power-open
+fenetre: power-dialog
+reglages: power-cpu power-gpu power-ram
+montre: #power-profiles
+questions: régler la puissance de mon pc ; menu configuration ; atlas prend trop de processeur ; limiter la carte graphique ; atlas va trop lentement, lui donner plus de puissance ; choisir un profil silencieux ; à quoi sert le profil équilibré
+mots: configuration puissance curseur slide profil silencieux équilibré puissant automatique processeur cpu gpu ram pourcentage limite
+voir: configuration-apprentissage configuration-horaire extreme tout-arreter
+Un seul écran règle ce qu'Atlas peut prendre sur ce PC : processeur, carte graphique et mémoire vive.
+Pourquoi: Ces limites étaient dispersées. Ici, tu changes une valeur une fois : l'intelligence évolutive, le Mini-datacenter et « Cluster intelligent » suivent. Un changement fait là-bas se voit ici aussi.
+Comment: Ouvre « Paramètres », puis « Configuration ». | Choisis un profil : Automatique, Silencieux, Équilibré ou Puissant. | Ou bouge un curseur : il s'applique dès que tu le lâches. | « Automatique » retire les limites et remet dans les autres écrans tes valeurs d'avant.
+Exemple: Tu travailles sur un gros document. « Silencieux » laisse à Atlas un quart du processeur et 40 % de la carte graphique.
+Conseil: Une carte graphique ne se bride pas. Atlas se repose entre deux calculs de fond, pour respecter la part choisie en moyenne : sa charge monte et descend. Le chat ne fait pas ces pauses. Un entraînement garde les limites qu'il avait à son départ. La mémoire réglée ici ne change pas la taille de l'IA du chat. Si ce PC prête sa puissance à un autre, le curseur du prêt s'affiche aussi.
+
+## configuration-apprentissage | Choisir quand Atlas apprend
+ouvre: power-open
+fenetre: power-dialog
+reglages: power-web-idle power-web-intensity power-site-idle power-site-intensity learning-power-idle learning-power-intensity site-power-idle site-power-intensity
+montre: .power-learn
+questions: apprendre seulement quand je n'utilise pas le pc ; atlas apprend pendant que je joue ; ralentir l'apprentissage web ; régler l'intensité de l'apprentissage ; apprendre même quand je me sers du pc
+mots: apprentissage intensité pc utilisé absent veille site web vitesse ralentir curseur
+voir: configuration extreme windows-fluide veille apprendre-site
+« Apprentissage web » et « Apprendre un site » ont chacun leur interrupteur et leur curseur d'intensité.
+Pourquoi: Tu peux vouloir lire un site vite, pendant que la veille reste discrète.
+Comment: Ouvre « Configuration », partie « Apprentissages ». | Coche « Seulement quand je n'utilise pas le PC » pour qu'il attende ton absence. | Règle « Intensité » : à 50 %, il se repose aussi longtemps qu'il travaille.
+Exemple: Intensité à 50 % : après une page lue en 10 secondes, Atlas attend 10 secondes. Une carte graphique limitée allonge encore ce repos.
+Conseil: Les mêmes réglages sont dans « Apprentissage web » et « Apprendre un site ». Atlas reprend après 2 minutes sans souris ni clavier. Il ne sait mesurer ton activité que sous Windows. « Garder Windows fluide », dans « Protection du PC », change les deux interrupteurs d'un coup.
+
+## extreme | Extrême : apprendre sans pause
+ouvre: power-open
+fenetre: power-dialog
+montre: .power-extreme
+questions: à quoi sert le bouton extrême ; apprendre en permanence ; apprentissage permanent ; couper extrême ; atlas apprend jour et nuit
+mots: extrême extreme permanent continu pause jour nuit fond maximum apprentissage
+voir: configuration-apprentissage tout-arreter protection-pc veille
+« Extrême » fait travailler l'apprentissage web et « Apprendre un site » en permanence, même quand tu te sers du PC.
+Pourquoi: Tu veux qu'Atlas apprenne le plus possible, et tu acceptes que ton PC soit moins fluide.
+Comment: Ouvre « Configuration ». | Appuie sur « Extrême », puis confirme. | Pour l'éteindre, appuie sur « Couper Extrême » ou sur « Tout arrêter ».
+Exemple: Tu as 20 thèmes et 40 sites dans ta liste. Les recherches s'enchaînent au lieu de partir une fois par heure.
+Conseil: Windows peut ramer et le PC consomme davantage. Tes questions passent toujours en premier. La limite du processeur, la protection contre la chaleur et les règles des sites restent actives. Extrême ignore l'intensité, les heures choisies et la limite de la carte graphique. Il reste allumé après un redémarrage. Quand il ne trouve plus rien de nouveau, il espace ses recherches, jusqu'à une par heure.
+
+## configuration-horaire | Changer de puissance à certaines heures
+ouvre: power-open
+fenetre: power-dialog
+reglages: power-plan-on power-plan-profile power-plan-start power-plan-end
+montre: #power-plan
+questions: pleine puissance la nuit ; programmer la puissance ; changer de profil automatiquement ; régler un horaire de puissance
+mots: horaire heure nuit programmer puissance profil planning soir matin
+voir: configuration extreme apprendre-site-reglages
+Entre deux heures, Atlas prend un autre profil, puis revient tout seul à tes réglages.
+Pourquoi: La nuit, ton PC est libre. Le jour, tu veux le garder pour toi.
+Comment: Ouvre « Configuration », partie « Horaire ». | Coche « Changer de profil à certaines heures ». | Choisis le profil, l'heure de début et l'heure de fin.
+Exemple: « Puissant » de 22 h à 7 h, et « Silencieux » le reste du temps.
+Conseil: Atlas doit être ouvert et le PC allumé. Pendant l'horaire, une limite changée dans un autre écran est refusée, avec un message : elle serait effacée aussitôt. Même heure aux deux endroits : le profil vaut toute la journée.
+
 ## protection-pc | Protéger mon PC de la chaleur
 ouvre: protection-open
 fenetre: protection-dialog
@@ -85,24 +140,24 @@ reglages: fluidity-mode
 montre: #fluidity-mode
 questions: windows rame quand atlas travaille ; le menu démarrer ne répond plus ; la barre des tâches est bloquée ; mon pc rame ; atlas ralentit mon pc ; les tâches de fond attendent
 mots: fluide lag rame ralentir windows barre tâches menu démarrer bloqué fond attendre priorité
-voir: tout-arreter charge-pc apprendre-site atlas-lent
+voir: tout-arreter configuration-apprentissage charge-pc apprendre-site atlas-lent
 Quand tu te sers du PC, les tâches de fond d'Atlas attendent. Elles reprennent après 2 minutes sans souris ni clavier.
 Pourquoi: La carte graphique qui fait tourner ton IA affiche aussi ton écran. Occupée pendant des heures, elle laisse la barre des tâches et le menu Démarrer attendre leur tour.
 Comment: Ouvre « Paramètres », puis « Protection du PC ». | Dans « Garder Windows fluide », choisis « Attendre » ou « Continuer à pleine vitesse ». | La ligne du dessous dit si Atlas te voit utiliser le PC.
 Exemple: Tu lances la lecture d'un site de 2000 pages. Atlas lit pendant que tu es absent, et s'arrête dès que tu bouges la souris.
-Conseil: « Apprendre un site », la veille web et les séances automatiques attendent. Le chat, l'agent et une séance que tu viens de lancer toi-même n'attendent pas : Windows peut encore ralentir pendant une réponse. Un jeu ou un film en plein écran compte comme une utilisation. Fonctionne sous Windows seulement.
+Conseil: « Apprendre un site », la veille web et les séances automatiques attendent. Le chat, l'agent et une séance que tu viens de lancer toi-même n'attendent pas : Windows peut encore ralentir pendant une réponse. Un jeu ou un film en plein écran compte comme une utilisation. Ce choix règle aussi les deux apprentissages de « Configuration ». Fonctionne sous Windows seulement.
 
 ## tout-arreter | Tout arrêter d'un coup
 ouvre: -
 montre: #stop-all
-questions: comment tout arrêter ; arrêter atlas ; mon pc chauffe ; mon pc rame ; libérer la mémoire ; stopper une tâche
-mots: arrêter stop couper urgence chauffe rame libérer mémoire
-voir: charge-pc activite atlas-lent
-« Tout arrêter », en bas du menu, coupe ce qu'Atlas est en train de faire et retire l'IA de la mémoire.
+questions: comment tout arrêter ; arrêter atlas ; mon pc chauffe ; mon pc rame ; libérer la mémoire ; stopper une tâche ; reprendre après tout arrêter ; à quoi sert le bouton reprendre ; pourquoi plus rien ne démarre tout seul
+mots: arrêter stop couper urgence chauffe rame libérer mémoire reprendre relancer
+voir: configuration extreme charge-pc activite atlas-lent
+« Tout arrêter », en bas du menu, coupe tout ce que fait Atlas et retire l'IA de la mémoire. Rien ne repart tout seul avant « Reprendre ».
 Pourquoi: Ton PC retrouve toute sa puissance, par exemple avant un jeu.
-Comment: Appuie sur « Tout arrêter ». | Lis la ligne en haut du chat : elle dit ce qui a été arrêté. | Reprends quand tu veux : ta prochaine question recharge l'IA.
-Exemple: Réponse, téléchargement, Studio, Explorateur, Professeur, Examen, veille web et entraînement s'arrêtent ensemble.
-Conseil: Rien n'est effacé et le téléchargement reprendra où il en était. Les tâches automatiques attendent leur prochain horaire. L'installation d'un logiciel, comme Docker, va jusqu'au bout pour ne pas l'abîmer.
+Comment: Appuie sur « Tout arrêter ». | Lis la ligne en haut du chat : elle dit ce qui a été arrêté. | Le bouton devient « Reprendre ». Appuie dessus pour relancer ce qui était coupé, avec tes réglages de base. | Le chat répond toujours : ta prochaine question recharge l'IA.
+Exemple: Réponse, téléchargement, Studio, Explorateur, Professeur, Examen, veille web, entraînement, Extrême, intelligence évolutive et prêt de ce PC s'arrêtent ensemble.
+Conseil: Rien n'est effacé et le téléchargement reprendra où il en était. Même après une fermeture d'Atlas, les apprentissages et les travaux programmés attendent « Reprendre ». Un simple rappel sonne quand même. « Reprendre » laisse Extrême éteint et ne relance pas une séance que tu avais lancée à la main. La protection contre la chaleur arrête tout de la même façon. L'installation d'un logiciel, comme Docker, va jusqu'au bout pour ne pas l'abîmer.
 
 ## tout-installer | Tout installer en une fois
 ouvre: diag-open

@@ -23,7 +23,7 @@ La fenêtre de démarrage et la page du téléphone prennent aussi le thème cho
 
 > **Projet expérimental.** Les versions portent le suffixe `-exp`. Lis [Ce qui est vérifié](#ce-qui-est-vérifié-et-ce-qui-ne-lest-pas) avant de t'y fier.
 
-## En préparation : 0.67 (expérimentale, pas encore publiée)
+## En préparation : 0.69 (expérimentale, pas encore publiée)
 
 - **Compétences enchaînées** : en Indépendance stricte, Atlas compose jusqu'à huit étapes vérifiées, par exemple « Convertis 0x2A en décimal puis ajoute 5 », et un routeur appris reconnaît ces demandes en français et en anglais.
 - **Réponses tirées de ses notes** : synthèse par aspects, comparaison de deux sujets et questions en quatre langues, toujours avec les extraits cités et ce qui manque.
@@ -40,6 +40,7 @@ La 0.66.0 réunit les travaux des versions 0.65, 0.65.1 et 0.65.2, qui n'ont pas
 - « Ses progrès » relie les sources autorisées, les compétences et les réseaux. Les anciennes réussites sont contrôlées à nouveau, et une régression est signalée.
 - Cohérence des longues discussions, et moteur Strata facultatif.
 
+- 0.66.1 : la sauvegarde portable retire les anciennes copies de la base devenues inutiles, au lieu de grossir jusqu'au quota.
 - Sauvegardes parallèles sur plusieurs disques/NAS, reprise ciblée, historique vérifié, suivi par destination et dans le chat. Option de sauvegarde portable (base, réseaux entraînés, projets, skills, agents, voix) et reprise contrôlée sur un nouveau PC.
 - Indication d'apprentissage neuronal fondée sur le fichier installé et les ressources, sans remplacer les badges du catalogue.
 - Installation automatique d'une IA locale adaptée ; les anciens alias Atlas restent facultatifs.
@@ -152,6 +153,7 @@ un premier examen et lancer une première leçon. Rien ne démarre sans un clic,
 - **Se relier à ton quotidien**, si tu l'ouvres : Gmail, Agenda et Drive, un navigateur à part, tes logiciels Windows et ton téléphone.
 - **Appeler du renfort**, si tu le veux : IA en ligne gratuites, outils MCP ou autres PC.
 - **Expérimenter** : fabriquer une variante d'une IA et la comparer à l'originale sur les mêmes questions.
+- **Régler sa puissance** : « Configuration » dose le processeur, la carte graphique et la mémoire, et choisit quand Atlas apprend. « Tout arrêter » coupe tout jusqu'à « Reprendre ».
 - **Protéger ton PC** : arrêt si la carte graphique chauffe trop, bouton « Tout arrêter », contrôle de tes appareils, de ton site et de ton code.
 
 ![Le catalogue des IA](docs/captures/catalogue.webp)
@@ -712,8 +714,12 @@ Un second système, **expérimental**, à côté du modèle de langage. Ses rés
 | [Apparence](docs/MANUEL.md#apparence) | Cinq thèmes clairs, six sombres, ou comme Windows, dès la fenêtre de démarrage. |
 | [Mode expert](docs/MANUEL.md#mode-expert) | Montre tout le temps les outils et réglages avancés, sinon rangés à un clic. |
 | [Windows fluide](docs/MANUEL.md#windows-fluide) | Les tâches de fond attendent quand tu te sers du PC et reprennent en ton absence. |
+| [Configuration](docs/MANUEL.md#configuration) | Règle la puissance d'Atlas avec des curseurs, des profils et un horaire, et choisit quand il apprend. |
+| [Choisir quand Atlas apprend](docs/MANUEL.md#configuration-apprentissage) | Apprentissage web et lecture d'un site : seulement quand tu n'utilises pas le PC, et à l'intensité que tu veux. |
+| [Horaire de puissance](docs/MANUEL.md#configuration-horaire) | Un autre profil entre deux heures, par exemple « Puissant » la nuit. |
+| [Extrême](docs/MANUEL.md#extreme) | Apprentissage web et lecture des sites en permanence, même quand tu te sers du PC. |
 | [Protection du PC](docs/MANUEL.md#protection-pc) | Arrête Atlas si la carte graphique chauffe trop ou si la mémoire vive manque. |
-| [Tout arrêter](docs/MANUEL.md#tout-arreter) | Coupe ce qu'Atlas est en train de faire et libère la mémoire. |
+| [Tout arrêter](docs/MANUEL.md#tout-arreter) | Coupe tout ce que fait Atlas et libère la mémoire, jusqu'à « Reprendre ». |
 | [Atlas Neural Live](docs/MANUEL.md#neural-live) | Atlas en 3D et en direct : processus, cœurs, carte graphique, IA, experts, mémoire, appareils et paquets. Les neurones créés par Atlas y apparaissent un par un, en doré pendant 24 heures. Uniquement du mesuré. Dans Atlas ou dans sa propre fenêtre, aux couleurs du thème choisi. |
 | [Le noyau](docs/MANUEL.md#noyau) | Ton PC et tes appareils un par un : connecté ou non, télécommande ou calcul, charge, agent et skill en cours. |
 | [Jauges](docs/MANUEL.md#charge-pc) | CPU, GPU, RAM et VRAM en direct, en bas du menu. |
@@ -1035,7 +1041,7 @@ testés séparément ; aucune exécution de projet utilisateur. Fonctionne
 localement sur CPU sans LLM en mode strict. La compréhension universelle,
 la programmation libre et l'autonomie générale restent non démontrées.
 
-### Version 0.67.0-exp, en préparation : coopération des compétences et évolution vérifiable
+### Version 0.69.0-exp, en préparation : coopération des compétences et évolution vérifiable
 
 Version basée sur la 0.66, pas encore publiée. Le mode strict accepte une chaîne typée
 de huit étapes au maximum, avec transfert de valeurs entre compétences,
@@ -1053,7 +1059,7 @@ ou changement de thème ; Ollama reste disponible. Voir la note
 
 [Manuel : collaboration neuronale, chaînes et projets natifs](docs/MANUEL.md#cooperation-native).
 
-**0.67 — lot d'approfondissement** : routeur neuronal local entraîné par
+**0.69 — lot d'approfondissement** : routeur neuronal local entraîné par
 classification douce sur des formulations FR/EN, extraction et contrôle
 séparés des arguments ; fusion expérimentale de réseaux de même architecture
 avec validation et test scellé ; inférence causale exacte sur modèles binaires
@@ -1061,20 +1067,20 @@ fournis ; savoir-faire numériques réutilisables dans la bibliothèque de skill
 existante, avec création explicitement demandée et contrôles réservés.
 [Manuel : routeur appris et savoir-faire natifs](docs/MANUEL.md#intelligence-native).
 
-**0.67 — approfondissement multimoteur :** une synthèse documentaire par
+**0.69 — approfondissement multimoteur :** une synthèse documentaire par
 aspects, un graphe de programmes natifs à branches et sorties multiples,
 la division/recomposition contrôlée de groupes neuronaux, la médiane
 fédérée si la moyenne régresse et un examen multimoteur sans apprentissage
 du corpus d'examen. Les contrôles internes ne prouvent pas l'autonomie
 universelle. Voir le [manuel](docs/MANUEL.md#intelligence-native).
 
-**0.67 — distillation entre architectures :** DNGE compare sur CPU deux
+**0.69 — distillation entre architectures :** DNGE compare sur CPU deux
 entraînements identiques en budget, l'un imitant un donneur archivé de la
 même tâche. Le transfert doit battre le témoin et le réseau actif sur
 validation, puis ne pas régresser sur le test scellé. Aucun LLM requis ;
 le transfert reste limité aux tâches compatibles.
 
-**0.67 — contexte documentaire et induction conditionnelle :** comparaison
+**0.69 — contexte documentaire et induction conditionnelle :** comparaison
 FR/EN de deux sujets sur un aspect à partir d'extraits actifs ; reprise d'un
 autre aspect dans la même discussion. La synthèse inductive peut aussi
 chercher une condition numérique et deux expressions à partir d'exemples.
@@ -1082,12 +1088,12 @@ L'examen externe contrôle une nouvelle entrée, distincte des exemples.
 En secours, un pas fédéré réduit peut conserver les progrès utiles de
 contributions distribuées hétérogènes, sans accepter de régression mesurée.
 
-**0.67 — compression neuronale mesurée :** pour les matières presque
+**0.69 — compression neuronale mesurée :** pour les matières presque
 parfaitement maîtrisées, comparaison de deux entraînements d'un réseau
 élagué (avec ou sans distillation). Activation uniquement à taille
 réduite et sans régression de validation ni du meilleur test scellé.
 
-**0.67 — lots 7 à 12, nouveaux moteurs natifs expérimentaux :** questions
+**0.69 — lots 7 à 12, nouveaux moteurs natifs expérimentaux :** questions
 documentées FR/EN/ES/DE, extraits locaux sourcés, vérification de l'intégrité
 des pages collectées avant priorisation du curriculum, regroupement/tri/
 limitation dans les programmes natifs, archivage d'un réseau distribué

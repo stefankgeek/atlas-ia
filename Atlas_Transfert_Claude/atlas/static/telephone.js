@@ -115,7 +115,7 @@ async function tick(){
   if(document.hidden)return;
   if($("app").hidden){if($("pair").hidden)start();return}
   try{
-    const n=(await api("/api/plus/avis?n=0")).waiting;$("waiting").textContent=n;$("waiting").hidden=!n;linked(true);
+    const w=await api("/api/plus/avis?n=0"),n=w.waiting;stopped(w.paused);$("waiting").textContent=n;$("waiting").hidden=!n;linked(true);
     if(st.tab==="work")await loadWork();if(st.tab==="tasks")await loadTasks();if($("error").dataset.net){say("");delete $("error").dataset.net}
     await share();
   }catch(e){if(!$("app").hidden){linked(false);say(e);$("error").dataset.net="1"}}
@@ -178,7 +178,8 @@ $("pair-form").onsubmit=async e=>{
 $("send-form").onsubmit=send;$("stop").onclick=()=>api("/api/chat/stop",{}).catch(say);
 $("message").onkeydown=e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey))send(e)};
 $("chats").onchange=()=>openChat($("chats").value).catch(say);$("new").onclick=()=>{$("chats").value="0";openChat(0).catch(say);$("message").focus()};
-$("stop-all").onclick=async()=>{if(!confirm("Arrêter tout ce qu'Atlas est en train de faire ? Rien n'est effacé."))return;try{await api("/api/stop-all",{});say("");tick()}catch(e){say(e)}};
+function stopped(on){const b=$("stop-all");st.paused=!!on;b.textContent=on?"Reprendre":"Tout arrêter";b.className=on?"":"danger";b.title=on?"Relance ce que « Tout arrêter » avait coupé, sans Extrême":"Coupe tout ce qu'Atlas est en train de faire, jusqu'à « Reprendre »"}
+$("stop-all").onclick=async()=>{if(!st.paused&&!confirm("Arrêter tout ce qu'Atlas est en train de faire ? Rien n'est effacé, et rien ne repart avant « Reprendre »."))return;try{await api(st.paused?"/api/resume-all":"/api/stop-all",{});say("");tick()}catch(e){say(e)}};
 document.querySelectorAll("nav button").forEach(b=>{b.onclick=()=>show(b.dataset.tab)});document.addEventListener("visibilitychange",tick);setInterval(tick,4000);
 const scanned=location.hash.match(/^#(\d{8})$/);if(scanned){$("code").value=scanned[1];history.replaceState(null,"","/")}
 if(scanned)pairing();else start();

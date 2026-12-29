@@ -174,6 +174,34 @@ class Parc:
         """Un travail est en cours. Une IA répartie prête à répondre ne compte pas."""
         return bool(self.strategy.running or self.learning.running or self.queue.view()["rows"])
 
+    @property
+    def held(self):
+        """« Tout arrêter » : rien ne part tout seul avant « Reprendre »."""
+        power = getattr(self.state, "power", None)
+        return power is not None and power.paused
+
+    def joined(self):
+        return Join.status(self)
+
+    def lending_out(self):
+        """Nom du PC à qui celui-ci prête sa puissance en ce moment, ou rien."""
+        s = self.joined()
+        return (s["to"] or s["host"]) if s and s["running"] else ""
+
+    def stop_lending(self):
+        """« Tout arrêter » coupe aussi le prêt, sans défaire la liaison."""
+        was = bool(self.lending_out())
+        Join.halt()
+        return was
+
+    def wake(self, active):
+        """« Reprendre » : le prêt de ce PC et l'IA répartie que « Tout arrêter » avait coupés."""
+        Join.resume(self)
+        if active and self.gate and not self.strategy.active and all(i in self.tunnels for i in active["devices"]):
+            self.strategy.active = active
+            self.sharing |= set(active["devices"])
+            self.remember_active(active)
+
     def halt(self):
         """Arrêt d'urgence : tout calcul s'arrête sur tous les appareils, et la mémoire prêtée est rendue."""
         self.strategy.halt()
@@ -726,7 +754,7 @@ class Parc:
         Join.tick(self)
         if self.state.chat_lock.locked():
             self.last_chat = time.time()
-        if not self.config["on"]:
+        if not self.config["on"] or self.held:
             self.learning.connected([], False, True)
             return
         old = self.config["bench"].get("materiel")
@@ -1171,6 +1199,8 @@ class Join:
     def resume(cls, parc, opening=False):
         if opening and (cls.config(parc) or {}).get("fin"):     # Atlas avait été coupé sans se fermer proprement
             cls.leave(parc)
+        if opening and parc.held:                               # « Tout arrêter » vaut aussi après une fermeture
+            return
         if (cls.status(parc) or {}).get("enabled") and not (cls.proc and cls.proc.poll() is None):
             cls.proc = cls.command(parc, "travailler")
             from ..ollama import bind_to_parent

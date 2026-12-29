@@ -40,6 +40,10 @@ Voir [l'historique](HISTORIQUE.md), le [guide](GUIDE_INSTALLATION.md) et le menu
 
 Tes données sont dans `%LOCALAPPDATA%\Atlas IA Local`, pas dans ce dossier. Une mise à jour n'y touche pas.
 
+### Configuration (0.68.0-exp)
+
+« Paramètres », puis « Configuration » : curseurs du processeur, de la carte graphique et de la mémoire, profils, horaire, intensité des apprentissages et « Extrême ». Le code est dans `atlas/puissance.py`, les réglages dans `puissance.json`. Le profil « Automatique », celui de départ, ne change rien aux réglages existants.
+
 ### Strata (0.65.1, publié avec la 0.66)
 
 Le profil facultatif de « Cluster intelligent → Autre moteur local » relie Atlas à un serveur [Strata](https://github.com/T-Crypt/strata) démarré sur le même PC. Voir [la note d'intégration](docs_transfert/PLAN_0651_STRATA.md). Aucun changement d'Ollama, de thème, de poids Atlas ou d'apprentissage autonome.
@@ -126,7 +130,7 @@ testés séparément ; aucune exécution de projet utilisateur. Fonctionne
 localement sur CPU sans LLM en mode strict. La compréhension universelle,
 la programmation libre et l'autonomie générale restent non démontrées.
 
-### Version 0.67.0-exp, en préparation : coopération et autonomie vérifiable
+### Version 0.69.0-exp, en préparation : coopération et autonomie vérifiable
 - Composition native typée : « Convertis 0x2A en décimal puis ajoute 5 », ou
   « Chaîne native : » suivie d'étapes JSON ; résultats neuronaux uniquement
   vérifiés, repli exact identifié.
@@ -139,14 +143,14 @@ la programmation libre et l'autonomie générale restent non démontrées.
   bilan de composition quotidien dans « Ses progrès ».
 - Note, limites et plan de recherche : [PLAN_067_AUTONOMIE.md](docs_transfert/PLAN_067_AUTONOMIE.md).
 
-**0.67 — approfondissement :** un routeur neuronal local apprend à choisir
+**0.69 — approfondissement :** un routeur neuronal local apprend à choisir
 cinq compétences et à composer un plan ; le contrôle des arguments et
 l'exécution restent bornés. DNGE expérimente une fusion de réseaux compatibles,
 l'inférence causale distingue observation et intervention, et les savoir-faire
 numériques appris par exemples sont conservés dans la bibliothèque de skills
 existante sur commande explicite. Aucun nouveau moteur LLM requis pour ces voies.
 
-**0.67 — approfondissement multimoteur :** synthèse locale par aspects
+**0.69 — approfondissement multimoteur :** synthèse locale par aspects
 avec citations et lacunes déclarées, graphes natifs à sorties multiples,
 division/recomposition de groupes neuronaux sous contrôle DNGE, médiane
 fédérée de secours et examen multimoteur par cas fournis. Le contrôle

@@ -1,6 +1,8 @@
 import json
+import os
 import sqlite3
 import tempfile
+import time
 import unittest
 from contextlib import closing
 from pathlib import Path
@@ -97,6 +99,119 @@ class MultipleVaultTests(VaultFixture):
         self.addCleanup(self.v.close)
         self.assertEqual(self.v.status()["config"]["extra_destinations"], [])
         self.assertTrue(self.run_sync()["result"]["ok"])
+
+
+class CleanupTests(VaultFixture):
+    """La sauvegarde portable ne garde que les copies utiles aux versions conservées."""
+    def setUp(self):
+        super().setUp()
+        from atlas import mesdonnees
+        places = mesdonnees.Places(data=self.data, home=self.root/"home", local=self.root/"local", app=self.root/"app")
+        p = patch("atlas.mesdonnees.Places", return_value=places)
+        p.start()
+        self.addCleanup(p.stop)
+        self.archive = self.a / "AtlasVault"
+
+    def portable(self, history):
+        self.cfg = self.v.configure({**self.cfg, "extra_destinations": [], "backup_intelligence": True, "history_count": history})["config"]
+
+    def age(self, *files):
+        for p in files or [p for p in self.archive.rglob("*") if p.is_file()]:
+            os.utime(p, (time.time() - 7200,) * 2)
+
+    def bases(self):
+        return [p for p in (self.archive / "recovery_objects").rglob("*") if p.is_file() and p.read_bytes()[:16] == b"SQLite format 3\x00"]
+
+    def passes(self, n):
+        for i in range(n):
+            self.memory.add_note(f"Acquis {time.time_ns()}", "Suite")
+            r = self.run_sync()
+            self.assertTrue(r["result"]["ok"], r)
+            self.age()
+        return r
+
+    def test_les_anciennes_bases_sont_retirees(self):
+        from atlas.vault_pack import read
+        self.portable(0)
+        r = self.passes(5)
+        self.assertLessEqual(len(self.bases()), 2)
+        self.assertGreater(r["result"]["freed_bytes"], 0)
+        real = sum(p.stat().st_size for p in self.archive.rglob("*") if p.is_file())
+        self.assertAlmostEqual(r["result"]["used_gib"], real / 1024**3, places=3)
+        self.run_sync()
+        self.assertEqual(len(self.bases()), 1)
+        read(self.archive)
+
+    def test_chaque_version_historique_reste_restaurable(self):
+        from atlas.vault_pack import read
+        self.portable(2)
+        self.passes(5)
+        self.run_sync()
+        versions = list((self.archive / "history").iterdir())
+        self.assertEqual(len(versions), 2)
+        for v in versions:
+            read(v)
+        self.assertEqual(len(self.bases()), 2)
+
+    def test_copie_recente_ou_catalogue_illisible_rien_n_est_retire(self):
+        self.portable(1)
+        self.passes(2)
+        recent = self.archive / "recovery_objects/ab" / ("ab" * 32)
+        recent.parent.mkdir(exist_ok=True)
+        recent.write_bytes(b"autre PC")
+        self.v._prune_recovery(self.archive)
+        self.assertTrue(recent.is_file())
+        self.age(recent)
+        catalog = self.archive / "catalog.json"
+        good = catalog.read_bytes()
+        catalog.write_bytes(b"{")
+        self.v._prune_recovery(self.archive)
+        self.assertTrue(recent.is_file())
+        catalog.write_bytes(good)
+        self.v._prune_recovery(self.archive)
+        self.assertFalse(recent.exists())
+
+    def test_quota_atteint_par_d_anciennes_copies_se_libere(self):
+        self.portable(0)
+        self.passes(1)
+        old = self.archive / "recovery_objects/cd" / ("cd" * 32)
+        old.parent.mkdir(exist_ok=True)
+        with old.open("wb") as f:
+            f.truncate(2 * 1024**3)       # au-delà du quota de 1 Gio
+        self.age(old)
+        self.memory.add_note("Après le quota", "Suite")
+        r = self.run_sync()
+        self.assertTrue(r["result"]["ok"], r)
+        self.assertFalse(old.exists())
+
+    def test_copies_interrompues_retirees_mais_pas_les_fichiers_etrangers(self):
+        self.portable(0)
+        self.passes(1)
+        partial, foreign = self.archive / ".snapshot-abc", self.archive / "recovery_objects/notes.txt"
+        partial.write_bytes(b"x")
+        foreign.write_bytes(b"x")
+        self.age(partial, foreign)
+        self.assertTrue(self.run_sync()["result"]["ok"])
+        self.assertFalse(partial.exists())
+        self.assertTrue(foreign.exists())
+
+    def test_dossiers_de_travail_locaux_abandonnes(self):
+        lost, fresh, other = self.data / "tmpnjzi1jlf", self.data / "sauvegarde-en-cours-x", self.data / "tmpabcdefgh"
+        for p in (lost, fresh, other):
+            p.mkdir()
+            (p / "atlas.sqlite3").write_bytes(b"x")
+        (other / "personnel.txt").write_bytes(b"x")
+        self.age(lost, other)
+        self.v._clean_local()
+        self.assertEqual([lost.exists(), fresh.exists(), other.exists()], [False, True, True])
+
+    def test_delai_apres_apprentissage(self):
+        self.portable(0)
+        self.assertEqual(self.v._learning_delay(), 900)
+        self.v.configure({**self.cfg, "interval_minutes": 5})
+        self.assertEqual(self.v._learning_delay(), 300)
+        self.v.configure({**self.cfg, "backup_intelligence": False, "backup_database": False})
+        self.assertEqual(self.v._learning_delay(), 60)
 
 
 class RecoveryTests(VaultFixture):

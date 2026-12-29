@@ -52,7 +52,7 @@ from .neural_live import paquets
 
 STATIC = Path(__file__).parent / "static"
 DATA = Path(os.getenv("LOCALAPPDATA", Path.home() / ".local/share")) / "Atlas IA Local"
-SCREEN = ("/app.js","/code.js","/agent.js","/telecharger.js","/atelier.js","/savoir.js","/puce.js","/parc.js","/voisins.js","/noyau.js","/creations.js","/creations.css","/neural.js","/neural-page.js","/style.css","/themes.css","/atelier.css","/parc.css","/noyau.css","/neural.css")   # fichiers de l'interface
+SCREEN = ("/app.js","/code.js","/agent.js","/telecharger.js","/atelier.js","/savoir.js","/puce.js","/parc.js","/voisins.js","/noyau.js","/creations.js","/creations.css","/puissance.js","/puissance.css","/neural.js","/neural-page.js","/style.css","/themes.css","/atelier.css","/parc.css","/noyau.css","/neural.css")   # fichiers de l'interface
 PUCE = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'"   # puces imitées : du calcul, sans aucun accès au réseau ni aux données
 QUIET = {"/api/neural","/api/neural/window"}   # Atlas Neural Live ne se montre pas lui-même
 MAX_BODY = 36 * 1024 * 1024   # fichiers joints de 25 Mo encodés en base64
@@ -104,6 +104,9 @@ class State:
         from .background import EngineShare
         from .explorer import Explorer
         self.share=EngineShare(self.engine,self.chat_lock)   # le chat passe avant les tâches autonomes
+        from .puissance import Power
+        self.power=self.share.power=self.learner.power=Power(path)   # v0.68.0 : « Configuration »
+        self.engine.threads=self.power.threads
         self.explorer=Explorer(path,self.memory,self.share,self.direction)   # v0.14.0
         from .site_web import SiteLearner
         self.sites=SiteLearner(path,self.memory,self.share)   # v0.37.0 : apprendre un site entier
@@ -145,7 +148,7 @@ class State:
             self.evolver.from_studio(report,root)
         self.studio.on_success=on_success
         # Intelligence évolutive (ACEE, DNGE, ANRE, Guardian) : rien ne démarre sans activation explicite.
-        self.evolutive=Evolutive(path)
+        self.evolutive=Evolutive(path,autostart=not self.power.paused)
         from .comprehension import Journal
         self.journal=Journal(path)   # v0.63.0 : des nombres par jour, jamais un texte
         self.explorer.allowed=self.sites.allowed=self.topics.allowed=self.teacher.allowed=self.lab.allowed=lambda:self.evolutive.mode!="strict"
@@ -173,7 +176,9 @@ class State:
         from .protection import Protection
         self.protection=Protection(self)
         from .fluidite import Fluidity
-        self.fluidity=self.evolution.calm=Fluidity(path,self.share)   # v0.57.0 : les tâches de fond laissent la place
+        self.fluidity=self.evolution.calm=self.learner.calm=Fluidity(path,self.share)   # v0.57.0 : les tâches de fond laissent la place
+        self.fluidity.power=self.evolution.power=self.power
+        self.evolver.halted=self.skill_import.halted=lambda:self.power.paused
         from .neurolab import NeuralLab
         self.neurolab=NeuralLab(self)   # v0.33.0
         from .pcb import Workshop
@@ -196,6 +201,8 @@ class State:
         from .neural_live.carte import Live
         from .neural_live.fenetre import Window
         self.neural_live=Live(self);self.neural_window=Window()   # v0.59.0 : Atlas Neural Live
+
+        self.power.start(self)
 
     def uncensored_view(self,names=None):
         """Modèle sans refus du chat (v0.22.0) : taille adaptée à ce PC, recalculée à chaque lecture car le matériel peut changer."""
@@ -291,6 +298,7 @@ class State:
         self.pcb.close()
         self.protection.close()
         self.fluidity.close()
+        self.power.close()
         self.speech.close()
         self.evolutive.close()
         self.skill_import.close()
@@ -452,7 +460,7 @@ class Handler(BaseHTTPRequestHandler):
                 status = self.state.engine.status()
                 status.update(progress=self.state.progress, data_path=str(self.state.path),studio_active=self.state.studio.active,cluster_count=len(self.state.cluster.list())+len(self.state.parc.exchange.linked()),online_models=self.state.online.choices(),evolution_active=self.state.evolution.running,evolutive_mode=self.state.evolutive.mode,uncensored=self.state.uncensored_view(status.get("models",[])))
                 from . import interface
-                status.update(protection=self.state.protection.alert,default_model=interface.load(self.state.path)["default_model"])
+                status.update(protection=self.state.protection.alert,default_model=interface.load(self.state.path)["default_model"],paused=self.state.power.paused,extreme=self.state.power.extreme)
                 self.json(status)
             elif path == "/api/noyau":
                 self.json(self.state.core.view())   # appareils connectés, charge, agent et skill en cours
@@ -551,6 +559,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(self.state.protection.view())
             elif path == "/api/fluidity":
                 self.json(self.state.fluidity.view())
+            elif path == "/api/puissance":
+                self.json(self.state.power.view())
             elif path == "/api/router":
                 self.json(self.state.router.view())
             elif path == "/api/interface":
@@ -701,7 +711,11 @@ class Handler(BaseHTTPRequestHandler):
             elif path.startswith("/api/creations/"):
                 self.json(self.state.briques.post(path[len("/api/creations/"):],data))
             elif path.startswith("/api/parc/"):
-                self.json(self.state.parc.post(path[len("/api/parc/"):],data))
+                action=path[len("/api/parc/"):];mine=action=="appareil" and data.get("id")=="pc"
+                if mine:self.state.power.guard("parc",data.get("limits") or {})
+                r=self.state.parc.post(action,data)
+                if mine:self.state.power.took("parc")
+                self.json(r)
             elif path == "/api/activity/config":
                 self.state.activity.configure(data); self.json(self.state.activity.view())
             elif path == "/api/neural/window":
@@ -902,6 +916,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(self.state.protection.configure(data))
             elif path == "/api/fluidity":
                 self.json(self.state.fluidity.configure(data))
+            elif path == "/api/puissance":
+                self.json(self.state.power.configure(data))
             elif path == "/api/router":
                 self.json(self.state.router.configure(data))
             elif path == "/api/router/try":
@@ -913,6 +929,9 @@ class Handler(BaseHTTPRequestHandler):
             elif path == "/api/stop-all":
                 from .arret import stop_all
                 self.json(stop_all(self.state))
+            elif path == "/api/resume-all":
+                from .arret import resume_all
+                self.json(resume_all(self.state))
             elif path == "/api/models/default":
                 self.json(self.state.installed.set_default(str(data.get("name",""))))
             elif path == "/api/models/load":
@@ -975,7 +994,8 @@ class Handler(BaseHTTPRequestHandler):
             elif path == "/api/strata/update/status":
                 self.json(self.state.strata_maintenance.view())
             elif path == "/api/resources/config":
-                self.json(save_limits(self.state.path,data))
+                self.state.power.guard("cluster",data)
+                saved=save_limits(self.state.path,data);self.state.power.took("cluster");self.json(saved)
             elif path == "/api/managed/config":
                 self.json(save_managed(self.state.path,data))
             elif path == "/api/evolution/config":
@@ -1209,7 +1229,9 @@ class Handler(BaseHTTPRequestHandler):
                 elif name=="resume":self.json(evo.resume())
                 elif name=="emergency":self.json(evo.emergency())
                 elif name=="rearm":self.json(evo.rearm())
-                elif name=="limits":self.json(evo.set_limits(data.get("limits") or {}))
+                elif name=="limits":
+                    limits=data.get("limits") or {};self.state.power.guard("guardian",limits)
+                    evo.set_limits(limits);self.state.power.took("guardian");self.json(evo.status())
                 elif name=="config":self.json(evo.configure(data))
                 elif name=="observations/delete":self.json(evo.delete_observations(data.get("ids"),data.get("chat"),data.get("all") is True))
                 elif name=="proposal":self.json(evo.answer_proposal(int(data["id"]),data.get("accept") is True))

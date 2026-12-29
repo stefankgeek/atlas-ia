@@ -60,7 +60,26 @@ class EngineShare:
         self.calm = None               # v0.57.0 : « Garder Windows fluide », branché par fluidite.Fluidity
         self.guard, self.rested = threading.Lock(), False
         self.remote = None             # v0.48.0 : petite IA d'un appareil du mini-datacenter, quand le chat occupe le PC
+        self.power = None              # v0.68.0 : « Configuration », branchée par le serveur
         self.hands = lambda light: 0   # v0.63.0 : appareils libres pour ce genre de texte, branché par le mini-datacenter
+
+    @property
+    def halted(self):
+        """« Tout arrêter » : rien ne part tout seul avant « Reprendre »."""
+        return self.power is not None and self.power.paused
+
+    def pace(self, job, seconds):
+        """Repos après un texte écrit par ce PC, pour respecter la puissance et l'intensité choisies."""
+        if self.power is None:
+            return
+        begin, kind = time.monotonic(), getattr(job, "KIND", "")
+        try:
+            while time.monotonic() - begin < self.power.rest(seconds, kind):        # relu à chaque fois : un curseur bougé agit tout de suite
+                job.pacing = True
+                job.check()
+                time.sleep(0.1)
+        finally:
+            job.pacing = False
 
     def interrupt(self, job=None):
         """Coupe la génération d'une tâche autonome ; sans effet sur une réponse du chat."""
@@ -112,7 +131,7 @@ class EngineShare:
                     return data
                 time.sleep(1 if calm else 0.05)
                 continue
-            self.holder = job
+            self.holder, begin = job, time.monotonic()
             try:
                 job.check()
                 name, ctx, _, _ = self.engine.resolve(model)
@@ -134,6 +153,7 @@ class EngineShare:
                 self.lock.release()
             if interrupted:
                 continue
+            self.pace(job, time.monotonic() - begin)
             data = parse_object(text)
             if data is not None:
                 return data
@@ -209,6 +229,8 @@ class Job:
     FILE = ""
     DEFAULT = {}
     ALWAYS_PATIENT = False         # vrai pour une lecture qui dure des heures, même lancée par la personne
+    KIND = ""                      # apprentissage réglé dans « Configuration » : « web » ou « site »
+    PACING = "Petite pause : Atlas respecte la puissance choisie dans « Configuration »"
     RESTING = "En attente : tu te sers du PC. Atlas reprend après 2 minutes sans souris ni clavier"
 
     def __init__(self, path, share):
@@ -218,6 +240,7 @@ class Job:
         self.lock = threading.RLock()
         self.closing, self.cancel = threading.Event(), threading.Event()
         self.resting = False                   # v0.57.0 : attend que la personne ne se serve plus du PC
+        self.pacing = False                    # v0.68.0 : repos entre deux textes
         self.patient, self.scheduled = self.ALWAYS_PATIENT, False
         self.running, self.message = False, ""
         self.last_run, self.cursor = 0.0, 0
@@ -234,7 +257,7 @@ class Job:
 
     @property
     def message(self):
-        return self.RESTING if self.running and self.resting else self._message
+        return self.RESTING if self.running and self.resting else self.PACING if self.running and self.pacing else self._message
 
     @message.setter
     def message(self, text):
@@ -303,6 +326,8 @@ class Job:
 
     def tick(self, now=None):
         now = now or time.time()
+        if self.share.halted:
+            return False
         with self.lock:
             c = self.config
             if (not c["enabled"] or self.running or now - self.last_run < c["every_hours"] * 3600

@@ -26,7 +26,7 @@ CLUSTER_REQUEST="managed_memory_request.json"
 
 class Evolution:
     def __init__(self,path,memory,engine,engine_lock,cluster=None):
-        self.data=Path(path);self.cluster=cluster;self.calm=None
+        self.data=Path(path);self.cluster=cluster;self.calm=self.power=None
         self.root=Path(path)/"neuronal";self.root.mkdir(parents=True,exist_ok=True)
         self.jobs=self.root/"versions";self.jobs.mkdir(exist_ok=True)
         self.config_path=self.root/"evolution.json";self.active_path=self.root/"active.json"
@@ -192,7 +192,7 @@ class Evolution:
             spec={"root":str(self.root),"job":str(folder),"base":r["base"],"base_revision":r["base_revision"],"parent":r["parent"],
                   "parent_adapter":parent["adapter"] if parent else None,"gpu_index":prof["gpu_index"],"device":device,
                   "train":snap["train"][-self.config["max_examples"]:],"valid":snap["valid"][:memory_training.valid_limit(self.config["max_examples"])],"digest":snap["digest"],"steps":int(self.config["steps"]),
-                  "max_length":CPU_MAX_LENGTH if device=="cpu" else 1024 if BRAINS[r["base"]]["train_vram"]<=12 else 1536,"seed":734}
+                  "max_length":CPU_MAX_LENGTH if device=="cpu" else 1024 if BRAINS[r["base"]]["train_vram"]<=12 else 1536,"seed":734,**self._share()}
             specfile=folder/"training_spec.json";secure_write(specfile,json.dumps(spec,ensure_ascii=False).encode())
             r["state"]="running";r["message"]="Entraînement LoRA "+("sur le processeur (lent)" if device=="cpu" else "local")+" et évaluation.";self._save_report(r)
             self.message=r["message"]
@@ -299,7 +299,7 @@ class Evolution:
             limit=self.config["max_examples"]
             spec={"gguf":origin["path"],"job":str(folder),"base":r["base"],"base_revision":r["base_revision"],"parent":r["parent"],"parent_adapter":parent["adapter"] if parent else None,
                   "train":[{"question":x["question"],"answer":x["answer"]} for x in snap["train"][-limit:]],"valid":[{"question":x["question"],"answer":x["answer"]} for x in snap["valid"][:memory_training.valid_limit(limit)]],
-                  "digest":snap["digest"],"system":IDENTITY,"steps":int(self.config["steps"]),"max_length":768,"hours":HOURS,"calm":True,"threads":max(1,(os.cpu_count() or 2)//2),"min_train":MIN_TRAIN,"min_valid":MIN_VALID,"seed":734}
+                  "digest":snap["digest"],"system":IDENTITY,"steps":int(self.config["steps"]),"max_length":768,"hours":HOURS,"calm":True,"threads":max(1,(os.cpu_count() or 2)//2),"min_train":MIN_TRAIN,"min_valid":MIN_VALID,"seed":734,**self._share()}
             r["state"]="running";r["message"]="Apprentissage morceau par morceau. Tu peux continuer à te servir d'Atlas.";self._save_report(r);self.message=r["message"]
             with (folder/"training.log").open("wb") as log:self._neural(folder,"train",spec,log,24)
             self._conclude(r,snap,json.loads((folder/"neural_report.json").read_text(encoding="utf-8")),auto_activate)
@@ -570,12 +570,16 @@ class Evolution:
             if p.returncode:raise RuntimeError(p.stderr[-500:])
             return json.loads(p.stdout.strip().splitlines()[-1])
         except Exception as exc:return {"available":False,"message":str(exc)[:500],"gpu":[]}
+    def _share(self):
+        """Part du processeur et de la carte choisie dans « Configuration » (v0.68.0), fixée au départ de l'entraînement."""
+        v=self.power and self.power.values()
+        return {"threads":self.power.threads(),"part":self.power.gpu()} if v else {}
     def cancel(self):
         self.cancel_event.set()
     def _schedule(self):
         while not self.stop_event.wait(30):
             with self.lock:
-                if not self.config.get("enabled") or self.running:continue
+                if not self.config.get("enabled") or self.running or self.power and self.power.paused:continue
                 if time.time()-self.config.get("last_attempt",0)<self.config.get("interval_hours",24)*3600:continue
                 if time.monotonic()-self.engine.last_activity<600:continue
                 if self.calm is not None and self.calm.must_wait():continue   # v0.57.0 : la personne se sert du PC
