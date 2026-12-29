@@ -74,3 +74,7 @@ méthodes, exercices de résistances en parallèle pour DNGE/ANRE.
 simples dans les fiches publiques actives. Réponse sourcée et incertaine
 en mode strict, bilan des oppositions lexicales, aucune promotion
 automatique en faits vérifiés.
+
+**0.66 (candidate, lot 7)** — Registre local de quatre fonctions Python
+simples, contrôlé sur 160 cas avec des oracles distincts. Restitution
+sans LLM en mode strict, sans exécuter le texte de la discussion.

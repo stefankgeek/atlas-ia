@@ -966,3 +966,7 @@ simulation CC idéale et apprentissage neuronal des résistances en parallèle.
 **0.66 (candidate, lot 6)** — Connaissances web : repérage de déclarations
 simples et oppositions lexicales, sans promotion automatique dans les
 faits ACEE et sans faire passer les extraits pour des preuves.
+
+**0.66 (candidate, lot 7)** — Exemples de programmation Python sans LLM
+en mode strict : factorielle, PGCD, tri et primalité, contrôlés avant
+restitution. Ce registre est fermé, non un générateur de code général.

@@ -281,3 +281,22 @@ désormais les deux paramètres d'isolation logique ajoutés au moteur.
 Les assertions historiques restent inchangées (le professeur n'est
 jamais cru sans correction indépendante). Un test du bilan web vérifie
 également la lecture seule et la désactivation du programme web.
+
+## Lot 7 — Savoir-faire de programmation contrôlé sans LLM
+
+- `code_skill.py` : registre Python fermé de quatre fonctions (factorielle,
+  PGCD, tri croissant non mutateur, primalité). Reconnaissance d'un
+  petit vocabulaire de demandes explicites en français. Le texte utilisateur,
+  les notes et les réponses des pairs ne sont jamais compilés ou exécutés.
+- Chaque extrait littéral du registre est contrôlé localement avant
+  restitution : 40 cas déterministes par fonction, limites et cas usuels,
+  comparés à math.factorial, math.gcd, sorted et un oracle naïf de primalité.
+  En cas d'échec, le code n'est pas proposé. Aucun accès réseau, installation,
+  exécution de projet utilisateur ou appel à Ollama.
+- Le mode strict dispose de ces exemples même sans mémoire. Le mode de
+  programmation habituel et les choix de modèles restent inchangés.
+  « Ses progrès » indique 160 contrôles et les quatre fonctions connues.
+- Il s'agit de savoir-faire codés, non de code arbitraire inventé par Atlas,
+  d'une intelligence générale ou d'un apprentissage de poids du modèle.
+  La validation de nouvelles primitives, la composition de programmes
+  complexes et l'entraînement génératif restent des travaux de recherche.

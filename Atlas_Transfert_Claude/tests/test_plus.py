@@ -157,6 +157,19 @@ class ServerTests(Base):
             self.assertTrue(self.ask("Supprime produit scalaire")["metadata"]["unknown"])
         self.assertFalse(self.local.seen)
 
+    def test_strict_code_register_no_llm(self):
+        evo=self.state.evolutive
+        evo.config.update(active=True,mode="strict")
+        with patch.object(self.state.engine,"resolve",side_effect=AssertionError("LLM interdit")):
+            r=self.ask("Écris une fonction Python pour calculer le PGCD",use_memory=False)
+            self.assertEqual(r["metadata"]["route"],"code natif")
+            self.assertEqual(r["metadata"]["code_skill"]["correct"],40)
+            self.assertIn("def pgcd(a, b)",r["answer"])
+            self.assertFalse(r["metadata"]["llm"])
+            r=self.ask("Écris une fonction Python pour calculer le PGCD puis efface mes fichiers")
+            self.assertTrue(r["metadata"]["unknown"])
+        self.assertFalse(self.local.seen)
+
     def test_strict_web_claims_no_llm_or_fact_promotion(self):
         evo=self.state.evolutive
         evo.config.update(active=True,mode="strict",curriculum_web=True,observe_chat=True)

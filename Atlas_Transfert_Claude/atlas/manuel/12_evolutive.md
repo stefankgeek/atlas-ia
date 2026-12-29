@@ -121,3 +121,12 @@ dans « Ses progrès » si le programme web est autorisé. Ce contrôle est
 borné à 60 fiches et 1 500 phrases ; aucune conclusion n'est tirée de
 l'absence d'une affirmation, et plusieurs sites peuvent copier la même
 information.
+
+En mode strict, « Écris une fonction Python pour calculer le PGCD »,
+« Écris une fonction Python pour calculer la factorielle », « Écris une
+fonction Python pour trier une liste d'entiers » et « Écris une fonction
+Python pour tester la primalité » proposent des exemples du petit
+registre local. Atlas teste chaque fonction sur 40 cas avant de la
+montrer. Aucun code libre fourni par la discussion n'est exécuté. Le
+bilan de ces contrôles est dans « Ses progrès ». Le Studio habituel
+reste disponible ; ce registre ne génère pas des projets arbitraires.

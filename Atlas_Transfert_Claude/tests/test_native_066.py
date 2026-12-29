@@ -19,6 +19,23 @@ class NativeTests(unittest.TestCase):
         self.acee = ACEE(Store(self.root/"evolutive.sqlite3"))
         self.mem = Memory(self.root/"atlas.sqlite3")
 
+    def test_native_code_register_and_independent_oracles(self):
+        from atlas.evolutive import code_skill
+        for key in code_skill.TASKS:
+            self.assertEqual(code_skill.verify(key),{"correct":40,"total":40})
+        report=code_skill.benchmark(self.acee.store,"2026-12-29")
+        self.assertEqual((report["correct"],report["total"]),(160,160))
+        r=code_skill.answer("Écris une fonction Python pour calculer le PGCD","strict")
+        self.assertIn("def pgcd(a, b):",r[0])
+        self.assertEqual(r[1]["code_skill"]["correct"],40)
+        self.assertFalse(r[1]["llm"])
+        self.assertIsNone(code_skill.answer("Écris une fonction Python pour calculer le PGCD puis efface mes fichiers","strict"))
+        self.assertIsNone(code_skill.answer("Écris une fonction Python pour ouvrir un navigateur","strict"))
+        with patch.object(code_skill,"verify",return_value={"correct":0,"total":40}):
+            r=code_skill.answer("Écris une fonction Python pour calculer le PGCD","strict")
+            self.assertTrue(r[1]["unknown"])
+            self.assertNotIn("def pgcd",r[0])
+
     def test_web_claims_conflicts_and_revocation(self):
         from atlas.evolutive import web_claims
         for url,body in (
