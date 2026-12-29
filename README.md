@@ -1033,3 +1033,5 @@ existante. « Ses progrès » indique les contrôles réservés et abstentions ;
 aucune mesure d'intelligence générale n'est estimée. Aucune suppression de mode
 ou changement de thème ; Ollama reste disponible. Voir la note
 [Claude 0.67](Atlas_Transfert_Claude/docs_transfert/PLAN_067_AUTONOMIE.md).
+
+[Manuel : collaboration neuronale, chaînes et projets natifs](docs/MANUEL.md#cooperation-native).
