@@ -475,3 +475,37 @@ Windows et matériel à confirmer par CI/essais réels.
   vérifiées, pas de l'auto-modification générale du code d'Atlas,
   de la réparation de logiciels arbitraires ou du remplacement
   complet du Studio avec LLM.
+
+### Lot 15 — Synthèse inductive extensible à partir d'exemples (note Claude)
+
+- Base GitHub f5dc27c (lots précédents conservés) : les quatre workflows
+  de ce SHA avaient réussi au moment de la reprise.
+- Nouveau module `atlas/evolutive/synthesis.py` : recherche déterministe
+  d'une expression typée par taille croissante, déduplication sur les
+  signatures d'entraînement, 30 000 tentatives et 5 nœuds maximum.
+  Une ou deux entrées entières ou textuelles, sortie entière, texte ou
+  booléen ; aucune dépendance GPU, Ollama ou réseau. Les opérations
+  sont des primitives, pas des solutions spécifiques à chaque demande.
+- Format JSON ou lignes entrée -> résultat ; commandes explicites
+  françaises et anglaises. Validation distincte, jamais utilisée pour
+  la sélection du candidat. Si le premier candidat échoue, abstention
+  sans nouvelle recherche sur les cas réservés. Le code Python émis
+  provient exclusivement des patrons internes ; comparaison de
+  l'artefact compilé avec l'oracle des exemples et l'interprète.
+- Nouveau compteur journalier dans « Ses progrès », avec le style
+  existant ; 3/4 fonctions du banc validées, une hypothèse ambiguë
+  écartée. Tests supplémentaires sur cas inédits, entrées mixtes
+  interdites dans un même rôle, rejet des doublons et de code injecté,
+  limite de calcul, appel HTTP strict sans LLM, mémoire désactivée.
+- Aucun changement de base de données, pas de sauvegarde autonome
+  des exemples dans le corpus d'apprentissage ACEE, pas de modification
+  du logiciel ou des projets utilisateur. L'historique normal du chat
+  reste inchangé. Pas de nouvelle architecture neuronale fictive.
+- Limites : apprentissage inductif dans une grammaire de taille bornée,
+  pas de compréhension universelle, ni génération libre de projets,
+  ni garantie de généralisation, ni langage naturel multilingue ouvert.
+  Prochaine étape de recherche : types structurés, logique conditionnelle
+  et boucles bornées, contrats vérifiables, intégration à l'atelier dans
+  un environnement isolé et examens externes adaptatifs. Ne pas augmenter
+  les scores en réutilisant le jeu réservé pour sélectionner les candidats.
+  Conserver tous les modes existants et attendre la CI du nouveau SHA.

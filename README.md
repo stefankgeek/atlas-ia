@@ -999,3 +999,11 @@ signalant les abstentions, sans exécuter des tâches système.
 **0.66 (candidate, lot 14)** — Essai autonome d'une autre implémentation
 connue lorsque le programme natif échoue, double contrôle et abstention
 si le repli échoue à son tour.
+
+**0.66 (candidate, lot 15)** — Synthèse inductive à partir d'exemples :
+Atlas compose une expression Python nouvelle dans une grammaire typée,
+sans LLM ni exécution du texte utilisateur. En mode strict, demande
+« Apprends une fonction : », puis quatre exemples minimum et un bloc
+« Vérifie : » de deux entrées inédites minimum. Entiers, chaînes et
+résultats booléens ; aucune garantie de généralisation hors exemples.
+Le rapport « Ses progrès » indique les validations réussies.

@@ -204,6 +204,20 @@ class ServerTests(Base):
             self.assertTrue(self.ask("Réponds à ces demandes : une question")["metadata"]["unknown"])
         self.assertFalse(self.local.seen)
 
+
+    def test_strict_synthesis_examples_without_llm(self):
+        self.state.evolutive.config.update(active=True,mode="strict",expert_chat=True)
+        q="Apprends une fonction :\n-4 -> 17\n-1 -> 2\n2 -> 5\n5 -> 26\nVérifie:\n-7 -> 50\n8 -> 65"
+        with patch.object(self.state.engine,"resolve",side_effect=AssertionError("LLM interdit")):
+            r=self.ask(q,use_memory=False)
+            self.assertEqual(r["metadata"]["route"],"synthèse inductive locale")
+            self.assertTrue(r["metadata"]["synthèse"]["validé"])
+            self.assertFalse(r["metadata"]["llm"])
+            self.assertIn("def fonction",r["answer"])
+            r=self.ask("Apprends une fonction : " + "code invalide")
+            self.assertTrue(r["metadata"]["unknown"])
+        self.assertFalse(self.local.seen)
+
     def test_strict_program_paraphrase_and_followup_no_llm(self):
         self.state.evolutive.config.update(active=True,mode="strict")
         chat=self.post("/api/chats/new")["id"]

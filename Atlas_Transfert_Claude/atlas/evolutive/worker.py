@@ -309,6 +309,8 @@ class Worker:
                 rep["benchmark_code_natif"]=code_benchmark(self.store,rep["jour"])
                 from .code_pipeline import benchmark as pipeline_benchmark
                 rep["benchmark_pipeline_natif"]=pipeline_benchmark(self.store,rep["jour"])
+                from .synthesis import benchmark as synthesis_benchmark
+                rep["benchmark_synthese_natif"]=synthesis_benchmark(self.store,rep["jour"])
                 from .program_language import report as program_report
                 rep["program_language"]=program_report(self.store,rep["jour"])
                 from .understanding import train

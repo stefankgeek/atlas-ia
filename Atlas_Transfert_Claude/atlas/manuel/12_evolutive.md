@@ -188,3 +188,28 @@ ou de la primalité. Il la propose seulement si deux séries de
 contrôles sont réussies. Sinon il s'abstient. Le rapport mentionne
 les variantes de repli testées ; cela ne signifie pas qu'Atlas
 peut réparer n'importe quel logiciel.
+
+En indépendance stricte, la synthèse par exemples permet aussi
+de faire découvrir une fonction à Atlas sans connaître son nom.
+Dans le chat, écris par exemple :
+
+Apprends une fonction :
+-4 -> 17
+-1 -> 2
+2 -> 5
+5 -> 26
+Vérifie :
+-7 -> 50
+8 -> 65
+
+Saisis les exemples sous forme de lignes, sans puces. Pour deux entrées,
+utilise par exemple [2,3] -> 5 ; pour du texte, utilise des guillemets
+doubles et pour un résultat booléen true ou false. Il faut 4 à 16
+exemples d'entraînement et 2 à 16 exemples de validation, avec toutes
+les entrées distinctes. Atlas cherche une expression parmi des opérations
+arithmétiques, comparaisons et transformations de texte ; il ne consulte
+pas le contrôle réservé avant le choix de l'expression. Une réussite ne
+prouve pas une correction générale ; un échec entraîne une abstention,
+pas une modification d'Atlas. Aucun fichier n'est exécuté ou modifié.
+Le rapport « Ses progrès » présente le banc synthétique (3/4 au premier
+contrôle, dont une abstention justifiée). Le mode Ollama reste disponible.
