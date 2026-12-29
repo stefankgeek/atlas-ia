@@ -44,6 +44,7 @@ def view(store, program=None):
             "benchmark_code":store.get_meta("benchmark_code_natif"),
             "benchmark_pipeline":store.get_meta("benchmark_pipeline_natif"),
             "coopération_native":store.get_meta("cooperation_067_benchmark"),
+            "examen_multimoteur":store.get_meta("autonomy_067_report"),
             "routeur_appris":store.get_meta("routeur_appris_067_rapport"),
             "raisonnement_causal":store.get_meta("causal_067_report"),
             "benchmark_projets":store.get_meta("benchmark_projets_nat"),

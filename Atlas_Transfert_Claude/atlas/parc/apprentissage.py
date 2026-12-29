@@ -9,6 +9,7 @@ Le réseau n'est intégré à DNGE que s'il ne fait pas moins bien que celui en 
 """
 import json
 import random
+import statistics
 import threading
 import time
 
@@ -95,6 +96,13 @@ def validated_merge(p, previous, rows, validation):
     if 0 <= score <= 1 and score >= old:
         return merged,score,"moyenne"
     best, note, chosen = previous,old,"conservé"
+    # Si les contributions se contredisent, tester la médiane (au moins trois appareils).
+    # La médiane donne une voix par contribution, sans supposer la qualité des mesures locales.
+    if len(rows)>=3:
+        robust=[statistics.median(ws) for ws in zip(*(w for w,_ in rows))]
+        candidate=appareil.score(p,robust,validation) if valid_weights(robust,n) else -1
+        if 0 <= candidate <= 1 and candidate > note:
+            best,note,chosen=robust,candidate,"médiane"
     for weights,_ in rows:
         candidate = appareil.score(p,weights,validation)
         if 0 <= candidate <= 1 and candidate > note:
@@ -389,6 +397,8 @@ class Learning:
         self.units = rounds
         for k in range(rounds):
             self.check()
+            if k:
+                random.Random(seed+k).shuffle(rows)
             ready = max(1, min(len(rows), 1 + len(self.parc.helpers())))
             parts = [rows[j::ready] for j in range(ready)]
             self.message = f"Tour {k + 1} sur {rounds} : {ready} part{'s' if ready > 1 else ''} des exemples."

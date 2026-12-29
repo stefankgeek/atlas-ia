@@ -1248,7 +1248,8 @@ class Handler(BaseHTTPRequestHandler):
                         native_plan=(native_router.split(user) is not None or native_router.synthesis.recognizes(user)
                                      or native_router.context_learning.recognizes(user)
                                      or native_router.structured_program.recognizes(user) or native_router.cooperation.recognizes(user)
-                                     or native_router.learned_router.recognizes(user) or native_router.causal.recognizes(user) or native_router.native_skills.recognizes(user))
+                                     or native_router.learned_router.recognizes(user) or native_router.causal.recognizes(user) or native_router.native_skills.recognizes(user)
+                                     or native_router.document_synthesis.recognizes(user) or native_router.program_graph.recognizes(user) or native_router.autonomy_exam.recognizes(user))
                     offer_task=self.state.plus.task_offer(user) if not files and not brief and not native_plan else None
                     if offer_task:
                         # v0.36.0 : « chaque matin à 8 h, … » : Atlas propose une tâche, la personne confirme.
@@ -1313,7 +1314,8 @@ class Handler(BaseHTTPRequestHandler):
                         # comme si elle provenait d'une vérification indépendante.
                         if allow_memory and not files and meta.get("route") not in ("plan natif multi-demandes","synthèse inductive locale",
                                                                 "contexte et correction natifs","programme structuré natif","coopération native 067",
-                                                                "routeur neuronal appris 067","raisonnement causal natif 067","savoir-faire natif 067"):
+                                                                "routeur neuronal appris 067","raisonnement causal natif 067","savoir-faire natif 067",
+                                                                "synthèse documentaire par aspects","graphe de programme natif","examen multimoteur natif"):
                             try:
                                 evo.observe(cid,user,"")
                             except Exception as exc:

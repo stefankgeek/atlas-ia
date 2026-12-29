@@ -145,3 +145,10 @@ l'exécution restent bornés. DNGE expérimente une fusion de réseaux compatibl
 l'inférence causale distingue observation et intervention, et les savoir-faire
 numériques appris par exemples sont conservés dans la bibliothèque de skills
 existante sur commande explicite. Aucun nouveau moteur LLM requis pour ces voies.
+
+**0.67 — approfondissement multimoteur :** synthèse locale par aspects
+avec citations et lacunes déclarées, graphes natifs à sorties multiples,
+division/recomposition de groupes neuronaux sous contrôle DNGE, médiane
+fédérée de secours et examen multimoteur par cas fournis. Le contrôle
+quotidien est synthétique ; ces capacités restent bornées et ne prouvent pas
+une autonomie générale.

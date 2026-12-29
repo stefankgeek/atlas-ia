@@ -115,3 +115,45 @@ Base : 5188da33b4f31d2b84f25882324bcbda486eae61. Le lot précédent reste intact
   apprentissage et programmation tous domaines, auto-réécriture générale,
   distribution universelle de grands réseaux, benchmarks externes réels.
   Ne pas annoncer ces capacités comme achevées.
+
+## Lot 3 — par aspects, graphes, division, fédération et examen
+Base GitHub 385447ed2fcc5733636b92ab8ef8e267a96e16d5.
+- `document_synthesis.py` : formule explicite FR/EN, jusqu'à cinq aspects.
+  Une preuve doit contenir les mots du sujet et de l'aspect dans le corps
+  actif ; citation locale, aucune affirmation déduite des titres, lacunes
+  visibles, pas d'accès aux discussions exclues ni éphémères. Ce n'est pas
+  une compréhension universelle ou une génération libre.
+- `program_graph.py` : DAG borné, huit nœuds nommés, sources antérieures,
+  embranchements et plusieurs sorties ; pas de code arbitraire, accès
+  système, cycle ou nœud inutilisé. Interpréteur existant puis compilateur
+  Python sur 3 à 16 cas distincts, sans écrire sur disque. Extension du
+  langage map/filter/reduce, pas de programmation tous domaines.
+- `partition.py` : deux clones, partition disjointe des lignes d'une
+  couche dense et des exemples d'entraînement ; gradients masqués,
+  autres poids gelés et recomposition des groupes dans l'architecture
+  ADL d'origine. Essai CPU borné par Guardian, au plus hebdomadaire par
+  matière ; activation atomique uniquement si progrès en validation
+  et non-régression scellée, parent conservé. La topologie ne change
+  pas : ne pas annoncer un nouveau réseau de neurones indépendants,
+  ni une accélération ou une augmentation du nombre de neurones.
+- `parc/apprentissage.py` : mélange des partitions à chaque tour, et
+  médiane par paramètre en secours si la moyenne pondérée régresse,
+  avec >=3 contributions et contrôle local. Maintien des replis historique
+  et individuel. Compatible avec les anciens appareils, aucun nouveau
+  protocole ni pilotes GPU. Pas de partage universel de RAM/VRAM.
+- `autonomy_exam.py` : corpus fourni par l'utilisateur, 4–32 cas,
+  résultats attendus typés, quatre moteurs, disponibilité distincte
+  d'une abstention. Aucun entraînement, aucune promotion, aucun enregistrement
+  dans la base évolutive. L'échange de chat standard peut conserver le texte.
+  Le contrôle quotidien séparé est interne et synthétique ; aucun score
+  d'indépendance globale ni provenance indépendante supposée.
+- `test_autonomy_067.py` est ajouté à la CI CPU PyTorch et suite entière.
+  Tous les tests historiques restent actifs. En local PyTorch absent :
+  le test réel des gradients et poids est à valider en CI. Ne pas publier
+  sans contrôles terminés. L'interface conserve ses vues et couleurs ;
+  seule une ligne de résultats rejoint « Ses progrès ».
+- Axes encore ouverts : langage libre multilingue et compréhension
+  contextuelle générale, génération fondée sur preuves sur des questions
+  ouvertes, programmation à spécifications libres et outils complets,
+  fusion/division de graphes neuronaux hétérogènes, calcul de grands
+  réseaux sur matériel disparate, examen indépendant à large couverture.

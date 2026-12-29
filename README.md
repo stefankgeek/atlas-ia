@@ -1043,3 +1043,10 @@ avec validation et test scellé ; inférence causale exacte sur modèles binaire
 fournis ; savoir-faire numériques réutilisables dans la bibliothèque de skills
 existante, avec création explicitement demandée et contrôles réservés.
 [Manuel : routeur appris et savoir-faire natifs](docs/MANUEL.md#intelligence-native).
+
+**0.67 — approfondissement multimoteur :** une synthèse documentaire par
+aspects, un graphe de programmes natifs à branches et sorties multiples,
+la division/recomposition contrôlée de groupes neuronaux, la médiane
+fédérée si la moyenne régresse et un examen multimoteur sans apprentissage
+du corpus d'examen. Les contrôles internes ne prouvent pas l'autonomie
+universelle. Voir le [manuel](docs/MANUEL.md#intelligence-native).
