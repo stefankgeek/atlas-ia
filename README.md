@@ -360,6 +360,7 @@ Ils ne font que lire, et seulement quand Atlas est ouvert.
 | [Suivre la lecture](docs/MANUEL.md#apprendre-site-suivi) | Pages apprises, temps restant, pause, reprise après un redémarrage, conclusion et fiches. |
 | [Régler la lecture](docs/MANUEL.md#apprendre-site-reglages) | Nombre de pages, images, et heures de travail, par exemple la nuit. |
 | [Lancer une exploration](docs/MANUEL.md#explorateur-lancer) | Un sujet, ou tes objectifs, puis une note par page utile et une synthèse. |
+| [Fiches et skills avec leurs sources](docs/MANUEL.md#explorateur-fiches) | « Apprends sur Internet comment… » : une fiche où chaque point cite sa page, et un skill si deux sites décrivent une méthode. |
 | [Explorer régulièrement](docs/MANUEL.md#explorateur-horaires) | Fréquence, heures permises et accord avant chaque départ. Coupé au départ. |
 | [Sites permis et interdits](docs/MANUEL.md#explorateur-sites) | Tout le web public, ou seulement ta liste. |
 | [Nombre de pages](docs/MANUEL.md#explorateur-pages) | Une limite par exploration et une par jour. |
@@ -436,6 +437,7 @@ Menus « Mes IA installées », « Catalogue IA » et « Diagnostics & modèles 
 |---|---|
 | [Mes IA installées](docs/MANUEL.md#mes-ia) | La taille de chaque IA et celle qui est en mémoire. La disquette en installe une autre, l'essaie, puis la choisit dans le chat. « Tester » vérifie qu'une IA répond et mesure sa vitesse. |
 | [Retrouver mes IA sur un nouveau PC](docs/MANUEL.md#ia-nouveau-pc) | Chaque PC garde ses propres IA : comment remettre l'IA « Atlas », l'IA sans refus et tes discussions. |
+| [Copier une IA depuis un autre PC](docs/MANUEL.md#ia-autres-pc) | Une IA d'un PC relié arrive ici par la liaison chiffrée, sans la télécharger de nouveau. Coupé au départ. |
 | [IA par défaut](docs/MANUEL.md#ia-par-defaut) | L'IA qui répond à chaque ouverture d'Atlas. |
 | [Qui fait quoi](docs/MANUEL.md#qui-fait-quoi) | Atlas reconnaît le sujet de ta demande et prend l'IA installée la mieux placée. |
 | [Une IA par sujet](docs/MANUEL.md#ia-par-sujet) | Choisis toi-même l'IA du code, de l'électronique, des traductions ou des images. |

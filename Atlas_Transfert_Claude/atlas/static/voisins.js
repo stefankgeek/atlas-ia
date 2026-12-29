@@ -95,7 +95,7 @@ function onSwitch(on,title,done){const l=el("label","brick-switch"),i=el("input"
   $("bell-share").append(new Option("Tout, avec mes discussions et mes souvenirs",3),new Option("Les fiches, sites lus, leçons et corrections",2),new Option("Seulement les réseaux de neurones et les exercices",1),new Option("Rien",0));
   function sharing(){
     const always=$("bell-time").value==="0",all=always&&$("bell-share").value==="3";$("bell-share-box").classList.toggle("hidden",!always);
-    $("bell-private").textContent=(all?"Tes discussions et tes souvenirs iront aussi sur l'autre PC, et les siens ici : garde « Tout » seulement s'il est à toi. Tes fichiers restent ici.":"Tes discussions, tes souvenirs, tes fichiers et ton IA restent sur ce PC.")+" Tu peux changer d'avis à tout moment dans « Mes autres PC ».";
+    $("bell-private").textContent=(all?"Tes discussions et tes souvenirs iront aussi sur l'autre PC, et les siens ici : garde « Tout » seulement s'il est à toi. Tes fichiers restent ici.":"Tes discussions, tes souvenirs, tes fichiers et tes IA restent sur ce PC.")+" Tu peux changer d'avis à tout moment dans « Mes autres PC ».";
   }
   $("bell-time").onchange=$("bell-share").onchange=sharing;document.addEventListener("pc-list",()=>{links="";poll()});
   poll();setInterval(poll,3000);

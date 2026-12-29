@@ -878,3 +878,11 @@ v0.69.0-exp (commencée sous le numéro 0.67, réparée avant publication), 29/1
 - Plantage de l'entraînement morceau par morceau, retrouvé sous Windows sur deux machines GitHub équipées d'un Xeon Platinum 8573C. Sur celle mesurée en boucle, le calcul en 16 bits arrête le programme (« instruction illégale ») 48 fois sur 48. Après correction, les tests neuronaux de cette machine réussissent 6 fois sur 6, en 32 bits. D'autres machines avec ce même processeur ne plantent pas.
 - Même correction sur 20 autres machines Windows de GitHub (AMD EPYC et Intel Xeon) : tous les essais réussis.
 - NON vérifié : la correction sur le vrai PC Windows, l'entraînement sur une carte graphique, les fonctions de la 0.69 utilisées à la main dans la fenêtre d'Atlas.
+
+v0.70.0-exp (en préparation, pas publiée : IA d'un autre PC, fiches et skills tirés du web), 29/12/2026 :
+- Suite complète sous Linux, fichier par fichier, sans PyTorch : 1 660 tests. Deux échecs (une table non déclarée, une recherche du manuel), corrigés puis relancés seuls : réussis.
+- Vrai Ollama 0.40.26 : deux IA copiées entre deux Atlas de la même machine par le vrai lien chiffré, reconnues sans relancer Ollama, et les deux ont répondu.
+- Coupure, reprise, fichier abîmé, partage refusé, prêt à durée limitée : essayés avec de faux fichiers d'IA.
+- Contrôle des sources, fiche et skill : essayés avec un faux web et un faux modèle ; le contrôle des sources et des nombres est le vrai.
+- Rendu regardé dans Chromium en 1180 et 390 pixels, avec des données d'exemple.
+- NON vérifié : deux vrais PC Windows, le Wi-Fi et Tailscale, une IA de plusieurs dizaines de Go, une fiche écrite par une vraie IA à partir d'une vraie recherche web, une IA Ollama enregistrée sous forme de liste de fiches.

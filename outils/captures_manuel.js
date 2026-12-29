@@ -52,6 +52,7 @@ dialog[open]{position:absolute!important;margin:20px auto!important;max-height:n
     const pdf="%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents 4 0 R/Resources<</Font<</F<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>>>>>>>endobj\n4 0 obj<</Length "+text.length+">>stream\n"+text+"\nendstream endobj\ntrailer<</Root 1 0 R/Size 5>>\nstartxref\n0\n%%EOF";
     await attachFiles([photo,new File([pdf],"facture.pdf"),new File(["Mois;Ventes;Achats\nJanvier;1200;800\nFévrier;1350;760\nMars;1580;910\nAvril;1490;870\n"],"ventes.csv")]);
   };
+  PREPARE["explorateur-fiches"]=async()=>{$("explorer-dialog").showModal();await loadExplorer();for(const d of $("explorer-trips").querySelectorAll("details"))d.open=true};
   PREPARE["savoir-technique"]=async()=>{await savoir.launch();$("savoir-text").value="PS4 lumière bleue";$("savoir-form").requestSubmit()};
   PREPARE["fichier-protege"]=()=>{askPassword("bulletin-de-paie.pdf","Ce PDF est protégé par un mot de passe.");$("file-password").value="exemple"};
   // Une fiche proposée dans la discussion, comme après « Crée un agent qui… ».

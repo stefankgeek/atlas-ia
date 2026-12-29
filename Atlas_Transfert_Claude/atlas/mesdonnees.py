@@ -40,7 +40,7 @@ TABLES = {
     "discussions": ("chats", "messages", "retouches"),
     "souvenirs": ("notes", "pieces", "learned", "lessons", "personal_facts", "personal_settings", "direction"),
     "projets": ("projects", "project_files", "project_pieces"),
-    "apprentissage": ("experience", "teacher_items", "exam_questions", "exam_runs", "explorer_trips", "explorer_visits",
+    "apprentissage": ("experience", "teacher_items", "exam_questions", "exam_runs", "explorer_trips", "explorer_visits", "web_crafts",
                       "sites", "site_pages", "site_images", "site_sheets", "site_sheet_coverage",
                       "lab_targets", "lab_reports", "lab_defis"),
     "reglages": ("online_calls",),
@@ -63,7 +63,7 @@ FOLDERS = {"fichiers": "discussions", "projets": "projets", "pcb": "projets", "n
            "briques.json": "apprentissage", "agent": "projets", "reflexes": "apprentissage", "parc-reseaux": "apprentissage"}
 TECHNICAL = {DB, DB + "-wal", DB + "-shm", DB + "-journal", "atlas.verrou", "ollama.pid", "cache", "traceur-pcb", "catalogue-pcb", "arduino", "arduino-pico", "arduino-esp32", "composants-kicad.sqlite", "composants-kicad.json", "telechargements", "telechargement_ia.json", "essais_ia.json", "maj_ia.json", "catalogue_ia.json", "moteur-llama", "7zip", "7zip.tmp", "redemarrage_requis.txt", "llama.log", "setup.json",
              "installation_en_attente.json", "logiciels_installes.json", "python_installe_par_atlas.txt", "activite.log", PENDING, RESULT, DONE,
-             "coffre.bin", "telephone.json", "navigateur", "parc.json", "parc-savoir.json", "parc-porte", "parc-client", "parc-ia", "bibliotheques"}      # accès liés à ce PC : jamais exportés
+             "coffre.bin", "telephone.json", "navigateur", "parc.json", "parc-savoir.json", "parc-ia-copies.json", "parc-porte", "parc-client", "parc-ia", "bibliotheques"}      # accès liés à ce PC : jamais exportés
 
 
 class Places:

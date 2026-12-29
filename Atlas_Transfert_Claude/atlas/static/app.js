@@ -1134,7 +1134,9 @@ const INFOS={
   couleurspage:"Choisis une couleur, ou une image : Atlas y cherche les couleurs principales, sans l'envoyer nulle part. Il accorde les autres couleurs et fonce ou éclaircit la tienne si un texte devenait illisible.",
   ambiancesite:"Atlas lit cette page sur Internet et en reprend les couleurs, le genre de police et la forme des boutons. Il ne copie ni textes, ni images, ni logo. Le résultat est approchant.",
   sitepages:"Chaque page garde le même style, et le menu se met à jour tout seul. « Télécharger le site » donne un dossier prêt à copier chez un hébergeur. Atlas ne met rien en ligne lui-même.",
-  explorerjournal:"Chaque exploration y est notée : recherches, pages ouvertes ou refusées, et ce qu'Atlas en a retenu. Une page peut se tromper ou contenir un piège : vérifie les informations importantes. Effacer le journal ne supprime pas les notes, qui restent dans « Mémoire locale ».",
+  explorerfiches:"Atlas rassemble ses notes en une fiche. Chaque point cite sa page, et dit si plusieurs sites le confirment ; un point sans preuve est retiré. S'il trouve une méthode d'au moins trois étapes sur deux sites, il en fait un skill. Le niveau choisi dans « Skills et agents » décide s'il s'active seul ou attend ton accord.",
+  iaautrespc:"Copie une IA d'un PC relié vers celui-ci, sans la télécharger de nouveau d'Internet. Sur l'autre PC, il faut d'abord permettre la copie, ici même. La liaison est chiffrée, chaque fichier est vérifié, et une coupure ne fait rien perdre. Une IA déjà installée n'est jamais remplacée.",
+  explorerjournal:"Chaque exploration y est notée : recherches, pages ouvertes ou refusées, et ce qu'Atlas en a retenu. La fiche et le skill qui en sortent y sont aussi. Une page peut se tromper ou contenir un piège : vérifie les informations importantes. Effacer le journal ne supprime pas les notes, qui restent dans « Mémoire locale ».",
 };
 function toggleInfo(b,text,host){
   const open=host.querySelector(":scope > .info-text");
@@ -2562,6 +2564,12 @@ $("direction-question").addEventListener("keydown",e=>{if(e.key==="Enter"){e.pre
 // ----- v0.14.0 : explorateur web -----
 const TRIP={en_cours:"En cours",proposee:"Attend ton accord",terminee:"Terminée",arretee:"Arrêtée",refusee:"Refusée",echec:"Échec",interrompue:"Interrompue"};
 let explorerTimer=0;
+/** Fiche et skill écrits après une exploration, ou pourquoi il n'y en a pas. */
+function explorerMade({fiche:f,skill:s},box){
+  if(f){const p=el("p","");p.append(el("strong","","Fiche : "),document.createTextNode(f.etat==="ecrite"?f.points+(f.points>1?" points":" point")+" avec "+f.sources+" sources, dont "+f.confirmes+" confirmé"+(f.confirmes>1?"s":"")+" par plusieurs sites."+(f.retires?" "+f.retires+" retiré"+(f.retires>1?"s":"")+", sans preuve dans les pages.":""):f.texte));box.append(p)}
+  if(s){const p=el("p","");p.append(el("strong","","Skill : "),document.createTextNode(s.etat==="active"?s.nom+", activé.":s.texte));box.append(p);
+    if(s.etat!=="non")box.append(button(s.etat==="active"?"Voir mes skills":"Lire et accepter",()=>{$("explorer-dialog").close();$("skills-open").click()},"secondary"))}
+}
 function explorerTrip(t){
   const box=el("details","explorer-trip"),head=el("summary"),kept=t.pages.filter(p=>p.result==="note gardée").length;
   box.dataset.id=t.id;box.open=t.state==="proposee"||t.state==="en_cours";
@@ -2575,6 +2583,7 @@ function explorerTrip(t){
   }
   if(t.error)box.append(el("p","",t.error));
   if(t.summary)box.append(el("p","","À retenir : "+t.summary));
+  explorerMade(t.made||{},box);
   if(t.questions.length)box.append(el("p","","Questions à approfondir : "+t.questions.join(" ")));
   if(t.pages.length){
     const list=el("ul","explorer-pages");
@@ -2593,7 +2602,7 @@ function explorerShow(r,fill=false){
   box.replaceChildren(...r.trips.map(explorerTrip));if(!r.trips.length)box.append(el("p","hint","Aucune exploration."));
   box.querySelectorAll("details").forEach(d=>{if(open.has(d.dataset.id))d.open=open.get(d.dataset.id)});
   if(fill){
-    $("explorer-enabled").checked=c.enabled;$("explorer-ask").value=c.ask?"1":"0";$("explorer-zone").value=c.zone;
+    $("explorer-enabled").checked=c.enabled;$("explorer-ask").value=c.ask?"1":"0";$("explorer-zone").value=c.zone;$("explorer-craft").value=c.craft;
     for(const [id,k] of [["every","every_hours"],["start-hour","start_hour"],["end-hour","end_hour"],["trip","pages_per_trip"],["day","pages_per_day"]])$("explorer-"+id).value=c[k];
     for(const [id,k] of [["sites","sites"],["blocked","blocked"],["extra","topics"]])$("explorer-"+id).value=c[k].join("\n");
     $("explorer-sites-field").classList.toggle("hidden",c.zone!=="liste");$("explorer-feedback").textContent="";
@@ -2611,7 +2620,7 @@ $("explorer-start").addEventListener("click",async()=>{const link=$("explorer-to
 $("explorer-stop").addEventListener("click",async()=>{try{explorerShow(await api("/api/explorer/stop",{}));$("explorer-message").textContent="Arrêt en cours…"}catch(e){dialogError(e)}});
 $("explorer-clear").addEventListener("click",async()=>{if(!confirm("Effacer le journal ? Les notes restent dans la mémoire locale."))return;try{explorerShow(await api("/api/explorer/clear",{}))}catch(e){dialogError(e)}});
 $("explorer-save").addEventListener("click",async()=>{try{
-  explorerShow(await api("/api/explorer/config",{enabled:$("explorer-enabled").checked,ask:$("explorer-ask").value==="1",zone:$("explorer-zone").value,
+  explorerShow(await api("/api/explorer/config",{enabled:$("explorer-enabled").checked,ask:$("explorer-ask").value==="1",zone:$("explorer-zone").value,craft:$("explorer-craft").value,
     sites:$("explorer-sites").value,blocked:$("explorer-blocked").value,topics:$("explorer-extra").value,every_hours:Number($("explorer-every").value),
     start_hour:Number($("explorer-start-hour").value),end_hour:Number($("explorer-end-hour").value),pages_per_trip:Number($("explorer-trip").value),
     pages_per_day:Number($("explorer-day").value)}),true);$("explorer-feedback").textContent="Réglages enregistrés."}catch(e){dialogError(e)}});
@@ -3517,7 +3526,7 @@ loadProjects().catch(()=>{});
       const out=[text("C'est le cerveau d'Atlas : un programme installé chez toi. Il répond sans Internet, il est gratuit, et ce que tu lui écris reste sur ton PC.")];
       if(s.done)return [...out,result("C'est prêt : "+(s.name||"ton IA")+" est installée."),
         text("Pour les images, Atlas utilise une autre IA, qui sait voir. « Tout installer » la télécharge avec le reste. Si elle manque, joins une image dans le chat : il te propose de l'installer en un clic."),
-        text("Tu peux en avoir plusieurs. « Mes IA installées » montre leur taille, en ajoute avec la disquette et en supprime avec la poubelle rouge."),row(open("Voir mes IA installées","installed-open"),button("J'avais d'autres IA sur un autre PC",()=>window.openManualSheet&&window.openManualSheet("ia-nouveau-pc"),"link-inline"))];
+        text("Tu peux en avoir plusieurs. « Mes IA installées » montre leur taille, en ajoute avec la disquette et en supprime avec la poubelle rouge."),row(open("Voir mes IA installées","installed-open"),button("J'avais d'autres IA sur un autre PC",()=>window.openManualSheet&&window.openManualSheet("ia-autres-pc"),"link-inline"))];
       if(s.repair)return [...out,text("Atlas prépare ton PC : "+s.repair),progress(undefined,"Préparation en cours")];
       if(!s.connected)return [...out,text("Le moteur qui fait fonctionner l'IA ne tourne pas encore. Le plus simple : « Tout installer » installe le moteur, ton IA et le reste en une fois, après ton accord."),
         row(installAll("primary"),action("Démarrer le moteur","/api/engine/start",null,"Démarrage…","secondary"),open("Vérifier & réparer","diag-open")),
@@ -3601,7 +3610,8 @@ loadProjects().catch(()=>{});
         text("Tu connais un bon forum ou un cours en ligne ? « Apprendre un site » : colle le lien, et Atlas lit tout ce site, sans en sortir, pour en tirer des fiches."),
         text("Atlas prend trop de place, ou pas assez ? « Configuration », dans « Paramètres », règle sa puissance avec des curseurs, et le moment où il apprend. « Tout arrêter » coupe tout jusqu'à « Reprendre »."),
         text("Tu aimes l'électronique ? L'« Atelier PCB » transforme une phrase en schéma, en simulation et en carte prête à commander. Tu peux aussi l'écrire dans le chat : « crée un PCB qui fait clignoter une LED »."),
-        text("Tu as d'autres appareils, même anciens ? « Mini-datacenter » les relie à ce PC pour porter une IA trop grosse ou entraîner de petits réseaux. Un autre PC où Atlas est ouvert s'invite d'un clic dans « Mes autres PC » : ils partagent leur puissance et, si tu veux, tout ce qu'ils apprennent."),
+        text("Tu as d'autres appareils, même anciens ? « Mini-datacenter » les relie à ce PC pour porter une IA trop grosse ou entraîner de petits réseaux. Un autre PC où Atlas est ouvert s'invite d'un clic dans « Mes autres PC » : ils partagent leur puissance et, si tu veux, tout ce qu'ils apprennent et leurs IA."),
+        text("Atlas ne connaît pas un sujet ? Écris « Apprends sur Internet comment… » : il lit des pages, puis écrit une fiche où chaque point cite sa source."),
         text("Tu veux savoir si ton IA progresse ? « Ses progrès », dans « Apprentissage », montre ses scores avant et après, ses nouveaux neurones et ce que ton matériel permet."),
         text("Demande un calcul avec tes mots, même mal écrits : « resistance rouge rouge maron ». Quand l'intelligence évolutive a créé son réseau, Atlas le reconnaît et une formule exacte répond."),
         text("Atlas crée des choses de lui-même : des notes, des skills, de petits réseaux. « Créations d'Atlas », dans le menu, te les montre comme des briques à éteindre, rallumer ou supprimer."),
