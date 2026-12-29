@@ -286,6 +286,7 @@ def creations(state):
 
 def server(folder):
     from atlas import engine_report, hub
+    from atlas.puissance import PROFILES
     from atlas.server import AppServer, Handler, State
     state = State(folder)
     engine = state.engine
@@ -317,6 +318,10 @@ def server(folder):
         {"name": n, "size": s, "modified": NOW} for n, s in (("budget.xlsx", 18400), ("lettre au syndic.docx", 32100), ("rapport.pdf", 214000))]}
     state.protection.stop.set()
     state.fluidity.idle, state.fluidity.screen = lambda: 3, lambda: False       # quelqu'un se sert du PC
+    power = state.power.view
+    state.power.view = lambda: {**(v := power()), "config": {**v["config"], **PROFILES["equilibre"], "profile": "equilibre", "learning": {"web": {"idle": True, "intensity": 50}, "site": {"idle": True, "intensity": 100}},
+                                                             "schedule": {"on": True, "start_hour": 22, "end_hour": 7, "profile": "puissant"}}, "source": "equilibre", "measured": True, "ready": {"web": True, "site": True},
+                                "works": [{"name": "Apprendre un site", "detail": "forum-exemple.fr : page 313, /electronique/alimentation-12v-en-panne"}]}
     state.protection.sensors = type("S", (), {"read": lambda _: {"gpu_c": 64.0, "cpu_c": None, "ram_gb": 18.8}})()
     state.storage.view = lambda: {"places": PLACES, "job": {"active": False, "text": "", "progress": 0}, "missing": "", "old": None, "fast": []}
     lab = state.neurolab.view

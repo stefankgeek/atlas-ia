@@ -866,3 +866,9 @@ v0.66.1-exp (sauvegarde qui ne grossit plus sans fin), 29/12/2026 :
 - Constat sur le vrai PC Windows, en lecture seule : base saine (quick_check), deux dossiers de travail abandonnés de 1,15 Go chacun.
 - Capture du vrai NAS : AtlasVault contient 1,46 Go en 36 179 fichiers, sans dossier recovery_objects. Windows affiche pourtant 8,83 To « sur le disque », soit exactement 36 183 blocs de 256 Mio. L'accumulation corrigée ici est reproduite par les tests ; elle n'explique pas ce chiffre.
 - NON vérifié : le nettoyage sur le vrai NAS, la place occupée selon l'outil de stockage du NAS, le rendu des nouvelles mentions sous Windows.
+
+v0.68.0-exp (menu « Configuration », Extrême, « Reprendre »), 29/12/2026 :
+- Suite complète sous Linux, fichier par fichier, avec la 0.66.1 reprise : 1 557 tests, aucun échec.
+- Écran essayé dans Chromium sur un vrai serveur Atlas, sans IA installée, en 1180 et 390 pixels : profil, curseur, Extrême, horaire, « Tout arrêter », « Reprendre », mêmes réglages dans « Apprentissage web », enregistrement de « Cluster intelligent » sans changement.
+- Simulé : le repos entre deux textes, l'activité de la personne, le moteur d'IA, l'arrêt et la relance de l'intelligence évolutive.
+- NON vérifié : le vrai PC Windows, la charge réelle d'une carte graphique avec un curseur sous 100 %, le nombre de cœurs pris par Ollama et llama.cpp, un entraînement avec une part réduite, un vrai prêt coupé puis repris, la page du téléphone sur un vrai téléphone.

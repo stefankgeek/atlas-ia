@@ -342,6 +342,7 @@ class Importer:
         self.running = False
         self.message = "Aucun import en cours."
         self.stop_event = threading.Event()
+        self.halted = lambda: False            # v0.68.0 : « Tout arrêter », branché par le serveur
         self.config = json.loads(json.dumps(DEFAULT))
         try:
             self.config.update(json.loads(self.config_path.read_text(encoding="utf-8")))
@@ -444,7 +445,7 @@ class Importer:
     def _scheduler(self):
         while not self.stop_event.wait(600):
             c = self.config
-            if c["auto_update"] and not self.running and time.time() - c["last_run"] > c["interval_days"] * 86400:
+            if not self.halted() and c["auto_update"] and not self.running and time.time() - c["last_run"] > c["interval_days"] * 86400:
                 try:
                     self.trigger()
                 except ValueError:

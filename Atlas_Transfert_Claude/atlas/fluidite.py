@@ -47,6 +47,7 @@ def full_screen():
 class Fluidity:
     def __init__(self, path, share, idle=idle_seconds, screen=full_screen, every=1):
         self.path, self.share, self.idle, self.screen, self.every = path, share, idle, screen, every
+        self.power = None               # v0.68.0 : chaque apprentissage a son propre choix dans « Configuration »
         self.config, self.stop = load(path), threading.Event()
         share.calm = self
         self.thread = threading.Thread(target=self._loop, daemon=True)
@@ -64,6 +65,9 @@ class Fluidity:
         return self.config["background"] == "attendre" and self.in_use() is True
 
     def waits(self, job):
+        kind = getattr(job, "KIND", "")
+        if self.power is not None and kind:
+            return self.power.idle_only(kind) and self.in_use() is True
         return getattr(job, "patient", False) and self.must_wait()
 
     def view(self):
@@ -75,6 +79,8 @@ class Fluidity:
             raise ValueError("Réglage invalide.")
         self.config = {"background": data["background"]}
         write(self.path, FILE, self.config)
+        if self.power is not None:
+            self.power.fluid(self.config["background"] == "attendre")
         return self.view()
 
     def _loop(self):

@@ -138,6 +138,7 @@ un premier examen et lancer une première leçon. Rien ne démarre sans un clic,
 - **Se relier à ton quotidien**, si tu l'ouvres : Gmail, Agenda et Drive, un navigateur à part, tes logiciels Windows et ton téléphone.
 - **Appeler du renfort**, si tu le veux : IA en ligne gratuites, outils MCP ou autres PC.
 - **Expérimenter** : fabriquer une variante d'une IA et la comparer à l'originale sur les mêmes questions.
+- **Régler sa puissance** : « Configuration » dose le processeur, la carte graphique et la mémoire, et choisit quand Atlas apprend. « Tout arrêter » coupe tout jusqu'à « Reprendre ».
 - **Protéger ton PC** : arrêt si la carte graphique chauffe trop, bouton « Tout arrêter », contrôle de tes appareils, de ton site et de ton code.
 
 ![Le catalogue des IA](docs/captures/catalogue.webp)
@@ -696,8 +697,12 @@ Un second système, **expérimental**, à côté du modèle de langage. Ses rés
 | [Apparence](docs/MANUEL.md#apparence) | Cinq thèmes clairs, six sombres, ou comme Windows, dès la fenêtre de démarrage. |
 | [Mode expert](docs/MANUEL.md#mode-expert) | Montre tout le temps les outils et réglages avancés, sinon rangés à un clic. |
 | [Windows fluide](docs/MANUEL.md#windows-fluide) | Les tâches de fond attendent quand tu te sers du PC et reprennent en ton absence. |
+| [Configuration](docs/MANUEL.md#configuration) | Règle la puissance d'Atlas avec des curseurs, des profils et un horaire, et choisit quand il apprend. |
+| [Choisir quand Atlas apprend](docs/MANUEL.md#configuration-apprentissage) | Apprentissage web et lecture d'un site : seulement quand tu n'utilises pas le PC, et à l'intensité que tu veux. |
+| [Horaire de puissance](docs/MANUEL.md#configuration-horaire) | Un autre profil entre deux heures, par exemple « Puissant » la nuit. |
+| [Extrême](docs/MANUEL.md#extreme) | Apprentissage web et lecture des sites en permanence, même quand tu te sers du PC. |
 | [Protection du PC](docs/MANUEL.md#protection-pc) | Arrête Atlas si la carte graphique chauffe trop ou si la mémoire vive manque. |
-| [Tout arrêter](docs/MANUEL.md#tout-arreter) | Coupe ce qu'Atlas est en train de faire et libère la mémoire. |
+| [Tout arrêter](docs/MANUEL.md#tout-arreter) | Coupe tout ce que fait Atlas et libère la mémoire, jusqu'à « Reprendre ». |
 | [Atlas Neural Live](docs/MANUEL.md#neural-live) | Atlas en 3D et en direct : processus, cœurs, carte graphique, IA, experts, mémoire, appareils et paquets. Les neurones créés par Atlas y apparaissent un par un, en doré pendant 24 heures. Uniquement du mesuré. Dans Atlas ou dans sa propre fenêtre, aux couleurs du thème choisi. |
 | [Le noyau](docs/MANUEL.md#noyau) | Ton PC et tes appareils un par un : connecté ou non, télécommande ou calcul, charge, agent et skill en cours. |
 | [Jauges](docs/MANUEL.md#charge-pc) | CPU, GPU, RAM et VRAM en direct, en bas du menu. |

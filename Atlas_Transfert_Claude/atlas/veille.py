@@ -30,6 +30,7 @@ def stems(text):
 
 class TopicLearner(SiteLearner):
     FILE = "veille.json"
+    KIND = "web"
     ROWS = "json_extract(data,'$.topic') IS NOT NULL"
 
     def __init__(self, path, memory, share):

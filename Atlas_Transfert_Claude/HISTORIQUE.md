@@ -6,6 +6,14 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## 0.68.0 : le menu « Configuration »
+- **« Configuration »**, dans « Paramètres » : trois curseurs (processeur, carte graphique, mémoire) et des profils Silencieux, Équilibré et Puissant. Les limites de l'intelligence évolutive, du Mini-datacenter et de « Cluster intelligent » suivent, dans les deux sens. « Automatique », le réglage de départ, ne change rien et remet tes valeurs d'avant.
+- **Apprentissages** : « Apprentissage web » et « Apprendre un site » ont chacun « Seulement quand je n'utilise pas le PC » et un curseur d'intensité.
+- **« Extrême »** : ces deux apprentissages travaillent en permanence. Tes questions, la protection contre la chaleur et les règles des sites passent toujours avant.
+- **Horaire** : un autre profil entre deux heures, par exemple « Puissant » la nuit.
+- **« Tout arrêter »** coupe aussi Extrême, l'intelligence évolutive et le prêt de ce PC. Rien ne repart avant **« Reprendre »**, même après une fermeture d'Atlas, sur le PC comme sur le téléphone. Les rappels sonnent quand même.
+- **En ce moment** : ce qui travaille et la charge du PC, dans le même écran.
+
 ## 0.66.1 : la sauvegarde ne grossit plus sans fin
 - Sauvegarde portable : chaque passage ajoutait une base complète dans `recovery_objects` sans jamais retirer les anciennes, même avec 0 version historique. Les copies qu'aucune version conservée n'utilise sont maintenant retirées, une heure au moins après leur écriture. Le retrait a lieu aussi avant la copie, pour débloquer une destination arrivée au quota.
 - Les copies interrompues sont retirées, sur la destination et sur le PC (dossiers temporaires d'une base entière après une fermeture d'Atlas).

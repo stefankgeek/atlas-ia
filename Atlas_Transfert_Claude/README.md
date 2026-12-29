@@ -40,6 +40,10 @@ Voir [l'historique](HISTORIQUE.md), le [guide](GUIDE_INSTALLATION.md) et le menu
 
 Tes données sont dans `%LOCALAPPDATA%\Atlas IA Local`, pas dans ce dossier. Une mise à jour n'y touche pas.
 
+### Configuration (0.68.0-exp)
+
+« Paramètres », puis « Configuration » : curseurs du processeur, de la carte graphique et de la mémoire, profils, horaire, intensité des apprentissages et « Extrême ». Le code est dans `atlas/puissance.py`, les réglages dans `puissance.json`. Le profil « Automatique », celui de départ, ne change rien aux réglages existants.
+
 ### Strata (proposition 0.65.1, non publiée)
 
 Le profil facultatif de « Cluster intelligent → Autre moteur local » relie Atlas à un serveur [Strata](https://github.com/T-Crypt/strata) démarré sur le même PC. Voir [la note d'intégration](docs_transfert/PLAN_0651_STRATA.md). Aucun changement d'Ollama, de thème, de poids Atlas ou d'apprentissage autonome.
