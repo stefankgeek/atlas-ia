@@ -94,3 +94,8 @@ et banc journalier de 320 cas, sans exécution de texte libre.
 **0.66 (candidate, lot 11)** — Associations documentaires explicites
 des sigles, avec recherche du terme développé et abstention face aux
 ambiguïtés. Les sources web actives restent la seule provenance.
+
+**0.66 (candidate, lot 12)** — Interprète de paraphrases de programmation
+appris et contrôlé séparément ; quatre opérations supplémentaires,
+révision du plan dans la même discussion et essai local sur une liste
+d'entiers, sans LLM ni exécution de code libre.

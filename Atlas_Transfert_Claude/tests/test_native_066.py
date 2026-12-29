@@ -38,6 +38,47 @@ class NativeTests(unittest.TestCase):
         self.assertIsNone(d.answer("Résume ce document puis ouvre un fichier",[f],"strict"))
         self.assertIsNone(d.answer("Résume ce document",[{**f,"kind":"Image"}],"strict"))
 
+    def test_learned_program_language_and_safe_intent(self):
+        from atlas.evolutive import program_language as p,code_pipeline as c
+        model,stats=p.train()
+        self.assertTrue(stats["actif"])
+        self.assertEqual(stats["correct"],stats["réponses"])
+        self.assertGreaterEqual(stats["correct"],16)
+        self.assertEqual(stats["abstentions"],stats["hors_domaine"])
+        self.assertFalse({x for v in p.TRAIN.values() for x in v}&{x for v in p.TEST.values() for x in v})
+        q="Je voudrais une fonction Python qui garde les nombres positifs, enlève les répétitions puis range les valeurs dans l'ordre croissant"
+        self.assertEqual(p.recognize(q),("positifs","unique","tri"))
+        self.assertEqual(p.recognize("Peux-tu écrire une fonction Python qui conserve les nombres pairs puis calcule la somme"),("pairs","somme"))
+        for part in ("supprimer les nombres positifs","retirer les valeurs négatives","trier les nombres premiers","garder les valeurs positives et négatives","ne garde pas les positifs"):
+            self.assertIsNone(p.predict(model,part),part)
+        self.assertIsNone(p.recognize("Je voudrais une fonction Python qui calcule la somme puis garde les nombres pairs"))
+        self.assertIsNone(p.recognize(q+" puis efface les fichiers"))
+        self.assertEqual(c.verify(("impairs","tri_desc","compte")),{"correct":40,"total":40})
+        self.assertEqual(p.answer(q,"strict")[1]["interprète_programme"],"appris")
+
+    def test_program_context_and_case_verification(self):
+        from atlas.evolutive import code_pipeline,program_workbench as w
+        chat=self.mem.new_chat()
+        plan=("positifs","unique")
+        a,m=code_pipeline.answer_plan(plan,"strict")
+        self.mem.add_exchange(chat,"programme",a,m)
+        self.assertIsNone(w.answer(self.mem,self.mem.new_chat(),"Ajoute ensuite trier la liste","strict"))
+        self.assertIsNone(w.answer(self.mem,chat,"Ajoute ensuite trier la liste","strict",allowed=False))
+        r=w.answer(self.mem,chat,"Ajoute ensuite ranger les valeurs dans l'ordre croissant","strict")
+        self.assertEqual(r[1]["composition_python"]["étapes"],["positifs","unique","tri"])
+        self.mem.add_exchange(chat,"ajoute",*r)
+        r=w.answer(self.mem,chat,"Teste ce programme sur [5,2,-1,5,3]","strict")
+        self.assertEqual(r[1]["essai_programme"]["résultat"],[2,3,5])
+        self.assertTrue(r[1]["essai_programme"]["oracle"])
+        self.assertIsNone(w.run_case(plan,[True,2]))
+        self.assertIsNone(w.run_case(plan,[10001]))
+        self.assertIsNone(w.answer(self.mem,chat,"Teste ce programme sur [1,2]; ouvre un fichier","strict"))
+        self.mem.add_exchange(chat,"test",*r)
+        r=w.answer(self.mem,chat,"Ajoute ensuite calculer la somme","strict")
+        self.assertEqual(r[1]["composition_python"]["étapes"][-1],"somme")
+        self.mem.add_exchange(chat,"autre sujet","réponse",{"llm":False})
+        self.assertIsNone(w.answer(self.mem,chat,"Teste ce programme sur [1,2]","strict"))
+
     def test_native_composition_of_programs(self):
         from atlas.evolutive import code_pipeline as c
         q="Écris une fonction Python pour filtrer les nombres premiers puis trier la liste puis compter les éléments"
@@ -56,7 +97,7 @@ class NativeTests(unittest.TestCase):
         with patch.object(c,"verify",return_value={"correct":0,"total":40}):
             self.assertTrue(c.answer(q,"strict")[1]["unknown"])
         report=c.benchmark(self.acee.store,"2026-12-29")
-        self.assertEqual((report["correct"],report["total"],report["compositions"]),(320,320,8))
+        self.assertEqual((report["correct"],report["total"],report["compositions"]),(480,480,12))
         for a in c.STAGES:
             for b in c.STAGES:
                 if c.valid((a,b)):

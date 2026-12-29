@@ -182,6 +182,23 @@ class ServerTests(Base):
             self.assertNotIn("sources", self.ask("Que signifie RAM ?",use_memory=False)["metadata"])
         self.assertFalse(self.local.seen)
 
+    def test_strict_program_paraphrase_and_followup_no_llm(self):
+        self.state.evolutive.config.update(active=True,mode="strict")
+        chat=self.post("/api/chats/new")["id"]
+        q="Je voudrais une fonction Python qui garde les nombres positifs, enlève les répétitions puis range les valeurs dans l'ordre croissant"
+        with patch.object(self.state.engine,"resolve",side_effect=AssertionError("LLM interdit")):
+            r=self.ask(q,chat)
+            self.assertEqual(r["metadata"]["interprète_programme"],"appris")
+            r=self.ask("Teste ce programme sur [5,2,-1,5,3]",chat)
+            self.assertEqual(r["metadata"]["essai_programme"]["résultat"],[2,3,5])
+            r=self.ask("Ajoute ensuite calculer la somme",chat)
+            self.assertEqual(r["metadata"]["composition_python"]["étapes"][-1],"somme")
+            r=self.ask("Teste ce programme sur [5,2,-1,5,3]",chat)
+            self.assertEqual(r["metadata"]["essai_programme"]["résultat"],10)
+            r=self.ask("Teste ce programme sur [1,2]",chat,use_memory=False)
+            self.assertTrue(r["metadata"]["unknown"])
+        self.assertFalse(self.local.seen)
+
     def test_strict_composition_python_without_llm(self):
         self.state.evolutive.config.update(active=True,mode="strict")
         q="Écris une fonction Python pour supprimer les doublons puis trier la liste puis calculer la somme"

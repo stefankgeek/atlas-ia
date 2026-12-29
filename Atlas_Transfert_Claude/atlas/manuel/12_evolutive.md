@@ -162,3 +162,14 @@ RAM ? » en mode strict, Atlas peut retrouver cette déclaration et des
 extraits sur son développement. Si plusieurs développements coexistent,
 il les indique sans supposer qu'ils ont le même sens. Cette association
 reste non vérifiée, et seules les fiches actives sont consultées.
+
+Tu peux formuler le même programme autrement : « Je voudrais une
+fonction Python qui garde les nombres positifs, enlève les répétitions
+puis range les valeurs dans l'ordre croissant ». En mode strict, un
+interprète appris identifie les étapes connues et s'abstient si le sens
+est incertain. Avec la mémoire autorisée, demande ensuite « Teste ce
+programme sur [5,2,-1,5,3] » ou « Ajoute ensuite calculer la somme ».
+Atlas reprend le plan du dernier échange de cette discussion et
+contrôle le résultat. Il ne lance pas de code libre, de commande
+système ou de projet. Le contrôle de compréhension est visible
+dans « Ses progrès » ; il ne mesure que le domaine du registre.

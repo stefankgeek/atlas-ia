@@ -11,6 +11,10 @@ PHRASES={
     "filtrer les nombres premiers":"premiers",
     "garder les nombres premiers":"premiers",
     "garder les nombres positifs":"positifs",
+    "garder les nombres négatifs":"negatifs",
+    "garder les nombres pairs":"pairs",
+    "garder les nombres impairs":"impairs",
+    "trier en ordre décroissant":"tri_desc",
     "supprimer les doublons":"unique",
     "trier la liste":"tri",
     "trier les nombres":"tri",
@@ -22,8 +26,12 @@ PHRASES={
 STAGES={
     "premiers":("liste","    resultat = [x for x in resultat if est_premier(x)]"),
     "positifs":("liste","    resultat = [x for x in resultat if x > 0]"),
+    "negatifs":("liste","    resultat = [x for x in resultat if x < 0]"),
+    "pairs":("liste","    resultat = [x for x in resultat if x % 2 == 0]"),
+    "impairs":("liste","    resultat = [x for x in resultat if x % 2 != 0]"),
     "unique":("liste","    uniques = []\n    for x in resultat:\n        if x not in uniques:\n            uniques.append(x)\n    resultat = uniques"),
     "tri":("liste","    resultat = tri_croissant(resultat)"),
+    "tri_desc":("liste","    resultat = tri_croissant(resultat)[::-1]"),
     "inverse":("liste","    resultat = resultat[::-1]"),
     "somme":("entier","    total = 0\n    for x in resultat:\n        total += x\n    resultat = total"),
     "compte":("entier","    resultat = len(resultat)"),
@@ -53,7 +61,7 @@ def build(stages):
     helpers=[]
     if "premiers" in stages:
         helpers.append(code_skill.TASKS["primalite"][1])
-    if "tri" in stages:
+    if "tri" in stages or "tri_desc" in stages:
         helpers.append(code_skill.TASKS["tri"][1])
     body=["def traiter(valeurs):",
           "    if not isinstance(valeurs, list) or len(valeurs) > 1000:",
@@ -74,10 +82,18 @@ def oracle(stages,items):
             value=list(filter(lambda x:x>1 and all(x%d for d in range(2,x)),value))
         elif stage=="positifs":
             value=list(filter(lambda x:x>0,value))
+        elif stage=="negatifs":
+            value=list(filter(lambda x:x<0,value))
+        elif stage=="pairs":
+            value=list(filter(lambda x:(x & 1)==0,value))
+        elif stage=="impairs":
+            value=list(filter(lambda x:(x & 1)==1,value))
         elif stage=="unique":
             value=list(dict.fromkeys(value))
         elif stage=="tri":
             value=sorted(value)
+        elif stage=="tri_desc":
+            value=sorted(value,reverse=True)
         elif stage=="inverse":
             value=list(reversed(value))
         elif stage=="somme":
@@ -113,6 +129,12 @@ def answer(text,mode):
     stages=recognize(text)
     if not stages:
         return None
+    return answer_plan(stages,mode)
+
+
+def answer_plan(stages,mode):
+    if not valid(stages):
+        return None
     stats=verify(stages)
     meta={"acee":True,"llm":False,"mode":mode,"route":"composition Python native",
           "model":"Registre Python local","composition_python":{"étapes":list(stages),**stats},"sources":[],"memory":[]}
@@ -129,6 +151,8 @@ EXAM=(
     ("positifs","tri"), ("unique","inverse"), ("premiers","tri","compte"),
     ("positifs","unique","somme"), ("tri","inverse","unique"), ("unique","premiers","somme"),
     ("premiers","inverse","tri","compte"), ("positifs","tri","inverse","somme"),
+    ("pairs","unique","tri_desc"), ("impairs","tri","compte"),
+    ("negatifs","tri_desc","somme"), ("tri_desc","unique","inverse"),
 )
 
 

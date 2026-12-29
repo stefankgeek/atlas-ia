@@ -986,3 +986,8 @@ non-modification des données avant remise du code.
 **0.66 (candidate, lot 11)** — Apprentissage documentaire des sigles
 déclarés dans les fiches publiques, recherche de leur développement
 et gestion prudente des ambiguïtés sans LLM.
+
+**0.66 (candidate, lot 12)** — Interprète local des reformulations de
+programmation, plan typé, essai sur données explicites et révision
+contrôlée dans la même discussion. Domaine fermé, non programmation
+générale.

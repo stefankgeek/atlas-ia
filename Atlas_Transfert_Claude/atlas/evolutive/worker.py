@@ -91,7 +91,7 @@ class Worker:
     def plan(self):
         """File vide : les moteurs choisissent eux-mêmes leur prochaine activité (curiosité)."""
         today = time.strftime("%Y-%m-%d")
-        language_due = "acee.study" in self.allowed and not self.store.get_meta("understanding_report")
+        language_due = "acee.study" in self.allowed and (not self.store.get_meta("understanding_report") or not self.store.get_meta("program_language_report"))
         if "report.daily" in self.allowed and (self.store.get_meta("last_report_day") != today or language_due):
             return ("report.daily", {"day": today}, 10)
         if "atlas.expert" in self.allowed and (nid := expertise.next_publication(self.store)) is not None:
@@ -309,6 +309,8 @@ class Worker:
                 rep["benchmark_code_natif"]=code_benchmark(self.store,rep["jour"])
                 from .code_pipeline import benchmark as pipeline_benchmark
                 rep["benchmark_pipeline_natif"]=pipeline_benchmark(self.store,rep["jour"])
+                from .program_language import report as program_report
+                rep["program_language"]=program_report(self.store,rep["jour"])
                 from .understanding import train
                 result=train(self.store,rep["jour"],stop=self.should_stop)
                 if result is None:

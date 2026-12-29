@@ -398,3 +398,35 @@ Windows et matériel à confirmer par CI/essais réels.
 - Tests de correspondance, ambiguïté, retrait, instruction parasite,
   confidentialité et API sans LLM. Ce mécanisme d'association
   documentaire est borné et non une recherche sémantique générale.
+
+## Lot 12 — Interprète de programmation appris et révision de programmes
+
+- `program_language.py` : apprentissage discriminant local à partir de
+  45 formulations étiquetées. Prototypes par classe, caractéristiques
+  lexicales et sous-mots ; seuils calibrés sur un jeu distinct. Les
+  opérations acceptées doivent également satisfaire un garde sémantique
+  explicite (polarité des filtres, choix du tri, type de transformation).
+  Il ne faut pas confondre « retirer les négatifs » et « garder les
+  négatifs ». Les formulations inconnues ou incompatibles sont refusées.
+  L'examen séparé mesure 16/22 formulations comprises correctement,
+  6 abstentions, 12/12 abstentions hors domaine. Il ne prouve pas une
+  compréhension générale. Aucune conversation n'est utilisée pour
+  entraîner cet interprète de départ.
+- Le registre Python ajoute filtrage pair/impair/négatif et tri décroissant.
+  Le plan peut être exprimé par plusieurs formulations, avec conjugaison
+  et séparateurs explicites ; les étapes restent typées. Le banc journalier
+  passe à 12 compositions et 480 contrôles.
+- `program_workbench.py` : en mode strict et avec mémoire autorisée,
+  reprendre le programme du dernier échange de cette même discussion,
+  ajouter/retirer une étape puis revalider, ou tester un plan sur une
+  liste JSON d'au plus 100 entiers bornés. Un programme n'est jamais
+  reconstruit en exécutant le contenu du chat : seul le registre
+  compile des fragments du dépôt. Le résultat réel doit correspondre
+  à l'oracle distinct ; l'entrée n'est pas modifiée. Changement de
+  sujet, discussion exclue ou éphémère, absence de mémoire : pas de
+  reprise. Aucun projet ou fichier utilisateur n'est exécuté.
+- Le bilan des reformulations est affiché dans « Ses progrès ».
+  Tests unitaires et HTTP, moteur LLM interdit, négations, confusion
+  d'intention, données de test, modification et contexte. Le Studio
+  complet et le fonctionnement avec Ollama sont inchangés ; la
+  programmation universelle autonome reste à développer.
