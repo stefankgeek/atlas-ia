@@ -10,7 +10,7 @@ nombre de langages, fonctions « à développer ») ne correspondent plus toujou
 
 Travail commencé sous le numéro 0.67, qui n'a jamais été publié.
 
-À part « Des réponses plus fidèles », qui aide l'IA du chat, ces fonctions marchent sans modèle de langage, sur le processeur, dans des domaines bornés. Elles ne remplacent pas l'IA du chat.
+À part « Des réponses plus fidèles » et « Atlas apprend de ses erreurs », qui aident l'IA du chat, ces fonctions marchent sans modèle de langage, sur le processeur, dans des domaines bornés. Elles ne remplacent pas l'IA du chat.
 
 ### Des réponses plus fidèles (fiche #61)
 
@@ -26,6 +26,17 @@ Les 13 demandes d'une vraie discussion 0.64 ont été rejouées. Ce qui change :
 Limites : essayé avec un faux moteur et un web simulé, pas encore avec une grande IA locale ni la vraie recherche d'images. Les brochages d'autres composants ne sont pas vérifiés, et une image du web est choisie sur son titre ou son adresse, sans être regardée.
 
 Code : `atlas/fidelite.py`, `atlas/savoir/brochages.json`. Tests : `tests/test_fidelite.py`.
+
+### Atlas apprend de ses erreurs
+
+- **Ta correction suffit** : « non, c'est 3,3 V, pas 5 V » est repéré sans IA et devient une fiche et un exercice. Une phrase ambiguë est seulement proposée. Seuls tes mots comptent, jamais la nouvelle réponse de l'IA.
+- **La fiche est relue** quand la même question revient, avant les autres souvenirs. Si la réponse redit l'erreur, Atlas l'écrit dessous.
+- **L'exercice revient** : la question est reposée à ton IA sans la fiche, puis avec. Réussi, il revient après 1, 3, 7, 21, 60 puis 120 jours ; raté, le lendemain.
+- **« Erreurs corrigées »**, dans « Apprentissage » : résultats, modification, oubli, et « C'est vérifié » pour que la correction serve aussi à l'entraînement. Les corrections déjà approuvées y arrivent toutes seules.
+
+Limites : essayé avec un faux moteur, pas encore avec une vraie IA locale. L'erreur redite est reconnue sur des nombres et des mots, pas sur une idée reformulée. Atlas ne vérifie pas que ta correction est vraie. Une fiche ne passe à tes autres PC qu'après « C'est vérifié ».
+
+Code : `atlas/erreurs.py`, `atlas/static/erreurs.js`. Tests : `tests/test_erreurs.py`.
 
 ### Des compétences qui se suivent
 

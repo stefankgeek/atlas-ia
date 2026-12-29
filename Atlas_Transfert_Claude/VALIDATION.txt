@@ -878,3 +878,11 @@ v0.69.0-exp (commencée sous le numéro 0.67, réparée avant publication), 29/1
 - Plantage de l'entraînement morceau par morceau, retrouvé sous Windows sur deux machines GitHub équipées d'un Xeon Platinum 8573C. Sur celle mesurée en boucle, le calcul en 16 bits arrête le programme (« instruction illégale ») 48 fois sur 48. Après correction, les tests neuronaux de cette machine réussissent 6 fois sur 6, en 32 bits. D'autres machines avec ce même processeur ne plantent pas.
 - Même correction sur 20 autres machines Windows de GitHub (AMD EPYC et Intel Xeon) : tous les essais réussis.
 - NON vérifié : la correction sur le vrai PC Windows, l'entraînement sur une carte graphique, les fonctions de la 0.69 utilisées à la main dans la fenêtre d'Atlas.
+
+Atlas apprend de ses erreurs (0.69.0-exp en préparation), 29/12/2026, conteneur Linux sans PyTorch :
+- Suite complète : 1 648 tests, aucun échec, 49 ignorés (surtout PyTorch absent). 24 nouveaux tests (tests/test_erreurs.py).
+- Écran essayé dans Chromium (1280 px et 390 px) avec un faux moteur : correction retenue, proposée,
+  modifiée, vérifiée, relue dans une autre discussion, puis révisée. Aucune erreur JavaScript.
+- Pas vérifié : une vraie IA locale (suit-elle la fiche ?), Windows, et le partage entre deux vrais PC.
+- Repérage par règles fixes : une correction tournée autrement peut passer inaperçue. Les nombres et
+  les mots sont comparés, pas le sens. Atlas ne contrôle pas que la correction de la personne est vraie.

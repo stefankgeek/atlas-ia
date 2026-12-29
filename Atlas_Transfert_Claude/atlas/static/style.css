@@ -966,9 +966,9 @@ details.expert>summary:hover{color:var(--ink)}
 .task-head>div{flex:1;min-width:200px}
 .task-card .note-item+.note-item,.pack-make>*+*{margin-top:8px}
 .pack-make{margin-top:10px}
-#tasks-dialog .notes-list,#agent-dialog .notes-list,#access-dialog .notes-list,#phone-dialog .notes-list,#reflex-dialog .notes-list{grid-template-columns:minmax(0,1fr)}
+#tasks-dialog .notes-list,#agent-dialog .notes-list,#access-dialog .notes-list,#phone-dialog .notes-list,#mistakes-dialog .notes-list,#reflex-dialog .notes-list{grid-template-columns:minmax(0,1fr)}
 #tasks-dialog .note-item strong,#agent-dialog .note-item strong{white-space:normal;font-weight:550}
-#tasks-dialog .memory-toggle,#agent-dialog .memory-toggle,#access-dialog .memory-toggle,#reflex-dialog .memory-toggle,#share-dialog .memory-toggle{white-space:normal}
+#tasks-dialog .memory-toggle,#agent-dialog .memory-toggle,#access-dialog .memory-toggle,#mistakes-dialog .memory-toggle,#reflex-dialog .memory-toggle,#share-dialog .memory-toggle{white-space:normal}
 .subject-line select{border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);font-size:12px;padding:3px 6px}
 .link-button{padding:0;color:var(--accent-text);font-size:inherit;text-decoration:underline;text-underline-offset:2px}
 .task-offer{margin:10px 0;display:inline-flex;align-items:center;gap:7px}

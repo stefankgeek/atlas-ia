@@ -25,6 +25,7 @@ La fenêtre de démarrage et la page du téléphone prennent aussi le thème cho
 
 ## En préparation : 0.69 (expérimentale, pas encore publiée)
 
+- **Atlas apprend de ses erreurs** : écris « non, c'est 3,3 V, pas 5 V » et il en tire une [fiche et un exercice](docs/MANUEL.md#corriger-atlas). Il relit la fiche quand la question revient, et te prévient s'il redit l'erreur.
 - **Compétences enchaînées** : en Indépendance stricte, Atlas compose jusqu'à huit étapes vérifiées, par exemple « Convertis 0x2A en décimal puis ajoute 5 », et un routeur appris reconnaît ces demandes en français et en anglais.
 - **Réponses tirées de ses notes** : synthèse par aspects, comparaison de deux sujets et questions en quatre langues, toujours avec les extraits cités et ce qui manque.
 - **Petits réseaux** : ils peuvent s'aider, fusionner, se réduire ou apprendre l'un de l'autre. Un changement n'est gardé que s'il réussit l'examen.
@@ -165,6 +166,7 @@ Sept choses différentes, qu'Atlas ne mélange pas :
 | Façon de progresser | Ce qui change | L'IA elle-même change ? |
 |---|---|---|
 | **Souvenirs** | Tes notes, les pages lues et les leçons sont relues avant de répondre | Non |
+| [**Erreurs corrigées**](docs/MANUEL.md#corriger-atlas) | Ta correction devient une fiche, relue quand la question revient, et un exercice refait de temps en temps | Non, sauf si tu choisis « C'est vérifié » puis un entraînement |
 | **Skills et agents** | Des méthodes écrites sont ajoutées à la consigne | Non |
 | [**Méthodes**](docs/MANUEL.md#avis-travail) | Quand tu dis « Bon résultat » ou « À revoir », Atlas garde la façon de faire ou ta remarque pour un travail proche | Non |
 | [**Réflexes**](docs/MANUEL.md#reflexes) | Atlas crée de petits réseaux de neurones à partir de tes corrections et les utilise pour choisir : sujet, prochaine action, travail à surveiller. Un réseau ne sert que s'il bat la méthode habituelle | Non, ils travaillent à côté d'elle |
@@ -212,6 +214,7 @@ Tu écris en bas de l'écran. Entrée envoie, Maj+Entrée va à la ligne, Échap
 | [Réflexion](docs/MANUEL.md#reflexion) | Le modèle réfléchit avant de répondre : plus lent, meilleur sur les questions difficiles. |
 | [Réflexion automatique](docs/MANUEL.md#reflexion-automatique) | Allumée seulement quand la question est difficile, ou quand tu dis qu'il a mal compris. |
 | [Quand il répond à côté](docs/MANUEL.md#comprendre-demande) | Il garde ta demande et le début de la discussion en tête, consulte son manuel et repart de ta question si tu le corriges. |
+| [Corriger Atlas](docs/MANUEL.md#corriger-atlas) | Donne la bonne réponse dans la discussion : il en fait une fiche, relue la prochaine fois, et un exercice. |
 | [Retiens-le](docs/MANUEL.md#retiens-le) | Garde la bonne réponse après une correction, pour les prochaines fois et pour l'entraînement. |
 | [Mémoire](docs/MANUEL.md#memoire-chat) | Cherche dans tes notes et documents les passages utiles. |
 | [Niveau](docs/MANUEL.md#non-censure) | Normal, Non censuré ou Extrême. Les deux derniers utilisent un modèle local sans refus, adapté à ton PC et téléchargé avec ton accord. Retour à Normal à chaque ouverture. |
@@ -560,6 +563,8 @@ Le **Professeur** donne des exercices à ton IA locale, corrigés par deux IA en
 |---|---|
 | [Séance](docs/MANUEL.md#professeur-seance) | Lance des exercices sur un sujet. Il faut d'abord autoriser les IA en ligne. |
 | [À toi de trancher](docs/MANUEL.md#professeur-trancher) | En cas de désaccord, rien n'est appris avant ton choix. |
+| [Erreurs corrigées](docs/MANUEL.md#reviser-erreurs) | Les questions où tu as corrigé Atlas sont reposées à ton IA, de plus en plus tard tant qu'elle répond juste. |
+| [C'est vérifié](docs/MANUEL.md#correction-verifiee) | Ajoute une correction dont tu es sûr aux exemples du prochain entraînement. |
 | [Réglages du Professeur](docs/MANUEL.md#professeur-regler) | Séances régulières, horaires et nombre d'exercices. Coupé au départ. |
 | [Passer un examen](docs/MANUEL.md#examen-passer) | Compare avant et après un entraînement, et signale si l'écart peut venir du hasard. |
 | [Réglages de l'examen](docs/MANUEL.md#examen-regler) | Examen automatique à chaque version, nombre de questions et horaires. |
