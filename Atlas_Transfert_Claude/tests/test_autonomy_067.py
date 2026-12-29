@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from atlas.evolutive import autonomy_exam, document_synthesis, program_graph, partition, dnge, adl, tasks_data
+from atlas.evolutive import autonomy_exam, document_synthesis, program_graph, partition, distillation, dnge, adl, tasks_data
 from atlas.evolutive.store import Store
 from atlas.memory import Memory
 from atlas.parc import apprentissage as a, appareil
@@ -106,6 +106,44 @@ class AutonomyTests(unittest.TestCase):
         self.assertTrue(a.valid_weights(result,n))
         self.assertEqual(score,appareil.score(p,result,rows))
         self.assertGreaterEqual(score,appareil.score(p,previous,rows))
+
+    def test_distillation_policy(self):
+        self.assertTrue(distillation.improves(.5,.6,.7))
+        for scores in ((.5,.7,.7),(.7,.5,.6),(.2,.3,float("nan")),(.2,.3,1.1)):
+            self.assertFalse(distillation.improves(*scores))
+
+    def test_distillation_real_cpu(self):
+        if not dnge.torch_available():
+            self.skipTest("PyTorch absent")
+        import torch
+        torch.set_num_threads(1)
+        engine=dnge.DNGE(self.store,self.root)
+        task=tasks_data.get("hexadécimal")
+        model,spec,m=engine.train(dnge.templates(task)[0],task,steps=2)
+        donor,ds,dm=engine.train(dnge.templates(task)[1],task,steps=2)
+        active=engine.save(model,spec,"hexadécimal",m,"test",state="actif")
+        archived=engine.save(donor,ds,"hexadécimal",dm,"test",state="archivé")
+        self.assertEqual(distillation.candidates(self.store),{"task":"hexadécimal","active":active,"donor":archived})
+        original=[{k:v.clone() for k,v in net.state_dict().items()} for net in (model,donor)]
+        baseline,student=distillation.train_pair(engine,model,donor,spec,task,steps=2)
+        for net,weights in zip((model,donor),original):
+            self.assertTrue(all(torch.equal(v,net.state_dict()[k]) for k,v in weights.items()))
+        self.assertEqual(adl.count_params(student),adl.count_params(model))
+        self.assertTrue(any(not torch.equal(v,baseline.state_dict()[k]) for k,v in student.state_dict().items()))
+        with patch.object(distillation,"train_pair",return_value=(baseline,student)), patch.object(distillation,"exact_accuracy",side_effect=[.5,.6,.7,.5,.4]):
+            result=distillation.run(engine,"hexadécimal",active,archived)
+        self.assertFalse(result["accepted"])
+        self.assertEqual(engine.active("hexadécimal")["id"],active)
+        self.assertIsNone(distillation.candidates(self.store))
+        self.store.set_meta(distillation.KEY,{})
+        with patch.object(distillation,"train_pair",return_value=(baseline,student)), patch.object(distillation,"exact_accuracy",side_effect=[.5,.6,.7,.5,.8]):
+            result=distillation.run(engine,"hexadécimal",active,archived)
+        self.assertTrue(result["accepted"])
+        self.assertEqual(engine.active("hexadécimal")["id"],result["id"])
+        self.assertEqual(self.store.one("SELECT state FROM networks WHERE id=?",(archived,))["state"],"archivé")
+        engine.stop_check=lambda: True
+        with self.assertRaises(InterruptedError):
+            distillation.train_pair(engine,model,donor,spec,task,steps=2)
 
     def test_partition_changes_only_selected_layer(self):
         if not dnge.torch_available():

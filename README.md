@@ -1050,3 +1050,9 @@ la division/recomposition contrôlée de groupes neuronaux, la médiane
 fédérée si la moyenne régresse et un examen multimoteur sans apprentissage
 du corpus d'examen. Les contrôles internes ne prouvent pas l'autonomie
 universelle. Voir le [manuel](docs/MANUEL.md#intelligence-native).
+
+**0.67 — distillation entre architectures :** DNGE compare sur CPU deux
+entraînements identiques en budget, l'un imitant un donneur archivé de la
+même tâche. Le transfert doit battre le témoin et le réseau actif sur
+validation, puis ne pas régresser sur le test scellé. Aucun LLM requis ;
+le transfert reste limité aux tâches compatibles.

@@ -14,7 +14,7 @@ import time
 import traceback
 from pathlib import Path
 
-from . import consolidation, curriculum, eteint, expertise, fusion, inventer, machines, partition, reglage, strict, tasks_data
+from . import consolidation, curriculum, distillation, eteint, expertise, fusion, inventer, machines, partition, reglage, strict, tasks_data
 from .store import Store
 
 MODES = {
@@ -22,10 +22,10 @@ MODES = {
     "élève": {"acee.observe", "acee.study", "acee.evaluate", "report.daily"},
     "hybride": {"acee.observe", "acee.study", "acee.evaluate", "report.daily"},
     "autonomie": {"acee.observe", "acee.study", "acee.evaluate", "report.daily"},
-    "strict": {"acee.observe", "acee.study", "acee.evaluate", "dnge.create", "dnge.grow", "dnge.merge", "dnge.partition", "atlas.réglage", "atlas.exercice", "anre.generation", "anre.confirm",
+    "strict": {"acee.observe", "acee.study", "acee.evaluate", "dnge.create", "dnge.grow", "dnge.merge", "dnge.partition", "dnge.distill", "atlas.réglage", "atlas.exercice", "anre.generation", "anre.confirm",
                "anre.tokenizer", "report.daily"},
-    "recherche": {"dnge.create", "dnge.grow", "dnge.merge", "dnge.partition", "atlas.réglage", "atlas.exercice", "anre.generation", "anre.confirm", "anre.tokenizer", "report.daily"},
-    "évolution": {"acee.observe", "acee.study", "acee.evaluate", "dnge.create", "dnge.grow", "dnge.merge", "dnge.partition", "atlas.réglage", "atlas.exercice", "anre.generation", "anre.confirm",
+    "recherche": {"dnge.create", "dnge.grow", "dnge.merge", "dnge.partition", "dnge.distill", "atlas.réglage", "atlas.exercice", "anre.generation", "anre.confirm", "anre.tokenizer", "report.daily"},
+    "évolution": {"acee.observe", "acee.study", "acee.evaluate", "dnge.create", "dnge.grow", "dnge.merge", "dnge.partition", "dnge.distill", "atlas.réglage", "atlas.exercice", "anre.generation", "anre.confirm",
                   "anre.tokenizer", "report.daily"},
 }
 TEACHER_MODES = {"élève", "hybride", "autonomie", "évolution"}
@@ -78,7 +78,7 @@ class Worker:
         if self.dnge and self.mode in expertise.MODES:
             self.allowed.add("atlas.expert")
         if not self.dnge:
-            self.allowed -= {"dnge.create", "dnge.grow", "dnge.merge", "dnge.partition", "atlas.réglage", "atlas.exercice", "anre.generation", "anre.confirm", "anre.tokenizer"}
+            self.allowed -= {"dnge.create", "dnge.grow", "dnge.merge", "dnge.partition", "dnge.distill", "atlas.réglage", "atlas.exercice", "anre.generation", "anre.confirm", "anre.tokenizer"}
         self.rng = random.Random()
         self.idle = 0
         self.store.log("système", f"Moteurs démarrés en mode {self.mode} (pid {os.getpid()}). Indépendance stricte : {'oui' if self.mode == 'strict' else 'non'}.")
@@ -113,6 +113,8 @@ class Worker:
                     choices.append(("dnge.partition",candidate,30))
                 elif nxt[0]=="dnge.grow" and "dnge.merge" in self.allowed and (candidate:=fusion.candidates(self.store)):
                     choices.append(("dnge.merge",candidate,30))
+                elif nxt[0]=="dnge.grow" and "dnge.distill" in self.allowed and (candidate:=distillation.candidates(self.store)):
+                    choices.append(("dnge.distill",candidate,30))
                 else:
                     choices.append(nxt)
         if "anre.generation" in self.allowed:
@@ -280,6 +282,8 @@ class Worker:
             return self.grow(p)
         if k == "dnge.partition":
             return partition.run(self.dnge,p["task"],int(p["active"]))
+        if k == "dnge.distill":
+            return distillation.run(self.dnge,p["task"],int(p["active"]),int(p["donor"]))
         if k == "dnge.merge":
             return fusion.run(self.dnge,p["task"],int(p["active"]),int(p["donor"]))
         if k == "anre.generation":

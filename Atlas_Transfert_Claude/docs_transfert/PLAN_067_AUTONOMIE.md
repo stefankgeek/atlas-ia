@@ -157,3 +157,19 @@ Base GitHub 385447ed2fcc5733636b92ab8ef8e267a96e16d5.
   ouvertes, programmation à spécifications libres et outils complets,
   fusion/division de graphes neuronaux hétérogènes, calcul de grands
   réseaux sur matériel disparate, examen indépendant à large couverture.
+
+## Lot 4 — Transfert inter-architectures
+- `distillation.py` : un donneur archivé de topologie différente transmet
+  ses distributions de sortie à un candidat DNGE de la même tâche. Deux
+  branches CPU partent des mêmes poids et lots : apprentissage supervisé
+  seul et supervisé + distillation (KL, température 2). 200 pas chacun,
+  au plus un million de paramètres par réseau, tentative hebdomadaire.
+- Guardian planifie `dnge.distill` dans les modes DNGE existants. Activation
+  seulement si le candidat bat le parent et le témoin en validation puis
+  ne régresse pas sur le test scellé (y compris le meilleur historique).
+  Activation atomique, donneur et parent conservés, arrêt contrôlé.
+- Tests : politique de décision, entraînement réel CPU, conservation des
+  poids des sources, rejet et activation contrôlés, arrêt. PyTorch absent
+  localement : exécution réelle requise en CI. Ne pas annoncer une fusion
+  universelle : les sorties doivent avoir la même signification.
+- Aucun changement des vues ou des fonctionnalités historiques.
