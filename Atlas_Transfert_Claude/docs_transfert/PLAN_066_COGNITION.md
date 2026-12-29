@@ -310,3 +310,25 @@ la commande de pause. La mesure CPU ne réécrit pas le statut de pause.
 Le fichier journal du sous-processus est fermé côté parent. Les contrôles
 CPU/RAM et la pause restent testés avec un vrai processus local ; validation
 Windows et matériel à confirmer par CI/essais réels.
+
+## Lot 8 — Raisonnement conditionnel sourcé, sans LLM
+
+- Extension de `web_claims.py` : lecture des règles universelles françaises
+  explicites « Tout X est un Y », « Chaque X a un Y ». Aucun apprentissage
+  d'une règle générale à partir d'un exemple individuel. Correspondance
+  lexicale exacte, sans inférence par similitude ni singularisation.
+- En mode strict, si la question fermée n'a pas de réponse propre, une
+  chaîne constituée d'une affirmation de classification et de trois
+  règles universelles au plus peut fournir une conclusion conditionnelle.
+  Chaque étape cite la fiche active et son extrait exact ; les prémisses
+  contredites sont exclues et une négation de la conclusion est signalée.
+  Les cycles et le budget de 128 concepts limitent le travail. La recherche
+  documentaire apprise ne prend pas la priorité sur cette question fermée.
+- Aucun fait ou règle n'est ajouté à ACEE. Pas de LLM, réseau, stockage
+  supplémentaire, ni exécution de texte. Les fiches retirées ou désactivées
+  ne sont plus utilisables. Le bilan affiche le nombre de règles déclarées.
+- Tests avec suppression d'une source, négation intermédiaire, opposition
+  finale, cycle, profondeur maximale et API avec Ollama interdit.
+  La grammaire et l'échantillon de fiches restent bornés : absence de preuve
+  n'est pas preuve d'absence. Il faut vérifier la vérité et le contexte des
+  prémisses séparément ; ce n'est pas une validation scientifique.

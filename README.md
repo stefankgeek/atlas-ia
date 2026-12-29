@@ -970,3 +970,7 @@ faits ACEE et sans faire passer les extraits pour des preuves.
 **0.66 (candidate, lot 7)** — Exemples de programmation Python sans LLM
 en mode strict : factorielle, PGCD, tri et primalité, contrôlés avant
 restitution. Ce registre est fermé, non un générateur de code général.
+
+**0.66 (candidate, lot 8)** — Raisonnement conditionnel à partir de
+déclarations et règles universelles explicites dans les fiches web ;
+sources par étape et prise en compte des négations. Sans LLM en mode strict.

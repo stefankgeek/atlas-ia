@@ -36,6 +36,49 @@ class NativeTests(unittest.TestCase):
             self.assertTrue(r[1]["unknown"])
             self.assertNotIn("def pgcd",r[0])
 
+    def test_web_conditional_reasoning_with_live_provenance(self):
+        from atlas.evolutive import web_claims
+        for url,body in (
+            ("https://example.fr/a","Le zaro est un mammifère."),
+            ("https://example.fr/b","Chaque mammifère est un animal."),
+            ("https://example.fr/c","Tout animal a un cœur."),
+            ("https://example.fr/d","Un animal a une queue."),
+        ):
+            self.mem.learn_source(dict(url=url,title="Source",text=body))
+        q="Est-ce que le zaro a un cœur ?"
+        result=web_claims.answer(self.mem,q,"strict")
+        self.assertTrue(result[1]["chaîne_conditionnelle"])
+        self.assertTrue(result[1]["unknown"])
+        self.assertFalse(result[1]["conflict"])
+        self.assertEqual(len(result[1]["sources"]),3)
+        self.assertIn("si ces déclarations sont exactes",result[0])
+        self.assertIsNone(web_claims.answer(self.mem,"Est-ce que le zaro a une queue ?","strict"))
+        self.assertIsNone(web_claims.answer(self.mem,q,"strict",allowed=False))
+        self.mem.learn_source(dict(url="https://example.fr/e",title="Opposition",text="Le zaro n'a pas de cœur."))
+        self.assertTrue(web_claims.answer(self.mem,q,"strict")[1]["conflict"])
+        self.mem.learn_source(dict(url="https://example.fr/f",title="Opposition",text="Le zaro n'est pas un animal."))
+        self.assertFalse(web_claims.answer(self.mem,q,"strict")[1]["chaîne_conditionnelle"])
+        self.assertIsNone(self.acee.solve(q,open_world=True)["value"])
+        with self.mem.connect() as c:
+            c.execute("UPDATE notes SET off=1 WHERE text LIKE '%n''est pas%' OR text LIKE '%n''a pas%'")
+        self.assertTrue(web_claims.answer(self.mem,q,"strict")[1]["chaîne_conditionnelle"])
+        with self.mem.connect() as c:
+            c.execute("UPDATE notes SET off=1 WHERE text LIKE '%Chaque mammifère%'")
+        self.assertIsNone(web_claims.answer(self.mem,q,"strict"))
+
+    def test_web_proof_bounds_and_cycles(self):
+        from atlas.evolutive import web_claims
+        g={("est-un","zaro","alpha"):[],
+           ("règle-est-un","alpha","beta"):[],
+           ("règle-est-un","beta","alpha"):[],
+           ("règle-est-un","beta","gamma"):[],
+           ("règle-est-un","gamma","delta"):[],
+           ("règle-est-un","delta","epsilon"):[]}
+        self.assertEqual(len(web_claims.proof(g,("est-un","zaro","delta"))),4)
+        self.assertIsNone(web_claims.proof(g,("est-un","zaro","epsilon")))
+        g[("non-est-un","zaro","beta")]=[]
+        self.assertIsNone(web_claims.proof(g,("est-un","zaro","gamma")))
+
     def test_web_claims_conflicts_and_revocation(self):
         from atlas.evolutive import web_claims
         for url,body in (

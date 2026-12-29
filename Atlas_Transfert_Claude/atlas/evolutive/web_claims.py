@@ -6,7 +6,7 @@ Lecture bornée des notes web actives, sans accès réseau ni écriture de faits
 import hashlib
 import re
 import sqlite3
-from collections import defaultdict
+from collections import defaultdict, deque
 from contextlib import closing
 from urllib.parse import urlsplit
 
@@ -14,11 +14,15 @@ from . import language
 
 # Volontairement étroit : sujet et attribut nominaux (un seul mot),
 # article explicite, relation de classification ou possession.
-WORD = r"[a-zà-öø-ÿ][a-zà-öø-ÿ-]{1,39}"
+WORD = r"[a-zà-öø-ÿœ][a-zà-öø-ÿœ-]{1,39}"
 SUB = rf"(?:le |la |un |une |l')?{WORD}"
 CLAIM = re.compile(rf"({SUB}) (est (?:un|une) |n'est pas (?:un|une) |a (?:un|une) |n'a pas (?:de |d'))({WORD})")
 QUESTION = re.compile(rf"(?:est-ce que |est-ce qu')({SUB}) (est (?:un|une) |a (?:un|une) )({WORD})")
+# Universalité explicite uniquement, sans normalisation des pluriels.
+UNIVERSAL = re.compile(rf"(?:tout|toute|chaque) ({WORD}) (est (?:un|une) |a (?:un|une) )({WORD})")
 OPPOSITE = {"est-un":"non-est-un", "a":"non-a"}
+MAX_RULES = 3
+MAX_NODES = 128
 MAX_NOTES = 60
 MAX_SENTENCES = 1500
 
@@ -62,10 +66,16 @@ def collect(connection):
                 break
             count += 1
             sentence = sentence.strip()
-            match = CLAIM.fullmatch(language.norm(sentence[:-1])) if sentence.endswith(".") else None
+            if not sentence.endswith("."):
+                continue
+            norm = language.norm(sentence[:-1])
+            rule = UNIVERSAL.fullmatch(norm)
+            match = rule or CLAIM.fullmatch(norm)
             if not match:
                 continue
             key = claim_key(match)
+            if rule:
+                key = ("règle-"+key[0],key[1],key[2])
             if key in seen:
                 continue
             seen.add(key)
@@ -75,9 +85,48 @@ def collect(connection):
         if count >= MAX_SENTENCES:
             break
     return groups, {"pages":len(digests),"hôtes":len(hosts),"phrases":count,
-                    "déclarations":len(groups),
+                    "déclarations":sum(not r.startswith("règle-") for r,_,_ in groups),
+                    "règles":sum(r.startswith("règle-") for r,_,_ in groups),
                     "oppositions":sum((negative,s,o) in groups for rel,s,o in groups
                                       if (negative:=OPPOSITE.get(rel)))}
+
+
+
+def proof(groups, target):
+    """Chaîne conditionnelle, limitée à trois règles universelles explicites.
+
+    Pas d'inférence à partir d'une simple relation individuelle. Une prémisse
+    contredite est bloquée. La conclusion opposée, si présente, reste affichée.
+    """
+    rel,subject,obj = target
+    if rel not in OPPOSITE:
+        return None
+    rules = defaultdict(list)
+    todo = deque()
+    for key in groups:
+        r,s,o = key
+        if r.startswith("règle-"):
+            rules[s].append(key)
+        elif r=="est-un" and s==subject and ("non-est-un",s,o) not in groups:
+            todo.append((o,[key]))
+    seen = set()
+    while todo and len(seen)<MAX_NODES:
+        current,path = todo.popleft()
+        if current in seen:
+            continue
+        seen.add(current)
+        if len(path)>MAX_RULES:
+            continue
+        for key in rules.get(current,()):
+            kind,_,value = key
+            relation=kind.removeprefix("règle-")
+            conclusion=(relation,subject,value)
+            result=path+[key]
+            if conclusion==target:
+                return result
+            if relation=="est-un" and ("non-est-un",subject,value) not in groups and value not in seen:
+                todo.append((value,result))
+    return None
 
 
 def answer(memory, text, mode, allowed=True):
@@ -96,7 +145,8 @@ def answer(memory, text, mode, allowed=True):
         return None
     positive = groups.get((rel,s,o),[])
     negative = groups.get((OPPOSITE[rel],s,o),[])
-    if not positive and not negative:
+    path = None if positive else proof(groups,(rel,s,o))
+    if not positive and not negative and not path:
         return None
     sources = []
     lines = []
@@ -105,14 +155,24 @@ def answer(memory, text, mode, allowed=True):
             source = dict(original,id=f"S{len(sources)+1}")
             sources.append(source)
             lines.append(f"[{source['id']}] {label} : {source['excerpt']}")
-    conflict = bool(positive and negative)
-    lead = ("Opposition lexicale détectée dans les sources locales." if conflict else
+    if path:
+        for i,key in enumerate(path):
+            original=groups[key][0]
+            source=dict(original,id=f"S{len(sources)+1}")
+            sources.append(source)
+            label="Prémisse" if i==0 else "Règle universelle déclarée"
+            lines.append(f"[{source['id']}] {label} : {source['excerpt']}")
+        lines.append("Conclusion conditionnelle : si ces déclarations sont exactes, la proposition demandée suit de cette chaîne.")
+    conflict = bool((positive or path) and negative)
+    lead = ("Opposition entre les déclarations ou la conclusion conditionnelle et une négation locale." if conflict else
+            "Raisonnement conditionnel à partir de déclarations locales." if path else
             "Déclaration correspondante retrouvée dans les sources locales.")
     return (lead+"\n\n"+"\n".join(lines)+
             "\n\nCes extraits ne prouvent ni la vérité ni la fausseté de la proposition. "
             "Le contexte et l'indépendance des sources restent à vérifier.",
             {"acee":True,"mode":mode,"llm":False,"unknown":True,"conflict":conflict,
-             "sources":sources,"memory":[],"route":"déclarations web non vérifiées",
+             "sources":sources,"memory":[],"route":"raisonnement web conditionnel" if path else "déclarations web non vérifiées",
+             "chaîne_conditionnelle":bool(path),
              "model":"Mémoire locale"})
 
 

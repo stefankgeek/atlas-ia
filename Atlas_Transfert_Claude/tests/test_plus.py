@@ -170,6 +170,21 @@ class ServerTests(Base):
             self.assertTrue(r["metadata"]["unknown"])
         self.assertFalse(self.local.seen)
 
+    def test_strict_conditional_web_reasoning_no_llm(self):
+        evo=self.state.evolutive
+        evo.config.update(active=True,mode="strict",curriculum_web=True)
+        for url,body in (("https://example.fr/a","Le zaro est un mammifère."),
+                         ("https://example.fr/b","Tout mammifère est un animal.")):
+            self.state.memory.learn_source(dict(url=url,title="Source",text=body))
+        q="Est-ce que le zaro est un animal ?"
+        with patch.object(self.state.engine,"resolve",side_effect=AssertionError("LLM interdit")):
+            r=self.ask(q)
+            self.assertTrue(r["metadata"]["chaîne_conditionnelle"])
+            self.assertTrue(r["metadata"]["unknown"])
+            self.assertEqual(len(r["metadata"]["sources"]),2)
+            self.assertNotIn("sources", self.ask(q,use_memory=False)["metadata"])
+        self.assertFalse(self.local.seen)
+
     def test_strict_web_claims_no_llm_or_fact_promotion(self):
         evo=self.state.evolutive
         evo.config.update(active=True,mode="strict",curriculum_web=True,observe_chat=True)

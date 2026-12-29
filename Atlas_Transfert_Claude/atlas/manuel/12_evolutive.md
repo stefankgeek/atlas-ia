@@ -130,3 +130,11 @@ registre local. Atlas teste chaque fonction sur 40 cas avant de la
 montrer. Aucun code libre fourni par la discussion n'est exécuté. Le
 bilan de ces contrôles est dans « Ses progrès ». Le Studio habituel
 reste disponible ; ce registre ne génère pas des projets arbitraires.
+
+Atlas peut aussi relier certaines déclarations web avec des règles
+universelles explicites (« Tout X est un Y », « Chaque X a un Y ») en
+mode strict. La réponse montre la chaîne des sources et une conclusion
+conditionnelle. Une prémisse contredite bloque la chaîne ; une négation
+de la conclusion est affichée. Atlas ne tire pas de règle générale
+d'un seul exemple et ne valide pas les déclarations. La recherche est
+limitée à trois règles successives et aux dernières fiches actives.

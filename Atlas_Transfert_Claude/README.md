@@ -78,3 +78,7 @@ automatique en faits vérifiés.
 **0.66 (candidate, lot 7)** — Registre local de quatre fonctions Python
 simples, contrôlé sur 160 cas avec des oracles distincts. Restitution
 sans LLM en mode strict, sans exécuter le texte de la discussion.
+
+**0.66 (candidate, lot 8)** — Chaînes de raisonnement web conditionnelles
+à partir de déclarations et règles universelles explicites ; provenance
+par étape, prémisses contredites exclues, aucune promotion en faits ACEE.
