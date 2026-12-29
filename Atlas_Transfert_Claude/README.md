@@ -82,3 +82,7 @@ sans LLM en mode strict, sans exécuter le texte de la discussion.
 **0.66 (candidate, lot 8)** — Chaînes de raisonnement web conditionnelles
 à partir de déclarations et règles universelles explicites ; provenance
 par étape, prémisses contredites exclues, aucune promotion en faits ACEE.
+
+**0.66 (candidate, lot 9)** — Texte des fichiers joints : aperçu
+extractif, recherche littérale, comptage et positions, sans LLM en mode
+strict. Suppression des pièces jointes éphémères également sur cette route.

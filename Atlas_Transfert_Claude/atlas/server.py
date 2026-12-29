@@ -1282,10 +1282,12 @@ class Handler(BaseHTTPRequestHandler):
                             self.json({"answer":answer,"metadata":meta});return
                     allow_memory=bool(data.get("use_memory",True)) and not brief and cid not in evo.config.get("excluded_chats",[])
                     if evo.mode=="strict" and not user.strip().startswith("="):
-                        # Aucune analyse de fichiers/images par un modèle en mode strict.
-                        from .evolutive import native_answers
+                        # Analyse extractive locale des documents, jamais de modèle en mode strict.
+                        from .evolutive import native_answers, document_skill
                         if files or images or attached:
-                            own=("Mode indépendance stricte : l'analyse de fichiers et d'images par un modèle est désactivée.", {"acee":True,"mode":"strict","llm":False,"unknown":True})
+                            own=document_skill.answer(user,files,"strict") if not images else None
+                            if own is None:
+                                own=("Mode indépendance stricte : l'analyse de fichiers et d'images par un modèle est désactivée.", {"acee":True,"mode":"strict","llm":False,"unknown":True})
                         else:
                             own=native_answers.answer(m,user,"strict",allowed=allow_memory,explicit_only=True)
                             if own is None:
@@ -1315,7 +1317,7 @@ class Handler(BaseHTTPRequestHandler):
                     if own:
                         # Autonomie partielle (compétence validée) ou indépendance stricte : aucun LLM appelé.
                         answer,meta=own
-                        m.add_exchange(cid,user,answer,meta)
+                        m.add_exchange(cid,shown if files else user,answer,meta,cards if files else ())
                         # Le natif observe la demande autorisée, jamais sa propre réponse
                         # comme si elle provenait d'une vérification indépendante.
                         if allow_memory and not files:

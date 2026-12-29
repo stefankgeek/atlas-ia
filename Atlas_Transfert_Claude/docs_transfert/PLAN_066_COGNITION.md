@@ -332,3 +332,26 @@ Windows et matériel à confirmer par CI/essais réels.
   La grammaire et l'échantillon de fiches restent bornés : absence de preuve
   n'est pas preuve d'absence. Il faut vérifier la vérité et le contexte des
   prémisses séparément ; ce n'est pas une validation scientifique.
+
+## Lot 9 — Lecture native des documents joints
+
+- `document_skill.py` : aperçu extractif (jusqu'à trois passages exacts),
+  recherche littérale et comptage de mots du texte déjà extrait par Atlas.
+  40 000 caractères au plus par fichier, 10 fichiers maximum, positions
+  dans le texte et limite de lecture indiquées. Aucune synthèse factuelle
+  inventée, aucune analyse de l'image ou de la mise en page.
+- En mode strict, les demandes explicites de résumé, comptage et recherche
+  ont une route native. Les autres demandes restent signalées comme non
+  comprises ; aucun appel au LLM ni exécution d'instructions présentes
+  dans un document. Les extraits sont affichés en texte littéral, sans
+  interprétation Markdown ou création d'actions de fichier.
+- La réponse utilise uniquement les fichiers explicitement joints,
+  indépendamment de l'autorisation de consulter la mémoire générale.
+  Le chemin natif conserve désormais les fiches de pièces jointes dans
+  la discussion, comme le chemin habituel ; cela permet notamment leur
+  suppression dans les conversations éphémères. Pas d'apprentissage du
+  texte des pièces jointes par ACEE. Mode classique non modifié.
+- Tests : provenance exacte des extraits, limites, recherche, comptage,
+  refus d'ordres hors grammaire et des images, API sans LLM, vérification
+  de la suppression des pièces jointes et de l'absence de persistance
+  hors du dossier fichiers pour une discussion éphémère.

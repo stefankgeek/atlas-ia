@@ -170,6 +170,27 @@ class ServerTests(Base):
             self.assertTrue(r["metadata"]["unknown"])
         self.assertFalse(self.local.seen)
 
+    def test_strict_native_document_ephemeral_cleanup(self):
+        self.state.evolutive.config.update(active=True,mode="strict",observe_chat=True)
+        brief=self.post("/api/chats/new",{"brief":True})["id"]
+        text="MOTNATIFPRIVE. Tension et courant. La tension se mesure en volts."
+        f=self.post("/api/files/upload",{"name":"cours.txt","data":base64.b64encode(text.encode()).decode()})
+        with patch.object(self.state.engine,"resolve",side_effect=AssertionError("LLM interdit")):
+            r=self.ask("Résume ce document",brief,files=[f["id"]],use_memory=False)
+            self.assertEqual(r["metadata"]["route"],"document natif")
+            self.assertIn("MOTNATIFPRIVE",r["answer"])
+            self.assertFalse(r["metadata"]["llm"])
+            r=self.ask("Recherche dans le document : tension",brief,files=[f["id"]])
+            self.assertEqual(r["metadata"]["document_natif"]["fichiers"][0]["occurrences"],2)
+        self.assertFalse(self.local.seen)
+        messages=self.get(f"/api/messages?id={brief}")
+        self.assertEqual(messages[0]["metadata"]["files"][0]["id"],f["id"])
+        for p in self.state.path.rglob("*"):
+            if p.is_file() and "fichiers" not in p.parts:
+                self.assertNotIn(b"MOTNATIFPRIVE",p.read_bytes(),p)
+        self.post("/api/chats/delete",{"id":brief})
+        self.assertFalse((self.state.path/"fichiers"/f["id"]).exists())
+
     def test_strict_conditional_web_reasoning_no_llm(self):
         evo=self.state.evolutive
         evo.config.update(active=True,mode="strict",curriculum_web=True)

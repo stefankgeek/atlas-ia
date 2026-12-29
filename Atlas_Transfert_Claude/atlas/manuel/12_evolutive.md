@@ -138,3 +138,12 @@ conditionnelle. Une prémisse contredite bloque la chaîne ; une négation
 de la conclusion est affichée. Atlas ne tire pas de règle générale
 d'un seul exemple et ne valide pas les déclarations. La recherche est
 limitée à trois règles successives et aux dernières fiches actives.
+
+Pour lire un fichier sans LLM, joins-le à la discussion en mode strict
+et écris « Résume ce document », « Compte les mots du document » ou
+« Recherche dans le document : tension ». Atlas analyse le texte extrait
+par ses lecteurs habituels, affiche les passages réels et leur position,
+et indique si la lecture est partielle (40 000 caractères par fichier).
+Le résumé est un aperçu extractif, pas une interprétation générale.
+Les images restent hors du périmètre de cette lecture. Les documents
+joints à une discussion éphémère sont supprimés à sa fermeture.

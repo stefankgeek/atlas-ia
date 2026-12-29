@@ -974,3 +974,7 @@ restitution. Ce registre est fermé, non un générateur de code général.
 **0.66 (candidate, lot 8)** — Raisonnement conditionnel à partir de
 déclarations et règles universelles explicites dans les fiches web ;
 sources par étape et prise en compte des négations. Sans LLM en mode strict.
+
+**0.66 (candidate, lot 9)** — Analyse extractive locale des documents
+joints (texte, recherche, comptage et limites visibles), avec conservation
+des règles de confidentialité et sans appel au LLM.

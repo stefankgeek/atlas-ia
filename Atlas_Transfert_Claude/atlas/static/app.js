@@ -303,7 +303,9 @@ function renderMessage(msg){
   const txt=el("div","message-text"+(msg.role==="user"?"":" md"));
   const joined=msg.role==="user"&&Array.isArray(msg.metadata?.files)?msg.metadata.files:[];
   if(joined.length){const box=el("div","file-tiles"+(joined.length===1?" single":""));box.append(...joined.map(f=>fileTile(f)));body.append(box)}
-  if(msg.role==="user")txt.textContent=joined.length?stripAttach(msg.content):msg.content;else renderText(txt,msg.content);
+  if(msg.role==="user")txt.textContent=joined.length?stripAttach(msg.content):msg.content;
+  else if(msg.metadata?.document_natif){txt.classList.remove("md");txt.textContent=msg.content}
+  else renderText(txt,msg.content);
   if(msg.metadata?.savoir)body.append(...savoir.warn(msg.metadata.savoir));
   body.append(txt);
   if(msg.metadata?.ailleurs?.length)body.append(el("p","hint",(msg.metadata.ailleurs.length>1?"Fichiers restés":"Fichier resté")+" sur « "+(msg.metadata.chez||"l'autre PC")+" » : "+msg.metadata.ailleurs.join(", ")));
