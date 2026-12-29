@@ -307,6 +307,8 @@ class Worker:
                 rep["benchmark_circuit_natif"]=circuit_benchmark(self.acee,rep["jour"])
                 from .code_skill import benchmark as code_benchmark
                 rep["benchmark_code_natif"]=code_benchmark(self.store,rep["jour"])
+                from .code_pipeline import benchmark as pipeline_benchmark
+                rep["benchmark_pipeline_natif"]=pipeline_benchmark(self.store,rep["jour"])
                 from .understanding import train
                 result=train(self.store,rep["jour"],stop=self.should_stop)
                 if result is None:

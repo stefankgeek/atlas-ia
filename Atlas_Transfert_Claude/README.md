@@ -86,3 +86,7 @@ par étape, prémisses contredites exclues, aucune promotion en faits ACEE.
 **0.66 (candidate, lot 9)** — Texte des fichiers joints : aperçu
 extractif, recherche littérale, comptage et positions, sans LLM en mode
 strict. Suppression des pièces jointes éphémères également sur cette route.
+
+**0.66 (candidate, lot 10)** — Synthèse de fonctions Python composées
+de deux à quatre opérations du registre, contrôle de 40 cas par demande
+et banc journalier de 320 cas, sans exécution de texte libre.

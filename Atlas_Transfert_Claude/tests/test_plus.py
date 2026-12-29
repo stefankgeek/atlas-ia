@@ -170,6 +170,17 @@ class ServerTests(Base):
             self.assertTrue(r["metadata"]["unknown"])
         self.assertFalse(self.local.seen)
 
+    def test_strict_composition_python_without_llm(self):
+        self.state.evolutive.config.update(active=True,mode="strict")
+        q="Écris une fonction Python pour supprimer les doublons puis trier la liste puis calculer la somme"
+        with patch.object(self.state.engine,"resolve",side_effect=AssertionError("LLM interdit")):
+            r=self.ask(q,use_memory=False)
+            self.assertEqual(r["metadata"]["route"],"composition Python native")
+            self.assertEqual(r["metadata"]["composition_python"]["correct"],40)
+            self.assertIn("def traiter",r["answer"])
+            self.assertTrue(self.ask("Écris une fonction Python pour compter les éléments puis trier la liste")["metadata"]["unknown"])
+        self.assertFalse(self.local.seen)
+
     def test_strict_native_document_ephemeral_cleanup(self):
         self.state.evolutive.config.update(active=True,mode="strict",observe_chat=True)
         brief=self.post("/api/chats/new",{"brief":True})["id"]

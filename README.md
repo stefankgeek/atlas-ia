@@ -978,3 +978,7 @@ sources par étape et prise en compte des négations. Sans LLM en mode strict.
 **0.66 (candidate, lot 9)** — Analyse extractive locale des documents
 joints (texte, recherche, comptage et limites visibles), avec conservation
 des règles de confidentialité et sans appel au LLM.
+
+**0.66 (candidate, lot 10)** — Composition typée de fonctions Python
+sans LLM : assemblage de primitives, test des résultats et de la
+non-modification des données avant remise du code.

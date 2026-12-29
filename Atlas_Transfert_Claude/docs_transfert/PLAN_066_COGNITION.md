@@ -355,3 +355,25 @@ Windows et matériel à confirmer par CI/essais réels.
   refus d'ordres hors grammaire et des images, API sans LLM, vérification
   de la suppression des pièces jointes et de l'absence de persistance
   hors du dossier fichiers pour une discussion éphémère.
+
+## Lot 10 — Composition de programmes Python natifs
+
+- `code_pipeline.py` : à partir d'une demande explicite, Atlas assemble
+  deux à quatre opérations typées du registre (filtre des nombres
+  premiers, nombres positifs, déduplication, tri, inversion, somme,
+  comptage). Une opération renvoyant un entier termine la chaîne.
+  La fonction générée traite une liste de 1000 entiers au plus, bornés
+  à ±1 000 000, sans modification de l'entrée.
+- La demande ne fournit que des identifiants de primitives ; aucun
+  fragment de code utilisateur n'est inséré ou exécuté. Le programme
+  généré est contrôlé sur 40 cas, avec un oracle distinct et vérification
+  de la non-mutation. Tout échec entraîne l'abstention. Huit compositions
+  du banc journalier (320 cas) et toutes les compositions valides de
+  deux opérations testées. La demande incompatible est refusée.
+- Exemple : « Écris une fonction Python pour supprimer les doublons
+  puis trier la liste puis calculer la somme ». Disponible en mode
+  strict, même avec mémoire désactivée. Le Studio habituel et les choix
+  de modèles restent intacts. Le panneau de progrès affiche les mesures.
+- C'est une synthèse combinatoire bornée de savoir-faire écrits, non
+  une compréhension universelle ou une capacité à inventer des
+  algorithmes quelconques. Les étapes non reconnues ne sont pas exécutées.

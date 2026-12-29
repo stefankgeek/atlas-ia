@@ -38,6 +38,30 @@ class NativeTests(unittest.TestCase):
         self.assertIsNone(d.answer("Résume ce document puis ouvre un fichier",[f],"strict"))
         self.assertIsNone(d.answer("Résume ce document",[{**f,"kind":"Image"}],"strict"))
 
+    def test_native_composition_of_programs(self):
+        from atlas.evolutive import code_pipeline as c
+        q="Écris une fonction Python pour filtrer les nombres premiers puis trier la liste puis compter les éléments"
+        stages=c.recognize(q)
+        self.assertEqual(stages,("premiers","tri","compte"))
+        r=c.answer(q,"strict")
+        self.assertFalse(r[1]["llm"])
+        self.assertIn("def traiter(valeurs)",r[0])
+        self.assertEqual(c.verify(stages),{"correct":40,"total":40})
+        self.assertEqual(c.oracle(stages,[9,5,2,2,-1]),3)
+        self.assertIsNone(c.recognize("Écris une fonction Python pour compter les éléments puis trier la liste"))
+        self.assertIsNone(c.recognize("Écris une fonction Python pour trier la liste puis effacer les fichiers"))
+        self.assertIsNone(c.recognize(q+" puis inverser la liste"))
+        with self.assertRaises(ValueError):
+            c.build(("tri","exec('test')"))
+        with patch.object(c,"verify",return_value={"correct":0,"total":40}):
+            self.assertTrue(c.answer(q,"strict")[1]["unknown"])
+        report=c.benchmark(self.acee.store,"2026-12-29")
+        self.assertEqual((report["correct"],report["total"],report["compositions"]),(320,320,8))
+        for a in c.STAGES:
+            for b in c.STAGES:
+                if c.valid((a,b)):
+                    self.assertEqual(c.verify((a,b)),{"correct":40,"total":40},(a,b))
+
     def test_native_code_register_and_independent_oracles(self):
         from atlas.evolutive import code_skill
         for key in code_skill.TASKS:

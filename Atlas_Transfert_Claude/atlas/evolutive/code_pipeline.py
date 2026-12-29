@@ -1,0 +1,140 @@
+"""Synthèse bornée de fonctions Python par composition typée.
+
+La demande choisit seulement des identifiants dans un registre. Le code est
+assemblé avec des fragments statiques, puis contrôlé par un oracle distinct.
+Aucun texte du demandeur n'est inséré dans le programme compilé.
+"""
+import random
+from . import code_skill, language
+
+PHRASES={
+    "filtrer les nombres premiers":"premiers",
+    "garder les nombres premiers":"premiers",
+    "garder les nombres positifs":"positifs",
+    "supprimer les doublons":"unique",
+    "trier la liste":"tri",
+    "trier les nombres":"tri",
+    "inverser la liste":"inverse",
+    "calculer la somme":"somme",
+    "compter les éléments":"compte",
+}
+# Type de sortie ; toutes les entrées sont des listes d'entiers.
+STAGES={
+    "premiers":("liste","    resultat = [x for x in resultat if est_premier(x)]"),
+    "positifs":("liste","    resultat = [x for x in resultat if x > 0]"),
+    "unique":("liste","    uniques = []\n    for x in resultat:\n        if x not in uniques:\n            uniques.append(x)\n    resultat = uniques"),
+    "tri":("liste","    resultat = tri_croissant(resultat)"),
+    "inverse":("liste","    resultat = resultat[::-1]"),
+    "somme":("entier","    total = 0\n    for x in resultat:\n        total += x\n    resultat = total"),
+    "compte":("entier","    resultat = len(resultat)"),
+}
+MAX_STAGES=4
+
+
+def valid(stages):
+    return (2<=len(stages)<=MAX_STAGES and all(s in STAGES for s in stages)
+            and all(STAGES[s][0]=="liste" for s in stages[:-1]))
+
+
+def recognize(text):
+    if not isinstance(text,str) or len(text)>200 or "\n" in text:
+        return None
+    match=code_skill.PREFIX.fullmatch(language.norm(text).rstrip(" .?"))
+    if not match:
+        return None
+    parts=match[1].split(" puis ")
+    stages=tuple(PHRASES.get(p) for p in parts)
+    return stages if valid(stages) else None
+
+
+def build(stages):
+    if not valid(stages):
+        raise ValueError("Composition hors du registre ou incompatibilité de types.")
+    helpers=[]
+    if "premiers" in stages:
+        helpers.append(code_skill.TASKS["primalite"][1])
+    if "tri" in stages:
+        helpers.append(code_skill.TASKS["tri"][1])
+    body=["def traiter(valeurs):",
+          "    if not isinstance(valeurs, list) or len(valeurs) > 1000:",
+          '        raise ValueError("liste de 1000 entiers au maximum attendue")',
+          "    if any(not isinstance(x, int) or abs(x) > 1000000 for x in valeurs):",
+          '        raise ValueError("entiers entre -1000000 et 1000000 attendus")',
+          "    resultat = list(valeurs)"]
+    body.extend(STAGES[s][1] for s in stages)
+    body.append("    return resultat")
+    return "\n\n".join(helpers+["\n".join(body)])+"\n"
+
+
+def oracle(stages,items):
+    """Référence indépendante des fragments générés."""
+    value=items[:]
+    for stage in stages:
+        if stage=="premiers":
+            value=list(filter(lambda x:x>1 and all(x%d for d in range(2,x)),value))
+        elif stage=="positifs":
+            value=list(filter(lambda x:x>0,value))
+        elif stage=="unique":
+            value=list(dict.fromkeys(value))
+        elif stage=="tri":
+            value=sorted(value)
+        elif stage=="inverse":
+            value=list(reversed(value))
+        elif stage=="somme":
+            value=sum(value)
+        elif stage=="compte":
+            value=sum(1 for _ in value)
+    return value
+
+
+def verify(stages):
+    if not valid(stages):
+        return {"correct":0,"total":0}
+    rng=random.Random(66010)
+    cases=[[],[0],[2,2,3,-4,1,1,5],[9,0,-1,2,3,7,5,4,1]]
+    cases += [[rng.randint(-30,100) for _ in range(rng.randint(0,40))] for _ in range(36)]
+    env={"__builtins__":{"any":any,"isinstance":isinstance,"int":int,"ValueError":ValueError,
+                         "range":range,"abs":abs,"list":list,"len":len}}
+    count=0
+    try:
+        exec(compile(build(stages),"<atlas-composition>","exec"),env)
+        fn=env["traiter"]
+        for case in cases:
+            copy=case[:]
+            actual=fn(copy)
+            expected=oracle(stages,case)
+            count+=type(actual) is type(expected) and actual==expected and copy==case
+    except Exception:
+        pass
+    return {"correct":count,"total":len(cases)}
+
+
+def answer(text,mode):
+    stages=recognize(text)
+    if not stages:
+        return None
+    stats=verify(stages)
+    meta={"acee":True,"llm":False,"mode":mode,"route":"composition Python native",
+          "model":"Registre Python local","composition_python":{"étapes":list(stages),**stats},"sources":[],"memory":[]}
+    if not stats["total"] or stats["correct"]!=stats["total"]:
+        return "Contrôle de la composition échoué. Atlas ne propose pas ce programme.",dict(meta,unknown=True)
+    return ("Fonction composée localement : "+ " → ".join(stages)+".\n\n"
+            "Entrée : liste de 1000 entiers au maximum, bornés à ±1 000 000.\n\n"
+            "```python\n"+build(stages)+"```\n\n"
+            f"Contrôle : {stats['correct']}/{stats['total']} cas, résultat et non-modification de l'entrée. "
+            "Composition du registre fermé, sans génération arbitraire ni preuve générale.",meta)
+
+
+EXAM=(
+    ("positifs","tri"), ("unique","inverse"), ("premiers","tri","compte"),
+    ("positifs","unique","somme"), ("tri","inverse","unique"), ("unique","premiers","somme"),
+    ("premiers","inverse","tri","compte"), ("positifs","tri","inverse","somme"),
+)
+
+
+def benchmark(store,day):
+    scores=[verify(s) for s in EXAM]
+    result={"jour":day,"compositions":len(EXAM),"correct":sum(x["correct"] for x in scores),
+            "total":sum(x["total"] for x in scores),"llm":False}
+    store.set_meta("benchmark_pipeline_natif",result)
+    return result

@@ -147,3 +147,11 @@ et indique si la lecture est partielle (40 000 caractères par fichier).
 Le résumé est un aperçu extractif, pas une interprétation générale.
 Les images restent hors du périmètre de cette lecture. Les documents
 joints à une discussion éphémère sont supprimés à sa fermeture.
+
+Tu peux composer des opérations de programmation en mode strict :
+« Écris une fonction Python pour supprimer les doublons puis trier la
+liste puis calculer la somme ». Atlas construit le programme à partir
+de deux à quatre étapes connues (nombres premiers, positifs, doublons,
+tri, inversion, somme ou comptage). La somme et le comptage doivent
+terminer la chaîne. Le programme est vérifié sur 40 cas avant affichage.
+Cela ne remplace pas le Studio de programmation général.
