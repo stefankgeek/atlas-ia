@@ -6,6 +6,14 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## 0.68.0-exp (en développement, pas encore publiée)
+- **« Configuration »**, dans « Paramètres » : trois curseurs (processeur, carte graphique, mémoire) et des profils Silencieux, Équilibré et Puissant. Les limites de l'intelligence évolutive, du Mini-datacenter et de « Cluster intelligent » suivent, dans les deux sens. « Automatique », le réglage de départ, ne change rien et remet tes valeurs d'avant.
+- **Apprentissages** : « Apprentissage web » et « Apprendre un site » ont chacun « Seulement quand je n'utilise pas le PC » et un curseur d'intensité.
+- **« Extrême »** : ces deux apprentissages travaillent en permanence. Tes questions, la protection contre la chaleur et les règles des sites passent toujours avant.
+- **Horaire** : un autre profil entre deux heures, par exemple « Puissant » la nuit.
+- **« Tout arrêter »** coupe aussi Extrême, l'intelligence évolutive et le prêt de ce PC. Rien ne repart avant **« Reprendre »**, même après une fermeture d'Atlas, sur le PC comme sur le téléphone. Les rappels sonnent quand même.
+- **En ce moment** : ce qui travaille et la charge du PC, dans le même écran.
+
 ## 0.65.2 (proposition séparée, non publiée)
 - Contexte structuré borné : objectif, contraintes, préférences, corrections, projets/versions tirés des messages utilisateur, provenance par tour. Rappel ancré sur les demandes de suite ; recherche locale explicite dans d'autres discussions avec exclusions et mémoire désactivable.
 - Douze skills et quatre profils agents automatiques, sans droits d'action, sélection conditionnelle et limites conservées. Mode Performance : relecture locale supplémentaire sur certaines demandes, alertes avec citations contrôlées ; pas de réécriture silencieuse ni de vérité externe attestée.

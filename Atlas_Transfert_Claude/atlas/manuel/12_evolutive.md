@@ -75,7 +75,7 @@ voir: evolutive-urgence charge-pc
 Guardian surveille ton PC et ralentit, suspend ou arrête les moteurs évolutifs qui dépassent tes limites.
 Comment: Ouvre « Protection — Guardian ». | « Budget CPU » : 40 % au départ. | « Threads » : 0 veut dire la moitié des cœurs. « RAM maximum » : 0 veut dire 25 %. | Réserves : 2 Gio de mémoire pour Windows et 10 Gio de disque. | Températures : pause à 85 °C et arrêt à 95 °C pour le processeur, 80 et 90 °C pour la carte. | « Autoriser le GPU » est décoché au départ. | Pauses : sur batterie, sous 40 % de batterie, ou pendant que tu utilises Atlas. | Appuie sur « Appliquer les limites ».
 Exemple: PC portable qui chauffe : budget CPU à 20 %, pause à 75 °C.
-Conseil: Windows ne donne pas toujours la température du processeur : « non mesurable » s'affiche alors.
+Conseil: Windows ne donne pas toujours la température du processeur : « non mesurable » s'affiche alors. Si tu as choisi un profil dans « Configuration », le budget du processeur et la mémoire sont les mêmes des deux côtés : change-les où tu veux.
 
 ## rapport-jour | Le rapport du jour
 ouvre: evotab:report

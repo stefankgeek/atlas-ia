@@ -291,8 +291,12 @@ def note_body(note):
     return "\n".join(r for r in rows if r)
 
 
+HELD = "Tout est arrêté. La lecture repartira quand tu appuieras sur « Reprendre »."
+
+
 class SiteLearner(Polite, Job):
     ALWAYS_PATIENT = True          # v0.57.0 : une lecture de site dure des heures
+    KIND = "site"
     FILE, DEFAULT = "sites.json", DEFAULT
     clean = staticmethod(clean)
     ROWS = "json_extract(data,'$.topic') IS NULL"      # les visites de l'apprentissage web (voir veille.py) partagent ces tables
@@ -472,10 +476,30 @@ class SiteLearner(Polite, Job):
         return self.status()
 
     # ------------------------------------------------------------------ départs
+    def _open_hours(self, now=None):
+        """« Extrême » travaille à toute heure."""
+        power = self.share.power
+        return power is not None and power.extreme or in_hours(self.config, time.localtime(now).tm_hour)
+
+    def pending(self):
+        """Lectures en cours ou en attente : « Tout arrêter » les note pour que « Reprendre » les relance."""
+        with self.memory.connect() as c:
+            return [r[0] for r in c.execute(f"SELECT id FROM sites WHERE {self.ROWS} AND state IN ('en_cours','en_attente')")]
+
+    def wake(self, ids):
+        with self.lock, self.memory.connect() as c:
+            c.executemany(f"UPDATE sites SET state='en_attente' WHERE id=? AND state='pause' AND {self.ROWS}", [(int(i),) for i in ids])
+        if self.message == HELD:
+            self.message = ""
+
     def tick(self, now=None):
         """Un site à la fois. Celui que l'arrêt d'Atlas a coupé reprend en premier ; une pause demandée n'est jamais reprise toute seule."""
+        if self.share.halted:
+            if not self.running:
+                self.message = HELD if self.pending() else ""
+            return False
         with self.lock:
-            if self.running or self.closing.is_set() or not self.allowed() or not in_hours(self.config, time.localtime(now).tm_hour):
+            if self.running or self.closing.is_set() or not self.allowed() or not self._open_hours(now):
                 return False
             with self.memory.connect() as c:
                 row = c.execute(f"SELECT * FROM sites WHERE {self.ROWS} AND state IN ('en_cours','en_attente') ORDER BY state DESC,id LIMIT 1").fetchone()
@@ -523,7 +547,7 @@ class SiteLearner(Polite, Job):
 
     def _step(self):
         self.check()
-        if not in_hours(self.config, time.localtime().tm_hour):
+        if not self._open_hours():
             raise Later()
 
     # ------------------------------------------------------------------ règles d'accès

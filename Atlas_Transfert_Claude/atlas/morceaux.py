@@ -449,7 +449,9 @@ def train(spec):
     rnd.shuffle(order)
     rnd.shuffle(guards)
     # « steps » est un minimum : l'IA continue tant qu'elle répond mieux aux questions mises de côté, puis la meilleure version est reprise.
+    part = float(spec.get("part") or 1)
     for step in range(longest_run):
+        started = time.monotonic()
         for g in optimizer.param_groups:
             g["lr"] = rate * min(1, (step + 1) / 5)
         total = 0.0
@@ -470,6 +472,8 @@ def train(spec):
         done = step + 1
         if done == 1 or done % 5 == 0:
             say(f"Étape {done} · erreur {total:.4f}")
+        if part < 1:                                        # part de la carte choisie dans « Configuration »
+            time.sleep(min(60, (time.monotonic() - started) * (1 - part) / part))
         over = done == longest_run or done >= steps and time.time() - begin > hours * 3600
         if done % pace == 0 or over:
             now, moved = check(), gap()

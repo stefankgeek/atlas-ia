@@ -155,6 +155,17 @@ class Evolutive:
         self._save()
         return self.send("emergency")
 
+    def hold(self):
+        """« Tout arrêter » : les moteurs s'arrêtent et rendent leur mémoire. Le mode choisi ne change pas. Vrai s'ils étaient en service."""
+        was = bool(self.config["active"]) and self.mode != "classique"
+        if was and self.conn:
+            self.send("stop")
+        return was
+
+    def wake(self):
+        if self.config["active"] and self.mode != "classique":
+            threading.Thread(target=self._safe_start, daemon=True).start()
+
     def rearm(self):
         return self.send("rearm")
 

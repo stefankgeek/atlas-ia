@@ -158,7 +158,7 @@ class Protection:
             return False
         self.strikes = 0
         stopped = stop_all(self.state)["stopped"]
-        text = f"Atlas a tout arrêté pour protéger ton PC : {why}. Limites : « Paramètres », puis « Protection du PC »."
+        text = f"Atlas a tout arrêté pour protéger ton PC : {why}. Rien ne repart avant que tu appuies sur « Reprendre ». Limites : « Paramètres », puis « Protection du PC »."
         self.alert = {"at": time.time(), "text": text, "stopped": stopped}
         self.state.activity.say("erreur", text)
         return True

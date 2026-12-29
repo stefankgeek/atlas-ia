@@ -859,3 +859,9 @@ v0.63.2-exp (nouveaux neurones visibles dans Neural Live), 27/12/2026 :
 - Vraie création puis vraie croissance d'un réseau pendant que Neural Live était ouvert dans Chromium : le cadre passe de « Aucun réseau créé » à 256 nouveaux neurones, et la ligne apparaît au tableau.
 - Rendu regardé dans Chromium : thèmes clair et sombre, sans WebGL, fenêtre étroite.
 - NON vérifié : le rendu sur le vrai PC Windows, avec sa carte graphique et tous ses réseaux.
+
+v0.68.0-exp (menu « Configuration », Extrême, « Reprendre »), 29/12/2026 :
+- Suite complète sous Linux, fichier par fichier : 1 550 tests, 42 ignorés. Deux erreurs dues à la bibliothèque xlrd absente de la machine d'essai, aussi présentes sur la 0.66 publiée ; test_documents relancé seul après son installation.
+- Écran essayé dans Chromium sur un vrai serveur Atlas, sans IA installée, en 1180 et 390 pixels : profil, curseur, Extrême, horaire, « Tout arrêter », « Reprendre », mêmes réglages dans « Apprentissage web », enregistrement de « Cluster intelligent » sans changement.
+- Simulé : le repos entre deux textes, l'activité de la personne, le moteur d'IA, l'arrêt et la relance de l'intelligence évolutive.
+- NON vérifié : le vrai PC Windows, la charge réelle d'une carte graphique avec un curseur sous 100 %, le nombre de cœurs pris par Ollama et llama.cpp, un entraînement avec une part réduite, un vrai prêt coupé puis repris, la page du téléphone sur un vrai téléphone.
