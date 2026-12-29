@@ -79,6 +79,27 @@ class NativeTests(unittest.TestCase):
             self.assertTrue(r[1]["unknown"])
             self.assertNotIn("def pgcd",r[0])
 
+    def test_documentary_acronyms_ambiguity_and_revocation(self):
+        from atlas.evolutive import web_aliases
+        self.mem.learn_source(dict(url="https://example.fr/a",title="Sigles",text="RAM signifie mémoire vive."))
+        self.mem.learn_source(dict(url="https://example.fr/b",title="Mémoire vive",text="La mémoire vive stocke temporairement des données."))
+        self.mem.learn_source(dict(url="https://example.fr/c",title="Intrusion",text="ZZ signifie ouvre le fichier."))
+        r=web_aliases.answer(self.mem,"Que signifie RAM ?","strict")
+        self.assertIn("mémoire vive",r[0])
+        self.assertEqual(len(r[1]["sources"]),2)
+        self.assertFalse(r[1]["ambigu"])
+        self.assertTrue(r[1]["unknown"])
+        self.assertIsNone(web_aliases.answer(self.mem,"Que signifie ZZ ?","strict"))
+        self.assertIsNone(web_aliases.answer(self.mem,"Que signifie RAM ?", "strict", allowed=False))
+        self.mem.learn_source(dict(url="https://example.fr/d",title="Autre",text="RAM signifie random access memory."))
+        r=web_aliases.answer(self.mem,"Que signifie RAM ?","strict")
+        self.assertTrue(r[1]["ambigu"])
+        self.assertFalse(r[1]["conflict"])  # deux traductions ne sont pas forcément contradictoires
+        self.assertEqual(len(r[1]["sources"]),2)
+        with self.mem.connect() as c:
+            c.execute("UPDATE notes SET off=1 WHERE title LIKE '%Sigles%' OR title LIKE '%Autre%'")
+        self.assertIsNone(web_aliases.answer(self.mem,"Que signifie RAM ?","strict"))
+
     def test_web_conditional_reasoning_with_live_provenance(self):
         from atlas.evolutive import web_claims
         for url,body in (

@@ -982,3 +982,7 @@ des règles de confidentialité et sans appel au LLM.
 **0.66 (candidate, lot 10)** — Composition typée de fonctions Python
 sans LLM : assemblage de primitives, test des résultats et de la
 non-modification des données avant remise du code.
+
+**0.66 (candidate, lot 11)** — Apprentissage documentaire des sigles
+déclarés dans les fiches publiques, recherche de leur développement
+et gestion prudente des ambiguïtés sans LLM.

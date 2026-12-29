@@ -1293,8 +1293,12 @@ class Handler(BaseHTTPRequestHandler):
                             if own is None:
                                 own=evo.chat_answer(user,allow_memory=allow_memory)
                                 if own and own[1].get("unknown") and not own[1].get("conflict"):
-                                    from .evolutive import code_skill, code_pipeline
-                                    fallback=code_skill.answer(user,"strict") or code_pipeline.answer(user,"strict") or native_answers.answer(m,user,"strict",allowed=allow_memory)
+                                    from .evolutive import code_skill, code_pipeline, web_aliases
+                                    fallback=code_skill.answer(user,"strict") or code_pipeline.answer(user,"strict")
+                                    if fallback is None and allow_memory and evo.config.get("curriculum_web",True):
+                                        fallback=web_aliases.answer(m,user,"strict")
+                                    if fallback is None:
+                                        fallback=native_answers.answer(m,user,"strict",allowed=allow_memory)
                                     if fallback is None and allow_memory:
                                         fallback=native_answers.followup(m,cid,user,"strict")
                                     if fallback is None and allow_memory and evo.config.get("curriculum_web",True):

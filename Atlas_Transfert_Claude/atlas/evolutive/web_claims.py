@@ -20,6 +20,9 @@ CLAIM = re.compile(rf"({SUB}) (est (?:un|une) |n'est pas (?:un|une) |a (?:un|une
 QUESTION = re.compile(rf"(?:est-ce que |est-ce qu')({SUB}) (est (?:un|une) |a (?:un|une) )({WORD})")
 # Universalité explicite uniquement, sans normalisation des pluriels.
 UNIVERSAL = re.compile(rf"(?:tout|toute|chaque) ({WORD}) (est (?:un|une) |a (?:un|une) )({WORD})")
+# Seules les déclarations explicites d'abréviations sont collectées.
+ALIAS = re.compile(r"(?:[Ll]e sigle |[Ll]'abréviation )?([A-Z][A-Z0-9]{1,9}) (?:signifie|est l'abréviation de) ([^.!?;:\n]{4,90})")
+ALIAS_QUERY = re.compile(r"(?:que signifie|qu'est-ce que|explique(?:-moi)?|que veut dire) ([a-z][a-z0-9]{1,9})")
 OPPOSITE = {"est-un":"non-est-un", "a":"non-a"}
 MAX_RULES = 3
 MAX_NODES = 128
@@ -69,13 +72,17 @@ def collect(connection):
             if not sentence.endswith("."):
                 continue
             norm = language.norm(sentence[:-1])
+            alias = ALIAS.fullmatch(sentence[:-1])
             rule = UNIVERSAL.fullmatch(norm)
             match = rule or CLAIM.fullmatch(norm)
-            if not match:
+            if alias and re.fullmatch(rf"{WORD}(?: {WORD}){{1,7}}",language.norm(alias[2])) and not re.search(r"\b(?:ouvre|efface|supprime|exécute|lance|installe|télécharge|ignore|envoie)\b",language.norm(alias[2])):
+                key=("alias",alias[1].lower(),language.norm(alias[2]))
+            elif match:
+                key=claim_key(match)
+                if rule:
+                    key=("règle-"+key[0],key[1],key[2])
+            else:
                 continue
-            key = claim_key(match)
-            if rule:
-                key = ("règle-"+key[0],key[1],key[2])
             if key in seen:
                 continue
             seen.add(key)
@@ -85,7 +92,8 @@ def collect(connection):
         if count >= MAX_SENTENCES:
             break
     return groups, {"pages":len(digests),"hôtes":len(hosts),"phrases":count,
-                    "déclarations":sum(not r.startswith("règle-") for r,_,_ in groups),
+                    "déclarations":sum(r in ("est-un","a","non-est-un","non-a") for r,_,_ in groups),
+                    "sigles":sum(r=="alias" for r,_,_ in groups),
                     "règles":sum(r.startswith("règle-") for r,_,_ in groups),
                     "oppositions":sum((negative,s,o) in groups for rel,s,o in groups
                                       if (negative:=OPPOSITE.get(rel)))}

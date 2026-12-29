@@ -170,6 +170,18 @@ class ServerTests(Base):
             self.assertTrue(r["metadata"]["unknown"])
         self.assertFalse(self.local.seen)
 
+    def test_strict_documentary_acronym_no_llm(self):
+        evo=self.state.evolutive
+        evo.config.update(active=True,mode="strict",curriculum_web=True)
+        self.state.memory.learn_source(dict(url="https://example.fr/a",title="Sigles",text="RAM signifie mémoire vive."))
+        with patch.object(self.state.engine,"resolve",side_effect=AssertionError("LLM interdit")):
+            r=self.ask("Que signifie RAM ?")
+            self.assertEqual(r["metadata"]["route"],"sigle documentaire")
+            self.assertFalse(r["metadata"]["llm"])
+            self.assertTrue(r["metadata"]["sources"])
+            self.assertNotIn("sources", self.ask("Que signifie RAM ?",use_memory=False)["metadata"])
+        self.assertFalse(self.local.seen)
+
     def test_strict_composition_python_without_llm(self):
         self.state.evolutive.config.update(active=True,mode="strict")
         q="Écris une fonction Python pour supprimer les doublons puis trier la liste puis calculer la somme"

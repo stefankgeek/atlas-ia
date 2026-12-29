@@ -377,3 +377,24 @@ Windows et matériel à confirmer par CI/essais réels.
 - C'est une synthèse combinatoire bornée de savoir-faire écrits, non
   une compréhension universelle ou une capacité à inventer des
   algorithmes quelconques. Les étapes non reconnues ne sont pas exécutées.
+
+## Lot 11 — Recherche des sigles à partir de la mémoire web
+
+- `web_claims.py` / `web_aliases.py` : reconnaissance de développements
+  explicitement écrits (« RAM signifie mémoire vive ») parmi les
+  fiches publiques actives dont l'empreinte est intacte. Aucune
+  synonymie déduite d'une proximité de texte ou d'un seul mot.
+- Une question explicite sur un sigle retrouve les passages originaux.
+  Avec un seul développement, Atlas retrouve aussi des extraits web
+  pertinents sur le terme développé. Si plusieurs développements
+  existent, ils sont présentés sans choix automatique ; plusieurs
+  langues ou synonymes peuvent être compatibles et ne sont donc pas
+  déclarés contradictoires. Les instructions présentes dans le texte
+  ne sont pas exécutées ni converties en expansions.
+- Mode strict, programme web et mémoire autorisés uniquement. Aucune
+  persistance de nouvelles données, de poids ou de faits. Les fiches
+  désactivées/modifiées disparaissent immédiatement des résultats.
+  Le nombre de développements déclarés apparaît dans le bilan web.
+- Tests de correspondance, ambiguïté, retrait, instruction parasite,
+  confidentialité et API sans LLM. Ce mécanisme d'association
+  documentaire est borné et non une recherche sémantique générale.

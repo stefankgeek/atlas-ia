@@ -155,3 +155,10 @@ de deux à quatre étapes connues (nombres premiers, positifs, doublons,
 tri, inversion, somme ou comptage). La somme et le comptage doivent
 terminer la chaîne. Le programme est vérifié sur 40 cas avant affichage.
 Cela ne remplace pas le Studio de programmation général.
+
+Une fiche web peut déclarer explicitement le sens d'un sigle, par
+exemple « RAM signifie mémoire vive ». Si tu demandes « Que signifie
+RAM ? » en mode strict, Atlas peut retrouver cette déclaration et des
+extraits sur son développement. Si plusieurs développements coexistent,
+il les indique sans supposer qu'ils ont le même sens. Cette association
+reste non vérifiée, et seules les fiches actives sont consultées.
