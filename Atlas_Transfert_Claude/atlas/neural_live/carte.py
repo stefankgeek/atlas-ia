@@ -572,7 +572,7 @@ class Live:
             from ..evolutive import curriculum
             matter = n["domain"].split("-")[1] if n["domain"].startswith("inv-") else None
             linked = (matter,) if matter else curriculum.network_matters(n["domain"])
-            domains = sorted({d for mat in linked for d in curriculum.ACEES.get(mat,())})
+            domains = sorted({d for mat in linked for d in curriculum.acee_domains(mat)})
             if on:
                 for domain in domains:
                     m.link("acee:domain:"+domain, ident, 5)

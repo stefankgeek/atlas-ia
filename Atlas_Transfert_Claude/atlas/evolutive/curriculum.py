@@ -7,7 +7,7 @@ import unicodedata
 import sqlite3
 from contextlib import closing
 
-from . import eteint
+from . import eteint, recipes
 
 SHEETS = {"conc-led-resistance":"led", "conc-resistance-puissance":"puissance",
           "conc-regulateur-lineaire":"regulateur", "conc-adc-diviseur":"diviseur"}
@@ -55,7 +55,7 @@ def web_topics(title, text):
     return {m for m,p in WEB_PATTERNS.items() if p.search(flat)}
 
 
-def web_demands(store):
+def web_evidence(store):
     """Fiches locales/reçues et extraits Web bruts reliés à une collecte réelle, actifs. Aucun texte copié dans la base neuronale."""
     state = store.get_meta("evo_state", {}) or {}
     if not state.get("curriculum_web", True):
@@ -67,35 +67,42 @@ def web_demands(store):
     try:
         # Lecture bornée, sans toucher ni verrouiller la source en écriture. L'oubli/arrêt est pris en compte à chaque appel.
         with closing(sqlite3.connect(db.resolve().as_uri() + "?mode=ro", uri=True, timeout=1)) as c:
-            rows = c.execute("SELECT title,substr(text,1,6000) FROM notes WHERE kind='savoir-faire' AND off=0 ORDER BY updated DESC,id DESC LIMIT 300").fetchall()
-            raw = c.execute("SELECT n.title,substr(n.text,1,12000),l.digest FROM learned l JOIN notes n ON n.id=l.note WHERE n.kind='web automatique' AND n.off=0 ORDER BY l.retrieved DESC LIMIT 300").fetchall()
+            rows = c.execute("SELECT id,title,substr(text,1,6000) FROM notes WHERE kind='savoir-faire' AND off=0 ORDER BY updated DESC,id DESC LIMIT 300").fetchall()
+            raw = c.execute("SELECT n.id,n.title,substr(n.text,1,12000),l.digest FROM learned l JOIN notes n ON n.id=l.note WHERE n.kind='web automatique' AND n.off=0 ORDER BY l.retrieved DESC LIMIT 300").fetchall()
         digests = set()
-        for title, text, digest in raw:
+        for ident, title, text, digest in raw:
             if digest in digests:
                 continue
             digests.add(digest)
             # Ne pas apprendre les mots de l'URL ou de la ligne de provenance.
             excerpt = text.split("\n\n", 1)[-1]
             for matter in web_topics(title, excerpt):
-                counts[matter] = counts.get(matter,0) + 1
-        for title, text in rows:
+                counts.setdefault(matter,[]).append({"id":ident,"type":"web","preuve":"source non vérifiée"})
+        for ident, title, text in rows:
             if title.lower().endswith(" : conclusion") or text.startswith("Conclusion de la lecture") or (title,text) in seen:
                 continue
             seen.add((title,text))
             for matter in web_topics(title,text):
-                counts[matter] = counts.get(matter,0) + 1
+                counts.setdefault(matter,[]).append({"id":ident,"type":"fiche","preuve":"thème détecté"})
     except sqlite3.Error:
         pass
     return counts
 
 
+def web_demands(store):
+    return {m:len(rows) for m,rows in web_evidence(store).items()}
+
 def web_acee(store):
     out = {}
-    for m,n in web_demands(store).items():
+    demands = web_demands(store)
+    for m,n in demands.items():
         for d in ACEES[m]:
             out[d] = out.get(d,0) + n
     return out
 
+
+def acee_domains(matter):
+    return (recipes.DOMAIN,) if matter in recipes.CHAINS else ACEES.get(matter,())
 
 def network_matters(name):
     return {"addition": ("calcul","proportions"), "ohm": ("electronique",),
@@ -105,7 +112,8 @@ def network_matters(name):
 
 def web_priority(name, counts):
     if name.startswith("inv-"):
-        return counts.get(name.split("-")[1],0)
+        matter = name.split("-")[1]
+        return sum(counts.get(m,0) for m in recipes.CHAINS[matter]) if matter in recipes.CHAINS else counts.get(matter,0)
     return sum(counts.get(m,0) for m in {"addition": ("calcul","proportions"), "ohm": ("electronique",),
                 "résistances": ("series","electronique"), "parité": ("logiquenum",), "hexadécimal": ("bases",),
                 "parenthèses": ("code",), "inversion": ("texte",)}.get(name, ()))
@@ -116,6 +124,8 @@ def topics(question):
     from . import expertise, language
     found = set()
     from . import technical
+    if recipes.solve(question) is not None:
+        found.update(recipes.CHAINS[question.strip().split()[1].lower()])
     if (result := technical.solve(question)) is not None:
         found.add({"secondes":"transfert","Mo":"stockage","joules":"energie","mV":"tension"}[result[1]])
     for card in savoir.find(question, limit=3):
@@ -133,6 +143,26 @@ def topics(question):
     return sorted(found)
 
 
+def project_evidence(store):
+    """Les notes d'expérience du Studio existent uniquement quand cet apprentissage est autorisé.
+    Elles donnent des thèmes, pas des cibles d'entraînement ni des preuves générales."""
+    state=store.get_meta("evo_state",{}) or {}
+    if not state.get("curriculum_memory"):
+        return {}
+    db=store.path.parent.parent/"atlas.sqlite3"
+    if not db.is_file():
+        return {}
+    found={}
+    try:
+        with closing(sqlite3.connect(db.resolve().as_uri()+"?mode=ro",uri=True,timeout=1)) as c:
+            for ident,title,text in c.execute("SELECT id,title,substr(text,1,6000) FROM notes WHERE kind='experience projet' AND off=0 ORDER BY updated DESC,id DESC LIMIT 200"):
+                for m in web_topics(title,text):
+                    found.setdefault(m,[]).append({"id":ident,"type":"projet","preuve":"tests du projet, portée limitée"})
+    except sqlite3.Error:
+        pass
+    return found
+
+
 def demands(store):
     state = store.get_meta("evo_state", {}) or {}
     result = {}
@@ -141,6 +171,9 @@ def demands(store):
         row[source] = row.get(source, 0) + 1
     for matter, count in web_demands(store).items():
         result[matter] = {"discussions": 0, "corrections": 0, "fiches_web": count}
+    for matter, rows in project_evidence(store).items():
+        for _ in rows:
+            add(matter,"projets")
     if state.get("observe_chat"):
         excluded = set(state.get("excluded_chats") or [])
         for r in store.rows("SELECT chat,analysis FROM observations WHERE state='analysée' AND analysis IS NOT NULL ORDER BY id DESC LIMIT 1000"):
@@ -168,11 +201,19 @@ def demands(store):
     return result
 
 
+def evidence_for(evidence,matter):
+    parts=recipes.CHAINS.get(matter,(matter,))
+    return list({(r["type"],r["id"]):r for p in parts for r in evidence.get(p,[])}.values())
+
 def view(store):
     from . import inventer
     need, marks = demands(store), eteint.marks(store)
     known = inventer.known(store)
+    web, projects = web_evidence(store), project_evidence(store)
+    for m in recipes.CHAINS:
+        if m not in need:
+            need[m]={"fiches_web":len(evidence_for(web,m)),"projets":len(evidence_for(projects,m))}
     return [{"matière": m, "titre": title, "niveaux": sorted(r["niveau"] for r in known if r["matière"]==m and "exercice:"+r["name"] not in marks),
-             "discussions": need.get(m,{}).get("discussions",0), "corrections": need.get(m,{}).get("corrections",0), "fiches_web": need.get(m,{}).get("fiches_web",0),
+             "discussions": need.get(m,{}).get("discussions",0), "corrections": need.get(m,{}).get("corrections",0), "fiches_web": need.get(m,{}).get("fiches_web",0), "projets":need.get(m,{}).get("projets",0),
              "fiches": [k for k,v in SHEETS.items() if v==m]}
-            for m,title in inventer.MATTERS.items()]
+            for m,title in {**inventer.MATTERS,**{r["matière"]:inventer.matter_title(r["matière"]) for r in known if r["matière"] in recipes.CHAINS}}.items()]

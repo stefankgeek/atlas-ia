@@ -16,9 +16,9 @@ def number(n):
 
 def title(store, name):
     if name.startswith("inv-"):
-        from .evolutive.inventer import MATTERS
+        from .evolutive.inventer import matter_title
         _, matter, level = name.split("-")
-        return f"{MATTERS.get(matter, matter)}, inventé par Atlas, niveau {level}"
+        return f"{matter_title(matter)}, inventé par Atlas, niveau {level}"
     return {"machines": "Quelle machine pour quelle tâche"}.get(name) or (tasks_data.get(name)["titre"] if name in tasks_data.TASKS else name)
 
 

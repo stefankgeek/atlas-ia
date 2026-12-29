@@ -2927,8 +2927,9 @@ async function renderProgres(){
   if(cognitive){
     const p=panel("Mémoire cognitive et conservation des acquis");
     p.append(el("p","hint","Liens entre sujets, sources, compétences et réseaux. Une fiche oriente l'apprentissage ; elle ne prouve ni la maîtrise ni la véracité. Les examens d'un ancien niveau sont revus chaque semaine, sans entraîner sur les réponses de l'examen."));
-    p.append(table(["Matière","Sources et corrections","ACEE","Réseaux actifs et score scellé","Régressions"],cognitive.matières.map(r=>[r.titre,r.sources+" sources · "+r.corrections+" corrections",r.acee.map(a=>a.domain+" : "+a.state+" (niveau "+a.level+")").join(" ; ")||"—",r.dnge.map(n=>n.domain+" : "+(n.score==null?"—":pct(n.score))).join(" ; ")||"—",r.régressions])));
+    p.append(table(["Matière","Sources et corrections","ACEE","Réseaux actifs et score scellé","Régressions"],cognitive.matières.map(r=>[r.titre,r.sources+" sources · "+r.corrections+" corrections · "+(r.projets||0)+" projets"+((r.provenance||[]).length?" (notes "+r.provenance.slice(0,8).map(x=>"#"+x.id).join(", ")+")":""),r.acee.map(a=>a.domain+" : "+a.state+" (niveau "+a.level+")").join(" ; ")||"—",r.dnge.map(n=>n.domain+" : "+(n.score==null?"—":pct(n.score))).join(" ; ")||"—",r.régressions])));
     p.append(table(["Acquis vérifié","Niveau","Dernier résultat","Conservé","Dernier contrôle"],cognitive.révisions.map(r=>[r.domain,r.level,r.correct+"/"+r.total,r.score>=.95?"Oui":"À réviser",when(r.ts)])));
+    if(cognitive.benchmark){const b=cognitive.benchmark;p.append(el("p","hint",`Examen natif indépendant : ${b.correct}/${b.total} corrects, ${b.réponses}/${b.total} réponses, niveau ${b.niveau}, ${b.jour}. Ce jeu concerne uniquement les procédures composées.`));}
     if(d.routes_chat){const r=d.routes_chat;p.append(el("p","hint",`Voies de réponse (1000 dernières réponses enregistrées au maximum, hors discussions exclues) : ${r.natif} natives, ${r.inconnu_natif} abstentions sans LLM, ${r.llm} via LLM, ${r.non_classe} non classées. Ce n'est pas un taux de bonnes réponses.`));}
 
     out.push(p);

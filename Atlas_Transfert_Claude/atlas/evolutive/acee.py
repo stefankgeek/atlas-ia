@@ -12,12 +12,12 @@ import re
 import time
 from fractions import Fraction
 
-from . import acl, consolidation, exercises, language, technical
+from . import acl, consolidation, exercises, language, recipes, technical
 from .cogmem import CognitiveMemory
 from .store import dumps
 
 KIND_DOMAIN = {"calc": "arithmétique", "suite": "suites", "question": "logique", "extremum": "comparaison",
-               "pourcentage": "pourcentages", "équation": "équations", "tri": "tri", "comptage": "comptage", "ml_math": "mathématiques IA", "technical": technical.DOMAIN}
+               "pourcentage": "pourcentages", "équation": "équations", "tri": "tri", "comptage": "comptage", "ml_math": "mathématiques IA", "technical": technical.DOMAIN,"recipe":recipes.DOMAIN}
 STATES = ["non acquis", "en apprentissage", "en cours de validation", "compétence assistée",
           "compétence autonome validée", "compétence à réévaluer"]
 TRAIN_OK = 0.8
@@ -54,6 +54,10 @@ class ACEE:
             return {"kind": "ml_math", "acl": None, "route": "symbolique", "value": known,
                     "domain": "mathématiques IA", "text": f"Résultat calculé sans LLM : {known}.",
                     "confidence": self.confidence("mathématiques IA"), "duration": time.time()-t0}
+        composed = recipes.solve(text)
+        if composed is not None:
+            value,unit = composed
+            return {"kind":"recipe","acl":None,"route":"symbolique","value":value,"domain":recipes.DOMAIN,"text":f"Procédure calculée sans LLM : {value} {unit}.","confidence":self.confidence(recipes.DOMAIN),"duration":time.time()-t0}
         practical = technical.solve(text)
         if practical is not None:
             value, unit = practical
@@ -232,7 +236,7 @@ class ACEE:
         if not obs:
             return None
         self.memory.working = [obs["question"]]
-        parsed = {"kind":"technical","acl":None} if technical.solve(obs["question"]) is not None else language.parse(obs["question"])
+        parsed = {"kind":"recipe","acl":None} if recipes.solve(obs["question"]) is not None else {"kind":"technical","acl":None} if technical.solve(obs["question"]) is not None else language.parse(obs["question"])
         kind = parsed["kind"]
         from . import curriculum
         analysis = {"kind": kind, "acl": acl.dumps(parsed["acl"]) if parsed["acl"] else None,

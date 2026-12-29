@@ -373,10 +373,15 @@ class Memory:
                 text = re.sub(r"(?m)^(Web : |Site \S+ : |Exploration : |(Source|Site appris|Collecté le|Type) : .*$)", "", text)
             common = asked & subject(text)
             if len(common) >= (web if read else mine) and (not read or {w for w in asked if re.search(r"\d", w)} <= common):       # « esp32 » demandé : la page doit en parler
-                out.append(r)
-        for r in out[:limit]:
+                # Couverture de la demande d’abord, puis correspondance du titre.
+                # La similarité lexicale ne remplace jamais le filtre de pertinence :
+                # un document hors sujet ne peut pas entrer par ce classement.
+                title_common = len(asked & subject(r["title"]))
+                out.append((len(common),title_common,r))
+        ranked = [r for _,_,r in sorted(out,key=lambda item:(-item[0],-item[1]))[:limit]]
+        for r in ranked:
             paquets.emit("MEM", f"note:{r['id']}", "s:memoire", "Souvenir retrouvé pour une réponse", size=len(r["text"].encode()))
-        return out[:limit]
+        return ranked
 
     def retrieve(self, query, limit=4):
         terms = set(words(query))

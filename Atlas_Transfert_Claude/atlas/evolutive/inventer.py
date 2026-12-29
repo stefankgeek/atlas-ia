@@ -6,7 +6,7 @@ travaillée. La réponse vient toujours d'un calcul, jamais d'une IA : Atlas ne 
 import json
 import random
 
-from . import curriculum, eteint, tasks_data
+from . import curriculum, eteint, recipes, tasks_data
 
 MATTERS = {"calcul": "Calcul", "code": "Code", "electronique": "Électronique", "texte": "Texte", "bases": "Nombres de l'informatique", "led": "Résistances de LED", "puissance": "Puissance électrique",
            "regulateur": "Dissipation des régulateurs linéaires", "diviseur": "Diviseurs de tension", "unites": "Conversions d'unités", "logiquenum": "Logique numérique",
@@ -138,17 +138,23 @@ MAKERS = {"calcul": _calcul, "code": _code, "electronique": _electronique, "text
 
 MAKERS.update({"transfert":_transfert,"stockage":_stockage,"tension":_tension})
 
+def valid_matter(matter):
+    return isinstance(matter,str) and (matter in MAKERS or matter in recipes.CHAINS)
+
+def matter_title(matter):
+    return recipes.title(matter) if matter in recipes.CHAINS else MATTERS.get(matter,matter)
+
 def build(matter, level):
     """La tâche, toujours la même pour une matière et un niveau : même graine, mêmes exemples sur toutes les machines."""
     rng, seen = random.Random(f"{matter}:{level}"), {}
     for _ in range(SIZE * 6):
-        q, a = MAKERS[matter](rng, level)
+        q, a = recipes.make(matter,rng,level) if matter in recipes.CHAINS else MAKERS[matter](rng, level)
         seen[q] = str(a)
         if len(seen) >= SIZE:
             break
     length, places = max(map(len, seen)), max(map(len, seen.values()))
     name = f"inv-{matter}-{level}"
-    return {"name": name, "titre": f"{MATTERS[matter]}, exercices inventés par Atlas, niveau {level}", "length": length, "positions": places, "classes": 10,
+    return {"name": name, "titre": f"{matter_title(matter)}, exercices inventés par Atlas, niveau {level}", "length": length, "positions": places, "classes": 10,
             **tasks_data._rows(name, ((q, tasks_data._pad(q, length), [int(c) for c in a.zfill(places)]) for q, a in sorted(seen.items())))}
 
 
@@ -183,12 +189,21 @@ def next_one(store, score):
         return {"matière": matter, "niveau": 1, "pourquoi": "fiches de savoir-faire : sujet vérifiable"}
     if sum((score(r["name"]) or 0) < MASTERED for r in active) >= OPEN:
         return None
+    need = curriculum.demands(store)
+    def mastered(m):
+        return any(r["matière"]==m and (score(r["name"]) or 0)>=MASTERED for r in active)
+    composed = [m for m,parts in recipes.CHAINS.items() if m not in top and
+                all(mastered(part) or sum(need.get(part,{}).values())>0 for part in parts) and
+                not any(p+f"inv-{m}-1" in marks for p in ("exercice:","réseau:"))]
+    if composed:
+        matter = max(composed,key=lambda m:(sum(sum(need.get(part,{}).values()) for part in recipes.CHAINS[m]),m))
+        return {"matière":matter,"niveau":1,"pourquoi":"composition de savoir-faire vérifiables"}
     if fresh:
-        need = curriculum.demands(store)
+
         priority = lambda m: sum(need.get(m,{}).values())
         matter = max(fresh,key=priority)
         return {"matière": matter, "niveau": 1, "pourquoi": "besoin observé dans les sources autorisées" if priority(matter) else "une matière jamais travaillée"}
-    ready = [(n, m) for m, n in top.items() if m in MAKERS and n < 40 and (score(f"inv-{m}-{n}") or 0) >= MASTERED and not any(p+f"inv-{m}-{level}" in marks for p in ("exercice:","réseau:") for level in (n,n+1))]
+    ready = [(n, m) for m, n in top.items() if valid_matter(m) and n < 40 and (score(f"inv-{m}-{n}") or 0) >= MASTERED and not any(p+f"inv-{m}-{level}" in marks for p in ("exercice:","réseau:") for level in (n,n+1))]
     if not ready:
         return None
     n, m = min(ready)
@@ -197,7 +212,7 @@ def next_one(store, score):
 
 def register(store, matter, level, reason):
     """Enregistre un module sans écraser un ajout simultané ni ressusciter un exercice éteint."""
-    if matter not in MAKERS or type(level) is not int or not 1 <= level <= 40:
+    if not valid_matter(matter) or type(level) is not int or not 1 <= level <= 40:
         raise ValueError("Exercice inconnu.")
     name = f"inv-{matter}-{level}"
     with store.connect() as c:
@@ -225,7 +240,7 @@ def invent(store, score):
     if not register(store, row["matière"], row["niveau"], row["pourquoi"]):
         return None
     task = tasks_data.get(name)
-    store.experiment("atlas", f"Exercices inventés : {MATTERS[row['matière']]}, niveau {row['niveau']}", "Un nouvel exercice fait apprendre quelque chose de plus.",
+    store.experiment("atlas", f"Exercices inventés : {matter_title(row['matière'])}, niveau {row['niveau']}", "Un nouvel exercice fait apprendre quelque chose de plus.",
                      f"{len(task['train'])} exemples pour apprendre, {len(task['sealed'])} gardés pour l'examen. Les réponses viennent d'un calcul.", {"tâche": name}, "créé", {"durée_s": 0},
                      f"Atlas a choisi cette matière : {row['pourquoi']}.")
     return {"tâche": name, "pourquoi": row["pourquoi"]}

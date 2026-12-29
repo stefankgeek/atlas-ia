@@ -400,7 +400,7 @@ class Exchange:
         e = item["exercice"]
         matter, level = e["matière"], e["niveau"]
         name = f"inv-{matter}-{level}"
-        if matter not in inventer.MAKERS or not isinstance(level, int) or not 1 <= level <= 40 or item["uid"] != "exercice:" + name:
+        if not inventer.valid_matter(matter) or type(level) is not int or not 1 <= level <= 40 or item["uid"] != "exercice:" + name:
             raise ValueError("Exercice inconnu.")
         return inventer.register(self.store, matter, level, e["pourquoi"])
 

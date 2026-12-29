@@ -52,10 +52,18 @@ class ANRE:
         self.store = store
         self.dnge = dnge
         self.op_stats = store.get_meta("anre_mutations", {m: [1, 2] for m in MUTATIONS})
+        self.task_stats = store.get_meta("anre_mutations_par_tâche", {}) or {}
 
     # ------------------------------------------------------------------ mutations
-    def pick_mutation(self, rng):
-        weights = [(self.op_stats.get(m, [1, 2])[0] + 1) / (self.op_stats.get(m, [1, 2])[1] + 2) for m in MUTATIONS]
+    def pick_mutation(self, rng, task=None):
+        # La réussite en validation sur une tâche similaire compte davantage,
+        # sans éliminer l’exploration ni utiliser le score scellé pour la sélection.
+        local = self.task_stats.get(task,{})
+        def weight(m):
+            g = self.op_stats.get(m,[1,2]); l = local.get(m,[0,0])
+            prior = (g[0]+1)/(g[1]+2)
+            return .1 + (l[0]+4*prior)/(l[1]+4)
+        weights = [weight(m) for m in MUTATIONS]
         return rng.choices(MUTATIONS, weights=weights)[0]
 
     def mutate(self, spec, rng, op=None):
@@ -171,13 +179,13 @@ class ANRE:
                 tries += 1
                 p = rng.choice(parents)
                 pspec = json.loads(p["spec"])
-                child, op = self.mutate(pspec, rng)
+                child, op = self.mutate(pspec, rng, self.pick_mutation(rng, task_name))
                 child["nom"] = f"g{gen}-{op}"
                 child["entraînement"]["pas"] = steps
                 try:
                     child = adl.validate(child, self.dnge.known_ops())
                 except adl.ADLError:
-                    self._bump(op, False)
+                    self._bump(op, False, task_name)
                     continue
                 h = adl.digest(child)
                 if self.tested(h):     # ne refait jamais une expérience connue
@@ -185,9 +193,10 @@ class ANRE:
                 hypothesis = hypothesis or f"La mutation « {op} » peut améliorer la meilleure architecture actuelle."
                 e = self._evaluate(child, p["hash"], gen, run, op, task, task_name)
                 pf = json.loads(p["fitness"])
-                self._bump(op, e.get("validation", -1) > pf.get("validation", 0))
+                self._bump(op, e.get("validation", -1) > pf.get("validation", 0), task_name)
                 evaluated.append(e)
         self.store.set_meta("anre_mutations", self.op_stats)
+        self.store.set_meta("anre_mutations_par_tâche", self.task_stats)
         ok = [e for e in evaluated if "validation" in e]
         front = self.pareto(ok) if ok else []
         best = max(ok, key=self.score) if ok else None
@@ -204,10 +213,13 @@ class ANRE:
                               + "Ce sont des résultats d'une seule graine : seule l'étape de confirmation (plusieurs graines, test scellé) peut valider une amélioration.")
         return {"generation": gen, "evaluated": evaluated, "pareto": [e["hash"] for e in front], "best": best and best["hash"], "cost": cost}
 
-    def _bump(self, op, success):
+    def _bump(self, op, success, task=None):
         st = self.op_stats.setdefault(op, [1, 2])
         st[0] += int(success)
         st[1] += 1
+        if task is not None:
+            local=self.task_stats.setdefault(task,{}).setdefault(op,[0,0])
+            local[0]+=int(success); local[1]+=1
 
     def _evaluate(self, spec, parent, gen, run, mutation, task, task_name, status="évaluée"):
         h = adl.digest(spec)

@@ -136,6 +136,16 @@ class Worker:
         net = self.dnge.active(name)
         return json.loads(net["metrics"]).get("test_scellé", 0) if net else None
 
+    def pick_growth(self, name):
+        evidence=self.rest("dnge_carnet",name).get("plasticité",{})
+        if not evidence:
+            return self.rng.choice(GROWTHS)
+        weights=[]
+        for how in GROWTHS:
+            row=evidence.get(how,[0,0])
+            weights.append(.1+(1+row[0])/(2+row[1]))
+        return self.rng.choices(GROWTHS,weights=weights)[0]
+
     def next_network(self):
         """Créer d'abord les réseaux qui manquent, puis faire grandir le plus faible de ceux qui ne se reposent pas."""
         now, rows = time.time(), []
@@ -151,7 +161,7 @@ class Worker:
         if not rows:
             return None
         score, t = min(rows, key=lambda row: (row[0] - min(.15, .02 * curriculum.web_priority(row[1], web)), row[1]))
-        how = "élaguer" if score >= 0.999 else self.rng.choice(GROWTHS)      # rien à gagner : seulement devenir plus petit
+        how = "élaguer" if score >= 0.999 else self.pick_growth(t)      # rien à gagner : seulement devenir plus petit
         tours = self.rest("dnge_carnet", t)["tours"]
         return ("dnge.grow", {"task": t, "how": how, "steps": min(3000, 600 * 2 ** tours)}, 30)
 
@@ -186,6 +196,15 @@ class Worker:
             return {"non_applicable": why, "repos_jours": 7}
         fails = 0 if r["accepted"] else row["échecs"] + 1
         change = {"échecs": fails}
+        # Le choix des mutations apprend uniquement à partir de la validation, jamais de la note scellée.
+        before, after = r["before"].get("validation"),r["after"].get("validation")
+        if isinstance(before,(int,float)) and isinstance(after,(int,float)) and 0<=before<=1 and 0<=after<=1:
+            evidence=dict(row.get("plasticité",{}))
+            wins,n=evidence.get(how,[0,0])
+            old_size,new_size=r["before"].get("paramètres",0),r["after"].get("paramètres",0)
+            gain=after>before or (after==before and 0<new_size<old_size)
+            evidence[how]=[wins+int(gain),n+1]
+            change["plasticité"]=evidence
         if fails >= 3:          # trois essais sans progrès : repos de plus en plus long, puis des entraînements plus longs
             change = {"échecs": 0, "tours": row["tours"] + 1, "repos": time.time() + min(7, 2 ** row["tours"]) * DAY}
             self.store.log("dnge", f"« {tasks_data.get(name)['titre']} » : trois essais sans progrès mesuré. Repos, puis des entraînements plus longs.")
@@ -279,6 +298,9 @@ class Worker:
         if k == "report.daily":
             from .report import daily
             rep = daily(self.store, self.acee, p.get("day"))
+            if "acee.study" in self.allowed:
+                from .benchmark import run as native_benchmark
+                rep["benchmark_natif"]=native_benchmark(self.acee,rep["jour"])
             self.store.set_meta("report:" + rep["jour"], rep)
             self.store.set_meta("last_report_day", rep["jour"])
             return {"jour": rep["jour"], "résumé": rep["résumé"]}

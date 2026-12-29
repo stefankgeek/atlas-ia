@@ -15,6 +15,8 @@ def view(store, program=None):
     active = store.rows("SELECT id,domain,version,origin,created,metrics FROM networks WHERE state='actif' ORDER BY id")
     comps = {r["domain"]:r for r in store.rows("SELECT domain,state,level FROM competences")}
     revisions = consolidation.current(store)
+    evidence = curriculum.web_evidence(store)
+    projects = curriculum.project_evidence(store)
     matters = []
     for row in program:
         m = row["matière"]
@@ -29,13 +31,13 @@ def view(store, program=None):
                 except (ValueError,TypeError):
                     score = None
                 networks.append({k:n[k] for k in ("id","domain","version","origin","created")} | {"score":score})
-        domains = curriculum.ACEES.get(m, ())
-        matters.append({"matière":m,"titre":row["titre"],"sources":row["fiches_web"],
+        domains = curriculum.acee_domains(m)
+        matters.append({"matière":m,"titre":row["titre"],"sources":row["fiches_web"],"provenance":curriculum.evidence_for(evidence,m)+curriculum.evidence_for(projects,m),"projets":row.get("projets",0),
                         "corrections":row["corrections"],"discussions":row["discussions"],
                         "acee":[comps[d] for d in domains if d in comps],
                         "dnge":networks,
                         "régressions":sum(r["domain"] in domains and r["score"] < consolidation.THRESHOLD for r in revisions)})
-    return {"matières":matters,"révisions":revisions,
+    return {"matières":matters,"révisions":revisions,"benchmark":store.get_meta("benchmark_natif"),
             "architectures":store.rows("SELECT status,COUNT(*) n FROM archs GROUP BY status ORDER BY status"),
             "faits":store.rows("SELECT status,COUNT(*) n FROM facts GROUP BY status ORDER BY status")}
 

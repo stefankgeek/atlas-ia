@@ -9,7 +9,7 @@ import hashlib
 import random
 import string
 
-from . import technical
+from . import recipes, technical
 
 SEALED_BASE = 10 ** 12
 SEALED_SIZE = 50
@@ -151,7 +151,7 @@ def ml_math(rng, level):
 
 DOMAINS = {"arithmétique": (arithmetic, 5), "suites": (sequences, 5), "logique": (logic, 4), "comparaison": (comparison, 4),
            # v0.8.5 : nouveaux domaines ouverts à ACEE (chacun doit être validé sur son propre jeu scellé).
-           "pourcentages": (percent, 4), "équations": (equations, 3), "tri": (sorting, 4), "comptage": (counting, 4), "mathématiques IA": (ml_math, 5), technical.DOMAIN: (technical.exercise, 5)}
+           "pourcentages": (percent, 4), "équations": (equations, 3), "tri": (sorting, 4), "comptage": (counting, 4), "mathématiques IA": (ml_math, 5), technical.DOMAIN: (technical.exercise, 5), recipes.DOMAIN: (recipes.exercise,5)}
 
 
 def make(domain, level, seed):
@@ -181,6 +181,9 @@ def training(domain, level, n, rng=None):
     rng = rng or random.Random()
     _, hashes, _ = sealed(domain, level)
     out, seen = [], set(hashes)
+    if domain == recipes.DOMAIN:
+        from .benchmark import all_hashes
+        seen.update(all_hashes())
     tries = 0
     while len(out) < n and tries < n * 200:   # espace d'exercices épuisé : on rend ce qu'on a
         tries += 1

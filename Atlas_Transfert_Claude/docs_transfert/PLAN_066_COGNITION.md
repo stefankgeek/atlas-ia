@@ -71,3 +71,44 @@ comme validation matérielle.
   Ne pas prétendre agréger transparentement toute la RAM/VRAM de téléphones et PC.
 - Consolidation globale de la mémoire, monde symbolique, compétences réutilisables, mécanismes de
   rollback et conservation des acquis interdomaines ; garder les fonctionnalités et interface existantes.
+
+## Lot 2 : composition, provenance et méta-apprentissage (0.66)
+
+- `recipes.py` : registre d'opérations typées, composition déterministe de deux à quatre étapes.
+  Atlas choisit automatiquement une procédure nouvelle dont les thèmes sont demandés ou dont
+  les prérequis sont maîtrisés, dans le budget de matières ouvertes. Les recettes ont une
+  identité stable, un calcul natif et un oracle rationnel distinct. Elles peuvent rejoindre le
+  programme DNGE/ANRE et la synchronisation d'exercices existante. Exemples : stockage → transfert ;
+  résistances en série → tension → puissance → énergie. Les primitives sont bornées et admises
+  dans le code ; un texte Web ou un pair ne peut fournir du code exécutable. Pas de création
+  arbitraire de disciplines inédites en dehors de ce registre. L'interface PROC est un langage
+  formel expérimental, pas une compréhension naturelle générale.
+- `benchmark.py` : 50 problèmes indépendants pour le nouveau domaine des procédures, réservés
+  sur tous ses niveaux dès leur introduction et exclus des entraînements symboliques. Le
+  rapport journalier des modes d'étude les exécute sans professeur : aucune note globale ni
+  comparaison trompeuse avec les examens de l'IA conversationnelle.
+- `curriculum.py` / `cognitive.py` : liens vers les identifiants réels des notes actives
+  et expériences de projets autorisées, types de preuve explicites, suppression immédiatement
+  prise en compte. Les notes du Studio ne deviennent pas des exemples d'entraînement ; leurs
+  tests ne prouvent pas la généralisation. La mémoire textuelle privilégie la couverture de
+  la demande parmi les candidats déjà pertinents, sans dégrader le filtre anti-hors-sujet.
+  Ceci reste un rapprochement lexical, non un moteur sémantique préentraîné.
+- `cogmem.py` : une répétition provenant de la même source ne hausse plus la confiance.
+  Deux identifiants de source différents ne prouvent pas à eux seuls leur indépendance réelle.
+- `anre.py` : politique de mutation par tâche, avec un a priori partagé et exploration non
+  nulle. `worker.py` : stratégie de croissance par matière apprise à partir de la validation
+  et de la taille, sans utiliser le test scellé pour apprendre ces préférences.
+  Les gates de non-régression et la confirmation de l'architecture restent en place.
+- `sensors.py` : lecture réelle des capteurs Linux amdgpu via sysfs, si disponibles.
+  Guardian applique les limites de température existantes. Une valeur indisponible est None.
+  Sur Windows, aucun watt AMD n'est inventé ; le mode CPU demeure utilisable.
+  Pas encore de véritable ordonnanceur énergétique distribué (pas de mesures de joules par
+  tâche sur l'ensemble des machines).
+- La vue « Ses progrès » réutilise le panneau du lot 1. Aucun CSS, thème, bouton ni écran
+  existant supprimé ou remplacé.
+
+Les travaux de recherche restants sont ceux qui ne sont pas démontrés par ces fonctionnalités :
+compréhension libre du langage, modèle du monde général, invention de validateurs indépendants
+pour des disciplines arbitraires, continuité neuronale interdomaines, apprentissage linguistique
+général, recherche sémantique avancée et efficacité énergétique matérielle multi-appareils.
+Ne pas présenter cette version candidate comme indépendante de tous les LLM.

@@ -99,6 +99,88 @@ class CognitiveTests(unittest.TestCase):
             self.assertTrue(all(parts))
             self.assertFalse(parts[0]&parts[1] or parts[0]&parts[2] or parts[1]&parts[2])
 
+    def test_composed_skill_generated_and_native(self):
+        from atlas.evolutive import recipes
+        name="mixstockagextransfert"
+        result=recipes.solve("PROC mixstockagextransfert : 24,5,10")
+        self.assertEqual(result,(12000,"ms"))
+        self.assertEqual(self.acee.solve("PROC mixstockagextransfert : 24,5,10")["value"],12000)
+        self.assertIsNone(recipes.solve("PROC mixstockagextransfert : 24,5,0"))
+        self.assertIsNone(recipes.solve("PROC mixstockagextransfert : 24,5,10; import os"))
+        self.assertIsNone(recipes.solve("PROC mixunknown : 1,2,3"))
+        for name in recipes.CHAINS:
+            for i in range(10):
+                question, answer=recipes.make(name,random.Random(i),1)
+                self.assertEqual(recipes.solve(question)[0],answer)
+            task=inventer.build(name,1)
+            parts=[{bytes(x) for x,_ in task[k]} for k in ("train","valid","sealed")]
+            self.assertTrue(all(parts))
+            self.assertFalse(parts[0]&parts[1] or parts[0]&parts[2] or parts[1]&parts[2])
+        for name in ("stockage","transfert"):
+            inventer.register(self.store,name,1,"test")
+        row=inventer.next_one(self.store,lambda _:1.0)
+        self.assertEqual(row["matière"],"mixstockagextransfert")
+        self.assertTrue(inventer.register(self.store,row["matière"],1,"test"))
+        self.assertTrue(any(x["matière"]==row["matière"] for x in cognitive.view(self.store)["matières"]))
+
+    def test_source_reference_and_same_source_not_confirmation(self):
+        from atlas.memory import Memory
+        from atlas.evolutive.cogmem import CognitiveMemory
+        memory=Memory(self.store.path.parent.parent/"atlas.sqlite3")
+        ident=memory.add_note("Dimensionnement du stockage","Dimensionnement du stockage","savoir-faire")
+        evidence=curriculum.web_evidence(self.store)
+        self.assertEqual(len(evidence["stockage"]),1)
+        self.assertEqual(evidence["stockage"][0]["preuve"],"thème détecté")
+        with memory.connect() as c:
+            c.execute("UPDATE notes SET off=1")
+        self.assertNotIn("stockage",curriculum.web_evidence(self.store))
+        mem=CognitiveMemory(self.store)
+        f=mem.add_fact("vaut","toto","2",.5,"source1")["id"]
+        for _ in range(12):
+            mem.add_fact("vaut","toto","2",.5,"source1")
+        row=self.store.one("SELECT confidence,validations FROM facts WHERE id=?",(f,))
+        self.assertEqual(row,{"confidence":.5,"validations":0})
+        mem.add_fact("vaut","toto","2",.5,"source2")
+        self.assertEqual(self.store.one("SELECT validations FROM facts WHERE id=?",(f,))["validations"],1)
+
+    def test_amd_sensors_missing_and_measured(self):
+        from atlas.evolutive.sensors import _amd,GIB
+        root=Path(self.tmp.name)/"drm"
+        dev=root/"card0"/"device"
+        h=dev/"hwmon"/"hwmon0"; h.mkdir(parents=True)
+        for file,value in [(dev/"vendor","0x1002"),(dev/"mem_info_vram_total",str(8*GIB)),(h/"temp1_input","63000"),(h/"power1_average","42000000")]:
+            file.write_text(value)
+        row=_amd(root)[0]
+        self.assertEqual(row["vram_total_gib"],8)
+        self.assertEqual(row["temperature_c"],63)
+        self.assertEqual(row["power_w"],42)
+        self.assertIsNone(row["utilization_pct"])
+
+    def test_research_local_mutation_memory(self):
+        from atlas.evolutive.anre import ANRE,MUTATIONS
+        a=ANRE(self.store,None)
+        op=MUTATIONS[0]
+        for _ in range(10):
+            a._bump(op,True,"stockage")
+            a._bump(op,False,"tension")
+        self.assertEqual(a.task_stats["stockage"][op],[10,10])
+        self.assertEqual(a.task_stats["tension"][op],[0,10])
+        self.store.set_meta("anre_mutations_par_tâche",a.task_stats)
+        self.assertEqual(ANRE(self.store,None).task_stats,a.task_stats)
+
+    def test_native_benchmark_separate_from_training(self):
+        from atlas.evolutive import benchmark,recipes
+        for level in range(1,6):
+            _,sealed,_=exercises.sealed(recipes.DOMAIN,level)
+            held=benchmark.hashes(level)
+            self.assertFalse(sealed&held)
+            train={exercises.digest(x["question"]) for x in exercises.training(recipes.DOMAIN,level,100,random.Random(1))}
+            self.assertFalse(train&benchmark.all_hashes())
+        result=benchmark.run(self.acee,"2026-12-29")
+        self.assertEqual(result["correct"],result["total"])
+        self.assertEqual(result["total"],50)
+        self.assertEqual(self.store.get_meta("benchmark_natif"),result)
+
     def test_measured_machine_cost(self):
         for _ in range(3):
             machines.record(self.store,"chat",{"predict":32},"a",2)
