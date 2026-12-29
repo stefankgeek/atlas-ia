@@ -21,7 +21,57 @@ Limites : essayé avec un faux moteur et un web simulé, pas encore avec une gra
 
 Code : `atlas/fidelite.py`, `atlas/savoir/brochages.json`. Tests : `tests/test_fidelite.py`.
 
-## 0.65.2 (proposition séparée, non publiée)
+## 0.67.0-exp (en préparation, pas encore publiée)
+
+Toutes ces fonctions marchent sans modèle de langage, sur le processeur, dans des domaines bornés. Elles ne remplacent pas l'IA du chat.
+
+### Des compétences qui se suivent
+
+- **Chaînes** : en Indépendance stricte, jusqu'à huit étapes se transmettent leur résultat, avec un calcul exact de contrôle. Un résultat neuronal n'est annoncé que s'il a vraiment été publié et vérifié.
+- **Routeur appris** : un petit réseau classe cinq opérations à partir de phrases françaises ou anglaises. Il ne sert que si son contrôle réservé réussit. Une étape non reconnue arrête tout le plan.
+- **Modèle causal** : distingue observer et intervenir, sur des relations que tu fournis.
+
+### Des réponses tirées des notes actives
+
+- **Synthèse par aspects, comparaison de deux sujets et questions documentées** en français, anglais, espagnol et allemand. Les extraits sont cités, les manques signalés, rien n'est traduit ni inventé.
+- Une page dont le texte ne correspond plus à son empreinte n'oriente plus l'apprentissage.
+
+### Des programmes et des savoir-faire
+
+- **Projet natif** : trois fichiers Python proposés après vérification, jamais écrits sur le PC. **Graphe de programme** : branches et sorties multiples, avec tri, limite et regroupement.
+- **Synthèse par exemples** : peut aussi trouver une condition numérique et deux branches.
+- **Savoir-faire natif** : appris par exemples à ta demande, rangé dans ta bibliothèque de skills sans rien écraser.
+
+### Des petits réseaux qui s'aident
+
+- Transfert d'encodeur, fusion, division puis recomposition, apprentissage d'un réseau par un autre et réduction de taille. Un candidat ne prend la place que s'il réussit la validation sans reculer à l'examen scellé, et l'ancien est gardé.
+- **Mini-datacenter** : la mise en commun est contrôlée sur ce PC. Si la moyenne régresse, Atlas essaie la médiane ou un pas réduit, sinon il garde les poids d'avant.
+
+### Réparation
+
+- **Entraînement de l'IA morceau par morceau** : sur certains processeurs, l'essai du calcul en 16 bits arrêtait net l'entraînement. Il se fait maintenant dans un programme à part. S'il échoue, l'entraînement continue en 32 bits.
+
+### Des contrôles
+
+- « Ses progrès » montre les bilans du routeur, des chaînes, du modèle causal et du contrôle multimoteur. « Examen externe natif » et « Examen d'autonomie natif » acceptent tes propres cas, sans s'en servir pour apprendre.
+
+Code : `atlas/evolutive/`, `atlas/parc/apprentissage.py`. Tests : `tests/test_cooperation_067.py`, `tests/test_intelligence_067.py`, `tests/test_autonomy_067.py`. Limites : `docs_transfert/PLAN_067_AUTONOMIE.md`.
+
+## Nouveau v0.66.0 : répondre sans modèle de langage, et garder ses acquis
+
+Publiée le 29 décembre 2026. Elle contient aussi les versions 0.65.0, 0.65.1 et 0.65.2 décrites plus bas, qui n'ont pas été publiées à part.
+
+- **Acquis conservés** : « Ses progrès » relie les sources et corrections autorisées aux compétences et aux réseaux actifs. Les niveaux réussis sont révisés, et une régression suspend la préférence pour ce domaine.
+- **Indépendance stricte** : réponses à partir des notes avec leur provenance, logique prudente, calculs techniques en français et reprises dans la même discussion. Atlas s'abstient face à un fait inconnu ou contradictoire.
+- **Connaissances web** : déclarations simples, règles, sigles et oppositions repérés dans les fiches, avec leur source, sans devenir des faits vérifiés.
+- **Fichiers joints** : aperçu, recherche et comptage sans modèle de langage, dans le respect des discussions éphémères.
+- **Python borné** : fonctions connues, compositions, fonctions trouvées à partir d'exemples et traitements de données, testés avant d'être remis. Si un programme échoue, une autre version connue est essayée.
+- **Plusieurs demandes à la fois** : chacune va au moteur qui convient, et les abstentions sont signalées.
+- **Nouveaux exercices** : transfert, stockage, tension électrique et résistances en parallèle. Capteurs AMD lus sous Linux quand le pilote les fournit.
+
+Code : `atlas/evolutive/`. Limites : `docs_transfert/PLAN_066_COGNITION.md`.
+
+## 0.65.2 (publiée avec la 0.66.0)
 - Contexte structuré borné : objectif, contraintes, préférences, corrections, projets/versions tirés des messages utilisateur, provenance par tour. Rappel ancré sur les demandes de suite ; recherche locale explicite dans d'autres discussions avec exclusions et mémoire désactivable.
 - Douze skills et quatre profils agents automatiques, sans droits d'action, sélection conditionnelle et limites conservées. Mode Performance : relecture locale supplémentaire sur certaines demandes, alertes avec citations contrôlées ; pas de réécriture silencieuse ni de vérité externe attestée.
 - Compteurs de cohérence et examen quotidien déterministe du rappel, pas de mesure inventée de l'intelligence générale. Thèmes, commandes d'apprentissage et modes précédents conservés.
@@ -31,12 +81,12 @@ Code : `atlas/fidelite.py`, `atlas/savoir/brochages.json`. Tests : `tests/test_f
 
 - Apprentissage Web sans LLM : les pages brutes réellement collectées orientent ACEE, DNGE et ANRE. Quatre familles de mathématiques IA et un domaine ACEE supplémentaires, calculs exacts et jeux scellés séparés. Rappel explicite des extraits locaux en mode strict avec provenance. Aucune promesse de remplacement général des LLM.
 
-## 0.65.1 (proposition séparée, non publiée)
+## 0.65.1 (publiée avec la 0.66.0)
 - Profil Strata facultatif dans Cluster intelligent : connexion sur la boucle locale, test de l'API en direct, limites et réflexion configurables. Utilise le moteur OpenAI-compatible existant, sans remplacer Ollama, llama.cpp ni l'apprentissage Atlas.
 - Strata est installé séparément. Aucun téléchargement automatique, aucune modification de ses poids, aucune promesse de vitesse ou de compatibilité physique. Clef facultative par variable d'environnement, jamais enregistrée.
 - Entretien Strata à la demande : dossier de confiance, contrôle de l'origine Git, arrêt préalable, confirmation, lancement du script officiel local et suivi du résultat. Les copies ZIP ne récupèrent pas le nouveau code automatiquement.
 
-## 0.65.0 (en développement, pas encore publiée)
+## 0.65.0 (publiée avec la 0.66.0)
 
 - Plusieurs archives indépendantes sur disques/NAS ; copie vérifiée, suivi par octets, pourcentage, débit, estimation et annulation.
 - Catalogue : l'information d'apprentissage est ajoutée aux étiquettes existantes ; la compatibilité n'est pas déduite du nom du modèle.
