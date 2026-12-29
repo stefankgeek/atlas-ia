@@ -111,3 +111,13 @@ précédent si la mémoire est autorisée. Atlas relit les sources actives,
 sans inventer d'extrait. Le calcul d'un pont diviseur ou de résistances
 en parallèle utilise un banc CC idéal, non une carte physique. Les
 résultats du contrôle sont visibles dans « Ses progrès ».
+
+En indépendance stricte, certaines questions fermées (« Est-ce que le
+zaro est un mammifère ? ») peuvent retrouver des affirmations simples
+ou leurs négations dans les dernières fiches web actives. Atlas montre
+les extraits et signale les oppositions lexicales, sans les valider ni
+les ajouter à ses faits. Les résultats du dernier contrôle apparaissent
+dans « Ses progrès » si le programme web est autorisé. Ce contrôle est
+borné à 60 fiches et 1 500 phrases ; aucune conclusion n'est tirée de
+l'absence d'une affirmation, et plusieurs sites peuvent copier la même
+information.

@@ -69,3 +69,8 @@ abstention. Complète le mode strict, ne remplace pas un LLM général.
 **0.66 (candidate, lot 5)** — Reprises documentaires limitées à la
 conversation en cours, simulateur CC résistif idéal vérifié par deux
 méthodes, exercices de résistances en parallèle pour DNGE/ANRE.
+
+**0.66 (candidate, lot 6)** — Repérage borné des déclarations et négations
+simples dans les fiches publiques actives. Réponse sourcée et incertaine
+en mode strict, bilan des oppositions lexicales, aucune promotion
+automatique en faits vérifiés.

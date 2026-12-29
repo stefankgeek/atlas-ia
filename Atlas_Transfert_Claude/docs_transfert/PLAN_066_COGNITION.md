@@ -251,3 +251,27 @@ fermé utilisent désormais uniquement les règles de départ, et non les
 règles apprises dans les conversations. Une règle de symétrie erronée
 introduite en mémoire ne fausse donc plus le résultat de l'examen.
 Les questions réelles continuent à utiliser les règles autorisées.
+
+## Lot 6 — Déclarations web et oppositions lexicales
+
+- `web_claims.py` : lecture bornée (60 notes web actives récentes, 1 500
+  phrases au maximum) ; vérification de l'empreinte du contenu collecté,
+  déduplication des copies exactes, repérage de déclarations françaises
+  simples de classification/possession, avec négation explicite. Le
+  rapprochement lexical ne constitue ni une vérification sémantique ni
+  une validation scientifique. Des hôtes distincts ne prouvent pas
+  l'indépendance des sources.
+- En mode strict, si ACEE ne possède pas de réponse, une question fermée
+  reconnue peut retrouver ces déclarations et leurs négations. Atlas
+  affiche les extraits exacts, leurs références et son incertitude.
+  Aucun ajout automatique de faits/règles et aucun appel au LLM. Les
+  notes retirées, modifiées ou désactivées ne sont pas utilisées. La
+  fonction respecte la mémoire désactivée, les chats exclus/éphémères
+  et la désactivation du programme web.
+- Le bilan journalier affiche les comptes de déclarations et oppositions
+  du dernier contrôle dans « Ses progrès », sans nouveau thème ni
+  fausse mesure de fiabilité. Tests unitaires et HTTP avec un moteur
+  interdit et vérification de l'absence de promotion dans ACEE.
+- Le français libre, la vérification indépendante des contenus, la
+  généralisation des connaissances et le raisonnement causal restent
+  hors du périmètre de cette extraction expérimentale.

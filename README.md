@@ -962,3 +962,7 @@ trois intentions documentaires. Entraînement local et contrôle séparé.
 
 **0.66 (candidate)** — Continuité documentaire dans une même discussion,
 simulation CC idéale et apprentissage neuronal des résistances en parallèle.
+
+**0.66 (candidate, lot 6)** — Connaissances web : repérage de déclarations
+simples et oppositions lexicales, sans promotion automatique dans les
+faits ACEE et sans faire passer les extraits pour des preuves.

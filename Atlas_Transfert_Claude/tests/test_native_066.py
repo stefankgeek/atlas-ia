@@ -19,6 +19,37 @@ class NativeTests(unittest.TestCase):
         self.acee = ACEE(Store(self.root/"evolutive.sqlite3"))
         self.mem = Memory(self.root/"atlas.sqlite3")
 
+    def test_web_claims_conflicts_and_revocation(self):
+        from atlas.evolutive import web_claims
+        for url,body in (
+            ("https://example.fr/a","Le zaro est un mammifère."),
+            ("https://example.fr/b","Le zaro n'est pas un mammifère."),
+            ("https://example.net/c","Le zaro est un mammifère."),
+            ("https://example.fr/d","« Le zaro est un reptile. »"),
+            ("https://example.fr/e","Le zaro est un oiseau ?"),
+        ):
+            self.mem.learn_source(dict(url=url,title="Source",text=body))
+        q="Est-ce que le zaro est un mammifère ?"
+        r=web_claims.answer(self.mem,q,"strict")
+        self.assertTrue(r[1]["conflict"])
+        self.assertTrue(r[1]["unknown"])
+        self.assertEqual(len(r[1]["sources"]),2)
+        self.assertIn("ne prouvent",r[0])
+        self.assertIsNone(web_claims.answer(self.mem,q,"strict",allowed=False))
+        self.assertIsNone(web_claims.answer(self.mem,"Est-ce que le zaro est un reptile ?","strict"))
+        self.assertIsNone(web_claims.answer(self.mem,"Est-ce que le zaro est un oiseau ?","strict"))
+        self.assertIsNone(self.acee.solve(q,open_world=True)["value"])
+        with self.mem.connect() as c:
+            groups,stats=web_claims.collect(c)
+            self.assertEqual(stats["oppositions"],1)
+            self.assertEqual(stats["déclarations"],2)
+            c.execute("UPDATE notes SET off=1 WHERE text LIKE '%n''est pas%'")
+            c.commit()
+        self.assertFalse(web_claims.answer(self.mem,q,"strict")[1]["conflict"])
+        with self.mem.connect() as c:
+            c.execute("UPDATE notes SET text=text||'modifié'")
+        self.assertIsNone(web_claims.answer(self.mem,q,"strict"))
+
     def test_learned_interpreter_separate_validation_and_persistence(self):
         from atlas.evolutive import understanding as u
         store=Store(self.root/"evolutive"/"evolutive.sqlite3")

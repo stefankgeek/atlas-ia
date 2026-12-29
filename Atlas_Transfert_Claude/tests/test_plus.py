@@ -157,6 +157,26 @@ class ServerTests(Base):
             self.assertTrue(self.ask("Supprime produit scalaire")["metadata"]["unknown"])
         self.assertFalse(self.local.seen)
 
+    def test_strict_web_claims_no_llm_or_fact_promotion(self):
+        evo=self.state.evolutive
+        evo.config.update(active=True,mode="strict",curriculum_web=True,observe_chat=True)
+        for url,body in (("https://example.fr/a","Le zaro est un mammifère."),
+                         ("https://example.fr/b","Le zaro n'est pas un mammifère.")):
+            self.state.memory.learn_source(dict(url=url,title="Source",text=body))
+        q="Est-ce que le zaro est un mammifère ?"
+        with patch.object(self.state.engine,"resolve",side_effect=AssertionError("LLM interdit")):
+            r=self.ask(q)
+            self.assertTrue(r["metadata"]["conflict"])
+            self.assertTrue(r["metadata"]["unknown"])
+            self.assertEqual(len(r["metadata"]["sources"]),2)
+            self.assertNotIn("sources",self.ask(q,use_memory=False)["metadata"])
+            brief=self.post("/api/chats/new",{"brief":True})["id"]
+            self.assertNotIn("sources",self.ask(q,brief)["metadata"])
+            evo.config["curriculum_web"]=False
+            self.assertNotIn("sources",self.ask(q)["metadata"])
+        self.assertFalse(self.local.seen)
+        self.assertIsNone(evo.acee().solve(q,open_world=True)["value"])
+
     def test_strict_native_followup_and_circuit(self):
         evo=self.state.evolutive
         evo.config.update(active=True,mode="strict")

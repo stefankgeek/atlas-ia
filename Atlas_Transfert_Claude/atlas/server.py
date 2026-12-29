@@ -1300,6 +1300,9 @@ class Handler(BaseHTTPRequestHandler):
                                             fallback=native_answers.answer(m,user,"strict",learned=understanding.active_model(evo.store))
                                         except Exception as exc:
                                             print("Compréhension native :",repr(exc),file=sys.stderr)
+                                    if fallback is None and allow_memory and evo.config.get("curriculum_web",True):
+                                        from .evolutive import web_claims
+                                        fallback=web_claims.answer(m,user,"strict")
                                     own=fallback or own
                     else:
                         own=None if user.strip().startswith("=") or files else evo.chat_answer(user,prefer_native=native_ok,allow_memory=allow_memory)

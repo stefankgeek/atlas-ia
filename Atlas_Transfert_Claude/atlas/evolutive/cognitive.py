@@ -41,6 +41,7 @@ def view(store, program=None):
             "benchmark_langage":store.get_meta("benchmark_langage_natif"),
             "compréhension_native":store.get_meta("understanding_report"),
             "benchmark_circuit":store.get_meta("benchmark_circuit_natif"),
+            "déclarations_web":store.get_meta("web_claims_report") if (store.get_meta("evo_state",{}) or {}).get("curriculum_web",True) else None,
             "architectures":store.rows("SELECT status,COUNT(*) n FROM archs GROUP BY status ORDER BY status"),
             "faits":store.rows("SELECT status,COUNT(*) n FROM facts GROUP BY status ORDER BY status")}
 

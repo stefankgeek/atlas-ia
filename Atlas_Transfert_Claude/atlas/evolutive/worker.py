@@ -310,6 +310,9 @@ class Worker:
                 if result is None:
                     return {"jour":rep["jour"],"résumé":"Apprentissage du langage interrompu ; à reprendre."}
                 rep["compréhension_native"]=result
+                from .web_claims import report as claims_report
+                rep["déclarations_web"]=claims_report(self.store)
+                self.store.set_meta("web_claims_report",rep["déclarations_web"])
             self.store.set_meta("report:" + rep["jour"], rep)
             self.store.set_meta("last_report_day", rep["jour"])
             return {"jour": rep["jour"], "résumé": rep["résumé"]}
