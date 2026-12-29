@@ -147,7 +147,7 @@ def matches(expr, rows):
     return count
 
 
-def synthesize(payload):
+def synthesize(payload, regression=()):
     train, check, types = parse(payload)
     expr, attempts = search(train, types)
     report = {"entraînement_total": len(train), "validation_total": len(check),
@@ -155,7 +155,10 @@ def synthesize(payload):
     if expr is None:
         return None, report
     report["validation_correct"] = matches(expr, check)
-    if report["validation_correct"] != len(check):
+    if regression:
+        report["régression_total"] = len(regression)
+        report["régression_correct"] = matches(expr, regression)
+    if report["validation_correct"] != len(check) or report.get("régression_correct",0)!=len(regression):
         # Ni sélection d'une autre hypothèse, ni ajustement sur le test réservé.
         return None, report
     source = "def fonction(" + ", ".join(f"x{i}" for i in range(len(types[0]))) + "):\n    return " + expr.code + "\n"
@@ -163,7 +166,7 @@ def synthesize(payload):
     # n'entre dans le code. Les fonctions disponibles sont explicitement limitées.
     namespace = {"__builtins__": {"abs": abs, "min": min, "max": max, "len": len}}
     exec(compile(source, "<synthèse Atlas>", "exec"), namespace)
-    for args, expected in train + check:
+    for args, expected in train + check + list(regression):
         try:
             actual = namespace["fonction"](*args)
         except (ArithmeticError, ValueError):
@@ -203,7 +206,7 @@ def recognizes(text):
     return isinstance(text, str) and PREFIX.match(text) is not None
 
 
-def answer(text, mode):
+def answer(text, mode, regression=()):
     if not recognizes(text):
         return None
     meta = {"acee": True, "mode": mode, "llm": False, "route": "synthèse inductive locale",
@@ -212,7 +215,7 @@ def answer(text, mode):
         if len(text) > MAX_TEXT:
             raise ValueError("Demande trop longue.")
         payload = read_payload(text[PREFIX.match(text).end():])
-        source, report = synthesize(payload)
+        source, report = synthesize(payload, regression)
     except (ValueError, RecursionError, TypeError) as exc:
         return ("Format invalide : " + str(exc) + '\nExemple : Apprends une fonction : {"entrainement":[[[1],2],[[2],3],[[3],4],[[4],5]],"validation":[[[5],6],[[6],7]]}', meta)
     meta["synthèse"] = report
@@ -220,9 +223,11 @@ def answer(text, mode):
         return ("Aucune fonction validée dans la grammaire et le budget actuels. "
                 "La validation réservée n’est jamais utilisée pour choisir une autre fonction.", meta)
     meta["unknown"] = False
+    regression_text = (f" Contrôles précédents non corrigés : {report['régression_correct']}/{report['régression_total']}."
+                       if regression else "")
     return ("Fonction inférée localement à partir des exemples, sans LLM :\n\n"
             "```python\n" + source + "```\n\n"
-            f"Contrôle réservé : {report['validation_correct']}/{report['validation_total']}. "
+            f"Contrôle réservé : {report['validation_correct']}/{report['validation_total']}." + regression_text + " "
             "Cette validation porte uniquement sur les exemples, pas sur tous les cas possibles. "
             "Aucun fichier ni projet modifié.", meta)
 

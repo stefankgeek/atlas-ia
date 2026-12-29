@@ -205,6 +205,25 @@ class ServerTests(Base):
         self.assertFalse(self.local.seen)
 
 
+    def test_strict_context_correction_and_structured_program_without_llm(self):
+        import json
+        self.state.evolutive.config.update(active=True,mode="strict",observe_chat=True,expert_chat=True)
+        chat=self.post("/api/chats/new")["id"]
+        with patch.object(self.state.engine,"resolve",side_effect=AssertionError("LLM interdit")):
+            q="Apprends une fonction :\n2 -> true\n3 -> false\n-4 -> true\n7 -> false\nVérifie:\n0 -> true\n-9 -> false"
+            self.assertTrue(self.ask(q,chat)["metadata"]["unknown"])
+            q="Corrige la fonction :\n-7 -> false\n-2 -> true\n1 -> false\n0 -> true\nVérifie:\n-11 -> false\n8 -> true"
+            r=self.ask(q,chat)
+            self.assertFalse(r["metadata"]["unknown"],r)
+            self.assertEqual(r["metadata"]["correction_native"]["contrôles_inédits"],2)
+            self.assertTrue(self.ask(q,chat,use_memory=False)["metadata"]["unknown"])
+            p={"etapes":[{"map":"x*2"},{"filter":"x>3"}],"validation":[[[1,2],[4]],[[3],[6]],[[],[]]]}
+            r=self.ask("Programme natif : "+json.dumps(p),chat,use_memory=False)
+            self.assertFalse(r["metadata"]["llm"])
+            self.assertEqual(r["metadata"]["programme_structuré"]["correct"],3)
+            self.assertNotIn("leçon_synthèse",r["metadata"])
+        self.assertFalse(self.local.seen)
+
     def test_strict_synthesis_examples_without_llm(self):
         self.state.evolutive.config.update(active=True,mode="strict",expert_chat=True)
         q="Apprends une fonction :\n-4 -> 17\n-1 -> 2\n2 -> 5\n5 -> 26\nVérifie:\n-7 -> 50\n8 -> 65"

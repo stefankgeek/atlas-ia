@@ -43,6 +43,7 @@ def view(store, program=None):
             "benchmark_circuit":store.get_meta("benchmark_circuit_natif"),
             "benchmark_code":store.get_meta("benchmark_code_natif"),
             "benchmark_pipeline":store.get_meta("benchmark_pipeline_natif"),
+            "benchmark_projets":store.get_meta("benchmark_projets_nat"),
             "benchmark_synthese":store.get_meta("benchmark_synthese_natif"),
             "program_language":store.get_meta("program_language_report"),
             "déclarations_web":store.get_meta("web_claims_report") if (store.get_meta("evo_state",{}) or {}).get("curriculum_web",True) else None,

@@ -1007,3 +1007,13 @@ sans LLM ni exécution du texte utilisateur. En mode strict, demande
 « Vérifie : » de deux entrées inédites minimum. Entiers, chaînes et
 résultats booléens ; aucune garantie de généralisation hors exemples.
 Le rapport « Ses progrès » indique les validations réussies.
+
+**0.66 (candidate, lots 16–19)** — Reprises documentaires du dernier
+échange, explication de la voie réellement comprise, correction de
+fonctions par nouveaux exemples (contrôles historiques conservés,
+sauf correction explicite) et composition de traitements de données
+avec conditions, parcours et agrégations. Banc de quatre mini-applications
+(stocks, capteurs, documents, scolarité), interprète et artefact Python
+testés séparément ; aucune exécution de projet utilisateur. Fonctionne
+localement sur CPU sans LLM en mode strict. La compréhension universelle,
+la programmation libre et l'autonomie générale restent non démontrées.

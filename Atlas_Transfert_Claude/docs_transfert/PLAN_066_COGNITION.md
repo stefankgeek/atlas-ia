@@ -509,3 +509,53 @@ Windows et matériel à confirmer par CI/essais réels.
   un environnement isolé et examens externes adaptatifs. Ne pas augmenter
   les scores en réutilisant le jeu réservé pour sélectionner les candidats.
   Conserver tous les modes existants et attendre la CI du nouveau SHA.
+
+### Lots 16–19 — Contexte, corrections, petits programmes et contrôle (note Claude)
+
+- **Lot 16 :** `context_learning.py` décrit la voie de réponse effective
+  (« Qu'as-tu compris de ma demande ? ») et résout une reprise explicite
+  vers un nouveau sujet documentaire (« Même question sur : ... »).
+  Dernier échange natif seulement, provenance active relue, aucune
+  résolution de coréférence arbitraire. Les autres moteurs conservent
+  leur priorité hors commandes explicites.
+- **Lot 17 :** les synthèses admissibles conservent leurs exemples dans
+  les métadonnées de la discussion autorisée, pas dans la base évolutive,
+  sans observation ACEE de ces commandes. Les corrections explicites
+  enrichissent/remplacent les exemples d'entraînement ; de nouveaux
+  contrôles sont obligatoires et distincts de tous les anciens.
+  Les résultats réservés précédents non explicitement corrigés sont
+  également contrôlés (régression), après sélection du candidat. Une
+  fonction historiquement fausse ne peut être promue par sélection
+  opportuniste de contrôles faciles. En cas de syntaxe invalide, le
+  dernier jeu d'exemples est conservé. Pas de partage inter-chat,
+  pas d'apprentissage dans un chat exclu/éphémère ou sans mémoire.
+- **Lot 18 :** `structured_program.py` compose jusqu'à huit étapes
+  map/filter/reduce de listes d'entiers, chaînes ou dictionnaires
+  à valeurs scalaires. AST restreint, conditions, comparaison, calcul,
+  lecture littérale des champs, agrégations, bornes de taille ; refus
+  des imports, attributs, appels libres, comprehensions utilisateur,
+  accès disque/réseau. Interprète et artefact compilé comparés aux
+  résultats attendus par type et valeur. Aucun fichier/projet modifié.
+  Le Python émis n'est pas un exécuteur de texte libre ; il est destiné
+  aux entrées conformes, pas garanti sûr ou correct sur tous les futurs
+  scénarios. Ne pas l'utiliser comme sandbox pour code arbitraire.
+- **Lot 19 :** banc de quatre mini-applications synthétiques (stocks,
+  capteurs, documents et scolarité), 12 contrôles intégrés ; test
+  supplémentaire d'artefacts réels Python dans des processus -I -S
+  avec dossiers temporaires, délai maximal et quatre entrées inédites.
+  Ces tests ne sont pas un benchmark externe ni des projets complets.
+  Les résultats du banc sont visibles dans le panneau existant avec
+  le style existant. Tests API stricts avec moteur LLM interdit.
+- Aucune nouvelle dépendance, aucun changement de thème/architecture
+  graphique, aucune migration destructrice ; CPU/AMD/NVIDIA via les
+  fonctions existantes restent disponibles. Aucun changement de règle
+  de GPU ni de distribution. Conserver Ollama et les autres modes.
+- **Limites et suite de recherche :** ces quatre lots implémentent
+  des capacités bornées, pas la compréhension universelle, ni
+  l'apprentissage autonome de tout savoir-faire, ni un développeur
+  de logiciels généraliste. L'indépendance réelle nécessite à terme
+  corpus et évaluations externes, apprentissage transférable, contrats,
+  gestion de projets multifichiers, exécution de code non fiable dans
+  un vrai bac à sable et validation auprès d'utilisateurs. Ne jamais
+  annoncer 100 % d'indépendance sur la base de ces tests. Attendre la
+  suite intégrale et CI de ce SHA avant toute publication.

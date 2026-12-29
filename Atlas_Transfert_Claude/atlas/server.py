@@ -1245,7 +1245,9 @@ class Handler(BaseHTTPRequestHandler):
                     native_plan=False
                     if evo.mode=="strict" and not files and not user.strip().startswith("="):
                         from .evolutive import native_router
-                        native_plan=(native_router.split(user) is not None or native_router.synthesis.recognizes(user))
+                        native_plan=(native_router.split(user) is not None or native_router.synthesis.recognizes(user)
+                                     or native_router.context_learning.recognizes(user)
+                                     or native_router.structured_program.recognizes(user))
                     offer_task=self.state.plus.task_offer(user) if not files and not brief and not native_plan else None
                     if offer_task:
                         # v0.36.0 : « chaque matin à 8 h, … » : Atlas propose une tâche, la personne confirme.
@@ -1308,7 +1310,8 @@ class Handler(BaseHTTPRequestHandler):
                         m.add_exchange(cid,shown if files else user,answer,meta,cards if files else ())
                         # Le natif observe la demande autorisée, jamais sa propre réponse
                         # comme si elle provenait d'une vérification indépendante.
-                        if allow_memory and not files and meta.get("route") not in ("plan natif multi-demandes","synthèse inductive locale"):
+                        if allow_memory and not files and meta.get("route") not in ("plan natif multi-demandes","synthèse inductive locale",
+                                                                "contexte et correction natifs","programme structuré natif"):
                             try:
                                 evo.observe(cid,user,"")
                             except Exception as exc:

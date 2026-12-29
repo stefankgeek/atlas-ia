@@ -213,3 +213,36 @@ prouve pas une correction générale ; un échec entraîne une abstention,
 pas une modification d'Atlas. Aucun fichier n'est exécuté ou modifié.
 Le rapport « Ses progrès » présente le banc synthétique (3/4 au premier
 contrôle, dont une abstention justifiée). Le mode Ollama reste disponible.
+
+En mode strict, après une réponse native, « Qu'as-tu compris de ma
+demande ? » indique la voie utilisée, le sujet documentaire s'il a
+été identifié et si le moteur a dû s'abstenir. Après une réponse
+documentaire, « Même question sur : processeur » recherche de nouveaux
+extraits actifs sur ce sujet. Aucun accès aux autres discussions.
+
+Après une synthèse par exemples, « Corrige la fonction : » permet
+d'ajouter une à huit lignes entrée -> résultat, suivies du bloc
+« Vérifie : » avec de nouveaux exemples indépendants. Les anciens
+contrôles restent obligatoires sauf si l'entrée devient explicitement
+un exemple corrigé. « Vérifie la fonction : » suivi directement du
+bloc « Vérifie : » ajoute uniquement des contrôles. Cela ne fonctionne
+que dans la discussion courante avec mémoire autorisée : pas de copie
+des exemples dans la base évolutive ou de modification d'Atlas.
+
+Pour les traitements de listes de données, « Programme natif : » suivi
+d'un objet JSON contenant etapes et validation produit une fonction
+Python. Exemple :
+
+Programme natif : {"etapes":[{"map":"x*2"},{"filter":"x>3"}],"validation":[[[1,2],[4]],[[3],[6]],[[],[]]]}
+
+Les étapes autorisées sont map (transformer), filter (condition),
+reduce (sum, min, max ou count, en dernier). Les expressions peuvent
+employer x, des constantes, des calculs et comparaisons, des conditions
+Python, abs, len et des champs d'enregistrement comme x["prix"].
+Trois à seize cas distincts, jusqu'à 64 éléments par liste et huit
+étapes. Atlas interprète puis contrôle le code compilé avant de le
+remettre. Les entrées invalides ou les résultats divergent : abstention.
+Pas d'import, d'accès fichiers/réseau ni de code arbitraire. Le code
+remis n'est pas appliqué au projet et sa validité hors tests reste
+à vérifier. Le rapport « Ses progrès » montre quatre cas d'usage
+synthétiques, pas un score de maîtrise de tous les domaines.
