@@ -300,3 +300,13 @@ jamais cru sans correction indépendante). Un test du bilan web vérifie
   d'une intelligence générale ou d'un apprentissage de poids du modèle.
   La validation de nouvelles primitives, la composition de programmes
   complexes et l'entraînement génératif restent des travaux de recherche.
+
+## Correctif Guardian pendant les contrôles du lot 7
+
+Une pause demandée pendant un cycle de calcul est appliquée sous le verrou
+de commande, sans attendre la prochaine boucle. La reprise du worker utilise
+le même verrou pour éviter qu'un cycle ancien réactive les moteurs après
+la commande de pause. La mesure CPU ne réécrit pas le statut de pause.
+Le fichier journal du sous-processus est fermé côté parent. Les contrôles
+CPU/RAM et la pause restent testés avec un vrai processus local ; validation
+Windows et matériel à confirmer par CI/essais réels.
