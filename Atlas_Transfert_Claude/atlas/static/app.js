@@ -1874,7 +1874,7 @@ function vaultExtra(row={}){
 }
 function vaultRows(){return [...$("vault-extra-list").children].map(card=>({directory:card.querySelector('[data-field="directory"]').value,location_kind:card.querySelector('[data-field="location_kind"]').value,budget_gib:Number(card.querySelector('[data-field="budget_gib"]').value)}))}
 function vaultLine(j){
-  const parts=[j.phase];if(j.verified_at)parts.push("Vérifiée le "+new Date(j.verified_at*1000).toLocaleString("fr-FR"));if(j.history!=null)parts.push(j.history+" version(s) historique(s)");if(j.recovery_files!=null)parts.push(j.recovery_files+" fichier(s) de reprise");if(j.history_warning)parts.push(j.history_warning);
+  const parts=[j.phase];if(j.verified_at)parts.push("Vérifiée le "+new Date(j.verified_at*1000).toLocaleString("fr-FR"));if(j.history!=null)parts.push(j.history+" version(s) historique(s)");if(j.recovery_files!=null)parts.push(j.recovery_files+" fichier(s) de reprise");if(j.history_warning)parts.push(j.history_warning);if(j.used_gib!=null)parts.push(vaultBytes(j.used_gib*1024**3)+" occupés au total");if(j.freed_bytes>0)parts.push(vaultBytes(j.freed_bytes)+" libérés");
   if(j.total_bytes!=null){parts.push(vaultBytes(j.done_bytes)+" / "+vaultBytes(j.total_bytes));if(j.progress!=null)parts.push(Math.round(j.progress)+" %")}
   if(j.speed_bps>0&&j.state==="copie")parts.push(vaultBytes(j.speed_bps)+"/s");
   if(j.eta_seconds!=null&&j.eta_seconds>0&&j.state==="copie")parts.push(etaText(j.eta_seconds)+" restantes (estimation)");

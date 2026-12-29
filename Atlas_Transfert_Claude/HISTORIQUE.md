@@ -6,6 +6,13 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## 0.66.1 : la sauvegarde ne grossit plus sans fin
+- Sauvegarde portable : chaque passage ajoutait une base complète dans `recovery_objects` sans jamais retirer les anciennes, même avec 0 version historique. Les copies qu'aucune version conservée n'utilise sont maintenant retirées, une heure au moins après leur écriture. Le retrait a lieu aussi avant la copie, pour débloquer une destination arrivée au quota.
+- Les copies interrompues sont retirées, sur la destination et sur le PC (dossiers temporaires d'une base entière après une fermeture d'Atlas).
+- « Synchroniser aussi après de nouveaux savoir-faire » attend 15 minutes entre deux passages quand la base complète est sauvegardée, au lieu d'une minute.
+- La place occupée et la place libérée s'affichent sous chaque destination.
+- Un catalogue ou un manifeste illisible bloque tout retrait de copie portable. Les fiches archivées restent toujours conservées.
+
 ## 0.65.2 (proposition séparée, non publiée)
 - Contexte structuré borné : objectif, contraintes, préférences, corrections, projets/versions tirés des messages utilisateur, provenance par tour. Rappel ancré sur les demandes de suite ; recherche locale explicite dans d'autres discussions avec exclusions et mémoire désactivable.
 - Douze skills et quatre profils agents automatiques, sans droits d'action, sélection conditionnelle et limites conservées. Mode Performance : relecture locale supplémentaire sur certaines demandes, alertes avec citations contrôlées ; pas de réécriture silencieuse ni de vérité externe attestée.

@@ -859,3 +859,10 @@ v0.63.2-exp (nouveaux neurones visibles dans Neural Live), 27/12/2026 :
 - Vraie création puis vraie croissance d'un réseau pendant que Neural Live était ouvert dans Chromium : le cadre passe de « Aucun réseau créé » à 256 nouveaux neurones, et la ligne apparaît au tableau.
 - Rendu regardé dans Chromium : thèmes clair et sombre, sans WebGL, fenêtre étroite.
 - NON vérifié : le rendu sur le vrai PC Windows, avec sa carte graphique et tous ses réseaux.
+
+v0.66.1-exp (sauvegarde qui ne grossit plus sans fin), 29/12/2026 :
+- Suite complète sous Linux, sans PyTorch : 1 537 tests, aucun échec, 42 ignorés.
+- Sept tests nouveaux : anciennes bases retirées, versions historiques contrôlées et lisibles, quota déjà atteint, catalogue illisible, copies interrompues, dossiers de travail locaux, délai après apprentissage.
+- Constat sur le vrai PC Windows, en lecture seule : base saine (quick_check), deux dossiers de travail abandonnés de 1,15 Go chacun.
+- Capture du vrai NAS : AtlasVault contient 1,46 Go en 36 179 fichiers, sans dossier recovery_objects. Windows affiche pourtant 8,83 To « sur le disque », soit exactement 36 183 blocs de 256 Mio. L'accumulation corrigée ici est reproduite par les tests ; elle n'explique pas ce chiffre.
+- NON vérifié : le nettoyage sur le vrai NAS, la place occupée selon l'outil de stockage du NAS, le rendu des nouvelles mentions sous Windows.
