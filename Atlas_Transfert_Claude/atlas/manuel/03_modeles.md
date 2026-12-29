@@ -123,14 +123,14 @@ Conseil: Sur le même disque qu'Ollama, c'est le même fichier avec un second no
 ouvre: installed-open
 fenetre: installed-dialog
 montre: #installed-list
-questions: voir mes ia installées ; plusieurs ia sur mon pc ; combien de place prennent les ia ; quelle ia est chargée ; installer plusieurs modèles ; à quoi sert la disquette ; tester une ia ; vérifier qu'une ia marche
+questions: quelle ia peut apprendre ; est-ce que mon ia est modifiable ; apprentissage neuronal compatible ; voir mes ia installées ; plusieurs ia sur mon pc ; combien de place prennent les ia ; quelle ia est chargée ; installer plusieurs modèles ; à quoi sert la disquette ; tester une ia ; vérifier qu'une ia marche
 mots: installées tester essai liste taille disque place chargée mémoire disquette plusieurs
 voir: ia-nouveau-pc ia-par-defaut comparer-ia maj-ia supprimer-ia
-Cette page montre les IA présentes sur ton PC, la place que prend chacune et celle qui est en mémoire.
+Cette page montre les IA présentes sur ton PC, la place que prend chacune, celle qui est en mémoire et la possibilité de modifier réellement ses poids par la méthode d'apprentissage morceau par morceau.
 Pourquoi: Tu peux garder plusieurs IA, par exemple une pour discuter et une pour le code. Elles prennent de la place sur le disque, mais une IA qui ne sert pas ne ralentit pas ton PC.
 Comment: Ouvre « Mes IA installées ». | « Utiliser » choisit cette IA pour le chat. | La disquette verte installe une autre IA, l'essaie, puis la choisit dans le chat. | « Tester » pose une question à une IA et mesure sa vitesse. | « Démarrer » la charge en mémoire, « Décharger » l'en retire. | La poubelle rouge supprime une IA, après une question.
 Exemple: « Essai réussi · 38 tokens/s » : cette IA a vraiment répondu, à cette vitesse. « En mémoire · 100 % GPU » : elle est chargée dans la carte graphique et répond vite.
-Conseil: Si la mémoire manque quand tu changes d'IA, le moteur décharge l'ancienne tout seul : la première réponse est plus lente. Au redémarrage, Atlas revient à ton IA par défaut, ou à son choix automatique.
+Conseil: Les étiquettes d'apprentissage ne remplacent pas « Sans refus », « Voit les images » ou « Installée ». Compatible signifie que le fichier et les contraintes ont été vérifiés ; sous conditions indique les ressources manquantes ; mémoire uniquement indique un format non pris en charge par la méthode actuelle ; à vérifier signifie que le fichier n'a pas encore été confirmé. Les exemples validés et l'examen restent indispensables avant d'activer une nouvelle version. Les anciens noms Atlas sont facultatifs. Si la mémoire manque quand tu changes d'IA, le moteur décharge l'ancienne tout seul : la première réponse est plus lente. Au redémarrage, Atlas revient à ton IA par défaut, ou à son choix automatique.
 
 ## ia-nouveau-pc | Retrouver mes IA sur un nouveau PC
 ouvre: installed-open
@@ -140,7 +140,7 @@ voir: catalogue modele-atlas non-censure reprendre-donnees dossier-donnees
 Chaque PC garde ses propres IA. Sur un nouveau PC, il faut les installer de nouveau : ce n'est pas une panne.
 Pourquoi: Une IA pèse plusieurs gigaoctets. Atlas choisit donc sur chaque PC celles qui vont avec sa mémoire et sa carte.
 Comment: L'IA « Atlas » : ouvre « Atlas-MoE & évolution » et appuie sur « Installer le modèle Atlas ». | L'IA sans refus « Huihui » : elle n'apparaît pas dans le menu Modèle. Choisis « Non censuré » dans « Niveau », sous ton message : Atlas propose de l'installer. | Une autre IA : ouvre le « Catalogue IA ». | Tes discussions et tes souvenirs : « Tout exporter » sur l'ancien PC, puis reprends ce dossier sur le nouveau.
-Exemple: Sur le nouveau PC, « Mes IA installées » montre seulement Qwen3. Installe le modèle Atlas, puis choisis-le dans le menu Modèle.
+Exemple: Sur le nouveau PC, « Mes IA installées » montre seulement Qwen3. Tu peux déjà discuter avec Qwen3, ou installer la variante Atlas si tu préfères son identité personnalisée. Les variantes Atlas ne sont pas obligatoires.
 Conseil: Si le nouveau PC a moins de mémoire, Atlas propose une version plus petite de la même IA. C'est normal.
 
 ## ia-par-defaut | Choisir l'IA par défaut

@@ -148,6 +148,9 @@ class Learner:
         self.cancel_cycle=threading.Event()
         self.config=dict(DEFAULT);self.running=False;self.last_result={};self.generation=0;self.cursor=0
         self.history=[]
+        self.no_model=lambda:False
+        self.power=self.calm=None   # v0.68.0 : « Configuration » et « Garder Windows fluide », branchés par le serveur
+        self.empty=0                # cycles de suite sans rien de nouveau : « Extrême » espace alors ses recherches
         self.study=None   # branché par le serveur (veille.TopicLearner) : lecture approfondie ; sans lui, simple collecte
         if self.path.is_file():
             try:
@@ -195,19 +198,30 @@ class Learner:
     def trigger(self):
         with self.lock:
             if self.running:raise ValueError("Un cycle est déjà en cours.")
+            if self.power and self.power.paused:raise ValueError("Tout est arrêté : appuie d'abord sur « Reprendre ».")
             if not self.config["topics"] or not self.config["domains"]:
                 raise ValueError("Enregistre d'abord des thèmes et des domaines.")
-            if self.config["deep"] and self.study and self.study.busy():
+            if not self.no_model() and self.config["deep"] and self.study and self.study.busy():
                 raise ValueError("Atlas lit encore les pages du cycle précédent. Le suivant partira après.")
             self.running=True
             self.cancel_cycle.clear()
             snapshot=dict(self.config);generation=self.generation
             threading.Thread(target=self._run,args=(snapshot,generation),daemon=True).start()
         return self.status()
+    def due(self,now):
+        """Un cycle automatique doit partir. « Extrême » les enchaîne, sauf quand il ne trouve plus rien : de 1 minute à 1 heure d'attente."""
+        c,power=self.config,self.power
+        if self.running or power and power.paused:return False
+        if power and power.extreme:return bool(c["topics"] and c["domains"]) and now-c["last_run"]>=min(3600,60*2**self.empty)
+        if not c["enabled"] or now-c["last_run"]<c["interval_minutes"]*60:return False
+        return not (power and self.calm and power.idle_only("web") and self.calm.in_use())
+    def _breathe(self,seconds):
+        """Repos après une page, selon l'intensité choisie. La lecture par l'IA a le sien (EngineShare.pace)."""
+        if self.power:self.cancel_cycle.wait(self.power.rest(seconds,"web",card=False))
     def _scheduler(self):
         while not self.stop.wait(2):
             with self.lock:
-                due=self.config["enabled"] and not self.running and time.time()-self.config["last_run"]>=self.config["interval_minutes"]*60
+                due=self.due(time.time())
                 if due:
                     try:self.trigger()
                     except Exception:pass
@@ -223,13 +237,16 @@ class Learner:
             pairs=pairs[start:]+pairs[:start]
             seen=set();visited=0
             budget=min(len(pairs),max(4,cfg["pages_per_cycle"]))
-            deep=cfg["deep"] and self.study is not None and self.study.ready()   # sans IA locale : collecte simple
-            counts["deep"]=bool(deep);counts["planned"]=0
+            deep=not self.no_model() and cfg["deep"] and self.study is not None and self.study.ready()   # sans IA locale : collecte simple
+            counts["deep"]=bool(deep);counts["collecte_sans_llm"]=not deep;counts["planned"]=0
             for topic,domain in pairs[:budget]:
                 if self.cancel_cycle.is_set() or self.stop.is_set() or max(counts["read"],counts["planned"])>=cfg["pages_per_cycle"]:break
                 visited+=1
+                if visited>1:self._breathe(spent)
+                begin=time.monotonic()
                 try:rows=find(topic,domain)
                 except Exception as exc:counts["errors"].append(f"{domain} · {topic} : {str(exc)[:220]}");continue
+                finally:spent=time.monotonic()-begin
                 if not rows:counts["empty"]=counts.get("empty",0)+1;continue
                 if deep:
                     try:
@@ -244,8 +261,9 @@ class Learner:
                         url=canonical(row["url"])
                         if url in seen or not host_allowed(url,[domain]):continue
                         seen.add(url)
-                        counts["read"]+=1
+                        counts["read"]+=1;begin=time.monotonic()
                         data=read_page(url,allowed_hosts=[domain])
+                        self._breathe(time.monotonic()-begin)
                         data["url"]=canonical(data["url"])
                         if self.cancel_cycle.is_set() or self.stop.is_set():break
                         result=self.memory.learn_source(data)
@@ -262,6 +280,7 @@ class Learner:
                 if counts.get("empty") and not counts["read"] and not counts.get("planned") and not counts["errors"]:
                     counts["errors"].append("Aucun résultat de recherche : essaie des thèmes plus précis ou d'autres domaines (bouton Tester).")
                 self.last_result=counts;self.running=False
+                self.empty=0 if counts.get("planned") or counts["added"] or counts["updated"] else min(6,self.empty+1)
                 self.history=(self.history+[{k:counts.get(k,0) for k in ("time","added","updated","duplicate","read","empty","planned")}|
                                             {"errors":len(counts["errors"])}])[-20:]
                 if generation==self.generation:

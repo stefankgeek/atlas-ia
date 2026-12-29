@@ -1,7 +1,7 @@
 """Conversations et mémoire documentaire dans SQLite, sans service distant."""
 import base64
 import collections
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 import json
 import hashlib
 import math
@@ -30,6 +30,9 @@ cherche chercher trouve trouver aide aider parle parler comment combien pourquoi
 notre nos votre vos leur leurs cet cette ces ceci cela une des les aux par pas plus moins tres trop bien mal tout tous toute toutes rien encore deja alors donc mais car sans avec dans sur sous chez vers entre depuis pour que qui dont
 liste besoin chose choses exemple question reponse utilise utiliser utilisation marche marcher fonctionne fonctionner maintenant aujourd hui jour fois petit petite grand grande bon bonne meilleur meilleure nouveau nouvelle
 ecris ecrire cree creer resume resumer traduis the and for how what are you can does this that with from""".split())
+
+# Mots trop courants pour prouver, seuls, qu'une note répond à la question.
+VAGUE = set("document fichier photo image internet explication original source devrai serai fourni page site reel detaille".split())
 
 
 def subject(text):
@@ -94,6 +97,7 @@ class Memory:
                 CREATE TABLE IF NOT EXISTS pieces(id INTEGER PRIMARY KEY, note INTEGER NOT NULL REFERENCES notes(id) ON DELETE CASCADE, text TEXT NOT NULL);
                 CREATE TABLE IF NOT EXISTS learned(url TEXT PRIMARY KEY, note INTEGER NOT NULL REFERENCES notes(id) ON DELETE CASCADE,
                     digest TEXT NOT NULL, retrieved REAL NOT NULL);
+                CREATE INDEX IF NOT EXISTS notes_updated ON notes(updated);
                 CREATE INDEX IF NOT EXISTS notes_debut ON notes(kind, substr(text,1,120));
             """)
             if "off" not in [r[1] for r in c.execute("PRAGMA table_info(notes)")]:
@@ -246,13 +250,14 @@ class Memory:
         with self.connect() as c:
             c.execute("DELETE FROM chats WHERE id=?", (chat,))
 
-    def add_note(self, title, text, kind="note"):
+    def add_note(self, title, text, kind="note", connection=None):
         title, text = title.strip()[:180], text.strip()[:MAX_DOCUMENT_TEXT]
         if not title or not text:
             raise ValueError("Le titre et le contenu sont nécessaires.")
-        with self.connect() as c:
+        off = int(self.muted(title, text, kind))
+        with (self.connect() if connection is None else nullcontext(connection)) as c:
             nid = c.execute("INSERT INTO notes(title,text,kind,updated,off) VALUES(?,?,?,?,?)",
-                            (title,text,kind,time.time(),int(self.muted(title,text,kind)))).lastrowid
+                            (title,text,kind,time.time(),off)).lastrowid
             c.executemany("INSERT INTO pieces(note,text) VALUES(?,?)", ((nid,p) for p in chunks(text)))
             return nid
 
@@ -302,6 +307,31 @@ class Memory:
             c.executemany("INSERT INTO pieces(note,text) VALUES(?,?)",((nid,p) for p in chunks(text)))
             return result
 
+    def collected_web(self, topic, limit=3):
+        """Extraits locaux réellement collectés, jamais une synthèse ou une preuve. Aucun accès réseau."""
+        wanted = subject(topic)
+        if not wanted:
+            return []
+        rows = self.relevant(topic, limit=30)
+        out, seen = [], set()
+        with self.connect() as c:
+            for row in rows:
+                if row["kind"] != "web automatique" or row["id"] in seen:
+                    continue
+                source = c.execute("SELECT l.url,n.title,n.text FROM learned l JOIN notes n ON n.id=l.note WHERE n.id=? AND n.off=0 AND n.kind='web automatique'", (row["id"],)).fetchone()
+                if not source or not source["url"].startswith(("https://", "http://")):
+                    continue
+                excerpt = row["text"].split("\n\n", 1)[-1].strip()
+                # Vérifier la correspondance avec le texte encore actif, et pas les en-têtes ou le domaine.
+                body = source["text"].split("\n\n", 1)[-1]
+                if not excerpt or excerpt not in body or len(wanted & subject(excerpt)) < min(2, len(wanted)):
+                    continue
+                seen.add(row["id"])
+                out.append({"id": f"S{len(out)+1}", "url": source["url"], "title": source["title"], "kind": "page", "excerpt": excerpt[:600]})
+                if len(out) >= max(1,min(3,limit)):
+                    break
+        return out
+
     def learned_stats(self):
         with self.connect() as c:
             return c.execute("SELECT count(*) FROM learned").fetchone()[0]
@@ -338,6 +368,9 @@ class Memory:
             return []
         n = len(asked)
         mine, web = 1 if n < 4 else 2 if n < 9 else 3, n if n < 3 else min(6, math.ceil(n * .6))
+        from .fidelite import compact, references
+        # Une référence demandée (« esp32 ») doit être dans le texte : « circuit minimum » seul ramenait une notice d'automate.
+        exact = [compact(x.split("-")[0]) for x in references(query)]
         out = []
         for r in self.retrieve(query + " " + " ".join(w + "s" for w in sorted(asked)[:16]), limit=60):
             read = r["kind"] in ("web automatique", "savoir-faire")
@@ -345,11 +378,18 @@ class Memory:
             if read:                                                # ce qu'Atlas écrit lui-même en tête d'une page ne compte pas
                 text = re.sub(r"(?m)^(Web : |Site \S+ : |Exploration : |(Source|Site appris|Collecté le|Type) : .*$)", "", text)
             common = asked & subject(text)
+            if exact and not any(x in compact(text) for x in exact) or common <= VAGUE and not asked <= VAGUE:
+                continue
             if len(common) >= (web if read else mine) and (not read or {w for w in asked if re.search(r"\d", w)} <= common):       # « esp32 » demandé : la page doit en parler
-                out.append(r)
-        for r in out[:limit]:
+                # Couverture de la demande d’abord, puis correspondance du titre.
+                # La similarité lexicale ne remplace jamais le filtre de pertinence :
+                # un document hors sujet ne peut pas entrer par ce classement.
+                title_common = len(asked & subject(r["title"]))
+                out.append((len(common),title_common,r))
+        ranked = [r for _,_,r in sorted(out,key=lambda item:(-item[0],-item[1]))[:limit]]
+        for r in ranked:
             paquets.emit("MEM", f"note:{r['id']}", "s:memoire", "Souvenir retrouvé pour une réponse", size=len(r["text"].encode()))
-        return out[:limit]
+        return ranked
 
     def retrieve(self, query, limit=4):
         terms = set(words(query))

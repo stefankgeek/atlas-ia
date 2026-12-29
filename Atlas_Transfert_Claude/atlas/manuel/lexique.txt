@@ -45,6 +45,7 @@ Empreinte (SHA-256) | Longue suite de caractères qui identifie un fichier ou un
 Entraînement | Modification du modèle à partir d'exemples, pour qu'il retienne quelque chose. | entrainer-memoire
 EPUB | Format de livre numérique, lisible sur liseuse et téléphone. | formats-fichiers
 Examen scellé | Questions jamais utilisées pour apprendre. Elles servent seulement à noter un réseau. | ia-se-developpe
+Extrême | Bouton de « Configuration » : l'apprentissage web et la lecture des sites travaillent en permanence, même quand tu te sers du PC. | extreme
 Fiche de savoir-faire | Résumé écrit par Atlas après la lecture d'un site : pannes, causes, mesures, solutions et sources. | apprendre-site-suivi
 Fiche technique (datasheet) | Document du fabricant qui donne les valeurs et les limites d'un composant. | savoir-technique
 Fichier .env | Fichier texte qui garde tes clés et des réglages, sur ton PC. | jeton-github
@@ -92,6 +93,7 @@ Piste | Trait de cuivre qui remplace un fil sur une carte. Plus le courant est f
 Poids | Autre nom des paramètres d'un modèle. | poids-prepares
 Port | Numéro de porte d'un programme sur un PC. L'adresse IP est la rue, le port est la porte. | ports-reseau
 Prêt éphémère | Prêt de la puissance d'un PC qui s'arrête tout seul, après quelques heures ou à la fermeture d'Atlas. | parc-autres-pc
+Profil de puissance | Réglage tout prêt du processeur, de la carte graphique et de la mémoire : Silencieux, Équilibré ou Puissant. | configuration
 Prompt | Le texte de ta demande à l'IA. | poser-question
 PyTorch | Outil de calcul utilisé pour entraîner des modèles. | poids-prepares
 Quantification | Compression d'un modèle pour qu'il prenne moins de mémoire, avec une petite perte de précision. | alleger-ia

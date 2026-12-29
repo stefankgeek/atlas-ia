@@ -60,6 +60,7 @@ class Plus:
         self.creator = Creator(state.skills, state.skill_select, state.evolver, state.engine, state.memory)   # v0.39.0
         self.agent.expert, self.agent.usable = self.creator.expert, self.creator.usable
         self.tasks = Tasks(path, self.agent, self.notices.add)
+        self.tasks.halted = lambda: getattr(state, "power", None) is not None and state.power.paused
         self.phone = Phone(path, forwarder(self._address, state.token))
         self.phone.note = lambda text: state.activity.say("atlas", text)
         self.address = None
@@ -89,9 +90,13 @@ class Plus:
 
     def _background(self):
         """Reprend les travaux coupés quand le moteur répond, puis fait grandir les réflexes quand le PC est libre."""
+        halted = lambda: getattr(self.state, "power", None) is not None and self.state.power.paused
         for _ in range(60):
             if self.closing.wait(5):
                 return
+            while halted():
+                if self.closing.wait(5):
+                    return
             try:
                 if self.state.engine.tags():
                     self.agent.resume_all()
@@ -99,7 +104,7 @@ class Plus:
             except Exception:
                 continue
         while not self.closing.wait(120):
-            if self.state.chat_lock.locked() or self.agent.running:
+            if halted() or self.state.chat_lock.locked() or self.agent.running:
                 continue
             try:
                 self.grow()
@@ -247,7 +252,7 @@ class Plus:
         if path == "taches":
             return self.tasks.status()
         if path == "avis":
-            return {**self.notices.since(int(q.get("n", 0) or 0)), "waiting": self.agent.waiting, "running": self.agent.running}
+            return {**self.notices.since(int(q.get("n", 0) or 0)), "waiting": self.agent.waiting, "running": self.agent.running, "paused": self.state.power.paused}
         if path == "reflexes":
             return {**self.reflexes.status(), "subjects": [{"id": k, "label": v} for k, v in LABELS.items() if k != "images"]}
         if path == "outils":

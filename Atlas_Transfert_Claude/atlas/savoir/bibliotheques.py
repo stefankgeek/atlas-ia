@@ -20,6 +20,7 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 from ..worker import secure_write
+from ..neural_live import paquets
 from . import about, block, find, follows, sheets, view, words
 
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
@@ -323,7 +324,10 @@ class Libraries:
         if not text:
             raise ValueError("Écris ce que tu cherches.")
         pages, notes = self.search(self.terms(text, engine, model), limit=8, size=700)
-        return {"fiches": [s["id"] for s in find(text, limit=8) or find(text, limit=3, floor=2.0, strict=False)], "pages": pages, "notes": notes, "mots": self.ready() != []}
+        found = find(text, limit=8) or find(text, limit=3, floor=2.0, strict=False)
+        if found or pages:
+            paquets.emit("MEM","s:savoir","s:interface",f"{len(found)} fiche(s), {len(pages)} page(s) trouvée(s)")
+        return {"fiches": [s["id"] for s in found], "pages": pages, "notes": notes, "mots": self.ready() != []}
 
     def consult(self, text, before=(), engine=None, model="", num_ctx=8192, progress=lambda _: None, libraries=True):
         """Ce qu'Atlas donne à l'IA pour cette question : (texte, détails affichés sous la réponse). ``before`` : (question, fiches) du message précédent."""
@@ -348,5 +352,7 @@ class Libraries:
                              + "\n\n".join(f"[B{i + 1}] {p['titre']} ({p['nom']})\n{p['texte']}" for i, p in enumerate(pages)))
         if not parts and not notes:
             return "", {}
+        if found or pages:
+            paquets.emit("MEM","s:savoir","s:moteur",f"{len(found)} fiche(s), {len(pages)} page(s) fournies au modèle")
         return "\n\n".join(parts), {"fiches": [{k: s[k] for k in ("id", "titre", "danger", "sources")} for s in found],
                                     "pages": [{"titre": p["titre"], "lien": p["lien"], "nom": p["nom"], "langue": p["langue"]} for p in pages], "notes": notes}

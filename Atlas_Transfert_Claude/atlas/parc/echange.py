@@ -106,8 +106,8 @@ class Exchange:
         """(choisi, plus haut possible). Un prêt pour un temps ne reçoit que des réseaux et des exercices : rien n'y vient de la personne."""
         c = (self.parc.lent() or {}) if link == "chez" else self.parc.device(link)
         top = NETS if c.get("fin") else ALL
-        known = c.get("chez") if link == "chez" else c.get("pin")          # relié d'un clic, avec le même code vu sur les deux écrans
-        return min(top, c.get("savoir", ALL if known else NETS)), top
+        # Une ancienne liaison n'implique pas l'accord de partager des données personnelles.
+        return min(top, c.get("savoir", NETS)), top
 
     def configure(self, link, value):
         if value not in LEVELS:
@@ -400,15 +400,9 @@ class Exchange:
         e = item["exercice"]
         matter, level = e["matière"], e["niveau"]
         name = f"inv-{matter}-{level}"
-        if matter not in inventer.MAKERS or not isinstance(level, int) or not 1 <= level <= 40 or item["uid"] != "exercice:" + name:
+        if not inventer.valid_matter(matter) or type(level) is not int or not 1 <= level <= 40 or item["uid"] != "exercice:" + name:
             raise ValueError("Exercice inconnu.")
-        with self.lock:
-            rows = inventer.known(self.store)
-            if name in {r["name"] for r in rows} or eteint.off(self.store, "exercice:" + name):
-                return False
-            self.store.set_meta("exercices_inventés", [*rows, {"matière": matter, "niveau": level, "pourquoi": str(e["pourquoi"])[:200], "name": name}])
-            inventer.load(self.store)
-        return True
+        return inventer.register(self.store, matter, level, e["pourquoi"])
 
     def _put(self, c, old, title, text, kind, updated):
         """Écrit une note reçue, à la place de l'ancienne s'il y en a une."""
@@ -436,6 +430,13 @@ class Exchange:
         if u != digest("fiche", item["site"]) or not 1 <= len(rows) <= 500 or any(briques.group(n["title"], n["text"], "savoir-faire")[0] != item["site"] for n in rows) or digest(sorted([n["title"], n["text"]] for n in rows)) != item["empreinte"]:
             raise ValueError("Fiches différentes de leur empreinte.")
         with self.memory.connect() as c:
+            # Ne pas effacer les fiches intermédiaires d'un site que ce PC apprend.
+            # Le groupe distant sera réessayé après consolidation, sans le refuser.
+            c.execute("BEGIN IMMEDIATE")
+            if c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='sites'").fetchone():
+                active = c.execute("SELECT json_extract(data,'$.host') FROM sites WHERE state IN ('en_attente','en_cours','pause')")
+                if any(str(r[0]).lower().removeprefix("www.") == item["site"].rstrip(".") for r in active):
+                    raise Later()
             for old in c.execute("SELECT id,title,text,kind FROM notes WHERE kind='savoir-faire'").fetchall():
                 if briques.group(old["title"], old["text"], old["kind"])[0] == item["site"]:
                     c.execute("DELETE FROM notes WHERE id=?", (old["id"],))

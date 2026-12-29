@@ -255,6 +255,7 @@ class Hub:
         self.cache = {}                 # adresse : (heure, réponse)
         self.checking = False
         self.error = ""
+        self.learning_check = None
         engine.hub = self
         self._teach()
 
@@ -422,6 +423,7 @@ class Hub:
         for r in rows:
             r["state"], r["why"] = ("erreur", r["blocked"]) if r["blocked"] else fit(hw, r["mem"])
             r.update(installed=r["name"] in names, weak=precision(r["quant"]) < 3, disk_ok=free[r["llama"]] >= r["gb"] * 1.05 + 2, best=r is best)
+        self._learning(rows, key="name")
         card = info.get("cardData") or {}
         return {"id": info["id"], "url": f"{HF}/{info['id']}", "license": str(card.get("license") or "non précisée"), "vision": eyes, "gated": bool(info.get("gated")),
                 "uncensored": self._row(info, {"uncensored": self._from_free_source(info["id"])})["uncensored"], "variants": rows}
@@ -499,9 +501,21 @@ class Hub:
         rows = [r for r in self.rows() if not r["uncensored"] and not r["blocked"] and r["mem"] <= limit and (r["disk_ok"] or r["installed"])]
         return max(rows, key=lambda r: (r["rank"], -r["gb"]), default=None)
 
+    def _learning(self, rows, key="id"):
+        """Ajoute un statut sans modifier les étiquettes ou le classement existants."""
+        from .model_learning import preview
+        items = {m["name"]: m for m in self.engine.installed_all()} if self.learning_check else {}
+        hw = self.engine.refresh_hardware() if items else {}
+        for row in rows:
+            found = items.get(row[key])
+            row["learning"] = self.learning_check(found, hw) if found else preview()
+        return rows
+
     def view(self):
-        return {"mode": self.mode, "modes": [{"id": k, "label": a, "about": b, "best": self.best(k)} for k, (a, b) in MODES.items()], "models": self.rows(),
+        data = {"mode": self.mode, "modes": [{"id": k, "label": a, "about": b, "best": self.best(k)} for k, (a, b) in MODES.items()], "models": self.rows(),
                 "sources": self.sources(), "updates": self.updates(), "download": dict(self.engine.download), "disk_free": disk_free(ollama_folder())}
+        self._learning(data["models"] + [m["best"] for m in data["modes"] if m["best"]])
+        return data
 
     # ------------------------------------------------------------------ installation
     def install(self, name, confirm=False, free=False):

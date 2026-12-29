@@ -9,15 +9,22 @@ Le réseau n'est intégré à DNGE que s'il ne fait pas moins bien que celui en 
 """
 import json
 import random
+import statistics
 import threading
 import time
 
 from ..background import Stopped
-from ..evolutive import tasks_data
+from ..evolutive import eteint, inventer, tasks_data
 from ..worker import secure_write
 from . import appareil
 
-HOWS = {"concours": "Concours d'architectures", "commun": "Entraînement en commun", "agrandir": "Agrandir le réseau en service"}
+HOWS = {"concours": "Concours d'architectures", "commun": "Entraînement en commun", "agrandir": "Agrandir le réseau en service", "continuer": "Perfectionner un réseau existant"}
+def budget(cycles=1, multiplier=1):
+    if type(cycles) is not int or not 1 <= cycles <= 1000 or type(multiplier) is not int or not 1 <= multiplier <= 10:
+        raise ValueError("Choisis 1 à 1 000 cycles et un multiplicateur de ×1 à ×10.")
+    return cycles, multiplier
+
+
 EVERY = 900             # une expérience par quart d'heure au plus, sur les appareils libres
 SIZES = ([48], [96], [160], [64, 64], [128, 64], [96, 96], [192, 96], [64, 64, 64])
 
@@ -58,10 +65,75 @@ def to_torch(p, weights, ops):
     return model, spec
 
 
+def valid_weights(weights, expected):
+    """Des poids reçus doivent être numériques, finis et représentables en float32."""
+    return isinstance(weights, list) and len(weights) == expected and all(
+        type(w) in (int, float) and -3.4028234663852886e38 <= w <= 3.4028234663852886e38
+        for w in weights
+    )
+
+
 def average(rows):
     """Moyenne des réseaux, chacun compté selon son nombre d'exemples."""
     total = sum(n for _, n in rows)
     return [sum(w * n for w, (_, n) in zip(ws, rows)) / total for ws in zip(*(w for w, _ in rows))]
+
+
+def validated_merge(p, previous, rows, validation):
+    """Sélection locale uniquement sur la validation, jamais sur le test scellé.
+    Si la moyenne fédérée régresse, comparer les mises à jour individuelles
+    puis conserver l'ancienne version si aucune ne fait mieux.
+    """
+    n = appareil.count(p)
+    if not valid_weights(previous,n) or not validation:
+        raise ValueError("État fédéré ou jeu de validation invalide.")
+    rows = [(w,count) for w,count in rows if type(count) is int and count>0 and valid_weights(w,n)]
+    if not rows:
+        raise ValueError("Aucune mise à jour fédérée admissible.")
+    old = appareil.score(p,previous,validation)
+    merged = average(rows)
+    score = appareil.score(p,merged,validation) if valid_weights(merged,n) else -1
+    if 0 <= score <= 1 and score >= old:
+        return merged,score,"moyenne"
+    best, note, chosen = previous,old,"conservé"
+    # Si les contributions se contredisent, tester la médiane (au moins trois appareils).
+    # La médiane donne une voix par contribution, sans supposer la qualité des mesures locales.
+    if len(rows)>=3:
+        robust=[statistics.median(ws) for ws in zip(*(w for w,_ in rows))]
+        candidate=appareil.score(p,robust,validation) if valid_weights(robust,n) else -1
+        if 0 <= candidate <= 1 and candidate > note:
+            best,note,chosen=robust,candidate,"médiane"
+    for weights,_ in rows:
+        candidate = appareil.score(p,weights,validation)
+        if 0 <= candidate <= 1 and candidate > note:
+            best,note,chosen = weights,candidate,"individuel"
+    # Sur données hétérogènes, une mise à jour trop forte peut être nuisible
+    # alors qu'une fraction de la direction fédérée améliore le réseau.
+    # N'essayer ce secours que si aucune des méthodes historiques n'améliore
+    # le parent ; ne jamais regarder le test scellé pour choisir le ratio.
+    if chosen=="conservé" and len(rows)>=2 and valid_weights(merged,n):
+        for ratio in (.25,.5,.75):
+            trial=[a+(b-a)*ratio for a,b in zip(previous,merged)]
+            if not valid_weights(trial,n):
+                continue
+            candidate=appareil.score(p,trial,validation)
+            if 0 <= candidate <= 1 and candidate > note:
+                best,note,chosen=trial,candidate,"pas fédéré "+str(ratio)
+    return best,note,chosen
+
+
+def alternative_network(best, candidates):
+    """Un seul donneur distinct, choisi sur validation, pas sur le test scellé."""
+    if not best:
+        return None
+    options=[r for r in candidates if label(r["plan"])!=label(best["plan"])
+             and .75<=r.get("validation",0)<=1
+             and appareil.count(r["plan"])<=200000
+             and valid_weights(r.get("poids"),appareil.count(r["plan"]))]
+    if not options:
+        return None
+    chosen=max(options,key=lambda r:(r["validation"],-appareil.count(r["plan"])))
+    return {k:chosen[k] for k in ("plan","poids","validation")}
 
 
 def grow(p, weights, add, rng):
@@ -96,6 +168,9 @@ class Learning:
         self.parc, self.folder = parc, parc.file.parent / "parc-reseaux"
         self.cancel, self.lock = threading.Event(), threading.Lock()
         self.running, self.message, self.progress, self.error, self.report, self.last_run = False, "", 0.0, "", None, 0.0
+        self.cycles, self.multiplier = 1, 1
+        self.completed, self.units, self.started, self.elapsed, self.outcome = 0, 0, 0., 0., ""
+        self.ready, self.pending, self.last_connect = set(), set(), 0.
         self.alone = False                      # vrai : les appareils travaillent sans ce PC, tant qu'il en reste un
         try:
             self.report = json.loads((self.folder / "dernier.json").read_text(encoding="utf-8"))
@@ -106,27 +181,89 @@ class Learning:
         if self.cancel.is_set() or self.parc.closing.is_set():
             raise Stopped()
 
+    def _store(self):
+        return getattr(getattr(self.parc.state, "evolutive", None), "store", None)
+
+    def settings(self):
+        c = self.parc.config
+        try:
+            cycles, multiplier = budget(c.get("learn_cycles", 1), c.get("learn_multiplier", 1))
+        except ValueError:
+            cycles, multiplier = 1, 1
+        return {"cycles": cycles, "multiplier": multiplier, "on_connect": c.get("learn_on_connect", True) is True}
+
     def view(self):
-        return {"running": self.running, "message": self.message, "progress": round(self.progress, 2), "error": self.error, "report": self.report, "tasks": {k: tasks_data.get(k)["titre"] for k in self._names()}, "hows": HOWS}
+        elapsed = time.monotonic() - self.started if self.running else self.elapsed
+        remaining = max(0, elapsed * (self.units - self.completed) / self.completed) if self.running and self.completed else None
+        return {"running": self.running, "message": self.message, "progress": round(self.progress, 4), "error": self.error, "report": self.report,
+                "tasks": self.catalogue(), "hows": HOWS, "settings": self.settings(), "cycles": self.cycles, "multiplier": self.multiplier,
+                "completed": self.completed, "units": self.units, "elapsed": round(elapsed, 1), "remaining": round(remaining) if remaining is not None else None,
+                "outcome": self.outcome}
 
     def _names(self):
-        """Tous les exercices, y compris ceux qu'Atlas s'est inventés."""
-        store = getattr(getattr(self.parc.state, "evolutive", None), "store", None)
-        return tasks_data.names(store) if store else list(tasks_data.TASKS)
+        store = self._store()
+        marks = eteint.marks(store) if store else {}
+        return [n for n in tasks_data.names(store) if "exercice:" + n not in marks] if store else list(tasks_data.TASKS)
 
-    def due(self):
-        """Une expérience lancée toute seule, au plus une par heure. Les appareils la font ; ce PC ne la reprend que s'il n'en reste aucun."""
-        if self.running or time.time() - self.last_run < EVERY:
-            return
+    def catalogue(self):
+        """Les modules de niveau 1 sont proposés sans remplir la mémoire de réseaux inutilisés."""
+        from ..progres import title
+        store = self._store()
+        marks = eteint.marks(store) if store else {}
+        names = self._names()
+        if store:
+            names = list(dict.fromkeys(names + [f"inv-{m}-1" for m in inventer.MAKERS]))
+        return {n: title(store, n) for n in names if "exercice:" + n not in marks and "réseau:" + n not in marks}
+
+    def _task(self, name):
+        if name not in self.catalogue():
+            raise ValueError("Exercice inconnu ou désactivé.")
+        store = self._store()
+        if store and name.startswith("inv-"):
+            _, matter, level = name.split("-")
+            inventer.register(store, matter, int(level), "Module choisi dans le mini-datacenter")
+            if name not in self._names():
+                raise ValueError("Exercice désactivé.")
+        return tasks_data.get(name)
+
+    def connected(self, helpers, allowed, busy):
+        """Déclenche à la première disponibilité réelle, pas à chaque battement réseau."""
+        current = set(helpers)
+        new, self.ready = current - self.ready, current
+        self.pending.intersection_update(current)
+        if not allowed or self.running:
+            self.pending.clear()
+            return False
+        self.pending.update(new)
+        if busy or not self.pending or (self.last_connect and time.monotonic() - self.last_connect < 60):
+            return False
+        if self.due(force=True):
+            self.pending.clear()
+            self.last_connect = time.monotonic()
+            self.parc.say("Nouvel appareil disponible : entraînement automatique lancé.")
+            return True
+        self.pending.clear()
+        return False
+
+    def due(self, force=False):
+        """Une expérience périodique, ou dès qu'un appareil compatible devient disponible."""
+        if self.running or not force and time.time() - self.last_run < EVERY:
+            return False
         turn = int(time.time() // EVERY)
         names = self._names()
+        if not names:
+            return False
+        # Préserver le curriculum : inventer ouvre progressivement les niveaux suivants.
         name, how = names[turn % len(names)], "commun" if turn % 4 == 3 else "concours"
-        weak = [n for n in names if (self._score(n) or 0) < 1]                      # rien à gagner sur un réseau parfait
-        if weak:                                            # v0.64.0 : grandir d'abord. Un exercice sans réseau commence par un concours
+        weak = [n for n in names if (self._score(n) or 0) < 1]
+        if weak:
             name = weak[turn % len(weak)]
             if self._score(name) is not None and turn % 4 != 3:
                 how = "agrandir"
-        self.launch(name, how, seed=random.randrange(10 ** 6), alone=True)          # au hasard : deux PC reliés ne refont pas le même essai
+        settings = self.settings()
+        self.launch(name, how, seed=random.randrange(10 ** 6), alone=True,
+                    cycles=settings["cycles"], multiplier=settings["multiplier"])
+        return True
 
     def _score(self, name):
         """Note scellée du réseau en service, ou None."""
@@ -134,52 +271,68 @@ class Learning:
         r = store and store.one("SELECT metrics FROM networks WHERE domain=? AND state='actif' ORDER BY id DESC LIMIT 1", (name,))
         return json.loads(r["metrics"]).get("test_scellé", 0) if r else None
 
-    def launch(self, name, how, seed=None, alone=False):
-        task = tasks_data.get(name)
+    def launch(self, name, how, seed=None, alone=False, cycles=1, multiplier=1):
+        cycles, multiplier = budget(cycles, multiplier)
         if how not in HOWS:
             raise ValueError("Méthode inconnue.")
         with self.lock:
             if self.running:
                 raise ValueError("Une expérience est déjà en cours.")
+            task = self._task(name)
             self.running, self.error, self.progress, self.message = True, "", 0.0, "Préparation…"
+            self.cycles, self.multiplier = cycles, multiplier
+            self.completed, self.units, self.started, self.elapsed, self.outcome = 0, 0, time.monotonic(), 0., ""
             self.alone = alone
             self.cancel.clear()
         threading.Thread(target=self._work, args=(name, task, how, random.randrange(10 ** 6) if seed is None else seed), daemon=True).start()
 
+    def stop(self):
+        if self.running:
+            self.cancel.set()
+            self.message = "Arrêt demandé…"
+
     def _work(self, name, task, how, seed):
-        begin = time.time()
+        begin = time.monotonic()
         try:
-            best = {"concours": self.contest, "commun": self.together, "agrandir": self.bigger}[how](name, task, seed)
+            best = {"concours": self.contest, "commun": self.together, "agrandir": self.bigger, "continuer": self.continue_training}[how](name, task, seed)
+            self.check()
+            self.message = "Examen scellé et comparaison avec le réseau en service…"
             best["test_scelle"] = round(appareil.score(best["plan"], best["poids"], task["sealed"]), 4)
+            self.check()
             verdict, kept = self.integrate(name, best)
             spent = sum(d["secondes"] for d in best["travail"].values())
-            real = round(time.time() - begin, 1)
+            real = round(time.monotonic() - begin, 1)
             self.report = {"at": time.time(), "task": name, "title": task["titre"], "how": how, "network": label(best["plan"]), "params": appareil.count(best["plan"]), "valid": best["validation"], "sealed": best["test_scelle"], "verdict": verdict, "kept": kept,
-                           "seconds": real, "compute": round(spent, 1), "table": best["table"], "work": [{"name": self.parc.name(i), **w} for i, w in best["travail"].items()]}
+                           "seconds": real, "compute": round(spent, 1), "table": best["table"], "work": [{"name": self.parc.name(i), **w} for i, w in best["travail"].items()],
+                           "cycles": self.cycles, "multiplier": self.multiplier, "completed": self.completed, "units": self.units}
             self.folder.mkdir(parents=True, exist_ok=True)
             secure_write(self.folder / "dernier.json", json.dumps(self.report, ensure_ascii=False).encode())
             self.message = f"« {task['titre']} » : {best['test_scelle']:.0%} au test scellé. {verdict}"
             self.parc.say(self.message)
+            self.outcome, self.progress = "finished", 1.0
         except Stopped:
-            self.message = "Expérience arrêtée."
+            self.message, self.outcome = "Expérience arrêtée. Dernier point de sauvegarde conservé.", "stopped"
         except Exception as exc:
             self.error = str(exc)[:300] or type(exc).__name__
-            self.message = "Expérience interrompue."
+            self.message, self.outcome = "Expérience interrompue.", "failed"
         finally:
-            self.running, self.last_run, self.progress = False, time.time(), 1.0
+            self.elapsed = time.monotonic() - begin
+            self.running, self.last_run = False, time.time()
 
     def _send(self, jobs, work, share, start, size):
         """Envoie ces entraînements et attend les réponses. Une réponse invalide est refusée, l'appareil ne fait pas foi."""
+        self.check()
         done = [0]
 
         def each(_):
             done[0] += 1
-            self.progress = start + size * done[0] / len(jobs)
+            self.progress = min(.99, start + size * done[0] / len(jobs))
         ids = [self.parc.queue.add("reseau", j, share + " : " + label(j["plan"])) for j in jobs]
         rows = []
         for j, t in zip(jobs, self.parc.queue.gather(ids, self.check, 3600, each)):
-            r = t.get("result") or {}
-            good = isinstance(r.get("poids"), list) and len(r["poids"]) == appareil.count(j["plan"]) and all(isinstance(w, (int, float)) for w in r["poids"])
+            r = t.get("result")
+            good = (t["state"] == "fait" and isinstance(r, dict)
+                    and valid_weights(r.get("poids"), appareil.count(j["plan"])))
             if good:
                 w = work.setdefault(t["device"], {"taches": 0, "exemples": 0, "secondes": 0.0})
                 w["taches"] += 1
@@ -212,44 +365,85 @@ class Learning:
         best = self.race(name, task, rows, ((800, 2), (1500, 1)))
         return {**best, "origine": f"croissance : {best['origine']}, mini-datacenter"}
 
+    def continue_training(self, name, task, seed):
+        from ..evolutive import usine
+        saved = self.resume(name)
+        if not saved:
+            found = usine.dense_plan(self._store(), name)
+            saved = {"plan": found[0], "poids": found[1]} if found else None
+        if not saved:
+            raise ValueError("Entraîne d'abord un réseau pour cet exercice.")
+        p = appareil.check_plan(saved["plan"])
+        if any(p[k] != task[t] for k, t in (("longueur", "length"), ("positions", "positions"), ("classes", "classes"))) or not valid_weights(saved["poids"], appareil.count(p)):
+            raise ValueError("Le réseau sauvegardé ne correspond pas à cet exercice.")
+        p = {**p, "graine": seed}
+        return self.race(name, task, [{"plan": p, "poids": saved["poids"]}], ((1500, 1),))
+
     def race(self, name, task, rows, rounds):
         work, table = {}, {}
-        for k, (steps, keep) in enumerate(rounds):
-            self.message = f"Manche {k + 1} sur {len(rounds)} : {len(rows)} réseaux en course."
-            answers = self._send([{"plan": r["plan"], "exemples": task["train"], "pas": steps, **({"poids": r["poids"]} if r["poids"] else {})} for r in rows], work, f"Manche {k + 1}", k / len(rounds), 1 / len(rounds))
+        # Conserver les manches d'origine pour 1 ×1. Les répétitions poursuivent
+        # le même réseau, en tranches courtes, et non un seul calcul démesuré.
+        stages = [(steps, keep if j == self.multiplier - 1 else None)
+                  for steps, keep in rounds for j in range(self.multiplier)]
+        initial = len(stages)
+        stages += [(rounds[-1][0], 1)] * ((self.cycles - 1) * self.multiplier)
+        self.units = len(stages)
+        best = donor = None
+        for k, (steps, keep) in enumerate(stages):
+            self.check()
+            self.message = f"Manche {k + 1} sur {self.units} : {len(rows)} réseaux en course."
+            extra = self.multiplier > 1 or k >= initial
+            jobs = [{"plan": {**r["plan"], "graine": r["plan"]["graine"] + k * 1009} if extra else r["plan"],
+                     "exemples": task["train"], "pas": steps, **({"poids": r["poids"]} if r["poids"] else {})} for r in rows]
+            answers = self._send(jobs, work, f"Manche {k + 1}", k / self.units, 1 / self.units)
+            self.check()
+            successful = []
             for r, (weights, t) in zip(rows, answers):
                 if weights:
-                    r.update(poids=weights, validation=round(appareil.score(r["plan"], weights, task["valid"]), 4))
+                    r = {**r, "poids": weights, "validation": round(appareil.score(r["plan"], weights, task["valid"]), 4)}
+                    successful.append(r)
                     table[label(r["plan"])] = {"network": label(r["plan"]), "params": appareil.count(r["plan"]), "valid": r["validation"], "round": k + 1, "device": self.parc.name(t["device"])}
-            rows = sorted([r for r in rows if r.get("validation") is not None], key=lambda r: (-r["validation"], appareil.count(r["plan"])))[:keep]
+            rows = sorted(successful, key=lambda r: (-r["validation"], appareil.count(r["plan"])))[:keep]
             if not rows:
                 raise ValueError("Aucun réseau n'a pu être entraîné : vérifie que les appareils acceptent les petits calculs.")
-            self.checkpoint(name, rows[0])
-        return {**rows[0], "travail": work, "table": sorted(table.values(), key=lambda r: (-r["round"], -r["valid"]))}
+            if k < initial or best is None or rows[0]["validation"] >= best["validation"]:
+                best = rows[0].copy()
+                self.checkpoint(name, best)
+            donor=alternative_network(best,successful+([donor] if donor else []))
+            self.completed = k + 1
+        return {**best, **({"donneur":donor} if donor else {}), "travail": work, "table": sorted(table.values(), key=lambda r: (-r["round"], -r["valid"]))}
 
     def together(self, name, task, seed):
-        """Entraînement fédéré : chaque appareil garde sa part des exemples du début à la fin."""
+        """Entraînement fédéré : redistribution entre les appareils au début de chaque tour."""
         p, work, table = plan(task, [128, 64], 12, "relu", 0.003, 3000, seed), {}, []
         saved = self.resume(name)
         weights = saved["poids"] if saved and saved["plan"] == p else appareil.start_weights(p)
         rows = list(task["train"])
         random.Random(seed).shuffle(rows)
-        ready = 1 + sum(self.parc.usable(d["id"], "taches") and d["id"] not in self.parc.sharing for d in self.parc.config["devices"])
-        parts = [rows[k::ready] for k in range(ready)]
-        best, rounds = None, 10
+        best, rounds = None, 10 * self.cycles * self.multiplier
+        self.units = rounds
         for k in range(rounds):
+            self.check()
+            if k:
+                random.Random(seed+k).shuffle(rows)
+            ready = max(1, min(len(rows), 1 + len(self.parc.helpers())))
+            parts = [rows[j::ready] for j in range(ready)]
             self.message = f"Tour {k + 1} sur {rounds} : {ready} part{'s' if ready > 1 else ''} des exemples."
             answers = self._send([{"plan": {**p, "graine": seed + k * 100 + j}, "exemples": part, "pas": 300, "poids": weights} for j, part in enumerate(parts)], work, f"Tour {k + 1}", k / rounds, 1 / rounds)
+            self.check()
             good = [(w, len(part)) for (w, _), part in zip(answers, parts) if w]
             if not good:
                 raise ValueError("Aucun appareil n'a rendu son travail.")
-            weights = average(good)
-            note = round(appareil.score(p, weights, task["valid"]), 4)
-            table.append({"network": f"Tour {k + 1}", "params": appareil.count(p), "valid": note, "round": k + 1, "device": f"{len(good)} part{'s' if len(good) > 1 else ''}"})
+            weights, note, decision = validated_merge(p, weights, good, task["valid"])
+            note = round(note, 4)
+            table.append({"network": f"Tour {k + 1}", "params": appareil.count(p), "valid": note, "round": k + 1, "device": f"{len(good)} part{'s' if len(good) > 1 else ''} · {decision}"})
+            if len(table) > 100:
+                table.pop(0)
             if best is None or note >= best["validation"]:
                 best = {"plan": p, "poids": weights, "validation": note}
                 self.checkpoint(name, best)
-            if note == 1:                               # plus rien à gagner
+            self.completed = k + 1
+            if note == 1 and self.cycles == self.multiplier == 1:
                 break
         return {**best, "travail": work, "table": table[::-1]}
 

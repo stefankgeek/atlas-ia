@@ -66,7 +66,7 @@ function onSwitch(on,title,done){const l=el("label","brick-switch"),i=el("input"
     const j=d.joined,k=JSON.stringify(j);if(k===lent||$("pc-lent").contains(document.activeElement)&&document.activeElement.type==="range")return;lent=k;
     if(!j){$("pc-lent").replaceChildren(el("p","hint","Ce PC ne prête rien en ce moment."));return}
     const free=el("label","memory-toggle"),box=el("input");box.type="checkbox";box.checked=j.limits.libre;box.onchange=()=>act("preter",{limits:{libre:box.checked}})();free.append(box," Seulement quand personne ne se sert de ce PC");
-    $("pc-lent").replaceChildren(el("p","","Ce PC prête sa puissance à « "+(j.to||j.host)+" », "+(j.end?end(j.end):"à chaque fois qu'Atlas est ouvert ici")+"."+(j.running?"":" Le prêt est arrêté : rouvre Atlas pour reprendre.")),
+    $("pc-lent").replaceChildren(el("p","","Ce PC prête sa puissance à « "+(j.to||j.host)+" », "+(j.end?end(j.end):"à chaque fois qu'Atlas est ouvert ici")+"."+(j.running?"":state.status?.paused?" Tout est arrêté : appuie sur « Reprendre » pour le relancer.":" Le prêt est arrêté : rouvre Atlas pour reprendre.")),
       powerSlider(j.limits.puissance||50,"Puissance prêtée au plus",v=>act("preter",{limits:{puissance:v}})()),free,button("Ne plus prêter ce PC",act("quitter",{}),"secondary danger"));
   }
   /** Une demande vient d'arriver : elle s'affiche par-dessus tout le reste. */
@@ -77,7 +77,7 @@ function onSwitch(on,title,done){const l=el("label","brick-switch"),i=el("input"
     if(asking===i.code)return;asking=i.code;
     $("bell-who").textContent="« "+i.name+" » demande la puissance de ce PC";$("bell-code").textContent=i.code;
     $("bell-from").textContent=i.mine?"Il est dans ton compte Tailscale.":"Il est sur ton réseau local. Accepte seulement si le même code s'affiche sur son écran.";
-    slider=powerSlider(50,"Puissance maximum à prêter");$("bell-power").replaceChildren(slider);$("bell-free").checked=false;$("bell-time").value="4";$("bell-share").value="3";sharing();
+    slider=powerSlider(50,"Puissance maximum à prêter");$("bell-power").replaceChildren(slider);$("bell-free").checked=false;$("bell-time").value="4";$("bell-share").value="1";sharing();
     if(!dialog.open)dialog.showModal();
   }
   const answer=ok=>async()=>{

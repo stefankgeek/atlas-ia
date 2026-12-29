@@ -132,7 +132,19 @@ def ohm():
             **_rows("ohm", (((r, i), _pad(f"{r}R{i}A", 8), [int(c) for c in f"{r * i:04d}"]) for r in range(1, 200) for i in range(1, 31)))}
 
 
-TASKS = {"addition": addition, "parité": parity, "inversion": reverse, "parenthèses": brackets, "hexadécimal": hexadecimal, "résistances": resistors, "ohm": ohm}
+def parity_hex_sum():
+    """Compétence composée : addition hexadécimale puis parité du nombre de bits.
+    Les entrées sont distinctes des exercices isolés hexadécimal et parité.
+    Les trois partitions sont dérivées de l'entrée, jamais du résultat.
+    """
+    pairs = ((a,b) for a in range(64) for b in range(64))
+    return {"name":"parité-hex-somme","titre":"Composition : parité binaire d'une somme hexadécimale",
+            "length":9,"positions":1,"classes":2,
+            **_rows("parité-hex-somme",(((a,b),list(f"0x{a:02X}+0x{b:02X}".encode()),
+                                        [(a+b).bit_count()%2]) for a,b in pairs))}
+
+
+TASKS = {"addition": addition, "parité": parity, "inversion": reverse, "parenthèses": brackets, "hexadécimal": hexadecimal, "résistances": resistors, "ohm": ohm, "parité-hex-somme": parity_hex_sum}
 INVENTED = {}               # exercices qu'Atlas s'est inventés : {nom: fabrique}, remplis par inventer.load
 _cache = {}
 

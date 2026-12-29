@@ -148,6 +148,16 @@ class NeuralTests(unittest.TestCase):
                 again = json.loads((self.dir / "neural_report.json").read_text(encoding="utf-8"))
                 self.assertAlmostEqual(again["baseline"]["loss"], report["candidate"]["loss"], delta=.05)
 
+    def test_format_court_qui_plante(self):
+        """Un processeur qui arrête net le programme sur le format court fait garder le format long, sans arrêter Atlas."""
+        with patch.object(morceaux, "SPEED", "import os; print('court', flush=True); os.abort()"):
+            self.assertIs(morceaux.best_type(torch, "cpu"), torch.float32)
+        with patch.object(morceaux, "SPEED", "print('court')"):
+            self.assertIs(morceaux.best_type(torch, "cpu"), torch.bfloat16)
+        with patch.object(morceaux.subprocess, "run", side_effect=morceaux.subprocess.TimeoutExpired("python", 120)):
+            self.assertIs(morceaux.best_type(torch, "cpu"), torch.float32)
+        self.assertIn(morceaux.best_type(torch, "cpu"), (torch.float32, torch.bfloat16))
+
     def test_compressions(self):
         rng = random.Random(5)
         raw = lambda n: bytes(rng.randrange(256) for _ in range(n))

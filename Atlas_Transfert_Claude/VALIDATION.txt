@@ -859,3 +859,22 @@ v0.63.2-exp (nouveaux neurones visibles dans Neural Live), 27/12/2026 :
 - Vraie création puis vraie croissance d'un réseau pendant que Neural Live était ouvert dans Chromium : le cadre passe de « Aucun réseau créé » à 256 nouveaux neurones, et la ligne apparaît au tableau.
 - Rendu regardé dans Chromium : thèmes clair et sombre, sans WebGL, fenêtre étroite.
 - NON vérifié : le rendu sur le vrai PC Windows, avec sa carte graphique et tous ses réseaux.
+
+v0.66.1-exp (sauvegarde qui ne grossit plus sans fin), 29/12/2026 :
+- Suite complète sous Linux, sans PyTorch : 1 537 tests, aucun échec, 42 ignorés.
+- Sept tests nouveaux : anciennes bases retirées, versions historiques contrôlées et lisibles, quota déjà atteint, catalogue illisible, copies interrompues, dossiers de travail locaux, délai après apprentissage.
+- Constat sur le vrai PC Windows, en lecture seule : base saine (quick_check), deux dossiers de travail abandonnés de 1,15 Go chacun.
+- Capture du vrai NAS : AtlasVault contient 1,46 Go en 36 179 fichiers, sans dossier recovery_objects. Windows affiche pourtant 8,83 To « sur le disque », soit exactement 36 183 blocs de 256 Mio. L'accumulation corrigée ici est reproduite par les tests ; elle n'explique pas ce chiffre.
+- NON vérifié : le nettoyage sur le vrai NAS, la place occupée selon l'outil de stockage du NAS, le rendu des nouvelles mentions sous Windows.
+
+v0.68.0-exp (menu « Configuration », Extrême, « Reprendre »), 29/12/2026 :
+- Suite complète sous Linux, fichier par fichier, avec la 0.66.1 reprise : 1 557 tests, aucun échec.
+- Écran essayé dans Chromium sur un vrai serveur Atlas, sans IA installée, en 1180 et 390 pixels : profil, curseur, Extrême, horaire, « Tout arrêter », « Reprendre », mêmes réglages dans « Apprentissage web », enregistrement de « Cluster intelligent » sans changement.
+- Simulé : le repos entre deux textes, l'activité de la personne, le moteur d'IA, l'arrêt et la relance de l'intelligence évolutive.
+- NON vérifié : le vrai PC Windows, la charge réelle d'une carte graphique avec un curseur sous 100 %, le nombre de cœurs pris par Ollama et llama.cpp, un entraînement avec une part réduite, un vrai prêt coupé puis repris, la page du téléphone sur un vrai téléphone.
+
+v0.69.0-exp (commencée sous le numéro 0.67, réparée avant publication), 29/12/2026 :
+- Suite complète sous Linux, fichier par fichier, avec un vrai PyTorch, 0.66.1 et 0.68.0 reprises : 1 604 tests, aucun échec, 16 ignorés. Les essais GitHub sous Windows et Linux sont exigés avant la publication.
+- Plantage de l'entraînement morceau par morceau, retrouvé sous Windows sur deux machines GitHub équipées d'un Xeon Platinum 8573C. Sur celle mesurée en boucle, le calcul en 16 bits arrête le programme (« instruction illégale ») 48 fois sur 48. Après correction, les tests neuronaux de cette machine réussissent 6 fois sur 6, en 32 bits. D'autres machines avec ce même processeur ne plantent pas.
+- Même correction sur 20 autres machines Windows de GitHub (AMD EPYC et Intel Xeon) : tous les essais réussis.
+- NON vérifié : la correction sur le vrai PC Windows, l'entraînement sur une carte graphique, les fonctions de la 0.69 utilisées à la main dans la fenêtre d'Atlas.

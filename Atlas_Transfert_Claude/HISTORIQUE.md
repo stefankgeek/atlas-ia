@@ -6,13 +6,59 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
-## Nouveau v0.64.0 : des réseaux qui grandissent, se relient, te répondent et voyagent entre tes PC
+## 0.69.0-exp (en préparation, pas encore publiée)
 
-### Grandir et se relier
+Travail commencé sous le numéro 0.67, qui n'a jamais été publié.
 
-- **Agrandir passe en premier** : créer, élargir, approfondir et relier sont choisis trois fois plus souvent que le reste. La taille permise suit la mémoire libre du PC. Atlas ne rétrécit plus un réseau qui réussit.
+À part « Des réponses plus fidèles », qui aide l'IA du chat, ces fonctions marchent sans modèle de langage, sur le processeur, dans des domaines bornés. Elles ne remplacent pas l'IA du chat.
+
+### Des réponses plus fidèles (fiche #61)
+
+Les 13 demandes d'une vraie discussion 0.64 ont été rejouées. Ce qui change :
+
+- **Le sujet reste en tête** : « cherche la photo sur internet » ou « pourquoi ? » garde la référence dont vous parliez, et elle part telle quelle dans la recherche. Changer de sujet l'oublie.
+- **Plus de document hors sujet** : un document qui ne cite pas la référence demandée est écarté. « Que sais-tu faire ? » reçoit l'état réel du PC, jamais la description d'un autre logiciel.
+- **[M1], [S1] ont une origine** : numéro et titre sous la réponse, provenance relue dans les réponses précédentes, alerte si l'IA cite un numéro inexistant.
+- **Une vraie photo** : la page de la notice du fabricant quand Atlas la connaît, sinon une image du web dont le titre ou l'adresse cite la référence, avec son lien. Sinon, l'échec est dit.
+- **Brochages vérifiés** des modules ESP32-WROOM-32 et 32E, tirés de la bibliothèque KiCad 8.0.0. Une réponse qui les contredit reçoit une correction visible.
+- **Deux calculs réparés** sans IA : « 0x1A3 sa fait combien » donne 419, et « rendez-vous le 12/06 à 15h » n'est plus une division.
+
+Limites : essayé avec un faux moteur et un web simulé, pas encore avec une grande IA locale ni la vraie recherche d'images. Les brochages d'autres composants ne sont pas vérifiés, et une image du web est choisie sur son titre ou son adresse, sans être regardée.
+
+Code : `atlas/fidelite.py`, `atlas/savoir/brochages.json`. Tests : `tests/test_fidelite.py`.
+
+### Des compétences qui se suivent
+
+- **Chaînes** : en Indépendance stricte, jusqu'à huit étapes se transmettent leur résultat, avec un calcul exact de contrôle. Un résultat neuronal n'est annoncé que s'il a vraiment été publié et vérifié.
+- **Routeur appris** : un petit réseau classe cinq opérations à partir de phrases françaises ou anglaises. Il ne sert que si son contrôle réservé réussit. Une étape non reconnue arrête tout le plan.
+- **Modèle causal** : distingue observer et intervenir, sur des relations que tu fournis.
+
+### Des réponses tirées des notes actives
+
+- **Synthèse par aspects, comparaison de deux sujets et questions documentées** en français, anglais, espagnol et allemand. Les extraits sont cités, les manques signalés, rien n'est traduit ni inventé.
+- Une page dont le texte ne correspond plus à son empreinte n'oriente plus l'apprentissage.
+
+### Des programmes et des savoir-faire
+
+- **Projet natif** : trois fichiers Python proposés après vérification, jamais écrits sur le PC. **Graphe de programme** : branches et sorties multiples, avec tri, limite et regroupement.
+- **Synthèse par exemples** : peut aussi trouver une condition numérique et deux branches.
+- **Savoir-faire natif** : appris par exemples à ta demande, rangé dans ta bibliothèque de skills sans rien écraser.
+
+### Des petits réseaux qui s'aident
+
+- Transfert d'encodeur, fusion, division puis recomposition, apprentissage d'un réseau par un autre et réduction de taille. Un candidat ne prend la place que s'il réussit la validation sans reculer à l'examen scellé, et l'ancien est gardé.
+- **Mini-datacenter** : la mise en commun est contrôlée sur ce PC. Si la moyenne régresse, Atlas essaie la médiane ou un pas réduit, sinon il garde les poids d'avant.
+
+### Réparation
+
+- **Entraînement de l'IA morceau par morceau** : sur certains processeurs, l'essai du calcul en 16 bits arrêtait net l'entraînement. Il se fait maintenant dans un programme à part. S'il échoue, l'entraînement continue en 32 bits.
+
+### Des réseaux qui grandissent et se relient
+
+- **Agrandir passe en premier** : créer, élargir, approfondir et relier sont choisis trois fois plus souvent que l'étude ou la recherche d'architectures. La taille permise suit la mémoire libre du PC. Un réseau qui réussit n'est resserré que si aucun autre ne peut grandir.
 - **Des liaisons entre réseaux** : un réseau reçoit une copie de ce qu'un autre a appris et l'adapte. L'autre ne change pas. La liaison n'est gardée que si l'examen ne baisse pas.
 - **Ce qui a été mesuré** (deux essais par matière) : l'électronique passe de 77 à 90 %, le calcul difficile de 33 à 87 %, le texte de 97,5 à 98,7 %. Aucun progrès sur le code, et presque aucun sur la loi d'Ohm. Pour le calcul, ajouter les mêmes neurones sans savoir repris donne presque autant : le gain vient surtout de la taille.
+- **Ces mesures datent d'avant la 0.69** et n'ont pas été refaites avec elle.
 - **Dans Neural Live** : un trait doré entre deux réseaux reliés, et leur nombre dans le cadre.
 
 ### Un réseau qui sert dans le chat
@@ -24,11 +70,80 @@ nombre de langages, fonctions « à développer ») ne correspondent plus toujou
 
 Code : `atlas/evolutive/demandes.py`, `adl.py`, `dnge.py`, `worker.py`, `atlas/neural_live/carte.py`. Tests : `tests/test_liaisons.py`. Mode d'emploi : fiches « Un calcul demandé avec tes mots » et « Comment ton IA se développe ».
 
+### Des contrôles
+
+- « Ses progrès » montre les bilans du routeur, des chaînes, du modèle causal et du contrôle multimoteur. « Examen externe natif » et « Examen d'autonomie natif » acceptent tes propres cas, sans s'en servir pour apprendre.
+
+Code : `atlas/evolutive/`, `atlas/parc/apprentissage.py`. Tests : `tests/test_cooperation_067.py`, `tests/test_intelligence_067.py`, `tests/test_autonomy_067.py`. Limites : `docs_transfert/PLAN_067_AUTONOMIE.md`.
+
+## 0.68.0 : le menu « Configuration »
+- **« Configuration »**, dans « Paramètres » : trois curseurs (processeur, carte graphique, mémoire) et des profils Silencieux, Équilibré et Puissant. Les limites de l'intelligence évolutive, du Mini-datacenter et de « Cluster intelligent » suivent, dans les deux sens. « Automatique », le réglage de départ, ne change rien et remet tes valeurs d'avant.
+- **Apprentissages** : « Apprentissage web » et « Apprendre un site » ont chacun « Seulement quand je n'utilise pas le PC » et un curseur d'intensité.
+- **« Extrême »** : ces deux apprentissages travaillent en permanence. Tes questions, la protection contre la chaleur et les règles des sites passent toujours avant.
+- **Horaire** : un autre profil entre deux heures, par exemple « Puissant » la nuit.
+- **« Tout arrêter »** coupe aussi Extrême, l'intelligence évolutive et le prêt de ce PC. Rien ne repart avant **« Reprendre »**, même après une fermeture d'Atlas, sur le PC comme sur le téléphone. Les rappels sonnent quand même.
+- **En ce moment** : ce qui travaille et la charge du PC, dans le même écran.
+
+## 0.66.1 : la sauvegarde ne grossit plus sans fin
+- Sauvegarde portable : chaque passage ajoutait une base complète dans `recovery_objects` sans jamais retirer les anciennes, même avec 0 version historique. Les copies qu'aucune version conservée n'utilise sont maintenant retirées, une heure au moins après leur écriture. Le retrait a lieu aussi avant la copie, pour débloquer une destination arrivée au quota.
+- Les copies interrompues sont retirées, sur la destination et sur le PC (dossiers temporaires d'une base entière après une fermeture d'Atlas).
+- « Synchroniser aussi après de nouveaux savoir-faire » attend 15 minutes entre deux passages quand la base complète est sauvegardée, au lieu d'une minute.
+- La place occupée et la place libérée s'affichent sous chaque destination.
+- Un catalogue ou un manifeste illisible bloque tout retrait de copie portable. Les fiches archivées restent toujours conservées.
+
+## Nouveau v0.66.0 : répondre sans modèle de langage, et garder ses acquis
+
+Publiée le 29 décembre 2026. Elle contient aussi les versions 0.65.0, 0.65.1 et 0.65.2 décrites plus bas, qui n'ont pas été publiées à part.
+
+- **Acquis conservés** : « Ses progrès » relie les sources et corrections autorisées aux compétences et aux réseaux actifs. Les niveaux réussis sont révisés, et une régression suspend la préférence pour ce domaine.
+- **Indépendance stricte** : réponses à partir des notes avec leur provenance, logique prudente, calculs techniques en français et reprises dans la même discussion. Atlas s'abstient face à un fait inconnu ou contradictoire.
+- **Connaissances web** : déclarations simples, règles, sigles et oppositions repérés dans les fiches, avec leur source, sans devenir des faits vérifiés.
+- **Fichiers joints** : aperçu, recherche et comptage sans modèle de langage, dans le respect des discussions éphémères.
+- **Python borné** : fonctions connues, compositions, fonctions trouvées à partir d'exemples et traitements de données, testés avant d'être remis. Si un programme échoue, une autre version connue est essayée.
+- **Plusieurs demandes à la fois** : chacune va au moteur qui convient, et les abstentions sont signalées.
+- **Nouveaux exercices** : transfert, stockage, tension électrique et résistances en parallèle. Capteurs AMD lus sous Linux quand le pilote les fournit.
+
+Code : `atlas/evolutive/`. Limites : `docs_transfert/PLAN_066_COGNITION.md`.
+
+## 0.65.2 (publiée avec la 0.66.0)
+- Contexte structuré borné : objectif, contraintes, préférences, corrections, projets/versions tirés des messages utilisateur, provenance par tour. Rappel ancré sur les demandes de suite ; recherche locale explicite dans d'autres discussions avec exclusions et mémoire désactivable.
+- Douze skills et quatre profils agents automatiques, sans droits d'action, sélection conditionnelle et limites conservées. Mode Performance : relecture locale supplémentaire sur certaines demandes, alertes avec citations contrôlées ; pas de réécriture silencieuse ni de vérité externe attestée.
+- Compteurs de cohérence et examen quotidien déterministe du rappel, pas de mesure inventée de l'intelligence générale. Thèmes, commandes d'apprentissage et modes précédents conservés.
+
+- Neural Live : qualité ajustable et mémorisée, cadre des neurones masquable, panneau de ressources mesurées repliable, catégories de fiches, messages anonymisés et relations cognitives à la demande.
+- Programme pédagogique IA ajouté à la veille existante sur consentement ; dix profils de méthode spécialisés, sans droits supplémentaires.
+
+- Apprentissage Web sans LLM : les pages brutes réellement collectées orientent ACEE, DNGE et ANRE. Quatre familles de mathématiques IA et un domaine ACEE supplémentaires, calculs exacts et jeux scellés séparés. Rappel explicite des extraits locaux en mode strict avec provenance. Aucune promesse de remplacement général des LLM.
+
+## 0.65.1 (publiée avec la 0.66.0)
+- Profil Strata facultatif dans Cluster intelligent : connexion sur la boucle locale, test de l'API en direct, limites et réflexion configurables. Utilise le moteur OpenAI-compatible existant, sans remplacer Ollama, llama.cpp ni l'apprentissage Atlas.
+- Strata est installé séparément. Aucun téléchargement automatique, aucune modification de ses poids, aucune promesse de vitesse ou de compatibilité physique. Clef facultative par variable d'environnement, jamais enregistrée.
+- Entretien Strata à la demande : dossier de confiance, contrôle de l'origine Git, arrêt préalable, confirmation, lancement du script officiel local et suivi du résultat. Les copies ZIP ne récupèrent pas le nouveau code automatiquement.
+
+## 0.65.0 (publiée avec la 0.66.0)
+
+- Plusieurs archives indépendantes sur disques/NAS ; copie vérifiée, suivi par octets, pourcentage, débit, estimation et annulation.
+- Catalogue : l'information d'apprentissage est ajoutée aux étiquettes existantes ; la compatibilité n'est pas déduite du nom du modèle.
+- Installation initiale : choix général du catalogue, vérification de la présence réelle après téléchargement, confirmation conservée. Alias Atlas toujours disponibles sur demande.
+- Curseurs CPU, RAM, VRAM et poids sur disque, avec saisie numérique conservée.
+- Six nouvelles familles d'exercices déterministes et priorité par thèmes détectés dans les sources autorisées. ACEE compte ses huit domaines ; séances sans doublon.
+- Experts neuronaux facultatifs : Guardian prépare des résultats exacts à partir des réseaux actifs et vérifiés, le chat ne les reprend que pour une question strictement reconnue.
+- Neural Live : historique des scores, usage réel, sorties mesurées sur un lot (pas un jugement d'utilité), activités ACEE/DNGE/ANRE et raisons des tâches distribuées. Pas de changement de thème ni d'animations décoratives.
+
+- Mini-datacenter : 15 familles modulaires d'exercices en plus des 7 d'origine, perfectionnement d'un réseau sauvegardé, 1 à 1 000 cycles et ×1 à ×10 (petites tâches répétées), déclenchement à la connexion d'un appareil prêt, progression, estimation et arrêt.
+
+- Fiches de savoir-faire progressives, conservation des anciennes jusqu'à consolidation, thèmes vérifiables automatiquement pris en compte par ACEE, DNGE et ANRE y compris ceux reçus par partage autorisé. Révision des compétences ACEE et bilan des examens complets comparables.
+- Sauvegardes parallèles depuis un instantané commun, réessais ciblés, priorité chat, déclenchement après les nouveaux savoir-faire, historique vérifiable et sauvegarde portable facultative. Reconstitution des poids neuronaux et relogement des chemins lors d'une reprise sur un nouveau PC. Archives privées non chiffrées ; clés, modèles téléchargés et liaisons exclus.
+- Professeur entièrement local pour sept matières de calcul déterministe, avec bouton d'autonomie.
+- Import local de fiches Markdown de skills et agents sans écrasement ni activation ; reprise du Studio dans une copie à tests figés ; option de référence vocale fidèle (enregistrement conservé, transcription exacte, demande de micro sans corrections, pas de garantie sur l'accent généré).
+
+## Nouveau v0.64.0 : tes PC apprennent ensemble
+
 ### L'apprentissage se partage
 
 - **Dans les deux sens** : toutes les minutes, tes PC reliés comparent ce qu'ils savent et s'envoient ce qui manque : réseaux de neurones, exercices, pages lues, fiches, leçons, corrections. Rien n'arrive en double, et une coupure ne fait que retarder la suite.
 - **Le meilleur réseau gagne** : un réseau reçu repasse l'examen sur ce PC, et ne sert que s'il fait mieux.
-- **Discussions et souvenirs**, si tu choisis « Tout » : seulement entre des PC reliés pour toujours. Une suppression est suivie partout. Si une discussion continue sur deux PC à la fois, les deux versions sont gardées.
+- **Discussions et souvenirs**, si tu choisis « Tout » sur les deux PC : seulement entre des PC reliés pour toujours. Par défaut, une liaison partage uniquement les réseaux et exercices. Une suppression est suivie partout. Si une discussion continue sur deux PC à la fois, les deux versions sont gardées.
 - **Ce que tu éteins reste éteint** : une création éteinte ou supprimée ici ne revient pas par un autre PC.
 - **Jamais envoyés** : tes documents et fichiers joints. Un PC prêté pour quelques heures ne reçoit que des réseaux et des exercices.
 
@@ -43,9 +158,11 @@ Code : `atlas/evolutive/demandes.py`, `adl.py`, `dnge.py`, `worker.py`, `atlas/n
 
 - Les machines libres agrandissent d'abord les réseaux les plus faibles, au plus une fois par quart d'heure. Le grand remplace le petit seulement s'il répond mieux.
 
+- **Fiabilité conservée** : les corrections de la 0.63.2 protègent aussi les réseaux reçus pendant une activation concurrente. Le partage reste expérimental.
+
 Code : `atlas/parc/echange.py`, `atlas/parc/apprentissage.py`, `atlas/evolutive/usine.py`, `atlas/cluster.py`. Tests : `tests/test_echange.py`.
 
-## Nouveau v0.63.2 : les nouveaux neurones se voient dans Neural Live
+### Les nouveaux neurones se voient dans Neural Live (complément de Claude intégré dans la 0.64)
 
 Les réseaux créés par l'intelligence évolutive étaient bien là, mais montrés comme de simples points « en veille », avec un nom technique. Rien ne disait qu'ils venaient de naître.
 
@@ -57,6 +174,17 @@ Les réseaux créés par l'intelligence évolutive étaient bien là, mais montr
 - **Réparation** : au premier démarrage du mini-datacenter, deux parties d'Atlas pouvaient créer son certificat en même temps, et il refusait parfois de s'ouvrir.
 
 Code : `atlas/neural_live/carte.py`, `atlas/worker.py`, `atlas/evolutive/dnge.py`, `atlas/static/neural.js`, `neural.css`. Tests : `tests/test_neural_live.py`.
+
+## Nouveau v0.63.2 : fiabilité neuronale et mini-datacenter
+
+- Sauvegardes DNGE protégées contre les écritures concurrentes ; activation atomique et respect de l'arrêt d'un réseau ou exercice.
+- ANRE reprend les confirmations interrompues sans les déclarer terminées.
+- Réglage matériel : retour sûr au CPU et restauration des limites de threads en cas d'interruption.
+- Réseau distribué : tâches expirées et résultats invalides écartés, mesures de performance plus fiables.
+- PyTorch reconnu aussi avec un Python Windows installé hors environnement virtuel.
+- Tests de régression et entraînement CPU réel sous Linux et Windows avant fabrication de l'installateur.
+
+Aucun changement de format de données ; les fonctions existantes demeurent disponibles. Les gains de performances matérielles ne sont pas encore mesurés. Détails : `docs_transfert/FIABILITE_NEURONALE.md`.
 
 ## Nouveau v0.63.1 : des réponses longues jusqu'au bout, et PyTorch reconnu
 

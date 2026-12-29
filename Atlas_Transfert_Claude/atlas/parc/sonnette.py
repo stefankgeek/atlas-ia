@@ -432,7 +432,7 @@ class Bell:
         return {}
 
     # ------------------------------------------------------------------ la personne répond, sur ce PC
-    def reply(self, ok, hours=0, limits=None, sharing=3):
+    def reply(self, ok, hours=0, limits=None, sharing=1):
         with self.lock:
             i = self.incoming
             if not i or i["state"] != "attente" or i["until"] < time.time():

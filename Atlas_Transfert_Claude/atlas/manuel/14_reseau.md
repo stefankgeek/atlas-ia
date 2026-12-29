@@ -40,26 +40,26 @@ Conseil: Ne redirige jamais ces ports depuis ta box. Pour l'extérieur, utilise 
 ## cluster-ressources | Limiter les ressources de ce PC
 ouvre: managed-open
 fenetre: managed-dialog
-reglages: limit-device limit-role limit-cpu limit-ram limit-vram limit-disk limit-offload limit-root
+reglages: limit-device limit-role limit-cpu limit-ram limit-vram limit-disk limit-offload limit-root limit-cpu-slider limit-ram-slider limit-vram-slider limit-disk-slider
 questions: limiter la ram utilisée ; budget vram ; combien de threads ; couches ou experts ; dossier neuronal
 mots: budget ram vram threads disque couches limite cluster
 voir: cluster-entrainement rig-memoire limites-guardian
 Ces budgets disent quelle part de ce PC peut servir au modèle réparti entre plusieurs machines.
-Comment: « Calcul » : automatique ou processeur. | « Rôle » : garde « Couches neuronales », l'autre choix est expérimental. | « Threads », « RAM » et « VRAM » : 0 veut dire automatique. | « Budget poids sur disque » et « Charger les couches depuis le disque » vont ensemble, pour un PC qui manque de mémoire. | « Dossier neuronal » : où sont les gros fichiers du modèle. | Appuie sur « Enregistrer les ressources », puis redémarre NOEUD_MODELE.bat.
+Comment: « Calcul » : automatique ou processeur. | « Rôle » : garde « Couches neuronales », l'autre choix est expérimental. | « Threads », « RAM » et « VRAM » : ajuste le curseur ou sa valeur numérique ; 0 veut dire automatique. Sur un PC sans GPU dédié, la VRAM n'est pas nécessaire. | « Budget poids sur disque » et « Charger les couches depuis le disque » vont ensemble, pour un PC qui manque de mémoire. | « Dossier neuronal » : où sont les gros fichiers du modèle. | Appuie sur « Enregistrer les ressources », puis redémarre NOEUD_MODELE.bat.
 Exemple: PC de 32 Go que tu utilises aussi pour travailler : budget RAM à 16.
-Conseil: Ces budgets guident la répartition. Windows ne les impose pas. Avec un seul PC, tu peux ignorer cet écran.
+Conseil: Ces budgets guident la répartition. Windows ne les impose pas. Avec un profil de « Configuration », le processeur et les mémoires sont réglés là-bas, ou ici. Avec un seul PC, tu peux ignorer cet écran.
 
 ## moteur-externe | Brancher un autre moteur local
 ouvre: managed-open
-reglages: backend-port
+reglages: backend-port backend-profile backend-ctx backend-predict backend-effort strata-folder
 saisie: backend-port=8080
-questions: utiliser llama.cpp ; utiliser vllm ; utiliser lm studio ; port http local
-mots: llama.cpp vllm sglang port moteur api openai
+questions: utiliser llama.cpp ; utiliser vllm ; utiliser lm studio ; port http local ; utiliser Strata
+mots: llama.cpp vllm sglang port moteur api openai strata moe
 voir: moteur-ollama
 Si tu fais déjà tourner un autre serveur d'IA sur ce PC, Atlas peut l'utiliser.
 Comment: Démarre ton serveur sur 127.0.0.1. | Ouvre « Cluster intelligent », partie « Autre moteur local ». | Écris son port, puis « Enregistrer le moteur local ». | 0 désactive cette liaison.
 Exemple: 8080 pour un serveur llama.cpp lancé avec ses réglages habituels.
-Conseil: Il doit proposer les adresses /v1/models et /v1/chat/completions.
+Conseil: Il doit proposer les adresses /v1/models et /v1/chat/completions. Pour Strata, installe d'abord le moteur depuis son dépôt officiel et démarre-le sur cette machine. Choisis le profil Strata, le port (8080 par défaut), les limites de contexte et de réponse compatibles avec ton installation, puis l'effort de réflexion. Enregistre et teste la liaison avant de sélectionner le modèle atlas-ext dans le chat. Si Strata exige une clé, définis ATLAS_STRATA_API_KEY dans l'environnement du processus Atlas avant de le lancer. Atlas ne télécharge ni ne modifie les poids Strata. L'apprentissage Atlas reste distinct. Strata requiert normalement un GPU NVIDIA/AMD compatible (12 Go VRAM), 32 Go RAM et environ 80 Go de stockage selon les poids ; CPU seul : garde les moteurs habituels. Les réponses de ce moteur externe sont actuellement textuelles et non diffusées en continu dans Atlas. Ne charge pas deux modèles gourmands à la fois. Pour la mise à jour, arrête Strata, indique son dossier de confiance et confirme « Mettre à jour Strata ». Atlas lance le script local UPDATE.bat ou update.sh, suit son code de retour et n'élève pas les droits. Sous Windows, réponds aux demandes dans la console ; sous Linux, consulte le journal (si une interaction est nécessaire, lance le script manuellement). Une installation Git dont l'origine est reconnue peut récupérer le nouveau code ; une copie ZIP nécessite de télécharger séparément une nouvelle version du projet. Les mises à jour ne sont pas automatiques.
 
 ## cluster-entrainement | Entraîner sur plusieurs PC
 ouvre: managed-open

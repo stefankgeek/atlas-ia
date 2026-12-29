@@ -39,6 +39,7 @@ from .skill_select import Selector, context_block
 from .skill_evolution import Evolver
 from .evolutive.controller import Evolutive
 from .setup_auto import Setup
+from . import fidelite
 from .files import CannotCreate, Files, build, card
 from .projects import Projects
 from .online import Online, is_online, local_only
@@ -51,7 +52,7 @@ from .neural_live import paquets
 
 STATIC = Path(__file__).parent / "static"
 DATA = Path(os.getenv("LOCALAPPDATA", Path.home() / ".local/share")) / "Atlas IA Local"
-SCREEN = ("/app.js","/code.js","/agent.js","/telecharger.js","/atelier.js","/savoir.js","/puce.js","/parc.js","/voisins.js","/noyau.js","/creations.js","/creations.css","/neural.js","/neural-page.js","/style.css","/themes.css","/atelier.css","/parc.css","/noyau.css","/neural.css")   # fichiers de l'interface
+SCREEN = ("/app.js","/code.js","/agent.js","/telecharger.js","/atelier.js","/savoir.js","/puce.js","/parc.js","/voisins.js","/noyau.js","/creations.js","/creations.css","/puissance.js","/puissance.css","/neural.js","/neural-page.js","/style.css","/themes.css","/atelier.css","/parc.css","/noyau.css","/neural.css")   # fichiers de l'interface
 PUCE = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'"   # puces imitées : du calcul, sans aucun accès au réseau ni aux données
 QUIET = {"/api/neural","/api/neural/window"}   # Atlas Neural Live ne se montre pas lui-même
 MAX_BODY = 36 * 1024 * 1024   # fichiers joints de 25 Mo encodés en base64
@@ -95,12 +96,17 @@ class State:
         self.using = None                      # v0.49.0 : agent, skills et IA de la dernière réponse
         self.last_error = ""
         self.path = path
+        from .strata_updates import Maintenance
+        self.strata_maintenance = Maintenance(path)
         self.cluster=Cluster(path)
-        self.vault=Vault(path,self.memory)
+        self.vault=Vault(path,self.memory,busy=self.chat_lock.locked)
         self.learner=Learner(path,self.memory)
         from .background import EngineShare
         from .explorer import Explorer
         self.share=EngineShare(self.engine,self.chat_lock)   # le chat passe avant les tâches autonomes
+        from .puissance import Power
+        self.power=self.share.power=self.learner.power=Power(path)   # v0.68.0 : « Configuration »
+        self.engine.threads=self.power.threads
         self.explorer=Explorer(path,self.memory,self.share,self.direction)   # v0.14.0
         from .site_web import SiteLearner
         self.sites=SiteLearner(path,self.memory,self.share)   # v0.37.0 : apprendre un site entier
@@ -142,10 +148,11 @@ class State:
             self.evolver.from_studio(report,root)
         self.studio.on_success=on_success
         # Intelligence évolutive (ACEE, DNGE, ANRE, Guardian) : rien ne démarre sans activation explicite.
-        self.evolutive=Evolutive(path)
+        self.evolutive=Evolutive(path,autostart=not self.power.paused)
         from .comprehension import Journal
         self.journal=Journal(path)   # v0.63.0 : des nombres par jour, jamais un texte
         self.explorer.allowed=self.sites.allowed=self.topics.allowed=self.teacher.allowed=self.lab.allowed=lambda:self.evolutive.mode!="strict"
+        self.learner.no_model=lambda:self.evolutive.mode=="strict"
         # Autodiagnostic au démarrage : réparations légères automatiques, le reste en un clic.
         self.files=Files(path)
         self.memory.forget_files=self.files.forget
@@ -164,11 +171,14 @@ class State:
         self.setup.catalog=self.catalog   # « Tout installer » choisit la même IA que le guide
         self.router=Router(path,self.engine);self.studio.router=self.router   # v0.31.0 : IA choisie selon la demande
         self.installed=Installed(self)   # v0.22.0 : « Mes IA installées »
+        self.catalog.learning_check=self.hub.learning_check=self.installed.model_learning
         self.storage=self.engine.storage=Storage(self)   # v0.32.0
         from .protection import Protection
         self.protection=Protection(self)
         from .fluidite import Fluidity
-        self.fluidity=self.evolution.calm=Fluidity(path,self.share)   # v0.57.0 : les tâches de fond laissent la place
+        self.fluidity=self.evolution.calm=self.learner.calm=Fluidity(path,self.share)   # v0.57.0 : les tâches de fond laissent la place
+        self.fluidity.power=self.evolution.power=self.power
+        self.evolver.halted=self.skill_import.halted=lambda:self.power.paused
         from .neurolab import NeuralLab
         self.neurolab=NeuralLab(self)   # v0.33.0
         from .pcb import Workshop
@@ -191,6 +201,8 @@ class State:
         from .neural_live.carte import Live
         from .neural_live.fenetre import Window
         self.neural_live=Live(self);self.neural_window=Window()   # v0.59.0 : Atlas Neural Live
+
+        self.power.start(self)
 
     def uncensored_view(self,names=None):
         """Modèle sans refus du chat (v0.22.0) : taille adaptée à ce PC, recalculée à chaque lecture car le matériel peut changer."""
@@ -286,6 +298,7 @@ class State:
         self.pcb.close()
         self.protection.close()
         self.fluidity.close()
+        self.power.close()
         self.speech.close()
         self.evolutive.close()
         self.skill_import.close()
@@ -447,14 +460,14 @@ class Handler(BaseHTTPRequestHandler):
                 status = self.state.engine.status()
                 status.update(progress=self.state.progress, data_path=str(self.state.path),studio_active=self.state.studio.active,cluster_count=len(self.state.cluster.list())+len(self.state.parc.exchange.linked()),online_models=self.state.online.choices(),evolution_active=self.state.evolution.running,evolutive_mode=self.state.evolutive.mode,uncensored=self.state.uncensored_view(status.get("models",[])))
                 from . import interface
-                status.update(protection=self.state.protection.alert,default_model=interface.load(self.state.path)["default_model"])
+                status.update(protection=self.state.protection.alert,default_model=interface.load(self.state.path)["default_model"],paused=self.state.power.paused,extreme=self.state.power.extreme)
                 self.json(status)
             elif path == "/api/noyau":
                 self.json(self.state.core.view())   # appareils connectés, charge, agent et skill en cours
             elif path == "/api/neural":
                 q=lambda k,d="":query.get(k,[d])[0]
                 from . import interface
-                self.json({**self.state.neural_live.view(int(q("after","0")),int(q("version","-1")),q("selected"),q("opened")),"theme":interface.look(interface.load(self.state.path))})
+                self.json({**self.state.neural_live.view(int(q("after","0")),int(q("version","-1")),q("selected"),q("opened"),q("density")),"theme":interface.look(interface.load(self.state.path))})
             elif path == "/api/load":
                 self.json(self.state.load.read())   # charge CPU, GPU, RAM et VRAM en direct
             elif path == "/api/activity":
@@ -546,6 +559,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(self.state.protection.view())
             elif path == "/api/fluidity":
                 self.json(self.state.fluidity.view())
+            elif path == "/api/puissance":
+                self.json(self.state.power.view())
             elif path == "/api/router":
                 self.json(self.state.router.view())
             elif path == "/api/interface":
@@ -696,7 +711,11 @@ class Handler(BaseHTTPRequestHandler):
             elif path.startswith("/api/creations/"):
                 self.json(self.state.briques.post(path[len("/api/creations/"):],data))
             elif path.startswith("/api/parc/"):
-                self.json(self.state.parc.post(path[len("/api/parc/"):],data))
+                action=path[len("/api/parc/"):];mine=action=="appareil" and data.get("id")=="pc"
+                if mine:self.state.power.guard("parc",data.get("limits") or {})
+                r=self.state.parc.post(action,data)
+                if mine:self.state.power.took("parc")
+                self.json(r)
             elif path == "/api/activity/config":
                 self.state.activity.configure(data); self.json(self.state.activity.view())
             elif path == "/api/neural/window":
@@ -762,7 +781,9 @@ class Handler(BaseHTTPRequestHandler):
                 elif act=="record":
                     try:raw=base64.b64decode(str(data.get("data","")),validate=True)
                     except ValueError:raise ValueError("Enregistrement mal transmis.")
-                    self.json(sp.record(raw,data.get("consent")))
+                    self.json(sp.record(raw,data.get("consent"),data.get("fidelity"),data.get("reference_text")))
+                elif act=="reference":self.json(sp.reference(data.get("fidelity"),data.get("reference_text")))
+                elif act=="original":self.send_data(200,sp.original(),"audio/wav")
                 elif act=="forget":self.json(sp.forget())
                 else:self.json({"error":"Adresse inconnue."},404)
             elif path == "/api/chat/approve":
@@ -895,6 +916,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(self.state.protection.configure(data))
             elif path == "/api/fluidity":
                 self.json(self.state.fluidity.configure(data))
+            elif path == "/api/puissance":
+                self.json(self.state.power.configure(data))
             elif path == "/api/router":
                 self.json(self.state.router.configure(data))
             elif path == "/api/router/try":
@@ -906,6 +929,9 @@ class Handler(BaseHTTPRequestHandler):
             elif path == "/api/stop-all":
                 from .arret import stop_all
                 self.json(stop_all(self.state))
+            elif path == "/api/resume-all":
+                from .arret import resume_all
+                self.json(resume_all(self.state))
             elif path == "/api/models/default":
                 self.json(self.state.installed.set_default(str(data.get("name",""))))
             elif path == "/api/models/load":
@@ -956,10 +982,20 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(self.state.vault.configure(data))
             elif path == "/api/vault/run":
                 self.json(self.state.vault.trigger())
+            elif path == "/api/vault/cancel":
+                self.json(self.state.vault.interrupt())
             elif path == "/api/backend/config":
                 self.json(local_backend.configure(self.state.path,data))
+            elif path == "/api/backend/test":
+                self.json(local_backend.status(self.state.path))
+            elif path == "/api/strata/update":
+                if self.state.chat_lock.locked():raise ValueError("Attends la fin de la discussion.")
+                self.json(self.state.strata_maintenance.start(data.get("folder"), data.get("confirm")))
+            elif path == "/api/strata/update/status":
+                self.json(self.state.strata_maintenance.view())
             elif path == "/api/resources/config":
-                self.json(save_limits(self.state.path,data))
+                self.state.power.guard("cluster",data)
+                saved=save_limits(self.state.path,data);self.state.power.took("cluster");self.json(saved)
             elif path == "/api/managed/config":
                 self.json(save_managed(self.state.path,data))
             elif path == "/api/evolution/config":
@@ -1170,6 +1206,8 @@ class Handler(BaseHTTPRequestHandler):
                 ids=data.get("ids")
                 if not isinstance(ids,list) or len(ids)>500:raise ValueError("Liste d'identifiants attendue.")
                 self.json({"items":[self.state.skills.set_enabled(str(i),data.get("enabled",True) is True)["id"] for i in ids]})
+            elif path == "/api/skills/import/local":
+                self.json(self.state.skills.import_directory(data.get("directory",""),data.get("kind","both")))
             elif path == "/api/skills/import/config":
                 self.json(self.state.skill_import.configure(data))
             elif path == "/api/skills/import/run":
@@ -1178,6 +1216,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(self.state.studio.packages.approve(str(data.get("runtime","")),data.get("names"),data.get("approved",True) is not False))
             elif path == "/api/studio/start":
                 self.json({"id":self.state.studio.start(data)})
+            elif path == "/api/studio/retry":
+                self.json({"id":self.state.studio.retry(str(data["id"]),str(data.get("model","auto")),int(data.get("attempts",3)))})
             elif path == "/api/studio/cancel":
                 self.state.studio.cancel(str(data["id"]));self.json({"ok":True})
             elif path.startswith("/api/evo/"):
@@ -1189,7 +1229,9 @@ class Handler(BaseHTTPRequestHandler):
                 elif name=="resume":self.json(evo.resume())
                 elif name=="emergency":self.json(evo.emergency())
                 elif name=="rearm":self.json(evo.rearm())
-                elif name=="limits":self.json(evo.set_limits(data.get("limits") or {}))
+                elif name=="limits":
+                    limits=data.get("limits") or {};self.state.power.guard("guardian",limits)
+                    evo.set_limits(limits);self.state.power.took("guardian");self.json(evo.status())
                 elif name=="config":self.json(evo.configure(data))
                 elif name=="observations/delete":self.json(evo.delete_observations(data.get("ids"),data.get("chat"),data.get("all") is True))
                 elif name=="proposal":self.json(evo.answer_proposal(int(data["id"]),data.get("accept") is True))
@@ -1223,22 +1265,30 @@ class Handler(BaseHTTPRequestHandler):
                     if num_ctx not in (0,4096,8192,16384,32768) or num_predict not in (0,1024,2048,4096,8192) or (num_ctx and num_predict>=num_ctx):
                         raise ValueError("Réglages de contexte/réponse incompatibles.")
                     evo=self.state.evolutive
-                    offer_task=self.state.plus.task_offer(user) if not files and not brief else None
+                    native_plan=False
+                    if evo.mode=="strict" and not files and not user.strip().startswith("="):
+                        from .evolutive import native_router
+                        native_plan=(native_router.split(user) is not None or native_router.synthesis.recognizes(user)
+                                     or native_router.context_learning.recognizes(user)
+                                     or native_router.structured_program.recognizes(user) or native_router.cooperation.recognizes(user)
+                                     or native_router.learned_router.recognizes(user) or native_router.causal.recognizes(user) or native_router.native_skills.recognizes(user)
+                                     or (native_router.document_question.parse(user) or (None,))[0]=="fr" or native_router.document_compare.recognizes(user) or native_router.document_synthesis.recognizes(user) or native_router.program_graph.recognizes(user) or native_router.autonomy_exam.recognizes(user))
+                    offer_task=self.state.plus.task_offer(user) if not files and not brief and not native_plan else None
                     if offer_task:
                         # v0.36.0 : « chaque matin à 8 h, … » : Atlas propose une tâche, la personne confirme.
                         answer=self.state.plus.answer_offer(offer_task)
                         meta={"sources":[],"memory":[],"query":"","warnings":[],"model":"","task_offer":offer_task}
                         m.add_exchange(cid,user,answer,meta)
                         self.json({"answer":answer,"metadata":meta});return
-                    seen=None if files or images or user.strip().startswith("=") else self.state.core.answer(user)
+                    seen=None if files or images or native_plan or user.strip().startswith("=") else self.state.core.answer(user)
                     if seen:
                         # v0.56.0 : « vois-tu mes téléphones ? » : l'état réel, sans IA qui devine.
                         meta={"sources":[],"memory":[],"query":"","warnings":[],"model":"","devices":True}
                         m.add_exchange(cid,user,seen,meta)
                         self.json({"answer":seen,"metadata":meta});return
-                    solved=None if files or images or user.strip().startswith("=") else evo.calculate(user)
+                    solved=None if files or images or native_plan or user.strip().startswith("=") else evo.calculate(user)
                     if solved:
-                        # v0.64.0 : reconnu par un réseau créé par Atlas, puis calculé par une formule : aucune IA ne devine.
+                        # Reconnu par un réseau créé par Atlas, puis calculé par une formule : aucune IA ne devine.
                         answer,info=solved
                         meta={"sources":[],"memory":[],"query":"","warnings":[],"model":"","reconnu":info}
                         paquets.emit("APP","s:interface",f"dnge:{info['réseau']}",f"Demande reconnue : {info['genre']}")
@@ -1246,11 +1296,62 @@ class Handler(BaseHTTPRequestHandler):
                         self.state.activity.say("question","Calcul reconnu par un réseau d'Atlas et fait par une formule, sans modèle de langage.",repeat=0)
                         self.json({"answer":answer,"metadata":meta});return
                     evo.user_active()   # Guardian suspend les moteurs : ta demande reste prioritaire
-                    own=None if user.strip().startswith("=") or files else evo.chat_answer(user)
+                    # Les experts validés ne remplacent ni un modèle choisi, ni un projet, ni les outils.
+                    expert=None
+                    native_ok=(evo.config.get("expert_chat") and not native_plan and not files and not images and not attached and not user.strip().startswith("=")
+                        and data.get("model","auto") in ("","auto") and data.get("level","normal")=="normal"
+                        and data.get("agent","auto") in ("","auto","none") and data.get("team") is not True
+                        and data.get("web_mode","off") in ("off","auto") and data.get("persona","general")=="general"
+                        and data.get("think") is not True
+                        and not self.state.projects.project_of(cid))
+                    if native_ok:
+                        from .evolutive import expertise
+                        record=not brief and cid not in evo.config.get("excluded_chats",[])
+                        try:
+                            expert=expertise.answer(evo.store,user,record=record)
+                        except Exception:
+                            # Un cache indisponible ne doit jamais interrompre le chat.
+                            expert=None
+                        if expert:
+                            answer,meta=expert
+                            meta.update(sources=[],memory=[],warnings=[],query="")
+                            m.add_exchange(cid,user,answer,meta)
+                            if record:
+                                evo.observe(cid,user,answer)
+                            self.state.activity.say("question","Réponse issue d'un réseau spécialisé, précalcul vérifié.",repeat=0)
+                            self.json({"answer":answer,"metadata":meta});return
+                    allow_memory=bool(data.get("use_memory",True)) and not brief and cid not in evo.config.get("excluded_chats",[])
+                    if evo.mode=="strict" and not user.strip().startswith("="):
+                        # Analyse extractive locale des documents, jamais de modèle en mode strict.
+                        from .evolutive import document_skill
+                        if files or images or attached:
+                            own=document_skill.answer(user,files,"strict") if not images else None
+                            if own is None:
+                                own=("Mode indépendance stricte : l'analyse de fichiers et d'images par un modèle est désactivée.", {"acee":True,"mode":"strict","llm":False,"unknown":True})
+                        else:
+                            from .evolutive import native_router
+                            own=native_router.answer(m,evo,cid,user,allow_memory=allow_memory,library=self.state.skills)
+                    else:
+                        own=None if user.strip().startswith("=") or files else evo.chat_answer(user,prefer_native=native_ok,allow_memory=allow_memory)
+                        # En évolution/autonomie, les sources sont retournées uniquement sur demande
+                        # explicite et choix automatique : aucun remplacement d'un modèle choisi.
+                        if not own and native_ok and evo.mode in ("évolution","autonomie"):
+                            from .evolutive import native_answers
+                            own=native_answers.answer(m,user,evo.mode,allowed=allow_memory,explicit_only=True)
                     if own:
                         # Autonomie partielle (compétence validée) ou indépendance stricte : aucun LLM appelé.
                         answer,meta=own
-                        m.add_exchange(cid,user,answer,meta)
+                        m.add_exchange(cid,shown if files else user,answer,meta,cards if files else ())
+                        # Le natif observe la demande autorisée, jamais sa propre réponse
+                        # comme si elle provenait d'une vérification indépendante.
+                        if allow_memory and not files and meta.get("route") not in ("plan natif multi-demandes","synthèse inductive locale",
+                                                                "contexte et correction natifs","programme structuré natif","coopération native 067",
+                                                                "routeur neuronal appris 067","raisonnement causal natif 067","savoir-faire natif 067",
+                                                                "synthèse documentaire par aspects","graphe de programme natif","examen multimoteur natif"):
+                            try:
+                                evo.observe(cid,user,"")
+                            except Exception as exc:
+                                print("Observation ACEE native :",repr(exc),file=sys.stderr)
                         self.state.activity.say("question","Réponse donnée par ACEE, sans modèle de langage.",repeat=0)
                         self.json({"answer":answer,"metadata":meta});return
                     if data.get("pcb") is not False and not user.strip().startswith("="):
@@ -1341,7 +1442,7 @@ class Handler(BaseHTTPRequestHandler):
                     project_block=block if pid and not online and not user.strip().startswith("=") else ""
                     if not online and not user.strip().startswith("=") and data.get("skills_mode","auto")!="off":
                         self.state.progress="Choix des skills et de l'agent…"
-                        agent,chosen=self.state.skill_select.select(user,str(data.get("agent","auto")),num_ctx=num_ctx or 8192)
+                        agent,chosen=self.state.skill_select.select(user,str(data.get("agent","auto")),num_ctx=num_ctx or 8192,history=m.messages(cid))
                         skills_context=context_block(agent,chosen,num_ctx or 8192)
                         skills_used=([agent] if agent else [])+chosen if skills_context else []
                     self.state.using={"agent":next((s["name"] for s in skills_used if s["kind"]=="agent"),""),"skills":[s["name"] for s in skills_used if s["kind"]=="skill"],"model":model,"end":0}
@@ -1385,9 +1486,18 @@ class Handler(BaseHTTPRequestHandler):
                         skills_context=skills_context,skills_used=skills_used,files=files,think=data.get("think") is True,images=images,
                         tools=tools,call_tool=lambda info,args:self.state.plus.call(info,args,sees),
                         approve=self.state.ask_approval,level=level if is_uncensored(model) else "normal",knowledge=knowledge,devices="" if online else self.state.core.brief(user),
-                        auto_think=data.get("auto_think",True) is not False)
+                        auto_think=data.get("auto_think",True) is not False,
+                        inventory=lambda:fidelite.inventory(self.state,model),
+                        keep_picture=None if brief else lambda name,raw:card(self.state.files.upload(name,fidelite.to_b64(raw))),
+                        coherence_mode=self.state.hub.mode if not team and data.get("skills_mode","auto")!="off" and not is_uncensored(model) else "eco",
+                        excluded_chats=evo.config.get("excluded_chats",[]))
+                    if not user.strip().startswith("="):
+                        meta["llm"]=True
                     if not brief and not user.strip().startswith("="):
-                        self.state.journal.add(**{"réponses":1,"à_côté":bool(meta.get("misread")),"réflexions":bool(meta.get("auto_think")),"manuel":bool(meta.get("manual"))})
+                        coh=meta.get("coherence") or {}
+                        self.state.journal.context_exam()
+                        self.state.journal.add(**{"réponses":1,"à_côté":bool(meta.get("misread")),"réflexions":bool(meta.get("auto_think")),"manuel":bool(meta.get("manual")),
+                            "rappels_contextuels":bool(coh.get("contextual_recall")),"relectures_coherence":coh.get("status")=="reviewed","alertes_coherence":len(coh.get("issues",[]))})
                     if routing:meta["routing"]={k:routing[k] for k in ("domain","label","why","learned") if k in routing}
                     if meta.get("metrics",{}).get("tokens_per_sec"):self.state.parc.last_speed={k:meta["metrics"].get(k) for k in ("model","tokens_per_sec","timestamp")}
                     if team and not meta.get("metrics",{}).get("cancelled"):
@@ -1417,7 +1527,7 @@ class Handler(BaseHTTPRequestHandler):
                     if ev is not None:ev.clear()
                     if remembered:meta["remembered"]=remembered
                     try:
-                        note=evo.hybrid_note(user)
+                        note=evo.hybrid_note(user,allow_memory=allow_memory)
                         if note:
                             meta["acee"]=note
                             answer+=f"\n\n— Vérification ACEE (sans LLM, confiance {note['confiance']:.0%}) : {note['texte']}"

@@ -303,7 +303,9 @@ function renderMessage(msg){
   const txt=el("div","message-text"+(msg.role==="user"?"":" md"));
   const joined=msg.role==="user"&&Array.isArray(msg.metadata?.files)?msg.metadata.files:[];
   if(joined.length){const box=el("div","file-tiles"+(joined.length===1?" single":""));box.append(...joined.map(f=>fileTile(f)));body.append(box)}
-  if(msg.role==="user")txt.textContent=joined.length?stripAttach(msg.content):msg.content;else renderText(txt,msg.content);
+  if(msg.role==="user")txt.textContent=joined.length?stripAttach(msg.content):msg.content;
+  else if(msg.metadata?.document_natif){txt.classList.remove("md");txt.textContent=msg.content}
+  else renderText(txt,msg.content);
   if(msg.metadata?.savoir)body.append(...savoir.warn(msg.metadata.savoir));
   body.append(txt);
   if(msg.metadata?.ailleurs?.length)body.append(el("p","hint",(msg.metadata.ailleurs.length>1?"Fichiers restés":"Fichier resté")+" sur « "+(msg.metadata.chez||"l'autre PC")+" » : "+msg.metadata.ailleurs.join(", ")));
@@ -344,7 +346,13 @@ function renderMessage(msg){
     if(meta.auto_think)body.append(el("p","meta","Demande difficile : Atlas a réfléchi avant de répondre"));
     if(meta.manual?.length)body.append(el("p","meta","Vérifié dans le manuel d'Atlas"));
     if(meta.misread&&!meta.online)body.append(keepRight(msg));
-    if(meta.memory?.length)body.append(el("p","meta","Mémoire utilisée : "+[...new Set(meta.memory.map(x=>x.title))].join(" · ")));
+    if(meta.pictures?.length){
+      const box=el("div","file-tiles"+(meta.pictures.length===1?" single":""));box.append(...meta.pictures.map(p=>fileTile(p.file)));body.append(box);
+      const from=el("p","meta","Images trouvées par Atlas : ");
+      meta.pictures.forEach((p,i)=>{if(i)from.append(" · ");if(/^https?:/.test(p.page)){const a=el("a","",p.title+" ("+p.host+")");a.href=p.page;a.target="_blank";a.rel="noopener noreferrer";from.append(a)}else from.append(p.title)});
+      body.append(from);
+    }
+    if(meta.memory?.length)body.append(el("p","meta","Mémoire utilisée : "+meta.memory.map((x,i)=>"[M"+(i+1)+"] "+x.title).join(" · ")));
     if(meta.warnings?.length){
       const details=el("details","meta warning");details.append(el("summary","","Remarques ("+meta.warnings.length+")"));
       for(const w of meta.warnings)details.append(el("p","",w));body.append(details);
@@ -546,10 +554,29 @@ function modelList(models,online=[],preferred=""){
   select.value=[...select.options].some(o=>o.value===old)?old:models.length?"auto":"";
   updatePrivacy();
 }
+/** « Tout arrêter » devient « Reprendre » tant que tout est arrêté (v0.68.0). */
+function pausedNow(on){
+  const b=$("stop-all");b.classList.toggle("resume",!!on);b.querySelector("span").textContent=on?"Reprendre":"Tout arrêter";b.querySelector("use").setAttribute("href",on?"#i-play":"#i-octagon-x");
+  b.title=on?"Tout est arrêté. Relance ce qui était coupé, avec tes réglages de base. Extrême reste éteint":"Coupe tout ce qu'Atlas est en train de faire et rend la mémoire. Rien n'est effacé, et rien ne repart avant « Reprendre »";
+}
+/** Coupe tout ou relance, et renvoie la phrase à montrer. */
+async function stopOrResume(){
+  let text;
+  try{
+    if(state.status?.paused){await api("/api/resume-all",{});text="C'est reparti, avec tes réglages de base. Extrême reste éteint."}
+    else{
+      wantedModel.name="";
+      const r=await api("/api/stop-all",{}),parts=[r.stopped.length?"Arrêté : "+r.stopped.join(", ")+".":r.left.length?"":"Atlas ne faisait rien. La mémoire est libérée."];
+      if(r.left.length)parts.push("Encore en train de s'arrêter : "+r.left.join(", ")+".");
+      text=[...parts,...r.notes,"Rien ne repart tout seul avant « Reprendre »."].filter(Boolean).join(" ");
+    }
+  }catch(e){text=e.message||String(e)}
+  await refreshStatus();return text;
+}
 async function refreshStatus(){
   if(state.statusLoading)return;state.statusLoading=true;
   try{
-    const s=await api("/api/status");state.status=s;
+    const s=await api("/api/status");state.status=s;pausedNow(s.paused);
     $("sidebar-dot").classList.toggle("on",s.connected);
     $("sidebar-status").textContent=s.connected?"Moteur local actif":"Moteur indisponible";
     $("engine-indicator").textContent=s.connected?"Connecté":"Non connecté";
@@ -826,6 +853,9 @@ if(window.speechSynthesis)speechSynthesis.getVoices();
     $("speech-read").textContent=data.personal_text;
     $("speech-mine-state").textContent=data.personal?"Enregistrée":"Aucun enregistrement";$("speech-mine-state").classList.toggle("off",!data.personal);
     $("speech-forget").classList.toggle("hidden",!data.personal);
+    $("speech-original").classList.toggle("hidden",!data.personal);$("speech-reference-save").classList.toggle("hidden",!data.personal);
+    if(!rec&&!$("speech-reference").matches(":focus")){$("speech-fidelity").checked=!!data.fidelity;$("speech-reference").value=data.reference_text||data.personal_text}
+    $("speech-reference-panel").classList.toggle("hidden",!$("speech-fidelity").checked);
     clearTimeout(timer);if(job.active)timer=setTimeout(()=>load().catch(()=>{timer=setTimeout(load,3000)}),1000);
   }
   async function load(){data=await api("/api/speech");draw()}
@@ -848,6 +878,9 @@ if(window.speechSynthesis)speechSynthesis.getVoices();
   });
   $("speech-remove").addEventListener("click",()=>{if(confirm("Désinstaller cette voix ? Atlas lira de nouveau avec les voix de Windows."))act("remove")});
   $("speech-cancel").addEventListener("click",()=>act("cancel"));
+  $("speech-fidelity").onchange=()=>{$("speech-reference-panel").classList.toggle("hidden",!$("speech-fidelity").checked);if(!$("speech-reference").value)$("speech-reference").value=data.personal_text};
+  $("speech-reference-save").onclick=()=>act("reference",{fidelity:$("speech-fidelity").checked,reference_text:$("speech-reference").value});
+  $("speech-original").onclick=async()=>{try{speechStop();const r=await fetch("/api/speech/original",{method:"POST",headers:{"X-Local-Token":token,"Content-Type":"application/json"},body:"{}"});if(!r.ok)throw Error((await r.json()).error);speechPlay(await speechSound(await r.arrayBuffer()))}catch(e){dialogError(e)}};
   $("speech-consent").addEventListener("change",()=>{$("speech-record").disabled=!$("speech-consent").checked});
   $("speech-forget").addEventListener("click",()=>{if(confirm("Effacer ton enregistrement de ce PC ?"))act("forget")});
   // Le moteur attend un WAV : le navigateur convertit l'enregistrement en 24 kHz, une seule piste.
@@ -864,7 +897,8 @@ if(window.speechSynthesis)speechSynthesis.getVoices();
   $("speech-record").addEventListener("click",async()=>{
     if(rec){rec.stop();return}
     try{
-      const stream=await navigator.mediaDevices.getUserMedia({audio:true}),chunks=[];rec=new MediaRecorder(stream);
+      const fidelity=$("speech-fidelity").checked,reference=$("speech-reference").value;
+      const stream=await navigator.mediaDevices.getUserMedia({audio:fidelity?{echoCancellation:false,noiseSuppression:false,autoGainControl:false}:true}),chunks=[];rec=new MediaRecorder(stream);
       rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
       const limit=setTimeout(()=>rec?.stop(),29000);
       rec.onstop=async()=>{
@@ -872,7 +906,7 @@ if(window.speechSynthesis)speechSynthesis.getVoices();
         try{
           const wav=await toWav(new Blob(chunks,{type}));
           const b64=await new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]);r.onerror=ko;r.readAsDataURL(wav)});
-          await act("record",{data:b64,consent:$("speech-consent").checked});
+          await act("record",{data:b64,consent:$("speech-consent").checked,fidelity,reference_text:reference});
         }catch(e){dialogError(e)}
       };
       rec.start();$("speech-record").textContent="J'ai fini de lire";
@@ -954,6 +988,12 @@ const INFOS={
   deplacer:"Atlas copie tes IA, vérifie chaque fichier par son empreinte, change de dossier, puis contrôle que le moteur les retrouve toutes. Sinon il garde l'ancien dossier. L'ancienne copie reste là jusqu'à ce que tu l'effaces. Préfère un SSD : une IA rangée sur un disque dur ou un NAS met longtemps à se charger. Si tu utilises aussi Ollama en dehors d'Atlas, il continuera à chercher ses IA dans l'ancien dossier.",
   copierapide:"Pour une IA du second moteur rangée sur un NAS ou un disque externe : Atlas en garde une copie sur ce PC. Elle se charge plus vite et marche même si l'autre disque est débranché.",
   fluidite:"La carte graphique qui fait tourner ton IA affiche aussi ton écran. Quand Atlas lit un site ou apprend pendant des heures, la barre des tâches et le menu Démarrer peuvent se bloquer. Avec « Attendre », ces tâches de fond s'arrêtent dès que tu touches la souris ou le clavier, ou qu'un jeu ou un film est en plein écran. Elles reprennent après 2 minutes de calme. Le chat, l'agent et ce que tu viens de lancer toi-même n'attendent pas, sauf « Apprendre un site », qui dure des heures.",
+  configuration:"Ici, tu règles d'un seul endroit ce qu'Atlas peut prendre sur ce PC. Les curseurs changent aussi les limites de l'intelligence évolutive, du Mini-datacenter et de « Cluster intelligent », et un changement fait là-bas se voit ici. Tout s'applique aussitôt. La protection contre la chaleur reste active dans tous les cas.",
+  puissance:"« Automatique » ne limite rien : chaque écran garde ses réglages. Un profil ou un curseur pose une limite dans tout Atlas. Pour le processeur, Atlas fait travailler moins de cœurs. Une carte graphique ne se bride pas : Atlas se repose entre deux calculs de fond pour respecter la part choisie en moyenne, donc sa charge monte et descend. Le chat n'attend jamais ce repos, mais il écrit moins vite si l'IA tourne sur un processeur limité. La mémoire vaut pour l'intelligence évolutive et « Cluster intelligent » : elle ne change pas la taille de l'IA du chat.",
+  apprentissagepc:"« Seulement quand je n'utilise pas le PC » : l'apprentissage s'arrête dès que tu touches la souris ou le clavier, ou qu'un film ou un jeu est en plein écran. Il reprend après 2 minutes de calme. « Intensité » : à 100 %, il enchaîne ; à 50 %, il se repose aussi longtemps qu'il travaille. Tu retrouves ces deux réglages dans « Configuration », « Apprentissage web » et « Apprendre un site » : ce sont les mêmes.",
+  extreme:"L'apprentissage web et « Apprendre un site » travaillent sans pause : ils n'attendent plus que tu quittes le PC, ignorent leur intensité, leurs heures et la limite de la carte graphique, et les recherches s'enchaînent. Windows peut ramer, le PC chauffe et consomme davantage. Tes questions passent toujours en premier. La limite du processeur, la protection contre la chaleur et le respect des sites (pauses, pages interdites) restent actifs. Extrême reste allumé, même après un redémarrage, jusqu'à ce que tu le coupes ou que tu appuies sur « Tout arrêter ».",
+  horairepuissance:"Entre ces deux heures, Atlas prend ce profil à la place de tes réglages. Par exemple « Puissant » de 22 h à 7 h. Ensuite, tes réglages reviennent tout seuls. Atlas doit être ouvert et le PC allumé.",
+  encemoment:"Ce qui travaille dans Atlas à cet instant, et la charge de tout le PC, autres programmes compris. « Tout arrêter » coupe aussi Extrême, l'intelligence évolutive et le prêt de ce PC. Rien ne repart tout seul avant « Reprendre », même si tu fermes Atlas : ni apprentissage, ni tâche programmée. Le chat répond toujours et les simples rappels sonnent.",
   protection:"Pendant qu'Atlas travaille, il lit la température et la mémoire toutes les 5 secondes. Si une limite est dépassée trois fois de suite, il fait la même chose que « Tout arrêter » et te dit pourquoi. « Non lisible » : ton PC ne donne pas cette température aux programmes, Atlas ne peut donc pas la surveiller. Windows ne donne jamais celle du processeur.",
   routeur:"Atlas reconnaît le sujet de ta demande avec des mots-clés, puis choisit l'IA installée la mieux placée. Rien n'est envoyé sur Internet. Cela ne sert que si le menu « Modèle » du chat est sur « Automatique ». Changer d'IA prend quelques secondes, le temps de la charger.",
   sujets:"Laisse « Atlas choisit », ou donne toi-même une IA à un sujet. L'estimation d'Atlas vient de la taille et de la spécialité de l'IA, pas d'un examen : « Comparer deux IA », dans « Mes IA installées », te donne une vraie réponse. Les IA sans refus ne sont jamais proposées ici.",
@@ -1075,7 +1115,7 @@ const INFOS={
   parcauto:"Un téléphone, une tablette ou un PC relié à Atlas se met au travail dès sa connexion, sans bouton. S'il a assez de mémoire, il reçoit une seule fois une petite IA de 1,3 à 2,5 Go, en wifi pour un téléphone. Il prend alors des notes sur des pages web et donne un titre à tes conversations, même pendant que tu discutes. Sur un téléphone, la page d'Atlas doit rester ouverte. « Arrêter » sur l'appareil passe avant ce réglage.",
   parcreparti:"Une IA trop grosse pour ce PC peut poser une partie de ses couches, ou des experts d'un modèle MoE, sur d'autres appareils. Le réseau ralentit souvent : Atlas essaie chaque façon pour de vrai et garde la plus rapide, parfois ce PC seul. Si un appareil disparaît, la réponse reprend sans lui.",
   parcappareils:"Le pourcentage compare le processeur de l'appareil à celui de ce PC, avec la même mesure. « Estimés » veut dire que l'appareil ne sait pas mesurer ses watts : c'est un ordre de grandeur. Un appareil trop chaud, ou dont la batterie baisse, s'arrête tout seul.",
-  parcreseaux:"Le concours entraîne huit petits réseaux différents en même temps et élimine les moins bons. L'entraînement en commun donne à chaque appareil sa part des exemples, puis fait la moyenne. Ce sont des réseaux de poche pour l'usine neuronale d'Atlas : ils ne remplacent pas ton IA du chat.",
+  parcreseaux:"Le concours entraîne huit petits réseaux différents en même temps et élimine les moins bons. L'entraînement en commun donne à chaque appareil sa part des exemples, puis fait la moyenne. Le perfectionnement poursuit un réseau sauvegardé. Les cycles (1–1 000) et le multiplicateur (×1–×10) prolongent le travail par petites étapes. Si le démarrage automatique est coché et autorisé, un appareil prêt à calculer déclenche une expérience ; les appareils suivants rejoignent les tâches. Ce sont des réseaux de poche pour l'usine neuronale d'Atlas : ils ne remplacent pas ton IA du chat.",
   parcpetites:"Cette case concerne les travaux difficiles, comme ceux du professeur ou d'un agent. Quand tu discutes, un appareil équipé d'une IA peut avancer un travail de fond à la place du PC. Sans cette case, Atlas n'accepte qu'une IA au moins à moitié aussi grosse que la tienne, pour garder la qualité.",
   parcrejoindre:"Ce PC devient un appareil d'un autre Atlas : il lui prête sa puissance, et ils partagent ce qu'ils apprennent, selon le choix fait dans « Mes autres PC ». Tes fichiers ne partent jamais. Le plus simple est « Mes autres PC » : une invitation d'un clic. Coller une ligne reste possible si les deux PC ne se voient pas.",
   savoirpartage:"Toutes les minutes, tes PC reliés comparent ce qu'ils ont appris et s'envoient ce qui manque. Un réseau de neurones reçu repasse l'examen ici : il ne sert que s'il fait mieux. « Tout » ajoute tes discussions et tes souvenirs : choisis-le seulement entre tes propres PC. Une discussion supprimée l'est alors partout. Tes documents et fichiers joints ne partent jamais. Si les deux PC ont un choix différent, le plus prudent gagne.",
@@ -1452,7 +1492,7 @@ function renderJob(r){
   ops.lastJobStamp=stamp;target.replaceChildren();
   const status=el("div","status-line");status.append(el("strong","",r.state==="passed"?"Tests générés réussis":r.state==="failed"?"Tests échoués":r.state==="running"?"Projet en cours":r.state==="queued"?"En attente":r.state),el("span","pill"+(r.passed?"":" off"),r.model));target.append(status);
   if(r.online)target.append(el("p","meta","IA en ligne : "+r.online.label+" via "+r.online.provider));
-  target.append(el("p","hint",r.message));
+  target.append(el("p","hint",r.message));if(r.resumed_from)target.append(el("p","hint","Reprise du projet "+r.resumed_from.slice(0,8)+" : tests figés conservés."));
   if(r.knowledge?.length)target.append(el("p","hint","Connaissances locales utilisées : "+r.knowledge.map(x=>x.title).join(" · ")));
   if(r.skills?.length)target.append(el("p","hint","Skills et agent utilisés : "+r.skills.map(x=>x.name).join(" · ")));
   if(r.pending_packages?.length){const p=el("p","hint","Bibliothèques en attente d'approbation : "+r.pending_packages.join(", ")+" ");p.append(button("Les approuver",async()=>{try{await api("/api/packages/approve",{runtime:r.runtime,names:r.pending_packages});await loadPackages();p.textContent="Approuvées. Relance le projet pour les utiliser."}catch(e){dialogError(e)}}));target.append(p)}
@@ -1465,7 +1505,7 @@ function renderJob(r){
     for(const ev of r.events)list.append(el("li","",ev.message));events.append(list);target.append(events);
   }
   const active=["queued","running"].includes(r.state);
-  $("studio-cancel").disabled=!active;$("studio-export").disabled=active;
+  $("studio-cancel").disabled=!active;$("studio-export").disabled=active;$("studio-retry").disabled=!r.test_frozen||!["failed","error","cancelled","interrupted"].includes(r.state);
   $("studio-start").disabled=active;
   const files=$("studio-files");const old=files.value;const names=r.files||[];
   if(JSON.stringify([...files.options].map(o=>o.value).filter(Boolean))!==JSON.stringify(names)){
@@ -1496,6 +1536,7 @@ $("studio-start").addEventListener("click",async()=>{
     $("studio-diagnostic").textContent="Projet démarré.";await loadJobs(j.id);
   }catch(e){$("studio-diagnostic").textContent=e.message;$("studio-start").disabled=false}
 });
+$("studio-retry").addEventListener("click",async()=>{if(!confirm("Reprendre dans un nouveau projet avec les mêmes tests, sans modifier l'ancien ni envoyer son code aux autres PC ?"))return;try{const j=await api("/api/studio/retry",{id:ops.studioId,model:$("model").value||"auto",attempts:Number($("studio-attempts").value)});await loadJobs(j.id)}catch(e){dialogError(e)}});
 $("studio-cancel").addEventListener("click",async()=>{try{await api("/api/studio/cancel",{id:ops.studioId});$("studio-diagnostic").textContent="Arrêt demandé. Une génération déjà lancée peut devoir se terminer."}catch(e){dialogError(e)}});
 $("studio-files").addEventListener("change",async()=>{
   try{const name=$("studio-files").value;if(!name)return;$("studio-preview").textContent=(await api("/api/studio/file?id="+ops.studioId+"&name="+encodeURIComponent(name))).text}catch(e){$("studio-preview").textContent=e.message}
@@ -1517,7 +1558,7 @@ async function loadLearning(fill=false){
     $("learning-state").textContent=stopping?"Arrêt en cours":r.running?"Recherche des pages":r.study.totals.waiting?"Lecture en cours":r.enabled?"Activée":"Arrêtée";
     $("learning-state").classList.toggle("off",!r.enabled&&!busy);
     $("learning-run").disabled=r.running||r.deep&&busy;learningStudy(r);
-    const a=r.last_result||{};if(a.time&&ops.lastLearningTime!==a.time){ops.lastLearningTime=a.time;loadNotes().catch(()=>{})}$("learning-result").textContent=a.deep?"Dernier cycle : "+siteCount(a.planned,"page à étudier","pages à étudier")+".":r.stored_sources+" sources automatiques enregistrées."+(a.time?" Dernier cycle : "+a.added+" nouvelles, "+a.updated+" actualisées, "+a.duplicate+" identiques.":"");
+    const a=r.last_result||{};if(a.time&&ops.lastLearningTime!==a.time){ops.lastLearningTime=a.time;loadNotes().catch(()=>{})}$("learning-result").textContent=a.deep?"Dernier cycle : "+siteCount(a.planned,"page à étudier","pages à étudier")+".":r.stored_sources+" sources automatiques enregistrées."+(a.time?" Dernier cycle : "+a.added+" nouvelles, "+a.updated+" actualisées, "+a.duplicate+" identiques.":"")+(a.collecte_sans_llm?" Collecte de texte sans LLM.":"");
     $("learning-next").textContent=r.enabled?"Prochain cycle prévu : "+new Date((r.last_run+r.interval_minutes*60)*1000).toLocaleString("fr-FR"):"Veille périodique inactive.";
     const errors=$("learning-errors");errors.replaceChildren();for(const e of a.errors||[])errors.append(el("p","",e));
     const hist=$("learning-history");hist.replaceChildren();
@@ -1555,6 +1596,7 @@ $("learning-save").addEventListener("click",async()=>{
   }catch(e){dialogError(e)}
 });
 function learningCounts(){const n=id=>$(id).value.split("\n").filter(x=>x.trim()).length;$("learning-counts").textContent="("+n("learning-topics")+" thèmes, "+n("learning-domains")+" domaines)"}
+$("ai-pack-fill").addEventListener("click",()=>{const merge=(id,items)=>{$(id).value=[...new Set([...$(id).value.split("\n").map(x=>x.trim()).filter(Boolean),...items])].join("\n")};merge("learning-topics",["Mathématiques pour apprentissage automatique","Réseaux neuronaux et optimisation","Apprentissage continu et évaluations indépendantes","Transformers attention et modèles de langage","Architecture MoE et routage des experts","Entraînement distribué et efficacité énergétique","Programmation Python et PyTorch","Recherche documentaire et mémoire associative"]);merge("learning-domains",["docs.python.org","docs.pytorch.org","huggingface.co","ocw.mit.edu","scikit-learn.org","numpy.org","openstax.org","d2l.ai"]);learningCounts();if($("learning-whole").open)learningWhole()});
 $("learning-topics").addEventListener("input",learningCounts);$("learning-domains").addEventListener("input",learningCounts);
 $("learning-test").addEventListener("click",async()=>{
   const out=$("learning-test-result");out.textContent="Recherche d'essai en cours…";$("learning-test").disabled=true;
@@ -1804,15 +1846,29 @@ setInterval(()=>{if($("brain-dialog").open)loadMemoryTraining(false)},6000);
   setInterval(refreshStatus,2500);
 })();
 
+// Valeur zéro : automatique. Le curseur et le champ numérique restent synchronisés.
+function syncResourceSliders(hw,l){
+  const specs={cpu:[Math.max(1,hw.cores||1),1],ram:[Math.max(1,Math.ceil(hw.ram||0)),.5],
+    vram:[Math.max(0,...[...(hw.gpu||[]),...(hw.gpu_other||[])].map(g=>g.vram||0)),.5],disk:[Math.max(100,Math.ceil(l.disk_gib||0)),1]};
+  for(const [key,[max,step]] of Object.entries(specs)){
+    const input=$("limit-"+key),slider=$("limit-"+key+"-slider");
+    slider.max=Math.max(max,Number(input.value)||0);slider.step=step;slider.value=input.value;
+    slider.disabled=key==="vram"&&max===0;
+    slider.title=slider.disabled?"Aucune VRAM dédiée détectée":key==="disk"?"0 = aucun budget de poids sur disque":"0 = automatique";
+    slider.oninput=()=>{input.value=slider.value;slider.setAttribute("aria-valuetext",Number(slider.value)===0?(key==="disk"?"Aucun budget disque":"Automatique"):slider.value)};
+    input.oninput=()=>{let v=Number(input.value);if(Number.isFinite(v)&&v>=0){slider.max=Math.max(max,v);slider.value=v}};
+  }
+}
 async function reloadManaged(fill=false){
   try{
     const r=await api("/api/managed"),c=r.config,s=r.status;
     if(fill){
-      const h=await api("/api/resources"),l=h.limits;$("backend-port").value=h.backend?.port||0;
+      const h=await api("/api/resources"),l=h.limits;$("backend-port").value=h.backend?.port||0;$("backend-profile").value=h.backend?.profile||"generic";$("backend-ctx").value=h.backend?.ctx||4096;$("backend-predict").value=h.backend?.predict||1024;$("backend-effort").value=h.backend?.effort||"low";updateBackendProfile();
       const d=$("limit-device");d.replaceChildren(new Option("Automatique","auto"),new Option("CPU","cpu"));
       for(const g of h.hardware.gpu||[])d.append(new Option(g.name+" (CUDA "+g.index+")","cuda:"+g.index));
       if(![...d.options].some(o=>o.value===l.device))d.append(new Option(l.device,l.device));
       d.value=l.device;$("limit-role").value=l.role||"layers";$("limit-cpu").value=l.cpu_threads;$("limit-ram").value=l.ram_gib;$("limit-vram").value=l.vram_gib;$("limit-disk").value=l.disk_gib;
+      syncResourceSliders(h.hardware,l);
       $("limit-offload").checked=l.offload;$("limit-root").value=l.model_root;
       $("managed-hardware").textContent=h.hardware.cores+" threads logiques · "+h.hardware.ram_free+" / "+h.hardware.ram+" Gio RAM libre · "+(h.hardware.gpu||[]).map(g=>g.name+" "+g.free+"/"+g.vram+" Gio VRAM").join(", ");
       $("managed-train").checked=c.auto_train;$("managed-activate").checked=c.auto_activate;$("managed-idle").value=c.idle_minutes;$("managed-hours").value=c.interval_hours;$("managed-new").value=c.min_new;$("managed-steps").value=c.steps;
@@ -1829,19 +1885,109 @@ $("managed-open").onclick=()=>{$("managed-dialog").showModal();reloadManaged(tru
 $("limits-save").onclick=async()=>{try{await api("/api/resources/config",{device:$("limit-device").value,role:$("limit-role").value,cpu_threads:Number($("limit-cpu").value),ram_gib:Number($("limit-ram").value),vram_gib:Number($("limit-vram").value),disk_gib:Number($("limit-disk").value),offload:$("limit-offload").checked,model_root:$("limit-root").value});alert("Ressources enregistrées. Redémarre le nœud de ce PC.");await reloadManaged(true)}catch(e){dialogError(e)}};
 $("managed-save").onclick=async()=>{try{if($("managed-train").checked&&!confirm("Autoriser l'envoi des activations et gradients de tes corrections validées uniquement aux PC inscrits ?"))return;await api("/api/managed/config",{auto_train:$("managed-train").checked,auto_activate:$("managed-activate").checked,idle_minutes:Number($("managed-idle").value),interval_hours:Number($("managed-hours").value),min_new:Number($("managed-new").value),steps:Number($("managed-steps").value)});await reloadManaged(true)}catch(e){dialogError(e)}};
 
+// v0.65 : mêmes composants graphiques qu'Atlas, suivi par support et dans la conversation.
+let vaultBusy=false, vaultSeen=false, vaultDismissed=false, vaultPreviousRunning=false;
+function vaultBytes(n){if(n==null)return "—";const units=["o","Kio","Mio","Gio","Tio"];let i=0;while(n>=1024&&i<units.length-1){n/=1024;i++}return n.toLocaleString("fr-FR",{maximumFractionDigits:i?1:0})+" "+units[i]}
+async function chooseVaultFolder(input,btn){
+  btn.disabled=true;try{const r=await plus("outils/dossier",{});if(r.path)input.value=r.path}catch(e){dialogError(e)}finally{btn.disabled=false}
+}
+function vaultExtra(row={}){
+  const card=el("div","panel"),title=el("div","panel-heading"),kind=document.createElement("select"),path=document.createElement("input"),budget=document.createElement("input");
+  kind.append(new Option("Disque dur / SSD local","local"),new Option("NAS Synology / partage réseau monté","nas"));kind.value=row.location_kind||"local";kind.dataset.field="location_kind";
+  path.value=row.directory||"";path.placeholder="Chemin absolu du disque ou du NAS";path.dataset.field="directory";
+  budget.type="number";budget.min="1";budget.max="100000";budget.value=row.budget_gib||100;budget.dataset.field="budget_gib";
+  const pick=button("Parcourir",()=>chooseVaultFolder(path,pick),"secondary");pick.type="button";
+  const remove=button("Retirer de la liste",()=>{card.remove();$("vault-add").disabled=$("vault-extra-list").children.length>=7},"secondary");remove.type="button";remove.title="Ne supprime pas les archives déjà écrites";
+  title.append(el("strong","","Destination supplémentaire"),remove);
+  const field=(label,control)=>{const l=el("label","field",label);l.append(control);return l};
+  const line=el("span","path-row");line.append(path,pick);
+  card.append(title,field("Support",kind),field("Dossier existant (chemin absolu)",line),field("Quota (Gio)",budget));$("vault-extra-list").append(card);
+  $("vault-add").disabled=$("vault-extra-list").children.length>=7;
+}
+function vaultRows(){return [...$("vault-extra-list").children].map(card=>({directory:card.querySelector('[data-field="directory"]').value,location_kind:card.querySelector('[data-field="location_kind"]').value,budget_gib:Number(card.querySelector('[data-field="budget_gib"]').value)}))}
+function vaultLine(j){
+  const parts=[j.phase];if(j.verified_at)parts.push("Vérifiée le "+new Date(j.verified_at*1000).toLocaleString("fr-FR"));if(j.history!=null)parts.push(j.history+" version(s) historique(s)");if(j.recovery_files!=null)parts.push(j.recovery_files+" fichier(s) de reprise");if(j.history_warning)parts.push(j.history_warning);if(j.used_gib!=null)parts.push(vaultBytes(j.used_gib*1024**3)+" occupés au total");if(j.freed_bytes>0)parts.push(vaultBytes(j.freed_bytes)+" libérés");
+  if(j.total_bytes!=null){parts.push(vaultBytes(j.done_bytes)+" / "+vaultBytes(j.total_bytes));if(j.progress!=null)parts.push(Math.round(j.progress)+" %")}
+  if(j.speed_bps>0&&j.state==="copie")parts.push(vaultBytes(j.speed_bps)+"/s");
+  if(j.eta_seconds!=null&&j.eta_seconds>0&&j.state==="copie")parts.push(etaText(j.eta_seconds)+" restantes (estimation)");
+  return parts.filter(Boolean).join(" · ")
+}
+function drawVault(r,fill=false){
+  const c=r.config,a=r.result,rows=r.destinations||[];
+  if(fill){
+    $("vault-kind").value=c.location_kind||"local";$("vault-path").value=c.directory;$("vault-budget").value=c.budget_gib;$("vault-interval").value=c.interval_minutes;$("vault-sources").value=c.max_sources;$("vault-enabled").checked=c.enabled;$("vault-db").checked=c.backup_database;$("vault-history").value=c.history_count??3;$("vault-learning").checked=c.on_learning!==false;$("vault-intelligence").checked=!!c.backup_intelligence;
+    $("vault-extra-list").replaceChildren();for(const extra of c.extra_destinations||[])vaultExtra(extra)
+  }
+  for(const id of ["vault-kind","vault-path","vault-pick","vault-budget","vault-interval","vault-sources","vault-enabled","vault-db","vault-history","vault-learning","vault-intelligence","vault-save"])$(id).disabled=r.running;
+  $("vault-extra-list").querySelectorAll("input,select,button").forEach(e=>e.disabled=r.running);
+  $("vault-add").disabled=r.running||$("vault-extra-list").children.length>=7;
+  $("vault-sync").disabled=r.running||!c.enabled;$("vault-cancel").classList.toggle("hidden",!r.running);
+  const finished=rows.filter(j=>j.state==="terminé").length;
+  $("vault-status").textContent=r.running?"Synchronisation… "+finished+"/"+rows.length+" destinations terminées":a.error?a.error:a.ok?a.notes+" notes archivées · "+(a.succeeded??1)+" destination(s) vérifiée(s)":"Pas encore de synchronisation.";
+  const openHistory=new Set([...$("vault-progress-list").querySelectorAll(".note-item")].filter(x=>x.querySelector("details")?.open).map(x=>x.dataset.directory));
+  $("vault-progress-list").replaceChildren(...rows.map(j=>{
+    const row=el("div","note-item"),body=el("div","download-status"),bar=document.createElement("progress");row.append(body);
+    row.dataset.directory=j.directory;body.style.flex="1";bar.max=100;bar.setAttribute("aria-label","Synchronisation de "+j.directory);if(j.progress!=null)bar.value=j.progress;
+    body.append(el("strong","",j.directory),el("p","hint",vaultLine(j)),bar);
+    if(j.history_versions?.length){const history=el("details"),summary=el("summary","","Versions à reprendre");history.open=openHistory.has(j.directory);history.append(summary);for(const v of j.history_versions){const line=el("div","hint",new Date(v.date*1000).toLocaleString("fr-FR")+" · "+(v.portable?"Portable":v.database?"Base complète":"Fiches")+" · "+v.path);history.append(line)}body.append(history)}return row
+  }));
+  if(r.running&&!vaultPreviousRunning){vaultSeen=true;vaultDismissed=false}
+  vaultPreviousRunning=r.running;
+  $("vault-chat-banner").classList.toggle("hidden",!vaultSeen||vaultDismissed);
+  if(vaultSeen&&!vaultDismissed){
+    $("vault-chat-title").textContent=r.running?"Sauvegarde Atlas · "+finished+"/"+rows.length:"Sauvegarde Atlas · "+(a.ok?"Terminée":"À vérifier");
+    const pending=rows.filter(j=>["copie","analyse","attente"].includes(j.state));
+    $("vault-chat-text").textContent=pending.length?pending.map(j=>j.directory+" · "+vaultLine(j)).join(" | "):$("vault-status").textContent;
+    const bar=$("vault-chat-bar"),measurable=rows.length&&rows.every(j=>j.total_bytes!=null),total=rows.reduce((n,j)=>n+(j.total_bytes||0),0),done=rows.reduce((n,j)=>n+(j.done_bytes||0),0);
+    if(!r.running)bar.value=a.ok?100:0;else if(measurable&&total)bar.value=Math.min(99,100*done/total);else bar.removeAttribute("value");
+    $("vault-chat-hide").classList.toggle("hidden",r.running)
+  }
+}
 async function reloadVault(fill=false){
-  try{const r=await api("/api/vault"),c=r.config,a=r.result;
-    if(fill){$("vault-kind").value=c.location_kind||"local";$("vault-path").value=c.directory;$("vault-budget").value=c.budget_gib;$("vault-interval").value=c.interval_minutes;$("vault-sources").value=c.max_sources;$("vault-enabled").checked=c.enabled;$("vault-db").checked=c.backup_database}
-    $("vault-sync").disabled=r.running||!c.enabled;
-    $("vault-status").textContent=r.running?"Synchronisation…":a.error?a.error:a.ok?a.notes+" notes archivées · "+a.new_objects+" nouveaux objets · "+a.used_gib+" Gio utilisés":"Pas encore de synchronisation.";
-  }catch(e){$("vault-status").textContent=e.message}
+  if(vaultBusy&&!fill)return;vaultBusy=true;
+  try{drawVault(await api("/api/vault"),fill)}
+  catch(e){if($("storage-dialog").open)$("vault-status").textContent=e.message}
+  finally{vaultBusy=false}
 }
 $("storage-open").onclick=()=>{$("storage-dialog").showModal();reloadVault(true);loadPlaces()};
-$("vault-save").onclick=async()=>{try{if($("vault-db").checked&&!confirm("La base complète contient aussi des conversations et corrections privées. Confirmer cette sauvegarde sur ton partage de confiance ?"))return;await api("/api/vault/config",{directory:$("vault-path").value,location_kind:$("vault-kind").value,budget_gib:Number($("vault-budget").value),interval_minutes:Number($("vault-interval").value),max_sources:Number($("vault-sources").value),enabled:$("vault-enabled").checked,backup_database:$("vault-db").checked});await reloadVault(true)}catch(e){dialogError(e)}};
-$("vault-sync").onclick=async()=>{try{await api("/api/vault/run",{});await reloadVault()}catch(e){dialogError(e)}};
-setInterval(()=>{if($("managed-dialog").open)reloadManaged();if($("storage-dialog").open)reloadVault()},5000);
+$("vault-chat-open").onclick=()=>$("storage-open").click();
+$("vault-chat-hide").onclick=()=>{vaultDismissed=true;$("vault-chat-banner").classList.add("hidden")};
+$("vault-add").onclick=()=>vaultExtra();
+$("vault-pick").onclick=()=>chooseVaultFolder($("vault-path"),$("vault-pick"));
+$("vault-intelligence").onchange=()=>{if($("vault-intelligence").checked)$("vault-db").checked=true};
+$("vault-db").onchange=()=>{if(!$("vault-db").checked)$("vault-intelligence").checked=false};
+$("vault-save").onclick=async()=>{try{if($("vault-db").checked&&!confirm("La base complète et la sauvegarde portable contiennent des données privées (conversations, corrections, fichiers et voix selon les options). Confirmer sur toutes tes destinations de confiance ?"))return;drawVault(await api("/api/vault/config",{directory:$("vault-path").value,location_kind:$("vault-kind").value,budget_gib:Number($("vault-budget").value),interval_minutes:Number($("vault-interval").value),max_sources:Number($("vault-sources").value),enabled:$("vault-enabled").checked,backup_database:$("vault-db").checked,history_count:Number($("vault-history").value),on_learning:$("vault-learning").checked,backup_intelligence:$("vault-intelligence").checked,extra_destinations:vaultRows()}),true)}catch(e){dialogError(e)}};
+$("vault-sync").onclick=async()=>{try{const r=await api("/api/vault/run",{});vaultSeen=true;vaultDismissed=false;drawVault(r)}catch(e){dialogError(e)}};
+$("vault-cancel").onclick=()=>api("/api/vault/cancel",{}).then(drawVault,dialogError);
+setInterval(()=>{if($("managed-dialog").open)reloadManaged()},5000);
+setInterval(()=>reloadVault(),2000);
 
-$("backend-save").onclick=async()=>{try{if(Number($("backend-port").value)>0&&!confirm("Ce serveur local est-il sous ton contrôle et sans relais cloud ?"))return;await api("/api/backend/config",{port:Number($("backend-port").value)});await reloadManaged(true);refreshStatus()}catch(e){dialogError(e)}};
+function updateBackendProfile(){
+  const strata=$("backend-profile").value==="strata";
+  $("backend-strata-hint").hidden=!strata;$("backend-effort").disabled=!strata;$("strata-maintenance").hidden=!strata;if(strata)refreshStrataUpdate(true);
+}
+let strataUpdateTimer=null;
+async function refreshStrataUpdate(fill=false){
+  try{const r=await api("/api/strata/update/status",{});
+    if(fill&&!$("strata-folder").value)$("strata-folder").value=r.folder||"";
+    $("strata-update").disabled=!!r.running;$("strata-update-status").textContent=r.message+(r.log?" Journal : "+r.log:"");
+    if(strataUpdateTimer)clearTimeout(strataUpdateTimer);
+    if(r.running)strataUpdateTimer=setTimeout(()=>refreshStrataUpdate(false),2000);
+  }catch(e){$("strata-update-status").textContent=e.message}
+}
+$("strata-update").onclick=async()=>{
+  const folder=$("strata-folder").value.trim();
+  if(!folder||!confirm("Exécuter le script officiel de mise à jour dans ce dossier Strata de confiance ? Strata doit être arrêté. Le script peut télécharger des fichiers et demander une intervention. Aucun démarrage automatique du modèle."))return;
+  $("strata-update").disabled=true;
+  try{await api("/api/strata/update",{folder,confirm:true});await refreshStrataUpdate(false)}
+  catch(e){$("strata-update").disabled=false;dialogError(e)}
+};
+$("backend-profile").onchange=()=>{
+  if($("backend-profile").value==="strata"&&Number($("backend-port").value)===0){$("backend-port").value=8080;$("backend-ctx").value=8192;$("backend-predict").value=2048}
+  updateBackendProfile();
+};
+$("backend-save").onclick=async()=>{try{if(Number($("backend-port").value)>0&&!confirm("Ce serveur local est-il sous ton contrôle et sans relais cloud ?"))return;await api("/api/backend/config",{port:Number($("backend-port").value),profile:$("backend-profile").value,ctx:Number($("backend-ctx").value),predict:Number($("backend-predict").value),effort:$("backend-effort").value});$("backend-result").textContent="Réglages enregistrés. Teste la liaison.";await reloadManaged(true);refreshStatus()}catch(e){dialogError(e)}};
+$("backend-test").onclick=async()=>{const b=$("backend-test");b.disabled=true;$("backend-result").textContent="Vérification de la liaison locale…";try{const r=await api("/api/backend/test",{});$("backend-result").textContent=r.message+(r.models.length?" "+r.models.join(", "):"");refreshStatus()}catch(e){$("backend-result").textContent="Test impossible.";dialogError(e)}finally{b.disabled=false}};
 
 // --- Téléchargement d'une IA (v0.27.0) : quantité, débit, temps restant, annuler, reprendre ---
 const goText=n=>n.toLocaleString("fr-FR",{maximumFractionDigits:1})+" Go";
@@ -1895,7 +2041,7 @@ function hubRow(m,busy){
   const row=el("div","note-item installed-row"),text=el("div"),tags=el("div","installed-tags");
   text.append(el("strong","",m.label),el("small","",m.about+" "+placeText(m)+"."),fitLine(m));
   if(m.vision)tags.append(el("span","pill","Voit les images"));if(m.uncensored)tags.append(el("span","pill off","Sans refus"));if(m.llama&&!m.blocked)tags.append(secondTag());
-  if(m.installed)tags.append(el("span","pill tested","Installée"));if(tags.childElementCount)text.append(tags);
+  if(m.installed)tags.append(el("span","pill tested","Installée"));if(tags.childElementCount)text.append(tags);learningTag(text,m.learning);
   const b=iconButton("save","Installer",()=>hubInstall(m.id,m.gb,m.uncensored,m.label),"install-button");b.title="Installer "+m.label;b.setAttribute("aria-label",b.title);
   b.disabled=busy||m.blocked||m.state==="erreur"||!m.disk_ok;row.append(text);if(!m.installed)row.append(b);return row;
 }
@@ -1937,7 +2083,7 @@ function hubResult(r){
   const row=el("div","note-item installed-row"),text=el("div"),tags=el("div","installed-tags");
   text.append(el("strong","",r.id),el("small","",r.kind==="ollama"?"Ollama":[r.params_b?r.params_b.toLocaleString("fr-FR")+" milliards de paramètres":"",r.downloads.toLocaleString("fr-FR")+" téléchargements","modifiée le "+new Date(r.date).toLocaleDateString("fr-FR")].filter(Boolean).join(" · ")));
   if(r.uncensored){tags.append(el("span","pill off","Sans refus"));text.append(tags)}
-  row.append(text);
+  learningTag(text,{state:"unknown",label:"Compatibilité à vérifier",detail:"Vérification du fichier après installation."});row.append(text);
   if(r.kind==="ollama"){const b=iconButton("save","Installer",()=>hubInstallOllama(r),"install-button");row.append(b);return row}
   const b=button("Versions",async()=>{
     const old=row.querySelector(".hub-versions");if(old){old.remove();return}
@@ -1957,7 +2103,7 @@ function hubVersions(d){
   const good=d.variants.filter(v=>v.state!=="erreur"&&!v.weak),rest=d.variants.filter(v=>!good.includes(v));
   const line=v=>{
     const row=el("div","hub-version"),t=el("div");t.append(el("strong","",(v.quant||v.file)+" · "+placeText(v)+(v.best?" · conseillée":"")),fitLine(v));
-    if(v.weak&&!v.blocked)t.append(el("small","","Très compressée : réponses souvent mauvaises."));row.append(t);
+    if(v.weak&&!v.blocked)t.append(el("small","","Très compressée : réponses souvent mauvaises."));learningTag(t,v.learning);row.append(t);
     if(v.llama&&!v.blocked)row.append(secondTag());
     if(v.installed)row.append(el("span","pill tested","Installée"));
     else{const b=iconButton("save","Installer",()=>hubInstall(v.name,v.gb,d.uncensored),"install-button"),no=v.state==="erreur"||!v.disk_ok||d.gated;b.dataset.no=no?"1":"";b.disabled=no||hub.data?.download.active;b.title="Installer "+v.file;b.setAttribute("aria-label",b.title);row.append(b)}
@@ -2014,6 +2160,11 @@ function installButton(row,disabled){
   const b=iconButton("save","Installer",()=>installCatalog(row),"install-button");b.disabled=disabled;
   b.title="Installer "+row.name+" et l'utiliser";b.setAttribute("aria-label",b.title);return b;
 }
+function learningTag(parent,info){
+  if(!info)return;
+  const tag=el("span","pill "+(info.state==="compatible"?"tested":info.state==="conditional"?"warn":"off"),info.label);
+  tag.title=info.detail;parent.append(tag,el("small","",info.detail));
+}
 function trashButton(name,disabled){
   const b=iconButton("trash","",()=>askDelete(name),"trash-button");b.disabled=!!disabled;
   b.title="Supprimer "+name;b.setAttribute("aria-label",b.title);return b;
@@ -2033,6 +2184,7 @@ async function reloadInstalled(){
     for(const m of d.models){
       const row=el("div","note-item installed-row"),text=el("div"),tags=el("div","installed-tags");
       text.append(el("strong","",m.name),el("small","",m.label+" · "+goText(m.gb)));
+      learningTag(text,m.learning);
       if(m.name===chosen)tags.append(el("span","pill","Choisie dans le chat"));
       if(m.name===d.default)tags.append(el("span","pill","Par défaut"));
       if(m.second)tags.append(secondTag());
@@ -2056,7 +2208,7 @@ async function reloadInstalled(){
     if(d.ready&&!d.available.length)more.append(el("p","hint","Aucune autre IA du catalogue ne tient dans la mémoire et le disque de ce PC en ce moment."));
     for(const r of d.available){
       const row=el("div","note-item installed-row"),text=el("div");text.append(el("strong","",r.name),el("small","",r.label+" · "+goText(r.gb)));
-      row.append(text,installButton(r,busy));more.append(row);
+      learningTag(text,r.learning);row.append(text,installButton(r,busy));more.append(row);
     }
   }catch(e){$("installed-summary").textContent=e.message}
 }
@@ -2156,7 +2308,7 @@ async function reloadCatalog(){
   if(! $("catalogue-dialog").open)return;
   try{
     const c=await api("/api/catalogue"),busy=c.download.active||c.pipeline_download.active;
-    $("catalogue-hardware").textContent=c.hardware.ram_free+" Go RAM libre · "+(c.hardware.gpu.map(g=>g.name+" "+g.free+" Go libres").join(" / ")||"CPU") +" · disque Ollama libre "+c.ollama_disk_free+" Gio";
+    $("catalogue-hardware").textContent=c.hardware.ram_free+" Go RAM libre · "+([...(c.hardware.gpu||[]),...(c.hardware.gpu_other||[])].map(g=>g.name+" "+(g.free==null?g.vram+" Go VRAM totale":g.free+" Go libres")).join(" / ")||"CPU") +" · disque Ollama libre "+c.ollama_disk_free+" Gio";
     $("catalogue-progress").textContent=downloadText(c.download)||(c.ollama_ready?"Aucun téléchargement en cours.":"Le moteur est arrêté : Atlas le démarrera tout seul quand tu installeras une IA.");downloadActions("catalogue-actions",c.download);
     $("catalogue-bar").value=c.download.progress;
     for(const purpose of ["general","code"]){
@@ -2167,7 +2319,7 @@ async function reloadCatalog(){
     for(const r of c.models){
       const item=el("div","note-item"),desc=el("div");item.dataset.model=r.name;
       desc.append(el("strong","",r.name+" • "+r.label),el("small","",r.gb+" Go · "+(r.installed?"Installé":!r.disk_ok?"Disque insuffisant":r.fit?(r.multi_gpu?"Estimation multi-GPU":"Estimation compatible"):"Mémoire insuffisante")));
-      item.append(desc);
+      learningTag(desc,r.learning);item.append(desc);
       if(r.installed)item.append(button("Utiliser",()=>{useModel(r.name);$("catalogue-dialog").close()}),trashButton(r.name,busy));
       else item.append(installButton(r,busy||!r.fit||!r.disk_ok));
       $("catalogue-local").append(item);
@@ -2245,6 +2397,8 @@ $("skills-filter").addEventListener("change",()=>{sk.offset=0;loadSkills().catch
 $("skills-prev").addEventListener("click",()=>{sk.offset=Math.max(0,sk.offset-sk.limit);loadSkills().catch(dialogError)});
 $("skills-next").addEventListener("click",()=>{sk.offset+=sk.limit;loadSkills().catch(dialogError)});
 $("skills-reload").addEventListener("click",async()=>{try{await api("/api/skills/reload",{});await loadSkills()}catch(e){dialogError(e)}});
+$("skills-local-pick").onclick=()=>chooseVaultFolder($("skills-local-path"),$("skills-local-pick"));
+$("skills-local-run").onclick=async()=>{const b=$("skills-local-run");b.disabled=true;try{const r=await api("/api/skills/import/local",{directory:$("skills-local-path").value,kind:$("skills-local-kind").value});$("skills-local-result").textContent=r.imported+" importée(s), "+r.unchanged+" déjà présente(s), "+r.ignored+" ignorée(s). Active uniquement les fiches de confiance.";await loadSkills()}catch(e){dialogError(e)}finally{b.disabled=false}};
 async function loadSkillImport(fill=false){
   const r=await api("/api/skills/import");
   if(!r.running&&sk.wasRunning)fill=true;
@@ -2488,7 +2642,7 @@ function siteCard(s,r){
   if(s.sheets.length){
     const d=el("details"),body=el("div","site-sheets");d.dataset.key="fiches";d.append(el("summary","",siteCount(s.sheets.filter(x=>!x.last).length,"fiche de savoir-faire","fiches de savoir-faire")),body);
     d.addEventListener("toggle",async()=>{if(!d.open||body.childElementCount)return;try{
-      body.replaceChildren(...(await api(s.topic?"/api/learning/sheets":"/api/sites/sheets",{id:s.id})).map(x=>{const f=el("details");f.append(el("summary","",x.last?"Conclusion":x.title),el("pre","lesson-text",x.text));return f}))}catch(e){dialogError(e)}});
+      body.replaceChildren(...(await api(s.topic?"/api/learning/sheets":"/api/sites/sheets",{id:s.id})).map(x=>{const f=el("details");f.append(el("summary","",x.last?"Conclusion":x.title+(x.provisoire?" · en cours de lecture":"")),el("pre","lesson-text",x.text));return f}))}catch(e){dialogError(e)}});
     box.append(d);
   }
   if(s.recent.length){
@@ -2575,7 +2729,7 @@ function teacherDecision(t){
 }
 function teacherBadge(n){$("teacher-count").textContent=n;$("teacher-count").classList.toggle("hidden",!n)}
 function teacherShow(r,fill=false){
-  const c=r.config;$("teacher-state").textContent=r.running?"En cours":c.enabled?"Programmé":"Arrêté";$("teacher-state").classList.toggle("off",!r.running&&!c.enabled);
+  const c=r.config;$("teacher-auto").textContent=c.local_only&&c.enabled?"Suspendre autonomie locale":"Activer autonomie locale";$("teacher-auto").dataset.active=c.local_only&&c.enabled?"1":"0";$("teacher-auto").disabled=r.running;$("teacher-state").textContent=r.running?"En cours":c.enabled?"Programmé":"Arrêté";$("teacher-state").classList.toggle("off",!r.running&&!c.enabled);
   $("teacher-obstacle").textContent=r.obstacle||(r.alone?"Tes IA en ligne ont toutes le même créateur : rien ne pourra être confirmé. Ajoute un autre hébergeur dans « IA en ligne ».":"");
   $("teacher-obstacle").classList.toggle("hidden",!$("teacher-obstacle").textContent);
   $("teacher-topics").textContent=r.topics.length?"Prochains sujets : "+r.topics.slice(0,3).join(" · "):"Aucun sujet pour l'instant.";
@@ -2591,7 +2745,7 @@ function teacherShow(r,fill=false){
   box.replaceChildren(...r.items.map(teacherItem));if(!r.items.length)box.append(el("p","hint","Aucun exercice."));
   box.querySelectorAll("details").forEach(d=>{if(open.has(d.dataset.id))d.open=open.get(d.dataset.id)});
   if(fill){
-    $("teacher-enabled").checked=c.enabled;$("teacher-subjects").value=c.subjects.join("\n");$("teacher-feedback").textContent="";
+    $("teacher-enabled").checked=c.enabled;$("teacher-local").checked=!!c.local_only;$("teacher-subjects").value=c.subjects.join("\n");$("teacher-feedback").textContent="";
     for(const [id,k] of [["every","every_hours"],["session","per_session"],["day","per_day"],["start-hour","start_hour"],["end-hour","end_hour"]])$("teacher-"+id).value=c[k];
     $("teacher-gaps").replaceChildren(...(r.gaps.length?[el("p","hint","Questions que tu as déjà corrigées. Clique pour en faire un sujet :"),...r.gaps.map(g=>{const b=button("+ "+g,()=>{const s=$("teacher-subjects");s.value=(s.value.trim()+"\n"+g).trim();b.remove();$("teacher-feedback").textContent="Pense à enregistrer."},"secondary");return b})]:[]));
   }
@@ -2604,8 +2758,9 @@ $("teacher-dialog").addEventListener("close",()=>clearTimeout(teacherTimer));
 $("teacher-start").addEventListener("click",async()=>{try{teacherShow(await api("/api/teacher/start",{topic:$("teacher-topic").value}));$("teacher-topic").value=""}catch(e){dialogError(e)}});
 $("teacher-stop").addEventListener("click",async()=>{try{teacherShow(await api("/api/teacher/stop",{}));$("teacher-message").textContent="Arrêt en cours…"}catch(e){dialogError(e)}});
 $("teacher-clear").addEventListener("click",async()=>{if(!confirm("Effacer le cahier et les progrès affichés ? Les leçons apprises et les questions à trancher restent."))return;try{teacherShow(await api("/api/teacher/clear",{}))}catch(e){dialogError(e)}});
+$("teacher-auto").addEventListener("click",async()=>{try{const enabled=$("teacher-auto").dataset.active!=="1";teacherShow(await api("/api/teacher/config",{local_only:true,enabled}),true)}catch(e){dialogError(e)}});
 $("teacher-save").addEventListener("click",async()=>{try{
-  teacherShow(await api("/api/teacher/config",{enabled:$("teacher-enabled").checked,subjects:$("teacher-subjects").value,every_hours:Number($("teacher-every").value),
+  teacherShow(await api("/api/teacher/config",{enabled:$("teacher-enabled").checked,local_only:$("teacher-local").checked,subjects:$("teacher-subjects").value,every_hours:Number($("teacher-every").value),
     per_session:Number($("teacher-session").value),per_day:Number($("teacher-day").value),start_hour:Number($("teacher-start-hour").value),
     end_hour:Number($("teacher-end-hour").value)}),true);$("teacher-feedback").textContent="Réglages enregistrés."}catch(e){dialogError(e)}});
 api("/api/teacher").then(r=>teacherBadge(r.pending.length)).catch(()=>{});
@@ -2798,13 +2953,52 @@ async function renderProgres(){
   p.append(nets.length?table(["Matière","Score au départ","Score aujourd'hui","Gain","Neurones","Étapes","Entraîné par","Dernier changement"],nets.map(n=>[n.titre,pct(n.avant).replace(".",","),pct(n.après).replace(".",","),delta(n.avant,n.après),n.neurones_avant===n.neurones?num(n.neurones):num(n.neurones_avant)+" puis "+num(n.neurones),n.étapes,n.machine,when(n.changé_le)])):el("p","hint","Rien encore. Les premiers réseaux naissent quelques minutes après l'activation."));
   if(d.à_vide)p.append(el("p","hint",num(d.à_vide)+" tentatives de croissance n'avaient rien donné à cause d'une panne, réparée dans la version 0.63.0."));
   out.push(p);
+  const bilan=panel("Bilan d'intelligence vérifiée — ACEE");
+  bilan.append(el("p","hint","Examens complets du même niveau et de la même empreinte, sans professeur. Aucune note globale inventée ; un autre niveau est une autre mesure."));
+  bilan.append((d.bilan_acee||[]).length?table(["Domaine","Niveau","Premier examen","Dernier examen","Gain","Examens","Dernière mesure"],d.bilan_acee.map(r=>[r.domain,r.level,r.first.correct+"/"+r.first.total,r.latest.correct+"/"+r.latest.total,r.exams>1?delta(r.first.score,r.latest.score):"—",r.exams,when(r.latest.ts)])):el("p","hint","Aucun examen complet enregistré depuis la 0.65."));
+  out.push(bilan);
+  const cognitive=d.cognitif;
+  if(cognitive){
+    const p=panel("Mémoire cognitive et conservation des acquis");
+    p.append(el("p","hint","Liens entre sujets, sources, compétences et réseaux. Une fiche oriente l'apprentissage ; elle ne prouve ni la maîtrise ni la véracité. Les examens d'un ancien niveau sont revus chaque semaine, sans entraîner sur les réponses de l'examen."));
+    p.append(table(["Matière","Sources et corrections","ACEE","Réseaux actifs et score scellé","Régressions"],cognitive.matières.map(r=>[r.titre,r.sources+" sources · "+r.corrections+" corrections · "+(r.projets||0)+" projets"+((r.provenance||[]).length?" (notes "+r.provenance.slice(0,8).map(x=>"#"+x.id).join(", ")+")":""),r.acee.map(a=>a.domain+" : "+a.state+" (niveau "+a.level+")").join(" ; ")||"—",r.dnge.map(n=>n.domain+" : "+(n.score==null?"—":pct(n.score))).join(" ; ")||"—",r.régressions])));
+    p.append(table(["Acquis vérifié","Niveau","Dernier résultat","Conservé","Dernier contrôle"],cognitive.révisions.map(r=>[r.domain,r.level,r.correct+"/"+r.total,r.score>=.95?"Oui":"À réviser",when(r.ts)])));
+    if(cognitive.benchmark){const b=cognitive.benchmark;p.append(el("p","hint",`Examen natif indépendant : ${b.correct}/${b.total} corrects, ${b.réponses}/${b.total} réponses, niveau ${b.niveau}, ${b.jour}. Ce jeu concerne uniquement les procédures composées.`));}
+    if(cognitive.benchmark_langage){const b=cognitive.benchmark_langage;p.append(el("p","hint",`Formulations techniques inédites : ${b.correct}/${b.total} correctes, ${b.réponses}/${b.total} réponses ; ${b.abstentions}/${b.hors_scope} abstentions attendues hors domaine (${b.jour}). Contrôle borné, sans LLM, pas une mesure du langage général.`));}
+    if(cognitive.compréhension_native){const b=cognitive.compréhension_native;p.append(el("p","hint",`Interprète appris (intentions et sujets) : ${b.correct}/${b.total} corrects, ${b.réponses}/${b.total} réponses ; ${b.abstentions}/${b.hors_domaine} abstentions hors domaine. ${b.exemples} exemples d'entraînement, ${b.sujets_web} sujets web. ${b.candidat_validé?"Candidat validé":b.repli_initial?"Candidat rejeté, modèle initial conservé":"Candidat rejeté"}. Contrôle limité, pas intelligence générale.`));}
+    if(cognitive.déclarations_web?.état==="extraits non vérifiés"){const b=cognitive.déclarations_web;p.append(el("p","hint",`Dernier bilan web : ${b.déclarations} déclarations simples, ${b.règles??0} règles universelles déclarées, ${b.sigles??0} développements de sigles, ${b.oppositions} oppositions lexicales, ${b.pages} pages distinctes. Pas de faits vérifiés.`));}
+    if(cognitive.program_language){const b=cognitive.program_language;p.append(el("p","hint",`Compréhension de demandes Python : ${b.correct??0}/${b.total??0} reformulations correctes, ${b.abstentions??0}/${b.hors_domaine??0} abstentions. ${b.actif?"Interprète actif":"Interprète non validé"} ; domaine limité.`));}
+    if(cognitive.routeur_appris){const b=cognitive.routeur_appris;p.append(el("p","hint",`Routeur appris : ${b.correct}/${b.total} plans typés corrects, ${b.abstentions}/${b.hors_domaine} rejets attendus ; ${b.actif?"validé":"non validé"}. Test réservé sur cinq compétences, pas compréhension générale.`));}
+    if(cognitive.examen_multimoteur){const b=cognitive.examen_multimoteur;p.append(el("p","hint",`Contrôle multimoteur interne : ${b.correct}/${b.total} corrects · ${Object.entries(b.moteurs||{}).map(([k,v])=>k+" "+v.correct+"/"+v.total).join(" · ")}. Ce n’est pas un examen général.`));}
+    if(cognitive.raisonnement_causal){const b=cognitive.raisonnement_causal;p.append(el("p","hint",`Inférence causale binaire : ${b.correct}/${b.total} contrôles synthétiques corrects. Les relations restent des hypothèses fournies.`));}
+    if(cognitive.coopération_native){const b=cognitive.coopération_native;p.append(el("p","hint",`Chaînes de compétences natives : ${b.correct}/${b.total} contrôles symboliques corrects, ${b.abstentions}/${b.hors_domaine} rejets attendus. Contrôle borné, pas un score neuronal général (${b.jour}).`));}
+    if(cognitive.benchmark_projets){const b=cognitive.benchmark_projets;p.append(el("p","hint",`Mini-applications de données : ${b.correct}/${b.total} validées sur ${b.cas} cas synthétiques ; pas de validation de logiciels généraux.`));}
+    if(cognitive.benchmark_synthese){const b=cognitive.benchmark_synthese;p.append(el("p","hint",`Synthèse par exemples : ${b.correct}/${b.total} fonctions validées sur des exemples réservés ; grammaire bornée.`));}
+    if(cognitive.benchmark_pipeline){const b=cognitive.benchmark_pipeline;p.append(el("p","hint",`Composition Python : ${b.correct}/${b.total} contrôles, ${b.compositions} compositions du registre fermé. ${b.alternatives_total?`${b.alternatives_correct}/${b.alternatives_total} contrôles des variantes de repli.`:""}`));}
+    if(cognitive.benchmark_code){const b=cognitive.benchmark_code;p.append(el("p","hint",`Code Python natif : ${b.correct}/${b.total} contrôles réussis, ${Object.keys(b.compétences).length} fonctions du registre. Pas de génération arbitraire.`));}
+    if(cognitive.benchmark_circuit){const b=cognitive.benchmark_circuit;p.append(el("p","hint",`Simulation CC idéale : ${b.correct}/${b.total} corrects, ${b.réponses}/${b.total} réponses. Calculs résistifs, pas une validation physique de PCB.`));}
+    if(d.routes_chat){const r=d.routes_chat;p.append(el("p","hint",`Voies de réponse (1000 dernières réponses enregistrées au maximum, hors discussions exclues) : ${r.natif} natives, ${r.inconnu_natif} abstentions sans LLM, ${r.llm} via LLM, ${r.non_classe} non classées. Ce n'est pas un taux de bonnes réponses.`));}
+
+    out.push(p);
+  }
+
+  const x=panel("Experts neuronaux dans les discussions");
+  const configToggle=(title,key,value)=>{const label=el("label","memory-toggle"),cb=el("input");cb.type="checkbox";cb.checked=!!value;label.append(cb,document.createTextNode(" "+title));cb.addEventListener("change",async()=>{cb.disabled=true;try{await api("/api/evo/config",{[key]:cb.checked});await loadStatus();await renderProgres()}catch(e){dialogError(e);cb.checked=!cb.checked}finally{cb.disabled=false}});return label};
+  x.append(configToggle("Utiliser les résultats neuronaux vérifiés dans le chat (modèle automatique)","expert_chat",d.config_experts),el("p","hint","Guardian prépare les résultats des petits réseaux qui ont au moins 90 % à leur examen. Une réponse calculée et vérifiée vaut pour cette question précise ; sinon la voie habituelle reste disponible. Pas d'entraînement dans le chat. Les consultations des conversations éphémères et exclues ne sont pas comptées."));
+  x.append(table(["Réseau","État du précalcul","Calculs exacts","Consultations","Utilisations"],(d.experts||[]).map(r=>[nets.find(n=>n.id===r.id)?.titre||r.domain,r.state!=="actif"?"Ancienne version":r.ready?"Disponible si option active":r.tested==null?"Pas encore mesuré":"Non disponible",r.tested==null?"—":r.correct+" / "+r.tested,r.consulted,r.used])));
+  const plan=panel("Programme d'apprentissage autonome");
+  plan.append(configToggle("Prioriser les thèmes de mes corrections approuvées (sans apprendre leurs réponses ici)","curriculum_memory",d.config_mémoire),el("p","hint","Les thèmes détectés dans les discussions autorisées et corrections approuvées orientent le programme. Seuls des exercices calculables et vérifiables sont inventés ; les examens restent séparés."));
+  plan.append(configToggle("Apprendre automatiquement les thèmes des pages Web collectées et des fiches de savoir-faire", "curriculum_web", d.config_web),el("p","hint","ACEE travaille les compétences de base, DNGE entraîne les réseaux et ANRE compare les architectures en mode Évolution permanente ou Indépendance stricte. Les pages brutes fonctionnent sans Ollama ni résumé LLM. Les réponses aux exercices viennent de calculs indépendants, pas des pages elles-mêmes."));
+  plan.append(table(["Famille","Niveaux créés","Discussions autorisées","Corrections approuvées","Sources et fiches web","Fiches techniques"],(d.programme||[]).map(r=>[r.titre,r.niveaux.join(", ")||"—",r.discussions,r.corrections,r.fiches_web||0,r.fiches.length? r.fiches.join(", "):"—"])));
   const c=panel("Est-ce qu'elle te comprend mieux ?");info(c,INFOS.evocomprehension,"cette mesure");
   c.append(d.compréhension.length?table(["Semaine du","Réponses","À côté, selon toi","Part","Réflexions automatiques","Réponses vérifiées dans le manuel"],d.compréhension.slice(-12).reverse().map(w=>[new Date(w.semaine+"T12:00").toLocaleDateString("fr-FR"),w.réponses,w.à_côté,w.réponses?pct(w.à_côté/w.réponses):"—",w.réflexions,w.manuel])):el("p","hint","La mesure commence à ta prochaine question."));
+  const cw=d.compréhension[ d.compréhension.length-1 ];
+  if(cw)c.append(el("p","hint",`Rappels contextualisés : ${cw.rappels_contextuels||0} · Relectures de cohérence : ${cw.relectures_coherence||0} · Alertes : ${cw.alertes_coherence||0} · Examen du rappel (règles, pas jugement du modèle) : ${cw.examen_contexte_total?cw.examen_contexte_ok+"/"+cw.examen_contexte_total:"—"}.`));
   out.push(c);
   const l=panel("Ce qu'elle a fait toute seule");
   l.append(d.étapes.length?table(["Date","Étape","Résultat","Détail"],d.étapes.map(e=>[when(e.ts),e.title,e.verdict,e.explanation])):el("p","hint","Rien encore."));
   const m=d.machines;l.append(el("p","hint",m?`Réseau « quelle machine pour quelle tâche » : ${pct(m.réseau)} de bonnes réponses, contre ${pct(m.règle)} pour la règle simple. ${m.utilisé?"Il choisit donc l'ordre des tâches.":"Atlas garde donc la règle simple."}`:`Réseau « quelle machine pour quelle tâche » : ${d.mesures} mesure(s) sur 150, avec au moins deux appareils. Il naîtra tout seul.`));
-  out.push(l);
+  out.push(l,x,plan);
   const t=panel("Sa puissance : maintenant et ensuite");info(t,INFOS.evopaliers,"ces paliers");
   t.append(el("p","hint",`Matériel lu sur ce PC : carte de ${num(d.paliers.carte_go)} Go, ${num(d.paliers.ram_go)} Go de mémoire vive.`),table(["Capacité","État","Ce que ça veut dire"],d.paliers.lignes.map(r=>[r.nom,r.actif?"Active":"Pas encore",r.détail])));
   out.push(t,button("Éteindre ou supprimer une création",()=>$("creations-open").click(),"secondary"));root.replaceChildren(...out);
@@ -2833,7 +3027,7 @@ async function renderACEE(){
           button("Enseigner ce fait / cette règle",async()=>{try{const r=await api("/api/evo/teach",{text:ta.value});out.replaceChildren(el("strong",null,"Appris."),el("div",null,"ACL : "+r.acl),el("div",null,r.contradictions?`${r.contradictions} contradiction(s) détectée(s) : le fait est marqué contesté.`:"Aucune contradiction."))}catch(e){dialogError(e)}},"secondary"));
   p3.append(ta,row,out);root.append(p3);
   const p4=panel("Curiosité : ce qu'ACEE veut apprendre ensuite");
-  p4.append(table(["Domaine","Priorité","Lacune","Progrès","Besoin observé","État"],d.curiosité.sujets.map(s=>[s.domaine,s.priorité,s.lacune,s.progrès,s.besoin,s.état])));
+  p4.append(table(["Domaine","Priorité","Lacune","Progrès","Besoin observé","Sources et fiches web","État"],d.curiosité.sujets.map(s=>[s.domaine,s.priorité,s.lacune,s.progrès,s.besoin,s.fiches_web||0,s.état])));
   root.append(p4);
   const p5=panel("Graphe des connaissances");
   p5.append(table(["Sujet","Relation","Objet","Confiance","Statut","Source"],d.graphe.edges.slice(0,80).map(f=>[f.subject.replaceAll("_"," "),f.relation,f.object.replaceAll("_"," "),pct(f.confidence),f.status,f.source])));
@@ -3405,6 +3599,7 @@ loadProjects().catch(()=>{});
         text("Besoin d'une page web ? Écris « Crée une page web pour… » : Atlas la montre dans trois styles, puis tu changes les textes et les photos en cliquant dessus."),
         text("Tu préfères écouter ? « Lire », sous une réponse, la lit à voix haute. « Belles voix » installe une voix plus naturelle."),
         text("Tu connais un bon forum ou un cours en ligne ? « Apprendre un site » : colle le lien, et Atlas lit tout ce site, sans en sortir, pour en tirer des fiches."),
+        text("Atlas prend trop de place, ou pas assez ? « Configuration », dans « Paramètres », règle sa puissance avec des curseurs, et le moment où il apprend. « Tout arrêter » coupe tout jusqu'à « Reprendre »."),
         text("Tu aimes l'électronique ? L'« Atelier PCB » transforme une phrase en schéma, en simulation et en carte prête à commander. Tu peux aussi l'écrire dans le chat : « crée un PCB qui fait clignoter une LED »."),
         text("Tu as d'autres appareils, même anciens ? « Mini-datacenter » les relie à ce PC pour porter une IA trop grosse ou entraîner de petits réseaux. Un autre PC où Atlas est ouvert s'invite d'un clic dans « Mes autres PC » : ils partagent leur puissance et, si tu veux, tout ce qu'ils apprennent."),
         text("Tu veux savoir si ton IA progresse ? « Ses progrès », dans « Apprentissage », montre ses scores avant et après, ses nouveaux neurones et ce que ton matériel permet."),
@@ -3710,17 +3905,7 @@ function optionsNow(){
   };
   $("interface-theme").onchange=e=>save({theme:e.target.value});
   $("interface-expert").onchange=e=>save({expert:e.target.checked});
-  $("stop-all").onclick=async()=>{
-    const b=$("stop-all");b.disabled=true;
-    try{
-      wantedModel.name="";
-      const r=await api("/api/stop-all",{});
-      const parts=[r.stopped.length?"Arrêté : "+r.stopped.join(", ")+".":r.left.length?"":"Atlas ne faisait rien. La mémoire est libérée."];
-      if(r.left.length)parts.push("Encore en train de s'arrêter : "+r.left.join(", ")+".");
-      showNotice([...parts,...r.notes].filter(Boolean).join(" "));
-    }catch(e){popError(e)}
-    b.disabled=false;refreshStatus();
-  };
+  $("stop-all").onclick=async()=>{const b=$("stop-all");b.disabled=true;showNotice(await stopOrResume());b.disabled=false};
 })();
 
 // v0.31.0 : « Qui fait quoi ».

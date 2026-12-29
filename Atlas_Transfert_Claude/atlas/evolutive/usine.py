@@ -17,6 +17,7 @@ import re
 import struct
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 from . import adl, eteint, guardian, inventer, tasks_data
@@ -30,7 +31,10 @@ ABSENT = "Gardé dans le dossier des données : PyTorch est nécessaire pour l'i
 
 def version():
     """Version de PyTorch dans l'environnement des moteurs, « » s'il n'y est pas. Lue dans ses fichiers : l'importer prend plusieurs secondes."""
-    home = Path(guardian.worker_python()).parents[1]
+    executable_dir = Path(guardian.worker_python()).parent
+    # Un Python Windows standard place python.exe à la racine, contrairement à un venv (Scripts/python.exe).
+    # Sous Unix, le Python est normalement dans bin/. Dans tous les cas, ne lire que son propre environnement.
+    home = executable_dir.parent if executable_dir.name.lower() in ("scripts", "bin") else executable_dir
     for file in (home / "Lib/site-packages/torch/version.py", *home.glob("lib/python*/site-packages/torch/version.py")):
         try:
             found = re.search(r"__version__\s*=\s*['\"]([^'\"]+)", file.read_text(encoding="utf-8", errors="replace"))
@@ -50,10 +54,50 @@ def state(store):
     return {"pytorch": bool(found) and not error, "pytorch_version": found, "pytorch_erreur": error}
 
 
+def archive_donor(dnge,task,name,best,active,machines):
+    """Garder un autre réseau distribué pour une distillation ultérieure.
+    Le donneur ne prend jamais la place du réseau actif.
+    """
+    from ..parc import appareil
+    from ..parc.apprentissage import to_torch,valid_weights,label
+    donor=best.get("donneur")
+    if not isinstance(donor,dict) or set(donor)!={"plan","poids","validation"} or not active:
+        return None
+    store=dnge.store
+    book=store.get_meta("donneurs_distribues_067",{}) or {}
+    if time.time()-book.get(name,0)<7*86400 or any(eteint.off(store,k+name) for k in ("réseau:","exercice:")):
+        return None
+    p=appareil.check_plan(donor["plan"])
+    if label(p)==label(best["plan"]) or appareil.count(p)>200000 or not valid_weights(donor["poids"],appareil.count(p)):
+        return None
+    if any(p[k]!=task[t] for k,t in (("longueur","length"),("positions","positions"),("classes","classes"))):
+        return None
+    model,spec=to_torch(p,donor["poids"],dnge.known_ops())
+    digest=adl.digest(spec)
+    if store.one("SELECT id FROM networks WHERE domain=? AND hash=? AND state IN ('actif','archivé')",(name,digest)):
+        return None
+    validation=exact_accuracy(model,task["valid"])
+    if not .75<=validation<=1 or abs(validation-donor["validation"])>.005:
+        return None
+    sealed=exact_accuracy(model,task["sealed"])
+    if not .75<=sealed<=1:
+        return None
+    nid=dnge.save(model,spec,name,{"validation":validation,"test_scellé":sealed,"meilleur":sealed,
+               "paramètres":appareil.count(p),"appareil":"mini-datacenter","machines":machines},
+               "donneur distribué vérifié",active,state="archivé")
+    store.set_meta("donneurs_distribues_067",{**book,name:time.time()})
+    store.log("dnge","Architecture distribuée alternative archivée pour une future distillation.")
+    return nid
+
+
 def add(store, folder, name, best, machines):
     """Vérifie le réseau reçu, puis le met en service s'il ne fait pas moins bien. (phrase, intégré ?)"""
     from ..parc import appareil
     from ..parc.apprentissage import to_torch
+    # Le processus d'intégration peut être distinct du serveur qui a choisi le module.
+    # Il recharge le registre persistant avant de retrouver les exemples identiques.
+    if name not in tasks_data.names(store):
+        return "Non intégré : exercice inconnu ou désactivé.", False
     dnge, task = DNGE(store, folder), tasks_data.get(name)
     model, spec = to_torch(best["plan"], best["poids"], dnge.known_ops())
     again = exact_accuracy(model, task["sealed"])
@@ -61,7 +105,7 @@ def add(store, folder, name, best, machines):
         return "Refusé : la note recalculée par l'usine neuronale est différente.", False
     before = dnge.active(name)
     old = json.loads(before["metrics"]).get("test_scellé", 0) if before else None
-    metrics = {"validation": best["validation"], "test_scellé": again, "paramètres": appareil.count(best["plan"]),
+    metrics = {"validation": exact_accuracy(model,task["valid"]), "validation_annoncée":best["validation"], "test_scellé": again, "paramètres": appareil.count(best["plan"]),
                "durée_s": round(sum(w["secondes"] for w in best["travail"].values()), 1), "appareil": "mini-datacenter", "machines": machines}
     grown = best.get("origine", "")                 # v0.64.0 : un réseau agrandi doit faire mieux, pas seulement aussi bien
     if grown:
@@ -69,7 +113,13 @@ def add(store, folder, name, best, machines):
     kept = old is None or (again > old if grown else again >= old)
     nid = dnge.save(model, spec, name, metrics, grown or "mini-datacenter", before["id"] if before else None, state="candidat" if kept else "rejeté")
     if kept:
-        dnge.activate(nid, "entraîné par le mini-datacenter, sans régression")
+        row = dnge.activate(nid, "entraîné par le mini-datacenter, sans régression", expected_active=before["id"] if before else None)
+        if row["state"] != "actif":
+            return "Gardé sans activation : le réseau a changé ou a été éteint.", False
+        try:
+            archive_donor(dnge,task,name,best,nid,machines)
+        except (ValueError,TypeError,KeyError,RuntimeError,OSError) as exc:
+            store.log("dnge","Donneur distribué non archivé : "+str(exc)[:160],"alerte")
         return "Intégré à l'usine neuronale." if old is None else f"Intégré : il remplace un réseau à {old:.0%}.", True
     return f"Non intégré : le réseau en service fait mieux ({old:.0%}).", False
 
@@ -81,7 +131,7 @@ def integrate(store, folder, name, best, machines):
     if not version():
         return ABSENT, False
     job = json.dumps({"base": str(Path(store.path).resolve()), "dossier": str(Path(folder).resolve()), "nom": name, "machines": machines,
-                      "best": {k: best[k] for k in ("plan", "poids", "validation", "test_scelle", "travail", "origine", "ajoutés") if k in best}})
+                      "best": {k: best[k] for k in ("plan", "poids", "validation", "test_scelle", "travail", "origine", "ajoutés", "donneur") if k in best}})
     try:
         verdict, kept = _apart(job)
         return verdict, kept
@@ -197,7 +247,9 @@ def _receive(store, folder, name, raw, metrics, origin, who):
         store.execute("INSERT OR IGNORE INTO ops(name,formula,created,explanation) VALUES(?,?,strftime('%s','now'),?)", (k, json.dumps(f), f"Fonction inventée par {who}."))
     clean = {k: v for k, v in (metrics if isinstance(metrics, dict) else {}).items() if k in ("validation", "durée_s", "neurones_ajoutés") and isinstance(v, (int, float))}
     nid = dnge.save(model, spec, name, {**clean, "test_scellé": score, "paramètres": params, "avant": old, "machines": [who], "origine": origin}, "autre PC", before["id"] if before else None)
-    dnge.activate(nid, f"reçu de {who}, meilleur à l'examen de ce PC")
+    activated = dnge.activate(nid, f"reçu de {who}, meilleur à l'examen de ce PC", expected_active=before["id"] if before else None)
+    if activated["state"] != "actif":
+        return "Gardé comme candidat : la matière a été éteinte ou le réseau en service a changé pendant la vérification.", False
     said = f"{score:.0%} à l'examen de ce PC" + ("." if old is None else f", contre {old:.0%} pour le réseau d'avant.")
     store.experiment("dnge", f"Réseau reçu de {who} : « {task['titre']} »", "Ce qu'un autre PC a appris peut servir ici.", "Examen scellé refait sur ce PC, avec des questions jamais vues à l'entraînement.",
                      {"test_scellé": score, "précédent": old}, "intégré", {"durée_s": 0}, f"J'ai repris le réseau de {who} : {said}")

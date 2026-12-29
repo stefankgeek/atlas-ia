@@ -1,4 +1,4 @@
-"""Un réseau qui sert dans le chat (v0.64.0) : il reconnaît une demande de calcul, même mal écrite, et un calcul exact répond.
+"""Un réseau qui sert dans le chat (v0.69.0) : il reconnaît une demande de calcul, même mal écrite, et un calcul exact répond.
 
 Le réseau ne donne jamais le résultat : il dit seulement quel calcul est demandé. Le calcul relit ensuite la phrase et refuse au
 moindre doute (un nombre en trop, une unité absente, une couleur inconnue). Dans ce cas rien ne change : l'IA répond comme avant.
@@ -407,7 +407,7 @@ def recognize(net, q):
 
 
 # Des mots qui annoncent un autre travail qu'un calcul : quoi qu'en dise le réseau, l'IA répond.
-OTHER_WORK = re.compile(r"\b(?:ecri[st]?\s+(?:un|une|moi)|programme|script|code(?!\s+(?:couleur|des))|arduino|python|pourquoi|expliqu\w*|circuit|pcb|page|image|photo|ecran|format|pixels?|dessin\w*|cours|fichier|version|port|euros?|dollars?|heures?)\b")
+OTHER_WORK = re.compile(r"\b(?:natif|native|proc|ecri[st]?\s+(?:un|une|moi)|programme|script|code(?!\s+(?:couleur|des))|arduino|python|pourquoi|expliqu\w*|circuit|pcb|page|image|photo|ecran|format|pixels?|dessin\w*|cours|fichier|version|port|euros?|dollars?|heures?)\b")
 
 
 # Autour d'un calcul, d'un pourcentage ou d'une conversion, seuls ces mots sont attendus. « vis 4x40 » ou « erreur 0x7b » n'en sont pas.
@@ -501,6 +501,9 @@ def keep_better(store, dnge, folder, nid, accepted):
     if not was.get("utilisé"):                              # pas encore dans le chat : la règle habituelle décide, et il retente l'examen
         publish(store, dnge, folder)
         return accepted
+    now = dnge.active(NAME)
+    if not now or now["id"] not in (nid, was["id"]):         # changé ou éteint par la personne pendant l'entraînement : son choix reste
+        return False
     dnge.activate(nid, "essai à l'examen écrit à la main")
     if (publish(store, dnge, folder) or {}).get("utilisé"):
         return True

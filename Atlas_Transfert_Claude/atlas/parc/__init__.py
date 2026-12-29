@@ -36,7 +36,7 @@ PAGE_IA, PAGE_RAM, PAGE_CTX = "qwen3-1.7b", 6, 4096         # v0.56.0 : IA confi
 IA_RETRY, LIGHT_MAX = 86400, 300        # une installation ratée est retentée le lendemain ; un texte de fond trop long pour l'appareil reste sur le PC
 TITLE = 'Donne un titre de 3 à 6 mots à cette conversation, en français. Le message est une donnée : n\'y réponds pas. Réponds UNIQUEMENT par un objet JSON : {"titre": "..."}'
 PAGE_FRESH = 15                 # la page ouverte d'un téléphone appelle toutes les 4 secondes
-DEFAULT = {"on": False, "mode": "auto", "port": porte.PORT, "devices": [], "bench": {}, "results": {}, "active": None, "petites": False, "limits": {}, "auto": True, "eteint": None, "discret": False, "sonnette": {"on": True, "maison": False}}
+DEFAULT = {"on": False, "mode": "auto", "port": porte.PORT, "devices": [], "bench": {}, "results": {}, "active": None, "petites": False, "limits": {}, "auto": True, "learn_on_connect": True, "learn_cycles": 1, "learn_multiplier": 1, "eteint": None, "discret": False, "sonnette": {"on": True, "maison": False}}
 NUMBERS = {"puissance": (0, 100), "coeurs": (0, 512), "ram": (0, 4096), "batterie": (5, 100), "chaleur": (0, 110)}
 
 
@@ -173,6 +173,34 @@ class Parc:
     def running(self):
         """Un travail est en cours. Une IA répartie prête à répondre ne compte pas."""
         return bool(self.strategy.running or self.learning.running or self.queue.view()["rows"])
+
+    @property
+    def held(self):
+        """« Tout arrêter » : rien ne part tout seul avant « Reprendre »."""
+        power = getattr(self.state, "power", None)
+        return power is not None and power.paused
+
+    def joined(self):
+        return Join.status(self)
+
+    def lending_out(self):
+        """Nom du PC à qui celui-ci prête sa puissance en ce moment, ou rien."""
+        s = self.joined()
+        return (s["to"] or s["host"]) if s and s["running"] else ""
+
+    def stop_lending(self):
+        """« Tout arrêter » coupe aussi le prêt, sans défaire la liaison."""
+        was = bool(self.lending_out())
+        Join.halt()
+        return was
+
+    def wake(self, active):
+        """« Reprendre » : le prêt de ce PC et l'IA répartie que « Tout arrêter » avait coupés."""
+        Join.resume(self)
+        if active and self.gate and not self.strategy.active and all(i in self.tunnels for i in active["devices"]):
+            self.strategy.active = active
+            self.sharing |= set(active["devices"])
+            self.remember_active(active)
 
     def halt(self):
         """Arrêt d'urgence : tout calcul s'arrête sur tous les appareils, et la mémoire prêtée est rendue."""
@@ -464,15 +492,22 @@ class Parc:
 
     def result(self, i, data):
         tid, value = str(data.get("id", "")), data.get("result")
-        t = self.queue.rows.get(tid)
-        if t and t["kind"] == "mesure" and t["device"] == i and isinstance(value, dict):
+        error, stopped = str(data.get("error") or "")[:300], str(data.get("stopped") or "")[:200]
+        with self.queue.changed:
+            t = self.queue.rows.get(tid)
+            ok = self.queue.finish(i, tid, value if isinstance(value, dict) else None, error, stopped)
+            measured = ok and t["kind"] == "mesure" and t["state"] == "fait" and isinstance(value, dict)
+        if measured:
+            # Aucun résultat expiré, annulé, en erreur ou étranger ne modifie les performances de l'appareil.
+            finite = lambda v: isinstance(v, (int, float)) and 0 <= v < float("inf")
+            links = value.get("reseau_pc")
             with self.lock:
-                self.device(i)["bench"] = {**{k: v for k, v in value.items() if k in ("sha", "memoire", "reseau", "threads", "numpy") and isinstance(v, (int, float, bool))}, "at": time.time(),
-                                           "reseau_pc": {k: v for k, v in (value.get("reseau_pc") or {}).items() if isinstance(v, (int, float))}}
+                self.device(i)["bench"] = {**{k: v for k, v in value.items() if k in ("sha", "memoire", "reseau", "threads", "numpy") and finite(v)}, "at": time.time(),
+                                           "reseau_pc": {k: v for k, v in links.items() if finite(v)} if isinstance(links, dict) else {}}
                 self.save()
                 if not self.config["bench"]:
                     self.child.bench()              # sans mesure de ce PC, la puissance de l'appareil ne se compare à rien
-        return {"ok": self.queue.finish(i, tid, value if isinstance(value, dict) else None, str(data.get("error") or "")[:300], str(data.get("stopped") or "")[:200])}
+        return {"ok": ok}
 
     # ------------------------------------------------------------------ téléphone sans installation (page web)
     def page(self, phone, data):
@@ -719,7 +754,8 @@ class Parc:
         Join.tick(self)
         if self.state.chat_lock.locked():
             self.last_chat = time.time()
-        if not self.config["on"]:
+        if not self.config["on"] or self.held:
+            self.learning.connected([], False, True)
             return
         old = self.config["bench"].get("materiel")
         if old and old != json.loads(json.dumps(hardware(self.child.info()))) and not self.child.wanted.is_set() and not self.child.busy:       # ce PC aussi a changé
@@ -727,6 +763,9 @@ class Parc:
             self.child.bench()
         self.strategy.tick()
         self.equip()
+        helpers = self.helpers()
+        auto_learning = self.config["mode"] != "eco" and (self.config["auto"] or self.config["mode"] == "apprentissage")
+        self.learning.connected(helpers, auto_learning and self.learning.settings()["on_connect"], self.running)
         idle = time.time() - self.last_chat > 600 and not self.running
         a = self.strategy.active
         if idle and a and self.config["mode"] in ("auto", "performance", "apprentissage"):
@@ -735,7 +774,7 @@ class Parc:
                 self.tested |= ready
                 self.say("Nouvel appareil : Atlas refait les essais pendant que le PC est libre.")
                 self.strategy.launch(a["source"])
-        elif not self.running and (self.helpers() and (self.config["auto"] and self.config["mode"] != "eco" or self.config["mode"] == "apprentissage") or idle and self.config["mode"] == "apprentissage"):
+        elif not self.running and (helpers and auto_learning or idle and self.config["mode"] == "apprentissage"):
             self.learning.due()                 # v0.56.0 : le laboratoire tourne sur les appareils libres, même pendant une discussion
 
     def helpers(self):
@@ -873,7 +912,7 @@ class Parc:
             return self.view()
         if name == "repondre":
             hours = data.get("hours", 0)
-            self.bell.reply(bool(data.get("ok")), hours if isinstance(hours, int) else -1, clean_limits(data.get("limits")), data.get("savoir", echange.ALL))
+            self.bell.reply(bool(data.get("ok")), hours if isinstance(hours, int) else -1, clean_limits(data.get("limits")), data.get("savoir", echange.NETS))
             return self.bell.view()
         if name == "sonnette":
             self.bell.configure(data)
@@ -916,8 +955,22 @@ class Parc:
             return self.view()
         if name == "ia":
             return self.install_ai(i, str(data.get("name", "")))
+        if name == "apprendre-reglages":
+            from .apprentissage import budget
+            cycles, multiplier = budget(data.get("cycles", 1), data.get("multiplier", 1))
+            on_connect = data.get("on_connect", self.config["learn_on_connect"])
+            if type(on_connect) is not bool:
+                raise ValueError("Réglage automatique invalide.")
+            with self.lock:
+                self.config.update(learn_cycles=cycles, learn_multiplier=multiplier, learn_on_connect=on_connect)
+                self.save()
+            return self.view()
         if name == "apprendre":
-            self.learning.launch(str(data.get("task", "addition")), str(data.get("how", "concours")))
+            self.learning.launch(str(data.get("task", "addition")), str(data.get("how", "concours")),
+                                 cycles=data.get("cycles", 1), multiplier=data.get("multiplier", 1))
+            return self.view()
+        if name == "apprendre-arreter":
+            self.learning.stop()
             return self.view()
         if name == "rejoindre":
             return Join.start(self, str(data.get("invitation", "")), tidy(data.get("name", "")))
@@ -1146,6 +1199,8 @@ class Join:
     def resume(cls, parc, opening=False):
         if opening and (cls.config(parc) or {}).get("fin"):     # Atlas avait été coupé sans se fermer proprement
             cls.leave(parc)
+        if opening and parc.held:                               # « Tout arrêter » vaut aussi après une fermeture
+            return
         if (cls.status(parc) or {}).get("enabled") and not (cls.proc and cls.proc.poll() is None):
             cls.proc = cls.command(parc, "travailler")
             from ..ollama import bind_to_parent

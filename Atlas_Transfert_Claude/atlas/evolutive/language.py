@@ -41,8 +41,18 @@ WORD_OPS = [(r"\bmultipli[ée]e?s? par\b", "*"), (r"\bfois\b", "*"), (r"\bdivis[
             (r"\*\*", "^"), (r"%", " mod ")]
 
 
+HEXA = re.compile(r"\b0(?:x[0-9a-f]{1,16}|b[01]{1,64})\b", re.I)
+# « le 12/06 à 15h » est une date. « 12/6 » seul, ou « combien font 12/6 », reste une division.
+DATE = re.compile(r"\b\d{1,2}/\d{1,2}/\d{4}\b|\b(?:le|du|au|avant|apr[èe]s|depuis|d[èe]s|jusqu'au|rendez-vous|rdv)\s+\d{1,2}/\d{1,2}\b|\b\d{1,2}/\d{1,2}(?=\s+(?:[àa]\s+)?\d{1,2}\s?h)")
+ASKED = re.compile(r"\b(?:combien|calcul\w*|divis\w*|r[ée]sultat|font|vaut)\b|=")
+
+
 def arithmetic_text(t):
-    s = t
+    if DATE.search(t) and not ASKED.search(t):
+        return None
+    s = HEXA.sub(lambda m: str(int(m[0], 0)), t)
+    if s != t and re.fullmatch(r"[^\d+*/^]*\d+[^\d+*/^]*", s) and re.search(r"\b(?:combien|vaut|valeur|d[ée]cimal\w*|converti\w*|fait)\b", s):
+        return re.search(r"\d+", s)[0]                      # « 0x1A3 sa fait combien » : le nombre écrit en décimal
     for rx, op in WORD_OPS:
         s = re.sub(rx, f" {op} ", s)
     s = re.sub(r"(\d),(\d)", r"\1.\2", s)
@@ -199,6 +209,12 @@ def parse(text):
                 return {"kind": "calc", "acl": ["calc", expr_to_acl(expr)]}
             except acl.ACLError:
                 pass
+    m = re.fullmatch(r"(.+?) n['’]est pas " + ARTICLES + r"\s*(.+)", tq)
+    if m and "?" not in t:
+        return {"kind": "fait", "acl": ["fait", "non-est-un", concept(m.group(1)), singular(concept(m.group(2)))]}
+    m = re.fullmatch(r"(.+?) n['’]a pas (?:de |d['’])(.+)", tq)
+    if m and "?" not in t:
+        return {"kind": "fait", "acl": ["fait", "non-a", concept(m.group(1)), singular(concept(m.group(2)))]}
     # Déclarations : « le chat est un mammifère », « les chats sont des mammifères », « le chat a des poils »
     m = re.fullmatch(r"(.+?) (est|sont) " + ARTICLES + r"\s*(.+)", tq)
     if m and "?" not in t:
@@ -247,6 +263,10 @@ def generate(result):
     if k == "suite":
         return f"Le terme suivant est {acl.fmt_num(result['value'])} (stratégie : suite {result['strategy']})."
     if k == "question":
+        if result.get("conflict"):
+            return "Les connaissances disponibles se contredisent ; je ne peux pas trancher."
+        if result.get("negative_evidence"):
+            return "Non, d'après : " + " ; ".join(result["negative_evidence"]) + "."
         if result.get("answers"):
             parts = []
             for env, fact, why in result["answers"][:5]:

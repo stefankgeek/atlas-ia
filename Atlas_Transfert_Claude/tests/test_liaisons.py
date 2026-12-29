@@ -1,4 +1,4 @@
-"""v0.64.0 : des réseaux qui grandissent d'abord, se relient, et reconnaissent les calculs demandés dans le chat."""
+"""v0.69.0 : des réseaux qui grandissent d'abord, se relient, et reconnaissent les calculs demandés dans le chat."""
 import json
 import random
 import tempfile
@@ -171,6 +171,12 @@ class ServeTests(test_plus.Base):
         self.assertIn(f"dnge:{nid}", json.dumps(BUS.since(before), ensure_ascii=False, default=str))
         self.assertEqual(store.get_meta("demandes_servi"), 1)
 
+        # Une croissance moins bonne aux phrases écrites à la main ne prend pas la place.
+        g = self.dnge.grow("demandes", "élargir", steps=1)
+        with patch.object(demandes, "exam", return_value={"bonnes": 1, "fausses": 0, "sur": 89}):
+            self.assertFalse(demandes.keep_better(store, self.dnge, self.evo.dir, g["id"], True))
+        self.assertEqual((self.dnge.active("demandes")["id"], self.evo.reader.load()["id"]), (nid, nid))
+
         self.assertIsNone(self.evo.calculate("bonjour, raconte-moi ta journée"))
         self.assertIsNone(self.evo.calculate("vis 4x40"))
         eteint.mark(store, "réseau:demandes", "éteint")
@@ -178,15 +184,6 @@ class ServeTests(test_plus.Base):
         eteint.mark(store, "réseau:demandes")
         self.evo.config["mode"] = "classique"
         self.assertIsNone(self.evo.calculate("c koi la rezistance rouge rouge marron"))
-
-    def test_une_croissance_moins_bonne_ne_prend_pas_la_place(self):
-        store = self.evo.store
-        nid = store.get_meta("demandes_bilan")["id"]
-        g = self.dnge.grow("demandes", "élargir", steps=1)
-        with patch.object(demandes, "exam", return_value={"bonnes": 1, "fausses": 0, "sur": 89}):
-            self.assertFalse(demandes.keep_better(store, self.dnge, self.evo.dir, g["id"], True))
-        self.assertEqual(self.dnge.active("demandes")["id"], nid)
-        self.assertEqual(self.evo.reader.load()["id"], nid)
 
 
 if __name__ == "__main__":

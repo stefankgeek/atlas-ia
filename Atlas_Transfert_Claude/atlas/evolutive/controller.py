@@ -28,7 +28,7 @@ MODES = {
     "recherche": "Recherche : DNGE et ANRE expérimentent de nouvelles architectures.",
     "évolution": "Évolution permanente : ACEE, DNGE et ANRE travaillent ensemble en continu.",
 }
-DEFAULT = {"active": False, "mode": "évolution", "observe_chat": False, "excluded_chats": [], "teacher": True,
+DEFAULT = {"active": False, "mode": "évolution", "observe_chat": False, "excluded_chats": [], "expert_chat": False, "curriculum_memory": False, "curriculum_web": True, "teacher": True,
            "teacher_model": "", "auto_categories": ["courte"], "limits": DEFAULT_LIMITS}
 
 
@@ -66,7 +66,9 @@ class Evolutive:
     def _publish_state(self):
         self.store.set_meta("evo_state", {"active": bool(self.config["active"]) and self.config["mode"] != "classique",
                                           "mode": self.config["mode"], "teacher": self.config["teacher"],
-                                          "teacher_model": self.config["teacher_model"]})
+                                          "teacher_model": self.config["teacher_model"], "expert_chat": self.config["expert_chat"],
+                                          "observe_chat": self.config["observe_chat"], "excluded_chats": self.config["excluded_chats"],
+                                          "curriculum_memory": self.config["curriculum_memory"], "curriculum_web": self.config["curriculum_web"]})
 
     @property
     def mode(self):
@@ -154,6 +156,17 @@ class Evolutive:
         self._save()
         return self.send("emergency")
 
+    def hold(self):
+        """« Tout arrêter » : les moteurs s'arrêtent et rendent leur mémoire. Le mode choisi ne change pas. Vrai s'ils étaient en service."""
+        was = bool(self.config["active"]) and self.mode != "classique"
+        if was and self.conn:
+            self.send("stop")
+        return was
+
+    def wake(self):
+        if self.config["active"] and self.mode != "classique":
+            threading.Thread(target=self._safe_start, daemon=True).start()
+
     def rearm(self):
         return self.send("rearm")
 
@@ -167,6 +180,9 @@ class Evolutive:
     def configure(self, data):
         if "observe_chat" in data:
             self.config["observe_chat"] = data["observe_chat"] is True
+        for k in ("expert_chat", "curriculum_memory", "curriculum_web"):
+            if k in data:
+                self.config[k] = data[k] is True
         if "teacher" in data:
             self.config["teacher"] = data["teacher"] is True
         if "teacher_model" in data:
@@ -209,29 +225,35 @@ class Evolutive:
             self._acee = ACEE(self.store, None)
         return self._acee
 
-    def chat_answer(self, text):
+    def chat_answer(self, text, prefer_native=False, allow_memory=True):
         """Réponse propre d'ACEE selon le mode. Retourne (texte, meta) ou None pour laisser l'assistant répondre."""
         mode = self.mode
-        if mode not in ("hybride", "autonomie", "strict"):
+        if mode not in ("hybride", "autonomie", "strict") and not (mode == "évolution" and prefer_native):
             return None
-        r = self.acee().answer_for_chat(text, only_validated=(mode == "autonomie"))
+        r = self.acee().answer_for_chat(text, only_validated=(mode in ("autonomie","évolution")), allow_memory=allow_memory)
         if mode == "strict":
+            if r and r["kind"] in ("fait", "règle"):
+                return ("Affirmation ou règle reconnue. Elle n’est pas une preuve ; son apprentissage "
+                        "dépend de l’observation des discussions autorisée (ou de l’enseignement direct dans ACEE).",
+                        {"acee":True,"mode":"strict","llm":False,"acl":r["acl"],"route":"affirmation"})
+            if r and r.get("conflict"):
+                return r["text"], {"acee":True,"mode":"strict","llm":False,"unknown":True,"conflict":True}
             if r and r.get("value") is not None and r["kind"] not in ("inconnu",):
                 return r["text"], {"acee": True, "mode": "strict", "confidence": r["confidence"], "acl": r["acl"], "llm": False}
             return ("Mode indépendance stricte : je ne dispose pas encore de la compétence nécessaire pour répondre sans LLM. "
                     "Passe en mode classique ou hybride si tu veux une réponse de l'assistant habituel."), {"acee": True, "mode": "strict", "llm": False, "unknown": True}
-        if mode == "autonomie" and r:
-            return r["text"], {"acee": True, "mode": "autonomie", "confidence": r["confidence"], "acl": r["acl"], "llm": False}
+        if mode in ("autonomie","évolution") and r:
+            return r["text"], {"acee": True, "mode": mode, "confidence": r["confidence"], "acl": r["acl"], "llm": False}
         return None
 
     def calculate(self, text):
-        """v0.64.0 : un petit réseau reconnaît le calcul demandé, une formule exacte répond. None au moindre doute : l'IA répond."""
+        """Un petit réseau reconnaît le calcul demandé, une formule exacte répond. None au moindre doute : l'IA répond."""
         return self.reader.answer(text) if self.mode != "classique" else None
 
-    def hybrid_note(self, text):
+    def hybrid_note(self, text, allow_memory=True):
         if self.mode != "hybride":
             return None
-        r = self.acee().answer_for_chat(text, only_validated=False)
+        r = self.acee().answer_for_chat(text, only_validated=False, allow_memory=allow_memory)
         if r and r.get("value") is not None:
             return {"texte": r["text"], "confiance": r["confidence"], "acl": r["acl"]}
         return None
@@ -288,13 +310,13 @@ class Evolutive:
             self.last_error = str(exc)
 
     def handicap(self, device, kind, data):
-        """Retard prévu de cet appareil sur le plus rapide, d'après le réseau en service. 0 sans réseau."""
+        """Retard prévu de cet appareil sur le plus rapide, d'après le réseau en service ou des durées mesurées."""
         from . import machines
         try:
             if time.time() - self._table[0] > 60:
                 row = self.store.get_meta("machines_table", {}) or {}
                 net = self.store.one("SELECT state FROM networks WHERE id=?", (row["réseau"],)) if row else None
-                self._table = (time.time(), row["table"] if net and net["state"] in ("actif", "archivé") else {})
+                self._table = (time.time(), row["table"] if net and net["state"] in ("actif", "archivé") else machines.measured_table(self.store))
             return machines.handicap(self._table[1], device, kind, machines.effort(kind, data)) if self._table[1] else 0
         except Exception as exc:                # un conseil perdu ne doit jamais bloquer une tâche
             self.last_error = str(exc)
@@ -318,7 +340,8 @@ class Evolutive:
 
     def view_acee(self):
         a = self.acee()
-        comps = [a.competence(d) for d in ("arithmétique", "suites", "logique", "comparaison")]
+        from .exercises import DOMAINS
+        comps = [a.competence(d) for d in DOMAINS]
         llm = self.store.rows("SELECT mode, allowed, COUNT(*) n FROM llm_calls GROUP BY mode, allowed")
         evals = self.store.rows("""SELECT domain, difficulty, route, teacher, SUM(correct) ok, COUNT(*) n FROM attempts
                                     WHERE split='sealed' GROUP BY domain, difficulty, route, teacher ORDER BY domain, difficulty""")

@@ -59,10 +59,14 @@ class CognitiveMemory:
             c.execute("BEGIN IMMEDIATE")
             row = c.execute("SELECT * FROM facts WHERE subject=? AND relation=? AND object=?", (subj, rel, obj)).fetchone()
             if row:
-                conf = 1 - (1 - row["confidence"]) * (1 - 0.5 * confidence)   # confirmation indépendante
-                c.execute("UPDATE facts SET confidence=?, validations=validations+1, updated=?, status=CASE WHEN status='oublié' THEN 'actif' ELSE status END WHERE id=?",
-                          (min(conf, 0.999), now, row["id"]))
-                c.execute("INSERT INTO fact_history(fact,ts,action,detail) VALUES(?,?,?,?)", (row["id"], now, "confirmation", source))
+                repeated = row["source"] == source or c.execute("SELECT 1 FROM fact_history WHERE fact=? AND action IN ('acquisition','confirmation') AND detail=?", (row["id"],source)).fetchone()
+                if not repeated:
+                    conf = 1 - (1 - row["confidence"]) * (1 - 0.5 * confidence)
+                    c.execute("UPDATE facts SET confidence=?, validations=validations+1, updated=?, status=CASE WHEN status='oublié' THEN 'actif' ELSE status END WHERE id=?",
+                              (min(conf, 0.999), now, row["id"]))
+                    c.execute("INSERT INTO fact_history(fact,ts,action,detail) VALUES(?,?,?,?)", (row["id"], now, "confirmation", source))
+                # Une répétition n'améliore ni la confiance ni la validation, et ne restaure pas l'oubli.
+
                 fid, created = row["id"], False
             else:
                 fid = c.execute("INSERT INTO facts(subject,relation,object,confidence,source,created,updated) VALUES(?,?,?,?,?,?,?)",

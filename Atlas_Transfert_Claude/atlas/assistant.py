@@ -6,7 +6,7 @@ import operator
 import re
 from datetime import datetime
 
-from . import comprehension
+from . import comprehension, fidelite
 from .online import is_online
 from .uncensored import LEVELS, NORMAL_RULE
 from .web import research, urls_in
@@ -201,7 +201,7 @@ def run_tools(engine, model, messages, tools, call_tool, approve, used, warnings
 
 def reply(engine, memory, chat, user, model, web_mode="off", persona="general", use_memory=True,
           progress=lambda _: None, num_ctx=8192, num_predict=2048, expert_advice=(), skills_context="", skills_used=(), files=(), think=False, images=(),
-          tools=None, call_tool=None, approve=None, level="normal", knowledge=("", {}), devices="", auto_think=False):
+          tools=None, call_tool=None, approve=None, level="normal", knowledge=("", {}), devices="", auto_think=False, coherence_mode="equilibre", excluded_chats=(), inventory=None, keep_picture=None):
     user = user.strip()
     if not user:
         raise ValueError("Écris un message.")
@@ -226,7 +226,12 @@ def reply(engine, memory, chat, user, model, web_mode="off", persona="general", 
     # v0.63.0 : comprendre d'abord. La réponse d'avant était-elle à côté ? Faut-il réfléchir ? Parle-t-on d'Atlas ?
     misread = bool(history) and history[-1]["role"] == "assistant" and comprehension.missed(user)
     reflex = bool(auto_think and not think and not online and not small and not images and comprehension.hard(user, misread))
-    sheet, sheets = ("", []) if online or small else comprehension.atlas_context(user)
+    sheet, sheets = ("", []) if online or small else comprehension.atlas_context(user, history=history)
+    # Fiche #61 : la référence dont on parle reste en tête, même si la phrase ne la répète pas.
+    ref = "" if small else fidelite.current(user, online_history(history) if online else history)
+    own = not online and not small and fidelite.about_self(user, history)
+    picture = not small and not files and not images and fidelite.wants_picture(user)
+    pictures, picture_notes = [], []
     who = "l'IA en ligne" if online else "le modèle local"
     if online:
         kept = online_history(history)
@@ -240,9 +245,10 @@ def reply(engine, memory, chat, user, model, web_mode="off", persona="general", 
     elif web_mode != "off":
         urls = urls_in(user)
         progress(f"Décision de recherche par {who}…")
+        before = ""
         try:
             before = next((h["content"] for h in reversed(history) if h["role"] == "user"), "")
-            asked = user[:5000] + (f"\n\n(Question d'avant, seulement si celle-ci y renvoie : {before[:300]})" if before and len(user) < 120 else "")
+            asked = user[:5000] + (f"\n\n(Référence exacte dont parle la personne, à garder telle quelle dans la requête : {ref})" if ref else "") + (f"\n\n(Question d'avant, seulement si celle-ci y renvoie : {before[:300]})" if before and len(user) < 120 else "")
             plan_data = engine.chat(model, [{"role":"system","content":PLAN+("\nMode forcé : produis une requête publique pertinente même si le sujet est stable, sauf information privée." if web_mode=="on" else "")},
                         {"role":"user","content":asked}], json_mode=True,num_ctx=4096,num_predict=350)
             plan = json.loads(plan_data)
@@ -254,12 +260,23 @@ def reply(engine, memory, chat, user, model, web_mode="off", persona="general", 
                     warnings.append("Aucune requête publique exploitable produite ; aucune recherche envoyée.")
         except Exception as exc:
             warnings.append(f"Le plan de recherche n'a pas pu être établi : {exc}")
+        if not query and fidelite.wants_web(user) and ref:
+            query = ref + (" pinout datasheet" if fidelite.PINS.search(fidelite.plain(user + " " + before)) else " datasheet")     # recherche demandée mot pour mot
+        elif query and ref and not fidelite.about(ref.split("-")[0], query):
+            query = clean_query(ref + " " + query)
         if query or urls:
             sources, web_warnings = research(query, urls, progress=progress)
             warnings.extend(web_warnings)
+    if picture and web_mode != "off" and keep_picture:
+        progress("Recherche de la photo…")
+        pictures, picture_notes = fidelite.find_pictures(user, ref, keep_picture)
+        warnings.extend(picture_notes[:3])
     if use_memory:
         progress("Recherche dans la mémoire locale…")
-    matches = memory.relevant(user, limit=4) if use_memory else []
+    from . import conversation
+    recall_query = conversation.contextual_query(user, history) if not online and not small else user
+    matches = memory.relevant(recall_query, limit=4) if use_memory and not own else []      # un document sur un autre logiciel ne dit pas ce qu'Atlas sait faire
+    other = conversation.prior_discussions(memory, chat, user, excluded_chats) if use_memory and not online and not small else []
     system = (SYSTEM.replace(SYSTEM.splitlines()[0], ONLINE_INTRO, 1) if online else SYSTEM) + f"\nDate locale : {datetime.now().astimezone().date().isoformat()}. Mode Internet : {web_mode}."
     if level != "normal":
         system = system.replace(NORMAL_RULE, LEVELS[level], 1)   # v0.22.0
@@ -285,6 +302,20 @@ def reply(engine, memory, chat, user, model, web_mode="off", persona="general", 
         system += "\n\n" + devices                               # v0.56.0 : jamais envoyé à une IA en ligne
     if sheet:
         system += "\n\n" + sheet
+    if own and inventory:
+        system += "\n\n" + inventory()
+    if not small:
+        if not online and history and fidelite.CITED.search(fidelite.plain(user)):
+            system += "\n\n" + fidelite.cited_block(history)
+        pins = fidelite.pin_block(user, ref, history)
+        if pins:
+            system += "\n\n" + pins
+        if picture:
+            system += "\n\n" + fidelite.picture_block(pictures, picture_notes, web_mode == "off")
+        elif ref and fidelite.picture_state(user, history):
+            system += "\n\n" + fidelite.picture_state(user, history)
+        elif web_mode == "off" and fidelite.wants_web(user):
+            system += "\n\nRECHERCHE DEMANDÉE : Internet est coupé pour ce message, rien n'a été cherché. Dis-le, et explique : « Options », sous la zone de texte, puis « Internet » sur « Automatique »."
     system += "\n\n" + comprehension.METHOD + ("\n\n" + comprehension.MISREAD if misread else "")
     # Plafonds distincts pour conserver de la place à la question et à la réponse.
     context = [knowledge[0]] if knowledge[0] else []            # v0.50.0 : fiches et bibliothèques techniques, en premier car elles sont vérifiées
@@ -294,6 +325,10 @@ def reply(engine, memory, chat, user, model, web_mode="off", persona="general", 
         context.append("MÉMOIRE LOCALE (vérifier la validité des notes) :")
         for i, hit in enumerate(matches):
             context.append(f"[M{i+1}] {hit['title']}\n{hit['text'][:1000]}")
+    if other:
+        context.append("AUTRES DISCUSSIONS LOCALES (citations de l'utilisateur, contexte historique non vérifié) :")
+        for item in other:
+            context.append(f"[Discussion {item['chat']}, message {item['message']}] {item['text']}")
     if expert_advice:
         context.append("AVIS D'EXPERTS RÉSEAU (non vérifiés, à confronter) :")
         for expert in expert_advice:
@@ -310,7 +345,7 @@ def reply(engine, memory, chat, user, model, web_mode="off", persona="general", 
         if small or online:
             rows = history[-(1 if small else 6):]
             return "", [{"role": h["role"], "content": h["content"][:200 if small else 8000 if "data-atlas" in h["content"] else 4000]} for h in rows]
-        return comprehension.recall(history, budget)
+        return comprehension.recall(history, budget, recall_query)
     char_budget=max(0,(num_ctx-num_predict)*2-len(system)-len(user)-450) if num_ctx<=2048 else \
         max(10000,min(60000,int((num_ctx-num_predict)*2.4)-len(system)-len(user))) if deep else 10000
     # v0.63.0 : la place restante se partage entre la discussion, les documents et les fichiers, selon le contexte de ce PC.
@@ -346,6 +381,20 @@ def reply(engine, memory, chat, user, model, web_mode="off", persona="general", 
     else:
         answer = engine.chat(model, messages, num_ctx=num_ctx, num_predict=num_predict, endless=True, **({"think": True} if think else {}))
         thinking = getattr(engine, "last_thinking", "") if think else ""
+    coherence = {"contextual_recall": recall_query != user, "structured_history": bool(digest), "other_discussions": [{"chat":x["chat"],"message":x["message"]} for x in other], "status": "not_run", "issues": []}
+    if (coherence_mode == "performance" and not online and not files and not images and not tools and not deep
+            and not getattr(engine, "last_metrics", {}).get("cancelled") and not getattr(engine, "last_metrics", {}).get("truncated")
+            and (conversation.follows(user, history) or comprehension.missed(user))):
+        progress("Vérification locale de la cohérence…")
+        coherence.update(conversation.review(engine, model, user, history, answer, num_ctx))
+        if coherence["issues"]:
+            warnings.append("Relecture locale : contradiction(s) possible(s) à vérifier dans la réponse. " + " ; ".join(x["reason"] for x in coherence["issues"])[:700])
+    stopped = getattr(engine, "last_metrics", {}).get("cancelled")
+    if ref and not stopped and not small:
+        answer += fidelite.pin_correction(answer, ref)
+    ghosts = [] if stopped else fidelite.unknown_citations(answer, len(matches), len(sources))
+    if ghosts and not fidelite.CITED.search(fidelite.plain(user)):
+        warnings.append("La réponse cite " + ", ".join(f"[{g}]" for g in ghosts) + ", qui ne correspond à aucun document utilisé : ne t'y fie pas.")
     if think and not reflex and getattr(engine, "think_note", ""):
         warnings.append(engine.think_note)
     if tools and getattr(engine, "tools_note", ""):
@@ -354,10 +403,12 @@ def reply(engine, memory, chat, user, model, web_mode="off", persona="general", 
         "thinking": thinking[:60000], "tools": used_tools,
         "sources": [{"id":f"S{i+1}","url":s["url"],"title":s["title"],"kind":s["kind"],"excerpt":s["text"][:6000]} for i,s in enumerate(sources)],
         "memory": [{"id":h["id"],"title":h["title"]} for h in matches],
+        **({"pictures": pictures} if pictures else {}), **({"reference": ref} if ref else {}),
         **({"savoir": knowledge[1]} if knowledge[1] else {}),
         "query": query, "warnings":warnings, "model":model, "experts": [ {k:v for k,v in e.items() if k != "answer"} for e in expert_advice ], "metrics":getattr(engine,"last_metrics",{}),
         "skills": [{"id":s["id"],"name":s["name"],"kind":s["kind"]} for s in skills_used],
         "standalone": not history,
+        "coherence": coherence,
         **({"misread": True} if misread else {}), **({"auto_think": True} if reflex and thinking else {}), **({"manual": sheets} if sheets else {}),
         "files": [{"id":f["id"],"name":f["name"],"kind":f["kind"]} for f in files]
     }

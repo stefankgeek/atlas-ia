@@ -32,6 +32,7 @@ def local_fit(hw,gb):
             "budget_gb":round(max(per["budget_gb"],pooled),1)}
 
 def local_rows(hw,installed,available):
+    from .model_learning import preview
     rows=[]
     for tag,m in CATALOG.items():
         fit=local_fit(hw,m["gb"])
@@ -39,17 +40,18 @@ def local_rows(hw,installed,available):
         # Sélection déterministe, pas un score d'intelligence.
         rows.append({"id":tag,"name":tag,"backend":"ollama","label":m["label"],"purpose":purpose,
                      "gb":m["gb"],"rank":m["rank"],"moe":m["moe"],"vision":bool(m.get("vision")),"installed":tag in installed,
-                     "disk_ok":tag in installed or available>=m["gb"]*1.12+2,**fit})
+                     "disk_ok":tag in installed or available>=m["gb"]*1.12+2,"learning":preview(),**fit})
     return rows
 
 def select(rows,purpose):
-    fitting=[r for r in rows if r["purpose"]==purpose and r["fit"] and r["disk_ok"]]
+    fitting=[r for r in rows if r["purpose"]==purpose and not r.get("vision") and r["fit"] and r["disk_ok"]]
     return max(fitting,key=lambda r:(r["rank"],r["name"].startswith("qwen3:"),-r["gb"]),default=None)
 
 class Catalog:
     def __init__(self,path,engine):
         self.path=Path(path);self.engine=engine;self.proc=None;self.key=None;self.install_root=None;self.lock=threading.RLock()
         self.log=self.path/"catalogue_pipeline.log"
+        self.learning_check=None
     def root(self):
         return Path(read_limits(self.path)["model_root"] or self.path/"neuronal")
     def progress(self):
@@ -65,9 +67,14 @@ class Catalog:
         return result
     def status(self,force=False):
         hw=self.engine.refresh_hardware(force=force)
-        installed={x["name"] for x in self.engine.installed_ollama()}
+        installed_items={x["name"]:x for x in self.engine.installed_ollama()}
+        installed=set(installed_items)
         available=disk_free(ollama_folder())
         rows=local_rows(hw,installed,available)
+        if self.learning_check:
+            for row in rows:
+                if row["installed"]:
+                    row["learning"]=self.learning_check(installed_items[row["name"]],hw)
         root=self.root();space=disk_free(root)
         distributed=[{"id":key,"name":b["repo"],"backend":"pipeline","label":"Véritable MoE" if b["moe"] else "Dense",
                       "gb":b["disk"],"moe":b["moe"],"installed":prepared_base(root,key),"disk_ok":space>=b["disk"],

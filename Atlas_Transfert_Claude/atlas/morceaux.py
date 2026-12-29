@@ -20,6 +20,7 @@ import os
 import random
 import re
 import struct
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -45,7 +46,7 @@ def why_not(path):
     except (OSError, ValueError) as exc:
         return "Le fichier de cette IA est illisible : " + str(exc)[:120]
     if settings.get("general.architecture") not in ARCHS or settings.get("tokenizer.ggml.pre") != "qwen2":
-        return "Seules les IA de la famille Qwen (celles d'Atlas) peuvent apprendre morceau par morceau."
+        return "Cette méthode prend en charge certains modèles de la famille Qwen (Qwen2, Qwen3 et Qwen3 MoE) ; ce fichier ne correspond pas."
     if any(kind not in BLOCKS for _, kind, _, _ in tensors.values()):
         return "La compression de cette IA n'est pas encore lisible par l'entraînement."
     if any(k.startswith(settings["general.architecture"] + ".rope.scaling") for k in settings):
@@ -253,19 +254,42 @@ def examples(tok, rows, system, longest):
     return out
 
 
+# Essai des deux formats dans un programme à part : une multiplication, puis un aller-retour comme pendant l'apprentissage.
+SPEED = """
+import sys, time, torch
+torch.set_num_threads(int(sys.argv[1]))
+spent = []
+for kind in (torch.float32, torch.bfloat16):
+    a, b = torch.ones(256, 1024, dtype=kind), torch.ones(1024, 1024, dtype=kind)
+    a @ b
+    t = time.perf_counter()
+    for _ in range(4):
+        a @ b
+    spent.append(time.perf_counter() - t)
+F = torch.nn.functional
+for n, width in ((1, 32), (40, 32), (200, 1024)):
+    x, w = torch.ones(n, width, dtype=torch.bfloat16, requires_grad=True), torch.ones(width, width, dtype=torch.bfloat16)
+    y = F.linear(x, w)[None, None]
+    F.scaled_dot_product_attention(y, y, y, is_causal=True).float().sum().backward()
+print("court" if spent[1] < spent[0] * .8 else "long")
+"""
+
+
 def best_type(torch, device):
-    """Le format de calcul le plus rapide ici, essayé pour de vrai. Sur une carte, le format court est toujours soutenu."""
+    """Le format de calcul le plus rapide ici, essayé pour de vrai. Sur une carte, le format court est toujours soutenu.
+
+    Sur certains processeurs, le format court arrête net le programme (« instruction illégale », vu sous Windows avec un Xeon 8573C).
+    Aucune exception ne peut l'éviter : l'essai se fait donc dans un programme à part, et le moindre échec garde le format long.
+    """
     if device != "cpu":
         return torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
-    spent = {}
-    for kind in (torch.float32, torch.bfloat16):
-        a, b = torch.ones(256, 1024, dtype=kind), torch.ones(1024, 1024, dtype=kind)
-        a @ b
-        t = time.perf_counter()
-        for _ in range(4):
-            a @ b
-        spent[kind] = time.perf_counter() - t
-    return torch.bfloat16 if spent[torch.bfloat16] < spent[torch.float32] * .8 else torch.float32
+    try:
+        r = subprocess.run([sys.executable, "-c", SPEED, str(torch.get_num_threads())], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120,
+                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        short = r.returncode == 0 and r.stdout.strip() == "court"
+    except (OSError, subprocess.SubprocessError):
+        short = False
+    return torch.bfloat16 if short else torch.float32
 
 
 def free_memory(torch, device):
@@ -449,7 +473,9 @@ def train(spec):
     rnd.shuffle(order)
     rnd.shuffle(guards)
     # « steps » est un minimum : l'IA continue tant qu'elle répond mieux aux questions mises de côté, puis la meilleure version est reprise.
+    part = float(spec.get("part") or 1)
     for step in range(longest_run):
+        started = time.monotonic()
         for g in optimizer.param_groups:
             g["lr"] = rate * min(1, (step + 1) / 5)
         total = 0.0
@@ -470,6 +496,8 @@ def train(spec):
         done = step + 1
         if done == 1 or done % 5 == 0:
             say(f"Étape {done} · erreur {total:.4f}")
+        if part < 1:                                        # part de la carte choisie dans « Configuration »
+            time.sleep(min(60, (time.monotonic() - started) * (1 - part) / part))
         over = done == longest_run or done >= steps and time.time() - begin > hours * 3600
         if done % pace == 0 or over:
             now, moved = check(), gap()

@@ -113,7 +113,7 @@ def load_cpu(spec,training,torch,AutoModel,AutoTokenizer,Lora,Peft,get_peft,base
         free=psutil.virtual_memory().available/1024**3
         if free<CPU_TRAIN[key]["ram"]*0.6:raise RuntimeError(f"RAM libre {free:.1f} Go, environ {CPU_TRAIN[key]['ram']*0.6:.0f} Go nécessaires.")
     except ImportError:pass
-    torch.set_num_threads(max(1,(os.cpu_count() or 2)-1))
+    torch.set_num_threads(int(spec.get("threads") or 0) or max(1,(os.cpu_count() or 2)-1))
     tokenizer=AutoTokenizer.from_pretrained(str(base),local_files_only=True,trust_remote_code=False)
     if tokenizer.pad_token_id is None:tokenizer.pad_token=tokenizer.eos_token
     print("Chargement checkpoint local sur processeur :",BRAINS[key]["repo"],flush=True,file=sys.stderr)
@@ -252,6 +252,7 @@ def train(spec):
     optimizer.zero_grad(set_to_none=True)
     order=list(range(len(train_data)));rnd.shuffle(order)
     for step in range(steps):
+        begin=time.monotonic()
         for j in range(accum):
             index=(step*accum+j)%len(order)
             if index==0 and step>0:rnd.shuffle(order)
@@ -263,6 +264,8 @@ def train(spec):
         optimizer.step();optimizer.zero_grad(set_to_none=True)
         if step==0 or (step+1)%5==0 or step+1==steps:
             print(f"Étape {step+1}/{steps} · perte {float(loss.detach().item())*accum:.4f}",flush=True)
+        part=float(spec.get("part") or 1)
+        if part<1:time.sleep(min(60,(time.monotonic()-begin)*(1-part)/part))   # part de la carte choisie dans « Configuration »
     print("Évaluation du candidat…",flush=True)
     candidate=evaluate(torch,tok,model,device,valid_data)
     result=decision(baseline,candidate)

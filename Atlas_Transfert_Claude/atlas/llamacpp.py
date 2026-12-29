@@ -283,6 +283,9 @@ class LlamaCpp:
                 "--sleep-idle-seconds", str(IDLE.get(self._settings()[1], 300))]
         if model.get("mmproj"):
             args += ["--mmproj", model["mmproj"]]
+        threads = getattr(self.engine, "threads", int)()
+        if threads:
+            args += ["-t", str(threads)]
         env = gpu.apply(os.environ, cfg)
         env.setdefault("LLAMA_ARG_CACHE_RAM", CACHE_MIB)
         args += model.get("args") or []
@@ -297,7 +300,7 @@ class LlamaCpp:
 
     def _settings(self):
         """Réglages qui demandent de relancer le moteur quand ils changent."""
-        return {k: v for k, v in gpu.load(self.path).items() if k != "known"}, self.engine.hub.mode if self.engine.hub else ""
+        return {k: v for k, v in gpu.load(self.path).items() if k != "known"}, self.engine.hub.mode if self.engine.hub else "", getattr(self.engine, "threads", int)()
 
     def load(self, name, ctx):
         """Charge cette IA. Sans effet si elle est déjà là avec un contexte suffisant."""

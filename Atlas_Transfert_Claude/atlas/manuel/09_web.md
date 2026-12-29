@@ -11,10 +11,10 @@ questions: apprendre un site entier ; lire tout un forum ; donner un lien à atl
 mots: site forum lien adresse cours tutoriel tuto discussion apprendre surfer pages wikipedia
 voir: apprendre-site-suivi apprendre-site-reglages windows-fluide explorateur-lancer veille
 Tu colles un lien, et Atlas lit tout ce site : rubriques, discussions, tutoriels, cours, PDF, schémas et photos. Il n'ouvre jamais un autre site.
-Pourquoi: Il en tire des fiches de savoir-faire (pannes, causes, mesures, solutions, méthodes) et une conclusion. Le chat s'en sert ensuite pour te répondre.
+Pourquoi: Il en tire des fiches de savoir-faire (pannes, causes, mesures, solutions, méthodes) dès les premières pages. La première fiche est disponible pendant la lecture ; les suivantes par lots de cinq pages ou après environ une minute d'attente, lors de la prochaine étape. Le chat peut déjà les utiliser. Les fiches intermédiaires sont remplacées seulement quand la consolidation finale a réussi.
 Comment: Ouvre « Apprendre un site », dans « Apprentissage ». | Colle l'adresse du site. | Écris ce que tu veux savoir faire, si tu as un but précis : ces pages passent en premier. | « Seulement cette partie du site » limite la lecture à la rubrique de ton lien. | Appuie sur « Apprendre ce site ».
 Exemple: Un forum d'électronique, avec « Dépanner des alimentations ».
-Conseil: Sur un site immense, colle le lien d'une rubrique et choisis « Seulement cette partie du site ». La lecture attend quand tu te sers du PC : voir « Garder Windows fluide ». Une fiche peut contenir une erreur : les sources sont en bas, vérifie avant de toucher au 230 V.
+Conseil: Sur un site immense, colle le lien d'une rubrique et choisis « Seulement cette partie du site ». La lecture attend quand tu te sers du PC : voir « Choisir quand Atlas apprend ». Une fiche peut contenir une erreur : les sources sont en bas, vérifie avant de toucher au 230 V.
 
 ## apprendre-site-suivi | Suivre la lecture d'un site
 ouvre: site-open
@@ -23,11 +23,11 @@ montre: #site-list
 questions: où en est la lecture du site ; mettre en pause l'apprentissage d'un site ; voir les fiches de savoir-faire ; oublier un site
 mots: progression pause reprendre fiches conclusion oublier nouveautés
 voir: apprendre-site apprendre-site-reglages filtrer-notes
-« Mes sites » montre les pages apprises, le temps restant, puis la conclusion et les fiches de chaque site.
+« Mes sites » montre les pages apprises, le temps restant et les fiches disponibles au fur et à mesure, marquées « en cours de lecture », puis la conclusion.
 Pourquoi: Une page prend souvent 30 à 60 secondes : un gros forum demande plusieurs heures. Le chat passe toujours avant.
 Comment: « Mettre en pause » garde tout ; « Reprendre » continue à la page suivante. | « Faire les fiches maintenant » conclut avec ce qui est déjà lu. | « Continuer » lit la suite quand la limite de pages est atteinte. | « Chercher les nouveautés » repasse dans les rubriques d'un site terminé. | « Oublier ce site » efface ses notes et ses fiches.
 Exemple: Tu fermes Atlas le soir : le lendemain, la lecture repart toute seule où elle s'était arrêtée.
-Conseil: « Dernières pages ouvertes » dit pourquoi une page n'a pas été gardée : réservée aux membres, refusée aux robots, déjà vue ou sans information.
+Conseil: Les thèmes des fiches, y compris celles reçues des PC autorisés, orientent automatiquement ACEE, DNGE et ANRE si l'intelligence évolutive et son programme web sont actifs. Seules les matières ayant des exercices vérifiables sont entraînées par cette voie ; le texte d'une fiche n'est pas une réponse d'examen. « Dernières pages ouvertes » dit pourquoi une page n'a pas été gardée : réservée aux membres, refusée aux robots, déjà vue ou sans information.
 
 ## apprendre-site-reglages | Régler la lecture des sites
 ouvre: site-open
@@ -93,9 +93,9 @@ mots: veille thèmes domaines collecte documentation
 voir: veille-profonde veille-suivi veille-rythme explorateur-lancer apprendre-site
 La veille étudie tes thèmes dans les sites de ta liste, l'un après l'autre, et garde le résultat dans la mémoire locale.
 Pourquoi: Tu peux ensuite poser tes questions hors ligne. L'explorateur, lui, choisit ses recherches sur tout le web. « Apprendre un site » lit un seul site en entier.
-Comment: Ouvre « Apprentissage web ». | Écris un thème par ligne et un site de confiance par ligne. | Ou déplie « Pack documentation officielle des langages » et coche tes langages. | Appuie sur « Enregistrer ».
+Comment: Ouvre « Apprentissage web ». | Écris un thème par ligne et un site de confiance par ligne. | Ou déplie « Pack documentation officielle des langages » et coche tes langages. | Ou déplie « Pack intelligence artificielle et réseaux neuronaux » et ajoute les thèmes et domaines pédagogiques à ta liste existante. | Coche « Activer la collecte périodique » si tu veux la veille en arrière-plan, puis appuie sur « Enregistrer ».
 Exemple: Thème « Programmation Python », site docs.python.org.
-Conseil: Jusqu'à 100 thèmes et 500 sites. Retire de la liste un site qui ne t'intéresse pas, comme Wikipédia : Atlas n'ouvre que les sites écrits ici. La veille ne modifie pas le modèle.
+Conseil: Jusqu'à 100 thèmes et 500 sites. Retire de la liste un site qui ne t'intéresse pas, comme Wikipédia : Atlas n'ouvre que les sites écrits ici. La veille ne modifie pas le modèle. En mode Indépendance stricte, elle collecte le texte brut sans LLM ; les thèmes vérifiables orientent ACEE, DNGE et ANRE si leur programme web est activé. Les réponses aux exercices viennent de calculs indépendants, non des pages.
 
 ## veille-profonde | La lecture approfondie de tes thèmes
 ouvre: learning-open

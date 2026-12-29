@@ -23,6 +23,47 @@ La fenêtre de démarrage et la page du téléphone prennent aussi le thème cho
 
 > **Projet expérimental.** Les versions portent le suffixe `-exp`. Lis [Ce qui est vérifié](#ce-qui-est-vérifié-et-ce-qui-ne-lest-pas) avant de t'y fier.
 
+## En préparation : 0.69 (expérimentale, pas encore publiée)
+
+- **Compétences enchaînées** : en Indépendance stricte, Atlas compose jusqu'à huit étapes vérifiées, par exemple « Convertis 0x2A en décimal puis ajoute 5 », et un routeur appris reconnaît ces demandes en français et en anglais.
+- **Réponses tirées de ses notes** : synthèse par aspects, comparaison de deux sujets et questions en quatre langues, toujours avec les extraits cités et ce qui manque.
+- **Petits réseaux** : ils peuvent s'aider, fusionner, se réduire ou apprendre l'un de l'autre. Un changement n'est gardé que s'il réussit l'examen.
+- **Programmes et savoir-faire** : graphes de programmes, projet de trois fichiers et savoir-faire appris par exemples, dans un domaine borné.
+
+Voir le [manuel](docs/MANUEL.md#cooperation-native), l'[historique](Atlas_Transfert_Claude/HISTORIQUE.md) et la [note de développement](Atlas_Transfert_Claude/docs_transfert/PLAN_067_AUTONOMIE.md). Ces fonctions ne remplacent pas un modèle de langage.
+
+## Nouveautés de la 0.66 (expérimentale)
+
+La 0.66.0 réunit les travaux des versions 0.65, 0.65.1 et 0.65.2, qui n'ont pas été publiées à part.
+
+- Réponses sans modèle de langage en Indépendance stricte : recherche sourcée dans les notes, calculs techniques, lecture des fichiers joints et petites fonctions Python vérifiées. Atlas s'abstient quand il ne sait pas.
+- « Ses progrès » relie les sources autorisées, les compétences et les réseaux. Les anciennes réussites sont contrôlées à nouveau, et une régression est signalée.
+- Cohérence des longues discussions, et moteur Strata facultatif.
+
+- 0.66.1 : la sauvegarde portable retire les anciennes copies de la base devenues inutiles, au lieu de grossir jusqu'au quota.
+- Sauvegardes parallèles sur plusieurs disques/NAS, reprise ciblée, historique vérifié, suivi par destination et dans le chat. Option de sauvegarde portable (base, réseaux entraînés, projets, skills, agents, voix) et reprise contrôlée sur un nouveau PC.
+- Indication d'apprentissage neuronal fondée sur le fichier installé et les ressources, sans remplacer les badges du catalogue.
+- Installation automatique d'une IA locale adaptée ; les anciens alias Atlas restent facultatifs.
+- Curseurs de ressources en complément des champs numériques.
+- Mini-datacenter : 15 familles d'exercices modulaires, choix de 1 à 1 000 cycles et ×1 à ×10, démarrage automatique à la disponibilité d'un appareil autorisé, progression et reprise d'un réseau.
+- Apprentissage autonome : dix nouvelles familles d'exercices calculables par rapport à la 0.64, priorités issues des observations autorisées et corrections approuvées, sans apprendre des réponses non vérifiées.
+- Fiches de savoir-faire disponibles pendant la lecture ; entraînement automatique des matières vérifiables prioritaires, y compris les fiches reçues. Bilan d'examens ACEE comparables et révision des compétences. Professeur local déterministe (opt-in).
+- Imports locaux Markdown de skills et agents, fidélité de la référence vocale et écoute de l'original, reprise du Studio dans une copie avec tests figés.
+- Neural Live : historique de notes, nombre de consultations/solutions neuronales réellement utilisées, mesures de sorties sur un lot, compétences ACEE, activité Guardian et affectations du cluster. Le rendu et les thèmes restent les mêmes. Les résultats neuronaux précalculés et vérifiés sont facultatifs dans le chat.
+
+Les notes de développement [0.65](Atlas_Transfert_Claude/docs_transfert/PLAN_065.md) et [0.66](Atlas_Transfert_Claude/docs_transfert/PLAN_066_COGNITION.md) distinguent les changements réalisés des travaux restant à valider.
+
+## Nouveautés de la 0.64 (expérimentale)
+
+- **Apprendre ensemble** : les PC autorisés échangent réseaux neuronaux, exercices, connaissances et corrections, sans doublons. Par défaut, seuls les réseaux et exercices voyagent ; les discussions et souvenirs nécessitent le réglage « Tout » sur les deux PC et une liaison permanente.
+- **Réseau de calcul** : reconnexion automatique, appareils désactivables sans les retirer, et avis des experts des PC reliés.
+- **Croissance et Neural Live** : les machines disponibles priorisent les réseaux faibles ; les nouveaux neurones sont visibles. Un agrandissement est activé seulement si son examen local s'améliore.
+- **Fiabilité** : les sauvegardes et activations neuronales sont protégées contre les écritures concurrentes ; les résultats invalides ou expirés sont écartés. Les corrections de la 0.63.2 sont conservées.
+
+Le CPU reste utilisable sans carte graphique. NVIDIA peut accélérer PyTorch avec CUDA ; sur AMD sous Windows, le moteur neuronal utilise le CPU lorsque l'accélération n'est pas disponible. L'inférence locale et l'entraînement sont deux fonctions distinctes. Les gains sur des GPU physiques et un parc hétérogène ne sont pas garantis par les tests CPU. Ce réseau ne transforme pas les RAM/VRAM des appareils en mémoire unique et ne rend pas le modèle de chat autonome.
+
+Voir le [manuel](docs/MANUEL.md#savoir-partage), l'[historique](Atlas_Transfert_Claude/HISTORIQUE.md) et les [corrections de fiabilité](Atlas_Transfert_Claude/docs_transfert/FIABILITE_NEURONALE.md).
+
 ## Sommaire
 
 - [Installer Atlas](#installer-atlas)
@@ -112,6 +153,7 @@ un premier examen et lancer une première leçon. Rien ne démarre sans un clic,
 - **Se relier à ton quotidien**, si tu l'ouvres : Gmail, Agenda et Drive, un navigateur à part, tes logiciels Windows et ton téléphone.
 - **Appeler du renfort**, si tu le veux : IA en ligne gratuites, outils MCP ou autres PC.
 - **Expérimenter** : fabriquer une variante d'une IA et la comparer à l'originale sur les mêmes questions.
+- **Régler sa puissance** : « Configuration » dose le processeur, la carte graphique et la mémoire, et choisit quand Atlas apprend. « Tout arrêter » coupe tout jusqu'à « Reprendre ».
 - **Protéger ton PC** : arrêt si la carte graphique chauffe trop, bouton « Tout arrêter », contrôle de tes appareils, de ton site et de ton code.
 
 ![Le catalogue des IA](docs/captures/catalogue.webp)
@@ -162,8 +204,11 @@ Tu écris en bas de l'écran. Entrée envoie, Maj+Entrée va à la ligne, Échap
 | [Options du message](docs/MANUEL.md#options-message) | Un bouton montre ou cache tous les réglages ci-dessous. Cachés, ils restent actifs, et ce que tu as changé est écrit à côté. |
 | [Mode](docs/MANUEL.md#mode-chat) | « Généraliste » pour tout, « Développeur » pour le code. |
 | [Style](docs/MANUEL.md#style-reponse) | Normal, Concis, Détaillé, Pédagogue, Formel ou Personnalisé. |
+| [Cohérence des discussions](docs/MANUEL.md#coherence-discussion) | Contexte structuré, rappel et relecture locale facultative. |
 | [Agent et Skills](docs/MANUEL.md#agent-chat) | Ajoute un spécialiste ou une méthode à la consigne, tout seul ou selon ton choix. |
 | [Internet](docs/MANUEL.md#internet-chat) | Automatique, Forcé, Désactivé, ou Approfondie : jusqu'à 12 pages lues, puis un rapport avec ses sources. |
+| [Vraies photos et brochages](docs/MANUEL.md#photo-originale) | Atlas affiche l'image d'origine avec son lien, ou dit qu'il n'a rien trouvé. Les broches des ESP32-WROOM-32 et 32E sont comparées à un tableau vérifié. |
+| [Documents cités](docs/MANUEL.md#documents-cites) | [M1] vient de ta mémoire, [S1] du web : le titre est sous la réponse, et un numéro inventé est signalé. |
 | [Réflexion](docs/MANUEL.md#reflexion) | Le modèle réfléchit avant de répondre : plus lent, meilleur sur les questions difficiles. |
 | [Réflexion automatique](docs/MANUEL.md#reflexion-automatique) | Allumée seulement quand la question est difficile, ou quand tu dis qu'il a mal compris. |
 | [Quand il répond à côté](docs/MANUEL.md#comprendre-demande) | Il garde ta demande et le début de la discussion en tête, consulte son manuel et repart de ta question si tu le corriges. |
@@ -562,7 +607,7 @@ Atlas essaie chaque répartition pour de vrai et garde la plus rapide : un appar
 | [Ajouter un appareil](docs/MANUEL.md#parc-ajouter) | Un code à photographier ou une ligne à coller, valable une fois. |
 | [Une IA sur plusieurs appareils](docs/MANUEL.md#parc-ia) | Pose des couches, ou des experts d'un modèle MoE, sur d'autres appareils, avec des cartes AMD et NVIDIA mélangées. Ce qui ne tient dans aucune mémoire est relu sur le SSD, très lentement. Si un appareil disparaît, la réponse reprend sans lui. |
 | [Ressources autorisées](docs/MANUEL.md#parc-limites) | Cœurs, mémoire, batterie, température, « seulement pendant la charge ». |
-| [Petits réseaux à plusieurs](docs/MANUEL.md#parc-reseaux) | Concours d'architectures et apprentissage fédéré pour l'usine neuronale (DNGE). Lancés seuls quand un appareil est libre ; le PC continue s'il s'en va. |
+| [Petits réseaux à plusieurs](docs/MANUEL.md#parc-reseaux) | Concours, apprentissage fédéré, croissance et perfectionnement pour DNGE. Exercices modulaires, 1–1 000 cycles et ×1–×10 ; démarrage automatique dès qu'un appareil compatible est prêt (si autorisé), suivi et arrêt. Le PC continue si le dernier appareil s'en va. |
 | [Notes et fiches réparties](docs/MANUEL.md#parc-petites) | Chaque machine libre prend une page ou une fiche, avec une petite IA installée une seule fois ou l'IA de son propre Atlas. Ton PC contrôle chaque texte avant de le garder. |
 | [Coller une invitation](docs/MANUEL.md#parc-rejoindre) | Pour deux PC qui ne se trouvent pas tout seuls. |
 | [iPhone et Android sans installation](docs/MANUEL.md#parc-telephone) | Il aide dès que sa page est ouverte : petits réseaux et, sur un Android de 8 Go, notes et titres grâce à une petite IA. Il n'accélère pas le chat. |
@@ -670,8 +715,12 @@ Un second système, **expérimental**, à côté du modèle de langage. Ses rés
 | [Apparence](docs/MANUEL.md#apparence) | Cinq thèmes clairs, six sombres, ou comme Windows, dès la fenêtre de démarrage. |
 | [Mode expert](docs/MANUEL.md#mode-expert) | Montre tout le temps les outils et réglages avancés, sinon rangés à un clic. |
 | [Windows fluide](docs/MANUEL.md#windows-fluide) | Les tâches de fond attendent quand tu te sers du PC et reprennent en ton absence. |
+| [Configuration](docs/MANUEL.md#configuration) | Règle la puissance d'Atlas avec des curseurs, des profils et un horaire, et choisit quand il apprend. |
+| [Choisir quand Atlas apprend](docs/MANUEL.md#configuration-apprentissage) | Apprentissage web et lecture d'un site : seulement quand tu n'utilises pas le PC, et à l'intensité que tu veux. |
+| [Horaire de puissance](docs/MANUEL.md#configuration-horaire) | Un autre profil entre deux heures, par exemple « Puissant » la nuit. |
+| [Extrême](docs/MANUEL.md#extreme) | Apprentissage web et lecture des sites en permanence, même quand tu te sers du PC. |
 | [Protection du PC](docs/MANUEL.md#protection-pc) | Arrête Atlas si la carte graphique chauffe trop ou si la mémoire vive manque. |
-| [Tout arrêter](docs/MANUEL.md#tout-arreter) | Coupe ce qu'Atlas est en train de faire et libère la mémoire. |
+| [Tout arrêter](docs/MANUEL.md#tout-arreter) | Coupe tout ce que fait Atlas et libère la mémoire, jusqu'à « Reprendre ». |
 | [Atlas Neural Live](docs/MANUEL.md#neural-live) | Atlas en 3D et en direct : processus, cœurs, carte graphique, IA, experts, mémoire, appareils et paquets. Les neurones créés par Atlas y apparaissent un par un, en doré pendant 24 heures, avec un trait doré entre deux réseaux reliés. Uniquement du mesuré. Dans Atlas ou dans sa propre fenêtre, aux couleurs du thème choisi. |
 | [Le noyau](docs/MANUEL.md#noyau) | Ton PC et tes appareils un par un : connecté ou non, télécommande ou calcul, charge, agent et skill en cours. |
 | [Jauges](docs/MANUEL.md#charge-pc) | CPU, GPU, RAM et VRAM en direct, en bas du menu. |
@@ -911,3 +960,144 @@ Atlas embarque KaTeX (MIT), Mermaid (MIT), wllama et llama.cpp (MIT), avr8js, rp
 [Kyutai](https://huggingface.co/kyutai/tts-voices) (CC0). Belles voix, téléchargées à ta demande : Kokoro-82M (Apache 2.0), dont la voix Siwis vient du corpus
 SIWIS (CC BY 4.0), avec sherpa-onnx (Apache 2.0) et espeak-ng (GPL 3) ; Qwen3-TTS (Apache 2.0) avec llama.cpp (MIT). Les outils d'Arduino (compilateur GCC, GPL 3 ; socles, LGPL 2.1 et Apache 2.0), téléchargés à ta demande, viennent du site d'Arduino ; ceux de l'ESP32 (compilateur GCC, GPL 3 ; socle, LGPL 2.1 ; système ESP-IDF, Apache 2.0) viennent des dépôts d'Espressif ; la mémoire de démarrage du Pico (Raspberry Pi, en partie GPL 2) vient du dépôt de rp2040js. Les modèles, Ollama, Docker Desktop et les hébergeurs en ligne ont
 leurs propres conditions : vérifie celles du modèle que tu installes.
+
+### Strata (0.65.1, publié avec la 0.66)
+
+[Strata](https://github.com/T-Crypt/strata), moteur MoE local facultatif, peut être relié à Atlas par son API compatible OpenAI. [Détails et limites](Atlas_Transfert_Claude/docs_transfert/PLAN_0651_STRATA.md). 
+
+### Cohérence conversationnelle (0.65.2, publiée avec la 0.66)
+
+[Architecture, tests et limites](Atlas_Transfert_Claude/docs_transfert/PLAN_0652_COHERENCE.md).
+
+### Version 0.66.0-exp : mémoire cognitive et conservation des acquis
+
+La page **Ses progrès** relie les thèmes des sources et corrections autorisées aux compétences ACEE et réseaux DNGE actifs. Les révisions espacées des niveaux précédemment réussis utilisent les exercices d'entraînement séparés des examens ; une régression suspend la préférence native pour le domaine concerné. Nouvelles familles vérifiables : transfert, stockage et tension électrique. Les résultats natifs validés sont prioritaires en mode Évolution permanente si l'option des experts est activée et si la demande n'impose ni modèle, ni projet, ni outil. Le mini-datacenter dispose d'une comparaison des durées observées avant de disposer d'un réseau d'ordonnancement validé. La carte 3D relie les matières correspondantes sans inventer des synapses. Voir [note pour Claude](Atlas_Transfert_Claude/docs_transfert/PLAN_066_COGNITION.md). Indépendance générale, matières arbitraires et entraînement universel restent des objectifs.
+
+**0.66 (lot 2)** : composition automatique de procédures de calcul vérifiables, examen natif distinct de l'entraînement, provenance des notes et projets autorisés, apprentissage des choix de mutation par matière, capteurs AMD Linux quand disponibles. Le moteur de langage général et l'agrégation énergétique universelle restent des objectifs de recherche.
+
+**0.66** — Recherche locale documentée sans LLM sur des
+questions usuelles, logique en monde ouvert pour les faits, calculs
+techniques et composés en français, contrôle indépendant de la voie native.
+Les moteurs LLM existants restent disponibles ; l'autonomie générale n'est
+pas démontrée.
+
+**0.66** — Prototype d'interprétation appris sans LLM, pour
+trois intentions documentaires. Entraînement local et contrôle séparé.
+
+**0.66** — Continuité documentaire dans une même discussion,
+simulation CC idéale et apprentissage neuronal des résistances en parallèle.
+
+**0.66 (lot 6)** — Connaissances web : repérage de déclarations
+simples et oppositions lexicales, sans promotion automatique dans les
+faits ACEE et sans faire passer les extraits pour des preuves.
+
+**0.66 (lot 7)** — Exemples de programmation Python sans LLM
+en mode strict : factorielle, PGCD, tri et primalité, contrôlés avant
+restitution. Ce registre est fermé, non un générateur de code général.
+
+**0.66 (lot 8)** — Raisonnement conditionnel à partir de
+déclarations et règles universelles explicites dans les fiches web ;
+sources par étape et prise en compte des négations. Sans LLM en mode strict.
+
+**0.66 (lot 9)** — Analyse extractive locale des documents
+joints (texte, recherche, comptage et limites visibles), avec conservation
+des règles de confidentialité et sans appel au LLM.
+
+**0.66 (lot 10)** — Composition typée de fonctions Python
+sans LLM : assemblage de primitives, test des résultats et de la
+non-modification des données avant remise du code.
+
+**0.66 (lot 11)** — Apprentissage documentaire des sigles
+déclarés dans les fiches publiques, recherche de leur développement
+et gestion prudente des ambiguïtés sans LLM.
+
+**0.66 (lot 12)** — Interprète local des reformulations de
+programmation, plan typé, essai sur données explicites et révision
+contrôlée dans la même discussion. Domaine fermé, non programmation
+générale.
+
+**0.66 (lot 13)** — Plan de plusieurs demandes indépendantes
+en mode strict, orchestrant les compétences natives existantes et
+signalant les abstentions, sans exécuter des tâches système.
+
+**0.66 (lot 14)** — Essai autonome d'une autre implémentation
+connue lorsque le programme natif échoue, double contrôle et abstention
+si le repli échoue à son tour.
+
+**0.66 (lot 15)** — Synthèse inductive à partir d'exemples :
+Atlas compose une expression Python nouvelle dans une grammaire typée,
+sans LLM ni exécution du texte utilisateur. En mode strict, demande
+« Apprends une fonction : », puis quatre exemples minimum et un bloc
+« Vérifie : » de deux entrées inédites minimum. Entiers, chaînes et
+résultats booléens ; aucune garantie de généralisation hors exemples.
+Le rapport « Ses progrès » indique les validations réussies.
+
+**0.66 (lots 16–19)** — Reprises documentaires du dernier
+échange, explication de la voie réellement comprise, correction de
+fonctions par nouveaux exemples (contrôles historiques conservés,
+sauf correction explicite) et composition de traitements de données
+avec conditions, parcours et agrégations. Banc de quatre mini-applications
+(stocks, capteurs, documents, scolarité), interprète et artefact Python
+testés séparément ; aucune exécution de projet utilisateur. Fonctionne
+localement sur CPU sans LLM en mode strict. La compréhension universelle,
+la programmation libre et l'autonomie générale restent non démontrées.
+
+### Version 0.69.0-exp, en préparation : coopération des compétences et évolution vérifiable
+
+Version basée sur la 0.66, pas encore publiée. Le mode strict accepte une chaîne typée
+de huit étapes au maximum, avec transfert de valeurs entre compétences,
+par exemple « Convertis 0x2A en décimal puis ajoute 5 ». Il distingue la
+consultation d'un résultat neuronal réellement publié et vérifié du calcul
+exact de secours. ACEE étudie trois niveaux de composition, DNGE/ANRE disposent
+d'un exercice composé à partitions séparées et DNGE compare une amorce d'encodeur
+transférée à une initialisation fraîche, à budget égal. L'apprentissage fédéré
+contrôle localement chaque moyenne et peut conserver les poids précédents.
+« Projet natif : » propose trois fichiers Python issus de la grammaire validée
+existante. « Ses progrès » indique les contrôles réservés et abstentions ;
+aucune mesure d'intelligence générale n'est estimée. Aucune suppression de mode
+ou changement de thème ; Ollama reste disponible. Voir la note
+[Claude 0.67](Atlas_Transfert_Claude/docs_transfert/PLAN_067_AUTONOMIE.md).
+
+[Manuel : collaboration neuronale, chaînes et projets natifs](docs/MANUEL.md#cooperation-native).
+
+**0.69 — lot d'approfondissement** : routeur neuronal local entraîné par
+classification douce sur des formulations FR/EN, extraction et contrôle
+séparés des arguments ; fusion expérimentale de réseaux de même architecture
+avec validation et test scellé ; inférence causale exacte sur modèles binaires
+fournis ; savoir-faire numériques réutilisables dans la bibliothèque de skills
+existante, avec création explicitement demandée et contrôles réservés.
+[Manuel : routeur appris et savoir-faire natifs](docs/MANUEL.md#intelligence-native).
+
+**0.69 — approfondissement multimoteur :** une synthèse documentaire par
+aspects, un graphe de programmes natifs à branches et sorties multiples,
+la division/recomposition contrôlée de groupes neuronaux, la médiane
+fédérée si la moyenne régresse et un examen multimoteur sans apprentissage
+du corpus d'examen. Les contrôles internes ne prouvent pas l'autonomie
+universelle. Voir le [manuel](docs/MANUEL.md#intelligence-native).
+
+**0.69 — distillation entre architectures :** DNGE compare sur CPU deux
+entraînements identiques en budget, l'un imitant un donneur archivé de la
+même tâche. Le transfert doit battre le témoin et le réseau actif sur
+validation, puis ne pas régresser sur le test scellé. Aucun LLM requis ;
+le transfert reste limité aux tâches compatibles.
+
+**0.69 — contexte documentaire et induction conditionnelle :** comparaison
+FR/EN de deux sujets sur un aspect à partir d'extraits actifs ; reprise d'un
+autre aspect dans la même discussion. La synthèse inductive peut aussi
+chercher une condition numérique et deux expressions à partir d'exemples.
+L'examen externe contrôle une nouvelle entrée, distincte des exemples.
+En secours, un pas fédéré réduit peut conserver les progrès utiles de
+contributions distribuées hétérogènes, sans accepter de régression mesurée.
+
+**0.69 — compression neuronale mesurée :** pour les matières presque
+parfaitement maîtrisées, comparaison de deux entraînements d'un réseau
+élagué (avec ou sans distillation). Activation uniquement à taille
+réduite et sans régression de validation ni du meilleur test scellé.
+
+**0.69 — lots 7 à 12, nouveaux moteurs natifs expérimentaux :** questions
+documentées FR/EN/ES/DE, extraits locaux sourcés, vérification de l'intégrité
+des pages collectées avant priorisation du curriculum, regroupement/tri/
+limitation dans les programmes natifs, archivage d'un réseau distribué
+alternatif vérifié pour la distillation, bilan d'examen par couverture,
+réponses et rejets. Ce périmètre reste borné : ni génération libre ni
+indépendance universelle des LLM démontrée.
