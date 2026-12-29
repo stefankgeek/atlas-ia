@@ -42,6 +42,13 @@ Toutes ces fonctions marchent sans modèle de langage, sur le processeur, dans d
 
 Code : `atlas/evolutive/`, `atlas/parc/apprentissage.py`. Tests : `tests/test_cooperation_067.py`, `tests/test_intelligence_067.py`, `tests/test_autonomy_067.py`. Limites : `docs_transfert/PLAN_067_AUTONOMIE.md`.
 
+## 0.66.1 : la sauvegarde ne grossit plus sans fin
+- Sauvegarde portable : chaque passage ajoutait une base complète dans `recovery_objects` sans jamais retirer les anciennes, même avec 0 version historique. Les copies qu'aucune version conservée n'utilise sont maintenant retirées, une heure au moins après leur écriture. Le retrait a lieu aussi avant la copie, pour débloquer une destination arrivée au quota.
+- Les copies interrompues sont retirées, sur la destination et sur le PC (dossiers temporaires d'une base entière après une fermeture d'Atlas).
+- « Synchroniser aussi après de nouveaux savoir-faire » attend 15 minutes entre deux passages quand la base complète est sauvegardée, au lieu d'une minute.
+- La place occupée et la place libérée s'affichent sous chaque destination.
+- Un catalogue ou un manifeste illisible bloque tout retrait de copie portable. Les fiches archivées restent toujours conservées.
+
 ## Nouveau v0.66.0 : répondre sans modèle de langage, et garder ses acquis
 
 Publiée le 29 décembre 2026. Elle contient aussi les versions 0.65.0, 0.65.1 et 0.65.2 décrites plus bas, qui n'ont pas été publiées à part.

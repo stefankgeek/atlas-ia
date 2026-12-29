@@ -40,6 +40,7 @@ La 0.66.0 réunit les travaux des versions 0.65, 0.65.1 et 0.65.2, qui n'ont pas
 - « Ses progrès » relie les sources autorisées, les compétences et les réseaux. Les anciennes réussites sont contrôlées à nouveau, et une régression est signalée.
 - Cohérence des longues discussions, et moteur Strata facultatif.
 
+- 0.66.1 : la sauvegarde portable retire les anciennes copies de la base devenues inutiles, au lieu de grossir jusqu'au quota.
 - Sauvegardes parallèles sur plusieurs disques/NAS, reprise ciblée, historique vérifié, suivi par destination et dans le chat. Option de sauvegarde portable (base, réseaux entraînés, projets, skills, agents, voix) et reprise contrôlée sur un nouveau PC.
 - Indication d'apprentissage neuronal fondée sur le fichier installé et les ressources, sans remplacer les badges du catalogue.
 - Installation automatique d'une IA locale adaptée ; les anciens alias Atlas restent facultatifs.

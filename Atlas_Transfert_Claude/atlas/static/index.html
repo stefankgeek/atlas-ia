@@ -1646,18 +1646,18 @@ docs.ollama.com"></textarea></label>
         <label class="field">Support de la bibliothèque<select id="vault-kind"><option value="local">Disque dur / SSD local</option><option value="nas">NAS Synology / partage réseau monté</option></select></label>
         <label class="field">Dossier existant (chemin absolu)<span class="path-row"><input id="vault-path" placeholder="Z:\Atlas ou \\NAS\Atlas"><button id="vault-pick" type="button" class="secondary">Parcourir</button></span></label>
         <div class="form-grid">
-          <label class="field">Quota de bibliothèque (Gio)<input id="vault-budget" type="number" min="1"></label>
+          <label class="field">Quota de bibliothèque (Gio)<input id="vault-budget" type="number" min="1" title="Place maximale qu'Atlas peut occuper sur cette destination. Arrivé au quota, il ne copie plus rien."></label>
           <label class="field">Synchronisation (minutes)<input id="vault-interval" type="number" min="5"></label>
           <label class="field">Nombre maximum de sources Web<input id="vault-sources" type="number" min="250" max="1000000"></label>
-          <label class="field">Versions historiques à garder<input id="vault-history" type="number" min="0" max="30" value="3"></label>
+          <label class="field">Versions historiques à garder<input id="vault-history" type="number" min="0" max="30" value="3" title="Chaque version garde une base complète, et une seconde avec la sauvegarde portable. 0 : seulement la dernière sauvegarde."></label>
         </div>
         <div id="vault-extra-list" class="notes-list"></div>
         <div class="button-row"><button id="vault-add" type="button" class="secondary">Ajouter une destination</button></div>
         <label class="memory-toggle"><input id="vault-enabled" type="checkbox"> Activer l'archivage automatique</label>
         <label class="memory-toggle"><input id="vault-db" type="checkbox"> Sauvegarder aussi la base complète (conversations et corrections privées)</label>
-        <label class="memory-toggle"><input id="vault-learning" type="checkbox" checked> Synchroniser aussi après de nouveaux savoir-faire</label>
+        <label class="memory-toggle"><input id="vault-learning" type="checkbox" checked title="Au plus une fois par minute pour les fiches seules, toutes les 15 minutes si la base complète est sauvegardée."> Synchroniser aussi après de nouveaux savoir-faire</label>
         <label class="memory-toggle"><input id="vault-intelligence" type="checkbox"> Sauvegarde portable : poids neuronaux, apprentissage, projets, skills, agents et voix (données privées)</label>
-        <p class="hint">Le partage doit être monté et accessible. Atlas garde l'index SQLite actif sur ce PC ; les objets documentaires et la sauvegarde sont sur chaque destination choisie. Les destinations se synchronisent indépendamment en parallèle. Un échec est réessayé automatiquement ; le débit est réduit pendant les réponses du chat. L’historique conserve les versions validées (0 : désactivé). La sauvegarde portable exclut les modèles téléchargés, clés et liaisons propres au PC. Pour restaurer, choisis le dossier AtlasVault ou une de ses versions dans « Reprendre mes données ». Les documents archivés restent même après une modification locale. Utilise un dossier privé.</p>
+        <p class="hint">Le partage doit être monté et accessible. Atlas garde l'index SQLite actif sur ce PC ; les objets documentaires et la sauvegarde sont sur chaque destination choisie. Les destinations se synchronisent indépendamment en parallèle. Un échec est réessayé automatiquement ; le débit est réduit pendant les réponses du chat. L’historique conserve les versions validées (0 : désactivé). Les copies portables qu’aucune version conservée n’utilise sont retirées à chaque passage, une heure au moins après leur écriture. La sauvegarde portable exclut les modèles téléchargés, clés et liaisons propres au PC. Pour restaurer, choisis le dossier AtlasVault ou une de ses versions dans « Reprendre mes données ». Les documents archivés restent même après une modification locale. Utilise un dossier privé.</p>
         <div class="button-row"><button id="vault-save" class="primary">Enregistrer</button><button id="vault-sync" class="secondary">Synchroniser maintenant</button><button id="vault-cancel" class="secondary hidden">Arrêter</button></div>
         <div id="vault-progress-list" class="notes-list" aria-live="polite"></div>
         <p id="vault-status" class="hint"></p>
