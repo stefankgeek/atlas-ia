@@ -91,7 +91,7 @@ class Worker:
     def plan(self):
         """File vide : les moteurs choisissent eux-mêmes leur prochaine activité (curiosité)."""
         today = time.strftime("%Y-%m-%d")
-        language_due = "acee.study" in self.allowed and (not self.store.get_meta("understanding_report") or not self.store.get_meta("program_language_report"))
+        language_due = "acee.study" in self.allowed and (not self.store.get_meta("understanding_report") or not self.store.get_meta("program_language_report") or not self.store.get_meta("cooperation_067_benchmark"))
         if "report.daily" in self.allowed and (self.store.get_meta("last_report_day") != today or language_due):
             return ("report.daily", {"day": today}, 10)
         if "atlas.expert" in self.allowed and (nid := expertise.next_publication(self.store)) is not None:
@@ -207,7 +207,7 @@ class Worker:
             evidence[how]=[wins+int(gain),n+1]
             change["plasticité"]=evidence
         if fails >= 3:          # trois essais sans progrès : repos de plus en plus long, puis des entraînements plus longs
-            change = {"échecs": 0, "tours": row["tours"] + 1, "repos": time.time() + min(7, 2 ** row["tours"]) * DAY}
+            change.update({"échecs": 0, "tours": row["tours"] + 1, "repos": time.time() + min(7, 2 ** row["tours"]) * DAY})
             self.store.log("dnge", f"« {tasks_data.get(name)['titre']} » : trois essais sans progrès mesuré. Repos, puis des entraînements plus longs.")
         self.rest("dnge_carnet", name, change)
         if r["accepted"] and name == machines.NAME:
@@ -300,6 +300,11 @@ class Worker:
             from .report import daily
             rep = daily(self.store, self.acee, p.get("day"))
             if "acee.study" in self.allowed:
+                from .cooperation import benchmark as cooperation_benchmark
+                result=cooperation_benchmark(self.store,rep["jour"],stop=self.should_stop)
+                if result is None:
+                    return {"jour":rep["jour"],"résumé":"Contrôle des chaînes interrompu."}
+                rep["coopération_native"]=result
                 from .benchmark import run as native_benchmark, run_language
                 rep["benchmark_natif"]=native_benchmark(self.acee,rep["jour"])
                 rep["benchmark_langage_natif"]=run_language(self.acee,rep["jour"])

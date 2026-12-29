@@ -7,7 +7,7 @@ import unicodedata
 import sqlite3
 from contextlib import closing
 
-from . import eteint, recipes
+from . import eteint, recipes, cooperation
 
 SHEETS = {"conc-led-resistance":"led", "conc-resistance-puissance":"puissance",
           "conc-regulateur-lineaire":"regulateur", "conc-adc-diviseur":"diviseur"}
@@ -50,6 +50,8 @@ ACEES = {"calcul": ("arithmétique",), "code": ("logique",), "electronique": ("a
          **{m: ("mathématiques IA",) for m in ("scalaire", "activation", "perte", "evaluation")}}
 
 ACEES.update({m:("calculs techniques",) for m in ("transfert","stockage","tension","parallele")})
+for m in ("bases","logiquenum"):
+    ACEES[m] += (cooperation.DOMAIN,)
 
 def web_topics(title, text):
     flat = unicodedata.normalize("NFKD", str(title) + " " + str(text)).encode("ascii", "ignore").decode().lower()
@@ -108,7 +110,7 @@ def acee_domains(matter):
 def network_matters(name):
     return {"addition": ("calcul","proportions"), "ohm": ("electronique",),
             "résistances": ("series","electronique"), "parité": ("logiquenum",),
-            "hexadécimal": ("bases",), "parenthèses": ("code",), "inversion": ("texte",)}.get(name, ())
+            "hexadécimal": ("bases",), "parité-hex-somme": ("bases","calcul","logiquenum"), "parenthèses": ("code",), "inversion": ("texte",)}.get(name, ())
 
 
 def web_priority(name, counts):
@@ -116,7 +118,7 @@ def web_priority(name, counts):
         matter = name.split("-")[1]
         return sum(counts.get(m,0) for m in recipes.CHAINS[matter]) if matter in recipes.CHAINS else counts.get(matter,0)
     return sum(counts.get(m,0) for m in {"addition": ("calcul","proportions"), "ohm": ("electronique",),
-                "résistances": ("series","electronique"), "parité": ("logiquenum",), "hexadécimal": ("bases",),
+                "résistances": ("series","electronique"), "parité": ("logiquenum",), "hexadécimal": ("bases",), "parité-hex-somme": ("bases","calcul","logiquenum"),
                 "parenthèses": ("code",), "inversion": ("texte",)}.get(name, ()))
 
 

@@ -8,7 +8,7 @@ import re
 import sys
 
 from . import (native_answers,code_skill,code_pipeline,program_language,
-               program_workbench,web_aliases,web_claims,understanding,synthesis,context_learning,structured_program)
+               program_workbench,web_aliases,web_claims,understanding,synthesis,context_learning,structured_program,cooperation)
 
 BATCH=re.compile(r"^\s*(?:réponds aux questions suivantes|reponds aux questions suivantes|"
                  r"réponds à ces demandes|reponds a ces demandes|"
@@ -18,6 +18,10 @@ MAX_TASKS=5
 
 def single(memory,evo,chat,text,allow_memory=True,context=True):
     """L'ordre des voies strictes du chat reste inchangé."""
+    if cooperation.recognizes(text):
+        if cooperation.AUDIT.match(text) and not allow_memory:
+            return "Bilan personnel indisponible sans mémoire.", {"llm":False,"unknown":True,"route":"coopération native 067"}
+        return cooperation.answer(evo.store,text,"strict")
     # Une spécification explicite ne doit pas être interprétée comme un calcul.
     if synthesis.recognizes(text):
         return context_learning.lesson(text,"strict",allow_memory and context)

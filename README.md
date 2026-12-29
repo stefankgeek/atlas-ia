@@ -1017,3 +1017,19 @@ avec conditions, parcours et agrégations. Banc de quatre mini-applications
 testés séparément ; aucune exécution de projet utilisateur. Fonctionne
 localement sur CPU sans LLM en mode strict. La compréhension universelle,
 la programmation libre et l'autonomie générale restent non démontrées.
+
+### Proposition 0.67.0-exp — coopération des compétences et évolution vérifiable
+
+Version candidate basée sur la 0.66. Le mode strict accepte une chaîne typée
+de huit étapes au maximum, avec transfert de valeurs entre compétences,
+par exemple « Convertis 0x2A en décimal puis ajoute 5 ». Il distingue la
+consultation d'un résultat neuronal réellement publié et vérifié du calcul
+exact de secours. ACEE étudie trois niveaux de composition, DNGE/ANRE disposent
+d'un exercice composé à partitions séparées et DNGE compare une amorce d'encodeur
+transférée à une initialisation fraîche, à budget égal. L'apprentissage fédéré
+contrôle localement chaque moyenne et peut conserver les poids précédents.
+« Projet natif : » propose trois fichiers Python issus de la grammaire validée
+existante. « Ses progrès » indique les contrôles réservés et abstentions ;
+aucune mesure d'intelligence générale n'est estimée. Aucune suppression de mode
+ou changement de thème ; Ollama reste disponible. Voir la note
+[Claude 0.67](Atlas_Transfert_Claude/docs_transfert/PLAN_067_AUTONOMIE.md).

@@ -125,3 +125,16 @@ avec conditions, parcours et agrégations. Banc de quatre mini-applications
 testés séparément ; aucune exécution de projet utilisateur. Fonctionne
 localement sur CPU sans LLM en mode strict. La compréhension universelle,
 la programmation libre et l'autonomie générale restent non démontrées.
+
+### Proposition 0.67.0-exp — coopération et autonomie vérifiable
+- Composition native typée : « Convertis 0x2A en décimal puis ajoute 5 », ou
+  « Chaîne native : » suivie d'étapes JSON ; résultats neuronaux uniquement
+  vérifiés, repli exact identifié.
+- ACEE : trois niveaux de composition, cursus et examens scellés indépendants.
+- DNGE/ANRE : exercice de parité d'une somme hexadécimale, transfert d'encodeur
+  expérimental comparé à l'initialisation fraîche sur la validation.
+- Mini-datacenter : moyenne fédérée vérifiée localement, repli individuel ou
+  conservation des poids précédents si elle régresse.
+- Projet natif : trois fichiers locaux proposés après vérification, non écrits ;
+  bilan de composition quotidien dans « Ses progrès ».
+- Note, limites et plan de recherche : [PLAN_067_AUTONOMIE.md](docs_transfert/PLAN_067_AUTONOMIE.md).

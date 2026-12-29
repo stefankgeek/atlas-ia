@@ -78,6 +78,30 @@ def average(rows):
     return [sum(w * n for w, (_, n) in zip(ws, rows)) / total for ws in zip(*(w for w, _ in rows))]
 
 
+def validated_merge(p, previous, rows, validation):
+    """Sélection locale uniquement sur la validation, jamais sur le test scellé.
+    Si la moyenne fédérée régresse, comparer les mises à jour individuelles
+    puis conserver l'ancienne version si aucune ne fait mieux.
+    """
+    n = appareil.count(p)
+    if not valid_weights(previous,n) or not validation:
+        raise ValueError("État fédéré ou jeu de validation invalide.")
+    rows = [(w,count) for w,count in rows if type(count) is int and count>0 and valid_weights(w,n)]
+    if not rows:
+        raise ValueError("Aucune mise à jour fédérée admissible.")
+    old = appareil.score(p,previous,validation)
+    merged = average(rows)
+    score = appareil.score(p,merged,validation) if valid_weights(merged,n) else -1
+    if 0 <= score <= 1 and score >= old:
+        return merged,score,"moyenne"
+    best, note, chosen = previous,old,"conservé"
+    for weights,_ in rows:
+        candidate = appareil.score(p,weights,validation)
+        if 0 <= candidate <= 1 and candidate > note:
+            best,note,chosen = weights,candidate,"individuel"
+    return best,note,chosen
+
+
 def grow(p, weights, add, rng):
     """Élargit les couches : ``add[k]`` neurones de plus dans la couche k. Chaque nouveau neurone copie un ancien et partage son travail : la réponse ne change presque pas."""
     parts, at = {}, 0
@@ -373,9 +397,9 @@ class Learning:
             good = [(w, len(part)) for (w, _), part in zip(answers, parts) if w]
             if not good:
                 raise ValueError("Aucun appareil n'a rendu son travail.")
-            weights = average(good)
-            note = round(appareil.score(p, weights, task["valid"]), 4)
-            table.append({"network": f"Tour {k + 1}", "params": appareil.count(p), "valid": note, "round": k + 1, "device": f"{len(good)} part{'s' if len(good) > 1 else ''}"})
+            weights, note, decision = validated_merge(p, weights, good, task["valid"])
+            note = round(note, 4)
+            table.append({"network": f"Tour {k + 1}", "params": appareil.count(p), "valid": note, "round": k + 1, "device": f"{len(good)} part{'s' if len(good) > 1 else ''} · {decision}"})
             if len(table) > 100:
                 table.pop(0)
             if best is None or note >= best["validation"]:

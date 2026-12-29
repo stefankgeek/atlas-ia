@@ -246,3 +246,13 @@ Pas d'import, d'accès fichiers/réseau ni de code arbitraire. Le code
 remis n'est pas appliqué au projet et sa validité hors tests reste
 à vérifier. Le rapport « Ses progrès » montre quatre cas d'usage
 synthétiques, pas un score de maîtrise de tous les domaines.
+
+## cooperation-native | Comment Atlas compose plusieurs compétences sans LLM
+ouvre: evotab:progres
+questions: chaîne native ; collaboration neuronale ; projet natif ; bilan autonomie native
+mots: coopération composition chaîne projet autonomie
+voir: ia-se-developpe exercices-inventes
+En mode Indépendance stricte, la 0.67 compose des calculs bornés. Les compétences peuvent transmettre leurs résultats à une autre étape, avec une vérification exacte : ce ne sont pas des synapses nouvellement entraînées.
+Comment: Dans le chat, écris « Convertis 0x2A en décimal puis ajoute 5 ». | Pour une chaîne explicite, écris « Chaîne native : » suivi d'une liste JSON d'étapes operation et arguments, par exemple [{"operation":"hex","arguments":["0x2A"]},{"operation":"addition","arguments":["$1",5]}]. Les références $1 à $8 désignent les résultats antérieurs. Opérations : hex, addition, ohm, parite, inversion. | « Projet natif : » accepte le même objet etapes et validation que Programme natif, ou entrainement et validation de la synthèse par exemples, puis propose traitement.py, main.py et test_traitement.py après validation. Aucun fichier du PC n'est modifié. | Dans « Ses progrès », le contrôle quotidien de chaînes affiche les bonnes réponses et les refus attendus. « Examen externe natif : » accepte 3 à 32 contrôles sous forme de liste JSON {etapes, attendu}, sans entraîner ni modifier la mémoire évolutive. | « Bilan autonomie native » affiche ce dernier contrôle si la mémoire est autorisée.
+Exemple: Convertis 0x2A en décimal puis ajoute 5 : 47.
+Conseil: La voie neuronale n'est annoncée que si l'expert actif a effectivement publié le résultat vérifié. Sinon Atlas effectue un calcul exact. Le nouveau réseau de parité d'une somme hexadécimale est une tâche d'entraînement séparée ; les examens des chaînes ne sont pas un score d'intelligence générale.
