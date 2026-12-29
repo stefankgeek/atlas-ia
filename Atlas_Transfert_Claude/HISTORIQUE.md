@@ -32,6 +32,10 @@ Toutes ces fonctions marchent sans modèle de langage, sur le processeur, dans d
 - Transfert d'encodeur, fusion, division puis recomposition, apprentissage d'un réseau par un autre et réduction de taille. Un candidat ne prend la place que s'il réussit la validation sans reculer à l'examen scellé, et l'ancien est gardé.
 - **Mini-datacenter** : la mise en commun est contrôlée sur ce PC. Si la moyenne régresse, Atlas essaie la médiane ou un pas réduit, sinon il garde les poids d'avant.
 
+### Réparation
+
+- **Entraînement de l'IA morceau par morceau** : sur certains processeurs, l'essai du calcul en 16 bits arrêtait net l'entraînement. Il se fait maintenant dans un programme à part. S'il échoue, l'entraînement continue en 32 bits.
+
 ### Des contrôles
 
 - « Ses progrès » montre les bilans du routeur, des chaînes, du modèle causal et du contrôle multimoteur. « Examen externe natif » et « Examen d'autonomie natif » acceptent tes propres cas, sans s'en servir pour apprendre.
