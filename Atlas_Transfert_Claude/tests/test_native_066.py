@@ -50,6 +50,17 @@ class NativeTests(unittest.TestCase):
             c.execute("UPDATE notes SET text=text||'modifié'")
         self.assertIsNone(web_claims.answer(self.mem,q,"strict"))
 
+    def test_web_claims_daily_report_readonly_and_disabled(self):
+        from atlas.evolutive import web_claims
+        store=Store(self.root/"evolutive"/"evolutive.sqlite3")
+        self.mem.learn_source(dict(url="https://example.fr/a",title="Source",text="Le zaro a un bec."))
+        self.mem.learn_source(dict(url="https://example.fr/b",title="Source",text="Le zaro n'a pas de bec."))
+        stats=web_claims.report(store)
+        self.assertEqual((stats["pages"],stats["hôtes"],stats["déclarations"],stats["oppositions"]),(2,1,2,1))
+        self.assertEqual(stats["état"],"extraits non vérifiés")
+        store.set_meta("evo_state",{"curriculum_web":False})
+        self.assertEqual(web_claims.report(store),{"état":"désactivé"})
+
     def test_learned_interpreter_separate_validation_and_persistence(self):
         from atlas.evolutive import understanding as u
         store=Store(self.root/"evolutive"/"evolutive.sqlite3")

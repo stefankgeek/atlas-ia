@@ -128,7 +128,7 @@ class TestACEE(unittest.TestCase):
     def test_professeur_jamais_cru(self):
         s, _ = tmpstore()
         a = ACEE(s, teacher=lambda q: "42")
-        a.solve = lambda text, context_only=False: {"value": None, "confidence": 0, "duration": 0, "kind": "calc"}
+        a.solve = lambda text, context_only=False, open_world=False, use_memory_rules=True: {"value": None, "confidence": 0, "duration": 0, "kind": "calc"}
         r = a.study("arithmétique", n=5, teacher_allowed=True)
         self.assertEqual(r["teacher_asked"], 5)
         self.assertLess(r["teacher_correct"], 5)

@@ -275,3 +275,9 @@ Les questions réelles continuent à utiliser les règles autorisées.
 - Le français libre, la vérification indépendante des contenus, la
   généralisation des connaissances et le raisonnement causal restent
   hors du périmètre de cette extraction expérimentale.
+
+Contrôle de régression : le faux solveur du test du professeur accepte
+désormais les deux paramètres d'isolation logique ajoutés au moteur.
+Les assertions historiques restent inchangées (le professeur n'est
+jamais cru sans correction indépendante). Un test du bilan web vérifie
+également la lecture seule et la désactivation du programme web.
