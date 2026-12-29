@@ -12,12 +12,12 @@ import re
 import time
 from fractions import Fraction
 
-from . import acl, consolidation, exercises, language, recipes, technical, circuit_skill
+from . import acl, consolidation, exercises, language, recipes, technical, circuit_skill, cooperation
 from .cogmem import BASE_RULES, CognitiveMemory
 from .store import dumps
 
 KIND_DOMAIN = {"calc": "arithmétique", "suite": "suites", "question": "logique", "extremum": "comparaison",
-               "pourcentage": "pourcentages", "équation": "équations", "tri": "tri", "comptage": "comptage", "ml_math": "mathématiques IA", "technical": technical.DOMAIN,"recipe":recipes.DOMAIN, "circuit_skill":technical.DOMAIN}
+               "pourcentage": "pourcentages", "équation": "équations", "tri": "tri", "comptage": "comptage", "ml_math": "mathématiques IA", "technical": technical.DOMAIN,"recipe":recipes.DOMAIN, "circuit_skill":technical.DOMAIN,"composition":cooperation.DOMAIN}
 STATES = ["non acquis", "en apprentissage", "en cours de validation", "compétence assistée",
           "compétence autonome validée", "compétence à réévaluer"]
 TRAIN_OK = 0.8
@@ -48,6 +48,11 @@ class ACEE:
     def solve(self, text, context_only=False, open_world=False, use_memory_rules=True):
         """Résout seul. Retourne {kind, value, text, confidence, acl, route}."""
         t0 = time.time()
+        value=cooperation.solve(text)
+        if value is not None:
+            return {"kind":"composition","acl":None,"route":"symbolique","value":value,"domain":cooperation.DOMAIN,
+                    "text":f"Résultat de la chaîne calculée sans LLM : {value}.",
+                    "confidence":self.confidence(cooperation.DOMAIN),"duration":time.time()-t0}
         from .ml_math import solve as ml_solve
         known = ml_solve(text)
         if known is not None:

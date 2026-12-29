@@ -1017,3 +1017,63 @@ avec conditions, parcours et agrégations. Banc de quatre mini-applications
 testés séparément ; aucune exécution de projet utilisateur. Fonctionne
 localement sur CPU sans LLM en mode strict. La compréhension universelle,
 la programmation libre et l'autonomie générale restent non démontrées.
+
+### Proposition 0.67.0-exp — coopération des compétences et évolution vérifiable
+
+Version candidate basée sur la 0.66. Le mode strict accepte une chaîne typée
+de huit étapes au maximum, avec transfert de valeurs entre compétences,
+par exemple « Convertis 0x2A en décimal puis ajoute 5 ». Il distingue la
+consultation d'un résultat neuronal réellement publié et vérifié du calcul
+exact de secours. ACEE étudie trois niveaux de composition, DNGE/ANRE disposent
+d'un exercice composé à partitions séparées et DNGE compare une amorce d'encodeur
+transférée à une initialisation fraîche, à budget égal. L'apprentissage fédéré
+contrôle localement chaque moyenne et peut conserver les poids précédents.
+« Projet natif : » propose trois fichiers Python issus de la grammaire validée
+existante. « Ses progrès » indique les contrôles réservés et abstentions ;
+aucune mesure d'intelligence générale n'est estimée. Aucune suppression de mode
+ou changement de thème ; Ollama reste disponible. Voir la note
+[Claude 0.67](Atlas_Transfert_Claude/docs_transfert/PLAN_067_AUTONOMIE.md).
+
+[Manuel : collaboration neuronale, chaînes et projets natifs](docs/MANUEL.md#cooperation-native).
+
+**0.67 — lot d'approfondissement** : routeur neuronal local entraîné par
+classification douce sur des formulations FR/EN, extraction et contrôle
+séparés des arguments ; fusion expérimentale de réseaux de même architecture
+avec validation et test scellé ; inférence causale exacte sur modèles binaires
+fournis ; savoir-faire numériques réutilisables dans la bibliothèque de skills
+existante, avec création explicitement demandée et contrôles réservés.
+[Manuel : routeur appris et savoir-faire natifs](docs/MANUEL.md#intelligence-native).
+
+**0.67 — approfondissement multimoteur :** une synthèse documentaire par
+aspects, un graphe de programmes natifs à branches et sorties multiples,
+la division/recomposition contrôlée de groupes neuronaux, la médiane
+fédérée si la moyenne régresse et un examen multimoteur sans apprentissage
+du corpus d'examen. Les contrôles internes ne prouvent pas l'autonomie
+universelle. Voir le [manuel](docs/MANUEL.md#intelligence-native).
+
+**0.67 — distillation entre architectures :** DNGE compare sur CPU deux
+entraînements identiques en budget, l'un imitant un donneur archivé de la
+même tâche. Le transfert doit battre le témoin et le réseau actif sur
+validation, puis ne pas régresser sur le test scellé. Aucun LLM requis ;
+le transfert reste limité aux tâches compatibles.
+
+**0.67 — contexte documentaire et induction conditionnelle :** comparaison
+FR/EN de deux sujets sur un aspect à partir d'extraits actifs ; reprise d'un
+autre aspect dans la même discussion. La synthèse inductive peut aussi
+chercher une condition numérique et deux expressions à partir d'exemples.
+L'examen externe contrôle une nouvelle entrée, distincte des exemples.
+En secours, un pas fédéré réduit peut conserver les progrès utiles de
+contributions distribuées hétérogènes, sans accepter de régression mesurée.
+
+**0.67 — compression neuronale mesurée :** pour les matières presque
+parfaitement maîtrisées, comparaison de deux entraînements d'un réseau
+élagué (avec ou sans distillation). Activation uniquement à taille
+réduite et sans régression de validation ni du meilleur test scellé.
+
+**0.67 — lots 7 à 12, nouveaux moteurs natifs expérimentaux :** questions
+documentées FR/EN/ES/DE, extraits locaux sourcés, vérification de l'intégrité
+des pages collectées avant priorisation du curriculum, regroupement/tri/
+limitation dans les programmes natifs, archivage d'un réseau distribué
+alternatif vérifié pour la distillation, bilan d'examen par couverture,
+réponses et rejets. Ce périmètre reste borné : ni génération libre ni
+indépendance universelle des LLM démontrée.

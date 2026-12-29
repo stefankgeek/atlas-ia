@@ -233,6 +233,33 @@ class DNGE:
         return r
 
     # ------------------------------------------------------------------ usine neuronale
+    def transfer_encoder(self, task_name, spec, seed=0):
+        """Amorce d'un encodeur d'octets depuis une autre tâche validée.
+        Le réseau source reste intact. Pas de tête, de sortie ni d'exemple
+        transféré ; le nouveau problème conserve ses propres partitions.
+        """
+        if task_name != "parité-hex-somme":
+            return None
+        source = self.active("hexadécimal")
+        if not source or any(eteint.off(self.store,k+"hexadécimal") for k in ("réseau:","exercice:")):
+            return None
+        if (json.loads(source["metrics"]).get("test_scellé") or 0) < .90:
+            return None
+        import torch
+        try:
+            donor,_,_ = self.load(source["id"])
+            torch.manual_seed(seed)
+            model=adl.compile(adl.validate(spec,self.known_ops()), self.known_ops())
+            key="body.0.e.weight"
+            sd, target=donor.state_dict(), model.state_dict()
+            if key not in sd or key not in target or sd[key].shape != target[key].shape or not torch.isfinite(sd[key]).all():
+                return None
+            target[key]=sd[key].detach().clone()
+            model.load_state_dict(target)
+            return model,source["id"]
+        except (OSError,ValueError,RuntimeError,KeyError):
+            return None
+
     def create_for(self, task_name, reason="compétence insuffisante", candidates=None, steps=None, origin="usine"):
         task = tasks_data.get(task_name)
         t0 = time.time()
@@ -244,6 +271,20 @@ class DNGE:
                 results.append({"nom": spec.get("nom"), "erreur": str(exc)})
                 continue
             results.append({"nom": spec["nom"], "model": model, "spec": spec, "metrics": m})
+            # Comparaison à budget égal avec le candidat frais. La validation
+            # seule décide de l'intérêt du transfert ; le test scellé n'est
+            # consulté qu'après sélection, comme pour les autres candidats.
+            if candidates is None and (transfer := self.transfer_encoder(task_name,spec)):
+                initial,source_id=transfer
+                try:
+                    other,other_spec,other_m=self.train(spec,task,seed=0,steps=steps,model=initial)
+                except (adl.ADLError,FloatingPointError,RuntimeError) as exc:
+                    results.append({"nom":spec["nom"]+" (transfert)", "erreur":str(exc)})
+                else:
+                    other_m["encodeur_source"]=source_id
+                    other_m["validation_sans_transfert"]=m["validation"]
+                    results.append({"nom":spec["nom"]+" (transfert)", "model":other,"spec":other_spec,"metrics":other_m})
+
         ok = [r for r in results if "metrics" in r]
         if not ok:
             raise RuntimeError("Aucune architecture candidate n'a pu être entraînée.")
@@ -253,7 +294,7 @@ class DNGE:
         prev = json.loads(cur["metrics"]).get("test_scellé", 0) if cur else None
         accepted = prev is None or best["metrics"]["test_scellé"] > prev or (best["metrics"]["test_scellé"] == prev and best["metrics"]["paramètres"] <= cur["params"])
         best["metrics"]["avant"] = prev
-        nid = self.save(best["model"], best["spec"], task_name, best["metrics"], origin, cur["id"] if cur else None,
+        nid = self.save(best["model"], best["spec"], task_name, best["metrics"], origin + " (encodeur transféré)" if "encodeur_source" in best["metrics"] else origin, cur["id"] if cur else None,
                         state="candidat")
         for r in ok:
             if r is not best:
@@ -263,7 +304,7 @@ class DNGE:
             r = self.activate(nid, "meilleure architecture candidate, sans régression", expected_active=cur["id"] if cur else None)
             accepted = r["state"] == "actif"
             verdict = "intégré" if accepted else "gardé sans activation"
-        table = [{"nom": r["nom"], **({k: r["metrics"][k] for k in ("validation", "paramètres", "durée_s")} if "metrics" in r else {"erreur": r["erreur"]})} for r in results]
+        table = [{"nom": r["nom"], **({k: r["metrics"][k] for k in ("validation", "paramètres", "durée_s", "encodeur_source", "validation_sans_transfert") if k in r["metrics"]} if "metrics" in r else {"erreur": r["erreur"]})} for r in results]
         self.store.experiment("dnge", f"Création d'un réseau pour « {task['titre']} »",
                               f"Une des {len(results)} architectures candidates résout la tâche ({reason}).",
                               f"Construction et entraînement de {len(results)} architectures ADL distinctes.",

@@ -125,3 +125,30 @@ avec conditions, parcours et agrégations. Banc de quatre mini-applications
 testés séparément ; aucune exécution de projet utilisateur. Fonctionne
 localement sur CPU sans LLM en mode strict. La compréhension universelle,
 la programmation libre et l'autonomie générale restent non démontrées.
+
+### Proposition 0.67.0-exp — coopération et autonomie vérifiable
+- Composition native typée : « Convertis 0x2A en décimal puis ajoute 5 », ou
+  « Chaîne native : » suivie d'étapes JSON ; résultats neuronaux uniquement
+  vérifiés, repli exact identifié.
+- ACEE : trois niveaux de composition, cursus et examens scellés indépendants.
+- DNGE/ANRE : exercice de parité d'une somme hexadécimale, transfert d'encodeur
+  expérimental comparé à l'initialisation fraîche sur la validation.
+- Mini-datacenter : moyenne fédérée vérifiée localement, repli individuel ou
+  conservation des poids précédents si elle régresse.
+- Projet natif : trois fichiers locaux proposés après vérification, non écrits ;
+  bilan de composition quotidien dans « Ses progrès ».
+- Note, limites et plan de recherche : [PLAN_067_AUTONOMIE.md](docs_transfert/PLAN_067_AUTONOMIE.md).
+
+**0.67 — approfondissement :** un routeur neuronal local apprend à choisir
+cinq compétences et à composer un plan ; le contrôle des arguments et
+l'exécution restent bornés. DNGE expérimente une fusion de réseaux compatibles,
+l'inférence causale distingue observation et intervention, et les savoir-faire
+numériques appris par exemples sont conservés dans la bibliothèque de skills
+existante sur commande explicite. Aucun nouveau moteur LLM requis pour ces voies.
+
+**0.67 — approfondissement multimoteur :** synthèse locale par aspects
+avec citations et lacunes déclarées, graphes natifs à sorties multiples,
+division/recomposition de groupes neuronaux sous contrôle DNGE, médiane
+fédérée de secours et examen multimoteur par cas fournis. Le contrôle
+quotidien est synthétique ; ces capacités restent bornées et ne prouvent pas
+une autonomie générale.

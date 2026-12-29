@@ -9,6 +9,7 @@ Le réseau n'est intégré à DNGE que s'il ne fait pas moins bien que celui en 
 """
 import json
 import random
+import statistics
 import threading
 import time
 
@@ -76,6 +77,63 @@ def average(rows):
     """Moyenne des réseaux, chacun compté selon son nombre d'exemples."""
     total = sum(n for _, n in rows)
     return [sum(w * n for w, (_, n) in zip(ws, rows)) / total for ws in zip(*(w for w, _ in rows))]
+
+
+def validated_merge(p, previous, rows, validation):
+    """Sélection locale uniquement sur la validation, jamais sur le test scellé.
+    Si la moyenne fédérée régresse, comparer les mises à jour individuelles
+    puis conserver l'ancienne version si aucune ne fait mieux.
+    """
+    n = appareil.count(p)
+    if not valid_weights(previous,n) or not validation:
+        raise ValueError("État fédéré ou jeu de validation invalide.")
+    rows = [(w,count) for w,count in rows if type(count) is int and count>0 and valid_weights(w,n)]
+    if not rows:
+        raise ValueError("Aucune mise à jour fédérée admissible.")
+    old = appareil.score(p,previous,validation)
+    merged = average(rows)
+    score = appareil.score(p,merged,validation) if valid_weights(merged,n) else -1
+    if 0 <= score <= 1 and score >= old:
+        return merged,score,"moyenne"
+    best, note, chosen = previous,old,"conservé"
+    # Si les contributions se contredisent, tester la médiane (au moins trois appareils).
+    # La médiane donne une voix par contribution, sans supposer la qualité des mesures locales.
+    if len(rows)>=3:
+        robust=[statistics.median(ws) for ws in zip(*(w for w,_ in rows))]
+        candidate=appareil.score(p,robust,validation) if valid_weights(robust,n) else -1
+        if 0 <= candidate <= 1 and candidate > note:
+            best,note,chosen=robust,candidate,"médiane"
+    for weights,_ in rows:
+        candidate = appareil.score(p,weights,validation)
+        if 0 <= candidate <= 1 and candidate > note:
+            best,note,chosen = weights,candidate,"individuel"
+    # Sur données hétérogènes, une mise à jour trop forte peut être nuisible
+    # alors qu'une fraction de la direction fédérée améliore le réseau.
+    # N'essayer ce secours que si aucune des méthodes historiques n'améliore
+    # le parent ; ne jamais regarder le test scellé pour choisir le ratio.
+    if chosen=="conservé" and len(rows)>=2 and valid_weights(merged,n):
+        for ratio in (.25,.5,.75):
+            trial=[a+(b-a)*ratio for a,b in zip(previous,merged)]
+            if not valid_weights(trial,n):
+                continue
+            candidate=appareil.score(p,trial,validation)
+            if 0 <= candidate <= 1 and candidate > note:
+                best,note,chosen=trial,candidate,"pas fédéré "+str(ratio)
+    return best,note,chosen
+
+
+def alternative_network(best, candidates):
+    """Un seul donneur distinct, choisi sur validation, pas sur le test scellé."""
+    if not best:
+        return None
+    options=[r for r in candidates if label(r["plan"])!=label(best["plan"])
+             and .75<=r.get("validation",0)<=1
+             and appareil.count(r["plan"])<=200000
+             and valid_weights(r.get("poids"),appareil.count(r["plan"]))]
+    if not options:
+        return None
+    chosen=max(options,key=lambda r:(r["validation"],-appareil.count(r["plan"])))
+    return {k:chosen[k] for k in ("plan","poids","validation")}
 
 
 def grow(p, weights, add, rng):
@@ -330,7 +388,7 @@ class Learning:
         initial = len(stages)
         stages += [(rounds[-1][0], 1)] * ((self.cycles - 1) * self.multiplier)
         self.units = len(stages)
-        best = None
+        best = donor = None
         for k, (steps, keep) in enumerate(stages):
             self.check()
             self.message = f"Manche {k + 1} sur {self.units} : {len(rows)} réseaux en course."
@@ -351,8 +409,9 @@ class Learning:
             if k < initial or best is None or rows[0]["validation"] >= best["validation"]:
                 best = rows[0].copy()
                 self.checkpoint(name, best)
+            donor=alternative_network(best,successful+([donor] if donor else []))
             self.completed = k + 1
-        return {**best, "travail": work, "table": sorted(table.values(), key=lambda r: (-r["round"], -r["valid"]))}
+        return {**best, **({"donneur":donor} if donor else {}), "travail": work, "table": sorted(table.values(), key=lambda r: (-r["round"], -r["valid"]))}
 
     def together(self, name, task, seed):
         """Entraînement fédéré : redistribution entre les appareils au début de chaque tour."""
@@ -365,6 +424,8 @@ class Learning:
         self.units = rounds
         for k in range(rounds):
             self.check()
+            if k:
+                random.Random(seed+k).shuffle(rows)
             ready = max(1, min(len(rows), 1 + len(self.parc.helpers())))
             parts = [rows[j::ready] for j in range(ready)]
             self.message = f"Tour {k + 1} sur {rounds} : {ready} part{'s' if ready > 1 else ''} des exemples."
@@ -373,9 +434,9 @@ class Learning:
             good = [(w, len(part)) for (w, _), part in zip(answers, parts) if w]
             if not good:
                 raise ValueError("Aucun appareil n'a rendu son travail.")
-            weights = average(good)
-            note = round(appareil.score(p, weights, task["valid"]), 4)
-            table.append({"network": f"Tour {k + 1}", "params": appareil.count(p), "valid": note, "round": k + 1, "device": f"{len(good)} part{'s' if len(good) > 1 else ''}"})
+            weights, note, decision = validated_merge(p, weights, good, task["valid"])
+            note = round(note, 4)
+            table.append({"network": f"Tour {k + 1}", "params": appareil.count(p), "valid": note, "round": k + 1, "device": f"{len(good)} part{'s' if len(good) > 1 else ''} · {decision}"})
             if len(table) > 100:
                 table.pop(0)
             if best is None or note >= best["validation"]:
