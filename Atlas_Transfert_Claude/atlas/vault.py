@@ -3,6 +3,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import shutil
 import sqlite3
 import tempfile
@@ -19,6 +20,12 @@ MAX_DESTINATIONS = 8
 CHUNK = 1024 * 1024
 RETRY_SECONDS = 60
 CHAT_PAUSE = .04
+# Une copie de la base pèse souvent plus d'un Gio : les acquis récents sont regroupés.
+LEARNING_DATABASE_SECONDS = 15 * 60
+# Délai avant de retirer un fichier sans référence : un autre PC peut être en train de l'écrire.
+ORPHAN_SECONDS = 3600
+PARTIAL_PREFIXES = (".atlas-", ".snapshot-", ".test-")
+WORK_PREFIX = "sauvegarde-en-cours-"
 
 
 def destination(data, required=False):
@@ -66,6 +73,10 @@ def validate(data):
             "max_sources": sources, "extra_destinations": extras, "history_count": history,
             "backup_intelligence": intelligence, "on_learning": data.get("on_learning",True) is True}
 
+def _is_key(name):
+    return len(name) == 64 and all(c in "0123456789abcdef" for c in name)
+
+
 def digest(raw):return hashlib.sha256(raw).hexdigest()
 def atomic_file(path,raw):
     path.parent.mkdir(parents=True,exist_ok=True)
@@ -101,8 +112,30 @@ class Vault:
         except (OSError, ValueError, TypeError):
             pass
         self.memory.max_sources=self.cfg["max_sources"] if self.cfg["enabled"] else LOCAL_SOURCES
+        self._clean_local()
         self.thread = threading.Thread(target=self.schedule, daemon=True)
         self.thread.start()
+
+    def _clean_local(self):
+        """Copies de travail laissées sur ce PC par un Atlas fermé pendant une sauvegarde."""
+        from .mesdonnees import is_link
+        try:
+            folders = [p for p in self.memory.db.parent.iterdir() if p.is_dir() and not is_link(p)]
+        except OSError:
+            return
+        for p in folders:
+            try:
+                # Avant la 0.66.1, le dossier portait un nom temporaire quelconque : son contenu l'identifie.
+                old = re.fullmatch(r"tmp[a-z0-9_]{8}", p.name) and {x.name for x in p.iterdir()} in ({"atlas.sqlite3"}, {"atlas.sqlite3", "portable"})
+                if (old or p.name.startswith(WORK_PREFIX)) and time.time() - p.stat().st_mtime > ORPHAN_SECONDS:
+                    shutil.rmtree(p, ignore_errors=True)
+            except OSError:
+                pass
+
+    def _learning_delay(self):
+        if not self.cfg["backup_database"]:
+            return RETRY_SECONDS
+        return min(self.cfg["interval_minutes"] * 60, LEARNING_DATABASE_SECONDS)
 
     def configure(self, data):
         with self.lock:
@@ -179,7 +212,7 @@ class Vault:
                 ready = self.cfg["enabled"] and not self.running
                 due = ready and now - self.last_full >= self.cfg["interval_minutes"] * 60 and now - self.last >= 5
                 retry = [i for i, job in enumerate(self.jobs) if job.get("state") == "échec"] if ready and now - self.last >= RETRY_SECONDS else []
-            if ready and not due and self.cfg["on_learning"] and not self.busy() and now - max(self.last_full, self.last_learning_probe) >= RETRY_SECONDS:
+            if ready and not due and self.cfg["on_learning"] and not self.busy() and now - self.last_learning_probe >= RETRY_SECONDS and now - max(self.last_full, self.last) >= self._learning_delay():
                 self.last_learning_probe = now
                 try:
                     with self.memory.connect() as c:
@@ -274,6 +307,10 @@ class Vault:
         if is_link(data):
             raise OSError("Le dossier des objets ne doit pas être un lien.")
         data.mkdir(exist_ok=True)
+        # Avant la copie : un quota déjà atteint par d'anciennes copies doit pouvoir se libérer.
+        self._update(idx, phase="Retrait des copies inutilisées")
+        freed = self._prune_recovery(dest)
+        self._update(idx, phase="Analyse des fichiers")
         used = 0
         for p in walk(dest):
             self._check()
@@ -408,10 +445,68 @@ class Vault:
                 result["history_versions"] = versions
             except OSError as exc:
                 result["history_warning"] = "Historique non réduit : " + str(exc)[:180]
+        removed = self._prune_recovery(dest)
+        used -= removed
+        result["freed_bytes"] = freed + removed
         result["verified_at"] = time.time()
         result["snapshot_at"] = updated
         result.update(ok=True, notes=len(catalog), used_gib=round(used / 1024**3, 4), free_gib=round(shutil.disk_usage(root).free / 1024**3, 2))
         return result
+
+    def _prune_recovery(self, dest):
+        """Retire les copies portables qu'aucune version conservée ne désigne, et les copies interrompues.
+
+        Chaque passage écrit une nouvelle base entière dans ``recovery_objects`` : sans ce retrait,
+        la destination grossit jusqu'au quota. Au moindre catalogue illisible, rien n'est retiré.
+        Les fiches (``objects``) et les adaptateurs restent toujours conservés."""
+        from .mesdonnees import is_link, walk
+        limit, freed = time.time() - ORPHAN_SECONDS, 0
+
+        def remove(p):
+            nonlocal freed
+            try:
+                info = p.stat()
+                if info.st_mtime < limit:
+                    p.unlink()
+                    freed += info.st_size
+            except OSError:
+                pass
+
+        for p in walk(dest):
+            self._check()
+            if p.name.startswith(PARTIAL_PREFIXES):
+                remove(p)
+        manifests, objects = dest / "recoveries", dest / "recovery_objects"
+        if is_link(manifests) or is_link(objects) or not manifests.is_dir() or not objects.is_dir():
+            return freed
+        try:
+            catalogs = [dest / "catalog.json"]
+            if (dest / "history").is_dir():
+                # Un dossier sans catalogue est une version inachevée : elle ne se restaure pas.
+                catalogs += [p / "catalog.json" for p in (dest / "history").iterdir() if (p / "catalog.json").exists()]
+            kept, files = set(), set()
+            for path in catalogs:
+                self._check()
+                if is_link(path):
+                    return freed
+                key = json.loads(path.read_bytes()).get("recovery")
+                if key and key not in kept:
+                    raw = (manifests / (key + ".json")).read_bytes()
+                    if digest(raw) != key:
+                        return freed
+                    files.update(json.loads(raw)["files"].values())
+                    kept.add(key)
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            return freed
+        for p in walk(manifests):
+            self._check()
+            if _is_key(p.stem) and p.suffix == ".json" and p.stem not in kept:
+                remove(p)
+        for p in walk(objects):
+            self._check()
+            if _is_key(p.name) and p.parent.name == p.name[:2] and p.name not in files:
+                remove(p)
+        return freed
 
     def _prune_history(self, directory, current, keep):
         # Les dossiers incomplets et étrangers ne sont jamais détruits. Les fiches
@@ -451,7 +546,7 @@ class Vault:
         try:
             # Snapshot local commun et immuable : chaque copie a sa propre connexion
             # SQLite et son thread, aucune transaction longue sur la base de travail.
-            with tempfile.TemporaryDirectory(dir=self.memory.db.parent) as tmp:
+            with tempfile.TemporaryDirectory(prefix=WORK_PREFIX, dir=self.memory.db.parent) as tmp:
                 source = Path(tmp) / "atlas.sqlite3"
                 for idx in indexes:
                     self._update(idx, state="analyse", phase="Préparation de la sauvegarde SQLite")
@@ -489,7 +584,7 @@ class Vault:
                 self.running, self.last = False, time.time()
                 jobs = self.jobs
                 if len(jobs) == 1:          # résultat historique
-                    self.result = {k: v for k, v in jobs[0].items() if k in ("ok","notes","new_objects","adapters","error","snapshot","used_gib","free_gib","history","verified_at","recovery_files","history_warning","snapshot_at","history_versions")}
+                    self.result = {k: v for k, v in jobs[0].items() if k in ("ok","notes","new_objects","adapters","error","snapshot","used_gib","free_gib","history","verified_at","recovery_files","history_warning","freed_bytes","snapshot_at","history_versions")}
                 else:
                     self.result = {"ok": bool(jobs) and all(j.get("ok", False) for j in jobs),
                                    "succeeded": sum(bool(j.get("ok")) for j in jobs), "total": len(jobs),
