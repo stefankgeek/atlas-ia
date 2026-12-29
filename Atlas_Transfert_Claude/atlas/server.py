@@ -39,6 +39,7 @@ from .skill_select import Selector, context_block
 from .skill_evolution import Evolver
 from .evolutive.controller import Evolutive
 from .setup_auto import Setup
+from . import fidelite
 from .files import CannotCreate, Files, build, card
 from .projects import Projects
 from .online import Online, is_online, local_only
@@ -1455,6 +1456,8 @@ class Handler(BaseHTTPRequestHandler):
                         tools=tools,call_tool=lambda info,args:self.state.plus.call(info,args,sees),
                         approve=self.state.ask_approval,level=level if is_uncensored(model) else "normal",knowledge=knowledge,devices="" if online else self.state.core.brief(user),
                         auto_think=data.get("auto_think",True) is not False,
+                        inventory=lambda:fidelite.inventory(self.state,model),
+                        keep_picture=None if brief else lambda name,raw:card(self.state.files.upload(name,fidelite.to_b64(raw))),
                         coherence_mode=self.state.hub.mode if not team and data.get("skills_mode","auto")!="off" and not is_uncensored(model) else "eco",
                         excluded_chats=evo.config.get("excluded_chats",[]))
                     if not user.strip().startswith("="):

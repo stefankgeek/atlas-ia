@@ -39,7 +39,7 @@ ABOUT = re.compile(
 OVERVIEW = re.compile(r"\b(?:chaque|toutes?|tous|tout|differents?|ensemble)\b.{0,30}\b(?:onglets?|options?|menus?|fonction\w*|reglages?|outils?|methodes?|possibilites?)\b|\bfonctionnement (?:de |d |le |l |du )?(?:atlas|altas)\b"
                       r"|\b(?:que|quoi|ce que) (?:tu )?(?:sais|peux|peu) (?:tu )?faire\b|\btes (?:capacites?|fonctions?|fonctionnalites?|competences?)\b")
 MISSED = re.compile(r"^(?:mais |ben |euh )?non\b(?! merci| c est bon| ca va| c est tout| rien)|\bpas (?:du tout )?(?:ce|ca) que (?:je|j)\b|\bc est pas (?:ca|ce que)\b|\b(?:tu|t) (?:n |ne |as |a |m )*(?:rien |pas |mal )(?:compris|comprend\w*|repondu)\b"
-                    r"|\btu (?:ne |n )?comprend\w* (?:pas|rien|mal)\b|\ba cote de la plaque\b|\bhors sujet\b|\b(?:jamais|pas) demande (?:ca|cela)\b|\brien a voir\b|\b(?:c est|cest) (?:faux|incorrect)\b|\btu te trompes?\b|\bmauvaise reponse\b")
+                    r"|\btu (?:ne |n )?comprend\w* (?:pas|rien|mal)\b|\ba cote de la plaque\b|\bhors sujet\b|\b(?:jamais|pas) demande (?:ca|cela)\b|\brien a voir\b|\b(?:c est|cest) (?:faux|incorrect)\b|\bne? (?:semble|parait|represente\w*|correspond\w*) pas\b|\b(?:represent\w*|correspond\w*) pas (?:a )?(?:l original|la realite|au vrai)|\btu te trompes?\b|\bmauvaise reponse\b")
 HARD = re.compile(r"\b(?:pourquoi|compar\w+|analys\w+|demontr\w+|prouv\w+|raisonn\w+|enigme|logique|probleme|optimis\w+|conçoi\w*|concoi\w*|conception|architecture|strategie|diagnosti\w+|depann\w+|debug\w*|bugs?|erreurs?|corrig\w+|incomple\w*"
                   r"|ne (?:marche|fonctionne|demarre|compile) (?:pas|plus)|marche pas|marche plus|calcul\w*|equation\w*|combien .{12,}|planifi\w+|plan de|avantages?|inconvenients?|meilleure? (?:choix|solution|facon|methode))\b")
 EASY = re.compile(r"^(?:bonjour|salut|coucou|merci|ok|oui|non|bonsoir|hello|test|traduis|corrige l orthographe)\b.{0,25}$")
@@ -75,19 +75,25 @@ def wants_files(text, history=()):
     return bool(FILES.search(plain(text))) or "```" in last
 
 
-def atlas_context(text, limit=3600):
+def atlas_context(text, limit=3600, history=()):
     """(bloc pour l'IA, identifiants des fiches) quand la question parle d'Atlas. Vide sinon."""
-    if not about_atlas(text):
+    from . import fidelite
+    wanted = fidelite.wanted_sheets(text)
+    own = fidelite.about_self(text, history)
+    if not about_atlas(text) and not wanted and not own:
         return "", []
     m, t = manual(), plain(text)
     parts, used = [], []
-    if OVERVIEW.search(t):
+    if own or OVERVIEW.search(t):
         parts.append("Sommaire du manuel (partie : sujets) :\n" + "\n".join(f"- {c['titre']} : " + ", ".join(m.sheets[s]["titre"] for s in c["fiches"][:7]) for c in m.chapters))
         limit += 3200
     hits = m.search(text, limit=3)
     if not hits and re.search(r"\b(?:autoris|permission|acces|dossier|repertoire)", t):
         hits = [{"id": "acces-atlas", "score": 1}]
-    for hit in hits:
+    if own and not about_atlas(text):
+        hits = []                                           # « à quoi tu sers ? » : l'état réel suffit, une fiche au hasard égare
+    hits = [{"id": k, "score": 1} for k in wanted if k in m.sheets] + [h for h in hits if h["id"] not in wanted]
+    for hit in hits[:4]:
         s = m.sheets[hit["id"]]
         if hit["score"] < 0.2:
             break

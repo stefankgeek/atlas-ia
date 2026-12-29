@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 283 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 120 mots.
+Les 285 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 120 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -11,7 +11,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 ## Sommaire
 
 - **[Bien démarrer](#theme-01_demarrer)** : [Par où commencer ?](#premiers-pas), [Où se trouve chaque outil ?](#menu), [Choisir les couleurs d'Atlas](#apparence), [Choisir le dossier des téléchargements](#telechargements-reglages), [Le Mode expert](#mode-expert), [Protéger mon PC de la chaleur](#protection-pc), [Garder Windows fluide](#windows-fluide), [Tout arrêter d'un coup](#tout-arreter), [Tout installer en une fois](#tout-installer), [Vérifier et réparer Atlas](#verifier-reparer), [L'adresse IP de ce PC](#adresse-ip), [Une seule fenêtre d'Atlas à la fois](#une-seule-fenetre), [L'adresse et le port de l'interface d'Atlas](#adresse-interface), [Où sont mes données ?](#dossier-donnees), [Sauvegarder mes données](#sauvegarder), [Mettre Atlas à jour](#mises-a-jour), [Le fichier .env](#jeton-github), [Les jauges CPU, GPU, RAM et VRAM](#charge-pc), [Le noyau : tes appareils et ce qu'ils font](#noyau), [Atlas Neural Live : voir Atlas travailler en 3D](#neural-live), [Voir ce que fait Atlas en direct](#activite), [La fenêtre noire qui s'ouvre avec Atlas](#fenetre-noire), [Désinstaller Atlas](#desinstaller), [Reprendre mes données après une réinstallation](#reprendre-donnees)
-- **[Le chat](#theme-02_chat)** : [Poser une question](#poser-question), [Garder le fil d'une discussion](#coherence-discussion), [Faire un calcul sans IA](#calcul-direct), [Ouvrir et cacher les options du message](#options-message), [Choisir l'IA qui répond](#modele-chat), [Mode Généraliste ou Développeur](#mode-chat), [Style de réponse](#style-reponse), [Agents et skills dans le chat](#agent-chat), [Recherche Internet dans le chat](#internet-chat), [Le mode Réflexion](#reflexion), [La réflexion automatique](#reflexion-automatique), [Quand Atlas répond à côté](#comprendre-demande), [« Cette fois c'est bon, retiens-le »](#retiens-le), [La case Mémoire](#memoire-chat), [Le niveau : Normal, Non censuré ou Extrême](#non-censure), [La case Connecteurs](#connecteurs-chat), [La case Experts réseau](#experts-reseau), [Le travail à plusieurs](#travail-a-plusieurs), [Joindre un fichier ou une image](#joindre-fichier), [Quels fichiers Atlas sait lire et créer](#formats-fichiers), [Créer un PDF, un Word ou une archive](#creer-document), [Télécharger un fichier, compressé ou non](#telecharger), [Ouvrir un fichier protégé par un mot de passe](#fichier-protege), [Faire lire une image à Atlas](#images-vision), [Retenir ce que montre une image](#retenir-image), [Dicter et écouter les réponses](#dicter), [Installer une belle voix](#belles-voix), [Changer ou désinstaller la voix](#changer-voix), [Faire lire Atlas avec ma voix](#ma-voix), [Mes fichiers](#mes-fichiers), [Retrouver une conversation](#retrouver-conversation), [Exporter ou supprimer une conversation](#exporter-conversation), [Ouvrir le code à droite](#code-a-droite), [Le panneau d'aperçu](#apercu-artefact), [Une conversation éphémère](#conversation-ephemere), [Partager une conversation](#partager-conversation)
+- **[Le chat](#theme-02_chat)** : [Poser une question](#poser-question), [Garder le fil d'une discussion](#coherence-discussion), [D'où viennent M1, M2 et S1](#documents-cites), [Demander une vraie photo ou un brochage](#photo-originale), [Faire un calcul sans IA](#calcul-direct), [Ouvrir et cacher les options du message](#options-message), [Choisir l'IA qui répond](#modele-chat), [Mode Généraliste ou Développeur](#mode-chat), [Style de réponse](#style-reponse), [Agents et skills dans le chat](#agent-chat), [Recherche Internet dans le chat](#internet-chat), [Le mode Réflexion](#reflexion), [La réflexion automatique](#reflexion-automatique), [Quand Atlas répond à côté](#comprendre-demande), [« Cette fois c'est bon, retiens-le »](#retiens-le), [La case Mémoire](#memoire-chat), [Le niveau : Normal, Non censuré ou Extrême](#non-censure), [La case Connecteurs](#connecteurs-chat), [La case Experts réseau](#experts-reseau), [Le travail à plusieurs](#travail-a-plusieurs), [Joindre un fichier ou une image](#joindre-fichier), [Quels fichiers Atlas sait lire et créer](#formats-fichiers), [Créer un PDF, un Word ou une archive](#creer-document), [Télécharger un fichier, compressé ou non](#telecharger), [Ouvrir un fichier protégé par un mot de passe](#fichier-protege), [Faire lire une image à Atlas](#images-vision), [Retenir ce que montre une image](#retenir-image), [Dicter et écouter les réponses](#dicter), [Installer une belle voix](#belles-voix), [Changer ou désinstaller la voix](#changer-voix), [Faire lire Atlas avec ma voix](#ma-voix), [Mes fichiers](#mes-fichiers), [Retrouver une conversation](#retrouver-conversation), [Exporter ou supprimer une conversation](#exporter-conversation), [Ouvrir le code à droite](#code-a-droite), [Le panneau d'aperçu](#apercu-artefact), [Une conversation éphémère](#conversation-ephemere), [Partager une conversation](#partager-conversation)
 - **[Pages web et sites](#theme-02b_pages)** : [Créer une belle page web](#page-web), [Changer le style et les couleurs d'une page](#page-style), [S'inspirer d'un site que tu aimes](#page-ambiance), [Modifier une page à la souris](#page-retoucher), [Vérifier qu'une page est lisible](#page-controle), [Faire un site de plusieurs pages](#page-site)
 - **[Modèles et moteur local](#theme-03_modeles)** : [Choisir et installer une IA locale](#catalogue), [Choisir la meilleure IA pour mon PC](#meilleure-ia), [Chercher une autre IA](#chercher-ia), [Les bits : la précision de ton IA](#bits-ia), [Ajouter une source d'IA](#sources-ia), [Le second moteur : Qwen4 et les IA en plusieurs fichiers](#second-moteur), [Utiliser une IA déjà sur un disque](#ajouter-gguf), [Mettre à jour mes IA](#maj-ia), [Garder les fichiers d'origine des IA](#fichiers-origine), [Mes IA installées](#mes-ia), [Retrouver mes IA sur un nouveau PC](#ia-nouveau-pc), [Choisir l'IA par défaut](#ia-par-defaut), [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi), [Donner une IA à un sujet](#ia-par-sujet), [Comparer deux IA](#comparer-ia), [Supprimer une IA du PC](#supprimer-ia), [Le moteur Ollama](#moteur-ollama), [Le matériel détecté](#materiel-detecte), [Choisir la carte graphique](#carte-graphique), [Vulkan ou ROCm pour les cartes AMD](#moteur-amd), [Économiser la mémoire de la carte](#economie-vram), [Mesurer la vitesse de l'IA](#mesurer-vitesse), [Installer un modèle précis](#installer-par-nom), [Contexte maximal](#contexte), [Réponse maximale](#reponse-maximale)
 - **[IA en ligne](#theme-04_en_ligne)** : [Autoriser ou couper les IA en ligne](#enligne-activer), [Ajouter la clé d'un hébergeur gratuit](#cle-hebergeur), [Le Routeur Atlas](#routeur), [Les limites gratuites](#quotas), [Les leçons apprises en ligne](#lecons)
@@ -582,7 +582,7 @@ Voir aussi : [Ouvrir et cacher les options du message](#options-message) · [Cho
 <a name="coherence-discussion"></a>
 ### Garder le fil d'une discussion
 
-Atlas garde les échanges récents, puis priorise des extraits de tes anciennes demandes, contraintes et corrections. Il ne considère pas ses anciennes réponses comme des faits vérifiés.
+Si tu écris « cherche la photo » ou « pourquoi ? », Atlas garde la référence dont vous parliez. Il garde les échanges récents, puis priorise des extraits de tes anciennes demandes, contraintes et corrections. Il ne considère pas ses anciennes réponses comme des faits vérifiés.
 
 **Pourquoi ?** Les longues discussions perdent moins facilement leurs décisions et leurs exigences.
 
@@ -597,6 +597,44 @@ Atlas garde les échanges récents, puis priorise des extraits de tes anciennes 
 **Conseil** : Les discussions exclues et éphémères ne servent pas à récupérer d'autres discussions. Le mode en ligne ne reçoit pas ce rappel local. La relecture signale des contradictions possibles, elle ne garantit pas la vérité et ne modifie pas silencieusement le premier résultat. En mode Économique, aucune génération supplémentaire. L'examen quotidien mesure le rappel déterministe, pas l'intelligence générale du modèle.
 
 Voir aussi : [Poser une question](#poser-question) · [Agents et skills dans le chat](#agent-chat)
+
+<a name="documents-cites"></a>
+### D'où viennent M1, M2 et S1
+
+\[M1\] est un document retrouvé dans ta mémoire locale, \[S1\] une page lue sur Internet. Un fichier joint porte son nom.
+
+**Pourquoi ?** Tu sais si une information vient de tes documents, du web ou de l'IA elle-même.
+
+**Comment faire**
+
+- Regarde sous la réponse : la ligne « Mémoire utilisée » donne le titre de chaque \[M1\], \[M2\].
+- Demande « d'où viennent ces documents ? » : Atlas relit l'origine réelle dans ses réponses précédentes.
+- Pour lui donner un document, ouvre « Mémoire locale », ou joins-le avec le trombone pour un seul message.
+
+**Exemple** : « Quels sont les documents M1 et M2 ? » : Atlas donne leur titre et dit s'ils viennent de la mémoire ou du trombone.
+
+**Conseil** : Les numéros recommencent à chaque réponse. Si l'IA cite un numéro qui n'existe pas, Atlas te prévient dans « Remarques ».
+
+Voir aussi : [Importer des documents](#importer-documents) · [Joindre un fichier ou une image](#joindre-fichier) · [La case Mémoire](#memoire-chat) · [Recherche Internet dans le chat](#internet-chat)
+
+<a name="photo-originale"></a>
+### Demander une vraie photo ou un brochage
+
+Atlas cherche l'image d'origine et l'affiche sous la réponse avec le lien de la page. S'il ne trouve rien de sûr, il le dit.
+
+**Pourquoi ?** Un dessin inventé par une IA peut te faire brancher un fil au mauvais endroit.
+
+**Comment faire**
+
+- Dans « Options », laisse « Internet » sur « Automatique ».
+- Demande la photo avec la référence exacte.
+- Ouvre le lien sous l'image pour vérifier la page d'origine.
+
+**Exemple** : « Donne-moi la photo du pinout ESP32-WROOM-32 », puis « cherche-la sur Internet » : Atlas garde la référence en tête.
+
+**Conseil** : Pour les modules ESP32-WROOM-32 et 32E, Atlas compare les numéros de broche à un tableau vérifié et écrit une correction visible si l'IA se trompe. Une carte de développement a une autre numérotation. Pour les autres composants, vérifie sur la notice du fabricant avant de brancher.
+
+Voir aussi : [Recherche Internet dans le chat](#internet-chat) · [Créer un PCB dans la discussion](#pcb-discussion) · [Faire lire une image à Atlas](#images-vision) · [D'où viennent M1, M2 et S1](#documents-cites)
 
 <a name="calcul-direct"></a>
 ### Faire un calcul sans IA
@@ -736,7 +774,7 @@ Ce menu décide si Atlas peut chercher sur le web avant de répondre.
 
 **Exemple** : « Compare trois aspirateurs robots de cette année » : prends « Approfondie ».
 
-**Conseil** : Les mots-clés partent vers un moteur de recherche public. N'y mets rien de confidentiel.
+**Conseil** : Si tu demandes une recherche alors qu'Internet est désactivé, Atlas le dit au lieu de faire semblant. Les mots-clés partent vers un moteur de recherche public. N'y mets rien de confidentiel.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/internet-chat.webp" alt="Capture : Recherche Internet dans le chat" width="620">
 
@@ -791,7 +829,7 @@ Atlas relit ta demande avant de répondre, garde le début de la discussion en t
 - S'il est à côté, dis-le simplement : « non, ce n'est pas ce que je demande ». Il repart de ta question, dit ce qu'il a compris et corrige.
 - Si le deuxième essai est bon, appuie sur « Cette fois c'est bon, retiens-le ».
 
-**Exemple** : « comment te donner accès à un dossier ? » : il lit la fiche des accès au lieu d'inventer.
+**Exemple** : « que sais-tu faire ? » : il lit l'état réel de ton PC, pas la description d'un autre logiciel. « comment te donner accès à un dossier ? » : il lit la fiche des accès au lieu d'inventer.
 
 **Conseil** : « Ses progrès » compte les réponses à côté, semaine par semaine. Tes phrases n'y sont jamais gardées.
 
@@ -831,7 +869,7 @@ Cochée, Atlas cherche dans tes notes et tes documents les passages utiles à ta
 
 **Exemple** : « Quelles sont les conventions de mon projet ? » a besoin de la mémoire.
 
-**Conseil** : Une page lue sur le web n'est jointe que si elle partage plusieurs mots avec ta question. Les titres utilisés sont sous la réponse. Si une note n'a rien à y faire, supprime-la dans « Mémoire locale », ou décoche la case.
+**Conseil** : Une page lue sur le web n'est jointe que si elle partage plusieurs mots avec ta question. Si tu cites une référence, comme « ESP32 », un document qui n'en parle pas est écarté. Les titres utilisés sont sous la réponse. Si une note n'a rien à y faire, supprime-la dans « Mémoire locale », ou décoche la case.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/memoire-chat.webp" alt="Capture : La case Mémoire" width="620">
 

@@ -345,7 +345,13 @@ function renderMessage(msg){
     if(meta.auto_think)body.append(el("p","meta","Demande difficile : Atlas a réfléchi avant de répondre"));
     if(meta.manual?.length)body.append(el("p","meta","Vérifié dans le manuel d'Atlas"));
     if(meta.misread&&!meta.online)body.append(keepRight(msg));
-    if(meta.memory?.length)body.append(el("p","meta","Mémoire utilisée : "+[...new Set(meta.memory.map(x=>x.title))].join(" · ")));
+    if(meta.pictures?.length){
+      const box=el("div","file-tiles"+(meta.pictures.length===1?" single":""));box.append(...meta.pictures.map(p=>fileTile(p.file)));body.append(box);
+      const from=el("p","meta","Images trouvées par Atlas : ");
+      meta.pictures.forEach((p,i)=>{if(i)from.append(" · ");if(/^https?:/.test(p.page)){const a=el("a","",p.title+" ("+p.host+")");a.href=p.page;a.target="_blank";a.rel="noopener noreferrer";from.append(a)}else from.append(p.title)});
+      body.append(from);
+    }
+    if(meta.memory?.length)body.append(el("p","meta","Mémoire utilisée : "+meta.memory.map((x,i)=>"[M"+(i+1)+"] "+x.title).join(" · ")));
     if(meta.warnings?.length){
       const details=el("details","meta warning");details.append(el("summary","","Remarques ("+meta.warnings.length+")"));
       for(const w of meta.warnings)details.append(el("p","",w));body.append(details);

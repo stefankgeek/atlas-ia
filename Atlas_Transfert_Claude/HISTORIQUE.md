@@ -6,6 +6,21 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## À venir : des réponses plus fidèles (fiche #61)
+
+Les 13 demandes d'une vraie discussion 0.64 ont été rejouées. Ce qui change :
+
+- **Le sujet reste en tête** : « cherche la photo sur internet » ou « pourquoi ? » garde la référence dont vous parliez, et elle part telle quelle dans la recherche. Changer de sujet l'oublie.
+- **Plus de document hors sujet** : un document qui ne cite pas la référence demandée est écarté. « Que sais-tu faire ? » reçoit l'état réel du PC, jamais la description d'un autre logiciel.
+- **[M1], [S1] ont une origine** : numéro et titre sous la réponse, provenance relue dans les réponses précédentes, alerte si l'IA cite un numéro inexistant.
+- **Une vraie photo** : la page de la notice du fabricant quand Atlas la connaît, sinon une image du web dont le titre ou l'adresse cite la référence, avec son lien. Sinon, l'échec est dit.
+- **Brochages vérifiés** des modules ESP32-WROOM-32 et 32E, tirés de la bibliothèque KiCad 8.0.0. Une réponse qui les contredit reçoit une correction visible.
+- **Deux calculs réparés** sans IA : « 0x1A3 sa fait combien » donne 419, et « rendez-vous le 12/06 à 15h » n'est plus une division.
+
+Limites : essayé avec un faux moteur et un web simulé, pas encore avec une grande IA locale ni la vraie recherche d'images. Les brochages d'autres composants ne sont pas vérifiés, et une image du web est choisie sur son titre ou son adresse, sans être regardée.
+
+Code : `atlas/fidelite.py`, `atlas/savoir/brochages.json`. Tests : `tests/test_fidelite.py`.
+
 ## 0.65.2 (proposition séparée, non publiée)
 - Contexte structuré borné : objectif, contraintes, préférences, corrections, projets/versions tirés des messages utilisateur, provenance par tour. Rappel ancré sur les demandes de suite ; recherche locale explicite dans d'autres discussions avec exclusions et mémoire désactivable.
 - Douze skills et quatre profils agents automatiques, sans droits d'action, sélection conditionnelle et limites conservées. Mode Performance : relecture locale supplémentaire sur certaines demandes, alertes avec citations contrôlées ; pas de réécriture silencieuse ni de vérité externe attestée.

@@ -190,6 +190,8 @@ Tu écris en bas de l'écran. Entrée envoie, Maj+Entrée va à la ligne, Échap
 | [Cohérence des discussions](docs/MANUEL.md#coherence-discussion) | Contexte structuré, rappel et relecture locale facultative. |
 | [Agent et Skills](docs/MANUEL.md#agent-chat) | Ajoute un spécialiste ou une méthode à la consigne, tout seul ou selon ton choix. |
 | [Internet](docs/MANUEL.md#internet-chat) | Automatique, Forcé, Désactivé, ou Approfondie : jusqu'à 12 pages lues, puis un rapport avec ses sources. |
+| [Vraies photos et brochages](docs/MANUEL.md#photo-originale) | Atlas affiche l'image d'origine avec son lien, ou dit qu'il n'a rien trouvé. Les broches des ESP32-WROOM-32 et 32E sont comparées à un tableau vérifié. |
+| [Documents cités](docs/MANUEL.md#documents-cites) | [M1] vient de ta mémoire, [S1] du web : le titre est sous la réponse, et un numéro inventé est signalé. |
 | [Réflexion](docs/MANUEL.md#reflexion) | Le modèle réfléchit avant de répondre : plus lent, meilleur sur les questions difficiles. |
 | [Réflexion automatique](docs/MANUEL.md#reflexion-automatique) | Allumée seulement quand la question est difficile, ou quand tu dis qu'il a mal compris. |
 | [Quand il répond à côté](docs/MANUEL.md#comprendre-demande) | Il garde ta demande et le début de la discussion en tête, consulte son manuel et repart de ta question si tu le corriges. |
