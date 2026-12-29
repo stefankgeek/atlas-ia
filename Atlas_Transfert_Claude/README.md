@@ -99,3 +99,11 @@ ambiguïtés. Les sources web actives restent la seule provenance.
 appris et contrôlé séparément ; quatre opérations supplémentaires,
 révision du plan dans la même discussion et essai local sur une liste
 d'entiers, sans LLM ni exécution de code libre.
+
+**0.66 (candidate, lot 13)** — Orchestrateur natif multidomaine :
+demandes indépendantes explicites, sélection des moteurs, sources et
+abstentions par sous-demande, sans LLM.
+
+**0.66 (candidate, lot 14)** — Réparation bornée des compositions Python
+par variantes indépendantes ; double contrôle avant restitution du
+programme de repli, essai de la variante réellement sélectionnée.

@@ -36,6 +36,38 @@ STAGES={
     "somme":("entier","    total = 0\n    for x in resultat:\n        total += x\n    resultat = total"),
     "compte":("entier","    resultat = len(resultat)"),
 }
+# Variantes écrites indépendamment du premier algorithme. Elles ne
+# remplacent jamais le registre sur disque et doivent réussir l'oracle.
+ALT_STAGES={
+    "unique":"    vus = set()\n    uniques = []\n    for x in resultat:\n        if x not in vus:\n            vus.add(x)\n            uniques.append(x)\n    resultat = uniques",
+}
+ALT_PRIME="""def est_premier(n):
+    if n < 2:
+        return False
+    if n == 2:
+        return True
+    if n % 2 == 0:
+        return False
+    d = 3
+    while d * d <= n:
+        if n % d == 0:
+            return False
+        d += 2
+    return True
+"""
+ALT_SORT="""def tri_croissant(valeurs):
+    resultat = list(valeurs)
+    for i in range(len(resultat)):
+        p = i
+        for j in range(i + 1, len(resultat)):
+            if resultat[j] < resultat[p]:
+                p = j
+        resultat[i], resultat[p] = resultat[p], resultat[i]
+    return resultat
+"""
+REPAIRABLE={"unique","premiers","tri","tri_desc"}
+VARIANTS={"base","alternative"}
+
 MAX_STAGES=4
 
 
@@ -55,21 +87,21 @@ def recognize(text):
     return stages if valid(stages) else None
 
 
-def build(stages):
-    if not valid(stages):
+def build(stages,variant="base"):
+    if not valid(stages) or variant not in VARIANTS:
         raise ValueError("Composition hors du registre ou incompatibilité de types.")
     helpers=[]
     if "premiers" in stages:
-        helpers.append(code_skill.TASKS["primalite"][1])
+        helpers.append(ALT_PRIME if variant=="alternative" else code_skill.TASKS["primalite"][1])
     if "tri" in stages or "tri_desc" in stages:
-        helpers.append(code_skill.TASKS["tri"][1])
+        helpers.append(ALT_SORT if variant=="alternative" else code_skill.TASKS["tri"][1])
     body=["def traiter(valeurs):",
           "    if not isinstance(valeurs, list) or len(valeurs) > 1000:",
           '        raise ValueError("liste de 1000 entiers au maximum attendue")',
           "    if any(not isinstance(x, int) or abs(x) > 1000000 for x in valeurs):",
           '        raise ValueError("entiers entre -1000000 et 1000000 attendus")',
           "    resultat = list(valeurs)"]
-    body.extend(STAGES[s][1] for s in stages)
+    body.extend(ALT_STAGES.get(s,STAGES[s][1]) if variant=="alternative" else STAGES[s][1] for s in stages)
     body.append("    return resultat")
     return "\n\n".join(helpers+["\n".join(body)])+"\n"
 
@@ -103,17 +135,19 @@ def oracle(stages,items):
     return value
 
 
-def verify(stages):
-    if not valid(stages):
+def verify(stages,variant="base",second=False):
+    if not valid(stages) or variant not in VARIANTS:
         return {"correct":0,"total":0}
-    rng=random.Random(66010)
-    cases=[[],[0],[2,2,3,-4,1,1,5],[9,0,-1,2,3,7,5,4,1]]
-    cases += [[rng.randint(-30,100) for _ in range(rng.randint(0,40))] for _ in range(36)]
+    rng=random.Random(66014 if second else 66010)
+    cases=([[-1],[-5,-5,-5],[97,97,101,0,-2],[42,41,40,39,38,37]] if second
+           else [[],[0],[2,2,3,-4,1,1,5],[9,0,-1,2,3,7,5,4,1]])
+    cases += [[rng.randint(-1000,1000) if second else rng.randint(-30,100)
+               for _ in range(rng.randint(1,40) if second else rng.randint(0,40))] for _ in range(36)]
     env={"__builtins__":{"any":any,"isinstance":isinstance,"int":int,"ValueError":ValueError,
-                         "range":range,"abs":abs,"list":list,"len":len}}
+                         "range":range,"abs":abs,"list":list,"len":len,"set":set}}
     count=0
     try:
-        exec(compile(build(stages),"<atlas-composition>","exec"),env)
+        exec(compile(build(stages,variant),"<atlas-composition>","exec"),env)
         fn=env["traiter"]
         for case in cases:
             copy=case[:]
@@ -136,13 +170,24 @@ def answer_plan(stages,mode):
     if not valid(stages):
         return None
     stats=verify(stages)
+    first=dict(stats)
+    variant="base"
+    second=None
+    if (not stats["total"] or stats["correct"]!=stats["total"]) and REPAIRABLE.intersection(stages):
+        candidate=verify(stages,variant="alternative")
+        if candidate["total"] and candidate["correct"]==candidate["total"]:
+            second=verify(stages,variant="alternative",second=True)
+            if second["total"] and second["correct"]==second["total"]:
+                stats,variant=candidate,"alternative"
     meta={"acee":True,"llm":False,"mode":mode,"route":"composition Python native",
-          "model":"Registre Python local","composition_python":{"étapes":list(stages),**stats},"sources":[],"memory":[]}
+          "model":"Registre Python local","composition_python":{"étapes":list(stages),**stats,
+              "variante":variant,"premier_contrôle":first,"réparé":variant=="alternative","second_contrôle":second},"sources":[],"memory":[]}
     if not stats["total"] or stats["correct"]!=stats["total"]:
         return "Contrôle de la composition échoué. Atlas ne propose pas ce programme.",dict(meta,unknown=True)
-    return ("Fonction composée localement : "+ " → ".join(stages)+".\n\n"
+    repair=(f"La première variante a échoué ; le repli a réussi deux séries de contrôles, dont {second['correct']}/{second['total']} cas supplémentaires.\n\n" if variant=="alternative" else "")
+    return ("Fonction composée localement : "+ " → ".join(stages)+".\n\n"+repair+
             "Entrée : liste de 1000 entiers au maximum, bornés à ±1 000 000.\n\n"
-            "```python\n"+build(stages)+"```\n\n"
+            "```python\n"+build(stages,variant)+"```\n\n"
             f"Contrôle : {stats['correct']}/{stats['total']} cas, résultat et non-modification de l'entrée. "
             "Composition du registre fermé, sans génération arbitraire ni preuve générale.",meta)
 
@@ -158,7 +203,10 @@ EXAM=(
 
 def benchmark(store,day):
     scores=[verify(s) for s in EXAM]
+    alternatives=[verify(s,"alternative") for s in EXAM if REPAIRABLE.intersection(s)]
     result={"jour":day,"compositions":len(EXAM),"correct":sum(x["correct"] for x in scores),
-            "total":sum(x["total"] for x in scores),"llm":False}
+            "total":sum(x["total"] for x in scores),"llm":False,
+            "alternatives_correct":sum(x["correct"] for x in alternatives),
+            "alternatives_total":sum(x["total"] for x in alternatives)}
     store.set_meta("benchmark_pipeline_natif",result)
     return result

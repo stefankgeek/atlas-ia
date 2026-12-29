@@ -182,6 +182,28 @@ class ServerTests(Base):
             self.assertNotIn("sources", self.ask("Que signifie RAM ?",use_memory=False)["metadata"])
         self.assertFalse(self.local.seen)
 
+    def test_strict_native_multi_task_plan_no_llm(self):
+        evo=self.state.evolutive
+        evo.config.update(active=True,mode="strict",curriculum_web=True,observe_chat=True,expert_chat=True)
+        self.state.memory.learn_source(dict(url="https://example.fr/cours",title="Mémoire vive",text="La mémoire vive stocke temporairement les données."))
+        q=("Réponds aux questions suivantes :\n"
+           "- Combien de Mo pour stocker 2 fichiers de 3 Mo chacun ?\n"
+           "- Explique la mémoire vive\n"
+           "- Écris une fonction Python pour calculer le PGCD")
+        with patch.object(self.state.engine,"resolve",side_effect=AssertionError("LLM interdit")):
+            r=self.ask(q)
+            self.assertEqual(r["metadata"]["route"],"plan natif multi-demandes")
+            self.assertEqual(r["metadata"]["traitées"],3)
+            self.assertFalse(r["metadata"]["unknown"])
+            self.assertIn("def pgcd",r["answer"])
+            self.assertTrue(r["metadata"]["sources"])
+            r=self.ask(q,use_memory=False)
+            self.assertEqual(r["metadata"]["traitées"],2)
+            self.assertTrue(r["metadata"]["unknown"])
+            self.assertFalse(r["metadata"]["sources"])
+            self.assertTrue(self.ask("Réponds à ces demandes : une question")["metadata"]["unknown"])
+        self.assertFalse(self.local.seen)
+
     def test_strict_program_paraphrase_and_followup_no_llm(self):
         self.state.evolutive.config.update(active=True,mode="strict")
         chat=self.post("/api/chats/new")["id"]

@@ -29,21 +29,24 @@ def previous(memory,chat):
         plan=meta.get("composition_python",{}).get("étapes")
         if not isinstance(plan,list) or not all(isinstance(s,str) for s in plan) or not code_pipeline.valid(plan):
             return None
-        return tuple(plan),row["id"]
+        variant=meta.get("composition_python",{}).get("variante","base")
+        if variant not in code_pipeline.VARIANTS:
+            return None
+        return tuple(plan),row["id"],variant
     except (sqlite3.Error,OSError,ValueError,TypeError,AttributeError):
         return None
 
 
-def run_case(stages,values):
+def run_case(stages,values,variant="base"):
     if not code_pipeline.valid(stages) or not isinstance(values,list) or len(values)>100:
         return None
     if any(type(x) is not int or abs(x)>10000 for x in values):
         return None
     original=values[:]
     env={"__builtins__":{"any":any,"isinstance":isinstance,"int":int,"ValueError":ValueError,
-                         "range":range,"abs":abs,"list":list,"len":len}}
+                         "range":range,"abs":abs,"list":list,"len":len,"set":set}}
     try:
-        exec(compile(code_pipeline.build(stages),"<atlas-essai>","exec"),env)
+        exec(compile(code_pipeline.build(stages,variant),"<atlas-essai>","exec"),env)
         actual=env["traiter"](values)
         expected=code_pipeline.oracle(stages,original)
         if values!=original or type(actual) is not type(expected) or actual!=expected:
@@ -65,15 +68,15 @@ def answer(memory,chat,text,mode,allowed=True):
     prev=previous(memory,chat)
     if not prev:
         return None
-    plan,ident=prev
+    plan,ident,variant=prev
     if test:
         try:
             values=json.loads(test[1])
         except (ValueError,TypeError):
             return None
-        actual=run_case(plan,values)
+        actual=run_case(plan,values,variant)
         meta={"acee":True,"mode":mode,"llm":False,"route":"test de programme natif",
-              "model":"Registre Python local","composition_python":{"étapes":list(plan)},
+              "model":"Registre Python local","composition_python":{"étapes":list(plan),"variante":variant},
               "contexte_programme":{"message":ident},"sources":[],"memory":[]}
         if actual is None:
             return ("Essai refusé ou échoué : liste d'au plus 100 entiers entre -10000 et 10000 attendue. "

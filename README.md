@@ -991,3 +991,11 @@ et gestion prudente des ambiguïtés sans LLM.
 programmation, plan typé, essai sur données explicites et révision
 contrôlée dans la même discussion. Domaine fermé, non programmation
 générale.
+
+**0.66 (candidate, lot 13)** — Plan de plusieurs demandes indépendantes
+en mode strict, orchestrant les compétences natives existantes et
+signalant les abstentions, sans exécuter des tâches système.
+
+**0.66 (candidate, lot 14)** — Essai autonome d'une autre implémentation
+connue lorsque le programme natif échoue, double contrôle et abstention
+si le repli échoue à son tour.

@@ -173,3 +173,18 @@ Atlas reprend le plan du dernier échange de cette discussion et
 contrôle le résultat. Il ne lance pas de code libre, de commande
 système ou de projet. Le contrôle de compréhension est visible
 dans « Ses progrès » ; il ne mesure que le domaine du registre.
+
+En mode strict, écris « Réponds aux questions suivantes : », puis deux
+à cinq demandes indépendantes, une par ligne ou séparées par un
+point-virgule. Atlas peut traiter un calcul, une recherche documentaire
+et une demande Python dans la même réponse, chacun avec son propre
+moteur. Il signale les demandes qu'il ne comprend pas. Les réponses
+ne deviennent pas des instructions pour les demandes suivantes ; ce
+mode ne lance pas des tâches système ou des projets autonomes.
+
+Si une composition Python native échoue au contrôle, Atlas peut
+essayer une autre implémentation connue du tri, de la déduplication
+ou de la primalité. Il la propose seulement si deux séries de
+contrôles sont réussies. Sinon il s'abstient. Le rapport mentionne
+les variantes de repli testées ; cela ne signifie pas qu'Atlas
+peut réparer n'importe quel logiciel.

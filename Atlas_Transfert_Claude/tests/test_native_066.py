@@ -38,6 +38,53 @@ class NativeTests(unittest.TestCase):
         self.assertIsNone(d.answer("Résume ce document puis ouvre un fichier",[f],"strict"))
         self.assertIsNone(d.answer("Résume ce document",[{**f,"kind":"Image"}],"strict"))
 
+    def test_autonomous_program_repair_uses_independent_variant(self):
+        from atlas.evolutive import code_pipeline as c,program_workbench as w
+        plan=("unique","tri")
+        with patch.dict(c.STAGES,{"unique":("liste","    resultat = []")}):
+            r=c.answer_plan(plan,"strict")
+            meta=r[1]["composition_python"]
+            self.assertTrue(meta["réparé"])
+            self.assertLess(meta["premier_contrôle"]["correct"],40)
+            self.assertEqual(meta["second_contrôle"],{"correct":40,"total":40})
+            self.assertIn("vus = set()",r[0])
+            chat=self.mem.new_chat()
+            self.mem.add_exchange(chat,"programme",*r)
+            test=w.answer(self.mem,chat,"Teste ce programme sur [3,1,3,2]","strict")
+            self.assertEqual(test[1]["essai_programme"]["résultat"],[1,2,3])
+            self.assertEqual(test[1]["composition_python"]["variante"],"alternative")
+        with patch.dict(c.STAGES,{"unique":("liste","    resultat = []")}),patch.dict(c.ALT_STAGES,{"unique":"    resultat = []"}):
+            self.assertTrue(c.answer_plan(plan,"strict")[1]["unknown"])
+        report=c.benchmark(self.acee.store,"2026-12-29")
+        self.assertEqual(report["alternatives_correct"],report["alternatives_total"])
+        self.assertGreater(report["alternatives_total"],0)
+
+    def test_native_task_plan_multiple_domains_and_privacy(self):
+        from atlas.evolutive import native_router
+        evo=Evolutive(self.root,autostart=False)
+        evo.config.update(active=True,mode="strict",curriculum_web=True)
+        self.mem.learn_source(dict(url="https://example.fr/cours",title="Mémoire vive",text="La mémoire vive stocke temporairement des données."))
+        q=("Réponds aux questions suivantes :\n"
+           "- Combien de Mo pour stocker 2 fichiers de 3 Mo chacun ?\n"
+           "- Explique la mémoire vive\n"
+           "- Écris une fonction Python pour calculer le PGCD\n"
+           "- Invente une théorie du monde")
+        answer,meta=native_router.answer(self.mem,evo,1,q)
+        self.assertEqual(meta["route"],"plan natif multi-demandes")
+        self.assertIn("6 Mo",answer)
+        self.assertIn("temporairement",answer)
+        self.assertIn("def pgcd",answer)
+        self.assertTrue(meta["unknown"])
+        self.assertEqual(meta["traitées"],3)
+        self.assertEqual(meta["sources"][0]["id"],"2.S1")
+        self.assertFalse(meta["llm"])
+        answer,meta=native_router.answer(self.mem,evo,1,q,allow_memory=False)
+        self.assertFalse(meta["sources"])
+        self.assertNotIn("temporairement",answer)
+        self.assertIn("def pgcd",answer)
+        self.assertEqual(native_router.split("Réponds à ces demandes : A"),[])
+        self.assertIsNone(native_router.split("Écris une fonction Python pour trier la liste puis calculer la somme"))
+
     def test_learned_program_language_and_safe_intent(self):
         from atlas.evolutive import program_language as p,code_pipeline as c
         model,stats=p.train()

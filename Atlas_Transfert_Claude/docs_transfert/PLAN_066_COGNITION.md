@@ -430,3 +430,48 @@ Windows et matériel à confirmer par CI/essais réels.
   d'intention, données de test, modification et contexte. Le Studio
   complet et le fonctionnement avec Ollama sont inchangés ; la
   programmation universelle autonome reste à développer.
+
+## Lot 13 — Orchestrateur natif multidomaine
+
+- `native_router.py` centralise l'ordre des routes du chat strict :
+  ACEE, compétences Python, interprètes, mémoire, reprises, raisonnement
+  conditionnel. Les demandes simples gardent leur fonctionnement.
+- Un plan explicite (« Réponds aux questions suivantes : » suivi de
+  lignes ou de demandes séparées par un point-virgule) peut traiter
+  deux à cinq demandes indépendantes de domaines différents, sans LLM.
+  Chaque sous-demande a une route et un statut ; une abstention ne
+  bloque pas les autres. Le plan ne transfère pas de données ou de
+  réponses entre sous-demandes, ne fait pas de reprise de contexte ni
+  d'exécution de projet. Pas d'observation du texte agrégé ambigu ;
+  aucune promotion des réponses en connaissances.
+- Les sources portent un numéro de sous-demande dans le panneau,
+  les extraits restent inchangés. Aucune mémoire consultée si le chat
+  est exclu/éphémère ou que la mémoire est désactivée. Les routes
+  de proposition de tâches et les experts ne prennent pas la priorité
+  sur un plan explicite. Les fichiers joints restent traités par leur
+  voie propre.
+- Tests multidomaines (calcul, recherche documentaire, code, abstention)
+  unitaires et HTTP avec interdiction du LLM. Cette orchestration est
+  une étape vers la compréhension générale, non un moteur linguistique
+  universel, ni une planification libre avec effets sur le système.
+
+## Lot 14 — Réparation autonome bornée de programmes
+
+- `code_pipeline.py` : variantes indépendantes pour la déduplication,
+  le tri et la primalité. Si la première composition échoue aux
+  contrôles, Atlas essaie une autre implémentation du même plan, sans
+  modifier les sources du logiciel. Elle n'est proposée qu'après deux
+  séries de 40 cas réussis, avec oracle indépendant et non-mutation
+  des données. Si l'alternative échoue, abstention. Aucun texte
+  utilisateur ne devient une instruction exécutée.
+- La variante sélectionnée et le premier score sont visibles dans
+  les métadonnées et le texte de la réponse ; le banc journalier
+  contrôle également les variantes de repli. La reprise et l'essai
+  de programme utilisent la variante effectivement proposée, pas
+  le premier programme ayant échoué.
+- Tests avec défaut volontaire du premier algorithme, double défaut,
+  vérification de la variante utilisée sur une donnée explicite.
+  Ce mécanisme relève de la sélection de stratégies écrites et
+  vérifiées, pas de l'auto-modification générale du code d'Atlas,
+  de la réparation de logiciels arbitraires ou du remplacement
+  complet du Studio avec LLM.

@@ -1242,14 +1242,18 @@ class Handler(BaseHTTPRequestHandler):
                     if num_ctx not in (0,4096,8192,16384,32768) or num_predict not in (0,1024,2048,4096,8192) or (num_ctx and num_predict>=num_ctx):
                         raise ValueError("Réglages de contexte/réponse incompatibles.")
                     evo=self.state.evolutive
-                    offer_task=self.state.plus.task_offer(user) if not files and not brief else None
+                    native_plan=False
+                    if evo.mode=="strict" and not files and not user.strip().startswith("="):
+                        from .evolutive import native_router
+                        native_plan=native_router.split(user) is not None
+                    offer_task=self.state.plus.task_offer(user) if not files and not brief and not native_plan else None
                     if offer_task:
                         # v0.36.0 : « chaque matin à 8 h, … » : Atlas propose une tâche, la personne confirme.
                         answer=self.state.plus.answer_offer(offer_task)
                         meta={"sources":[],"memory":[],"query":"","warnings":[],"model":"","task_offer":offer_task}
                         m.add_exchange(cid,user,answer,meta)
                         self.json({"answer":answer,"metadata":meta});return
-                    seen=None if files or images or user.strip().startswith("=") else self.state.core.answer(user)
+                    seen=None if files or images or native_plan or user.strip().startswith("=") else self.state.core.answer(user)
                     if seen:
                         # v0.56.0 : « vois-tu mes téléphones ? » : l'état réel, sans IA qui devine.
                         meta={"sources":[],"memory":[],"query":"","warnings":[],"model":"","devices":True}
@@ -1258,7 +1262,7 @@ class Handler(BaseHTTPRequestHandler):
                     evo.user_active()   # Guardian suspend les moteurs : ta demande reste prioritaire
                     # Les experts validés ne remplacent ni un modèle choisi, ni un projet, ni les outils.
                     expert=None
-                    native_ok=(evo.config.get("expert_chat") and not files and not images and not attached and not user.strip().startswith("=")
+                    native_ok=(evo.config.get("expert_chat") and not native_plan and not files and not images and not attached and not user.strip().startswith("=")
                         and data.get("model","auto") in ("","auto") and data.get("level","normal")=="normal"
                         and data.get("agent","auto") in ("","auto","none") and data.get("team") is not True
                         and data.get("web_mode","off") in ("off","auto") and data.get("persona","general")=="general"
@@ -1283,36 +1287,14 @@ class Handler(BaseHTTPRequestHandler):
                     allow_memory=bool(data.get("use_memory",True)) and not brief and cid not in evo.config.get("excluded_chats",[])
                     if evo.mode=="strict" and not user.strip().startswith("="):
                         # Analyse extractive locale des documents, jamais de modèle en mode strict.
-                        from .evolutive import native_answers, document_skill
+                        from .evolutive import document_skill
                         if files or images or attached:
                             own=document_skill.answer(user,files,"strict") if not images else None
                             if own is None:
                                 own=("Mode indépendance stricte : l'analyse de fichiers et d'images par un modèle est désactivée.", {"acee":True,"mode":"strict","llm":False,"unknown":True})
                         else:
-                            own=native_answers.answer(m,user,"strict",allowed=allow_memory,explicit_only=True)
-                            if own is None:
-                                own=evo.chat_answer(user,allow_memory=allow_memory)
-                                if own and own[1].get("unknown") and not own[1].get("conflict"):
-                                    from .evolutive import code_skill, code_pipeline, web_aliases, program_language, program_workbench
-                                    fallback=code_skill.answer(user,"strict") or code_pipeline.answer(user,"strict") or program_language.answer(user,"strict")
-                                    if fallback is None and allow_memory:
-                                        fallback=program_workbench.answer(m,cid,user,"strict")
-                                    if fallback is None and allow_memory and evo.config.get("curriculum_web",True):
-                                        fallback=web_aliases.answer(m,user,"strict")
-                                    if fallback is None:
-                                        fallback=native_answers.answer(m,user,"strict",allowed=allow_memory)
-                                    if fallback is None and allow_memory:
-                                        fallback=native_answers.followup(m,cid,user,"strict")
-                                    if fallback is None and allow_memory and evo.config.get("curriculum_web",True):
-                                        from .evolutive import web_claims
-                                        fallback=web_claims.answer(m,user,"strict")
-                                    if fallback is None and allow_memory:
-                                        from .evolutive import understanding
-                                        try:
-                                            fallback=native_answers.answer(m,user,"strict",learned=understanding.active_model(evo.store))
-                                        except Exception as exc:
-                                            print("Compréhension native :",repr(exc),file=sys.stderr)
-                                    own=fallback or own
+                            from .evolutive import native_router
+                            own=native_router.answer(m,evo,cid,user,allow_memory=allow_memory)
                     else:
                         own=None if user.strip().startswith("=") or files else evo.chat_answer(user,prefer_native=native_ok,allow_memory=allow_memory)
                         # En évolution/autonomie, les sources sont retournées uniquement sur demande
@@ -1326,7 +1308,7 @@ class Handler(BaseHTTPRequestHandler):
                         m.add_exchange(cid,shown if files else user,answer,meta,cards if files else ())
                         # Le natif observe la demande autorisée, jamais sa propre réponse
                         # comme si elle provenait d'une vérification indépendante.
-                        if allow_memory and not files:
+                        if allow_memory and not files and meta.get("route")!="plan natif multi-demandes":
                             try:
                                 evo.observe(cid,user,"")
                             except Exception as exc:
