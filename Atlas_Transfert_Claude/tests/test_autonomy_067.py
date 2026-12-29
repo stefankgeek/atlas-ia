@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from atlas.evolutive import autonomy_exam, document_synthesis, document_compare, synthesis, program_graph, partition, distillation, dnge, adl, tasks_data
+from atlas.evolutive import autonomy_exam, document_synthesis, document_compare, document_question, curriculum, structured_program, usine, synthesis, program_graph, partition, distillation, dnge, adl, tasks_data
 from atlas.evolutive.store import Store
 from atlas.memory import Memory
 from atlas.parc import apprentissage as a, appareil
@@ -80,6 +80,97 @@ class AutonomyTests(unittest.TestCase):
             autonomy_exam.solve(self.store,"fonction",{"exemples":spec,"entree":[-8]})
         spec["validation"][0][1]=100
         self.assertIsNone(synthesis.synthesize(spec)[0])
+
+    def test_multilingual_document_question_and_grounding(self):
+        memory=Memory(self.root/"atlas.sqlite3")
+        memory.learn_source({"url":"https://example.org/a","title":"Circuit","text":"A capacitor stores electrical energy. A resistor limits current."})
+        memory.add_note("ES","Un condensador almacena energía eléctrica.")
+        memory.add_note("DE","Ein Kondensator speichert elektrische Energie.")
+        for query,lang in (("What is a capacitor?","en"),("¿Qué es un condensador?","es"),("Was ist ein Kondensator?","de")):
+            body,meta=document_question.answer(memory,query,"strict")
+            self.assertFalse(meta["unknown"],query)
+            self.assertEqual(meta["question_native"]["langue"],lang)
+            self.assertFalse(meta["llm"])
+        body,meta=document_question.answer(memory,"Question documentée : capacitor electrical energy","strict")
+        self.assertIn("A capacitor stores electrical energy.",body)
+        self.assertEqual(meta["question_native"]["hôtes_web"],1)
+        self.assertTrue(document_question.answer(memory,"Question documentée : capacitor voltage rating","strict")[1]["unknown"])
+        with patch.object(memory,"relevant",side_effect=AssertionError("mémoire privée")):
+            self.assertTrue(document_question.answer(memory,"What is a capacitor?","strict",False)[1]["unknown"])
+
+    def test_curriculum_rejects_modified_web_body(self):
+        root=self.root/"data"
+        root.mkdir()
+        (root/"evolutive").mkdir()
+        mem=Memory(root/"atlas.sqlite3")
+        store=Store(root/"evolutive"/"evo.sqlite3")
+        mem.learn_source({"url":"https://example.org/a","title":"Cours","text":"La loi d'Ohm décrit une résistance électrique."})
+        self.assertIn("electronique",curriculum.web_demands(store))
+        with mem.connect() as c:
+            c.execute("UPDATE notes SET text=text || ' corrompu' WHERE kind='web automatique'")
+        self.assertEqual(curriculum.web_demands(store),{})
+
+    def test_new_native_program_operators(self):
+        payload={"etapes":[{"group-count":"type"},{"map":"x['nombre']"},{"sort":"desc"},{"take":2}],
+                 "validation":[[[{"type":"a"},{"type":"b"},{"type":"a"}],[2,1]],[[],[]],[[{"type":"Z"}],[1]]]}
+        code,report=structured_program.validate(payload)
+        self.assertTrue(report["validé"])
+        self.assertIn("sorted",code)
+        g={"noeuds":[{"nom":"groupes","source":"entree","etapes":[{"group-count":"type"}]},
+                     {"nom":"tailles","source":"groupes","etapes":[{"map":"x['nombre']"},{"sort":"desc"}]}],
+           "sortie":["tailles"],"validation":[[r,{"tailles":v}] for r,v in payload["validation"]]}
+        self.assertTrue(program_graph.validate(g)[1]["validé"])
+        with self.assertRaises(ValueError):
+            structured_program.interpret(structured_program.plan([{"group-count":"type"}]),[{"type":3}])
+        for bad in ({"take":True},{"sort":"arbitrary"},{"group-count":None}):
+            with self.assertRaises(ValueError):
+                structured_program.plan([bad])
+
+    def test_distributed_alternative_selected_by_validation(self):
+        t={"length":1,"positions":1,"classes":2}
+        p=a.plan(t,[4],2,"relu",.01,2,1)
+        q=a.plan(t,[5],2,"relu",.01,2,1)
+        r=a.plan(t,[6],2,"relu",.01,2,1)
+        row=lambda plan,score:{"plan":plan,"validation":score,"poids":appareil.start_weights(plan)}
+        self.assertEqual(a.alternative_network(row(p,.9),[row(p,1),row(q,.8),row(r,.7)]),row(q,.8))
+        self.assertIsNone(a.alternative_network(row(p,.9),[row(p,1),row(q,.7)]))
+
+    def test_distributed_alternative_archived_cpu(self):
+        if not dnge.torch_available():
+            self.skipTest("PyTorch absent")
+        import torch
+        torch.set_num_threads(1)
+        engine=dnge.DNGE(self.store,self.root)
+        # Corpus synthétique distinct : zéro donne toujours la classe 0.
+        task={"length":1,"positions":1,"classes":2,
+              "valid":[([1],[0]),([2],[0])],"sealed":[([3],[0]),([4],[0])]}
+        p=a.plan(task,[4],2,"relu",.01,2,1)
+        q=a.plan(task,[6],2,"relu",.01,2,1)
+        model,spec=a.to_torch(p,[0.0]*appareil.count(p),engine.known_ops())
+        active=engine.save(model,spec,"test-distribue",{"paramètres":adl.count_params(model)},"test",state="actif")
+        best={"plan":p,"donneur":{"plan":q,"poids":[0.0]*appareil.count(q),"validation":.8}}
+        self.assertIsNone(usine.archive_donor(engine,task,"test-distribue",best,active,[]))
+        best["donneur"]["validation"]=1.
+        with patch.object(usine,"exact_accuracy",side_effect=[1.,.7]):
+            self.assertIsNone(usine.archive_donor(engine,task,"test-distribue",best,active,[]))
+        nid=usine.archive_donor(engine,task,"test-distribue",best,active,[])
+        self.assertIsNotNone(nid)
+        row=self.store.one("SELECT state,metrics FROM networks WHERE id=?",(nid,))
+        self.assertEqual(row["state"],"archivé")
+        self.assertEqual(json.loads(row["metrics"])["test_scellé"],1.)
+        self.assertEqual(engine.active("test-distribue")["id"],active)
+        self.assertIsNone(usine.archive_donor(engine,task,"test-distribue",best,active,[]))
+
+    def test_exam_coverage_not_confused_with_correct_rejections(self):
+        rows=[{"moteur":"chaîne","entree":[{"operation":"addition","arguments":[i,1]}],"attendu":i+1} for i in range(3)]
+        rows.append({"moteur":"langage","entree":"inconnu","attendu":None})
+        report=autonomy_exam.evaluate(self.store,rows)
+        self.assertEqual(report["moteurs_couverts"],2)
+        self.assertEqual(report["réponses_correctes"],3)
+        self.assertEqual(report["rejets_corrects"],0)
+        self.assertTrue(report["modèle_stable"])
+        result=autonomy_exam.solve(self.store,"document",{"question":"What is a capacitor?","extraits":["A capacitor stores energy.","A resistor limits current."]})
+        self.assertEqual(result,{"langue":"en","sujet":"capacitor","extraits":["A capacitor stores energy."]})
 
     def test_graph_independent_branches_and_code(self):
         spec=graph()
@@ -250,6 +341,24 @@ class AutonomyTests(unittest.TestCase):
 from tests.test_plus import Base
 
 class ChatAutonomy(Base):
+    def test_multilingual_question_actual_chat(self):
+        evo=self.state.evolutive
+        evo.config.update(active=True,mode="strict")
+        evo._publish_state()
+        try:
+            self.state.memory.add_note("Circuit","A capacitor stores electrical energy.")
+            with patch.object(self.state.engine,"chat",side_effect=AssertionError("LLM interdit")):
+                direct=self.ask("Question documentée : capacitor electrical energy",web_mode="off")
+                self.assertEqual(direct["metadata"]["question_native"]["langue"],"fr")
+                self.assertFalse(direct["metadata"]["unknown"])
+                foreign=self.ask("What is a capacitor?",web_mode="off")
+                self.assertFalse(foreign["metadata"]["llm"])
+                self.assertIn("capacitor",foreign["answer"].lower())
+                self.assertFalse(foreign["metadata"]["unknown"])
+        finally:
+            evo.config.update(active=False,mode="observation")
+            evo._publish_state()
+
     def test_document_comparison_in_actual_chat(self):
         evo=self.state.evolutive
         evo.config.update(active=True,mode="strict")

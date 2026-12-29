@@ -219,3 +219,54 @@ Base GitHub 385447ed2fcc5733636b92ab8ef8e267a96e16d5.
 - Résultat local : 113 tests ciblés et de régression, 108 réussis et 5
   ignorés faute de PyTorch. La suite intégrale et les workflows sur le
   nouveau SHA restent nécessaires. L'autonomie générale n'est pas démontrée.
+
+## Lots 7–12 — Approfondissement natif et critères d'autonomie
+7. **Compréhension linguistique** : `document_question.py` reconnaît les
+   demandes documentaires simples FR (préfixe explicite), EN, ES et DE,
+   avec priorité des moteurs natifs historiques pour les questions
+   étrangères. Pas de traduction ni compréhension libre.
+8. **Réponse fondée sur le corpus** : extraction de passages contenant tous
+   les termes essentiels, lecture des notes actives uniquement, citations
+   des notes et pages, compte d'hôtes distincts sans présumer leur
+   indépendance. Abstention si rien ne correspond ; aucune génération de
+   faits ni conclusion non documentée. Pas de LLM.
+9. **Acquisition et curriculum** : seules les pages collectées dont le corps
+   correspond au SHA-256 enregistré orientent les exercices Web. Le titre
+   et les en-têtes ne suffisent plus, doublons et notes éteintes exclus.
+   Le système existant de collecte et de génération d'exercices est conservé ;
+   les pages ne deviennent pas des faits prouvés.
+10. **Programmation native** : trois primitives composables `sort` (asc/desc,
+    entiers), `take` (0–64), `group-count` (champ texte, sortie liste de
+    {clé, nombre}), dans les pipelines et graphes. Interpréteur et artefact
+    Python vérifiés sur les cas fournis, code généré borné. Aucun accès
+    système, déploiement ou programmation tous domaines.
+11. **Distribué hétérogène** : pendant un concours, conserver au plus un
+    autre réseau de topologie différente, sélection sur validation
+    (>=75 %, <=200 000 paramètres), filtre de poids et de tâche. L'usine
+    recalcule la validation et le test scellé (>=75 %) avant archivage,
+    une fois par semaine, sans remplacement du gagnant ; donneur
+    exploitable par la distillation existante. Score du gagnant recalculé
+    localement, score annoncé distinct. Aucun changement de protocole,
+    aucune fusion physique de RAM/VRAM, pas d'entraînement universel distribué.
+12. **Examen et métacognition** : moteur document sur corpus transitoire
+    fourni par l'examinateur (question, extraits), mêmes parseur et
+    extraction que le chat ; couverture des moteurs, réussite des
+    réponses positives et rejets attendus séparés, détection d'un modèle
+    de langage modifié durant l'examen. Aucun corpus externe appris.
+    Contrôle interne et externe restent distincts et ne prouvent pas
+    l'indépendance générale.
+
+Aucune modification de CSS, rendu 3D ou des fonctions existantes.
+Les tâches de recherche restantes ne sont pas déclarées achevées :
+langage et génération libres sur tous sujets, programmation générale,
+entraînement de grands réseaux hétérogènes, autonomie durable vérifiée.
+Des tests indépendants de large couverture et essais matériels physiques
+restent nécessaires avant toute affirmation d'autonomie totale.
+
+Validation locale : 150 tests ciblés/régression, 139 réussis, 11 ignorés
+(dont PyTorch), puis 23 tests de la suite autonomie (19 réussis, 4 ignorés)
+après renforcement du test donneur distribué. Vérification du manuel,
+compilation Python et contrôle Git réussis. La suite intégrale locale
+antérieure a rencontré un accès PyPI interdit par l'environnement ;
+les workflows sur le SHA final et les essais CPU PyTorch réels sont
+indispensables avant toute publication.

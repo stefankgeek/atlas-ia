@@ -1249,7 +1249,7 @@ class Handler(BaseHTTPRequestHandler):
                                      or native_router.context_learning.recognizes(user)
                                      or native_router.structured_program.recognizes(user) or native_router.cooperation.recognizes(user)
                                      or native_router.learned_router.recognizes(user) or native_router.causal.recognizes(user) or native_router.native_skills.recognizes(user)
-                                     or native_router.document_compare.recognizes(user) or native_router.document_synthesis.recognizes(user) or native_router.program_graph.recognizes(user) or native_router.autonomy_exam.recognizes(user))
+                                     or (native_router.document_question.parse(user) or (None,))[0]=="fr" or native_router.document_compare.recognizes(user) or native_router.document_synthesis.recognizes(user) or native_router.program_graph.recognizes(user) or native_router.autonomy_exam.recognizes(user))
                     offer_task=self.state.plus.task_offer(user) if not files and not brief and not native_plan else None
                     if offer_task:
                         # v0.36.0 : « chaque matin à 8 h, … » : Atlas propose une tâche, la personne confirme.

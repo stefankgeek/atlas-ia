@@ -76,7 +76,7 @@ def validate(payload):
     report={"correct":sum(results),"total":len(rows),"noeuds":len(parsed),"validé":False}
     if not all(results):
         return None,report
-    env={"__builtins__":{"list":list,**sp.FUN,**{k:v for k,v in sp.REDUCE.items() if k!="count"}}}
+    env={"__builtins__":{"list":list,"sorted":sorted,**sp.FUN,**{k:v for k,v in sp.REDUCE.items() if k!="count"}}}
     exec(compile(source,"<atlas-graphe-natif>","exec"),env)
     for values,expected in rows:
         try:

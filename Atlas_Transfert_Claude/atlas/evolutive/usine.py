@@ -17,6 +17,7 @@ import re
 import struct
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 from . import adl, eteint, guardian, inventer, tasks_data
@@ -53,6 +54,42 @@ def state(store):
     return {"pytorch": bool(found) and not error, "pytorch_version": found, "pytorch_erreur": error}
 
 
+def archive_donor(dnge,task,name,best,active,machines):
+    """Garder un autre réseau distribué pour une distillation ultérieure.
+    Le donneur ne prend jamais la place du réseau actif.
+    """
+    from ..parc import appareil
+    from ..parc.apprentissage import to_torch,valid_weights,label
+    donor=best.get("donneur")
+    if not isinstance(donor,dict) or set(donor)!={"plan","poids","validation"} or not active:
+        return None
+    store=dnge.store
+    book=store.get_meta("donneurs_distribues_067",{}) or {}
+    if time.time()-book.get(name,0)<7*86400 or any(eteint.off(store,k+name) for k in ("réseau:","exercice:")):
+        return None
+    p=appareil.check_plan(donor["plan"])
+    if label(p)==label(best["plan"]) or appareil.count(p)>200000 or not valid_weights(donor["poids"],appareil.count(p)):
+        return None
+    if any(p[k]!=task[t] for k,t in (("longueur","length"),("positions","positions"),("classes","classes"))):
+        return None
+    model,spec=to_torch(p,donor["poids"],dnge.known_ops())
+    digest=adl.digest(spec)
+    if store.one("SELECT id FROM networks WHERE domain=? AND hash=? AND state IN ('actif','archivé')",(name,digest)):
+        return None
+    validation=exact_accuracy(model,task["valid"])
+    if not .75<=validation<=1 or abs(validation-donor["validation"])>.005:
+        return None
+    sealed=exact_accuracy(model,task["sealed"])
+    if not .75<=sealed<=1:
+        return None
+    nid=dnge.save(model,spec,name,{"validation":validation,"test_scellé":sealed,"meilleur":sealed,
+               "paramètres":appareil.count(p),"appareil":"mini-datacenter","machines":machines},
+               "donneur distribué vérifié",active,state="archivé")
+    store.set_meta("donneurs_distribues_067",{**book,name:time.time()})
+    store.log("dnge","Architecture distribuée alternative archivée pour une future distillation.")
+    return nid
+
+
 def add(store, folder, name, best, machines):
     """Vérifie le réseau reçu, puis le met en service s'il ne fait pas moins bien. (phrase, intégré ?)"""
     from ..parc import appareil
@@ -68,7 +105,7 @@ def add(store, folder, name, best, machines):
         return "Refusé : la note recalculée par l'usine neuronale est différente.", False
     before = dnge.active(name)
     old = json.loads(before["metrics"]).get("test_scellé", 0) if before else None
-    metrics = {"validation": best["validation"], "test_scellé": again, "paramètres": appareil.count(best["plan"]),
+    metrics = {"validation": exact_accuracy(model,task["valid"]), "validation_annoncée":best["validation"], "test_scellé": again, "paramètres": appareil.count(best["plan"]),
                "durée_s": round(sum(w["secondes"] for w in best["travail"].values()), 1), "appareil": "mini-datacenter", "machines": machines}
     grown = best.get("origine", "")                 # v0.64.0 : un réseau agrandi doit faire mieux, pas seulement aussi bien
     if grown:
@@ -79,6 +116,10 @@ def add(store, folder, name, best, machines):
         row = dnge.activate(nid, "entraîné par le mini-datacenter, sans régression", expected_active=before["id"] if before else None)
         if row["state"] != "actif":
             return "Gardé sans activation : le réseau a changé ou a été éteint.", False
+        try:
+            archive_donor(dnge,task,name,best,nid,machines)
+        except (ValueError,TypeError,KeyError,RuntimeError,OSError) as exc:
+            store.log("dnge","Donneur distribué non archivé : "+str(exc)[:160],"alerte")
         return "Intégré à l'usine neuronale." if old is None else f"Intégré : il remplace un réseau à {old:.0%}.", True
     return f"Non intégré : le réseau en service fait mieux ({old:.0%}).", False
 
@@ -90,7 +131,7 @@ def integrate(store, folder, name, best, machines):
     if not version():
         return ABSENT, False
     job = json.dumps({"base": str(Path(store.path).resolve()), "dossier": str(Path(folder).resolve()), "nom": name, "machines": machines,
-                      "best": {k: best[k] for k in ("plan", "poids", "validation", "test_scelle", "travail", "origine", "ajoutés") if k in best}})
+                      "best": {k: best[k] for k in ("plan", "poids", "validation", "test_scelle", "travail", "origine", "ajoutés", "donneur") if k in best}})
     try:
         verdict, kept = _apart(job)
         return verdict, kept

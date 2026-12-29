@@ -2,6 +2,7 @@
 Les exercices eux-mêmes restent des calculs reproductibles.
 """
 import json
+import hashlib
 import re
 import unicodedata
 import sqlite3
@@ -71,15 +72,15 @@ def web_evidence(store):
         # Lecture bornée, sans toucher ni verrouiller la source en écriture. L'oubli/arrêt est pris en compte à chaque appel.
         with closing(sqlite3.connect(db.resolve().as_uri() + "?mode=ro", uri=True, timeout=1)) as c:
             rows = c.execute("SELECT id,title,substr(text,1,6000) FROM notes WHERE kind='savoir-faire' AND off=0 ORDER BY updated DESC,id DESC LIMIT 300").fetchall()
-            raw = c.execute("SELECT n.id,n.title,substr(n.text,1,12000),l.digest FROM learned l JOIN notes n ON n.id=l.note WHERE n.kind='web automatique' AND n.off=0 ORDER BY l.retrieved DESC LIMIT 300").fetchall()
+            raw = c.execute("SELECT n.id,n.title,substr(n.text,1,14500),l.digest FROM learned l JOIN notes n ON n.id=l.note WHERE n.kind='web automatique' AND n.off=0 ORDER BY l.retrieved DESC LIMIT 300").fetchall()
         digests = set()
         for ident, title, text, digest in raw:
-            if digest in digests:
+            # Une note modifiée localement ne vaut plus comme page collectée.
+            excerpt = text.partition("\n\n")[2]
+            if not excerpt or digest in digests or hashlib.sha256(excerpt.encode()).hexdigest()!=digest:
                 continue
             digests.add(digest)
-            # Ne pas apprendre les mots de l'URL ou de la ligne de provenance.
-            excerpt = text.split("\n\n", 1)[-1]
-            for matter in web_topics(title, excerpt):
+            for matter in web_topics("", excerpt):
                 counts.setdefault(matter,[]).append({"id":ident,"type":"web","preuve":"source non vérifiée"})
         for ident, title, text in rows:
             if title.lower().endswith(" : conclusion") or text.startswith("Conclusion de la lecture") or (title,text) in seen:

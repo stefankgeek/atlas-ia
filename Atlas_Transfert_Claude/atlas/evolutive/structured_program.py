@@ -130,10 +130,16 @@ def plan(spec):
         op,v=next(iter(stage.items()))
         if op in ("map","filter"):
             phases.append((op,expression(v)))
+        elif op=="sort" and v in ("asc","desc"):
+            phases.append((op,v))
+        elif op=="take" and type(v) is int and 0<=v<=MAX_ITEMS:
+            phases.append((op,v))
+        elif op=="group-count" and type(v) is str and 0<len(v)<=64:
+            phases.append((op,v))
         elif op=="reduce" and type(v) is str and v in REDUCE and i==len(spec)-1:
             phases.append((op,v))
         else:
-            raise ValueError("Opérations map, filter et reduce terminal uniquement.")
+            raise ValueError("Opérations map, filter, sort, take, group-count et reduce terminal uniquement.")
     return phases
 
 
@@ -153,6 +159,20 @@ def interpret(phases, values):
                 if ok:
                     keep.append(x)
             result=keep
+        elif op=="sort":
+            if any(type(x) is not int for x in result):
+                raise ValueError("Tri numérique sur entiers uniquement.")
+            result=sorted(result,reverse=arg=="desc")
+        elif op=="take":
+            result=result[:arg]
+        elif op=="group-count":
+            counts={}
+            for x in result:
+                if type(x) is not dict or type(x.get(arg)) is not str:
+                    raise ValueError("Le groupe doit être un champ texte.")
+                key=x[arg]
+                counts[key]=counts.get(key,0)+1
+            result=[{"clé":k,"nombre":counts[k]} for k in sorted(counts)]
         else:
             if arg!="count" and any(type(x) is not int for x in result):
                 raise ValueError("Agrégation sur entiers uniquement.")
@@ -169,6 +189,14 @@ def build(phases):
             lines.append("    resultat = ["+ast.unparse(arg)+" for x in resultat]")
         elif op=="filter":
             lines.append("    resultat = [x for x in resultat if "+ast.unparse(arg)+"]")
+        elif op=="sort":
+            lines.append("    resultat = sorted(resultat, reverse="+repr(arg=="desc")+")")
+        elif op=="take":
+            lines.append("    resultat = resultat[:"+str(arg)+"]")
+        elif op=="group-count":
+            lines.extend(["    groupes = {}","    for x in resultat:",
+                          "        cle = x["+repr(arg)+"]","        groupes[cle] = groupes.get(cle, 0) + 1",
+                          "    resultat = [{"+repr("clé")+": k, "+repr("nombre")+": groupes[k]} for k in sorted(groupes)]"])
         else:
             name="len" if arg=="count" else arg
             lines.append("    resultat = "+name+"(resultat)")
@@ -211,7 +239,7 @@ def validate(payload):
     if not all(results):
         return None,report
     source=build(phases)
-    env={"__builtins__":{"list":list,**FUN,**{k:v for k,v in REDUCE.items() if k!="count"}}}
+    env={"__builtins__":{"list":list,"sorted":sorted,**FUN,**{k:v for k,v in REDUCE.items() if k!="count"}}}
     exec(compile(source,"<atlas-programme-natif>","exec"),env)
     for values, expected in rows:
         try:

@@ -4,10 +4,10 @@ Le corpus n'est jamais enregistré dans la base évolutive.
 import hashlib
 import json
 import re
-from . import causal, cooperation, learned_router, program_graph, structured_program as sp, synthesis
+from . import causal, cooperation, learned_router, program_graph, structured_program as sp, synthesis, document_question
 
 PREFIX=re.compile(r"^\s*(?:examen d.autonomie natif|native autonomy exam)\s*:\s*",re.I)
-ENGINES=("chaîne","langage","causal","programme","fonction")
+ENGINES=("chaîne","langage","causal","programme","fonction","document")
 
 
 def recognizes(text):
@@ -27,6 +27,21 @@ def solve(store,engine,entry):
     if engine=="causal":
         value,_=causal.infer(entry)
         return str(value) if value is not None else None
+    if engine=="document":
+        # Même analyseur et sélection de phrases que le chat, mais corpus
+        # transitoire fourni par l'examinateur ; aucun accès à la mémoire.
+        if type(entry) is not dict or set(entry)!={"question","extraits"} or type(entry["extraits"]) is not list:
+            raise ValueError("Question et extraits d'examen attendus.")
+        excerpts=entry["extraits"]
+        if not 1<=len(excerpts)<=12 or any(type(x) is not str or len(x)>600 for x in excerpts):
+            raise ValueError("Extraits d'examen bornés attendus.")
+        parsed=document_question.parse(entry["question"])
+        if parsed is None:
+            return None
+        lang,topic=parsed
+        wanted=document_question.subject(topic)
+        matched=[p for x in excerpts if (p:=document_question.sentence(x,wanted))]
+        return {"langue":lang,"sujet":topic,"extraits":matched} if matched else None
     if engine=="fonction":
         if type(entry) is not dict or set(entry)!={"exemples","entree"}:
             raise ValueError("Exemples et entrée inédite attendus.")
@@ -63,7 +78,7 @@ def evaluate(store,rows):
         if key in seen:
             raise ValueError("Contrôles dupliqués.")
         seen.add(key)
-    counts={k:{"total":0,"correct":0,"réponses":0,"abstentions":0,"indisponibles":0,"rejets_attendus":0} for k in ENGINES}
+    counts={k:{"total":0,"correct":0,"réponses":0,"abstentions":0,"indisponibles":0,"rejets_attendus":0,"rejets_corrects":0,"réponses_attendues":0,"réponses_correctes":0} for k in ENGINES}
     for row in rows:
         engine=row["moteur"]
         count=counts[engine]
@@ -82,8 +97,20 @@ def evaluate(store,rows):
         count["rejets_attendus"]+=row["attendu"] is None
         correct=not unavailable and sp.equal(actual,row["attendu"])
         count["correct"]+=correct
+        if row["attendu"] is None:
+            count["rejets_corrects"]+=correct
+        else:
+            count["réponses_attendues"]+=1
+            count["réponses_correctes"]+=correct
         results.append({"moteur":engine,"correct":correct,"réponse":actual is not None,"indisponible":unavailable})
+    stable=(store.get_meta(learned_router.KEY) or {})==model
     return {"moteurs":counts,"correct":sum(c["correct"] for c in counts.values()),"total":len(rows),
+            "moteurs_couverts":sum(c["total"]>0 for c in counts.values()),
+            "moteurs_total":len(ENGINES),"modèle_stable":stable,
+            "réponses_correctes":sum(c["réponses_correctes"] for c in counts.values()),
+            "réponses_attendues":sum(c["réponses_attendues"] for c in counts.values()),
+            "rejets_corrects":sum(c["rejets_corrects"] for c in counts.values()),
+            "rejets_attendus":sum(c["rejets_attendus"] for c in counts.values()),
             "cas":results,"empreinte":hashlib.sha256(json.dumps(rows,sort_keys=True).encode()).hexdigest(),
             "llm":False,"provenance":"fournie par l'utilisateur, indépendance du corpus non vérifiée"}
 
@@ -99,9 +126,9 @@ def answer(store,text,mode):
     except (ValueError,TypeError,RecursionError,SyntaxError) as exc:
         return "Examen invalide : "+str(exc),meta
     meta["examen_autonomie"]=report
-    meta["unknown"]=report["correct"]!=report["total"]
+    meta["unknown"]=report["correct"]!=report["total"] or not report["modèle_stable"]
     lines=[f"- {k} : {v['correct']}/{v['total']} corrects, {v['abstentions']} abstentions, {v['indisponibles']} indisponibles" for k,v in report["moteurs"].items() if v["total"]]
-    return "Examen externe multimoteur, sans LLM ni entraînement :\n"+"\n".join(lines)+"\n\nCe contrôle porte uniquement sur les cas fournis ; il ne démontre pas une intelligence universelle.",meta
+    return "Examen externe multimoteur, sans LLM ni entraînement :\n"+"\n".join(lines)+f"\n\nMoteurs couverts : {report['moteurs_couverts']}/{report['moteurs_total']}. Réponses correctes : {report['réponses_correctes']}/{report['réponses_attendues']}. Rejets corrects : {report['rejets_corrects']}/{report['rejets_attendus']}. Modèle de langage stable : {'oui' if report['modèle_stable'] else 'non (contrôle à refaire)'}.\n\nCe contrôle porte uniquement sur les cas fournis ; il ne démontre pas une intelligence universelle.",meta
 
 
 def daily(store,day):

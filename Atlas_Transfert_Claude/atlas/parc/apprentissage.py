@@ -122,6 +122,20 @@ def validated_merge(p, previous, rows, validation):
     return best,note,chosen
 
 
+def alternative_network(best, candidates):
+    """Un seul donneur distinct, choisi sur validation, pas sur le test scellé."""
+    if not best:
+        return None
+    options=[r for r in candidates if label(r["plan"])!=label(best["plan"])
+             and .75<=r.get("validation",0)<=1
+             and appareil.count(r["plan"])<=200000
+             and valid_weights(r.get("poids"),appareil.count(r["plan"]))]
+    if not options:
+        return None
+    chosen=max(options,key=lambda r:(r["validation"],-appareil.count(r["plan"])))
+    return {k:chosen[k] for k in ("plan","poids","validation")}
+
+
 def grow(p, weights, add, rng):
     """Élargit les couches : ``add[k]`` neurones de plus dans la couche k. Chaque nouveau neurone copie un ancien et partage son travail : la réponse ne change presque pas."""
     parts, at = {}, 0
@@ -374,7 +388,7 @@ class Learning:
         initial = len(stages)
         stages += [(rounds[-1][0], 1)] * ((self.cycles - 1) * self.multiplier)
         self.units = len(stages)
-        best = None
+        best = donor = None
         for k, (steps, keep) in enumerate(stages):
             self.check()
             self.message = f"Manche {k + 1} sur {self.units} : {len(rows)} réseaux en course."
@@ -395,8 +409,9 @@ class Learning:
             if k < initial or best is None or rows[0]["validation"] >= best["validation"]:
                 best = rows[0].copy()
                 self.checkpoint(name, best)
+            donor=alternative_network(best,successful+([donor] if donor else []))
             self.completed = k + 1
-        return {**best, "travail": work, "table": sorted(table.values(), key=lambda r: (-r["round"], -r["valid"]))}
+        return {**best, **({"donneur":donor} if donor else {}), "travail": work, "table": sorted(table.values(), key=lambda r: (-r["round"], -r["valid"]))}
 
     def together(self, name, task, seed):
         """Entraînement fédéré : redistribution entre les appareils au début de chaque tour."""

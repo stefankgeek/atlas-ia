@@ -1069,3 +1069,11 @@ contributions distribuées hétérogènes, sans accepter de régression mesurée
 parfaitement maîtrisées, comparaison de deux entraînements d'un réseau
 élagué (avec ou sans distillation). Activation uniquement à taille
 réduite et sans régression de validation ni du meilleur test scellé.
+
+**0.67 — lots 7 à 12, nouveaux moteurs natifs expérimentaux :** questions
+documentées FR/EN/ES/DE, extraits locaux sourcés, vérification de l'intégrité
+des pages collectées avant priorisation du curriculum, regroupement/tri/
+limitation dans les programmes natifs, archivage d'un réseau distribué
+alternatif vérifié pour la distillation, bilan d'examen par couverture,
+réponses et rejets. Ce périmètre reste borné : ni génération libre ni
+indépendance universelle des LLM démontrée.

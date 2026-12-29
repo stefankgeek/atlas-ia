@@ -8,7 +8,7 @@ import re
 import sys
 
 from . import (native_answers,code_skill,code_pipeline,program_language,
-               program_workbench,web_aliases,web_claims,understanding,synthesis,context_learning,structured_program,cooperation,learned_router,causal,native_skills,document_synthesis,program_graph,autonomy_exam,document_compare)
+               program_workbench,web_aliases,web_claims,understanding,synthesis,context_learning,structured_program,cooperation,learned_router,causal,native_skills,document_synthesis,program_graph,autonomy_exam,document_compare,document_question)
 
 BATCH=re.compile(r"^\s*(?:réponds aux questions suivantes|reponds aux questions suivantes|"
                  r"réponds à ces demandes|reponds a ces demandes|"
@@ -23,6 +23,8 @@ def single(memory,evo,chat,text,allow_memory=True,context=True,library=None):
     comparison=document_compare.answer(memory,chat,text,"strict",allowed=allow_memory,context=context)
     if comparison is not None:
         return comparison
+    if (document_question.parse(text) or (None,))[0]=="fr":
+        return document_question.answer(memory,text,"strict",allowed=allow_memory)
     if document_synthesis.recognizes(text):
         return document_synthesis.answer(memory,text,"strict",allowed=allow_memory and context)
     if program_graph.recognizes(text):
@@ -57,6 +59,8 @@ def single(memory,evo,chat,text,allow_memory=True,context=True,library=None):
         fallback=web_aliases.answer(memory,text,"strict")
     if fallback is None:
         fallback=native_answers.answer(memory,text,"strict",allowed=allow_memory)
+    if fallback is None and document_question.recognizes(text):
+        fallback=document_question.answer(memory,text,"strict",allowed=allow_memory)
     if fallback is None and allow_memory and context:
         fallback=native_answers.followup(memory,chat,text,"strict")
     if fallback is None and allow_memory and evo.config.get("curriculum_web",True):
