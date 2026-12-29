@@ -559,3 +559,11 @@ Windows et matériel à confirmer par CI/essais réels.
   un vrai bac à sable et validation auprès d'utilisateurs. Ne jamais
   annoncer 100 % d'indépendance sur la base de ces tests. Attendre la
   suite intégrale et CI de ce SHA avant toute publication.
+
+### Correctif de validation avant publication
+
+La suite intégrale du lot 15 (1522 tests, 40 ignorés sans PyTorch)
+a détecté un seul échec : le libellé de la nouvelle suite de tests
+synthesis manquait dans l'assistant de mise à jour. Ajouter aussi
+autonomy_lots_16_19 dans AREAS, sans supprimer ou contourner le test
+test_nom_comprehensible. La publication reste soumise à une nouvelle CI.

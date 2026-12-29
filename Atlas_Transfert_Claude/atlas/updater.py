@@ -384,7 +384,8 @@ HEAD_RE = re.compile(r"^(?:ERROR|FAIL|UNEXPECTED SUCCESS): (.+)$", re.M)
 COUNT_RE = re.compile(r"^FAILED \((.*)\)\s*$", re.M)
 RAN_RE = re.compile(r"^Ran (\d+) tests?", re.M)
 # Nom compréhensible de ce que vérifie chaque fichier de tests, pour les avertissements.
-AREAS = {"native_066": "Compréhension native et réponses documentées sans LLM",
+AREAS = {"synthesis": "Synthèse inductive locale", "autonomy_lots_16_19": "Contexte, corrections et programmes natifs",
+    "native_066": "Compréhension native et réponses documentées sans LLM",
     "cognitive_066": "Mémoire cognitive et conservation des acquis", "conversation_coherence": "Cohérence des discussions", "strata": "Intégration Strata", "strata_updates": "Maintenance de Strata", "web_neural": "Fiches progressives et apprentissage neuronal", "vault_multiple": "Destinations de sauvegarde multiples", "model_learning": "Apprentissage des modèles IA", "expertise": "Expertise et exercices neuronaux", "parc_long": "Entraînement distribué modulaire", "briques": "Créations d'Atlas", "morceaux": "Entraînement de l'IA morceau par morceau", "comprehension": "Compréhension des demandes", "croissance": "Croissance des petits réseaux", "page": "Pages web", "noyau": "Noyau et appareils connectés", "neural_live": "Atlas Neural Live", "parc": "Mini-datacenter", "sonnette": "Mes autres PC", "echange": "Apprentissage partagé entre PC",
     "agent": "Travaux confiés à Atlas", "commandes": "Travail sur du code", "programme": "Le programme d'Atlas", "createur": "Création de skills et d'agents", "taches": "Tâches programmées", "reflexes": "Réflexes", "navigateur": "Navigateur d'Atlas", "pc": "Contrôle des logiciels", "plus": "Agent, accès et téléphone",
          "activity": "Activité en direct", "analyse": "Analyse de données", "artifacts": "Aperçus", "code_panel": "Panneau de code", "options_chat": "Options du message", "chat_confort": "Chat", "connectors": "Connecteurs",
