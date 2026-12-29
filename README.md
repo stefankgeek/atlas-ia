@@ -23,14 +23,17 @@ La fenêtre de démarrage et la page du téléphone prennent aussi le thème cho
 
 > **Projet expérimental.** Les versions portent le suffixe `-exp`. Lis [Ce qui est vérifié](#ce-qui-est-vérifié-et-ce-qui-ne-lest-pas) avant de t'y fier.
 
-## En préparation : 0.69 (expérimentale, pas encore publiée)
+## Nouveautés de la 0.69 (expérimentale)
 
+- **Des réponses plus fidèles** : la discussion garde son sujet, les documents hors sujet sont écartés, et les sources citées sont vérifiables. Les brochages des modules ESP32-WROOM-32 et 32E sont contrôlés.
 - **Compétences enchaînées** : en Indépendance stricte, Atlas compose jusqu'à huit étapes vérifiées, par exemple « Convertis 0x2A en décimal puis ajoute 5 », et un routeur appris reconnaît ces demandes en français et en anglais.
 - **Réponses tirées de ses notes** : synthèse par aspects, comparaison de deux sujets et questions en quatre langues, toujours avec les extraits cités et ce qui manque.
 - **Petits réseaux** : ils peuvent s'aider, fusionner, se réduire ou apprendre l'un de l'autre. Un changement n'est gardé que s'il réussit l'examen.
 - **Programmes et savoir-faire** : graphes de programmes, projet de trois fichiers et savoir-faire appris par exemples, dans un domaine borné.
 
-Voir le [manuel](docs/MANUEL.md#cooperation-native), l'[historique](Atlas_Transfert_Claude/HISTORIQUE.md) et la [note de développement](Atlas_Transfert_Claude/docs_transfert/PLAN_067_AUTONOMIE.md). Ces fonctions ne remplacent pas un modèle de langage.
+Le [menu « Configuration »](docs/MANUEL.md#configuration), arrivé avec la 0.68, règle la puissance d'Atlas et ses horaires.
+
+Voir le [manuel](docs/MANUEL.md#cooperation-native), l'[historique](Atlas_Transfert_Claude/HISTORIQUE.md) et la [note de développement](Atlas_Transfert_Claude/docs_transfert/PLAN_067_AUTONOMIE.md). Les fonctions sans modèle de langage restent bornées et ne le remplacent pas.
 
 ## Nouveautés de la 0.66 (expérimentale)
 
@@ -1041,9 +1044,9 @@ testés séparément ; aucune exécution de projet utilisateur. Fonctionne
 localement sur CPU sans LLM en mode strict. La compréhension universelle,
 la programmation libre et l'autonomie générale restent non démontrées.
 
-### Version 0.69.0-exp, en préparation : coopération des compétences et évolution vérifiable
+### Version 0.69.0-exp : coopération des compétences et évolution vérifiable
 
-Version basée sur la 0.66, pas encore publiée. Le mode strict accepte une chaîne typée
+Travail commencé sous le numéro 0.67. Le mode strict accepte une chaîne typée
 de huit étapes au maximum, avec transfert de valeurs entre compétences,
 par exemple « Convertis 0x2A en décimal puis ajoute 5 ». Il distingue la
 consultation d'un résultat neuronal réellement publié et vérifié du calcul

@@ -130,7 +130,7 @@ testés séparément ; aucune exécution de projet utilisateur. Fonctionne
 localement sur CPU sans LLM en mode strict. La compréhension universelle,
 la programmation libre et l'autonomie générale restent non démontrées.
 
-### Version 0.69.0-exp, en préparation : coopération et autonomie vérifiable
+### Version 0.69.0-exp : coopération et autonomie vérifiable
 - Composition native typée : « Convertis 0x2A en décimal puis ajoute 5 », ou
   « Chaîne native : » suivie d'étapes JSON ; résultats neuronaux uniquement
   vérifiés, repli exact identifié.
