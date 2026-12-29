@@ -862,6 +862,6 @@ v0.63.2-exp (nouveaux neurones visibles dans Neural Live), 27/12/2026 :
 
 v0.67.0-exp (réparation avant publication), 29/12/2026 :
 - Suite complète sous Linux, fichier par fichier, avec un vrai PyTorch : 1 577 tests, aucun échec, 16 ignorés. Les essais GitHub sous Windows et Linux sont exigés avant la publication.
-- Plantage de l'entraînement morceau par morceau, retrouvé sous Windows sur un Xeon Platinum 8573C : le calcul en 16 bits y arrête le programme (« instruction illégale »), 48 fois sur 48. Après correction, les tests neuronaux du même PC réussissent 6 fois sur 6, en 32 bits.
-- Même correction sur 15 autres machines Windows de GitHub (AMD EPYC et Intel Xeon) : tous les essais réussis.
+- Plantage de l'entraînement morceau par morceau, retrouvé sous Windows sur deux machines GitHub équipées d'un Xeon Platinum 8573C. Sur celle mesurée en boucle, le calcul en 16 bits arrête le programme (« instruction illégale ») 48 fois sur 48. Après correction, les tests neuronaux de cette machine réussissent 6 fois sur 6, en 32 bits. D'autres machines avec ce même processeur ne plantent pas.
+- Même correction sur 20 autres machines Windows de GitHub (AMD EPYC et Intel Xeon) : tous les essais réussis.
 - NON vérifié : la correction sur le vrai PC Windows, l'entraînement sur une carte graphique, les fonctions de la 0.67 utilisées à la main dans la fenêtre d'Atlas.
