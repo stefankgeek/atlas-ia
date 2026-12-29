@@ -90,10 +90,16 @@ def retrieve(memory, query, web_only=False):
     return sources, notes
 
 
-def answer(memory, text, mode, allowed=True, explicit_only=False):
+def answer(memory, text, mode, allowed=True, explicit_only=False, learned=None):
     """Renvoie une réponse documentée ou None. Aucune synthèse inventée."""
     explicit = source_topic(text)
     q = explicit if explicit is not None else (None if explicit_only else topic(text))
+    inferred = None
+    if q is None and not explicit_only and allowed and learned:
+        from .understanding import interpret
+        inferred=interpret(learned,text)
+        if inferred:
+            q=inferred["sujet"]
     if q is None:
         return None
     unavailable = False
@@ -113,5 +119,9 @@ def answer(memory, text, mode, allowed=True, explicit_only=False):
         rows = [f"[{s['id']}] {s['title']}\n{s['excerpt']}" for s in sources]
         rows += [f"[Note {n['id']}] {n['title']}\n{n['excerpt']}" for n in notes]
         msg += "\n\n".join(rows)
-    return msg, {"acee": True, "mode": mode, "llm": False, "sources": sources, "memory": notes,
-                 "model": "Mémoire locale", "route": "extraits locaux", "unknown": not bool(sources or notes)}
+    meta = {"acee": True, "mode": mode, "llm": False, "sources": sources, "memory": notes,
+            "model": "Mémoire locale", "route": "extraits locaux", "unknown": not bool(sources or notes)}
+    if inferred:
+        meta["compréhension_native"]=inferred
+        meta["route"]="interprète appris + extraits locaux"
+    return msg,meta

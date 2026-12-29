@@ -97,3 +97,10 @@ appris. Les calculs techniques et composés acceptent des formulations
 précises en français, avec unités ; leur contrôle natif (72 calculs et 8
 demandes hors domaine) apparaît dans « Ses progrès ». Il ne mesure pas
 la maîtrise générale du langage.
+
+L'interprète appris complète la grammaire du mode strict après son
+entraînement automatique. Il peut reconnaître certaines demandes de
+définition, d'explication ou de fonction, puis retrouver un extrait de
+source réellement disponible. « Ses progrès » montre les résultats du
+dernier candidat et les abstentions. Il ne constitue pas un moteur de
+compréhension générale ; un modèle non validé n'est pas utilisé.

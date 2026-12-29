@@ -39,6 +39,7 @@ def view(store, program=None):
                         "régressions":sum(r["domain"] in domains and r["score"] < consolidation.THRESHOLD for r in revisions)})
     return {"matières":matters,"révisions":revisions,"benchmark":store.get_meta("benchmark_natif"),
             "benchmark_langage":store.get_meta("benchmark_langage_natif"),
+            "compréhension_native":store.get_meta("understanding_report"),
             "architectures":store.rows("SELECT status,COUNT(*) n FROM archs GROUP BY status ORDER BY status"),
             "faits":store.rows("SELECT status,COUNT(*) n FROM facts GROUP BY status ORDER BY status")}
 

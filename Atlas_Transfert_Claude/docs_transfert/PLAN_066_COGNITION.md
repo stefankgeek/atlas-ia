@@ -172,3 +172,38 @@ triplet : les faits hors sujet ne consomment pas toute la jointure. Test
 avec 5 000 faits sans rapport et une déduction transitive. Le mode hybride
 respecte aussi la désactivation de la mémoire dans sa note ACEE. Une base
 momentanément inaccessible ne produit pas de source fictive.
+
+## Lot 4 — Interprète de langue appris, local et autonome (prototype)
+
+- `understanding.py` : un perceptron structuré apprend des poids numériques
+  pour trois intentions (définition, explication, fonction) et les limites du
+  sujet dans une phrase. Ce n'est pas une liste de réponses ni un appel LLM ;
+  les caractéristiques sont des cadres de mots autour d'un sujet. Les sujets
+  de pages publiques actives fournissent des exemples synthétiques supplémentaires,
+  sans prendre leur contenu pour une vérité. Pas de corpus privé, pas d'appel
+  réseau. Entraînement initial sur CPU, puis quotidien via Guardian/ACEE.
+  En cas d'interruption le modèle validé reste utilisable.
+- Jeux de calibration et de contrôle distincts des exemples d'entraînement :
+  sujets et formulations différents, test d'abstention et couverture minimale.
+  Calibration des seuils uniquement sur le jeu de validation. Ces petits jeux
+  sont construits par le développeur et ne constituent pas une évaluation
+  indépendante externe de compréhension générale. Ne pas optimiser sur le
+  test réservé ; prévoir de nouveaux tests externes avant toute généralisation.
+  Résultat initial : 18/30 sujets et intentions exactement reconnus, 12
+  abstentions sur questions prises en charge, 26/26 abstentions hors domaine.
+- L'interprète est consulté par le chat strict seulement après échec des
+  moteurs existants, et uniquement quand la mémoire est autorisée. Il ne
+  peut ni exécuter des ordres ni générer des faits. Les résultats restent
+  des extraits réellement présents dans les fiches actives, avec provenance.
+  Aucun accès supplémentaire dans les discussions éphémères ou exclues.
+- Un changement des titres publics admissibles invalide le modèle dérivé et
+  provoque le repli sur le modèle de départ validé, sans corpus local.
+  Les métadonnées et paramètres sont enregistrés dans la table meta existante
+  (aucune nouvelle table, aucune suppression). Le tableau « Ses progrès »
+  expose les mesures du dernier candidat, sans modification de style.
+- Le modèle n'est ni un LLM, ni un moteur génératif, ni un remplacement complet
+  d'Ollama. Il ne comprend pas encore de façon générale les échanges, la
+  coréférence, les raisonnements ouverts, les langues étrangères ou les tâches
+  inédites. DNGE/ANRE poursuivent leurs recherches existantes ; les poids de
+  cet interprète ne sont pas un réseau DNGE et ne doivent pas apparaître
+  comme de nouveaux neurones fictifs. L'objectif de recherche reste ouvert.

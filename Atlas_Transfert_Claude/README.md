@@ -61,3 +61,7 @@ inconnus ou contradictoires entraînent une abstention. Les formulations
 techniques et les procédures composées ont un contrôle séparé de 72 calculs
 et 8 demandes hors domaine. L'apprentissage reste limité à ces capacités
 vérifiées ; le LLM n'est pas supprimé.
+
+**0.66 (candidate, lot 4)** — Interprète documentaire entraînable sur CPU,
+avec apprentissage quotidien de formulations et sujets, validation séparée et
+abstention. Complète le mode strict, ne remplace pas un LLM général.

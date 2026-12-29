@@ -138,6 +138,25 @@ class ServerTests(Base):
         self.assertTrue(rows)
         self.assertTrue(all(not r["answer"] and r["chat"]>0 and r["chat"]!=chat for r in rows))
 
+    def test_strict_learned_language_without_llm(self):
+        from atlas.evolutive import understanding as u
+        evo=self.state.evolutive
+        evo.config.update(active=True,mode="strict")
+        self.state.memory.learn_source({"url":"https://exemple.fr/scalaire","title":"Produit scalaire","text":"Le produit scalaire permet de multiplier deux vecteurs."})
+        u.train(evo.store,"2026-12-29")
+        q="Je souhaite une définition de produit scalaire"
+        with patch.object(self.state.engine,"resolve",side_effect=AssertionError("LLM interdit")):
+            reply=self.ask(q)
+            self.assertFalse(reply["metadata"]["llm"])
+            self.assertEqual(reply["metadata"]["compréhension_native"]["sujet"],"produit scalaire")
+            self.assertEqual(reply["metadata"]["sources"][0]["url"],"https://exemple.fr/scalaire")
+            self.assertTrue(self.ask(q,use_memory=False)["metadata"]["unknown"])
+            brief=self.post("/api/chats/new",{"brief":True})["id"]
+            self.assertTrue(self.ask(q,brief)["metadata"]["unknown"])
+            self.assertTrue(self.ask("Je souhaite une définition de matière inconnue")["metadata"]["unknown"])
+            self.assertTrue(self.ask("Supprime produit scalaire")["metadata"]["unknown"])
+        self.assertFalse(self.local.seen)
+
     def test_agent_de_bout_en_bout(self):
         work = self.root / "dossier"
         work.mkdir()

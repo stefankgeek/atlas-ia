@@ -91,7 +91,8 @@ class Worker:
     def plan(self):
         """File vide : les moteurs choisissent eux-mêmes leur prochaine activité (curiosité)."""
         today = time.strftime("%Y-%m-%d")
-        if "report.daily" in self.allowed and self.store.get_meta("last_report_day") != today:
+        language_due = "acee.study" in self.allowed and not self.store.get_meta("understanding_report")
+        if "report.daily" in self.allowed and (self.store.get_meta("last_report_day") != today or language_due):
             return ("report.daily", {"day": today}, 10)
         if "atlas.expert" in self.allowed and (nid := expertise.next_publication(self.store)) is not None:
             return ("atlas.expert", {"network": nid}, 38)
@@ -302,6 +303,11 @@ class Worker:
                 from .benchmark import run as native_benchmark, run_language
                 rep["benchmark_natif"]=native_benchmark(self.acee,rep["jour"])
                 rep["benchmark_langage_natif"]=run_language(self.acee,rep["jour"])
+                from .understanding import train
+                result=train(self.store,rep["jour"],stop=self.should_stop)
+                if result is None:
+                    return {"jour":rep["jour"],"résumé":"Apprentissage du langage interrompu ; à reprendre."}
+                rep["compréhension_native"]=result
             self.store.set_meta("report:" + rep["jour"], rep)
             self.store.set_meta("last_report_day", rep["jour"])
             return {"jour": rep["jour"], "résumé": rep["résumé"]}

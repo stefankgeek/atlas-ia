@@ -956,3 +956,6 @@ questions usuelles, logique en monde ouvert pour les faits, calculs
 techniques et composés en français, contrôle indépendant de la voie native.
 Les moteurs LLM existants restent disponibles ; l'autonomie générale n'est
 pas démontrée.
+
+**0.66 (candidate)** — Prototype d'interprétation appris sans LLM, pour
+trois intentions documentaires. Entraînement local et contrôle séparé.

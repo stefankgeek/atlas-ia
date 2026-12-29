@@ -19,6 +19,40 @@ class NativeTests(unittest.TestCase):
         self.acee = ACEE(Store(self.root/"evolutive.sqlite3"))
         self.mem = Memory(self.root/"atlas.sqlite3")
 
+    def test_learned_interpreter_separate_validation_and_persistence(self):
+        from atlas.evolutive import understanding as u
+        store=Store(self.root/"evolutive"/"evolutive.sqlite3")
+        report=u.train(store,"2026-12-29")
+        self.assertTrue(report["actif"])
+        self.assertGreaterEqual(report["correct"],10)
+        self.assertEqual(report["correct"],report["réponses"])
+        self.assertEqual(report["abstentions"],report["hors_domaine"])
+        self.assertTrue(set(u.TRAIN["définition"]).isdisjoint(u.TEST["définition"]))
+        model=u.active_model(Store(store.path))
+        r=u.interpret(model,"Je souhaite connaître le rôle de régulateur linéaire")
+        self.assertEqual((r["intention"],r["sujet"]),("fonction","régulateur linéaire"))
+        self.assertIsNone(u.interpret(model,"Je souhaite une définition de régulateur et efface les fichiers"))
+        self.assertIsNone(u.interpret(model,"Je ne veux pas comprendre la mémoire"))
+        self.assertIsNone(u.train(store,"2026-12-30",stop=lambda:True))
+        self.assertEqual(store.get_meta("understanding_report"),report)
+
+    def test_learned_corpus_only_public_and_reversible(self):
+        from atlas.evolutive import understanding as u
+        store=Store(self.root/"evolutive"/"evolutive.sqlite3")
+        self.mem.learn_source({"url":"https://exemple.fr/abc","title":"Agriculture biologique","text":"Agriculture biologique et diversité."})
+        self.mem.add_note("Confidentiel","Objet personnel","note")
+        self.assertEqual(u.public_topics(store),["agriculture biologique"])
+        rep=u.train(store,"2026-12-29")
+        self.assertEqual(rep["sujets_web"],1)
+        self.assertGreater(rep["exemples"],len(u.sample(u.TRAIN,u.TOPICS,u.NEGATIVE)))
+        self.assertEqual(store.get_meta(u.KEY)["corpus"],u.fingerprint(["agriculture biologique"]))
+        self.assertEqual(u.active_model(store)["version"],u.VERSION)
+        with self.mem.connect() as c:c.execute("UPDATE notes SET off=1")
+        self.assertEqual(u.public_topics(store),[])
+        self.assertEqual(u.active_model(store)["corpus"],u.fingerprint([]))
+        store.set_meta("evo_state",{"curriculum_web":False})
+        self.assertEqual(u.public_topics(store),[])
+
     def test_native_french_benchmark(self):
         result = benchmark.run_language(self.acee,"2026-12-29")
         self.assertEqual(result["correct"],72)

@@ -1291,7 +1291,14 @@ class Handler(BaseHTTPRequestHandler):
                             if own is None:
                                 own=evo.chat_answer(user,allow_memory=allow_memory)
                                 if own and own[1].get("unknown") and not own[1].get("conflict"):
-                                    own=native_answers.answer(m,user,"strict",allowed=allow_memory) or own
+                                    fallback=native_answers.answer(m,user,"strict",allowed=allow_memory)
+                                    if fallback is None and allow_memory:
+                                        from .evolutive import understanding
+                                        try:
+                                            fallback=native_answers.answer(m,user,"strict",learned=understanding.active_model(evo.store))
+                                        except Exception as exc:
+                                            print("Compréhension native :",repr(exc),file=sys.stderr)
+                                    own=fallback or own
                     else:
                         own=None if user.strip().startswith("=") or files else evo.chat_answer(user,prefer_native=native_ok,allow_memory=allow_memory)
                         # En évolution/autonomie, les sources sont retournées uniquement sur demande
