@@ -107,6 +107,37 @@ class ServerTests(Base):
             self.assertTrue(reply["metadata"]["unknown"])
         self.assertFalse(self.local.seen)
 
+    def test_strict_questions_courantes_et_memoire_autorisee(self):
+        evo=self.state.evolutive
+        evo.config.update(active=True,mode="strict",observe_chat=True)
+        self.state.memory.learn_source({"url":"https://exemple.fr/cours","title":"Produit scalaire","text":"Le produit scalaire des vecteurs est un calcul algébrique."})
+        evo.teach("Noro est un mammifère")
+        with patch.object(self.state.engine,"resolve",side_effect=AssertionError("LLM interdit")):
+            reply=self.ask("Qu’est-ce qu’un produit scalaire ?")
+            self.assertEqual(reply["metadata"]["sources"][0]["url"],"https://exemple.fr/cours")
+            self.assertFalse(reply["metadata"]["llm"])
+            reply=self.ask("Explique le produit scalaire",use_memory=False)
+            self.assertTrue(reply["metadata"]["unknown"])
+            self.assertNotIn("algébrique",reply["answer"])
+            reply=self.ask("Est-ce que Noro est un mammifère ?",use_memory=False)
+            self.assertTrue(reply["metadata"]["unknown"])
+            reply=self.ask("Est-ce que Noro est un mammifère ?")
+            self.assertIn("Oui",reply["answer"])
+            reply=self.ask("Est-ce que Zaro est un mammifère ?")
+            self.assertTrue(reply["metadata"]["unknown"])
+            brief=self.post("/api/chats/new",{"brief":True})["id"]
+            self.assertTrue(self.ask("Explique le produit scalaire",brief)["metadata"]["unknown"])
+            self.assertTrue(self.ask("Est-ce que Noro est un mammifère ?",brief)["metadata"]["unknown"])
+            chat=self.post("/api/chats/new")["id"]
+            evo.config["excluded_chats"]=[chat]
+            self.assertTrue(self.ask("Explique le produit scalaire",chat)["metadata"]["unknown"])
+            self.assertTrue(self.ask("Est-ce que Noro est un mammifère ?",chat)["metadata"]["unknown"])
+            self.assertIn("6 Mo",self.ask("Combien de Mo pour stocker 2 fichiers de 3 Mo chacun ?")["answer"])
+        self.assertFalse(self.local.seen)
+        rows=evo.store.rows("SELECT chat,answer FROM observations")
+        self.assertTrue(rows)
+        self.assertTrue(all(not r["answer"] and r["chat"]>0 and r["chat"]!=chat for r in rows))
+
     def test_agent_de_bout_en_bout(self):
         work = self.root / "dossier"
         work.mkdir()

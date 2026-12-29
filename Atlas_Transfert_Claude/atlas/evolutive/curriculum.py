@@ -125,7 +125,7 @@ def topics(question):
     found = set()
     from . import technical
     if recipes.solve(question) is not None:
-        found.update(recipes.CHAINS[question.strip().split()[1].lower()])
+        found.update(recipes.CHAINS[recipes.parse(question)[0]])
     if (result := technical.solve(question)) is not None:
         found.add({"secondes":"transfert","Mo":"stockage","joules":"energie","mV":"tension"}[result[1]])
     for card in savoir.find(question, limit=3):

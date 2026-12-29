@@ -213,13 +213,19 @@ class Evolutive:
             self._acee = ACEE(self.store, None)
         return self._acee
 
-    def chat_answer(self, text, prefer_native=False):
+    def chat_answer(self, text, prefer_native=False, allow_memory=True):
         """Réponse propre d'ACEE selon le mode. Retourne (texte, meta) ou None pour laisser l'assistant répondre."""
         mode = self.mode
         if mode not in ("hybride", "autonomie", "strict") and not (mode == "évolution" and prefer_native):
             return None
-        r = self.acee().answer_for_chat(text, only_validated=(mode in ("autonomie","évolution")))
+        r = self.acee().answer_for_chat(text, only_validated=(mode in ("autonomie","évolution")), allow_memory=allow_memory)
         if mode == "strict":
+            if r and r["kind"] in ("fait", "règle"):
+                return ("Affirmation ou règle reconnue. Elle n’est pas une preuve ; son apprentissage "
+                        "dépend de l’observation des discussions autorisée (ou de l’enseignement direct dans ACEE).",
+                        {"acee":True,"mode":"strict","llm":False,"acl":r["acl"],"route":"affirmation"})
+            if r and r.get("conflict"):
+                return r["text"], {"acee":True,"mode":"strict","llm":False,"unknown":True,"conflict":True}
             if r and r.get("value") is not None and r["kind"] not in ("inconnu",):
                 return r["text"], {"acee": True, "mode": "strict", "confidence": r["confidence"], "acl": r["acl"], "llm": False}
             return ("Mode indépendance stricte : je ne dispose pas encore de la compétence nécessaire pour répondre sans LLM. "
@@ -228,10 +234,10 @@ class Evolutive:
             return r["text"], {"acee": True, "mode": mode, "confidence": r["confidence"], "acl": r["acl"], "llm": False}
         return None
 
-    def hybrid_note(self, text):
+    def hybrid_note(self, text, allow_memory=True):
         if self.mode != "hybride":
             return None
-        r = self.acee().answer_for_chat(text, only_validated=False)
+        r = self.acee().answer_for_chat(text, only_validated=False, allow_memory=allow_memory)
         if r and r.get("value") is not None:
             return {"texte": r["text"], "confiance": r["confidence"], "acl": r["acl"]}
         return None

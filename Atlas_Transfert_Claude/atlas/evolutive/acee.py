@@ -13,7 +13,7 @@ import time
 from fractions import Fraction
 
 from . import acl, consolidation, exercises, language, recipes, technical
-from .cogmem import CognitiveMemory
+from .cogmem import BASE_RULES, CognitiveMemory
 from .store import dumps
 
 KIND_DOMAIN = {"calc": "arithmétique", "suite": "suites", "question": "logique", "extremum": "comparaison",
@@ -45,7 +45,7 @@ class ACEE:
     def _strategy_order(self):
         return sorted(self.strategies, key=lambda k: -(self.strategies[k][0] + 1) / (self.strategies[k][1] + 2))
 
-    def solve(self, text, context_only=False):
+    def solve(self, text, context_only=False, open_world=False, use_memory_rules=True):
         """Résout seul. Retourne {kind, value, text, confidence, acl, route}."""
         t0 = time.time()
         from .ml_math import solve as ml_solve
@@ -88,18 +88,47 @@ class ACEE:
                 facts = [tuple(f) for f in parsed.get("context", [])]
                 if not context_only:
                     facts += self.memory.active_facts()
-                answers = acl.ask(query, facts, self.memory.rules())
+                rules = self.memory.rules() if use_memory_rules else [
+                    acl.parse_rule(acl.parse(x)) for x in BASE_RULES]
                 closed = not any(acl.is_var(x) for x in query)
+                if open_world:
+                    # Dans le monde réel, l'absence de preuve n'est pas une preuve du contraire.
+                    known, why = acl.infer(facts, rules, max_work=200_000)
+                    answers = [(env, f, why.get(f)) for f in sorted(known, key=str)
+                               if (env := acl.unify(tuple(query), f, {})) is not None]
+                    if closed:
+                        rel, subj, obj = query
+                        opposite = (rel[4:] if rel.startswith("non-") else "non-"+rel, subj, obj)
+                        if opposite in known:
+                            out["conflict"] = bool(answers)
+                            if answers:
+                                answers = []
+                            else:
+                                out["value"] = "non"
+                                out["negative_evidence"] = [language.say_fact(*opposite)]
+                        elif answers:
+                            out["value"] = "oui"
+                    elif answers:
+                        # Les assertions contradictoires ne doivent pas devenir une réponse ouverte.
+                        answers = [a for a in answers if ((a[1][0][4:] if a[1][0].startswith("non-") else "non-"+a[1][0]), *a[1][1:]) not in known]
+                        if answers:
+                            out["value"] = language.say_concept(answers[0][1][2])
+                else:
+                    # Les exercices à contexte fermé conservent leur sémantique historique.
+                    answers = acl.ask(query, facts, rules)
+                    if closed:
+                        out["value"] = "oui" if answers else "non"
+                    elif answers:
+                        out["value"] = language.say_concept(answers[0][1][2])
                 out.update(answers=answers, closed=closed)
-                if closed:
-                    out["value"] = "oui" if answers else "non"
-                elif answers:
-                    out["value"] = language.say_concept(answers[0][1][2])
             elif kind in ("fait", "règle"):
                 out["value"] = "noté"
         except acl.ACLError as exc:
             out["error"] = str(exc)
         out["text"] = language.generate(out) if out["value"] is not None or kind == "question" else language.generate({"kind": "inconnu"})
+        if open_world and kind == "question" and out["value"] is not None:
+            prefix = "D’après les faits et règles disponibles (non vérifiés indépendamment) : " if not context_only else "D’après le contexte fourni : "
+            out["text"] = prefix + out["text"]
         domain = KIND_DOMAIN.get(kind)
         out["domain"] = domain
         out["confidence"] = self.confidence(domain) if out["value"] is not None and domain else 0.0
@@ -318,8 +347,8 @@ class ACEE:
         return {"domain": best["domaine"], "action": action}
 
     # ---------------------------------------------------------------- réponse dans le chat
-    def answer_for_chat(self, text, only_validated=True):
-        r = self.solve(text)
+    def answer_for_chat(self, text, only_validated=True, allow_memory=True):
+        r = self.solve(text, context_only=not allow_memory, open_world=True, use_memory_rules=allow_memory)
         if r["value"] is None or r["kind"] in ("fait", "règle", "inconnu"):
             return None if only_validated else r
         if only_validated and (self.competence(r["domain"])["state"] != "compétence autonome validée" or consolidation.regressions(self.store,r["domain"])):

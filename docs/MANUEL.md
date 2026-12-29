@@ -3768,7 +3768,7 @@ Voir aussi : [Pause et arrêt d'urgence](#evolutive-urgence) · [Les jauges CPU,
 <a name="rapport-jour"></a>
 ### Le rapport du jour
 
-Le rapport résume ce que les moteurs ont appris, créé et rejeté dans la journée.
+Le rapport résume ce que les moteurs ont appris, créé et rejeté dans la journée. En indépendance stricte, le moteur peut également retrouver des extraits de la mémoire locale avec certaines questions comme « Qu'est-ce qu'un produit scalaire ? » ou « Explique le stockage ». Les extraits sont cités, non vérifiés, et ne sont pas une synthèse. Une question factuelle inconnue n'implique pas que sa réponse soit non. Les discussions éphémères ou exclues et la mémoire désactivée n'accèdent pas aux fiches ni aux faits appris. Les calculs techniques et composés acceptent des formulations précises en français, avec unités ; leur contrôle natif (72 calculs et 8 demandes hors domaine) apparaît dans « Ses progrès ». Il ne mesure pas la maîtrise générale du langage.
 
 **Comment faire**
 

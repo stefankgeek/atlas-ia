@@ -86,3 +86,14 @@ voir: acee dnge-anre
 Le rapport résume ce que les moteurs ont appris, créé et rejeté dans la journée.
 Comment: Ouvre l'intelligence évolutive. | Appuie sur « Rapport du jour ». | Change la date pour voir un autre jour.
 Exemple: « 0 réseau créé » est normal si le mode ne lance pas DNGE.
+
+En indépendance stricte, le moteur peut également retrouver des extraits de
+la mémoire locale avec certaines questions comme « Qu'est-ce qu'un produit
+scalaire ? » ou « Explique le stockage ». Les extraits sont cités, non
+vérifiés, et ne sont pas une synthèse. Une question factuelle inconnue
+n'implique pas que sa réponse soit non. Les discussions éphémères ou
+exclues et la mémoire désactivée n'accèdent pas aux fiches ni aux faits
+appris. Les calculs techniques et composés acceptent des formulations
+précises en français, avec unités ; leur contrôle natif (72 calculs et 8
+demandes hors domaine) apparaît dans « Ses progrès ». Il ne mesure pas
+la maîtrise générale du langage.

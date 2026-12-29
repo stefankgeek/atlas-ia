@@ -1280,25 +1280,36 @@ class Handler(BaseHTTPRequestHandler):
                                 evo.observe(cid,user,answer)
                             self.state.activity.say("question","Réponse issue d'un réseau spécialisé, précalcul vérifié.",repeat=0)
                             self.json({"answer":answer,"metadata":meta});return
+                    allow_memory=bool(data.get("use_memory",True)) and not brief and cid not in evo.config.get("excluded_chats",[])
                     if evo.mode=="strict" and not user.strip().startswith("="):
-                        # Le mode strict ne doit pas retomber sur un modèle pour un fichier ou une image.
-                        from .evolutive.ml_math import source_topic
-                        topic=source_topic(user)
+                        # Aucune analyse de fichiers/images par un modèle en mode strict.
+                        from .evolutive import native_answers
                         if files or images or attached:
                             own=("Mode indépendance stricte : l'analyse de fichiers et d'images par un modèle est désactivée.", {"acee":True,"mode":"strict","llm":False,"unknown":True})
-                        elif topic is not None:
-                            allowed=bool(data.get("use_memory",True)) and not brief and cid not in evo.config.get("excluded_chats",[])
-                            sources=m.collected_web(topic) if allowed else []
-                            answer=("Extraits de pages déjà collectées (non vérifiés, sans synthèse ni appel à un LLM) :\n\n"+"\n\n".join(f"[{s['id']}] {s['title']}\n{s['excerpt']}" for s in sources)) if sources else ("Aucune source locale suffisamment pertinente n'a été retrouvée." if allowed else "La mémoire est désactivée pour cette discussion.")
-                            own=(answer,{"acee":True,"mode":"strict","llm":False,"sources":sources,"model":"Mémoire locale","unknown":not bool(sources)})
                         else:
-                            own=evo.chat_answer(user)
+                            own=native_answers.answer(m,user,"strict",allowed=allow_memory,explicit_only=True)
+                            if own is None:
+                                own=evo.chat_answer(user,allow_memory=allow_memory)
+                                if own and own[1].get("unknown") and not own[1].get("conflict"):
+                                    own=native_answers.answer(m,user,"strict",allowed=allow_memory) or own
                     else:
-                        own=None if user.strip().startswith("=") or files else evo.chat_answer(user,prefer_native=native_ok)
+                        own=None if user.strip().startswith("=") or files else evo.chat_answer(user,prefer_native=native_ok,allow_memory=allow_memory)
+                        # En évolution/autonomie, les sources sont retournées uniquement sur demande
+                        # explicite et choix automatique : aucun remplacement d'un modèle choisi.
+                        if not own and native_ok and evo.mode in ("évolution","autonomie"):
+                            from .evolutive import native_answers
+                            own=native_answers.answer(m,user,evo.mode,allowed=allow_memory,explicit_only=True)
                     if own:
                         # Autonomie partielle (compétence validée) ou indépendance stricte : aucun LLM appelé.
                         answer,meta=own
                         m.add_exchange(cid,user,answer,meta)
+                        # Le natif observe la demande autorisée, jamais sa propre réponse
+                        # comme si elle provenait d'une vérification indépendante.
+                        if allow_memory and not files:
+                            try:
+                                evo.observe(cid,user,"")
+                            except Exception as exc:
+                                print("Observation ACEE native :",repr(exc),file=sys.stderr)
                         self.state.activity.say("question","Réponse donnée par ACEE, sans modèle de langage.",repeat=0)
                         self.json({"answer":answer,"metadata":meta});return
                     if data.get("pcb") is not False and not user.strip().startswith("="):
@@ -1472,7 +1483,7 @@ class Handler(BaseHTTPRequestHandler):
                     if ev is not None:ev.clear()
                     if remembered:meta["remembered"]=remembered
                     try:
-                        note=evo.hybrid_note(user)
+                        note=evo.hybrid_note(user,allow_memory=allow_memory)
                         if note:
                             meta["acee"]=note
                             answer+=f"\n\n— Vérification ACEE (sans LLM, confiance {note['confiance']:.0%}) : {note['texte']}"

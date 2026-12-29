@@ -10,19 +10,25 @@ def solve(text):
     if len(text) > 160:
         return None
     t = unicodedata.normalize("NFKC", text).strip().lower().rstrip(" ?.")
+    # Formes canoniques conservées, plus formulations usuelles françaises.
+    # Chaque motif est complet : aucun calcul partiel sur une demande libre.
     forms = (
-        (rf"durée du transfert de {N} mo à {N} mo/s", lambda a,b: a//b if b and a%b == 0 else None),
-        (rf"stockage de {N} fichiers de {N} mo", lambda a,b: a*b),
-        (rf"énergie de {N} w pendant {N} secondes", lambda a,b: a*b),
-        (rf"tension de {N} ohms avec {N} ma", lambda a,b: a*b),
+        (rf"durée du transfert de {N} mo à {N} mo/s", "secondes", "division"),
+        (rf"combien de (?:temps|secondes) pour transférer {N} mo à {N} mo/s", "secondes", "division"),
+        (rf"stockage de {N} fichiers de {N} mo", "Mo", "produit"),
+        (rf"combien de mo pour (?:stocker )?{N} fichiers de {N} mo(?: chacun)?", "Mo", "produit"),
+        (rf"énergie de {N} w pendant {N} secondes", "joules", "produit"),
+        (rf"quelle énergie en joules (?:pour|consomme) {N} w pendant {N} secondes", "joules", "produit"),
+        (rf"tension de {N} ohms avec {N} ma", "mV", "produit"),
+        (rf"quelle tension en mv (?:avec|pour) {N} ohms (?:et|avec) {N} ma", "mV", "produit"),
     )
-    for pat, fn in forms:
+    for pat, unit, operation in forms:
         match = re.fullmatch(pat, t)
         if match:
-            value = fn(*map(int, match.groups()))
+            a,b = map(int, match.groups())
+            value = (a//b if b and a%b == 0 else None) if operation == "division" else a*b
             if value is not None:
-                return value, ("secondes" if pat.startswith("durée") else "Mo" if pat.startswith("stockage") else
-                               "joules" if pat.startswith("énergie") else "mV")
+                return value, unit
     return None
 
 

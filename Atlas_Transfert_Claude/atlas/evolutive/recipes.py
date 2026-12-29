@@ -90,13 +90,36 @@ def question(name, values):
     return "PROC "+name+" : "+",".join(map(str,values))
 
 
-def solve(text):
+def parse(text):
+    """Recette typée, valeurs explicites ; aucun texte de programme libre."""
     if len(text)>200:
         return None
-    m=re.fullmatch(r"PROC (mix[a-z]{2,70}) : ([0-9]{1,6}(?:,[0-9]{1,6}){2,4})",text.strip(),re.I)
-    if not m:
-        return None
-    return execute(m[1].lower(),[int(x) for x in m[2].split(",")])
+    t=text.strip().lower().replace("µ","u").replace("μ","u").rstrip(" ?.")
+    m=re.fullmatch(r"proc (mix[a-z]{2,70}) : ([0-9]{1,6}(?:,[0-9]{1,6}){2,4})",t)
+    if m:
+        return m[1], [int(x) for x in m[2].split(",")]
+    n=r"(\d{1,6})"
+    series=rf"(?:deux )?résistances en série de {n} et {n} ohms avec {n} ma"
+    forms=(
+        ("mixstockagextransfert",rf"combien de millisecondes pour transférer {n} fichiers de {n} mo à {n} mo/s"),
+        ("mixseriesxtension",rf"quelle tension en mv pour {series}"),
+        ("mixseriesxtensionxpuissance",rf"quelle puissance en uw pour {series}"),
+        ("mixseriesxtensionxpuissancexenergie",rf"quelle énergie en uj pour {series} pendant {n} secondes"),
+    )
+    for name,pattern in forms:
+        match=re.fullmatch(pattern,t)
+        if match:
+            values = [int(x) for x in match.groups()]
+            # Dans le circuit série idéal, le courant est le même aux deux étapes U et P.
+            if name in ("mixseriesxtensionxpuissance","mixseriesxtensionxpuissancexenergie"):
+                values.insert(3,values[2])
+            return name,values
+    return None
+
+
+def solve(text):
+    request = parse(text)
+    return execute(*request) if request is not None else None
 
 
 def make(name,rng,level):

@@ -112,3 +112,63 @@ compréhension libre du langage, modèle du monde général, invention de valida
 pour des disciplines arbitraires, continuité neuronale interdomaines, apprentissage linguistique
 général, recherche sémantique avancée et efficacité énergétique matérielle multi-appareils.
 Ne pas présenter cette version candidate comme indépendante de tous les LLM.
+
+## Lot 3 : réponses documentées sans LLM, langage contrôlé et sûreté logique
+
+- `native_answers.py` : les demandes courantes « Explique… », « Qu'est-ce
+  que… », « À quoi sert… » peuvent retrouver de vrais extraits de notes
+  actives et de pages collectées, en mode strict, après abstention d'ACEE.
+  Les termes doivent apparaître dans le corps de l'extrait, pas simplement
+  dans le titre ; les identifiants chiffrés doivent correspondre. Deux copies
+  du même contenu ne valent pas deux preuves. Une page modifiée après
+  collecte n'est pas citée comme copie originale (empreinte SHA-256).
+  La commande explicite « Sources web sur… » reste disponible ; en mode
+  évolution/autonomie et choix automatique des experts, elle peut également
+  répondre sans LLM. Ce sont des citations locales, pas une synthèse, ni une
+  validation du fond, ni un moteur d'embedding.
+- `acee.py`, `acl.py` : en chat seulement, logique en monde ouvert.
+  Une question fermée inconnue ne renvoie plus une négation implicite.
+  Une négation doit avoir une preuve explicite (ou déduite d'une règle).
+  Deux conclusions contradictoires entraînent une abstention. Une borne de
+  200 000 rapprochements protège le chaînage en conversation ; un calcul
+  interrompu n'est pas présenté comme complet. Les examens historiques à
+  monde fermé restent inchangés. Les faits et règles apprises ne sont pas
+  consultés dans un chat éphémère, exclu ou avec la mémoire désactivée ;
+  les faits du contexte explicite et les règles de départ restent permis.
+- `server.py` : la demande native peut désormais nourrir l'observation
+  autorisée (sans auto-confirmation par sa propre réponse). La réponse est
+  une affirmation à vérifier, pas une déclaration d'acquisition immédiate.
+  Aucun accès aux fiches ou observation depuis les chats exclus ou
+  éphémères, ni à partir d'une pièce jointe non analysée. Le mode strict
+  ne réactive pas un LLM, et les autres modes restent disponibles.
+- `technical.py`, `recipes.py` : huit variantes de questions techniques
+  ou composées reconnues en français courant, avec unités et valeurs
+  explicites ; aucun changement des générateurs historiques des examens.
+  Le courant unique d'un circuit série est transmis aux deux opérations U
+  et P ; il s'agit d'un modèle idéal, pas d'une validation d'un PCB réel.
+  Les topics du curriculum associent également ces formulations aux
+  familles DNGE/ANRE existantes.
+- `benchmark.run_language` : 72 calculs à formulation contrôlée, distincts
+  des exercices historiques, et 8 demandes hors domaine. Mesure des
+  résultats, des réponses et des abstentions, sans entraînement sur ces
+  questions. Conserver cette mesure séparée du benchmark de procédures
+  et du taux des routes de chat. Les formes sont conçues par les
+  développeurs ; ce n'est pas une capacité linguistique générale apprise.
+- `tests/test_native_066.py`, `tests/test_plus.py` : calculs, provenance,
+  contradictions, limite de calcul, désactivation de la mémoire, chats
+  exclus et éphémères, moteur simulé interdit dans le chat strict.
+  Mise à jour du libellé de la suite dans l'updater.
+
+**Limites restantes :** Atlas ne peut pas apprendre tout langage ni inventer
+un validateur fiable pour une discipline arbitraire. Il faut encore des
+corpus autorisés et des tests de généralisation réellement indépendants,
+un moteur de langage appris, davantage de tâches pratiques vérifiées
+dans des simulateurs, des mesures matérielles et la conservation des
+acquis interdomaines. Ne pas supprimer Ollama ou déclarer une indépendance
+totale. Conserver la candidate en brouillon jusqu'aux validations.
+
+Le budget de chaînage du chat utilise un index temporaire par position du
+triplet : les faits hors sujet ne consomment pas toute la jointure. Test
+avec 5 000 faits sans rapport et une déduction transitive. Le mode hybride
+respecte aussi la désactivation de la mémoire dans sa note ACEE. Une base
+momentanément inaccessible ne produit pas de source fictive.

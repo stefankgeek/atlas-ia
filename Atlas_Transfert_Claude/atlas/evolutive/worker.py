@@ -299,8 +299,9 @@ class Worker:
             from .report import daily
             rep = daily(self.store, self.acee, p.get("day"))
             if "acee.study" in self.allowed:
-                from .benchmark import run as native_benchmark
+                from .benchmark import run as native_benchmark, run_language
                 rep["benchmark_natif"]=native_benchmark(self.acee,rep["jour"])
+                rep["benchmark_langage_natif"]=run_language(self.acee,rep["jour"])
             self.store.set_meta("report:" + rep["jour"], rep)
             self.store.set_meta("last_report_day", rep["jour"])
             return {"jour": rep["jour"], "résumé": rep["résumé"]}

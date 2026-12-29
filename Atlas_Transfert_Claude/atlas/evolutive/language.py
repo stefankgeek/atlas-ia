@@ -199,6 +199,12 @@ def parse(text):
                 return {"kind": "calc", "acl": ["calc", expr_to_acl(expr)]}
             except acl.ACLError:
                 pass
+    m = re.fullmatch(r"(.+?) n['’]est pas " + ARTICLES + r"\s*(.+)", tq)
+    if m and "?" not in t:
+        return {"kind": "fait", "acl": ["fait", "non-est-un", concept(m.group(1)), singular(concept(m.group(2)))]}
+    m = re.fullmatch(r"(.+?) n['’]a pas (?:de |d['’])(.+)", tq)
+    if m and "?" not in t:
+        return {"kind": "fait", "acl": ["fait", "non-a", concept(m.group(1)), singular(concept(m.group(2)))]}
     # Déclarations : « le chat est un mammifère », « les chats sont des mammifères », « le chat a des poils »
     m = re.fullmatch(r"(.+?) (est|sont) " + ARTICLES + r"\s*(.+)", tq)
     if m and "?" not in t:
@@ -247,6 +253,10 @@ def generate(result):
     if k == "suite":
         return f"Le terme suivant est {acl.fmt_num(result['value'])} (stratégie : suite {result['strategy']})."
     if k == "question":
+        if result.get("conflict"):
+            return "Les connaissances disponibles se contredisent ; je ne peux pas trancher."
+        if result.get("negative_evidence"):
+            return "Non, d'après : " + " ; ".join(result["negative_evidence"]) + "."
         if result.get("answers"):
             parts = []
             for env, fact, why in result["answers"][:5]:

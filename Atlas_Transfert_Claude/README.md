@@ -53,3 +53,11 @@ Rappel structuré, recherche volontaire des anciennes discussions, douze skills 
 Dans « Ses progrès », la nouvelle vue relie les sources autorisées, les compétences ACEE et les réseaux DNGE. Les anciennes réussites sont contrôlées à nouveau, et une régression est signalée. Trois nouvelles familles de petits réseaux (transfert, stockage, tension) rejoignent le programme. Des calculs techniques exacts peuvent être résolus par ACEE sans modèle de langage. Le style, les thèmes et les autres fonctions restent en place. Voir [la note pour Claude](docs_transfert/PLAN_066_COGNITION.md). Candidate expérimentale, non publiée.
 
 Lot 2 de la 0.66 : les procédures composées sont construites dans une grammaire fermée, avec vérification indépendante. Les preuves et le contrôle natif sont accessibles dans « Ses progrès ». ANRE et DNGE adaptent leurs choix aux résultats de validation par matière. Les capteurs AMD/Linux sont lus si le pilote les fournit.
+
+**0.66 (candidate, lot 3)** — En indépendance stricte, la recherche
+d'extraits locaux est accessible par certaines questions françaises
+courantes ; réponse avec provenance, sans synthèse inventée. Les faits
+inconnus ou contradictoires entraînent une abstention. Les formulations
+techniques et les procédures composées ont un contrôle séparé de 72 calculs
+et 8 demandes hors domaine. L'apprentissage reste limité à ces capacités
+vérifiées ; le LLM n'est pas supprimé.

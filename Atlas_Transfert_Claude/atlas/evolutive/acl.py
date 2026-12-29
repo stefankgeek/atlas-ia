@@ -12,6 +12,7 @@ concepts, des relations, des règles et des quantités, indépendamment du fran�
 Les mots (relations, concepts) ne sont pas figés : tout nouveau mot rencontré entre dans le
 vocabulaire d'ACEE (table vocab) et devient un concept de sa mémoire.
 """
+from collections import defaultdict
 from fractions import Fraction
 
 MAX_INFER = 20000   # garde-fou de calcul par question (évite l'explosion combinatoire), pas une limite de mémoire
@@ -202,27 +203,62 @@ def parse_rule(form):
     return conds, concl
 
 
-def infer(facts, rules):
+def infer(facts, rules, max_work=None):
     """Calcule la fermeture des faits (relation, sujet, objet). Retourne (faits, dérivations)."""
     known = set(tuple(f) for f in facts)
     why = {}
+    work = 0
+    if max_work is not None and len(known) >= MAX_INFER:
+        raise ACLError("Trop de faits pour vérifier cette demande dans le budget de calcul.")
+    index = defaultdict(set)
+    if max_work is not None:
+        for fact in known:
+            for i, val in enumerate(fact):
+                index[i,val].add(fact)
+
+    def candidates(pattern, env):
+        # Les jointures exploitent les constantes et les variables déjà liées,
+        # au lieu de rescanner toute la mémoire pour chaque environnement.
+        options = [index[i, env.get(term, term)] for i,term in enumerate(pattern)
+                   if not is_var(term) or term in env]
+        return min(options,key=len) if options else known
+
     changed = True
     while changed and len(known) < MAX_INFER:
         changed = False
         for idx, (conds, concl) in enumerate(rules):
             envs = [{}]
             for c in conds:
-                envs = [e2 for e in envs for f in known if (e2 := unify(c, f, e)) is not None]
+                if max_work is None:
+                    envs = [e2 for e in envs for f in known if (e2 := unify(c, f, e)) is not None]
+                    if not envs:
+                        break
+                    continue
+                next_envs = []
+                for e in envs:
+                    for f in candidates(c,e):
+                        work += 1
+                        if max_work is not None and work > max_work:
+                            raise ACLError("Budget d'inférence atteint ; résultat incomplet.")
+                        e2 = unify(c, f, e)
+                        if e2 is not None:
+                            next_envs.append(e2)
+                envs = next_envs
                 if not envs:
                     break
             for e in envs:
                 new = substitute(concl, e)
                 if new not in known:
                     known.add(new)
+                    if max_work is not None:
+                        for i,val in enumerate(new):
+                            index[i,val].add(new)
                     why[new] = (idx, [substitute(c, e) for c in conds])
                     changed = True
                     if len(known) >= MAX_INFER:
                         break
+    if max_work is not None and len(known) >= MAX_INFER:
+        raise ACLError("Fermeture logique incomplète dans le budget de calcul.")
     return known, why
 
 
