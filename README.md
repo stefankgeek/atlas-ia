@@ -28,6 +28,8 @@ La fenêtre de démarrage et la page du téléphone prennent aussi le thème cho
 - **Des réseaux qui se relient** : Atlas crée, agrandit et relie ses petits réseaux en priorité. Une liaison n'est gardée que si l'examen ne baisse pas, et elle se voit en doré dans Neural Live.
 - **Des calculs reconnus dans le chat** : « c koi la rezistance rouge rouge marron » répond 220 Ω. Un réseau né sur ton PC comprend la demande, une formule exacte calcule. Au moindre doute, l'IA répond comme avant.
 - **Atlas apprend de ses erreurs** : écris « non, c'est 3,3 V, pas 5 V » et il en tire une [fiche et un exercice](docs/MANUEL.md#corriger-atlas). Il relit la fiche quand la question revient, et te prévient s'il redit l'erreur.
+- **Copier ses IA d'un PC à l'autre** : une IA d'un PC relié [arrive ici](docs/MANUEL.md#ia-autres-pc) par la liaison chiffrée, sans la télécharger de nouveau. Coupé au départ.
+- **Apprendre sur Internet avec ses sources** : « Apprends sur Internet comment… » donne une [fiche](docs/MANUEL.md#explorateur-fiches) où chaque point cite sa page.
 - **Sauvegardes plus courtes** : après la première, elles ne reprennent que les fichiers nouveaux ou modifiés.
 
 ## Nouveautés de la 0.69 (expérimentale)
@@ -372,6 +374,7 @@ Ils ne font que lire, et seulement quand Atlas est ouvert.
 | [Suivre la lecture](docs/MANUEL.md#apprendre-site-suivi) | Pages apprises, temps restant, pause, reprise après un redémarrage, conclusion et fiches. |
 | [Régler la lecture](docs/MANUEL.md#apprendre-site-reglages) | Nombre de pages, images, et heures de travail, par exemple la nuit. |
 | [Lancer une exploration](docs/MANUEL.md#explorateur-lancer) | Un sujet, ou tes objectifs, puis une note par page utile et une synthèse. |
+| [Fiches et skills avec leurs sources](docs/MANUEL.md#explorateur-fiches) | « Apprends sur Internet comment… » : une fiche où chaque point cite sa page, et un skill si deux sites décrivent une méthode. |
 | [Explorer régulièrement](docs/MANUEL.md#explorateur-horaires) | Fréquence, heures permises et accord avant chaque départ. Coupé au départ. |
 | [Sites permis et interdits](docs/MANUEL.md#explorateur-sites) | Tout le web public, ou seulement ta liste. |
 | [Nombre de pages](docs/MANUEL.md#explorateur-pages) | Une limite par exploration et une par jour. |
@@ -448,6 +451,7 @@ Menus « Mes IA installées », « Catalogue IA » et « Diagnostics & modèles 
 |---|---|
 | [Mes IA installées](docs/MANUEL.md#mes-ia) | La taille de chaque IA et celle qui est en mémoire. La disquette en installe une autre, l'essaie, puis la choisit dans le chat. « Tester » vérifie qu'une IA répond et mesure sa vitesse. |
 | [Retrouver mes IA sur un nouveau PC](docs/MANUEL.md#ia-nouveau-pc) | Chaque PC garde ses propres IA : comment remettre l'IA « Atlas », l'IA sans refus et tes discussions. |
+| [Copier une IA depuis un autre PC](docs/MANUEL.md#ia-autres-pc) | Une IA d'un PC relié arrive ici par la liaison chiffrée, sans la télécharger de nouveau. Coupé au départ. |
 | [IA par défaut](docs/MANUEL.md#ia-par-defaut) | L'IA qui répond à chaque ouverture d'Atlas. |
 | [Qui fait quoi](docs/MANUEL.md#qui-fait-quoi) | Atlas reconnaît le sujet de ta demande et prend l'IA installée la mieux placée. |
 | [Une IA par sujet](docs/MANUEL.md#ia-par-sujet) | Choisis toi-même l'IA du code, de l'électronique, des traductions ou des images. |

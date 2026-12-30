@@ -24,6 +24,7 @@
   <script defer src="/savoir.js"></script>
   <script defer src="/agent.js"></script>
   <script defer src="/voisins.js"></script>
+  <script defer src="/copies.js"></script>
   <script defer src="/puissance.js"></script>
   <script defer src="/parc.js"></script>
   <script defer src="/neural.js"></script>
@@ -1091,6 +1092,7 @@
           <label class="field">Pages par exploration<input id="explorer-trip" type="number" min="1" max="30"></label>
           <label class="field">Pages par jour, au maximum<input id="explorer-day" type="number" min="1" max="300"></label>
         </div>
+        <label class="field">Après une exploration <button type="button" class="info" data-info="explorerfiches" aria-label="À quoi ça sert ?">i</button><select id="explorer-craft" title="Ce qu'Atlas écrit tout seul avec les pages qu'il a lues"><option value="skills">Écrire une fiche, et un skill s'il y a une vraie méthode</option><option value="fiches">Écrire seulement une fiche</option><option value="rien">Garder seulement les notes</option></select></label>
         <div class="button-row"><button id="explorer-save" class="primary">Enregistrer les réglages</button><span id="explorer-feedback" class="hint" role="status"></span></div>
       </section>
       <section class="panel">
@@ -1760,6 +1762,12 @@ docs.ollama.com"></textarea></label>
       <section class="panel">
         <div class="panel-heading"><h3>Sur ce PC</h3><button type="button" class="info" data-info="iainstallees" aria-label="À quoi ça sert ?">i</button></div>
         <div id="installed-list" class="notes-list"></div>
+      </section>
+      <section class="panel" id="copies-panel">
+        <div class="panel-heading"><h3>IA de mes autres PC</h3><button type="button" class="info" data-info="iaautrespc" aria-label="À quoi ça sert ?">i</button></div>
+        <div id="copies-jobs" class="notes-list" role="status"></div>
+        <div id="copies-list"></div>
+        <p id="copies-text" class="hint" role="status"></p>
       </section>
       <section class="panel" id="compare-panel">
         <div class="panel-heading"><h3>Comparer deux IA</h3><button type="button" class="info" data-info="comparer" aria-label="À quoi ça sert ?">i</button></div>

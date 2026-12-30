@@ -893,3 +893,11 @@ Atlas apprend de ses erreurs (v0.70.0-exp), 29/12/2026, conteneur Linux sans PyT
 - Pas vérifié : une vraie IA locale (suit-elle la fiche ?), Windows, et le partage entre deux vrais PC.
 - Repérage par règles fixes : une correction tournée autrement peut passer inaperçue. Les nombres et
   les mots sont comparés, pas le sens. Atlas ne contrôle pas que la correction de la personne est vraie.
+
+v0.70.0-exp (IA d'un autre PC, fiches et skills tirés du web), 29/12/2026 :
+- Suite complète sous Linux, fichier par fichier, sans PyTorch : 1 660 tests. Deux échecs (une table non déclarée, une recherche du manuel), corrigés puis relancés seuls : réussis.
+- Vrai Ollama 0.40.26 : deux IA copiées entre deux Atlas de la même machine par le vrai lien chiffré, reconnues sans relancer Ollama, et les deux ont répondu.
+- Coupure, reprise, fichier abîmé, partage refusé, prêt à durée limitée : essayés avec de faux fichiers d'IA.
+- Contrôle des sources, fiche et skill : essayés avec un faux web et un faux modèle ; le contrôle des sources et des nombres est le vrai.
+- Rendu regardé dans Chromium en 1180 et 390 pixels, avec des données d'exemple.
+- NON vérifié : deux vrais PC Windows, le Wi-Fi et Tailscale, une IA de plusieurs dizaines de Go, une fiche écrite par une vraie IA à partir d'une vraie recherche web, une IA Ollama enregistrée sous forme de liste de fiches.

@@ -44,3 +44,5 @@
 .pc-link{flex-wrap:wrap}.pc-link>div:first-child{flex:1 1 260px}.pc-link>.field{flex:1 1 100%;margin:0}.pc-row .pc-side{display:flex;gap:12px;align-items:center}
 @media(max-width:560px){.pc-row{flex-direction:column;align-items:stretch}}
 .cluster-manual>summary{cursor:pointer;font-weight:600}.cluster-manual>*+*{margin-top:12px}
+/* v0.70.0 : IA de mes autres PC */
+.copies-pc{margin-top:.75rem}.copies-pc h4{margin:0}.copies-allow{display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap;margin-top:.6rem}#copies-jobs progress{width:100%;margin-top:.35rem}

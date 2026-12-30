@@ -52,7 +52,7 @@ from .neural_live import paquets
 
 STATIC = Path(__file__).parent / "static"
 DATA = Path(os.getenv("LOCALAPPDATA", Path.home() / ".local/share")) / "Atlas IA Local"
-SCREEN = ("/app.js","/code.js","/agent.js","/telecharger.js","/atelier.js","/savoir.js","/puce.js","/parc.js","/voisins.js","/noyau.js","/creations.js","/creations.css","/erreurs.js","/puissance.js","/puissance.css","/neural.js","/neural-page.js","/style.css","/themes.css","/atelier.css","/parc.css","/noyau.css","/neural.css")   # fichiers de l'interface
+SCREEN = ("/app.js","/code.js","/agent.js","/telecharger.js","/atelier.js","/savoir.js","/puce.js","/parc.js","/voisins.js","/copies.js","/noyau.js","/creations.js","/creations.css","/erreurs.js","/puissance.js","/puissance.css","/neural.js","/neural-page.js","/style.css","/themes.css","/atelier.css","/parc.css","/noyau.css","/neural.css")   # fichiers de l'interface
 PUCE = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'"   # puces imitées : du calcul, sans aucun accès au réseau ni aux données
 QUIET = {"/api/neural","/api/neural/window"}   # Atlas Neural Live ne se montre pas lui-même
 MAX_BODY = 36 * 1024 * 1024   # fichiers joints de 25 Mo encodés en base64
@@ -143,6 +143,7 @@ class State:
         self.studio.skill_hook=studio_skills
         self.evolver=Evolver(path,self.skills,self.engine,self.chat_lock,self.skill_select)
         self.evolver.direction=lambda:self.direction.context(limit=2000)[0]
+        self.explorer.crafter.evolver,self.explorer.crafter.library=self.evolver,self.skills   # v0.70.0 : skills tirés du web, avec leurs sources
         learn=self.studio.on_success
         def on_success(report,root):
             learn(report,root)
@@ -190,6 +191,7 @@ class State:
         from .telechargement import Downloads
         self.downloads=Downloads(path,self.files,self.projects)   # v0.44.0 : normal ou compressé, dossier choisi
         self.plus=Plus(self)   # v0.36.0 : agent, tâches, réflexes, Google, navigateur, téléphone, PC
+        self.explorer.told=self.plus.notices.add
         self.agent=self.plus.agent
         from .parc import Parc
         self.parc=Parc(self)   # v0.48.0 : mini-datacenter
@@ -1392,6 +1394,18 @@ class Handler(BaseHTTPRequestHandler):
                             answer=creator.answer(items)
                             meta={"sources":[],"memory":[],"query":"","warnings":[],"model":"","creation":{"items":items,"added":[]},
                                   "files":[{"id":f["id"],"name":f["name"],"kind":f["kind"]} for f in attached]}
+                            m.add_exchange(cid,shown,answer,meta,cards)
+                            self.json({"answer":answer,"metadata":meta});return
+                        # v0.70.0 : « apprends sur Internet comment… » : l'explorateur part lire, puis écrit une fiche et un skill avec leurs sources.
+                        from .savoir_web import wants as wants_learning
+                        topic=wants_learning(user) if not attached else ""
+                        if topic:
+                            try:
+                                self.state.explorer.start(topic)
+                                answer="Je pars lire des pages web sur **"+topic+"**. Tu peux continuer à discuter.\n\nÀ la fin, j'écris une fiche où chaque point cite sa source, et un skill si les pages décrivent une vraie méthode. Tu peux suivre la lecture dans **Explorateur web**, partie « Journal »."
+                            except ValueError as exc:
+                                answer="Je ne peux pas partir apprendre maintenant : "+str(exc)
+                            meta={"sources":[],"memory":[],"query":"","warnings":[],"model":""}
                             m.add_exchange(cid,shown,answer,meta,cards)
                             self.json({"answer":answer,"metadata":meta});return
                     model=str(data.get("model","auto"))

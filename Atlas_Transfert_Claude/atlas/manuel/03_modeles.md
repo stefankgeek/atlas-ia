@@ -125,7 +125,7 @@ fenetre: installed-dialog
 montre: #installed-list
 questions: quelle ia peut apprendre ; est-ce que mon ia est modifiable ; apprentissage neuronal compatible ; voir mes ia installées ; plusieurs ia sur mon pc ; combien de place prennent les ia ; quelle ia est chargée ; installer plusieurs modèles ; à quoi sert la disquette ; tester une ia ; vérifier qu'une ia marche
 mots: installées tester essai liste taille disque place chargée mémoire disquette plusieurs
-voir: ia-nouveau-pc ia-par-defaut comparer-ia maj-ia supprimer-ia
+voir: ia-nouveau-pc ia-autres-pc ia-par-defaut comparer-ia maj-ia supprimer-ia
 Cette page montre les IA présentes sur ton PC, la place que prend chacune, celle qui est en mémoire et la possibilité de modifier réellement ses poids par la méthode d'apprentissage morceau par morceau.
 Pourquoi: Tu peux garder plusieurs IA, par exemple une pour discuter et une pour le code. Elles prennent de la place sur le disque, mais une IA qui ne sert pas ne ralentit pas ton PC.
 Comment: Ouvre « Mes IA installées ». | « Utiliser » choisit cette IA pour le chat. | La disquette verte installe une autre IA, l'essaie, puis la choisit dans le chat. | « Tester » pose une question à une IA et mesure sa vitesse. | « Démarrer » la charge en mémoire, « Décharger » l'en retire. | La poubelle rouge supprime une IA, après une question.
@@ -136,12 +136,25 @@ Conseil: Les étiquettes d'apprentissage ne remplacent pas « Sans refus », « 
 ouvre: installed-open
 questions: mes ia ont disparu ; je ne trouve plus mes ia ; retrouver mes ia sur un autre pc ; où est l'ia atlas ; où est huihui ; mon ia n'est pas dans le menu ; nouveau pc sans mes ia
 mots: nouveau pc retrouver disparu manque huihui atlas non censuré réinstaller
-voir: catalogue modele-atlas non-censure reprendre-donnees dossier-donnees
-Chaque PC garde ses propres IA. Sur un nouveau PC, il faut les installer de nouveau : ce n'est pas une panne.
+voir: ia-autres-pc catalogue modele-atlas non-censure reprendre-donnees dossier-donnees
+Chaque PC garde ses propres IA. Sur un nouveau PC, copie-les depuis l'ancien ou installe-les de nouveau : ce n'est pas une panne.
 Pourquoi: Une IA pèse plusieurs gigaoctets. Atlas choisit donc sur chaque PC celles qui vont avec sa mémoire et sa carte.
-Comment: L'IA « Atlas » : ouvre « Atlas-MoE & évolution » et appuie sur « Installer le modèle Atlas ». | L'IA sans refus « Huihui » : elle n'apparaît pas dans le menu Modèle. Choisis « Non censuré » dans « Niveau », sous ton message : Atlas propose de l'installer. | Une autre IA : ouvre le « Catalogue IA ». | Tes discussions et tes souvenirs : « Tout exporter » sur l'ancien PC, puis reprends ce dossier sur le nouveau.
+Comment: L'ancien PC marche encore ? Relie les deux PC, puis « Récupérer » dans « IA de mes autres PC ». | L'IA « Atlas » : ouvre « Atlas-MoE & évolution » et appuie sur « Installer le modèle Atlas ». | L'IA sans refus « Huihui » : elle n'apparaît pas dans le menu Modèle. Choisis « Non censuré » dans « Niveau », sous ton message : Atlas propose de l'installer. | Une autre IA : ouvre le « Catalogue IA ». | Tes discussions et tes souvenirs : « Tout exporter » sur l'ancien PC, puis reprends ce dossier sur le nouveau.
 Exemple: Sur le nouveau PC, « Mes IA installées » montre seulement Qwen3. Tu peux déjà discuter avec Qwen3, ou installer la variante Atlas si tu préfères son identité personnalisée. Les variantes Atlas ne sont pas obligatoires.
 Conseil: Si le nouveau PC a moins de mémoire, Atlas propose une version plus petite de la même IA. C'est normal.
+
+## ia-autres-pc | Copier une IA depuis un autre PC
+ouvre: installed-open
+fenetre: installed-dialog
+montre: #copies-panel
+questions: copier une ia d'un pc à l'autre ; récupérer les ia de mon autre pc ; transférer une ia par le réseau ; laisser copier les ia de ce pc ; ne pas télécharger deux fois une ia
+mots: copier copie récupérer transférer transfert ia autre pc relié réseau
+voir: ia-nouveau-pc parc-autres-pc savoir-partage mes-ia
+Une IA installée sur un PC relié se copie ici par ta liaison chiffrée, sans la télécharger de nouveau d'Internet.
+Pourquoi: Une IA pèse plusieurs gigaoctets. Entre deux PC de la maison, la copie est souvent plus rapide que ta connexion Internet.
+Comment: Relie d'abord les deux PC dans « Mes autres PC ». | Sur le PC qui a les IA, ouvre « Mes IA installées » et active « Laisser copier les IA de ce PC ». | Sur l'autre, appuie sur « Récupérer » à côté d'une IA, ou sur « Tout récupérer ». | « Annuler » efface ce qui est déjà copié.
+Exemple: Le PC du salon a « qwen3:8b ». Tu actives la copie là-bas, tu appuies sur « Récupérer » ici : elle apparaît dans le menu « Modèle » à la fin.
+Conseil: La copie est coupée au départ. Elle marche dans les deux sens, reprend après une coupure, et laisse passer le chat. Chaque fichier est vérifié. Une IA déjà installée ici n'est jamais remplacée. Une version apprise avec tes données ne se copie que si la liaison partage « Tout ». Un prêt de quelques heures ne permet pas la copie. Les deux PC doivent avoir une version d'Atlas qui connaît cette fonction.
 
 ## ia-par-defaut | Choisir l'IA par défaut
 ouvre: installed-open

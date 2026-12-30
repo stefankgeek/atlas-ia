@@ -6,7 +6,7 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
-## Nouveau v0.70.0 : des réseaux qui se relient, et des calculs reconnus dans le chat
+## Nouveau v0.70.0 : des réseaux qui se relient, et un Atlas qui apprend de ses erreurs et d'Internet
 
 ### Des réseaux qui grandissent et se relient
 
@@ -35,6 +35,23 @@ Code : `atlas/evolutive/demandes.py`, `adl.py`, `dnge.py`, `worker.py`, `atlas/n
 Limites : essayé avec un faux moteur, pas encore avec une vraie IA locale. L'erreur redite est reconnue sur des nombres et des mots, pas sur une idée reformulée. Atlas ne vérifie pas que ta correction est vraie. Une fiche ne passe à tes autres PC qu'après « C'est vérifié ».
 
 Code : `atlas/erreurs.py`, `atlas/static/erreurs.js`. Tests : `tests/test_erreurs.py`.
+
+### Récupérer ses IA depuis un autre PC
+
+- **« IA de mes autres PC »**, dans « Mes IA installées » : copie une IA d'un PC relié, ou toutes, par la liaison chiffrée du mini-datacenter et sans Internet. IA d'Ollama et du second moteur, dans les deux sens.
+- Coupé au départ : chaque PC décide s'il laisse copier ses IA. Impossible pendant un prêt limité dans le temps.
+- La copie reprend après une coupure, laisse passer le chat, vérifie chaque fichier et ne remplace jamais une IA déjà là. Une version apprise avec tes données demande le partage « Tout ».
+
+### Apprendre sur Internet, avec ses sources
+
+- **« Apprends sur Internet comment… »** dans le chat lance l'Explorateur web.
+- Après chaque exploration, une **fiche** : chaque point cite sa page et dit combien de sites indépendants le confirment. Un point sans preuve, un nombre absent de la page ou un ordre glissé dans une page est retiré, sans demander à l'IA.
+- Un **skill** quand au moins trois étapes viennent de deux sites. Il suit le niveau d'autonomie de « Skills et agents » ; avec une commande à lancer, il attend toujours un accord.
+- Tes corrections sont gardées, et ce que tu supprimes ne revient pas tout seul.
+
+Limites : une fiche vaut ce que valent ses pages. Le contrôle compare les nombres et les mots, il ne juge pas si une page dit vrai.
+
+Code : `atlas/parc/copies.py`, `atlas/savoir_web.py`. Tests : `tests/test_copies.py`, `tests/test_savoir_web.py`.
 
 ### Des sauvegardes bien plus courtes après la première
 

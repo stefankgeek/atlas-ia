@@ -167,7 +167,11 @@ def datacenter(state):
     view["savoir"] = bell["savoir"] = {"niveaux": LEVELS, "discussions": 0, "pytorch": True, "liens": [
         link("fixe", "PC du salon", True, True, 3, {"reseau": 3, "page": 42, "chat": 5}, {"reseau": 2, "page": 118, "fiche": 6, "chat": 12, "souvenir": 4}),
         link("atelier", "PC de l'atelier", False, False, 2, {"page": 27, "fiche": 2}, {"reseau": 2, "page": 118})]}
-    state.parc.get = lambda path, query: bell if path == "sonnette" else view
+    copies = {"libre": 219.0, "pause": False, "copies": [{"nom": "gemma3:4b", "de": "PC-SALON", "etat": "copie", "texte": "", "go": 3.3, "fait": 46.0}],
+              "liens": [{"id": "s", "nom": "PC-SALON", "active": True, "present": True, "fin": 0, "partage": True, "autre": True, "texte": "", "ia": [
+                  {"nom": "gemma3:4b", "go": 3.3, "ici": False, "avis": ["ok", "Tient sur ta carte graphique."]}, {"nom": "mistral-small3.2:24b", "go": 15.2, "ici": False, "avis": ["attention", "Une partie tournera sur le processeur : réponses plus lentes."]},
+                  {"nom": "phi4:14b", "go": 9.1, "ici": False, "avis": ["attention", "Une partie tournera sur le processeur : réponses plus lentes."]}, {"nom": "qwen3:8b", "go": 5.2, "ici": True, "avis": ["ok", ""]}]}]}
+    state.parc.get = lambda path, query: copies if path == "copies" else bell if path == "sonnette" else view
     state.parc.post = lambda path, data: {"invitation": "atlas:192.168.1.20:47814:12345678:…", "command": "curl -kfsS --pinnedpubkey sha256//… https://192.168.1.20:47814/a/12345678|sh", "until": NOW + 9e9, "hosts": [], "qr": matrix("https://exemple.fr")} if path == "inviter" else view
 
 
@@ -305,7 +309,7 @@ def server(folder):
     state.llama.items = lambda *a: [{"name": qwen4, "size": 21.4e9, "disk": 32.9e9, "digest": "q", "atlas_llama": True}]
     state.llama.paths = lambda name: ["D:\\IA\\unsloth\\Qwen4-35B-A3B-GGUF\\UD-IQ4_XS\\Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"]
     engine_report.report = lambda e: {"ok": True, "rows": [{"label": a, "status": s, "detail": d} for a, s, d in ENGINE]}
-    state.installed._detail = lambda item: ("", ["completion"])
+    state.installed._detail = lambda item: ("", ["completion"], "")
     state.installed._loaded = lambda: {"qwen3:8b": "100 % GPU"}
     state.load.read = lambda: LOAD
     core(state)
@@ -361,6 +365,11 @@ def server(folder):
     agent(state)
     datacenter(state)
     state.sites.status = sites
+    explorer = state.explorer.status
+    state.explorer.status = lambda: {**explorer(), "trips": [{"id": 1, "topic": "Régler la carburation d'une tondeuse", "state": "terminee", "created": NOW, "why": "", "queries": ["régler carburateur tondeuse", "vis de richesse ralenti tondeuse"],
+        "summary": "On règle à chaud : la vis de richesse d'abord, le ralenti ensuite.", "questions": [], "error": "",
+        "made": {"fiche": {"etat": "ecrite", "points": 9, "sources": 4, "confirmes": 6, "retires": 2}, "skill": {"etat": "active", "nom": "savoir-regler-la-carburation-d-une-tondeuse"}},
+        "pages": [{"url": f"https://{h}/", "title": t, "result": "note gardée", "license": ""} for h, t in (("atelier-exemple.fr", "Régler le carburateur d'une tondeuse"), ("jardin-exemple.org", "Tondeuse qui cale : les réglages"), ("moteur-exemple.net", "Vis de richesse et vis de ralenti"), ("motoculture-exemple.fr", "Le carburateur expliqué"))]}]}
     state.topics.status = visits
     # Erreurs corrigées : deux fiches fictives, l'une déjà révisée.
     state.mistakes.closing.set()
