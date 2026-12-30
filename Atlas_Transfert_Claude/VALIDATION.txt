@@ -934,3 +934,10 @@ v0.71.0-exp (simulation plus réaliste, diagnostic de consoles), 30/12/2026 :
 - Les modèles de piles, de moteurs et de transistors sont des ordres de grandeur, pas les courbes d'un fabricant.
 - Écran du diagnostic essayé dans Chromium en 1180 et 390 pixels : mesure refusée puis acceptée, reprise après rechargement, retour, message préparé.
 - NON vérifié : le ngspice de KiCad sous Windows, une carte réellement fabriquée et mesurée, une console réellement en panne.
+
+Autre moteur local : flux, images, outils (v0.71.0-exp), 30/12/2026 :
+- Suite complète sous Linux, sans PyTorch : 1 743 tests, aucun échec, 52 ignorés.
+- Vrai llama.cpp b13638 sous Linux, sur le processeur : réponse affichée morceau par morceau, « Arrêter », appel d'outil puis réponse avec son résultat, JSON (Qwen2.5 1,5B) ; image reconnue rouge (SmolVLM 500M).
+- Réglage « Images » essayé dans Chromium sur un vrai serveur Atlas, en 1180 et 390 pixels.
+- Simulé : refus des outils, suite d'une réponse coupée, réflexion, pannes du moteur.
+- NON vérifié : Strata lui-même, Windows, la carte AMD, vLLM et SGLang.

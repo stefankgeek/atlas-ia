@@ -1000,7 +1000,7 @@ leurs propres conditions : vérifie celles du modèle que tu installes.
 
 ### Strata (0.65.1, publié avec la 0.66)
 
-[Strata](https://github.com/T-Crypt/strata), moteur MoE local facultatif, peut être relié à Atlas par son API compatible OpenAI. [Détails et limites](Atlas_Transfert_Claude/docs_transfert/PLAN_0651_STRATA.md). 
+[Strata](https://github.com/T-Crypt/strata), moteur MoE local facultatif, peut être relié à Atlas par son API compatible OpenAI. Avec lui comme avec llama.cpp ou vLLM, la réponse s'affiche au fur et à mesure ; les images et les outils passent si le moteur les accepte. [Détails et limites](Atlas_Transfert_Claude/docs_transfert/PLAN_0651_STRATA.md). 
 
 ### Cohérence conversationnelle (0.65.2, publiée avec la 0.66)
 

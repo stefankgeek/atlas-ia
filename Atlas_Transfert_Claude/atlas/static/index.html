@@ -1727,15 +1727,16 @@ docs.ollama.com"></textarea></label>
           <label class="field">Contexte maximal<input id="backend-ctx" type="number" min="512" max="262144"></label>
           <label class="field">Réponse maximale (tokens)<input id="backend-predict" type="number" min="1" max="8192"></label>
           <label class="field">Réflexion Strata<select id="backend-effort"><option value="none">Désactivée</option><option value="low">Courte</option><option value="medium">Moyenne</option><option value="high">Approfondie</option></select></label>
+          <label class="field" title="Automatique : Atlas suit ce que le moteur annonce. Choisis « Oui » si ton IA voit les images mais que le moteur ne le dit pas.">Images<select id="backend-vision"><option value="auto">Automatique</option><option value="yes">Oui, cette IA voit</option><option value="no">Non</option></select></label>
         </div>
-        <p id="backend-strata-hint" class="hint" hidden>Strata : GPU AMD/NVIDIA compatible avec 12 Go de VRAM minimum, 32 Go de RAM et environ 80 Go de disque selon le modèle. SSD conseillé. Démarre Strata sur 127.0.0.1:8080 ; évite de charger d'autres grosses IA simultanément. Pas d'installation automatique ni d'entraînement des poids Strata par Atlas. Sur CPU seul, conserve les moteurs habituels.</p>
-        <p class="hint">Connecte un serveur de ton choix sur 127.0.0.1 (llama.cpp, vLLM, SGLang) compatible /v1/models et /v1/chat/completions. Atlas ne l'installe pas ; assure-toi que ce serveur n'envoie pas de données vers un cloud.</p>
+        <p id="backend-strata-hint" class="hint" hidden>Strata : GPU AMD/NVIDIA compatible avec 12 Go de VRAM minimum, 32 Go de RAM et environ 80 Go de disque selon le modèle. SSD conseillé. Démarre Strata sur 127.0.0.1:8080 ; arrête Strata avant de revenir à une IA d'Ollama, sinon la mémoire du PC peut se remplir. Pas d'installation automatique ni d'entraînement des poids Strata par Atlas. Sur CPU seul, conserve les moteurs habituels.</p>
+        <p class="hint">Connecte un serveur de ton choix sur 127.0.0.1 (llama.cpp, vLLM, SGLang) compatible /v1/models et /v1/chat/completions. La réponse s'affiche au fur et à mesure ; les images et les outils des connecteurs passent aussi, si ce moteur et cette IA les acceptent. Atlas ne l'installe pas ; assure-toi que ce serveur n'envoie pas de données vers un cloud.</p>
         <button id="backend-save" class="secondary">Enregistrer le moteur local</button>
         <button id="backend-test" class="secondary">Tester la liaison enregistrée</button>
         <p id="backend-result" class="hint" role="status" aria-live="polite"></p>
         <div id="strata-maintenance" hidden>
           <label class="field">Dossier de confiance Strata<input id="strata-folder" placeholder="D:\Strata"></label>
-          <p class="hint">Arrête Strata avant toute mise à jour. Pour récupérer aussi le nouveau code, utilise une installation Git. Une copie ZIP ne met à jour que son moteur et ses dépendances selon son script.</p>
+          <p class="hint">Arrête Strata avant toute mise à jour. Installé avec l'application ou le Terminal de Strata ? Ce bouton ne sert pas : utilise la commande « strata update ». Pour récupérer aussi le nouveau code, utilise une installation Git. Une copie ZIP ne met à jour que son moteur et ses dépendances selon son script.</p>
           <button id="strata-update" class="secondary">Mettre à jour Strata</button>
           <p id="strata-update-status" class="hint" role="status" aria-live="polite"></p>
         </div>

@@ -16,3 +16,9 @@ Base : branche 0.65, commit GitHub 4222f6385e9b169b0601fe7e73d645934b62bd8c. Ne 
 
 ### Correctif de validation
 - Le contrôle global des sous-processus a détecté deux appels sans déclaration explicite du mode de console. La vérification Git se fait maintenant sans fenêtre parasite sous Windows ; le script Linux utilise explicitement les drapeaux à zéro. La console interactive Windows demeure volontairement ouverte uniquement lorsque l'utilisateur demande une mise à jour. Ne pas supprimer ni contourner le test test_aucune_console_involontaire.
+
+## Suite (0.70) : flux, images, outils
+- `local_backend.stream` rend le format d'Ollama : `Engine.chat` gère donc aussi l'arrêt, les suites et les outils pour ce moteur. Cela remplace la limite « textuelle et non streaming » écrite plus haut.
+- Images : `architecture.input_modalities` (Strata) ou `models[].capabilities` (llama.cpp) dans `/v1/models`, sinon réglage « Images ». Outils : essayés d'office, puis réponse sans eux en cas de refus.
+- Le bouton « Mettre à jour Strata » attend UPDATE.bat, propre aux copies du code. L'application et le Terminal de Strata se mettent à jour avec `strata update`.
+- À faire : essai avec le vrai Strata.

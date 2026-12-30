@@ -1,7 +1,9 @@
 """Atlas local : création des variantes Ollama et inférence des adaptations LoRA."""
+import contextlib
 import json
 import os
 import queue
+import re
 import subprocess
 import threading
 import time
@@ -16,6 +18,7 @@ from . import local_backend
 from .online import is_online
 from .uncensored import is_uncensored
 
+NO_MEMORY=re.compile(r"out.of.memory|more system memory|insufficient memory|(?:failed|unable) to allocate|cannot allocate",re.I)
 PROJECT=Path(__file__).resolve().parents[1]
 def neural_python():
     return PROJECT/".venv_neural"/("Scripts/python.exe" if os.name=="nt" else "bin/python")
@@ -236,6 +239,20 @@ class AtlasBrain(Engine):
         self.release_ollama()
         if self.llama:self.llama.stop()
         self.refresh_hardware(force=True)
+    def capabilities(self,model):
+        return local_backend.capabilities(self.path,model) if str(model or "").startswith(local_backend.PREFIX) else super().capabilities(model)
+    def vision_models(self):
+        """Une IA d'un autre moteur local passe après les autres : elle ne regarde une image d'office que si aucune autre ne voit."""
+        return sorted(super().vision_models(),key=lambda n:n.startswith(local_backend.PREFIX))
+    @contextlib.contextmanager
+    def _answers(self,payload,timeout):
+        if not payload["model"].startswith(local_backend.PREFIX):
+            with super()._answers(payload,timeout) as parts:yield parts
+            return
+        # Une seule grande IA à la fois : Ollama, llama.cpp et l'IA entraînée rendent leur mémoire au moteur de la personne.
+        self.neural.stop();self.release_ollama()
+        if self.llama:self.llama.stop()
+        with contextlib.closing(local_backend.stream(self.path,payload,timeout)) as parts:yield parts
     def chat(self,model,messages,*,json_mode=False,num_ctx=8192,num_predict=2048,think=False,tools=None,endless=False):
         self.last_activity=time.monotonic();self.last_thinking="";self.think_note="";self.last_tool_calls=[];self.tools_note=""
         try:
@@ -243,10 +260,9 @@ class AtlasBrain(Engine):
                 if self.online is None:raise OllamaError("IA en ligne indisponibles ici : choisis un modèle local.")
                 return self.online.chat(self,model,messages,json_mode=json_mode,num_predict=num_predict,think=think)
             if model.startswith(local_backend.PREFIX):
-                try:
-                    with self.generation_lock:answer,self.last_metrics=local_backend.chat(self.path,model,messages,num_predict,json_mode)
-                    return answer
-                except Exception as exc:raise OllamaError(str(exc)) from exc
+                if model not in {x["name"] for x in local_backend.models(self.path)}:
+                    raise OllamaError("Ton moteur local ne répond pas ou n'a plus cette IA. Démarre-le, puis « Tester la liaison enregistrée » dans « Cluster intelligent ».")
+                return super().chat(model,messages,json_mode=json_mode,num_ctx=num_ctx,num_predict=num_predict,think=think,tools=tools,endless=endless)
             if model.startswith(PREFIX):
                 with self.generation_lock:
                     try:
@@ -274,7 +290,11 @@ class AtlasBrain(Engine):
             # Alias Atlas (Qwen3) : réflexion désactivée, génération en flux et suites automatiques dans Engine.chat.
             if model.startswith("atlas-") and model not in {x["name"] for x in self.installed_ollama()}:
                 raise OllamaError("Alias Atlas non installé.")
-            return super().chat(model,messages,json_mode=json_mode,num_ctx=num_ctx,num_predict=num_predict,think=think,tools=tools,endless=endless)
+            try:return super().chat(model,messages,json_mode=json_mode,num_ctx=num_ctx,num_predict=num_predict,think=think,tools=tools,endless=endless)
+            except OllamaError as exc:
+                if NO_MEMORY.search(str(exc)) and local_backend.models(self.path):
+                    raise OllamaError("Plus assez de mémoire : ton autre moteur local (Strata, llama.cpp…) tourne encore et garde la sienne. Arrête-le, puis repose ta question, ou choisis son IA « atlas-ext ». (Détail : "+str(exc)[:200]+")") from exc
+                raise
         finally:self.last_activity=time.monotonic()
     def status(self):
         s=super().status()

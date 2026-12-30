@@ -25,6 +25,17 @@ nombre de langages, fonctions « à développer ») ne correspondent plus toujou
 
 Code : `atlas/pcb/reel.py`, `atlas/savoir/diagnostic.py`, `atlas/savoir/diagnostics.txt`. Tests : `tests/test_pcb.py`, `tests/test_savoir.py`. Mode d'emploi : fiches « Une simulation avec des pièces comme en vrai » et « Dépanner une console pas à pas ».
 
+### Un autre moteur local, aussi complet que les autres
+
+- **La réponse s'affiche au fur et à mesure** avec Strata, llama.cpp ou vLLM. « Arrêter » la coupe et garde le début. Une réponse trop longue continue toute seule.
+- **Les images** passent si le moteur annonce que son IA les voit, ou si tu le dis dans le nouveau réglage « Images ».
+- **Les outils des connecteurs** passent aussi. Si le moteur les refuse, Atlas répond sans eux et le dit.
+- **Une seule grande IA à la fois** : Atlas décharge les siennes quand ce moteur répond. S'il manque de mémoire parce que ce moteur tourne encore, il le dit clairement.
+
+Limite : essayé avec un vrai llama.cpp sous Linux, pas encore avec Strata ni sous Windows.
+
+Code : `atlas/local_backend.py`, `atlas/brain.py`. Tests : `tests/test_strata.py`.
+
 ## Nouveau v0.70.0 : des réseaux qui se relient, et un Atlas qui apprend de ses erreurs et d'Internet
 
 ### Des réseaux qui grandissent et se relient
