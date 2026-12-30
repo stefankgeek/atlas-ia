@@ -23,6 +23,10 @@ La fenêtre de démarrage et la page du téléphone prennent aussi le thème cho
 
 > **Projet expérimental.** Les versions portent le suffixe `-exp`. Lis [Ce qui est vérifié](#ce-qui-est-vérifié-et-ce-qui-ne-lest-pas) avant de t'y fier.
 
+## En préparation : 0.71 (expérimentale)
+
+- **Moins gêner les petites IA** : Atlas ne joint plus de skill ni de fiche sans rapport avec ta question, et donne des [consignes courtes](docs/MANUEL.md#petite-ia) aux toutes petites IA.
+
 ## Nouveautés de la 0.70 (expérimentale)
 
 - **Des réseaux qui se relient** : Atlas crée, agrandit et relie ses petits réseaux en priorité. Une liaison n'est gardée que si l'examen ne baisse pas, et elle se voit en doré dans Neural Live.
@@ -461,6 +465,7 @@ Menus « Mes IA installées », « Catalogue IA » et « Diagnostics & modèles 
 | [Comparer deux IA](docs/MANUEL.md#comparer-ia) | La même question posée à deux IA installées, avec leurs vitesses. |
 | [Supprimer une IA](docs/MANUEL.md#supprimer-ia) | La poubelle rouge libère la place sur le disque, après une question. |
 | [Catalogue](docs/MANUEL.md#catalogue) | Une sélection d'IA récentes, en vert, orange ou rouge selon ton PC. |
+| [Toute petite IA](docs/MANUEL.md#petite-ia) | Atlas lui donne des consignes courtes : les longues lui font perdre le fil. |
 | [La meilleure IA pour mon PC](docs/MANUEL.md#meilleure-ia) | Trois modes : Économique, Équilibré, Performance maximale. |
 | [Chercher une autre IA](docs/MANUEL.md#chercher-ia) | Cherche sur Hugging Face, montre les tailles et la version conseillée. |
 | [Ajouter une source](docs/MANUEL.md#sources-ia) | Un éditeur, un dépôt Hugging Face ou une IA d'Ollama. |

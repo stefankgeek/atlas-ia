@@ -121,10 +121,10 @@ reglages: select-max select-embed select-try
 saisie: select-try=Vérifie la sécurité de mon formulaire
 questions: combien de skills par message ; modèle d'embeddings ; atlas choisit le mauvais skill ; bon choix ou mauvais choix ; pourquoi atlas a pris ce skill
 mots: embeddings sélection automatique nombre sens avis bon mauvais choix pourquoi
-voir: index-skills skills-activer agent-chat
+voir: index-skills skills-activer agent-chat petite-ia
 À chaque message, Atlas choisit seul l'agent et les skills activés les plus utiles, ou aucun.
 Comment: « Skills par message » : de 0 à 6, 3 au départ. | « Essayer une demande » montre ce qu'Atlas choisirait, pourquoi, et les fiches proches qu'il n'a pas prises. | Appuie sur « Bon choix » ou « Mauvais choix ». Sous une réponse, déplie « Skills et agent utilisés » pour faire pareil. | Un second appui retire ton avis.
-Exemple: Avec un petit modèle, mets 1 ou 2 : il a moins de texte à lire. Les profils spécialisés (architecture neuronale, évaluation indépendante, gestion mémoire, recherche, professeur, optimisation, diagnostic, bibliothèque, calcul distribué, énergie) sont sélectionnés sur les demandes explicites, sans droit d’action supplémentaire ni processus autonome lancé.
+Exemple: Avec un petit modèle, mets 1 ou 2 : il a moins de texte à lire. Une toute petite IA n'en reçoit aucun choisi tout seul. Les profils spécialisés (architecture neuronale, évaluation indépendante, gestion mémoire, recherche, professeur, optimisation, diagnostic, bibliothèque, calcul distribué, énergie) sont sélectionnés sur les demandes explicites, sans droit d’action supplémentaire ni processus autonome lancé.
 Conseil: Ton avis compte aussitôt, mais seulement pour les demandes proches. « Choisie 12 fois » ne veut pas dire « utile 12 fois » : seul ton avis compte comme une preuve. Une fiche éteinte n'est jamais rallumée.
 
 ## index-skills | Indexer les skills et agents

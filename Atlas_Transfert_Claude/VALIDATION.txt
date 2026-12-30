@@ -926,3 +926,9 @@ v0.70.0-exp (réseaux reliés, calcul reconnu, puis tout réuni), 30/12/2026 :
 - Un réseau relié, envoyé à un autre Atlas sans le réseau d'origine, donne les mêmes réponses.
 - Panne trouvée avant publication : le moteur de fond écrivait le réseau du calcul dans un dossier que le chat ne lisait pas. Le test passe maintenant par le vrai moteur et la vraie route du chat.
 - NON vérifié : les gains des liaisons refaits sur la 0.69, plusieurs jours de croissance, le vrai PC Windows.
+
+Petites IA moins gênées (prévu pour la 0.71.0-exp), 30/12/2026 :
+- Suite complète sous Linux, fichier par fichier, sans PyTorch : 1 738 tests, aucun échec, 52 ignorés.
+- Vrai Atlas et vrai Ollama, 4 cœurs sans carte graphique, 40 questions par série. gemma3:1b : 7, 6 et 7 avant, 9, 12 et 9 après. qwen3:1.7b : 24 avant (une série), 26 et 24 après (deux séries).
+- Une réponse du tableau de notes coupée par la personne était parfois comptée : 5 essais sur 24 sur une machine chargée, aucun sur 32 après correction.
+- NON vérifié : une grande IA, le vrai PC Windows, une toute petite IA dans une longue discussion ou avec des fichiers joints.
