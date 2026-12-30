@@ -23,9 +23,10 @@ La fenêtre de démarrage et la page du téléphone prennent aussi le thème cho
 
 > **Projet expérimental.** Les versions portent le suffixe `-exp`. Lis [Ce qui est vérifié](#ce-qui-est-vérifié-et-ce-qui-ne-lest-pas) avant de t'y fier.
 
-## En préparation : la 0.74
+## Nouveautés de la 0.74 (expérimentale)
 
 - **Le contenu, pas le nom** : un [index de ta mémoire](docs/MANUEL.md#index-memoire) retrouve les bons passages par les mots et par le sens, avec un lexique que tu corriges.
+- **Neural Live lisible** : avec des milliers de skills allumés, un [point par thème](docs/MANUEL.md#neural-live) donne le total, et « Trouver un élément » les retrouve tous.
 
 ## Nouveautés de la 0.73 (expérimentale)
 
@@ -789,7 +790,7 @@ Un second système, **expérimental**, à côté du modèle de langage. Ses rés
 | [Extrême](docs/MANUEL.md#extreme) | Apprentissage web et lecture des sites en permanence, même quand tu te sers du PC. |
 | [Protection du PC](docs/MANUEL.md#protection-pc) | Arrête Atlas si la carte graphique chauffe trop ou si la mémoire vive manque. |
 | [Tout arrêter](docs/MANUEL.md#tout-arreter) | Coupe tout ce que fait Atlas et libère la mémoire, jusqu'à « Reprendre ». |
-| [Atlas Neural Live](docs/MANUEL.md#neural-live) | Atlas en 3D et en direct : processus, cœurs, carte graphique, IA, experts, mémoire, appareils et paquets. Les neurones créés par Atlas y apparaissent un par un, en doré pendant 24 heures, avec un trait doré entre deux réseaux reliés. Uniquement du mesuré. Dans Atlas ou dans sa propre fenêtre, aux couleurs du thème choisi. |
+| [Atlas Neural Live](docs/MANUEL.md#neural-live) | Atlas en 3D et en direct : processus, cœurs, carte graphique, IA, experts, mémoire, appareils et paquets. Les neurones créés par Atlas y apparaissent un par un, en doré pendant 24 heures, avec un trait doré entre deux réseaux reliés. Les skills et agents nombreux sont réunis par thème. Uniquement du mesuré. Dans Atlas ou dans sa propre fenêtre, aux couleurs du thème choisi. |
 | [Le noyau](docs/MANUEL.md#noyau) | Ton PC et tes appareils un par un : connecté ou non, télécommande ou calcul, charge, agent et skill en cours. |
 | [Jauges](docs/MANUEL.md#charge-pc) | CPU, GPU, RAM et VRAM en direct, en bas du menu. |
 | [Activité en direct](docs/MANUEL.md#activite) | Fait défiler ce qu'Atlas fait : modèles chargés en mémoire, questions, souvenirs, apprentissage, erreurs. |

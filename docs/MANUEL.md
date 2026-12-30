@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 308 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 130 mots.
+Les 308 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 131 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -550,10 +550,11 @@ Une vue en 3D de tout ce qui existe et travaille dans Atlas. Chaque point est un
 - Autour de ces réseaux, chaque petit point est un neurone. Doré : né depuis moins de 24 heures. Un trait doré entre deux réseaux : l'un a repris ce que l'autre avait appris.
 - Le « Réseau qui sert dans le chat » s'allume quand il reconnaît un calcul que tu demandes.
 - Pendant un entraînement de l'IA, un point montre la couche en cours.
+- Beaucoup de skills et d'agents ? Ils sont rangés par thème, avec leur nombre. Double-clique un thème pour en voir plus, ou tape un nom dans « Trouver un élément ».
 
 **Exemple** : Pendant une réponse, une impulsion part du chat vers le moteur, le modèle s'allume, puis les morceaux de réponse reviennent.
 
-**Conseil** : Les autres réseaux créés par Atlas restent « en veille » entre deux tâches, c'est normal : leur éclat doré montre leur âge, pas leur travail. Le réglage « Qualité » (Basse, Moyenne, Haute, Maximale, Auto) change les limites de détail et le rythme cible, jamais les connaissances stockées. Sans WebGL, le rendu reste limité pour protéger le CPU. Le bouton « Neurones » réaffiche le cadre après fermeture par ×. Le panneau rétractable « Ressources » utilise les mesures du PC et des appareils connectés (CPU, GPU, RAM, VRAM lorsqu'elles existent) : un tiret signifie non mesuré, pas zéro. Double-clique sur la table des notes ou des messages pour voir les éléments récents anonymisés, ou sur Mémoire cognitive ACEE pour explorer les liaisons enregistrées entre faits et concepts. Atlas n'affiche pas tous les éléments d'une grande mémoire simultanément ; il indique les limites et regroupe les neurones si nécessaire. Ollama et llama.cpp ne disent pas quels experts ils choisissent : Atlas les montre en anneaux vides. Seul le cerveau neuronal d'Atlas donne l'activité de ses couches et de ses experts. Tes textes, tes mots de passe et tes codes sont masqués par « ·· ». La vue ne mesure rien quand elle est fermée ou cachée. Ses couleurs suivent le thème choisi dans « Apparence & mode ».
+**Conseil** : Les autres réseaux créés par Atlas restent « en veille » entre deux tâches, c'est normal : leur éclat doré montre leur âge, pas leur travail. Le réglage « Qualité » (Basse, Moyenne, Haute, Maximale, Auto) change les limites de détail et le rythme cible, jamais les connaissances stockées. Sans WebGL, le rendu reste limité pour protéger le CPU. Le bouton « Neurones » réaffiche le cadre après fermeture par ×. Le panneau rétractable « Ressources » utilise les mesures du PC et des appareils connectés (CPU, GPU, RAM, VRAM lorsqu'elles existent) : un tiret signifie non mesuré, pas zéro. Double-clique sur la table des notes ou des messages pour voir les éléments récents anonymisés, ou sur Mémoire cognitive ACEE pour explorer les liaisons enregistrées entre faits et concepts. Atlas n'affiche pas tous les éléments d'une grande mémoire simultanément, ni tous tes skills : il montre d'abord ceux qui servent, les tiens et les plus choisis. Les autres restent allumés et utilisables. Le thème vient des mots du nom et de la catégorie, il peut donc se tromper ; il indique les limites et regroupe les neurones si nécessaire. Ollama et llama.cpp ne disent pas quels experts ils choisissent : Atlas les montre en anneaux vides. Seul le cerveau neuronal d'Atlas donne l'activité de ses couches et de ses experts. Tes textes, tes mots de passe et tes codes sont masqués par « ·· ». La vue ne mesure rien quand elle est fermée ou cachée. Ses couleurs suivent le thème choisi dans « Apparence & mode ».
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/neural-live.webp" alt="Capture : Atlas Neural Live : voir Atlas travailler en 3D" width="620">
 
@@ -986,7 +987,7 @@ Cochée, Atlas cherche les passages utiles à ta question dans tes notes, tes do
 
 **Exemple** : « Quelles sont les conventions de mon projet ? » a besoin de la mémoire.
 
-**Conseil** : Les mots rares comptent plus que les mots courants : nomme ton projet, par exemple « XEL », et Atlas cherche d'abord dans son dossier. C'est le contenu d'un document qui compte, pas son nom, sauf si tu écris ce nom en entier, comme « fxmanifest.lua ». Nomme un site appris, par exemple « fastermp.app », et il lit d'abord ses fiches. « Reprends tout le code » garde le projet et les sites de la discussion. Une page lue sur le web n'est jointe que si elle partage plusieurs mots avec ta question. Si tu cites une référence, comme « ESP32 », un document qui n'en parle pas est écarté. Les titres utilisés sont sous la réponse. Si une note n'a rien à y faire, supprime-la dans « Mémoire locale », ou décoche la case.
+**Conseil** : Les mots rares comptent plus que les mots courants : nomme ton projet, par exemple « NOVA », et Atlas cherche d'abord dans son dossier. C'est le contenu d'un document qui compte, pas son nom, sauf si tu écris ce nom en entier, comme « fxmanifest.lua ». Nomme un site appris, par exemple « fastermp.app », et il lit d'abord ses fiches. « Reprends tout le code » garde le projet et les sites de la discussion. Une page lue sur le web n'est jointe que si elle partage plusieurs mots avec ta question. Si tu cites une référence, comme « ESP32 », un document qui n'en parle pas est écarté. Les titres utilisés sont sous la réponse. Si une note n'a rien à y faire, supprime-la dans « Mémoire locale », ou décoche la case.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/memoire-chat.webp" alt="Capture : La case Mémoire" width="620">
 
@@ -1113,7 +1114,7 @@ Donne à Atlas un dossier de ton PC, avec tous ses sous-dossiers, dans la discus
 - Attends la fin de la lecture, écris ta demande, puis envoie.
 - Lis « Remarques » sous la réponse : Atlas y nomme les fichiers que l'IA a lus.
 
-**Exemple** : Joins le dossier « XEL », puis écris « Regarde src/server/init.server.luau et ajoute un pistolet, sans rien simplifier ».
+**Exemple** : Joins le dossier « NOVA », puis écris « Regarde src/server/init.server.luau et ajoute un pistolet, sans rien simplifier ».
 
 **Conseil** : Un gros projet ne tient pas dans une IA. À chaque message, elle reçoit la liste des fichiers et le contenu de ceux qui parlent le plus de ta demande : nomme ceux qui comptent. Pour changer tout un projet, utilise plutôt « Confier un travail ». Maximum : 3 000 fichiers et 100 Mo, 25 Mo par fichier. Atlas laisse de côté les fichiers « .env » (mots de passe), les dossiers techniques comme « .git » ou « node\_modules », et les dossiers vides. « Mes fichiers » est autre chose : ce sont les fichiers qu'Atlas a créés.
 
@@ -6573,6 +6574,7 @@ Voir aussi : [Voir et éteindre ce qu'Atlas a créé](#creations) · [Faire trav
 | [Termux](#android) | Application Android qui permet de lancer des programmes comme Atlas. |
 | [Termux](#parc-ajouter) | Application Android qui ouvre un terminal. Elle fait tourner le client du mini-datacenter. |
 | [Tolérance](#pcb-realiste) | Écart permis entre la valeur écrite sur une pièce et sa vraie valeur : 5 % pour une résistance courante. |
+| [Thème de skills](#neural-live) | Dans Neural Live, un point qui réunit les skills et agents d'un même sujet, avec leur nombre. |
 | [Thread](#cluster-ressources) | File de travail du processeur. Plus il y en a, plus il fait de choses en même temps. |
 | [Token](#contexte) | Petit morceau de texte. 1 000 tokens font environ 700 mots. |
 | [Validation](#entrainement-limites) | Exemples mis de côté pour vérifier qu'un entraînement a vraiment servi. |

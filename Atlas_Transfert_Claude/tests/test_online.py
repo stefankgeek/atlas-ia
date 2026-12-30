@@ -427,6 +427,7 @@ class ServerBase(Base):
         self.env = self.root / "cle.env"
         with patch("atlas.ollama.hardware", return_value={"ram": 16, "gpu": [], "recommended": "x"}):
             self.state = State(self.root / "data")
+        self.state.fluidity.idle = lambda: None     # le clavier du PC qui lance les tests ne les fait pas attendre
         self.state.online.env_file = self.env
         self.app = AppServer(("127.0.0.1", 0), Handler)
         self.app.state = self.state
