@@ -413,6 +413,27 @@ class ParcTests(unittest.TestCase):
             with self.assertRaises(PermissionError):
                 self.link(c).call("/battement", {})
 
+    def test_refus_recu_en_entier(self):
+        """Le refus arrive jusqu'à l'appareil : une prise fermée avec un message non lu est coupée net, et Windows jette alors la réponse."""
+        self.parc.switch(True)
+        c = self.join(start=False)
+        link = appareil.Link(["127.0.0.1"], c["port"], c["fingerprint"], c["id"], "faux")
+        with patch.object(porte.time, "sleep"):
+            s = link.connect(10)
+            try:
+                s.sendall(("POST /tache HTTP/1.1\r\nHost: atlas\r\nContent-Length: 2\r\n" + "".join("%s: %s\r\n" % kv for kv in link.headers().items()) + "\r\n").encode())
+                s.sendall(b"{}")
+                got = b""
+                while True:
+                    b = s.recv(4096)                        # ConnectionResetError ici = réponse perdue sur Windows
+                    if not b:
+                        break
+                    got += b
+            finally:
+                s.close()
+        self.assertIn(b" 401 ", got.split(b"\r\n")[0])
+        self.assertIn("Appareil inconnu ou retiré.".encode(), got)
+
     def test_adresse_publique_refusee(self):
         self.parc.switch(True)
         self.assertFalse(self.parc.gate.verify_request(None, ("8.8.8.8", 1)))
@@ -630,16 +651,6 @@ class ParcTests(unittest.TestCase):
             self.assertTrue(until(lambda: done["reseau"], 5), "téléphone parti : le PC continue l'expérience")
         self.parc.learning.cancel.set()
         self.assertTrue(until(lambda: not self.parc.learning.running))
-
-    def test_titre_trouve_par_le_telephone(self):
-        self.helper()
-        kept = []
-        self.state.memory = types.SimpleNamespace(title=lambda c: "Bonjour, mon imprimante ne marche plus", retitle=lambda *a: kept.append(a))
-        with patch.object(self.parc, "write", return_value='{"titre": "Panne d\'imprimante"}'):
-            self.assertTrue(self.parc.title(3, "Bonjour, mon imprimante ne marche plus"))
-            self.assertTrue(until(lambda: kept))
-            self.assertFalse(self.parc.title(3, "Une seconde question, plus loin dans la discussion"))
-        self.assertEqual(kept, [(3, "Bonjour, mon imprimante ne marche plus", "Panne d'imprimante")])
 
 
 class ResumeTests(unittest.TestCase):

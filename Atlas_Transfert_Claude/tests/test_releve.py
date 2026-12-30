@@ -156,10 +156,11 @@ class RelayTests(ExchangeCase):
             Join.adjust(self.other, releve=True, fin=time.time() + 3600)
             r.tick()
             self.assertFalse(r.on, "prêt pour quelques heures")
-            Join.adjust(self.other, fin=0, savoir=0)
+            Join.adjust(self.other, fin=0)
+            self.other.post("savoir", {"id": "chez", "niveau": 0})
             r.tick()
             self.assertFalse(r.on, "rien n'est partagé")
-            Join.adjust(self.other, savoir=1)
+            self.other.post("savoir", {"id": "chez", "niveau": 1})
             with patch.object(appareil, "paused", return_value="batterie trop basse"):
                 r.tick()
                 self.assertTrue(r.on)

@@ -23,6 +23,10 @@ La fenêtre de démarrage et la page du téléphone prennent aussi le thème cho
 
 > **Projet expérimental.** Les versions portent le suffixe `-exp`. Lis [Ce qui est vérifié](#ce-qui-est-vérifié-et-ce-qui-ne-lest-pas) avant de t'y fier.
 
+## Nouveautés de la 0.75 (expérimentale)
+
+- **Partage entre tes PC** : chacun [choisit ce qu'il donne et ce qu'il reçoit](docs/MANUEL.md#partage-choix), avec deux PC ou plus. Fiches, index, lexique, neurones et skills ; souvenirs, notes et documents seulement si tu les coches. Tes discussions restent privées.
+
 ## Nouveautés de la 0.74 (expérimentale)
 
 - **Le contenu, pas le nom** : un [index de ta mémoire](docs/MANUEL.md#index-memoire) retrouve les bons passages par les mots et par le sens, avec un lexique que tu corriges.
@@ -96,7 +100,7 @@ Les notes de développement [0.65](Atlas_Transfert_Claude/docs_transfert/PLAN_06
 
 ## Nouveautés de la 0.64 (expérimentale)
 
-- **Apprendre ensemble** : les PC autorisés échangent réseaux neuronaux, exercices, connaissances et corrections, sans doublons. Par défaut, seuls les réseaux et exercices voyagent ; les discussions et souvenirs nécessitent le réglage « Tout » sur les deux PC et une liaison permanente.
+- **Apprendre ensemble** : les PC autorisés échangent réseaux neuronaux, exercices et connaissances, sans doublons. Depuis la 0.75, chaque PC choisit ce qu'il donne et reçoit, et les discussions ne partent plus.
 - **Réseau de calcul** : reconnexion automatique, appareils désactivables sans les retirer, et avis des experts des PC reliés.
 - **Croissance et Neural Live** : les machines disponibles priorisent les réseaux faibles ; les nouveaux neurones sont visibles. Un agrandissement est activé seulement si son examen local s'améliore.
 - **Fiabilité** : les sauvegardes et activations neuronales sont protégées contre les écritures concurrentes ; les résultats invalides ou expirés sont écartés. Les corrections de la 0.63.2 sont conservées.
@@ -670,7 +674,8 @@ Atlas essaie chaque répartition pour de vrai et garde la plus rapide : un appar
 |---|---|
 | [Vue d'ensemble et modes](docs/MANUEL.md#mini-datacenter) | Puissance mesurée, mémoire, températures, électricité. Cinq modes : Automatique, Performance, Capacité maximale, Économie d'énergie, Apprentissage continu. |
 | [Mes autres PC](docs/MANUEL.md#parc-autres-pc) | Atlas trouve tes autres PC et les invite d'un clic. Tu acceptes là-bas, pour quelques heures ou pour toujours, avec le même code sur les deux écrans. Par Tailscale, ou sur le réseau de la maison sans lui. |
-| [Apprentissage partagé](docs/MANUEL.md#savoir-partage) | Tes PC reliés s'envoient, dans les deux sens, réseaux de neurones, exercices, pages lues, fiches et corrections, et si tu le choisis tes discussions et tes souvenirs. Un réseau reçu repasse l'examen avant de servir. Tes documents ne partent jamais. |
+| [Apprentissage partagé](docs/MANUEL.md#savoir-partage) | Tes PC reliés s'envoient, dans les deux sens, réseaux de neurones, fiches, index, leçons, skills et lexique, et si tu les coches tes souvenirs, notes et documents. Chaque PC donne son accord. Un réseau reçu repasse l'examen avant de servir. Tes discussions ne partent jamais. |
+| [Versions remplacées](docs/MANUEL.md#versions-remplacees) | Si une note change sur deux PC, la plus récente gagne, et l'ancienne reste 60 jours pour la reprendre. |
 | [Puissance prêtée](docs/MANUEL.md#parc-puissance) | Un curseur de 10 à 100 % par appareil, réglable des deux côtés : le plus bas gagne. Pause possible quand quelqu'un se sert du PC. |
 | [Quand une machine s'éteint](docs/MANUEL.md#parc-releve) | Les autres continuent, au dernier point gardé. Si c'est ton PC principal, un PC relié poursuit l'expérience, puis lui rend le travail à son retour. |
 | [Ajouter un appareil](docs/MANUEL.md#parc-ajouter) | Un code à photographier ou une ligne à coller, valable une fois. |
@@ -829,7 +834,7 @@ Pour entraîner, une carte compatible CUDA ou ROCm est plus rapide. Sans elle, A
 - **Travaux confiés** : Atlas ne sort pas du dossier donné, garde une copie avant chaque changement et ne peut ni changer ses droits, ni sa liste de sites et de logiciels.
   Le texte d'une page, d'un mail ou d'un fichier n'est jamais un ordre pour lui. Un modèle peut quand même se laisser influencer : n'ouvre que les droits utiles.
 - **Google, navigateur, logiciels, téléphone** : fermés au départ. Les clés sont chiffrées par Windows sur ce PC et jamais exportées. Atlas n'apprend rien de tes mails.
-- **Mini-datacenter** : sa porte réseau est fermée au départ. Un téléphone relié passe par « Mon téléphone » et n'en ouvre pas d'autre. Il reçoit des passages de pages web et le début de tes nouvelles conversations, pour en trouver le titre ; il ne les garde pas. Liaisons chiffrées, un jeton par appareil, aucune adresse d'Internet acceptée. Tes PC peuvent s'envoyer une invitation par Tailscale, qui connaît leur nom et leur adresse mais pas ce qu'ils s'échangent ; rien n'est prêté sans un accord sur le PC invité, et ton IA principale n'est jamais modifiée par une autre machine. Tes discussions et tes souvenirs ne vont que sur un PC relié pour toujours, avec le réglage « Tout ». Si tu le changes, plus rien ne part, mais ce qui est déjà copié là-bas y reste. Un appareil qui porte des couches d'une IA voit passer des calculs tirés de tes questions : n'ajoute que des appareils à toi.
+- **Mini-datacenter** : sa porte réseau est fermée au départ. Un téléphone relié passe par « Mon téléphone » et n'en ouvre pas d'autre. Il reçoit des passages de pages web ; il ne les garde pas. Liaisons chiffrées, un jeton par appareil, aucune adresse d'Internet acceptée. Tes PC peuvent s'envoyer une invitation par Tailscale, qui connaît leur nom et leur adresse mais pas ce qu'ils s'échangent ; rien n'est prêté sans un accord sur le PC invité, et ton IA principale n'est jamais modifiée par une autre machine. Le partage entre PC n'envoie jamais tes discussions ; tes souvenirs, notes et documents ne partent que si tu les coches, vers un PC relié pour toujours. Si tu décoches, plus rien ne part, mais ce qui est déjà copié là-bas y reste. Un appareil qui porte des couches d'une IA voit passer des calculs tirés de tes questions : n'ajoute que des appareils à toi.
 - **IA en ligne** : si tu les actives, ta demande, les échanges en ligne de la conversation, les pages web trouvées et, avec ton accord, les fichiers
   joints sont envoyés. Tes souvenirs, tes notes et tes échanges avec le modèle local ne le sont pas. Ta « Direction » ne part que si tu l'autorises.
 - **Secrets** : un filtre écarte ce qui ressemble à un mot de passe, une clé, une carte ou un IBAN. Il peut en laisser passer.

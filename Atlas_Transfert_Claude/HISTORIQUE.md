@@ -6,6 +6,28 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.75.0 : chaque PC choisit ce qu'il partage
+
+### Un accord par type, sur chaque PC
+
+- **Deux questions sur chaque PC**, aussi pour les PC déjà reliés : ce qu'il donne, ce qu'il reçoit, type par type. Rien ne part sans les deux accords.
+- **Plus de types** : aux réseaux, fiches et leçons s'ajoutent les skills et agents créés, le lexique, les notes et projets, et le texte des documents. L'index voyage avec son texte.
+- **Privé d'abord** : souvenirs, notes et documents ne sont jamais cochés d'avance. Tu choisis « Seulement pour ce PC » ou « Pour tous mes PC reliés ».
+- **Les discussions ne partent plus**, ni les leçons et corrections qui en viennent. Le titre d'une conversation n'est plus demandé à un autre appareil, et une IA apprise avec tes données ne se copie plus.
+- **Trois PC ou plus** : le PC principal relaie. Un PC absent rattrape son retard, une coupure ne perd rien.
+- **Deux versions d'une note** : la plus récente gagne, l'ancienne reste 60 jours dans « Versions remplacées ». Une page ou une fiche modifiée ici n'est jamais remplacée.
+- **« Retirer ce qui vient de ce PC »** enlève d'ici ce qu'un autre a envoyé. Les notes indiquent leur PC d'origine.
+
+Limites : le PC principal doit être allumé. L'heure des PC doit être juste. Un PC en version plus ancienne n'échange que ce qu'il connaît. Pas encore essayé sur les vrais PC.
+
+Code : `atlas/parc/echange.py`, `atlas/static/voisins.js`. Tests : `tests/test_partage.py`, `tests/test_echange.py`. Mode d'emploi : fiche « Partager l'apprentissage entre tes PC ».
+
+### Un appareil refusé sait pourquoi
+
+Un appareil retiré du parc, ou relié avec un mauvais jeton, pouvait voir « connexion coupée » au lieu de « Appareil inconnu ou retiré », surtout avec Windows. Atlas jetait son message sans le lire, et Windows effaçait alors la réponse. Atlas lit maintenant ce petit message avant de répondre, sans s'en servir.
+
+Code : `atlas/parc/porte.py`. Test : `test_refus_recu_en_entier` dans `tests/test_parc.py`.
+
 ## Nouveau v0.74.0 : une mémoire rangée par le contenu, Neural Live lisible
 
 ### Le contenu des fiches, pas leur nom

@@ -1010,3 +1010,14 @@ Neural Live avec des milliers de skills (v0.74.0-exp), 30/12/2026 :
 Assemblage de la 0.74, 30/12/2026 :
 - Suite complète sous Linux en quatre parties : 1 895 tests, aucun échec, 25 ignorés. Les tests changés ensuite ont été refaits.
 - Les noms de projets réels cités en exemple dans le manuel, les commentaires et les tests sont remplacés par des noms inventés.
+
+Partage du savoir entre PC (v0.75.0-exp), 30/12/2026 :
+- Cinq Atlas sur la même machine Linux, par de vraies liaisons chiffrées : accords dans chaque sens, types privés, relais, retrait, PC absent, coupure, versions remplacées, skills éteints, lexique et index. Voir tests/test_partage.py.
+- Gros essai : 36 000 textes inventés sur le PC principal, un texte sur chacun des quatre autres. Tout est arrivé partout, 36 004 textes, aucun double, en 9 min 30 s avec quatre coeurs partagés. Les quatre PC qui reçoivent ont la même empreinte. Celle du PC principal diffère : 157 textes de l'essai finissaient par une espace, retirée à l'arrivée.
+- Deux Atlas complets dans Chromium, 1180 et 390 pixels : question sur les deux écrans, réponse, copie dans les deux sens, retrait. Un bouton sortait de l'écran en 390 pixels : corrigé.
+- Suite complète sous Linux avec PyTorch, fichier par fichier : 1 918 tests, 28 ignorés, deux échecs. test_uninstall : la table des versions remplacées manquait dans la reprise des données, corrigé. test_releve : le test écrivait l'ancien réglage de partage directement dans le fichier, il passe maintenant par le vrai réglage. Ces deux fichiers refaits et réussis.
+- NON vérifié : de vrais PC Windows, une vraie liaison Tailscale, une horloge fausse sur l'un des PC, un Atlas en version plus ancienne en face.
+
+Assemblage de la 0.75, 30/12/2026 :
+- Suite complète sous Linux en quatre parties : 1 918 tests, aucun échec, 25 ignorés.
+- Les 47 entrées du menu ouvertes dans Chromium en 1280 et 390 pixels.

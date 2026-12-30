@@ -38,7 +38,7 @@ LABELS = {c[0]: c[1] for c in CATEGORIES}
 
 TABLES = {
     "discussions": ("chats", "messages", "retouches"),
-    "souvenirs": ("notes", "pieces", "learned", "lessons", "mistakes", "note_reviews", "note_sketches", "personal_facts", "personal_settings", "direction"),
+    "souvenirs": ("notes", "pieces", "learned", "lessons", "mistakes", "note_reviews", "note_sketches", "personal_facts", "personal_settings", "direction", "echange_avant"),
     "projets": ("projects", "project_files", "project_pieces"),
     "apprentissage": ("experience", "teacher_items", "exam_questions", "exam_runs", "board_runs", "explorer_trips", "explorer_visits", "web_crafts",
                       "sites", "site_pages", "site_images", "site_sheets", "site_sheet_coverage",
@@ -53,7 +53,7 @@ LINKS = {"messages": {"chat": "chats"}, "retouches": {"chat": "chats"}, "chats":
          "project_pieces": {"file": "project_files", "project": "projects"},
          "site_pages": {"site": "sites", "note": "notes"}, "site_images": {"site": "sites"}, "site_sheets": {"site": "sites", "note": "notes"}, "site_sheet_coverage": {"site": "sites"}}
 NUMBERED = {"chats", "messages", "retouches", "notes", "pieces", "personal_facts", "direction", "projects", "project_files", "project_pieces",
-            "teacher_items", "exam_questions", "exam_runs", "board_runs", "explorer_trips", "sites", "site_sheets", "lab_targets", "lab_reports", "online_calls"}
+            "teacher_items", "exam_questions", "exam_runs", "board_runs", "explorer_trips", "sites", "site_sheets", "lab_targets", "lab_reports", "online_calls", "echange_avant"}
 
 # Premier niveau du dossier de données -> type. Le reste : réglages, sauf ce qui est technique.
 FOLDERS = {"fichiers": "discussions", "projets": "projets", "pcb": "projets", "neuronal": "apprentissage", "evolutive": "apprentissage",
@@ -232,7 +232,7 @@ def purge_tables(db, kinds):
         with c:
             if "echange" in present and kinds & {"discussions", "souvenirs"}:
                 c.execute("DROP TABLE echange")       # vider CE PC n'est pas une suppression à répéter sur les autres PC reliés
-                for t in ("echange_chat", "echange_souvenir"):
+                for t in ("echange_chat", "echange_souvenir", "echange_note"):
                     c.execute(f"DROP TRIGGER IF EXISTS {t}")
             for t in sorted(present - {"echange"}):
                 if owner(t) in kinds:

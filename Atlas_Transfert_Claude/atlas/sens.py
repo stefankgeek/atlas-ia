@@ -362,7 +362,8 @@ class Sense(Job):
         mine, cut = [w for w, on in fixed.items() if on], {w for w, on in fixed.items() if not on}
         with self._db() as c:
             auto = [r[0] for r in c.execute("SELECT b FROM lexique WHERE a=? ORDER BY force DESC LIMIT 20", (word,))]
-        return [{"mot": w, "a_toi": w in mine} for w in dict.fromkeys(mine + [w for w in auto if w not in cut])][:limit]
+        yours = {b if a == word else a for (a, b), v in list(self.fixes.items()) if word in (a, b) and v["origine"] == "personne"}
+        return [{"mot": w, "a_toi": w in mine and w in yours} for w in dict.fromkeys(mine + [w for w in auto if w not in cut])][:limit]
 
     def link(self, a, b, on):
         """Relie ou sépare deux mots, à la demande de la personne."""
@@ -375,6 +376,96 @@ class Sense(Job):
             self.fixes[tuple(sorted(pair))] = {"lie": bool(on), "date": time.time(), "origine": "personne"}       # un lien retiré garde sa marque
             self._save()
         return {"mot": pair[0], "liens": self.related(pair[0])}
+
+    # ----- partage avec un autre PC (v0.75.0), appelé par parc/echange.py -----
+    def receive(self, a, b, on, date, who):
+        """Un lien corrigé à la main sur un autre PC. Jamais à la place d'une correction faite ici."""
+        pair = tuple(sorted((a, b)))
+        if (a, b) != pair or a == b or any(not isinstance(x, str) or len(x) > 60 or subject(x) != {x} for x in pair):
+            return False
+        with self.lock:
+            old = self.fixes.get(pair)
+            if old and old["origine"] == "personne" or not old and len(self.fixes) >= 4000:
+                return False
+            self.fixes[pair] = {"lie": on, "date": date, "origine": who}
+            self._save()
+        return True
+
+    def unlink(self, a, b):
+        with self.lock:
+            if self.fixes.pop((a, b), None):
+                self._save()
+
+    def settings(self):
+        """Réglages exacts des vecteurs, ou "" si l'index ne sert pas ici. Le découpage de la mémoire compte aussi."""
+        if not self.usable:
+            return ""
+        with self._db() as c:
+            r = dict(c.execute("SELECT cle,valeur FROM reglages").fetchall())
+        return [r["modele"], r["empreinte"], r["methode"], "1400"] if r.get("empreinte") and r.get("methode") == METHOD else ""
+
+    def prints(self, ids):
+        """{empreinte: note}. Le titre compte, sauf pour un document : il entre dans le vecteur."""
+        out, ids = {}, list(ids)
+        with self._db() as c:
+            for i in range(0, len(ids), 500):
+                part = ids[i:i + 500]
+                for r in c.execute(f"SELECT id,title,text,kind FROM mem.notes WHERE id IN ({','.join('?' * len(part))})", part):
+                    head = "" if r["kind"] == "document" else r["title"]
+                    out[hashlib.sha256(f"{r['kind'] == 'document'}|{head}|{r['text']}".encode("utf-8", "replace")).hexdigest()[:32]] = r["id"]
+        return out
+
+    def missing(self, ids, limit):
+        """Parmi ces notes, celles dont les vecteurs restent à calculer."""
+        with self._db() as c:
+            return [r[0] for r in c.execute("SELECT n.id" + self.TODO + " ORDER BY n.id", (self.model(),)) if r[0] in ids][:limit]
+
+    def export(self, wanted):
+        """{empreinte: [vecteurs]} des notes demandées dont l'index est à jour."""
+        import base64
+        out = {}
+        with self._db() as c:
+            for key, ident in wanted.items():
+                if c.execute("SELECT 1 FROM textes t JOIN mem.notes n ON n.id=t.note WHERE t.note=? AND t.vu=n.updated AND t.modele=?", (ident, MODEL)).fetchone():
+                    out[key] = [base64.b64encode(r[0]).decode() for r in c.execute("SELECT v FROM vecteurs WHERE note=? ORDER BY piece", (ident,))]
+        return out
+
+    def adopt(self, given):
+        """Range les vecteurs reçus pour des textes identiques d'ici. Ce sont des nombres : au pire, un texte est mal classé. Rend leur nombre."""
+        import base64
+        if not isinstance(given, dict) or not given:
+            return 0
+        n = 0
+        with self._db() as c:
+            todo = [r[0] for r in c.execute("SELECT n.id" + self.TODO, (self.model(),))]
+        for key, ident in self._find(todo, given).items():
+            try:
+                rows = [base64.b64decode(v, validate=True) for v in given[key]]
+            except (TypeError, ValueError):
+                continue
+            with self._db() as c:
+                note = c.execute("SELECT id,title,text,kind,updated FROM mem.notes WHERE id=? AND off=0", (ident,)).fetchone()
+                if not note:
+                    continue
+                pieces = spread([r[0] for r in c.execute("SELECT id FROM mem.pieces WHERE note=? ORDER BY id", (ident,))], FEW if note["kind"] == "document" else MANY)
+                if len(pieces) != len(rows) or any(len(v) != DIM for v in rows):
+                    continue
+                c.execute("DELETE FROM vecteurs WHERE note=?", (ident,))
+                c.executemany("INSERT OR REPLACE INTO vecteurs(piece,note,v) VALUES(?,?,?)", ((p, ident, v) for p, v in zip(pieces, rows)))
+                c.execute("INSERT OR REPLACE INTO textes(note,vu,empreinte,genre,termes,modele) VALUES(?,?,?,?,?,?)",
+                          (ident, note["updated"], hashlib.sha256(note["text"].encode("utf-8", "replace")).hexdigest(), genre(note["title"], note["text"], note["kind"]), " ".join(terms(note["text"])), MODEL))
+            n += 1
+        self.stale = self.stale or bool(n)
+        return n
+
+    def _find(self, ids, wanted):
+        """{empreinte: note} pour les seules empreintes demandées."""
+        out = {}
+        for i in range(0, len(ids), 500):
+            out.update({k: v for k, v in self.prints(ids[i:i + 500]).items() if k in wanted})
+            if len(out) >= len(wanted):
+                break
+        return out
 
     # ----- recherche -----
     def _matrix(self):
