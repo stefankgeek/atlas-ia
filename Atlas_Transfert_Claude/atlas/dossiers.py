@@ -267,19 +267,24 @@ def _place(path, names, root):
 
 
 def rebuild(raw, root, written):
-    """Dossier d'origine + fichiers écrits par l'IA -> (octets du .zip, bilan). written : [(chemin, contenu)], le dernier gagne."""
+    """Dossier d'origine + fichiers écrits par l'IA -> (octets du .zip, bilan). written : [(chemin, contenu)], le dernier gagne.
+
+    Un troisième élément vrai : l'IA n'a donné que le nom dans un titre. Un bloc bien plus court que l'original est alors un extrait."""
     from .files import BINARY, build
     flat = []
-    for path, content in written:
+    for path, content, *loose in written:
         inside = archives.split_members(content) if archives.archive_ext(path) else []
-        flat += inside or [(path, content)]
+        flat += [(*x, False) for x in inside] or [(path, content, bool(loose and loose[0]))]
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
         infos = z.infolist()
         names = {i.filename.lower(): i.filename for i in infos}
         new, changed, added, refused, shorter = {}, [], [], [], []
-        for path, content in flat:
+        for path, content, loose in flat:
             target, known = _place(_safe(path), names, root)
             old = z.read(target) if known else None
+            if loose and known and len(content.encode("utf-8")) < len(old) * .5:
+                refused.append(f"{target} : ce n'est qu'un extrait, l'original est gardé.")
+                continue
             ext = Path(target).suffix.lower()
             try:
                 if ext in MADE or ext in BINARY or ext in REFUSED or archives.archive_ext(target):

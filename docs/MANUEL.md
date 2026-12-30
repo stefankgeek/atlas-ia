@@ -1135,9 +1135,9 @@ Quand Atlas écrit plusieurs fichiers, il te les rend dans un seul .zip, chacun 
 - Appuie sur « Télécharger le dossier (.zip) », choisis où l'enregistrer, puis « Télécharger ».
 - Lis le bilan : fichiers modifiés, ajoutés, ou bien plus courts que l'original.
 
-**Exemple** : « Crée un petit jeu en Python avec un dossier src, un dossier tests et un README » : tu reçois un .zip avec ces dossiers.
+**Exemple** : « Crée un petit jeu en Python avec un dossier src, un dossier tests et un README » : tu reçois un .zip avec ces dossiers. Tu peux aussi écrire ensuite « Mets tout dans un zip ».
 
-**Conseil** : Si Atlas change ton projet en plusieurs messages, le dernier .zip contient tous les changements de la discussion. Un fichier « bien plus court que l'original » a peut-être été simplifié : compare-le avant de remplacer le tien. Un fichier coupé avant la fin n'est pas mis dans le dossier.
+**Conseil** : Si Atlas change ton projet en plusieurs messages, le dernier .zip contient tous les changements de la discussion. Un fichier « bien plus court que l'original » a peut-être été simplifié : compare-le avant de remplacer le tien. Un fichier coupé avant la fin n'est pas mis dans le dossier. Si l'IA annonce un .zip vide, Atlas y réunit lui-même les fichiers qu'elle a écrits et nommés. S'il n'en trouve aucun, demande-lui d'écrire chaque fichier en entier, avec son nom. WinZip n'est pas nécessaire : Windows ouvre les .zip.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/dossier-complet.webp" alt="Capture : Reprendre un dossier complet en .zip" width="620">
 

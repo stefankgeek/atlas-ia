@@ -2,6 +2,7 @@
 import base64
 import io
 import json
+import os
 import shutil
 import subprocess
 import tempfile
@@ -139,6 +140,24 @@ class ReturnTests(Base):
         self.assertEqual(len(r["refused"]), 1)
         self.assertEqual(self.zip_of(r)["XEL/b.png"], b"\x89PNG")
 
+    def test_extrait_ne_remplace_pas_l_original(self):
+        meta = self.join({"XEL/a.lua": b"x = 1\n" * 50, "XEL/b.lua": b"y"})
+        r = self.files.archive("XEL.zip", [{"name": "a.lua", "content": "x = 2", "loose": True}, {"name": "c.lua", "content": "z", "loose": True}], base=meta["id"])
+        self.assertEqual(self.zip_of(r)["XEL/a.lua"], b"x = 1\n" * 50)
+        self.assertIn("extrait", r["refused"][0])
+
+    @unittest.skipUnless(os.name == "nt", "Explorateur Windows")
+    def test_ouvert_par_l_explorateur_de_windows(self):
+        r = self.rebuild(("src/données/été.lua", "return 1"))
+        with tempfile.TemporaryDirectory() as d:
+            target = Path(d).resolve() / "XEL.zip"
+            target.write_bytes(base64.b64decode(r["data"]))
+            script = ("[Console]::OutputEncoding=[Text.Encoding]::UTF8;$s=New-Object -ComObject Shell.Application;"
+                      "function voir($f){foreach($i in $f.Items()){if($i.IsFolder){voir $i.GetFolder}else{$i.Path}}};voir $s.NameSpace('" + str(target) + "')")
+            out = subprocess.run(["powershell", "-NoProfile", "-Command", script], capture_output=True, timeout=120)
+            seen = {p.strip().replace("\\", "/").split("XEL.zip/")[-1] for p in out.stdout.decode("utf-8", "replace").splitlines() if p.strip()}
+            self.assertEqual(seen, set(self.zip_of(r)), out.stderr.decode("utf-8", "replace"))
+
     def test_base_qui_n_est_pas_un_dossier(self):
         fid = self.files.upload("a.txt", b64(b"abc"))["id"]
         with self.assertRaisesRegex(ValueError, "pas un dossier"):
@@ -191,6 +210,25 @@ class PageTests(unittest.TestCase):
         got = self.run_js("const m=" + json.dumps(rows) + ";console.log(JSON.stringify([folderOffer(m,m[3]),folderOffer(m,m[1]).files.length]))")
         self.assertEqual(got[0]["files"], [{"name": "D/a.py", "content": "1"}, {"name": "D/b.py", "content": "neuf"}])
         self.assertEqual((got[0]["cut"], got[0]["base"]["id"], got[1]), (["D/c.py"], "f1", 2))
+
+    def test_archive_annoncee_vide(self):
+        """Cas réel : fichiers nommés dans les titres, puis « ```fichier:generator.zip » sans rien dedans."""
+        F = "```"
+        real = "\n".join(["#### 📁 1. **Fichier de configuration** : `config.json`", F + "json", "{}", F, "### 📁 2. **Génération** : `src/generator.lua`", "", F + "lua", "-- generator.lua", "x = 1", F,
+                          "### 3. **Documentation** : `README.md`", F + "markdown", "# Titre", "## Dossier", F, "└── a", F, F + "lua", "print(1)", F, "Fin", F, "### `Makefile`", F + "makefile", "all:", F, "### 4. **Structure du dossier**", F, "generator/", "├── config.json", F,
+                          "### Lancer `main.lua`", F + "bash", "lua main.lua", F, "Dans `config.json`, remplace :", F + "json", '{"extrait":1}', F, "Télécharge ici :", F + "fichier:generator.zip", F])
+        rows = [{"role": "user", "content": "x"}, {"role": "assistant", "content": real}, {"role": "user", "content": "mets tout en zip"}, {"role": "assistant", "content": f"Voici :\n{F}fichier:tout.zip\n{F}"}]
+        got = self.run_js("const m=" + json.dumps(rows) + ";console.log(JSON.stringify([folderOffer(m,m[1]),folderOffer(m,m[3]),folderOffer([m[3]],m[3])]))")
+        files = {f["name"]: f["content"] for f in got[0]["files"]}
+        self.assertEqual(files, {"config.json": "{}", "src/generator.lua": "-- generator.lua\nx = 1", "Makefile": "all:", "README.md": "# Titre\n## Dossier\n```\n└── a\n```\n```lua\nprint(1)\n```\nFin"})
+        self.assertEqual((got[0]["archive"], len(got[1]["files"]), got[1]["earlier"], got[2]), ("generator.zip", 4, True, None))
+
+    def test_bloc_mal_referme_garde_la_version_complete(self):
+        F = "```"
+        text = "\n".join(["### 1. `a/r.json`", F + "json", "{}", F, "### 2. `b.lua`", F + "lua", "1", F, "### 11. `a/r.json` : complet", F + "json", "{ 1,", "   " + F + "json", " 2 }", F])
+        got = self.run_js("console.log(JSON.stringify(writtenFiles(" + json.dumps(text) + ")))")
+        self.assertEqual([(f["name"], f["content"]) for f in got["files"]], [("a/r.json", "{}"), ("b.lua", "1")])
+        self.assertEqual(got["cut"], ["a/r.json"])
 
     def test_quand_proposer(self):
         F = "```"

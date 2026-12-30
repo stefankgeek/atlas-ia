@@ -50,7 +50,7 @@ FILE_GUIDE = """OUTILS FICHIERS D'ATLAS (réels) :
   « ## Nom » pour chaque feuille. .pptx, .odp : « ## Titre de diapositive » puis des puces.
   .zip, .7z, .tar.gz : avant chaque fichier, une ligne === dossier/nom.ext === puis son contenu, sans ``` à l'intérieur.
   Projet ou dossier de plusieurs fichiers : un bloc par fichier, avec son chemin complet, par exemple ```fichier:MonProjet/src/main.py.
-  Atlas garde l'arborescence et propose tout le dossier en .zip : n'écris pas l'archive toi-même.
+  Atlas garde l'arborescence et propose tout le dossier en .zip : n'annonce pas d'archive vide et n'écris pas de lien de téléchargement.
   Atlas fabrique un vrai PDF, un vrai Word, une vraie archive : ne dis jamais que tu ne peux pas en créer.
   Autres extensions : texte brut (code, csv, json, svg…). Impossible : .doc, .xls, .ppt, images png/jpg, audio, vidéo, programmes.
 - Pour modifier un fichier joint, reprends-le en entier avec les changements, sous le même nom ou un nouveau nom.
@@ -728,7 +728,7 @@ class Files:
             meta = self.get(base)
             if meta.get("kind") != "Dossier" or len(files) > 500:
                 raise ValueError("Ce fichier joint n'est pas un dossier." if len(files) <= 500 else "500 fichiers maximum par archive.")
-            data, report = rebuild(self.original(base)[1], meta["name"], [(str(f["name"]), str(f["content"])) for f in files])
+            data, report = rebuild(self.original(base)[1], meta["name"], [(str(f["name"]), str(f["content"]), f.get("loose") is True) for f in files])
             return {**self._deliver(name, data, save, folder), **report}
         data, refused = build_archive(name, [(str(f["name"]), str(f["content"])) for f in files])
         return {**self._deliver(name, data, save, folder), "refused": refused}

@@ -65,35 +65,64 @@ async function attachEntries(entries){
 
 // --- Reprendre le dossier complet, sous une réponse ---
 const DOCUMENT=/\.(pdf|docx|odt|rtf|epub|xlsx|ods|pptx|odp)$/i;
-/** Fichiers écrits par l'IA dans une réponse. Un bloc jamais refermé est un fichier coupé : il est signalé, pas gardé. */
-function writtenFiles(content){
-  const lines=String(content).replace(/\r\n?/g,"\n").split("\n"),files=[],cut=[];
-  for(let i=0;i<lines.length;){
-    const f=readFence(lines,i);if(!f){i++;continue}
-    const name=fileName(f.lang);if(name)(f.next>lines.length?cut:files).push(f.next>lines.length?name:{name,content:f.code});i=f.next;
+// Beaucoup d'IA oublient « fichier: » : elles nomment le fichier dans le titre au-dessus du bloc, ou en commentaire sur sa première ligne.
+const PATH_NAME=/(?:[\w@.()+-]+[\\/])*[\w@()+-][\w@.()+-]*\.[a-z][a-z0-9]{0,9}|(?:[\w@.()+-]+[\\/])*(?:Makefile|Dockerfile|LICENSE|\.gitignore)/i,PIECE=/(?<![a-zà-ÿ])(?:ajoute|remplace|modifie|change|ins[èe]re|extrait|lignes?|dans|utilisation|usage|lance|ex[ée]cute)/i;
+const SHELL=/^(bash|sh|shell|zsh|console|terminal|cmd|bat|batch|powershell|ps1|text|txt|output|diff|patch|chart|graphique)$/i;
+function guessName(before,lang,code){
+  if(!code.trim()||!/^(markdown|md)$/i.test(lang)&&/[├└]──/.test(code))return "";
+  const fits=n=>!SHELL.test(lang)||/\.(sh|bat|cmd|ps1|txt|diff|patch)$/i.test(n);
+  const title=before.trim();
+  if(title.length<160&&/^(#{1,6}\s|\*\*|`|[-*]\s|\d+[.)]\s|\p{Extended_Pictographic})/u.test(title)&&!PIECE.test(title.replace(/`[^`]*`/g,""))){
+    const named=[...title.matchAll(/`([^`]+)`/g)].map(m=>m[1].trim()),plain=title.replace(/^[#\s*\d.):-]+|[*:\s]+$/g,"");
+    const found=[...new Set(named.length?named:[plain])].filter(n=>PATH_NAME.exec(n)?.[0]===n);
+    if(found.length===1&&fits(found[0]))return found[0];
   }
-  return {files,cut};
+  const first=/^\s*(?:#|\/\/|--|;|\/\*|<!--)\s*(\S+)\s*(?:\*\/|-->)?\s*(?:\n|$)/.exec(code)?.[1]||"";
+  return PATH_NAME.exec(first)?.[0]===first&&first&&fits(first)?first:"";
 }
+/** Fichiers écrits par l'IA dans une réponse. Un bloc jamais bien refermé est un fichier coupé : il est signalé, pas gardé.
+    archive : nom d'un .zip annoncé sans rien dedans. */
+function writtenFiles(content){
+  const lines=String(content).replace(/\r\n?/g,"\n").split("\n"),latest=new Map(),cut=new Set();let archive="",before="";
+  for(let i=0;i<lines.length;){
+    const f=readFence(lines,i);if(!f){if(lines[i].trim())before=lines[i];i++;continue}
+    const clear=fileName(f.lang),name=clear||guessName(before,f.lang,f.code);i=f.next;before="";
+    if(!name)continue;
+    if(emptyArchive(name,f.code)){archive=name;continue}
+    if(f.next>lines.length||!clear&&/\S/.test(lines[f.next-1].trim().replace(/^[`~]+/,""))){cut.add(name);continue}
+    latest.delete(name);latest.set(name,{name,content:f.code,...(clear?{}:{loose:true})});cut.delete(name);
+  }
+  return {files:[...latest.values()],cut:[...cut],archive};
+}
+const emptyArchive=(name,content)=>/\.(zip|7z|rar|tar|tgz|tar\.\w+)$/i.test(name)&&!/^={3,}\s*.+?\s*={3,}\s*$/m.test(content);
 /** Ce que cette réponse permet de reprendre : le dossier joint avec tous les changements depuis, ou les seuls fichiers de la réponse. */
 function folderOffer(messages,msg){
   const at=messages.indexOf(msg),mine=writtenFiles(msg.content),fits=f=>f.name.includes("/")||f.name.includes("\\")||!DOCUMENT.test(f.name);
   let from=-1,base=null;
   for(let i=at-1;i>=0&&!base;i--)if(messages[i].role==="user"){base=(messages[i].metadata?.files||[]).filter(f=>f.kind==="Dossier"&&f.id).pop()||null;from=i}
-  if(base&&mine.files.some(fits)){
+  const gather=(start,keep)=>{
     const latest=new Map(),cut=new Set();
-    for(const m of messages.slice(from,at+1))if(m.role==="assistant"){const w=writtenFiles(m.content);for(const f of w.files.filter(fits)){latest.delete(f.name);latest.set(f.name,f);cut.delete(f.name)}w.cut.forEach(n=>cut.add(n))}
-    return {base,files:[...latest.values()],cut:[...cut]};
+    for(const m of messages.slice(start,at+1))if(m.role==="assistant"){const w=writtenFiles(m.content);for(const f of w.files.filter(keep)){latest.delete(f.name);latest.set(f.name,f);cut.delete(f.name)}w.cut.forEach(n=>cut.add(n))}
+    return {files:[...latest.values()],cut:[...cut],archive:mine.archive};
+  };
+  if(base&&(mine.files.some(fits)||mine.archive)){const all=gather(from,fits);return all.files.length?{base,...all}:null}
+  if(mine.archive&&!mine.files.length){const all=gather(0,()=>true);return all.files.length?{base:null,earlier:true,...all}:null}      // « mets tout dans un zip » : les fichiers sont plus haut
+  return mine.files.length>1||mine.archive&&mine.files.length?{base:null,...mine}:null;
+}
+/** Un .zip annoncé vide : ses boutons ne donneraient qu'une erreur. La carte le remplace, ou Atlas dit quoi demander. */
+function mendArchives(body,found){
+  for(const n of body.querySelectorAll(".file-block"))if(n.file&&emptyArchive(n.file.name,n.file.content)){
+    n.replaceWith(el("p","folder-note",found?"« "+n.file.name+" » : Atlas a réuni les fichiers pour toi, juste en dessous.":"L'IA a annoncé « "+n.file.name+" » sans écrire ses fichiers. Demande-lui : « Écris chaque fichier en entier, avec son nom »."));
   }
-  return mine.files.length>1?{base:null,files:mine.files,cut:mine.cut}:null;
 }
 function folderCard(msg){
   const o=folderOffer(state.messages,msg);if(!o)return null;
   const n=o.files.length,paths=o.files.map(f=>f.name.replace(/\\/g,"/")).sort((a,b)=>a.localeCompare(b,"fr",{numeric:true}));
-  const top=paths[0].split("/")[0],root=o.base?o.base.name:paths.every(p=>p.startsWith(top+"/"))?top:exportName(msg);
+  const top=paths[0].split("/")[0],root=o.base?o.base.name:paths.every(p=>p.startsWith(top+"/"))?top:o.archive?o.archive.split(/[\\/]/).pop().replace(/\.(tar\.\w+|\w+)$/i,""):exportName(msg);
   const card=el("section","folder-card"),said=el("p","folder-report hidden");said.setAttribute("role","status");
   const head=el("div","folder-head"),words=el("div");
-  words.append(el("strong","",o.base?"Dossier complet « "+root+" »":n+" fichiers dans « "+root+" »"),
-    el("small","",o.base?(n>1?n+" fichiers écrits par Atlas remis":"1 fichier écrit par Atlas remis")+" à leur place. Tous les autres restent tels que tu les as joints.":"Avec leurs dossiers et sous-dossiers."));
+  words.append(el("strong","",o.base?"Dossier complet « "+root+" »":n+(n>1?" fichiers":" fichier")+" dans « "+root+" »"),
+    el("small","",o.base?(n>1?n+" fichiers écrits par Atlas remis":"1 fichier écrit par Atlas remis")+" à leur place. Tous les autres restent tels que tu les as joints.":(o.earlier?"Tous les fichiers écrits dans cette discussion, dans leur dernière version.":"Avec leurs dossiers et sous-dossiers.")));
   const get=iconButton("download","Télécharger le dossier (.zip)",()=>working(get,"Préparation…",async()=>{
     const files=await Promise.all(o.files.map(async f=>/\.html?$/i.test(f.name)?{...f,content:await atelier.kept(f.content)}:f));
     const r=await api("/api/files/archive",{name:root+".zip",files,project:currentProject(),...(o.base?{base:o.base.id}:{})});

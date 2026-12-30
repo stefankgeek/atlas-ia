@@ -249,14 +249,14 @@ Conseil: Un gros projet ne tient pas dans une IA. À chaque message, elle reçoi
 ## dossier-complet | Reprendre un dossier complet en .zip
 montre: .folder-card
 ouvre: -
-questions: récupérer un dossier complet en zip ; télécharger tout le projet ; recevoir plusieurs fichiers avec leurs dossiers ; garder l'arborescence ; télécharger tous les fichiers d'une réponse ; reprendre mon projet modifié
+questions: récupérer un dossier complet en zip ; télécharger tout le projet ; recevoir plusieurs fichiers avec leurs dossiers ; garder l'arborescence ; télécharger tous les fichiers d'une réponse ; reprendre mon projet modifié ; une archive doit contenir au moins un fichier ; le zip est vide ; je ne peux pas télécharger le zip
 mots: dossier répertoire zip arborescence projet complet télécharger tout rendre reprendre
 voir: joindre-dossier telecharger creer-document coder-dossier
 Quand Atlas écrit plusieurs fichiers, il te les rend dans un seul .zip, chacun dans son dossier.
 Pourquoi: Tu décompresses, et tout est déjà à sa place. Si tu avais joint un dossier, tu le retrouves entier : les fichiers changés sont remplacés, les autres sont intacts.
 Comment: Joins ton dossier, ou demande un projet de plusieurs fichiers. | Sous la réponse, ouvre « Voir les fichiers » pour les vérifier. | Appuie sur « Télécharger le dossier (.zip) », choisis où l'enregistrer, puis « Télécharger ». | Lis le bilan : fichiers modifiés, ajoutés, ou bien plus courts que l'original.
-Exemple: « Crée un petit jeu en Python avec un dossier src, un dossier tests et un README » : tu reçois un .zip avec ces dossiers.
-Conseil: Si Atlas change ton projet en plusieurs messages, le dernier .zip contient tous les changements de la discussion. Un fichier « bien plus court que l'original » a peut-être été simplifié : compare-le avant de remplacer le tien. Un fichier coupé avant la fin n'est pas mis dans le dossier.
+Exemple: « Crée un petit jeu en Python avec un dossier src, un dossier tests et un README » : tu reçois un .zip avec ces dossiers. Tu peux aussi écrire ensuite « Mets tout dans un zip ».
+Conseil: Si Atlas change ton projet en plusieurs messages, le dernier .zip contient tous les changements de la discussion. Un fichier « bien plus court que l'original » a peut-être été simplifié : compare-le avant de remplacer le tien. Un fichier coupé avant la fin n'est pas mis dans le dossier. Si l'IA annonce un .zip vide, Atlas y réunit lui-même les fichiers qu'elle a écrits et nommés. S'il n'en trouve aucun, demande-lui d'écrire chaque fichier en entier, avec son nom. WinZip n'est pas nécessaire : Windows ouvre les .zip.
 
 ## formats-fichiers | Quels fichiers Atlas sait lire et créer
 montre: -

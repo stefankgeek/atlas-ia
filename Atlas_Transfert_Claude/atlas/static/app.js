@@ -379,7 +379,7 @@ function renderMessage(msg){
         const r=await api("/api/files/create",{name:exportName(msg)+".pdf",content:msg.content,project:currentProject()});downloadBlob(r.name,b64ToBlob(r.data))}));
       pdf.title="Télécharger cette réponse en PDF : titres, listes, tableaux et code sont mis en page";actions.append(pdf);
     }
-    const folder=folderCard(msg);if(folder)body.append(folder);
+    const folder=folderCard(msg);mendArchives(body,!!folder);if(folder)body.append(folder);
     {const sp=iconButton("volume-2","Lire",()=>speak(msg.content,sp),"speak-btn");sp.title="Lire la réponse à voix haute, sur ce PC. La voix se choisit dans « Belles voix »";actions.prepend(sp)}
     const idx=state.messages.indexOf(msg);
     if(idx===state.messages.length-1&&idx>0&&state.messages[idx-1].role==="user"&&state.messages[idx-1].id&&!state.busy){

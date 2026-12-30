@@ -742,6 +742,7 @@ textarea.lab-input{font-family:ui-monospace,Consolas,monospace;font-size:13px}
 .folder-cut,.folder-report{margin:8px 0 0;font-size:13px;overflow-wrap:anywhere}
 .folder-cut{color:var(--red)}
 .folder-report span{display:block}
+.folder-note{margin:8px 0;color:var(--sub)}
 .drop-zone{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:18px;background:color-mix(in srgb,var(--t-code,#112b32) 91%,transparent);pointer-events:none}
 .drop-zone.hidden{display:none}
 .drop-zone>div{display:grid;justify-items:center;align-content:center;gap:8px;width:100%;height:100%;border:3px dashed light-dark(var(--t-nav-mark,#7edac7),#336b5f);border-radius:18px;color:#fff;text-align:center}
