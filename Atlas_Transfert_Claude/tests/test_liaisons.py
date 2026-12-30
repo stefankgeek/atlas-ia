@@ -170,6 +170,8 @@ class ServeTests(test_plus.Base):
         self.assertEqual((r["metadata"]["reconnu"]["genre"], r["metadata"]["model"]), ("couleurs", ""))
         self.assertIn(f"dnge:{nid}", json.dumps(BUS.since(before), ensure_ascii=False, default=str))
         self.assertEqual(store.get_meta("demandes_servi"), 1)
+        with patch.object(self.evo, "calculate", side_effect=AssertionError("une correction n'est pas un calcul")):
+            self.post("/api/chat", {"chat": cid, "message": "non, 12 x 3 = 36"})
 
         # Une croissance moins bonne aux phrases écrites à la main ne prend pas la place.
         g = self.dnge.grow("demandes", "élargir", steps=1)

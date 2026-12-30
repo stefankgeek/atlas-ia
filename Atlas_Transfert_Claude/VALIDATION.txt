@@ -901,3 +901,9 @@ v0.70.0-exp (IA d'un autre PC, fiches et skills tirés du web), 29/12/2026 :
 - Contrôle des sources, fiche et skill : essayés avec un faux web et un faux modèle ; le contrôle des sources et des nombres est le vrai.
 - Rendu regardé dans Chromium en 1180 et 390 pixels, avec des données d'exemple.
 - NON vérifié : deux vrais PC Windows, le Wi-Fi et Tailscale, une IA de plusieurs dizaines de Go, une fiche écrite par une vraie IA à partir d'une vraie recherche web, une IA Ollama enregistrée sous forme de liste de fiches.
+
+v0.70.0-exp (réseaux reliés, calcul reconnu, puis tout réuni), 30/12/2026 :
+- Tout réuni sur la 0.69 : 1 691 tests sous Linux avec un vrai PyTorch, aucun échec, 21 ignorés.
+- Réseau du calcul : 72 phrases reconnues sur 89 à sa naissance, aucune réponse fausse. Ces phrases servent aussi à choisir son seuil : ce n'est pas une mesure indépendante.
+- Un réseau relié, envoyé à un autre Atlas sans le réseau d'origine, donne les mêmes réponses.
+- NON vérifié : les gains des liaisons refaits sur la 0.69, plusieurs jours de croissance, le vrai PC Windows.

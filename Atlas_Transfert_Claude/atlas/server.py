@@ -128,7 +128,7 @@ class State:
         self.exam=Exam(path,self.memory,self.share,self.evolution)   # v0.16.0
         self.teacher=Teacher(path,self.memory,self.share,self.direction,self.online,self.lessons,self.evolution.experience,self.exam)   # v0.15.0
         from .erreurs import Erreurs
-        self.mistakes=Erreurs(path,self.memory,self.share,self.evolution.experience)   # v0.69.0 : fiches et exercices tirés des corrections
+        self.mistakes=Erreurs(path,self.memory,self.share,self.evolution.experience)   # v0.70.0 : fiches et exercices tirés des corrections
         self.studio=Studio(path,self.engine,self.cluster,self.chat_lock,self.memory)
         self.studio.on_success=self.evolution.learn_project
         self.skills=Library(path)
@@ -1309,7 +1309,8 @@ class Handler(BaseHTTPRequestHandler):
                         meta={"sources":[],"memory":[],"query":"","warnings":[],"model":"","devices":True}
                         m.add_exchange(cid,user,seen,meta)
                         self.json({"answer":seen,"metadata":meta});return
-                    solved=None if files or images or native_plan or user.strip().startswith("=") else evo.calculate(user)
+                    from .erreurs import read as correction          # « non, 12 x 3 = 36 » corrige Atlas : ce n'est pas un calcul à refaire
+                    solved=None if files or images or native_plan or user.strip().startswith("=") or correction(user) else evo.calculate(user)
                     if solved:
                         # Reconnu par un réseau créé par Atlas, puis calculé par une formule : aucune IA ne devine.
                         answer,info=solved
