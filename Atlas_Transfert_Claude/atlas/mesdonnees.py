@@ -251,6 +251,14 @@ def purge_tables(db, kinds):
 
 
 # ---------------------------------------------------------------------------- export
+def long_path(path):
+    """Sous Windows, autorise plus de 260 caractères sous ce dossier. Ailleurs, le chemin tel quel."""
+    text = os.path.abspath(path)
+    if os.name != "nt" or text.startswith("\\\\?\\"):
+        return Path(path)
+    return Path("\\\\?\\UNC\\" + text[2:] if text.startswith("\\\\") else "\\\\?\\" + text)
+
+
 def _hash(path):
     h = hashlib.sha256()
     with open(path, "rb") as f:
@@ -612,7 +620,7 @@ def resume(places, log=print):
         source = Path(folder)
         if not (source / MANIFEST).is_file() and (source / "catalog.json").is_file():
             from .vault_pack import materialize
-            with tempfile.TemporaryDirectory() as temp:
+            with tempfile.TemporaryDirectory(dir=long_path(tempfile.gettempdir())) as temp:
                 export = materialize(source, Path(temp)/"export", places.data)
                 result = {"ok": True, **restore(places, export, log)}
         else:

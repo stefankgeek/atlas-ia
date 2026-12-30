@@ -100,6 +100,7 @@ class State:
         self.strata_maintenance = Maintenance(path)
         self.cluster=Cluster(path)
         self.vault=Vault(path,self.memory,busy=self.chat_lock.locked)
+        self.vault.say=lambda kind,text:self.activity.say(kind,text)
         self.learner=Learner(path,self.memory)
         from .background import EngineShare
         from .explorer import Explorer

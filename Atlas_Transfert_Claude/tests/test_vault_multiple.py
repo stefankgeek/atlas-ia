@@ -202,6 +202,75 @@ class CleanupTests(VaultFixture):
         self.assertTrue(self.run_sync()["result"]["ok"])
         read(self.archive)
 
+    def test_chemin_long_sauvegarde_puis_repris(self):
+        """Windows : la préparation rallongeait les chemins au-delà de 260 caractères."""
+        from atlas import mesdonnees
+        from atlas.vault_pack import read
+        base = self.data / "skills"
+        folder = base
+        while len(str(folder)) < 225:
+            folder = folder / ("d" * min(40, 239 - len(str(folder))))
+        file = folder / "SKILL.md"
+        self.assertLess(len(str(file)), 260)
+        folder.mkdir(parents=True)
+        file.write_text("Chemin long")
+        self.portable(0)
+        r = self.run_sync()
+        self.assertTrue(r["result"]["ok"], r)
+        rel = "donnees/" + file.relative_to(self.data).as_posix()
+        self.assertIn(rel, read(self.archive)[0]["files"])
+        dest = mesdonnees.Places(data=self.root/"new", home=self.root/"h2", local=self.root/"l2", app=self.root/"a2")
+        mesdonnees.plan_restore(dest, str(self.archive))
+        r = mesdonnees.resume(dest, lambda _: None)
+        self.assertTrue(r["ok"], r)
+        self.assertEqual((dest.data / file.relative_to(self.data)).read_text(), "Chemin long")
+
+    def test_echec_garde_le_travail_l_erreur_et_espace_les_essais(self):
+        from atlas import vault_pack
+        said = []
+        self.v.say = lambda kind, text: said.append((kind, text))
+        folder = self.skills()
+        self.portable(0)
+        real = vault_pack._copy_stable
+        def broken(source, *args):
+            if source.name == "methode-9.md":
+                raise OSError("disque fâché")
+            return real(source, *args)
+        with patch.object(vault_pack, "_copy_stable", side_effect=broken):
+            self.assertFalse(self.run_sync()["result"]["ok"])
+            self.assertFalse(self.run_sync()["result"]["ok"])
+        self.assertEqual(self.v.failures, 2)
+        self.assertIn("disque fâché", said[-1][1])
+        with patch.object(self.v, "run"):
+            self.assertIn("disque fâché", self.v.trigger()["destinations"][0]["last_error"])
+            self.v.worker.join()
+        self.v.running = False
+        with patch.object(vault_pack, "_copy_stable", side_effect=real) as staged:
+            r = self.run_sync()
+        self.assertTrue(r["result"]["ok"], r)
+        self.assertIsNone(r["destinations"][0]["last_error"])
+        self.assertLess(sum(c.args[0].suffix == ".md" for c in staged.call_args_list), 20)
+        self.assertEqual(self.v.failures, 0)
+
+    def test_fichier_retire_ou_modifie_pendant_la_preparation(self):
+        from atlas import vault_pack
+        folder = self.skills()
+        self.portable(0)
+        real, tries = vault_pack._copy_once, []
+        def moving(source, *args):
+            if source.name == "methode-1.md":
+                source.unlink()
+            elif source.name == "methode-2.md" and not tries:
+                tries.append(1)
+                raise vault_pack._Changed("a changé")
+            return real(source, *args)
+        with patch.object(vault_pack, "_copy_once", side_effect=moving):
+            r = self.run_sync()
+        self.assertTrue(r["result"]["ok"], r)
+        files = vault_pack.read(self.archive)[0]["files"]
+        self.assertNotIn("donnees/skills/methode-1.md", files)
+        self.assertIn("donnees/skills/methode-2.md", files)
+
     def test_intervalle_compte_depuis_la_fin(self):
         self.portable(0)
         self.run_sync()
@@ -403,6 +472,52 @@ class RecoveryTests(VaultFixture):
                 _relocated_network({"source_data": long, "network_paths": {"1": unsafe}}, 1, alias)
         with self.assertRaises(ValueError):
             _relocated_network(manifest, 2, alias)
+
+    def networks(self, *folders):
+        from atlas.evolutive.store import Store
+        store = Store(self.data/"evolutive/evolutive.sqlite3")
+        for i, folder in enumerate(folders):
+            folder.mkdir(parents=True)
+            for name in ("model.pt", "spec.adl.json", "metrics.json"):
+                (folder/name).write_text(f"{name} {i}")
+            store.execute("INSERT INTO networks(name,domain,hash,version,spec,params,state,metrics,path,origin,created) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+                          (f"r{i}","addition",f"h{i}",i+1,"{}",7,"actif","{}",str(folder),"test",1))
+        return store
+
+    def test_reseaux_du_moteur_de_fond_sauvegardes_et_repris(self):
+        from atlas import mesdonnees
+        from atlas.evolutive.store import Store
+        evo = self.data/"evolutive"
+        self.networks(evo/"reseaux/addition/v0001-abc", evo/"evolutive/reseaux/addition/v0002-def")
+        places = mesdonnees.Places(data=self.data,home=self.root/"home",local=self.root/"local",app=self.root/"app")
+        with patch("atlas.mesdonnees.Places",return_value=places):
+            self.v.configure({**self.cfg,"backup_intelligence":True})
+            r = self.run_sync()
+        self.assertTrue(r["result"]["ok"],r)
+        dest = mesdonnees.Places(data=self.root/"nouveau-pc",home=self.root/"home2",local=self.root/"local2",app=self.root/"app2")
+        mesdonnees.plan_restore(dest,str(self.a/"AtlasVault"))
+        r = mesdonnees.resume(dest,lambda _:None)
+        self.assertTrue(r["ok"],r)
+        rows = Store(dest.data/"evolutive/evolutive.sqlite3").rows("SELECT path FROM networks ORDER BY id")
+        self.assertEqual([Path(x["path"]) for x in rows], [dest.data/"evolutive/reseaux/addition/v0001-abc", dest.data/"evolutive/evolutive/reseaux/addition/v0002-def"])
+        self.assertEqual([(Path(x["path"])/"model.pt").read_text() for x in rows], ["model.pt 0","model.pt 1"])
+
+    def test_reseau_actif_hors_des_donnees_refuse_avant_toute_copie(self):
+        from atlas import vault_pack
+        self.networks(self.root/"ailleurs/v0001-abc")
+        (self.data/"skills").mkdir();(self.data/"skills/a.md").write_text("a")
+        self.v.configure({**self.cfg,"backup_intelligence":True})
+        with patch.object(vault_pack, "_copy_stable", side_effect=vault_pack._copy_stable) as staged:
+            r = self.run_sync()
+        self.assertFalse(r["result"]["ok"])
+        self.assertIn("n° 1 pointe hors", r["destinations"][0]["error"])
+        self.assertEqual(staged.call_count, 1)
+
+    def test_index_de_reseau_detourne_refuse(self):
+        from atlas.vault_pack import _network_folder
+        for unsafe in ("../x", "reseaux/a", "evolutive/reseaux/../../x", "evolutive/reseaux/D:/x", "evolutive/reseaux/", 3):
+            with self.assertRaises(ValueError):
+                _network_folder({"network_folders": {"1": unsafe}}, 1, "")
 
     def test_portable_transfert_acquis_et_voix_vers_un_nouveau_pc(self):
         from atlas import mesdonnees

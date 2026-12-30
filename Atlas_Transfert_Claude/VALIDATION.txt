@@ -882,8 +882,10 @@ v0.69.0-exp (commencée sous le numéro 0.67, réparée avant publication), 29/1
 
 v0.70.0-exp (sauvegardes plus courtes), 29/12/2026 :
 - Mesure sous Linux, disque local, 16 000 petits fichiers et 36 000 fiches : deuxième passage de 14,2 s à 5,1 s, troisième de 10,2 s à 5,1 s. Première sauvegarde : 29,7 s contre 25,9 s.
+- Constat sur le vrai PC Windows, en lecture seule : 14 réseaux actifs sur 16 sont dans evolutive/evolutive/reseaux, ce que la sauvegarde refusait. Aucun chemin n'y dépasse 260 caractères.
+- Six tests de plus : réseaux des deux emplacements sauvegardés puis repris, réseau hors des données refusé avant toute copie, index détourné, chemin long, travail et erreur gardés après un échec, fichier retiré ou modifié pendant la préparation.
 - Cinq tests nouveaux : seules les nouveautés sont reprises, altération silencieuse réparée à la relecture, index illisible, fichier modifié pendant l'envoi, intervalle compté depuis la fin.
-- Suite complète sous Linux, sans PyTorch : 1 562 tests, aucun échec.
+- Suite complète sous Linux, sans PyTorch : 1 568 tests, aucun échec.
 - NON vérifié : le gain sur le vrai NAS et sous Windows.
 
 Atlas apprend de ses erreurs (v0.70.0-exp), 29/12/2026, conteneur Linux sans PyTorch :
