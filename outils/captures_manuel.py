@@ -389,6 +389,13 @@ def server(folder):
         "made": {"fiche": {"etat": "ecrite", "points": 9, "sources": 4, "confirmes": 6, "retires": 2}, "skill": {"etat": "active", "nom": "savoir-regler-la-carburation-d-une-tondeuse"}},
         "pages": [{"url": f"https://{h}/", "title": t, "result": "note gardée", "license": ""} for h, t in (("atelier-exemple.fr", "Régler le carburateur d'une tondeuse"), ("jardin-exemple.org", "Tondeuse qui cale : les réglages"), ("moteur-exemple.net", "Vis de richesse et vis de ralenti"), ("motoculture-exemple.fr", "Le carburateur expliqué"))]}]}
     state.topics.status = visits
+    # Relecture des fiches : avis fictifs, relecture en pause.
+    state.reviewer.closing.set()
+    words = (("conseillee", "Aide à bien faire ce travail.", "Étapes claires et faciles à suivre."), ("verifier", "Aide à préparer ce travail.", "Demande un outil qui n'est peut-être pas installé."),
+             ("deconseillee", "Donne quelques conseils généraux.", "Trop vague pour guider une IA."))
+    for i, card in enumerate(state.skills._matching("skill", "", "all")[:3]):
+        state.reviewer.reviews[card["mark"]] = {"avis": words[i][0], "resume": words[i][1], "raison": words[i][2], "alertes": [], "partiel": False, "ia": "qwen3:8b", "date": NOW}
+    state.reviewer.todo, state.reviewer.done, state.reviewer.paused = {str(i): False for i in range(152)}, 48, True
     # Erreurs corrigées : deux fiches fictives, l'une déjà révisée.
     state.mistakes.closing.set()
     done = state.mistakes.learn("Quelle est la tension d'alimentation d'un ESP32 ?", "c'est 3,3 V, pas 5 V", "Un ESP32 s'alimente en 5 V.")
@@ -396,6 +403,12 @@ def server(folder):
     with state.memory.connect() as c:
         c.execute("UPDATE mistakes SET result='fiche',answer='Un ESP32 s''alimente en 3,3 V.',tries=2,step=2,used=3,tried=?,due=? WHERE key=?", (NOW, time.time() + 3 * 86400, done))
     state.memory.add_note("Conventions de mes projets Python", "Noms de variables en français.")
+    # Relecture de la mémoire : avis fictifs.
+    for title, kind, avis, about, why in (("Savoir-faire atelier-exemple.fr : Régler un carburateur", "savoir-faire", "bonne", "Réglage d'un carburateur de tondeuse.", "Étapes claires et cohérentes."),
+                                          ("Web : Accueil de la boutique", "web automatique", "hors_sujet", "Menu d'un site marchand.", "Que des liens et un avis de cookies."), ("Notices/chaudiere.pdf", "document", "", "", "")):
+        ident = state.memory.add_note(title, about or "Notice de la chaudière.", kind)
+        if avis:
+            state.reviewer.notes.store(state.reviewer.notes.get(f"note:0:{ident}"), set(), {"avis": avis, "resume": about, "raison": why, "alertes": [], "partiel": False, "ia": "qwen3:8b"}, NOW)
     state.personal.add("Je préfère des exemples courts")
     project = state.projects.create({"name": "Mon jeu vidéo", "description": "Un jeu de plateforme en pixel art."})
     state.projects.update(project["id"], {"memory": "Moteur choisi : Unity. Style : pixel art."})

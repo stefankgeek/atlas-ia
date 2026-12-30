@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 305 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 128 mots.
+Les 307 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 129 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -16,8 +16,8 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 - **[Modèles et moteur local](#theme-03_modeles)** : [Choisir et installer une IA locale](#catalogue), [Choisir la meilleure IA pour mon PC](#meilleure-ia), [Se servir d'une toute petite IA](#petite-ia), [Chercher une autre IA](#chercher-ia), [Les bits : la précision de ton IA](#bits-ia), [Ajouter une source d'IA](#sources-ia), [Le second moteur : Qwen4 et les IA en plusieurs fichiers](#second-moteur), [Utiliser une IA déjà sur un disque](#ajouter-gguf), [Mettre à jour mes IA](#maj-ia), [Garder les fichiers d'origine des IA](#fichiers-origine), [Mes IA installées](#mes-ia), [Retrouver mes IA sur un nouveau PC](#ia-nouveau-pc), [Copier une IA depuis un autre PC](#ia-autres-pc), [Choisir l'IA par défaut](#ia-par-defaut), [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi), [Donner une IA à un sujet](#ia-par-sujet), [Comparer deux IA](#comparer-ia), [Supprimer une IA du PC](#supprimer-ia), [Le moteur Ollama](#moteur-ollama), [Le matériel détecté](#materiel-detecte), [Choisir la carte graphique](#carte-graphique), [Vulkan ou ROCm pour les cartes AMD](#moteur-amd), [Économiser la mémoire de la carte](#economie-vram), [Mesurer la vitesse de l'IA](#mesurer-vitesse), [Installer un modèle précis](#installer-par-nom), [Contexte maximal](#contexte), [Réponse maximale](#reponse-maximale)
 - **[IA en ligne](#theme-04_en_ligne)** : [Autoriser ou couper les IA en ligne](#enligne-activer), [Ajouter la clé d'un hébergeur gratuit](#cle-hebergeur), [Le Routeur Atlas](#routeur), [Les limites gratuites](#quotas), [Les leçons apprises en ligne](#lecons)
 - **[Direction d'Atlas](#theme-05_direction)** : [Appliquer ma direction](#direction-activer), [La mission](#mission), [Les objectifs](#objectifs), [Les règles « Toujours » et « Jamais »](#regles), [Ton, longueur et franchise](#caractere), [L'autonomie d'Atlas](#autonomie-skills), [Envoyer ma direction aux IA en ligne](#direction-en-ligne), [Essayer et revenir en arrière](#direction-essayer)
-- **[Mémoire](#theme-06_memoire)** : [Comment Atlas apprend vraiment](#facons-apprendre), [Ajouter une connaissance](#ajouter-note), [Importer des documents](#importer-documents), [Retrouver, modifier ou supprimer une note](#filtrer-notes), [La mémoire personnelle](#souvenirs), [Ajouter un souvenir](#ajouter-souvenir), [Écrire mon propre style](#style-personnalise)
-- **[Skills et agents](#theme-07_skills)** : [Trouver et activer un skill ou un agent](#skills-activer), [Créer un skill ou un agent dans la discussion](#creer-discussion), [Écrire soi-même un skill ou un agent](#skill-creer), [Les skills, l'IA et les droits d'un agent](#creer-agent), [Choisir l'agent qui fait un travail](#agent-travail), [Essayer une fiche avant de l'ajouter](#essayer-fiche), [Ajouter un skill ou un agent depuis un fichier](#fiche-fichier), [Laisser Atlas créer ses skills tout seul](#evolution-skills), [Demander un skill ou un agent à Atlas](#demander-skill), [Skills conseillés pour un projet](#proposer-skills-projet), [Le choix automatique des skills](#choix-automatique), [Indexer les skills et agents](#index-skills), [Importer des skills depuis GitHub](#skills-github)
+- **[Mémoire](#theme-06_memoire)** : [Comment Atlas apprend vraiment](#facons-apprendre), [Ajouter une connaissance](#ajouter-note), [Importer des documents](#importer-documents), [Retrouver, modifier ou supprimer une note](#filtrer-notes), [Faire relire les fiches de savoir et les documents](#relire-memoire), [La mémoire personnelle](#souvenirs), [Ajouter un souvenir](#ajouter-souvenir), [Écrire mon propre style](#style-personnalise)
+- **[Skills et agents](#theme-07_skills)** : [Trouver et activer un skill ou un agent](#skills-activer), [Faire relire les fiches en masse par ton IA](#relire-fiches), [Créer un skill ou un agent dans la discussion](#creer-discussion), [Écrire soi-même un skill ou un agent](#skill-creer), [Les skills, l'IA et les droits d'un agent](#creer-agent), [Choisir l'agent qui fait un travail](#agent-travail), [Essayer une fiche avant de l'ajouter](#essayer-fiche), [Ajouter un skill ou un agent depuis un fichier](#fiche-fichier), [Laisser Atlas créer ses skills tout seul](#evolution-skills), [Demander un skill ou un agent à Atlas](#demander-skill), [Skills conseillés pour un projet](#proposer-skills-projet), [Le choix automatique des skills](#choix-automatique), [Indexer les skills et agents](#index-skills), [Importer des skills depuis GitHub](#skills-github)
 - **[Studio et projets](#theme-08_studio)** : [Créer un programme avec le Studio](#studio-projet), [Corriger un code existant](#studio-corriger), [Demander l'avis d'autres PC](#studio-options), [Autoriser des bibliothèques externes](#studio-bibliotheques), [Retrouver un projet du Studio](#studio-resultats), [Docker, le bac à sable](#docker), [Créer et régler un projet](#projet-reglages), [Ajouter des fichiers à un projet](#projet-fichiers), [La mémoire d'un projet](#projet-memoire), [Exporter, importer ou archiver un projet](#projet-exporter)
 - **[Atelier PCB](#theme-08b_pcb)** : [Créer une carte électronique](#atelier-pcb), [Créer un PCB dans la discussion](#pcb-discussion), [Installer KiCad](#installer-kicad), [Partir d'une photo ou d'un dessin de schéma](#pcb-image), [Corriger un circuit](#pcb-corriger), [Trouver un composant parmi les 20 000 de KiCad](#pcb-bibliotheque), [Télécharger le catalogue du commerce](#pcb-catalogue), [Trouver les pièces de ta carte et leur prix](#pcb-acheter), [Simuler un circuit](#pcb-simulation), [Une simulation avec des pièces comme en vrai](#pcb-realiste), [Essayer un vrai programme Arduino, Pico ou ESP32](#pcb-programme), [Obtenir les fichiers Gerber](#pcb-gerber), [Circuits en 230 V ou avec une batterie au lithium](#pcb-danger)
 - **[Savoir en électronique](#theme-08c_savoir)** : [Trouver une panne avec le Savoir technique](#savoir-technique), [Dépanner une console pas à pas](#diagnostic-console), [Télécharger une bibliothèque de réparation](#savoir-bibliotheques), [Des sites d'électronique à faire apprendre](#savoir-sites)
@@ -2498,7 +2498,7 @@ Atlas découpe tes documents et les garde en mémoire pour toutes tes conversati
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/importer-documents.webp" alt="Capture : Importer des documents" width="620">
 
-Voir aussi : [Ajouter une connaissance](#ajouter-note) · [Joindre un dossier entier](#joindre-dossier) · [Joindre un fichier ou une image](#joindre-fichier) · [Quels fichiers Atlas sait lire et créer](#formats-fichiers) · [Ajouter des fichiers à un projet](#projet-fichiers)
+Voir aussi : [Ajouter une connaissance](#ajouter-note) · [Faire relire les fiches de savoir et les documents](#relire-memoire) · [Joindre un dossier entier](#joindre-dossier) · [Joindre un fichier ou une image](#joindre-fichier) · [Quels fichiers Atlas sait lire et créer](#formats-fichiers) · [Ajouter des fichiers à un projet](#projet-fichiers)
 
 <a name="filtrer-notes"></a>
 ### Retrouver, modifier ou supprimer une note
@@ -2514,7 +2514,31 @@ La liste « Connaissances enregistrées » montre tout ce que contient la mémoi
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/filtrer-notes.webp" alt="Capture : Retrouver, modifier ou supprimer une note" width="620">
 
-Voir aussi : [Ajouter une connaissance](#ajouter-note) · [La mémoire personnelle](#souvenirs)
+Voir aussi : [Ajouter une connaissance](#ajouter-note) · [Faire relire les fiches de savoir et les documents](#relire-memoire) · [La mémoire personnelle](#souvenirs)
+
+<a name="relire-memoire"></a>
+### Faire relire les fiches de savoir et les documents
+
+Ton IA locale lit les textes de la mémoire et donne un avis : bon, douteux ou hors sujet. Atlas trouve lui-même les textes en double.
+
+**Pourquoi ?** Une grande mémoire contient des menus de site, des copies et des textes confus. Ils prennent la place des bons passages dans les réponses.
+
+**Comment faire**
+
+- Ouvre « Mémoire locale », partie « Trier et faire relire ».
+- « Quoi » choisit les fiches écrites par Atlas, les pages lues, tes documents ou tes notes. « Rechercher » garde un seul site ou un seul dossier.
+- Appuie sur « Faire relire ». Les fiches d'Atlas passent d'abord, les documents en dernier.
+- « Pause » et « Reprendre » quand tu veux. « Arrêter » vide la file et garde les avis.
+- Avec « Avis de la relecture », affiche un seul avis. « Lire » ouvre le texte.
+- « Éteindre » agit sur toute la liste, pages suivantes comprises. « Rallumer » la remet, et « Annuler » défait ton dernier geste groupé.
+
+**Exemple** : Choisis « Pages lues sur Internet » et l'avis « Hors sujet », vérifie quelques lignes, puis « Éteindre ».
+
+**Conseil** : Commence par les fiches d'Atlas. Des dizaines de milliers de documents demandent plusieurs jours : le chat passe avant, et la relecture reprend quand tu relances Atlas. En « Indépendance stricte », elle attend que tu changes de mode. L'IA ne connaît pas la vérité : « Bon » veut dire clair et cohérent, pas vérifié. Au-delà de 6 000 caractères, elle lit le début et la fin, et Atlas l'écrit. Éteindre ne supprime rien : le texte ne sert plus aux réponses. Une copie ne s'éteint en groupe que si son original est allumé. Un texte modifié est à relire de nouveau. Skills, agents et mémoire partagent la même file.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/relire-memoire.webp" alt="Capture : Faire relire les fiches de savoir et les documents" width="620">
+
+Voir aussi : [Retrouver, modifier ou supprimer une note](#filtrer-notes) · [Faire relire les fiches en masse par ton IA](#relire-fiches) · [Voir et éteindre ce qu'Atlas a créé](#creations) · [Importer des documents](#importer-documents)
 
 <a name="souvenirs"></a>
 ### La mémoire personnelle
@@ -2588,11 +2612,34 @@ Un skill est une fiche de méthode, un agent est un spécialiste. Atlas n'utilis
 
 **Exemple** : Cherche « godot » pour un projet de jeu, « seo » pour un site.
 
-**Conseil** : Tu peux tout activer : Atlas ne prend que quelques fiches par message et n'utilise pas deux copies de la même. Une fiche importée que personne n'a relue peut quand même mal conseiller ton IA : Atlas demande donc ton accord avant d'en allumer beaucoup. Le pack de cohérence comprend douze méthodes et quatre spécialistes sans droits d'action ; Atlas en sélectionne quelques-uns par demande et respecte leur désactivation. L'agent explicitement choisi reste prioritaire.
+**Conseil** : Tu peux tout activer : Atlas ne prend que quelques fiches par message et n'utilise pas deux copies de la même. Une fiche importée que personne n'a relue peut quand même mal conseiller ton IA : Atlas demande donc ton accord avant d'en allumer beaucoup, et « Faire relire » te donne un premier avis. Le pack de cohérence comprend douze méthodes et quatre spécialistes sans droits d'action ; Atlas en sélectionne quelques-uns par demande et respecte leur désactivation. L'agent explicitement choisi reste prioritaire.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/skills-activer.webp" alt="Capture : Trouver et activer un skill ou un agent" width="620">
 
-Voir aussi : [Le choix automatique des skills](#choix-automatique) · [Indexer les skills et agents](#index-skills) · [Créer un skill ou un agent dans la discussion](#creer-discussion) · [Importer des skills depuis GitHub](#skills-github)
+Voir aussi : [Faire relire les fiches en masse par ton IA](#relire-fiches) · [Le choix automatique des skills](#choix-automatique) · [Indexer les skills et agents](#index-skills) · [Créer un skill ou un agent dans la discussion](#creer-discussion)
+
+<a name="relire-fiches"></a>
+### Faire relire les fiches en masse par ton IA
+
+Ton IA locale lit toutes les fiches de la liste et donne un avis sur chacune : conseillée, à vérifier ou déconseillée.
+
+**Pourquoi ?** Une bibliothèque importée contient des milliers de fiches, souvent en anglais. Ce premier tri évite de tout lire toi-même.
+
+**Comment faire**
+
+- Ouvre « Skills & agents » et l'onglet « Skills » ou « Agents ».
+- Cherche ou filtre si tu veux, puis appuie sur « Faire relire ». Son nombre est écrit dessus, et les fiches allumées passent en premier.
+- « Pause » et « Reprendre » quand tu veux. « Arrêter » vide la file et garde les avis.
+- Avec « Avis de la relecture », affiche un seul avis. « Voir » donne la raison.
+- « Allumer les conseillées » et « Éteindre les déconseillées » agissent d'un coup, et « Annuler » revient en arrière.
+
+**Exemple** : Filtre « Activés », puis « Faire relire » : Atlas commence par les fiches qui te servent déjà.
+
+**Conseil** : Des milliers de fiches demandent des heures. Le chat passe avant, et Atlas attend aussi quand tu te sers du PC si « Garder Windows fluide » le demande. Si tu fermes Atlas, la relecture reprend au démarrage suivant. En « Indépendance stricte », elle attend que tu changes de mode. Une IA peut se tromper : lis toi-même une fiche importante. Atlas repère aussi des consignes suspectes, comme cacher une action, ou un fichier cité mais absent, et ne conseille jamais ces fiches. Une fiche modifiée est à relire de nouveau. Aucun texte n'est modifié ni envoyé sur Internet.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/relire-fiches.webp" alt="Capture : Faire relire les fiches en masse par ton IA" width="620">
+
+Voir aussi : [Trouver et activer un skill ou un agent](#skills-activer) · [Faire relire les fiches de savoir et les documents](#relire-memoire) · [Indexer les skills et agents](#index-skills) · [Importer des skills depuis GitHub](#skills-github) · [Protéger mon PC de la chaleur](#protection-pc)
 
 <a name="creer-discussion"></a>
 ### Créer un skill ou un agent dans la discussion
@@ -2837,7 +2884,7 @@ Atlas copie des skills publics sous licence libre. Il ne prend que les textes, j
 
 **Exemple** : anthropics/skills
 
-**Conseil** : Lis un skill avant de l'activer : ses instructions guident ton IA.
+**Conseil** : Lis un skill avant de l'activer, ou commence par « Faire relire » : ses instructions guident ton IA.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/skills-github.webp" alt="Capture : Importer des skills depuis GitHub" width="620">
 
@@ -6344,6 +6391,7 @@ Chaque chose qu'Atlas a fabriquée est une brique. Un interrupteur la met en ser
 - Appuie sur l'interrupteur pour l'éteindre ou la rallumer.
 - Pour les pages lues sur un site, « Voir les notes » permet d'en éteindre une seule.
 - « Rechercher » et « Montrer » trient la liste.
+- « Faire relire ses fiches » demande à ton IA un avis sur tout ce qu'Atlas a écrit.
 
 **Exemple** : Atlas a appris un forum et ses réponses s'en ressentent ? Éteins la brique de ce forum : il répond sans elle. Les pages qu'il y lira ensuite arrivent éteintes.
 
@@ -6351,7 +6399,7 @@ Chaque chose qu'Atlas a fabriquée est une brique. Un interrupteur la met en ser
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/creations.webp" alt="Capture : Voir et éteindre ce qu'Atlas a créé" width="620">
 
-Voir aussi : [Supprimer une création, ou la reprendre](#creations-corbeille) · [Comment ton IA se développe, et comment t'en rendre compte](#ia-se-developpe) · [Les réflexes d'Atlas](#reflexes) · [La mémoire personnelle](#souvenirs)
+Voir aussi : [Supprimer une création, ou la reprendre](#creations-corbeille) · [Faire relire les fiches de savoir et les documents](#relire-memoire) · [Comment ton IA se développe, et comment t'en rendre compte](#ia-se-developpe) · [Les réflexes d'Atlas](#reflexes) · [La mémoire personnelle](#souvenirs)
 
 <a name="creations-corbeille"></a>
 ### Supprimer une création, ou la reprendre
@@ -6484,6 +6532,7 @@ Voir aussi : [Voir et éteindre ce qu'Atlas a créé](#creations) · [Faire trav
 | [RAM (mémoire vive)](#materiel-detecte) | Mémoire de travail du PC, vidée à l'arrêt. |
 | [Réflexe](#reflexes) | Petit réseau de neurones créé par Atlas avec tes corrections. |
 | [Régression](#adopter-variante) | Une nouvelle version moins bonne que l'ancienne. |
+| [Relecture des fiches](#relire-memoire) | Ton IA locale lit les skills, les agents ou la mémoire et donne un avis sur chaque texte. Tu décides ensuite. |
 | [Relève](#parc-releve) | Un PC relié continue le travail d'un PC qui s'est éteint, puis le lui rend. |
 | [Rig](#rig-reseau) | PC équipé de plusieurs cartes graphiques. |
 | [Robots.txt](#apprendre-site-suivi) | Fichier où un site dit quelles pages un programme a le droit de lire. Atlas le respecte. |

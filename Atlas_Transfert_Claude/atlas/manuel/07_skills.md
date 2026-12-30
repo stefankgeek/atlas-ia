@@ -6,12 +6,24 @@ fenetre: skills-dialog
 reglages: skills-query skills-filter
 questions: c'est quoi un skill ; c'est quoi un agent ; activer un skill ; désactiver un agent ; tout sélectionner ; tout désélectionner ; activer tous les skills d'un coup
 mots: compétence spécialiste activer liste recherche tout sélectionner désélectionner annuler
-voir: choix-automatique index-skills creer-discussion skills-github
+voir: relire-fiches choix-automatique index-skills creer-discussion
 Un skill est une fiche de méthode, un agent est un spécialiste. Atlas n'utilise que ceux qui sont activés.
 Pourquoi: Ils donnent à l'IA une façon de travailler éprouvée, par exemple pour la sécurité ou les tests.
 Comment: Ouvre « Skills & agents » et choisis l'onglet « Skills » ou « Agents ». | Cherche un mot, ou filtre la liste. | Active ceux dont tu as besoin, ou appuie sur « Tout sélectionner ». Le bouton agit sur toute la liste filtrée, pages suivantes comprises, et son nombre est écrit dessus. | « Annuler » remet chaque fiche comme avant.
 Exemple: Cherche « godot » pour un projet de jeu, « seo » pour un site.
-Conseil: Tu peux tout activer : Atlas ne prend que quelques fiches par message et n'utilise pas deux copies de la même. Une fiche importée que personne n'a relue peut quand même mal conseiller ton IA : Atlas demande donc ton accord avant d'en allumer beaucoup. Le pack de cohérence comprend douze méthodes et quatre spécialistes sans droits d'action ; Atlas en sélectionne quelques-uns par demande et respecte leur désactivation. L'agent explicitement choisi reste prioritaire.
+Conseil: Tu peux tout activer : Atlas ne prend que quelques fiches par message et n'utilise pas deux copies de la même. Une fiche importée que personne n'a relue peut quand même mal conseiller ton IA : Atlas demande donc ton accord avant d'en allumer beaucoup, et « Faire relire » te donne un premier avis. Le pack de cohérence comprend douze méthodes et quatre spécialistes sans droits d'action ; Atlas en sélectionne quelques-uns par demande et respecte leur désactivation. L'agent explicitement choisi reste prioritaire.
+
+## relire-fiches | Faire relire les fiches en masse par ton IA
+montre: #review-start
+reglages: skills-avis
+questions: faire relire les skills en masse ; faire vérifier toutes les fiches ; quels skills importés sont bons ; mettre la relecture en pause ; allumer les skills conseillés ; éteindre les mauvais skills
+mots: relire relecture masse vérifier avis conseillée déconseillée trier fiches pause
+voir: skills-activer relire-memoire index-skills skills-github protection-pc
+Ton IA locale lit toutes les fiches de la liste et donne un avis sur chacune : conseillée, à vérifier ou déconseillée.
+Pourquoi: Une bibliothèque importée contient des milliers de fiches, souvent en anglais. Ce premier tri évite de tout lire toi-même.
+Comment: Ouvre « Skills & agents » et l'onglet « Skills » ou « Agents ». | Cherche ou filtre si tu veux, puis appuie sur « Faire relire ». Son nombre est écrit dessus, et les fiches allumées passent en premier. | « Pause » et « Reprendre » quand tu veux. « Arrêter » vide la file et garde les avis. | Avec « Avis de la relecture », affiche un seul avis. « Voir » donne la raison. | « Allumer les conseillées » et « Éteindre les déconseillées » agissent d'un coup, et « Annuler » revient en arrière.
+Exemple: Filtre « Activés », puis « Faire relire » : Atlas commence par les fiches qui te servent déjà.
+Conseil: Des milliers de fiches demandent des heures. Le chat passe avant, et Atlas attend aussi quand tu te sers du PC si « Garder Windows fluide » le demande. Si tu fermes Atlas, la relecture reprend au démarrage suivant. En « Indépendance stricte », elle attend que tu changes de mode. Une IA peut se tromper : lis toi-même une fiche importante. Atlas repère aussi des consignes suspectes, comme cacher une action, ou un fichier cité mais absent, et ne conseille jamais ces fiches. Une fiche modifiée est à relire de nouveau. Aucun texte n'est modifié ni envoyé sur Internet.
 
 ## creer-discussion | Créer un skill ou un agent dans la discussion
 montre: .creation-card
@@ -147,4 +159,4 @@ voir: skills-activer
 Atlas copie des skills publics sous licence libre. Il ne prend que les textes, jamais les programmes. « Importer depuis un dossier » accepte aussi un dossier local contenant des skills (SKILL.md) et agents (fichiers Markdown avec nom et description).
 Comment: Écris un dépôt sous la forme propriétaire/nom. | Appuie sur « Importer / mettre à jour ». | Coche « Mettre à jour automatiquement » et choisis le nombre de jours, si tu le veux. | Active ensuite les skills qui t'intéressent. | Pour un dossier local, choisis le type et le chemin, puis « Importer le dossier ». Les nouvelles fiches arrivent désactivées ; les fichiers annexes, scripts et liens sont exclus, et aucune fiche existante n'est écrasée.
 Exemple: anthropics/skills
-Conseil: Lis un skill avant de l'activer : ses instructions guident ton IA.
+Conseil: Lis un skill avant de l'activer, ou commence par « Faire relire » : ses instructions guident ton IA.

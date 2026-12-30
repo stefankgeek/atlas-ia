@@ -612,7 +612,7 @@ const creation=(()=>{
     try{
       const e=editing,v=values(),saved=await api("/api/skills/save",{...v,overwrite:!!e});
       if($("skill-tests").value.trim()||e)await api("/api/skills/tests/save",{kind:saved.kind,name:saved.name,tests:$("skill-tests").value});
-      await fill(null);sk.kind=saved.kind;sk.offset=0;$("skills-filter").value="user";$("skills-query").value="";setSkillTab();await loadSkills();$("skills-list").closest(".panel").scrollIntoView({behavior:"smooth"});
+      await fill(null);sk.kind=saved.kind;sk.offset=0;$("skills-filter").value="user";$("skills-avis").value="";$("skills-query").value="";setSkillTab();await loadSkills();$("skills-list").closest(".panel").scrollIntoView({behavior:"smooth"});
       $("skill-try-state").textContent="« "+saved.name+" » est "+(e?"enregistré.":"ajouté et actif.");
     }catch(err){dialogError(err)}
   });
@@ -641,7 +641,7 @@ const creation=(()=>{
       }catch(e){lines.push(f.name+" : "+e.message)}
     }
     out.textContent=lines.join(" ")+(filter?" Lis la fiche, puis coche-la dans la liste ci-dessous.":"");
-    if(filter){$("skills-filter").value=filter;sk.offset=0;setSkillTab();await loadSkills().catch(dialogError)}
+    if(filter){$("skills-filter").value=filter;$("skills-avis").value="";sk.offset=0;setSkillTab();await loadSkills().catch(dialogError)}
   }
   $("create-file").addEventListener("change",async()=>{const f=[...$("create-file").files];$("create-file").value="";if(f.length)await read(f)});
   const zone=$("skills-dialog"),dragged=e=>[...(e.dataTransfer?.types||[])].includes("Files");
