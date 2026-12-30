@@ -179,7 +179,7 @@ class AtlasBrain(Engine):
             if not row:raise OllamaError("Modèle absent ou non local.")
             model=requested;prof=model_profile(hw,row.get("size",0)/1e9)
         if self.hub is not None and self.hub.mode=="eco":prof={**prof,"ctx":min(prof["ctx"],4096)}
-        actual_ctx=ctx or prof["ctx"];actual_pred=min(predict or prof["predict"],max(512,actual_ctx//2))
+        actual_ctx=self.tight.cap(model,ctx or prof["ctx"]);actual_pred=min(predict or prof["predict"],max(512,actual_ctx//2))
         return model,actual_ctx,actual_pred,prof
     def _eco_limit(self,hw):
         from .hub import room

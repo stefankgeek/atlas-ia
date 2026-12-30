@@ -6,6 +6,18 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.71.0 : une mémoire pleine ne bloque plus l'IA
+
+- **Atlas mesure la vraie place libre** sur la carte avant de charger une IA. Ollama ne voit pas ce que les autres programmes occupent sur une carte AMD : le chargement débordait en mémoire vive, la remplissait, puis échouait.
+- **Il s'adapte** : contexte plus court, puis IA partagée avec le processeur. Le réglage est gardé 30 minutes, et une ligne sous la réponse le dit.
+- **Il nomme les programmes** qui prennent la carte ou la mémoire vive, au lieu d'afficher « erreur HTTP 500 ». Si rien ne tient, il ne charge pas.
+- **Protection du PC et « Tout arrêter »** coupent aussi une IA en cours de chargement.
+- **Moins de rechargements** : la décision de recherche Internet garde le même contexte que la réponse.
+
+Limites : les programmes qui occupent la carte ne sont nommés que sous Windows. Essayé avec un faux moteur, pas encore sur une vraie carte AMD.
+
+Code : `atlas/place.py`, `atlas/ollama.py`, `atlas/load.py`, `atlas/arret.py`. Tests : `tests/test_place.py`. Mode d'emploi : fiche « Mémoire insuffisante ».
+
 ## Nouveau v0.70.0 : des réseaux qui se relient, et un Atlas qui apprend de ses erreurs et d'Internet
 
 ### Des réseaux qui grandissent et se relient

@@ -110,13 +110,13 @@ def clean_query(query):
     return query
 
 
-def deep_research(engine, model, user, progress=lambda _: None):
+def deep_research(engine, model, user, progress=lambda _: None, num_ctx=4096):
     """Plusieurs requêtes proposées par le modèle, sources fusionnées sans doublon (12 au plus)."""
     warnings, queries = [], []
     progress("Recherche approfondie : plan des recherches…")
     try:
         plan = json.loads(engine.chat(model, [{"role": "system", "content": DEEP_PLAN}, {"role": "user", "content": user[:5000]}],
-                                      json_mode=True, num_ctx=4096, num_predict=400))
+                                      json_mode=True, num_ctx=num_ctx, num_predict=400))
         raw = plan.get("queries", []) if isinstance(plan, dict) else []
         queries = [q for q in (clean_query(x) for x in raw if isinstance(x, str)) if q][:5]
     except Exception as exc:
@@ -238,9 +238,10 @@ def reply(engine, memory, chat, user, model, web_mode="off", persona="general", 
         if len(kept) < len(history):
             warnings.append("Les échanges locaux de cette conversation n'ont pas été envoyés à l'IA en ligne.")
         history, use_memory, expert_advice, tools = kept, False, (), None
+    engine.tell = progress                                       # v0.71.0 : mémoire pleine, Atlas dit ce qu'il essaie
     deep = web_mode == "deep"
     if deep:
-        sources, warnings, queries = deep_research(engine, model, user, progress)
+        sources, warnings, queries = deep_research(engine, model, user, progress, max(4096, num_ctx))
         query = " · ".join(queries)
     elif web_mode != "off":
         urls = urls_in(user)
@@ -250,7 +251,7 @@ def reply(engine, memory, chat, user, model, web_mode="off", persona="general", 
             before = next((h["content"] for h in reversed(history) if h["role"] == "user"), "")
             asked = user[:5000] + (f"\n\n(Référence exacte dont parle la personne, à garder telle quelle dans la requête : {ref})" if ref else "") + (f"\n\n(Question d'avant, seulement si celle-ci y renvoie : {before[:300]})" if before and len(user) < 120 else "")
             plan_data = engine.chat(model, [{"role":"system","content":PLAN+("\nMode forcé : produis une requête publique pertinente même si le sujet est stable, sauf information privée." if web_mode=="on" else "")},
-                        {"role":"user","content":asked}], json_mode=True,num_ctx=4096,num_predict=350)
+                        {"role":"user","content":asked}], json_mode=True,num_ctx=max(4096,num_ctx),num_predict=350)   # v0.71.0 : même contexte que la réponse, sinon l'IA est rechargée entre les deux
             plan = json.loads(plan_data)
             if not isinstance(plan, dict):
                 raise ValueError("Plan incorrect")
@@ -405,6 +406,8 @@ def reply(engine, memory, chat, user, model, web_mode="off", persona="general", 
     ghosts = [] if stopped else fidelite.unknown_citations(answer, len(matches), len(sources))
     if ghosts and not fidelite.CITED.search(fidelite.plain(user)):
         warnings.append("La réponse cite " + ", ".join(f"[{g}]" for g in ghosts) + ", qui ne correspond à aucun document utilisé : ne t'y fie pas.")
+    if getattr(engine, "memory_note", ""):
+        warnings.append(engine.memory_note)
     if think and not reflex and getattr(engine, "think_note", ""):
         warnings.append(engine.think_note)
     if tools and getattr(engine, "tools_note", ""):

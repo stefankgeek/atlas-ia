@@ -108,6 +108,7 @@ class State:
         from .puissance import Power
         self.power=self.share.power=self.learner.power=Power(path)   # v0.68.0 : « Configuration »
         self.engine.threads=self.power.threads
+        self.engine.card_space=self.load.card_space
         self.explorer=Explorer(path,self.memory,self.share,self.direction)   # v0.14.0
         from .site_web import SiteLearner
         self.sites=SiteLearner(path,self.memory,self.share)   # v0.37.0 : apprendre un site entier
