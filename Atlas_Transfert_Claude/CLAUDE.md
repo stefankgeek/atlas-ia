@@ -4,7 +4,7 @@ Numéro de la version en cours : `atlas/__init__.py`. Nouveautés : [HISTORIQUE.
 
 ## Mission
 
-Atlas est l'assistant IA personnel et local de son auteur, pour Windows, entièrement en français. Il est utilisé tous les jours : on améliore le logiciel réel, on ne repart pas de zéro et on ne livre ni écran factice ni simple étude.
+Atlas est un assistant IA personnel et local, pour Windows, entièrement en français. Il est utilisé tous les jours : on améliore le logiciel réel, on ne repart pas de zéro et on ne livre ni écran factice ni simple étude.
 
 L'objectif de fond reste un cerveau neuronal local, réparti entre les appareils que la personne a volontairement reliés. Il faut toujours distinguer :
 1. la répartition réelle des poids et du calcul d'un même modèle (objectif principal) ;
@@ -32,11 +32,14 @@ L'objectif de fond reste un cerveau neuronal local, réparti entre les appareils
 | `atlas/updater.py`, `verification.py` | Mise à jour et contrôle de l'essentiel |
 | `../bureau/` | Fenêtre Windows (Tauri) |
 | `../outils/` | Essais réels, captures, fabrication d'une version |
-| `docs_transfert/PLAN_*.md` | Notes de développement et limites, dont `PLAN_067` pour la 0.69 |
 
 Données de la personne : `%LOCALAPPDATA%\Atlas IA Local`, jamais dans ce dossier.
 
-`ATLAS_CONTEXTE_CLAUDE.md`, `README_TRANSFERT.md`, `GUIDE_V05.md` à `GUIDE_V08.md` et `historique_versions/` décrivent d'anciennes versions. Ils servent à comprendre d'où vient le projet, pas son état actuel.
+`GUIDE_V05.md` à `GUIDE_V08.md` et `historique_versions/` décrivent d'anciennes versions. Ils servent à comprendre d'où vient le projet, pas son état actuel.
+
+## Confidentialité du dépôt public
+
+Ce dépôt est public. Ne jamais y écrire d'échange avec le propriétaire : ni ses phrases ou ses demandes, ni son prénom, ni son matériel ou ses projets personnels, ni un lien vers une session ou une discussion Claude. Cela vaut pour les fichiers, les tests, les messages de commit, les PR, les issues, les commentaires et les notes de version. Décrire seulement ce que le programme fait.
 
 ## Règles de développement
 

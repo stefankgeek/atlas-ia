@@ -486,7 +486,7 @@ class Memory:
             noise = bool(NOISE.search(path))
             score = part * (.4 if noise else 1) - .1 * noise + .2 * bool(GUIDE.search(path)) + .1 * bool(re.search(r"\.(?:md|pdf|txt|docx)$", path)) + .15 * bool(code and API.search(path))
             if code and r["kind"] in ("savoir-faire", "web automatique"):
-                topic = unicodedata.normalize("NFKD", path.partition(" : ")[2]).encode("ascii", "ignore").decode()       # sans le nom du site : « sixmscript.com »
+                topic = unicodedata.normalize("NFKD", path.partition(" : ")[2]).encode("ascii", "ignore").decode()       # sans le nom du site : « exemple.com »
                 score += .2 * bool(BUILD.search(topic)) - .2 * bool(CRASH.search(topic))
             scored.append((score, -path.count("/"), -place, r))
         out, count = [], collections.Counter()

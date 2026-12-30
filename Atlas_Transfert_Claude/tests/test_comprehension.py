@@ -28,17 +28,17 @@ class Eng:
 
 class RulesTests(unittest.TestCase):
     def test_questions_sur_atlas(self):
-        for text in ("je veu te donné les autorisation", "comment te donnée access a un repertoire sur ce pc ?", "peu tu m explique le fonctionnement de chaque onglet et option de atlas", "est ce que tu es une IA local ?"):
+        for text in ("comment je te donne les autorisation", "comment donner a atlas l acces a un repertoire du pc ?", "explique moi a quoi serve les onglet et option de atlas", "es tu une IA local ?"):
             self.assertTrue(c.about_atlas(text), text)
-        for text in ("crée moi 3 led qui imite un feu rouge", "quelle est la capitale de l'Italie ?", "montre-moi les montagnes de l'Atlas geographique"):
+        for text in ("fais clignoter 2 led comme un passage a niveau", "quelle est la capitale de l'Italie ?", "montre-moi les montagnes de l'Atlas geographique"):
             self.assertFalse(c.about_atlas(text), text)
-        block, sheets = c.atlas_context("comment te donnée access a un repertoire sur ce pc ?")
+        block, sheets = c.atlas_context("comment donner a atlas l acces a un repertoire du pc ?")
         self.assertTrue(sheets)
         self.assertLessEqual(len(block), 6900)
         self.assertIn("une IA locale", block)
 
     def test_reponse_a_cote(self):
-        for text in ("non c est pas ce que je demande", "tu n'as rien compris", "c'est faux", "hors sujet"):
+        for text in ("non ce n est pas ce que je demande", "tu n'as rien compris", "c'est faux", "hors sujet"):
             self.assertTrue(c.missed(text), text)
         for text in ("non merci", "bonjour", "non, c'est bon", "Pourquoi le ciel est bleu ?"):
             self.assertFalse(c.missed(text), text)
@@ -92,7 +92,7 @@ class ReplyTests(unittest.TestCase):
 
     def test_apres_une_reponse_a_cote(self):
         self.m.add_exchange(self.chat, "quelle resistance pour une led rouge en 5v ?", "Une LED rouge a une tension de 2 V.", {})
-        self.ask("non c est pas ce que je demande", auto_think=True)
+        self.ask("non ce n est pas ce que je demande", auto_think=True)
         text = "\n".join(m["content"] for m in self.e.messages)
         self.assertIn("N'ALLAIT PAS", text)
         self.assertIn("quelle resistance pour une led", text)
@@ -100,13 +100,13 @@ class ReplyTests(unittest.TestCase):
 
     def test_skills_sans_rapport_ecartes(self):
         folder = Path(self.t.name)
-        for name, about in (("creer-skill-nova", "Crée un skill complet, puissant et modulable avec le framework NOVA, en utilisant les données fournies comme base."),
+        for name, about in (("creer-skill-orion", "Crée un skill complet, puissant et modulable avec le framework ORION, en utilisant les données fournies comme base."),
                             ("donne-informations-fastmp", "donne des informations sur FastMP en utilisant les documents fournis, quand l'utilisateur demande des détails sur FastMP")):
             (folder / "skills" / name).mkdir(parents=True)
             (folder / "skills" / name / "SKILL.md").write_text(f'---\nname: "{name}"\ndescription: "{about}"\n---\n\ncorps', encoding="utf-8")
-        (folder / "skills_state.json").write_text(json.dumps({"enabled": {"user:skill:creer-skill-nova": True, "user:skill:donne-informations-fastmp": True}, "starter_applied": []}))
+        (folder / "skills_state.json").write_text(json.dumps({"enabled": {"user:skill:creer-skill-orion": True, "user:skill:donne-informations-fastmp": True}, "starter_applied": []}))
         selector = Selector(folder, Library(folder))
-        for text in ("je veu te donné les autorisation", "comment te donnée access a un repertoire sur ce pc ?"):
+        for text in ("comment je te donne les autorisation", "comment donner a atlas l acces a un repertoire du pc ?"):
             self.assertEqual(selector.select(text)[1], [], text)
         self.assertEqual([s["name"] for s in selector.select("donne moi des informations sur FastMP")[1]], ["donne-informations-fastmp"])
 

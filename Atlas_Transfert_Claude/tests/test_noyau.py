@@ -66,7 +66,7 @@ class CoreTests(test_plus.Base):
         self.assertEqual(self.core.brief("Donne-moi une recette de crêpes"), "")
 
     def test_vois_tu_les_telephones(self):
-        said = "vois tu les telephone connecté sur atlas"            # phrase réelle, à laquelle une IA répondait « je ne peux pas voir »
+        said = "vois tu les telephone relié a atlas"            # question à laquelle une IA répondait « je ne peux pas voir »
         with patch.object(self.core, "refresh"):
             self.assertIn("Aucun appareil n'est relié", self.core.answer(said))
             _, cookie = self.pair()

@@ -1,6 +1,6 @@
 """Reprendre un travail sans le perdre : fichiers des messages précédents, code trop simplifié, langue de la réponse.
 
-Né d'un cas réel : des fichiers joints à une première demande n'étaient plus donnés à l'IA au message suivant. À « tu as énormément
+Problème de départ : des fichiers joints à une première demande n'étaient plus donnés à l'IA au message suivant. À « tu as énormément
 simplifié le code », elle défendait donc sa version sans relire l'original, et en chinois.
 Tout est décidé ici par des règles lisibles, sans modèle.
 """
