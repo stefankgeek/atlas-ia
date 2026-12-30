@@ -57,6 +57,8 @@ Le guide « Premiers pas » t'emmène en six étapes : installer une IA, choisir
 
 **Exemple** : Sur un PC neuf, commence par l'étape 1. Les étapes 5 et 6 ont besoin d'une IA installée.
 
+**Conseil** : Si l'autonomie locale est active dans « Mode Professeur », l'étape 6 marche sans objectif et sans IA en ligne.
+
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/premiers-pas.webp" alt="Capture : Par où commencer ?" width="264">
 
 Voir aussi : [Tout installer en une fois](#tout-installer) · [Choisir et installer une IA locale](#catalogue) · [Le niveau : Normal, Non censuré ou Extrême](#non-censure) · [Les objectifs](#objectifs)

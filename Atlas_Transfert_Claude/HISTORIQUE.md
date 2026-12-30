@@ -67,6 +67,13 @@ Code : `atlas/parc/copies.py`, `atlas/savoir_web.py`. Tests : `tests/test_copies
 
 Code : `atlas/vault.py`, `atlas/vault_index.py`, `atlas/vault_pack.py`. Tests : `tests/test_vault_multiple.py`.
 
+### Un guide « Premiers pas » réparé
+
+- L'objectif que tu tapes ne s'efface plus tant qu'il n'est pas enregistré, et l'étape « Ton objectif » n'est plus cochée à cause des sujets ajoutés par Atlas.
+- « Sa première leçon » ne parle plus d'IA en ligne quand l'autonomie locale est active. Les six étapes tiennent sur une ligne au téléphone, et le dernier écran mène à « Configuration ».
+
+Code : `atlas/guide.py`, `atlas/teacher.py`. Tests : `tests/test_guide.py`.
+
 ## Nouveau v0.69.0 : des réponses plus fidèles et des compétences qui coopèrent
 
 Travail commencé sous le numéro 0.67, qui n'a jamais été publié.
