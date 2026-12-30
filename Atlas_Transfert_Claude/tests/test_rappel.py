@@ -72,7 +72,7 @@ class Rappel(unittest.TestCase):
     def test_reprends_tout_le_code_ne_change_pas_de_projet(self):
         """Cas réel : « complète-le au maximum » a ramené le dossier « FrenchECU_Complete » dans une discussion sur FiveM."""
         for name in ("index.html", "ecu.js", "remote.html"):
-            self.m.add_note("Downloads/FrenchECU_Complete/" + name, "code complet, au maximum, dans son intégralité")
+            self.m.add_note("Downloads/FrenchECU_Complete/" + name, "code complet, au maximum, dans son intégralité", "document")
         ask = "reprend moi tou le code dans l integralité et complete le au maximum"
         self.assertEqual(self.titles(ask), [])
         self.assertEqual(self.titles(ask, [u("bonjour"), u("reprend les code corrirege les moi")]), [])
@@ -93,6 +93,18 @@ class Rappel(unittest.TestCase):
         self.m.add_note("Site forum.exemple.re : [FREE] Balance routière - FiveM Releases", "fxmanifest fivem ressource gratuite", "web automatique")
         self.m.add_note("Site docs.exemple.net : Manifeste", "fxmanifest fivem ressource", "web automatique")
         self.assertEqual(self.titles("fxmanifest fivem ressource")[0], "Site docs.exemple.net : Manifeste")
+
+    def test_le_contenu_decide_pas_le_nom_du_fichier(self):
+        for i in range(6):
+            self.m.add_note(f"Downloads/recettes-soleil/tarte{i}.txt", "Farine, beurre, pommes, cuire 40 minutes.", "document")
+        for i in range(9):
+            self.m.add_note(f"Journal {i}", "Un beau soleil ce matin sur la terrasse.", "note")
+        self.m.add_note("Downloads/turbine.html", "Page de garde.", "document")
+        self.m.add_note("Downloads/moteurs.txt", "La turbine tourne à 3000 tours.", "document")
+        self.assertEqual(rappel.folder(self.m, "le soleil se lève à quelle heure")[0], "")        # mot courant : pas un projet
+        self.assertEqual(self.titles("turbine"), ["Downloads/moteurs.txt"])
+        self.assertIn("Downloads/turbine.html", self.titles("ouvre turbine.html"))                 # nom donné en entier
+        self.assertEqual(rappel.folder(self.m, "zorg")[0], "zorg")
 
     def test_document_eteint_jamais_cite(self):
         with self.m.connect() as c:

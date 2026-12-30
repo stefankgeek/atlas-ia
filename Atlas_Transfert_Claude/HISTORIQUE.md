@@ -40,6 +40,7 @@ Code : `atlas/relecture_notes.py`, `atlas/static/relire.js`.
 Cas réel : dans une discussion sur FiveM, « reprends tout le code et complète-le au maximum » a ramené un dossier sans rapport, à cause de son nom « Complete ».
 
 - **Les mots d'action ne comptent plus** : « reprends », « corrige », « complète » ou « en entier » ne désignent aucun projet. Sans autre mot, Atlas prend le sujet de la discussion, ou ne joint rien.
+- **Le contenu décide, pas le nom du fichier** : un mot présent seulement dans un nom ne suffit plus. Un dossier ne compte comme projet que si son nom se lit surtout dans ses propres textes. Un nom donné en entier, comme « fxmanifest.lua », reste reconnu.
 - **Les sites appris sont suivis** : si tu nommes « forum.cfx.re » ou « fastermp.app », Atlas lit d'abord ce qu'il en a appris, et y revient dans la suite de la discussion. Pour du code, les fiches de développement passent avant les fiches de pannes. Une annonce de ressource du forum passe après.
 - **L'IA est prévenue** : un document de la mémoire ne remplace pas le travail en cours.
 

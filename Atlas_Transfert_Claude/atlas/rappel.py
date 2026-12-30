@@ -50,7 +50,7 @@ def folder(memory, text):
             parts = [re.findall(r"[a-z0-9]+", p.lower()) for p in r["title"].replace("\\", "/").split("/")[:-1][:2]]
             if any(word in p and len(p) <= 3 for p in parts):
                 rows.append(r)
-        if len(rows) >= MIN_FOLDER and len(rows) > len(best[1]):
+        if len(rows) >= MIN_FOLDER and len(rows) > len(best[1]) and memory.owns([r["id"] for r in rows], word):
             best = (word, rows)
     return best
 
