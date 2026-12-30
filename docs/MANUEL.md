@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 290 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 123 mots.
+Les 293 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 124 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -23,6 +23,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 - **[Savoir en électronique](#theme-08c_savoir)** : [Trouver une panne avec le Savoir technique](#savoir-technique), [Télécharger une bibliothèque de réparation](#savoir-bibliotheques), [Des sites d'électronique à faire apprendre](#savoir-sites)
 - **[Explorateur et apprentissage web](#theme-09_web)** : [Apprendre un site entier](#apprendre-site), [Suivre la lecture d'un site](#apprendre-site-suivi), [Régler la lecture des sites](#apprendre-site-reglages), [Lancer une exploration](#explorateur-lancer), [Explorer régulièrement](#explorateur-horaires), [Les sites permis et interdits](#explorateur-sites), [Limiter le nombre de pages](#explorateur-pages), [La veille automatique (Apprentissage web)](#veille), [La lecture approfondie de tes thèmes](#veille-profonde), [Suivre ce qu'Atlas étudie](#veille-suivi), [Le rythme de la veille](#veille-rythme)
 - **[Professeur et examen](#theme-10_professeur)** : [Lancer une séance du Professeur](#professeur-seance), [Choisir la bonne réponse](#professeur-trancher), [Régler les séances](#professeur-regler), [Passer un examen](#examen-passer), [Régler l'examen](#examen-regler), [Ajouter mes propres questions](#ajouter-question-examen)
+- **[Atlas apprend de ses erreurs](#theme-10b_erreurs)** : [Corriger Atlas dans la discussion](#corriger-atlas), [Refaire les exercices tirés de tes corrections](#reviser-erreurs), [« C'est vérifié »](#correction-verifiee)
 - **[Modèle Atlas et entraînement](#theme-11_entrainement)** : [Installer le modèle Atlas](#modele-atlas), [Enseigner une correction](#enseigner-correction), [Entraîner avec ma mémoire](#entrainer-memoire), [Entraîner une grande IA sans grosse carte](#entrainer-morceaux), [Préparer les poids et les modules](#poids-prepares), [L'entraînement automatique](#evolution-auto), [Étapes, exemples et progrès minimal](#entrainement-limites), [Les versions du modèle](#versions-modele)
 - **[Intelligence évolutive](#theme-12_evolutive)** : [Comment ton IA se développe, et comment t'en rendre compte](#ia-se-developpe), [Elle s'invente des exercices et se règle seule](#exercices-inventes), [Les modes de l'intelligence évolutive](#evolutive-mode), [Pause et arrêt d'urgence](#evolutive-urgence), [ACEE : raisonner sans modèle de langage](#acee), [DNGE et ANRE : créer des réseaux](#dnge-anre), [Guardian : protéger le PC](#limites-guardian), [Le rapport du jour](#rapport-jour), [Comment Atlas compose plusieurs compétences sans LLM](#cooperation-native), [Comment employer le routeur appris et les savoir-faire natifs](#intelligence-native)
 - **[Labo sécurité](#theme-13_labo)** : [Contrôler un appareil ou un site](#labo-appareils), [Chercher des failles dans mon code](#labo-code), [Comprendre un fichier inconnu](#labo-fichier), [Lire un rapport](#labo-rapports), [Les défis](#labo-defis)
@@ -938,6 +939,7 @@ Atlas relit ta demande avant de répondre, garde le début de la discussion en t
 
 - Écris comme tu parles : les fautes ne le gênent pas.
 - S'il est à côté, dis-le simplement : « non, ce n'est pas ce que je demande ». Il repart de ta question, dit ce qu'il a compris et corrige.
+- S'il s'est trompé, donne la bonne réponse : « non, c'est 3,3 V, pas 5 V ». Il en fait une fiche et un exercice.
 - Si le deuxième essai est bon, appuie sur « Cette fois c'est bon, retiens-le ».
 
 **Exemple** : « que sais-tu faire ? » : il lit l'état réel de ton PC, pas la description d'un autre logiciel. « comment te donner accès à un dossier ? » : il lit la fiche des accès au lieu d'inventer.
@@ -946,7 +948,7 @@ Atlas relit ta demande avant de répondre, garde le début de la discussion en t
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/comprendre-demande.webp" alt="Capture : Quand Atlas répond à côté" width="620">
 
-Voir aussi : [La réflexion automatique](#reflexion-automatique) · [« Cette fois c'est bon, retiens-le »](#retiens-le) · [Enseigner une correction](#enseigner-correction) · [Comment ton IA se développe, et comment t'en rendre compte](#ia-se-developpe) · [Contexte maximal](#contexte)
+Voir aussi : [La réflexion automatique](#reflexion-automatique) · [Corriger Atlas dans la discussion](#corriger-atlas) · [« Cette fois c'est bon, retiens-le »](#retiens-le) · [Enseigner une correction](#enseigner-correction) · [Comment ton IA se développe, et comment t'en rendre compte](#ia-se-developpe) · [Contexte maximal](#contexte)
 
 <a name="retiens-le"></a>
 ### « Cette fois c'est bon, retiens-le »
@@ -958,12 +960,13 @@ Ce bouton apparaît quand tu as dit qu'une réponse n'allait pas et qu'Atlas a r
 - Vérifie que la nouvelle réponse est juste.
 - Appuie sur « Cette fois c'est bon, retiens-le ».
 - Atlas s'en sert dès la prochaine question proche, puis au prochain entraînement.
+- « Donner la bonne réponse », à côté, te laisse l'écrire toi-même.
 
 **Exemple** : 25 corrections suffisent pour un premier entraînement.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/retiens-le.webp" alt="Capture : « Cette fois c'est bon, retiens-le »" width="620">
 
-Voir aussi : [Enseigner une correction](#enseigner-correction) · [Entraîner avec ma mémoire](#entrainer-memoire) · [Quand Atlas répond à côté](#comprendre-demande)
+Voir aussi : [Corriger Atlas dans la discussion](#corriger-atlas) · [Enseigner une correction](#enseigner-correction) · [Entraîner avec ma mémoire](#entrainer-memoire) · [Quand Atlas répond à côté](#comprendre-demande)
 
 <a name="memoire-chat"></a>
 ### La case Mémoire
@@ -3601,6 +3604,68 @@ Tes questions rendent l'examen utile pour tes propres sujets.
 
 Voir aussi : [Passer un examen](#examen-passer) · [Les objectifs](#objectifs)
 
+<a name="theme-10b_erreurs"></a>
+## Atlas apprend de ses erreurs
+
+<a name="corriger-atlas"></a>
+### Corriger Atlas dans la discussion
+
+Quand tu dis à Atlas qu'il s'est trompé et que tu donnes la bonne réponse, il en tire une fiche et un exercice.
+
+**Pourquoi ?** Il relit la fiche quand la même question revient. S'il redit quand même l'erreur, Atlas l'écrit sous la réponse.
+
+**Comment faire**
+
+- Écris ta correction comme tu parles : « non, c'est 3,3 V, pas 5 V » ou « c'est faux, la capitale est Canberra ».
+- Une carte montre ce qu'Atlas a retenu. « Modifier » et « Oublier » restent disponibles.
+- S'il hésite, il demande d'abord : appuie sur « Retenir ».
+- Si tu as seulement écrit « c'est faux », appuie sur « Donner la bonne réponse ».
+
+**Exemple** : « Quelle est la tension d'un ESP32 ? », il répond 5 V, tu écris « non, c'est 3,3 V, pas 5 V ». La prochaine fois, il a ta correction sous les yeux.
+
+**Conseil** : Atlas garde tes mots, sans vérifier s'ils sont vrais. Une conversation éphémère, exclue, avec un fichier joint, sans la case « Mémoire » ou avec un modèle sans refus n'apprend rien. Les fiches ne partent jamais vers une IA en ligne. Décoche la case pour ne plus rien retenir.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/corriger-atlas.webp" alt="Capture : Corriger Atlas dans la discussion" width="620">
+
+Voir aussi : [Refaire les exercices tirés de tes corrections](#reviser-erreurs) · [« C'est vérifié »](#correction-verifiee) · [« Cette fois c'est bon, retiens-le »](#retiens-le) · [Quand Atlas répond à côté](#comprendre-demande)
+
+<a name="reviser-erreurs"></a>
+### Refaire les exercices tirés de tes corrections
+
+Atlas repose à ton IA les questions sur lesquelles tu l'as corrigée, pour voir si elle répond juste.
+
+**Comment faire**
+
+- Ouvre « Erreurs corrigées ».
+- « Réviser maintenant » lance les exercices en attente. « Essayer » n'en lance qu'un.
+- « Su sans la fiche » : ton IA répond juste toute seule. « Juste avec la fiche » : elle a besoin de ta correction. « Encore faux » : réécris la bonne réponse plus clairement.
+
+**Exemple** : Un exercice réussi revient après 1, 3, 7, 21, 60 puis 120 jours. Un exercice raté revient le lendemain.
+
+**Conseil** : Atlas compare lui-même les nombres et les mots précis. Pour une phrase, ton IA compare les deux réponses : c'est une estimation. Au plus 5 exercices partent tout seuls par heure, et le chat passe toujours avant.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/reviser-erreurs.webp" alt="Capture : Refaire les exercices tirés de tes corrections" width="620">
+
+Voir aussi : [Corriger Atlas dans la discussion](#corriger-atlas) · [« C'est vérifié »](#correction-verifiee) · [Passer un examen](#examen-passer)
+
+<a name="correction-verifiee"></a>
+### « C'est vérifié »
+
+La fiche aide Atlas tout de suite, sans changer ton IA. « C'est vérifié » ajoute la correction aux exemples du prochain entraînement.
+
+**Comment faire**
+
+- Relis la bonne réponse. Écris-la comme Atlas devrait la dire.
+- Appuie sur « C'est vérifié », sous la réponse ou dans « Erreurs corrigées ».
+
+**Exemple** : « c'est 3,3 V, pas 5 V » devient « Un ESP32 s'alimente en 3,3 V », puis « C'est vérifié ».
+
+**Conseil** : Ne valide que ce dont tu es sûr. « Oublier » retire aussi l'exemple, mais un entraînement déjà fait ne se désapprend pas.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/correction-verifiee.webp" alt="Capture : « C'est vérifié »" width="620">
+
+Voir aussi : [Corriger Atlas dans la discussion](#corriger-atlas) · [Entraîner avec ma mémoire](#entrainer-memoire) · [Enseigner une correction](#enseigner-correction) · [Partager l'apprentissage entre tes PC](#savoir-partage)
+
 <a name="theme-11_entrainement"></a>
 ## Modèle Atlas et entraînement
 
@@ -3636,11 +3701,11 @@ Tu donnes une question et la bonne réponse. Atlas s'en sert tout de suite, puis
 
 **Exemple** : « Quelle est la capitale de l'Australie ? » Réponse : Canberra.
 
-**Conseil** : Il faut au moins 20 exemples d'entraînement et 5 de validation pour entraîner le modèle.
+**Conseil** : Il faut au moins 20 exemples d'entraînement et 5 de validation pour entraîner le modèle. Chaque correction devient aussi un exercice dans « Erreurs corrigées ».
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/enseigner-correction.webp" alt="Capture : Enseigner une correction" width="620">
 
-Voir aussi : [Entraîner avec ma mémoire](#entrainer-memoire) · [Ajouter une connaissance](#ajouter-note)
+Voir aussi : [Corriger Atlas dans la discussion](#corriger-atlas) · [Entraîner avec ma mémoire](#entrainer-memoire) · [Ajouter une connaissance](#ajouter-note)
 
 <a name="entrainer-memoire"></a>
 ### Entraîner avec ma mémoire
@@ -6084,6 +6149,7 @@ Voir aussi : [Voir et éteindre ce qu'Atlas a créé](#creations) · [Faire trav
 | [EPUB](#formats-fichiers) | Format de livre numérique, lisible sur liseuse et téléphone. |
 | [Examen scellé](#ia-se-developpe) | Questions jamais utilisées pour apprendre. Elles servent seulement à noter un réseau. |
 | [Extrême](#extreme) | Bouton de « Configuration » : l'apprentissage web et la lecture des sites travaillent en permanence, même quand tu te sers du PC. |
+| [Fiche d'erreur](#corriger-atlas) | Une question, ta correction et rien d'autre. Atlas la relit quand la même question revient. |
 | [Fiche de savoir-faire](#apprendre-site-suivi) | Résumé écrit par Atlas après la lecture d'un site : pannes, causes, mesures, solutions et sources. |
 | [Fiche technique (datasheet)](#savoir-technique) | Document du fabricant qui donne les valeurs et les limites d'un composant. |
 | [Fichier .env](#jeton-github) | Fichier texte qui garde tes clés et des réglages, sur ton PC. |

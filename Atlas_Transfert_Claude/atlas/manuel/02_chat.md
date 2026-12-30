@@ -153,9 +153,9 @@ Conseil: Décoche-la si tu préfères des réponses toujours rapides.
 montre: #prompt
 questions: atlas ne me comprend pas ; il répond à côté ; mon ia dérive ; il perd le fil ; il oublie ce que j'ai dit
 mots: comprendre dérive hors sujet malentendu fil discussion oublier préciser
-voir: reflexion-automatique retiens-le enseigner-correction ia-se-developpe contexte
+voir: reflexion-automatique corriger-atlas retiens-le enseigner-correction ia-se-developpe contexte
 Atlas relit ta demande avant de répondre, garde le début de la discussion en tête et consulte son manuel quand tu parles de lui.
-Comment: Écris comme tu parles : les fautes ne le gênent pas. | S'il est à côté, dis-le simplement : « non, ce n'est pas ce que je demande ». Il repart de ta question, dit ce qu'il a compris et corrige. | Si le deuxième essai est bon, appuie sur « Cette fois c'est bon, retiens-le ».
+Comment: Écris comme tu parles : les fautes ne le gênent pas. | S'il est à côté, dis-le simplement : « non, ce n'est pas ce que je demande ». Il repart de ta question, dit ce qu'il a compris et corrige. | S'il s'est trompé, donne la bonne réponse : « non, c'est 3,3 V, pas 5 V ». Il en fait une fiche et un exercice. | Si le deuxième essai est bon, appuie sur « Cette fois c'est bon, retiens-le ».
 Exemple: « que sais-tu faire ? » : il lit l'état réel de ton PC, pas la description d'un autre logiciel. « comment te donner accès à un dossier ? » : il lit la fiche des accès au lieu d'inventer.
 Conseil: « Ses progrès » compte les réponses à côté, semaine par semaine. Tes phrases n'y sont jamais gardées.
 
@@ -163,9 +163,9 @@ Conseil: « Ses progrès » compte les réponses à côté, semaine par semaine.
 montre: #prompt
 questions: retenir la bonne réponse ; bouton retiens-le ; apprendre de mes corrections
 mots: retenir bonne réponse correction bouton apprendre
-voir: enseigner-correction entrainer-memoire comprendre-demande
+voir: corriger-atlas enseigner-correction entrainer-memoire comprendre-demande
 Ce bouton apparaît quand tu as dit qu'une réponse n'allait pas et qu'Atlas a recommencé. Il garde ta question et la bonne réponse.
-Comment: Vérifie que la nouvelle réponse est juste. | Appuie sur « Cette fois c'est bon, retiens-le ». | Atlas s'en sert dès la prochaine question proche, puis au prochain entraînement.
+Comment: Vérifie que la nouvelle réponse est juste. | Appuie sur « Cette fois c'est bon, retiens-le ». | Atlas s'en sert dès la prochaine question proche, puis au prochain entraînement. | « Donner la bonne réponse », à côté, te laisse l'écrire toi-même.
 Exemple: 25 corrections suffisent pour un premier entraînement.
 
 ## memoire-chat | La case Mémoire

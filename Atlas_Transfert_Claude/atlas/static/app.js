@@ -278,10 +278,12 @@ function onlineBadge(o){
 function keepRight(msg){
   const box=el("p","meta"),i=state.messages.indexOf(msg),asked=state.messages.slice(0,Math.max(0,i-1)).findLast(m=>m.role==="user");
   if(!asked)return box;
+  const about=msg.metadata.erreur?.question||stripAttach(asked.content);   // au-dessus des « non, c'est faux » successifs
   const b=button("Cette fois c'est bon, retiens-le",async()=>{b.disabled=true;
-    try{await api("/api/evolution/feedback/add",{question:stripAttach(asked.content).slice(0,4000),answer:msg.content.slice(0,6000)});b.textContent="Retenu ✓"}catch(e){dialogError(e);b.disabled=false}},"quiet");
+    try{await api("/api/evolution/feedback/add",{question:about.slice(0,4000),answer:msg.content.slice(0,6000)});b.textContent="Retenu ✓"}catch(e){dialogError(e);b.disabled=false}},"quiet");
   b.title="Atlas garde ta demande et cette réponse comme correction : il la relira pour une demande proche, et elle servira à l'entraînement";
-  box.append("Atlas a compris que sa réponse précédente n'allait pas. ",b);return box;
+  const say=button("Donner la bonne réponse",()=>box.replaceWith(mistakes.ask(msg,about)),"quiet");say.title="Écris-la toi-même : Atlas en fait une fiche et un exercice";
+  box.append("Atlas a compris que sa réponse précédente n'allait pas. ",b," ",say);return box;
 }
 /** Détail du « Travail à plusieurs » : qui a fait quoi, et la première réponse si elle a été corrigée. */
 function teamBox(t){
@@ -345,7 +347,9 @@ function renderMessage(msg){
     if(meta.reconnu){const line=el("p","meta","Reconnu par un réseau d'Atlas ("+meta.reconnu.genre+"), calculé par une formule exacte");line.title="Un petit réseau né et entraîné sur ton PC a compris quel calcul tu demandais. Le résultat vient d'une formule, pas d'une IA qui devine. Pour l'éteindre : « Créations d'Atlas »";body.append(line)}
     if(meta.auto_think)body.append(el("p","meta","Demande difficile : Atlas a réfléchi avant de répondre"));
     if(meta.manual?.length)body.append(el("p","meta","Vérifié dans le manuel d'Atlas"));
-    if(meta.misread&&!meta.online)body.append(keepRight(msg));
+    if(meta.corrected?.length){const p=el("p","meta",(meta.relapse?"L'erreur est revenue malgré ta correction : ":"Atlas a relu ta correction : ")+meta.corrected.map(x=>"« "+x.question+" »").join(" · ")+" ");p.append(button("Voir",()=>mistakes.open(),"quiet"));body.append(p)}
+    if(meta.erreur&&meta.erreur.etat!=="question")body.append(mistakes.card(msg));
+    else if(meta.misread&&!meta.online)body.append(keepRight(msg));
     if(meta.pictures?.length){
       const box=el("div","file-tiles"+(meta.pictures.length===1?" single":""));box.append(...meta.pictures.map(p=>fileTile(p.file)));body.append(box);
       const from=el("p","meta","Images trouvées par Atlas : ");
@@ -1054,6 +1058,8 @@ const INFOS={
   profprogres:"Sur les 20 derniers exercices corrigés de chaque sujet, le nombre que ton IA locale a réussi seule, avant de voir la correction. C'est un repère : les questions changent à chaque fois.",
   profreglages:"Atlas doit être ouvert pour travailler. Chaque exercice utilise en général deux à trois appels gratuits aux IA en ligne, et les limites de la page « IA en ligne » restent valables. Mets la même heure de début et de fin pour ne pas limiter les horaires.",
   profcahier:"Tous les exercices faits. « Déjà su » : ton IA locale avait bon, rien à apprendre. « Appris » : la correction est devenue une leçon, relue avant de répondre à une question proche. « Gardé pour l'examen » : environ une question sur quatre n'est pas apprise et sert à mesurer les progrès. Quand l'hébergeur le permet, la leçon peut aussi servir à l'entraînement. Deux IA peuvent se tromper ensemble : tu peux retirer une leçon dans « IA en ligne ».",
+  erreurs:"Quand tu corriges Atlas dans la discussion, par exemple « non, c'est 3,3 V, pas 5 V », il en tire une fiche et un exercice. La fiche est relue quand la même question revient. L'exercice repose la question à ton IA de temps en temps. Tout reste sur ce PC, et tu peux tout modifier ou oublier.",
+  erreursexercices:"Atlas repose chaque question à ton IA : d'abord sans la fiche, puis avec si elle s'est trompée. Un exercice réussi revient après 1, 3, 7, 21, 60 puis 120 jours. Un exercice raté revient le lendemain. Un nombre est comparé par Atlas. Une phrase peut être comparée par ton IA : c'est alors une estimation.",
   examen:"Un élève qui connaît le corrigé par cœur ne prouve rien. Ici, les questions ne servent jamais à l'entraînement : une bonne note montre donc un vrai progrès. Tout se passe sur ton PC, rien ne part en ligne.",
   exampasser:"Ton IA locale répond à chaque question sans ta mémoire ni tes leçons, pour mesurer le modèle seul. Un examen peut durer longtemps sur un petit PC. Si tu écris dans le chat, tu passes avant. Conseil : passe un examen avant ton prochain entraînement, puis un autre après.",
   examcomparer:"Atlas compare la version actuelle à la version précédente, seulement sur les questions posées aux deux. Avec peu de questions, un écart peut venir du hasard : Atlas te le dit. Les réponses rédigées sont corrigées par ton IA locale elle-même, donc c'est une estimation. Les nombres et le code sont contrôlés par Atlas.",
@@ -3576,7 +3582,7 @@ loadProjects().catch(()=>{});
     },
     professeur(s){
       const c=s.counts,total=c.deja_su+c.apprise+c.examen+c.a_trancher;
-      const out=[text("Atlas invente quelques exercices sur ton objectif. Ton IA y répond seule, puis deux IA en ligne donnent leur réponse. Si elles sont d'accord, ton IA retient la correction. Sinon, c'est toi qui choisis.")];
+      const out=[text("Atlas invente quelques exercices sur ton objectif. Ton IA y répond seule, puis deux IA en ligne donnent leur réponse. Si elles sont d'accord, ton IA retient la correction. Sinon, c'est toi qui choisis. Dans la discussion aussi, corrige-le quand il se trompe : il en fait une fiche et un exercice.")];
       if(s.running)return [...out,text((s.message||"Séance en cours")+"… Cela peut durer plusieurs minutes. Tu peux fermer le guide, mais laisse Atlas ouvert."),progress(undefined,"Séance en cours"),row(action("Arrêter","/api/teacher/stop",null,"Arrêt…","secondary"))];
       if(total){
         const parts=[[c.apprise,"correction apprise","corrections apprises"],[c.deja_su,"exercice déjà su","exercices déjà sus"],[c.examen,"question gardée pour le prochain examen","questions gardées pour le prochain examen"],[c.a_trancher,"réponse que tu dois choisir","réponses que tu dois choisir"]];

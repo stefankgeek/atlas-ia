@@ -46,6 +46,7 @@ Entraînement | Modification du modèle à partir d'exemples, pour qu'il retienn
 EPUB | Format de livre numérique, lisible sur liseuse et téléphone. | formats-fichiers
 Examen scellé | Questions jamais utilisées pour apprendre. Elles servent seulement à noter un réseau. | ia-se-developpe
 Extrême | Bouton de « Configuration » : l'apprentissage web et la lecture des sites travaillent en permanence, même quand tu te sers du PC. | extreme
+Fiche d'erreur | Une question, ta correction et rien d'autre. Atlas la relit quand la même question revient. | corriger-atlas
 Fiche de savoir-faire | Résumé écrit par Atlas après la lecture d'un site : pannes, causes, mesures, solutions et sources. | apprendre-site-suivi
 Fiche technique (datasheet) | Document du fabricant qui donne les valeurs et les limites d'un composant. | savoir-technique
 Fichier .env | Fichier texte qui garde tes clés et des réglages, sur ton PC. | jeton-github

@@ -50,6 +50,7 @@ SERVICES = [
     ("s:professeur", "appr", "Mode Professeur", "Écrit des leçons", "teacher", ("s:memoire", "s:moteur", "s:examen")),
     ("s:savoir", "mem", "Savoir technique", "Fiches intégrées et bibliothèques techniques réellement consultées", None, ("s:moteur",)),
     ("s:examen", "appr", "Examen", "Mesure les progrès", "exam", ("s:memoire", "s:moteur", "s:evolution")),
+    ("s:erreurs", "appr", "Erreurs corrigées", "Refait les exercices tirés de tes corrections", "mistakes", ("s:memoire", "s:moteur")),
     ("s:labo", "appr", "Labo sécurité", "S'entraîne sur des cas de sécurité", "lab", ("s:memoire", "s:moteur")),
     ("s:neurolab", "appr", "Labo de réseaux", "Entraîne de petits réseaux", "neurolab", ()),
     ("s:evolution", "appr", "Entraînement du cerveau", "Entraîne une version spécialisée du modèle", "evolution", ("s:memoire", "s:moteur")),

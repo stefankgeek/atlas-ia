@@ -362,6 +362,12 @@ def server(folder):
     datacenter(state)
     state.sites.status = sites
     state.topics.status = visits
+    # Erreurs corrigées : deux fiches fictives, l'une déjà révisée.
+    state.mistakes.closing.set()
+    done = state.mistakes.learn("Quelle est la tension d'alimentation d'un ESP32 ?", "c'est 3,3 V, pas 5 V", "Un ESP32 s'alimente en 5 V.")
+    state.mistakes.learn("Quelle est la capitale de l'Australie ?", "Canberra, pas Sydney", "Sydney.")
+    with state.memory.connect() as c:
+        c.execute("UPDATE mistakes SET result='fiche',answer='Un ESP32 s''alimente en 3,3 V.',tries=2,step=2,used=3,tried=?,due=? WHERE key=?", (NOW, time.time() + 3 * 86400, done))
     state.memory.add_note("Conventions de mes projets Python", "Noms de variables en français.")
     state.personal.add("Je préfère des exemples courts")
     project = state.projects.create({"name": "Mon jeu vidéo", "description": "Un jeu de plateforme en pixel art."})

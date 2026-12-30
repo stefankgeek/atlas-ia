@@ -25,6 +25,17 @@ nombre de langages, fonctions « à développer ») ne correspondent plus toujou
 
 Code : `atlas/evolutive/demandes.py`, `adl.py`, `dnge.py`, `worker.py`, `atlas/neural_live/carte.py`. Tests : `tests/test_liaisons.py`. Mode d'emploi : fiches « Un calcul demandé avec tes mots » et « Comment ton IA se développe ».
 
+### Atlas apprend de ses erreurs
+
+- **Ta correction suffit** : « non, c'est 3,3 V, pas 5 V » est repéré sans IA et devient une fiche et un exercice. Une phrase ambiguë est seulement proposée. Seuls tes mots comptent, jamais la nouvelle réponse de l'IA.
+- **La fiche est relue** quand la même question revient, avant les autres souvenirs. Si la réponse redit l'erreur, Atlas l'écrit dessous.
+- **L'exercice revient** : la question est reposée à ton IA sans la fiche, puis avec. Réussi, il revient après 1, 3, 7, 21, 60 puis 120 jours ; raté, le lendemain.
+- **« Erreurs corrigées »**, dans « Apprentissage » : résultats, modification, oubli, et « C'est vérifié » pour que la correction serve aussi à l'entraînement. Les corrections déjà approuvées y arrivent toutes seules.
+
+Limites : essayé avec un faux moteur, pas encore avec une vraie IA locale. L'erreur redite est reconnue sur des nombres et des mots, pas sur une idée reformulée. Atlas ne vérifie pas que ta correction est vraie. Une fiche ne passe à tes autres PC qu'après « C'est vérifié ».
+
+Code : `atlas/erreurs.py`, `atlas/static/erreurs.js`. Tests : `tests/test_erreurs.py`.
+
 ### Des sauvegardes bien plus courtes après la première
 
 - Atlas retient ce qu'il a déjà vérifié (`vault_index.json`, sur ce PC). Un fichier dont la taille et la date n'ont pas changé n'est plus recopié sur le PC ni relu sur le NAS. Avant, chaque passage reprenait tout.

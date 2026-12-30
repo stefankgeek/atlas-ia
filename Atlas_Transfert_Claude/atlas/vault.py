@@ -219,7 +219,7 @@ class Vault:
                 self.last_learning_probe = now
                 try:
                     with self.memory.connect() as c:
-                        due = c.execute("SELECT 1 FROM notes WHERE updated>? AND kind IN ('savoir-faire','web automatique','leçon en ligne','experience projet') LIMIT 1", (self.last_full,)).fetchone() is not None
+                        due = c.execute("SELECT 1 FROM notes WHERE updated>? AND kind IN ('savoir-faire','web automatique','leçon en ligne','erreur corrigée','experience projet') LIMIT 1", (self.last_full,)).fetchone() is not None
                 except sqlite3.Error:
                     pass
             if due or retry:

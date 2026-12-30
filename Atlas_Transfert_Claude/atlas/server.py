@@ -52,7 +52,7 @@ from .neural_live import paquets
 
 STATIC = Path(__file__).parent / "static"
 DATA = Path(os.getenv("LOCALAPPDATA", Path.home() / ".local/share")) / "Atlas IA Local"
-SCREEN = ("/app.js","/code.js","/agent.js","/telecharger.js","/atelier.js","/savoir.js","/puce.js","/parc.js","/voisins.js","/noyau.js","/creations.js","/creations.css","/puissance.js","/puissance.css","/neural.js","/neural-page.js","/style.css","/themes.css","/atelier.css","/parc.css","/noyau.css","/neural.css")   # fichiers de l'interface
+SCREEN = ("/app.js","/code.js","/agent.js","/telecharger.js","/atelier.js","/savoir.js","/puce.js","/parc.js","/voisins.js","/noyau.js","/creations.js","/creations.css","/erreurs.js","/puissance.js","/puissance.css","/neural.js","/neural-page.js","/style.css","/themes.css","/atelier.css","/parc.css","/noyau.css","/neural.css")   # fichiers de l'interface
 PUCE = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'"   # puces imitées : du calcul, sans aucun accès au réseau ni aux données
 QUIET = {"/api/neural","/api/neural/window"}   # Atlas Neural Live ne se montre pas lui-même
 MAX_BODY = 36 * 1024 * 1024   # fichiers joints de 25 Mo encodés en base64
@@ -127,6 +127,8 @@ class State:
         from .exam import Exam
         self.exam=Exam(path,self.memory,self.share,self.evolution)   # v0.16.0
         self.teacher=Teacher(path,self.memory,self.share,self.direction,self.online,self.lessons,self.evolution.experience,self.exam)   # v0.15.0
+        from .erreurs import Erreurs
+        self.mistakes=Erreurs(path,self.memory,self.share,self.evolution.experience)   # v0.69.0 : fiches et exercices tirés des corrections
         self.studio=Studio(path,self.engine,self.cluster,self.chat_lock,self.memory)
         self.studio.on_success=self.evolution.learn_project
         self.skills=Library(path)
@@ -151,7 +153,7 @@ class State:
         self.evolutive=Evolutive(path,autostart=not self.power.paused)
         from .comprehension import Journal
         self.journal=Journal(path)   # v0.63.0 : des nombres par jour, jamais un texte
-        self.explorer.allowed=self.sites.allowed=self.topics.allowed=self.teacher.allowed=self.lab.allowed=lambda:self.evolutive.mode!="strict"
+        self.explorer.allowed=self.sites.allowed=self.topics.allowed=self.teacher.allowed=self.lab.allowed=self.mistakes.allowed=lambda:self.evolutive.mode!="strict"
         self.learner.no_model=lambda:self.evolutive.mode=="strict"
         # Autodiagnostic au démarrage : réparations légères automatiques, le reste en un clic.
         self.files=Files(path)
@@ -309,6 +311,7 @@ class State:
         self.topics.close()
         self.teacher.close()
         self.exam.close()
+        self.mistakes.close()
         self.lab.close()
         self.vault.close()
         self.evolution.close()
@@ -606,6 +609,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(self.state.guide.status())
             elif path == "/api/lab":
                 self.json(self.state.lab.status())
+            elif path == "/api/erreurs":
+                self.json(self.state.mistakes.status())
             elif path == "/api/exam":
                 self.json(self.state.exam.status())
             elif path == "/api/teacher":
@@ -1015,6 +1020,7 @@ class Handler(BaseHTTPRequestHandler):
             elif path == "/api/evolution/feedback/add":
                 r=self.state.evolution.add_feedback(data["question"],data["answer"])
                 self.state.plus.learn_subject(str(data["question"]),self.state.router.route(str(data["question"]))["domain"])   # une réponse approuvée confirme le sujet
+                self.state.mistakes.adopt()
                 self.json(r)
             elif path == "/api/evolution/feedback/delete":
                 self.state.evolution.experience.delete(data["key"]);self.json({"ok":True})
@@ -1076,6 +1082,9 @@ class Handler(BaseHTTPRequestHandler):
                 elif act=="reveal":self.json(la.reveal(data.get("id")))
                 elif act=="train":self.json(la.train())
                 else:raise ValueError("Action inconnue.")
+            elif path.startswith("/api/erreurs/"):
+                r=self.state.mistakes.post(path[len("/api/erreurs/"):],data)
+                self.json({"error":"Adresse inconnue."} if r is None else r,404 if r is None else 200)
             elif path.startswith("/api/exam/"):
                 ex=self.state.exam;act=path[len("/api/exam/"):]
                 if act=="config":self.json(ex.configure(data))
@@ -1502,7 +1511,7 @@ class Handler(BaseHTTPRequestHandler):
                         inventory=lambda:fidelite.inventory(self.state,model),
                         keep_picture=None if brief else lambda name,raw:card(self.state.files.upload(name,fidelite.to_b64(raw))),
                         coherence_mode=self.state.hub.mode if not team and data.get("skills_mode","auto")!="off" and not is_uncensored(model) else "eco",
-                        excluded_chats=evo.config.get("excluded_chats",[]))
+                        excluded_chats=evo.config.get("excluded_chats",[]),mistakes=self.state.mistakes)
                     if not user.strip().startswith("="):
                         meta["llm"]=True
                     if not brief and not user.strip().startswith("="):
@@ -1545,6 +1554,14 @@ class Handler(BaseHTTPRequestHandler):
                             answer+=f"\n\n— Vérification ACEE (sans LLM, confiance {note['confiance']:.0%}) : {note['texte']}"
                     except Exception as exc:
                         print("ACEE (hybride) :",repr(exc),file=sys.stderr)
+                    try:
+                        # Une conversation éphémère, exclue, sans mémoire ou sans refus n'apprend rien.
+                        if not brief and data.get("use_memory",True) and not files and not meta.get("uncensored") and cid not in evo.config.get("excluded_chats",[]) and not meta.get("metrics",{}).get("cancelled") and not user.strip().startswith("="):
+                            learned=self.state.mistakes.from_chat(user,m.messages(cid))
+                            if learned:
+                                meta["erreur"]=learned
+                                if learned["key"]:self.state.journal.add(corrections=1);self.state.activity.say("apprentissage","Correction retenue : une fiche et un exercice créés.",repeat=0)
+                    except Exception as exc:print("Erreurs corrigées :",repr(exc),file=sys.stderr)
                     m.add_exchange(cid,shown,answer,meta,cards)
                     self.state.activity.say("question",f"Réponse envoyée en {time.monotonic()-asked:.0f} s"+(" (arrêtée par toi)." if meta.get("metrics",{}).get("cancelled") else "."),repeat=0)
                     if not brief and not user.strip().startswith("="):meta["titled"]=self.state.parc.title(cid,shown)   # v0.56.0 : un appareil libre trouve le titre
