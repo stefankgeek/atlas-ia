@@ -23,6 +23,12 @@ Limites : pour le sens, Atlas lit trois passages par document importé. Des diza
 
 Code : `atlas/sens.py`, `atlas/rappel.py`, `atlas/static/sens.js`. Tests : `tests/test_sens.py`. Mode d'emploi : fiche « Trouver les fiches par leur contenu ».
 
+### Un appareil refusé sait pourquoi
+
+Un appareil retiré du parc, ou relié avec un mauvais jeton, pouvait voir « connexion coupée » au lieu de « Appareil inconnu ou retiré », surtout avec Windows. Atlas jetait son message sans le lire, et Windows effaçait alors la réponse. Atlas lit maintenant ce petit message avant de répondre, sans s'en servir.
+
+Code : `atlas/parc/porte.py`. Test : `test_refus_recu_en_entier` dans `tests/test_parc.py`.
+
 ## Nouveau v0.73.0 : ton IA relit et trie tes fiches et ta mémoire
 
 ### Faire relire les fiches en masse

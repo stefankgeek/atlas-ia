@@ -168,7 +168,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.out(200, token)
         device = parc.known(self.headers.get("X-Atlas-Id", ""), self.headers.get("Authorization", "")[7:])
         if not device:
-            self.close_connection = True                # rien n'est lu d'un appareil inconnu
+            self.close_connection = True                # le message d'un appareil inconnu est jeté sans être regardé
+            if n <= 65536:                              # non lu, il ferait couper la prise net, et Windows perdrait le refus
+                self.connection.settimeout(5)
+                self.rfile.read(n)
             time.sleep(0.5)
             return self.out(401, {"error": "Appareil inconnu ou retiré."})
         try:
