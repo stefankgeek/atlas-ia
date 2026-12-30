@@ -6,6 +6,7 @@ import subprocess
 import time
 import types
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from atlas import rappel
@@ -74,7 +75,8 @@ class BranchTests(Base):
             self.assertEqual(self.full()["pale"], [])                        # sans index, aucune fiche n'est en retard
 
     def test_boules_du_disque(self):
-        disk = [{"id": "/", "total": 1 << 40, "used": 1 << 30, "percent": 1.0}]
+        root = Path(self.state.path).anchor                  # « / » sous Linux, « C:\\ » sous Windows
+        disk = [{"id": root, "total": 1 << 40, "used": 1 << 30, "percent": 1.0}]
         with patch.object(systeme, "disks", lambda: disk), patch.object(systeme, "physical", lambda places: {}):
             self.live.slow.clear()
             real = self.live.processes.read
@@ -88,12 +90,12 @@ class BranchTests(Base):
                         os.utime(path, (old, old))
             with patch.object(self.live.processes, "read", busy(80 << 20)), patch.object(self.live, "_writing", lambda path: 0.0):
                 w = self.weights(self.full())
-            self.assertGreater(w["serveur", "vol:/", "échange avec"], 30)
-            self.assertEqual(w["f:atlas.sqlite3", "vol:/", "rangé dans"], 0)
+            self.assertGreater(w["serveur", "vol:" + root, "échange avec"], 30)
+            self.assertEqual(w["f:atlas.sqlite3", "vol:" + root, "rangé dans"], 0)
             with patch.object(self.live.processes, "read", busy(2000.0)):
-                self.assertEqual(self.weights(self.full())["serveur", "vol:/", "échange avec"], 0)      # le bruit de fond n'est pas un travail
+                self.assertEqual(self.weights(self.full())["serveur", "vol:" + root, "échange avec"], 0)      # le bruit de fond n'est pas un travail
             with patch.object(self.live.processes, "read", busy(None)):
-                self.assertEqual(self.weights(self.full())["serveur", "vol:/", "échange avec"], -1)     # non mesuré : rien n'est inventé
+                self.assertEqual(self.weights(self.full())["serveur", "vol:" + root, "échange avec"], -1)     # non mesuré : rien n'est inventé
         path = str(self.state.memory.db)
         os.utime(path, None)
         self.assertGreater(self.live._writing(path), 0)
