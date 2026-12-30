@@ -74,6 +74,7 @@ class Worker:
                 self.anre = ANRE(self.store, self.dnge)
                 reglage.use(self.store, self.dnge)
                 tasks_data.names(self.store)            # les exercices déjà inventés
+                demandes.repair(self.store, self.dnge)
             else:
                 self.store.log("dnge", f"PyTorch ne démarre pas : {why}. DNGE et ANRE attendent." if (why := self.store.get_meta("pytorch_erreur")) else "PyTorch absent : DNGE et ANRE attendent. « Vérifier & réparer » l'installe.", "alerte")
         except Exception as exc:
@@ -247,7 +248,7 @@ class Worker:
             self.rest("dnge_carnet", name, {"échecs": 0, "repos": time.time() + 7 * DAY})
             return {"non_applicable": why, "repos_jours": 7}
         if name == demandes.NAME:
-            r["accepted"] = demandes.keep_better(self.store, self.dnge, self.data / "evolutive", r["id"], r["accepted"])
+            r["accepted"] = demandes.keep_better(self.store, self.dnge, r["id"], r["accepted"])
         fails = 0 if r["accepted"] else row["échecs"] + 1
         change = {"échecs": fails}
         if donor and not r["accepted"]:                 # ce réseau-là n'a pas aidé : ne pas le reproposer tant qu'il n'a pas changé
@@ -325,7 +326,7 @@ class Worker:
             if p["task"] == machines.NAME:
                 return machines.build(self.store, self.dnge)
             if p["task"] == demandes.NAME:
-                return demandes.build(self.store, self.dnge, self.data / "evolutive")
+                return demandes.build(self.store, self.dnge)
             self.rest("dnge_carnet", p["task"], {"modèles": TEMPLATES})
             return {k2: v for k2, v in self.dnge.create_for(p["task"], p.get("reason", "aucun réseau pour cette tâche")).items()}
         if k == "dnge.grow":

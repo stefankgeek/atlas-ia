@@ -908,4 +908,5 @@ v0.70.0-exp (réseaux reliés, calcul reconnu, puis tout réuni), 30/12/2026 :
 - Tout réuni sur la 0.69 : 1 691 tests sous Linux avec un vrai PyTorch, aucun échec, 21 ignorés.
 - Réseau du calcul : 72 phrases reconnues sur 89 à sa naissance, aucune réponse fausse. Ces phrases servent aussi à choisir son seuil : ce n'est pas une mesure indépendante.
 - Un réseau relié, envoyé à un autre Atlas sans le réseau d'origine, donne les mêmes réponses.
+- Panne trouvée avant publication : le moteur de fond écrivait le réseau du calcul dans un dossier que le chat ne lisait pas. Le test passe maintenant par le vrai moteur et la vraie route du chat.
 - NON vérifié : les gains des liaisons refaits sur la 0.69, plusieurs jours de croissance, le vrai PC Windows.

@@ -51,7 +51,7 @@ class Evolutive:
         self.last_error = ""
         self._acee = None
         self._table = (0, {})
-        self.reader = demandes.Reader(self.store, self.dir)
+        self.reader = demandes.Reader(self.store)
         self._publish_state()
         if autostart and self.config["active"] and self.config["mode"] != "classique":
             threading.Thread(target=self._safe_start, daemon=True).start()   # reprise après redémarrage d'ATLAS

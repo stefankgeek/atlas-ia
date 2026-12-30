@@ -447,11 +447,12 @@ def exam(guess):
 
 
 # ------------------------------------------------------------------ mise en service
-def _file(folder):
-    return Path(folder) / "demandes.npz"
+def _file(store):
+    """À côté de la base : le moteur de fond, qui écrit, et le chat, qui lit, trouvent toujours le même fichier."""
+    return Path(store.path).parent / "demandes.npz"
 
 
-def publish(store, dnge, folder):
+def publish(store, dnge):
     """Prépare le réseau pour le chat s'il réussit l'examen. Un échec laisse en place celui d'avant."""
     import numpy as np
     row = dnge.active(NAME)
@@ -477,7 +478,7 @@ def publish(store, dnge, folder):
     plain = exam(rule)
     ok = not mine["fausses"] and mine["bonnes"] > plain["bonnes"] and (not before.get("utilisé") or mine["bonnes"] > before["réseau"]["bonnes"])
     if ok:
-        path = _file(folder)
+        path = _file(store)
         tmp = path.with_suffix(".tmp.npz")
         np.savez(tmp, spec=json.dumps(net["spec"]), id=row["id"], seuil=level, **{"w:" + k: v for k, v in net["poids"].items()})
         tmp.replace(path)
@@ -489,27 +490,34 @@ def publish(store, dnge, folder):
     return {**mine, "utilisé": ok}
 
 
-def build(store, dnge, folder):
+def build(store, dnge):
     task()
     r = dnge.create_for(NAME, "servir dans le chat", candidates=templates())
-    return {**r, "examen": publish(store, dnge, folder)}
+    return {**r, "examen": publish(store, dnge)}
 
 
-def keep_better(store, dnge, folder, nid, accepted):
+def keep_better(store, dnge, nid, accepted):
     """Après une croissance : ce réseau-ci se juge sur les phrases écrites à la main, pas sur ses phrases d'entraînement."""
     was = store.get_meta("demandes_bilan", {}) or {}
     if not was.get("utilisé"):                              # pas encore dans le chat : la règle habituelle décide, et il retente l'examen
-        publish(store, dnge, folder)
+        publish(store, dnge)
         return accepted
     now = dnge.active(NAME)
     if not now or now["id"] not in (nid, was["id"]):         # changé ou éteint par la personne pendant l'entraînement : son choix reste
         return False
     dnge.activate(nid, "essai à l'examen écrit à la main")
-    if (publish(store, dnge, folder) or {}).get("utilisé"):
+    if (publish(store, dnge) or {}).get("utilisé"):
         return True
     dnge.activate(was["id"], "il reconnaît mieux les phrases écrites à la main")
     store.execute("UPDATE networks SET state='rejeté' WHERE id=?", (nid,))
     return False
+
+
+def repair(store, dnge):
+    """Base reprise d'une sauvegarde sans ce fichier : il est refait à partir du réseau en service, sans nouvel entraînement."""
+    if (store.get_meta("demandes_bilan", {}) or {}).get("utilisé") and not _file(store).is_file() and dnge.active(NAME):
+        store.set_meta("demandes_bilan", {})
+        return publish(store, dnge)
 
 
 def score(store):
@@ -521,8 +529,8 @@ def score(store):
 class Reader:
     """Côté chat : garde le réseau en mémoire et répond quand il est sûr."""
 
-    def __init__(self, store, folder):
-        self.store, self.path, self.stamp, self.net = store, _file(folder), None, None
+    def __init__(self, store):
+        self.store, self.path, self.stamp, self.net = store, _file(store), None, None
 
     def load(self):
         import numpy as np

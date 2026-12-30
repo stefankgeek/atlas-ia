@@ -140,12 +140,17 @@ class ServeTests(test_plus.Base):
 
     def setUp(self):
         super().setUp()
-        from atlas.evolutive.dnge import DNGE
         torch.set_num_threads(2)
         self.evo = self.state.evolutive
         self.evo.config.update(active=True, mode="évolution")
-        self.dnge = DNGE(self.evo.store, self.evo.dir)
-        self.exam = demandes.build(self.evo.store, self.dnge, self.evo.dir)["examen"]
+        self.evo._publish_state()
+        self.exam = self.born()
+
+    def born(self):
+        """Par le vrai moteur de fond, avec le dossier que le serveur lui donne : c'est lui qui écrit, et le chat qui lit."""
+        w = Worker(self.evo.dir)
+        self.dnge = w.dnge
+        return w.run_task({"kind": "dnge.create", "payload": {"task": "demandes"}})["examen"]
 
     def test_du_reseau_a_la_reponse(self):
         store = self.evo.store
@@ -176,8 +181,14 @@ class ServeTests(test_plus.Base):
         # Une croissance moins bonne aux phrases écrites à la main ne prend pas la place.
         g = self.dnge.grow("demandes", "élargir", steps=1)
         with patch.object(demandes, "exam", return_value={"bonnes": 1, "fausses": 0, "sur": 89}):
-            self.assertFalse(demandes.keep_better(store, self.dnge, self.evo.dir, g["id"], True))
+            self.assertFalse(demandes.keep_better(store, self.dnge, g["id"], True))
         self.assertEqual((self.dnge.active("demandes")["id"], self.evo.reader.load()["id"]), (nid, nid))
+
+        # Une base reprise sans ce fichier : le moteur le refait au démarrage, sans réentraîner.
+        self.evo.reader.path.unlink()
+        self.assertIsNone(self.evo.calculate("c koi la rezistance rouge rouge marron"))
+        Worker(self.evo.dir)
+        self.assertIsNotNone(self.evo.calculate("c koi la rezistance rouge rouge marron"))
 
         self.assertIsNone(self.evo.calculate("bonjour, raconte-moi ta journée"))
         self.assertIsNone(self.evo.calculate("vis 4x40"))
