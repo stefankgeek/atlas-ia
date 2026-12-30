@@ -27,6 +27,7 @@ La fenêtre de démarrage et la page du téléphone prennent aussi le thème cho
 
 - **Ton projet reste lu** : les fichiers joints plus tôt sont [relus quand tu en reparles](docs/MANUEL.md#joindre-fichier). Une réponse partie en chinois est refaite en français.
 - **Mémoire pleine** : Atlas mesure la place libre sur la carte, réduit ses réglages et nomme les programmes qui la prennent, au lieu d'afficher une erreur.
+- **Un réseau de PC qui continue** : si une machine s'éteint en plein entraînement, [une autre reprend](docs/MANUEL.md#parc-releve) au dernier point gardé, même quand c'est ton PC principal.
 - **Simulation électronique plus vraie** : [pièces dans leurs tolérances](docs/MANUEL.md#pcb-realiste), pile qui faiblit, moteur qui force au démarrage.
 - **Consoles dépannées pas à pas** : [une question à la fois](docs/MANUEL.md#diagnostic-console), avec tes mesures.
 - **Un autre moteur local** (Strata, llama.cpp, vLLM) affiche sa réponse au fur et à mesure et accepte images et outils.
@@ -647,6 +648,7 @@ Atlas essaie chaque répartition pour de vrai et garde la plus rapide : un appar
 | [Mes autres PC](docs/MANUEL.md#parc-autres-pc) | Atlas trouve tes autres PC et les invite d'un clic. Tu acceptes là-bas, pour quelques heures ou pour toujours, avec le même code sur les deux écrans. Par Tailscale, ou sur le réseau de la maison sans lui. |
 | [Apprentissage partagé](docs/MANUEL.md#savoir-partage) | Tes PC reliés s'envoient, dans les deux sens, réseaux de neurones, exercices, pages lues, fiches et corrections, et si tu le choisis tes discussions et tes souvenirs. Un réseau reçu repasse l'examen avant de servir. Tes documents ne partent jamais. |
 | [Puissance prêtée](docs/MANUEL.md#parc-puissance) | Un curseur de 10 à 100 % par appareil, réglable des deux côtés : le plus bas gagne. Pause possible quand quelqu'un se sert du PC. |
+| [Quand une machine s'éteint](docs/MANUEL.md#parc-releve) | Les autres continuent, au dernier point gardé. Si c'est ton PC principal, un PC relié poursuit l'expérience, puis lui rend le travail à son retour. |
 | [Ajouter un appareil](docs/MANUEL.md#parc-ajouter) | Un code à photographier ou une ligne à coller, valable une fois. |
 | [Une IA sur plusieurs appareils](docs/MANUEL.md#parc-ia) | Pose des couches, ou des experts d'un modèle MoE, sur d'autres appareils, avec des cartes AMD et NVIDIA mélangées. Ce qui ne tient dans aucune mémoire est relu sur le SSD, très lentement. Si un appareil disparaît, la réponse reprend sans lui. |
 | [Ressources autorisées](docs/MANUEL.md#parc-limites) | Cœurs, mémoire, batterie, température, « seulement pendant la charge ». |
@@ -867,7 +869,7 @@ Le [fichier `.env`](docs/MANUEL.md#jeton-github) garde tes clés et quelques ré
 | Direction, Explorateur, Professeur, Examen | Testés avec des modèles simulés ; qualité réelle inconnue |
 | Entraînement LoRA | Morceau par morceau : une vraie IA de 14 milliards de paramètres entraînée puis remise dans Ollama sous Linux, sur processeur, 12 questions d'examen réussies sur 12 sans perdre les 12 connaissances contrôlées. Sur un nom qu'elle ne connaît pas, elle peut encore répondre avec une de ses leçons. Pas encore sur une carte graphique, ni sur un PC Windows, ni avec une vraie machine NVIDIA reliée |
 | Petite IA dans la page d'un téléphone | Vraie IA de 1,3 Go reçue, chargée et utilisée dans Chromium, sur un ordinateur. Pas encore mesurée sur un vrai téléphone |
-| Mini-datacenter | IA réellement répartie, appareil coupé en pleine réponse et petits réseaux entraînés à deux sous Windows, macOS, Linux et Linux ARM, sur des machines de GitHub où le PC et l'appareil étaient le même ordinateur. Invitation d'un clic, entraînement et apprentissage partagés, pause et reconnexion essayés entre deux machines virtuelles séparées, sans Tailscale ; le passage par Tailscale est essayé avec un faux Tailscale. Pas encore entre deux vrais PC, ni sur un vrai téléphone, un Raspberry Pi, un NAS ou une carte AMD |
+| Mini-datacenter | IA réellement répartie, appareil coupé en pleine réponse et petits réseaux entraînés à deux sous Windows, macOS, Linux et Linux ARM, sur des machines de GitHub où le PC et l'appareil étaient le même ordinateur. Invitation d'un clic, entraînement et apprentissage partagés, pause et reconnexion essayés entre deux machines virtuelles séparées, sans Tailscale ; reprise après la coupure brutale d'un appareil, puis du PC principal, essayée entre trois ; le passage par Tailscale est essayé avec un faux Tailscale. Pas encore entre deux vrais PC, ni sur un vrai téléphone, un Raspberry Pi, un NAS ou une carte AMD |
 | Modèle réparti, rig, NAS, Android | Prototypes, non validés sur de vraies machines |
 
 Le détail, version par version, est dans [VALIDATION.txt](Atlas_Transfert_Claude/VALIDATION.txt).

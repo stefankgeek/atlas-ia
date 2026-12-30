@@ -404,17 +404,19 @@ def start_weights(plan):
     return out
 
 
-def train(plan, rows, steps=None, weights=None, check=lambda done: None):
-    """Entraîne le réseau (Adam, entropie croisée) et rend (poids, perte moyenne des derniers pas, exemples traités)."""
+def train(plan, rows, steps=None, weights=None, check=lambda done: None, keep=None):
+    """Entraîne le réseau (Adam, entropie croisée) et rend (poids, perte moyenne des derniers pas, exemples traités).
+
+    ``keep(pas faits, lire les poids)`` : appelé de temps en temps, pour qu'une autre machine puisse reprendre si celle-ci s'éteint."""
     check_plan(plan)
     steps = int(steps or plan["pas"])
     weights = list(weights) if weights is not None else start_weights(plan)
     if len(weights) != count(plan) or not rows:
         raise ValueError("Poids ou exemples incomplets.")
-    return (_train_numpy if numpy() else _train_plain)(plan, rows, steps, weights, check)
+    return (_train_numpy if numpy() else _train_plain)(plan, rows, steps, weights, check, keep)
 
 
-def _train_numpy(plan, rows, steps, weights, check):
+def _train_numpy(plan, rows, steps, weights, check, keep):
     np = numpy()
     L, D, P, C, f = plan["longueur"], plan["dim"], plan["positions"], plan["classes"], plan["f"]
     X, Y = np.array([r[0] for r in rows], dtype=np.int64), np.array([r[1] for r in rows], dtype=np.int64)
@@ -429,6 +431,8 @@ def _train_numpy(plan, rows, steps, weights, check):
     for step in range(1, steps + 1):
         if step % 10 == 1:
             check(step / steps)
+            if keep and step > 1:
+                keep(step - 1, lambda: np.concatenate([p.ravel() for p in params]).tolist())
         pick = rng.randint(0, len(rows), batch)
         x, y = X[pick], Y[pick]
         h = params[0][x].reshape(batch, L * D)
@@ -505,7 +509,7 @@ def _forward(plan, params, x, keep=False):
     return z, trace
 
 
-def _train_plain(plan, rows, steps, weights, check):
+def _train_plain(plan, rows, steps, weights, check, keep):
     """Sans numpy : lent mais sans rien à installer, pour les vieux appareils."""
     params = _split(plan, [float(w) for w in weights])
     P, C, D, layers, lr = plan["positions"], plan["classes"], plan["dim"], len(plan["couches"]), float(plan["lr"])
@@ -514,6 +518,8 @@ def _train_plain(plan, rows, steps, weights, check):
     rng, batch, losses = random.Random(plan.get("graine", 0) + 1), min(plan["lot"], len(rows)), []
     for step in range(1, steps + 1):
         check(step / steps)
+        if keep and step > 1:
+            keep(step - 1, lambda: flat(params))
         grads = [[[0.0] * len(r) for r in p] if isinstance(p[0], list) else [0.0] * len(p) for p in params]
         loss = 0.0
         for _ in range(batch):
@@ -576,10 +582,25 @@ def score(plan, weights, rows):
     return good / len(rows)
 
 
-def reseau(data, check=lambda done: None):
+class Keeper:
+    """Point de reprise d'un entraînement, au plus toutes les 10 secondes, et moins souvent pour un grand réseau : il voyage sur le réseau."""
+    PAUSE = 10
+
+    def __init__(self, write):
+        self.write, self.next = write, time.monotonic() + self.PAUSE
+
+    def __call__(self, steps, read):
+        if time.monotonic() < self.next:
+            return
+        weights = [round(w, 6) for w in read()]
+        self.write({"pas": steps, "poids": weights})
+        self.next = time.monotonic() + max(self.PAUSE, len(weights) / 10000)
+
+
+def reseau(data, check=lambda done: None, keep=None):
     """Tâche « reseau » : entraîne et rend les poids."""
     begin = time.perf_counter()
-    weights, loss, done = train(data["plan"], data["exemples"], data.get("pas"), data.get("poids"), check)
+    weights, loss, done = train(data["plan"], data["exemples"], data.get("pas"), data.get("poids"), check, keep)
     return {"poids": [round(w, 6) for w in weights], "perte": round(loss, 5), "exemples": done, "secondes": round(time.perf_counter() - begin, 2)}
 
 
@@ -1031,6 +1052,30 @@ def idle_seconds():
     return None
 
 
+def paused(s, L):
+    """Pourquoi une machine dans cet état, avec ces limites, ne doit pas calculer maintenant. Chaîne vide : elle peut."""
+    b, heat = s.get("battery") or {}, s.get("temp")
+    limit = L["chaleur"] or (70 if ANDROID else 90)
+    if b.get("present"):
+        if L["secteur"] and not b.get("plugged"):
+            return "attend d'être branché"
+        if not b.get("plugged") and (b.get("percent") or 0) < L["batterie"]:
+            return "batterie trop basse"
+        if (b.get("temp") or 0) >= 42:
+            return "batterie trop chaude"
+    elif L["secteur"] and b.get("unknown"):
+        return "batterie inconnue : installe Termux:API"
+    if heat and heat >= limit:
+        return "trop chaud (%d °C)" % heat
+    if any((g.get("temp") or 0) >= (L["chaleur"] or 88) for g in s.get("gpus") or ()):
+        return "carte graphique trop chaude"
+    if L["libre"]:
+        idle = idle_seconds()
+        if idle is not None and idle < QUIET:
+            return "attend que personne ne s'en serve"
+    return ""
+
+
 class Client:
     def __init__(self, config):
         self.config = config
@@ -1042,6 +1087,7 @@ class Client:
         for k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):       # numpy respecte aussi la limite de cœurs ; lu à son premier chargement
             os.environ.setdefault(k, str(self.threads()))
         self.lock, self.awake = threading.RLock(), False
+        self.saved = None                       # dernier point de reprise, pas encore envoyé au PC
 
     # ------------------------------------------------------------------ limites
     def threads(self):
@@ -1055,26 +1101,9 @@ class Client:
 
     def blocked(self):
         """Pourquoi l'appareil ne doit pas calculer maintenant, ou une chaîne vide."""
-        s, L = self.state, self.limits
-        b, heat = s.get("battery") or {}, s.get("temp")
-        limit = L["chaleur"] or (70 if ANDROID else 90)
-        if b.get("present"):
-            if L["secteur"] and not b.get("plugged"):
-                return "attend d'être branché"
-            if not b.get("plugged") and (b.get("percent") or 0) < L["batterie"]:
-                return "batterie trop basse"
-            if (b.get("temp") or 0) >= 42:
-                return "batterie trop chaude"
-        elif L["secteur"] and b.get("unknown"):
-            return "batterie inconnue : installe Termux:API"
-        if heat and heat >= limit:
-            return "trop chaud (%d °C)" % heat
-        if any((g.get("temp") or 0) >= (L["chaleur"] or 88) for g in s.get("gpus") or ()):
-            return "carte graphique trop chaude"
-        if L["libre"]:
-            idle = idle_seconds()
-            if idle is not None and idle < QUIET:
-                return "attend que personne ne s'en serve"
+        why = paused(self.state, self.limits)
+        if why:
+            return why
         if not self.share.alive() and self.host_busy():
             return "son propre Atlas répond en ce moment"
         return ""
@@ -1121,8 +1150,10 @@ class Client:
     def beat(self):
         """Donne des nouvelles au PC et applique sa réponse."""
         first = {} if self.described else {"info": describe()}         # v0.63.0 : carte ajoutée ou mémoire changée depuis la dernière fois
-        d = self.link.call("/battement", dict(self.report(), **first))
+        saved, self.saved = self.saved, None
+        d = self.link.call("/battement", dict(self.report(), **first, **({"reprise": saved} if saved else {})))
         self.described = True
+        self.met(d)
         self.limits = merge(d.get("limits"), self.config.get("limits"))
         if self.task and d.get("cancel") == self.task:
             self.cancelled.set()
@@ -1132,6 +1163,19 @@ class Client:
             self.config["hosts"] = list(self.link.hosts)
             save({**self.config, **(load() or {}), "hosts": self.config["hosts"]})     # Atlas a pu y noter d'autres choix entre-temps
         return d
+
+    def met(self, d):
+        """L'autre PC a répondu : cet Atlas le lit pour savoir quand prendre sa relève. « arret » : il a été arrêté exprès, personne ne le remplace."""
+        if not self.config.get("fixe"):
+            return
+        try:
+            (HOME / "vu").touch()
+            if d.get("arret"):
+                (HOME / "arret").touch()
+            elif (HOME / "arret").exists():
+                (HOME / "arret").unlink()
+        except OSError:
+            pass
 
     def beating(self):
         wait = 5
@@ -1201,7 +1245,7 @@ class Client:
         if name == "mesure":
             return dict(bench(self.threads(), self.check), reseau_pc=self.network())
         if name == "reseau":
-            return reseau(data, self.check)
+            return reseau(data, self.check, Keeper(lambda point: setattr(self, "saved", dict(point, id=task["id"]))))
         if name == "moteur":
             install_engine(self.check)
             return {"ok": True}
@@ -1326,7 +1370,7 @@ class Client:
     def work(self, task):
         begin = time.monotonic()
         with self.lock:
-            self.task, self.progress = task["id"], 0.0
+            self.task, self.progress, self.saved = task["id"], 0.0, None
             self.cancelled.clear()
         if ANDROID and not self.awake and shutil.which("termux-wake-lock"):
             self.awake = True
@@ -1334,7 +1378,7 @@ class Client:
         try:
             answer = {"id": task["id"], "result": self.perform(task)}
         except Stop:
-            answer = {"id": task["id"], "stopped": self.blocked() or "arrêt demandé"}
+            answer = {"id": task["id"], "stopped": self.blocked() or "arrêt demandé", "reprise": self.saved}
         except Exception as exc:
             answer = {"id": task["id"], "error": (str(exc) or type(exc).__name__)[:300]}
         finally:
@@ -1382,6 +1426,7 @@ class Client:
                     heard = heard or d
                     d = self.link.call("/tache", self.report(), 60)
                     wait = 1
+                    self.met(d)
                     if down:
                         down = False
                         say("Atlas répond de nouveau.")
@@ -1495,7 +1540,8 @@ def main(argv=None):
     d = sub.add_parser("demarrage", help="travailler dès que l'appareil s'allume")
     d.add_argument("choix", choices=["oui", "non"])
     sub.add_parser("retirer", help="tout effacer de cet appareil")
-    sub.add_parser("calcul", help="utilisé par Atlas sur le PC : une tâche sur l'entrée, son résultat sur la sortie")
+    c = sub.add_parser("calcul", help="utilisé par Atlas sur le PC : une tâche sur l'entrée, son résultat sur la sortie")
+    c.add_argument("--reprise", default="", help=argparse.SUPPRESS)
     args = p.parse_args(argv)
     if args.command == "relier":
         config = pair(args.invitation, args.nom)
@@ -1506,7 +1552,7 @@ def main(argv=None):
     if args.command == "calcul":
         task = json.loads(sys.stdin.buffer.read().decode())
         data, cores = task.get("data") or {}, os.cpu_count() or 1
-        out = bench(cores_for({"puissance": int(data.get("puissance") or 0)}, cores)) if task["kind"] == "mesure" else reseau(data)
+        out = bench(cores_for({"puissance": int(data.get("puissance") or 0)}, cores)) if task["kind"] == "mesure" else reseau(data, keep=Keeper(lambda point: secure_write(Path(args.reprise), json.dumps(point).encode())) if args.reprise else None)
         sys.stdout.write(json.dumps(out))
         return 0
     if args.command == "etat":

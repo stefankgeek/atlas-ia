@@ -5,6 +5,7 @@
 - « commun » : chaque appareil s'entraîne sur sa part des exemples, puis Atlas fait la moyenne des réseaux (apprentissage fédéré).
 
 Un appareil ne note jamais son propre travail : ce PC recalcule chaque note, puis passe le test scellé une seule fois, à la fin.
+L'expérience est gardée après chaque manche (v0.71.0) : elle reprend là après un arrêt, sur ce PC ou sur un PC relié (``releve.py``).
 Le réseau n'est intégré à DNGE que s'il ne fait pas moins bien que celui en service.
 """
 import json
@@ -12,6 +13,7 @@ import random
 import statistics
 import threading
 import time
+import uuid
 
 from ..background import Stopped
 from ..evolutive import eteint, inventer, tasks_data
@@ -26,6 +28,7 @@ def budget(cycles=1, multiplier=1):
 
 
 EVERY = 900             # une expérience par quart d'heure au plus, sur les appareils libres
+GRACE, OLD = 60, 7 * 86400     # au démarrage, laisse à un PC relié le temps de rendre ce qu'il a continué ; une expérience d'une semaine ne reprend plus
 SIZES = ([48], [96], [160], [64, 64], [128, 64], [96, 96], [192, 96], [64, 64, 64])
 
 
@@ -163,7 +166,37 @@ def deepen(p, weights):
     return appareil.check_plan(q), [*weights[:cut], *(1.0 if i == j else 0.0 for i in range(n) for j in range(n)), *[0.0] * n, *weights[cut:]]
 
 
+def clean_state(data, remote=False):
+    """Vérifie une expérience gardée, ou reçue d'un autre PC. ValueError si elle ne tient pas debout."""
+    try:
+        s = data["etat"]
+        cycles, multiplier = budget(data["cycles"], data["multiplier"])
+        out = {"id": str(data["id"])[:40], "name": str(data["name"])[:80], "how": data["how"], "seed": int(data["seed"]) % 2 ** 31, "alone": data["alone"] is True, "cycles": cycles, "multiplier": multiplier, "at": float(data["at"])}
+        rounds = [[int(a), int(b)] for a, b in s.get("rounds") or []]
+        if out["how"] not in HOWS or len(rounds) > 3 or any(not 1 <= a <= 5000 or not 1 <= b <= 8 for a, b in rounds) or type(s["k"]) is not int or s["k"] < 1:
+            raise ValueError
+        units = 10 * cycles * multiplier if out["how"] == "commun" else (len(rounds) + cycles - 1) * multiplier
+        if s["k"] > units or not rounds and out["how"] != "commun":
+            raise ValueError
+
+        def row(r):
+            p = appareil.check_plan(r["plan"])
+            if not valid_weights(r["poids"], appareil.count(p)) or not 0 <= r["validation"] <= 1:
+                raise ValueError
+            return {"plan": p, "poids": r["poids"], "validation": r["validation"], **({"origine": str(r["origine"])[:40], "ajoutés": int(r["ajoutés"])} if "origine" in r else {})}
+        state = {"k": s["k"], "rounds": rounds, "rows": [row(r) for r in s["rows"][:8]], "best": row(s["best"]), "donor": row(s["donor"]) if s.get("donor") else None,
+                 "work": {} if remote else dict(s.get("work") or {}), "table": [] if remote else list(s.get("table") or [])}
+        if not state["rows"]:
+            raise ValueError
+        return {**out, "etat": state}
+    except (KeyError, TypeError, ValueError, AttributeError, OverflowError):
+        raise ValueError("Expérience gardée illisible.") from None
+
+
 class Learning:
+    run = saved = current = None                # l'expérience en cours, celle à reprendre, et où en est la première
+    relayed = False                             # expérience d'un autre PC, faite pendant son absence
+
     def __init__(self, parc):
         self.parc, self.folder = parc, parc.file.parent / "parc-reseaux"
         self.cancel, self.lock = threading.Event(), threading.Lock()
@@ -172,6 +205,11 @@ class Learning:
         self.completed, self.units, self.started, self.elapsed, self.outcome = 0, 0, 0., 0., ""
         self.ready, self.pending, self.last_connect = set(), set(), 0.
         self.alone = False                      # vrai : les appareils travaillent sans ce PC, tant qu'il en reste un
+        self.born = time.monotonic()
+        try:
+            self.saved = clean_state(json.loads((self.folder / "encours.json").read_text(encoding="utf-8")))
+        except (OSError, ValueError):
+            self.saved = None
         try:
             self.report = json.loads((self.folder / "dernier.json").read_text(encoding="utf-8"))
         except (OSError, ValueError):
@@ -247,7 +285,7 @@ class Learning:
 
     def due(self, force=False):
         """Une expérience périodique, ou dès qu'un appareil compatible devient disponible."""
-        if self.running or not force and time.time() - self.last_run < EVERY:
+        if self.running or self.saved or not force and time.time() - self.last_run < EVERY:
             return False
         turn = int(time.time() // EVERY)
         names = self._names()
@@ -271,7 +309,53 @@ class Learning:
         r = store and store.one("SELECT metrics FROM networks WHERE domain=? AND state='actif' ORDER BY id DESC LIMIT 1", (name,))
         return json.loads(r["metrics"]).get("test_scellé", 0) if r else None
 
-    def launch(self, name, how, seed=None, alone=False, cycles=1, multiplier=1):
+    # ------------------------------------------------------------------ reprise après un arrêt
+    def remember(self, k, **state):
+        """Après chaque manche : de quoi repartir d'ici si ce PC s'éteint."""
+        if not self.run:
+            return
+        self.current = {**self.run, "at": time.time(), "etat": {"k": k, "rounds": [], "rows": [], "donor": None, **state}}
+        if not self.relayed:
+            self.folder.mkdir(parents=True, exist_ok=True)
+            secure_write(self.folder / "encours.json", json.dumps(self.current, ensure_ascii=False).encode())
+
+    def forget(self):
+        self.saved = None
+        try:
+            (self.folder / "encours.json").unlink()
+        except OSError:
+            pass
+
+    def recover(self):
+        """Reprend l'expérience que l'arrêt d'Atlas avait coupée. Vrai si elle est repartie."""
+        s = self.saved
+        if not s or self.running or self.parc.mates() and time.monotonic() - self.born < GRACE:
+            return False
+        if time.time() - s["at"] > OLD or not self.resume_from(s):
+            self.forget()
+            return False
+        self.saved = None
+        self.parc.say(f"L'expérience interrompue reprend à la manche {s['etat']['k'] + 1}.")
+        return True
+
+    def resume_from(self, s, relayed=False):
+        """Relance une expérience gardée. Faux si son exercice n'existe pas ici, ou s'il est éteint."""
+        try:
+            task = self._task(s["name"])
+            plans = [r["plan"] for r in (*s["etat"]["rows"], s["etat"]["best"])]
+            if any(p[k] != task[t] for p in plans for k, t in (("longueur", "length"), ("positions", "positions"), ("classes", "classes"))):
+                return False
+            self.launch(s["name"], s["how"], s["seed"], s["alone"], s["cycles"], s["multiplier"], s, relayed)
+            return True
+        except ValueError:
+            return False
+
+    def hand_over(self):
+        """L'autre PC est revenu : on s'arrête, et ce qui est fait lui sera rendu."""
+        if self.running and self.relayed:
+            self.cancel.set()
+
+    def launch(self, name, how, seed=None, alone=False, cycles=1, multiplier=1, state=None, relayed=False):
         cycles, multiplier = budget(cycles, multiplier)
         if how not in HOWS:
             raise ValueError("Méthode inconnue.")
@@ -282,19 +366,32 @@ class Learning:
             self.running, self.error, self.progress, self.message = True, "", 0.0, "Préparation…"
             self.cycles, self.multiplier = cycles, multiplier
             self.completed, self.units, self.started, self.elapsed, self.outcome = 0, 0, time.monotonic(), 0., ""
-            self.alone = alone
+            self.alone, self.relayed, self.current = alone, relayed, None
+            if not state:
+                self.forget()                   # une nouvelle expérience remplace celle qui attendait
+            seed = random.randrange(10 ** 6) if seed is None else seed
+            self.run = {"id": state["id"] if state else uuid.uuid4().hex, "name": name, "how": how, "seed": seed, "alone": alone, "cycles": cycles, "multiplier": multiplier}
             self.cancel.clear()
-        threading.Thread(target=self._work, args=(name, task, how, random.randrange(10 ** 6) if seed is None else seed), daemon=True).start()
+        threading.Thread(target=self._work, args=(name, task, how, seed, state and state["etat"]), daemon=True).start()
 
     def stop(self):
         if self.running:
             self.cancel.set()
             self.message = "Arrêt demandé…"
 
-    def _work(self, name, task, how, seed):
-        begin = time.monotonic()
+    def _work(self, name, task, how, seed, state=None):
+        begin, kept = time.monotonic(), None
         try:
-            best = {"concours": self.contest, "commun": self.together, "agrandir": self.bigger, "continuer": self.continue_training}[how](name, task, seed)
+            if state:
+                # Les notes sont refaites ici : celles d'un autre PC ne font jamais foi.
+                for r in (*state["rows"], state["best"], *([state["donor"]] if state["donor"] else [])):
+                    r["validation"] = round(appareil.score(r["plan"], r["poids"], task["valid"]), 4)
+                self.completed = state["k"]
+                best = self.together(name, task, seed, state) if how == "commun" else self.race(name, task, state["rows"], state["rounds"], state)
+                if best.get("origine"):
+                    best["origine"] = f"croissance : {best['origine']}, mini-datacenter"
+            else:
+                best = {"concours": self.contest, "commun": self.together, "agrandir": self.bigger, "continuer": self.continue_training}[how](name, task, seed)
             self.check()
             self.message = "Examen scellé et comparaison avec le réseau en service…"
             best["test_scelle"] = round(appareil.score(best["plan"], best["poids"], task["sealed"]), 4)
@@ -317,6 +414,11 @@ class Learning:
             self.message, self.outcome = "Expérience interrompue.", "failed"
         finally:
             self.elapsed = time.monotonic() - begin
+            if self.relayed:
+                self.parc.relay.finished(self.run["id"], self.current, kept, self.outcome)
+            elif not self.parc.closing.is_set():
+                self.forget()                   # finie, ratée ou arrêtée par la personne : rien à reprendre
+            self.current = None
             self.running, self.last_run = False, time.time()
 
     def _send(self, jobs, work, share, start, size):
@@ -329,15 +431,19 @@ class Learning:
             self.progress = min(.99, start + size * done[0] / len(jobs))
         ids = [self.parc.queue.add("reseau", j, share + " : " + label(j["plan"])) for j in jobs]
         rows = []
-        for j, t in zip(jobs, self.parc.queue.gather(ids, self.check, 3600, each)):
+        for j, t in zip(jobs, self.parc.queue.gather(ids, self.check, None if self.relayed else 3600, each)):
             r = t.get("result")
             good = (t["state"] == "fait" and isinstance(r, dict)
                     and valid_weights(r.get("poids"), appareil.count(j["plan"])))
             if good:
-                w = work.setdefault(t["device"], {"taches": 0, "exemples": 0, "secondes": 0.0})
-                w["taches"] += 1
-                w["exemples"] += j["pas"] * min(j["plan"]["lot"], len(j["exemples"]))
-                w["secondes"] = round(w["secondes"] + t["seconds"], 1)
+                # Chacun est crédité de ce qu'il a fait, même celui qui s'est éteint avant la fin.
+                before = t.get("parts", [])
+                parts = [*before, {"device": t["device"], "pas": j["pas"] - sum(p["pas"] for p in before), "secondes": t["seconds"]}]
+                for part in parts:
+                    w = work.setdefault(part["device"], {"taches": 0, "exemples": 0, "secondes": 0.0})
+                    w["exemples"] += part["pas"] * min(j["plan"]["lot"], len(j["exemples"]))
+                    w["secondes"] = round(w["secondes"] + part["secondes"], 1)
+                work[t["device"]]["taches"] += 1
             rows.append((r["poids"] if good else None, t))
         return rows
 
@@ -379,8 +485,9 @@ class Learning:
         p = {**p, "graine": seed}
         return self.race(name, task, [{"plan": p, "poids": saved["poids"]}], ((1500, 1),))
 
-    def race(self, name, task, rows, rounds):
-        work, table = {}, {}
+    def race(self, name, task, rows, rounds, state=None):
+        state = state or {"k": 0, "best": None, "donor": None, "work": {}, "table": []}
+        work, table = state["work"], {r["network"]: r for r in state["table"]}
         # Conserver les manches d'origine pour 1 ×1. Les répétitions poursuivent
         # le même réseau, en tranches courtes, et non un seul calcul démesuré.
         stages = [(steps, keep if j == self.multiplier - 1 else None)
@@ -388,8 +495,8 @@ class Learning:
         initial = len(stages)
         stages += [(rounds[-1][0], 1)] * ((self.cycles - 1) * self.multiplier)
         self.units = len(stages)
-        best = donor = None
-        for k, (steps, keep) in enumerate(stages):
+        best, donor = state["best"], state["donor"]
+        for k, (steps, keep) in list(enumerate(stages))[state["k"]:]:
             self.check()
             self.message = f"Manche {k + 1} sur {self.units} : {len(rows)} réseaux en course."
             extra = self.multiplier > 1 or k >= initial
@@ -411,18 +518,21 @@ class Learning:
                 self.checkpoint(name, best)
             donor=alternative_network(best,successful+([donor] if donor else []))
             self.completed = k + 1
+            self.remember(k + 1, rounds=rounds, rows=rows, best=best, donor=donor, work=work, table=list(table.values()))
         return {**best, **({"donneur":donor} if donor else {}), "travail": work, "table": sorted(table.values(), key=lambda r: (-r["round"], -r["valid"]))}
 
-    def together(self, name, task, seed):
+    def together(self, name, task, seed, state=None):
         """Entraînement fédéré : redistribution entre les appareils au début de chaque tour."""
         p, work, table = plan(task, [128, 64], 12, "relu", 0.003, 3000, seed), {}, []
         saved = self.resume(name)
         weights = saved["poids"] if saved and saved["plan"] == p else appareil.start_weights(p)
+        if state:
+            p, weights, work, table = state["rows"][0]["plan"], state["rows"][0]["poids"], state["work"], state["table"]
         rows = list(task["train"])
         random.Random(seed).shuffle(rows)
-        best, rounds = None, 10 * self.cycles * self.multiplier
+        best, rounds = state and state["best"], 10 * self.cycles * self.multiplier
         self.units = rounds
-        for k in range(rounds):
+        for k in range(state["k"] if state else 0, rounds):
             self.check()
             if k:
                 random.Random(seed+k).shuffle(rows)
@@ -443,6 +553,7 @@ class Learning:
                 best = {"plan": p, "poids": weights, "validation": note}
                 self.checkpoint(name, best)
             self.completed = k + 1
+            self.remember(rounds if note == 1 and self.cycles == self.multiplier == 1 else k + 1, rows=[{"plan": p, "poids": weights, "validation": note}], best=best, work=work, table=table)
             if note == 1 and self.cycles == self.multiplier == 1:
                 break
         return {**best, "travail": work, "table": table[::-1]}
