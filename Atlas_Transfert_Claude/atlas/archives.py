@@ -369,9 +369,12 @@ def split_members(content):
 
 
 def member_path(path, safe_name):
-    """Chemin sans lettre de disque, ni « .. », ni nom réservé de Windows."""
-    parts = [p for p in str(path).replace("\\", "/").replace(":", "_").split("/") if p not in ("", ".", "..")]
-    return "/".join(safe_name(p, "fichier").lstrip("-@") or "fichier" for p in parts[-8:]) or "fichier.txt"
+    """Chemin sans lettre de disque, ni « .. », ni nom réservé de Windows. « .gitignore » garde son point."""
+    parts = [p for p in str(path).replace("\\", "/").replace(":", "_").split("/") if p.strip(" .")][-40:]
+    clean = [("." if re.match(r"\.\w", p) else "") + safe_name(p, "fichier") for p in parts]
+    if clean:                       # un premier nom en « - » ou « @ » serait pris pour une option par 7-Zip ou tar
+        clean[0] = clean[0].lstrip("-@") or "fichier"
+    return "/".join(clean) or "fichier.txt"
 
 
 def unique(files):

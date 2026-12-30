@@ -41,6 +41,7 @@ from .evolutive.controller import Evolutive
 from .setup_auto import Setup
 from . import fidelite, reprise
 from .files import CannotCreate, Files, build, card
+from .dossiers import Folders
 from .projects import Projects
 from .online import Online, is_online, local_only
 from .installed import Installed
@@ -53,7 +54,7 @@ from .neural_live import paquets
 
 STATIC = Path(__file__).parent / "static"
 DATA = Path(os.getenv("LOCALAPPDATA", Path.home() / ".local/share")) / "Atlas IA Local"
-SCREEN = ("/app.js","/code.js","/agent.js","/telecharger.js","/atelier.js","/savoir.js","/puce.js","/parc.js","/voisins.js","/copies.js","/noyau.js","/creations.js","/creations.css","/erreurs.js","/puissance.js","/puissance.css","/neural.js","/neural-page.js","/style.css","/themes.css","/atelier.css","/parc.css","/noyau.css","/neural.css")   # fichiers de l'interface
+SCREEN = ("/app.js","/dossiers.js","/code.js","/agent.js","/telecharger.js","/atelier.js","/savoir.js","/puce.js","/parc.js","/voisins.js","/copies.js","/noyau.js","/creations.js","/creations.css","/erreurs.js","/puissance.js","/puissance.css","/neural.js","/neural-page.js","/style.css","/themes.css","/atelier.css","/parc.css","/noyau.css","/neural.css")   # fichiers de l'interface
 PUCE = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'"   # puces imitées : du calcul, sans aucun accès au réseau ni aux données
 QUIET = {"/api/neural","/api/neural/window"}   # Atlas Neural Live ne se montre pas lui-même
 MAX_BODY = 36 * 1024 * 1024   # fichiers joints de 25 Mo encodés en base64
@@ -163,6 +164,7 @@ class State:
         self.learner.no_model=lambda:self.evolutive.mode=="strict"
         # Autodiagnostic au démarrage : réparations légères automatiques, le reste en un clic.
         self.files=Files(path)
+        self.folders=Folders(self.files)
         self.memory.forget_files=self.files.forget
         from .mcp import Connectors
         self.connectors=Connectors(path,self.files.work)   # v0.9.7 : connecteurs MCP
@@ -1183,13 +1185,15 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(self.state.downloads.reveal(data.get("folder")))
             elif path == "/api/files/upload":
                 self.json(self.state.files.upload(str(data.get("name","")),str(data.get("data","")),str(data.get("password") or "") or None))
+            elif path == "/api/files/folder":
+                self.json(self.state.folders.step(data))      # v0.72.0 : un dossier entier, par petits lots
             elif path == "/api/files/preview":
                 self.json(self.file_preview(data))
             elif path == "/api/files/create":
                 folder=self.project_folder(data)
                 self.json(self.state.files.create(str(data.get("name","")),str(data.get("content","")),save=data.get("save") is True,folder=folder))
             elif path == "/api/files/archive":
-                self.json(self.state.files.archive(str(data.get("name","")),data.get("files"),save=data.get("save") is True,folder=self.project_folder(data)))
+                self.json(self.state.files.archive(str(data.get("name","")),data.get("files"),save=data.get("save") is True,folder=self.project_folder(data),base=str(data.get("base") or "") or None))
             elif path == "/api/files/open":
                 self.json(self.state.files.open_workspace(str(data.get("name","")),self.project_folder(data),str(data.get("password") or "") or None))
             elif path.startswith("/api/projects/"):

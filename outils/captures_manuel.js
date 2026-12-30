@@ -56,6 +56,16 @@ dialog[open]{position:absolute!important;margin:20px auto!important;max-height:n
     const pdf="%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents 4 0 R/Resources<</Font<</F<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>>>>>>>endobj\n4 0 obj<</Length "+text.length+">>stream\n"+text+"\nendstream endobj\ntrailer<</Root 1 0 R/Size 5>>\nstartxref\n0\n%%EOF";
     await attachFiles([photo,new File([pdf],"facture.pdf"),new File(["Mois;Ventes;Achats\nJanvier;1200;800\nFévrier;1350;760\nMars;1580;910\nAvril;1490;870\n"],"ventes.csv")]);
   };
+  PREPARE["joindre-dossier"]=async()=>{
+    const files={"README.md":"# Jeu de course\nUn petit jeu en Python.\n","src/main.py":"from piste import Piste\n\nPiste().lancer()\n","src/piste.py":"class Piste:\n    def lancer(self):\n        print('Partez !')\n","tests/test_piste.py":"import unittest\n","images/voiture.svg":"<svg xmlns='http://www.w3.org/2000/svg'/>"};
+    await attachFolder(Object.entries(files).map(([p,t])=>({path:"JeuDeCourse/"+p,file:new File([t],p.split("/").pop())})));$("prompt").value="Ajoute un chronomètre dans src/piste.py, sans rien simplifier.";
+  };
+  PREPARE["dossier-complet"]=async()=>{
+    const files={"README.md":"# Jeu de course\nUn petit jeu en Python.\n","src/main.py":"from piste import Piste\n\nPiste().lancer()\n","src/piste.py":"class Piste:\n    def lancer(self):\n        print('Partez !')\n","tests/test_piste.py":"import unittest\n","images/voiture.svg":"<svg xmlns='http://www.w3.org/2000/svg'/>"};
+    await attachFolder(Object.entries(files).map(([p,t])=>({path:"JeuDeCourse/"+p,file:new File([t],p.split("/").pop())})));
+    const joined=state.attachments;state.attachments=[];renderAttachments();$("prompt").value="";state.chat=1;
+    state.messages=[{id:1,role:"user",content:"Ajoute un chronomètre dans src/piste.py, sans rien simplifier.",metadata:{files:joined}},{id:2,role:"assistant",metadata:{model:"qwen3:8b"},content:"Le chronomètre est ajouté, avec son test.\n\n```fichier:JeuDeCourse/src/piste.py\nimport time\n\nclass Piste:\n    def lancer(self):\n        self.depart = time.monotonic()\n        print('Partez !')\n```\n\n```fichier:JeuDeCourse/tests/test_chrono.py\nimport unittest\n```"}];
+    renderMessages();document.querySelector(".folder-card details").open=true;await new Promise(r=>setTimeout(r,800));document.querySelector(".folder-card").scrollIntoView({block:"end"})};
   PREPARE["explorateur-fiches"]=async()=>{$("explorer-dialog").showModal();await loadExplorer();for(const d of $("explorer-trips").querySelectorAll("details"))d.open=true};
   PREPARE["savoir-technique"]=async()=>{await savoir.launch();$("savoir-text").value="PS4 lumière bleue";$("savoir-form").requestSubmit()};
   PREPARE["fichier-protege"]=()=>{askPassword("bulletin-de-paie.pdf","Ce PDF est protégé par un mot de passe.");$("file-password").value="exemple"};

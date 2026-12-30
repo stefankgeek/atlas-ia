@@ -27,7 +27,8 @@ let downloadJob=null;
 // job : {name, size, blob} ou {name, size, names, project} ; bundle : le .zip réunit plusieurs fichiers.
 async function runDownload(job){
   try{
-    const c=await api("/api/downloads");job.packed=!job.bundle&&(job.names?job.names.length===1:true)&&ARCHIVE.test(job.name);
+    const c=await api("/api/downloads");if(job.zip)Object.assign(c,{compress:true,format:".zip"});      // un dossier complet part en .zip, sauf autre choix
+    job.packed=!job.bundle&&(job.names?job.names.length===1:true)&&ARCHIVE.test(job.name);
     if(!c.ask){try{await saveDownload(job,c);return true}catch(e){job.error=e.message}}      // dossier débranché, par exemple : on redemande
     return await new Promise(done=>{downloadJob={...job,done};showDownload(c)});
   }catch(e){dialogError(e);return false}
