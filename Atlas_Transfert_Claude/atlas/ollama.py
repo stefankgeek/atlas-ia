@@ -59,7 +59,20 @@ def environment(path=None):
     return env
 
 
+MAPPED = {"off": False}  # v0.75.1 : posé au démarrage du moteur (voir ``unmapped``)
+
+
+def unmapped(path, data):
+    """Sous Windows, llama.cpp garde tout le fichier de l'IA ouvert en mémoire, même quand elle est entière sur la carte graphique : une IA de
+    12 Go prend alors 12 Go de mémoire vive pour rien. ``use_mmap`` à faux le fait lire puis fermer. Toutes les demandes doivent le dire : un
+    réglage différent recharge l'IA. Sans carte graphique, le fichier ouvert reste le meilleur choix : Windows peut le relire du disque."""
+    if not MAPPED["off"] or path not in ("/api/chat", "/api/generate") or not data or data.get("keep_alive") == 0 or (data.get("options") or {}).get("num_gpu") == 0:
+        return data
+    return {**data, "options": {"use_mmap": False, **(data.get("options") or {})}}
+
+
 def request(path, data=None, timeout=10, method=None):
+    data = unmapped(path, data)
     body = json.dumps(data).encode() if data is not None else None
     req = urllib.request.Request(BASE + path, data=body, method=method,
                                  headers={"Content-Type": "application/json"})
@@ -273,6 +286,9 @@ class Engine(Installer):
             if gone:                    # v0.32.0 : disque débranché, ne pas laisser le moteur créer un dossier vide
                 self.status_message = gone
                 return
+            from . import gpu
+            cards = [*(self.hw.get("gpu") or []), *(self.hw.get("gpu_other") or [])]
+            MAPPED["off"] = os.name == "nt" and bool(cards) and gpu.load(self.path)["device"] != "cpu"
             exe = executable()
             if not exe:
                 self.status_message = "Ollama non détecté. Installe Ollama pour Windows, puis clique sur Démarrer le moteur."

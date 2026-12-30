@@ -30,8 +30,7 @@ const relire=(()=>{
     $("reread-undo").classList.toggle("hidden",!r.undo);$("reread-prev").disabled=!offset;$("reread-next").disabled=offset+PAGE>=r.total;
   }
   function show(r){
-    const busy=r.left>0;$("reread-bar").classList.toggle("hidden",!busy);if(busy){$("reread-bar").max=r.total;$("reread-bar").value=r.done}
-    $("reread-progress").textContent=review.line(r);
+    const busy=r.left>0;suivi.draw("reread","relecture",r,"reread-progress");
     for(const id of ["reread-pause","reread-stop"])$(id).classList.toggle("hidden",!busy);
     $("reread-pause").textContent=r.paused?"Reprendre":"Pause";$("reread-pause").dataset.on=r.paused?"1":"";
     const mark=r.done+"/"+r.left;if(!seen)seen=mark;
@@ -39,11 +38,12 @@ const relire=(()=>{
   }
   const load=async()=>show(await api("/api/skills/relecture"));
   async function start(redo=false){
-    if(!redo&&total>100&&!confirm("Faire relire "+n(total)+" textes par ton IA locale ?\n\nLes fiches d'Atlas passent en premier, tes documents en dernier. Ce qui a déjà un avis est sauté. Des milliers de textes demandent des heures, parfois des jours : tu peux continuer à discuter, mettre en pause ou fermer Atlas."))return;
-    $("reread-start").disabled=true;
+    try{if(!await suivi.ready("faire relire"))return}catch(e){return dialogError(e)}
+    if(!redo&&total>100&&!confirm("Faire relire "+n(total)+" textes par ton IA locale ?\n\nLes fiches d'Atlas passent en premier, tes documents en dernier. Ce qui a déjà un avis est sauté. Des milliers de textes demandent des heures, parfois des jours."+($("reread-kind").value?"":" Pour aller plus vite, annule et choisis « Fiches écrites par Atlas » dans « Quoi ».")+"\n\nTu peux continuer à discuter, mettre en pause ou fermer Atlas."))return;
+    suivi.check("reread","relecture");$("reread-start").disabled=true;$("reread-job").classList.remove("hidden");$("reread-title").textContent="Relecture · Démarrage";$("reread-progress").textContent="Atlas prépare la liste.";$("reread-bar").classList.remove("hidden");$("reread-bar").removeAttribute("value");
     try{const r=await api("/api/relecture/notes/start",{...which(),redo});
       if(!r.added&&r.already&&!redo&&confirm("Ces textes ont déjà un avis. Les faire relire de nouveau ?"))return await start(true);
-      await load()}catch(e){dialogError(e)}finally{$("reread-start").disabled=!total}
+      await load();$("reread-job").scrollIntoView({block:"nearest"});suivi.started("relecture")}catch(e){load().catch(()=>{});dialogError(e)}finally{$("reread-start").disabled=!total}
   }
   async function all(on){
     const body={...which(),on};
@@ -64,6 +64,7 @@ const relire=(()=>{
     offset=0;list().catch(dialogError);load().catch(()=>{});clearInterval(timer);
     timer=setInterval(()=>{if(!$("memory-dialog").open){clearInterval(timer);return}load().catch(()=>{})},2500);
   }
+  suivi.after.push(()=>{if($("memory-dialog").open)load().catch(()=>{})});
   for(const id of ["memory-open","quick-memory"])$(id).addEventListener("click",opened);
   $("creations-reread").onclick=()=>{
     $("creations-dialog").close();$("reread-query").value="";$("reread-avis").value="";$("reread-state-filter").value="";$("reread-kind").value="fiches";

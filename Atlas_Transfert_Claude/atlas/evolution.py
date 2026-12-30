@@ -582,7 +582,7 @@ class Evolution:
                 if not self.config.get("enabled") or self.running or self.power and self.power.paused:continue
                 if time.time()-self.config.get("last_attempt",0)<self.config.get("interval_hours",24)*3600:continue
                 if time.monotonic()-self.engine.last_activity<600:continue
-                if self.calm is not None and self.calm.must_wait():continue   # v0.57.0 : la personne se sert du PC
+                if self.calm is not None and (self.calm.must_wait() or self.calm.share.yields()):continue   # v0.57.0 : la personne se sert du PC
                 stats=self.experience.stats()
                 if not stats["ready"] or stats["digest"]==self.config["last_digest"]:continue
                 if stats["total"]-self.config["last_count"]<self.config["min_new"] and self.config["last_digest"]:continue

@@ -120,19 +120,19 @@ Comment: Ouvre « Configuration », partie « Horaire ». | Coche « Changer de 
 Exemple: « Puissant » de 22 h à 7 h, et « Silencieux » le reste du temps.
 Conseil: Atlas doit être ouvert et le PC allumé. Pendant l'horaire, une limite changée dans un autre écran est refusée, avec un message : elle serait effacée aussitôt. Même heure aux deux endroits : le profil vaut toute la journée.
 
-## protection-pc | Protéger mon PC de la chaleur
+## protection-pc | Protéger mon PC de la chaleur et du manque de mémoire
 ouvre: protection-open
 fenetre: protection-dialog
 reglages: protection-enabled protection-gpu protection-cpu protection-ram
 montre: #protection-form
-questions: mon pc chauffe trop ; limite de température ; température de la carte graphique ; protéger mon pc ; atlas s'est arrêté tout seul
+questions: mon pc chauffe trop ; limite de température ; température de la carte graphique ; protéger mon pc ; atlas s'est arrêté tout seul ; il ne reste plus de mémoire vive ; l'apprentissage est en attente par manque de mémoire
 mots: chaleur chauffe température limite protection surchauffe mémoire vive saturation
 voir: windows-fluide tout-arreter charge-pc limites-guardian
-Pendant qu'il travaille, Atlas surveille la chaleur et la mémoire vive. Au-delà de tes limites, il arrête tout et te dit pourquoi.
+Pendant qu'il travaille, Atlas surveille la chaleur et la mémoire vive. Si la mémoire manque, il met d'abord son travail de fond en attente. S'il chauffe trop, il arrête tout et te dit pourquoi.
 Pourquoi: Une IA fait travailler la carte graphique à fond pendant longtemps, et un PC sans mémoire libre se fige.
 Comment: Ouvre « Paramètres », puis « Protection du PC ». | Regarde les valeurs du moment. | Change une limite, puis « Enregistrer ».
-Exemple: Avec 90 °C pour la carte graphique, Atlas s'arrête si trois mesures de suite atteignent 90 °C, soit environ 15 secondes.
-Conseil: « Non lisible » veut dire que ton PC ne donne pas cette température aux programmes. C'est toujours le cas du processeur sous Windows. Ta carte et ton processeur ont aussi leur propre protection.
+Exemple: La mémoire se remplit pendant une relecture : Atlas retire l'IA de la mémoire, attend, puis reprend tout seul là où il en était. Avec 90 °C pour la carte graphique, Atlas s'arrête si trois mesures de suite atteignent 90 °C, soit environ 15 secondes.
+Conseil: Atlas arrête tout si la pause ne suffit pas, ou s'il en faut plus de trois en une heure. Appuie alors sur « Reprendre ». Avant une relecture ou un index, il regarde aussi la mémoire et le disque : il te prévient, et le travail démarre quand même. « Non lisible » veut dire que ton PC ne donne pas cette température aux programmes. C'est toujours le cas du processeur sous Windows. Ta carte et ton processeur ont aussi leur propre protection.
 
 ## windows-fluide | Garder Windows fluide
 ouvre: protection-open
@@ -158,7 +158,7 @@ voir: configuration extreme charge-pc activite atlas-lent
 Pourquoi: Ton PC retrouve toute sa puissance, par exemple avant un jeu.
 Comment: Appuie sur « Tout arrêter ». | Lis la ligne en haut du chat : elle dit ce qui a été arrêté. | Le bouton devient « Reprendre ». Appuie dessus pour relancer ce qui était coupé, avec tes réglages de base. | Le chat répond toujours : ta prochaine question recharge l'IA.
 Exemple: Réponse, téléchargement, Studio, Explorateur, Professeur, Examen, Tableau de notes, veille web, entraînement, Extrême, intelligence évolutive et prêt de ce PC s'arrêtent ensemble.
-Conseil: Rien n'est effacé et le téléchargement reprendra où il en était. Même après une fermeture d'Atlas, les apprentissages et les travaux programmés attendent « Reprendre ». Un simple rappel sonne quand même. « Reprendre » laisse Extrême éteint et ne relance pas une séance que tu avais lancée à la main. La protection contre la chaleur arrête tout de la même façon. L'installation d'un logiciel, comme Docker, va jusqu'au bout pour ne pas l'abîmer.
+Conseil: Rien n'est effacé et le téléchargement reprendra où il en était. Même après une fermeture d'Atlas, les apprentissages et les travaux programmés attendent « Reprendre ». Un simple rappel sonne quand même. « Reprendre » laisse Extrême éteint et ne relance pas une séance que tu avais lancée à la main. La protection contre la chaleur arrête tout de la même façon. Une relecture ou un index arrêté ainsi l'affiche, avec un bouton « Reprendre ». L'installation d'un logiciel, comme Docker, va jusqu'au bout pour ne pas l'abîmer.
 
 ## tout-installer | Tout installer en une fois
 ouvre: diag-open
@@ -241,11 +241,11 @@ reglages: vault-db
 questions: comment sauvegarder ; faire une sauvegarde ; copier mes conversations ; backup ; changer de pc
 mots: sauvegarde backup copie restaurer
 voir: dossier-donnees bibliotheque-externe projet-exporter
-Atlas peut copier sa base complète, conversations comprises, sur plusieurs disques ou NAS. La sauvegarde portable (opt-in) conserve aussi les données d'apprentissage et les réseaux entraînés.
+Atlas peut copier sa base complète, conversations comprises, sur plusieurs disques ou NAS. La sauvegarde portable (opt-in) conserve aussi l'index de la mémoire, le lexique, les données d'apprentissage et les réseaux entraînés.
 Pourquoi: Si ton disque tombe en panne, tu ne perds pas tes conversations.
 Comment: Branche ton disque ou monte le partage de ton NAS. | Ouvre « Disques & NAS » et écris le dossier. | Coche « Activer l'archivage automatique » et « Sauvegarder aussi la base complète ». | Pour les acquis neuronaux et les autres données personnelles, coche aussi « Sauvegarde portable ». | Appuie sur « Enregistrer », puis « Synchroniser maintenant ».
 Exemple: Dossier D:\SauvegardeAtlas, synchronisation toutes les 30 minutes.
-Conseil: Cette copie contient tes conversations privées. Choisis un dossier que toi seul peux lire.
+Conseil: L'index sauvegardé retient ce qui est déjà lu : après une reprise, Atlas ne recalcule que ce qui manque. Cette copie contient tes conversations privées. Choisis un dossier que toi seul peux lire.
 
 ## mises-a-jour | Mettre Atlas à jour
 ouvre: -
@@ -316,7 +316,7 @@ fenetre: activity-dialog
 questions: que fait atlas en ce moment ; voir ce qui se passe en mémoire ; à quoi sert l'activité en direct ; quel modèle est chargé en mémoire
 mots: activité direct défiler terminal console mémoire vive journal temps réel
 voir: neural-live fenetre-noire charge-pc atlas-lent journal
-Chaque action d'Atlas s'affiche sur une ligne, avec l'heure : modèle chargé ou retiré de la mémoire, question traitée, souvenir enregistré, apprentissage, téléchargement, erreur.
+Chaque action d'Atlas s'affiche sur une ligne, avec l'heure : modèle chargé ou retiré de la mémoire, question traitée, souvenir enregistré, apprentissage, avancement de la relecture et de l'index, téléchargement, erreur.
 Pourquoi: Tu sais si Atlas travaille, ce qui occupe la mémoire de ton PC, et pourquoi il est lent.
 Comment: Ouvre « Paramètres », « Plus d'outils », puis « Activité en direct ». | Laisse les lignes défiler. | Remonte dans la liste pour lire tranquillement : le défilement s'arrête. Redescends en bas pour le reprendre.
 Exemple: « qwen3:8b chargé en mémoire : 5,2 Go sur la carte graphique, 0,0 Go en mémoire vive » : tout tient sur ta carte, c'est le plus rapide.
@@ -331,7 +331,7 @@ voir: activite une-seule-fenetre
 Sous Windows, une fenêtre noire s'ouvre avec Atlas et fait défiler son activité en direct.
 Pourquoi: Tu peux la garder à côté d'Atlas pour voir ce qu'il fait, même quand tu es sur un autre écran.
 Comment: Pour la fermer, clique sur sa croix : Atlas continue de marcher. | Pour la rouvrir : « Activité en direct », puis « Ouvrir la fenêtre noire ». | Pour ne plus la voir au démarrage, décoche « L'ouvrir à chaque démarrage ».
-Exemple: Pendant une réponse, tu y vois le modèle se charger, puis sa vitesse d'écriture.
+Exemple: Pendant une réponse, tu y vois le modèle se charger, puis sa vitesse d'écriture. Pendant une relecture ou un index, une ligne par minute donne l'avancement.
 Conseil: Cliquer dans la fenêtre noire peut figer son affichage. Appuie sur Échap pour le reprendre. Atlas, lui, n'est pas ralenti.
 
 ## desinstaller | Désinstaller Atlas

@@ -1021,3 +1021,12 @@ Partage du savoir entre PC (v0.75.0-exp), 30/12/2026 :
 Assemblage de la 0.75, 30/12/2026 :
 - Suite complète sous Linux en quatre parties : 1 918 tests, aucun échec, 25 ignorés.
 - Les 47 entrées du menu ouvertes dans Chromium en 1280 et 390 pixels.
+
+Relecture et index visibles (v0.75.1-exp), 30/12/2026 :
+- Vrai moteur Ollama 0.40.26 sous Linux, embeddinggemma et une petite IA : index créé depuis l'écran, relecture lancée pendant l'index (elle attend et le dit), Atlas et le moteur tués en plein index puis rouverts : la base est saine et l'index repart seul de là où il en était.
+- Écran vu dans Chromium en 1280 et 390 pixels : carte d'état, barre et bandeaux du chat.
+- Moteur : l'option use_mmap à faux est acceptée et transmise à llama.cpp (--load-mode none).
+- Trouvé pendant l'essai et corrigé : la minuterie de l'index et de la relecture n'était jamais lancée ; au démarrage, l'index partait avant le moteur et effaçait ses vecteurs.
+- Simulé dans tests/test_suivi.py : mémoire basse puis revenue, disque plein, textes en double, reprise d'une sauvegarde sur un autre PC, index abîmé.
+- Suite complète sous Linux, fichier par fichier : 120 fichiers. Un seul en échec, test_puissance, corrigé puis refait.
+- NON vérifié : la place gagnée en mémoire vive sur un vrai PC Windows avec une grosse IA, llama.cpp sous Windows avec ce réglage, la durée d'un index de dizaines de milliers de textes.

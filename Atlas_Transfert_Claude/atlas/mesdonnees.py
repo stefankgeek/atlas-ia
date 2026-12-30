@@ -61,8 +61,11 @@ FOLDERS = {"fichiers": "discussions", "projets": "projets", "pcb": "projets", "n
            "remote_jobs": "apprentissage", "skills": "skills", "agents": "skills", "skills_corbeille": "skills",
            "skills_versions": "skills", "_backups": "sauvegardes",
            "briques.json": "apprentissage", "agent": "projets", "reflexes": "apprentissage", "parc-reseaux": "apprentissage"}
-# sens.sqlite3 : index de la mémoire (v0.74.0), recalculé à partir des notes. Les corrections du lexique, elles, sont dans sens.json et se gardent.
-TECHNICAL = {"sens.sqlite3", "sens.sqlite3-wal", "sens.sqlite3-shm", "sens.sqlite3-journal", DB, DB + "-wal", DB + "-shm", DB + "-journal", "atlas.verrou", "ollama.pid", "cache", "traceur-pcb", "catalogue-pcb", "arduino", "arduino-pico", "arduino-esp32", "composants-kicad.sqlite", "composants-kicad.json", "telechargements", "telechargement_ia.json", "essais_ia.json", "maj_ia.json", "catalogue_ia.json", "moteur-llama", "7zip", "7zip.tmp", "redemarrage_requis.txt", "llama.log", "setup.json",
+# sens.sqlite3 : index de la mémoire et lexique, gardés depuis la v0.75.1. Repris à part sous le nom INDEX_BACK : les numéros des notes ont pu changer,
+# et ``sens.py`` y retrouve chaque texte par son empreinte au lieu de tout recalculer.
+INDEX, INDEX_BACK = "sens.sqlite3", "sens_repris.sqlite3"
+FOLDERS.update({INDEX: "souvenirs", "sens.json": "souvenirs"})
+TECHNICAL = {INDEX_BACK, INDEX_BACK + "-journal", "sens.sqlite3-wal", "sens.sqlite3-shm", "sens.sqlite3-journal", DB, DB + "-wal", DB + "-shm", DB + "-journal", "atlas.verrou", "ollama.pid", "cache", "traceur-pcb", "catalogue-pcb", "arduino", "arduino-pico", "arduino-esp32", "composants-kicad.sqlite", "composants-kicad.json", "telechargements", "telechargement_ia.json", "essais_ia.json", "maj_ia.json", "catalogue_ia.json", "moteur-llama", "7zip", "7zip.tmp", "redemarrage_requis.txt", "llama.log", "setup.json",
              "installation_en_attente.json", "logiciels_installes.json", "python_installe_par_atlas.txt", "activite.log", PENDING, RESULT, DONE,
              "coffre.bin", "telephone.json", "navigateur", "parc.json", "parc-savoir.json", "parc-releve.json", "parc-reprise.json", "parc-ia-copies.json", "parc-porte", "parc-client", "parc-ia", "bibliotheques", "vault_index.json"}      # accès liés à ce PC : jamais exportés
 
@@ -349,7 +352,13 @@ def export(places, kinds, destination, log=print):
             log("Copie : " + prefix)
             for p in walk(path):
                 rel = prefix if p == path else prefix + "/" + p.relative_to(path).as_posix()
-                files[rel] = _copy(p, folder / rel)
+                if p.name == INDEX:                 # une base se copie par SQLite : l'index a pu être en train de s'écrire
+                    from .vault import safe_snapshot
+                    (folder / rel).parent.mkdir(parents=True, exist_ok=True)
+                    safe_snapshot(p, folder / rel, -1)
+                    files[rel] = _hash(folder / rel)
+                else:
+                    files[rel] = _copy(p, folder / rel)
         with_db = db.is_file() and any(k in TABLES for k in kinds)
         if with_db:
             log("Copie : base de données")
@@ -554,6 +563,16 @@ def _merge_db(source, db, kinds):
         c.close()
 
 
+def _merge_words(source, target):
+    """Ajoute les corrections du lexique de l'export. Celles faites ici ne sont jamais remplacées."""
+    ours, theirs = _json(target, {}), _json(source, {})
+    if not isinstance(ours, dict) or not isinstance(theirs, dict):
+        return
+    words = [x for d in (theirs, ours) for x in d.get("lexique") or [] if isinstance(x, dict)]
+    merged = {tuple(sorted((str(x.get("a")), str(x.get("b"))))): x for x in words}
+    _save(target, {**theirs, **ours, "actif": ours.get("actif") is True or theirs.get("actif") is True, "lexique": list(merged.values())})
+
+
 def _merge_env(source, target):
     """Reprend les clés de l'export, sans remplacer celles déjà renseignées."""
     from .updater import read_env
@@ -594,6 +613,12 @@ def restore(places, folder, log=print):
             continue
         top, _, rest = rel.partition("/")
         target = roots[top] / rest
+        if rel == "donnees/" + INDEX:
+            target = places.data / INDEX_BACK
+            remove(target)
+        if rel == "donnees/sens.json" and target.is_file():
+            _merge_words(folder / rel, target)
+            continue
         if target.is_file():
             if _hash(target) == data["files"][rel]:
                 continue

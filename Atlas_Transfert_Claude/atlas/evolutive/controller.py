@@ -200,6 +200,11 @@ class Evolutive:
         if self.conn and self.config["active"]:
             threading.Thread(target=lambda: self._quiet("user_active", seconds=5), daemon=True).start()
 
+    def give_way(self, why):
+        """v0.75.1 : les moteurs laissent la place 20 secondes. À redemander tant qu'il le faut."""
+        if self.conn and self.config["active"]:
+            threading.Thread(target=lambda: self._quiet("yield", seconds=20, why=why), daemon=True).start()
+
     def _quiet(self, cmd, **kw):
         try:
             self.send(cmd, **kw)
