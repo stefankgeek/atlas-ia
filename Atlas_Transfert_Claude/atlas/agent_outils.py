@@ -286,6 +286,11 @@ class Folder:
             out += f"\n[… suite : relire avec debut={start + PAGE}]"
         return out
 
+    @staticmethod
+    def _found(body):
+        """Texte où « chercher » peut trouver. ``acces_pc.WideFolder`` y retire ce qui est protégé."""
+        return body
+
     def find(self, texte, chemin=".", **_):
         from .skill_select import fold
         want, hits, seen = fold(str(texte)), [], 0
@@ -299,7 +304,7 @@ class Folder:
             if p.stat().st_size > 5 * 1024 * 1024 or p.suffix.lower() in IMAGES:
                 continue
             try:
-                body = extract(p.name, p.read_bytes())[1]
+                body = self._found(extract(p.name, p.read_bytes())[1])
             except Exception:
                 continue
             i = fold(body).find(want)

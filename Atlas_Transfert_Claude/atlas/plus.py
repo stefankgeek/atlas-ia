@@ -3,13 +3,15 @@ import base64
 import re
 import threading
 import time
+from pathlib import Path
 from urllib.parse import quote
 
 from . import navigateur, partage, pc
-from .agent import Agent
+from .agent import ACTIVE, Agent
 from .avis import Notices
 from .createur import Creator
 from .google import WORDS, Google
+from .journal_pc import Journal
 from .methodes import Methods
 from .programme import Programme
 from .reflexes import Reflexes
@@ -48,6 +50,13 @@ class Plus:
         self.methods = Methods(path)
         self.savoir = Libraries(path)                       # v0.50.0 : fiches et bibliothèques techniques
         self.agent = Agent(path, state.share, state.memory, state.connectors, self._code, self.methods, state.activity, self.notices.add)
+        self.agent.access = self.access = state.access       # v0.76.0
+        from .apprendre_pc import Sorter
+        self.sorter = Sorter(path, state.share, state.access, lambda folder: self.agent._root(folder)[0], state.pc_learner, self.agent.uses)
+        self.journal = Journal(path)
+        self.agent.journal = self.sorter.journal = state.pc_learner.journal = self.journal.add
+        self.sorter.allowed = lambda: state.evolutive.mode != "strict"
+        self.agent.taken = lambda folder: self.sorter.running and self.agent._overlap(folder, self.sorter.plan["folder"])
         self.agent.allowed = lambda: state.evolutive.mode != "strict"
         self.agent.extras += [self._google_tools, self._browser_tools, self._pc_tools]
         self.programme = Programme(path, self.agent, state.activity, self.notices.add)      # v0.63.0 : Atlas travaille sur une copie de lui-même
@@ -86,6 +95,7 @@ class Plus:
         self.savoir.close()
         self.programme.close()
         self.phone.close()
+        self.sorter.close()
         self.agent.close()
 
     def _background(self):
@@ -144,7 +154,9 @@ class Plus:
     def _pc_tools(self, run, rights):
         if "pc" not in rights or not self.apps.on or not pc.available():
             return []
-        d = pc.Desk(run, self.apps, stop_all=self.agent.halt)
+        eyes = self.state.sites.eyes() if self.apps.eyes else ""
+        look = (lambda system, user, images, words: self.agent.share.ask(run, system, user, words, model=eyes, images=images)) if eyes else None
+        d = pc.Desk(run, self.apps, stop_all=self.agent.halt, look=look)
         run.cleanup.append(d.close)
         return d.tools()
 
@@ -232,10 +244,60 @@ class Plus:
         threading.Thread(target=work, daemon=True).start()
         return self.tools_view()
 
+    def seer(self):
+        """L'IA qui regarderait l'écran, relue au plus toutes les 30 secondes : cette page se rafraîchit souvent."""
+        if not self.apps.eyes:
+            return ""
+        at, name = getattr(self, "_seer", (0, ""))
+        if time.monotonic() - at > 30:
+            try:
+                name = self.state.sites.eyes()
+            except Exception:
+                name = ""
+            self._seer = (time.monotonic(), name)
+        return name
+
     def tools_view(self):
         import os
         return {"google": self.google.status(), "browser": {"ready": navigateur.available(), "sites": self.sites.list()},
-                "pc": {"windows": os.name == "nt", "ready": pc.available(), "on": self.apps.on, "apps": [{k: a[k] for k in ("key", "name")} for a in self.apps.apps]}, "job": self.job}
+                "pc": {"windows": os.name == "nt", "ready": pc.available(), "on": self.apps.on, "all": self.apps.all, "eyes": self.apps.eyes, "seer": self.seer(), "apps": [{"key": a["key"], "name": a["name"], "game": a.get("game") is True} for a in self.apps.apps]}, "job": self.job}
+
+    # ------------------------------------------------------------------ accès au PC (v0.76.0)
+    def access_view(self):
+        from .acces_pc import drives
+        return {**self.access.view(), "drives": drives(), "learner": self.state.pc_learner.status(), "sorter": self.sorter.view()}
+
+    def access_total(self, on):
+        """« Accès total » : tous les disques du PC d'un coup. Éteint, plus rien n'est ouvert, mais la liste reste."""
+        if on:
+            self.access.add_all()
+        self.access.switch(on)
+        self.access_closed()
+
+    def access_closed(self):
+        """Un lieu fermé l'est tout de suite, même au milieu d'un travail."""
+        open_ = [p["path"] for p in self.access.places] if self.access.on else []
+        inside = lambda folder: any(Path(folder) == Path(o) or Path(o) in Path(folder).parents for o in open_)
+        for run in list(self.agent.runs.values()):
+            if run.data.get("wide") and run.data["state"] in ACTIVE and not inside(run.data["folder"]):
+                self.agent.stop(run.id)
+        if self.sorter.running and not inside(self.sorter.plan["folder"]):
+            self.sorter.halt()
+
+    def access_actions(self, d):
+        a, l, s, path = self.access, self.state.pc_learner, self.sorter, str(d.get("path", ""))
+
+        def then(work):
+            def go():
+                r = work()
+                return {**self.access_view(), **({"count": r["count"], "confirm": r.get("confirm")} if isinstance(r, dict) and "count" in r else {})}
+            return go
+        on = d.get("on") is True
+        return {"acces/total": then(lambda: self.access_total(on)), "acces/switch": then(lambda: (a.switch(on), self.access_closed())), "acces/protection": then(lambda: a.protect(str(d.get("id", "")), on)),
+                "acces/add": then(lambda: (a.add(path), a.switch(True))), "acces/remove": then(lambda: (a.remove(path), self.access_closed())), "acces/learn": then(lambda: a.learn(path, on)),
+                "acces/apprendre": then(l.start), "acces/pause": then(lambda: l.pause(d.get("paused") is True)), "acces/stop": then(l.stop), "acces/config": then(lambda: l.configure(d)),
+                "acces/journal/effacer": then(self.journal.clear), "acces/oublier": then(lambda: l.forget(path, d.get("confirm") is True)),
+                "acces/ranger": then(lambda: s.propose(path, d.get("deep"))), "acces/ranger/appliquer": then(lambda: s.apply(d.get("id"), d.get("rows"))), "acces/ranger/annuler": then(lambda: s.undo(d.get("id"))), "acces/ranger/stop": then(s.halt)}
 
     # ------------------------------------------------------------------ adresses
     def get(self, path, q):
@@ -259,6 +321,12 @@ class Plus:
             return self.tools_view()
         if path == "pc/logiciels":
             return {"apps": pc.installed()}
+        if path == "acces":
+            return self.access_view()
+        if path == "acces/journal":
+            r = self.journal.view(q.get("q", ""))
+            undo = {x.id for x in self.agent.runs.values() if x.data["ops"] and x.data["state"] not in ACTIVE} | {p["id"] for p in [self.sorter.plan, *self.sorter.old] if p and p["ops"]}
+            return {**r, "undo": sorted(undo & {x["id"] for x in r["rows"]})}
         if path == "telephone":
             return self.phone.status()
         if path == "savoir":
@@ -269,7 +337,7 @@ class Plus:
         a, t, r, g = self.agent, self.tasks, self.reflexes, self.google
         rid, tid = str(d.get("id", "")), str(d.get("task", ""))
         actions = {
-            "agent/start": lambda: a.start(d.get("goal"), d.get("folder"), d.get("rights"), d.get("plan"), agent=d.get("agent", "")),
+            "agent/start": lambda: a.start(d.get("goal"), d.get("folder"), d.get("rights"), d.get("plan"), agent=d.get("agent", ""), cut=d.get("cut") or (), blank=d.get("blank") is True),
             "agent/config": lambda: a.configure(d), "agent/stop": lambda: a.stop(rid), "agent/resume": lambda: a.resume(rid), "agent/delete": lambda: a.delete(rid), "agent/undo": lambda: a.undo(rid),
             "agent/reply": lambda: a.reply(rid, d.get("pending"), d.get("allow"), d.get("text", ""), d.get("plan"), d.get("always") is True),
             "agent/tell": lambda: a.tell(rid, d.get("text")),
@@ -286,7 +354,8 @@ class Plus:
             "reflexes/subject": lambda: self.subject(d),
             "google/app": lambda: g.set_app(d.get("client"), d.get("secret", "")), "google/connect": lambda: self.browse(g.connect(d.get("services"), d.get("write") is True)), "google/disconnect": g.disconnect,
             "outils/dossier": lambda: {"path": pc.pick_folder(download=d.get("download") is True)}, "outils/install": lambda: self.install(str(d.get("what", ""))), "sites/add": lambda: {"sites": self.sites.add(d.get("site"))}, "sites/delete": lambda: {"sites": self.sites.delete(d.get("site"))},
-            "pc/switch": lambda: (self.apps.switch(d.get("on") is True), self.tools_view())[1], "pc/add": lambda: (self.apps.add(d.get("exe"), d.get("name", "")), self.tools_view())[1], "pc/remove": lambda: (self.apps.remove(d.get("key")), self.tools_view())[1],
+            "pc/switch": lambda: (self.apps.switch(d.get("on") is True), self.tools_view())[1], "pc/add": lambda: (self.apps.add(d.get("exe"), d.get("name", "")), self.tools_view())[1], "pc/choose": lambda: (self.apps.choose(str(d.get("what", "")), d.get("on") is True), self.tools_view())[1], "pc/game": lambda: (self.apps.game(d.get("key"), d.get("on") is True), self.tools_view())[1], "pc/remove": lambda: (self.apps.remove(d.get("key")), self.tools_view())[1],
+            **self.access_actions(d),
             "telephone/on": lambda: self.guide_phone(self.phone.enable, True), "telephone/suite": lambda: self.guide_phone(self.phone.follow), "telephone/off": self.phone.disable, "telephone/code": self.phone.new_code, "telephone/forget": lambda: self.phone.forget(rid),
             "connecteur/login": lambda: self.browse(self.state.connectors.login(rid)),
             "creer": lambda: self.create(d), "creer/ajouter": lambda: self.create_add(d), "creer/retirer": lambda: self.create_remove(d), "creer/essayer": lambda: self.busy(lambda: self.creator.trial(d)),

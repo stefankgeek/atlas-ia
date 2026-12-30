@@ -177,7 +177,9 @@ def datacenter(state):
               "liens": [{"id": "s", "nom": "PC-SALON", "active": True, "present": True, "fin": 0, "partage": True, "autre": True, "texte": "", "ia": [
                   {"nom": "gemma3:4b", "go": 3.3, "ici": False, "avis": ["ok", "Tient sur ta carte graphique."]}, {"nom": "mistral-small3.2:24b", "go": 15.2, "ici": False, "avis": ["attention", "Une partie tournera sur le processeur : réponses plus lentes."]},
                   {"nom": "phi4:14b", "go": 9.1, "ici": False, "avis": ["attention", "Une partie tournera sur le processeur : réponses plus lentes."]}, {"nom": "qwen3:8b", "go": 5.2, "ici": True, "avis": ["ok", ""]}]}]}
-    state.parc.get = lambda path, query: copies if path == "copies" else bell if path == "sonnette" else old if path == "versions" else view
+    far = {"liens": [{"id": "s", "nom": "PC du salon", "active": True, "present": True, "fin": 0, "ici": True, "permis": True, "lieux": ["D:\\"], "logiciels": True, "texte": ""},
+                     {"id": "a", "nom": "PC de l'atelier", "active": True, "present": True, "fin": 0, "ici": False, "permis": False, "lieux": [], "logiciels": False, "texte": ""}], "travaux": []}
+    state.parc.get = lambda path, query: copies if path == "copies" else far if path == "travaux" else bell if path == "sonnette" else old if path == "versions" else view
     state.parc.post = lambda path, data: {"invitation": "atlas:192.168.1.20:47814:12345678:…", "command": "curl -kfsS --pinnedpubkey sha256//… https://192.168.1.20:47814/a/12345678|sh", "until": NOW + 9e9, "hosts": [], "qr": matrix("https://exemple.fr")} if path == "inviter" else view
 
 
@@ -435,6 +437,20 @@ def server(folder):
                        ("question", "Réponse envoyée en 12 s."), ("souvenir", "1 souvenir personnel enregistré (2 en tout)."), ("apprentissage", "Professeur : séance en cours."),
                        ("memoire", "qwen3:8b retiré de la mémoire : la place est libérée.")):
         state.activity.say(kind, text)
+    # Accès au PC (v0.76.0) : deux disques et un NAS fictifs.
+    tools = state.plus.tools_view
+    state.plus.tools_view = lambda: {**tools(), "pc": {"windows": True, "ready": True, "on": True, "all": False, "eyes": True, "seer": "qwen3-vl:4b-instruct", "apps": [{"key": "notepad", "name": "Bloc-notes", "game": False}, {"key": "paint", "name": "Paint", "game": False}, {"key": "monjeu", "name": "Mon jeu", "game": True}]}}
+    access = state.plus.access_view
+    guards = state.access.view()["protections"]
+    row = lambda name, folder, why="": {"from": name, "to": f"{folder}/{name}", "why": why}
+    state.plus.access_view = lambda: {**access(), "on": True, "protections": guards, "drives": [{"path": "C:\\", "name": "Disque C:", "kind": "local", "free": 219 * 1024 ** 3, "total": 953 * 1024 ** 3}, {"path": "D:\\", "name": "Disque D:", "kind": "local", "free": 640 * 1024 ** 3, "total": 1863 * 1024 ** 3}],
+        "places": [{"path": "D:\\", "learn": True, "there": True}, {"path": "\\\\NAS\\Documents", "learn": True, "there": True}],
+        "learner": {"state": "travail", "text": "Lecture des documents", "current": "Contrat chaudière.pdf", "config": {"code": False, "images": False, "fiches": True, "max": 5000}, "learned": 1240, "skipped": 86, "left": 2310, "total": 3636, "done": 1326, "sheets": 0, "sheets_left": 0,
+                    "why": [{"motif": "semble contenir un mot de passe ou une clé", "count": 4}], "files": [{"path": "D:\\Divers\\comptes.txt", "motif": "semble contenir un mot de passe ou une clé"}], "eta": None},
+        "sorter": {"running": False, "message": "", "error": "", "plan": {"id": "demo", "folder": "D:\\Téléchargements", "state": "propose", "result": "", "deep": False, "undo": 0,
+                   "rows": [row("edf_mars.pdf", "Factures/2024"), row("edf_avril.pdf", "Factures/2024"), row("plage.jpg", "Photos"), row("plage (1).jpg", "Doublons à vérifier", "Même contenu que plage.jpg")]}}}
+    for who, ident, action, what, result in (("travail", "a", "lire_fichier", "Factures/edf_mars.pdf", "faite"), ("rangement", "b", "deplacer", "edf_mars.pdf vers Factures/2024/edf_mars.pdf", "faite"), ("travail", "a", "supprimer", "vieux.txt", "refusee")):
+        state.plus.journal.add(who, ident, action, what, result)
     view = state.activity.view
     state.activity.view = lambda after=0: {**view(after), "window": {"available": True, "open": False, "at_start": True}}
     http = AppServer(("127.0.0.1", 0), Handler)

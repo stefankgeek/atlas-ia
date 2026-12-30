@@ -1094,3 +1094,7 @@ details.expert>summary:hover{color:var(--ink)}
 #index-bar{margin:8px 0}
 #reread-progress,#reread-list{overflow-wrap:anywhere}#reread-list{max-height:440px;overflow:auto}
 .suivi-warn{border-left:3px solid var(--warn,#d9a13b);padding-left:10px}
+/* Logiciels du PC et travaux à distance (v0.77.0) */
+#pc-control .memory-toggle small,#agent-where-text{display:block}
+#pc-work .pc-row>:first-child{flex:1;min-width:0}
+#agent-far .agent-run{padding:10px 12px}#agent-far summary{cursor:pointer;overflow-wrap:anywhere}#agent-far .agent-summary{white-space:pre-wrap;overflow-wrap:anywhere}

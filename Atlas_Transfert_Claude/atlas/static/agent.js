@@ -60,11 +60,12 @@ async function loadHelpers(target,keep){
   if(gone)s.append(new Option("Agent éteint ou supprimé",keep));s.value=keep;
 }
 /** Droits proposés : ce qui n'est pas prêt, ou refusé à l'agent choisi, est grisé avec la raison. */
-async function rightsList(groups,helper=""){
+async function rightsList(groups,helper="",far=null){
+  if(far){const no="Ne se confie pas à distance.",off={commandes:no,connecteurs:no,google:no,google_ecrire:no,pc:far.logiciels?"":"À activer sur « "+far.nom+" », dans son « Accès d'Atlas »."};return Object.entries(groups).map(([id,label])=>({id,label,off:off[id]||""}))}
   const limit=helpers.rows.find(a=>a.id===helper)?.droits;
   const o=await plus("outils"),google=o.google.connected;
   const off={google:google?"":"Relie Google dans « Accès d'Atlas ».",google_ecrire:google&&o.google.services.some(s=>s.write)?"":"À permettre dans « Accès d'Atlas ».",
-    navigateur:o.browser.ready&&o.browser.sites.length?"":"À installer dans « Accès d'Atlas », avec au moins un site.",pc:o.pc.ready&&o.pc.on&&o.pc.apps.length?"":"À activer dans « Accès d'Atlas »."};
+    navigateur:o.browser.ready&&o.browser.sites.length?"":"À installer dans « Accès d'Atlas », avec au moins un site.",pc:o.pc.ready&&o.pc.on&&(o.pc.all||o.pc.apps.length)?"":"À activer dans « Accès d'Atlas »."};
   return Object.entries(groups).map(([id,label])=>({id,label,off:limit&&!limit.includes(id)?"Cet agent n'a pas ce droit.":off[id]||""}));
 }
 
@@ -110,7 +111,7 @@ const agentPanel=(()=>{
     card.append(bar);return card;
   }
   function stepLine(s){
-    const d=el("details","agent-step"+(s.state==="faite"?"":" "+s.state)),mark={faite:"✓",lancee:"…",refusee:"✗",erreur:"⚠"}[s.state]||"•";
+    const d=el("details","agent-step"+(s.state==="faite"?"":" "+s.state)),mark={faite:"✓",lancee:"…",refusee:"✗",erreur:"⚠",prevue:"○"}[s.state]||"•";
     d.append(el("summary","",mark+" "+s.tool.replaceAll("_"," ")+(s.target?" · "+s.target:"")+(s.why?" · "+s.why:"")));
     const args=Object.entries(s.arguments||{}).map(([k,v])=>k+" : "+(typeof v==="string"?v:JSON.stringify(v))).join("\n");
     d.append(el("pre","",(args?args+"\n\n":"")+(s.result||"En cours…")));return d;
@@ -136,6 +137,8 @@ const agentPanel=(()=>{
   function detail(d){
     const box=el("div","agent-detail"),live=["prevoit","en_cours","accord"].includes(d.state);
     if(d.pending)box.append(pendingCard(d));
+    if(d.blank)box.append(el("p","hint","À blanc : aucun fichier n'est changé. Les actions prévues ont un rond dans le journal."));
+    if(d.cut?.length)box.append(el("p","hint warning-text",plural(d.cut.length,"protection coupée","protections coupées")+" pour ce travail seulement."));
     if(d.skills?.length)box.append(el("p","hint","Méthodes suivies : "+d.skills.join(", ")+"."));
     if(d.error)box.append(el("p","hint warning-text",d.error));
     if(d.talk?.length>1||d.talk?.[0]?.who==="toi"){
@@ -196,15 +199,16 @@ const agentPanel=(()=>{
   async function rights(first){
     const boxes=[...$("agent-rights").querySelectorAll("input:not(:disabled)")];
     if(first)wanted=[...first];else wanted=[...wanted.filter(r=>!boxes.some(b=>b.value===r)),...boxes.filter(b=>b.checked).map(b=>b.value)];
-    choices("agent-rights",await rightsList(data.groups,$("agent-helper").value),wanted);
+    choices("agent-rights",await rightsList(data.groups,$("agent-helper").value,distance.far()),wanted);
   }
   $("agent-helper").onchange=()=>rights().catch(dialogError);
   async function show(id){if(id)open=id;$("agent-dialog").open||$("agent-dialog").showModal();try{await start()}catch(e){dialogError(e)}}
   $("agent-open").onclick=()=>show("");
   $("agent-form").addEventListener("submit",async e=>{
     e.preventDefault();const b=e.submitter;
-    const r=await attempt("agent-feedback",()=>plus("agent/start",{goal:$("agent-goal").value,folder:$("agent-folder").value,rights:chosen("agent-rights"),agent:$("agent-helper").value,plan:$("agent-plan").checked}),b);
-    if(r){open=r.id;$("agent-goal").value="";await load(true);$("agent-runs").scrollIntoView({behavior:"smooth"})}
+    if(distance.where()){if(await attempt("agent-feedback",distance.send,b))$("agent-goal").value="";return}
+    const r=await attempt("agent-feedback",()=>plus("agent/start",{goal:$("agent-goal").value,folder:$("agent-folder").value,rights:chosen("agent-rights"),agent:$("agent-helper").value,plan:$("agent-plan").checked,blank:$("agent-blank").checked,cut:accesPc.cut()}),b);
+    if(r){accesPc.reset();$("agent-blank").checked=false;open=r.id;$("agent-goal").value="";await load(true);$("agent-runs").scrollIntoView({behavior:"smooth"})}
   });
   for(const[id,key]of[["agent-max-steps","max_steps"],["agent-max-minutes","max_minutes"],["agent-ask-write","ask_write"],["agent-resume","resume"]])
     $(id).addEventListener("change",()=>attempt("agent-feedback",()=>plus("agent/config",{[key]:$(id).type==="checkbox"?$(id).checked:Number($(id).value)})));
@@ -212,7 +216,7 @@ const agentPanel=(()=>{
   async function use(id){await show("");$("agent-helper").value=id;await rights().catch(dialogError);$("agent-goal").focus()}
   /** Prépare le formulaire pour coder dans ce dossier. */
   async function code(folder,placeholder){$("agent-folder").value=folder;$("agent-helper").value="";await rights(["dossier","ecriture","commandes","code"]);$("agent-goal").placeholder=placeholder;$("agent-goal").focus();$("agent-form").scrollIntoView({behavior:"smooth"})}
-  return {show,use,code,groups:async()=>(await plus("agent"))};
+  return {show,use,code,rights,groups:async()=>(await plus("agent"))};
 })();
 
 // --- Le programme d'Atlas : une copie de travail, testée puis installée par la personne
@@ -370,6 +374,12 @@ function subjectLine(msg,r){
 (()=>{
   let timer=null,seen="";
   const act=(path,body)=>async()=>{await attempt("access-feedback",async()=>{await plus(path,body);await load(true)})};
+  /** Un logiciel autorisé. « Jeu » lui ouvre les touches tenues et la partie suivie image par image. */
+  function app(a){
+    const l=el("label","memory-toggle"),c=el("input");c.type="checkbox";c.checked=a.game;l.append(c,el("span","","Jeu"));l.title="Atlas peut tenir des touches et jouer tout seul dans ce logiciel";
+    c.onchange=()=>{if(c.checked&&!confirm("Marquer « "+a.name+" » comme un jeu ?\n\nBeaucoup de jeux en ligne interdisent les robots et peuvent bannir ton compte, même sans tricher. Lis leurs règles avant. Atlas ne se cache pas et ne contourne aucune protection contre la triche.")){c.checked=false;return}act("pc/game",{key:a.key,on:c.checked})()};
+    return noteItem(a.name,a.key,l,button("Retirer",act("pc/remove",{key:a.key}),"secondary"));
+  }
   async function load(force=false){
     const d=await plus("outils"),key=JSON.stringify(d);if(!force&&key===seen)return;seen=key;
     const g=d.google,pill=(id,on,yes,no)=>{$(id).textContent=on?yes:no;$(id).classList.toggle("off",!on)};
@@ -384,7 +394,9 @@ function subjectLine(msg,r){
     $("sites-list").replaceChildren(...(d.browser.sites.length?d.browser.sites.map(s=>noteItem(s,"",button("Retirer",act("sites/delete",{site:s}),"secondary"))):[el("p","hint","Aucun site autorisé.")]));
     pill("pc-state",d.pc.ready&&d.pc.on,"Permis",d.pc.ready?"Coupé":"Non installé");$("pc-install").classList.toggle("hidden",d.pc.ready||!d.pc.windows);$("pc-install").disabled=busy;
     $("pc-on").checked=d.pc.on;$("pc-on").disabled=!d.pc.ready;
-    $("pc-list").replaceChildren(...(d.pc.apps.length?d.pc.apps.map(a=>noteItem(a.name,a.key,button("Retirer",act("pc/remove",{key:a.key}),"secondary"))):[el("p","hint",d.pc.windows?"Aucun logiciel autorisé.":"Le contrôle des logiciels n'existe que sous Windows.")]));
+    for(const [id,k] of [["pc-all","all"],["pc-eyes","eyes"]]){$(id).checked=d.pc[k];$(id).disabled=!d.pc.ready}
+    $("pc-seer").textContent=d.pc.eyes?(d.pc.seer?"IA qui regarde : "+d.pc.seer+". L'image reste sur ce PC.":"Il manque une IA qui voit les images : ajoute-en une dans le « Catalogue IA »."):"Pour les logiciels qui ne se lisent pas autrement, et les jeux. L'image reste sur ce PC.";
+    $("pc-list").replaceChildren(...(d.pc.apps.length?d.pc.apps.map(app):[el("p","hint",d.pc.windows?d.pc.all?"Aucun logiciel ajouté à part.":"Aucun logiciel autorisé.":"Le contrôle des logiciels n'existe que sous Windows.")]));
     if(busy)$("access-feedback").textContent="Installation en cours…";else if(d.job.done||d.job.error)$("access-feedback").textContent=d.job.done||d.job.error;
   }
   $("access-open").onclick=async()=>{$("access-dialog").showModal();try{await load(true)}catch(e){dialogError(e)}clearInterval(timer);timer=setInterval(()=>{if(!$("access-dialog").open){clearInterval(timer);return}load().catch(()=>{})},2000)};
@@ -393,6 +405,8 @@ function subjectLine(msg,r){
   $("google-disconnect").onclick=()=>{if(confirm("Couper l'accès d'Atlas à Google ?"))act("google/disconnect",{})()};
   $("browser-install").onclick=act("outils/install",{what:"navigateur"});$("pc-install").onclick=act("outils/install",{what:"pc"});
   $("site-form").addEventListener("submit",e=>{e.preventDefault();attempt("access-feedback",async()=>{await plus("sites/add",{site:$("site-name").value});$("site-name").value="";await load(true)})});
+  $("pc-all").onchange=()=>{if($("pc-all").checked&&!confirm("Permettre à Atlas d'utiliser tous tes logiciels ?\n\nIl demandera toujours avant de payer, d'envoyer, de publier ou de supprimer. Échap, tenue une demi-seconde, arrête tout.")){$("pc-all").checked=false;return}act("pc/choose",{what:"all",on:$("pc-all").checked})()};
+  $("pc-eyes").onchange=()=>act("pc/choose",{what:"eyes",on:$("pc-eyes").checked})();
   $("pc-on").onchange=()=>act("pc/switch",{on:$("pc-on").checked})();
   let apps=null;
   $("pc-app").addEventListener("focus",async()=>{
