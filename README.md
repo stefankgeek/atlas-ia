@@ -137,6 +137,7 @@ Partie par partie, avec les conditions de chaque essai : [ce qui a été essayé
 | [Une mise à jour a été annulée](docs/MANUEL.md#maj-annulee) | La raison s'affiche dans Atlas ; si un fichier est occupé, redémarre le PC puis réessaie. Si Atlas ne s'ouvre plus, relance le dernier Setup : tes données restent |
 | [Le micro ne marche pas](docs/MANUEL.md#micro-refuse) | Autorise le micro dans Windows et installe la dictée |
 | La fenêtre ne s'ouvre pas | Lance `DEMARRER.bat /console` et lis `atlas-bureau.log` dans le dossier d'Atlas |
+
 D'autres cas : [tout le dépannage](docs/FONCTIONS.md#en-cas-de-problème).
 
 ## En savoir plus
