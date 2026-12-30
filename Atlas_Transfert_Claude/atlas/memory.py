@@ -57,6 +57,12 @@ def subject(text):
     return {w[:-1] if len(w) > 4 and w[-1] in "sx" else w for w in found}
 
 
+def cited(title, query):
+    """La demande nomme-t-elle ce fichier exactement, extension comprise (« fxmanifest.lua ») ?"""
+    name = re.split(r"[\\/]", title)[-1].lower()
+    return "." in name and re.search(r"(?<![\w.-])" + re.escape(name) + r"(?![\w-])", query.lower()) is not None
+
+
 def chunks(text):
     text = text[:MAX_DOCUMENT_TEXT]
     for i in range(0, len(text), 1400):
@@ -401,6 +407,9 @@ class Memory:
             if read:                                                # ce qu'Atlas écrit lui-même en tête d'une page ne compte pas
                 text = re.sub(r"(?m)^(Web : |Site \S+ : |Exploration : |(Source|Site appris|Collecté le|Type) : .*$)", "", text)
             common = asked & subject(text)
+            if r["kind"] == "document" and not cited(r["title"], query):
+                # v0.73.0 : c'est le contenu qui répond. Un mot du seul nom de fichier (« Complete ») ne prouve rien, sauf une référence (« 974 », « esp32 »).
+                common &= subject(r["text"]) | {w for w in common if re.search(r"\d", w)}
             if exact and not any(x in compact(text) for x in exact) or common <= VAGUE and not asked <= VAGUE:
                 continue
             part = sum(value[w] for w in common & strong) / total
@@ -443,6 +452,16 @@ class Memory:
             rows = [dict(r) for r in c.execute("SELECT id,title,kind FROM notes WHERE off=0 AND kind IN ('savoir-faire','web automatique') AND (title LIKE ? OR title LIKE ?)", (f"Savoir-faire {name} :%", f"Site {name} :%"))]
         sheets = [r for r in rows if r["kind"] == "savoir-faire"]
         return rows if len(rows) - len(sheets) <= pages or not sheets else sheets
+
+    def owns(self, notes, word):
+        """v0.73.0 : ce mot est-il propre à ces documents ? Les textes le disent, pas le nom du dossier : « xel » n'est écrit que dans XEL,
+        « complète » ou « recette » se lisent partout."""
+        if not self.fts:
+            return True
+        with self.connect() as c:
+            seen = [r[0] for r in c.execute("SELECT p.note FROM pieces_fts f JOIN pieces p ON p.id=f.rowid WHERE pieces_fts MATCH ? LIMIT 20000", (f'"{word}"',))]
+        mine = set(notes)
+        return sum(n not in mine for n in seen) <= max(3, len(seen) * 2 // 3)
 
     def _pieces(self, notes, limit):
         out = []

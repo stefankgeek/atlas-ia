@@ -991,4 +991,5 @@ Assemblage de la 0.73, 30/12/2026 :
 - Journal du vrai PC lu : Atlas 0.72 était bien installé, et le mot « complete » a ramené le dossier « FrenchECU_Complete ».
 - Vraie discussion rejouée sur une copie de la vraie mémoire, avec une version d'essai du même calcul : forum.cfx.re, docs.fivem.net, fastermp.app et sixmscript.com, en 1,5 seconde. La fiche du forum choisie parle encore de pannes.
 - Suite complète sous Linux : 1 877 tests, aucun échec, 56 ignorés. Après le classement des annonces du forum, 1 108 tests concernés refaits, aucun échec.
+- Le contenu avant le nom : dans la vraie mémoire, « complete » se lit dans 16 768 passages hors de son dossier, donc ce n'est pas un projet. « xel » et « eliwell » en restent un. 1 109 tests refaits, aucun échec.
 - NON vérifié : la réponse d'une vraie IA avec ces passages.
