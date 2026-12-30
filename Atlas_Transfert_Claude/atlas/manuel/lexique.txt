@@ -39,7 +39,7 @@ Décodage spéculatif | L'IA devine plusieurs mots d'avance, puis les vérifie d
 Dense | Modèle qui utilise tous ses paramètres à chaque mot. Le contraire de MoE. | modele-atlas
 DNGE | Partie d'Atlas qui fait grandir de petits réseaux neuronaux. | dnge-anre
 Docker | Programme qui crée des bacs à sable pour tester du code. | docker
-Embeddings | Façon de transformer un texte en nombres pour comparer les sens. | choix-automatique
+Embeddings | Façon de transformer un texte en nombres pour comparer les sens. | index-skills
 Empreinte (carte électronique) | Le dessin des pastilles de cuivre où l'on soude un composant. Elle dépend du boîtier : achète la même version que celle de la carte. | pcb-bibliotheque
 Empreinte (SHA-256) | Longue suite de caractères qui identifie un fichier ou une machine. Si elle change, il faut vérifier pourquoi. | inscrire-machine
 Entraînement | Modification du modèle à partir d'exemples, pour qu'il retienne quelque chose. | entrainer-memoire
@@ -57,6 +57,7 @@ GPU (carte graphique) | Puce spécialisée qui calcule très vite. Elle accélè
 Guardian | Gardien d'Atlas : il limite la chaleur, la mémoire et le processeur des moteurs évolutifs. | limites-guardian
 Hébergeur | Organisation qui prête ses ordinateurs pour faire tourner une IA en ligne. | cle-hebergeur
 Hugging Face | Site où les éditeurs publient leurs IA. Atlas y cherche et y télécharge des modèles gratuits. | chercher-ia
+Index des skills | Le sens de chaque fiche, calculé une fois pour choisir plus vite et mieux. | index-skills
 Inférence | Le moment où un modèle calcule sa réponse. | mesurer-vitesse
 Jeton GitHub | Code qui donne accès à un dépôt GitHub privé. Atlas n'en a plus besoin pour ses mises à jour. | jeton-github
 KiCad | Logiciel libre et gratuit pour dessiner des schémas et des cartes électroniques. | installer-kicad

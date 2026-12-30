@@ -132,6 +132,8 @@ class State:
         self.skills=Library(path)
         self.skill_import=Importer(path,self.skills)
         self.skill_select=Selector(path,self.skills,self.engine)
+        self.skill_select.index.busy,self.skill_select.index.power=self.chat_lock.locked,self.power
+        self.skills.on_change=self.skill_select.index.changed   # v0.69.0 : l'index suit les fiches modifiées
         def studio_skills(text):
             agent,chosen=self.skill_select.select(text,num_ctx=8192)
             used=([agent] if agent else [])+chosen
@@ -288,6 +290,7 @@ class State:
         for cid in list(self.memory.brief):self.memory.delete_chat(cid)
         if self.watcher:self.watcher.stop.set()
         self.neural_window.close();self.neural_live.close()
+        self.skill_select.index.close()
         self.parc.close()
         self.plus.close()
         self.activity.close()
@@ -621,14 +624,16 @@ class Handler(BaseHTTPRequestHandler):
                 if runtime and runtime not in RUNTIMES:raise ValueError("Runtime invalide.")
                 self.json(prepare_status(runtime or None))
             elif path == "/api/skills":
-                self.json(self.state.skills.list(query.get("kind",["skill"])[0],query.get("q",[""])[0],
-                    query.get("filter",["all"])[0],int(query.get("offset",["0"])[0]),int(query.get("limit",["50"])[0])))
+                self.json(self.state.skill_select.with_record(self.state.skills.list(query.get("kind",["skill"])[0],query.get("q",[""])[0],
+                    query.get("filter",["all"])[0],int(query.get("offset",["0"])[0]),int(query.get("limit",["50"])[0]))))
             elif path == "/api/skills/item":
                 self.json(self.state.skills.get(query["id"][0]))
             elif path == "/api/skills/import":
                 self.json(self.state.skill_import.status())
             elif path == "/api/skills/select/config":
                 self.json(self.state.skill_select.config)
+            elif path == "/api/skills/index":
+                self.json(self.state.skill_select.index_status())
             elif path == "/api/skills/evolution":
                 self.json(self.state.evolver.status())
             elif path == "/api/skills/versions":
@@ -1198,8 +1203,23 @@ class Handler(BaseHTTPRequestHandler):
             elif path == "/api/skills/tests/save":
                 self.json(self.state.evolver.save_tests(str(data["kind"]),str(data["name"]),data.get("tests",[])))
             elif path == "/api/skills/preview":
-                agent,skills=self.state.skill_select.select(str(data.get("text",""))[:5000],str(data.get("agent","auto")))
-                self.json({"agent":agent and {k:agent[k] for k in ("id","name","description")},"skills":[{k:s[k] for k in ("id","name","description")} for s in skills]})
+                self.json(self.state.skill_select.preview(str(data.get("text",""))[:5000],str(data.get("agent","auto"))))
+            elif path == "/api/skills/all":
+                self.json(self.state.skills.set_many(str(data.get("kind","skill")),str(data.get("q","")),str(data.get("filter","all")),data.get("enabled") is True,data.get("confirm") is True))
+            elif path == "/api/skills/undo":
+                self.json(self.state.skills.undo_many())
+            elif path == "/api/skills/index/start":
+                self.json(self.state.skill_select.start_index(data.get("rebuild") is True,data.get("disabled") if isinstance(data.get("disabled"),bool) else None,data.get("download") is True))
+            elif path == "/api/skills/index/pause":
+                self.state.skill_select.index.paused=data.get("paused") is True;self.json(self.state.skill_select.index_status())
+            elif path == "/api/skills/index/stop":
+                self.state.skill_select.index.halt();self.json({"ok":True})
+            elif path == "/api/skills/avis":
+                cid=int(data.get("chat") or 0)
+                if cid<0 or cid in self.state.evolutive.config.get("excluded_chats",[]):raise ValueError("Atlas n'apprend rien de cette discussion.")
+                self.json(self.state.skill_select.vote(str(data.get("text",""))[:5000],str(data["id"]),data.get("ok") if isinstance(data.get("ok"),bool) else None))
+            elif path == "/api/skills/avis/oublier":
+                self.json(self.state.skill_select.choices.forget())
             elif path == "/api/skills/suggest":
                 self.json(self.state.skill_select.suggest_for_folder(str(data["folder"])))
             elif path == "/api/skills/enable":
@@ -1445,6 +1465,7 @@ class Handler(BaseHTTPRequestHandler):
                         agent,chosen=self.state.skill_select.select(user,str(data.get("agent","auto")),num_ctx=num_ctx or 8192,history=m.messages(cid))
                         skills_context=context_block(agent,chosen,num_ctx or 8192)
                         skills_used=([agent] if agent else [])+chosen if skills_context else []
+                        if skills_used and not brief and cid not in evo.config.get("excluded_chats",[]):self.state.skill_select.choices.used([x["id"] for x in skills_used])
                     self.state.using={"agent":next((s["name"] for s in skills_used if s["kind"]=="agent"),""),"skills":[s["name"] for s in skills_used if s["kind"]=="skill"],"model":model,"end":0}
                     if project_block:skills_context=project_block+("\n\n"+skills_context if skills_context else "")
                     # v0.9.2 : mémoire personnelle (souvenirs) et style de réponse, avant le projet et les skills.

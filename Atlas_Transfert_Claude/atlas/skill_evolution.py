@@ -19,7 +19,7 @@ from pathlib import Path
 
 from .online import local_only
 from .skills import parse, render, validate, slug
-from .skill_select import Selector, context_block, tokens
+from .skill_select import Selector, context_block, query_words
 
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
@@ -241,7 +241,7 @@ class Evolver:
             except Exception:
                 model = None
         for t in tests:
-            scores = self.selector._bm25(index, tokens(t["question"], expand=True), index["docs"].keys())
+            scores = {i: r[0] for i, r in self.selector._bm25(index, query_words(t["question"])).items()}
             best = max(scores, key=scores.get) if scores else None
             chosen = best == "probe"
             ok_words = None

@@ -16,6 +16,8 @@ Dans le dossier de données d'Atlas (`%LOCALAPPDATA%\Atlas IA Local\` sous Windo
 | `skills/_bibliotheque/<source>/` | Skills importés de GitHub, avec `LICENSE.txt` et `SOURCE.json` | Remplacés à chaque mise à jour |
 | `agents/_bibliotheque/<source>/` | Agents importés | Remplacés à chaque mise à jour |
 | `skills_state.json` | Ce qui est activé ou désactivé | Par l'interface |
+| `skills_index.npz` | L'index par le sens, recalculable | Non |
+| `skills_choix.json` | Tes avis, avec les seuls mots utiles de chaque demande | « Oublier mes avis » |
 | `skills_corbeille/` | Copies de sauvegarde avant modification ou suppression | — |
 
 Le pack Atlas (12 agents et 6 skills) est fourni dans `atlas/bibliotheque/` et reste en
@@ -69,9 +71,14 @@ Onglet **Skills & agents → Import depuis GitHub → Importer / mettre à jour*
 
 - À chaque message, Atlas choisit **l'agent** et **les 3 skills activés** les plus pertinents
   (réglable de 0 à 6) et les ajoute à sa consigne. Les skills désactivés ne sont jamais utilisés.
-- Le choix se fait par mots-clés, avec un petit dictionnaire français → anglais, puisque la
-  plupart des skills publics sont en anglais. Si tu indiques un modèle d'embeddings local
-  (par exemple `nomic-embed-text`, à télécharger dans Diagnostics), Atlas reclasse aussi par le sens.
+- Le choix se fait par mots-clés, avec un petit dictionnaire français → anglais, qui reconnaît aussi
+  les verbes conjugués et les fautes de frappe. Deux copies de la même fiche ne sont jamais prises ensemble.
+- **Tout sélectionner / Tout désélectionner** agit sur toute la liste filtrée, demande ton accord pour les
+  fiches importées, et s'annule.
+- **Indexer les skills et agents** ajoute le choix par le sens, avec `paraphrase-multilingual` (563 Mo,
+  français et anglais), que le bouton installe. Calcul sur le processeur, en arrière-plan, avec pause.
+- **Bon choix / Mauvais choix**, sous une réponse, compte aussitôt pour les demandes proches. À partir de
+  24 avis, un petit réseau de neurones s'entraîne ; il ne sert que s'il fait mieux à un examen.
 - Sous la zone de saisie : **Agent** (Automatique, Aucun ou un agent précis) et la case **Skills**
   pour couper le mécanisme. Sous chaque réponse, Atlas affiche les skills et l'agent utilisés.
 - La place accordée aux skills dépend du contexte : rien à 2 048 jetons, environ 1 800 caractères

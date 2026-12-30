@@ -933,7 +933,8 @@
           <label class="field">Rechercher<input id="skills-query" placeholder="Ex. sécurité, godot, seo, tests…" autocomplete="off"></label>
           <label class="field">Afficher<select id="skills-filter"><option value="all">Tous</option><option value="enabled">Activés</option><option value="builtin">Pack Atlas</option><option value="user">Mes créations</option><option value="lib">Importés de GitHub</option></select></label>
         </div>
-        <p id="skills-summary" class="hint"></p>
+        <div class="panel-heading"><div class="button-row"><button id="skills-all" class="secondary" title="Allume toutes les fiches de la liste, même celles des autres pages">Tout sélectionner</button><button id="skills-none" class="secondary" title="Éteint toutes les fiches de la liste, même celles des autres pages">Tout désélectionner</button><button id="skills-undo" class="secondary hidden" title="Remet chaque fiche comme avant ton dernier geste groupé">Annuler</button></div><button type="button" class="info" data-info="skillstous" aria-label="À quoi ça sert ?">i</button></div>
+        <p id="skills-summary" class="hint" role="status"></p>
         <div id="skills-list" class="notes-list"></div>
         <div class="button-row"><button id="skills-prev" class="secondary">← Précédents</button><button id="skills-next" class="secondary">Suivants →</button></div>
       </section>
@@ -993,12 +994,22 @@
         <p>À chaque message, Atlas choisit l'agent et les skills activés les plus pertinents, puis les ajoute à sa consigne. Tu peux forcer un agent avec « Options », sous la zone de saisie.</p>
         <div class="two-fields">
           <label class="field">Skills par message (0 à 6)<input id="select-max" type="number" min="0" max="6" value="3"></label>
-          <label class="field">Modèle d'embeddings local (facultatif)<input id="select-embed" placeholder="nomic-embed-text" autocomplete="off"></label>
+          <label class="field">Modèle d'embeddings local (facultatif)<input id="select-embed" placeholder="paraphrase-multilingual" autocomplete="off"></label>
         </div>
-        <p class="hint">Sans modèle d'embeddings, le choix se fait par mots-clés (français et anglais). Avec un modèle comme nomic-embed-text, téléchargé dans Diagnostics, il se fait aussi par le sens.</p>
+        <p class="hint">Sans ce modèle, le choix se fait par mots-clés (français et anglais). « Indexer », plus bas, l'installe et le règle pour toi.</p>
         <label class="field">Essayer une demande<input id="select-try" placeholder="Ex. vérifie la sécurité de mon formulaire" autocomplete="off"></label>
         <div class="button-row"><button id="select-save" class="secondary">Enregistrer</button><button id="select-preview" class="secondary">Voir ce qu'Atlas choisirait</button></div>
-        <p id="select-result" class="hint"></p>
+        <p id="select-result" class="hint" role="status"></p>
+        <div id="select-rows" class="notes-list"></div>
+      </section>
+      <section class="panel" id="skills-index">
+        <div class="panel-heading"><h3>Index et apprentissage du choix</h3><button type="button" class="info" data-info="skillsindex" aria-label="À quoi ça sert ?">i</button></div>
+        <p id="index-state" class="hint" role="status"></p>
+        <progress id="index-bar" class="hidden" max="1" value="0" aria-label="Avancement de l'indexation"></progress>
+        <label class="memory-toggle" title="Elles seront prêtes si tu les allumes. Une fiche éteinte n'est jamais choisie"><input id="index-disabled" type="checkbox"> Indexer aussi les fiches éteintes</label>
+        <div class="button-row"><button id="index-start" class="primary" title="Compare le sens de chaque fiche, en arrière-plan. Seules les fiches nouvelles ou modifiées sont relues">Indexer les skills et agents</button><button id="index-rebuild" class="secondary" title="Oublie l'index et relit toutes les fiches">Tout reconstruire</button><button id="index-pause" class="secondary hidden">Pause</button><button id="index-stop" class="secondary hidden" title="Ce qui est fait est gardé">Arrêter</button></div>
+        <p id="choices-state" class="hint"></p>
+        <div class="button-row"><button id="choices-forget" class="secondary" title="Efface tes avis et le petit réseau qui en a appris. Les fiches ne changent pas">Oublier mes avis</button></div>
       </section>
       <section class="panel">
         <h3>Importer depuis un dossier</h3>

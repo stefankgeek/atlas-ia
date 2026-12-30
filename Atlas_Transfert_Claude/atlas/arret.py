@@ -20,6 +20,8 @@ def running(state):
         out["Mini-datacenter"] = state.parc.halt
     if state.learner.running:
         out["Apprentissage web"] = state.learner.cancel_cycle.set
+    if state.skill_select.index.running:
+        out["Indexation des skills"] = state.skill_select.index.halt
     if state.studio.active:
         out["Studio autonome"] = state.studio.cancel_event.set
     if state.evolution.running:

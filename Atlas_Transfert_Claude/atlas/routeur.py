@@ -9,7 +9,7 @@ import re
 
 from .brain_config import BRAINS
 from .installation import read, write
-from .resources import CATALOG, EXTRA, model_profile
+from .resources import CATALOG, EXTRA, model_profile, only_meaning
 from .skill_select import fold
 from .uncensored import is_uncensored
 
@@ -121,7 +121,7 @@ class Router:
         """IA qui peuvent être choisies d'office : jamais une IA sans refus, en ligne, ou qui ne sait pas discuter."""
         known = set(self.engine.tags())
         return [r for r in self.engine.model_items() if r["name"] in known and not is_uncensored(r["name"])
-                and not r.get("atlas_shared") and not r.get("atlas_external") and "embed" not in r["name"]]
+                and not r.get("atlas_shared") and not r.get("atlas_external") and not only_meaning(r["name"])]
 
     def _loaded(self):
         try:
