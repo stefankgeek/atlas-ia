@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 319 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 132 mots.
+Les 321 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 135 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -10,7 +10,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 
 ## Sommaire
 
-- **[Bien démarrer](#theme-01_demarrer)** : [Par où commencer ?](#premiers-pas), [Où se trouve chaque outil ?](#menu), [Choisir les couleurs d'Atlas](#apparence), [Choisir le dossier des téléchargements](#telechargements-reglages), [Le Mode expert](#mode-expert), [Configuration : la puissance d'Atlas](#configuration), [Choisir quand Atlas apprend](#configuration-apprentissage), [Extrême : apprendre sans pause](#extreme), [Changer de puissance à certaines heures](#configuration-horaire), [Protéger mon PC de la chaleur et du manque de mémoire](#protection-pc), [Garder Windows fluide](#windows-fluide), [Tout arrêter d'un coup](#tout-arreter), [Tout installer en une fois](#tout-installer), [Vérifier et réparer Atlas](#verifier-reparer), [L'adresse IP de ce PC](#adresse-ip), [Une seule fenêtre d'Atlas à la fois](#une-seule-fenetre), [L'adresse et le port de l'interface d'Atlas](#adresse-interface), [Où sont mes données ?](#dossier-donnees), [Sauvegarder mes données](#sauvegarder), [Mettre Atlas à jour](#mises-a-jour), [Le fichier .env](#jeton-github), [Les jauges CPU, GPU, RAM et VRAM](#charge-pc), [Le noyau : tes appareils et ce qu'ils font](#noyau), [Atlas Neural Live : voir Atlas travailler en 3D](#neural-live), [Voir ce que fait Atlas en direct](#activite), [La fenêtre noire qui s'ouvre avec Atlas](#fenetre-noire), [Désinstaller Atlas](#desinstaller), [Reprendre mes données après une réinstallation](#reprendre-donnees)
+- **[Bien démarrer](#theme-01_demarrer)** : [Par où commencer ?](#premiers-pas), [Où se trouve chaque outil ?](#menu), [Choisir les couleurs d'Atlas](#apparence), [Choisir le dossier des téléchargements](#telechargements-reglages), [Le Mode expert](#mode-expert), [Configuration : la puissance d'Atlas](#configuration), [Choisir quand Atlas apprend](#configuration-apprentissage), [Extrême : apprendre sans pause](#extreme), [Changer de puissance à certaines heures](#configuration-horaire), [Protéger mon PC de la chaleur et du manque de mémoire](#protection-pc), [Garder Windows fluide](#windows-fluide), [Tout arrêter d'un coup](#tout-arreter), [Tout installer en une fois](#tout-installer), [Vérifier et réparer Atlas](#verifier-reparer), [L'adresse IP de ce PC](#adresse-ip), [Une seule fenêtre d'Atlas à la fois](#une-seule-fenetre), [L'adresse et le port de l'interface d'Atlas](#adresse-interface), [Où sont mes données ?](#dossier-donnees), [Sauvegarder mes données](#sauvegarder), [Mettre Atlas à jour](#mises-a-jour), [Le fichier .env](#jeton-github), [Les jauges CPU, GPU, RAM et VRAM](#charge-pc), [Le noyau : tes appareils et ce qu'ils font](#noyau), [Atlas Neural Live : voir Atlas travailler en 3D](#neural-live), [Neural Live : lire les couleurs et le chemin d'une réponse](#neural-live-couleurs), [Neural Live : voir tes autres PC en 3D](#neural-live-pc), [Voir ce que fait Atlas en direct](#activite), [La fenêtre noire qui s'ouvre avec Atlas](#fenetre-noire), [Désinstaller Atlas](#desinstaller), [Reprendre mes données après une réinstallation](#reprendre-donnees)
 - **[Le chat](#theme-02_chat)** : [Poser une question](#poser-question), [Garder le fil d'une discussion](#coherence-discussion), [D'où viennent M1, M2 et S1](#documents-cites), [Demander une vraie photo ou un brochage](#photo-originale), [Faire un calcul sans IA](#calcul-direct), [Un calcul demandé avec tes mots](#calcul-reconnu), [Ouvrir et cacher les options du message](#options-message), [Choisir l'IA qui répond](#modele-chat), [Mode Généraliste ou Développeur](#mode-chat), [Style de réponse](#style-reponse), [Agents et skills dans le chat](#agent-chat), [Recherche Internet dans le chat](#internet-chat), [Le mode Réflexion](#reflexion), [La réflexion automatique](#reflexion-automatique), [Quand Atlas répond à côté](#comprendre-demande), [« Cette fois c'est bon, retiens-le »](#retiens-le), [La case Mémoire](#memoire-chat), [Le niveau : Normal, Non censuré ou Extrême](#non-censure), [La case Connecteurs](#connecteurs-chat), [La case Experts réseau](#experts-reseau), [Le travail à plusieurs](#travail-a-plusieurs), [Joindre un fichier ou une image](#joindre-fichier), [Joindre un dossier entier](#joindre-dossier), [Reprendre un dossier complet en .zip](#dossier-complet), [Quels fichiers Atlas sait lire et créer](#formats-fichiers), [Créer un PDF, un Word ou une archive](#creer-document), [Télécharger un fichier, compressé ou non](#telecharger), [Ouvrir un fichier protégé par un mot de passe](#fichier-protege), [Faire lire une image à Atlas](#images-vision), [Retenir ce que montre une image](#retenir-image), [Dicter et écouter les réponses](#dicter), [Installer une belle voix](#belles-voix), [Changer ou désinstaller la voix](#changer-voix), [Faire lire Atlas avec ma voix](#ma-voix), [Mes fichiers](#mes-fichiers), [Retrouver une conversation](#retrouver-conversation), [Exporter ou supprimer une conversation](#exporter-conversation), [Ouvrir le code à droite](#code-a-droite), [Le panneau d'aperçu](#apercu-artefact), [Une conversation éphémère](#conversation-ephemere), [Partager une conversation](#partager-conversation)
 - **[Pages web et sites](#theme-02b_pages)** : [Créer une belle page web](#page-web), [Changer le style et les couleurs d'une page](#page-style), [S'inspirer d'un site que tu aimes](#page-ambiance), [Modifier une page à la souris](#page-retoucher), [Vérifier qu'une page est lisible](#page-controle), [Faire un site de plusieurs pages](#page-site)
 - **[Modèles et moteur local](#theme-03_modeles)** : [Choisir et installer une IA locale](#catalogue), [Choisir la meilleure IA pour mon PC](#meilleure-ia), [Se servir d'une toute petite IA](#petite-ia), [Chercher une autre IA](#chercher-ia), [Les bits : la précision de ton IA](#bits-ia), [Ajouter une source d'IA](#sources-ia), [Le second moteur : Qwen4 et les IA en plusieurs fichiers](#second-moteur), [Utiliser une IA déjà sur un disque](#ajouter-gguf), [Mettre à jour mes IA](#maj-ia), [Garder les fichiers d'origine des IA](#fichiers-origine), [Mes IA installées](#mes-ia), [Retrouver mes IA sur un nouveau PC](#ia-nouveau-pc), [Copier une IA depuis un autre PC](#ia-autres-pc), [Choisir l'IA par défaut](#ia-par-defaut), [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi), [Donner une IA à un sujet](#ia-par-sujet), [Comparer deux IA](#comparer-ia), [Supprimer une IA du PC](#supprimer-ia), [Le moteur Ollama](#moteur-ollama), [Le matériel détecté](#materiel-detecte), [Choisir la carte graphique](#carte-graphique), [Vulkan ou ROCm pour les cartes AMD](#moteur-amd), [Économiser la mémoire de la carte](#economie-vram), [Mesurer la vitesse de l'IA](#mesurer-vitesse), [Installer un modèle précis](#installer-par-nom), [Contexte maximal](#contexte), [Réponse maximale](#reponse-maximale)
@@ -533,7 +533,7 @@ Voir aussi : [Atlas Neural Live : voir Atlas travailler en 3D](#neural-live) · 
 
 Une vue en 3D de tout ce qui existe et travaille dans Atlas. Chaque point est un élément réel, chaque trait une vraie relation, chaque impulsion un échange qui vient d'avoir lieu.
 
-**Pourquoi ?** Tu vois d'un coup d'œil ce qui travaille : le processeur, la carte graphique, l'IA chargée, la mémoire, un agent ou un téléphone.
+**Pourquoi ?** Tu vois d'un coup d'œil ce qui travaille : le processeur, la carte graphique, le disque, l'IA chargée, la mémoire, un agent ou un autre PC.
 
 **Comment faire**
 
@@ -542,25 +542,72 @@ Une vue en 3D de tout ce qui existe et travaille dans Atlas. Chaque point est un
 - Fais tourner avec la souris, zoome avec la molette, déplace avec le clic droit.
 - Clique un point pour lire ses mesures. Double-clique pour entrer dedans, puis Échap pour remonter.
 - Plus un point est grand et vif, plus il travaille.
-- Autour du processeur et de la carte graphique, des boules circulent : vers les programmes d'Atlas, les cœurs, les moteurs de la carte, la mémoire vive et la VRAM. Plus le travail mesuré est fort, plus elles sont nombreuses et rapides. Au repos, il n'y en a pas.
-- Clique le processeur ou la carte graphique : « Transferts en cours » donne la mesure de chaque liaison.
-- Un anneau vide : l'élément existe, mais son activité n'est pas mesurable.
+- Autour du processeur, de la carte graphique et du disque, des boules circulent. Plus le travail mesuré est fort, plus elles sont nombreuses et rapides. Au repos, il n'y en a pas.
+- Clique un de ces éléments : « Transferts en cours » donne la mesure de chaque liaison.
+- Au centre, en doré : le cœur d'Atlas, avec son IA et ses propres neurones.
+- Un neurone qui clignote est né depuis moins de 24 heures. Le cadre en haut à gauche les compte et t'y emmène.
+- Une branche qui grossit pousse doucement ses voisines. Quand elle rétrécit, tout revient à sa place.
+- Trop ou pas assez de skills ? Règle « Skills », en haut : de 300 à 2 000.
+- Les skills sont rangés par thème, avec leur nombre. Double-clique un thème pour en voir plus, ou tape un nom dans « Trouver un élément ».
 - En bas, chaque ligne est un échange réel. Clique dessus pour voir d'où il vient.
-- En haut à gauche, le cadre compte les nouveaux neurones créés par Atlas. Clique un réseau de la liste pour y aller : ses neurones gagnés, sa note, la machine qui l'a entraîné, l'historique des scores retenus et les consultations réellement comptées.
-- Clique une couche : si un précalcul a été réalisé, les sorties proches de zéro ou non nulles sur un lot sont indiquées ; ce n'est pas leur utilité générale.
-- Les compétences ACEE, les tâches distribuées et Savoir technique ont leur propre fiche. Une tâche suspendue par Guardian n'est pas affichée en calcul.
-- Autour de ces réseaux, chaque petit point est un neurone. Doré : né depuis moins de 24 heures. Un trait doré entre deux réseaux : l'un a repris ce que l'autre avait appris.
-- Le « Réseau qui sert dans le chat » s'allume quand il reconnaît un calcul que tu demandes.
-- Pendant un entraînement de l'IA, un point montre la couche en cours.
-- Beaucoup de skills et d'agents ? Ils sont rangés par thème, avec leur nombre. Double-clique un thème pour en voir plus, ou tape un nom dans « Trouver un élément ».
 
-**Exemple** : Pendant une réponse, une impulsion part du chat vers le moteur, le modèle s'allume, puis les morceaux de réponse reviennent.
+**Exemple** : Tu lances l'index de la mémoire : des boules partent vers le disque, et les fiches s'allument une à une.
 
-**Conseil** : Windows ne compte pas les transferts du processeur et de la carte un par un. Leurs boules suivent donc l'occupation mesurée : une boule n'est pas un paquet précis, et leur sens n'est pas mesuré. Entre le processeur et la carte graphique, elles suivent le moteur « Copy » de la carte ; si Windows ne le donne pas, le trait reste sans boule. Les autres réseaux créés par Atlas restent « en veille » entre deux tâches, c'est normal : leur éclat doré montre leur âge, pas leur travail. Le réglage « Qualité » (Basse, Moyenne, Haute, Maximale, Auto) change les limites de détail et le rythme cible, jamais les connaissances stockées. Sans WebGL, le rendu reste limité pour protéger le CPU. Le bouton « Neurones » réaffiche le cadre après fermeture par ×. Le panneau rétractable « Ressources » utilise les mesures du PC et des appareils connectés (CPU, GPU, RAM, VRAM lorsqu'elles existent) : un tiret signifie non mesuré, pas zéro. Double-clique sur la table des notes ou des messages pour voir les éléments récents anonymisés, ou sur Mémoire cognitive ACEE pour explorer les liaisons enregistrées entre faits et concepts. Atlas n'affiche pas tous les éléments d'une grande mémoire simultanément, ni tous tes skills : il montre d'abord ceux qui servent, les tiens et les plus choisis. Les autres restent allumés et utilisables. Le thème vient des mots du nom et de la catégorie, il peut donc se tromper ; il indique les limites et regroupe les neurones si nécessaire. Ollama et llama.cpp ne disent pas quels experts ils choisissent : Atlas les montre en anneaux vides. Seul le cerveau neuronal d'Atlas donne l'activité de ses couches et de ses experts. Tes textes, tes mots de passe et tes codes sont masqués par « ·· ». La vue ne mesure rien quand elle est fermée ou cachée. Ses couleurs suivent le thème choisi dans « Apparence & mode ».
+**Conseil** : Windows ne compte pas ces transferts un par un. Les boules suivent l'occupation ou le débit mesuré : une boule n'est pas un paquet précis, et leur sens n'est pas mesuré. Pour le disque, Windows donne le débit de chaque programme, sans dire quel disque : Atlas le relie à celui où sont ses fichiers. Entre le processeur et la carte graphique, les boules suivent le moteur « Copy » de la carte ; si Windows ne le donne pas, le trait reste sans boule. Un réseau « en veille » entre deux tâches, c'est normal. Clique une couche pour lire son dernier relevé : une sortie non nulle ne prouve pas qu'elle est utile. Double-clique la table des notes ou des messages, ou « Mémoire cognitive ACEE », pour voir les éléments récents, sans leur texte. « Qualité » et « Skills » changent seulement le dessin : tout reste allumé et utilisable. Beaucoup de skills ralentissent un petit PC. Le thème d'un skill vient des mots de son nom, il peut se tromper. Ollama et llama.cpp ne disent pas quels experts ils choisissent : Atlas les montre en anneaux vides. Tes textes, tes mots de passe et tes codes sont masqués par « ·· ». La vue ne mesure rien quand elle est fermée ou cachée.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/neural-live.webp" alt="Capture : Atlas Neural Live : voir Atlas travailler en 3D" width="620">
 
-Voir aussi : [Le noyau : tes appareils et ce qu'ils font](#noyau) · [Les jauges CPU, GPU, RAM et VRAM](#charge-pc) · [Voir ce que fait Atlas en direct](#activite) · [Installer le modèle Atlas](#modele-atlas) · [Comment ton IA se développe, et comment t'en rendre compte](#ia-se-developpe)
+Voir aussi : [Neural Live : lire les couleurs et le chemin d'une réponse](#neural-live-couleurs) · [Neural Live : voir tes autres PC en 3D](#neural-live-pc) · [Le noyau : tes appareils et ce qu'ils font](#noyau) · [Les jauges CPU, GPU, RAM et VRAM](#charge-pc) · [Voir ce que fait Atlas en direct](#activite) · [Installer le modèle Atlas](#modele-atlas) · [Comment ton IA se développe, et comment t'en rendre compte](#ia-se-developpe)
+
+<a name="neural-live-couleurs"></a>
+### Neural Live : lire les couleurs et le chemin d'une réponse
+
+Chaque couleur est une famille : elles sont écrites sous le dessin. Clique un nom pour cacher ou montrer sa branche.
+
+**Pourquoi ?** Tu sais ce qui a vraiment servi à ta réponse, et pourquoi un travail attend.
+
+**Comment faire**
+
+- Pose une question. Les skills et les fiches donnés à l'IA s'allument l'un après l'autre, jusqu'à elle.
+- À droite, « Chemin de la réponse » donne la liste. Clique une étape pour y aller.
+- « Voir le titre » affiche le nom d'une fiche. Il n'est lu que si tu le demandes.
+- Doré : le cœur d'Atlas. Orange : les autres IA, comme Qwen.
+- Violet : la mémoire. Une fiche brillante est dans l'index, une fiche pâle n'y est pas encore.
+- Rose : le lexique. Chaque point est un mot, relié aux mots du même sujet. Les traits s'allument quand Atlas s'en sert pour chercher.
+- Vert citron : les skills et agents. Vert : l'apprentissage.
+- Anneau épais orange : ça attend. Anneau épais rouge : c'est bloqué. Clique l'élément, la raison est écrite dans sa fiche.
+- Fin anneau vide : l'élément existe, mais son activité n'est pas mesurable.
+
+**Exemple** : L'index porte un anneau orange, et sa fiche dit : « Le chat répond : l'index attend. »
+
+**Conseil** : Le chemin montre ce qui a été donné à l'IA. Personne ne peut mesurer ce qu'elle en a retenu. Il s'efface vingt secondes après la réponse, et n'existe pas pour une IA en ligne. Les mots du lexique viennent de tes fiches : cache la branche « Lexique » avant de partager une image de ton écran. L'index éteint, aucune fiche n'est pâle.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/neural-live-couleurs.webp" alt="Capture : Neural Live : lire les couleurs et le chemin d'une réponse" width="620">
+
+Voir aussi : [Atlas Neural Live : voir Atlas travailler en 3D](#neural-live) · [Trouver les fiches par leur contenu](#index-memoire) · [Trouver une panne avec le Savoir technique](#savoir-technique) · [Voir ce que fait Atlas en direct](#activite)
+
+<a name="neural-live-pc"></a>
+### Neural Live : voir tes autres PC en 3D
+
+Chaque PC relié apparaît à côté du tien, avec sa propre petite 3D : processeur, carte graphique, neurones, mémoire, skills et lexique.
+
+**Pourquoi ?** Tu vois lequel travaille, et les boules quand ils partagent.
+
+**Comment faire**
+
+- Relie tes PC dans « Mes appareils », puis choisis ce qu'ils partagent.
+- Le cadre « Ressources » s'ouvre tout seul la première fois.
+- Un bloc par PC : « En ligne », « Au travail » ou « Éteint ». Clique un bloc pour aller à sa 3D.
+- Double-clique ce PC pour voir ses cœurs, ses thèmes de skills et ses types de fiches.
+- Un PC éteint devient gris et garde sa dernière 3D connue.
+
+**Exemple** : « PC-salon · Au travail », avec une carte graphique à 71 %.
+
+**Conseil** : Un PC n'envoie que des nombres et des noms de thèmes. Jamais une discussion, un titre, un mot du lexique ou le contenu d'une fiche. Un type que tu ne partages pas n'est pas envoyé, même en nombre ; si tu ne partages rien, rien ne part. Il faut Atlas 0.78 ou plus sur chaque PC. Chaque PC voit ceux auxquels il est relié directement. La 3D de l'autre est mise à jour toutes les cinq secondes quand quelqu'un la regarde, sinon toutes les minutes.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/neural-live-pc.webp" alt="Capture : Neural Live : voir tes autres PC en 3D" width="620">
+
+Voir aussi : [Atlas Neural Live : voir Atlas travailler en 3D](#neural-live) · [Choisir ce que ce PC donne et reçoit](#partage-choix) · [Partager l'apprentissage entre tes PC](#savoir-partage) · [Le noyau : tes appareils et ce qu'ils font](#noyau)
 
 <a name="activite"></a>
 ### Voir ce que fait Atlas en direct
@@ -4172,7 +4219,7 @@ Ton IA avance de trois façons, et « Ses progrès » montre ce qui a vraiment �
 - L'IA qui te parle : elle apprend tes corrections et tes notes pendant un entraînement. Elle ne change pas entre deux entraînements.
 - Sa façon de t'écouter : elle relit plus de la discussion, consulte le manuel et réfléchit seule quand la question est difficile.
 - Pour le voir : ouvre « Laboratoire IA », puis « Ses progrès ». Compare « Score au départ » et « Score aujourd'hui ». Le bilan ACEE compare seulement des examens complets, du même domaine, niveau et empreinte, sans professeur. Les domaines sans mesure restent vides.
-- Dans Atlas Neural Live, le cadre en haut à gauche compte les nouveaux neurones. Ils brillent en doré pendant 24 heures. Un trait doré entre deux réseaux est une liaison. Clique sur un réseau de la liste pour lire sa note et la machine qui l'a entraîné.
+- Dans Atlas Neural Live, le cadre en haut à gauche compte les nouveaux neurones. Ils clignotent pendant 24 heures, dans le cœur doré d'Atlas. Un trait entre deux réseaux est une liaison. Clique sur un réseau de la liste pour lire sa note et la machine qui l'a entraîné.
 
 **Exemple** : « Nombres hexadécimaux : 8 % au départ, 95 % aujourd'hui, 96 neurones puis 160 » veut dire que ce réseau a grandi et réussit mieux.
 
@@ -6691,6 +6738,7 @@ Voir aussi : [Voir et éteindre ce qu'Atlas a créé](#creations) · [Faire trav
 | [ACEE](#acee) | Partie d'Atlas qui raisonne avec des faits et des règles, sans modèle de langage. |
 | [Adresse IP (IPv4)](#adresse-ip) | Numéro d'un appareil sur un réseau, par exemple 192.168.1.20. |
 | [Agent](#creer-discussion) | Spécialiste décrit par un texte, avec ses skills, son IA et ses droits. Tu peux lui parler ou lui confier un travail. |
+| [Anneau orange ou rouge](#neural-live-couleurs) | Dans Neural Live, un travail qui attend (orange) ou qui est bloqué (rouge). La raison est dans la fiche de l'élément. |
 | [ANRE](#dnge-anre) | Partie d'Atlas qui invente et compare de petites architectures de réseaux. |
 | [API](#cle-hebergeur) | Porte d'entrée qui permet à deux programmes de se parler. |
 | [Apprentissage fédéré](#parc-reseaux) | Chaque appareil apprend sur sa part des exemples, puis on fait la moyenne des réseaux. |
@@ -6701,14 +6749,16 @@ Voir aussi : [Voir et éteindre ce qu'Atlas a créé](#creations) · [Faire trav
 | [Bac à sable](#docker) | Espace isolé où un programme peut tourner sans toucher au reste du PC. |
 | [Benchmark](#mesurer-vitesse) | Mesure de vitesse faite dans des conditions identiques. |
 | [Bits](#bits-ia) | Précision avec laquelle chaque nombre d'une IA est gardé. Plus il y en a, plus l'IA est juste et lourde. |
-| [Boules de transfert](#neural-live) | Dans Neural Live, points qui circulent autour du processeur et de la carte graphique. Leur nombre et leur vitesse suivent le travail mesuré. |
+| [Boules de transfert](#neural-live) | Dans Neural Live, points qui circulent autour du processeur, de la carte graphique et du disque. Leur nombre et leur vitesse suivent le travail mesuré. |
 | [Brique](#creations) | Une chose créée par Atlas, que tu peux éteindre, rallumer ou supprimer : un réseau, un skill, des notes. |
 | [Broche](#pcb-corriger) | Point de connexion d'un composant. R1.2 est la broche 2 du composant R1. |
 | [Cache KV](#parc-ia) | Mémoire de la conversation en cours. Une IA répartie en garde un morceau sur chaque appareil. |
 | [Certificat](#inscrire-machine) | Carte d'identité numérique d'une machine ou d'un site. |
 | [Checkpoint](#poids-prepares) | Fichiers complets d'un modèle, utilisés pour l'entraîner ou le répartir. |
+| [Chemin de la réponse](#neural-live-couleurs) | Les skills et les fiches vraiment donnés à l'IA pour ta dernière question, dans l'ordre, montrés dans Neural Live. |
 | [Clé API](#cle-hebergeur) | Code secret qui relie une demande à ton compte chez un hébergeur. |
 | [Client JSON (Google)](#relier-google) | Petit fichier qui identifie ta propre application chez Google. |
+| [Cœur d'Atlas](#neural-live) | Au centre de Neural Live, en doré : l'IA d'Atlas et les neurones qu'il a créés lui-même. |
 | [Commande](#coder-dossier) | Ordre donné à un programme du PC, par exemple pour lancer des tests. Atlas te la montre avant. |
 | [Compiler](#pcb-programme) | Traduire un programme en instructions que la puce comprend. Une faute arrête la traduction. |
 | [Condensateur](#savoir-technique) | Composant qui stocke de l'électricité. Il peut rester chargé longtemps après avoir débranché l'appareil. |
@@ -6757,7 +6807,7 @@ Voir aussi : [Voir et éteindre ce qu'Atlas a créé](#creations) · [Faire trav
 | [Leçon](#lecons) | Question et réponse gardées pour aider ton IA plus tard. |
 | [llama.cpp](#second-moteur) | Programme libre qui fait tourner une IA à partir d'un fichier GGUF. C'est le second moteur d'Atlas. |
 | [LLM (modèle de langage)](#modele-chat) | Programme entraîné à écrire du texte. C'est ce qu'on appelle souvent « une IA ». |
-| [Liaison (entre réseaux)](#ia-se-developpe) | Un petit réseau reçoit une copie de ce qu'un autre a appris, et l'adapte à son travail. Trait doré dans Neural Live. |
+| [Liaison (entre réseaux)](#ia-se-developpe) | Un petit réseau reçoit une copie de ce qu'un autre a appris, et l'adapte à son travail. Un trait entre les deux dans Neural Live. |
 | [LoRA](#entrainer-memoire) | Méthode d'entraînement légère : on ajoute un petit complément au modèle au lieu de tout refaire. |
 | [Mini-datacenter](#mini-datacenter) | Tes propres appareils réunis pour calculer ensemble. |
 | [Miniature](#joindre-fichier) | Petite image qui montre le contenu d'un fichier sans l'ouvrir. |
@@ -6769,7 +6819,7 @@ Voir aussi : [Voir et éteindre ce qu'Atlas a créé](#creations) · [Faire trav
 | [NAS](#bibliotheque-externe) | Boîtier avec des disques, relié au réseau de la maison, pour ranger des fichiers. |
 | [Neurone](#ia-se-developpe) | Petite unité de calcul d'un réseau. Un réseau qui en gagne peut apprendre des choses plus difficiles. |
 | [Non censuré (abliterated)](#non-censure) | Se dit d'un modèle dont on a retiré les refus. Il répond à presque tout, sans être plus fiable. |
-| [Neural Live](#neural-live) | Vue 3D d'Atlas où chaque point est un élément réel et mesuré. Les neurones nés depuis moins de 24 heures y sont dorés. |
+| [Neural Live](#neural-live) | Vue 3D d'Atlas où chaque point est un élément réel et mesuré. Les neurones nés depuis moins de 24 heures y clignotent. |
 | [Noyau](#noyau) | Liste de ton PC et de ses appareils, avec leur charge et l'agent qui travaille. |
 | [NPU](#mini-datacenter) | Puce spécialisée dans les réseaux de neurones, présente dans des téléphones et des PC récents. Atlas la signale sans l'utiliser encore. |
 | [Nœud](#inscrire-machine) | Machine qui participe au travail d'un groupe. |

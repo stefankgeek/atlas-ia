@@ -88,6 +88,7 @@ class Bus:
 
     def clear(self):
         self.rows, self.count, self.seen, self.hosts, self.notes = deque(maxlen=KEEP), 0, {}, {}, {}
+        self.path = {"n": getattr(self, "path", {"n": 0})["n"], "t": 0.0, "steps": []}
 
     def emit(self, kind, source, target, label, data=None, size=None, ms=None, state="ok"):
         if getattr(self.quiet, "on", False):
@@ -112,6 +113,10 @@ class Bus:
                 return self.count
         except Exception:
             return 0
+
+    def trail(self, steps):
+        """v0.78.0 : le chemin d'une réponse, dans l'ordre : skills et fiches réellement donnés à l'IA, puis l'IA. Des identifiants, jamais un texte."""
+        self.path = {"n": self.path["n"] + 1, "t": time.time(), "steps": [str(s)[:200] for s in dict.fromkeys(steps)][:40]}
 
     def silent(self):
         """Pendant ce bloc, ce fil d'exécution ne signale rien : les propres lectures d'Atlas Neural Live ne sont pas de l'activité d'Atlas."""

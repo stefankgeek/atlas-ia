@@ -342,6 +342,9 @@ def reply(engine, memory, chat, user, model, web_mode="off", persona="general", 
             system += "\n\nRECHERCHE DEMANDÉE : Internet est coupé pour ce message, rien n'a été cherché. Dis-le, et explique : « Options », sous la zone de texte, puis « Internet » sur « Automatique »."
     system += ("" if tiny else "\n\n" + comprehension.METHOD) + ("\n\n" + (reprise.SIMPLER_RULE + ("" if files else "\n" + reprise.NO_ORIGINAL) if simpler and not small else comprehension.MISREAD) if misread else "")
     # Plafonds distincts pour conserver de la place à la question et à la réponse.
+    if not online and engine:
+        from .neural_live.paquets import BUS
+        BUS.trail(["s:interface", *("skill:" + str(s["id"]) for s in skills_used if s.get("id")), *(["s:savoir"] if knowledge[0] else []), *(f"note:{h['id']}" for h in matches), *(f"note:{r['note']}" for r, _ in known), "s:moteur", "m:" + str(model)])
     context = [knowledge[0]] if knowledge[0] else []            # v0.50.0 : fiches et bibliothèques techniques, en premier car elles sont vérifiées
     for i, source in enumerate(sources):
         context.append(f"[S{i+1}] {source['title']}\nURL : {source['url']}\nType : {source['kind']}\n{source['text'][:3500 if deep else 1500]}")

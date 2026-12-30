@@ -237,13 +237,35 @@ def neural(state):
     state.load.detail = lambda: ([{"luid": (0, 0xABCD), "name": LOAD["gpus"][0]["name"], "total": 8 << 30}],
                                  [(f"pid_{pid}_{luid}_eng_{n}_engtype_{kind}", load) for pid, n, kind, load in shares], [(f"pid_9999_{luid}", 6.2 * 2 ** 30)])
 
+    # Lexique, index à moitié fait et second PC : fictifs aussi.
+    from atlas.neural_live import branches
+    groups = {"alimentation": "tension condensateur fusible diode régulateur panne multimètre", "python": "fonction boucle fichier module erreur test", "recette": "four farine beurre cuisson", "jardin": "semis arrosage compost taille", "réseau": "port adresse routeur"}
+    rows = [(head, None, len(words.split()), head == "alimentation") for head, words in groups.items()] + [(w, head, 2, False) for head, words in groups.items() for w in words.split()]
+    branches.lexicon = lambda sense, limit: {"total": 1840, "rows": rows, "links": [("diode", "tension"), ("fichier", "module"), ("farine", "four"), ("erreur", "panne")]}
+    done = {**state.sense.progress(), "on": True, "running": True, "state": "travail", "total": 1280, "left": 470, "done": 810, "message": ""}
+    state.sense.progress = lambda: done
+    linked, exchange = state.parc.exchange.linked, state.parc.exchange
+    exchange.linked = lambda: [*linked(), ("chez", "PC-salon", True, True, 0)]
+    card = {"cpu": 34, "ram": 58, "gpu": 71, "vram": 64, "coeurs": [31, 40, 22, 55, 28, 35, 19, 42], "travaille": True, "index": [610, 900],
+            "nombres": {"fiches": 640, "lecons": 120, "documents": 140, "lexique": 930, "neurones": [160, 128, 96], "skills": {"code": 90, "ecriture": 60, "autre": 40}}}
+
+    class Maps(dict):
+        def get(self, link, default=None):
+            return (time.time(), branches.clean(card)) if link == "chez" else default
+    exchange.maps = Maps()
+
     def talk():
-        from atlas.neural_live.paquets import emit
+        from atlas.neural_live.paquets import BUS, emit
         ask = b'{"model":"qwen3-moe:30b","messages":[{"role":"user","content":"Explique les trous noirs"}],"stream":true}'
         bit = b'{"model":"qwen3-moe:30b","message":{"role":"assistant","content":" noir"},"done":false}\n'
         emit("MEM", "db:atlas", "s:memoire", "Souvenirs relus pour une réponse", None, 1840, 6)
         emit("INF", "s:moteur", "ollama", "Question envoyée au modèle", ask, len(ask), None, "envoi")
+        with state.memory.connect() as c:
+            notes = [r[0] for r in c.execute("SELECT id FROM notes ORDER BY id LIMIT 3")]
+        skill = next(iter(state.skills._all()))
+        BUS.trail(["s:interface", "skill:" + skill, "s:savoir", *(f"note:{n}" for n in notes), "s:moteur", "m:" + name])
         while True:
+            BUS.path["t"] = time.time() - 8
             emit("INF", "m:" + name, "s:moteur", "Morceau de réponse", bit, len(bit), 250, "flux")
             time.sleep(1)
     threading.Thread(target=talk, daemon=True).start()

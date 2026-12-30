@@ -124,7 +124,13 @@ def linked(memory, text, limit):
     if not sense or not any(v["lie"] for v in sense.fixes.values()):
         return []
     words = own(text)
-    extra = {r["mot"] for w in words for r in sense.related(w) if r["a_toi"]} - words
+    from .neural_live import branches, paquets
+    extra = set()
+    for w in words:
+        for r in sense.related(w):
+            if r["a_toi"] and r["mot"] not in words:
+                extra.add(r["mot"])
+                paquets.emit("MEM", branches.mark(w), branches.mark(r["mot"]), "Lexique : mot lié ajouté à la recherche")
     return memory.relevant(" ".join(sorted(extra)), limit=limit) if extra else []
 
 

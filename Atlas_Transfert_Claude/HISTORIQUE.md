@@ -6,6 +6,21 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.78.0 : la grande mise à jour de la 3D
+
+- **Les branches se poussent** : une branche qui grossit écarte doucement celles qu'elle touche, puis tout s'arrête. Quand elle rétrécit, chacune revient à sa place.
+- **Le disque travaille sous tes yeux** : des boules circulent entre le disque, les bases de données et les programmes pendant l'index, la relecture et les enregistrements.
+- **Le cœur d'Atlas en doré** : son IA et ses propres neurones, au centre. Un neurone né depuis moins de 24 heures clignote. L'orange reste aux autres IA.
+- **Le chemin de la réponse** : les skills et les fiches donnés à l'IA s'allument l'un après l'autre. La liste est à droite, et « Voir le titre » le lit seulement si tu le demandes.
+- **L'index et le lexique** : une fiche pâle n'est pas encore indexée. Les mots liés forment une branche rose, dont les traits s'allument pendant une recherche.
+- **Plus de skills** : environ 600 au départ, avec un réglage « Skills » de 300 à 2 000.
+- **Anneau orange ou rouge** : un travail attend, ou il est bloqué. La raison est dans sa fiche.
+- **Tes autres PC** : chacun a sa propre 3D à côté du tien, grise s'il est éteint. Le cadre « Ressources » a un bloc par PC, et un clic y emmène.
+
+Limites : un autre PC n'envoie que des nombres et des noms de thèmes, pour les types qu'il partage ; il lui faut aussi la 0.78. Windows donne le débit de chaque programme sans dire quel disque : Atlas le relie au disque de ses fichiers. Le chemin montre ce que l'IA a reçu, pas ce qu'elle en a retenu ; il n'existe pas pour une IA en ligne.
+
+Code : `atlas/neural_live/branches.py`, `atlas/neural_live/carte.py`, `atlas/static/neural.js`, `atlas/parc/echange.py`. Tests : `tests/test_neural_branches.py`, `tests/test_partage.py`. Mode d'emploi : fiches « Atlas Neural Live », « lire les couleurs et le chemin d'une réponse » et « voir tes autres PC en 3D ».
+
 ## Nouveau v0.77.0 : voir l'écran, jouer, et travailler sur tes autres PC
 
 - **Voir l'écran** : pour un logiciel qui dessine lui-même ses boutons, une IA locale regarde l'image de la fenêtre. Atlas agrandit l'endroit visé, le contrôle, puis clique, glisse, fait défiler ou tape. Coupé au départ.

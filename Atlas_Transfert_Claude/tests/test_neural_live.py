@@ -142,8 +142,7 @@ class LiveTests(test_plus.Base):
         for ident in ("serveur", "cpu", "ram", "db:atlas", "table:notes", "s:moteur", "s:agent", "reflexe:sujet", "evo:dnge"):
             self.assertIn(ident, by)
         self.assertEqual(sum(n[2] == "Cœur CPU" for n in nodes), os.cpu_count())
-        self.assertEqual({n[1] for n in nodes} - {"ia"}, set(carte.REGIONS) - {"ia"})       # aucune IA installée ici : la région reste vide, rien n'est inventé
-        self.assertNotIn("ia", {n[1] for n in nodes})
+        self.assertEqual({n[1] for n in nodes}, set(carte.REGIONS) - {"ia", "lex", "pcs"})       # ni IA, ni lexique, ni autre PC ici : ces régions restent vides, rien n'est inventé
 
     def flows(self, load, detail, **kw):
         """Poids de chaque liaison du processeur et de la carte graphique : {(de, vers, relation): %}."""
@@ -416,7 +415,7 @@ class LiveTests(test_plus.Base):
         self.assertIn(["État","suspendue / reprise en attente"],r["detail"]["facts"])
         self.assertEqual(r["detail"]["activity"],0)
         self.assertTrue(all("acee:domain:"+d in self.names(r) for d in DOMAINS))
-        self.assertEqual(self.names(r)[f"dnge:{nid}"]["region"],"appr")
+        self.assertEqual(self.names(r)[f"dnge:{nid}"]["region"],"coeur")
         task=self.state.parc.queue.add("reseau",{},only="pc")
         self.state.parc.queue.take("pc")
         r=self.full(selected="parc-task:"+task)
@@ -515,7 +514,7 @@ class ScreenTests(unittest.TestCase):
     def test_boules_seulement_sur_un_travail_mesure(self):
         js = (STATIC / "neural.js").read_text(encoding="utf-8")
         flows = {carte.LINKS[int(k)] for k in re.search(r"FLOWS=new Set\(\[([\d,]+)\]\)", js)[1].split(",")}
-        self.assertEqual(flows, {"contient", "calcule sur", "échange avec"})      # une place occupée en mémoire n'est pas un transfert
+        self.assertEqual(flows, {"contient", "calcule sur", "rangé dans", "échange avec"})      # une place occupée en mémoire n'est pas un transfert
         self.assertEqual(len(re.search(r"LINKS=\[(.*?)\]", js)[1].split('","')), len(carte.LINKS))
         self.assertIn("level=l[x.at]>0?", js)
 

@@ -30,7 +30,10 @@ dialog[open]{position:absolute!important;margin:20px auto!important;max-height:n
   for(const [id,name] of [["page-style","style"],["page-ambiance","style"],["page-retoucher","retouche"],["page-controle","controle"],["page-site","ajouter"]])PREPARE[id]=tiroir(name,id==="page-ambiance"?"document.getElementById('atelier-site').scrollIntoView({block:'center'})":"");
   PREPARE["choix-automatique"]=async()=>{await new Promise(r=>setTimeout(r,1000));$("skills-open").click();await new Promise(r=>setTimeout(r,800));
     $("select-try").value="Vérifie la sécurité de mon formulaire";$("select-preview").click();await new Promise(r=>setTimeout(r,1000))};
-  PREPARE["neural-live"]=async()=>{await new Promise(r=>setTimeout(r,1500));document.getElementById("neural-open").click();await new Promise(r=>setTimeout(r,5000))};
+  PREPARE["neural-live"]=async()=>{await new Promise(r=>setTimeout(r,1500));document.getElementById("neural-open").click();await new Promise(r=>setTimeout(r,6000))};
+  // La même vue, tournée vers ce que décrit chaque fiche.
+  const neural=(act)=>new Function("return (async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms));await wait(1500);document.getElementById('neural-open').click();await wait(3500);const v=[...NeuralLive.feed.views].find(v=>!v.mini);v.turn=false;"+act+";await wait(6000)})()");
+  PREPARE["neural-live-couleurs"]=neural("v.go({region:'mem'})");PREPARE["neural-live-pc"]=neural("v.select('dev:chez');v.go({id:'dev:chez'})");
   PREPARE["coder-dossier"]=()=>agentPanel.show("d".repeat(12));PREPARE["continuer-travail"]=()=>agentPanel.show("c".repeat(12));
   PREPARE["avant-apres"]=async()=>{await agentPanel.show("c".repeat(12));document.querySelector(".agent-diff").open=true;await new Promise(r=>setTimeout(r,800))};
   for(const id of ["programme-atlas","programme-installer"])PREPARE[id]=async()=>{await agentPanel.show("");document.getElementById("program-panel").open=true;await new Promise(r=>setTimeout(r,800))};
