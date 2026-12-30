@@ -193,7 +193,7 @@ class Watcher:
 
     def tasks(self):
         s = self.state
-        for key, label, job in (("explorer", "Explorateur web", s.explorer), ("sites", "Apprendre un site", s.sites), ("topics", "Apprentissage web", s.topics), ("teacher", "Professeur", s.teacher), ("exam", "Examen", s.exam), ("lab", "Labo sécurité", s.lab)):
+        for key, label, job in (("explorer", "Explorateur web", s.explorer), ("sites", "Apprendre un site", s.sites), ("topics", "Apprentissage web", s.topics), ("teacher", "Professeur", s.teacher), ("exam", "Examen", s.exam), ("tableau", "Tableau de notes", s.tableau), ("lab", "Labo sécurité", s.lab)):
             message = str(job.message)
             if self.changed(key + ".message", message)[0] and message and job.running:
                 self.say("apprentissage", f"{label} : {message}")

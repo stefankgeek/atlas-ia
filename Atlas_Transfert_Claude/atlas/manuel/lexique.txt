@@ -109,6 +109,7 @@ Simulation | Calcul de ce que ferait un circuit, sans le fabriquer. | pcb-simula
 Sortie à 1 ou à 0 | Une broche de carte programmable à 1 donne sa tension, 5 V ou 3,3 V. À 0, elle donne 0 V. | pcb-simulation
 Skill (compétence) | Fiche de méthode que l'IA suit pour mieux réussir une tâche. | skills-activer
 Synthèse vocale (TTS) | Programme qui transforme un texte écrit en voix. Kokoro et Qwen3-TTS en sont deux. | belles-voix
+Tableau de notes | Les mêmes 40 questions posées à Atlas et à d'autres IA, à chaque version, pour les comparer. | tableau-notes
 Tâche programmée | Travail ou rappel qui part tout seul à l'heure choisie. | taches-programmees
 Tailscale | Application gratuite qui relie tes appareils par un lien chiffré, sans ouvrir ta box. | logiciel-tailscale
 Termux | Application Android qui permet de lancer des programmes comme Atlas. | android

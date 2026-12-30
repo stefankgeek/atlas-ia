@@ -18,7 +18,7 @@ CATEGORIES = ("discussions", "souvenirs", "projets", "documents", "apprentissage
 # coffre, les identifiants des autres PC, les caches, les fichiers temporaires ou .env.
 GROUPS = set(mesdonnees.FOLDERS) - {"remote_jobs", "_backups"}
 SETTINGS = {"voix", "direction.json", "brain.json", "apparence.json", "protection.json", "preferences.json",
-            "interface.json", "fluidite.json", "reglages.json", "teacher.json", "exam.json", "sites.json",
+            "interface.json", "fluidite.json", "reglages.json", "teacher.json", "exam.json", "tableau.json", "sites.json",
             "veille.json", "explorer.json", "labo.json", "skills_state.json", "skills_select.json",
             "skills_evolution.json", "skills_import.json", "evolution.json"}
 TRANSIENT = {"__pycache__", ".git", ".env", "guardian_status.json", "guardian.err", "atlas.verrou"}

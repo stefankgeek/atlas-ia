@@ -40,7 +40,7 @@ TABLES = {
     "discussions": ("chats", "messages", "retouches"),
     "souvenirs": ("notes", "pieces", "learned", "lessons", "personal_facts", "personal_settings", "direction"),
     "projets": ("projects", "project_files", "project_pieces"),
-    "apprentissage": ("experience", "teacher_items", "exam_questions", "exam_runs", "explorer_trips", "explorer_visits",
+    "apprentissage": ("experience", "teacher_items", "exam_questions", "exam_runs", "board_runs", "explorer_trips", "explorer_visits",
                       "sites", "site_pages", "site_images", "site_sheets", "site_sheet_coverage",
                       "lab_targets", "lab_reports", "lab_defis"),
     "reglages": ("online_calls",),
@@ -53,7 +53,7 @@ LINKS = {"messages": {"chat": "chats"}, "retouches": {"chat": "chats"}, "chats":
          "project_pieces": {"file": "project_files", "project": "projects"},
          "site_pages": {"site": "sites", "note": "notes"}, "site_images": {"site": "sites"}, "site_sheets": {"site": "sites", "note": "notes"}, "site_sheet_coverage": {"site": "sites"}}
 NUMBERED = {"chats", "messages", "retouches", "notes", "pieces", "personal_facts", "direction", "projects", "project_files", "project_pieces",
-            "teacher_items", "exam_questions", "exam_runs", "explorer_trips", "sites", "site_sheets", "lab_targets", "lab_reports", "online_calls"}
+            "teacher_items", "exam_questions", "exam_runs", "board_runs", "explorer_trips", "sites", "site_sheets", "lab_targets", "lab_reports", "online_calls"}
 
 # Premier niveau du dossier de données -> type. Le reste : réglages, sauf ce qui est technique.
 FOLDERS = {"fichiers": "discussions", "projets": "projets", "pcb": "projets", "neuronal": "apprentissage", "evolutive": "apprentissage",

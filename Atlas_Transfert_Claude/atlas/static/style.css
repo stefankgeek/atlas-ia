@@ -474,7 +474,7 @@ button.info:hover,button.info[aria-expanded=true]{background:var(--accent);color
 @media(max-width:620px){#explorer-dialog .personal-add{flex-wrap:wrap}#explorer-topic{flex:1 1 100%}}
 
 /* v0.15.0 : mode Professeur */
-#teacher-dialog .memory-toggle,#exam-dialog .memory-toggle,#brain-dialog .memory-toggle,#lab-dialog .memory-toggle{white-space:normal}
+#teacher-dialog .memory-toggle,#exam-dialog .memory-toggle,#brain-dialog .memory-toggle,#lab-dialog .memory-toggle,#tableau-dialog .memory-toggle{white-space:normal}
 #teacher-topic{width:100%;min-width:0;border:1px solid var(--line);border-radius:8px;padding:10px 11px;background:var(--paper);color:inherit}
 #teacher-pending-panel.hidden,#teacher-count.hidden,#teacher-pending .hidden{display:none}
 .teacher-list{display:grid;gap:8px}
@@ -491,6 +491,15 @@ button.info:hover,button.info[aria-expanded=true]{background:var(--accent);color
 .teacher-gaps button{text-align:left;overflow-wrap:anywhere;max-width:100%}
 @media(max-width:620px){#teacher-dialog .personal-add{flex-wrap:wrap}#teacher-topic{flex:1 1 100%}}
 
+/* v0.69.0 : tableau de notes */
+.tableau-choices{display:grid;gap:4px;margin-bottom:10px}
+.tableau-choices small,.tableau-name small{color:var(--sub)}
+.tableau-name{display:grid;min-width:150px}
+#tableau-dialog .evo-table td{vertical-align:middle}
+#tableau-dialog .evo-table td:nth-child(3){min-width:9em}
+#tableau-detail{margin-top:14px}
+#tableau-detail .pill{flex-shrink:0}
+#tableau-unfinished{margin-bottom:10px}
 /* v0.16.0 : examen */
 .direction-measure{grid-column:1/-1;color:var(--sub)}
 .exam-answer{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}

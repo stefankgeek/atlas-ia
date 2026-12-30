@@ -39,7 +39,7 @@ fenetre: exam-dialog
 montre: #exam-start
 questions: mon ia progresse-t-elle ; noter mon ia ; à quoi sert l'examen ; combien de temps dure un examen
 mots: examen note progrès mesurer évaluer
-voir: examen-regler ajouter-question-examen entrainer-memoire
+voir: examen-regler ajouter-question-examen entrainer-memoire tableau-notes
 L'examen pose à ton IA des questions qu'elle n'a jamais apprises, pour mesurer un vrai progrès.
 Comment: Passe un examen avant un entraînement. | Entraîne ton IA. | Repasse un examen et regarde « Avant et après ».
 Exemple: 12 bonnes réponses sur 30 au départ, 16 après un entraînement.
@@ -66,3 +66,44 @@ Tes questions rendent l'examen utile pour tes propres sujets.
 Comment: Écris une question dont tu connais la réponse. | Écris la bonne réponse. | Choisis un sujet ; prends le texte d'un objectif pour mesurer cet objectif. | Appuie sur « Ajouter la question ».
 Exemple: « Combien de cordes a une guitare classique ? » Réponse : 6.
 Conseil: Si la réponse est un nombre, écris seulement le nombre. Ces questions ne sont jamais apprises.
+
+## tableau-notes | Comparer Atlas aux autres IA
+ouvre: tableau-open
+fenetre: tableau-dialog
+montre: #tableau-board
+questions: tableau de notes ; atlas est-il meilleur que chatgpt ; atlas progresse-t-il à chaque version ; classement des ia ; que veut dire l'écart avec atlas
+mots: tableau note classement comparer version chatgpt claude écart erreurs progrès
+voir: tableau-passer tableau-coller examen-passer comparer-ia
+Le « Tableau de notes » pose les mêmes 40 questions à Atlas et à d'autres IA. Tu vois qui répond le mieux, et si chaque version d'Atlas fait mieux que la précédente.
+Pourquoi: Une impression ne suffit pas. Des questions qui ne changent jamais montrent un vrai progrès, ou un recul.
+Comment: Ouvre « Tableau de notes », dans « Apprentissage ». | « Note » : les bonnes réponses sur 40. | « Écart avec Atlas » : ce que l'IA fait de plus ou de moins. « Peut-être le hasard » veut dire qu'il ne prouve rien. | « Erreurs » : les réponses fausses données avec assurance. Dire « je ne sais pas » n'en est pas une. | « Détail » montre chaque question, la réponse et la bonne. | « Atlas, version par version » garde la note de chaque version.
+Exemple: Atlas 31 sur 40, la même IA sans Atlas 28 sur 40 : trois points de plus, peut-être par hasard.
+Conseil: Huit sujets : calcul, logique, français, connaissances, programmation, électronique, lecture et pièges. Le tableau ne juge ni le style, ni les longues discussions, ni les images, ni un vrai programme. Les questions sont publiques sur GitHub : une IA pourrait les avoir déjà lues.
+
+## tableau-passer | Lancer le tableau de notes
+ouvre: tableau-open
+fenetre: tableau-dialog
+montre: #tableau-start
+reglages: tableau-enabled tableau-start-hour tableau-end-hour
+questions: noter atlas ; faire passer les 40 questions ; noter atlas à chaque version ; combien de temps dure le tableau de notes
+mots: tableau commencer série automatique horaire version noter
+voir: tableau-notes tableau-coller enligne-activer
+Tu choisis qui répond : Atlas, tes IA installées seules, ou tes IA en ligne déjà autorisées.
+Pourquoi: Comparer Atlas à la même IA seule montre ce qu'Atlas apporte vraiment.
+Comment: Coche Atlas et une ou deux IA. | Appuie sur « Commencer ». Tu peux continuer à écrire dans le chat : tu passes avant. | « Arrêter » garde les réponses déjà données : « Commencer » reprend la suite pendant 7 jours. | « Noter Atlas tout seul à chaque nouvelle version » le fait une fois par version, dans les heures choisies. La même heure deux fois veut dire toute la journée.
+Exemple: Coche « Noter Atlas tout seul à chaque nouvelle version », de 1 h à 6 h.
+Conseil: Atlas répond comme dans la discussion, mais sans ta mémoire, sans Internet et sans connecteur, pour que deux versions restent comparables. En « Indépendance stricte », seul Atlas peut répondre. Une IA en ligne utilise ton quota gratuit : 40 demandes par passage.
+
+## tableau-coller | Ajouter ChatGPT au tableau de notes
+ouvre: tableau-open
+fenetre: tableau-dialog
+montre: #tableau-paste
+reglages: tableau-name tableau-text
+saisie: tableau-name=ChatGPT ; tableau-text=Q1 = 1776
+questions: comparer atlas à chatgpt ; ajouter claude ou gemini au tableau ; coller les réponses d'une autre ia
+mots: chatgpt claude gemini copier coller questionnaire
+voir: tableau-notes tableau-passer
+Une IA qu'Atlas ne peut pas interroger gratuitement entre quand même au tableau : tu fais le messager.
+Comment: « Copier les 40 questions ». | Colle-les dans l'autre IA, sans sa recherche sur Internet. | Écris son nom dans Atlas et colle toute sa réponse. | Appuie sur « Noter ses réponses ».
+Exemple: Une ligne de sa réponse : « Q1 = 1776 ».
+Conseil: Cette IA reçoit les 40 questions d'un coup, Atlas une par une. Garde cette différence en tête : le tableau l'indique par « réponses collées ».

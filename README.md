@@ -28,6 +28,7 @@ La fenêtre de démarrage et la page du téléphone prennent aussi le thème cho
 - **Compétences enchaînées** : en Indépendance stricte, Atlas compose jusqu'à huit étapes vérifiées, par exemple « Convertis 0x2A en décimal puis ajoute 5 », et un routeur appris reconnaît ces demandes en français et en anglais.
 - **Réponses tirées de ses notes** : synthèse par aspects, comparaison de deux sujets et questions en quatre langues, toujours avec les extraits cités et ce qui manque.
 - **Petits réseaux** : ils peuvent s'aider, fusionner, se réduire ou apprendre l'un de l'autre. Un changement n'est gardé que s'il réussit l'examen.
+- **Tableau de notes** : Atlas et d'autres IA répondent aux mêmes 40 questions, à chaque version, pour voir s'il progresse vraiment.
 - **Programmes et savoir-faire** : graphes de programmes, projet de trois fichiers et savoir-faire appris par exemples, dans un domaine borné.
 
 Voir le [manuel](docs/MANUEL.md#cooperation-native), l'[historique](Atlas_Transfert_Claude/HISTORIQUE.md) et la [note de développement](Atlas_Transfert_Claude/docs_transfert/PLAN_067_AUTONOMIE.md). Ces fonctions ne remplacent pas un modèle de langage.
@@ -183,7 +184,7 @@ et le plus souvent une capture. Les captures montrent des données d'exemple, pa
 | [**Assistant**](#assistant) | [Le chat](#le-chat) · [Confier un travail](#confier-un-travail) · [Tâches programmées](#tâches-programmées) · [Projets](#projets) · [Studio autonome](#studio-autonome) · [Atelier PCB](#atelier-pcb) · [Savoir technique](#savoir-technique) · [Explorateur web, apprentissage web et « Apprendre un site »](#explorateur-web-et-apprentissage-web) · [Skills et agents](#skills-et-agents) · [Connecteurs](#connecteurs) · [Accès d'Atlas](#accès-datlas) · [Direction d'Atlas](#direction-datlas) |
 | [**Mes IA et Catalogue IA**](#mes-ia-et-catalogue-ia) | [Modèles et moteur local](#modèles-et-moteur-local) · [IA en ligne](#ia-en-ligne) |
 | [**Créations d'Atlas**](#créations-datlas) | Voir, éteindre ou supprimer ce qu'Atlas a créé |
-| [**Apprentissage**](#apprentissage) | [Mémoire personnelle et mémoire locale](#mémoire-personnelle-et-mémoire-locale) · [Mode Professeur et Examen](#mode-professeur-et-examen) · [Réflexes](#réflexes) · [Atlas-MoE & évolution : entraîner ton modèle](#atlas-moe--évolution--entraîner-ton-modèle) |
+| [**Apprentissage**](#apprentissage) | [Mémoire personnelle et mémoire locale](#mémoire-personnelle-et-mémoire-locale) · [Mode Professeur et Examen](#mode-professeur-et-examen) · [Tableau de notes](#tableau-de-notes) · [Réflexes](#réflexes) · [Atlas-MoE & évolution : entraîner ton modèle](#atlas-moe--évolution--entraîner-ton-modèle) |
 | [**Appareils connectés**](#appareils-connectés) | [Mini-datacenter](#mini-datacenter) · [Mon téléphone](#mon-téléphone) · [Disques & NAS](#disques--nas) · [Plusieurs machines](#plusieurs-machines) |
 | [**Laboratoire IA**](#laboratoire-ia) | [Laboratoire neuronal](#laboratoire-neuronal) · [Labo sécurité](#labo-sécurité) · [Intelligence évolutive](#intelligence-évolutive) |
 | [**Paramètres**](#paramètres) | [Entretien et aide](#entretien-et-aide) |
@@ -565,6 +566,18 @@ Le **Professeur** donne des exercices à ton IA locale, corrigés par deux IA en
 | [Réglages de l'examen](docs/MANUEL.md#examen-regler) | Examen automatique à chaque version, nombre de questions et horaires. |
 | [Tes questions](docs/MANUEL.md#ajouter-question-examen) | Ajoute les tiennes. Elles ne sont jamais apprises. |
 
+#### Tableau de notes
+
+Atlas et d'autres IA répondent aux **mêmes 40 questions**, à chaque version. Une règle corrige, jamais une IA.
+
+| Fonction | Ce qu'elle fait |
+|---|---|
+| [Classement](docs/MANUEL.md#tableau-notes) | Note de chaque IA, par sujet, avec ses erreurs, son temps et l'écart avec Atlas. Il dit si cet écart peut venir du hasard. Une ligne par version d'Atlas. |
+| [Passage](docs/MANUEL.md#tableau-passer) | Atlas comme dans la discussion, tes IA installées seules, tes IA en ligne gratuites. Automatique à chaque version si tu le demandes. |
+| [ChatGPT et les autres](docs/MANUEL.md#tableau-coller) | Copie les questions, colle la réponse : Atlas la note. |
+
+Limites : réponses courtes seulement. Le style, les longues discussions, les images et les vrais programmes ne sont pas notés, et les questions sont publiques.
+
 #### Réflexes
 
 De tout petits réseaux de neurones qu'Atlas crée lui-même à partir de ton usage. Ils l'aident à choisir, sans remplacer ton IA.
@@ -819,6 +832,7 @@ Le [fichier `.env`](docs/MANUEL.md#jeton-github) garde tes clés et quelques ré
 | Niveaux « Non censuré » et « Extrême » | Testés avec un modèle simulé ; vrais modèles non essayés |
 | Apprendre un site | Mini-forum d'électronique fabriqué, lu par de vraies petites IA sous Linux, schéma compris ; pas de grand forum lu en entier. Une petite IA fait des erreurs dans ses fiches |
 | Apprentissage web approfondi | Même mini-forum, puis un cycle de deux pages sur un vrai site : liens du thème suivis, page hors sujet écartée, fiches écrites ; pas encore de longue veille |
+| Tableau de notes | Essayé avec de vraies petites IA locales sous Linux ; pas encore sur le PC Windows, ni avec une vraie IA en ligne |
 | Direction, Explorateur, Professeur, Examen | Testés avec des modèles simulés ; qualité réelle inconnue |
 | Entraînement LoRA | Morceau par morceau : une vraie IA de 14 milliards de paramètres entraînée puis remise dans Ollama sous Linux, sur processeur, 12 questions d'examen réussies sur 12 sans perdre les 12 connaissances contrôlées. Sur un nom qu'elle ne connaît pas, elle peut encore répondre avec une de ses leçons. Pas encore sur une carte graphique, ni sur un PC Windows, ni avec une vraie machine NVIDIA reliée |
 | Petite IA dans la page d'un téléphone | Vraie IA de 1,3 Go reçue, chargée et utilisée dans Chromium, sur un ordinateur. Pas encore mesurée sur un vrai téléphone |

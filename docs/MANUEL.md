@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 289 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 122 mots.
+Les 292 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 123 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -22,7 +22,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 - **[Atelier PCB](#theme-08b_pcb)** : [Créer une carte électronique](#atelier-pcb), [Créer un PCB dans la discussion](#pcb-discussion), [Installer KiCad](#installer-kicad), [Partir d'une photo ou d'un dessin de schéma](#pcb-image), [Corriger un circuit](#pcb-corriger), [Trouver un composant parmi les 20 000 de KiCad](#pcb-bibliotheque), [Télécharger le catalogue du commerce](#pcb-catalogue), [Trouver les pièces de ta carte et leur prix](#pcb-acheter), [Simuler un circuit](#pcb-simulation), [Essayer un vrai programme Arduino, Pico ou ESP32](#pcb-programme), [Obtenir les fichiers Gerber](#pcb-gerber), [Circuits en 230 V ou avec une batterie au lithium](#pcb-danger)
 - **[Savoir en électronique](#theme-08c_savoir)** : [Trouver une panne avec le Savoir technique](#savoir-technique), [Télécharger une bibliothèque de réparation](#savoir-bibliotheques), [Des sites d'électronique à faire apprendre](#savoir-sites)
 - **[Explorateur et apprentissage web](#theme-09_web)** : [Apprendre un site entier](#apprendre-site), [Suivre la lecture d'un site](#apprendre-site-suivi), [Régler la lecture des sites](#apprendre-site-reglages), [Lancer une exploration](#explorateur-lancer), [Explorer régulièrement](#explorateur-horaires), [Les sites permis et interdits](#explorateur-sites), [Limiter le nombre de pages](#explorateur-pages), [La veille automatique (Apprentissage web)](#veille), [La lecture approfondie de tes thèmes](#veille-profonde), [Suivre ce qu'Atlas étudie](#veille-suivi), [Le rythme de la veille](#veille-rythme)
-- **[Professeur et examen](#theme-10_professeur)** : [Lancer une séance du Professeur](#professeur-seance), [Choisir la bonne réponse](#professeur-trancher), [Régler les séances](#professeur-regler), [Passer un examen](#examen-passer), [Régler l'examen](#examen-regler), [Ajouter mes propres questions](#ajouter-question-examen)
+- **[Professeur et examen](#theme-10_professeur)** : [Lancer une séance du Professeur](#professeur-seance), [Choisir la bonne réponse](#professeur-trancher), [Régler les séances](#professeur-regler), [Passer un examen](#examen-passer), [Régler l'examen](#examen-regler), [Ajouter mes propres questions](#ajouter-question-examen), [Comparer Atlas aux autres IA](#tableau-notes), [Lancer le tableau de notes](#tableau-passer), [Ajouter ChatGPT au tableau de notes](#tableau-coller)
 - **[Modèle Atlas et entraînement](#theme-11_entrainement)** : [Installer le modèle Atlas](#modele-atlas), [Enseigner une correction](#enseigner-correction), [Entraîner avec ma mémoire](#entrainer-memoire), [Entraîner une grande IA sans grosse carte](#entrainer-morceaux), [Préparer les poids et les modules](#poids-prepares), [L'entraînement automatique](#evolution-auto), [Étapes, exemples et progrès minimal](#entrainement-limites), [Les versions du modèle](#versions-modele)
 - **[Intelligence évolutive](#theme-12_evolutive)** : [Comment ton IA se développe, et comment t'en rendre compte](#ia-se-developpe), [Elle s'invente des exercices et se règle seule](#exercices-inventes), [Les modes de l'intelligence évolutive](#evolutive-mode), [Pause et arrêt d'urgence](#evolutive-urgence), [ACEE : raisonner sans modèle de langage](#acee), [DNGE et ANRE : créer des réseaux](#dnge-anre), [Guardian : protéger le PC](#limites-guardian), [Le rapport du jour](#rapport-jour), [Comment Atlas compose plusieurs compétences sans LLM](#cooperation-native), [Comment employer le routeur appris et les savoir-faire natifs](#intelligence-native)
 - **[Labo sécurité](#theme-13_labo)** : [Contrôler un appareil ou un site](#labo-appareils), [Chercher des failles dans mon code](#labo-code), [Comprendre un fichier inconnu](#labo-fichier), [Lire un rapport](#labo-rapports), [Les défis](#labo-defis)
@@ -72,7 +72,7 @@ Le menu de gauche a huit entrées : Assistant, Mes IA, Catalogue IA, Créations 
 - « Assistant » : discuter, confier un travail, tâches programmées, Studio, Atelier PCB, Savoir technique, Explorateur, Skills, Connecteurs, Accès d'Atlas, Belles voix et Direction.
 - « Mes IA » : tes IA installées, « Qui fait quoi » et les IA en ligne. « Catalogue IA » : en installer une autre.
 - « Créations d'Atlas » : voir, éteindre ou supprimer ce qu'il a créé.
-- « Apprentissage » : mémoires, veille web, « Apprendre un site », Professeur, Examen, Réflexes et Atlas-MoE.
+- « Apprentissage » : mémoires, veille web, « Apprendre un site », Professeur, Examen, Tableau de notes, Réflexes et Atlas-MoE.
 - « Appareils connectés » : Mini-datacenter, le noyau, ton téléphone, disques, NAS, autres PC et Rig GPU.
 - « Laboratoire IA » : Labo sécurité, Laboratoire neuronal, intelligence évolutive et « Ses progrès ».
 - « Paramètres » : Premiers pas, Manuel, protection du PC, apparence, réparation, activité, Atlas Neural Live et réglages du moteur.
@@ -286,7 +286,7 @@ Voir aussi : [Tout arrêter d'un coup](#tout-arreter) · [Choisir quand Atlas ap
 - Le bouton devient « Reprendre ». Appuie dessus pour relancer ce qui était coupé, avec tes réglages de base.
 - Le chat répond toujours : ta prochaine question recharge l'IA.
 
-**Exemple** : Réponse, téléchargement, Studio, Explorateur, Professeur, Examen, veille web, entraînement, Extrême, intelligence évolutive et prêt de ce PC s'arrêtent ensemble.
+**Exemple** : Réponse, téléchargement, Studio, Explorateur, Professeur, Examen, Tableau de notes, veille web, entraînement, Extrême, intelligence évolutive et prêt de ce PC s'arrêtent ensemble.
 
 **Conseil** : Rien n'est effacé et le téléchargement reprendra où il en était. Même après une fermeture d'Atlas, les apprentissages et les travaux programmés attendent « Reprendre ». Un simple rappel sonne quand même. « Reprendre » laisse Extrême éteint et ne relance pas une séance que tu avais lancée à la main. La protection contre la chaleur arrête tout de la même façon. L'installation d'un logiciel, comme Docker, va jusqu'au bout pour ne pas l'abîmer.
 
@@ -3536,7 +3536,7 @@ L'examen pose à ton IA des questions qu'elle n'a jamais apprises, pour mesurer 
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/examen-passer.webp" alt="Capture : Passer un examen" width="620">
 
-Voir aussi : [Régler l'examen](#examen-regler) · [Ajouter mes propres questions](#ajouter-question-examen) · [Entraîner avec ma mémoire](#entrainer-memoire)
+Voir aussi : [Régler l'examen](#examen-regler) · [Ajouter mes propres questions](#ajouter-question-examen) · [Entraîner avec ma mémoire](#entrainer-memoire) · [Comparer Atlas aux autres IA](#tableau-notes)
 
 <a name="examen-regler"></a>
 ### Régler l'examen
@@ -3575,6 +3575,72 @@ Tes questions rendent l'examen utile pour tes propres sujets.
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/ajouter-question-examen.webp" alt="Capture : Ajouter mes propres questions" width="620">
 
 Voir aussi : [Passer un examen](#examen-passer) · [Les objectifs](#objectifs)
+
+<a name="tableau-notes"></a>
+### Comparer Atlas aux autres IA
+
+Le « Tableau de notes » pose les mêmes 40 questions à Atlas et à d'autres IA. Tu vois qui répond le mieux, et si chaque version d'Atlas fait mieux que la précédente.
+
+**Pourquoi ?** Une impression ne suffit pas. Des questions qui ne changent jamais montrent un vrai progrès, ou un recul.
+
+**Comment faire**
+
+- Ouvre « Tableau de notes », dans « Apprentissage ».
+- « Note » : les bonnes réponses sur 40.
+- « Écart avec Atlas » : ce que l'IA fait de plus ou de moins. « Peut-être le hasard » veut dire qu'il ne prouve rien.
+- « Erreurs » : les réponses fausses données avec assurance. Dire « je ne sais pas » n'en est pas une.
+- « Détail » montre chaque question, la réponse et la bonne.
+- « Atlas, version par version » garde la note de chaque version.
+
+**Exemple** : Atlas 31 sur 40, la même IA sans Atlas 28 sur 40 : trois points de plus, peut-être par hasard.
+
+**Conseil** : Huit sujets : calcul, logique, français, connaissances, programmation, électronique, lecture et pièges. Le tableau ne juge ni le style, ni les longues discussions, ni les images, ni un vrai programme. Les questions sont publiques sur GitHub : une IA pourrait les avoir déjà lues.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/tableau-notes.webp" alt="Capture : Comparer Atlas aux autres IA" width="620">
+
+Voir aussi : [Lancer le tableau de notes](#tableau-passer) · [Ajouter ChatGPT au tableau de notes](#tableau-coller) · [Passer un examen](#examen-passer) · [Comparer deux IA](#comparer-ia)
+
+<a name="tableau-passer"></a>
+### Lancer le tableau de notes
+
+Tu choisis qui répond : Atlas, tes IA installées seules, ou tes IA en ligne déjà autorisées.
+
+**Pourquoi ?** Comparer Atlas à la même IA seule montre ce qu'Atlas apporte vraiment.
+
+**Comment faire**
+
+- Coche Atlas et une ou deux IA.
+- Appuie sur « Commencer ». Tu peux continuer à écrire dans le chat : tu passes avant.
+- « Arrêter » garde les réponses déjà données : « Commencer » reprend la suite pendant 7 jours.
+- « Noter Atlas tout seul à chaque nouvelle version » le fait une fois par version, dans les heures choisies. La même heure deux fois veut dire toute la journée.
+
+**Exemple** : Coche « Noter Atlas tout seul à chaque nouvelle version », de 1 h à 6 h.
+
+**Conseil** : Atlas répond comme dans la discussion, mais sans ta mémoire, sans Internet et sans connecteur, pour que deux versions restent comparables. En « Indépendance stricte », seul Atlas peut répondre. Une IA en ligne utilise ton quota gratuit : 40 demandes par passage.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/tableau-passer.webp" alt="Capture : Lancer le tableau de notes" width="620">
+
+Voir aussi : [Comparer Atlas aux autres IA](#tableau-notes) · [Ajouter ChatGPT au tableau de notes](#tableau-coller) · [Autoriser ou couper les IA en ligne](#enligne-activer)
+
+<a name="tableau-coller"></a>
+### Ajouter ChatGPT au tableau de notes
+
+Une IA qu'Atlas ne peut pas interroger gratuitement entre quand même au tableau : tu fais le messager.
+
+**Comment faire**
+
+- « Copier les 40 questions ».
+- Colle-les dans l'autre IA, sans sa recherche sur Internet.
+- Écris son nom dans Atlas et colle toute sa réponse.
+- Appuie sur « Noter ses réponses ».
+
+**Exemple** : Une ligne de sa réponse : « Q1 = 1776 ».
+
+**Conseil** : Cette IA reçoit les 40 questions d'un coup, Atlas une par une. Garde cette différence en tête : le tableau l'indique par « réponses collées ».
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/tableau-coller.webp" alt="Capture : Ajouter ChatGPT au tableau de notes" width="620">
+
+Voir aussi : [Comparer Atlas aux autres IA](#tableau-notes) · [Lancer le tableau de notes](#tableau-passer)
 
 <a name="theme-11_entrainement"></a>
 ## Modèle Atlas et entraînement
@@ -6119,6 +6185,7 @@ Voir aussi : [Voir et éteindre ce qu'Atlas a créé](#creations) · [Faire trav
 | [Sortie à 1 ou à 0](#pcb-simulation) | Une broche de carte programmable à 1 donne sa tension, 5 V ou 3,3 V. À 0, elle donne 0 V. |
 | [Skill (compétence)](#skills-activer) | Fiche de méthode que l'IA suit pour mieux réussir une tâche. |
 | [Synthèse vocale (TTS)](#belles-voix) | Programme qui transforme un texte écrit en voix. Kokoro et Qwen3-TTS en sont deux. |
+| [Tableau de notes](#tableau-notes) | Les mêmes 40 questions posées à Atlas et à d'autres IA, à chaque version, pour les comparer. |
 | [Tâche programmée](#taches-programmees) | Travail ou rappel qui part tout seul à l'heure choisie. |
 | [Tailscale](#logiciel-tailscale) | Application gratuite qui relie tes appareils par un lien chiffré, sans ouvrir ta box. |
 | [Termux](#android) | Application Android qui permet de lancer des programmes comme Atlas. |

@@ -10,7 +10,7 @@ nombre de langages, fonctions « à développer ») ne correspondent plus toujou
 
 Travail commencé sous le numéro 0.67, qui n'a jamais été publié.
 
-À part « Des réponses plus fidèles », qui aide l'IA du chat, ces fonctions marchent sans modèle de langage, sur le processeur, dans des domaines bornés. Elles ne remplacent pas l'IA du chat.
+À part « Des réponses plus fidèles », qui aide l'IA du chat, et le « Tableau de notes », ces fonctions marchent sans modèle de langage, sur le processeur, dans des domaines bornés. Elles ne remplacent pas l'IA du chat.
 
 ### Des réponses plus fidèles (fiche #61)
 
@@ -26,6 +26,19 @@ Les 13 demandes d'une vraie discussion 0.64 ont été rejouées. Ce qui change :
 Limites : essayé avec un faux moteur et un web simulé, pas encore avec une grande IA locale ni la vraie recherche d'images. Les brochages d'autres composants ne sont pas vérifiés, et une image du web est choisie sur son titre ou son adresse, sans être regardée.
 
 Code : `atlas/fidelite.py`, `atlas/savoir/brochages.json`. Tests : `tests/test_fidelite.py`.
+
+### Un tableau de notes face aux autres IA (AT-28)
+
+« Tableau de notes », dans « Apprentissage » :
+
+- **40 questions fixes**, cinq dans chacun des huit sujets : calcul, logique, français, connaissances, programmation, électronique, lecture et pièges. Une règle corrige, jamais une IA. Elles ne servent jamais à l'entraînement.
+- **Atlas répond comme dans la discussion**, sans mémoire, Internet ni connecteur. Sa note est gardée pour chaque version, à la main ou tout seul si tu le demandes.
+- **Les autres** : tes IA installées, seules ; tes IA en ligne gratuites ; ChatGPT ou une autre, en copiant les questions puis en collant la réponse.
+- **Honnête** : les erreurs affirmées sont comptées à part de « je ne sais pas », et Atlas dit si un écart peut venir du hasard. Une série arrêtée reprend où elle en était. Le chat passe avant.
+
+Limites : réponses courtes seulement ; ni le style, ni les longues discussions, ni les images, ni les vrais programmes ne sont notés. Les questions sont publiques, une IA peut les avoir lues.
+
+Code : `atlas/tableau.py`, `atlas/tableau_questions.py`. Tests : `tests/test_tableau.py`.
 
 ### Des compétences qui se suivent
 

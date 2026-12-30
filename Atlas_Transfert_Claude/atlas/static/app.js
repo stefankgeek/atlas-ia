@@ -1058,6 +1058,11 @@ const INFOS={
   examcomparer:"Atlas compare la version actuelle à la version précédente, seulement sur les questions posées aux deux. Avec peu de questions, un écart peut venir du hasard : Atlas te le dit. Les réponses rédigées sont corrigées par ton IA locale elle-même, donc c'est une estimation. Les nombres et le code sont contrôlés par Atlas.",
   examreglages:"Coché, Atlas passe un examen dès qu'une nouvelle version du modèle est en service, dans les horaires choisis et quand Atlas est ouvert. Mets la même heure de début et de fin pour ne pas limiter les horaires.",
   examquestions:"Il y a toujours 8 questions de base. Le mode Professeur garde aussi environ une question confirmée sur quatre pour l'examen, au lieu de l'apprendre. Tu peux ajouter les tiennes : si la réponse est un nombre, écris seulement le nombre. Pour mesurer un objectif, choisis son texte comme sujet.",
+  tableau:"Pour savoir si Atlas progresse vraiment, il faut lui reposer les mêmes questions à chaque version, et les poser aussi à d'autres IA. La correction est faite par une règle, jamais par une IA. Ces 40 questions ne sont jamais apprises. Elles ne mesurent pas tout : ni le style, ni les longues discussions, ni les images, ni un vrai programme.",
+  tableaunotes:"La note est le nombre de bonnes réponses sur 40. « Erreurs » compte les réponses fausses données avec assurance : une IA qui dit « je ne sais pas » se trompe moins. « Écart » compare chaque IA à Atlas : avec 40 questions, deux ou trois points d'écart peuvent venir du hasard. Le temps est celui d'une question typique. « Réponses collées » : l'IA a reçu les 40 questions d'un coup, ce qui n'est pas tout à fait la même épreuve.",
+  tableauversions:"Une ligne par version d'Atlas, avec sa dernière note. Si l'IA utilisée a changé entre deux versions, le progrès vient peut-être d'elle et non d'Atlas : compare avec la note de cette IA seule dans le classement.",
+  tableaupasser:"Atlas répond comme dans la discussion, mais sans ta mémoire, sans Internet et sans connecteur. Une IA installée répond seule, sans l'aide d'Atlas : la différence montre ce qu'Atlas apporte. Une IA en ligne reçoit les questions par Internet et utilise ton quota gratuit ; rien de personnel ne part. Compte de quelques minutes à plus d'une heure par IA. Si tu écris dans le chat, tu passes avant. Une série arrêtée reprend où elle en était pendant 7 jours.",
+  tableaucoller:"Atlas ne peut pas interroger ChatGPT ou Claude à ta place sans abonnement payant. Copie les questions, colle-les dans l'autre IA, puis colle ici toute sa réponse. Désactive sa recherche sur Internet pour que la comparaison reste juste.",
   limites:"Étapes : la durée de l'entraînement ; plus il y en a, plus c'est long, et trop d'étapes peuvent faire apprendre par cœur. Morceau par morceau, c'est un minimum : Atlas continue tant que l'IA progresse, puis garde sa meilleure version. Exemples : combien de tes données servent au maximum. Progrès minimal : en dessous, la nouvelle version est refusée ; à 0, elle doit quand même faire un peu mieux. Sur une autre machine ou un groupe de machines, Atlas reste à 200 étapes et 256 exemples. Les arrêts sur batterie et de durée restent actifs.",
   labo:"Un atelier pour protéger ce qui est à toi. Atlas contrôle seulement ce PC, tes appareils et un site dont tu prouves être responsable. Il n'exploite aucune faille, n'essaie aucun mot de passe et ne lance aucun fichier analysé. Contrôler le système de quelqu'un sans accord est interdit par la loi.",
   pcbcatalogue:"La liste des composants que JLCPCB, un fabricant de cartes, a vraiment en stock : référence, boîtier, prix et notice. Elle vient d'un fichier public, refait chaque jour. Atlas la télécharge une fois, puis cherche sur ton PC : tes recherches ne partent nulle part. Une référence trouvée ici sert à acheter. Elle ne dit pas si la pièce convient à ton circuit : lis sa notice. Atlas ne commande rien.",
@@ -2815,6 +2820,69 @@ $("exam-add").addEventListener("click",async()=>{try{examShow(await api("/api/ex
 $("exam-save").addEventListener("click",async()=>{try{examShow(await api("/api/exam/config",{enabled:$("exam-enabled").checked,size:Number($("exam-size").value),
   start_hour:Number($("exam-start-hour").value),end_hour:Number($("exam-end-hour").value)}),true);$("exam-feedback").textContent="Réglages enregistrés."}catch(e){dialogError(e)}});
 
+// ----- v0.69.0 : tableau de notes -----
+const TABLEAU_KIND={atlas:"dans la discussion",locale:"IA seule, sur ce PC","en ligne":"IA en ligne","collée":"réponses collées"},TABLEAU_VERDICT={juste:["Juste",""],faux:["Faux"," warn"],sans:["Ne sait pas"," off"]};
+let tableauTimer=0,tableauText="",tableauPick=null,tableauStamp="";
+const tableauDate=t=>new Date(t*1000).toLocaleDateString("fr-FR"),tableauTime=s=>s==null?"—":s<60?String(s).replace(".",",")+" s":Math.round(s/60)+" min";
+function tableauGap(v){
+  if(!v||!v.common)return "—";
+  const d=v.after-v.before;return (d>0?"+":d<0?"−":"")+Math.abs(d)+(d?v.clear?", écart net":", peut-être le hasard":"");
+}
+function tableauTable(head,rows){
+  const wrap=el("div","evo-table-wrap"),t=el("table","evo-table"),h=el("tr");h.append(...head.map(x=>el("th","",x)));t.append(h);
+  for(const cells of rows){const tr=el("tr");tr.append(...cells.map(c=>{const td=el("td");td.append(c);return td}));t.append(tr)}
+  wrap.append(t);return wrap;
+}
+async function tableauDetail(id){
+  const r=await api("/api/tableau/detail",{id}),box=$("tableau-detail");box.replaceChildren();
+  const head=el("div","panel-heading");head.append(el("h3","",r.label+" : "+r.good+" sur "+r.total),button("Fermer le détail",()=>box.classList.add("hidden"),"secondary"));box.append(head);
+  if(r.models.length&&r.kind==="atlas")box.append(el("p","hint","IA utilisée : "+r.models.join(", ")));
+  for(const x of r.answers){
+    const q=el("details","exam-answer"),h=el("summary"),[text,cls]=TABLEAU_VERDICT[x.verdict];h.append(el("span","",x.domain+" · "+x.question),el("span","pill"+cls,text));
+    q.append(h,teacherAnswer("Réponse lue",x.answer||"(aucune)"),teacherAnswer("Bonne réponse",x.expected));
+    if(x.text&&x.text.trim()!==x.answer)q.append(teacherAnswer("Fin de sa réponse complète",x.text));
+    box.append(q);
+  }
+  box.append(button("Supprimer ce résultat",async()=>{if(!confirm("Supprimer ce résultat du tableau ?"))return;try{tableauShow(await api("/api/tableau/delete",{id}));box.classList.add("hidden")}catch(e){dialogError(e)}},"secondary"));
+  box.classList.remove("hidden");box.scrollIntoView({block:"nearest"});
+}
+const tableauOpen=r=>button("Détail",()=>tableauDetail(r.id).catch(dialogError),"secondary");
+function tableauShow(r,fill=false){
+  const c=r.config;tableauText=r.questionnaire;
+  $("tableau-state").textContent=r.running?"En cours":c.enabled?"Programmé":"Arrêté";$("tableau-state").classList.toggle("off",!r.running&&!c.enabled);
+  $("tableau-start").disabled=r.running;$("tableau-stop").disabled=!r.running;$("tableau-message").textContent=r.message;
+  const stamp=JSON.stringify([r.board,r.history,r.unfinished,r.choices,r.running]);
+  if(stamp!==tableauStamp){                       // pendant une série, seul le message change : ne pas effacer ce que la personne lit
+    tableauStamp=stamp;
+    const name=x=>{const d=el("div","tableau-name");d.append(el("strong","",x.label),el("small","",TABLEAU_KIND[x.kind]+" · "+tableauDate(x.created)));return d};
+    $("tableau-board").replaceChildren(r.board.length?tableauTable(["IA","Note","Écart avec Atlas","Erreurs","Temps","",...r.domains],
+      r.board.map(x=>[name(x),el("strong","",x.good+" / "+x.total),x.kind==="atlas"?"—":tableauGap(x.versus),x.wrong,tableauTime(x.seconds),tableauOpen(x),...r.domains.map(d=>x.domains[d].good+"/"+x.domains[d].asked)]))
+      :el("p","hint","Aucune note pour l'instant. Coche Atlas et une ou deux IA plus bas, puis appuie sur « Commencer »."));
+    $("tableau-history").replaceChildren(r.history.length?tableauTable(["Version","Note","Depuis la version d'avant","Erreurs","Temps","IA utilisée",""],
+      r.history.map(x=>[name({...x,label:x.version}),el("strong","",x.good+" / "+x.total),tableauGap(x.versus),x.wrong,tableauTime(x.seconds),x.models.join(", ")||"—",tableauOpen(x)]).reverse())
+      :el("p","hint","Atlas n'a pas encore passé les questions."));
+    if(r.history.length&&!r.history.some(x=>x.version===r.version))$("tableau-history").append(el("p","hint","La version "+r.version+" n'a pas encore été notée."));
+    const boxes=$("tableau-choices"),first=tableauPick===null,known=r.choices.map(x=>x.who);
+    if(first)tableauPick=new Set([known[0]]);
+    boxes.replaceChildren(...r.choices.map(x=>{const l=el("label","memory-toggle"),i=el("input");i.type="checkbox";i.checked=tableauPick.has(x.who);i.addEventListener("change",()=>i.checked?tableauPick.add(x.who):tableauPick.delete(x.who));
+      l.append(i,document.createTextNode(" "+x.label+" "),el("small","",TABLEAU_KIND[x.kind]));return l}));
+    $("tableau-unfinished").replaceChildren(...(r.running?[]:r.unfinished).map(x=>el("p","hint",x.label+" : "+x.asked+" questions sur "+x.total+". "+x.why+" « Commencer » reprend la suite.")));
+  }
+  if(fill){$("tableau-enabled").checked=c.enabled;$("tableau-start-hour").value=c.start_hour;$("tableau-end-hour").value=c.end_hour;$("tableau-feedback").textContent=""}
+  clearTimeout(tableauTimer);
+  if(r.running&&$("tableau-dialog").open)tableauTimer=setTimeout(()=>loadTableau().catch(()=>{}),2000);
+}
+async function loadTableau(fill=false){tableauShow(await api("/api/tableau"),fill)}
+$("tableau-open").addEventListener("click",()=>{$("tableau-dialog").showModal();loadTableau(true).catch(dialogError)});
+$("tableau-dialog").addEventListener("close",()=>clearTimeout(tableauTimer));
+$("tableau-start").addEventListener("click",async()=>{const online=[...tableauPick].filter(w=>w.startsWith("en-ligne:")).length;
+  if(online&&!confirm("Les 40 questions partiront sur Internet vers "+online+" IA en ligne et utiliseront ton quota gratuit. Elles ne contiennent rien de personnel. Continuer ?"))return;
+  try{tableauShow(await api("/api/tableau/start",{who:[...tableauPick]}))}catch(e){dialogError(e)}});
+$("tableau-stop").addEventListener("click",async()=>{try{tableauShow(await api("/api/tableau/stop",{}));$("tableau-message").textContent="Arrêt en cours…"}catch(e){dialogError(e)}});
+$("tableau-copy").addEventListener("click",e=>copyText(tableauText,e.currentTarget));
+$("tableau-paste").addEventListener("click",async()=>{try{tableauShow(await api("/api/tableau/paste",{name:$("tableau-name").value,text:$("tableau-text").value}));$("tableau-pasted").textContent="Réponses notées : regarde le classement.";$("tableau-text").value=""}catch(e){dialogError(e)}});
+$("tableau-save").addEventListener("click",async()=>{try{tableauShow(await api("/api/tableau/config",{enabled:$("tableau-enabled").checked,start_hour:Number($("tableau-start-hour").value),end_hour:Number($("tableau-end-hour").value)}),true);$("tableau-feedback").textContent="Réglages enregistrés."}catch(e){dialogError(e)}});
+
 // ----- v0.17.0 : labo sécurité -----
 const LAB_LEVEL={eleve:["À corriger"," warn"],moyen:["À améliorer"," off"],info:["Info",""]},LAB_KIND={pc:"Ce PC",appareil:"Appareil",site:"Site",code:"Code",fichier:"Fichier",defis:"Défis"};
 let labTimer=0,labStamp="";
@@ -3602,6 +3670,7 @@ loadProjects().catch(()=>{});
         text("Tu aimes l'électronique ? L'« Atelier PCB » transforme une phrase en schéma, en simulation et en carte prête à commander. Tu peux aussi l'écrire dans le chat : « crée un PCB qui fait clignoter une LED »."),
         text("Tu as d'autres appareils, même anciens ? « Mini-datacenter » les relie à ce PC pour porter une IA trop grosse ou entraîner de petits réseaux. Un autre PC où Atlas est ouvert s'invite d'un clic dans « Mes autres PC » : ils partagent leur puissance et, si tu veux, tout ce qu'ils apprennent."),
         text("Tu veux savoir si ton IA progresse ? « Ses progrès », dans « Apprentissage », montre ses scores avant et après, ses nouveaux neurones et ce que ton matériel permet."),
+        text("Atlas fait-il mieux que ChatGPT ? Le « Tableau de notes », dans « Apprentissage », pose les mêmes 40 questions à Atlas et à d'autres IA, à chaque version."),
         text("Atlas crée des choses de lui-même : des notes, des skills, de petits réseaux. « Créations d'Atlas », dans le menu, te les montre comme des briques à éteindre, rallumer ou supprimer."),
         text("En bas du menu, « le noyau » dessine ton PC et tes appareils : qui est connecté, qui calcule, et quel agent travaille. Clique dessus pour le détail."),
         text("Tu refais souvent la même demande ? Écris « Crée un agent qui… » dans le chat : Atlas rédige la fiche, et un clic l'ajoute. Tu pourras ensuite lui confier un travail."),
