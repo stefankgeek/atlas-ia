@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 310 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 131 mots.
+Les 310 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 132 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -542,6 +542,8 @@ Une vue en 3D de tout ce qui existe et travaille dans Atlas. Chaque point est un
 - Fais tourner avec la souris, zoome avec la molette, déplace avec le clic droit.
 - Clique un point pour lire ses mesures. Double-clique pour entrer dedans, puis Échap pour remonter.
 - Plus un point est grand et vif, plus il travaille.
+- Autour du processeur et de la carte graphique, des boules circulent : vers les programmes d'Atlas, les cœurs, les moteurs de la carte, la mémoire vive et la VRAM. Plus le travail mesuré est fort, plus elles sont nombreuses et rapides. Au repos, il n'y en a pas.
+- Clique le processeur ou la carte graphique : « Transferts en cours » donne la mesure de chaque liaison.
 - Un anneau vide : l'élément existe, mais son activité n'est pas mesurable.
 - En bas, chaque ligne est un échange réel. Clique dessus pour voir d'où il vient.
 - En haut à gauche, le cadre compte les nouveaux neurones créés par Atlas. Clique un réseau de la liste pour y aller : ses neurones gagnés, sa note, la machine qui l'a entraîné, l'historique des scores retenus et les consultations réellement comptées.
@@ -554,7 +556,7 @@ Une vue en 3D de tout ce qui existe et travaille dans Atlas. Chaque point est un
 
 **Exemple** : Pendant une réponse, une impulsion part du chat vers le moteur, le modèle s'allume, puis les morceaux de réponse reviennent.
 
-**Conseil** : Les autres réseaux créés par Atlas restent « en veille » entre deux tâches, c'est normal : leur éclat doré montre leur âge, pas leur travail. Le réglage « Qualité » (Basse, Moyenne, Haute, Maximale, Auto) change les limites de détail et le rythme cible, jamais les connaissances stockées. Sans WebGL, le rendu reste limité pour protéger le CPU. Le bouton « Neurones » réaffiche le cadre après fermeture par ×. Le panneau rétractable « Ressources » utilise les mesures du PC et des appareils connectés (CPU, GPU, RAM, VRAM lorsqu'elles existent) : un tiret signifie non mesuré, pas zéro. Double-clique sur la table des notes ou des messages pour voir les éléments récents anonymisés, ou sur Mémoire cognitive ACEE pour explorer les liaisons enregistrées entre faits et concepts. Atlas n'affiche pas tous les éléments d'une grande mémoire simultanément, ni tous tes skills : il montre d'abord ceux qui servent, les tiens et les plus choisis. Les autres restent allumés et utilisables. Le thème vient des mots du nom et de la catégorie, il peut donc se tromper ; il indique les limites et regroupe les neurones si nécessaire. Ollama et llama.cpp ne disent pas quels experts ils choisissent : Atlas les montre en anneaux vides. Seul le cerveau neuronal d'Atlas donne l'activité de ses couches et de ses experts. Tes textes, tes mots de passe et tes codes sont masqués par « ·· ». La vue ne mesure rien quand elle est fermée ou cachée. Ses couleurs suivent le thème choisi dans « Apparence & mode ».
+**Conseil** : Windows ne compte pas les transferts du processeur et de la carte un par un. Leurs boules suivent donc l'occupation mesurée : une boule n'est pas un paquet précis, et leur sens n'est pas mesuré. Entre le processeur et la carte graphique, elles suivent le moteur « Copy » de la carte ; si Windows ne le donne pas, le trait reste sans boule. Les autres réseaux créés par Atlas restent « en veille » entre deux tâches, c'est normal : leur éclat doré montre leur âge, pas leur travail. Le réglage « Qualité » (Basse, Moyenne, Haute, Maximale, Auto) change les limites de détail et le rythme cible, jamais les connaissances stockées. Sans WebGL, le rendu reste limité pour protéger le CPU. Le bouton « Neurones » réaffiche le cadre après fermeture par ×. Le panneau rétractable « Ressources » utilise les mesures du PC et des appareils connectés (CPU, GPU, RAM, VRAM lorsqu'elles existent) : un tiret signifie non mesuré, pas zéro. Double-clique sur la table des notes ou des messages pour voir les éléments récents anonymisés, ou sur Mémoire cognitive ACEE pour explorer les liaisons enregistrées entre faits et concepts. Atlas n'affiche pas tous les éléments d'une grande mémoire simultanément, ni tous tes skills : il montre d'abord ceux qui servent, les tiens et les plus choisis. Les autres restent allumés et utilisables. Le thème vient des mots du nom et de la catégorie, il peut donc se tromper ; il indique les limites et regroupe les neurones si nécessaire. Ollama et llama.cpp ne disent pas quels experts ils choisissent : Atlas les montre en anneaux vides. Seul le cerveau neuronal d'Atlas donne l'activité de ses couches et de ses experts. Tes textes, tes mots de passe et tes codes sont masqués par « ·· ». La vue ne mesure rien quand elle est fermée ou cachée. Ses couleurs suivent le thème choisi dans « Apparence & mode ».
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/neural-live.webp" alt="Capture : Atlas Neural Live : voir Atlas travailler en 3D" width="620">
 
@@ -6512,6 +6514,7 @@ Voir aussi : [Voir et éteindre ce qu'Atlas a créé](#creations) · [Faire trav
 | [Bac à sable](#docker) | Espace isolé où un programme peut tourner sans toucher au reste du PC. |
 | [Benchmark](#mesurer-vitesse) | Mesure de vitesse faite dans des conditions identiques. |
 | [Bits](#bits-ia) | Précision avec laquelle chaque nombre d'une IA est gardé. Plus il y en a, plus l'IA est juste et lourde. |
+| [Boules de transfert](#neural-live) | Dans Neural Live, points qui circulent autour du processeur et de la carte graphique. Leur nombre et leur vitesse suivent le travail mesuré. |
 | [Brique](#creations) | Une chose créée par Atlas, que tu peux éteindre, rallumer ou supprimer : un réseau, un skill, des notes. |
 | [Broche](#pcb-corriger) | Point de connexion d'un composant. R1.2 est la broche 2 du composant R1. |
 | [Cache KV](#parc-ia) | Mémoire de la conversation en cours. Une IA répartie en garde un morceau sur chaque appareil. |
