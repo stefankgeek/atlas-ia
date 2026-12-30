@@ -3,6 +3,7 @@ import contextlib
 import json
 import os
 import queue
+import re
 import subprocess
 import threading
 import time
@@ -17,6 +18,7 @@ from . import local_backend
 from .online import is_online
 from .uncensored import is_uncensored
 
+NO_MEMORY=re.compile(r"out.of.memory|more system memory|insufficient memory|(?:failed|unable) to allocate|cannot allocate",re.I)
 PROJECT=Path(__file__).resolve().parents[1]
 def neural_python():
     return PROJECT/".venv_neural"/("Scripts/python.exe" if os.name=="nt" else "bin/python")
@@ -247,6 +249,9 @@ class AtlasBrain(Engine):
         if not payload["model"].startswith(local_backend.PREFIX):
             with super()._answers(payload,timeout) as parts:yield parts
             return
+        # Une seule grande IA à la fois : Ollama, llama.cpp et l'IA entraînée rendent leur mémoire au moteur de la personne.
+        self.neural.stop();self.release_ollama()
+        if self.llama:self.llama.stop()
         with contextlib.closing(local_backend.stream(self.path,payload,timeout)) as parts:yield parts
     def chat(self,model,messages,*,json_mode=False,num_ctx=8192,num_predict=2048,think=False,tools=None,endless=False):
         self.last_activity=time.monotonic();self.last_thinking="";self.think_note="";self.last_tool_calls=[];self.tools_note=""
@@ -285,7 +290,11 @@ class AtlasBrain(Engine):
             # Alias Atlas (Qwen3) : réflexion désactivée, génération en flux et suites automatiques dans Engine.chat.
             if model.startswith("atlas-") and model not in {x["name"] for x in self.installed_ollama()}:
                 raise OllamaError("Alias Atlas non installé.")
-            return super().chat(model,messages,json_mode=json_mode,num_ctx=num_ctx,num_predict=num_predict,think=think,tools=tools,endless=endless)
+            try:return super().chat(model,messages,json_mode=json_mode,num_ctx=num_ctx,num_predict=num_predict,think=think,tools=tools,endless=endless)
+            except OllamaError as exc:
+                if NO_MEMORY.search(str(exc)) and local_backend.models(self.path):
+                    raise OllamaError("Plus assez de mémoire : ton autre moteur local (Strata, llama.cpp…) tourne encore et garde la sienne. Arrête-le, puis repose ta question, ou choisis son IA « atlas-ext ». (Détail : "+str(exc)[:200]+")") from exc
+                raise
         finally:self.last_activity=time.monotonic()
     def status(self):
         s=super().status()

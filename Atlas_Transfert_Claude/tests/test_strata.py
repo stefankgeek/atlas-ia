@@ -273,6 +273,23 @@ class Flux(unittest.TestCase):
             self.assertIn(words, str(caught.exception))
         self.assertFalse(self.brain.generation_lock.locked())
 
+    def test_une_seule_grande_ia_a_la_fois(self):
+        self.answers = [[piece(content="OK"), piece("stop")]]
+        with patch.object(self.brain, "release_ollama") as release, patch.object(self.brain.neural, "stop") as stop:
+            self.ask()
+        release.assert_called_once()
+        stop.assert_called_once()
+
+    def test_memoire_prise_par_l_autre_moteur(self):
+        full = OllamaError("HTTP 500 llama-server reported out-of-memory during startup")
+        with patch("atlas.brain.Engine.chat", side_effect=full):
+            with self.assertRaisesRegex(OllamaError, "ton autre moteur local"):
+                self.brain.chat("qwen3:8b", [])
+            local_backend.configure(self.tmp.name, {"port": 0})
+            with self.assertRaises(OllamaError) as caught:
+                self.brain.chat("qwen3:8b", [])
+        self.assertIs(caught.exception, full)
+
     def test_une_autre_ia_qui_voit_passe_avant(self):
         with patch("atlas.brain.Engine.vision_models", return_value=[MODEL, "gemma"]):
             self.assertEqual(self.brain.vision_models(), ["gemma", MODEL])
