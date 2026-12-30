@@ -1,4 +1,4 @@
-"""Un réseau qui sert dans le chat (v0.69.0) : il reconnaît une demande de calcul, même mal écrite, et un calcul exact répond.
+"""Un réseau qui sert dans le chat (v0.70.0) : il reconnaît une demande de calcul, même mal écrite, et un calcul exact répond.
 
 Le réseau ne donne jamais le résultat : il dit seulement quel calcul est demandé. Le calcul relit ensuite la phrase et refuse au
 moindre doute (un nombre en trop, une unité absente, une couleur inconnue). Dans ce cas rien ne change : l'IA répond comme avant.

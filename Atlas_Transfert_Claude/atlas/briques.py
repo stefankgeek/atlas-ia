@@ -262,7 +262,7 @@ class Reflexes(Source):
 
 class Fiches(Source):
     """Skills et agents écrits par Atlas, d'après son journal. Ceux de la personne restent dans « Skills et agents »."""
-    WHY = {"demande": "À ta demande", "conversation": "Tiré d'une discussion", "studio": "Tiré d'un projet du Studio"}
+    WHY = {"demande": "À ta demande", "conversation": "Tiré d'une discussion", "studio": "Tiré d'un projet du Studio", "web": "Tiré de pages web, avec ses sources"}
 
     def __init__(self, state, kind):
         self.state, self.kind, self.id = state, kind, kind

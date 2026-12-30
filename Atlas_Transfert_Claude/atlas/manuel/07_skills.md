@@ -88,9 +88,9 @@ Conseil: Tout arrive éteint, et les programmes d'une archive ne sont jamais cop
 reglages: evo-level evo-hours evo-studio
 questions: atlas crée ses skills ; niveau d'autonomie des skills ; amélioration automatique
 mots: évolution autonomie proposer semi auto brouillon
-voir: autonomie-skills demander-skill skill-creer
+voir: autonomie-skills demander-skill skill-creer explorateur-fiches
 Atlas peut proposer de lui-même de nouveaux skills et améliorer les tiens d'après leurs tests. Chaque version est gardée.
-Comment: « Proposer » : tu valides chaque brouillon. | « Semi-auto » : activé seulement si les tests passent. | « Auto » : tout est activé et amélioré à l'intervalle choisi. | La case « Studio » propose un skill après chaque projet réussi. | Appuie sur « Enregistrer ».
+Comment: « Proposer » : tu valides chaque brouillon. | « Semi-auto » : activé seulement si les tests passent. | « Auto » : tout est activé et amélioré à l'intervalle choisi. | La case « Studio » propose un skill après chaque projet réussi. | L'Explorateur web en tire aussi de ses lectures, avec leurs sources. | Appuie sur « Enregistrer ».
 Exemple: « Semi-auto » avec une amélioration toutes les 24 heures est un bon départ.
 Conseil: Ce réglage ne concerne pas ce que tu demandes toi-même : cela s'ajoute d'un clic. Le délai en heures ne sert qu'en mode « Auto ».
 

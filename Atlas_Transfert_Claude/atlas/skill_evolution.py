@@ -276,7 +276,8 @@ class Evolver:
                                 "tests": self.read_tests("skill", d.name, True), **info})
         return out
 
-    def write_draft(self, data, origin):
+    def write_draft(self, data, origin, evaluation=None, hold=False):
+        """``evaluation`` : essai déjà fait par l'appelant. ``hold`` : la personne doit accepter, quel que soit le niveau d'autonomie."""
         name, description, body = validate("skill", data.get("name", ""), data.get("description", ""), data.get("body", ""))
         if name in PROTECTED or f"builtin:skill:{name}" in self.library._all():
             name = f"{name}-atlas"
@@ -285,13 +286,13 @@ class Evolver:
         (d / "SKILL.md").write_text(render({"name": name, "description": description, "category": "atlas"}, body), encoding="utf-8")
         tests = parse_tests(data.get("tests", []))
         (d / "tests.json").write_text(json.dumps(tests, ensure_ascii=False, indent=1), encoding="utf-8")
-        result = self.evaluate("skill", name, description, body, tests)
+        result = evaluation or self.evaluate("skill", name, description, body, tests)
         info = {"origin": origin, "created": int(time.time()), "evaluation": result}
         (d / "draft.json").write_text(json.dumps(info, ensure_ascii=False, indent=1), encoding="utf-8")
         self.log("brouillon", "skill", name, "atlas", f"{origin} · {result['message']}")
         level = self.config["level"]
-        if level == "auto" or (level == "semi" and result["score"] is not None and result["score"] >= self.config["min_score"]):
-            return self.accept(name, by="atlas")
+        if not hold and (level == "auto" or level == "semi" and result["score"] is not None and result["score"] >= self.config["min_score"]):
+            return {**self.accept(name, by="atlas"), "evaluation": result}
         return {"draft": name, "evaluation": result, "activated": False}
 
     def accept(self, name, by="user"):

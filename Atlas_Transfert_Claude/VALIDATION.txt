@@ -880,8 +880,36 @@ v0.69.0-exp (commencée sous le numéro 0.67, réparée avant publication), 29/1
 - Mise à jour annulée pour rien, vue une fois dans la fabrication de la 0.68 sous Windows : une demande refusée était coupée avant sa réponse (WinError 10053). Le corps de la demande est maintenant lu avant de répondre.
 - NON vérifié : la correction sur le vrai PC Windows, l'entraînement sur une carte graphique, les fonctions de la 0.69 utilisées à la main dans la fenêtre d'Atlas.
 
+v0.70.0-exp (sauvegardes plus courtes), 29/12/2026 :
+- Mesure sous Linux, disque local, 16 000 petits fichiers et 36 000 fiches : deuxième passage de 14,2 s à 5,1 s, troisième de 10,2 s à 5,1 s. Première sauvegarde : 29,7 s contre 25,9 s.
+- Cinq tests nouveaux : seules les nouveautés sont reprises, altération silencieuse réparée à la relecture, index illisible, fichier modifié pendant l'envoi, intervalle compté depuis la fin.
+- Suite complète sous Linux, sans PyTorch : 1 562 tests, aucun échec.
+- NON vérifié : le gain sur le vrai NAS et sous Windows.
+
+Atlas apprend de ses erreurs (v0.70.0-exp), 29/12/2026, conteneur Linux sans PyTorch :
+- Suite complète : 1 648 tests, aucun échec, 49 ignorés (surtout PyTorch absent). 24 nouveaux tests (tests/test_erreurs.py).
+- Écran essayé dans Chromium (1280 px et 390 px) avec un faux moteur : correction retenue, proposée,
+  modifiée, vérifiée, relue dans une autre discussion, puis révisée. Aucune erreur JavaScript.
+- Pas vérifié : une vraie IA locale (suit-elle la fiche ?), Windows, et le partage entre deux vrais PC.
+- Repérage par règles fixes : une correction tournée autrement peut passer inaperçue. Les nombres et
+  les mots sont comparés, pas le sens. Atlas ne contrôle pas que la correction de la personne est vraie.
+
+v0.70.0-exp (IA d'un autre PC, fiches et skills tirés du web), 29/12/2026 :
+- Suite complète sous Linux, fichier par fichier, sans PyTorch : 1 660 tests. Deux échecs (une table non déclarée, une recherche du manuel), corrigés puis relancés seuls : réussis.
+- Vrai Ollama 0.40.26 : deux IA copiées entre deux Atlas de la même machine par le vrai lien chiffré, reconnues sans relancer Ollama, et les deux ont répondu.
+- Coupure, reprise, fichier abîmé, partage refusé, prêt à durée limitée : essayés avec de faux fichiers d'IA.
+- Contrôle des sources, fiche et skill : essayés avec un faux web et un faux modèle ; le contrôle des sources et des nombres est le vrai.
+- Rendu regardé dans Chromium en 1180 et 390 pixels, avec des données d'exemple.
+- NON vérifié : deux vrais PC Windows, le Wi-Fi et Tailscale, une IA de plusieurs dizaines de Go, une fiche écrite par une vraie IA à partir d'une vraie recherche web, une IA Ollama enregistrée sous forme de liste de fiches.
+
+v0.70.0-exp (réseaux reliés, calcul reconnu, puis tout réuni), 30/12/2026 :
+- Tout réuni sur la 0.69 : 1 691 tests sous Linux avec un vrai PyTorch, aucun échec, 21 ignorés.
+- Réseau du calcul : 72 phrases reconnues sur 89 à sa naissance, aucune réponse fausse. Ces phrases servent aussi à choisir son seuil : ce n'est pas une mesure indépendante.
+- Un réseau relié, envoyé à un autre Atlas sans le réseau d'origine, donne les mêmes réponses.
+- NON vérifié : les gains des liaisons refaits sur la 0.69, plusieurs jours de croissance, le vrai PC Windows.
+
 v0.70.0-exp (skills et agents choisis tout seuls, en préparation), 30/12/2026 :
-- Suite complète sous Linux, sans PyTorch, fichier par fichier : 1 651 tests, aucun échec, les tests neuronaux ignorés.
+- Suite complète sous Linux, sans PyTorch, fichier par fichier : 1 706 tests une fois réunie avec le reste de la 0.70, aucun échec, les tests neuronaux ignorés.
 - Choix mesuré sur 6 335 fiches publiques importées pour de vrai, toutes allumées, 46 demandes et 30 questions banales. Avant : 122 fiches adaptées sur 177, 38 demandes servies, 16 questions banales polluées, environ 300 ms. Après, par mots-clés : 115 sur 155, 40 demandes servies, 4 polluées, environ 10 ms. 22 demandes et 15 questions ont été écrites après le premier réglage, puis quelques mots courants ont encore été ajoutés. Jugement automatique sur le nom des fiches, écrit par Claude : ce n'est pas une évaluation indépendante.
 - Choix par le sens mesuré avec les vrais poids de paraphrase-multilingual-mpnet-base-v2, compressés, hors d'Ollama : 6 335 fiches en 88 s sur 4 cœurs, 42 ou 43 demandes servies sur 46, environ 30 ms.
 - Écran essayé dans Chromium sur un vrai serveur Atlas avec ces 5 380 skills : accord refusé puis donné, annulation, recherche, avis, indexation, pause et reprise ; avis sous une réponse en 1180 et 390 pixels. Téléchargement et vecteurs simulés dans cet essai.

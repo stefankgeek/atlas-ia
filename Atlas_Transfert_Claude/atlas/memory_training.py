@@ -39,6 +39,7 @@ SOURCES = {
     "web": {"label": "Extraits web (non vérifiés)", "default": False},
 }
 KIND_SOURCE = {"document": "documents", "web automatique": "web", "savoir-faire": "web", "experience projet": "projets",
+               "erreur corrigée": None,       # v0.69.0 : seulement après « C'est vérifié », par la table experience
                "correction approuvée": None,  # les corrections viennent de la table experience
                "leçon en ligne": None}        # v0.11.0 : les leçons viennent de la table lessons
 STOP = set("le la les un une des de du d l à au aux et ou en sur pour par avec dans que qui il elle est sont a ont "
