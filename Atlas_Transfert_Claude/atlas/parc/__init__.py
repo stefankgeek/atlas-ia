@@ -21,7 +21,6 @@ import threading
 import time
 from pathlib import Path
 
-
 from ..worker import secure_write
 from . import appareil, copies, echange, porte, releve, sonnette
 from .strategie import MODES, Strategy, answer_time

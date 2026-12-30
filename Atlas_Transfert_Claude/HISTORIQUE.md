@@ -22,7 +22,7 @@ Limites : le PC principal doit être allumé. L'heure des PC doit être juste. U
 
 Code : `atlas/parc/echange.py`, `atlas/static/voisins.js`. Tests : `tests/test_partage.py`, `tests/test_echange.py`. Mode d'emploi : fiche « Partager l'apprentissage entre tes PC ».
 
-## À venir, v0.74.0
+## Nouveau v0.74.0 : une mémoire rangée par le contenu, Neural Live lisible
 
 ### Le contenu des fiches, pas leur nom
 
@@ -39,11 +39,18 @@ Limites : pour le sens, Atlas lit trois passages par document importé. Des diza
 
 Code : `atlas/sens.py`, `atlas/rappel.py`, `atlas/static/sens.js`. Tests : `tests/test_sens.py`. Mode d'emploi : fiche « Trouver les fiches par leur contenu ».
 
-### Un appareil refusé sait pourquoi
+### Neural Live reste lisible avec des milliers de skills
 
-Un appareil retiré du parc, ou relié avec un mauvais jeton, pouvait voir « connexion coupée » au lieu de « Appareil inconnu ou retiré », surtout avec Windows. Atlas jetait son message sans le lire, et Windows effaçait alors la réponse. Atlas lit maintenant ce petit message avant de répondre, sans s'en servir.
+Cas réel : 6 340 skills et agents allumés, soit les trois quarts des 8 500 points. Ils couvraient toute la 3D.
 
-Code : `atlas/parc/porte.py`. Test : `test_refus_recu_en_entier` dans `tests/test_parc.py`.
+- **Une limite, comme pour la mémoire** : de 60 à 240 fiches dessinées selon la « Qualité ». D'abord celles qui servent, puis les tiennes et les plus choisies. Le total allumé reste écrit à droite.
+- **Un point par thème**, avec son nombre : jeux vidéo, sécurité, IA, design… Double-clique pour en voir plus, jusqu'à 1 000 fiches.
+- **« Trouver un élément »** retrouve aussi un skill qui n'est pas dessiné.
+- Aucun skill n'est éteint ni supprimé. Avec moins de fiches que la limite, rien ne change.
+
+Limites : le thème vient des mots du nom et de la catégorie. Il peut se tromper, et environ une fiche sur six va dans « Autres ».
+
+Code : `atlas/neural_live/themes.py`, `atlas/neural_live/carte.py`. Tests : `tests/test_neural_live.py`.
 
 ## Nouveau v0.73.0 : ton IA relit et trie tes fiches et ta mémoire
 

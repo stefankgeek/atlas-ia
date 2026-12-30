@@ -5,7 +5,7 @@ Cas réel : 450 fichiers d'un même projet étaient en mémoire, et l'IA répond
 - « oui » ou « regarde ce fichier » perdaient le sujet : le projet nommé plus haut dans la discussion est gardé, si la phrase y renvoie ;
 - l'IA prenait quatre extraits pour toute la mémoire : elle sait combien de documents existent, et lesquels portent un nom proche.
 
-Un « dossier » est un dossier importé dont le nom contient un mot de la demande (« xel » pour « xel-main »). Tout est local, sans IA.
+Un « dossier » est un dossier importé dont le nom contient un mot de la demande (« nova » pour « nova-main »). Tout est local, sans IA.
 """
 import re
 
