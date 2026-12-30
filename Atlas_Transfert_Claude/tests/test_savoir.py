@@ -10,7 +10,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from atlas import savoir
-from atlas.savoir import bibliotheques, lecteur_zim
+from atlas.savoir import bibliotheques, diagnostic, lecteur_zim
 from tests.test_plus import Base
 
 EXPECTED = {
@@ -26,6 +26,43 @@ OTHER = ("recette de gâteau au chocolat", "écris un poème sur la mer", "résu
          "vois tu les telephone connecté sur atlas", "quels appareils sont connectés", "comment se connecter à mon compte google", "comment connecter mon imprimante au wifi",
          "fais moi une alimentation saine et équilibrée", "quelle résistance ont les bactéries aux antibiotiques", "explique la composition d'un gouvernement", "la bobine de fil à coudre",
          "le relais 4x100 m aux jeux olympiques", "quelle est la puissance de ton moteur", "charge le fichier sur mon ordinateur")
+
+
+class DiagnosticTests(unittest.TestCase):
+    """v0.71.0 : chaque arbre mène toujours à une conclusion, et une mesure ne tombe jamais dans un trou."""
+
+    def test_arbres_complets(self):
+        trees = diagnostic.trees()
+        self.assertGreaterEqual(len(trees), 11)
+        for tid, tree in trees.items():
+            with self.subTest(tid):
+                steps, seen = tree["etapes"], set()
+                self.assertTrue(tree["fiches"] and all(f in savoir.sheets() for f in tree["fiches"]))
+
+                def visit(ident, path):
+                    self.assertNotIn(ident, path, "boucle")
+                    seen.add(ident)
+                    s = steps[ident]
+                    if s["fin"]:
+                        self.assertIn(s["niveau"], diagnostic.LEVELS)
+                        self.assertFalse(s["reponses"] or s["mesure"])
+                        return
+                    self.assertGreaterEqual(len(s["reponses"]), 2)
+                    self.assertEqual(len({a["texte"] for a in s["reponses"]}), len(s["reponses"]))
+                    ranges = [a for a in s["reponses"] if "min" in a]
+                    self.assertEqual(bool(s["mesure"]), bool(ranges))
+                    self.assertTrue(all(a["max"] == b["min"] for a, b in zip(ranges, ranges[1:])))
+                    for a in s["reponses"]:
+                        visit(a["vers"], [*path, ident])
+                visit("debut", [])
+                self.assertEqual(seen, set(steps), "étape jamais atteinte")
+
+    def test_lien_avec_les_fiches(self):
+        self.assertEqual(diagnostic.of("switch-charge"), "switch")
+        self.assertEqual(diagnostic.of("securite-batterie"), "")
+        for text in ("== a | A\n[debut] Q ?\n- Oui sans suite", "== a | A\n[debut] Q ?\n[debut] R ?"):
+            with self.assertRaises(ValueError):
+                diagnostic.read(text)
 
 
 class SheetTests(unittest.TestCase):
@@ -250,6 +287,7 @@ class ChatTests(Base):
 
     def test_ecran(self):
         d = self.get("/api/plus/savoir")
+        self.assertIn("ps5", [t["id"] for t in d["diagnostics"]["arbres"]])
         self.assertGreaterEqual(len(d["fiches"]), 72)
         self.assertEqual({i for c in d["chapitres"] for i in c["fiches"]}, set(d["fiches"]))
         self.assertTrue(all(s["lien"].startswith("https://") for s in d["sites"]))

@@ -56,10 +56,13 @@ def main(library, source, duration):
         say({"erreur": errors() or "Le calcul n'est pas allé au bout."})
     count = 800                                     # même pas de temps pour toutes les courbes
     grid = [time[-1] * k / (count - 1) for k in range(count)]
-    out = {"temps": [round(t, 9) for t in grid], "tensions": {}, "courants": {}}
+    out = {"temps": [round(t, 9) for t in grid], "tensions": {}, "courants": {}, "pics": {}}
     for name, values in every.items():
         kind = "courants" if "#branch" in name or "[" in name else "tensions"
         if kind == "tensions" and not name.startswith("n_"):
+            continue
+        if name.startswith("n_pic_"):                # un coup de tension dure quelques microsecondes : il se lit sur tous les points du calcul
+            out["pics"][name] = max(abs(v) for t, v in zip(time, values) if t > time[-1] / 50)
             continue
         j, row = 0, []
         for t in grid:

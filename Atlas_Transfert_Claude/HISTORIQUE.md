@@ -6,6 +6,25 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.71.0 : une simulation électronique plus proche du réel, et des consoles dépannées pas à pas
+
+### Des pièces comme en vrai
+
+- **L'essai est refait jusqu'à 6 fois** avec des pièces un peu différentes, une alimentation à 5 % près et de 5 à 45 °C. Atlas dit si le circuit marche toujours, et ce qui change sinon.
+- **Tu choisis ce qui alimente la carte** : bloc stable, port USB, pile ou batterie, neuve ou presque vide. Une pile fatiguée baisse vraiment quand le circuit tire dessus.
+- **Un moteur est un moteur** : il demande environ 5 fois son courant au démarrage, prend sa vitesse, et fabrique sa propre tension en tournant.
+- **Coups de tension** : sans diode, la coupure d'un relais envoie plus de 50 V dans un transistor prévu pour 45. Atlas le mesure et le dit.
+- **Limite** : les parasites, les fils et les soudures ne sont pas simulés. Avec un vrai programme de carte, l'essai se fait une seule fois.
+
+### Dépanner une console pas à pas
+
+- **« Diagnostic pas à pas »**, dans « Savoir technique » : une question à la fois, jusqu'à la pièce à contrôler. PS2 à PS5, Xbox 360, One et Series, Switch, 3DS, Steam Deck, manettes, consoles à cartouches ou à disques.
+- **Tes mesures comptent** : tu écris ce qu'affiche ton multimètre, Atlas choisit la suite.
+- **Sans IA ni connexion** : tout vient des fiches et de leurs sources. Tes réponses sont gardées pour reprendre plus tard.
+- **Trois fiches en plus** : Game Boy, PS2 et Nintendo 3DS.
+
+Code : `atlas/pcb/reel.py`, `atlas/savoir/diagnostic.py`, `atlas/savoir/diagnostics.txt`. Tests : `tests/test_pcb.py`, `tests/test_savoir.py`. Mode d'emploi : fiches « Une simulation avec des pièces comme en vrai » et « Dépanner une console pas à pas ».
+
 ## Nouveau v0.70.0 : des réseaux qui se relient, et un Atlas qui apprend de ses erreurs et d'Internet
 
 ### Des réseaux qui grandissent et se relient

@@ -239,3 +239,32 @@ Tiroir bloqué : pignons sales, courroie détendue.
 Lit les originaux mais plus les copies : le laser faiblit. Le réglage du petit potentiomètre le relance un temps, mais l'use plus vite. Note sa position avant.
 Condensateurs fatigués : sur les vieilles consoles, ils donnent les mêmes signes.
 Solution de rechange : bloc laser neuf, ou lecteur remplacé par une carte SD (ODE) si la console l'accepte.
+
+## gameboy | Game Boy qui ne s'allume pas ou à lignes sur l'écran
+mots: gameboy game boy nintendo ne s'allume pas piles contacts lignes barres écran voyant cartouche son
+source: iFixit, pannes de la Game Boy | https://www.ifixit.com/Wiki/Nintendo_Game_Boy_Troubleshooting
+Ne s'allume pas : piles neuves dans le bon sens, puis gratte les contacts oxydés des piles.
+Voyant éteint mais le jeu marche : seul le voyant est mort.
+Le jeu ne démarre pas : enfonce bien la cartouche, nettoie-la, essaie une autre. Si une bonne cartouche ne part pas, les liaisons de la prise cartouche sont suspectes.
+Lignes ou barres : liaisons de l'écran abîmées. Elles sont très fragiles ; si elles ne se réparent pas, change l'écran.
+Pas de son : essaie le casque. Haut-parleur ou prise casque, avec leurs liaisons.
+Console mouillée : ne l'allume pas, laisse sécher quelques jours, puis nettoie la carte.
+
+## ps2-allumage | PS2 qui ne s'allume pas ou revient au voyant rouge
+mots: ps2 playstation 2 ne s'allume pas voyant rouge interrupteur ventilateur horloge disc read error
+danger: La carte d'alimentation d'une PS2 épaisse est reliée au 220 V : débranche la console et ne touche pas cette carte.
+source: iFixit, pannes de la PS2 | https://www.ifixit.com/Wiki/PlayStation_2_Troubleshooting
+D'abord : une prise murale qui marche, et le cordon bien enfoncé.
+Rien ou retour au rouge : l'interrupteur, ou sa liaison avec la carte d'alimentation. Remplace-le ou refais ses soudures.
+Surchauffe : regarde si le ventilateur tourne à l'arrière. Rebranche sa prise interne, puis remplace-le.
+« Disc Read Error » : nettoie la lentille, puis contrôle la nappe et le bloc laser.
+La date se perd à chaque arrêt : pile de l'horloge vide.
+
+## 3ds | Nintendo 3DS : allumage, jeu non lu, écran tactile
+mots: 3ds 2ds nintendo ne s'allume pas batterie jeu non lu cartouche tactile calibrer son
+danger: Batterie gonflée : arrête tout, ne la charge plus.
+source: iFixit, pannes de la New 3DS | https://www.ifixit.com/Wiki/Nintendo_3DS_2015_Troubleshooting
+Ne s'allume pas : charge-la, puis essaie une autre batterie. Le bouton de marche est le suspect suivant.
+Jeu non lu : vérifie que le jeu est de la même région que la console. Nettoie la cartouche et la fente, puis regarde si une broche est tordue ou manque.
+Écran tactile : calibre-le dans les paramètres, retire le film de protection et la poussière des bords. Encore mort : remplace-le.
+Pas de son : volume, casque débranché, trous des haut-parleurs bouchés.

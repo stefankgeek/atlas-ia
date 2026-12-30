@@ -926,3 +926,11 @@ v0.70.0-exp (réseaux reliés, calcul reconnu, puis tout réuni), 30/12/2026 :
 - Un réseau relié, envoyé à un autre Atlas sans le réseau d'origine, donne les mêmes réponses.
 - Panne trouvée avant publication : le moteur de fond écrivait le réseau du calcul dans un dossier que le chat ne lisait pas. Le test passe maintenant par le vrai moteur et la vraie route du chat.
 - NON vérifié : les gains des liaisons refaits sur la 0.69, plusieurs jours de croissance, le vrai PC Windows.
+
+v0.71.0-exp (simulation plus réaliste, diagnostic de consoles), 30/12/2026 :
+- Suite complète sous Linux, sans PyTorch, fichier par fichier : 1 737 tests, aucun échec, les tests neuronaux ignorés.
+- Les 12 circuits modèles simulés avec le vrai ngspice sous Linux, puis refaits 6 fois avec des pièces décalées : moins d'une seconde par circuit. Un relais sans diode donne 54 V sur un transistor prévu pour 45.
+- Diagnostics : chaque chemin de chaque arbre mène à une conclusion, sans boucle ni trou dans les mesures (test automatique).
+- Les modèles de piles, de moteurs et de transistors sont des ordres de grandeur, pas les courbes d'un fabricant.
+- Écran du diagnostic essayé dans Chromium en 1180 et 390 pixels : mesure refusée puis acceptée, reprise après rechargement, retour, message préparé.
+- NON vérifié : le ngspice de KiCad sous Windows, une carte réellement fabriquée et mesurée, une console réellement en panne.

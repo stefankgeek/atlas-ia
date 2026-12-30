@@ -188,6 +188,47 @@ class DrawingTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:                                                            # la nuit éternelle : la LED reste allumée
             self.assertIn("reste allumée", " ".join(simulation.simulate(check(model("lumiere")), NGSPICE, None, {"R1": "nuit"}, folder=d)["resume"]))
 
+    @unittest.skipUnless(NGSPICE, "ngspice n'est pas installé")
+    def test_coup_de_tension_sans_diode(self):
+        """v0.71.0 : le même relais, avec puis sans sa diode de roue libre."""
+        raw = model("relais")
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(simulation.simulate(check(raw), NGSPICE, folder=d)["alertes"], [])
+            raw["composants"] = [p for p in raw["composants"] if p["ref"] != "D1"]
+            raw["liaisons"] = {n: [e for e in ends if not e.startswith("D1.")] for n, ends in raw["liaisons"].items()}
+            self.assertIn("Q1 : un coup de", " ".join(simulation.simulate(check(raw), NGSPICE, folder=d)["alertes"]))
+
+    @unittest.skipUnless(NGSPICE, "ngspice n'est pas installé")
+    def test_pieces_comme_en_vrai(self):
+        with tempfile.TemporaryDirectory() as d:
+            blink = check(model("clignotant"))
+            first = simulation.simulate(blink, NGSPICE, folder=d)
+            real = simulation.variations(blink, NGSPICE, first, folder=d)
+            low, high = real["rythmes"]["SORTIE"]
+            self.assertTrue(low < first["frequences"]["SORTIE"] < high, (low, high))
+            self.assertEqual((real, real["essais"]), (simulation.variations(blink, NGSPICE, first, folder=d), 6))         # mêmes essais à chaque fois
+            motor = simulation.simulate(check(model("moteur")), NGSPICE, folder=d)
+            self.assertIn("au démarrage", " ".join(motor["conseils"]))
+            self.assertLess(motor["alimentations"]["12V"]["moyen"], 2)
+
+    @unittest.skipUnless(NGSPICE, "ngspice n'est pas installé")
+    def test_pile_presque_vide(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = simulation.simulate(check(model("clignotant")), NGSPICE, None, {"alim.9V": "pile9_usee"}, folder=d)
+        self.assertIn("Pile 9 V presque vide : 9V descend à 7,", " ".join(out["alertes"]))
+
+    def test_variations_bornees(self):
+        from atlas.pcb.reel import Spread, robust, sources
+        for seed in range(30):
+            s = Spread(seed=seed)
+            self.assertTrue(9500 <= s.value("resistance", 10000) <= 10500 and 180 < s.gain() < 460 and 4.75 <= s.supply(5) <= 5.25)
+        self.assertEqual((Spread().value("resistance", 10000), Spread().supply(5), Spread().gain()), (10000, 5, 290))
+        self.assertEqual(next(iter(sources(3.3))), "stable")
+
+        def refuse(spread):
+            raise ValueError("calcul refusé")
+        self.assertIsNone(robust(refuse, {"resume": [], "alertes": [], "frequences": {}}, "x"))
+
     def test_broche_seulement_entree(self):
         raw = model("esp32_relais")
         raw["liaisons"]["RELAIS"] = ["U1.IO34", "R4.1"]
