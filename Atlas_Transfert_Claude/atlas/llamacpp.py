@@ -404,6 +404,7 @@ class LlamaCpp:
         yield {"message": {"tool_calls": tool_calls(calls)} if calls else {}, "done": True, "done_reason": "length" if reason == "length" else "stop",
                "eval_count": int(timing.get("predicted_n") or 0), "eval_duration": ns("predicted_ms"),
                "prompt_eval_count": int(timing.get("prompt_n") or 0), "prompt_eval_duration": ns("prompt_ms"),
+               "context_used": int(timing.get("prompt_n") or 0) + int(timing.get("cache_n") or 0),      # v0.72.0 : avec la partie déjà en mémoire
                "load_duration": int(loading * 1e9), "total_duration": int((time.monotonic() - begin) * 1e9)}
 
     def answer(self, payload):

@@ -6,6 +6,23 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## À venir, v0.72.0
+
+### Des longues réponses sans pause, sans trou et sans arrêt au milieu
+
+Cas réel : une réponse de 930 lignes s'arrêtait dans une phrase, réécrivait six fichiers déjà faits, puis finissait au milieu d'un JSON.
+
+- **L'IA reprend son texte au caractère près** : Atlas lui demandait de « continuer » dans un nouveau message, et elle reprenait mal une ligne coupée. Elle allonge maintenant son propre message.
+- **Presque plus de pause** : le moteur n'a plus rien à relire entre deux morceaux. Quand le contexte est plein, il relit la fin du texte une fois, et la ligne d'état le dit.
+- **Une fin en plein code est relancée**, trois fois au plus sans progrès. Si l'IA ne finit toujours pas, Atlas le dit sous la réponse.
+- **Une répétition est coupée à son début** : le morceau entier était jeté, même sa partie utile. Le bloc de code est refermé avant la remarque.
+- **Plus de « Réponse vide du modèle »** quand la réflexion a pris toute la place : Atlas demande alors la réponse directement.
+- **Durée et vitesse** comptent toute la réponse, plus seulement le dernier morceau.
+
+Limites : une longue liste inventée, dont chaque ligne est différente, n'est pas reconnue comme une répétition. Une IA qui ne sait pas reprendre son message garde l'ancienne méthode.
+
+Code : `atlas/suites.py`, `atlas/ollama.py`. Tests : `tests/test_generation.py`.
+
 ## Nouveau v0.71.0 : des pannes mieux supportées, une électronique plus proche du réel
 
 ### Ton projet relu, et des réponses en français

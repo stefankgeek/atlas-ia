@@ -1,7 +1,9 @@
 """v0.63.1 : écrire une réponse plus longue que le contexte de l'IA, morceau par morceau, sans trou ni répétition.
 
 Une IA ne relit qu'un nombre limité de tokens. Quand toute la discussion ne rentre plus à côté de la suite à écrire, elle relit
-la demande, le plan de ce qui est déjà écrit et la fin exacte du texte. Atlas recolle ensuite les morceaux."""
+la demande, le plan de ce qui est déjà écrit et la fin exacte du texte.
+v0.72.0 : l'IA reprend son propre message au caractère près, au lieu de recevoir l'ordre de « continuer ». Rien n'est perdu ni
+réécrit, et le moteur n'a rien à relire. L'ancienne méthode reste pour une IA qui ne sait pas reprendre son message."""
 import re
 
 CONTINUE = ("Ta réponse a été coupée par la limite de longueur. Continue EXACTEMENT là où tu t'es arrêté, "
@@ -75,12 +77,101 @@ def join(content, more):
     return content + more
 
 
-def looping(content, more):
-    """L'IA tourne-t-elle en rond ? Vrai si presque toutes les longues lignes du morceau étaient déjà écrites, ou s'il se répète lui-même."""
-    rows = [r.strip() for r in more.splitlines() if len(r.strip()) >= 20]
-    if len(rows) >= 12:
-        seen = {r.strip() for r in content.splitlines()}
-        if sum(r in seen for r in rows) >= .9 * len(rows) or len(set(rows)) <= .15 * len(rows):
-            return True
+def repeated(content, more):
+    """L'IA tourne-t-elle en rond ? Position, dans ``more``, où commence la répétition ; -1 sinon. Ce qui précède est gardé."""
+    seen, at, rows = {r.strip() for r in content.splitlines()}, 0, []
+    known, inside = 0, set()
+    for line in more.splitlines(True):
+        row = line.strip()
+        if len(row) >= 20:
+            known += row in seen
+            rows.append((at, row in seen or row in inside))
+            inside.add(row)
+        at += len(line)
+    start, dups = -1, 0
+    for back, (position, dup) in enumerate(reversed(rows), 1):
+        dups += dup
+        if dup and dups >= .9 * back:
+            start, run = position, back
+    if start >= 0:
+        whole = len(rows) >= 12 and (known >= .9 * len(rows) or len(inside) <= .15 * len(rows))
+        if whole or run >= max(40, .6 * len(rows)):
+            return start
     end = more[-60:]
-    return len(more) >= 600 and len(end.strip()) >= 5 and more.count(end) >= 8
+    if len(more) >= 600 and len(end.strip()) >= 5 and more.count(end) >= 8:
+        return more.find(end) + len(end)
+    return -1
+
+
+# ---------------------------------------------------------------- v0.72.0 : reprise au caractère près
+LEAD = "<think>\n\n</think>\n\n"      # réflexion vide des Qwen3 : sans elle, l'IA la referme plus tard et recommence sa réponse
+TWICE = re.compile(r"qwen-?3\.\d", re.I)           # Qwen3.5 et suivants : leur modèle de message remet déjà cette réflexion vide
+FENCE = re.compile(r"^[ \t]*```.*$", re.M)
+OPEN = "L'IA s'est arrêtée avant la fin d'un bloc de code : écris « continue » pour obtenir le reste."
+
+
+def lead(model):
+    """Réflexion vide à remettre devant la réponse commencée, d'après le nom de l'IA."""
+    return "" if TWICE.search(model) else LEAD
+
+
+def checked(now, gap):
+    """Corrige ce choix : ``gap``, tokens relus en trop ou en moins. Une copie en double, ou absente, en vaut au moins trois."""
+    return "" if now and gap >= 3 else LEAD if not now and gap <= -3 else now
+
+
+def open_fence(text):
+    """Ligne d'ouverture du bloc de code resté ouvert, ou une chaîne vide."""
+    marks = FENCE.findall(text)
+    return marks[-1].strip() if len(marks) % 2 else ""
+
+
+def close(text):
+    """Referme le bloc de code resté ouvert, pour qu'une remarque d'Atlas ne s'affiche pas comme du code."""
+    return text.rstrip() + "\n```" if open_fence(text) else text
+
+
+def balanced(text):
+    """Le dernier bloc de code semble-t-il complet ? L'IA a alors seulement oublié de le refermer."""
+    block = text[[m.end() for m in FENCE.finditer(text)][-1]:] if open_fence(text) else ""
+    return all(block.count(a) == block.count(b) for a, b in ("()", "[]", "{}")) and not block.rstrip().endswith((",", ":", "=", "(", "\\", "+", "."))
+
+
+def used(final, messages, content):
+    """Tokens du contexte déjà pris par la discussion et la réponse. Sans le compte du moteur, estimation prudente."""
+    prompt = int(final.get("context_used") or final.get("prompt_eval_count") or 0)
+    if prompt:
+        return prompt + int(final.get("eval_count") or 0)
+    return int((sum(len(str(m.get("content") or "")) for m in messages) + len(content)) / CHARS)
+
+
+def anchor(messages, content, num_ctx):
+    """Contexte plein : (messages courts, position dans ``content`` d'où l'IA relit son texte). Une moitié du contexte reste à écrire."""
+    room = max(1200, min(24000, int((num_ctx - num_ctx // 2 - 400) * CHARS)))
+    start = max(0, len(content) - room // 2)
+    if start:
+        line = content.find("\n", start)
+        start = line + 1 if 0 <= line < len(content) - 200 else start
+    question = next((str(m.get("content", "")) for m in reversed(messages) if m.get("role") == "user"), "")
+    plan = outline(content[:start], room // 5) if start else ""
+    return [{"role": "system", "content": SYSTEM},
+            {"role": "user", "content": shorten(question, room // 4)
+             + ("\n\nDéjà écrit au début de ta réponse, à ne pas refaire :\n" + plan if plan else "")}], start
+
+
+def resume(base, content, start, lead=""):
+    """Messages dont le dernier est la réponse commencée : le moteur l'allonge sans ouvrir de nouveau message."""
+    fence = open_fence(content[:start]) if start else ""
+    return [*base, {"role": "assistant", "content": lead + (fence + "\n" if fence else "") + content[start:]}]
+
+
+def restarted(content, more):
+    """Cette IA a-t-elle ouvert un nouveau message au lieu d'allonger le sien ?"""
+    head = content.lstrip()[:60]
+    return len(head) >= 40 and more.lstrip().startswith(head) or bool(open_fence(content) and re.match(r"\s*```\w[\w+#.:/-]*[ \t]*\n", more))
+
+
+def tidy(content, more):
+    """Coupe une balise de réflexion échappée, et la réponse recommencée derrière elle."""
+    at = more.find("</think>")
+    return more[:at].rstrip() if at >= 0 and not open_fence(content + more[:at]) else more

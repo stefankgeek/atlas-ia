@@ -490,7 +490,7 @@ Menus « Mes IA installées », « Catalogue IA » et « Diagnostics & modèles 
 | [Modèle précis](docs/MANUEL.md#installer-par-nom) | Télécharge un modèle que tu connais déjà. |
 | [Contexte maximal](docs/MANUEL.md#contexte) | La quantité de texte que le modèle garde sous les yeux. |
 | [Bits](docs/MANUEL.md#bits-ia) | La précision de l'IA. Atlas dit si ta carte a la place pour mieux. |
-| [Réponse maximale](docs/MANUEL.md#reponse-maximale) | La longueur d'une réponse avant qu'Atlas ne demande la suite. |
+| [Réponse maximale](docs/MANUEL.md#reponse-maximale) | La longueur d'un morceau de réponse. L'IA reprend ensuite son texte là où il s'est coupé, jusqu'à la fin. |
 
 ![Mes IA installées](docs/captures/mes-ia.webp)
 
