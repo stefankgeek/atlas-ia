@@ -45,7 +45,7 @@ fenetre: share-dialog
 montre: #share-types
 questions: veux-tu partager avec ce pc ; choisir ce que je partage avec un autre pc ; partager mes souvenirs entre pc ; partager mes documents avec un autre pc ; ne rien partager avec un pc
 mots: donner recevoir question accord privé souvenirs notes documents cocher case tous mes pc
-voir: savoir-partage versions-remplacees mes-donnees
+voir: savoir-partage versions-remplacees dossier-donnees
 Quand deux PC sont reliés, Atlas pose les mêmes questions sur chacun : que veux-tu donner, et que veux-tu recevoir ? Rien ne part sans les deux accords.
 Pourquoi: Tu gardes la main sur chaque type de données, dans chaque sens.
 Comment: Coche « Donner » et « Recevoir » pour chaque type. | Les réseaux, fiches, leçons, skills et mots du lexique sont cochés d'avance. | Les souvenirs, notes et documents sont privés : à toi de les cocher. | Pour un type privé, choisis « Seulement pour ce PC » ou « Pour tous mes PC reliés ». | « Valider ce choix », puis réponds aussi sur l'autre PC.
