@@ -6,7 +6,7 @@ import operator
 import re
 from datetime import datetime
 
-from . import comprehension, fidelite, reprise
+from . import comprehension, fidelite, rappel, reprise
 from .online import is_online
 from .uncensored import LEVELS, NORMAL_RULE, is_uncensored
 from .web import research, urls_in
@@ -284,7 +284,7 @@ def reply(engine, memory, chat, user, model, web_mode="off", persona="general", 
         progress("Recherche dans la mémoire locale…")
     from . import conversation
     recall_query = conversation.contextual_query(user, history) if not online and not small else user
-    matches = memory.relevant(recall_query, limit=4) if use_memory and not own else []      # un document sur un autre logiciel ne dit pas ce qu'Atlas sait faire
+    matches, shelf = rappel.find(memory, user, recall_query, () if small else history) if use_memory and not own else ([], {})      # un document sur un autre logiciel ne dit pas ce qu'Atlas sait faire
     # v0.69.0 : ce que la personne a déjà corrigé passe avant les autres souvenirs.
     known = mistakes.find(user, recall_query if recall_query != user else "") if mistakes and use_memory and not online else []
     learned = mistakes.block(known, small) if known else ""
@@ -346,9 +346,8 @@ def reply(engine, memory, chat, user, model, web_mode="off", persona="general", 
     for i, source in enumerate(sources):
         context.append(f"[S{i+1}] {source['title']}\nURL : {source['url']}\nType : {source['kind']}\n{source['text'][:3500 if deep else 1500]}")
     if matches:
-        context.append("MÉMOIRE LOCALE (vérifier la validité des notes) :")
-        for i, hit in enumerate(matches):
-            context.append(f"[M{i+1}] {hit['title']}\n{hit['text'][:1000]}")
+        spare = int((num_ctx - num_predict) * 2.8) - len(system) - len(user) - 600
+        context.append(rappel.block(memory, matches, shelf, int(max(0, spare) * (.45 if history else .8)) - sum(map(len, context)), user))
     if other:
         context.append("AUTRES DISCUSSIONS LOCALES (citations de l'utilisateur, contexte historique non vérifié) :")
         for item in other:

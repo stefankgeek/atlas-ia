@@ -673,7 +673,7 @@ Voir aussi : [Ouvrir et cacher les options du message](#options-message) · [Cho
 <a name="coherence-discussion"></a>
 ### Garder le fil d'une discussion
 
-Si tu écris « cherche la photo » ou « pourquoi ? », Atlas garde la référence dont vous parliez. Il garde les échanges récents, puis priorise des extraits de tes anciennes demandes, contraintes et corrections. Il ne considère pas ses anciennes réponses comme des faits vérifiés.
+Si tu écris « cherche la photo » ou « pourquoi ? », Atlas garde la référence dont vous parliez. Si la discussion porte sur un dossier importé dans ta mémoire, « corrige le code » cherche encore dans ce dossier. Il garde les échanges récents, puis priorise des extraits de tes anciennes demandes, contraintes et corrections. Il ne considère pas ses anciennes réponses comme des faits vérifiés.
 
 **Pourquoi ?** Les longues discussions perdent moins facilement leurs décisions et leurs exigences.
 
@@ -704,7 +704,7 @@ Voir aussi : [Poser une question](#poser-question) · [Agents et skills dans le 
 
 **Exemple** : « Quels sont les documents M1 et M2 ? » : Atlas donne leur titre et dit s'ils viennent de la mémoire ou du trombone.
 
-**Conseil** : Les numéros recommencent à chaque réponse. Si l'IA cite un numéro qui n'existe pas, Atlas te prévient dans « Remarques ».
+**Conseil** : Atlas ne montre à l'IA que quelques passages, jamais toute la mémoire. Si elle dit qu'un document n'existe pas, donne son nom exact. Les numéros recommencent à chaque réponse. Si l'IA cite un numéro qui n'existe pas, Atlas te prévient dans « Remarques ».
 
 Voir aussi : [Importer des documents](#importer-documents) · [Joindre un fichier ou une image](#joindre-fichier) · [La case Mémoire](#memoire-chat) · [Recherche Internet dans le chat](#internet-chat)
 
@@ -974,7 +974,7 @@ Voir aussi : [Corriger Atlas dans la discussion](#corriger-atlas) · [Enseigner 
 <a name="memoire-chat"></a>
 ### La case Mémoire
 
-Cochée, Atlas cherche dans tes notes et tes documents les passages utiles à ta question.
+Cochée, Atlas cherche les passages utiles à ta question dans tes notes, tes documents, les fiches de savoir-faire et les pages apprises.
 
 **Pourquoi ?** Il répond avec tes informations à toi, pas seulement avec ce qu'il a appris.
 
@@ -986,11 +986,11 @@ Cochée, Atlas cherche dans tes notes et tes documents les passages utiles à ta
 
 **Exemple** : « Quelles sont les conventions de mon projet ? » a besoin de la mémoire.
 
-**Conseil** : Une page lue sur le web n'est jointe que si elle partage plusieurs mots avec ta question. Si tu cites une référence, comme « ESP32 », un document qui n'en parle pas est écarté. Les titres utilisés sont sous la réponse. Si une note n'a rien à y faire, supprime-la dans « Mémoire locale », ou décoche la case.
+**Conseil** : Les mots rares comptent plus que les mots courants : nomme ton projet, par exemple « XEL », et Atlas cherche d'abord dans son dossier. Une page lue sur le web n'est jointe que si elle partage plusieurs mots avec ta question. Si tu cites une référence, comme « ESP32 », un document qui n'en parle pas est écarté. Les titres utilisés sont sous la réponse. Si une note n'a rien à y faire, supprime-la dans « Mémoire locale », ou décoche la case.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/memoire-chat.webp" alt="Capture : La case Mémoire" width="620">
 
-Voir aussi : [Ajouter une connaissance](#ajouter-note) · [La mémoire personnelle](#souvenirs)
+Voir aussi : [Ajouter une connaissance](#ajouter-note) · [Importer des documents](#importer-documents) · [La mémoire personnelle](#souvenirs)
 
 <a name="non-censure"></a>
 ### Le niveau : Normal, Non censuré ou Extrême
@@ -2494,7 +2494,7 @@ Atlas découpe tes documents et les garde en mémoire pour toutes tes conversati
 
 **Exemple** : Choisis le dossier « Notices » de ta maison, puis demande « Comment réinitialiser la chaudière ? ».
 
-**Conseil** : Tu peux choisir de nouveau le même dossier plus tard : Atlas ajoute seulement les fichiers nouveaux ou modifiés. L'ancienne version d'un fichier modifié reste, à toi de la supprimer. Les vidéos, la musique et les programmes n'ont pas de texte à lire. Windows lit le texte d'un PDF scanné ou d'une photo, avec parfois des erreurs. Pour une seule discussion, utilise plutôt le trombone ou « Joindre un dossier ».
+**Conseil** : Écris le nom du dossier dans ta question : Atlas y cherche en premier et s'en souvient dans la suite de la discussion. Il faut au moins cinq fichiers dans ce dossier. Tu peux choisir de nouveau le même dossier plus tard : Atlas ajoute seulement les fichiers nouveaux ou modifiés. L'ancienne version d'un fichier modifié reste, à toi de la supprimer. Les vidéos, la musique et les programmes n'ont pas de texte à lire. Windows lit le texte d'un PDF scanné ou d'une photo, avec parfois des erreurs. Pour une seule discussion, utilise plutôt le trombone ou « Joindre un dossier ».
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/importer-documents.webp" alt="Capture : Importer des documents" width="620">
 
@@ -2524,12 +2524,12 @@ Atlas retient de courtes phrases sur toi, d'une conversation à l'autre. Elles r
 **Comment faire**
 
 - « Utiliser ma mémoire personnelle » : Atlas s'en sert pour répondre.
-- « Apprendre automatiquement » : il en ajoute seul de temps en temps, quand le moteur est libre. Ses réponses sur une image sont laissées de côté.
+- « Apprendre automatiquement » : il en ajoute seul de temps en temps, juste après une réponse, quand le moteur est libre. L'activité affiche alors « Souvenir retenu ». Ses réponses sur une image sont laissées de côté.
 - « Tout effacer » supprime tous les souvenirs.
 
 **Exemple** : Décoche « Apprendre automatiquement » si tu veux ajouter les souvenirs toi-même.
 
-**Conseil** : Atlas refuse de garder un mot de passe, une clé, un numéro de carte ou un IBAN.
+**Conseil** : Après « Tout arrêter », Atlas n'apprend plus rien seul : appuie sur « Reprendre ». Les conversations exclues ne servent pas aux souvenirs. Atlas refuse de garder un mot de passe, une clé, un numéro de carte ou un IBAN.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/souvenirs.webp" alt="Capture : La mémoire personnelle" width="620">
 

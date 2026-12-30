@@ -12,6 +12,7 @@ import webbrowser
 from contextlib import nullcontext
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from types import SimpleNamespace
 from urllib.parse import urlsplit, parse_qs
 
 from .assistant import reply
@@ -262,23 +263,35 @@ class State:
         self.lessons.add("Écris en "+RUNTIMES[report["runtime"]]["label"]+" : "+report["spec"],answer,source="studio",provider=online["provider"],
                          model=online["label"],verified=True,trainable=bool(online.get("trainable")) and not report.get("initial_code"))
 
+    def after_reply(self,job):
+        """v0.72.0 : prend le moteur dès que la réponse est partie. Avant, la relecture partait pendant que la réponse tenait encore le verrou : elle
+        abandonnait presque à chaque fois, et la mémoire personnelle restait vide. Un nouveau message passe devant (voir ``EngineShare``)."""
+        for _ in range(20):
+            if self.share.halted:return False
+            if self.share.lend(job):return True
+            time.sleep(.5)
+        return False
+
     def refresh_project_memory(self,pid,model="auto"):
-        """Mise à jour automatique de la mémoire d'un projet, seulement si le moteur est libre."""
-        if not self.chat_lock.acquire(blocking=False):return
+        """Mise à jour automatique de la mémoire d'un projet, dès que le moteur est libre."""
+        job=SimpleNamespace(cut=False)
+        if not self.after_reply(job):return
         try:
             name,_,_,_=self.engine.resolve(local_only(model))
             self.projects.refresh_memory(pid,self.engine,name)
         except Exception as exc:print("Mémoire de projet :",repr(exc),file=sys.stderr)
-        finally:self.chat_lock.release()
+        finally:self.share.give(job);self.chat_lock.release()
 
     def refresh_personal(self,model="auto"):
-        """Apprentissage automatique de la mémoire personnelle, seulement si le moteur est libre."""
-        if not self.chat_lock.acquire(blocking=False):return
+        """Apprentissage automatique de la mémoire personnelle, dès que le moteur est libre."""
+        job=SimpleNamespace(cut=False)
+        if not self.after_reply(job):return
         try:
             name,_,_,_=self.engine.resolve(local_only(model))
-            self.personal.learn(self.engine,name)
+            added=self.personal.learn(self.engine,name,self.evolutive.config.get("excluded_chats",[]))
+            if added:self.activity.say("apprentissage","Souvenir retenu : "+str(len(added))+". À relire dans « Souvenirs ».",repeat=0)
         except Exception as exc:print("Mémoire personnelle :",repr(exc),file=sys.stderr)
-        finally:self.chat_lock.release()
+        finally:self.share.give(job);self.chat_lock.release()
 
     def ask_approval(self,name,info,args):
         """Carte « Autoriser / Refuser » dans le chat : la génération attend la réponse (10 min au plus)."""

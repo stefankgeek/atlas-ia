@@ -23,6 +23,10 @@ La fenêtre de démarrage et la page du téléphone prennent aussi le thème cho
 
 > **Projet expérimental.** Les versions portent le suffixe `-exp`. Lis [Ce qui est vérifié](#ce-qui-est-vérifié-et-ce-qui-ne-lest-pas) avant de t'y fier.
 
+## Nouveautés de la 0.72 (expérimentale)
+
+- **Atlas retrouve ce qu'il a appris** : il [cherche d'abord dans le bon dossier](docs/MANUEL.md#memoire-chat), garde le sujet dans la suite de la discussion, et ses [souvenirs](docs/MANUEL.md#souvenirs) automatiques fonctionnent enfin.
+
 ## Nouveautés de la 0.71 (expérimentale)
 
 - **Ton projet reste lu** : les fichiers joints plus tôt sont [relus quand tu en reparles](docs/MANUEL.md#joindre-fichier). Une réponse partie en chinois est refaite en français.

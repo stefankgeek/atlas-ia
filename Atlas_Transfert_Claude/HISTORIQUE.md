@@ -8,6 +8,21 @@ nombre de langages, fonctions « à développer ») ne correspondent plus toujou
 
 ## Nouveau v0.72.0 : des réponses jusqu'au bout, une mémoire qui sert, des dossiers complets
 
+### Atlas retrouve enfin ce qu'il a appris
+
+Cas réel : 32 000 documents en mémoire, dont tout ton projet, et des réponses comme si Atlas n'avait rien lu.
+
+- **Les bons documents** : les mots rares et les noms de fichiers comptent plus que les mots courants. Une question sur ton projet ne ramène plus des notices sans rapport.
+- **Le sujet reste** : après avoir parlé d'un dossier importé, « corrige le code » cherche encore dans ce dossier.
+- **Tout est trié pareil** : notes, documents, fiches de savoir-faire et pages apprises. Deux passages au plus par document, pour en montrer plusieurs.
+- **Fiches techniques** : le régulateur d'une chambre froide (ELIWELL, dégivrage) ne ramène plus les fiches des régulateurs de tension.
+- **L'IA sait qu'elle ne voit que des extraits** : Atlas lui donne des passages plus longs quand il reste de la place, le nombre de documents du dossier et des noms de fichiers. Elle ne doit plus dire qu'un document n'existe pas.
+- **Souvenirs personnels et mémoire de projet** : leur mise à jour automatique partait avant la fin de la réponse et abandonnait à chaque fois. Elle attend maintenant son tour. Une mise à jour coupée ne remplace plus rien.
+
+Limites : une question sans mot précis (« écris un poème ») peut encore ramener un document sans rapport. L'IA voit des passages, jamais un projet entier. La recherche a été essayée sur une copie de la vraie mémoire, mais pas la réponse d'une vraie IA.
+
+Code : `atlas/rappel.py`, `atlas/memory.py`. Tests : `tests/test_rappel.py`. Mode d'emploi : fiche « La case Mémoire ».
+
 ### Des dossiers complets dans la discussion
 
 - **Joindre un dossier entier** : un bouton après le trombone, ou un dossier glissé sur le chat, avec tous ses sous-dossiers. Jusqu'ici, seuls 10 fichiers passaient et un dossier était refusé.

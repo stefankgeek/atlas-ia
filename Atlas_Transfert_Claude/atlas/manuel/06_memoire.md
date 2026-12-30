@@ -35,7 +35,7 @@ voir: ajouter-note joindre-dossier joindre-fichier formats-fichiers projet-fichi
 Atlas découpe tes documents et les garde en mémoire pour toutes tes conversations.
 Comment: Ouvre « Mémoire locale ». | « Choisir des fichiers » (8 Mio maximum chacun) : PDF, Word, Excel, PowerPoint, LibreOffice, EPUB, texte, code ou archive. | « Choisir un dossier » : Atlas lit tous ses fichiers, sous-dossiers compris. Si une fenêtre demande de confirmer l'envoi des fichiers, accepte : ils restent sur ton PC. | Garde Atlas ouvert jusqu'à la fin. « Arrêter » garde ce qui est déjà ajouté. | Ouvre « Voir les fichiers non lus » pour savoir ce qui manque, et pourquoi.
 Exemple: Choisis le dossier « Notices » de ta maison, puis demande « Comment réinitialiser la chaudière ? ».
-Conseil: Tu peux choisir de nouveau le même dossier plus tard : Atlas ajoute seulement les fichiers nouveaux ou modifiés. L'ancienne version d'un fichier modifié reste, à toi de la supprimer. Les vidéos, la musique et les programmes n'ont pas de texte à lire. Windows lit le texte d'un PDF scanné ou d'une photo, avec parfois des erreurs. Pour une seule discussion, utilise plutôt le trombone ou « Joindre un dossier ».
+Conseil: Écris le nom du dossier dans ta question : Atlas y cherche en premier et s'en souvient dans la suite de la discussion. Il faut au moins cinq fichiers dans ce dossier. Tu peux choisir de nouveau le même dossier plus tard : Atlas ajoute seulement les fichiers nouveaux ou modifiés. L'ancienne version d'un fichier modifié reste, à toi de la supprimer. Les vidéos, la musique et les programmes n'ont pas de texte à lire. Windows lit le texte d'un PDF scanné ou d'une photo, avec parfois des erreurs. Pour une seule discussion, utilise plutôt le trombone ou « Joindre un dossier ».
 
 ## filtrer-notes | Retrouver, modifier ou supprimer une note
 reglages: note-filter
@@ -50,13 +50,13 @@ Exemple: Filtre « web » pour revoir les pages collectées.
 ouvre: personal-open
 fenetre: personal-dialog
 reglages: personal-enabled personal-auto
-questions: que sait atlas sur moi ; atlas retient mes préférences ; empêcher atlas d'apprendre sur moi ; effacer mes souvenirs
+questions: que sait atlas sur moi ; atlas retient mes préférences ; empêcher atlas d'apprendre sur moi ; atlas ne retient aucun souvenir ; effacer mes souvenirs
 mots: souvenir préférence retenir oublier vie privée
 voir: ajouter-souvenir retenir-image ajouter-note style-personnalise
 Atlas retient de courtes phrases sur toi, d'une conversation à l'autre. Elles restent sur ton PC.
-Comment: « Utiliser ma mémoire personnelle » : Atlas s'en sert pour répondre. | « Apprendre automatiquement » : il en ajoute seul de temps en temps, quand le moteur est libre. Ses réponses sur une image sont laissées de côté. | « Tout effacer » supprime tous les souvenirs.
+Comment: « Utiliser ma mémoire personnelle » : Atlas s'en sert pour répondre. | « Apprendre automatiquement » : il en ajoute seul de temps en temps, juste après une réponse, quand le moteur est libre. L'activité affiche alors « Souvenir retenu ». Ses réponses sur une image sont laissées de côté. | « Tout effacer » supprime tous les souvenirs.
 Exemple: Décoche « Apprendre automatiquement » si tu veux ajouter les souvenirs toi-même.
-Conseil: Atlas refuse de garder un mot de passe, une clé, un numéro de carte ou un IBAN.
+Conseil: Après « Tout arrêter », Atlas n'apprend plus rien seul : appuie sur « Reprendre ». Les conversations exclues ne servent pas aux souvenirs. Atlas refuse de garder un mot de passe, une clé, un numéro de carte ou un IBAN.
 
 ## ajouter-souvenir | Ajouter un souvenir
 ouvre: personal-open

@@ -86,6 +86,8 @@ class Demande(unittest.TestCase):
             def relevant(self, *a, **k):
                 return []
 
+            titled = relevant
+
         def ask(text, history=(), num_ctx=8192):
             e, m = Engine(), Memory()
             m.past = list(history)

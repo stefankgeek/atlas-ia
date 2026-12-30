@@ -15,21 +15,21 @@ Conseil: Passe la souris sur ta question pour la modifier, ou régénère la der
 questions: reprendre une discussion ; atlas perd le contexte ; améliorer la cohérence ; retrouver une ancienne discussion ; continue le projet
 mots: mémoire conversation contexte continuité cohérence contradiction version
 voir: poser-question agent-chat
-Si tu écris « cherche la photo » ou « pourquoi ? », Atlas garde la référence dont vous parliez. Il garde les échanges récents, puis priorise des extraits de tes anciennes demandes, contraintes et corrections. Il ne considère pas ses anciennes réponses comme des faits vérifiés.
+Si tu écris « cherche la photo » ou « pourquoi ? », Atlas garde la référence dont vous parliez. Si la discussion porte sur un dossier importé dans ta mémoire, « corrige le code » cherche encore dans ce dossier. Il garde les échanges récents, puis priorise des extraits de tes anciennes demandes, contraintes et corrections. Il ne considère pas ses anciennes réponses comme des faits vérifiés.
 Pourquoi: Les longues discussions perdent moins facilement leurs décisions et leurs exigences.
 Comment: Dans « Options », laisse les skills automatiques et la mémoire activés si tu le souhaites. | Pour une autre discussion, demande explicitement « Retrouve notre ancienne discussion sur… » avec un sujet précis. | En mode Performance, une demande de suite peut déclencher une relecture locale supplémentaire si le contexte est suffisant.
 Exemple: « Continue le projet Atlas 0.65.2, garde exactement le visuel ». Les contraintes sont rappelées si elles sont encore pertinentes.
 Conseil: Les discussions exclues et éphémères ne servent pas à récupérer d'autres discussions. Le mode en ligne ne reçoit pas ce rappel local. La relecture signale des contradictions possibles, elle ne garantit pas la vérité et ne modifie pas silencieusement le premier résultat. En mode Économique, aucune génération supplémentaire. L'examen quotidien mesure le rappel déterministe, pas l'intelligence générale du modèle.
 
 ## documents-cites | D'où viennent M1, M2 et S1
-questions: que veut dire M1 ; c'est quoi les documents M1 M2 M3 ; d'où viennent les sources d'une réponse ; je ne t'ai pas donné ce document
+questions: que veut dire M1 ; atlas dit qu'un document n'existe pas ; c'est quoi les documents M1 M2 M3 ; d'où viennent les sources d'une réponse ; je ne t'ai pas donné ce document
 mots: source citation document mémoire origine numéro
 voir: importer-documents joindre-fichier memoire-chat internet-chat
 [M1] est un document retrouvé dans ta mémoire locale, [S1] une page lue sur Internet. Un fichier joint porte son nom.
 Pourquoi: Tu sais si une information vient de tes documents, du web ou de l'IA elle-même.
 Comment: Regarde sous la réponse : la ligne « Mémoire utilisée » donne le titre de chaque [M1], [M2]. | Demande « d'où viennent ces documents ? » : Atlas relit l'origine réelle dans ses réponses précédentes. | Pour lui donner un document, ouvre « Mémoire locale », ou joins-le avec le trombone pour un seul message.
 Exemple: « Quels sont les documents M1 et M2 ? » : Atlas donne leur titre et dit s'ils viennent de la mémoire ou du trombone.
-Conseil: Les numéros recommencent à chaque réponse. Si l'IA cite un numéro qui n'existe pas, Atlas te prévient dans « Remarques ».
+Conseil: Atlas ne montre à l'IA que quelques passages, jamais toute la mémoire. Si elle dit qu'un document n'existe pas, donne son nom exact. Les numéros recommencent à chaque réponse. Si l'IA cite un numéro qui n'existe pas, Atlas te prévient dans « Remarques ».
 
 ## photo-originale | Demander une vraie photo ou un brochage
 questions: montre-moi la photo ; chercher une image sur internet ; brochage esp32 ; pinout ; schéma original d'un composant ; l'image n'est pas l'originale
@@ -170,14 +170,14 @@ Exemple: 25 corrections suffisent pour un premier entraînement.
 
 ## memoire-chat | La case Mémoire
 reglages: use-memory
-questions: à quoi sert la case mémoire ; répondre sans mémoire ; atlas répond à côté ; réponse hors sujet
-mots: mémoire notes documents
-voir: ajouter-note souvenirs
-Cochée, Atlas cherche dans tes notes et tes documents les passages utiles à ta question.
+questions: à quoi sert la case mémoire ; atlas ne voit pas ce qu'il a appris ; atlas n'utilise pas son savoir-faire ; répondre sans mémoire ; atlas répond à côté ; réponse hors sujet
+mots: mémoire notes documents savoir-faire fiche apprentissage
+voir: ajouter-note importer-documents souvenirs
+Cochée, Atlas cherche les passages utiles à ta question dans tes notes, tes documents, les fiches de savoir-faire et les pages apprises.
 Pourquoi: Il répond avec tes informations à toi, pas seulement avec ce qu'il a appris.
 Comment: Appuie sur « Options », sous la zone de texte. | Laisse la case cochée en général. | Décoche-la pour une réponse neutre, sans tes notes.
 Exemple: « Quelles sont les conventions de mon projet ? » a besoin de la mémoire.
-Conseil: Une page lue sur le web n'est jointe que si elle partage plusieurs mots avec ta question. Si tu cites une référence, comme « ESP32 », un document qui n'en parle pas est écarté. Les titres utilisés sont sous la réponse. Si une note n'a rien à y faire, supprime-la dans « Mémoire locale », ou décoche la case.
+Conseil: Les mots rares comptent plus que les mots courants : nomme ton projet, par exemple « XEL », et Atlas cherche d'abord dans son dossier. Une page lue sur le web n'est jointe que si elle partage plusieurs mots avec ta question. Si tu cites une référence, comme « ESP32 », un document qui n'en parle pas est écarté. Les titres utilisés sont sous la réponse. Si une note n'a rien à y faire, supprime-la dans « Mémoire locale », ou décoche la case.
 
 ## non-censure | Le niveau : Normal, Non censuré ou Extrême
 reglages: freedom
