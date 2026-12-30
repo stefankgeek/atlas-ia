@@ -50,6 +50,47 @@ def _network_rel(value):
     return PurePosixPath(value)
 
 
+# Le moteur de fond range ses réseaux sous « evolutive/evolutive/reseaux », les autres créations sous
+# « evolutive/reseaux ». Les deux sont valides ; les chemins complets sont dans la base, donc rien n'est déplacé.
+NESTED = "evolutive/reseaux/"
+
+
+def _network_folder(data, nid, original):
+    """Dossier du réseau, relatif au dossier « evolutive »."""
+    nested = data.get("network_folders", {}).get(str(nid))
+    if nested is not None:
+        if not isinstance(nested, str) or not nested.startswith(NESTED):
+            raise ValueError("Chemin de réseau portable invalide.")
+        return PurePosixPath(NESTED) / _network_rel(nested[len(NESTED):])
+    return PurePosixPath("reseaux") / _relocated_network(data, nid, original)
+
+
+def _network_index(evo, root):
+    """({réseau: dossier habituel}, {réseau: dossier du moteur de fond}, réseaux actifs), d'après la copie de la base."""
+    usual, nested, active = {}, {}, []
+    home = (root / "evolutive").resolve()
+    with closing(sqlite3.connect(evo)) as c:
+        if not c.execute("SELECT 1 FROM sqlite_master WHERE name='networks' AND type='table'").fetchone():
+            return usual, nested, active
+        for nid, path, state in c.execute("SELECT id,path,state FROM networks"):
+            try:
+                rel = Path(path).resolve().relative_to(home).as_posix()
+                if rel.startswith(NESTED):
+                    nested[str(nid)] = NESTED + _network_rel(rel[len(NESTED):]).as_posix()
+                elif rel.startswith("reseaux/"):
+                    usual[str(nid)] = _network_rel(rel[len("reseaux/"):]).as_posix()
+                    rel = "reseaux/" + usual[str(nid)]
+                else:
+                    raise ValueError("Emplacement inconnu.")
+            except (ValueError, OSError):
+                if state == "actif":
+                    raise ValueError(f"Le réseau actif n° {nid} pointe hors de ses données ; vérifie le laboratoire.")
+                continue
+            if state == "actif":
+                active.append(rel)
+    return usual, nested, active
+
+
 def _relocated_network(data, nid, original):
     paths = data.get("network_paths")
     if paths is not None:
@@ -122,7 +163,16 @@ def stage(root, primary, folder, primary_key, check, pace, known=None, prepared=
     places = mesdonnees.Places(data=root)
     files = {"base.sqlite3": primary_key}
     objects = {primary_key: (primary, primary.stat().st_size)}
-    seen, evo = {}, None
+    seen, evo, evo_rel = {}, None, "donnees/evolutive/evolutive.sqlite3"
+    network_paths, network_folders, active = {}, {}, []
+    # Contrôlé en premier : une erreur ici ne doit pas attendre la copie de milliers de fichiers.
+    if (root / "evolutive" / "evolutive.sqlite3").is_file():
+        check()
+        evo = folder / "evolutive.sqlite3"
+        evo_key, evo_size, _ = _copy_stable(root / "evolutive" / "evolutive.sqlite3", evo, check, pace)
+        network_paths, network_folders, active = _network_index(evo, root)
+        files[evo_rel] = evo_key
+        objects.setdefault(evo_key, (evo, evo_size))
     # La liste est déterminée avant la copie ; un nouveau réseau créé ensuite sera
     # pris au prochain passage. Les copies SQLite sont prises à leur propre instant.
     for kind, prefix, source in mesdonnees._pieces(places):
@@ -138,7 +188,7 @@ def stage(root, primary, folder, primary_key, check, pace, known=None, prepared=
         for path in mesdonnees.walk(source):
             check()
             rel = prefix if path == source else prefix + "/" + path.relative_to(source).as_posix()
-            if not _allowed(rel):
+            if not _allowed(rel) or rel in files:
                 continue
             # Ne jamais reprendre les exécutables du moteur de voix ou des poids téléchargés.
             if prefix.startswith("donnees/voix/") and rel not in ("donnees/voix/ma-voix.wav", "donnees/voix/voix.json"):
@@ -169,30 +219,16 @@ def stage(root, primary, folder, primary_key, check, pace, known=None, prepared=
                 prepared(len(files))
             files[rel] = key
             objects.setdefault(key, (target, size))
-            if rel == "donnees/evolutive/evolutive.sqlite3":
-                evo = target
     if known is not None:
         known.clear()
         known.update(seen)
     # Les fichiers d'un réseau actif doivent tous exister dans le même export.
-    network_paths = {}
-    if evo:
-        with closing(sqlite3.connect(evo)) as c:
-            if c.execute("SELECT 1 FROM sqlite_master WHERE name='networks' AND type='table'").fetchone():
-                for nid, path, state in c.execute("SELECT id,path,state FROM networks"):
-                    try:
-                        rel = _network_rel(Path(path).resolve().relative_to((root / "evolutive" / "reseaux").resolve()).as_posix()).as_posix()
-                    except (ValueError, OSError):
-                        if state == "actif":
-                            raise ValueError("Un réseau actif pointe hors de ses données ; vérifie le laboratoire.")
-                        continue
-                    if state == "actif" and any("donnees/evolutive/reseaux/"+rel+"/"+name not in files for name in ("model.pt","spec.adl.json","metrics.json")):
-                        raise ValueError("Un réseau actif est incomplet ; la sauvegarde sera réessayée.")
-                    network_paths[str(nid)] = rel
+    if any(f"donnees/evolutive/{rel}/{name}" not in files for rel in active for name in ("model.pt", "spec.adl.json", "metrics.json")):
+        raise ValueError("Un réseau actif est incomplet ; la sauvegarde sera réessayée.")
     identity = digest(json.dumps(files, ensure_ascii=False, sort_keys=True).encode())
     manifest = json.dumps({"format": mesdonnees.FORMAT, "id": identity, "version": __version__,
                            "types": list(CATEGORIES), "files": files,
-                           "source_data": str(root.resolve()), "network_paths": network_paths}, ensure_ascii=False, sort_keys=True).encode()
+                           "source_data": str(root.resolve()), "network_paths": network_paths, "network_folders": network_folders}, ensure_ascii=False, sort_keys=True).encode()
     return {"key": digest(manifest), "manifest": manifest, "objects": objects, "files": len(files)}
 
 
@@ -220,6 +256,11 @@ def read(source, verify=True):
             raise ValueError("Index des réseaux portable invalide.")
         for relative in paths.values():
             _network_rel(relative)
+    nested = data.get("network_folders", {})
+    if not isinstance(nested, dict):
+        raise ValueError("Index des réseaux portable invalide.")
+    for nid in nested:
+        _network_folder(data, nid, "")
     if "base.sqlite3" not in files or files["base.sqlite3"] != catalog.get("snapshot"):
         raise ValueError("La base et la sauvegarde ne correspondent pas.")
     for rel, key in files.items():
@@ -255,9 +296,9 @@ def materialize(source, folder, target_data):
                     with c:
                         for nid, path, state in c.execute("SELECT id,path,state FROM networks").fetchall():
                             try:
-                                rel = _relocated_network(data, nid, path)
+                                rel = _network_folder(data, nid, path)
                                 if state == "actif" and any(
-                                    "donnees/evolutive/reseaux/" + rel.as_posix() + "/" + name not in data["files"]
+                                    "donnees/evolutive/" + rel.as_posix() + "/" + name not in data["files"]
                                     for name in ("model.pt", "spec.adl.json", "metrics.json")
                                 ):
                                     raise ValueError("Réseau actif incomplet.")
@@ -265,7 +306,7 @@ def materialize(source, folder, target_data):
                                 if state == "actif":
                                     raise ValueError("Chemin d'un réseau actif invalide.")
                                 continue
-                            c.execute("UPDATE networks SET path=? WHERE id=?", (str(Path(target_data)/"evolutive"/"reseaux"/Path(*rel.parts)),nid))
+                            c.execute("UPDATE networks SET path=? WHERE id=?", (str(Path(target_data)/"evolutive"/Path(*rel.parts)),nid))
                         # Les caches de réponses attestés par date de fichier seront reconstruits.
                     c.execute("PRAGMA journal_mode=DELETE")
             data["files"]["donnees/evolutive/evolutive.sqlite3"] = mesdonnees._hash(evo)

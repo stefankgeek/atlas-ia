@@ -11,7 +11,8 @@ nombre de langages, fonctions « à développer ») ne correspondent plus toujou
 - Le contenu déjà sauvegardé est tout de même relu toutes les une à deux semaines, pour réparer une altération silencieuse du disque.
 - L'intervalle de synchronisation se compte depuis la fin du passage précédent : une longue sauvegarde n'est plus suivie aussitôt d'une autre.
 - Le nombre de fichiers préparés s'affiche pendant la préparation.
-- La préparation utilise des noms courts : sous Windows, les fichiers aux chemins très longs (certains skills) pouvaient dépasser 260 caractères et faire échouer toute la sauvegarde. La reprise des données accepte aussi ces chemins.
+- La sauvegarde portable aboutit aussi quand des réseaux neuronaux ont été créés par le moteur de fond. Il les range dans un sous-dossier (`evolutive/evolutive/reseaux`) que la sauvegarde refusait, une fois tous les fichiers préparés, puis elle recommençait. Les deux emplacements sont acceptés, à la sauvegarde et à la reprise, sans déplacer de réseau. Le contrôle se fait maintenant avant toute copie.
+- Précaution : la préparation utilise des noms courts et la reprise accepte les chemins Windows de plus de 260 caractères.
 - Un fichier modifié pendant sa copie est réessayé, un fichier retiré entre-temps est ignoré : la sauvegarde entière n'échoue plus pour autant.
 - Après un échec, le travail déjà fait est gardé, l'erreur reste affichée pendant l'essai suivant et apparaît dans « Activité en direct ». Les essais s'espacent, d'une minute à 30 minutes.
 - La première sauvegarde portable reste longue : tous les petits fichiers doivent être envoyés une fois.

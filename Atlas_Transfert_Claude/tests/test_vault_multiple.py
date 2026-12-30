@@ -473,6 +473,52 @@ class RecoveryTests(VaultFixture):
         with self.assertRaises(ValueError):
             _relocated_network(manifest, 2, alias)
 
+    def networks(self, *folders):
+        from atlas.evolutive.store import Store
+        store = Store(self.data/"evolutive/evolutive.sqlite3")
+        for i, folder in enumerate(folders):
+            folder.mkdir(parents=True)
+            for name in ("model.pt", "spec.adl.json", "metrics.json"):
+                (folder/name).write_text(f"{name} {i}")
+            store.execute("INSERT INTO networks(name,domain,hash,version,spec,params,state,metrics,path,origin,created) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+                          (f"r{i}","addition",f"h{i}",i+1,"{}",7,"actif","{}",str(folder),"test",1))
+        return store
+
+    def test_reseaux_du_moteur_de_fond_sauvegardes_et_repris(self):
+        from atlas import mesdonnees
+        from atlas.evolutive.store import Store
+        evo = self.data/"evolutive"
+        self.networks(evo/"reseaux/addition/v0001-abc", evo/"evolutive/reseaux/addition/v0002-def")
+        places = mesdonnees.Places(data=self.data,home=self.root/"home",local=self.root/"local",app=self.root/"app")
+        with patch("atlas.mesdonnees.Places",return_value=places):
+            self.v.configure({**self.cfg,"backup_intelligence":True})
+            r = self.run_sync()
+        self.assertTrue(r["result"]["ok"],r)
+        dest = mesdonnees.Places(data=self.root/"nouveau-pc",home=self.root/"home2",local=self.root/"local2",app=self.root/"app2")
+        mesdonnees.plan_restore(dest,str(self.a/"AtlasVault"))
+        r = mesdonnees.resume(dest,lambda _:None)
+        self.assertTrue(r["ok"],r)
+        rows = Store(dest.data/"evolutive/evolutive.sqlite3").rows("SELECT path FROM networks ORDER BY id")
+        self.assertEqual([Path(x["path"]) for x in rows], [dest.data/"evolutive/reseaux/addition/v0001-abc", dest.data/"evolutive/evolutive/reseaux/addition/v0002-def"])
+        self.assertEqual([(Path(x["path"])/"model.pt").read_text() for x in rows], ["model.pt 0","model.pt 1"])
+
+    def test_reseau_actif_hors_des_donnees_refuse_avant_toute_copie(self):
+        from atlas import vault_pack
+        self.networks(self.root/"ailleurs/v0001-abc")
+        (self.data/"skills").mkdir();(self.data/"skills/a.md").write_text("a")
+        self.v.configure({**self.cfg,"backup_intelligence":True})
+        with patch.object(vault_pack, "_copy_stable", side_effect=vault_pack._copy_stable) as staged:
+            r = self.run_sync()
+        self.assertFalse(r["result"]["ok"])
+        self.assertIn("n° 1 pointe hors", r["destinations"][0]["error"])
+        self.assertEqual(staged.call_count, 1)
+
+    def test_index_de_reseau_detourne_refuse(self):
+        from atlas.vault_pack import _network_folder
+        for unsafe in ("../x", "reseaux/a", "evolutive/reseaux/../../x", "evolutive/reseaux/D:/x", "evolutive/reseaux/", 3):
+            with self.assertRaises(ValueError):
+                _network_folder({"network_folders": {"1": unsafe}}, 1, "")
+
     def test_portable_transfert_acquis_et_voix_vers_un_nouveau_pc(self):
         from atlas import mesdonnees
         from atlas.evolutive.store import Store
