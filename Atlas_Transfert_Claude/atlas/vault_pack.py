@@ -71,7 +71,21 @@ def _checked_file(path, root):
         raise ValueError(f"Fichier d'archive inaccessible ou redirigé : {path.name}")
 
 
+class _Changed(OSError):
+    pass
+
+
 def _copy_stable(source, target, check, pace):
+    for attempt in range(3):
+        try:
+            return _copy_once(source, target, check, pace)
+        except _Changed:
+            if attempt == 2:
+                raise
+            time.sleep(.2)
+
+
+def _copy_once(source, target, check, pace):
     before = source.stat()
     target.parent.mkdir(parents=True, exist_ok=True)
     # Les journaux WAL ne sont pas des sauvegardes. Une base active est copiée via SQLite.
@@ -88,7 +102,7 @@ def _copy_stable(source, target, check, pace):
                 pace()
         after = source.stat()
         if (before.st_size, before.st_mtime_ns, before.st_ino) != (after.st_size, after.st_mtime_ns, after.st_ino):
-            raise OSError("Un fichier d'apprentissage a changé pendant sa copie ; réessai : " + source.name)
+            raise _Changed("Un fichier d'apprentissage a changé pendant sa copie ; réessai : " + source.name)
     h = hashlib.sha256()
     with target.open("rb") as f:
         while chunk := f.read(CHUNK):
@@ -108,7 +122,7 @@ def stage(root, primary, folder, primary_key, check, pace, known=None, prepared=
     places = mesdonnees.Places(data=root)
     files = {"base.sqlite3": primary_key}
     objects = {primary_key: (primary, primary.stat().st_size)}
-    seen = {}
+    seen, evo = {}, None
     # La liste est déterminée avant la copie ; un nouveau réseau créé ensuite sera
     # pris au prochain passage. Les copies SQLite sont prises à leur propre instant.
     for kind, prefix, source in mesdonnees._pieces(places):
@@ -129,28 +143,40 @@ def stage(root, primary, folder, primary_key, check, pace, known=None, prepared=
             # Ne jamais reprendre les exécutables du moteur de voix ou des poids téléchargés.
             if prefix.startswith("donnees/voix/") and rel not in ("donnees/voix/ma-voix.wav", "donnees/voix/voix.json"):
                 continue
-            target = folder / rel
-            info = path.stat()
+            # Nom court : sous Windows, le chemin d'origine rallongé par ce dossier dépasserait 260 caractères.
+            target = folder / str(len(files))
+            try:
+                info = path.stat()
+            except FileNotFoundError:
+                continue                # retiré depuis le listage : il n'a plus à être sauvegardé
             old = known.get(rel) if known is not None else None
             if old and old[:2] == [info.st_size, info.st_mtime_ns]:
                 key, size, target = old[2], info.st_size, path
                 seen[rel] = old
             else:
-                key, size, sqlite = _copy_stable(path, target, check, pace)
+                try:
+                    key, size, sqlite = _copy_stable(path, target, check, pace)
+                except FileNotFoundError:
+                    if path.exists():
+                        raise
+                    continue
                 # Ni les bases (leur journal change à part), ni un fichier qui vient d'être écrit.
                 if not sqlite and time.time() - info.st_mtime > 2:
                     seen[rel] = [info.st_size, info.st_mtime_ns, key]
+                    if known is not None:
+                        known[rel] = seen[rel]      # gardé même si ce passage échoue : la reprise sera courte
             if len(files) % 100 == 0:
                 prepared(len(files))
             files[rel] = key
             objects.setdefault(key, (target, size))
+            if rel == "donnees/evolutive/evolutive.sqlite3":
+                evo = target
     if known is not None:
         known.clear()
         known.update(seen)
     # Les fichiers d'un réseau actif doivent tous exister dans le même export.
-    evo = folder / "donnees/evolutive/evolutive.sqlite3"
     network_paths = {}
-    if evo.is_file():
+    if evo:
         with closing(sqlite3.connect(evo)) as c:
             if c.execute("SELECT 1 FROM sqlite_master WHERE name='networks' AND type='table'").fetchone():
                 for nid, path, state in c.execute("SELECT id,path,state FROM networks"):

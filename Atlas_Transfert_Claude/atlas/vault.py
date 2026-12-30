@@ -20,6 +20,7 @@ DEFAULT={"enabled":False,"directory":"","location_kind":"local","interval_minute
 MAX_DESTINATIONS = 8
 CHUNK = 1024 * 1024
 RETRY_SECONDS = 60
+RETRY_MAX_SECONDS = 1800       # une erreur qui dure ne doit pas occuper le disque sans arrêt
 CHAT_PAUSE = .04
 # Une copie de la base pèse souvent plus d'un Gio : les acquis récents sont regroupés.
 LEARNING_DATABASE_SECONDS = 15 * 60
@@ -107,7 +108,7 @@ class Vault:
         self.cfg, self.result, self.jobs = dict(DEFAULT), {}, []
         self.running, self.last, self.worker = False, 0, None
         self.last_full = 0
-        self.full_done = 0
+        self.full_done, self.failures, self.say = 0, 0, lambda kind, text: None
         self.index, self.safe_folders = None, set()
         self.last_learning_probe = 0
         try:
@@ -121,7 +122,7 @@ class Vault:
 
     def _clean_local(self):
         """Copies de travail laissées sur ce PC par un Atlas fermé pendant une sauvegarde."""
-        from .mesdonnees import is_link
+        from .mesdonnees import is_link, long_path
         try:
             folders = [p for p in self.memory.db.parent.iterdir() if p.is_dir() and not is_link(p)]
         except OSError:
@@ -131,7 +132,7 @@ class Vault:
                 # Avant la 0.66.1, le dossier portait un nom temporaire quelconque : son contenu l'identifie.
                 old = re.fullmatch(r"tmp[a-z0-9_]{8}", p.name) and {x.name for x in p.iterdir()} in ({"atlas.sqlite3"}, {"atlas.sqlite3", "portable"})
                 if (old or p.name.startswith(WORK_PREFIX)) and time.time() - p.stat().st_mtime > ORPHAN_SECONDS:
-                    shutil.rmtree(p, ignore_errors=True)
+                    shutil.rmtree(long_path(p), ignore_errors=True)
             except OSError:
                 pass
 
@@ -192,6 +193,12 @@ class Vault:
             items = destinations(self.cfg)
             fresh = [{**x, "state": "attente", "phase": "En attente", "done_bytes": 0, "total_bytes": None,
                       "speed_bps": None, "eta_seconds": None, "progress": None, "notes": 0} for x in items]
+            # Le message du dernier échec reste affiché pendant l'essai suivant.
+            for old, new in zip(self.jobs, fresh):
+                if old["directory"] == new["directory"]:
+                    failed = old.get("state") == "échec"
+                    new["last_error"] = old.get("error") if failed else old.get("last_error")
+                    new["last_error_at"] = self.last if failed else old.get("last_error_at")
             if retry is None or len(self.jobs) != len(items):
                 self.jobs = fresh
                 indexes = list(range(len(items)))
@@ -214,7 +221,7 @@ class Vault:
                 now = time.time()
                 ready = self.cfg["enabled"] and not self.running
                 due = ready and now - max(self.last_full, self.full_done) >= self.cfg["interval_minutes"] * 60 and now - self.last >= 5
-                retry = [i for i, job in enumerate(self.jobs) if job.get("state") == "échec"] if ready and now - self.last >= RETRY_SECONDS else []
+                retry = [i for i, job in enumerate(self.jobs) if job.get("state") == "échec"] if ready and now - self.last >= min(RETRY_SECONDS * 2 ** max(0, self.failures - 1), RETRY_MAX_SECONDS) else []
             if ready and not due and self.cfg["on_learning"] and not self.busy() and now - self.last_learning_probe >= RETRY_SECONDS and now - max(self.last_full, self.last) >= self._learning_delay():
                 self.last_learning_probe = now
                 try:
@@ -604,7 +611,7 @@ class Vault:
                         with closing(sqlite3.connect(source)) as conn:
                             conn.row_factory = sqlite3.Row
                             result = self._one(idx, {**items[idx], "history_count": cfg["history_count"]}, conn, snapshot, updated, snapshot_key, pack)
-                        self._update(idx, state="terminé", phase="Sauvegarde vérifiée", progress=100, eta_seconds=0, **result)
+                        self._update(idx, state="terminé", phase="Sauvegarde vérifiée", progress=100, eta_seconds=0, last_error=None, last_error_at=None, **result)
                     except Exception as exc:
                         self._update(idx, state="arrêté" if isinstance(exc, InterruptedError) else "échec", phase=str(exc)[:500], eta_seconds=None, ok=False, error=str(exc)[:500])
                 threads = [threading.Thread(target=work, args=(idx,), daemon=True, name=f"atlas-vault-{idx}") for idx in indexes]
@@ -626,6 +633,8 @@ class Vault:
                 if len(indexes) == len(items):
                     self.full_done = self.last
                 jobs = self.jobs
+                failed = [j for j in jobs if j.get("state") == "échec"]
+                self.failures = self.failures + 1 if failed else 0
                 if len(jobs) == 1:          # résultat historique
                     self.result = {k: v for k, v in jobs[0].items() if k in ("ok","notes","new_objects","adapters","error","snapshot","used_gib","free_gib","history","verified_at","recovery_files","history_warning","freed_bytes","snapshot_at","history_versions")}
                 else:
@@ -635,6 +644,10 @@ class Vault:
                                    "new_objects": sum(j.get("new_objects", 0) for j in jobs)}
                     if not self.result["ok"]:
                         self.result["error"] = "Certaines destinations n'ont pas abouti. Voir le détail de chaque sauvegarde."
+            for j in failed:
+                self.say("erreur", "Sauvegarde non aboutie vers " + j["directory"] + " : " + str(j.get("error")))
+            if jobs and all(j.get("state") == "terminé" for j in jobs):
+                self.say("atlas", "Sauvegarde vérifiée sur " + str(len(jobs)) + " destination(s).")
 
     def close(self):
         self.stop.set()

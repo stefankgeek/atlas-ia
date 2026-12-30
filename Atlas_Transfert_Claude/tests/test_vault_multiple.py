@@ -202,6 +202,75 @@ class CleanupTests(VaultFixture):
         self.assertTrue(self.run_sync()["result"]["ok"])
         read(self.archive)
 
+    def test_chemin_long_sauvegarde_puis_repris(self):
+        """Windows : la préparation rallongeait les chemins au-delà de 260 caractères."""
+        from atlas import mesdonnees
+        from atlas.vault_pack import read
+        base = self.data / "skills"
+        folder = base
+        while len(str(folder)) < 225:
+            folder = folder / ("d" * min(40, 239 - len(str(folder))))
+        file = folder / "SKILL.md"
+        self.assertLess(len(str(file)), 260)
+        folder.mkdir(parents=True)
+        file.write_text("Chemin long")
+        self.portable(0)
+        r = self.run_sync()
+        self.assertTrue(r["result"]["ok"], r)
+        rel = "donnees/" + file.relative_to(self.data).as_posix()
+        self.assertIn(rel, read(self.archive)[0]["files"])
+        dest = mesdonnees.Places(data=self.root/"new", home=self.root/"h2", local=self.root/"l2", app=self.root/"a2")
+        mesdonnees.plan_restore(dest, str(self.archive))
+        r = mesdonnees.resume(dest, lambda _: None)
+        self.assertTrue(r["ok"], r)
+        self.assertEqual((dest.data / file.relative_to(self.data)).read_text(), "Chemin long")
+
+    def test_echec_garde_le_travail_l_erreur_et_espace_les_essais(self):
+        from atlas import vault_pack
+        said = []
+        self.v.say = lambda kind, text: said.append((kind, text))
+        folder = self.skills()
+        self.portable(0)
+        real = vault_pack._copy_stable
+        def broken(source, *args):
+            if source.name == "methode-9.md":
+                raise OSError("disque fâché")
+            return real(source, *args)
+        with patch.object(vault_pack, "_copy_stable", side_effect=broken):
+            self.assertFalse(self.run_sync()["result"]["ok"])
+            self.assertFalse(self.run_sync()["result"]["ok"])
+        self.assertEqual(self.v.failures, 2)
+        self.assertIn("disque fâché", said[-1][1])
+        with patch.object(self.v, "run"):
+            self.assertIn("disque fâché", self.v.trigger()["destinations"][0]["last_error"])
+            self.v.worker.join()
+        self.v.running = False
+        with patch.object(vault_pack, "_copy_stable", side_effect=real) as staged:
+            r = self.run_sync()
+        self.assertTrue(r["result"]["ok"], r)
+        self.assertIsNone(r["destinations"][0]["last_error"])
+        self.assertLess(sum(c.args[0].suffix == ".md" for c in staged.call_args_list), 20)
+        self.assertEqual(self.v.failures, 0)
+
+    def test_fichier_retire_ou_modifie_pendant_la_preparation(self):
+        from atlas import vault_pack
+        folder = self.skills()
+        self.portable(0)
+        real, tries = vault_pack._copy_once, []
+        def moving(source, *args):
+            if source.name == "methode-1.md":
+                source.unlink()
+            elif source.name == "methode-2.md" and not tries:
+                tries.append(1)
+                raise vault_pack._Changed("a changé")
+            return real(source, *args)
+        with patch.object(vault_pack, "_copy_once", side_effect=moving):
+            r = self.run_sync()
+        self.assertTrue(r["result"]["ok"], r)
+        files = vault_pack.read(self.archive)[0]["files"]
+        self.assertNotIn("donnees/skills/methode-1.md", files)
+        self.assertIn("donnees/skills/methode-2.md", files)
+
     def test_intervalle_compte_depuis_la_fin(self):
         self.portable(0)
         self.run_sync()

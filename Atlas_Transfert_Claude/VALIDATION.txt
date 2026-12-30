@@ -875,6 +875,7 @@ v0.68.0-exp (menu « Configuration », Extrême, « Reprendre »), 29/12/2026 :
 
 v0.68.1-exp (sauvegardes plus courtes), 29/12/2026 :
 - Mesure sous Linux, disque local, 16 000 petits fichiers et 36 000 fiches : deuxième passage de 14,2 s à 5,1 s, troisième de 10,2 s à 5,1 s. Première sauvegarde : 29,7 s contre 25,9 s.
+- Trois tests de plus après un échec constaté sur le vrai PC : chemin long, travail et erreur gardés après un échec, fichier retiré ou modifié pendant la préparation.
 - Cinq tests nouveaux : seules les nouveautés sont reprises, altération silencieuse réparée à la relecture, index illisible, fichier modifié pendant l'envoi, intervalle compté depuis la fin.
-- Suite complète sous Linux, sans PyTorch : 1 562 tests, aucun échec.
+- Suite complète sous Linux, sans PyTorch : 1 565 tests, aucun échec.
 - NON vérifié : le gain sur le vrai NAS et sous Windows.
