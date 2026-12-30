@@ -65,6 +65,7 @@ LCSC (code) | Numéro d'une pièce chez le vendeur de composants de JLCPCB, écr
 Leçon | Question et réponse gardées pour aider ton IA plus tard. | lecons
 llama.cpp | Programme libre qui fait tourner une IA à partir d'un fichier GGUF. C'est le second moteur d'Atlas. | second-moteur
 LLM (modèle de langage) | Programme entraîné à écrire du texte. C'est ce qu'on appelle souvent « une IA ». | modele-chat
+Liaison (entre réseaux) | Un petit réseau reçoit une copie de ce qu'un autre a appris, et l'adapte à son travail. Trait doré dans Neural Live. | ia-se-developpe
 LoRA | Méthode d'entraînement légère : on ajoute un petit complément au modèle au lieu de tout refaire. | entrainer-memoire
 Mini-datacenter | Tes propres appareils réunis pour calculer ensemble. | mini-datacenter
 Miniature | Petite image qui montre le contenu d'un fichier sans l'ouvrir. | joindre-fichier

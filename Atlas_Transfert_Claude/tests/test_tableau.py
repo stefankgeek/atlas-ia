@@ -1,4 +1,4 @@
-"""v0.69.0 : tableau de notes, mêmes questions pour Atlas et d'autres IA. Aucun vrai modèle, aucune connexion."""
+"""v0.70.0 : tableau de notes, mêmes questions pour Atlas et d'autres IA. Aucun vrai modèle, aucune connexion."""
 import threading
 import unittest
 from unittest.mock import patch

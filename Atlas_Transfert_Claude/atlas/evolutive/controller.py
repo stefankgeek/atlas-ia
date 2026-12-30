@@ -14,7 +14,7 @@ import time
 from multiprocessing.connection import Client
 from pathlib import Path
 
-from . import privacy
+from . import demandes, privacy
 from .guardian import validate_limits, DEFAULT_LIMITS, PROJECT
 from .store import Store
 
@@ -51,6 +51,7 @@ class Evolutive:
         self.last_error = ""
         self._acee = None
         self._table = (0, {})
+        self.reader = demandes.Reader(self.store, self.dir)
         self._publish_state()
         if autostart and self.config["active"] and self.config["mode"] != "classique":
             threading.Thread(target=self._safe_start, daemon=True).start()   # reprise après redémarrage d'ATLAS
@@ -244,6 +245,10 @@ class Evolutive:
         if mode in ("autonomie","évolution") and r:
             return r["text"], {"acee": True, "mode": mode, "confidence": r["confidence"], "acl": r["acl"], "llm": False}
         return None
+
+    def calculate(self, text):
+        """Un petit réseau reconnaît le calcul demandé, une formule exacte répond. None au moindre doute : l'IA répond."""
+        return self.reader.answer(text) if self.mode != "classique" else None
 
     def hybrid_note(self, text, allow_memory=True):
         if self.mode != "hybride":

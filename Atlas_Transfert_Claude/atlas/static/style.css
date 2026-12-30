@@ -491,7 +491,7 @@ button.info:hover,button.info[aria-expanded=true]{background:var(--accent);color
 .teacher-gaps button{text-align:left;overflow-wrap:anywhere;max-width:100%}
 @media(max-width:620px){#teacher-dialog .personal-add{flex-wrap:wrap}#teacher-topic{flex:1 1 100%}}
 
-/* v0.69.0 : tableau de notes */
+/* v0.70.0 : tableau de notes */
 .tableau-choices{display:grid;gap:4px;margin-bottom:10px}
 .tableau-choices small,.tableau-name small{color:var(--sub)}
 .tableau-name{display:grid;min-width:150px}

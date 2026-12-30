@@ -878,3 +878,11 @@ v0.69.0-exp (commencée sous le numéro 0.67, réparée avant publication), 29/1
 - Plantage de l'entraînement morceau par morceau, retrouvé sous Windows sur deux machines GitHub équipées d'un Xeon Platinum 8573C. Sur celle mesurée en boucle, le calcul en 16 bits arrête le programme (« instruction illégale ») 48 fois sur 48. Après correction, les tests neuronaux de cette machine réussissent 6 fois sur 6, en 32 bits. D'autres machines avec ce même processeur ne plantent pas.
 - Même correction sur 20 autres machines Windows de GitHub (AMD EPYC et Intel Xeon) : tous les essais réussis.
 - NON vérifié : la correction sur le vrai PC Windows, l'entraînement sur une carte graphique, les fonctions de la 0.69 utilisées à la main dans la fenêtre d'Atlas.
+
+Tableau de notes (prévu pour la 0.70.0-exp), 30/12/2026 :
+- Suite complète sous Linux, fichier par fichier, sans PyTorch : 1 653 tests, aucun échec, 52 ignorés.
+- Vrai Ollama sous Linux, 4 cœurs sans carte graphique, 40 questions par série : qwen3:1.7b seule 23 sur 40, Atlas avec elle 29 ; gemma3:1b seule 12, Atlas avec elle 4. Une seule série par cas : les notes varient d'un passage à l'autre.
+- La correction a été améliorée après lecture de ces réponses (numéro de liste, « 0x2F vaut 47 ») : les notes ci-dessus sont celles des mêmes réponses, corrigées à nouveau.
+- Écran essayé dans Chromium sur ce vrai serveur, en 1280 et 390 pixels : lancement, avancement, classement, détail.
+- Simulé : la personne qui écrit pendant une série, l'arrêt et la reprise, les IA en ligne et leurs quotas, les réponses collées, le passage automatique.
+- NON vérifié : le vrai PC Windows et ses grandes IA, une vraie IA en ligne, une vraie réponse de ChatGPT collée.

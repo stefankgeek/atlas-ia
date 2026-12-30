@@ -1,4 +1,4 @@
-"""Les 40 questions du « Tableau de notes » (v0.69.0) et leur correction, faite par Atlas sans aucune IA.
+"""Les 40 questions du « Tableau de notes » (v0.70.0) et leur correction, faite par Atlas sans aucune IA.
 
 La série ne change jamais en silence : ses résultats ne se comparent qu'entre eux. Pour modifier une question, une réponse
 acceptée ou la consigne, augmente ``SERIES`` et l'empreinte vérifiée par ``tests/test_tableau.py`` : l'ancien tableau reste

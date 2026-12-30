@@ -37,7 +37,7 @@ def valid_pair(question,answer):
 def exam_keys(memory):
     """Empreintes des questions réservées à l'examen (table créée par atlas/exam.py), au Laboratoire neuronal et au « Tableau de notes »."""
     from .neurolab_tests import keys as lab   # v0.33.0 : épreuves du Laboratoire neuronal
-    from .tableau_questions import keys as board   # v0.69.0 : questions du « Tableau de notes »
+    from .tableau_questions import keys as board   # v0.70.0 : questions du « Tableau de notes »
     fixed=lab()|board()
     with memory.connect() as c:
         if not c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='exam_questions'").fetchone():return fixed

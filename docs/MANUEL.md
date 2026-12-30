@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 292 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 123 mots.
+Les 293 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 124 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -11,7 +11,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 ## Sommaire
 
 - **[Bien démarrer](#theme-01_demarrer)** : [Par où commencer ?](#premiers-pas), [Où se trouve chaque outil ?](#menu), [Choisir les couleurs d'Atlas](#apparence), [Choisir le dossier des téléchargements](#telechargements-reglages), [Le Mode expert](#mode-expert), [Configuration : la puissance d'Atlas](#configuration), [Choisir quand Atlas apprend](#configuration-apprentissage), [Extrême : apprendre sans pause](#extreme), [Changer de puissance à certaines heures](#configuration-horaire), [Protéger mon PC de la chaleur](#protection-pc), [Garder Windows fluide](#windows-fluide), [Tout arrêter d'un coup](#tout-arreter), [Tout installer en une fois](#tout-installer), [Vérifier et réparer Atlas](#verifier-reparer), [L'adresse IP de ce PC](#adresse-ip), [Une seule fenêtre d'Atlas à la fois](#une-seule-fenetre), [L'adresse et le port de l'interface d'Atlas](#adresse-interface), [Où sont mes données ?](#dossier-donnees), [Sauvegarder mes données](#sauvegarder), [Mettre Atlas à jour](#mises-a-jour), [Le fichier .env](#jeton-github), [Les jauges CPU, GPU, RAM et VRAM](#charge-pc), [Le noyau : tes appareils et ce qu'ils font](#noyau), [Atlas Neural Live : voir Atlas travailler en 3D](#neural-live), [Voir ce que fait Atlas en direct](#activite), [La fenêtre noire qui s'ouvre avec Atlas](#fenetre-noire), [Désinstaller Atlas](#desinstaller), [Reprendre mes données après une réinstallation](#reprendre-donnees)
-- **[Le chat](#theme-02_chat)** : [Poser une question](#poser-question), [Garder le fil d'une discussion](#coherence-discussion), [D'où viennent M1, M2 et S1](#documents-cites), [Demander une vraie photo ou un brochage](#photo-originale), [Faire un calcul sans IA](#calcul-direct), [Ouvrir et cacher les options du message](#options-message), [Choisir l'IA qui répond](#modele-chat), [Mode Généraliste ou Développeur](#mode-chat), [Style de réponse](#style-reponse), [Agents et skills dans le chat](#agent-chat), [Recherche Internet dans le chat](#internet-chat), [Le mode Réflexion](#reflexion), [La réflexion automatique](#reflexion-automatique), [Quand Atlas répond à côté](#comprendre-demande), [« Cette fois c'est bon, retiens-le »](#retiens-le), [La case Mémoire](#memoire-chat), [Le niveau : Normal, Non censuré ou Extrême](#non-censure), [La case Connecteurs](#connecteurs-chat), [La case Experts réseau](#experts-reseau), [Le travail à plusieurs](#travail-a-plusieurs), [Joindre un fichier ou une image](#joindre-fichier), [Quels fichiers Atlas sait lire et créer](#formats-fichiers), [Créer un PDF, un Word ou une archive](#creer-document), [Télécharger un fichier, compressé ou non](#telecharger), [Ouvrir un fichier protégé par un mot de passe](#fichier-protege), [Faire lire une image à Atlas](#images-vision), [Retenir ce que montre une image](#retenir-image), [Dicter et écouter les réponses](#dicter), [Installer une belle voix](#belles-voix), [Changer ou désinstaller la voix](#changer-voix), [Faire lire Atlas avec ma voix](#ma-voix), [Mes fichiers](#mes-fichiers), [Retrouver une conversation](#retrouver-conversation), [Exporter ou supprimer une conversation](#exporter-conversation), [Ouvrir le code à droite](#code-a-droite), [Le panneau d'aperçu](#apercu-artefact), [Une conversation éphémère](#conversation-ephemere), [Partager une conversation](#partager-conversation)
+- **[Le chat](#theme-02_chat)** : [Poser une question](#poser-question), [Garder le fil d'une discussion](#coherence-discussion), [D'où viennent M1, M2 et S1](#documents-cites), [Demander une vraie photo ou un brochage](#photo-originale), [Faire un calcul sans IA](#calcul-direct), [Un calcul demandé avec tes mots](#calcul-reconnu), [Ouvrir et cacher les options du message](#options-message), [Choisir l'IA qui répond](#modele-chat), [Mode Généraliste ou Développeur](#mode-chat), [Style de réponse](#style-reponse), [Agents et skills dans le chat](#agent-chat), [Recherche Internet dans le chat](#internet-chat), [Le mode Réflexion](#reflexion), [La réflexion automatique](#reflexion-automatique), [Quand Atlas répond à côté](#comprendre-demande), [« Cette fois c'est bon, retiens-le »](#retiens-le), [La case Mémoire](#memoire-chat), [Le niveau : Normal, Non censuré ou Extrême](#non-censure), [La case Connecteurs](#connecteurs-chat), [La case Experts réseau](#experts-reseau), [Le travail à plusieurs](#travail-a-plusieurs), [Joindre un fichier ou une image](#joindre-fichier), [Quels fichiers Atlas sait lire et créer](#formats-fichiers), [Créer un PDF, un Word ou une archive](#creer-document), [Télécharger un fichier, compressé ou non](#telecharger), [Ouvrir un fichier protégé par un mot de passe](#fichier-protege), [Faire lire une image à Atlas](#images-vision), [Retenir ce que montre une image](#retenir-image), [Dicter et écouter les réponses](#dicter), [Installer une belle voix](#belles-voix), [Changer ou désinstaller la voix](#changer-voix), [Faire lire Atlas avec ma voix](#ma-voix), [Mes fichiers](#mes-fichiers), [Retrouver une conversation](#retrouver-conversation), [Exporter ou supprimer une conversation](#exporter-conversation), [Ouvrir le code à droite](#code-a-droite), [Le panneau d'aperçu](#apercu-artefact), [Une conversation éphémère](#conversation-ephemere), [Partager une conversation](#partager-conversation)
 - **[Pages web et sites](#theme-02b_pages)** : [Créer une belle page web](#page-web), [Changer le style et les couleurs d'une page](#page-style), [S'inspirer d'un site que tu aimes](#page-ambiance), [Modifier une page à la souris](#page-retoucher), [Vérifier qu'une page est lisible](#page-controle), [Faire un site de plusieurs pages](#page-site)
 - **[Modèles et moteur local](#theme-03_modeles)** : [Choisir et installer une IA locale](#catalogue), [Choisir la meilleure IA pour mon PC](#meilleure-ia), [Chercher une autre IA](#chercher-ia), [Les bits : la précision de ton IA](#bits-ia), [Ajouter une source d'IA](#sources-ia), [Le second moteur : Qwen4 et les IA en plusieurs fichiers](#second-moteur), [Utiliser une IA déjà sur un disque](#ajouter-gguf), [Mettre à jour mes IA](#maj-ia), [Garder les fichiers d'origine des IA](#fichiers-origine), [Mes IA installées](#mes-ia), [Retrouver mes IA sur un nouveau PC](#ia-nouveau-pc), [Choisir l'IA par défaut](#ia-par-defaut), [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi), [Donner une IA à un sujet](#ia-par-sujet), [Comparer deux IA](#comparer-ia), [Supprimer une IA du PC](#supprimer-ia), [Le moteur Ollama](#moteur-ollama), [Le matériel détecté](#materiel-detecte), [Choisir la carte graphique](#carte-graphique), [Vulkan ou ROCm pour les cartes AMD](#moteur-amd), [Économiser la mémoire de la carte](#economie-vram), [Mesurer la vitesse de l'IA](#mesurer-vitesse), [Installer un modèle précis](#installer-par-nom), [Contexte maximal](#contexte), [Réponse maximale](#reponse-maximale)
 - **[IA en ligne](#theme-04_en_ligne)** : [Autoriser ou couper les IA en ligne](#enligne-activer), [Ajouter la clé d'un hébergeur gratuit](#cle-hebergeur), [Le Routeur Atlas](#routeur), [Les limites gratuites](#quotas), [Les leçons apprises en ligne](#lecons)
@@ -544,11 +544,13 @@ Une vue en 3D de tout ce qui existe et travaille dans Atlas. Chaque point est un
 - En haut à gauche, le cadre compte les nouveaux neurones créés par Atlas. Clique un réseau de la liste pour y aller : ses neurones gagnés, sa note, la machine qui l'a entraîné, l'historique des scores retenus et les consultations réellement comptées.
 - Clique une couche : si un précalcul a été réalisé, les sorties proches de zéro ou non nulles sur un lot sont indiquées ; ce n'est pas leur utilité générale.
 - Les compétences ACEE, les tâches distribuées et Savoir technique ont leur propre fiche. Une tâche suspendue par Guardian n'est pas affichée en calcul.
-- Autour de ces réseaux, chaque petit point est un neurone. Doré : né depuis moins de 24 heures. Pendant un entraînement de l'IA, un point montre la couche en cours.
+- Autour de ces réseaux, chaque petit point est un neurone. Doré : né depuis moins de 24 heures. Un trait doré entre deux réseaux : l'un a repris ce que l'autre avait appris.
+- Le « Réseau qui sert dans le chat » s'allume quand il reconnaît un calcul que tu demandes.
+- Pendant un entraînement de l'IA, un point montre la couche en cours.
 
 **Exemple** : Pendant une réponse, une impulsion part du chat vers le moteur, le modèle s'allume, puis les morceaux de réponse reviennent.
 
-**Conseil** : Ces réseaux restent « en veille » entre deux tâches, c'est normal : leur éclat doré montre leur âge, pas leur travail. Le réglage « Qualité » (Basse, Moyenne, Haute, Maximale, Auto) change les limites de détail et le rythme cible, jamais les connaissances stockées. Sans WebGL, le rendu reste limité pour protéger le CPU. Le bouton « Neurones » réaffiche le cadre après fermeture par ×. Le panneau rétractable « Ressources » utilise les mesures du PC et des appareils connectés (CPU, GPU, RAM, VRAM lorsqu'elles existent) : un tiret signifie non mesuré, pas zéro. Double-clique sur la table des notes ou des messages pour voir les éléments récents anonymisés, ou sur Mémoire cognitive ACEE pour explorer les liaisons enregistrées entre faits et concepts. Atlas n'affiche pas tous les éléments d'une grande mémoire simultanément ; il indique les limites et regroupe les neurones si nécessaire. Ollama et llama.cpp ne disent pas quels experts ils choisissent : Atlas les montre en anneaux vides. Seul le cerveau neuronal d'Atlas donne l'activité de ses couches et de ses experts. Tes textes, tes mots de passe et tes codes sont masqués par « ·· ». La vue ne mesure rien quand elle est fermée ou cachée. Ses couleurs suivent le thème choisi dans « Apparence & mode ».
+**Conseil** : Les autres réseaux créés par Atlas restent « en veille » entre deux tâches, c'est normal : leur éclat doré montre leur âge, pas leur travail. Le réglage « Qualité » (Basse, Moyenne, Haute, Maximale, Auto) change les limites de détail et le rythme cible, jamais les connaissances stockées. Sans WebGL, le rendu reste limité pour protéger le CPU. Le bouton « Neurones » réaffiche le cadre après fermeture par ×. Le panneau rétractable « Ressources » utilise les mesures du PC et des appareils connectés (CPU, GPU, RAM, VRAM lorsqu'elles existent) : un tiret signifie non mesuré, pas zéro. Double-clique sur la table des notes ou des messages pour voir les éléments récents anonymisés, ou sur Mémoire cognitive ACEE pour explorer les liaisons enregistrées entre faits et concepts. Atlas n'affiche pas tous les éléments d'une grande mémoire simultanément ; il indique les limites et regroupe les neurones si nécessaire. Ollama et llama.cpp ne disent pas quels experts ils choisissent : Atlas les montre en anneaux vides. Seul le cerveau neuronal d'Atlas donne l'activité de ses couches et de ses experts. Tes textes, tes mots de passe et tes codes sont masqués par « ·· ». La vue ne mesure rien quand elle est fermée ou cachée. Ses couleurs suivent le thème choisi dans « Apparence & mode ».
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/neural-live.webp" alt="Capture : Atlas Neural Live : voir Atlas travailler en 3D" width="620">
 
@@ -738,7 +740,30 @@ Commence ton message par le signe = et Atlas calcule lui-même, sans utiliser de
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/calcul-direct.webp" alt="Capture : Faire un calcul sans IA" width="620">
 
-Voir aussi : [Poser une question](#poser-question)
+Voir aussi : [Poser une question](#poser-question) · [Un calcul demandé avec tes mots](#calcul-reconnu)
+
+<a name="calcul-reconnu"></a>
+### Un calcul demandé avec tes mots
+
+Tu écris comme tu parles, même avec des fautes. Un petit réseau né sur ton PC reconnaît le calcul demandé, puis une formule exacte donne le résultat.
+
+**Pourquoi ?** Le réseau comprend la demande, la formule ne se trompe pas. Aucune IA ne devine un chiffre, et la réponse arrive tout de suite.
+
+**Comment faire**
+
+- Active l'intelligence évolutive en « Recherche » ou « Évolution permanente » : Atlas crée ce réseau tout seul.
+- Écris ta demande dans le chat, sans rien de spécial.
+- Il reconnaît les anneaux d'une résistance, la tension, le courant, la résistance, la puissance, la résistance d'une LED, l'hexadécimal, le binaire, un pourcentage et une opération simple.
+- Sous la réponse, « Reconnu par un réseau d'Atlas » te dit qu'il a servi.
+- Dans Neural Live, le réseau s'allume à ce moment-là.
+
+**Exemple** : « c koi la rezistance rouge rouge marron » répond 220 Ω.
+
+**Conseil** : S'il n'est pas sûr, il se tait et l'IA répond comme avant. C'est voulu : mieux vaut se taire que se tromper. Il répond de plus en plus souvent en grandissant. Pour l'éteindre, va dans « Créations d'Atlas ».
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/calcul-reconnu.webp" alt="Capture : Un calcul demandé avec tes mots" width="620">
+
+Voir aussi : [Faire un calcul sans IA](#calcul-direct) · [Comment ton IA se développe, et comment t'en rendre compte](#ia-se-developpe) · [Voir et éteindre ce qu'Atlas a créé](#creations) · [Atlas Neural Live : voir Atlas travailler en 3D](#neural-live)
 
 <a name="options-message"></a>
 ### Ouvrir et cacher les options du message
@@ -3817,18 +3842,19 @@ Ton IA avance de trois façons, et « Ses progrès » montre ce qui a vraiment �
 **Comment faire**
 
 - Ses petits réseaux : ils naissent, gagnent des neurones et passent un examen. Un changement n'est gardé que si la note ne baisse pas.
+- Ses liaisons : un réseau peut s'appuyer sur ce qu'un autre a appris. Il en reçoit une copie, qu'il adapte ; l'autre ne change pas.
 - L'IA qui te parle : elle apprend tes corrections et tes notes pendant un entraînement. Elle ne change pas entre deux entraînements.
 - Sa façon de t'écouter : elle relit plus de la discussion, consulte le manuel et réfléchit seule quand la question est difficile.
 - Pour le voir : ouvre « Laboratoire IA », puis « Ses progrès ». Compare « Score au départ » et « Score aujourd'hui ». Le bilan ACEE compare seulement des examens complets, du même domaine, niveau et empreinte, sans professeur. Les domaines sans mesure restent vides.
-- Dans Atlas Neural Live, le cadre en haut à gauche compte les nouveaux neurones. Ils brillent en doré pendant 24 heures. Clique sur un réseau de la liste pour lire sa note et la machine qui l'a entraîné.
+- Dans Atlas Neural Live, le cadre en haut à gauche compte les nouveaux neurones. Ils brillent en doré pendant 24 heures. Un trait doré entre deux réseaux est une liaison. Clique sur un réseau de la liste pour lire sa note et la machine qui l'a entraîné.
 
 **Exemple** : « Nombres hexadécimaux : 8 % au départ, 95 % aujourd'hui, 96 neurones puis 160 » veut dire que ce réseau a grandi et réussit mieux.
 
-**Conseil** : Les petits réseaux ne changent pas les poids de l'IA du chat. Dans « Ses progrès », tu peux autoriser les résultats neuronaux vérifiés dans la discussion (mode automatique) : pour certains calculs précis, Guardian les prépare en arrière-plan, après un examen à 90 % minimum et une vérification de chaque sortie. Si le résultat manque, Atlas garde sa voie habituelle. Les compteurs indiquent les consultations réelles, pas des neurones supposés actifs. Pour l'IA du chat elle-même, regarde « Versions de l'IA du chat entraînées » et « À côté, selon toi ». Dans « Mémoire cognitive et conservation des acquis », les liens entre matières, sources et petits réseaux indiquent les compétences mesurées. Les anciens niveaux sont réexaminés sans entraîner sur les réponses de l'examen ; une régression suspend la préférence native. Avec le modèle automatique et les experts activés en Évolution permanente, ACEE peut répondre sans LLM sur un domaine validé : par exemple « Stockage de 120 fichiers de 5 Mo » ou « Tension de 220 ohms avec 20 mA ». Le comptage des voies de réponse n'est pas une mesure de justesse ; une fiche web n'est pas une preuve. La 0.66 compose aussi des opérations vérifiables : « PROC mixstockagextransfert : 24,5,10 » calcule la durée en millisecondes pour 24 fichiers de 5 Mo à 10 Mo/s. Les identifiants des notes actives et les contrôles du nouveau domaine apparaissent dans le bilan. L'examen natif mesure seulement ces procédures, pas l'intelligence générale.
+**Conseil** : Les petits réseaux ne changent pas les poids de l'IA du chat. Un réseau est en service dès qu'il a réussi son examen, mais la plupart servent à progresser sur des exercices. Ceux qui te servent directement : celui qui reconnaît tes calculs dans le chat, les Réflexes, et celui qui choisit la machine. Dans « Ses progrès », tu peux autoriser les résultats neuronaux vérifiés dans la discussion (mode automatique) : pour certains calculs précis, Guardian les prépare en arrière-plan, après un examen à 90 % minimum et une vérification de chaque sortie. Si le résultat manque, Atlas garde sa voie habituelle. Les compteurs indiquent les consultations réelles, pas des neurones supposés actifs. Pour l'IA du chat elle-même, regarde « Versions de l'IA du chat entraînées » et « À côté, selon toi ». Dans « Mémoire cognitive et conservation des acquis », les liens entre matières, sources et petits réseaux indiquent les compétences mesurées. Les anciens niveaux sont réexaminés sans entraîner sur les réponses de l'examen ; une régression suspend la préférence native. Avec le modèle automatique et les experts activés en Évolution permanente, ACEE peut répondre sans LLM sur un domaine validé : par exemple « Stockage de 120 fichiers de 5 Mo » ou « Tension de 220 ohms avec 20 mA ». Le comptage des voies de réponse n'est pas une mesure de justesse ; une fiche web n'est pas une preuve. La 0.66 compose aussi des opérations vérifiables : « PROC mixstockagextransfert : 24,5,10 » calcule la durée en millisecondes pour 24 fichiers de 5 Mo à 10 Mo/s. Les identifiants des notes actives et les contrôles du nouveau domaine apparaissent dans le bilan. L'examen natif mesure seulement ces procédures, pas l'intelligence générale.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/ia-se-developpe.webp" alt="Capture : Comment ton IA se développe, et comment t'en rendre compte" width="620">
 
-Voir aussi : [Elle s'invente des exercices et se règle seule](#exercices-inventes) · [Entraîner une grande IA sans grosse carte](#entrainer-morceaux) · [Atlas Neural Live : voir Atlas travailler en 3D](#neural-live) · [DNGE et ANRE : créer des réseaux](#dnge-anre) · [« Cette fois c'est bon, retiens-le »](#retiens-le) · [Voir et éteindre ce qu'Atlas a créé](#creations)
+Voir aussi : [Un calcul demandé avec tes mots](#calcul-reconnu) · [Elle s'invente des exercices et se règle seule](#exercices-inventes) · [Entraîner une grande IA sans grosse carte](#entrainer-morceaux) · [Atlas Neural Live : voir Atlas travailler en 3D](#neural-live) · [DNGE et ANRE : créer des réseaux](#dnge-anre) · [« Cette fois c'est bon, retiens-le »](#retiens-le) · [Voir et éteindre ce qu'Atlas a créé](#creations)
 
 <a name="exercices-inventes"></a>
 ### Elle s'invente des exercices et se règle seule
@@ -3839,7 +3865,7 @@ Quand elle réussit ses exercices, elle en crée de plus difficiles, dans quinze
 
 - Active l'intelligence évolutive en mode « Évolution permanente ».
 - Atlas essaie plusieurs réglages de calcul sur ce PC et garde le plus rapide. Il recommence si le matériel change.
-- Il crée un réseau, le fait grandir, puis s'invente un exercice du niveau suivant.
+- Il crée un réseau, l'agrandit et le relie aux autres en priorité, puis s'invente un exercice du niveau suivant.
 - Dans « Programme d'apprentissage autonome », les discussions dont l'observation est autorisée et, si tu coches l'option, les thèmes des corrections approuvées orientent les choix. Les pages collectées sans LLM et les fiches de savoir-faire orientent, par défaut, le choix des matières d’ACEE, DNGE et ANRE, y compris les fiches reçues d’un autre PC autorisé. En mode « Indépendance stricte », la veille autorisée continue en texte brut sans moteur de langage ; le processus neuronal reste sans réseau. Les nouveaux exercices de mathématiques IA portent sur les produits scalaires, ReLU, la somme des erreurs quadratiques et les classifications correctes. Dans le chat strict, « Sources web sur produit scalaire » retrouve des extraits enregistrés et non vérifiés, sans faire de synthèse par LLM. Tu peux couper ce lien dans le même panneau. Les réponses d'exercices sont calculées indépendamment et les examens restent séparés ; une fiche n'est pas un poids neuronal. Atlas révise aussi les compétences ACEE validées depuis plus de sept jours, puis réévalue toute régression.
 - Avec au moins deux appareils reliés et 150 mesures, un réseau apprend quelle machine confier à quelle tâche.
 
@@ -3914,18 +3940,20 @@ Voir aussi : [Les modes de l'intelligence évolutive](#evolutive-mode) · [DNGE 
 <a name="dnge-anre"></a>
 ### DNGE et ANRE : créer des réseaux
 
-DNGE fait grandir de petits réseaux neuronaux. ANRE invente et compare de nouvelles architectures.
+DNGE fait grandir de petits réseaux neuronaux et les relie entre eux. ANRE invente et compare de nouvelles architectures.
 
 **Comment faire**
 
 - Ouvre « Croissance neuronale — DNGE » ou « Recherche neuronale — ANRE ».
 - Accepte ou refuse les expériences proposées.
 - Coche « Préautoriser les expériences courtes » pour qu'elles démarrent seules.
+- DNGE a trois façons d'agrandir : « élargir » ajoute des neurones à une couche, « approfondir » ajoute une couche, « relier » ajoute ce qu'un autre réseau a appris.
+- Un essai qui n'aide pas est rejeté. Après quatre essais sans progrès, ce réseau se repose et laisse la place aux autres.
 - Dans DNGE, « Restaurer » remet un ancien réseau.
 
 **Exemple** : La case « PyTorch » montre la version installée, comme « 2.16.0+cpu ». « +cpu » veut dire version processeur : elle suffit pour ces petits réseaux.
 
-**Conseil** : Si « PyTorch absent » s'affiche, appuie sur « Vérifier & réparer ». « PyTorch ne démarre pas » veut dire qu'il est installé mais que Windows refuse un de ses fichiers : la raison est écrite dessous. Ces réseaux sont petits et spécialisés. Ils ne remplacent pas l'IA du chat.
+**Conseil** : Si « PyTorch absent » s'affiche, appuie sur « Vérifier & réparer ». « PyTorch ne démarre pas » veut dire qu'il est installé mais que Windows refuse un de ses fichiers : la raison est écrite dessous. Atlas agrandit tant que la mémoire libre le permet : plus ton PC en a, plus ses réseaux peuvent grandir. Ces réseaux sont petits et spécialisés. Ils ne remplacent pas l'IA du chat.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/dnge-anre.webp" alt="Capture : DNGE et ANRE : créer des réseaux" width="620">
 
@@ -6141,6 +6169,7 @@ Voir aussi : [Voir et éteindre ce qu'Atlas a créé](#creations) · [Faire trav
 | [Leçon](#lecons) | Question et réponse gardées pour aider ton IA plus tard. |
 | [llama.cpp](#second-moteur) | Programme libre qui fait tourner une IA à partir d'un fichier GGUF. C'est le second moteur d'Atlas. |
 | [LLM (modèle de langage)](#modele-chat) | Programme entraîné à écrire du texte. C'est ce qu'on appelle souvent « une IA ». |
+| [Liaison (entre réseaux)](#ia-se-developpe) | Un petit réseau reçoit une copie de ce qu'un autre a appris, et l'adapte à son travail. Trait doré dans Neural Live. |
 | [LoRA](#entrainer-memoire) | Méthode d'entraînement légère : on ajoute un petit complément au modèle au lieu de tout refaire. |
 | [Mini-datacenter](#mini-datacenter) | Tes propres appareils réunis pour calculer ensemble. |
 | [Miniature](#joindre-fichier) | Petite image qui montre le contenu d'un fichier sans l'ouvrir. |

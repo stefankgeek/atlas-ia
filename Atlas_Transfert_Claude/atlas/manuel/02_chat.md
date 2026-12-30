@@ -46,11 +46,23 @@ montre: #prompt
 saisie: prompt== 6*7
 questions: faire un calcul ; calculatrice ; calculer sans le modèle
 mots: calculatrice égal opération maths
-voir: poser-question
+voir: poser-question calcul-reconnu
 Commence ton message par le signe = et Atlas calcule lui-même, sans utiliser de modèle.
 Pourquoi: Le résultat est exact et immédiat. Une IA peut se tromper dans un calcul.
 Comment: Écris = suivi de ton calcul. | Appuie sur Entrée.
 Exemple: = 1250*1.2 affiche 1500.
+
+## calcul-reconnu | Un calcul demandé avec tes mots
+montre: #prompt
+saisie: prompt=resistance rouge rouge maron
+questions: atlas reconnaît mon calcul ; réponse sans ia ; que veut dire reconnu par un réseau d'atlas ; lire les couleurs d'une résistance ; loi d'ohm dans le chat ; un réseau créé par atlas sert-il vraiment ; convertir en hexadécimal ; éteindre le calcul reconnu
+mots: calcul résistance couleurs anneaux ohm tension courant puissance led hexadécimal binaire décimal pourcentage reconnu réseau fautes
+voir: calcul-direct ia-se-developpe creations neural-live
+Tu écris comme tu parles, même avec des fautes. Un petit réseau né sur ton PC reconnaît le calcul demandé, puis une formule exacte donne le résultat.
+Pourquoi: Le réseau comprend la demande, la formule ne se trompe pas. Aucune IA ne devine un chiffre, et la réponse arrive tout de suite.
+Comment: Active l'intelligence évolutive en « Recherche » ou « Évolution permanente » : Atlas crée ce réseau tout seul. | Écris ta demande dans le chat, sans rien de spécial. | Il reconnaît les anneaux d'une résistance, la tension, le courant, la résistance, la puissance, la résistance d'une LED, l'hexadécimal, le binaire, un pourcentage et une opération simple. | Sous la réponse, « Reconnu par un réseau d'Atlas » te dit qu'il a servi. | Dans Neural Live, le réseau s'allume à ce moment-là.
+Exemple: « c koi la rezistance rouge rouge marron » répond 220 Ω.
+Conseil: S'il n'est pas sûr, il se tait et l'IA répond comme avant. C'est voulu : mieux vaut se taire que se tromper. Il répond de plus en plus souvent en grandissant. Pour l'éteindre, va dans « Créations d'Atlas ».
 
 ## options-message | Ouvrir et cacher les options du message
 montre: #chat-options

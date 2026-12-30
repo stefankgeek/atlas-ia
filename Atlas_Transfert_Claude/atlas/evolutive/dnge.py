@@ -395,6 +395,27 @@ class DNGE:
         new.load_state_dict(new_sd)
         return new, adl.validate(new_spec, self.known_ops()), {"position": k, "dim": d, "neurones": 2 * d}
 
+    def link(self, model, spec, donor):
+        """Relie un autre réseau : sa copie lit le même texte, et de nouveaux neurones apprennent à se servir de ce qu'elle y voit.
+
+        La copie s'adapte avec le reste. L'original n'est jamais modifié, et le supprimer plus tard ne casse rien.
+        La liaison part de zéro : la réponse ne change pas avant l'entraînement."""
+        other, theirs, row = self.load(donor)
+        d, own, length = adl.validate(spec, self.known_ops())["_forme_finale"], theirs["entrée"]["longueur"], spec["entrée"]["longueur"]
+        width = max(32, d // 4)
+        new_spec, k = copy.deepcopy(spec), len(spec["couches"])
+        new_spec["couches"].append({"op": "résiduel", "corps": [
+            {"op": "liaison", "domaine": row["domain"], "réseau": row["id"], "longueur": own, "fenêtres": adl.windows(length, own), "couches": copy.deepcopy(theirs["couches"])},
+            {"op": "dense", "dim": width}, {"op": "activation", "f": "gelu"}, {"op": "dense", "dim": d, "init": "zéro"}]})
+        new_spec["nom"] = grown_name(spec, "+relié")
+        new_spec = adl.validate(new_spec, self.known_ops())
+        new = adl.compile(new_spec, self.known_ops())
+        sd = new.state_dict()
+        sd.update({key: v.clone() for key, v in model.state_dict().items()})
+        sd.update({f"body.{k}.body.0.{key}": v.clone() for key, v in other.state_dict().items() if key.startswith("body.")})
+        new.load_state_dict(sd)
+        return new, new_spec, {"position": k, "relié_à": row["domain"], "réseau": row["id"], "neurones": width + d}
+
     def prune(self, model, spec, keep_ratio=0.6):
         import torch
         cands = self._top_dense(spec)
@@ -424,8 +445,8 @@ class DNGE:
         new.load_state_dict(nsd)
         return new, adl.validate(new_spec, self.known_ops()), {"couche": ".".join(map(str, i)), "avant": d, "après": k, "neurones": k - d}
 
-    def grow(self, task_name, how="élargir", steps=300, seed=1):
-        """Croissance d'un réseau actif ; gardée seulement si le bénéfice est mesuré sans régression."""
+    def grow(self, task_name, how="élargir", steps=300, seed=1, donor=None):
+        """Croissance d'un réseau actif ; gardée seulement si le bénéfice est mesuré sans régression. ``donor`` : le réseau à relier."""
         import torch
         cur = self.active(task_name)
         if not cur:
@@ -433,8 +454,10 @@ class DNGE:
         task = tasks_data.get(task_name)
         model, spec, row = self.load(cur["id"])
         before = json.loads(row["metrics"])
-        fn = {"élargir": self.widen, "approfondir": self.deepen, "élaguer": self.prune}[how]
-        new, new_spec, detail = fn(model, spec)
+        fn = {"élargir": self.widen, "approfondir": self.deepen, "relier": self.link, "élaguer": self.prune}[how]
+        if how == "relier" and donor is None:
+            raise ValueError("Aucun réseau à relier.")
+        new, new_spec, detail = fn(model, spec, donor) if how == "relier" else fn(model, spec)
         x, _ = tensors(task["valid"][:256])
         with torch.no_grad():
             model.eval()
@@ -446,6 +469,8 @@ class DNGE:
         m["écart_fonction_après_transformation"] = round(drift, 6)
         m["avant"] = before.get("test_scellé")
         m["neurones_ajoutés"] = detail["neurones"]
+        if how == "relier":
+            m["relié_à"] = detail["relié_à"]
         best = max(before.get("meilleur") or 0, before.get("test_scellé", 0))
         m["meilleur"] = max(best, m["test_scellé"])
         if how == "élaguer":        # la perte tolérée se compte depuis le meilleur score atteint : elle ne s'additionne pas d'un élagage à l'autre
@@ -460,12 +485,13 @@ class DNGE:
         else:
             self.store.execute("UPDATE networks SET state='rejeté' WHERE id=?", (nid,))
             verdict = "rejeté (pas de bénéfice mesuré)"
-        self.store.experiment("dnge", f"Croissance « {how} » du réseau {row['name']}", f"{how.capitalize()} le réseau améliore la tâche « {task['titre']} ».",
+        with_whom = f" au réseau « {tasks_data.get(detail['relié_à'])['titre']} »" if how == "relier" else ""
+        self.store.experiment("dnge", f"Croissance « {how} » du réseau {row['name']}{with_whom}", f"{how.capitalize()} le réseau améliore la tâche « {task['titre']} ».",
                               f"{how} {detail} ; écart de fonction juste après la transformation : {drift:.2e}.",
                               {"avant": {k: before.get(k) for k in ("validation", "test_scellé", "paramètres")},
                                "après": {k: m.get(k) for k in ("validation", "test_scellé", "paramètres")}}, verdict,
                               {"durée_s": m["durée_s"]},
-                              f"J'ai {'élargi' if how == 'élargir' else 'approfondi' if how == 'approfondir' else 'élagué'} le réseau ({detail}). "
+                              f"J'ai {dict(élargir='élargi', approfondir='approfondi', relier='relié', élaguer='élagué')[how]} le réseau{with_whom} ({detail}). "
                               f"Juste après la transformation, sa réponse a changé d'au plus {drift:.1e} (la croissance conserve ce qu'il savait). "
                               f"Après ré-entraînement : validation {before['validation']:.0%} → {m['validation']:.0%}, test scellé "
                               f"{before.get('test_scellé', 0):.0%} → {m['test_scellé']:.0%}, paramètres {before['paramètres']} → {m['paramètres']}. Verdict : {verdict}.")

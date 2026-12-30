@@ -6,11 +6,28 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## 0.70.0-exp (en préparation, pas encore publiée)
+
+### Un tableau de notes face aux autres IA (AT-28)
+
+« Tableau de notes », dans « Apprentissage » :
+
+- **40 questions fixes**, cinq dans chacun des huit sujets : calcul, logique, français, connaissances, programmation, électronique, lecture et pièges. Une règle corrige, jamais une IA. Elles ne servent jamais à l'entraînement.
+- **Atlas répond comme dans la discussion**, sans mémoire, Internet ni connecteur. Sa note est gardée pour chaque version, à la main ou tout seul si tu le demandes.
+- **Les autres** : tes IA installées, seules ; tes IA en ligne gratuites ; ChatGPT ou une autre, en copiant les questions puis en collant la réponse.
+- **Honnête** : les erreurs affirmées sont comptées à part de « je ne sais pas », et Atlas dit si un écart peut venir du hasard. Une série arrêtée reprend où elle en était. Le chat passe avant.
+
+Premier essai réel sous Linux, avec deux très petites IA, sur processeur. qwen3:1.7b : 23 sur 40 seule, 29 dans Atlas ; l'écart peut venir du hasard. gemma3:1b : 12 seule, 4 dans Atlas ; l'écart est net. Les consignes d'Atlas semblent donc gêner une IA aussi petite. Rien n'est prouvé pour les grandes IA.
+
+Limites : réponses courtes seulement ; ni le style, ni les longues discussions, ni les images, ni les vrais programmes ne sont notés. Les questions sont publiques, une IA peut les avoir lues.
+
+Code : `atlas/tableau.py`, `atlas/tableau_questions.py`. Tests : `tests/test_tableau.py`.
+
 ## 0.69.0-exp (en préparation, pas encore publiée)
 
 Travail commencé sous le numéro 0.67, qui n'a jamais été publié.
 
-À part « Des réponses plus fidèles », qui aide l'IA du chat, et le « Tableau de notes », ces fonctions marchent sans modèle de langage, sur le processeur, dans des domaines bornés. Elles ne remplacent pas l'IA du chat.
+À part « Des réponses plus fidèles », qui aide l'IA du chat, ces fonctions marchent sans modèle de langage, sur le processeur, dans des domaines bornés. Elles ne remplacent pas l'IA du chat.
 
 ### Des réponses plus fidèles (fiche #61)
 
@@ -26,19 +43,6 @@ Les 13 demandes d'une vraie discussion 0.64 ont été rejouées. Ce qui change :
 Limites : essayé avec un faux moteur et un web simulé, pas encore avec une grande IA locale ni la vraie recherche d'images. Les brochages d'autres composants ne sont pas vérifiés, et une image du web est choisie sur son titre ou son adresse, sans être regardée.
 
 Code : `atlas/fidelite.py`, `atlas/savoir/brochages.json`. Tests : `tests/test_fidelite.py`.
-
-### Un tableau de notes face aux autres IA (AT-28)
-
-« Tableau de notes », dans « Apprentissage » :
-
-- **40 questions fixes**, cinq dans chacun des huit sujets : calcul, logique, français, connaissances, programmation, électronique, lecture et pièges. Une règle corrige, jamais une IA. Elles ne servent jamais à l'entraînement.
-- **Atlas répond comme dans la discussion**, sans mémoire, Internet ni connecteur. Sa note est gardée pour chaque version, à la main ou tout seul si tu le demandes.
-- **Les autres** : tes IA installées, seules ; tes IA en ligne gratuites ; ChatGPT ou une autre, en copiant les questions puis en collant la réponse.
-- **Honnête** : les erreurs affirmées sont comptées à part de « je ne sais pas », et Atlas dit si un écart peut venir du hasard. Une série arrêtée reprend où elle en était. Le chat passe avant.
-
-Limites : réponses courtes seulement ; ni le style, ni les longues discussions, ni les images, ni les vrais programmes ne sont notés. Les questions sont publiques, une IA peut les avoir lues.
-
-Code : `atlas/tableau.py`, `atlas/tableau_questions.py`. Tests : `tests/test_tableau.py`.
 
 ### Des compétences qui se suivent
 
@@ -65,6 +69,23 @@ Code : `atlas/tableau.py`, `atlas/tableau_questions.py`. Tests : `tests/test_tab
 ### Réparation
 
 - **Entraînement de l'IA morceau par morceau** : sur certains processeurs, l'essai du calcul en 16 bits arrêtait net l'entraînement. Il se fait maintenant dans un programme à part. S'il échoue, l'entraînement continue en 32 bits.
+
+### Des réseaux qui grandissent et se relient
+
+- **Agrandir passe en premier** : créer, élargir, approfondir et relier sont choisis trois fois plus souvent que l'étude ou la recherche d'architectures. La taille permise suit la mémoire libre du PC. Un réseau qui réussit n'est resserré que si aucun autre ne peut grandir.
+- **Des liaisons entre réseaux** : un réseau reçoit une copie de ce qu'un autre a appris et l'adapte. L'autre ne change pas. La liaison n'est gardée que si l'examen ne baisse pas.
+- **Ce qui a été mesuré** (deux essais par matière) : l'électronique passe de 77 à 90 %, le calcul difficile de 33 à 87 %, le texte de 97,5 à 98,7 %. Aucun progrès sur le code, et presque aucun sur la loi d'Ohm. Pour le calcul, ajouter les mêmes neurones sans savoir repris donne presque autant : le gain vient surtout de la taille.
+- **Ces mesures datent d'avant la 0.69** et n'ont pas été refaites avec elle.
+- **Dans Neural Live** : un trait doré entre deux réseaux reliés, et leur nombre dans le cadre.
+
+### Un réseau qui sert dans le chat
+
+- **Tes calculs, avec tes mots** : anneaux d'une résistance, loi d'Ohm, puissance, LED, hexadécimal, binaire, pourcentage, opération simple. Un réseau créé sur ton PC reconnaît la demande, même mal écrite. Une formule exacte répond.
+- **Au moindre doute, rien ne change** : l'IA répond comme avant. Le réseau n'entre en service que s'il ne donne aucune réponse fausse à un examen de phrases écrites à la main, et s'il en reconnaît plus que de simples mots-clés.
+- **Il répond plus souvent en grandissant** : dans nos essais, 72 phrases reconnues sur 89 à sa naissance, puis 77 à 85 après une à quatre croissances. Sur 60 phrases jamais vues, dont 31 calculs : 25 à 27 reconnus, aucune réponse fausse.
+- **Tu le vois** : la ligne « Reconnu par un réseau d'Atlas » sous la réponse, le réseau qui s'allume dans Neural Live, et le nombre de réponses dans « Créations d'Atlas », où il s'éteint.
+
+Code : `atlas/evolutive/demandes.py`, `adl.py`, `dnge.py`, `worker.py`, `atlas/neural_live/carte.py`. Tests : `tests/test_liaisons.py`. Mode d'emploi : fiches « Un calcul demandé avec tes mots » et « Comment ton IA se développe ».
 
 ### Des contrôles
 

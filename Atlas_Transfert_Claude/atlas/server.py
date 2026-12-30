@@ -203,7 +203,7 @@ class State:
         self.neural_live=Live(self);self.neural_window=Window()   # v0.59.0 : Atlas Neural Live
 
         from .tableau import Scoreboard
-        self.tableau=Scoreboard(path,self)   # v0.69.0 : Atlas et d'autres IA, mêmes questions à chaque version
+        self.tableau=Scoreboard(path,self)   # v0.70.0 : Atlas et d'autres IA, mêmes questions à chaque version
         self.power.start(self)
 
     def uncensored_view(self,names=None):
@@ -1306,6 +1306,15 @@ class Handler(BaseHTTPRequestHandler):
                         meta={"sources":[],"memory":[],"query":"","warnings":[],"model":"","devices":True}
                         m.add_exchange(cid,user,seen,meta)
                         self.json({"answer":seen,"metadata":meta});return
+                    solved=None if files or images or native_plan or user.strip().startswith("=") else evo.calculate(user)
+                    if solved:
+                        # Reconnu par un réseau créé par Atlas, puis calculé par une formule : aucune IA ne devine.
+                        answer,info=solved
+                        meta={"sources":[],"memory":[],"query":"","warnings":[],"model":"","reconnu":info}
+                        paquets.emit("APP","s:interface",f"dnge:{info['réseau']}",f"Demande reconnue : {info['genre']}")
+                        m.add_exchange(cid,user,answer,meta)
+                        self.state.activity.say("question","Calcul reconnu par un réseau d'Atlas et fait par une formule, sans modèle de langage.",repeat=0)
+                        self.json({"answer":answer,"metadata":meta});return
                     evo.user_active()   # Guardian suspend les moteurs : ta demande reste prioritaire
                     # Les experts validés ne remplacent ni un modèle choisi, ni un projet, ni les outils.
                     expert=None

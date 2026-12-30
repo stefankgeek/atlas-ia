@@ -279,6 +279,22 @@ class LiveTests(test_plus.Base):
         self.births()
         self.assertEqual([(e["source"], e["target"]) for e in BUS.since(0) if e["type"] == "APP"], [("evo:dnge", f"dnge:{late}")])
 
+    def test_liaisons_et_reseau_du_chat(self):
+        donor, joined = self.network("ohm", [96], 600), self.network("résistances", [64], 60)
+        layers = json.loads(self.state.evolutive.store.one("SELECT spec FROM networks WHERE id=?", (joined,))["spec"])
+        layers["couches"].append({"op": "résiduel", "corps": [{"op": "liaison", "domaine": "ohm", "réseau": donor, "longueur": 8, "fenêtres": 1, "couches": [{"op": "dense", "dim": 96}]}, {"op": "dense", "dim": 64}]})
+        store = self.state.evolutive.store
+        store.execute("UPDATE networks SET spec=? WHERE id=?", (json.dumps(layers), joined))
+        chat = self.network("demandes", [64], 90)
+        store.set_meta("demandes_bilan", {"utilisé": True, "id": chat})
+        d = self.births(selected=f"dnge:{joined}")
+        self.assertEqual(d["births"]["links"], 1)
+        ids = [n[0] for n in d["nodes"]]
+        self.assertEqual([(ids[a], ids[b]) for a, b, k in d["links"] if k == 9], [(f"dnge:{joined}", f"dnge:{donor}")])
+        self.assertTrue(any(k == "Relié à" and "Ohm" in v for k, v in d["detail"]["facts"]))
+        node = {n[0]: n for n in d["nodes"]}[f"dnge:{chat}"]
+        self.assertEqual(node[2], "Réseau qui sert dans le chat")
+
     def test_historique_activite_et_utilisation_experts(self):
         old = self.network("addition", [32], 3*86400, "archivé")
         nid = self.network("addition", [48], 60, parent=old, version=2)

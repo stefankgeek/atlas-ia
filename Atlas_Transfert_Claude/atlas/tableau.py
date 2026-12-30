@@ -1,4 +1,4 @@
-"""« Tableau de notes » (v0.69.0) : Atlas et d'autres IA répondent aux mêmes 40 questions, à chaque version.
+"""« Tableau de notes » (v0.70.0) : Atlas et d'autres IA répondent aux mêmes 40 questions, à chaque version.
 
 - Atlas répond comme dans la discussion : même adresse du serveur, même choix d'IA, mêmes skills, calculs et contrôles. La conversation est
   éphémère, sans mémoire, sans Internet et sans connecteur, pour que la note dépende de la version et non des notes de la personne.
