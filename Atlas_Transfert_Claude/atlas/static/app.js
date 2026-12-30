@@ -346,6 +346,7 @@ function renderMessage(msg){
     if(meta.remembered)body.append(el("p","meta","Souvenir ajouté à ta mémoire personnelle : « "+meta.remembered+" »"));
     if(meta.reconnu){const line=el("p","meta","Reconnu par un réseau d'Atlas ("+meta.reconnu.genre+"), calculé par une formule exacte");line.title="Un petit réseau né et entraîné sur ton PC a compris quel calcul tu demandais. Le résultat vient d'une formule, pas d'une IA qui devine. Pour l'éteindre : « Créations d'Atlas »";body.append(line)}
     if(meta.auto_think)body.append(el("p","meta","Demande difficile : Atlas a réfléchi avant de répondre"));
+    if(meta.files_again?.length)body.append(el("p","meta","Fichiers relus : "+meta.files_again.join(" · ")));
     if(meta.manual?.length)body.append(el("p","meta","Vérifié dans le manuel d'Atlas"));
     if(meta.corrected?.length){const p=el("p","meta",(meta.relapse?"L'erreur est revenue malgré ta correction : ":"Atlas a relu ta correction : ")+meta.corrected.map(x=>"« "+x.question+" »").join(" · ")+" ");p.append(button("Voir",()=>mistakes.open(),"quiet"));body.append(p)}
     if(meta.erreur&&meta.erreur.etat!=="question")body.append(mistakes.card(msg));

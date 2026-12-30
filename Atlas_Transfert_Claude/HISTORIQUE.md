@@ -8,6 +8,19 @@ nombre de langages, fonctions « à développer ») ne correspondent plus toujou
 
 ## Nouveau v0.71.0 : des pannes mieux supportées, une électronique plus proche du réel
 
+### Ton projet relu, et des réponses en français
+
+Cas réel : à « tu as énormément simplifié le code », l'IA sans refus défendait sa version, en chinois.
+
+- **Les fichiers restent lisibles** : ils n'étaient donnés à l'IA qu'avec le message où tu les joignais. La suite les reprend maintenant quand elle en parle, et « Fichiers relus » les nomme. Jamais vers une IA en ligne.
+- **Un gros fichier est mieux choisi** : plan, début et passages liés à la demande, au lieu du seul début. Un petit fichier laisse sa place aux grands.
+- **« Trop simplifié »** : l'IA doit relire l'original, nommer ce qu'elle a perdu et refaire la version complète. Sans original, elle doit le demander au lieu de l'inventer.
+- **Réponse en français** : une réponse partie en chinois est redemandée une fois, et n'est plus relue ensuite. Demander une traduction ou une autre langue reste possible.
+
+Limites : essayé avec un faux moteur, pas avec l'IA de 14 milliards ni avec ton vrai projet. Un projet plus grand que le contexte ne tient toujours pas en entier.
+
+Code : `atlas/reprise.py`. Tests : `tests/test_reprise.py`.
+
 ### Une mémoire pleine ne bloque plus l'IA
 
 - **Atlas mesure la vraie place libre** sur la carte avant de charger une IA. Ollama ne voit pas ce que les autres programmes occupent sur une carte AMD : le chargement débordait en mémoire vive, la remplissait, puis échouait.
