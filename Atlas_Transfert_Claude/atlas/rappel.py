@@ -22,6 +22,16 @@ CODE = re.compile(r"\b(?:code\w*|scripts?|fonctions?|lua|luau|html|css|sql|api|c
 BACK = re.compile(r"^(?:oui|ok|non|vas y|continue\w*|voici|voila|et|alors|repren\w*)\b|\b(?:cet|cette|ceci|cela|celui|celle|ca|dedans|dernier\w*|precedent\w*|suite|reste|fini\w*|termin\w*|tou\w* a l\w*)\b"
                   r"|\b(?:fichiers?|dossiers?|json|memoires?|agents?|skills?)\b")
 
+# v0.73.0 : mots qui disent quoi faire, jamais sur quoi. « Reprends tout le code et complète-le au maximum » ramenait un dossier nommé « Complete ».
+ACTS = set("""reprend reprendre refai refait refaire recree recreer code integralite integral integralement complet complete completer completement maximum max corrige corriger correction modifie modifier
+ajoute ajouter ameliore ameliorer termine terminer fini finir suite continue continuer entier entiere entierement chaque propre mieu mieux tou prend prendre directement correctement vrai vraiment fonctionnel ok merci
+lance envoie envoyer remet remettre""".split())
+WORK = LIGHT | ACTS | set("vers script fonction lua luau html css sql api zip src main chemin base projet version erreur bug bugs".split())
+SITE = re.compile(r"(?<![\w@.-])(?:https?://)?(?:www\.)?((?:[a-z0-9-]+\.)+[a-z]{2,10})(?![\w-])", re.I)
+
+MAKE = re.compile(CODE.pattern + r"|\b(?:generateur|convertisseur|convert\w*|mods?|plugins?|ressources?|developp\w*|migr\w*)\b")
+BROKEN = re.compile(r"\b(?:crash\w*|plante\w*|pannes?|bugs?|erreurs?|marche (?:pas|plus)|fonctionne (?:pas|plus))\b")
+
 
 def stated(text):
     """La demande sans la ligne des fichiers joints : leurs noms ne sont pas le sujet."""
@@ -59,11 +69,59 @@ def topic(memory, user, history=()):
     return "", []
 
 
+def own(text):
+    """Mots de la demande qui disent son sujet. Vide pour « reprends tout le code »."""
+    return subject(text) - WORK
+
+
+def without_acts(text):
+    """La demande sans ses mots d'action, pour la recherche générale."""
+    return re.sub(r"[^\W_]+", lambda m: "" if subject(m[0]) and subject(m[0]) <= ACTS else m[0], text)
+
+
+def sites(memory, text):
+    """[(site, [notes])] des sites appris que ce texte nomme (« forum.cfx.re », « https://fastermp.app/docs »), dans l'ordre où il les nomme."""
+    out = {}
+    for m in SITE.finditer(text):
+        name = m[1].lower()
+        if name not in out and (notes := memory.of_site(name)):
+            out[name] = notes
+    return list(out.items())
+
+
+def learned(memory, user, history, limit):
+    """Passages des sites appris dont parle la demande ou, si elle ne fait que renvoyer plus haut, la discussion. Un passage par site, puis un deuxième."""
+    from .comprehension import plain
+    from .fidelite import references
+    found = dict(sites(memory, user))
+    said, text = [stated(h["content"])[:1500] for h in history if h.get("role") == "user"][-TURNS:][::-1], user
+    if not found and (len(own(user)) > 2 or references(user) or not (BACK.search(plain(user)) or CODE.search(plain(user)))):
+        return []
+    for old in said:
+        if len(found) >= limit:
+            break
+        if folder(memory, old)[0]:                      # avant, on parlait d'un autre projet
+            break
+        for name, notes in sites(memory, old):
+            found.setdefault(name, notes)
+            if len(own(text)) < 3:
+                text += "\n" + old
+    asked = {w for w in own(SITE.sub(" ", text)) if len(w) > 2}
+    code = bool(MAKE.search(plain(user)) and not BROKEN.search(plain(user)))
+    ranked = [memory.inside([n["id"] for n in notes], asked, limit, code) for notes in list(found.values())[:limit]]
+    return [hits[i] for i in range(limit) for hits in ranked if i < len(hits)][:limit]
+
+
 def find(memory, user, query="", history=(), limit=4):
-    """(extraits, dossier). ``query`` : la demande complétée par ``conversation.contextual_query``. Le dossier nommé passe en premier."""
+    """(extraits, dossier). ``query`` : la demande complétée par ``conversation.contextual_query``. Le dossier nommé passe en premier, puis les sites appris."""
     user, query = stated(user), stated(query or user)
     word, notes = topic(memory, user, history)
-    hits = memory.relevant(query, limit=limit)
+    if not word:
+        if rows := learned(memory, user, history, limit):
+            return rows, {}
+        if not own(query) and subject(query) - LIGHT:   # aucun sujet, même dans la discussion : mieux vaut rien qu'un autre projet
+            query = next((old for old in reversed([stated(h["content"])[:500] for h in history if h.get("role") == "user"][-TURNS:]) if own(old)), "")
+    hits = memory.relevant(without_acts(query), limit=limit)
     if not word:
         return hits, {}
     from .comprehension import plain
@@ -79,7 +137,7 @@ def block(memory, hits, found, room, user=""):
     """Texte pour l'IA. ``room`` : caractères disponibles, partagés entre les extraits."""
     if not hits:
         return ""
-    head = f"MÉMOIRE LOCALE : {len(hits)} extrait{'s' if len(hits) > 1 else ''} (vérifier la validité des notes). Ce n'est PAS toute la mémoire : ne dis jamais qu'un document ou un fichier n'y est pas."
+    head = f"MÉMOIRE LOCALE : {len(hits)} extrait{'s' if len(hits) > 1 else ''} (vérifier la validité des notes). Ce n'est PAS toute la mémoire : ne dis jamais qu'un document ou un fichier n'y est pas. Le travail en cours est celui de la discussion : ne le remplace pas par un autre projet trouvé ici."
     if found:
         names = near(found["titres"], user)
         head += f"\nLa mémoire contient {found['nombre']} documents dans le dossier « {found['mot']} », dont : " + ", ".join(names) \

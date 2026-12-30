@@ -43,6 +43,10 @@ original deja disponible contenu contient enregistre retenu appris stocke hier d
 # v0.72.0 : dans un dossier importé, ce qui explique le projet et ce qui n'en est que du remplissage.
 GUIDE = re.compile(r"(?:^|/)(?:readme|index|agents|scripting|guide|functions|events|api|template|architecture|installation)\b[^/]*$")
 API = re.compile(r"(?:^|/)(?:scripting|functions|events|api|agents|template)\b[^/]*$")
+# Titres des fiches et pages d'un site : ce qui sert à écrire du code, et ce qui ne parle que de pannes.
+BUILD = re.compile(r"script|developpement|migration|adapt|compatib|premiere? ressource|first resource|structure|manifest|generat|\bapi\b|framework|architecture")
+NOTICE = re.compile(r"\[(?:free|paid|release|standalone|esx|qb\w*)\]|\breleases\b", re.I)          # annonce d'une ressource sur un forum
+CRASH = re.compile(r"panne|crash|depannage|instabil|troubleshoot")
 NOISE = re.compile(r"(?:locales?|lang|i18n|translations?)/|(?:words|lang|translation)\w*\.\w+$|-list\.|\.lock$|\.min\.|\.(?:po|json|csv|svg|css)$|(?:^|/)(?:tests?|ci-)[^/]*")
 
 
@@ -405,7 +409,7 @@ class Memory:
             else:
                 fits = len(common & strong) >= mine and part >= (.4 if n < 3 else .3)
             if fits:
-                out.append((sum(value[w] for w in common) * (1.15 if sheet else 1), sum(value[w] for w in asked & subject(r["title"])), r))
+                out.append((sum(value[w] for w in common) * (1.15 if sheet else .7 if read and NOTICE.search(r["title"]) else 1), sum(value[w] for w in asked & subject(r["title"])), r))
         ranked, count = [], collections.Counter()
         for *_, r in sorted(out, key=lambda item: (-item[0], -item[1])):
             count[r["id"]] += 1
@@ -433,6 +437,13 @@ class Memory:
             rows = c.execute("SELECT id,title,kind FROM notes WHERE off=0 AND title LIKE ? LIMIT ?", (f"%{word}%", limit * 3)).fetchall()
         return [dict(r) for r in rows if word in subject(r["title"].replace("_", " "))][:limit]
 
+    def of_site(self, name, pages=80):
+        """v0.73.0 : fiches de savoir-faire tirées de ce site, et ses pages s'il en a peu. Un forum de 2 000 pages se lit par ses fiches."""
+        with self.connect() as c:
+            rows = [dict(r) for r in c.execute("SELECT id,title,kind FROM notes WHERE off=0 AND kind IN ('savoir-faire','web automatique') AND (title LIKE ? OR title LIKE ?)", (f"Savoir-faire {name} :%", f"Site {name} :%"))]
+        sheets = [r for r in rows if r["kind"] == "savoir-faire"]
+        return rows if len(rows) - len(sheets) <= pages or not sheets else sheets
+
     def _pieces(self, notes, limit):
         out = []
         with self.connect() as c:
@@ -446,12 +457,17 @@ class Memory:
         ``code`` : la personne veut du code, les pages qui décrivent les fonctions passent en premier."""
         value, scored = self.weights(asked), []
         total = 1.8 * sum(value.values()) or 1
+        mixed = {w for w in asked if re.search(r"[a-z]\d", w)}           # « gta6 » se lit aussi « GTA 6 »
         for place, r in enumerate(self._pieces(notes, 8000)):
             path = r["title"].lower()
             name, text = subject(path.replace("_", " ")), subject(r["text"])
-            part = sum(v * ((w in text) + .8 * (w in name)) for w, v in value.items()) / total
+            glued = re.sub(r"[^a-z0-9]", "", (path + r["text"].lower())) if mixed else ""
+            part = sum(v * ((w in text or w in mixed and w in glued) + .8 * (w in name)) for w, v in value.items()) / total
             noise = bool(NOISE.search(path))
             score = part * (.4 if noise else 1) - .1 * noise + .2 * bool(GUIDE.search(path)) + .1 * bool(re.search(r"\.(?:md|pdf|txt|docx)$", path)) + .15 * bool(code and API.search(path))
+            if code and r["kind"] in ("savoir-faire", "web automatique"):
+                topic = unicodedata.normalize("NFKD", path.partition(" : ")[2]).encode("ascii", "ignore").decode()       # sans le nom du site : « sixmscript.com »
+                score += .2 * bool(BUILD.search(topic)) - .2 * bool(CRASH.search(topic))
             scored.append((score, -path.count("/"), -place, r))
         out, count = [], collections.Counter()
         for *_, r in sorted(scored, key=lambda s: s[:3], reverse=True):

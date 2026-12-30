@@ -27,6 +27,7 @@ La fenêtre de démarrage et la page du téléphone prennent aussi le thème cho
 
 - **Skills et agents triés par ton IA** : elle [relit toute la liste](docs/MANUEL.md#relire-fiches) et dit lesquels sont conseillés, à vérifier ou déconseillés. Tu allumes ou éteins d'un clic.
 - **Mémoire triée** : la [même relecture](docs/MANUEL.md#relire-memoire) pour les fiches d'Atlas, les pages lues et tes documents, avec les doubles trouvés sans IA. Rien n'est supprimé.
+- **« Reprends tout le code »** garde le projet de la discussion et [suit les sites appris](docs/MANUEL.md#memoire-chat), au lieu de ramener un autre dossier.
 
 ## Nouveautés de la 0.72 (expérimentale)
 

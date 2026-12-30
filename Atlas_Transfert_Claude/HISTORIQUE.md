@@ -35,6 +35,18 @@ Limites : l'IA juge la clarté, pas la vérité. Au-delà de 6 000 caractères, 
 
 Code : `atlas/relecture_notes.py`, `atlas/static/relire.js`.
 
+### « Reprends tout le code » ne change plus de projet
+
+Cas réel : dans une discussion sur FiveM, « reprends tout le code et complète-le au maximum » a ramené un dossier sans rapport, à cause de son nom « Complete ».
+
+- **Les mots d'action ne comptent plus** : « reprends », « corrige », « complète » ou « en entier » ne désignent aucun projet. Sans autre mot, Atlas prend le sujet de la discussion, ou ne joint rien.
+- **Les sites appris sont suivis** : si tu nommes « forum.cfx.re » ou « fastermp.app », Atlas lit d'abord ce qu'il en a appris, et y revient dans la suite de la discussion. Pour du code, les fiches de développement passent avant les fiches de pannes. Une annonce de ressource du forum passe après.
+- **L'IA est prévenue** : un document de la mémoire ne remplace pas le travail en cours.
+
+Limites : une fiche de pannes peut encore être jointe quand un site n'a presque que cela. Pas encore essayé avec la réponse d'une vraie IA.
+
+Code : `atlas/rappel.py`, `atlas/memory.py`. Tests : `tests/test_rappel.py`. Mode d'emploi : fiche « La case Mémoire ».
+
 ## Nouveau v0.72.0 : des réponses jusqu'au bout, une mémoire qui sert, des dossiers complets
 
 ### Des longues réponses sans pause, sans trou et sans arrêt au milieu
