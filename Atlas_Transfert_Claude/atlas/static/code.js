@@ -5,10 +5,11 @@
 // --- Lire les blocs ``` d'une réponse. Le chat et le panneau passent par la même fonction, pour voir les mêmes blocs. ---
 function readFence(lines,i){
   const open=lines[i].match(/^\s*(```+|~~~+)(.*)$/);if(!open)return null;
-  const h=open[2].trim(),whole=/^(fichier|file):/i.test(h),lang=whole?h:h.split(/\s/)[0],code=[];i++;
+  const h=open[2].trim(),named=/^(fichier|file):/i.test(h),whole=named||/^(markdown|md)$/i.test(h),lang=named?h:h.split(/\s/)[0],code=[];i++;
   // Un document peut contenir du code : « ```python » y ouvre un bloc intérieur, que le « ``` » suivant referme.
-  let inner=false;
-  while(i<lines.length){const t=lines[i].trim();if(t.startsWith(open[1])){if(inner)inner=false;else if(whole&&/^[\w+#-]+$/.test(t.slice(open[1].length)))inner=true;else break}code.push(lines[i++])}
+  // Dans un document Markdown, « ``` » juste sous un titre ouvre aussi un bloc : on ne ferme pas un document sur un titre.
+  const doc=/^(markdown|md)$|\.(md|markdown)$/i.test(h);let inner=false,last="";
+  while(i<lines.length){const t=lines[i].trim();if(t.startsWith(open[1])){if(inner)inner=false;else if(whole&&/^[\w+#-]+$/.test(t.slice(open[1].length))||doc&&t===open[1]&&/^#{1,6}\s/.test(last))inner=true;else break}if(t)last=t;code.push(lines[i++])}
   return {lang,code:code.join("\n"),next:i+1};
 }
 

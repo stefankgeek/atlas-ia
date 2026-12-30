@@ -953,3 +953,17 @@ v0.71.0-exp (tout réuni), 30/12/2026 :
 - Les entrées du menu s'ouvrent dans Chromium en 1280 et 390 pixels, sans moteur d'IA : aucune erreur, aucun débordement.
 - Rencontre de deux nouveautés réparée : la mémoire pleine d'un autre moteur local ne fait plus réduire ni redémarrer Ollama, et le message le nomme encore.
 - NON vérifié : le vrai PC Windows et sa carte AMD, deux vrais PC reliés, une grande IA.
+
+Mémoire, savoir-faire et souvenirs retrouvés (v0.72.0, à venir), 30/12/2026 :
+- Recherche essayée en lecture sur une copie de la vraie mémoire (32 476 documents, 364 Mo) : les vraies questions sur XEL ramènent la documentation XEL, en 1 à 3 secondes. Avant : notices et archives sans rapport.
+- 12 questions générales : FiveM, FasterMP, ESP32 et ELIWELL ramènent leurs fiches, pages ou notices. « Écris un poème » ou « recette de crêpes » ramènent encore des documents sans rapport.
+- Cette copie passait par une version d'essai du même calcul ; le dernier réglage (mots absents de la mémoire, fichiers de traduction) n'est vérifié que par les tests.
+- Suite complète sous Linux, sans PyTorch, fichier par fichier : 1 812 tests, aucun échec, 55 ignorés ; puis les tests des fiches refaits après leur dernière correction.
+- Souvenirs et mémoire de projet : essayés avec un faux moteur.
+- NON vérifié : la réponse d'une vraie IA avec ces passages, le vrai PC Windows.
+
+v0.72.0-exp (tout réuni), 30/12/2026 :
+- PR 80, 81 et 82 réunies : 1 848 tests sous Linux avec un vrai PyTorch, 25 ignorés. Un seul échec, le numéro de version sous le logo, corrigé puis relancé.
+- Les entrées du menu s'ouvrent dans Chromium en 1280 et 390 pixels, sans moteur d'IA : aucune erreur, aucun débordement.
+- Rencontre de deux nouveautés réparée : Atlas referme maintenant un bloc de code coupé, et le dossier .zip l'aurait pris pour un fichier entier. Il le reconnaît et le laisse de côté.
+- NON vérifié : le vrai PC Windows, une réponse de plusieurs centaines de lignes avec la grande IA, un vrai gros dossier.

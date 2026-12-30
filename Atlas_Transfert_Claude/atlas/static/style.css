@@ -730,6 +730,19 @@ textarea.lab-input{font-family:ui-monospace,Consolas,monospace;font-size:13px}
 .file-tiles.single .file-tile{width:min(260px,100%)}
 .file-tiles.single .file-picture{height:180px}
 .file-tiles.single .thumb-page{font-size:9px}
+/* v0.72.0 : dossier complet sous une réponse */
+.folder-card{margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+.folder-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.folder-head>.ico{width:24px;height:24px;color:var(--accent-text)}
+.folder-head>div{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
+.folder-head button{display:inline-flex;align-items:center;gap:7px}
+.folder-head small{display:block;color:var(--sub)}
+.folder-card details{margin-top:8px;font-size:13px}
+.folder-card ul{margin:6px 0 0;padding-left:20px;max-height:220px;overflow:auto;overflow-wrap:anywhere}
+.folder-cut,.folder-report{margin:8px 0 0;font-size:13px;overflow-wrap:anywhere}
+.folder-cut{color:var(--red)}
+.folder-report span{display:block}
+.folder-note{margin:8px 0;color:var(--sub)}
 .drop-zone{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:18px;background:color-mix(in srgb,var(--t-code,#112b32) 91%,transparent);pointer-events:none}
 .drop-zone.hidden{display:none}
 .drop-zone>div{display:grid;justify-items:center;align-content:center;gap:8px;width:100%;height:100%;border:3px dashed light-dark(var(--t-nav-mark,#7edac7),#336b5f);border-radius:18px;color:#fff;text-align:center}

@@ -218,10 +218,10 @@ class PersonalMemory:
             n = c.execute("SELECT COUNT(*) FROM messages WHERE role='user' AND id>?", (int(s.get("learned_msg", 0) or 0),)).fetchone()[0]
         return n >= 4
 
-    def learn(self, engine, model):
-        """Relit les derniers échanges (8 messages) et ajoute les nouveaux souvenirs proposés par le modèle."""
+    def learn(self, engine, model, excluded=()):
+        """Relit les derniers échanges (8 messages) et ajoute les nouveaux souvenirs proposés par le modèle. ``excluded`` : discussions à ne jamais relire."""
         with self.memory.connect() as c:
-            rows = [dict(r) for r in c.execute("SELECT id,role,content,metadata FROM messages ORDER BY id DESC LIMIT 8")][::-1]
+            rows = [dict(r) for r in c.execute(f"SELECT id,role,content,metadata FROM messages WHERE chat NOT IN ({','.join('?' * len(excluded))}) ORDER BY id DESC LIMIT 8", tuple(excluded))][::-1]
         if not rows:
             return []
         last = rows[-1]["id"]
@@ -231,6 +231,8 @@ class PersonalMemory:
         raw = engine.chat(model, [{"role": "system", "content": LEARN_PROMPT},
                                   {"role": "user", "content": f"Souvenirs existants :\n{known}\n\nDerniers échanges :\n{talk[:9000]}"}],
                           json_mode=True, num_ctx=8192, num_predict=400)
+        if (getattr(engine, "last_metrics", None) or {}).get("cancelled"):
+            return []                                       # v0.72.0 : coupée pour laisser passer une question, la relecture sera refaite
         self._set("learned_msg", last)
         try:
             items = json.loads(raw).get("souvenirs", [])

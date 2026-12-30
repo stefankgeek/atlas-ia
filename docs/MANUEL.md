@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 303 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 128 mots.
+Les 305 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 128 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -11,7 +11,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 ## Sommaire
 
 - **[Bien démarrer](#theme-01_demarrer)** : [Par où commencer ?](#premiers-pas), [Où se trouve chaque outil ?](#menu), [Choisir les couleurs d'Atlas](#apparence), [Choisir le dossier des téléchargements](#telechargements-reglages), [Le Mode expert](#mode-expert), [Configuration : la puissance d'Atlas](#configuration), [Choisir quand Atlas apprend](#configuration-apprentissage), [Extrême : apprendre sans pause](#extreme), [Changer de puissance à certaines heures](#configuration-horaire), [Protéger mon PC de la chaleur](#protection-pc), [Garder Windows fluide](#windows-fluide), [Tout arrêter d'un coup](#tout-arreter), [Tout installer en une fois](#tout-installer), [Vérifier et réparer Atlas](#verifier-reparer), [L'adresse IP de ce PC](#adresse-ip), [Une seule fenêtre d'Atlas à la fois](#une-seule-fenetre), [L'adresse et le port de l'interface d'Atlas](#adresse-interface), [Où sont mes données ?](#dossier-donnees), [Sauvegarder mes données](#sauvegarder), [Mettre Atlas à jour](#mises-a-jour), [Le fichier .env](#jeton-github), [Les jauges CPU, GPU, RAM et VRAM](#charge-pc), [Le noyau : tes appareils et ce qu'ils font](#noyau), [Atlas Neural Live : voir Atlas travailler en 3D](#neural-live), [Voir ce que fait Atlas en direct](#activite), [La fenêtre noire qui s'ouvre avec Atlas](#fenetre-noire), [Désinstaller Atlas](#desinstaller), [Reprendre mes données après une réinstallation](#reprendre-donnees)
-- **[Le chat](#theme-02_chat)** : [Poser une question](#poser-question), [Garder le fil d'une discussion](#coherence-discussion), [D'où viennent M1, M2 et S1](#documents-cites), [Demander une vraie photo ou un brochage](#photo-originale), [Faire un calcul sans IA](#calcul-direct), [Un calcul demandé avec tes mots](#calcul-reconnu), [Ouvrir et cacher les options du message](#options-message), [Choisir l'IA qui répond](#modele-chat), [Mode Généraliste ou Développeur](#mode-chat), [Style de réponse](#style-reponse), [Agents et skills dans le chat](#agent-chat), [Recherche Internet dans le chat](#internet-chat), [Le mode Réflexion](#reflexion), [La réflexion automatique](#reflexion-automatique), [Quand Atlas répond à côté](#comprendre-demande), [« Cette fois c'est bon, retiens-le »](#retiens-le), [La case Mémoire](#memoire-chat), [Le niveau : Normal, Non censuré ou Extrême](#non-censure), [La case Connecteurs](#connecteurs-chat), [La case Experts réseau](#experts-reseau), [Le travail à plusieurs](#travail-a-plusieurs), [Joindre un fichier ou une image](#joindre-fichier), [Quels fichiers Atlas sait lire et créer](#formats-fichiers), [Créer un PDF, un Word ou une archive](#creer-document), [Télécharger un fichier, compressé ou non](#telecharger), [Ouvrir un fichier protégé par un mot de passe](#fichier-protege), [Faire lire une image à Atlas](#images-vision), [Retenir ce que montre une image](#retenir-image), [Dicter et écouter les réponses](#dicter), [Installer une belle voix](#belles-voix), [Changer ou désinstaller la voix](#changer-voix), [Faire lire Atlas avec ma voix](#ma-voix), [Mes fichiers](#mes-fichiers), [Retrouver une conversation](#retrouver-conversation), [Exporter ou supprimer une conversation](#exporter-conversation), [Ouvrir le code à droite](#code-a-droite), [Le panneau d'aperçu](#apercu-artefact), [Une conversation éphémère](#conversation-ephemere), [Partager une conversation](#partager-conversation)
+- **[Le chat](#theme-02_chat)** : [Poser une question](#poser-question), [Garder le fil d'une discussion](#coherence-discussion), [D'où viennent M1, M2 et S1](#documents-cites), [Demander une vraie photo ou un brochage](#photo-originale), [Faire un calcul sans IA](#calcul-direct), [Un calcul demandé avec tes mots](#calcul-reconnu), [Ouvrir et cacher les options du message](#options-message), [Choisir l'IA qui répond](#modele-chat), [Mode Généraliste ou Développeur](#mode-chat), [Style de réponse](#style-reponse), [Agents et skills dans le chat](#agent-chat), [Recherche Internet dans le chat](#internet-chat), [Le mode Réflexion](#reflexion), [La réflexion automatique](#reflexion-automatique), [Quand Atlas répond à côté](#comprendre-demande), [« Cette fois c'est bon, retiens-le »](#retiens-le), [La case Mémoire](#memoire-chat), [Le niveau : Normal, Non censuré ou Extrême](#non-censure), [La case Connecteurs](#connecteurs-chat), [La case Experts réseau](#experts-reseau), [Le travail à plusieurs](#travail-a-plusieurs), [Joindre un fichier ou une image](#joindre-fichier), [Joindre un dossier entier](#joindre-dossier), [Reprendre un dossier complet en .zip](#dossier-complet), [Quels fichiers Atlas sait lire et créer](#formats-fichiers), [Créer un PDF, un Word ou une archive](#creer-document), [Télécharger un fichier, compressé ou non](#telecharger), [Ouvrir un fichier protégé par un mot de passe](#fichier-protege), [Faire lire une image à Atlas](#images-vision), [Retenir ce que montre une image](#retenir-image), [Dicter et écouter les réponses](#dicter), [Installer une belle voix](#belles-voix), [Changer ou désinstaller la voix](#changer-voix), [Faire lire Atlas avec ma voix](#ma-voix), [Mes fichiers](#mes-fichiers), [Retrouver une conversation](#retrouver-conversation), [Exporter ou supprimer une conversation](#exporter-conversation), [Ouvrir le code à droite](#code-a-droite), [Le panneau d'aperçu](#apercu-artefact), [Une conversation éphémère](#conversation-ephemere), [Partager une conversation](#partager-conversation)
 - **[Pages web et sites](#theme-02b_pages)** : [Créer une belle page web](#page-web), [Changer le style et les couleurs d'une page](#page-style), [S'inspirer d'un site que tu aimes](#page-ambiance), [Modifier une page à la souris](#page-retoucher), [Vérifier qu'une page est lisible](#page-controle), [Faire un site de plusieurs pages](#page-site)
 - **[Modèles et moteur local](#theme-03_modeles)** : [Choisir et installer une IA locale](#catalogue), [Choisir la meilleure IA pour mon PC](#meilleure-ia), [Se servir d'une toute petite IA](#petite-ia), [Chercher une autre IA](#chercher-ia), [Les bits : la précision de ton IA](#bits-ia), [Ajouter une source d'IA](#sources-ia), [Le second moteur : Qwen4 et les IA en plusieurs fichiers](#second-moteur), [Utiliser une IA déjà sur un disque](#ajouter-gguf), [Mettre à jour mes IA](#maj-ia), [Garder les fichiers d'origine des IA](#fichiers-origine), [Mes IA installées](#mes-ia), [Retrouver mes IA sur un nouveau PC](#ia-nouveau-pc), [Copier une IA depuis un autre PC](#ia-autres-pc), [Choisir l'IA par défaut](#ia-par-defaut), [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi), [Donner une IA à un sujet](#ia-par-sujet), [Comparer deux IA](#comparer-ia), [Supprimer une IA du PC](#supprimer-ia), [Le moteur Ollama](#moteur-ollama), [Le matériel détecté](#materiel-detecte), [Choisir la carte graphique](#carte-graphique), [Vulkan ou ROCm pour les cartes AMD](#moteur-amd), [Économiser la mémoire de la carte](#economie-vram), [Mesurer la vitesse de l'IA](#mesurer-vitesse), [Installer un modèle précis](#installer-par-nom), [Contexte maximal](#contexte), [Réponse maximale](#reponse-maximale)
 - **[IA en ligne](#theme-04_en_ligne)** : [Autoriser ou couper les IA en ligne](#enligne-activer), [Ajouter la clé d'un hébergeur gratuit](#cle-hebergeur), [Le Routeur Atlas](#routeur), [Les limites gratuites](#quotas), [Les leçons apprises en ligne](#lecons)
@@ -673,7 +673,7 @@ Voir aussi : [Ouvrir et cacher les options du message](#options-message) · [Cho
 <a name="coherence-discussion"></a>
 ### Garder le fil d'une discussion
 
-Si tu écris « cherche la photo » ou « pourquoi ? », Atlas garde la référence dont vous parliez. Il garde les échanges récents, puis priorise des extraits de tes anciennes demandes, contraintes et corrections. Il ne considère pas ses anciennes réponses comme des faits vérifiés.
+Si tu écris « cherche la photo » ou « pourquoi ? », Atlas garde la référence dont vous parliez. Si la discussion porte sur un dossier importé dans ta mémoire, « corrige le code » cherche encore dans ce dossier. Il garde les échanges récents, puis priorise des extraits de tes anciennes demandes, contraintes et corrections. Il ne considère pas ses anciennes réponses comme des faits vérifiés.
 
 **Pourquoi ?** Les longues discussions perdent moins facilement leurs décisions et leurs exigences.
 
@@ -704,7 +704,7 @@ Voir aussi : [Poser une question](#poser-question) · [Agents et skills dans le 
 
 **Exemple** : « Quels sont les documents M1 et M2 ? » : Atlas donne leur titre et dit s'ils viennent de la mémoire ou du trombone.
 
-**Conseil** : Les numéros recommencent à chaque réponse. Si l'IA cite un numéro qui n'existe pas, Atlas te prévient dans « Remarques ».
+**Conseil** : Atlas ne montre à l'IA que quelques passages, jamais toute la mémoire. Si elle dit qu'un document n'existe pas, donne son nom exact. Les numéros recommencent à chaque réponse. Si l'IA cite un numéro qui n'existe pas, Atlas te prévient dans « Remarques ».
 
 Voir aussi : [Importer des documents](#importer-documents) · [Joindre un fichier ou une image](#joindre-fichier) · [La case Mémoire](#memoire-chat) · [Recherche Internet dans le chat](#internet-chat)
 
@@ -974,7 +974,7 @@ Voir aussi : [Corriger Atlas dans la discussion](#corriger-atlas) · [Enseigner 
 <a name="memoire-chat"></a>
 ### La case Mémoire
 
-Cochée, Atlas cherche dans tes notes et tes documents les passages utiles à ta question.
+Cochée, Atlas cherche les passages utiles à ta question dans tes notes, tes documents, les fiches de savoir-faire et les pages apprises.
 
 **Pourquoi ?** Il répond avec tes informations à toi, pas seulement avec ce qu'il a appris.
 
@@ -986,11 +986,11 @@ Cochée, Atlas cherche dans tes notes et tes documents les passages utiles à ta
 
 **Exemple** : « Quelles sont les conventions de mon projet ? » a besoin de la mémoire.
 
-**Conseil** : Une page lue sur le web n'est jointe que si elle partage plusieurs mots avec ta question. Si tu cites une référence, comme « ESP32 », un document qui n'en parle pas est écarté. Les titres utilisés sont sous la réponse. Si une note n'a rien à y faire, supprime-la dans « Mémoire locale », ou décoche la case.
+**Conseil** : Les mots rares comptent plus que les mots courants : nomme ton projet, par exemple « XEL », et Atlas cherche d'abord dans son dossier. Une page lue sur le web n'est jointe que si elle partage plusieurs mots avec ta question. Si tu cites une référence, comme « ESP32 », un document qui n'en parle pas est écarté. Les titres utilisés sont sous la réponse. Si une note n'a rien à y faire, supprime-la dans « Mémoire locale », ou décoche la case.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/memoire-chat.webp" alt="Capture : La case Mémoire" width="620">
 
-Voir aussi : [Ajouter une connaissance](#ajouter-note) · [La mémoire personnelle](#souvenirs)
+Voir aussi : [Ajouter une connaissance](#ajouter-note) · [Importer des documents](#importer-documents) · [La mémoire personnelle](#souvenirs)
 
 <a name="non-censure"></a>
 ### Le niveau : Normal, Non censuré ou Extrême
@@ -1097,7 +1097,51 @@ Glisse des fichiers sur la fenêtre d'Atlas : PDF, Word, Excel, PowerPoint, arch
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/joindre-fichier.webp" alt="Capture : Joindre un fichier ou une image" width="620">
 
-Voir aussi : [Quels fichiers Atlas sait lire et créer](#formats-fichiers) · [Ouvrir un fichier protégé par un mot de passe](#fichier-protege) · [Faire lire une image à Atlas](#images-vision) · [Mes fichiers](#mes-fichiers)
+Voir aussi : [Joindre un dossier entier](#joindre-dossier) · [Quels fichiers Atlas sait lire et créer](#formats-fichiers) · [Ouvrir un fichier protégé par un mot de passe](#fichier-protege) · [Faire lire une image à Atlas](#images-vision) · [Mes fichiers](#mes-fichiers)
+
+<a name="joindre-dossier"></a>
+### Joindre un dossier entier
+
+Donne à Atlas un dossier de ton PC, avec tous ses sous-dossiers, dans la discussion en cours.
+
+**Pourquoi ?** Tu n'as plus à choisir les fichiers un par un. Atlas travaille sur une copie : ton dossier d'origine n'est jamais modifié.
+
+**Comment faire**
+
+- Appuie sur le bouton « Joindre un dossier », juste après le trombone, et choisis ton dossier. Tu peux aussi le glisser sur le chat.
+- Si une fenêtre demande de confirmer l'envoi des fichiers, accepte : ils restent sur ton PC.
+- Attends la fin de la lecture, écris ta demande, puis envoie.
+- Lis « Remarques » sous la réponse : Atlas y nomme les fichiers que l'IA a lus.
+
+**Exemple** : Joins le dossier « XEL », puis écris « Regarde src/server/init.server.luau et ajoute un pistolet, sans rien simplifier ».
+
+**Conseil** : Un gros projet ne tient pas dans une IA. À chaque message, elle reçoit la liste des fichiers et le contenu de ceux qui parlent le plus de ta demande : nomme ceux qui comptent. Pour changer tout un projet, utilise plutôt « Confier un travail ». Maximum : 3 000 fichiers et 100 Mo, 25 Mo par fichier. Atlas laisse de côté les fichiers « .env » (mots de passe), les dossiers techniques comme « .git » ou « node\_modules », et les dossiers vides. « Mes fichiers » est autre chose : ce sont les fichiers qu'Atlas a créés.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/joindre-dossier.webp" alt="Capture : Joindre un dossier entier" width="620">
+
+Voir aussi : [Reprendre un dossier complet en .zip](#dossier-complet) · [Joindre un fichier ou une image](#joindre-fichier) · [Coder avec Atlas dans un dossier](#coder-dossier) · [Importer des documents](#importer-documents)
+
+<a name="dossier-complet"></a>
+### Reprendre un dossier complet en .zip
+
+Quand Atlas écrit plusieurs fichiers, il te les rend dans un seul .zip, chacun dans son dossier.
+
+**Pourquoi ?** Tu décompresses, et tout est déjà à sa place. Si tu avais joint un dossier, tu le retrouves entier : les fichiers changés sont remplacés, les autres sont intacts.
+
+**Comment faire**
+
+- Joins ton dossier, ou demande un projet de plusieurs fichiers.
+- Sous la réponse, ouvre « Voir les fichiers » pour les vérifier.
+- Appuie sur « Télécharger le dossier (.zip) », choisis où l'enregistrer, puis « Télécharger ».
+- Lis le bilan : fichiers modifiés, ajoutés, ou bien plus courts que l'original.
+
+**Exemple** : « Crée un petit jeu en Python avec un dossier src, un dossier tests et un README » : tu reçois un .zip avec ces dossiers. Tu peux aussi écrire ensuite « Mets tout dans un zip ».
+
+**Conseil** : Si Atlas change ton projet en plusieurs messages, le dernier .zip contient tous les changements de la discussion. Un fichier « bien plus court que l'original » a peut-être été simplifié : compare-le avant de remplacer le tien. Un fichier coupé avant la fin n'est pas mis dans le dossier. Si l'IA annonce un .zip vide, Atlas y réunit lui-même les fichiers qu'elle a écrits et nommés. S'il n'en trouve aucun, demande-lui d'écrire chaque fichier en entier, avec son nom. WinZip n'est pas nécessaire : Windows ouvre les .zip.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/dossier-complet.webp" alt="Capture : Reprendre un dossier complet en .zip" width="620">
+
+Voir aussi : [Joindre un dossier entier](#joindre-dossier) · [Télécharger un fichier, compressé ou non](#telecharger) · [Créer un PDF, un Word ou une archive](#creer-document) · [Coder avec Atlas dans un dossier](#coder-dossier)
 
 <a name="formats-fichiers"></a>
 ### Quels fichiers Atlas sait lire et créer
@@ -1132,7 +1176,7 @@ Demande un document dans le chat : Atlas l'écrit et te montre une miniature du 
 - Clique sur la miniature pour l'agrandir. « Voir le texte écrit par Atlas » montre tout le contenu.
 - Appuie sur « Télécharger », ou sur « Enregistrer dans Mes fichiers ».
 - « Exporter en PDF », sous n'importe quelle réponse, en fait un PDF.
-- « Tout télécharger » apparaît quand une réponse contient plusieurs fichiers.
+- Plusieurs fichiers dans une réponse : « Télécharger le dossier (.zip) » les réunit, avec leurs dossiers.
 
 **Exemple** : « Fais-moi un PDF d'une page sur les volcans, avec un tableau des cinq plus hauts. »
 
@@ -1140,7 +1184,7 @@ Demande un document dans le chat : Atlas l'écrit et te montre une miniature du 
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/creer-document.webp" alt="Capture : Créer un PDF, un Word ou une archive" width="620">
 
-Voir aussi : [Quels fichiers Atlas sait lire et créer](#formats-fichiers) · [Télécharger un fichier, compressé ou non](#telecharger) · [Mes fichiers](#mes-fichiers) · [Le panneau d'aperçu](#apercu-artefact)
+Voir aussi : [Reprendre un dossier complet en .zip](#dossier-complet) · [Quels fichiers Atlas sait lire et créer](#formats-fichiers) · [Télécharger un fichier, compressé ou non](#telecharger) · [Mes fichiers](#mes-fichiers) · [Le panneau d'aperçu](#apercu-artefact)
 
 <a name="telecharger"></a>
 ### Télécharger un fichier, compressé ou non
@@ -1331,6 +1375,8 @@ C'est le dossier où Atlas enregistre les fichiers qu'il crée pour toi : Docume
 - Coche plusieurs fichiers, ou « Tout choisir », pour les télécharger ensemble.
 
 **Exemple** : Un fichier remplacé est d'abord copié dans le sous-dossier .versions : tu peux le reprendre.
+
+**Conseil** : Pour donner à Atlas un dossier de ton PC, utilise « Joindre un dossier », juste après le trombone.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/mes-fichiers.webp" alt="Capture : Mes fichiers" width="620">
 
@@ -2114,9 +2160,9 @@ Voir aussi : [Réponse maximale](#reponse-maximale) · [Économiser la mémoire 
 <a name="reponse-maximale"></a>
 ### Réponse maximale
 
-C'est la longueur d'un morceau de réponse. Atlas demande ensuite la suite au modèle, et recolle les morceaux jusqu'à la fin.
+C'est la longueur d'un morceau de réponse. L'IA reprend ensuite son texte là où il s'est coupé, jusqu'à la fin.
 
-**Pourquoi ?** Une réponse peut ainsi dépasser le contexte et faire des milliers de lignes. L'IA relit alors ta demande, le plan de ce qu'elle a écrit et la fin de son texte.
+**Pourquoi ?** Une réponse peut ainsi dépasser le contexte et faire des milliers de lignes. Quand le contexte est plein, l'IA relit ta demande, le plan de ce qu'elle a écrit et la fin de son texte : une courte pause est normale, et la ligne sous la réponse le dit.
 
 **Comment faire**
 
@@ -2126,7 +2172,7 @@ C'est la longueur d'un morceau de réponse. Atlas demande ensuite la suite au mo
 
 **Exemple** : 4 096 tokens pour un long programme, « Automatique » pour le reste.
 
-**Conseil** : Atlas s'arrête seul si l'IA se répète. Pour des réponses plus courtes, change plutôt le « Style ». Ce réglage revient à « Automatique » au redémarrage.
+**Conseil** : Atlas relance l'IA si elle s'arrête au milieu d'un code, et coupe la répétition si elle tourne en rond : une remarque le dit alors à la fin. Pour des réponses plus courtes, change plutôt le « Style ». Ce réglage revient à « Automatique » au redémarrage.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/reponse-maximale.webp" alt="Capture : Réponse maximale" width="620">
 
@@ -2448,11 +2494,11 @@ Atlas découpe tes documents et les garde en mémoire pour toutes tes conversati
 
 **Exemple** : Choisis le dossier « Notices » de ta maison, puis demande « Comment réinitialiser la chaudière ? ».
 
-**Conseil** : Tu peux choisir de nouveau le même dossier plus tard : Atlas ajoute seulement les fichiers nouveaux ou modifiés. L'ancienne version d'un fichier modifié reste, à toi de la supprimer. Les vidéos, la musique et les programmes n'ont pas de texte à lire. Windows lit le texte d'un PDF scanné ou d'une photo, avec parfois des erreurs. Pour un seul message, utilise plutôt le trombone.
+**Conseil** : Écris le nom du dossier dans ta question : Atlas y cherche en premier et s'en souvient dans la suite de la discussion. Il faut au moins cinq fichiers dans ce dossier. Tu peux choisir de nouveau le même dossier plus tard : Atlas ajoute seulement les fichiers nouveaux ou modifiés. L'ancienne version d'un fichier modifié reste, à toi de la supprimer. Les vidéos, la musique et les programmes n'ont pas de texte à lire. Windows lit le texte d'un PDF scanné ou d'une photo, avec parfois des erreurs. Pour une seule discussion, utilise plutôt le trombone ou « Joindre un dossier ».
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/importer-documents.webp" alt="Capture : Importer des documents" width="620">
 
-Voir aussi : [Ajouter une connaissance](#ajouter-note) · [Joindre un fichier ou une image](#joindre-fichier) · [Quels fichiers Atlas sait lire et créer](#formats-fichiers) · [Ajouter des fichiers à un projet](#projet-fichiers)
+Voir aussi : [Ajouter une connaissance](#ajouter-note) · [Joindre un dossier entier](#joindre-dossier) · [Joindre un fichier ou une image](#joindre-fichier) · [Quels fichiers Atlas sait lire et créer](#formats-fichiers) · [Ajouter des fichiers à un projet](#projet-fichiers)
 
 <a name="filtrer-notes"></a>
 ### Retrouver, modifier ou supprimer une note
@@ -2478,12 +2524,12 @@ Atlas retient de courtes phrases sur toi, d'une conversation à l'autre. Elles r
 **Comment faire**
 
 - « Utiliser ma mémoire personnelle » : Atlas s'en sert pour répondre.
-- « Apprendre automatiquement » : il en ajoute seul de temps en temps, quand le moteur est libre. Ses réponses sur une image sont laissées de côté.
+- « Apprendre automatiquement » : il en ajoute seul de temps en temps, juste après une réponse, quand le moteur est libre. L'activité affiche alors « Souvenir retenu ». Ses réponses sur une image sont laissées de côté.
 - « Tout effacer » supprime tous les souvenirs.
 
 **Exemple** : Décoche « Apprendre automatiquement » si tu veux ajouter les souvenirs toi-même.
 
-**Conseil** : Atlas refuse de garder un mot de passe, une clé, un numéro de carte ou un IBAN.
+**Conseil** : Après « Tout arrêter », Atlas n'apprend plus rien seul : appuie sur « Reprendre ». Les conversations exclues ne servent pas aux souvenirs. Atlas refuse de garder un mot de passe, une clé, un numéro de carte ou un IBAN.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/souvenirs.webp" alt="Capture : La mémoire personnelle" width="620">
 

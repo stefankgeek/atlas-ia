@@ -29,10 +29,21 @@ ASKING = set("""atlas bonjour bonsoir salut merci stp svp voir vois voit voyez s
 cherche chercher trouve trouver aide aider parle parler comment combien pourquoi quand quel quelle quels quelles quoi lequel laquelle est sont etre etait avoir avez avons ont ait suis moi toi lui elle elles ils nous vous mon mes ton tes son ses
 notre nos votre vos leur leurs cet cette ces ceci cela une des les aux par pas plus moins tres trop bien mal tout tous toute toutes rien encore deja alors donc mais car sans avec dans sur sous chez vers entre depuis pour que qui dont
 liste besoin chose choses exemple question reponse utilise utiliser utilisation marche marcher fonctionne fonctionner maintenant aujourd hui jour fois petit petite grand grande bon bonne meilleur meilleure nouveau nouvelle
-ecris ecrire cree creer resume resumer traduis the and for how what are you can does this that with from""".split())
+ecris ecrire cree creer font resume resumer traduis the and for how what are you can does this that with from""".split())
 
 # Mots trop courants pour prouver, seuls, qu'une note répond à la question.
 VAGUE = set("document fichier photo image internet explication original source devrai serai fourni page site reel detaille".split())
+
+
+# v0.72.0 : mots de la demande de recherche elle-même (« cherche dans la mémoire locale, je viens d'importer… »). Ils pèsent peu dès qu'un autre mot dit le sujet.
+LIGHT = set("""memoire local locale locaux connaissance importe importer import vien viens vient venir regarde regarder fichier document dossier agent seul voici oui non apprentissage souvenir information info
+original deja disponible contenu contient enregistre retenu appris stocke hier demain matin soir premier premiere""".split())
+
+
+# v0.72.0 : dans un dossier importé, ce qui explique le projet et ce qui n'en est que du remplissage.
+GUIDE = re.compile(r"(?:^|/)(?:readme|index|agents|scripting|guide|functions|events|api|template|architecture|installation)\b[^/]*$")
+API = re.compile(r"(?:^|/)(?:scripting|functions|events|api|agents|template)\b[^/]*$")
+NOISE = re.compile(r"(?:locales?|lang|i18n|translations?)/|(?:words|lang|translation)\w*\.\w+$|-list\.|\.lock$|\.min\.|\.(?:po|json|csv|svg|css)$|(?:^|/)(?:tests?|ci-)[^/]*")
 
 
 def subject(text):
@@ -366,30 +377,98 @@ class Memory:
         asked = subject(query)
         if not asked:
             return []
-        n = len(asked)
-        mine, web = 1 if n < 4 else 2 if n < 9 else 3, n if n < 3 else min(6, math.ceil(n * .6))
+        # v0.72.0 : les mots de la demande pèsent selon leur rareté. Une fiche écrite par Atlas passe un peu plus facilement qu'une page lue.
+        strong = asked - LIGHT or asked
+        value = {w: v if w in strong else v / 5 for w, v in self.weights(asked).items()}
+        n, total = len(strong), sum(v for w, v in value.items() if w in strong)
+        mine = 1 if n < 4 else 2 if n < 9 else 3
         from .fidelite import compact, references
         # Une référence demandée (« esp32 ») doit être dans le texte : « circuit minimum » seul ramenait une notice d'automate.
         exact = [compact(x.split("-")[0]) for x in references(query)]
+        pool = self.retrieve(" ".join([w for w in words(query) if subject(w) & strong] + sorted(strong) + [w + "s" for w in sorted(strong)[:16]]), limit=60)
+        known = {(r["id"], r["text"]) for r in pool}
+        for word in sorted(strong, key=lambda w: -value[w])[:3]:        # le nom d'un document compte autant que son texte
+            pool += [r for r in self._pieces([t["id"] for t in self.titled(word, 40)], 200) if (r["id"], r["text"]) not in known and not known.add((r["id"], r["text"]))]
         out = []
-        for r in self.retrieve(query + " " + " ".join(w + "s" for w in sorted(asked)[:16]), limit=60):
-            read = r["kind"] in ("web automatique", "savoir-faire")
+        for r in pool:
+            sheet = r["kind"] == "savoir-faire"
+            read = sheet or r["kind"] == "web automatique"
             text = r["title"] + "\n" + r["text"]
             if read:                                                # ce qu'Atlas écrit lui-même en tête d'une page ne compte pas
                 text = re.sub(r"(?m)^(Web : |Site \S+ : |Exploration : |(Source|Site appris|Collecté le|Type) : .*$)", "", text)
             common = asked & subject(text)
             if exact and not any(x in compact(text) for x in exact) or common <= VAGUE and not asked <= VAGUE:
                 continue
-            if len(common) >= (web if read else mine) and (not read or {w for w in asked if re.search(r"\d", w)} <= common):       # « esp32 » demandé : la page doit en parler
-                # Couverture de la demande d’abord, puis correspondance du titre.
-                # La similarité lexicale ne remplace jamais le filtre de pertinence :
-                # un document hors sujet ne peut pas entrer par ce classement.
-                title_common = len(asked & subject(r["title"]))
-                out.append((len(common),title_common,r))
-        ranked = [r for _,_,r in sorted(out,key=lambda item:(-item[0],-item[1]))[:limit]]
+            part = sum(value[w] for w in common & strong) / total
+            if read:                                                # « esp32 » demandé : la page doit en parler
+                fits = len(common & strong) >= min(2, n) and part >= (.4 if sheet else .5) and {w for w in strong if re.search(r"\d", w)} <= common
+            else:
+                fits = len(common & strong) >= mine and part >= (.4 if n < 3 else .3)
+            if fits:
+                out.append((sum(value[w] for w in common) * (1.15 if sheet else 1), sum(value[w] for w in asked & subject(r["title"])), r))
+        ranked, count = [], collections.Counter()
+        for *_, r in sorted(out, key=lambda item: (-item[0], -item[1])):
+            count[r["id"]] += 1
+            if count[r["id"]] <= 2:                                 # un seul document ne prend pas toutes les places
+                ranked.append(r)
+        ranked = ranked[:limit]
         for r in ranked:
             paquets.emit("MEM", f"note:{r['id']}", "s:memoire", "Souvenir retrouvé pour une réponse", size=len(r["text"].encode()))
         return ranked
+
+    def weights(self, asked):
+        """v0.72.0 : rareté de chaque mot dans la mémoire. Un mot présent partout ne dit rien, un nom de projet dit tout. Sans index : tous égaux."""
+        if not self.fts:
+            return dict.fromkeys(asked, 1.0)
+        with self.connect() as c:
+            total = c.execute("SELECT count(*) FROM pieces").fetchone()[0]
+            seen = {w: c.execute("SELECT count(*) FROM pieces_fts WHERE pieces_fts MATCH ?", (f'"{w}" OR "{w}s"',)).fetchone()[0] for w in asked}
+        found = {w: math.log(2 + total / (1 + k)) for w, k in seen.items() if k}
+        usual = sum(found.values()) / len(found) if found else 1.0      # un mot absent de la mémoire compte comme un autre, sans tout écraser
+        return {w: found.get(w, usual) for w in asked}
+
+    def titled(self, word, limit=3000):
+        """Documents actifs dont le nom contient ce mot entier."""
+        with self.connect() as c:
+            rows = c.execute("SELECT id,title,kind FROM notes WHERE off=0 AND title LIKE ? LIMIT ?", (f"%{word}%", limit * 3)).fetchall()
+        return [dict(r) for r in rows if word in subject(r["title"].replace("_", " "))][:limit]
+
+    def _pieces(self, notes, limit):
+        out = []
+        with self.connect() as c:
+            for i in range(0, len(notes), 500):
+                some = notes[i:i + 500]
+                out += [dict(r) for r in c.execute(f"SELECT p.text,n.id,n.title,n.kind FROM pieces p JOIN notes n ON n.id=p.note WHERE n.off=0 AND n.id IN ({','.join('?' * len(some))}) ORDER BY p.id LIMIT ?", (*some, limit))]
+        return out[:limit]
+
+    def inside(self, notes, asked, limit=4, code=False):
+        """v0.72.0 : meilleurs passages d'un groupe de documents, deux par document au plus. Les guides passent devant ; traductions, listes et tests, derrière.
+        ``code`` : la personne veut du code, les pages qui décrivent les fonctions passent en premier."""
+        value, scored = self.weights(asked), []
+        total = 1.8 * sum(value.values()) or 1
+        for place, r in enumerate(self._pieces(notes, 8000)):
+            path = r["title"].lower()
+            name, text = subject(path.replace("_", " ")), subject(r["text"])
+            part = sum(v * ((w in text) + .8 * (w in name)) for w, v in value.items()) / total
+            noise = bool(NOISE.search(path))
+            score = part * (.4 if noise else 1) - .1 * noise + .2 * bool(GUIDE.search(path)) + .1 * bool(re.search(r"\.(?:md|pdf|txt|docx)$", path)) + .15 * bool(code and API.search(path))
+            scored.append((score, -path.count("/"), -place, r))
+        out, count = [], collections.Counter()
+        for *_, r in sorted(scored, key=lambda s: s[:3], reverse=True):
+            if count[r["id"]] < 2:
+                count[r["id"]] += 1
+                out.append(r)
+            if len(out) >= limit:
+                break
+        return out
+
+    def wider(self, hit, size):
+        """Le passage trouvé et ce qui le suit dans son document, jusqu'à ``size`` caractères."""
+        if size <= len(hit["text"]):
+            return hit["text"][:size]
+        note = self.get_note(hit["id"])
+        at = note["text"].find(hit["text"][:300]) if note else -1
+        return note["text"][at:at + size] if at >= 0 else hit["text"]
 
     def retrieve(self, query, limit=4):
         terms = set(words(query))

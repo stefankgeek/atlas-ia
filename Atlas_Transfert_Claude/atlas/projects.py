@@ -251,6 +251,8 @@ class Projects:
         text = engine.chat(model, [{"role": "system", "content": MEMORY_PROMPT},
                                    {"role": "user", "content": f"Mémoire actuelle :\n{p['memory'] or '(vide)'}\n\nDerniers échanges :\n{talk[:14000]}"}],
                            num_ctx=8192, num_predict=700)
+        if (getattr(engine, "last_metrics", None) or {}).get("cancelled"):
+            raise ValueError("Relecture coupée par une question : elle sera refaite.")      # v0.72.0 : jamais une mémoire à moitié écrite
         return self.update(pid, {"memory": text.strip()})
 
     def memory_due(self, pid):
