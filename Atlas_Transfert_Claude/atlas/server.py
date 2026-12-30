@@ -45,7 +45,7 @@ from .projects import Projects
 from .online import Online, is_online, local_only
 from .installed import Installed
 from .routeur import Router, detect
-from .uncensored import LEVELS, ask_first, choose, is_uncensored
+from .uncensored import LEVELS, ask_first, choose, is_uncensored, stronger
 from . import vision
 from .lessons import Lessons
 from .neural_live import paquets
@@ -217,7 +217,8 @@ class State:
         """Modèle sans refus du chat (v0.22.0) : taille adaptée à ce PC, recalculée à chaque lecture car le matériel peut changer."""
         from .gpu import load
         if names is None:names=self.engine.tags()
-        return choose(self.engine.refresh_hardware(),set(names),cpu_only=load(self.path)["device"]=="cpu",preferred=self.hub.config()["libre"])
+        hw,cpu=self.engine.refresh_hardware(),load(self.path)["device"]=="cpu"
+        return {**choose(hw,set(names),cpu_only=cpu,preferred=self.hub.config()["libre"]),"stronger":stronger(hw,self.hub.selection()["models"],set(names),cpu)}
 
     def install_uncensored(self):
         """Télécharge la taille conseillée. L'interface a déjà demandé l'accord."""

@@ -1,8 +1,9 @@
 """v0.22.0 : niveaux « Non censuré » et « Extrême ». Aucun téléchargement réel, aucun modèle lancé."""
+import json
 import unittest
 from unittest.mock import patch
 
-from atlas import assistant, ollama, uncensored
+from atlas import assistant, hub, ollama, uncensored
 from atlas.ollama import OllamaError
 from atlas.online import local_only
 from atlas.resources import select_installed
@@ -45,6 +46,41 @@ class ChoiceTests(unittest.TestCase):
         moins = uncensored.choose(small, {BIG})       # carte retirée : le gros ne sert plus
         self.assertEqual((moins["model"], moins["recommended"]["name"], moins["too_big"]), (None, SMALL, True))
         self.assertEqual(uncensored.choose(small, {BIG, SMALL})["model"]["name"], SMALL)
+
+
+class StrongerTests(unittest.TestCase):
+    """v0.71.0 : une IA plus forte, au choix. La taille conseillée ne change pas."""
+    MODELS = json.loads(hub.BUNDLED.read_text(encoding="utf-8"))["models"]
+
+    def pick(self, machine, installed=(), **options):
+        return uncensored.stronger(machine, self.MODELS, set(installed), **options)
+
+    def test_carte_16_go(self):
+        hw = {"ram": 32, "ram_free": 20, "gpu_other": [{"vram": 16, "vendor": "amd"}]}
+        r = self.pick(hw)
+        self.assertIn("Qwen3.8-27B", r["name"])
+        self.assertTrue(uncensored.is_uncensored(r["name"]))
+        self.assertFalse(r["installed"])
+        self.assertIn("presque toute ta carte de 16 Go", r["warning"])
+        self.assertNotIn("mémoire vive libre", r["warning"])
+        self.assertEqual(uncensored.choose(hw, {BIG, r["name"]})["model"]["name"], BIG)       # la 14B reste par défaut
+        self.assertEqual(uncensored.choose(hw, {BIG, r["name"]}, preferred=r["name"])["model"]["name"], r["name"])
+        self.assertTrue(self.pick(hw, [r["name"]])["installed"])
+
+    def test_memoire_juste(self):
+        self.assertIn("2,5 Go de mémoire vive libre", self.pick({"ram": 32, "ram_free": 2.5, "gpu_other": [{"vram": 16}]})["warning"])
+
+    def test_jamais_trop_grosse(self):
+        self.assertIsNone(self.pick({"ram": 4}))
+        self.assertIsNone(self.pick({}))
+        for hw, _ in MACHINES.values():
+            r = self.pick(hw)
+            if r:
+                self.assertNotEqual(hub.fit(hw, r["gb"])[0], "erreur")
+
+    def test_processeur_seul(self):
+        r = self.pick({"ram": 15.7, "gpu_other": [{"vram": 16}]}, cpu_only=True)
+        self.assertNotIn("27B", (r or {}).get("name", ""))
 
 
 class ReservedForChatTests(unittest.TestCase):
@@ -93,6 +129,15 @@ class ServerTests(ServerBase):
 
     def ask(self, status=200, **kw):
         return super().ask("Bonjour", status, **{"model": "auto", "skills_mode": "off", **kw})
+
+    def test_plus_forte_proposee_sans_etre_imposee(self):
+        self.names = ["qwen3:4b", BIG]
+        view = self.state.uncensored_view()
+        self.assertEqual((view["model"]["name"], view["stronger"]["installed"]), (BIG, False))
+        self.names.append(view["stronger"]["name"])
+        self.assertEqual(self.state.uncensored_view()["model"]["name"], BIG)
+        self.state.hub.use_free(view["stronger"]["name"])
+        self.assertEqual(self.state.uncensored_view()["model"]["name"], view["stronger"]["name"])
 
     def test_chat(self):
         with patch.object(self.state.evolutive, "observe") as observe:

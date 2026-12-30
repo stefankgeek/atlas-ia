@@ -14,6 +14,7 @@ Cas réel : à « tu as énormément simplifié le code », l'IA sans refus déf
 - **Un gros fichier est mieux choisi** : plan, début et passages liés à la demande, au lieu du seul début. Un petit fichier laisse sa place aux grands.
 - **« Trop simplifié »** : l'IA doit relire l'original, nommer ce qu'elle a perdu et refaire la version complète. Sans original, elle doit le demander au lieu de l'inventer.
 - **Réponse en français** : une réponse partie en chinois est redemandée une fois, et n'est plus relue ensuite. Demander une traduction ou une autre langue reste possible.
+- **Une IA sans refus plus forte, au choix** : au niveau « Non censuré », le bandeau propose Qwen3.8 27B compacte (12,7 Go) sur une carte de 16 Go. La 14B reste celle par défaut, rien n'est téléchargé sans accord, et Atlas prévient si la mémoire est juste.
 
 Limites : essayé avec un faux moteur, pas avec l'IA de 14 milliards ni avec le projet XEL. Un projet plus grand que le contexte ne tient toujours pas en entier. Code : `atlas/reprise.py`. Tests : `tests/test_reprise.py`.
 

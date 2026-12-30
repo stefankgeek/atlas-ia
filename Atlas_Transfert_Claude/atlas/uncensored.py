@@ -66,6 +66,27 @@ def choose(hw, installed, cpu_only=False, preferred=""):
     return {"model": row(usable[-1] if usable else None), "recommended": row(best), "too_big": any(n in installed for n in order[order.index(best) + 1:])}
 
 
+def stronger(hw, models, installed, cpu_only=False):
+    """v0.71.0 : IA sans refus du catalogue qui remplace la taille conseillée et tient sur ce PC, ou None. Proposée, jamais imposée ni téléchargée d'office."""
+    from .hub import fit
+    if cpu_only:
+        hw = {**hw, "gpu": [], "gpu_other": []}
+    best = recommend(hw)[0]
+    rows = [m for m in models if m.get("uncensored") and not m.get("engine") and best in m.get("replaces", []) and fit(hw, m["gb"])[0] != "erreur"]
+    if not rows:
+        return None
+    m = max(rows, key=lambda x: x["rank"])
+    state, why = fit(hw, m["gb"])
+    vram = max((float(g.get("vram", 0) or 0) for g in [*(hw.get("gpu") or []), *(hw.get("gpu_other") or [])]), default=0)
+    free = hw.get("ram_free")
+    notes = [why] if state != "ok" else []
+    if state == "ok" and vram and m["gb"] > vram * 0.7:
+        notes.append(f"Elle remplira presque toute ta carte de {vram:.0f} Go : ferme les jeux et les gros programmes, sinon elle sera lente.")
+    if free is not None and float(free) < 4:
+        notes.append(f"Il ne reste que {float(free):.1f} Go de mémoire vive libre en ce moment.".replace(".", ",", 1))
+    return {"name": m["id"], "label": m["label"], "gb": m["gb"], "installed": m["id"] in installed, "warning": " ".join(notes)}
+
+
 def ask_first(tools):
     """Connecteurs : sans refus du modèle, chaque appel d'outil demande l'accord, même ceux réglés sur « Toujours »."""
     return {name: {**info, "policy": "ask"} for name, info in tools.items()} if tools else tools

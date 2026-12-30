@@ -1006,11 +1006,12 @@ Le menu « Niveau » règle la liberté de ton d'Atlas dans le chat. Il revient 
 - « Non censuré » : presque tous les sujets, sans morale ; un danger réel est encore signalé.
 - « Extrême » : sans avertissement ni détour, y compris des sujets crus ou sombres et la fiction pour adultes. Atlas te demande de confirmer.
 - La première fois, accepte le téléchargement : Atlas propose la taille adaptée à ce PC.
+- Si une IA plus forte tient sur ton PC, le bandeau montre « Plus forte ». Accepte le téléchargement, puis appuie sur « Utiliser ».
 - Un bandeau reste affiché, rouge pour « Extrême ». Remets « Normal » pour retrouver ton modèle.
 
-**Exemple** : Carte de 16 Go : Qwen3 14B (9 Go). Carte de 8 Go : Qwen3 8B (5 Go). Petit PC sans carte : 0.6B ou 1.7B.
+**Exemple** : Carte de 16 Go : Qwen3 14B (9 Go). Carte de 8 Go : Qwen3 8B (5 Go). Petit PC sans carte : 0.6B ou 1.7B. Plus forte, au choix, pour une carte de 16 Go : Qwen3.8 27B compacte (12,7 Go).
 
-**Conseil** : Le guide « Premiers pas » explique aussi ces niveaux. Ce modèle n'est pas plus intelligent et se trompe plus souvent : vérifie ce qui touche à la santé, à l'argent ou à la loi. À tous les niveaux, Atlas a pour consigne de refuser d'aider à causer un tort grave à quelqu'un (armes, virus, piratage d'autrui) et tout contenu sexuel impliquant un mineur. Le Professeur, l'explorateur, le Labo, le Studio et l'entraînement gardent le modèle normal. Les connecteurs demandent toujours ton accord. Si tu changes de matériel, Atlas te propose une autre taille.
+**Conseil** : Le guide « Premiers pas » explique aussi ces niveaux. Ce modèle n'est pas plus intelligent et se trompe plus souvent : vérifie ce qui touche à la santé, à l'argent ou à la loi. À tous les niveaux, Atlas a pour consigne de refuser d'aider à causer un tort grave à quelqu'un (armes, virus, piratage d'autrui) et tout contenu sexuel impliquant un mineur. Le Professeur, l'explorateur, le Labo, le Studio et l'entraînement gardent le modèle normal. Les connecteurs demandent toujours ton accord. L'IA « Plus forte » peut remplir presque toute la carte : Atlas te prévient avant. Pour revenir à l'autre, ouvre « Mes IA installées » et appuie sur « Utiliser ». Si tu changes de matériel, Atlas te propose une autre taille.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/non-censure.webp" alt="Capture : Le niveau : Normal, Non censuré ou Extrême" width="620">
 
