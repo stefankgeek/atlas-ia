@@ -13,6 +13,7 @@ Avant / après (diff) | Vue des lignes retirées, en rouge, et ajoutées, en ver
 Bac à sable | Espace isolé où un programme peut tourner sans toucher au reste du PC. | docker
 Benchmark | Mesure de vitesse faite dans des conditions identiques. | mesurer-vitesse
 Bits | Précision avec laquelle chaque nombre d'une IA est gardé. Plus il y en a, plus l'IA est juste et lourde. | bits-ia
+Boules de transfert | Dans Neural Live, points qui circulent autour du processeur et de la carte graphique. Leur nombre et leur vitesse suivent le travail mesuré. | neural-live
 Brique | Une chose créée par Atlas, que tu peux éteindre, rallumer ou supprimer : un réseau, un skill, des notes. | creations
 Broche | Point de connexion d'un composant. R1.2 est la broche 2 du composant R1. | pcb-corriger
 Cache KV | Mémoire de la conversation en cours. Une IA répartie en garde un morceau sur chaque appareil. | parc-ia

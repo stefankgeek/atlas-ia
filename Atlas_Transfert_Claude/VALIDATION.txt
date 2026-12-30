@@ -1030,3 +1030,8 @@ Relecture et index visibles (v0.75.1-exp), 30/12/2026 :
 - Simulé dans tests/test_suivi.py : mémoire basse puis revenue, disque plein, textes en double, reprise d'une sauvegarde sur un autre PC, index abîmé.
 - Suite complète sous Linux, fichier par fichier : 120 fichiers. Un seul en échec, test_puissance, corrigé puis refait.
 - NON vérifié : la place gagnée en mémoire vive sur un vrai PC Windows avec une grosse IA, llama.cpp sous Windows avec ce réglage, la durée d'un index de dizaines de milliers de textes.
+
+Transferts du processeur et de la carte graphique en 3D (v0.75.2-exp), 30/12/2026 :
+- Chromium avec des compteurs Windows fictifs (moteurs 3D, Copy et Compute) : boules vues sur les liaisons du processeur et de la carte, thèmes clair et sombre, vue d'ensemble, région et carte graphique. 14 liaisons animées, 30 images par seconde, environ 1,3 ms de préparation par image.
+- Suite complète sous Linux, fichier par fichier : 1 937 tests, aucun échec, 56 ignorés (PyTorch absent ici).
+- NON vérifié : un vrai PC Windows avec sa vraie carte graphique, et le moteur « Copy » d'une carte AMD pendant une réponse.

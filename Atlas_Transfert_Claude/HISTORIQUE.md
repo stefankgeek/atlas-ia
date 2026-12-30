@@ -6,6 +6,16 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.75.2 : les transferts du processeur et de la carte graphique en 3D
+
+- **Le processeur est relié** aux programmes d'Atlas qui s'en servent, à la mémoire vive et à la carte graphique. Avant, il n'avait que ses cœurs.
+- **Des boules de transfert** circulent sur ces liaisons, sur celles de la carte graphique avec ses moteurs, sa mémoire vidéo et les programmes. Plus le travail mesuré est fort, plus elles sont nombreuses et rapides. Au repos, aucune.
+- **« Transferts en cours »** : clique le processeur, la carte ou un programme pour lire la mesure de chaque liaison.
+
+Limites : Windows ne compte pas ces transferts un par un. Une boule n'est donc pas un paquet précis, et son sens n'est pas mesuré. Entre le processeur et la carte, les boules suivent le moteur « Copy » de la carte : sans cette mesure, le trait reste sans boule.
+
+Code : `atlas/neural_live/carte.py`, `atlas/static/neural.js`. Tests : `tests/test_neural_live.py`. Mode d'emploi : fiche « Atlas Neural Live ».
+
 ## Nouveau v0.75.1 : relecture et index visibles, sans bloquer le PC
 
 ### Tu vois ce qui se passe

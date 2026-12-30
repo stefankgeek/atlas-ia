@@ -22,7 +22,8 @@ from .paquets import BUS, KEEP
 
 REGIONS = {"orch": "Orchestration", "calcul": "Calcul CPU et GPU", "ia": "Modèles et experts", "appr": "Apprentissage", "mem": "Mémoire", "res": "Réseau", "stock": "Stockage"}
 STATES = {"a": "Actif", "v": "En veille", "h": "Hors ligne"}
-LINKS = ("contient", "lancé par", "calcule sur", "occupe la mémoire de", "connecté à", "suivi de", "s'appuie sur", "rangé dans", "hébergé par", "a appris de")
+LINKS = ("contient", "lancé par", "calcule sur", "occupe la mémoire de", "connecté à", "suivi de", "s'appuie sur", "rangé dans", "hébergé par", "a appris de", "échange avec")
+EXCHANGE = 10                # processeur, mémoires et cartes : les données y passent dans les deux sens
 MIN = 0.9                      # deux vues ouvertes partagent la même mesure
 WATCHED = 30                   # secondes après la dernière lecture
 MAX_NOTES, MAX_EXPERTS = 240, 1200
@@ -314,6 +315,7 @@ class Live:
                bars=[("CPU", cpu["percent"])])
         for i, v in enumerate(used):
             m.node(f"coeur:{i}", "calcul", "Cœur CPU", f"Cœur {i}", "cpu", 1, v, w=.55, facts=[("Occupation", pct(v))], bars=[("CPU", None if v is None else 100 * v)])
+            m.link("cpu", f"coeur:{i}", 0, v)
         detail = self.state.load.detail()
         engines, held, cards = {}, {}, {}
         if detail:
@@ -329,15 +331,23 @@ class Live:
             m.node(gid, "calcul", "Carte graphique", g["name"], None, 0, a, w=1, facts=[("Occupation", pct(a)), ("Mémoire vidéo", f"{g['vram_used'] if g['vram_used'] is not None else '?'} sur {g['vram_total']} Go")], bars=[("GPU", g["percent"]), ("VRAM", g["vram_percent"])])
             v = None if g["vram_percent"] is None else g["vram_percent"] / 100
             m.node(f"vram:{i}", "mem", "Mémoire vidéo", "VRAM · " + g["name"], None, 0, v, w=min(1, .4 + g["vram_total"] / 32), facts=[("Utilisée", f"{g['vram_used'] if g['vram_used'] is not None else '?'} sur {g['vram_total']} Go")], bars=[("VRAM", g["vram_percent"])])
-            m.link(gid, f"vram:{i}", 0)
-        same = {}
+            # Ni Windows ni la carte ne donnent ces débits en octets : le poids d'un lien est l'occupation mesurée de celui qui calcule.
+            m.link(gid, f"vram:{i}", EXCHANGE, a)
+        same, copies = {}, {}
         for (luid, n), e in sorted(engines.items()):
             if luid in names:
                 same[luid, e["type"]] = same.get((luid, e["type"]), 0) + 1
                 v = min(1.0, e["load"] / 100)
                 m.node(f"moteur:{names[luid]}:{n}", "calcul", "Moteur de la carte graphique", f"{e['type']} (n° {n})", f"gpu:{names[luid]}", 1, v, w=.35, facts=[("Occupation", pct(v)), ("Programmes qui s'en servent", len(e["pids"]))], bars=[("GPU", 100 * v)])
+                m.link(f"gpu:{names[luid]}", f"moteur:{names[luid]}:{n}", 0, v)
+                if "copy" in e["type"].lower():            # le moteur qui déplace les données entre la mémoire vive et la carte
+                    copies[names[luid]] = max(copies.get(names[luid], 0.0), v)
+        for i in range(len(load["gpus"])):
+            m.link("cpu", f"gpu:{i}", EXCHANGE, copies.get(i))
+            m.nodes[m.index[f"gpu:{i}"]]["f"].append(("Copies avec la mémoire vive", pct(copies.get(i))))
         ram = load["ram"]
         m.node("ram", "mem", "Mémoire vive", "RAM", None, 0, ram["percent"] / 100, w=1, facts=[("Utilisée", f"{ram['used']} sur {ram['total']} Go")], bars=[("RAM", ram["percent"])])
+        m.link("cpu", "ram", EXCHANGE, None if cpu["percent"] is None else cpu["percent"] / 100)
         return names, engines, held
 
     def _process(self, m, load, names, engines, held):
@@ -366,6 +376,7 @@ class Live:
                           ("Lecture et écriture", UNKNOWN if p["io"] is None else size(p["io"]) + "/s"), ("Fils d'exécution", len(p["threads"]))],
                    bars=[("CPU", None if a is None else 100 * a), ("GPU", None if gpu is None else min(100, gpu)), ("RAM", 100 * p["ram"] / total), ("VRAM", None if vram is None or not load["gpus"] else min(100, 100 * vram / (load["gpus"][0]["vram_total"] * 2 ** 30 or 1)))])
             m.link(ident, "ram", 3, p["ram"] / total)
+            m.link(ident, "cpu", 2, a)
             for (luid, n), e in engines.items():
                 if luid in names and e["pids"].get(pid, 0) >= .5:
                     self.linked[ident, f"moteur:{names[luid]}:{n}"] = now          # gardé quelques secondes : un lien ne clignote pas

@@ -145,6 +145,30 @@ class LiveTests(test_plus.Base):
         self.assertEqual({n[1] for n in nodes} - {"ia"}, set(carte.REGIONS) - {"ia"})       # aucune IA installée ici : la région reste vide, rien n'est inventé
         self.assertNotIn("ia", {n[1] for n in nodes})
 
+    def flows(self, load, detail, **kw):
+        """Poids de chaque liaison du processeur et de la carte graphique : {(de, vers, relation): %}."""
+        with patch.object(self.state.load, "read", lambda: load), patch.object(self.state.load, "detail", lambda: detail):
+            d = self.full(**kw)
+        ids = [n[0] for n in d["nodes"]]
+        self.assertEqual(len(d["links"]), len(d["l"]))
+        return d, {(ids[a], ids[b], carte.LINKS[k]): v for (a, b, k), v in zip(d["links"], d["l"])}
+
+    def test_transferts_du_processeur_et_de_la_carte(self):
+        load = {"cpu": {"percent": 23, "threads": 16}, "ram": {"percent": 41, "used": 13.1, "total": 31.9}, "gpus": [{"name": "Carte", "percent": 64, "vram_used": 6.2, "vram_total": 8.0, "vram_percent": 78}]}
+        luid, pid = "luid_0x00000000_0x0000ABCD_phys_0", os.getpid()
+        rows = [(f"pid_{pid}_{luid}_eng_{n}_engtype_{kind}", v) for n, kind, v in ((0, "3D", 0.0), (1, "Copy", 18.0), (2, "Compute 0", 64.0))]
+        d, link = self.flows(load, ([{"luid": (0, 0xABCD), "name": "Carte", "total": 8 << 30}], rows, []), selected="gpu:0")
+        self.assertIn(("serveur", "cpu", "calcule sur"), link)                    # le processeur n'est plus isolé
+        self.assertEqual((link["cpu", "ram", "échange avec"], link["gpu:0", "vram:0", "échange avec"], link["cpu", "gpu:0", "échange avec"]), (23, 64, 18))
+        self.assertEqual((link["gpu:0", "moteur:0:2", "contient"], link["serveur", "moteur:0:2", "calcule sur"], link["gpu:0", "moteur:0:0", "contient"]), (64, 64, 0))
+        self.assertEqual(sum(a == "cpu" and b.startswith("coeur:") for a, b, _ in link), os.cpu_count())
+        self.assertIn(["Copies avec la mémoire vive", "18 %"], d["detail"]["facts"])
+        # Sans compteur : le trait existe, mais aucun débit n'est inventé.
+        load["cpu"]["percent"] = load["gpus"][0]["percent"] = None
+        d, link = self.flows(load, None, selected="gpu:0")
+        self.assertEqual({link["cpu", "ram", "échange avec"], link["gpu:0", "vram:0", "échange avec"], link["cpu", "gpu:0", "échange avec"]}, {-1})
+        self.assertIn(["Copies avec la mémoire vive", "non mesurable"], d["detail"]["facts"])
+
     def test_ni_titre_ni_texte(self):
         self.state.memory.add_note("Zorglub confidentiel", "le code du coffre est zorglub", "note")
         self.state.memory.relevant("quel est le code du coffre")
@@ -487,6 +511,13 @@ class ScreenTests(unittest.TestCase):
         for name in carte.REGIONS.values():
             self.assertIn(f'name:"{name}"', js)
         self.assertEqual(set(re.findall(r"[A-Z]{3,5}(?=:\")", js.split("TYPES={")[1].split("}")[0])), set(paquets.TYPES))
+
+    def test_boules_seulement_sur_un_travail_mesure(self):
+        js = (STATIC / "neural.js").read_text(encoding="utf-8")
+        flows = {carte.LINKS[int(k)] for k in re.search(r"FLOWS=new Set\(\[([\d,]+)\]\)", js)[1].split(",")}
+        self.assertEqual(flows, {"contient", "calcule sur", "échange avec"})      # une place occupée en mémoire n'est pas un transfert
+        self.assertEqual(len(re.search(r"LINKS=\[(.*?)\]", js)[1].split('","')), len(carte.LINKS))
+        self.assertIn("level=l[x.at]>0?", js)
 
     def test_un_seul_ecran_pour_les_deux_fenetres(self):
         page = (STATIC / "neural.html").read_text(encoding="utf-8")

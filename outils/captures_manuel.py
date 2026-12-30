@@ -224,6 +224,17 @@ def neural(state):
     state.neural_live._models = lambda: {"installed": [{"name": name, "size": 18.6e9, "digest": "x"}], "loaded": {name: {"engine": "ollama", "size": 19.5e9, "vram": 6.2e9, "ctx": 8192}},
                                          "info": {name: {"layers": 48, "experts": 16, "used": 8, "width": 2048, "heads": 32, "file": ""}}}
 
+    # Un moteur fictif qui calcule sur le processeur et sur la carte, avec les compteurs tels que Windows les donne.
+    real, luid = systeme.Processes.read, "luid_0x00000000_0x0000ABCD_phys_0"
+    shares = ((9999, 0, "3D", 6.0), (9999, 1, "Copy", 18.0), (9999, 2, "Compute 0", 64.0))
+
+    def family(self, root):
+        rows = real(self, root)
+        return rows and [*rows, {"pid": 9999, "parent": root, "name": "ollama.exe", "ram": 9 << 30, "private": 9 << 30, "created": 1.0, "cpu": 4.2, "io": 0.0, "threads": []}]
+    systeme.Processes.read = family
+    state.load.detail = lambda: ([{"luid": (0, 0xABCD), "name": LOAD["gpus"][0]["name"], "total": 8 << 30}],
+                                 [(f"pid_{pid}_{luid}_eng_{n}_engtype_{kind}", load) for pid, n, kind, load in shares], [(f"pid_9999_{luid}", 6.2 * 2 ** 30)])
+
     def talk():
         from atlas.neural_live.paquets import emit
         ask = b'{"model":"qwen3-moe:30b","messages":[{"role":"user","content":"Explique les trous noirs"}],"stream":true}'
