@@ -1086,3 +1086,4 @@ details.expert>summary:hover{color:var(--ink)}
 .skill-choice .source-row,#select-rows .source-row{margin-top:8px;flex-wrap:wrap}
 .skill-choice [aria-pressed=true],#select-rows [aria-pressed=true]{background:var(--soft);color:var(--accent-text)}
 #index-bar{margin:8px 0}
+#reread-progress,#reread-list{overflow-wrap:anywhere}#reread-list{max-height:440px;overflow:auto}

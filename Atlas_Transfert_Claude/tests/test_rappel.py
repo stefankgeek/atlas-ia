@@ -69,6 +69,43 @@ class Rappel(unittest.TestCase):
         self.assertLess(len(rappel.block(self.m, hits, found, 0)), 6500)     # petit contexte : 1000 caractères par extrait
         self.assertEqual(rappel.block(self.m, [], {}, 5000), "")
 
+    def test_reprends_tout_le_code_ne_change_pas_de_projet(self):
+        """Cas réel : « complète-le au maximum » a ramené le dossier « Exemple_Complete » dans une discussion sur FiveM."""
+        for name in ("index.html", "ecu.js", "remote.html"):
+            self.m.add_note("Downloads/Exemple_Complete/" + name, "code complet, au maximum, dans son intégralité", "document")
+        ask = "reprend moi tou le code dans l integralité et complete le au maximum"
+        self.assertEqual(self.titles(ask), [])
+        self.assertEqual(self.titles(ask, [u("bonjour"), u("reprend les code corrirege les moi")]), [])
+        for i in range(4):
+            self.m.add_note(f"Savoir-faire forum.exemple.re : Pannes ({i})", "Erreurs de FiveM et leurs solutions.", "savoir-faire")
+        self.m.add_note("Savoir-faire sixo.com : Écosystème GTA 6", "Passer un script FiveM vers GTA 6 avec un adaptateur.", "savoir-faire")
+        self.m.add_note("Savoir-faire sixo.com : Couleurs", "Palette du site.", "savoir-faire")
+        old = [u("https://sixo.com/createur que vois tu sur ce site ?"), u("fais un convertisseur de fivem vers gta6 avec forum.exemple.re"),
+               u("« Refais generator.zip. Donne chaque fichier en entier, avec son chemin complet, par exemple src/main.lua. »")]
+        found = self.titles(ask, old)
+        self.assertEqual({t.split(" : ")[0] for t in found}, {"Savoir-faire forum.exemple.re", "Savoir-faire sixo.com"})
+        self.assertIn("Savoir-faire sixo.com : Écosystème GTA 6", found[:2])
+        # Un autre sujet, ou une demande qui se suffit, ne garde pas ces sites.
+        self.assertEqual(self.titles("corrige le code de mon capteur DHT22 sur esp32", old), [])
+        self.assertEqual(self.titles("comment relancer la chaudière ?", old), ["Chaudière"])
+
+    def test_une_annonce_du_forum_passe_apres_les_pages_utiles(self):
+        self.m.add_note("Site forum.exemple.re : [FREE] Balance routière - FiveM Releases", "fxmanifest fivem ressource gratuite", "web automatique")
+        self.m.add_note("Site docs.exemple.net : Manifeste", "fxmanifest fivem ressource", "web automatique")
+        self.assertEqual(self.titles("fxmanifest fivem ressource")[0], "Site docs.exemple.net : Manifeste")
+
+    def test_le_contenu_decide_pas_le_nom_du_fichier(self):
+        for i in range(6):
+            self.m.add_note(f"Downloads/recettes-soleil/tarte{i}.txt", "Farine, beurre, pommes, cuire 40 minutes.", "document")
+        for i in range(9):
+            self.m.add_note(f"Journal {i}", "Un beau soleil ce matin sur la terrasse.", "note")
+        self.m.add_note("Downloads/turbine.html", "Page de garde.", "document")
+        self.m.add_note("Downloads/moteurs.txt", "La turbine tourne à 3000 tours.", "document")
+        self.assertEqual(rappel.folder(self.m, "le soleil se lève à quelle heure")[0], "")        # mot courant : pas un projet
+        self.assertEqual(self.titles("turbine"), ["Downloads/moteurs.txt"])
+        self.assertIn("Downloads/turbine.html", self.titles("ouvre turbine.html"))                 # nom donné en entier
+        self.assertEqual(rappel.folder(self.m, "zorg")[0], "zorg")
+
     def test_document_eteint_jamais_cite(self):
         with self.m.connect() as c:
             c.execute("UPDATE notes SET off=1 WHERE title LIKE 'Downloads/%'")

@@ -28,6 +28,7 @@ NAME = re.compile(r"[a-z0-9][a-z0-9_-]{0,63}")
 MAX_FILE = 256 * 1024
 MAX_DESCRIPTION = 1024
 FILTERS = ("all", "enabled", "builtin", "user", "lib")
+VERDICTS = ("conseillee", "verifier", "deconseillee")      # v0.73.0 : avis donnés par la relecture (relecture.py)
 
 
 def slug(value):
@@ -133,6 +134,7 @@ class Library:
         self.state_path = self.path / "skills_state.json"
         self.lock = threading.RLock()
         self.items = None
+        self.review = lambda item: None            # v0.73.0 : avis de la relecture, branché par relecture.Reviewer
         self.undo, self.on_change = None, None      # v0.70.0 : dernier geste groupé ; l'index se met à jour
         self.state = {"enabled": {}, "starter_applied": []}
         try:
@@ -154,7 +156,8 @@ class Library:
         try:
             if file.stat().st_size > MAX_FILE:
                 return None
-            meta, body = parse(file.read_text(encoding="utf-8", errors="replace"))
+            text = file.read_text(encoding="utf-8", errors="replace")
+            meta, body = parse(text)
         except OSError:
             return None
         name, description = str(meta.get("name", "")).strip(), " ".join(str(meta.get("description", "")).split())
@@ -165,7 +168,8 @@ class Library:
                 "category": str(meta.get("category", "") or meta.get("categorie", ""))[:60],
                 "tools": meta.get("tools", ""), "source": "Atlas" if origin == "builtin" else "Moi",
                 "license": "Atlas" if origin == "builtin" else "Personnel", "url": "",
-                "scripts": False, "size": len(body)}
+                "scripts": False, "size": len(body),
+                "mark": hashlib.sha256(text.encode("utf-8", "replace")).hexdigest()[:20]}      # change avec le texte ; pareil pour deux copies
         if isinstance(item["tools"], list):
             item["tools"] = ", ".join(map(str, item["tools"]))
         item["tools"] = str(item["tools"])[:200]
@@ -253,7 +257,8 @@ class Library:
         return item["origin"] != "lib" if v is None else v
 
     def public(self, item):
-        out = {k: v for k, v in item.items() if k != "file"}
+        out = {k: v for k, v in item.items() if k not in ("file", "mark")}
+        out["relecture"] = self.review(item)
         out["enabled"] = self.enabled(item)
         out["editable"] = item["origin"] == "user"
         return out
@@ -268,12 +273,14 @@ class Library:
             row["enabled"] += self.enabled(it)
         return c
 
-    def _matching(self, kind, query, filter):
-        """Fiches de l'onglet qui répondent à la recherche et au filtre, dans l'ordre d'affichage."""
+    def _matching(self, kind, query, filter, avis=""):
+        """Fiches de l'onglet qui répondent à la recherche, au filtre et à l'avis de la relecture, dans l'ordre d'affichage."""
         if kind not in KINDS:
             raise ValueError("Type inconnu.")
         if filter not in FILTERS:
             raise ValueError("Filtre inconnu.")
+        if avis not in ("", "aucun", *VERDICTS):
+            raise ValueError("Avis inconnu.")
         words = [w for w in str(query).lower().split() if w][:8]
         rows = []
         for it in self._all().values():
@@ -282,6 +289,8 @@ class Library:
             if filter == "enabled" and not self.enabled(it):
                 continue
             if filter in ("builtin", "user", "lib") and it["origin"] != filter:
+                continue
+            if avis and (self.review(it) or {}).get("avis", "aucun") != avis:
                 continue
             if words:
                 hay = " ".join((it["name"], it["description"], it["category"], it["source"])).lower()
@@ -294,18 +303,28 @@ class Library:
         rows.sort(key=lambda r: r[:3])
         return [r[3] for r in rows]
 
-    def list(self, kind="skill", query="", filter="all", offset=0, limit=50):
-        rows = self._matching(kind, query, filter)
+    def list(self, kind="skill", query="", filter="all", offset=0, limit=50, avis=""):
+        every = self._matching(kind, query, filter)
+        votes = {v: {"total": 0, "enabled": 0} for v in ("aucun", *VERDICTS)}       # sur la recherche et le filtre, quel que soit l'avis choisi
+        rows = []
+        for i in every:
+            mine = (self.review(i) or {}).get("avis", "aucun")
+            votes[mine]["total"] += 1
+            votes[mine]["enabled"] += self.enabled(i)
+            if avis in ("", mine):
+                rows.append(i)
+        if avis not in ("", *votes):
+            raise ValueError("Avis inconnu.")
         offset, limit = max(0, int(offset)), max(1, min(200, int(limit)))
         return {"total": len(rows), "on": sum(map(self.enabled, rows)), "offset": offset, "items": [self.public(i) for i in rows[offset:offset + limit]],
-                "counts": self.counts(), "undo": self.undo["count"] if self.undo else 0}
+                "counts": self.counts(), "avis": votes, "undo": self.undo["count"] if self.undo else 0}
 
-    def set_many(self, kind, query, filter, value, confirm=False):
+    def set_many(self, kind, query, filter, value, confirm=False, avis=""):
         """« Tout sélectionner » ou « Tout désélectionner » : toute la liste filtrée, pas seulement la page visible.
 
         Allumer des fiches importées, que personne n'a relues, demande un accord. Rien n'est lancé : une fiche allumée peut seulement être choisie."""
         with self.lock:
-            rows = [i for i in self._matching(kind, query, filter) if self.enabled(i) != bool(value)]
+            rows = [i for i in self._matching(kind, query, filter, avis) if self.enabled(i) != bool(value)]
             foreign = sum(i["origin"] == "lib" for i in rows)
             if value and foreign and not confirm:
                 return {"confirm": True, "count": len(rows), "imported": foreign}

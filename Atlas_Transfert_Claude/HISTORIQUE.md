@@ -19,6 +19,48 @@ Limites : le thème vient des mots du nom et de la catégorie. Il peut se trompe
 
 Code : `atlas/neural_live/themes.py`, `atlas/neural_live/carte.py`. Tests : `tests/test_neural_live.py`.
 
+## Nouveau v0.73.0 : ton IA relit et trie tes fiches et ta mémoire
+
+### Faire relire les fiches en masse
+
+Cas réel : 6 287 fiches importées, dont 282 allumées, et aucun moyen de savoir lesquelles sont bonnes sans les lire une à une.
+
+- **« Faire relire »**, dans « Skills & agents », agit sur toute la liste affichée. L'IA locale donne un avis par fiche : conseillée, à vérifier ou déconseillée, avec un résumé et la raison en français.
+- **Tu décides** : filtre par avis, « Allumer les conseillées », « Éteindre les déconseillées » et « Annuler ». La relecture n'allume, n'éteint et ne modifie rien.
+- **Le PC est ménagé** : une fiche à la fois, après le chat, avec « Configuration », « Garder Windows fluide » et la protection du PC. Pause, arrêt, et reprise après un redémarrage. En « Indépendance stricte », la file attend sans rien perdre.
+- **Deux copies identiques** ne sont lues qu'une fois. Une fiche modifiée redevient « pas encore relue ».
+- **Consignes suspectes** : Atlas repère lui-même quelques tournures, comme ignorer les autres consignes ou cacher une action. Il voit aussi quand une fiche cite un script ou un fichier absent de son dossier. Ces fiches ne sont jamais conseillées.
+
+Limites : l'avis est celui de ton IA locale, qui peut se tromper. Au-delà de 12 000 caractères, seuls le début et la fin sont lus, et Atlas le dit. Les tournures suspectes connues sont peu nombreuses.
+
+Code : `atlas/relecture.py`. Tests : `tests/test_relecture.py`. Mode d'emploi : fiche « Faire relire les fiches en masse par ton IA ».
+
+### Faire relire les fiches de savoir et les documents
+
+Cas réel : 522 fiches écrites par Atlas, près de 3 500 pages lues et 32 476 documents importés. Un menu de site ou une copie y prenait la place d'un bon passage.
+
+- **« Trier et faire relire »**, dans « Mémoire locale », cherche par site ou par dossier et filtre par genre et par avis. « Créations d'Atlas » y mène aussi, réglé sur les fiches d'Atlas.
+- **Quatre avis** : bon, douteux, hors sujet, en double. Atlas trouve les doubles lui-même, sans IA, et nomme l'original.
+- **Tu décides** : « Éteindre » ou « Rallumer » toute la liste, puis « Annuler », même après un redémarrage. Rien n'est supprimé ni réécrit. Une copie ne s'éteint en groupe que si son original est allumé.
+- **Une seule file** pour les skills, les agents et la mémoire. Les fiches d'Atlas passent avant les pages lues, et les documents en dernier.
+
+Limites : l'IA juge la clarté, pas la vérité. Au-delà de 6 000 caractères, elle lit le début et la fin. Relire des dizaines de milliers de documents demande plusieurs jours.
+
+Code : `atlas/relecture_notes.py`, `atlas/static/relire.js`.
+
+### « Reprends tout le code » ne change plus de projet
+
+Cas réel : dans une discussion sur FiveM, « reprends tout le code et complète-le au maximum » a ramené un dossier sans rapport, à cause de son nom « Complete ».
+
+- **Les mots d'action ne comptent plus** : « reprends », « corrige », « complète » ou « en entier » ne désignent aucun projet. Sans autre mot, Atlas prend le sujet de la discussion, ou ne joint rien.
+- **Le contenu décide, pas le nom du fichier** : un mot présent seulement dans un nom ne suffit plus. Un dossier ne compte comme projet que si son nom se lit surtout dans ses propres textes. Un nom donné en entier, comme « fxmanifest.lua », reste reconnu.
+- **Les sites appris sont suivis** : si tu nommes « forum.cfx.re » ou « fastermp.app », Atlas lit d'abord ce qu'il en a appris, et y revient dans la suite de la discussion. Pour du code, les fiches de développement passent avant les fiches de pannes. Une annonce de ressource du forum passe après.
+- **L'IA est prévenue** : un document de la mémoire ne remplace pas le travail en cours.
+
+Limites : une fiche de pannes peut encore être jointe quand un site n'a presque que cela. Pas encore essayé avec la réponse d'une vraie IA.
+
+Code : `atlas/rappel.py`, `atlas/memory.py`. Tests : `tests/test_rappel.py`. Mode d'emploi : fiche « La case Mémoire ».
+
 ## Nouveau v0.72.0 : des réponses jusqu'au bout, une mémoire qui sert, des dossiers complets
 
 ### Des longues réponses sans pause, sans trou et sans arrêt au milieu

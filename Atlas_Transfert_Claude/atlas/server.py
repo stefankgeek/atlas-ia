@@ -38,6 +38,7 @@ from .skills import Library
 from .skill_import import Importer
 from .skill_select import Selector, context_block
 from .skill_evolution import Evolver
+from .relecture import Reviewer
 from .evolutive.controller import Evolutive
 from .setup_auto import Setup
 from . import fidelite, reprise
@@ -55,7 +56,7 @@ from .neural_live import paquets
 
 STATIC = Path(__file__).parent / "static"
 DATA = Path(os.getenv("LOCALAPPDATA", Path.home() / ".local/share")) / "Atlas IA Local"
-SCREEN = ("/app.js","/dossiers.js","/code.js","/agent.js","/telecharger.js","/atelier.js","/savoir.js","/puce.js","/parc.js","/voisins.js","/copies.js","/noyau.js","/creations.js","/creations.css","/erreurs.js","/puissance.js","/puissance.css","/neural.js","/neural-page.js","/style.css","/themes.css","/atelier.css","/parc.css","/noyau.css","/neural.css")   # fichiers de l'interface
+SCREEN = ("/app.js","/dossiers.js","/code.js","/agent.js","/telecharger.js","/atelier.js","/savoir.js","/puce.js","/parc.js","/voisins.js","/copies.js","/noyau.js","/creations.js","/creations.css","/erreurs.js","/relire.js","/puissance.js","/puissance.css","/neural.js","/neural-page.js","/style.css","/themes.css","/atelier.css","/parc.css","/noyau.css","/neural.css")   # fichiers de l'interface
 PUCE = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'"   # puces imitées : du calcul, sans aucun accès au réseau ni aux données
 QUIET = {"/api/neural","/api/neural/window","/api/neural/find"}   # Atlas Neural Live ne se montre pas lui-même
 MAX_BODY = 36 * 1024 * 1024   # fichiers joints de 25 Mo encodés en base64
@@ -149,6 +150,7 @@ class State:
             return "\n\n".join(x for x in (rules,guide) if x),[{"id":x["id"],"name":x["name"]} for x in used]
         self.studio.skill_hook=studio_skills
         self.evolver=Evolver(path,self.skills,self.engine,self.chat_lock,self.skill_select)
+        self.reviewer=Reviewer(path,self.share,self.skills,self.memory)   # v0.73.0 : relecture des fiches en masse
         self.evolver.direction=lambda:self.direction.context(limit=2000)[0]
         self.explorer.crafter.evolver,self.explorer.crafter.library=self.evolver,self.skills   # v0.70.0 : skills tirés du web, avec leurs sources
         learn=self.studio.on_success
@@ -161,7 +163,7 @@ class State:
         self.evolutive=Evolutive(path,autostart=not self.power.paused)
         from .comprehension import Journal
         self.journal=Journal(path)   # v0.63.0 : des nombres par jour, jamais un texte
-        self.explorer.allowed=self.sites.allowed=self.topics.allowed=self.teacher.allowed=self.lab.allowed=self.mistakes.allowed=lambda:self.evolutive.mode!="strict"
+        self.explorer.allowed=self.sites.allowed=self.topics.allowed=self.teacher.allowed=self.lab.allowed=self.mistakes.allowed=self.reviewer.allowed=lambda:self.evolutive.mode!="strict"
         self.learner.no_model=lambda:self.evolutive.mode=="strict"
         # Autodiagnostic au démarrage : réparations légères automatiques, le reste en un clic.
         self.files=Files(path)
@@ -315,7 +317,7 @@ class State:
         for cid in list(self.memory.brief):self.memory.delete_chat(cid)
         if self.watcher:self.watcher.stop.set()
         self.neural_window.close();self.neural_live.close()
-        self.skill_select.index.close()
+        self.skill_select.index.close();self.reviewer.close()
         self.parc.close()
         self.plus.close()
         self.activity.close()
@@ -670,7 +672,11 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(prepare_status(runtime or None))
             elif path == "/api/skills":
                 self.json(self.state.skill_select.with_record(self.state.skills.list(query.get("kind",["skill"])[0],query.get("q",[""])[0],
-                    query.get("filter",["all"])[0],int(query.get("offset",["0"])[0]),int(query.get("limit",["50"])[0]))))
+                    query.get("filter",["all"])[0],int(query.get("offset",["0"])[0]),int(query.get("limit",["50"])[0]),query.get("avis",[""])[0])))
+            elif path == "/api/relecture/notes":
+                self.json({**self.state.reviewer.notes.list(offset=int(query.get("offset",["0"])[0]),**{k:query.get(k,[""])[0] for k in ("q","kind","etat","avis")}),"undo":len(self.state.reviewer.undo.get("ids") or [])})
+            elif path == "/api/skills/relecture":
+                self.json(self.state.reviewer.status())
             elif path == "/api/skills/item":
                 self.json(self.state.skills.get(query["id"][0]))
             elif path == "/api/skills/import":
@@ -1269,7 +1275,16 @@ class Handler(BaseHTTPRequestHandler):
             elif path == "/api/skills/preview":
                 self.json(self.state.skill_select.preview(str(data.get("text",""))[:5000],str(data.get("agent","auto"))))
             elif path == "/api/skills/all":
-                self.json(self.state.skills.set_many(str(data.get("kind","skill")),str(data.get("q","")),str(data.get("filter","all")),data.get("enabled") is True,data.get("confirm") is True))
+                self.json(self.state.skills.set_many(str(data.get("kind","skill")),str(data.get("q","")),str(data.get("filter","all")),data.get("enabled") is True,data.get("confirm") is True,str(data.get("avis",""))))
+            elif path == "/api/skills/relecture/start":
+                r=self.state.reviewer.add(str(data.get("kind","skill")),str(data.get("q","")),str(data.get("filter","all")),str(data.get("avis","")),data.get("redo") is True)
+                self.json({**self.state.reviewer.status(),**r})
+            elif path.startswith("/api/relecture/notes/"):
+                self.json(self.state.reviewer.post_notes(path[len("/api/relecture/notes/"):],data))
+            elif path == "/api/skills/relecture/pause":
+                self.json(self.state.reviewer.pause(data.get("paused") is True))
+            elif path == "/api/skills/relecture/stop":
+                self.json(self.state.reviewer.stop())
             elif path == "/api/skills/undo":
                 self.json(self.state.skills.undo_many())
             elif path == "/api/skills/index/start":
