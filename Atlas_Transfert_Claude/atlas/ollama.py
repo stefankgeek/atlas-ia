@@ -566,12 +566,13 @@ class Engine(Installer):
         return [x["name"] for x in sorted(rows, key=lambda x: float(x.get("size", 0) or 0))]
 
     def embed(self, model, texts):
-        """Vecteurs d'embeddings locaux (modèle Ollama installé, par ex. nomic-embed-text)."""
-        if model not in self.tags():
-            raise OllamaError("Modèle d'embeddings absent : télécharge-le dans Diagnostics.")
+        """Vecteurs d'embeddings locaux (modèle Ollama installé). Sur le processeur : la carte graphique garde l'IA du chat en mémoire."""
+        model = next((t for t in self.tags() if t in (model, model + ":latest")), "")      # Ollama ajoute « :latest » au nom demandé
+        if not model:
+            raise OllamaError("Modèle d'embeddings absent : « Indexer les skills et agents » le télécharge.")
         out = []
         for i in range(0, len(texts), 32):
-            with request("/api/embed", {"model": model, "input": texts[i:i+32]}, timeout=120) as r:
+            with request("/api/embed", {"model": model, "input": texts[i:i+32], "options": {"num_gpu": 0}}, timeout=120) as r:
                 out.extend(json.load(r).get("embeddings", []))
         return out
 

@@ -1049,3 +1049,9 @@ details.expert>summary:hover{color:var(--ink)}
 .savoir-library progress{width:100%}
 .savoir-site{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:9px 0}
 .savoir-site small{display:block;color:var(--sub);line-height:1.45}
+
+/* v0.70.0 : fiches choisies pour une réponse, et avis */
+.skill-choice summary{cursor:pointer}
+.skill-choice .source-row,#select-rows .source-row{margin-top:8px;flex-wrap:wrap}
+.skill-choice [aria-pressed=true],#select-rows [aria-pressed=true]{background:var(--soft);color:var(--accent-text)}
+#index-bar{margin:8px 0}

@@ -392,7 +392,7 @@ Pour créer les tiens, écris « Crée un agent qui relit mes devis » dans la d
 
 | Fonction | Ce qu'elle fait |
 |---|---|
-| [Trouver et activer](docs/MANUEL.md#skills-activer) | Cherche dans la bibliothèque et active ce qui te sert. |
+| [Trouver et activer](docs/MANUEL.md#skills-activer) | Cherche dans la bibliothèque et active ce qui te sert, ou toute la liste d'un coup. |
 | [Créer dans la discussion](docs/MANUEL.md#creer-discussion) | Une phrase, puis « Ajouter à Atlas ». Une bonne réponse devient aussi un skill en un clic. |
 | [Demander à Atlas](docs/MANUEL.md#demander-skill) | La même chose depuis la fenêtre « Skills & agents ». |
 | [Écrire soi-même](docs/MANUEL.md#skill-creer) | Un formulaire guidé, avec des modèles prêts à remplir. |
@@ -401,7 +401,8 @@ Pour créer les tiens, écris « Crée un agent qui relit mes devis » dans la d
 | [Skills, IA et droits d'un agent](docs/MANUEL.md#creer-agent) | Un plafond : un agent ne peut jamais s'ajouter un droit. |
 | [Évolution autonome](docs/MANUEL.md#evolution-skills) | Ce qu'Atlas crée de lui-même : Proposer, Semi-auto ou Auto. Chaque version est gardée. |
 | [Skills d'un projet](docs/MANUEL.md#proposer-skills-projet) | Regarde un dossier et propose ce qui lui convient. |
-| [Choix automatique](docs/MANUEL.md#choix-automatique) | Règle combien de skills Atlas ajoute à chaque message. |
+| [Choix automatique](docs/MANUEL.md#choix-automatique) | Atlas choisit seul à chaque message, dit pourquoi, et retient tes « Bon choix » et « Mauvais choix ». |
+| [Indexer](docs/MANUEL.md#index-skills) | Une petite IA locale compare le sens des fiches : une fiche en anglais répond à une demande en français. |
 | [Import GitHub](docs/MANUEL.md#skills-github) | Copie les textes de skills publics sous licence libre, jamais leurs programmes. |
 
 #### Connecteurs
@@ -876,6 +877,7 @@ atlas-ia/
 │   │   ├── commandes.py      commandes et tests lancés dans un dossier, avec accord
 │   │   ├── programme.py      copie de travail du programme d'Atlas
 │   │   ├── createur.py       skills et agents créés à la demande
+│   │   ├── skill_index.py    index par le sens et choix appris
 │   │   ├── agent_outils.py   dossier confié et outils de l'agent
 │   │   ├── taches.py         tâches programmées
 │   │   ├── methodes.py       méthodes apprises de tes avis

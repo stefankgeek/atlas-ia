@@ -904,6 +904,14 @@ v0.70.0-exp (IA d'un autre PC, fiches et skills tirés du web), 29/12/2026 :
 - Rendu regardé dans Chromium en 1180 et 390 pixels, avec des données d'exemple.
 - NON vérifié : deux vrais PC Windows, le Wi-Fi et Tailscale, une IA de plusieurs dizaines de Go, une fiche écrite par une vraie IA à partir d'une vraie recherche web, une IA Ollama enregistrée sous forme de liste de fiches.
 
+v0.70.0-exp (skills et agents choisis tout seuls), 30/12/2026 :
+- Suite complète sous Linux, sans PyTorch, fichier par fichier : 1 651 tests, aucun échec, les tests neuronaux ignorés.
+- Choix mesuré sur 6 335 fiches publiques importées pour de vrai, toutes allumées, 46 demandes et 30 questions banales. Avant : 122 fiches adaptées sur 177, 38 demandes servies, 16 questions banales polluées, environ 300 ms. Après, par mots-clés : 115 sur 155, 40 demandes servies, 4 polluées, environ 10 ms. 22 demandes et 15 questions ont été écrites après le premier réglage, puis quelques mots courants ont encore été ajoutés. Jugement automatique sur le nom des fiches, écrit par Claude : ce n'est pas une évaluation indépendante.
+- Choix par le sens mesuré avec les vrais poids de paraphrase-multilingual-mpnet-base-v2, compressés, hors d'Ollama : 6 335 fiches en 88 s sur 4 cœurs, 42 ou 43 demandes servies sur 46, environ 30 ms.
+- Écran essayé dans Chromium sur un vrai serveur Atlas avec ces 5 380 skills : accord refusé puis donné, annulation, recherche, avis, indexation, pause et reprise ; avis sous une réponse en 1180 et 390 pixels. Téléchargement et vecteurs simulés dans cet essai.
+- Réseau des avis : essayé sur des avis fabriqués. Il s'active quand il fait mieux à l'examen, et reste en réserve sinon.
+- NON vérifié : le vrai PC Windows, le téléchargement et le calcul par Ollama, la gêne ressentie pendant une discussion, le gain du réseau avec de vrais avis, la qualité des réponses avec les fiches choisies.
+
 v0.70.0-exp (réseaux reliés, calcul reconnu, puis tout réuni), 30/12/2026 :
 - Tout réuni sur la 0.69 : 1 691 tests sous Linux avec un vrai PyTorch, aucun échec, 21 ignorés.
 - Réseau du calcul : 72 phrases reconnues sur 89 à sa naissance, aucune réponse fausse. Ces phrases servent aussi à choisir son seuil : ce n'est pas une mesure indépendante.

@@ -1,4 +1,5 @@
 """Profil matériel conservateur et mesures Ollama."""
+import re
 import ctypes
 import os
 import platform
@@ -96,11 +97,16 @@ def recommend(hw):
     return max(choices)[2] if choices else "qwen2.5:3b"
 
 
+def only_meaning(name):
+    """v0.70.0 : une IA qui compare le sens des textes ne sait pas répondre : jamais dans le chat."""
+    return bool(re.search(r"embed|paraphrase-multilingual|minilm|\bbge-|\be5-",str(name).lower()))
+
+
 def select_installed(items,hw,limit=0):
     """``limit`` (Go) : le mode Économique préfère une IA plus petite, s'il y en a une."""
     # v0.22.0 : un modèle « Non censuré » ne répond que dans le chat, quand l'option est active.
     from .uncensored import is_uncensored
-    items=[x for x in items if not is_uncensored(x.get("name")) and not x.get("reparti")]   # v0.48.0 : l'IA répartie se choisit à la main
+    items=[x for x in items if not is_uncensored(x.get("name")) and not x.get("reparti") and not only_meaning(x.get("name"))]   # v0.48.0 : l'IA répartie se choisit à la main
     if not items:
         raise ValueError("Aucun modèle local installé.")
     # v0.25.0 : un modèle de vision ne répond au texte que s'il est seul.

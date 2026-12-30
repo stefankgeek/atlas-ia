@@ -26,6 +26,8 @@ dialog[open]{position:absolute!important;margin:20px auto!important;max-height:n
   const tiroir=(name,then)=>new Function("return ("+pageWeb+")(false).then(async()=>{document.getElementById('atelier-"+name+"').click();await new Promise(r=>setTimeout(r,2500));"+(then||"")+"})");
   PREPARE["page-web"]=new Function("return ("+pageWeb+")(true)");
   for(const [id,name] of [["page-style","style"],["page-ambiance","style"],["page-retoucher","retouche"],["page-controle","controle"],["page-site","ajouter"]])PREPARE[id]=tiroir(name,id==="page-ambiance"?"document.getElementById('atelier-site').scrollIntoView({block:'center'})":"");
+  PREPARE["choix-automatique"]=async()=>{await new Promise(r=>setTimeout(r,1000));$("skills-open").click();await new Promise(r=>setTimeout(r,800));
+    $("select-try").value="Vérifie la sécurité de mon formulaire";$("select-preview").click();await new Promise(r=>setTimeout(r,1000))};
   PREPARE["neural-live"]=async()=>{await new Promise(r=>setTimeout(r,1500));document.getElementById("neural-open").click();await new Promise(r=>setTimeout(r,5000))};
   PREPARE["coder-dossier"]=()=>agentPanel.show("d".repeat(12));PREPARE["continuer-travail"]=()=>agentPanel.show("c".repeat(12));
   PREPARE["avant-apres"]=async()=>{await agentPanel.show("c".repeat(12));document.querySelector(".agent-diff").open=true;await new Promise(r=>setTimeout(r,800))};

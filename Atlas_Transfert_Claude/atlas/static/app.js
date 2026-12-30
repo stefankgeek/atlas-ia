@@ -332,7 +332,7 @@ function renderMessage(msg){
     if(meta.metrics?.tokens_per_sec!=null)body.append(el("p","meta","Performance : "+meta.metrics.tokens_per_sec+" tokens/s · "+meta.metrics.total_sec+" s"));
     if(meta.experts?.length)body.append(el("p","meta","Experts réseau : "+meta.experts.map(x=>x.name+" ("+(x.ok?x.model:"indisponible")+")").join(" · ")));
     if(meta.query)body.append(el("p","meta","Requête envoyée : "+meta.query));
-    if(meta.skills?.length)body.append(el("p","meta","Skills et agent utilisés : "+meta.skills.map(x=>x.name).join(" · ")));
+    if(meta.skills?.length)body.append(skillChoice.line(msg));
     if(state.chat>0&&!meta.task_offer&&!meta.creation&&(meta.model||!(meta.vision_offer||meta.pcb_offer||meta.pcb||meta.pcb_ask))){
       const make=button("En faire un skill",()=>creation.fromChat(make),"quiet skill-from-chat");make.title="Atlas écrit la méthode de cette conversation et l'ajoute tout de suite. Tu peux la retirer";body.append(make);
     }
@@ -1043,6 +1043,8 @@ const INFOS={
   regles:"Une règle « Toujours » ou « Jamais » par ligne, courte et précise. Décoche une règle pour la suspendre sans la perdre. Peu de règles claires marchent mieux qu'une longue liste.",
   caractere:"La façon de parler de ton IA. Si tu choisis un style dans le chat, il passe avant pour cette réponse.",
   skillsagents:"Un skill est une méthode écrite : Atlas la suit quand ta demande s'y prête. Un agent est un spécialiste, avec son rôle, ses skills, son IA et ses droits. Tu le choisis dans la discussion, dans « Confier un travail » ou dans une tâche programmée. Ce sont des textes : ils guident ton IA, ils ne la rendent pas plus savante.",
+  skillstous:"Ces boutons agissent sur toute la liste affichée, pages suivantes comprises : les skills ou les agents, selon l'onglet, et seulement les résultats si tu as cherché ou filtré. Allumer une fiche permet à Atlas de la choisir ; il n'en prend que quelques-unes par message. Atlas te demande avant d'allumer des fiches importées. « Annuler » remet chaque fiche comme avant.",
+  skillsindex:"« Indexer » fait lire chaque fiche par une petite IA locale qui compare le sens des textes. Atlas trouve alors une fiche en anglais pour une demande en français, même sans mot commun. Le chat passe toujours avant. Tes avis, « Bon choix » et « Mauvais choix », comptent aussitôt pour les demandes proches. Quand il y en a assez, un petit réseau de neurones s'entraîne dessus, et ne sert que s'il fait mieux à un examen. Atlas garde les mots utiles de ta demande, sur ce PC, jamais ceux d'une discussion éphémère.",
   creerdemande:"Décris-le en une phrase. Ton IA locale écrit la fiche, sans rien envoyer sur Internet. Lis-la, puis clique sur « Ajouter à Atlas » : elle est rangée et active tout de suite. Un agent créé ainsi peut lire et chercher, mais pas modifier tes fichiers ni agir sur ton PC. Tu lui ouvres ces droits avec « Modifier ».",
   creerfichier:"Une fiche au format des skills et agents publics, par exemple SKILL.md, ou une archive .zip. Elle arrive éteinte : lis-la, puis coche-la dans la liste. Les programmes contenus dans une archive ne sont jamais copiés.",
   creerfiche:"Pars d'un modèle et change ce qui ne te convient pas. La phrase « Ce qu'il fait, et quand l'utiliser » compte le plus : c'est elle qu'Atlas lit pour choisir la bonne fiche. « Essayer » pose ta demande à ton IA avec cette fiche, sans rien enregistrer.",
@@ -2371,6 +2373,10 @@ async function loadSkills(){
   const c=r.counts;$("skills-n-skill").textContent="("+c.skill.enabled+"/"+c.skill.total+")";$("skills-n-agent").textContent="("+c.agent.enabled+"/"+c.agent.total+")";
   $("skills-count").textContent=c.skill.enabled+c.agent.enabled;
   $("skills-summary").textContent=r.total?(r.total.toLocaleString("fr-FR")+" résultat(s), affichage "+(sk.offset+1)+"–"+Math.min(sk.offset+sk.limit,r.total)+"."):"Aucun résultat.";
+  if(r.total)$("skills-summary").textContent+=" "+r.on.toLocaleString("fr-FR")+" allumée(s).";
+  const what=$("skills-query").value.trim()||$("skills-filter").value!=="all"?"résultats":sk.kind+"s",many=" ("+r.total.toLocaleString("fr-FR")+" "+what+")";
+  $("skills-all").textContent="Tout sélectionner"+many;$("skills-none").textContent="Tout désélectionner"+many;
+  $("skills-all").disabled=r.on===r.total;$("skills-none").disabled=!r.on;$("skills-undo").classList.toggle("hidden",!r.undo);
   $("skills-prev").disabled=sk.offset===0;$("skills-next").disabled=sk.offset+sk.limit>=r.total;
   const list=$("skills-list");list.replaceChildren();
   for(const it of r.items){
@@ -2382,6 +2388,7 @@ async function loadSkills(){
     if(it.origin==="lib")badges.append(el("span","pill off",it.source),el("span","pill off",it.license));
     if(it.category)badges.append(el("span","pill",it.category));
     if(it.scripts)badges.append(el("span","pill off","scripts d'origine non importés"));
+    if(it.bilan&&(it.bilan.choisie||it.bilan.bons||it.bilan.mauvais))badges.append(el("span","pill off",skillChoice.record(it.bilan)));
     text.append(badges);
     row.append(box,text,button("Voir",()=>viewSkill(it.id)));
     if(it.editable){if(it.kind==="skill")row.append(button("Améliorer",async()=>{try{await api("/api/skills/evolution/improve",{id:it.id});await loadEvolution()}catch(e){dialogError(e)}}));
@@ -2391,6 +2398,16 @@ async function loadSkills(){
     list.append(row);
   }
 }
+async function skillsBulk(enabled){
+  const body={kind:sk.kind,q:$("skills-query").value,filter:$("skills-filter").value,enabled};
+  for(const id of ["skills-all","skills-none"])$(id).disabled=true;
+  try{let r=await api("/api/skills/all",body);
+    if(r.confirm&&confirm("Allumer "+r.count.toLocaleString("fr-FR")+" fiches, dont "+r.imported.toLocaleString("fr-FR")+" importées que tu n'as pas relues ?\n\nAtlas pourra les choisir. Il n'en prend que quelques-unes par message, et aucun programme n'est lancé."))r=await api("/api/skills/all",{...body,confirm:true});
+    sk.offset=0;await loadSkills();if(r.changed!==undefined)$("skills-summary").textContent=r.changed.toLocaleString("fr-FR")+" fiche(s) "+(enabled?"allumée(s)":"éteinte(s)")+". "+$("skills-summary").textContent;
+  }catch(e){dialogError(e);loadSkills().catch(()=>{})}
+}
+$("skills-all").addEventListener("click",()=>skillsBulk(true));$("skills-none").addEventListener("click",()=>skillsBulk(false));
+$("skills-undo").addEventListener("click",async()=>{try{await api("/api/skills/undo",{});await loadSkills()}catch(e){dialogError(e)}});
 async function viewSkill(id){
   try{const it=await api("/api/skills/item?id="+encodeURIComponent(id));
     $("skill-view-title").textContent=it.name;
@@ -2471,9 +2488,56 @@ async function loadSelectConfig(){try{const c=await api("/api/skills/select/conf
 $("skills-open").addEventListener("click",loadSelectConfig);
 $("select-save").addEventListener("click",async()=>{try{await api("/api/skills/select/config",{max_skills:Number($("select-max").value),embed_model:$("select-embed").value});$("select-result").textContent="Réglages enregistrés."}catch(e){dialogError(e)}});
 $("select-preview").addEventListener("click",async()=>{
-  try{const r=await api("/api/skills/preview",{text:$("select-try").value,agent:"auto"});
-    $("select-result").textContent="Agent : "+(r.agent?r.agent.name:"aucun")+" · Skills : "+(r.skills.length?r.skills.map(s=>s.name).join(", "):"aucun")}catch(e){dialogError(e)}
+  try{const text=$("select-try").value,r=await api("/api/skills/preview",{text,agent:"auto"}),list=$("select-rows");
+    $("select-result").textContent="Agent : "+(r.agent?r.agent.name:"aucun")+" · Skills : "+(r.skills.length?r.skills.map(s=>s.name).join(", "):"aucun");
+    list.replaceChildren(...[...(r.agent?[r.agent]:[]),...r.skills].map(x=>skillChoice.row(x,text)));
+    if(r.others.length){const more=el("details");more.append(el("summary","","Pas choisies, mais proches ("+r.others.length+")"),...r.others.map(x=>skillChoice.row(x,text)));list.append(more)}}catch(e){dialogError(e)}
 });
+/** Avis sur les fiches choisies : c'est ce qui apprend à Atlas à mieux choisir. */
+const skillChoice={
+  record(b){return !b?"":[b.choisie?"choisie "+b.choisie+" fois":"",b.bons||b.mauvais?b.bons+(b.bons>1?" bons":" bon")+" choix, "+b.mauvais+" mauvais":"pas encore d'avis"].filter(Boolean).join(" · ")},
+  row(x,text,chat=0){
+    const row=el("div","source-row"),t=el("div"),small=el("small","",[x.pourquoi,this.record(x.bilan)].filter(Boolean).join(" · ")),pair=el("span","button-row");
+    t.append(el("strong","",(x.kind==="agent"?"Agent · ":"Skill · ")+x.name+" "),small);let mine=x.avis??null;
+    const mark=()=>{for(const b of pair.children)b.setAttribute("aria-pressed",String(mine===(b.dataset.ok==="1")))};
+    for(const [ok,label,tip] of [[true,"Bon choix","Pour une demande proche, Atlas prendra cette fiche en premier"],[false,"Mauvais choix","Pour une demande proche, Atlas ne prendra plus cette fiche"]]){
+      const b=button(label,async()=>{const next=mine===ok?null:ok;try{const r=await api("/api/skills/avis",{text,id:x.id,ok:next,chat});mine=next;mark();small.textContent=(next===null?"Avis retiré":"C'est noté")+" · "+this.record(r)}catch(e){small.textContent=e.message}},"quiet");
+      b.title=tip;b.dataset.ok=ok?"1":"0";pair.append(b)}
+    mark();row.append(t,pair);return row},
+  line(msg){
+    const meta=msg.metadata,box=el("details","meta skill-choice"),names="Skills et agent utilisés : "+meta.skills.map(x=>x.name).join(" · ");
+    const i=state.messages.indexOf(msg),asked=state.messages.slice(0,Math.max(0,i)).findLast(m=>m.role==="user");
+    if(!asked||!(state.chat>0))return el("p","meta",names);
+    const head=el("summary","",names);head.title="Voir pourquoi, et dire si c'était le bon choix";
+    box.append(head,...meta.skills.map(x=>this.row(x,stripAttach(asked.content).slice(0,5000),state.chat)));return box}
+};
+async function loadIndex(){
+  const r=await api("/api/skills/index"),n=x=>x.toLocaleString("fr-FR"),c=r.choices;
+  $("index-bar").classList.toggle("hidden",!r.running);if(r.running&&r.total){$("index-bar").max=r.total;$("index-bar").value=r.done}
+  $("index-state").textContent=r.running?r.message+" "+n(r.done)+" / "+n(r.total)+(r.eta?" · encore environ "+(r.eta<90?r.eta+" s":Math.round(r.eta/60)+" min"):"")+(r.errors?" · "+n(r.errors)+" en échec":"")
+    :(r.message?r.message+" ":"")+(r.model?n(r.done)+" fiches sur "+n(r.total)+" indexées par le sens."+(r.built?" Dernier index complet : "+new Date(r.built*1000).toLocaleString("fr-FR")+".":""):"Choix par mots-clés : il marche tout de suite, sans rien installer.");
+  for(const id of ["index-start","index-rebuild"])$(id).classList.toggle("hidden",r.running);
+  for(const id of ["index-pause","index-stop"])$(id).classList.toggle("hidden",!r.running);
+  $("index-pause").textContent=r.paused?"Reprendre":"Pause";$("index-pause").dataset.on=r.paused?"1":"";
+  if(!sk.indexSeen){sk.indexSeen=true;$("index-disabled").checked=r.disabled}
+  const seen=c.examples+c.reserved;
+  $("choices-state").textContent=!seen?"Aucun avis pour l'instant. Donne-en sous une réponse ou après « Voir ce qu'Atlas choisirait »."
+    :seen+" avis. "+(c.active?"Le petit réseau aide à choisir : "+c.after+" bons jugements sur "+c.reserved+" avis gardés pour l'examen, contre "+c.before+" sans lui."
+    :c.after!==undefined?"Le petit réseau reste en réserve : "+c.after+" bons jugements sur "+c.reserved+", contre "+c.before+" sans lui."
+    :"Ils servent déjà pour les demandes proches. Le petit réseau s'essaiera quand il y en aura au moins "+c.needed+", bons et mauvais.");
+}
+async function indexStart(rebuild){
+  const body={rebuild,disabled:$("index-disabled").checked};
+  try{const r=await api("/api/skills/index/start",body);
+    if(r.need&&confirm("Pour comparer le sens des fiches, Atlas a besoin de la petite IA « "+r.need+" » ("+r.size+"). Elle comprend le français et l'anglais, reste sur ton PC et ne parle pas dans le chat.\n\nLa télécharger maintenant ? L'indexation suivra."))await api("/api/skills/index/start",{...body,download:true});
+    await loadIndex();await loadSelectConfig()}catch(e){dialogError(e)}
+}
+$("index-start").addEventListener("click",()=>indexStart(false));
+$("index-rebuild").addEventListener("click",()=>indexStart(true));
+$("index-pause").addEventListener("click",async()=>{try{await api("/api/skills/index/pause",{paused:!$("index-pause").dataset.on});await loadIndex()}catch(e){dialogError(e)}});
+$("index-stop").addEventListener("click",async()=>{try{await api("/api/skills/index/stop",{});await loadIndex()}catch(e){dialogError(e)}});
+$("choices-forget").addEventListener("click",async()=>{if(!confirm("Effacer tous tes avis sur les skills et agents ?"))return;try{await api("/api/skills/avis/oublier",{});await loadIndex();await loadSkills()}catch(e){dialogError(e)}});
+$("skills-open").addEventListener("click",()=>{loadIndex().catch(()=>{});clearInterval(sk.indexTimer);sk.indexTimer=setInterval(()=>{if(!$("skills-dialog").open){clearInterval(sk.indexTimer);return}loadIndex().catch(()=>{})},2000)});
 
 // ----- Lot 3 : bibliothèques approuvées -----
 async function loadPackages(){try{const r=await api("/api/packages");for(const k of ["python","javascript"])$("packages-"+k).value=r[k].approved.join("\n")}catch(e){}}
@@ -3622,6 +3686,7 @@ loadProjects().catch(()=>{});
         text("Demande un calcul avec tes mots, même mal écrits : « resistance rouge rouge maron ». Quand l'intelligence évolutive a créé son réseau, Atlas le reconnaît et une formule exacte répond."),
         text("Atlas crée des choses de lui-même : des notes, des skills, de petits réseaux. « Créations d'Atlas », dans le menu, te les montre comme des briques à éteindre, rallumer ou supprimer."),
         text("En bas du menu, « le noyau » dessine ton PC et tes appareils : qui est connecté, qui calcule, et quel agent travaille. Clique dessus pour le détail."),
+        text("Tu as beaucoup de skills et d'agents ? « Tout sélectionner » les allume, et Atlas choisit seul à chaque message. Sous une réponse, déplie « Skills et agent utilisés » pour dire si c'était le bon choix : il s'en souvient."),
         text("Tu refais souvent la même demande ? Écris « Crée un agent qui… » dans le chat : Atlas rédige la fiche, et un clic l'ajoute. Tu pourras ensuite lui confier un travail."),
         row(button("Aller au chat",()=>{$("guide-dialog").close();$("prompt").focus()},"primary"),open("Confier un travail","agent-open"),open("Créer un agent","skills-open"),open("Voir ses créations","creations-open"),open("Mode Professeur","teacher-open"),open("Apprendre un site","site-open"),open("Atelier PCB","pcb-open"),open("Savoir technique","savoir-open"),open("Mini-datacenter","parc-open"),open("Configuration","power-open"),open("Belles voix","speech-open"))];
     },
