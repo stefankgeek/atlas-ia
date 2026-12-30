@@ -155,9 +155,9 @@ questions: atlas ne me comprend pas ; il répond à côté ; mon ia dérive ; il
 mots: comprendre dérive hors sujet malentendu fil discussion oublier préciser
 voir: reflexion-automatique corriger-atlas retiens-le enseigner-correction ia-se-developpe contexte
 Atlas relit ta demande avant de répondre, garde le début de la discussion en tête et consulte son manuel quand tu parles de lui.
-Comment: Écris comme tu parles : les fautes ne le gênent pas. | S'il est à côté, dis-le simplement : « non, ce n'est pas ce que je demande ». Il repart de ta question, dit ce qu'il a compris et corrige. | S'il s'est trompé, donne la bonne réponse : « non, c'est 3,3 V, pas 5 V ». Il en fait une fiche et un exercice. | Si le deuxième essai est bon, appuie sur « Cette fois c'est bon, retiens-le ».
+Comment: Écris comme tu parles : les fautes ne le gênent pas. | S'il est à côté, dis-le simplement : « non, ce n'est pas ce que je demande ». Il repart de ta question, dit ce qu'il a compris et corrige. | S'il s'est trompé, donne la bonne réponse : « non, c'est 3,3 V, pas 5 V ». Il en fait une fiche et un exercice. | S'il a trop simplifié ton code, dis-le : il relit l'original et doit nommer ce qu'il a perdu. | Si le deuxième essai est bon, appuie sur « Cette fois c'est bon, retiens-le ».
 Exemple: « que sais-tu faire ? » : il lit l'état réel de ton PC, pas la description d'un autre logiciel. « comment te donner accès à un dossier ? » : il lit la fiche des accès au lieu d'inventer.
-Conseil: « Ses progrès » compte les réponses à côté, semaine par semaine. Tes phrases n'y sont jamais gardées.
+Conseil: Si une IA répond en chinois alors que tu écris en français, Atlas lui redemande une fois la réponse en français. « Ses progrès » compte les réponses à côté, semaine par semaine. Tes phrases n'y sont jamais gardées.
 
 ## retiens-le | « Cette fois c'est bon, retiens-le »
 montre: #prompt
@@ -231,8 +231,8 @@ voir: formats-fichiers fichier-protege images-vision mes-fichiers
 Glisse des fichiers sur la fenêtre d'Atlas : PDF, Word, Excel, PowerPoint, archives, code ou images. Une miniature montre le contenu de chacun.
 Pourquoi: Tu vérifies d'un coup d'œil que c'est le bon fichier, avant et après l'envoi, et quand tu rouvres la conversation. Les miniatures sont faites sur ton PC.
 Comment: Glisse tes fichiers n'importe où sur le chat, ou choisis-les avec le trombone (10 par message, 25 Mo maximum chacun). | Pour une capture d'écran, appuie sur Ctrl+V. | Clique sur une miniature pour l'agrandir, ou sur sa croix pour la retirer. | Écris ce que tu veux en faire, puis envoie.
-Exemple: Joins un tableau Excel et demande « Fais un graphique des ventes par mois ».
-Conseil: La miniature montre la première page, feuille ou diapositive. Atlas la dessine lui-même, sans Office : le contenu est le bon, la mise en page peut différer un peu. Pour les tableaux, Atlas calcule les sommes et les moyennes : elles sont exactes.
+Exemple: Joins ton projet, puis écris plus tard « tu as trop simplifié le code » : Atlas relit les fichiers sans que tu les joignes de nouveau. Joins un tableau Excel et demande « Fais un graphique des ventes par mois ».
+Conseil: Si un fichier est trop long pour l'IA, elle en reçoit le plan, le début et les passages liés à ta demande, et « Remarques » le signale. La ligne « Fichiers relus » montre ceux repris d'un message précédent. La miniature montre la première page, feuille ou diapositive. Atlas la dessine lui-même, sans Office : le contenu est le bon, la mise en page peut différer un peu. Pour les tableaux, Atlas calcule les sommes et les moyennes : elles sont exactes.
 
 ## formats-fichiers | Quels fichiers Atlas sait lire et créer
 montre: -
