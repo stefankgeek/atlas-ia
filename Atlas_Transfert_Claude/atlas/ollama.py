@@ -11,7 +11,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from . import suites
+from . import place, suites
 from .installation import PENDING, Installer
 from .neural_live import paquets
 from .resources import CATALOG as MODELS, hardware, select_installed, model_profile, generation_metrics
@@ -224,6 +224,11 @@ def model_is_local(model):
 class Engine(Installer):
     hub = None          # v0.28.0 : catalogue ouvert, branché par le serveur
     originals = None    # v0.28.0 : fichiers d'origine
+    tight = place.Tight()                  # v0.71.0 : réglages réduits quand la mémoire est pleine
+    memory_note = ""
+    loading = False                        # une demande est partie, rien n'est encore écrit
+    card_space = staticmethod(lambda: None)      # {"free": Go libres sur la carte, "holders" et "ram": [(programme, Go)]}, branché par le serveur
+    tell = staticmethod(lambda _: None)    # v0.71.0 : dit à la personne ce qui se passe pendant un chargement difficile
     threads = staticmethod(lambda: 0)      # v0.68.0 : fils du processeur, selon « Configuration ». 0 : Ollama choisit
 
     def __init__(self, path):
@@ -235,6 +240,7 @@ class Engine(Installer):
         self.hw = hardware()
         self.hw_at = time.monotonic()
         self.last_metrics = {}
+        self.tight = place.Tight()
         self.benchmark_result = {}
         self.generation_lock = threading.Lock()
         # v0.9 : bouton « Arrêter » du chat et affichage de la réponse pendant qu'elle s'écrit.
@@ -355,6 +361,7 @@ class Engine(Installer):
             model=requested;size=float(row.get("size",0) or 0)/1e9 or MODELS.get(model,{}).get("gb",0)
             prof=model_profile(hw,size)
         chosen_ctx=ctx or prof["ctx"]; chosen_pred=predict or prof["predict"]
+        chosen_ctx=self.tight.cap(model,chosen_ctx)
         chosen_pred=min(chosen_pred,max(512,chosen_ctx//2))
         return model,chosen_ctx,chosen_pred,prof
 
@@ -387,6 +394,7 @@ class Engine(Installer):
         prompt, whole, rounds, tokens = int(final.get("prompt_eval_count", 0) or 0), True, 0, int(final.get("eval_count", 0) or 0)
         while final.get("done_reason") == "length" and rounds < rounds_max:
             self.last_activity = time.monotonic()          # une longue réponse n'est pas un PC au repos
+            num_ctx = self.tight.cap(payload["model"], num_ctx)
             whole = whole and suites.fits(prompt, content, num_ctx, num_predict)
             ask = {**payload, "messages": suites.follow(messages, content, num_ctx, num_predict, whole)}
             if not whole:
@@ -421,6 +429,115 @@ class Engine(Installer):
             yield (json.loads(line) for line in r if line.strip())
 
     def _generate(self, payload, timeout=900, prefix=""):
+        """Écrit un morceau. v0.71.0 : si l'IA ne trouve pas sa place en mémoire, Atlas la recharge autrement (``place``)."""
+        model, options, said = payload["model"], self.tight.get(payload["model"]), ""
+        if options:
+            if options["num_ctx"] < place.needed(payload):         # cette demande est plus longue que la précédente
+                options = {**options, "num_ctx": payload["options"]["num_ctx"]}
+            options = {**options, "num_ctx": min(options["num_ctx"], payload["options"]["num_ctx"])}
+        else:
+            try:
+                options, said = self._fit(payload)
+            except place.NoRoom as exc:
+                raise OllamaError(self._full(model, "n'a pas été chargée")) from exc
+        first = {**payload, "options": {**payload["options"], **options}}
+        cancel, gone = getattr(self, "cancel_event", None), ("", {"done_reason": "cancel"})
+        stopped = lambda: cancel is not None and cancel.is_set()
+        if said:
+            self.tell(f"Carte graphique presque pleine : {said}…")
+        try:
+            result = self._stream(first, timeout, prefix)
+            if said:
+                self._keep(model, options, said)
+            return result
+        except OllamaError as exc:
+            if stopped():
+                return gone                                        # chargement coupé par « Tout arrêter » ou la protection du PC
+            if self._wrote or not place.is_full(exc):
+                raise
+            error = exc
+        self.tight.forget(model)
+        self.tell("Mémoire pleine : Atlas libère la carte graphique…")
+        others = [n for n in self.loaded_names() if n and n != model]
+        self.release_ollama()
+        if self.llama is not None and not self.is_llama(model):
+            self.llama.stop()
+        rows = [({}, "")] if others else []
+        layers, size = (0, 0) if self.is_llama(model) else self._layers(model)
+        free = float(self.refresh_hardware(force=True).get("ram_free", 0) or 0)
+        # 2 Go restent à Windows : mieux vaut un message clair qu'un PC figé.
+        rows += place.attempts(first, layers if options.get("num_gpu") != 0 else 0, free >= size / 2 + 2, free >= size + 2)
+        for more, said in rows:
+            if stopped():
+                return gone
+            self.tell("Mémoire pleine : nouvel essai" + (f", {said}…" if said else "…"))
+            now = {**options, **more}
+            try:
+                result = self._stream({**payload, "options": {**payload["options"], **now}}, timeout, prefix)
+            except OllamaError as exc:
+                if stopped():
+                    return gone
+                if self._wrote or not place.is_full(exc):
+                    raise
+                error = exc
+                continue
+            if more:
+                self._keep(model, {"num_ctx": payload["options"]["num_ctx"], **now}, said)
+            return result
+        raise OllamaError(self._full(model, "n'a pas pu se charger, même après avoir libéré les IA d'Atlas"
+                                     + (" et réduit ses réglages" if any(o for o, _ in rows) else ""))) from error
+
+    def _full(self, model, what):
+        free = float(self.refresh_hardware(force=True).get("ram_free", 0) or 0)
+        return (f"La mémoire est pleine : {model} {what}. Il reste {place.go(free)} Go de mémoire vive." + place.culprits(self.card_space())
+                + " Ferme les programmes lourds, puis réessaie, ou choisis une IA plus petite dans « Mes IA installées ».")
+
+    def _keep(self, model, options, said):
+        self.tight.keep(model, options)
+        self.memory_note = f"La carte graphique manque de place : {said}.{place.culprits(self.card_space())} Ferme les jeux et les programmes lourds pour retrouver la vitesse normale."
+
+    def _fit(self, payload):
+        """Avant un chargement : (réglages réduits, phrase) si d'autres programmes occupent trop la carte, sinon ({}, "").
+        Sans cela, le chargement déborde dans la mémoire vive, la remplit, puis échoue après une minute et demie."""
+        model, ctx = payload["model"], int(payload["options"].get("num_ctx", 8192))
+        if self.is_llama(model):
+            return {}, ""
+        space = self.card_space()
+        if not space:
+            return {}, ""
+        try:
+            with request("/api/ps", timeout=5) as r:
+                loaded = json.load(r).get("models") or []
+        except (OllamaError, OSError, ValueError):
+            return {}, ""
+        if any(m.get("name") == model and int(m.get("context_length") or ctx) >= ctx for m in loaded):
+            return {}, ""                                          # déjà en mémoire
+        ours = sum(float(m.get("size_vram") or 0) for m in loaded) / 2 ** 30       # Ollama les retire si la place manque
+        if self.llama is not None and self.llama.alive():
+            return {}, ""                                          # il rend sa place juste avant, sans qu'on sache combien
+        layers, size = self._layers(model)
+        ram = float(self.refresh_hardware(force=True).get("ram_free", 0) or 0)
+        return place.fit(payload, layers, size, space["free"] + ours, ram, bool(getattr(self, "hw", {}).get("kv8")))
+
+    def abort_load(self):
+        """Coupe un chargement que la demande d'arrêt ne peut pas interrompre : le moteur est fermé avec ses enfants, puis relancé."""
+        if not self.loading or not self.ready():
+            return False
+        _kill(self.child.pid)
+        self.restart()
+        return True
+
+    def _layers(self, model):
+        """(couches, taille en Go) d'une IA d'Ollama ; (0, 0) si le moteur ne les donne pas."""
+        try:
+            with request("/api/show", {"model": model}, timeout=10) as r:
+                info = json.load(r).get("model_info") or {}
+            layers = next((int(v) for k, v in info.items() if k.endswith(".block_count")), 0)
+            return layers, next((float(m.get("size", 0) or 0) / 1e9 for m in self.model_items() if m["name"] == model), 0)
+        except (OllamaError, OSError, ValueError, TypeError):
+            return 0, 0
+
+    def _stream(self, payload, timeout=900, prefix=""):
         """Génération en flux : le délai s'applique entre deux morceaux, pas à toute la réponse,
         donc une longue réponse sur CPU ne « plante » plus au bout de 10 minutes.
         `prefix` (texte déjà écrit) n'est donné que pour la réponse visible : elle est alors
@@ -432,25 +549,30 @@ class Engine(Installer):
         self.gen_thinking = ""
         if self.hub is not None and self.hub.mode != "equilibre":
             payload = {**payload, "keep_alive": "2m" if self.hub.mode == "eco" else "30m"}     # v0.28.0 : modes Économique et Performance
-        with self._answers(payload, timeout) as r:
-            for data in r:
-                if cancel is not None and cancel.is_set():
-                    final = {"done_reason": "cancel"}
-                    break
-                if data.get("error"):
-                    raise OllamaError(str(data["error"]))
-                msg = data.get("message", {})
-                parts.append(msg.get("content", ""))
-                if msg.get("tool_calls"):
-                    calls.extend(msg["tool_calls"])   # v0.9.7 : appels d'outils (connecteurs MCP)
-                if msg.get("thinking"):
-                    thinks.append(msg["thinking"])   # v0.9.3 : mode réflexion (champ séparé d'Ollama)
-                if show:
-                    self.partial = (prefix or "") + "".join(parts)
-                    if thinks:
-                        self.partial_thinking = "".join(thinks)
-                if data.get("done"):
-                    final = data
+        self._wrote, self.loading = False, True
+        try:
+            with self._answers(payload, timeout) as r:
+                for data in r:
+                    if cancel is not None and cancel.is_set():
+                        final = {"done_reason": "cancel"}
+                        break
+                    if data.get("error"):
+                        raise OllamaError(str(data["error"]))
+                    msg = data.get("message", {})
+                    self._wrote, self.loading = True, False
+                    parts.append(msg.get("content", ""))
+                    if msg.get("tool_calls"):
+                        calls.extend(msg["tool_calls"])   # v0.9.7 : appels d'outils (connecteurs MCP)
+                    if msg.get("thinking"):
+                        thinks.append(msg["thinking"])   # v0.9.3 : mode réflexion (champ séparé d'Ollama)
+                    if show:
+                        self.partial = (prefix or "") + "".join(parts)
+                        if thinks:
+                            self.partial_thinking = "".join(thinks)
+                    if data.get("done"):
+                        final = data
+        finally:
+            self.loading = False
         self.gen_thinking = "".join(thinks)
         self.gen_tool_calls = calls
         return "".join(parts), final
@@ -461,6 +583,7 @@ class Engine(Installer):
         et le signale dans self.think_note. endless=True (v0.63.1, réponses du chat) : la suite est demandée jusqu'à la fin."""
         think = bool(think) and not json_mode
         self.last_thinking, self.think_note, self.last_tool_calls, self.tools_note = "", "", [], ""
+        self.memory_note = ""
         if model not in self.tags():
             raise OllamaError("Modèle absent ou non local. Télécharge un modèle dans Diagnostics.")
         payload = {"model": model, "messages": messages,

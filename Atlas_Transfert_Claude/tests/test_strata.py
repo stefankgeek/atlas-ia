@@ -280,6 +280,25 @@ class Flux(unittest.TestCase):
         release.assert_called_once()
         stop.assert_called_once()
 
+    def test_les_reglages_d_ollama_ne_touchent_pas_l_autre_moteur(self):
+        """Mémoire pleine chez l'autre moteur : son message est rendu tel quel, et « Tout arrêter » ne ferme pas Ollama."""
+        ask = {"model": MODEL, "messages": [], "options": {"num_ctx": 32768}}
+        with patch.object(self.brain, "_stream", side_effect=OllamaError("out of memory")) as sent, patch.object(self.brain, "release_ollama") as freed, \
+                patch.object(self.brain, "card_space", return_value={"free": 0.1, "holders": [], "ram": []}):
+            with self.assertRaisesRegex(OllamaError, "^out of memory$"):
+                self.brain._generate(ask)
+        self.assertEqual(sent.call_count, 1)
+        self.assertEqual(sent.call_args[0][0], ask)
+        freed.assert_not_called()
+        self.brain.loading = True
+        with patch.object(self.brain, "restart") as restarted:
+            self.assertFalse(self.brain.abort_load())
+        restarted.assert_not_called()
+        # Une IA d'Ollama sans place, après les essais d'Atlas : le message nomme encore l'autre moteur.
+        with patch("atlas.ollama.Engine.chat", side_effect=OllamaError("La mémoire est pleine : x n'a pas été chargée.")), patch.object(self.brain, "installed_ollama", return_value=[]), \
+                patch("atlas.brain.local_backend.models", return_value=[{"name": MODEL}]), self.assertRaisesRegex(OllamaError, "autre moteur local"):
+            self.brain.chat("gemma3:4b", [])
+
     def test_memoire_prise_par_l_autre_moteur(self):
         full = OllamaError("HTTP 500 llama-server reported out-of-memory during startup")
         with patch("atlas.brain.Engine.chat", side_effect=full):

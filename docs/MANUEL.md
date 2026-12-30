@@ -2084,7 +2084,7 @@ Le contexte est la quantité de texte que le modèle garde sous les yeux : la co
 
 **Exemple** : 4 096 tokens font environ 2 900 mots. 16 384 conviennent à un gros fichier joint.
 
-**Conseil** : Ce réglage revient à « Automatique » quand tu redémarres Atlas.
+**Conseil** : Si la mémoire est pleine, Atlas réduit le contexte de lui-même pendant 30 minutes. Ce réglage revient à « Automatique » quand tu redémarres Atlas.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/contexte.webp" alt="Capture : Contexte maximal" width="620">
 
@@ -5250,6 +5250,8 @@ Voir aussi : [Choisir la carte graphique](#carte-graphique) · [Mesurer la vites
 
 Le modèle demande plus de mémoire que ton PC n'en a de libre.
 
+**Pourquoi ?** Un jeu, un autre moteur d'IA ou Docker (vmmem) occupe parfois la mémoire. Atlas mesure la place libre, réduit le contexte, puis partage l'IA avec le processeur. Une ligne sous la réponse le dit et nomme ces programmes.
+
 **Comment faire**
 
 - Ferme les programmes lourds.
@@ -5258,6 +5260,8 @@ Le modèle demande plus de mémoire que ton PC n'en a de libre.
 - Réduis le contexte.
 
 **Exemple** : Avec 8 Go de mémoire, reste sous 3 Go de modèle.
+
+**Conseil** : Atlas garde les réglages réduits 30 minutes. Pour les oublier plus vite, ferme le programme gourmand et redémarre Atlas.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/memoire-insuffisante.webp" alt="Capture : Mémoire insuffisante" width="620">
 

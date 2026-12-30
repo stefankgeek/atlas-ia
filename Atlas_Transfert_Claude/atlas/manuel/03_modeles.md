@@ -304,7 +304,7 @@ Le contexte est la quantité de texte que le modèle garde sous les yeux : la co
 Pourquoi: Trop petit, il oublie le début d'une longue discussion. Trop grand, il remplit la mémoire et ralentit.
 Comment: Ouvre « Diagnostics & modèles », partie « Capacité de génération ». | Garde « Automatique », ou choisis une valeur. Une IA qui tient sur ta carte graphique a au moins 8 192 tokens. | Reviens à « Automatique » si Atlas devient lent.
 Exemple: 4 096 tokens font environ 2 900 mots. 16 384 conviennent à un gros fichier joint.
-Conseil: Ce réglage revient à « Automatique » quand tu redémarres Atlas.
+Conseil: Si la mémoire est pleine, Atlas réduit le contexte de lui-même pendant 30 minutes. Ce réglage revient à « Automatique » quand tu redémarres Atlas.
 
 ## reponse-maximale | Réponse maximale
 reglages: num-predict

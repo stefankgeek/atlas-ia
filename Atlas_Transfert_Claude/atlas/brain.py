@@ -3,7 +3,6 @@ import contextlib
 import json
 import os
 import queue
-import re
 import subprocess
 import threading
 import time
@@ -14,11 +13,10 @@ from .brain_config import BRAINS,IDENTITY,recommended_brain,training_profile,fre
 from .neural_live import paquets
 from .worker import secure_write
 from .pipeline_bridge import bridge_request,bridge_status,PREFIX
-from . import local_backend
+from . import local_backend,place
 from .online import is_online
 from .uncensored import is_uncensored
 
-NO_MEMORY=re.compile(r"out.of.memory|more system memory|insufficient memory|(?:failed|unable) to allocate|cannot allocate",re.I)
 PROJECT=Path(__file__).resolve().parents[1]
 def neural_python():
     return PROJECT/".venv_neural"/("Scripts/python.exe" if os.name=="nt" else "bin/python")
@@ -101,6 +99,7 @@ class NeuralProcess:
             except Exception:self.stop();raise
 
 class AtlasBrain(Engine):
+    outside=False        # la réponse en cours vient d'un autre moteur local
     def __init__(self,path):
         super().__init__(path)
         self.neural=NeuralProcess(Path(path)/"neuronal")
@@ -182,7 +181,7 @@ class AtlasBrain(Engine):
             if not row:raise OllamaError("Modèle absent ou non local.")
             model=requested;prof=model_profile(hw,row.get("size",0)/1e9)
         if self.hub is not None and self.hub.mode=="eco":prof={**prof,"ctx":min(prof["ctx"],4096)}
-        actual_ctx=ctx or prof["ctx"];actual_pred=min(predict or prof["predict"],max(512,actual_ctx//2))
+        actual_ctx=self.tight.cap(model,ctx or prof["ctx"]);actual_pred=min(predict or prof["predict"],max(512,actual_ctx//2))
         return model,actual_ctx,actual_pred,prof
     def _eco_limit(self,hw):
         from .hub import room
@@ -244,6 +243,12 @@ class AtlasBrain(Engine):
     def vision_models(self):
         """Une IA d'un autre moteur local passe après les autres : elle ne regarde une image d'office que si aucune autre ne voit."""
         return sorted(super().vision_models(),key=lambda n:n.startswith(local_backend.PREFIX))
+    def _generate(self,payload,timeout=900,prefix=""):
+        """Un autre moteur local gère sa propre mémoire : les réglages réduits d'Ollama ne le concernent pas."""
+        self.outside=payload["model"].startswith(local_backend.PREFIX)
+        return self._stream(payload,timeout,prefix) if self.outside else super()._generate(payload,timeout,prefix)
+    def abort_load(self):
+        return False if self.outside else super().abort_load()      # fermer Ollama n'arrêterait pas l'autre moteur
     @contextlib.contextmanager
     def _answers(self,payload,timeout):
         if not payload["model"].startswith(local_backend.PREFIX):
@@ -292,7 +297,7 @@ class AtlasBrain(Engine):
                 raise OllamaError("Alias Atlas non installé.")
             try:return super().chat(model,messages,json_mode=json_mode,num_ctx=num_ctx,num_predict=num_predict,think=think,tools=tools,endless=endless)
             except OllamaError as exc:
-                if NO_MEMORY.search(str(exc)) and local_backend.models(self.path):
+                if (place.is_full(exc) or str(exc).startswith("La mémoire est pleine")) and local_backend.models(self.path):
                     raise OllamaError("Plus assez de mémoire : ton autre moteur local (Strata, llama.cpp…) tourne encore et garde la sienne. Arrête-le, puis repose ta question, ou choisis son IA « atlas-ext ». (Détail : "+str(exc)[:200]+")") from exc
                 raise
         finally:self.last_activity=time.monotonic()
