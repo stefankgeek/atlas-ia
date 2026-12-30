@@ -926,3 +926,10 @@ v0.70.0-exp (réseaux reliés, calcul reconnu, puis tout réuni), 30/12/2026 :
 - Un réseau relié, envoyé à un autre Atlas sans le réseau d'origine, donne les mêmes réponses.
 - Panne trouvée avant publication : le moteur de fond écrivait le réseau du calcul dans un dossier que le chat ne lisait pas. Le test passe maintenant par le vrai moteur et la vraie route du chat.
 - NON vérifié : les gains des liaisons refaits sur la 0.69, plusieurs jours de croissance, le vrai PC Windows.
+
+Autre moteur local : flux, images, outils (v0.70.0-exp), 30/12/2026 :
+- Suite complète sous Linux, sans PyTorch : 1 741 tests, aucun échec, 52 ignorés.
+- Vrai llama.cpp b13638 sous Linux, sur le processeur : réponse affichée morceau par morceau, « Arrêter », appel d'outil puis réponse avec son résultat, JSON (Qwen2.5 1,5B) ; image reconnue rouge (SmolVLM 500M).
+- Réglage « Images » essayé dans Chromium sur un vrai serveur Atlas, en 1180 et 390 pixels.
+- Simulé : refus des outils, suite d'une réponse coupée, réflexion, pannes du moteur.
+- NON vérifié : Strata lui-même, Windows, la carte AMD, vLLM et SGLang.

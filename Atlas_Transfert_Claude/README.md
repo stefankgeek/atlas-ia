@@ -46,7 +46,7 @@ Tes données sont dans `%LOCALAPPDATA%\Atlas IA Local`, pas dans ce dossier. Une
 
 ### Strata (0.65.1, publié avec la 0.66)
 
-Le profil facultatif de « Cluster intelligent → Autre moteur local » relie Atlas à un serveur [Strata](https://github.com/T-Crypt/strata) démarré sur le même PC. Voir [la note d'intégration](docs_transfert/PLAN_0651_STRATA.md). Aucun changement d'Ollama, de thème, de poids Atlas ou d'apprentissage autonome.
+Le profil facultatif de « Cluster intelligent → Autre moteur local » relie Atlas à un serveur [Strata](https://github.com/T-Crypt/strata) démarré sur le même PC. La réponse s'affiche au fur et à mesure ; les images et les outils des connecteurs passent si le moteur les accepte. Voir [la note d'intégration](docs_transfert/PLAN_0651_STRATA.md). Aucun changement d'Ollama, de thème, de poids Atlas ou d'apprentissage autonome.
 
 ### Cohérence conversationnelle (0.65.2, publiée avec la 0.66)
 

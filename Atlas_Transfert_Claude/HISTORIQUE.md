@@ -96,6 +96,16 @@ Limites : réponses courtes seulement ; ni le style, ni les longues discussions,
 
 Code : `atlas/tableau.py`, `atlas/tableau_questions.py`. Tests : `tests/test_tableau.py`.
 
+### Un autre moteur local, aussi complet que les autres
+
+- **La réponse s'affiche au fur et à mesure** avec Strata, llama.cpp ou vLLM. « Arrêter » la coupe et garde le début. Une réponse trop longue continue toute seule.
+- **Les images** passent si le moteur annonce que son IA les voit, ou si tu le dis dans le nouveau réglage « Images ».
+- **Les outils des connecteurs** passent aussi. Si le moteur les refuse, Atlas répond sans eux et le dit.
+
+Limite : essayé avec un vrai llama.cpp sous Linux, pas encore avec Strata ni sous Windows.
+
+Code : `atlas/local_backend.py`, `atlas/brain.py`. Tests : `tests/test_strata.py`.
+
 ### Un guide « Premiers pas » réparé
 
 - L'objectif que tu tapes ne s'efface plus tant qu'il n'est pas enregistré, et l'étape « Ton objectif » n'est plus cochée à cause des sujets ajoutés par Atlas.

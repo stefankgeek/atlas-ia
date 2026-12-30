@@ -1878,7 +1878,7 @@ async function reloadManaged(fill=false){
   try{
     const r=await api("/api/managed"),c=r.config,s=r.status;
     if(fill){
-      const h=await api("/api/resources"),l=h.limits;$("backend-port").value=h.backend?.port||0;$("backend-profile").value=h.backend?.profile||"generic";$("backend-ctx").value=h.backend?.ctx||4096;$("backend-predict").value=h.backend?.predict||1024;$("backend-effort").value=h.backend?.effort||"low";updateBackendProfile();
+      const h=await api("/api/resources"),l=h.limits;$("backend-port").value=h.backend?.port||0;$("backend-profile").value=h.backend?.profile||"generic";$("backend-ctx").value=h.backend?.ctx||4096;$("backend-predict").value=h.backend?.predict||1024;$("backend-effort").value=h.backend?.effort||"low";$("backend-vision").value=h.backend?.vision||"auto";updateBackendProfile();
       const d=$("limit-device");d.replaceChildren(new Option("Automatique","auto"),new Option("CPU","cpu"));
       for(const g of h.hardware.gpu||[])d.append(new Option(g.name+" (CUDA "+g.index+")","cuda:"+g.index));
       if(![...d.options].some(o=>o.value===l.device))d.append(new Option(l.device,l.device));
@@ -2001,7 +2001,7 @@ $("backend-profile").onchange=()=>{
   if($("backend-profile").value==="strata"&&Number($("backend-port").value)===0){$("backend-port").value=8080;$("backend-ctx").value=8192;$("backend-predict").value=2048}
   updateBackendProfile();
 };
-$("backend-save").onclick=async()=>{try{if(Number($("backend-port").value)>0&&!confirm("Ce serveur local est-il sous ton contrôle et sans relais cloud ?"))return;await api("/api/backend/config",{port:Number($("backend-port").value),profile:$("backend-profile").value,ctx:Number($("backend-ctx").value),predict:Number($("backend-predict").value),effort:$("backend-effort").value});$("backend-result").textContent="Réglages enregistrés. Teste la liaison.";await reloadManaged(true);refreshStatus()}catch(e){dialogError(e)}};
+$("backend-save").onclick=async()=>{try{if(Number($("backend-port").value)>0&&!confirm("Ce serveur local est-il sous ton contrôle et sans relais cloud ?"))return;await api("/api/backend/config",{port:Number($("backend-port").value),profile:$("backend-profile").value,ctx:Number($("backend-ctx").value),predict:Number($("backend-predict").value),effort:$("backend-effort").value,vision:$("backend-vision").value});$("backend-result").textContent="Réglages enregistrés. Teste la liaison.";await reloadManaged(true);refreshStatus()}catch(e){dialogError(e)}};
 $("backend-test").onclick=async()=>{const b=$("backend-test");b.disabled=true;$("backend-result").textContent="Vérification de la liaison locale…";try{const r=await api("/api/backend/test",{});$("backend-result").textContent=r.message+(r.models.length?" "+r.models.join(", "):"");refreshStatus()}catch(e){$("backend-result").textContent="Test impossible.";dialogError(e)}finally{b.disabled=false}};
 
 // --- Téléchargement d'une IA (v0.27.0) : quantité, débit, temps restant, annuler, reprendre ---
