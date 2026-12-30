@@ -58,7 +58,7 @@ async function train(p,rows,steps,weights,check){
     losses.push(loss/(batch*P));if(!Number.isFinite(loss))throw Error("Ce réseau diverge.");
     const c1=1-.9**step,c2=1-.999**step;
     for(let i=0;i<n;i++){M[i]=.9*M[i]+.1*G[i];V[i]=.999*V[i]+.001*G[i]*G[i];W[i]-=p.lr*(M[i]/c1)/(Math.sqrt(V[i]/c2)+1e-8)}
-    if(performance.now()-seen>4000||step===steps){seen=performance.now();worked+=seen-begin;await check(step/steps);begin=performance.now()}
+    if(performance.now()-seen>4000||step===steps){seen=performance.now();worked+=seen-begin;await check(step/steps,step,W);begin=performance.now()}
   }
   const end=losses.slice(-20);return{weights:W,loss:end.reduce((a,b)=>a+b,0)/end.length,done:steps*batch};
 }
@@ -132,10 +132,14 @@ async function perform(t){
   if(t.kind==="ia")return receive(t);
   if(t.kind==="texte")return writeText(t);
   if(t.kind!=="reseau")throw Error("Tâche impossible dans une page web.");
-  const begin=performance.now(),d=t.data,r=await train(d.plan,d.exemples,d.pas||d.plan.pas,d.poids||null,async part=>{
-    if(!on)throw Error("arrêt");tell("travaille",{progress:part,what:"J'entraîne un petit réseau pour ton PC."});const b=await api({action:"battement",...report(t.id,part)});if(b.cancel===t.id)throw Error("annulée");
+  let saved=performance.now();const small=w=>Array.from(w,x=>Math.round(x*1e6)/1e6);
+  const begin=performance.now(),d=t.data,r=await train(d.plan,d.exemples,d.pas||d.plan.pas,d.poids||null,async(part,step,w)=>{
+    if(!on)throw Error("arrêt");tell("travaille",{progress:part,what:"J'entraîne un petit réseau pour ton PC."});
+    // v0.71.0 : point de reprise. Si ce téléphone s'en va, une autre machine continue d'ici. Jamais avec les données mobiles.
+    let point={};if(part<1&&!info.mobile&&performance.now()-saved>Math.max(1e4,w.length/10)){saved=performance.now();point={reprise:{id:t.id,pas:step,poids:small(w)}}}
+    const b=await api({action:"battement",...report(t.id,part),...point});if(b.cancel===t.id)throw Error("annulée");
   });
-  return{poids:Array.from(r.weights,w=>Math.round(w*1e6)/1e6),perte:r.loss,exemples:r.done,secondes:Math.round((performance.now()-begin)/10)/100};
+  return{poids:small(r.weights),perte:r.loss,exemples:r.done,secondes:Math.round((performance.now()-begin)/10)/100};
 }
 async function run(){
   let done=0,wait=1;stored=await lookup();

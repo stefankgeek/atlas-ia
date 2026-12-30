@@ -46,11 +46,24 @@ fenetre: pc-dialog
 montre: #pc-lent
 questions: régler le pourcentage de puissance partagée ; limiter la puissance prêtée ; combien de puissance prêter ; le pc est lent quand il prête sa puissance ; prêter seulement quand je ne suis pas là
 mots: puissance pourcentage curseur slider maximum prêter partage limite cœurs carte graphique pause
-voir: parc-autres-pc parc-limites
+voir: parc-releve parc-autres-pc parc-limites
 Un curseur de 10 à 100 % fixe la part de chaque appareil qu'Atlas peut utiliser au plus.
 Comment: Sur le PC qui prête : « Mes autres PC », « Ce que ce PC prête ». | Sur le PC aidé : « Mini-datacenter », sous chaque appareil, y compris « Ce PC ». | Si les deux réglages diffèrent, le plus bas gagne. | « Seulement quand personne ne se sert de ce PC » attend 2 minutes sans souris ni clavier. | Le changement s'applique en quelques secondes, sans couper le prêt.
 Exemple: À 50 %, un PC de 16 cœurs en prête 8, avec la moitié de sa mémoire libre.
 Conseil: Une carte graphique ne se ralentit pas : à 50 %, elle écrit un texte à pleine vitesse, puis se repose aussi longtemps. Quand elle porte une partie de l'IA du chat, seule sa mémoire est limitée. Si l'Atlas du PC qui prête te répond, il arrête aussitôt son travail pour l'autre. La pause « personne ne s'en sert » marche sous Windows et macOS.
+
+## parc-releve | Quand une machine s'éteint
+ouvre: pcs-open
+fenetre: pc-dialog
+reglages: pc-relay
+questions: que se passe-t-il si un pc tombe en panne ; un appareil s'éteint pendant un calcul ; continuer le travail quand le pc principal est éteint ; reprendre un entraînement interrompu ; coupure de courant pendant un entraînement ; mon pc travaille alors que l'autre est éteint
+mots: panne tombe éteint coupure relève reprise continuer secours interrompu sauvegarde pc principal
+voir: parc-reseaux parc-autres-pc parc-puissance savoir-partage
+Si une machine s'éteint, les autres continuent. Le travail repart du dernier point gardé, pas de zéro.
+Pourquoi: Une coupure, une batterie vide ou un PC qu'on ferme ne fait plus perdre un long entraînement.
+Comment: Rien à régler. | Un appareil s'éteint : une autre machine reprend son entraînement. | Ton PC principal s'éteint : sans nouvelles pendant une minute, chaque PC relié pour toujours continue l'expérience de son côté. | Il revient : il récupère le travail fait sans lui, puis refait l'examen. | Pour l'empêcher, sur le PC qui prête : « Mes autres PC », puis décoche « Continuer le travail si l'autre PC s'éteint ».
+Exemple: Le PC fixe s'éteint à la manche 5 sur 15. Le portable avance jusqu'à la manche 11. Au retour, le PC fixe reprend à la 12.
+Conseil: Au plus une dizaine de secondes de calcul se perd, ou une manche si c'est le PC principal qui tombe. Le PC qui continue ne dépasse pas la puissance que tu as choisie, et s'arrête si tu lui parles. « Tout arrêter », ou éteindre le mini-datacenter, n'est pas une panne : personne ne continue. Cela concerne les petits réseaux. Chaque PC répond dans son propre chat avec sa propre IA. Un téléphone ou un Raspberry Pi relié seulement au PC principal attend son retour. Il faut la version 0.71.0 sur les deux PC.
 
 ## parc-ajouter | Ajouter un appareil au mini-datacenter
 montre: #parc-add
@@ -87,10 +100,10 @@ Conseil: Un appareil trop chaud ou à la batterie basse s'arrête tout seul. Tu 
 reglages: parc-task parc-how parc-cycles parc-multiplier parc-learn-auto
 questions: entraîner des réseaux sur plusieurs appareils ; concours d'architectures ; apprentissage fédéré ; que font mes appareils au repos
 mots: entraîner réseaux neurones concours architectures commun fédéré dnge expérience appareils
-voir: mini-datacenter dnge-anre reflexes
+voir: parc-releve mini-datacenter dnge-anre reflexes
 Tes appareils peuvent entraîner ensemble de tout petits réseaux de neurones, pour l'usine neuronale d'Atlas.
 Pourquoi: Même un vieux téléphone peut entraîner un petit réseau. C'est le travail qui se partage le mieux.
-Comment: Sans rien faire : quand un appareil relié est mesuré, disponible et autorisé à calculer, Atlas lance une expérience si la case de démarrage automatique et le mode du mini-datacenter l'autorisent. Les expériences périodiques continuent comme avant. Un appareil supplémentaire rejoint les tâches en cours, sans créer une seconde expérience. Ce PC se repose, et il la continue seul si l'appareil s'en va. Le mode économie ne lance pas ces expériences automatiquement. | Pour en lancer une toi-même, choisis un exercice. | « Concours d'architectures » : huit réseaux partent, les moins bons sont éliminés. | « Entraînement en commun » : chaque appareil apprend sur sa part des exemples, puis Atlas fait la moyenne. | « Agrandir le réseau en service » : tes machines lui ajoutent des neurones ou des couches, et le grand ne le remplace que s'il répond mieux. | « Perfectionner un réseau existant » reprend les poids sauvegardés, ou ceux du réseau en service. | Choisis 1 à 1 000 cycles et un multiplicateur de ×1 à ×10, aussi utilisés pour les prochaines expériences automatiques. 1 ×1 garde le budget d'origine. Le concours prolonge le réseau sélectionné, le commun répète les tours ; chaque tâche reste courte. | Appuie sur « Lancer l'expérience ». La progression indique les étapes terminées, le temps écoulé et une estimation du temps restant. Le bouton d'arrêt conserve le dernier point de sauvegarde.
+Comment: Sans rien faire : quand un appareil relié est mesuré, disponible et autorisé à calculer, Atlas lance une expérience si la case de démarrage automatique et le mode du mini-datacenter l'autorisent. Les expériences périodiques continuent comme avant. Un appareil supplémentaire rejoint les tâches en cours, sans créer une seconde expérience. Ce PC se repose, et il la continue seul si l'appareil s'en va, là où il en était. Le mode économie ne lance pas ces expériences automatiquement. | Pour en lancer une toi-même, choisis un exercice. | « Concours d'architectures » : huit réseaux partent, les moins bons sont éliminés. | « Entraînement en commun » : chaque appareil apprend sur sa part des exemples, puis Atlas fait la moyenne. | « Agrandir le réseau en service » : tes machines lui ajoutent des neurones ou des couches, et le grand ne le remplace que s'il répond mieux. | « Perfectionner un réseau existant » reprend les poids sauvegardés, ou ceux du réseau en service. | Choisis 1 à 1 000 cycles et un multiplicateur de ×1 à ×10, aussi utilisés pour les prochaines expériences automatiques. 1 ×1 garde le budget d'origine. Le concours prolonge le réseau sélectionné, le commun répète les tours ; chaque tâche reste courte. | Appuie sur « Lancer l'expérience ». La progression indique les étapes terminées, le temps écoulé et une estimation du temps restant. Le bouton d'arrêt conserve le dernier point de sauvegarde.
 Exemple: « Inverser une suite de 5 chiffres », entraîné en commun par un PC et un téléphone.
 Conseil: Ton IA principale n'est jamais modifiée par une autre machine. Ce PC refait chaque note et garde un test que personne n'a vu : un réseau moins bon que celui en service est refusé. Pour le mettre en service, ce PC a besoin de PyTorch ; sans lui, le réseau est gardé de côté. Les exercices sont modulaires : 7 exercices initiaux, 15 familles de problèmes générés (dont proportionnalité, décalages binaires, énergie électrique et résistances en série), avec d'autres niveaux ouverts progressivement. Les entraînements longs peuvent durer des heures ou des jours ; ce n'est pas une accélération ×10 du matériel ni une garantie de progrès. Ces petits réseaux ne réentraînent pas directement ton modèle de chat.
 

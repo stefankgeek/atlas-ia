@@ -97,6 +97,7 @@ class Exchange:
     def tick(self):
         self.study()
         config = self.parc.lent()
+        self.parc.relay.follow(config)
         if config and time.monotonic() >= self.next and not self.parc.state.chat_lock.locked():
             self.next = time.monotonic() + EVERY
             self.visit(config)
@@ -542,7 +543,7 @@ class Exchange:
         if action == "comparer":
             self.note(device, autre=data["niveau"] if data.get("niveau") in LEVELS else NOTHING, quand=time.time(), texte="")
             mine = self.catalogue(level)
-            out = {"niveau": level, "empreinte": digest(mine)}
+            out = {"niveau": level, "empreinte": digest(mine), "releve": self.parc.relay.mark() if level else ""}
             if isinstance(data.get("catalogue"), dict):
                 want = self.wanted(data["catalogue"], level)
                 out.update(catalogue=self.catalogue(level), veut=want)
@@ -554,6 +555,8 @@ class Exchange:
         if action == "donner":
             rows = [i for i in data.get("elements") or [] if isinstance(i, dict) and KINDS.get(i.get("genre"), 9) <= level]
             return {"recu": self.keep(rows, device, who)}
+        if action == "releve":
+            return self.parc.relay.answer(device, data, level)
         raise ValueError("Demande inconnue.")
 
     def count(self, link, items):
@@ -573,6 +576,8 @@ class Exchange:
         try:
             d = say("comparer")
             level, other = min(level, int(d["niveau"])), int(d["niveau"])
+            if level:
+                self.parc.relay.sync(say, d.get("releve"))      # avant le reste : le PC de retour ne refait pas ce qui a été fini ici
             mine = self.catalogue(level)
             state = (level, digest(mine), d["empreinte"])
             if state == self.done or not level:

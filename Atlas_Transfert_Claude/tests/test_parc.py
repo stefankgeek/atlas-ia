@@ -620,7 +620,7 @@ class ParcTests(unittest.TestCase):
         self.helper()
         self.parc.child.start()
         done = {"reseau": 0}
-        with patch.object(self.parc.child, "run", side_effect=lambda t, *a: done.update(reseau=done["reseau"] + 1) or {}):
+        with patch.object(self.parc.child, "run", side_effect=lambda t, *a, **k: done.update(reseau=done["reseau"] + 1) or {}):
             self.parc.tick(set())
             self.assertTrue(self.parc.learning.running and self.parc.learning.alone)
             self.assertTrue(until(lambda: self.parc.queue.view()["rows"]))

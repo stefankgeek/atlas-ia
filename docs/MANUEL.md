@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 299 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 126 mots.
+Les 300 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 127 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -29,7 +29,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 - **[Labo sécurité](#theme-13_labo)** : [Contrôler un appareil ou un site](#labo-appareils), [Chercher des failles dans mon code](#labo-code), [Comprendre un fichier inconnu](#labo-fichier), [Lire un rapport](#labo-rapports), [Les défis](#labo-defis)
 - **[Laboratoire neuronal](#theme-13b_labo_neuronal)** : [Fabriquer une variante d'une IA](#labo-neuronal), [Alléger une IA](#alleger-ia), [Mélanger deux IA](#melanger-ia), [Essayer une nouvelle architecture](#retirer-couches), [Savoir si une IA est meilleure](#noter-ia), [Utiliser une variante, ou revenir en arrière](#adopter-variante), [Les outils étudiés pour le labo](#outils-labo)
 - **[Plusieurs machines](#theme-14_reseau)** : [Activer ou désactiver un PC relié](#reseau-calcul), [Inscrire une machine à la main](#inscrire-machine), [Les ports utilisés par Atlas](#ports-reseau), [Limiter les ressources de ce PC](#cluster-ressources), [Brancher un autre moteur local](#moteur-externe), [Entraîner sur plusieurs PC](#cluster-entrainement), [Répartir un seul modèle sur plusieurs PC](#modele-reparti), [Configurer un rig : nom, adresse et cartes](#rig-reseau), [Budgets de mémoire du rig](#rig-memoire), [Atlas sur un téléphone Android](#android), [Utiliser Atlas depuis ton téléphone](#telephone-atlas), [Ce que ton téléphone a le droit de faire](#telephone-securite)
-- **[Mini-datacenter](#theme-14b_parc)** : [Réunir la puissance de tes appareils](#mini-datacenter), [Inviter un autre PC d'un clic](#parc-autres-pc), [Partager l'apprentissage entre tes PC](#savoir-partage), [Choisir la puissance prêtée, en %](#parc-puissance), [Ajouter un appareil au mini-datacenter](#parc-ajouter), [Faire tourner une IA sur plusieurs appareils](#parc-ia), [Choisir ce qu'un appareil prête](#parc-limites), [Entraîner de petits réseaux à plusieurs](#parc-reseaux), [Répartir les notes et les fiches entre tes machines](#parc-petites), [Prêter ce PC à un autre Atlas](#parc-rejoindre), [Faire calculer un iPhone ou un Android sans rien installer](#parc-telephone), [Sécurité et arrêt d'urgence du mini-datacenter](#parc-securite)
+- **[Mini-datacenter](#theme-14b_parc)** : [Réunir la puissance de tes appareils](#mini-datacenter), [Inviter un autre PC d'un clic](#parc-autres-pc), [Partager l'apprentissage entre tes PC](#savoir-partage), [Choisir la puissance prêtée, en %](#parc-puissance), [Quand une machine s'éteint](#parc-releve), [Ajouter un appareil au mini-datacenter](#parc-ajouter), [Faire tourner une IA sur plusieurs appareils](#parc-ia), [Choisir ce qu'un appareil prête](#parc-limites), [Entraîner de petits réseaux à plusieurs](#parc-reseaux), [Répartir les notes et les fiches entre tes machines](#parc-petites), [Prêter ce PC à un autre Atlas](#parc-rejoindre), [Faire calculer un iPhone ou un Android sans rien installer](#parc-telephone), [Sécurité et arrêt d'urgence du mini-datacenter](#parc-securite)
 - **[Connecteurs, disques et NAS](#theme-15_outils)** : [Ajouter un connecteur](#connecteurs-ajouter), [Autoriser ou bloquer un outil](#connecteurs-regles), [Ajouter un connecteur en ligne](#connecteur-en-ligne), [Installer ou créer un pack](#packs), [Où Atlas range ses fichiers](#ou-sont-mes-fichiers), [Déplacer les IA sur un autre disque](#deplacer-ia), [Garder une copie rapide d'une IA du NAS](#copie-rapide), [Utiliser un disque externe ou un NAS](#bibliotheque-externe), [Taille et rythme de l'archive](#bibliotheque-limites)
 - **[Dépannage](#theme-16_depannage)** : [« Aucun modèle » ou Atlas ne répond pas](#aucun-modele), [Contrôler et réparer le moteur des IA](#diagnostic-moteur), [Atlas est lent](#atlas-lent), [Mémoire insuffisante](#memoire-insuffisante), [« Port 11435 occupé »](#port-occupe), [Un téléchargement échoue](#telechargement-bloque), [Une mise à jour a été annulée](#maj-annulee), [Le micro ne marche pas](#micro-refuse), [Un autre PC refuse la connexion](#noeud-refuse), [Lire le journal de réparation](#journal)
 - **[Logiciels installés avec Atlas](#theme-17_logiciels)** : [La liste des logiciels installés avec Atlas](#logiciels-atlas), [Python et ses modules](#logiciel-python), [Ollama, le moteur des IA locales](#logiciel-ollama), [Ton IA locale (le modèle)](#logiciel-modele), [L'IA de vision, pour regarder les images](#logiciel-vision), [PyTorch, le moteur d'entraînement](#logiciel-pytorch), [WSL 2, le Linux intégré à Windows](#wsl), [Docker Desktop : l'installation pas à pas](#docker-desktop), [Le contrat et la licence de Docker](#docker-contrat), [Les images Docker d'Atlas](#docker-images), [Docker ne démarre pas : les pannes courantes](#docker-pannes), [Activer la virtualisation dans le BIOS](#virtualisation), [Redémarrer pendant l'installation](#redemarrage-installation), [Whisper, la dictée vocale](#logiciel-whisper), [Le navigateur d'Atlas et le contrôle du PC](#logiciel-acces), [7-Zip, pour les archives RAR et 7z](#logiciel-7zip), [Tailscale, pour ton téléphone](#logiciel-tailscale), [La lecture du texte des images et des scans](#logiciel-ocr), [Retirer un logiciel installé par Atlas](#desinstaller-logiciels)
@@ -4780,7 +4780,30 @@ Un curseur de 10 à 100 % fixe la part de chaque appareil qu'Atlas peut utiliser
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/parc-puissance.webp" alt="Capture : Choisir la puissance prêtée, en %" width="620">
 
-Voir aussi : [Inviter un autre PC d'un clic](#parc-autres-pc) · [Choisir ce qu'un appareil prête](#parc-limites)
+Voir aussi : [Quand une machine s'éteint](#parc-releve) · [Inviter un autre PC d'un clic](#parc-autres-pc) · [Choisir ce qu'un appareil prête](#parc-limites)
+
+<a name="parc-releve"></a>
+### Quand une machine s'éteint
+
+Si une machine s'éteint, les autres continuent. Le travail repart du dernier point gardé, pas de zéro.
+
+**Pourquoi ?** Une coupure, une batterie vide ou un PC qu'on ferme ne fait plus perdre un long entraînement.
+
+**Comment faire**
+
+- Rien à régler.
+- Un appareil s'éteint : une autre machine reprend son entraînement.
+- Ton PC principal s'éteint : sans nouvelles pendant une minute, chaque PC relié pour toujours continue l'expérience de son côté.
+- Il revient : il récupère le travail fait sans lui, puis refait l'examen.
+- Pour l'empêcher, sur le PC qui prête : « Mes autres PC », puis décoche « Continuer le travail si l'autre PC s'éteint ».
+
+**Exemple** : Le PC fixe s'éteint à la manche 5 sur 15. Le portable avance jusqu'à la manche 11. Au retour, le PC fixe reprend à la 12.
+
+**Conseil** : Au plus une dizaine de secondes de calcul se perd, ou une manche si c'est le PC principal qui tombe. Le PC qui continue ne dépasse pas la puissance que tu as choisie, et s'arrête si tu lui parles. « Tout arrêter », ou éteindre le mini-datacenter, n'est pas une panne : personne ne continue. Cela concerne les petits réseaux. Chaque PC répond dans son propre chat avec sa propre IA. Un téléphone ou un Raspberry Pi relié seulement au PC principal attend son retour. Il faut la version 0.71.0 sur les deux PC.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/parc-releve.webp" alt="Capture : Quand une machine s'éteint" width="620">
+
+Voir aussi : [Entraîner de petits réseaux à plusieurs](#parc-reseaux) · [Inviter un autre PC d'un clic](#parc-autres-pc) · [Choisir la puissance prêtée, en %](#parc-puissance) · [Partager l'apprentissage entre tes PC](#savoir-partage)
 
 <a name="parc-ajouter"></a>
 ### Ajouter un appareil au mini-datacenter
@@ -4855,7 +4878,7 @@ Tes appareils peuvent entraîner ensemble de tout petits réseaux de neurones, p
 
 **Comment faire**
 
-- Sans rien faire : quand un appareil relié est mesuré, disponible et autorisé à calculer, Atlas lance une expérience si la case de démarrage automatique et le mode du mini-datacenter l'autorisent. Les expériences périodiques continuent comme avant. Un appareil supplémentaire rejoint les tâches en cours, sans créer une seconde expérience. Ce PC se repose, et il la continue seul si l'appareil s'en va. Le mode économie ne lance pas ces expériences automatiquement.
+- Sans rien faire : quand un appareil relié est mesuré, disponible et autorisé à calculer, Atlas lance une expérience si la case de démarrage automatique et le mode du mini-datacenter l'autorisent. Les expériences périodiques continuent comme avant. Un appareil supplémentaire rejoint les tâches en cours, sans créer une seconde expérience. Ce PC se repose, et il la continue seul si l'appareil s'en va, là où il en était. Le mode économie ne lance pas ces expériences automatiquement.
 - Pour en lancer une toi-même, choisis un exercice.
 - « Concours d'architectures » : huit réseaux partent, les moins bons sont éliminés.
 - « Entraînement en commun » : chaque appareil apprend sur sa part des exemples, puis Atlas fait la moyenne.
@@ -4870,7 +4893,7 @@ Tes appareils peuvent entraîner ensemble de tout petits réseaux de neurones, p
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/parc-reseaux.webp" alt="Capture : Entraîner de petits réseaux à plusieurs" width="620">
 
-Voir aussi : [Réunir la puissance de tes appareils](#mini-datacenter) · [DNGE et ANRE : créer des réseaux](#dnge-anre) · [Les réflexes d'Atlas](#reflexes)
+Voir aussi : [Quand une machine s'éteint](#parc-releve) · [Réunir la puissance de tes appareils](#mini-datacenter) · [DNGE et ANRE : créer des réseaux](#dnge-anre) · [Les réflexes d'Atlas](#reflexes)
 
 <a name="parc-petites"></a>
 ### Répartir les notes et les fiches entre tes machines
@@ -6346,6 +6369,7 @@ Voir aussi : [Voir et éteindre ce qu'Atlas a créé](#creations) · [Faire trav
 | [RAM (mémoire vive)](#materiel-detecte) | Mémoire de travail du PC, vidée à l'arrêt. |
 | [Réflexe](#reflexes) | Petit réseau de neurones créé par Atlas avec tes corrections. |
 | [Régression](#adopter-variante) | Une nouvelle version moins bonne que l'ancienne. |
+| [Relève](#parc-releve) | Un PC relié continue le travail d'un PC qui s'est éteint, puis le lui rend. |
 | [Rig](#rig-reseau) | PC équipé de plusieurs cartes graphiques. |
 | [Robots.txt](#apprendre-site-suivi) | Fichier où un site dit quelles pages un programme a le droit de lire. Atlas le respecte. |
 | [ROCm](#moteur-amd) | Outil d'AMD pour faire calculer certaines de ses cartes. |

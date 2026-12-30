@@ -6,6 +6,20 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.71.0 : un réseau de PC qui continue si une machine tombe
+
+- **Un appareil s'éteint en plein entraînement** : une autre machine reprend là où il en était, au lieu de tout refaire. Vaut aussi pour les téléphones, et pour ce PC quand il s'arrête pour te répondre.
+- **Ton PC principal s'éteint** : sans nouvelles pendant une minute, un PC relié pour toujours continue l'expérience, sans dépasser la puissance que tu as choisie. Au retour, il rend le travail, et le PC principal refait l'examen.
+- **Atlas se ferme pendant une expérience** : elle reprend à la prochaine ouverture, à la dernière manche finie.
+- **Un arrêt voulu reste un arrêt** : après « Tout arrêter », ou si tu éteins le mini-datacenter, personne ne continue à ta place.
+- **Un réglage** : « Continuer le travail si l'autre PC s'éteint », dans « Mes autres PC ».
+- **Réparation** : un appareil qui se coupait puis revenait pouvait bloquer une expérience pendant une heure.
+- **Réparation** : l'icône « i » de « Puissance de ce PC » montrait l'explication d'un autre réglage.
+- **Mesuré** entre trois Atlas sur un seul ordinateur : 16 secondes pour reprendre le travail d'un appareil coupé, 60 pour remplacer le PC principal. Pas encore essayé entre de vrais PC.
+- **Limite** : un téléphone ou un Raspberry Pi relié seulement au PC principal attend son retour.
+
+Code : `atlas/parc/releve.py`, `taches.py`, `apprentissage.py`, `appareil.py`. Tests : `tests/test_releve.py`. Mode d'emploi : fiche « Quand une machine s'éteint ».
+
 ## Nouveau v0.70.0 : des réseaux qui se relient, et un Atlas qui apprend de ses erreurs et d'Internet
 
 ### Des réseaux qui grandissent et se relient
