@@ -1,0 +1,41 @@
+name: Plugins (vraie installation)
+
+# Installe pour de vrai les plugins marqués « vérifié », puis fait travailler un de leurs outils.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/**"]
+    paths: &paths
+      - "Atlas_Transfert_Claude/atlas/plugin*.py"
+      - "Atlas_Transfert_Claude/atlas/catalogue_plugins.json"
+      - "Atlas_Transfert_Claude/atlas/mcp.py"
+      - "Atlas_Transfert_Claude/tests/test_plugins.py"
+      - "outils/essai_plugins.py"
+      - ".github/workflows/plugins.yml"
+  pull_request:
+    paths: *paths
+
+permissions:
+  contents: read
+
+jobs:
+  essai:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -q -r Atlas_Transfert_Claude/requirements.txt
+      - name: Tests des plugins et des connecteurs
+        working-directory: Atlas_Transfert_Claude
+        run: python -m unittest tests.test_plugins tests.test_connectors
+      - name: Vraie installation et vrai travail
+        run: python outils/essai_plugins.py

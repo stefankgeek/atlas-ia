@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 321 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 135 mots.
+Les 325 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 136 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -11,7 +11,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 ## Sommaire
 
 - **[Bien démarrer](#theme-01_demarrer)** : [Par où commencer ?](#premiers-pas), [Où se trouve chaque outil ?](#menu), [Choisir les couleurs d'Atlas](#apparence), [Choisir le dossier des téléchargements](#telechargements-reglages), [Le Mode expert](#mode-expert), [Configuration : la puissance d'Atlas](#configuration), [Choisir quand Atlas apprend](#configuration-apprentissage), [Extrême : apprendre sans pause](#extreme), [Changer de puissance à certaines heures](#configuration-horaire), [Protéger mon PC de la chaleur et du manque de mémoire](#protection-pc), [Garder Windows fluide](#windows-fluide), [Tout arrêter d'un coup](#tout-arreter), [Tout installer en une fois](#tout-installer), [Vérifier et réparer Atlas](#verifier-reparer), [L'adresse IP de ce PC](#adresse-ip), [Une seule fenêtre d'Atlas à la fois](#une-seule-fenetre), [L'adresse et le port de l'interface d'Atlas](#adresse-interface), [Où sont mes données ?](#dossier-donnees), [Sauvegarder mes données](#sauvegarder), [Mettre Atlas à jour](#mises-a-jour), [Le fichier .env](#jeton-github), [Les jauges CPU, GPU, RAM et VRAM](#charge-pc), [Le noyau : tes appareils et ce qu'ils font](#noyau), [Atlas Neural Live : voir Atlas travailler en 3D](#neural-live), [Neural Live : lire les couleurs et le chemin d'une réponse](#neural-live-couleurs), [Neural Live : voir tes autres PC en 3D](#neural-live-pc), [Voir ce que fait Atlas en direct](#activite), [La fenêtre noire qui s'ouvre avec Atlas](#fenetre-noire), [Désinstaller Atlas](#desinstaller), [Reprendre mes données après une réinstallation](#reprendre-donnees)
-- **[Le chat](#theme-02_chat)** : [Poser une question](#poser-question), [Garder le fil d'une discussion](#coherence-discussion), [D'où viennent M1, M2 et S1](#documents-cites), [Demander une vraie photo ou un brochage](#photo-originale), [Faire un calcul sans IA](#calcul-direct), [Un calcul demandé avec tes mots](#calcul-reconnu), [Ouvrir et cacher les options du message](#options-message), [Choisir l'IA qui répond](#modele-chat), [Mode Généraliste ou Développeur](#mode-chat), [Style de réponse](#style-reponse), [Agents et skills dans le chat](#agent-chat), [Recherche Internet dans le chat](#internet-chat), [Le mode Réflexion](#reflexion), [La réflexion automatique](#reflexion-automatique), [Quand Atlas répond à côté](#comprendre-demande), [« Cette fois c'est bon, retiens-le »](#retiens-le), [La case Mémoire](#memoire-chat), [Le niveau : Normal, Non censuré ou Extrême](#non-censure), [La case Connecteurs](#connecteurs-chat), [La case Experts réseau](#experts-reseau), [Le travail à plusieurs](#travail-a-plusieurs), [Joindre un fichier ou une image](#joindre-fichier), [Joindre un dossier entier](#joindre-dossier), [Reprendre un dossier complet en .zip](#dossier-complet), [Quels fichiers Atlas sait lire et créer](#formats-fichiers), [Créer un PDF, un Word ou une archive](#creer-document), [Télécharger un fichier, compressé ou non](#telecharger), [Ouvrir un fichier protégé par un mot de passe](#fichier-protege), [Faire lire une image à Atlas](#images-vision), [Retenir ce que montre une image](#retenir-image), [Dicter et écouter les réponses](#dicter), [Installer une belle voix](#belles-voix), [Changer ou désinstaller la voix](#changer-voix), [Faire lire Atlas avec ma voix](#ma-voix), [Mes fichiers](#mes-fichiers), [Retrouver une conversation](#retrouver-conversation), [Exporter ou supprimer une conversation](#exporter-conversation), [Ouvrir le code à droite](#code-a-droite), [Le panneau d'aperçu](#apercu-artefact), [Une conversation éphémère](#conversation-ephemere), [Partager une conversation](#partager-conversation)
+- **[Le chat](#theme-02_chat)** : [Poser une question](#poser-question), [Garder le fil d'une discussion](#coherence-discussion), [D'où viennent M1, M2 et S1](#documents-cites), [Demander une vraie photo ou un brochage](#photo-originale), [Faire un calcul sans IA](#calcul-direct), [Un calcul demandé avec tes mots](#calcul-reconnu), [Ouvrir et cacher les options du message](#options-message), [Choisir l'IA qui répond](#modele-chat), [Mode Généraliste ou Développeur](#mode-chat), [Style de réponse](#style-reponse), [Agents et skills dans le chat](#agent-chat), [Recherche Internet dans le chat](#internet-chat), [Le mode Réflexion](#reflexion), [La réflexion automatique](#reflexion-automatique), [Quand Atlas répond à côté](#comprendre-demande), [« Cette fois c'est bon, retiens-le »](#retiens-le), [La case Mémoire](#memoire-chat), [Le niveau : Normal, Non censuré ou Extrême](#non-censure), [La case Plugins](#connecteurs-chat), [La case Experts réseau](#experts-reseau), [Le travail à plusieurs](#travail-a-plusieurs), [Joindre un fichier ou une image](#joindre-fichier), [Joindre un dossier entier](#joindre-dossier), [Reprendre un dossier complet en .zip](#dossier-complet), [Quels fichiers Atlas sait lire et créer](#formats-fichiers), [Créer un PDF, un Word ou une archive](#creer-document), [Télécharger un fichier, compressé ou non](#telecharger), [Ouvrir un fichier protégé par un mot de passe](#fichier-protege), [Faire lire une image à Atlas](#images-vision), [Retenir ce que montre une image](#retenir-image), [Dicter et écouter les réponses](#dicter), [Installer une belle voix](#belles-voix), [Changer ou désinstaller la voix](#changer-voix), [Faire lire Atlas avec ma voix](#ma-voix), [Mes fichiers](#mes-fichiers), [Retrouver une conversation](#retrouver-conversation), [Exporter ou supprimer une conversation](#exporter-conversation), [Ouvrir le code à droite](#code-a-droite), [Le panneau d'aperçu](#apercu-artefact), [Une conversation éphémère](#conversation-ephemere), [Partager une conversation](#partager-conversation)
 - **[Pages web et sites](#theme-02b_pages)** : [Créer une belle page web](#page-web), [Changer le style et les couleurs d'une page](#page-style), [S'inspirer d'un site que tu aimes](#page-ambiance), [Modifier une page à la souris](#page-retoucher), [Vérifier qu'une page est lisible](#page-controle), [Faire un site de plusieurs pages](#page-site)
 - **[Modèles et moteur local](#theme-03_modeles)** : [Choisir et installer une IA locale](#catalogue), [Choisir la meilleure IA pour mon PC](#meilleure-ia), [Se servir d'une toute petite IA](#petite-ia), [Chercher une autre IA](#chercher-ia), [Les bits : la précision de ton IA](#bits-ia), [Ajouter une source d'IA](#sources-ia), [Le second moteur : Qwen4 et les IA en plusieurs fichiers](#second-moteur), [Utiliser une IA déjà sur un disque](#ajouter-gguf), [Mettre à jour mes IA](#maj-ia), [Garder les fichiers d'origine des IA](#fichiers-origine), [Mes IA installées](#mes-ia), [Retrouver mes IA sur un nouveau PC](#ia-nouveau-pc), [Copier une IA depuis un autre PC](#ia-autres-pc), [Choisir l'IA par défaut](#ia-par-defaut), [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi), [Donner une IA à un sujet](#ia-par-sujet), [Comparer deux IA](#comparer-ia), [Supprimer une IA du PC](#supprimer-ia), [Le moteur Ollama](#moteur-ollama), [Le matériel détecté](#materiel-detecte), [Choisir la carte graphique](#carte-graphique), [Vulkan ou ROCm pour les cartes AMD](#moteur-amd), [Économiser la mémoire de la carte](#economie-vram), [Mesurer la vitesse de l'IA](#mesurer-vitesse), [Installer un modèle précis](#installer-par-nom), [Contexte maximal](#contexte), [Réponse maximale](#reponse-maximale)
 - **[IA en ligne](#theme-04_en_ligne)** : [Autoriser ou couper les IA en ligne](#enligne-activer), [Ajouter la clé d'un hébergeur gratuit](#cle-hebergeur), [Le Routeur Atlas](#routeur), [Les limites gratuites](#quotas), [Les leçons apprises en ligne](#lecons)
@@ -37,6 +37,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 - **[Accès d'Atlas : tout le PC, Google, navigateur, logiciels](#theme-19_acces)** : [Ce qu'Atlas peut utiliser en dehors de lui](#acces-atlas), [Donner à Atlas l'accès total au PC](#acces-total), [Les protections, et comment les couper](#protections-pc), [Laisser Atlas apprendre tes disques](#apprendre-pc), [Ranger un dossier](#ranger-dossier), [Journal des actions](#journal-actions), [Relier Gmail, Agenda et Drive](#relier-google), [Laisser Atlas écrire un mail ou un rendez-vous](#ecrire-google), [Le navigateur d'Atlas](#navigateur-atlas), [Laisser Atlas utiliser tes logiciels](#logiciels-pc), [Laisser Atlas voir l'écran](#voir-ecran), [Laisser Atlas jouer à un jeu vidéo](#jeux-video)
 - **[Les réflexes : des réseaux créés par Atlas](#theme-20_reflexes)** : [Les réflexes d'Atlas](#reflexes), [Mettre un réflexe en service](#reflexe-service), [Corriger le sujet d'une réponse](#corriger-sujet)
 - **[Créations d'Atlas : voir, éteindre, supprimer](#theme-20b_creations)** : [Voir et éteindre ce qu'Atlas a créé](#creations), [Supprimer une création, ou la reprendre](#creations-corbeille)
+- **[Plugins](#theme-22_plugins)** : [Les plugins d'Atlas](#plugins), [Trouver et installer un plugin](#plugins-decouvrir), [Ajouter un plugin à moi](#plugins-ajouter), [Les plugins dans une discussion](#plugins-chat)
 - **[Lexique](#lexique)**
 
 <a name="theme-01_demarrer"></a>
@@ -72,7 +73,7 @@ Le menu de gauche a huit entrées : Assistant, Mes IA, Catalogue IA, Créations 
 
 **Comment faire**
 
-- « Assistant » : discuter, confier un travail, tâches programmées, Studio, Atelier PCB, Savoir technique, Explorateur, Skills, Connecteurs, Accès d'Atlas, Belles voix et Direction.
+- « Assistant » : discuter, confier un travail, tâches programmées, Studio, Atelier PCB, Savoir technique, Explorateur, Skills, Plugins, Connecteurs, Accès d'Atlas, Belles voix et Direction.
 - « Mes IA » : tes IA installées, « Qui fait quoi » et les IA en ligne. « Catalogue IA » : en installer une autre.
 - « Créations d'Atlas » : voir, éteindre ou supprimer ce qu'il a créé.
 - « Apprentissage » : mémoires, veille web, « Apprendre un site », Professeur, Examen, Tableau de notes, Réflexes et Atlas-MoE.
@@ -547,6 +548,7 @@ Une vue en 3D de tout ce qui existe et travaille dans Atlas. Chaque point est un
 - Au centre, en doré : le cœur d'Atlas, avec son IA et ses propres neurones.
 - Un neurone qui clignote est né depuis moins de 24 heures. Le cadre en haut à gauche les compte et t'y emmène.
 - Une branche qui grossit pousse doucement ses voisines. Quand elle rétrécit, tout revient à sa place.
+- Chaque plugin installé a son point, relié à ses connecteurs. Il ne s'anime que s'il travaille. Éteint, c'est un anneau vide.
 - Trop ou pas assez de skills ? Règle « Skills », en haut : de 300 à 2 000.
 - Les skills sont rangés par thème, avec leur nombre. Double-clique un thème pour en voir plus, ou tape un nom dans « Trouver un élément ».
 - En bas, chaque ligne est un échange réel. Clique dessus pour voir d'où il vient.
@@ -1068,24 +1070,24 @@ Le menu « Niveau » règle la liberté de ton d'Atlas dans le chat. Il revient 
 Voir aussi : [Choisir l'IA qui répond](#modele-chat) · [Choisir et installer une IA locale](#catalogue) · [Mémoire insuffisante](#memoire-insuffisante)
 
 <a name="connecteurs-chat"></a>
-### La case Connecteurs
+### La case Plugins
 
-Cochée, l'IA peut utiliser les outils des connecteurs que tu as activés, avec ton accord.
+Cochée, l'IA peut utiliser tes plugins et tes connecteurs allumés, avec ton accord. Ils ne démarrent que s'ils sont utiles à ta demande.
 
 **Comment faire**
 
-- Ajoute et active d'abord un connecteur.
+- Installe d'abord un plugin, ou ajoute un connecteur.
 - Appuie sur « Options », sous la zone de texte.
-- Coche « Connecteurs ».
+- Coche « Plugins ».
 - Quand une demande d'accord s'affiche, choisis « Autoriser une fois », « Toujours autoriser cet outil » ou « Refuser ».
 
 **Exemple** : Avec le connecteur « heure », demande « Quelle heure est-il à Tokyo ? ».
 
 **Conseil** : Aux niveaux « Non censuré » et « Extrême », Atlas demande ton accord à chaque outil, même réglé sur « Toujours ».
 
-<img src="../Atlas_Transfert_Claude/atlas/static/manuel/connecteurs-chat.webp" alt="Capture : La case Connecteurs" width="620">
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/connecteurs-chat.webp" alt="Capture : La case Plugins" width="620">
 
-Voir aussi : [Ajouter un connecteur](#connecteurs-ajouter) · [Autoriser ou bloquer un outil](#connecteurs-regles)
+Voir aussi : [Les plugins dans une discussion](#plugins-chat) · [Ajouter un connecteur](#connecteurs-ajouter) · [Autoriser ou bloquer un outil](#connecteurs-regles)
 
 <a name="experts-reseau"></a>
 ### La case Experts réseau
@@ -5287,7 +5289,8 @@ Un connecteur donne un outil à ton IA : lire des fichiers, ouvrir une page web,
 
 **Comment faire**
 
-- Le plus simple : « Ajouter en un clic ».
+- Le plus simple : un plugin tout prêt, dans « Plugins ». Ici, tu relies un outil à la main.
+- « Ajouter en un clic » propose les connecteurs officiels.
 - Sinon, écris un nom et la commande qui lance l'outil.
 - « Arguments » : ce qui suit la commande.
 - « Variables d'environnement » : une par ligne, NOM=valeur, pour une clé par exemple.
@@ -5295,11 +5298,11 @@ Un connecteur donne un outil à ton IA : lire des fichiers, ouvrir une page web,
 
 **Exemple** : Commande npx, arguments -y @modelcontextprotocol/server-filesystem "C:\\Projets"
 
-**Conseil** : Un connecteur tourne avec tes droits. N'ajoute que ceux en qui tu as confiance. Les connecteurs officiels demandent Node.js ou uv.
+**Conseil** : Un connecteur tourne avec tes droits. N'ajoute que ceux en qui tu as confiance. Les connecteurs officiels demandent Node.js ou uv. Un connecteur ne démarre que s'il est utile, puis s'arrête après dix minutes sans travail. Les clés écrites ici vont dans le coffre de ce PC.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/connecteurs-ajouter.webp" alt="Capture : Ajouter un connecteur" width="620">
 
-Voir aussi : [Autoriser ou bloquer un outil](#connecteurs-regles) · [La case Connecteurs](#connecteurs-chat)
+Voir aussi : [Les plugins d'Atlas](#plugins) · [Autoriser ou bloquer un outil](#connecteurs-regles) · [La case Plugins](#connecteurs-chat)
 
 <a name="connecteurs-regles"></a>
 ### Autoriser ou bloquer un outil
@@ -5310,12 +5313,13 @@ Chaque outil d'un connecteur a sa propre règle.
 
 - Appuie sur « Tester » pour voir la liste des outils.
 - Choisis la règle : « Demander », « Toujours autoriser » ou « Désactivé ».
+- Si un outil change après une mise à jour, « Toujours autoriser » redevient « Demander ».
 
 **Exemple** : « Toujours autoriser » pour lire l'heure, « Demander » pour écrire un fichier.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/connecteurs-regles.webp" alt="Capture : Autoriser ou bloquer un outil" width="620">
 
-Voir aussi : [Ajouter un connecteur](#connecteurs-ajouter) · [La case Connecteurs](#connecteurs-chat)
+Voir aussi : [Ajouter un connecteur](#connecteurs-ajouter) · [La case Plugins](#connecteurs-chat)
 
 <a name="connecteur-en-ligne"></a>
 ### Ajouter un connecteur en ligne
@@ -5350,7 +5354,7 @@ Un pack est un fichier .zip qui réunit des skills, des agents et des connecteur
 
 **Exemple** : Un pack « Mes outils » avec trois skills à toi, à copier sur ton autre PC.
 
-**Conseil** : Les programmes contenus dans un pack ne sont jamais installés. Ton pack ne contient pas tes clés.
+**Conseil** : Un pack installé se retrouve aussi dans « Plugins ». Les programmes contenus dans un pack ne sont jamais installés ici : pour cela, passe par « Plugins ». Ton pack ne contient pas tes clés.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/packs.webp" alt="Capture : Installer ou créer un pack" width="620">
 
@@ -6637,7 +6641,7 @@ Un réflexe est un tout petit réseau de neurones qu'Atlas crée avec tes correc
 - Il l'essaie en silence sur des cas nouveaux, à côté de sa méthode habituelle.
 - S'il fait nettement mieux, il te le propose.
 
-**Exemple** : Trois réflexes existent : reconnaître le sujet d'une demande, prévoir la prochaine action d'un travail, repérer un travail à surveiller.
+**Exemple** : Quatre réflexes existent : reconnaître le sujet d'une demande, prévoir la prochaine action d'un travail, repérer un travail à surveiller, choisir le plugin utile.
 
 **Conseil** : Décoche la case et Atlas n'ajoute plus d'exemple. « Tout oublier » efface les exemples et les réseaux d'un réflexe. Pour l'arrêter sans rien perdre, éteins-le dans « Créations d'Atlas ». Tout reste sur ce PC.
 
@@ -6727,6 +6731,96 @@ Une brique supprimée va d'abord dans la corbeille. Rien n'est perdu tant que tu
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/creations-corbeille.webp" alt="Capture : Supprimer une création, ou la reprendre" width="620">
 
 Voir aussi : [Voir et éteindre ce qu'Atlas a créé](#creations) · [Faire travailler Atlas sur son propre programme](#programme-atlas) · [Comment ton IA se développe, et comment t'en rendre compte](#ia-se-developpe)
+
+<a name="theme-22_plugins"></a>
+## Plugins
+
+<a name="plugins"></a>
+### Les plugins d'Atlas
+
+Un plugin apprend à Atlas à travailler avec un logiciel ou un service : un tableur, un dessin en 3D, une maison connectée…
+
+**Pourquoi ?** Tu demandes le résultat, et Atlas se sert du bon outil.
+
+**Comment faire**
+
+- Ouvre « Plugins ». « Mes plugins » montre ce qui est installé, avec son état réel.
+- Allume ou éteins un plugin avec sa case.
+- Ouvre sa fiche pour ses clés, les droits de chaque outil et sa version.
+- « Chercher les mises à jour » compare avec les versions en ligne. Rien ne change sans ton clic.
+- « Revenir à » reprend la version d'avant. « Retirer » enlève le plugin, et garde tes fichiers et tes savoir-faire.
+
+**Exemple** : Le plugin « Excel » est en veille. Tu demandes une formule dans ton classeur : il démarre, travaille, puis s'arrête.
+
+**Conseil** : Un plugin tourne avec tes droits sur ce PC. N'installe que ceux en qui tu as confiance. Un plugin ne démarre que s'il est utile, et s'arrête après dix minutes sans travail. Tes clés sont chiffrées dans le coffre de ce PC. Si une nouvelle version demande plus de droits, l'ancienne reste en service jusqu'à ta réponse. Dans Neural Live, chaque plugin a son point, qui ne s'anime que s'il travaille vraiment.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/plugins.webp" alt="Capture : Les plugins d'Atlas" width="620">
+
+Voir aussi : [Trouver et installer un plugin](#plugins-decouvrir) · [Ajouter un plugin à moi](#plugins-ajouter) · [Les plugins dans une discussion](#plugins-chat) · [Ajouter un connecteur](#connecteurs-ajouter)
+
+<a name="plugins-decouvrir"></a>
+### Trouver et installer un plugin
+
+Le catalogue réunit plusieurs centaines de plugins, dans 25 domaines. Tu peux chercher en français, même si la fiche est en anglais.
+
+**Comment faire**
+
+- Ouvre « Plugins », puis « Découvrir ».
+- Écris ce que tu veux faire, ou choisis un domaine.
+- Lis la fiche : éditeur, version, compte demandé, ce qu'il lance sur ton PC.
+- « Traduire en français » utilise ton IA locale. « Voir l'original » revient au texte de départ.
+- « Installer et allumer » le télécharge, vérifie son empreinte et l'essaie.
+- « Mes domaines » fait passer devant ce qui t'intéresse.
+
+**Exemple** : Tu écris « allume la lumière du salon » : Home Assistant arrive en premier.
+
+**Conseil** : « Vérifié » veut dire qu'Atlas a vraiment installé ce plugin et s'en est servi pendant ses essais. « Non vérifié » veut dire que personne ne l'a essayé avec Atlas. « Inconnu » veut dire que l'éditeur ne donne pas l'information. Certains plugins ne peuvent pas être installés par Atlas : la raison est écrite. Une traduction automatique peut se tromper ; les commandes et les noms restent d'origine. Sans Internet, la liste livrée avec Atlas reste lisible.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/plugins-decouvrir.webp" alt="Capture : Trouver et installer un plugin" width="620">
+
+Voir aussi : [Les plugins d'Atlas](#plugins) · [Ajouter un plugin à moi](#plugins-ajouter)
+
+<a name="plugins-ajouter"></a>
+### Ajouter un plugin à moi
+
+Tu peux ajouter un plugin toi-même, au format Claude ou Codex. Atlas le trouve dès la question suivante.
+
+**Comment faire**
+
+- Ouvre « Plugins », puis « Ajouter un plugin à moi ».
+- Choisis un fichier .zip, ou un dossier du PC ou du NAS, ou colle une adresse GitHub.
+- Lis sa fiche, puis allume-le.
+
+**Exemple** : Un dossier D:\\Plugins\\mon-plugin qui contient un skill « Mes devis ».
+
+**Conseil** : Il arrive éteint et « non vérifié ». Un fichier piégé ou abîmé est refusé, et rien n'est gardé. Les actions automatiques d'un plugin (« hooks ») sont ignorées. L'adresse d'un catalogue GitHub ajoute toute sa liste à « Découvrir », sans rien installer.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/plugins-ajouter.webp" alt="Capture : Ajouter un plugin à moi" width="620">
+
+Voir aussi : [Les plugins d'Atlas](#plugins) · [Trouver et installer un plugin](#plugins-decouvrir) · [Installer ou créer un pack](#packs)
+
+<a name="plugins-chat"></a>
+### Les plugins dans une discussion
+
+Atlas choisit lui-même le plugin utile à ta demande, et te montre lequel a servi.
+
+**Pourquoi ?** Tu vois ce qui a vraiment été fait, et Atlas choisit mieux avec tes réponses.
+
+**Comment faire**
+
+- Coche « Plugins » dans « Options », sous la zone de texte.
+- S'il manque un plugin, Atlas te le propose : « Voir et installer » ou « Continuer sans ». Un refus vaut pour toute la discussion.
+- Sous la réponse, lis « Plugin utilisé » : son nom, sa version et ses actions réussies. Le détail de chaque action est dans la même réponse.
+- « Bon choix » ou « Mauvais choix » : Atlas s'en souvient pour une demande proche.
+- « Ça a marché » : Atlas garde la méthode dans une fiche de savoir-faire.
+
+**Exemple** : « Plugin utilisé : Excel, version 2.6.6, 2 actions, 2 réussies ».
+
+**Conseil** : Un savoir-faire n'est créé que si tu confirmes la réussite. Il ne contient ni tes clés ni le texte de ta demande. Après un changement de version, il est marqué « À revérifier ». La liste sous la réponse vient des vraies actions, pas de ce que l'IA raconte.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/plugins-chat.webp" alt="Capture : Les plugins dans une discussion" width="620">
+
+Voir aussi : [Les plugins d'Atlas](#plugins) · [La case Plugins](#connecteurs-chat) · [Les réflexes d'Atlas](#reflexes)
 
 <a name="lexique"></a>
 ## Lexique
@@ -6826,6 +6920,7 @@ Voir aussi : [Voir et éteindre ce qu'Atlas a créé](#creations) · [Faire trav
 | [OAuth](#relier-google) | Connexion où tu acceptes sur la page du service, sans donner ton mot de passe à Atlas. |
 | [OCR](#logiciel-ocr) | Lecture du texte écrit dans une image ou un document scanné. |
 | [Ollama](#moteur-ollama) | Programme qui fait tourner les modèles sur ton PC. |
+| [Plugin](#plugins) | Ajout qui apprend à Atlas à travailler avec un logiciel ou un service. |
 | [Pack](#packs) | Fichier qui réunit des skills, des agents et des connecteurs. |
 | [Paramètres](#catalogue) | Nombres réglés pendant l'entraînement d'un modèle. « 4B » veut dire 4 milliards. |
 | [Pare-feu](#ports-reseau) | Protection qui bloque les connexions non prévues. |

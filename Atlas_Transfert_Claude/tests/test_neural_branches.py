@@ -50,6 +50,21 @@ class BranchTests(Base):
         self.assertEqual({n["name"] for n in by.values() if n["region"] == "lex"}, {"Lexique", *heads})
         self.assertIn((branches.mark("four"), branches.mark("farine"), "va avec"), self.weights(d))
 
+    def test_chaque_plugin_a_son_point(self):
+        """v0.79.0 : présent dès l'installation, relié à son connecteur, animé seulement quand il travaille."""
+        p, c = self.state.plus.plugins, self.state.connectors
+        for ident, on in (("excel", True), ("heure", False)):
+            p.data["items"][ident] = {"id": ident, "title": ident.title(), "version": "1", "dir": str(self.state.path / ident), "plans": [], "connectors": [ident], "skills": 0, "agents": 0, "on": on, "ready": True, "uses": 0, "recent": [], "origin": "catalogue", "origins": ["atlas"]}
+            c.cfg["servers"].append({"id": ident, "name": ident, "command": "x", "args": [], "env": {}, "enabled": on, "policies": {}, "plugin": ident})
+        d = self.full(selected="plug:excel")
+        ids = [n[0] for n in d["nodes"]]
+        self.assertTrue({"plug:excel", "plug:heure", "mcp:excel"} <= set(ids))
+        self.assertIn(["État", "en veille"], d["detail"]["facts"])
+        activity = lambda d: d["a"][[n[0] for n in d["nodes"]].index("plug:excel")]
+        self.assertFalse(activity(d))
+        with patch.object(p, "map", return_value=[{**next(r for r in p.map() if r["id"] == "excel"), "state": "travail"}]):
+            self.assertTrue(activity(self.full()))
+
     def test_mot_lie_allume_pendant_la_recherche(self):
         self.state.sense.fixes = {("cuisson", "four"): {"lie": True, "date": 1.0, "origine": "personne"}}
         rappel.linked(self.state.memory, "comment régler le four", 3)

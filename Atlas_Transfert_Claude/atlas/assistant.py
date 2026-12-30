@@ -177,6 +177,8 @@ def run_tools(engine, model, messages, tools, call_tool, approve, used, warnings
             name, args = str(fn.get("name", "")), _args(fn.get("arguments"))
             info = tools.get(name)
             entry = {"name": name, "label": info["label"] if info else name, "arguments": args}
+            if info and info.get("plugin"):
+                entry.update(plugin=info["plugin"], tool=info["tool"])       # v0.79.0 : le plugin et sa version restent écrits sous la réponse
             if not info:
                 result = {"error": True, "text": f"Outil inconnu : {name}."}
             elif info["policy"] == "ask" and not (approve and approve(name, info, args)):

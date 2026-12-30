@@ -13,6 +13,7 @@ from .createur import Creator
 from .google import WORDS, Google
 from .journal_pc import Journal
 from .methodes import Methods
+from .plugins import Plugins
 from .programme import Programme
 from .reflexes import Reflexes
 from .routeur import LABELS
@@ -49,6 +50,8 @@ class Plus:
         self.reflexes = Reflexes(path, self.notices.add, self._journal)
         self.methods = Methods(path)
         self.savoir = Libraries(path)                       # v0.50.0 : fiches et bibliothèques techniques
+        self.plugins = Plugins(path, state.connectors, state.skills, state.memory, state.engine, self.reflexes, state.files.work, self.notices.add,
+                               lambda: state.skill_select.config.get("embed_model") or "")          # v0.79.0
         self.agent = Agent(path, state.share, state.memory, state.connectors, self._code, self.methods, state.activity, self.notices.add)
         self.agent.access = self.access = state.access       # v0.76.0
         from .apprendre_pc import Sorter
@@ -95,6 +98,7 @@ class Plus:
         self.savoir.close()
         self.programme.close()
         self.phone.close()
+        self.plugins.close()
         self.sorter.close()
         self.agent.close()
 
@@ -165,6 +169,64 @@ class Plus:
             self.reflexes.learn_verdict(data, data["verdict"])
             if data["verdict"]:
                 self.reflexes.learn_run(data)
+                self.learn_plugins(data["goal"], [(*s["origin"], s.get("arguments"), s["state"] == "faite", "" if s["state"] == "faite" else s.get("result", "")) for s in data["steps"] if s.get("origin")])
+
+    def learn_plugins(self, text, calls):
+        try:
+            return self.plugins.learn(text, calls) if calls else []
+        except Exception as exc:
+            self.state.activity.say("erreur", f"Savoir-faire : {exc}")
+            return []
+
+    # ------------------------------------------------------------------ plugins (v0.79.0)
+    def plugin_answer(self, d):
+        """La personne juge un plugin sous une réponse : « Ça a marché », « Bon choix » ou « Mauvais choix »."""
+        chat, mid, ident, what = int(d["chat"]), int(d["message"]), str(d.get("id", "")), str(d.get("what", ""))
+        rows = self.state.memory.messages(chat)
+        i = next((i for i, m in enumerate(rows) if m["id"] == mid and m["role"] == "assistant"), None)
+        if not i:
+            raise ValueError("Message introuvable.")
+        meta, text, out = rows[i]["metadata"], rows[i - 1]["content"], {}
+        known = {t["plugin"]["id"] for t in meta.get("tools") or [] if t.get("plugin")} | {p["id"] for p in meta.get("plugins") or []} | ({meta["plugin_offer"]["id"]} if meta.get("plugin_offer") else set())
+        if ident not in known:
+            raise ValueError("Ce plugin n'a pas servi dans cette réponse.")
+        if what == "sans":
+            self.plugins.refuse(chat, ident)
+            meta["plugin_offer"]["refused"] = True
+        elif what in ("bon", "mauvais"):
+            self.plugins.vote(text, ident, what == "bon")
+            meta.setdefault("plugin_votes", {})[ident] = what
+        elif what == "reussi":
+            calls = [(t["plugin"]["server"], t["tool"], t.get("arguments"), not t.get("error"), t.get("result", "") if t.get("error") else "") for t in meta.get("tools") or [] if t.get("plugin", {}).get("id") == ident and not t.get("refused")]
+            brief = chat < 0 or chat in self.state.evolutive.config.get("excluded_chats", []) or meta.get("uncensored")
+            out["notes"] = [] if brief else self.learn_plugins(text, calls)
+            try:
+                self.plugins.vote(text, ident, True)
+            except ValueError:
+                pass                                              # demande trop courte pour en tirer une leçon de choix
+            meta.setdefault("plugin_votes", {})[ident] = "reussi"
+            meta["plugin_notes"] = out["notes"]
+        else:
+            raise ValueError("Réponse inconnue.")
+        self.state.memory.set_metadata(chat, mid, meta)
+        return {**out, "metadata": meta}
+
+    def plugin_add(self, d):
+        p = self.plugins
+        if d.get("url"):
+            r = p.add_github(str(d["url"]))
+        elif d.get("folder"):
+            r = p.add_folder(d["folder"])
+        else:
+            try:
+                r = p.add_zip(base64.b64decode(str(d.get("data", "")), validate=True), str(d.get("name", "plugin.zip")))
+            except base64.binascii.Error as exc:
+                raise ValueError("Fichier mal transmis.") from exc
+        return {**r, "view": p.view()}
+
+    def plugin_translate(self, ident):
+        model = self.state.engine.resolve("auto", 0, 0)[0]
+        return self.busy(lambda: self.plugins.translate(ident, self.state.engine, model))
 
     def _advice(self, data):
         done = [s["tool"] for s in data["steps"] if s["state"] == "faite" and s["tool"] != "question"]
@@ -331,6 +393,12 @@ class Plus:
             return self.phone.status()
         if path == "savoir":
             return self.savoir.view()
+        if path == "plugins":
+            return self.plugins.view()
+        if path == "plugins/chercher":
+            return self.plugins.search(q.get("q", ""), q.get("domaine", ""), q.get("origine", ""), q.get("debut", 0) or 0)
+        if path == "plugins/fiche":
+            return self.plugins.card(q.get("id", ""), full=True)
         return None
 
     def post(self, path, d):
@@ -362,9 +430,17 @@ class Plus:
             "creer/fichier": lambda: self.create_file(d), "creer/discussion": lambda: {"added": self.busy(lambda: self.creator.add([self.creator.from_chat(d["chat"])], "depuis une conversation"))},
             "savoir/chercher": lambda: self.search_savoir(str(d.get("text", ""))), "savoir/installer": lambda: self.savoir.install(rid), "savoir/pause": self.savoir.pause,
             "savoir/supprimer": lambda: self.savoir.delete(rid), "savoir/reglage": lambda: self.savoir.configure(d.get("chat")),
+            **self.plugin_actions(d, rid),
             "partage": lambda: self.share(d), "pack/load": lambda: self.pack_load(d), "pack/build": lambda: self.pack_build(d),
         }
         return actions[path]() if path in actions else None
+
+    def plugin_actions(self, d, rid):
+        p, on = self.plugins, d.get("on") is True
+        return {"plugins/ouvrir": lambda: (p.index_meaning(), p.view())[1], "plugins/installer": lambda: p.install(rid, on, d.get("keys")), "plugins/arreter": p.stop_job, "plugins/allumer": lambda: p.enable(rid, on), "plugins/retirer": lambda: p.remove(rid),
+                "plugins/ajouter": lambda: self.plugin_add(d), "plugins/cles": lambda: p.set_keys(rid, d.get("keys")), "plugins/actualiser": p.refresh, "plugins/versions": p.updates, "plugins/mettre-a-jour": lambda: p.update(rid), "plugins/accepter": lambda: p.accept(rid, d.get("yes") is True),
+                "plugins/revenir": lambda: p.rollback(rid), "plugins/domaines": lambda: p.choose_domains(d.get("domains")), "plugins/source/retirer": lambda: (p.remove_source(str(d.get("repo", ""))), p.view())[1], "plugins/traduire": lambda: self.plugin_translate(rid),
+                "plugins/avis": lambda: self.plugin_answer(d), "plugins/regle": lambda: (self.state.connectors.update(str(d.get("server", "")), {"tool": d.get("tool"), "policy": d.get("policy")}), p.view())[1], "plugins/fixer": lambda: {"pinned": self.state.connectors.pin(rid.removeprefix("c:")), "view": p.view()}}
 
     def guide_phone(self, step, again=False):
         """Ouvre chaque page de Tailscale une seule fois, sauf si la personne redemande."""

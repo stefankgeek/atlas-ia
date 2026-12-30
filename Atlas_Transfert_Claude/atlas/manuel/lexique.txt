@@ -91,6 +91,7 @@ Nœud | Machine qui participe au travail d'un groupe. | inscrire-machine
 OAuth | Connexion où tu acceptes sur la page du service, sans donner ton mot de passe à Atlas. | relier-google
 OCR | Lecture du texte écrit dans une image ou un document scanné. | logiciel-ocr
 Ollama | Programme qui fait tourner les modèles sur ton PC. | moteur-ollama
+Plugin | Ajout qui apprend à Atlas à travailler avec un logiciel ou un service. | plugins
 Pack | Fichier qui réunit des skills, des agents et des connecteurs. | packs
 Paramètres | Nombres réglés pendant l'entraînement d'un modèle. « 4B » veut dire 4 milliards. | catalogue
 Pare-feu | Protection qui bloque les connexions non prévues. | ports-reseau

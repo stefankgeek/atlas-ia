@@ -190,14 +190,14 @@ Comment: Appuie sur « Options », sous la zone de texte. | « Normal » : le mo
 Exemple: Carte de 16 Go : Qwen3 14B (9 Go). Carte de 8 Go : Qwen3 8B (5 Go). Petit PC sans carte : 0.6B ou 1.7B. Plus forte, au choix, pour une carte de 16 Go : Qwen3.8 27B compacte (12,7 Go).
 Conseil: Le guide « Premiers pas » explique aussi ces niveaux. Ce modèle n'est pas plus intelligent et se trompe plus souvent : vérifie ce qui touche à la santé, à l'argent ou à la loi. À tous les niveaux, Atlas a pour consigne de refuser d'aider à causer un tort grave à quelqu'un (armes, virus, piratage d'autrui) et tout contenu sexuel impliquant un mineur. Le Professeur, l'explorateur, le Labo, le Studio et l'entraînement gardent le modèle normal. Les connecteurs demandent toujours ton accord. L'IA « Plus forte » peut remplir presque toute la carte : Atlas te prévient avant. Pour revenir à l'autre, ouvre « Mes IA installées » et appuie sur « Utiliser ». Si tu changes de matériel, Atlas te propose une autre taille.
 
-## connecteurs-chat | La case Connecteurs
+## connecteurs-chat | La case Plugins
 montre: #chat-options
 reglages: use-connectors
-questions: où est la case connecteurs ; utiliser un connecteur dans le chat
+questions: où est la case plugins ; où est la case connecteurs ; utiliser un connecteur dans le chat
 mots: outils mcp
-voir: connecteurs-ajouter connecteurs-regles
-Cochée, l'IA peut utiliser les outils des connecteurs que tu as activés, avec ton accord.
-Comment: Ajoute et active d'abord un connecteur. | Appuie sur « Options », sous la zone de texte. | Coche « Connecteurs ». | Quand une demande d'accord s'affiche, choisis « Autoriser une fois », « Toujours autoriser cet outil » ou « Refuser ».
+voir: plugins-chat connecteurs-ajouter connecteurs-regles
+Cochée, l'IA peut utiliser tes plugins et tes connecteurs allumés, avec ton accord. Ils ne démarrent que s'ils sont utiles à ta demande.
+Comment: Installe d'abord un plugin, ou ajoute un connecteur. | Appuie sur « Options », sous la zone de texte. | Coche « Plugins ». | Quand une demande d'accord s'affiche, choisis « Autoriser une fois », « Toujours autoriser cet outil » ou « Refuser ».
 Exemple: Avec le connecteur « heure », demande « Quelle heure est-il à Tokyo ? ».
 Conseil: Aux niveaux « Non censuré » et « Extrême », Atlas demande ton accord à chaque outil, même réglé sur « Toujours ».
 

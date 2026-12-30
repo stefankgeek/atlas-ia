@@ -909,10 +909,11 @@ def basic_tools(memory, run_code):
                  {"programme": ""})]
 
 
-def connector_tools(connectors, errors):
-    """Outils MCP activés. « Toujours autoriser » reste valable ; « Demander » demande à chaque fois."""
+def connector_tools(connectors, errors, goal=""):
+    """Outils MCP activés, ceux des connecteurs utiles au but d'abord. « Toujours autoriser » reste valable ; « Demander » demande à chaque fois."""
     out = []
-    for name, t in connectors.tool_specs(errors).items():
+    only = connectors.choose(goal, limit=4) if goal else []
+    for name, t in connectors.tool_specs(errors, only=only or None, text=goal, limit=40).items():
         def run(_t=t, **arguments):
             r = connectors.call(_t["server"], _t["tool"], arguments)
             if r["error"]:
@@ -922,6 +923,7 @@ def connector_tools(connectors, errors):
         required = shape.get("required") or []
         args = {k + ("" if k in required else "?"): str((v or {}).get("description", ""))[:120] for k, v in list((shape.get("properties") or {}).items())[:12]}
         tool = Tool(name, "connecteurs", "lire" if t["policy"] == "auto" else "demander", t["spec"]["function"]["description"][:200], run, args, label=t["label"])
+        tool.origin = (t["server"], t["tool"])
         tool.clean = lambda data, allowed={k.rstrip("?") for k in shape.get("properties") or {}}: {k: v for k, v in (data or {}).items() if k in allowed} if isinstance(data, dict) else {}
         out.append(tool)
     return out

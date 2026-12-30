@@ -84,6 +84,14 @@ def travail(ident, goal, state, **more):
             "verdict": None, "note": "", "source": "toi", "remarks": "", "ask_plan": True, "unattended": False, "resumes": 0, "seconds": 0, "checks": 1, "verified": True, **more}
 
 
+def plugins(state):
+    """Trois plugins fictifs, sans rien télécharger."""
+    p = state.plus.plugins
+    for ident, title, version, on, uses, fr in (("excel", "Excel", "2.6.6", True, 12, "Lit et modifie tes classeurs."), ("heure", "Heure et fuseaux horaires", "2026.12.25", True, 4, "Donne l'heure dans une autre ville."), ("home-assistant", "Home Assistant", "7.0.0", False, 0, "Commande ta maison connectée.")):
+        p.data["items"][ident] = {"id": ident, "title": title, "version": version, "dir": "C:/plugins/" + ident, "plans": [], "connectors": [ident], "skills": 0, "agents": 0, "on": on, "ready": True, "uses": uses, "recent": [], "added": NOW, "origin": "catalogue", "check": "complet" if on else "", "origins": ["atlas"], "fr": fr}
+        state.connectors.cfg["servers"].append({"id": ident, "name": title, "command": "x", "args": [], "env": {}, "enabled": on, "policies": {}, "plugin": ident})
+
+
 def agent(state):
     """Travaux, tâches, réflexes et accès fictifs."""
     from atlas.agent import Run
@@ -422,6 +430,7 @@ def server(folder):
         return CHECKS
     state.setup.diagnose = diagnose
     agent(state)
+    plugins(state)
     datacenter(state)
     state.sites.status = sites
     explorer = state.explorer.status

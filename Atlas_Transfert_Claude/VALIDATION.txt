@@ -1057,3 +1057,10 @@ Grande mise à jour de la 3D (v0.78.0-exp), 30/12/2026 :
 - tests/test_partage.py : deux Atlas reliés par une vraie liaison chiffrée sur 127.0.0.1. Seuls des nombres partent, rien pour un type non partagé, carte piégée nettoyée.
 - Suite complète sous Linux, fichier par fichier : un seul test d'interface en échec (nombre de régions, et doré trop clair sur fond blanc), corrigé puis refait.
 - NON vérifié : deux vrais PC, le débit et le numéro d'un vrai disque pendant un index sous Windows, une bibliothèque de plusieurs milliers de skills sur une vraie carte graphique.
+
+Plugins (v0.79.0-exp), 30/12/2026 :
+- tests/test_plugins.py : 30 essais avec un faux serveur MCP. Rien ne démarre sans être utile, clés absentes des fichiers clairs, archive piégée et fausse empreinte refusées, installation coupée nettoyée, nouvelle version ratée ou plus exigeante sans perte de l'ancienne, proposition jamais lancée seule, refus respecté, un seul savoir-faire, code gardé dans une traduction, état réel en 3D.
+- outils/essai_plugins.py, lancé par GitHub sous Windows et Linux (workflow « Plugins ») : vraie installation et vrai travail d'Excel, Fichiers, Git, Graphe de connaissances, Heure et Lecture de pages web. Ce sont les seuls marqués « vérifié ».
+- Chromium en 390 pixels et en grand écran, avec des données fictives : page « Plugins », ajout d'un .zip, recherche, fiche, plugin utilisé sous une réponse.
+- Suite complète sous Linux : 2 030 tests, aucun échec, 58 ignorés (PyTorch absent ici, ou Windows seulement).
+- NON vérifié : les autres plugins du catalogue, dont FreeCAD, Blender, Home Assistant et DeepL ; un vrai PC avec ces logiciels ; les services qui demandent un compte ; la qualité du choix et de la traduction avec une vraie IA locale.
