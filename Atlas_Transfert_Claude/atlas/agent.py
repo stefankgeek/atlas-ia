@@ -17,6 +17,7 @@ from pathlib import Path
 from .agent_outils import GROUPS, Folder, ToolError, Web, basic_tools, check_folder, connector_tools, folder_tools, unified, web_tools
 from .background import Stopped, strings
 from .commandes import command_tools
+from .journal_pc import target
 from .web import urls_in
 from .worker import secure_write
 
@@ -25,6 +26,7 @@ STATES = {"prevoit": "Prépare son plan", "accord": "T'attend", "en_cours": "Tra
 DEFAULT_RIGHTS = ("dossier", "ecriture", "web", "code", "memoire", "google", "navigateur")
 DEFAULT = {"max_steps": 40, "max_minutes": 60, "plan": True, "ask_write": False, "resume": True}
 MAX_RUNS = 200
+REAL = {"commandes", "connecteurs", "google_ecrire", "navigateur", "pc"}
 MAX_GOAL = 4000
 MAX_LIVE = 6
 MAX_CONTEXT = 32768
@@ -100,6 +102,9 @@ class Agent:
         self.lock, self.slot = threading.RLock(), threading.Lock()
         self.closing = threading.Event()
         self.allowed = lambda: True
+        self.taken = lambda folder: False      # un rangement utilise-t-il ce dossier ?
+        self.journal = lambda *a, **k: None    # journal des actions (``journal_pc.Journal.add``)
+        self.access = None               # v0.76.0 : accès au PC complet (``acces_pc.Access``), branché par ``plus``
         self.extras = []                 # fonctions(run, droits) -> outils : Google, navigateur, logiciels du PC
         self.folder_ready = lambda folder: ""       # consignes ajoutées pour un dossier connu (copie du programme d'Atlas)
         self.on_end = []                 # fonctions(run) appelées à la fin : tâches programmées, observations
@@ -167,7 +172,7 @@ class Agent:
 
     def view(self, run, full=False):
         d = run.data
-        out = {k: d.get(k) for k in ("id", "goal", "folder", "state", "created", "updated", "plan", "pending", "summary", "error", "verdict", "source", "rights", "note", "verified", "risky", "agent", "skills", "talk", "allowed")}
+        out = {k: d.get(k) for k in ("id", "goal", "folder", "state", "created", "updated", "plan", "pending", "summary", "error", "verdict", "source", "rights", "note", "verified", "risky", "agent", "skills", "talk", "allowed", "wide", "cut", "blank")}
         out["label"] = STATES[d["state"]]
         out["count"], out["changes"] = len(d["steps"]), len(d["ops"])
         out["programme"] = bool(d["folder"] and self.folder_ready(d["folder"]))
@@ -196,7 +201,7 @@ class Agent:
         return self.view(self.get(rid), full=True)
 
     # ------------------------------------------------------------------ commandes
-    def start(self, goal, folder="", rights=None, plan=None, source="toi", remarks="", unattended=False, agent=""):
+    def start(self, goal, folder="", rights=None, plan=None, source="toi", remarks="", unattended=False, agent="", cut=(), blank=False):
         goal = str(goal or "").strip()
         if not 5 <= len(goal) <= MAX_GOAL:
             raise ValueError(f"Décris le but en 5 à {MAX_GOAL} caractères.")
@@ -206,17 +211,20 @@ class Agent:
         expert = self.expert(str(agent or ""), goal) or {}
         if expert.get("droits") is not None:
             rights = [g for g in rights if g in expert["droits"]]       # un plafond : un agent n'ajoute jamais un droit
-        root = str(check_folder(folder, self.path)) if str(folder or "").strip() else ""
+        root, wide = self._root(folder) if str(folder or "").strip() else ("", False)
         with self.lock:
             live = [r for r in self.runs.values() if r.data["state"] in ACTIVE]
             if len(live) >= MAX_LIVE:
                 raise ValueError("Trop de travaux en même temps : attends la fin de l'un d'eux.")
             if root and any(r.data["folder"] and self._overlap(root, r.data["folder"]) for r in live):
                 raise ValueError("Un autre travail utilise déjà ce dossier.")
+            if root and self.taken(root):
+                raise ValueError("Un rangement utilise déjà ce dossier.")
             data = {"id": secrets.token_hex(6), "goal": goal, "folder": root, "rights": rights, "state": "prevoit", "created": now(), "updated": now(), "plan": [], "steps": [],
                     "ops": [], "notes": [], "seen": [], "pending": None, "summary": "", "error": "", "verdict": None, "source": source, "remarks": str(remarks)[:1500],
                     "ask_plan": self.config["plan"] if plan is None else bool(plan), "unattended": bool(unattended), "resumes": 0, "seconds": 0, "checks": 0, "verified": None,
-                    "agent": expert.get("agent"), "skills": expert.get("skills") or [], "brief": expert.get("text", ""), "ia": expert.get("ia", "")}
+                    "agent": expert.get("agent"), "skills": expert.get("skills") or [], "brief": expert.get("text", ""), "ia": expert.get("ia", ""),
+                    "wide": wide, "cut": self.access.clean_cut(cut) if wide else [], "blank": blank is True}
             if not unattended and not data["ask_plan"] and self.risky(data):
                 data["ask_plan"] = data["risky"] = True
             run = self.runs[data["id"]] = Run(self, data)
@@ -224,6 +232,18 @@ class Agent:
             self._forget()
         self._launch(run)
         return self.view(run)
+
+    def uses(self, folder):
+        return any(r.data["state"] in ACTIVE and r.data["folder"] and self._overlap(folder, r.data["folder"]) for r in list(self.runs.values()))
+
+    def _root(self, folder):
+        """(dossier, vrai s'il est large). Un dossier précis suit les règles d'avant ; le reste demande un lieu ouvert dans « Accès d'Atlas »."""
+        try:
+            return str(check_folder(folder, self.path)), False
+        except ValueError:
+            if self.access is None or not self.access.on:
+                raise
+            return str(self.access.folder(folder)), True
 
     @staticmethod
     def _overlap(a, b):
@@ -284,7 +304,10 @@ class Agent:
     def _free(self, run):
         """Le dossier de ce travail existe toujours et personne d'autre ne s'en sert."""
         if run.data["folder"]:
-            check_folder(run.data["folder"], self.path)
+            if run.data.get("wide"):
+                self.access.folder(run.data["folder"])
+            else:
+                check_folder(run.data["folder"], self.path)
             if any(r is not run and r.data["state"] in ACTIVE and r.data["folder"] and self._overlap(run.data["folder"], r.data["folder"]) for r in self.runs.values()):
                 raise ValueError("Un autre travail utilise déjà ce dossier.")
 
@@ -407,14 +430,24 @@ class Agent:
         run.thread.start()
 
     def _folder(self, run):
+        if run.data.get("wide"):
+            from .acces_pc import WideFolder
+            return WideFolder(self.access, run.data["folder"], self.dir / "sauvegardes" / run.id, run.data["ops"], run.save, run.data.get("cut") or (), run.check)
         return Folder(run.data["folder"], self.dir / "sauvegardes" / run.id, run.data["ops"], run.save)
 
     def tools(self, run):
         d, rights, errors = run.data, set(run.data["rights"]), []
+        if d.get("wide"):
+            from .acces_pc import NETWORK, wide_tools
+            if self.access.active("internet", d.get("cut") or ()):
+                rights -= NETWORK
+            rights.discard("commandes")      # un programme lancé ne suivrait aucune protection
+        if d.get("blank"):
+            rights -= REAL                   # « À blanc » : rien ne sort du dossier et rien ne se lance ; les écritures sont imitées dans ``_act``
         rows = basic_tools(self.memory, self.run_code)
         if d["folder"]:
             folder = self._folder(run)
-            rows += folder_tools(folder)
+            rows += wide_tools(folder, run, folder_tools(folder)) if d.get("wide") else folder_tools(folder)
             if "commandes" in rights:
                 rows += command_tools(folder, run)
                 run.cleanup.append(folder.forget)
@@ -518,7 +551,7 @@ class Agent:
         tail, left = [], room - len(head) - 200
         for i, s in enumerate(reversed(d["steps"])):
             keep = 6500 if i == 0 else 3000 if i < 4 else 160
-            row = f"[{s['n']}] {s['tool']} {json.dumps(self._short(s.get('arguments')), ensure_ascii=False)[:700 if i < 4 else 160]}\n→ {'ERREUR : ' if s['state'] != 'faite' else ''}{s['result'][:keep]}"
+            row = f"[{s['n']}] {s['tool']} {json.dumps(self._short(s.get('arguments')), ensure_ascii=False)[:700 if i < 4 else 160]}\n→ {'ERREUR : ' if s['state'] not in ('faite', 'prevue') else ''}{s['result'][:keep]}"
             if len(row) > left:
                 row = row[:max(0, left)]
             if len(row) < 60:
@@ -661,11 +694,16 @@ class Agent:
             return self._miss(run, failures, f"Tu as déjà fait {name} avec ces arguments : le résultat est dans le JOURNAL. Fais autre chose ou termine.")
         reason = tool.why(arguments) if tool.why else ""
         key = tool.key(arguments) if tool.key else ""
+        if d.get("blank") and tool.level != "lire":
+            self._step(run, name, arguments, "À BLANC : rien n'a été changé. Cette action est notée comme prévue. Continue comme si elle était faite, sans relire son résultat.", "prevue")
+            self.journal("travail", run.id, name, target(arguments), "prevue")
+            return 0
         ask = tool.level == "demander" or bool(reason) or (tool.level == "ecrire" and self.config["ask_write"] and not d["unattended"])
         if ask:
-            said = self._wait(run, "accord", label=tool.label or name, tool=name, arguments=self._short(arguments), text=reason or f"Atlas veut utiliser « {tool.label or name} ».",
+            said = self._wait(run, "accord", label=tool.label or name, tool=name, arguments=arguments if name == "deplacer_plusieurs" else self._short(arguments), text=reason or f"Atlas veut utiliser « {tool.label or name} ».",
                               why=str(data.get("pensee") or "")[:300], **({"key": key} if key else {}))
             if not said["allow"]:
+                self.journal("travail", run.id, name, target(arguments), "refusee")
                 self._step(run, name, arguments, "La personne a refusé." + (" Elle dit : " + said["text"] if said["text"] else " Cherche une autre façon, ou termine en le disant."), "refusee")
                 return failures
         entry = {"n": len(d["steps"]) + 1, "at": now(), "tool": name, "arguments": arguments, "result": "", "state": "lancee", "why": str(data.get("pensee") or "")[:300], "etape": data.get("etape")}
@@ -683,6 +721,7 @@ class Agent:
             result, state = str(exc)[:1500] or type(exc).__name__, "erreur"
         except TypeError as exc:
             result, state = f"Arguments incorrects : {exc}"[:500], "erreur"
+        self.journal("travail", run.id, name, entry.get("target") or target(arguments), state)
         entry.update(result=str(result)[:12000], state=state, seconds=round(now() - entry["at"], 1))
         run.save()
         if state == "faite":
@@ -700,7 +739,10 @@ class Agent:
         if len(d.get("talk") or []) > heard:
             return False
         d["verified"] = None
-        if d["checks"] < 2:
+        if d.get("blank"):
+            n = sum(s["state"] == "prevue" for s in d["steps"])
+            summary = f"À blanc : rien n'a été changé. {n} action(s) prévue(s), à lire dans le journal du travail.\n\n{summary}"
+        elif d["checks"] < 2:
             d["checks"] += 1
             log = "\n".join(f"[{s['n']}] {s['tool']} {json.dumps(self._short(s.get('arguments')), ensure_ascii=False)[:200]} → {'ERREUR ' if s['state'] != 'faite' else ''}{s['result'][:250]}" for s in d["steps"][-25:])
             data = self._ask(run, CHECKER, f"BUT :\n{d['goal']}\n" + (f"DEMANDE ACTUELLE, la seule à contrôler :\n{self._last(d)}\n" if d.get("talk") else "") + f"COMPTE RENDU DE L'AGENT :\n{summary}\nCHANGEMENTS :\n{self.changes(run)}\nJOURNAL :\n{log}", predict=250)

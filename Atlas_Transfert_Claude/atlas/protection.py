@@ -171,7 +171,7 @@ class Protection:
         from .arret import running
         s, now = self.state, time.monotonic()
         share = s.share
-        jobs = [j for j in (s.explorer, s.sites, s.topics, s.teacher, s.exam, s.mistakes, s.reviewer, s.sense, s.lab) if j.running and (j.patient or j.KIND)]
+        jobs = [j for j in (s.explorer, s.sites, s.topics, s.teacher, s.exam, s.mistakes, s.reviewer, s.sense, s.pc_learner, s.lab) if j.running and (j.patient or j.KIND)]
         self.eased = [t for t in self.eased if now - t < 3600]
         if share.short or not jobs or len(self.eased) >= TIMES or not running(s):
             return False

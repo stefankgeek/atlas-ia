@@ -1,4 +1,4 @@
-# Accès d'Atlas : Google, navigateur, logiciels
+# Accès d'Atlas : tout le PC, Google, navigateur, logiciels
 ouvre: access-open
 fenetre: access-dialog
 
@@ -6,11 +6,69 @@ fenetre: access-dialog
 montre: [data-group=assistant]
 questions: quels accès a atlas ; donner accès à mes comptes ; couper tous les accès ; atlas peut-il changer ses permissions
 mots: accès permission compte ouvrir fermer sécurité
-voir: relier-google navigateur-atlas logiciels-pc droits-travail
-« Accès d'Atlas » réunit Google, le navigateur et les logiciels de ton PC. Tout est fermé au départ.
+voir: acces-total relier-google navigateur-atlas logiciels-pc droits-travail
+« Accès d'Atlas » réunit tes disques, le réseau, Google, le navigateur et les logiciels de ton PC. Tout est fermé au départ.
 Pourquoi: Tu vois au même endroit ce qui est ouvert, et tu le fermes d'un clic. Atlas ne peut rien ouvrir lui-même.
 Comment: Ouvre « Assistant », puis « Accès d'Atlas ». | Ouvre seulement ce qui te sert. | Pour chaque travail, coche ensuite le droit correspondant.
 Exemple: Un site autorisé ici ne sert que si « Utiliser le navigateur d'Atlas » est coché pour le travail.
+
+## acces-total | Donner à Atlas l'accès total au PC
+reglages: acces-total acces-path
+montre: #acces-panel
+questions: accès total au pc ; donner un disque entier à atlas ; ouvrir tout le pc ; lui donner accès au nas ; dossier partagé du réseau ; ce dossier est trop large
+mots: accès total disque complet pc répertoire réseau nas partage lieu ouvrir
+voir: protections-pc apprendre-pc ranger-dossier confier-travail
+« Accès total » ouvre tous les disques de ton PC d'un coup. Tu peux aussi n'ouvrir qu'un disque, un dossier ou un partage du réseau.
+Pourquoi: Sans cela, Atlas ne travaille que dans un dossier précis et refuse un disque entier.
+Comment: Ouvre « Assistant », puis « Accès d'Atlas ». | Coche « Accès total », ou écris un lieu puis « Ouvrir ce lieu ». | Pour un NAS ou un autre PC, écris son partage, par exemple \\\\NAS\\Documents. | « Tout fermer » coupe tout de suite, même pendant un travail.
+Exemple: Ouvre D:, puis confie le travail « Mets toutes mes factures de 2024 dans un dossier Factures/2024 » avec le dossier D:\.
+Conseil: Ouvrir un lieu ne lance rien. Un travail porte sur un seul lieu à la fois. Pour un partage protégé, ouvre-le une première fois dans l'Explorateur de Windows : Atlas ne garde pas ce mot de passe.
+
+## protections-pc | Les protections, et comment les couper
+montre: #acces-protections
+questions: couper une protection ; désactiver les garde-fous ; atlas peut-il casser windows ; atlas lit-il mes mots de passe ; internet coupé pendant un travail
+mots: protection garde-fou sécurité interrupteur couper désactiver mot de passe windows
+voir: acces-total confier-travail droits-travail
+Cinq protections restent actives quand Atlas travaille sur un disque ou un grand dossier. Chacune a son interrupteur.
+Pourquoi: Une IA peut se tromper ou lire un texte piégé. C'est Atlas qui bloque, pas l'IA.
+Comment: Pour un seul travail : dans « Confier un travail », ouvre « Protections coupées pour ce travail seulement ». Au travail suivant, elle est de nouveau active. | Pour toujours : décoche-la dans « Accès d'Atlas ». | Pour qu'un travail sur tout le PC aille sur Internet, coupe « Internet, Google et connecteurs ».
+Exemple: « Remplis cette page web avec les chiffres de mes factures » : coupe Internet pour ce travail seulement.
+Conseil: Ne coupe jamais les deux premières sans raison : une erreur dans Windows ou un mot de passe recopié se répare mal. Les fichiers d'Atlas lui-même restent toujours protégés. Atlas reconnaît les secrets au nom et à la forme : ce n'est pas infaillible.
+
+## apprendre-pc | Laisser Atlas apprendre tes disques
+reglages: apprendre-fiches apprendre-code apprendre-images apprendre-max
+montre: #apprendre-panel
+questions: apprendre tout mon disque ; créer des fiches tout seul ; atlas lit tous mes documents ; mettre mon pc dans la mémoire
+mots: apprendre disque documents fiches mémoire index lire seul fond
+voir: acces-total ranger-dossier protections-pc
+Atlas lit tes documents en fond, les garde dans sa mémoire et écrit une fiche courte pour chacun.
+Pourquoi: Tu poses ensuite tes questions dans le chat, sans chercher le bon fichier.
+Comment: Ouvre un lieu et laisse « Apprendre » coché. | Appuie sur « Commencer ». Tu peux mettre en pause, continuer à discuter ou fermer Atlas : il reprend au même endroit. | « Fichiers laissés de côté » donne la raison pour chacun. | « Oublier » retire de la mémoire ce qui vient d'un lieu.
+Exemple: « Quand se termine la garantie de ma chaudière ? », une fois tes documents appris.
+Conseil: Un disque entier demande des heures, parfois des jours. Atlas s'arrête à 5 000 documents : tu peux changer ce nombre. Une fiche est écrite par ton IA et peut contenir une erreur : le document fait foi. Avec « Créer l'index », ces textes se retrouvent aussi par leur sens.
+
+## ranger-dossier | Ranger un dossier
+reglages: ranger-folder ranger-deep
+saisie: ranger-folder=D:\Téléchargements
+montre: #ranger-panel
+questions: trier mes téléchargements ; ranger un dossier en vrac ; trouver les fichiers en double ; annuler un rangement
+mots: ranger trier classer vrac téléchargements doublon dossier annuler
+voir: acces-total apprendre-pc journal-actions
+Atlas propose un sous-dossier pour chaque fichier en vrac. Rien ne bouge avant ton accord.
+Comment: Choisis un dossier, puis « Proposer un rangement ». | Ouvre chaque groupe et décoche ce qui ne va pas. | Appuie sur « Ranger ». | « Annuler ce rangement » remet chaque fichier à sa place.
+Exemple: Tes téléchargements deviennent « Factures/2024 », « Photos » et « Installateurs ».
+Conseil: Les fichiers identiques vont dans « Doublons à vérifier » : à toi de les supprimer. Un dossier de projet ou de logiciel n'est jamais défait. Mille fichiers au plus à la fois.
+
+## journal-actions | Journal des actions
+reglages: journal-query
+montre: #journal-panel
+questions: voir tout ce qu'atlas a fait ; journal des actions ; quels fichiers atlas a déplacés ; annuler une action d'atlas
+mots: journal historique actions fichiers déplacé annuler trace
+voir: ranger-dossier suivre-travail protections-pc
+Une liste de ce qu'Atlas a lu, écrit, déplacé ou voulu faire, la plus récente en haut.
+Comment: Dans « Accès d'Atlas », ouvre « Journal des actions ». | Écris un nom de fichier pour le retrouver. | « Annuler » remet les fichiers de ce travail ou de ce rangement comme avant.
+Exemple: Cherche « facture » pour voir où chaque facture est allée.
+Conseil: Le journal garde les 5 000 dernières actions, sans le contenu des fichiers. Un rond veut dire « à blanc » : rien n'a changé.
 
 ## relier-google | Relier Gmail, Agenda et Drive
 reglages: google-file

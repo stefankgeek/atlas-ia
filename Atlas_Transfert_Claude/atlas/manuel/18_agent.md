@@ -11,7 +11,7 @@ mots: agent autonome tâche but dossier trier ranger seul mission
 voir: droits-travail coder-dossier continuer-travail suivre-travail agent-travail avis-travail
 Tu donnes un but et, si besoin, un dossier. Atlas prépare un plan, agit étape par étape, contrôle le résultat et te rend compte.
 Pourquoi: Dans le chat, Atlas te répond. Ici, il fait : il lit, trie, calcule, écrit des fichiers.
-Comment: Ouvre « Assistant », puis « Confier un travail ». | Décris le résultat que tu veux, pas la méthode. | Avec « Choisir… », donne un dossier si le travail porte sur des fichiers. Atlas ne sort jamais de ce dossier, sauf par une commande que tu autorises. | Coche ce qu'il a le droit de faire, puis « Confier ce travail ».
+Comment: Ouvre « Assistant », puis « Confier un travail ». | Décris le résultat que tu veux, pas la méthode. | Avec « Choisir… », donne un dossier, ou un disque ouvert dans « Accès d'Atlas », si le travail porte sur des fichiers. Atlas ne sort jamais de ce dossier, sauf par une commande que tu autorises. | Coche ce qu'il a le droit de faire, puis « Confier ce travail ».
 Exemple: « Range les factures de ce dossier par année, puis fais un tableau avec la date, le fournisseur et le montant ». Il peut aussi rendre un PDF, un Word ou une archive ZIP.
 Conseil: Commence par un but court et un dossier de quelques fichiers. La réussite dépend de ton IA : une petite se perd vite. Vérifie toujours le résultat.
 
@@ -78,6 +78,17 @@ Toi seul peux installer une copie : Atlas n'a aucun outil pour le faire.
 Comment: « Installer… » s'active quand la copie est testée, et essayée si l'écran change. Relis les lignes, puis confirme. | Ferme Atlas et rouvre-le : il sauvegarde l'ancienne version, pose la nouvelle et la contrôle. Si elle ne démarre pas, il remet l'ancienne. | « Changements installés » permet de retirer ou de remettre un changement. | « Revenir à la version officielle » défait tout, au prochain démarrage.
 Exemple: Après une mise à jour officielle, « Reporter dans une copie neuve » remet tes changements dans la nouvelle version.
 Conseil: Si l'écran ne marche plus, ferme Atlas et lance REVENIR_VERSION_OFFICIELLE.bat dans son dossier. Tes discussions et tes données ne changent jamais.
+
+## travail-a-blanc | Essayer un travail à blanc
+reglages: agent-blank
+questions: mode à blanc ; voir ce qu'atlas ferait sans rien changer ; simuler un travail ; essayer sans risque
+mots: blanc essai simulation prévoir risque sans changer
+voir: plan-travail protections-pc confier-travail
+Coché, Atlas lit et réfléchit comme d'habitude, mais ne change aucun fichier. Il note ce qu'il aurait fait.
+Pourquoi: Tu vois ses choix avant de lui confier un disque.
+Comment: Coche « À blanc » avant de confier le travail. | Ouvre ensuite son journal : chaque action prévue a un rond. | Si cela te convient, confie le même travail sans la case.
+Exemple: « Range mes téléchargements par année », d'abord à blanc.
+Conseil: Les logiciels, le navigateur et les commandes sont coupés à blanc. Au vrai passage, l'IA peut choisir un peu autrement.
 
 ## plan-travail | Voir le plan avant de commencer
 reglages: agent-plan

@@ -58,7 +58,7 @@ from .neural_live import paquets
 
 STATIC = Path(__file__).parent / "static"
 DATA = Path(os.getenv("LOCALAPPDATA", Path.home() / ".local/share")) / "Atlas IA Local"
-SCREEN = ("/app.js","/dossiers.js","/code.js","/agent.js","/telecharger.js","/atelier.js","/savoir.js","/puce.js","/parc.js","/voisins.js","/copies.js","/noyau.js","/creations.js","/creations.css","/erreurs.js","/relire.js","/sens.js","/puissance.js","/puissance.css","/neural.js","/neural-page.js","/style.css","/themes.css","/atelier.css","/parc.css","/noyau.css","/neural.css")   # fichiers de l'interface
+SCREEN = ("/app.js","/dossiers.js","/code.js","/agent.js","/acces.js","/telecharger.js","/atelier.js","/savoir.js","/puce.js","/parc.js","/voisins.js","/copies.js","/noyau.js","/creations.js","/creations.css","/erreurs.js","/relire.js","/sens.js","/puissance.js","/puissance.css","/neural.js","/neural-page.js","/style.css","/themes.css","/atelier.css","/parc.css","/noyau.css","/neural.css")   # fichiers de l'interface
 PUCE = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'"   # puces imitées : du calcul, sans aucun accès au réseau ni aux données
 QUIET = {"/api/neural","/api/neural/window","/api/neural/find"}   # Atlas Neural Live ne se montre pas lui-même
 MAX_BODY = 36 * 1024 * 1024   # fichiers joints de 25 Mo encodés en base64
@@ -155,6 +155,11 @@ class State:
         self.reviewer=Reviewer(path,self.share,self.skills,self.memory)   # v0.73.0 : relecture des fiches en masse
         self.sense=self.memory.sense=Sense(path,self.share,self.memory)   # v0.74.0 : index du contenu, mots et sens
         self.share.index=self.sense       # v0.75.1 : les autres travaux de fond attendent la fin d'un gros index
+        from .acces_pc import Access
+        from .apprendre_pc import Learner as PcLearner
+        self.access=Access(path)   # v0.76.0 : disques et réseau ouverts par la personne, avec leurs protections
+        self.pc_learner=PcLearner(path,self.share,self.memory,self.access)
+        self.pc_learner.after=lambda:self.reviewer.add_notes(kind="fiches")   # ses propres fiches sont relues : en double, douteuses…
         self.evolver.direction=lambda:self.direction.context(limit=2000)[0]
         self.explorer.crafter.evolver,self.explorer.crafter.library=self.evolver,self.skills   # v0.70.0 : skills tirés du web, avec leurs sources
         learn=self.studio.on_success
@@ -167,8 +172,8 @@ class State:
         self.evolutive=Evolutive(path,autostart=not self.power.paused)
         from .comprehension import Journal
         self.journal=Journal(path)   # v0.63.0 : des nombres par jour, jamais un texte
-        self.explorer.allowed=self.sites.allowed=self.topics.allowed=self.teacher.allowed=self.lab.allowed=self.mistakes.allowed=self.reviewer.allowed=self.sense.allowed=lambda:self.evolutive.mode!="strict"
-        for job in (self.reviewer,self.sense):job.thread.start()      # v0.75.1 : sans cela, rien ne reprenait seul après une fermeture, et une fiche créée attendait un clic
+        self.explorer.allowed=self.sites.allowed=self.topics.allowed=self.teacher.allowed=self.lab.allowed=self.mistakes.allowed=self.reviewer.allowed=self.sense.allowed=self.pc_learner.allowed=lambda:self.evolutive.mode!="strict"
+        for job in (self.reviewer,self.sense,self.pc_learner):job.thread.start()      # v0.75.1 : sans cela, rien ne reprenait seul après une fermeture, et une fiche créée attendait un clic
         self.learner.no_model=lambda:self.evolutive.mode=="strict"
         # Autodiagnostic au démarrage : réparations légères automatiques, le reste en un clic.
         self.files=Files(path)
@@ -207,7 +212,7 @@ class State:
         self.downloads=Downloads(path,self.files,self.projects)   # v0.44.0 : normal ou compressé, dossier choisi
         self.plus=Plus(self)   # v0.36.0 : agent, tâches, réflexes, Google, navigateur, téléphone, PC
         self.explorer.told=self.plus.notices.add
-        self.agent=self.plus.agent
+        self.agent=self.plus.agent;self.pc_sorter=self.plus.sorter
         from .parc import Parc
         self.parc=Parc(self)   # v0.48.0 : mini-datacenter
         self.parc.queue.done,self.parc.queue.handicap=self.evolutive.machine_run,self.evolutive.handicap   # v0.63.0 : durées par appareil
@@ -322,7 +327,7 @@ class State:
         for cid in list(self.memory.brief):self.memory.delete_chat(cid)
         if self.watcher:self.watcher.stop.set()
         self.neural_window.close();self.neural_live.close()
-        self.skill_select.index.close();self.reviewer.close();self.sense.close()
+        self.skill_select.index.close();self.reviewer.close();self.sense.close();self.pc_learner.close();self.pc_sorter.close()
         self.parc.close()
         self.plus.close()
         self.activity.close()

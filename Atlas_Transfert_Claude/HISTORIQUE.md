@@ -6,6 +6,19 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.76.0 : accès total au PC
+
+- **« Accès total »** dans « Accès d'Atlas » : tous les disques d'un coup, ou un disque, un dossier, un partage du réseau. Fermé au départ, et « Tout fermer » coupe tout de suite.
+- **Cinq protections, un interrupteur chacune** : Windows et les programmes, secrets, accord avant de déplacer ou modifier, accord avant de supprimer, Internet coupé pendant un travail large. Une protection se coupe pour toujours ou pour un seul travail.
+- **Apprendre un disque** : lecture en fond avec barre, pause et reprise, sans doublon, puis une fiche par document. « Oublier » retire ce qui vient d'un lieu.
+- **Ranger un dossier** : Atlas propose, tu décoches, tu valides, tu peux annuler. Les fichiers identiques sont mis à part, jamais supprimés.
+- **« À blanc »** : un travail montre ce qu'il ferait sans changer un fichier.
+- **Journal des actions** : ce qu'Atlas a lu, écrit et déplacé, avec « Annuler ».
+
+Limites : un travail porte sur un seul lieu à la fois. Les commandes sont coupées sur un lieu large, car un programme lancé ne suivrait aucune protection. Les secrets sont reconnus au nom et à la forme du texte : ce n'est pas infaillible. Un dossier précis garde ses règles d'avant. Les tâches programmées restent limitées à un dossier précis.
+
+Code : `atlas/acces_pc.py`, `atlas/apprendre_pc.py`, `atlas/journal_pc.py`, `atlas/agent.py`, `atlas/static/acces.js`. Tests : `tests/test_acces_pc.py`. Mode d'emploi : fiche « Donner à Atlas l'accès total au PC ».
+
 ## Nouveau v0.75.2 : les transferts du processeur et de la carte graphique en 3D
 
 - **Le processeur est relié** aux programmes d'Atlas qui s'en servent, à la mémoire vive et à la carte graphique. Avant, il n'avait que ses cœurs.

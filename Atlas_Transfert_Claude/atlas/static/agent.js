@@ -110,7 +110,7 @@ const agentPanel=(()=>{
     card.append(bar);return card;
   }
   function stepLine(s){
-    const d=el("details","agent-step"+(s.state==="faite"?"":" "+s.state)),mark={faite:"✓",lancee:"…",refusee:"✗",erreur:"⚠"}[s.state]||"•";
+    const d=el("details","agent-step"+(s.state==="faite"?"":" "+s.state)),mark={faite:"✓",lancee:"…",refusee:"✗",erreur:"⚠",prevue:"○"}[s.state]||"•";
     d.append(el("summary","",mark+" "+s.tool.replaceAll("_"," ")+(s.target?" · "+s.target:"")+(s.why?" · "+s.why:"")));
     const args=Object.entries(s.arguments||{}).map(([k,v])=>k+" : "+(typeof v==="string"?v:JSON.stringify(v))).join("\n");
     d.append(el("pre","",(args?args+"\n\n":"")+(s.result||"En cours…")));return d;
@@ -136,6 +136,8 @@ const agentPanel=(()=>{
   function detail(d){
     const box=el("div","agent-detail"),live=["prevoit","en_cours","accord"].includes(d.state);
     if(d.pending)box.append(pendingCard(d));
+    if(d.blank)box.append(el("p","hint","À blanc : aucun fichier n'est changé. Les actions prévues ont un rond dans le journal."));
+    if(d.cut?.length)box.append(el("p","hint warning-text",plural(d.cut.length,"protection coupée","protections coupées")+" pour ce travail seulement."));
     if(d.skills?.length)box.append(el("p","hint","Méthodes suivies : "+d.skills.join(", ")+"."));
     if(d.error)box.append(el("p","hint warning-text",d.error));
     if(d.talk?.length>1||d.talk?.[0]?.who==="toi"){
@@ -203,8 +205,8 @@ const agentPanel=(()=>{
   $("agent-open").onclick=()=>show("");
   $("agent-form").addEventListener("submit",async e=>{
     e.preventDefault();const b=e.submitter;
-    const r=await attempt("agent-feedback",()=>plus("agent/start",{goal:$("agent-goal").value,folder:$("agent-folder").value,rights:chosen("agent-rights"),agent:$("agent-helper").value,plan:$("agent-plan").checked}),b);
-    if(r){open=r.id;$("agent-goal").value="";await load(true);$("agent-runs").scrollIntoView({behavior:"smooth"})}
+    const r=await attempt("agent-feedback",()=>plus("agent/start",{goal:$("agent-goal").value,folder:$("agent-folder").value,rights:chosen("agent-rights"),agent:$("agent-helper").value,plan:$("agent-plan").checked,blank:$("agent-blank").checked,cut:accesPc.cut()}),b);
+    if(r){accesPc.reset();$("agent-blank").checked=false;open=r.id;$("agent-goal").value="";await load(true);$("agent-runs").scrollIntoView({behavior:"smooth"})}
   });
   for(const[id,key]of[["agent-max-steps","max_steps"],["agent-max-minutes","max_minutes"],["agent-ask-write","ask_write"],["agent-resume","resume"]])
     $(id).addEventListener("change",()=>attempt("agent-feedback",()=>plus("agent/config",{[key]:$(id).type==="checkbox"?$(id).checked:Number($(id).value)})));

@@ -9,7 +9,7 @@ import re
 import zlib
 
 VERDICTS = ("bonne", "douteuse", "hors_sujet", "double")
-GENRES = {"fiches": ("savoir-faire", "leçon en ligne", "experience projet"), "pages": ("web automatique", "source web"), "documents": ("document",)}
+GENRES = {"fiches": ("savoir-faire", "leçon en ligne", "experience projet", "fiche de document"), "pages": ("web automatique", "source web"), "documents": ("document",)}
 ORDER = ("fiches", "pages", "miennes", "documents")       # les documents, de loin les plus nombreux, passent en dernier
 LONG = 6000                         # caractères lus au plus dans une note : des dizaines de milliers de documents doivent rester faisables
 WORDS, BINS, BAND = 12000, 30, 3    # mots comparés ; empreintes par texte ; empreintes par groupe

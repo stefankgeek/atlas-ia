@@ -435,6 +435,18 @@ def server(folder):
                        ("question", "Réponse envoyée en 12 s."), ("souvenir", "1 souvenir personnel enregistré (2 en tout)."), ("apprentissage", "Professeur : séance en cours."),
                        ("memoire", "qwen3:8b retiré de la mémoire : la place est libérée.")):
         state.activity.say(kind, text)
+    # Accès au PC (v0.76.0) : deux disques et un NAS fictifs.
+    access = state.plus.access_view
+    guards = state.access.view()["protections"]
+    row = lambda name, folder, why="": {"from": name, "to": f"{folder}/{name}", "why": why}
+    state.plus.access_view = lambda: {**access(), "on": True, "protections": guards, "drives": [{"path": "C:\\", "name": "Disque C:", "kind": "local", "free": 219 * 1024 ** 3, "total": 953 * 1024 ** 3}, {"path": "D:\\", "name": "Disque D:", "kind": "local", "free": 640 * 1024 ** 3, "total": 1863 * 1024 ** 3}],
+        "places": [{"path": "D:\\", "learn": True, "there": True}, {"path": "\\\\NAS\\Documents", "learn": True, "there": True}],
+        "learner": {"state": "travail", "text": "Lecture des documents", "current": "Contrat chaudière.pdf", "config": {"code": False, "images": False, "fiches": True, "max": 5000}, "learned": 1240, "skipped": 86, "left": 2310, "total": 3636, "done": 1326, "sheets": 0, "sheets_left": 0,
+                    "why": [{"motif": "semble contenir un mot de passe ou une clé", "count": 4}], "files": [{"path": "D:\\Divers\\comptes.txt", "motif": "semble contenir un mot de passe ou une clé"}], "eta": None},
+        "sorter": {"running": False, "message": "", "error": "", "plan": {"id": "demo", "folder": "D:\\Téléchargements", "state": "propose", "result": "", "deep": False, "undo": 0,
+                   "rows": [row("edf_mars.pdf", "Factures/2024"), row("edf_avril.pdf", "Factures/2024"), row("plage.jpg", "Photos"), row("plage (1).jpg", "Doublons à vérifier", "Même contenu que plage.jpg")]}}}
+    for who, ident, action, what, result in (("travail", "a", "lire_fichier", "Factures/edf_mars.pdf", "faite"), ("rangement", "b", "deplacer", "edf_mars.pdf vers Factures/2024/edf_mars.pdf", "faite"), ("travail", "a", "supprimer", "vieux.txt", "refusee")):
+        state.plus.journal.add(who, ident, action, what, result)
     view = state.activity.view
     state.activity.view = lambda after=0: {**view(after), "window": {"available": True, "open": False, "at_start": True}}
     http = AppServer(("127.0.0.1", 0), Handler)
