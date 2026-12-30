@@ -209,6 +209,8 @@ class State:
         from .neural_live.fenetre import Window
         self.neural_live=Live(self);self.neural_window=Window()   # v0.59.0 : Atlas Neural Live
 
+        from .tableau import Scoreboard
+        self.tableau=Scoreboard(path,self)   # v0.70.0 : Atlas et d'autres IA, mêmes questions à chaque version
         self.power.start(self)
 
     def uncensored_view(self,names=None):
@@ -318,6 +320,7 @@ class State:
         self.teacher.close()
         self.exam.close()
         self.mistakes.close()
+        self.tableau.close()
         self.lab.close()
         self.vault.close()
         self.evolution.close()
@@ -617,6 +620,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(self.state.lab.status())
             elif path == "/api/erreurs":
                 self.json(self.state.mistakes.status())
+            elif path == "/api/tableau":
+                self.json(self.state.tableau.status())
             elif path == "/api/exam":
                 self.json(self.state.exam.status())
             elif path == "/api/teacher":
@@ -1093,6 +1098,19 @@ class Handler(BaseHTTPRequestHandler):
             elif path.startswith("/api/erreurs/"):
                 r=self.state.mistakes.post(path[len("/api/erreurs/"):],data)
                 self.json({"error":"Adresse inconnue."} if r is None else r,404 if r is None else 200)
+            elif path.startswith("/api/tableau/"):
+                ta=self.state.tableau;act=path[len("/api/tableau/"):]
+                ta.port=self.server.server_port
+                if act=="config":self.json(ta.configure(data))
+                elif act=="start":
+                    who=data.get("who")
+                    if not isinstance(who,list) or len(who)>50:raise ValueError("Choisis au moins une IA.")
+                    self.json(ta.start(who))
+                elif act=="stop":ta.halt();self.json(ta.status())
+                elif act=="paste":self.json(ta.paste(data.get("name",""),data.get("text","")))
+                elif act=="detail":self.json(ta.detail(data["id"]))
+                elif act=="delete":self.json(ta.delete(data["id"]))
+                else:raise ValueError("Action inconnue.")
             elif path.startswith("/api/exam/"):
                 ex=self.state.exam;act=path[len("/api/exam/"):]
                 if act=="config":self.json(ex.configure(data))
@@ -1284,11 +1302,13 @@ class Handler(BaseHTTPRequestHandler):
                 elif name=="ask":self.json(evo.ask(str(data.get("text",""))[:2000]))
                 else:self.json({"error":"Adresse inconnue."},404)
             elif path == "/api/chat":
-                if not self.state.share.claim():
+                # « Tableau de notes » : la question passe ici comme celle d'une personne, mais lui laisse la place si elle écrit.
+                guest=self.state.tableau if data.get("tableau") is True and int(data["chat"])<0 and self.state.tableau.running else None
+                if not (self.state.share.lend(guest) if guest else self.state.share.claim()):
                     self.json({"error":"Une autre génération est en cours."},409); return
                 try:
                     ev=getattr(self.state.engine,"cancel_event",None)
-                    if ev is not None:ev.clear()
+                    if ev is not None and not guest:ev.clear()
                     self.state.engine.partial="";self.state.engine.partial_thinking=""
                     cid = int(data["chat"])
                     brief=cid<0   # v0.36.0 : conversation éphémère, rien n'est écrit ni appris
@@ -1614,6 +1634,7 @@ class Handler(BaseHTTPRequestHandler):
                 finally:
                     self.state.progress = ""
                     if self.state.using:self.state.using["end"]=time.time()
+                    if guest:self.state.share.give(guest)
                     ev=getattr(self.state.engine,"cancel_event",None)
                     if ev is not None:ev.clear()   # ne pas arrêter les tâches de fond qui suivent
                     self.state.chat_lock.release()
@@ -1660,6 +1681,7 @@ def main():
     instance.announce(lock,url)
     print(f"\nAtlas IA Local — interface : {url}\nDonnées : {state.path}\n"
           "Ne ferme pas cette fenêtre pendant l'utilisation. Ctrl+C pour arrêter.\n",flush=True)
+    state.tableau.port = server.server_port
     state.plus.start(("127.0.0.1",server.server_port))
     if not essai:state.parc.start()
     # Sans console (Atlas-IA.exe), l'activité défile dans une fenêtre noire à part ; avec DEMARRER.bat /console, ici même.

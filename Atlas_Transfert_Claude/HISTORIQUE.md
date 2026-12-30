@@ -81,6 +81,21 @@ Limites : le partage des avis entre plusieurs Atlas n'est pas fait, et la réuss
 
 Code : `atlas/skill_select.py`, `atlas/skill_index.py`. Tests : `tests/test_skill_index.py`.
 
+### Un tableau de notes face aux autres IA (AT-28)
+
+« Tableau de notes », dans « Apprentissage » :
+
+- **40 questions fixes**, cinq dans chacun des huit sujets : calcul, logique, français, connaissances, programmation, électronique, lecture et pièges. Une règle corrige, jamais une IA. Elles ne servent jamais à l'entraînement.
+- **Atlas répond comme dans la discussion**, sans mémoire, Internet ni connecteur. Sa note est gardée pour chaque version, à la main ou tout seul si tu le demandes.
+- **Les autres** : tes IA installées, seules ; tes IA en ligne gratuites ; ChatGPT ou une autre, en copiant les questions puis en collant la réponse.
+- **Honnête** : les erreurs affirmées sont comptées à part de « je ne sais pas », et Atlas dit si un écart peut venir du hasard. Une série arrêtée reprend où elle en était. Le chat passe avant.
+
+Premier essai réel sous Linux, avec deux très petites IA, sur processeur. qwen3:1.7b : 23 sur 40 seule, 29 dans Atlas ; l'écart peut venir du hasard. gemma3:1b : 12 seule, 4 dans Atlas ; l'écart est net. Les consignes d'Atlas semblent donc gêner une IA aussi petite. Rien n'est prouvé pour les grandes IA.
+
+Limites : réponses courtes seulement ; ni le style, ni les longues discussions, ni les images, ni les vrais programmes ne sont notés. Les questions sont publiques, une IA peut les avoir lues.
+
+Code : `atlas/tableau.py`, `atlas/tableau_questions.py`. Tests : `tests/test_tableau.py`.
+
 ### Un guide « Premiers pas » réparé
 
 - L'objectif que tu tapes ne s'efface plus tant qu'il n'est pas enregistré, et l'étape « Ton objectif » n'est plus cochée à cause des sujets ajoutés par Atlas.

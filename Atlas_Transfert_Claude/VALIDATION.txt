@@ -912,8 +912,16 @@ v0.70.0-exp (skills et agents choisis tout seuls), 30/12/2026 :
 - Réseau des avis : essayé sur des avis fabriqués. Il s'active quand il fait mieux à l'examen, et reste en réserve sinon.
 - NON vérifié : le vrai PC Windows, le téléchargement et le calcul par Ollama, la gêne ressentie pendant une discussion, le gain du réseau avec de vrais avis, la qualité des réponses avec les fiches choisies.
 
+Tableau de notes (v0.70.0-exp), 30/12/2026 :
+- Suite complète sous Linux, fichier par fichier, sans PyTorch : 1 653 tests, aucun échec, 52 ignorés.
+- Vrai Ollama sous Linux, 4 cœurs sans carte graphique, 40 questions par série : qwen3:1.7b seule 23 sur 40, Atlas avec elle 29 ; gemma3:1b seule 12, Atlas avec elle 4. Une seule série par cas : les notes varient d'un passage à l'autre.
+- La correction a été améliorée après lecture de ces réponses (numéro de liste, « 0x2F vaut 47 ») : les notes ci-dessus sont celles des mêmes réponses, corrigées à nouveau.
+- Écran essayé dans Chromium sur ce vrai serveur, en 1280 et 390 pixels : lancement, avancement, classement, détail.
+- Simulé : la personne qui écrit pendant une série, l'arrêt et la reprise, les IA en ligne et leurs quotas, les réponses collées, le passage automatique.
+- NON vérifié : le vrai PC Windows et ses grandes IA, une vraie IA en ligne, une vraie réponse de ChatGPT collée.
+
 v0.70.0-exp (réseaux reliés, calcul reconnu, puis tout réuni), 30/12/2026 :
-- Tout réuni sur la 0.69 : 1 691 tests sous Linux avec un vrai PyTorch, aucun échec, 21 ignorés.
+- Tout réuni sur la 0.69 : 1 731 tests sous Linux avec un vrai PyTorch, aucun échec, 21 ignorés.
 - Réseau du calcul : 72 phrases reconnues sur 89 à sa naissance, aucune réponse fausse. Ces phrases servent aussi à choisir son seuil : ce n'est pas une mesure indépendante.
 - Un réseau relié, envoyé à un autre Atlas sans le réseau d'origine, donne les mêmes réponses.
 - Panne trouvée avant publication : le moteur de fond écrivait le réseau du calcul dans un dossier que le chat ne lisait pas. Le test passe maintenant par le vrai moteur et la vraie route du chat.

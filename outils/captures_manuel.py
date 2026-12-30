@@ -275,6 +275,23 @@ def progress(state):
                               "corrections": {"total": 31, "besoin": 25, "prêt": True}, "versions": 1, "paliers": progres.levels(hw, 2, ("qwen3:8b", 5.2, "Q4_K_M"), training, 1), "ts": NOW}
 
 
+def scoreboard(state):
+    """« Tableau de notes » : quatre passages fictifs, sans le nom d'une vraie IA."""
+    from unittest.mock import patch
+    from atlas import __version__
+    from atlas.tableau_questions import QUESTIONS
+    board = state.tableau
+    right = lambda missed: [{"n": n, "verdict": missed.get(n, "juste"), "answer": q[3] if n not in missed else "", "text": "", "seconds": 6.4, "model": "ia-exemple:8b"} for n, q in enumerate(QUESTIONS)]
+    miss = lambda wrong, unsure: {**dict.fromkeys(wrong, "faux"), **dict.fromkeys(unsure, "sans")}
+    old = right(miss((1, 4, 7, 9, 13, 21, 24, 27, 32, 35, 39), (28, 29)))
+    new = right(miss((4, 7, 9, 24, 32), (28, 29)))
+    with patch("atlas.tableau.time.time", lambda: NOW):
+        board._new("atlas", "Atlas 0.68.0-exp", "atlas", "0.68.0-exp", "termine", old)
+        board._new("atlas", "Atlas " + __version__, "atlas", __version__, "termine", new)
+        board._new("ia-exemple:8b", "ia-exemple:8b", "locale", "", "termine", right(miss((1, 3, 4, 7, 9, 13, 24, 32, 39), (28,))))
+        board._new("collé:ia d'exemple en ligne", "IA d'exemple en ligne", "collée", "", "termine", [{**x, "seconds": 0, "model": ""} for x in right(miss((13, 24), ()))])
+
+
 def creations(state):
     """« Créations d'Atlas » : quelques briques fictives de chaque genre."""
     brick = lambda ident, name, about, origin, on=True, detail="", **more: {"id": ident, "nom": name, "effet": about, "origine": origin, "créé": NOW - 86400 * len(name), "allumé": on, "détail": detail, **more}
@@ -317,6 +334,7 @@ def server(folder):
     neural(state)
     progress(state)
     creations(state)
+    scoreboard(state)
     hub.disk_free = lambda path: 219.0
     hub.Hub.refresh_selection = lambda self: None
     hub.fetch = lambda url, **_: HF_REPO if "blobs=true" in url else [] if "author=unsloth" not in url else [HF_REPO, {**HF_REPO, "id": "unsloth/Qwen3.5-4B-GGUF", "downloads": 2235915, "gguf": {"total": 4.2e9}}]
