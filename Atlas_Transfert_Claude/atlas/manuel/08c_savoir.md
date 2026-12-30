@@ -8,12 +8,24 @@ reglages: savoir-text savoir-chat
 saisie: savoir-text=PS4 lumière bleue
 questions: réparer une console ; trouver une panne électronique ; calculer une résistance ; quelle largeur de piste ; règles pour concevoir un circuit ; ma ps5 ne s'allume plus ; tester un composant au multimètre ; remplacer un composant par un équivalent ; fiches de dépannage ; diagnostiquer une carte électronique
 mots: panne dépannage réparer réparation console ps4 ps5 xbox switch nes carte mère composant multimètre mesure équivalent condensateur mosfet fiche savoir technique électronique
-voir: savoir-bibliotheques savoir-sites atelier-pcb
+voir: diagnostic-console savoir-bibliotheques savoir-sites atelier-pcb
 « Savoir technique » contient des fiches de panne, de mesure, de remplacement et de conception de circuits, avec leurs sources. Atlas les consulte aussi dans le chat, seulement quand ta question parle d'une panne ou d'électronique.
 Pourquoi: Une petite IA se trompe vite sur une valeur. Avec la bonne fiche sous les yeux, elle suit la bonne méthode et te donne les liens pour vérifier.
 Comment: Pose ta question dans le chat, avec l'appareil et la panne. | Nomme l'appareil : « mon iPhone ne charge plus » trouve la bonne fiche. | Lis d'abord l'encadré rouge « Danger », s'il y en a un. | Sous la réponse, regarde « Savoir technique consulté » : les fiches et leurs liens. | Pour chercher toi-même, ouvre « Assistant », puis « Savoir technique », et écris l'appareil et la panne. | « En parler à Atlas » prépare une question sur la fiche.
 Exemple: « Quelle résistance pour une LED bleue en 5 V ? » donne la formule et les valeurs. « Ma PS4 clignote en bleu puis s'éteint » ouvre la fiche de la lumière bleue, avec les causes à vérifier dans l'ordre.
 Conseil: Lis toujours l'encadré rouge avant d'ouvrir un appareil. Le 220 V et un condensateur chargé peuvent tuer, même prise débranchée. Dans le doute, confie l'appareil à un professionnel. Décoche « Consulter ce savoir dans les discussions » si tu préfères une réponse sans fiches.
+
+## diagnostic-console | Dépanner une console pas à pas
+montre: #savoir-guided
+reglages: savoir-device
+questions: dépanner ma console ; diagnostic pas à pas ; ma ps5 ne démarre plus que faire ; ma switch ne charge pas ; mon stick dérive ; quelle pièce changer sur ma console ; interpréter une mesure au multimètre
+mots: diagnostic console dépannage étape question mesure multimètre ps5 ps4 ps3 ps2 xbox switch 3ds manette stick steam deck gameboy nes panne pièce
+voir: savoir-technique savoir-bibliotheques
+Atlas pose une question à la fois et s'arrête sur la pièce à contrôler. Il connaît les PlayStation 2 à 5, les Xbox 360, One et Series, la Switch, la 3DS, la Steam Deck, les manettes et les consoles à cartouches ou à disques.
+Pourquoi: On commence par ce qui ne coûte rien, comme le câble ou la prise, avant de démonter ou d'acheter une pièce.
+Comment: Ouvre « Savoir technique » et descends à « Diagnostic pas à pas ». | Choisis ton appareil. | Réponds, ou écris ta mesure et appuie sur « Valider » : Atlas choisit la suite. | « Revenir » change ta dernière réponse. | « En parler à Atlas » prépare un message avec tout ce que tu as vérifié.
+Exemple: Switch qui ne charge pas : tu écris 5 V au testeur USB-C, et Atlas désigne le port ou la puce M92T36.
+Conseil: Aucune IA ne sert ici : tout vient des fiches, avec leurs sources. C'est une piste sérieuse, pas une certitude. Tes réponses restent sur ce PC : tu peux reprendre le lendemain. Un trait orange veut dire « soudure fine, atelier conseillé ». Un trait rouge veut dire « arrête-toi là ». Dans le chat, le bouton « Diagnostic pas à pas » apparaît sous la réponse quand la panne a son diagnostic.
 
 ## savoir-bibliotheques | Télécharger une bibliothèque de réparation
 montre: #savoir-libraries

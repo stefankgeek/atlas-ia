@@ -9,6 +9,7 @@ from .cartes import BOARDS, INPUT_ONLY, REGULATORS, is_signal, supply_pins
 from .circuit import net_volts, number
 from .limites import potentials
 from .pieces import PIECES
+from .reel import sources
 
 LUX = {"nuit": 0.1, "interieur": 200, "jour": 10000}
 HEAT = {"froid": 0, "ambiant": 25, "chaud": 50}
@@ -18,6 +19,7 @@ CHOICES = {
     "lumiere": [("varie", "Jour, nuit, puis jour"), ("nuit", "Nuit"), ("interieur", "Pièce éclairée"), ("jour", "Plein jour")],
     "temperature": [("varie", "0 °C, 50 °C, puis 0 °C"), ("froid", "0 °C"), ("ambiant", "25 °C"), ("chaud", "50 °C")],
     "broche": [("clignote", "Clignote"), ("haut", "Toujours à 1"), ("bas", "Toujours à 0"), ("lecture", "Entrée")],
+    "alimentation": [("stable", "Bloc d'alimentation stable")],
     "signal": [("clignote", "Clignote"), ("haut", "Toujours à 1"), ("bas", "Toujours à 0")],
 }
 MOTOR = re.compile(r"(?i)moteur|ventil|pompe|motor|servo")
@@ -73,6 +75,7 @@ class Bench:
         self._boards()
         self._loads()
         self.duration = self._duration()
+        self._supplies()
 
     def board(self, ref):
         """« l'ESP32 », ou « l'ESP32 U2 » s'il y a plusieurs cartes."""
@@ -204,6 +207,20 @@ class Bench:
         return any(self.kind[r] in ("resistance", "photoresistance", "potentiometre") for r, _ in self.nets[net]) or not any(
             self.kind[r] == "bouton" and self.owner.get((r, "2" if n == "1" else "1")) == "GND" for r, n in self.nets[net])
 
+    def _supplies(self):
+        """Ce qui alimente la carte : un bloc stable, ou une pile qui faiblit quand on lui demande trop."""
+        for net, volts in self.sources.items():
+            kinds = {self.kind[r] for r, _ in self.nets[net]}
+            made = any(self.kind[r] in BOARDS and any(self.names[r, n] == name for name in BOARDS[self.kind[r]].get("fournit", {})) for r, n in self.nets[net])
+            if net in self.controls or made or not any(PIECES[k]["edge"] for k in kinds) or len(found := sources(volts)) < 2:
+                continue
+            self._add("alim." + net, "alimentation", "Alimentation " + net, choix=[(k, t) for k, (t, *_) in found.items()])
+
+    def supply(self, net, volts):
+        """(texte, volts à vide, ohms internes) de l'alimentation choisie."""
+        found = sources(volts)
+        return found[self.value("alim." + net) if "alim." + net in self.controls else "stable"]
+
     def _loads(self):
         """Ce qui est branché sur les connecteurs : un moteur, une lampe, un appareil. Sans lui, un circuit de puissance ne fait rien."""
         for p in self.parts:
@@ -237,6 +254,8 @@ class Bench:
             return min(10.0, max(6.0, 5 * max(r, default=0) * max(c, default=0)))
         if any(p["type"] == "ne555" for p in self.parts) and r and c:
             return min(10.0, max(0.005, 6 * sum(sorted(r)[-2:]) * max(c)))
+        if any(x["moteur"] and x["ampères"] > 0 for x in self.loads.values()):
+            r, c = [*r, 0.4], [*c, 1]                                    # le temps de voir le moteur démarrer
         moves = any(x["genre"] not in ("charge", "position") for x in self.controls.values())
         return min(10.0, max(4.0 if moves else 0.005, 5 * max(r, default=0) * max(c, default=0)))
 

@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 299 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 126 mots.
+Les 301 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 127 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -19,8 +19,8 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 - **[Mémoire](#theme-06_memoire)** : [Comment Atlas apprend vraiment](#facons-apprendre), [Ajouter une connaissance](#ajouter-note), [Importer des documents](#importer-documents), [Retrouver, modifier ou supprimer une note](#filtrer-notes), [La mémoire personnelle](#souvenirs), [Ajouter un souvenir](#ajouter-souvenir), [Écrire mon propre style](#style-personnalise)
 - **[Skills et agents](#theme-07_skills)** : [Trouver et activer un skill ou un agent](#skills-activer), [Créer un skill ou un agent dans la discussion](#creer-discussion), [Écrire soi-même un skill ou un agent](#skill-creer), [Les skills, l'IA et les droits d'un agent](#creer-agent), [Choisir l'agent qui fait un travail](#agent-travail), [Essayer une fiche avant de l'ajouter](#essayer-fiche), [Ajouter un skill ou un agent depuis un fichier](#fiche-fichier), [Laisser Atlas créer ses skills tout seul](#evolution-skills), [Demander un skill ou un agent à Atlas](#demander-skill), [Skills conseillés pour un projet](#proposer-skills-projet), [Le choix automatique des skills](#choix-automatique), [Indexer les skills et agents](#index-skills), [Importer des skills depuis GitHub](#skills-github)
 - **[Studio et projets](#theme-08_studio)** : [Créer un programme avec le Studio](#studio-projet), [Corriger un code existant](#studio-corriger), [Demander l'avis d'autres PC](#studio-options), [Autoriser des bibliothèques externes](#studio-bibliotheques), [Retrouver un projet du Studio](#studio-resultats), [Docker, le bac à sable](#docker), [Créer et régler un projet](#projet-reglages), [Ajouter des fichiers à un projet](#projet-fichiers), [La mémoire d'un projet](#projet-memoire), [Exporter, importer ou archiver un projet](#projet-exporter)
-- **[Atelier PCB](#theme-08b_pcb)** : [Créer une carte électronique](#atelier-pcb), [Créer un PCB dans la discussion](#pcb-discussion), [Installer KiCad](#installer-kicad), [Partir d'une photo ou d'un dessin de schéma](#pcb-image), [Corriger un circuit](#pcb-corriger), [Trouver un composant parmi les 20 000 de KiCad](#pcb-bibliotheque), [Télécharger le catalogue du commerce](#pcb-catalogue), [Trouver les pièces de ta carte et leur prix](#pcb-acheter), [Simuler un circuit](#pcb-simulation), [Essayer un vrai programme Arduino, Pico ou ESP32](#pcb-programme), [Obtenir les fichiers Gerber](#pcb-gerber), [Circuits en 230 V ou avec une batterie au lithium](#pcb-danger)
-- **[Savoir en électronique](#theme-08c_savoir)** : [Trouver une panne avec le Savoir technique](#savoir-technique), [Télécharger une bibliothèque de réparation](#savoir-bibliotheques), [Des sites d'électronique à faire apprendre](#savoir-sites)
+- **[Atelier PCB](#theme-08b_pcb)** : [Créer une carte électronique](#atelier-pcb), [Créer un PCB dans la discussion](#pcb-discussion), [Installer KiCad](#installer-kicad), [Partir d'une photo ou d'un dessin de schéma](#pcb-image), [Corriger un circuit](#pcb-corriger), [Trouver un composant parmi les 20 000 de KiCad](#pcb-bibliotheque), [Télécharger le catalogue du commerce](#pcb-catalogue), [Trouver les pièces de ta carte et leur prix](#pcb-acheter), [Simuler un circuit](#pcb-simulation), [Une simulation avec des pièces comme en vrai](#pcb-realiste), [Essayer un vrai programme Arduino, Pico ou ESP32](#pcb-programme), [Obtenir les fichiers Gerber](#pcb-gerber), [Circuits en 230 V ou avec une batterie au lithium](#pcb-danger)
+- **[Savoir en électronique](#theme-08c_savoir)** : [Trouver une panne avec le Savoir technique](#savoir-technique), [Dépanner une console pas à pas](#diagnostic-console), [Télécharger une bibliothèque de réparation](#savoir-bibliotheques), [Des sites d'électronique à faire apprendre](#savoir-sites)
 - **[Explorateur et apprentissage web](#theme-09_web)** : [Apprendre un site entier](#apprendre-site), [Suivre la lecture d'un site](#apprendre-site-suivi), [Régler la lecture des sites](#apprendre-site-reglages), [Lancer une exploration](#explorateur-lancer), [Apprendre sur Internet : fiches et méthodes avec leurs sources](#explorateur-fiches), [Explorer régulièrement](#explorateur-horaires), [Les sites permis et interdits](#explorateur-sites), [Limiter le nombre de pages](#explorateur-pages), [La veille automatique (Apprentissage web)](#veille), [La lecture approfondie de tes thèmes](#veille-profonde), [Suivre ce qu'Atlas étudie](#veille-suivi), [Le rythme de la veille](#veille-rythme)
 - **[Professeur et examen](#theme-10_professeur)** : [Lancer une séance du Professeur](#professeur-seance), [Choisir la bonne réponse](#professeur-trancher), [Régler les séances](#professeur-regler), [Passer un examen](#examen-passer), [Régler l'examen](#examen-regler), [Ajouter mes propres questions](#ajouter-question-examen), [Comparer Atlas aux autres IA](#tableau-notes), [Lancer le tableau de notes](#tableau-passer), [Ajouter ChatGPT au tableau de notes](#tableau-coller)
 - **[Atlas apprend de ses erreurs](#theme-10b_erreurs)** : [Corriger Atlas dans la discussion](#corriger-atlas), [Refaire les exercices tirés de tes corrections](#reviser-erreurs), [« C'est vérifié »](#correction-verifiee)
@@ -3164,7 +3164,28 @@ La simulation montre le circuit en marche : la LED s'allume, le relais colle, le
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/pcb-simulation.webp" alt="Capture : Simuler un circuit" width="620">
 
-Voir aussi : [Essayer un vrai programme Arduino, Pico ou ESP32](#pcb-programme) · [Corriger un circuit](#pcb-corriger) · [Obtenir les fichiers Gerber](#pcb-gerber)
+Voir aussi : [Une simulation avec des pièces comme en vrai](#pcb-realiste) · [Essayer un vrai programme Arduino, Pico ou ESP32](#pcb-programme) · [Corriger un circuit](#pcb-corriger) · [Obtenir les fichiers Gerber](#pcb-gerber)
+
+<a name="pcb-realiste"></a>
+### Une simulation avec des pièces comme en vrai
+
+Après « Simuler », Atlas refait l'essai jusqu'à 6 fois avec des pièces un peu différentes. Il dit si le circuit marche toujours, et ce qui change sinon.
+
+**Pourquoi ?** Une résistance marquée 10k ne fait jamais exactement 10k, et un condensateur chimique peut s'écarter de 20 %. Un circuit réglé trop juste marche une fois sur deux.
+
+**Comment faire**
+
+- Appuie sur « Simuler » et lis « Avec des pièces comme en vrai ».
+- Choisis ce qui alimente la carte : bloc stable, port USB, pile neuve ou presque vide, batterie.
+- Lis les alertes : une pile qui s'écroule, un transistor qui prend un coup de tension.
+
+**Exemple** : Enlève la diode en parallèle d'un relais. Atlas écrit que le transistor reçoit plus de 50 V à la coupure, alors qu'il en supporte 45.
+
+**Conseil** : Un moteur demande environ 5 fois son courant au démarrage, et Atlas en tient compte. Ces essais couvrent les tolérances habituelles, une alimentation à 5 % près et de 5 à 45 °C. Ils ne remplacent pas un essai réel : les parasites, les fils et les soudures ne sont pas simulés. Avec un vrai programme de carte, l'essai se fait une seule fois, avec les valeurs écrites.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/pcb-realiste.webp" alt="Capture : Une simulation avec des pièces comme en vrai" width="620">
+
+Voir aussi : [Simuler un circuit](#pcb-simulation) · [Essayer un vrai programme Arduino, Pico ou ESP32](#pcb-programme) · [Obtenir les fichiers Gerber](#pcb-gerber)
 
 <a name="pcb-programme"></a>
 ### Essayer un vrai programme Arduino, Pico ou ESP32
@@ -3254,7 +3275,30 @@ Voir aussi : [Obtenir les fichiers Gerber](#pcb-gerber) · [Créer une carte él
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/savoir-technique.webp" alt="Capture : Trouver une panne avec le Savoir technique" width="620">
 
-Voir aussi : [Télécharger une bibliothèque de réparation](#savoir-bibliotheques) · [Des sites d'électronique à faire apprendre](#savoir-sites) · [Créer une carte électronique](#atelier-pcb)
+Voir aussi : [Dépanner une console pas à pas](#diagnostic-console) · [Télécharger une bibliothèque de réparation](#savoir-bibliotheques) · [Des sites d'électronique à faire apprendre](#savoir-sites) · [Créer une carte électronique](#atelier-pcb)
+
+<a name="diagnostic-console"></a>
+### Dépanner une console pas à pas
+
+Atlas pose une question à la fois et s'arrête sur la pièce à contrôler. Il connaît les PlayStation 2 à 5, les Xbox 360, One et Series, la Switch, la 3DS, la Steam Deck, les manettes et les consoles à cartouches ou à disques.
+
+**Pourquoi ?** On commence par ce qui ne coûte rien, comme le câble ou la prise, avant de démonter ou d'acheter une pièce.
+
+**Comment faire**
+
+- Ouvre « Savoir technique » et descends à « Diagnostic pas à pas ».
+- Choisis ton appareil.
+- Réponds, ou écris ta mesure et appuie sur « Valider » : Atlas choisit la suite.
+- « Revenir » change ta dernière réponse.
+- « En parler à Atlas » prépare un message avec tout ce que tu as vérifié.
+
+**Exemple** : Switch qui ne charge pas : tu écris 5 V au testeur USB-C, et Atlas désigne le port ou la puce M92T36.
+
+**Conseil** : Aucune IA ne sert ici : tout vient des fiches, avec leurs sources. C'est une piste sérieuse, pas une certitude. Tes réponses restent sur ce PC : tu peux reprendre le lendemain. Un trait orange veut dire « soudure fine, atelier conseillé ». Un trait rouge veut dire « arrête-toi là ». Dans le chat, le bouton « Diagnostic pas à pas » apparaît sous la réponse quand la panne a son diagnostic.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/diagnostic-console.webp" alt="Capture : Dépanner une console pas à pas" width="620">
+
+Voir aussi : [Trouver une panne avec le Savoir technique](#savoir-technique) · [Télécharger une bibliothèque de réparation](#savoir-bibliotheques)
 
 <a name="savoir-bibliotheques"></a>
 ### Télécharger une bibliothèque de réparation
@@ -6360,6 +6404,7 @@ Voir aussi : [Voir et éteindre ce qu'Atlas a créé](#creations) · [Faire trav
 | [Tailscale](#logiciel-tailscale) | Application gratuite qui relie tes appareils par un lien chiffré, sans ouvrir ta box. |
 | [Termux](#android) | Application Android qui permet de lancer des programmes comme Atlas. |
 | [Termux](#parc-ajouter) | Application Android qui ouvre un terminal. Elle fait tourner le client du mini-datacenter. |
+| [Tolérance](#pcb-realiste) | Écart permis entre la valeur écrite sur une pièce et sa vraie valeur : 5 % pour une résistance courante. |
 | [Thread](#cluster-ressources) | File de travail du processeur. Plus il y en a, plus il fait de choses en même temps. |
 | [Token](#contexte) | Petit morceau de texte. 1 000 tokens font environ 700 mots. |
 | [Validation](#entrainement-limites) | Exemples mis de côté pour vérifier qu'un entraînement a vraiment servi. |

@@ -341,6 +341,7 @@ Tout se passe sur ton PC. Atlas ne commande rien.
 | [Catalogue du commerce](docs/MANUEL.md#pcb-catalogue) | Facultatif, 520 Mo : plus de 600 000 composants en stock chez JLCPCB, avec prix et notices, cherchés sur ton PC. |
 | [Pièces et prix](docs/MANUEL.md#pcb-acheter) | Une référence en stock pour chaque pièce de ta carte, le boîtier comparé, le prix estimé. Atlas ne commande rien. |
 | [Simuler](docs/MANUEL.md#pcb-simulation) | Le circuit animé : LED, relais, moteurs, boutons, lumière. Tu règles l'essai et les sorties de la carte programmable. |
+| [Des pièces comme en vrai](docs/MANUEL.md#pcb-realiste) | L'essai est refait avec des pièces dans leurs tolérances, une pile qui faiblit, un moteur qui force au démarrage et une bobine qui rend son énergie. |
 | [Programme Arduino, Pico ou ESP32](docs/MANUEL.md#pcb-programme) | Uno, Nano, ATmega328P, Raspberry Pi Pico et ESP32 : ton vrai programme est exécuté avec le circuit, avec sa console série. Ton IA peut l'écrire, et les erreurs sont expliquées en français. Outils à télécharger : 60 Mo pour Arduino, 140 Mo pour le Pico, 514 Mo pour l'ESP32. Sans Wi-Fi ni Bluetooth. |
 | [Fichiers Gerber](docs/MANUEL.md#pcb-gerber) | Le ZIP pour le fabricant, le schéma en PDF, la liste des composants et le projet KiCad. Aucun Gerber tant que KiCad trouve une erreur. |
 | [230 V et lithium](docs/MANUEL.md#pcb-danger) | Atlas refuse une carte alimentée par la prise, une puce qui reçoit trop de volts ou un régulateur trop chargé. Pour le reste, un avertissement, puis ton accord. |
@@ -355,7 +356,8 @@ Pannes, mesures, réparations et pièces de remplacement. Quand ta question parl
 
 | Fonction | Ce qu'elle fait |
 |---|---|
-| [72 fiches de dépannage](docs/MANUEL.md#savoir-technique) | Déjà dans Atlas, avec leurs sources : sécurité, mesures, consoles, PC, téléphones, appareils de la maison, Arduino, ESP32, Raspberry Pi. |
+| [75 fiches de dépannage](docs/MANUEL.md#savoir-technique) | Déjà dans Atlas, avec leurs sources : sécurité, mesures, consoles, PC, téléphones, appareils de la maison, Arduino, ESP32, Raspberry Pi. |
+| [Diagnostic pas à pas](docs/MANUEL.md#diagnostic-console) | Une question à la fois, tes mesures au multimètre comprises, jusqu'à la pièce à contrôler : PlayStation, Xbox, Switch, 3DS, Steam Deck, manettes, consoles rétro. |
 | [18 bibliothèques à télécharger](docs/MANUEL.md#savoir-bibliotheques) | iFixit, Electronics Stack Exchange, cours LibreTexts… De 20 Mo à 4,3 Go chacune, lues ensuite sans Internet. |
 | [20 sites à connaître](docs/MANUEL.md#savoir-sites) | En plusieurs langues, avec un bouton pour les faire apprendre à Atlas. |
 

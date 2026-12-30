@@ -107,12 +107,24 @@ ouvre: -
 montre: #pcb-sim
 questions: simuler un arduino ; simuler un esp32 ; appuyer sur un bouton dans la simulation ; tester un circuit avant de le fabriquer ; simuler mon circuit ; voir la tension d'un fil ; ma led va-t-elle griller
 mots: simulation simuler arduino esp32 raspberry pico bouton lumière réglage essai tension courant volt ampère oscilloscope courbe ngspice tester circuit
-voir: pcb-programme pcb-corriger pcb-gerber
+voir: pcb-realiste pcb-programme pcb-corriger pcb-gerber
 La simulation montre le circuit en marche : la LED s'allume, le relais colle, le moteur tourne. Atlas dit aussi ce qui se passe avec des mots.
 Pourquoi: Une LED sans bonne résistance ou une résistance trop chaude se voit avant d'acheter quoi que ce soit.
 Comment: Appuie sur « Simuler » (« Simuler sans programme » s'il y a un Arduino). Atlas choisit un essai utile : un bouton est appuyé un moment, la nuit tombe, une sortie clignote. | Change un réglage : le calcul est refait. | Fais glisser le curseur pour choisir un moment. | Déplie « Courbes » ou « Tensions et courants » pour les valeurs.
 Exemple: Sans programme, tu décides si une sortie de la carte est à 1, à 0 ou clignote. Atlas te dit ce que la carte lit sur ses entrées, et si un courant est trop fort pour une broche.
 Conseil: Atlas sait exécuter le programme d'un Arduino Uno, d'un Nano, d'un ATmega328P, d'un Raspberry Pi Pico ou d'un ESP32 : ouvre « Programme de la carte ». Pas encore celui d'un ESP32-S3, d'un ESP32-C3, d'un ESP8266 ou d'un grand Raspberry Pi. Les capteurs qui envoient des messages, comme le DHT11, ne répondent pas. Il écrit ce qu'il a laissé de côté. Pour un moteur, indique son courant en mA. Un bon résultat encourage, mais ne remplace pas un essai réel.
+
+## pcb-realiste | Une simulation avec des pièces comme en vrai
+ouvre: -
+montre: #pcb-sim
+questions: simulation plus réaliste ; ma pile est-elle assez forte ; circuit sur pile 9 volts ; pourquoi mon transistor grille ; à quoi sert la diode de roue libre ; courant de démarrage d'un moteur ; tolérance des composants ; mon circuit marche en simulation mais pas en vrai
+mots: réaliste pile batterie usée usb tolérance moteur démarrage bobine diode roue libre surtension température essais simulation
+voir: pcb-simulation pcb-programme pcb-gerber
+Après « Simuler », Atlas refait l'essai jusqu'à 6 fois avec des pièces un peu différentes. Il dit si le circuit marche toujours, et ce qui change sinon.
+Pourquoi: Une résistance marquée 10k ne fait jamais exactement 10k, et un condensateur chimique peut s'écarter de 20 %. Un circuit réglé trop juste marche une fois sur deux.
+Comment: Appuie sur « Simuler » et lis « Avec des pièces comme en vrai ». | Choisis ce qui alimente la carte : bloc stable, port USB, pile neuve ou presque vide, batterie. | Lis les alertes : une pile qui s'écroule, un transistor qui prend un coup de tension.
+Exemple: Enlève la diode en parallèle d'un relais. Atlas écrit que le transistor reçoit plus de 50 V à la coupure, alors qu'il en supporte 45.
+Conseil: Un moteur demande environ 5 fois son courant au démarrage, et Atlas en tient compte. Ces essais couvrent les tolérances habituelles, une alimentation à 5 % près et de 5 à 45 °C. Ils ne remplacent pas un essai réel : les parasites, les fils et les soudures ne sont pas simulés. Avec un vrai programme de carte, l'essai se fait une seule fois, avec les valeurs écrites.
 
 ## pcb-programme | Essayer un vrai programme Arduino, Pico ou ESP32
 ouvre: -

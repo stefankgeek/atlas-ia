@@ -1,3 +1,4 @@
+// v0.71.0 : diagnostic pas à pas.
 // v0.50.0 : « Savoir technique ». Fiches de dépannage livrées avec Atlas, bibliothèques à télécharger et sites à connaître.
 const savoir=(()=>{
   let data=null,timer=0,shown="";
@@ -14,6 +15,7 @@ const savoir=(()=>{
     for(const s of sheets){
       const line=el("div","savoir-line"),open=button(s.titre,()=>launch(s.id),"quiet");open.title="Ouvrir la fiche";line.append(open);
       for(const x of s.sources)line.append(link(x.lien,x.nom+" ↗"));
+      if(s.diagnostic){const go=button("Diagnostic pas à pas",()=>launch("",s.diagnostic),"secondary");go.title="Atlas te pose les questions une par une, jusqu'à la pièce à contrôler";line.append(go)}
       out.append(line);
     }
     pages.forEach((p,i)=>out.append(row("B"+(i+1),p.titre,p.lien,p.nom+(p.langue==="français"?"":", en "+p.langue))));
@@ -25,6 +27,8 @@ const savoir=(()=>{
     const d=el("details","savoir-sheet");d.dataset.id=s.id;d.open=open;d.append(el("summary","",s.titre));
     if(s.danger)d.append(danger(s.danger));
     const list=el("ul");for(const line of s.texte.split("\n"))list.append(el("li","",line));d.append(list);
+    const tree=data.diagnostics.arbres.find(t=>t.fiches.includes(s.id));
+    if(tree){const b=button("Diagnostic pas à pas",()=>launch("",tree.id),"secondary");b.title="Atlas te pose les questions une par une, jusqu'à la pièce à contrôler";d.append(b)}
     if(s.sources.length){const p=el("p","hint","Sources : ");s.sources.forEach((x,i)=>{if(i)p.append(" · ");p.append(link(x.lien,x.nom))});d.append(p)}
     const ask=iconButton("message","En parler à Atlas",()=>{$("savoir-dialog").close();$("prompt").value=s.titre+" : ";$("prompt").focus()},"secondary");ask.title="Prépare une question sur cette panne dans le chat";
     d.append(ask);return d;
@@ -52,6 +56,46 @@ const savoir=(()=>{
       $("savoir-state").textContent=[r.fiches.length||r.pages.length?siteCount(r.fiches.length,"fiche","fiches")+(r.mots?" et "+siteCount(r.pages.length,"page","pages"):""):"Rien trouvé. Essaie avec l'appareil et la panne, par exemple « PS4 ne s'allume pas »"+(r.mots?".":", ou télécharge une bibliothèque plus bas."),...r.notes].join(" ");
     }catch(e){$("savoir-state").textContent="";dialogError(e)}
     go.disabled=false;
+  }
+
+  // ----- diagnostic pas à pas : les réponses restent sur ce PC, pour reprendre une réparation le lendemain -----
+  const KEEP="atlas-diagnostic";let trail={arbre:"",pas:[]};
+  try{const t=JSON.parse(localStorage.getItem(KEEP)||"");if(t&&typeof t.arbre==="string"&&Array.isArray(t.pas))trail=t}catch(_){}
+  const keep=()=>{try{localStorage.setItem(KEEP,JSON.stringify(trail))}catch(_){}};
+  /** Suit les réponses gardées. Une réponse qui n'existe plus après une mise à jour arrête le chemin là. */
+  function walk(tree){
+    let id="debut";const done=[];
+    for(const p of trail.pas){const step=tree.etapes[id],a=step.reponses.find(x=>x.texte===p.reponse);if(!a)break;done.push({step,answer:a,mesure:p.mesure});id=a.vers}
+    trail.pas=trail.pas.slice(0,done.length);return {done,step:tree.etapes[id]};
+  }
+  const said=d=>d.answer.texte+(d.mesure!=null?" ("+String(d.mesure).replace(".",",")+" "+d.step.mesure+")":"");
+  function diagnose(){
+    const box=$("savoir-diagnostic"),tree=data.diagnostics.arbres.find(t=>t.id===trail.arbre),pick=$("savoir-device");
+    if(!pick.options.length){pick.append(new Option("Choisis ton appareil",""),...data.diagnostics.arbres.map(t=>new Option(t.titre,t.id)));pick.onchange=()=>{trail={arbre:pick.value,pas:[]};keep();diagnose()}}
+    pick.value=tree?tree.id:"";box.replaceChildren();if(!tree)return;
+    const sheets=tree.fiches.map(id=>data.fiches[id]),{done,step}=walk(tree),go=(answer,mesure)=>{trail.pas.push({reponse:answer.texte,...(mesure==null?{}:{mesure})});keep();diagnose();$("savoir-diagnostic").querySelector(".diag-step").focus()};
+    for(const d of new Set(sheets.map(s=>s.danger).filter(Boolean)))box.append(danger(d));
+    if(done.length){const past=el("ol","diag-past");for(const d of done){const li=el("li","",d.step.texte+" ");li.append(el("strong","",said(d)));past.append(li)}box.append(past)}
+    const now=el("div","diag-step"+(step.fin?" diag-"+step.niveau:""));now.tabIndex=-1;now.setAttribute("role","status");
+    if(step.fin)now.append(el("small","",data.diagnostics.niveaux[step.niveau]));
+    now.append(el("strong","",step.texte));if(step.aide)now.append(el("p","hint",step.aide));
+    if(step.mesure){
+      const f=el("form","path-row"),i=el("input"),ok=el("button","primary","Valider"),bad=el("p","hint");i.inputMode="decimal";i.placeholder="Ta mesure en "+step.mesure;i.setAttribute("aria-label",i.placeholder);i.title="Écris ce qu'affiche ton appareil de mesure : Atlas choisit la suite";ok.title="Atlas compare ta mesure aux valeurs de la fiche";
+      f.onsubmit=e=>{e.preventDefault();const v=i.value.trim()?Number(i.value.trim().replace(",",".")):NaN,ranges=step.reponses.filter(a=>a.max!=null),a=ranges.find(a=>v>=a.min&&v<a.max);
+        if(a)go(a,v);else bad.textContent=Number.isFinite(v)?"Cette valeur sort de ce qu'on attend ici. Contrôle le calibre et l'unité ("+step.mesure+"), puis mesure de nouveau.":"Écris un nombre, par exemple 4,9."};
+      f.append(i,ok);now.append(f,bad);
+    }
+    const answers=el("div","button-row");
+    for(const a of step.reponses)answers.append(button(a.texte,()=>go(a),"secondary"));
+    now.append(answers);box.append(now);
+    const bar=el("div","button-row");
+    if(done.length){
+      const back=button("Revenir",()=>{trail.pas.pop();keep();diagnose()},"quiet"),again=button("Recommencer",()=>{trail.pas=[];keep();diagnose()},"quiet");back.title="Change ta dernière réponse";again.title="Efface tes réponses pour cet appareil";bar.append(back,again);
+      const ask=iconButton("message","En parler à Atlas",()=>{$("savoir-dialog").close();$("prompt").value=tree.titre+" en panne. J'ai déjà vérifié :\n"+done.map(d=>"- "+d.step.texte+" "+said(d)).join("\n")+(step.fin?"\nConclusion du diagnostic : "+step.texte:"")+"\nMa question : ";$("prompt").focus()},"secondary");
+      ask.title="Prépare un message avec tes réponses. Rien ne part sans toi";bar.append(ask);
+    }
+    if(bar.childElementCount)box.append(bar);
+    const from=el("p","hint","D'après les fiches : ");sheets.forEach((s,i)=>{if(i)from.append(" · ");from.append(button(s.titre,()=>show(s.id),"link-inline"))});box.append(from);
   }
 
   // ----- bibliothèques -----
@@ -85,10 +129,12 @@ const savoir=(()=>{
       text.append(link(s.lien,s.nom+" ↗"),el("small","",s.langue+" · "+s.resume));box.append(text,learn);return box}));
   }
   const refresh=()=>api("/api/plus/savoir").then(render).catch(()=>{});
-  async function launch(id=""){
+  async function launch(id="",tree=""){
     try{
       const d=await api("/api/plus/savoir");if(!$("savoir-dialog").open)$("savoir-dialog").showModal();
       render(d);if(!shown){chapters();sites();shown="1";$("savoir-count").textContent=siteCount(Object.keys(d.fiches).length,"fiche","fiches")}
+      if(tree&&trail.arbre!==tree){trail={arbre:tree,pas:[]};keep()}
+      diagnose();if(tree)$("savoir-guided").scrollIntoView({block:"start"});
       if(typeof id==="string"&&id)show(id);
     }catch(e){dialogError(e)}
   }

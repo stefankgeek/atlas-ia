@@ -1,0 +1,549 @@
+# Diagnostics pas à pas (v0.71.0), lus par ``diagnostic.py``. Les valeurs et les causes viennent des fiches citées sur la ligne « fiches » : rien d'autre n'est ajouté.
+#   == identifiant | Titre          début d'un arbre
+#   fiches: fiches dont il est tiré (leurs dangers et leurs sources sont montrés)
+#   [etape] Question                puis des lignes d'aide, puis les réponses « - Réponse > etape »
+#   mesure: unité                   la personne peut écrire sa mesure ; chaque réponse chiffrée s'écrit « - min..max Réponse > etape »
+#   [etape] ! Conclusion            fin : « simple » (à faire soi-même), « atelier » (soudure fine), « arret » (danger)
+#   niveau: simple
+
+== ps5 | PS5
+fiches: ps5-morte ps5-image ps5-bip ps5-chauffe
+[debut] Que fait la console ?
+- Rien du tout, aucun voyant > prise
+- Un bip toutes les 30 secondes > bip
+- Voyant blanc, mais pas d'image > cable
+- Elle chauffe ou s'éteint en jeu > air
+[prise] S'allume-t-elle sur une autre prise murale, avec un autre cordon, après une minute débranchée ?
+Si le voyant clignotait avant, attends 20 minutes débranchée. Si elle dormait en mode repos, tiens le bouton 15 secondes.
+- Oui > fin-prise
+- Non > bloc
+[bloc] Quelle tension donne le bloc d'alimentation à son connecteur, carte débranchée ?
+Le bloc est relié au 220 V : ne l'ouvre pas, mesure seulement à son connecteur de sortie. Si tu n'as pas l'habitude, fais-le faire.
+mesure: V
+- 0..11 Bien moins de 12 V > fin-bloc
+- 11..13 Environ 12 V > fin-carte
+[fin-prise] ! La prise, le cordon ou un blocage passager était en cause. Garde la bonne prise.
+niveau: simple
+[fin-bloc] ! Le bloc d'alimentation est la cause probable. Remplace-le entier, sans l'ouvrir.
+niveau: simple
+[fin-carte] ! Le bloc va bien, la panne est sur la carte. Cherche un court-circuit autour du southbridge CXD90061GG. Reprogrammer le BIOS est le dernier recours.
+niveau: atelier
+[bip] Console débranchée, le fusible F7002 laisse-t-il passer le courant ?
+Mets le multimètre en continuité, une pointe de chaque côté du fusible.
+- Oui, il sonne > bip-autres
+- Non, il est coupé > fin-f7002
+[bip-autres] Et les fusibles F7502 et F7003 ?
+- L'un des deux est coupé > fin-f7502
+- Ils sont bons > fin-metal
+[fin-f7002] ! F7002 est coupé à cause d'un court-circuit. Cherche-le avant de changer le fusible : souvent le convertisseur TLV62090RGTR ou son condensateur. Sinon le fusible neuf grillera.
+niveau: atelier
+[fin-f7502] ! Un fusible est coupé : cherche le court-circuit dans les condensateurs autour avant de le remplacer.
+niveau: atelier
+[fin-metal] ! Fusibles bons : cherche du métal liquide qui a coulé près du processeur et sous la mousse, puis les condensateurs derrière le module Wi-Fi et Bluetooth.
+niveau: atelier
+[cable] As-tu une image avec un autre câble HDMI, sur une autre entrée et un autre écran ?
+- Oui > fin-cable
+- Non > sans-echec
+[sans-echec] Et en mode sans échec, en baissant la résolution ?
+- Oui, l'image revient > fin-resolution
+- Non > port
+[port] Regarde le port HDMI avec une lampe : broches tordues, saleté, soudures arrachées ?
+- Oui, il est abîmé > fin-port
+- Non, il est propre > selfs
+[selfs] Console débranchée, les 4 selfs L3001 à L3004 laissent-elles passer le courant sur leurs 8 lignes ?
+- Oui, toutes > fin-encodeur
+- Non, une ligne est coupée > fin-selfs
+[fin-cable] ! Le câble, l'entrée ou l'écran était en cause.
+niveau: simple
+[fin-resolution] ! La résolution choisie ne passait pas sur cet écran. Garde un réglage plus bas, ou change de câble.
+niveau: simple
+[fin-port] ! Remplace le port HDMI. C'est la panne la plus fréquente et la plus facile à voir. Contrôle ensuite les ponts de soudure à la loupe.
+niveau: atelier
+[fin-selfs] ! Remplace la self coupée, puis essaie l'image, le son et la 4K.
+niveau: atelier
+[fin-encodeur] ! Port et selfs bons : l'encodeur MN864739 est suspect. Contrôle d'abord ses tensions, 5 V, 3,3 V, 1,8 V et 0,9 V. S'il en manque une, cherche un court-circuit à côté.
+niveau: atelier
+[air] A-t-elle 10 à 15 cm libres autour, dans une pièce entre 5 et 35 °C, sans ventilateur ajouté ?
+- Non > fin-air
+- Oui > poussiere
+[poussiere] Chauffe-t-elle encore après un nettoyage à l'air comprimé, ventilateur bloqué et console débranchée ?
+- Non, c'est réglé > fin-poussiere
+- Oui > fin-metal-liquide
+[fin-air] ! Donne-lui de l'air, retire les ventilateurs ajoutés, puis essaie de nouveau.
+niveau: simple
+[fin-poussiere] ! La poussière bouchait l'air. Recommence ce nettoyage de temps en temps.
+niveau: simple
+[fin-metal-liquide] ! Ventilateur, radiateur ou métal liquide mal réparti. Le métal liquide conduit le courant : fais faire cette étape par un atelier.
+niveau: atelier
+
+== ps4 | PS4
+fiches: ps4-lumiere-bleue ps4-image ps4-blanche
+[debut] Que montre le voyant ?
+- Bleu qui clignote, puis elle s'éteint > bleu
+- Blanc fixe, mais pas d'image > cable
+- Blanc qui clignote, ou des arrêts > blanc
+[bleu] Démarre-t-elle après un appui de 7 secondes, tout débranché un moment, sur une autre prise et un autre cordon ?
+- Oui > fin-prise
+- Non > ecran
+[ecran] A-t-elle une image sur un autre écran, avec un autre câble HDMI ?
+- Oui > fin-cable
+- Non > disque
+[disque] Et sans son disque dur ?
+Un disque mort bloque le démarrage.
+- Elle démarre > fin-disque
+- Rien ne change > bloc
+[bloc] As-tu déjà essayé un autre bloc d'alimentation ?
+Le bloc est relié au 220 V : on le remplace entier, on ne l'ouvre pas.
+- Non > fin-bloc
+- Oui, sans effet > fin-carte
+[fin-prise] ! La prise, le cordon ou un blocage passager était en cause.
+niveau: simple
+[fin-cable] ! Le câble ou l'écran était en cause.
+niveau: simple
+[fin-disque] ! Remplace le disque dur, puis réinstalle le système avec une clé USB.
+niveau: simple
+[fin-bloc] ! Remplace le bloc d'alimentation : environ 10 minutes sur une Slim, 30 à 60 sur une PS4 classique.
+niveau: simple
+[fin-carte] ! La carte principale est en cause. Chauffer le processeur au four ou au décapeur ne tient pas dans le temps.
+niveau: atelier
+[cable] As-tu une image avec un autre câble et un autre écran ?
+- Oui > fin-cable
+- Non > sans-echec
+[sans-echec] Et en mode sans échec, avec « Changer la sortie vidéo » ?
+Tiens le bouton jusqu'au deuxième bip. Pour une PS4 Pro sur une télé 4K sans HDCP 2.2, choisis « HDCP 1.4 seulement ».
+- Oui, l'image revient > fin-sortie
+- Non > port
+[port] Le port HDMI a-t-il des broches tordues ou des soudures cassées ?
+- Oui > fin-port
+- Non > fin-encodeur
+[fin-sortie] ! Le réglage de sortie vidéo ne convenait pas à cet écran. Garde le nouveau.
+niveau: simple
+[fin-port] ! Remplace le port HDMI, puis contrôle chaque broche.
+niveau: atelier
+[fin-encodeur] ! Contrôle les selfs entre l'encodeur et le port, ligne par ligne. Si elles sont bonnes, mesure les tensions de l'encodeur (MN864729 sur la Pro), puis remplace-le.
+niveau: atelier
+[blanc] Marche-t-elle après 60 secondes débranchée, avec un autre cordon et un autre câble HDMI ?
+- Oui > fin-prise
+- Non > systeme
+[systeme] S'arrête-t-elle surtout quand elle est chaude ?
+- Oui > fin-chaleur
+- Non > reinstalle
+[reinstalle] Marche-t-elle après une réinstallation du système en mode sans échec ?
+Clé USB en FAT32 ou exFAT, fichier PS4UPDATE.PUP dans PS4/UPDATE. « Initialiser la PS4 » efface tout : sauvegarde d'abord.
+- Oui > fin-systeme
+- Non > fin-suite
+[fin-chaleur] ! Nettoie la poussière, vérifie que le ventilateur tourne librement et refais la pâte thermique.
+niveau: simple
+[fin-systeme] ! Le système était abîmé. Surveille le disque dur : si la panne revient, remplace-le.
+niveau: simple
+[fin-suite] ! Essaie dans l'ordre : un autre disque dur, un autre bloc d'alimentation, puis le port HDMI ou la carte.
+niveau: atelier
+
+== ps3 | PS3
+fiches: ps3-jaune ps3-lente
+[debut] Que fait la console ?
+- Lumière jaune, puis elle s'éteint > syscon
+- Elle gèle, ou son menu est lent > smart
+- Mise à jour impossible, ou applications qui ne se lancent pas > fin-lecteur
+- Ventilateur très bruyant > fin-pate
+[syscon] As-tu lu le code d'erreur du syscon par sa liaison série ?
+C'est le diagnostic le plus sûr. Un code donne une direction, pas une preuve.
+- 1001 > fin-cpu
+- 1002 > fin-rsx-alim
+- 1200 > fin-pate
+- 14FF > fin-soudure
+- Pas encore > fin-lire
+[fin-cpu] ! 1001 : alimentation du processeur. Commence par les condensateurs NEC/TOKIN : les quatre, avec la valeur prévue pour ta carte.
+niveau: atelier
+[fin-rsx-alim] ! 1002 : alimentation de la puce graphique RSX. Commence par les condensateurs NEC/TOKIN, avec la valeur prévue pour ta carte.
+niveau: atelier
+[fin-soudure] ! 14FF : arrêt général, souvent une soudure ou une puce. Chauffer la carte ne tient que quelques jours ou semaines. La réparation durable est une puce RSX 40 nm.
+niveau: atelier
+[fin-lire] ! Fais lire les erreurs du syscon avant de changer une pièce. Si la console redémarre une fois, sauvegarde tes données tout de suite.
+niveau: atelier
+[smart] Branché en SATA à un PC, le disque dur a-t-il un bon état SMART ?
+Beaucoup d'adaptateurs USB ne montrent pas cet état.
+- Non, il est mauvais > fin-disque
+- Oui > fin-pate
+[fin-disque] ! Remplace le disque dur.
+niveau: simple
+[fin-lecteur] ! Le lecteur Blu-ray, ou le module Bluetooth et Wi-Fi, est suspect.
+niveau: atelier
+[fin-pate] ! Nettoie la poussière, puis refais la pâte thermique. Sous le capot métallique des puces, c'est délicat : confie-le à un atelier.
+niveau: simple
+
+== xbox-one | Xbox One, One S et One X
+fiches: xbox-one-morte xbox-one-image
+[debut] Que fait la console ?
+- Elle ne s'allume pas > prise
+- Écran noir > basse
+- « Format non valide » > basse
+[prise] S'allume-t-elle sur une prise murale directe, après 10 secondes débranchée ?
+- Oui > fin-prise
+- Non > modele
+[modele] Quel est ton modèle ?
+- Xbox One, avec un bloc externe > externe
+- One S > fin-bloc
+- One X > diode
+[externe] Le bloc externe s'allume-t-il après 20 minutes de repos ?
+- Non > fin-bloc
+- Oui > fin-carte
+[diode] Console débranchée, multimètre en mode diode sur l'arrivée 12 V : que lis-tu ?
+mesure: V
+- 0..0.1 Presque 0 > fin-court
+- 0.1..0.4 Entre 0,1 et 0,4 > fin-carte
+- 0.4..0.5 De 0,4 à 0,5 > douze
+- 0.5..3 Plus de 0,5 > fin-carte
+[douze] Le bloc donne-t-il 12 V ?
+Mesure seulement sur la carte, jamais dans le bloc.
+- Non > fin-bloc
+- Oui > veille
+[veille] Trouves-tu toutes les tensions de veille : 12 V, 5 V, 3,3 V, 1,8 V et 1,1 V ?
+- Oui > fin-southbridge
+- Il manque seulement le 3,3 V > fin-u54
+- 2,4 V au lieu de 3,3 V, et 0,44 V au lieu de 1,8 V > fin-u29
+- Autre chose > fin-carte
+[fin-prise] ! Un parasurtenseur, une multiprise ou un blocage passager était en cause.
+niveau: simple
+[fin-bloc] ! Remplace le bloc d'alimentation entier, sans l'ouvrir.
+niveau: simple
+[fin-court] ! Court-circuit sur l'arrivée 12 V : ne rebranche pas la console. Cherche le composant en court-circuit.
+niveau: atelier
+[fin-u54] ! La puce U54 (TPS56C215) est suspecte.
+niveau: atelier
+[fin-u29] ! La puce HDMI U29 (TDP158) est suspecte.
+niveau: atelier
+[fin-southbridge] ! Toutes les tensions sont là : le southbridge devient suspect.
+niveau: atelier
+[fin-carte] ! La panne est sur la carte. Suis les tensions de veille dans l'ordre : la première qui manque montre la zone à contrôler.
+niveau: atelier
+[basse] L'image revient-elle en 640 x 480 ?
+Console éteinte, tiens « Éjecter » et « Marche » jusqu'au deuxième bip.
+- Oui > fin-format
+- Non > port
+[port] Le port HDMI a-t-il une broche tordue, dessoudée ou un pont de soudure ?
+- Oui > fin-port
+- Non > filtres
+[filtres] Le courant passe-t-il à travers chaque filtre EMI, juste derrière le port, et jamais vers le voisin ?
+- Oui > fin-retimer
+- Non > fin-filtre
+[fin-format] ! La résolution ne convenait pas à l'écran. Remonte-la peu à peu.
+niveau: simple
+[fin-port] ! Remplace le port HDMI : c'est la pièce la plus sollicitée.
+niveau: atelier
+[fin-filtre] ! Remplace le filtre coupé ou en court-circuit.
+niveau: atelier
+[fin-retimer] ! Port et filtres bons : la puce HDMI (retimer) est suspecte.
+niveau: atelier
+
+== xbox-series | Xbox Series X et S
+fiches: xbox-series
+[debut] Que fait la console ?
+- Elle ne s'allume pas > prise
+- Écran noir > cable
+[prise] S'allume-t-elle sans accessoire USB, 10 secondes débranchée, sur une prise murale directe ?
+- Oui > fin-prise
+- Non > long
+[long] Et après un appui long, puis 20 minutes débranchée ?
+- Oui > fin-prise
+- Non > fin-bloc
+[cable] As-tu une image avec un autre câble et une autre entrée ?
+- Oui > fin-cable
+- Non > basse
+[basse] Et en basse résolution ?
+Éjecte le disque, puis tiens « Marche » et « Éjecter » jusqu'au deuxième bip.
+- Oui > fin-format
+- Non > fin-bloc
+[fin-prise] ! Un accessoire, la multiprise ou un blocage passager était en cause.
+niveau: simple
+[fin-cable] ! Le câble ou l'entrée de la télé était en cause.
+niveau: simple
+[fin-format] ! Évite la 4K à 120 Hz avec VRR si ta télé la gère mal.
+niveau: simple
+[fin-bloc] ! Remplace d'abord l'alimentation, entière. Si rien ne change, c'est la carte principale. Compte 30 minutes à 1 heure pour l'une ou l'autre.
+niveau: atelier
+
+== xbox-360 | Xbox 360
+fiches: xbox-360
+[debut] Combien de voyants rouges sont allumés ?
+- Quatre > fin-video
+- Deux, à gauche > fin-chaud
+- Trois > code
+- Un seul > un
+[un] L'écran affiche-t-il E74 ?
+- Oui > fin-e74
+- Non, un autre code > fin-autre
+[code] Quel est le code caché ?
+Tiens le bouton de synchronisation et appuie 4 fois sur « Éjecter ». À chaque appui, 1, 2 ou 3 voyants valent 1, 2 ou 3, et 4 voyants valent 0.
+- 0020 > fin-0020
+- 0022 > fin-0022
+- 0102 > fin-0102
+- Un autre code > fin-autre
+[fin-video] ! Quatre voyants : le câble vidéo. Rebranche-le ou change-le.
+niveau: simple
+[fin-chaud] ! Deux voyants à gauche : surchauffe. Nettoie, donne-lui de l'air et refais la pâte thermique.
+niveau: simple
+[fin-e74] ! E74 : liaison vidéo interne. Change d'abord le câble vidéo, puis fais contrôler la carte.
+niveau: atelier
+[fin-0020] ! 0020 : le processeur graphique ne répond pas. Resserrer ou chauffer la carte est provisoire ; la vraie réparation remplace la puce.
+niveau: atelier
+[fin-0022] ! 0022 : le processeur ne donne pas signe de vie. C'est une panne de carte.
+niveau: atelier
+[fin-0102] ! 0102 : échec du réglage de la mémoire. C'est une panne de carte.
+niveau: atelier
+[fin-autre] ! Cherche ton code dans la liste de ConsoleMods, liée ci-dessous. En attendant : 10 secondes débranchée, autre câble vidéo, nettoyage.
+niveau: simple
+
+== switch | Nintendo Switch
+fiches: switch-charge switch-morte switch-ecran-bleu switch-tele
+[debut] Que fait la console ?
+- Elle ne charge pas > gonflee
+- Elle ne s'allume pas > gonflee
+- Écran bleu, orange ou d'une seule couleur > couleur
+- Rien sur la télé > station
+[gonflee] La coque est-elle écartée, ou l'écran décoloré ?
+C'est le signe d'une batterie gonflée.
+- Oui > fin-gonflee
+- Non > appui
+[fin-gonflee] ! Batterie gonflée : arrête tout, ne la charge plus et ne la perce pas. Fais-la remplacer.
+niveau: arret
+[appui] Démarre-t-elle après un appui de 20 secondes, avec le chargeur Nintendo d'origine et le port nettoyé sans métal ?
+Lâche le bouton, puis appuie une fois sur la console, pas sur la manette.
+- Oui > fin-simple
+- Non > testeur
+[testeur] Avec un testeur USB-C entre le chargeur et la console, quelle tension lis-tu ?
+mesure: V
+- 0..4 Presque rien > fin-fusible
+- 4..14 Bloquée vers 5 V > fin-m92
+- 14..16 Environ 15 V > courant
+- Je n'ai pas de testeur > fin-testeur
+[courant] Et quel courant ?
+Une batterie vidée à fond peut tirer moins de 0,5 A au début : attends un peu.
+mesure: A
+- 0..0.5 Moins de 0,5 A > fin-batterie
+- 0.5..3 Environ 1,2 A > charge
+[charge] Elle charge. Que se passe-t-il ensuite ?
+- Le niveau de la batterie ne monte pas > fin-bq
+- L'écran reste noir > tele
+[tele] Donne-t-elle une image sur la télé, dans sa station ?
+- Oui > fin-ecran
+- Non > fin-noir
+[fin-simple] ! C'était un blocage, le chargeur ou un port sale.
+niveau: simple
+[fin-fusible] ! Rien n'arrive : contrôle le port, puis le fusible au-dessus du port.
+niveau: atelier
+[fin-m92] ! Bloquée à 5 V : port abîmé, ou puce M92T36. Contrôle les condensateurs autour d'elle. Beaucoup de M92T36 vendues sont fausses : choisis bien le vendeur.
+niveau: atelier
+[fin-testeur] ! Un testeur USB-C sépare vite un port abîmé d'une batterie morte. En attendant, laisse-la charger longtemps avec le chargeur d'origine et essaie un autre câble.
+niveau: simple
+[fin-batterie] ! 15 V mais peu de courant : batterie très vide ou fatiguée. Laisse charger, puis essaie une autre batterie.
+niveau: simple
+[fin-bq] ! 15 V présents mais la batterie ne monte pas : puce de charge BQ24193.
+niveau: atelier
+[fin-ecran] ! La console vit : l'écran ou sa nappe est en cause.
+niveau: simple
+[fin-noir] ! Contrôle le bouton et sa nappe, puis la puce P13USB. La console peut aussi être bloquée en mode RCM.
+niveau: atelier
+[couleur] Démarre-t-elle après un appui de 30 secondes, sans carte microSD, ni jeu, ni accessoire ?
+- Oui > fin-accessoire
+- Non > maintenance
+[maintenance] Et en mode maintenance ?
+Tiens volume plus et volume moins, puis appuie sur le bouton. Mets à jour, puis réinitialise en gardant les sauvegardes.
+- Oui, elle est réparée > fin-systeme
+- Non > chute
+[chute] La console est-elle tombée, ou sa carte est-elle pliée ?
+- Oui > fin-soudures
+- Non > fin-atelier
+[fin-accessoire] ! Remets la carte microSD, le jeu et les accessoires un par un : celui qui ramène la panne est en cause.
+niveau: simple
+[fin-systeme] ! Le système était abîmé.
+niveau: simple
+[fin-soudures] ! Soudures cassées sous le processeur, la mémoire ou le stockage. Ne plie pas la console : tu en casserais d'autres.
+niveau: atelier
+[fin-atelier] ! Fais contrôler la carte principale par un atelier de microsoudure.
+niveau: atelier
+[station] Quel est ton modèle ?
+- Switch Lite > fin-lite
+- Un autre > ordre
+[ordre] As-tu une image en branchant dans l'ordre : chargeur d'origine dans la station, HDMI, puis la console ?
+Le voyant de la station doit être vert fixe. Mets la résolution télé sur « Automatique ».
+- Oui > fin-ordre
+- Non > autre-station
+[autre-station] Et avec un autre câble et une autre station ?
+- Oui > fin-station
+- Non > fin-usb
+[fin-lite] ! La Switch Lite n'a pas de sortie vidéo : ce n'est pas une panne.
+niveau: simple
+[fin-ordre] ! La station n'était pas assez alimentée. Garde cet ordre et ce chargeur.
+niveau: simple
+[fin-station] ! Remplace la station ou le câble.
+niveau: simple
+[fin-usb] ! Regarde les broches du port USB-C : la console peut charger et ne plus sortir d'image. Ensuite : les petites selfs près de la puce PI3USB30532, cette puce, puis M92T36.
+niveau: atelier
+
+== manette | Manette dont le stick dérive
+fiches: joycon-derive manette-ps
+[debut] Quelle manette ?
+- Joy-Con ou manette Switch > calibre
+- DualSense ou DualShock > reset
+[calibre] La dérive disparaît-elle après une mise à jour et « Calibrer les sticks » ?
+C'est dans « Paramètres », puis « Manettes et capteurs ».
+- Oui > fin-calibre
+- Non > nettoie
+[reset] La dérive disparaît-elle après une réinitialisation, une mise à jour et un nettoyage autour du stick ?
+Le bouton de réinitialisation est au dos : tiens-le 5 secondes. Nettoie à l'alcool à 90 %.
+- Oui > fin-calibre
+- Non > nettoie
+[nettoie] Et après un nettoyant contact dans le mécanisme ?
+Débranche la petite batterie au lithium avant d'ouvrir. Fais tourner le stick plusieurs fois.
+- Oui, pour l'instant > fin-provisoire
+- Non > fin-stick
+[fin-calibre] ! C'était un réglage ou de la saleté. Si la dérive revient, le stick est usé.
+niveau: simple
+[fin-provisoire] ! L'effet est souvent provisoire. Prévois un stick neuf, à effet Hall ou TMR.
+niveau: simple
+[fin-stick] ! Remplace le stick, de préférence par un modèle à effet Hall. Sur une manette PlayStation, il faut le dessouder, puis calibrer. Pour un Joy-Con, demande d'abord à Nintendo : il répare parfois gratuitement.
+niveau: atelier
+
+== steam-deck | Steam Deck
+fiches: steam-deck
+[debut] La batterie est-elle gonflée, ou la coque bombée ?
+- Oui > fin-gonflee
+- Non > chargeur
+[fin-gonflee] ! Ne la charge plus et ne force pas la coque. Fais remplacer la batterie.
+niveau: arret
+[chargeur] S'allume-t-elle avec son chargeur de 45 W branché ?
+En mode stockage, le bouton ne répond plus tant que le chargeur n'est pas branché.
+- Oui > fin-stockage
+- Non > bios
+[bios] Le BIOS s'ouvre-t-il ?
+Tiens le bouton 10 secondes, lâche, puis appuie sur volume plus et marche.
+- Oui > fin-ssd
+- Non > testeur
+[testeur] Avec un testeur USB-C, quelle tension lis-tu ?
+mesure: V
+- 0..14 Moins de 14 V > fin-port
+- 14..16 Environ 15 V > sans-ssd
+- Je n'ai pas de testeur > sans-ssd
+[sans-ssd] Démarre-t-elle sans son SSD ?
+- Oui > fin-ssd
+- Non > sans-batterie
+[sans-batterie] Et sur le chargeur, batterie débranchée ?
+- Oui > fin-batterie
+- Non > fin-carte
+[fin-stockage] ! C'était le mode stockage, ou une batterie vide.
+niveau: simple
+[fin-ssd] ! La carte vit : cherche côté système ou SSD. Remets le SSD en place, ou change-le.
+niveau: simple
+[fin-port] ! Essaie un autre chargeur, puis nettoie le port USB-C sans métal. S'il est abîmé, son remplacement demande de l'air chaud.
+niveau: atelier
+[fin-batterie] ! Remplace la batterie.
+niveau: simple
+[fin-carte] ! La panne est sur la carte principale.
+niveau: atelier
+
+== 3ds | Nintendo 3DS et 2DS
+fiches: 3ds
+[debut] Que fait la console ?
+- Elle ne s'allume pas > gonflee
+- Un jeu n'est pas lu > region
+- L'écran tactile ne répond pas > calibre
+- Pas de son > son
+[gonflee] La batterie est-elle gonflée ?
+- Oui > fin-gonflee
+- Non > charge
+[charge] S'allume-t-elle après une longue charge ?
+- Oui > fin-charge
+- Non > fin-batterie
+[region] Le jeu vient-il de la même région que la console ?
+- Non > fin-region
+- Oui > fente
+[fente] Est-il lu après un nettoyage de la cartouche et de la fente ?
+- Oui > fin-sale
+- Non > fin-broches
+[calibre] Répond-il après un calibrage dans les paramètres, sans film de protection ni poussière sur les bords ?
+- Oui > fin-calibre
+- Non > fin-tactile
+[son] Le son revient-il avec le volume monté, le casque débranché et les trous nettoyés ?
+- Oui > fin-son
+- Non > fin-haut
+[fin-gonflee] ! Batterie gonflée : arrête tout et ne la charge plus. Fais-la remplacer.
+niveau: arret
+[fin-charge] ! La batterie était vide. Si elle se vide vite, remplace-la.
+niveau: simple
+[fin-batterie] ! Remplace la batterie. Si rien ne change, le bouton de marche est le suspect suivant.
+niveau: simple
+[fin-region] ! Ce n'est pas une panne : une 3DS lit seulement les jeux de sa région.
+niveau: simple
+[fin-sale] ! Les contacts étaient sales.
+niveau: simple
+[fin-broches] ! Regarde les broches de la fente avec une lampe : tordues ou manquantes. Si elles sont bonnes, la carte principale est en cause.
+niveau: atelier
+[fin-calibre] ! C'était le réglage, le film ou la poussière.
+niveau: simple
+[fin-tactile] ! Remplace l'écran tactile.
+niveau: atelier
+[fin-son] ! Rien n'était cassé.
+niveau: simple
+[fin-haut] ! Essaie un autre jeu, puis fais contrôler les haut-parleurs.
+niveau: simple
+
+== retro | Console à cartouches ou à disques
+fiches: nes-contacts console-disque gameboy ps2-allumage
+[debut] Quelle est la panne ?
+- La cartouche ne démarre pas > cartouche
+- Le disque n'est pas lu > disque
+- PS2 qui ne s'allume pas > ps2
+- Game Boy qui ne s'allume pas > piles
+- Game Boy avec des lignes à l'écran > fin-lignes
+[cartouche] Démarre-t-elle après un nettoyage des contacts à l'alcool isopropylique à 91 % ou plus ?
+Cartouche et connecteur. Laisse sécher. Ne souffle pas : l'humidité ronge.
+- Oui > fin-contacts
+- Non > autre-jeu
+[autre-jeu] Une autre cartouche marche-t-elle ?
+- Oui > fin-jeu
+- Non > fin-connecteur
+[fin-contacts] ! Les contacts étaient sales.
+niveau: simple
+[fin-jeu] ! La cartouche est en cause, pas la console.
+niveau: simple
+[fin-connecteur] ! Le connecteur est fatigué. Sur une NES, relève ses 72 broches très doucement, ou monte un connecteur neuf qui ne serre pas trop.
+niveau: simple
+[disque] Le disque tourne-t-il ?
+- Non > fin-moteur
+- Oui > lentille
+[lentille] Est-il lu après un nettoyage de la lentille ?
+Coton-tige et alcool isopropylique, console débranchée. Ne regarde jamais dans le laser.
+- Oui > fin-lentille
+- Non > rails
+[rails] Et après avoir nettoyé et graissé les rails du laser ?
+Un peu de graisse silicone. Vérifie qu'il parcourt toute sa course.
+- Oui > fin-rails
+- Non > fin-laser
+[fin-moteur] ! Contrôle l'interrupteur du couvercle, puis le moteur.
+niveau: simple
+[fin-lentille] ! La lentille était sale.
+niveau: simple
+[fin-rails] ! Le laser n'avançait plus bien.
+niveau: simple
+[fin-laser] ! Le laser faiblit : remplace le bloc laser. Régler son potentiomètre le relance un temps, mais l'use plus vite.
+niveau: atelier
+[ps2] La prise murale marche-t-elle, et le cordon est-il bien enfoncé ?
+- Non > fin-cordon
+- Oui > fin-ps2
+[fin-cordon] ! Change de prise ou de cordon.
+niveau: simple
+[fin-ps2] ! L'interrupteur, ou sa liaison avec la carte d'alimentation, est suspect. Cette carte est reliée au 220 V : ne l'ouvre pas si tu n'as pas l'habitude.
+niveau: atelier
+[piles] Marche-t-elle avec des piles neuves et des contacts bien grattés ?
+- Oui > fin-piles
+- Le jeu marche, mais le voyant reste éteint > fin-voyant
+- Non > fin-gameboy
+[fin-piles] ! Piles vides ou contacts oxydés.
+niveau: simple
+[fin-voyant] ! Seul le voyant est mort. Il se remplace, et la console marche sans lui.
+niveau: simple
+[fin-gameboy] ! Cherche une trace d'eau ou de rouille sur la carte et les liaisons de la prise cartouche.
+niveau: atelier
+[fin-lignes] ! Les liaisons de l'écran sont abîmées. Elles sont très fragiles : si elles ne se réparent pas, il faut changer l'écran.
+niveau: atelier
