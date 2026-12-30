@@ -70,9 +70,9 @@ class Rappel(unittest.TestCase):
         self.assertEqual(rappel.block(self.m, [], {}, 5000), "")
 
     def test_reprends_tout_le_code_ne_change_pas_de_projet(self):
-        """Cas réel : « complète-le au maximum » a ramené le dossier « FrenchECU_Complete » dans une discussion sur FiveM."""
+        """Cas réel : « complète-le au maximum » a ramené le dossier « Exemple_Complete » dans une discussion sur FiveM."""
         for name in ("index.html", "ecu.js", "remote.html"):
-            self.m.add_note("Downloads/FrenchECU_Complete/" + name, "code complet, au maximum, dans son intégralité", "document")
+            self.m.add_note("Downloads/Exemple_Complete/" + name, "code complet, au maximum, dans son intégralité", "document")
         ask = "reprend moi tou le code dans l integralité et complete le au maximum"
         self.assertEqual(self.titles(ask), [])
         self.assertEqual(self.titles(ask, [u("bonjour"), u("reprend les code corrirege les moi")]), [])
