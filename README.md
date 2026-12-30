@@ -245,10 +245,12 @@ Tu écris en bas de l'écran. Entrée envoie, Maj+Entrée va à la ligne, Échap
 | [Experts réseau](docs/MANUEL.md#experts-reseau) | Demande l'avis des autres PC que tu as inscrits. |
 | [Travail à plusieurs](docs/MANUEL.md#travail-a-plusieurs) | Une IA prépare, une autre répond, une troisième relit. Un petit programme est essayé dans Docker, puis corrigé. |
 | [Joindre un fichier](docs/MANUEL.md#joindre-fichier) | Glisse un PDF, un Word, un Excel, un PowerPoint, une archive, du code ou une image sur le chat, ou colle une capture : une miniature montre le contenu de chacun, et reste dans la conversation. Atlas le relit quand tu en reparles plus loin. 25 Mo maximum chacun. Les totaux des tableaux sont calculés par Atlas. |
+| [Joindre un dossier](docs/MANUEL.md#joindre-dossier) | Un dossier entier avec ses sous-dossiers, par son bouton ou glissé sur le chat. L'IA voit l'arborescence et lit les fichiers utiles à ta demande. Ton dossier d'origine n'est pas modifié. |
+| [Dossier complet en .zip](docs/MANUEL.md#dossier-complet) | Atlas rend tout le projet avec son arborescence : fichiers changés à leur place, tous les autres intacts. |
 | [Formats lus et créés](docs/MANUEL.md#formats-fichiers) | PDF, Office, LibreOffice, RTF, EPUB, ZIP, 7z, TAR. Les RAR sont lus ; en créer demande WinRAR. Les anciens `.doc` et `.ppt` demandent LibreOffice. |
 | [Télécharger](docs/MANUEL.md#telecharger) | Chaque fichier s'enregistre tel quel ou compressé : 7z par défaut, ZIP, ou RAR si WinRAR est installé. Le dossier se choisit au moment du téléchargement. |
 | [Dossier des téléchargements](docs/MANUEL.md#telechargements-reglages) | Paramètres, « Téléchargements » : format et dossier de départ, Téléchargements de Windows par défaut. |
-| [Créer un document](docs/MANUEL.md#creer-document) | « Fais-moi un PDF… » : Atlas fabrique le vrai fichier et t'en montre une miniature. « Exporter en PDF » marche sous chaque réponse, « Tout télécharger » dès qu'il y a plusieurs fichiers. |
+| [Créer un document](docs/MANUEL.md#creer-document) | « Fais-moi un PDF… » : Atlas fabrique le vrai fichier et t'en montre une miniature. « Exporter en PDF » marche sous chaque réponse, « Télécharger le dossier » dès qu'il y a plusieurs fichiers. |
 | [Fichier protégé](docs/MANUEL.md#fichier-protege) | Atlas demande le mot de passe d'un PDF ou d'une archive, s'en sert une fois et l'oublie. |
 | [Images](docs/MANUEL.md#images-vision) | Un modèle « Vision » regarde photos et captures d'écran, sur ton PC. « Tout installer » l'ajoute ; s'il manque, Atlas le propose en un clic. |
 | [Retenir une image](docs/MANUEL.md#retenir-image) | Garde le texte que tu as vérifié. Sans ce clic, Atlas ne retient rien de sa réponse sur l'image. |

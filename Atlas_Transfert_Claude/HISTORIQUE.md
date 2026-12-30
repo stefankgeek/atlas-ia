@@ -6,6 +6,19 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## À venir, v0.72.0
+
+### Des dossiers complets dans la discussion
+
+- **Joindre un dossier entier** : un bouton après le trombone, ou un dossier glissé sur le chat, avec tous ses sous-dossiers. Jusqu'ici, seuls 10 fichiers passaient et un dossier était refusé.
+- **L'IA lit les bons fichiers** : elle reçoit l'arborescence et les fichiers qui parlent le plus de la demande. Un fichier nommé passe devant, et « Remarques » dit lesquels ont été lus.
+- **Reprendre le dossier complet en .zip** : Atlas repart de sa copie, y met tous les fichiers écrits dans la discussion et laisse les autres intacts, octet pour octet. Il signale un fichier bien plus court que l'original.
+- **Un projet créé de zéro** se télécharge aussi en un seul .zip, avec ses dossiers. Ce bouton remplace « Tout télécharger ».
+
+Limites : 3 000 fichiers et 100 Mo. Un gros projet ne tient pas en entier dans une IA locale. Les fichiers « .env », les dossiers techniques et les dossiers vides ne sont pas joints. Essayé avec un faux moteur, pas avec une vraie IA ni avec le vrai projet XEL.
+
+Code : `atlas/dossiers.py`, `atlas/static/dossiers.js`. Tests : `tests/test_dossiers.py`.
+
 ## Nouveau v0.71.0 : des pannes mieux supportées, une électronique plus proche du réel
 
 ### Ton projet relu, et des réponses en français

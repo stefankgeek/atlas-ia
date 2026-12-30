@@ -121,6 +121,8 @@ class Downloads:
             with zipfile.ZipFile(io.BytesIO(raw)) as z:
                 members = archives.unique([(archives.member_path(i.filename, safe_name), z.read(i)) for i in z.infolist() if not i.is_dir()])
             stem = name.removesuffix(".zip") or "atlas"
+            if not wanted and all(p.startswith(stem + "/") for p, _ in members):       # pas de « XEL » dans « XEL »
+                members = [(p[len(stem) + 1:], data) for p, data in members]
             return [pack(base, stem, members, wanted)] if wanted else [spread(base, stem, members)]
         if not wanted or archives.archive_ext(name):          # une archive est déjà compressée
             return [put(base, name, raw)]
