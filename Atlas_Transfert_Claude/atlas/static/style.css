@@ -474,7 +474,7 @@ button.info:hover,button.info[aria-expanded=true]{background:var(--accent);color
 @media(max-width:620px){#explorer-dialog .personal-add{flex-wrap:wrap}#explorer-topic{flex:1 1 100%}}
 
 /* v0.15.0 : mode Professeur */
-#teacher-dialog .memory-toggle,#exam-dialog .memory-toggle,#brain-dialog .memory-toggle,#lab-dialog .memory-toggle{white-space:normal}
+#teacher-dialog .memory-toggle,#exam-dialog .memory-toggle,#brain-dialog .memory-toggle,#lab-dialog .memory-toggle,#tableau-dialog .memory-toggle{white-space:normal}
 #teacher-topic{width:100%;min-width:0;border:1px solid var(--line);border-radius:8px;padding:10px 11px;background:var(--paper);color:inherit}
 #teacher-pending-panel.hidden,#teacher-count.hidden,#teacher-pending .hidden{display:none}
 .teacher-list{display:grid;gap:8px}
@@ -491,6 +491,15 @@ button.info:hover,button.info[aria-expanded=true]{background:var(--accent);color
 .teacher-gaps button{text-align:left;overflow-wrap:anywhere;max-width:100%}
 @media(max-width:620px){#teacher-dialog .personal-add{flex-wrap:wrap}#teacher-topic{flex:1 1 100%}}
 
+/* v0.70.0 : tableau de notes */
+.tableau-choices{display:grid;gap:4px;margin-bottom:10px}
+.tableau-choices small,.tableau-name small{color:var(--sub)}
+.tableau-name{display:grid;min-width:150px}
+#tableau-dialog .evo-table td{vertical-align:middle}
+#tableau-dialog .evo-table td:nth-child(3){min-width:9em}
+#tableau-detail{margin-top:14px}
+#tableau-detail .pill{flex-shrink:0}
+#tableau-unfinished{margin-bottom:10px}
 /* v0.16.0 : examen */
 .direction-measure{grid-column:1/-1;color:var(--sub)}
 .exam-answer{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
@@ -550,7 +559,7 @@ textarea.lab-input{font-family:ui-monospace,Consolas,monospace;font-size:13px}
 .guide-ideas button{text-align:left;font-weight:500;padding:7px 11px}
 .guide-list{margin:0;padding-left:20px;font-size:14px;line-height:1.7}
 .guide-foot{display:flex;justify-content:flex-end;margin-top:auto;padding-top:8px}
-@media(max-width:620px){.guide-card{flex-wrap:wrap}.guide-card>div{flex-basis:100%}.guide-body{grid-template-columns:minmax(0,1fr)}.guide-steps{grid-template-columns:repeat(5,minmax(0,1fr));padding:12px;justify-items:center}.guide-step{justify-content:center;padding:8px}.guide-name{display:none}.guide-main{padding:20px 16px;min-height:0}}
+@media(max-width:620px){.guide-card{flex-wrap:wrap}.guide-card>div{flex-basis:100%}.guide-body{grid-template-columns:minmax(0,1fr)}.guide-steps{grid-template-columns:repeat(6,minmax(0,1fr));padding:12px;justify-items:center}.guide-step{justify-content:center;padding:8px}.guide-name{display:none}.guide-main{padding:20px 16px;min-height:0}}
 
 /* v0.17.2 : résultat de la dernière mise à jour */
 .update-banner{align-items:flex-start}
@@ -966,9 +975,9 @@ details.expert>summary:hover{color:var(--ink)}
 .task-head>div{flex:1;min-width:200px}
 .task-card .note-item+.note-item,.pack-make>*+*{margin-top:8px}
 .pack-make{margin-top:10px}
-#tasks-dialog .notes-list,#agent-dialog .notes-list,#access-dialog .notes-list,#phone-dialog .notes-list,#reflex-dialog .notes-list{grid-template-columns:minmax(0,1fr)}
+#tasks-dialog .notes-list,#agent-dialog .notes-list,#access-dialog .notes-list,#phone-dialog .notes-list,#mistakes-dialog .notes-list,#reflex-dialog .notes-list{grid-template-columns:minmax(0,1fr)}
 #tasks-dialog .note-item strong,#agent-dialog .note-item strong{white-space:normal;font-weight:550}
-#tasks-dialog .memory-toggle,#agent-dialog .memory-toggle,#access-dialog .memory-toggle,#reflex-dialog .memory-toggle,#share-dialog .memory-toggle{white-space:normal}
+#tasks-dialog .memory-toggle,#agent-dialog .memory-toggle,#access-dialog .memory-toggle,#mistakes-dialog .memory-toggle,#reflex-dialog .memory-toggle,#share-dialog .memory-toggle{white-space:normal}
 .subject-line select{border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);font-size:12px;padding:3px 6px}
 .link-button{padding:0;color:var(--accent-text);font-size:inherit;text-decoration:underline;text-underline-offset:2px}
 .task-offer{margin:10px 0;display:inline-flex;align-items:center;gap:7px}
@@ -1049,3 +1058,9 @@ details.expert>summary:hover{color:var(--ink)}
 .savoir-library progress{width:100%}
 .savoir-site{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:9px 0}
 .savoir-site small{display:block;color:var(--sub);line-height:1.45}
+
+/* v0.70.0 : fiches choisies pour une réponse, et avis */
+.skill-choice summary{cursor:pointer}
+.skill-choice .source-row,#select-rows .source-row{margin-top:8px;flex-wrap:wrap}
+.skill-choice [aria-pressed=true],#select-rows [aria-pressed=true]{background:var(--soft);color:var(--accent-text)}
+#index-bar{margin:8px 0}

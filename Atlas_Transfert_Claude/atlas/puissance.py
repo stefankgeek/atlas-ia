@@ -237,7 +237,7 @@ class Power:
         """Ce qui travaille en ce moment : [(nom, détail)]."""
         from .arret import running
         s = self.state
-        jobs = {"Explorateur web": s.explorer, "Apprendre un site": s.sites, "Lecture approfondie": s.topics, "Mode Professeur": s.teacher, "Examen": s.exam,
+        jobs = {"Explorateur web": s.explorer, "Apprendre un site": s.sites, "Lecture approfondie": s.topics, "Mode Professeur": s.teacher, "Examen": s.exam, "Erreurs corrigées": s.mistakes, "Tableau de notes": s.tableau,
                 "Entraînement": s.evolution, "Mini-datacenter": s.parc.strategy}
         rows = [{"name": name, "detail": str(getattr(jobs.get(name), "message", "") or "")[:200]} for name in running(s)]
         if s.evolutive.config["active"] and s.evolutive.mode != "classique":

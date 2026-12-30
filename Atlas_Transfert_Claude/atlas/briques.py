@@ -75,12 +75,20 @@ class Networks(Source):
             metrics = json.loads(now["metrics"] or "{}")
             score = metrics.get("test_scellé")
             out.append({"id": key, "nom": progres.title(self.store, key), "créé": steps[0]["created"], "modifié": now["created"], "origine": f"Entraîné par {progres.machine({**now, 'metrics': metrics})}",
-                        "effet": "Aide à choisir quelle machine reçoit quelle tâche." if key == "machines" else SMALL, "allumé": mark is None,
+                        "effet": self.effect(key), "allumé": mark is None,
                         "détail": ", ".join(x for x in ("" if score is None else f"{round(score * 100)} % à son examen", f"{now['params']} paramètres", f"version {now['version']}") if x)})
         return out
 
+    def effect(self, key):
+        if key == "machines":
+            return "Aide à choisir quelle machine reçoit quelle tâche."
+        if key == "demandes":
+            seen, n = self.store.get_meta("demandes_bilan", {}) or {}, int(self.store.get_meta("demandes_servi", 0) or 0)
+            return f"Sert dans le chat : il reconnaît les calculs que tu demandes, une formule répond. {n} réponse{'s' if n > 1 else ''} jusqu'ici." if seen.get("utilisé") else "Pas encore assez sûr pour servir dans le chat : il doit d'abord ne faire aucune erreur à son examen."
+        return SMALL
+
     def needs(self, key):
-        return ["Atlas n'inventera pas d'exercice plus difficile dans cette matière."] if key.startswith("inv-") else ["Le mini-datacenter reprendra sa règle simple pour choisir les machines."] if key == "machines" else []
+        return ["Dans le chat, l'IA fera de nouveau tous les calculs elle-même."] if key == "demandes" else ["Atlas n'inventera pas d'exercice plus difficile dans cette matière."] if key.startswith("inv-") else ["Le mini-datacenter reprendra sa règle simple pour choisir les machines."] if key == "machines" else []
 
     def set(self, key, on):
         if not self._all(key):
@@ -254,7 +262,7 @@ class Reflexes(Source):
 
 class Fiches(Source):
     """Skills et agents écrits par Atlas, d'après son journal. Ceux de la personne restent dans « Skills et agents »."""
-    WHY = {"demande": "À ta demande", "conversation": "Tiré d'une discussion", "studio": "Tiré d'un projet du Studio"}
+    WHY = {"demande": "À ta demande", "conversation": "Tiré d'une discussion", "studio": "Tiré d'un projet du Studio", "web": "Tiré de pages web, avec ses sources"}
 
     def __init__(self, state, kind):
         self.state, self.kind, self.id = state, kind, kind

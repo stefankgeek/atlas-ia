@@ -39,13 +39,14 @@ Décodage spéculatif | L'IA devine plusieurs mots d'avance, puis les vérifie d
 Dense | Modèle qui utilise tous ses paramètres à chaque mot. Le contraire de MoE. | modele-atlas
 DNGE | Partie d'Atlas qui fait grandir de petits réseaux neuronaux. | dnge-anre
 Docker | Programme qui crée des bacs à sable pour tester du code. | docker
-Embeddings | Façon de transformer un texte en nombres pour comparer les sens. | choix-automatique
+Embeddings | Façon de transformer un texte en nombres pour comparer les sens. | index-skills
 Empreinte (carte électronique) | Le dessin des pastilles de cuivre où l'on soude un composant. Elle dépend du boîtier : achète la même version que celle de la carte. | pcb-bibliotheque
 Empreinte (SHA-256) | Longue suite de caractères qui identifie un fichier ou une machine. Si elle change, il faut vérifier pourquoi. | inscrire-machine
 Entraînement | Modification du modèle à partir d'exemples, pour qu'il retienne quelque chose. | entrainer-memoire
 EPUB | Format de livre numérique, lisible sur liseuse et téléphone. | formats-fichiers
 Examen scellé | Questions jamais utilisées pour apprendre. Elles servent seulement à noter un réseau. | ia-se-developpe
 Extrême | Bouton de « Configuration » : l'apprentissage web et la lecture des sites travaillent en permanence, même quand tu te sers du PC. | extreme
+Fiche d'erreur | Une question, ta correction et rien d'autre. Atlas la relit quand la même question revient. | corriger-atlas
 Fiche de savoir-faire | Résumé écrit par Atlas après la lecture d'un site : pannes, causes, mesures, solutions et sources. | apprendre-site-suivi
 Fiche technique (datasheet) | Document du fabricant qui donne les valeurs et les limites d'un composant. | savoir-technique
 Fichier .env | Fichier texte qui garde tes clés et des réglages, sur ton PC. | jeton-github
@@ -57,6 +58,7 @@ GPU (carte graphique) | Puce spécialisée qui calcule très vite. Elle accélè
 Guardian | Gardien d'Atlas : il limite la chaleur, la mémoire et le processeur des moteurs évolutifs. | limites-guardian
 Hébergeur | Organisation qui prête ses ordinateurs pour faire tourner une IA en ligne. | cle-hebergeur
 Hugging Face | Site où les éditeurs publient leurs IA. Atlas y cherche et y télécharge des modèles gratuits. | chercher-ia
+Index des skills | Le sens de chaque fiche, calculé une fois pour choisir plus vite et mieux. | index-skills
 Inférence | Le moment où un modèle calcule sa réponse. | mesurer-vitesse
 Jeton GitHub | Code qui donne accès à un dépôt GitHub privé. Atlas n'en a plus besoin pour ses mises à jour. | jeton-github
 KiCad | Logiciel libre et gratuit pour dessiner des schémas et des cartes électroniques. | installer-kicad
@@ -65,6 +67,7 @@ LCSC (code) | Numéro d'une pièce chez le vendeur de composants de JLCPCB, écr
 Leçon | Question et réponse gardées pour aider ton IA plus tard. | lecons
 llama.cpp | Programme libre qui fait tourner une IA à partir d'un fichier GGUF. C'est le second moteur d'Atlas. | second-moteur
 LLM (modèle de langage) | Programme entraîné à écrire du texte. C'est ce qu'on appelle souvent « une IA ». | modele-chat
+Liaison (entre réseaux) | Un petit réseau reçoit une copie de ce qu'un autre a appris, et l'adapte à son travail. Trait doré dans Neural Live. | ia-se-developpe
 LoRA | Méthode d'entraînement légère : on ajoute un petit complément au modèle au lieu de tout refaire. | entrainer-memoire
 Mini-datacenter | Tes propres appareils réunis pour calculer ensemble. | mini-datacenter
 Miniature | Petite image qui montre le contenu d'un fichier sans l'ouvrir. | joindre-fichier
@@ -109,6 +112,7 @@ Simulation | Calcul de ce que ferait un circuit, sans le fabriquer. | pcb-simula
 Sortie à 1 ou à 0 | Une broche de carte programmable à 1 donne sa tension, 5 V ou 3,3 V. À 0, elle donne 0 V. | pcb-simulation
 Skill (compétence) | Fiche de méthode que l'IA suit pour mieux réussir une tâche. | skills-activer
 Synthèse vocale (TTS) | Programme qui transforme un texte écrit en voix. Kokoro et Qwen3-TTS en sont deux. | belles-voix
+Tableau de notes | Les mêmes 40 questions posées à Atlas et à d'autres IA, à chaque version, pour les comparer. | tableau-notes
 Tâche programmée | Travail ou rappel qui part tout seul à l'heure choisie. | taches-programmees
 Tailscale | Application gratuite qui relie tes appareils par un lien chiffré, sans ouvrir ta box. | logiciel-tailscale
 Termux | Application Android qui permet de lancer des programmes comme Atlas. | android

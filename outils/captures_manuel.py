@@ -167,7 +167,11 @@ def datacenter(state):
     view["savoir"] = bell["savoir"] = {"niveaux": LEVELS, "discussions": 0, "pytorch": True, "liens": [
         link("fixe", "PC du salon", True, True, 3, {"reseau": 3, "page": 42, "chat": 5}, {"reseau": 2, "page": 118, "fiche": 6, "chat": 12, "souvenir": 4}),
         link("atelier", "PC de l'atelier", False, False, 2, {"page": 27, "fiche": 2}, {"reseau": 2, "page": 118})]}
-    state.parc.get = lambda path, query: bell if path == "sonnette" else view
+    copies = {"libre": 219.0, "pause": False, "copies": [{"nom": "gemma3:4b", "de": "PC-SALON", "etat": "copie", "texte": "", "go": 3.3, "fait": 46.0}],
+              "liens": [{"id": "s", "nom": "PC-SALON", "active": True, "present": True, "fin": 0, "partage": True, "autre": True, "texte": "", "ia": [
+                  {"nom": "gemma3:4b", "go": 3.3, "ici": False, "avis": ["ok", "Tient sur ta carte graphique."]}, {"nom": "mistral-small3.2:24b", "go": 15.2, "ici": False, "avis": ["attention", "Une partie tournera sur le processeur : réponses plus lentes."]},
+                  {"nom": "phi4:14b", "go": 9.1, "ici": False, "avis": ["attention", "Une partie tournera sur le processeur : réponses plus lentes."]}, {"nom": "qwen3:8b", "go": 5.2, "ici": True, "avis": ["ok", ""]}]}]}
+    state.parc.get = lambda path, query: copies if path == "copies" else bell if path == "sonnette" else view
     state.parc.post = lambda path, data: {"invitation": "atlas:192.168.1.20:47814:12345678:…", "command": "curl -kfsS --pinnedpubkey sha256//… https://192.168.1.20:47814/a/12345678|sh", "until": NOW + 9e9, "hosts": [], "qr": matrix("https://exemple.fr")} if path == "inviter" else view
 
 
@@ -196,6 +200,10 @@ def networks(state):
     add("addition", dense(128, 256), 85278, .97, 2400, 2, origin="croissance : élargir", parent=old, avant=.953, neurones_ajoutés=128)
     for i, (domain, dims, params, score) in enumerate((("parenthèses", (64,), 19970, .985), ("résistances", (96,), 6760, 1.0), ("ohm", (128, 128), 53672, .146), ("inv-code-1", (128,), 22676, .976), ("hexadécimal", (64,), 7272, .083))):
         add(domain, dense(*dims), params, score, 1900 - 300 * i)
+    # L'électronique de niveau 1 s'appuie sur ce que la loi d'Ohm a appris.
+    joined = dense(96)
+    joined["couches"].append({"op": "résiduel", "corps": [{"op": "liaison", "domaine": "ohm", "réseau": 1, "longueur": 8, "fenêtres": 1, "couches": dense(128, 128)["couches"]}, {"op": "dense", "dim": 32}, {"op": "activation", "f": "gelu"}, {"op": "dense", "dim": 96}]})
+    add("inv-electronique-1", joined, 76000, .904, 240, 2, origin="croissance : relier", neurones_ajoutés=128)
     state.evolutive.config["active"] = True
 
 
@@ -267,6 +275,23 @@ def progress(state):
                               "corrections": {"total": 31, "besoin": 25, "prêt": True}, "versions": 1, "paliers": progres.levels(hw, 2, ("qwen3:8b", 5.2, "Q4_K_M"), training, 1), "ts": NOW}
 
 
+def scoreboard(state):
+    """« Tableau de notes » : quatre passages fictifs, sans le nom d'une vraie IA."""
+    from unittest.mock import patch
+    from atlas import __version__
+    from atlas.tableau_questions import QUESTIONS
+    board = state.tableau
+    right = lambda missed: [{"n": n, "verdict": missed.get(n, "juste"), "answer": q[3] if n not in missed else "", "text": "", "seconds": 6.4, "model": "ia-exemple:8b"} for n, q in enumerate(QUESTIONS)]
+    miss = lambda wrong, unsure: {**dict.fromkeys(wrong, "faux"), **dict.fromkeys(unsure, "sans")}
+    old = right(miss((1, 4, 7, 9, 13, 21, 24, 27, 32, 35, 39), (28, 29)))
+    new = right(miss((4, 7, 9, 24, 32), (28, 29)))
+    with patch("atlas.tableau.time.time", lambda: NOW):
+        board._new("atlas", "Atlas 0.68.0-exp", "atlas", "0.68.0-exp", "termine", old)
+        board._new("atlas", "Atlas " + __version__, "atlas", __version__, "termine", new)
+        board._new("ia-exemple:8b", "ia-exemple:8b", "locale", "", "termine", right(miss((1, 3, 4, 7, 9, 13, 24, 32, 39), (28,))))
+        board._new("collé:ia d'exemple en ligne", "IA d'exemple en ligne", "collée", "", "termine", [{**x, "seconds": 0, "model": ""} for x in right(miss((13, 24), ()))])
+
+
 def creations(state):
     """« Créations d'Atlas » : quelques briques fictives de chaque genre."""
     brick = lambda ident, name, about, origin, on=True, detail="", **more: {"id": ident, "nom": name, "effet": about, "origine": origin, "créé": NOW - 86400 * len(name), "allumé": on, "détail": detail, **more}
@@ -301,7 +326,7 @@ def server(folder):
     state.llama.items = lambda *a: [{"name": qwen4, "size": 21.4e9, "disk": 32.9e9, "digest": "q", "atlas_llama": True}]
     state.llama.paths = lambda name: ["D:\\IA\\unsloth\\Qwen4-35B-A3B-GGUF\\UD-IQ4_XS\\Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"]
     engine_report.report = lambda e: {"ok": True, "rows": [{"label": a, "status": s, "detail": d} for a, s, d in ENGINE]}
-    state.installed._detail = lambda item: ("", ["completion"])
+    state.installed._detail = lambda item: ("", ["completion"], "")
     state.installed._loaded = lambda: {"qwen3:8b": "100 % GPU"}
     state.load.read = lambda: LOAD
     core(state)
@@ -309,6 +334,7 @@ def server(folder):
     neural(state)
     progress(state)
     creations(state)
+    scoreboard(state)
     hub.disk_free = lambda path: 219.0
     hub.Hub.refresh_selection = lambda self: None
     hub.fetch = lambda url, **_: HF_REPO if "blobs=true" in url else [] if "author=unsloth" not in url else [HF_REPO, {**HF_REPO, "id": "unsloth/Qwen3.5-4B-GGUF", "downloads": 2235915, "gguf": {"total": 4.2e9}}]
@@ -357,7 +383,18 @@ def server(folder):
     agent(state)
     datacenter(state)
     state.sites.status = sites
+    explorer = state.explorer.status
+    state.explorer.status = lambda: {**explorer(), "trips": [{"id": 1, "topic": "Régler la carburation d'une tondeuse", "state": "terminee", "created": NOW, "why": "", "queries": ["régler carburateur tondeuse", "vis de richesse ralenti tondeuse"],
+        "summary": "On règle à chaud : la vis de richesse d'abord, le ralenti ensuite.", "questions": [], "error": "",
+        "made": {"fiche": {"etat": "ecrite", "points": 9, "sources": 4, "confirmes": 6, "retires": 2}, "skill": {"etat": "active", "nom": "savoir-regler-la-carburation-d-une-tondeuse"}},
+        "pages": [{"url": f"https://{h}/", "title": t, "result": "note gardée", "license": ""} for h, t in (("atelier-exemple.fr", "Régler le carburateur d'une tondeuse"), ("jardin-exemple.org", "Tondeuse qui cale : les réglages"), ("moteur-exemple.net", "Vis de richesse et vis de ralenti"), ("motoculture-exemple.fr", "Le carburateur expliqué"))]}]}
     state.topics.status = visits
+    # Erreurs corrigées : deux fiches fictives, l'une déjà révisée.
+    state.mistakes.closing.set()
+    done = state.mistakes.learn("Quelle est la tension d'alimentation d'un ESP32 ?", "c'est 3,3 V, pas 5 V", "Un ESP32 s'alimente en 5 V.")
+    state.mistakes.learn("Quelle est la capitale de l'Australie ?", "Canberra, pas Sydney", "Sydney.")
+    with state.memory.connect() as c:
+        c.execute("UPDATE mistakes SET result='fiche',answer='Un ESP32 s''alimente en 3,3 V.',tries=2,step=2,used=3,tried=?,due=? WHERE key=?", (NOW, time.time() + 3 * 86400, done))
     state.memory.add_note("Conventions de mes projets Python", "Noms de variables en français.")
     state.personal.add("Je préfère des exemples courts")
     project = state.projects.create({"name": "Mon jeu vidéo", "description": "Un jeu de plateforme en pixel art."})

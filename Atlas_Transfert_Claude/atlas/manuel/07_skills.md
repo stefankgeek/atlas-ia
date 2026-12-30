@@ -4,14 +4,14 @@ fenetre: skills-dialog
 
 ## skills-activer | Trouver et activer un skill ou un agent
 reglages: skills-query skills-filter
-questions: c'est quoi un skill ; c'est quoi un agent ; activer un skill ; désactiver un agent
-mots: compétence spécialiste activer liste recherche
-voir: choix-automatique creer-discussion skills-github
+questions: c'est quoi un skill ; c'est quoi un agent ; activer un skill ; désactiver un agent ; tout sélectionner ; tout désélectionner ; activer tous les skills d'un coup
+mots: compétence spécialiste activer liste recherche tout sélectionner désélectionner annuler
+voir: choix-automatique index-skills creer-discussion skills-github
 Un skill est une fiche de méthode, un agent est un spécialiste. Atlas n'utilise que ceux qui sont activés.
 Pourquoi: Ils donnent à l'IA une façon de travailler éprouvée, par exemple pour la sécurité ou les tests.
-Comment: Ouvre « Skills & agents » et choisis l'onglet « Skills » ou « Agents ». | Cherche un mot, ou filtre la liste. | Active ceux dont tu as besoin.
+Comment: Ouvre « Skills & agents » et choisis l'onglet « Skills » ou « Agents ». | Cherche un mot, ou filtre la liste. | Active ceux dont tu as besoin, ou appuie sur « Tout sélectionner ». Le bouton agit sur toute la liste filtrée, pages suivantes comprises, et son nombre est écrit dessus. | « Annuler » remet chaque fiche comme avant.
 Exemple: Cherche « godot » pour un projet de jeu, « seo » pour un site.
-Conseil: N'active pas tout : des skills trop nombreux rendent le choix automatique moins précis. Le pack de cohérence comprend douze méthodes et quatre spécialistes sans droits d'action ; Atlas en sélectionne quelques-uns par demande et respecte leur désactivation. L'agent explicitement choisi reste prioritaire.
+Conseil: Tu peux tout activer : Atlas ne prend que quelques fiches par message et n'utilise pas deux copies de la même. Une fiche importée que personne n'a relue peut quand même mal conseiller ton IA : Atlas demande donc ton accord avant d'en allumer beaucoup. Le pack de cohérence comprend douze méthodes et quatre spécialistes sans droits d'action ; Atlas en sélectionne quelques-uns par demande et respecte leur désactivation. L'agent explicitement choisi reste prioritaire.
 
 ## creer-discussion | Créer un skill ou un agent dans la discussion
 montre: .creation-card
@@ -88,9 +88,9 @@ Conseil: Tout arrive éteint, et les programmes d'une archive ne sont jamais cop
 reglages: evo-level evo-hours evo-studio
 questions: atlas crée ses skills ; niveau d'autonomie des skills ; amélioration automatique
 mots: évolution autonomie proposer semi auto brouillon
-voir: autonomie-skills demander-skill skill-creer
+voir: autonomie-skills demander-skill skill-creer explorateur-fiches
 Atlas peut proposer de lui-même de nouveaux skills et améliorer les tiens d'après leurs tests. Chaque version est gardée.
-Comment: « Proposer » : tu valides chaque brouillon. | « Semi-auto » : activé seulement si les tests passent. | « Auto » : tout est activé et amélioré à l'intervalle choisi. | La case « Studio » propose un skill après chaque projet réussi. | Appuie sur « Enregistrer ».
+Comment: « Proposer » : tu valides chaque brouillon. | « Semi-auto » : activé seulement si les tests passent. | « Auto » : tout est activé et amélioré à l'intervalle choisi. | La case « Studio » propose un skill après chaque projet réussi. | L'Explorateur web en tire aussi de ses lectures, avec leurs sources. | Appuie sur « Enregistrer ».
 Exemple: « Semi-auto » avec une amélioration toutes les 24 heures est un bon départ.
 Conseil: Ce réglage ne concerne pas ce que tu demandes toi-même : cela s'ajoute d'un clic. Le délai en heures ne sert qu'en mode « Auto ».
 
@@ -119,12 +119,25 @@ Exemple: Un fichier project.godot fait proposer les skills de jeu Godot.
 ## choix-automatique | Le choix automatique des skills
 reglages: select-max select-embed select-try
 saisie: select-try=Vérifie la sécurité de mon formulaire
-questions: combien de skills par message ; nomic-embed-text ; modèle d'embeddings ; atlas choisit le mauvais skill
-mots: embeddings sélection automatique nombre sens
-voir: skills-activer agent-chat
-À chaque message, Atlas choisit les skills activés les plus utiles.
-Comment: « Skills par message » : de 0 à 6, 3 au départ. | « Modèle d'embeddings » : laisse vide pour un choix par mots-clés, ou écris nomic-embed-text pour un choix par le sens. | « Essayer une demande » montre ce qu'Atlas choisirait.
+questions: combien de skills par message ; modèle d'embeddings ; atlas choisit le mauvais skill ; bon choix ou mauvais choix ; pourquoi atlas a pris ce skill
+mots: embeddings sélection automatique nombre sens avis bon mauvais choix pourquoi
+voir: index-skills skills-activer agent-chat
+À chaque message, Atlas choisit seul l'agent et les skills activés les plus utiles, ou aucun.
+Comment: « Skills par message » : de 0 à 6, 3 au départ. | « Essayer une demande » montre ce qu'Atlas choisirait, pourquoi, et les fiches proches qu'il n'a pas prises. | Appuie sur « Bon choix » ou « Mauvais choix ». Sous une réponse, déplie « Skills et agent utilisés » pour faire pareil. | Un second appui retire ton avis.
 Exemple: Avec un petit modèle, mets 1 ou 2 : il a moins de texte à lire. Les profils spécialisés (architecture neuronale, évaluation indépendante, gestion mémoire, recherche, professeur, optimisation, diagnostic, bibliothèque, calcul distribué, énergie) sont sélectionnés sur les demandes explicites, sans droit d’action supplémentaire ni processus autonome lancé.
+Conseil: Ton avis compte aussitôt, mais seulement pour les demandes proches. « Choisie 12 fois » ne veut pas dire « utile 12 fois » : seul ton avis compte comme une preuve. Une fiche éteinte n'est jamais rallumée.
+
+## index-skills | Indexer les skills et agents
+montre: #skills-index
+reglages: index-disabled
+questions: indexer les skills et agents ; à quoi sert l'index des skills ; choisir les skills par le sens ; oublier mes avis sur les skills ; paraphrase-multilingual
+mots: index indexation sens réseau neurones avis pause reconstruire oublier
+voir: choix-automatique skills-activer
+Une petite IA locale lit chaque fiche pour comparer son sens à celui de ta demande.
+Pourquoi: Beaucoup de fiches sont en anglais. Atlas les trouve alors pour une demande en français, même sans mot commun.
+Comment: Appuie sur « Indexer les skills et agents ». La première fois, Atlas propose de télécharger « paraphrase-multilingual » (563 Mo). | Tu peux continuer à discuter : le chat passe avant. « Pause » et « Arrêter » gardent ce qui est fait. | Ensuite, l'index suit seul les fiches ajoutées ou modifiées. | « Tout reconstruire » repart de zéro.
+Exemple: « Traduis ce texte » trouve un skill dont la fiche dit seulement « translation ».
+Conseil: Sans index, Atlas choisit par mots-clés, et cela marche déjà. Avec assez d'avis, 24 au moins, un petit réseau de neurones apprend à garder ou écarter une fiche. Il ne sert que s'il fait mieux que le choix d'origine sur des avis gardés à part. « Oublier mes avis » efface tout cela. Un index décrit les fiches : il ne rend pas ton IA plus savante.
 
 ## skills-github | Importer des skills depuis GitHub
 reglages: skills-add-repo skills-interval skills-auto skills-local-path skills-local-kind

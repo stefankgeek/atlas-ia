@@ -110,8 +110,25 @@ class EngineShare:
         finally:
             self.wanted.clear()
 
-    def ask(self, job, system, user, predict=700, ctx_max=8192, model="auto", images=(), light=False, source="", here=False):
-        """Réponse JSON du modèle local, ou None après deux réponses illisibles. ``images`` : base64, pour un modèle qui voit.
+    def lend(self, job):
+        """Prête le moteur à une question que ``job`` pose par le chemin normal du chat (« Tableau de notes »). À rendre avec ``give``, puis ``lock.release()``."""
+        if self.wanted.is_set() or not self.lock.acquire(timeout=1):
+            return False
+        with self.guard:
+            if getattr(self.engine, "cancel_event", None) is not None:
+                self.engine.cancel_event.clear()
+            self.rested, job.cut, self.holder = False, False, job
+        if self.wanted.is_set():               # la personne vient d'écrire : son arrêt a pu être effacé juste au-dessus
+            self.interrupt(job)
+        return True
+
+    def give(self, job):
+        """Fin du prêt. ``job.cut`` : la réponse a été coupée pour la personne, la question est à reposer."""
+        with self.guard:
+            job.cut, self.rested, self.holder = self.wanted.is_set() or self.rested, False, None
+
+    def ask(self, job, system, user, predict=700, ctx_max=8192, model="auto", images=(), light=False, source="", here=False, raw=False):
+        """Réponse JSON du modèle local, ou None après deux réponses illisibles. ``raw`` : le texte tel quel, sans format imposé. ``images`` : base64, pour un modèle qui voit.
 
         ``light`` : une petite IA y suffit. Un appareil du mini-datacenter, s'il est libre, le fait à la place du PC.
         ``source`` : texte lu, pour contrôler ce qu'un appareil en a retenu. ``here`` : ce PC commence tout de suite."""
@@ -136,8 +153,8 @@ class EngineShare:
                 job.check()
                 name, ctx, _, _ = self.engine.resolve(model)
                 room = max(600, (min(ctx, ctx_max) - predict) * 2 - len(system))   # environ deux caractères par token, par prudence
-                text = self.engine.chat(name, [{"role": "system", "content": system}, {"role": "user", "content": user[:room], **({"images": list(images)} if images else {})}],
-                                        json_mode=True, num_ctx=min(ctx, ctx_max), num_predict=min(predict, max(128, ctx // 2)))
+                text = self.engine.chat(name, [*([{"role": "system", "content": system}] if system else []), {"role": "user", "content": user[:room], **({"images": list(images)} if images else {})}],
+                                        json_mode=not raw, num_ctx=min(ctx, ctx_max), num_predict=min(predict, max(128, ctx // 2)))
             except Stopped:
                 raise
             except Exception:
@@ -154,7 +171,7 @@ class EngineShare:
             if interrupted:
                 continue
             self.pace(job, time.monotonic() - begin)
-            data = parse_object(text)
+            data = text if raw else parse_object(text)
             if data is not None:
                 return data
             failures += 1

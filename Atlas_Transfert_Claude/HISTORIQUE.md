@@ -6,6 +6,103 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.70.0 : des réseaux qui se relient, et un Atlas qui apprend de ses erreurs et d'Internet
+
+### Des réseaux qui grandissent et se relient
+
+- **Agrandir passe en premier** : créer, élargir, approfondir et relier sont choisis trois fois plus souvent que l'étude ou la recherche d'architectures. La taille permise suit la mémoire libre du PC. Un réseau qui réussit n'est resserré que si aucun autre ne peut grandir.
+- **Des liaisons entre réseaux** : un réseau reçoit une copie de ce qu'un autre a appris et l'adapte. L'autre ne change pas. La liaison n'est gardée que si l'examen ne baisse pas.
+- **Ce qui a été mesuré** (deux essais par matière) : l'électronique passe de 77 à 90 %, le calcul difficile de 33 à 87 %, le texte de 97,5 à 98,7 %. Aucun progrès sur le code, et presque aucun sur la loi d'Ohm. Pour le calcul, ajouter les mêmes neurones sans savoir repris donne presque autant : le gain vient surtout de la taille.
+- **Ces mesures datent d'avant la 0.69** et n'ont pas été refaites avec elle.
+- **Dans Neural Live** : un trait doré entre deux réseaux reliés, et leur nombre dans le cadre.
+
+### Un réseau qui sert dans le chat
+
+- **Tes calculs, avec tes mots** : anneaux d'une résistance, loi d'Ohm, puissance, LED, hexadécimal, binaire, pourcentage, opération simple. Un réseau créé sur ton PC reconnaît la demande, même mal écrite. Une formule exacte répond.
+- **Au moindre doute, rien ne change** : l'IA répond comme avant. Le réseau n'entre en service que s'il ne donne aucune réponse fausse à un examen de phrases écrites à la main, et s'il en reconnaît plus que de simples mots-clés.
+- **Il répond plus souvent en grandissant** : dans nos essais, 72 phrases reconnues sur 89 à sa naissance, puis 77 à 85 après une à quatre croissances. Sur 60 phrases jamais vues, dont 31 calculs : 25 à 27 reconnus, aucune réponse fausse.
+- **Tu le vois** : la ligne « Reconnu par un réseau d'Atlas » sous la réponse, le réseau qui s'allume dans Neural Live, et le nombre de réponses dans « Créations d'Atlas », où il s'éteint.
+
+Code : `atlas/evolutive/demandes.py`, `adl.py`, `dnge.py`, `worker.py`, `atlas/neural_live/carte.py`. Tests : `tests/test_liaisons.py`. Mode d'emploi : fiches « Un calcul demandé avec tes mots » et « Comment ton IA se développe ».
+
+### Atlas apprend de ses erreurs
+
+- **Ta correction suffit** : « non, c'est 3,3 V, pas 5 V » est repéré sans IA et devient une fiche et un exercice. Une phrase ambiguë est seulement proposée. Seuls tes mots comptent, jamais la nouvelle réponse de l'IA.
+- **La fiche est relue** quand la même question revient, avant les autres souvenirs. Si la réponse redit l'erreur, Atlas l'écrit dessous.
+- **L'exercice revient** : la question est reposée à ton IA sans la fiche, puis avec. Réussi, il revient après 1, 3, 7, 21, 60 puis 120 jours ; raté, le lendemain.
+- **« Erreurs corrigées »**, dans « Apprentissage » : résultats, modification, oubli, et « C'est vérifié » pour que la correction serve aussi à l'entraînement. Les corrections déjà approuvées y arrivent toutes seules.
+
+Limites : essayé avec un faux moteur, pas encore avec une vraie IA locale. L'erreur redite est reconnue sur des nombres et des mots, pas sur une idée reformulée. Atlas ne vérifie pas que ta correction est vraie. Une fiche ne passe à tes autres PC qu'après « C'est vérifié ».
+
+Code : `atlas/erreurs.py`, `atlas/static/erreurs.js`. Tests : `tests/test_erreurs.py`.
+
+### Récupérer ses IA depuis un autre PC
+
+- **« IA de mes autres PC »**, dans « Mes IA installées » : copie une IA d'un PC relié, ou toutes, par la liaison chiffrée du mini-datacenter et sans Internet. IA d'Ollama et du second moteur, dans les deux sens.
+- Coupé au départ : chaque PC décide s'il laisse copier ses IA. Impossible pendant un prêt limité dans le temps.
+- La copie reprend après une coupure, laisse passer le chat, vérifie chaque fichier et ne remplace jamais une IA déjà là. Une version apprise avec tes données demande le partage « Tout ».
+
+### Apprendre sur Internet, avec ses sources
+
+- **« Apprends sur Internet comment… »** dans le chat lance l'Explorateur web.
+- Après chaque exploration, une **fiche** : chaque point cite sa page et dit combien de sites indépendants le confirment. Un point sans preuve, un nombre absent de la page ou un ordre glissé dans une page est retiré, sans demander à l'IA.
+- Un **skill** quand au moins trois étapes viennent de deux sites. Il suit le niveau d'autonomie de « Skills et agents » ; avec une commande à lancer, il attend toujours un accord.
+- Tes corrections sont gardées, et ce que tu supprimes ne revient pas tout seul.
+
+Limites : une fiche vaut ce que valent ses pages. Le contrôle compare les nombres et les mots, il ne juge pas si une page dit vrai.
+
+Code : `atlas/parc/copies.py`, `atlas/savoir_web.py`. Tests : `tests/test_copies.py`, `tests/test_savoir_web.py`.
+
+### Des sauvegardes bien plus courtes après la première
+
+- Atlas retient ce qu'il a déjà vérifié (`vault_index.json`, sur ce PC). Un fichier dont la taille et la date n'ont pas changé n'est plus recopié sur le PC ni relu sur le NAS. Avant, chaque passage reprenait tout.
+- Le contenu déjà sauvegardé est tout de même relu toutes les une à deux semaines, pour réparer une altération silencieuse du disque.
+- L'intervalle de synchronisation se compte depuis la fin du passage précédent : une longue sauvegarde n'est plus suivie aussitôt d'une autre.
+- Le nombre de fichiers préparés s'affiche pendant la préparation.
+- La sauvegarde portable aboutit aussi quand des réseaux neuronaux ont été créés par le moteur de fond. Il les range dans un sous-dossier (`evolutive/evolutive/reseaux`) que la sauvegarde refusait, une fois tous les fichiers préparés, puis elle recommençait. Les deux emplacements sont acceptés, à la sauvegarde et à la reprise, sans déplacer de réseau. Le contrôle se fait maintenant avant toute copie.
+- Précaution : la préparation utilise des noms courts et la reprise accepte les chemins Windows de plus de 260 caractères.
+- Un fichier modifié pendant sa copie est réessayé, un fichier retiré entre-temps est ignoré : la sauvegarde entière n'échoue plus pour autant.
+- Après un échec, le travail déjà fait est gardé, l'erreur reste affichée pendant l'essai suivant et apparaît dans « Activité en direct ». Les essais s'espacent, d'une minute à 30 minutes.
+- La première sauvegarde portable reste longue : tous les petits fichiers doivent être envoyés une fois.
+
+Code : `atlas/vault.py`, `atlas/vault_index.py`, `atlas/vault_pack.py`. Tests : `tests/test_vault_multiple.py`.
+
+### Des skills et des agents choisis tout seuls (AT-21)
+
+- **Tout sélectionner / Tout désélectionner**, pour les skills ou les agents, sur toute la liste filtrée. Accord demandé avant d'allumer des fiches importées, et « Annuler » remet chaque fiche comme avant.
+- **Un choix plus juste avec une grande bibliothèque** : plus de doublons, fautes de frappe et verbes conjugués reconnus, faux amis français-anglais écartés, une fiche modifiée est toujours relue. Une question banale n'appelle presque plus de skill.
+- **Indexer les skills et agents** : une petite IA locale (`paraphrase-multilingual`, 563 Mo) compare le sens des fiches. En arrière-plan, avec avancement, pause, arrêt et reprise ; le chat passe avant. Ensuite, seules les fiches changées sont relues.
+- **Bon choix / Mauvais choix**, avec la raison de chaque choix, sous une réponse ou dans « Essayer une demande ». L'avis compte aussitôt pour les demandes proches. Un petit réseau de neurones apprend de ces avis et ne sert que s'il fait mieux à un examen.
+- Réparé : le choix par le sens ne marchait pas avec le nom conseillé `nomic-embed-text`, qu'Ollama range sous `nomic-embed-text:latest`. Une IA de ce genre n'est plus proposée pour répondre dans le chat.
+
+Mesuré sur 6 335 fiches publiques toutes allumées, avec 46 demandes et 30 questions banales : les questions banales qui recevaient une fiche passent de 16 à 4 par mots-clés, et le temps de choix d'environ 300 à 10 millisecondes. Les demandes sont écrites par Claude et jugées sur le nom des fiches : c'est un repère, pas une évaluation indépendante.
+
+Limites : le partage des avis entre plusieurs Atlas n'est pas fait, et la réussite d'un projet du Studio ne compte pas comme un avis.
+
+Code : `atlas/skill_select.py`, `atlas/skill_index.py`. Tests : `tests/test_skill_index.py`.
+
+### Un tableau de notes face aux autres IA (AT-28)
+
+« Tableau de notes », dans « Apprentissage » :
+
+- **40 questions fixes**, cinq dans chacun des huit sujets : calcul, logique, français, connaissances, programmation, électronique, lecture et pièges. Une règle corrige, jamais une IA. Elles ne servent jamais à l'entraînement.
+- **Atlas répond comme dans la discussion**, sans mémoire, Internet ni connecteur. Sa note est gardée pour chaque version, à la main ou tout seul si tu le demandes.
+- **Les autres** : tes IA installées, seules ; tes IA en ligne gratuites ; ChatGPT ou une autre, en copiant les questions puis en collant la réponse.
+- **Honnête** : les erreurs affirmées sont comptées à part de « je ne sais pas », et Atlas dit si un écart peut venir du hasard. Une série arrêtée reprend où elle en était. Le chat passe avant.
+
+Premier essai réel sous Linux, avec deux très petites IA, sur processeur. qwen3:1.7b : 23 sur 40 seule, 29 dans Atlas ; l'écart peut venir du hasard. gemma3:1b : 12 seule, 4 dans Atlas ; l'écart est net. Les consignes d'Atlas semblent donc gêner une IA aussi petite. Rien n'est prouvé pour les grandes IA.
+
+Limites : réponses courtes seulement ; ni le style, ni les longues discussions, ni les images, ni les vrais programmes ne sont notés. Les questions sont publiques, une IA peut les avoir lues.
+
+Code : `atlas/tableau.py`, `atlas/tableau_questions.py`. Tests : `tests/test_tableau.py`.
+
+### Un guide « Premiers pas » réparé
+
+- L'objectif que tu tapes ne s'efface plus tant qu'il n'est pas enregistré, et l'étape « Ton objectif » n'est plus cochée à cause des sujets ajoutés par Atlas.
+- « Sa première leçon » ne parle plus d'IA en ligne quand l'autonomie locale est active. Les six étapes tiennent sur une ligne au téléphone, et le dernier écran mène à « Configuration ».
+
+Code : `atlas/guide.py`, `atlas/teacher.py`. Tests : `tests/test_guide.py`.
+
 ## Nouveau v0.69.0 : des réponses plus fidèles et des compétences qui coopèrent
 
 Travail commencé sous le numéro 0.67, qui n'a jamais été publié.

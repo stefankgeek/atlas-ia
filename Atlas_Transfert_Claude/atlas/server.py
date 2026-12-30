@@ -52,7 +52,7 @@ from .neural_live import paquets
 
 STATIC = Path(__file__).parent / "static"
 DATA = Path(os.getenv("LOCALAPPDATA", Path.home() / ".local/share")) / "Atlas IA Local"
-SCREEN = ("/app.js","/code.js","/agent.js","/telecharger.js","/atelier.js","/savoir.js","/puce.js","/parc.js","/voisins.js","/noyau.js","/creations.js","/creations.css","/puissance.js","/puissance.css","/neural.js","/neural-page.js","/style.css","/themes.css","/atelier.css","/parc.css","/noyau.css","/neural.css")   # fichiers de l'interface
+SCREEN = ("/app.js","/code.js","/agent.js","/telecharger.js","/atelier.js","/savoir.js","/puce.js","/parc.js","/voisins.js","/copies.js","/noyau.js","/creations.js","/creations.css","/erreurs.js","/puissance.js","/puissance.css","/neural.js","/neural-page.js","/style.css","/themes.css","/atelier.css","/parc.css","/noyau.css","/neural.css")   # fichiers de l'interface
 PUCE = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'"   # puces imitées : du calcul, sans aucun accès au réseau ni aux données
 QUIET = {"/api/neural","/api/neural/window"}   # Atlas Neural Live ne se montre pas lui-même
 MAX_BODY = 36 * 1024 * 1024   # fichiers joints de 25 Mo encodés en base64
@@ -100,6 +100,7 @@ class State:
         self.strata_maintenance = Maintenance(path)
         self.cluster=Cluster(path)
         self.vault=Vault(path,self.memory,busy=self.chat_lock.locked)
+        self.vault.say=lambda kind,text:self.activity.say(kind,text)
         self.learner=Learner(path,self.memory)
         from .background import EngineShare
         from .explorer import Explorer
@@ -127,11 +128,15 @@ class State:
         from .exam import Exam
         self.exam=Exam(path,self.memory,self.share,self.evolution)   # v0.16.0
         self.teacher=Teacher(path,self.memory,self.share,self.direction,self.online,self.lessons,self.evolution.experience,self.exam)   # v0.15.0
+        from .erreurs import Erreurs
+        self.mistakes=Erreurs(path,self.memory,self.share,self.evolution.experience)   # v0.70.0 : fiches et exercices tirés des corrections
         self.studio=Studio(path,self.engine,self.cluster,self.chat_lock,self.memory)
         self.studio.on_success=self.evolution.learn_project
         self.skills=Library(path)
         self.skill_import=Importer(path,self.skills)
         self.skill_select=Selector(path,self.skills,self.engine)
+        self.skill_select.index.busy,self.skill_select.index.power=self.chat_lock.locked,self.power
+        self.skills.on_change=self.skill_select.index.changed   # v0.70.0 : l'index suit les fiches modifiées
         def studio_skills(text):
             agent,chosen=self.skill_select.select(text,num_ctx=8192)
             used=([agent] if agent else [])+chosen
@@ -141,6 +146,7 @@ class State:
         self.studio.skill_hook=studio_skills
         self.evolver=Evolver(path,self.skills,self.engine,self.chat_lock,self.skill_select)
         self.evolver.direction=lambda:self.direction.context(limit=2000)[0]
+        self.explorer.crafter.evolver,self.explorer.crafter.library=self.evolver,self.skills   # v0.70.0 : skills tirés du web, avec leurs sources
         learn=self.studio.on_success
         def on_success(report,root):
             learn(report,root)
@@ -151,7 +157,7 @@ class State:
         self.evolutive=Evolutive(path,autostart=not self.power.paused)
         from .comprehension import Journal
         self.journal=Journal(path)   # v0.63.0 : des nombres par jour, jamais un texte
-        self.explorer.allowed=self.sites.allowed=self.topics.allowed=self.teacher.allowed=self.lab.allowed=lambda:self.evolutive.mode!="strict"
+        self.explorer.allowed=self.sites.allowed=self.topics.allowed=self.teacher.allowed=self.lab.allowed=self.mistakes.allowed=lambda:self.evolutive.mode!="strict"
         self.learner.no_model=lambda:self.evolutive.mode=="strict"
         # Autodiagnostic au démarrage : réparations légères automatiques, le reste en un clic.
         self.files=Files(path)
@@ -188,6 +194,7 @@ class State:
         from .telechargement import Downloads
         self.downloads=Downloads(path,self.files,self.projects)   # v0.44.0 : normal ou compressé, dossier choisi
         self.plus=Plus(self)   # v0.36.0 : agent, tâches, réflexes, Google, navigateur, téléphone, PC
+        self.explorer.told=self.plus.notices.add
         self.agent=self.plus.agent
         from .parc import Parc
         self.parc=Parc(self)   # v0.48.0 : mini-datacenter
@@ -202,6 +209,8 @@ class State:
         from .neural_live.fenetre import Window
         self.neural_live=Live(self);self.neural_window=Window()   # v0.59.0 : Atlas Neural Live
 
+        from .tableau import Scoreboard
+        self.tableau=Scoreboard(path,self)   # v0.70.0 : Atlas et d'autres IA, mêmes questions à chaque version
         self.power.start(self)
 
     def uncensored_view(self,names=None):
@@ -288,6 +297,7 @@ class State:
         for cid in list(self.memory.brief):self.memory.delete_chat(cid)
         if self.watcher:self.watcher.stop.set()
         self.neural_window.close();self.neural_live.close()
+        self.skill_select.index.close()
         self.parc.close()
         self.plus.close()
         self.activity.close()
@@ -309,6 +319,8 @@ class State:
         self.topics.close()
         self.teacher.close()
         self.exam.close()
+        self.mistakes.close()
+        self.tableau.close()
         self.lab.close()
         self.vault.close()
         self.evolution.close()
@@ -606,6 +618,10 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(self.state.guide.status())
             elif path == "/api/lab":
                 self.json(self.state.lab.status())
+            elif path == "/api/erreurs":
+                self.json(self.state.mistakes.status())
+            elif path == "/api/tableau":
+                self.json(self.state.tableau.status())
             elif path == "/api/exam":
                 self.json(self.state.exam.status())
             elif path == "/api/teacher":
@@ -633,14 +649,16 @@ class Handler(BaseHTTPRequestHandler):
                 if runtime and runtime not in RUNTIMES:raise ValueError("Runtime invalide.")
                 self.json(prepare_status(runtime or None))
             elif path == "/api/skills":
-                self.json(self.state.skills.list(query.get("kind",["skill"])[0],query.get("q",[""])[0],
-                    query.get("filter",["all"])[0],int(query.get("offset",["0"])[0]),int(query.get("limit",["50"])[0])))
+                self.json(self.state.skill_select.with_record(self.state.skills.list(query.get("kind",["skill"])[0],query.get("q",[""])[0],
+                    query.get("filter",["all"])[0],int(query.get("offset",["0"])[0]),int(query.get("limit",["50"])[0]))))
             elif path == "/api/skills/item":
                 self.json(self.state.skills.get(query["id"][0]))
             elif path == "/api/skills/import":
                 self.json(self.state.skill_import.status())
             elif path == "/api/skills/select/config":
                 self.json(self.state.skill_select.config)
+            elif path == "/api/skills/index":
+                self.json(self.state.skill_select.index_status())
             elif path == "/api/skills/evolution":
                 self.json(self.state.evolver.status())
             elif path == "/api/skills/versions":
@@ -1015,6 +1033,7 @@ class Handler(BaseHTTPRequestHandler):
             elif path == "/api/evolution/feedback/add":
                 r=self.state.evolution.add_feedback(data["question"],data["answer"])
                 self.state.plus.learn_subject(str(data["question"]),self.state.router.route(str(data["question"]))["domain"])   # une réponse approuvée confirme le sujet
+                self.state.mistakes.adopt()
                 self.json(r)
             elif path == "/api/evolution/feedback/delete":
                 self.state.evolution.experience.delete(data["key"]);self.json({"ok":True})
@@ -1075,6 +1094,22 @@ class Handler(BaseHTTPRequestHandler):
                 elif act=="answer":self.json(la.answer(data.get("id"),data.get("text","")))
                 elif act=="reveal":self.json(la.reveal(data.get("id")))
                 elif act=="train":self.json(la.train())
+                else:raise ValueError("Action inconnue.")
+            elif path.startswith("/api/erreurs/"):
+                r=self.state.mistakes.post(path[len("/api/erreurs/"):],data)
+                self.json({"error":"Adresse inconnue."} if r is None else r,404 if r is None else 200)
+            elif path.startswith("/api/tableau/"):
+                ta=self.state.tableau;act=path[len("/api/tableau/"):]
+                ta.port=self.server.server_port
+                if act=="config":self.json(ta.configure(data))
+                elif act=="start":
+                    who=data.get("who")
+                    if not isinstance(who,list) or len(who)>50:raise ValueError("Choisis au moins une IA.")
+                    self.json(ta.start(who))
+                elif act=="stop":ta.halt();self.json(ta.status())
+                elif act=="paste":self.json(ta.paste(data.get("name",""),data.get("text","")))
+                elif act=="detail":self.json(ta.detail(data["id"]))
+                elif act=="delete":self.json(ta.delete(data["id"]))
                 else:raise ValueError("Action inconnue.")
             elif path.startswith("/api/exam/"):
                 ex=self.state.exam;act=path[len("/api/exam/"):]
@@ -1210,8 +1245,23 @@ class Handler(BaseHTTPRequestHandler):
             elif path == "/api/skills/tests/save":
                 self.json(self.state.evolver.save_tests(str(data["kind"]),str(data["name"]),data.get("tests",[])))
             elif path == "/api/skills/preview":
-                agent,skills=self.state.skill_select.select(str(data.get("text",""))[:5000],str(data.get("agent","auto")))
-                self.json({"agent":agent and {k:agent[k] for k in ("id","name","description")},"skills":[{k:s[k] for k in ("id","name","description")} for s in skills]})
+                self.json(self.state.skill_select.preview(str(data.get("text",""))[:5000],str(data.get("agent","auto"))))
+            elif path == "/api/skills/all":
+                self.json(self.state.skills.set_many(str(data.get("kind","skill")),str(data.get("q","")),str(data.get("filter","all")),data.get("enabled") is True,data.get("confirm") is True))
+            elif path == "/api/skills/undo":
+                self.json(self.state.skills.undo_many())
+            elif path == "/api/skills/index/start":
+                self.json(self.state.skill_select.start_index(data.get("rebuild") is True,data.get("disabled") if isinstance(data.get("disabled"),bool) else None,data.get("download") is True))
+            elif path == "/api/skills/index/pause":
+                self.state.skill_select.index.paused=data.get("paused") is True;self.json(self.state.skill_select.index_status())
+            elif path == "/api/skills/index/stop":
+                self.state.skill_select.index.halt();self.json({"ok":True})
+            elif path == "/api/skills/avis":
+                cid=int(data.get("chat") or 0)
+                if cid<0 or cid in self.state.evolutive.config.get("excluded_chats",[]):raise ValueError("Atlas n'apprend rien de cette discussion.")
+                self.json(self.state.skill_select.vote(str(data.get("text",""))[:5000],str(data["id"]),data.get("ok") if isinstance(data.get("ok"),bool) else None))
+            elif path == "/api/skills/avis/oublier":
+                self.json(self.state.skill_select.choices.forget())
             elif path == "/api/skills/suggest":
                 self.json(self.state.skill_select.suggest_for_folder(str(data["folder"])))
             elif path == "/api/skills/enable":
@@ -1252,11 +1302,13 @@ class Handler(BaseHTTPRequestHandler):
                 elif name=="ask":self.json(evo.ask(str(data.get("text",""))[:2000]))
                 else:self.json({"error":"Adresse inconnue."},404)
             elif path == "/api/chat":
-                if not self.state.share.claim():
+                # « Tableau de notes » : la question passe ici comme celle d'une personne, mais lui laisse la place si elle écrit.
+                guest=self.state.tableau if data.get("tableau") is True and int(data["chat"])<0 and self.state.tableau.running else None
+                if not (self.state.share.lend(guest) if guest else self.state.share.claim()):
                     self.json({"error":"Une autre génération est en cours."},409); return
                 try:
                     ev=getattr(self.state.engine,"cancel_event",None)
-                    if ev is not None:ev.clear()
+                    if ev is not None and not guest:ev.clear()
                     self.state.engine.partial="";self.state.engine.partial_thinking=""
                     cid = int(data["chat"])
                     brief=cid<0   # v0.36.0 : conversation éphémère, rien n'est écrit ni appris
@@ -1298,6 +1350,16 @@ class Handler(BaseHTTPRequestHandler):
                         meta={"sources":[],"memory":[],"query":"","warnings":[],"model":"","devices":True}
                         m.add_exchange(cid,user,seen,meta)
                         self.json({"answer":seen,"metadata":meta});return
+                    from .erreurs import read as correction          # « non, 12 x 3 = 36 » corrige Atlas : ce n'est pas un calcul à refaire
+                    solved=None if files or images or native_plan or user.strip().startswith("=") or correction(user) else evo.calculate(user)
+                    if solved:
+                        # Reconnu par un réseau créé par Atlas, puis calculé par une formule : aucune IA ne devine.
+                        answer,info=solved
+                        meta={"sources":[],"memory":[],"query":"","warnings":[],"model":"","reconnu":info}
+                        paquets.emit("APP","s:interface",f"dnge:{info['réseau']}",f"Demande reconnue : {info['genre']}")
+                        m.add_exchange(cid,user,answer,meta)
+                        self.state.activity.say("question","Calcul reconnu par un réseau d'Atlas et fait par une formule, sans modèle de langage.",repeat=0)
+                        self.json({"answer":answer,"metadata":meta});return
                     evo.user_active()   # Guardian suspend les moteurs : ta demande reste prioritaire
                     # Les experts validés ne remplacent ni un modèle choisi, ni un projet, ni les outils.
                     expert=None
@@ -1376,6 +1438,18 @@ class Handler(BaseHTTPRequestHandler):
                                   "files":[{"id":f["id"],"name":f["name"],"kind":f["kind"]} for f in attached]}
                             m.add_exchange(cid,shown,answer,meta,cards)
                             self.json({"answer":answer,"metadata":meta});return
+                        # v0.70.0 : « apprends sur Internet comment… » : l'explorateur part lire, puis écrit une fiche et un skill avec leurs sources.
+                        from .savoir_web import wants as wants_learning
+                        topic=wants_learning(user) if not attached else ""
+                        if topic:
+                            try:
+                                self.state.explorer.start(topic)
+                                answer="Je pars lire des pages web sur **"+topic+"**. Tu peux continuer à discuter.\n\nÀ la fin, j'écris une fiche où chaque point cite sa source, et un skill si les pages décrivent une vraie méthode. Tu peux suivre la lecture dans **Explorateur web**, partie « Journal »."
+                            except ValueError as exc:
+                                answer="Je ne peux pas partir apprendre maintenant : "+str(exc)
+                            meta={"sources":[],"memory":[],"query":"","warnings":[],"model":""}
+                            m.add_exchange(cid,shown,answer,meta,cards)
+                            self.json({"answer":answer,"metadata":meta});return
                     model=str(data.get("model","auto"))
                     helper=str(data.get("agent","auto"))
                     if model in ("","auto") and helper not in ("","auto","none") and data.get("skills_mode","auto")!="off" and not data.get("files"):
@@ -1448,6 +1522,7 @@ class Handler(BaseHTTPRequestHandler):
                         agent,chosen=self.state.skill_select.select(user,str(data.get("agent","auto")),num_ctx=num_ctx or 8192,history=m.messages(cid))
                         skills_context=context_block(agent,chosen,num_ctx or 8192)
                         skills_used=([agent] if agent else [])+chosen if skills_context else []
+                        if skills_used and not brief and cid not in evo.config.get("excluded_chats",[]):self.state.skill_select.choices.used([x["id"] for x in skills_used])
                     self.state.using={"agent":next((s["name"] for s in skills_used if s["kind"]=="agent"),""),"skills":[s["name"] for s in skills_used if s["kind"]=="skill"],"model":model,"end":0}
                     if project_block:skills_context=project_block+("\n\n"+skills_context if skills_context else "")
                     # v0.9.2 : mémoire personnelle (souvenirs) et style de réponse, avant le projet et les skills.
@@ -1493,7 +1568,7 @@ class Handler(BaseHTTPRequestHandler):
                         inventory=lambda:fidelite.inventory(self.state,model),
                         keep_picture=None if brief else lambda name,raw:card(self.state.files.upload(name,fidelite.to_b64(raw))),
                         coherence_mode=self.state.hub.mode if not team and data.get("skills_mode","auto")!="off" and not is_uncensored(model) else "eco",
-                        excluded_chats=evo.config.get("excluded_chats",[]))
+                        excluded_chats=evo.config.get("excluded_chats",[]),mistakes=self.state.mistakes)
                     if not user.strip().startswith("="):
                         meta["llm"]=True
                     if not brief and not user.strip().startswith("="):
@@ -1536,6 +1611,14 @@ class Handler(BaseHTTPRequestHandler):
                             answer+=f"\n\n— Vérification ACEE (sans LLM, confiance {note['confiance']:.0%}) : {note['texte']}"
                     except Exception as exc:
                         print("ACEE (hybride) :",repr(exc),file=sys.stderr)
+                    try:
+                        # Une conversation éphémère, exclue, sans mémoire ou sans refus n'apprend rien.
+                        if not brief and data.get("use_memory",True) and not files and not meta.get("uncensored") and cid not in evo.config.get("excluded_chats",[]) and not meta.get("metrics",{}).get("cancelled") and not user.strip().startswith("="):
+                            learned=self.state.mistakes.from_chat(user,m.messages(cid))
+                            if learned:
+                                meta["erreur"]=learned
+                                if learned["key"]:self.state.journal.add(corrections=1);self.state.activity.say("apprentissage","Correction retenue : une fiche et un exercice créés.",repeat=0)
+                    except Exception as exc:print("Erreurs corrigées :",repr(exc),file=sys.stderr)
                     m.add_exchange(cid,shown,answer,meta,cards)
                     self.state.activity.say("question",f"Réponse envoyée en {time.monotonic()-asked:.0f} s"+(" (arrêtée par toi)." if meta.get("metrics",{}).get("cancelled") else "."),repeat=0)
                     if not brief and not user.strip().startswith("="):meta["titled"]=self.state.parc.title(cid,shown)   # v0.56.0 : un appareil libre trouve le titre
@@ -1551,6 +1634,7 @@ class Handler(BaseHTTPRequestHandler):
                 finally:
                     self.state.progress = ""
                     if self.state.using:self.state.using["end"]=time.time()
+                    if guest:self.state.share.give(guest)
                     ev=getattr(self.state.engine,"cancel_event",None)
                     if ev is not None:ev.clear()   # ne pas arrêter les tâches de fond qui suivent
                     self.state.chat_lock.release()
@@ -1597,6 +1681,7 @@ def main():
     instance.announce(lock,url)
     print(f"\nAtlas IA Local — interface : {url}\nDonnées : {state.path}\n"
           "Ne ferme pas cette fenêtre pendant l'utilisation. Ctrl+C pour arrêter.\n",flush=True)
+    state.tableau.port = server.server_port
     state.plus.start(("127.0.0.1",server.server_port))
     if not essai:state.parc.start()
     # Sans console (Atlas-IA.exe), l'activité défile dans une fenêtre noire à part ; avec DEMARRER.bat /console, ici même.

@@ -18,11 +18,13 @@ import hashlib
 import json
 import math
 
-OPS = {"embed_octets", "aplatir", "moyenne", "gru", "conv1d", "dense", "activation", "norme", "résiduel", "porte", "attention", "abandon"}
+OPS = {"embed_octets", "aplatir", "moyenne", "gru", "conv1d", "dense", "activation", "norme", "résiduel", "porte", "attention", "abandon", "liaison"}
 ACTIVATIONS = {"relu", "gelu", "tanh", "silu", "sigmoid", "identité"}
 F_UNARY = {"neg", "abs", "sin", "cos", "tanh", "sigmoid", "exp", "log1p_abs", "carré", "relu"}
 F_BINARY = {"add", "sub", "mul", "max", "min"}
 MAX_FORMULA_DEPTH = 6     # garde-fou de validité numérique, pas de plafond de taille de réseau
+MAX_LINK_DEPTH = 3        # un réseau relié à un réseau lui-même relié… : au-delà, la copie grossirait sans fin
+WINDOWS = 6               # endroits du texte, au plus, où un réseau relié est appliqué
 
 
 class ADLError(ValueError):
@@ -118,7 +120,22 @@ def validate(spec, known_ops=None):
     return spec
 
 
-def _walk(layers, shape, known_ops):
+def link_depth(layers):
+    """Liaisons emboîtées : 0 sans liaison, 1 pour un réseau relié à un réseau simple."""
+    return max([0] + [link_depth(x["corps"]) if x["op"] == "résiduel" else 1 + link_depth(x["couches"]) if x["op"] == "liaison" else 0 for x in layers])
+
+
+def links(layers):
+    """Liaisons de ce réseau, sans celles que ses réseaux reliés ont eux-mêmes."""
+    return [y for x in layers for y in ([x] if x["op"] == "liaison" else links(x["corps"]) if x["op"] == "résiduel" else [])]
+
+
+def windows(length, own):
+    """Combien de fois appliquer un réseau qui lit ``own`` octets sur un texte de ``length`` octets."""
+    return min(WINDOWS, max(1, length - own + 1))
+
+
+def _walk(layers, shape, known_ops, depth=0):
     for L in layers:
         if not isinstance(L, dict) or L.get("op") not in OPS:
             raise ADLError(f"Opération non autorisée : {L.get('op') if isinstance(L, dict) else L}")
@@ -166,9 +183,18 @@ def _walk(layers, shape, known_ops):
             if op == "abandon" and not 0 <= float(L.get("p", 0.1)) < 1:
                 raise ADLError("Taux d'abandon entre 0 et 1.")
         elif op == "résiduel":
-            inner = _walk(L.get("corps") or [], shape, known_ops)
+            inner = _walk(L.get("corps") or [], shape, known_ops, depth)
             if inner[:2] != shape[:2]:
                 raise ADLError("Le corps d'un bloc résiduel doit conserver la forme.")
+        elif op == "liaison":
+            _need(kind, "vec", op)
+            if depth >= MAX_LINK_DEPTH:
+                raise ADLError("Trop de liaisons emboîtées.")
+            if not 1 <= int(L.get("longueur", 0)) <= 65536 or not 1 <= int(L.get("fenêtres", 0)) <= WINDOWS:
+                raise ADLError("Liaison : longueur et fenêtres attendues.")
+            inner = _walk(L.get("couches") or [], ("octets", int(L["longueur"])), known_ops, depth + 1)
+            _need(inner[0], "vec", op)
+            shape = ("vec", inner[1] * int(L["fenêtres"]))
     return shape
 
 
@@ -275,6 +301,33 @@ def compile(spec, known_ops=None):
         def forward(self, x):
             return x + self.body(x)
 
+    class Link(nn.Module):
+        """La copie d'un autre réseau, qui lit le même texte. Elle s'adapte pendant l'entraînement ; l'original n'est jamais touché."""
+
+        def __init__(self, body, own, count):
+            super().__init__()
+            self.body, self.own, self.count, self.raw = body, own, count, None
+
+        def forward(self, _):
+            x = self.raw
+            if x.shape[1] < self.own:
+                x = nn.functional.pad(x, (0, self.own - x.shape[1]), value=32)          # espaces, comme dans les exercices
+            room = x.shape[1] - self.own
+            starts = [round(i * room / max(1, self.count - 1)) for i in range(self.count)]
+            cut = torch.stack([x[:, s:s + self.own] for s in starts], 1).flatten(0, 1)
+            return read(self.body, cut).reshape(x.shape[0], -1)
+
+    def read(body, x):
+        """Passe le texte d'origine aux liaisons de ce réseau, puis le calcule."""
+        todo = [body]
+        while todo:
+            for m in todo.pop().children():
+                if isinstance(m, Link):
+                    m.raw = x
+                else:
+                    todo.append(m)
+        return body(x)
+
     def build(layers, shape):
         mods = []
         for L in layers:
@@ -315,6 +368,10 @@ def compile(spec, known_ops=None):
             elif op == "résiduel":
                 body, _ = build(L["corps"], shape)
                 mods.append(Residual(body))
+            elif op == "liaison":
+                body, inner = build(L["couches"], ("octets", int(L["longueur"])))
+                mods.append(Link(body, int(L["longueur"]), int(L["fenêtres"])))
+                shape = ("vec", inner[1] * int(L["fenêtres"]))
         return nn.Sequential(*mods), shape
 
     class Net(nn.Module):
@@ -325,7 +382,7 @@ def compile(spec, known_ops=None):
             self.head = nn.Linear(shape[1], self.P * self.C)
 
         def forward(self, x):
-            return self.head(self.body(x)).view(x.shape[0], self.P, self.C)
+            return self.head(read(self.body, x)).view(x.shape[0], self.P, self.C)
     return Net()
 
 
@@ -363,5 +420,6 @@ def _explain_layer(L, known_ops):
     if op == "norme": return "normalisation"
     if op == "abandon": return f"abandon aléatoire {L.get('p', 0.1)}"
     if op == "porte": return "porte multiplicative (le réseau choisit ce qu'il laisse passer)"
+    if op == "liaison": return f"liaison avec le réseau « {L.get('domaine', '?')} » : sa copie lit le même texte"
     if op == "résiduel": return "bloc résiduel [" + " → ".join(_explain_layer(x, known_ops) for x in L["corps"]) + "] ajouté à son entrée"
     return op

@@ -14,7 +14,8 @@ import time
 import traceback
 from pathlib import Path
 
-from . import consolidation, curriculum, distillation, eteint, expertise, fusion, inventer, machines, partition, reglage, strict, tasks_data
+from . import adl, consolidation, curriculum, demandes, distillation, eteint, expertise, fusion, inventer, machines, partition, reglage, strict, tasks_data
+from .sensors import neural_capacity
 from .store import Store
 
 MODES = {
@@ -30,7 +31,10 @@ MODES = {
 }
 TEACHER_MODES = {"élève", "hybride", "autonomie", "évolution"}
 TEMPLATES = 4            # nombre de modèles de départ de l'usine (dnge.templates)
-GROWTHS = ("élargir", "approfondir", "élaguer")
+GROWTHS = ("élargir", "approfondir", "relier")
+GOOD_DONOR, LINKS = 0.6, 3  # note minimale d'un réseau pour qu'un autre s'appuie dessus ; liaisons au plus par réseau
+# v0.70.0 : matières proches. Un réseau essaie d'abord de se relier à un voisin, puis au meilleur des autres.
+NEAR = ({"addition", "calcul", "ohm"}, {"parenthèses", "hexadécimal", "code"}, {"résistances", "ohm", "electronique"}, {"hexadécimal", "parité", "bases"}, {"inversion", "texte"})
 DAY = 86400
 
 
@@ -70,6 +74,7 @@ class Worker:
                 self.anre = ANRE(self.store, self.dnge)
                 reglage.use(self.store, self.dnge)
                 tasks_data.names(self.store)            # les exercices déjà inventés
+                demandes.repair(self.store, self.dnge)
             else:
                 self.store.log("dnge", f"PyTorch ne démarre pas : {why}. DNGE et ANRE attendent." if (why := self.store.get_meta("pytorch_erreur")) else "PyTorch absent : DNGE et ANRE attendent. « Vérifier & réparer » l'installe.", "alerte")
         except Exception as exc:
@@ -125,7 +130,8 @@ class Worker:
                 choices.append(nxt)
         if not choices:
             return None
-        return self.rng.choice(choices)
+        # Faire naître et grandir passe avant le reste : trois fois plus souvent que l'étude ou la recherche d'architectures.
+        return self.rng.choices(choices, [3 if c[0].startswith("dnge.") else 1 for c in choices])[0]
 
     # v0.63.0 : chaque réseau a son carnet : échecs de suite, tours passés, repos jusqu'à une date. Un moteur sans rien d'utile
     # à faire attend, au lieu de relancer sans fin une croissance impossible.
@@ -140,40 +146,74 @@ class Worker:
     def neural_tasks(self):
         """Les tâches connues, plus « quelle machine pour quelle tâche » dès que ce PC a assez de mesures."""
         ready = machines.ready(self.store) and not eteint.off(self.store, "réseau:" + machines.NAME)
-        return tasks_data.names(self.store) + ([machines.NAME] if ready else [])
+        talk = [] if eteint.off(self.store, "réseau:" + demandes.NAME) else [demandes.NAME]
+        return talk + tasks_data.names(self.store) + ([machines.NAME] if ready else [])
 
     def score(self, name):
         net = self.dnge.active(name)
         return json.loads(net["metrics"]).get("test_scellé", 0) if net else None
 
+    @staticmethod
+    def room():
+        """Paramètres entraînables ici, d'après la mémoire libre du moment : les réseaux grandissent avec la machine."""
+        try:
+            import psutil
+            return neural_capacity(psutil.virtual_memory().available / 4 / 1024 ** 3)["trainable_params"]
+        except (ImportError, OSError):
+            return 2_000_000
+
+    def donors(self, name):
+        """Réseaux auxquels celui-ci peut se relier, du plus prometteur au moins prometteur."""
+        cur = self.dnge.active(name)
+        if not cur or name in (machines.NAME, demandes.NAME):         # relus sans PyTorch, donc sans liaison
+            return []
+        have, tried = adl.links(json.loads(cur["spec"])["couches"]), self.rest("dnge_carnet", name).get("reliés", [])
+        if len(have) >= LINKS:
+            return []
+        matter = lambda n: n.split("-")[1] if n.startswith("inv-") else n
+        rows = []
+        for t in tasks_data.names(self.store):
+            net = self.dnge.active(t)
+            if t == name or not net or net["id"] in tried or any(x.get("domaine") == t for x in have) or net["params"] + cur["params"] > self.room():
+                continue
+            score = json.loads(net["metrics"]).get("test_scellé", 0)
+            if score < GOOD_DONOR or adl.link_depth(json.loads(net["spec"])["couches"]) >= adl.MAX_LINK_DEPTH:
+                continue
+            near = 2 if matter(t) == matter(name) else any({matter(t), matter(name)} <= group for group in NEAR)
+            rows.append((near, score, net["id"]))
+        return [i for _, _, i in sorted(rows, reverse=True)]
+
     def pick_growth(self, name):
-        evidence=self.rest("dnge_carnet",name).get("plasticité",{})
-        if not evidence:
-            return self.rng.choice(GROWTHS)
-        weights=[]
-        for how in GROWTHS:
-            row=evidence.get(how,[0,0])
-            weights.append(.1+(1+row[0])/(2+row[1]))
-        return self.rng.choices(GROWTHS,weights=weights)[0]
+        """Élargir, approfondir ou relier, selon ce qui a déjà aidé ce réseau. Une liaison possible a deux fois plus de chances."""
+        evidence, ways = self.rest("dnge_carnet", name).get("plasticité", {}), GROWTHS if self.donors(name) else GROWTHS[:2]
+        weights = []
+        for how in ways:
+            wins, tries = evidence.get(how, [0, 0])
+            weights.append((.1 + (1 + wins) / (2 + tries)) * (2 if how == "relier" else 1))
+        return self.rng.choices(ways, weights=weights)[0]
 
     def next_network(self):
-        """Créer d'abord les réseaux qui manquent, puis faire grandir le plus faible de ceux qui ne se reposent pas."""
-        now, rows = time.time(), []
+        """Créer d'abord les réseaux qui manquent, puis faire grandir ou relier le plus faible de ceux qui ne se reposent pas."""
+        now, rows, done = time.time(), [], []
         web = curriculum.web_demands(self.store)
         for t in sorted(self.neural_tasks(), key=lambda n: -curriculum.web_priority(n, web)):
             if self.rest("dnge_carnet", t)["repos"] > now:
                 continue
             score = self.score(t)
             # Un réseau faible, né avant l'arrivée de nouveaux modèles de départ, repasse une fois par l'usine.
-            if score is None or score < 0.9 and t != machines.NAME and self.rest("dnge_carnet", t).get("modèles", 0) < TEMPLATES:
+            if score is None or score < 0.9 and t not in (machines.NAME, demandes.NAME) and self.rest("dnge_carnet", t).get("modèles", 0) < TEMPLATES:
                 return ("dnge.create", {"task": t, **({"reason": "réseau trop faible, nouveaux modèles de départ"} if score is not None else {})}, 35)
-            rows.append((score, t))
-        if not rows:
+            if t == demandes.NAME:                      # il sert dans le chat : ce qui compte, ce sont les phrases écrites à la main
+                score = demandes.score(self.store)
+            (rows if score < 0.999 or t == demandes.NAME else done).append((score, t))       # tout juste : les autres passent d'abord
+        if not rows and not done:
             return None
+        rows = rows or done                             # tout est juste : seulement alors, une version plus petite est essayée
         score, t = min(rows, key=lambda row: (row[0] - min(.15, .02 * curriculum.web_priority(row[1], web)), row[1]))
-        how = "élaguer" if score >= 0.999 else self.pick_growth(t)      # rien à gagner : seulement devenir plus petit
+        # Plus assez de mémoire pour grandir ici, ou tout est déjà juste : il se resserre. Sinon il grandit.
+        how = "élaguer" if score >= 0.999 or self.dnge.active(t)["params"] * 2 > self.room() else self.pick_growth(t)
         tours = self.rest("dnge_carnet", t)["tours"]
-        return ("dnge.grow", {"task": t, "how": how, "steps": min(3000, 600 * 2 ** tours)}, 30)
+        return ("dnge.grow", {"task": t, "how": how, "steps": min(4000, 1000 * 2 ** tours)}, 30)
 
     def next_research(self):
         """ANRE cherche pour la tâche la moins bien réussie, trois générations puis une confirmation, puis elle passe à une autre."""
@@ -194,18 +234,25 @@ class Worker:
         name = p["task"]
         if name == machines.NAME:
             machines.refresh(self.store)
+        if name == demandes.NAME:
+            demandes.task()
         row, why = self.rest("dnge_carnet", name), ""
         for how in (p.get("how", GROWTHS[0]), *(g for g in GROWTHS if g != p.get("how") and self.score(name) < 0.999)):
+            donor = next(iter(self.donors(name)), None) if how == "relier" else None
             try:
-                r = self.dnge.grow(name, how, steps=int(p.get("steps", 600)), seed=self.rng.randrange(1, 10 ** 6))
+                r = self.dnge.grow(name, how, steps=int(p.get("steps", 1000)), seed=self.rng.randrange(1, 10 ** 6), donor=donor)
                 break
             except ValueError as exc:
                 why = str(exc)
         else:
             self.rest("dnge_carnet", name, {"échecs": 0, "repos": time.time() + 7 * DAY})
             return {"non_applicable": why, "repos_jours": 7}
+        if name == demandes.NAME:
+            r["accepted"] = demandes.keep_better(self.store, self.dnge, r["id"], r["accepted"])
         fails = 0 if r["accepted"] else row["échecs"] + 1
         change = {"échecs": fails}
+        if donor and not r["accepted"]:                 # ce réseau-là n'a pas aidé : ne pas le reproposer tant qu'il n'a pas changé
+            change["reliés"] = [*row.get("reliés", []), donor][-40:]
         # Le choix des mutations apprend uniquement à partir de la validation, jamais de la note scellée.
         before, after = r["before"].get("validation"),r["after"].get("validation")
         if isinstance(before,(int,float)) and isinstance(after,(int,float)) and 0<=before<=1 and 0<=after<=1:
@@ -215,9 +262,9 @@ class Worker:
             gain=after>before or (after==before and 0<new_size<old_size)
             evidence[how]=[wins+int(gain),n+1]
             change["plasticité"]=evidence
-        if fails >= 3:          # trois essais sans progrès : repos de plus en plus long, puis des entraînements plus longs
-            change.update({"échecs": 0, "tours": row["tours"] + 1, "repos": time.time() + min(7, 2 ** row["tours"]) * DAY})
-            self.store.log("dnge", f"« {tasks_data.get(name)['titre']} » : trois essais sans progrès mesuré. Repos, puis des entraînements plus longs.")
+        if fails >= 4:          # quatre essais sans progrès : repos de plus en plus long, puis des entraînements plus longs
+            change.update({"échecs": 0, "tours": row["tours"] + 1, "repos": time.time() + min(4, .25 * 2 ** row["tours"]) * DAY})
+            self.store.log("dnge", f"« {tasks_data.get(name)['titre']} » : quatre essais sans progrès mesuré. Repos, puis des entraînements plus longs.")
         self.rest("dnge_carnet", name, change)
         if r["accepted"] and name == machines.NAME:
             machines.publish(self.store, self.dnge)
@@ -278,6 +325,8 @@ class Worker:
         if k == "dnge.create":
             if p["task"] == machines.NAME:
                 return machines.build(self.store, self.dnge)
+            if p["task"] == demandes.NAME:
+                return demandes.build(self.store, self.dnge)
             self.rest("dnge_carnet", p["task"], {"modèles": TEMPLATES})
             return {k2: v for k2, v in self.dnge.create_for(p["task"], p.get("reason", "aucun réseau pour cette tâche")).items()}
         if k == "dnge.grow":

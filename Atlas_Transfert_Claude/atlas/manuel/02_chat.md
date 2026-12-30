@@ -46,11 +46,23 @@ montre: #prompt
 saisie: prompt== 6*7
 questions: faire un calcul ; calculatrice ; calculer sans le modèle
 mots: calculatrice égal opération maths
-voir: poser-question
+voir: poser-question calcul-reconnu
 Commence ton message par le signe = et Atlas calcule lui-même, sans utiliser de modèle.
 Pourquoi: Le résultat est exact et immédiat. Une IA peut se tromper dans un calcul.
 Comment: Écris = suivi de ton calcul. | Appuie sur Entrée.
 Exemple: = 1250*1.2 affiche 1500.
+
+## calcul-reconnu | Un calcul demandé avec tes mots
+montre: #prompt
+saisie: prompt=resistance rouge rouge maron
+questions: atlas reconnaît mon calcul ; réponse sans ia ; que veut dire reconnu par un réseau d'atlas ; lire les couleurs d'une résistance ; loi d'ohm dans le chat ; un réseau créé par atlas sert-il vraiment ; convertir en hexadécimal ; éteindre le calcul reconnu
+mots: calcul résistance couleurs anneaux ohm tension courant puissance led hexadécimal binaire décimal pourcentage reconnu réseau fautes
+voir: calcul-direct ia-se-developpe creations neural-live
+Tu écris comme tu parles, même avec des fautes. Un petit réseau né sur ton PC reconnaît le calcul demandé, puis une formule exacte donne le résultat.
+Pourquoi: Le réseau comprend la demande, la formule ne se trompe pas. Aucune IA ne devine un chiffre, et la réponse arrive tout de suite.
+Comment: Active l'intelligence évolutive en « Recherche » ou « Évolution permanente » : Atlas crée ce réseau tout seul. | Écris ta demande dans le chat, sans rien de spécial. | Il reconnaît les anneaux d'une résistance, la tension, le courant, la résistance, la puissance, la résistance d'une LED, l'hexadécimal, le binaire, un pourcentage et une opération simple. | Sous la réponse, « Reconnu par un réseau d'Atlas » te dit qu'il a servi. | Dans Neural Live, le réseau s'allume à ce moment-là.
+Exemple: « c koi la rezistance rouge rouge marron » répond 220 Ω.
+Conseil: S'il n'est pas sûr, il se tait et l'IA répond comme avant. C'est voulu : mieux vaut se taire que se tromper. Il répond de plus en plus souvent en grandissant. Pour l'éteindre, va dans « Créations d'Atlas ».
 
 ## options-message | Ouvrir et cacher les options du message
 montre: #chat-options
@@ -141,9 +153,9 @@ Conseil: Décoche-la si tu préfères des réponses toujours rapides.
 montre: #prompt
 questions: atlas ne me comprend pas ; il répond à côté ; mon ia dérive ; il perd le fil ; il oublie ce que j'ai dit
 mots: comprendre dérive hors sujet malentendu fil discussion oublier préciser
-voir: reflexion-automatique retiens-le enseigner-correction ia-se-developpe contexte
+voir: reflexion-automatique corriger-atlas retiens-le enseigner-correction ia-se-developpe contexte
 Atlas relit ta demande avant de répondre, garde le début de la discussion en tête et consulte son manuel quand tu parles de lui.
-Comment: Écris comme tu parles : les fautes ne le gênent pas. | S'il est à côté, dis-le simplement : « non, ce n'est pas ce que je demande ». Il repart de ta question, dit ce qu'il a compris et corrige. | Si le deuxième essai est bon, appuie sur « Cette fois c'est bon, retiens-le ».
+Comment: Écris comme tu parles : les fautes ne le gênent pas. | S'il est à côté, dis-le simplement : « non, ce n'est pas ce que je demande ». Il repart de ta question, dit ce qu'il a compris et corrige. | S'il s'est trompé, donne la bonne réponse : « non, c'est 3,3 V, pas 5 V ». Il en fait une fiche et un exercice. | Si le deuxième essai est bon, appuie sur « Cette fois c'est bon, retiens-le ».
 Exemple: « que sais-tu faire ? » : il lit l'état réel de ton PC, pas la description d'un autre logiciel. « comment te donner accès à un dossier ? » : il lit la fiche des accès au lieu d'inventer.
 Conseil: « Ses progrès » compte les réponses à côté, semaine par semaine. Tes phrases n'y sont jamais gardées.
 
@@ -151,9 +163,9 @@ Conseil: « Ses progrès » compte les réponses à côté, semaine par semaine.
 montre: #prompt
 questions: retenir la bonne réponse ; bouton retiens-le ; apprendre de mes corrections
 mots: retenir bonne réponse correction bouton apprendre
-voir: enseigner-correction entrainer-memoire comprendre-demande
+voir: corriger-atlas enseigner-correction entrainer-memoire comprendre-demande
 Ce bouton apparaît quand tu as dit qu'une réponse n'allait pas et qu'Atlas a recommencé. Il garde ta question et la bonne réponse.
-Comment: Vérifie que la nouvelle réponse est juste. | Appuie sur « Cette fois c'est bon, retiens-le ». | Atlas s'en sert dès la prochaine question proche, puis au prochain entraînement.
+Comment: Vérifie que la nouvelle réponse est juste. | Appuie sur « Cette fois c'est bon, retiens-le ». | Atlas s'en sert dès la prochaine question proche, puis au prochain entraînement. | « Donner la bonne réponse », à côté, te laisse l'écrire toi-même.
 Exemple: 25 corrections suffisent pour un premier entraînement.
 
 ## memoire-chat | La case Mémoire

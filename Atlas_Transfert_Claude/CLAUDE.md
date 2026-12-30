@@ -23,6 +23,7 @@ L'objectif de fond reste un cerveau neuronal local, réparti entre les appareils
 | `atlas/manuel/` | Fiches du manuel intégré et lexique |
 | `atlas/evolutive/` | Intelligence évolutive : ACEE, DNGE, ANRE, Guardian et moteurs natifs sans modèle de langage |
 | `atlas/morceaux.py`, `evolution.py`, `neural_runtime.py` | Entraînement de l'IA, examen, retour en arrière |
+| `atlas/tableau.py`, `tableau_questions.py` | « Tableau de notes » : mêmes 40 questions pour Atlas et d'autres IA |
 | `atlas/puissance.py` | Menu « Configuration » : puissance, profils, horaire |
 | `atlas/parc/`, `cluster.py` | Mini-datacenter et PC reliés |
 | `atlas/vault.py` | Sauvegardes sur disques et NAS |

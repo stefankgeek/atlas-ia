@@ -13,12 +13,14 @@ from contextlib import ExitStack, closing
 from pathlib import Path
 from .worker import secure_write
 from .memory import LOCAL_SOURCES
+from .vault_index import Index, fresh, scan
 
 # Les champs historiques restent lisibles par les anciens clients et fichiers de réglages.
 DEFAULT={"enabled":False,"directory":"","location_kind":"local","interval_minutes":30,"budget_gib":100,"backup_database":False,"max_sources":10000,"extra_destinations":[],"history_count":3,"backup_intelligence":False,"on_learning":True}
 MAX_DESTINATIONS = 8
 CHUNK = 1024 * 1024
 RETRY_SECONDS = 60
+RETRY_MAX_SECONDS = 1800       # une erreur qui dure ne doit pas occuper le disque sans arrêt
 CHAT_PAUSE = .04
 # Une copie de la base pèse souvent plus d'un Gio : les acquis récents sont regroupés.
 LEARNING_DATABASE_SECONDS = 15 * 60
@@ -106,6 +108,8 @@ class Vault:
         self.cfg, self.result, self.jobs = dict(DEFAULT), {}, []
         self.running, self.last, self.worker = False, 0, None
         self.last_full = 0
+        self.full_done, self.failures, self.say = 0, 0, lambda kind, text: None
+        self.index, self.safe_folders = None, set()
         self.last_learning_probe = 0
         try:
             self.cfg.update(validate(json.loads(self.path.read_text(encoding="utf-8"))))
@@ -118,7 +122,7 @@ class Vault:
 
     def _clean_local(self):
         """Copies de travail laissées sur ce PC par un Atlas fermé pendant une sauvegarde."""
-        from .mesdonnees import is_link
+        from .mesdonnees import is_link, long_path
         try:
             folders = [p for p in self.memory.db.parent.iterdir() if p.is_dir() and not is_link(p)]
         except OSError:
@@ -128,7 +132,7 @@ class Vault:
                 # Avant la 0.66.1, le dossier portait un nom temporaire quelconque : son contenu l'identifie.
                 old = re.fullmatch(r"tmp[a-z0-9_]{8}", p.name) and {x.name for x in p.iterdir()} in ({"atlas.sqlite3"}, {"atlas.sqlite3", "portable"})
                 if (old or p.name.startswith(WORK_PREFIX)) and time.time() - p.stat().st_mtime > ORPHAN_SECONDS:
-                    shutil.rmtree(p, ignore_errors=True)
+                    shutil.rmtree(long_path(p), ignore_errors=True)
             except OSError:
                 pass
 
@@ -168,7 +172,7 @@ class Vault:
             secure_write(self.path, json.dumps(cfg, ensure_ascii=False, indent=2).encode())
             self.cfg = cfg
             self.memory.max_sources = cfg["max_sources"] if cfg["enabled"] else LOCAL_SOURCES
-            self.last, self.result, self.jobs, self.last_full = 0, {}, [], 0
+            self.last, self.result, self.jobs, self.last_full, self.full_done = 0, {}, [], 0, 0
         return self.status()
 
     def status(self):
@@ -189,6 +193,12 @@ class Vault:
             items = destinations(self.cfg)
             fresh = [{**x, "state": "attente", "phase": "En attente", "done_bytes": 0, "total_bytes": None,
                       "speed_bps": None, "eta_seconds": None, "progress": None, "notes": 0} for x in items]
+            # Le message du dernier échec reste affiché pendant l'essai suivant.
+            for old, new in zip(self.jobs, fresh):
+                if old["directory"] == new["directory"]:
+                    failed = old.get("state") == "échec"
+                    new["last_error"] = old.get("error") if failed else old.get("last_error")
+                    new["last_error_at"] = self.last if failed else old.get("last_error_at")
             if retry is None or len(self.jobs) != len(items):
                 self.jobs = fresh
                 indexes = list(range(len(items)))
@@ -210,13 +220,13 @@ class Vault:
             with self.lock:
                 now = time.time()
                 ready = self.cfg["enabled"] and not self.running
-                due = ready and now - self.last_full >= self.cfg["interval_minutes"] * 60 and now - self.last >= 5
-                retry = [i for i, job in enumerate(self.jobs) if job.get("state") == "échec"] if ready and now - self.last >= RETRY_SECONDS else []
+                due = ready and now - max(self.last_full, self.full_done) >= self.cfg["interval_minutes"] * 60 and now - self.last >= 5
+                retry = [i for i, job in enumerate(self.jobs) if job.get("state") == "échec"] if ready and now - self.last >= min(RETRY_SECONDS * 2 ** max(0, self.failures - 1), RETRY_MAX_SECONDS) else []
             if ready and not due and self.cfg["on_learning"] and not self.busy() and now - self.last_learning_probe >= RETRY_SECONDS and now - max(self.last_full, self.last) >= self._learning_delay():
                 self.last_learning_probe = now
                 try:
                     with self.memory.connect() as c:
-                        due = c.execute("SELECT 1 FROM notes WHERE updated>? AND kind IN ('savoir-faire','web automatique','leçon en ligne','experience projet') LIMIT 1", (self.last_full,)).fetchone() is not None
+                        due = c.execute("SELECT 1 FROM notes WHERE updated>? AND kind IN ('savoir-faire','web automatique','leçon en ligne','erreur corrigée','experience projet') LIMIT 1", (self.last_full,)).fetchone() is not None
                 except sqlite3.Error:
                     pass
             if due or retry:
@@ -248,12 +258,15 @@ class Vault:
                 self._pace()
         return h.hexdigest()
 
-    @staticmethod
-    def _safe_path(path):
+    def _safe_path(self, path):
         from .mesdonnees import is_link
         for parent in (path, *path.parents):
+            if parent in self.safe_folders:     # déjà contrôlé pendant ce passage
+                break
             if is_link(parent):
                 raise OSError("Lien dans le chemin de sauvegarde : " + str(parent))
+            if parent != path and parent.is_dir():
+                self.safe_folders.add(parent)
             if parent.name == "AtlasVault":
                 break
 
@@ -299,7 +312,7 @@ class Vault:
         if not root.is_dir():
             raise OSError("Disque/NAS hors ligne ; base locale conservée.")
         dest = root / "AtlasVault"
-        from .mesdonnees import is_link, walk
+        from .mesdonnees import is_link
         if is_link(dest):
             raise OSError("AtlasVault ne doit pas être un lien ni une jonction.")
         dest.mkdir(exist_ok=True)
@@ -309,17 +322,36 @@ class Vault:
         data.mkdir(exist_ok=True)
         # Avant la copie : un quota déjà atteint par d'anciennes copies doit pouvoir se libérer.
         self._update(idx, phase="Retrait des copies inutilisées")
-        freed = self._prune_recovery(dest)
+        listing = scan(dest)
+        freed = self._prune_recovery(dest, listing)
         self._update(idx, phase="Analyse des fichiers")
-        used = 0
-        for p in walk(dest):
-            self._check()
-            used += p.stat().st_size
+        self._check()
+        used = sum(size for size, _ in listing.values())
+        known = self.index.destination(cfg["directory"])
         limit = int(cfg["budget_gib"] * 1024 ** 3)
+        free, free_at = 0, 0
+        def matches(path, size, key):
+            self._check()
+            rel = path.relative_to(dest).as_posix()
+            found = listing.get(rel)
+            if not found or found[0] != size:
+                return False
+            entry = known.get(rel)
+            if entry and entry[:3] == [size, found[1], key] and fresh(entry):
+                return True
+            if not self._matches(path, size, key):
+                return False
+            known[rel] = [size, found[1], key, time.time()]
+            return True
         def allowance(path, n):
+            nonlocal free, free_at
             old = path.stat().st_size if path.is_file() else 0
-            if used + max(0, n - old) > limit or shutil.disk_usage(root).free < n + 64 * 1024 ** 2:
+            # La place libre est relue toutes les deux secondes, pas à chaque petit fichier.
+            if n > CHUNK or time.monotonic() - free_at > 2:
+                free, free_at = shutil.disk_usage(root).free, time.monotonic()
+            if used + max(0, n - old) > limit or free < n + 64 * 1024 ** 2:
                 raise OSError("Quota ou espace disponible insuffisant ; bibliothèque locale intacte.")
+            free -= n
         catalog, missing = [], {}
         for row in conn.execute(self.QUERY):
             self._check()
@@ -327,7 +359,7 @@ class Vault:
             raw = json.dumps(obj, ensure_ascii=False, sort_keys=True).encode()
             key = digest(raw)
             path = data / key[:2] / (key + ".json")
-            if not self._matches(path, len(raw), key):
+            if not matches(path, len(raw), key):
                 missing[key] = len(raw)
             catalog.append({"id": obj["id"], "sha256": key, "title": obj["title"], "kind": obj["kind"]})
             if len(catalog) % 50 == 0:
@@ -358,9 +390,9 @@ class Vault:
                         raise ValueError("Nom d'adaptateur inattendu.")
                     src = v / name
                     size, key = src.stat().st_size, row["sha256"]
-                    if not self._matches(target / name, size, key):
+                    if not matches(target / name, size, key):
                         copies.append((target / name, src, size, key))
-                if copies or not self._matches(target / "manifest.json", len(manifest), digest(manifest)):
+                if copies or not matches(target / "manifest.json", len(manifest), digest(manifest)):
                     copies.append((target / "manifest.json", manifest, len(manifest), digest(manifest)))
                     plans.append(copies)
         if pack:
@@ -368,15 +400,15 @@ class Vault:
             for key, (src, size) in pack["objects"].items():
                 self._check()
                 target = dest / "recovery_objects" / key[:2] / key
-                if not self._matches(target, size, key):
+                if not matches(target, size, key):
                     copies.append((target, src, size, key))
             manifest = dest / "recoveries" / (recovery + ".json")
-            if not self._matches(manifest, len(pack["manifest"]), recovery):
+            if not matches(manifest, len(pack["manifest"]), recovery):
                 copies.append((manifest, pack["manifest"], len(pack["manifest"]), recovery))
             plans.append(copies)
         snapshot_size = snapshot.stat().st_size if snapshot else 0
         latest = dest / "latest.sqlite3"
-        db_needed = bool(snapshot and not self._matches(latest, snapshot_size, snapshot_key))
+        db_needed = bool(snapshot and not matches(latest, snapshot_size, snapshot_key))
         # Une génération historique est identifiée par les contenus, pas par l'heure
         # du passage. Les objets des fiches restent adressés par leur empreinte.
         history_count = cfg.get("history_count", 0)
@@ -395,9 +427,9 @@ class Vault:
                     historical_raw = old_raw
             except (OSError, ValueError, KeyError, TypeError):
                 pass
-            if snapshot and not self._matches(history / "latest.sqlite3", snapshot_size, snapshot_key):
+            if snapshot and not matches(history / "latest.sqlite3", snapshot_size, snapshot_key):
                 history_copies.append((history / "latest.sqlite3", snapshot, snapshot_size, snapshot_key))
-            if not self._matches(historical, len(historical_raw), digest(historical_raw)):
+            if not matches(historical, len(historical_raw), digest(historical_raw)):
                 history_copies.append((historical, historical_raw, len(historical_raw), digest(historical_raw)))
         total = sum(missing.values()) + len(catalog_raw) + (snapshot_size if db_needed else 0) + sum(x[2] for p in plans for x in p) + sum(x[2] for x in history_copies)
         started, done = time.monotonic(), 0
@@ -415,6 +447,9 @@ class Vault:
             self._update(idx, phase="Copie : " + path.name)
             self._copy(idx, path, source, size, key, advanced, allowance)
             used += size-old
+            rel, stamp = path.relative_to(dest).as_posix(), path.stat().st_mtime_ns
+            listing[rel] = (size, stamp)
+            known[rel] = [size, stamp, key, time.time()]
         for row in conn.execute(self.QUERY):
             self._check()
             raw = json.dumps(dict(row), ensure_ascii=False, sort_keys=True).encode()
@@ -445,37 +480,44 @@ class Vault:
                 result["history_versions"] = versions
             except OSError as exc:
                 result["history_warning"] = "Historique non réduit : " + str(exc)[:180]
-        removed = self._prune_recovery(dest)
-        used -= removed
-        result["freed_bytes"] = freed + removed
+        result["freed_bytes"] = freed + self._prune_recovery(dest, listing)
+        for rel in [r for r in listing if r.startswith("history/")]:
+            if not (dest / rel).is_file():
+                del listing[rel]
+        used = sum(size for size, _ in listing.values())
+        for rel in [r for r in known if r not in listing]:
+            del known[rel]
         result["verified_at"] = time.time()
         result["snapshot_at"] = updated
         result.update(ok=True, notes=len(catalog), used_gib=round(used / 1024**3, 4), free_gib=round(shutil.disk_usage(root).free / 1024**3, 2))
         return result
 
-    def _prune_recovery(self, dest):
+    def _prune_recovery(self, dest, listing=None):
         """Retire les copies portables qu'aucune version conservée ne désigne, et les copies interrompues.
 
         Chaque passage écrit une nouvelle base entière dans ``recovery_objects`` : sans ce retrait,
         la destination grossit jusqu'au quota. Au moindre catalogue illisible, rien n'est retiré.
         Les fiches (``objects``) et les adaptateurs restent toujours conservés."""
-        from .mesdonnees import is_link, walk
+        from .mesdonnees import is_link
+        listing = scan(dest) if listing is None else listing
         limit, freed = time.time() - ORPHAN_SECONDS, 0
 
-        def remove(p):
+        def remove(rel):
             nonlocal freed
+            p = dest / rel
             try:
                 info = p.stat()
                 if info.st_mtime < limit:
                     p.unlink()
                     freed += info.st_size
+                    del listing[rel]
             except OSError:
                 pass
 
-        for p in walk(dest):
-            self._check()
-            if p.name.startswith(PARTIAL_PREFIXES):
-                remove(p)
+        for rel in list(listing):
+            if rel.rpartition("/")[2].startswith(PARTIAL_PREFIXES):
+                self._check()
+                remove(rel)
         manifests, objects = dest / "recoveries", dest / "recovery_objects"
         if is_link(manifests) or is_link(objects) or not manifests.is_dir() or not objects.is_dir():
             return freed
@@ -498,14 +540,14 @@ class Vault:
                     kept.add(key)
         except (OSError, ValueError, KeyError, TypeError, AttributeError):
             return freed
-        for p in walk(manifests):
-            self._check()
-            if _is_key(p.stem) and p.suffix == ".json" and p.stem not in kept:
-                remove(p)
-        for p in walk(objects):
-            self._check()
-            if _is_key(p.name) and p.parent.name == p.name[:2] and p.name not in files:
-                remove(p)
+        for rel in list(listing):
+            top, *folder, name = rel.split("/") if "/" in rel else ("", rel)
+            stem = name.removesuffix(".json")
+            old = (top == "recoveries" and not folder and stem != name and _is_key(stem) and stem not in kept
+                   or top == "recovery_objects" and folder == [name[:2]] and _is_key(name) and name not in files)
+            if old:
+                self._check()
+                remove(rel)
         return freed
 
     def _prune_history(self, directory, current, keep):
@@ -543,6 +585,7 @@ class Vault:
     def run(self, cfg, indexes=None):
         items = destinations(cfg)
         indexes = list(range(len(items))) if indexes is None else indexes
+        self.index, self.safe_folders = Index(self.memory.db.parent), set()
         try:
             # Snapshot local commun et immuable : chaque copie a sa propre connexion
             # SQLite et son thread, aucune transaction longue sur la base de travail.
@@ -557,15 +600,18 @@ class Vault:
                 pack = None
                 if cfg["backup_intelligence"]:
                     from . import vault_pack
+                    def prepared(n):
+                        for idx in indexes:
+                            self._update(idx, phase=f"Préparation sur ce PC : {n} fichiers")
                     for idx in indexes:
                         self._update(idx,phase="Préparation des poids neuronaux et données personnelles")
-                    pack = vault_pack.stage(self.memory.db.parent, snapshot, Path(tmp)/"portable", snapshot_key, self._check, self._pace)
+                    pack = vault_pack.stage(self.memory.db.parent, snapshot, Path(tmp)/"portable", snapshot_key, self._check, self._pace, self.index.sources, prepared)
                 def work(idx):
                     try:
                         with closing(sqlite3.connect(source)) as conn:
                             conn.row_factory = sqlite3.Row
                             result = self._one(idx, {**items[idx], "history_count": cfg["history_count"]}, conn, snapshot, updated, snapshot_key, pack)
-                        self._update(idx, state="terminé", phase="Sauvegarde vérifiée", progress=100, eta_seconds=0, **result)
+                        self._update(idx, state="terminé", phase="Sauvegarde vérifiée", progress=100, eta_seconds=0, last_error=None, last_error_at=None, **result)
                     except Exception as exc:
                         self._update(idx, state="arrêté" if isinstance(exc, InterruptedError) else "échec", phase=str(exc)[:500], eta_seconds=None, ok=False, error=str(exc)[:500])
                 threads = [threading.Thread(target=work, args=(idx,), daemon=True, name=f"atlas-vault-{idx}") for idx in indexes]
@@ -580,9 +626,15 @@ class Vault:
                     if job["state"] not in ("terminé", "échec", "arrêté"):
                         job.update(state="arrêté" if isinstance(exc, InterruptedError) else "échec", phase=str(exc)[:500], error=str(exc)[:500], ok=False)
         finally:
+            self.index.save({x["directory"] for x in items})
+            self.index = None
             with self.lock:
                 self.running, self.last = False, time.time()
+                if len(indexes) == len(items):
+                    self.full_done = self.last
                 jobs = self.jobs
+                failed = [j for j in jobs if j.get("state") == "échec"]
+                self.failures = self.failures + 1 if failed else 0
                 if len(jobs) == 1:          # résultat historique
                     self.result = {k: v for k, v in jobs[0].items() if k in ("ok","notes","new_objects","adapters","error","snapshot","used_gib","free_gib","history","verified_at","recovery_files","history_warning","freed_bytes","snapshot_at","history_versions")}
                 else:
@@ -592,6 +644,10 @@ class Vault:
                                    "new_objects": sum(j.get("new_objects", 0) for j in jobs)}
                     if not self.result["ok"]:
                         self.result["error"] = "Certaines destinations n'ont pas abouti. Voir le détail de chaque sauvegarde."
+            for j in failed:
+                self.say("erreur", "Sauvegarde non aboutie vers " + j["directory"] + " : " + str(j.get("error")))
+            if jobs and all(j.get("state") == "terminé" for j in jobs):
+                self.say("atlas", "Sauvegarde vérifiée sur " + str(len(jobs)) + " destination(s).")
 
     def close(self):
         self.stop.set()

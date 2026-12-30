@@ -133,6 +133,7 @@ class Library:
         self.state_path = self.path / "skills_state.json"
         self.lock = threading.RLock()
         self.items = None
+        self.undo, self.on_change = None, None      # v0.70.0 : dernier geste groupé ; l'index se met à jour
         self.state = {"enabled": {}, "starter_applied": []}
         try:
             data = json.loads(self.state_path.read_text(encoding="utf-8"))
@@ -235,7 +236,9 @@ class Library:
     def reload(self):
         with self.lock:
             items = self._scan_origin(self.builtin, "builtin", "builtin") + self._scan_origin(self.path, "user", "user") + self._scan_lib()
-            self.items = {it["id"]: it for it in items}
+            first, self.items = self.items is None, {it["id"]: it for it in items}
+            if not first:
+                self._changed()
             return len(self.items)
 
     def _all(self):
@@ -265,12 +268,12 @@ class Library:
             row["enabled"] += self.enabled(it)
         return c
 
-    def list(self, kind="skill", query="", filter="all", offset=0, limit=50):
+    def _matching(self, kind, query, filter):
+        """Fiches de l'onglet qui répondent à la recherche et au filtre, dans l'ordre d'affichage."""
         if kind not in KINDS:
             raise ValueError("Type inconnu.")
         if filter not in FILTERS:
             raise ValueError("Filtre inconnu.")
-        offset, limit = max(0, int(offset)), max(1, min(200, int(limit)))
         words = [w for w in str(query).lower().split() if w][:8]
         rows = []
         for it in self._all().values():
@@ -289,8 +292,50 @@ class Library:
                 score = 0
             rows.append((-score, {"builtin": 0, "user": 1, "lib": 2}[it["origin"]], it["name"].lower(), it))
         rows.sort(key=lambda r: r[:3])
-        return {"total": len(rows), "offset": offset, "items": [self.public(r[3]) for r in rows[offset:offset + limit]],
-                "counts": self.counts()}
+        return [r[3] for r in rows]
+
+    def list(self, kind="skill", query="", filter="all", offset=0, limit=50):
+        rows = self._matching(kind, query, filter)
+        offset, limit = max(0, int(offset)), max(1, min(200, int(limit)))
+        return {"total": len(rows), "on": sum(map(self.enabled, rows)), "offset": offset, "items": [self.public(i) for i in rows[offset:offset + limit]],
+                "counts": self.counts(), "undo": self.undo["count"] if self.undo else 0}
+
+    def set_many(self, kind, query, filter, value, confirm=False):
+        """« Tout sélectionner » ou « Tout désélectionner » : toute la liste filtrée, pas seulement la page visible.
+
+        Allumer des fiches importées, que personne n'a relues, demande un accord. Rien n'est lancé : une fiche allumée peut seulement être choisie."""
+        with self.lock:
+            rows = [i for i in self._matching(kind, query, filter) if self.enabled(i) != bool(value)]
+            foreign = sum(i["origin"] == "lib" for i in rows)
+            if value and foreign and not confirm:
+                return {"confirm": True, "count": len(rows), "imported": foreign}
+            if rows:
+                before = {i["id"]: self.state["enabled"].get(i["id"]) for i in rows}
+                for i in rows:
+                    self.state["enabled"][i["id"]] = bool(value)
+                self._save_state()
+                self.undo = {"count": len(rows), "before": before}
+                self._changed()
+            return {"changed": len(rows)}
+
+    def undo_many(self):
+        """Remet chaque fiche du dernier geste groupé comme elle était, choix manuels compris."""
+        with self.lock:
+            if not self.undo:
+                raise ValueError("Rien à annuler.")
+            before, self.undo = self.undo["before"], None
+            for ident, v in before.items():
+                if v is None:
+                    self.state["enabled"].pop(ident, None)
+                else:
+                    self.state["enabled"][ident] = v
+            self._save_state()
+            self._changed()
+            return {"changed": len(before)}
+
+    def _changed(self):
+        if self.on_change:
+            self.on_change()
 
     def get(self, ident):
         it = self._all().get(str(ident))
@@ -380,6 +425,7 @@ class Library:
                 raise ValueError("Skill ou agent introuvable.")
             self.state["enabled"][it["id"]] = bool(value)
             self._save_state()
+            self._changed()
             return self.public(it)
 
     def enable_many(self, idents, tag):

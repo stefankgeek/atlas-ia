@@ -23,6 +23,17 @@ La fenêtre de démarrage et la page du téléphone prennent aussi le thème cho
 
 > **Projet expérimental.** Les versions portent le suffixe `-exp`. Lis [Ce qui est vérifié](#ce-qui-est-vérifié-et-ce-qui-ne-lest-pas) avant de t'y fier.
 
+## Nouveautés de la 0.70 (expérimentale)
+
+- **Des réseaux qui se relient** : Atlas crée, agrandit et relie ses petits réseaux en priorité. Une liaison n'est gardée que si l'examen ne baisse pas, et elle se voit en doré dans Neural Live.
+- **Des calculs reconnus dans le chat** : « c koi la rezistance rouge rouge marron » répond 220 Ω. Un réseau né sur ton PC comprend la demande, une formule exacte calcule. Au moindre doute, l'IA répond comme avant.
+- **Atlas apprend de ses erreurs** : écris « non, c'est 3,3 V, pas 5 V » et il en tire une [fiche et un exercice](docs/MANUEL.md#corriger-atlas). Il relit la fiche quand la question revient, et te prévient s'il redit l'erreur.
+- **Copier ses IA d'un PC à l'autre** : une IA d'un PC relié [arrive ici](docs/MANUEL.md#ia-autres-pc) par la liaison chiffrée, sans la télécharger de nouveau. Coupé au départ.
+- **Apprendre sur Internet avec ses sources** : « Apprends sur Internet comment… » donne une [fiche](docs/MANUEL.md#explorateur-fiches) où chaque point cite sa page.
+- **Skills et agents choisis tout seuls** : allume toute la bibliothèque, Atlas [choisit à chaque message](docs/MANUEL.md#choix-automatique), dit pourquoi et retient tes avis.
+- **Tableau de notes** : Atlas et d'autres IA répondent aux mêmes 40 questions, à chaque version, pour voir s'il progresse vraiment.
+- **Sauvegardes plus courtes** : après la première, elles ne reprennent que les fichiers nouveaux ou modifiés. La sauvegarde portable aboutit aussi avec les réseaux créés par Atlas.
+
 ## Nouveautés de la 0.69 (expérimentale)
 
 - **Des réponses plus fidèles** : la discussion garde son sujet, les documents hors sujet sont écartés, et les sources citées sont vérifiables. Les brochages des modules ESP32-WROOM-32 et 32E sont contrôlés.
@@ -168,10 +179,11 @@ Sept choses différentes, qu'Atlas ne mélange pas :
 | Façon de progresser | Ce qui change | L'IA elle-même change ? |
 |---|---|---|
 | **Souvenirs** | Tes notes, les pages lues et les leçons sont relues avant de répondre | Non |
+| [**Erreurs corrigées**](docs/MANUEL.md#corriger-atlas) | Ta correction devient une fiche, relue quand la question revient, et un exercice refait de temps en temps | Non, sauf si tu choisis « C'est vérifié » puis un entraînement |
 | **Skills et agents** | Des méthodes écrites sont ajoutées à la consigne | Non |
 | [**Méthodes**](docs/MANUEL.md#avis-travail) | Quand tu dis « Bon résultat » ou « À revoir », Atlas garde la façon de faire ou ta remarque pour un travail proche | Non |
 | [**Réflexes**](docs/MANUEL.md#reflexes) | Atlas crée de petits réseaux de neurones à partir de tes corrections et les utilise pour choisir : sujet, prochaine action, travail à surveiller. Un réseau ne sert que s'il bat la méthode habituelle | Non, ils travaillent à côté d'elle |
-| [**Petits réseaux**](docs/MANUEL.md#ia-se-developpe) | Ils naissent, gagnent des neurones et s'inventent des exercices. Un changement n'est gardé que si l'examen ne baisse pas | Non, ils travaillent à côté d'elle |
+| [**Petits réseaux**](docs/MANUEL.md#ia-se-developpe) | Ils naissent, gagnent des neurones, se relient entre eux et s'inventent des exercices. Un changement n'est gardé que si l'examen ne baisse pas | Non. L'un d'eux reconnaît les calculs que tu demandes, et une formule répond |
 | **Neurones de l'IA** | Un entraînement, un mélange ou un allégement crée une variante, notée avant d'être utilisée | Oui |
 | **Nouvelle IA** | Tu installes un modèle plus récent, souvent le progrès le plus net | Remplacée |
 
@@ -186,7 +198,7 @@ et le plus souvent une capture. Les captures montrent des données d'exemple, pa
 | [**Assistant**](#assistant) | [Le chat](#le-chat) · [Confier un travail](#confier-un-travail) · [Tâches programmées](#tâches-programmées) · [Projets](#projets) · [Studio autonome](#studio-autonome) · [Atelier PCB](#atelier-pcb) · [Savoir technique](#savoir-technique) · [Explorateur web, apprentissage web et « Apprendre un site »](#explorateur-web-et-apprentissage-web) · [Skills et agents](#skills-et-agents) · [Connecteurs](#connecteurs) · [Accès d'Atlas](#accès-datlas) · [Direction d'Atlas](#direction-datlas) |
 | [**Mes IA et Catalogue IA**](#mes-ia-et-catalogue-ia) | [Modèles et moteur local](#modèles-et-moteur-local) · [IA en ligne](#ia-en-ligne) |
 | [**Créations d'Atlas**](#créations-datlas) | Voir, éteindre ou supprimer ce qu'Atlas a créé |
-| [**Apprentissage**](#apprentissage) | [Mémoire personnelle et mémoire locale](#mémoire-personnelle-et-mémoire-locale) · [Mode Professeur et Examen](#mode-professeur-et-examen) · [Réflexes](#réflexes) · [Atlas-MoE & évolution : entraîner ton modèle](#atlas-moe--évolution--entraîner-ton-modèle) |
+| [**Apprentissage**](#apprentissage) | [Mémoire personnelle et mémoire locale](#mémoire-personnelle-et-mémoire-locale) · [Mode Professeur et Examen](#mode-professeur-et-examen) · [Tableau de notes](#tableau-de-notes) · [Réflexes](#réflexes) · [Atlas-MoE & évolution : entraîner ton modèle](#atlas-moe--évolution--entraîner-ton-modèle) |
 | [**Appareils connectés**](#appareils-connectés) | [Mini-datacenter](#mini-datacenter) · [Mon téléphone](#mon-téléphone) · [Disques & NAS](#disques--nas) · [Plusieurs machines](#plusieurs-machines) |
 | [**Laboratoire IA**](#laboratoire-ia) | [Laboratoire neuronal](#laboratoire-neuronal) · [Labo sécurité](#labo-sécurité) · [Intelligence évolutive](#intelligence-évolutive) |
 | [**Paramètres**](#paramètres) | [Entretien et aide](#entretien-et-aide) |
@@ -215,6 +227,7 @@ Tu écris en bas de l'écran. Entrée envoie, Maj+Entrée va à la ligne, Échap
 | [Réflexion](docs/MANUEL.md#reflexion) | Le modèle réfléchit avant de répondre : plus lent, meilleur sur les questions difficiles. |
 | [Réflexion automatique](docs/MANUEL.md#reflexion-automatique) | Allumée seulement quand la question est difficile, ou quand tu dis qu'il a mal compris. |
 | [Quand il répond à côté](docs/MANUEL.md#comprendre-demande) | Il garde ta demande et le début de la discussion en tête, consulte son manuel et repart de ta question si tu le corriges. |
+| [Corriger Atlas](docs/MANUEL.md#corriger-atlas) | Donne la bonne réponse dans la discussion : il en fait une fiche, relue la prochaine fois, et un exercice. |
 | [Retiens-le](docs/MANUEL.md#retiens-le) | Garde la bonne réponse après une correction, pour les prochaines fois et pour l'entraînement. |
 | [Mémoire](docs/MANUEL.md#memoire-chat) | Cherche dans tes notes et documents les passages utiles. |
 | [Niveau](docs/MANUEL.md#non-censure) | Normal, Non censuré ou Extrême. Les deux derniers utilisent un modèle local sans refus, adapté à ton PC et téléchargé avec ton accord. Retour à Normal à chaque ouverture. |
@@ -363,6 +376,7 @@ Ils ne font que lire, et seulement quand Atlas est ouvert.
 | [Suivre la lecture](docs/MANUEL.md#apprendre-site-suivi) | Pages apprises, temps restant, pause, reprise après un redémarrage, conclusion et fiches. |
 | [Régler la lecture](docs/MANUEL.md#apprendre-site-reglages) | Nombre de pages, images, et heures de travail, par exemple la nuit. |
 | [Lancer une exploration](docs/MANUEL.md#explorateur-lancer) | Un sujet, ou tes objectifs, puis une note par page utile et une synthèse. |
+| [Fiches et skills avec leurs sources](docs/MANUEL.md#explorateur-fiches) | « Apprends sur Internet comment… » : une fiche où chaque point cite sa page, et un skill si deux sites décrivent une méthode. |
 | [Explorer régulièrement](docs/MANUEL.md#explorateur-horaires) | Fréquence, heures permises et accord avant chaque départ. Coupé au départ. |
 | [Sites permis et interdits](docs/MANUEL.md#explorateur-sites) | Tout le web public, ou seulement ta liste. |
 | [Nombre de pages](docs/MANUEL.md#explorateur-pages) | Une limite par exploration et une par jour. |
@@ -380,7 +394,7 @@ Pour créer les tiens, écris « Crée un agent qui relit mes devis » dans la d
 
 | Fonction | Ce qu'elle fait |
 |---|---|
-| [Trouver et activer](docs/MANUEL.md#skills-activer) | Cherche dans la bibliothèque et active ce qui te sert. |
+| [Trouver et activer](docs/MANUEL.md#skills-activer) | Cherche dans la bibliothèque et active ce qui te sert, ou toute la liste d'un coup. |
 | [Créer dans la discussion](docs/MANUEL.md#creer-discussion) | Une phrase, puis « Ajouter à Atlas ». Une bonne réponse devient aussi un skill en un clic. |
 | [Demander à Atlas](docs/MANUEL.md#demander-skill) | La même chose depuis la fenêtre « Skills & agents ». |
 | [Écrire soi-même](docs/MANUEL.md#skill-creer) | Un formulaire guidé, avec des modèles prêts à remplir. |
@@ -389,7 +403,8 @@ Pour créer les tiens, écris « Crée un agent qui relit mes devis » dans la d
 | [Skills, IA et droits d'un agent](docs/MANUEL.md#creer-agent) | Un plafond : un agent ne peut jamais s'ajouter un droit. |
 | [Évolution autonome](docs/MANUEL.md#evolution-skills) | Ce qu'Atlas crée de lui-même : Proposer, Semi-auto ou Auto. Chaque version est gardée. |
 | [Skills d'un projet](docs/MANUEL.md#proposer-skills-projet) | Regarde un dossier et propose ce qui lui convient. |
-| [Choix automatique](docs/MANUEL.md#choix-automatique) | Règle combien de skills Atlas ajoute à chaque message. |
+| [Choix automatique](docs/MANUEL.md#choix-automatique) | Atlas choisit seul à chaque message, dit pourquoi, et retient tes « Bon choix » et « Mauvais choix ». |
+| [Indexer](docs/MANUEL.md#index-skills) | Une petite IA locale compare le sens des fiches : une fiche en anglais répond à une demande en français. |
 | [Import GitHub](docs/MANUEL.md#skills-github) | Copie les textes de skills publics sous licence libre, jamais leurs programmes. |
 
 #### Connecteurs
@@ -439,6 +454,7 @@ Menus « Mes IA installées », « Catalogue IA » et « Diagnostics & modèles 
 |---|---|
 | [Mes IA installées](docs/MANUEL.md#mes-ia) | La taille de chaque IA et celle qui est en mémoire. La disquette en installe une autre, l'essaie, puis la choisit dans le chat. « Tester » vérifie qu'une IA répond et mesure sa vitesse. |
 | [Retrouver mes IA sur un nouveau PC](docs/MANUEL.md#ia-nouveau-pc) | Chaque PC garde ses propres IA : comment remettre l'IA « Atlas », l'IA sans refus et tes discussions. |
+| [Copier une IA depuis un autre PC](docs/MANUEL.md#ia-autres-pc) | Une IA d'un PC relié arrive ici par la liaison chiffrée, sans la télécharger de nouveau. Coupé au départ. |
 | [IA par défaut](docs/MANUEL.md#ia-par-defaut) | L'IA qui répond à chaque ouverture d'Atlas. |
 | [Qui fait quoi](docs/MANUEL.md#qui-fait-quoi) | Atlas reconnaît le sujet de ta demande et prend l'IA installée la mieux placée. |
 | [Une IA par sujet](docs/MANUEL.md#ia-par-sujet) | Choisis toi-même l'IA du code, de l'électronique, des traductions ou des images. |
@@ -563,10 +579,24 @@ Le **Professeur** donne des exercices à ton IA locale, corrigés par deux IA en
 |---|---|
 | [Séance](docs/MANUEL.md#professeur-seance) | Lance des exercices sur un sujet. Il faut d'abord autoriser les IA en ligne. |
 | [À toi de trancher](docs/MANUEL.md#professeur-trancher) | En cas de désaccord, rien n'est appris avant ton choix. |
+| [Erreurs corrigées](docs/MANUEL.md#reviser-erreurs) | Les questions où tu as corrigé Atlas sont reposées à ton IA, de plus en plus tard tant qu'elle répond juste. |
+| [C'est vérifié](docs/MANUEL.md#correction-verifiee) | Ajoute une correction dont tu es sûr aux exemples du prochain entraînement. |
 | [Réglages du Professeur](docs/MANUEL.md#professeur-regler) | Séances régulières, horaires et nombre d'exercices. Coupé au départ. |
 | [Passer un examen](docs/MANUEL.md#examen-passer) | Compare avant et après un entraînement, et signale si l'écart peut venir du hasard. |
 | [Réglages de l'examen](docs/MANUEL.md#examen-regler) | Examen automatique à chaque version, nombre de questions et horaires. |
 | [Tes questions](docs/MANUEL.md#ajouter-question-examen) | Ajoute les tiennes. Elles ne sont jamais apprises. |
+
+#### Tableau de notes
+
+Atlas et d'autres IA répondent aux **mêmes 40 questions**, à chaque version. Une règle corrige, jamais une IA.
+
+| Fonction | Ce qu'elle fait |
+|---|---|
+| [Classement](docs/MANUEL.md#tableau-notes) | Note de chaque IA, par sujet, avec ses erreurs, son temps et l'écart avec Atlas. Il dit si cet écart peut venir du hasard. Une ligne par version d'Atlas. |
+| [Passage](docs/MANUEL.md#tableau-passer) | Atlas comme dans la discussion, tes IA installées seules, tes IA en ligne gratuites. Automatique à chaque version si tu le demandes. |
+| [ChatGPT et les autres](docs/MANUEL.md#tableau-coller) | Copie les questions, colle la réponse : Atlas la note. |
+
+Limites : réponses courtes seulement. Le style, les longues discussions, les images et les vrais programmes ne sont pas notés, et les questions sont publiques.
 
 #### Réflexes
 
@@ -692,11 +722,12 @@ Un second système, **expérimental**, à côté du modèle de langage. Ses rés
 | Fonction | Ce qu'elle fait |
 |---|---|
 | [Ses progrès](docs/MANUEL.md#ia-se-developpe) | Scores avant et après, neurones gagnés, réponses à côté semaine par semaine, et ce que ton matériel permet. |
+| [Calcul reconnu](docs/MANUEL.md#calcul-reconnu) | Dans le chat, un réseau comprend un calcul demandé avec tes mots, même mal écrits ; une formule exacte répond. Au moindre doute, l'IA répond comme avant. |
 | [Exercices inventés](docs/MANUEL.md#exercices-inventes) | Atlas s'en crée de plus difficiles quand il réussit, règle sa vitesse et apprend quelle machine confier à quelle tâche. |
 | [Modes](docs/MANUEL.md#evolutive-mode) | De « Observation », sans effet sur le chat, à « Indépendance stricte », sans aucun modèle de langage. |
 | [Pause et urgence](docs/MANUEL.md#evolutive-urgence) | Suspend ou coupe les moteurs. |
 | [ACEE](docs/MANUEL.md#acee) | Raisonne avec des faits et des règles : calcul, suites, logique, comparaison. |
-| [DNGE et ANRE](docs/MANUEL.md#dnge-anre) | DNGE fait grandir de petits réseaux, ANRE invente et compare des architectures. La version de PyTorch utilisée est affichée. |
+| [DNGE et ANRE](docs/MANUEL.md#dnge-anre) | DNGE fait grandir de petits réseaux et les relie, ANRE invente et compare des architectures. La version de PyTorch utilisée est affichée. |
 | [Guardian](docs/MANUEL.md#limites-guardian) | Limite processeur, mémoire et températures, et arrête ce qui dépasse. |
 | [Rapport du jour](docs/MANUEL.md#rapport-jour) | Ce qui a été appris, créé et rejeté. |
 
@@ -723,7 +754,7 @@ Un second système, **expérimental**, à côté du modèle de langage. Ses rés
 | [Extrême](docs/MANUEL.md#extreme) | Apprentissage web et lecture des sites en permanence, même quand tu te sers du PC. |
 | [Protection du PC](docs/MANUEL.md#protection-pc) | Arrête Atlas si la carte graphique chauffe trop ou si la mémoire vive manque. |
 | [Tout arrêter](docs/MANUEL.md#tout-arreter) | Coupe tout ce que fait Atlas et libère la mémoire, jusqu'à « Reprendre ». |
-| [Atlas Neural Live](docs/MANUEL.md#neural-live) | Atlas en 3D et en direct : processus, cœurs, carte graphique, IA, experts, mémoire, appareils et paquets. Les neurones créés par Atlas y apparaissent un par un, en doré pendant 24 heures. Uniquement du mesuré. Dans Atlas ou dans sa propre fenêtre, aux couleurs du thème choisi. |
+| [Atlas Neural Live](docs/MANUEL.md#neural-live) | Atlas en 3D et en direct : processus, cœurs, carte graphique, IA, experts, mémoire, appareils et paquets. Les neurones créés par Atlas y apparaissent un par un, en doré pendant 24 heures, avec un trait doré entre deux réseaux reliés. Uniquement du mesuré. Dans Atlas ou dans sa propre fenêtre, aux couleurs du thème choisi. |
 | [Le noyau](docs/MANUEL.md#noyau) | Ton PC et tes appareils un par un : connecté ou non, télécommande ou calcul, charge, agent et skill en cours. |
 | [Jauges](docs/MANUEL.md#charge-pc) | CPU, GPU, RAM et VRAM en direct, en bas du menu. |
 | [Activité en direct](docs/MANUEL.md#activite) | Fait défiler ce qu'Atlas fait : modèles chargés en mémoire, questions, souvenirs, apprentissage, erreurs. |
@@ -822,6 +853,7 @@ Le [fichier `.env`](docs/MANUEL.md#jeton-github) garde tes clés et quelques ré
 | Niveaux « Non censuré » et « Extrême » | Testés avec un modèle simulé ; vrais modèles non essayés |
 | Apprendre un site | Mini-forum d'électronique fabriqué, lu par de vraies petites IA sous Linux, schéma compris ; pas de grand forum lu en entier. Une petite IA fait des erreurs dans ses fiches |
 | Apprentissage web approfondi | Même mini-forum, puis un cycle de deux pages sur un vrai site : liens du thème suivis, page hors sujet écartée, fiches écrites ; pas encore de longue veille |
+| Tableau de notes | Essayé avec de vraies petites IA locales sous Linux ; pas encore sur le PC Windows, ni avec une vraie IA en ligne |
 | Direction, Explorateur, Professeur, Examen | Testés avec des modèles simulés ; qualité réelle inconnue |
 | Entraînement LoRA | Morceau par morceau : une vraie IA de 14 milliards de paramètres entraînée puis remise dans Ollama sous Linux, sur processeur, 12 questions d'examen réussies sur 12 sans perdre les 12 connaissances contrôlées. Sur un nom qu'elle ne connaît pas, elle peut encore répondre avec une de ses leçons. Pas encore sur une carte graphique, ni sur un PC Windows, ni avec une vraie machine NVIDIA reliée |
 | Petite IA dans la page d'un téléphone | Vraie IA de 1,3 Go reçue, chargée et utilisée dans Chromium, sur un ordinateur. Pas encore mesurée sur un vrai téléphone |
@@ -860,6 +892,7 @@ atlas-ia/
 │   │   ├── commandes.py      commandes et tests lancés dans un dossier, avec accord
 │   │   ├── programme.py      copie de travail du programme d'Atlas
 │   │   ├── createur.py       skills et agents créés à la demande
+│   │   ├── skill_index.py    index par le sens et choix appris
 │   │   ├── agent_outils.py   dossier confié et outils de l'agent
 │   │   ├── taches.py         tâches programmées
 │   │   ├── methodes.py       méthodes apprises de tes avis

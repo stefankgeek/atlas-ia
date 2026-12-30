@@ -98,6 +98,15 @@ class GuideTests(ServerBase):
             self.post("/api/guide/objective", {"text": bad}, 400)
         self.assertEqual(len(self.state.direction.get()["objectives"]), 2)
 
+    def test_autonomie_locale(self):
+        self.state.teacher.configure({"local_only": True})
+        self.assertTrue(self.state.teacher.topics())                                     # domaines ajoutés par Atlas
+        self.assertFalse(self.step("objectif")["done"])                                  # ce n'est pas un objectif de la personne
+        s = self.step("professeur")
+        self.assertEqual((s["local"], s["obstacle"]), (True, ""))
+        self.post("/api/guide/objective", {"text": "Apprendre Python"})
+        self.assertEqual(self.step("objectif")["goals"], ["Apprendre Python"])
+
     def test_examen(self):
         self.run_row("echec", "Moteur coupé")
         self.assertEqual((self.step("examen")["done"], self.step("examen")["why"]), (False, "Moteur coupé"))

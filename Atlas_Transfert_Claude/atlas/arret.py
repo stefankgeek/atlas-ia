@@ -12,7 +12,7 @@ import time
 def running(state):
     """{nom affiché: fonction d'arrêt} de tout ce qui travaille en ce moment."""
     out, engine = {}, state.engine
-    for key, label in (("explorer", "Explorateur web"), ("sites", "Apprendre un site"), ("topics", "Lecture approfondie"), ("teacher", "Mode Professeur"), ("exam", "Examen"), ("lab", "Labo sécurité"), ("neurolab", "Laboratoire neuronal"), ("pcb", "Atelier PCB"), ("agent", "Agent")):
+    for key, label in (("explorer", "Explorateur web"), ("sites", "Apprendre un site"), ("topics", "Lecture approfondie"), ("teacher", "Mode Professeur"), ("exam", "Examen"), ("mistakes", "Erreurs corrigées"), ("tableau", "Tableau de notes"), ("lab", "Labo sécurité"), ("neurolab", "Laboratoire neuronal"), ("pcb", "Atelier PCB"), ("agent", "Agent")):
         job = getattr(state, key)
         if job.running:
             out[label] = lambda job=job: halt(job)
@@ -20,6 +20,8 @@ def running(state):
         out["Mini-datacenter"] = state.parc.halt
     if state.learner.running:
         out["Apprentissage web"] = state.learner.cancel_cycle.set
+    if state.skill_select.index.running:
+        out["Indexation des skills"] = state.skill_select.index.halt
     if state.studio.active:
         out["Studio autonome"] = state.studio.cancel_event.set
     if state.evolution.running:

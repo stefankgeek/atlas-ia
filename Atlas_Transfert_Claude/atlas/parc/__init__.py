@@ -23,7 +23,7 @@ from pathlib import Path
 
 from ..background import parse_object
 from ..worker import secure_write
-from . import appareil, echange, porte, sonnette
+from . import appareil, copies, echange, porte, sonnette
 from .strategie import MODES, Strategy, answer_time
 from .taches import Queue
 
@@ -84,6 +84,7 @@ class Parc:
         state.share.remote, state.share.hands, state.share.told = self.write, self.hands, self.say
         self.bell = sonnette.Bell(self)         # v0.63.0 : inviter un autre PC d'un clic
         self.exchange = echange.Exchange(self)  # v0.64.0 : ce qu'un PC apprend profite aux autres
+        self.copies = copies.Copies(self)       # v0.70.0 : récupérer ses IA depuis un autre PC
         if hasattr(state.cluster, "parc"):
             state.cluster.parc = self           # les PC reliés d'un clic donnent aussi leur avis dans « Réseau de calcul »
         self.last_chat, self.tested, self.last_speed = time.time(), set(), None     # last_speed : vitesse mesurée de la dernière réponse du chat
@@ -100,6 +101,7 @@ class Parc:
         Join.resume(self, True)
         self.bell.start()
         self.exchange.start()
+        self.copies.start()
 
     def close(self):
         self.closing.set()
@@ -108,6 +110,7 @@ class Parc:
         self.queue.cancel()
         self.child.close()
         self.bell.close()
+        self.copies.close()
         Join.quit(self)
         self._shut()
 
@@ -323,14 +326,18 @@ class Parc:
         return Join.find(self)
 
     def set_sharing(self, link, value):
+        self.set_link(link, "savoir", value)
+
+    def set_link(self, link, key, value):
+        """Un choix de la personne, gardé avec la liaison."""
         if link == "chez":
-            Join.adjust(self, savoir=value)
+            Join.adjust(self, **{key: value})
             return
         with self.lock:
             d = self.device(link)
             if "hash" not in d or d.get("page"):
                 raise ValueError("PC introuvable.")
-            d["savoir"] = value
+            d[key] = value
             self.save()
 
     def enable(self, i, on):
@@ -489,6 +496,10 @@ class Parc:
     def learn(self, i, data):
         """L'Atlas d'un PC relié compare ce qu'il sait avec celui-ci."""
         return self.exchange.answer(i, data)
+
+    def share_models(self, i, data):
+        """Un PC relié propose ses IA, ou prend un morceau d'une IA de ce PC."""
+        return self.copies.answer(i, data)
 
     def result(self, i, data):
         tid, value = str(data.get("id", "")), data.get("result")
@@ -890,6 +901,8 @@ class Parc:
             return {**self.bell.view(), "discussions": self.exchange.changed, **more}
         if name == "mesures":
             return {"rows": self.strategy.history()[::-1][:100]}
+        if name == "copies":
+            return self.copies.view()
         if name == "decouvrir":
             return self.discover()
         raise ValueError("Adresse inconnue.")
@@ -920,6 +933,15 @@ class Parc:
         if name == "savoir":
             self.exchange.configure(i, data.get("niveau"))
             return self.view()
+        if name == "ia-partage":
+            self.copies.allow(i, data.get("on") is True)
+            return self.copies.view()
+        if name == "ia-prendre":
+            left = self.copies.take_all(i) if data.get("tout") is True else self.copies.take(i, str(data.get("nom", "")))
+            return {**self.copies.view(), "refus": left or []}
+        if name == "ia-annuler":
+            self.copies.cancel(str(data.get("nom", "")))
+            return self.copies.view()
         if name == "activer":
             return self.enable(i, data.get("on") is True)
         if name == "preter":

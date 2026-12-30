@@ -19,7 +19,7 @@ def title(store, name):
         from .evolutive.inventer import matter_title
         _, matter, level = name.split("-")
         return f"{matter_title(matter)}, inventé par Atlas, niveau {level}"
-    return {"machines": "Quelle machine pour quelle tâche"}.get(name) or (tasks_data.get(name)["titre"] if name in tasks_data.TASKS else name)
+    return {"machines": "Quelle machine pour quelle tâche", "demandes": "Tes questions : reconnaître le calcul demandé"}.get(name) or (tasks_data.get(name)["titre"] if name in tasks_data.TASKS else name)
 
 
 def machine(net):
