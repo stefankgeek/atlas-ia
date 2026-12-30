@@ -11,6 +11,7 @@ Le guide « Premiers pas » t'emmène en six étapes : installer une IA, choisir
 Pourquoi: C'est le chemin le plus court pour avoir un Atlas qui répond. Rien ne démarre sans que tu appuies.
 Comment: Ouvre « Paramètres », puis « Premiers pas ». | Suis l'étape affichée, ou appuie sur « Passer cette étape ». | Reviens quand tu veux : Atlas retient ce qui est déjà fait.
 Exemple: Sur un PC neuf, commence par l'étape 1. Les étapes 5 et 6 ont besoin d'une IA installée.
+Conseil: Si l'autonomie locale est active dans « Mode Professeur », l'étape 6 marche sans objectif et sans IA en ligne.
 
 ## menu | Où se trouve chaque outil ?
 ouvre: -

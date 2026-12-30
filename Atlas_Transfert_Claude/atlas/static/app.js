@@ -3493,7 +3493,7 @@ loadProjects().catch(()=>{});
 (()=>{
   const TITLES={modele:"Une IA sur ton PC",niveau:"Sa liberté de parole",enligne:"Des IA gratuites en renfort",objectif:"Ton objectif",examen:"Son premier examen",professeur:"Sa première leçon"};
   const IDEAS=["Apprendre à programmer en Python, pas à pas","Créer un jeu simple avec Unity","M'aider à écrire des e-mails clairs"];
-  let data=null,step="",shown="",working=false,note="",timer=0,seen="";
+  let data=null,step="",shown="",working=false,note="",timer=0,seen="",sent=false;
   const get=id=>data.steps.find(s=>s.id===id);
   const settled=s=>s.done||s.skipped;
   const text=(t,cls)=>el("p",cls||"",t);
@@ -3506,7 +3506,7 @@ loadProjects().catch(()=>{});
   // Une action du guide : le bouton attend, l'erreur s'affiche dans le guide, puis l'état est relu.
   async function run(path,body,wait){
     working=true;note=wait||"";draw(true);let done="";
-    try{const r=await api(path,body||{});done=r.tested||""}catch(e){done=e.message}
+    try{const r=await api(path,body||{});done=r.tested||"";sent=path==="/api/guide/objective"}catch(e){done=e.message}
     working=false;note=done;await load(true);refreshStatus();
   }
   const action=(label,path,body,wait,cls="primary")=>{const b=button(label,()=>run(path,body&&body(),wait),cls);b.disabled=working;return b};
@@ -3575,7 +3575,7 @@ loadProjects().catch(()=>{});
     },
     professeur(s){
       const c=s.counts,total=c.deja_su+c.apprise+c.examen+c.a_trancher;
-      const out=[text("Atlas invente quelques exercices sur ton objectif. Ton IA y répond seule, puis deux IA en ligne donnent leur réponse. Si elles sont d'accord, ton IA retient la correction. Sinon, c'est toi qui choisis.")];
+      const out=[text(s.local?"L'autonomie locale est active : ton IA s'exerce sur des sujets qu'Atlas sait corriger lui-même, sans rien envoyer sur Internet.":"Atlas invente quelques exercices sur ton objectif. Ton IA y répond seule, puis deux IA en ligne donnent leur réponse. Si elles sont d'accord, ton IA retient la correction. Sinon, c'est toi qui choisis.")];
       if(s.running)return [...out,text((s.message||"Séance en cours")+"… Cela peut durer plusieurs minutes. Tu peux fermer le guide, mais laisse Atlas ouvert."),progress(undefined,"Séance en cours"),row(action("Arrêter","/api/teacher/stop",null,"Arrêt…","secondary"))];
       if(total){
         const parts=[[c.apprise,"correction apprise","corrections apprises"],[c.deja_su,"exercice déjà su","exercices déjà sus"],[c.examen,"question gardée pour le prochain examen","questions gardées pour le prochain examen"],[c.a_trancher,"réponse que tu dois choisir","réponses que tu dois choisir"]];
@@ -3583,7 +3583,7 @@ loadProjects().catch(()=>{});
       }else if(s.done)out.push(result("Ton IA a déjà suivi une séance."));
       if(s.why&&!total)out.push(text("La dernière séance n'a rien donné. "+s.why,"notice"));
       if(s.done)return [...out,row(open(c.a_trancher?"Choisir les réponses":"Voir le cahier d'exercices","teacher-open",c.a_trancher?"primary":"secondary"))];
-      const missing=["modele","objectif"].find(id=>!get(id).done)||(s.obstacle?"enligne":"");
+      const missing=["modele",...(s.local?[]:["objectif"])].find(id=>!get(id).done)||(s.obstacle?"enligne":"");
       if(missing)return [...out,text({modele:"Il faut d'abord une IA sur ton PC.",objectif:"Il faut d'abord un objectif.",enligne:"Il faut d'abord autoriser les IA en ligne."}[missing]),row(go(missing))];
       return [...out,row(action("Commencer la séance","/api/teacher/start",null,"Préparation de la séance…"))];
     },
@@ -3605,7 +3605,7 @@ loadProjects().catch(()=>{});
         text("Atlas crée des choses de lui-même : des notes, des skills, de petits réseaux. « Créations d'Atlas », dans le menu, te les montre comme des briques à éteindre, rallumer ou supprimer."),
         text("En bas du menu, « le noyau » dessine ton PC et tes appareils : qui est connecté, qui calcule, et quel agent travaille. Clique dessus pour le détail."),
         text("Tu refais souvent la même demande ? Écris « Crée un agent qui… » dans le chat : Atlas rédige la fiche, et un clic l'ajoute. Tu pourras ensuite lui confier un travail."),
-        row(button("Aller au chat",()=>{$("guide-dialog").close();$("prompt").focus()},"primary"),open("Confier un travail","agent-open"),open("Créer un agent","skills-open"),open("Voir ses créations","creations-open"),open("Mode Professeur","teacher-open"),open("Apprendre un site","site-open"),open("Atelier PCB","pcb-open"),open("Savoir technique","savoir-open"),open("Mini-datacenter","parc-open"),open("Belles voix","speech-open"))];
+        row(button("Aller au chat",()=>{$("guide-dialog").close();$("prompt").focus()},"primary"),open("Confier un travail","agent-open"),open("Créer un agent","skills-open"),open("Voir ses créations","creations-open"),open("Mode Professeur","teacher-open"),open("Apprendre un site","site-open"),open("Atelier PCB","pcb-open"),open("Savoir technique","savoir-open"),open("Mini-datacenter","parc-open"),open("Configuration","power-open"),open("Belles voix","speech-open"))];
     },
   };
   function row(...items){const r=el("div","button-row");r.append(...items);return r}
@@ -3630,9 +3630,9 @@ loadProjects().catch(()=>{});
       b.append(el("span","guide-number",s.done?"✓":String(i+1)),el("span","guide-name",TITLES[s.id]));b.setAttribute("aria-label","Étape "+(i+1)+" : "+TITLES[s.id]+(s.done?", faite":s.skipped?", passée":""));
       if(s.id===step)b.setAttribute("aria-current","step");li.append(b);return li;
     }));
-    const typed=$("guide-goal")?.value,focused=document.activeElement?.id==="guide-goal";
+    const goal=$("guide-goal"),typed=sent?"":goal?.value,focused=document.activeElement===goal&&goal,caret=goal?.selectionStart;sent=false;
     $("guide-title").textContent=step==="fin"?"C'est parti !":TITLES[step];$("guide-view").replaceChildren(...VIEWS[step](step==="fin"?null:get(step)));
-    if(typed&&$("guide-goal")&&!get("objectif").done){$("guide-goal").value=typed;if(focused)$("guide-goal").focus()}
+    if($("guide-goal")){if(typed)$("guide-goal").value=typed;if(focused){$("guide-goal").focus();$("guide-goal").setSelectionRange(caret,caret)}}   // effacé seulement une fois enregistré
     const s=step==="fin"?null:get(step),foot=$("guide-foot");foot.replaceChildren();
     if(!s)return;
     const busy=s.running||s.download?.active;

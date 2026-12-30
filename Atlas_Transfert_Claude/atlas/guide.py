@@ -68,7 +68,7 @@ class Guide:
         return {"done": "enligne" in self.config["reached"], "enabled": o.config["enabled"]}
 
     def _objective(self):
-        goals = self.state.teacher.topics()     # objectifs non atteints et sujets du Professeur, si la direction est appliquée
+        goals = self.state.teacher.wanted()     # objectifs non atteints et sujets du Professeur, si la direction est appliquée
         return {"done": bool(goals), "goals": goals[:3]}
 
     def _exam(self):
@@ -89,7 +89,7 @@ class Guide:
             self._reach("professeur")
         failed = next((r["why"] for r in rows if r["state"] == "echec" and r["why"]), "")
         return {"done": "professeur" in self.config["reached"], "running": t.running, "message": t.message, "obstacle": t.obstacle(),
-                "counts": counts, "why": failed}
+                "local": t.config["local_only"], "counts": counts, "why": failed}
 
     def status(self):
         engine = self.state.engine.status()

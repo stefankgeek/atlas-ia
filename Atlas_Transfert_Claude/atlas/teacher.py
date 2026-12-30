@@ -194,10 +194,14 @@ class Teacher(Job):
         self.thread.start()
 
     # ------------------------------------------------------------------ état
-    def topics(self):
+    def wanted(self):
+        """Objectifs et sujets écrits par la personne, sans les domaines que l'autonomie locale ajoute d'elle-même."""
         d = self.direction.get()
         goals = [o["text"] for o in d["objectives"] if o["state"] != "atteint"] if d["enabled"] else []
-        topics = list(dict.fromkeys(t for t in map(topic_text, goals + self.config["subjects"]) if t and not find_secret(t)))
+        return list(dict.fromkeys(t for t in map(topic_text, goals + self.config["subjects"]) if t and not find_secret(t)))
+
+    def topics(self):
+        topics = self.wanted()
         if self.config["local_only"]:
             domains = [d for t in topics if (d:=local_domain(t))]
             return list(dict.fromkeys(domains)) or list(LOCAL_DOMAINS)
