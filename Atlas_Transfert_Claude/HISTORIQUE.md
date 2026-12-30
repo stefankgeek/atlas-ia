@@ -48,6 +48,28 @@ Code : `atlas/place.py`, `atlas/ollama.py`, `atlas/load.py`, `atlas/arret.py`. T
 
 Code : `atlas/parc/releve.py`, `taches.py`, `apprentissage.py`, `appareil.py`. Tests : `tests/test_releve.py`. Mode d'emploi : fiche « Quand une machine s'éteint ».
 
+### Atlas gêne moins les petites IA
+
+Le « Tableau de notes » l'avait montré : gemma3:1b répondait moins bien dans Atlas que toute seule.
+
+- **La cause** : à « Combien font 48 × 37 ? Termine par une ligne… », Atlas joignait un agent de sécurité, deux skills et une fiche d'électronique. « Termine », « écris », « puis » ou « 30 » suffisaient à les choisir.
+- **Corrigé pour toutes les IA** : la façon de répondre, un nombre seul et une unité ne sont plus un sujet. Un seul mot commun, perdu dans la demande, ne choisit plus rien.
+- **Toute petite IA** (1,6 milliard de paramètres au plus) : consignes d'une phrase, aucun skill ni agent choisi tout seul, mode d'emploi des fichiers seulement si la demande en nomme un. Un agent choisi à la main sert toujours. Les autres IA gardent les consignes complètes.
+- **Tableau de notes** : une réponse coupée parce que tu écris dans le chat pouvait compter, sur un PC très occupé. Elle est toujours reposée.
+
+Mesuré dans le vrai Atlas, sous Linux et sur processeur, 40 questions par série :
+
+| IA | Avant | Après | Temps par réponse |
+|---|---|---|---|
+| gemma3:1b | 7, 6 et 7 | 9, 12 et 9 | 3 à 5 s, puis 1 s |
+| qwen3:1.7b | 24 | 26 et 24 | 12 s, puis 5 à 6 s |
+
+Seule, gemma3:1b fait 7 à 11 : Atlas ne la gêne plus, mais ne l'aide pas non plus. Pour qwen3:1.7b, l'écart peut venir du hasard.
+
+Limites : aucune grande IA essayée. Elles ne changent que par des skills et des fiches moins souvent joints à tort.
+
+Code : `atlas/skill_select.py`, `atlas/savoir/__init__.py`, `atlas/comprehension.py`, `atlas/assistant.py`, `atlas/ollama.py` (`tiny`). Tests : `tests/test_petite_ia.py`.
+
 ### Des pièces comme en vrai
 
 - **L'essai est refait jusqu'à 6 fois** avec des pièces un peu différentes, une alimentation à 5 % près et de 5 à 45 °C. Atlas dit si le circuit marche toujours, et ce qui change sinon.

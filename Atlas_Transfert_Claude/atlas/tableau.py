@@ -245,6 +245,9 @@ class Scoreboard(Job):
             finally:
                 self.memory.brief.pop(chat, None)
             seconds = time.monotonic() - begin
+            while self.share.holder is self:       # v0.71.0 : la réponse part juste avant que le moteur soit rendu, et ``cut`` n'est connu qu'ensuite
+                self.check()
+                time.sleep(0.01)
             self.check()
             if self.cut or code == 409 or str(data.get("error", "")).startswith("Conversation "):      # effacée si la personne en ouvre une éphémère
                 continue

@@ -941,3 +941,15 @@ Autre moteur local : flux, images, outils (v0.71.0-exp), 30/12/2026 :
 - Réglage « Images » essayé dans Chromium sur un vrai serveur Atlas, en 1180 et 390 pixels.
 - Simulé : refus des outils, suite d'une réponse coupée, réflexion, pannes du moteur.
 - NON vérifié : Strata lui-même, Windows, la carte AMD, vLLM et SGLang.
+
+Petites IA moins gênées (v0.71.0-exp), 30/12/2026 :
+- Suite complète sous Linux, fichier par fichier, sans PyTorch : 1 738 tests, aucun échec, 52 ignorés.
+- Vrai Atlas et vrai Ollama, 4 cœurs sans carte graphique, 40 questions par série. gemma3:1b : 7, 6 et 7 avant, 9, 12 et 9 après. qwen3:1.7b : 24 avant (une série), 26 et 24 après (deux séries).
+- Une réponse du tableau de notes coupée par la personne était parfois comptée : 5 essais sur 24 sur une machine chargée, aucun sur 32 après correction.
+- NON vérifié : une grande IA, le vrai PC Windows, une toute petite IA dans une longue discussion ou avec des fichiers joints.
+
+v0.71.0-exp (tout réuni), 30/12/2026 :
+- PR 73 à 78 réunies : 1 801 tests sous Linux avec un vrai PyTorch, aucun échec, 24 ignorés.
+- Les entrées du menu s'ouvrent dans Chromium en 1280 et 390 pixels, sans moteur d'IA : aucune erreur, aucun débordement.
+- Rencontre de deux nouveautés réparée : la mémoire pleine d'un autre moteur local ne fait plus réduire ni redémarrer Ollama, et le message le nomme encore.
+- NON vérifié : le vrai PC Windows et sa carte AMD, deux vrais PC reliés, une grande IA.

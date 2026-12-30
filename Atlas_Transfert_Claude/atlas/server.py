@@ -47,6 +47,7 @@ from .installed import Installed
 from .routeur import Router, detect
 from .uncensored import LEVELS, ask_first, choose, is_uncensored, stronger
 from . import vision
+from .page import wants_page
 from .lessons import Lessons
 from .neural_live import paquets
 
@@ -1518,10 +1519,13 @@ class Handler(BaseHTTPRequestHandler):
                             self.state.progress="Experts réseau : demandes parallèles…"
                             advice=self.state.cluster.consult(user)
                     skills_context,skills_used="",[]
+                    # v0.71.0 : une toute petite IA perd le fil sous de longues consignes ; elle ne reçoit que l'agent choisi par la personne, ou de quoi faire une page.
+                    tiny=not online and not user.strip().startswith("=") and hasattr(self.state.engine,"tiny") and self.state.engine.tiny(model)
+                    picked=str(data.get("agent","auto"))
                     project_block=block if pid and not online and not user.strip().startswith("=") else ""
-                    if not online and not user.strip().startswith("=") and data.get("skills_mode","auto")!="off":
+                    if not online and not user.strip().startswith("=") and data.get("skills_mode","auto")!="off" and (not tiny or picked not in ("auto","none","") or wants_page(user)):
                         self.state.progress="Choix des skills et de l'agent…"
-                        agent,chosen=self.state.skill_select.select(user,str(data.get("agent","auto")),num_ctx=num_ctx or 8192,history=m.messages(cid))
+                        agent,chosen=self.state.skill_select.select(user,picked,num_ctx=num_ctx or 8192,history=m.messages(cid))
                         skills_context=context_block(agent,chosen,num_ctx or 8192)
                         skills_used=([agent] if agent else [])+chosen if skills_context else []
                         if skills_used and not brief and cid not in evo.config.get("excluded_chats",[]):self.state.skill_select.choices.used([x["id"] for x in skills_used])
@@ -1577,7 +1581,7 @@ class Handler(BaseHTTPRequestHandler):
                         inventory=lambda:fidelite.inventory(self.state,model),
                         keep_picture=None if brief else lambda name,raw:card(self.state.files.upload(name,fidelite.to_b64(raw))),
                         coherence_mode=self.state.hub.mode if not team and data.get("skills_mode","auto")!="off" and not is_uncensored(model) else "eco",
-                        excluded_chats=evo.config.get("excluded_chats",[]),mistakes=self.state.mistakes)
+                        excluded_chats=evo.config.get("excluded_chats",[]),mistakes=self.state.mistakes,tiny=tiny)
                     if again:meta["files_again"]=[f["name"] for f in again]
                     if not user.strip().startswith("="):
                         meta["llm"]=True

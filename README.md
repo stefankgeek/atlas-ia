@@ -28,6 +28,7 @@ La fenêtre de démarrage et la page du téléphone prennent aussi le thème cho
 - **Ton projet reste lu** : les fichiers joints plus tôt sont [relus quand tu en reparles](docs/MANUEL.md#joindre-fichier). Une réponse partie en chinois est refaite en français.
 - **Mémoire pleine** : Atlas mesure la place libre sur la carte, réduit ses réglages et nomme les programmes qui la prennent, au lieu d'afficher une erreur.
 - **Un réseau de PC qui continue** : si une machine s'éteint en plein entraînement, [une autre reprend](docs/MANUEL.md#parc-releve) au dernier point gardé, même quand c'est ton PC principal.
+- **Petites IA moins gênées** : Atlas ne joint plus de skill ni de fiche sans rapport avec ta question, et donne des [consignes courtes](docs/MANUEL.md#petite-ia) aux toutes petites IA.
 - **Simulation électronique plus vraie** : [pièces dans leurs tolérances](docs/MANUEL.md#pcb-realiste), pile qui faiblit, moteur qui force au démarrage.
 - **Consoles dépannées pas à pas** : [une question à la fois](docs/MANUEL.md#diagnostic-console), avec tes mesures.
 - **Un autre moteur local** (Strata, llama.cpp, vLLM) affiche sa réponse au fur et à mesure et accepte images et outils.
@@ -472,6 +473,7 @@ Menus « Mes IA installées », « Catalogue IA » et « Diagnostics & modèles 
 | [Comparer deux IA](docs/MANUEL.md#comparer-ia) | La même question posée à deux IA installées, avec leurs vitesses. |
 | [Supprimer une IA](docs/MANUEL.md#supprimer-ia) | La poubelle rouge libère la place sur le disque, après une question. |
 | [Catalogue](docs/MANUEL.md#catalogue) | Une sélection d'IA récentes, en vert, orange ou rouge selon ton PC. |
+| [Toute petite IA](docs/MANUEL.md#petite-ia) | Atlas lui donne des consignes courtes : les longues lui font perdre le fil. |
 | [La meilleure IA pour mon PC](docs/MANUEL.md#meilleure-ia) | Trois modes : Économique, Équilibré, Performance maximale. |
 | [Chercher une autre IA](docs/MANUEL.md#chercher-ia) | Cherche sur Hugging Face, montre les tailles et la version conseillée. |
 | [Ajouter une source](docs/MANUEL.md#sources-ia) | Un éditeur, un dépôt Hugging Face ou une IA d'Ollama. |

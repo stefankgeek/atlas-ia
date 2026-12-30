@@ -30,6 +30,16 @@ Comment: Ouvre « Catalogue IA ». | Choisis « Économique », « Équilibré �
 Exemple: Avec une carte de 16 Go, « Performance maximale » propose Qwen3.8 27B compacte (13 Go).
 Conseil: « Économique » libère la mémoire 2 minutes après la dernière réponse et garde moins de texte en tête. « Performance maximale » garde l'IA chargée 30 minutes.
 
+## petite-ia | Se servir d'une toute petite IA
+questions: atlas avec une toute petite ia ; ma petite ia répond mal ; pourquoi ma petite ia n'a pas de skill ; gemma 1b dans atlas ; ia pour un vieux pc
+mots: toute petite ia gemma 1b qwen 0.6b léger vieux pc consignes courtes
+voir: catalogue choix-automatique tableau-notes
+Une toute petite IA (1,6 milliard de paramètres au plus, comme gemma3:1b) reçoit d'Atlas des consignes très courtes. Les longues lui font perdre le fil.
+Pourquoi: Avec les consignes complètes, gemma3:1b répondait moins bien dans Atlas que toute seule.
+Comment: Rien à régler : Atlas lit la taille de l'IA. | Elle ne reçoit pas de skill ni d'agent choisi tout seul. Un agent que tu choisis dans la discussion sert toujours. | Le mode d'emploi des fichiers ne lui est donné que si ta demande nomme un fichier, par exemple « PDF » ou « Excel ».
+Exemple: « Combien font 48 × 37 ? » lui arrive presque seule. Avant, Atlas y joignait un agent et deux skills sans rapport.
+Conseil: Elle reste une toute petite IA : elle se trompe souvent. Prends-en une plus grande dès que ton PC le permet. Les IA plus grandes gardent les consignes complètes.
+
 ## chercher-ia | Chercher une autre IA
 ouvre: catalogue-open
 fenetre: catalogue-dialog

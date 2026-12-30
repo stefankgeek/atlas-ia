@@ -24,7 +24,7 @@ from pathlib import Path
 FOLDER = Path(__file__).parent
 FIELDS = ("mots", "pieces", "danger")
 EMPTY = set("avec dans pour faire fais comment quel quelle quels quelles est sont une des les mon ton son qui que quoi sur pas plus bien tout tous peux peut veux etre avoir marche entre sans sous cette elle vous nous leur donc "
-            "alors bonjour merci crée cree aide moi circuit carte atlas the and".split())
+            "par ses mes tes ces nos vos aux chacun chacune entre alors bonjour merci crée cree aide moi circuit carte atlas the and".split())
 # Mots courants seuls trop vagues : ils ne suffisent pas à dire que la demande parle d'électronique.
 VAGUE = {w[:6] for w in "chauffe image ecran signal lampe lumiere telephone ordinateur machine four eau liquide feu pile disque ligne lignes couleur bruit son chaud froid lent lente morte mort charge batterie methode ordre etapes piece pieces reference "
          "schema mode eteint allume bouton remplacer solution alternative chercher recherche trouver ventilateur poussiere cafe calcaire filtre courroie moteur regler securite danger regles main pro slim bleu bleue jaune blanche rouge orange "
@@ -33,13 +33,16 @@ VAGUE = {w[:6] for w in "chauffe image ecran signal lampe lumiere telephone ordi
          "actif adresse ajouter allumer allumage appel appuis attention autonomie avant bilan bus cablage cahier calcul calculer chaleur commencer comparer concevoir conflit contre convertir couper deduire dessin dessiner deux dimensions distance double duree emploi "
          "entree entrees envers essais etapes eviter faces formule formules gain gros humidite isoler largeur libre lire logique longue lumiere luminosite maximum meme minimum minute montage moyen niveau ouvert parallele passer passif perdre perdue perte petit petits "
          "piegeux place placement placer plage plan plusieurs point points portee pose poser pretes prevoir projet quart reduire regler regle relecture repos reserve retour rotation roue ruban seize select sens sept serial serie servir seuil suppression supprimer total trace tracer "
-         "trous type usage utile verifier vers via vin vitesse vraiment personne choix ".split()}
+         "trous type usage utile verifier vers via vin vitesse vraiment personne choix "
+         # v0.71.0 : façon de répondre, et non sujet : « termine par une ligne courte », « écris seulement le résultat ».
+         "ecris ecrire reponse reponds repondre termine terminer commence contient seule seulement courte possible connue connu phrase mot mots resultat texte ".split()}
 
 # Un appareil seul ne dit pas qu'il est en panne (« quel jeu acheter sur Switch ») : il faut un deuxième mot utile.
 PRODUCTS = set("ps1 ps2 ps3 ps4 ps5 psp xbox xbox360 switch switch2 wii gameboy game boy ninten playst arduin raspbe esp32 nes snes megadr dreamc gamecu consol manett".split())
 TOPIC = {w[:6] for w in "electronique electrique electricite composant resistance condensateur transistor mosfet diode regulateur soudure souder dessouder multimetre oscilloscope panne depanner depannage reparer reparation "
          "datasheet pcb microcontroleur arduino esp32 raspberry alimentation relais fusible disjoncte varistance triac thyristor capteur demonter bobine inductance optocoupleur amplificateur oscillateur firmware bios gpio uart i2c spi "
          "volts ohms amperes ampere watts connecteur nappe".split()}
+UNITS = {"volts", "ohms", "ampere", "watts"}      # v0.71.0 : une unité accompagne un sujet, elle n'en est pas un
 # v0.58.0 : mots d'électronique qui ont aussi un sens courant (alimentation saine, bobine de fil, relais 4 × 100 m). Seuls, ils ne prouvent rien.
 DOUBLE = {w[:6] for w in "resistance alimentation relais bobine composant electrique electricite connecteur nappe demonter capteur reparer reparation".split()}
 # Mots d'une suite de conversation : ils ne changent pas de sujet.
@@ -77,6 +80,7 @@ def roots(text):
     plain = re.sub(r"\b(ps|xbox|switch|play ?station) ?(\d)\b", lambda m: ("ps" if m[1].startswith(("ps", "play")) else m[1]) + m[2], plain)   # « ps 5 », « playstation 5 »
     # v0.58.0 : « connecté » n'est pas un connecteur, ni « composition » un composant.
     plain = re.sub(r"\b(?:re|de)?connect(?!eur)[a-z]*|\bcompos(?!ant)[a-z]*", lambda m: "relier" if "connect" in m[0] else "former", plain)
+    plain = re.sub(r"\brepara", "repare", plain)          # v0.71.0 : « répare » et « réparation » sont un seul mot utile, pas deux
     found = (w for w in re.findall(r"[a-z0-9]+", plain) if len(w) > 2 or re.search(r"\d", w) and len(w) > 1)
     out = {w if re.search(r"\d", w) else w[:6] for w in found if w not in EMPTY}
     return out | {family for w in out if re.search(r"\d\d", w) for start, family in IRREGULAR.items() if re.fullmatch(start + r"\d+[a-z]*", w)}
@@ -127,16 +131,17 @@ def find(text, limit=3, domains=(), pieces=(), floor=5.0, strict=True):
     """Fiches utiles à cette demande, la meilleure d'abord. ``pieces`` : types de composants du circuit. Rien plutôt qu'une fiche hors sujet.
     ``strict=False`` : recherche faite exprès par la personne, un seul mot suffit."""
     strong, weak, title, rare = _index()
-    words, kinds, hits, last = roots(text), set(pieces), [], []
+    # v0.71.0 : « 30 » dans « 3 heures et 30 minutes » n'est pas une référence ; « 7805 » et « 555 » en sont une.
+    words, kinds, hits, last = {w for w in roots(text) if not re.fullmatch(r"\d{1,2}|\d+00", w)}, set(pieces), [], []
     for k, s in sheets().items():
         if domains and s["domaine"] not in domains:
             continue
         good, same = words & strong[k], kinds & set(s["pieces"].split())
         score = sum(rare[w] * (3 if w in title[k] else 2) for w in good) + sum(rare[w] * 0.5 for w in words & weak[k]) + 4 * len(same)
-        sure = good - VAGUE
+        sure = good - VAGUE - UNITS
         # v0.58.0 : un mot isolé ne suffit que s'il est propre à l'électronique ou s'il est une référence ; sinon il en faut un deuxième.
         proof = {w for w in sure - PRODUCTS if w in TOPIC - DOUBLE or re.search(r"\d", w)}
-        enough = proof and (len(sure) > 1 or not words & PRODUCTS) or sure - PRODUCTS and len(good) > 1 or good & PRODUCTS and len(good) > 1
+        enough = proof and (len(sure) > 1 or not words & PRODUCTS) or sure - PRODUCTS and len(good - UNITS) > 1 or good & PRODUCTS and len(good) > 1
         if score >= floor and (not strict and good or enough or same):
             hits.append((score, k))
         elif score >= floor and "charge" in good and len(good & title[k]) > 1:

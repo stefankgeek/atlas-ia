@@ -3,6 +3,7 @@ import atexit
 import contextlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import threading
@@ -19,6 +20,7 @@ from .uncensored import MODELS as UNCENSORED, is_uncensored
 
 PORT = 11435
 BASE = f"http://127.0.0.1:{PORT}"
+TINY = 1.6e9                   # v0.71.0 : paramètres au plus d'une « toute petite IA » (gemma3:1b, qwen3:0.6b, llama3.2:1b)
 # Ne jamais envoyer une requête locale à un proxy système.
 LOCAL = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
@@ -350,6 +352,19 @@ class Engine(Installer):
 
     def tags(self):
         return [m["name"] for m in self.model_items()]
+
+    def tiny(self, name):
+        """v0.71.0 : une toute petite IA perd le fil sous de longues consignes ; Atlas lui en donne de courtes. Au moindre doute, non."""
+        try:
+            row = next((m for m in self.model_items() if m["name"] == name), None)
+        except (OllamaError, OSError, ValueError):
+            return False
+        if not row:
+            return False
+        said = re.fullmatch(r"([\d.]+) ?([MB])", str((row.get("details") or {}).get("parameter_size") or ""))
+        if said:
+            return float(said[1]) * (1e6 if said[2] == "M" else 1e9) <= TINY
+        return 0 < float(row.get("size", 0) or 0) <= TINY * 0.6      # poids en 4 bits : un peu plus d'un demi-octet par paramètre
 
     def resolve(self, requested, ctx=0, predict=0):
         items=self.model_items();hw=self.refresh_hardware()
