@@ -23,6 +23,12 @@ La fenêtre de démarrage et la page du téléphone prennent aussi le thème cho
 
 > **Projet expérimental.** Les versions portent le suffixe `-exp`. Lis [Ce qui est vérifié](#ce-qui-est-vérifié-et-ce-qui-ne-lest-pas) avant de t'y fier.
 
+## Nouveautés de la 0.73 (expérimentale)
+
+- **Skills et agents triés par ton IA** : elle [relit toute la liste](docs/MANUEL.md#relire-fiches) et dit lesquels sont conseillés, à vérifier ou déconseillés. Tu allumes ou éteins d'un clic.
+- **Mémoire triée** : la [même relecture](docs/MANUEL.md#relire-memoire) pour les fiches d'Atlas, les pages lues et tes documents, avec les doubles trouvés sans IA. Rien n'est supprimé.
+- **« Reprends tout le code »** garde le projet de la discussion et [suit les sites appris](docs/MANUEL.md#memoire-chat), au lieu de ramener un autre dossier.
+
 ## Nouveautés de la 0.72 (expérimentale)
 
 - **Des réponses jusqu'au bout** : une [longue réponse](docs/MANUEL.md#reponse-maximale) reprend au caractère près, presque sans pause, et une fin en plein code est relancée.
@@ -415,6 +421,7 @@ Pour créer les tiens, écris « Crée un agent qui relit mes devis » dans la d
 | Fonction | Ce qu'elle fait |
 |---|---|
 | [Trouver et activer](docs/MANUEL.md#skills-activer) | Cherche dans la bibliothèque et active ce qui te sert, ou toute la liste d'un coup. |
+| [Faire relire skills et agents](docs/MANUEL.md#relire-fiches) | Ton IA locale lit toutes les fiches de la liste et dit lesquelles sont conseillées, à vérifier ou déconseillées. Tu allumes ou éteins ensuite d'un clic. |
 | [Créer dans la discussion](docs/MANUEL.md#creer-discussion) | Une phrase, puis « Ajouter à Atlas ». Une bonne réponse devient aussi un skill en un clic. |
 | [Demander à Atlas](docs/MANUEL.md#demander-skill) | La même chose depuis la fenêtre « Skills & agents ». |
 | [Écrire soi-même](docs/MANUEL.md#skill-creer) | Un formulaire guidé, avec des modèles prêts à remplir. |
@@ -591,6 +598,7 @@ elles ne modifient pas le modèle.
 | [Ajouter une connaissance](docs/MANUEL.md#ajouter-note) | Une note avec un titre, retrouvée quand elle est utile. |
 | [Importer des documents](docs/MANUEL.md#importer-documents) | Garde tes documents, ou un dossier entier avec ses sous-dossiers, en mémoire pour toutes les conversations. |
 | [Retrouver une note](docs/MANUEL.md#filtrer-notes) | Filtre, modifie ou supprime ce qui est enregistré. |
+| [Faire relire la mémoire](docs/MANUEL.md#relire-memoire) | Ton IA locale trie les fiches d'Atlas, les pages lues et tes documents : bon, douteux, hors sujet ou en double. Tu éteins ensuite d'un clic, sans rien supprimer. |
 
 #### Mode Professeur et Examen
 

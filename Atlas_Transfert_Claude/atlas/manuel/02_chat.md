@@ -177,7 +177,7 @@ Cochée, Atlas cherche les passages utiles à ta question dans tes notes, tes do
 Pourquoi: Il répond avec tes informations à toi, pas seulement avec ce qu'il a appris.
 Comment: Appuie sur « Options », sous la zone de texte. | Laisse la case cochée en général. | Décoche-la pour une réponse neutre, sans tes notes.
 Exemple: « Quelles sont les conventions de mon projet ? » a besoin de la mémoire.
-Conseil: Les mots rares comptent plus que les mots courants : nomme ton projet, par exemple « XEL », et Atlas cherche d'abord dans son dossier. Une page lue sur le web n'est jointe que si elle partage plusieurs mots avec ta question. Si tu cites une référence, comme « ESP32 », un document qui n'en parle pas est écarté. Les titres utilisés sont sous la réponse. Si une note n'a rien à y faire, supprime-la dans « Mémoire locale », ou décoche la case.
+Conseil: Les mots rares comptent plus que les mots courants : nomme ton projet, par exemple « XEL », et Atlas cherche d'abord dans son dossier. C'est le contenu d'un document qui compte, pas son nom, sauf si tu écris ce nom en entier, comme « fxmanifest.lua ». Nomme un site appris, par exemple « fastermp.app », et il lit d'abord ses fiches. « Reprends tout le code » garde le projet et les sites de la discussion. Une page lue sur le web n'est jointe que si elle partage plusieurs mots avec ta question. Si tu cites une référence, comme « ESP32 », un document qui n'en parle pas est écarté. Les titres utilisés sont sous la réponse. Si une note n'a rien à y faire, supprime-la dans « Mémoire locale », ou décoche la case.
 
 ## non-censure | Le niveau : Normal, Non censuré ou Extrême
 reglages: freedom

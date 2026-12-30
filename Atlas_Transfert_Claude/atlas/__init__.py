@@ -1,5 +1,5 @@
 """Atlas-MoE Local Ultimate."""
-__version__="0.72.0-exp"
+__version__="0.73.0-exp"
 
 from .tls import install as _install_tls
 _install_tls()                                   # avant tout téléchargement, dans chaque programme d'Atlas
