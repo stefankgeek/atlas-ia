@@ -718,7 +718,7 @@ class Connectors:
     def rest(self, idle=None):
         now = time.monotonic()
         with self.lock:
-            tired = [k for k, s in self.servers.items() if s.alive() and not s.busy and now - s.used > (IDLE if idle is None else idle)]
+            tired = [k for k, s in self.servers.items() if s.alive() and not s.busy and now - s.used >= (IDLE if idle is None else idle)]
         for sid in tired:
             srv = self.servers.get(sid)
             if srv and not srv.busy:

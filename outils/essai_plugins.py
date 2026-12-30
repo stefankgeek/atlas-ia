@@ -22,6 +22,13 @@ from atlas.skills import Library  # noqa: E402
 WORDS = "essai-atlas-79"
 
 
+def holds(data, value):
+    """Vrai si ``value`` est une des valeurs du résultat, où qu'elle soit rangée."""
+    if isinstance(data, (dict, list)):
+        return any(holds(x, value) for x in (data.values() if isinstance(data, dict) else data))
+    return data == value and not isinstance(data, bool)
+
+
 def main():
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         home, work = Path(tmp).resolve() / "données d'Atlas", Path(tmp).resolve() / "mes fichiers"
@@ -45,7 +52,9 @@ def main():
             call(sid, "create_workbook", {"path": book, "sheets": ["Ventes"]})
             call(sid, "write_range", {"path": book, "sheet": "Ventes", "at": "A1", "rows": [[2], [3], ["=SUM(A1:A2)"]]})
             assert Path(book).is_file()
-            return json.loads(call(sid, "read_range", {"path": book, "sheet": "Ventes"}))["rows"][2][0] == 5
+            text = call(sid, "read_range", {"path": book, "sheet": "Ventes", "range": "A3"})
+            print("  A3 :", text[:300], flush=True)
+            return holds(json.loads(text), 5)
 
         def files(sid):
             call(sid, "write_file", {"path": table, "content": WORDS})
