@@ -227,12 +227,36 @@ reglages: attach-files
 montre: .attach-button
 questions: joindre un fichier ; envoyer un pdf ; envoyer une photo ; analyser un excel ; taille maximum d'un fichier ; joindre un zip ou un rar ; lire un pdf scanné ; glisser un fichier dans le chat ; coller une capture d'écran ; voir la miniature d'un fichier ; la miniature ne s'affiche pas ; aperçu d'un word
 mots: pièce jointe trombone pdf word excel powerpoint image photo capture glisser déposer coller miniature vignette aperçu zip rar scan
-voir: formats-fichiers fichier-protege images-vision mes-fichiers
+voir: joindre-dossier formats-fichiers fichier-protege images-vision mes-fichiers
 Glisse des fichiers sur la fenêtre d'Atlas : PDF, Word, Excel, PowerPoint, archives, code ou images. Une miniature montre le contenu de chacun.
 Pourquoi: Tu vérifies d'un coup d'œil que c'est le bon fichier, avant et après l'envoi, et quand tu rouvres la conversation. Les miniatures sont faites sur ton PC.
 Comment: Glisse tes fichiers n'importe où sur le chat, ou choisis-les avec le trombone (10 par message, 25 Mo maximum chacun). | Pour une capture d'écran, appuie sur Ctrl+V. | Clique sur une miniature pour l'agrandir, ou sur sa croix pour la retirer. | Écris ce que tu veux en faire, puis envoie.
 Exemple: Joins ton projet, puis écris plus tard « tu as trop simplifié le code » : Atlas relit les fichiers sans que tu les joignes de nouveau. Joins un tableau Excel et demande « Fais un graphique des ventes par mois ».
 Conseil: Si un fichier est trop long pour l'IA, elle en reçoit le plan, le début et les passages liés à ta demande, et « Remarques » le signale. La ligne « Fichiers relus » montre ceux repris d'un message précédent. La miniature montre la première page, feuille ou diapositive. Atlas la dessine lui-même, sans Office : le contenu est le bon, la mise en page peut différer un peu. Pour les tableaux, Atlas calcule les sommes et les moyennes : elles sont exactes.
+
+## joindre-dossier | Joindre un dossier entier
+reglages: attach-folder
+montre: .attach-list
+questions: joindre un dossier ; mettre un répertoire dans la discussion ; envoyer un projet complet ; donner un dossier avec ses sous-dossiers ; glisser un dossier dans le chat ; faire lire tout mon code à atlas ; mes fichiers ou joindre un dossier
+mots: dossier répertoire arborescence sous-dossier projet code complet joindre glisser xel
+voir: dossier-complet joindre-fichier coder-dossier importer-documents
+Donne à Atlas un dossier de ton PC, avec tous ses sous-dossiers, dans la discussion en cours.
+Pourquoi: Tu n'as plus à choisir les fichiers un par un. Atlas travaille sur une copie : ton dossier d'origine n'est jamais modifié.
+Comment: Appuie sur le bouton « Joindre un dossier », juste après le trombone, et choisis ton dossier. Tu peux aussi le glisser sur le chat. | Si une fenêtre demande de confirmer l'envoi des fichiers, accepte : ils restent sur ton PC. | Attends la fin de la lecture, écris ta demande, puis envoie. | Lis « Remarques » sous la réponse : Atlas y nomme les fichiers que l'IA a lus.
+Exemple: Joins le dossier « XEL », puis écris « Regarde src/server/init.server.luau et ajoute un pistolet, sans rien simplifier ».
+Conseil: Un gros projet ne tient pas dans une IA. À chaque message, elle reçoit la liste des fichiers et le contenu de ceux qui parlent le plus de ta demande : nomme ceux qui comptent. Pour changer tout un projet, utilise plutôt « Confier un travail ». Maximum : 3 000 fichiers et 100 Mo, 25 Mo par fichier. Atlas laisse de côté les fichiers « .env » (mots de passe), les dossiers techniques comme « .git » ou « node_modules », et les dossiers vides. « Mes fichiers » est autre chose : ce sont les fichiers qu'Atlas a créés.
+
+## dossier-complet | Reprendre un dossier complet en .zip
+montre: .folder-card
+ouvre: -
+questions: récupérer un dossier complet en zip ; télécharger tout le projet ; recevoir plusieurs fichiers avec leurs dossiers ; garder l'arborescence ; télécharger tous les fichiers d'une réponse ; reprendre mon projet modifié ; une archive doit contenir au moins un fichier ; le zip est vide ; je ne peux pas télécharger le zip
+mots: dossier répertoire zip arborescence projet complet télécharger tout rendre reprendre
+voir: joindre-dossier telecharger creer-document coder-dossier
+Quand Atlas écrit plusieurs fichiers, il te les rend dans un seul .zip, chacun dans son dossier.
+Pourquoi: Tu décompresses, et tout est déjà à sa place. Si tu avais joint un dossier, tu le retrouves entier : les fichiers changés sont remplacés, les autres sont intacts.
+Comment: Joins ton dossier, ou demande un projet de plusieurs fichiers. | Sous la réponse, ouvre « Voir les fichiers » pour les vérifier. | Appuie sur « Télécharger le dossier (.zip) », choisis où l'enregistrer, puis « Télécharger ». | Lis le bilan : fichiers modifiés, ajoutés, ou bien plus courts que l'original.
+Exemple: « Crée un petit jeu en Python avec un dossier src, un dossier tests et un README » : tu reçois un .zip avec ces dossiers. Tu peux aussi écrire ensuite « Mets tout dans un zip ».
+Conseil: Si Atlas change ton projet en plusieurs messages, le dernier .zip contient tous les changements de la discussion. Un fichier « bien plus court que l'original » a peut-être été simplifié : compare-le avant de remplacer le tien. Un fichier coupé avant la fin n'est pas mis dans le dossier. Si l'IA annonce un .zip vide, Atlas y réunit lui-même les fichiers qu'elle a écrits et nommés. S'il n'en trouve aucun, demande-lui d'écrire chaque fichier en entier, avec son nom. WinZip n'est pas nécessaire : Windows ouvre les .zip.
 
 ## formats-fichiers | Quels fichiers Atlas sait lire et créer
 montre: -
@@ -248,12 +272,12 @@ Conseil: Si une archive RAR ou 7z ne s'ouvre pas, ou si Atlas signale qu'il y ma
 ## creer-document | Créer un PDF, un Word ou une archive
 montre: .file-block
 ouvre: -
-questions: créer un pdf ; faire un document word ; exporter une réponse en pdf ; télécharger tous les fichiers ; créer un zip ; voir un fichier avant de le télécharger ; atlas peut-il faire un tableau excel
+questions: créer un pdf ; faire un document word ; exporter une réponse en pdf ; créer un zip ; voir un fichier avant de le télécharger ; atlas peut-il faire un tableau excel
 mots: créer fabriquer pdf word excel powerpoint zip télécharger exporter document
-voir: formats-fichiers telecharger mes-fichiers apercu-artefact
+voir: dossier-complet formats-fichiers telecharger mes-fichiers apercu-artefact
 Demande un document dans le chat : Atlas l'écrit et te montre une miniature du vrai fichier, prêt à télécharger.
 Pourquoi: Titres, listes, tableaux et accents sont mis en page. Tout se fait sur ton PC, sans service en ligne.
-Comment: Dis le format voulu : « en PDF », « dans un Excel », « dans un ZIP ». | Clique sur la miniature pour l'agrandir. « Voir le texte écrit par Atlas » montre tout le contenu. | Appuie sur « Télécharger », ou sur « Enregistrer dans Mes fichiers ». | « Exporter en PDF », sous n'importe quelle réponse, en fait un PDF. | « Tout télécharger » apparaît quand une réponse contient plusieurs fichiers.
+Comment: Dis le format voulu : « en PDF », « dans un Excel », « dans un ZIP ». | Clique sur la miniature pour l'agrandir. « Voir le texte écrit par Atlas » montre tout le contenu. | Appuie sur « Télécharger », ou sur « Enregistrer dans Mes fichiers ». | « Exporter en PDF », sous n'importe quelle réponse, en fait un PDF. | Plusieurs fichiers dans une réponse : « Télécharger le dossier (.zip) » les réunit, avec leurs dossiers.
 Exemple: « Fais-moi un PDF d'une page sur les volcans, avec un tableau des cinq plus hauts. »
 Conseil: Relis tout le contenu avant de télécharger : la miniature ne montre que la première page, et une IA peut se tromper. Un graphique devient un tableau de chiffres dans le PDF.
 
@@ -369,6 +393,7 @@ C'est le dossier où Atlas enregistre les fichiers qu'il crée pour toi : Docume
 Pourquoi: Tout ce qu'Atlas crée pour toi se retrouve au même endroit. Il n'écrit ailleurs que si tu le demandes, avec « Télécharger » par exemple.
 Comment: Appuie sur l'icône de dossier à côté du micro. | « Joindre » ajoute un fichier à ton prochain message pour le relire ou le modifier. | « Télécharger » en enregistre une copie, telle quelle ou compressée, dans le dossier de ton choix. | Coche plusieurs fichiers, ou « Tout choisir », pour les télécharger ensemble.
 Exemple: Un fichier remplacé est d'abord copié dans le sous-dossier .versions : tu peux le reprendre.
+Conseil: Pour donner à Atlas un dossier de ton PC, utilise « Joindre un dossier », juste après le trombone.
 
 ## retrouver-conversation | Retrouver une conversation
 reglages: chat-search

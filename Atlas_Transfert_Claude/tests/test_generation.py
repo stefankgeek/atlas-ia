@@ -27,6 +27,7 @@ class Suites(unittest.TestCase):
         e = Engine.__new__(Engine)
         import threading
         e.generation_lock = threading.Lock()
+        e.restarts, e.leads = set(), {}
         e.tags = lambda: ["atlas-dense:14b", "llama3:8b"]
         return e
 
@@ -42,7 +43,7 @@ class Suites(unittest.TestCase):
         self.assertEqual(out, "def f():\n    return 42\n")
         self.assertTrue(calls[0]["stream"])
         self.assertFalse(calls[0]["think"])   # alias Atlas = Qwen3 : pas de réflexion cachée
-        self.assertEqual(calls[1]["messages"][-2]["role"], "assistant")
+        self.assertEqual(calls[1]["messages"][-1], {"role": "assistant", "content": suites.LEAD + "def f():\n    return "})
         self.assertEqual(e.last_metrics["continuations"], 1)
         self.assertFalse(e.last_metrics["truncated"])
 
@@ -79,7 +80,7 @@ class LonguesReponses(unittest.TestCase):
                 raise OllamaError("Ollama : erreur HTTP 400. " + self.ERROR)
             start = 0
             if len(self.asked) > 1:
-                start = int(rows[-2]["content"].rstrip().splitlines()[-1].split("_")[1].split("(")[0]) + 1
+                start = int(rows[-1]["content"].rstrip().splitlines()[-1].split("_")[1].split("(")[0]) + 1
             end = min(lines, start + per)
             body = "".join(f"def fonction_{i}(x): return x + {i}\n" for i in range(start, end))
             last = json.dumps({"message": {"content": ""}, "done": True, "done_reason": "length" if end < lines else "stop",
@@ -95,8 +96,8 @@ class LonguesReponses(unittest.TestCase):
         self.assertEqual(out.splitlines(), [f"def fonction_{i}(x): return x + {i}" for i in range(5000)])      # ni trou ni répétition
         self.assertFalse(e.last_metrics["truncated"])
         self.assertEqual(e.last_metrics["tokens"], 220 * len(self.asked))
-        self.assertEqual(self.asked[-1][1]["content"], "écris le programme")
-        self.assertIn("def fonction_0(x)", self.asked[-1][-1]["content"])                                       # le début reste connu
+        self.assertTrue(self.asked[-1][1]["content"].startswith("écris le programme"))
+        self.assertIn("def fonction_0(x)", self.asked[-1][1]["content"])                                       # le début reste connu
 
     def test_demandes_internes_bornees(self):
         e = self.engine()
@@ -127,7 +128,7 @@ class LonguesReponses(unittest.TestCase):
         e, text = self.engine(), "".join(f"Une phrase assez longue numéro {i}.\n" for i in range(20))
         with patch("atlas.ollama.request", side_effect=lambda *a, **k: stream([text], "length")) as req:
             out = e.chat("llama3:8b", [{"role": "user", "content": "x"}], endless=True)
-        self.assertEqual(req.call_count, 2)
+        self.assertEqual(req.call_count, 3)                    # reprise, puis ancienne méthode, puis arrêt
         self.assertEqual(out.count("numéro 7."), 1)
         self.assertIn("se répétait", out)
 
@@ -155,8 +156,93 @@ class LonguesReponses(unittest.TestCase):
         self.assertEqual(suites.join(row * 3, row * 2), row * 5)
 
 
-if __name__ == "__main__":
-    unittest.main()
+class Reprise(unittest.TestCase):
+    """v0.72.0 : la suite allonge le même message ; une fin en plein code est relancée ; les répétitions sont coupées proprement."""
+    engine = Suites.engine
+    USER = [{"role": "user", "content": "code"}]
+
+    def ask(self, answers, model="atlas-dense:14b", **more):
+        e, self.calls, self.told = self.engine(), [], []
+        e.tell = self.told.append
+
+        def fake(path, payload, timeout):
+            self.calls.append(payload)
+            text, reason = answers[min(len(self.calls), len(answers)) - 1]
+            return stream([text], reason)
+        with patch("atlas.ollama.request", side_effect=fake):
+            out = e.chat(model, self.USER, **{"endless": True, **more})
+        self.e = e
+        return out
+
+    def test_coupure_au_milieu_d_un_mot(self):
+        out = self.ask([('```lua\nprint("Livraison réus', "length"), ('sie")\n```', "stop")])
+        self.assertEqual(out, '```lua\nprint("Livraison réussie")\n```')
+        self.assertTrue(any("la suite" in t for t in self.told))
+        self.assertEqual(self.e.last_metrics["total_sec"], 0)
+        self.assertEqual(self.e.last_metrics["tokens"], 10)
+
+    def test_fin_en_plein_code_relancee(self):
+        out = self.ask([("```lua\nlocal stock = {\n  eau =", "stop"), (" 5\n}\n```\nVoilà.", "stop")])
+        self.assertEqual(out, "```lua\nlocal stock = {\n  eau = 5\n}\n```\nVoilà.")
+
+    def test_ligne_coupee_reecrite(self):
+        out = self.ask([("```lua\na = 1\nb =", "stop"), ("", "stop"), ("b = 2\n```", "stop")])
+        self.assertEqual(out, "```lua\na = 1\nb = 2\n```")
+
+    def test_ia_qui_ne_veut_pas_finir(self):
+        out = self.ask([("```lua\na = {\nb =", "stop"), ("", "stop")])
+        self.assertEqual(len(self.calls), 4)                    # borné
+        self.assertTrue(out.startswith("```lua\na = {\nb =\n```\n\n[Réponse incomplète."))
+        out = self.ask([("```lua\na = 1", "stop"), ("", "stop")])
+        self.assertEqual(out, "```lua\na = 1\n```")             # le bloc était seulement mal refermé
+
+    def test_demandes_internes_non_relancees(self):
+        self.assertEqual(self.ask([("```lua\na =", "stop")], endless=False), "```lua\na =")
+
+    def test_repetition_coupee_a_son_debut(self):
+        first = "```lua\n" + "".join(f"local variable_{i} = {i * 7}\n" for i in range(50))
+        more = "".join(f"local nouvelle_{i} = {i * 3}\n" for i in range(10)) + "".join(f"local variable_{i} = {i * 7}\n" for i in range(50))
+        out = self.ask([(first, "length"), (more, "length")])
+        self.assertIn("nouvelle_9", out)
+        self.assertEqual(out.count("variable_7 "), 1)
+        self.assertIn("\n```\n\n[Réponse incomplète. L'IA se répétait", out)
+
+    def test_donnees_ressemblantes_gardees(self):
+        rows = "".join(f'    "article_{i}": "article_{i}",\n' for i in range(300))
+        self.assertEqual(suites.repeated("{\n", rows), -1)
+
+    def test_ia_qui_recommence_son_message(self):
+        text = "Voici le programme complet que tu as demandé, en trois fichiers.\n"
+        out = self.ask([(text, "length"), (text + "bis", "length"), ("Fin.", "stop")], model="llama3:8b")
+        self.assertEqual(out, text + "Fin.")
+        self.assertEqual(self.calls[2]["messages"][-1]["role"], "user")
+        self.assertIn("llama3:8b", self.e.restarts)
+
+    def test_reflexion_vide_selon_l_ia(self):
+        self.assertEqual(suites.lead("huihui_ai/qwen3-abliterated:14b"), suites.LEAD)
+        self.assertEqual(suites.lead("hf.co/unsloth/Qwen3.8-27B-GGUF:UD-IQ3_S"), "")
+        self.assertEqual(suites.checked(suites.LEAD, 4), "")
+        self.assertEqual(suites.checked("", -4), suites.LEAD)
+        self.assertEqual((suites.checked(suites.LEAD, 1), suites.checked("", 0)), (suites.LEAD, ""))
+
+    def test_balise_de_reflexion_echappee(self):
+        out = self.ask([("```py\na = 1\n", "length"), ("```\n</think>\n\n```py\na = 1", "length")])
+        self.assertEqual(out, "```py\na = 1\n```")
+
+    def test_reflexion_qui_prend_toute_la_place(self):
+        e, calls = self.engine(), []
+
+        def fake(path, payload, timeout):
+            calls.append(payload)
+            if len(calls) == 1:
+                return FakeResp((json.dumps({"message": {"content": "", "thinking": "je pense"}, "done": True, "done_reason": "length"}) + "\n").encode())
+            return stream(["La réponse."], "stop")
+        with patch("atlas.ollama.request", side_effect=fake):
+            out = e.chat("atlas-dense:14b", self.USER, think=True, endless=True)
+        self.assertEqual(out, "La réponse.")
+        self.assertFalse(calls[1]["think"])
+        self.assertEqual(e.last_thinking, "je pense")
+        self.assertIn("réflexion a pris toute la place", e.think_note)
 
 
 class Execution(unittest.TestCase):
@@ -191,3 +277,7 @@ class Execution(unittest.TestCase):
         self.assertEqual(r["log"], "42\n")
         with self.assertRaises(sandbox.SandboxError):
             sandbox.run_snippet("python", "   ")
+
+
+if __name__ == "__main__":
+    unittest.main()

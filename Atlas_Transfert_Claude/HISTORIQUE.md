@@ -6,13 +6,28 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
-## À venir, v0.72.0
+## Nouveau v0.72.0 : des réponses jusqu'au bout, une mémoire qui sert, des dossiers complets
+
+### Des longues réponses sans pause, sans trou et sans arrêt au milieu
+
+Cas réel : une réponse de 930 lignes s'arrêtait dans une phrase, réécrivait six fichiers déjà faits, puis finissait au milieu d'un JSON.
+
+- **L'IA reprend son texte au caractère près** : Atlas lui demandait de « continuer » dans un nouveau message, et elle reprenait mal une ligne coupée. Elle allonge maintenant son propre message.
+- **Presque plus de pause** : le moteur n'a plus rien à relire entre deux morceaux. Quand le contexte est plein, il relit la fin du texte une fois, et la ligne d'état le dit.
+- **Une fin en plein code est relancée**, trois fois au plus sans progrès. Si l'IA ne finit toujours pas, Atlas le dit sous la réponse.
+- **Une répétition est coupée à son début** : le morceau entier était jeté, même sa partie utile. Le bloc de code est refermé avant la remarque.
+- **Plus de « Réponse vide du modèle »** quand la réflexion a pris toute la place : Atlas demande alors la réponse directement.
+- **Durée et vitesse** comptent toute la réponse, plus seulement le dernier morceau.
+
+Limites : une longue liste inventée, dont chaque ligne est différente, n'est pas reconnue comme une répétition. Une IA qui ne sait pas reprendre son message garde l'ancienne méthode.
+
+Code : `atlas/suites.py`, `atlas/ollama.py`. Tests : `tests/test_generation.py`.
 
 ### Atlas retrouve enfin ce qu'il a appris
 
-Cas réel : 32 000 documents en mémoire, dont tout le projet XEL, et des réponses comme si Atlas n'avait rien lu.
+Cas réel : 32 000 documents en mémoire, dont tout ton projet, et des réponses comme si Atlas n'avait rien lu.
 
-- **Les bons documents** : les mots rares et les noms de fichiers comptent plus que les mots courants. Une question sur XEL ne ramène plus des notices sans rapport.
+- **Les bons documents** : les mots rares et les noms de fichiers comptent plus que les mots courants. Une question sur ton projet ne ramène plus des notices sans rapport.
 - **Le sujet reste** : après avoir parlé d'un dossier importé, « corrige le code » cherche encore dans ce dossier.
 - **Tout est trié pareil** : notes, documents, fiches de savoir-faire et pages apprises. Deux passages au plus par document, pour en montrer plusieurs.
 - **Fiches techniques** : le régulateur d'une chambre froide (ELIWELL, dégivrage) ne ramène plus les fiches des régulateurs de tension.
@@ -22,6 +37,18 @@ Cas réel : 32 000 documents en mémoire, dont tout le projet XEL, et des répon
 Limites : une question sans mot précis (« écris un poème ») peut encore ramener un document sans rapport. L'IA voit des passages, jamais un projet entier. La recherche a été essayée sur une copie de la vraie mémoire, mais pas la réponse d'une vraie IA.
 
 Code : `atlas/rappel.py`, `atlas/memory.py`. Tests : `tests/test_rappel.py`. Mode d'emploi : fiche « La case Mémoire ».
+
+### Des dossiers complets dans la discussion
+
+- **Joindre un dossier entier** : un bouton après le trombone, ou un dossier glissé sur le chat, avec tous ses sous-dossiers. Jusqu'ici, seuls 10 fichiers passaient et un dossier était refusé.
+- **L'IA lit les bons fichiers** : elle reçoit l'arborescence et les fichiers qui parlent le plus de la demande. Un fichier nommé passe devant, et « Remarques » dit lesquels ont été lus.
+- **Reprendre le dossier complet en .zip** : Atlas repart de sa copie, y met tous les fichiers écrits dans la discussion et laisse les autres intacts, octet pour octet. Il signale un fichier bien plus court que l'original.
+- **« Une archive doit contenir au moins un fichier »** : cas réel, l'IA écrivait ses fichiers sous de simples titres, puis annonçait `generator.zip` vide. Atlas reconnaît maintenant ces fichiers et les réunit lui-même, aussi quand tu demandes après coup « mets tout dans un zip ». Les réponses déjà écrites en profitent.
+- **Un projet créé de zéro** se télécharge aussi en un seul .zip, avec ses dossiers. Ce bouton remplace « Tout télécharger ».
+
+Limites : 3 000 fichiers et 100 Mo. Un gros projet ne tient pas en entier dans une IA locale. Les fichiers « .env », les dossiers techniques et les dossiers vides ne sont pas joints. Essayé avec un faux moteur, pas avec une vraie IA ni avec ton vrai projet.
+
+Code : `atlas/dossiers.py`, `atlas/static/dossiers.js`. Tests : `tests/test_dossiers.py`.
 
 ## Nouveau v0.71.0 : des pannes mieux supportées, une électronique plus proche du réel
 

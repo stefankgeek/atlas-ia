@@ -49,6 +49,8 @@ FILE_GUIDE = """OUTILS FICHIERS D'ATLAS (réels) :
   .pdf, .docx, .odt, .rtf, .epub : Markdown simple (#, ##, listes -, tableaux |a|b|). .xlsx, .ods : CSV ou tableau Markdown,
   « ## Nom » pour chaque feuille. .pptx, .odp : « ## Titre de diapositive » puis des puces.
   .zip, .7z, .tar.gz : avant chaque fichier, une ligne === dossier/nom.ext === puis son contenu, sans ``` à l'intérieur.
+  Projet ou dossier de plusieurs fichiers : un bloc par fichier, avec son chemin complet, par exemple ```fichier:MonProjet/src/main.py.
+  Atlas garde l'arborescence et propose tout le dossier en .zip : n'annonce pas d'archive vide et n'écris pas de lien de téléchargement.
   Atlas fabrique un vrai PDF, un vrai Word, une vraie archive : ne dis jamais que tu ne peux pas en créer.
   Autres extensions : texte brut (code, csv, json, svg…). Impossible : .doc, .xls, .ppt, images png/jpg, audio, vidéo, programmes.
 - Pour modifier un fichier joint, reprends-le en entier avec les changements, sous le même nom ou un nouveau nom.
@@ -668,6 +670,8 @@ class Files:
         try:
             meta = json.loads((folder / "meta.json").read_text(encoding="utf-8"))
             meta["text"] = (folder / "texte.txt").read_text(encoding="utf-8")
+            if meta.get("kind") == "Dossier":
+                meta["members"] = json.loads((folder / "membres.json").read_text(encoding="utf-8"))
         except OSError as exc:
             raise ValueError("Fichier joint introuvable (supprimé ?).") from exc
         return meta
@@ -696,7 +700,8 @@ class Files:
 
     def original(self, fid):
         """(nom, octets) d'un fichier joint, tel que la personne l'a donné."""
-        name = self.get(fid)["name"]
+        meta = self.get(fid)
+        name = meta.get("stored") or meta["name"]              # un dossier est gardé en .zip
         return name, (self.dir / fid / name).read_bytes()
 
     def image(self, fid):
@@ -713,11 +718,18 @@ class Files:
         """Construit le fichier ; le renvoie en base64 et, si demandé, l'enregistre dans l'espace de travail."""
         return self._deliver(*build(name, content), save, folder)
 
-    def archive(self, name, files, save=False, folder=None):
-        """Réunit plusieurs fichiers écrits par le modèle : files = [{"name", "content"}]."""
+    def archive(self, name, files, save=False, folder=None, base=None):
+        """Réunit plusieurs fichiers écrits par le modèle : files = [{"name", "content"}]. ``base`` : dossier joint à rendre complet, avec ces changements."""
         name = safe_name(name, "atlas.zip")
         if not isinstance(files, list) or not files or not archives.archive_ext(name):
             raise ValueError("Liste de fichiers attendue.")
+        if base:
+            from .dossiers import rebuild
+            meta = self.get(base)
+            if meta.get("kind") != "Dossier" or len(files) > 500:
+                raise ValueError("Ce fichier joint n'est pas un dossier." if len(files) <= 500 else "500 fichiers maximum par archive.")
+            data, report = rebuild(self.original(base)[1], meta["name"], [(str(f["name"]), str(f["content"]), f.get("loose") is True) for f in files])
+            return {**self._deliver(name, data, save, folder), **report}
         data, refused = build_archive(name, [(str(f["name"]), str(f["content"])) for f in files])
         return {**self._deliver(name, data, save, folder), "refused": refused}
 
@@ -761,7 +773,7 @@ class Files:
 
 def card(meta):
     """Ce que la conversation garde d'un fichier joint pour réafficher sa miniature."""
-    return {k: meta[k] for k in ("id", "name", "kind", "size", "thumb", "excerpt") if k in meta}
+    return {k: meta[k] for k in ("id", "name", "kind", "size", "thumb", "excerpt", "count") if k in meta}
 
 
 def context_block(files, budget, query=""):
@@ -770,7 +782,14 @@ def context_block(files, budget, query=""):
         return "", []
     from .reprise import passages, shares
     parts, notes = [], []
-    for f, share in zip(files, shares([len(f["text"]) for f in files], budget)):
+    weight = [sum(len(m["text"] or "") + len(m["path"]) + 45 for m in f["members"]) + 900 if f.get("members") else len(f["text"]) for f in files]
+    for f, share in zip(files, shares(weight, budget)):
+        if f.get("members"):
+            from .dossiers import block
+            text, note = block(f, share, query)
+            parts.append(text)
+            notes += [note] if note else []
+            continue
         text = f["text"]
         cut = len(text) > share
         parts.append(f"### {f['name']} ({f['kind']}, {f['chars']} caractères)\n{passages(text, share, query)}"
