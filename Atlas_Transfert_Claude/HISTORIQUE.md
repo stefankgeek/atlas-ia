@@ -6,7 +6,7 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
-## 0.69.0-exp (en préparation, pas encore publiée)
+## Nouveau v0.69.0 : des réponses plus fidèles et des compétences qui coopèrent
 
 Travail commencé sous le numéro 0.67, qui n'a jamais été publié.
 
@@ -49,9 +49,10 @@ Code : `atlas/fidelite.py`, `atlas/savoir/brochages.json`. Tests : `tests/test_f
 - Transfert d'encodeur, fusion, division puis recomposition, apprentissage d'un réseau par un autre et réduction de taille. Un candidat ne prend la place que s'il réussit la validation sans reculer à l'examen scellé, et l'ancien est gardé.
 - **Mini-datacenter** : la mise en commun est contrôlée sur ce PC. Si la moyenne régresse, Atlas essaie la médiane ou un pas réduit, sinon il garde les poids d'avant.
 
-### Réparation
+### Réparations
 
 - **Entraînement de l'IA morceau par morceau** : sur certains processeurs, l'essai du calcul en 16 bits arrêtait net l'entraînement. Il se fait maintenant dans un programme à part. S'il échoue, l'entraînement continue en 32 bits.
+- **Mise à jour sous Windows** : le contrôle final pouvait échouer pour rien, et Atlas revenait à la version précédente. Une demande refusée reçoit maintenant toujours sa réponse.
 
 ### Des réseaux qui grandissent et se relient
 

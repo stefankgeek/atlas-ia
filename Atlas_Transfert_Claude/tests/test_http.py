@@ -71,6 +71,23 @@ class HTTPTests(unittest.TestCase):
         self.assertEqual(self.call("/api/chats",token=False)[0],403)
         self.assertEqual(self.call("/api/chats/new",{},origin=False)[0],403)
 
+    def test_refus_lisible_malgre_un_corps_envoye(self):
+        """Refuser sans attendre le corps coupait la connexion avant la réponse, surtout sous Windows : la mise à jour s'annulait parfois pour rien."""
+        import select
+        import socket
+        with socket.create_connection(("127.0.0.1",self.port),timeout=10) as s:
+            s.sendall(f"POST /api/chats/new HTTP/1.1\r\nHost: 127.0.0.1:{self.port}\r\nContent-Type: application/json\r\nContent-Length: 2\r\n\r\n".encode())
+            # Comme http.client, le corps part après l'en-tête : Atlas doit l'attendre avant de refuser.
+            self.assertEqual(select.select([s],[],[],.3)[0],[])
+            s.sendall(b"{}")
+            got=b""
+            while part:=s.recv(4096):
+                got+=part
+        self.assertIn(b" 403 ",got.split(b"\r\n")[0])
+        with socket.create_connection(("127.0.0.1",self.port),timeout=10) as s:       # corps annoncé, jamais envoyé : pas d'attente sans fin
+            s.sendall(f"POST /api/chats/new HTTP/1.1\r\nHost: 127.0.0.1:{self.port}\r\nContent-Length: 500\r\n\r\n".encode())
+            self.assertIn(b" 403 ",s.recv(4096))
+
     def test_calculator_exchange(self):
         status,body,_=self.call("/api/chats/new",{})
         self.assertEqual(status,200)
