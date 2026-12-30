@@ -338,6 +338,7 @@ function renderMessage(msg){
     }
     if(meta.creation)body.append(creation.card(msg));
     if(meta.task_offer)body.append(iconButton("alarm-clock","Programmer",()=>openTasks(meta.task_offer),"primary task-offer"));
+    if(typeof plugins!=="undefined"){const u=plugins.used(msg),o=plugins.offer(msg);if(u)body.append(u);if(o)body.append(o)}
     if(meta.tools?.length){body.append(toolsBox(meta.tools));const shots=meta.tools.flatMap(t=>t.images||[]);if(shots.length){const box=el("div","file-tiles"+(shots.length===1?" single":""));box.append(...shots.map(f=>fileTile(f)));body.append(box)}}
     if(meta.vision_offer)body.append(visionCard(msg));
     if(meta.pcb_offer)body.append(pcb.card(msg));
@@ -917,7 +918,7 @@ if(window.speechSynthesis)speechSynthesis.getVoices();
 // --- Connecteurs MCP (v0.9.7) ---
 const POLICY_LABEL={ask:"Demander",auto:"Toujours autoriser",off:"Désactivé"};
 async function loadConnectors(){
-  const d=await api("/api/connectors");const on=d.servers.filter(x=>x.enabled).length;
+  const d=await api("/api/connectors");const on=d.servers.filter(x=>x.enabled).length;if(typeof plugins!=="undefined")plus("plugins").then(r=>{$("plugins-count").textContent=r.mine.length}).catch(()=>{});
   $("connectors-count").textContent=d.servers.length;$("use-connectors-wrap").classList.toggle("hidden",!on);
   const list=$("connectors-list");list.replaceChildren();
   if(!d.servers.length)list.append(el("p","hint","Aucun connecteur. Ajoute-en un ci-dessous."));
@@ -1147,6 +1148,9 @@ const INFOS={
   telephones:"Un téléphone peut discuter, répondre à une demande, lancer une tâche déjà prête, prêter sa puissance quand tu l'acceptes dessus et tout arrêter. Il ne peut ni changer un réglage, ni donner une permission. Retire un téléphone perdu : il perd l'accès tout de suite.",
   partage:"La page contient les questions et les réponses, sans tes fichiers joints ni la réflexion de l'IA. Atlas cache ce qu'il reconnaît, mais il peut en oublier : relis l'aperçu avant d'envoyer.",
   connecteurdistant:"Un connecteur en ligne tourne chez son éditeur, pas sur ton PC. Colle son adresse, puis « Se connecter » : la page du service s'ouvre dans ton navigateur. Ce qu'Atlas envoie à ses outils part chez cet éditeur.",
+  plugins:"Un plugin réunit des méthodes et des outils pour un logiciel ou un service. Quand ta demande s'y prête, Atlas choisit parmi tes plugins allumés, le démarre, puis l'arrête après quelques minutes. Il l'écrit toujours sous sa réponse. « Vérifié » : Atlas l'a installé et fait travailler. « Non vérifié » : personne ne l'a essayé pour Atlas. « En veille » : prêt. « Bloqué » : il lui manque une clé, ou son dernier essai a échoué. Un programme installé tourne avec tes droits : n'ajoute que ce en quoi tu as confiance.",
+  pluginajout:"Atlas accepte les plugins au format de Claude et de Codex, un connecteur MCP, ou un simple dossier de skills. Il en garde une copie, lit sa fiche et le retrouve dès ta question suivante. Son programme ne s'installe et ne se lance que quand tu l'allumes. Les actions automatiques d'un plugin (« hooks ») sont ignorées. Une adresse GitHub peut aussi être celle d'un catalogue : tous ses plugins apparaissent alors dans « Découvrir ».",
+  plugindomaines:"Atlas ne choisit aucun métier à ta place. Coche tes domaines pour voir leurs plugins en premier. Tu peux changer quand tu veux, et la recherche regarde toujours partout. « (vide) » : aucun plugin connu dans ce domaine pour l'instant.",
   packs:"Un pack ajoute plusieurs choses d'un coup. Les plugins de Claude Code ont la même forme. Rien ne se lance à l'installation : les skills et les connecteurs arrivent éteints, sans leurs scripts, et tu actives ce que tu veux. Ton propre pack ne contient jamais tes clés.",
   atelierpage:"L'IA a écrit le contenu, Atlas fournit le design. « Design » change le style, « Retoucher » modifie un élément que tu cliques, « Ajouter » pose un bloc ou une page. Le bouclier dit si tout est lisible. Tes changements restent sur ce PC et s'annulent avec les flèches.",
   couleurspage:"Choisis une couleur, ou une image : Atlas y cherche les couleurs principales, sans l'envoyer nulle part. Il accorde les autres couleurs et fonce ou éclaircit la tienne si un texte devenait illisible.",
@@ -3837,7 +3841,7 @@ loadProjects().catch(()=>{});
       input.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();save()}});
       const add=button("Enregistrer cet objectif",save,s.done?"secondary":"primary");add.disabled=working;out.push(field);
       if(!s.done){const ideas=el("div","guide-ideas");ideas.append(el("span","","Des idées :"),...IDEAS.map(t=>button(t,()=>{input.value=t;input.focus()},"secondary")));out.push(ideas)}
-      return [...out,row(add,...(s.done?[open("Voir toute la direction","direction-open")]:[]))];
+      return [...out,row(add,...(s.done?[open("Voir toute la direction","direction-open")]:[])),text("Pour travailler avec un logiciel ou un service, comme Excel ou ta maison connectée, ajoute-lui un plugin. Rien ne s'installe sans ton clic."),row(open("Découvrir les plugins","plugins-open"))];
     },
     examen(s){
       const out=[text("Avant de faire travailler ton IA, on note son niveau de départ. Elle répond à "+plural(s.questions,"question","questions")+", et Atlas corrige. Plus tard, un autre examen te montrera si elle a progressé. Tout se passe sur ton PC.")];

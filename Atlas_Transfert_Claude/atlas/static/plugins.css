@@ -1,0 +1,24 @@
+/* Page « Plugins » et ce que le chat en montre (v0.79.0) */
+.plugins-list{display:flex;flex-direction:column;gap:10px}
+.plugin-card{display:flex;flex-direction:column;gap:8px}
+.plugin-text{margin:0;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+.plugin-lang{margin:0}
+.plugin-more h4{margin:12px 0 4px;font-size:13px}
+.plugin-more summary{cursor:pointer;font-size:13px}
+.plugin-keys{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+.plugin-keys .field{flex:1;min-width:220px}
+.plugins-tools{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}
+.plugins-tabs{display:flex;gap:8px;flex-wrap:wrap}
+#plugins-job{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#plugins-job.hidden{display:none}
+#plugins-step{flex:1;min-width:200px}
+#plugin-sheet-body{display:flex;flex-direction:column;gap:9px}
+#plugin-sheet-body h3{margin:8px 0 0;font-size:15px}
+.plugin-used{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.plugin-line{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.plugin-line>div{flex:1;min-width:200px}
+.plugin-line strong,.plugin-line small{display:block;font-size:13px}
+.plugin-line small{color:var(--sub);font-size:12px}
+.plugin-line button[aria-pressed=true]{font-weight:700;text-decoration:underline}
+@media(max-width:700px){.plugins-tools{grid-template-columns:1fr}}
+#plugins-add>.field,#plugins-add>.button-row,#plugins-mine>.button-row,#plugins-find>.panel{margin-block:10px}

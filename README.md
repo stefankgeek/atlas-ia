@@ -23,6 +23,13 @@ La fenêtre de démarrage et la page du téléphone prennent aussi le thème cho
 
 > **Projet expérimental.** Les versions portent le suffixe `-exp`. Lis [Ce qui est vérifié](#ce-qui-est-vérifié-et-ce-qui-ne-lest-pas) avant de t'y fier.
 
+## Nouveautés de la 0.79 (expérimentale)
+
+- **Des plugins dans tous les domaines** : [un catalogue](docs/MANUEL.md#plugins-decouvrir) de plus de 400 plugins de Claude, Cowork, OpenAI et d'une sélection d'Atlas. Tu cherches en français, et ton IA traduit la fiche si tu veux.
+- **Atlas choisit le bon** : il se sert du [plugin utile à ta demande](docs/MANUEL.md#plugins-chat), ou te propose celui qui manque. Sous la réponse, tu vois lequel a servi et ce qu'il a fait.
+- **Les tiens aussi** : [ajoute un plugin](docs/MANUEL.md#plugins-ajouter) depuis un `.zip`, un dossier ou GitHub. Il est trouvé dès la question suivante.
+- **Rien sans ton clic** : version fixée, empreinte contrôlée, clés dans le coffre, retour en arrière. Un plugin démarre s'il est utile, puis s'arrête. Il a son point dans [Neural Live](docs/MANUEL.md#neural-live).
+
 ## Nouveautés de la 0.78 (expérimentale)
 
 - **Une 3D qui vit** : dans [Neural Live](docs/MANUEL.md#neural-live), les branches se poussent quand l'une grossit, le disque a ses boules, et le cœur d'Atlas est doré, au centre.
@@ -251,7 +258,7 @@ et le plus souvent une capture. Les captures montrent des données d'exemple, pa
 
 | Entrée du menu | Ce que tu y trouves |
 |---|---|
-| [**Assistant**](#assistant) | [Le chat](#le-chat) · [Confier un travail](#confier-un-travail) · [Tâches programmées](#tâches-programmées) · [Projets](#projets) · [Studio autonome](#studio-autonome) · [Atelier PCB](#atelier-pcb) · [Savoir technique](#savoir-technique) · [Explorateur web, apprentissage web et « Apprendre un site »](#explorateur-web-et-apprentissage-web) · [Skills et agents](#skills-et-agents) · [Connecteurs](#connecteurs) · [Accès d'Atlas](#accès-datlas) · [Direction d'Atlas](#direction-datlas) |
+| [**Assistant**](#assistant) | [Le chat](#le-chat) · [Confier un travail](#confier-un-travail) · [Tâches programmées](#tâches-programmées) · [Projets](#projets) · [Studio autonome](#studio-autonome) · [Atelier PCB](#atelier-pcb) · [Savoir technique](#savoir-technique) · [Explorateur web, apprentissage web et « Apprendre un site »](#explorateur-web-et-apprentissage-web) · [Skills et agents](#skills-et-agents) · [Plugins](#plugins) · [Connecteurs](#connecteurs) · [Accès d'Atlas](#accès-datlas) · [Direction d'Atlas](#direction-datlas) |
 | [**Mes IA et Catalogue IA**](#mes-ia-et-catalogue-ia) | [Modèles et moteur local](#modèles-et-moteur-local) · [IA en ligne](#ia-en-ligne) |
 | [**Créations d'Atlas**](#créations-datlas) | Voir, éteindre ou supprimer ce qu'Atlas a créé |
 | [**Apprentissage**](#apprentissage) | [Mémoire personnelle et mémoire locale](#mémoire-personnelle-et-mémoire-locale) · [Mode Professeur et Examen](#mode-professeur-et-examen) · [Tableau de notes](#tableau-de-notes) · [Réflexes](#réflexes) · [Atlas-MoE & évolution : entraîner ton modèle](#atlas-moe--évolution--entraîner-ton-modèle) |
@@ -287,7 +294,7 @@ Tu écris en bas de l'écran. Entrée envoie, Maj+Entrée va à la ligne, Échap
 | [Retiens-le](docs/MANUEL.md#retiens-le) | Garde la bonne réponse après une correction, pour les prochaines fois et pour l'entraînement. |
 | [Mémoire](docs/MANUEL.md#memoire-chat) | Cherche dans tes notes et documents les passages utiles. |
 | [Niveau](docs/MANUEL.md#non-censure) | Normal, Non censuré ou Extrême. Les deux derniers utilisent un modèle local sans refus, adapté à ton PC et téléchargé avec ton accord. Si une IA plus forte tient sur ton PC, le bandeau la propose sans l'imposer. Retour à Normal à chaque ouverture. |
-| [Connecteurs](docs/MANUEL.md#connecteurs-chat) | Laisse l'IA utiliser les outils que tu as branchés. |
+| [Plugins](docs/MANUEL.md#connecteurs-chat) | Laisse l'IA utiliser tes plugins et tes connecteurs allumés, quand ils sont utiles. |
 | [Experts réseau](docs/MANUEL.md#experts-reseau) | Demande l'avis des autres PC que tu as inscrits. |
 | [Travail à plusieurs](docs/MANUEL.md#travail-a-plusieurs) | Une IA prépare, une autre répond, une troisième relit. Un petit programme est essayé dans Docker, puis corrigé. |
 | [Joindre un fichier](docs/MANUEL.md#joindre-fichier) | Glisse un PDF, un Word, un Excel, un PowerPoint, une archive, du code ou une image sur le chat, ou colle une capture : une miniature montre le contenu de chacun, et reste dans la conversation. Atlas le relit quand tu en reparles plus loin. 25 Mo maximum chacun. Les totaux des tableaux sont calculés par Atlas. |
@@ -469,6 +476,15 @@ Pour créer les tiens, écris « Crée un agent qui relit mes devis » dans la d
 | [Choix automatique](docs/MANUEL.md#choix-automatique) | Atlas choisit seul à chaque message, dit pourquoi, et retient tes « Bon choix » et « Mauvais choix ». |
 | [Indexer](docs/MANUEL.md#index-skills) | Une petite IA locale compare le sens des fiches : une fiche en anglais répond à une demande en français. |
 | [Import GitHub](docs/MANUEL.md#skills-github) | Copie les textes de skills publics sous licence libre, jamais leurs programmes. |
+
+#### Plugins
+
+| Fonction | Ce qu'elle fait |
+|---|---|
+| [Mes plugins](docs/MANUEL.md#plugins) | Allumer, éteindre, mettre à jour, revenir en arrière ou retirer, avec l'état réel de chacun. |
+| [Découvrir](docs/MANUEL.md#plugins-decouvrir) | Plus de 400 plugins dans 25 domaines, avec éditeur, version, compte demandé et ce qui est vérifié ou non. |
+| [Ajouter](docs/MANUEL.md#plugins-ajouter) | Un plugin à toi, au format Claude ou Codex : `.zip`, dossier du PC ou du NAS, adresse GitHub. |
+| [Dans la discussion](docs/MANUEL.md#plugins-chat) | Atlas propose le plugin utile, montre lequel a servi, et garde un savoir-faire si tu confirmes la réussite. |
 
 #### Connecteurs
 

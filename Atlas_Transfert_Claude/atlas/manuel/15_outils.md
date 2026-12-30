@@ -7,11 +7,11 @@ reglages: cn-name cn-command cn-args cn-env
 saisie: cn-name=Mes documents ; cn-command=npx ; cn-args=-y @modelcontextprotocol/server-filesystem "C:\Projets"
 questions: à quoi sert un connecteur ; ajouter un serveur mcp ; connecter un outil ; npx introuvable
 mots: mcp connecteur outil npx uvx serveur commande arguments
-voir: connecteurs-regles connecteurs-chat
+voir: plugins connecteurs-regles connecteurs-chat
 Un connecteur donne un outil à ton IA : lire des fichiers, ouvrir une page web, utiliser Git.
-Comment: Le plus simple : « Ajouter en un clic ». | Sinon, écris un nom et la commande qui lance l'outil. | « Arguments » : ce qui suit la commande. | « Variables d'environnement » : une par ligne, NOM=valeur, pour une clé par exemple. | Appuie sur « Ajouter », puis « Tester ».
+Comment: Le plus simple : un plugin tout prêt, dans « Plugins ». Ici, tu relies un outil à la main. | « Ajouter en un clic » propose les connecteurs officiels. | Sinon, écris un nom et la commande qui lance l'outil. | « Arguments » : ce qui suit la commande. | « Variables d'environnement » : une par ligne, NOM=valeur, pour une clé par exemple. | Appuie sur « Ajouter », puis « Tester ».
 Exemple: Commande npx, arguments -y @modelcontextprotocol/server-filesystem "C:\Projets"
-Conseil: Un connecteur tourne avec tes droits. N'ajoute que ceux en qui tu as confiance. Les connecteurs officiels demandent Node.js ou uv.
+Conseil: Un connecteur tourne avec tes droits. N'ajoute que ceux en qui tu as confiance. Les connecteurs officiels demandent Node.js ou uv. Un connecteur ne démarre que s'il est utile, puis s'arrête après dix minutes sans travail. Les clés écrites ici vont dans le coffre de ce PC.
 
 ## connecteurs-regles | Autoriser ou bloquer un outil
 montre: #connectors-list
@@ -19,7 +19,7 @@ questions: ne plus demander l'autorisation ; bloquer un outil ; atlas demande to
 mots: autorisation accord toujours demander désactivé
 voir: connecteurs-ajouter connecteurs-chat
 Chaque outil d'un connecteur a sa propre règle.
-Comment: Appuie sur « Tester » pour voir la liste des outils. | Choisis la règle : « Demander », « Toujours autoriser » ou « Désactivé ».
+Comment: Appuie sur « Tester » pour voir la liste des outils. | Choisis la règle : « Demander », « Toujours autoriser » ou « Désactivé ». | Si un outil change après une mise à jour, « Toujours autoriser » redevient « Demander ».
 Exemple: « Toujours autoriser » pour lire l'heure, « Demander » pour écrire un fichier.
 
 ## connecteur-en-ligne | Ajouter un connecteur en ligne
@@ -43,7 +43,7 @@ voir: skills-activer connecteurs-ajouter connecteur-en-ligne
 Un pack est un fichier .zip qui réunit des skills, des agents et des connecteurs. Les plugins de Claude Code ont la même forme.
 Comment: Choisis le fichier dans « Installer un pack ». | Active ensuite ce que tu veux : tout arrive éteint. | Pour en créer un, ouvre « Faire mon pack », donne un nom, coche, puis « Créer le fichier ».
 Exemple: Un pack « Mes outils » avec trois skills à toi, à copier sur ton autre PC.
-Conseil: Les programmes contenus dans un pack ne sont jamais installés. Ton pack ne contient pas tes clés.
+Conseil: Un pack installé se retrouve aussi dans « Plugins ». Les programmes contenus dans un pack ne sont jamais installés ici : pour cela, passe par « Plugins ». Ton pack ne contient pas tes clés.
 
 ## ou-sont-mes-fichiers | Où Atlas range ses fichiers
 ouvre: storage-open

@@ -11,7 +11,7 @@ voir: corriger-sujet reflexe-service avis-travail facons-apprendre
 Un réflexe est un tout petit réseau de neurones qu'Atlas crée avec tes corrections, pour une question précise.
 Pourquoi: Ton IA est un gros modèle fabriqué ailleurs. Les réflexes sont ce qu'Atlas construit lui-même, à partir de ton environnement. Ils l'aident à choisir, sans remplacer ton IA.
 Comment: Continue à utiliser Atlas et corrige-le. | Après environ 60 exemples, il entraîne un réseau quand le PC est libre, en quelques secondes sur le processeur. | Il l'essaie en silence sur des cas nouveaux, à côté de sa méthode habituelle. | S'il fait nettement mieux, il te le propose.
-Exemple: Trois réflexes existent : reconnaître le sujet d'une demande, prévoir la prochaine action d'un travail, repérer un travail à surveiller.
+Exemple: Quatre réflexes existent : reconnaître le sujet d'une demande, prévoir la prochaine action d'un travail, repérer un travail à surveiller, choisir le plugin utile.
 Conseil: Décoche la case et Atlas n'ajoute plus d'exemple. « Tout oublier » efface les exemples et les réseaux d'un réflexe. Pour l'arrêter sans rien perdre, éteins-le dans « Créations d'Atlas ». Tout reste sur ce PC.
 
 ## reflexe-service | Mettre un réflexe en service

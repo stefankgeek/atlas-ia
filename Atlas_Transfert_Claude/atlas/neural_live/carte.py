@@ -842,13 +842,33 @@ class Live:
             m.node(ident,"res","Tâche distribuée",t["kind"],"s:parc",1,None if active else 0.0,"a" if active else "v",.3,facts=facts)
             if active:
                 m.link(ident,"serveur" if t["device"]=="pc" else "dev:"+t["device"],2)
+        owner = {}                                              # v0.79.0 : chaque plugin installé, avec son état réel. Rien ne bouge sans un vrai échange.
+        for p in self._plugins():
+            ident, busy = "plug:" + p["id"], p["state"] in ("travail", "installation")
+            rate = max([self._rate(ident), *[self._rate("mcp:" + c) for c in p["connectors"]], 1.0 if busy else 0.0])
+            words = {"travail": "travaille", "veille": "en veille", "bloque": "bloqué", "eteint": "éteint", "installation": "installation en cours"}[p["state"]]
+            m.node(ident, "res", "Plugin", p["title"], "s:connecteurs", 1, rate, "h" if p["state"] == "eteint" and not rate else None, w=.55, link=4,
+                   facts=[("État", words), ("Version", p["version"]), ("Utilisations", p["uses"]), ("Connecteurs", len(p["connectors"])), ("Skills et agents", p["skills"] + p["agents"]), ("Savoir-faire appris", p["lessons"])])
+            if p["state"] == "bloque":
+                self.asking[ident] = (branches.WAIT, "Attend sa clé.") if p["why"] else (branches.STOP, "Son dernier essai a échoué. Le détail est dans « Plugins ».")
+            if p["lessons"]:
+                m.link(ident, "s:memoire", 5)
+            if p["skills"] + p["agents"]:
+                m.link(ident, "s:skills", 5)
+            owner.update({c: ident for c in p["connectors"]})
         for c in s.connectors.cfg["servers"]:
             if c.get("enabled"):
-                m.node("mcp:" + c["id"], "res", "Connecteur", c["name"], "s:connecteurs", 1, self._rate("mcp:" + c["id"]), w=.4, link=4)
+                m.node("mcp:" + c["id"], "res", "Connecteur", c["name"], owner.get(c["id"], "s:connecteurs"), 2 if c["id"] in owner else 1, self._rate("mcp:" + c["id"]), w=.4, link=4)
         from ..connexions import CONNEXIONS
         for conn in CONNEXIONS.values():
             if s.online.config.get("enabled") and s.online.ready(conn):
                 m.node("ia:" + conn.id, "res", "IA en ligne", conn.label, "s:enligne", 1, self._rate("ia:" + conn.id), w=.45, link=4)
+
+    def _plugins(self):
+        try:
+            return self.state.plus.plugins.map()
+        except Exception:                                       # un registre en cours d'écriture n'éteint pas la vue
+            return []
 
     def _others(self, m, devices):
         """Chaque PC relié, avec sa propre petite 3D. Sans carte reçue (Atlas plus ancien, ou simple programme de calcul), seulement ce que le mini-datacenter mesure."""

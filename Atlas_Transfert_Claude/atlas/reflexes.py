@@ -29,7 +29,8 @@ GAIN = 0.05             # il faut battre la méthode habituelle d'au moins 5 poi
 KEEP_ROWS = 4000
 TASKS = {"sujet": ("Reconnaître le sujet d'une demande", "les mots-clés d'Atlas", "Tu corriges le sujet sous une réponse, ou tu approuves une réponse."),
          "outil": ("Prévoir la prochaine action de l'agent", "l'action la plus fréquente", "Tu dis « Bon résultat » à la fin d'un travail de l'agent."),
-         "risque": ("Repérer un travail à surveiller", "l'avis le plus fréquent", "Tu donnes ton avis à la fin d'un travail de l'agent.")}
+         "risque": ("Repérer un travail à surveiller", "l'avis le plus fréquent", "Tu donnes ton avis à la fin d'un travail de l'agent."),
+         "plugin": ("Choisir le bon plugin", "la recherche par mots", "Tu dis « Bon choix » ou « Mauvais choix » d'un plugin sous une réponse.")}
 
 
 class Net:

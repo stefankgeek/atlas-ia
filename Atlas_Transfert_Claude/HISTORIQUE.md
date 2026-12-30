@@ -6,6 +6,21 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.79.0 : les plugins
+
+- **Une page « Plugins »** : tes plugins d'un côté, le catalogue de l'autre. Plus de 400 plugins dans 25 domaines, de Claude, Cowork, OpenAI et d'une sélection d'Atlas.
+- **Une recherche en français** : même quand la fiche est en anglais. Ton IA locale traduit une fiche si tu le demandes ; noms, commandes et chemins restent d'origine.
+- **Tes propres plugins** : un `.zip`, un dossier du PC ou du NAS, ou GitHub, au format Claude ou Codex. Indexés tout de suite, éteints au départ.
+- **Le bon plugin au bon moment** : Atlas choisit celui qui sert ta demande, ou propose celui qui manque. Un refus vaut pour la discussion.
+- **Tu vois ce qui a servi** : le plugin, sa version, ses actions et leurs résultats restent sous la réponse.
+- **Un savoir-faire** : quand tu confirmes la réussite, Atlas garde la méthode, sans tes clés ni ton texte. Tes avis entraînent un quatrième réflexe.
+- **Plus sûr** : versions fixées, empreintes contrôlées, essai avant de servir, retour en arrière. Un connecteur ne démarre que s'il est utile, et ses clés sont dans le coffre.
+- **En 3D** : chaque plugin a son point dans Neural Live. Il ne s'anime que pour un vrai travail.
+
+Limites : un plugin tourne avec tes droits. Seuls ceux marqués « vérifié » ont été essayés avec Atlas. Certains ne peuvent pas être installés par Atlas, et la fiche dit pourquoi. Atlas ne devine pas qu'un résultat est bon : c'est toi qui le confirmes.
+
+Code : `atlas/plugins.py`, `atlas/plugin_sources.py`, `atlas/plugin_outils.py`, `atlas/plugin_choix.py`, `atlas/mcp.py`, `atlas/static/plugins.js`. Tests : `tests/test_plugins.py`, `outils/essai_plugins.py`. Mode d'emploi : fiches « Les plugins d'Atlas » et suivantes.
+
 ## Nouveau v0.78.0 : la grande mise à jour de la 3D
 
 - **Les branches se poussent** : une branche qui grossit écarte doucement celles qu'elle touche, puis tout s'arrête. Quand elle rétrécit, chacune revient à sa place.

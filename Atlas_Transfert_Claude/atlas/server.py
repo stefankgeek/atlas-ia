@@ -58,7 +58,7 @@ from .neural_live import paquets
 
 STATIC = Path(__file__).parent / "static"
 DATA = Path(os.getenv("LOCALAPPDATA", Path.home() / ".local/share")) / "Atlas IA Local"
-SCREEN = ("/app.js","/dossiers.js","/code.js","/agent.js","/acces.js","/telecharger.js","/atelier.js","/savoir.js","/puce.js","/parc.js","/voisins.js","/copies.js","/distance.js","/noyau.js","/creations.js","/creations.css","/erreurs.js","/relire.js","/sens.js","/puissance.js","/puissance.css","/neural.js","/neural-page.js","/style.css","/themes.css","/atelier.css","/parc.css","/noyau.css","/neural.css")   # fichiers de l'interface
+SCREEN = ("/app.js","/dossiers.js","/code.js","/agent.js","/acces.js","/telecharger.js","/atelier.js","/savoir.js","/puce.js","/parc.js","/voisins.js","/copies.js","/distance.js","/noyau.js","/creations.js","/creations.css","/erreurs.js","/relire.js","/sens.js","/puissance.js","/puissance.css","/plugins.js","/plugins.css","/neural.js","/neural-page.js","/style.css","/themes.css","/atelier.css","/parc.css","/noyau.css","/neural.css")   # fichiers de l'interface
 PUCE = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'"   # puces imitées : du calcul, sans aucun accès au réseau ni aux données
 QUIET = {"/api/neural","/api/neural/window","/api/neural/find","/api/neural/titre"}   # Atlas Neural Live ne se montre pas lui-même
 MAX_BODY = 36 * 1024 * 1024   # fichiers joints de 25 Mo encodés en base64
@@ -1613,9 +1613,21 @@ class Handler(BaseHTTPRequestHandler):
                     # v0.9.7 : outils des connecteurs MCP activés (sauf calculatrice « = »).
                     tools,tool_errors=None,[]
                     if not online and not user.strip().startswith("=") and data.get("connectors",True) is not False and self.state.connectors.active():
-                        self.state.progress="Démarrage des connecteurs…"
-                        tools=self.state.connectors.tool_specs(tool_errors) or None
+                        # v0.79.0 : seuls les plugins utiles à cette demande sont montrés au modèle, et aucun ne démarre avant d'être appelé.
+                        self.state.progress="Choix des plugins…"
+                        picked_servers,picked_plugins=self.state.plus.plugins.select(user,m.messages(cid))
+                        if picked_servers:
+                            tools=self.state.connectors.tool_specs(tool_errors,only=picked_servers,text=user,limit=28) or None
+                            for info in (tools or {}).values():info["plugin"]={**self.state.plus.plugins.label(info["server"]),"server":info["server"]}
+                            if tools and not brief and data.get("use_memory",True):
+                                learnt=self.state.plus.plugins.lessons(picked_plugins,user)
+                                if learnt:skills_context=(skills_context+"\n\n" if skills_context else "")+learnt
                         if is_uncensored(model):tools=ask_first(tools)
+                    plugin_offer=None
+                    if not online and not user.strip().startswith("=") and data.get("connectors",True) is not False and not is_uncensored(model) and evo.mode!="strict" and not images:
+                        try:plugin_offer=self.state.plus.plugins.offer(user,cid,tools or ())
+                        except Exception as exc:print("Plugins :",repr(exc),file=sys.stderr)
+                        if plugin_offer:skills_context=(skills_context+"\n\n" if skills_context else "")+self.state.plus.plugins.offer_note(plugin_offer)
                     if not online and not user.strip().startswith("=") and data.get("connectors",True) is not False and evo.mode!="strict" and not is_uncensored(model):
                         tools={**(tools or {}),**self.state.plus.chat_tools(user)} or None
                     sees=bool(tools) and hasattr(self.state.engine,"capabilities") and "vision" in self.state.engine.capabilities(model)
@@ -1680,6 +1692,10 @@ class Handler(BaseHTTPRequestHandler):
                                 provider=used["provider"],model=used["label"],trainable=used["trainable"] and meta["standalone"] and not meta["sources"] and not files)
                     if not online and is_uncensored(model) and not user.strip().startswith("="):meta["uncensored"]=True;meta["level"]=level
                     if tool_errors:meta.setdefault("warnings",[]).extend(tool_errors)
+                    if plugin_offer:meta["plugin_offer"]=plugin_offer
+                    if skills_used:
+                        by_plugin=self.state.plus.plugins.skills_used(skills_used)
+                        if by_plugin:meta["plugins"]=by_plugin
                     if direction_left:meta.setdefault("warnings",[]).append(f"Direction d'Atlas trop longue pour ce modèle : {direction_left} élément(s) ignoré(s).")
                     if vision_note:meta.setdefault("warnings",[]).insert(0,vision_note)
                     if offer:meta["vision_offer"]=offer

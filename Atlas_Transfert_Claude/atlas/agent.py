@@ -457,7 +457,7 @@ class Agent:
                 run.cleanup.append(folder.forget)
         rows += web_tools(Web(d["goal"], d["seen"]))
         if "connecteurs" in rights and self.connectors.active():
-            rows += connector_tools(self.connectors, errors)
+            rows += connector_tools(self.connectors, errors, d["goal"])
         for extra in self.extras:
             rows += extra(run, rights)
         for e in errors:
@@ -719,6 +719,8 @@ class Agent:
         entry = {"n": len(d["steps"]) + 1, "at": now(), "tool": name, "arguments": arguments, "result": "", "state": "lancee", "why": str(data.get("pensee") or "")[:300], "etape": data.get("etape")}
         if tool.target:
             entry["target"] = str(tool.target(arguments))[:120]
+        if getattr(tool, "origin", None):
+            entry["origin"] = list(tool.origin)      # connecteur et outil, pour le savoir-faire des plugins
         d["steps"].append(entry)
         run.save()                              # écrit avant d'agir : après une coupure, on sait que l'action a pu avoir lieu
         self._log(run, f"{tool.label or name}…")
