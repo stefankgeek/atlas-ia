@@ -1048,5 +1048,5 @@ Voir l'écran, jeux et travail sur un autre PC (v0.77.0-exp), 30/12/2026 :
 - tests/test_travaux.py : deux Atlas reliés par une vraie liaison chiffrée sur 127.0.0.1. Rien sans permission, travail lancé une seule fois, accord et refus donnés à distance, arrêt des deux côtés, dossier fermé refusé.
 - Vrai serveur Atlas et Chromium en 390 pixels : travail confié à un PC fictif, accord donné, compte rendu lu. Aucune erreur de page, rien ne déborde.
 - Suite complète sous Linux, fichier par fichier : aucun échec.
-- Le test Windows du Bloc-notes (vraie image, vraie souris, vraies touches) tourne sur GitHub, sans vraie IA.
+- Vrai Bloc-notes sur Windows Server 2022 (GitHub) : vraie image, vraie souris, vraies touches, sans vraie IA. Réussi.
 - NON vérifié : la justesse d'une vraie IA de vision, un vrai jeu, deux vrais PC, un écran agrandi (125 % ou 150 %) et plusieurs écrans.

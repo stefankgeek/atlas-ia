@@ -142,18 +142,21 @@ def main():
             step("essais_" + mode, [{k: x.get(k) for k in ("label", "lecture", "ecriture", "attente_ms", "chargement", "parts", "error") if x.get(k)} for x in rows])
         step("choix", parc.strategy.active["label"])
         assert parc.strategy.active["devices"] == [ident], "l'appareil devait servir"
-        text, seen, killed = "", 0, 0.0
+        text, seen, killed, after = "", 0, 0.0, 0
         ask = {"model": parc.strategy.active["name"], "messages": [{"role": "user", "content": "Raconte une longue histoire de phare."}], "think": False, "options": {"num_ctx": 4096, "num_predict": 160}}
         for piece in s.llama.stream(ask):
             text += piece["message"].get("content") or ""
             seen += 1
+            if killed and not parc.strategy.active["devices"]:
+                after += len(piece["message"].get("content") or "")
             if seen == 40:
                 device.kill()
                 killed = time.monotonic()
             elif killed and seen == 41 + 25:
                 step("reprise_s", round(time.monotonic() - killed, 1))
-        step("reponse", {"caracteres": len(text), "apres_la_perte": parc.strategy.active["label"], "debut": text[:80], "fin": text[-80:]})
-        assert parc.strategy.degraded and not parc.strategy.active["devices"] and len(text) > 300
+        step("reponse", {"caracteres": len(text), "ecrits_sans_lui": after, "apres_la_perte": parc.strategy.active["label"], "debut": text[:80], "fin": text[-80:]})
+        # Du texte écrit après la perte : c'est la reprise elle-même. La longueur totale, elle, dépend de l'humeur d'une toute petite IA.
+        assert parc.strategy.degraded and not parc.strategy.active["devices"] and after > 0
         gone = time.monotonic()
         device = subprocess.Popen([*client, "travailler"], env=env)
         until(lambda: parc.live[ident]["seen"] > gone and parc.live[ident].get("share"), 60, "retour de l'appareil")     # les nouvelles d'avant la coupure ne comptent pas
