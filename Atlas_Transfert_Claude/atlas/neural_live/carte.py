@@ -16,21 +16,24 @@ import time
 from pathlib import Path
 from urllib.parse import quote
 
-from . import paquets, systeme
-from . import themes
+from . import branches, paquets, systeme, themes
 from .paquets import BUS, KEEP
 
-REGIONS = {"orch": "Orchestration", "calcul": "Calcul CPU et GPU", "ia": "Modèles et experts", "appr": "Apprentissage", "mem": "Mémoire", "res": "Réseau", "stock": "Stockage"}
+REGIONS = {"coeur": "Cœur d'Atlas", "orch": "Orchestration", "skills": "Skills et agents", "calcul": "Calcul CPU et GPU", "ia": "Modèles et experts", "appr": "Apprentissage", "mem": "Mémoire", "lex": "Lexique", "res": "Réseau", "stock": "Stockage", "pcs": "Autres PC"}
 STATES = {"a": "Actif", "v": "En veille", "h": "Hors ligne"}
-LINKS = ("contient", "lancé par", "calcule sur", "occupe la mémoire de", "connecté à", "suivi de", "s'appuie sur", "rangé dans", "hébergé par", "a appris de", "échange avec")
+LINKS = ("contient", "lancé par", "calcule sur", "occupe la mémoire de", "connecté à", "suivi de", "s'appuie sur", "rangé dans", "hébergé par", "a appris de", "échange avec", "va avec")
 EXCHANGE = 10                # processeur, mémoires et cartes : les données y passent dans les deux sens
 MIN = 0.9                      # deux vues ouvertes partagent la même mesure
 WATCHED = 30                   # secondes après la dernière lecture
 MAX_NOTES, MAX_EXPERTS = 240, 1200
+QUIET = 64 << 10             # octets par seconde en dessous desquels un programme est au repos
 # Budgets de détails, pas des limites sur les données stockées.
 DENSITY = {"low": (120, 300), "medium": (240, 1500), "high": (750, 2200), "max": (1500, 3000), "auto": (240, 1500)}
 # Skills et agents montrés un par un, puis dans un thème ouvert. En dessous de la première limite, ils le sont tous, sans thème.
-CARDS = {"low": (60, 200), "medium": (120, 400), "high": (180, 700), "max": (240, 1000), "auto": (120, 400)}
+CARDS = {"low": (150, 400), "medium": (600, 1000), "high": (900, 1500), "max": (1200, 2000), "auto": (600, 1000)}
+WANTED = {"300": (300, 700), "600": (600, 1000), "1200": (1200, 2000), "2000": (2000, 3000)}      # réglage « Skills » de l'écran ; sinon, la qualité décide
+WORDS = {"low": 80, "medium": 200, "high": 320, "max": 500, "auto": 200}       # mots du lexique dessinés
+TRAIL = 600                 # secondes pendant lesquelles les éléments d'une réponse restent dessinés
 YOUNG = 86400               # un neurone est « nouveau » pendant 24 heures
 TRIES = 24                  # derniers essais non retenus ou remplacés, montrés en retrait
 HIDDEN = re.compile(r"^(sqlite_|pieces_fts|local_index_meta)")
@@ -41,12 +44,15 @@ SERVICES = [
     ("s:interface", "orch", "Interface", "Reçoit tes clics et tes messages, renvoie les réponses à l'écran", None, ("s:moteur", "s:memoire")),
     ("s:moteur", "orch", "Moteur de réponses", "Choisit l'IA, lui envoie la question et lit sa réponse", "engine", ()),
     ("s:agent", "orch", "Agents", "Mène les travaux confiés, étape par étape", "agent", ("s:moteur", "s:memoire", "s:connecteurs")),
-    ("s:skills", "orch", "Skills et agents", "Bibliothèque des savoir-faire", "skills", ("s:moteur",)),
+    ("s:skills", "skills", "Skills et agents", "Bibliothèque des savoir-faire", "skills", ("s:moteur",)),
     ("s:taches", "orch", "Tâches programmées", "Lance un travail à l'heure prévue", None, ("s:agent",)),
     ("s:studio", "orch", "Studio autonome", "Écrit et teste des projets", "studio", ("s:moteur", "s:memoire")),
     ("s:activite", "orch", "Activité en direct", "Journal de ce que fait Atlas", None, ()),
     ("s:telechargement", "orch", "Téléchargements", "Installe les IA", None, ("s:moteur",)),
     ("s:memoire", "mem", "Mémoire", "Écrit et retrouve discussions, notes et souvenirs", None, ()),
+    ("s:index", "mem", "Index de la mémoire", "Retrouve les textes par les mots et par le sens", "sense", ("s:memoire", "s:moteur")),
+    ("s:relecture", "mem", "Relecture", "Ton IA relit les fiches et la mémoire", "reviewer", ("s:memoire", "s:skills", "s:moteur")),
+    ("s:disques", "appr", "Apprendre le PC", "Lit les documents des disques que tu as choisis", "pc_learner", ("s:memoire",)),
     ("s:apprentissage", "appr", "Apprentissage web", "Lit des sources autorisées", "learner", ("s:memoire", "s:web")),
     ("s:explorateur", "appr", "Explorateur web", "Explore une question sur le web", "explorer", ("s:memoire", "s:moteur", "s:web")),
     ("s:sites", "appr", "Apprendre un site", "Lit un site entier", "sites", ("s:memoire", "s:moteur", "s:web")),
@@ -127,8 +133,11 @@ class Live:
         self.root, self.closed = os.getpid(), False
         self.at, self.last, self.version, self.signature = None, None, 0, None
         self.processes, self.cores, self.commands, self.slow, self.busy = systeme.Processes(), None, {}, {}, set()
+        self.asking, self.homes = {}, {}
         self.open, self.threads, self.io, self.net, self.cost, self.linked = {}, {}, None, None, 0.0, {}
         self.density = "auto"
+        self.cards, self.trace, self.grains, self.halo, self.pale = "", set(), {}, {}, set()
+        self.moved, self.looked = {}, None              # débit de chaque programme ; dernière lecture par un écran
         self.births, self.known = {}, None              # réseaux créés par Atlas : le résumé, et ceux déjà vus
 
     # ------------------------------------------------------------------ lectures lentes, hors de l'affichage
@@ -167,9 +176,10 @@ class Live:
     def _models(self):
         """IA installées et chargées, avec ce que le moteur en dit : couches, experts, place."""
         from ..ollama import request
-        engine, out = self.state.engine, {"installed": [], "loaded": {}, "info": {}}
+        engine, out = self.state.engine, {"installed": [], "loaded": {}, "info": {}, "ready": False}
         old = (self.slow.get("models") or (0, None))[1] or {}
         if engine.ready():
+            out["ready"] = True
             with request("/api/tags", timeout=3) as r:
                 out["installed"] = [{"name": m["name"], "size": m.get("size") or 0, "digest": m.get("digest", ""), **{k: (m.get("details") or {}).get(k) for k in ("parameter_size", "quantization_level", "family")}} for m in json.load(r).get("models", [])]
             with request("/api/ps", timeout=3) as r:
@@ -219,7 +229,11 @@ class Live:
             for (name,) in c.execute("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name").fetchall():
                 if not HIDDEN.match(name):
                     rows[name] = c.execute(f'SELECT count(*) FROM "{name}"').fetchone()[0]
-            notes = c.execute("SELECT id,kind,length(text),updated FROM notes ORDER BY updated DESC LIMIT ?", (limit,)).fetchall()
+            notes = c.execute("SELECT id,kind,length(text),updated,off FROM notes ORDER BY updated DESC LIMIT ?", (limit,)).fetchall()
+            have, extra = {n[0] for n in notes}, sorted(int(i[5:]) for i in self.trace if i.startswith("note:") and i[5:].isdigit())
+            extra = [i for i in extra if i not in have]       # données à l'IA pour la dernière réponse : toujours dessinées
+            if extra:
+                notes += c.execute(f"SELECT id,kind,length(text),updated,off FROM notes WHERE id IN ({','.join('?' * len(extra))})", extra).fetchall()
             kinds = c.execute("SELECT kind, COUNT(*) FROM notes GROUP BY kind ORDER BY kind").fetchall()
             excluded = [n for n in self.state.evolutive.config.get("excluded_chats", []) if isinstance(n, int)]
             where = " WHERE chat NOT IN (" + ",".join("?" for _ in excluded) + ")" if excluded else ""
@@ -229,7 +243,9 @@ class Live:
             store = self.state.evolutive.store
             facts = store.rows("SELECT f.id, f.confidence, f.validations, f.refutations, f.status, s.id AS sid, o.id AS oid FROM facts f LEFT JOIN concepts s ON s.name=f.subject LEFT JOIN concepts o ON o.name=f.object ORDER BY f.updated DESC LIMIT ?", (min(limit, 750),))
             cognitive = {"facts": facts, "count": store.one("SELECT COUNT(*) n FROM facts")["n"]}
-        return {"tables": rows, "notes": notes, "kinds": kinds, "messages": messages, "density": density, "cognitive": cognitive}
+        sense = self.state.sense
+        done = branches.indexed(sense, [n[0] for n in notes]) if sense.on else None
+        return {"tables": rows, "index": done, "notes": notes, "kinds": kinds, "messages": messages, "density": density, "cognitive": cognitive}
 
     def _networks(self):
         from ..evolutive.adl import links
@@ -377,6 +393,7 @@ class Live:
                    bars=[("CPU", None if a is None else 100 * a), ("GPU", None if gpu is None else min(100, gpu)), ("RAM", 100 * p["ram"] / total), ("VRAM", None if vram is None or not load["gpus"] else min(100, 100 * vram / (load["gpus"][0]["vram_total"] * 2 ** 30 or 1)))])
             m.link(ident, "ram", 3, p["ram"] / total)
             m.link(ident, "cpu", 2, a)
+            self.moved[ident] = p["io"]
             for (luid, n), e in engines.items():
                 if luid in names and e["pids"].get(pid, 0) >= .5:
                     self.linked[ident, f"moteur:{names[luid]}:{n}"] = now          # gardé quelques secondes : un lien ne clignote pas
@@ -426,10 +443,10 @@ class Live:
 
     def _cards(self, m, items, busy):
         """Skills et agents allumés. Trop nombreux, ils cacheraient le reste : un point par thème avec son total, et quelques fiches, comme pour les notes."""
-        few, many = CARDS[self.density]
+        few, many = WANTED.get(self.cards) or CARDS[self.density]
         def card(it, parent, level):
             on = it["name"] in busy
-            m.node("skill:" + it["id"], "orch", "Agent" if it["kind"] == "agent" else "Skill", it["name"], parent, level, 1.0 if on else 0.0, w=.3 if it["kind"] == "agent" else .14,
+            m.node("skill:" + it["id"], "skills", "Agent" if it["kind"] == "agent" else "Skill", it["name"], parent, level, 1.0 if on else 0.0, w=.32 if it["kind"] == "agent" else .2,
                    facts=[("Sert en ce moment", "oui" if on else "non"), ("Catégorie", it.get("category") or "–"), ("Origine", {"builtin": "livré avec Atlas", "user": "créé par toi", "lib": "importé"}.get(it["origin"], it["origin"]))])
         if len(items) <= few:
             for it in items:
@@ -439,7 +456,7 @@ class Live:
         for it in items:
             groups.setdefault(themes.theme(it["name"], it.get("category") or ""), []).append(it)
         # D'abord ce qui sert, ce qu'on regarde, puis tes créations et les fiches les plus choisies.
-        rank = lambda it: (it["name"] not in busy, not self._opened("skill:" + it["id"]), it["origin"] != "user", -used.get(it["id"], 0), it["origin"] != "builtin", it["name"].lower(), it["id"])
+        rank = lambda it: (it["name"] not in busy and "skill:" + it["id"] not in self.trace, not self._opened("skill:" + it["id"]), it["origin"] != "user", -used.get(it["id"], 0), it["origin"] != "builtin", it["name"].lower(), it["id"])
         shown, queue = {}, []
         for key, rows in groups.items():
             rows.sort(key=rank)
@@ -452,12 +469,21 @@ class Live:
         for key, rows in sorted(groups.items(), key=lambda g: list(themes.NAMES).index(g[0])):
             ident, agents, on = "theme:" + key, sum(it["kind"] == "agent" for it in rows), sum(it["name"] in busy for it in rows)
             cards = rows[:shown[key]] if key in shown else [it for it in rows if it["id"] in kept]
-            m.node(ident, "orch", "Thème de skills et d'agents", f"{themes.NAMES[key]} ({len(rows)})", "s:skills", 1, on / len(rows) if on else 0.0, w=.3 + .5 * math.sqrt(len(rows) / biggest),
+            m.node(ident, "skills", "Thème de skills et d'agents", f"{themes.NAMES[key]} ({len(rows)})", "s:skills", 1, on / len(rows) if on else 0.0, w=.3 + .5 * math.sqrt(len(rows) / biggest),
                    facts=[("Skills allumés", len(rows) - agents), ("Agents allumés", agents), ("Servent en ce moment", on), ("Montrés un par un", f"{len(cards)} sur {len(rows)}"), ("Rangement", "d'après les mots du nom et de la catégorie")])
             for it in cards:
                 card(it, ident, 1 if it["origin"] == "user" or it["name"] in busy else 2)
         total = sum(n["id"].startswith("skill:") for n in m.nodes)
         self.notes.append(f"{total} skills et agents montrés sur {len(items)} allumés. Double-clique un thème pour en voir plus, ou cherche un nom")
+
+    def title(self, ident):
+        """Le titre d'une fiche, seulement quand la personne le demande : la vue elle-même ne l'envoie jamais."""
+        found = re.fullmatch(r"note:(\d{1,18})", str(ident))
+        if not found:
+            return ""
+        with contextlib.closing(sqlite3.connect(f"file:{quote(Path(self.state.memory.db).as_posix())}?mode=ro", uri=True, timeout=5)) as c:
+            row = c.execute("SELECT title FROM notes WHERE id=?", (int(found[1]),)).fetchone()
+        return row[0][:300] if row else ""
 
     def find(self, text):
         """Un skill ou un agent allumé qui n'est pas dessiné : son identifiant, pour que l'écran puisse y aller."""
@@ -471,7 +497,7 @@ class Live:
         return {"id": "skill:" + best[1] if best else ""}
 
     def _work(self, m):
-        s = self.state
+        s, self.asking = self.state, {}
         used, last = s.core.work()
         busy = {x for w in used for x in [w["agent"], *w["skills"]] if x}
         skills = s.skills
@@ -482,6 +508,8 @@ class Live:
             for it in skills._all().values():
                 if it["name"] in busy and "skill:" + it["id"] in m.index and (it["name"] == w["agent"] or it["name"] in w["skills"]):
                     m.link(ident, "skill:" + it["id"], 6)
+            if w.get("waiting"):
+                self.asking[ident] = (branches.WAIT, "Attend ta réponse.")
             if w["model"]:
                 self.uses.append((ident, "m:" + w["model"]))
         for t in list(s.plus.tasks.rows):
@@ -490,6 +518,12 @@ class Live:
             m.node("parc:" + str(t["id"]), "res", "Travail partagé", t["label"], "s:parc", 1, 1.0 if t["state"] == "encours" else 0.0, w=.4, facts=[("État", "en cours" if t["state"] == "encours" else "en attente"), ("Avancement", pct(t["progress"] or 0))])
             if t["device"]:
                 self.uses.append(("dev:" + t["device"], "parc:" + str(t["id"])))
+
+    def _heart(self, m):
+        """Ce qui est vraiment à Atlas : son IA, ses réflexes et les réseaux qu'il a créés."""
+        m.node("coeur", "coeur", "Cœur d'Atlas", "Atlas", None, 0, None, "v", .7, facts=[("Contient", "l'IA d'Atlas si tu l'as installée, ses réflexes et les réseaux qu'il a créés"), ("Activité", UNKNOWN + " d'un seul bloc : regarde chaque élément")])
+        m.link("coeur", "evo:dnge", 6)
+        m.link("coeur", "s:reflexes", 6)
 
     def _ia(self, m, held):
         known = self.every("models", 5, self._models, {}) or {}
@@ -509,13 +543,19 @@ class Live:
             name, i, on = x["name"], info.get(x["name"]) or {}, loaded.get(x["name"])
             ident = "m:" + name
             place = None if not on or not on["size"] else min(1, (on["vram"] or 0) / on["size"])
-            m.node(ident, "ia", "Modèle d'IA", short(name), None, 0, max(self._rate(ident), 0) if on else 0.0, None if on else "v", .3 + .5 * scale(x["size"], top), facts=[
+            own = name.startswith("atlas-") or name == neural.name
+            region = "coeur" if own else "ia"
+            if own:
+                m.link("coeur", ident, 0)
+            m.node(ident, region, "IA d'Atlas" if own else "Modèle d'IA", short(name), None, 0, max(self._rate(ident), 0) if on else 0.0, None if on else "v", .3 + .5 * scale(x["size"], top), facts=[
                 ("Chargé en mémoire", "oui" if on else "non"), *([("Part sur la carte graphique", pct(place))] if place is not None else []), ("Paramètres", x.get("parameter_size") or "–"), ("Précision", x.get("quantization_level") or "–"), ("Couches", i.get("layers") or "–"),
                 ("Experts par couche", f"{i['experts']}, dont {i.get('used') or '?'} choisis à chaque mot" if i.get("experts") else "aucun : modèle dense"), ("Contexte", on["ctx"] if on and on["ctx"] else "–")])
             if i.get("file") and x["size"]:
                 m.node("f:" + ident, "stock", "Fichier d'une IA", "Fichier de " + short(name), None, 1, None, "v", .2 + .5 * scale(x["size"], top), facts=[("Taille", size(x["size"]))])
                 m.link(ident, "f:" + ident, 7)
                 self.disk("f:" + ident, i["file"], m)
+                if on:
+                    self.homes[{"llama": "llama", "neuronal": "neuronal"}.get(on["engine"], "ollama")] = i["file"]
             if not on:
                 continue
             host = {"llama": "llama", "neuronal": "neuronal"}.get(on["engine"]) or next((self.ident[p["pid"]] for p in runners if i.get("file") and Path(i["file"]).name in " ".join(self._command(p["pid"], p["created"]))), "ollama")
@@ -528,7 +568,7 @@ class Live:
             for n in range(min(int(i.get("layers") or 0), 200)):
                 layer = f"couche:{name}:{n}"
                 v = mine["layers"][n] if mine and n < len(mine["layers"]) else None
-                m.node(layer, "ia", "Couche neuronale", f"Couche {n}", ident, 1, None if v is None else (v / high if fresh else 0.0), "v" if v is None else None, .3, facts=[
+                m.node(layer, region, "Couche neuronale", f"Couche {n}", ident, 1, None if v is None else (v / high if fresh else 0.0), "v" if v is None else None, .3, facts=[
                     ("Modèle", short(name)), ("Activité", f"change le signal de {pct(v)}" if v is not None else UNKNOWN + " : le moteur ne la donne pas"), ("Largeur", i.get("width") or "–"), ("Têtes d'attention", i.get("heads") or "–"), ("Experts", i.get("experts") or "aucun")])
                 if before:
                     m.link(before, layer, 5)
@@ -538,7 +578,7 @@ class Live:
                     most = max(counts or [0]) or 1
                     for e in range(min(int(i["experts"]), 256)):
                         c = counts[e] if e < len(counts) else None
-                        m.node(f"expert:{name}:{n}:{e}", "ia", "Expert", f"Expert {e}", layer, 2, None if c is None else (c / most if fresh else 0.0), "v" if c is None else None, .14, facts=[("Couche", n), ("Choisi par le routeur", f"{c} fois dans le dernier relevé" if c is not None else UNKNOWN + " : le moteur ne dit pas quels experts il choisit")])
+                        m.node(f"expert:{name}:{n}:{e}", region, "Expert", f"Expert {e}", layer, 2, None if c is None else (c / most if fresh else 0.0), "v" if c is None else None, .14, facts=[("Couche", n), ("Choisi par le routeur", f"{c} fois dans le dernier relevé" if c is not None else UNKNOWN + " : le moteur ne dit pas quels experts il choisit")])
 
     def _learning(self, m):
         from ..reflexes import BUCKETS, TASKS
@@ -548,17 +588,17 @@ class Live:
             net, ident = r.net(task, s["active"]), "reflexe:" + task
             at, hidden, out = r.seen.get(task, (0, [], []))
             fresh = max(0.0, 1 - (time.time() - at) / 5) if at else 0.0
-            m.node(ident, "appr", "Petit réseau (Réflexes)", name, "s:reflexes", 0 if net else 1, max(self._rate(ident), 1.0 if r.busy == name else 0), None if net else "h", .5 if net else .3,
+            m.node(ident, "coeur" if net else "appr", "Petit réseau (Réflexes)", name, "s:reflexes", 0 if net else 1, max(self._rate(ident), 1.0 if r.busy == name else 0), None if net else "h", .5 if net else .3,
                    facts=[("Exemples recueillis", len(r.data[task])), ("Poids", net.size if net else "pas encore entraîné"), ("Dernier calcul", time.strftime("%H:%M:%S", time.localtime(at)) if at else "aucun depuis l'ouverture")])
             if net:
-                m.node(f"{ident}:entree", "appr", "Couche d'entrée", f"Entrée ({BUCKETS} cases)", ident, 1, fresh, w=.35, facts=[("Rôle", "Reçoit les mots, transformés en numéros de case")])
+                m.node(f"{ident}:entree", "coeur", "Couche d'entrée", f"Entrée ({BUCKETS} cases)", ident, 1, fresh, w=.35, facts=[("Rôle", "Reçoit les mots, transformés en numéros de case")])
                 for j in range(net.h):
                     v = hidden[j] if j < len(hidden) else None
-                    m.node(f"{ident}:n{j}", "appr", "Neurone", f"Neurone {j}", ident, 2, None if v is None else v * fresh, "v" if v is None else None, .2, facts=[("Dernière activation", UNKNOWN if v is None else f"{v:.2f}".replace(".", ","))])
+                    m.node(f"{ident}:n{j}", "coeur", "Neurone", f"Neurone {j}", ident, 2, None if v is None else v * fresh, "v" if v is None else None, .2, facts=[("Dernière activation", UNKNOWN if v is None else f"{v:.2f}".replace(".", ","))])
                     m.link(f"{ident}:entree", f"{ident}:n{j}", 5)
                 for j, label in enumerate(net.labels):
                     v = out[j] if j < len(out) else None
-                    m.node(f"{ident}:s{j}", "appr", "Neurone de sortie", str(label), ident, 2, None if v is None else v * fresh, "v" if v is None else None, .25, facts=[("Dernière probabilité", pct(v))])
+                    m.node(f"{ident}:s{j}", "coeur", "Neurone de sortie", str(label), ident, 2, None if v is None else v * fresh, "v" if v is None else None, .25, facts=[("Dernière probabilité", pct(v))])
                     for k in range(net.h):
                         m.link(f"{ident}:n{k}", f"{ident}:s{j}", 5)
         study = self.every("apprentissage", 3, lambda: self.state.evolution.progress(), None)
@@ -649,9 +689,11 @@ class Live:
             chat = n["id"] == evo.get("chat")
             if chat:                                    # ses réponses sont comptées à part de celles des experts précalculés
                 info[:4] = [("Sert dans le chat", f"{evo.get('served', 0)} réponse(s) jusqu'ici")]
-            m.node(ident, "appr", ("Réseau pour choisir les machines" if n["domain"] == "machines" else "Réseau qui sert dans le chat" if chat else "Réseau créé par Atlas") if on else "Réseau désactivé" if n["state"]=="éteint" else "Essai non retenu" if n["state"] == "rejeté" else "Ancien réseau remplacé",
-                   n["titre"] if on else f"{n['name']} v{n['version']}", "evo:dnge", 0 if on else 2, activity, ("a" if activity else "v") if on else "h", .25 + .3 * scale(n["params"] * 4, 4 << 20), born=n["created"] if young else 0, neurons=n["neurones"] or 0, fresh=young, history=n.get("history",[]),
+            m.node(ident, "coeur" if on else "appr", ("Réseau pour choisir les machines" if n["domain"] == "machines" else "Réseau qui sert dans le chat" if chat else "Réseau créé par Atlas") if on else "Réseau désactivé" if n["state"]=="éteint" else "Essai non retenu" if n["state"] == "rejeté" else "Ancien réseau remplacé",
+                   n["titre"] if on else f"{n['name']} v{n['version']}", "coeur" if on else "evo:dnge", 0 if on else 2, activity, ("a" if activity else "v") if on else "h", .25 + .3 * scale(n["params"] * 4, 4 << 20), born=n["created"] if young else 0, neurons=n["neurones"] or 0, fresh=young, history=n.get("history",[]),
                    facts=[("Sait faire", n["titre"]), ("Neurones", n["neurones"]), *([("Nouveaux neurones", f"{young} depuis moins de 24 heures")] if young else []), *[("Relié à", x["titre"]) for x in n["liens"]], *change, *marks, ("Entraîné par", n["machine"]), ("Né le", time.strftime("%d/%m/%Y à %H:%M", time.localtime(n["created"]))), ("Paramètres", n["params"]), ("Nom technique", f"{n['name']} v{n['version']}"), ("État", "en service" if on else n["state"]), ("Origine", n["origin"]), ("Activité", "précalcul en cours" if doing else ("demande reconnue à l'instant" if chat else "échange de résultat observé") if activity else UNKNOWN + " entre deux tâches"), *info])
+            if on:
+                m.link("evo:dnge", ident, 1)
             for x in n["liens"] if on else []:          # une vraie liaison : ce réseau contient une copie de ce que l'autre avait appris
                 if x["domaine"] in serving:
                     m.link(ident, serving[x["domaine"]], 9)
@@ -661,7 +703,7 @@ class Live:
                 trace = n.get("activation",{}).get(j)
                 measured = [("Sorties non nulles",f"{trace['seen']} / {trace['total']} sur {trace['examples']} exemples du précalcul"),
                             ("Sorties proches de zéro",trace["total"]-trace["seen"]),("Mesure","échantillon, pas une activité en direct")] if trace else [("Activations","non mesurées")]
-                m.node(c, "appr", "Couche d'un réseau créé par Atlas", "Liaison : " + layer["liaison"] if layer.get("liaison") else str(layer.get("op", "couche")), ident, 1, None, "v", .25, born=n["created"] if new else 0, neurons=layer["neurones"], fresh=new,
+                m.node(c, "coeur", "Couche d'un réseau créé par Atlas", "Liaison : " + layer["liaison"] if layer.get("liaison") else str(layer.get("op", "couche")), ident, 1, None, "v", .25, born=n["created"] if new else 0, neurons=layer["neurones"], fresh=new,
                        facts=[("Neurones", layer["neurones"]), *([("Nouveaux neurones", new)] if new else []), *[(k, v) for k, v in layer.items() if k != "neurones"][:6], ("Activité", UNKNOWN), *measured])
                 if before:
                     m.link(before, c, 5)
@@ -683,7 +725,7 @@ class Live:
                 paquets.emit("APP", "evo:dnge", r["id"], f"{r['name']} : {'réseau relié à « ' + r['links'][-1] + ' »' if r['joined'] else 'réseau agrandi' if r['grown'] else 'nouveau réseau'}, {r['neurons']} neurones")
 
     def _memory(self, m):
-        base = self.every("base", 6 if self._opened("table:notes") or self._opened("table:messages") or self._opened("cog:memory") else 20, self._base, {}) or {}
+        base = self.every("base", 6 if self._opened("table:notes") or self._opened("table:messages") or self._opened("cog:memory") else 5 if self.state.sense.running else 20, self._base, {}) or {}
         if base and base.get("density") != self.density:
             self.slow.pop("base", None)
         tables = base.get("tables", {})
@@ -713,12 +755,43 @@ class Live:
             m.node(f"msg:{mid}", "mem", "Message", f"Message {mid}", ident, 2, None, w=.1, facts=[("Rôle", "Utilisateur" if role == "user" else "Assistant"), ("Contenu", "jamais montré ici")])
         if base.get("messages") and tables.get("messages", 0) > len(base["messages"]):
             self.notes.append(f"{len(base['messages'])} messages récents montrés sur {tables['messages']}")
-        for nid, kind, length, at in base.get("notes", []):
-            m.node(f"note:{nid}", "mem", "Note", f"Note {nid}", "table:notes", 2, self._rate(f"note:{nid}"), w=.08 + .2 * scale(length, 200_000), facts=[("Type", kind), ("Longueur", f"{length} caractères"), ("Modifiée le", time.strftime("%d/%m/%Y à %H:%M", time.localtime(at))), ("Contenu", "jamais montré ici")])
+        done = base.get("index")
+        for nid, kind, length, at, off in base.get("notes", []):
+            known = None if done is None or off else done.get(nid) == at
+            if known is False:
+                self.pale.add(f"note:{nid}")
+            m.node(f"note:{nid}", "mem", "Note", f"Note {nid}", "table:notes", 2, self._rate(f"note:{nid}"), w=.08 + .2 * scale(length, 200_000), facts=[("Type", kind), ("Longueur", f"{length} caractères"), ("Modifiée le", time.strftime("%d/%m/%Y à %H:%M", time.localtime(at))), ("Contenu", "jamais montré ici"), *([] if known is None else [("Index", "à jour" if known else "pas encore")])])
             # Relation réelle : cette fiche appartient à cette catégorie.
             m.link("notetype:" + hashlib.sha1(kind.encode()).hexdigest()[:16], f"note:{nid}", 0)
         if tables.get("notes", 0) > len(base.get("notes", [])):
             self.notes.append(f"{len(base['notes'])} notes les plus récentes montrées sur {tables['notes']}")
+
+        index = self.state.sense.progress()
+        if index["on"] and index["total"]:
+            self.grains["s:index"] = [index["total"], index["done"]]
+            m.nodes[m.index["s:index"]]["f"].append(("Textes indexés", f"{index['done']} sur {index['total']}"))
+        sense, most = self.state.sense, WORDS[self.density]
+        self._lexicon(m, self.every("lexique", 30, lambda: (most, branches.lexicon(sense, most)), None))
+
+    def _lexicon(self, m, words):
+        """Les mots que l'index a trouvés souvent ensemble, et ceux que la personne a reliés."""
+        if not words:
+            return
+        if words[0] != WORDS[self.density]:
+            self.slow.pop("lexique", None)
+        words = words[1]
+        if not words["rows"]:
+            return
+        m.node("lex", "lex", "Lexique", "Lexique", None, 0, self._rate("lex"), w=.6, facts=[("Mots reliés", words["total"]), ("Montrés", len(words["rows"])), ("D'où il vient", "les mots souvent écrits ensemble dans tes fiches et tes pages, et ceux que tu as reliés")])
+        m.link("s:index", "lex", 6)
+        for word, head, links, mine in words["rows"]:
+            ident = branches.mark(word)
+            m.node(ident, "lex", "Mot du lexique", word, branches.mark(head) if head else "lex", 2 if head else 1, self._rate(ident), w=.16 + .3 * min(1, links / 12) + (.1 if mine else 0),
+                   facts=[("Mots liés", links), ("Relié par toi", "oui" if mine else "non")], link=11 if head else 0)
+        for a, b in words["links"]:
+            m.link(branches.mark(a), branches.mark(b), 11)
+        if words["total"] > len(words["rows"]):
+            self.notes.append(f"{len(words['rows'])} mots du lexique montrés sur {words['total']}")
 
     def _network(self, m):
         s, now = self.state, time.monotonic()
@@ -753,7 +826,10 @@ class Live:
                 m.node(node, "res", "Site contacté", node[5:], "s:web", 1, self._rate(node), w=.4, facts=[("Dernier échange", time.strftime("%H:%M:%S", time.localtime(at)))], link=4)
         s.core.refresh()
         devices = s.core.devices()
+        self._others(m, devices)
         for d in devices:
+            if "dev:" + d["id"] in m.index:               # un PC : déjà dessiné, avec sa 3D
+                continue
             v = d["gpu"] if d["gpu"] is not None else d["cpu"] if d["cpu"] is not None else d.get("atlas")
             m.node("dev:" + d["id"], "res", "Appareil", d["name"], None, 0, None if v is None else v / 100, "h" if not d["connected"] else "a" if d["state"] == "calcule" else "v", .65, facts=[("État", d["label"]), *([("Travail", d["work"])] if d["work"] else []), ("Processeur", pct(None if d["cpu"] is None else d["cpu"] / 100)), *[("Mesuré", f) for f in d.get("facts") or []]],
                    bars=[("CPU", d["cpu"]), ("GPU", d["gpu"]), ("RAM", d["ram"]), ("VRAM", d.get("vram"))])
@@ -774,11 +850,57 @@ class Live:
             if s.online.config.get("enabled") and s.online.ready(conn):
                 m.node("ia:" + conn.id, "res", "IA en ligne", conn.label, "s:enligne", 1, self._rate("ia:" + conn.id), w=.45, link=4)
 
-    def disk(self, ident, path, m):
-        """Relie un fichier au lecteur qui le contient."""
+    def _others(self, m, devices):
+        """Chaque PC relié, avec sa propre petite 3D. Sans carte reçue (Atlas plus ancien, ou simple programme de calcul), seulement ce que le mini-datacenter mesure."""
+        exchange, rows = self.state.parc.exchange, {d["id"]: d for d in devices if d["via"] == "parc" and d["kind"] == "pc"}
+        for link, name, on, here, _ in exchange.linked():
+            if link == "chez":
+                rows[link] = {"id": link, "name": name, "cpu": None, "gpu": None, "ram": None, "vram": None, "connected": on and here, "state": "pret" if on and here else "absent", "label": "Connecté" if on and here else "Pas connecté", "work": "", "facts": []}
+        for i, d in rows.items():
+            root, (at, card) = "dev:" + i, exchange.maps.get(i, (0, {}))
+            fresh, on = time.time() - at < 150, d["connected"]
+            card = card if on is False or fresh else {**card, **dict.fromkeys(("cpu", "gpu", "ram", "vram")), "coeurs": []}
+            has, off = card.get("nombres", {}), None if on else "h"
+            now = {k: d.get(k) if d.get(k) is not None else card.get(k) if fresh else None for k in ("cpu", "gpu", "ram", "vram")}
+            top = max([v for v in (now["cpu"], now["gpu"]) if v is not None] or [None], key=lambda v: v or 0)
+            busy = on and (d["state"] == "calcule" or fresh and card.get("travaille"))
+            m.node(root, "pcs", "Ordinateur relié", d["name"], None, 0, None if top is None or not on else top / 100, off or ("a" if busy else "v"), 1, facts=[("État", ("Au travail" if busy else d["label"])), *([("Travail", d["work"])] if d["work"] else []), *[("Mesuré", f) for f in d.get("facts") or []],
+                   ("Sa 3D", "reçue " + time.strftime("le %d/%m à %H:%M", time.localtime(at)) if card else "pas encore reçue : il faut Atlas 0.78 ou plus sur ce PC, et au moins un type partagé dans « Mes appareils »"), ("Contenu", "des nombres seulement, pour ce que ce PC accepte de partager")],
+                   bars=[("CPU", now["cpu"]), ("GPU", now["gpu"]), ("RAM", now["ram"]), ("VRAM", now["vram"])])
+            m.link("s:reseau" if i == "chez" else "s:parc", root, 4)
+            wide = any(k == root or k.startswith(root + "/") for k in self.open if self._opened(k))
+            part = lambda key, kind, name, value=None, **kw: m.node(f"{root}/{key}", "pcs", kind, name, kw.pop("parent", root), kw.pop("level", 1), None if value is None or not on else value / 100, off or ("v" if value is None else None), **kw)
+            if now["cpu"] is not None or card:
+                part("calcul", "Processeur", "Processeur", now["cpu"], w=.6, bars=[("CPU", now["cpu"])])
+                for n, v in enumerate(card.get("coeurs", []) if wide else []):
+                    part(f"calcul/{n}", "Cœur CPU", f"Cœur {n}", v, parent=f"{root}/calcul", level=2, w=.3)
+            if now["gpu"] is not None:
+                part("gpu", "Carte graphique", "Carte graphique", now["gpu"], w=.6, bars=[("GPU", now["gpu"]), ("VRAM", now["vram"])])
+            groups = [("coeur", "Neurones d'Atlas", sum(has.get("neurones", [])), [(f"Réseau {n + 1}", v) for n, v in enumerate(has.get("neurones", [])[:40])]),
+                      ("mem", "Mémoire", sum(has.get(k, 0) for k in branches.NUMBERS), [(name, has[k]) for k, name in branches.NUMBERS.items() if has.get(k)]),
+                      ("skills", "Skills et agents", sum(has.get("skills", {}).values()), [(themes.NAMES[k], v) for k, v in has.get("skills", {}).items()]), ("lex", "Lexique", has.get("lexique", 0), [])]
+            for key, name, total, kids in groups:
+                if not total:
+                    continue
+                ident, lit = f"{root}/{key}", total
+                index = card.get("index") if key == "mem" else None
+                if index and index[1]:
+                    lit = round(total * index[0] / index[1])
+                part(key, name, name, w=.5, facts=[("Nombre", total), *([("Textes indexés", f"{index[0]} sur {index[1]}")] if index else [])])
+                self.grains[ident] = [total, lit]
+                for n, (label, v) in enumerate(kids if wide else []):
+                    part(f"{key}/{n}", name, f"{label} ({v})", parent=ident, level=2, w=.2 + .4 * math.sqrt(v / max(x for _, x in kids)))
+
+    def volume(self, path):
+        """Le lecteur qui contient ce fichier."""
         best = max((d["id"] for d in self.drives if os.path.normcase(str(path)).startswith(os.path.normcase(d["id"]))), key=len, default=None)
+        return "vol:" + best if best else ""
+
+    def disk(self, ident, path, m, weight=None):
+        """Relie un fichier au lecteur qui le contient."""
+        best = self.volume(path)
         if best:
-            m.link(ident, "vol:" + best, 7)
+            m.link(ident, best, 7, weight)
 
     def _storage(self, m):
         now = time.monotonic()
@@ -797,21 +919,53 @@ class Live:
             busy = min(1.0, max(0, c.read_time + c.write_time - b.read_time - b.write_time) / 1000 / span) if b and span > 0 else None
             rate = max(0, c.read_bytes + c.write_bytes - b.read_bytes - b.write_bytes) / span if b and span > 0 else None
             m.node("io:" + name, "stock", "Disque physique", "Disque physique " + re.sub(r"\D+", "", name) if "Physical" in name else name, None, 0, busy, w=.7, facts=[("Temps occupé", pct(busy)), ("Débit", UNKNOWN if rate is None else size(rate) + "/s")], bars=[("Stockage", None if busy is None else 100 * busy)])
-        files = self.every("files", 15, self._files, []) or []
+        for place, numbers in (self.every("physical", 300, lambda: systeme.physical([d["id"] for d in self.drives]), {}) or {}).items():
+            for name in numbers:
+                if "io:" + name in m.index:
+                    m.link("vol:" + place, "io:" + name, EXCHANGE, m.nodes[m.index["io:" + name]]["a"])
+        files, busy = self.every("files", 15, self._files, []) or [], {}
         for name, n, path in files:
             m.node("f:" + name, "stock", "Base de données" if name.endswith("sqlite3") else "Journal", name, None, 1, self._rate("db:atlas") if name == "atlas.sqlite3" else None, w=.2 + .4 * scale(n, 1 << 30), facts=[("Taille", size(n))])
-            self.disk("f:" + name, path, m)
-        for a, b in (("db:atlas", "f:atlas.sqlite3"), ("s:evolutive", "f:evolutive.sqlite3"), ("s:activite", "f:activite.log"), ("ollama", "f:ollama.log"), ("llama", "f:llama.log")):
-            m.link(a, b, 7)
+            busy[name] = self._writing(path)
+            self.disk("f:" + name, path, m, busy[name])
+        for a, b in (("db:atlas", "f:atlas.sqlite3"), ("s:index", "f:sens.sqlite3"), ("s:evolutive", "f:evolutive.sqlite3"), ("s:activite", "f:activite.log"), ("ollama", "f:ollama.log"), ("llama", "f:llama.log")):
+            m.link(a, b, 7, busy.get(b[2:]))
+        # Lecture et écriture des programmes. Windows donne le débit de chaque programme, pas le disque : c'est celui où sont ses fichiers.
+        for ident in ("serveur", "ollama", "llama", "neuronal"):
+            if ident in m.index:
+                place = self.volume(self.homes.get(ident) or self.state.path)
+                if place:
+                    m.link(ident, place, EXCHANGE, self._flowing(ident))
+
+    def _flowing(self, ident):
+        """Débit d'un programme, de 0 à 1. Le bruit de fond d'un programme au repos vaut 0."""
+        rate = self.moved.get(ident)
+        return None if rate is None else 0.0 if rate < QUIET else scale(rate, 500 << 20)
+
+    def _writing(self, path):
+        """Ce fichier vient d'être modifié : le débit du serveur, sinon 0."""
+        last = 0
+        for p in (path, path + "-wal"):
+            try:
+                last = max(last, os.stat(p).st_mtime)
+            except OSError:
+                pass
+        return max(.08, self._flowing("serveur") or 0) if time.time() - last < 4 else 0.0
 
     def _sample(self):
         start = time.perf_counter()
         m, self.uses, self.notes = Sketch(), [], []
+        self.grains, self.pale, self.moved, self.homes = {}, set(), {}, {}
+        path = BUS.path
+        trace = set(path["steps"]) if time.time() - path["t"] < TRAIL else set()
+        if trace - self.trace:
+            self.slow.pop("base", None)                  # les fiches de cette réponse doivent être dessinées tout de suite
+        self.trace = trace
         load = self.state.load.read()
         self.drives = self.every("disks", 15, systeme.disks, []) or []
         names, engines, held = self._calcul(m, load)
         self._process(m, load, names, engines, held)
-        for part in (self._services, self._work, lambda m: self._ia(m, held), self._learning, self._memory, self._network, self._storage):
+        for part in (self._services, self._heart, self._work, lambda m: self._ia(m, held), self._learning, self._memory, self._network, self._storage, self._states):
             try:
                 part(m)
             except Exception as exc:                  # une partie illisible ne cache pas les autres, et l'écran le dit
@@ -827,10 +981,27 @@ class Live:
         self.cost = (time.perf_counter() - start) * 1000
         self.last, self.at = m, time.monotonic()
 
+    def _states(self, m):
+        """Halo orange : attend. Halo rouge : bloqué. La raison est dans la fiche de l'élément."""
+        ram = self.state.load.read()["ram"]["percent"]
+        found = branches.states(self.state, self.drives, ram, (self.slow.get("evo") or (0, None))[1], ((self.slow.get("models") or (0, None))[1] or {}).get("ready"))
+        found.update(self.asking)
+        with BUS.lock:
+            late = [r for r in list(BUS.rows)[-60:] if r["state"] == "erreur" and time.time() - r["t"] < 20]
+        for r in late:
+            found.setdefault(r["source"], (branches.STOP, "Le dernier échange a échoué."))
+        self.halo = {k: v for k, v in found.items() if k in m.index}
+        for ident, (colour, why) in self.halo.items():
+            n = m.nodes[m.index[ident]]
+            n["f"] = [("Bloqué" if colour == branches.STOP else "Attend", why), *n["f"]]
+
     # ------------------------------------------------------------------ lecture par l'écran
-    def view(self, after=0, version=-1, selected="", opened="", density=""):
+    def view(self, after=0, version=-1, selected="", opened="", density="", cards=""):
         """``version`` : carte que l'écran connaît déjà. ``opened`` : élément dont on veut voir l'intérieur."""
         with self.lock:
+            self.looked = time.monotonic()
+            if cards != self.cards and (cards == "" or cards in WANTED):
+                self.cards, self.at = cards, None
             if density in DENSITY and density != self.density:
                 self.density = density
                 self.slow.pop("base", None)
@@ -853,8 +1024,12 @@ class Live:
             out = {"version": self.version, "time": time.time(), "a": [number(n["a"]) for n in m.nodes], "s": "".join(n["s"] for n in m.nodes), "w": [number(n["w"]) for n in m.nodes], "l": [number(w) for w in m.links.values()],
                    "count": BUS.count, "events": BUS.since(max(after, BUS.count - KEEP)) if after <= BUS.count else BUS.since(0), "totals": {"nodes": len(m.nodes), **counts, "unknown": sum(n["a"] is None for n in m.nodes)}, "notes": self.notes, "births": self.births, "cost": round(self.cost, 1)}
             out["resources"] = [{"id": n["id"], "name": n["n"], "state": STATES[n["s"]], "bars": [[k, None if v is None or n["s"] == "h" else round(v, 1)] for k, v in n["b"]]}
-                                for n in m.nodes if n["id"] in ("cpu", "ram") or n["id"].startswith(("gpu:", "vram:", "dev:"))]
+                                for n in m.nodes if n["id"] in ("cpu", "ram") or n["id"].startswith(("gpu:", "vram:", "dev:")) and "/" not in n["id"]]
             out["density"] = self.density
+            place = lambda rows: {str(m.index[k]): v for k, v in rows.items() if k in m.index}
+            out["grains"], out["halo"], out["pale"] = place(self.grains), place({k: v[0] for k, v in self.halo.items()}), [m.index[k] for k in self.pale if k in m.index]
+            path, used = BUS.path, self.state.using or {}
+            out["trail"] = {"n": path["n"], "steps": path["steps"], "age": round(time.time() - path["t"], 1), "over": round(time.time() - used["end"], 1) if (used.get("end") or 0) >= path["t"] else None} if self.trace else None
             if version != self.version:
                 out["nodes"] = [[n["id"], n["r"], n["k"], n["n"], m.index.get(n["p"], -1), n["z"], *(n["new"] if n["new"][1] else ())] for n in m.nodes]
                 out["links"] = [[m.index[a], m.index[b], k] for a, b, k in m.links]

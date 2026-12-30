@@ -131,6 +131,75 @@ class QuestionTests(Network):
         self.assertEqual(link.call("/savoir", {"action": "donner", "niveau": 3, "elements": [{"uid": "a" * 32, "genre": "chat", "empreinte": "x", "date": 1, "titre": "T", "messages": []}]}), {"recu": {}})
 
 
+class MapTests(Network):
+    """v0.78.0 : la 3D d'un PC chez l'autre. Des nombres, et seulement pour ce qui est partagé."""
+
+    def setUp(self):
+        super().setUp()
+        for parc in (self.main, self.a):
+            add_sense(parc)
+            state = parc.state
+            state.evolutive = types.SimpleNamespace(store=types.SimpleNamespace(rows=lambda q, *a: [], get_meta=lambda key, default=None: default))
+            state.reviewer = types.SimpleNamespace(running=False)
+            state.load = types.SimpleNamespace(read=lambda: {"cpu": {"percent": 31, "threads": 8}, "ram": {"percent": 52, "total": 32, "used": 16}, "gpus": [{"percent": 64, "vram_percent": 70}]})
+            parc.exchange.study = lambda: None
+        self.a.state.memory.add_note("Zorglub", "le code du coffre est zorglub", "savoir-faire")
+        self.a.state.memory.add_note("Privée", "mot privé", "note")
+
+    def test_des_nombres_et_rien_d_autre(self):
+        self.accept({"fiches"})
+        self.visit(1)
+        sent = []
+        real = appareil.Link.call
+        with patch.object(appareil.Link, "call", lambda link, path, data=None, timeout=20, raw=None: (sent.append(data), real(link, path, data, timeout, raw))[1]):
+            self.a.exchange.show(self.a.lent())
+        text = json.dumps(sent, ensure_ascii=False)
+        self.assertNotIn("orglub", text)
+        self.assertNotIn("rivé", text)
+        card = self.main.exchange.maps[self.ids[0]][1]
+        self.assertEqual((card["cpu"], card["gpu"], card["vram"], card["nombres"]), (31, 64, 70, {"fiches": 1}))    # les notes privées ne sont pas partagées : même leur nombre reste ici
+        self.assertIn("chez", self.a.exchange.maps)
+        self.assertEqual(self.main.exchange.links[self.ids[0]]["carte"]["nombres"], {"fiches": 1})      # gardée pour le PC éteint
+        self.assertNotIn("carte", json.dumps(self.main.exchange.rows()))
+
+    def test_rien_de_partage_rien_de_dit(self):
+        self.accept({"fiches"})
+        self.visit(1)
+        self.a.exchange.show(self.a.lent())
+        self.choose(0, "main", (), ())
+        self.choose(0, "other", (), ())
+        self.visit(1)
+        self.a.exchange.show(self.a.lent())
+        self.assertNotIn(self.ids[0], self.main.exchange.maps)
+        self.assertNotIn("chez", self.a.exchange.maps)
+
+    def test_carte_piegee(self):
+        from atlas.neural_live import branches
+        card = branches.clean({"cpu": "80", "gpu": 1e99, "ram": -4, "vram": True, "coeurs": [10, "x", None], "titre": "secret", "nombres": {"fiches": 12, "notes": "secret", "inconnu": 5, "neurones": [16, "secret"], "skills": {"code": 3, "secret": 9, "web": 4}}, "index": [9, 4]})
+        self.assertNotIn("secret", json.dumps(card))
+        self.assertEqual((card["cpu"], card["ram"], card["vram"], card["coeurs"]), (None, None, None, [10, None, None]))
+        self.assertEqual(card["nombres"]["fiches"], 12)
+        self.assertEqual(card["index"], [4, 4])
+        self.assertEqual(branches.clean("texte"), {})
+
+    def test_l_autre_pc_regarde(self):
+        self.accept({"fiches"})
+        self.visit(1)
+        self.assertFalse(self.main.exchange.watched())
+        self.main.state.neural_live = types.SimpleNamespace(looked=time.monotonic())
+        self.a.exchange.show(self.a.lent())
+        self.assertLess(time.monotonic() - self.a.exchange.asked, 5)       # les cartes suivantes partent toutes les cinq secondes
+
+    def test_la_vue_ne_se_montre_pas(self):
+        from atlas.neural_live.paquets import BUS
+        self.accept({"fiches"})
+        self.visit(1)
+        before = BUS.count
+        self.a.exchange.show(self.a.lent())
+        time.sleep(.1)
+        self.assertEqual(BUS.count, before)
+
+
 class TalkTests(Network):
     """Les discussions sont privées : ni elles, ni ce qui en est tiré."""
 

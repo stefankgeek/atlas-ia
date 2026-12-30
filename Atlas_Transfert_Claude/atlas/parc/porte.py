@@ -194,12 +194,15 @@ class Handler(BaseHTTPRequestHandler):
                 return self.out(404, {"error": "Action inconnue."})
             data = self.body(n)
             what = {"/battement": "Battement de cœur", "/tache": "Demande de travail", "/resultat": "Résultat d'un travail", "/adieu": "Fin du prêt", "/savoir": "Apprentissage partagé", "/ia": "Copie d'une IA", "/travaux": "Travail à distance"}[self.path]
-            paquets.emit("SYNC" if self.path == "/battement" else "PKT", "dev:" + str(device), "s:parc", what, json.dumps(data).encode() if n < 100_000 else None, n, state="envoi")
+            quiet = data.get("action") == "carte"           # v0.78.0 : la vue en 3D ne se montre pas elle-même
+            if not quiet:
+                paquets.emit("SYNC" if self.path == "/battement" else "PKT", "dev:" + str(device), "s:parc", what, json.dumps(data).encode() if n < 100_000 else None, n, state="envoi")
             answer = action(device, data)
             if isinstance(answer, bytes):
                 return self.out(200, answer, "application/octet-stream")
             self.out(200, answer)
-            paquets.emit("SYNC" if self.path == "/battement" else "PKT", "s:parc", "dev:" + str(device), "Réponse : " + what.lower(), json.dumps(answer, ensure_ascii=False).encode())
+            if not quiet:
+                paquets.emit("SYNC" if self.path == "/battement" else "PKT", "s:parc", "dev:" + str(device), "Réponse : " + what.lower(), json.dumps(answer, ensure_ascii=False).encode())
         except ValueError as exc:
             self.out(400, {"error": str(exc)[:300]})
 

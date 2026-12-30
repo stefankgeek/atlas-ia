@@ -186,6 +186,32 @@ def disks():
     return out
 
 
+def physical(places):
+    """{lecteur: [disque physique]}, avec les noms des compteurs du système. Un lecteur dont le disque n'est pas connu est absent. Sans droit d'administrateur."""
+    out = {}
+    if os.name == "nt":
+        kernel = ctypes.WinDLL("kernel32")
+        kernel.CreateFileW.restype, kernel.CreateFileW.argtypes = ctypes.c_void_p, [ctypes.c_wchar_p, ctypes.c_uint32, ctypes.c_uint32, ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32, ctypes.c_void_p]
+        kernel.DeviceIoControl.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_void_p, ctypes.c_uint32, ctypes.c_void_p, ctypes.c_uint32, ctypes.POINTER(ctypes.c_uint32), ctypes.c_void_p]
+        kernel.CloseHandle.argtypes = [ctypes.c_void_p]
+        for place in places:
+            if not re.fullmatch(r"[A-Za-z]:\\?", place):
+                continue
+            handle = kernel.CreateFileW("\\\\.\\" + place[:2], 0, 3, None, 3, 0, None)
+            if handle in (None, ctypes.c_void_p(-1).value):
+                continue
+            row, done = (ctypes.c_uint32 * 3)(), ctypes.c_uint32()
+            if kernel.DeviceIoControl(handle, 0x2D1080, None, 0, row, 12, ctypes.byref(done), None) and row[0] == 7:       # IOCTL_STORAGE_GET_DEVICE_NUMBER ; 7 : disque
+                out[place] = [f"PhysicalDrive{row[1]}"]
+            kernel.CloseHandle(handle)
+    elif psutil:
+        for p in psutil.disk_partitions(all=False):
+            if p.mountpoint in places and p.device.startswith("/dev/"):
+                name = p.device.rsplit("/", 1)[1]
+                out[p.mountpoint] = [re.sub(r"p\d+$", "", name) if re.search(r"\d(p\d+)?$", name) and name.startswith(("nvme", "mmcblk")) else re.sub(r"\d+$", "", name)]
+    return out
+
+
 def interfaces():
     """Cartes réseau actives : octets reçus et envoyés depuis le démarrage, vitesse en Mbit/s."""
     if not psutil:

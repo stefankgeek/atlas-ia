@@ -55,6 +55,7 @@ NOTES = {"web automatique": "page", "experience projet": "methode", "savoir-fair
 OWN = {"note": "note", "image": "note", "source web": "note", "document": "document"}      # « response » et « erreur corrigée » viennent d'une discussion : absentes
 SAFE_LESSONS = ("professeur", "labo")               # les autres reprennent une question posée par la personne
 KEY = re.compile(r"sk-[\w-]{16,}|ghp_\w{20,}|github_pat_\w{20,}|AKIA[A-Z0-9]{12,}|-----BEGIN [A-Z ]*PRIVATE KEY")
+MAP, MAP_IDLE, MAP_SAVED = 5, 60, 600                # v0.78.0, carte en 3D : secondes entre deux envois si quelqu'un regarde, sinon, et entre deux enregistrements
 EVERY, BATCH, BIGGEST, AGAIN = 60, 4 << 20, 20 << 20, 3600     # secondes entre deux passages ; octets par envoi ; octets par élément ; oubli d'un refus
 KEPT, KEPT_DAYS = 500, 60                           # versions remplacées : nombre et jours gardés
 RECEIVED = "autre PC"                               # origine d'une correction reçue
@@ -101,6 +102,12 @@ class Exchange:
             self.links = json.loads(self.file.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             pass
+        # v0.78.0 : la 3D résumée de chaque PC relié, {liaison: (date, carte)}, et la date où l'autre PC a dit que quelqu'un la regardait.
+        from ..neural_live import branches
+        self.card, self.maps, self.asked, self.drawn = branches.Card(parc.state), {}, 0.0, 0.0
+        for link, row in self.links.items():
+            if isinstance(row, dict) and isinstance(row.get("carte"), dict) and isinstance(row["carte"].get("quand"), (int, float)):
+                self.maps[link] = row["carte"]["quand"], branches.clean(row["carte"])
         self.memory = getattr(parc.state, "memory", None)
         if self.memory:
             with self.memory.connect() as c:
@@ -127,6 +134,7 @@ class Exchange:
 
     def start(self):
         threading.Thread(target=self._loop, daemon=True).start()
+        threading.Thread(target=self._maps, daemon=True, name="cartes-3d").start()
 
     def _loop(self):
         while not self.parc.closing.wait(5):
@@ -142,6 +150,55 @@ class Exchange:
         if config and time.monotonic() >= self.next and not self.parc.state.chat_lock.locked():
             self.next = time.monotonic() + EVERY
             self.visit(config)
+
+    # ------------------------------------------------------------------ carte en 3D des PC reliés (v0.78.0)
+    def _maps(self):
+        """À part de l'échange, qui peut durer : la 3D de l'autre PC doit rester à jour pendant ce temps."""
+        while not self.parc.closing.wait(1):
+            if time.monotonic() < self.drawn:
+                continue
+            config = self.parc.lent()
+            self.drawn = time.monotonic() + MAP
+            if not config:
+                continue
+            try:
+                self.show(config)
+                self.drawn = time.monotonic() + (MAP if self.watched() or time.monotonic() - self.asked < 30 else MAP_IDLE)
+            except ValueError:                          # Atlas plus ancien : il ne connaît pas cette demande
+                self.drawn = time.monotonic() + 600
+            except Exception:                           # éteint, retiré ou occupé : l'échange le dit déjà
+                self.drawn = time.monotonic() + MAP_IDLE
+
+    def watched(self):
+        """Quelqu'un regarde Atlas Neural Live sur ce PC."""
+        at = getattr(getattr(self.parc.state, "neural_live", None), "looked", None)
+        return at is not None and time.monotonic() - at < 30
+
+    def own_map(self, give):
+        """La carte de ce PC, limitée aux types que cette liaison laisse partir. Rien n'est partagé : rien n'est dit."""
+        return self.card.make(give) if give else {}
+
+    def got_map(self, link, data):
+        from ..neural_live import branches
+        card, now = branches.clean(data), time.time()
+        if not data:                                    # l'autre PC ne partage plus rien : son ancienne carte s'efface
+            self.maps.pop(link, None)
+            if self.links.get(link, {}).get("carte"):
+                self.note(link, carte=None)
+            return
+        self.maps[link] = now, card
+        if now - ((self.links.get(link, {}).get("carte") or {}).get("quand") or 0) > MAP_SAVED:        # gardée pour montrer un PC éteint, en gris
+            self.note(link, carte={**card, "quand": now})
+
+    def show(self, config):
+        """Échange des cartes avec le PC que celui-ci aide."""
+        link, choice = appareil.Link(config["hosts"], config["port"], config["fingerprint"], config["id"], config["token"]), self.choice("chez")
+        known = self.links.get("chez", {}).get("choix")
+        give = self.flow("chez", known)[0] if isinstance(known, dict) else set()         # le choix de l'autre PC arrive au premier passage
+        d = link.call("/savoir", {"action": "carte", "niveau": self.level("chez")[0], "choix": choice, "carte": self.own_map(give), "regarde": self.watched()}, 20)
+        self.got_map("chez", d.get("carte"))
+        if d.get("regarde") is True:
+            self.asked = time.monotonic()
 
     # ------------------------------------------------------------------ liaisons
     def config(self, link):
@@ -856,6 +913,7 @@ class Exchange:
                     got[item["genre"]] = got.get(item["genre"], 0) + 1
         if got:
             self.note(link, got=got)
+            self._ball(link, "dev:" + link, "s:memoire", f"Reçu de l'autre PC : {sum(got.values())} élément(s)")
         return got
 
     # ------------------------------------------------------------------ les deux bouts de la liaison
@@ -863,6 +921,9 @@ class Exchange:
         """Appelé par la porte : l'Atlas d'un PC relié compare, demande ou donne."""
         theirs, action, who = self.theirs(data), data.get("action"), self.parc.name(device)
         give, take = self.flow(device, theirs)
+        if action == "carte":
+            self.got_map(device, data.get("carte") if take else None)
+            return {"carte": self.own_map(give), "regarde": self.watched()}
         level = self.as_level(give, take)
         if action == "comparer":
             self.note(device, choix=theirs, quand=time.time(), texte="")
@@ -894,6 +955,14 @@ class Exchange:
             given[i["genre"]] = given.get(i["genre"], 0) + 1
         if given:
             self.note(link, given=given)
+            self._ball(link, "s:memoire", "dev:" + link, f"Donné à l'autre PC : {len(items)} élément(s)")
+
+    @staticmethod
+    def _ball(link, source, target, label):
+        """Côté PC qui aide, rien d'autre ne signale l'échange. Côté PC principal, la porte le fait déjà."""
+        from ..neural_live import paquets
+        if link == "chez":
+            paquets.emit("PKT", source, target, label)
 
     def _busy(self, choice):
         """Il faut s'arrêter là : Atlas se ferme, le chat répond, ou la personne vient de changer son choix. La suite partira au prochain passage."""

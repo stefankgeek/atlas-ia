@@ -23,6 +23,13 @@ La fenêtre de démarrage et la page du téléphone prennent aussi le thème cho
 
 > **Projet expérimental.** Les versions portent le suffixe `-exp`. Lis [Ce qui est vérifié](#ce-qui-est-vérifié-et-ce-qui-ne-lest-pas) avant de t'y fier.
 
+## Nouveautés de la 0.78 (expérimentale)
+
+- **Une 3D qui vit** : dans [Neural Live](docs/MANUEL.md#neural-live), les branches se poussent quand l'une grossit, le disque a ses boules, et le cœur d'Atlas est doré, au centre.
+- **Le chemin de ta réponse** : les skills et les fiches donnés à l'IA [s'allument l'un après l'autre](docs/MANUEL.md#neural-live-couleurs). Anneau orange : ça attend. Rouge : c'est bloqué.
+- **Plus de skills, le lexique et l'index** : environ 600 skills dessinés, un réglage pour en voir plus ou moins, les mots liés en rose, les fiches pas encore indexées en pâle.
+- **Tes autres PC** : [chacun a sa propre 3D](docs/MANUEL.md#neural-live-pc) à côté du tien. Il n'envoie que des nombres, pour ce que tu acceptes de partager.
+
 ## Nouveautés de la 0.77 (expérimentale)
 
 - **Voir l'écran** : une IA de ton PC [regarde la fenêtre](docs/MANUEL.md#voir-ecran) et se sert de la souris, quand un logiciel ne se lit pas autrement.
@@ -817,7 +824,7 @@ Un second système, **expérimental**, à côté du modèle de langage. Ses rés
 | [Extrême](docs/MANUEL.md#extreme) | Apprentissage web et lecture des sites en permanence, même quand tu te sers du PC. |
 | [Protection du PC](docs/MANUEL.md#protection-pc) | Met le travail de fond en attente si la mémoire vive manque, et arrête Atlas si la carte graphique chauffe trop. |
 | [Tout arrêter](docs/MANUEL.md#tout-arreter) | Coupe tout ce que fait Atlas et libère la mémoire, jusqu'à « Reprendre ». |
-| [Atlas Neural Live](docs/MANUEL.md#neural-live) | Atlas en 3D et en direct : processus, cœurs, carte graphique, IA, experts, mémoire, appareils et paquets. Des boules de transfert montrent le travail du processeur et de la carte graphique. Les neurones créés par Atlas y apparaissent un par un, en doré pendant 24 heures, avec un trait doré entre deux réseaux reliés. Les skills et agents nombreux sont réunis par thème. Uniquement du mesuré. Dans Atlas ou dans sa propre fenêtre, aux couleurs du thème choisi. |
+| [Atlas Neural Live](docs/MANUEL.md#neural-live) | Atlas en 3D et en direct : processus, cœurs, carte graphique, IA, experts, mémoire, appareils et paquets. Des boules de transfert montrent le travail du processeur, de la carte graphique et du disque. Le cœur d'Atlas est doré, et ses neurones clignotent pendant 24 heures après leur naissance. Les branches se poussent quand l'une grossit. Le chemin de la réponse, l'index, le lexique et les travaux bloqués se voient. Chaque PC relié a sa propre 3D. Les skills et agents nombreux sont réunis par thème. Uniquement du mesuré. Dans Atlas ou dans sa propre fenêtre, aux couleurs du thème choisi. |
 | [Le noyau](docs/MANUEL.md#noyau) | Ton PC et tes appareils un par un : connecté ou non, télécommande ou calcul, charge, agent et skill en cours. |
 | [Jauges](docs/MANUEL.md#charge-pc) | CPU, GPU, RAM et VRAM en direct, en bas du menu. |
 | [Activité en direct](docs/MANUEL.md#activite) | Fait défiler ce qu'Atlas fait : modèles chargés en mémoire, questions, souvenirs, apprentissage, erreurs. |

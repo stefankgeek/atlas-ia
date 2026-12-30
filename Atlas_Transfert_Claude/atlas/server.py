@@ -60,7 +60,7 @@ STATIC = Path(__file__).parent / "static"
 DATA = Path(os.getenv("LOCALAPPDATA", Path.home() / ".local/share")) / "Atlas IA Local"
 SCREEN = ("/app.js","/dossiers.js","/code.js","/agent.js","/acces.js","/telecharger.js","/atelier.js","/savoir.js","/puce.js","/parc.js","/voisins.js","/copies.js","/distance.js","/noyau.js","/creations.js","/creations.css","/erreurs.js","/relire.js","/sens.js","/puissance.js","/puissance.css","/neural.js","/neural-page.js","/style.css","/themes.css","/atelier.css","/parc.css","/noyau.css","/neural.css")   # fichiers de l'interface
 PUCE = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'"   # puces imitées : du calcul, sans aucun accès au réseau ni aux données
-QUIET = {"/api/neural","/api/neural/window","/api/neural/find"}   # Atlas Neural Live ne se montre pas lui-même
+QUIET = {"/api/neural","/api/neural/window","/api/neural/find","/api/neural/titre"}   # Atlas Neural Live ne se montre pas lui-même
 MAX_BODY = 36 * 1024 * 1024   # fichiers joints de 25 Mo encodés en base64
 
 
@@ -521,7 +521,9 @@ class Handler(BaseHTTPRequestHandler):
             elif path == "/api/neural":
                 q=lambda k,d="":query.get(k,[d])[0]
                 from . import interface
-                self.json({**self.state.neural_live.view(int(q("after","0")),int(q("version","-1")),q("selected"),q("opened"),q("density")),"theme":interface.look(interface.load(self.state.path))})
+                self.json({**self.state.neural_live.view(int(q("after","0")),int(q("version","-1")),q("selected"),q("opened"),q("density"),q("cards")),"theme":interface.look(interface.load(self.state.path))})
+            elif path == "/api/neural/titre":
+                self.json({"titre":self.state.neural_live.title(query.get("id",[""])[0])})   # v0.78.0 : seulement quand la personne clique « Voir le titre »
             elif path == "/api/neural/find":
                 self.json(self.state.neural_live.find(query.get("q",[""])[0]))
             elif path == "/api/load":

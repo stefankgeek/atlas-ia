@@ -1050,3 +1050,10 @@ Voir l'écran, jeux et travail sur un autre PC (v0.77.0-exp), 30/12/2026 :
 - Suite complète sous Linux, fichier par fichier : aucun échec.
 - Vrai Bloc-notes sur Windows Server 2022 (GitHub) : vraie image, vraie souris, vraies touches, sans vraie IA. Réussi.
 - NON vérifié : la justesse d'une vraie IA de vision, un vrai jeu, deux vrais PC, un écran agrandi (125 % ou 150 %) et plusieurs écrans.
+
+Grande mise à jour de la 3D (v0.78.0-exp), 30/12/2026 :
+- Chromium, thèmes clair et sombre, avec des données fictives : second PC, lexique, index à moitié fait, chemin d'une réponse, anneaux, cadre « Ressources ». Aucune erreur de page, 30 images par seconde, calcul des places en 1,5 ms pour 1 089 points.
+- Branches : 900 points ajoutés, aucune région n'en recouvre une autre, arrêt en 6 secondes ; points retirés, chaque région revient exactement à sa place. Même essai sans navigateur dans tests/test_neural_branches.py.
+- tests/test_partage.py : deux Atlas reliés par une vraie liaison chiffrée sur 127.0.0.1. Seuls des nombres partent, rien pour un type non partagé, carte piégée nettoyée.
+- Suite complète sous Linux, fichier par fichier : un seul test d'interface en échec (nombre de régions, et doré trop clair sur fond blanc), corrigé puis refait.
+- NON vérifié : deux vrais PC, le débit et le numéro d'un vrai disque pendant un index sous Windows, une bibliothèque de plusieurs milliers de skills sur une vraie carte graphique.

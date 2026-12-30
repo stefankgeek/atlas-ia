@@ -3,6 +3,7 @@
 ACEE | Partie d'Atlas qui raisonne avec des faits et des règles, sans modèle de langage. | acee
 Adresse IP (IPv4) | Numéro d'un appareil sur un réseau, par exemple 192.168.1.20. | adresse-ip
 Agent | Spécialiste décrit par un texte, avec ses skills, son IA et ses droits. Tu peux lui parler ou lui confier un travail. | creer-discussion
+Anneau orange ou rouge | Dans Neural Live, un travail qui attend (orange) ou qui est bloqué (rouge). La raison est dans la fiche de l'élément. | neural-live-couleurs
 ANRE | Partie d'Atlas qui invente et compare de petites architectures de réseaux. | dnge-anre
 API | Porte d'entrée qui permet à deux programmes de se parler. | cle-hebergeur
 Apprentissage fédéré | Chaque appareil apprend sur sa part des exemples, puis on fait la moyenne des réseaux. | parc-reseaux
@@ -13,14 +14,16 @@ Avant / après (diff) | Vue des lignes retirées, en rouge, et ajoutées, en ver
 Bac à sable | Espace isolé où un programme peut tourner sans toucher au reste du PC. | docker
 Benchmark | Mesure de vitesse faite dans des conditions identiques. | mesurer-vitesse
 Bits | Précision avec laquelle chaque nombre d'une IA est gardé. Plus il y en a, plus l'IA est juste et lourde. | bits-ia
-Boules de transfert | Dans Neural Live, points qui circulent autour du processeur et de la carte graphique. Leur nombre et leur vitesse suivent le travail mesuré. | neural-live
+Boules de transfert | Dans Neural Live, points qui circulent autour du processeur, de la carte graphique et du disque. Leur nombre et leur vitesse suivent le travail mesuré. | neural-live
 Brique | Une chose créée par Atlas, que tu peux éteindre, rallumer ou supprimer : un réseau, un skill, des notes. | creations
 Broche | Point de connexion d'un composant. R1.2 est la broche 2 du composant R1. | pcb-corriger
 Cache KV | Mémoire de la conversation en cours. Une IA répartie en garde un morceau sur chaque appareil. | parc-ia
 Certificat | Carte d'identité numérique d'une machine ou d'un site. | inscrire-machine
 Checkpoint | Fichiers complets d'un modèle, utilisés pour l'entraîner ou le répartir. | poids-prepares
+Chemin de la réponse | Les skills et les fiches vraiment donnés à l'IA pour ta dernière question, dans l'ordre, montrés dans Neural Live. | neural-live-couleurs
 Clé API | Code secret qui relie une demande à ton compte chez un hébergeur. | cle-hebergeur
 Client JSON (Google) | Petit fichier qui identifie ta propre application chez Google. | relier-google
+Cœur d'Atlas | Au centre de Neural Live, en doré : l'IA d'Atlas et les neurones qu'il a créés lui-même. | neural-live
 Commande | Ordre donné à un programme du PC, par exemple pour lancer des tests. Atlas te la montre avant. | coder-dossier
 Compiler | Traduire un programme en instructions que la puce comprend. Une faute arrête la traduction. | pcb-programme
 Condensateur | Composant qui stocke de l'électricité. Il peut rester chargé longtemps après avoir débranché l'appareil. | savoir-technique
@@ -69,7 +72,7 @@ LCSC (code) | Numéro d'une pièce chez le vendeur de composants de JLCPCB, écr
 Leçon | Question et réponse gardées pour aider ton IA plus tard. | lecons
 llama.cpp | Programme libre qui fait tourner une IA à partir d'un fichier GGUF. C'est le second moteur d'Atlas. | second-moteur
 LLM (modèle de langage) | Programme entraîné à écrire du texte. C'est ce qu'on appelle souvent « une IA ». | modele-chat
-Liaison (entre réseaux) | Un petit réseau reçoit une copie de ce qu'un autre a appris, et l'adapte à son travail. Trait doré dans Neural Live. | ia-se-developpe
+Liaison (entre réseaux) | Un petit réseau reçoit une copie de ce qu'un autre a appris, et l'adapte à son travail. Un trait entre les deux dans Neural Live. | ia-se-developpe
 LoRA | Méthode d'entraînement légère : on ajoute un petit complément au modèle au lieu de tout refaire. | entrainer-memoire
 Mini-datacenter | Tes propres appareils réunis pour calculer ensemble. | mini-datacenter
 Miniature | Petite image qui montre le contenu d'un fichier sans l'ouvrir. | joindre-fichier
@@ -81,7 +84,7 @@ Multimètre | Appareil qui mesure les tensions, les courants et les résistances
 NAS | Boîtier avec des disques, relié au réseau de la maison, pour ranger des fichiers. | bibliotheque-externe
 Neurone | Petite unité de calcul d'un réseau. Un réseau qui en gagne peut apprendre des choses plus difficiles. | ia-se-developpe
 Non censuré (abliterated) | Se dit d'un modèle dont on a retiré les refus. Il répond à presque tout, sans être plus fiable. | non-censure
-Neural Live | Vue 3D d'Atlas où chaque point est un élément réel et mesuré. Les neurones nés depuis moins de 24 heures y sont dorés. | neural-live
+Neural Live | Vue 3D d'Atlas où chaque point est un élément réel et mesuré. Les neurones nés depuis moins de 24 heures y clignotent. | neural-live
 Noyau | Liste de ton PC et de ses appareils, avec leur charge et l'agent qui travaille. | noyau
 NPU | Puce spécialisée dans les réseaux de neurones, présente dans des téléphones et des PC récents. Atlas la signale sans l'utiliser encore. | mini-datacenter
 Nœud | Machine qui participe au travail d'un groupe. | inscrire-machine
