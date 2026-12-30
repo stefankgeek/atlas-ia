@@ -119,6 +119,7 @@ Tailscale | Application gratuite qui relie tes appareils par un lien chiffré, s
 Termux | Application Android qui permet de lancer des programmes comme Atlas. | android
 Termux | Application Android qui ouvre un terminal. Elle fait tourner le client du mini-datacenter. | parc-ajouter
 Tolérance | Écart permis entre la valeur écrite sur une pièce et sa vraie valeur : 5 % pour une résistance courante. | pcb-realiste
+Thème de skills | Dans Neural Live, un point qui réunit les skills et agents d'un même sujet, avec leur nombre. | neural-live
 Thread | File de travail du processeur. Plus il y en a, plus il fait de choses en même temps. | cluster-ressources
 Token | Petit morceau de texte. 1 000 tokens font environ 700 mots. | contexte
 Validation | Exemples mis de côté pour vérifier qu'un entraînement a vraiment servi. | entrainement-limites

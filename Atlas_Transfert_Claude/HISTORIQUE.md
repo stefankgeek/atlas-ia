@@ -6,6 +6,19 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## À venir : Neural Live reste lisible avec des milliers de skills
+
+Cas réel : 6 340 skills et agents allumés, soit les trois quarts des 8 500 points. Ils couvraient toute la 3D.
+
+- **Une limite, comme pour la mémoire** : de 60 à 240 fiches dessinées selon la « Qualité ». D'abord celles qui servent, puis les tiennes et les plus choisies. Le total allumé reste écrit à droite.
+- **Un point par thème**, avec son nombre : jeux vidéo, sécurité, IA, design… Double-clique pour en voir plus, jusqu'à 1 000 fiches.
+- **« Trouver un élément »** retrouve aussi un skill qui n'est pas dessiné.
+- Aucun skill n'est éteint ni supprimé. Avec moins de fiches que la limite, rien ne change.
+
+Limites : le thème vient des mots du nom et de la catégorie. Il peut se tromper, et environ une fiche sur six va dans « Autres ».
+
+Code : `atlas/neural_live/themes.py`, `atlas/neural_live/carte.py`. Tests : `tests/test_neural_live.py`.
+
 ## Nouveau v0.72.0 : des réponses jusqu'au bout, une mémoire qui sert, des dossiers complets
 
 ### Des longues réponses sans pause, sans trou et sans arrêt au milieu
