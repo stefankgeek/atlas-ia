@@ -31,7 +31,7 @@ reglages: import-files import-folder
 montre: .import-choices
 questions: importer un pdf dans la mémoire ; importer un dossier entier ; ajouter tous les fichiers d'un dossier à la mémoire ; apprendre un document ; ajouter un livre ; importer un word dans la mémoire
 mots: importer document dossier sous-dossier répertoire pdf texte word excel epub
-voir: ajouter-note joindre-dossier joindre-fichier formats-fichiers projet-fichiers
+voir: ajouter-note relire-memoire joindre-dossier joindre-fichier formats-fichiers projet-fichiers
 Atlas découpe tes documents et les garde en mémoire pour toutes tes conversations.
 Comment: Ouvre « Mémoire locale ». | « Choisir des fichiers » (8 Mio maximum chacun) : PDF, Word, Excel, PowerPoint, LibreOffice, EPUB, texte, code ou archive. | « Choisir un dossier » : Atlas lit tous ses fichiers, sous-dossiers compris. Si une fenêtre demande de confirmer l'envoi des fichiers, accepte : ils restent sur ton PC. | Garde Atlas ouvert jusqu'à la fin. « Arrêter » garde ce qui est déjà ajouté. | Ouvre « Voir les fichiers non lus » pour savoir ce qui manque, et pourquoi.
 Exemple: Choisis le dossier « Notices » de ta maison, puis demande « Comment réinitialiser la chaudière ? ».
@@ -41,10 +41,22 @@ Conseil: Écris le nom du dossier dans ta question : Atlas y cherche en premier 
 reglages: note-filter
 questions: supprimer une note ; modifier une note ; atlas a retenu quelque chose de faux
 mots: filtrer modifier supprimer corriger note
-voir: ajouter-note souvenirs
+voir: ajouter-note relire-memoire souvenirs
 La liste « Connaissances enregistrées » montre tout ce que contient la mémoire locale.
 Comment: Écris un mot dans « Filtrer les titres ». | Utilise les boutons de la note pour la modifier ou la supprimer.
 Exemple: Filtre « web » pour revoir les pages collectées.
+
+## relire-memoire | Faire relire les fiches de savoir et les documents
+montre: #reread
+reglages: reread-query reread-kind reread-avis reread-state-filter
+questions: faire relire toute la mémoire ; faire relire les fiches écrites par atlas ; trier mes documents importés ; trouver les documents en double ; éteindre les pages inutiles ; atlas utilise un mauvais document ; vérifier les pages lues sur internet
+mots: relire relecture trier tri masse avis bon douteux hors sujet double doublon éteindre rallumer fiche savoir document page
+voir: filtrer-notes relire-fiches creations importer-documents
+Ton IA locale lit les textes de la mémoire et donne un avis : bon, douteux ou hors sujet. Atlas trouve lui-même les textes en double.
+Pourquoi: Une grande mémoire contient des menus de site, des copies et des textes confus. Ils prennent la place des bons passages dans les réponses.
+Comment: Ouvre « Mémoire locale », partie « Trier et faire relire ». | « Quoi » choisit les fiches écrites par Atlas, les pages lues, tes documents ou tes notes. « Rechercher » garde un seul site ou un seul dossier. | Appuie sur « Faire relire ». Les fiches d'Atlas passent d'abord, les documents en dernier. | « Pause » et « Reprendre » quand tu veux. « Arrêter » vide la file et garde les avis. | Avec « Avis de la relecture », affiche un seul avis. « Lire » ouvre le texte. | « Éteindre » agit sur toute la liste, pages suivantes comprises. « Rallumer » la remet, et « Annuler » défait ton dernier geste groupé.
+Exemple: Choisis « Pages lues sur Internet » et l'avis « Hors sujet », vérifie quelques lignes, puis « Éteindre ».
+Conseil: Commence par les fiches d'Atlas. Des dizaines de milliers de documents demandent plusieurs jours : le chat passe avant, et la relecture reprend quand tu relances Atlas. L'IA ne connaît pas la vérité : « Bon » veut dire clair et cohérent, pas vérifié. Au-delà de 6 000 caractères, elle lit le début et la fin, et Atlas l'écrit. Éteindre ne supprime rien : le texte ne sert plus aux réponses. Une copie ne s'éteint en groupe que si son original est allumé. Un texte modifié est à relire de nouveau. Skills, agents et mémoire partagent la même file.
 
 ## souvenirs | La mémoire personnelle
 ouvre: personal-open

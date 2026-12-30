@@ -16,11 +16,24 @@ Cas réel : 6 287 fiches importées, dont 282 allumées, et aucun moyen de savoi
 - **Tu décides** : filtre par avis, « Allumer les conseillées », « Éteindre les déconseillées » et « Annuler ». La relecture n'allume, n'éteint et ne modifie rien.
 - **Le PC est ménagé** : une fiche à la fois, après le chat, avec « Configuration », « Garder Windows fluide » et la protection du PC. Pause, arrêt, et reprise après un redémarrage.
 - **Deux copies identiques** ne sont lues qu'une fois. Une fiche modifiée redevient « pas encore relue ».
-- **Consignes suspectes** : Atlas repère lui-même quelques tournures, comme ignorer les autres consignes ou cacher une action. Ces fiches ne sont jamais conseillées.
+- **Consignes suspectes** : Atlas repère lui-même quelques tournures, comme ignorer les autres consignes ou cacher une action. Il voit aussi quand une fiche cite un script ou un fichier absent de son dossier. Ces fiches ne sont jamais conseillées.
 
 Limites : l'avis est celui de ton IA locale, qui peut se tromper. Au-delà de 12 000 caractères, seuls le début et la fin sont lus, et Atlas le dit. Les tournures suspectes connues sont peu nombreuses.
 
 Code : `atlas/relecture.py`. Tests : `tests/test_relecture.py`. Mode d'emploi : fiche « Faire relire les fiches en masse par ton IA ».
+
+### Faire relire les fiches de savoir et les documents
+
+Cas réel : 522 fiches écrites par Atlas, près de 3 500 pages lues et 32 476 documents importés. Un menu de site ou une copie y prenait la place d'un bon passage.
+
+- **« Trier et faire relire »**, dans « Mémoire locale », cherche par site ou par dossier et filtre par genre et par avis. « Créations d'Atlas » y mène aussi, réglé sur les fiches d'Atlas.
+- **Quatre avis** : bon, douteux, hors sujet, en double. Atlas trouve les doubles lui-même, sans IA, et nomme l'original.
+- **Tu décides** : « Éteindre » ou « Rallumer » toute la liste, puis « Annuler », même après un redémarrage. Rien n'est supprimé ni réécrit. Une copie ne s'éteint en groupe que si son original est allumé.
+- **Une seule file** pour les skills, les agents et la mémoire. Les fiches d'Atlas passent avant les pages lues, et les documents en dernier.
+
+Limites : l'IA juge la clarté, pas la vérité. Au-delà de 6 000 caractères, elle lit le début et la fin. Relire des dizaines de milliers de documents demande plusieurs jours.
+
+Code : `atlas/relecture_notes.py`, `atlas/static/relire.js`.
 
 ## Nouveau v0.72.0 : des réponses jusqu'au bout, une mémoire qui sert, des dossiers complets
 

@@ -612,7 +612,7 @@ function renderNotes(){
   if(!notes.length)target.append(el("p","hint",filter?"Aucun résultat.":"Aucune connaissance enregistrée."));
   for(const n of notes){
     const item=el("div","note-item");const text=el("div");
-    text.append(el("strong","",n.title),el("small","",n.kind+" · "+n.chars.toLocaleString("fr-FR")+" caractères"+(n.off?" · éteinte dans « Créations d'Atlas »":"")));
+    text.append(el("strong","",n.title),el("small","",n.kind+" · "+n.chars.toLocaleString("fr-FR")+" caractères"+(n.off?" · éteinte":"")));
     const edit=button("Ouvrir",async()=>{try{const data=await api("/api/note?id="+n.id);state.editing=n.id;$("note-heading").textContent="Modifier la connaissance";$("note-title").value=data.title;$("note-text").value=data.text;$("save-note").textContent="Enregistrer";$("cancel-edit").classList.remove("hidden");$("note-title").focus()}catch(e){dialogError(e)}});
     const del=button("Supprimer",async()=>{if(!confirm("Supprimer cette connaissance ?"))return;try{await api("/api/notes/delete",{id:n.id});if(state.editing===n.id)clearNote();await loadNotes()}catch(e){dialogError(e)}});
     item.append(text,edit,del);target.append(item);
@@ -1114,6 +1114,7 @@ const INFOS={
   google:"Google ne laisse pas une application comme Atlas lire ta boîte sans une clé à toi. Tu la crées une seule fois, en dix minutes environ. Atlas la garde chiffrée sur ce PC. Il peut lire et, si tu le permets, écrire un mail, un rendez-vous ou un fichier. Il te montre et te demande avant chaque envoi. Il n'apprend rien de tes mails.",
   navigateur:"Atlas ouvre une page, la lit, remplit un champ ou clique. Il refuse tout site absent de la liste, tes appareils et les adresses privées. Avant un bouton qui envoie, achète, publie ou supprime, il te demande. Il ne remplit jamais un mot de passe ni une carte bancaire.",
   controlepc:"Atlas lit le texte et les boutons d'une fenêtre, comme un lecteur d'écran. Les réglages de Windows, les mots de passe, les terminaux et les navigateurs sont interdits d'office. Tu le vois agir, et bouger la souris suffit à l'arrêter.",
+  relirememoire:"Ton IA locale lit les textes de la liste et donne un avis : bon, douteux ou hors sujet. Atlas trouve lui-même les textes en double. Les fiches d'Atlas passent d'abord, tes documents en dernier. L'IA peut repérer un texte confus ou inutile, mais elle ne peut pas garantir qu'un fait est vrai. « Éteindre » : Atlas ne s'en sert plus pour répondre, mais rien n'est supprimé, et « Annuler » revient en arrière. Le chat passe avant, et tu peux mettre en pause ou fermer Atlas.",
   creations:"Chaque brique est une chose qu'Atlas a fabriquée, seul ou à ta demande : un réseau, un skill, une fiche de lecture, un souvenir. Éteinte, elle ne sert plus et Atlas ne la refait pas. Supprimée, elle attend dans la corbeille : tu peux la reprendre ou l'effacer pour de bon. Tes documents, tes discussions et tes projets ne sont pas ici.",
   reflexes:"Pour trois petites questions, Atlas crée un réseau de neurones de poche avec tes corrections. Il l'essaie en silence à côté de sa méthode habituelle, sur des cas qu'il n'a jamais vus. S'il fait nettement mieux, il te le propose. S'il baisse ensuite, il est retiré tout seul. Ces réseaux conseillent Atlas, ils ne remplacent pas ton IA.",
   savoirdiagnostic:"Choisis ta console ou ta manette : Atlas pose une question à la fois et s'arrête sur la pièce à contrôler. Quand il demande une mesure, écris ce qu'affiche ton multimètre : il choisit la suite. Tout vient des fiches et de leurs sources, sans IA ni connexion. Tes réponses restent sur ce PC, tu peux reprendre demain. C'est une piste sérieuse, pas une certitude.",
@@ -2438,10 +2439,13 @@ const review={
     $("review-on").textContent="Allumer les conseillées ("+n(good)+")";$("review-on").classList.toggle("hidden",!good);
     $("review-off").textContent="Éteindre les déconseillées ("+n(bad)+")";$("review-off").classList.toggle("hidden",!bad);
   },
+  line(r){
+    const n=x=>x.toLocaleString("fr-FR"),eta=!r.eta?"":r.eta<90?r.eta+" s":r.eta<5400?Math.round(r.eta/60)+" min":r.eta<172800?Math.round(r.eta/3600)+" h":Math.round(r.eta/86400)+" jours";
+    return r.left>0?[r.message||"Lecture de « "+r.current+" »",n(r.done)+" / "+n(r.total),eta&&!r.paused?"encore environ "+eta+" de lecture":"",r.errors?n(r.errors)+" sans avis":""].filter(Boolean).join(" · "):r.message},
   show(r){
-    const n=x=>x.toLocaleString("fr-FR"),busy=r.left>0,eta=!r.eta?"":r.eta<90?r.eta+" s":r.eta<5400?Math.round(r.eta/60)+" min":Math.round(r.eta/3600)+" h";
+    const busy=r.left>0;
     $("review-bar").classList.toggle("hidden",!busy);if(busy){$("review-bar").max=r.total;$("review-bar").value=r.done}
-    $("review-state").textContent=busy?[r.message||"Lecture de « "+r.current+" »",n(r.done)+" / "+n(r.total),eta&&!r.paused?"encore environ "+eta+" de lecture":"",r.errors?n(r.errors)+" sans avis":""].filter(Boolean).join(" · "):r.message;
+    $("review-state").textContent=this.line(r);
     for(const id of ["review-pause","review-stop"])$(id).classList.toggle("hidden",!busy);
     $("review-pause").textContent=r.paused?"Reprendre":"Pause";$("review-pause").dataset.on=r.paused?"1":"";
     const mark=r.done+"/"+r.left;if(!this.seen)this.seen=mark;

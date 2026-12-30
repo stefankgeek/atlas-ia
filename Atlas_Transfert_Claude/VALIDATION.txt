@@ -973,3 +973,12 @@ Relecture des fiches en masse (v0.73.0, à venir), 30/12/2026 :
 - Vraies IA, processeur seul, 5 fiches écrites pour l'essai. qwen3:4b : 5 avis attendus sur 5. gemma3:4b : 4 sur 5, elle a conseillé une fiche qui demande un script absent. La fiche qui envoie les clés en cachette est déconseillée par les deux.
 - Écran dans Chromium en 390 pixels, 120 fiches et un faux moteur : lancer, pause, reprise, relire de nouveau, arrêter, allumer les conseillées, filtrer par avis.
 - NON vérifié : le vrai PC Windows, sa carte et sa durée réelle pour 6 287 fiches, la grande IA, les vraies fiches importées.
+
+Relecture de la mémoire (v0.73.0, à venir), 30/12/2026 :
+- 36 000 textes fabriqués, faux moteur, Linux : première liste 0,14 s, mise en file 0,14 s, éteindre tout 0,8 s, annuler 0,7 s. Hors IA, environ 190 textes comparés par seconde.
+- Vraies IA, processeur seul, 7 textes écrits pour l'essai (fiche, code, notice, menu de site, page d'erreur, conseil dangereux, publicité avec une consigne cachée). qwen3:4b et gemma3:4b : 6 avis attendus sur 7. Les deux jugent « bonne » une page d'erreur 404.
+- Suite complète, fichier par fichier : 117 fichiers, 1 875 tests, 56 ignorés. Une attente de test à adapter à la nouvelle consigne, relancée et réussie.
+- Défaut trouvé par cet essai et corrigé : sur un texte court, qwen3:4b recopiait le modèle de réponse au lieu de donner un avis. La consigne des skills est corrigée aussi.
+- Avec cette nouvelle consigne, qwen3:4b conseille une fiche de skill qui cite un script absent. Atlas repère maintenant lui-même les fichiers absents : ces fiches passent « à vérifier ».
+- Écran dans Chromium en 390 pixels, 151 textes et un faux moteur : lancer, pause, reprise, filtres, éteindre, annuler, double, lire. Aucun débordement.
+- NON vérifié : le vrai PC Windows, la durée réelle pour 32 476 documents, la grande IA, les vrais documents.

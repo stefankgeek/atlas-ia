@@ -415,7 +415,7 @@ Pour créer les tiens, écris « Crée un agent qui relit mes devis » dans la d
 | Fonction | Ce qu'elle fait |
 |---|---|
 | [Trouver et activer](docs/MANUEL.md#skills-activer) | Cherche dans la bibliothèque et active ce qui te sert, ou toute la liste d'un coup. |
-| [Faire relire en masse](docs/MANUEL.md#relire-fiches) | Ton IA locale lit toutes les fiches de la liste et dit lesquelles sont conseillées, à vérifier ou déconseillées. Tu allumes ou éteins ensuite d'un clic. |
+| [Faire relire skills et agents](docs/MANUEL.md#relire-fiches) | Ton IA locale lit toutes les fiches de la liste et dit lesquelles sont conseillées, à vérifier ou déconseillées. Tu allumes ou éteins ensuite d'un clic. |
 | [Créer dans la discussion](docs/MANUEL.md#creer-discussion) | Une phrase, puis « Ajouter à Atlas ». Une bonne réponse devient aussi un skill en un clic. |
 | [Demander à Atlas](docs/MANUEL.md#demander-skill) | La même chose depuis la fenêtre « Skills & agents ». |
 | [Écrire soi-même](docs/MANUEL.md#skill-creer) | Un formulaire guidé, avec des modèles prêts à remplir. |
@@ -592,6 +592,7 @@ elles ne modifient pas le modèle.
 | [Ajouter une connaissance](docs/MANUEL.md#ajouter-note) | Une note avec un titre, retrouvée quand elle est utile. |
 | [Importer des documents](docs/MANUEL.md#importer-documents) | Garde tes documents, ou un dossier entier avec ses sous-dossiers, en mémoire pour toutes les conversations. |
 | [Retrouver une note](docs/MANUEL.md#filtrer-notes) | Filtre, modifie ou supprime ce qui est enregistré. |
+| [Faire relire la mémoire](docs/MANUEL.md#relire-memoire) | Ton IA locale trie les fiches d'Atlas, les pages lues et tes documents : bon, douteux, hors sujet ou en double. Tu éteins ensuite d'un clic, sans rien supprimer. |
 
 #### Mode Professeur et Examen
 

@@ -403,6 +403,12 @@ def server(folder):
     with state.memory.connect() as c:
         c.execute("UPDATE mistakes SET result='fiche',answer='Un ESP32 s''alimente en 3,3 V.',tries=2,step=2,used=3,tried=?,due=? WHERE key=?", (NOW, time.time() + 3 * 86400, done))
     state.memory.add_note("Conventions de mes projets Python", "Noms de variables en français.")
+    # Relecture de la mémoire : avis fictifs.
+    for title, kind, avis, about, why in (("Savoir-faire atelier-exemple.fr : Régler un carburateur", "savoir-faire", "bonne", "Réglage d'un carburateur de tondeuse.", "Étapes claires et cohérentes."),
+                                          ("Web : Accueil de la boutique", "web automatique", "hors_sujet", "Menu d'un site marchand.", "Que des liens et un avis de cookies."), ("Notices/chaudiere.pdf", "document", "", "", "")):
+        ident = state.memory.add_note(title, about or "Notice de la chaudière.", kind)
+        if avis:
+            state.reviewer.notes.store(state.reviewer.notes.get(f"note:0:{ident}"), set(), {"avis": avis, "resume": about, "raison": why, "alertes": [], "partiel": False, "ia": "qwen3:8b"}, NOW)
     state.personal.add("Je préfère des exemples courts")
     project = state.projects.create({"name": "Mon jeu vidéo", "description": "Un jeu de plateforme en pixel art."})
     state.projects.update(project["id"], {"memory": "Moteur choisi : Unity. Style : pixel art."})
