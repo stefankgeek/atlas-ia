@@ -398,12 +398,24 @@ class Handler(BaseHTTPRequestHandler):
     def json(self, data, status=200):
         self.send_data(status,json.dumps(data,ensure_ascii=False).encode("utf-8"),"application/json; charset=utf-8")
 
+    def discard_body(self):
+        """Lit le corps d'une demande refusée. Sinon la connexion est coupée avant que la réponse soit lue (WinError 10053)."""
+        try:
+            left = min(int(self.headers.get("Content-Length") or 0), 1 << 16)
+            self.connection.settimeout(2)
+            while left > 0 and (part := self.rfile.read1(left)):
+                left -= len(part)
+        except (OSError, ValueError):
+            pass
+
     def authorized(self, mutation=False):
         expected = f"127.0.0.1:{self.server.server_port}"
         if self.headers.get("Host", "") != expected:
+            self.discard_body()
             self.json({"error":"Hôte non autorisé."},403); return False
         if mutation:
             if self.headers.get("Origin") != f"http://{expected}" or self.headers.get("X-Local-Token") != self.state.token:
+                self.discard_body()
                 self.json({"error":"Requête externe ou session expirée. Actualise Atlas."},403); return False
         return True
 
