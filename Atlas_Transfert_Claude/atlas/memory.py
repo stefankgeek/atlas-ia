@@ -103,6 +103,7 @@ class Memory:
     def __init__(self, db):
         self.db = Path(db)
         self.max_sources=LOCAL_SOURCES;self.fts=False
+        self.sense=None   # v0.74.0 : index du contenu (sens.py), branché par le serveur
         self.brief={}      # v0.36.0 : conversations éphémères, numérotées en négatif, jamais écrites sur le disque
         self.forget_files=lambda ids:None
         self.muted=lambda title,text,kind:False      # v0.63.0 : cette source est-elle éteinte dans « Créations d'Atlas » ? Branché par le serveur

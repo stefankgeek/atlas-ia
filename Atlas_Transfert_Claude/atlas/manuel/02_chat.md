@@ -172,7 +172,7 @@ Exemple: 25 corrections suffisent pour un premier entraînement.
 reglages: use-memory
 questions: à quoi sert la case mémoire ; atlas ne voit pas ce qu'il a appris ; atlas n'utilise pas son savoir-faire ; répondre sans mémoire ; atlas répond à côté ; réponse hors sujet
 mots: mémoire notes documents savoir-faire fiche apprentissage
-voir: ajouter-note importer-documents souvenirs
+voir: ajouter-note importer-documents index-memoire souvenirs
 Cochée, Atlas cherche les passages utiles à ta question dans tes notes, tes documents, les fiches de savoir-faire et les pages apprises.
 Pourquoi: Il répond avec tes informations à toi, pas seulement avec ce qu'il a appris.
 Comment: Appuie sur « Options », sous la zone de texte. | Laisse la case cochée en général. | Décoche-la pour une réponse neutre, sans tes notes.

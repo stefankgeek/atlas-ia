@@ -23,6 +23,10 @@ La fenêtre de démarrage et la page du téléphone prennent aussi le thème cho
 
 > **Projet expérimental.** Les versions portent le suffixe `-exp`. Lis [Ce qui est vérifié](#ce-qui-est-vérifié-et-ce-qui-ne-lest-pas) avant de t'y fier.
 
+## En préparation : la 0.74
+
+- **Le contenu, pas le nom** : un [index de ta mémoire](docs/MANUEL.md#index-memoire) retrouve les bons passages par les mots et par le sens, avec un lexique que tu corriges.
+
 ## Nouveautés de la 0.73 (expérimentale)
 
 - **Skills et agents triés par ton IA** : elle [relit toute la liste](docs/MANUEL.md#relire-fiches) et dit lesquels sont conseillés, à vérifier ou déconseillés. Tu allumes ou éteins d'un clic.
@@ -598,6 +602,7 @@ elles ne modifient pas le modèle.
 | [Ajouter une connaissance](docs/MANUEL.md#ajouter-note) | Une note avec un titre, retrouvée quand elle est utile. |
 | [Importer des documents](docs/MANUEL.md#importer-documents) | Garde tes documents, ou un dossier entier avec ses sous-dossiers, en mémoire pour toutes les conversations. |
 | [Retrouver une note](docs/MANUEL.md#filtrer-notes) | Filtre, modifie ou supprime ce qui est enregistré. |
+| [Index du contenu](docs/MANUEL.md#index-memoire) | Atlas retrouve tes textes par les mots et par le sens, d'après leur contenu et non leur nom. Un petit modèle local, téléchargé seulement avec ton accord, relie le français au code et à l'anglais. |
 | [Faire relire la mémoire](docs/MANUEL.md#relire-memoire) | Ton IA locale trie les fiches d'Atlas, les pages lues et tes documents : bon, douteux, hors sujet ou en double. Tu éteins ensuite d'un clic, sans rien supprimer. |
 
 #### Mode Professeur et Examen

@@ -6,6 +6,23 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## À venir, v0.74.0
+
+### Le contenu des fiches, pas leur nom
+
+Cas réel : « complète le code au maximum » ramenait un dossier sans rapport, à cause de son nom. Et « faire payer le joueur » ne trouvait pas le code qui le fait.
+
+- **Index du contenu**, dans « Mémoire locale » : pour chaque texte, son genre (code, guide, panne, annonce) et ses termes importants. Le nom d'un fichier importé ne compte pas.
+- **Recherche par le sens** : un petit modèle local, embeddinggemma (622 Mo), relie une question en français à du code ou à une page en anglais. Il n'est téléchargé qu'avec ton accord et travaille sur le processeur.
+- **Lexique** : les mots souvent écrits ensemble dans tes fiches et tes pages, comme « argent » et « money ». Tu peux séparer deux mots ou en relier d'autres.
+- **Rien plutôt que n'importe quoi** : un texte trop éloigné de la question n'est plus joint.
+- **« Essayer une recherche »** montre les passages qu'Atlas donnerait à l'IA, sans lui poser la question.
+- **Le PC est ménagé** : un texte à la fois, après le chat, avec pause et reprise après un redémarrage. Les fiches et les pages passent d'abord, les documents en dernier.
+
+Limites : pour le sens, Atlas lit trois passages par document importé. Des dizaines de milliers de documents demandent plusieurs nuits. Un bon texte peut encore être écarté, ou un texte voisin joint. Pas encore essayé sur le vrai PC.
+
+Code : `atlas/sens.py`, `atlas/rappel.py`, `atlas/static/sens.js`. Tests : `tests/test_sens.py`. Mode d'emploi : fiche « Trouver les fiches par leur contenu ».
+
 ## Nouveau v0.73.0 : ton IA relit et trie tes fiches et ta mémoire
 
 ### Faire relire les fiches en masse

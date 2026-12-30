@@ -61,7 +61,8 @@ FOLDERS = {"fichiers": "discussions", "projets": "projets", "pcb": "projets", "n
            "remote_jobs": "apprentissage", "skills": "skills", "agents": "skills", "skills_corbeille": "skills",
            "skills_versions": "skills", "_backups": "sauvegardes",
            "briques.json": "apprentissage", "agent": "projets", "reflexes": "apprentissage", "parc-reseaux": "apprentissage"}
-TECHNICAL = {DB, DB + "-wal", DB + "-shm", DB + "-journal", "atlas.verrou", "ollama.pid", "cache", "traceur-pcb", "catalogue-pcb", "arduino", "arduino-pico", "arduino-esp32", "composants-kicad.sqlite", "composants-kicad.json", "telechargements", "telechargement_ia.json", "essais_ia.json", "maj_ia.json", "catalogue_ia.json", "moteur-llama", "7zip", "7zip.tmp", "redemarrage_requis.txt", "llama.log", "setup.json",
+# sens.sqlite3 : index de la mémoire (v0.74.0), recalculé à partir des notes. Les corrections du lexique, elles, sont dans sens.json et se gardent.
+TECHNICAL = {"sens.sqlite3", "sens.sqlite3-wal", "sens.sqlite3-shm", "sens.sqlite3-journal", DB, DB + "-wal", DB + "-shm", DB + "-journal", "atlas.verrou", "ollama.pid", "cache", "traceur-pcb", "catalogue-pcb", "arduino", "arduino-pico", "arduino-esp32", "composants-kicad.sqlite", "composants-kicad.json", "telechargements", "telechargement_ia.json", "essais_ia.json", "maj_ia.json", "catalogue_ia.json", "moteur-llama", "7zip", "7zip.tmp", "redemarrage_requis.txt", "llama.log", "setup.json",
              "installation_en_attente.json", "logiciels_installes.json", "python_installe_par_atlas.txt", "activite.log", PENDING, RESULT, DONE,
              "coffre.bin", "telephone.json", "navigateur", "parc.json", "parc-savoir.json", "parc-releve.json", "parc-reprise.json", "parc-ia-copies.json", "parc-porte", "parc-client", "parc-ia", "bibliotheques", "vault_index.json"}      # accès liés à ce PC : jamais exportés
 

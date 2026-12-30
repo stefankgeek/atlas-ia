@@ -58,6 +58,7 @@ GPU (carte graphique) | Puce spécialisée qui calcule très vite. Elle accélè
 Guardian | Gardien d'Atlas : il limite la chaleur, la mémoire et le processeur des moteurs évolutifs. | limites-guardian
 Hébergeur | Organisation qui prête ses ordinateurs pour faire tourner une IA en ligne. | cle-hebergeur
 Hugging Face | Site où les éditeurs publient leurs IA. Atlas y cherche et y télécharge des modèles gratuits. | chercher-ia
+Index de la mémoire | De quoi parle chaque texte de ta mémoire, noté une fois pour le retrouver par les mots et par le sens. | index-memoire
 Index des skills | Le sens de chaque fiche, calculé une fois pour choisir plus vite et mieux. | index-skills
 Inférence | Le moment où un modèle calcule sa réponse. | mesurer-vitesse
 Jeton GitHub | Code qui donne accès à un dépôt GitHub privé. Atlas n'en a plus besoin pour ses mises à jour. | jeton-github

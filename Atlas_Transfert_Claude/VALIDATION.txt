@@ -993,3 +993,12 @@ Assemblage de la 0.73, 30/12/2026 :
 - Suite complète sous Linux : 1 877 tests, aucun échec, 56 ignorés. Après le classement des annonces du forum, 1 108 tests concernés refaits, aucun échec.
 - Le contenu avant le nom : dans la vraie mémoire, « complete » se lit dans 16 768 passages hors de son dossier, donc ce n'est pas un projet. Deux vrais noms de projets de cette mémoire en restent un. 1 109 tests refaits, aucun échec.
 - NON vérifié : la réponse d'une vraie IA avec ces passages.
+
+Index du contenu de la mémoire (v0.74.0, à venir), 30/12/2026 :
+- Quatre modèles comparés dans le vrai Ollama, sur processeur : 220 questions du manuel parmi 120 fiches, et 29 questions en français vers du code ou de l'anglais, écrites pour l'essai. Bon passage dans les 4 premiers : embeddinggemma 85 % et 97 %, granite 76 % et 90 %, qwen3-embedding 67 % et 83 %, paraphrase-multilingual 60 % et 69 %.
+- Avec 650 autres passages au milieu, embeddinggemma en 512 dimensions : 66 % et 69 %. Au seuil choisi (36 %), une question hors sujet sur vingt ramène encore un texte, et la moitié des bons passages de code n'arrive que si un mot aide aussi.
+- Lexique calculé sur une copie de vraies fiches et pages (4 064 textes, 3 secondes), avec une version d'essai du même calcul : argent et money, vehicule et vehicle, esp32 et gpio. Quelques liens sont faibles.
+- Vrai Atlas, vrai modèle, 85 textes, Chromium en 1280 et 390 pixels : création, pause, reprise, recherche, lexique, aucun débordement. « Complète le code » y ramenait encore un dossier « Complete » : corrigé, avec un test.
+- Vitesse mesurée ici, 4 coeurs : 1,5 à 4 passages par seconde.
+- Suite complète sous Linux, fichier par fichier : 1 890 tests, 56 ignorés, un échec (capture du manuel absente). Capture ajoutée, ce fichier refait et réussi.
+- NON vérifié : le vrai PC Windows, la durée réelle pour des dizaines de milliers de documents, la réponse d'une grande IA avec ces passages.

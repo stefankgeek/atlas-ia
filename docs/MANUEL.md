@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 307 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 129 mots.
+Les 308 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 130 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -16,7 +16,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 - **[Modèles et moteur local](#theme-03_modeles)** : [Choisir et installer une IA locale](#catalogue), [Choisir la meilleure IA pour mon PC](#meilleure-ia), [Se servir d'une toute petite IA](#petite-ia), [Chercher une autre IA](#chercher-ia), [Les bits : la précision de ton IA](#bits-ia), [Ajouter une source d'IA](#sources-ia), [Le second moteur : Qwen4 et les IA en plusieurs fichiers](#second-moteur), [Utiliser une IA déjà sur un disque](#ajouter-gguf), [Mettre à jour mes IA](#maj-ia), [Garder les fichiers d'origine des IA](#fichiers-origine), [Mes IA installées](#mes-ia), [Retrouver mes IA sur un nouveau PC](#ia-nouveau-pc), [Copier une IA depuis un autre PC](#ia-autres-pc), [Choisir l'IA par défaut](#ia-par-defaut), [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi), [Donner une IA à un sujet](#ia-par-sujet), [Comparer deux IA](#comparer-ia), [Supprimer une IA du PC](#supprimer-ia), [Le moteur Ollama](#moteur-ollama), [Le matériel détecté](#materiel-detecte), [Choisir la carte graphique](#carte-graphique), [Vulkan ou ROCm pour les cartes AMD](#moteur-amd), [Économiser la mémoire de la carte](#economie-vram), [Mesurer la vitesse de l'IA](#mesurer-vitesse), [Installer un modèle précis](#installer-par-nom), [Contexte maximal](#contexte), [Réponse maximale](#reponse-maximale)
 - **[IA en ligne](#theme-04_en_ligne)** : [Autoriser ou couper les IA en ligne](#enligne-activer), [Ajouter la clé d'un hébergeur gratuit](#cle-hebergeur), [Le Routeur Atlas](#routeur), [Les limites gratuites](#quotas), [Les leçons apprises en ligne](#lecons)
 - **[Direction d'Atlas](#theme-05_direction)** : [Appliquer ma direction](#direction-activer), [La mission](#mission), [Les objectifs](#objectifs), [Les règles « Toujours » et « Jamais »](#regles), [Ton, longueur et franchise](#caractere), [L'autonomie d'Atlas](#autonomie-skills), [Envoyer ma direction aux IA en ligne](#direction-en-ligne), [Essayer et revenir en arrière](#direction-essayer)
-- **[Mémoire](#theme-06_memoire)** : [Comment Atlas apprend vraiment](#facons-apprendre), [Ajouter une connaissance](#ajouter-note), [Importer des documents](#importer-documents), [Retrouver, modifier ou supprimer une note](#filtrer-notes), [Faire relire les fiches de savoir et les documents](#relire-memoire), [La mémoire personnelle](#souvenirs), [Ajouter un souvenir](#ajouter-souvenir), [Écrire mon propre style](#style-personnalise)
+- **[Mémoire](#theme-06_memoire)** : [Comment Atlas apprend vraiment](#facons-apprendre), [Ajouter une connaissance](#ajouter-note), [Importer des documents](#importer-documents), [Retrouver, modifier ou supprimer une note](#filtrer-notes), [Trouver les fiches par leur contenu](#index-memoire), [Faire relire les fiches de savoir et les documents](#relire-memoire), [La mémoire personnelle](#souvenirs), [Ajouter un souvenir](#ajouter-souvenir), [Écrire mon propre style](#style-personnalise)
 - **[Skills et agents](#theme-07_skills)** : [Trouver et activer un skill ou un agent](#skills-activer), [Faire relire les fiches en masse par ton IA](#relire-fiches), [Créer un skill ou un agent dans la discussion](#creer-discussion), [Écrire soi-même un skill ou un agent](#skill-creer), [Les skills, l'IA et les droits d'un agent](#creer-agent), [Choisir l'agent qui fait un travail](#agent-travail), [Essayer une fiche avant de l'ajouter](#essayer-fiche), [Ajouter un skill ou un agent depuis un fichier](#fiche-fichier), [Laisser Atlas créer ses skills tout seul](#evolution-skills), [Demander un skill ou un agent à Atlas](#demander-skill), [Skills conseillés pour un projet](#proposer-skills-projet), [Le choix automatique des skills](#choix-automatique), [Indexer les skills et agents](#index-skills), [Importer des skills depuis GitHub](#skills-github)
 - **[Studio et projets](#theme-08_studio)** : [Créer un programme avec le Studio](#studio-projet), [Corriger un code existant](#studio-corriger), [Demander l'avis d'autres PC](#studio-options), [Autoriser des bibliothèques externes](#studio-bibliotheques), [Retrouver un projet du Studio](#studio-resultats), [Docker, le bac à sable](#docker), [Créer et régler un projet](#projet-reglages), [Ajouter des fichiers à un projet](#projet-fichiers), [La mémoire d'un projet](#projet-memoire), [Exporter, importer ou archiver un projet](#projet-exporter)
 - **[Atelier PCB](#theme-08b_pcb)** : [Créer une carte électronique](#atelier-pcb), [Créer un PCB dans la discussion](#pcb-discussion), [Installer KiCad](#installer-kicad), [Partir d'une photo ou d'un dessin de schéma](#pcb-image), [Corriger un circuit](#pcb-corriger), [Trouver un composant parmi les 20 000 de KiCad](#pcb-bibliotheque), [Télécharger le catalogue du commerce](#pcb-catalogue), [Trouver les pièces de ta carte et leur prix](#pcb-acheter), [Simuler un circuit](#pcb-simulation), [Une simulation avec des pièces comme en vrai](#pcb-realiste), [Essayer un vrai programme Arduino, Pico ou ESP32](#pcb-programme), [Obtenir les fichiers Gerber](#pcb-gerber), [Circuits en 230 V ou avec une batterie au lithium](#pcb-danger)
@@ -990,7 +990,7 @@ Cochée, Atlas cherche les passages utiles à ta question dans tes notes, tes do
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/memoire-chat.webp" alt="Capture : La case Mémoire" width="620">
 
-Voir aussi : [Ajouter une connaissance](#ajouter-note) · [Importer des documents](#importer-documents) · [La mémoire personnelle](#souvenirs)
+Voir aussi : [Ajouter une connaissance](#ajouter-note) · [Importer des documents](#importer-documents) · [Trouver les fiches par leur contenu](#index-memoire) · [La mémoire personnelle](#souvenirs)
 
 <a name="non-censure"></a>
 ### Le niveau : Normal, Non censuré ou Extrême
@@ -2456,7 +2456,7 @@ Atlas progresse de quatre façons différentes. Seules les deux dernières chang
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/facons-apprendre.webp" alt="Capture : Comment Atlas apprend vraiment" width="264">
 
-Voir aussi : [La mémoire personnelle](#souvenirs) · [Agents et skills dans le chat](#agent-chat) · [Entraîner avec ma mémoire](#entrainer-memoire) · [Fabriquer une variante d'une IA](#labo-neuronal)
+Voir aussi : [La mémoire personnelle](#souvenirs) · [Trouver les fiches par leur contenu](#index-memoire) · [Agents et skills dans le chat](#agent-chat) · [Entraîner avec ma mémoire](#entrainer-memoire) · [Fabriquer une variante d'une IA](#labo-neuronal)
 
 <a name="ajouter-note"></a>
 ### Ajouter une connaissance
@@ -2515,6 +2515,29 @@ La liste « Connaissances enregistrées » montre tout ce que contient la mémoi
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/filtrer-notes.webp" alt="Capture : Retrouver, modifier ou supprimer une note" width="620">
 
 Voir aussi : [Ajouter une connaissance](#ajouter-note) · [Faire relire les fiches de savoir et les documents](#relire-memoire) · [La mémoire personnelle](#souvenirs)
+
+<a name="index-memoire"></a>
+### Trouver les fiches par leur contenu
+
+Atlas lit le contenu de chaque texte et le retrouve par les mots et par le sens. Le nom d'un fichier importé ne compte pas.
+
+**Pourquoi ?** Avec les mots seuls, une question en français trouve mal du code ou une page en anglais.
+
+**Comment faire**
+
+- Ouvre « Mémoire locale », partie « Index du contenu ».
+- Appuie sur « Créer l'index ». Atlas demande ton accord avant de télécharger le petit modèle (622 Mo). Si tu refuses, il peut faire l'index avec les mots seulement.
+- « Pause » et « Reprendre » quand tu veux. Un texte ajouté ou modifié est indexé tout seul ensuite.
+- « Essayer une recherche » montre les passages qu'Atlas donnerait à l'IA, sans lui poser la question.
+- Dans « Lexique », écris un mot : appuie sur un mot lié pour le séparer, ou relie-en un autre.
+
+**Exemple** : Essaie « comment faire payer le joueur » : Atlas peut trouver un code qui contient « removeMoney ».
+
+**Conseil** : Les fiches d'Atlas et les pages apprises passent d'abord, tes documents en dernier. Des dizaines de milliers de documents demandent plusieurs nuits, et tu peux déjà t'en servir avant la fin. Atlas lit trois passages par document importé pour le sens, et tout le texte pour les mots. Un texte trop éloigné de la question n'est plus joint. « Effacer l'index » ne supprime aucun texte. En « Indépendance stricte », seuls les mots servent.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/index-memoire.webp" alt="Capture : Trouver les fiches par leur contenu" width="620">
+
+Voir aussi : [La case Mémoire](#memoire-chat) · [Faire relire les fiches de savoir et les documents](#relire-memoire) · [Importer des documents](#importer-documents) · [Comment Atlas apprend vraiment](#facons-apprendre)
 
 <a name="relire-memoire"></a>
 ### Faire relire les fiches de savoir et les documents
@@ -6487,6 +6510,7 @@ Voir aussi : [Voir et éteindre ce qu'Atlas a créé](#creations) · [Faire trav
 | [Guardian](#limites-guardian) | Gardien d'Atlas : il limite la chaleur, la mémoire et le processeur des moteurs évolutifs. |
 | [Hébergeur](#cle-hebergeur) | Organisation qui prête ses ordinateurs pour faire tourner une IA en ligne. |
 | [Hugging Face](#chercher-ia) | Site où les éditeurs publient leurs IA. Atlas y cherche et y télécharge des modèles gratuits. |
+| [Index de la mémoire](#index-memoire) | De quoi parle chaque texte de ta mémoire, noté une fois pour le retrouver par les mots et par le sens. |
 | [Index des skills](#index-skills) | Le sens de chaque fiche, calculé une fois pour choisir plus vite et mieux. |
 | [Inférence](#mesurer-vitesse) | Le moment où un modèle calcule sa réponse. |
 | [Jeton GitHub](#jeton-github) | Code qui donne accès à un dépôt GitHub privé. Atlas n'en a plus besoin pour ses mises à jour. |

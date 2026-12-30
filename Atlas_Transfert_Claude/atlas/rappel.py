@@ -41,7 +41,7 @@ def stated(text):
 def folder(memory, text):
     """(mot, [notes]) du dossier importé que cette phrase nomme, ou ("", []). Le mot qui en ramène le plus l'emporte."""
     best = ("", [])
-    for word in sorted(subject(text) - LIGHT - GENERIC):
+    for word in sorted(own(text) - GENERIC):                # « complète » n'est jamais le nom d'un projet, quel que soit le dossier
         if len(word) < 3:
             continue
         rows = []
@@ -89,6 +89,45 @@ def sites(memory, text):
     return list(out.items())
 
 
+def meant(memory, text, words, limit, code=False, within=None):
+    """v0.74.0 : réunit les passages trouvés par les mots et par le sens, voir ``sens.py``. Sans index, les mots seuls, comme avant.
+
+    ``within`` : documents d'un dossier ou d'un site nommé. Le choix est déjà fait par la personne : le sens n'y change que l'ordre."""
+    sense = getattr(memory, "sense", None)
+    near = sense.closest(text, 60, within) if sense else []
+    if not near:
+        return words[:limit]
+    from .sens import HIGH, LOW
+    best = {}
+    for sim, h in [*near, *(sense.closest(text, 60, {h["id"] for h in words}) if words and within is None else [])]:
+        best[h["id"]] = max(sim, best.get(h["id"], 0))
+    genres, rows, seen = sense.genres({h["id"] for h in words}), [], set()
+    for place, h in enumerate(words):
+        sim = best.get(h["id"])                         # aucun : texte pas encore indexé, les mots décident
+        if within is None and sim is not None and sim < LOW:
+            continue
+        seen.add((h["id"], h["text"][:200]))
+        rows.append(((sim if sim is not None else (LOW + HIGH) / 2) + .12 * (1 - place / len(words)), genres.get(h["id"], ""), h))
+    rows += [(sim, h["genre"], h) for sim, h in near if (h["id"], h["text"][:200]) not in seen and (within is not None or sim >= HIGH)]
+    kinds = {"code": .04, "guide": .02, "panne": -.04, "annonce": -.06} if code else {"annonce": -.04}
+    out, count = [], {}
+    for _, _, h in sorted(rows, key=lambda r: -(r[0] + kinds.get(r[1], 0))):
+        if count.get(h["id"], 0) < 2:
+            count[h["id"]] = count.get(h["id"], 0) + 1
+            out.append({k: h[k] for k in ("text", "id", "title", "kind")})
+    return out[:limit]
+
+
+def linked(memory, text, limit):
+    """Passages trouvés grâce au lexique : seulement les liens que la personne a faits elle-même, les autres passent par le sens."""
+    sense = getattr(memory, "sense", None)
+    if not sense or not any(v["lie"] for v in sense.fixes.values()):
+        return []
+    words = own(text)
+    extra = {r["mot"] for w in words for r in sense.related(w) if r["a_toi"]} - words
+    return memory.relevant(" ".join(sorted(extra)), limit=limit) if extra else []
+
+
 def learned(memory, user, history, limit):
     """Passages des sites appris dont parle la demande ou, si elle ne fait que renvoyer plus haut, la discussion. Un passage par site, puis un deuxième."""
     from .comprehension import plain
@@ -108,7 +147,7 @@ def learned(memory, user, history, limit):
                 text += "\n" + old
     asked = {w for w in own(SITE.sub(" ", text)) if len(w) > 2}
     code = bool(MAKE.search(plain(user)) and not BROKEN.search(plain(user)))
-    ranked = [memory.inside([n["id"] for n in notes], asked, limit, code) for notes in list(found.values())[:limit]]
+    ranked = [meant(memory, SITE.sub(" ", without_acts(text)), memory.inside(ids, asked, 3 * limit, code), limit, code, ids) for ids in [[n["id"] for n in notes] for notes in list(found.values())[:limit]]]
     return [hits[i] for i in range(limit) for hits in ranked if i < len(hits)][:limit]
 
 
@@ -121,16 +160,32 @@ def find(memory, user, query="", history=(), limit=4):
             return rows, {}
         if not own(query) and subject(query) - LIGHT:   # aucun sujet, même dans la discussion : mieux vaut rien qu'un autre projet
             query = next((old for old in reversed([stated(h["content"])[:500] for h in history if h.get("role") == "user"][-TURNS:]) if own(old)), "")
-    hits = memory.relevant(without_acts(query), limit=limit)
-    if not word:
-        return hits, {}
     from .comprehension import plain
-    inside = memory.inside([n["id"] for n in notes], subject(query) - LIGHT - {word}, limit, bool(CODE.search(plain(user))))
+    text, code = without_acts(query), bool(MAKE.search(plain(user)) and not BROKEN.search(plain(user)))
+    hits = memory.relevant(text, limit=3 * limit if getattr(memory, "sense", None) else limit)
+    if not word:
+        known = {(h["id"], h["text"]) for h in hits}
+        return meant(memory, text, hits + [h for h in linked(memory, text, limit) if (h["id"], h["text"]) not in known], limit, code), {}
     ids = {n["id"] for n in notes}
+    inside = meant(memory, text, memory.inside([n["id"] for n in notes], subject(query) - LIGHT - {word}, 3 * limit, bool(CODE.search(plain(user)))), limit, code, ids)
     # Hors du dossier, seulement ce qui parle du même projet, sans test ni traduction.
     outside = [h for h in hits if h["id"] not in ids and word in subject(h["title"] + "\n" + h["text"]) and not NOISE.search(h["title"].lower())][:max(1, limit // 3)]
     rows = (inside[:limit - len(outside)] + outside)[:limit]
     return rows, {"mot": word, "nombre": len(notes), "titres": [n["title"] for n in notes]}
+
+
+def trial(memory, text):
+    """« Essayer une recherche » : ce qu'Atlas donnerait à l'IA pour cette question, sans la lui poser."""
+    hits, found = find(memory, text)
+    sense = getattr(memory, "sense", None)
+    genres = sense.genres({h["id"] for h in hits}) if sense else {}
+    near = {}
+    for sim, h in sense.closest(without_acts(stated(text)), 60, {h["id"] for h in hits}) if sense and hits else []:
+        near[h["id"]] = max(sim, near.get(h["id"], 0))
+    asked = own(text)
+    return {"dossier": found.get("mot", ""), "sens": bool(sense and sense.usable), "resultats": [
+        {"id": h["id"], "titre": h["title"], "extrait": " ".join(h["text"].split())[:260], "genre": genres.get(h["id"], ""), "mots": sorted(asked & subject(h["text"])),
+         "sens": round(100 * near[h["id"]]) if h["id"] in near else None} for h in hits]}
 
 
 def block(memory, hits, found, room, user=""):
