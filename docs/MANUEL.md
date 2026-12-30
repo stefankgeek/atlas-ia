@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 293 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 124 mots.
+Les 298 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 125 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -13,7 +13,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 - **[Bien démarrer](#theme-01_demarrer)** : [Par où commencer ?](#premiers-pas), [Où se trouve chaque outil ?](#menu), [Choisir les couleurs d'Atlas](#apparence), [Choisir le dossier des téléchargements](#telechargements-reglages), [Le Mode expert](#mode-expert), [Configuration : la puissance d'Atlas](#configuration), [Choisir quand Atlas apprend](#configuration-apprentissage), [Extrême : apprendre sans pause](#extreme), [Changer de puissance à certaines heures](#configuration-horaire), [Protéger mon PC de la chaleur](#protection-pc), [Garder Windows fluide](#windows-fluide), [Tout arrêter d'un coup](#tout-arreter), [Tout installer en une fois](#tout-installer), [Vérifier et réparer Atlas](#verifier-reparer), [L'adresse IP de ce PC](#adresse-ip), [Une seule fenêtre d'Atlas à la fois](#une-seule-fenetre), [L'adresse et le port de l'interface d'Atlas](#adresse-interface), [Où sont mes données ?](#dossier-donnees), [Sauvegarder mes données](#sauvegarder), [Mettre Atlas à jour](#mises-a-jour), [Le fichier .env](#jeton-github), [Les jauges CPU, GPU, RAM et VRAM](#charge-pc), [Le noyau : tes appareils et ce qu'ils font](#noyau), [Atlas Neural Live : voir Atlas travailler en 3D](#neural-live), [Voir ce que fait Atlas en direct](#activite), [La fenêtre noire qui s'ouvre avec Atlas](#fenetre-noire), [Désinstaller Atlas](#desinstaller), [Reprendre mes données après une réinstallation](#reprendre-donnees)
 - **[Le chat](#theme-02_chat)** : [Poser une question](#poser-question), [Garder le fil d'une discussion](#coherence-discussion), [D'où viennent M1, M2 et S1](#documents-cites), [Demander une vraie photo ou un brochage](#photo-originale), [Faire un calcul sans IA](#calcul-direct), [Un calcul demandé avec tes mots](#calcul-reconnu), [Ouvrir et cacher les options du message](#options-message), [Choisir l'IA qui répond](#modele-chat), [Mode Généraliste ou Développeur](#mode-chat), [Style de réponse](#style-reponse), [Agents et skills dans le chat](#agent-chat), [Recherche Internet dans le chat](#internet-chat), [Le mode Réflexion](#reflexion), [La réflexion automatique](#reflexion-automatique), [Quand Atlas répond à côté](#comprendre-demande), [« Cette fois c'est bon, retiens-le »](#retiens-le), [La case Mémoire](#memoire-chat), [Le niveau : Normal, Non censuré ou Extrême](#non-censure), [La case Connecteurs](#connecteurs-chat), [La case Experts réseau](#experts-reseau), [Le travail à plusieurs](#travail-a-plusieurs), [Joindre un fichier ou une image](#joindre-fichier), [Quels fichiers Atlas sait lire et créer](#formats-fichiers), [Créer un PDF, un Word ou une archive](#creer-document), [Télécharger un fichier, compressé ou non](#telecharger), [Ouvrir un fichier protégé par un mot de passe](#fichier-protege), [Faire lire une image à Atlas](#images-vision), [Retenir ce que montre une image](#retenir-image), [Dicter et écouter les réponses](#dicter), [Installer une belle voix](#belles-voix), [Changer ou désinstaller la voix](#changer-voix), [Faire lire Atlas avec ma voix](#ma-voix), [Mes fichiers](#mes-fichiers), [Retrouver une conversation](#retrouver-conversation), [Exporter ou supprimer une conversation](#exporter-conversation), [Ouvrir le code à droite](#code-a-droite), [Le panneau d'aperçu](#apercu-artefact), [Une conversation éphémère](#conversation-ephemere), [Partager une conversation](#partager-conversation)
 - **[Pages web et sites](#theme-02b_pages)** : [Créer une belle page web](#page-web), [Changer le style et les couleurs d'une page](#page-style), [S'inspirer d'un site que tu aimes](#page-ambiance), [Modifier une page à la souris](#page-retoucher), [Vérifier qu'une page est lisible](#page-controle), [Faire un site de plusieurs pages](#page-site)
-- **[Modèles et moteur local](#theme-03_modeles)** : [Choisir et installer une IA locale](#catalogue), [Choisir la meilleure IA pour mon PC](#meilleure-ia), [Chercher une autre IA](#chercher-ia), [Les bits : la précision de ton IA](#bits-ia), [Ajouter une source d'IA](#sources-ia), [Le second moteur : Qwen4 et les IA en plusieurs fichiers](#second-moteur), [Utiliser une IA déjà sur un disque](#ajouter-gguf), [Mettre à jour mes IA](#maj-ia), [Garder les fichiers d'origine des IA](#fichiers-origine), [Mes IA installées](#mes-ia), [Retrouver mes IA sur un nouveau PC](#ia-nouveau-pc), [Choisir l'IA par défaut](#ia-par-defaut), [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi), [Donner une IA à un sujet](#ia-par-sujet), [Comparer deux IA](#comparer-ia), [Supprimer une IA du PC](#supprimer-ia), [Le moteur Ollama](#moteur-ollama), [Le matériel détecté](#materiel-detecte), [Choisir la carte graphique](#carte-graphique), [Vulkan ou ROCm pour les cartes AMD](#moteur-amd), [Économiser la mémoire de la carte](#economie-vram), [Mesurer la vitesse de l'IA](#mesurer-vitesse), [Installer un modèle précis](#installer-par-nom), [Contexte maximal](#contexte), [Réponse maximale](#reponse-maximale)
+- **[Modèles et moteur local](#theme-03_modeles)** : [Choisir et installer une IA locale](#catalogue), [Choisir la meilleure IA pour mon PC](#meilleure-ia), [Chercher une autre IA](#chercher-ia), [Les bits : la précision de ton IA](#bits-ia), [Ajouter une source d'IA](#sources-ia), [Le second moteur : Qwen4 et les IA en plusieurs fichiers](#second-moteur), [Utiliser une IA déjà sur un disque](#ajouter-gguf), [Mettre à jour mes IA](#maj-ia), [Garder les fichiers d'origine des IA](#fichiers-origine), [Mes IA installées](#mes-ia), [Retrouver mes IA sur un nouveau PC](#ia-nouveau-pc), [Copier une IA depuis un autre PC](#ia-autres-pc), [Choisir l'IA par défaut](#ia-par-defaut), [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi), [Donner une IA à un sujet](#ia-par-sujet), [Comparer deux IA](#comparer-ia), [Supprimer une IA du PC](#supprimer-ia), [Le moteur Ollama](#moteur-ollama), [Le matériel détecté](#materiel-detecte), [Choisir la carte graphique](#carte-graphique), [Vulkan ou ROCm pour les cartes AMD](#moteur-amd), [Économiser la mémoire de la carte](#economie-vram), [Mesurer la vitesse de l'IA](#mesurer-vitesse), [Installer un modèle précis](#installer-par-nom), [Contexte maximal](#contexte), [Réponse maximale](#reponse-maximale)
 - **[IA en ligne](#theme-04_en_ligne)** : [Autoriser ou couper les IA en ligne](#enligne-activer), [Ajouter la clé d'un hébergeur gratuit](#cle-hebergeur), [Le Routeur Atlas](#routeur), [Les limites gratuites](#quotas), [Les leçons apprises en ligne](#lecons)
 - **[Direction d'Atlas](#theme-05_direction)** : [Appliquer ma direction](#direction-activer), [La mission](#mission), [Les objectifs](#objectifs), [Les règles « Toujours » et « Jamais »](#regles), [Ton, longueur et franchise](#caractere), [L'autonomie d'Atlas](#autonomie-skills), [Envoyer ma direction aux IA en ligne](#direction-en-ligne), [Essayer et revenir en arrière](#direction-essayer)
 - **[Mémoire](#theme-06_memoire)** : [Comment Atlas apprend vraiment](#facons-apprendre), [Ajouter une connaissance](#ajouter-note), [Importer des documents](#importer-documents), [Retrouver, modifier ou supprimer une note](#filtrer-notes), [La mémoire personnelle](#souvenirs), [Ajouter un souvenir](#ajouter-souvenir), [Écrire mon propre style](#style-personnalise)
@@ -21,8 +21,9 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 - **[Studio et projets](#theme-08_studio)** : [Créer un programme avec le Studio](#studio-projet), [Corriger un code existant](#studio-corriger), [Demander l'avis d'autres PC](#studio-options), [Autoriser des bibliothèques externes](#studio-bibliotheques), [Retrouver un projet du Studio](#studio-resultats), [Docker, le bac à sable](#docker), [Créer et régler un projet](#projet-reglages), [Ajouter des fichiers à un projet](#projet-fichiers), [La mémoire d'un projet](#projet-memoire), [Exporter, importer ou archiver un projet](#projet-exporter)
 - **[Atelier PCB](#theme-08b_pcb)** : [Créer une carte électronique](#atelier-pcb), [Créer un PCB dans la discussion](#pcb-discussion), [Installer KiCad](#installer-kicad), [Partir d'une photo ou d'un dessin de schéma](#pcb-image), [Corriger un circuit](#pcb-corriger), [Trouver un composant parmi les 20 000 de KiCad](#pcb-bibliotheque), [Télécharger le catalogue du commerce](#pcb-catalogue), [Trouver les pièces de ta carte et leur prix](#pcb-acheter), [Simuler un circuit](#pcb-simulation), [Essayer un vrai programme Arduino, Pico ou ESP32](#pcb-programme), [Obtenir les fichiers Gerber](#pcb-gerber), [Circuits en 230 V ou avec une batterie au lithium](#pcb-danger)
 - **[Savoir en électronique](#theme-08c_savoir)** : [Trouver une panne avec le Savoir technique](#savoir-technique), [Télécharger une bibliothèque de réparation](#savoir-bibliotheques), [Des sites d'électronique à faire apprendre](#savoir-sites)
-- **[Explorateur et apprentissage web](#theme-09_web)** : [Apprendre un site entier](#apprendre-site), [Suivre la lecture d'un site](#apprendre-site-suivi), [Régler la lecture des sites](#apprendre-site-reglages), [Lancer une exploration](#explorateur-lancer), [Explorer régulièrement](#explorateur-horaires), [Les sites permis et interdits](#explorateur-sites), [Limiter le nombre de pages](#explorateur-pages), [La veille automatique (Apprentissage web)](#veille), [La lecture approfondie de tes thèmes](#veille-profonde), [Suivre ce qu'Atlas étudie](#veille-suivi), [Le rythme de la veille](#veille-rythme)
+- **[Explorateur et apprentissage web](#theme-09_web)** : [Apprendre un site entier](#apprendre-site), [Suivre la lecture d'un site](#apprendre-site-suivi), [Régler la lecture des sites](#apprendre-site-reglages), [Lancer une exploration](#explorateur-lancer), [Apprendre sur Internet : fiches et méthodes avec leurs sources](#explorateur-fiches), [Explorer régulièrement](#explorateur-horaires), [Les sites permis et interdits](#explorateur-sites), [Limiter le nombre de pages](#explorateur-pages), [La veille automatique (Apprentissage web)](#veille), [La lecture approfondie de tes thèmes](#veille-profonde), [Suivre ce qu'Atlas étudie](#veille-suivi), [Le rythme de la veille](#veille-rythme)
 - **[Professeur et examen](#theme-10_professeur)** : [Lancer une séance du Professeur](#professeur-seance), [Choisir la bonne réponse](#professeur-trancher), [Régler les séances](#professeur-regler), [Passer un examen](#examen-passer), [Régler l'examen](#examen-regler), [Ajouter mes propres questions](#ajouter-question-examen), [Comparer Atlas aux autres IA](#tableau-notes), [Lancer le tableau de notes](#tableau-passer), [Ajouter ChatGPT au tableau de notes](#tableau-coller)
+- **[Atlas apprend de ses erreurs](#theme-10b_erreurs)** : [Corriger Atlas dans la discussion](#corriger-atlas), [Refaire les exercices tirés de tes corrections](#reviser-erreurs), [« C'est vérifié »](#correction-verifiee)
 - **[Modèle Atlas et entraînement](#theme-11_entrainement)** : [Installer le modèle Atlas](#modele-atlas), [Enseigner une correction](#enseigner-correction), [Entraîner avec ma mémoire](#entrainer-memoire), [Entraîner une grande IA sans grosse carte](#entrainer-morceaux), [Préparer les poids et les modules](#poids-prepares), [L'entraînement automatique](#evolution-auto), [Étapes, exemples et progrès minimal](#entrainement-limites), [Les versions du modèle](#versions-modele)
 - **[Intelligence évolutive](#theme-12_evolutive)** : [Comment ton IA se développe, et comment t'en rendre compte](#ia-se-developpe), [Elle s'invente des exercices et se règle seule](#exercices-inventes), [Les modes de l'intelligence évolutive](#evolutive-mode), [Pause et arrêt d'urgence](#evolutive-urgence), [ACEE : raisonner sans modèle de langage](#acee), [DNGE et ANRE : créer des réseaux](#dnge-anre), [Guardian : protéger le PC](#limites-guardian), [Le rapport du jour](#rapport-jour), [Comment Atlas compose plusieurs compétences sans LLM](#cooperation-native), [Comment employer le routeur appris et les savoir-faire natifs](#intelligence-native)
 - **[Labo sécurité](#theme-13_labo)** : [Contrôler un appareil ou un site](#labo-appareils), [Chercher des failles dans mon code](#labo-code), [Comprendre un fichier inconnu](#labo-fichier), [Lire un rapport](#labo-rapports), [Les défis](#labo-defis)
@@ -938,6 +939,7 @@ Atlas relit ta demande avant de répondre, garde le début de la discussion en t
 
 - Écris comme tu parles : les fautes ne le gênent pas.
 - S'il est à côté, dis-le simplement : « non, ce n'est pas ce que je demande ». Il repart de ta question, dit ce qu'il a compris et corrige.
+- S'il s'est trompé, donne la bonne réponse : « non, c'est 3,3 V, pas 5 V ». Il en fait une fiche et un exercice.
 - Si le deuxième essai est bon, appuie sur « Cette fois c'est bon, retiens-le ».
 
 **Exemple** : « que sais-tu faire ? » : il lit l'état réel de ton PC, pas la description d'un autre logiciel. « comment te donner accès à un dossier ? » : il lit la fiche des accès au lieu d'inventer.
@@ -946,7 +948,7 @@ Atlas relit ta demande avant de répondre, garde le début de la discussion en t
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/comprendre-demande.webp" alt="Capture : Quand Atlas répond à côté" width="620">
 
-Voir aussi : [La réflexion automatique](#reflexion-automatique) · [« Cette fois c'est bon, retiens-le »](#retiens-le) · [Enseigner une correction](#enseigner-correction) · [Comment ton IA se développe, et comment t'en rendre compte](#ia-se-developpe) · [Contexte maximal](#contexte)
+Voir aussi : [La réflexion automatique](#reflexion-automatique) · [Corriger Atlas dans la discussion](#corriger-atlas) · [« Cette fois c'est bon, retiens-le »](#retiens-le) · [Enseigner une correction](#enseigner-correction) · [Comment ton IA se développe, et comment t'en rendre compte](#ia-se-developpe) · [Contexte maximal](#contexte)
 
 <a name="retiens-le"></a>
 ### « Cette fois c'est bon, retiens-le »
@@ -958,12 +960,13 @@ Ce bouton apparaît quand tu as dit qu'une réponse n'allait pas et qu'Atlas a r
 - Vérifie que la nouvelle réponse est juste.
 - Appuie sur « Cette fois c'est bon, retiens-le ».
 - Atlas s'en sert dès la prochaine question proche, puis au prochain entraînement.
+- « Donner la bonne réponse », à côté, te laisse l'écrire toi-même.
 
 **Exemple** : 25 corrections suffisent pour un premier entraînement.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/retiens-le.webp" alt="Capture : « Cette fois c'est bon, retiens-le »" width="620">
 
-Voir aussi : [Enseigner une correction](#enseigner-correction) · [Entraîner avec ma mémoire](#entrainer-memoire) · [Quand Atlas répond à côté](#comprendre-demande)
+Voir aussi : [Corriger Atlas dans la discussion](#corriger-atlas) · [Enseigner une correction](#enseigner-correction) · [Entraîner avec ma mémoire](#entrainer-memoire) · [Quand Atlas répond à côté](#comprendre-demande)
 
 <a name="memoire-chat"></a>
 ### La case Mémoire
@@ -1782,17 +1785,18 @@ Cette page montre les IA présentes sur ton PC, la place que prend chacune, cell
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/mes-ia.webp" alt="Capture : Mes IA installées" width="620">
 
-Voir aussi : [Retrouver mes IA sur un nouveau PC](#ia-nouveau-pc) · [Choisir l'IA par défaut](#ia-par-defaut) · [Comparer deux IA](#comparer-ia) · [Mettre à jour mes IA](#maj-ia) · [Supprimer une IA du PC](#supprimer-ia)
+Voir aussi : [Retrouver mes IA sur un nouveau PC](#ia-nouveau-pc) · [Copier une IA depuis un autre PC](#ia-autres-pc) · [Choisir l'IA par défaut](#ia-par-defaut) · [Comparer deux IA](#comparer-ia) · [Mettre à jour mes IA](#maj-ia) · [Supprimer une IA du PC](#supprimer-ia)
 
 <a name="ia-nouveau-pc"></a>
 ### Retrouver mes IA sur un nouveau PC
 
-Chaque PC garde ses propres IA. Sur un nouveau PC, il faut les installer de nouveau : ce n'est pas une panne.
+Chaque PC garde ses propres IA. Sur un nouveau PC, copie-les depuis l'ancien ou installe-les de nouveau : ce n'est pas une panne.
 
 **Pourquoi ?** Une IA pèse plusieurs gigaoctets. Atlas choisit donc sur chaque PC celles qui vont avec sa mémoire et sa carte.
 
 **Comment faire**
 
+- L'ancien PC marche encore ? Relie les deux PC, puis « Récupérer » dans « IA de mes autres PC ».
 - L'IA « Atlas » : ouvre « Atlas-MoE & évolution » et appuie sur « Installer le modèle Atlas ».
 - L'IA sans refus « Huihui » : elle n'apparaît pas dans le menu Modèle. Choisis « Non censuré » dans « Niveau », sous ton message : Atlas propose de l'installer.
 - Une autre IA : ouvre le « Catalogue IA ».
@@ -1802,7 +1806,29 @@ Chaque PC garde ses propres IA. Sur un nouveau PC, il faut les installer de nouv
 
 **Conseil** : Si le nouveau PC a moins de mémoire, Atlas propose une version plus petite de la même IA. C'est normal.
 
-Voir aussi : [Choisir et installer une IA locale](#catalogue) · [Installer le modèle Atlas](#modele-atlas) · [Le niveau : Normal, Non censuré ou Extrême](#non-censure) · [Reprendre mes données après une réinstallation](#reprendre-donnees) · [Où sont mes données ?](#dossier-donnees)
+Voir aussi : [Copier une IA depuis un autre PC](#ia-autres-pc) · [Choisir et installer une IA locale](#catalogue) · [Installer le modèle Atlas](#modele-atlas) · [Le niveau : Normal, Non censuré ou Extrême](#non-censure) · [Reprendre mes données après une réinstallation](#reprendre-donnees) · [Où sont mes données ?](#dossier-donnees)
+
+<a name="ia-autres-pc"></a>
+### Copier une IA depuis un autre PC
+
+Une IA installée sur un PC relié se copie ici par ta liaison chiffrée, sans la télécharger de nouveau d'Internet.
+
+**Pourquoi ?** Une IA pèse plusieurs gigaoctets. Entre deux PC de la maison, la copie est souvent plus rapide que ta connexion Internet.
+
+**Comment faire**
+
+- Relie d'abord les deux PC dans « Mes autres PC ».
+- Sur le PC qui a les IA, ouvre « Mes IA installées » et active « Laisser copier les IA de ce PC ».
+- Sur l'autre, appuie sur « Récupérer » à côté d'une IA, ou sur « Tout récupérer ».
+- « Annuler » efface ce qui est déjà copié.
+
+**Exemple** : Le PC du salon a « qwen3:8b ». Tu actives la copie là-bas, tu appuies sur « Récupérer » ici : elle apparaît dans le menu « Modèle » à la fin.
+
+**Conseil** : La copie est coupée au départ. Elle marche dans les deux sens, reprend après une coupure, et laisse passer le chat. Chaque fichier est vérifié. Une IA déjà installée ici n'est jamais remplacée. Une version apprise avec tes données ne se copie que si la liaison partage « Tout ». Un prêt de quelques heures ne permet pas la copie. Les deux PC doivent avoir une version d'Atlas qui connaît cette fonction.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/ia-autres-pc.webp" alt="Capture : Copier une IA depuis un autre PC" width="620">
+
+Voir aussi : [Retrouver mes IA sur un nouveau PC](#ia-nouveau-pc) · [Inviter un autre PC d'un clic](#parc-autres-pc) · [Partager l'apprentissage entre tes PC](#savoir-partage) · [Mes IA installées](#mes-ia)
 
 <a name="ia-par-defaut"></a>
 ### Choisir l'IA par défaut
@@ -2636,6 +2662,7 @@ Atlas peut proposer de lui-même de nouveaux skills et améliorer les tiens d'ap
 - « Semi-auto » : activé seulement si les tests passent.
 - « Auto » : tout est activé et amélioré à l'intervalle choisi.
 - La case « Studio » propose un skill après chaque projet réussi.
+- L'Explorateur web en tire aussi de ses lectures, avec leurs sources.
 - Appuie sur « Enregistrer ».
 
 **Exemple** : « Semi-auto » avec une amélioration toutes les 24 heures est un bon départ.
@@ -2644,7 +2671,7 @@ Atlas peut proposer de lui-même de nouveaux skills et améliorer les tiens d'ap
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/evolution-skills.webp" alt="Capture : Laisser Atlas créer ses skills tout seul" width="620">
 
-Voir aussi : [L'autonomie d'Atlas](#autonomie-skills) · [Demander un skill ou un agent à Atlas](#demander-skill) · [Écrire soi-même un skill ou un agent](#skill-creer)
+Voir aussi : [L'autonomie d'Atlas](#autonomie-skills) · [Demander un skill ou un agent à Atlas](#demander-skill) · [Écrire soi-même un skill ou un agent](#skill-creer) · [Apprendre sur Internet : fiches et méthodes avec leurs sources](#explorateur-fiches)
 
 <a name="demander-skill"></a>
 ### Demander un skill ou un agent à Atlas
@@ -3317,7 +3344,7 @@ Voir aussi : [Apprendre un site entier](#apprendre-site) · [Suivre la lecture d
 <a name="explorateur-lancer"></a>
 ### Lancer une exploration
 
-Ton IA locale cherche sur le web, lit des pages et écrit une note avec l'adresse de chaque source.
+Ton IA locale cherche sur le web, lit des pages, note l'adresse de chaque source, puis écrit une fiche.
 
 **Comment faire**
 
@@ -3332,7 +3359,29 @@ Ton IA locale cherche sur le web, lit des pages et écrit une note avec l'adress
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/explorateur-lancer.webp" alt="Capture : Lancer une exploration" width="620">
 
-Voir aussi : [Explorer régulièrement](#explorateur-horaires) · [Les sites permis et interdits](#explorateur-sites) · [Apprendre un site entier](#apprendre-site) · [La veille automatique (Apprentissage web)](#veille)
+Voir aussi : [Apprendre sur Internet : fiches et méthodes avec leurs sources](#explorateur-fiches) · [Explorer régulièrement](#explorateur-horaires) · [Les sites permis et interdits](#explorateur-sites) · [Apprendre un site entier](#apprendre-site) · [La veille automatique (Apprentissage web)](#veille)
+
+<a name="explorateur-fiches"></a>
+### Apprendre sur Internet : fiches et méthodes avec leurs sources
+
+Après une exploration, Atlas écrit une fiche où chaque point cite sa page. S'il trouve une vraie méthode, il en fait aussi un skill.
+
+**Pourquoi ?** Une IA peut inventer. Ici, un point sans page qui le dit, ou avec un nombre absent de cette page, est retiré.
+
+**Comment faire**
+
+- Écris dans le chat « Apprends sur Internet comment… », ou lance une exploration.
+- Lis le résultat dans « Explorateur web », partie « Journal ».
+- « Après une exploration » choisit ce qu'Atlas écrit : fiche et skill, fiche seule, ou notes seules.
+- Pour qu'il parte seul, coche « Explorer régulièrement ».
+
+**Exemple** : « Apprends sur Internet comment régler la carburation d'une tondeuse. » La fiche indique « confirmé par 2 sites » ou « un seul site » après chaque point.
+
+**Conseil** : Un skill demande au moins trois étapes et deux sites différents. Le niveau choisi dans « Skills et agents » décide s'il s'active seul ; s'il contient une commande à lancer, il attend toujours ton accord. Une fiche que tu as corrigée n'est jamais remplacée. Une fiche ou un skill supprimé ne revient pas tout seul. « Confirmé par 2 sites » n'est pas une garantie : deux sites peuvent se tromper ensemble.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/explorateur-fiches.webp" alt="Capture : Apprendre sur Internet : fiches et méthodes avec leurs sources" width="620">
+
+Voir aussi : [Lancer une exploration](#explorateur-lancer) · [Explorer régulièrement](#explorateur-horaires) · [Laisser Atlas créer ses skills tout seul](#evolution-skills) · [Voir et éteindre ce qu'Atlas a créé](#creations)
 
 <a name="explorateur-horaires"></a>
 ### Explorer régulièrement
@@ -3667,6 +3716,68 @@ Une IA qu'Atlas ne peut pas interroger gratuitement entre quand même au tableau
 
 Voir aussi : [Comparer Atlas aux autres IA](#tableau-notes) · [Lancer le tableau de notes](#tableau-passer)
 
+<a name="theme-10b_erreurs"></a>
+## Atlas apprend de ses erreurs
+
+<a name="corriger-atlas"></a>
+### Corriger Atlas dans la discussion
+
+Quand tu dis à Atlas qu'il s'est trompé et que tu donnes la bonne réponse, il en tire une fiche et un exercice.
+
+**Pourquoi ?** Il relit la fiche quand la même question revient. S'il redit quand même l'erreur, Atlas l'écrit sous la réponse.
+
+**Comment faire**
+
+- Écris ta correction comme tu parles : « non, c'est 3,3 V, pas 5 V » ou « c'est faux, la capitale est Canberra ».
+- Une carte montre ce qu'Atlas a retenu. « Modifier » et « Oublier » restent disponibles.
+- S'il hésite, il demande d'abord : appuie sur « Retenir ».
+- Si tu as seulement écrit « c'est faux », appuie sur « Donner la bonne réponse ».
+
+**Exemple** : « Quelle est la tension d'un ESP32 ? », il répond 5 V, tu écris « non, c'est 3,3 V, pas 5 V ». La prochaine fois, il a ta correction sous les yeux.
+
+**Conseil** : Atlas garde tes mots, sans vérifier s'ils sont vrais. Une conversation éphémère, exclue, avec un fichier joint, sans la case « Mémoire » ou avec un modèle sans refus n'apprend rien. Les fiches ne partent jamais vers une IA en ligne. Décoche la case pour ne plus rien retenir.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/corriger-atlas.webp" alt="Capture : Corriger Atlas dans la discussion" width="620">
+
+Voir aussi : [Refaire les exercices tirés de tes corrections](#reviser-erreurs) · [« C'est vérifié »](#correction-verifiee) · [« Cette fois c'est bon, retiens-le »](#retiens-le) · [Quand Atlas répond à côté](#comprendre-demande)
+
+<a name="reviser-erreurs"></a>
+### Refaire les exercices tirés de tes corrections
+
+Atlas repose à ton IA les questions sur lesquelles tu l'as corrigée, pour voir si elle répond juste.
+
+**Comment faire**
+
+- Ouvre « Erreurs corrigées ».
+- « Réviser maintenant » lance les exercices en attente. « Essayer » n'en lance qu'un.
+- « Su sans la fiche » : ton IA répond juste toute seule. « Juste avec la fiche » : elle a besoin de ta correction. « Encore faux » : réécris la bonne réponse plus clairement.
+
+**Exemple** : Un exercice réussi revient après 1, 3, 7, 21, 60 puis 120 jours. Un exercice raté revient le lendemain.
+
+**Conseil** : Atlas compare lui-même les nombres et les mots précis. Pour une phrase, ton IA compare les deux réponses : c'est une estimation. Au plus 5 exercices partent tout seuls par heure, et le chat passe toujours avant.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/reviser-erreurs.webp" alt="Capture : Refaire les exercices tirés de tes corrections" width="620">
+
+Voir aussi : [Corriger Atlas dans la discussion](#corriger-atlas) · [« C'est vérifié »](#correction-verifiee) · [Passer un examen](#examen-passer)
+
+<a name="correction-verifiee"></a>
+### « C'est vérifié »
+
+La fiche aide Atlas tout de suite, sans changer ton IA. « C'est vérifié » ajoute la correction aux exemples du prochain entraînement.
+
+**Comment faire**
+
+- Relis la bonne réponse. Écris-la comme Atlas devrait la dire.
+- Appuie sur « C'est vérifié », sous la réponse ou dans « Erreurs corrigées ».
+
+**Exemple** : « c'est 3,3 V, pas 5 V » devient « Un ESP32 s'alimente en 3,3 V », puis « C'est vérifié ».
+
+**Conseil** : Ne valide que ce dont tu es sûr. « Oublier » retire aussi l'exemple, mais un entraînement déjà fait ne se désapprend pas.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/correction-verifiee.webp" alt="Capture : « C'est vérifié »" width="620">
+
+Voir aussi : [Corriger Atlas dans la discussion](#corriger-atlas) · [Entraîner avec ma mémoire](#entrainer-memoire) · [Enseigner une correction](#enseigner-correction) · [Partager l'apprentissage entre tes PC](#savoir-partage)
+
 <a name="theme-11_entrainement"></a>
 ## Modèle Atlas et entraînement
 
@@ -3702,11 +3813,11 @@ Tu donnes une question et la bonne réponse. Atlas s'en sert tout de suite, puis
 
 **Exemple** : « Quelle est la capitale de l'Australie ? » Réponse : Canberra.
 
-**Conseil** : Il faut au moins 20 exemples d'entraînement et 5 de validation pour entraîner le modèle.
+**Conseil** : Il faut au moins 20 exemples d'entraînement et 5 de validation pour entraîner le modèle. Chaque correction devient aussi un exercice dans « Erreurs corrigées ».
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/enseigner-correction.webp" alt="Capture : Enseigner une correction" width="620">
 
-Voir aussi : [Entraîner avec ma mémoire](#entrainer-memoire) · [Ajouter une connaissance](#ajouter-note)
+Voir aussi : [Corriger Atlas dans la discussion](#corriger-atlas) · [Entraîner avec ma mémoire](#entrainer-memoire) · [Ajouter une connaissance](#ajouter-note)
 
 <a name="entrainer-memoire"></a>
 ### Entraîner avec ma mémoire
@@ -4983,7 +5094,7 @@ Ces réglages limitent la place prise par chaque archive et la fréquence commun
 **Comment faire**
 
 - « Quota » : 100 Gio au départ.
-- « Synchronisation » : 30 minutes au départ, 5 au minimum.
+- « Synchronisation » : 30 minutes au départ, 5 au minimum, comptées depuis la fin de la sauvegarde précédente.
 - « Nombre maximum de sources Web » : 10 000 au départ.
 - « Versions historiques à garder » : trois versions par défaut, 0 pour désactiver, 30 au maximum ; les objets valides identiques ne sont pas recopiés.
 - « Synchroniser aussi après de nouveaux savoir-faire » : en dehors du chat, au plus une fois par minute pour les fiches seules, et toutes les 15 minutes si la base complète est sauvegardée.
@@ -4992,7 +5103,7 @@ Ces réglages limitent la place prise par chaque archive et la fréquence commun
 
 **Exemple** : Un NAS presque plein : quota à 20 Gio.
 
-**Conseil** : La copie portable exige de la place temporaire locale ; les bases SQLite sont cohérentes chacune à leur instant, pas toutes à un instant global. À chaque passage, Atlas retire les copies portables qu'aucune version conservée n'utilise et les copies interrompues, une heure au moins après leur écriture ; la place occupée et la place libérée s'affichent sous la destination. Compte environ deux fois la taille de ta base pour la dernière sauvegarde portable, et autant par version historique. Les fiches archivées, elles, sont toujours conservées. Sur un NAS, vide aussi la corbeille du partage : les fichiers remplacés ou retirés peuvent y rester. Dans les Propriétés de Windows, lis la ligne « Taille » : pour un partage réseau, « Taille sur le disque » peut afficher un chiffre bien plus grand que la réalité. La place vraiment utilisée se lit dans l'outil de stockage du NAS. Le débit est réduit pendant les réponses. Les modèles téléchargés, clés API, liaisons et caches ne sont pas archivés. Les archives sont en clair : choisis des supports privés. Pour récupérer, ouvre « Vérifier & réparer », puis « Reprendre mes données », et choisis le dossier AtlasVault ou une version de son sous-dossier history. La reprise vérifie les empreintes, s'effectue au redémarrage et n'est jamais lancée sans ton accord.
+**Conseil** : La première sauvegarde portable peut durer longtemps, car des milliers de petits fichiers sont préparés sur ce PC puis envoyés un par un. Les suivantes ne reprennent que les fichiers nouveaux ou modifiés et la base ; toutes les une à deux semaines, Atlas relit aussi ce qui est déjà sauvegardé. La copie portable exige de la place temporaire locale ; les bases SQLite sont cohérentes chacune à leur instant, pas toutes à un instant global. À chaque passage, Atlas retire les copies portables qu'aucune version conservée n'utilise et les copies interrompues, une heure au moins après leur écriture ; la place occupée et la place libérée s'affichent sous la destination. Compte environ deux fois la taille de ta base pour la dernière sauvegarde portable, et autant par version historique. Les fiches archivées, elles, sont toujours conservées. Sur un NAS, vide aussi la corbeille du partage : les fichiers remplacés ou retirés peuvent y rester. Dans les Propriétés de Windows, lis la ligne « Taille » : pour un partage réseau, « Taille sur le disque » peut afficher un chiffre bien plus grand que la réalité. La place vraiment utilisée se lit dans l'outil de stockage du NAS. Le débit est réduit pendant les réponses. Les modèles téléchargés, clés API, liaisons et caches ne sont pas archivés. Les archives sont en clair : choisis des supports privés. Pour récupérer, ouvre « Vérifier & réparer », puis « Reprendre mes données », et choisis le dossier AtlasVault ou une version de son sous-dossier history. La reprise vérifie les empreintes, s'effectue au redémarrage et n'est jamais lancée sans ton accord.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/bibliotheque-limites.webp" alt="Capture : Taille et rythme de l'archive" width="620">
 
@@ -6150,6 +6261,7 @@ Voir aussi : [Voir et éteindre ce qu'Atlas a créé](#creations) · [Faire trav
 | [EPUB](#formats-fichiers) | Format de livre numérique, lisible sur liseuse et téléphone. |
 | [Examen scellé](#ia-se-developpe) | Questions jamais utilisées pour apprendre. Elles servent seulement à noter un réseau. |
 | [Extrême](#extreme) | Bouton de « Configuration » : l'apprentissage web et la lecture des sites travaillent en permanence, même quand tu te sers du PC. |
+| [Fiche d'erreur](#corriger-atlas) | Une question, ta correction et rien d'autre. Atlas la relit quand la même question revient. |
 | [Fiche de savoir-faire](#apprendre-site-suivi) | Résumé écrit par Atlas après la lecture d'un site : pannes, causes, mesures, solutions et sources. |
 | [Fiche technique (datasheet)](#savoir-technique) | Document du fabricant qui donne les valeurs et les limites d'un composant. |
 | [Fichier .env](#jeton-github) | Fichier texte qui garde tes clés et des réglages, sur ton PC. |

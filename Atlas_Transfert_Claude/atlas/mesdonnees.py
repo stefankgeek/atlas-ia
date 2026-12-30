@@ -38,9 +38,9 @@ LABELS = {c[0]: c[1] for c in CATEGORIES}
 
 TABLES = {
     "discussions": ("chats", "messages", "retouches"),
-    "souvenirs": ("notes", "pieces", "learned", "lessons", "personal_facts", "personal_settings", "direction"),
+    "souvenirs": ("notes", "pieces", "learned", "lessons", "mistakes", "personal_facts", "personal_settings", "direction"),
     "projets": ("projects", "project_files", "project_pieces"),
-    "apprentissage": ("experience", "teacher_items", "exam_questions", "exam_runs", "board_runs", "explorer_trips", "explorer_visits",
+    "apprentissage": ("experience", "teacher_items", "exam_questions", "exam_runs", "board_runs", "explorer_trips", "explorer_visits", "web_crafts",
                       "sites", "site_pages", "site_images", "site_sheets", "site_sheet_coverage",
                       "lab_targets", "lab_reports", "lab_defis"),
     "reglages": ("online_calls",),
@@ -49,7 +49,7 @@ INTERNAL = {"echange", "local_index_meta", "sqlite_sequence", "sqlite_stat1"}   
 
 # Liens entre tables : colonne -> table visée. Les numéros sont décalés ensemble pendant une reprise.
 LINKS = {"messages": {"chat": "chats"}, "retouches": {"chat": "chats"}, "chats": {"project": "projects"}, "pieces": {"note": "notes"}, "learned": {"note": "notes"},
-         "lessons": {"note": "notes"}, "experience": {"note": "notes"}, "project_files": {"project": "projects"},
+         "lessons": {"note": "notes"}, "mistakes": {"note": "notes"}, "experience": {"note": "notes"}, "project_files": {"project": "projects"},
          "project_pieces": {"file": "project_files", "project": "projects"},
          "site_pages": {"site": "sites", "note": "notes"}, "site_images": {"site": "sites"}, "site_sheets": {"site": "sites", "note": "notes"}, "site_sheet_coverage": {"site": "sites"}}
 NUMBERED = {"chats", "messages", "retouches", "notes", "pieces", "personal_facts", "direction", "projects", "project_files", "project_pieces",
@@ -63,7 +63,7 @@ FOLDERS = {"fichiers": "discussions", "projets": "projets", "pcb": "projets", "n
            "briques.json": "apprentissage", "agent": "projets", "reflexes": "apprentissage", "parc-reseaux": "apprentissage"}
 TECHNICAL = {DB, DB + "-wal", DB + "-shm", DB + "-journal", "atlas.verrou", "ollama.pid", "cache", "traceur-pcb", "catalogue-pcb", "arduino", "arduino-pico", "arduino-esp32", "composants-kicad.sqlite", "composants-kicad.json", "telechargements", "telechargement_ia.json", "essais_ia.json", "maj_ia.json", "catalogue_ia.json", "moteur-llama", "7zip", "7zip.tmp", "redemarrage_requis.txt", "llama.log", "setup.json",
              "installation_en_attente.json", "logiciels_installes.json", "python_installe_par_atlas.txt", "activite.log", PENDING, RESULT, DONE,
-             "coffre.bin", "telephone.json", "navigateur", "parc.json", "parc-savoir.json", "parc-porte", "parc-client", "parc-ia", "bibliotheques"}      # accès liés à ce PC : jamais exportés
+             "coffre.bin", "telephone.json", "navigateur", "parc.json", "parc-savoir.json", "parc-ia-copies.json", "parc-porte", "parc-client", "parc-ia", "bibliotheques", "vault_index.json"}      # accès liés à ce PC : jamais exportés
 
 
 class Places:

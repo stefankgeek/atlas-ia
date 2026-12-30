@@ -23,18 +23,27 @@ La fenêtre de démarrage et la page du téléphone prennent aussi le thème cho
 
 > **Projet expérimental.** Les versions portent le suffixe `-exp`. Lis [Ce qui est vérifié](#ce-qui-est-vérifié-et-ce-qui-ne-lest-pas) avant de t'y fier.
 
-## En préparation : 0.70 (expérimentale)
+## Nouveautés de la 0.70 (expérimentale)
 
+- **Des réseaux qui se relient** : Atlas crée, agrandit et relie ses petits réseaux en priorité. Une liaison n'est gardée que si l'examen ne baisse pas, et elle se voit en doré dans Neural Live.
+- **Des calculs reconnus dans le chat** : « c koi la rezistance rouge rouge marron » répond 220 Ω. Un réseau né sur ton PC comprend la demande, une formule exacte calcule. Au moindre doute, l'IA répond comme avant.
+- **Atlas apprend de ses erreurs** : écris « non, c'est 3,3 V, pas 5 V » et il en tire une [fiche et un exercice](docs/MANUEL.md#corriger-atlas). Il relit la fiche quand la question revient, et te prévient s'il redit l'erreur.
+- **Copier ses IA d'un PC à l'autre** : une IA d'un PC relié [arrive ici](docs/MANUEL.md#ia-autres-pc) par la liaison chiffrée, sans la télécharger de nouveau. Coupé au départ.
+- **Apprendre sur Internet avec ses sources** : « Apprends sur Internet comment… » donne une [fiche](docs/MANUEL.md#explorateur-fiches) où chaque point cite sa page.
 - **Tableau de notes** : Atlas et d'autres IA répondent aux mêmes 40 questions, à chaque version, pour voir s'il progresse vraiment.
+- **Sauvegardes plus courtes** : après la première, elles ne reprennent que les fichiers nouveaux ou modifiés.
 
-## En préparation : 0.69 (expérimentale, pas encore publiée)
+## Nouveautés de la 0.69 (expérimentale)
 
+- **Des réponses plus fidèles** : la discussion garde son sujet, les documents hors sujet sont écartés, et les sources citées sont vérifiables. Les brochages des modules ESP32-WROOM-32 et 32E sont contrôlés.
 - **Compétences enchaînées** : en Indépendance stricte, Atlas compose jusqu'à huit étapes vérifiées, par exemple « Convertis 0x2A en décimal puis ajoute 5 », et un routeur appris reconnaît ces demandes en français et en anglais.
 - **Réponses tirées de ses notes** : synthèse par aspects, comparaison de deux sujets et questions en quatre langues, toujours avec les extraits cités et ce qui manque.
 - **Petits réseaux** : ils peuvent s'aider, fusionner, se réduire ou apprendre l'un de l'autre. Un changement n'est gardé que s'il réussit l'examen.
 - **Programmes et savoir-faire** : graphes de programmes, projet de trois fichiers et savoir-faire appris par exemples, dans un domaine borné.
 
-Voir le [manuel](docs/MANUEL.md#cooperation-native), l'[historique](Atlas_Transfert_Claude/HISTORIQUE.md) et la [note de développement](Atlas_Transfert_Claude/docs_transfert/PLAN_067_AUTONOMIE.md). Ces fonctions ne remplacent pas un modèle de langage.
+Le [menu « Configuration »](docs/MANUEL.md#configuration), arrivé avec la 0.68, règle la puissance d'Atlas et ses horaires.
+
+Voir le [manuel](docs/MANUEL.md#cooperation-native), l'[historique](Atlas_Transfert_Claude/HISTORIQUE.md) et la [note de développement](Atlas_Transfert_Claude/docs_transfert/PLAN_067_AUTONOMIE.md). Les fonctions sans modèle de langage restent bornées et ne le remplacent pas.
 
 ## Nouveautés de la 0.66 (expérimentale)
 
@@ -169,6 +178,7 @@ Sept choses différentes, qu'Atlas ne mélange pas :
 | Façon de progresser | Ce qui change | L'IA elle-même change ? |
 |---|---|---|
 | **Souvenirs** | Tes notes, les pages lues et les leçons sont relues avant de répondre | Non |
+| [**Erreurs corrigées**](docs/MANUEL.md#corriger-atlas) | Ta correction devient une fiche, relue quand la question revient, et un exercice refait de temps en temps | Non, sauf si tu choisis « C'est vérifié » puis un entraînement |
 | **Skills et agents** | Des méthodes écrites sont ajoutées à la consigne | Non |
 | [**Méthodes**](docs/MANUEL.md#avis-travail) | Quand tu dis « Bon résultat » ou « À revoir », Atlas garde la façon de faire ou ta remarque pour un travail proche | Non |
 | [**Réflexes**](docs/MANUEL.md#reflexes) | Atlas crée de petits réseaux de neurones à partir de tes corrections et les utilise pour choisir : sujet, prochaine action, travail à surveiller. Un réseau ne sert que s'il bat la méthode habituelle | Non, ils travaillent à côté d'elle |
@@ -216,6 +226,7 @@ Tu écris en bas de l'écran. Entrée envoie, Maj+Entrée va à la ligne, Échap
 | [Réflexion](docs/MANUEL.md#reflexion) | Le modèle réfléchit avant de répondre : plus lent, meilleur sur les questions difficiles. |
 | [Réflexion automatique](docs/MANUEL.md#reflexion-automatique) | Allumée seulement quand la question est difficile, ou quand tu dis qu'il a mal compris. |
 | [Quand il répond à côté](docs/MANUEL.md#comprendre-demande) | Il garde ta demande et le début de la discussion en tête, consulte son manuel et repart de ta question si tu le corriges. |
+| [Corriger Atlas](docs/MANUEL.md#corriger-atlas) | Donne la bonne réponse dans la discussion : il en fait une fiche, relue la prochaine fois, et un exercice. |
 | [Retiens-le](docs/MANUEL.md#retiens-le) | Garde la bonne réponse après une correction, pour les prochaines fois et pour l'entraînement. |
 | [Mémoire](docs/MANUEL.md#memoire-chat) | Cherche dans tes notes et documents les passages utiles. |
 | [Niveau](docs/MANUEL.md#non-censure) | Normal, Non censuré ou Extrême. Les deux derniers utilisent un modèle local sans refus, adapté à ton PC et téléchargé avec ton accord. Retour à Normal à chaque ouverture. |
@@ -364,6 +375,7 @@ Ils ne font que lire, et seulement quand Atlas est ouvert.
 | [Suivre la lecture](docs/MANUEL.md#apprendre-site-suivi) | Pages apprises, temps restant, pause, reprise après un redémarrage, conclusion et fiches. |
 | [Régler la lecture](docs/MANUEL.md#apprendre-site-reglages) | Nombre de pages, images, et heures de travail, par exemple la nuit. |
 | [Lancer une exploration](docs/MANUEL.md#explorateur-lancer) | Un sujet, ou tes objectifs, puis une note par page utile et une synthèse. |
+| [Fiches et skills avec leurs sources](docs/MANUEL.md#explorateur-fiches) | « Apprends sur Internet comment… » : une fiche où chaque point cite sa page, et un skill si deux sites décrivent une méthode. |
 | [Explorer régulièrement](docs/MANUEL.md#explorateur-horaires) | Fréquence, heures permises et accord avant chaque départ. Coupé au départ. |
 | [Sites permis et interdits](docs/MANUEL.md#explorateur-sites) | Tout le web public, ou seulement ta liste. |
 | [Nombre de pages](docs/MANUEL.md#explorateur-pages) | Une limite par exploration et une par jour. |
@@ -440,6 +452,7 @@ Menus « Mes IA installées », « Catalogue IA » et « Diagnostics & modèles 
 |---|---|
 | [Mes IA installées](docs/MANUEL.md#mes-ia) | La taille de chaque IA et celle qui est en mémoire. La disquette en installe une autre, l'essaie, puis la choisit dans le chat. « Tester » vérifie qu'une IA répond et mesure sa vitesse. |
 | [Retrouver mes IA sur un nouveau PC](docs/MANUEL.md#ia-nouveau-pc) | Chaque PC garde ses propres IA : comment remettre l'IA « Atlas », l'IA sans refus et tes discussions. |
+| [Copier une IA depuis un autre PC](docs/MANUEL.md#ia-autres-pc) | Une IA d'un PC relié arrive ici par la liaison chiffrée, sans la télécharger de nouveau. Coupé au départ. |
 | [IA par défaut](docs/MANUEL.md#ia-par-defaut) | L'IA qui répond à chaque ouverture d'Atlas. |
 | [Qui fait quoi](docs/MANUEL.md#qui-fait-quoi) | Atlas reconnaît le sujet de ta demande et prend l'IA installée la mieux placée. |
 | [Une IA par sujet](docs/MANUEL.md#ia-par-sujet) | Choisis toi-même l'IA du code, de l'électronique, des traductions ou des images. |
@@ -564,6 +577,8 @@ Le **Professeur** donne des exercices à ton IA locale, corrigés par deux IA en
 |---|---|
 | [Séance](docs/MANUEL.md#professeur-seance) | Lance des exercices sur un sujet. Il faut d'abord autoriser les IA en ligne. |
 | [À toi de trancher](docs/MANUEL.md#professeur-trancher) | En cas de désaccord, rien n'est appris avant ton choix. |
+| [Erreurs corrigées](docs/MANUEL.md#reviser-erreurs) | Les questions où tu as corrigé Atlas sont reposées à ton IA, de plus en plus tard tant qu'elle répond juste. |
+| [C'est vérifié](docs/MANUEL.md#correction-verifiee) | Ajoute une correction dont tu es sûr aux exemples du prochain entraînement. |
 | [Réglages du Professeur](docs/MANUEL.md#professeur-regler) | Séances régulières, horaires et nombre d'exercices. Coupé au départ. |
 | [Passer un examen](docs/MANUEL.md#examen-passer) | Compare avant et après un entraînement, et signale si l'écart peut venir du hasard. |
 | [Réglages de l'examen](docs/MANUEL.md#examen-regler) | Examen automatique à chaque version, nombre de questions et horaires. |
@@ -1059,9 +1074,9 @@ testés séparément ; aucune exécution de projet utilisateur. Fonctionne
 localement sur CPU sans LLM en mode strict. La compréhension universelle,
 la programmation libre et l'autonomie générale restent non démontrées.
 
-### Version 0.69.0-exp, en préparation : coopération des compétences et évolution vérifiable
+### Version 0.69.0-exp : coopération des compétences et évolution vérifiable
 
-Version basée sur la 0.66, pas encore publiée. Le mode strict accepte une chaîne typée
+Travail commencé sous le numéro 0.67. Le mode strict accepte une chaîne typée
 de huit étapes au maximum, avec transfert de valeurs entre compétences,
 par exemple « Convertis 0x2A en décimal puis ajoute 5 ». Il distingue la
 consultation d'un résultat neuronal réellement publié et vérifié du calcul

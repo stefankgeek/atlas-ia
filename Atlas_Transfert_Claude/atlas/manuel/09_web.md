@@ -46,11 +46,23 @@ reglages: explorer-topic
 saisie: explorer-topic=Les bases de données pour débutants
 questions: à quoi sert l'explorateur ; faire chercher atlas tout seul ; lancer une exploration
 mots: explorateur web lire pages notes
-voir: explorateur-horaires explorateur-sites apprendre-site veille
-Ton IA locale cherche sur le web, lit des pages et écrit une note avec l'adresse de chaque source.
+voir: explorateur-fiches explorateur-horaires explorateur-sites apprendre-site veille
+Ton IA locale cherche sur le web, lit des pages, note l'adresse de chaque source, puis écrit une fiche.
 Comment: Ouvre « Explorateur web ». | Écris un sujet, ou laisse vide pour suivre tes objectifs. | Appuie sur « Partir ». | « Stop » arrête tout.
 Exemple: « Les bases de données pour débutants. »
 Conseil: Il cherche sur tout le web. Pour lire un site précis sans en sortir, utilise « Apprendre un site ». Il ne fait que lire : ni compte, ni achat, ni publication. Une page peut se tromper, vérifie ce qui est important.
+
+## explorateur-fiches | Apprendre sur Internet : fiches et méthodes avec leurs sources
+reglages: explorer-craft
+montre: #explorer-trips
+questions: apprends sur internet ; atlas apprend tout seul sur internet ; créer une fiche depuis le web ; tirer une méthode de pages web ; d'où vient ce que dit la fiche
+mots: apprendre internet fiche sources confirmé preuve
+voir: explorateur-lancer explorateur-horaires evolution-skills creations
+Après une exploration, Atlas écrit une fiche où chaque point cite sa page. S'il trouve une vraie méthode, il en fait aussi un skill.
+Pourquoi: Une IA peut inventer. Ici, un point sans page qui le dit, ou avec un nombre absent de cette page, est retiré.
+Comment: Écris dans le chat « Apprends sur Internet comment… », ou lance une exploration. | Lis le résultat dans « Explorateur web », partie « Journal ». | « Après une exploration » choisit ce qu'Atlas écrit : fiche et skill, fiche seule, ou notes seules. | Pour qu'il parte seul, coche « Explorer régulièrement ».
+Exemple: « Apprends sur Internet comment régler la carburation d'une tondeuse. » La fiche indique « confirmé par 2 sites » ou « un seul site » après chaque point.
+Conseil: Un skill demande au moins trois étapes et deux sites différents. Le niveau choisi dans « Skills et agents » décide s'il s'active seul ; s'il contient une commande à lancer, il attend toujours ton accord. Une fiche que tu as corrigée n'est jamais remplacée. Une fiche ou un skill supprimé ne revient pas tout seul. « Confirmé par 2 sites » n'est pas une garantie : deux sites peuvent se tromper ensemble.
 
 ## explorateur-horaires | Explorer régulièrement
 reglages: explorer-enabled explorer-ask explorer-every explorer-start-hour explorer-end-hour

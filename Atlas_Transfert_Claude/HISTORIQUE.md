@@ -6,7 +6,52 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
-## 0.70.0-exp (en préparation, pas encore publiée)
+## Nouveau v0.70.0 : des réseaux qui se relient, et un Atlas qui apprend de ses erreurs et d'Internet
+
+### Des réseaux qui grandissent et se relient
+
+- **Agrandir passe en premier** : créer, élargir, approfondir et relier sont choisis trois fois plus souvent que l'étude ou la recherche d'architectures. La taille permise suit la mémoire libre du PC. Un réseau qui réussit n'est resserré que si aucun autre ne peut grandir.
+- **Des liaisons entre réseaux** : un réseau reçoit une copie de ce qu'un autre a appris et l'adapte. L'autre ne change pas. La liaison n'est gardée que si l'examen ne baisse pas.
+- **Ce qui a été mesuré** (deux essais par matière) : l'électronique passe de 77 à 90 %, le calcul difficile de 33 à 87 %, le texte de 97,5 à 98,7 %. Aucun progrès sur le code, et presque aucun sur la loi d'Ohm. Pour le calcul, ajouter les mêmes neurones sans savoir repris donne presque autant : le gain vient surtout de la taille.
+- **Ces mesures datent d'avant la 0.69** et n'ont pas été refaites avec elle.
+- **Dans Neural Live** : un trait doré entre deux réseaux reliés, et leur nombre dans le cadre.
+
+### Un réseau qui sert dans le chat
+
+- **Tes calculs, avec tes mots** : anneaux d'une résistance, loi d'Ohm, puissance, LED, hexadécimal, binaire, pourcentage, opération simple. Un réseau créé sur ton PC reconnaît la demande, même mal écrite. Une formule exacte répond.
+- **Au moindre doute, rien ne change** : l'IA répond comme avant. Le réseau n'entre en service que s'il ne donne aucune réponse fausse à un examen de phrases écrites à la main, et s'il en reconnaît plus que de simples mots-clés.
+- **Il répond plus souvent en grandissant** : dans nos essais, 72 phrases reconnues sur 89 à sa naissance, puis 77 à 85 après une à quatre croissances. Sur 60 phrases jamais vues, dont 31 calculs : 25 à 27 reconnus, aucune réponse fausse.
+- **Tu le vois** : la ligne « Reconnu par un réseau d'Atlas » sous la réponse, le réseau qui s'allume dans Neural Live, et le nombre de réponses dans « Créations d'Atlas », où il s'éteint.
+
+Code : `atlas/evolutive/demandes.py`, `adl.py`, `dnge.py`, `worker.py`, `atlas/neural_live/carte.py`. Tests : `tests/test_liaisons.py`. Mode d'emploi : fiches « Un calcul demandé avec tes mots » et « Comment ton IA se développe ».
+
+### Atlas apprend de ses erreurs
+
+- **Ta correction suffit** : « non, c'est 3,3 V, pas 5 V » est repéré sans IA et devient une fiche et un exercice. Une phrase ambiguë est seulement proposée. Seuls tes mots comptent, jamais la nouvelle réponse de l'IA.
+- **La fiche est relue** quand la même question revient, avant les autres souvenirs. Si la réponse redit l'erreur, Atlas l'écrit dessous.
+- **L'exercice revient** : la question est reposée à ton IA sans la fiche, puis avec. Réussi, il revient après 1, 3, 7, 21, 60 puis 120 jours ; raté, le lendemain.
+- **« Erreurs corrigées »**, dans « Apprentissage » : résultats, modification, oubli, et « C'est vérifié » pour que la correction serve aussi à l'entraînement. Les corrections déjà approuvées y arrivent toutes seules.
+
+Limites : essayé avec un faux moteur, pas encore avec une vraie IA locale. L'erreur redite est reconnue sur des nombres et des mots, pas sur une idée reformulée. Atlas ne vérifie pas que ta correction est vraie. Une fiche ne passe à tes autres PC qu'après « C'est vérifié ».
+
+Code : `atlas/erreurs.py`, `atlas/static/erreurs.js`. Tests : `tests/test_erreurs.py`.
+
+### Récupérer ses IA depuis un autre PC
+
+- **« IA de mes autres PC »**, dans « Mes IA installées » : copie une IA d'un PC relié, ou toutes, par la liaison chiffrée du mini-datacenter et sans Internet. IA d'Ollama et du second moteur, dans les deux sens.
+- Coupé au départ : chaque PC décide s'il laisse copier ses IA. Impossible pendant un prêt limité dans le temps.
+- La copie reprend après une coupure, laisse passer le chat, vérifie chaque fichier et ne remplace jamais une IA déjà là. Une version apprise avec tes données demande le partage « Tout ».
+
+### Apprendre sur Internet, avec ses sources
+
+- **« Apprends sur Internet comment… »** dans le chat lance l'Explorateur web.
+- Après chaque exploration, une **fiche** : chaque point cite sa page et dit combien de sites indépendants le confirment. Un point sans preuve, un nombre absent de la page ou un ordre glissé dans une page est retiré, sans demander à l'IA.
+- Un **skill** quand au moins trois étapes viennent de deux sites. Il suit le niveau d'autonomie de « Skills et agents » ; avec une commande à lancer, il attend toujours un accord.
+- Tes corrections sont gardées, et ce que tu supprimes ne revient pas tout seul.
+
+Limites : une fiche vaut ce que valent ses pages. Le contrôle compare les nombres et les mots, il ne juge pas si une page dit vrai.
+
+Code : `atlas/parc/copies.py`, `atlas/savoir_web.py`. Tests : `tests/test_copies.py`, `tests/test_savoir_web.py`.
 
 ### Un tableau de notes face aux autres IA (AT-28)
 
@@ -23,7 +68,17 @@ Limites : réponses courtes seulement ; ni le style, ni les longues discussions,
 
 Code : `atlas/tableau.py`, `atlas/tableau_questions.py`. Tests : `tests/test_tableau.py`.
 
-## 0.69.0-exp (en préparation, pas encore publiée)
+### Des sauvegardes bien plus courtes après la première
+
+- Atlas retient ce qu'il a déjà vérifié (`vault_index.json`, sur ce PC). Un fichier dont la taille et la date n'ont pas changé n'est plus recopié sur le PC ni relu sur le NAS. Avant, chaque passage reprenait tout.
+- Le contenu déjà sauvegardé est tout de même relu toutes les une à deux semaines, pour réparer une altération silencieuse du disque.
+- L'intervalle de synchronisation se compte depuis la fin du passage précédent : une longue sauvegarde n'est plus suivie aussitôt d'une autre.
+- Le nombre de fichiers préparés s'affiche pendant la préparation.
+- La première sauvegarde portable reste longue : tous les petits fichiers doivent être envoyés une fois.
+
+Code : `atlas/vault.py`, `atlas/vault_index.py`, `atlas/vault_pack.py`. Tests : `tests/test_vault_multiple.py`.
+
+## Nouveau v0.69.0 : des réponses plus fidèles et des compétences qui coopèrent
 
 Travail commencé sous le numéro 0.67, qui n'a jamais été publié.
 
@@ -66,26 +121,10 @@ Code : `atlas/fidelite.py`, `atlas/savoir/brochages.json`. Tests : `tests/test_f
 - Transfert d'encodeur, fusion, division puis recomposition, apprentissage d'un réseau par un autre et réduction de taille. Un candidat ne prend la place que s'il réussit la validation sans reculer à l'examen scellé, et l'ancien est gardé.
 - **Mini-datacenter** : la mise en commun est contrôlée sur ce PC. Si la moyenne régresse, Atlas essaie la médiane ou un pas réduit, sinon il garde les poids d'avant.
 
-### Réparation
+### Réparations
 
 - **Entraînement de l'IA morceau par morceau** : sur certains processeurs, l'essai du calcul en 16 bits arrêtait net l'entraînement. Il se fait maintenant dans un programme à part. S'il échoue, l'entraînement continue en 32 bits.
-
-### Des réseaux qui grandissent et se relient
-
-- **Agrandir passe en premier** : créer, élargir, approfondir et relier sont choisis trois fois plus souvent que l'étude ou la recherche d'architectures. La taille permise suit la mémoire libre du PC. Un réseau qui réussit n'est resserré que si aucun autre ne peut grandir.
-- **Des liaisons entre réseaux** : un réseau reçoit une copie de ce qu'un autre a appris et l'adapte. L'autre ne change pas. La liaison n'est gardée que si l'examen ne baisse pas.
-- **Ce qui a été mesuré** (deux essais par matière) : l'électronique passe de 77 à 90 %, le calcul difficile de 33 à 87 %, le texte de 97,5 à 98,7 %. Aucun progrès sur le code, et presque aucun sur la loi d'Ohm. Pour le calcul, ajouter les mêmes neurones sans savoir repris donne presque autant : le gain vient surtout de la taille.
-- **Ces mesures datent d'avant la 0.69** et n'ont pas été refaites avec elle.
-- **Dans Neural Live** : un trait doré entre deux réseaux reliés, et leur nombre dans le cadre.
-
-### Un réseau qui sert dans le chat
-
-- **Tes calculs, avec tes mots** : anneaux d'une résistance, loi d'Ohm, puissance, LED, hexadécimal, binaire, pourcentage, opération simple. Un réseau créé sur ton PC reconnaît la demande, même mal écrite. Une formule exacte répond.
-- **Au moindre doute, rien ne change** : l'IA répond comme avant. Le réseau n'entre en service que s'il ne donne aucune réponse fausse à un examen de phrases écrites à la main, et s'il en reconnaît plus que de simples mots-clés.
-- **Il répond plus souvent en grandissant** : dans nos essais, 72 phrases reconnues sur 89 à sa naissance, puis 77 à 85 après une à quatre croissances. Sur 60 phrases jamais vues, dont 31 calculs : 25 à 27 reconnus, aucune réponse fausse.
-- **Tu le vois** : la ligne « Reconnu par un réseau d'Atlas » sous la réponse, le réseau qui s'allume dans Neural Live, et le nombre de réponses dans « Créations d'Atlas », où il s'éteint.
-
-Code : `atlas/evolutive/demandes.py`, `adl.py`, `dnge.py`, `worker.py`, `atlas/neural_live/carte.py`. Tests : `tests/test_liaisons.py`. Mode d'emploi : fiches « Un calcul demandé avec tes mots » et « Comment ton IA se développe ».
+- **Mise à jour sous Windows** : le contrôle final pouvait échouer pour rien, et Atlas revenait à la version précédente. Une demande refusée reçoit maintenant toujours sa réponse.
 
 ### Des contrôles
 

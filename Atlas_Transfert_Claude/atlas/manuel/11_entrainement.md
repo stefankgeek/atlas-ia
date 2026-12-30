@@ -17,11 +17,11 @@ reglages: feedback-question feedback-answer
 saisie: feedback-question=Quelle est la capitale de l'Australie ? ; feedback-answer=Canberra
 questions: corriger atlas ; atlas s'est trompé ; apprendre la bonne réponse
 mots: correction erreur exemple validé
-voir: entrainer-memoire ajouter-note
+voir: corriger-atlas entrainer-memoire ajouter-note
 Tu donnes une question et la bonne réponse. Atlas s'en sert tout de suite, puis à l'entraînement.
 Comment: Écris la question. | Écris la réponse que tu as vérifiée. | Appuie sur « Enseigner cette correction ».
 Exemple: « Quelle est la capitale de l'Australie ? » Réponse : Canberra.
-Conseil: Il faut au moins 20 exemples d'entraînement et 5 de validation pour entraîner le modèle.
+Conseil: Il faut au moins 20 exemples d'entraînement et 5 de validation pour entraîner le modèle. Chaque correction devient aussi un exercice dans « Erreurs corrigées ».
 
 ## entrainer-memoire | Entraîner avec ma mémoire
 reglages: mt-target

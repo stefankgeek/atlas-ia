@@ -18,17 +18,18 @@ import time
 import urllib.robotparser
 from urllib.parse import unquote, urljoin, urlsplit
 
-from . import learner
+from . import learner, savoir_web
 from .assistant import clean_query
 from .background import Job, Stopped, midnight, number, strings
 from .direction import SECRET_VALUE, block, words
 from .learner import DOMAIN_RE, canonical, domain_of
+from .parc import controle
 from .web import USER_AGENT, HTMLText, WebError, fetch, host_allowed, read_page, search
 
 LINK = re.compile(r"^\s*(?:https?://|www\.)\S+\s*$", re.I)      # une adresse seule n'est pas un sujet de recherche
 ZONES = ("web", "liste")
 DEFAULT = {"enabled": False, "ask": True, "zone": "web", "sites": [], "blocked": [], "topics": [], "start_hour": 0, "end_hour": 0,
-           "every_hours": 6, "pages_per_day": 30, "pages_per_trip": 6}
+           "every_hours": 6, "pages_per_day": 30, "pages_per_trip": 6, "craft": "skills"}
 MAX_SITES = 300
 MAX_TOPICS = 50
 MAX_TRIPS = 60
@@ -141,6 +142,9 @@ def clean(data):
            "end_hour": number(data, "end_hour", 0, 23, "Heure de fin", DEFAULT["end_hour"]), "every_hours": number(data, "every_hours", 1, 168, "Fréquence en heures", DEFAULT["every_hours"]),
            "pages_per_day": number(data, "pages_per_day", 1, 300, "Pages par jour", DEFAULT["pages_per_day"]),
            "pages_per_trip": number(data, "pages_per_trip", 1, 30, "Pages par exploration", DEFAULT["pages_per_trip"])}
+    out["craft"] = data.get("craft", "skills")
+    if out["craft"] not in savoir_web.MODES:
+        raise ValueError("Choix inconnu pour les fiches et les skills.")
     if zone == "liste" and not out["sites"]:
         raise ValueError("Ajoute au moins un site permis, ou choisis « Tout le web public ».")
     return out
@@ -194,6 +198,8 @@ class Explorer(Polite, Job):
     def __init__(self, path, memory, share, direction):
         super().__init__(path, share)
         self.memory, self.direction = memory, direction
+        self.crafter = savoir_web.Crafter(memory)           # v0.70.0 : fiche et skill tirés de l'exploration
+        self.told = lambda title, text: None                # avis de fin, branché par le serveur
         self._polite()
         with memory.connect() as c:
             c.executescript("""
@@ -266,7 +272,7 @@ class Explorer(Polite, Job):
                     raise ValueError("Écris d'abord un objectif dans « Direction d'Atlas », ou un sujet ici.")
                 topic = rows[self.cursor % len(rows)]
                 self.cursor += 1
-            trip = {"topic": topic, "state": "en_cours", "why": "", "queries": [], "pages": [], "summary": "", "questions": [], "error": ""}
+            trip = {"topic": topic, "state": "en_cours", "why": "", "queries": [], "pages": [], "summary": "", "questions": [], "error": "", "seul": scheduled}
             self._launch(self._record(trip), propose=scheduled and self.config["ask"])
         return self.status()
 
@@ -386,7 +392,7 @@ class Explorer(Polite, Job):
 
     def _explore(self, trip):
         want = words(" ".join([trip["topic"], *trip["queries"]]))
-        queue, seen, notes = [(u, 0) for u in self._find(trip)], set(), []
+        queue, seen, notes, sources = [(u, 0) for u in self._find(trip)], set(), [], []
         read, tried = 0, 0
         while queue and read < self.config["pages_per_trip"] and tried < self.config["pages_per_trip"] * 4:
             self.check()
@@ -434,6 +440,7 @@ class Explorer(Polite, Job):
                 row["result"] = "mémoire web pleine" if stored == "full" else "note gardée"
                 if stored != "full":
                     notes.append({"n": len(trip["pages"]), "title": page["title"], "url": page["url"], **note})
+                    sources.append(savoir_web.source(page, note, parser.license))
                 trip["questions"] = list(dict.fromkeys(trip["questions"] + note["questions"]))[:12]
                 if depth < 2:
                     links = self._links(page["url"], parser.links, want, seen)
@@ -445,6 +452,20 @@ class Explorer(Polite, Job):
             self._synthesis(trip, notes)
         elif notes:
             trip["summary"] = notes[0]["summary"]
+        self._craft(trip, sources)
+
+    def _craft(self, trip, sources):
+        """La fiche et le skill. Un échec ici ne perd ni les notes, ni la synthèse."""
+        self.message = "Atlas écrit sa fiche : " + trip["topic"]
+        try:
+            trip["made"] = self.crafter.craft(trip["topic"], sources, lambda system, user, predict: self.share.ask(self, system, user, predict), self.config["craft"], bool(trip.get("seul")))
+        except Stopped:
+            raise
+        except Exception as exc:
+            trip["made"] = {"fiche": {"etat": "echec", "titre": "", "texte": "Fiche non écrite : " + str(exc)[:200]}}
+        made = trip["made"]
+        if made.get("fiche", {}).get("etat") == "ecrite":
+            self.told("Atlas a appris : " + trip["topic"][:80], "Une fiche avec ses sources est prête." + (" Un skill aussi." if made.get("skill", {}).get("etat") == "active" else " Un skill attend ton accord." if made.get("skill", {}).get("etat") == "attente" else ""))
 
     def _license(self, url, license):
         """Adresse finale d'une redirection : licence gardée sans compter une page de plus dans la journée."""
@@ -477,6 +498,7 @@ class Explorer(Polite, Job):
         for data in self.share.spread(self, asks, lambda **a: self.share.ask(self, **a)):
             if not data or data.get("useful") is not True:
                 continue
+            data = controle.check(data, page["title"] + "\n" + page["text"])[0] or {}      # un nombre absent de la page est retiré
             summary = " ".join(str(data.get("summary") or "").split())[:900]
             out["summary"] = (out["summary"] + " " + summary).strip()
             out["facts"] += [f for f in strings(data.get("facts"), 6) if f not in out["facts"]]
