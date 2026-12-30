@@ -98,7 +98,7 @@ def recommend(hw):
 
 
 def only_meaning(name):
-    """v0.69.0 : une IA qui compare le sens des textes ne sait pas répondre : jamais dans le chat."""
+    """v0.70.0 : une IA qui compare le sens des textes ne sait pas répondre : jamais dans le chat."""
     return bool(re.search(r"embed|paraphrase-multilingual|minilm|\bbge-|\be5-",str(name).lower()))
 
 

@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 290 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 123 mots.
+Les 291 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 124 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -17,7 +17,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 - **[IA en ligne](#theme-04_en_ligne)** : [Autoriser ou couper les IA en ligne](#enligne-activer), [Ajouter la clé d'un hébergeur gratuit](#cle-hebergeur), [Le Routeur Atlas](#routeur), [Les limites gratuites](#quotas), [Les leçons apprises en ligne](#lecons)
 - **[Direction d'Atlas](#theme-05_direction)** : [Appliquer ma direction](#direction-activer), [La mission](#mission), [Les objectifs](#objectifs), [Les règles « Toujours » et « Jamais »](#regles), [Ton, longueur et franchise](#caractere), [L'autonomie d'Atlas](#autonomie-skills), [Envoyer ma direction aux IA en ligne](#direction-en-ligne), [Essayer et revenir en arrière](#direction-essayer)
 - **[Mémoire](#theme-06_memoire)** : [Comment Atlas apprend vraiment](#facons-apprendre), [Ajouter une connaissance](#ajouter-note), [Importer des documents](#importer-documents), [Retrouver, modifier ou supprimer une note](#filtrer-notes), [La mémoire personnelle](#souvenirs), [Ajouter un souvenir](#ajouter-souvenir), [Écrire mon propre style](#style-personnalise)
-- **[Skills et agents](#theme-07_skills)** : [Trouver et activer un skill ou un agent](#skills-activer), [Créer un skill ou un agent dans la discussion](#creer-discussion), [Écrire soi-même un skill ou un agent](#skill-creer), [Les skills, l'IA et les droits d'un agent](#creer-agent), [Choisir l'agent qui fait un travail](#agent-travail), [Essayer une fiche avant de l'ajouter](#essayer-fiche), [Ajouter un skill ou un agent depuis un fichier](#fiche-fichier), [Laisser Atlas créer ses skills tout seul](#evolution-skills), [Demander un skill ou un agent à Atlas](#demander-skill), [Skills conseillés pour un projet](#proposer-skills-projet), [Le choix automatique des skills](#choix-automatique), [Importer des skills depuis GitHub](#skills-github)
+- **[Skills et agents](#theme-07_skills)** : [Trouver et activer un skill ou un agent](#skills-activer), [Créer un skill ou un agent dans la discussion](#creer-discussion), [Écrire soi-même un skill ou un agent](#skill-creer), [Les skills, l'IA et les droits d'un agent](#creer-agent), [Choisir l'agent qui fait un travail](#agent-travail), [Essayer une fiche avant de l'ajouter](#essayer-fiche), [Ajouter un skill ou un agent depuis un fichier](#fiche-fichier), [Laisser Atlas créer ses skills tout seul](#evolution-skills), [Demander un skill ou un agent à Atlas](#demander-skill), [Skills conseillés pour un projet](#proposer-skills-projet), [Le choix automatique des skills](#choix-automatique), [Indexer les skills et agents](#index-skills), [Importer des skills depuis GitHub](#skills-github)
 - **[Studio et projets](#theme-08_studio)** : [Créer un programme avec le Studio](#studio-projet), [Corriger un code existant](#studio-corriger), [Demander l'avis d'autres PC](#studio-options), [Autoriser des bibliothèques externes](#studio-bibliotheques), [Retrouver un projet du Studio](#studio-resultats), [Docker, le bac à sable](#docker), [Créer et régler un projet](#projet-reglages), [Ajouter des fichiers à un projet](#projet-fichiers), [La mémoire d'un projet](#projet-memoire), [Exporter, importer ou archiver un projet](#projet-exporter)
 - **[Atelier PCB](#theme-08b_pcb)** : [Créer une carte électronique](#atelier-pcb), [Créer un PCB dans la discussion](#pcb-discussion), [Installer KiCad](#installer-kicad), [Partir d'une photo ou d'un dessin de schéma](#pcb-image), [Corriger un circuit](#pcb-corriger), [Trouver un composant parmi les 20 000 de KiCad](#pcb-bibliotheque), [Télécharger le catalogue du commerce](#pcb-catalogue), [Trouver les pièces de ta carte et leur prix](#pcb-acheter), [Simuler un circuit](#pcb-simulation), [Essayer un vrai programme Arduino, Pico ou ESP32](#pcb-programme), [Obtenir les fichiers Gerber](#pcb-gerber), [Circuits en 230 V ou avec une batterie au lithium](#pcb-danger)
 - **[Savoir en électronique](#theme-08c_savoir)** : [Trouver une panne avec le Savoir technique](#savoir-technique), [Télécharger une bibliothèque de réparation](#savoir-bibliotheques), [Des sites d'électronique à faire apprendre](#savoir-sites)
@@ -2488,15 +2488,16 @@ Un skill est une fiche de méthode, un agent est un spécialiste. Atlas n'utilis
 
 - Ouvre « Skills & agents » et choisis l'onglet « Skills » ou « Agents ».
 - Cherche un mot, ou filtre la liste.
-- Active ceux dont tu as besoin.
+- Active ceux dont tu as besoin, ou appuie sur « Tout sélectionner ». Le bouton agit sur toute la liste filtrée, pages suivantes comprises, et son nombre est écrit dessus.
+- « Annuler » remet chaque fiche comme avant.
 
 **Exemple** : Cherche « godot » pour un projet de jeu, « seo » pour un site.
 
-**Conseil** : N'active pas tout : des skills trop nombreux rendent le choix automatique moins précis. Le pack de cohérence comprend douze méthodes et quatre spécialistes sans droits d'action ; Atlas en sélectionne quelques-uns par demande et respecte leur désactivation. L'agent explicitement choisi reste prioritaire.
+**Conseil** : Tu peux tout activer : Atlas ne prend que quelques fiches par message et n'utilise pas deux copies de la même. Une fiche importée que personne n'a relue peut quand même mal conseiller ton IA : Atlas demande donc ton accord avant d'en allumer beaucoup. Le pack de cohérence comprend douze méthodes et quatre spécialistes sans droits d'action ; Atlas en sélectionne quelques-uns par demande et respecte leur désactivation. L'agent explicitement choisi reste prioritaire.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/skills-activer.webp" alt="Capture : Trouver et activer un skill ou un agent" width="620">
 
-Voir aussi : [Le choix automatique des skills](#choix-automatique) · [Créer un skill ou un agent dans la discussion](#creer-discussion) · [Importer des skills depuis GitHub](#skills-github)
+Voir aussi : [Le choix automatique des skills](#choix-automatique) · [Indexer les skills et agents](#index-skills) · [Créer un skill ou un agent dans la discussion](#creer-discussion) · [Importer des skills depuis GitHub](#skills-github)
 
 <a name="creer-discussion"></a>
 ### Créer un skill ou un agent dans la discussion
@@ -2686,19 +2687,44 @@ Voir aussi : [Trouver et activer un skill ou un agent](#skills-activer)
 <a name="choix-automatique"></a>
 ### Le choix automatique des skills
 
-À chaque message, Atlas choisit les skills activés les plus utiles.
+À chaque message, Atlas choisit seul l'agent et les skills activés les plus utiles, ou aucun.
 
 **Comment faire**
 
 - « Skills par message » : de 0 à 6, 3 au départ.
-- « Modèle d'embeddings » : laisse vide pour un choix par mots-clés, ou écris nomic-embed-text pour un choix par le sens.
-- « Essayer une demande » montre ce qu'Atlas choisirait.
+- « Essayer une demande » montre ce qu'Atlas choisirait, pourquoi, et les fiches proches qu'il n'a pas prises.
+- Appuie sur « Bon choix » ou « Mauvais choix ». Sous une réponse, déplie « Skills et agent utilisés » pour faire pareil.
+- Un second appui retire ton avis.
 
 **Exemple** : Avec un petit modèle, mets 1 ou 2 : il a moins de texte à lire. Les profils spécialisés (architecture neuronale, évaluation indépendante, gestion mémoire, recherche, professeur, optimisation, diagnostic, bibliothèque, calcul distribué, énergie) sont sélectionnés sur les demandes explicites, sans droit d’action supplémentaire ni processus autonome lancé.
 
+**Conseil** : Ton avis compte aussitôt, mais seulement pour les demandes proches. « Choisie 12 fois » ne veut pas dire « utile 12 fois » : seul ton avis compte comme une preuve. Une fiche éteinte n'est jamais rallumée.
+
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/choix-automatique.webp" alt="Capture : Le choix automatique des skills" width="620">
 
-Voir aussi : [Trouver et activer un skill ou un agent](#skills-activer) · [Agents et skills dans le chat](#agent-chat)
+Voir aussi : [Indexer les skills et agents](#index-skills) · [Trouver et activer un skill ou un agent](#skills-activer) · [Agents et skills dans le chat](#agent-chat)
+
+<a name="index-skills"></a>
+### Indexer les skills et agents
+
+Une petite IA locale lit chaque fiche pour comparer son sens à celui de ta demande.
+
+**Pourquoi ?** Beaucoup de fiches sont en anglais. Atlas les trouve alors pour une demande en français, même sans mot commun.
+
+**Comment faire**
+
+- Appuie sur « Indexer les skills et agents ». La première fois, Atlas propose de télécharger « paraphrase-multilingual » (563 Mo).
+- Tu peux continuer à discuter : le chat passe avant. « Pause » et « Arrêter » gardent ce qui est fait.
+- Ensuite, l'index suit seul les fiches ajoutées ou modifiées.
+- « Tout reconstruire » repart de zéro.
+
+**Exemple** : « Traduis ce texte » trouve un skill dont la fiche dit seulement « translation ».
+
+**Conseil** : Sans index, Atlas choisit par mots-clés, et cela marche déjà. Avec assez d'avis, 24 au moins, un petit réseau de neurones apprend à garder ou écarter une fiche. Il ne sert que s'il fait mieux que le choix d'origine sur des avis gardés à part. « Oublier mes avis » efface tout cela. Un index décrit les fiches : il ne rend pas ton IA plus savante.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/index-skills.webp" alt="Capture : Indexer les skills et agents" width="620">
+
+Voir aussi : [Le choix automatique des skills](#choix-automatique) · [Trouver et activer un skill ou un agent](#skills-activer)
 
 <a name="skills-github"></a>
 ### Importer des skills depuis GitHub
@@ -6077,7 +6103,7 @@ Voir aussi : [Voir et éteindre ce qu'Atlas a créé](#creations) · [Faire trav
 | [Dense](#modele-atlas) | Modèle qui utilise tous ses paramètres à chaque mot. Le contraire de MoE. |
 | [DNGE](#dnge-anre) | Partie d'Atlas qui fait grandir de petits réseaux neuronaux. |
 | [Docker](#docker) | Programme qui crée des bacs à sable pour tester du code. |
-| [Embeddings](#choix-automatique) | Façon de transformer un texte en nombres pour comparer les sens. |
+| [Embeddings](#index-skills) | Façon de transformer un texte en nombres pour comparer les sens. |
 | [Empreinte (carte électronique)](#pcb-bibliotheque) | Le dessin des pastilles de cuivre où l'on soude un composant. Elle dépend du boîtier : achète la même version que celle de la carte. |
 | [Empreinte (SHA-256)](#inscrire-machine) | Longue suite de caractères qui identifie un fichier ou une machine. Si elle change, il faut vérifier pourquoi. |
 | [Entraînement](#entrainer-memoire) | Modification du modèle à partir d'exemples, pour qu'il retienne quelque chose. |
@@ -6095,6 +6121,7 @@ Voir aussi : [Voir et éteindre ce qu'Atlas a créé](#creations) · [Faire trav
 | [Guardian](#limites-guardian) | Gardien d'Atlas : il limite la chaleur, la mémoire et le processeur des moteurs évolutifs. |
 | [Hébergeur](#cle-hebergeur) | Organisation qui prête ses ordinateurs pour faire tourner une IA en ligne. |
 | [Hugging Face](#chercher-ia) | Site où les éditeurs publient leurs IA. Atlas y cherche et y télécharge des modèles gratuits. |
+| [Index des skills](#index-skills) | Le sens de chaque fiche, calculé une fois pour choisir plus vite et mieux. |
 | [Inférence](#mesurer-vitesse) | Le moment où un modèle calcule sa réponse. |
 | [Jeton GitHub](#jeton-github) | Code qui donne accès à un dépôt GitHub privé. Atlas n'en a plus besoin pour ses mises à jour. |
 | [KiCad](#installer-kicad) | Logiciel libre et gratuit pour dessiner des schémas et des cartes électroniques. |

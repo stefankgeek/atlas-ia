@@ -2487,7 +2487,7 @@ $("select-preview").addEventListener("click",async()=>{
 });
 /** Avis sur les fiches choisies : c'est ce qui apprend à Atlas à mieux choisir. */
 const skillChoice={
-  record(b){return !b?"":[b.choisie?"choisie "+b.choisie+" fois":"",b.bons||b.mauvais?b.bons+" bon(s) choix, "+b.mauvais+" mauvais":"pas encore d'avis"].filter(Boolean).join(" · ")},
+  record(b){return !b?"":[b.choisie?"choisie "+b.choisie+" fois":"",b.bons||b.mauvais?b.bons+(b.bons>1?" bons":" bon")+" choix, "+b.mauvais+" mauvais":"pas encore d'avis"].filter(Boolean).join(" · ")},
   row(x,text,chat=0){
     const row=el("div","source-row"),t=el("div"),small=el("small","",[x.pourquoi,this.record(x.bilan)].filter(Boolean).join(" · ")),pair=el("span","button-row");
     t.append(el("strong","",(x.kind==="agent"?"Agent · ":"Skill · ")+x.name+" "),small);let mine=x.avis??null;
@@ -2497,7 +2497,7 @@ const skillChoice={
       b.title=tip;b.dataset.ok=ok?"1":"0";pair.append(b)}
     mark();row.append(t,pair);return row},
   line(msg){
-    const meta=msg.meta,box=el("details","meta skill-choice"),names="Skills et agent utilisés : "+meta.skills.map(x=>x.name).join(" · ");
+    const meta=msg.metadata,box=el("details","meta skill-choice"),names="Skills et agent utilisés : "+meta.skills.map(x=>x.name).join(" · ");
     const i=state.messages.indexOf(msg),asked=state.messages.slice(0,Math.max(0,i)).findLast(m=>m.role==="user");
     if(!asked||!(state.chat>0))return el("p","meta",names);
     const head=el("summary","",names);head.title="Voir pourquoi, et dire si c'était le bon choix";

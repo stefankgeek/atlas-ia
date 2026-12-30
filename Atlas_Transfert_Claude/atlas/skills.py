@@ -133,7 +133,7 @@ class Library:
         self.state_path = self.path / "skills_state.json"
         self.lock = threading.RLock()
         self.items = None
-        self.undo, self.on_change = None, None      # v0.69.0 : dernier geste groupé ; l'index se met à jour
+        self.undo, self.on_change = None, None      # v0.70.0 : dernier geste groupé ; l'index se met à jour
         self.state = {"enabled": {}, "starter_applied": []}
         try:
             data = json.loads(self.state_path.read_text(encoding="utf-8"))

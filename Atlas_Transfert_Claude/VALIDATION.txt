@@ -879,3 +879,11 @@ v0.69.0-exp (commencée sous le numéro 0.67, réparée avant publication), 29/1
 - Même correction sur 20 autres machines Windows de GitHub (AMD EPYC et Intel Xeon) : tous les essais réussis.
 - Mise à jour annulée pour rien, vue une fois dans la fabrication de la 0.68 sous Windows : une demande refusée était coupée avant sa réponse (WinError 10053). Le corps de la demande est maintenant lu avant de répondre.
 - NON vérifié : la correction sur le vrai PC Windows, l'entraînement sur une carte graphique, les fonctions de la 0.69 utilisées à la main dans la fenêtre d'Atlas.
+
+v0.70.0-exp (skills et agents choisis tout seuls, en préparation), 30/12/2026 :
+- Suite complète sous Linux, sans PyTorch, fichier par fichier : 1 651 tests, aucun échec, les tests neuronaux ignorés.
+- Choix mesuré sur 6 335 fiches publiques importées pour de vrai, toutes allumées, 46 demandes et 30 questions banales. Avant : 122 fiches adaptées sur 177, 38 demandes servies, 16 questions banales polluées, environ 300 ms. Après, par mots-clés : 115 sur 155, 40 demandes servies, 4 polluées, environ 10 ms. 22 demandes et 15 questions ont été écrites après le premier réglage, puis quelques mots courants ont encore été ajoutés. Jugement automatique sur le nom des fiches, écrit par Claude : ce n'est pas une évaluation indépendante.
+- Choix par le sens mesuré avec les vrais poids de paraphrase-multilingual-mpnet-base-v2, compressés, hors d'Ollama : 6 335 fiches en 88 s sur 4 cœurs, 42 ou 43 demandes servies sur 46, environ 30 ms.
+- Écran essayé dans Chromium sur un vrai serveur Atlas avec ces 5 380 skills : accord refusé puis donné, annulation, recherche, avis, indexation, pause et reprise ; avis sous une réponse en 1180 et 390 pixels. Téléchargement et vecteurs simulés dans cet essai.
+- Réseau des avis : essayé sur des avis fabriqués. Il s'active quand il fait mieux à l'examen, et reste en réserve sinon.
+- NON vérifié : le vrai PC Windows, le téléchargement et le calcul par Ollama, la gêne ressentie pendant une discussion, le gain du réseau avec de vrais avis, la qualité des réponses avec les fiches choisies.

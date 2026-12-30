@@ -1,4 +1,4 @@
-"""Index des skills et agents, et choix appris (v0.69.0, AT-21).
+"""Index des skills et agents, et choix appris (v0.70.0, AT-21).
 
 Trois choses distinctes, toutes locales :
 - ``Index`` : les vecteurs de sens de toutes les fiches, calculés en arrière-plan à la demande, par petits lots. Seul ce qui a changé est

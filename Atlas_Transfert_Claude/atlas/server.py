@@ -133,7 +133,7 @@ class State:
         self.skill_import=Importer(path,self.skills)
         self.skill_select=Selector(path,self.skills,self.engine)
         self.skill_select.index.busy,self.skill_select.index.power=self.chat_lock.locked,self.power
-        self.skills.on_change=self.skill_select.index.changed   # v0.69.0 : l'index suit les fiches modifiées
+        self.skills.on_change=self.skill_select.index.changed   # v0.70.0 : l'index suit les fiches modifiées
         def studio_skills(text):
             agent,chosen=self.skill_select.select(text,num_ctx=8192)
             used=([agent] if agent else [])+chosen

@@ -6,6 +6,20 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## 0.70.0-exp (en préparation, pas encore publiée)
+
+### Des skills et des agents choisis tout seuls (AT-21)
+
+- **Tout sélectionner / Tout désélectionner**, pour les skills ou les agents, sur toute la liste filtrée. Accord demandé avant d'allumer des fiches importées, et « Annuler » remet chaque fiche comme avant.
+- **Un choix plus juste avec une grande bibliothèque** : plus de doublons, fautes de frappe et verbes conjugués reconnus, faux amis français-anglais écartés, une fiche modifiée est toujours relue. Une question banale n'appelle presque plus de skill.
+- **Indexer les skills et agents** : une petite IA locale (`paraphrase-multilingual`, 563 Mo) compare le sens des fiches. En arrière-plan, avec avancement, pause, arrêt et reprise ; le chat passe avant. Ensuite, seules les fiches changées sont relues.
+- **Bon choix / Mauvais choix**, avec la raison de chaque choix, sous une réponse ou dans « Essayer une demande ». L'avis compte aussitôt pour les demandes proches. Un petit réseau de neurones apprend de ces avis et ne sert que s'il fait mieux à un examen.
+- Réparé : le choix par le sens ne marchait pas avec le nom conseillé `nomic-embed-text`, qu'Ollama range sous `nomic-embed-text:latest`. Une IA de ce genre n'est plus proposée pour répondre dans le chat.
+
+Mesuré sur 6 335 fiches publiques toutes allumées, avec 46 demandes et 30 questions banales : les questions banales qui recevaient une fiche passent de 16 à 4 par mots-clés, et le temps de choix d'environ 300 à 10 millisecondes. Les demandes sont écrites par Claude et jugées sur le nom des fiches : c'est un repère, pas une évaluation indépendante.
+
+Limites : le partage des avis entre plusieurs Atlas n'est pas fait, et la réussite d'un projet du Studio ne compte pas comme un avis. Code : `atlas/skill_select.py`, `atlas/skill_index.py`. Tests : `tests/test_skill_index.py`.
+
 ## Nouveau v0.69.0 : des réponses plus fidèles et des compétences qui coopèrent
 
 Travail commencé sous le numéro 0.67, qui n'a jamais été publié.
@@ -26,18 +40,6 @@ Les 13 demandes d'une vraie discussion 0.64 ont été rejouées. Ce qui change :
 Limites : essayé avec un faux moteur et un web simulé, pas encore avec une grande IA locale ni la vraie recherche d'images. Les brochages d'autres composants ne sont pas vérifiés, et une image du web est choisie sur son titre ou son adresse, sans être regardée.
 
 Code : `atlas/fidelite.py`, `atlas/savoir/brochages.json`. Tests : `tests/test_fidelite.py`.
-
-### Des skills et des agents choisis tout seuls (AT-21)
-
-- **Tout sélectionner / Tout désélectionner**, pour les skills ou les agents, sur toute la liste filtrée. Accord demandé avant d'allumer des fiches importées, et « Annuler » remet chaque fiche comme avant.
-- **Un choix plus juste avec une grande bibliothèque** : plus de doublons, fautes de frappe et verbes conjugués reconnus, faux amis français-anglais écartés, une fiche modifiée est toujours relue. Une question banale n'appelle presque plus de skill.
-- **Indexer les skills et agents** : une petite IA locale (`paraphrase-multilingual`, 563 Mo) compare le sens des fiches. En arrière-plan, avec avancement, pause, arrêt et reprise ; le chat passe avant. Ensuite, seules les fiches changées sont relues.
-- **Bon choix / Mauvais choix**, avec la raison de chaque choix, sous une réponse ou dans « Essayer une demande ». L'avis compte aussitôt pour les demandes proches. Un petit réseau de neurones apprend de ces avis et ne sert que s'il fait mieux à un examen.
-- Réparé : le choix par le sens ne marchait pas avec le nom conseillé `nomic-embed-text`, qu'Ollama range sous `nomic-embed-text:latest`. Une IA de ce genre n'est plus proposée pour répondre dans le chat.
-
-Mesuré sur 6 335 fiches publiques toutes allumées, avec 46 demandes et 30 questions banales : les questions banales qui recevaient une fiche passent de 16 à 4 par mots-clés, et le temps de choix d'environ 300 à 6 millisecondes. Les demandes sont écrites par Claude et jugées sur le nom des fiches : c'est un repère, pas une évaluation indépendante.
-
-Limites : le partage des avis entre plusieurs Atlas n'est pas fait, et la réussite d'un projet du Studio ne compte pas comme un avis. Code : `atlas/skill_select.py`, `atlas/skill_index.py`. Tests : `tests/test_skill_index.py`.
 
 ### Des compétences qui se suivent
 
