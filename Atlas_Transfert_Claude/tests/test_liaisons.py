@@ -1,4 +1,4 @@
-"""v0.69.0 : des réseaux qui grandissent d'abord, se relient, et reconnaissent les calculs demandés dans le chat."""
+"""v0.70.0 : des réseaux qui grandissent d'abord, se relient, et reconnaissent les calculs demandés dans le chat."""
 import json
 import random
 import tempfile

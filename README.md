@@ -23,6 +23,11 @@ La fenêtre de démarrage et la page du téléphone prennent aussi le thème cho
 
 > **Projet expérimental.** Les versions portent le suffixe `-exp`. Lis [Ce qui est vérifié](#ce-qui-est-vérifié-et-ce-qui-ne-lest-pas) avant de t'y fier.
 
+## Nouveautés de la 0.70 (expérimentale)
+
+- **Des réseaux qui se relient** : Atlas crée, agrandit et relie ses petits réseaux en priorité. Une liaison n'est gardée que si l'examen ne baisse pas, et elle se voit en doré dans Neural Live.
+- **Des calculs reconnus dans le chat** : « c koi la rezistance rouge rouge marron » répond 220 Ω. Un réseau né sur ton PC comprend la demande, une formule exacte calcule. Au moindre doute, l'IA répond comme avant.
+
 ## Nouveautés de la 0.69 (expérimentale)
 
 - **Des réponses plus fidèles** : la discussion garde son sujet, les documents hors sujet sont écartés, et les sources citées sont vérifiables. Les brochages des modules ESP32-WROOM-32 et 32E sont contrôlés.

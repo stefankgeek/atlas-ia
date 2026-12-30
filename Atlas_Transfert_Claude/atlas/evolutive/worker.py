@@ -33,7 +33,7 @@ TEACHER_MODES = {"élève", "hybride", "autonomie", "évolution"}
 TEMPLATES = 4            # nombre de modèles de départ de l'usine (dnge.templates)
 GROWTHS = ("élargir", "approfondir", "relier")
 GOOD_DONOR, LINKS = 0.6, 3  # note minimale d'un réseau pour qu'un autre s'appuie dessus ; liaisons au plus par réseau
-# v0.69.0 : matières proches. Un réseau essaie d'abord de se relier à un voisin, puis au meilleur des autres.
+# v0.70.0 : matières proches. Un réseau essaie d'abord de se relier à un voisin, puis au meilleur des autres.
 NEAR = ({"addition", "calcul", "ohm"}, {"parenthèses", "hexadécimal", "code"}, {"résistances", "ohm", "electronique"}, {"hexadécimal", "parité", "bases"}, {"inversion", "texte"})
 DAY = 86400
 

@@ -6,6 +6,25 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.70.0 : des réseaux qui se relient, et des calculs reconnus dans le chat
+
+### Des réseaux qui grandissent et se relient
+
+- **Agrandir passe en premier** : créer, élargir, approfondir et relier sont choisis trois fois plus souvent que l'étude ou la recherche d'architectures. La taille permise suit la mémoire libre du PC. Un réseau qui réussit n'est resserré que si aucun autre ne peut grandir.
+- **Des liaisons entre réseaux** : un réseau reçoit une copie de ce qu'un autre a appris et l'adapte. L'autre ne change pas. La liaison n'est gardée que si l'examen ne baisse pas.
+- **Ce qui a été mesuré** (deux essais par matière) : l'électronique passe de 77 à 90 %, le calcul difficile de 33 à 87 %, le texte de 97,5 à 98,7 %. Aucun progrès sur le code, et presque aucun sur la loi d'Ohm. Pour le calcul, ajouter les mêmes neurones sans savoir repris donne presque autant : le gain vient surtout de la taille.
+- **Ces mesures datent d'avant la 0.69** et n'ont pas été refaites avec elle.
+- **Dans Neural Live** : un trait doré entre deux réseaux reliés, et leur nombre dans le cadre.
+
+### Un réseau qui sert dans le chat
+
+- **Tes calculs, avec tes mots** : anneaux d'une résistance, loi d'Ohm, puissance, LED, hexadécimal, binaire, pourcentage, opération simple. Un réseau créé sur ton PC reconnaît la demande, même mal écrite. Une formule exacte répond.
+- **Au moindre doute, rien ne change** : l'IA répond comme avant. Le réseau n'entre en service que s'il ne donne aucune réponse fausse à un examen de phrases écrites à la main, et s'il en reconnaît plus que de simples mots-clés.
+- **Il répond plus souvent en grandissant** : dans nos essais, 72 phrases reconnues sur 89 à sa naissance, puis 77 à 85 après une à quatre croissances. Sur 60 phrases jamais vues, dont 31 calculs : 25 à 27 reconnus, aucune réponse fausse.
+- **Tu le vois** : la ligne « Reconnu par un réseau d'Atlas » sous la réponse, le réseau qui s'allume dans Neural Live, et le nombre de réponses dans « Créations d'Atlas », où il s'éteint.
+
+Code : `atlas/evolutive/demandes.py`, `adl.py`, `dnge.py`, `worker.py`, `atlas/neural_live/carte.py`. Tests : `tests/test_liaisons.py`. Mode d'emploi : fiches « Un calcul demandé avec tes mots » et « Comment ton IA se développe ».
+
 ## Nouveau v0.69.0 : des réponses plus fidèles et des compétences qui coopèrent
 
 Travail commencé sous le numéro 0.67, qui n'a jamais été publié.
@@ -53,23 +72,6 @@ Code : `atlas/fidelite.py`, `atlas/savoir/brochages.json`. Tests : `tests/test_f
 
 - **Entraînement de l'IA morceau par morceau** : sur certains processeurs, l'essai du calcul en 16 bits arrêtait net l'entraînement. Il se fait maintenant dans un programme à part. S'il échoue, l'entraînement continue en 32 bits.
 - **Mise à jour sous Windows** : le contrôle final pouvait échouer pour rien, et Atlas revenait à la version précédente. Une demande refusée reçoit maintenant toujours sa réponse.
-
-### Des réseaux qui grandissent et se relient
-
-- **Agrandir passe en premier** : créer, élargir, approfondir et relier sont choisis trois fois plus souvent que l'étude ou la recherche d'architectures. La taille permise suit la mémoire libre du PC. Un réseau qui réussit n'est resserré que si aucun autre ne peut grandir.
-- **Des liaisons entre réseaux** : un réseau reçoit une copie de ce qu'un autre a appris et l'adapte. L'autre ne change pas. La liaison n'est gardée que si l'examen ne baisse pas.
-- **Ce qui a été mesuré** (deux essais par matière) : l'électronique passe de 77 à 90 %, le calcul difficile de 33 à 87 %, le texte de 97,5 à 98,7 %. Aucun progrès sur le code, et presque aucun sur la loi d'Ohm. Pour le calcul, ajouter les mêmes neurones sans savoir repris donne presque autant : le gain vient surtout de la taille.
-- **Ces mesures datent d'avant la 0.69** et n'ont pas été refaites avec elle.
-- **Dans Neural Live** : un trait doré entre deux réseaux reliés, et leur nombre dans le cadre.
-
-### Un réseau qui sert dans le chat
-
-- **Tes calculs, avec tes mots** : anneaux d'une résistance, loi d'Ohm, puissance, LED, hexadécimal, binaire, pourcentage, opération simple. Un réseau créé sur ton PC reconnaît la demande, même mal écrite. Une formule exacte répond.
-- **Au moindre doute, rien ne change** : l'IA répond comme avant. Le réseau n'entre en service que s'il ne donne aucune réponse fausse à un examen de phrases écrites à la main, et s'il en reconnaît plus que de simples mots-clés.
-- **Il répond plus souvent en grandissant** : dans nos essais, 72 phrases reconnues sur 89 à sa naissance, puis 77 à 85 après une à quatre croissances. Sur 60 phrases jamais vues, dont 31 calculs : 25 à 27 reconnus, aucune réponse fausse.
-- **Tu le vois** : la ligne « Reconnu par un réseau d'Atlas » sous la réponse, le réseau qui s'allume dans Neural Live, et le nombre de réponses dans « Créations d'Atlas », où il s'éteint.
-
-Code : `atlas/evolutive/demandes.py`, `adl.py`, `dnge.py`, `worker.py`, `atlas/neural_live/carte.py`. Tests : `tests/test_liaisons.py`. Mode d'emploi : fiches « Un calcul demandé avec tes mots » et « Comment ton IA se développe ».
 
 ### Des contrôles
 

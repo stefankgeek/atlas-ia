@@ -142,6 +142,10 @@ class VisitTests(Base):
         self.engine.gate.clear()
         self.visit()
         self.assertFalse(self.si.status()["stopping"])
+        end = time.monotonic() + 20                     # l'arrêt n'a de sens qu'une fois l'IA appelée, sinon la visite finit avant
+        while not self.engine.calls and time.monotonic() < end:
+            time.sleep(.01)
+        self.assertTrue(self.engine.calls)
         self.si.cancel.set()                                                                  # la réponse de l'IA n'est pas encore rendue
         self.assertTrue(self.si.status()["stopping"])
         self.engine.gate.set()
