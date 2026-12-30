@@ -6,7 +6,7 @@ Agent | Spécialiste décrit par un texte, avec ses skills, son IA et ses droits
 ANRE | Partie d'Atlas qui invente et compare de petites architectures de réseaux. | dnge-anre
 API | Porte d'entrée qui permet à deux programmes de se parler. | cle-hebergeur
 Apprentissage fédéré | Chaque appareil apprend sur sa part des exemples, puis on fait la moyenne des réseaux. | parc-reseaux
-Apprentissage partagé | Ce que tes PC reliés s'envoient pour savoir les mêmes choses. | savoir-partage
+Apprentissage partagé | Ce que tes PC reliés s'envoient, avec ton accord sur chacun, pour savoir les mêmes choses. | savoir-partage
 Archive | Fichier qui en contient plusieurs, souvent compressés : ZIP, RAR, 7z, TAR. | formats-fichiers
 Artefact | Page, dessin ou schéma créé par Atlas et affiché à côté du chat. | apercu-artefact
 Avant / après (diff) | Vue des lignes retirées, en rouge, et ajoutées, en vert, dans un fichier. | avant-apres

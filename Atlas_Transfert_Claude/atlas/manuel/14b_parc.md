@@ -22,23 +22,48 @@ mots: inviter invitation bouton accepter éphémère permanent autre pc code tai
 voir: savoir-partage reseau-calcul parc-puissance parc-securite
 Ton PC trouve tes autres PC où Atlas est ouvert. Tu cliques sur « Inviter », tu acceptes sur l'autre PC, et c'est relié : aucun lien à copier.
 Pourquoi: Le plus difficile était de transporter le lien. Ici il voyage tout seul, chiffré, entre tes deux PC.
-Comment: Ouvre Atlas et Tailscale sur les deux PC, avec le même compte. | Sur le PC à aider : « Appareils connectés », « Mes autres PC », puis « Inviter ». | Sur l'autre PC, une fenêtre s'ouvre : vérifie que le code est le même. | Règle la puissance, choisis la durée, puis « Accepter ». | Pour 1, 4, 12 ou 24 heures, le prêt s'arrête tout seul, ou dès que tu fermes Atlas. « Toujours » reprend à chaque ouverture. | Choisis aussi ce que les deux PC partagent de leur apprentissage.
+Comment: Ouvre Atlas et Tailscale sur les deux PC, avec le même compte. | Sur le PC à aider : « Appareils connectés », « Mes autres PC », puis « Inviter ». | Sur l'autre PC, une fenêtre s'ouvre : vérifie que le code est le même. | Règle la puissance, choisis la durée, puis « Accepter ». | Pour 1, 4, 12 ou 24 heures, le prêt s'arrête tout seul, ou dès que tu fermes Atlas. « Toujours » reprend à chaque ouverture. | Atlas demande ensuite, sur chaque PC, ce que tu veux partager.
 Exemple: Le soir, le PC fixe invite le PC du salon pour 4 heures à 80 %.
-Conseil: Les deux Atlas doivent avoir la version 0.63.0 ou plus, et 0.64.0 pour partager l'apprentissage. Sans Tailscale, coche « Aussi sur le réseau de la maison » sur les deux PC : rien ne sort alors de chez toi, mais Windows peut demander une autorisation, et son pare-feu bloque souvent un réseau classé « Public ». Tailscale connaît le nom et l'adresse de tes appareils, jamais ce qu'ils s'échangent.
+Conseil: Les deux Atlas doivent avoir la version 0.63.0 ou plus, et 0.75.0 pour choisir ce qui se partage. Sans Tailscale, coche « Aussi sur le réseau de la maison » sur les deux PC : rien ne sort alors de chez toi, mais Windows peut demander une autorisation, et son pare-feu bloque souvent un réseau classé « Public ». Tailscale connaît le nom et l'adresse de tes appareils, jamais ce qu'ils s'échangent.
 
 ## savoir-partage | Partager l'apprentissage entre tes PC
 ouvre: pcs-open
 fenetre: pc-dialog
 montre: #pc-linked
-reglages: bell-share
-questions: partager l'apprentissage entre mes pc ; retrouver mes discussions sur mon autre pc ; synchroniser deux atlas ; partager mes souvenirs entre pc ; ne pas partager mes discussions ; est-ce que mes pc apprennent ensemble
-mots: partager partage apprentissage synchroniser synchronisation discussions souvenirs réseaux neurones fiches corrections pc reliés
-voir: parc-autres-pc reseau-calcul parc-reseaux creations
-Ce qu'un PC apprend sert aussi aux autres. Toutes les minutes, tes PC reliés comparent ce qu'ils savent et s'envoient seulement ce qui manque.
+questions: partager l'apprentissage entre mes pc ; synchroniser deux atlas ; est-ce que mes pc apprennent ensemble ; partager avec plusieurs pc ; retirer ce qui vient d'un autre pc ; mes discussions sont-elles partagées
+mots: partager partage apprentissage synchroniser synchronisation réseaux neurones fiches index lexique pc reliés plusieurs retirer
+voir: partage-choix versions-remplacees parc-autres-pc parc-reseaux
+Ce qu'un PC apprend sert aussi aux autres, dans les deux sens, avec deux PC ou plus. Toutes les minutes, ils comparent ce qu'ils savent et s'envoient seulement ce qui manque.
 Pourquoi: Un site lu ou un réseau entraîné sur un PC n'est plus à refaire sur l'autre.
-Comment: Dans « Mes autres PC », partie « Tes PC reliés », choisis sous chaque PC. | « Rien » : seulement la puissance. | « Réseaux de neurones et exercices » : rien de personnel. | « Aussi les fiches, sites lus, leçons et corrections » : tout ce qu'Atlas a appris, sans tes discussions. | « Tout, avec mes discussions et mes souvenirs » : pour tes propres PC seulement.
+Comment: Ouvre « Mes autres PC », partie « Tes PC reliés ». | Sous chaque PC, lis ce qu'il donne, ce qu'il reçoit et ce qui reste à copier. | « Choisir ce qui est partagé » change tes réponses quand tu veux. | « Retirer ce qui vient de ce PC » enlève d'ici ce qu'il a envoyé et arrête la réception. L'autre PC garde tout.
 Exemple: Le portable lit un site le soir ; le lendemain, le PC fixe répond avec ses fiches.
-Conseil: Un réseau reçu repasse l'examen ici, et sert seulement s'il fait mieux ; il faut PyTorch. Une discussion, un souvenir, une leçon ou une correction que tu supprimes l'est sur tous tes PC. Une création éteinte ou supprimée ici ne revient pas par un autre PC. Si tu écris dans la même discussion sur deux PC à la fois, les deux versions sont gardées. Tes documents et fichiers joints restent où ils sont. Un prêt pour quelques heures ne partage que les réseaux et les exercices. Par défaut seuls les réseaux et exercices sont partagés, même sur une ancienne liaison. Pour les fiches ou les discussions, choisis explicitement le niveau voulu sur les deux PC. Si les deux PC ont un choix différent, le plus prudent gagne.
+Conseil: Tes discussions ne partent jamais, ni les leçons et corrections qui en viennent. Avec trois PC ou plus, le PC principal fait le relais : s'il est éteint, l'échange attend son retour. Un PC absent rattrape son retard en revenant. Un réseau reçu repasse l'examen ici, et il faut PyTorch. L'index voyage avec son texte, donc il n'est pas à refaire. Une leçon ou un souvenir supprimé l'est aussi sur les PC avec qui tu le partages. Un prêt de quelques heures ne partage que les réseaux et les exercices. Des dizaines de milliers de documents demandent plusieurs minutes la première fois.
+
+## partage-choix | Choisir ce que ce PC donne et reçoit
+ouvre: pcs-open
+fenetre: share-dialog
+montre: #share-types
+questions: veux-tu partager avec ce pc ; choisir ce que je partage avec un autre pc ; partager mes souvenirs entre pc ; partager mes documents avec un autre pc ; ne rien partager avec un pc
+mots: donner recevoir question accord privé souvenirs notes documents cocher case tous mes pc
+voir: savoir-partage versions-remplacees dossier-donnees
+Quand deux PC sont reliés, Atlas pose les mêmes questions sur chacun : que veux-tu donner, et que veux-tu recevoir ? Rien ne part sans les deux accords.
+Pourquoi: Tu gardes la main sur chaque type de données, dans chaque sens.
+Comment: Coche « Donner » et « Recevoir » pour chaque type. | Les réseaux, fiches, leçons, skills et mots du lexique sont cochés d'avance. | Les souvenirs, notes et documents sont privés : à toi de les cocher. | Pour un type privé, choisis « Seulement pour ce PC » ou « Pour tous mes PC reliés ». | « Valider ce choix », puis réponds aussi sur l'autre PC.
+Exemple: Tu coches « Donner » pour les fiches ici et « Recevoir » là-bas : les fiches d'ici arrivent sur l'autre PC.
+Conseil: « Plus tard » ne partage rien de nouveau : la question revient à la prochaine ouverture. La question est aussi posée pour les PC déjà reliés. Décocher arrête les envois, mais ce qui est déjà copié reste sur l'autre PC : utilise là-bas « Retirer ce qui vient de ce PC ». Un skill reçu arrive éteint. Un texte qui contient un mot de passe ou une clé n'est pas envoyé quand Atlas le reconnaît ; il peut en manquer.
+
+## versions-remplacees | Reprendre une version remplacée par un autre PC
+ouvre: pcs-open
+fenetre: versions-dialog
+montre: #versions-list
+questions: reprendre l'ancienne version d'une note ; un autre pc a remplacé ma note ; deux versions différentes sur deux pc ; récupérer une version remplacée
+mots: version ancienne remplacée conflit récente reprendre note document souvenir
+voir: savoir-partage partage-choix
+Si la même note change sur deux PC, la plus récente gagne. L'ancienne n'est pas perdue : elle reste ici 60 jours.
+Pourquoi: Une modification faite sur un autre PC ne doit pas effacer ton travail sans retour possible.
+Comment: Ouvre « Mes autres PC ». | Appuie sur « Versions remplacées » : le bouton apparaît seulement s'il y en a. | Appuie sur « Reprendre » à côté de la bonne version.
+Exemple: Tu as corrigé une note ici, puis une autre fois sur le portable. Tu peux reprendre celle d'ici.
+Conseil: La version reprise redevient la plus récente et part aussi vers les autres PC. Atlas garde les 500 dernières. Une page ou une fiche que tu as modifiée ici n'est jamais remplacée. L'heure des deux PC doit être juste, car c'est elle qui décide.
 
 ## parc-puissance | Choisir la puissance prêtée, en %
 ouvre: pcs-open
@@ -113,7 +138,7 @@ questions: répartir l'apprentissage sur toutes les machines ; qui écrit les fi
 mots: petite ia appareil texte tâche fond installer qwen
 voir: parc-limites mini-datacenter travail-a-plusieurs
 Quand Atlas lit un site, chaque machine libre prend une page ou une fiche pendant que ton PC fait la suivante. Un appareil sans Atlas reçoit une petite IA, une seule fois ; un PC qui a Atlas prête aussi la sienne, sans la modifier.
-Pourquoi: Les notes de l'Explorateur et d'« Apprendre un site » n'occupent plus ta carte graphique. Une nouvelle conversation reçoit aussi un vrai titre.
+Pourquoi: Les notes de l'Explorateur et d'« Apprendre un site » n'occupent plus ta carte graphique.
 Comment: Les petites IA prennent les notes. Une fiche demande une IA au moins à moitié aussi grosse que celle de ton PC. | Rien à faire si « Tout appareil relié prête sa puissance » est coché : Atlas mesure l'appareil, puis lui installe une IA adaptée. | Pour choisir une autre IA sur un PC, un Raspberry Pi ou Termux : sous l'appareil, ouvre « Configurer les ressources autorisées », puis « Installer cette IA ». | Pour refuser : au même endroit, décoche « Faire tourner une petite IA ». | La case ci-dessus lui confie aussi des travaux plus difficiles pendant que tu discutes.
 Exemple: Un téléphone de 8 Go reçoit Qwen3 1.7B, 1,3 Go, en wifi.
 Conseil: Ton PC contrôle chaque texte reçu : une information dont le nombre n'est pas dans la page lue est retirée, et si la moitié est douteuse il refait le travail. Un téléphone est bien plus lent qu'une carte graphique : une page à lire lui prend souvent quelques minutes. Ton PC reste libre, mais une longue lecture avance moins vite ; le mode « Performance » la rend au PC. Si l'appareil part, le PC reprend. Sans la case, Atlas n'utilise qu'une IA au moins à moitié aussi grosse que celle du PC : une petite IA se trompe plus souvent.
@@ -127,7 +152,7 @@ voir: parc-autres-pc parc-puissance parc-securite
 Le plus simple est l'invitation d'un clic, dans « Mes autres PC ». Coller une invitation reste possible quand les deux PC ne se trouvent pas.
 Comment: Sur le PC qui sera aidé, « Ajouter un appareil », puis copie la ligne « atlas: » sous « Un autre PC ». | Sur le PC qui aide, colle-la et appuie sur « Rejoindre ». | « L'autre PC ne répond pas » : allume Tailscale sur les deux PC, et vérifie que le mini-datacenter de l'autre est démarré. | « Ne plus prêter ce PC » coupe tout et efface le lien.
 Exemple: Le PC fixe garde tes discussions, le portable lui prête sa mémoire.
-Conseil: Quand Windows classe le réseau en « Public », son pare-feu bloque la liaison directe ; Tailscale l'évite. Relié avec une ligne collée, un PC ne partage que les réseaux et les exercices, tant que tu ne choisis pas plus. Atlas doit rester ouvert sur les deux PC, à la même version.
+Conseil: Quand Windows classe le réseau en « Public », son pare-feu bloque la liaison directe ; Tailscale l'évite. Rien n'est partagé tant que tu n'as pas répondu sur les deux PC. Atlas doit rester ouvert sur les deux PC, à la même version.
 
 ## parc-telephone | Faire calculer un iPhone ou un Android sans rien installer
 ouvre: phone-open
@@ -136,7 +161,7 @@ montre: -
 questions: pourquoi mon téléphone ne partage pas sa puissance ; pourquoi mon téléphone est une télécommande ; faire calculer mon iphone ; prêter la puissance de mon téléphone ; onglet calcul du téléphone ; calcul écran éteint
 mots: iphone ipad android téléphone calcul onglet page puissance charge
 voir: telephone-atlas parc-ajouter parc-limites
-Un téléphone relié aide ton PC dès que sa page d'Atlas est ouverte : il entraîne de petits réseaux et, avec assez de mémoire, prend des notes et trouve des titres. Aucune application à installer.
+Un téléphone relié aide ton PC dès que sa page d'Atlas est ouverte : il entraîne de petits réseaux et, avec assez de mémoire, prend des notes. Aucune application à installer.
 Comment: Relie le téléphone dans « Mon téléphone », puis garde sa page ouverte : il commence tout seul. | La première fois, un téléphone Android de 8 Go reçoit une petite IA de ton PC : 1,3 Go, seulement en wifi. | En haut de la page, « Relié · prêt à calculer » confirme que ça marche. Dans l'onglet « Calcul », le logo tourne lentement quand il attend, vite quand il calcule, et se fige en pause. Si les animations sont coupées sur le téléphone, par exemple par l'économie de batterie, son anneau s'éclaire doucement au lieu de tourner. | Pour arrêter : onglet « Calcul » du téléphone, « Arrêter ». Il ne reprend plus seul ; « Commencer », ou « Utiliser sa puissance » sur le PC, le relance.
 Exemple: Pixel posé sur son chargeur, écran allumé : il lit les pages de l'Explorateur pendant que tu discutes sur le PC.
 Conseil: Un iPhone entraîne seulement de petits réseaux. Il n'accélère pas les réponses du chat : une page ne peut pas prêter sa mémoire à une IA, ni travailler écran éteint : Apple et Google l'interdisent. Sur Android, Termux permet les deux. Sous 30 % de batterie, le téléphone se met en pause.
@@ -150,4 +175,4 @@ Tout est chiffré, chaque appareil a son propre jeton, et rien n'est ouvert vers
 Pourquoi: Le programme de partage de mémoire de llama.cpp n'est pas sûr tout seul. Atlas ne l'expose jamais : il reste enfermé dans le lien chiffré de l'appareil.
 Comment: « Arrêt d'urgence » coupe chaque calcul en quelques secondes. | « Tout éteindre » ferme en plus la porte. | « Retirer l'appareil » lui enlève l'accès tout de suite.
 Exemple: Au premier démarrage, Windows demande s'il faut autoriser Atlas sur le réseau : accepte pour les réseaux privés seulement.
-Conseil: La porte utilise le port 47814, les invitations le port 47815, et chacun refuse toute adresse extérieure à ta maison ou à Tailscale. Ne l'ouvre jamais sur ta box. Un appareil qui porte des couches d'une IA voit passer des calculs tirés de tes questions : n'ajoute que des appareils à toi. Tes discussions ne vont que sur un PC relié pour toujours, avec « Tout, avec mes discussions et mes souvenirs ».
+Conseil: La porte utilise le port 47814, les invitations le port 47815, et chacun refuse toute adresse extérieure à ta maison ou à Tailscale. Ne l'ouvre jamais sur ta box. Un appareil qui porte des couches d'une IA voit passer des calculs tirés de tes questions : n'ajoute que des appareils à toi. Le partage entre PC n'envoie jamais tes discussions.

@@ -136,11 +136,13 @@ class Library:
         self.items = None
         self.review = lambda item: None            # v0.73.0 : avis de la relecture, branché par relecture.Reviewer
         self.undo, self.on_change = None, None      # v0.70.0 : dernier geste groupé ; l'index se met à jour
-        self.state = {"enabled": {}, "starter_applied": []}
+        self.state = {"enabled": {}, "starter_applied": [], "recus": {}}
         try:
             data = json.loads(self.state_path.read_text(encoding="utf-8"))
             if isinstance(data.get("enabled"), dict):
                 self.state["enabled"] = {str(k): bool(v) for k, v in data["enabled"].items()}
+            if isinstance(data.get("recus"), dict):
+                self.state["recus"] = {str(k): str(v)[:40] for k, v in data["recus"].items()}
             if isinstance(data.get("starter_applied"), list):
                 self.state["starter_applied"] = [str(x) for x in data["starter_applied"]]
         except (OSError, ValueError, TypeError, AttributeError):
@@ -260,6 +262,8 @@ class Library:
         out = {k: v for k, v in item.items() if k not in ("file", "mark")}
         out["relecture"] = self.review(item)
         out["enabled"] = self.enabled(item)
+        if item["id"] in self.state["recus"]:
+            out["source"] = "Reçu de " + self.state["recus"][item["id"]]
         out["editable"] = item["origin"] == "user"
         return out
 
@@ -447,6 +451,12 @@ class Library:
             self._changed()
             return self.public(it)
 
+    def received(self, ident, who):
+        """v0.75.0 : cette fiche vient d'un autre PC relié."""
+        with self.lock:
+            self.state["recus"][str(ident)] = str(who)[:40]
+            self._save_state()
+
     def enable_many(self, idents, tag):
         """Active une liste (pack de départ) une seule fois, sans écraser les choix manuels."""
         with self.lock:
@@ -531,6 +541,7 @@ class Library:
             else:
                 target.unlink()
             self.state["enabled"].pop(it["id"], None)
+            self.state["recus"].pop(it["id"], None)
             self._save_state()
             self.reload()
             return {"ok": True, "corbeille": str(self.trash), "copie": str(copy)}

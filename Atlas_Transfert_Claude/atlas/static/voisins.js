@@ -10,10 +10,10 @@ function powerSlider(value,label,done){
 /** Interrupteur Activé / Désactivé. */
 function onSwitch(on,title,done){const l=el("label","brick-switch"),i=el("input"),t=el("span","",on?"Activé":"Désactivé");i.type="checkbox";i.checked=on;l.title=title;i.onchange=()=>{i.disabled=true;done(i.checked)};l.append(i,t);return l}
 (()=>{
-  const WHAT={reseau:["réseau","réseaux"],exercice:["exercice","exercices"],page:["page lue","pages lues"],fiche:["paquet de fiches","paquets de fiches"],methode:["méthode","méthodes"],lecon:["leçon","leçons"],correction:["correction","corrections"],chat:["discussion","discussions"],souvenir:["souvenir","souvenirs"]};
+  const WHAT={reseau:["réseau","réseaux"],exercice:["exercice","exercices"],page:["page lue","pages lues"],fiche:["paquet de fiches","paquets de fiches"],methode:["résumé de projet","résumés de projets"],lecon:["leçon","leçons"],correction:["correction","corrections"],souvenir:["souvenir","souvenirs"],skill:["skill ou agent","skills ou agents"],note:["note","notes"],document:["document","documents"],lexique:["lien du lexique","liens du lexique"]};
   const TIME={0:"Toujours, à chaque ouverture d'Atlas"},call=(path,body)=>api("/api/parc/"+path,body);
   const STATE={sans:"Allumé, mais Atlas n'y est pas ouvert, ou sa version est trop ancienne.",ancien:"Son Atlas n'a pas la même version : mets-le à jour."};
-  let data=null,busy=false,asking="",slider=null,lent="",drawn="",links="",chats=null;
+  let data=null,busy=false,asking="",slider=null,lent="",drawn="",links="",kinds=[],asked=null;const later=new Set();
   const relay=$("pc-relay-box");             // déplacée dans « Ce que ce PC prête » quand il prête
   const say=t=>{$("pc-feedback").textContent=t||""};
   const act=(path,body)=>async()=>{say("");try{await call(path,body)}catch(e){say(e.message)}drawn="";await poll()};
@@ -26,30 +26,55 @@ function onSwitch(on,title,done){const l=el("label","brick-switch"),i=el("input"
     return c;
   }
   const amount=x=>Object.entries(x||{}).map(([k,n])=>n+" "+(WHAT[k]||[k,k])[n>1?1:0]).join(", ");
+  /** Ce qui se partage vraiment avec ce PC, dans chaque sens : il faut les deux accords. */
+  function flows(p){
+    const name=list=>list.map(id=>kinds.find(k=>k.id===id)?.nom.toLowerCase()).filter(Boolean).join(", ")||"rien",o=p.autre,c=p.choix;
+    if(!c.repondu&&!c.donne.length&&!c.recoit.length)return[el("p","hint","Rien n'est partagé : tu n'as pas encore répondu.")];
+    if(!o)return[el("p","hint","L'autre PC n'a pas encore donné son choix.")];
+    return[el("p","hint","Ce PC donne : "+name(c.donne.filter(x=>o.recoit.includes(x)))+"."),el("p","hint","Ce PC reçoit : "+name(c.recoit.filter(x=>o.donne.includes(x)))+"."),...(o.repondu?[]:[el("p","hint","Il manque encore la réponse de l'autre PC.")])];
+  }
   /** Un PC relié : présent ou non, activé ou non, et ce qui se partage avec lui. */
-  function linked(p,names){
-    const c=el("div","pc-row pc-link"),t=el("div"),got=amount(p.recu),given=amount(p.donne),pick=el("select"),field=el("label","field","Apprentissage partagé");
+  function linked(p){
+    const c=el("div","pc-row pc-link"),t=el("div"),got=amount(p.recu),given=amount(p.donne);
     t.append(el("strong","",p.nom),el("small","",(p.id==="chez"?"Ce PC lui prête sa puissance":"Il prête sa puissance à ce PC")+(p.fin?", "+end(p.fin):"")),
       el("p","hint",!p.present?"Éteint, ou Atlas n'y est pas ouvert. Il se reconnectera tout seul.":p.active?"Connecté.":"Connecté, mais désactivé : il ne travaille pas."));
     if(p.texte)t.append(el("p","hint",p.texte));
     if(got||given)t.append(el("small","",[got&&"Reçu : "+got,given&&"Donné : "+given].filter(Boolean).join(". ")+"."));
-    for(const [v,name] of Object.entries(names))if(Number(v)<=p.max)pick.append(new Option(name,v));
-    pick.value=p.niveau;pick.title="Ce que ce PC échange avec « "+p.nom+" »";pick.onchange=()=>act("savoir",{id:p.id,niveau:Number(pick.value)})();field.append(pick);
-    if(p.autre!=null&&p.autre<p.niveau)field.append(el("small","","L'autre PC a choisi moins : « "+names[p.autre]+" »."));
+    t.append(...flows(p));if(p.reste)t.append(el("small","","En cours : encore "+p.reste.toLocaleString("fr-FR")+" élément"+(p.reste>1?"s":"")+"."));
+    const row=el("div","button-row"),pick=button("Choisir ce qui est partagé",()=>ask(p),p.choix.repondu?"secondary":"primary");pick.title="Ce que ce PC donne à « "+p.nom+" », et ce qu'il en reçoit";row.append(pick);
+    if(p.ici){const b=button("Retirer ce qui vient de ce PC ("+p.ici.toLocaleString("fr-FR")+")",()=>{if(confirm("Retirer d'ici tout ce qui vient de « "+p.nom+" » ? Ce PC n'en recevra plus rien. L'autre PC garde tout, et ce que tu as modifié ici reste."))act("savoir-retirer",{id:p.id})()},"secondary danger");row.append(b)}
     const side=el("div","pc-side");side.append(onSwitch(p.active,"Désactivé, ce PC garde sa place et sa liaison, mais ne travaille plus",on=>act("activer",{id:p.id,on})()),
       button("Retirer",()=>{if(confirm("Retirer « "+p.nom+" » ? Pour le relier de nouveau, il faudra une invitation. Pour une pause, utilise plutôt l'interrupteur."))act(p.id==="chez"?"quitter":"retirer",{id:p.id})()},"secondary danger"));
-    c.append(t,side,field);return c;
+    c.append(t,side,row);return c;
   }
   function drawLinks(d){
-    const key=JSON.stringify(d.savoir);if(key===links||document.activeElement?.closest?.(".pc-link")&&document.activeElement.matches("select"))return;links=key;
-    for(const id of ["pc-linked","cluster-linked"])$(id).replaceChildren(...(d.savoir.liens.length?d.savoir.liens.map(p=>linked(p,d.savoir.niveaux)):[el("p","hint","Aucun PC relié pour l'instant.")]));
+    const key=JSON.stringify(d.savoir);if(key===links)return;links=key;kinds=d.savoir.types;
+    for(const id of ["pc-linked","cluster-linked"])$(id).replaceChildren(...(d.savoir.liens.length?d.savoir.liens.map(linked):[el("p","hint","Aucun PC relié pour l'instant.")]));
+    $("pc-versions").classList.toggle("hidden",!d.savoir.remplacees);$("pc-versions-open").textContent="Versions remplacées ("+d.savoir.remplacees+")";
   }
-  /** Des discussions sont arrivées d'un autre PC : la liste et la discussion ouverte se mettent à jour. */
-  async function newChats(n){
-    if(chats===null){chats=n;return}if(n===chats||state.busy||document.querySelector(".message textarea"))return;chats=n;await loadChats();
-    if(!(state.chat>0))return;if(!state.chats.some(c=>c.id===state.chat)){if(state.chats.length)await selectChat(state.chats[0].id);else await newChat();return}
-    const now=await api("/api/messages?id="+state.chat),mark=l=>JSON.stringify(l.map(m=>[m.id,m.content]));if(!state.busy&&mark(now)!==mark(state.messages))await selectChat(state.chat);
+  /** Les deux questions du partage : ce que ce PC donne, ce qu'il reçoit. Rien ne part sans l'accord des deux PC. */
+  function ask(p){
+    asked=p;const first=!p.choix.repondu,c=p.choix,list=$("share-types");$("share-who").textContent=first?"Veux-tu partager avec « "+p.nom+" » ?":"Partage avec « "+p.nom+" »";
+    $("share-text").textContent=p.autre&&!p.autre.repondu?"« "+p.nom+" » n'a pas encore répondu : il a la même question à l'écran.":"";$("share-error").textContent="";
+    list.replaceChildren(...kinds.filter(k=>p.types.includes(k.id)).map(k=>{
+      const row=el("div","share-row"),t=el("div");t.append(el("strong","",k.nom+(k.prive?" (privé)":"")),el("small","",k.aide));row.append(t);
+      for(const [key,label] of [["donne","Donner"],["recoit","Recevoir"]]){const l=el("label","share-check"),i=el("input");i.type="checkbox";i.dataset.type=k.id;i.dataset.sens=key;i.checked=first?!k.prive:c[key].includes(k.id);i.setAttribute("aria-label",label+" : "+k.nom);l.append(i,label);row.append(l)}
+      if(k.prive){const s=el("select","share-onward"),i=row.querySelector("[data-sens=donne]"),show=()=>s.classList.toggle("hidden",!i.checked);s.append(new Option("Seulement pour ce PC",""),new Option("Pour tous mes PC reliés","1"));s.value=c.partout.includes(k.id)?"1":"";s.dataset.partout=k.id;s.title="« "+p.nom+" » peut-il le transmettre aux autres PC reliés ?";s.setAttribute("aria-label",k.nom+" : jusqu'où");i.onchange=show;show();row.append(s)}
+      return row}));
+    $("share-later").textContent=first?"Plus tard":"Annuler";$("share-later").title=first?"Atlas reposera la question à la prochaine ouverture":"Garde le choix actuel";if(!$("share-dialog").open)$("share-dialog").showModal();
   }
+  const reply=none=>async()=>{
+    const box=$("share-types"),on=key=>none?[]:[...box.querySelectorAll("[data-sens="+key+"]")].filter(i=>i.checked).map(i=>i.dataset.type),onward=none?[]:[...box.querySelectorAll("[data-partout]")].filter(s=>s.value).map(s=>s.dataset.partout);
+    try{await call("savoir",{id:asked.id,choix:{donne:on("donne"),recoit:on("recoit"),partout:onward}});later.add(asked.id);$("share-dialog").close();links="";await poll()}catch(e){$("share-error").textContent=e.message}
+  };
+  $("share-yes").onclick=reply(false);$("share-no").onclick=reply(true);$("share-later").onclick=()=>$("share-dialog").close();
+  $("share-dialog").addEventListener("close",()=>{if(asked)later.add(asked.id);asked=null});
+  /** Versions remplacées par celles d'un autre PC : chacune peut être reprise. */
+  async function versions(d){
+    try{d=d||await call("versions");$("versions-list").replaceChildren(...(d.versions.length?d.versions.map(v=>{const r=el("div","pc-row"),t=el("div"),b=button("Reprendre",async()=>{b.disabled=true;try{await versions(await call("version-reprendre",{version:v.id}))}catch(e){$("versions-text").textContent=e.message;b.disabled=false}},"secondary");
+      b.title="Cette version redevient la bonne, ici et sur les PC avec qui elle est partagée";t.append(el("strong","",v.titre),el("small","",v.type+" · remplacée le "+when(v.quand)+" par "+v.de));r.append(t,b);return r}):[el("p","hint","Aucune version remplacée.")]))}catch(e){$("versions-text").textContent=e.message}
+  }
+  $("pc-versions-open").onclick=()=>{$("versions-text").textContent="";$("versions-dialog").showModal();versions()};
   function going(o){
     if(!o)return[];const wait=["appel","attente"].includes(o.state),box=el("div","pc-going"+(o.state==="relie"?" ok":["refus","echec"].includes(o.state)?" bad":""));
     if(o.state==="attente")box.append(el("p","","Sur « "+o.name+" », vérifie que ce code est le même, puis accepte."),el("strong","pc-code",o.code));
@@ -79,26 +104,21 @@ function onSwitch(on,title,done){const l=el("label","brick-switch"),i=el("input"
     if(asking===i.code)return;asking=i.code;
     $("bell-who").textContent="« "+i.name+" » demande la puissance de ce PC";$("bell-code").textContent=i.code;
     $("bell-from").textContent=i.mine?"Il est dans ton compte Tailscale.":"Il est sur ton réseau local. Accepte seulement si le même code s'affiche sur son écran.";
-    slider=powerSlider(50,"Puissance maximum à prêter");$("bell-power").replaceChildren(slider);$("bell-free").checked=false;$("bell-time").value="4";$("bell-share").value="1";sharing();
+    slider=powerSlider(50,"Puissance maximum à prêter");$("bell-power").replaceChildren(slider);$("bell-free").checked=false;$("bell-time").value="4";
     if(!dialog.open)dialog.showModal();
   }
   const answer=ok=>async()=>{
-    $("bell-text").textContent="";try{incoming((await call("repondre",ok?{ok,hours:Number($("bell-time").value),savoir:Number($("bell-share").value),limits:{puissance:Number(slider.input.value),libre:$("bell-free").checked}}:{ok})).incoming)}catch(e){$("bell-text").textContent=e.message}
+    $("bell-text").textContent="";try{incoming((await call("repondre",ok?{ok,hours:Number($("bell-time").value),limits:{puissance:Number(slider.input.value),libre:$("bell-free").checked}}:{ok})).incoming)}catch(e){$("bell-text").textContent=e.message}
   };
   async function poll(){
     if(busy)return;busy=true;
-    try{const open=$("pc-dialog").open||$("cluster-dialog").open,d=await call("sonnette"+(open?"?pc=1":""));incoming(d.incoming);if(open){data=d;draw()}await newChats(d.discussions)}catch{}finally{busy=false}
+    try{const open=$("pc-dialog").open||$("cluster-dialog").open,d=await call("sonnette"+(open?"?pc=1":""));incoming(d.incoming);if(open){data=d;draw()}kinds=d.types;const next=d.partages.find(p=>!later.has(p.id));if(next&&!document.querySelector("dialog[open]:not(#pc-dialog)"))ask(next)}catch{}finally{busy=false}
   }
   $("bell-yes").onclick=answer(true);$("bell-no").onclick=answer(false);
   $("bell-dialog").addEventListener("cancel",e=>{e.preventDefault();$("bell-no").click()});
   for(const [id,key] of [["pc-bell","on"],["pc-home","maison"]])$(id).onchange=()=>act("sonnette",{[key]:$(id).checked})();
   for(const id of ["pcs-open","core-pcs","parc-pcs","cluster-pcs"])$(id).onclick=()=>{for(const x of ["core-dialog","parc-dialog","cluster-dialog"])if($(x).open)$(x).close();drawn=lent=links="";say("");$("pc-dialog").showModal();poll()};
   $("bell-time").append(...[1,4,12,24].map(h=>new Option("Pendant "+(h===1?"1 heure":h+" heures"),h)),new Option(TIME[0],0));
-  $("bell-share").append(new Option("Tout, avec mes discussions et mes souvenirs",3),new Option("Les fiches, sites lus, leçons et corrections",2),new Option("Seulement les réseaux de neurones et les exercices",1),new Option("Rien",0));
-  function sharing(){
-    const always=$("bell-time").value==="0",all=always&&$("bell-share").value==="3";$("bell-share-box").classList.toggle("hidden",!always);
-    $("bell-private").textContent=(all?"Tes discussions et tes souvenirs iront aussi sur l'autre PC, et les siens ici : garde « Tout » seulement s'il est à toi. Tes fichiers restent ici.":"Tes discussions, tes souvenirs, tes fichiers et tes IA restent sur ce PC.")+" Tu peux changer d'avis à tout moment dans « Mes autres PC ».";
-  }
-  $("bell-time").onchange=$("bell-share").onchange=sharing;document.addEventListener("pc-list",()=>{links="";poll()});
+  document.addEventListener("pc-list",()=>{links="";poll()});
   poll();setInterval(poll,3000);
 })();

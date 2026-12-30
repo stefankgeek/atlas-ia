@@ -169,14 +169,13 @@ class CopiesTests(test_echange.ExchangeCase):
         self.other.post("ia-annuler", {"nom": "qwen3:8b"})
         self.assertEqual(list((self.folders[self.other] / ".copies-atlas").iterdir()), [])
 
-    def test_version_apprise_seulement_avec_tout(self):
+    def test_version_apprise_ne_part_jamais(self):
+        """v0.75.0 : une IA entraînée avec les données de la personne peut répéter une discussion."""
         card(self.folders[self.main], "atlas:rev-3", b"a" * 2500)
         card(self.folders[self.main], "lora:1", b"z" * 900, kind="adapter")
+        card(self.folders[self.main], "qwen3:8b", b"q" * 700)
         self.share()
-        self.assertEqual(len(self.other.copies.view()["liens"][0]["ia"]), 2)
-        self.main.post("savoir", {"id": self.id, "niveau": 2})
-        self.pass_by(2)
-        self.assertEqual(self.other.copies.view()["liens"][0]["ia"], [])
+        self.assertEqual([r["nom"] for r in self.other.copies.view()["liens"][0]["ia"]], ["qwen3:8b"])
 
     def test_pret_limite_refuse(self):
         self.main.device(self.id)["fin"] = 9e12

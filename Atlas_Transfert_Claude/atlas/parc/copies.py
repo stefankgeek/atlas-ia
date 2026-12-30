@@ -7,7 +7,7 @@ aucune porte de plus ne s'ouvre.
 - Un PC ne donne que les fichiers des IA qu'il vient de proposer, et n'accepte que les morceaux qu'il a demandés, à la bonne place.
 - Une coupure ne perd rien : la copie repart du dernier morceau reçu.
 - L'empreinte de chaque fichier est contrôlée avant de servir. Une IA déjà installée ici n'est jamais remplacée.
-- Une version apprise avec les données de la personne ne part que si la liaison partage « Tout ».
+- Une version apprise avec les données de la personne ne part jamais (v0.75.0) : elle peut répéter des extraits de discussion.
 """
 import hashlib
 import http.client
@@ -217,9 +217,8 @@ class Copies:
         if not self.allowed(link):
             return "", []
         stamp, rows, _ = self.mine()
-        everything = self.parc.exchange.level(link)[0] == 3
-        rows = [{k: v for k, v in r.items() if k != "perso"} for r in rows.values() if everything or not r["perso"]]
-        return f"{stamp}-{int(everything)}", rows
+        rows = [{k: v for k, v in r.items() if k != "perso"} for r in rows.values() if not r["perso"]]
+        return stamp, rows
 
     def piece(self, link, ident, start):
         """Un morceau d'un fichier proposé à cette liaison, et d'aucun autre."""

@@ -82,22 +82,21 @@ PAGE = "Source : https://exemple.fr/moteur\nSite appris : exemple.fr\nThème : M
 
 class KnowledgeTests(ExchangeCase):
     def test_vider_un_pc_en_desinstallant_ne_vide_pas_les_autres(self):
-        self.talk(self.main, "Garde-moi", "Oui.")
+        self.main.state.personal.add("L'utilisateur garde ceci.")
         self.visit()
-        self.assertIn("Garde-moi", str(self.chats(self.other)))
-        mesdonnees.purge_tables(self.other.exchange.file.parent / "atlas.sqlite3", {"discussions"})
-        self.assertEqual(self.chats(self.other), {})
+        self.assertEqual(len(self.other.state.personal.list()), 1)
+        mesdonnees.purge_tables(self.other.exchange.file.parent / "atlas.sqlite3", {"souvenirs"})
+        self.assertEqual(self.other.state.personal.list(), [])
         self.other.exchange = echange.Exchange(self.other)          # Atlas réinstallé, avec le même lien
         self.visit()
-        self.assertIn("Garde-moi", str(self.chats(self.main)))
-        self.assertIn("Garde-moi", str(self.chats(self.other)))
+        self.assertEqual([len(p.state.personal.list()) for p in (self.main, self.other)], [1, 1])
 
     def test_dans_les_deux_sens_et_sans_doublon(self):
         a, b = self.main.state, self.other.state
         a.memory.add_note("Site exemple.fr : Moteur", PAGE, "web automatique")
         a.memory.add_note("Savoir-faire exemple.fr : Réglage", "Site appris : exemple.fr\nRègle le jeu.", "savoir-faire")
-        a.lessons.add("Qu'est-ce qu'un stator ?", "La partie fixe.", source="chat", provider="x", model="y")
-        b.evolution.experience.add("Couleur du fil de terre ?", "Vert et jaune.")
+        a.lessons.add("Qu'est-ce qu'un stator ?", "La partie fixe.", source="labo", provider="x", model="y")
+        b.evolution.experience.add("Couleur du fil de terre ?", "Vert et jaune.", echange.RECEIVED)
         b.personal.add("L'utilisateur bricole des moteurs.")
         self.talk(self.other, "Bonjour", "Salut")
         a.memory.add_note("Mon contrat", "Document à moi", "document")
@@ -106,7 +105,7 @@ class KnowledgeTests(ExchangeCase):
         both = {"Site exemple.fr : Moteur", "Savoir-faire exemple.fr : Réglage", "Leçon : Qu'est-ce qu'un stator ?", "Correction : Couleur du fil de terre ?"}
         self.assertEqual(set(self.notes(self.other)), both, "les documents et les notes de la personne ne partent pas")
         self.assertEqual(set(self.notes(self.main)), both | {"Mon contrat", "Ma note"})
-        self.assertEqual(self.chats(self.main), {"Bonjour": ["Bonjour", "Salut"]})
+        self.assertEqual(self.chats(self.main), {}, "une discussion ne part jamais")
         self.assertEqual([f["text"] for f in a.personal.list()], ["L'utilisateur bricole des moteurs."])
         self.assertEqual(len(a.evolution.experience.rows()), 1)
         self.assertEqual(b.lessons.list()["total"], 1)
@@ -116,7 +115,7 @@ class KnowledgeTests(ExchangeCase):
             self.visit(1)
         self.assertEqual(call.call_count, 1, "rien de neuf : une seule question, sans liste")
         self.assertEqual(self.other.exchange.links["chez"]["recu"], {"page": 1, "fiche": 1, "lecon": 1})
-        self.assertEqual(self.other.exchange.links["chez"]["donne"], {"correction": 1, "souvenir": 1, "chat": 1})
+        self.assertEqual(self.other.exchange.links["chez"]["donne"], {"correction": 1, "souvenir": 1})
 
     def test_supprimé_ici_ne_revient_pas(self):
         m = self.main.state.memory
@@ -133,42 +132,16 @@ class KnowledgeTests(ExchangeCase):
 
     def test_une_suppression_personnelle_passe_partout(self):
         a, b = self.main.state, self.other.state
-        chat = self.talk(self.main, "Secret de famille", "Bien noté")
         fact = a.personal.add("L'utilisateur a un chien.")
-        a.evolution.experience.add("Deux et deux ?", "Quatre.")
+        a.evolution.experience.add("Deux et deux ?", "Quatre.", echange.RECEIVED)
         self.visit()
-        self.assertEqual((len(self.chats(self.other)), len(b.personal.list()), len(b.evolution.experience.rows())), (1, 1, 1))
-        a.memory.delete_chat(chat)
+        self.assertEqual((len(b.personal.list()), len(b.evolution.experience.rows())), (1, 1))
         a.personal.delete(fact)
         b.evolution.experience.delete(b.evolution.experience.rows()[0]["key"])
         self.visit()
-        self.assertEqual((self.chats(self.other), b.personal.list(), a.evolution.experience.rows(), self.notes(self.main)), ({}, [], [], {}))
+        self.assertEqual((b.personal.list(), a.evolution.experience.rows(), self.notes(self.main)), ([], [], {}))
         self.visit()
-        self.assertEqual((self.chats(self.main), a.personal.list()), ({}, []))
-        self.talk(self.main, "Nouvelle", "Oui")                         # même numéro que la discussion supprimée : c'en est bien une autre
-        self.visit()
-        self.assertEqual(self.chats(self.other), {"Nouvelle": ["Nouvelle", "Oui"]})
-
-    def test_discussion_continuée_sur_l_autre_pc(self):
-        a, b = self.main.state, self.other.state
-        chat = self.talk(self.main, "Un", "1", files=[{"id": "f1", "name": "plan.png", "kind": "Image"}])
-        self.visit()
-        there = b.memory.list_chats()[0]["id"]
-        self.assertEqual(b.memory.messages(there)[0]["metadata"], {"ailleurs": ["plan.png"], "chez": "fixe"}, "le fichier reste sur son PC, son nom suit")
-        self.talk(self.other, "Deux", "2", there)
-        self.visit()
-        self.assertEqual(self.chats(self.main), {"Un": ["Un", "1", "Deux", "2"]})
-        self.assertEqual(a.memory.messages(chat)[0]["metadata"]["files"][0]["id"], "f1", "le début garde ses fichiers ici")
-
-    def test_continuée_des_deux_côtés_rien_n_est_perdu(self):
-        chat = self.talk(self.main, "Un", "1")
-        self.visit()
-        self.talk(self.main, "Ici", "a", chat)
-        time.sleep(0.02)
-        self.talk(self.other, "Là-bas", "b", self.other.state.memory.list_chats()[0]["id"])
-        self.visit(3)
-        for parc in (self.main, self.other):
-            self.assertEqual(self.chats(parc), {"Un": ["Un", "1", "Là-bas", "b"], "Un (suite sur ce PC)": ["Un", "1", "Ici", "a"]})
+        self.assertEqual(a.personal.list(), [])
 
     def test_le_même_souvenir_des_deux_côtés(self):
         for parc in (self.main, self.other):
@@ -190,14 +163,6 @@ class KnowledgeTests(ExchangeCase):
         b.memory.muted = lambda title, text, kind: "exemple.fr" in text
         self.visit()
         self.assertEqual((b.personal.list(), self.notes(self.other)), ([], {}))
-
-    def test_pendant_une_réponse_la_discussion_attend(self):
-        self.talk(self.other, "Un", "1")
-        with self.main.state.chat_lock:
-            self.other.exchange.visit(self.other.lent())
-            self.assertEqual(self.chats(self.main), {})
-        self.visit()
-        self.assertEqual(len(self.chats(self.main)), 1)
 
     def test_coupure_au_milieu(self):
         for k in range(6):
@@ -231,6 +196,7 @@ class RightsTests(ExchangeCase):
     def test_ancien_lien_ne_partage_pas_les_donnees_personnelles_par_defaut(self):
         self.main.remove(self.id)
         self.link()
+        self.main.device(self.id).pop("savoir")             # liaison d'avant la 0.75.0, jamais réglée
         self.fill()
         self.assertEqual(self.main.exchange.level(self.id), (echange.NETS, echange.ALL))
         self.assertEqual(self.other.exchange.level("chez"), (echange.NETS, echange.ALL))
@@ -243,6 +209,9 @@ class RightsTests(ExchangeCase):
         self.link(end=time.time() + 600)
         self.fill()
         self.visit()
+        self.assertEqual(self.known(), [], "rien avant les deux réponses")
+        self.main.post("savoir", {"id": self.id, "niveau": 3})
+        self.visit()
         self.assertEqual((self.known(), self.notes(self.other), self.chats(self.other), self.other.state.personal.list()), (["inv-calcul-1"], {}, {}, []))
         self.main.post("savoir", {"id": self.id, "niveau": 3})
         self.assertEqual(self.main.exchange.level(self.id), (1, 1), "même demandé, un prêt pour un temps n'a pas plus")
@@ -251,6 +220,9 @@ class RightsTests(ExchangeCase):
         self.main.remove(self.id)
         self.link(pin="")
         self.fill()
+        self.visit()
+        self.assertEqual([r["id"] for r in self.main.exchange.pending()], [self.id], "la question est posée dès le premier contact")
+        self.main.post("savoir", {"id": self.id, "niveau": 1})
         self.visit()
         self.assertEqual((self.known(), self.notes(self.other), self.chats(self.other)), (["inv-calcul-1"], {}, {}))
 
@@ -265,7 +237,7 @@ class RightsTests(ExchangeCase):
         self.assertEqual((self.known(), len(self.notes(self.other)), self.chats(self.other)), (["inv-calcul-1"], 1, {}))
         link = appareil.Link(*[self.other.lent()[k] for k in ("hosts", "port", "fingerprint", "id", "token")])
         self.main.post("savoir", {"id": self.id, "niveau": 1})
-        want = list(self.main.exchange.catalogue(3))
+        want = list(self.main.exchange.catalogue(self.id, set(echange.TYPES)))
         self.assertEqual({i["genre"] for i in link.call("/savoir", {"action": "prendre", "niveau": 3, "ids": want})["elements"]}, {"exercice"}, "demander plus ne donne pas plus")
         with self.assertRaises(ValueError):
             self.main.post("savoir", {"id": self.id, "niveau": 7})
@@ -285,7 +257,7 @@ class RightsTests(ExchangeCase):
         self.assertFalse(x.take({"uid": "exercice:inv-calcul-999", "genre": "exercice", "exercice": {"matière": "calcul", "niveau": 999, "pourquoi": ""}}, "salon"))
         self.assertTrue(x.take(good, "salon"))
         self.main.state.memory.muted = None
-        self.assertEqual(self.main.exchange.wanted({"a": "x", "b": ["chat"], "c": ["inconnu", "", 0, 0], "d": ["chat", "x", None, 0]}, 3), [])
+        self.assertEqual(self.main.exchange.wanted({"a": "x", "b": ["chat"], "c": ["inconnu", "", 0, 0], "d": ["page", "x", None, 0]}, set(echange.TYPES)), [])
 
     def test_atlas_trop_ancien(self):
         with patch.object(appareil.Link, "call", side_effect=ValueError("Action inconnue.")):

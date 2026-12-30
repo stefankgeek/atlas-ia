@@ -745,7 +745,8 @@ class Handler(BaseHTTPRequestHandler):
             elif path == "/api/creations" or path.startswith("/api/creations/"):
                 self.json(self.state.briques.get(path[len("/api/creations"):].strip("/"),{k:v[0] for k,v in query.items()}))
             elif path == "/api/notes":
-                self.json(self.state.memory.list_notes())
+                came=self.state.parc.exchange.origins()     # v0.75.0 : PC d'où vient chaque texte
+                self.json([{**n,"de":came[n["id"]]} if n["id"] in came else n for n in self.state.memory.list_notes()])
             elif path == "/api/note":
                 result = self.state.memory.get_note(int(query["id"][0]))
                 self.json(result if result else {"error":"Note introuvable."}, 200 if result else 404)
@@ -1686,7 +1687,6 @@ class Handler(BaseHTTPRequestHandler):
                     except Exception as exc:print("Erreurs corrigées :",repr(exc),file=sys.stderr)
                     m.add_exchange(cid,shown,answer,meta,cards)
                     self.state.activity.say("question",f"Réponse envoyée en {time.monotonic()-asked:.0f} s"+(" (arrêtée par toi)." if meta.get("metrics",{}).get("cancelled") else "."),repeat=0)
-                    if not brief and not user.strip().startswith("="):meta["titled"]=self.state.parc.title(cid,shown)   # v0.56.0 : un appareil libre trouve le titre
                     if brief:pass
                     elif pid and self.state.projects.memory_due(pid):
                         threading.Thread(target=self.state.refresh_project_memory,args=(pid,model),daemon=True).start()

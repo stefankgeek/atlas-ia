@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 308 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 131 mots.
+Les 310 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 131 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -29,7 +29,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 - **[Labo sécurité](#theme-13_labo)** : [Contrôler un appareil ou un site](#labo-appareils), [Chercher des failles dans mon code](#labo-code), [Comprendre un fichier inconnu](#labo-fichier), [Lire un rapport](#labo-rapports), [Les défis](#labo-defis)
 - **[Laboratoire neuronal](#theme-13b_labo_neuronal)** : [Fabriquer une variante d'une IA](#labo-neuronal), [Alléger une IA](#alleger-ia), [Mélanger deux IA](#melanger-ia), [Essayer une nouvelle architecture](#retirer-couches), [Savoir si une IA est meilleure](#noter-ia), [Utiliser une variante, ou revenir en arrière](#adopter-variante), [Les outils étudiés pour le labo](#outils-labo)
 - **[Plusieurs machines](#theme-14_reseau)** : [Activer ou désactiver un PC relié](#reseau-calcul), [Inscrire une machine à la main](#inscrire-machine), [Les ports utilisés par Atlas](#ports-reseau), [Limiter les ressources de ce PC](#cluster-ressources), [Brancher un autre moteur local](#moteur-externe), [Entraîner sur plusieurs PC](#cluster-entrainement), [Répartir un seul modèle sur plusieurs PC](#modele-reparti), [Configurer un rig : nom, adresse et cartes](#rig-reseau), [Budgets de mémoire du rig](#rig-memoire), [Atlas sur un téléphone Android](#android), [Utiliser Atlas depuis ton téléphone](#telephone-atlas), [Ce que ton téléphone a le droit de faire](#telephone-securite)
-- **[Mini-datacenter](#theme-14b_parc)** : [Réunir la puissance de tes appareils](#mini-datacenter), [Inviter un autre PC d'un clic](#parc-autres-pc), [Partager l'apprentissage entre tes PC](#savoir-partage), [Choisir la puissance prêtée, en %](#parc-puissance), [Quand une machine s'éteint](#parc-releve), [Ajouter un appareil au mini-datacenter](#parc-ajouter), [Faire tourner une IA sur plusieurs appareils](#parc-ia), [Choisir ce qu'un appareil prête](#parc-limites), [Entraîner de petits réseaux à plusieurs](#parc-reseaux), [Répartir les notes et les fiches entre tes machines](#parc-petites), [Prêter ce PC à un autre Atlas](#parc-rejoindre), [Faire calculer un iPhone ou un Android sans rien installer](#parc-telephone), [Sécurité et arrêt d'urgence du mini-datacenter](#parc-securite)
+- **[Mini-datacenter](#theme-14b_parc)** : [Réunir la puissance de tes appareils](#mini-datacenter), [Inviter un autre PC d'un clic](#parc-autres-pc), [Partager l'apprentissage entre tes PC](#savoir-partage), [Choisir ce que ce PC donne et reçoit](#partage-choix), [Reprendre une version remplacée par un autre PC](#versions-remplacees), [Choisir la puissance prêtée, en %](#parc-puissance), [Quand une machine s'éteint](#parc-releve), [Ajouter un appareil au mini-datacenter](#parc-ajouter), [Faire tourner une IA sur plusieurs appareils](#parc-ia), [Choisir ce qu'un appareil prête](#parc-limites), [Entraîner de petits réseaux à plusieurs](#parc-reseaux), [Répartir les notes et les fiches entre tes machines](#parc-petites), [Prêter ce PC à un autre Atlas](#parc-rejoindre), [Faire calculer un iPhone ou un Android sans rien installer](#parc-telephone), [Sécurité et arrêt d'urgence du mini-datacenter](#parc-securite)
 - **[Connecteurs, disques et NAS](#theme-15_outils)** : [Ajouter un connecteur](#connecteurs-ajouter), [Autoriser ou bloquer un outil](#connecteurs-regles), [Ajouter un connecteur en ligne](#connecteur-en-ligne), [Installer ou créer un pack](#packs), [Où Atlas range ses fichiers](#ou-sont-mes-fichiers), [Déplacer les IA sur un autre disque](#deplacer-ia), [Garder une copie rapide d'une IA du NAS](#copie-rapide), [Utiliser un disque externe ou un NAS](#bibliotheque-externe), [Taille et rythme de l'archive](#bibliotheque-limites)
 - **[Dépannage](#theme-16_depannage)** : [« Aucun modèle » ou Atlas ne répond pas](#aucun-modele), [Contrôler et réparer le moteur des IA](#diagnostic-moteur), [Atlas est lent](#atlas-lent), [Mémoire insuffisante](#memoire-insuffisante), [« Port 11435 occupé »](#port-occupe), [Un téléchargement échoue](#telechargement-bloque), [Une mise à jour a été annulée](#maj-annulee), [Le micro ne marche pas](#micro-refuse), [Un autre PC refuse la connexion](#noeud-refuse), [Lire le journal de réparation](#journal)
 - **[Logiciels installés avec Atlas](#theme-17_logiciels)** : [La liste des logiciels installés avec Atlas](#logiciels-atlas), [Python et ses modules](#logiciel-python), [Ollama, le moteur des IA locales](#logiciel-ollama), [Ton IA locale (le modèle)](#logiciel-modele), [L'IA de vision, pour regarder les images](#logiciel-vision), [PyTorch, le moteur d'entraînement](#logiciel-pytorch), [WSL 2, le Linux intégré à Windows](#wsl), [Docker Desktop : l'installation pas à pas](#docker-desktop), [Le contrat et la licence de Docker](#docker-contrat), [Les images Docker d'Atlas](#docker-images), [Docker ne démarre pas : les pannes courantes](#docker-pannes), [Activer la virtualisation dans le BIOS](#virtualisation), [Redémarrer pendant l'installation](#redemarrage-installation), [Whisper, la dictée vocale](#logiciel-whisper), [Le navigateur d'Atlas et le contrôle du PC](#logiciel-acces), [7-Zip, pour les archives RAR et 7z](#logiciel-7zip), [Tailscale, pour ton téléphone](#logiciel-tailscale), [La lecture du texte des images et des scans](#logiciel-ocr), [Retirer un logiciel installé par Atlas](#desinstaller-logiciels)
@@ -1894,7 +1894,7 @@ Une IA installée sur un PC relié se copie ici par ta liaison chiffrée, sans l
 
 **Exemple** : Le PC du salon a « qwen3:8b ». Tu actives la copie là-bas, tu appuies sur « Récupérer » ici : elle apparaît dans le menu « Modèle » à la fin.
 
-**Conseil** : La copie est coupée au départ. Elle marche dans les deux sens, reprend après une coupure, et laisse passer le chat. Chaque fichier est vérifié. Une IA déjà installée ici n'est jamais remplacée. Une version apprise avec tes données ne se copie que si la liaison partage « Tout ». Un prêt de quelques heures ne permet pas la copie. Les deux PC doivent avoir une version d'Atlas qui connaît cette fonction.
+**Conseil** : La copie est coupée au départ. Elle marche dans les deux sens, reprend après une coupure, et laisse passer le chat. Chaque fichier est vérifié. Une IA déjà installée ici n'est jamais remplacée. Une version apprise avec tes données ne se copie jamais. Un prêt de quelques heures ne permet pas la copie. Les deux PC doivent avoir une version d'Atlas qui connaît cette fonction.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/ia-autres-pc.webp" alt="Capture : Copier une IA depuis un autre PC" width="620">
 
@@ -4910,11 +4910,11 @@ Ton PC trouve tes autres PC où Atlas est ouvert. Tu cliques sur « Inviter », 
 - Sur l'autre PC, une fenêtre s'ouvre : vérifie que le code est le même.
 - Règle la puissance, choisis la durée, puis « Accepter ».
 - Pour 1, 4, 12 ou 24 heures, le prêt s'arrête tout seul, ou dès que tu fermes Atlas. « Toujours » reprend à chaque ouverture.
-- Choisis aussi ce que les deux PC partagent de leur apprentissage.
+- Atlas demande ensuite, sur chaque PC, ce que tu veux partager.
 
 **Exemple** : Le soir, le PC fixe invite le PC du salon pour 4 heures à 80 %.
 
-**Conseil** : Les deux Atlas doivent avoir la version 0.63.0 ou plus, et 0.64.0 pour partager l'apprentissage. Sans Tailscale, coche « Aussi sur le réseau de la maison » sur les deux PC : rien ne sort alors de chez toi, mais Windows peut demander une autorisation, et son pare-feu bloque souvent un réseau classé « Public ». Tailscale connaît le nom et l'adresse de tes appareils, jamais ce qu'ils s'échangent.
+**Conseil** : Les deux Atlas doivent avoir la version 0.63.0 ou plus, et 0.75.0 pour choisir ce qui se partage. Sans Tailscale, coche « Aussi sur le réseau de la maison » sur les deux PC : rien ne sort alors de chez toi, mais Windows peut demander une autorisation, et son pare-feu bloque souvent un réseau classé « Public ». Tailscale connaît le nom et l'adresse de tes appareils, jamais ce qu'ils s'échangent.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/parc-autres-pc.webp" alt="Capture : Inviter un autre PC d'un clic" width="620">
 
@@ -4923,25 +4923,68 @@ Voir aussi : [Partager l'apprentissage entre tes PC](#savoir-partage) · [Active
 <a name="savoir-partage"></a>
 ### Partager l'apprentissage entre tes PC
 
-Ce qu'un PC apprend sert aussi aux autres. Toutes les minutes, tes PC reliés comparent ce qu'ils savent et s'envoient seulement ce qui manque.
+Ce qu'un PC apprend sert aussi aux autres, dans les deux sens, avec deux PC ou plus. Toutes les minutes, ils comparent ce qu'ils savent et s'envoient seulement ce qui manque.
 
 **Pourquoi ?** Un site lu ou un réseau entraîné sur un PC n'est plus à refaire sur l'autre.
 
 **Comment faire**
 
-- Dans « Mes autres PC », partie « Tes PC reliés », choisis sous chaque PC.
-- « Rien » : seulement la puissance.
-- « Réseaux de neurones et exercices » : rien de personnel.
-- « Aussi les fiches, sites lus, leçons et corrections » : tout ce qu'Atlas a appris, sans tes discussions.
-- « Tout, avec mes discussions et mes souvenirs » : pour tes propres PC seulement.
+- Ouvre « Mes autres PC », partie « Tes PC reliés ».
+- Sous chaque PC, lis ce qu'il donne, ce qu'il reçoit et ce qui reste à copier.
+- « Choisir ce qui est partagé » change tes réponses quand tu veux.
+- « Retirer ce qui vient de ce PC » enlève d'ici ce qu'il a envoyé et arrête la réception. L'autre PC garde tout.
 
 **Exemple** : Le portable lit un site le soir ; le lendemain, le PC fixe répond avec ses fiches.
 
-**Conseil** : Un réseau reçu repasse l'examen ici, et sert seulement s'il fait mieux ; il faut PyTorch. Une discussion, un souvenir, une leçon ou une correction que tu supprimes l'est sur tous tes PC. Une création éteinte ou supprimée ici ne revient pas par un autre PC. Si tu écris dans la même discussion sur deux PC à la fois, les deux versions sont gardées. Tes documents et fichiers joints restent où ils sont. Un prêt pour quelques heures ne partage que les réseaux et les exercices. Par défaut seuls les réseaux et exercices sont partagés, même sur une ancienne liaison. Pour les fiches ou les discussions, choisis explicitement le niveau voulu sur les deux PC. Si les deux PC ont un choix différent, le plus prudent gagne.
+**Conseil** : Tes discussions ne partent jamais, ni les leçons et corrections qui en viennent. Avec trois PC ou plus, le PC principal fait le relais : s'il est éteint, l'échange attend son retour. Un PC absent rattrape son retard en revenant. Un réseau reçu repasse l'examen ici, et il faut PyTorch. L'index voyage avec son texte, donc il n'est pas à refaire. Une leçon ou un souvenir supprimé l'est aussi sur les PC avec qui tu le partages. Un prêt de quelques heures ne partage que les réseaux et les exercices. Des dizaines de milliers de documents demandent plusieurs minutes la première fois.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/savoir-partage.webp" alt="Capture : Partager l'apprentissage entre tes PC" width="620">
 
-Voir aussi : [Inviter un autre PC d'un clic](#parc-autres-pc) · [Activer ou désactiver un PC relié](#reseau-calcul) · [Entraîner de petits réseaux à plusieurs](#parc-reseaux) · [Voir et éteindre ce qu'Atlas a créé](#creations)
+Voir aussi : [Choisir ce que ce PC donne et reçoit](#partage-choix) · [Reprendre une version remplacée par un autre PC](#versions-remplacees) · [Inviter un autre PC d'un clic](#parc-autres-pc) · [Entraîner de petits réseaux à plusieurs](#parc-reseaux)
+
+<a name="partage-choix"></a>
+### Choisir ce que ce PC donne et reçoit
+
+Quand deux PC sont reliés, Atlas pose les mêmes questions sur chacun : que veux-tu donner, et que veux-tu recevoir ? Rien ne part sans les deux accords.
+
+**Pourquoi ?** Tu gardes la main sur chaque type de données, dans chaque sens.
+
+**Comment faire**
+
+- Coche « Donner » et « Recevoir » pour chaque type.
+- Les réseaux, fiches, leçons, skills et mots du lexique sont cochés d'avance.
+- Les souvenirs, notes et documents sont privés : à toi de les cocher.
+- Pour un type privé, choisis « Seulement pour ce PC » ou « Pour tous mes PC reliés ».
+- « Valider ce choix », puis réponds aussi sur l'autre PC.
+
+**Exemple** : Tu coches « Donner » pour les fiches ici et « Recevoir » là-bas : les fiches d'ici arrivent sur l'autre PC.
+
+**Conseil** : « Plus tard » ne partage rien de nouveau : la question revient à la prochaine ouverture. La question est aussi posée pour les PC déjà reliés. Décocher arrête les envois, mais ce qui est déjà copié reste sur l'autre PC : utilise là-bas « Retirer ce qui vient de ce PC ». Un skill reçu arrive éteint. Un texte qui contient un mot de passe ou une clé n'est pas envoyé quand Atlas le reconnaît ; il peut en manquer.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/partage-choix.webp" alt="Capture : Choisir ce que ce PC donne et reçoit" width="620">
+
+Voir aussi : [Partager l'apprentissage entre tes PC](#savoir-partage) · [Reprendre une version remplacée par un autre PC](#versions-remplacees) · [Où sont mes données ?](#dossier-donnees)
+
+<a name="versions-remplacees"></a>
+### Reprendre une version remplacée par un autre PC
+
+Si la même note change sur deux PC, la plus récente gagne. L'ancienne n'est pas perdue : elle reste ici 60 jours.
+
+**Pourquoi ?** Une modification faite sur un autre PC ne doit pas effacer ton travail sans retour possible.
+
+**Comment faire**
+
+- Ouvre « Mes autres PC ».
+- Appuie sur « Versions remplacées » : le bouton apparaît seulement s'il y en a.
+- Appuie sur « Reprendre » à côté de la bonne version.
+
+**Exemple** : Tu as corrigé une note ici, puis une autre fois sur le portable. Tu peux reprendre celle d'ici.
+
+**Conseil** : La version reprise redevient la plus récente et part aussi vers les autres PC. Atlas garde les 500 dernières. Une page ou une fiche que tu as modifiée ici n'est jamais remplacée. L'heure des deux PC doit être juste, car c'est elle qui décide.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/versions-remplacees.webp" alt="Capture : Reprendre une version remplacée par un autre PC" width="620">
+
+Voir aussi : [Partager l'apprentissage entre tes PC](#savoir-partage) · [Choisir ce que ce PC donne et reçoit](#partage-choix)
 
 <a name="parc-puissance"></a>
 ### Choisir la puissance prêtée, en %
@@ -5082,7 +5125,7 @@ Voir aussi : [Quand une machine s'éteint](#parc-releve) · [Réunir la puissanc
 
 Quand Atlas lit un site, chaque machine libre prend une page ou une fiche pendant que ton PC fait la suivante. Un appareil sans Atlas reçoit une petite IA, une seule fois ; un PC qui a Atlas prête aussi la sienne, sans la modifier.
 
-**Pourquoi ?** Les notes de l'Explorateur et d'« Apprendre un site » n'occupent plus ta carte graphique. Une nouvelle conversation reçoit aussi un vrai titre.
+**Pourquoi ?** Les notes de l'Explorateur et d'« Apprendre un site » n'occupent plus ta carte graphique.
 
 **Comment faire**
 
@@ -5114,7 +5157,7 @@ Le plus simple est l'invitation d'un clic, dans « Mes autres PC ». Coller une 
 
 **Exemple** : Le PC fixe garde tes discussions, le portable lui prête sa mémoire.
 
-**Conseil** : Quand Windows classe le réseau en « Public », son pare-feu bloque la liaison directe ; Tailscale l'évite. Relié avec une ligne collée, un PC ne partage que les réseaux et les exercices, tant que tu ne choisis pas plus. Atlas doit rester ouvert sur les deux PC, à la même version.
+**Conseil** : Quand Windows classe le réseau en « Public », son pare-feu bloque la liaison directe ; Tailscale l'évite. Rien n'est partagé tant que tu n'as pas répondu sur les deux PC. Atlas doit rester ouvert sur les deux PC, à la même version.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/parc-rejoindre.webp" alt="Capture : Prêter ce PC à un autre Atlas" width="620">
 
@@ -5123,7 +5166,7 @@ Voir aussi : [Inviter un autre PC d'un clic](#parc-autres-pc) · [Choisir la pui
 <a name="parc-telephone"></a>
 ### Faire calculer un iPhone ou un Android sans rien installer
 
-Un téléphone relié aide ton PC dès que sa page d'Atlas est ouverte : il entraîne de petits réseaux et, avec assez de mémoire, prend des notes et trouve des titres. Aucune application à installer.
+Un téléphone relié aide ton PC dès que sa page d'Atlas est ouverte : il entraîne de petits réseaux et, avec assez de mémoire, prend des notes. Aucune application à installer.
 
 **Comment faire**
 
@@ -5153,7 +5196,7 @@ Tout est chiffré, chaque appareil a son propre jeton, et rien n'est ouvert vers
 
 **Exemple** : Au premier démarrage, Windows demande s'il faut autoriser Atlas sur le réseau : accepte pour les réseaux privés seulement.
 
-**Conseil** : La porte utilise le port 47814, les invitations le port 47815, et chacun refuse toute adresse extérieure à ta maison ou à Tailscale. Ne l'ouvre jamais sur ta box. Un appareil qui porte des couches d'une IA voit passer des calculs tirés de tes questions : n'ajoute que des appareils à toi. Tes discussions ne vont que sur un PC relié pour toujours, avec « Tout, avec mes discussions et mes souvenirs ».
+**Conseil** : La porte utilise le port 47814, les invitations le port 47815, et chacun refuse toute adresse extérieure à ta maison ou à Tailscale. Ne l'ouvre jamais sur ta box. Un appareil qui porte des couches d'une IA voit passer des calculs tirés de tes questions : n'ajoute que des appareils à toi. Le partage entre PC n'envoie jamais tes discussions.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/parc-securite.webp" alt="Capture : Sécurité et arrêt d'urgence du mini-datacenter" width="620">
 
@@ -6459,7 +6502,7 @@ Voir aussi : [Voir et éteindre ce qu'Atlas a créé](#creations) · [Faire trav
 | [ANRE](#dnge-anre) | Partie d'Atlas qui invente et compare de petites architectures de réseaux. |
 | [API](#cle-hebergeur) | Porte d'entrée qui permet à deux programmes de se parler. |
 | [Apprentissage fédéré](#parc-reseaux) | Chaque appareil apprend sur sa part des exemples, puis on fait la moyenne des réseaux. |
-| [Apprentissage partagé](#savoir-partage) | Ce que tes PC reliés s'envoient pour savoir les mêmes choses. |
+| [Apprentissage partagé](#savoir-partage) | Ce que tes PC reliés s'envoient, avec ton accord sur chacun, pour savoir les mêmes choses. |
 | [Archive](#formats-fichiers) | Fichier qui en contient plusieurs, souvent compressés : ZIP, RAR, 7z, TAR. |
 | [Artefact](#apercu-artefact) | Page, dessin ou schéma créé par Atlas et affiché à côté du chat. |
 | [Avant / après (diff)](#avant-apres) | Vue des lignes retirées, en rouge, et ajoutées, en vert, dans un fichier. |

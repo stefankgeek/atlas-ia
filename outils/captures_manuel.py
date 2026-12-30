@@ -133,7 +133,7 @@ def agent(state):
 def datacenter(state):
     """Quatre appareils fictifs, dont un absent."""
     from atlas.parc import MODES
-    from atlas.parc.echange import LEVELS
+    from atlas.parc.echange import TYPES
     from atlas.qr import matrix
     from atlas.parc.apprentissage import HOWS
     from atlas.parc.appareil import MODELS as SMALL
@@ -162,16 +162,22 @@ def datacenter(state):
     pcs = [{"name": "PC-salon", "ip": "100.64.0.20", "system": "Windows", "online": True, "via": "Tailscale", "state": "atlas", "version": "0.64.0", "device": "", "helps": False},
            {"name": "portable", "ip": "100.64.0.21", "system": "Linux", "online": False, "via": "Tailscale", "device": "", "helps": False}]
     bell = {"on": True, "home": False, "error": "", "tailscale": True, "incoming": None, "outgoing": None, "machines": pcs, "hours": [1, 4, 12, 24],
-            "joined": {"host": "100.64.0.10", "to": "PC-bureau", "name": "PC-exemple", "running": True, "limits": {"puissance": 60, "libre": True}, "end": 0, "enabled": True, "relay": {"on": True, "active": False, "text": ""}}, "discussions": 0}
-    link = lambda i, name, active, here, level, got, given: {"id": i, "nom": name, "active": active, "present": here, "fin": 0, "niveau": level, "max": 3, "autre": 3, "recu": got, "donne": given, "quand": NOW, "texte": ""}
-    view["savoir"] = bell["savoir"] = {"niveaux": LEVELS, "discussions": 0, "pytorch": True, "liens": [
-        link("fixe", "PC du salon", True, True, 3, {"reseau": 3, "page": 42, "chat": 5}, {"reseau": 2, "page": 118, "fiche": 6, "chat": 12, "souvenir": 4}),
-        link("atelier", "PC de l'atelier", False, False, 2, {"page": 27, "fiche": 2}, {"reseau": 2, "page": 118})]}
+            "joined": {"host": "100.64.0.10", "to": "PC-bureau", "name": "PC-exemple", "running": True, "limits": {"puissance": 60, "libre": True}, "end": 0, "enabled": True, "relay": {"on": True, "active": False, "text": ""}}, "partages": []}
+    kinds = [{"id": k, "nom": v[0], "aide": v[1], "prive": v[3]} for k, v in TYPES.items()]
+    open_kinds = [k for k, v in TYPES.items() if not v[3]]
+    choice = lambda done=True: {"donne": open_kinds if done else [], "recoit": open_kinds if done else [], "partout": [], "repondu": done}
+    link = lambda i, name, active, here, got, given, left, mine, done=True: {"id": i, "nom": name, "active": active, "present": here, "fin": 0, "types": list(TYPES), "choix": choice(done), "autre": choice(),
+                                                                       "recu": got, "donne": given, "quand": NOW, "texte": "", "reste": left, "ici": mine}
+    view["savoir"] = bell["savoir"] = {"types": kinds, "remplacees": 2, "pytorch": True, "liens": [
+        link("fixe", "PC du salon", True, True, {"reseau": 3, "page": 42}, {"reseau": 2, "page": 118, "fiche": 6}, 84, 45),
+        link("atelier", "PC de l'atelier", False, False, {}, {}, 0, 0, False)]}
+    bell["types"] = kinds
+    old = {"versions": [{"id": 1, "titre": "Réglages de l'imprimante", "type": "Notes et projets", "de": "PC du salon", "quand": NOW}, {"id": 2, "titre": "Liste des câbles", "type": "Notes et projets", "de": "PC du salon", "quand": NOW - 86400}]}
     copies = {"libre": 219.0, "pause": False, "copies": [{"nom": "gemma3:4b", "de": "PC-SALON", "etat": "copie", "texte": "", "go": 3.3, "fait": 46.0}],
               "liens": [{"id": "s", "nom": "PC-SALON", "active": True, "present": True, "fin": 0, "partage": True, "autre": True, "texte": "", "ia": [
                   {"nom": "gemma3:4b", "go": 3.3, "ici": False, "avis": ["ok", "Tient sur ta carte graphique."]}, {"nom": "mistral-small3.2:24b", "go": 15.2, "ici": False, "avis": ["attention", "Une partie tournera sur le processeur : réponses plus lentes."]},
                   {"nom": "phi4:14b", "go": 9.1, "ici": False, "avis": ["attention", "Une partie tournera sur le processeur : réponses plus lentes."]}, {"nom": "qwen3:8b", "go": 5.2, "ici": True, "avis": ["ok", ""]}]}]}
-    state.parc.get = lambda path, query: copies if path == "copies" else bell if path == "sonnette" else view
+    state.parc.get = lambda path, query: copies if path == "copies" else bell if path == "sonnette" else old if path == "versions" else view
     state.parc.post = lambda path, data: {"invitation": "atlas:192.168.1.20:47814:12345678:…", "command": "curl -kfsS --pinnedpubkey sha256//… https://192.168.1.20:47814/a/12345678|sh", "until": NOW + 9e9, "hosts": [], "qr": matrix("https://exemple.fr")} if path == "inviter" else view
 
 
