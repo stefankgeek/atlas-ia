@@ -1,7 +1,7 @@
 """File des tâches indépendantes du mini-datacenter (v0.48.0).
 
 Une tâche est prêtée à un appareil pour 45 secondes, et chaque battement prolonge le prêt. Si l'appareil se tait, elle retourne
-dans la file et un autre la reprend. Un résultat qui arrive trop tard, ou d'un appareil qui n'a plus la tâche, est ignoré.
+dans la file et un autre la reprend, au dernier point de reprise reçu (v0.71.0). Un résultat qui arrive trop tard, ou d'un appareil qui n'a plus la tâche, est ignoré.
 """
 import threading
 import time
@@ -20,7 +20,7 @@ class Queue:
     def add(self, kind, data, label="", only="", priority=5, fits=None, tries=TRIES):
         """``only`` : réservée à cet appareil. ``fits(appareil)`` : l'appareil peut-il la faire ? Petite ``priority`` : passe devant."""
         t = {"id": uuid.uuid4().hex, "kind": kind, "data": data, "label": label or kind, "only": only, "priority": priority, "fits": fits, "tries": tries, "state": "attente", "device": "", "until": 0.0, "failed": [],
-             "result": None, "reason": "", "error": "", "created": time.time(), "progress": 0.0, "n": len(self.rows) + len(self.history)}
+             "result": None, "reason": "", "error": "", "created": time.time(), "progress": 0.0, "saved": None, "base": 0.0, "parts": [], "n": len(self.rows) + len(self.history)}
         with self.changed:
             self.rows[t["id"]] = t
             self.changed.notify_all()
@@ -32,11 +32,31 @@ class Queue:
             if t["state"] == "encours" and t["until"] < now:
                 self._again(t, "l'appareil ne répond plus")
 
-    def _again(self, t, why, blame=True):
+    def save(self, device, tid, point):
+        """Garde un point de reprise, déjà vérifié. Seul l'appareil qui a la tâche peut en donner, et jamais en arrière."""
+        with self.changed:
+            t = self.rows.get(tid)
+            if t and t["state"] == "encours" and t["device"] == device and (t["saved"] or {"pas": 0})["pas"] < point["pas"] < t["data"].get("pas", 0):
+                t["saved"] = point
+                return True
+            return False
+
+    @staticmethod
+    def _shift(t):
+        """La suite de la tâche part du point de reprise : autres poids, moins de pas, et une autre graine pour ne pas revoir les mêmes exemples."""
+        point, data = t["saved"], t["data"]
+        t["parts"].append({"device": t["device"], "pas": point["pas"], "secondes": round(time.time() - t["started"], 1)})
+        t["base"] += (1 - t["base"]) * point["pas"] / data["pas"]
+        t["data"] = {**data, "poids": point["poids"], "pas": data["pas"] - point["pas"], "plan": {**data["plan"], "graine": (data["plan"].get("graine", 0) + point["pas"]) % 2 ** 31}}
+
+    def _again(self, t, why, blame=True, keep=True):
+        if keep and t["saved"]:
+            self._shift(t)
+        t["saved"] = None
         if blame:
             t["tries"] -= 1
             t["failed"].append(t["device"])
-        t.update(state="attente" if t["tries"] > 0 else "echec", device="", progress=0.0, reason="", error=why)
+        t.update(state="attente" if t["tries"] > 0 else "echec", device="", progress=t["base"], reason="", error=why)
         self.changed.notify_all()
 
     def take(self, device, fits=lambda t: True):
@@ -51,7 +71,9 @@ class Queue:
                     reason += f" ; priorité {t['priority']} (plus petite = prioritaire)"
                     if len(waiting)>1:
                         reason += f" ; pénalité de durée (0 si inconnue) : {late.get(t['id'],0):g}"
-                    t.update(state="encours", device=device, until=self.clock() + LEASE, started=time.time(), progress=0.0, reason=reason)
+                    if t["base"]:
+                        reason = f"Reprise à {t['base']:.0%} ; " + reason
+                    t.update(state="encours", device=device, until=self.clock() + LEASE, started=time.time(), progress=t["base"], reason=reason)
                     self.changed.notify_all()
                     return {k: t[k] for k in ("id", "kind", "data")}
         return None
@@ -80,7 +102,7 @@ class Queue:
             t = self.rows.get(tid)
             if not t or t["state"] != "encours" or t["device"] != device:
                 return False
-            t["until"], t["progress"] = self.clock() + LEASE, progress
+            t["until"], t["progress"] = self.clock() + LEASE, t["base"] + (1 - t["base"]) * progress
             return True
 
     def finish(self, device, tid, result=None, error="", stopped=""):
@@ -93,7 +115,7 @@ class Queue:
                 self._again(t, stopped, blame=False)
                 t["created"] = time.time()
             elif error:
-                self._again(t, error)
+                self._again(t, error, keep=False)       # un réseau qui diverge ne repart pas du point où il divergeait
             else:
                 t.update(state="fait", result=result, seconds=round(time.time() - t["started"], 1), progress=1.0, error="")
                 self.done(t["kind"], t["data"], device, t["seconds"])
@@ -102,13 +124,16 @@ class Queue:
 
     def lost(self, device, back=False):
         """L'appareil est retiré ou ne répond plus : ses tâches repartent tout de suite. ``back`` : il peut revenir, on garde celles qui lui sont réservées."""
+        kept = 0.0
         with self.changed:
             for t in self.rows.values():
                 if t["state"] == "encours" and t["device"] == device:
                     self._again(t, "appareil coupé")
+                    kept = max(kept, t["base"])
                 elif not back and t["state"] == "attente" and t["only"] == device:
                     t.update(state="echec", error="appareil coupé")
             self.changed.notify_all()
+        return kept                             # la part déjà faite qui n'est pas perdue
 
     def cancel(self, ids=None):
         with self.changed:
@@ -125,7 +150,7 @@ class Queue:
             if not t or t["state"] in ("attente", "encours"):
                 return None
             del self.rows[tid]
-            self.history = [*self.history, {k: t.get(k) for k in ("label", "kind", "state", "device", "seconds", "error", "created")}][-KEEP:]
+            self.history = [*self.history, {k: t.get(k) for k in ("label", "kind", "state", "device", "seconds", "error", "created", "base")}][-KEEP:]
             return t
 
     def gather(self, ids, check=lambda: None, timeout=None, each=lambda t: None):

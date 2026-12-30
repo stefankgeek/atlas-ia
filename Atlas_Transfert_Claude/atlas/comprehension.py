@@ -29,6 +29,9 @@ METHOD = """MÉTHODE DE RÉPONSE (à suivre en silence, sans la décrire) :
 FILE_NOTE = """FICHIERS : Atlas fabrique de vrais fichiers (PDF, Word, Excel, code, images SVG, pages web, graphiques) dès que la personne en demande un. Ne dis jamais que c'est impossible.
 Pour un fichier, écris son contenu complet dans un bloc ```fichier:nom.ext. Sinon, réponds normalement, sans créer de fichier."""
 
+# v0.71.0 : consignes d'une toute petite IA (« ollama.TINY »). Mesuré avec gemma3:1b et les 40 questions du « Tableau de notes » : les longues la font échouer.
+SHORT = "Tu es Atlas, un assistant IA local. Réponds en français."
+
 MISREAD = """LA PERSONNE DIT QUE TA RÉPONSE PRÉCÉDENTE N'ALLAIT PAS. Ne te justifie pas et ne répète pas cette réponse. Relis sa demande de départ et ce qu'elle vient d'ajouter, trouve ce qui a été mal compris, puis donne directement la bonne réponse."""
 
 ABOUT = re.compile(
@@ -45,6 +48,9 @@ HARD = re.compile(r"\b(?:pourquoi|compar\w+|analys\w+|demontr\w+|prouv\w+|raison
 EASY = re.compile(r"^(?:bonjour|salut|coucou|merci|ok|oui|non|bonsoir|hello|test|traduis|corrige l orthographe)\b.{0,25}$")
 FILES = re.compile(r"\b(?:fichiers?|documents?|pdf|word|docx|excel|xlsx|csv|tableaux?|tableurs?|feuille|powerpoint|pptx|diapo\w*|presentation|zip|archive|graphiques?|courbes?|diagrammes?|schemas?|organigramme|pages?|site|html|css|svg|mermaid|jeux?|scripts?|programmes?|code\w*"
                    r"|applis?|applications?|rapports?|lettres?|courriers?|cv|factures?|contrats?|devis|dessin\w*|logos?|animations?|export\w*|telecharg\w*|enregistr\w*|cree\w*|creer|crees|fabriqu\w*|gener\w*|convert\w*|transform\w*|refai\w*|refais|modifi\w*|ajout\w*|ecri\w*|redig\w*|led|leds|esp32|arduino|python|javascript)\b")
+
+DATE = re.compile(r"\b(?:date|aujourd hui|demain|hier|quel jour|cette (?:semaine|annee)|ce mois|en quelle annee sommes)\b")
+NAMED = re.compile(r"\b(?:fichiers?|pdf|word|docx|excel|xlsx|csv|tableurs?|powerpoint|pptx|diapo\w*|zip|graphiques?|courbes?|diagrammes?|organigramme|site|pages? web|html|svg|mermaid|cv|factures?)\b")
 
 
 def plain(text):
@@ -73,6 +79,11 @@ def wants_files(text, history=()):
     """Le mode d'emploi complet des fichiers sert-il ? Oui aussi quand la réponse d'avant contenait un fichier ou du code."""
     last = next((h["content"] for h in reversed(history) if h["role"] == "assistant"), "")
     return bool(FILES.search(plain(text))) or "```" in last
+
+
+def names_file(text):
+    """La demande nomme-t-elle un vrai fichier ? Plus strict que ``wants_files``, pour une toute petite IA."""
+    return bool(NAMED.search(plain(text)))
 
 
 def atlas_context(text, limit=3600, history=()):

@@ -2,8 +2,11 @@
 
 v0.51.0 : le circuit vit. Un bouton est appuyé pendant l'essai, le jour tombe sur une photorésistance, un moteur est branché, une carte programmable
 consomme et commande ses sorties (``essai.py``). Le programme lui-même n'est pas exécuté, et la réponse le dit : Atlas ne fait jamais semblant.
+v0.71.0 : moteurs, piles, coups de tension et tolérances des pièces (``reel.py``).
 Les modèles sont génériques : les ordres de grandeur sont justes, pas la dernière décimale.
 """
+import functools
+import hashlib
 import json
 import re
 import subprocess
@@ -15,13 +18,14 @@ from .circuit import number
 from .essai import Bench, supplies
 from .kicad import NO_WINDOW
 from .pieces import PIECES
+from .reel import BREAK, Spread, esr, motor, robust
 from .verdict import report
 
 MODELS = """.model DGEN D(IS=14n N=1.8 RS=0.03 CJO=15p BV=1000)
 .model DSIG D(IS=2.5n N=1.75 RS=0.6 CJO=4p BV=100)
 .model DSCH D(IS=2u N=1.1 RS=0.05 CJO=110p BV=40)
-.model QNPN NPN(IS=2e-14 BF=290 VAF=70 CJE=11p CJC=4p TF=0.4n RB=10 RC=1)
-.model QPNP PNP(IS=2e-14 BF=290 VAF=50 CJE=11p CJC=4p TF=0.6n RB=10 RC=1)
+.model QNPN NPN(IS=2e-14 BF={gain:.0f} VAF=70 CJE=11p CJC=4p TF=0.4n RB=10 RC=1)
+.model QPNP PNP(IS=2e-14 BF={gain:.0f} VAF=50 CJE=11p CJC=4p TF=0.6n RB=10 RC=1)
 .model QPOW NPN(IS=1e-12 BF=50 VAF=100 RC=0.1 RB=2)
 .model MPOW NMOS(LEVEL=1 VTO=1.7 KP=40 LAMBDA=0.01 RD=0.01 RS=0.01)
 .model MSIG NMOS(LEVEL=1 VTO=2.0 KP=0.25 LAMBDA=0.01 RD=0.8 RS=0.8)
@@ -35,13 +39,15 @@ MODELS = """.model DGEN D(IS=14n N=1.8 RS=0.03 CJO=15p BV=1000)
 LEDS = {"rouge": 1.8, "red": 1.8, "orange": 2.0, "jaune": 2.0, "yellow": 2.0, "verte": 2.1, "vert": 2.1, "green": 2.1, "bleue": 3.0, "bleu": 3.0, "blue": 3.0, "blanche": 3.0, "blanc": 3.0, "white": 3.0}
 
 
-def _led(value):
+def _led(value, spread):
     drop = next((v for k, v in LEDS.items() if k in value.lower()), 1.9)
+    drop = spread.drop(drop)
     return f"D(IS={20e-3 / 2.718281828 ** (drop / (2.0 * 0.02585)):.4g} N=2.0 RS=3)"          # 20 mA à la tension habituelle de cette couleur
 
 
-def netlist(circuit, chosen=None, driven=None):
-    """(texte SPICE, notes, pièces ignorées, nœuds, banc d'essai). ``chosen`` : réglages de l'essai choisis par la personne."""
+def netlist(circuit, chosen=None, driven=None, spread=None):
+    """(texte SPICE, notes, pièces ignorées, nœuds, banc d'essai). ``chosen`` : réglages de l'essai choisis par la personne. ``spread`` : pièces un peu différentes de leur valeur écrite."""
+    spread = spread or Spread()
     owner = {(r, n): net for net, ends in circuit["liaisons"].items() for r, n in ends}
     node = lambda net: "0" if net == "GND" else "n_" + re.sub(r"\W", lambda m: f"_{ord(m[0]):x}_", net.lower())
     names = {n: node(n) for n in circuit["liaisons"]}
@@ -51,18 +57,19 @@ def netlist(circuit, chosen=None, driven=None):
         ref, kind, sim, value = p["ref"], p["type"], PIECES[p["type"]]["sim"], p["valeur"]
         at = lambda n: names[owner[ref, n]] if (ref, n) in owner else f"libre_{ref.lower()}_{n.lower()}"
         v = number(value)
+        v = spread.value(kind, v) if v and kind in ("resistance", "photoresistance", "thermistance", "condensateur", "condensateur_polarise", "inductance", "potentiometre") else v
         if kind in ("photoresistance", "thermistance"):
             lines.append(f"B{ref} {at('1')} {at('2')} I = V({at('1')},{at('2')})/({bench.varying(ref, v)})")
         elif sim == "R":
             lines.append(f"R{ref} {at('1')} {at('2')} {v:g}")
         elif sim == "C":
-            lines.append(f"C{ref} {at('1')} {at('2')} {v:g}")
+            lines.append(f"C{ref} {at('1')} m_{ref} {v:g}\nR{ref} m_{ref} {at('2')} {esr(v):g}" if kind == "condensateur_polarise" else f"C{ref} {at('1')} {at('2')} {v:g}")
         elif sim == "L":
             lines.append(f"L{ref} {at('1')} m_{ref} {v:g}\nR{ref} m_{ref} {at('2')} 0.5")
         elif sim in ("D", "DS", "LED", "DZ"):
             model = {"D": "DSIG" if kind == "diode_signal" else "DGEN", "DS": "DSCH"}.get(sim) or "D" + ref
             if sim == "LED":
-                extra.append(f".model {model} {_led(value)}")
+                extra.append(f".model {model} {_led(value, spread)}")
             if sim == "DZ":
                 extra.append(f".model {model} D(IS=2n N=1.7 RS=5 BV={number(value) or 5.1:g} IBV=5m)")
             lines.append(f"D{ref} {at('2')} {at('1')} {model}")
@@ -137,22 +144,30 @@ def netlist(circuit, chosen=None, driven=None):
             skipped.append(f"les messages de {ref} ({PIECES[kind]['label']})")
         elif sim not in ("CONN", "NONE"):
             skipped.append(f"{ref} ({PIECES[kind]['label']})")
+        if kind in BREAK:                                                # une bobine coupée d'un coup : la tension monte jusqu'à la casse
+            high, low = {"transistor_npn": "13", "transistor_pnp": "31", "mosfet_n_petit": "31", "mosfet_p": "32"}.get(kind, "23")
+            lines.append(f"D{ref}V {at(low)} {at(high)} DV{ref}\nE{ref}V n_pic_{ref} 0 {at(high)} {at(low)} 1")
+            extra.append(f".model DV{ref} D(IS=1e-15 N=3 RS=1 BV={BREAK[kind] * 1.2:g} IBV=1m)")
     for ref, load in bench.loads.items():
-        if load["ampères"] > 0:
+        if load["ampères"] > 0 and load["moteur"]:
+            lines.append(motor(ref, names[load["de"]], names[load["vers"]], load["volts"], load["ampères"]))
+        elif load["ampères"] > 0:
             lines.append(f"R{ref}Z {names[load['de']]} {names[load['vers']]} {load['volts'] / load['ampères']:g}")
     sources = bench.sources
     if not sources:
         raise ValueError("Atlas ne sait pas quelle tension appliquer. Écris-la dans la colonne « Volts » d'un fil, par exemple 5 pour 5V.")
     for net, volts in sources.items():                                   # alimentation montée en 10 µs, comme un vrai branchement
-        wave = bench.wave(net, volts) if net in bench.controls else f"PWL(0 0 10u {volts:g})"
-        lines.append(f"V_{names[net]} src_{names[net]} 0 {wave}\nR_{names[net]} src_{names[net]} {names[net]} 0.05")
+        _, real, ohms = bench.supply(net, volts)
+        real = spread.supply(real)
+        wave = bench.wave(net, real) if net in bench.controls else f"PWL(0 0 10u {real:g})"
+        lines.append(f"V_{names[net]} src_{names[net]} 0 {wave}\nR_{names[net]} src_{names[net]} {names[net]} {ohms:g}")
     if not any(PIECES[p["type"]]["sim"] not in ("", "CONN", "NONE", "SHORT") or p["type"] in BOARDS for p in circuit["composants"]):
         raise ValueError("Ce circuit ne contient rien qu'Atlas sache simuler.")
     for n in names.values():
         if n != "0":
             lines.append(f"Rfuite_{n} {n} 0 1e10")                        # évite un nœud sans référence quand une puce est retirée
     step = bench.duration / 2000
-    text = "\n".join(["* " + re.sub(r"[^\x20-\x7e]", "?", circuit["nom"]), MODELS.strip(), *extra, *lines, ".options reltol=0.003 method=gear", ".save all " + " ".join(probes).lower(),
+    text = "\n".join(["* " + re.sub(r"[^\x20-\x7e]", "?", circuit["nom"]), MODELS.strip().replace("{gain:.0f}", f"{spread.gain():.0f}"), *extra, *lines, f".options reltol=0.003 method=gear temp={spread.temp}", ".save all " + " ".join(probes).lower(),
                       f".tran {step:g} {bench.duration:g} 0 {step:g} uic", ".end"])
     return text, notes, skipped, names, bench
 
@@ -186,9 +201,9 @@ def _ne555(ref, at):
                       f"B{ref}D x_{ref} 0 V = 1-V(q_{ref})", f"S{ref} {dis} {g} x_{ref} 0 SWDI", f"R{ref}V {v} {g} 3k"])
 
 
-def simulate(circuit, library, run=None, chosen=None, folder=None, driven=None):
+def simulate(circuit, library, run=None, chosen=None, folder=None, driven=None, spread=None):
     """Lance la simulation dans un programme à part. Renvoie le verdict, les courbes, les valeurs finales et les remarques."""
-    text, notes, skipped, names, bench = netlist(circuit, chosen, driven)
+    text, notes, skipped, names, bench = netlist(circuit, chosen, driven, spread)
     if not library:
         raise ValueError("ngspice manque dans ton KiCad : réinstalle KiCad avec son simulateur.")
     source = Path(folder) / "simulation.cir"
@@ -206,3 +221,9 @@ def simulate(circuit, library, run=None, chosen=None, folder=None, driven=None):
     if "erreur" in data:
         raise ValueError("Le simulateur n'a pas pu calculer ce circuit. (Détail : " + data["erreur"][:300] + ")")
     return report(circuit, data, names, notes, skipped, bench)
+
+
+def variations(circuit, library, nominal, run=None, chosen=None, folder=None, say=lambda *_: None):
+    """Le même essai avec des pièces décalées dans leurs tolérances, une alimentation à 5 % près, et de 5 à 45 °C. None si aucun calcul n'aboutit."""
+    seed = hashlib.sha256(json.dumps([circuit["composants"], circuit["liaisons"]], sort_keys=True).encode()).hexdigest()[:12]      # mêmes essais à chaque fois
+    return robust(functools.partial(simulate, circuit, library, run, chosen, folder, None), nominal, seed, say)

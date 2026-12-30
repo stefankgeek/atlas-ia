@@ -33,7 +33,9 @@ dialog[open]{position:absolute!important;margin:20px auto!important;max-height:n
   PREPARE["avant-apres"]=async()=>{await agentPanel.show("c".repeat(12));document.querySelector(".agent-diff").open=true;await new Promise(r=>setTimeout(r,800))};
   for(const id of ["programme-atlas","programme-installer"])PREPARE[id]=async()=>{await agentPanel.show("");document.getElementById("program-panel").open=true;await new Promise(r=>setTimeout(r,800))};
   PREPARE["suivre-travail"]=()=>agentPanel.show("a".repeat(12));
-  for(const id of ["pcb-corriger","pcb-simulation","pcb-gerber"])PREPARE[id]=async()=>{await pcb.launch();await pcb.enter((await api("/api/pcb")).projets[0].id)};
+  for(const id of ["pcb-corriger","pcb-simulation","pcb-realiste","pcb-gerber"])PREPARE[id]=async()=>{await pcb.launch();await pcb.enter((await api("/api/pcb")).projets[0].id)};
+  PREPARE["diagnostic-console"]=async()=>{localStorage.setItem("atlas-diagnostic","");await savoir.launch("","switch");
+    for(const t of ["Elle ne charge pas","Non","Non"])[...document.querySelectorAll("#savoir-diagnostic .diag-step button")].find(b=>b.textContent===t).click();scrollTo(0,0)};
   PREPARE["pcb-programme"]=async()=>{await pcb.launch();await pcb.enter((await api("/api/pcb")).projets.find(p=>p.nom==="Lampe de nuit").id);document.querySelector("#pcb-programme details").open=true};
   PREPARE["pcb-bibliotheque"]=async()=>{await pcb.launch();await pcb.enter((await api("/api/pcb")).projets[0].id);$("pcb-find-text").value="capteur de pression";$("pcb-find").requestSubmit();
     for(let i=0;i<50&&!$("pcb-found").children.length;i++)await new Promise(r=>setTimeout(r,100))};

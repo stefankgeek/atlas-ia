@@ -58,7 +58,7 @@ class Guide:
     def _level(self, s):
         """Niveaux du chat (v0.22.0). Le niveau actif vit dans l'interface : il revient à « Normal » à chaque ouverture."""
         view = self.state.uncensored_view(s["models"])
-        return {"done": "niveau" in self.config["reached"], "connected": s["connected"], "model": view["model"], "recommended": view["recommended"],
+        return {"done": "niveau" in self.config["reached"], "connected": s["connected"], "model": view["model"], "recommended": view["recommended"], "stronger": view["stronger"],
                 "download": s["download"]}
 
     def _online(self):

@@ -764,17 +764,17 @@ def card(meta):
     return {k: meta[k] for k in ("id", "name", "kind", "size", "thumb", "excerpt") if k in meta}
 
 
-def context_block(files, budget):
+def context_block(files, budget, query=""):
     """Texte des fichiers joints pour le modèle, partagé équitablement dans le budget de caractères."""
     if not files:
         return "", []
-    share = max(800, budget // len(files))
+    from .reprise import passages, shares
     parts, notes = [], []
-    for f in files:
+    for f, share in zip(files, shares([len(f["text"]) for f in files], budget)):
         text = f["text"]
         cut = len(text) > share
-        parts.append(f"### {f['name']} ({f['kind']}, {f['chars']} caractères)\n{text[:share]}"
-                     + ("\n[… suite tronquée faute de contexte]" if cut else ""))
+        parts.append(f"### {f['name']} ({f['kind']}, {f['chars']} caractères)\n{passages(text, share, query)}"
+                     + ("\n[… suite tronquée faute de contexte : tu n'as pas lu tout ce fichier, dis-le si cela compte]" if cut else ""))
         if cut:
             notes.append(f"{f['name']} : seuls {share} caractères sur {f['chars']} ont tenu dans le contexte du modèle.")
     return "\n\n".join(parts), notes

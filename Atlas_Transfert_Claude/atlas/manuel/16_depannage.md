@@ -36,12 +36,14 @@ Conseil: Pour une question difficile, essaie une IA en ligne gratuite : ton PC n
 ## memoire-insuffisante | Mémoire insuffisante
 ouvre: catalogue-open
 montre: #catalogue-hardware
-questions: mémoire insuffisante ; out of memory ; pas assez de ram ; le modèle ne se charge pas ; cuda out of memory
+questions: mémoire insuffisante ; strata.exe ; vmmem ; out of memory ; failed to allocate ; vulkan ; erreur http 500 ; pas assez de ram ; le modèle ne se charge pas ; cuda out of memory
 mots: mémoire insuffisante oom ram vram erreur
 voir: catalogue economie-vram contexte
 Le modèle demande plus de mémoire que ton PC n'en a de libre.
+Pourquoi: Un jeu, un autre moteur d'IA ou Docker (vmmem) occupe parfois la mémoire. Atlas mesure la place libre, réduit le contexte, puis partage l'IA avec le processeur. Une ligne sous la réponse le dit et nomme ces programmes.
 Comment: Ferme les programmes lourds. | Installe un modèle plus petit depuis le « Catalogue IA ». | Coche « Économiser la mémoire de la carte ». | Réduis le contexte.
 Exemple: Avec 8 Go de mémoire, reste sous 3 Go de modèle.
+Conseil: Atlas garde les réglages réduits 30 minutes. Pour les oublier plus vite, ferme le programme gourmand et redémarre Atlas.
 
 ## port-occupe | « Port 11435 occupé »
 ouvre: settings-open

@@ -14,6 +14,7 @@ function onSwitch(on,title,done){const l=el("label","brick-switch"),i=el("input"
   const TIME={0:"Toujours, à chaque ouverture d'Atlas"},call=(path,body)=>api("/api/parc/"+path,body);
   const STATE={sans:"Allumé, mais Atlas n'y est pas ouvert, ou sa version est trop ancienne.",ancien:"Son Atlas n'a pas la même version : mets-le à jour."};
   let data=null,busy=false,asking="",slider=null,lent="",drawn="",links="",chats=null;
+  const relay=$("pc-relay-box");             // déplacée dans « Ce que ce PC prête » quand il prête
   const say=t=>{$("pc-feedback").textContent=t||""};
   const act=(path,body)=>async()=>{say("");try{await call(path,body)}catch(e){say(e.message)}drawn="";await poll()};
   function end(t){return t?"jusqu'au "+when(t):"à chaque fois qu'Atlas y est ouvert"}
@@ -66,8 +67,9 @@ function onSwitch(on,title,done){const l=el("label","brick-switch"),i=el("input"
     const j=d.joined,k=JSON.stringify(j);if(k===lent||$("pc-lent").contains(document.activeElement)&&document.activeElement.type==="range")return;lent=k;
     if(!j){$("pc-lent").replaceChildren(el("p","hint","Ce PC ne prête rien en ce moment."));return}
     const free=el("label","memory-toggle"),box=el("input");box.type="checkbox";box.checked=j.limits.libre;box.onchange=()=>act("preter",{limits:{libre:box.checked}})();free.append(box," Seulement quand personne ne se sert de ce PC");
+    const go=relay.querySelector("input");go.checked=j.relay.on;go.onchange=()=>act("preter",{releve:go.checked})();relay.classList.remove("hidden");
     $("pc-lent").replaceChildren(el("p","","Ce PC prête sa puissance à « "+(j.to||j.host)+" », "+(j.end?end(j.end):"à chaque fois qu'Atlas est ouvert ici")+"."+(j.running?"":state.status?.paused?" Tout est arrêté : appuie sur « Reprendre » pour le relancer.":" Le prêt est arrêté : rouvre Atlas pour reprendre.")),
-      powerSlider(j.limits.puissance||50,"Puissance prêtée au plus",v=>act("preter",{limits:{puissance:v}})()),free,button("Ne plus prêter ce PC",act("quitter",{}),"secondary danger"));
+      powerSlider(j.limits.puissance||50,"Puissance prêtée au plus",v=>act("preter",{limits:{puissance:v}})()),free,...(j.end?[]:[relay]),...(j.relay.text?[el("p","hint",j.relay.text)]:[]),button("Ne plus prêter ce PC",act("quitter",{}),"secondary danger"));
   }
   /** Une demande vient d'arriver : elle s'affiche par-dessus tout le reste. */
   function incoming(i){

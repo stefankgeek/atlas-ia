@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 299 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 126 mots.
+Les 303 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 128 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -13,14 +13,14 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 - **[Bien démarrer](#theme-01_demarrer)** : [Par où commencer ?](#premiers-pas), [Où se trouve chaque outil ?](#menu), [Choisir les couleurs d'Atlas](#apparence), [Choisir le dossier des téléchargements](#telechargements-reglages), [Le Mode expert](#mode-expert), [Configuration : la puissance d'Atlas](#configuration), [Choisir quand Atlas apprend](#configuration-apprentissage), [Extrême : apprendre sans pause](#extreme), [Changer de puissance à certaines heures](#configuration-horaire), [Protéger mon PC de la chaleur](#protection-pc), [Garder Windows fluide](#windows-fluide), [Tout arrêter d'un coup](#tout-arreter), [Tout installer en une fois](#tout-installer), [Vérifier et réparer Atlas](#verifier-reparer), [L'adresse IP de ce PC](#adresse-ip), [Une seule fenêtre d'Atlas à la fois](#une-seule-fenetre), [L'adresse et le port de l'interface d'Atlas](#adresse-interface), [Où sont mes données ?](#dossier-donnees), [Sauvegarder mes données](#sauvegarder), [Mettre Atlas à jour](#mises-a-jour), [Le fichier .env](#jeton-github), [Les jauges CPU, GPU, RAM et VRAM](#charge-pc), [Le noyau : tes appareils et ce qu'ils font](#noyau), [Atlas Neural Live : voir Atlas travailler en 3D](#neural-live), [Voir ce que fait Atlas en direct](#activite), [La fenêtre noire qui s'ouvre avec Atlas](#fenetre-noire), [Désinstaller Atlas](#desinstaller), [Reprendre mes données après une réinstallation](#reprendre-donnees)
 - **[Le chat](#theme-02_chat)** : [Poser une question](#poser-question), [Garder le fil d'une discussion](#coherence-discussion), [D'où viennent M1, M2 et S1](#documents-cites), [Demander une vraie photo ou un brochage](#photo-originale), [Faire un calcul sans IA](#calcul-direct), [Un calcul demandé avec tes mots](#calcul-reconnu), [Ouvrir et cacher les options du message](#options-message), [Choisir l'IA qui répond](#modele-chat), [Mode Généraliste ou Développeur](#mode-chat), [Style de réponse](#style-reponse), [Agents et skills dans le chat](#agent-chat), [Recherche Internet dans le chat](#internet-chat), [Le mode Réflexion](#reflexion), [La réflexion automatique](#reflexion-automatique), [Quand Atlas répond à côté](#comprendre-demande), [« Cette fois c'est bon, retiens-le »](#retiens-le), [La case Mémoire](#memoire-chat), [Le niveau : Normal, Non censuré ou Extrême](#non-censure), [La case Connecteurs](#connecteurs-chat), [La case Experts réseau](#experts-reseau), [Le travail à plusieurs](#travail-a-plusieurs), [Joindre un fichier ou une image](#joindre-fichier), [Quels fichiers Atlas sait lire et créer](#formats-fichiers), [Créer un PDF, un Word ou une archive](#creer-document), [Télécharger un fichier, compressé ou non](#telecharger), [Ouvrir un fichier protégé par un mot de passe](#fichier-protege), [Faire lire une image à Atlas](#images-vision), [Retenir ce que montre une image](#retenir-image), [Dicter et écouter les réponses](#dicter), [Installer une belle voix](#belles-voix), [Changer ou désinstaller la voix](#changer-voix), [Faire lire Atlas avec ma voix](#ma-voix), [Mes fichiers](#mes-fichiers), [Retrouver une conversation](#retrouver-conversation), [Exporter ou supprimer une conversation](#exporter-conversation), [Ouvrir le code à droite](#code-a-droite), [Le panneau d'aperçu](#apercu-artefact), [Une conversation éphémère](#conversation-ephemere), [Partager une conversation](#partager-conversation)
 - **[Pages web et sites](#theme-02b_pages)** : [Créer une belle page web](#page-web), [Changer le style et les couleurs d'une page](#page-style), [S'inspirer d'un site que tu aimes](#page-ambiance), [Modifier une page à la souris](#page-retoucher), [Vérifier qu'une page est lisible](#page-controle), [Faire un site de plusieurs pages](#page-site)
-- **[Modèles et moteur local](#theme-03_modeles)** : [Choisir et installer une IA locale](#catalogue), [Choisir la meilleure IA pour mon PC](#meilleure-ia), [Chercher une autre IA](#chercher-ia), [Les bits : la précision de ton IA](#bits-ia), [Ajouter une source d'IA](#sources-ia), [Le second moteur : Qwen4 et les IA en plusieurs fichiers](#second-moteur), [Utiliser une IA déjà sur un disque](#ajouter-gguf), [Mettre à jour mes IA](#maj-ia), [Garder les fichiers d'origine des IA](#fichiers-origine), [Mes IA installées](#mes-ia), [Retrouver mes IA sur un nouveau PC](#ia-nouveau-pc), [Copier une IA depuis un autre PC](#ia-autres-pc), [Choisir l'IA par défaut](#ia-par-defaut), [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi), [Donner une IA à un sujet](#ia-par-sujet), [Comparer deux IA](#comparer-ia), [Supprimer une IA du PC](#supprimer-ia), [Le moteur Ollama](#moteur-ollama), [Le matériel détecté](#materiel-detecte), [Choisir la carte graphique](#carte-graphique), [Vulkan ou ROCm pour les cartes AMD](#moteur-amd), [Économiser la mémoire de la carte](#economie-vram), [Mesurer la vitesse de l'IA](#mesurer-vitesse), [Installer un modèle précis](#installer-par-nom), [Contexte maximal](#contexte), [Réponse maximale](#reponse-maximale)
+- **[Modèles et moteur local](#theme-03_modeles)** : [Choisir et installer une IA locale](#catalogue), [Choisir la meilleure IA pour mon PC](#meilleure-ia), [Se servir d'une toute petite IA](#petite-ia), [Chercher une autre IA](#chercher-ia), [Les bits : la précision de ton IA](#bits-ia), [Ajouter une source d'IA](#sources-ia), [Le second moteur : Qwen4 et les IA en plusieurs fichiers](#second-moteur), [Utiliser une IA déjà sur un disque](#ajouter-gguf), [Mettre à jour mes IA](#maj-ia), [Garder les fichiers d'origine des IA](#fichiers-origine), [Mes IA installées](#mes-ia), [Retrouver mes IA sur un nouveau PC](#ia-nouveau-pc), [Copier une IA depuis un autre PC](#ia-autres-pc), [Choisir l'IA par défaut](#ia-par-defaut), [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi), [Donner une IA à un sujet](#ia-par-sujet), [Comparer deux IA](#comparer-ia), [Supprimer une IA du PC](#supprimer-ia), [Le moteur Ollama](#moteur-ollama), [Le matériel détecté](#materiel-detecte), [Choisir la carte graphique](#carte-graphique), [Vulkan ou ROCm pour les cartes AMD](#moteur-amd), [Économiser la mémoire de la carte](#economie-vram), [Mesurer la vitesse de l'IA](#mesurer-vitesse), [Installer un modèle précis](#installer-par-nom), [Contexte maximal](#contexte), [Réponse maximale](#reponse-maximale)
 - **[IA en ligne](#theme-04_en_ligne)** : [Autoriser ou couper les IA en ligne](#enligne-activer), [Ajouter la clé d'un hébergeur gratuit](#cle-hebergeur), [Le Routeur Atlas](#routeur), [Les limites gratuites](#quotas), [Les leçons apprises en ligne](#lecons)
 - **[Direction d'Atlas](#theme-05_direction)** : [Appliquer ma direction](#direction-activer), [La mission](#mission), [Les objectifs](#objectifs), [Les règles « Toujours » et « Jamais »](#regles), [Ton, longueur et franchise](#caractere), [L'autonomie d'Atlas](#autonomie-skills), [Envoyer ma direction aux IA en ligne](#direction-en-ligne), [Essayer et revenir en arrière](#direction-essayer)
 - **[Mémoire](#theme-06_memoire)** : [Comment Atlas apprend vraiment](#facons-apprendre), [Ajouter une connaissance](#ajouter-note), [Importer des documents](#importer-documents), [Retrouver, modifier ou supprimer une note](#filtrer-notes), [La mémoire personnelle](#souvenirs), [Ajouter un souvenir](#ajouter-souvenir), [Écrire mon propre style](#style-personnalise)
 - **[Skills et agents](#theme-07_skills)** : [Trouver et activer un skill ou un agent](#skills-activer), [Créer un skill ou un agent dans la discussion](#creer-discussion), [Écrire soi-même un skill ou un agent](#skill-creer), [Les skills, l'IA et les droits d'un agent](#creer-agent), [Choisir l'agent qui fait un travail](#agent-travail), [Essayer une fiche avant de l'ajouter](#essayer-fiche), [Ajouter un skill ou un agent depuis un fichier](#fiche-fichier), [Laisser Atlas créer ses skills tout seul](#evolution-skills), [Demander un skill ou un agent à Atlas](#demander-skill), [Skills conseillés pour un projet](#proposer-skills-projet), [Le choix automatique des skills](#choix-automatique), [Indexer les skills et agents](#index-skills), [Importer des skills depuis GitHub](#skills-github)
 - **[Studio et projets](#theme-08_studio)** : [Créer un programme avec le Studio](#studio-projet), [Corriger un code existant](#studio-corriger), [Demander l'avis d'autres PC](#studio-options), [Autoriser des bibliothèques externes](#studio-bibliotheques), [Retrouver un projet du Studio](#studio-resultats), [Docker, le bac à sable](#docker), [Créer et régler un projet](#projet-reglages), [Ajouter des fichiers à un projet](#projet-fichiers), [La mémoire d'un projet](#projet-memoire), [Exporter, importer ou archiver un projet](#projet-exporter)
-- **[Atelier PCB](#theme-08b_pcb)** : [Créer une carte électronique](#atelier-pcb), [Créer un PCB dans la discussion](#pcb-discussion), [Installer KiCad](#installer-kicad), [Partir d'une photo ou d'un dessin de schéma](#pcb-image), [Corriger un circuit](#pcb-corriger), [Trouver un composant parmi les 20 000 de KiCad](#pcb-bibliotheque), [Télécharger le catalogue du commerce](#pcb-catalogue), [Trouver les pièces de ta carte et leur prix](#pcb-acheter), [Simuler un circuit](#pcb-simulation), [Essayer un vrai programme Arduino, Pico ou ESP32](#pcb-programme), [Obtenir les fichiers Gerber](#pcb-gerber), [Circuits en 230 V ou avec une batterie au lithium](#pcb-danger)
-- **[Savoir en électronique](#theme-08c_savoir)** : [Trouver une panne avec le Savoir technique](#savoir-technique), [Télécharger une bibliothèque de réparation](#savoir-bibliotheques), [Des sites d'électronique à faire apprendre](#savoir-sites)
+- **[Atelier PCB](#theme-08b_pcb)** : [Créer une carte électronique](#atelier-pcb), [Créer un PCB dans la discussion](#pcb-discussion), [Installer KiCad](#installer-kicad), [Partir d'une photo ou d'un dessin de schéma](#pcb-image), [Corriger un circuit](#pcb-corriger), [Trouver un composant parmi les 20 000 de KiCad](#pcb-bibliotheque), [Télécharger le catalogue du commerce](#pcb-catalogue), [Trouver les pièces de ta carte et leur prix](#pcb-acheter), [Simuler un circuit](#pcb-simulation), [Une simulation avec des pièces comme en vrai](#pcb-realiste), [Essayer un vrai programme Arduino, Pico ou ESP32](#pcb-programme), [Obtenir les fichiers Gerber](#pcb-gerber), [Circuits en 230 V ou avec une batterie au lithium](#pcb-danger)
+- **[Savoir en électronique](#theme-08c_savoir)** : [Trouver une panne avec le Savoir technique](#savoir-technique), [Dépanner une console pas à pas](#diagnostic-console), [Télécharger une bibliothèque de réparation](#savoir-bibliotheques), [Des sites d'électronique à faire apprendre](#savoir-sites)
 - **[Explorateur et apprentissage web](#theme-09_web)** : [Apprendre un site entier](#apprendre-site), [Suivre la lecture d'un site](#apprendre-site-suivi), [Régler la lecture des sites](#apprendre-site-reglages), [Lancer une exploration](#explorateur-lancer), [Apprendre sur Internet : fiches et méthodes avec leurs sources](#explorateur-fiches), [Explorer régulièrement](#explorateur-horaires), [Les sites permis et interdits](#explorateur-sites), [Limiter le nombre de pages](#explorateur-pages), [La veille automatique (Apprentissage web)](#veille), [La lecture approfondie de tes thèmes](#veille-profonde), [Suivre ce qu'Atlas étudie](#veille-suivi), [Le rythme de la veille](#veille-rythme)
 - **[Professeur et examen](#theme-10_professeur)** : [Lancer une séance du Professeur](#professeur-seance), [Choisir la bonne réponse](#professeur-trancher), [Régler les séances](#professeur-regler), [Passer un examen](#examen-passer), [Régler l'examen](#examen-regler), [Ajouter mes propres questions](#ajouter-question-examen), [Comparer Atlas aux autres IA](#tableau-notes), [Lancer le tableau de notes](#tableau-passer), [Ajouter ChatGPT au tableau de notes](#tableau-coller)
 - **[Atlas apprend de ses erreurs](#theme-10b_erreurs)** : [Corriger Atlas dans la discussion](#corriger-atlas), [Refaire les exercices tirés de tes corrections](#reviser-erreurs), [« C'est vérifié »](#correction-verifiee)
@@ -29,7 +29,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 - **[Labo sécurité](#theme-13_labo)** : [Contrôler un appareil ou un site](#labo-appareils), [Chercher des failles dans mon code](#labo-code), [Comprendre un fichier inconnu](#labo-fichier), [Lire un rapport](#labo-rapports), [Les défis](#labo-defis)
 - **[Laboratoire neuronal](#theme-13b_labo_neuronal)** : [Fabriquer une variante d'une IA](#labo-neuronal), [Alléger une IA](#alleger-ia), [Mélanger deux IA](#melanger-ia), [Essayer une nouvelle architecture](#retirer-couches), [Savoir si une IA est meilleure](#noter-ia), [Utiliser une variante, ou revenir en arrière](#adopter-variante), [Les outils étudiés pour le labo](#outils-labo)
 - **[Plusieurs machines](#theme-14_reseau)** : [Activer ou désactiver un PC relié](#reseau-calcul), [Inscrire une machine à la main](#inscrire-machine), [Les ports utilisés par Atlas](#ports-reseau), [Limiter les ressources de ce PC](#cluster-ressources), [Brancher un autre moteur local](#moteur-externe), [Entraîner sur plusieurs PC](#cluster-entrainement), [Répartir un seul modèle sur plusieurs PC](#modele-reparti), [Configurer un rig : nom, adresse et cartes](#rig-reseau), [Budgets de mémoire du rig](#rig-memoire), [Atlas sur un téléphone Android](#android), [Utiliser Atlas depuis ton téléphone](#telephone-atlas), [Ce que ton téléphone a le droit de faire](#telephone-securite)
-- **[Mini-datacenter](#theme-14b_parc)** : [Réunir la puissance de tes appareils](#mini-datacenter), [Inviter un autre PC d'un clic](#parc-autres-pc), [Partager l'apprentissage entre tes PC](#savoir-partage), [Choisir la puissance prêtée, en %](#parc-puissance), [Ajouter un appareil au mini-datacenter](#parc-ajouter), [Faire tourner une IA sur plusieurs appareils](#parc-ia), [Choisir ce qu'un appareil prête](#parc-limites), [Entraîner de petits réseaux à plusieurs](#parc-reseaux), [Répartir les notes et les fiches entre tes machines](#parc-petites), [Prêter ce PC à un autre Atlas](#parc-rejoindre), [Faire calculer un iPhone ou un Android sans rien installer](#parc-telephone), [Sécurité et arrêt d'urgence du mini-datacenter](#parc-securite)
+- **[Mini-datacenter](#theme-14b_parc)** : [Réunir la puissance de tes appareils](#mini-datacenter), [Inviter un autre PC d'un clic](#parc-autres-pc), [Partager l'apprentissage entre tes PC](#savoir-partage), [Choisir la puissance prêtée, en %](#parc-puissance), [Quand une machine s'éteint](#parc-releve), [Ajouter un appareil au mini-datacenter](#parc-ajouter), [Faire tourner une IA sur plusieurs appareils](#parc-ia), [Choisir ce qu'un appareil prête](#parc-limites), [Entraîner de petits réseaux à plusieurs](#parc-reseaux), [Répartir les notes et les fiches entre tes machines](#parc-petites), [Prêter ce PC à un autre Atlas](#parc-rejoindre), [Faire calculer un iPhone ou un Android sans rien installer](#parc-telephone), [Sécurité et arrêt d'urgence du mini-datacenter](#parc-securite)
 - **[Connecteurs, disques et NAS](#theme-15_outils)** : [Ajouter un connecteur](#connecteurs-ajouter), [Autoriser ou bloquer un outil](#connecteurs-regles), [Ajouter un connecteur en ligne](#connecteur-en-ligne), [Installer ou créer un pack](#packs), [Où Atlas range ses fichiers](#ou-sont-mes-fichiers), [Déplacer les IA sur un autre disque](#deplacer-ia), [Garder une copie rapide d'une IA du NAS](#copie-rapide), [Utiliser un disque externe ou un NAS](#bibliotheque-externe), [Taille et rythme de l'archive](#bibliotheque-limites)
 - **[Dépannage](#theme-16_depannage)** : [« Aucun modèle » ou Atlas ne répond pas](#aucun-modele), [Contrôler et réparer le moteur des IA](#diagnostic-moteur), [Atlas est lent](#atlas-lent), [Mémoire insuffisante](#memoire-insuffisante), [« Port 11435 occupé »](#port-occupe), [Un téléchargement échoue](#telechargement-bloque), [Une mise à jour a été annulée](#maj-annulee), [Le micro ne marche pas](#micro-refuse), [Un autre PC refuse la connexion](#noeud-refuse), [Lire le journal de réparation](#journal)
 - **[Logiciels installés avec Atlas](#theme-17_logiciels)** : [La liste des logiciels installés avec Atlas](#logiciels-atlas), [Python et ses modules](#logiciel-python), [Ollama, le moteur des IA locales](#logiciel-ollama), [Ton IA locale (le modèle)](#logiciel-modele), [L'IA de vision, pour regarder les images](#logiciel-vision), [PyTorch, le moteur d'entraînement](#logiciel-pytorch), [WSL 2, le Linux intégré à Windows](#wsl), [Docker Desktop : l'installation pas à pas](#docker-desktop), [Le contrat et la licence de Docker](#docker-contrat), [Les images Docker d'Atlas](#docker-images), [Docker ne démarre pas : les pannes courantes](#docker-pannes), [Activer la virtualisation dans le BIOS](#virtualisation), [Redémarrer pendant l'installation](#redemarrage-installation), [Whisper, la dictée vocale](#logiciel-whisper), [Le navigateur d'Atlas et le contrôle du PC](#logiciel-acces), [7-Zip, pour les archives RAR et 7z](#logiciel-7zip), [Tailscale, pour ton téléphone](#logiciel-tailscale), [La lecture du texte des images et des scans](#logiciel-ocr), [Retirer un logiciel installé par Atlas](#desinstaller-logiciels)
@@ -942,11 +942,12 @@ Atlas relit ta demande avant de répondre, garde le début de la discussion en t
 - Écris comme tu parles : les fautes ne le gênent pas.
 - S'il est à côté, dis-le simplement : « non, ce n'est pas ce que je demande ». Il repart de ta question, dit ce qu'il a compris et corrige.
 - S'il s'est trompé, donne la bonne réponse : « non, c'est 3,3 V, pas 5 V ». Il en fait une fiche et un exercice.
+- S'il a trop simplifié ton code, dis-le : il relit l'original et doit nommer ce qu'il a perdu.
 - Si le deuxième essai est bon, appuie sur « Cette fois c'est bon, retiens-le ».
 
 **Exemple** : « que sais-tu faire ? » : il lit l'état réel de ton PC, pas la description d'un autre logiciel. « comment te donner accès à un dossier ? » : il lit la fiche des accès au lieu d'inventer.
 
-**Conseil** : « Ses progrès » compte les réponses à côté, semaine par semaine. Tes phrases n'y sont jamais gardées.
+**Conseil** : Si une IA répond en chinois alors que tu écris en français, Atlas lui redemande une fois la réponse en français. « Ses progrès » compte les réponses à côté, semaine par semaine. Tes phrases n'y sont jamais gardées.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/comprendre-demande.webp" alt="Capture : Quand Atlas répond à côté" width="620">
 
@@ -1005,11 +1006,12 @@ Le menu « Niveau » règle la liberté de ton d'Atlas dans le chat. Il revient 
 - « Non censuré » : presque tous les sujets, sans morale ; un danger réel est encore signalé.
 - « Extrême » : sans avertissement ni détour, y compris des sujets crus ou sombres et la fiction pour adultes. Atlas te demande de confirmer.
 - La première fois, accepte le téléchargement : Atlas propose la taille adaptée à ce PC.
+- Si une IA plus forte tient sur ton PC, le bandeau montre « Plus forte ». Accepte le téléchargement, puis appuie sur « Utiliser ».
 - Un bandeau reste affiché, rouge pour « Extrême ». Remets « Normal » pour retrouver ton modèle.
 
-**Exemple** : Carte de 16 Go : Qwen3 14B (9 Go). Carte de 8 Go : Qwen3 8B (5 Go). Petit PC sans carte : 0.6B ou 1.7B.
+**Exemple** : Carte de 16 Go : Qwen3 14B (9 Go). Carte de 8 Go : Qwen3 8B (5 Go). Petit PC sans carte : 0.6B ou 1.7B. Plus forte, au choix, pour une carte de 16 Go : Qwen3.8 27B compacte (12,7 Go).
 
-**Conseil** : Le guide « Premiers pas » explique aussi ces niveaux. Ce modèle n'est pas plus intelligent et se trompe plus souvent : vérifie ce qui touche à la santé, à l'argent ou à la loi. À tous les niveaux, Atlas a pour consigne de refuser d'aider à causer un tort grave à quelqu'un (armes, virus, piratage d'autrui) et tout contenu sexuel impliquant un mineur. Le Professeur, l'explorateur, le Labo, le Studio et l'entraînement gardent le modèle normal. Les connecteurs demandent toujours ton accord. Si tu changes de matériel, Atlas te propose une autre taille.
+**Conseil** : Le guide « Premiers pas » explique aussi ces niveaux. Ce modèle n'est pas plus intelligent et se trompe plus souvent : vérifie ce qui touche à la santé, à l'argent ou à la loi. À tous les niveaux, Atlas a pour consigne de refuser d'aider à causer un tort grave à quelqu'un (armes, virus, piratage d'autrui) et tout contenu sexuel impliquant un mineur. Le Professeur, l'explorateur, le Labo, le Studio et l'entraînement gardent le modèle normal. Les connecteurs demandent toujours ton accord. L'IA « Plus forte » peut remplir presque toute la carte : Atlas te prévient avant. Pour revenir à l'autre, ouvre « Mes IA installées » et appuie sur « Utiliser ». Si tu changes de matériel, Atlas te propose une autre taille.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/non-censure.webp" alt="Capture : Le niveau : Normal, Non censuré ou Extrême" width="620">
 
@@ -1089,9 +1091,9 @@ Glisse des fichiers sur la fenêtre d'Atlas : PDF, Word, Excel, PowerPoint, arch
 - Clique sur une miniature pour l'agrandir, ou sur sa croix pour la retirer.
 - Écris ce que tu veux en faire, puis envoie.
 
-**Exemple** : Joins un tableau Excel et demande « Fais un graphique des ventes par mois ».
+**Exemple** : Joins ton projet, puis écris plus tard « tu as trop simplifié le code » : Atlas relit les fichiers sans que tu les joignes de nouveau. Joins un tableau Excel et demande « Fais un graphique des ventes par mois ».
 
-**Conseil** : La miniature montre la première page, feuille ou diapositive. Atlas la dessine lui-même, sans Office : le contenu est le bon, la mise en page peut différer un peu. Pour les tableaux, Atlas calcule les sommes et les moyennes : elles sont exactes.
+**Conseil** : Si un fichier est trop long pour l'IA, elle en reçoit le plan, le début et les passages liés à ta demande, et « Remarques » le signale. La ligne « Fichiers relus » montre ceux repris d'un message précédent. La miniature montre la première page, feuille ou diapositive. Atlas la dessine lui-même, sans Office : le contenu est le bon, la mise en page peut différer un peu. Pour les tableaux, Atlas calcule les sommes et les moyennes : elles sont exactes.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/joindre-fichier.webp" alt="Capture : Joindre un fichier ou une image" width="620">
 
@@ -1626,6 +1628,25 @@ Atlas regarde ta carte graphique et ta mémoire, puis te conseille une seule IA.
 
 Voir aussi : [Choisir et installer une IA locale](#catalogue) · [Économiser la mémoire de la carte](#economie-vram) · [Atlas est lent](#atlas-lent)
 
+<a name="petite-ia"></a>
+### Se servir d'une toute petite IA
+
+Une toute petite IA (1,6 milliard de paramètres au plus, comme gemma3:1b) reçoit d'Atlas des consignes très courtes. Les longues lui font perdre le fil.
+
+**Pourquoi ?** Avec les consignes complètes, gemma3:1b répondait moins bien dans Atlas que toute seule.
+
+**Comment faire**
+
+- Rien à régler : Atlas lit la taille de l'IA.
+- Elle ne reçoit pas de skill ni d'agent choisi tout seul. Un agent que tu choisis dans la discussion sert toujours.
+- Le mode d'emploi des fichiers ne lui est donné que si ta demande nomme un fichier, par exemple « PDF » ou « Excel ».
+
+**Exemple** : « Combien font 48 × 37 ? » lui arrive presque seule. Avant, Atlas y joignait un agent et deux skills sans rapport.
+
+**Conseil** : Elle reste une toute petite IA : elle se trompe souvent. Prends-en une plus grande dès que ton PC le permet. Les IA plus grandes gardent les consignes complètes.
+
+Voir aussi : [Choisir et installer une IA locale](#catalogue) · [Le choix automatique des skills](#choix-automatique) · [Comparer Atlas aux autres IA](#tableau-notes)
+
 <a name="chercher-ia"></a>
 ### Chercher une autre IA
 
@@ -2084,7 +2105,7 @@ Le contexte est la quantité de texte que le modèle garde sous les yeux : la co
 
 **Exemple** : 4 096 tokens font environ 2 900 mots. 16 384 conviennent à un gros fichier joint.
 
-**Conseil** : Ce réglage revient à « Automatique » quand tu redémarres Atlas.
+**Conseil** : Si la mémoire est pleine, Atlas réduit le contexte de lui-même pendant 30 minutes. Ce réglage revient à « Automatique » quand tu redémarres Atlas.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/contexte.webp" alt="Capture : Contexte maximal" width="620">
 
@@ -2725,13 +2746,13 @@ Voir aussi : [Trouver et activer un skill ou un agent](#skills-activer)
 - Appuie sur « Bon choix » ou « Mauvais choix ». Sous une réponse, déplie « Skills et agent utilisés » pour faire pareil.
 - Un second appui retire ton avis.
 
-**Exemple** : Avec un petit modèle, mets 1 ou 2 : il a moins de texte à lire. Les profils spécialisés (architecture neuronale, évaluation indépendante, gestion mémoire, recherche, professeur, optimisation, diagnostic, bibliothèque, calcul distribué, énergie) sont sélectionnés sur les demandes explicites, sans droit d’action supplémentaire ni processus autonome lancé.
+**Exemple** : Avec un petit modèle, mets 1 ou 2 : il a moins de texte à lire. Une toute petite IA n'en reçoit aucun choisi tout seul. Les profils spécialisés (architecture neuronale, évaluation indépendante, gestion mémoire, recherche, professeur, optimisation, diagnostic, bibliothèque, calcul distribué, énergie) sont sélectionnés sur les demandes explicites, sans droit d’action supplémentaire ni processus autonome lancé.
 
 **Conseil** : Ton avis compte aussitôt, mais seulement pour les demandes proches. « Choisie 12 fois » ne veut pas dire « utile 12 fois » : seul ton avis compte comme une preuve. Une fiche éteinte n'est jamais rallumée.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/choix-automatique.webp" alt="Capture : Le choix automatique des skills" width="620">
 
-Voir aussi : [Indexer les skills et agents](#index-skills) · [Trouver et activer un skill ou un agent](#skills-activer) · [Agents et skills dans le chat](#agent-chat)
+Voir aussi : [Indexer les skills et agents](#index-skills) · [Trouver et activer un skill ou un agent](#skills-activer) · [Agents et skills dans le chat](#agent-chat) · [Se servir d'une toute petite IA](#petite-ia)
 
 <a name="index-skills"></a>
 ### Indexer les skills et agents
@@ -3164,7 +3185,28 @@ La simulation montre le circuit en marche : la LED s'allume, le relais colle, le
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/pcb-simulation.webp" alt="Capture : Simuler un circuit" width="620">
 
-Voir aussi : [Essayer un vrai programme Arduino, Pico ou ESP32](#pcb-programme) · [Corriger un circuit](#pcb-corriger) · [Obtenir les fichiers Gerber](#pcb-gerber)
+Voir aussi : [Une simulation avec des pièces comme en vrai](#pcb-realiste) · [Essayer un vrai programme Arduino, Pico ou ESP32](#pcb-programme) · [Corriger un circuit](#pcb-corriger) · [Obtenir les fichiers Gerber](#pcb-gerber)
+
+<a name="pcb-realiste"></a>
+### Une simulation avec des pièces comme en vrai
+
+Après « Simuler », Atlas refait l'essai jusqu'à 6 fois avec des pièces un peu différentes. Il dit si le circuit marche toujours, et ce qui change sinon.
+
+**Pourquoi ?** Une résistance marquée 10k ne fait jamais exactement 10k, et un condensateur chimique peut s'écarter de 20 %. Un circuit réglé trop juste marche une fois sur deux.
+
+**Comment faire**
+
+- Appuie sur « Simuler » et lis « Avec des pièces comme en vrai ».
+- Choisis ce qui alimente la carte : bloc stable, port USB, pile neuve ou presque vide, batterie.
+- Lis les alertes : une pile qui s'écroule, un transistor qui prend un coup de tension.
+
+**Exemple** : Enlève la diode en parallèle d'un relais. Atlas écrit que le transistor reçoit plus de 50 V à la coupure, alors qu'il en supporte 45.
+
+**Conseil** : Un moteur demande environ 5 fois son courant au démarrage, et Atlas en tient compte. Ces essais couvrent les tolérances habituelles, une alimentation à 5 % près et de 5 à 45 °C. Ils ne remplacent pas un essai réel : les parasites, les fils et les soudures ne sont pas simulés. Avec un vrai programme de carte, l'essai se fait une seule fois, avec les valeurs écrites.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/pcb-realiste.webp" alt="Capture : Une simulation avec des pièces comme en vrai" width="620">
+
+Voir aussi : [Simuler un circuit](#pcb-simulation) · [Essayer un vrai programme Arduino, Pico ou ESP32](#pcb-programme) · [Obtenir les fichiers Gerber](#pcb-gerber)
 
 <a name="pcb-programme"></a>
 ### Essayer un vrai programme Arduino, Pico ou ESP32
@@ -3254,7 +3296,30 @@ Voir aussi : [Obtenir les fichiers Gerber](#pcb-gerber) · [Créer une carte él
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/savoir-technique.webp" alt="Capture : Trouver une panne avec le Savoir technique" width="620">
 
-Voir aussi : [Télécharger une bibliothèque de réparation](#savoir-bibliotheques) · [Des sites d'électronique à faire apprendre](#savoir-sites) · [Créer une carte électronique](#atelier-pcb)
+Voir aussi : [Dépanner une console pas à pas](#diagnostic-console) · [Télécharger une bibliothèque de réparation](#savoir-bibliotheques) · [Des sites d'électronique à faire apprendre](#savoir-sites) · [Créer une carte électronique](#atelier-pcb)
+
+<a name="diagnostic-console"></a>
+### Dépanner une console pas à pas
+
+Atlas pose une question à la fois et s'arrête sur la pièce à contrôler. Il connaît les PlayStation 2 à 5, les Xbox 360, One et Series, la Switch, la 3DS, la Steam Deck, les manettes et les consoles à cartouches ou à disques.
+
+**Pourquoi ?** On commence par ce qui ne coûte rien, comme le câble ou la prise, avant de démonter ou d'acheter une pièce.
+
+**Comment faire**
+
+- Ouvre « Savoir technique » et descends à « Diagnostic pas à pas ».
+- Choisis ton appareil.
+- Réponds, ou écris ta mesure et appuie sur « Valider » : Atlas choisit la suite.
+- « Revenir » change ta dernière réponse.
+- « En parler à Atlas » prépare un message avec tout ce que tu as vérifié.
+
+**Exemple** : Switch qui ne charge pas : tu écris 5 V au testeur USB-C, et Atlas désigne le port ou la puce M92T36.
+
+**Conseil** : Aucune IA ne sert ici : tout vient des fiches, avec leurs sources. C'est une piste sérieuse, pas une certitude. Tes réponses restent sur ce PC : tu peux reprendre le lendemain. Un trait orange veut dire « soudure fine, atelier conseillé ». Un trait rouge veut dire « arrête-toi là ». Dans le chat, le bouton « Diagnostic pas à pas » apparaît sous la réponse quand la panne a son diagnostic.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/diagnostic-console.webp" alt="Capture : Dépanner une console pas à pas" width="620">
+
+Voir aussi : [Trouver une panne avec le Savoir technique](#savoir-technique) · [Télécharger une bibliothèque de réparation](#savoir-bibliotheques)
 
 <a name="savoir-bibliotheques"></a>
 ### Télécharger une bibliothèque de réparation
@@ -4532,7 +4597,7 @@ Si tu fais déjà tourner un autre serveur d'IA sur ce PC, Atlas peut l'utiliser
 
 **Exemple** : 8080 pour un serveur llama.cpp lancé avec ses réglages habituels.
 
-**Conseil** : Il doit proposer les adresses /v1/models et /v1/chat/completions. Pour Strata, installe d'abord le moteur depuis son dépôt officiel et démarre-le sur cette machine. Choisis le profil Strata, le port (8080 par défaut), les limites de contexte et de réponse compatibles avec ton installation, puis l'effort de réflexion. Enregistre et teste la liaison avant de sélectionner le modèle atlas-ext dans le chat. Si Strata exige une clé, définis ATLAS\_STRATA\_API\_KEY dans l'environnement du processus Atlas avant de le lancer. Atlas ne télécharge ni ne modifie les poids Strata. L'apprentissage Atlas reste distinct. Strata requiert normalement un GPU NVIDIA/AMD compatible (12 Go VRAM), 32 Go RAM et environ 80 Go de stockage selon les poids ; CPU seul : garde les moteurs habituels. Les réponses de ce moteur externe sont actuellement textuelles et non diffusées en continu dans Atlas. Ne charge pas deux modèles gourmands à la fois. Pour la mise à jour, arrête Strata, indique son dossier de confiance et confirme « Mettre à jour Strata ». Atlas lance le script local UPDATE.bat ou update.sh, suit son code de retour et n'élève pas les droits. Sous Windows, réponds aux demandes dans la console ; sous Linux, consulte le journal (si une interaction est nécessaire, lance le script manuellement). Une installation Git dont l'origine est reconnue peut récupérer le nouveau code ; une copie ZIP nécessite de télécharger séparément une nouvelle version du projet. Les mises à jour ne sont pas automatiques.
+**Conseil** : Il doit proposer les adresses /v1/models et /v1/chat/completions. Pour Strata, installe d'abord le moteur depuis son dépôt officiel et démarre-le sur cette machine. Choisis le profil Strata, le port (8080 par défaut), les limites de contexte et de réponse compatibles avec ton installation, puis l'effort de réflexion. Enregistre et teste la liaison avant de sélectionner le modèle atlas-ext dans le chat. Si Strata exige une clé, définis ATLAS\_STRATA\_API\_KEY dans l'environnement du processus Atlas avant de le lancer. Atlas ne télécharge ni ne modifie les poids Strata. L'apprentissage Atlas reste distinct. Strata requiert normalement un GPU NVIDIA/AMD compatible (12 Go VRAM), 32 Go RAM et environ 80 Go de stockage selon les poids ; CPU seul : garde les moteurs habituels. La réponse s'affiche au fur et à mesure et « Arrêter » la coupe. Les images passent si le moteur annonce que son IA les voit ; sinon, règle « Images » sur « Oui, cette IA voit ». Les outils des connecteurs passent aussi ; si le moteur les refuse, Atlas répond sans eux et le dit. Port 8080 déjà pris par un autre logiciel ? Démarre ton moteur sur un autre port, par exemple 8090, et écris le même ici. Une seule grande IA à la fois : quand ce moteur répond, Atlas décharge les siennes. L'inverse n'est pas possible : arrête ton moteur (« strata launch --stop » pour Strata) avant de revenir à une IA d'Ollama, sinon la mémoire du PC peut se remplir. Si Strata vient de son application ou de son Terminal, mets-le à jour avec « strata update ». Pour une copie de son code, arrête Strata, indique son dossier de confiance et confirme « Mettre à jour Strata ». Atlas lance le script local UPDATE.bat ou update.sh, suit son code de retour et n'élève pas les droits. Sous Windows, réponds aux demandes dans la console ; sous Linux, consulte le journal (si une interaction est nécessaire, lance le script manuellement). Une installation Git dont l'origine est reconnue peut récupérer le nouveau code ; une copie ZIP nécessite de télécharger séparément une nouvelle version du projet. Les mises à jour ne sont pas automatiques.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/moteur-externe.webp" alt="Capture : Brancher un autre moteur local" width="620">
 
@@ -4780,7 +4845,30 @@ Un curseur de 10 à 100 % fixe la part de chaque appareil qu'Atlas peut utiliser
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/parc-puissance.webp" alt="Capture : Choisir la puissance prêtée, en %" width="620">
 
-Voir aussi : [Inviter un autre PC d'un clic](#parc-autres-pc) · [Choisir ce qu'un appareil prête](#parc-limites)
+Voir aussi : [Quand une machine s'éteint](#parc-releve) · [Inviter un autre PC d'un clic](#parc-autres-pc) · [Choisir ce qu'un appareil prête](#parc-limites)
+
+<a name="parc-releve"></a>
+### Quand une machine s'éteint
+
+Si une machine s'éteint, les autres continuent. Le travail repart du dernier point gardé, pas de zéro.
+
+**Pourquoi ?** Une coupure, une batterie vide ou un PC qu'on ferme ne fait plus perdre un long entraînement.
+
+**Comment faire**
+
+- Rien à régler.
+- Un appareil s'éteint : une autre machine reprend son entraînement.
+- Ton PC principal s'éteint : sans nouvelles pendant une minute, chaque PC relié pour toujours continue l'expérience de son côté.
+- Il revient : il récupère le travail fait sans lui, puis refait l'examen.
+- Pour l'empêcher, sur le PC qui prête : « Mes autres PC », puis décoche « Continuer le travail si l'autre PC s'éteint ».
+
+**Exemple** : Le PC fixe s'éteint à la manche 5 sur 15. Le portable avance jusqu'à la manche 11. Au retour, le PC fixe reprend à la 12.
+
+**Conseil** : Au plus une dizaine de secondes de calcul se perd, ou une manche si c'est le PC principal qui tombe. Le PC qui continue ne dépasse pas la puissance que tu as choisie, et s'arrête si tu lui parles. « Tout arrêter », ou éteindre le mini-datacenter, n'est pas une panne : personne ne continue. Cela concerne les petits réseaux. Chaque PC répond dans son propre chat avec sa propre IA. Un téléphone ou un Raspberry Pi relié seulement au PC principal attend son retour. Il faut la version 0.71.0 sur les deux PC.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/parc-releve.webp" alt="Capture : Quand une machine s'éteint" width="620">
+
+Voir aussi : [Entraîner de petits réseaux à plusieurs](#parc-reseaux) · [Inviter un autre PC d'un clic](#parc-autres-pc) · [Choisir la puissance prêtée, en %](#parc-puissance) · [Partager l'apprentissage entre tes PC](#savoir-partage)
 
 <a name="parc-ajouter"></a>
 ### Ajouter un appareil au mini-datacenter
@@ -4855,7 +4943,7 @@ Tes appareils peuvent entraîner ensemble de tout petits réseaux de neurones, p
 
 **Comment faire**
 
-- Sans rien faire : quand un appareil relié est mesuré, disponible et autorisé à calculer, Atlas lance une expérience si la case de démarrage automatique et le mode du mini-datacenter l'autorisent. Les expériences périodiques continuent comme avant. Un appareil supplémentaire rejoint les tâches en cours, sans créer une seconde expérience. Ce PC se repose, et il la continue seul si l'appareil s'en va. Le mode économie ne lance pas ces expériences automatiquement.
+- Sans rien faire : quand un appareil relié est mesuré, disponible et autorisé à calculer, Atlas lance une expérience si la case de démarrage automatique et le mode du mini-datacenter l'autorisent. Les expériences périodiques continuent comme avant. Un appareil supplémentaire rejoint les tâches en cours, sans créer une seconde expérience. Ce PC se repose, et il la continue seul si l'appareil s'en va, là où il en était. Le mode économie ne lance pas ces expériences automatiquement.
 - Pour en lancer une toi-même, choisis un exercice.
 - « Concours d'architectures » : huit réseaux partent, les moins bons sont éliminés.
 - « Entraînement en commun » : chaque appareil apprend sur sa part des exemples, puis Atlas fait la moyenne.
@@ -4870,7 +4958,7 @@ Tes appareils peuvent entraîner ensemble de tout petits réseaux de neurones, p
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/parc-reseaux.webp" alt="Capture : Entraîner de petits réseaux à plusieurs" width="620">
 
-Voir aussi : [Réunir la puissance de tes appareils](#mini-datacenter) · [DNGE et ANRE : créer des réseaux](#dnge-anre) · [Les réflexes d'Atlas](#reflexes)
+Voir aussi : [Quand une machine s'éteint](#parc-releve) · [Réunir la puissance de tes appareils](#mini-datacenter) · [DNGE et ANRE : créer des réseaux](#dnge-anre) · [Les réflexes d'Atlas](#reflexes)
 
 <a name="parc-petites"></a>
 ### Répartir les notes et les fiches entre tes machines
@@ -5206,6 +5294,8 @@ Voir aussi : [Choisir la carte graphique](#carte-graphique) · [Mesurer la vites
 
 Le modèle demande plus de mémoire que ton PC n'en a de libre.
 
+**Pourquoi ?** Un jeu, un autre moteur d'IA ou Docker (vmmem) occupe parfois la mémoire. Atlas mesure la place libre, réduit le contexte, puis partage l'IA avec le processeur. Une ligne sous la réponse le dit et nomme ces programmes.
+
 **Comment faire**
 
 - Ferme les programmes lourds.
@@ -5214,6 +5304,8 @@ Le modèle demande plus de mémoire que ton PC n'en a de libre.
 - Réduis le contexte.
 
 **Exemple** : Avec 8 Go de mémoire, reste sous 3 Go de modèle.
+
+**Conseil** : Atlas garde les réglages réduits 30 minutes. Pour les oublier plus vite, ferme le programme gourmand et redémarre Atlas.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/memoire-insuffisante.webp" alt="Capture : Mémoire insuffisante" width="620">
 
@@ -6346,6 +6438,7 @@ Voir aussi : [Voir et éteindre ce qu'Atlas a créé](#creations) · [Faire trav
 | [RAM (mémoire vive)](#materiel-detecte) | Mémoire de travail du PC, vidée à l'arrêt. |
 | [Réflexe](#reflexes) | Petit réseau de neurones créé par Atlas avec tes corrections. |
 | [Régression](#adopter-variante) | Une nouvelle version moins bonne que l'ancienne. |
+| [Relève](#parc-releve) | Un PC relié continue le travail d'un PC qui s'est éteint, puis le lui rend. |
 | [Rig](#rig-reseau) | PC équipé de plusieurs cartes graphiques. |
 | [Robots.txt](#apprendre-site-suivi) | Fichier où un site dit quelles pages un programme a le droit de lire. Atlas le respecte. |
 | [ROCm](#moteur-amd) | Outil d'AMD pour faire calculer certaines de ses cartes. |
@@ -6360,6 +6453,7 @@ Voir aussi : [Voir et éteindre ce qu'Atlas a créé](#creations) · [Faire trav
 | [Tailscale](#logiciel-tailscale) | Application gratuite qui relie tes appareils par un lien chiffré, sans ouvrir ta box. |
 | [Termux](#android) | Application Android qui permet de lancer des programmes comme Atlas. |
 | [Termux](#parc-ajouter) | Application Android qui ouvre un terminal. Elle fait tourner le client du mini-datacenter. |
+| [Tolérance](#pcb-realiste) | Écart permis entre la valeur écrite sur une pièce et sa vraie valeur : 5 % pour une résistance courante. |
 | [Thread](#cluster-ressources) | File de travail du processeur. Plus il y en a, plus il fait de choses en même temps. |
 | [Token](#contexte) | Petit morceau de texte. 1 000 tokens font environ 700 mots. |
 | [Validation](#entrainement-limites) | Exemples mis de côté pour vérifier qu'un entraînement a vraiment servi. |

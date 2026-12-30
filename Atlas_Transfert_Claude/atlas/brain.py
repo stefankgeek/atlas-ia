@@ -1,4 +1,5 @@
 """Atlas local : création des variantes Ollama et inférence des adaptations LoRA."""
+import contextlib
 import json
 import os
 import queue
@@ -12,7 +13,7 @@ from .brain_config import BRAINS,IDENTITY,recommended_brain,training_profile,fre
 from .neural_live import paquets
 from .worker import secure_write
 from .pipeline_bridge import bridge_request,bridge_status,PREFIX
-from . import local_backend
+from . import local_backend,place
 from .online import is_online
 from .uncensored import is_uncensored
 
@@ -98,6 +99,7 @@ class NeuralProcess:
             except Exception:self.stop();raise
 
 class AtlasBrain(Engine):
+    outside=False        # la réponse en cours vient d'un autre moteur local
     def __init__(self,path):
         super().__init__(path)
         self.neural=NeuralProcess(Path(path)/"neuronal")
@@ -179,7 +181,7 @@ class AtlasBrain(Engine):
             if not row:raise OllamaError("Modèle absent ou non local.")
             model=requested;prof=model_profile(hw,row.get("size",0)/1e9)
         if self.hub is not None and self.hub.mode=="eco":prof={**prof,"ctx":min(prof["ctx"],4096)}
-        actual_ctx=ctx or prof["ctx"];actual_pred=min(predict or prof["predict"],max(512,actual_ctx//2))
+        actual_ctx=self.tight.cap(model,ctx or prof["ctx"]);actual_pred=min(predict or prof["predict"],max(512,actual_ctx//2))
         return model,actual_ctx,actual_pred,prof
     def _eco_limit(self,hw):
         from .hub import room
@@ -236,6 +238,26 @@ class AtlasBrain(Engine):
         self.release_ollama()
         if self.llama:self.llama.stop()
         self.refresh_hardware(force=True)
+    def capabilities(self,model):
+        return local_backend.capabilities(self.path,model) if str(model or "").startswith(local_backend.PREFIX) else super().capabilities(model)
+    def vision_models(self):
+        """Une IA d'un autre moteur local passe après les autres : elle ne regarde une image d'office que si aucune autre ne voit."""
+        return sorted(super().vision_models(),key=lambda n:n.startswith(local_backend.PREFIX))
+    def _generate(self,payload,timeout=900,prefix=""):
+        """Un autre moteur local gère sa propre mémoire : les réglages réduits d'Ollama ne le concernent pas."""
+        self.outside=payload["model"].startswith(local_backend.PREFIX)
+        return self._stream(payload,timeout,prefix) if self.outside else super()._generate(payload,timeout,prefix)
+    def abort_load(self):
+        return False if self.outside else super().abort_load()      # fermer Ollama n'arrêterait pas l'autre moteur
+    @contextlib.contextmanager
+    def _answers(self,payload,timeout):
+        if not payload["model"].startswith(local_backend.PREFIX):
+            with super()._answers(payload,timeout) as parts:yield parts
+            return
+        # Une seule grande IA à la fois : Ollama, llama.cpp et l'IA entraînée rendent leur mémoire au moteur de la personne.
+        self.neural.stop();self.release_ollama()
+        if self.llama:self.llama.stop()
+        with contextlib.closing(local_backend.stream(self.path,payload,timeout)) as parts:yield parts
     def chat(self,model,messages,*,json_mode=False,num_ctx=8192,num_predict=2048,think=False,tools=None,endless=False):
         self.last_activity=time.monotonic();self.last_thinking="";self.think_note="";self.last_tool_calls=[];self.tools_note=""
         try:
@@ -243,10 +265,9 @@ class AtlasBrain(Engine):
                 if self.online is None:raise OllamaError("IA en ligne indisponibles ici : choisis un modèle local.")
                 return self.online.chat(self,model,messages,json_mode=json_mode,num_predict=num_predict,think=think)
             if model.startswith(local_backend.PREFIX):
-                try:
-                    with self.generation_lock:answer,self.last_metrics=local_backend.chat(self.path,model,messages,num_predict,json_mode)
-                    return answer
-                except Exception as exc:raise OllamaError(str(exc)) from exc
+                if model not in {x["name"] for x in local_backend.models(self.path)}:
+                    raise OllamaError("Ton moteur local ne répond pas ou n'a plus cette IA. Démarre-le, puis « Tester la liaison enregistrée » dans « Cluster intelligent ».")
+                return super().chat(model,messages,json_mode=json_mode,num_ctx=num_ctx,num_predict=num_predict,think=think,tools=tools,endless=endless)
             if model.startswith(PREFIX):
                 with self.generation_lock:
                     try:
@@ -274,7 +295,11 @@ class AtlasBrain(Engine):
             # Alias Atlas (Qwen3) : réflexion désactivée, génération en flux et suites automatiques dans Engine.chat.
             if model.startswith("atlas-") and model not in {x["name"] for x in self.installed_ollama()}:
                 raise OllamaError("Alias Atlas non installé.")
-            return super().chat(model,messages,json_mode=json_mode,num_ctx=num_ctx,num_predict=num_predict,think=think,tools=tools,endless=endless)
+            try:return super().chat(model,messages,json_mode=json_mode,num_ctx=num_ctx,num_predict=num_predict,think=think,tools=tools,endless=endless)
+            except OllamaError as exc:
+                if (place.is_full(exc) or str(exc).startswith("La mémoire est pleine")) and local_backend.models(self.path):
+                    raise OllamaError("Plus assez de mémoire : ton autre moteur local (Strata, llama.cpp…) tourne encore et garde la sienne. Arrête-le, puis repose ta question, ou choisis son IA « atlas-ext ». (Détail : "+str(exc)[:200]+")") from exc
+                raise
         finally:self.last_activity=time.monotonic()
     def status(self):
         s=super().status()

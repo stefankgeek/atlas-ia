@@ -926,3 +926,30 @@ v0.70.0-exp (réseaux reliés, calcul reconnu, puis tout réuni), 30/12/2026 :
 - Un réseau relié, envoyé à un autre Atlas sans le réseau d'origine, donne les mêmes réponses.
 - Panne trouvée avant publication : le moteur de fond écrivait le réseau du calcul dans un dossier que le chat ne lisait pas. Le test passe maintenant par le vrai moteur et la vraie route du chat.
 - NON vérifié : les gains des liaisons refaits sur la 0.69, plusieurs jours de croissance, le vrai PC Windows.
+
+v0.71.0-exp (simulation plus réaliste, diagnostic de consoles), 30/12/2026 :
+- Suite complète sous Linux, sans PyTorch, fichier par fichier : 1 737 tests, aucun échec, les tests neuronaux ignorés.
+- Les 12 circuits modèles simulés avec le vrai ngspice sous Linux, puis refaits 6 fois avec des pièces décalées : moins d'une seconde par circuit. Un relais sans diode donne 54 V sur un transistor prévu pour 45.
+- Diagnostics : chaque chemin de chaque arbre mène à une conclusion, sans boucle ni trou dans les mesures (test automatique).
+- Les modèles de piles, de moteurs et de transistors sont des ordres de grandeur, pas les courbes d'un fabricant.
+- Écran du diagnostic essayé dans Chromium en 1180 et 390 pixels : mesure refusée puis acceptée, reprise après rechargement, retour, message préparé.
+- NON vérifié : le ngspice de KiCad sous Windows, une carte réellement fabriquée et mesurée, une console réellement en panne.
+
+Autre moteur local : flux, images, outils (v0.71.0-exp), 30/12/2026 :
+- Suite complète sous Linux, sans PyTorch : 1 743 tests, aucun échec, 52 ignorés.
+- Vrai llama.cpp b13638 sous Linux, sur le processeur : réponse affichée morceau par morceau, « Arrêter », appel d'outil puis réponse avec son résultat, JSON (Qwen2.5 1,5B) ; image reconnue rouge (SmolVLM 500M).
+- Réglage « Images » essayé dans Chromium sur un vrai serveur Atlas, en 1180 et 390 pixels.
+- Simulé : refus des outils, suite d'une réponse coupée, réflexion, pannes du moteur.
+- NON vérifié : Strata lui-même, Windows, la carte AMD, vLLM et SGLang.
+
+Petites IA moins gênées (v0.71.0-exp), 30/12/2026 :
+- Suite complète sous Linux, fichier par fichier, sans PyTorch : 1 738 tests, aucun échec, 52 ignorés.
+- Vrai Atlas et vrai Ollama, 4 cœurs sans carte graphique, 40 questions par série. gemma3:1b : 7, 6 et 7 avant, 9, 12 et 9 après. qwen3:1.7b : 24 avant (une série), 26 et 24 après (deux séries).
+- Une réponse du tableau de notes coupée par la personne était parfois comptée : 5 essais sur 24 sur une machine chargée, aucun sur 32 après correction.
+- NON vérifié : une grande IA, le vrai PC Windows, une toute petite IA dans une longue discussion ou avec des fichiers joints.
+
+v0.71.0-exp (tout réuni), 30/12/2026 :
+- PR 73 à 78 réunies : 1 801 tests sous Linux avec un vrai PyTorch, aucun échec, 24 ignorés.
+- Les entrées du menu s'ouvrent dans Chromium en 1280 et 390 pixels, sans moteur d'IA : aucune erreur, aucun débordement.
+- Rencontre de deux nouveautés réparée : la mémoire pleine d'un autre moteur local ne fait plus réduire ni redémarrer Ollama, et le message le nomme encore.
+- NON vérifié : le vrai PC Windows et sa carte AMD, deux vrais PC reliés, une grande IA.

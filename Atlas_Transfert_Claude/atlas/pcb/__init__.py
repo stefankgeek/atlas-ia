@@ -502,6 +502,8 @@ class Workshop(ChatSide, CodeSide):
         folder = self.folder(ident) / "simulation"
         folder.mkdir(exist_ok=True)
         out = simulation.simulate(circuit, found["ngspice"], self.run, chosen, folder=folder)
+        if "frequences" in out and (real := simulation.variations(circuit, found["ngspice"], out, self.run, chosen, folder, self._say)):
+            out["reel"] = real
         fresh = self._load(ident)
         fresh["simulation"] = {**out, "empreinte": stamp}
         self._save(fresh)

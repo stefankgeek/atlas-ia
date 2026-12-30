@@ -21,7 +21,7 @@ from xml.etree import ElementTree
 
 from ..worker import secure_write
 from ..neural_live import paquets
-from . import about, block, find, follows, sheets, view, words
+from . import about, block, diagnostic, find, follows, sheets, view, words
 
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 READER = Path(__file__).with_name("lecteur_zim.py")
@@ -130,7 +130,7 @@ class Libraries:
         rows = [{**{k: v for k, v in row.items() if k not in ("zim", "genre")}, "id": lid, "installee": lid in ready, "date": self.data["installed"].get(lid, {}).get("date", ""),
                  "commencee": round(self.part(lid).stat().st_size / GB, 1) if self.part(lid).is_file() else 0} for lid, row in LIBRARIES.items()]
         folder = next(p for p in (self.root, *self.root.parents) if p.is_dir())
-        return {**view(), "bibliotheques": rows, "sites": SITES, "job": job, "chat": self.data["chat"], "libre": round(shutil.disk_usage(folder).free / GB, 1)}
+        return {**view(), "diagnostics": diagnostic.view(), "bibliotheques": rows, "sites": SITES, "job": job, "chat": self.data["chat"], "libre": round(shutil.disk_usage(folder).free / GB, 1)}
 
     def configure(self, chat):
         with self.lock:
@@ -354,5 +354,5 @@ class Libraries:
             return "", {}
         if found or pages:
             paquets.emit("MEM","s:savoir","s:moteur",f"{len(found)} fiche(s), {len(pages)} page(s) fournies au modèle")
-        return "\n\n".join(parts), {"fiches": [{k: s[k] for k in ("id", "titre", "danger", "sources")} for s in found],
+        return "\n\n".join(parts), {"fiches": [{**{k: s[k] for k in ("id", "titre", "danger", "sources")}, "diagnostic": diagnostic.of(s["id"])} for s in found],
                                     "pages": [{"titre": p["titre"], "lien": p["lien"], "nom": p["nom"], "langue": p["langue"]} for p in pages], "notes": notes}

@@ -23,7 +23,7 @@ from pathlib import Path
 
 from ..background import parse_object
 from ..worker import secure_write
-from . import appareil, copies, echange, porte, sonnette
+from . import appareil, copies, echange, porte, releve, sonnette
 from .strategie import MODES, Strategy, answer_time
 from .taches import Queue
 
@@ -85,6 +85,8 @@ class Parc:
         self.bell = sonnette.Bell(self)         # v0.63.0 : inviter un autre PC d'un clic
         self.exchange = echange.Exchange(self)  # v0.64.0 : ce qu'un PC apprend profite aux autres
         self.copies = copies.Copies(self)       # v0.70.0 : récupérer ses IA depuis un autre PC
+        self.relay = releve.Relay(self)         # v0.71.0 : un PC relié continue quand celui qu'il aide s'éteint
+        self.leaving, self.warned = False, set()    # le mini-datacenter s'arrête exprès, et les PC qui le savent
         if hasattr(state.cluster, "parc"):
             state.cluster.parc = self           # les PC reliés d'un clic donnent aussi leur avis dans « Réseau de calcul »
         self.last_chat, self.tested, self.last_speed = time.time(), set(), None     # last_speed : vitesse mesurée de la dernière réponse du chat
@@ -154,6 +156,8 @@ class Parc:
         """Démarre ou arrête le mini-datacenter. Arrêté, plus rien n'écoute et les appareils se mettent en attente.
 
         ``quiet`` : démarré tout seul par un téléphone relié. Sa page passe par « Mon téléphone », donc aucune porte de plus ne s'ouvre sur le réseau."""
+        if not on and self.config["on"]:
+            self.farewell()
         with self.lock:
             if on and not quiet and not self.gate:
                 self._open()
@@ -171,6 +175,29 @@ class Parc:
             self.config.update(on=bool(on), eteint=not on, discret=bool(on and not self.gate))
             self.save()
         return self.view()
+
+    def mates(self):
+        """Les PC reliés à celui-ci, éteints compris."""
+        return [d["id"] for d in self.config["devices"] if d.get("pin") or d["id"] in self.exchange.links]
+
+    def farewell(self, wait=3):
+        """Arrêt voulu par la personne : les PC reliés l'apprennent avant la fermeture, pour ne pas prendre la relève."""
+        linked = {i for i in self.mates() if self.seen(i)}
+        if not linked or not self.gate:
+            return
+        self.warned, self.leaving = set(), True
+        self.queue.cancel()                     # réveille aussi les appareils qui attendent du travail
+        end = time.monotonic() + wait
+        while linked - self.warned and time.monotonic() < end:
+            time.sleep(0.1)
+        time.sleep(0.2)                         # le temps que la dernière réponse parte
+        self.leaving = False
+
+    def resting(self, i):
+        """Vrai si la personne a tout arrêté ici : ce PC n'est pas en panne, un autre ne doit pas continuer à sa place."""
+        if self.leaving:
+            self.warned.add(i)
+        return self.leaving or self.held
 
     @property
     def running(self):
@@ -469,9 +496,18 @@ class Parc:
             self.changed(i, data["info"])
         task = str(data.get("task") or "")
         ours = not task or self.queue.beat(i, task, float(data.get("progress") or 0))
+        if ours and task:
+            self.keep_point(i, task, data.get("reprise"))
         busy = i in self.sharing or task
         share = self.told[i] = i in self.sharing
-        return {"limits": self.device(i)["limits"], "cancel": "" if ours else task, "share": share, "hosts": self.hosts(), "wait": 2 if busy else 3 if self.strategy.running else 5}
+        return {"limits": self.device(i)["limits"], "cancel": "" if ours else task, "share": share, "hosts": self.hosts(), "arret": self.resting(i), "wait": 2 if busy else 3 if self.strategy.running else 5}
+
+    def keep_point(self, i, tid, point):
+        """Point de reprise reçu d'un appareil. Des poids absurdes sont ignorés : la tâche repartirait alors du point d'avant."""
+        from .apprentissage import valid_weights
+        t = self.queue.rows.get(tid)
+        if t and t["kind"] == "reseau" and isinstance(point, dict) and point.get("id", tid) == tid and type(point.get("pas")) is int and valid_weights(point.get("poids"), appareil.count(t["data"]["plan"])):
+            self.queue.save(i, tid, {"pas": point["pas"], "poids": point["poids"]})
 
     def fits(self, i):
         """Un appareil qui prête sa mémoire au chat ne reçoit rien d'autre : la réponse en cours passe avant tout."""
@@ -489,9 +525,9 @@ class Parc:
         self.heard(i, data)
         self.queue.lost(i, back=True)                       # il demande du travail : il n'a donc plus la tâche d'avant (programme relancé)
         gate = self.gate
-        task = self.queue.wait_task(i, 25, self.fits(i), lambda: self.gate is gate and i in self.tunnels) if not data.get("blocked") else None
+        task = self.queue.wait_task(i, 25, self.fits(i), lambda: self.gate is gate and i in self.tunnels and not self.leaving) if not data.get("blocked") else None
         eco = self.config["mode"] == "eco" and not task and i not in self.sharing
-        return {"task": task, "client": porte.client_digest(), "rest": 20 if eco else 5 if data.get("blocked") else 0}
+        return {"task": task, "arret": self.resting(i), "client": porte.client_digest(), "rest": 20 if eco else 5 if data.get("blocked") else 0}
 
     def learn(self, i, data):
         """L'Atlas d'un PC relié compare ce qu'il sait avec celui-ci."""
@@ -504,6 +540,8 @@ class Parc:
     def result(self, i, data):
         tid, value = str(data.get("id", "")), data.get("result")
         error, stopped = str(data.get("error") or "")[:300], str(data.get("stopped") or "")[:200]
+        if stopped and data.get("reprise"):
+            self.keep_point(i, tid, data.get("reprise"))
         with self.queue.changed:
             t = self.queue.rows.get(tid)
             ok = self.queue.finish(i, tid, value if isinstance(value, dict) else None, error, stopped)
@@ -757,12 +795,13 @@ class Parc:
                 known.add(i)
             elif i in known:
                 known.discard(i)
-                self.queue.lost(i, back=True)
-                self.say(f"{self.name(i)} ne répond plus. Ses tâches repartent ailleurs.")
+                kept = self.queue.lost(i, back=True)
+                self.say(f"{self.name(i)} ne répond plus. " + (f"Son travail continue ailleurs, à partir de {kept:.0%}." if kept else "Ses tâches repartent ailleurs."))
         for d in [d for d in self.config["devices"] if d.get("fin") and d["fin"] < time.time()]:
             self.say(f"Le prêt de {d['name']} est terminé.")
             self.remove(d["id"])
         Join.tick(self)
+        self.relay.tick()
         if self.state.chat_lock.locked():
             self.last_chat = time.time()
         if not self.config["on"] or self.held:
@@ -777,6 +816,8 @@ class Parc:
         helpers = self.helpers()
         auto_learning = self.config["mode"] != "eco" and (self.config["auto"] or self.config["mode"] == "apprentissage")
         self.learning.connected(helpers, auto_learning and self.learning.settings()["on_connect"], self.running)
+        if not self.running:
+            self.learning.recover()             # une expérience coupée par un arrêt d'Atlas ou du PC
         idle = time.time() - self.last_chat > 600 and not self.running
         a = self.strategy.active
         if idle and a and self.config["mode"] in ("auto", "performance", "apprentissage"):
@@ -945,7 +986,7 @@ class Parc:
         if name == "activer":
             return self.enable(i, data.get("on") is True)
         if name == "preter":
-            Join.adjust(self, clean_limits(data.get("limits")))
+            Join.adjust(self, clean_limits(data.get("limits")), **({"releve": data["releve"]} if type(data.get("releve")) is bool else {}))
             return self.view()
         if name == "mode":
             if data.get("mode") not in MODES:
@@ -1043,14 +1084,14 @@ class Child:
     def start(self):
         threading.Thread(target=self._loop, daemon=True).start()
 
-    def run(self, task, timeout=3600):
+    def run(self, task, timeout=3600, point=None):
         """Exécute une tâche connue dans un processus séparé et rend son résultat."""
-        limits = appareil.merge({}, self.parc.config["limits"])
+        limits = self.parc.relay.limits() or appareil.merge({}, self.parc.config["limits"])
         if task["kind"] == "mesure":
             task = {**task, "data": {"puissance": limits["puissance"]}}
         env = {**appareil.os.environ, **{k: str(appareil.cores_for(limits)) for k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS")}}
         flags = appareil.NO_WINDOW | getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0)
-        p = self.proc = subprocess.Popen([sys.executable, str(porte.CLIENT), "calcul"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, creationflags=flags)
+        p = self.proc = subprocess.Popen([sys.executable, str(porte.CLIENT), "calcul", *(["--reprise", str(point)] if point else [])], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, creationflags=flags)
         try:
             out, err = p.communicate(json.dumps(task).encode(), timeout)
         except subprocess.TimeoutExpired:
@@ -1078,8 +1119,10 @@ class Child:
                     out = self.run({"kind": "mesure"}, 300)
                     self.parc.config["bench"] = {**out, "at": time.time(), "materiel": hardware(self.info())}
                     self.parc.save()
-                elif not self.parc.state.chat_lock.locked() and self.parc.learning.running and not (self.parc.learning.alone and self.parc.helpers()):
-                    task = self.parc.queue.take("pc", lambda t: t["kind"] == "reseau")
+                elif not self.parc.state.chat_lock.locked() and self.parc.learning.running and not self.parc.relay.pause():
+                    # Les appareils d'abord. Ce PC s'y met s'il n'en reste aucun, ou s'ils ont tous déjà perdu cette tâche.
+                    ready = set(self.parc.helpers()) if self.parc.learning.alone else set()
+                    task = self.parc.queue.take("pc", lambda t: t["kind"] == "reseau" and not ready - set(t["failed"]))
                     if task:
                         self._work(task)
             except Exception as exc:
@@ -1089,23 +1132,31 @@ class Child:
                 self.busy = ""
 
     def _work(self, task):
-        self.busy, done, stop = task["kind"], {}, False
+        self.busy, done, stop = task["kind"], {}, ""
+        point = self.parc.file.parent / "parc-reprise.json"
+        point.unlink(missing_ok=True)
 
         def go():
             try:
-                done["result"] = self.run(task)
+                done["result"] = self.run(task, point=point)
             except Exception as exc:
                 done["error"] = str(exc)[:300]
         t = threading.Thread(target=go, daemon=True)
         t.start()
         while t.is_alive():
             t.join(0.5)
-            stop = self.parc.state.chat_lock.locked()
+            stop = "le PC répond au chat" if self.parc.state.chat_lock.locked() else self.parc.relay.pause()
             if stop or not self.parc.queue.beat("pc", task["id"]):      # le chat reprend la main tout de suite ; un autre appareil refera ce travail
                 self.kill()
                 t.join(10)
                 break
-        self.parc.queue.finish("pc", task["id"], done.get("result"), done.get("error", ""), "le PC répond au chat" if stop else "")
+        if stop:
+            try:
+                self.parc.keep_point("pc", task["id"], json.loads(point.read_text(encoding="utf-8")))
+            except (OSError, ValueError):
+                pass
+        point.unlink(missing_ok=True)
+        self.parc.queue.finish("pc", task["id"], done.get("result"), done.get("error", ""), stop)
 
     def close(self):
         self.kill()
@@ -1134,7 +1185,7 @@ class Join:
     @classmethod
     def status(cls, parc):
         c = cls.config(parc)
-        return c and {"host": c["hosts"][0], "to": c.get("chez") or "", "name": c["name"], "running": bool(cls.proc and cls.proc.poll() is None), "limits": appareil.merge({}, c.get("limits")), "end": c.get("fin") or 0, "enabled": c.get("actif") is not False}
+        return c and {"host": c["hosts"][0], "to": c.get("chez") or "", "name": c["name"], "running": bool(cls.proc and cls.proc.poll() is None), "limits": appareil.merge({}, c.get("limits")), "end": c.get("fin") or 0, "enabled": c.get("actif") is not False, "relay": parc.relay.view(c)}
 
     @classmethod
     def adjust(cls, parc, limits=None, **more):

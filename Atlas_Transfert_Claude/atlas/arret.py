@@ -60,6 +60,11 @@ def stop_all(state, wait=8):
     end = time.monotonic() + wait
     while time.monotonic() < end and running(state).keys() & found.keys():
         time.sleep(0.1)
+    if "Réponse en cours" in found and state.chat_lock.locked() and state.engine.abort_load():
+        # v0.71.0 : une IA qui se charge n'écoute pas la demande d'arrêt, et c'est elle qui remplit la mémoire.
+        end = time.monotonic() + 5
+        while time.monotonic() < end and state.chat_lock.locked():
+            time.sleep(0.1)
     left = [x for x in running(state) if x in found]
     if state.setup.job.get("active"):
         problems.append("Une installation de logiciel se termine : la couper au milieu l'abîmerait.")

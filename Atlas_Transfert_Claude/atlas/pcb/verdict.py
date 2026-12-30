@@ -4,6 +4,7 @@ import itertools
 from .cartes import BOARDS, REGULATORS
 from .circuit import number
 from .pieces import PIECES
+from .reel import BREAK
 
 MAX_CURVES, FRAMES = 6, 200
 VERBS = {"led": ("s'allume", "s'éteint", "reste allumée", "reste éteinte", "clignote"), "relais": ("colle", "se relâche", "reste collé", "reste au repos", "bat"),
@@ -40,6 +41,7 @@ class Reader:
 
     def __init__(self, circuit, data, names, bench):
         self.time, self.amps, self.bench = data["temps"], data["courants"], bench
+        self.peaks, self.raw = data.get("pics", {}), data["tensions"]
         self.curves = {net: data["tensions"][n.lower()] for net, n in names.items() if n.lower() in data["tensions"]}
         self.names = names
         self.owner = {(r, n): net for net, ends in circuit["liaisons"].items() for r, n in ends}
@@ -171,6 +173,11 @@ def _actors(circuit, r):
             a, b = r.curves.get(load["de"], r.zero), r.curves.get(load["vers"], r.zero)
             row, genre = flat([min(1.2, abs(x - y) / load["volts"]) for x, y in zip(a, b)]), "moteur" if load["moteur"] else "charge"
             level = 0.5
+            spin, drawn = r.raw.get(f"n_tour_{ref.lower()}"), r.current(f"v{ref}z")
+            if load["moteur"] and spin and drawn:                       # la vitesse se voit, mais c'est le courant qui dit si on le commande
+                shown = [min(1.2, abs(x)) for x in spin]
+                out.append({"ref": ref, "genre": genre, "nom": f"Le moteur sur {ref}", "valeur": p["valeur"], "ligne": shown, "masque": [abs(x) > 0.35 * load["ampères"] for x in flat(drawn)]})
+                continue
         if row:
             name = {"moteur": f"Le moteur sur {ref}", "charge": f"L'appareil sur {ref}", "relais": f"Le relais {ref}", "buzzer": f"Le buzzer {ref}"}.get(genre, ref)
             out.append({"ref": ref, "genre": genre, "nom": name, "valeur": p["valeur"], "ligne": row, "masque": [x > level for x in row]})
@@ -253,6 +260,8 @@ def _wear(circuit, r, bench):
                 alerts.append(f"{ref} : {amps_text(peak)} le traversent, or il supporte {amps_text(limit)}. Prends un transistor plus gros.")
             elif heat > most:
                 alerts.append(f"{ref} : {fr(heat)} W de chaleur, or il en supporte {fr(most)} sans radiateur.")
+            if (peak := r.peaks.get(f"n_pic_{ref.lower()}", 0)) > BREAK[kind]:
+                alerts.append(f"{ref} : un coup de {fr(peak, 0)} V à la coupure, or il supporte {BREAK[kind]} V. Une bobine ou un moteur rend son énergie d'un coup : mets une diode en parallèle, trait côté +.")
         elif kind in DIODES and (i := r.current(f"@d{ref}[id]")):
             load = r.mean([abs(x) for x in i])
             if load > 1e-3:
@@ -287,6 +296,15 @@ def _wear(circuit, r, bench):
                 alerts.append(f"{ref} reçoit seulement {fr(r.mean(r.curves[power]), 1)} V : il ne démarrera pas, ou redémarrera sans cesse.")
             if power and BOARDS[kind]["pointe"] >= 0.3:
                 tips.append(f"{ref} : prévois une alimentation capable de {amps_text(BOARDS[kind]['pointe'])}. Le Wi-Fi demande ces pointes, que l'essai ne montre pas.")
+    for ref, load in bench.loads.items():
+        i = r.current(f"v{ref}z") if load["moteur"] else None
+        if i and (top := max(abs(x) for x in i)) > 2 * load["ampères"]:
+            tips.append(f"Le moteur sur {ref} demande environ {amps_text(top)} pendant un instant au démarrage, contre {amps_text(load['ampères'])} ensuite. L'alimentation et le transistor doivent le supporter.")
+    for net, volts in bench.sources.items():
+        if "alim." + net in bench.controls and bench.value("alim." + net) != "stable" and (row := r.curves.get(net)):
+            text, low = bench.supply(net, volts)[0], min(row[k] for k in r.live)
+            if low < 0.95 * volts:
+                (alerts if low < 0.8 * volts else tips).append(f"{text} : {net} descend à {fr(low, 1)} V, pour {fr(volts, 1)} V prévus.")
     return parts, alerts, tips
 
 

@@ -346,6 +346,7 @@ function renderMessage(msg){
     if(meta.remembered)body.append(el("p","meta","Souvenir ajouté à ta mémoire personnelle : « "+meta.remembered+" »"));
     if(meta.reconnu){const line=el("p","meta","Reconnu par un réseau d'Atlas ("+meta.reconnu.genre+"), calculé par une formule exacte");line.title="Un petit réseau né et entraîné sur ton PC a compris quel calcul tu demandais. Le résultat vient d'une formule, pas d'une IA qui devine. Pour l'éteindre : « Créations d'Atlas »";body.append(line)}
     if(meta.auto_think)body.append(el("p","meta","Demande difficile : Atlas a réfléchi avant de répondre"));
+    if(meta.files_again?.length)body.append(el("p","meta","Fichiers relus : "+meta.files_again.join(" · ")));
     if(meta.manual?.length)body.append(el("p","meta","Vérifié dans le manuel d'Atlas"));
     if(meta.corrected?.length){const p=el("p","meta",(meta.relapse?"L'erreur est revenue malgré ta correction : ":"Atlas a relu ta correction : ")+meta.corrected.map(x=>"« "+x.question+" »").join(" · ")+" ");p.append(button("Voir",()=>mistakes.open(),"quiet"));body.append(p)}
     if(meta.erreur&&meta.erreur.etat!=="question")body.append(mistakes.card(msg));
@@ -1081,7 +1082,7 @@ const INFOS={
   pcbkicad:"KiCad est un logiciel libre et gratuit, utilisé par des professionnels. Atlas le télécharge depuis son adresse officielle, vérifie la signature de son éditeur, puis Windows te demande l'autorisation. Le traceur de pistes s'appelle Freerouting. Tu peux désinstaller KiCad depuis l'écran de désinstallation d'Atlas.",
   pcbnouveau:"Dis à quoi sert le circuit, comment il est alimenté et ce qui s'y branche. Reste simple : une petite IA réussit mieux un circuit de dix composants que de cinquante. Une image donne seulement un brouillon : une IA lit mal un schéma chargé, donc compare tout. Les circuits modèles sont les plus sûrs.",
   pcbcircuit:"R1.2 veut dire : la broche 2 de R1. Tous les points écrits sur la même ligne sont reliés ensemble. GND est la masse, le retour du courant. Atlas signale une broche inconnue, un court-circuit, une LED sans résistance, une alimentation oubliée, trop de volts pour une puce ou le courant d'une prise. « Enregistrer » refait ces vérifications.",
-  pcbsimulation:"Atlas branche le circuit pour de faux et calcule la suite, comme un oscilloscope. Il invente un essai utile : un bouton est appuyé un moment, la nuit tombe, une sortie de l'Arduino ou de l'ESP32 clignote, un moteur est branché. Tu peux changer chaque réglage. Pour un Arduino Uno, un Nano, un ATmega328P, un Raspberry Pi Pico ou un ESP32, « Programme de la carte » exécute ton vrai programme avec le circuit. Pour les autres cartes, c'est toi qui dis ce que fait chaque sortie. Les composants sont des modèles simplifiés : un bon résultat est encourageant, ce n'est pas une preuve.",
+  pcbsimulation:"Atlas branche le circuit pour de faux et calcule la suite, comme un oscilloscope. Il invente un essai utile : un bouton est appuyé un moment, la nuit tombe, une sortie de l'Arduino ou de l'ESP32 clignote, un moteur est branché. Tu peux changer chaque réglage. Pour un Arduino Uno, un Nano, un ATmega328P, un Raspberry Pi Pico ou un ESP32, « Programme de la carte » exécute ton vrai programme avec le circuit. Pour les autres cartes, c'est toi qui dis ce que fait chaque sortie. Choisis aussi ce qui alimente la carte : une pile presque vide baisse vite. Ensuite, Atlas refait l'essai jusqu'à 6 fois avec des pièces un peu différentes, entre 5 et 45 °C, car deux pièces identiques ne le sont jamais tout à fait. Les composants sont des modèles simplifiés : un bon résultat est encourageant, ce n'est pas une preuve.",
   pcbchat:"Atlas fait le circuit ici, étape par étape : la liste des composants et des fils, la simulation, puis la carte avec KiCad. Pour changer quelque chose, écris-le dans la discussion, par exemple « ajoute un interrupteur ». Le circuit est aussi rangé dans l'Atelier PCB, où tu peux tout corriger à la main. Relis-le et fais un essai sur plaque avant de payer une carte.",
   pcbcarte:"KiCad contrôle deux fois : le schéma, puis la carte. Tant qu'il trouve une erreur, Atlas ne donne pas de fichier Gerber. Le ZIP Gerber est ce que demande un fabricant de cartes. Vérifie son aperçu avant de payer. Atlas ne commande rien et n'envoie rien.",
   neurolab:"Un atelier séparé du reste d'Atlas pour modifier l'intérieur d'une IA. Ton IA de départ n'est jamais modifiée : chaque essai écrit un nouveau fichier. L'ancienne et la nouvelle répondent aux mêmes 48 questions, et Atlas corrige sans demander l'avis d'une IA. Tout reste sur ton PC.",
@@ -1120,6 +1121,7 @@ const INFOS={
   controlepc:"Atlas lit le texte et les boutons d'une fenêtre, comme un lecteur d'écran. Les réglages de Windows, les mots de passe, les terminaux et les navigateurs sont interdits d'office. Tu le vois agir, et bouger la souris suffit à l'arrêter.",
   creations:"Chaque brique est une chose qu'Atlas a fabriquée, seul ou à ta demande : un réseau, un skill, une fiche de lecture, un souvenir. Éteinte, elle ne sert plus et Atlas ne la refait pas. Supprimée, elle attend dans la corbeille : tu peux la reprendre ou l'effacer pour de bon. Tes documents, tes discussions et tes projets ne sont pas ici.",
   reflexes:"Pour trois petites questions, Atlas crée un réseau de neurones de poche avec tes corrections. Il l'essaie en silence à côté de sa méthode habituelle, sur des cas qu'il n'a jamais vus. S'il fait nettement mieux, il te le propose. S'il baisse ensuite, il est retiré tout seul. Ces réseaux conseillent Atlas, ils ne remplacent pas ton IA.",
+  savoirdiagnostic:"Choisis ta console ou ta manette : Atlas pose une question à la fois et s'arrête sur la pièce à contrôler. Quand il demande une mesure, écris ce qu'affiche ton multimètre : il choisit la suite. Tout vient des fiches et de leurs sources, sans IA ni connexion. Tes réponses restent sur ce PC, tu peux reprendre demain. C'est une piste sérieuse, pas une certitude.",
   savoir:"Une petite IA se trompe vite sur une valeur ou une panne. Quand ta question en parle, Atlas lui donne donc les fiches utiles, affiche les dangers avant la réponse et les fiches avec leurs liens en dessous. Une fiche résume des sources lues une par une. Elle ne remplace ni la notice de ton appareil, ni un professionnel pour le 220 V.",
   savoirbibliotheques:"Ce sont des copies complètes de grands sites : guides iFixit, questions et réponses d'ingénieurs, cours. Elles viennent de Kiwix, un projet libre. Atlas contrôle le fichier, puis le lit sans Internet. Les pages en anglais servent aussi : ton IA traduit les mots cherchés et te répond en français. Les avis viennent d'internautes et peuvent se tromper.",
   savoirsites:"Ces sites sont utiles pour l'électronique, dans plusieurs langues. « Apprendre » ouvre « Apprendre un site » avec l'adresse déjà remplie : Atlas lit alors le site petit à petit et en tire des fiches en français. Certains sites refusent d'être lus par un programme, Atlas te le dit.",
@@ -1128,13 +1130,13 @@ const INFOS={
   parcauto:"Un téléphone, une tablette ou un PC relié à Atlas se met au travail dès sa connexion, sans bouton. S'il a assez de mémoire, il reçoit une seule fois une petite IA de 1,3 à 2,5 Go, en wifi pour un téléphone. Il prend alors des notes sur des pages web et donne un titre à tes conversations, même pendant que tu discutes. Sur un téléphone, la page d'Atlas doit rester ouverte. « Arrêter » sur l'appareil passe avant ce réglage.",
   parcreparti:"Une IA trop grosse pour ce PC peut poser une partie de ses couches, ou des experts d'un modèle MoE, sur d'autres appareils. Le réseau ralentit souvent : Atlas essaie chaque façon pour de vrai et garde la plus rapide, parfois ce PC seul. Si un appareil disparaît, la réponse reprend sans lui.",
   parcappareils:"Le pourcentage compare le processeur de l'appareil à celui de ce PC, avec la même mesure. « Estimés » veut dire que l'appareil ne sait pas mesurer ses watts : c'est un ordre de grandeur. Un appareil trop chaud, ou dont la batterie baisse, s'arrête tout seul.",
-  parcreseaux:"Le concours entraîne huit petits réseaux différents en même temps et élimine les moins bons. L'entraînement en commun donne à chaque appareil sa part des exemples, puis fait la moyenne. Le perfectionnement poursuit un réseau sauvegardé. Les cycles (1–1 000) et le multiplicateur (×1–×10) prolongent le travail par petites étapes. Si le démarrage automatique est coché et autorisé, un appareil prêt à calculer déclenche une expérience ; les appareils suivants rejoignent les tâches. Ce sont des réseaux de poche pour l'usine neuronale d'Atlas : ils ne remplacent pas ton IA du chat.",
+  parcreseaux:"Le concours entraîne huit petits réseaux différents en même temps et élimine les moins bons. L'entraînement en commun donne à chaque appareil sa part des exemples, puis fait la moyenne. Le perfectionnement poursuit un réseau sauvegardé. Les cycles (1–1 000) et le multiplicateur (×1–×10) prolongent le travail par petites étapes. Si le démarrage automatique est coché et autorisé, un appareil prêt à calculer déclenche une expérience ; les appareils suivants rejoignent les tâches. Ce sont des réseaux de poche pour l'usine neuronale d'Atlas : ils ne remplacent pas ton IA du chat. Si une machine s'éteint, une autre reprend son entraînement au dernier point gardé.",
   parcpetites:"Cette case concerne les travaux difficiles, comme ceux du professeur ou d'un agent. Quand tu discutes, un appareil équipé d'une IA peut avancer un travail de fond à la place du PC. Sans cette case, Atlas n'accepte qu'une IA au moins à moitié aussi grosse que la tienne, pour garder la qualité.",
   parcrejoindre:"Ce PC devient un appareil d'un autre Atlas : il lui prête sa puissance, et ils partagent ce qu'ils apprennent, selon le choix fait dans « Mes autres PC ». Tes fichiers ne partent jamais. Le plus simple est « Mes autres PC » : une invitation d'un clic. Coller une ligne reste possible si les deux PC ne se voient pas.",
   savoirpartage:"Toutes les minutes, tes PC reliés comparent ce qu'ils ont appris et s'envoient ce qui manque. Un réseau de neurones reçu repasse l'examen ici : il ne sert que s'il fait mieux. « Tout » ajoute tes discussions et tes souvenirs : choisis-le seulement entre tes propres PC. Une discussion supprimée l'est alors partout. Tes documents et fichiers joints ne partent jamais. Si les deux PC ont un choix différent, le plus prudent gagne.",
   reseaucalcul:"Un PC accepté une fois se reconnecte tout seul, au démarrage d'Atlas comme au retour du réseau. L'interrupteur le met en pause : il garde sa place et sa liaison, mais ne reçoit plus de travail. « Retirer » coupe la liaison pour de bon. Avec « Experts réseau », chaque PC activé donne aussi un avis avec sa propre IA.",
   autrespc:"Atlas cherche les PC de ton compte Tailscale où Atlas est ouvert. « Inviter » affiche une demande sur l'autre PC, avec un code identique sur les deux écrans. Rien n'est prêté avant un accord là-bas, pour quelques heures ou pour toujours.",
-  puissance:"La part de ce PC que l'autre peut utiliser au plus. Elle règle le nombre de cœurs, la mémoire et la mémoire graphique prêtés. Une carte graphique ne se ralentit pas : après chaque texte écrit, elle se repose le temps qu'il faut pour respecter cette part en moyenne. Si l'autre PC a choisi un autre réglage, le plus bas gagne.",
+  puissancepretee:"La part de ce PC que l'autre peut utiliser au plus. Elle règle le nombre de cœurs, la mémoire et la mémoire graphique prêtés. Une carte graphique ne se ralentit pas : après chaque texte écrit, elle se repose le temps qu'il faut pour respecter cette part en moyenne. Si l'autre PC a choisi un autre réglage, le plus bas gagne. « Continuer le travail si l'autre PC s'éteint » : ce PC garde une copie de l'expérience en cours. Sans nouvelles pendant une minute, il la continue, sans dépasser cette puissance, puis rend le résultat au retour de l'autre.",
   invitations:"Par Tailscale, la demande passe par ton réseau privé, chiffrée, sans rien ouvrir dans le pare-feu. Tailscale connaît le nom et l'adresse de tes appareils, jamais ce qu'ils s'échangent. Sans Tailscale, coche la deuxième case sur les deux PC : tout reste alors sur le réseau de la maison, et Windows peut demander une autorisation la première fois.",
   noyau:"Le dessin est la vue Atlas Neural Live en plus petit : chaque point est un élément réel d'Atlas, plus lumineux quand il travaille. Dessous, tes appareils un par un. Un appareil relié calcule dès que sa page est ouverte. « Télécommande seulement » veut dire que le partage a été arrêté dessus ; « Utiliser sa puissance » le lui redemande. Pour un téléphone, « Atlas » est la part de processeur que le calcul utilise. Android et iOS ne donnent pas à une page le reste de sa charge, ni sa mémoire libre : Atlas ne les invente pas.",
   "neural-live":"Chaque point est un élément réel : un programme, un cœur du processeur, une carte graphique, une IA, un expert, une note, un appareil. Sa taille et l'éclat de sa couleur suivent sa mesure. Le fond suit le thème choisi dans « Apparence & mode ». Autour des réseaux créés par Atlas, chaque petit point est un neurone ; doré, il est né depuis moins de 24 heures. Un trait doré relie un réseau à celui dont il a repris le savoir. Le cadre en haut à gauche les compte et t'y emmène. Un anneau vide veut dire « pas mesurable » : Ollama, par exemple, ne dit pas quels experts il choisit. Une impulsion est un échange qui vient d'avoir lieu, et tu le retrouves dans le tableau du bas. Tes textes, tes mots de passe et tes codes y sont masqués par « ·· ». Rien n'est lu quand aucune vue n'est affichée.",
@@ -1437,10 +1439,23 @@ function uncensoredView(s){
   $("uncensored-bar").classList.toggle("hidden",!uncensored.on&&!uncensored.waiting);$("uncensored-bar").classList.toggle("extreme",shown==="extreme");
   $("uncensored-name").textContent=LEVEL_NAMES[shown];
   $("uncensored-text").textContent=uncensored.waiting?"Téléchargement : "+downloadLine(s.download)+". "+(uncensored.on?"La nouvelle taille servira dès la fin.":"Ce niveau s'activera à la fin. En attendant, le modèle habituel répond."):
-    u.model?(u.model.chosen?u.model.name:"Qwen3 "+u.model.label)+" répond sans refus"+(uncensored.level==="extreme"?" et sans avertissement":"")+", sur ce PC. Vérifie ce qui est important.":"";
+    u.model?(u.model.name===u.stronger?.name?u.stronger.label.replace(" sans refus",""):u.model.chosen?u.model.name:"Qwen3 "+u.model.label)+" répond sans refus"+(uncensored.level==="extreme"?" et sans avertissement":"")+", sur ce PC. Vérifie ce qui est important.":"";
   $("uncensored-install").classList.toggle("hidden",!better);$("uncensored-install").disabled=s.download.active||!!state.busy;
   if(better)$("uncensored-install").textContent="Ce PC peut mieux : installer "+sizeText(u.recommended);
+  // v0.71.0 : une IA plus forte, au choix ; la taille conseillée reste celle par défaut.
+  const more=uncensored.on&&!uncensored.waiting&&!better&&u.model&&!u.model.chosen&&u.stronger;
+  $("uncensored-stronger").classList.toggle("hidden",!more);$("uncensored-stronger").disabled=s.download.active||!!state.busy;
+  if(more)$("uncensored-stronger").textContent=more.installed?"Utiliser "+more.label:"Plus forte : "+sizeText(more);
 }
+async function strongerPick(){
+  const r=state.status.uncensored.stronger;if(!r)return;
+  try{
+    if(r.installed)return await useFree(r.name);
+    if(!confirm("Télécharger "+sizeText(r)+" ?\n\n"+(r.warning?r.warning+"\n\n":"")+"Ton IA actuelle reste installée et continue de répondre. À la fin, appuie sur « Utiliser » dans ce bandeau pour changer. Tu reviens à l'ancienne dans « Mes IA installées »."))return;
+    await api("/api/hub/install",{name:r.name,confirm:true,free:true});await refreshAfterDownload();
+  }catch(e){popError(e)}
+}
+$("uncensored-stronger").addEventListener("click",strongerPick);
 async function uncensoredInstall(level){
   const r=state.status.uncensored.recommended;
   if(!confirm("Télécharger le modèle sans refus adapté à ce PC : Qwen3 "+sizeText(r)+" ?\n\nIl peut se tromper davantage et ne te préviendra pas toujours d'un danger. Tu restes responsable de ce que tu en fais."))return;
@@ -1878,7 +1893,7 @@ async function reloadManaged(fill=false){
   try{
     const r=await api("/api/managed"),c=r.config,s=r.status;
     if(fill){
-      const h=await api("/api/resources"),l=h.limits;$("backend-port").value=h.backend?.port||0;$("backend-profile").value=h.backend?.profile||"generic";$("backend-ctx").value=h.backend?.ctx||4096;$("backend-predict").value=h.backend?.predict||1024;$("backend-effort").value=h.backend?.effort||"low";updateBackendProfile();
+      const h=await api("/api/resources"),l=h.limits;$("backend-port").value=h.backend?.port||0;$("backend-profile").value=h.backend?.profile||"generic";$("backend-ctx").value=h.backend?.ctx||4096;$("backend-predict").value=h.backend?.predict||1024;$("backend-effort").value=h.backend?.effort||"low";$("backend-vision").value=h.backend?.vision||"auto";updateBackendProfile();
       const d=$("limit-device");d.replaceChildren(new Option("Automatique","auto"),new Option("CPU","cpu"));
       for(const g of h.hardware.gpu||[])d.append(new Option(g.name+" (CUDA "+g.index+")","cuda:"+g.index));
       if(![...d.options].some(o=>o.value===l.device))d.append(new Option(l.device,l.device));
@@ -2001,7 +2016,7 @@ $("backend-profile").onchange=()=>{
   if($("backend-profile").value==="strata"&&Number($("backend-port").value)===0){$("backend-port").value=8080;$("backend-ctx").value=8192;$("backend-predict").value=2048}
   updateBackendProfile();
 };
-$("backend-save").onclick=async()=>{try{if(Number($("backend-port").value)>0&&!confirm("Ce serveur local est-il sous ton contrôle et sans relais cloud ?"))return;await api("/api/backend/config",{port:Number($("backend-port").value),profile:$("backend-profile").value,ctx:Number($("backend-ctx").value),predict:Number($("backend-predict").value),effort:$("backend-effort").value});$("backend-result").textContent="Réglages enregistrés. Teste la liaison.";await reloadManaged(true);refreshStatus()}catch(e){dialogError(e)}};
+$("backend-save").onclick=async()=>{try{if(Number($("backend-port").value)>0&&!confirm("Ce serveur local est-il sous ton contrôle et sans relais cloud ?"))return;await api("/api/backend/config",{port:Number($("backend-port").value),profile:$("backend-profile").value,ctx:Number($("backend-ctx").value),predict:Number($("backend-predict").value),effort:$("backend-effort").value,vision:$("backend-vision").value});$("backend-result").textContent="Réglages enregistrés. Teste la liaison.";await reloadManaged(true);refreshStatus()}catch(e){dialogError(e)}};
 $("backend-test").onclick=async()=>{const b=$("backend-test");b.disabled=true;$("backend-result").textContent="Vérification de la liaison locale…";try{const r=await api("/api/backend/test",{});$("backend-result").textContent=r.message+(r.models.length?" "+r.models.join(", "):"");refreshStatus()}catch(e){$("backend-result").textContent="Test impossible.";dialogError(e)}finally{b.disabled=false}};
 
 // --- Téléchargement d'une IA (v0.27.0) : quantité, débit, temps restant, annuler, reprendre ---
@@ -3691,6 +3706,7 @@ loadProjects().catch(()=>{});
       else if(s.done)out.push(result("C'est noté. Tu peux changer de niveau quand tu veux dans le chat."));
       if(!s.connected)return [...out,text("Pour essayer un autre niveau, il faut d'abord le moteur local."),row(go("modele"))];
       if(!s.model)out.push(text("« Non censuré » et « Extrême » demandent un téléchargement adapté à ton PC : Qwen3 "+sizeText(s.recommended)+". Il n'est fait qu'une fois."));
+      if(s.stronger&&!s.stronger.installed)out.push(text("Plus forte, si tu veux : "+sizeText(s.stronger)+". Atlas la propose au-dessus de la zone de texte quand un de ces niveaux est actif."));
       const pick=async level=>{await refreshStatus();if(level!==uncensored.level)await chooseLevel(level);if(uncensored.level!==level&&!uncensored.waiting)return load(true);run("/api/guide",{choice:"niveau"})};
       const level=(label,name,cls)=>{const b=button(label,()=>pick(name),cls);b.disabled=working;return b};
       return [...out,row(level(uncensored.on?"Revenir à Normal":"Garder Normal","normal",s.done&&!uncensored.on?"secondary":"primary"),...["libre","extreme"].filter(n=>n!==uncensored.level).map(n=>level("Activer « "+LEVEL_NAMES[n]+" »",n,"secondary")))];
@@ -4551,11 +4567,19 @@ const pcb=(()=>{
     if(!calm.matches){let first=true;const see=new IntersectionObserver(e=>{const v=e.some(x=>x.isIntersecting);if(v&&first){first=false;play(true)}else if(!v&&on){play(false);first=true}if(!box.isConnected&&!first)see.disconnect()});see.observe(box)}
     return [box];
   }
+  /** v0.71.0 : le même essai avec des pièces décalées dans leurs tolérances. */
+  function real(r){
+    const often=n=>n===r.essais?"à chaque fois":n+" fois sur "+r.essais,rows=[...r.change,...r.alertes].map(x=>x.texte+" ("+often(x.fois)+")"),beat=Object.entries(r.rythmes)[0],out=el("div","pcb-real");
+    out.append(el("h4","","Avec des pièces comme en vrai"),el("p","hint",r.pareils===r.essais?"Même résultat aux "+r.essais+" essais, avec des pièces dans leurs tolérances, une alimentation à 5 % près et de 5 à 45 °C.":r.pareils?"Même résultat à "+r.pareils+" essais sur "+r.essais+". Voici ce qui change parfois :":"Le résultat change à chaque essai. Voici ce qui arrive :"));
+    if(rows.length)out.append(notes(rows,r.alertes.length?"bad":""));
+    if(beat)out.append(el("p","hint","Le rythme varie entre "+beat[1].map(f=>fmtNum(f)).join(" et ")+" fois par seconde selon les pièces."));
+    return [out];
+  }
   function simulation(s){
     const box=el("div");if(!s)return [];
     if(s.resume.length)box.append(notes(s.resume,"told"));
     if(s.alertes.length)box.append(notes(s.alertes,"bad"));else box.append(el("p","hint","Aucun composant simulé n'est en surcharge."));
-    box.append(...film(s));if(s.conseils.length)box.append(notes(s.conseils));
+    box.append(...film(s));if(s.reel)box.append(...real(s.reel));if(s.conseils.length)box.append(notes(s.conseils));
     const names=Object.keys(s.courbes);if(names.length){const d=el("details");d.append(el("summary","","Courbes"),...chart(s,names));box.append(d)}
     const facts=[...Object.entries(s.alimentations).map(([n,a])=>n+" ("+volts(a.volts)+") : "+amps(a.moyen)+" en moyenne, "+amps(a.max)+" au plus."),
       ...s.composants.map(c=>c.ref+" : "+c.texte+"."),...s.notes];

@@ -23,6 +23,16 @@ La fenêtre de démarrage et la page du téléphone prennent aussi le thème cho
 
 > **Projet expérimental.** Les versions portent le suffixe `-exp`. Lis [Ce qui est vérifié](#ce-qui-est-vérifié-et-ce-qui-ne-lest-pas) avant de t'y fier.
 
+## Nouveautés de la 0.71 (expérimentale)
+
+- **Ton projet reste lu** : les fichiers joints plus tôt sont [relus quand tu en reparles](docs/MANUEL.md#joindre-fichier). Une réponse partie en chinois est refaite en français.
+- **Mémoire pleine** : Atlas mesure la place libre sur la carte, réduit ses réglages et nomme les programmes qui la prennent, au lieu d'afficher une erreur.
+- **Un réseau de PC qui continue** : si une machine s'éteint en plein entraînement, [une autre reprend](docs/MANUEL.md#parc-releve) au dernier point gardé, même quand c'est ton PC principal.
+- **Petites IA moins gênées** : Atlas ne joint plus de skill ni de fiche sans rapport avec ta question, et donne des [consignes courtes](docs/MANUEL.md#petite-ia) aux toutes petites IA.
+- **Simulation électronique plus vraie** : [pièces dans leurs tolérances](docs/MANUEL.md#pcb-realiste), pile qui faiblit, moteur qui force au démarrage.
+- **Consoles dépannées pas à pas** : [une question à la fois](docs/MANUEL.md#diagnostic-console), avec tes mesures.
+- **Un autre moteur local** (Strata, llama.cpp, vLLM) affiche sa réponse au fur et à mesure et accepte images et outils.
+
 ## Nouveautés de la 0.70 (expérimentale)
 
 - **Des réseaux qui se relient** : Atlas crée, agrandit et relie ses petits réseaux en priorité. Une liaison n'est gardée que si l'examen ne baisse pas, et elle se voit en doré dans Neural Live.
@@ -226,15 +236,15 @@ Tu écris en bas de l'écran. Entrée envoie, Maj+Entrée va à la ligne, Échap
 | [Documents cités](docs/MANUEL.md#documents-cites) | [M1] vient de ta mémoire, [S1] du web : le titre est sous la réponse, et un numéro inventé est signalé. |
 | [Réflexion](docs/MANUEL.md#reflexion) | Le modèle réfléchit avant de répondre : plus lent, meilleur sur les questions difficiles. |
 | [Réflexion automatique](docs/MANUEL.md#reflexion-automatique) | Allumée seulement quand la question est difficile, ou quand tu dis qu'il a mal compris. |
-| [Quand il répond à côté](docs/MANUEL.md#comprendre-demande) | Il garde ta demande et le début de la discussion en tête, consulte son manuel et repart de ta question si tu le corriges. |
+| [Quand il répond à côté](docs/MANUEL.md#comprendre-demande) | Il garde ta demande et le début de la discussion en tête, consulte son manuel et repart de ta question si tu le corriges. Si tu trouves son code trop simplifié, il relit ton projet joint. Une réponse partie dans une autre langue est refaite en français. |
 | [Corriger Atlas](docs/MANUEL.md#corriger-atlas) | Donne la bonne réponse dans la discussion : il en fait une fiche, relue la prochaine fois, et un exercice. |
 | [Retiens-le](docs/MANUEL.md#retiens-le) | Garde la bonne réponse après une correction, pour les prochaines fois et pour l'entraînement. |
 | [Mémoire](docs/MANUEL.md#memoire-chat) | Cherche dans tes notes et documents les passages utiles. |
-| [Niveau](docs/MANUEL.md#non-censure) | Normal, Non censuré ou Extrême. Les deux derniers utilisent un modèle local sans refus, adapté à ton PC et téléchargé avec ton accord. Retour à Normal à chaque ouverture. |
+| [Niveau](docs/MANUEL.md#non-censure) | Normal, Non censuré ou Extrême. Les deux derniers utilisent un modèle local sans refus, adapté à ton PC et téléchargé avec ton accord. Si une IA plus forte tient sur ton PC, le bandeau la propose sans l'imposer. Retour à Normal à chaque ouverture. |
 | [Connecteurs](docs/MANUEL.md#connecteurs-chat) | Laisse l'IA utiliser les outils que tu as branchés. |
 | [Experts réseau](docs/MANUEL.md#experts-reseau) | Demande l'avis des autres PC que tu as inscrits. |
 | [Travail à plusieurs](docs/MANUEL.md#travail-a-plusieurs) | Une IA prépare, une autre répond, une troisième relit. Un petit programme est essayé dans Docker, puis corrigé. |
-| [Joindre un fichier](docs/MANUEL.md#joindre-fichier) | Glisse un PDF, un Word, un Excel, un PowerPoint, une archive, du code ou une image sur le chat, ou colle une capture : une miniature montre le contenu de chacun, et reste dans la conversation. 25 Mo maximum chacun. Les totaux des tableaux sont calculés par Atlas. |
+| [Joindre un fichier](docs/MANUEL.md#joindre-fichier) | Glisse un PDF, un Word, un Excel, un PowerPoint, une archive, du code ou une image sur le chat, ou colle une capture : une miniature montre le contenu de chacun, et reste dans la conversation. Atlas le relit quand tu en reparles plus loin. 25 Mo maximum chacun. Les totaux des tableaux sont calculés par Atlas. |
 | [Formats lus et créés](docs/MANUEL.md#formats-fichiers) | PDF, Office, LibreOffice, RTF, EPUB, ZIP, 7z, TAR. Les RAR sont lus ; en créer demande WinRAR. Les anciens `.doc` et `.ppt` demandent LibreOffice. |
 | [Télécharger](docs/MANUEL.md#telecharger) | Chaque fichier s'enregistre tel quel ou compressé : 7z par défaut, ZIP, ou RAR si WinRAR est installé. Le dossier se choisit au moment du téléchargement. |
 | [Dossier des téléchargements](docs/MANUEL.md#telechargements-reglages) | Paramètres, « Téléchargements » : format et dossier de départ, Téléchargements de Windows par défaut. |
@@ -341,6 +351,7 @@ Tout se passe sur ton PC. Atlas ne commande rien.
 | [Catalogue du commerce](docs/MANUEL.md#pcb-catalogue) | Facultatif, 520 Mo : plus de 600 000 composants en stock chez JLCPCB, avec prix et notices, cherchés sur ton PC. |
 | [Pièces et prix](docs/MANUEL.md#pcb-acheter) | Une référence en stock pour chaque pièce de ta carte, le boîtier comparé, le prix estimé. Atlas ne commande rien. |
 | [Simuler](docs/MANUEL.md#pcb-simulation) | Le circuit animé : LED, relais, moteurs, boutons, lumière. Tu règles l'essai et les sorties de la carte programmable. |
+| [Des pièces comme en vrai](docs/MANUEL.md#pcb-realiste) | L'essai est refait avec des pièces dans leurs tolérances, une pile qui faiblit, un moteur qui force au démarrage et une bobine qui rend son énergie. |
 | [Programme Arduino, Pico ou ESP32](docs/MANUEL.md#pcb-programme) | Uno, Nano, ATmega328P, Raspberry Pi Pico et ESP32 : ton vrai programme est exécuté avec le circuit, avec sa console série. Ton IA peut l'écrire, et les erreurs sont expliquées en français. Outils à télécharger : 60 Mo pour Arduino, 140 Mo pour le Pico, 514 Mo pour l'ESP32. Sans Wi-Fi ni Bluetooth. |
 | [Fichiers Gerber](docs/MANUEL.md#pcb-gerber) | Le ZIP pour le fabricant, le schéma en PDF, la liste des composants et le projet KiCad. Aucun Gerber tant que KiCad trouve une erreur. |
 | [230 V et lithium](docs/MANUEL.md#pcb-danger) | Atlas refuse une carte alimentée par la prise, une puce qui reçoit trop de volts ou un régulateur trop chargé. Pour le reste, un avertissement, puis ton accord. |
@@ -355,7 +366,8 @@ Pannes, mesures, réparations et pièces de remplacement. Quand ta question parl
 
 | Fonction | Ce qu'elle fait |
 |---|---|
-| [72 fiches de dépannage](docs/MANUEL.md#savoir-technique) | Déjà dans Atlas, avec leurs sources : sécurité, mesures, consoles, PC, téléphones, appareils de la maison, Arduino, ESP32, Raspberry Pi. |
+| [75 fiches de dépannage](docs/MANUEL.md#savoir-technique) | Déjà dans Atlas, avec leurs sources : sécurité, mesures, consoles, PC, téléphones, appareils de la maison, Arduino, ESP32, Raspberry Pi. |
+| [Diagnostic pas à pas](docs/MANUEL.md#diagnostic-console) | Une question à la fois, tes mesures au multimètre comprises, jusqu'à la pièce à contrôler : PlayStation, Xbox, Switch, 3DS, Steam Deck, manettes, consoles rétro. |
 | [18 bibliothèques à télécharger](docs/MANUEL.md#savoir-bibliotheques) | iFixit, Electronics Stack Exchange, cours LibreTexts… De 20 Mo à 4,3 Go chacune, lues ensuite sans Internet. |
 | [20 sites à connaître](docs/MANUEL.md#savoir-sites) | En plusieurs langues, avec un bouton pour les faire apprendre à Atlas. |
 
@@ -461,6 +473,7 @@ Menus « Mes IA installées », « Catalogue IA » et « Diagnostics & modèles 
 | [Comparer deux IA](docs/MANUEL.md#comparer-ia) | La même question posée à deux IA installées, avec leurs vitesses. |
 | [Supprimer une IA](docs/MANUEL.md#supprimer-ia) | La poubelle rouge libère la place sur le disque, après une question. |
 | [Catalogue](docs/MANUEL.md#catalogue) | Une sélection d'IA récentes, en vert, orange ou rouge selon ton PC. |
+| [Toute petite IA](docs/MANUEL.md#petite-ia) | Atlas lui donne des consignes courtes : les longues lui font perdre le fil. |
 | [La meilleure IA pour mon PC](docs/MANUEL.md#meilleure-ia) | Trois modes : Économique, Équilibré, Performance maximale. |
 | [Chercher une autre IA](docs/MANUEL.md#chercher-ia) | Cherche sur Hugging Face, montre les tailles et la version conseillée. |
 | [Ajouter une source](docs/MANUEL.md#sources-ia) | Un éditeur, un dépôt Hugging Face ou une IA d'Ollama. |
@@ -637,6 +650,7 @@ Atlas essaie chaque répartition pour de vrai et garde la plus rapide : un appar
 | [Mes autres PC](docs/MANUEL.md#parc-autres-pc) | Atlas trouve tes autres PC et les invite d'un clic. Tu acceptes là-bas, pour quelques heures ou pour toujours, avec le même code sur les deux écrans. Par Tailscale, ou sur le réseau de la maison sans lui. |
 | [Apprentissage partagé](docs/MANUEL.md#savoir-partage) | Tes PC reliés s'envoient, dans les deux sens, réseaux de neurones, exercices, pages lues, fiches et corrections, et si tu le choisis tes discussions et tes souvenirs. Un réseau reçu repasse l'examen avant de servir. Tes documents ne partent jamais. |
 | [Puissance prêtée](docs/MANUEL.md#parc-puissance) | Un curseur de 10 à 100 % par appareil, réglable des deux côtés : le plus bas gagne. Pause possible quand quelqu'un se sert du PC. |
+| [Quand une machine s'éteint](docs/MANUEL.md#parc-releve) | Les autres continuent, au dernier point gardé. Si c'est ton PC principal, un PC relié poursuit l'expérience, puis lui rend le travail à son retour. |
 | [Ajouter un appareil](docs/MANUEL.md#parc-ajouter) | Un code à photographier ou une ligne à coller, valable une fois. |
 | [Une IA sur plusieurs appareils](docs/MANUEL.md#parc-ia) | Pose des couches, ou des experts d'un modèle MoE, sur d'autres appareils, avec des cartes AMD et NVIDIA mélangées. Ce qui ne tient dans aucune mémoire est relu sur le SSD, très lentement. Si un appareil disparaît, la réponse reprend sans lui. |
 | [Ressources autorisées](docs/MANUEL.md#parc-limites) | Cœurs, mémoire, batterie, température, « seulement pendant la charge ». |
@@ -857,7 +871,7 @@ Le [fichier `.env`](docs/MANUEL.md#jeton-github) garde tes clés et quelques ré
 | Direction, Explorateur, Professeur, Examen | Testés avec des modèles simulés ; qualité réelle inconnue |
 | Entraînement LoRA | Morceau par morceau : une vraie IA de 14 milliards de paramètres entraînée puis remise dans Ollama sous Linux, sur processeur, 12 questions d'examen réussies sur 12 sans perdre les 12 connaissances contrôlées. Sur un nom qu'elle ne connaît pas, elle peut encore répondre avec une de ses leçons. Pas encore sur une carte graphique, ni sur un PC Windows, ni avec une vraie machine NVIDIA reliée |
 | Petite IA dans la page d'un téléphone | Vraie IA de 1,3 Go reçue, chargée et utilisée dans Chromium, sur un ordinateur. Pas encore mesurée sur un vrai téléphone |
-| Mini-datacenter | IA réellement répartie, appareil coupé en pleine réponse et petits réseaux entraînés à deux sous Windows, macOS, Linux et Linux ARM, sur des machines de GitHub où le PC et l'appareil étaient le même ordinateur. Invitation d'un clic, entraînement et apprentissage partagés, pause et reconnexion essayés entre deux machines virtuelles séparées, sans Tailscale ; le passage par Tailscale est essayé avec un faux Tailscale. Pas encore entre deux vrais PC, ni sur un vrai téléphone, un Raspberry Pi, un NAS ou une carte AMD |
+| Mini-datacenter | IA réellement répartie, appareil coupé en pleine réponse et petits réseaux entraînés à deux sous Windows, macOS, Linux et Linux ARM, sur des machines de GitHub où le PC et l'appareil étaient le même ordinateur. Invitation d'un clic, entraînement et apprentissage partagés, pause et reconnexion essayés entre deux machines virtuelles séparées, sans Tailscale ; reprise après la coupure brutale d'un appareil, puis du PC principal, essayée entre trois ; le passage par Tailscale est essayé avec un faux Tailscale. Pas encore entre deux vrais PC, ni sur un vrai téléphone, un Raspberry Pi, un NAS ou une carte AMD |
 | Modèle réparti, rig, NAS, Android | Prototypes, non validés sur de vraies machines |
 
 Le détail, version par version, est dans [VALIDATION.txt](Atlas_Transfert_Claude/VALIDATION.txt).
@@ -998,7 +1012,7 @@ leurs propres conditions : vérifie celles du modèle que tu installes.
 
 ### Strata (0.65.1, publié avec la 0.66)
 
-[Strata](https://github.com/T-Crypt/strata), moteur MoE local facultatif, peut être relié à Atlas par son API compatible OpenAI. [Détails et limites](Atlas_Transfert_Claude/docs_transfert/PLAN_0651_STRATA.md). 
+[Strata](https://github.com/T-Crypt/strata), moteur MoE local facultatif, peut être relié à Atlas par son API compatible OpenAI. Avec lui comme avec llama.cpp ou vLLM, la réponse s'affiche au fur et à mesure ; les images et les outils passent si le moteur les accepte. [Détails et limites](Atlas_Transfert_Claude/docs_transfert/PLAN_0651_STRATA.md). 
 
 ### Cohérence conversationnelle (0.65.2, publiée avec la 0.66)
 

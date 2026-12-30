@@ -162,7 +162,7 @@ def datacenter(state):
     pcs = [{"name": "PC-salon", "ip": "100.64.0.20", "system": "Windows", "online": True, "via": "Tailscale", "state": "atlas", "version": "0.64.0", "device": "", "helps": False},
            {"name": "portable", "ip": "100.64.0.21", "system": "Linux", "online": False, "via": "Tailscale", "device": "", "helps": False}]
     bell = {"on": True, "home": False, "error": "", "tailscale": True, "incoming": None, "outgoing": None, "machines": pcs, "hours": [1, 4, 12, 24],
-            "joined": {"host": "100.64.0.10", "to": "PC-bureau", "name": "PC-exemple", "running": True, "limits": {"puissance": 60, "libre": True}, "end": 0, "enabled": True}, "discussions": 0}
+            "joined": {"host": "100.64.0.10", "to": "PC-bureau", "name": "PC-exemple", "running": True, "limits": {"puissance": 60, "libre": True}, "end": 0, "enabled": True, "relay": {"on": True, "active": False, "text": ""}}, "discussions": 0}
     link = lambda i, name, active, here, level, got, given: {"id": i, "nom": name, "active": active, "present": here, "fin": 0, "niveau": level, "max": 3, "autre": 3, "recu": got, "donne": given, "quand": NOW, "texte": ""}
     view["savoir"] = bell["savoir"] = {"niveaux": LEVELS, "discussions": 0, "pytorch": True, "liens": [
         link("fixe", "PC du salon", True, True, 3, {"reseau": 3, "page": 42, "chat": 5}, {"reseau": 2, "page": 118, "fiche": 6, "chat": 12, "souvenir": 4}),

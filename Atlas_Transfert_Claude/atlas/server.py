@@ -39,14 +39,15 @@ from .skill_select import Selector, context_block
 from .skill_evolution import Evolver
 from .evolutive.controller import Evolutive
 from .setup_auto import Setup
-from . import fidelite
+from . import fidelite, reprise
 from .files import CannotCreate, Files, build, card
 from .projects import Projects
 from .online import Online, is_online, local_only
 from .installed import Installed
 from .routeur import Router, detect
-from .uncensored import LEVELS, ask_first, choose, is_uncensored
+from .uncensored import LEVELS, ask_first, choose, is_uncensored, stronger
 from . import vision
+from .page import wants_page
 from .lessons import Lessons
 from .neural_live import paquets
 
@@ -108,6 +109,7 @@ class State:
         from .puissance import Power
         self.power=self.share.power=self.learner.power=Power(path)   # v0.68.0 : « Configuration »
         self.engine.threads=self.power.threads
+        self.engine.card_space=self.load.card_space
         self.explorer=Explorer(path,self.memory,self.share,self.direction)   # v0.14.0
         from .site_web import SiteLearner
         self.sites=SiteLearner(path,self.memory,self.share)   # v0.37.0 : apprendre un site entier
@@ -217,7 +219,8 @@ class State:
         """Modèle sans refus du chat (v0.22.0) : taille adaptée à ce PC, recalculée à chaque lecture car le matériel peut changer."""
         from .gpu import load
         if names is None:names=self.engine.tags()
-        return choose(self.engine.refresh_hardware(),set(names),cpu_only=load(self.path)["device"]=="cpu",preferred=self.hub.config()["libre"])
+        hw,cpu=self.engine.refresh_hardware(),load(self.path)["device"]=="cpu"
+        return {**choose(hw,set(names),cpu_only=cpu,preferred=self.hub.config()["libre"]),"stronger":stronger(hw,self.hub.selection()["models"],set(names),cpu)}
 
     def install_uncensored(self):
         """Télécharge la taille conseillée. L'interface a déjà demandé l'accord."""
@@ -1516,10 +1519,13 @@ class Handler(BaseHTTPRequestHandler):
                             self.state.progress="Experts réseau : demandes parallèles…"
                             advice=self.state.cluster.consult(user)
                     skills_context,skills_used="",[]
+                    # v0.71.0 : une toute petite IA perd le fil sous de longues consignes ; elle ne reçoit que l'agent choisi par la personne, ou de quoi faire une page.
+                    tiny=not online and not user.strip().startswith("=") and hasattr(self.state.engine,"tiny") and self.state.engine.tiny(model)
+                    picked=str(data.get("agent","auto"))
                     project_block=block if pid and not online and not user.strip().startswith("=") else ""
-                    if not online and not user.strip().startswith("=") and data.get("skills_mode","auto")!="off":
+                    if not online and not user.strip().startswith("=") and data.get("skills_mode","auto")!="off" and (not tiny or picked not in ("auto","none","") or wants_page(user)):
                         self.state.progress="Choix des skills et de l'agent…"
-                        agent,chosen=self.state.skill_select.select(user,str(data.get("agent","auto")),num_ctx=num_ctx or 8192,history=m.messages(cid))
+                        agent,chosen=self.state.skill_select.select(user,picked,num_ctx=num_ctx or 8192,history=m.messages(cid))
                         skills_context=context_block(agent,chosen,num_ctx or 8192)
                         skills_used=([agent] if agent else [])+chosen if skills_context else []
                         if skills_used and not brief and cid not in evo.config.get("excluded_chats",[]):self.state.skill_select.choices.used([x["id"] for x in skills_used])
@@ -1556,6 +1562,13 @@ class Handler(BaseHTTPRequestHandler):
                         rows=m.messages(cid)[-2:]
                         before=(rows[0]["content"],((rows[1].get("metadata") or {}).get("savoir") or {}).get("fiches")) if len(rows)==2 and rows[1]["role"]=="assistant" else ()
                         knowledge=self.state.plus.savoir.consult(user,before,None if online else self.state.engine,model,num_ctx or 8192,self.progress,libraries=not online)
+                    again=[]
+                    if not online and not attached and not images and not user.strip().startswith("="):
+                        # v0.71.0 : les fichiers du message d'avant restent lisibles quand la suite en parle.
+                        for fid in reprise.joined_before(user,m.messages(cid)):
+                            try:again.append(self.state.files.get(fid))
+                            except ValueError:pass                 # supprimé depuis
+                        files=files+again
                     with (self.state.online.allow("chat") if online else nullcontext()) as scope:
                       answer, meta = reply(self.state.engine,m,cid,user,model,
                         web_mode=data.get("web_mode","off"), persona=data.get("persona","general"),
@@ -1568,7 +1581,8 @@ class Handler(BaseHTTPRequestHandler):
                         inventory=lambda:fidelite.inventory(self.state,model),
                         keep_picture=None if brief else lambda name,raw:card(self.state.files.upload(name,fidelite.to_b64(raw))),
                         coherence_mode=self.state.hub.mode if not team and data.get("skills_mode","auto")!="off" and not is_uncensored(model) else "eco",
-                        excluded_chats=evo.config.get("excluded_chats",[]),mistakes=self.state.mistakes)
+                        excluded_chats=evo.config.get("excluded_chats",[]),mistakes=self.state.mistakes,tiny=tiny)
+                    if again:meta["files_again"]=[f["name"] for f in again]
                     if not user.strip().startswith("="):
                         meta["llm"]=True
                     if not brief and not user.strip().startswith("="):

@@ -230,6 +230,38 @@ class LoadMonitor:
             self.gpu_failed = True
             return []
 
+    def card_space(self):
+        """v0.71.0 : {"free": Go libres sur la plus grande carte, "holders": [(programme, Go)], "ram": pareil en mémoire vive}, ou None. Ollama ne voit pas ce que les autres
+        programmes occupent sur une carte AMD ; Windows, si."""
+        cards = self.read()["gpus"]
+        if not cards or cards[0]["vram_used"] is None:
+            return None
+        holders, ram = {}, {}
+        try:
+            import psutil
+            for p in psutil.process_iter(["name", "memory_info"]):
+                if p.info["memory_info"]:
+                    name = p.info["name"] or "?"
+                    ram[name] = ram.get(name, 0) + p.info["memory_info"].rss / GIB
+        except (ImportError, OSError):
+            pass
+        if isinstance(self.gpu, WindowsGpu):
+            from .neural_live import systeme
+            try:
+                import psutil
+                with self.lock:
+                    rows = systeme.held(self.gpu._rows(self.gpu.held))
+                for (_, pid), size in rows.items():
+                    try:
+                        name = psutil.Process(pid).name()
+                    except psutil.Error:
+                        name = "un programme protégé"
+                    holders[name] = holders.get(name, 0) + size / GIB
+            except (ImportError, OSError, AttributeError, ValueError, TypeError):
+                holders = {}
+        return {"free": max(0.0, cards[0]["vram_total"] - cards[0]["vram_used"]), "holders": sorted(holders.items(), key=lambda x: -x[1]),
+                "ram": sorted(ram.items(), key=lambda x: -x[1])}
+
     def read(self):
         with self.lock:
             age = None if self.at is None else time.monotonic() - self.at

@@ -6,6 +6,98 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.71.0 : des pannes mieux supportées, une électronique plus proche du réel
+
+### Ton projet relu, et des réponses en français
+
+Cas réel : à « tu as énormément simplifié le code », l'IA sans refus défendait sa version, en chinois.
+
+- **Les fichiers restent lisibles** : ils n'étaient donnés à l'IA qu'avec le message où tu les joignais. La suite les reprend maintenant quand elle en parle, et « Fichiers relus » les nomme. Jamais vers une IA en ligne.
+- **Un gros fichier est mieux choisi** : plan, début et passages liés à la demande, au lieu du seul début. Un petit fichier laisse sa place aux grands.
+- **« Trop simplifié »** : l'IA doit relire l'original, nommer ce qu'elle a perdu et refaire la version complète. Sans original, elle doit le demander au lieu de l'inventer.
+- **Réponse en français** : une réponse partie en chinois est redemandée une fois, et n'est plus relue ensuite. Demander une traduction ou une autre langue reste possible.
+- **Une IA sans refus plus forte, au choix** : au niveau « Non censuré », le bandeau propose Qwen3.8 27B compacte (12,7 Go) sur une carte de 16 Go. La 14B reste celle par défaut, rien n'est téléchargé sans accord, et Atlas prévient si la mémoire est juste.
+
+Limites : essayé avec un faux moteur, pas avec l'IA de 14 milliards ni avec ton vrai projet. Un projet plus grand que le contexte ne tient toujours pas en entier.
+
+Code : `atlas/reprise.py`. Tests : `tests/test_reprise.py`.
+
+### Une mémoire pleine ne bloque plus l'IA
+
+- **Atlas mesure la vraie place libre** sur la carte avant de charger une IA. Ollama ne voit pas ce que les autres programmes occupent sur une carte AMD : le chargement débordait en mémoire vive, la remplissait, puis échouait.
+- **Il s'adapte** : contexte plus court, puis IA partagée avec le processeur. Le réglage est gardé 30 minutes, et une ligne sous la réponse le dit.
+- **Il nomme les programmes** qui prennent la carte ou la mémoire vive, au lieu d'afficher « erreur HTTP 500 ». Si rien ne tient, il ne charge pas.
+- **Protection du PC et « Tout arrêter »** coupent aussi une IA en cours de chargement.
+- **Moins de rechargements** : la décision de recherche Internet garde le même contexte que la réponse.
+
+Limites : les programmes qui occupent la carte ne sont nommés que sous Windows. Essayé avec un faux moteur, pas encore sur une vraie carte AMD.
+
+Code : `atlas/place.py`, `atlas/ollama.py`, `atlas/load.py`, `atlas/arret.py`. Tests : `tests/test_place.py`. Mode d'emploi : fiche « Mémoire insuffisante ».
+
+### Un réseau de PC qui continue si une machine tombe
+
+- **Un appareil s'éteint en plein entraînement** : une autre machine reprend là où il en était, au lieu de tout refaire. Vaut aussi pour les téléphones, et pour ce PC quand il s'arrête pour te répondre.
+- **Ton PC principal s'éteint** : sans nouvelles pendant une minute, un PC relié pour toujours continue l'expérience, sans dépasser la puissance que tu as choisie. Au retour, il rend le travail, et le PC principal refait l'examen.
+- **Atlas se ferme pendant une expérience** : elle reprend à la prochaine ouverture, à la dernière manche finie.
+- **Un arrêt voulu reste un arrêt** : après « Tout arrêter », ou si tu éteins le mini-datacenter, personne ne continue à ta place.
+- **Un réglage** : « Continuer le travail si l'autre PC s'éteint », dans « Mes autres PC ».
+- **Réparation** : un appareil qui se coupait puis revenait pouvait bloquer une expérience pendant une heure.
+- **Réparation** : l'icône « i » de « Puissance de ce PC » montrait l'explication d'un autre réglage.
+- **Mesuré** entre trois Atlas sur un seul ordinateur : 16 secondes pour reprendre le travail d'un appareil coupé, 60 pour remplacer le PC principal. Pas encore essayé entre de vrais PC.
+- **Limite** : un téléphone ou un Raspberry Pi relié seulement au PC principal attend son retour.
+
+Code : `atlas/parc/releve.py`, `taches.py`, `apprentissage.py`, `appareil.py`. Tests : `tests/test_releve.py`. Mode d'emploi : fiche « Quand une machine s'éteint ».
+
+### Atlas gêne moins les petites IA
+
+Le « Tableau de notes » l'avait montré : gemma3:1b répondait moins bien dans Atlas que toute seule.
+
+- **La cause** : à « Combien font 48 × 37 ? Termine par une ligne… », Atlas joignait un agent de sécurité, deux skills et une fiche d'électronique. « Termine », « écris », « puis » ou « 30 » suffisaient à les choisir.
+- **Corrigé pour toutes les IA** : la façon de répondre, un nombre seul et une unité ne sont plus un sujet. Un seul mot commun, perdu dans la demande, ne choisit plus rien.
+- **Toute petite IA** (1,6 milliard de paramètres au plus) : consignes d'une phrase, aucun skill ni agent choisi tout seul, mode d'emploi des fichiers seulement si la demande en nomme un. Un agent choisi à la main sert toujours. Les autres IA gardent les consignes complètes.
+- **Tableau de notes** : une réponse coupée parce que tu écris dans le chat pouvait compter, sur un PC très occupé. Elle est toujours reposée.
+
+Mesuré dans le vrai Atlas, sous Linux et sur processeur, 40 questions par série :
+
+| IA | Avant | Après | Temps par réponse |
+|---|---|---|---|
+| gemma3:1b | 7, 6 et 7 | 9, 12 et 9 | 3 à 5 s, puis 1 s |
+| qwen3:1.7b | 24 | 26 et 24 | 12 s, puis 5 à 6 s |
+
+Seule, gemma3:1b fait 7 à 11 : Atlas ne la gêne plus, mais ne l'aide pas non plus. Pour qwen3:1.7b, l'écart peut venir du hasard.
+
+Limites : aucune grande IA essayée. Elles ne changent que par des skills et des fiches moins souvent joints à tort.
+
+Code : `atlas/skill_select.py`, `atlas/savoir/__init__.py`, `atlas/comprehension.py`, `atlas/assistant.py`, `atlas/ollama.py` (`tiny`). Tests : `tests/test_petite_ia.py`.
+
+### Des pièces comme en vrai
+
+- **L'essai est refait jusqu'à 6 fois** avec des pièces un peu différentes, une alimentation à 5 % près et de 5 à 45 °C. Atlas dit si le circuit marche toujours, et ce qui change sinon.
+- **Tu choisis ce qui alimente la carte** : bloc stable, port USB, pile ou batterie, neuve ou presque vide. Une pile fatiguée baisse vraiment quand le circuit tire dessus.
+- **Un moteur est un moteur** : il demande environ 5 fois son courant au démarrage, prend sa vitesse, et fabrique sa propre tension en tournant.
+- **Coups de tension** : sans diode, la coupure d'un relais envoie plus de 50 V dans un transistor prévu pour 45. Atlas le mesure et le dit.
+- **Limite** : les parasites, les fils et les soudures ne sont pas simulés. Avec un vrai programme de carte, l'essai se fait une seule fois.
+
+### Dépanner une console pas à pas
+
+- **« Diagnostic pas à pas »**, dans « Savoir technique » : une question à la fois, jusqu'à la pièce à contrôler. PS2 à PS5, Xbox 360, One et Series, Switch, 3DS, Steam Deck, manettes, consoles à cartouches ou à disques.
+- **Tes mesures comptent** : tu écris ce qu'affiche ton multimètre, Atlas choisit la suite.
+- **Sans IA ni connexion** : tout vient des fiches et de leurs sources. Tes réponses sont gardées pour reprendre plus tard.
+- **Trois fiches en plus** : Game Boy, PS2 et Nintendo 3DS.
+
+Code : `atlas/pcb/reel.py`, `atlas/savoir/diagnostic.py`, `atlas/savoir/diagnostics.txt`. Tests : `tests/test_pcb.py`, `tests/test_savoir.py`. Mode d'emploi : fiches « Une simulation avec des pièces comme en vrai » et « Dépanner une console pas à pas ».
+
+### Un autre moteur local, aussi complet que les autres
+
+- **La réponse s'affiche au fur et à mesure** avec Strata, llama.cpp ou vLLM. « Arrêter » la coupe et garde le début. Une réponse trop longue continue toute seule.
+- **Les images** passent si le moteur annonce que son IA les voit, ou si tu le dis dans le nouveau réglage « Images ».
+- **Les outils des connecteurs** passent aussi. Si le moteur les refuse, Atlas répond sans eux et le dit.
+- **Une seule grande IA à la fois** : Atlas décharge les siennes quand ce moteur répond. S'il manque de mémoire parce que ce moteur tourne encore, il le dit clairement.
+
+Limite : essayé avec un vrai llama.cpp sous Linux, pas encore avec Strata ni sous Windows.
+
+Code : `atlas/local_backend.py`, `atlas/brain.py`. Tests : `tests/test_strata.py`.
+
 ## Nouveau v0.70.0 : des réseaux qui se relient, et un Atlas qui apprend de ses erreurs et d'Internet
 
 ### Des réseaux qui grandissent et se relient

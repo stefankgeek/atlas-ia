@@ -1053,6 +1053,15 @@ details.expert>summary:hover{color:var(--ink)}
 .savoir-sheet ul{margin:8px 0;padding-left:20px;line-height:1.55}
 .savoir-sheet>button{margin:8px 0 12px}
 .savoir-page{white-space:pre-line;line-height:1.55}
+.diag-past{margin:10px 0;padding-left:22px;font-size:13px;line-height:1.55;color:var(--sub)}
+.diag-past strong{color:var(--ink,inherit)}
+.diag-step{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:12px;margin:10px 0;line-height:1.5}
+.diag-step>small{display:block;margin-bottom:4px;color:var(--sub)}
+.diag-step .button-row{margin-top:10px;flex-wrap:wrap}
+#savoir-diagnostic>.button-row button{gap:8px}
+.diag-step.diag-arret{border-left-color:#c0392b}
+.diag-step.diag-atelier{border-left-color:#d08a1d}
+.pcb-real h4{margin:14px 0 4px}
 .savoir-library{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:8px}
 .savoir-library p{margin:6px 0;font-size:13px;line-height:1.5}
 .savoir-library progress{width:100%}

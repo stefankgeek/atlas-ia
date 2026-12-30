@@ -26,10 +26,10 @@ from pathlib import Path
 from .skill_index import MODEL, Choices, Index, card_text
 from .skills import slug
 
-CROWD, COVER, SENSE, REST = 150, 0.34, 0.5, 0.5      # grande bibliothèque ; part de la demande à couvrir ; proximité de sens minimale
+CROWD, COVER, SENSE, REST, LONE = 150, 0.34, 0.5, 0.5, 0.15      # grande bibliothèque ; part de la demande à couvrir ; proximité de sens minimale ; traductions secondaires ; part minimale d'un mot commun isolé
 
 STOP = set("""a au aux avec ce ces dans de des du elle en et eux il je la le les leur lui ma mais me même mes moi mon ne nos
-notre nous on ou par pas pour qu que qui sa se ses son sur ta te tes toi ton tu un une vos votre vous est sont fait faire
+notre nous on si etre ou par pas pour qu que qui sa se ses son sur ta te tes toi ton tu un une vos votre vous est sont fait faire
 peux peut veux veut comment quoi quel quelle quels quelles cette cet plus moins tres tout tous toutes bien aussi alors
 the and for with you your this that from are was use when using into have has how what which can will should not any all
 its their them they then than also only more most such each other these those our out about over agent skill skills""".split())
@@ -81,7 +81,9 @@ WEAK = set("""creer cree crees create build faire fais donne donner donnes donne
 utilisateur utilisateurs demande demander demandes demandee complet complete puissant puissante modulable dedie dedies document documents fournis fourni fichier file
 app application code permet generer genere fournir exemple exemples lors lorsque souhaite souhaiter details detail base fonction fonctions fonctionnalite avancee developper
 tout toute pc ordinateur moderne simple rapidement super phrase bonne bon bons bonnes meilleur meilleure petit petite grand grande prepare preparer aide aider besoin connecte connecter liste list todo guide chose choses nouveau nouvelle new marche fonctionnement option options atlas
-road rouge vert bleu jour jours nom numero data system project projet page web website frontend plus premier dernier""".split())
+road rouge vert bleu jour jours nom numero data system project projet page web website frontend plus premier dernier
+termine terminer termines commence commencer commences contient contenir seul seule seulement uniquement reponse reponses reponds repondre ligne lignes court courte courts possible
+connu connue connus connaitre ecris ecrit ecrire ecrivez mot mots article clair claire phrases""".split())      # v0.71.0 : la façon de répondre n'est pas un sujet
 MARKERS = [  # (fichier ou dossier, mots-clés de recherche, libellé)
     ("package.json", "javascript typescript web frontend node", "Projet JavaScript / web"),
     ("tsconfig.json", "typescript", "TypeScript"),
@@ -383,6 +385,10 @@ class Selector:
         if only_enabled and len(items) > CROWD:
             # Grande bibliothèque : un seul mot en commun y arrive par hasard. Il faut couvrir une vraie part de la demande.
             ranked = [r for r in ranked if found[r[0]][1] >= COVER]
+        elif only_enabled:
+            # v0.71.0 : un seul mot commun, perdu dans la demande et absent du nom, est un hasard (« puis », « passé », « reçoit »).
+            alone = lambda i: len(found[i][2]) == 1 and found[i][1] < LONE and not next(t for w, t in words if w == found[i][2][0]) & set(tokens(by_id[i]["name"]))
+            ranked = [r for r in ranked if not alone(r[0])]
         close = self._closeness(text, items, ranked) if only_enabled and strong else {}
         if len(items) > CROWD:
             ranked = [r for r in ranked if close.get(r[0], 1) >= 0.2]      # même mot, sens sans rapport
