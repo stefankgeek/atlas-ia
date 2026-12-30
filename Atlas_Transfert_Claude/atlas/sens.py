@@ -21,6 +21,7 @@ import time
 from pathlib import Path
 
 from .background import Job, Stopped
+from .mesdonnees import INDEX_BACK
 from .memory import ASKING, LIGHT, STOP, subject
 from .worker import secure_write
 
@@ -80,9 +81,10 @@ class Sense(Job):
         self.fixes = {}                         # corrections du lexique : {(a, b) triés: {"lie", "date", "origine"}}
         self.total = self.left = self.errors = 0
         self.speed, self.current, self.waiting = collections.deque(maxlen=20), "", False
-        self.ready_model, self.asked_at = None, 0.0
+        self.ready_model, self.asked_at, self.sure = None, 0.0, False
         self.table, self.stale, self.guard = None, True, threading.RLock()
-        self.last_query = ("", None)
+        self.last_query, self.counted = ("", None), None
+        self.back, self.reused = Path(path) / INDEX_BACK, 0      # index repris d'une sauvegarde ; textes repris sans calcul
         try:
             raw = json.loads((Path(path) / self.FILE).read_text(encoding="utf-8"))
             self.on, self.paused, self.note = raw.get("actif") is True, raw.get("pause") is True, str(raw.get("note", ""))[:300]
@@ -95,6 +97,7 @@ class Sense(Job):
                 CREATE TABLE IF NOT EXISTS reglages(cle TEXT PRIMARY KEY, valeur TEXT NOT NULL);
                 CREATE TABLE IF NOT EXISTS vecteurs(piece INTEGER PRIMARY KEY, note INTEGER NOT NULL, v BLOB NOT NULL);
                 CREATE INDEX IF NOT EXISTS vecteurs_note ON vecteurs(note);
+                CREATE INDEX IF NOT EXISTS textes_empreinte ON textes(empreinte);
                 CREATE TABLE IF NOT EXISTS lexique(a TEXT NOT NULL, b TEXT NOT NULL, force REAL NOT NULL, PRIMARY KEY(a,b)) WITHOUT ROWID;
             """)
         super().__init__(path, share)
@@ -129,12 +132,12 @@ class Sense(Job):
     # ----- modèle -----
     def model(self):
         """Nom du modèle de sens installé, ou "". Relu au plus toutes les 20 secondes."""
-        if self.ready_model is None or time.monotonic() - self.asked_at > 20:
+        if self.ready_model is None or time.monotonic() - self.asked_at > (20 if self.sure else 2):
             try:
                 tags = self.share.engine.tags()
-                self.ready_model = MODEL if MODEL in tags or MODEL + ":latest" in tags else ""
+                self.ready_model, self.sure = MODEL if MODEL in tags or MODEL + ":latest" in tags else "", True
             except Exception:
-                self.ready_model = ""
+                self.ready_model = self.ready_model or ""       # moteur pas prêt ou occupé : ce n'est pas « modèle absent »
             self.asked_at = time.monotonic()
         return self.ready_model
 
@@ -173,6 +176,10 @@ class Sense(Job):
             self._resume()
         else:
             self.note = "Le téléchargement ne s'est pas terminé. Appuie de nouveau sur « Créer l'index »."
+
+    def blocked(self):
+        """Ce qui empêche de démarrer : « arret » (Tout arrêter), « strict » (indépendance stricte), ou ""."""
+        return "arret" if self.share.halted else "" if self.allowed() else "strict"
 
     def _may_start(self):
         if self.share.halted:
@@ -222,7 +229,8 @@ class Sense(Job):
         """Suite après un redémarrage, et textes ajoutés ou modifiés depuis."""
         if not self.on or self.paused or self.running or self.share.halted or not self.allowed():
             return False
-        if not self._todo(1):
+        self.model()
+        if not self.sure or not self._todo(1):                  # au démarrage d'Atlas, l'index attend le moteur
             return False
         with self.lock:
             if self.running:
@@ -230,8 +238,31 @@ class Sense(Job):
             self._go()
         return True
 
+    MANY = 20                           # en dessous, l'index se met à jour sans rien faire attendre
+
+    def busy(self, always=False):
+        """Un gros index avance en ce moment : les autres travaux de fond attendent. En pause, bloqué ou en attente, il ne retient personne.
+        ``always`` : même pour quelques textes."""
+        return self.running and not self.resting and not self.paused and not self.share.halted and self.allowed() and self.left >= (1 if always else self.MANY)
+
+    def _scheduler(self):
+        """v0.75.1 : une fiche créée ou modifiée, d'où qu'elle vienne, part à l'index en quelques secondes."""
+        seen, turn = None, 0
+        while not self.closing.wait(3):
+            turn += 1
+            try:
+                if not self.on or self.paused or self.running:
+                    continue
+                with self.memory.connect() as c:
+                    now = tuple(c.execute("SELECT (SELECT max(id) FROM notes),(SELECT max(updated) FROM notes)").fetchone())
+                if now != seen or turn % 7 == 0:            # sinon toutes les 20 secondes, pour une fiche rallumée
+                    self.tick()
+                    seen = now if not (self.share.halted or self.running) else None
+            except Exception as exc:
+                self.message = str(exc)[:300]
+
     # ----- indexation -----
-    TODO = " FROM mem.notes n LEFT JOIN textes t ON t.note=n.id WHERE n.off=0 AND (t.note IS NULL OR t.vu<>n.updated OR t.modele<>?)"
+    TODO = " FROM mem.notes n LEFT JOIN textes t ON t.note=n.id WHERE n.off=0 AND (t.note IS NULL OR t.vu<>n.updated OR (?1<>'' AND t.modele<>?1))"
 
     def _todo(self, limit):
         order = f"CASE WHEN n.kind IN ({','.join('?' * len(SHEETS))}) THEN 0 WHEN n.kind IN ({','.join('?' * len(PAGES))}) THEN 1 WHEN n.kind<>'document' THEN 2 ELSE 3 END"
@@ -252,22 +283,30 @@ class Sense(Job):
             self.cancel.wait(.5)
 
     def _work(self):
-        misses, model = 0, self.model()
+        misses, model, end = 0, self.model(), time.monotonic() + 60
         try:
+            while not self.sure and time.monotonic() < end:
+                self.check()
+                self.cancel.wait(1)
+                model = self.model()
             with self._db() as c:
                 for t in ("textes", "vecteurs"):
                     c.execute(f"DELETE FROM {t} WHERE note NOT IN (SELECT id FROM mem.notes)")
             self._same_model(model)
+            self.reused, back = 0, bool(model) and self._open_back()
             self.left, self.total = self._count()
-            while ids := self._todo(200):
+            while ids := self._todo(20):                # peu à la fois : une fiche créée pendant un long index passe avant les documents
                 done = 0
                 for ident in ids:
                     self._calm()
                     if not self.allowed():
                         return
+                    if bool(self.model()) != bool(model):           # modèle ajouté ou retiré en route
+                        model = self.model()
+                        self._same_model(model)
                     begin = time.monotonic()
                     try:
-                        done += self._read(ident, model)
+                        done += self._read(ident, model, back)
                         misses = 0
                     except (Stopped, sqlite3.Error):
                         raise
@@ -284,12 +323,14 @@ class Sense(Job):
                 if not done:
                     break                                   # tout ce qui reste échoue : on ne tourne pas en rond
             self._relate()
-            self.note = "Index à jour." + (f" {self.errors} texte(s) en échec, à refaire plus tard." if self.errors else "")
+            if model and not self._todo(1):
+                self.back.unlink(missing_ok=True)
+            self.note = "Index à jour." + (f" {self.reused} texte(s) en double ou déjà connus, repris sans recalcul." if self.reused else "") + (f" {self.errors} texte(s) en échec, à refaire plus tard." if self.errors else "")
         except Stopped:
             pass
         except Exception as exc:
             with self.lock:
-                self.paused, self.note = True, "En pause : " + str(exc)[:250]
+                self.paused, self.note = True, "En pause : " + ("le disque est plein. Libère de la place, puis appuie sur « Reprendre »." if "is full" in str(exc) else str(exc)[:250])
         finally:
             self.current, self.stale = "", True
             self._save()
@@ -310,7 +351,45 @@ class Sense(Job):
                 c.execute("DELETE FROM textes")
             c.executemany("INSERT OR REPLACE INTO reglages(cle,valeur) VALUES(?,?)", new.items())
 
-    def _read(self, ident, model):
+    # Un texte déjà connu, en double ici ou dans une sauvegarde reprise, garde ses vecteurs : rien n'est recalculé.
+    def _open_back(self):
+        """Prépare l'index repris d'une sauvegarde. Faux s'il n'y en a pas, ou s'il vient d'un autre modèle ou d'un autre découpage."""
+        if not self.back.is_file():
+            return False
+        try:
+            with self._db() as c:
+                mine = dict(c.execute("SELECT cle,valeur FROM reglages").fetchall())
+                fresh = not c.execute("SELECT 1 FROM lexique LIMIT 1").fetchone()
+            with contextlib.closing(sqlite3.connect(self.back, timeout=20)) as b:
+                old = dict(b.execute("SELECT cle,valeur FROM reglages").fetchall())
+                words = b.execute("SELECT a,b,force FROM lexique").fetchall() if fresh else []
+                with b:
+                    b.execute("CREATE INDEX IF NOT EXISTS textes_empreinte ON textes(empreinte)")
+            if words:
+                with self._db() as c:
+                    c.executemany("INSERT OR IGNORE INTO lexique(a,b,force) VALUES(?,?,?)", words)
+            return bool(mine) and all(old.get(k) == mine.get(k) for k in ("modele", "empreinte", "methode"))
+        except sqlite3.Error:
+            return False                                    # sauvegarde abîmée : l'index se recalcule
+
+    def _known(self, c, note, mark, count, back):
+        """Vecteurs déjà calculés pour ce même texte, ou None."""
+        doc = note["kind"] == "document"
+        twin = c.execute("SELECT t.note FROM textes t JOIN mem.notes m ON m.id=t.note WHERE t.empreinte=? AND t.modele<>'' AND t.vu=m.updated AND t.note<>? AND (m.kind='document')=? AND (? OR m.title=?) LIMIT 1",
+                         (mark, note["id"], doc, doc, note["title"])).fetchone()          # le titre d'une fiche entre dans ses vecteurs, pas le nom d'un document
+        rows = [r[0] for r in c.execute("SELECT v FROM vecteurs WHERE note=? ORDER BY piece", (twin[0],))] if twin else []
+        if len(rows) != count and back:
+            try:
+                with contextlib.closing(sqlite3.connect(self.back, timeout=20)) as b:
+                    for (old,) in b.execute("SELECT note FROM textes WHERE empreinte=? AND modele<>'' LIMIT 5", (mark,)).fetchall():
+                        rows = [r[0] for r in b.execute("SELECT v FROM vecteurs WHERE note=? ORDER BY piece", (old,))]
+                        if len(rows) == count:
+                            break
+            except sqlite3.Error:
+                rows = []
+        return rows if len(rows) == count and all(len(v) == DIM for v in rows) else None
+
+    def _read(self, ident, model, back=False):
         with self._db() as c:
             n = c.execute("SELECT id,title,text,kind,updated FROM mem.notes WHERE id=? AND off=0", (ident,)).fetchone()
             pieces = [dict(r) for r in c.execute("SELECT id,text FROM mem.pieces WHERE note=? ORDER BY id", (ident,))] if n and model else []
@@ -319,15 +398,21 @@ class Sense(Job):
         self.current = n["title"]
         chosen = spread(pieces, FEW if n["kind"] == "document" else MANY)
         name = "none" if n["kind"] == "document" else n["title"]
-        rows = []
-        for i in range(0, len(chosen), BATCH):
-            self._calm()
-            rows += list(self.vectors([f"title: {name} | text: {p['text']}" for p in chosen[i:i + BATCH]]))
+        mark, rows = hashlib.sha256(n["text"].encode("utf-8", "replace")).hexdigest(), None
+        if chosen:
+            with self._db() as c:
+                rows = self._known(c, n, mark, len(chosen), back)
+        self.reused += rows is not None
+        if rows is None:
+            rows = []
+            for i in range(0, len(chosen), BATCH):
+                self._calm()
+                rows += [(v * 127).round().astype("int8").tobytes() for v in self.vectors([f"title: {name} | text: {p['text']}" for p in chosen[i:i + BATCH]])]
         with self._db() as c:
             c.execute("DELETE FROM vecteurs WHERE note=?", (ident,))
-            c.executemany("INSERT OR REPLACE INTO vecteurs(piece,note,v) VALUES(?,?,?)", ((p["id"], ident, (v * 127).round().astype("int8").tobytes()) for p, v in zip(chosen, rows)))
+            c.executemany("INSERT OR REPLACE INTO vecteurs(piece,note,v) VALUES(?,?,?)", ((p["id"], ident, v) for p, v in zip(chosen, rows)))
             c.execute("INSERT OR REPLACE INTO textes(note,vu,empreinte,genre,termes,modele) VALUES(?,?,?,?,?,?)",
-                      (ident, n["updated"], hashlib.sha256(n["text"].encode("utf-8", "replace")).hexdigest(), genre(n["title"], n["text"], n["kind"]), " ".join(terms(n["text"])), model))
+                      (ident, n["updated"], mark, genre(n["title"], n["text"], n["kind"]), " ".join(terms(n["text"])), model))
         return True
 
     # ----- lexique -----
@@ -517,14 +602,26 @@ class Sense(Job):
             return dict(c.execute(f"SELECT note,genre FROM textes WHERE note IN ({','.join('?' * len(ids))})", tuple(ids)).fetchall())
 
     # ----- écran -----
-    def status(self):
-        if not self.running:
+    def progress(self):
+        """L'avancement seul, demandé sans cesse par le suivi du chat et la fenêtre noire : les textes sont recomptés au plus toutes les 30 secondes."""
+        if self.on and not self.running and (self.counted is None or time.monotonic() - self.counted > 30):
             self.left, self.total = self._count()
-        with self._db() as c:
-            words, known = c.execute("SELECT count(DISTINCT a) FROM lexique").fetchone()[0], c.execute("SELECT count(*) FROM vecteurs").fetchone()[0]
+            self.counted = time.monotonic()
+        blocked = self.blocked()
+        state = "telechargement" if self.waiting else "" if not self.on else ("travail" if self.running else "terminee") if not self.left or self.running and not blocked \
+            else "bloquee" if blocked else "pause" if self.paused else "attente"
         why = "Téléchargement du modèle. L'index suivra tout seul." if self.waiting else "En pause." if self.paused else "« Tout arrêter » est actif : l'index attend « Reprendre »." if self.on and self.share.halted \
             else "Indépendance stricte : l'index attend un autre mode." if self.on and not self.allowed() else self.message if self.running and (self.resting or self.pacing) \
             else "Le chat répond : l'index attend." if self.running and self.share.lock.locked() else ""
         eta = round(sum(self.speed) / len(self.speed) * self.left) if self.running and len(self.speed) >= 10 else None
-        return {"on": self.on, "running": self.running, "paused": self.paused, "waiting": self.waiting, "left": self.left, "total": self.total, "done": self.total - self.left, "errors": self.errors,
-                "current": self.current, "message": (self.note if self.note and not self.running else why), "eta": eta, "model": self.model(), "suggested": MODEL, "size": MODEL_SIZE, "words": words, "vectors": known}
+        return {"state": state, "blocked": blocked, "on": self.on, "running": self.running, "paused": self.paused, "waiting": self.waiting, "left": self.left, "total": self.total, "done": self.total - self.left,
+                "errors": self.errors, "current": self.current, "message": (self.note if self.note and not self.running else why), "eta": eta,
+                "download": round(self.share.engine.download.get("progress") or 0) if self.waiting else None}
+
+    def status(self):
+        if not self.running:
+            self.left, self.total = self._count()
+            self.counted = time.monotonic()
+        with self._db() as c:
+            words, known = c.execute("SELECT count(DISTINCT a) FROM lexique").fetchone()[0], c.execute("SELECT count(*) FROM vecteurs").fetchone()[0]
+        return {**self.progress(), "model": self.model(), "suggested": MODEL, "size": MODEL_SIZE, "words": words, "vectors": known}

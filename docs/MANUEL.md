@@ -10,7 +10,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 
 ## Sommaire
 
-- **[Bien démarrer](#theme-01_demarrer)** : [Par où commencer ?](#premiers-pas), [Où se trouve chaque outil ?](#menu), [Choisir les couleurs d'Atlas](#apparence), [Choisir le dossier des téléchargements](#telechargements-reglages), [Le Mode expert](#mode-expert), [Configuration : la puissance d'Atlas](#configuration), [Choisir quand Atlas apprend](#configuration-apprentissage), [Extrême : apprendre sans pause](#extreme), [Changer de puissance à certaines heures](#configuration-horaire), [Protéger mon PC de la chaleur](#protection-pc), [Garder Windows fluide](#windows-fluide), [Tout arrêter d'un coup](#tout-arreter), [Tout installer en une fois](#tout-installer), [Vérifier et réparer Atlas](#verifier-reparer), [L'adresse IP de ce PC](#adresse-ip), [Une seule fenêtre d'Atlas à la fois](#une-seule-fenetre), [L'adresse et le port de l'interface d'Atlas](#adresse-interface), [Où sont mes données ?](#dossier-donnees), [Sauvegarder mes données](#sauvegarder), [Mettre Atlas à jour](#mises-a-jour), [Le fichier .env](#jeton-github), [Les jauges CPU, GPU, RAM et VRAM](#charge-pc), [Le noyau : tes appareils et ce qu'ils font](#noyau), [Atlas Neural Live : voir Atlas travailler en 3D](#neural-live), [Voir ce que fait Atlas en direct](#activite), [La fenêtre noire qui s'ouvre avec Atlas](#fenetre-noire), [Désinstaller Atlas](#desinstaller), [Reprendre mes données après une réinstallation](#reprendre-donnees)
+- **[Bien démarrer](#theme-01_demarrer)** : [Par où commencer ?](#premiers-pas), [Où se trouve chaque outil ?](#menu), [Choisir les couleurs d'Atlas](#apparence), [Choisir le dossier des téléchargements](#telechargements-reglages), [Le Mode expert](#mode-expert), [Configuration : la puissance d'Atlas](#configuration), [Choisir quand Atlas apprend](#configuration-apprentissage), [Extrême : apprendre sans pause](#extreme), [Changer de puissance à certaines heures](#configuration-horaire), [Protéger mon PC de la chaleur et du manque de mémoire](#protection-pc), [Garder Windows fluide](#windows-fluide), [Tout arrêter d'un coup](#tout-arreter), [Tout installer en une fois](#tout-installer), [Vérifier et réparer Atlas](#verifier-reparer), [L'adresse IP de ce PC](#adresse-ip), [Une seule fenêtre d'Atlas à la fois](#une-seule-fenetre), [L'adresse et le port de l'interface d'Atlas](#adresse-interface), [Où sont mes données ?](#dossier-donnees), [Sauvegarder mes données](#sauvegarder), [Mettre Atlas à jour](#mises-a-jour), [Le fichier .env](#jeton-github), [Les jauges CPU, GPU, RAM et VRAM](#charge-pc), [Le noyau : tes appareils et ce qu'ils font](#noyau), [Atlas Neural Live : voir Atlas travailler en 3D](#neural-live), [Voir ce que fait Atlas en direct](#activite), [La fenêtre noire qui s'ouvre avec Atlas](#fenetre-noire), [Désinstaller Atlas](#desinstaller), [Reprendre mes données après une réinstallation](#reprendre-donnees)
 - **[Le chat](#theme-02_chat)** : [Poser une question](#poser-question), [Garder le fil d'une discussion](#coherence-discussion), [D'où viennent M1, M2 et S1](#documents-cites), [Demander une vraie photo ou un brochage](#photo-originale), [Faire un calcul sans IA](#calcul-direct), [Un calcul demandé avec tes mots](#calcul-reconnu), [Ouvrir et cacher les options du message](#options-message), [Choisir l'IA qui répond](#modele-chat), [Mode Généraliste ou Développeur](#mode-chat), [Style de réponse](#style-reponse), [Agents et skills dans le chat](#agent-chat), [Recherche Internet dans le chat](#internet-chat), [Le mode Réflexion](#reflexion), [La réflexion automatique](#reflexion-automatique), [Quand Atlas répond à côté](#comprendre-demande), [« Cette fois c'est bon, retiens-le »](#retiens-le), [La case Mémoire](#memoire-chat), [Le niveau : Normal, Non censuré ou Extrême](#non-censure), [La case Connecteurs](#connecteurs-chat), [La case Experts réseau](#experts-reseau), [Le travail à plusieurs](#travail-a-plusieurs), [Joindre un fichier ou une image](#joindre-fichier), [Joindre un dossier entier](#joindre-dossier), [Reprendre un dossier complet en .zip](#dossier-complet), [Quels fichiers Atlas sait lire et créer](#formats-fichiers), [Créer un PDF, un Word ou une archive](#creer-document), [Télécharger un fichier, compressé ou non](#telecharger), [Ouvrir un fichier protégé par un mot de passe](#fichier-protege), [Faire lire une image à Atlas](#images-vision), [Retenir ce que montre une image](#retenir-image), [Dicter et écouter les réponses](#dicter), [Installer une belle voix](#belles-voix), [Changer ou désinstaller la voix](#changer-voix), [Faire lire Atlas avec ma voix](#ma-voix), [Mes fichiers](#mes-fichiers), [Retrouver une conversation](#retrouver-conversation), [Exporter ou supprimer une conversation](#exporter-conversation), [Ouvrir le code à droite](#code-a-droite), [Le panneau d'aperçu](#apercu-artefact), [Une conversation éphémère](#conversation-ephemere), [Partager une conversation](#partager-conversation)
 - **[Pages web et sites](#theme-02b_pages)** : [Créer une belle page web](#page-web), [Changer le style et les couleurs d'une page](#page-style), [S'inspirer d'un site que tu aimes](#page-ambiance), [Modifier une page à la souris](#page-retoucher), [Vérifier qu'une page est lisible](#page-controle), [Faire un site de plusieurs pages](#page-site)
 - **[Modèles et moteur local](#theme-03_modeles)** : [Choisir et installer une IA locale](#catalogue), [Choisir la meilleure IA pour mon PC](#meilleure-ia), [Se servir d'une toute petite IA](#petite-ia), [Chercher une autre IA](#chercher-ia), [Les bits : la précision de ton IA](#bits-ia), [Ajouter une source d'IA](#sources-ia), [Le second moteur : Qwen4 et les IA en plusieurs fichiers](#second-moteur), [Utiliser une IA déjà sur un disque](#ajouter-gguf), [Mettre à jour mes IA](#maj-ia), [Garder les fichiers d'origine des IA](#fichiers-origine), [Mes IA installées](#mes-ia), [Retrouver mes IA sur un nouveau PC](#ia-nouveau-pc), [Copier une IA depuis un autre PC](#ia-autres-pc), [Choisir l'IA par défaut](#ia-par-defaut), [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi), [Donner une IA à un sujet](#ia-par-sujet), [Comparer deux IA](#comparer-ia), [Supprimer une IA du PC](#supprimer-ia), [Le moteur Ollama](#moteur-ollama), [Le matériel détecté](#materiel-detecte), [Choisir la carte graphique](#carte-graphique), [Vulkan ou ROCm pour les cartes AMD](#moteur-amd), [Économiser la mémoire de la carte](#economie-vram), [Mesurer la vitesse de l'IA](#mesurer-vitesse), [Installer un modèle précis](#installer-par-nom), [Contexte maximal](#contexte), [Réponse maximale](#reponse-maximale)
@@ -210,7 +210,7 @@ Voir aussi : [Configuration : la puissance d'Atlas](#configuration) · [Extrême
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/extreme.webp" alt="Capture : Extrême : apprendre sans pause" width="620">
 
-Voir aussi : [Choisir quand Atlas apprend](#configuration-apprentissage) · [Tout arrêter d'un coup](#tout-arreter) · [Protéger mon PC de la chaleur](#protection-pc) · [La veille automatique (Apprentissage web)](#veille)
+Voir aussi : [Choisir quand Atlas apprend](#configuration-apprentissage) · [Tout arrêter d'un coup](#tout-arreter) · [Protéger mon PC de la chaleur et du manque de mémoire](#protection-pc) · [La veille automatique (Apprentissage web)](#veille)
 
 <a name="configuration-horaire"></a>
 ### Changer de puissance à certaines heures
@@ -234,9 +234,9 @@ Entre deux heures, Atlas prend un autre profil, puis revient tout seul à tes r�
 Voir aussi : [Configuration : la puissance d'Atlas](#configuration) · [Extrême : apprendre sans pause](#extreme) · [Régler la lecture des sites](#apprendre-site-reglages)
 
 <a name="protection-pc"></a>
-### Protéger mon PC de la chaleur
+### Protéger mon PC de la chaleur et du manque de mémoire
 
-Pendant qu'il travaille, Atlas surveille la chaleur et la mémoire vive. Au-delà de tes limites, il arrête tout et te dit pourquoi.
+Pendant qu'il travaille, Atlas surveille la chaleur et la mémoire vive. Si la mémoire manque, il met d'abord son travail de fond en attente. S'il chauffe trop, il arrête tout et te dit pourquoi.
 
 **Pourquoi ?** Une IA fait travailler la carte graphique à fond pendant longtemps, et un PC sans mémoire libre se fige.
 
@@ -246,11 +246,11 @@ Pendant qu'il travaille, Atlas surveille la chaleur et la mémoire vive. Au-del�
 - Regarde les valeurs du moment.
 - Change une limite, puis « Enregistrer ».
 
-**Exemple** : Avec 90 °C pour la carte graphique, Atlas s'arrête si trois mesures de suite atteignent 90 °C, soit environ 15 secondes.
+**Exemple** : La mémoire se remplit pendant une relecture : Atlas retire l'IA de la mémoire, attend, puis reprend tout seul là où il en était. Avec 90 °C pour la carte graphique, Atlas s'arrête si trois mesures de suite atteignent 90 °C, soit environ 15 secondes.
 
-**Conseil** : « Non lisible » veut dire que ton PC ne donne pas cette température aux programmes. C'est toujours le cas du processeur sous Windows. Ta carte et ton processeur ont aussi leur propre protection.
+**Conseil** : Atlas arrête tout si la pause ne suffit pas, ou s'il en faut plus de trois en une heure. Appuie alors sur « Reprendre ». Avant une relecture ou un index, il regarde aussi la mémoire et le disque : il te prévient, et le travail démarre quand même. « Non lisible » veut dire que ton PC ne donne pas cette température aux programmes. C'est toujours le cas du processeur sous Windows. Ta carte et ton processeur ont aussi leur propre protection.
 
-<img src="../Atlas_Transfert_Claude/atlas/static/manuel/protection-pc.webp" alt="Capture : Protéger mon PC de la chaleur" width="620">
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/protection-pc.webp" alt="Capture : Protéger mon PC de la chaleur et du manque de mémoire" width="620">
 
 Voir aussi : [Garder Windows fluide](#windows-fluide) · [Tout arrêter d'un coup](#tout-arreter) · [Les jauges CPU, GPU, RAM et VRAM](#charge-pc) · [Guardian : protéger le PC](#limites-guardian)
 
@@ -291,7 +291,7 @@ Voir aussi : [Tout arrêter d'un coup](#tout-arreter) · [Choisir quand Atlas ap
 
 **Exemple** : Réponse, téléchargement, Studio, Explorateur, Professeur, Examen, Tableau de notes, veille web, entraînement, Extrême, intelligence évolutive et prêt de ce PC s'arrêtent ensemble.
 
-**Conseil** : Rien n'est effacé et le téléchargement reprendra où il en était. Même après une fermeture d'Atlas, les apprentissages et les travaux programmés attendent « Reprendre ». Un simple rappel sonne quand même. « Reprendre » laisse Extrême éteint et ne relance pas une séance que tu avais lancée à la main. La protection contre la chaleur arrête tout de la même façon. L'installation d'un logiciel, comme Docker, va jusqu'au bout pour ne pas l'abîmer.
+**Conseil** : Rien n'est effacé et le téléchargement reprendra où il en était. Même après une fermeture d'Atlas, les apprentissages et les travaux programmés attendent « Reprendre ». Un simple rappel sonne quand même. « Reprendre » laisse Extrême éteint et ne relance pas une séance que tu avais lancée à la main. La protection contre la chaleur arrête tout de la même façon. Une relecture ou un index arrêté ainsi l'affiche, avec un bouton « Reprendre ». L'installation d'un logiciel, comme Docker, va jusqu'au bout pour ne pas l'abîmer.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/tout-arreter.webp" alt="Capture : Tout arrêter d'un coup" width="264">
 
@@ -423,7 +423,7 @@ Voir aussi : [Sauvegarder mes données](#sauvegarder) · [Mes fichiers](#mes-fic
 <a name="sauvegarder"></a>
 ### Sauvegarder mes données
 
-Atlas peut copier sa base complète, conversations comprises, sur plusieurs disques ou NAS. La sauvegarde portable (opt-in) conserve aussi les données d'apprentissage et les réseaux entraînés.
+Atlas peut copier sa base complète, conversations comprises, sur plusieurs disques ou NAS. La sauvegarde portable (opt-in) conserve aussi l'index de la mémoire, le lexique, les données d'apprentissage et les réseaux entraînés.
 
 **Pourquoi ?** Si ton disque tombe en panne, tu ne perds pas tes conversations.
 
@@ -437,7 +437,7 @@ Atlas peut copier sa base complète, conversations comprises, sur plusieurs disq
 
 **Exemple** : Dossier D:\\SauvegardeAtlas, synchronisation toutes les 30 minutes.
 
-**Conseil** : Cette copie contient tes conversations privées. Choisis un dossier que toi seul peux lire.
+**Conseil** : L'index sauvegardé retient ce qui est déjà lu : après une reprise, Atlas ne recalcule que ce qui manque. Cette copie contient tes conversations privées. Choisis un dossier que toi seul peux lire.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/sauvegarder.webp" alt="Capture : Sauvegarder mes données" width="620">
 
@@ -563,7 +563,7 @@ Voir aussi : [Le noyau : tes appareils et ce qu'ils font](#noyau) · [Les jauges
 <a name="activite"></a>
 ### Voir ce que fait Atlas en direct
 
-Chaque action d'Atlas s'affiche sur une ligne, avec l'heure : modèle chargé ou retiré de la mémoire, question traitée, souvenir enregistré, apprentissage, téléchargement, erreur.
+Chaque action d'Atlas s'affiche sur une ligne, avec l'heure : modèle chargé ou retiré de la mémoire, question traitée, souvenir enregistré, apprentissage, avancement de la relecture et de l'index, téléchargement, erreur.
 
 **Pourquoi ?** Tu sais si Atlas travaille, ce qui occupe la mémoire de ton PC, et pourquoi il est lent.
 
@@ -594,7 +594,7 @@ Sous Windows, une fenêtre noire s'ouvre avec Atlas et fait défiler son activit
 - Pour la rouvrir : « Activité en direct », puis « Ouvrir la fenêtre noire ».
 - Pour ne plus la voir au démarrage, décoche « L'ouvrir à chaque démarrage ».
 
-**Exemple** : Pendant une réponse, tu y vois le modèle se charger, puis sa vitesse d'écriture.
+**Exemple** : Pendant une réponse, tu y vois le modèle se charger, puis sa vitesse d'écriture. Pendant une relecture ou un index, une ligne par minute donne l'avancement.
 
 **Conseil** : Cliquer dans la fenêtre noire peut figer son affichage. Appuie sur Échap pour le reprendre. Atlas, lui, n'est pas ralenti.
 
@@ -2527,14 +2527,15 @@ Atlas lit le contenu de chaque texte et le retrouve par les mots et par le sens.
 **Comment faire**
 
 - Ouvre « Mémoire locale », partie « Index du contenu ».
-- Appuie sur « Créer l'index ». Atlas demande ton accord avant de télécharger le petit modèle (622 Mo). Si tu refuses, il peut faire l'index avec les mots seulement.
-- « Pause » et « Reprendre » quand tu veux. Un texte ajouté ou modifié est indexé tout seul ensuite.
-- « Essayer une recherche » montre les passages qu'Atlas donnerait à l'IA, sans lui poser la question.
+- Appuie une seule fois sur « Créer l'index » : tu n'as aucune recherche à faire. Atlas demande ton accord avant de télécharger le petit modèle (622 Mo). Si tu refuses, il peut faire l'index avec les mots seulement.
+- « Pause » et « Reprendre » quand tu veux. La barre avance ici, en haut du chat et dans la fenêtre noire.
+- Ensuite, une fiche créée ou modifiée est indexée toute seule en quelques secondes.
+- « Vérifier avec une recherche » est facultatif : il montre les passages qu'Atlas donnerait à l'IA, sans lui poser la question.
 - Dans « Lexique », écris un mot : appuie sur un mot lié pour le séparer, ou relie-en un autre.
 
 **Exemple** : Essaie « comment faire payer le joueur » : Atlas peut trouver un code qui contient « removeMoney ».
 
-**Conseil** : Les fiches d'Atlas et les pages apprises passent d'abord, tes documents en dernier. Des dizaines de milliers de documents demandent plusieurs nuits, et tu peux déjà t'en servir avant la fin. Atlas lit trois passages par document importé pour le sens, et tout le texte pour les mots. Un texte trop éloigné de la question n'est plus joint. « Effacer l'index » ne supprime aucun texte. En « Indépendance stricte », seuls les mots servent.
+**Conseil** : Les fiches d'Atlas et les pages apprises passent d'abord, tes documents en dernier. Des dizaines de milliers de documents demandent plusieurs nuits, et tu peux déjà t'en servir avant la fin. Pendant un gros index, la relecture, l'apprentissage web et l'intelligence évolutive attendent leur tour, le chat non ; « Pause » les laisse repartir. Une fiche créée pendant la pause ou « Tout arrêter » est indexée à la reprise. Atlas lit trois passages par document importé pour le sens, et tout le texte pour les mots. Un texte trop éloigné de la question n'est plus joint. Deux textes identiques ne sont calculés qu'une fois. L'index et le lexique vont dans la sauvegarde portable. « Effacer l'index » ne supprime aucun texte. En « Indépendance stricte », seuls les mots servent.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/index-memoire.webp" alt="Capture : Trouver les fiches par leur contenu" width="620">
 
@@ -2551,14 +2552,15 @@ Ton IA locale lit les textes de la mémoire et donne un avis : bon, douteux ou h
 
 - Ouvre « Mémoire locale », partie « Trier et faire relire ».
 - « Quoi » choisit les fiches écrites par Atlas, les pages lues, tes documents ou tes notes. « Rechercher » garde un seul site ou un seul dossier.
-- Appuie sur « Faire relire ». Les fiches d'Atlas passent d'abord, les documents en dernier.
+- Appuie sur « Faire relire ». Si « Tout arrêter » est actif, Atlas te propose de reprendre.
+- Suis l'état et la barre, ici, en haut du chat ou dans la fenêtre noire. « × » masque le suivi du chat, le travail continue. L'avis s'écrit sous chaque texte.
 - « Pause » et « Reprendre » quand tu veux. « Arrêter » vide la file et garde les avis.
 - Avec « Avis de la relecture », affiche un seul avis. « Lire » ouvre le texte.
 - « Éteindre » agit sur toute la liste, pages suivantes comprises. « Rallumer » la remet, et « Annuler » défait ton dernier geste groupé.
 
 **Exemple** : Choisis « Pages lues sur Internet » et l'avis « Hors sujet », vérifie quelques lignes, puis « Éteindre ».
 
-**Conseil** : Commence par les fiches d'Atlas. Des dizaines de milliers de documents demandent plusieurs jours : le chat passe avant, et la relecture reprend quand tu relances Atlas. En « Indépendance stricte », elle attend que tu changes de mode. L'IA ne connaît pas la vérité : « Bon » veut dire clair et cohérent, pas vérifié. Au-delà de 6 000 caractères, elle lit le début et la fin, et Atlas l'écrit. Éteindre ne supprime rien : le texte ne sert plus aux réponses. Une copie ne s'éteint en groupe que si son original est allumé. Un texte modifié est à relire de nouveau. Skills, agents et mémoire partagent la même file.
+**Conseil** : Commence par « Fiches écrites par Atlas » dans « Quoi ». Le premier avis est le plus long, car l'IA se charge. La relecture et l'index ne tournent jamais ensemble : la relecture attend, et l'écran le dit. « Lire » marche toujours. Si la mémoire ou le disque est presque plein, un avertissement s'affiche, sans rien bloquer. Des dizaines de milliers de documents demandent plusieurs jours : le chat passe avant, et la relecture reprend quand tu relances Atlas. En « Indépendance stricte », elle attend que tu changes de mode. L'IA ne connaît pas la vérité : « Bon » veut dire clair et cohérent, pas vérifié. Au-delà de 6 000 caractères, elle lit le début et la fin, et Atlas l'écrit. Éteindre ne supprime rien : le texte ne sert plus aux réponses. Une copie ne s'éteint en groupe que si son original est allumé. Un texte modifié est à relire de nouveau. Skills, agents et mémoire partagent la même file.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/relire-memoire.webp" alt="Capture : Faire relire les fiches de savoir et les documents" width="620">
 
@@ -2653,6 +2655,7 @@ Ton IA locale lit toutes les fiches de la liste et donne un avis sur chacune : c
 
 - Ouvre « Skills & agents » et l'onglet « Skills » ou « Agents ».
 - Cherche ou filtre si tu veux, puis appuie sur « Faire relire ». Son nombre est écrit dessus, et les fiches allumées passent en premier.
+- Suis l'état et la barre, ici, en haut du chat ou dans la fenêtre noire. Si « Tout arrêter » est actif, Atlas te propose de reprendre.
 - « Pause » et « Reprendre » quand tu veux. « Arrêter » vide la file et garde les avis.
 - Avec « Avis de la relecture », affiche un seul avis. « Voir » donne la raison.
 - « Allumer les conseillées » et « Éteindre les déconseillées » agissent d'un coup, et « Annuler » revient en arrière.
@@ -2663,7 +2666,7 @@ Ton IA locale lit toutes les fiches de la liste et donne un avis sur chacune : c
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/relire-fiches.webp" alt="Capture : Faire relire les fiches en masse par ton IA" width="620">
 
-Voir aussi : [Trouver et activer un skill ou un agent](#skills-activer) · [Faire relire les fiches de savoir et les documents](#relire-memoire) · [Indexer les skills et agents](#index-skills) · [Importer des skills depuis GitHub](#skills-github) · [Protéger mon PC de la chaleur](#protection-pc)
+Voir aussi : [Trouver et activer un skill ou un agent](#skills-activer) · [Faire relire les fiches de savoir et les documents](#relire-memoire) · [Indexer les skills et agents](#index-skills) · [Importer des skills depuis GitHub](#skills-github) · [Protéger mon PC de la chaleur et du manque de mémoire](#protection-pc)
 
 <a name="creer-discussion"></a>
 ### Créer un skill ou un agent dans la discussion
@@ -5374,7 +5377,7 @@ Ces réglages limitent la place prise par chaque archive et la fréquence commun
 - « Nombre maximum de sources Web » : 10 000 au départ.
 - « Versions historiques à garder » : trois versions par défaut, 0 pour désactiver, 30 au maximum ; les objets valides identiques ne sont pas recopiés.
 - « Synchroniser aussi après de nouveaux savoir-faire » : en dehors du chat, au plus une fois par minute pour les fiches seules, et toutes les 15 minutes si la base complète est sauvegardée.
-- Coche « Sauvegarde portable » pour garder aussi les acquis neuronaux, les poids, les projets, les skills, les agents, les pièces jointes et la voix personnelle. La base complète est alors requise.
+- Coche « Sauvegarde portable » pour garder aussi l'index de la mémoire et le lexique, les acquis neuronaux, les poids, les projets, les skills, les agents, les pièces jointes et la voix personnelle. La base complète est alors requise.
 - Appuie sur « Enregistrer ».
 
 **Exemple** : Un NAS presque plein : quota à 20 Gio.
@@ -6554,7 +6557,7 @@ Voir aussi : [Voir et éteindre ce qu'Atlas a créé](#creations) · [Faire trav
 | [Guardian](#limites-guardian) | Gardien d'Atlas : il limite la chaleur, la mémoire et le processeur des moteurs évolutifs. |
 | [Hébergeur](#cle-hebergeur) | Organisation qui prête ses ordinateurs pour faire tourner une IA en ligne. |
 | [Hugging Face](#chercher-ia) | Site où les éditeurs publient leurs IA. Atlas y cherche et y télécharge des modèles gratuits. |
-| [Index de la mémoire](#index-memoire) | De quoi parle chaque texte de ta mémoire, noté une fois pour le retrouver par les mots et par le sens. |
+| [Index de la mémoire](#index-memoire) | De quoi parle chaque texte de ta mémoire, noté une fois pour le retrouver par les mots et par le sens. Il va dans la sauvegarde portable. |
 | [Index des skills](#index-skills) | Le sens de chaque fiche, calculé une fois pour choisir plus vite et mieux. |
 | [Inférence](#mesurer-vitesse) | Le moment où un modèle calcule sa réponse. |
 | [Jeton GitHub](#jeton-github) | Code qui donne accès à un dépôt GitHub privé. Atlas n'en a plus besoin pour ses mises à jour. |

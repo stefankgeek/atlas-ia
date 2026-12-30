@@ -61,12 +61,23 @@ class EngineShare:
         self.guard, self.rested = threading.Lock(), False
         self.remote = None             # v0.48.0 : petite IA d'un appareil du mini-datacenter, quand le chat occupe le PC
         self.power = None              # v0.68.0 : « Configuration », branchée par le serveur
+        self.short = False             # v0.75.1 : mémoire vive presque pleine, le travail de fond attend (``protection``)
+        self.index = None              # v0.75.1 : index de la mémoire, qui passe avant les autres travaux de fond (``sens``)
         self.hands = lambda light: 0   # v0.63.0 : appareils libres pour ce genre de texte, branché par le mini-datacenter
 
     @property
     def halted(self):
         """« Tout arrêter » : rien ne part tout seul avant « Reprendre »."""
         return self.power is not None and self.power.paused
+
+    LOW = "En attente : il reste peu de mémoire vive. Atlas reprend tout seul quand la place revient"
+    AFTER = "En attente : l'index de la mémoire se termine d'abord"
+
+    def yields(self, job=None):
+        """Pourquoi ce travail de fond doit attendre, ou "". Le chat, l'agent et un examen lancé par la personne n'attendent jamais ici."""
+        if job is not None and not (getattr(job, "patient", False) or getattr(job, "KIND", "")):
+            return ""
+        return self.LOW if self.short else self.AFTER if self.index is not None and job is not self.index and self.index.busy(getattr(job, "WITHOUT_INDEX", False)) else ""
 
     def pace(self, job, seconds):
         """Repos après un texte écrit par ce PC, pour respecter la puissance et l'intensité choisies."""
@@ -274,7 +285,7 @@ class Job:
 
     @property
     def message(self):
-        return self.RESTING if self.running and self.resting else self.PACING if self.running and self.pacing else self._message
+        return (self.share.yields(self) or self.RESTING) if self.running and self.resting else self.PACING if self.running and self.pacing else self._message
 
     @message.setter
     def message(self, text):

@@ -993,7 +993,7 @@ const INFOS={
   extreme:"L'apprentissage web et « Apprendre un site » travaillent sans pause : ils n'attendent plus que tu quittes le PC, ignorent leur intensité, leurs heures et la limite de la carte graphique, et les recherches s'enchaînent. Windows peut ramer, le PC chauffe et consomme davantage. Tes questions passent toujours en premier. La limite du processeur, la protection contre la chaleur et le respect des sites (pauses, pages interdites) restent actifs. Extrême reste allumé, même après un redémarrage, jusqu'à ce que tu le coupes ou que tu appuies sur « Tout arrêter ».",
   horairepuissance:"Entre ces deux heures, Atlas prend ce profil à la place de tes réglages. Par exemple « Puissant » de 22 h à 7 h. Ensuite, tes réglages reviennent tout seuls. Atlas doit être ouvert et le PC allumé.",
   encemoment:"Ce qui travaille dans Atlas à cet instant, et la charge de tout le PC, autres programmes compris. « Tout arrêter » coupe aussi Extrême, l'intelligence évolutive et le prêt de ce PC. Rien ne repart tout seul avant « Reprendre », même si tu fermes Atlas : ni apprentissage, ni tâche programmée. Le chat répond toujours et les simples rappels sonnent.",
-  protection:"Pendant qu'Atlas travaille, il lit la température et la mémoire toutes les 5 secondes. Si une limite est dépassée trois fois de suite, il fait la même chose que « Tout arrêter » et te dit pourquoi. « Non lisible » : ton PC ne donne pas cette température aux programmes, Atlas ne peut donc pas la surveiller. Windows ne donne jamais celle du processeur.",
+  protection:"Pendant qu'Atlas travaille, il lit la température et la mémoire toutes les 5 secondes. Quand la mémoire vive manque, il met d'abord en pause son travail de fond, retire l'IA de la mémoire, puis reprend tout seul. Si cela ne suffit pas, si cela arrive plus de trois fois en une heure ou si une température est trop haute, il fait la même chose que « Tout arrêter » et te dit pourquoi. « Non lisible » : ton PC ne donne pas cette température aux programmes, Atlas ne peut donc pas la surveiller. Windows ne donne jamais celle du processeur.",
   routeur:"Atlas reconnaît le sujet de ta demande avec des mots-clés, puis choisit l'IA installée la mieux placée. Rien n'est envoyé sur Internet. Cela ne sert que si le menu « Modèle » du chat est sur « Automatique ». Changer d'IA prend quelques secondes, le temps de la charger.",
   sujets:"Laisse « Atlas choisit », ou donne toi-même une IA à un sujet. L'estimation d'Atlas vient de la taille et de la spécialité de l'IA, pas d'un examen : « Comparer deux IA », dans « Mes IA installées », te donne une vraie réponse. Les IA sans refus ne sont jamais proposées ici.",
   theme:"Choisis les couleurs d'Atlas. Chaque carte montre celles de son thème : cinq clairs et six sombres. « Comme Windows » garde les couleurs classiques et suit le réglage de ton PC, même s'il change le soir. Atlas Neural Live suit ton choix, même dans sa fenêtre séparée. La fenêtre de démarrage et la page du téléphone le suivent à leur prochaine ouverture.",
@@ -1039,7 +1039,7 @@ const INFOS={
   caractere:"La façon de parler de ton IA. Si tu choisis un style dans le chat, il passe avant pour cette réponse.",
   skillsagents:"Un skill est une méthode écrite : Atlas la suit quand ta demande s'y prête. Un agent est un spécialiste, avec son rôle, ses skills, son IA et ses droits. Tu le choisis dans la discussion, dans « Confier un travail » ou dans une tâche programmée. Ce sont des textes : ils guident ton IA, ils ne la rendent pas plus savante.",
   skillstous:"Ces boutons agissent sur toute la liste affichée, pages suivantes comprises : les skills ou les agents, selon l'onglet, et seulement les résultats si tu as cherché ou filtré. Allumer une fiche permet à Atlas de la choisir ; il n'en prend que quelques-unes par message. Atlas te demande avant d'allumer des fiches importées. « Annuler » remet chaque fiche comme avant.",
-  skillsrelire:"Ton IA locale lit chaque fiche de la liste affichée, pages suivantes comprises, et donne un avis : conseillée, à vérifier ou déconseillée, avec la raison. Rien n'est allumé, éteint ni modifié sans toi. Le chat passe avant, et la relecture respecte « Configuration » et la protection du PC. Tu peux la mettre en pause ou fermer Atlas : elle reprend où elle en était. C'est un premier tri : une IA peut se tromper, surtout une petite.",
+  skillsrelire:"Ton IA locale lit chaque fiche de la liste affichée, pages suivantes comprises, et donne un avis : conseillée, à vérifier ou déconseillée, avec la raison. L'état et la barre s'affichent ici, en haut du chat et dans la fenêtre noire. Rien n'est allumé, éteint ni modifié sans toi. Le chat passe avant, et la relecture respecte « Configuration » et la protection du PC. Tu peux la mettre en pause ou fermer Atlas : elle reprend où elle en était. C'est un premier tri : une IA peut se tromper, surtout une petite.",
   skillsindex:"« Indexer » fait lire chaque fiche par une petite IA locale qui compare le sens des textes. Atlas trouve alors une fiche en anglais pour une demande en français, même sans mot commun. Le chat passe toujours avant. Tes avis, « Bon choix » et « Mauvais choix », comptent aussitôt pour les demandes proches. Quand il y en a assez, un petit réseau de neurones s'entraîne dessus, et ne sert que s'il fait mieux à un examen. Atlas garde les mots utiles de ta demande, sur ce PC, jamais ceux d'une discussion éphémère.",
   creerdemande:"Décris-le en une phrase. Ton IA locale écrit la fiche, sans rien envoyer sur Internet. Lis-la, puis clique sur « Ajouter à Atlas » : elle est rangée et active tout de suite. Un agent créé ainsi peut lire et chercher, mais pas modifier tes fichiers ni agir sur ton PC. Tu lui ouvres ces droits avec « Modifier ».",
   creerfichier:"Une fiche au format des skills et agents publics, par exemple SKILL.md, ou une archive .zip. Elle arrive éteinte : lis-la, puis coche-la dans la liste. Les programmes contenus dans une archive ne sont jamais copiés.",
@@ -1114,8 +1114,8 @@ const INFOS={
   google:"Google ne laisse pas une application comme Atlas lire ta boîte sans une clé à toi. Tu la crées une seule fois, en dix minutes environ. Atlas la garde chiffrée sur ce PC. Il peut lire et, si tu le permets, écrire un mail, un rendez-vous ou un fichier. Il te montre et te demande avant chaque envoi. Il n'apprend rien de tes mails.",
   navigateur:"Atlas ouvre une page, la lit, remplit un champ ou clique. Il refuse tout site absent de la liste, tes appareils et les adresses privées. Avant un bouton qui envoie, achète, publie ou supprime, il te demande. Il ne remplit jamais un mot de passe ni une carte bancaire.",
   controlepc:"Atlas lit le texte et les boutons d'une fenêtre, comme un lecteur d'écran. Les réglages de Windows, les mots de passe, les terminaux et les navigateurs sont interdits d'office. Tu le vois agir, et bouger la souris suffit à l'arrêter.",
-  indexmemoire:"Atlas lit le contenu de tes fiches, pages, notes et documents, et retient de quoi chacun parle. Un petit modèle local relie ensuite ta question aux bons passages, même sans mot commun : « faire payer le joueur » trouve du code en anglais. Le nom d'un fichier importé ne compte pas. L'index se remplit petit à petit sur le processeur, le chat passe avant, et il reprend après un redémarrage. « Essayer une recherche » montre ce qu'Atlas donnerait à l'IA. Le lexique montre les mots qu'il relie, et tu peux le corriger.",
-  relirememoire:"Ton IA locale lit les textes de la liste et donne un avis : bon, douteux ou hors sujet. Atlas trouve lui-même les textes en double. Les fiches d'Atlas passent d'abord, tes documents en dernier. L'IA peut repérer un texte confus ou inutile, mais elle ne peut pas garantir qu'un fait est vrai. « Éteindre » : Atlas ne s'en sert plus pour répondre, mais rien n'est supprimé, et « Annuler » revient en arrière. Le chat passe avant, et tu peux mettre en pause ou fermer Atlas.",
+  indexmemoire:"Atlas lit le contenu de tes fiches, pages, notes et documents, et retient de quoi chacun parle. Un petit modèle local relie ensuite ta question aux bons passages, même sans mot commun : « faire payer le joueur » trouve du code en anglais. Le nom d'un fichier importé ne compte pas. L'index se remplit petit à petit sur le processeur, le chat passe avant, et il reprend après un redémarrage. Une seule pression sur « Créer l'index » suffit : ensuite, une fiche créée ou modifiée est indexée en quelques secondes. Pendant un gros index, la relecture, l'apprentissage web et l'intelligence évolutive attendent leur tour ; « Pause » les laisse repartir. « Vérifier avec une recherche » est facultatif et montre ce qu'Atlas donnerait à l'IA. Le lexique montre les mots qu'il relie, et tu peux le corriger.",
+  relirememoire:"Ton IA locale lit les textes de la liste et donne un avis : bon, douteux ou hors sujet. L'état et la barre s'affichent ici, en haut du chat et dans la fenêtre noire. La relecture et l'index sont deux choses séparées ; si les deux sont lancés, l'index passe d'abord. Atlas trouve lui-même les textes en double. Les fiches d'Atlas passent d'abord, tes documents en dernier. L'IA peut repérer un texte confus ou inutile, mais elle ne peut pas garantir qu'un fait est vrai. « Éteindre » : Atlas ne s'en sert plus pour répondre, mais rien n'est supprimé, et « Annuler » revient en arrière. Le chat passe avant, et tu peux mettre en pause ou fermer Atlas.",
   creations:"Chaque brique est une chose qu'Atlas a fabriquée, seul ou à ta demande : un réseau, un skill, une fiche de lecture, un souvenir. Éteinte, elle ne sert plus et Atlas ne la refait pas. Supprimée, elle attend dans la corbeille : tu peux la reprendre ou l'effacer pour de bon. Tes documents, tes discussions et tes projets ne sont pas ici.",
   reflexes:"Pour trois petites questions, Atlas crée un réseau de neurones de poche avec tes corrections. Il l'essaie en silence à côté de sa méthode habituelle, sur des cas qu'il n'a jamais vus. S'il fait nettement mieux, il te le propose. S'il baisse ensuite, il est retiré tout seul. Ces réseaux conseillent Atlas, ils ne remplacent pas ton IA.",
   savoirdiagnostic:"Choisis ta console ou ta manette : Atlas pose une question à la fois et s'arrête sur la pièce à contrôler. Quand il demande une mesure, écris ce qu'affiche ton multimètre : il choisit la suite. Tout vient des fiches et de leurs sources, sans IA ni connexion. Tes réponses restent sur ce PC, tu peux reprendre demain. C'est une piste sérieuse, pas une certitude.",
@@ -2428,6 +2428,71 @@ async function skillsBulk(enabled,avis=$("skills-avis").value){
 }
 $("skills-all").addEventListener("click",()=>skillsBulk(true));$("skills-none").addEventListener("click",()=>skillsBulk(false));
 $("skills-undo").addEventListener("click",async()=>{try{await api("/api/skills/undo",{});await loadSkills()}catch(e){dialogError(e)}});
+/** v0.75.1 : état et barre de la relecture et de l'index, dans leur écran et en haut du chat, comme pour la sauvegarde. */
+const suivi={
+  after:[],shown:{},last:null,
+  TITLE:{telechargement:"Téléchargement du modèle",bloquee:"Bloqué",pause:"En pause",travail:"En cours",attente:"Démarrage",terminee:"Terminé",arretee:"Arrêté"},
+  active(r){return ["telechargement","bloquee","pause","travail","attente"].includes(r.state)},
+  /** {titre, texte, barre} ; une barre sans valeur défile, parce qu'Atlas ne sait pas encore où il en est. */
+  view(kind,r){
+    const n=x=>x.toLocaleString("fr-FR"),index=kind==="index",p=r.total?100*r.done/r.total:null,share=p===null?"":p.toLocaleString("fr-FR",{maximumFractionDigits:p<10?1:0})+" %";
+    const eta=!r.eta?"":r.eta<90?"moins de 2 min":r.eta<5400?Math.round(r.eta/60)+" min":r.eta<172800?Math.round(r.eta/3600)+" h":Math.round(r.eta/86400)+" jours";
+    const count=r.total?n(r.done)+" / "+n(r.total)+" textes · "+share:"",parts=[];
+    if(r.state==="telechargement")return {title:"Index de la mémoire · "+this.TITLE[r.state],text:(r.download||0)+" % · L'index démarre tout seul après.",value:r.download||null};
+    if(r.state==="bloquee")parts.push(r.blocked==="arret"?"« Tout arrêter » est actif. Appuie sur « Reprendre » pour continuer.":"« Indépendance stricte » coupe l'IA locale. Atlas continuera dans un autre mode.");
+    else if(r.message)parts.push(r.message.replace(/^En pause\s*[.:]\s*/,"").replace(/^./,x=>x.toUpperCase()));
+    else if(r.state==="travail")parts.push(r.current?"Lecture de « "+r.current+" »":"Préparation");
+    if(r.state!=="arretee")parts.push(count);
+    if(r.state==="travail"){
+      if(eta)parts.push("encore environ "+eta);
+      else if(!r.done&&!index&&!r.message)parts.push("le premier avis est le plus long : ton IA se charge");
+    }
+    if(r.errors)parts.push(n(r.errors)+(index?" en échec":" sans avis"));
+    return {title:(index?"Index de la mémoire":"Relecture")+(r.state?" · "+(r.state==="travail"&&r.message?"En attente":this.TITLE[r.state]):""),text:parts.filter(Boolean).join(" · "),value:r.state==="terminee"?100:r.state==="arretee"?0:p};
+  },
+  fill(id,v){
+    $(id+"title").textContent=v.title;$(id+"text").textContent=v.text;const bar=$(id+"bar");if(v.value===null)bar.removeAttribute("value");else bar.value=v.value;
+  },
+  /** L'état dans l'écran lui-même. */
+  draw(id,kind,r,text){
+    const v=this.view(kind,r);$(id+"-job").classList.toggle("hidden",!r.state&&!r.message);
+    $(id+"-title").textContent=v.title;$(text).textContent=v.text;const bar=$(id+"-bar");bar.classList.toggle("hidden",!r.state||r.state==="arretee");if(v.value===null)bar.removeAttribute("value");else bar.value=v.value;
+    const box=$(id+"-blocked");box.classList.toggle("hidden",!r.blocked);
+    if(r.blocked){
+      box.querySelector("span").textContent=r.blocked==="arret"?"« Tout arrêter » est actif : rien ne peut démarrer ici tant que tu n'as pas appuyé sur « Reprendre ».":"« Indépendance stricte » est active : elle coupe l'IA locale. Change de mode dans « Intelligence évolutive ».";
+      box.querySelector("button").classList.toggle("hidden",r.blocked!=="arret");
+    }
+  },
+  async resume(){await api("/api/resume-all",{});await refreshStatus();await this.load();for(const f of this.after)f()},
+  /** Avant un départ : si tout est arrêté, le dire et proposer de reprendre au lieu de refuser. */
+  async ready(what){
+    if((await api("/api/suivi")).relecture.blocked!=="arret")return true;
+    if(!confirm("« Tout arrêter » est actif : rien ne peut démarrer.\n\nReprendre maintenant, puis "+what+" ? Ce qui était coupé repart aussi, comme tes apprentissages."))return false;
+    await this.resume();return true;
+  },
+  /** Bandeau en haut du chat. L'index qui se met à jour pour quelques textes ne dérange pas. */
+  banner(id,kind,r){
+    const key="atlas-suivi-"+kind,on=this.active(r)&&(kind!=="index"||r.state==="telechargement"||r.left>=20||this.shown[id]);
+    if(!this.active(r))localStorage.removeItem(key);
+    if(on&&localStorage.getItem(key)!=="1")this.shown[id]=true;
+    if(!r.state)this.shown[id]=false;
+    $(id+"-chat-banner").classList.toggle("hidden",!this.shown[id]);
+    if(this.shown[id])this.fill(id+"-chat-",this.view(kind,r));
+  },
+  /** Mémoire et disque, regardés à côté : le travail part sans attendre la réponse. */
+  check(id,kind){
+    const p=$(id+"-warn");p.classList.add("hidden");
+    api("/api/suivi/controle?quoi="+kind).then(r=>{p.textContent=r.texte;p.classList.toggle("hidden",!r.texte)}).catch(()=>{});
+  },
+  started(kind){localStorage.removeItem("atlas-suivi-"+kind);return this.load()},
+  async load(){const r=this.last=await api("/api/suivi");this.banner("reread","relecture",r.relecture);this.banner("sense","index",r.index)}
+};
+for(const [id,kind,place] of [["reread","relecture","reread"],["sense","index","sense"]]){
+  $(id+"-chat-open").onclick=()=>{$("memory-open").click();setTimeout(()=>$(place).scrollIntoView({block:"start"}),100)};
+  $(id+"-chat-hide").onclick=()=>{suivi.shown[id]=false;if(suivi.last&&suivi.active(suivi.last[kind]))localStorage.setItem("atlas-suivi-"+kind,"1");$(id+"-chat-banner").classList.add("hidden")};
+}
+for(const id of ["reread","sense","review"])$(id+"-blocked").querySelector("button").onclick=()=>suivi.resume().catch(dialogError);
+suivi.load().catch(()=>{});setInterval(()=>suivi.load().catch(()=>{}),3000);
 // v0.73.0 : relecture en masse. L'IA locale donne un avis, la personne décide.
 const review={
   AVIS:{conseillee:["Conseillée","pill tested"],verifier:["À vérifier","pill off"],deconseillee:["Déconseillée","pill warn"]},seen:"",last:0,timer:null,
@@ -2440,13 +2505,9 @@ const review={
     $("review-on").textContent="Allumer les conseillées ("+n(good)+")";$("review-on").classList.toggle("hidden",!good);
     $("review-off").textContent="Éteindre les déconseillées ("+n(bad)+")";$("review-off").classList.toggle("hidden",!bad);
   },
-  line(r){
-    const n=x=>x.toLocaleString("fr-FR"),eta=!r.eta?"":r.eta<90?r.eta+" s":r.eta<5400?Math.round(r.eta/60)+" min":r.eta<172800?Math.round(r.eta/3600)+" h":Math.round(r.eta/86400)+" jours";
-    return r.left>0?[r.message||"Lecture de « "+r.current+" »",n(r.done)+" / "+n(r.total),eta&&!r.paused?"encore environ "+eta+" de lecture":"",r.errors?n(r.errors)+" sans avis":""].filter(Boolean).join(" · "):r.message},
   show(r){
     const busy=r.left>0;
-    $("review-bar").classList.toggle("hidden",!busy);if(busy){$("review-bar").max=r.total;$("review-bar").value=r.done}
-    $("review-state").textContent=this.line(r);
+    suivi.draw("review","relecture",r,"review-state");
     for(const id of ["review-pause","review-stop"])$(id).classList.toggle("hidden",!busy);
     $("review-pause").textContent=r.paused?"Reprendre":"Pause";$("review-pause").dataset.on=r.paused?"1":"";
     const mark=r.done+"/"+r.left;if(!this.seen)this.seen=mark;
@@ -2455,13 +2516,15 @@ const review={
   async load(){this.show(await api("/api/skills/relecture"))},
   async start(redo=false){
     const body={kind:sk.kind,q:$("skills-query").value,filter:$("skills-filter").value,avis:$("skills-avis").value,redo};
+    try{if(!await suivi.ready("faire relire"))return}catch(e){return dialogError(e)}
     if(!redo&&sk.total>100&&!confirm("Faire relire "+sk.total.toLocaleString("fr-FR")+" fiches par ton IA locale ?\n\nLes fiches allumées passent en premier, et celles qui ont déjà un avis sont sautées. Cela peut durer des heures : tu peux continuer à discuter, mettre en pause ou fermer Atlas."))return;
-    $("review-start").disabled=true;
+    $("review-start").disabled=true;suivi.check("review","relecture");
     try{const r=await api("/api/skills/relecture/start",body);
       if(!r.added&&r.already&&!redo&&confirm("Ces fiches ont déjà un avis. Les faire relire de nouveau ?"))return await this.start(true);
-      await this.load()}catch(e){dialogError(e)}finally{$("review-start").disabled=!sk.total}
+      await this.load();suivi.started("relecture")}catch(e){dialogError(e)}finally{$("review-start").disabled=!sk.total}
   }
 };
+suivi.after.push(()=>{if($("skills-dialog").open)review.load().catch(()=>{})});
 $("review-start").addEventListener("click",()=>review.start());
 $("review-pause").addEventListener("click",async()=>{try{review.show(await api("/api/skills/relecture/pause",{paused:!$("review-pause").dataset.on}))}catch(e){dialogError(e)}});
 $("review-stop").addEventListener("click",async()=>{try{review.show(await api("/api/skills/relecture/stop",{}))}catch(e){dialogError(e)}});

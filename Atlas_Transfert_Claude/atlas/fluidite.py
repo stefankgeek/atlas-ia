@@ -65,6 +65,8 @@ class Fluidity:
         return self.config["background"] == "attendre" and self.in_use() is True
 
     def waits(self, job):
+        if self.share.yields(job):
+            return True
         kind = getattr(job, "KIND", "")
         if self.power is not None and kind:
             return self.power.idle_only(kind) and self.in_use() is True

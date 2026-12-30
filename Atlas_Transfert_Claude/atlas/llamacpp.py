@@ -288,6 +288,9 @@ class LlamaCpp:
             args += ["-t", str(threads)]
         env = gpu.apply(os.environ, cfg)
         env.setdefault("LLAMA_ARG_CACHE_RAM", CACHE_MIB)
+        if WINDOWS and cfg.get("device") != "cpu":
+            env.setdefault("LLAMA_ARG_LOAD_MODE", "none")        # v0.75.1 : ne garde pas l'IA en double en mémoire vive (voir ollama.unmapped)
+            env.setdefault("LLAMA_ARG_MMAP", "0")                # la même chose pour une version plus ancienne
         args += model.get("args") or []
         if model.get("args"):
             env["GGML_RPC_NO_RDMA"] = "1"

@@ -6,6 +6,32 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.75.1 : relecture et index visibles, sans bloquer le PC
+
+### Tu vois ce qui se passe
+
+- **État et barre** pour « Faire relire » et pour l'index : dans leur écran, en haut du chat, et une fois par minute dans la fenêtre noire.
+- **« Tout arrêter » actif ?** Atlas le dit et propose « Reprendre », au lieu de refuser sans explication visible.
+- **« Créer l'index »** est expliqué : un seul bouton, aucune recherche à faire. L'essai de recherche est rangé à part, facultatif.
+- **Coup d'œil avant de lancer** : si la mémoire vive ou le disque est presque plein, Atlas prévient. Le travail démarre quand même.
+
+### La mémoire vive
+
+- **Windows** : l'IA n'est plus gardée en double en mémoire vive quand une carte graphique la fait tourner (`use_mmap` coupé pour Ollama et llama.cpp).
+- **Mémoire presque pleine** : le travail de fond attend, l'IA est retirée, puis tout reprend seul. « Tout arrêter » reste le dernier recours, et la chaleur arrête toujours tout.
+
+### L'index
+
+- **Une fiche créée ou modifiée** est indexée en quelques secondes. Pendant un gros index, les autres travaux de fond attendent, puis repartent.
+- **Reprise après une fermeture** : l'index et la relecture repartent vraiment seuls. Avant, leur minuterie n'était jamais lancée.
+- **Relecture et index** ne tournent jamais ensemble.
+- **Textes en double** : calculés une seule fois.
+- **Sauvegarde** : l'index et le lexique vont dans la sauvegarde portable et dans l'export. À la reprise, Atlas ne calcule que ce qui manque, et garde tes corrections du lexique.
+
+Limites : la place gagnée en mémoire vive n'est pas encore mesurée sur un vrai PC Windows. Le premier chargement de l'IA peut être plus long.
+
+Code : `atlas/sens.py`, `atlas/relecture.py`, `atlas/background.py`, `atlas/protection.py`, `atlas/ollama.py`, `atlas/mesdonnees.py`, `atlas/static/app.js`. Tests : `tests/test_suivi.py`.
+
 ## Nouveau v0.75.0 : chaque PC choisit ce qu'il partage
 
 ### Un accord par type, sur chaque PC

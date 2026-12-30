@@ -208,11 +208,16 @@ class Learner:
             snapshot=dict(self.config);generation=self.generation
             threading.Thread(target=self._run,args=(snapshot,generation),daemon=True).start()
         return self.status()
+    def _gives_way(self):
+        share=getattr(self.calm,"share",None)
+        return bool(share and share.yields())
+
     def due(self,now):
         """Un cycle automatique doit partir. « Extrême » les enchaîne, sauf quand il ne trouve plus rien : de 1 minute à 1 heure d'attente."""
         c,power=self.config,self.power
         if self.running or power and power.paused:return False
-        if power and power.extreme:return bool(c["topics"] and c["domains"]) and now-c["last_run"]>=min(3600,60*2**self.empty)
+        if power and power.extreme and not self._gives_way():return bool(c["topics"] and c["domains"]) and now-c["last_run"]>=min(3600,60*2**self.empty)
+        if self._gives_way():return False   # v0.75.1 : index en cours, ou mémoire vive presque pleine
         if not c["enabled"] or now-c["last_run"]<c["interval_minutes"]*60:return False
         return not (power and self.calm and power.idle_only("web") and self.calm.in_use())
     def _breathe(self,seconds):

@@ -96,6 +96,7 @@ class Guardian:
         self.state = "en veille"     # en veille, actif, en pause, arrêté, arrêt d'urgence
         self.pause_reasons = set()
         self.owner_paused = False
+        self.yield_until, self.yield_why = 0.0, ""      # v0.75.1 : Atlas demande la place pour un autre travail
         self.emergency = False
         self.wanted = False
         self.user_active_until = 0.0
@@ -221,6 +222,9 @@ class Guardian:
                 self.user_active_until = time.time() + float(msg.get("seconds", 3))
                 if self.limits["pause_when_user_active"] and self.user_active_until > time.time():
                     self._pause_now("tu utilises ATLAS : priorité à ta demande")
+            elif cmd == "yield":
+                self.yield_until, self.yield_why = time.time() + min(60.0, float(msg.get("seconds", 20))), str(msg.get("why", ""))[:100]
+                self._pause_now(self.yield_why)
             elif cmd == "status":
                 pass
             elif cmd == "shutdown":
@@ -247,6 +251,8 @@ class Guardian:
         snap = self.snap
         if self.owner_paused:
             reasons.add("pause demandée par le propriétaire")
+        if time.time() < self.yield_until:
+            reasons.add(self.yield_why)
         if eff["pause_when_user_active"] and time.time() < self.user_active_until:
             reasons.add("tu utilises ATLAS : priorité à ta demande")
         if snap.get("ram_available_gib") is not None and snap["ram_available_gib"] < eff["os_reserve_ram_gib"]:

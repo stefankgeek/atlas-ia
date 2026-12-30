@@ -25,6 +25,8 @@ La fenêtre de démarrage et la page du téléphone prennent aussi le thème cho
 
 ## Nouveautés de la 0.75 (expérimentale)
 
+- **Relecture et index visibles** (0.75.1) : [état et barre](docs/MANUEL.md#relire-memoire) dans l'écran, le chat et la fenêtre noire. L'index se met à jour tout seul et va dans la sauvegarde portable.
+- **Moins de mémoire vive** (0.75.1) : si elle manque, le [travail de fond attend](docs/MANUEL.md#protection-pc) puis reprend, au lieu de tout arrêter.
 - **Partage entre tes PC** : chacun [choisit ce qu'il donne et ce qu'il reçoit](docs/MANUEL.md#partage-choix), avec deux PC ou plus. Fiches, index, lexique, neurones et skills ; souvenirs, notes et documents seulement si tu les coches. Tes discussions restent privées.
 
 ## Nouveautés de la 0.74 (expérimentale)
@@ -793,7 +795,7 @@ Un second système, **expérimental**, à côté du modèle de langage. Ses rés
 | [Choisir quand Atlas apprend](docs/MANUEL.md#configuration-apprentissage) | Apprentissage web et lecture d'un site : seulement quand tu n'utilises pas le PC, et à l'intensité que tu veux. |
 | [Horaire de puissance](docs/MANUEL.md#configuration-horaire) | Un autre profil entre deux heures, par exemple « Puissant » la nuit. |
 | [Extrême](docs/MANUEL.md#extreme) | Apprentissage web et lecture des sites en permanence, même quand tu te sers du PC. |
-| [Protection du PC](docs/MANUEL.md#protection-pc) | Arrête Atlas si la carte graphique chauffe trop ou si la mémoire vive manque. |
+| [Protection du PC](docs/MANUEL.md#protection-pc) | Met le travail de fond en attente si la mémoire vive manque, et arrête Atlas si la carte graphique chauffe trop. |
 | [Tout arrêter](docs/MANUEL.md#tout-arreter) | Coupe tout ce que fait Atlas et libère la mémoire, jusqu'à « Reprendre ». |
 | [Atlas Neural Live](docs/MANUEL.md#neural-live) | Atlas en 3D et en direct : processus, cœurs, carte graphique, IA, experts, mémoire, appareils et paquets. Les neurones créés par Atlas y apparaissent un par un, en doré pendant 24 heures, avec un trait doré entre deux réseaux reliés. Les skills et agents nombreux sont réunis par thème. Uniquement du mesuré. Dans Atlas ou dans sa propre fenêtre, aux couleurs du thème choisi. |
 | [Le noyau](docs/MANUEL.md#noyau) | Ton PC et tes appareils un par un : connecté ou non, télécommande ou calcul, charge, agent et skill en cours. |

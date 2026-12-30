@@ -150,7 +150,7 @@ class Watcher:
         """Un passage. Une observation impossible n'empêche pas les autres."""
         slow = self.turn % 3 == 0
         self.turn += 1
-        for check in (self.engine, self.work, self.download, self.tasks) + ((self.models, self.memories, self.evolutive, self.load) if slow else ()):
+        for check in (self.engine, self.work, self.download, self.tasks, self.readings) + ((self.models, self.memories, self.evolutive, self.load) if slow else ()):
             try:
                 check()
             except Exception:
@@ -193,7 +193,7 @@ class Watcher:
 
     def tasks(self):
         s = self.state
-        for key, label, job in (("explorer", "Explorateur web", s.explorer), ("sites", "Apprendre un site", s.sites), ("topics", "Apprentissage web", s.topics), ("teacher", "Professeur", s.teacher), ("exam", "Examen", s.exam), ("mistakes", "Erreurs corrigées", s.mistakes), ("tableau", "Tableau de notes", s.tableau), ("reviewer", "Relecture des fiches", s.reviewer), ("sense", "Index de la mémoire", s.sense), ("lab", "Labo sécurité", s.lab)):
+        for key, label, job in (("explorer", "Explorateur web", s.explorer), ("sites", "Apprendre un site", s.sites), ("topics", "Apprentissage web", s.topics), ("teacher", "Professeur", s.teacher), ("exam", "Examen", s.exam), ("mistakes", "Erreurs corrigées", s.mistakes), ("tableau", "Tableau de notes", s.tableau), ("lab", "Labo sécurité", s.lab)):
             message = str(job.message)
             if self.changed(key + ".message", message)[0] and message and job.running:
                 self.say("apprentissage", f"{label} : {message}")
@@ -214,6 +214,33 @@ class Watcher:
                 self.say("question", "Studio : " + str(message))
         elif new and before:
             self.say("question", "Studio : projet terminé.", repeat=2)
+
+    def readings(self):
+        """v0.75.1 : relecture et index, avec leur avancement une fois par minute. Le titre d'un texte n'est jamais écrit."""
+        for key, label, r in (("relecture", "Relecture", self.state.reviewer.status()), ("index", "Index de la mémoire", self.state.sense.progress())):
+            state, now = r["state"], time.monotonic()
+            new, before = self.changed(key + ".state", state)
+            if key == "index" and state != "telechargement" and r["left"] < 20 and not self.old.get(key + ".shown"):
+                continue                 # un texte ajouté met l'index à jour tout seul : rien à raconter
+            active = state in ("telechargement", "bloquee", "pause", "travail", "attente")
+            if not active:
+                if new and before:
+                    self.say("apprentissage", f"{label} : " + (r["message"] or "terminé."), repeat=2)
+                self.old[key + ".shown"] = False
+                continue
+            count = f"{r['done']} / {r['total']} textes" + (f" ({go(100 * r['done'] / r['total'])} %)" if r["total"] else "")
+            if new or not self.old.get(key + ".shown"):
+                why = r["message"].removeprefix("En pause").lstrip(" .:")
+                text = {"telechargement": "téléchargement du petit modèle, l'index suivra tout seul.", "pause": f"en pause, {count}. {why[:1].upper() + why[1:]}",
+                        "bloquee": f"bloqué par « Tout arrêter », {count}. Appuie sur « Reprendre »." if r["blocked"] == "arret" else f"en attente, {count}. « Indépendance stricte » coupe l'IA locale.",
+                        "travail": f"en cours, {count}.", "attente": f"démarre dans quelques secondes, {count}."}[state]
+                self.say("apprentissage", f"{label} : {text}", repeat=2)
+            elif state != "travail" or now - self.old.get(key + ".at", 0) < 60:
+                continue
+            else:
+                left = r["eta"] and (f", encore environ {max(1, round(r['eta'] / 60))} min" if r["eta"] < 5400 else f", encore environ {round(r['eta'] / 3600)} h")
+                self.say("apprentissage", f"{label} : {count}{left or ''}." + (f" {r['message']}" if r["message"] else ""), repeat=2)
+            self.old[key + ".shown"], self.old[key + ".at"] = True, now
 
     def models(self):
         """Modèles réellement présents dans la RAM ou la VRAM."""

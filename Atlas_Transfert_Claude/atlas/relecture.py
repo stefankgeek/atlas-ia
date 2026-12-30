@@ -82,6 +82,7 @@ def read_verdict(data, words=VERDICTS):
 class Reviewer(Job):
     FILE = "skills_relecture.json"      # ce qui reste à lire
     ALWAYS_PATIENT = True
+    WITHOUT_INDEX = True                # v0.75.1 : jamais en même temps que l'index, même pour quelques textes
 
     def __init__(self, path, share, library, memory=None):
         self.notes, self.undo = memoire.Notes(memory) if memory else None, {}
@@ -137,6 +138,10 @@ class Reviewer(Job):
             return 2 + int(ident.split(":")[1])
         known = self.library._all().get(ident)
         return 0 if known and self.library.enabled(known) else 1
+
+    def blocked(self):
+        """Ce qui empêche de démarrer : « arret » (Tout arrêter), « strict » (indépendance stricte), ou ""."""
+        return "arret" if self.share.halted else "" if self.allowed() else "strict"
 
     def _may_start(self):
         if self.share.halted:
@@ -331,5 +336,8 @@ class Reviewer(Job):
             left = len(self.todo)
             why = "" if not left else "En pause." if self.paused else "« Tout arrêter » est actif : la relecture attend « Reprendre »." if self.share.halted else "Indépendance stricte : la relecture attend un autre mode." if not self.allowed() else self.message if self.running and (self.resting or self.pacing) \
                 else "Le chat répond : la relecture attend." if self.running and self.share.holder is not self and self.share.lock.locked() else "" if self.running else "La relecture reprend dans quelques secondes."
-            return {"running": self.running and bool(left), "paused": self.paused and bool(left), "left": left, "done": self.done, "total": self.done + left, "errors": self.errors, "current": self.now,
+            blocked = self.blocked()
+            state = ("bloquee" if blocked else "pause" if self.paused else "travail" if self.running else "attente") if left \
+                else "terminee" if self.note.startswith("Relecture terminée") else "arretee" if self.note else ""
+            return {"state": state, "blocked": blocked, "running": self.running and bool(left), "paused": self.paused and bool(left), "left": left, "done": self.done, "total": self.done + left, "errors": self.errors, "current": self.now,
                     "message": self.note if self.note and (self.paused or not left) else why, "eta": round(statistics.median(self.times) * left) if len(self.times) >= 3 and left else None}

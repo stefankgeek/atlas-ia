@@ -20,7 +20,7 @@ CATEGORIES = ("discussions", "souvenirs", "projets", "documents", "apprentissage
 GROUPS = set(mesdonnees.FOLDERS) - {"remote_jobs", "_backups"}
 SETTINGS = {"voix", "direction.json", "brain.json", "apparence.json", "protection.json", "preferences.json",
             "interface.json", "fluidite.json", "reglages.json", "teacher.json", "exam.json", "tableau.json", "sites.json",
-            "veille.json", "explorer.json", "labo.json", "skills_state.json", "skills_select.json",
+            "veille.json", "sens.json", "explorer.json", "labo.json", "skills_state.json", "skills_select.json",
             "skills_evolution.json", "skills_import.json", "evolution.json"}
 TRANSIENT = {"__pycache__", ".git", ".env", "guardian_status.json", "guardian.err", "atlas.verrou"}
 
@@ -134,7 +134,7 @@ def _copy_once(source, target, check, pace):
         sqlite = f.read(16) == b"SQLite format 3\x00"
     if sqlite:
         check()
-        safe_snapshot(source, target)
+        safe_snapshot(source, target, -1 if source.name == mesdonnees.INDEX else 128)
     else:
         with source.open("rb") as src, target.open("wb") as out:
             while chunk := src.read(CHUNK):

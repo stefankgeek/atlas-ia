@@ -154,6 +154,7 @@ class State:
         self.evolver=Evolver(path,self.skills,self.engine,self.chat_lock,self.skill_select)
         self.reviewer=Reviewer(path,self.share,self.skills,self.memory)   # v0.73.0 : relecture des fiches en masse
         self.sense=self.memory.sense=Sense(path,self.share,self.memory)   # v0.74.0 : index du contenu, mots et sens
+        self.share.index=self.sense       # v0.75.1 : les autres travaux de fond attendent la fin d'un gros index
         self.evolver.direction=lambda:self.direction.context(limit=2000)[0]
         self.explorer.crafter.evolver,self.explorer.crafter.library=self.evolver,self.skills   # v0.70.0 : skills tirés du web, avec leurs sources
         learn=self.studio.on_success
@@ -167,6 +168,7 @@ class State:
         from .comprehension import Journal
         self.journal=Journal(path)   # v0.63.0 : des nombres par jour, jamais un texte
         self.explorer.allowed=self.sites.allowed=self.topics.allowed=self.teacher.allowed=self.lab.allowed=self.mistakes.allowed=self.reviewer.allowed=self.sense.allowed=lambda:self.evolutive.mode!="strict"
+        for job in (self.reviewer,self.sense):job.thread.start()      # v0.75.1 : sans cela, rien ne reprenait seul après une fermeture, et une fiche créée attendait un clic
         self.learner.no_model=lambda:self.evolutive.mode=="strict"
         # Autodiagnostic au démarrage : réparations légères automatiques, le reste en un clic.
         self.files=Files(path)
@@ -680,6 +682,13 @@ class Handler(BaseHTTPRequestHandler):
                 self.json({**self.state.reviewer.notes.list(offset=int(query.get("offset",["0"])[0]),**{k:query.get(k,[""])[0] for k in ("q","kind","etat","avis")}),"undo":len(self.state.reviewer.undo.get("ids") or [])})
             elif path == "/api/skills/relecture":
                 self.json(self.state.reviewer.status())
+            elif path == "/api/suivi":
+                self.json({"relecture":self.state.reviewer.status(),"index":self.state.sense.progress()})
+            elif path == "/api/suivi/controle":
+                from .protection import before
+                text=before(self.state.path,query.get("quoi",["relecture"])[0])
+                if text:self.state.activity.say("memoire",text,repeat=60)
+                self.json({"texte":text})
             elif path == "/api/sens":
                 self.json(self.state.sense.status())
             elif path == "/api/sens/mot":

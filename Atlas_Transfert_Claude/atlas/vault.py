@@ -89,10 +89,11 @@ def atomic_file(path,raw):
     finally:
         if os.path.exists(tmp):os.unlink(tmp)
 
-def safe_snapshot(db,dest):
+def safe_snapshot(db,dest,pages=128):
+    """``pages`` à -1 : copie d'un seul trait. Une copie par morceaux recommence à chaque écriture, et ne finirait jamais sur une base écrite sans arrêt."""
     src=sqlite3.connect(str(db),timeout=30);dst=sqlite3.connect(str(dest))
     try:
-        src.backup(dst,pages=128,sleep=.05)
+        src.backup(dst,pages=pages,sleep=.05)
         if dst.execute("PRAGMA quick_check").fetchone()[0]!="ok":raise RuntimeError("Snapshot SQLite invalide.")
     finally:dst.close();src.close()
 
