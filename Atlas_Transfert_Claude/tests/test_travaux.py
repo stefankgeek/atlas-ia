@@ -25,7 +25,7 @@ class RemoteTests(ExchangeCase):
         for parc in (self.main, self.other):
             self.equip(parc)
         self.far = self.other.state.plus.agent                  # « salon » travaille pour « fixe »
-        self.disk = Path(self.other.file.parent) / "disque"
+        self.disk = Path(self.other.file.parent).resolve() / "disque"        # Windows : le nom court RUNNER~1 devient le vrai nom
         self.disk.mkdir()
         (self.disk / "note.txt").write_text("Bonjour", encoding="utf-8")
 
