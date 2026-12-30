@@ -6,6 +6,16 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.79.1 : Premiers pas et aides
+
+- **La mémoire est vide au départ** : le guide le dit dès la première étape, et montre comment la remplir : documents, sites, Internet, bibliothèques, corrections.
+- **Une dernière page plus courte** : quatre thèmes à ouvrir, avec l'accès au PC, « Voir l'écran », les plugins et la 3D.
+- **Tous les « i » répondent** : six ne montraient rien (Protections, Journal des actions, Extrême, atelier des pages, composants de KiCad, partage entre PC). Lire un « i » ne referme plus son bloc.
+- **Neuf « i » de plus** : Diagnostics & modèles, contexte, Mémoire personnelle, Studio, Projet et sa mémoire, Rig GPU, Cluster intelligent, Intelligence évolutive. Les champs et boutons de ces écrans, d'« Accès d'Atlas », de « Plugins » et de « Mes autres PC » ont une infobulle.
+- **Corrigé** : « Partager », en haut du chat, ouvrait la fenêtre de partage entre deux PC au lieu de l'aperçu de la conversation.
+
+Code : `atlas/static/app.js`, `atlas/static/index.html`, `atlas/static/agent.js`. Tests : `tests/test_guide.py`, `outils/essai_aides.js` (vrai clic sur chaque « i »).
+
 ## Nouveau v0.79.0 : les plugins
 
 - **Une page « Plugins »** : tes plugins d'un côté, le catalogue de l'autre. Plus de 400 plugins dans 25 domaines, de Claude, Cowork, OpenAI et d'une sélection d'Atlas.
