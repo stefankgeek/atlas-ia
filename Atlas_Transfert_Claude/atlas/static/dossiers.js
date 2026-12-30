@@ -80,6 +80,8 @@ function guessName(before,lang,code){
   const first=/^\s*(?:#|\/\/|--|;|\/\*|<!--)\s*(\S+)\s*(?:\*\/|-->)?\s*(?:\n|$)/.exec(code)?.[1]||"";
   return PATH_NAME.exec(first)?.[0]===first&&first&&fits(first)?first:"";
 }
+// Atlas referme lui-même un bloc coupé pour afficher sa remarque (suites.CUT) : le fichier n'est pas complet pour autant.
+const CLOSED_CUT=/\[Bloc de code coupé avant la fin\.\]\s*$/;
 /** Fichiers écrits par l'IA dans une réponse. Un bloc jamais bien refermé est un fichier coupé : il est signalé, pas gardé.
     archive : nom d'un .zip annoncé sans rien dedans. */
 function writtenFiles(content){
@@ -89,7 +91,7 @@ function writtenFiles(content){
     const clear=fileName(f.lang),name=clear||guessName(before,f.lang,f.code);i=f.next;before="";
     if(!name)continue;
     if(emptyArchive(name,f.code)){archive=name;continue}
-    if(f.next>lines.length||!clear&&/\S/.test(lines[f.next-1].trim().replace(/^[`~]+/,""))){cut.add(name);continue}
+    if(CLOSED_CUT.test(lines.slice(f.next).find(l=>l.trim())||"")||f.next>lines.length||!clear&&/\S/.test(lines[f.next-1].trim().replace(/^[`~]+/,""))){cut.add(name);continue}
     latest.delete(name);latest.set(name,{name,content:f.code,...(clear?{}:{loose:true})});cut.delete(name);
   }
   return {files:[...latest.values()],cut:[...cut],archive};

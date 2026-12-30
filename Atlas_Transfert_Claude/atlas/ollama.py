@@ -394,6 +394,8 @@ class Engine(Installer):
             return {**common,"connected":False,"models":[],"message":str(exc)}
 
     MAX_CONTINUATIONS = 4        # demandes internes d'Atlas (examens, fiches…)
+    restarts = set()             # v0.72.0 : IA qui ne savent pas allonger leur propre message, retenues jusqu'au redémarrage
+    leads = {}                  # v0.72.0 : réflexion vide à remettre devant la suite, vérifiée par le compte de tokens du moteur
     ENDLESS = 400                # v0.63.1 : réponses du chat ; on s'arrête quand l'IA a fini, ce plafond n'est qu'une sécurité
     FULL = ("Le contexte de l'IA est plein : la discussion, les consignes et les fichiers dépassent {ctx} tokens. "
             "Commence une nouvelle conversation, joins moins de texte, ou choisis un « Contexte maximal » plus grand dans "
@@ -404,31 +406,85 @@ class Engine(Installer):
         low = str(exc).lower()
         return "context" in low and ("exceed" in low or "too long" in low)
 
-    def _continue(self, payload, messages, content, final, num_ctx, num_predict, rounds_max):
-        """Suites d'une réponse coupée : (texte, dernier état, nombre de suites, tokens écrits, raison d'un arrêt anormal)."""
-        prompt, whole, rounds, tokens = int(final.get("prompt_eval_count", 0) or 0), True, 0, int(final.get("eval_count", 0) or 0)
-        while final.get("done_reason") == "length" and rounds < rounds_max:
+    def _continue(self, payload, messages, content, final, num_ctx, num_predict, rounds_max, lead="", finish=False):
+        """Suites d'une réponse coupée : (texte, dernier état, nombre de suites, raison d'un arrêt anormal).
+        v0.72.0 : l'IA allonge son propre message (``suites.resume``). ``lead`` : réflexion vide à remettre devant.
+        ``finish`` : une IA qui s'arrête au milieu d'un bloc de code est relancée, trois fois au plus sans progrès."""
+        model, rounds, tries, revived = payload["model"], 0, 0, 0
+        base, start, whole, spent = messages, 0, True, dict(final)
+        taken, fallback = suites.used(final, messages, content), None
+        exact = model not in self.restarts
+        def result(reason=""):
+            return content, {**final, **{k: spent.get(k, 0) for k in self.SPENT}}, rounds, reason
+        while rounds < rounds_max:
+            cut = final.get("done_reason") == "length"
+            if not cut and not (finish and exact and final.get("done_reason") == "stop" and suites.open_fence(content)):
+                break
+            if not cut:
+                tries, revived = tries + 1, revived + 1
+                if tries > 3 or revived > 12:
+                    content = fallback if fallback is not None and len(fallback) > len(content) else content
+                    complete = suites.balanced(content)
+                    self._cut = "" if complete else suites.cut(content)
+                    content = suites.close(content)
+                    return result("" if complete else suites.OPEN)
+                if tries == 2 and "\n" in content and not content.endswith("\n"):
+                    fallback, content = content, content[:content.rfind("\n") + 1]        # l'IA réécrit sa ligne coupée
             self.last_activity = time.monotonic()          # une longue réponse n'est pas un PC au repos
-            num_ctx = self.tight.cap(payload["model"], num_ctx)
-            whole = whole and suites.fits(prompt, content, num_ctx, num_predict)
-            ask = {**payload, "messages": suites.follow(messages, content, num_ctx, num_predict, whole)}
+            num_ctx = self.tight.cap(model, num_ctx)
+            reread = False
+            if exact:
+                if num_ctx - taken < min(suites.TIGHT, num_predict):
+                    (base, start), whole, reread = suites.anchor(messages, content, num_ctx), False, True
+                ask = {**payload, "messages": suites.resume(base, content, start, lead)}
+                if "think" in ask:
+                    ask["think"] = False
+            else:
+                whole = whole and suites.fits(max(0, taken - int(final.get("eval_count", 0) or 0)), content, num_ctx, num_predict)
+                ask = {**payload, "messages": suites.follow(messages, content, num_ctx, num_predict, whole)}
             if not whole:
                 ask.pop("tools", None)
+            self.tell("Longue réponse : Atlas relit la fin du texte, puis écrit la suite…" if reread or not exact
+                      else "Longue réponse : Atlas écrit la suite…")
             try:
                 more, after = self._generate(ask, prefix=content)
             except OllamaError as exc:
                 if whole and self._overflow(exc):
-                    whole = False                          # estimation trop optimiste : on relit moins
+                    whole, taken = False, num_ctx          # estimation trop optimiste : on relit moins
                     continue
-                return content, final, rounds, tokens, self.FULL.format(ctx=num_ctx) if self._overflow(exc) else str(exc)
+                return result(self.FULL.format(ctx=num_ctx) if self._overflow(exc) else str(exc))
             rounds, final = rounds + 1, after
-            tokens += int(after.get("eval_count", 0) or 0)
+            for key in self.SPENT:
+                spent[key] = int(spent.get(key, 0) or 0) + int(after.get(key, 0) or 0)
+            if exact and rounds == 1 and suites.restarted(content, more):
+                self.restarts.add(model)                   # cette IA ne sait pas allonger son message : ancienne méthode
+                self.partial = content
+                exact, whole, base, start = False, True, messages, 0
+                if after.get("done_reason") != "cancel":
+                    final = {**after, "done_reason": "length"}
+                continue
+            if exact and whole and "think" in payload and final.get("prompt_eval_count"):
+                lead = self.leads[model] = suites.checked(lead, int(after.get("context_used") or after["prompt_eval_count"]) - taken)
+            taken = suites.used(after, ask["messages"], more)
+            if exact:
+                kept = suites.tidy(content, more)
+                if kept != more:
+                    more, final = kept, {**after, "done_reason": "stop"}
             if not more.strip():
-                break
-            if after.get("done_reason") == "length" and suites.looping(content, more):
-                return content, final, rounds, tokens, "L'IA se répétait : Atlas l'a arrêtée."
-            content = suites.join(content, more)
-        return content, final, rounds, tokens, ""
+                if cut:
+                    break
+                continue
+            if after.get("done_reason") == "length":
+                at = suites.repeated(content, more)
+                if at >= 0:
+                    content = content + more[:at] if exact else suites.join(content, more[:at])
+                    return result("L'IA se répétait : Atlas l'a arrêtée et a enlevé la répétition.")
+            content = content + more if exact else suites.join(content, more)
+            if len(more) >= 200:
+                tries, fallback = 0, None
+        return result()
+
+    SPENT = ("eval_count", "eval_duration", "total_duration", "load_duration")
 
     STOPPED = "[Réponse arrêtée par l'utilisateur.]"
 
@@ -654,28 +710,42 @@ class Engine(Installer):
             self.last_tool_calls = list(getattr(self, "gen_tool_calls", []) or [])
             if self.last_tool_calls:
                 final = {**final, "done_reason": final.get("done_reason") if final.get("done_reason") == "cancel" else "tool_calls"}
+            starved = (payload.get("think") and not json_mode and not self.last_tool_calls and not content.strip()
+                       and final.get("done_reason") == "length")
             if think:
                 payload = {k: v for k, v in payload.items() if k != "think"}   # les suites ne réfléchissent plus
                 if qwen3:
                     payload["think"] = False
-            rounds, broken = 0, ""
-            tokens = int(final.get("eval_count", 0) or 0)
+            lead = self.leads.get(model, suites.lead(model)) if qwen3 else ""
+            if starved:
+                # v0.72.0 : la réflexion a pris toute la place. Atlas demande la réponse sans elle, au lieu de « Réponse vide ».
+                self.tell("La réflexion a pris toute la place : Atlas écrit la réponse directement…")
+                self.think_note = "La réflexion a pris toute la place : Atlas a écrit la réponse sans la terminer."
+                first = final
+                ask = {**payload, "think": False, "options": {**payload["options"], "num_predict": num_predict}}
+                if lead:
+                    ask["messages"] = suites.resume(messages, "", 0, lead)
+                content, final = self._generate(ask, prefix="")
+                content = suites.tidy("", content)
+                final = {**final, **{k: int(first.get(k, 0) or 0) + int(final.get(k, 0) or 0) for k in self.SPENT if k != "eval_count"}}
+            rounds, broken, self._cut = 0, "", ""
             if not json_mode and content:
-                content, final, rounds, tokens, broken = self._continue(payload, messages, content, final, num_ctx, num_predict,
-                                                                        self.ENDLESS if endless else self.MAX_CONTINUATIONS)
+                content, final, rounds, broken = self._continue(payload, messages, content, final, num_ctx, num_predict,
+                                                                self.ENDLESS if endless else self.MAX_CONTINUATIONS, lead, endless)
+            tokens = int(final.get("eval_count", 0) or 0)
             self.last_metrics = {**generation_metrics(final, model), "continuations": rounds, "tokens": tokens,
                                  "truncated": final.get("done_reason") == "length",
                                  "cancelled": final.get("done_reason") == "cancel"}
         if self.last_metrics["cancelled"]:
             if json_mode:
                 raise OllamaError("Génération arrêtée par l'utilisateur.")
-            return (content.rstrip() + "\n\n" if content.strip() else "") + self.STOPPED
+            return (suites.close(content).rstrip() + "\n\n" if content.strip() else "") + self.STOPPED + suites.cut(content)
         if not content and not self.last_tool_calls:
             raise OllamaError(final.get("error", "Réponse vide du modèle."))
         if broken:
-            content += "\n\n[Réponse incomplète. " + broken + "]"
+            content = suites.close(content) + "\n\n[Réponse incomplète. " + broken + "]" + (self._cut or suites.cut(content))
         elif self.last_metrics["truncated"] and not json_mode:
-            content += "\n\n[Réponse encore incomplète après plusieurs suites : écris « continue » pour obtenir la fin.]"
+            content = suites.close(content) + "\n\n[Réponse encore incomplète après plusieurs suites : écris « continue » pour obtenir la fin.]" + suites.cut(content)
         return content
 
     def capabilities(self, model):

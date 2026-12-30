@@ -318,11 +318,11 @@ Conseil: Si la mémoire est pleine, Atlas réduit le contexte de lui-même penda
 
 ## reponse-maximale | Réponse maximale
 reglages: num-predict
-questions: réponse coupée ; la réponse s'arrête au milieu ; réponse plus longue ; écrire un programme de plusieurs milliers de lignes ; arrêter une réponse trop longue
+questions: réponse coupée ; pause pendant une longue réponse ; il manque un morceau de la réponse ; la réponse s'arrête au milieu ; réponse plus longue ; écrire un programme de plusieurs milliers de lignes ; arrêter une réponse trop longue
 mots: longueur réponse limite coupée tokens
 voir: contexte style-reponse
-C'est la longueur d'un morceau de réponse. Atlas demande ensuite la suite au modèle, et recolle les morceaux jusqu'à la fin.
-Pourquoi: Une réponse peut ainsi dépasser le contexte et faire des milliers de lignes. L'IA relit alors ta demande, le plan de ce qu'elle a écrit et la fin de son texte.
+C'est la longueur d'un morceau de réponse. L'IA reprend ensuite son texte là où il s'est coupé, jusqu'à la fin.
+Pourquoi: Une réponse peut ainsi dépasser le contexte et faire des milliers de lignes. Quand le contexte est plein, l'IA relit ta demande, le plan de ce qu'elle a écrit et la fin de son texte : une courte pause est normale, et la ligne sous la réponse le dit.
 Comment: Ouvre « Diagnostics & modèles », partie « Capacité de génération ». | Augmente la valeur pour des morceaux plus longs. | Pour arrêter une réponse trop longue, appuie sur le bouton d'arrêt du chat : ce qui est écrit est gardé.
 Exemple: 4 096 tokens pour un long programme, « Automatique » pour le reste.
-Conseil: Atlas s'arrête seul si l'IA se répète. Pour des réponses plus courtes, change plutôt le « Style ». Ce réglage revient à « Automatique » au redémarrage.
+Conseil: Atlas relance l'IA si elle s'arrête au milieu d'un code, et coupe la répétition si elle tourne en rond : une remarque le dit alors à la fin. Pour des réponses plus courtes, change plutôt le « Style ». Ce réglage revient à « Automatique » au redémarrage.

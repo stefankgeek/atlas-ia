@@ -25,6 +25,8 @@ La fenêtre de démarrage et la page du téléphone prennent aussi le thème cho
 
 ## Nouveautés de la 0.72 (expérimentale)
 
+- **Des réponses jusqu'au bout** : une [longue réponse](docs/MANUEL.md#reponse-maximale) reprend au caractère près, presque sans pause, et une fin en plein code est relancée.
+- **Des dossiers complets** : [joins un dossier entier](docs/MANUEL.md#joindre-dossier), puis reprends-le [en .zip](docs/MANUEL.md#dossier-complet) avec les changements. Un fichier coupé n'y est jamais mis.
 - **Atlas retrouve ce qu'il a appris** : il [cherche d'abord dans le bon dossier](docs/MANUEL.md#memoire-chat), garde le sujet dans la suite de la discussion, et ses [souvenirs](docs/MANUEL.md#souvenirs) automatiques fonctionnent enfin.
 
 ## Nouveautés de la 0.71 (expérimentale)
@@ -496,7 +498,7 @@ Menus « Mes IA installées », « Catalogue IA » et « Diagnostics & modèles 
 | [Modèle précis](docs/MANUEL.md#installer-par-nom) | Télécharge un modèle que tu connais déjà. |
 | [Contexte maximal](docs/MANUEL.md#contexte) | La quantité de texte que le modèle garde sous les yeux. |
 | [Bits](docs/MANUEL.md#bits-ia) | La précision de l'IA. Atlas dit si ta carte a la place pour mieux. |
-| [Réponse maximale](docs/MANUEL.md#reponse-maximale) | La longueur d'une réponse avant qu'Atlas ne demande la suite. |
+| [Réponse maximale](docs/MANUEL.md#reponse-maximale) | La longueur d'un morceau de réponse. L'IA reprend ensuite son texte là où il s'est coupé, jusqu'à la fin. |
 
 ![Mes IA installées](docs/captures/mes-ia.webp)
 

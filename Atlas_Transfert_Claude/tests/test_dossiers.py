@@ -9,6 +9,7 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from unittest.mock import patch
 
 from atlas import dossiers
 from atlas.files import Files, card, context_block
@@ -229,6 +230,20 @@ class PageTests(unittest.TestCase):
         got = self.run_js("console.log(JSON.stringify(writtenFiles(" + json.dumps(text) + ")))")
         self.assertEqual([(f["name"], f["content"]) for f in got["files"]], [("a/r.json", "{}"), ("b.lua", "1")])
         self.assertEqual(got["cut"], ["a/r.json"])
+
+    def test_bloc_referme_par_atlas_reste_un_fichier_coupe(self):
+        """Atlas referme un bloc coupé pour afficher sa remarque : le .zip ne doit pas y mettre la moitié du fichier."""
+        from tests.test_generation import Suites
+        F, engine = "```", Suites().engine()
+        for reason, note in (("length", "encore incomplète"), ("cancel", "arrêtée")):
+            with patch.object(engine, "_generate", return_value=(f"{F}fichier:a.py\nok = 1\n{F}\n{F}fichier:b.py\nx = {{}}\n", {"done_reason": reason})), patch.object(engine, "_continue", side_effect=lambda p, m, c, f, *a: (c, f, 0, "")):
+                text = engine.chat("atlas-dense:14b", [{"role": "user", "content": "code"}])
+            self.assertIn(note, text)
+            got = self.run_js("console.log(JSON.stringify(writtenFiles(" + json.dumps(text) + ")))")
+            self.assertEqual(([f["name"] for f in got["files"]], got["cut"]), (["a.py"], ["b.py"]))
+        # Bloc fermé par l'IA avant l'arrêt : le fichier est entier, il est gardé.
+        got = self.run_js("console.log(JSON.stringify(writtenFiles(" + json.dumps(f"{F}fichier:b.py\nx = 1\n{F}\n\n[Réponse arrêtée par l'utilisateur.]") + ")))")
+        self.assertEqual(([f["name"] for f in got["files"]], got["cut"]), (["b.py"], []))
 
     def test_quand_proposer(self):
         F = "```"

@@ -2160,9 +2160,9 @@ Voir aussi : [Réponse maximale](#reponse-maximale) · [Économiser la mémoire 
 <a name="reponse-maximale"></a>
 ### Réponse maximale
 
-C'est la longueur d'un morceau de réponse. Atlas demande ensuite la suite au modèle, et recolle les morceaux jusqu'à la fin.
+C'est la longueur d'un morceau de réponse. L'IA reprend ensuite son texte là où il s'est coupé, jusqu'à la fin.
 
-**Pourquoi ?** Une réponse peut ainsi dépasser le contexte et faire des milliers de lignes. L'IA relit alors ta demande, le plan de ce qu'elle a écrit et la fin de son texte.
+**Pourquoi ?** Une réponse peut ainsi dépasser le contexte et faire des milliers de lignes. Quand le contexte est plein, l'IA relit ta demande, le plan de ce qu'elle a écrit et la fin de son texte : une courte pause est normale, et la ligne sous la réponse le dit.
 
 **Comment faire**
 
@@ -2172,7 +2172,7 @@ C'est la longueur d'un morceau de réponse. Atlas demande ensuite la suite au mo
 
 **Exemple** : 4 096 tokens pour un long programme, « Automatique » pour le reste.
 
-**Conseil** : Atlas s'arrête seul si l'IA se répète. Pour des réponses plus courtes, change plutôt le « Style ». Ce réglage revient à « Automatique » au redémarrage.
+**Conseil** : Atlas relance l'IA si elle s'arrête au milieu d'un code, et coupe la répétition si elle tourne en rond : une remarque le dit alors à la fin. Pour des réponses plus courtes, change plutôt le « Style ». Ce réglage revient à « Automatique » au redémarrage.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/reponse-maximale.webp" alt="Capture : Réponse maximale" width="620">
 
