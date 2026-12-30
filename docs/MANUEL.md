@@ -812,7 +812,7 @@ Tu écris comme tu parles, même avec des fautes. Un petit réseau né sur ton P
 - Sous la réponse, « Reconnu par un réseau d'Atlas » te dit qu'il a servi.
 - Dans Neural Live, le réseau s'allume à ce moment-là.
 
-**Exemple** : « c koi la rezistance rouge rouge marron » répond 220 Ω.
+**Exemple** : « kel resistence pour rouge rouge marron » répond 220 Ω.
 
 **Conseil** : S'il n'est pas sûr, il se tait et l'IA répond comme avant. C'est voulu : mieux vaut se taire que se tromper. Il répond de plus en plus souvent en grandissant. Pour l'éteindre, va dans « Créations d'Atlas ».
 

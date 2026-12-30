@@ -61,7 +61,7 @@ voir: calcul-direct ia-se-developpe creations neural-live
 Tu écris comme tu parles, même avec des fautes. Un petit réseau né sur ton PC reconnaît le calcul demandé, puis une formule exacte donne le résultat.
 Pourquoi: Le réseau comprend la demande, la formule ne se trompe pas. Aucune IA ne devine un chiffre, et la réponse arrive tout de suite.
 Comment: Active l'intelligence évolutive en « Recherche » ou « Évolution permanente » : Atlas crée ce réseau tout seul. | Écris ta demande dans le chat, sans rien de spécial. | Il reconnaît les anneaux d'une résistance, la tension, le courant, la résistance, la puissance, la résistance d'une LED, l'hexadécimal, le binaire, un pourcentage et une opération simple. | Sous la réponse, « Reconnu par un réseau d'Atlas » te dit qu'il a servi. | Dans Neural Live, le réseau s'allume à ce moment-là.
-Exemple: « c koi la rezistance rouge rouge marron » répond 220 Ω.
+Exemple: « kel resistence pour rouge rouge marron » répond 220 Ω.
 Conseil: S'il n'est pas sûr, il se tait et l'IA répond comme avant. C'est voulu : mieux vaut se taire que se tromper. Il répond de plus en plus souvent en grandissant. Pour l'éteindre, va dans « Créations d'Atlas ».
 
 ## options-message | Ouvrir et cacher les options du message
