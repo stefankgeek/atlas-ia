@@ -9,7 +9,7 @@ Retour au [README](../README.md).
 | Tests automatiques | Lancés sous Linux et Windows par GitHub à chaque modification |
 | Interface | Vue dans Chromium, en taille PC et mobile |
 | Bac à sable Docker | Essayé avec de vrais conteneurs sous Linux, pas avec Docker Desktop sous Windows |
-| Jauges CPU, GPU, RAM et VRAM | Comparées aux compteurs de Windows sur un vrai PC avec une carte AMD |
+| Jauges CPU, GPU, RAM et VRAM | Comparées aux compteurs de Windows, avec une carte AMD |
 | Labo sécurité | Testé sur des ports et des sites simulés ; aucun vrai réseau ni vrai site |
 | Choix de l'IA et travail à plusieurs | Essayés avec deux vraies petites IA sous Linux ; le gain de qualité n'est pas mesuré |
 | Rangement des IA | Déplacement de deux vraies IA vers un autre disque sous Linux ; pas sous Windows ni vers un vrai NAS |

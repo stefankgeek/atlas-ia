@@ -16,7 +16,7 @@ Retour au [README](../README.md).
 - **Voir l'écran** : une IA de ton PC [regarde la fenêtre](MANUEL.md#voir-ecran) et se sert de la souris, quand un logiciel ne se lit pas autrement.
 - **Tous tes logiciels** : [un seul interrupteur](MANUEL.md#logiciels-pc) au lieu d'une liste.
 - **Jeux vidéo** : Atlas [joue image par image](MANUEL.md#jeux-video) aux jeux lents. Un jeu en ligne peut bannir un compte pour cela : lis ses règles.
-- **Sur tes autres PC** : [confie un travail](MANUEL.md#travail-distance) à l'Atlas du salon depuis le bureau.
+- **Sur tes autres PC** : [confie un travail](MANUEL.md#travail-distance) à l'Atlas d'un autre PC.
 
 ## Nouveautés de la 0.76 (expérimentale)
 
@@ -63,7 +63,7 @@ Retour au [README](../README.md).
 ## Nouveautés de la 0.70 (expérimentale)
 
 - **Des réseaux qui se relient** : Atlas crée, agrandit et relie ses petits réseaux en priorité. Une liaison n'est gardée que si l'examen ne baisse pas, et elle se voit en doré dans Neural Live.
-- **Des calculs reconnus dans le chat** : « c koi la rezistance rouge rouge marron » répond 220 Ω. Un réseau né sur ton PC comprend la demande, une formule exacte calcule. Au moindre doute, l'IA répond comme avant.
+- **Des calculs reconnus dans le chat** : « résistance rouge rouge marron » répond 220 Ω. Un réseau né sur ton PC comprend la demande, une formule exacte calcule. Au moindre doute, l'IA répond comme avant.
 - **Atlas apprend de ses erreurs** : écris « non, c'est 3,3 V, pas 5 V » et il en tire une [fiche et un exercice](MANUEL.md#corriger-atlas). Il relit la fiche quand la question revient, et te prévient s'il redit l'erreur.
 - **Copier ses IA d'un PC à l'autre** : une IA d'un PC relié [arrive ici](MANUEL.md#ia-autres-pc) par la liaison chiffrée, sans la télécharger de nouveau. Coupé au départ.
 - **Apprendre sur Internet avec ses sources** : « Apprends sur Internet comment… » donne une [fiche](MANUEL.md#explorateur-fiches) où chaque point cite sa page.
