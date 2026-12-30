@@ -23,6 +23,13 @@ La fenêtre de démarrage et la page du téléphone prennent aussi le thème cho
 
 > **Projet expérimental.** Les versions portent le suffixe `-exp`. Lis [Ce qui est vérifié](#ce-qui-est-vérifié-et-ce-qui-ne-lest-pas) avant de t'y fier.
 
+## Nouveautés de la 0.77 (expérimentale)
+
+- **Voir l'écran** : une IA de ton PC [regarde la fenêtre](docs/MANUEL.md#voir-ecran) et se sert de la souris, quand un logiciel ne se lit pas autrement.
+- **Tous tes logiciels** : [un seul interrupteur](docs/MANUEL.md#logiciels-pc) au lieu d'une liste.
+- **Jeux vidéo** : Atlas [joue image par image](docs/MANUEL.md#jeux-video) aux jeux lents. Un jeu en ligne peut bannir un compte pour cela : lis ses règles.
+- **Sur tes autres PC** : [confie un travail](docs/MANUEL.md#travail-distance) à l'Atlas du salon depuis le bureau.
+
 ## Nouveautés de la 0.76 (expérimentale)
 
 - **Accès total au PC** : [tous les disques d'un coup](docs/MANUEL.md#acces-total), ou un seul disque, dossier ou partage du réseau. Fermé au départ.
@@ -322,6 +329,7 @@ Dans le chat, Atlas répond. Ici, il agit : il lit, trie, calcule, écrit des fi
 | [Installer ta version](docs/MANUEL.md#programme-installer) | Toi seul l'installes, au prochain démarrage, avec sauvegarde et retour à la version officielle. |
 | [Droits](docs/MANUEL.md#droits-travail) | Une case par possibilité, pour ce travail seulement. Envoyer, acheter ou publier demande ton accord à chaque fois. |
 | [Choisir l'agent](docs/MANUEL.md#agent-travail) | Un de tes agents fait le travail, avec sa méthode, son IA et ses droits maximum. Aussi dans les tâches programmées. |
+| [Sur un autre PC](docs/MANUEL.md#travail-distance) | L'Atlas d'un PC relié fait le travail, avec ses propres accès. À permettre sur ce PC-là. |
 | [Plan](docs/MANUEL.md#plan-travail) | Atlas montre ses étapes, que tu peux corriger avant le départ. |
 | [À blanc](docs/MANUEL.md#travail-a-blanc) | Atlas montre ce qu'il ferait, sans changer un fichier. |
 | [Suivre, arrêter, annuler](docs/MANUEL.md#suivre-travail) | Le journal de chaque action. « Annuler les changements » remet le dossier comme avant. |
@@ -473,7 +481,9 @@ Tout est fermé au départ, et Atlas ne peut rien ouvrir lui-même. [Ce que cet 
 | [Relier Google](docs/MANUEL.md#relier-google) | Lire Gmail, Agenda et Drive, avec une clé gratuite créée par toi. Compte dix minutes la première fois. |
 | [Écrire dans Google](docs/MANUEL.md#ecrire-google) | Brouillon, mail, rendez-vous ou fichier, montré avant chaque envoi. |
 | [Navigateur d'Atlas](docs/MANUEL.md#navigateur-atlas) | Une fenêtre à part, seulement sur les sites de ta liste. |
-| [Logiciels du PC](docs/MANUEL.md#logiciels-pc) | Lire une fenêtre, cliquer et écrire, seulement dans les logiciels de ta liste. Ta souris l'arrête. Windows seulement. |
+| [Logiciels du PC](docs/MANUEL.md#logiciels-pc) | Lire une fenêtre, cliquer et écrire, dans les logiciels que tu permets, ou tous d'un coup. Échap, tenue une demi-seconde, l'arrête. Windows seulement. |
+| [Voir l'écran](docs/MANUEL.md#voir-ecran) | Une IA locale regarde l'image de la fenêtre et vise avec la souris. Plus lent et moins sûr. |
+| [Jeux vidéo](docs/MANUEL.md#jeux-video) | Touches tenues et partie suivie image par image, dans un logiciel marqué « Jeu ». |
 
 #### Direction d'Atlas
 

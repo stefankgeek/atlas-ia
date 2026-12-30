@@ -201,7 +201,7 @@ class Agent:
         return self.view(self.get(rid), full=True)
 
     # ------------------------------------------------------------------ commandes
-    def start(self, goal, folder="", rights=None, plan=None, source="toi", remarks="", unattended=False, agent="", cut=(), blank=False):
+    def start(self, goal, folder="", rights=None, plan=None, source="toi", remarks="", unattended=False, agent="", cut=(), blank=False, guarded=False):
         goal = str(goal or "").strip()
         if not 5 <= len(goal) <= MAX_GOAL:
             raise ValueError(f"Décris le but en 5 à {MAX_GOAL} caractères.")
@@ -211,7 +211,7 @@ class Agent:
         expert = self.expert(str(agent or ""), goal) or {}
         if expert.get("droits") is not None:
             rights = [g for g in rights if g in expert["droits"]]       # un plafond : un agent n'ajoute jamais un droit
-        root, wide = self._root(folder) if str(folder or "").strip() else ("", False)
+        root, wide = self._root(folder, guarded) if str(folder or "").strip() else ("", False)
         with self.lock:
             live = [r for r in self.runs.values() if r.data["state"] in ACTIVE]
             if len(live) >= MAX_LIVE:
@@ -236,8 +236,12 @@ class Agent:
     def uses(self, folder):
         return any(r.data["state"] in ACTIVE and r.data["folder"] and self._overlap(folder, r.data["folder"]) for r in list(self.runs.values()))
 
-    def _root(self, folder):
+    def _root(self, folder, guarded=False):
         """(dossier, vrai s'il est large). Un dossier précis suit les règles d'avant ; le reste demande un lieu ouvert dans « Accès d'Atlas »."""
+        if guarded:                     # travail venu d'un autre PC : seulement un lieu ouvert ici, avec ses protections
+            if self.access is None or not self.access.on:
+                raise ValueError("Aucun lieu n'est ouvert sur ce PC : ouvre-le là-bas, dans « Accès d'Atlas ».")
+            return str(self.access.folder(folder)), True
         try:
             return str(check_folder(folder, self.path)), False
         except ValueError:
@@ -692,7 +696,13 @@ class Agent:
         same[mark] = same.get(mark, 0) + 1
         if same[mark] > 2 and tool.level in ("lire", "commande") and tool.group not in ("navigateur", "pc"):
             return self._miss(run, failures, f"Tu as déjà fait {name} avec ces arguments : le résultat est dans le JOURNAL. Fais autre chose ou termine.")
-        reason = tool.why(arguments) if tool.why else ""
+        try:
+            reason = tool.why(arguments) if tool.why else ""
+        except (ToolError, ValueError, TypeError) as exc:       # la fenêtre a changé, un numéro est faux : l'IA essaie autrement
+            self._step(run, name, arguments, str(exc)[:1500], "erreur")
+            if failures >= 5:
+                raise ToolError("Six actions de suite ont échoué. Dernière erreur : " + str(exc)[:200]) from exc
+            return failures + 1
         key = tool.key(arguments) if tool.key else ""
         if d.get("blank") and tool.level != "lire":
             self._step(run, name, arguments, "À BLANC : rien n'a été changé. Cette action est notée comme prévue. Continue comme si elle était faite, sans relire son résultat.", "prevue")

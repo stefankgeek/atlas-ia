@@ -177,7 +177,9 @@ def datacenter(state):
               "liens": [{"id": "s", "nom": "PC-SALON", "active": True, "present": True, "fin": 0, "partage": True, "autre": True, "texte": "", "ia": [
                   {"nom": "gemma3:4b", "go": 3.3, "ici": False, "avis": ["ok", "Tient sur ta carte graphique."]}, {"nom": "mistral-small3.2:24b", "go": 15.2, "ici": False, "avis": ["attention", "Une partie tournera sur le processeur : réponses plus lentes."]},
                   {"nom": "phi4:14b", "go": 9.1, "ici": False, "avis": ["attention", "Une partie tournera sur le processeur : réponses plus lentes."]}, {"nom": "qwen3:8b", "go": 5.2, "ici": True, "avis": ["ok", ""]}]}]}
-    state.parc.get = lambda path, query: copies if path == "copies" else bell if path == "sonnette" else old if path == "versions" else view
+    far = {"liens": [{"id": "s", "nom": "PC du salon", "active": True, "present": True, "fin": 0, "ici": True, "permis": True, "lieux": ["D:\\"], "logiciels": True, "texte": ""},
+                     {"id": "a", "nom": "PC de l'atelier", "active": True, "present": True, "fin": 0, "ici": False, "permis": False, "lieux": [], "logiciels": False, "texte": ""}], "travaux": []}
+    state.parc.get = lambda path, query: copies if path == "copies" else far if path == "travaux" else bell if path == "sonnette" else old if path == "versions" else view
     state.parc.post = lambda path, data: {"invitation": "atlas:192.168.1.20:47814:12345678:…", "command": "curl -kfsS --pinnedpubkey sha256//… https://192.168.1.20:47814/a/12345678|sh", "until": NOW + 9e9, "hosts": [], "qr": matrix("https://exemple.fr")} if path == "inviter" else view
 
 
@@ -436,6 +438,8 @@ def server(folder):
                        ("memoire", "qwen3:8b retiré de la mémoire : la place est libérée.")):
         state.activity.say(kind, text)
     # Accès au PC (v0.76.0) : deux disques et un NAS fictifs.
+    tools = state.plus.tools_view
+    state.plus.tools_view = lambda: {**tools(), "pc": {"windows": True, "ready": True, "on": True, "all": False, "eyes": True, "seer": "qwen3-vl:4b-instruct", "apps": [{"key": "notepad", "name": "Bloc-notes", "game": False}, {"key": "paint", "name": "Paint", "game": False}, {"key": "monjeu", "name": "Mon jeu", "game": True}]}}
     access = state.plus.access_view
     guards = state.access.view()["protections"]
     row = lambda name, folder, why="": {"from": name, "to": f"{folder}/{name}", "why": why}

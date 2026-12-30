@@ -105,13 +105,34 @@ Comment: Appuie sur « Installer » la première fois (environ 40 Mo ; il se ser
 Exemple: « Trouve l'horaire du premier train de samedi pour Lyon », avec sncf-connect.com autorisé.
 Conseil: Il ne connaît ni tes comptes ni tes mots de passe. S'il faut te connecter, il te laisse la main dans sa fenêtre. Il demande avant d'acheter, d'envoyer ou de publier.
 
-## logiciels-pc | Laisser Atlas utiliser un logiciel
-reglages: pc-on pc-app
+## logiciels-pc | Laisser Atlas utiliser tes logiciels
+reglages: pc-on pc-app pc-all
 montre: #pc-form
-questions: atlas peut-il utiliser mes logiciels ; contrôler mon pc ; cliquer à ma place ; autoriser un logiciel
-mots: contrôle pc logiciel souris clavier cliquer fenêtre bloc-notes application
-voir: acces-atlas droits-travail tout-arreter
-Atlas lit le texte et les boutons d'une fenêtre, puis clique et écrit, seulement dans les logiciels de ta liste.
-Comment: Appuie sur « Installer » la première fois. | Coche « Permettre à Atlas d'utiliser mes logiciels ». | Choisis un logiciel, puis « Autoriser ce logiciel ». | Dans « Confier un travail », coche « Utiliser mes logiciels ».
+questions: atlas peut-il utiliser mes logiciels ; contrôler mon pc ; cliquer à ma place ; autoriser un logiciel ; autoriser tous mes logiciels
+mots: contrôle pc logiciel souris clavier cliquer fenêtre bloc-notes application tous
+voir: voir-ecran jeux-video travail-distance droits-travail tout-arreter
+Atlas lit le texte et les boutons d'une fenêtre, puis clique et écrit, seulement dans les logiciels que tu permets.
+Comment: Appuie sur « Installer » la première fois. | Coche « Permettre à Atlas d'utiliser mes logiciels ». | Choisis un logiciel, puis « Autoriser ce logiciel », ou coche « Tous mes logiciels d'un coup ». | Dans « Confier un travail », coche « Utiliser mes logiciels ».
 Exemple: « Écris la liste des courses dans le Bloc-notes ».
-Conseil: Touche la souris ou le clavier et il s'arrête. Les réglages de Windows, les terminaux, les navigateurs et les coffres de mots de passe sont interdits d'office. Un logiciel qui dessine lui-même ses boutons, comme un jeu, ne peut pas être lu. Windows seulement.
+Conseil: Tiens la touche Échap une demi-seconde et tout s'arrête. Il demande avant de payer, d'envoyer, de publier ou de supprimer. Les réglages de Windows, les terminaux, les navigateurs et les coffres de mots de passe sont interdits d'office. L'Explorateur et les éditeurs de code s'ajoutent un par un. Windows seulement.
+
+## voir-ecran | Laisser Atlas voir l'écran
+reglages: pc-eyes
+montre: #pc-control
+questions: atlas peut-il voir mon écran ; ce logiciel ne peut pas être lu ; utiliser la souris ; atlas clique au mauvais endroit ; quelle ia regarde l'écran
+mots: écran image capture voir souris glisser vision clic
+voir: logiciels-pc jeux-video catalogue
+Certains logiciels dessinent eux-mêmes leurs boutons. Atlas regarde alors l'image de la fenêtre et se sert de la souris.
+Comment: Installe une IA qui voit les images, dans le « Catalogue IA ». | Dans « Accès d'Atlas », coche « Voir l'écran et se servir de la souris ». Le nom de l'IA qui regarde s'affiche dessous. | Confie le travail comme d'habitude : Atlas ne regarde l'image que si la lecture directe ne suffit pas.
+Exemple: « Dans mon logiciel de dessin, ouvre le menu Calques et crée un calque ».
+Conseil: C'est plus lent et moins sûr que la lecture directe : une petite IA vise parfois mal. Atlas agrandit l'endroit et le contrôle avant chaque clic, et renonce s'il a un doute. Il ne voit que la fenêtre permise ; ce qui passe devant est noirci. L'image n'est pas gardée et ne quitte pas ce PC.
+
+## jeux-video | Laisser Atlas jouer à un jeu vidéo
+montre: #pc-list
+questions: atlas peut-il jouer à un jeu ; jouer à ma place ; jeu en ligne ; risque de bannissement ; tenir une touche
+mots: jeu vidéo jouer manette touche en ligne triche bannir robot
+voir: voir-ecran logiciels-pc tout-arreter
+Dans un logiciel marqué « Jeu », Atlas tient des touches, tourne la vue et joue image par image.
+Comment: Autorise le jeu dans la liste, puis coche « Jeu » à côté de son nom. | Coche aussi « Voir l'écran ». | Confie un travail, par exemple « Dans ce jeu, avance jusqu'à la maison ». | Mets le jeu en mode fenêtré si l'image est noire.
+Exemple: « Joue cinq minutes et ramasse du bois ».
+Conseil: Beaucoup de jeux en ligne interdisent les robots et peuvent bannir ton compte, même sans tricher : lis leurs règles avant. Atlas ne se cache pas et ne contourne aucune protection contre la triche. Il regarde une image toutes les quelques secondes : il convient aux jeux lents, pas aux jeux de réflexes. Il s'arrête devant un achat.

@@ -1042,3 +1042,11 @@ Accès total au PC (v0.76.0-exp), 30/12/2026 :
 - Trouvé pendant les essais et corrigé : « chercher » montrait un extrait d'un fichier contenant un mot de passe.
 - Suite complète sous Linux, fichier par fichier : aucun échec.
 - NON vérifié : un vrai disque de plusieurs centaines de Go, un vrai NAS, et la qualité des fiches et des rangements avec une vraie IA.
+
+Voir l'écran, jeux et travail sur un autre PC (v0.77.0-exp), 30/12/2026 :
+- tests/test_ecran.py : fausse fenêtre et fausse IA qui retrouve un carré rouge dans l'image reçue. Point visé à moins de 8 pixels, visée corrigée ou abandonnée, accord avant payer, envoyer ou supprimer, écran changé pendant l'accord, autre fenêtre devant, champ secret, touches relâchées après un arrêt, partie arrêtée devant un achat.
+- tests/test_travaux.py : deux Atlas reliés par une vraie liaison chiffrée sur 127.0.0.1. Rien sans permission, travail lancé une seule fois, accord et refus donnés à distance, arrêt des deux côtés, dossier fermé refusé.
+- Vrai serveur Atlas et Chromium en 390 pixels : travail confié à un PC fictif, accord donné, compte rendu lu. Aucune erreur de page, rien ne déborde.
+- Suite complète sous Linux, fichier par fichier : aucun échec.
+- Le test Windows du Bloc-notes (vraie image, vraie souris, vraies touches) tourne sur GitHub, sans vraie IA.
+- NON vérifié : la justesse d'une vraie IA de vision, un vrai jeu, deux vrais PC, un écran agrandi (125 % ou 150 %) et plusieurs écrans.

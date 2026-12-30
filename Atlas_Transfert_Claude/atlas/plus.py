@@ -154,7 +154,9 @@ class Plus:
     def _pc_tools(self, run, rights):
         if "pc" not in rights or not self.apps.on or not pc.available():
             return []
-        d = pc.Desk(run, self.apps, stop_all=self.agent.halt)
+        eyes = self.state.sites.eyes() if self.apps.eyes else ""
+        look = (lambda system, user, images, words: self.agent.share.ask(run, system, user, words, model=eyes, images=images)) if eyes else None
+        d = pc.Desk(run, self.apps, stop_all=self.agent.halt, look=look)
         run.cleanup.append(d.close)
         return d.tools()
 
@@ -242,10 +244,23 @@ class Plus:
         threading.Thread(target=work, daemon=True).start()
         return self.tools_view()
 
+    def seer(self):
+        """L'IA qui regarderait l'écran, relue au plus toutes les 30 secondes : cette page se rafraîchit souvent."""
+        if not self.apps.eyes:
+            return ""
+        at, name = getattr(self, "_seer", (0, ""))
+        if time.monotonic() - at > 30:
+            try:
+                name = self.state.sites.eyes()
+            except Exception:
+                name = ""
+            self._seer = (time.monotonic(), name)
+        return name
+
     def tools_view(self):
         import os
         return {"google": self.google.status(), "browser": {"ready": navigateur.available(), "sites": self.sites.list()},
-                "pc": {"windows": os.name == "nt", "ready": pc.available(), "on": self.apps.on, "apps": [{k: a[k] for k in ("key", "name")} for a in self.apps.apps]}, "job": self.job}
+                "pc": {"windows": os.name == "nt", "ready": pc.available(), "on": self.apps.on, "all": self.apps.all, "eyes": self.apps.eyes, "seer": self.seer(), "apps": [{"key": a["key"], "name": a["name"], "game": a.get("game") is True} for a in self.apps.apps]}, "job": self.job}
 
     # ------------------------------------------------------------------ accès au PC (v0.76.0)
     def access_view(self):
@@ -339,7 +354,7 @@ class Plus:
             "reflexes/subject": lambda: self.subject(d),
             "google/app": lambda: g.set_app(d.get("client"), d.get("secret", "")), "google/connect": lambda: self.browse(g.connect(d.get("services"), d.get("write") is True)), "google/disconnect": g.disconnect,
             "outils/dossier": lambda: {"path": pc.pick_folder(download=d.get("download") is True)}, "outils/install": lambda: self.install(str(d.get("what", ""))), "sites/add": lambda: {"sites": self.sites.add(d.get("site"))}, "sites/delete": lambda: {"sites": self.sites.delete(d.get("site"))},
-            "pc/switch": lambda: (self.apps.switch(d.get("on") is True), self.tools_view())[1], "pc/add": lambda: (self.apps.add(d.get("exe"), d.get("name", "")), self.tools_view())[1], "pc/remove": lambda: (self.apps.remove(d.get("key")), self.tools_view())[1],
+            "pc/switch": lambda: (self.apps.switch(d.get("on") is True), self.tools_view())[1], "pc/add": lambda: (self.apps.add(d.get("exe"), d.get("name", "")), self.tools_view())[1], "pc/choose": lambda: (self.apps.choose(str(d.get("what", "")), d.get("on") is True), self.tools_view())[1], "pc/game": lambda: (self.apps.game(d.get("key"), d.get("on") is True), self.tools_view())[1], "pc/remove": lambda: (self.apps.remove(d.get("key")), self.tools_view())[1],
             **self.access_actions(d),
             "telephone/on": lambda: self.guide_phone(self.phone.enable, True), "telephone/suite": lambda: self.guide_phone(self.phone.follow), "telephone/off": self.phone.disable, "telephone/code": self.phone.new_code, "telephone/forget": lambda: self.phone.forget(rid),
             "connecteur/login": lambda: self.browse(self.state.connectors.login(rid)),

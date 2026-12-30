@@ -6,6 +6,18 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.77.0 : voir l'écran, jouer, et travailler sur tes autres PC
+
+- **Voir l'écran** : pour un logiciel qui dessine lui-même ses boutons, une IA locale regarde l'image de la fenêtre. Atlas agrandit l'endroit visé, le contrôle, puis clique, glisse, fait défiler ou tape. Coupé au départ.
+- **Tous mes logiciels d'un coup** : un seul interrupteur, sans les logiciels interdits d'office. L'Explorateur et les éditeurs de code s'ajoutent un par un.
+- **Jeux vidéo** : un logiciel marqué « Jeu » reçoit des touches tenues, et Atlas peut jouer image par image. Un message prévient du risque de bannissement des jeux en ligne. Aucune protection contre la triche n'est contournée.
+- **Travail sur un autre PC** : le but part par la liaison chiffrée, et l'Atlas de là-bas travaille avec ses propres accès et protections. À permettre sur chaque PC. Les demandes d'accord s'affichent sur le PC qui a confié le travail.
+- **Corrigé** : un numéro de bouton périmé arrêtait tout le travail ; Atlas relit maintenant la fenêtre et continue. L'aide disait que bouger la souris arrête Atlas : c'est la touche Échap, tenue une demi-seconde.
+
+Limites : la visée à l'image dépend de l'IA qui voit, et reste plus lente et moins sûre que la lecture directe. Atlas renonce s'il n'est pas certain. Il ne suit pas un jeu rapide. À distance, il n'y a ni commandes, ni Google, ni connecteurs, ni image de l'autre écran.
+
+Code : `atlas/ecran.py`, `atlas/pc.py`, `atlas/parc/travaux.py`, `atlas/static/distance.js`. Tests : `tests/test_ecran.py`, `tests/test_travaux.py`. Mode d'emploi : fiches « Laisser Atlas voir l'écran », « Laisser Atlas jouer à un jeu vidéo » et « Confier un travail à ton autre PC ».
+
 ## Nouveau v0.76.0 : accès total au PC
 
 - **« Accès total »** dans « Accès d'Atlas » : tous les disques d'un coup, ou un disque, un dossier, un partage du réseau. Fermé au départ, et « Tout fermer » coupe tout de suite.

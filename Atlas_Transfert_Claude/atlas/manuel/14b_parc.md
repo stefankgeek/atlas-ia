@@ -26,6 +26,19 @@ Comment: Ouvre Atlas et Tailscale sur les deux PC, avec le même compte. | Sur l
 Exemple: Le soir, le PC fixe invite le PC du salon pour 4 heures à 80 %.
 Conseil: Les deux Atlas doivent avoir la version 0.63.0 ou plus, et 0.75.0 pour choisir ce qui se partage. Sans Tailscale, coche « Aussi sur le réseau de la maison » sur les deux PC : rien ne sort alors de chez toi, mais Windows peut demander une autorisation, et son pare-feu bloque souvent un réseau classé « Public ». Tailscale connaît le nom et l'adresse de tes appareils, jamais ce qu'ils s'échangent.
 
+## travail-distance | Confier un travail à ton autre PC
+ouvre: pcs-open
+fenetre: pc-dialog
+montre: #pc-work-panel
+questions: atlas peut-il travailler sur mon autre pc ; bureau à distance ; utiliser un logiciel d'un autre pc ; confier un travail à distance ; autoriser un pc à commander celui-ci
+mots: distance autre pc bureau travail confier télécommande salon
+voir: parc-autres-pc confier-travail logiciels-pc acces-total
+Tu écris le but ici, et l'Atlas de l'autre PC fait le travail là-bas. Coupé au départ, sur chaque PC.
+Pourquoi: Pas besoin de changer de chaise ni d'un bureau à distance : l'autre PC se sert de ses propres logiciels et de ses propres fichiers.
+Comment: Relie les deux PC dans « Mes autres PC ». | Sur le PC qui travaillera, active l'interrupteur de « Travail confié à ce PC ». | Ouvre là-bas les lieux et les logiciels utiles, dans son « Accès d'Atlas ». | Ici, dans « Confier un travail », choisis ce PC dans « Sur quel PC ». | Suis les étapes et réponds à ses demandes d'accord sous « Travaux sur tes autres PC ».
+Exemple: Depuis le fixe : « Range les téléchargements », sur le PC du salon, avec le dossier D:\Téléchargements.
+Conseil: Ne le permets qu'entre tes propres PC : celui qui confie le travail répond aussi aux demandes d'accord. Les commandes, Google et les connecteurs ne servent jamais à distance. Couper l'interrupteur, ou tenir Échap sur l'autre PC, arrête tout là-bas. Les deux Atlas doivent avoir la version 0.77.0 ou plus.
+
 ## savoir-partage | Partager l'apprentissage entre tes PC
 ouvre: pcs-open
 fenetre: pc-dialog

@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 316 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 132 mots.
+Les 319 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 132 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -29,12 +29,12 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 - **[Labo sécurité](#theme-13_labo)** : [Contrôler un appareil ou un site](#labo-appareils), [Chercher des failles dans mon code](#labo-code), [Comprendre un fichier inconnu](#labo-fichier), [Lire un rapport](#labo-rapports), [Les défis](#labo-defis)
 - **[Laboratoire neuronal](#theme-13b_labo_neuronal)** : [Fabriquer une variante d'une IA](#labo-neuronal), [Alléger une IA](#alleger-ia), [Mélanger deux IA](#melanger-ia), [Essayer une nouvelle architecture](#retirer-couches), [Savoir si une IA est meilleure](#noter-ia), [Utiliser une variante, ou revenir en arrière](#adopter-variante), [Les outils étudiés pour le labo](#outils-labo)
 - **[Plusieurs machines](#theme-14_reseau)** : [Activer ou désactiver un PC relié](#reseau-calcul), [Inscrire une machine à la main](#inscrire-machine), [Les ports utilisés par Atlas](#ports-reseau), [Limiter les ressources de ce PC](#cluster-ressources), [Brancher un autre moteur local](#moteur-externe), [Entraîner sur plusieurs PC](#cluster-entrainement), [Répartir un seul modèle sur plusieurs PC](#modele-reparti), [Configurer un rig : nom, adresse et cartes](#rig-reseau), [Budgets de mémoire du rig](#rig-memoire), [Atlas sur un téléphone Android](#android), [Utiliser Atlas depuis ton téléphone](#telephone-atlas), [Ce que ton téléphone a le droit de faire](#telephone-securite)
-- **[Mini-datacenter](#theme-14b_parc)** : [Réunir la puissance de tes appareils](#mini-datacenter), [Inviter un autre PC d'un clic](#parc-autres-pc), [Partager l'apprentissage entre tes PC](#savoir-partage), [Choisir ce que ce PC donne et reçoit](#partage-choix), [Reprendre une version remplacée par un autre PC](#versions-remplacees), [Choisir la puissance prêtée, en %](#parc-puissance), [Quand une machine s'éteint](#parc-releve), [Ajouter un appareil au mini-datacenter](#parc-ajouter), [Faire tourner une IA sur plusieurs appareils](#parc-ia), [Choisir ce qu'un appareil prête](#parc-limites), [Entraîner de petits réseaux à plusieurs](#parc-reseaux), [Répartir les notes et les fiches entre tes machines](#parc-petites), [Prêter ce PC à un autre Atlas](#parc-rejoindre), [Faire calculer un iPhone ou un Android sans rien installer](#parc-telephone), [Sécurité et arrêt d'urgence du mini-datacenter](#parc-securite)
+- **[Mini-datacenter](#theme-14b_parc)** : [Réunir la puissance de tes appareils](#mini-datacenter), [Inviter un autre PC d'un clic](#parc-autres-pc), [Confier un travail à ton autre PC](#travail-distance), [Partager l'apprentissage entre tes PC](#savoir-partage), [Choisir ce que ce PC donne et reçoit](#partage-choix), [Reprendre une version remplacée par un autre PC](#versions-remplacees), [Choisir la puissance prêtée, en %](#parc-puissance), [Quand une machine s'éteint](#parc-releve), [Ajouter un appareil au mini-datacenter](#parc-ajouter), [Faire tourner une IA sur plusieurs appareils](#parc-ia), [Choisir ce qu'un appareil prête](#parc-limites), [Entraîner de petits réseaux à plusieurs](#parc-reseaux), [Répartir les notes et les fiches entre tes machines](#parc-petites), [Prêter ce PC à un autre Atlas](#parc-rejoindre), [Faire calculer un iPhone ou un Android sans rien installer](#parc-telephone), [Sécurité et arrêt d'urgence du mini-datacenter](#parc-securite)
 - **[Connecteurs, disques et NAS](#theme-15_outils)** : [Ajouter un connecteur](#connecteurs-ajouter), [Autoriser ou bloquer un outil](#connecteurs-regles), [Ajouter un connecteur en ligne](#connecteur-en-ligne), [Installer ou créer un pack](#packs), [Où Atlas range ses fichiers](#ou-sont-mes-fichiers), [Déplacer les IA sur un autre disque](#deplacer-ia), [Garder une copie rapide d'une IA du NAS](#copie-rapide), [Utiliser un disque externe ou un NAS](#bibliotheque-externe), [Taille et rythme de l'archive](#bibliotheque-limites)
 - **[Dépannage](#theme-16_depannage)** : [« Aucun modèle » ou Atlas ne répond pas](#aucun-modele), [Contrôler et réparer le moteur des IA](#diagnostic-moteur), [Atlas est lent](#atlas-lent), [Mémoire insuffisante](#memoire-insuffisante), [« Port 11435 occupé »](#port-occupe), [Un téléchargement échoue](#telechargement-bloque), [Une mise à jour a été annulée](#maj-annulee), [Le micro ne marche pas](#micro-refuse), [Un autre PC refuse la connexion](#noeud-refuse), [Lire le journal de réparation](#journal)
 - **[Logiciels installés avec Atlas](#theme-17_logiciels)** : [La liste des logiciels installés avec Atlas](#logiciels-atlas), [Python et ses modules](#logiciel-python), [Ollama, le moteur des IA locales](#logiciel-ollama), [Ton IA locale (le modèle)](#logiciel-modele), [L'IA de vision, pour regarder les images](#logiciel-vision), [PyTorch, le moteur d'entraînement](#logiciel-pytorch), [WSL 2, le Linux intégré à Windows](#wsl), [Docker Desktop : l'installation pas à pas](#docker-desktop), [Le contrat et la licence de Docker](#docker-contrat), [Les images Docker d'Atlas](#docker-images), [Docker ne démarre pas : les pannes courantes](#docker-pannes), [Activer la virtualisation dans le BIOS](#virtualisation), [Redémarrer pendant l'installation](#redemarrage-installation), [Whisper, la dictée vocale](#logiciel-whisper), [Le navigateur d'Atlas et le contrôle du PC](#logiciel-acces), [7-Zip, pour les archives RAR et 7z](#logiciel-7zip), [Tailscale, pour ton téléphone](#logiciel-tailscale), [La lecture du texte des images et des scans](#logiciel-ocr), [Retirer un logiciel installé par Atlas](#desinstaller-logiciels)
 - **[Confier un travail à Atlas](#theme-18_agent)** : [Confier un travail à Atlas](#confier-travail), [Ce qu'Atlas a le droit de faire](#droits-travail), [Coder avec Atlas dans un dossier](#coder-dossier), [Continuer la conversation sur un travail](#continuer-travail), [Voir l'avant et l'après d'un fichier](#avant-apres), [Faire travailler Atlas sur son propre programme](#programme-atlas), [Installer ta version d'Atlas, ou revenir en arrière](#programme-installer), [Essayer un travail à blanc](#travail-a-blanc), [Voir le plan avant de commencer](#plan-travail), [Suivre un travail, l'arrêter ou l'annuler](#suivre-travail), [Ton avis lui apprend à mieux travailler](#avis-travail), [Régler l'agent](#reglages-agent), [Programmer une tâche](#taches-programmees), [Choisir quand la tâche part](#tache-quand), [Un simple rappel](#tache-rappel), [Ses résultats et tes remarques](#suivre-tache), [Les notifications d'Atlas](#notifications)
-- **[Accès d'Atlas : tout le PC, Google, navigateur, logiciels](#theme-19_acces)** : [Ce qu'Atlas peut utiliser en dehors de lui](#acces-atlas), [Donner à Atlas l'accès total au PC](#acces-total), [Les protections, et comment les couper](#protections-pc), [Laisser Atlas apprendre tes disques](#apprendre-pc), [Ranger un dossier](#ranger-dossier), [Journal des actions](#journal-actions), [Relier Gmail, Agenda et Drive](#relier-google), [Laisser Atlas écrire un mail ou un rendez-vous](#ecrire-google), [Le navigateur d'Atlas](#navigateur-atlas), [Laisser Atlas utiliser un logiciel](#logiciels-pc)
+- **[Accès d'Atlas : tout le PC, Google, navigateur, logiciels](#theme-19_acces)** : [Ce qu'Atlas peut utiliser en dehors de lui](#acces-atlas), [Donner à Atlas l'accès total au PC](#acces-total), [Les protections, et comment les couper](#protections-pc), [Laisser Atlas apprendre tes disques](#apprendre-pc), [Ranger un dossier](#ranger-dossier), [Journal des actions](#journal-actions), [Relier Gmail, Agenda et Drive](#relier-google), [Laisser Atlas écrire un mail ou un rendez-vous](#ecrire-google), [Le navigateur d'Atlas](#navigateur-atlas), [Laisser Atlas utiliser tes logiciels](#logiciels-pc), [Laisser Atlas voir l'écran](#voir-ecran), [Laisser Atlas jouer à un jeu vidéo](#jeux-video)
 - **[Les réflexes : des réseaux créés par Atlas](#theme-20_reflexes)** : [Les réflexes d'Atlas](#reflexes), [Mettre un réflexe en service](#reflexe-service), [Corriger le sujet d'une réponse](#corriger-sujet)
 - **[Créations d'Atlas : voir, éteindre, supprimer](#theme-20b_creations)** : [Voir et éteindre ce qu'Atlas a créé](#creations), [Supprimer une création, ou la reprendre](#creations-corbeille)
 - **[Lexique](#lexique)**
@@ -4925,6 +4925,29 @@ Ton PC trouve tes autres PC où Atlas est ouvert. Tu cliques sur « Inviter », 
 
 Voir aussi : [Partager l'apprentissage entre tes PC](#savoir-partage) · [Activer ou désactiver un PC relié](#reseau-calcul) · [Choisir la puissance prêtée, en %](#parc-puissance) · [Sécurité et arrêt d'urgence du mini-datacenter](#parc-securite)
 
+<a name="travail-distance"></a>
+### Confier un travail à ton autre PC
+
+Tu écris le but ici, et l'Atlas de l'autre PC fait le travail là-bas. Coupé au départ, sur chaque PC.
+
+**Pourquoi ?** Pas besoin de changer de chaise ni d'un bureau à distance : l'autre PC se sert de ses propres logiciels et de ses propres fichiers.
+
+**Comment faire**
+
+- Relie les deux PC dans « Mes autres PC ».
+- Sur le PC qui travaillera, active l'interrupteur de « Travail confié à ce PC ».
+- Ouvre là-bas les lieux et les logiciels utiles, dans son « Accès d'Atlas ».
+- Ici, dans « Confier un travail », choisis ce PC dans « Sur quel PC ».
+- Suis les étapes et réponds à ses demandes d'accord sous « Travaux sur tes autres PC ».
+
+**Exemple** : Depuis le fixe : « Range les téléchargements », sur le PC du salon, avec le dossier D:\\Téléchargements.
+
+**Conseil** : Ne le permets qu'entre tes propres PC : celui qui confie le travail répond aussi aux demandes d'accord. Les commandes, Google et les connecteurs ne servent jamais à distance. Couper l'interrupteur, ou tenir Échap sur l'autre PC, arrête tout là-bas. Les deux Atlas doivent avoir la version 0.77.0 ou plus.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/travail-distance.webp" alt="Capture : Confier un travail à ton autre PC" width="620">
+
+Voir aussi : [Inviter un autre PC d'un clic](#parc-autres-pc) · [Confier un travail à Atlas](#confier-travail) · [Laisser Atlas utiliser tes logiciels](#logiciels-pc) · [Donner à Atlas l'accès total au PC](#acces-total)
+
 <a name="savoir-partage"></a>
 ### Partager l'apprentissage entre tes PC
 
@@ -5990,7 +6013,7 @@ Tu donnes un but et, si besoin, un dossier. Atlas prépare un plan, agit étape 
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/confier-travail.webp" alt="Capture : Confier un travail à Atlas" width="620">
 
-Voir aussi : [Ce qu'Atlas a le droit de faire](#droits-travail) · [Coder avec Atlas dans un dossier](#coder-dossier) · [Continuer la conversation sur un travail](#continuer-travail) · [Suivre un travail, l'arrêter ou l'annuler](#suivre-travail) · [Choisir l'agent qui fait un travail](#agent-travail) · [Ton avis lui apprend à mieux travailler](#avis-travail)
+Voir aussi : [Ce qu'Atlas a le droit de faire](#droits-travail) · [Confier un travail à ton autre PC](#travail-distance) · [Coder avec Atlas dans un dossier](#coder-dossier) · [Continuer la conversation sur un travail](#continuer-travail) · [Suivre un travail, l'arrêter ou l'annuler](#suivre-travail) · [Choisir l'agent qui fait un travail](#agent-travail) · [Ton avis lui apprend à mieux travailler](#avis-travail)
 
 <a name="droits-travail"></a>
 ### Ce qu'Atlas a le droit de faire
@@ -6323,7 +6346,7 @@ Voir aussi : [Un simple rappel](#tache-rappel) · [Suivre un travail, l'arrêter
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/acces-atlas.webp" alt="Capture : Ce qu'Atlas peut utiliser en dehors de lui" width="264">
 
-Voir aussi : [Donner à Atlas l'accès total au PC](#acces-total) · [Relier Gmail, Agenda et Drive](#relier-google) · [Le navigateur d'Atlas](#navigateur-atlas) · [Laisser Atlas utiliser un logiciel](#logiciels-pc) · [Ce qu'Atlas a le droit de faire](#droits-travail)
+Voir aussi : [Donner à Atlas l'accès total au PC](#acces-total) · [Relier Gmail, Agenda et Drive](#relier-google) · [Le navigateur d'Atlas](#navigateur-atlas) · [Laisser Atlas utiliser tes logiciels](#logiciels-pc) · [Ce qu'Atlas a le droit de faire](#droits-travail)
 
 <a name="acces-total"></a>
 ### Donner à Atlas l'accès total au PC
@@ -6492,24 +6515,63 @@ Atlas ouvre une page dans une fenêtre à part, la lit, remplit un champ ou cliq
 Voir aussi : [Ce qu'Atlas peut utiliser en dehors de lui](#acces-atlas) · [Ce qu'Atlas a le droit de faire](#droits-travail) · [Les sites permis et interdits](#explorateur-sites)
 
 <a name="logiciels-pc"></a>
-### Laisser Atlas utiliser un logiciel
+### Laisser Atlas utiliser tes logiciels
 
-Atlas lit le texte et les boutons d'une fenêtre, puis clique et écrit, seulement dans les logiciels de ta liste.
+Atlas lit le texte et les boutons d'une fenêtre, puis clique et écrit, seulement dans les logiciels que tu permets.
 
 **Comment faire**
 
 - Appuie sur « Installer » la première fois.
 - Coche « Permettre à Atlas d'utiliser mes logiciels ».
-- Choisis un logiciel, puis « Autoriser ce logiciel ».
+- Choisis un logiciel, puis « Autoriser ce logiciel », ou coche « Tous mes logiciels d'un coup ».
 - Dans « Confier un travail », coche « Utiliser mes logiciels ».
 
 **Exemple** : « Écris la liste des courses dans le Bloc-notes ».
 
-**Conseil** : Touche la souris ou le clavier et il s'arrête. Les réglages de Windows, les terminaux, les navigateurs et les coffres de mots de passe sont interdits d'office. Un logiciel qui dessine lui-même ses boutons, comme un jeu, ne peut pas être lu. Windows seulement.
+**Conseil** : Tiens la touche Échap une demi-seconde et tout s'arrête. Il demande avant de payer, d'envoyer, de publier ou de supprimer. Les réglages de Windows, les terminaux, les navigateurs et les coffres de mots de passe sont interdits d'office. L'Explorateur et les éditeurs de code s'ajoutent un par un. Windows seulement.
 
-<img src="../Atlas_Transfert_Claude/atlas/static/manuel/logiciels-pc.webp" alt="Capture : Laisser Atlas utiliser un logiciel" width="620">
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/logiciels-pc.webp" alt="Capture : Laisser Atlas utiliser tes logiciels" width="620">
 
-Voir aussi : [Ce qu'Atlas peut utiliser en dehors de lui](#acces-atlas) · [Ce qu'Atlas a le droit de faire](#droits-travail) · [Tout arrêter d'un coup](#tout-arreter)
+Voir aussi : [Laisser Atlas voir l'écran](#voir-ecran) · [Laisser Atlas jouer à un jeu vidéo](#jeux-video) · [Confier un travail à ton autre PC](#travail-distance) · [Ce qu'Atlas a le droit de faire](#droits-travail) · [Tout arrêter d'un coup](#tout-arreter)
+
+<a name="voir-ecran"></a>
+### Laisser Atlas voir l'écran
+
+Certains logiciels dessinent eux-mêmes leurs boutons. Atlas regarde alors l'image de la fenêtre et se sert de la souris.
+
+**Comment faire**
+
+- Installe une IA qui voit les images, dans le « Catalogue IA ».
+- Dans « Accès d'Atlas », coche « Voir l'écran et se servir de la souris ». Le nom de l'IA qui regarde s'affiche dessous.
+- Confie le travail comme d'habitude : Atlas ne regarde l'image que si la lecture directe ne suffit pas.
+
+**Exemple** : « Dans mon logiciel de dessin, ouvre le menu Calques et crée un calque ».
+
+**Conseil** : C'est plus lent et moins sûr que la lecture directe : une petite IA vise parfois mal. Atlas agrandit l'endroit et le contrôle avant chaque clic, et renonce s'il a un doute. Il ne voit que la fenêtre permise ; ce qui passe devant est noirci. L'image n'est pas gardée et ne quitte pas ce PC.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/voir-ecran.webp" alt="Capture : Laisser Atlas voir l'écran" width="620">
+
+Voir aussi : [Laisser Atlas utiliser tes logiciels](#logiciels-pc) · [Laisser Atlas jouer à un jeu vidéo](#jeux-video) · [Choisir et installer une IA locale](#catalogue)
+
+<a name="jeux-video"></a>
+### Laisser Atlas jouer à un jeu vidéo
+
+Dans un logiciel marqué « Jeu », Atlas tient des touches, tourne la vue et joue image par image.
+
+**Comment faire**
+
+- Autorise le jeu dans la liste, puis coche « Jeu » à côté de son nom.
+- Coche aussi « Voir l'écran ».
+- Confie un travail, par exemple « Dans ce jeu, avance jusqu'à la maison ».
+- Mets le jeu en mode fenêtré si l'image est noire.
+
+**Exemple** : « Joue cinq minutes et ramasse du bois ».
+
+**Conseil** : Beaucoup de jeux en ligne interdisent les robots et peuvent bannir ton compte, même sans tricher : lis leurs règles avant. Atlas ne se cache pas et ne contourne aucune protection contre la triche. Il regarde une image toutes les quelques secondes : il convient aux jeux lents, pas aux jeux de réflexes. Il s'arrête devant un achat.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/jeux-video.webp" alt="Capture : Laisser Atlas jouer à un jeu vidéo" width="620">
+
+Voir aussi : [Laisser Atlas voir l'écran](#voir-ecran) · [Laisser Atlas utiliser tes logiciels](#logiciels-pc) · [Tout arrêter d'un coup](#tout-arreter)
 
 <a name="theme-20_reflexes"></a>
 ## Les réflexes : des réseaux créés par Atlas

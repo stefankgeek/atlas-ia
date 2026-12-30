@@ -12,12 +12,14 @@ on:
       - "Atlas_Transfert_Claude/atlas/coffre.py"
       - "Atlas_Transfert_Claude/atlas/navigateur.py"
       - "Atlas_Transfert_Claude/atlas/pc.py"
+      - "Atlas_Transfert_Claude/atlas/ecran.py"
       - "Atlas_Transfert_Claude/atlas/site_web.py"
       - "Atlas_Transfert_Claude/atlas/fluidite.py"
       - "Atlas_Transfert_Claude/atlas/ollama.py"
       - "Atlas_Transfert_Claude/tests/test_agent.py"
       - "Atlas_Transfert_Claude/tests/test_navigateur.py"
       - "Atlas_Transfert_Claude/tests/test_pc.py"
+      - "Atlas_Transfert_Claude/tests/test_ecran.py"
       - "Atlas_Transfert_Claude/tests/test_site_web.py"
       - "Atlas_Transfert_Claude/tests/test_fluidite.py"
       - "outils/agent_windows.py"
@@ -46,7 +48,7 @@ jobs:
         env:
           PYTHONUTF8: "1"
           ATLAS_TEST_PC: "1"
-        run: python -m unittest -v tests.test_agent tests.test_documents tests.test_navigateur tests.test_pc tests.test_fluidite
+        run: python -m unittest -v tests.test_agent tests.test_documents tests.test_navigateur tests.test_pc tests.test_ecran tests.test_fluidite
       - name: Les mêmes tests sans console, comme pendant une mise à jour
         if: always()
         shell: pwsh

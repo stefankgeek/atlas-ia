@@ -189,11 +189,11 @@ class Handler(BaseHTTPRequestHandler):
             piece = re.fullmatch(r"/ia-morceau\?id=([0-9a-f]{64})&debut=(\d{1,15})", self.path)
             if piece:                                       # v0.70.0 : un morceau d'une IA que ce PC a demandée
                 return self.out(200, {"veut": parc.copies.receive(device, piece[1], int(piece[2]), self.rfile.read(n))})
-            action = {"/battement": parc.beat, "/tache": parc.next_task, "/resultat": parc.result, "/adieu": parc.goodbye, "/savoir": parc.learn, "/ia": parc.share_models}.get(self.path)
+            action = {"/battement": parc.beat, "/tache": parc.next_task, "/resultat": parc.result, "/adieu": parc.goodbye, "/savoir": parc.learn, "/ia": parc.share_models, "/travaux": parc.jobs}.get(self.path)
             if not action:
                 return self.out(404, {"error": "Action inconnue."})
             data = self.body(n)
-            what = {"/battement": "Battement de cœur", "/tache": "Demande de travail", "/resultat": "Résultat d'un travail", "/adieu": "Fin du prêt", "/savoir": "Apprentissage partagé", "/ia": "Copie d'une IA"}[self.path]
+            what = {"/battement": "Battement de cœur", "/tache": "Demande de travail", "/resultat": "Résultat d'un travail", "/adieu": "Fin du prêt", "/savoir": "Apprentissage partagé", "/ia": "Copie d'une IA", "/travaux": "Travail à distance"}[self.path]
             paquets.emit("SYNC" if self.path == "/battement" else "PKT", "dev:" + str(device), "s:parc", what, json.dumps(data).encode() if n < 100_000 else None, n, state="envoi")
             answer = action(device, data)
             if isinstance(answer, bytes):

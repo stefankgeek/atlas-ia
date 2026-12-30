@@ -3,12 +3,12 @@ ouvre: agent-open
 fenetre: agent-dialog
 
 ## confier-travail | Confier un travail à Atlas
-reglages: agent-goal agent-folder
+reglages: agent-goal agent-folder agent-where
 saisie: agent-goal=Range les factures de ce dossier par année, puis fais un tableau avec la date, le fournisseur et le montant ; agent-folder=D:\Factures
 montre: #agent-form
 questions: confier un travail à atlas ; atlas peut-il travailler tout seul ; c'est quoi le mode agent ; ranger mes fichiers automatiquement ; lui donner un dossier
 mots: agent autonome tâche but dossier trier ranger seul mission
-voir: droits-travail coder-dossier continuer-travail suivre-travail agent-travail avis-travail
+voir: droits-travail travail-distance coder-dossier continuer-travail suivre-travail agent-travail avis-travail
 Tu donnes un but et, si besoin, un dossier. Atlas prépare un plan, agit étape par étape, contrôle le résultat et te rend compte.
 Pourquoi: Dans le chat, Atlas te répond. Ici, il fait : il lit, trie, calcule, écrit des fichiers.
 Comment: Ouvre « Assistant », puis « Confier un travail ». | Décris le résultat que tu veux, pas la méthode. | Avec « Choisir… », donne un dossier, ou un disque ouvert dans « Accès d'Atlas », si le travail porte sur des fichiers. Atlas ne sort jamais de ce dossier, sauf par une commande que tu autorises. | Coche ce qu'il a le droit de faire, puis « Confier ce travail ».

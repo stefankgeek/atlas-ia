@@ -22,7 +22,7 @@ import time
 from pathlib import Path
 
 from ..worker import secure_write
-from . import appareil, copies, echange, porte, releve, sonnette
+from . import appareil, copies, echange, porte, releve, sonnette, travaux
 from .strategie import MODES, Strategy, answer_time
 from .taches import Queue
 
@@ -82,6 +82,7 @@ class Parc:
         state.share.remote, state.share.hands, state.share.told = self.write, self.hands, self.say
         self.bell = sonnette.Bell(self)         # v0.63.0 : inviter un autre PC d'un clic
         self.exchange = echange.Exchange(self)  # v0.64.0 : ce qu'un PC apprend profite aux autres
+        self.travaux = travaux.Travaux(self)    # v0.77.0 : confier un travail à un autre PC
         self.copies = copies.Copies(self)       # v0.70.0 : récupérer ses IA depuis un autre PC
         self.relay = releve.Relay(self)         # v0.71.0 : un PC relié continue quand celui qu'il aide s'éteint
         self.leaving, self.warned = False, set()    # le mini-datacenter s'arrête exprès, et les PC qui le savent
@@ -102,6 +103,7 @@ class Parc:
         self.bell.start()
         self.exchange.start()
         self.copies.start()
+        self.travaux.start()
 
     def close(self):
         self.closing.set()
@@ -534,6 +536,10 @@ class Parc:
         """Un PC relié propose ses IA, ou prend un morceau d'une IA de ce PC."""
         return self.copies.answer(i, data)
 
+    def jobs(self, i, data):
+        """Un PC relié confie un travail, ou donne des nouvelles des siens."""
+        return self.travaux.answer(i, data)
+
     def result(self, i, data):
         tid, value = str(data.get("id", "")), data.get("result")
         error, stopped = str(data.get("error") or "")[:300], str(data.get("stopped") or "")[:200]
@@ -923,6 +929,8 @@ class Parc:
             return {"rows": self.strategy.history()[::-1][:100]}
         if name == "copies":
             return self.copies.view()
+        if name == "travaux":
+            return self.travaux.view()
         if name == "versions":
             return self.exchange.versions()
         if name == "decouvrir":
@@ -962,6 +970,13 @@ class Parc:
         if name == "ia-partage":
             self.copies.allow(i, data.get("on") is True)
             return self.copies.view()
+        if name.startswith("travail"):
+            t = self.travaux
+            does = {"travail-permis": lambda: t.allow(i, data.get("on") is True), "travail": lambda: t.send(i, data.get("goal"), data.get("folder"), data.get("rights")), "travail-arreter": lambda: t.stop(i), "travail-effacer": lambda: t.forget(i),
+                    "travail-repondre": lambda: t.reply(i, data.get("pending"), data.get("ok") is True, data.get("text", ""))}.get(name)
+            if does:
+                does()
+                return t.view()
         if name == "ia-prendre":
             left = self.copies.take_all(i) if data.get("tout") is True else self.copies.take(i, str(data.get("nom", "")))
             return {**self.copies.view(), "refus": left or []}
