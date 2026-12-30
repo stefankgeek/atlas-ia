@@ -31,6 +31,9 @@ notre nos votre vos leur leurs cet cette ces ceci cela une des les aux par pas p
 liste besoin chose choses exemple question reponse utilise utiliser utilisation marche marcher fonctionne fonctionner maintenant aujourd hui jour fois petit petite grand grande bon bonne meilleur meilleure nouveau nouvelle
 ecris ecrire cree creer resume resumer traduis the and for how what are you can does this that with from""".split())
 
+# Mots trop courants pour prouver, seuls, qu'une note répond à la question.
+VAGUE = set("document fichier photo image internet explication original source devrai serai fourni page site reel detaille".split())
+
 
 def subject(text):
     """Mots qui portent le sujet, sans accents ni pluriel. « téléphones » et « telephone » se rejoignent, « esp32 » reste entier."""
@@ -365,6 +368,9 @@ class Memory:
             return []
         n = len(asked)
         mine, web = 1 if n < 4 else 2 if n < 9 else 3, n if n < 3 else min(6, math.ceil(n * .6))
+        from .fidelite import compact, references
+        # Une référence demandée (« esp32 ») doit être dans le texte : « circuit minimum » seul ramenait une notice d'automate.
+        exact = [compact(x.split("-")[0]) for x in references(query)]
         out = []
         for r in self.retrieve(query + " " + " ".join(w + "s" for w in sorted(asked)[:16]), limit=60):
             read = r["kind"] in ("web automatique", "savoir-faire")
@@ -372,6 +378,8 @@ class Memory:
             if read:                                                # ce qu'Atlas écrit lui-même en tête d'une page ne compte pas
                 text = re.sub(r"(?m)^(Web : |Site \S+ : |Exploration : |(Source|Site appris|Collecté le|Type) : .*$)", "", text)
             common = asked & subject(text)
+            if exact and not any(x in compact(text) for x in exact) or common <= VAGUE and not asked <= VAGUE:
+                continue
             if len(common) >= (web if read else mine) and (not read or {w for w in asked if re.search(r"\d", w)} <= common):       # « esp32 » demandé : la page doit en parler
                 # Couverture de la demande d’abord, puis correspondance du titre.
                 # La similarité lexicale ne remplace jamais le filtre de pertinence :

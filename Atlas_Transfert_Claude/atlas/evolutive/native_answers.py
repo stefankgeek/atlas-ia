@@ -163,7 +163,7 @@ def followup(memory, chat, text, mode, allowed=True):
         meta=json.loads(row["metadata"])
         if not isinstance(meta,dict) or meta.get("llm") is not False or meta.get("unknown"):
             return None
-        if meta.get("route") not in ("extraits locaux","interprète appris + extraits locaux","reprise documentaire"):
+        if meta.get("route") not in ("extraits locaux","interprète appris + extraits locaux","reprise documentaire","question documentée multilingue"):
             return None
         if not (meta.get("sources") or meta.get("memory")):
             return None

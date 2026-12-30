@@ -23,7 +23,25 @@ La fenêtre de démarrage et la page du téléphone prennent aussi le thème cho
 
 > **Projet expérimental.** Les versions portent le suffixe `-exp`. Lis [Ce qui est vérifié](#ce-qui-est-vérifié-et-ce-qui-ne-lest-pas) avant de t'y fier.
 
-## En développement : 0.65 expérimentale
+## Nouveautés de la 0.69 (expérimentale)
+
+- **Des réponses plus fidèles** : la discussion garde son sujet, les documents hors sujet sont écartés, et les sources citées sont vérifiables. Les brochages des modules ESP32-WROOM-32 et 32E sont contrôlés.
+- **Compétences enchaînées** : en Indépendance stricte, Atlas compose jusqu'à huit étapes vérifiées, par exemple « Convertis 0x2A en décimal puis ajoute 5 », et un routeur appris reconnaît ces demandes en français et en anglais.
+- **Réponses tirées de ses notes** : synthèse par aspects, comparaison de deux sujets et questions en quatre langues, toujours avec les extraits cités et ce qui manque.
+- **Petits réseaux** : ils peuvent s'aider, fusionner, se réduire ou apprendre l'un de l'autre. Un changement n'est gardé que s'il réussit l'examen.
+- **Programmes et savoir-faire** : graphes de programmes, projet de trois fichiers et savoir-faire appris par exemples, dans un domaine borné.
+
+Le [menu « Configuration »](docs/MANUEL.md#configuration), arrivé avec la 0.68, règle la puissance d'Atlas et ses horaires.
+
+Voir le [manuel](docs/MANUEL.md#cooperation-native), l'[historique](Atlas_Transfert_Claude/HISTORIQUE.md) et la [note de développement](Atlas_Transfert_Claude/docs_transfert/PLAN_067_AUTONOMIE.md). Les fonctions sans modèle de langage restent bornées et ne le remplacent pas.
+
+## Nouveautés de la 0.66 (expérimentale)
+
+La 0.66.0 réunit les travaux des versions 0.65, 0.65.1 et 0.65.2, qui n'ont pas été publiées à part.
+
+- Réponses sans modèle de langage en Indépendance stricte : recherche sourcée dans les notes, calculs techniques, lecture des fichiers joints et petites fonctions Python vérifiées. Atlas s'abstient quand il ne sait pas.
+- « Ses progrès » relie les sources autorisées, les compétences et les réseaux. Les anciennes réussites sont contrôlées à nouveau, et une régression est signalée.
+- Cohérence des longues discussions, et moteur Strata facultatif.
 
 - 0.66.1 : la sauvegarde portable retire les anciennes copies de la base devenues inutiles, au lieu de grossir jusqu'au quota.
 - Sauvegardes parallèles sur plusieurs disques/NAS, reprise ciblée, historique vérifié, suivi par destination et dans le chat. Option de sauvegarde portable (base, réseaux entraînés, projets, skills, agents, voix) et reprise contrôlée sur un nouveau PC.
@@ -36,7 +54,7 @@ La fenêtre de démarrage et la page du téléphone prennent aussi le thème cho
 - Imports locaux Markdown de skills et agents, fidélité de la référence vocale et écoute de l'original, reprise du Studio dans une copie avec tests figés.
 - Neural Live : historique de notes, nombre de consultations/solutions neuronales réellement utilisées, mesures de sorties sur un lot, compétences ACEE, activité Guardian et affectations du cluster. Le rendu et les thèmes restent les mêmes. Les résultats neuronaux précalculés et vérifiés sont facultatifs dans le chat.
 
-La [note de développement 0.65](Atlas_Transfert_Claude/docs_transfert/PLAN_065.md) distingue les changements réalisés des travaux restant à valider. Ce lot n'est pas une nouvelle version publiée.
+Les notes de développement [0.65](Atlas_Transfert_Claude/docs_transfert/PLAN_065.md) et [0.66](Atlas_Transfert_Claude/docs_transfert/PLAN_066_COGNITION.md) distinguent les changements réalisés des travaux restant à valider.
 
 ## Nouveautés de la 0.64 (expérimentale)
 
@@ -192,6 +210,8 @@ Tu écris en bas de l'écran. Entrée envoie, Maj+Entrée va à la ligne, Échap
 | [Cohérence des discussions](docs/MANUEL.md#coherence-discussion) | Contexte structuré, rappel et relecture locale facultative. |
 | [Agent et Skills](docs/MANUEL.md#agent-chat) | Ajoute un spécialiste ou une méthode à la consigne, tout seul ou selon ton choix. |
 | [Internet](docs/MANUEL.md#internet-chat) | Automatique, Forcé, Désactivé, ou Approfondie : jusqu'à 12 pages lues, puis un rapport avec ses sources. |
+| [Vraies photos et brochages](docs/MANUEL.md#photo-originale) | Atlas affiche l'image d'origine avec son lien, ou dit qu'il n'a rien trouvé. Les broches des ESP32-WROOM-32 et 32E sont comparées à un tableau vérifié. |
+| [Documents cités](docs/MANUEL.md#documents-cites) | [M1] vient de ta mémoire, [S1] du web : le titre est sous la réponse, et un numéro inventé est signalé. |
 | [Réflexion](docs/MANUEL.md#reflexion) | Le modèle réfléchit avant de répondre : plus lent, meilleur sur les questions difficiles. |
 | [Réflexion automatique](docs/MANUEL.md#reflexion-automatique) | Allumée seulement quand la question est difficile, ou quand tu dis qu'il a mal compris. |
 | [Quand il répond à côté](docs/MANUEL.md#comprendre-demande) | Il garde ta demande et le début de la discussion en tête, consulte son manuel et repart de ta question si tu le corriges. |
@@ -943,70 +963,70 @@ Atlas embarque KaTeX (MIT), Mermaid (MIT), wllama et llama.cpp (MIT), avr8js, rp
 SIWIS (CC BY 4.0), avec sherpa-onnx (Apache 2.0) et espeak-ng (GPL 3) ; Qwen3-TTS (Apache 2.0) avec llama.cpp (MIT). Les outils d'Arduino (compilateur GCC, GPL 3 ; socles, LGPL 2.1 et Apache 2.0), téléchargés à ta demande, viennent du site d'Arduino ; ceux de l'ESP32 (compilateur GCC, GPL 3 ; socle, LGPL 2.1 ; système ESP-IDF, Apache 2.0) viennent des dépôts d'Espressif ; la mémoire de démarrage du Pico (Raspberry Pi, en partie GPL 2) vient du dépôt de rp2040js. Les modèles, Ollama, Docker Desktop et les hébergeurs en ligne ont
 leurs propres conditions : vérifie celles du modèle que tu installes.
 
-### Proposition 0.65.1 : Strata
+### Strata (0.65.1, publié avec la 0.66)
 
-[Strata](https://github.com/T-Crypt/strata), moteur MoE local facultatif, peut être relié à Atlas par son API compatible OpenAI. [Détails et limites](Atlas_Transfert_Claude/docs_transfert/PLAN_0651_STRATA.md). Cette branche de développement ne constitue pas une release.
+[Strata](https://github.com/T-Crypt/strata), moteur MoE local facultatif, peut être relié à Atlas par son API compatible OpenAI. [Détails et limites](Atlas_Transfert_Claude/docs_transfert/PLAN_0651_STRATA.md). 
 
-### Proposition 0.65.2 : cohérence conversationnelle
+### Cohérence conversationnelle (0.65.2, publiée avec la 0.66)
 
-[Architecture, tests et limites](Atlas_Transfert_Claude/docs_transfert/PLAN_0652_COHERENCE.md). Cette branche dépend de la 0.65.1, aucune publication prématurée.
+[Architecture, tests et limites](Atlas_Transfert_Claude/docs_transfert/PLAN_0652_COHERENCE.md).
 
-### Proposition 0.66.0-exp — mémoire cognitive et conservation des acquis
+### Version 0.66.0-exp : mémoire cognitive et conservation des acquis
 
-La page **Ses progrès** relie les thèmes des sources et corrections autorisées aux compétences ACEE et réseaux DNGE actifs. Les révisions espacées des niveaux précédemment réussis utilisent les exercices d'entraînement séparés des examens ; une régression suspend la préférence native pour le domaine concerné. Nouvelles familles vérifiables : transfert, stockage et tension électrique. Les résultats natifs validés sont prioritaires en mode Évolution permanente si l'option des experts est activée et si la demande n'impose ni modèle, ni projet, ni outil. Le mini-datacenter dispose d'une comparaison des durées observées avant de disposer d'un réseau d'ordonnancement validé. La carte 3D relie les matières correspondantes sans inventer des synapses. Voir [note pour Claude](Atlas_Transfert_Claude/docs_transfert/PLAN_066_COGNITION.md). Candidate non publiée ; indépendance générale, matières arbitraires et entraînement universel restent des objectifs.
+La page **Ses progrès** relie les thèmes des sources et corrections autorisées aux compétences ACEE et réseaux DNGE actifs. Les révisions espacées des niveaux précédemment réussis utilisent les exercices d'entraînement séparés des examens ; une régression suspend la préférence native pour le domaine concerné. Nouvelles familles vérifiables : transfert, stockage et tension électrique. Les résultats natifs validés sont prioritaires en mode Évolution permanente si l'option des experts est activée et si la demande n'impose ni modèle, ni projet, ni outil. Le mini-datacenter dispose d'une comparaison des durées observées avant de disposer d'un réseau d'ordonnancement validé. La carte 3D relie les matières correspondantes sans inventer des synapses. Voir [note pour Claude](Atlas_Transfert_Claude/docs_transfert/PLAN_066_COGNITION.md). Indépendance générale, matières arbitraires et entraînement universel restent des objectifs.
 
-**Lot 2 (candidate 0.66)** : composition automatique de procédures de calcul vérifiables, examen natif distinct de l'entraînement, provenance des notes et projets autorisés, apprentissage des choix de mutation par matière, capteurs AMD Linux quand disponibles. Le moteur de langage général et l'agrégation énergétique universelle restent des objectifs de recherche.
+**0.66 (lot 2)** : composition automatique de procédures de calcul vérifiables, examen natif distinct de l'entraînement, provenance des notes et projets autorisés, apprentissage des choix de mutation par matière, capteurs AMD Linux quand disponibles. Le moteur de langage général et l'agrégation énergétique universelle restent des objectifs de recherche.
 
-**0.66 (candidate)** — Recherche locale documentée sans LLM sur des
+**0.66** — Recherche locale documentée sans LLM sur des
 questions usuelles, logique en monde ouvert pour les faits, calculs
 techniques et composés en français, contrôle indépendant de la voie native.
 Les moteurs LLM existants restent disponibles ; l'autonomie générale n'est
 pas démontrée.
 
-**0.66 (candidate)** — Prototype d'interprétation appris sans LLM, pour
+**0.66** — Prototype d'interprétation appris sans LLM, pour
 trois intentions documentaires. Entraînement local et contrôle séparé.
 
-**0.66 (candidate)** — Continuité documentaire dans une même discussion,
+**0.66** — Continuité documentaire dans une même discussion,
 simulation CC idéale et apprentissage neuronal des résistances en parallèle.
 
-**0.66 (candidate, lot 6)** — Connaissances web : repérage de déclarations
+**0.66 (lot 6)** — Connaissances web : repérage de déclarations
 simples et oppositions lexicales, sans promotion automatique dans les
 faits ACEE et sans faire passer les extraits pour des preuves.
 
-**0.66 (candidate, lot 7)** — Exemples de programmation Python sans LLM
+**0.66 (lot 7)** — Exemples de programmation Python sans LLM
 en mode strict : factorielle, PGCD, tri et primalité, contrôlés avant
 restitution. Ce registre est fermé, non un générateur de code général.
 
-**0.66 (candidate, lot 8)** — Raisonnement conditionnel à partir de
+**0.66 (lot 8)** — Raisonnement conditionnel à partir de
 déclarations et règles universelles explicites dans les fiches web ;
 sources par étape et prise en compte des négations. Sans LLM en mode strict.
 
-**0.66 (candidate, lot 9)** — Analyse extractive locale des documents
+**0.66 (lot 9)** — Analyse extractive locale des documents
 joints (texte, recherche, comptage et limites visibles), avec conservation
 des règles de confidentialité et sans appel au LLM.
 
-**0.66 (candidate, lot 10)** — Composition typée de fonctions Python
+**0.66 (lot 10)** — Composition typée de fonctions Python
 sans LLM : assemblage de primitives, test des résultats et de la
 non-modification des données avant remise du code.
 
-**0.66 (candidate, lot 11)** — Apprentissage documentaire des sigles
+**0.66 (lot 11)** — Apprentissage documentaire des sigles
 déclarés dans les fiches publiques, recherche de leur développement
 et gestion prudente des ambiguïtés sans LLM.
 
-**0.66 (candidate, lot 12)** — Interprète local des reformulations de
+**0.66 (lot 12)** — Interprète local des reformulations de
 programmation, plan typé, essai sur données explicites et révision
 contrôlée dans la même discussion. Domaine fermé, non programmation
 générale.
 
-**0.66 (candidate, lot 13)** — Plan de plusieurs demandes indépendantes
+**0.66 (lot 13)** — Plan de plusieurs demandes indépendantes
 en mode strict, orchestrant les compétences natives existantes et
 signalant les abstentions, sans exécuter des tâches système.
 
-**0.66 (candidate, lot 14)** — Essai autonome d'une autre implémentation
+**0.66 (lot 14)** — Essai autonome d'une autre implémentation
 connue lorsque le programme natif échoue, double contrôle et abstention
 si le repli échoue à son tour.
 
-**0.66 (candidate, lot 15)** — Synthèse inductive à partir d'exemples :
+**0.66 (lot 15)** — Synthèse inductive à partir d'exemples :
 Atlas compose une expression Python nouvelle dans une grammaire typée,
 sans LLM ni exécution du texte utilisateur. En mode strict, demande
 « Apprends une fonction : », puis quatre exemples minimum et un bloc
@@ -1014,7 +1034,7 @@ sans LLM ni exécution du texte utilisateur. En mode strict, demande
 résultats booléens ; aucune garantie de généralisation hors exemples.
 Le rapport « Ses progrès » indique les validations réussies.
 
-**0.66 (candidate, lots 16–19)** — Reprises documentaires du dernier
+**0.66 (lots 16–19)** — Reprises documentaires du dernier
 échange, explication de la voie réellement comprise, correction de
 fonctions par nouveaux exemples (contrôles historiques conservés,
 sauf correction explicite) et composition de traitements de données
@@ -1023,3 +1043,63 @@ avec conditions, parcours et agrégations. Banc de quatre mini-applications
 testés séparément ; aucune exécution de projet utilisateur. Fonctionne
 localement sur CPU sans LLM en mode strict. La compréhension universelle,
 la programmation libre et l'autonomie générale restent non démontrées.
+
+### Version 0.69.0-exp : coopération des compétences et évolution vérifiable
+
+Travail commencé sous le numéro 0.67. Le mode strict accepte une chaîne typée
+de huit étapes au maximum, avec transfert de valeurs entre compétences,
+par exemple « Convertis 0x2A en décimal puis ajoute 5 ». Il distingue la
+consultation d'un résultat neuronal réellement publié et vérifié du calcul
+exact de secours. ACEE étudie trois niveaux de composition, DNGE/ANRE disposent
+d'un exercice composé à partitions séparées et DNGE compare une amorce d'encodeur
+transférée à une initialisation fraîche, à budget égal. L'apprentissage fédéré
+contrôle localement chaque moyenne et peut conserver les poids précédents.
+« Projet natif : » propose trois fichiers Python issus de la grammaire validée
+existante. « Ses progrès » indique les contrôles réservés et abstentions ;
+aucune mesure d'intelligence générale n'est estimée. Aucune suppression de mode
+ou changement de thème ; Ollama reste disponible. Voir la note
+[Claude 0.67](Atlas_Transfert_Claude/docs_transfert/PLAN_067_AUTONOMIE.md).
+
+[Manuel : collaboration neuronale, chaînes et projets natifs](docs/MANUEL.md#cooperation-native).
+
+**0.69 — lot d'approfondissement** : routeur neuronal local entraîné par
+classification douce sur des formulations FR/EN, extraction et contrôle
+séparés des arguments ; fusion expérimentale de réseaux de même architecture
+avec validation et test scellé ; inférence causale exacte sur modèles binaires
+fournis ; savoir-faire numériques réutilisables dans la bibliothèque de skills
+existante, avec création explicitement demandée et contrôles réservés.
+[Manuel : routeur appris et savoir-faire natifs](docs/MANUEL.md#intelligence-native).
+
+**0.69 — approfondissement multimoteur :** une synthèse documentaire par
+aspects, un graphe de programmes natifs à branches et sorties multiples,
+la division/recomposition contrôlée de groupes neuronaux, la médiane
+fédérée si la moyenne régresse et un examen multimoteur sans apprentissage
+du corpus d'examen. Les contrôles internes ne prouvent pas l'autonomie
+universelle. Voir le [manuel](docs/MANUEL.md#intelligence-native).
+
+**0.69 — distillation entre architectures :** DNGE compare sur CPU deux
+entraînements identiques en budget, l'un imitant un donneur archivé de la
+même tâche. Le transfert doit battre le témoin et le réseau actif sur
+validation, puis ne pas régresser sur le test scellé. Aucun LLM requis ;
+le transfert reste limité aux tâches compatibles.
+
+**0.69 — contexte documentaire et induction conditionnelle :** comparaison
+FR/EN de deux sujets sur un aspect à partir d'extraits actifs ; reprise d'un
+autre aspect dans la même discussion. La synthèse inductive peut aussi
+chercher une condition numérique et deux expressions à partir d'exemples.
+L'examen externe contrôle une nouvelle entrée, distincte des exemples.
+En secours, un pas fédéré réduit peut conserver les progrès utiles de
+contributions distribuées hétérogènes, sans accepter de régression mesurée.
+
+**0.69 — compression neuronale mesurée :** pour les matières presque
+parfaitement maîtrisées, comparaison de deux entraînements d'un réseau
+élagué (avec ou sans distillation). Activation uniquement à taille
+réduite et sans régression de validation ni du meilleur test scellé.
+
+**0.69 — lots 7 à 12, nouveaux moteurs natifs expérimentaux :** questions
+documentées FR/EN/ES/DE, extraits locaux sourcés, vérification de l'intégrité
+des pages collectées avant priorisation du curriculum, regroupement/tri/
+limitation dans les programmes natifs, archivage d'un réseau distribué
+alternatif vérifié pour la distillation, bilan d'examen par couverture,
+réponses et rejets. Ce périmètre reste borné : ni génération libre ni
+indépendance universelle des LLM démontrée.

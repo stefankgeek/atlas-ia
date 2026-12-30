@@ -28,6 +28,9 @@ def follows(text, history):
     t = normalized(text)
     if not history or not t or len(t) > 400:
         return False
+    from .fidelite import refers_back
+    if refers_back(text):                                   # « cherche la photo sur internet » : le sujet est plus haut
+        return True
     # Une question autonome (« pourquoi le ciel ... ») ne récupère pas
     # automatiquement le sujet précédent si elle est suffisamment explicite.
     return bool(FOLLOW.search(t) and (len(subject(text)) <= 4 or RECALL.search(t))) or bool(CORRECTION.search(t))
@@ -37,8 +40,11 @@ def contextual_query(text, history):
     """N'ajoute un ancrage qu'aux renvois explicites ; ne persiste rien."""
     if not follows(text, history):
         return text
+    from .fidelite import refers_back
     current = subject(text)
     for _, old in reversed(user_rows(history)[-24:]):
+        if refers_back(old):
+            continue                                        # elle renvoie elle-même à plus haut
         if len(subject(old)) >= 3 and not (len(old) < 70 and FOLLOW.search(normalized(old))):
             return text + "\n" + old[:500]
         if current and current & subject(old) and len(old) >= 24:

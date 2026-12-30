@@ -39,6 +39,7 @@ from .skill_select import Selector, context_block
 from .skill_evolution import Evolver
 from .evolutive.controller import Evolutive
 from .setup_auto import Setup
+from . import fidelite
 from .files import CannotCreate, Files, build, card
 from .projects import Projects
 from .online import Online, is_online, local_only
@@ -394,12 +395,24 @@ class Handler(BaseHTTPRequestHandler):
     def json(self, data, status=200):
         self.send_data(status,json.dumps(data,ensure_ascii=False).encode("utf-8"),"application/json; charset=utf-8")
 
+    def discard_body(self):
+        """Lit le corps d'une demande refusée. Sinon la connexion est coupée avant que la réponse soit lue (WinError 10053)."""
+        try:
+            left = min(int(self.headers.get("Content-Length") or 0), 1 << 16)
+            self.connection.settimeout(2)
+            while left > 0 and (part := self.rfile.read1(left)):
+                left -= len(part)
+        except (OSError, ValueError):
+            pass
+
     def authorized(self, mutation=False):
         expected = f"127.0.0.1:{self.server.server_port}"
         if self.headers.get("Host", "") != expected:
+            self.discard_body()
             self.json({"error":"Hôte non autorisé."},403); return False
         if mutation:
             if self.headers.get("Origin") != f"http://{expected}" or self.headers.get("X-Local-Token") != self.state.token:
+                self.discard_body()
                 self.json({"error":"Requête externe ou session expirée. Actualise Atlas."},403); return False
         return True
 
@@ -1269,7 +1282,9 @@ class Handler(BaseHTTPRequestHandler):
                         from .evolutive import native_router
                         native_plan=(native_router.split(user) is not None or native_router.synthesis.recognizes(user)
                                      or native_router.context_learning.recognizes(user)
-                                     or native_router.structured_program.recognizes(user))
+                                     or native_router.structured_program.recognizes(user) or native_router.cooperation.recognizes(user)
+                                     or native_router.learned_router.recognizes(user) or native_router.causal.recognizes(user) or native_router.native_skills.recognizes(user)
+                                     or (native_router.document_question.parse(user) or (None,))[0]=="fr" or native_router.document_compare.recognizes(user) or native_router.document_synthesis.recognizes(user) or native_router.program_graph.recognizes(user) or native_router.autonomy_exam.recognizes(user))
                     offer_task=self.state.plus.task_offer(user) if not files and not brief and not native_plan else None
                     if offer_task:
                         # v0.36.0 : « chaque matin à 8 h, … » : Atlas propose une tâche, la personne confirme.
@@ -1318,7 +1333,7 @@ class Handler(BaseHTTPRequestHandler):
                                 own=("Mode indépendance stricte : l'analyse de fichiers et d'images par un modèle est désactivée.", {"acee":True,"mode":"strict","llm":False,"unknown":True})
                         else:
                             from .evolutive import native_router
-                            own=native_router.answer(m,evo,cid,user,allow_memory=allow_memory)
+                            own=native_router.answer(m,evo,cid,user,allow_memory=allow_memory,library=self.state.skills)
                     else:
                         own=None if user.strip().startswith("=") or files else evo.chat_answer(user,prefer_native=native_ok,allow_memory=allow_memory)
                         # En évolution/autonomie, les sources sont retournées uniquement sur demande
@@ -1333,7 +1348,9 @@ class Handler(BaseHTTPRequestHandler):
                         # Le natif observe la demande autorisée, jamais sa propre réponse
                         # comme si elle provenait d'une vérification indépendante.
                         if allow_memory and not files and meta.get("route") not in ("plan natif multi-demandes","synthèse inductive locale",
-                                                                "contexte et correction natifs","programme structuré natif"):
+                                                                "contexte et correction natifs","programme structuré natif","coopération native 067",
+                                                                "routeur neuronal appris 067","raisonnement causal natif 067","savoir-faire natif 067",
+                                                                "synthèse documentaire par aspects","graphe de programme natif","examen multimoteur natif"):
                             try:
                                 evo.observe(cid,user,"")
                             except Exception as exc:
@@ -1473,6 +1490,8 @@ class Handler(BaseHTTPRequestHandler):
                         tools=tools,call_tool=lambda info,args:self.state.plus.call(info,args,sees),
                         approve=self.state.ask_approval,level=level if is_uncensored(model) else "normal",knowledge=knowledge,devices="" if online else self.state.core.brief(user),
                         auto_think=data.get("auto_think",True) is not False,
+                        inventory=lambda:fidelite.inventory(self.state,model),
+                        keep_picture=None if brief else lambda name,raw:card(self.state.files.upload(name,fidelite.to_b64(raw))),
                         coherence_mode=self.state.hub.mode if not team and data.get("skills_mode","auto")!="off" and not is_uncensored(model) else "eco",
                         excluded_chats=evo.config.get("excluded_chats",[]))
                     if not user.strip().startswith("="):

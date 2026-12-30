@@ -1,38 +1,77 @@
-# Atlas-MoE Ultimate — consignes de reprise pour Claude Code
+# Atlas IA : consignes pour Claude Code et les autres assistants de code
+
+Numéro de la version en cours : `atlas/__init__.py`. Nouveautés : [HISTORIQUE.md](HISTORIQUE.md). Présentation complète : le `README.md` à la racine du dépôt.
 
 ## Mission
 
-Reprendre le projet Atlas-MoE Ultimate **v0.6.0** existant, pour son auteur, en français. Lire immédiatement `ATLAS_CONTEXTE_CLAUDE.md`, `GUIDE_V06.md`, `GUIDE_CERVEAU_PARTAGE.md` et `VALIDATION.txt`. Ne pas recommencer à zéro ni substituer des écrans factices au logiciel réel. L'utilisateur veut le code source et des versions installables, pas uniquement une étude ou une proposition.
+Atlas est l'assistant IA personnel et local de son auteur, pour Windows, entièrement en français. Il est utilisé tous les jours : on améliore le logiciel réel, on ne repart pas de zéro et on ne livre ni écran factice ni simple étude.
 
-## Exigence déterminante
+L'objectif de fond reste un cerveau neuronal local, réparti entre les appareils que la personne a volontairement reliés. Il faut toujours distinguer :
+1. la répartition réelle des poids et du calcul d'un même modèle (objectif principal) ;
+2. plusieurs modèles ou agents indépendants, qui s'ajoutent sans être ce cerveau partagé ;
+3. la mémoire et les fiches, qui ne changent pas les poids ;
+4. l'entraînement réel : LoRA, morceau par morceau, petits réseaux ;
+5. taille, mémoire, vitesse et consommation, qui sont des mesures différentes.
 
-Un cerveau neuronal **unique** et local, réparti entre tous les appareils compatibles et volontairement inscrits : PC Windows/Linux, GPU de rigs futurs, CPU/RAM de téléphones Android, tablettes, mini-PC et éventuellement autres équipements. Le NAS Synology stocke les modèles, corpus, bibliothèque, mémoires et versions. Démarrage possible sur le seul PC actuel ; le matériel de L'utilisateur n'a pas encore été identifié, aucun rig ne lui appartient pour l'instant.
+## Où est le code
 
-Il faut distinguer :
-1. Répartition réelle des poids/couches/tensors/experts et du calcul d'un même modèle (objectif principal).
-2. Pool d'agents/modèles indépendants (complément, pas le cerveau partagé recherché).
-3. RAG/mémoire/connaissances (ne change pas les poids).
-4. Entraînement neuronal réel, LoRA et éventuellement pré-entraînement natif.
-5. Taille du modèle, mémoire utilisable, nombre de paramètres actifs MoE, vitesse et consommation (indicateurs différents).
+| Chemin | Rôle |
+|---|---|
+| `atlas/server.py`, `atlas/assistant.py` | Serveur local et déroulement d'une réponse |
+| `atlas/comprehension.py`, `conversation.py`, `direction.py`, `routeur.py` | Comprendre la demande, garder le fil, règles de la personne, choix de l'IA |
+| `atlas/static/` | Interface, sans étape de compilation |
+| `atlas/manuel/` | Fiches du manuel intégré et lexique |
+| `atlas/evolutive/` | Intelligence évolutive : ACEE, DNGE, ANRE, Guardian et moteurs natifs sans modèle de langage |
+| `atlas/morceaux.py`, `evolution.py`, `neural_runtime.py` | Entraînement de l'IA, examen, retour en arrière |
+| `atlas/puissance.py` | Menu « Configuration » : puissance, profils, horaire |
+| `atlas/parc/`, `cluster.py` | Mini-datacenter et PC reliés |
+| `atlas/vault.py` | Sauvegardes sur disques et NAS |
+| `atlas/online.py`, `connexions/` | IA en ligne facultatives |
+| `atlas/updater.py`, `verification.py` | Mise à jour et contrôle de l'essentiel |
+| `../bureau/` | Fenêtre Windows (Tauri) |
+| `../outils/` | Essais réels, captures, fabrication d'une version |
+| `docs_transfert/PLAN_*.md` | Notes de développement et limites, dont `PLAN_067` pour la 0.69 |
 
-L'inférence reste locale par défaut. Depuis la v0.11.0, à la demande de l'utilisateur, des IA en ligne facultatives (`atlas/online.py`) peuvent répondre quand il les choisit : coupées par défaut, gratuites uniquement (pas d'OpenRouter ni d'appel payant), un module par fournisseur dans `atlas/connexions/`, routeur interne avec secours local, jamais de mémoire ni de notes envoyées, réponses utilisées pour l'entraînement seulement si le droit est établi. Les téléchargements initiaux de modèles sont permis après accord et peuvent être automatiques. Internet sert aussi aux recherches et à l'enrichissement. Les modules/opérations doivent rester contrôlables et compatibles avec les droits et ressources des appareils.
+Données de la personne : `%LOCALAPPDATA%\Atlas IA Local`, jamais dans ce dossier.
 
-## Étape immédiate (v0.7)
-
-Développer un gestionnaire universel de ressources authentifié, en conservant les branches locales opérationnelles. D'abord auditer le code et exécuter les tests. Unifier l'inventaire, les capacités et budgets, les identités, états et heartbeats, la gestion d'erreur et la reconnexion ; relier véritablement les appareils au moteur de partition supporté. Privilégier un prototype testable petit et sûr plutôt qu'une déclaration non vérifiée de support universel. Le protocole llama.cpp RPC est expérimental et intrinsèquement fragile ; ne pas l'exposer ni le présenter comme production. La branche Android existante est une expérimentation Termux/CPU, pas un APK ni un support Android universel.
+`ATLAS_CONTEXTE_CLAUDE.md`, `README_TRANSFERT.md`, `GUIDE_V05.md` à `GUIDE_V08.md` et `historique_versions/` décrivent d'anciennes versions. Ils servent à comprendre d'où vient le projet, pas son état actuel.
 
 ## Règles de développement
 
-- Ne jamais écraser des modèles, paramètres, corpus ou données de l'utilisateur ; migration et sauvegarde explicites.
-- Conserver l'exécution locale et la compatibilité Windows ; tests sur Linux en plus, puis Android matériel réel. Ne pas supposer plusieurs GPU ni serveur NAS disponible.
-- Inscription volontaire, TLS éprouvé ou tunnel authentifié, identités persistantes, authentification au minimum, vérification des empreintes, aucun service RPC brut exposé. Ne jamais collecter des secrets ou installer sur un appareil tiers sans autorisation.
-- Choix manuels CPU/RAM/GPU/VRAM/disque, marges de sécurité, protection système, budget thermique/énergie conforme aux API disponibles ; ne pas prétendre imposer un vrai quota sans mécanisme mesuré.
-- Code généré exécuté/testé dans un environnement isolé, sans accès arbitraire au système hôte. Toute action externe significative doit être signalée.
-- Séparer ce qui a été implémenté, exécuté, simulé, ignoré ou reste à développer. Ne jamais inventer un résultat matériel, un APK, une performance ou un test.
-- Utiliser des versions de dépendances et poids identifiables, licences à vérifier, pas de téléchargement/exécution automatique d'un dépôt arbitraire.
+- **Ne jamais perdre les données de la personne** : modèles, réglages, mémoire, corpus. Toute migration se fait avec une sauvegarde.
+- **Garder ce qui existe** : fonctions, modes et thèmes restent, sauf demande contraire.
+- **Local par défaut**. Les IA en ligne sont coupées au départ et gratuites uniquement : pas d'OpenRouter ni d'appel payant, un module par fournisseur, secours local, jamais de mémoire ni de notes envoyées. Leurs réponses ne servent à l'entraînement que si le droit est établi.
+- **Appareils** : inscription volontaire, connexion chiffrée et authentifiée, aucun service RPC brut exposé, limites choisies par la personne. Le RPC de llama.cpp reste expérimental.
+- **Code produit par une IA** : essayé dans un environnement isolé. Jamais de secret dans le dépôt, les journaux ou les archives.
+- **Matériel varié** : Windows d'abord, avec ou sans carte graphique, NVIDIA ou AMD. Un calcul peut arrêter net le programme sur certains processeurs : essaie-le dans un programme à part (voir `best_type` dans `atlas/morceaux.py`).
+- **Honnêteté** : séparer ce qui est codé, essayé, simulé ou non vérifié. Ne jamais inventer un résultat, une vitesse ou un test. Les moteurs natifs sont bornés et ne remplacent pas un modèle de langage.
+- Plusieurs assistants travaillent sur ce dépôt : regarde les branches et demandes de fusion ouvertes, et n'écrase jamais les commits d'un autre.
 
-## Validation minimale
+## Toute modification met l'aide à jour
 
-Lancer depuis ce dossier : `python -m unittest discover -s tests -v`. Avant les changements, consulter les trois fichiers requirements et les scripts d'installation. Le dernier résultat de v0.6.0 est 85 tests collectés, 80 réussis, 5 ignorés faute de dépendances neuronales. Les scripts Windows, les téléphones, le matériel GPU, Synology et llama.cpp réel ne sont pas validés. Pour chaque évolution, ajouter des tests de non-régression et des tests de la nouvelle fonctionnalité, documenter comment la reproduire sur les vraies machines.
+Dans la même version, quand c'est concerné : fiches du manuel, lexique et captures, boutons « i », infobulles, guide « Premiers pas » et README. Ensuite, à la racine du dépôt :
 
-Les archives de versions antérieures dans `historique_versions/` servent uniquement à l'historique et à la récupération. Le code à développer est celui à la racine (v0.6.0).
+```bash
+python outils/aide_github.py    # réécrit docs/MANUEL.md
+```
+
+Écris court, avec des mots simples.
+
+## Tester
+
+Depuis ce dossier :
+
+```bash
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
+python -m atlas.verification
+```
+
+Sans PyTorch, les tests neuronaux sont ignorés : ils demandent aussi `torch` et `requirements-pipeline.txt`. Chaque correction ajoute son test. Un nouveau fichier de tests a aussi son nom dans `AREAS` de `atlas/updater.py` ; s'il entraîne un réseau, ajoute-le à l'étape `neurones-cpu` de `.github/workflows/release.yml`. Un test qui échoue se répare, il ne se désactive pas.
+
+## Publier
+
+1. Changer le numéro dans `atlas/__init__.py`, `atlas/evolutive/__init__.py` et l'en-tête de `atlas/static/index.html`, ainsi que dans `../bureau/src-tauri/` si la fenêtre change.
+2. Ajouter une section en haut de `HISTORIQUE.md`, et ce qui a été vérifié ou non dans `VALIDATION.txt`.
+3. Attendre que tous les essais GitHub réussissent, puis fusionner sur `main`.
+4. Lancer le workflow « Version Atlas » avec « Publier », seulement avec l'accord de la personne.

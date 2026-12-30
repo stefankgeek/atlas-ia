@@ -2,12 +2,13 @@
 Les exercices eux-mêmes restent des calculs reproductibles.
 """
 import json
+import hashlib
 import re
 import unicodedata
 import sqlite3
 from contextlib import closing
 
-from . import eteint, recipes
+from . import eteint, recipes, cooperation
 
 SHEETS = {"conc-led-resistance":"led", "conc-resistance-puissance":"puissance",
           "conc-regulateur-lineaire":"regulateur", "conc-adc-diviseur":"diviseur"}
@@ -50,6 +51,8 @@ ACEES = {"calcul": ("arithmétique",), "code": ("logique",), "electronique": ("a
          **{m: ("mathématiques IA",) for m in ("scalaire", "activation", "perte", "evaluation")}}
 
 ACEES.update({m:("calculs techniques",) for m in ("transfert","stockage","tension","parallele")})
+for m in ("bases","logiquenum"):
+    ACEES[m] += (cooperation.DOMAIN,)
 
 def web_topics(title, text):
     flat = unicodedata.normalize("NFKD", str(title) + " " + str(text)).encode("ascii", "ignore").decode().lower()
@@ -69,15 +72,15 @@ def web_evidence(store):
         # Lecture bornée, sans toucher ni verrouiller la source en écriture. L'oubli/arrêt est pris en compte à chaque appel.
         with closing(sqlite3.connect(db.resolve().as_uri() + "?mode=ro", uri=True, timeout=1)) as c:
             rows = c.execute("SELECT id,title,substr(text,1,6000) FROM notes WHERE kind='savoir-faire' AND off=0 ORDER BY updated DESC,id DESC LIMIT 300").fetchall()
-            raw = c.execute("SELECT n.id,n.title,substr(n.text,1,12000),l.digest FROM learned l JOIN notes n ON n.id=l.note WHERE n.kind='web automatique' AND n.off=0 ORDER BY l.retrieved DESC LIMIT 300").fetchall()
+            raw = c.execute("SELECT n.id,n.title,substr(n.text,1,14500),l.digest FROM learned l JOIN notes n ON n.id=l.note WHERE n.kind='web automatique' AND n.off=0 ORDER BY l.retrieved DESC LIMIT 300").fetchall()
         digests = set()
         for ident, title, text, digest in raw:
-            if digest in digests:
+            # Une note modifiée localement ne vaut plus comme page collectée.
+            excerpt = text.partition("\n\n")[2]
+            if not excerpt or digest in digests or hashlib.sha256(excerpt.encode()).hexdigest()!=digest:
                 continue
             digests.add(digest)
-            # Ne pas apprendre les mots de l'URL ou de la ligne de provenance.
-            excerpt = text.split("\n\n", 1)[-1]
-            for matter in web_topics(title, excerpt):
+            for matter in web_topics("", excerpt):
                 counts.setdefault(matter,[]).append({"id":ident,"type":"web","preuve":"source non vérifiée"})
         for ident, title, text in rows:
             if title.lower().endswith(" : conclusion") or text.startswith("Conclusion de la lecture") or (title,text) in seen:
@@ -108,7 +111,7 @@ def acee_domains(matter):
 def network_matters(name):
     return {"addition": ("calcul","proportions"), "ohm": ("electronique",),
             "résistances": ("series","electronique"), "parité": ("logiquenum",),
-            "hexadécimal": ("bases",), "parenthèses": ("code",), "inversion": ("texte",)}.get(name, ())
+            "hexadécimal": ("bases",), "parité-hex-somme": ("bases","calcul","logiquenum"), "parenthèses": ("code",), "inversion": ("texte",)}.get(name, ())
 
 
 def web_priority(name, counts):
@@ -116,7 +119,7 @@ def web_priority(name, counts):
         matter = name.split("-")[1]
         return sum(counts.get(m,0) for m in recipes.CHAINS[matter]) if matter in recipes.CHAINS else counts.get(matter,0)
     return sum(counts.get(m,0) for m in {"addition": ("calcul","proportions"), "ohm": ("electronique",),
-                "résistances": ("series","electronique"), "parité": ("logiquenum",), "hexadécimal": ("bases",),
+                "résistances": ("series","electronique"), "parité": ("logiquenum",), "hexadécimal": ("bases",), "parité-hex-somme": ("bases","calcul","logiquenum"),
                 "parenthèses": ("code",), "inversion": ("texte",)}.get(name, ()))
 
 

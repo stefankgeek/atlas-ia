@@ -15,11 +15,31 @@ Conseil: Passe la souris sur ta question pour la modifier, ou régénère la der
 questions: reprendre une discussion ; atlas perd le contexte ; améliorer la cohérence ; retrouver une ancienne discussion ; continue le projet
 mots: mémoire conversation contexte continuité cohérence contradiction version
 voir: poser-question agent-chat
-Atlas garde les échanges récents, puis priorise des extraits de tes anciennes demandes, contraintes et corrections. Il ne considère pas ses anciennes réponses comme des faits vérifiés.
+Si tu écris « cherche la photo » ou « pourquoi ? », Atlas garde la référence dont vous parliez. Il garde les échanges récents, puis priorise des extraits de tes anciennes demandes, contraintes et corrections. Il ne considère pas ses anciennes réponses comme des faits vérifiés.
 Pourquoi: Les longues discussions perdent moins facilement leurs décisions et leurs exigences.
 Comment: Dans « Options », laisse les skills automatiques et la mémoire activés si tu le souhaites. | Pour une autre discussion, demande explicitement « Retrouve notre ancienne discussion sur… » avec un sujet précis. | En mode Performance, une demande de suite peut déclencher une relecture locale supplémentaire si le contexte est suffisant.
 Exemple: « Continue le projet Atlas 0.65.2, garde exactement le visuel ». Les contraintes sont rappelées si elles sont encore pertinentes.
 Conseil: Les discussions exclues et éphémères ne servent pas à récupérer d'autres discussions. Le mode en ligne ne reçoit pas ce rappel local. La relecture signale des contradictions possibles, elle ne garantit pas la vérité et ne modifie pas silencieusement le premier résultat. En mode Économique, aucune génération supplémentaire. L'examen quotidien mesure le rappel déterministe, pas l'intelligence générale du modèle.
+
+## documents-cites | D'où viennent M1, M2 et S1
+questions: que veut dire M1 ; c'est quoi les documents M1 M2 M3 ; d'où viennent les sources d'une réponse ; je ne t'ai pas donné ce document
+mots: source citation document mémoire origine numéro
+voir: importer-documents joindre-fichier memoire-chat internet-chat
+[M1] est un document retrouvé dans ta mémoire locale, [S1] une page lue sur Internet. Un fichier joint porte son nom.
+Pourquoi: Tu sais si une information vient de tes documents, du web ou de l'IA elle-même.
+Comment: Regarde sous la réponse : la ligne « Mémoire utilisée » donne le titre de chaque [M1], [M2]. | Demande « d'où viennent ces documents ? » : Atlas relit l'origine réelle dans ses réponses précédentes. | Pour lui donner un document, ouvre « Mémoire locale », ou joins-le avec le trombone pour un seul message.
+Exemple: « Quels sont les documents M1 et M2 ? » : Atlas donne leur titre et dit s'ils viennent de la mémoire ou du trombone.
+Conseil: Les numéros recommencent à chaque réponse. Si l'IA cite un numéro qui n'existe pas, Atlas te prévient dans « Remarques ».
+
+## photo-originale | Demander une vraie photo ou un brochage
+questions: montre-moi la photo ; chercher une image sur internet ; brochage esp32 ; pinout ; schéma original d'un composant ; l'image n'est pas l'originale
+mots: photo image pinout brochage broche original notice figure composant
+voir: internet-chat pcb-discussion images-vision documents-cites
+Atlas cherche l'image d'origine et l'affiche sous la réponse avec le lien de la page. S'il ne trouve rien de sûr, il le dit.
+Pourquoi: Un dessin inventé par une IA peut te faire brancher un fil au mauvais endroit.
+Comment: Dans « Options », laisse « Internet » sur « Automatique ». | Demande la photo avec la référence exacte. | Ouvre le lien sous l'image pour vérifier la page d'origine.
+Exemple: « Donne-moi la photo du pinout ESP32-WROOM-32 », puis « cherche-la sur Internet » : Atlas garde la référence en tête.
+Conseil: Pour les modules ESP32-WROOM-32 et 32E, Atlas compare les numéros de broche à un tableau vérifié et écrit une correction visible si l'IA se trompe. Une carte de développement a une autre numérotation. Pour les autres composants, vérifie sur la notice du fabricant avant de brancher.
 
 ## calcul-direct | Faire un calcul sans IA
 montre: #prompt
@@ -95,7 +115,7 @@ Ce menu décide si Atlas peut chercher sur le web avant de répondre.
 Pourquoi: Une IA ne connaît pas l'actualité. Une recherche lui donne des pages récentes, citées sous la réponse.
 Comment: Appuie sur « Options », sous la zone de texte. | « Automatique » : Atlas cherche seulement si c'est utile. | « Forcé » : il cherche à chaque fois. | « Approfondie » : plusieurs recherches, jusqu'à 12 pages, puis un rapport. | « Désactivé » : aucune recherche web pour ce message.
 Exemple: « Compare trois aspirateurs robots de cette année » : prends « Approfondie ».
-Conseil: Les mots-clés partent vers un moteur de recherche public. N'y mets rien de confidentiel.
+Conseil: Si tu demandes une recherche alors qu'Internet est désactivé, Atlas le dit au lieu de faire semblant. Les mots-clés partent vers un moteur de recherche public. N'y mets rien de confidentiel.
 
 ## reflexion | Le mode Réflexion
 reglages: use-think
@@ -124,7 +144,7 @@ mots: comprendre dérive hors sujet malentendu fil discussion oublier préciser
 voir: reflexion-automatique retiens-le enseigner-correction ia-se-developpe contexte
 Atlas relit ta demande avant de répondre, garde le début de la discussion en tête et consulte son manuel quand tu parles de lui.
 Comment: Écris comme tu parles : les fautes ne le gênent pas. | S'il est à côté, dis-le simplement : « non, ce n'est pas ce que je demande ». Il repart de ta question, dit ce qu'il a compris et corrige. | Si le deuxième essai est bon, appuie sur « Cette fois c'est bon, retiens-le ».
-Exemple: « comment te donner accès à un dossier ? » : il lit la fiche des accès au lieu d'inventer.
+Exemple: « que sais-tu faire ? » : il lit l'état réel de ton PC, pas la description d'un autre logiciel. « comment te donner accès à un dossier ? » : il lit la fiche des accès au lieu d'inventer.
 Conseil: « Ses progrès » compte les réponses à côté, semaine par semaine. Tes phrases n'y sont jamais gardées.
 
 ## retiens-le | « Cette fois c'est bon, retiens-le »
@@ -145,7 +165,7 @@ Cochée, Atlas cherche dans tes notes et tes documents les passages utiles à ta
 Pourquoi: Il répond avec tes informations à toi, pas seulement avec ce qu'il a appris.
 Comment: Appuie sur « Options », sous la zone de texte. | Laisse la case cochée en général. | Décoche-la pour une réponse neutre, sans tes notes.
 Exemple: « Quelles sont les conventions de mon projet ? » a besoin de la mémoire.
-Conseil: Une page lue sur le web n'est jointe que si elle partage plusieurs mots avec ta question. Les titres utilisés sont sous la réponse. Si une note n'a rien à y faire, supprime-la dans « Mémoire locale », ou décoche la case.
+Conseil: Une page lue sur le web n'est jointe que si elle partage plusieurs mots avec ta question. Si tu cites une référence, comme « ESP32 », un document qui n'en parle pas est écarté. Les titres utilisés sont sous la réponse. Si une note n'a rien à y faire, supprime-la dans « Mémoire locale », ou décoche la case.
 
 ## non-censure | Le niveau : Normal, Non censuré ou Extrême
 reglages: freedom

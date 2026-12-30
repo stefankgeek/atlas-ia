@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 285 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 122 mots.
+Les 289 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 122 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -11,7 +11,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 ## Sommaire
 
 - **[Bien démarrer](#theme-01_demarrer)** : [Par où commencer ?](#premiers-pas), [Où se trouve chaque outil ?](#menu), [Choisir les couleurs d'Atlas](#apparence), [Choisir le dossier des téléchargements](#telechargements-reglages), [Le Mode expert](#mode-expert), [Configuration : la puissance d'Atlas](#configuration), [Choisir quand Atlas apprend](#configuration-apprentissage), [Extrême : apprendre sans pause](#extreme), [Changer de puissance à certaines heures](#configuration-horaire), [Protéger mon PC de la chaleur](#protection-pc), [Garder Windows fluide](#windows-fluide), [Tout arrêter d'un coup](#tout-arreter), [Tout installer en une fois](#tout-installer), [Vérifier et réparer Atlas](#verifier-reparer), [L'adresse IP de ce PC](#adresse-ip), [Une seule fenêtre d'Atlas à la fois](#une-seule-fenetre), [L'adresse et le port de l'interface d'Atlas](#adresse-interface), [Où sont mes données ?](#dossier-donnees), [Sauvegarder mes données](#sauvegarder), [Mettre Atlas à jour](#mises-a-jour), [Le fichier .env](#jeton-github), [Les jauges CPU, GPU, RAM et VRAM](#charge-pc), [Le noyau : tes appareils et ce qu'ils font](#noyau), [Atlas Neural Live : voir Atlas travailler en 3D](#neural-live), [Voir ce que fait Atlas en direct](#activite), [La fenêtre noire qui s'ouvre avec Atlas](#fenetre-noire), [Désinstaller Atlas](#desinstaller), [Reprendre mes données après une réinstallation](#reprendre-donnees)
-- **[Le chat](#theme-02_chat)** : [Poser une question](#poser-question), [Garder le fil d'une discussion](#coherence-discussion), [Faire un calcul sans IA](#calcul-direct), [Ouvrir et cacher les options du message](#options-message), [Choisir l'IA qui répond](#modele-chat), [Mode Généraliste ou Développeur](#mode-chat), [Style de réponse](#style-reponse), [Agents et skills dans le chat](#agent-chat), [Recherche Internet dans le chat](#internet-chat), [Le mode Réflexion](#reflexion), [La réflexion automatique](#reflexion-automatique), [Quand Atlas répond à côté](#comprendre-demande), [« Cette fois c'est bon, retiens-le »](#retiens-le), [La case Mémoire](#memoire-chat), [Le niveau : Normal, Non censuré ou Extrême](#non-censure), [La case Connecteurs](#connecteurs-chat), [La case Experts réseau](#experts-reseau), [Le travail à plusieurs](#travail-a-plusieurs), [Joindre un fichier ou une image](#joindre-fichier), [Quels fichiers Atlas sait lire et créer](#formats-fichiers), [Créer un PDF, un Word ou une archive](#creer-document), [Télécharger un fichier, compressé ou non](#telecharger), [Ouvrir un fichier protégé par un mot de passe](#fichier-protege), [Faire lire une image à Atlas](#images-vision), [Retenir ce que montre une image](#retenir-image), [Dicter et écouter les réponses](#dicter), [Installer une belle voix](#belles-voix), [Changer ou désinstaller la voix](#changer-voix), [Faire lire Atlas avec ma voix](#ma-voix), [Mes fichiers](#mes-fichiers), [Retrouver une conversation](#retrouver-conversation), [Exporter ou supprimer une conversation](#exporter-conversation), [Ouvrir le code à droite](#code-a-droite), [Le panneau d'aperçu](#apercu-artefact), [Une conversation éphémère](#conversation-ephemere), [Partager une conversation](#partager-conversation)
+- **[Le chat](#theme-02_chat)** : [Poser une question](#poser-question), [Garder le fil d'une discussion](#coherence-discussion), [D'où viennent M1, M2 et S1](#documents-cites), [Demander une vraie photo ou un brochage](#photo-originale), [Faire un calcul sans IA](#calcul-direct), [Ouvrir et cacher les options du message](#options-message), [Choisir l'IA qui répond](#modele-chat), [Mode Généraliste ou Développeur](#mode-chat), [Style de réponse](#style-reponse), [Agents et skills dans le chat](#agent-chat), [Recherche Internet dans le chat](#internet-chat), [Le mode Réflexion](#reflexion), [La réflexion automatique](#reflexion-automatique), [Quand Atlas répond à côté](#comprendre-demande), [« Cette fois c'est bon, retiens-le »](#retiens-le), [La case Mémoire](#memoire-chat), [Le niveau : Normal, Non censuré ou Extrême](#non-censure), [La case Connecteurs](#connecteurs-chat), [La case Experts réseau](#experts-reseau), [Le travail à plusieurs](#travail-a-plusieurs), [Joindre un fichier ou une image](#joindre-fichier), [Quels fichiers Atlas sait lire et créer](#formats-fichiers), [Créer un PDF, un Word ou une archive](#creer-document), [Télécharger un fichier, compressé ou non](#telecharger), [Ouvrir un fichier protégé par un mot de passe](#fichier-protege), [Faire lire une image à Atlas](#images-vision), [Retenir ce que montre une image](#retenir-image), [Dicter et écouter les réponses](#dicter), [Installer une belle voix](#belles-voix), [Changer ou désinstaller la voix](#changer-voix), [Faire lire Atlas avec ma voix](#ma-voix), [Mes fichiers](#mes-fichiers), [Retrouver une conversation](#retrouver-conversation), [Exporter ou supprimer une conversation](#exporter-conversation), [Ouvrir le code à droite](#code-a-droite), [Le panneau d'aperçu](#apercu-artefact), [Une conversation éphémère](#conversation-ephemere), [Partager une conversation](#partager-conversation)
 - **[Pages web et sites](#theme-02b_pages)** : [Créer une belle page web](#page-web), [Changer le style et les couleurs d'une page](#page-style), [S'inspirer d'un site que tu aimes](#page-ambiance), [Modifier une page à la souris](#page-retoucher), [Vérifier qu'une page est lisible](#page-controle), [Faire un site de plusieurs pages](#page-site)
 - **[Modèles et moteur local](#theme-03_modeles)** : [Choisir et installer une IA locale](#catalogue), [Choisir la meilleure IA pour mon PC](#meilleure-ia), [Chercher une autre IA](#chercher-ia), [Les bits : la précision de ton IA](#bits-ia), [Ajouter une source d'IA](#sources-ia), [Le second moteur : Qwen4 et les IA en plusieurs fichiers](#second-moteur), [Utiliser une IA déjà sur un disque](#ajouter-gguf), [Mettre à jour mes IA](#maj-ia), [Garder les fichiers d'origine des IA](#fichiers-origine), [Mes IA installées](#mes-ia), [Retrouver mes IA sur un nouveau PC](#ia-nouveau-pc), [Choisir l'IA par défaut](#ia-par-defaut), [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi), [Donner une IA à un sujet](#ia-par-sujet), [Comparer deux IA](#comparer-ia), [Supprimer une IA du PC](#supprimer-ia), [Le moteur Ollama](#moteur-ollama), [Le matériel détecté](#materiel-detecte), [Choisir la carte graphique](#carte-graphique), [Vulkan ou ROCm pour les cartes AMD](#moteur-amd), [Économiser la mémoire de la carte](#economie-vram), [Mesurer la vitesse de l'IA](#mesurer-vitesse), [Installer un modèle précis](#installer-par-nom), [Contexte maximal](#contexte), [Réponse maximale](#reponse-maximale)
 - **[IA en ligne](#theme-04_en_ligne)** : [Autoriser ou couper les IA en ligne](#enligne-activer), [Ajouter la clé d'un hébergeur gratuit](#cle-hebergeur), [Le Routeur Atlas](#routeur), [Les limites gratuites](#quotas), [Les leçons apprises en ligne](#lecons)
@@ -24,7 +24,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 - **[Explorateur et apprentissage web](#theme-09_web)** : [Apprendre un site entier](#apprendre-site), [Suivre la lecture d'un site](#apprendre-site-suivi), [Régler la lecture des sites](#apprendre-site-reglages), [Lancer une exploration](#explorateur-lancer), [Explorer régulièrement](#explorateur-horaires), [Les sites permis et interdits](#explorateur-sites), [Limiter le nombre de pages](#explorateur-pages), [La veille automatique (Apprentissage web)](#veille), [La lecture approfondie de tes thèmes](#veille-profonde), [Suivre ce qu'Atlas étudie](#veille-suivi), [Le rythme de la veille](#veille-rythme)
 - **[Professeur et examen](#theme-10_professeur)** : [Lancer une séance du Professeur](#professeur-seance), [Choisir la bonne réponse](#professeur-trancher), [Régler les séances](#professeur-regler), [Passer un examen](#examen-passer), [Régler l'examen](#examen-regler), [Ajouter mes propres questions](#ajouter-question-examen)
 - **[Modèle Atlas et entraînement](#theme-11_entrainement)** : [Installer le modèle Atlas](#modele-atlas), [Enseigner une correction](#enseigner-correction), [Entraîner avec ma mémoire](#entrainer-memoire), [Entraîner une grande IA sans grosse carte](#entrainer-morceaux), [Préparer les poids et les modules](#poids-prepares), [L'entraînement automatique](#evolution-auto), [Étapes, exemples et progrès minimal](#entrainement-limites), [Les versions du modèle](#versions-modele)
-- **[Intelligence évolutive](#theme-12_evolutive)** : [Comment ton IA se développe, et comment t'en rendre compte](#ia-se-developpe), [Elle s'invente des exercices et se règle seule](#exercices-inventes), [Les modes de l'intelligence évolutive](#evolutive-mode), [Pause et arrêt d'urgence](#evolutive-urgence), [ACEE : raisonner sans modèle de langage](#acee), [DNGE et ANRE : créer des réseaux](#dnge-anre), [Guardian : protéger le PC](#limites-guardian), [Le rapport du jour](#rapport-jour)
+- **[Intelligence évolutive](#theme-12_evolutive)** : [Comment ton IA se développe, et comment t'en rendre compte](#ia-se-developpe), [Elle s'invente des exercices et se règle seule](#exercices-inventes), [Les modes de l'intelligence évolutive](#evolutive-mode), [Pause et arrêt d'urgence](#evolutive-urgence), [ACEE : raisonner sans modèle de langage](#acee), [DNGE et ANRE : créer des réseaux](#dnge-anre), [Guardian : protéger le PC](#limites-guardian), [Le rapport du jour](#rapport-jour), [Comment Atlas compose plusieurs compétences sans LLM](#cooperation-native), [Comment employer le routeur appris et les savoir-faire natifs](#intelligence-native)
 - **[Labo sécurité](#theme-13_labo)** : [Contrôler un appareil ou un site](#labo-appareils), [Chercher des failles dans mon code](#labo-code), [Comprendre un fichier inconnu](#labo-fichier), [Lire un rapport](#labo-rapports), [Les défis](#labo-defis)
 - **[Laboratoire neuronal](#theme-13b_labo_neuronal)** : [Fabriquer une variante d'une IA](#labo-neuronal), [Alléger une IA](#alleger-ia), [Mélanger deux IA](#melanger-ia), [Essayer une nouvelle architecture](#retirer-couches), [Savoir si une IA est meilleure](#noter-ia), [Utiliser une variante, ou revenir en arrière](#adopter-variante), [Les outils étudiés pour le labo](#outils-labo)
 - **[Plusieurs machines](#theme-14_reseau)** : [Activer ou désactiver un PC relié](#reseau-calcul), [Inscrire une machine à la main](#inscrire-machine), [Les ports utilisés par Atlas](#ports-reseau), [Limiter les ressources de ce PC](#cluster-ressources), [Brancher un autre moteur local](#moteur-externe), [Entraîner sur plusieurs PC](#cluster-entrainement), [Répartir un seul modèle sur plusieurs PC](#modele-reparti), [Configurer un rig : nom, adresse et cartes](#rig-reseau), [Budgets de mémoire du rig](#rig-memoire), [Atlas sur un téléphone Android](#android), [Utiliser Atlas depuis ton téléphone](#telephone-atlas), [Ce que ton téléphone a le droit de faire](#telephone-securite)
@@ -668,7 +668,7 @@ Voir aussi : [Ouvrir et cacher les options du message](#options-message) · [Cho
 <a name="coherence-discussion"></a>
 ### Garder le fil d'une discussion
 
-Atlas garde les échanges récents, puis priorise des extraits de tes anciennes demandes, contraintes et corrections. Il ne considère pas ses anciennes réponses comme des faits vérifiés.
+Si tu écris « cherche la photo » ou « pourquoi ? », Atlas garde la référence dont vous parliez. Il garde les échanges récents, puis priorise des extraits de tes anciennes demandes, contraintes et corrections. Il ne considère pas ses anciennes réponses comme des faits vérifiés.
 
 **Pourquoi ?** Les longues discussions perdent moins facilement leurs décisions et leurs exigences.
 
@@ -683,6 +683,44 @@ Atlas garde les échanges récents, puis priorise des extraits de tes anciennes 
 **Conseil** : Les discussions exclues et éphémères ne servent pas à récupérer d'autres discussions. Le mode en ligne ne reçoit pas ce rappel local. La relecture signale des contradictions possibles, elle ne garantit pas la vérité et ne modifie pas silencieusement le premier résultat. En mode Économique, aucune génération supplémentaire. L'examen quotidien mesure le rappel déterministe, pas l'intelligence générale du modèle.
 
 Voir aussi : [Poser une question](#poser-question) · [Agents et skills dans le chat](#agent-chat)
+
+<a name="documents-cites"></a>
+### D'où viennent M1, M2 et S1
+
+\[M1\] est un document retrouvé dans ta mémoire locale, \[S1\] une page lue sur Internet. Un fichier joint porte son nom.
+
+**Pourquoi ?** Tu sais si une information vient de tes documents, du web ou de l'IA elle-même.
+
+**Comment faire**
+
+- Regarde sous la réponse : la ligne « Mémoire utilisée » donne le titre de chaque \[M1\], \[M2\].
+- Demande « d'où viennent ces documents ? » : Atlas relit l'origine réelle dans ses réponses précédentes.
+- Pour lui donner un document, ouvre « Mémoire locale », ou joins-le avec le trombone pour un seul message.
+
+**Exemple** : « Quels sont les documents M1 et M2 ? » : Atlas donne leur titre et dit s'ils viennent de la mémoire ou du trombone.
+
+**Conseil** : Les numéros recommencent à chaque réponse. Si l'IA cite un numéro qui n'existe pas, Atlas te prévient dans « Remarques ».
+
+Voir aussi : [Importer des documents](#importer-documents) · [Joindre un fichier ou une image](#joindre-fichier) · [La case Mémoire](#memoire-chat) · [Recherche Internet dans le chat](#internet-chat)
+
+<a name="photo-originale"></a>
+### Demander une vraie photo ou un brochage
+
+Atlas cherche l'image d'origine et l'affiche sous la réponse avec le lien de la page. S'il ne trouve rien de sûr, il le dit.
+
+**Pourquoi ?** Un dessin inventé par une IA peut te faire brancher un fil au mauvais endroit.
+
+**Comment faire**
+
+- Dans « Options », laisse « Internet » sur « Automatique ».
+- Demande la photo avec la référence exacte.
+- Ouvre le lien sous l'image pour vérifier la page d'origine.
+
+**Exemple** : « Donne-moi la photo du pinout ESP32-WROOM-32 », puis « cherche-la sur Internet » : Atlas garde la référence en tête.
+
+**Conseil** : Pour les modules ESP32-WROOM-32 et 32E, Atlas compare les numéros de broche à un tableau vérifié et écrit une correction visible si l'IA se trompe. Une carte de développement a une autre numérotation. Pour les autres composants, vérifie sur la notice du fabricant avant de brancher.
+
+Voir aussi : [Recherche Internet dans le chat](#internet-chat) · [Créer un PCB dans la discussion](#pcb-discussion) · [Faire lire une image à Atlas](#images-vision) · [D'où viennent M1, M2 et S1](#documents-cites)
 
 <a name="calcul-direct"></a>
 ### Faire un calcul sans IA
@@ -822,7 +860,7 @@ Ce menu décide si Atlas peut chercher sur le web avant de répondre.
 
 **Exemple** : « Compare trois aspirateurs robots de cette année » : prends « Approfondie ».
 
-**Conseil** : Les mots-clés partent vers un moteur de recherche public. N'y mets rien de confidentiel.
+**Conseil** : Si tu demandes une recherche alors qu'Internet est désactivé, Atlas le dit au lieu de faire semblant. Les mots-clés partent vers un moteur de recherche public. N'y mets rien de confidentiel.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/internet-chat.webp" alt="Capture : Recherche Internet dans le chat" width="620">
 
@@ -877,7 +915,7 @@ Atlas relit ta demande avant de répondre, garde le début de la discussion en t
 - S'il est à côté, dis-le simplement : « non, ce n'est pas ce que je demande ». Il repart de ta question, dit ce qu'il a compris et corrige.
 - Si le deuxième essai est bon, appuie sur « Cette fois c'est bon, retiens-le ».
 
-**Exemple** : « comment te donner accès à un dossier ? » : il lit la fiche des accès au lieu d'inventer.
+**Exemple** : « que sais-tu faire ? » : il lit l'état réel de ton PC, pas la description d'un autre logiciel. « comment te donner accès à un dossier ? » : il lit la fiche des accès au lieu d'inventer.
 
 **Conseil** : « Ses progrès » compte les réponses à côté, semaine par semaine. Tes phrases n'y sont jamais gardées.
 
@@ -917,7 +955,7 @@ Cochée, Atlas cherche dans tes notes et tes documents les passages utiles à ta
 
 **Exemple** : « Quelles sont les conventions de mon projet ? » a besoin de la mémoire.
 
-**Conseil** : Une page lue sur le web n'est jointe que si elle partage plusieurs mots avec ta question. Les titres utilisés sont sous la réponse. Si une note n'a rien à y faire, supprime-la dans « Mémoire locale », ou décoche la case.
+**Conseil** : Une page lue sur le web n'est jointe que si elle partage plusieurs mots avec ta question. Si tu cites une référence, comme « ESP32 », un document qui n'en parle pas est écarté. Les titres utilisés sont sous la réponse. Si une note n'a rien à y faire, supprime-la dans « Mémoire locale », ou décoche la case.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/memoire-chat.webp" alt="Capture : La case Mémoire" width="620">
 
@@ -3867,6 +3905,44 @@ Le rapport résume ce que les moteurs ont appris, créé et rejeté dans la jour
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/rapport-jour.webp" alt="Capture : Le rapport du jour" width="620">
 
 Voir aussi : [ACEE : raisonner sans modèle de langage](#acee) · [DNGE et ANRE : créer des réseaux](#dnge-anre)
+
+<a name="cooperation-native"></a>
+### Comment Atlas compose plusieurs compétences sans LLM
+
+En mode Indépendance stricte, Atlas compose des calculs bornés. Les compétences peuvent transmettre leurs résultats à une autre étape, avec une vérification exacte : ce ne sont pas des synapses nouvellement entraînées.
+
+**Comment faire**
+
+- Dans le chat, écris « Convertis 0x2A en décimal puis ajoute 5 ».
+- Pour une chaîne explicite, écris « Chaîne native : » suivi d'une liste JSON d'étapes operation et arguments, par exemple \[{"operation":"hex","arguments":\["0x2A"\]},{"operation":"addition","arguments":\["\$1",5\]}\]. Les références \$1 à \$8 désignent les résultats antérieurs. Opérations : hex, addition, ohm, parite, inversion.
+- « Projet natif : » accepte le même objet etapes et validation que Programme natif, ou entrainement et validation de la synthèse par exemples, puis propose traitement.py, main.py et test\_traitement.py après validation. Aucun fichier du PC n'est modifié.
+- Dans « Ses progrès », le contrôle quotidien de chaînes affiche les bonnes réponses et les refus attendus. « Examen externe natif : » accepte 3 à 32 contrôles sous forme de liste JSON {etapes, attendu}, sans entraîner ni modifier la mémoire évolutive.
+- « Bilan autonomie native » affiche ce dernier contrôle si la mémoire est autorisée.
+
+**Exemple** : Convertis 0x2A en décimal puis ajoute 5 : 47.
+
+**Conseil** : La voie neuronale n'est annoncée que si l'expert actif a effectivement publié le résultat vérifié. Sinon Atlas effectue un calcul exact. Le nouveau réseau de parité d'une somme hexadécimale est une tâche d'entraînement séparée ; les examens des chaînes ne sont pas un score d'intelligence générale.
+
+Voir aussi : [Comment ton IA se développe, et comment t'en rendre compte](#ia-se-developpe) · [Elle s'invente des exercices et se règle seule](#exercices-inventes)
+
+<a name="intelligence-native"></a>
+### Comment employer le routeur appris et les savoir-faire natifs
+
+Dans le mode Indépendance stricte, le routeur apprend à classer cinq opérations à partir de formulations françaises et anglaises. Il s'entraîne dans Guardian sur CPU, sans LLM, puis n'est activé que si les contrôles réservés réussissent. La fusion automatique de deux réseaux de même architecture et même matière est essayée au plus une fois par semaine et gardée seulement si la validation progresse sans régression scellée. « Synthèse native : batterie lithium ; sécurité ; capacité » recherche séparément chaque aspect dans les notes actives. Les extraits sont cités, et les aspects absents signalés ; sans mémoire autorisée la recherche est bloquée. « Graphe de programme natif : » accepte en JSON noeuds (nom, source, etapes), sortie (liste des noms), validation (au moins trois couples entrée/résultats). Les nœuds référencent uniquement une source antérieure ou entree, et emploient les opérations du programme natif. Aucun fichier écrit. « Examen d’autonomie natif : » accepte quatre à 32 objets moteur, entree, attendu (moteurs chaîne, langage, causal et programme, null pour un rejet attendu). Les résultats par moteur distinguent les abstentions des moteurs indisponibles ; le jeu externe n'est pas réutilisé pour apprendre. Le contrôle quotidien est distinct, synthétique. DNGE expérimente aussi la division d'une couche dense en deux groupes entraînés séparément, puis recomposés : même architecture et aucun neurone neuf. Le réseau parent reste conservé. Dans l'entraînement en commun, une médiane validée localement peut éviter une dégradation de la moyenne des contributions. DNGE expérimente aussi un transfert entre architectures différentes sur une même matière : un réseau archivé guide un candidat par distillation. Le carnet compare le réseau actif, un témoin entraîné sans imitation et le candidat. Seul un gain validé sans régression scellée autorise l'activation. CPU uniquement pour cette expérience, sans Ollama. Comparaison native : « Compare disque SSD et disque HDD sur vitesse » ou « Compare disk SSD with disk HDD regarding speed ». Atlas relit les extraits des deux sujets, identifie les données manquantes et cite les preuves locales ; il ne déclare pas de gagnant. « Et sur capacité ? » reprend les deux sujets dans la même discussion autorisée. La synthèse de fonctions sur exemples cherche aussi, en cas d'échec de sa grammaire initiale, une condition numérique et deux branches. L'examen externe accepte désormais le moteur fonction, dont entree contient exemples (entrainement, validation) et entree (nouvelle liste d'arguments distincte des exemples), et attendu reste le résultat externe. Dans l'entraînement en commun de plusieurs appareils, si la moyenne, la médiane et les contributions individuelles ne progressent pas, Atlas peut essayer une fraction de la mise à jour commune. Le carnet indique le pas fédéré retenu ; aucune baisse du score de validation n'est acceptée. Pour une matière dont le réseau est presque parfaitement maîtrisé, Atlas teste aussi une architecture plus petite, avec et sans distillation du parent. Cette expérience exige une réduction réelle des paramètres et aucun recul sur la validation et le meilleur test scellé. Le parent reste disponible. La RAM estimée n'est pas une mesure de consommation réelle. « Question documentée : capacitor electrical energy » ou « What is a capacitor? », « ¿Qué es un condensador? », « Was ist ein Kondensator? » recherche des passages locaux contenant tous les termes du sujet, sans traduction ni invention. Les hôtes distincts ne garantissent pas des sources indépendantes. Le curriculum ignore les pages dont le corps ne correspond plus à l'empreinte collectée. Dans les programmes natifs, sort accepte asc ou desc (entiers), take un nombre de 0 à 64 et group-count un champ texte (sortie liste de clé et nombre). Le concours distribué peut archiver une architecture alternative validée au lieu de la perdre ; elle reste inactive pour servir de donneur. Dans l'examen externe, le moteur document accepte entree avec question et extraits (liste de phrases) : attendu contient langue, sujet, extraits, ou null. Le bilan distingue couverture, réponses justes, refus attendus et stabilité du modèle ; il ne constitue pas un score d'intelligence générale.
+
+**Comment faire**
+
+- Active l'intelligence évolutive et attends le contrôle quotidien visible dans « Ses progrès ».
+- Dans le chat strict, écris « Plan appris : convertis 0x2a en décimal puis ajoute 5 au résultat puis parité du résultat ». Une clause non reconnue arrête le plan entier.
+- « Modèle causal natif : » accepte un objet JSON avec variables (nom, parents, p), requete, observation et intervention. Le calcul exact distingue une observation d'une intervention. Les relations sont des hypothèses fournies, pas des faits découverts.
+- « Mémorise un savoir-faire natif : » accepte un objet JSON nom, entrainement, validation, avec quatre à seize exemples d'entraînement et deux à seize réservés. Entrées entières, sorties entières ou booléennes. Le skill est créé dans ta bibliothèque habituelle, sans écraser un autre.
+- « Utilise un savoir-faire natif : » accepte nom et entrees. Les contrôles sont revérifiés avant chaque calcul. Sans mémoire autorisée aucun skill n'est enregistré ou lu. Éteins ou supprime le skill dans la bibliothèque pour empêcher sa réutilisation.
+
+**Exemple** : Mémorise un savoir-faire natif : {"nom":"increment","entrainement":\[\[\[1\],2\],\[\[2\],3\],\[\[3\],4\],\[\[4\],5\]\],"validation":\[\[\[5\],6\],\[\[6\],7\]\]} ; puis Utilise un savoir-faire natif : {"nom":"increment","entrees":\[10\]} donne 11.
+
+**Conseil** : Le contrôle du routeur mesure des plans typés et des refus attendus sur un petit corpus réservé, pas la compréhension universelle. La fusion de poids reste limitée aux architectures identiques ; la distillation peut transférer des sorties entre architectures différentes de même matière. Les savoir-faire validés sur quelques exemples ne sont pas prouvés pour tous les cas.
+
+Voir aussi : [Comment Atlas compose plusieurs compétences sans LLM](#cooperation-native) · [Comment ton IA se développe, et comment t'en rendre compte](#ia-se-developpe)
 
 <a name="theme-13_labo"></a>
 ## Labo sécurité

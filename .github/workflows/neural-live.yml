@@ -7,6 +7,11 @@ on:
     branches: ["claude/**"]
     paths:
       - "Atlas_Transfert_Claude/atlas/neural_live/**"
+      - "Atlas_Transfert_Claude/atlas/evolutive/dnge.py"
+      - "Atlas_Transfert_Claude/atlas/evolutive/tasks_data.py"
+      - "Atlas_Transfert_Claude/atlas/evolutive/cooperation.py"
+      - "Atlas_Transfert_Claude/atlas/static/app.js"
+      - "Atlas_Transfert_Claude/atlas/static/index.html"
       - "Atlas_Transfert_Claude/atlas/static/neural*"
       - "bureau/src-tauri/**"
       - "outils/test_neural_live.py"
@@ -15,6 +20,11 @@ on:
   pull_request:
     paths:
       - "Atlas_Transfert_Claude/atlas/neural_live/**"
+      - "Atlas_Transfert_Claude/atlas/evolutive/dnge.py"
+      - "Atlas_Transfert_Claude/atlas/evolutive/tasks_data.py"
+      - "Atlas_Transfert_Claude/atlas/evolutive/cooperation.py"
+      - "Atlas_Transfert_Claude/atlas/static/app.js"
+      - "Atlas_Transfert_Claude/atlas/static/index.html"
       - "Atlas_Transfert_Claude/atlas/static/neural*"
       - "bureau/src-tauri/**"
       - "outils/test_neural_live.py"

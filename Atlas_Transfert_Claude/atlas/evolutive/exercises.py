@@ -9,7 +9,7 @@ import hashlib
 import random
 import string
 
-from . import recipes, technical
+from . import recipes, technical, cooperation
 
 SEALED_BASE = 10 ** 12
 SEALED_SIZE = 50
@@ -151,7 +151,7 @@ def ml_math(rng, level):
 
 DOMAINS = {"arithmétique": (arithmetic, 5), "suites": (sequences, 5), "logique": (logic, 4), "comparaison": (comparison, 4),
            # v0.8.5 : nouveaux domaines ouverts à ACEE (chacun doit être validé sur son propre jeu scellé).
-           "pourcentages": (percent, 4), "équations": (equations, 3), "tri": (sorting, 4), "comptage": (counting, 4), "mathématiques IA": (ml_math, 5), technical.DOMAIN: (technical.exercise, 5), recipes.DOMAIN: (recipes.exercise,5)}
+           "pourcentages": (percent, 4), "équations": (equations, 3), "tri": (sorting, 4), "comptage": (counting, 4), "mathématiques IA": (ml_math, 5), technical.DOMAIN: (technical.exercise, 5), recipes.DOMAIN: (recipes.exercise,5), cooperation.DOMAIN:(cooperation.exercise,3)}
 
 
 def make(domain, level, seed):

@@ -345,7 +345,13 @@ function renderMessage(msg){
     if(meta.auto_think)body.append(el("p","meta","Demande difficile : Atlas a réfléchi avant de répondre"));
     if(meta.manual?.length)body.append(el("p","meta","Vérifié dans le manuel d'Atlas"));
     if(meta.misread&&!meta.online)body.append(keepRight(msg));
-    if(meta.memory?.length)body.append(el("p","meta","Mémoire utilisée : "+[...new Set(meta.memory.map(x=>x.title))].join(" · ")));
+    if(meta.pictures?.length){
+      const box=el("div","file-tiles"+(meta.pictures.length===1?" single":""));box.append(...meta.pictures.map(p=>fileTile(p.file)));body.append(box);
+      const from=el("p","meta","Images trouvées par Atlas : ");
+      meta.pictures.forEach((p,i)=>{if(i)from.append(" · ");if(/^https?:/.test(p.page)){const a=el("a","",p.title+" ("+p.host+")");a.href=p.page;a.target="_blank";a.rel="noopener noreferrer";from.append(a)}else from.append(p.title)});
+      body.append(from);
+    }
+    if(meta.memory?.length)body.append(el("p","meta","Mémoire utilisée : "+meta.memory.map((x,i)=>"[M"+(i+1)+"] "+x.title).join(" · ")));
     if(meta.warnings?.length){
       const details=el("details","meta warning");details.append(el("summary","","Remarques ("+meta.warnings.length+")"));
       for(const w of meta.warnings)details.append(el("p","",w));body.append(details);
@@ -2961,6 +2967,10 @@ async function renderProgres(){
     if(cognitive.compréhension_native){const b=cognitive.compréhension_native;p.append(el("p","hint",`Interprète appris (intentions et sujets) : ${b.correct}/${b.total} corrects, ${b.réponses}/${b.total} réponses ; ${b.abstentions}/${b.hors_domaine} abstentions hors domaine. ${b.exemples} exemples d'entraînement, ${b.sujets_web} sujets web. ${b.candidat_validé?"Candidat validé":b.repli_initial?"Candidat rejeté, modèle initial conservé":"Candidat rejeté"}. Contrôle limité, pas intelligence générale.`));}
     if(cognitive.déclarations_web?.état==="extraits non vérifiés"){const b=cognitive.déclarations_web;p.append(el("p","hint",`Dernier bilan web : ${b.déclarations} déclarations simples, ${b.règles??0} règles universelles déclarées, ${b.sigles??0} développements de sigles, ${b.oppositions} oppositions lexicales, ${b.pages} pages distinctes. Pas de faits vérifiés.`));}
     if(cognitive.program_language){const b=cognitive.program_language;p.append(el("p","hint",`Compréhension de demandes Python : ${b.correct??0}/${b.total??0} reformulations correctes, ${b.abstentions??0}/${b.hors_domaine??0} abstentions. ${b.actif?"Interprète actif":"Interprète non validé"} ; domaine limité.`));}
+    if(cognitive.routeur_appris){const b=cognitive.routeur_appris;p.append(el("p","hint",`Routeur appris : ${b.correct}/${b.total} plans typés corrects, ${b.abstentions}/${b.hors_domaine} rejets attendus ; ${b.actif?"validé":"non validé"}. Test réservé sur cinq compétences, pas compréhension générale.`));}
+    if(cognitive.examen_multimoteur){const b=cognitive.examen_multimoteur;p.append(el("p","hint",`Contrôle multimoteur interne : ${b.correct}/${b.total} corrects · ${Object.entries(b.moteurs||{}).map(([k,v])=>k+" "+v.correct+"/"+v.total).join(" · ")}. Ce n’est pas un examen général.`));}
+    if(cognitive.raisonnement_causal){const b=cognitive.raisonnement_causal;p.append(el("p","hint",`Inférence causale binaire : ${b.correct}/${b.total} contrôles synthétiques corrects. Les relations restent des hypothèses fournies.`));}
+    if(cognitive.coopération_native){const b=cognitive.coopération_native;p.append(el("p","hint",`Chaînes de compétences natives : ${b.correct}/${b.total} contrôles symboliques corrects, ${b.abstentions}/${b.hors_domaine} rejets attendus. Contrôle borné, pas un score neuronal général (${b.jour}).`));}
     if(cognitive.benchmark_projets){const b=cognitive.benchmark_projets;p.append(el("p","hint",`Mini-applications de données : ${b.correct}/${b.total} validées sur ${b.cas} cas synthétiques ; pas de validation de logiciels généraux.`));}
     if(cognitive.benchmark_synthese){const b=cognitive.benchmark_synthese;p.append(el("p","hint",`Synthèse par exemples : ${b.correct}/${b.total} fonctions validées sur des exemples réservés ; grammaire bornée.`));}
     if(cognitive.benchmark_pipeline){const b=cognitive.benchmark_pipeline;p.append(el("p","hint",`Composition Python : ${b.correct}/${b.total} contrôles, ${b.compositions} compositions du registre fermé. ${b.alternatives_total?`${b.alternatives_correct}/${b.alternatives_total} contrôles des variantes de repli.`:""}`));}
