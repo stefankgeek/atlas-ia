@@ -310,7 +310,7 @@ class TestGuardian(unittest.TestCase):
     def test_pause_pendant_utilisation(self):
         sleeper = [sys.executable, "-c", "import time\nwhile True: time.sleep(1)"]
         g, th, _ = self.run_guardian({"pause_when_user_active": True, "os_reserve_ram_gib": 0, "disk_reserve_gib": 0, "pause_on_battery": False}, sleeper, 2)
-        response = g.command({"cmd": "user_active", "seconds": 3})
+        response = g.command({"cmd": "user_active", "seconds": 30})   # large : une machine lente ne doit pas dépasser le délai avant la vérification
         self.assertEqual(response["status"]["state"], "en pause")
         self.assertIn("tu utilises ATLAS : priorité à ta demande", response["status"]["pause_reasons"])
         time.sleep(1)
