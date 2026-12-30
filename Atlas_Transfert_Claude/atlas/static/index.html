@@ -1715,7 +1715,7 @@ docs.ollama.com"></textarea></label>
         <label class="field">Dossier existant (chemin absolu)<span class="path-row"><input id="vault-path" placeholder="Z:\Atlas ou \\NAS\Atlas"><button id="vault-pick" type="button" class="secondary">Parcourir</button></span></label>
         <div class="form-grid">
           <label class="field">Quota de bibliothèque (Gio)<input id="vault-budget" type="number" min="1" title="Place maximale qu'Atlas peut occuper sur cette destination. Arrivé au quota, il ne copie plus rien."></label>
-          <label class="field">Synchronisation (minutes)<input id="vault-interval" type="number" min="5"></label>
+          <label class="field">Synchronisation (minutes)<input id="vault-interval" type="number" min="5" title="Temps entre la fin d'une sauvegarde et le début de la suivante."></label>
           <label class="field">Nombre maximum de sources Web<input id="vault-sources" type="number" min="250" max="1000000"></label>
           <label class="field">Versions historiques à garder<input id="vault-history" type="number" min="0" max="30" value="3" title="Chaque version garde une base complète, et une seconde avec la sauvegarde portable. 0 : seulement la dernière sauvegarde."></label>
         </div>

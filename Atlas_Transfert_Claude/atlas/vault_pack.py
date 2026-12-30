@@ -7,6 +7,7 @@ import json
 import os
 import shutil
 import sqlite3
+import time
 from contextlib import closing
 from pathlib import Path, PurePosixPath, PureWindowsPath
 
@@ -94,16 +95,20 @@ def _copy_stable(source, target, check, pace):
             check()
             h.update(chunk)
             pace()
-    return h.hexdigest(), target.stat().st_size
+    return h.hexdigest(), target.stat().st_size, sqlite
 
 
-def stage(root, primary, folder, primary_key, check, pace):
-    """Prépare un export réutilisable sur un nouveau PC. Les réseaux publiés sont contrôlés."""
+def stage(root, primary, folder, primary_key, check, pace, known=None, prepared=lambda n: None):
+    """Prépare un export réutilisable sur un nouveau PC. Les réseaux publiés sont contrôlés.
+
+    ``known`` retient l'empreinte des fichiers du passage précédent. Un fichier inchangé n'est ni relu
+    ni recopié ; s'il change pendant l'envoi, l'empreinte ne correspond plus et la copie est refusée."""
     from . import __version__
     root, folder = Path(root), Path(folder)
     places = mesdonnees.Places(data=root)
     files = {"base.sqlite3": primary_key}
     objects = {primary_key: (primary, primary.stat().st_size)}
+    seen = {}
     # La liste est déterminée avant la copie ; un nouveau réseau créé ensuite sera
     # pris au prochain passage. Les copies SQLite sont prises à leur propre instant.
     for kind, prefix, source in mesdonnees._pieces(places):
@@ -125,9 +130,23 @@ def stage(root, primary, folder, primary_key, check, pace):
             if prefix.startswith("donnees/voix/") and rel not in ("donnees/voix/ma-voix.wav", "donnees/voix/voix.json"):
                 continue
             target = folder / rel
-            key, size = _copy_stable(path, target, check, pace)
+            info = path.stat()
+            old = known.get(rel) if known is not None else None
+            if old and old[:2] == [info.st_size, info.st_mtime_ns]:
+                key, size, target = old[2], info.st_size, path
+                seen[rel] = old
+            else:
+                key, size, sqlite = _copy_stable(path, target, check, pace)
+                # Ni les bases (leur journal change à part), ni un fichier qui vient d'être écrit.
+                if not sqlite and time.time() - info.st_mtime > 2:
+                    seen[rel] = [info.st_size, info.st_mtime_ns, key]
+            if len(files) % 100 == 0:
+                prepared(len(files))
             files[rel] = key
             objects.setdefault(key, (target, size))
+    if known is not None:
+        known.clear()
+        known.update(seen)
     # Les fichiers d'un réseau actif doivent tous exister dans le même export.
     evo = folder / "donnees/evolutive/evolutive.sqlite3"
     network_paths = {}

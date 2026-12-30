@@ -27,6 +27,7 @@ La fenêtre de démarrage et la page du téléphone prennent aussi le thème cho
 
 - **Des réseaux qui se relient** : Atlas crée, agrandit et relie ses petits réseaux en priorité. Une liaison n'est gardée que si l'examen ne baisse pas, et elle se voit en doré dans Neural Live.
 - **Des calculs reconnus dans le chat** : « c koi la rezistance rouge rouge marron » répond 220 Ω. Un réseau né sur ton PC comprend la demande, une formule exacte calcule. Au moindre doute, l'IA répond comme avant.
+- **Sauvegardes plus courtes** : après la première, elles ne reprennent que les fichiers nouveaux ou modifiés.
 
 ## Nouveautés de la 0.69 (expérimentale)
 

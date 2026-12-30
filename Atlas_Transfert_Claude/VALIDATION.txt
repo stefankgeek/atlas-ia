@@ -879,3 +879,9 @@ v0.69.0-exp (commencée sous le numéro 0.67, réparée avant publication), 29/1
 - Même correction sur 20 autres machines Windows de GitHub (AMD EPYC et Intel Xeon) : tous les essais réussis.
 - Mise à jour annulée pour rien, vue une fois dans la fabrication de la 0.68 sous Windows : une demande refusée était coupée avant sa réponse (WinError 10053). Le corps de la demande est maintenant lu avant de répondre.
 - NON vérifié : la correction sur le vrai PC Windows, l'entraînement sur une carte graphique, les fonctions de la 0.69 utilisées à la main dans la fenêtre d'Atlas.
+
+v0.70.0-exp (sauvegardes plus courtes), 29/12/2026 :
+- Mesure sous Linux, disque local, 16 000 petits fichiers et 36 000 fiches : deuxième passage de 14,2 s à 5,1 s, troisième de 10,2 s à 5,1 s. Première sauvegarde : 29,7 s contre 25,9 s.
+- Cinq tests nouveaux : seules les nouveautés sont reprises, altération silencieuse réparée à la relecture, index illisible, fichier modifié pendant l'envoi, intervalle compté depuis la fin.
+- Suite complète sous Linux, sans PyTorch : 1 562 tests, aucun échec.
+- NON vérifié : le gain sur le vrai NAS et sous Windows.

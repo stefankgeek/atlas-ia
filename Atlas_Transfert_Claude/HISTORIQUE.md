@@ -25,6 +25,16 @@ nombre de langages, fonctions « à développer ») ne correspondent plus toujou
 
 Code : `atlas/evolutive/demandes.py`, `adl.py`, `dnge.py`, `worker.py`, `atlas/neural_live/carte.py`. Tests : `tests/test_liaisons.py`. Mode d'emploi : fiches « Un calcul demandé avec tes mots » et « Comment ton IA se développe ».
 
+### Des sauvegardes bien plus courtes après la première
+
+- Atlas retient ce qu'il a déjà vérifié (`vault_index.json`, sur ce PC). Un fichier dont la taille et la date n'ont pas changé n'est plus recopié sur le PC ni relu sur le NAS. Avant, chaque passage reprenait tout.
+- Le contenu déjà sauvegardé est tout de même relu toutes les une à deux semaines, pour réparer une altération silencieuse du disque.
+- L'intervalle de synchronisation se compte depuis la fin du passage précédent : une longue sauvegarde n'est plus suivie aussitôt d'une autre.
+- Le nombre de fichiers préparés s'affiche pendant la préparation.
+- La première sauvegarde portable reste longue : tous les petits fichiers doivent être envoyés une fois.
+
+Code : `atlas/vault.py`, `atlas/vault_index.py`, `atlas/vault_pack.py`. Tests : `tests/test_vault_multiple.py`.
+
 ## Nouveau v0.69.0 : des réponses plus fidèles et des compétences qui coopèrent
 
 Travail commencé sous le numéro 0.67, qui n'a jamais été publié.
