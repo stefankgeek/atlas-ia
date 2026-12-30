@@ -1439,10 +1439,23 @@ function uncensoredView(s){
   $("uncensored-bar").classList.toggle("hidden",!uncensored.on&&!uncensored.waiting);$("uncensored-bar").classList.toggle("extreme",shown==="extreme");
   $("uncensored-name").textContent=LEVEL_NAMES[shown];
   $("uncensored-text").textContent=uncensored.waiting?"Téléchargement : "+downloadLine(s.download)+". "+(uncensored.on?"La nouvelle taille servira dès la fin.":"Ce niveau s'activera à la fin. En attendant, le modèle habituel répond."):
-    u.model?(u.model.chosen?u.model.name:"Qwen3 "+u.model.label)+" répond sans refus"+(uncensored.level==="extreme"?" et sans avertissement":"")+", sur ce PC. Vérifie ce qui est important.":"";
+    u.model?(u.model.name===u.stronger?.name?u.stronger.label.replace(" sans refus",""):u.model.chosen?u.model.name:"Qwen3 "+u.model.label)+" répond sans refus"+(uncensored.level==="extreme"?" et sans avertissement":"")+", sur ce PC. Vérifie ce qui est important.":"";
   $("uncensored-install").classList.toggle("hidden",!better);$("uncensored-install").disabled=s.download.active||!!state.busy;
   if(better)$("uncensored-install").textContent="Ce PC peut mieux : installer "+sizeText(u.recommended);
+  // v0.71.0 : une IA plus forte, au choix ; la taille conseillée reste celle par défaut.
+  const more=uncensored.on&&!uncensored.waiting&&!better&&u.model&&!u.model.chosen&&u.stronger;
+  $("uncensored-stronger").classList.toggle("hidden",!more);$("uncensored-stronger").disabled=s.download.active||!!state.busy;
+  if(more)$("uncensored-stronger").textContent=more.installed?"Utiliser "+more.label:"Plus forte : "+sizeText(more);
 }
+async function strongerPick(){
+  const r=state.status.uncensored.stronger;if(!r)return;
+  try{
+    if(r.installed)return await useFree(r.name);
+    if(!confirm("Télécharger "+sizeText(r)+" ?\n\n"+(r.warning?r.warning+"\n\n":"")+"Ton IA actuelle reste installée et continue de répondre. À la fin, appuie sur « Utiliser » dans ce bandeau pour changer. Tu reviens à l'ancienne dans « Mes IA installées »."))return;
+    await api("/api/hub/install",{name:r.name,confirm:true,free:true});await refreshAfterDownload();
+  }catch(e){popError(e)}
+}
+$("uncensored-stronger").addEventListener("click",strongerPick);
 async function uncensoredInstall(level){
   const r=state.status.uncensored.recommended;
   if(!confirm("Télécharger le modèle sans refus adapté à ce PC : Qwen3 "+sizeText(r)+" ?\n\nIl peut se tromper davantage et ne te préviendra pas toujours d'un danger. Tu restes responsable de ce que tu en fais."))return;
@@ -3693,6 +3706,7 @@ loadProjects().catch(()=>{});
       else if(s.done)out.push(result("C'est noté. Tu peux changer de niveau quand tu veux dans le chat."));
       if(!s.connected)return [...out,text("Pour essayer un autre niveau, il faut d'abord le moteur local."),row(go("modele"))];
       if(!s.model)out.push(text("« Non censuré » et « Extrême » demandent un téléchargement adapté à ton PC : Qwen3 "+sizeText(s.recommended)+". Il n'est fait qu'une fois."));
+      if(s.stronger&&!s.stronger.installed)out.push(text("Plus forte, si tu veux : "+sizeText(s.stronger)+". Atlas la propose au-dessus de la zone de texte quand un de ces niveaux est actif."));
       const pick=async level=>{await refreshStatus();if(level!==uncensored.level)await chooseLevel(level);if(uncensored.level!==level&&!uncensored.waiting)return load(true);run("/api/guide",{choice:"niveau"})};
       const level=(label,name,cls)=>{const b=button(label,()=>pick(name),cls);b.disabled=working;return b};
       return [...out,row(level(uncensored.on?"Revenir à Normal":"Garder Normal","normal",s.done&&!uncensored.on?"secondary":"primary"),...["libre","extreme"].filter(n=>n!==uncensored.level).map(n=>level("Activer « "+LEVEL_NAMES[n]+" »",n,"secondary")))];
