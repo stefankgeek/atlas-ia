@@ -22,6 +22,12 @@ Limites : le PC principal doit être allumé. L'heure des PC doit être juste. U
 
 Code : `atlas/parc/echange.py`, `atlas/static/voisins.js`. Tests : `tests/test_partage.py`, `tests/test_echange.py`. Mode d'emploi : fiche « Partager l'apprentissage entre tes PC ».
 
+### Un appareil refusé sait pourquoi
+
+Un appareil retiré du parc, ou relié avec un mauvais jeton, pouvait voir « connexion coupée » au lieu de « Appareil inconnu ou retiré », surtout avec Windows. Atlas jetait son message sans le lire, et Windows effaçait alors la réponse. Atlas lit maintenant ce petit message avant de répondre, sans s'en servir.
+
+Code : `atlas/parc/porte.py`. Test : `test_refus_recu_en_entier` dans `tests/test_parc.py`.
+
 ## Nouveau v0.74.0 : une mémoire rangée par le contenu, Neural Live lisible
 
 ### Le contenu des fiches, pas leur nom

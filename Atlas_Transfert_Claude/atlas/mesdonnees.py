@@ -53,7 +53,7 @@ LINKS = {"messages": {"chat": "chats"}, "retouches": {"chat": "chats"}, "chats":
          "project_pieces": {"file": "project_files", "project": "projects"},
          "site_pages": {"site": "sites", "note": "notes"}, "site_images": {"site": "sites"}, "site_sheets": {"site": "sites", "note": "notes"}, "site_sheet_coverage": {"site": "sites"}}
 NUMBERED = {"chats", "messages", "retouches", "notes", "pieces", "personal_facts", "direction", "projects", "project_files", "project_pieces",
-            "teacher_items", "exam_questions", "exam_runs", "board_runs", "explorer_trips", "sites", "site_sheets", "lab_targets", "lab_reports", "online_calls"}
+            "teacher_items", "exam_questions", "exam_runs", "board_runs", "explorer_trips", "sites", "site_sheets", "lab_targets", "lab_reports", "online_calls", "echange_avant"}
 
 # Premier niveau du dossier de données -> type. Le reste : réglages, sauf ce qui est technique.
 FOLDERS = {"fichiers": "discussions", "projets": "projets", "pcb": "projets", "neuronal": "apprentissage", "evolutive": "apprentissage",
