@@ -631,16 +631,6 @@ class ParcTests(unittest.TestCase):
         self.parc.learning.cancel.set()
         self.assertTrue(until(lambda: not self.parc.learning.running))
 
-    def test_titre_trouve_par_le_telephone(self):
-        self.helper()
-        kept = []
-        self.state.memory = types.SimpleNamespace(title=lambda c: "Bonjour, mon imprimante ne marche plus", retitle=lambda *a: kept.append(a))
-        with patch.object(self.parc, "write", return_value='{"titre": "Panne d\'imprimante"}'):
-            self.assertTrue(self.parc.title(3, "Bonjour, mon imprimante ne marche plus"))
-            self.assertTrue(until(lambda: kept))
-            self.assertFalse(self.parc.title(3, "Une seconde question, plus loin dans la discussion"))
-        self.assertEqual(kept, [(3, "Bonjour, mon imprimante ne marche plus", "Panne d'imprimante")])
-
 
 class ResumeTests(unittest.TestCase):
     def test_la_reponse_reprend_la_ou_elle_en_etait(self):

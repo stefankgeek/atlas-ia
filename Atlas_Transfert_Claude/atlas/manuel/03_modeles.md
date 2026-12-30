@@ -164,7 +164,7 @@ Une IA installée sur un PC relié se copie ici par ta liaison chiffrée, sans l
 Pourquoi: Une IA pèse plusieurs gigaoctets. Entre deux PC de la maison, la copie est souvent plus rapide que ta connexion Internet.
 Comment: Relie d'abord les deux PC dans « Mes autres PC ». | Sur le PC qui a les IA, ouvre « Mes IA installées » et active « Laisser copier les IA de ce PC ». | Sur l'autre, appuie sur « Récupérer » à côté d'une IA, ou sur « Tout récupérer ». | « Annuler » efface ce qui est déjà copié.
 Exemple: Le PC du salon a « qwen3:8b ». Tu actives la copie là-bas, tu appuies sur « Récupérer » ici : elle apparaît dans le menu « Modèle » à la fin.
-Conseil: La copie est coupée au départ. Elle marche dans les deux sens, reprend après une coupure, et laisse passer le chat. Chaque fichier est vérifié. Une IA déjà installée ici n'est jamais remplacée. Une version apprise avec tes données ne se copie que si la liaison partage « Tout ». Un prêt de quelques heures ne permet pas la copie. Les deux PC doivent avoir une version d'Atlas qui connaît cette fonction.
+Conseil: La copie est coupée au départ. Elle marche dans les deux sens, reprend après une coupure, et laisse passer le chat. Chaque fichier est vérifié. Une IA déjà installée ici n'est jamais remplacée. Une version apprise avec tes données ne se copie jamais. Un prêt de quelques heures ne permet pas la copie. Les deux PC doivent avoir une version d'Atlas qui connaît cette fonction.
 
 ## ia-par-defaut | Choisir l'IA par défaut
 ouvre: installed-open

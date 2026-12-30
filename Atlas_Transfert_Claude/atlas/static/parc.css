@@ -41,8 +41,12 @@
 .pc-going.bad{border-color:#c8592b}
 .pc-code{font-size:32px;letter-spacing:.12em;font-variant-numeric:tabular-nums;line-height:1.2}
 #bell-dialog .dialog-body{display:grid;gap:16px}#bell-dialog p{margin:0}
-.pc-link{flex-wrap:wrap}.pc-link>div:first-child{flex:1 1 260px}.pc-link>.field{flex:1 1 100%;margin:0}.pc-row .pc-side{display:flex;gap:12px;align-items:center}
+.pc-link{flex-wrap:wrap}.pc-link>div:first-child{flex:1 1 260px}.pc-link>.button-row{flex:1 1 100%;margin:0;display:flex;flex-wrap:wrap;gap:8px}.pc-link>.button-row button{width:auto}.pc-row .pc-side{display:flex;gap:12px;align-items:center}
 @media(max-width:560px){.pc-row{flex-direction:column;align-items:stretch}}
 .cluster-manual>summary{cursor:pointer;font-weight:600}.cluster-manual>*+*{margin-top:12px}
 /* v0.70.0 : IA de mes autres PC */
 .copies-pc{margin-top:.75rem}.copies-pc h4{margin:0}.copies-allow{display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap;margin-top:.6rem}#copies-jobs progress{width:100%;margin-top:.35rem}
+/* v0.75.0 : questions du partage entre PC */
+.share-types{display:grid;gap:8px}.share-row{display:grid;grid-template-columns:1fr auto auto;gap:4px 16px;align-items:center;border:1px solid var(--line);border-radius:11px;padding:10px 14px;background:var(--bg)}
+.share-row>div{display:grid;gap:2px;min-width:0}.share-row small{color:var(--sub);font-size:12px}.share-check{display:flex;gap:6px;align-items:center;cursor:pointer}.share-onward{grid-column:1/-1;justify-self:end}
+@media(max-width:560px){.share-row{grid-template-columns:1fr 1fr}.share-row>div{grid-column:1/-1}.share-onward{justify-self:stretch}}

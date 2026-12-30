@@ -424,7 +424,7 @@ class Bell:
             raise ValueError("Cette invitation vient d'un autre PC : refusée.")
         i["state"] = "liaison"
         try:
-            self.parc.join("atlas:%s:%d:%s:%s" % (",".join(i["hosts"]), port, code, pin), i["limits"], i["end"], i["name"], i["sharing"])
+            self.parc.join("atlas:%s:%d:%s:%s" % (",".join(i["hosts"]), port, code, pin), i["limits"], i["end"], i["name"])
         except ValueError:
             self.incoming = None
             raise
@@ -432,7 +432,7 @@ class Bell:
         return {}
 
     # ------------------------------------------------------------------ la personne répond, sur ce PC
-    def reply(self, ok, hours=0, limits=None, sharing=1):
+    def reply(self, ok, hours=0, limits=None):
         with self.lock:
             i = self.incoming
             if not i or i["state"] != "attente" or i["until"] < time.time():
@@ -444,9 +444,7 @@ class Bell:
                 raise ValueError("Durée inconnue.")
             if not 10 <= (limits or {}).get("puissance", 0) <= 100:
                 raise ValueError("Choisis la puissance à prêter, entre 10 et 100 %.")
-            if sharing not in range(4):
-                raise ValueError("Choix de partage inconnu.")
-            i.update(state="oui", limits=limits, sharing=sharing, end=time.time() + hours * 3600 if hours else 0, until=time.time() + 90)
+            i.update(state="oui", limits=limits, end=time.time() + hours * 3600 if hours else 0, until=time.time() + 90)
 
     def view(self):
         i, out = self.incoming, self.outgoing

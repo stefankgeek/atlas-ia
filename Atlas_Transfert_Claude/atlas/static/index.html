@@ -771,13 +771,26 @@
     <div class="dialog-header"><div><h2>Mes autres PC <button type="button" class="info" data-info="autrespc" aria-label="À quoi ça sert ?">i</button></h2><p>Un PC où Atlas est ouvert peut prêter sa puissance à celui-ci. Tu l'invites ici, tu acceptes là-bas.</p></div><button class="close" data-close="pc-dialog" aria-label="Fermer">×</button></div>
     <div class="dialog-body">
       <section class="panel"><div class="panel-heading"><h3>Inviter un PC</h3></div><div id="pc-machines" class="pc-list" aria-live="polite"></div><p id="pc-feedback" class="hint" role="status"></p></section>
-      <section class="panel"><div class="panel-heading"><h3>Tes PC reliés</h3><button type="button" class="info" data-info="savoirpartage" aria-label="À quoi ça sert ?">i</button></div><div id="pc-linked" class="pc-list"></div></section>
+      <section class="panel"><div class="panel-heading"><h3>Tes PC reliés</h3><button type="button" class="info" data-info="savoirpartage" aria-label="À quoi ça sert ?">i</button></div><div id="pc-linked" class="pc-list"></div><div id="pc-versions" class="button-row hidden"><button id="pc-versions-open" class="secondary" title="Ce qu'une version plus récente d'un autre PC a remplacé ici">Versions remplacées</button></div></section>
       <section class="panel"><div class="panel-heading"><h3>Ce que ce PC prête</h3><button type="button" class="info" data-info="puissancepretee" aria-label="À quoi ça sert ?">i</button></div><div id="pc-lent"><label id="pc-relay-box" class="memory-toggle hidden" title="Ce PC garde une copie de l'expérience en cours et la continue, sans dépasser la puissance choisie"><input id="pc-relay" type="checkbox"> Continuer le travail si l'autre PC s'éteint</label></div></section>
       <section class="panel"><div class="panel-heading"><h3>Invitations</h3><button type="button" class="info" data-info="invitations" aria-label="À quoi ça sert ?">i</button></div>
         <label class="memory-toggle"><input id="pc-bell" type="checkbox"> Mes autres PC peuvent envoyer une invitation à celui-ci</label>
         <label class="memory-toggle"><input id="pc-home" type="checkbox"> Aussi sur le réseau de la maison, sans Tailscale</label>
         <p id="pc-error" class="warning-text hidden"></p></section>
     </div>
+  </dialog>
+  <dialog id="share-dialog" class="dialog" aria-labelledby="share-who">
+    <div class="dialog-header"><div><h2 id="share-who">Veux-tu partager ?</h2><p>Rien ne part sans l'accord des deux PC. Tes discussions ne sont jamais partagées.</p></div><button type="button" class="info" data-info="savoirpartage" aria-label="À quoi ça sert ?">i</button></div>
+    <div class="dialog-body">
+      <p id="share-text" class="hint"></p>
+      <div id="share-types" class="share-types"></div>
+      <p id="share-error" class="warning-text" role="status"></p>
+      <div class="button-row"><button id="share-yes" class="primary" title="Partage ce qui est coché, maintenant puis en continu">Valider ce choix</button><button id="share-no" class="secondary" title="Ce PC ne donne rien et ne reçoit rien">Ne rien partager</button><button id="share-later" class="secondary" title="Atlas reposera la question à la prochaine ouverture">Plus tard</button></div>
+    </div>
+  </dialog>
+  <dialog id="versions-dialog" class="dialog">
+    <div class="dialog-header"><div><h2>Versions remplacées</h2><p>Quand un autre PC a une version plus récente, l'ancienne est gardée ici 60 jours.</p></div><button class="close" data-close="versions-dialog" aria-label="Fermer">×</button></div>
+    <div class="dialog-body"><p id="versions-text" class="warning-text" role="status"></p><div id="versions-list" class="pc-list"></div></div>
   </dialog>
   <dialog id="bell-dialog" class="dialog" aria-labelledby="bell-who">
     <div class="dialog-header"><div><h2 id="bell-who">Invitation</h2><p id="bell-from"></p></div></div>
@@ -786,8 +799,7 @@
       <div id="bell-power"></div>
       <label class="field">Pendant combien de temps<select id="bell-time" title="Un prêt pour un temps s'arrête tout seul, ou dès que tu fermes Atlas"></select></label>
       <label class="memory-toggle"><input id="bell-free" type="checkbox"> Seulement quand personne ne se sert de ce PC</label>
-      <label id="bell-share-box" class="field hidden">Ce que les deux Atlas partagent de leur apprentissage<select id="bell-share" title="Choisis « Tout » seulement si cet autre PC est à toi"></select></label>
-      <p id="bell-private" class="hint"></p>
+      <p class="hint">Accepter prête seulement la puissance. Atlas te demandera ensuite, sur chaque PC, ce que tu veux partager.</p>
       <p id="bell-text" class="warning-text" role="status"></p>
       <div class="button-row"><button id="bell-yes" class="primary">Accepter</button><button id="bell-no" class="secondary">Refuser</button></div>
     </div>
