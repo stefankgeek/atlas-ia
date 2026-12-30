@@ -941,8 +941,12 @@
         <div class="two-fields">
           <label class="field">Rechercher<input id="skills-query" placeholder="Ex. sécurité, godot, seo, tests…" autocomplete="off"></label>
           <label class="field">Afficher<select id="skills-filter"><option value="all">Tous</option><option value="enabled">Activés</option><option value="builtin">Pack Atlas</option><option value="user">Mes créations</option><option value="lib">Importés de GitHub</option></select></label>
+          <label class="field">Avis de la relecture<select id="skills-avis" title="N'affiche que les fiches qui ont cet avis"><option value="">Tous</option><option value="conseillee">Conseillées</option><option value="verifier">À vérifier</option><option value="deconseillee">Déconseillées</option><option value="aucun">Pas encore relues</option></select></label>
         </div>
         <div class="panel-heading"><div class="button-row"><button id="skills-all" class="secondary" title="Allume toutes les fiches de la liste, même celles des autres pages">Tout sélectionner</button><button id="skills-none" class="secondary" title="Éteint toutes les fiches de la liste, même celles des autres pages">Tout désélectionner</button><button id="skills-undo" class="secondary hidden" title="Remet chaque fiche comme avant ton dernier geste groupé">Annuler</button></div><button type="button" class="info" data-info="skillstous" aria-label="À quoi ça sert ?">i</button></div>
+        <div class="panel-heading"><div class="button-row"><button id="review-start" class="primary" title="Ton IA locale lit toutes les fiches de la liste, même celles des autres pages, et donne un avis. Rien n'est modifié">Faire relire</button><button id="review-pause" class="secondary hidden" title="La fiche en cours sera relue à la reprise">Pause</button><button id="review-stop" class="secondary hidden" title="Vide la file. Les avis déjà donnés sont gardés">Arrêter</button><button id="review-on" class="secondary hidden" title="Allume les fiches conseillées de ta recherche. « Annuler » revient en arrière">Allumer les conseillées</button><button id="review-off" class="secondary hidden" title="Éteint les fiches déconseillées de ta recherche. « Annuler » revient en arrière">Éteindre les déconseillées</button></div><button type="button" class="info" data-info="skillsrelire" aria-label="À quoi ça sert ?">i</button></div>
+        <progress id="review-bar" class="hidden" max="1" value="0" aria-label="Avancement de la relecture"></progress>
+        <p id="review-state" class="hint" role="status"></p>
         <p id="skills-summary" class="hint" role="status"></p>
         <div id="skills-list" class="notes-list"></div>
         <div class="button-row"><button id="skills-prev" class="secondary">← Précédents</button><button id="skills-next" class="secondary">Suivants →</button></div>
@@ -950,6 +954,7 @@
       <section class="panel hidden" id="skill-view">
         <div class="panel-heading"><h3 id="skill-view-title"></h3><button id="skill-view-close" class="secondary">Fermer</button></div>
         <p id="skill-view-meta" class="hint"></p>
+        <p id="skill-view-review" class="hint"></p>
         <pre id="skill-view-text" class="code-preview"></pre>
       </section>
       <section class="panel" id="skill-form">

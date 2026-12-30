@@ -415,6 +415,7 @@ Pour créer les tiens, écris « Crée un agent qui relit mes devis » dans la d
 | Fonction | Ce qu'elle fait |
 |---|---|
 | [Trouver et activer](docs/MANUEL.md#skills-activer) | Cherche dans la bibliothèque et active ce qui te sert, ou toute la liste d'un coup. |
+| [Faire relire en masse](docs/MANUEL.md#relire-fiches) | Ton IA locale lit toutes les fiches de la liste et dit lesquelles sont conseillées, à vérifier ou déconseillées. Tu allumes ou éteins ensuite d'un clic. |
 | [Créer dans la discussion](docs/MANUEL.md#creer-discussion) | Une phrase, puis « Ajouter à Atlas ». Une bonne réponse devient aussi un skill en un clic. |
 | [Demander à Atlas](docs/MANUEL.md#demander-skill) | La même chose depuis la fenêtre « Skills & agents ». |
 | [Écrire soi-même](docs/MANUEL.md#skill-creer) | Un formulaire guidé, avec des modèles prêts à remplir. |

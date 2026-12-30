@@ -103,6 +103,7 @@ Quota | Quantité permise sur une période, par exemple 100 demandes par jour. |
 RAM (mémoire vive) | Mémoire de travail du PC, vidée à l'arrêt. | materiel-detecte
 Réflexe | Petit réseau de neurones créé par Atlas avec tes corrections. | reflexes
 Régression | Une nouvelle version moins bonne que l'ancienne. | adopter-variante
+Relecture des fiches | Ton IA locale lit les skills et agents et donne un avis sur chacun. Tu décides ensuite. | relire-fiches
 Relève | Un PC relié continue le travail d'un PC qui s'est éteint, puis le lui rend. | parc-releve
 Rig | PC équipé de plusieurs cartes graphiques. | rig-reseau
 Robots.txt | Fichier où un site dit quelles pages un programme a le droit de lire. Atlas le respecte. | apprendre-site-suivi

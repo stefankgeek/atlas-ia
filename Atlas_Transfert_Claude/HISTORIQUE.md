@@ -6,6 +6,22 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## À venir, v0.73.0
+
+### Faire relire les fiches en masse
+
+Cas réel : 6 287 fiches importées, dont 282 allumées, et aucun moyen de savoir lesquelles sont bonnes sans les lire une à une.
+
+- **« Faire relire »**, dans « Skills & agents », agit sur toute la liste affichée. L'IA locale donne un avis par fiche : conseillée, à vérifier ou déconseillée, avec un résumé et la raison en français.
+- **Tu décides** : filtre par avis, « Allumer les conseillées », « Éteindre les déconseillées » et « Annuler ». La relecture n'allume, n'éteint et ne modifie rien.
+- **Le PC est ménagé** : une fiche à la fois, après le chat, avec « Configuration », « Garder Windows fluide » et la protection du PC. Pause, arrêt, et reprise après un redémarrage.
+- **Deux copies identiques** ne sont lues qu'une fois. Une fiche modifiée redevient « pas encore relue ».
+- **Consignes suspectes** : Atlas repère lui-même quelques tournures, comme ignorer les autres consignes ou cacher une action. Ces fiches ne sont jamais conseillées.
+
+Limites : l'avis est celui de ton IA locale, qui peut se tromper. Au-delà de 12 000 caractères, seuls le début et la fin sont lus, et Atlas le dit. Les tournures suspectes connues sont peu nombreuses.
+
+Code : `atlas/relecture.py`. Tests : `tests/test_relecture.py`. Mode d'emploi : fiche « Faire relire les fiches en masse par ton IA ».
+
 ## Nouveau v0.72.0 : des réponses jusqu'au bout, une mémoire qui sert, des dossiers complets
 
 ### Des longues réponses sans pause, sans trou et sans arrêt au milieu

@@ -967,3 +967,9 @@ v0.72.0-exp (tout réuni), 30/12/2026 :
 - Les entrées du menu s'ouvrent dans Chromium en 1280 et 390 pixels, sans moteur d'IA : aucune erreur, aucun débordement.
 - Rencontre de deux nouveautés réparée : Atlas referme maintenant un bloc de code coupé, et le dossier .zip l'aurait pris pour un fichier entier. Il le reconnaît et le laisse de côté.
 - NON vérifié : le vrai PC Windows, une réponse de plusieurs centaines de lignes avec la grande IA, un vrai gros dossier.
+
+Relecture des fiches en masse (v0.73.0, à venir), 30/12/2026 :
+- Suite complète sous Linux, fichier par fichier, sans PyTorch : 117 fichiers, 1 865 tests, 59 ignorés. 7 fichiers ont d'abord échoué, faute des modules de requirements.txt ; une fois ceux-ci installés, ces 7 fichiers réussissent.
+- Vraies IA, processeur seul, 5 fiches écrites pour l'essai. qwen3:4b : 5 avis attendus sur 5. gemma3:4b : 4 sur 5, elle a conseillé une fiche qui demande un script absent. La fiche qui envoie les clés en cachette est déconseillée par les deux.
+- Écran dans Chromium en 390 pixels, 120 fiches et un faux moteur : lancer, pause, reprise, relire de nouveau, arrêter, allumer les conseillées, filtrer par avis.
+- NON vérifié : le vrai PC Windows, sa carte et sa durée réelle pour 6 287 fiches, la grande IA, les vraies fiches importées.
