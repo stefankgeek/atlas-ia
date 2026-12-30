@@ -81,6 +81,9 @@ def roots(text):
     # v0.58.0 : « connecté » n'est pas un connecteur, ni « composition » un composant.
     plain = re.sub(r"\b(?:re|de)?connect(?!eur)[a-z]*|\bcompos(?!ant)[a-z]*", lambda m: "relier" if "connect" in m[0] else "former", plain)
     plain = re.sub(r"\brepara", "repare", plain)          # v0.71.0 : « répare » et « réparation » sont un seul mot utile, pas deux
+    # v0.72.0 : le régulateur d'une chambre froide n'est pas un 7805.
+    if re.search(r"\b(?:eliwell|dixell|carel|danfoss|frigo\w*|refriger\w*|congel\w*|chambres? froides?|degivr\w*|thermostat\w*|regulateurs? (?:de |du |d )?(?:temperature|froid|pid|vitesse))\b", plain):
+        plain = re.sub(r"\bregulateurs?\b", " ", plain)
     found = (w for w in re.findall(r"[a-z0-9]+", plain) if len(w) > 2 or re.search(r"\d", w) and len(w) > 1)
     out = {w if re.search(r"\d", w) else w[:6] for w in found if w not in EMPTY}
     return out | {family for w in out if re.search(r"\d\d", w) for start, family in IRREGULAR.items() if re.fullmatch(start + r"\d+[a-z]*", w)}
