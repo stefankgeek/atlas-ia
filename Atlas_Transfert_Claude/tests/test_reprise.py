@@ -8,10 +8,10 @@ from atlas.files import context_block
 from atlas.memory import Memory
 from atlas.uncensored import LEVELS
 
-ASKED = "il y a une enorme difference entre ce qui existe dans Xel et ce que tu a proposé , je trouve que tu as simplifier enormement le code non ?"
-CHINESE = "我理解你对代码简化感到惊讶。确实，我提出的代码比XEL现有的代码要简单得多。不过，这种简化有它的优势。"
+ASKED = "il y a une enorme difference entre ce qui existe dans Nova et ce que tu a proposé , je trouve que tu as simplifier enormement le code non ?"
+CHINESE = "我理解你对代码简化感到惊讶。确实，我提出的代码比NOVA现有的代码要简单得多。不过，这种简化有它的优势。"
 MODEL = "huihui_ai/qwen3-abliterated:14b-v2-q4_K_M"
-XEL = {"id": "a" * 16, "name": "XEL.zip", "kind": "Archive", "chars": 60, "text": "function XEL.registerItem(name, data)\n  XEL.items[name] = data\nend"}
+NOVA = {"id": "a" * 16, "name": "NOVA.zip", "kind": "Archive", "chars": 60, "text": "function NOVA.registerItem(name, data)\n  NOVA.items[name] = data\nend"}
 
 
 class Engine:
@@ -40,17 +40,17 @@ class Reponse(unittest.TestCase):
         out, meta = assistant.reply(engine, self.memory, self.chat, text, MODEL, **options)
         return out, meta, engine.calls
 
-    def start(self, answer="Voici : XEL.addItem()"):
-        self.memory.add_exchange(self.chat, "améliore mon projet XEL", answer, {}, [{k: XEL[k] for k in ("id", "name", "kind")}])
+    def start(self, answer="Voici : NOVA.addItem()"):
+        self.memory.add_exchange(self.chat, "améliore mon projet NOVA", answer, {}, [{k: NOVA[k] for k in ("id", "name", "kind")}])
 
     def test_le_cas_reel(self):
         self.start()
-        out, meta, calls = self.ask(ASKED, CHINESE, "Oui, j'ai perdu weight et stack.", files=[XEL])
+        out, meta, calls = self.ask(ASKED, CHINESE, "Oui, j'ai perdu weight et stack.", files=[NOVA])
         self.assertEqual(out, "Oui, j'ai perdu weight et stack.")
         self.assertEqual(len(calls), 2)
         self.assertIn("TROP SIMPLIFIÉ", calls[0][0]["content"])
         self.assertNotIn("L'ORIGINAL N'EST PAS", calls[0][0]["content"])
-        self.assertIn("XEL.registerItem", calls[0][-1]["content"])
+        self.assertIn("NOVA.registerItem", calls[0][-1]["content"])
         self.assertTrue(calls[0][-1]["content"].endswith(reprise.REMINDER))
         self.assertIn("LANGUE", calls[1][0]["content"])
         self.assertTrue(meta["misread"])
@@ -59,7 +59,7 @@ class Reponse(unittest.TestCase):
         self.start()
         seen = {}
         for level in LEVELS:
-            _, _, calls = self.ask(ASKED, CHINESE, "Oui.", files=[XEL], level=level)
+            _, _, calls = self.ask(ASKED, CHINESE, "Oui.", files=[NOVA], level=level)
             self.assertEqual(len(calls), 2, level)
             seen[level] = [m["content"].replace(LEVELS[level], "<niveau>") for m in calls[0]]
             self.assertIn("<niveau>", seen[level][0], level)
@@ -88,11 +88,11 @@ class Reponse(unittest.TestCase):
 
 
 class Fichiers(unittest.TestCase):
-    HISTORY = [{"role": "user", "content": "améliore XEL", "metadata": {"files": [{"id": "a" * 16, "name": "XEL.zip", "kind": "Archive"}, {"id": "b" * 16, "name": "p.png", "kind": "Image"}]}},
+    HISTORY = [{"role": "user", "content": "améliore NOVA", "metadata": {"files": [{"id": "a" * 16, "name": "NOVA.zip", "kind": "Archive"}, {"id": "b" * 16, "name": "p.png", "kind": "Image"}]}},
                {"role": "assistant", "content": "Voici.", "metadata": {}}]
 
     def test_repris_quand_on_en_parle(self):
-        for text in (ASKED, "et dans XEL, comment sont gérés les objets ?", "corrige le code", "pourquoi ?", "non, ce n'est pas ce que je demande"):
+        for text in (ASKED, "et dans NOVA, comment sont gérés les objets ?", "corrige le code", "pourquoi ?", "non, ce n'est pas ce que je demande"):
             self.assertEqual(reprise.joined_before(text, self.HISTORY), ["a" * 16], text)
 
     def test_pas_repris_sinon(self):

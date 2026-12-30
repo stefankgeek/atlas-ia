@@ -1,0 +1,60 @@
+"use strict";
+// Index du contenu de la mémoire (v0.74.0) : mots, lexique et sens. Utilise app.js.
+(()=>{
+  let timer=null,word="";const n=x=>x.toLocaleString("fr-FR"),KIND={code:"Code",panne:"Panne",annonce:"Annonce",guide:"Guide",texte:"Texte"};
+  const time=s=>s<90?"moins de 2 minutes":s<5400?"environ "+Math.round(s/60)+" minutes":"environ "+n(Math.round(s/3600))+" heures";
+  function show(r){
+    const busy=r.running||r.waiting,part=r.on&&r.left>0;
+    $("sense-start").textContent=!r.on?"Créer l'index":r.model?"Mettre à jour":"Ajouter la recherche par le sens";
+    $("sense-start").classList.toggle("hidden",busy||r.paused||r.on&&!r.left&&!!r.model);
+    $("sense-pause").classList.toggle("hidden",!(r.running||r.paused));$("sense-pause").textContent=r.paused?"Reprendre":"Pause";$("sense-pause").dataset.on=r.paused?"1":"";
+    $("sense-erase").classList.toggle("hidden",!r.on&&!r.vectors||busy);
+    $("sense-bar").classList.toggle("hidden",!part);if(part){$("sense-bar").max=r.total||1;$("sense-bar").value=r.done}
+    const lines=[];
+    if(r.on)lines.push(n(r.done)+" texte(s) sur "+n(r.total)+" dans l'index"+(r.eta?", reste "+time(r.eta):"")+".");
+    else lines.push("Pas encore d'index : Atlas cherche seulement par les mots.");
+    if(r.on&&!r.model&&!r.waiting)lines.push("La recherche par le sens n'est pas installée : seuls les mots servent.");
+    if(r.message)lines.push(r.message);
+    if(r.running&&r.current)lines.push("En cours : "+r.current);
+    $("sense-status").textContent=lines.join(" ");
+  }
+  const load=async()=>show(await api("/api/sens"));
+  async function start(){
+    $("sense-start").disabled=true;
+    try{let r=await api("/api/sens/start",{});
+      if(r.need){
+        if(confirm("Télécharger « "+r.need+" » ("+r.size+") ?\n\nCe petit modèle relie une question en français à du code ou à une page en anglais. Il reste sur ton PC et travaille sur le processeur.\n\n« Annuler » : Atlas te proposera l'index par les mots, sans téléchargement."))r=await api("/api/sens/start",{download:true});
+        else if(!r.on&&confirm("Créer l'index avec les mots seulement, sans rien télécharger ?"))r=await api("/api/sens/start",{mots:true});
+      }
+      show(r)}catch(e){dialogError(e)}finally{$("sense-start").disabled=false}
+  }
+  async function test(){
+    const q=$("sense-query").value.trim();if(!q)return;
+    $("sense-results").replaceChildren(el("p","hint","Recherche…"));
+    try{const r=await api("/api/sens/essai?"+new URLSearchParams({q}));
+      const rows=r.resultats.map(x=>{const d=el("div","note-item"),t=el("div"),b=el("div","badges");
+        t.append(el("strong","",x.titre),el("small","desc",x.extrait));
+        if(x.genre)b.append(el("span","pill",KIND[x.genre]||x.genre));
+        if(x.sens!==null){const p=el("span","pill","Sens "+x.sens+" %");p.title="Proximité de sens avec ta question. Sous 20 %, Atlas écarte le texte";b.append(p)}
+        if(x.mots.length)b.append(el("span","pill","Mots : "+x.mots.join(", ")));
+        t.append(b);d.append(t);return d});
+      $("sense-results").replaceChildren(el("p","hint",(rows.length?"Atlas donnerait "+rows.length+" passage(s) à l'IA"+(r.dossier?", du dossier « "+r.dossier+" » d'abord":"")+".":"Rien d'assez proche : Atlas ne joindrait aucun texte.")+(r.sens?"":" Recherche par les mots seulement.")),...rows);
+    }catch(e){$("sense-results").replaceChildren();dialogError(e)}
+  }
+  async function words(){
+    word=$("lexicon-word").value.trim();$("lexicon-add").classList.toggle("hidden",!word);
+    if(!word){$("lexicon-list").replaceChildren();return}
+    try{chips((await api("/api/sens/mot?"+new URLSearchParams({mot:word}))).liens)}catch(e){dialogError(e)}
+  }
+  function chips(rows){
+    $("lexicon-list").replaceChildren(...(rows.length?rows.map(r=>{const b=button(r.mot+" ×",()=>link(r.mot,false));b.className="secondary";b.title=(r.a_toi?"Ajouté par toi. ":"Trouvé dans tes fiches. ")+"Appuie pour séparer ces deux mots";b.setAttribute("aria-label","Séparer « "+word+" » et « "+r.mot+" »");return b}):[el("p","hint","Aucun mot lié pour l'instant.")]));
+  }
+  async function link(other,on){try{chips((await api("/api/sens/lien",{a:word,b:other,on})).liens);if(on)$("lexicon-other").value=""}catch(e){dialogError(e)}}
+  $("sense-start").onclick=start;
+  $("sense-pause").onclick=async()=>{try{show(await api("/api/sens/pause",{paused:!$("sense-pause").dataset.on}))}catch(e){dialogError(e)}};
+  $("sense-erase").onclick=async()=>{if(!confirm("Effacer l'index ? Tes textes et tes corrections du lexique restent. Il faudra tout relire pour le refaire."))return;try{show(await api("/api/sens/effacer",{}))}catch(e){dialogError(e)}};
+  $("sense-try").onsubmit=e=>{e.preventDefault();test()};
+  $("lexicon-form").onsubmit=e=>{e.preventDefault();words()};
+  $("lexicon-add").onsubmit=e=>{e.preventDefault();const w=$("lexicon-other").value.trim();if(w)link(w,true)};
+  for(const id of ["memory-open","quick-memory"])$(id).addEventListener("click",()=>{load().catch(()=>{});clearInterval(timer);timer=setInterval(()=>{if(!$("memory-dialog").open){clearInterval(timer);return}load().catch(()=>{})},3000)});
+})();

@@ -58,6 +58,7 @@ GPU (carte graphique) | Puce spécialisée qui calcule très vite. Elle accélè
 Guardian | Gardien d'Atlas : il limite la chaleur, la mémoire et le processeur des moteurs évolutifs. | limites-guardian
 Hébergeur | Organisation qui prête ses ordinateurs pour faire tourner une IA en ligne. | cle-hebergeur
 Hugging Face | Site où les éditeurs publient leurs IA. Atlas y cherche et y télécharge des modèles gratuits. | chercher-ia
+Index de la mémoire | De quoi parle chaque texte de ta mémoire, noté une fois pour le retrouver par les mots et par le sens. | index-memoire
 Index des skills | Le sens de chaque fiche, calculé une fois pour choisir plus vite et mieux. | index-skills
 Inférence | Le moment où un modèle calcule sa réponse. | mesurer-vitesse
 Jeton GitHub | Code qui donne accès à un dépôt GitHub privé. Atlas n'en a plus besoin pour ses mises à jour. | jeton-github
@@ -120,6 +121,7 @@ Tailscale | Application gratuite qui relie tes appareils par un lien chiffré, s
 Termux | Application Android qui permet de lancer des programmes comme Atlas. | android
 Termux | Application Android qui ouvre un terminal. Elle fait tourner le client du mini-datacenter. | parc-ajouter
 Tolérance | Écart permis entre la valeur écrite sur une pièce et sa vraie valeur : 5 % pour une résistance courante. | pcb-realiste
+Thème de skills | Dans Neural Live, un point qui réunit les skills et agents d'un même sujet, avec leur nombre. | neural-live
 Thread | File de travail du processeur. Plus il y en a, plus il fait de choses en même temps. | cluster-ressources
 Token | Petit morceau de texte. 1 000 tokens font environ 700 mots. | contexte
 Validation | Exemples mis de côté pour vérifier qu'un entraînement a vraiment servi. | entrainement-limites

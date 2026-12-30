@@ -31,11 +31,11 @@ window.NeuralLive=(()=>{
     seen(){return document.hidden?[]:[...this.views].filter(v=>v.visible())}
     tick(){clearTimeout(this.timer);const seen=this.seen();if(!this.views.size)return;if(!seen.length){this.timer=setTimeout(()=>this.tick(),1500);return}
       const start=performance.now();this.read().finally(()=>{this.timer=setTimeout(()=>this.tick(),Math.max(150,(seen.some(v=>!v.mini)?1000:2000)-(performance.now()-start)))})}
+    async get(path){const r=await fetch(path,{headers:{"X-Local-Token":this.token}});if(!r.ok)throw Error((await r.json().catch(()=>({}))).error||"Atlas ne répond pas.");return r.json()}
     async read(){
       if(this.busy)return;this.busy=true;
       try{
-        const q=new URLSearchParams({after:this.after,version:this.version,selected:this.selected,opened:this.opened,density:this.seen().find(v=>!v.mini)?.density||""}),r=await fetch("/api/neural?"+q,{headers:{"X-Local-Token":this.token}});if(!r.ok)throw Error((await r.json().catch(()=>({}))).error||"Atlas ne répond pas.");
-        const d=await r.json();this.error="";this.dress(d.theme);if(d.count<this.after){this.events=[];this.wait=[]}
+        const q=new URLSearchParams({after:this.after,version:this.version,selected:this.selected,opened:this.opened,density:this.seen().find(v=>!v.mini)?.density||""});const d=await this.get("/api/neural?"+q);this.error="";this.dress(d.theme);if(d.count<this.after){this.events=[];this.wait=[]}
         if(d.nodes){this.version=d.version;this.nodes=d.nodes.map(([id,r,k,n,p,z,born=0,neurons=0,fresh=0],i)=>({id,r,k,n,p,z,born,neurons,fresh,i,kids:[]}));this.links=d.links;this.index=new Map(this.nodes.map(n=>[n.id,n]));for(const n of this.nodes)if(n.p>=0)this.nodes[n.p].kids.push(n.i);this.layout()}
         if(d.a.length===this.nodes.length){this.a=d.a;this.s=d.s;this.w=d.w;this.l=d.l;this.samples.push({t:d.time,index:this.index,a:d.a});if(this.samples.length>HISTORY)this.samples.shift()}
         this.totals=d.totals;this.resources=d.resources||[];this.births=d.births;this.cost=d.cost;this.notes=d.notes;this.detail=d.detail||null;this.after=d.count;
@@ -62,7 +62,7 @@ window.NeuralLive=(()=>{
           if(!parent||parent.r!==n.r||!n.z)p=pick(n.id,"="+n.r,zone.at,null,v=>zone.r*(.2+.8*Math.cbrt(v)));
           else{const c=this.place.get(parent.id),k=parent.kids.length;
             if(n.k==="Couche neuronale"){const i=parent.kids.indexOf(n.i),a=i*.42;p=[c[0]+Math.cos(a)*9,c[1]+(i/k-.5)*20,c[2]+Math.sin(a)*9]}      // les couches se suivent : une spirale, dans leur ordre
-            else{const size=1.6+Math.sqrt(k)*(n.z===2?.95:1.35),out=q=>1+.5*Math.sign((q[0]-c[0])*(c[0]-zone.at[0])+(q[1]-c[1])*(c[1]-zone.at[1]));p=pick(n.id,parent.id,c,out,v=>size*(.45+.55*Math.sqrt(v)))}}
+            else{const size=Math.min(24,1.6+Math.sqrt(k)*(n.z===2?.95:1.35)),out=q=>1+.5*Math.sign((q[0]-c[0])*(c[0]-zone.at[0])+(q[1]-c[1])*(c[1]-zone.at[1]));p=pick(n.id,parent.id,c,out,v=>size*(.45+.55*Math.sqrt(v)))}}
           this.place.set(n.id,p);
         }
         n.at=this.place.get(n.id);n.c=/graphique|vidéo/.test(n.k)&&n.r==="calcul"?GPU:zone.c;
@@ -125,7 +125,7 @@ precision mediump float;in vec4 c;uniform float ink;out vec4 o;void main(){o.rgb
     resize(){const ratio=Math.min(this.mini?1.5:2,window.devicePixelRatio||1)*this.quality,w=this.box.clientWidth,h=this.box.clientHeight;if(!w||!h)return;this.W=w;this.H=h;this.ratio=ratio;this.canvas.width=Math.round(w*ratio);this.canvas.height=Math.round(h*ratio);const r=Math.min(2,window.devicePixelRatio||1);this.top.width=Math.round(w*r);this.top.height=Math.round(h*r);this.sharp=r;this.last=0}
     // ------------------------------------------------ données
     topology(){const old=this.now,ids=this.ids||[],n=feed.nodes.length,now=new Float32Array(n),was=new Map(ids.map((id,i)=>[id,old[i]]));feed.nodes.forEach((x,i)=>now[i]=was.get(x.id)??0);this.now=now;this.ids=feed.nodes.map(x=>x.id);this.cells=this.mini?{each:1,list:[]}:feed.neurons(Math.min(this.profile().cells,this.gl?12000:900));this.dotData=new Float32Array((n+400+this.cells.list.length)*9);this.wireData=new Float32Array(feed.links.length*CURVE*14);
-      if(this.focus?.id&&!feed.index.has(this.focus.id))this.go(null);this.family();this.xy=new Float32Array(n*4);this.changed(true)}
+      if(this.focus?.id&&!feed.index.has(this.focus.id))this.go(null);this.family();this.xy=new Float32Array(n*4);if(this.wanted&&feed.index.has(this.wanted)){const id=this.wanted;this.wanted="";this.go({id})}this.changed(true)}
     values(){this.skin();this.changed(false)}
     rows(){this.onrows()}
     pulse(e,now){
@@ -138,7 +138,7 @@ precision mediump float;in vec4 c;uniform float ink;out vec4 o;void main(){o.rgb
     // ------------------------------------------------ déplacements
     /** null : tout Atlas. {region} : une région. {id} : un élément. */
     go(f){
-      this.focus=f;this.family();const g=this.goal;
+      this.wanted="";this.focus=f;this.family();const g=this.goal;
       if(!f){g.at=[0,0,0];g.dist=this.mini?186:FAR;feed.opened=""}
       else if(f.region){g.at=[...REGIONS[f.region].at];g.dist=88;feed.opened=""}
       else{const n=feed.index.get(f.id);if(!n)return;g.at=[...n.at];let far=5;for(const k of n.kids){const p=feed.nodes[k].at;far=Math.max(far,Math.hypot(p[0]-n.at[0],p[1]-n.at[1],p[2]-n.at[2]))}g.dist=clamp(far*3.6,17,95);feed.opened=n.id}
@@ -252,8 +252,10 @@ precision mediump float;in vec4 c;uniform float ink;out vec4 o;void main(){o.rgb
     const head=make("header","nl-head"),title=make("strong","","ATLAS"),live=make("span","nl-live"),crumbs=make("nav","nl-crumbs"),tools=make("div","nl-tools"),stage=make("div","nl-stage"),side=make("aside","nl-side"),bar=make("div","nl-bar"),table=make("section","nl-events"),note=make("p","nl-note");
     crumbs.setAttribute("aria-label","Niveau d'exploration");live.setAttribute("role","status");
     const button=(text,tip,act,cls="")=>{const b=make("button",cls,text);b.type="button";b.title=tip;b.onclick=act;return b};
-    const find=make("input");find.type="search";find.placeholder="Trouver un élément";find.setAttribute("aria-label","Trouver un élément");find.title="Tape un nom : cœur, note, agent, expert… puis Entrée pour y aller";const list=make("datalist");list.id="nl-names-"+Math.random().toString(36).slice(2,8);find.setAttribute("list",list.id);
-    const seek=()=>{const t=find.value.trim().toLowerCase();if(!t)return;const n=feed.nodes.find(n=>n.n.toLowerCase()===t)||feed.nodes.find(n=>n.n.toLowerCase().includes(t))||feed.nodes.find(n=>n.k.toLowerCase().includes(t));if(n){view.select(n.id);view.go({id:n.id});find.value=""}else find.classList.add("nl-none")};find.oninput=()=>{find.classList.remove("nl-none");if(feed.nodes.some(n=>n.n===find.value))seek()};find.onkeydown=e=>{if(e.key==="Enter")seek()};
+    const find=make("input");find.type="search";find.placeholder="Trouver un élément";find.setAttribute("aria-label","Trouver un élément");find.title="Tape un nom : cœur, note, skill, agent… puis Entrée pour y aller. Un skill qui n'est pas dessiné est retrouvé aussi";const list=make("datalist");list.id="nl-names-"+Math.random().toString(36).slice(2,8);find.setAttribute("list",list.id);
+    const seek=()=>{const t=find.value.trim().toLowerCase();if(!t)return;const n=feed.nodes.find(n=>n.n.toLowerCase()===t)||feed.nodes.find(n=>n.n.toLowerCase().includes(t))||feed.nodes.find(n=>n.k.toLowerCase().includes(t));if(n){view.select(n.id);view.go({id:n.id});find.value=""}else ask(t)};
+    // Un skill ou un agent qui n'est pas dessiné : Atlas le retrouve et le dessine.
+    const ask=async t=>{let id="";try{id=(await feed.get("/api/neural/find?"+new URLSearchParams({q:t}))).id}catch{}if(find.value.trim().toLowerCase()!==t)return;if(!id){find.classList.add("nl-none");return}find.value="";view.wanted=id;view.select(id)};find.oninput=()=>{find.classList.remove("nl-none");if(feed.nodes.some(n=>n.n===find.value))seek()};find.onkeydown=e=>{if(e.key==="Enter")seek()};
     const spin=button("Rotation","Tourne lentement autour d'Atlas",()=>{view.turn=!view.turn;draw()});
     const qualityLabel=make("label","nl-quality","Qualité "),qualitySelect=make("select");qualitySelect.setAttribute("aria-label","Qualité de la 3D");qualitySelect.append(...Object.entries({low:"Basse",medium:"Moyenne",high:"Haute",max:"Maximale",auto:"Auto"}).map(([k,v])=>new Option(v,k)));qualitySelect.value=Object.hasOwn(PROFILES,saved("density","auto"))?saved("density","auto"):"auto";qualitySelect.onchange=()=>view.setDensity(qualitySelect.value);qualityLabel.append(qualitySelect);
     tools.append(find,list,spin,qualityLabel,button("Vue d'ensemble","Revient à tout Atlas",()=>view.home()));if(devices)tools.append(button("Appareils","Tes appareils un par un, et ce qui travaille",devices));if(separate)tools.append(button("Fenêtre séparée","Ouvre cette vue dans sa propre fenêtre, à côté d'Atlas",separate,"nl-main"));if(help)tools.append(help);if(close){const b=button("×","Fermer",close,"nl-close");b.setAttribute("aria-label","Fermer");tools.append(b)}
