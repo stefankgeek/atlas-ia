@@ -7,7 +7,7 @@ ouvre: -
 montre: [data-group=apprentissage]
 questions: comment atlas apprend ; est-ce que l'ia apprend toute seule ; différence entre mémoire et entraînement ; atlas devient plus intelligent
 mots: apprendre apprentissage mémoire neurones entraînement évoluer compétence intelligent
-voir: souvenirs agent-chat entrainer-memoire labo-neuronal
+voir: souvenirs index-memoire agent-chat entrainer-memoire labo-neuronal
 Atlas progresse de quatre façons différentes. Seules les deux dernières changent des neurones.
 Pourquoi: Se souvenir d'une information n'est pas la même chose que devenir plus intelligent. Une étiquette dans le menu dit de quoi il s'agit.
 Comment: « Souvenirs » : Atlas relit tes notes, les pages lues et les leçons au moment de répondre. L'IA elle-même ne change pas. | « Skills et agents » : des méthodes écrites, ajoutées à la consigne. L'IA ne change pas non plus. | « Neurones » : un entraînement modifie vraiment les paramètres d'une petite IA et crée une variante. | « Nouvelle IA » : installer un modèle plus récent est souvent le progrès le plus net.
@@ -45,6 +45,19 @@ voir: ajouter-note relire-memoire souvenirs
 La liste « Connaissances enregistrées » montre tout ce que contient la mémoire locale.
 Comment: Écris un mot dans « Filtrer les titres ». | Utilise les boutons de la note pour la modifier ou la supprimer.
 Exemple: Filtre « web » pour revoir les pages collectées.
+
+## index-memoire | Trouver les fiches par leur contenu
+montre: #sense
+reglages: sense-query lexicon-word lexicon-other
+saisie: sense-query=comment faire payer le joueur ; lexicon-word=FiveM ; lexicon-other=fxmanifest
+questions: atlas ne trouve pas la bonne fiche ; indexer la mémoire ; chercher par le sens ; créer un lexique ; relier deux mots ; atlas prend un document sans rapport ; tester la recherche dans la mémoire ; effacer l'index
+mots: index indexer indexation lexique sens recherche contenu fiche mémoire vecteur embeddinggemma relier synonyme
+voir: memoire-chat relire-memoire importer-documents facons-apprendre
+Atlas lit le contenu de chaque texte et le retrouve par les mots et par le sens. Le nom d'un fichier importé ne compte pas.
+Pourquoi: Avec les mots seuls, une question en français trouve mal du code ou une page en anglais.
+Comment: Ouvre « Mémoire locale », partie « Index du contenu ». | Appuie sur « Créer l'index ». Atlas demande ton accord avant de télécharger le petit modèle (622 Mo). Si tu refuses, il peut faire l'index avec les mots seulement. | « Pause » et « Reprendre » quand tu veux. Un texte ajouté ou modifié est indexé tout seul ensuite. | « Essayer une recherche » montre les passages qu'Atlas donnerait à l'IA, sans lui poser la question. | Dans « Lexique », écris un mot : appuie sur un mot lié pour le séparer, ou relie-en un autre.
+Exemple: Essaie « comment faire payer le joueur » : Atlas peut trouver un code qui contient « removeMoney ».
+Conseil: Les fiches d'Atlas et les pages apprises passent d'abord, tes documents en dernier. Des dizaines de milliers de documents demandent plusieurs nuits, et tu peux déjà t'en servir avant la fin. Atlas lit trois passages par document importé pour le sens, et tout le texte pour les mots. Un texte trop éloigné de la question n'est plus joint. « Effacer l'index » ne supprime aucun texte. En « Indépendance stricte », seuls les mots servent.
 
 ## relire-memoire | Faire relire les fiches de savoir et les documents
 montre: #reread

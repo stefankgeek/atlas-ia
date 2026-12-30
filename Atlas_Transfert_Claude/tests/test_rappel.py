@@ -106,6 +106,11 @@ class Rappel(unittest.TestCase):
         self.assertIn("Downloads/turbine.html", self.titles("ouvre turbine.html"))                 # nom donné en entier
         self.assertEqual(rappel.folder(self.m, "zorg")[0], "zorg")
 
+    def test_un_mot_d_action_ne_nomme_jamais_un_dossier(self):
+        for i in range(7):                                  # petite mémoire : « complete » ne se lit nulle part ailleurs
+            self.m.add_note(f"Downloads/Projet_Complete/f{i}.txt", f"Page {i}", "document")
+        self.assertEqual(rappel.folder(self.m, "complète le code au maximum"), ("", []))
+
     def test_document_eteint_jamais_cite(self):
         with self.m.connect() as c:
             c.execute("UPDATE notes SET off=1 WHERE title LIKE 'Downloads/%'")

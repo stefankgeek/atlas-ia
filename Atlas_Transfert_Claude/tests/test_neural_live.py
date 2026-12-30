@@ -173,6 +173,71 @@ class LiveTests(test_plus.Base):
             self.assertEqual(c.execute("SELECT COUNT(*) FROM notes").fetchone()[0], 260)
         self.assertEqual(self.live.view(density="nonsense")["density"], "max")
 
+    def library(self, n):
+        """Une bibliothèque de ``n`` fiches allumées : moitié jeux, moitié sécurité, une sur dix est un agent."""
+        rows = {f"lib:x/{i}": {"id": f"lib:x/{i}", "kind": "skill" if i % 10 else "agent", "origin": "lib", "name": f"{'godot' if i % 2 else 'security'}-{i:05d}", "category": ""} for i in range(n)}
+        rows["user:recette"] = {"id": "user:recette", "kind": "skill", "origin": "user", "name": "recette", "category": ""}
+        for name, value in (("_all", lambda: rows), ("enabled", lambda it: it["name"] != "godot-00001")):
+            p = patch.object(self.state.skills, name, value)
+            p.start()
+            self.addCleanup(p.stop)
+
+    def cards(self, d):
+        return [n for n in d["nodes"] if n[0].startswith("skill:")]
+
+    def test_peu_de_skills_tous_montres_sans_theme(self):
+        self.library(50)
+        d = self.full(density="low")
+        self.assertEqual(len(self.cards(d)), 50)                       # 50 + la tienne, moins celle qui est éteinte
+        self.assertFalse([n for n in d["nodes"] if n[0].startswith("theme:")])
+
+    def test_des_milliers_de_skills_ne_couvrent_pas_la_vue(self):
+        self.library(6000)
+        self.state.skill_select.choices.data["used"]["lib:x/4001"] = 9
+        for density, (few, many) in carte.CARDS.items():
+            d = self.full(density=density)
+            self.assertEqual(len(self.cards(d)), few, density)
+        by = self.names(d)
+        self.assertIn("(2999)", by["theme:jeux"]["name"])             # le vrai total, sans la fiche éteinte
+        self.assertIn("(3000)", by["theme:securite"]["name"])
+        self.assertIn("skill:user:recette", by)                       # les tiennes et les plus choisies d'abord
+        self.assertIn("skill:lib:x/4001", by)
+        self.assertNotIn("skill:lib:x/1", by)
+        self.assertTrue(any("sur 6000 allumés" in n for n in d["notes"]), d["notes"])
+        # Ouvrir un thème en montre plus, sans dépasser sa limite, et les autres thèmes ne grossissent pas.
+        d = self.full(density="auto", opened="theme:jeux")
+        few, many = carte.CARDS["auto"]
+        themes = [i for i, n in enumerate(d["nodes"]) if n[0] == "theme:jeux"]
+        self.assertEqual(sum(n[4] == themes[0] for n in self.cards(d)), many)
+        self.assertLessEqual(len(self.cards(d)), few + many)
+
+    def test_un_skill_non_dessine_se_retrouve(self):
+        self.library(6000)
+        ident = self.live.find("GODOT-05999")["id"]
+        self.assertEqual(ident, "skill:lib:x/5999")
+        self.assertNotIn(ident, self.names(self.full(density="low")))
+        d = self.full(density="low", selected=ident)
+        self.assertEqual(d["detail"]["name"], "godot-05999")
+        self.assertEqual(self.live.find("godot-00001")["id"], "")      # éteint : pas dans la carte
+        self.assertEqual(self.live.find("  ")["id"], "")
+        # Entrer dans la fiche garde son thème ouvert.
+        self.live.view(density="low", opened=ident)
+        self.assertGreater(len(self.cards(self.full(density="low", opened=ident))), carte.CARDS["low"][1])
+
+    def test_skill_en_service_toujours_montre(self):
+        self.library(6000)
+        m = carte.Sketch()
+        self.live.density, self.live.notes = "low", []
+        self.live._cards(m, list(self.state.skills._all().values()), {"godot-05999"})
+        n = m.nodes[m.index["skill:lib:x/5999"]]
+        self.assertEqual((n["a"], n["s"]), (1.0, "a"))
+        self.assertEqual(m.nodes[m.index["theme:jeux"]]["s"] , "v")    # une fiche sur 3 000 : trop peu pour dire que tout le thème travaille
+
+    def test_theme_des_skills(self):
+        from atlas.neural_live.themes import theme
+        for name, category, wanted in (("godot-multiplayer", "", "jeux"), ("Sécurité web", "", "securite"), ("puzzle", "marketing", "marketing"), ("terracotta", "", "autres"), ("sql-pro", "development", "donnees")):
+            self.assertEqual(theme(name, category), wanted, name)
+
     def test_graphe_cognitif_reel_sans_texte(self):
         from atlas.evolutive.cogmem import CognitiveMemory
         cognitive = CognitiveMemory(self.state.evolutive.store)

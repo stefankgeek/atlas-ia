@@ -19,12 +19,12 @@ from tests.test_online import ServerBase
 STATIC = Path(__file__).parents[1] / "atlas" / "static"
 JS, CODE, APP, HTML = ((STATIC / n).read_text(encoding="utf-8") for n in ("dossiers.js", "code.js", "app.js", "index.html"))
 b64 = lambda raw: base64.b64encode(raw).decode()
-PROJECT = {"XEL/README.md": b"# XEL\nCadre de jeu\n",
-           "XEL/src/server/init.server.luau": b"local XEL = {}\r\nfunction XEL.registerItem(name)\r\nend\r\nreturn XEL\r\n",
-           "XEL/src/client/init.client.luau": b"print('client')\n",
-           "XEL/src/shared/Config.luau": b"return { vitesse = 16 }\n",
-           "XEL/.gitignore": b"*.log\n", "XEL/@types/a.d.ts": b"declare const a: number\n", "XEL/vide.txt": b"",
-           "XEL/assets/logo.png": b"\x89PNG\r\n\x1a\n" + bytes(range(256))}
+PROJECT = {"NOVA/README.md": b"# NOVA\nCadre de jeu\n",
+           "NOVA/src/server/init.server.luau": b"local NOVA = {}\r\nfunction NOVA.registerItem(name)\r\nend\r\nreturn NOVA\r\n",
+           "NOVA/src/client/init.client.luau": b"print('client')\n",
+           "NOVA/src/shared/Config.luau": b"return { vitesse = 16 }\n",
+           "NOVA/.gitignore": b"*.log\n", "NOVA/@types/a.d.ts": b"declare const a: number\n", "NOVA/vide.txt": b"",
+           "NOVA/assets/logo.png": b"\x89PNG\r\n\x1a\n" + bytes(range(256))}
 
 
 class Base(unittest.TestCase):
@@ -34,7 +34,7 @@ class Base(unittest.TestCase):
         self.files = Files(tmp.name, Path(tmp.name) / "travail")
         self.folders = dossiers.Folders(self.files)
 
-    def join(self, project=None, name="XEL"):
+    def join(self, project=None, name="NOVA"):
         job = self.folders.step({"step": "start", "name": name})["id"]
         for path, raw in (project or PROJECT).items():
             self.folders.step({"step": "add", "id": job, "files": [{"path": path, "data": b64(raw)}]})
@@ -48,18 +48,18 @@ class Base(unittest.TestCase):
 class JoinTests(Base):
     def test_arborescence_gardee(self):
         meta = self.join()
-        self.assertEqual((meta["kind"], meta["count"], meta["name"], meta["left"]), ("Dossier", 8, "XEL", 2))
+        self.assertEqual((meta["kind"], meta["count"], meta["name"], meta["left"]), ("Dossier", 8, "NOVA", 2))
         name, raw = self.files.original(meta["id"])
-        self.assertEqual(name, "XEL.zip")
+        self.assertEqual(name, "NOVA.zip")
         with zipfile.ZipFile(io.BytesIO(raw)) as z:
             self.assertEqual({n: z.read(n) for n in z.namelist()}, PROJECT)
         self.assertEqual(card(meta)["count"], 8)
         self.assertFalse(list(self.files.dir.glob("depot-*")))
 
     def test_chemins_dangereux(self):
-        meta = self.join({"XEL/../../dehors.txt": b"a", "C:\\Windows\\x.txt": b"b"})
+        meta = self.join({"NOVA/../../dehors.txt": b"a", "C:\\Windows\\x.txt": b"b"})
         with zipfile.ZipFile(io.BytesIO(self.files.original(meta["id"])[1])) as z:
-            self.assertEqual(sorted(z.namelist()), ["C_/Windows/x.txt", "XEL/dehors.txt"])
+            self.assertEqual(sorted(z.namelist()), ["C_/Windows/x.txt", "NOVA/dehors.txt"])
 
     def test_limites_et_interruption(self):
         job = self.folders.start("D")["id"]
@@ -85,18 +85,18 @@ class JoinTests(Base):
 
 class ReadTests(Base):
     def big(self):
-        out = {f"XEL/src/mod{i:03}/server.luau": f"-- module {i}\nlocal function outil{i}() end\n".encode() * 30 for i in range(300)}
-        out["XEL/src/items/Pistolet.luau"] = b"function XEL.registerItem(pistolet) return 'complet' end\n"
+        out = {f"NOVA/src/mod{i:03}/server.luau": f"-- module {i}\nlocal function outil{i}() end\n".encode() * 30 for i in range(300)}
+        out["NOVA/src/items/Pistolet.luau"] = b"function NOVA.registerItem(pistolet) return 'complet' end\n"
         return self.files.get(self.join(out)["id"])
 
     def test_petit_dossier_lu_en_entier(self):
         text, notes = context_block([self.files.get(self.join()["id"])], 20000, "que fait ce projet")
-        for word in ("registerItem", "vitesse = 16", "XEL/src/client/", "logo.png"):
+        for word in ("registerItem", "vitesse = 16", "NOVA/src/client/", "logo.png"):
             self.assertIn(word, text)
         self.assertIn("6 fichiers sur 8", notes[0])          # l'image et le fichier vide n'ont pas de texte
 
     def test_gros_projet_choisit_les_bons_fichiers(self):
-        text, notes = context_block([self.big()], 12000, "ajoute un pistolet au projet xel")
+        text, notes = context_block([self.big()], 12000, "ajoute un pistolet au projet nova")
         self.assertLessEqual(len(text), 12000)
         self.assertIn("return 'complet'", text)
         self.assertIn("ne te sont pas montrés", text)
@@ -104,7 +104,7 @@ class ReadTests(Base):
 
     def test_fichier_nomme_passe_devant(self):
         rows = dossiers.ranking(self.big()["members"], "regarde src/mod123/server.luau et le module outil123")
-        self.assertEqual(rows[0]["path"], "XEL/src/mod123/server.luau")
+        self.assertEqual(rows[0]["path"], "NOVA/src/mod123/server.luau")
 
     def test_budget_respecte(self):
         folder = self.big()
@@ -115,48 +115,48 @@ class ReadTests(Base):
 class ReturnTests(Base):
     def rebuild(self, *files):
         meta = self.join()
-        return self.files.archive("XEL.zip", [{"name": n, "content": c} for n, c in files], base=meta["id"])
+        return self.files.archive("NOVA.zip", [{"name": n, "content": c} for n, c in files], base=meta["id"])
 
     def test_dossier_complet_avec_changements(self):
-        r = self.rebuild(("XEL/src/server/init.server.luau", "local XEL = {}\nreturn XEL"), ("src/items/Pistolet.luau", "return 1"), ("Config.luau", "return { vitesse = 20 }"))
+        r = self.rebuild(("NOVA/src/server/init.server.luau", "local NOVA = {}\nreturn NOVA"), ("src/items/Pistolet.luau", "return 1"), ("Config.luau", "return { vitesse = 20 }"))
         got = self.zip_of(r)
-        self.assertEqual(got.pop("XEL/src/server/init.server.luau"), b"local XEL = {}\r\nreturn XEL\r\n")      # fins de ligne d'origine
-        self.assertEqual(got.pop("XEL/src/items/Pistolet.luau"), b"return 1")
-        self.assertEqual(got.pop("XEL/src/shared/Config.luau"), b"return { vitesse = 20 }\n")
+        self.assertEqual(got.pop("NOVA/src/server/init.server.luau"), b"local NOVA = {}\r\nreturn NOVA\r\n")      # fins de ligne d'origine
+        self.assertEqual(got.pop("NOVA/src/items/Pistolet.luau"), b"return 1")
+        self.assertEqual(got.pop("NOVA/src/shared/Config.luau"), b"return { vitesse = 20 }\n")
         self.assertEqual(got, {k: v for k, v in PROJECT.items() if k in got})
-        self.assertEqual((len(r["changed"]), r["added"], r["count"]), (2, ["XEL/src/items/Pistolet.luau"], 9))
+        self.assertEqual((len(r["changed"]), r["added"], r["count"]), (2, ["NOVA/src/items/Pistolet.luau"], 9))
 
     def test_casse_et_derniere_version(self):
-        r = self.rebuild(("xel/readme.MD", "un"), ("README.md", "deux"), ("neuf.txt", "a"), ("NEUF.txt", "b"))
+        r = self.rebuild(("nova/readme.MD", "un"), ("README.md", "deux"), ("neuf.txt", "a"), ("NEUF.txt", "b"))
         got = self.zip_of(r)
-        self.assertEqual(got["XEL/README.md"], b"deux\n")
-        self.assertEqual(got["XEL/neuf.txt"], b"b")
+        self.assertEqual(got["NOVA/README.md"], b"deux\n")
+        self.assertEqual(got["NOVA/neuf.txt"], b"b")
         self.assertEqual((len(got), r["count"]), (9, 9))
 
     def test_impossible_ou_bien_plus_court(self):
-        long = {"XEL/a.py": b"x = 1\n" * 400, "XEL/b.png": b"\x89PNG"}
+        long = {"NOVA/a.py": b"x = 1\n" * 400, "NOVA/b.png": b"\x89PNG"}
         meta = self.join(long)
-        r = self.files.archive("XEL.zip", [{"name": "a.py", "content": "# reste du code"}, {"name": "b.png", "content": "faux"}], base=meta["id"])
-        self.assertEqual(r["shorter"], ["XEL/a.py"])
+        r = self.files.archive("NOVA.zip", [{"name": "a.py", "content": "# reste du code"}, {"name": "b.png", "content": "faux"}], base=meta["id"])
+        self.assertEqual(r["shorter"], ["NOVA/a.py"])
         self.assertEqual(len(r["refused"]), 1)
-        self.assertEqual(self.zip_of(r)["XEL/b.png"], b"\x89PNG")
+        self.assertEqual(self.zip_of(r)["NOVA/b.png"], b"\x89PNG")
 
     def test_extrait_ne_remplace_pas_l_original(self):
-        meta = self.join({"XEL/a.lua": b"x = 1\n" * 50, "XEL/b.lua": b"y"})
-        r = self.files.archive("XEL.zip", [{"name": "a.lua", "content": "x = 2", "loose": True}, {"name": "c.lua", "content": "z", "loose": True}], base=meta["id"])
-        self.assertEqual(self.zip_of(r)["XEL/a.lua"], b"x = 1\n" * 50)
+        meta = self.join({"NOVA/a.lua": b"x = 1\n" * 50, "NOVA/b.lua": b"y"})
+        r = self.files.archive("NOVA.zip", [{"name": "a.lua", "content": "x = 2", "loose": True}, {"name": "c.lua", "content": "z", "loose": True}], base=meta["id"])
+        self.assertEqual(self.zip_of(r)["NOVA/a.lua"], b"x = 1\n" * 50)
         self.assertIn("extrait", r["refused"][0])
 
     @unittest.skipUnless(os.name == "nt", "Explorateur Windows")
     def test_ouvert_par_l_explorateur_de_windows(self):
         r = self.rebuild(("src/données/été.lua", "return 1"))
         with tempfile.TemporaryDirectory() as d:
-            target = Path(d).resolve() / "XEL.zip"
+            target = Path(d).resolve() / "NOVA.zip"
             target.write_bytes(base64.b64decode(r["data"]))
             script = ("[Console]::OutputEncoding=[Text.Encoding]::UTF8;$s=New-Object -ComObject Shell.Application;"
                       "function voir($f){foreach($i in $f.Items()){if($i.IsFolder){voir $i.GetFolder}else{$i.Path}}};voir $s.NameSpace('" + str(target) + "')")
             out = subprocess.run(["powershell", "-NoProfile", "-Command", script], capture_output=True, timeout=120)
-            seen = {p.strip().replace("\\", "/").split("XEL.zip/")[-1] for p in out.stdout.decode("utf-8", "replace").splitlines() if p.strip()}
+            seen = {p.strip().replace("\\", "/").split("NOVA.zip/")[-1] for p in out.stdout.decode("utf-8", "replace").splitlines() if p.strip()}
             self.assertEqual(seen, set(self.zip_of(r)), out.stderr.decode("utf-8", "replace"))
 
     def test_base_qui_n_est_pas_un_dossier(self):
@@ -173,8 +173,8 @@ class ReturnTests(Base):
         with tempfile.TemporaryDirectory() as d:
             down = Downloads.__new__(Downloads)
             down.folder, down.saved = (lambda text: Path(d)), set()
-            down.save({"name": "XEL.zip", "data": r["data"], "bundle": True, "format": "", "folder": d})
-            self.assertEqual((Path(d) / "XEL" / "src" / "shared" / "Config.luau").read_bytes(), PROJECT["XEL/src/shared/Config.luau"])
+            down.save({"name": "NOVA.zip", "data": r["data"], "bundle": True, "format": "", "folder": d})
+            self.assertEqual((Path(d) / "NOVA" / "src" / "shared" / "Config.luau").read_bytes(), PROJECT["NOVA/src/shared/Config.luau"])
 
 
 class ServedTests(ServerBase):

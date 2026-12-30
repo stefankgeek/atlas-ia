@@ -773,14 +773,14 @@ class Engine(Installer):
         rows = [x for x in items if not is_uncensored(x.get("name")) and "vision" in self.capabilities(x.get("name", ""))]
         return [x["name"] for x in sorted(rows, key=lambda x: float(x.get("size", 0) or 0))]
 
-    def embed(self, model, texts):
+    def embed(self, model, texts, timeout=120):
         """Vecteurs d'embeddings locaux (modèle Ollama installé). Sur le processeur : la carte graphique garde l'IA du chat en mémoire."""
         model = next((t for t in self.tags() if t in (model, model + ":latest")), "")      # Ollama ajoute « :latest » au nom demandé
         if not model:
             raise OllamaError("Modèle d'embeddings absent : « Indexer les skills et agents » le télécharge.")
         out = []
         for i in range(0, len(texts), 32):
-            with request("/api/embed", {"model": model, "input": texts[i:i+32], "options": {"num_gpu": 0}}, timeout=120) as r:
+            with request("/api/embed", {"model": model, "input": texts[i:i+32], "options": {"num_gpu": 0}}, timeout=timeout) as r:
                 out.extend(json.load(r).get("embeddings", []))
         return out
 

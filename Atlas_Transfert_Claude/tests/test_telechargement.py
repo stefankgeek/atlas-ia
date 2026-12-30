@@ -3,7 +3,6 @@ import base64
 import http.client
 import io
 import json
-import os
 import tempfile
 import unittest
 import zipfile
@@ -63,12 +62,8 @@ class SaveTests(unittest.TestCase):
     def test_vrai_7z(self):
         p = self.one(format=".7z", name="résumé été.txt")
         self.assertEqual((p.name, p.read_bytes()[:6]), ("résumé été.7z", b"7z\xbc\xaf\x27\x1c"))
-        if os.name == "nt":                    # relu avec l'outil de Windows
-            import subprocess
-            out = self.root / "sortie"
-            out.mkdir()
-            subprocess.run([archives._tool("tar"), "-xf", str(p), "-C", str(out)], check=True, timeout=60)
-            self.assertEqual([f.read_bytes() for f in out.iterdir()], ["été".encode()])
+        # Relu comme Atlas le fait : le ``tar`` de Windows 10 n'ouvre pas tous les 7z, Atlas passe alors à 7-Zip.
+        self.assertEqual([data for _, _, data in archives.read_archive(p.name, p.read_bytes())[0]], ["été".encode()])
 
     def test_rar_seulement_avec_winrar(self):
         with patch.object(archives, "_tool", side_effect=lambda k: None):

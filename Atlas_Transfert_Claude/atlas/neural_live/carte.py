@@ -17,6 +17,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from . import paquets, systeme
+from . import themes
 from .paquets import BUS, KEEP
 
 REGIONS = {"orch": "Orchestration", "calcul": "Calcul CPU et GPU", "ia": "Modèles et experts", "appr": "Apprentissage", "mem": "Mémoire", "res": "Réseau", "stock": "Stockage"}
@@ -27,6 +28,8 @@ WATCHED = 30                   # secondes après la dernière lecture
 MAX_NOTES, MAX_EXPERTS = 240, 1200
 # Budgets de détails, pas des limites sur les données stockées.
 DENSITY = {"low": (120, 300), "medium": (240, 1500), "high": (750, 2200), "max": (1500, 3000), "auto": (240, 1500)}
+# Skills et agents montrés un par un, puis dans un thème ouvert. En dessous de la première limite, ils le sont tous, sans thème.
+CARDS = {"low": (60, 200), "medium": (120, 400), "high": (180, 700), "max": (240, 1000), "auto": (120, 400)}
 YOUNG = 86400               # un neurone est « nouveau » pendant 24 heures
 TRIES = 24                  # derniers essais non retenus ou remplacés, montrés en retrait
 HIDDEN = re.compile(r"^(sqlite_|pieces_fts|local_index_meta)")
@@ -296,8 +299,8 @@ class Live:
     def _links(self):
         return systeme.connections({p["pid"] for p in self.family})
 
-    def _opened(self, ident):
-        return time.monotonic() - self.open.get(ident, -99) < WATCHED
+    def _opened(self, ident, seconds=WATCHED):
+        return time.monotonic() - self.open.get(ident, -99) < seconds
 
     # ------------------------------------------------------------------ une mesure
     def _rate(self, ident):
@@ -410,16 +413,58 @@ class Live:
             if i in m.index:
                 m.link("s:moteur", i, 6)
 
+    def _cards(self, m, items, busy):
+        """Skills et agents allumés. Trop nombreux, ils cacheraient le reste : un point par thème avec son total, et quelques fiches, comme pour les notes."""
+        few, many = CARDS[self.density]
+        def card(it, parent, level):
+            on = it["name"] in busy
+            m.node("skill:" + it["id"], "orch", "Agent" if it["kind"] == "agent" else "Skill", it["name"], parent, level, 1.0 if on else 0.0, w=.3 if it["kind"] == "agent" else .14,
+                   facts=[("Sert en ce moment", "oui" if on else "non"), ("Catégorie", it.get("category") or "–"), ("Origine", {"builtin": "livré avec Atlas", "user": "créé par toi", "lib": "importé"}.get(it["origin"], it["origin"]))])
+        if len(items) <= few:
+            for it in items:
+                card(it, "s:skills", 1 if it["kind"] == "agent" else 2)
+            return
+        used, groups = self.state.skill_select.choices.data["used"], {}
+        for it in items:
+            groups.setdefault(themes.theme(it["name"], it.get("category") or ""), []).append(it)
+        # D'abord ce qui sert, ce qu'on regarde, puis tes créations et les fiches les plus choisies.
+        rank = lambda it: (it["name"] not in busy, not self._opened("skill:" + it["id"]), it["origin"] != "user", -used.get(it["id"], 0), it["origin"] != "builtin", it["name"].lower(), it["id"])
+        shown, queue = {}, []
+        for key, rows in groups.items():
+            rows.sort(key=rank)
+            if self._opened("theme:" + key, 4):
+                shown[key] = many
+            queue += [(rank(it)[:5], n, key, it) for n, it in enumerate(rows[:few])]
+        queue.sort(key=lambda q: (q[0][:4], q[1], q[2]))         # à égalité, chaque thème en montre autant
+        kept = {q[3]["id"] for q in queue[:few]}
+        biggest = max(map(len, groups.values()))
+        for key, rows in sorted(groups.items(), key=lambda g: list(themes.NAMES).index(g[0])):
+            ident, agents, on = "theme:" + key, sum(it["kind"] == "agent" for it in rows), sum(it["name"] in busy for it in rows)
+            cards = rows[:shown[key]] if key in shown else [it for it in rows if it["id"] in kept]
+            m.node(ident, "orch", "Thème de skills et d'agents", f"{themes.NAMES[key]} ({len(rows)})", "s:skills", 1, on / len(rows) if on else 0.0, w=.3 + .5 * math.sqrt(len(rows) / biggest),
+                   facts=[("Skills allumés", len(rows) - agents), ("Agents allumés", agents), ("Servent en ce moment", on), ("Montrés un par un", f"{len(cards)} sur {len(rows)}"), ("Rangement", "d'après les mots du nom et de la catégorie")])
+            for it in cards:
+                card(it, ident, 1 if it["origin"] == "user" or it["name"] in busy else 2)
+        total = sum(n["id"].startswith("skill:") for n in m.nodes)
+        self.notes.append(f"{total} skills et agents montrés sur {len(items)} allumés. Double-clique un thème pour en voir plus, ou cherche un nom")
+
+    def find(self, text):
+        """Un skill ou un agent allumé qui n'est pas dessiné : son identifiant, pour que l'écran puisse y aller."""
+        text, skills, best = " ".join(str(text).lower().split())[:100], self.state.skills, None
+        for it in list(skills._all().values()) if text else ():
+            name = it["name"].lower()
+            if text in name and skills.enabled(it):
+                score = (name != text, not name.startswith(text), len(name), name, it["id"])
+                if best is None or score < best[0]:
+                    best = score, it["id"]
+        return {"id": "skill:" + best[1] if best else ""}
+
     def _work(self, m):
         s = self.state
         used, last = s.core.work()
         busy = {x for w in used for x in [w["agent"], *w["skills"]] if x}
         skills = s.skills
-        for it in list(skills._all().values()):
-            if skills.enabled(it):
-                on = it["name"] in busy
-                m.node("skill:" + it["id"], "orch", "Agent" if it["kind"] == "agent" else "Skill", it["name"], "s:skills", 1 if it["kind"] == "agent" else 2, 1.0 if on else 0.0, w=.3 if it["kind"] == "agent" else .14,
-                       facts=[("Sert en ce moment", "oui" if on else "non"), ("Catégorie", it.get("category") or "–"), ("Origine", {"builtin": "livré avec Atlas", "user": "créé par toi", "lib": "importé"}.get(it["origin"], it["origin"]))])
+        self._cards(m, [it for it in list(skills._all().values()) if skills.enabled(it)], busy)
         for w in used:
             ident = "tache:" + hashlib.sha1(w["what"].encode()).hexdigest()[:10]
             m.node(ident, "orch", "Tâche en cours", w["what"][:60], "s:agent" if w["agent"] or w["what"] != "Réponse en cours" else "s:moteur", 0, 1.0, w=.5, facts=[("Agent", w["agent"] or "aucun"), ("Skills", ", ".join(w["skills"]) or "aucun"), ("IA", short(w["model"]) or "–"), *([("Attend", "ta réponse")] if w.get("waiting") else [])], link=8)
@@ -779,12 +824,16 @@ class Live:
                 self.density = density
                 self.slow.pop("base", None)
                 self.at = None
+            self.open = {k: t for k, t in self.open.items() if time.monotonic() - t < WATCHED}
             if opened:
                 if not self._opened(opened):
                     self.slow.pop("base", None) if opened in ("table:notes", "table:messages", "cog:memory") else None
-                self.open = {k: t for k, t in self.open.items() if time.monotonic() - t < WATCHED}
                 if len(self.open) < 20 or opened in self.open:
                     self.open[opened] = time.monotonic()
+                    if opened.startswith("skill:") and self.last and opened in self.last.index:      # entrer dans une fiche ne referme pas son thème
+                        self.open[self.last.nodes[self.last.index[opened]]["p"]] = time.monotonic()
+            if selected.startswith("skill:"):                  # la fiche choisie reste dessinée
+                self.open[selected] = time.monotonic()
             if self.at is None or time.monotonic() - self.at >= MIN:
                 self._sample()
             m = self.last

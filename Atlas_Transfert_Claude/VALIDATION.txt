@@ -955,7 +955,7 @@ v0.71.0-exp (tout réuni), 30/12/2026 :
 - NON vérifié : le vrai PC Windows et sa carte AMD, deux vrais PC reliés, une grande IA.
 
 Mémoire, savoir-faire et souvenirs retrouvés (v0.72.0, à venir), 30/12/2026 :
-- Recherche essayée en lecture sur une copie de la vraie mémoire (32 476 documents, 364 Mo) : les vraies questions sur XEL ramènent la documentation XEL, en 1 à 3 secondes. Avant : notices et archives sans rapport.
+- Recherche essayée en lecture sur une copie de la vraie mémoire (32 476 documents, 364 Mo) : les vraies questions sur un projet importé ramènent sa documentation, en 1 à 3 secondes. Avant : notices et archives sans rapport.
 - 12 questions générales : FiveM, FasterMP, ESP32 et ELIWELL ramènent leurs fiches, pages ou notices. « Écris un poème » ou « recette de crêpes » ramènent encore des documents sans rapport.
 - Cette copie passait par une version d'essai du même calcul ; le dernier réglage (mots absents de la mémoire, fichiers de traduction) n'est vérifié que par les tests.
 - Suite complète sous Linux, sans PyTorch, fichier par fichier : 1 812 tests, aucun échec, 55 ignorés ; puis les tests des fiches refaits après leur dernière correction.
@@ -993,3 +993,20 @@ Assemblage de la 0.73, 30/12/2026 :
 - Suite complète sous Linux : 1 877 tests, aucun échec, 56 ignorés. Après le classement des annonces du forum, 1 108 tests concernés refaits, aucun échec.
 - Le contenu avant le nom : dans la vraie mémoire, « complete » se lit dans 16 768 passages hors de son dossier, donc ce n'est pas un projet. Deux vrais noms de projets de cette mémoire en restent un. 1 109 tests refaits, aucun échec.
 - NON vérifié : la réponse d'une vraie IA avec ces passages.
+
+Index du contenu de la mémoire (v0.74.0-exp), 30/12/2026 :
+- Quatre modèles comparés dans le vrai Ollama, sur processeur : 220 questions du manuel parmi 120 fiches, et 29 questions en français vers du code ou de l'anglais, écrites pour l'essai. Bon passage dans les 4 premiers : embeddinggemma 85 % et 97 %, granite 76 % et 90 %, qwen3-embedding 67 % et 83 %, paraphrase-multilingual 60 % et 69 %.
+- Avec 650 autres passages au milieu, embeddinggemma en 512 dimensions : 66 % et 69 %. Au seuil choisi (36 %), une question hors sujet sur vingt ramène encore un texte, et la moitié des bons passages de code n'arrive que si un mot aide aussi.
+- Lexique calculé sur une copie de vraies fiches et pages (4 064 textes, 3 secondes), avec une version d'essai du même calcul : argent et money, vehicule et vehicle, esp32 et gpio. Quelques liens sont faibles.
+- Vrai Atlas, vrai modèle, 85 textes, Chromium en 1280 et 390 pixels : création, pause, reprise, recherche, lexique, aucun débordement. « Complète le code » y ramenait encore un dossier « Complete » : corrigé, avec un test.
+- Vitesse mesurée ici, 4 coeurs : 1,5 à 4 passages par seconde.
+- Suite complète sous Linux, fichier par fichier : 1 890 tests, 56 ignorés, un échec (capture du manuel absente). Capture ajoutée, ce fichier refait et réussi.
+- NON vérifié : le vrai PC Windows, la durée réelle pour des dizaines de milliers de documents, la réponse d'une grande IA avec ces passages.
+
+Neural Live avec des milliers de skills (v0.74.0-exp), 30/12/2026 :
+- Essai sur un PC Windows avec 6 332 fiches jetables : 2 283 points au lieu de 8 528, 236 Ko au lieu de 1 339 Ko, 30 images par seconde.
+- Deux tests échouaient sur ce PC, avec et sans ce changement. test_tableau.test_une_fois_par_version : Atlas attendait que la personne ne se serve plus du PC, comme prévu ; reproduit, puis le test ne regarde plus le vrai clavier. test_vrai_7z : l'archive était relue avec le seul tar de Windows ; elle est relue comme Atlas le fait, avec 7-Zip en secours. Ces deux corrections n'ont pas été refaites sur ce PC.
+
+Assemblage de la 0.74, 30/12/2026 :
+- Suite complète sous Linux en quatre parties : 1 895 tests, aucun échec, 25 ignorés. Les tests changés ensuite ont été refaits.
+- Les noms de projets réels cités en exemple dans le manuel, les commentaires et les tests sont remplacés par des noms inventés.

@@ -100,11 +100,11 @@ class ReplyTests(unittest.TestCase):
 
     def test_skills_sans_rapport_ecartes(self):
         folder = Path(self.t.name)
-        for name, about in (("creer-skill-xel", "Crée un skill complet, puissant et modulable avec le framework XEL, en utilisant les données fournies comme base."),
+        for name, about in (("creer-skill-nova", "Crée un skill complet, puissant et modulable avec le framework NOVA, en utilisant les données fournies comme base."),
                             ("donne-informations-fastmp", "donne des informations sur FastMP en utilisant les documents fournis, quand l'utilisateur demande des détails sur FastMP")):
             (folder / "skills" / name).mkdir(parents=True)
             (folder / "skills" / name / "SKILL.md").write_text(f'---\nname: "{name}"\ndescription: "{about}"\n---\n\ncorps', encoding="utf-8")
-        (folder / "skills_state.json").write_text(json.dumps({"enabled": {"user:skill:creer-skill-xel": True, "user:skill:donne-informations-fastmp": True}, "starter_applied": []}))
+        (folder / "skills_state.json").write_text(json.dumps({"enabled": {"user:skill:creer-skill-nova": True, "user:skill:donne-informations-fastmp": True}, "starter_applied": []}))
         selector = Selector(folder, Library(folder))
         for text in ("je veu te donné les autorisation", "comment te donnée access a un repertoire sur ce pc ?"):
             self.assertEqual(selector.select(text)[1], [], text)
