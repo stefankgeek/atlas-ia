@@ -54,7 +54,7 @@ Ce dépôt est public. Ne jamais y écrire d'échange avec le propriétaire : ni
 
 ## Toute modification met l'aide à jour
 
-Dans la même version, quand c'est concerné : fiches du manuel, lexique et captures, boutons « i », infobulles, guide « Premiers pas » et README. Ensuite, à la racine du dépôt :
+Dans la même version, quand c'est concerné : fiches du manuel, lexique et captures, boutons « i », infobulles, guide « Premiers pas », `docs/FONCTIONS.md` (chaque fiche y est citée) et README (court : seulement les nouveautés de la dernière version, les précédentes vont dans `docs/ANCIENNES_NOUVEAUTES.md`). Ensuite, à la racine du dépôt :
 
 ```bash
 python outils/aide_github.py    # réécrit docs/MANUEL.md
