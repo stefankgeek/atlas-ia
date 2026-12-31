@@ -30,11 +30,13 @@ def mark(word):
 # ---------------------------------------------------------------------- lexique
 def lexicon(sense, limit):
     """{"total", "rows": [(mot, tête de groupe ou None, nombre de liens, lié à la main)], "links": [(a, b)]} : les mots les plus reliés, rangés autour du plus relié d'entre eux."""
-    near = {}
+    near, known = {}, 0
     if sense.db.is_file():
         with opened(sense.db) as c:
             for a, b, force in c.execute("SELECT a,b,force FROM lexique ORDER BY force DESC LIMIT 40000"):
                 near.setdefault(a, {})[b] = near.setdefault(b, {})[a] = force
+            known = c.execute("SELECT count(*) FROM (SELECT a FROM lexique UNION SELECT b FROM lexique)").fetchone()[0]
+    unread = max(0, known - len(near))                  # au-delà des 40 000 liens lus : comptés, pas dessinés un par un
     fixes, mine = list(sense.fixes.items()), set()
     for (a, b), v in fixes:
         if v["lie"]:
@@ -54,7 +56,7 @@ def lexicon(sense, limit):
             links.add(tuple(sorted((w, v))))
         if head[w]:
             links.discard(tuple(sorted((w, head[w]))))             # déjà relié à sa tête de groupe
-    return {"total": len(near), "rows": [(w, head[w], len(near[w]), w in mine) for w in sorted(order, key=lambda w: head[w] is not None)], "links": sorted(links)}
+    return {"total": len(near) + unread, "rows": [(w, head[w], len(near[w]), w in mine) for w in sorted(order, key=lambda w: head[w] is not None)], "links": sorted(links)}
 
 
 def indexed(sense, notes):
@@ -63,6 +65,20 @@ def indexed(sense, notes):
         return {}
     with opened(sense.db) as c:
         return dict(c.execute(f"SELECT note,vu FROM textes WHERE modele<>'' AND note IN ({','.join('?' * len(notes))})", tuple(notes)).fetchall())
+
+
+def beyond(sense, rows, drawn):
+    """{catégorie: [fiches, dont indexées]} pour celles qui n'ont pas leur propre élément. ``rows`` : (note, catégorie, date, coupée). Une fiche coupée n'attend pas l'index."""
+    done, out = None, {}
+    if sense.on and sense.db.is_file():
+        with opened(sense.db) as c:
+            done = dict(c.execute("SELECT note,vu FROM textes WHERE modele<>''"))
+    for nid, kind, at, off in rows:
+        if nid not in drawn:
+            row = out.setdefault(kind, [0, 0])
+            row[0] += 1
+            row[1] += done is None or bool(off) or done.get(nid) == at
+    return out
 
 
 # ---------------------------------------------------------------------- état des travaux

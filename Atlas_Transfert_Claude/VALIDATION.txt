@@ -1130,3 +1130,7 @@ Conscience (v0.83.0-exp), 31/12/2026 :
 - tests/test_conscience.py, avec un vrai serveur et un moteur simulé : questions reconnues ou laissées à l'IA, réponse sans IA, journal, bilan, fermeture en plein travail, échec annoncé, raisons d'attente, appareil parti, avis limités et coupés, moteur redémarré, abandon annoncé, étape figée refaite, aucun texte de la personne dans les fichiers.
 - Liaison entre deux petits réseaux : gardée après l'examen sur des exemples jamais vus, relue du disque, visible dans la carte de Neural Live.
 - NON vérifié : une vraie panne du moteur sous Windows, deux vrais PC, et le gain réel de ces réseaux après des semaines d'usage.
+Toute la mémoire en 3D (v0.84.0-exp), 31/12/2026 :
+- Chromium sans carte graphique (dessin fait par le processeur), données fictives : 74 007 éléments de mémoire et 46 216 neurones tous dessinés, 8 à 12 images/s ; 30 images/s en qualité Auto. Clair et sombre.
+- tests/test_neural_branches.py : éléments dessinés et nuages donnent exactement le nombre de lignes de la mémoire ; aucun titre n'est envoyé.
+- NON vérifié : une vraie carte graphique, une vraie grande mémoire.

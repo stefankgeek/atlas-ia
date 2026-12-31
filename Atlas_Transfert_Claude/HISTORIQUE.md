@@ -6,6 +6,15 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.84.0 : toute la mémoire en 3D
+
+- **Un point par élément réel** : avec la qualité « Maximale », Neural Live dessine chaque fiche, note, document, souvenir, message et mot du lexique. Avant, il montrait les plus récents.
+- **Le total est écrit sous le dessin**, à côté de celui des neurones.
+- **Le lexique est en fuchsia** : son rose ressemblait trop au violet de la mémoire.
+
+Limites : les éléments récents se cliquent un par un ; les autres sont dessinés en nuage autour de leur catégorie. Au-delà de 300 000 éléments, ou sans carte graphique, un point en représente plusieurs. Aucun titre ni texte n'est lu pour les dessiner.
+
+Code : `atlas/neural_live/carte.py`, `atlas/neural_live/branches.py`, `atlas/static/neural.js`. Tests : `tests/test_neural_branches.py`. Mode d'emploi : fiches « Atlas Neural Live » et « lire les couleurs et le chemin d'une réponse ».
 ## Nouveau v0.83.0 : Atlas sait ce qu'il fait
 
 - **« Que fais-tu en ce moment ? »** : Atlas lit son état réel et répond tout de suite, sans IA qui devine. Travaux en cours, avancement, temps restant quand il se mesure, appareils connectés.

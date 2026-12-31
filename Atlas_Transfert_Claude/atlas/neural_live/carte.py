@@ -138,6 +138,7 @@ class Live:
         self.density = "auto"
         self.trace, self.grains, self.halo, self.pale = set(), {}, {}, set()
         self.moved, self.looked = {}, None              # débit de chaque programme ; dernière lecture par un écran
+        self.stored = 0                                 # éléments de la mémoire, comptés en qualité maximale
         self.empty = {}                                 # autres PC sans 3D : {point: pourquoi}
         self.failed = {}                                # lectures qui viennent d'échouer : {nom: erreur}
         self.births, self.known = {}, None              # réseaux créés par Atlas : le résumé, et ceux déjà vus
@@ -249,7 +250,13 @@ class Live:
             cognitive = {"facts": facts, "count": store.one("SELECT COUNT(*) n FROM facts")["n"]}
         sense = self.state.sense
         done = branches.indexed(sense, [n[0] for n in notes]) if sense.on else None
-        return {"tables": rows, "index": done, "notes": notes, "kinds": kinds, "messages": messages, "density": density, "cognitive": cognitive}
+        # v0.84.0 : en qualité maximale, tout ce qui n'a pas son propre élément a quand même son point.
+        rest, facts = {}, 0
+        if density == "max":
+            with branches.opened(self.state.memory.db) as c:
+                rest = branches.beyond(sense, c.execute("SELECT id,kind,updated,off FROM notes"), {n[0] for n in notes})
+            facts = self.state.evolutive.store.one("SELECT COUNT(*) n FROM facts")["n"]
+        return {"rest": rest, "facts": facts, "tables": rows, "index": done, "notes": notes, "kinds": kinds, "messages": messages, "density": density, "cognitive": cognitive}
 
     def _evolutive(self):
         """État des moteurs. Base occupée : ce qu'Atlas sait sans elle, plutôt que rien."""
@@ -793,11 +800,19 @@ class Live:
         for kind, total in base.get("kinds", []):
             ident = "notetype:" + hashlib.sha1(kind.encode()).hexdigest()[:16]
             m.node(ident, "mem", "Catégorie de fiches", kind, "table:notes", 2, None, w=.4, facts=[("Fiches totales", total)])
+            if kind in base.get("rest", {}):
+                self.grains[ident] = base["rest"][kind]
         for mid, chat, role in base.get("messages", []):
             ident = f"chat:{chat}"
             m.node(ident, "mem", "Discussion", f"Discussion {chat}", "table:messages", 2, None, facts=[("Contenu", "jamais montré ici")])
             m.node(f"msg:{mid}", "mem", "Message", f"Message {mid}", ident, 2, None, w=.1, facts=[("Rôle", "Utilisateur" if role == "user" else "Assistant"), ("Contenu", "jamais montré ici")])
-        if base.get("messages") and tables.get("messages", 0) > len(base["messages"]):
+        real = base.get("density") == "max"
+        if real:
+            for ident, n in (("table:personal_facts", tables.get("personal_facts", 0)), ("table:messages", tables.get("messages", 0) - len(base["messages"])), ("cog:memory", base["facts"] - len((cognitive or {}).get("facts", [])))):
+                if n > 0:
+                    self.grains[ident] = [n, n]
+        self.stored = sum(tables.get(k, 0) for k in ("notes", "personal_facts", "messages")) + base.get("facts", 0) if real else 0
+        if not real and base.get("messages") and tables.get("messages", 0) > len(base["messages"]):
             self.notes.append(f"{len(base['messages'])} messages récents montrés sur {tables['messages']}")
         done = base.get("index")
         for nid, kind, length, at, off in base.get("notes", []):
@@ -807,12 +822,13 @@ class Live:
             m.node(f"note:{nid}", "mem", "Note", f"Note {nid}", "table:notes", 2, self._rate(f"note:{nid}"), w=.08 + .2 * scale(length, 200_000), facts=[("Type", kind), ("Longueur", f"{length} caractères"), ("Modifiée le", time.strftime("%d/%m/%Y à %H:%M", time.localtime(at))), ("Contenu", "jamais montré ici"), *([] if known is None else [("Index", "à jour" if known else "pas encore")])])
             # Relation réelle : cette fiche appartient à cette catégorie.
             m.link("notetype:" + hashlib.sha1(kind.encode()).hexdigest()[:16], f"note:{nid}", 0)
-        if tables.get("notes", 0) > len(base.get("notes", [])):
+        if not real and tables.get("notes", 0) > len(base.get("notes", [])):
             self.notes.append(f"{len(base['notes'])} notes les plus récentes montrées sur {tables['notes']}")
 
         index = self.state.sense.progress()
         if index["on"] and index["total"]:
-            self.grains["s:index"] = [index["total"], index["done"]]
+            if not real:                                  # en qualité maximale, chaque fiche a déjà son point : l'index ne les redessine pas
+                self.grains["s:index"] = [index["total"], index["done"]]
             m.nodes[m.index["s:index"]]["f"].append(("Textes indexés", f"{index['done']} sur {index['total']}"))
         sense, most = self.state.sense, WORDS[self.density]
         self._lexicon(m, self.every("lexique", 30, lambda: (most, branches.lexicon(sense, most)), None))
@@ -834,7 +850,12 @@ class Live:
                    facts=[("Mots liés", links), ("Relié par toi", "oui" if mine else "non")], link=11 if head else 0)
         for a, b in words["links"]:
             m.link(branches.mark(a), branches.mark(b), 11)
-        if words["total"] > len(words["rows"]):
+        more = words["total"] - len(words["rows"])
+        if self.density == "max":
+            self.stored += words["total"]
+            if more > 0:
+                self.grains["lex"] = [more, more]
+        elif more > 0:
             self.notes.append(f"{len(words['rows'])} mots du lexique montrés sur {words['total']}")
 
     def _network(self, m):
@@ -1042,7 +1063,9 @@ class Live:
         for a, b in self.uses:
             m.link(a, b, 6)
         m.links = {k: w for k, w in m.links.items() if k[0] in m.index and k[1] in m.index}
-        signature = hash((tuple((n["id"], n["n"], n["p"], n["z"], n["new"]) for n in m.nodes), tuple(m.links)))
+        # Un nuage de points qui change nettement de taille demande aussi une nouvelle place.
+        sizes = tuple((k, round(4 * math.log2(1 + v[0]))) for k, v in self.grains.items())
+        signature = hash((tuple((n["id"], n["n"], n["p"], n["z"], n["new"]) for n in m.nodes), tuple(m.links), sizes))
         if signature != self.signature:
             self.signature, self.version = signature, self.version + 1
         self.cost = (time.perf_counter() - start) * 1000
@@ -1087,7 +1110,7 @@ class Live:
             number = lambda v: -1 if v is None else round(v * 100)
             counts = {k: sum(n["s"] == k for n in m.nodes) for k in STATES}
             out = {"version": self.version, "time": time.time(), "a": [number(n["a"]) for n in m.nodes], "s": "".join(n["s"] for n in m.nodes), "w": [number(n["w"]) for n in m.nodes], "l": [number(w) for w in m.links.values()],
-                   "count": BUS.count, "events": BUS.since(max(after, BUS.count - KEEP)) if after <= BUS.count else BUS.since(0), "totals": {"nodes": len(m.nodes), **counts, "unknown": sum(n["a"] is None for n in m.nodes)}, "notes": self.notes, "births": self.births, "cost": round(self.cost, 1)}
+                   "count": BUS.count, "events": BUS.since(max(after, BUS.count - KEEP)) if after <= BUS.count else BUS.since(0), "totals": {"nodes": len(m.nodes), **counts, "unknown": sum(n["a"] is None for n in m.nodes), "memory": self.stored}, "notes": self.notes, "births": self.births, "cost": round(self.cost, 1)}
             out["resources"] = [{"id": n["id"], "name": n["n"], "state": STATES[n["s"]], "why": self.empty.get(n["id"], ""), "bars": [[k, None if v is None or n["s"] == "h" else round(v, 1)] for k, v in n["b"]]}
                                 for n in m.nodes if n["id"] in ("cpu", "ram") or n["id"].startswith(("gpu:", "vram:", "dev:")) and "/" not in n["id"]]
             out["density"] = self.density

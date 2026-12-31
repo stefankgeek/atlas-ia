@@ -3,4 +3,4 @@
 Sous-systèmes indépendants du fonctionnement classique. Rien ne démarre tant que le
 propriétaire n'a pas cliqué sur « Activer l'intelligence évolutive ATLAS ».
 """
-__version__ = "0.83.0-exp"
+__version__ = "0.84.0-exp"
