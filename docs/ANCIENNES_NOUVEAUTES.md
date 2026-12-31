@@ -1,8 +1,15 @@
-# Nouveautés des versions 0.64 à 0.78
+# Nouveautés des versions 0.64 à 0.79
 
 Les résumés qui étaient dans le README, gardés ici. Le détail est dans l'[historique](../Atlas_Transfert_Claude/HISTORIQUE.md).
 
 Retour au [README](../README.md).
+
+## Nouveautés de la 0.79 (expérimentale)
+
+- **Des plugins dans tous les domaines** : [un catalogue](MANUEL.md#plugins-decouvrir) de plus de 400 plugins de Claude, Cowork, OpenAI et d'une sélection d'Atlas. Tu cherches en français, et ton IA traduit la fiche si tu veux.
+- **Atlas choisit le bon** : il se sert du [plugin utile à ta demande](MANUEL.md#plugins-chat), ou te propose celui qui manque. Sous la réponse, tu vois lequel a servi et ce qu'il a fait.
+- **Les tiens aussi** : [ajoute un plugin](MANUEL.md#plugins-ajouter) depuis un `.zip`, un dossier ou GitHub. Il est trouvé dès la question suivante.
+- **Rien sans ton clic** : version fixée, empreinte contrôlée, clés dans le coffre, retour en arrière. Un plugin démarre s'il est utile, puis s'arrête. Il a son point dans [Neural Live](MANUEL.md#neural-live).
 
 ## Nouveautés de la 0.78 (expérimentale)
 

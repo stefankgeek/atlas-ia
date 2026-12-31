@@ -30,7 +30,9 @@ KEEP_ROWS = 4000
 TASKS = {"sujet": ("Reconnaître le sujet d'une demande", "les mots-clés d'Atlas", "Tu corriges le sujet sous une réponse, ou tu approuves une réponse."),
          "outil": ("Prévoir la prochaine action de l'agent", "l'action la plus fréquente", "Tu dis « Bon résultat » à la fin d'un travail de l'agent."),
          "risque": ("Repérer un travail à surveiller", "l'avis le plus fréquent", "Tu donnes ton avis à la fin d'un travail de l'agent."),
-         "plugin": ("Choisir le bon plugin", "la recherche par mots", "Tu dis « Bon choix » ou « Mauvais choix » d'un plugin sous une réponse.")}
+         "plugin": ("Choisir le bon plugin", "la recherche par mots", "Tu dis « Bon choix » ou « Mauvais choix » d'un plugin sous une réponse."),
+         "web": ("Savoir si Internet est utile", "la décision la plus fréquente", "Tu poses des questions avec Internet sur « Automatique ». Ce réseau sert aux routes d'Atlas.")}
+OWN = {"web"}           # v0.81.0 : le bouton des routes vaut accord, voir routes.py
 
 
 class Net:
@@ -225,7 +227,7 @@ class Reflexes:
             return
         s["ready"] = True
         self._note(task, "prêt", f"Pendant l'essai : {mine} bonnes réponses sur {len(s['probe'])}, contre {usual} pour {TASKS[task][1]}.")
-        if self.state["auto"]:
+        if self.state["auto"] or task in OWN:
             self.adopt(task)
         else:
             self.notify("Un réseau créé par Atlas est prêt", f"« {TASKS[task][0]} » : il attend ton accord.", kind="reflexe")

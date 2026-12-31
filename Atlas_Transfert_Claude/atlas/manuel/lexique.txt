@@ -114,6 +114,7 @@ Relève | Un PC relié continue le travail d'un PC qui s'est éteint, puis le lu
 Rig | PC équipé de plusieurs cartes graphiques. | rig-reseau
 Robots.txt | Fichier où un site dit quelles pages un programme a le droit de lire. Atlas le respecte. | apprendre-site-suivi
 ROCm | Outil d'AMD pour faire calculer certaines de ses cartes. | moteur-amd
+Route d'Atlas | Chemin plus court qu'Atlas s'est créé, gardé seulement s'il fait gagner du temps. | routes
 Routeur Atlas | Choisit une IA en ligne à ta place et en change en cas de panne. À ne pas confondre avec ta box Internet. | routeur
 Schéma électronique | Dessin qui montre les composants et ce qui les relie, sans leur place réelle. | atelier-pcb
 Simulation | Calcul de ce que ferait un circuit, sans le fabriquer. | pcb-simulation

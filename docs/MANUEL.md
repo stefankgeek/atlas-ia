@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 325 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 136 mots.
+Les 327 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 137 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -35,7 +35,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 - **[Logiciels installés avec Atlas](#theme-17_logiciels)** : [La liste des logiciels installés avec Atlas](#logiciels-atlas), [Python et ses modules](#logiciel-python), [Ollama, le moteur des IA locales](#logiciel-ollama), [Ton IA locale (le modèle)](#logiciel-modele), [L'IA de vision, pour regarder les images](#logiciel-vision), [PyTorch, le moteur d'entraînement](#logiciel-pytorch), [WSL 2, le Linux intégré à Windows](#wsl), [Docker Desktop : l'installation pas à pas](#docker-desktop), [Le contrat et la licence de Docker](#docker-contrat), [Les images Docker d'Atlas](#docker-images), [Docker ne démarre pas : les pannes courantes](#docker-pannes), [Activer la virtualisation dans le BIOS](#virtualisation), [Redémarrer pendant l'installation](#redemarrage-installation), [Whisper, la dictée vocale](#logiciel-whisper), [Le navigateur d'Atlas et le contrôle du PC](#logiciel-acces), [7-Zip, pour les archives RAR et 7z](#logiciel-7zip), [Tailscale, pour ton téléphone](#logiciel-tailscale), [La lecture du texte des images et des scans](#logiciel-ocr), [Retirer un logiciel installé par Atlas](#desinstaller-logiciels)
 - **[Confier un travail à Atlas](#theme-18_agent)** : [Confier un travail à Atlas](#confier-travail), [Ce qu'Atlas a le droit de faire](#droits-travail), [Coder avec Atlas dans un dossier](#coder-dossier), [Continuer la conversation sur un travail](#continuer-travail), [Voir l'avant et l'après d'un fichier](#avant-apres), [Faire travailler Atlas sur son propre programme](#programme-atlas), [Installer ta version d'Atlas, ou revenir en arrière](#programme-installer), [Essayer un travail à blanc](#travail-a-blanc), [Voir le plan avant de commencer](#plan-travail), [Suivre un travail, l'arrêter ou l'annuler](#suivre-travail), [Ton avis lui apprend à mieux travailler](#avis-travail), [Régler l'agent](#reglages-agent), [Programmer une tâche](#taches-programmees), [Choisir quand la tâche part](#tache-quand), [Un simple rappel](#tache-rappel), [Ses résultats et tes remarques](#suivre-tache), [Les notifications d'Atlas](#notifications)
 - **[Accès d'Atlas : tout le PC, Google, navigateur, logiciels](#theme-19_acces)** : [Ce qu'Atlas peut utiliser en dehors de lui](#acces-atlas), [Donner à Atlas l'accès total au PC](#acces-total), [Les protections, et comment les couper](#protections-pc), [Laisser Atlas apprendre tes disques](#apprendre-pc), [Ranger un dossier](#ranger-dossier), [Journal des actions](#journal-actions), [Relier Gmail, Agenda et Drive](#relier-google), [Laisser Atlas écrire un mail ou un rendez-vous](#ecrire-google), [Le navigateur d'Atlas](#navigateur-atlas), [Laisser Atlas utiliser tes logiciels](#logiciels-pc), [Laisser Atlas voir l'écran](#voir-ecran), [Laisser Atlas jouer à un jeu vidéo](#jeux-video)
-- **[Les réflexes : des réseaux créés par Atlas](#theme-20_reflexes)** : [Les réflexes d'Atlas](#reflexes), [Mettre un réflexe en service](#reflexe-service), [Corriger le sujet d'une réponse](#corriger-sujet)
+- **[Les réflexes : des réseaux créés par Atlas](#theme-20_reflexes)** : [Les réflexes d'Atlas](#reflexes), [Les routes : Atlas se crée des chemins plus rapides](#routes), [Garder une réponse pour la revoir tout de suite](#garder-reponse), [Mettre un réflexe en service](#reflexe-service), [Corriger le sujet d'une réponse](#corriger-sujet)
 - **[Créations d'Atlas : voir, éteindre, supprimer](#theme-20b_creations)** : [Voir et éteindre ce qu'Atlas a créé](#creations), [Supprimer une création, ou la reprendre](#creations-corbeille)
 - **[Plugins](#theme-22_plugins)** : [Les plugins d'Atlas](#plugins), [Trouver et installer un plugin](#plugins-decouvrir), [Ajouter un plugin à moi](#plugins-ajouter), [Les plugins dans une discussion](#plugins-chat)
 - **[Lexique](#lexique)**
@@ -577,7 +577,7 @@ Chaque couleur est une famille : elles sont écrites sous le dessin. Clique un n
 - Doré : le cœur d'Atlas. Orange : les autres IA, comme Qwen.
 - Violet : la mémoire. Une fiche brillante est dans l'index, une fiche pâle n'y est pas encore.
 - Rose : le lexique. Chaque point est un mot, relié aux mots du même sujet. Les traits s'allument quand Atlas s'en sert pour chercher.
-- Vert citron : les skills et agents. Vert : l'apprentissage.
+- Jaune citron, en trait animé : les routes qu'Atlas s'est créées. Vert citron : les skills et agents. Vert : l'apprentissage.
 - Anneau épais orange : ça attend. Anneau épais rouge : c'est bloqué. Clique l'élément, la raison est écrite dans sa fiche.
 - Fin anneau vide : l'élément existe, mais son activité n'est pas mesurable.
 
@@ -587,7 +587,7 @@ Chaque couleur est une famille : elles sont écrites sous le dessin. Clique un n
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/neural-live-couleurs.webp" alt="Capture : Neural Live : lire les couleurs et le chemin d'une réponse" width="620">
 
-Voir aussi : [Atlas Neural Live : voir Atlas travailler en 3D](#neural-live) · [Trouver les fiches par leur contenu](#index-memoire) · [Trouver une panne avec le Savoir technique](#savoir-technique) · [Voir ce que fait Atlas en direct](#activite)
+Voir aussi : [Atlas Neural Live : voir Atlas travailler en 3D](#neural-live) · [Trouver les fiches par leur contenu](#index-memoire) · [Trouver une panne avec le Savoir technique](#savoir-technique) · [Voir ce que fait Atlas en direct](#activite) · [Les routes : Atlas se crée des chemins plus rapides](#routes)
 
 <a name="neural-live-pc"></a>
 ### Neural Live : voir tes autres PC en 3D
@@ -6642,13 +6642,54 @@ Un réflexe est un tout petit réseau de neurones qu'Atlas crée avec tes correc
 - Il l'essaie en silence sur des cas nouveaux, à côté de sa méthode habituelle.
 - S'il fait nettement mieux, il te le propose.
 
-**Exemple** : Quatre réflexes existent : reconnaître le sujet d'une demande, prévoir la prochaine action d'un travail, repérer un travail à surveiller, choisir le plugin utile.
+**Exemple** : Cinq réflexes existent : reconnaître le sujet d'une demande, prévoir la prochaine action d'un travail, repérer un travail à surveiller, choisir le plugin utile, savoir si Internet est utile. Le dernier sert aux routes d'Atlas.
 
 **Conseil** : Décoche la case et Atlas n'ajoute plus d'exemple. « Tout oublier » efface les exemples et les réseaux d'un réflexe. Pour l'arrêter sans rien perdre, éteins-le dans « Créations d'Atlas ». Tout reste sur ce PC.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/reflexes.webp" alt="Capture : Les réflexes d'Atlas" width="620">
 
 Voir aussi : [Corriger le sujet d'une réponse](#corriger-sujet) · [Mettre un réflexe en service](#reflexe-service) · [Ton avis lui apprend à mieux travailler](#avis-travail) · [Comment Atlas apprend vraiment](#facons-apprendre)
+
+<a name="routes"></a>
+### Les routes : Atlas se crée des chemins plus rapides
+
+Atlas chronomètre chaque étape d'une réponse, puis essaie des chemins plus courts. Il garde seulement ceux qui font vraiment gagner du temps.
+
+**Pourquoi ?** Une bonne partie de l'attente se passe avant le premier mot : charger l'IA, lire le contexte, chercher.
+
+**Comment faire**
+
+- Utilise Atlas normalement, il mesure d'abord.
+- Il ouvre une route là où l'attente est la plus longue.
+- Il compare avec et sans elle.
+- Au moins 15 % plus rapide, sans réponse plus souvent à côté : il la garde. Sinon, il l'annule.
+- Sous une réponse, ouvre « Avant d'écrire » pour lire le temps de chaque étape.
+- Dans Neural Live, chaque route est un trait animé jaune citron.
+
+**Exemple** : « Préparation à l'avance » charge l'IA dès que tu commences à écrire : elle est prête quand tu envoies.
+
+**Conseil** : Une route peut être un raccourci, un groupe, un petit réseau ou une réponse gardée. Elle ne touche jamais aux protections ni aux IA en ligne, et « Tout arrêter » coupe tout. Atlas note des durées, pas tes textes. La vitesse d'écriture dépend surtout de ta carte graphique : une route ne la change pas.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/routes.webp" alt="Capture : Les routes : Atlas se crée des chemins plus rapides" width="620">
+
+Voir aussi : [Garder une réponse pour la revoir tout de suite](#garder-reponse) · [Les réflexes d'Atlas](#reflexes) · [Neural Live : lire les couleurs et le chemin d'une réponse](#neural-live-couleurs) · [Tout arrêter d'un coup](#tout-arreter)
+
+<a name="garder-reponse"></a>
+### Garder une réponse pour la revoir tout de suite
+
+« Garder cette réponse », sous la première réponse d'une discussion, la redonne tout de suite si tu reposes la même question.
+
+**Comment faire**
+
+- Clique « Garder cette réponse ».
+- Plus tard, pose la même question dans une nouvelle discussion.
+- « Régénérer » l'oublie et en demande une nouvelle.
+
+**Exemple** : Ta recette de pâte à crêpes, demandée chaque mois.
+
+**Conseil** : Elle sert un mois au plus. Atlas l'ignore si tu as changé d'IA, de souvenirs ou de direction. Il refuse de garder une réponse qui dépend d'une page web, d'un fichier ou de la date. Supprimer la discussion l'efface aussi.
+
+Voir aussi : [Les routes : Atlas se crée des chemins plus rapides](#routes)
 
 <a name="reflexe-service"></a>
 ### Mettre un réflexe en service
@@ -6944,6 +6985,7 @@ Voir aussi : [Les plugins d'Atlas](#plugins) · [La case Plugins](#connecteurs-c
 | [Rig](#rig-reseau) | PC équipé de plusieurs cartes graphiques. |
 | [Robots.txt](#apprendre-site-suivi) | Fichier où un site dit quelles pages un programme a le droit de lire. Atlas le respecte. |
 | [ROCm](#moteur-amd) | Outil d'AMD pour faire calculer certaines de ses cartes. |
+| [Route d'Atlas](#routes) | Chemin plus court qu'Atlas s'est créé, gardé seulement s'il fait gagner du temps. |
 | [Routeur Atlas](#routeur) | Choisit une IA en ligne à ta place et en change en cas de panne. À ne pas confondre avec ta box Internet. |
 | [Schéma électronique](#atelier-pcb) | Dessin qui montre les composants et ce qui les relie, sans leur place réelle. |
 | [Simulation](#pcb-simulation) | Calcul de ce que ferait un circuit, sans le fabriquer. |

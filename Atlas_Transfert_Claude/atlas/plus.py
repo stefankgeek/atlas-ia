@@ -16,6 +16,7 @@ from .methodes import Methods
 from .plugins import Plugins
 from .programme import Programme
 from .reflexes import Reflexes
+from .routes import Routes
 from .routeur import LABELS
 from .sandbox import run_snippet
 from .savoir.bibliotheques import Libraries
@@ -48,6 +49,7 @@ class Plus:
         self.google = Google(state.connectors.safe)
         self.sites, self.apps = navigateur.Sites(path), pc.Apps(path)
         self.reflexes = Reflexes(path, self.notices.add, self._journal)
+        state.routes = Routes(path, self.reflexes, lambda: state.power.paused, state.activity.say)
         self.methods = Methods(path)
         self.savoir = Libraries(path)                       # v0.50.0 : fiches et bibliothèques techniques
         self.plugins = Plugins(path, state.connectors, state.skills, state.memory, state.engine, self.reflexes, state.files.work, self.notices.add,
@@ -130,7 +132,7 @@ class Plus:
     def grow(self):
         task = self.reflexes.due()
         if task:
-            self.state.activity.say("evolution", "Atlas crée un petit réseau à partir de son usage.")
+            self.state.activity.say("apprentissage", "Atlas crée un petit réseau à partir de son usage.")
             self.reflexes.improve(task)
         return task
 
@@ -379,6 +381,8 @@ class Plus:
             return {**self.notices.since(int(q.get("n", 0) or 0)), "waiting": self.agent.waiting, "running": self.agent.running, "paused": self.state.power.paused}
         if path == "reflexes":
             return {**self.reflexes.status(), "subjects": [{"id": k, "label": v} for k, v in LABELS.items() if k != "images"]}
+        if path == "routes":
+            return self.state.routes.status()
         if path == "outils":
             return self.tools_view()
         if path == "pc/logiciels":
@@ -420,6 +424,7 @@ class Plus:
             "taches/remark/delete": lambda: t.forget_remark(rid, d.get("index", -1)), "taches/parse": lambda: {"task": parse(str(d.get("text", "")))},
             "reflexes/config": lambda: r.configure(d), "reflexes/adopt": lambda: r.adopt(tid), "reflexes/refuse": lambda: r.refuse(tid), "reflexes/revert": lambda: r.revert(tid), "reflexes/forget": lambda: r.forget(tid),
             "reflexes/subject": lambda: self.subject(d),
+            "routes/config": lambda: self.state.routes.configure(d), "routes/switch": lambda: self.state.routes.switch(rid), "routes/forget": lambda: self.state.routes.forget(), "routes/keep": lambda: (self.state.keep_answer(int(d["chat"]), int(d["message"])), self.state.routes.status())[1], "routes/prepare": lambda: self.prepare_reply(d),
             "google/app": lambda: g.set_app(d.get("client"), d.get("secret", "")), "google/connect": lambda: self.browse(g.connect(d.get("services"), d.get("write") is True)), "google/disconnect": g.disconnect,
             "outils/dossier": lambda: {"path": pc.pick_folder(download=d.get("download") is True)}, "outils/install": lambda: self.install(str(d.get("what", ""))), "sites/add": lambda: {"sites": self.sites.add(d.get("site"))}, "sites/delete": lambda: {"sites": self.sites.delete(d.get("site"))},
             "pc/switch": lambda: (self.apps.switch(d.get("on") is True), self.tools_view())[1], "pc/add": lambda: (self.apps.add(d.get("exe"), d.get("name", "")), self.tools_view())[1], "pc/choose": lambda: (self.apps.choose(str(d.get("what", "")), d.get("on") is True), self.tools_view())[1], "pc/game": lambda: (self.apps.game(d.get("key"), d.get("on") is True), self.tools_view())[1], "pc/remove": lambda: (self.apps.remove(d.get("key")), self.tools_view())[1],
@@ -467,6 +472,18 @@ class Plus:
             raise ValueError("Message introuvable.")
         self.learn_subject(rows[i - 1]["content"], subject)
         return {"ok": True, "label": LABELS[subject]}
+
+    def prepare_reply(self, d):
+        """La personne commence à écrire : l'IA qui va sans doute répondre peut déjà se charger. Rien n'est généré ni gardé."""
+        s, model = self.state, str(d.get("model", "auto"))
+        if not s.routes.on or is_online(model) or d.get("level", "normal") != "normal" or s.chat_lock.locked() or s.evolutive.mode == "strict":
+            return {"ready": False}
+        if model in ("", "auto"):
+            last = next((x["metadata"].get("routing") for x in reversed(s.memory.messages(int(d.get("chat") or 0))) if x["role"] == "assistant" and x.get("metadata")), None) if d.get("chat") else None
+            model = s.router.route(str(d.get("text", ""))[:2000], False, last)["model"]
+        ctx = int(d.get("num_ctx", 0) or 0)
+        name, ctx, _, _ = s.engine.resolve(model, ctx if ctx in (4096, 8192, 16384, 32768) else 0, 0)
+        return {"ready": s.routes.prepare(s.engine, s.share, name, ctx)}
 
     def learn_subject(self, text, subject):
         from .routeur import detect

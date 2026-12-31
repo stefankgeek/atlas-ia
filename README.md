@@ -65,14 +65,14 @@ un premier examen et lancer une première leçon. Rien ne démarre sans un clic,
 
 La liste complète, écran par écran : [toutes les fonctions d'Atlas](docs/FONCTIONS.md).
 
-## Nouveautés de la 0.79 (expérimentale)
+## Nouveautés de la 0.81 (expérimentale)
 
-- **Des plugins dans tous les domaines** : [un catalogue](docs/MANUEL.md#plugins-decouvrir) de plus de 400 plugins de Claude, Cowork, OpenAI et d'une sélection d'Atlas. Tu cherches en français, et ton IA traduit la fiche si tu veux.
-- **Atlas choisit le bon** : il se sert du [plugin utile à ta demande](docs/MANUEL.md#plugins-chat), ou te propose celui qui manque. Sous la réponse, tu vois lequel a servi et ce qu'il a fait.
-- **Les tiens aussi** : [ajoute un plugin](docs/MANUEL.md#plugins-ajouter) depuis un `.zip`, un dossier ou GitHub. Il est trouvé dès la question suivante.
-- **Rien sans ton clic** : version fixée, empreinte contrôlée, clés dans le coffre, retour en arrière. Un plugin démarre s'il est utile, puis s'arrête. Il a son point dans [Neural Live](docs/MANUEL.md#neural-live).
+- **Atlas trace ses propres routes** : il mesure chaque étape d'une réponse, [essaie un chemin plus court](docs/MANUEL.md#routes) et le garde seulement s'il est vraiment plus rapide.
+- **Tu vois où passe le temps** : le détail est sous chaque réponse, et la durée habituelle de chaque étape dans « Réflexes ».
+- **Des réponses gardées** : [garde une réponse](docs/MANUEL.md#garder-reponse), et la même question la redonne tout de suite.
+- **En jaune citron dans la 3D** : chaque route a son point dans [Neural Live](docs/MANUEL.md#neural-live-couleurs), avec le temps gagné.
 
-Versions d'avant : [résumé de la 0.64 à la 0.78](docs/ANCIENNES_NOUVEAUTES.md) et [historique complet](Atlas_Transfert_Claude/HISTORIQUE.md).
+Versions d'avant : [résumé de la 0.64 à la 0.79](docs/ANCIENNES_NOUVEAUTES.md) et [historique complet](Atlas_Transfert_Claude/HISTORIQUE.md).
 
 ## Quelle IA pour ton PC ?
 
