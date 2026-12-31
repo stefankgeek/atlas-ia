@@ -61,7 +61,7 @@ voir: calcul-direct ia-se-developpe creations neural-live
 Tu écris comme tu parles, même avec des fautes. Un petit réseau né sur ton PC reconnaît le calcul demandé, puis une formule exacte donne le résultat.
 Pourquoi: Le réseau comprend la demande, la formule ne se trompe pas. Aucune IA ne devine un chiffre, et la réponse arrive tout de suite.
 Comment: Active l'intelligence évolutive en « Recherche » ou « Évolution permanente » : Atlas crée ce réseau tout seul. | Écris ta demande dans le chat, sans rien de spécial. | Il reconnaît les anneaux d'une résistance, la tension, le courant, la résistance, la puissance, la résistance d'une LED, l'hexadécimal, le binaire, un pourcentage et une opération simple. | Sous la réponse, « Reconnu par un réseau d'Atlas » te dit qu'il a servi. | Dans Neural Live, le réseau s'allume à ce moment-là.
-Exemple: « c koi la rezistance rouge rouge marron » répond 220 Ω.
+Exemple: « kel resistence pour rouge rouge marron » répond 220 Ω.
 Conseil: S'il n'est pas sûr, il se tait et l'IA répond comme avant. C'est voulu : mieux vaut se taire que se tromper. Il répond de plus en plus souvent en grandissant. Pour l'éteindre, va dans « Créations d'Atlas ».
 
 ## options-message | Ouvrir et cacher les options du message
@@ -177,7 +177,7 @@ Cochée, Atlas cherche les passages utiles à ta question dans tes notes, tes do
 Pourquoi: Il répond avec tes informations à toi, pas seulement avec ce qu'il a appris.
 Comment: Appuie sur « Options », sous la zone de texte. | Laisse la case cochée en général. | Décoche-la pour une réponse neutre, sans tes notes.
 Exemple: « Quelles sont les conventions de mon projet ? » a besoin de la mémoire.
-Conseil: Les mots rares comptent plus que les mots courants : nomme ton projet, par exemple « NOVA », et Atlas cherche d'abord dans son dossier. C'est le contenu d'un document qui compte, pas son nom, sauf si tu écris ce nom en entier, comme « fxmanifest.lua ». Nomme un site appris, par exemple « fastermp.app », et il lit d'abord ses fiches. « Reprends tout le code » garde le projet et les sites de la discussion. Une page lue sur le web n'est jointe que si elle partage plusieurs mots avec ta question. Si tu cites une référence, comme « ESP32 », un document qui n'en parle pas est écarté. Les titres utilisés sont sous la réponse. Si une note n'a rien à y faire, supprime-la dans « Mémoire locale », ou décoche la case.
+Conseil: Les mots rares comptent plus que les mots courants : nomme ton projet, par exemple « ORION », et Atlas cherche d'abord dans son dossier. C'est le contenu d'un document qui compte, pas son nom, sauf si tu écris ce nom en entier, comme « fxmanifest.lua ». Nomme un site appris, par exemple « fastermp.app », et il lit d'abord ses fiches. « Reprends tout le code » garde le projet et les sites de la discussion. Une page lue sur le web n'est jointe que si elle partage plusieurs mots avec ta question. Si tu cites une référence, comme « ESP32 », un document qui n'en parle pas est écarté. Les titres utilisés sont sous la réponse. Si une note n'a rien à y faire, supprime-la dans « Mémoire locale », ou décoche la case.
 
 ## non-censure | Le niveau : Normal, Non censuré ou Extrême
 reglages: freedom
@@ -238,12 +238,12 @@ Conseil: Si un fichier est trop long pour l'IA, elle en reçoit le plan, le déb
 reglages: attach-folder
 montre: .attach-list
 questions: joindre un dossier ; mettre un répertoire dans la discussion ; envoyer un projet complet ; donner un dossier avec ses sous-dossiers ; glisser un dossier dans le chat ; faire lire tout mon code à atlas ; mes fichiers ou joindre un dossier
-mots: dossier répertoire arborescence sous-dossier projet code complet joindre glisser nova
+mots: dossier répertoire arborescence sous-dossier projet code complet joindre glisser orion
 voir: dossier-complet joindre-fichier coder-dossier importer-documents
 Donne à Atlas un dossier de ton PC, avec tous ses sous-dossiers, dans la discussion en cours.
 Pourquoi: Tu n'as plus à choisir les fichiers un par un. Atlas travaille sur une copie : ton dossier d'origine n'est jamais modifié.
 Comment: Appuie sur le bouton « Joindre un dossier », juste après le trombone, et choisis ton dossier. Tu peux aussi le glisser sur le chat. | Si une fenêtre demande de confirmer l'envoi des fichiers, accepte : ils restent sur ton PC. | Attends la fin de la lecture, écris ta demande, puis envoie. | Lis « Remarques » sous la réponse : Atlas y nomme les fichiers que l'IA a lus.
-Exemple: Joins le dossier « NOVA », puis écris « Regarde src/server/init.server.luau et ajoute un pistolet, sans rien simplifier ».
+Exemple: Joins le dossier « ORION », puis écris « Regarde src/server/init.server.luau et ajoute un pistolet, sans rien simplifier ».
 Conseil: Un gros projet ne tient pas dans une IA. À chaque message, elle reçoit la liste des fichiers et le contenu de ceux qui parlent le plus de ta demande : nomme ceux qui comptent. Pour changer tout un projet, utilise plutôt « Confier un travail ». Maximum : 3 000 fichiers et 100 Mo, 25 Mo par fichier. Atlas laisse de côté les fichiers « .env » (mots de passe), les dossiers techniques comme « .git » ou « node_modules », et les dossiers vides. « Mes fichiers » est autre chose : ce sont les fichiers qu'Atlas a créés.
 
 ## dossier-complet | Reprendre un dossier complet en .zip

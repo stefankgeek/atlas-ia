@@ -10,7 +10,7 @@ from unittest.mock import patch
 from atlas import place
 from atlas.ollama import Engine, OllamaError
 
-# Erreur réelle d'une RX 6800 XT dont une autre application occupait 7 Go.
+# Erreur réelle d'une carte de 16 Go dont une autre application occupait 7 Go.
 ERROR = ('Ollama : erreur HTTP 500. {"error":"llama-server reported out-of-memory during startup: ggml_vulkan: Failed to allocate pinned memory\\n'
          'ggml_backend_buft_alloc_buffer_n_default: failed to allocate Vulkan0 buffer of size 1073741824\\n'
          'llama_init_from_model: failed to initialize the context: failed to allocate buffer for kv cache"}')

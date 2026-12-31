@@ -184,13 +184,13 @@ class BranchTests(Base):
         self.assertIn("skill:lib:x/5999", self.names(self.full()))
 
     def test_coeur_dore(self):
-        found = {"installed": [{"name": "atlas-stephane:latest", "size": 1, "digest": "a"}, {"name": "qwen3:8b", "size": 1, "digest": "b"}], "loaded": {}, "info": {}, "ready": True}
+        found = {"installed": [{"name": "atlas-perso:latest", "size": 1, "digest": "a"}, {"name": "qwen3:8b", "size": 1, "digest": "b"}], "loaded": {}, "info": {}, "ready": True}
         with patch.object(self.live, "_models", lambda: found):
             self.live.slow.clear()
             d = self.full()
         by = self.names(d)
-        self.assertEqual((by["m:atlas-stephane:latest"]["region"], by["m:qwen3:8b"]["region"]), ("coeur", "ia"))
-        self.assertIn(("coeur", "m:atlas-stephane:latest", "contient"), self.weights(d))
+        self.assertEqual((by["m:atlas-perso:latest"]["region"], by["m:qwen3:8b"]["region"]), ("coeur", "ia"))
+        self.assertIn(("coeur", "m:atlas-perso:latest", "contient"), self.weights(d))
 
 
 class LayoutTests(unittest.TestCase):

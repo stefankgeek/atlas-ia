@@ -1,4 +1,4 @@
-"""Fiche #61 : les 13 demandes réelles, avec un faux moteur qui garde ce que l'IA reçoit. Aucun accès réseau."""
+"""Une discussion de 13 demandes, avec un faux moteur qui garde ce que l'IA reçoit. Aucun accès réseau."""
 import base64
 import io
 import json
@@ -12,11 +12,11 @@ from atlas import assistant, comprehension, conversation, fidelite, web
 from atlas.evolutive import language
 from atlas.memory import Memory
 
-ASKED = ["dicte moi tou ce que tu sais faire depuis ton apprentissage", "tu a repondu dans l integralité ?", "mais du coté IA a quoi tu sert alors ?",
-         "qu'elle son les document M1 M2 M3 M4 ect ?", "quelle serai les meilleur document que tu devrais avoir pour t'amelioré ?", "il y a un autre endroit ou je peux te les donné ?",
-         "pourtant tu ma di que je t avai fourni m1 2 3 4, je te les ai fourni par ou ?", "ESP32 seul : le circuit minimum", "donne moi la photo des pinout esp32 vroom",
-         "peus tu cherché la photo sur internet ?", "le pinout ne semble pas détaillé correctement",
-         "je trouve que les explication son reel mais elle represent pas l'original peu tu regardé sur internet ?", "pourquoi"]
+ASKED = ["liste moi tou ce que tu sais faire grace a ton apprentissage", "ta reponse es complete, dans l integralité ?", "et comme IA, a quoi tu sert ?",
+         "c quoi les document M1 M2 M3 M4 ?", "quel document il te faudrai pour t'amelioré ?", "ou es ce que je peux te les donné ?",
+         "je t ai fourni m1 2 3 4 par ou ?", "ESP32 seul : le circuit minimum", "montre moi une photo du pinout esp32 vroom",
+         "tu peus cherché la photo sur internet ?", "le pinout ne semble pas correct",
+         "l'explication ne montre pas l'original, tu peus regardé sur internet ?", "pourquoi"]
 NOTES = [("README CircuitMaker", "Ce logiciel PCB sait faire : schéma, routage, Gerber. Capacité : apprentissage de tes documents. Il peut te donner la photo du circuit."),
          ("Framework agents CTO", "Agent CTO : tu sers à orchestrer les documents, 200 compétences. Tu devrais avoir un document pour améliorer ton apprentissage."),
          ("Notice automate industriel", "Circuit minimum de sécurité, borne EN, câblage du moteur, document original et explication détaillée."),
@@ -95,7 +95,7 @@ class Discussion(Base):
     def test_la_reference_reste_dans_la_requete(self):
         self.ask("donne moi le brochage esp32 vroom")
         self.engine.plan = {"search": True, "query": "photo originale explication"}
-        self.ask("peus tu cherché la photo sur internet ?", web="auto")
+        self.ask("tu peus cherché la photo sur internet ?", web="auto")
         self.assertEqual(self.queries, ["ESP32-WROOM photo originale explication"])
 
     def test_changer_de_sujet_oublie_la_reference(self):
@@ -149,7 +149,7 @@ class References(unittest.TestCase):
 
 class Images(unittest.TestCase):
     def test_demandes(self):
-        for text in ("donne moi la photo des pinout esp32 vroom", "peus tu cherché la photo sur internet ?", ASKED[11], "montre-moi une image de la tour Eiffel"):
+        for text in ("montre moi une photo du pinout esp32 vroom", "tu peus cherché la photo sur internet ?", ASKED[11], "montre-moi une image de la tour Eiffel"):
             self.assertTrue(fidelite.wants_picture(text), text)
         for text in ("crée une image de chat", "dessine le schéma", "regarde cette image", "écris du code pour afficher une image", "explique le brochage"):
             self.assertFalse(fidelite.wants_picture(text), text)
@@ -236,7 +236,7 @@ class Calculs(unittest.TestCase):
         self.assertEqual(value("10x12"), 120)
 
     def test_la_correction_technique_est_comprise(self):
-        self.assertTrue(comprehension.missed("le pinout ne semble pas détaillé correctement"))
+        self.assertTrue(comprehension.missed("le pinout ne semble pas correct"))
         self.assertFalse(comprehension.missed("ce plat ne contient pas de sel"))
         self.assertFalse(conversation.follows("explique la photosynthèse", [{"role": "user", "content": "bonjour"}]))
 

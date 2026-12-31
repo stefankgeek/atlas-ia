@@ -238,7 +238,7 @@ def reply(engine, memory, chat, user, model, web_mode="off", persona="general", 
         strayed = False
     reflex = bool(auto_think and not think and not online and not small and not images and comprehension.hard(user, misread))
     sheet, sheets = ("", []) if online or small else comprehension.atlas_context(user, history=history)
-    # Fiche #61 : la référence dont on parle reste en tête, même si la phrase ne la répète pas.
+    # La référence dont on parle reste en tête, même si la phrase ne la répète pas.
     ref = "" if small else fidelite.current(user, online_history(history) if online else history)
     own = not online and not small and fidelite.about_self(user, history)
     picture = not small and not files and not images and fidelite.wants_picture(user)

@@ -6,7 +6,7 @@ La présentation complète, avec les captures, est sur https://github.com/stefan
 
 ## Lot 0.65, publié avec la 0.66
 
-Sauvegardes parallèles multiples avec suivi réel, historique et reprise portable facultative, réglages par curseurs et information d'apprentissage des IA. L'installation conseillée ne requiert plus les alias Atlas ; les variantes restent accessibles. Les petits réseaux proposent 15 familles modulaires, un perfectionnement, des cycles 1–1 000 et ×1–×10, avec démarrage quand un appareil autorisé est prêt. Les fiches progressives orientent l'apprentissage autonome ; examen ACEE mesuré et révision, Professeur local, import local de skills et agents, référence vocale fidèle, reprise du Studio. Voir la [note pour Claude](docs_transfert/PLAN_065.md) pour les points restant à valider.
+Sauvegardes parallèles multiples avec suivi réel, historique et reprise portable facultative, réglages par curseurs et information d'apprentissage des IA. L'installation conseillée ne requiert plus les alias Atlas ; les variantes restent accessibles. Les petits réseaux proposent 15 familles modulaires, un perfectionnement, des cycles 1–1 000 et ×1–×10, avec démarrage quand un appareil autorisé est prêt. Les fiches progressives orientent l'apprentissage autonome ; examen ACEE mesuré et révision, Professeur local, import local de skills et agents, référence vocale fidèle, reprise du Studio.
 
 ## Nouveautés de la 0.64 expérimentale
 
@@ -46,15 +46,15 @@ Tes données sont dans `%LOCALAPPDATA%\Atlas IA Local`, pas dans ce dossier. Une
 
 ### Strata (0.65.1, publié avec la 0.66)
 
-Le profil facultatif de « Cluster intelligent → Autre moteur local » relie Atlas à un serveur [Strata](https://github.com/T-Crypt/strata) démarré sur le même PC. La réponse s'affiche au fur et à mesure ; les images et les outils des connecteurs passent si le moteur les accepte. Voir [la note d'intégration](docs_transfert/PLAN_0651_STRATA.md). Aucun changement d'Ollama, de thème, de poids Atlas ou d'apprentissage autonome.
+Le profil facultatif de « Cluster intelligent → Autre moteur local » relie Atlas à un serveur [Strata](https://github.com/T-Crypt/strata) démarré sur le même PC. La réponse s'affiche au fur et à mesure ; les images et les outils des connecteurs passent si le moteur les accepte. Aucun changement d'Ollama, de thème, de poids Atlas ou d'apprentissage autonome.
 
 ### Cohérence conversationnelle (0.65.2, publiée avec la 0.66)
 
-Rappel structuré, recherche volontaire des anciennes discussions, douze skills et quatre agents de cohérence, dix profils de méthode spécialisés. Neural Live : réglages de densité, panneau des ressources, mémoire cognitive et messages anonymisés à la demande. Pack pédagogique IA pour la veille. Voir [la note pour Claude](docs_transfert/PLAN_0652_COHERENCE.md).
+Rappel structuré, recherche volontaire des anciennes discussions, douze skills et quatre agents de cohérence, dix profils de méthode spécialisés. Neural Live : réglages de densité, panneau des ressources, mémoire cognitive et messages anonymisés à la demande. Pack pédagogique IA pour la veille.
 
 ### Version 0.66.0-exp : cognition et conservation des acquis
 
-Dans « Ses progrès », la nouvelle vue relie les sources autorisées, les compétences ACEE et les réseaux DNGE. Les anciennes réussites sont contrôlées à nouveau, et une régression est signalée. Trois nouvelles familles de petits réseaux (transfert, stockage, tension) rejoignent le programme. Des calculs techniques exacts peuvent être résolus par ACEE sans modèle de langage. Le style, les thèmes et les autres fonctions restent en place. Voir [la note pour Claude](docs_transfert/PLAN_066_COGNITION.md). Version expérimentale.
+Dans « Ses progrès », la nouvelle vue relie les sources autorisées, les compétences ACEE et les réseaux DNGE. Les anciennes réussites sont contrôlées à nouveau, et une régression est signalée. Trois nouvelles familles de petits réseaux (transfert, stockage, tension) rejoignent le programme. Des calculs techniques exacts peuvent être résolus par ACEE sans modèle de langage. Le style, les thèmes et les autres fonctions restent en place. Version expérimentale.
 
 Lot 2 de la 0.66 : les procédures composées sont construites dans une grammaire fermée, avec vérification indépendante. Les preuves et le contrôle natif sont accessibles dans « Ses progrès ». ANRE et DNGE adaptent leurs choix aux résultats de validation par matière. Les capteurs AMD/Linux sont lus si le pilote les fournit.
 
@@ -141,7 +141,6 @@ la programmation libre et l'autonomie générale restent non démontrées.
   conservation des poids précédents si elle régresse.
 - Projet natif : trois fichiers locaux proposés après vérification, non écrits ;
   bilan de composition quotidien dans « Ses progrès ».
-- Note, limites et plan de recherche : [PLAN_067_AUTONOMIE.md](docs_transfert/PLAN_067_AUTONOMIE.md).
 
 **0.69 — approfondissement :** un routeur neuronal local apprend à choisir
 cinq compétences et à composer un plan ; le contrôle des arguments et

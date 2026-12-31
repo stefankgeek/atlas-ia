@@ -147,7 +147,7 @@ Code : `atlas/parc/porte.py`. Test : `test_refus_recu_en_entier` dans `tests/tes
 
 ### Le contenu des fiches, pas leur nom
 
-Cas réel : « complète le code au maximum » ramenait un dossier sans rapport, à cause de son nom. Et « faire payer le joueur » ne trouvait pas le code qui le fait.
+Avant, « complète le code » pouvait ramener un dossier sans rapport, à cause de son nom. Et « faire payer le joueur » ne trouvait pas le code qui le fait.
 
 - **Index du contenu**, dans « Mémoire locale » : pour chaque texte, son genre (code, guide, panne, annonce) et ses termes importants. Le nom d'un fichier importé ne compte pas.
 - **Recherche par le sens** : un petit modèle local, embeddinggemma (622 Mo), relie une question en français à du code ou à une page en anglais. Il n'est téléchargé qu'avec ton accord et travaille sur le processeur.
@@ -162,7 +162,7 @@ Code : `atlas/sens.py`, `atlas/rappel.py`, `atlas/static/sens.js`. Tests : `test
 
 ### Neural Live reste lisible avec des milliers de skills
 
-Cas réel : 6 340 skills et agents allumés, soit les trois quarts des 8 500 points. Ils couvraient toute la 3D.
+Avec des milliers de skills et d'agents allumés, leurs points couvraient toute la 3D.
 
 - **Une limite, comme pour la mémoire** : de 60 à 240 fiches dessinées selon la « Qualité ». D'abord celles qui servent, puis les tiennes et les plus choisies. Le total allumé reste écrit à droite.
 - **Un point par thème**, avec son nombre : jeux vidéo, sécurité, IA, design… Double-clique pour en voir plus, jusqu'à 1 000 fiches.
@@ -177,7 +177,7 @@ Code : `atlas/neural_live/themes.py`, `atlas/neural_live/carte.py`. Tests : `tes
 
 ### Faire relire les fiches en masse
 
-Cas réel : 6 287 fiches importées, dont 282 allumées, et aucun moyen de savoir lesquelles sont bonnes sans les lire une à une.
+Avec des milliers de fiches importées, aucun moyen de savoir lesquelles sont bonnes sans les lire une à une.
 
 - **« Faire relire »**, dans « Skills & agents », agit sur toute la liste affichée. L'IA locale donne un avis par fiche : conseillée, à vérifier ou déconseillée, avec un résumé et la raison en français.
 - **Tu décides** : filtre par avis, « Allumer les conseillées », « Éteindre les déconseillées » et « Annuler ». La relecture n'allume, n'éteint et ne modifie rien.
@@ -191,7 +191,7 @@ Code : `atlas/relecture.py`. Tests : `tests/test_relecture.py`. Mode d'emploi : 
 
 ### Faire relire les fiches de savoir et les documents
 
-Cas réel : 522 fiches écrites par Atlas, près de 3 500 pages lues et 32 476 documents importés. Un menu de site ou une copie y prenait la place d'un bon passage.
+Dans une grande mémoire, un menu de site ou une copie y prenait la place d'un bon passage.
 
 - **« Trier et faire relire »**, dans « Mémoire locale », cherche par site ou par dossier et filtre par genre et par avis. « Créations d'Atlas » y mène aussi, réglé sur les fiches d'Atlas.
 - **Quatre avis** : bon, douteux, hors sujet, en double. Atlas trouve les doubles lui-même, sans IA, et nomme l'original.
@@ -204,11 +204,11 @@ Code : `atlas/relecture_notes.py`, `atlas/static/relire.js`.
 
 ### « Reprends tout le code » ne change plus de projet
 
-Cas réel : dans une discussion sur FiveM, « reprends tout le code et complète-le au maximum » a ramené un dossier sans rapport, à cause de son nom « Complete ».
+« Complète le code » pouvait ramener un dossier sans rapport, à cause de son nom.
 
 - **Les mots d'action ne comptent plus** : « reprends », « corrige », « complète » ou « en entier » ne désignent aucun projet. Sans autre mot, Atlas prend le sujet de la discussion, ou ne joint rien.
 - **Le contenu décide, pas le nom du fichier** : un mot présent seulement dans un nom ne suffit plus. Un dossier ne compte comme projet que si son nom se lit surtout dans ses propres textes. Un nom donné en entier, comme « fxmanifest.lua », reste reconnu.
-- **Les sites appris sont suivis** : si tu nommes « forum.cfx.re » ou « fastermp.app », Atlas lit d'abord ce qu'il en a appris, et y revient dans la suite de la discussion. Pour du code, les fiches de développement passent avant les fiches de pannes. Une annonce de ressource du forum passe après.
+- **Les sites appris sont suivis** : si tu nommes un site déjà appris, Atlas lit d'abord ce qu'il en a appris, et y revient dans la suite de la discussion. Pour du code, les fiches de développement passent avant les fiches de pannes. Une annonce de ressource du forum passe après.
 - **L'IA est prévenue** : un document de la mémoire ne remplace pas le travail en cours.
 
 Limites : une fiche de pannes peut encore être jointe quand un site n'a presque que cela. Pas encore essayé avec la réponse d'une vraie IA.
@@ -219,7 +219,7 @@ Code : `atlas/rappel.py`, `atlas/memory.py`. Tests : `tests/test_rappel.py`. Mod
 
 ### Des longues réponses sans pause, sans trou et sans arrêt au milieu
 
-Cas réel : une réponse de 930 lignes s'arrêtait dans une phrase, réécrivait six fichiers déjà faits, puis finissait au milieu d'un JSON.
+Une très longue réponse s'arrêtait dans une phrase, réécrivait six fichiers déjà faits, puis finissait au milieu d'un JSON.
 
 - **L'IA reprend son texte au caractère près** : Atlas lui demandait de « continuer » dans un nouveau message, et elle reprenait mal une ligne coupée. Elle allonge maintenant son propre message.
 - **Presque plus de pause** : le moteur n'a plus rien à relire entre deux morceaux. Quand le contexte est plein, il relit la fin du texte une fois, et la ligne d'état le dit.
@@ -234,7 +234,7 @@ Code : `atlas/suites.py`, `atlas/ollama.py`. Tests : `tests/test_generation.py`.
 
 ### Atlas retrouve enfin ce qu'il a appris
 
-Cas réel : 32 000 documents en mémoire, dont tout ton projet, et des réponses comme si Atlas n'avait rien lu.
+Avec des milliers de documents en mémoire, Atlas pouvait répondre comme s'il n'avait rien lu.
 
 - **Les bons documents** : les mots rares et les noms de fichiers comptent plus que les mots courants. Une question sur ton projet ne ramène plus des notices sans rapport.
 - **Le sujet reste** : après avoir parlé d'un dossier importé, « corrige le code » cherche encore dans ce dossier.
@@ -243,7 +243,7 @@ Cas réel : 32 000 documents en mémoire, dont tout ton projet, et des réponses
 - **L'IA sait qu'elle ne voit que des extraits** : Atlas lui donne des passages plus longs quand il reste de la place, le nombre de documents du dossier et des noms de fichiers. Elle ne doit plus dire qu'un document n'existe pas.
 - **Souvenirs personnels et mémoire de projet** : leur mise à jour automatique partait avant la fin de la réponse et abandonnait à chaque fois. Elle attend maintenant son tour. Une mise à jour coupée ne remplace plus rien.
 
-Limites : une question sans mot précis (« écris un poème ») peut encore ramener un document sans rapport. L'IA voit des passages, jamais un projet entier. La recherche a été essayée sur une copie de la vraie mémoire, mais pas la réponse d'une vraie IA.
+Limites : une question sans mot précis (« écris un poème ») peut encore ramener un document sans rapport. L'IA voit des passages, jamais un projet entier. La recherche a été essayée sur une grande mémoire, mais pas la réponse d'une vraie IA.
 
 Code : `atlas/rappel.py`, `atlas/memory.py`. Tests : `tests/test_rappel.py`. Mode d'emploi : fiche « La case Mémoire ».
 
@@ -252,7 +252,7 @@ Code : `atlas/rappel.py`, `atlas/memory.py`. Tests : `tests/test_rappel.py`. Mod
 - **Joindre un dossier entier** : un bouton après le trombone, ou un dossier glissé sur le chat, avec tous ses sous-dossiers. Jusqu'ici, seuls 10 fichiers passaient et un dossier était refusé.
 - **L'IA lit les bons fichiers** : elle reçoit l'arborescence et les fichiers qui parlent le plus de la demande. Un fichier nommé passe devant, et « Remarques » dit lesquels ont été lus.
 - **Reprendre le dossier complet en .zip** : Atlas repart de sa copie, y met tous les fichiers écrits dans la discussion et laisse les autres intacts, octet pour octet. Il signale un fichier bien plus court que l'original.
-- **« Une archive doit contenir au moins un fichier »** : cas réel, l'IA écrivait ses fichiers sous de simples titres, puis annonçait `generator.zip` vide. Atlas reconnaît maintenant ces fichiers et les réunit lui-même, aussi quand tu demandes après coup « mets tout dans un zip ». Les réponses déjà écrites en profitent.
+- **« Une archive doit contenir au moins un fichier »** : l'IA écrivait ses fichiers sous de simples titres, puis annonçait `generator.zip` vide. Atlas reconnaît maintenant ces fichiers et les réunit lui-même, aussi quand tu demandes après coup « mets tout dans un zip ». Les réponses déjà écrites en profitent.
 - **Un projet créé de zéro** se télécharge aussi en un seul .zip, avec ses dossiers. Ce bouton remplace « Tout télécharger ».
 
 Limites : 3 000 fichiers et 100 Mo. Un gros projet ne tient pas en entier dans une IA locale. Les fichiers « .env », les dossiers techniques et les dossiers vides ne sont pas joints. Essayé avec un faux moteur, pas avec une vraie IA ni avec ton vrai projet.
@@ -263,7 +263,7 @@ Code : `atlas/dossiers.py`, `atlas/static/dossiers.js`. Tests : `tests/test_doss
 
 ### Ton projet relu, et des réponses en français
 
-Cas réel : à « tu as énormément simplifié le code », l'IA sans refus défendait sa version, en chinois.
+Quand on lui disait que son code était trop simplifié, l'IA sans refus défendait sa version, en chinois.
 
 - **Les fichiers restent lisibles** : ils n'étaient donnés à l'IA qu'avec le message où tu les joignais. La suite les reprend maintenant quand elle en parle, et « Fichiers relus » les nomme. Jamais vers une IA en ligne.
 - **Un gros fichier est mieux choisi** : plan, début et passages liés à la demande, au lieu du seul début. Un petit fichier laisse sa place aux grands.
@@ -454,9 +454,9 @@ Travail commencé sous le numéro 0.67, qui n'a jamais été publié.
 
 À part « Des réponses plus fidèles », qui aide l'IA du chat, ces fonctions marchent sans modèle de langage, sur le processeur, dans des domaines bornés. Elles ne remplacent pas l'IA du chat.
 
-### Des réponses plus fidèles (fiche #61)
+### Des réponses plus fidèles
 
-Les 13 demandes d'une vraie discussion 0.64 ont été rejouées. Ce qui change :
+Essayé sur une discussion de 13 demandes. Ce qui change :
 
 - **Le sujet reste en tête** : « cherche la photo sur internet » ou « pourquoi ? » garde la référence dont vous parliez, et elle part telle quelle dans la recherche. Changer de sujet l'oublie.
 - **Plus de document hors sujet** : un document qui ne cite pas la référence demandée est écarté. « Que sais-tu faire ? » reçoit l'état réel du PC, jamais la description d'un autre logiciel.
@@ -500,7 +500,7 @@ Code : `atlas/fidelite.py`, `atlas/savoir/brochages.json`. Tests : `tests/test_f
 
 - « Ses progrès » montre les bilans du routeur, des chaînes, du modèle causal et du contrôle multimoteur. « Examen externe natif » et « Examen d'autonomie natif » acceptent tes propres cas, sans s'en servir pour apprendre.
 
-Code : `atlas/evolutive/`, `atlas/parc/apprentissage.py`. Tests : `tests/test_cooperation_067.py`, `tests/test_intelligence_067.py`, `tests/test_autonomy_067.py`. Limites : `docs_transfert/PLAN_067_AUTONOMIE.md`.
+Code : `atlas/evolutive/`, `atlas/parc/apprentissage.py`. Tests : `tests/test_cooperation_067.py`, `tests/test_intelligence_067.py`, `tests/test_autonomy_067.py`.
 
 ## 0.68.0 : le menu « Configuration »
 - **« Configuration »**, dans « Paramètres » : trois curseurs (processeur, carte graphique, mémoire) et des profils Silencieux, Équilibré et Puissant. Les limites de l'intelligence évolutive, du Mini-datacenter et de « Cluster intelligent » suivent, dans les deux sens. « Automatique », le réglage de départ, ne change rien et remet tes valeurs d'avant.
@@ -529,7 +529,7 @@ Publiée le 29 décembre 2026. Elle contient aussi les versions 0.65.0, 0.65.1 e
 - **Plusieurs demandes à la fois** : chacune va au moteur qui convient, et les abstentions sont signalées.
 - **Nouveaux exercices** : transfert, stockage, tension électrique et résistances en parallèle. Capteurs AMD lus sous Linux quand le pilote les fournit.
 
-Code : `atlas/evolutive/`. Limites : `docs_transfert/PLAN_066_COGNITION.md`.
+Code : `atlas/evolutive/`.
 
 ## 0.65.2 (publiée avec la 0.66.0)
 - Contexte structuré borné : objectif, contraintes, préférences, corrections, projets/versions tirés des messages utilisateur, provenance par tour. Rappel ancré sur les demandes de suite ; recherche locale explicite dans d'autres discussions avec exclusions et mémoire désactivable.

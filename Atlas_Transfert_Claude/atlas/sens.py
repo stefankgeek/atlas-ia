@@ -1,6 +1,6 @@
 """Index du contenu de la mémoire (v0.74.0) : de quoi parle chaque texte, et quels mots vont ensemble.
 
-Cas réel : « complète le code au maximum » ramenait un dossier nommé « Complete », et « faire payer le joueur » ne trouvait pas ``removeMoney``.
+Problème de départ : « complète le code au maximum » ramenait un dossier nommé « Complete », et « faire payer le joueur » ne trouvait pas ``removeMoney``.
 Trois choses, toutes locales, tirées du texte et jamais du nom d'un fichier importé :
 - une carte par texte : son genre (code, panne, annonce, guide) et ses termes importants, sans IA ;
 - un lexique : les mots souvent écrits ensemble dans les fiches et les pages apprises, que la personne peut corriger ;

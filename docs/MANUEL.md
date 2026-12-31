@@ -813,7 +813,7 @@ Tu écris comme tu parles, même avec des fautes. Un petit réseau né sur ton P
 - Sous la réponse, « Reconnu par un réseau d'Atlas » te dit qu'il a servi.
 - Dans Neural Live, le réseau s'allume à ce moment-là.
 
-**Exemple** : « c koi la rezistance rouge rouge marron » répond 220 Ω.
+**Exemple** : « kel resistence pour rouge rouge marron » répond 220 Ω.
 
 **Conseil** : S'il n'est pas sûr, il se tait et l'IA répond comme avant. C'est voulu : mieux vaut se taire que se tromper. Il répond de plus en plus souvent en grandissant. Pour l'éteindre, va dans « Créations d'Atlas ».
 
@@ -1039,7 +1039,7 @@ Cochée, Atlas cherche les passages utiles à ta question dans tes notes, tes do
 
 **Exemple** : « Quelles sont les conventions de mon projet ? » a besoin de la mémoire.
 
-**Conseil** : Les mots rares comptent plus que les mots courants : nomme ton projet, par exemple « NOVA », et Atlas cherche d'abord dans son dossier. C'est le contenu d'un document qui compte, pas son nom, sauf si tu écris ce nom en entier, comme « fxmanifest.lua ». Nomme un site appris, par exemple « fastermp.app », et il lit d'abord ses fiches. « Reprends tout le code » garde le projet et les sites de la discussion. Une page lue sur le web n'est jointe que si elle partage plusieurs mots avec ta question. Si tu cites une référence, comme « ESP32 », un document qui n'en parle pas est écarté. Les titres utilisés sont sous la réponse. Si une note n'a rien à y faire, supprime-la dans « Mémoire locale », ou décoche la case.
+**Conseil** : Les mots rares comptent plus que les mots courants : nomme ton projet, par exemple « ORION », et Atlas cherche d'abord dans son dossier. C'est le contenu d'un document qui compte, pas son nom, sauf si tu écris ce nom en entier, comme « fxmanifest.lua ». Nomme un site appris, par exemple « fastermp.app », et il lit d'abord ses fiches. « Reprends tout le code » garde le projet et les sites de la discussion. Une page lue sur le web n'est jointe que si elle partage plusieurs mots avec ta question. Si tu cites une référence, comme « ESP32 », un document qui n'en parle pas est écarté. Les titres utilisés sont sous la réponse. Si une note n'a rien à y faire, supprime-la dans « Mémoire locale », ou décoche la case.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/memoire-chat.webp" alt="Capture : La case Mémoire" width="620">
 
@@ -1166,7 +1166,7 @@ Donne à Atlas un dossier de ton PC, avec tous ses sous-dossiers, dans la discus
 - Attends la fin de la lecture, écris ta demande, puis envoie.
 - Lis « Remarques » sous la réponse : Atlas y nomme les fichiers que l'IA a lus.
 
-**Exemple** : Joins le dossier « NOVA », puis écris « Regarde src/server/init.server.luau et ajoute un pistolet, sans rien simplifier ».
+**Exemple** : Joins le dossier « ORION », puis écris « Regarde src/server/init.server.luau et ajoute un pistolet, sans rien simplifier ».
 
 **Conseil** : Un gros projet ne tient pas dans une IA. À chaque message, elle reçoit la liste des fichiers et le contenu de ceux qui parlent le plus de ta demande : nomme ceux qui comptent. Pour changer tout un projet, utilise plutôt « Confier un travail ». Maximum : 3 000 fichiers et 100 Mo, 25 Mo par fichier. Atlas laisse de côté les fichiers « .env » (mots de passe), les dossiers techniques comme « .git » ou « node\_modules », et les dossiers vides. « Mes fichiers » est autre chose : ce sont les fichiers qu'Atlas a créés.
 
