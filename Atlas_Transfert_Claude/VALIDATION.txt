@@ -1071,3 +1071,16 @@ Premiers pas et aides (v0.79.1-exp), 30/12/2026 :
 - tests/test_guide.py : identifiants uniques dans la page, un texte pour chaque « i », mémoire vide et nouveautés citées dans le guide.
 - Suite complète sous Linux, fichier par fichier : 2 033 tests, aucun échec, 58 ignorés (PyTorch absent ici, ou Windows seulement).
 - NON vérifié : une vraie installation, un examen et une leçon menés jusqu'au bout avec une IA sous Windows.
+
+Mode Intensif des appareils reliés (v0.82.0-exp), 31/12/2026 :
+- Suite complète sous Linux, fichier par fichier. Deux essais de vieux
+  fichiers Excel ignorés : module xlrd absent du conteneur.
+- Vérifié : enchaînement des travaux, taille des réseaux selon la
+  machine, baisse puis remontée de la part de calcul, reprise d'un travail
+  rendu, arrêt général, travaux de lecture réservés aux types de contenu
+  partagés, empreinte du modèle d'index.
+- Page du téléphone dans Chromium avec un serveur simulé : six réseaux,
+  trois à la fois, sans erreur.
+- PyTorch sur processeur : essayé par GitHub (tests/test_intensif.py).
+- Non vérifié : une vraie carte graphique, deux vrais PC sur le même
+  réseau, un vrai téléphone qui chauffe, un vrai jeu en même temps.

@@ -6,6 +6,19 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.82.0 : le mode « Intensif »
+
+- **Des appareils qui ne s'attendent plus** : dans « Mini-datacenter », le mode « Intensif » donne à chaque appareil un nouveau travail dès qu'il a fini. Coupé au départ.
+- **Des réseaux à la taille de chacun** : petits pour un téléphone, moyens pour un PC, grands pour une carte graphique. Celle de tes autres PC travaille si PyTorch la reconnaît.
+- **Du travail utile** : tes autres PC relisent aussi tes fiches et préparent l'index, seulement pour les types de contenu que tu partages déjà avec eux.
+- **Bouger la souris n'arrête rien** : pour chaque machine, choisis « Intelligent », « Toujours à fond » ou « Attendre que je parte ». « Intelligent » baisse sa part quand un jeu ou un gros logiciel en a besoin, puis remonte.
+- **Téléphone branché** : plusieurs réseaux à la fois. Il en fait moins quand sa vitesse chute, signe qu'il chauffe.
+- **Corrigé** : le curseur de puissance s'applique dès le travail suivant. Avant, les entraînements gardaient le nombre de cœurs choisi au démarrage.
+
+Limites : ce PC garde sa puissance pour répondre. La carte graphique d'un appareil sans Atlas n'est pas utilisée. Plus de calcul veut dire plus d'électricité et de chaleur, sans accélérer le chat.
+
+Code : `atlas/parc/appareil.py`, `atlas/parc/apprentissage.py`, `atlas/parc/__init__.py`, `atlas/relecture.py`, `atlas/sens.py`, `atlas/skill_index.py`, `atlas/static/telephone-calcul.js`. Tests : `tests/test_intensif.py`. Mode d'emploi : fiche « Faire travailler tes appareils à fond ».
+
 ## Nouveau v0.79.1 : Premiers pas et aides
 
 - **La mémoire est vide au départ** : le guide le dit dès la première étape, et montre comment la remplir : documents, sites, Internet, bibliothèques, corrections.

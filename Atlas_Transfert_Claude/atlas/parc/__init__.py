@@ -19,8 +19,10 @@ import subprocess
 import sys
 import threading
 import time
+from functools import partial
 from pathlib import Path
 
+from ..background import parse_object
 from ..worker import secure_write
 from . import appareil, copies, echange, porte, releve, sonnette, travaux
 from .strategie import MODES, Strategy, answer_time
@@ -54,8 +56,16 @@ def clean_limits(data):
             if not low <= v <= high or k == "puissance" and 0 < v < 10:
                 raise ValueError(f"Limite invalide : choisis entre {10 if k == 'puissance' else low} et {high}.")
             out[k] = v if k == "ram" else int(v)
+        elif k == "rythme":
+            if v not in ("", *appareil.RHYTHMS):
+                raise ValueError("Choix inconnu : « Quand tu te sers de la machine ».")
+            out[k] = v
         elif k in appareil.LIMITS:
             out[k] = bool(v)
+    if "rythme" in out:
+        out["libre"] = out["rythme"] == "absent"        # les clients plus anciens ne connaissent que « libre »
+    elif "libre" in out:
+        out["rythme"] = "absent" if out["libre"] else ""
     return out
 
 
@@ -80,6 +90,7 @@ class Parc:
         from .apprentissage import Learning
         self.learning = Learning(self)
         state.share.remote, state.share.hands, state.share.told = self.write, self.hands, self.say
+        self.reading = {}                       # v0.82.0 : PC qui relit ou indexe en ce moment, à garder libre entre deux textes
         self.bell = sonnette.Bell(self)         # v0.63.0 : inviter un autre PC d'un clic
         self.exchange = echange.Exchange(self)  # v0.64.0 : ce qu'un PC apprend profite aux autres
         self.travaux = travaux.Travaux(self)    # v0.77.0 : confier un travail à un autre PC
@@ -88,6 +99,11 @@ class Parc:
         self.leaving, self.warned = False, set()    # le mini-datacenter s'arrête exprès, et les PC qui le savent
         if hasattr(state.cluster, "parc"):
             state.cluster.parc = self           # les PC reliés d'un clic donnent aussi leur avis dans « Réseau de calcul »
+        for part, name, does in (("reviewer", "judges", self.judges), ("sense", "helpers", self.senses)):
+            if hasattr(state, part):
+                setattr(getattr(state, part), name, does)
+        if hasattr(state, "skill_select"):
+            state.skill_select.index.helpers = self.senses
         self.last_chat, self.tested, self.last_speed = time.time(), set(), None     # last_speed : vitesse mesurée de la dernière réponse du chat
         self.thread = None
 
@@ -453,8 +469,8 @@ class Parc:
 
     def heard(self, i, data):
         """Garde les nouvelles de l'appareil. Les valeurs viennent du réseau : seuls les champs connus sont lus."""
-        keep = {k: data.get(k) for k in ("cpu", "ram", "ram_free", "temp", "watts", "disk_free", "threads", "lend", "progress", "atlas") if isinstance(data.get(k), (int, float))}
-        keep.update({k: str(data.get(k) or "")[:200] for k in ("blocked", "task", "brain", "error")}, share=bool(data.get("share")), engine_ready=bool(data.get("engine_ready")), local=clean_safe(data.get("local")), ia_pc=clean_ia(data.get("ia_pc")),
+        keep = {k: data.get(k) for k in ("cpu", "ram", "ram_free", "temp", "watts", "disk_free", "threads", "lend", "progress", "atlas", "allure") if isinstance(data.get(k), (int, float))}
+        keep.update({k: str(data.get(k) or "")[:200] for k in ("blocked", "task", "brain", "error")}, share=bool(data.get("share")), engine_ready=bool(data.get("engine_ready")), carte=data.get("carte") is True, local=clean_safe(data.get("local")), ia_pc=clean_ia(data.get("ia_pc")),
                     battery={k: v for k, v in (data.get("battery") if isinstance(data.get("battery"), dict) else {}).items() if isinstance(v, (int, float, bool))},
                     gpus=[{k: g.get(k) for k in ("name", "vendor", "vram", "vram_free", "load", "temp", "watts") if isinstance(g.get(k), (str, int, float))} for g in (data.get("gpus") if isinstance(data.get("gpus"), list) else [])[:16] if isinstance(g, dict)])
         if "atlas" in keep:
@@ -515,9 +531,11 @@ class Parc:
                 return True
             if i in self.sharing or self.live.get(i, {}).get("blocked"):
                 return False
+            if t["kind"] == "reseau" and time.monotonic() < self.reading.get(i, 0):
+                return False
             if t["kind"] == "texte" and self.live.get(i, {}).get("share"):
                 return False                                # le partage vient de finir ici, mais l'appareil ne l'a pas encore arrêté
-            return self.device(i).get("actif") is not False and self.limits(i)["ia" if t["kind"] in ("ia", "texte") else "taches"]
+            return self.device(i).get("actif") is not False and self.limits(i)["ia" if t["kind"] in ("ia", "texte", "vecteurs") else "taches"]
         return ok
 
     def next_task(self, i, data):
@@ -602,7 +620,7 @@ class Parc:
         b, L = self.live[i]["battery"], self.limits(i)
         if b and not b.get("plugged") and (L["secteur"] or (b.get("percent") or 100) < L["batterie"]):
             return {"task": None, "blocked": "branche ce téléphone pour reprendre", "rest": 20}
-        return {"task": self.queue.wait_task(i, PAGE_WAIT, self.fits(i)), "rest": 1, "part": L["puissance"]}
+        return {"task": self.queue.wait_task(i, PAGE_WAIT, self.fits(i)), "rest": 1, "part": L["puissance"], "intensif": self.config["mode"] == "intensif"}
 
     def linked(self):
         """Téléphones reliés à Atlas dans « Mon téléphone »."""
@@ -647,6 +665,45 @@ class Parc:
         tid = self.queue.add("texte", {"system": system[:30000], "user": user[:24000], "predict": predict, "json": True, **({"ia_pc": True} if big else {})}, "Écrire pour " + tidy(getattr(job, "message", "") or type(job).__name__, 60), fits=lambda i: i in ready, tries=1, priority=2)
         t = self.queue.gather([tid], job.check, 2 * LIGHT_MAX)[0]
         return str((t.get("result") or {}).get("texte") or "") or None
+
+    # ------------------------------------------------------------------ mode « Intensif » (v0.82.0) : la relecture et l'index avancent aussi sur les autres PC
+    def readers(self, kind, need):
+        """PC reliés à qui la personne donne déjà ce type de contenu (« Mes autres PC », « Ce que ce PC partage »), et qui ont de quoi le lire maintenant."""
+        if self.config["mode"] != "intensif" or not self.config["on"] or self.held:
+            return []
+        return [d["id"] for d in self.config["devices"] if self.usable(d["id"], "ia") and d["id"] not in self.sharing and not d.get("page") and kind in self.exchange.choice(d["id"])["donne"] and need(self.live[d["id"]].get("ia_pc") or {})]
+
+    def _lent(self, i, kind, data, label, check, timeout):
+        self.reading[i] = time.monotonic() + timeout
+        try:
+            t = self.queue.gather([self.queue.add(kind, data, label, only=i, priority=2, tries=1)], check, timeout)[0]
+        finally:
+            self.reading[i] = time.monotonic() + 5
+        return t["result"] if t["state"] == "fait" and isinstance(t.get("result"), dict) else {}
+
+    def judges(self, kind):
+        """[demander(consignes, texte, longueur, arrêt)] : une fonction par PC capable de relire une fiche. Elle rend (réponse, IA), ou None."""
+        def ask(i):
+            def go(system, user, predict, check):
+                out = self._lent(i, "texte", {"system": system[:30000], "user": user[:24000], "predict": predict, "json": True, "ia_pc": True}, "Relire une fiche", check, 600)
+                return (parse_object(str(out.get("texte") or "")), f"{tidy(out.get('ia', ''), 80)}, sur {self.name(i)}")
+            return go
+        floor = max(1, self.engine_size() / 2)
+        return {i: ask(i) for i in self.readers(kind, lambda ia: ia.get("gb", 0) * 1e9 >= floor)}
+
+    def senses(self, kind, model):
+        """La même chose pour l'index : [vecteurs(textes, arrêt)], seulement sur un PC qui a exactement le même modèle de sens."""
+        mark = sense_mark(self.state, model)
+
+        def ask(i):
+            def go(texts, check):
+                rows = self._lent(i, "vecteurs", {"modele": model, "empreinte": mark, "textes": list(texts)}, "Préparer l'index", check, 300).get("vecteurs")
+                number = lambda v: type(v) in (int, float) and -1e6 < v < 1e6
+                if not isinstance(rows, list) or len(rows) != len(texts) or not all(isinstance(v, list) and len(v) == len(rows[0]) > 0 and all(map(number, v)) for v in rows):
+                    raise ValueError("Réponse d'un autre PC refusée.")
+                return rows
+            return go
+        return {i: ask(i) for i in self.readers(kind, lambda ia: bool(mark) and mark in ia.get("sens", ()))}
 
     def writers(self, light, size, predict):
         """(appareils libres capables d'écrire ce texte, avec l'IA de leur propre Atlas ?, textes déjà en attente).
@@ -799,7 +856,7 @@ class Parc:
         self.strategy.tick()
         self.equip()
         helpers = self.helpers()
-        auto_learning = self.config["mode"] != "eco" and (self.config["auto"] or self.config["mode"] == "apprentissage")
+        auto_learning = self.config["mode"] != "eco" and (self.config["auto"] or self.config["mode"] in ("apprentissage", "intensif"))
         self.learning.connected(helpers, auto_learning and self.learning.settings()["on_connect"], self.running)
         if not self.running:
             self.learning.recover()             # une expérience coupée par un arrêt d'Atlas ou du PC
@@ -813,6 +870,10 @@ class Parc:
                 self.strategy.launch(a["source"])
         elif not self.running and (helpers and auto_learning or idle and self.config["mode"] == "apprentissage"):
             self.learning.due()                 # v0.56.0 : le laboratoire tourne sur les appareils libres, même pendant une discussion
+
+    def force(self, i):
+        """Taille des réseaux que cet appareil entraîne sans traîner : « grand » avec une carte graphique, « moyen » sur un PC, « petit » ailleurs."""
+        return "grand" if self.live.get(i, {}).get("carte") else "moyen" if self.device(i)["bench"].get("numpy") and self.device(i)["info"].get("kind") not in ("telephone", "tablette", "mini") else "petit"
 
     def helpers(self):
         """Appareils présents qui acceptent les petits calculs."""
@@ -1059,7 +1120,15 @@ def clean_ia(data):
     """L'IA que l'Atlas d'un autre PC met à disposition : un nom et une taille, rien d'autre."""
     data = data if isinstance(data, dict) else {}
     gb = data.get("gb")
-    return {"nom": tidy(data.get("nom", ""), 80), "gb": float(gb)} if data.get("nom") and isinstance(gb, (int, float)) and 0 < gb < 2000 else {}
+    return {"nom": tidy(data.get("nom", ""), 80), "gb": float(gb), **({"sens": [tidy(m, 80) for m in data["sens"][:4]]} if data.get("sens") and isinstance(data["sens"], list) else {})} if data.get("nom") and isinstance(gb, (int, float)) and 0 < gb < 2000 else {}
+
+
+def sense_mark(state, model):
+    """Empreinte du petit modèle de sens installé ici. Deux PC qui ont la même calculent les mêmes vecteurs."""
+    try:
+        return next((str(m.get("digest") or "")[:80] for m in state.engine.model_items() if m.get("name") in (model, model + ":latest")), "")
+    except Exception:
+        return ""
 
 
 def clean_safe(data):
@@ -1207,7 +1276,7 @@ class Join:
             gb = next((m["gb"] for m in parc.state.neurolab.models() if m["name"] == name and m["ok"]), 0)
         except Exception:
             return {}
-        return {"nom": name, "gb": gb, "url": f"http://127.0.0.1:{PORT}"} if gb and not name.startswith("llama.cpp/") else {}
+        return {"nom": name, "gb": gb, "url": f"http://127.0.0.1:{PORT}", "sens": [m for m in map(partial(sense_mark, parc.state), ("embeddinggemma", "paraphrase-multilingual")) if m]} if gb and not name.startswith("llama.cpp/") else {}
 
     @classmethod
     def busy(cls, parc):

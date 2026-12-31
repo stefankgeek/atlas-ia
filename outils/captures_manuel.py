@@ -170,7 +170,7 @@ def datacenter(state):
     pcs = [{"name": "PC-salon", "ip": "100.64.0.20", "system": "Windows", "online": True, "via": "Tailscale", "state": "atlas", "version": "0.64.0", "device": "", "helps": False},
            {"name": "portable", "ip": "100.64.0.21", "system": "Linux", "online": False, "via": "Tailscale", "device": "", "helps": False}]
     bell = {"on": True, "home": False, "error": "", "tailscale": True, "incoming": None, "outgoing": None, "machines": pcs, "hours": [1, 4, 12, 24],
-            "joined": {"host": "100.64.0.10", "to": "PC-bureau", "name": "PC-exemple", "running": True, "limits": {"puissance": 60, "libre": True}, "end": 0, "enabled": True, "relay": {"on": True, "active": False, "text": ""}}, "partages": []}
+            "joined": {"host": "100.64.0.10", "to": "PC-bureau", "name": "PC-exemple", "running": True, "limits": {"puissance": 60, "rythme": "malin"}, "end": 0, "enabled": True, "relay": {"on": True, "active": False, "text": ""}}, "partages": []}
     kinds = [{"id": k, "nom": v[0], "aide": v[1], "prive": v[3]} for k, v in TYPES.items()]
     open_kinds = [k for k, v in TYPES.items() if not v[3]]
     choice = lambda done=True: {"donne": open_kinds if done else [], "recoit": open_kinds if done else [], "partout": [], "repondu": done}
