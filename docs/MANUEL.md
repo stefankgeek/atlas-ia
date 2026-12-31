@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 327 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 137 mots.
+Les 333 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 139 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -29,13 +29,13 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 - **[Labo sécurité](#theme-13_labo)** : [Contrôler un appareil ou un site](#labo-appareils), [Chercher des failles dans mon code](#labo-code), [Comprendre un fichier inconnu](#labo-fichier), [Lire un rapport](#labo-rapports), [Les défis](#labo-defis)
 - **[Laboratoire neuronal](#theme-13b_labo_neuronal)** : [Fabriquer une variante d'une IA](#labo-neuronal), [Alléger une IA](#alleger-ia), [Mélanger deux IA](#melanger-ia), [Essayer une nouvelle architecture](#retirer-couches), [Savoir si une IA est meilleure](#noter-ia), [Utiliser une variante, ou revenir en arrière](#adopter-variante), [Les outils étudiés pour le labo](#outils-labo)
 - **[Plusieurs machines](#theme-14_reseau)** : [Activer ou désactiver un PC relié](#reseau-calcul), [Inscrire une machine à la main](#inscrire-machine), [Les ports utilisés par Atlas](#ports-reseau), [Limiter les ressources de ce PC](#cluster-ressources), [Brancher un autre moteur local](#moteur-externe), [Entraîner sur plusieurs PC](#cluster-entrainement), [Répartir un seul modèle sur plusieurs PC](#modele-reparti), [Configurer un rig : nom, adresse et cartes](#rig-reseau), [Budgets de mémoire du rig](#rig-memoire), [Atlas sur un téléphone Android](#android), [Utiliser Atlas depuis ton téléphone](#telephone-atlas), [Ce que ton téléphone a le droit de faire](#telephone-securite)
-- **[Mini-datacenter](#theme-14b_parc)** : [Réunir la puissance de tes appareils](#mini-datacenter), [Inviter un autre PC d'un clic](#parc-autres-pc), [Confier un travail à ton autre PC](#travail-distance), [Partager l'apprentissage entre tes PC](#savoir-partage), [Choisir ce que ce PC donne et reçoit](#partage-choix), [Reprendre une version remplacée par un autre PC](#versions-remplacees), [Choisir la puissance prêtée, en %](#parc-puissance), [Quand une machine s'éteint](#parc-releve), [Ajouter un appareil au mini-datacenter](#parc-ajouter), [Faire tourner une IA sur plusieurs appareils](#parc-ia), [Choisir ce qu'un appareil prête](#parc-limites), [Entraîner de petits réseaux à plusieurs](#parc-reseaux), [Répartir les notes et les fiches entre tes machines](#parc-petites), [Prêter ce PC à un autre Atlas](#parc-rejoindre), [Faire calculer un iPhone ou un Android sans rien installer](#parc-telephone), [Sécurité et arrêt d'urgence du mini-datacenter](#parc-securite)
+- **[Mini-datacenter](#theme-14b_parc)** : [Réunir la puissance de tes appareils](#mini-datacenter), [Faire travailler tes appareils à fond](#parc-intensif), [Inviter un autre PC d'un clic](#parc-autres-pc), [Confier un travail à ton autre PC](#travail-distance), [Partager l'apprentissage entre tes PC](#savoir-partage), [Choisir ce que ce PC donne et reçoit](#partage-choix), [Reprendre une version remplacée par un autre PC](#versions-remplacees), [Choisir la puissance prêtée, en %](#parc-puissance), [Quand une machine s'éteint](#parc-releve), [Ajouter un appareil au mini-datacenter](#parc-ajouter), [Faire tourner une IA sur plusieurs appareils](#parc-ia), [Choisir ce qu'un appareil prête](#parc-limites), [Entraîner de petits réseaux à plusieurs](#parc-reseaux), [Répartir les notes et les fiches entre tes machines](#parc-petites), [Prêter ce PC à un autre Atlas](#parc-rejoindre), [Faire calculer un iPhone ou un Android sans rien installer](#parc-telephone), [Sécurité et arrêt d'urgence du mini-datacenter](#parc-securite)
 - **[Connecteurs, disques et NAS](#theme-15_outils)** : [Ajouter un connecteur](#connecteurs-ajouter), [Autoriser ou bloquer un outil](#connecteurs-regles), [Ajouter un connecteur en ligne](#connecteur-en-ligne), [Installer ou créer un pack](#packs), [Où Atlas range ses fichiers](#ou-sont-mes-fichiers), [Déplacer les IA sur un autre disque](#deplacer-ia), [Garder une copie rapide d'une IA du NAS](#copie-rapide), [Utiliser un disque externe ou un NAS](#bibliotheque-externe), [Taille et rythme de l'archive](#bibliotheque-limites)
 - **[Dépannage](#theme-16_depannage)** : [« Aucun modèle » ou Atlas ne répond pas](#aucun-modele), [Contrôler et réparer le moteur des IA](#diagnostic-moteur), [Atlas est lent](#atlas-lent), [Mémoire insuffisante](#memoire-insuffisante), [« Port 11435 occupé »](#port-occupe), [Un téléchargement échoue](#telechargement-bloque), [Une mise à jour a été annulée](#maj-annulee), [Le micro ne marche pas](#micro-refuse), [Un autre PC refuse la connexion](#noeud-refuse), [Lire le journal de réparation](#journal)
 - **[Logiciels installés avec Atlas](#theme-17_logiciels)** : [La liste des logiciels installés avec Atlas](#logiciels-atlas), [Python et ses modules](#logiciel-python), [Ollama, le moteur des IA locales](#logiciel-ollama), [Ton IA locale (le modèle)](#logiciel-modele), [L'IA de vision, pour regarder les images](#logiciel-vision), [PyTorch, le moteur d'entraînement](#logiciel-pytorch), [WSL 2, le Linux intégré à Windows](#wsl), [Docker Desktop : l'installation pas à pas](#docker-desktop), [Le contrat et la licence de Docker](#docker-contrat), [Les images Docker d'Atlas](#docker-images), [Docker ne démarre pas : les pannes courantes](#docker-pannes), [Activer la virtualisation dans le BIOS](#virtualisation), [Redémarrer pendant l'installation](#redemarrage-installation), [Whisper, la dictée vocale](#logiciel-whisper), [Le navigateur d'Atlas et le contrôle du PC](#logiciel-acces), [7-Zip, pour les archives RAR et 7z](#logiciel-7zip), [Tailscale, pour ton téléphone](#logiciel-tailscale), [La lecture du texte des images et des scans](#logiciel-ocr), [Retirer un logiciel installé par Atlas](#desinstaller-logiciels)
 - **[Confier un travail à Atlas](#theme-18_agent)** : [Confier un travail à Atlas](#confier-travail), [Ce qu'Atlas a le droit de faire](#droits-travail), [Coder avec Atlas dans un dossier](#coder-dossier), [Continuer la conversation sur un travail](#continuer-travail), [Voir l'avant et l'après d'un fichier](#avant-apres), [Faire travailler Atlas sur son propre programme](#programme-atlas), [Installer ta version d'Atlas, ou revenir en arrière](#programme-installer), [Essayer un travail à blanc](#travail-a-blanc), [Voir le plan avant de commencer](#plan-travail), [Suivre un travail, l'arrêter ou l'annuler](#suivre-travail), [Ton avis lui apprend à mieux travailler](#avis-travail), [Régler l'agent](#reglages-agent), [Programmer une tâche](#taches-programmees), [Choisir quand la tâche part](#tache-quand), [Un simple rappel](#tache-rappel), [Ses résultats et tes remarques](#suivre-tache), [Les notifications d'Atlas](#notifications)
 - **[Accès d'Atlas : tout le PC, Google, navigateur, logiciels](#theme-19_acces)** : [Ce qu'Atlas peut utiliser en dehors de lui](#acces-atlas), [Donner à Atlas l'accès total au PC](#acces-total), [Les protections, et comment les couper](#protections-pc), [Laisser Atlas apprendre tes disques](#apprendre-pc), [Ranger un dossier](#ranger-dossier), [Journal des actions](#journal-actions), [Relier Gmail, Agenda et Drive](#relier-google), [Laisser Atlas écrire un mail ou un rendez-vous](#ecrire-google), [Le navigateur d'Atlas](#navigateur-atlas), [Laisser Atlas utiliser tes logiciels](#logiciels-pc), [Laisser Atlas voir l'écran](#voir-ecran), [Laisser Atlas jouer à un jeu vidéo](#jeux-video)
-- **[Les réflexes : des réseaux créés par Atlas](#theme-20_reflexes)** : [Les réflexes d'Atlas](#reflexes), [Mettre un réflexe en service](#reflexe-service), [Corriger le sujet d'une réponse](#corriger-sujet)
+- **[Les réflexes : des réseaux créés par Atlas](#theme-20_reflexes)** : [Les réflexes d'Atlas](#reflexes), [Demander à Atlas ce qu'il fait](#conscience), [Atlas te prévient tout seul](#conscience-prevenir), [Atlas se répare tout seul](#conscience-reparer), [Les routes : Atlas se crée des chemins plus rapides](#routes), [Garder une réponse pour la revoir tout de suite](#garder-reponse), [Mettre un réflexe en service](#reflexe-service), [Corriger le sujet d'une réponse](#corriger-sujet)
 - **[Créations d'Atlas : voir, éteindre, supprimer](#theme-20b_creations)** : [Voir et éteindre ce qu'Atlas a créé](#creations), [Supprimer une création, ou la reprendre](#creations-corbeille)
 - **[Plugins](#theme-22_plugins)** : [Les plugins d'Atlas](#plugins), [Trouver et installer un plugin](#plugins-decouvrir), [Ajouter un plugin à moi](#plugins-ajouter), [Les plugins dans une discussion](#plugins-chat)
 - **[Lexique](#lexique)**
@@ -550,13 +550,13 @@ Une vue en 3D de tout ce qui existe et travaille dans Atlas. Chaque point est un
 - Un neurone qui clignote est né depuis moins de 24 heures. Le cadre en haut à gauche les compte et t'y emmène. Le bouton « Neurones » le montre ou le cache.
 - Une branche qui grossit pousse doucement ses voisines. Quand elle rétrécit, tout revient à sa place.
 - Chaque plugin installé a son point, relié à ses connecteurs. Il ne s'anime que s'il travaille. Éteint, c'est un anneau vide.
-- Pour voir le vrai nombre de neurones, choisis « Maximale » dans « Qualité » : un point pour un neurone. Le total est écrit sous le dessin.
+- Pour voir le vrai nombre de neurones, choisis « Maximale » dans « Qualité » : un point pour un neurone. La mémoire aussi : un point pour chaque fiche, note, document, souvenir, message et mot du lexique. Les totaux sont écrits sous le dessin.
 - Les skills sont rangés par thème, avec leur nombre. Double-clique un thème pour en voir plus, choisis une « Qualité » plus haute, ou tape un nom dans « Trouver un élément ».
 - En bas, chaque ligne est un échange réel. Clique dessus pour voir d'où il vient.
 
 **Exemple** : Tu lances l'index de la mémoire : des boules partent vers le disque, et les fiches s'allument une à une.
 
-**Conseil** : Windows ne compte pas ces transferts un par un. Les boules suivent l'occupation ou le débit mesuré : une boule n'est pas un paquet précis, et leur sens n'est pas mesuré. Pour le disque, Windows donne le débit de chaque programme, sans dire quel disque : Atlas le relie à celui où sont ses fichiers. Entre le processeur et la carte graphique, les boules suivent le moteur « Copy » de la carte ; si Windows ne le donne pas, le trait reste sans boule. Un réseau « en veille » entre deux tâches, c'est normal. Clique une couche pour lire son dernier relevé : une sortie non nulle ne prouve pas qu'elle est utile. Double-clique la table des notes ou des messages, ou « Mémoire cognitive ACEE », pour voir les éléments récents, sans leur texte. « Maximale » compte les réseaux créés par Atlas, et ceux des PC qui les partagent. Une grande IA comme Qwen a trop de neurones pour ça : ses points sont ses couches et ses experts. Au-delà de 300 000 neurones, ou sans carte graphique, un point en représente plusieurs, et c'est écrit sous le dessin. « Qualité » change seulement le dessin : tout reste allumé et utilisable. Une qualité haute ralentit un petit PC. Si les réseaux d'Atlas ne peuvent pas être lus, le cadre des neurones écrit pourquoi, et les derniers connus restent dessinés. Le thème d'un skill vient des mots de son nom, il peut se tromper. Ollama et llama.cpp ne disent pas quels experts ils choisissent : Atlas les montre en anneaux vides. Tes textes, tes mots de passe et tes codes sont masqués par « ·· ». La vue ne mesure rien quand elle est fermée ou cachée.
+**Conseil** : Windows ne compte pas ces transferts un par un. Les boules suivent l'occupation ou le débit mesuré : une boule n'est pas un paquet précis, et leur sens n'est pas mesuré. Pour le disque, Windows donne le débit de chaque programme, sans dire quel disque : Atlas le relie à celui où sont ses fichiers. Entre le processeur et la carte graphique, les boules suivent le moteur « Copy » de la carte ; si Windows ne le donne pas, le trait reste sans boule. Un réseau « en veille » entre deux tâches, c'est normal. Clique une couche pour lire son dernier relevé : une sortie non nulle ne prouve pas qu'elle est utile. Double-clique la table des notes ou des messages, ou « Mémoire cognitive ACEE », pour voir les éléments récents, sans leur texte. « Maximale » compte les réseaux créés par Atlas, et ceux des PC qui les partagent. Une grande IA comme Qwen a trop de neurones pour ça : ses points sont ses couches et ses experts. Au-delà de 300 000 neurones ou de 300 000 éléments de mémoire, ou sans carte graphique, un point en représente plusieurs, et c'est écrit sous le dessin. « Qualité » change seulement le dessin : tout reste allumé et utilisable. Une qualité haute ralentit un petit PC. Si les réseaux d'Atlas ne peuvent pas être lus, le cadre des neurones écrit pourquoi, et les derniers connus restent dessinés. Le thème d'un skill vient des mots de son nom, il peut se tromper. Ollama et llama.cpp ne disent pas quels experts ils choisissent : Atlas les montre en anneaux vides. Tes textes, tes mots de passe et tes codes sont masqués par « ·· ». La vue ne mesure rien quand elle est fermée ou cachée.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/neural-live.webp" alt="Capture : Atlas Neural Live : voir Atlas travailler en 3D" width="620">
 
@@ -576,8 +576,8 @@ Chaque couleur est une famille : elles sont écrites sous le dessin. Clique un n
 - « Voir le titre » affiche le nom d'une fiche. Il n'est lu que si tu le demandes.
 - Doré : le cœur d'Atlas. Orange : les autres IA, comme Qwen.
 - Violet : la mémoire. Une fiche brillante est dans l'index, une fiche pâle n'y est pas encore.
-- Rose : le lexique. Chaque point est un mot, relié aux mots du même sujet. Les traits s'allument quand Atlas s'en sert pour chercher.
-- Vert citron : les skills et agents. Vert : l'apprentissage.
+- Fuchsia : le lexique. Chaque point est un mot, relié aux mots du même sujet. Les traits s'allument quand Atlas s'en sert pour chercher.
+- Jaune citron, en trait animé : les routes qu'Atlas s'est créées. Vert citron : les skills et agents. Vert : l'apprentissage.
 - Anneau épais orange : ça attend. Anneau épais rouge : c'est bloqué. Clique l'élément, la raison est écrite dans sa fiche.
 - Fin anneau vide : l'élément existe, mais son activité n'est pas mesurable.
 
@@ -587,7 +587,7 @@ Chaque couleur est une famille : elles sont écrites sous le dessin. Clique un n
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/neural-live-couleurs.webp" alt="Capture : Neural Live : lire les couleurs et le chemin d'une réponse" width="620">
 
-Voir aussi : [Atlas Neural Live : voir Atlas travailler en 3D](#neural-live) · [Trouver les fiches par leur contenu](#index-memoire) · [Trouver une panne avec le Savoir technique](#savoir-technique) · [Voir ce que fait Atlas en direct](#activite)
+Voir aussi : [Atlas Neural Live : voir Atlas travailler en 3D](#neural-live) · [Trouver les fiches par leur contenu](#index-memoire) · [Trouver une panne avec le Savoir technique](#savoir-technique) · [Voir ce que fait Atlas en direct](#activite) · [Les routes : Atlas se crée des chemins plus rapides](#routes)
 
 <a name="neural-live-pc"></a>
 ### Neural Live : voir tes autres PC en 3D
@@ -626,13 +626,13 @@ Chaque action d'Atlas s'affiche sur une ligne, avec l'heure : modèle chargé ou
 - Laisse les lignes défiler.
 - Remonte dans la liste pour lire tranquillement : le défilement s'arrête. Redescends en bas pour le reprendre.
 
-**Exemple** : « qwen3:8b chargé en mémoire : 5,2 Go sur la carte graphique, 0,0 Go en mémoire vive » : tout tient sur ta carte, c'est le plus rapide.
+**Exemple** : En haut, le bloc « Ce qu'Atlas sait de son travail » résume ses travaux. Plus bas, « qwen3:8b chargé en mémoire : 5,2 Go sur la carte graphique, 0,0 Go en mémoire vive » : tout tient sur ta carte, c'est le plus rapide.
 
 **Conseil** : Le texte de tes conversations et de tes souvenirs n'y est jamais écrit, et les clés sont masquées. Les lignes sont aussi dans activite.log, dans ton dossier de données.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/activite.webp" alt="Capture : Voir ce que fait Atlas en direct" width="620">
 
-Voir aussi : [Atlas Neural Live : voir Atlas travailler en 3D](#neural-live) · [La fenêtre noire qui s'ouvre avec Atlas](#fenetre-noire) · [Les jauges CPU, GPU, RAM et VRAM](#charge-pc) · [Atlas est lent](#atlas-lent) · [Lire le journal de réparation](#journal)
+Voir aussi : [Demander à Atlas ce qu'il fait](#conscience) · [Atlas Neural Live : voir Atlas travailler en 3D](#neural-live) · [La fenêtre noire qui s'ouvre avec Atlas](#fenetre-noire) · [Les jauges CPU, GPU, RAM et VRAM](#charge-pc) · [Atlas est lent](#atlas-lent) · [Lire le journal de réparation](#journal)
 
 <a name="fenetre-noire"></a>
 ### La fenêtre noire qui s'ouvre avec Atlas
@@ -4982,6 +4982,7 @@ Tes PC, téléphones, tablettes, Raspberry Pi et NAS peuvent aider Atlas. Chacun
 - « Tout appareil relié prête sa puissance » est coché d'avance : chacun travaille dès sa connexion.
 - « Automatique » convient à presque tout le monde.
 - « Performance » garde tous les appareils prêts, et ce PC prend lui-même ses notes de fond tant qu'il est libre.
+- « Intensif » fait travailler tes appareils sans temps mort.
 - « Capacité maximale » utilise d'abord leur mémoire.
 - « Économie d'énergie » choisit la réponse qui consomme le moins.
 - « Apprentissage continu » lance une petite expérience par quart d'heure, même sans autre appareil.
@@ -4992,7 +4993,30 @@ Tes PC, téléphones, tablettes, Raspberry Pi et NAS peuvent aider Atlas. Chacun
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/mini-datacenter.webp" alt="Capture : Réunir la puissance de tes appareils" width="620">
 
-Voir aussi : [Ajouter un appareil au mini-datacenter](#parc-ajouter) · [Faire tourner une IA sur plusieurs appareils](#parc-ia) · [Choisir ce qu'un appareil prête](#parc-limites) · [Sécurité et arrêt d'urgence du mini-datacenter](#parc-securite)
+Voir aussi : [Faire travailler tes appareils à fond](#parc-intensif) · [Ajouter un appareil au mini-datacenter](#parc-ajouter) · [Faire tourner une IA sur plusieurs appareils](#parc-ia) · [Choisir ce qu'un appareil prête](#parc-limites) · [Sécurité et arrêt d'urgence du mini-datacenter](#parc-securite)
+
+<a name="parc-intensif"></a>
+### Faire travailler tes appareils à fond
+
+Avec le mode « Intensif », chaque appareil relié reçoit un nouveau travail dès qu'il a fini le précédent. Coupé au départ.
+
+**Pourquoi ?** Dans les autres modes, Atlas lance au plus une petite expérience par quart d'heure : tes appareils attendent presque tout le temps.
+
+**Comment faire**
+
+- « Appareils connectés », « Mini-datacenter », puis « Mode » : choisis « Intensif ».
+- Monte le curseur de chaque appareil. Sur un autre PC, monte aussi celui de « Mes autres PC », « Ce que ce PC prête » : le plus bas des deux gagne.
+- Chaque appareil entraîne des réseaux à sa taille, sur sa carte graphique si c'est possible.
+- Tes autres PC relisent aussi tes fiches et préparent l'index, si tu leur donnes ce type de contenu dans « Ce que ce PC partage ».
+- Pour revenir au calme, remets « Automatique ».
+
+**Exemple** : Le PC du salon entraîne des réseaux sur sa carte graphique pendant que tu écris un courrier dessus ; tu lances un jeu, il baisse sa part, puis remonte à la fin.
+
+**Conseil** : La carte graphique d'un autre PC sert s'il a Atlas, le moteur d'entraînement (PyTorch) et une carte compatible, avec 1,5 Go libre. Sinon son processeur travaille. Le petit modèle de l'index doit être le même sur les deux PC. Ce PC garde sa puissance pour te répondre. Un téléphone doit être branché, page ouverte ; il reste bien plus faible qu'un PC. Le navigateur cache sa température : Atlas utilise moins de cœurs quand sa vitesse chute. Tout cela consomme plus d'électricité, et n'accélère pas les réponses du chat.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/parc-intensif.webp" alt="Capture : Faire travailler tes appareils à fond" width="620">
+
+Voir aussi : [Choisir la puissance prêtée, en %](#parc-puissance) · [Choisir ce qu'un appareil prête](#parc-limites) · [Entraîner de petits réseaux à plusieurs](#parc-reseaux) · [Partager l'apprentissage entre tes PC](#savoir-partage)
 
 <a name="parc-autres-pc"></a>
 ### Inviter un autre PC d'un clic
@@ -5117,12 +5141,12 @@ Un curseur de 10 à 100 % fixe la part de chaque appareil qu'Atlas peut utiliser
 - Sur le PC qui prête : « Mes autres PC », « Ce que ce PC prête ».
 - Sur le PC aidé : « Mini-datacenter », sous chaque appareil, y compris « Ce PC ».
 - Si les deux réglages diffèrent, le plus bas gagne.
-- « Seulement quand personne ne se sert de ce PC » attend 2 minutes sans souris ni clavier.
+- « Quand tu te sers de cette machine » a trois choix. « Intelligent », choisi d'avance : la souris, le texte ou une vidéo n'arrêtent rien, et la part baisse petit à petit si un jeu ou un gros logiciel a besoin de puissance. « Toujours à fond » ne baisse pas. « Attendre que je parte » reprend après 2 minutes sans souris ni clavier.
 - Le changement s'applique en quelques secondes, sans couper le prêt.
 
 **Exemple** : À 50 %, un PC de 16 cœurs en prête 8, avec la moitié de sa mémoire libre.
 
-**Conseil** : Une carte graphique ne se ralentit pas : à 50 %, elle écrit un texte à pleine vitesse, puis se repose aussi longtemps. Quand elle porte une partie de l'IA du chat, seule sa mémoire est limitée. Si l'Atlas du PC qui prête te répond, il arrête aussitôt son travail pour l'autre. La pause « personne ne s'en sert » marche sous Windows et macOS.
+**Conseil** : Une carte graphique ne se ralentit pas : à 50 %, elle écrit un texte à pleine vitesse, puis se repose aussi longtemps. Quand elle porte une partie de l'IA du chat, seule sa mémoire est limitée. Si l'Atlas du PC qui prête te répond, il arrête aussitôt son travail pour l'autre. « Intelligent » règle l'entraînement des petits réseaux ; un texte en cours va jusqu'au bout. « Attendre que je parte » marche sous Windows et macOS. Trop de chaleur, une batterie basse ou une mémoire presque pleine mettent toujours en pause.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/parc-puissance.webp" alt="Capture : Choisir la puissance prêtée, en %" width="620">
 
@@ -5230,6 +5254,7 @@ Tes appareils peuvent entraîner ensemble de tout petits réseaux de neurones, p
 - « Entraînement en commun » : chaque appareil apprend sur sa part des exemples, puis Atlas fait la moyenne.
 - « Agrandir le réseau en service » : tes machines lui ajoutent des neurones ou des couches, et le grand ne le remplace que s'il répond mieux.
 - « Perfectionner un réseau existant » reprend les poids sauvegardés, ou ceux du réseau en service.
+- « Entraînement intensif » : pendant 10 minutes par cycle, chaque appareil reçoit un nouveau réseau à sa taille dès qu'il a fini.
 - Choisis 1 à 1 000 cycles et un multiplicateur de ×1 à ×10, aussi utilisés pour les prochaines expériences automatiques. 1 ×1 garde le budget d'origine. Le concours prolonge le réseau sélectionné, le commun répète les tours ; chaque tâche reste courte.
 - Appuie sur « Lancer l'expérience ». La progression indique les étapes terminées, le temps écoulé et une estimation du temps restant. Le bouton d'arrêt conserve le dernier point de sauvegarde.
 
@@ -5298,7 +5323,7 @@ Un téléphone relié aide ton PC dès que sa page d'Atlas est ouverte : il entr
 
 **Exemple** : Pixel posé sur son chargeur, écran allumé : il lit les pages de l'Explorateur pendant que tu discutes sur le PC.
 
-**Conseil** : Un iPhone entraîne seulement de petits réseaux. Il n'accélère pas les réponses du chat : une page ne peut pas prêter sa mémoire à une IA, ni travailler écran éteint : Apple et Google l'interdisent. Sur Android, Termux permet les deux. Sous 30 % de batterie, le téléphone se met en pause.
+**Conseil** : Un iPhone entraîne seulement de petits réseaux. Il n'accélère pas les réponses du chat : une page ne peut pas prêter sa mémoire à une IA, ni travailler écran éteint : Apple et Google l'interdisent. Sur Android, Termux permet les deux. Sous 30 % de batterie, le téléphone se met en pause. En mode « Intensif », branché, il entraîne plusieurs réseaux à la fois, et en fait moins s'il chauffe.
 
 Voir aussi : [Utiliser Atlas depuis ton téléphone](#telephone-atlas) · [Ajouter un appareil au mini-datacenter](#parc-ajouter) · [Choisir ce qu'un appareil prête](#parc-limites)
 
@@ -6685,13 +6710,114 @@ Un réflexe est un tout petit réseau de neurones qu'Atlas crée avec tes correc
 - Il l'essaie en silence sur des cas nouveaux, à côté de sa méthode habituelle.
 - S'il fait nettement mieux, il te le propose.
 
-**Exemple** : Quatre réflexes existent : reconnaître le sujet d'une demande, prévoir la prochaine action d'un travail, repérer un travail à surveiller, choisir le plugin utile.
+**Exemple** : Huit réflexes existent. Tes choix en nourrissent cinq : le sujet d'une demande, la prochaine action, un travail à surveiller, le plugin utile, Internet utile ou non. Trois viennent du travail d'Atlas : la durée d'un travail, s'il va avancer, et si tu parles de lui.
 
-**Conseil** : Décoche la case et Atlas n'ajoute plus d'exemple. « Tout oublier » efface les exemples et les réseaux d'un réflexe. Pour l'arrêter sans rien perdre, éteins-le dans « Créations d'Atlas ». Tout reste sur ce PC.
+**Conseil** : Deux réflexes qui lisent le même genre d'entrée peuvent se relier : l'un écoute la réponse de l'autre, si l'examen montre que c'est mieux. Décoche la case et Atlas n'ajoute plus d'exemple. « Tout oublier » efface les exemples et les réseaux d'un réflexe. Pour l'arrêter sans rien perdre, éteins-le dans « Créations d'Atlas ». Tout reste sur ce PC.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/reflexes.webp" alt="Capture : Les réflexes d'Atlas" width="620">
 
 Voir aussi : [Corriger le sujet d'une réponse](#corriger-sujet) · [Mettre un réflexe en service](#reflexe-service) · [Ton avis lui apprend à mieux travailler](#avis-travail) · [Comment Atlas apprend vraiment](#facons-apprendre)
+
+<a name="conscience"></a>
+### Demander à Atlas ce qu'il fait
+
+Pose-lui la question dans le chat. Il lit son état réel et répond tout de suite, sans IA qui devine.
+
+**Pourquoi ?** L'IA du chat ne voyait pas les travaux de fond. Elle pouvait se tromper en te répondant.
+
+**Comment faire**
+
+- « Que fais-tu en ce moment ? » donne ses travaux, leur avancement et les appareils connectés.
+- « Qu'as-tu fait aujourd'hui ? » donne ce qui est fini, ce qui a raté et pourquoi. « Hier », « cette nuit » et « cette semaine » marchent aussi.
+- « Pourquoi l'index n'avance pas ? » donne la raison, si elle est connue.
+- Pour voir la même chose à l'écran, ouvre « Activité en direct ».
+
+**Exemple** : « Index de la mémoire : en cours, 1240 sur 3100 textes (40 %), encore environ 25 minutes. »
+
+**Conseil** : Si la réponse tombe à côté, appuie sur « Ce n'était pas ma question » : ton IA répond à la place, et Atlas retient. Trois de ses petits réseaux apprennent de ce journal : la durée d'un travail, s'il va avancer, et si une question parle de lui. Ils servent seulement s'ils font mieux que sa méthode simple, et leurs réponses sont toujours annoncées comme des estimations. Un réseau peut en écouter un autre : cette liaison est gardée seulement si elle réussit l'examen, et elle se voit dans Neural Live. Le journal garde 30 jours de noms, de durées et de nombres, jamais tes textes.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/conscience.webp" alt="Capture : Demander à Atlas ce qu'il fait" width="620">
+
+Voir aussi : [Atlas te prévient tout seul](#conscience-prevenir) · [Atlas se répare tout seul](#conscience-reparer) · [Voir ce que fait Atlas en direct](#activite) · [Les réflexes d'Atlas](#reflexes) · [Atlas Neural Live : voir Atlas travailler en 3D](#neural-live)
+
+<a name="conscience-prevenir"></a>
+### Atlas te prévient tout seul
+
+Un avis s'affiche quand un appareil part en plein travail, quand un travail échoue ou ne bouge plus, et après une réparation.
+
+**Comment faire**
+
+- Ouvre « Activité en direct ».
+- Décoche « Me prévenir quand quelque chose d'important se passe » pour couper ces avis.
+
+**Exemple** : « Portable s'est déconnecté. Son travail est repris par ce PC. »
+
+**Conseil** : Quatre avis par heure au plus, et jamais deux fois le même en 30 minutes. Un travail que tu arrêtes toi-même ne donne aucun avis.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/conscience-prevenir.webp" alt="Capture : Atlas te prévient tout seul" width="620">
+
+Voir aussi : [Demander à Atlas ce qu'il fait](#conscience) · [Atlas se répare tout seul](#conscience-reparer) · [Quand une machine s'éteint](#parc-releve)
+
+<a name="conscience-reparer"></a>
+### Atlas se répare tout seul
+
+Atlas reconnaît quatre pannes et essaie ce qui a déjà marché chez toi.
+
+**Comment faire**
+
+- Son moteur s'arrête : il le redémarre.
+- Un travail ne bouge plus depuis 20 minutes : il refait l'étape, ou recharge l'IA.
+- La relecture se met en pause sur une erreur : il la relance.
+- Un téléchargement échoue : il le reprend où il en était.
+
+**Exemple** : « Problème réparé. Le moteur local s'est arrêté. J'ai choisi de redémarrer le moteur, et ça marche. »
+
+**Conseil** : Il vérifie le résultat, s'arrête après trois essais, puis attend six heures avant d'y revenir. Il ne change aucun réglage et n'efface rien. « Tout arrêter » bloque aussi les réparations.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/conscience-reparer.webp" alt="Capture : Atlas se répare tout seul" width="620">
+
+Voir aussi : [Demander à Atlas ce qu'il fait](#conscience) · [Atlas te prévient tout seul](#conscience-prevenir) · [Contrôler et réparer le moteur des IA](#diagnostic-moteur) · [Tout arrêter d'un coup](#tout-arreter)
+
+<a name="routes"></a>
+### Les routes : Atlas se crée des chemins plus rapides
+
+Atlas chronomètre chaque étape d'une réponse, puis essaie des chemins plus courts. Il garde seulement ceux qui font vraiment gagner du temps.
+
+**Pourquoi ?** Une bonne partie de l'attente se passe avant le premier mot : charger l'IA, lire le contexte, chercher.
+
+**Comment faire**
+
+- Utilise Atlas normalement, il mesure d'abord.
+- Il ouvre une route là où l'attente est la plus longue.
+- Il compare avec et sans elle.
+- Au moins 15 % plus rapide, sans réponse plus souvent à côté : il la garde. Sinon, il l'annule.
+- Sous une réponse, ouvre « Avant d'écrire » pour lire le temps de chaque étape.
+- Dans Neural Live, chaque route est un trait animé jaune citron.
+
+**Exemple** : « Préparation à l'avance » charge l'IA dès que tu commences à écrire : elle est prête quand tu envoies.
+
+**Conseil** : Une route peut être un raccourci, un groupe, un petit réseau ou une réponse gardée. Elle ne touche jamais aux protections ni aux IA en ligne, et « Tout arrêter » coupe tout. Atlas note des durées, pas tes textes. La vitesse d'écriture dépend surtout de ta carte graphique : une route ne la change pas.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/routes.webp" alt="Capture : Les routes : Atlas se crée des chemins plus rapides" width="620">
+
+Voir aussi : [Garder une réponse pour la revoir tout de suite](#garder-reponse) · [Les réflexes d'Atlas](#reflexes) · [Neural Live : lire les couleurs et le chemin d'une réponse](#neural-live-couleurs) · [Tout arrêter d'un coup](#tout-arreter)
+
+<a name="garder-reponse"></a>
+### Garder une réponse pour la revoir tout de suite
+
+« Garder cette réponse », sous la première réponse d'une discussion, la redonne tout de suite si tu reposes la même question.
+
+**Comment faire**
+
+- Clique « Garder cette réponse ».
+- Plus tard, pose la même question dans une nouvelle discussion.
+- « Régénérer » l'oublie et en demande une nouvelle.
+
+**Exemple** : Ta recette de pâte à crêpes, demandée chaque mois.
+
+**Conseil** : Elle sert un mois au plus. Atlas l'ignore si tu as changé d'IA, de souvenirs ou de direction. Il refuse de garder une réponse qui dépend d'une page web, d'un fichier ou de la date. Supprimer la discussion l'efface aussi.
+
+Voir aussi : [Les routes : Atlas se crée des chemins plus rapides](#routes)
 
 <a name="reflexe-service"></a>
 ### Mettre un réflexe en service
@@ -6896,6 +7022,7 @@ Voir aussi : [Les plugins d'Atlas](#plugins) · [La case Plugins](#connecteurs-c
 | [Chemin de la réponse](#neural-live-couleurs) | Les skills et les fiches vraiment donnés à l'IA pour ta dernière question, dans l'ordre, montrés dans Neural Live. |
 | [Clé API](#cle-hebergeur) | Code secret qui relie une demande à ton compte chez un hébergeur. |
 | [Client JSON (Google)](#relier-google) | Petit fichier qui identifie ta propre application chez Google. |
+| [Conscience d'Atlas](#conscience) | Ce qu'Atlas lit de son propre travail : ce qu'il fait, ce qu'il a fait, ce qui le bloque. C'est un relevé, pas une pensée. |
 | [Cœur d'Atlas](#neural-live) | Au centre de Neural Live, en doré : l'IA d'Atlas et les neurones qu'il a créés lui-même. |
 | [Commande](#coder-dossier) | Ordre donné à un programme du PC, par exemple pour lancer des tests. Atlas te la montre avant. |
 | [Compiler](#pcb-programme) | Traduire un programme en instructions que la puce comprend. Une faute arrête la traduction. |
@@ -6988,6 +7115,7 @@ Voir aussi : [Les plugins d'Atlas](#plugins) · [La case Plugins](#connecteurs-c
 | [Rig](#rig-reseau) | PC équipé de plusieurs cartes graphiques. |
 | [Robots.txt](#apprendre-site-suivi) | Fichier où un site dit quelles pages un programme a le droit de lire. Atlas le respecte. |
 | [ROCm](#moteur-amd) | Outil d'AMD pour faire calculer certaines de ses cartes. |
+| [Route d'Atlas](#routes) | Chemin plus court qu'Atlas s'est créé, gardé seulement s'il fait gagner du temps. |
 | [Routeur Atlas](#routeur) | Choisit une IA en ligne à ta place et en change en cas de panne. À ne pas confondre avec ta box Internet. |
 | [Schéma électronique](#atelier-pcb) | Dessin qui montre les composants et ce qui les relie, sans leur place réelle. |
 | [Simulation](#pcb-simulation) | Calcul de ce que ferait un circuit, sans le fabriquer. |

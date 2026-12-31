@@ -1,8 +1,16 @@
-# Nouveautés des versions 0.64 à 0.79
+# Nouveautés des versions 0.64 à 0.80
 
 Les résumés qui étaient dans le README, gardés ici. Le détail est dans l'[historique](../Atlas_Transfert_Claude/HISTORIQUE.md).
 
 Retour au [README](../README.md).
+
+## Nouveautés de la 0.80 (expérimentale)
+
+- **[Mes fiches](MANUEL.md#mes-fiches)** : écris tes propres savoir-faire, étape par étape. Atlas s'en sert dès ta question suivante.
+- **[Une IA peut les écrire](MANUEL.md#fiches-ia)** : la tienne, à partir de tes explications, ou une autre avec un prompt prêt à copier. Tu peux aussi en importer plusieurs d'un coup.
+- **Tu gardes la main** : doublons signalés, fiches reçues « à vérifier », et trois boutons pour modifier, éteindre ou supprimer.
+- **[Tous les plugins dans une seule fenêtre](MANUEL.md#plugins)** : la liste s'affiche dès l'ouverture, ceux que tu as installés en haut.
+- **Neurones de la 3D, réparés** : une pause au mauvais moment pouvait bloquer la base des réseaux et vider [Neural Live](MANUEL.md#neural-live). C'est corrigé, et le bouton « Neurones » dit ce qui se passe (0.80.2).
 
 ## Nouveautés de la 0.79 (expérimentale)
 

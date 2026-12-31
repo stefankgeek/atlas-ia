@@ -465,7 +465,12 @@ De tout petits réseaux de neurones qu'Atlas crée lui-même à partir de ton us
 
 | Fonction | Ce qu'elle fait |
 |---|---|
-| [Les trois réflexes](MANUEL.md#reflexes) | Reconnaître le sujet d'une demande, prévoir la prochaine action, repérer un travail à surveiller. |
+| [Les réflexes](MANUEL.md#reflexes) | Reconnaître le sujet d'une demande, prévoir la prochaine action, repérer un travail à surveiller, choisir un plugin, savoir si Internet est utile. |
+| [Demander à Atlas ce qu'il fait](MANUEL.md#conscience) | Travaux en cours, bilan de la journée et raisons d'un blocage, lus dans son état réel. |
+| [Atlas te prévient](MANUEL.md#conscience-prevenir) | Un avis si un appareil part en plein travail, si un travail échoue ou ne bouge plus. |
+| [Atlas se répare](MANUEL.md#conscience-reparer) | Relance son moteur, une étape figée, la relecture ou un téléchargement, puis vérifie. |
+| [Routes d'Atlas](MANUEL.md#routes) | Atlas chronomètre ses étapes, essaie des chemins plus courts et garde ceux qui font gagner du temps. |
+| [Garder une réponse](MANUEL.md#garder-reponse) | La même question redonne tout de suite la réponse que tu as gardée. |
 | [Mise en service](MANUEL.md#reflexe-service) | Un réseau est proposé s'il fait au moins 5 points de mieux sur des cas jamais vus. Il est retiré s'il baisse. |
 
 #### Atlas-MoE & évolution : entraîner ton modèle
@@ -494,12 +499,13 @@ Atlas essaie chaque répartition pour de vrai et garde la plus rapide : un appar
 
 | Fonction | Ce qu'elle fait |
 |---|---|
-| [Vue d'ensemble et modes](MANUEL.md#mini-datacenter) | Puissance mesurée, mémoire, températures, électricité. Cinq modes : Automatique, Performance, Capacité maximale, Économie d'énergie, Apprentissage continu. |
+| [Vue d'ensemble et modes](MANUEL.md#mini-datacenter) | Puissance mesurée, mémoire, températures, électricité. Six modes : Automatique, Performance, Intensif, Capacité maximale, Économie d'énergie, Apprentissage continu. |
+| [Mode Intensif](MANUEL.md#parc-intensif) | Tes appareils travaillent sans temps mort, chacun à sa taille, avec la carte graphique de tes autres PC. Bouger la souris n'arrête rien ; un jeu fait baisser la part. |
 | [Mes autres PC](MANUEL.md#parc-autres-pc) | Atlas trouve tes autres PC et les invite d'un clic. Tu acceptes là-bas, pour quelques heures ou pour toujours, avec le même code sur les deux écrans. Par Tailscale, ou sur le réseau de la maison sans lui. |
 | [Apprentissage partagé](MANUEL.md#savoir-partage) | Tes PC reliés s'envoient, dans les deux sens, réseaux de neurones, fiches, index, leçons, skills et lexique, et si tu les coches tes souvenirs, notes et documents. Chaque PC donne son accord. Un réseau reçu repasse l'examen avant de servir. Tes discussions ne partent jamais. |
 | [Choisir ce que ce PC partage](MANUEL.md#partage-choix) | Chaque PC choisit, type par type, ce qu'il donne et ce qu'il reçoit. |
 | [Versions remplacées](MANUEL.md#versions-remplacees) | Si une note change sur deux PC, la plus récente gagne, et l'ancienne reste 60 jours pour la reprendre. |
-| [Puissance prêtée](MANUEL.md#parc-puissance) | Un curseur de 10 à 100 % par appareil, réglable des deux côtés : le plus bas gagne. Pause possible quand quelqu'un se sert du PC. |
+| [Puissance prêtée](MANUEL.md#parc-puissance) | Un curseur de 10 à 100 % par appareil, réglable des deux côtés : le plus bas gagne. Quand tu te sers du PC : s'adapter, rester à fond ou attendre. |
 | [Quand une machine s'éteint](MANUEL.md#parc-releve) | Les autres continuent, au dernier point gardé. Si c'est ton PC principal, un PC relié poursuit l'expérience, puis lui rend le travail à son retour. |
 | [Ajouter un appareil](MANUEL.md#parc-ajouter) | Un code à photographier ou une ligne à coller, valable une fois. |
 | [Une IA sur plusieurs appareils](MANUEL.md#parc-ia) | Pose des couches, ou des experts d'un modèle MoE, sur d'autres appareils, avec des cartes AMD et NVIDIA mélangées. Ce qui ne tient dans aucune mémoire est relu sur le SSD, très lentement. Si un appareil disparaît, la réponse reprend sans lui. |
@@ -620,7 +626,7 @@ Un second système, **expérimental**, à côté du modèle de langage. Ses rés
 | [Extrême](MANUEL.md#extreme) | Apprentissage web et lecture des sites en permanence, même quand tu te sers du PC. |
 | [Protection du PC](MANUEL.md#protection-pc) | Met le travail de fond en attente si la mémoire vive manque, et arrête Atlas si la carte graphique chauffe trop. |
 | [Tout arrêter](MANUEL.md#tout-arreter) | Coupe tout ce que fait Atlas et libère la mémoire, jusqu'à « Reprendre ». |
-| [Atlas Neural Live](MANUEL.md#neural-live) | Atlas en 3D et en direct : processus, cœurs, carte graphique, IA, experts, mémoire, appareils et paquets. Des boules de transfert montrent le travail du processeur, de la carte graphique et du disque. Le cœur d'Atlas est doré, et ses neurones clignotent pendant 24 heures après leur naissance. En qualité « Maximale », un point vaut un neurone. Les branches se poussent quand l'une grossit. Le chemin de la réponse, l'index, le lexique et les travaux bloqués se voient. Chaque PC relié a sa propre 3D. Les skills et agents nombreux sont réunis par thème. Uniquement du mesuré. Dans Atlas ou dans sa propre fenêtre, aux couleurs du thème choisi. |
+| [Atlas Neural Live](MANUEL.md#neural-live) | Atlas en 3D et en direct : processus, cœurs, carte graphique, IA, experts, mémoire, appareils et paquets. Des boules de transfert montrent le travail du processeur, de la carte graphique et du disque. Le cœur d'Atlas est doré, et ses neurones clignotent pendant 24 heures après leur naissance. En qualité « Maximale », un point vaut un neurone ou un élément de la mémoire. Les branches se poussent quand l'une grossit. Le chemin de la réponse, l'index, le lexique et les travaux bloqués se voient. Chaque PC relié a sa propre 3D. Les skills et agents nombreux sont réunis par thème. Uniquement du mesuré. Dans Atlas ou dans sa propre fenêtre, aux couleurs du thème choisi. |
 | [Couleurs et chemin de la réponse](MANUEL.md#neural-live-couleurs) | Lire les couleurs de la 3D et suivre ce que l'IA a reçu. |
 | [Tes autres PC en 3D](MANUEL.md#neural-live-pc) | Chaque PC relié a sa propre 3D à côté de la tienne. |
 | [Le noyau](MANUEL.md#noyau) | Ton PC et tes appareils un par un : connecté ou non, télécommande ou calcul, charge, agent et skill en cours. |

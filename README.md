@@ -57,7 +57,7 @@ un premier examen et lancer une première leçon. Rien ne démarre sans un clic,
 | **[Choisir ton IA](docs/FONCTIONS.md#mes-ia-et-catalogue-ia)** | Trie les IA selon ton PC, et choisit laquelle répond selon ta demande. |
 | **[Qu'il apprenne](docs/FONCTIONS.md#comment-atlas-progresse)** | Garde tes préférences, tes notes et tes corrections. |
 | **[Ajouter des savoir-faire](docs/FONCTIONS.md#skills-et-agents)** | Se sert de skills, d'agents et de [plugins](docs/FONCTIONS.md#plugins) quand ils sont utiles. |
-| **[Relier tes appareils](docs/FONCTIONS.md#appareils-connectés)** | Réunit tes PC, ton téléphone et ton NAS. |
+| **[Relier tes appareils](docs/FONCTIONS.md#appareils-connectés)** | Réunit tes PC, ton téléphone et ton NAS. Le mode « Intensif » les fait travailler sans temps mort. |
 | **[Demander du renfort](docs/FONCTIONS.md#ia-en-ligne)** | Fait appel à des IA en ligne gratuites, coupées au départ. |
 | **[Garder la main](docs/MANUEL.md#creations)** | Montre tout ce qu'il a créé. Tu éteins, tu supprimes ou tu [arrêtes tout](docs/MANUEL.md#tout-arreter). |
 
@@ -65,15 +65,22 @@ un premier examen et lancer une première leçon. Rien ne démarre sans un clic,
 
 La liste complète, écran par écran : [toutes les fonctions d'Atlas](docs/FONCTIONS.md).
 
-## Nouveautés de la 0.80 (expérimentale)
+## Nouveautés de la 0.84 (expérimentale)
 
-- **[Mes fiches](docs/MANUEL.md#mes-fiches)** : écris tes propres savoir-faire, étape par étape. Atlas s'en sert dès ta question suivante.
-- **[Une IA peut les écrire](docs/MANUEL.md#fiches-ia)** : la tienne, à partir de tes explications, ou une autre avec un prompt prêt à copier. Tu peux aussi en importer plusieurs d'un coup.
-- **Tu gardes la main** : doublons signalés, fiches reçues « à vérifier », et trois boutons pour modifier, éteindre ou supprimer.
-- **[Tous les plugins dans une seule fenêtre](docs/MANUEL.md#plugins)** : la liste s'affiche dès l'ouverture, ceux que tu as installés en haut.
-- **Neurones de la 3D, réparés** : une pause au mauvais moment pouvait bloquer la base des réseaux et vider [Neural Live](docs/MANUEL.md#neural-live). C'est corrigé, et le bouton « Neurones » dit ce qui se passe (0.80.2).
+Elle réunit aussi les 0.81, 0.82 et 0.83.
 
-Versions d'avant : [résumé de la 0.64 à la 0.79](docs/ANCIENNES_NOUVEAUTES.md) et [historique complet](Atlas_Transfert_Claude/HISTORIQUE.md).
+- **Toute ta mémoire en 3D** : en qualité « Maximale », [un point pour chaque fiche](docs/MANUEL.md#neural-live), note, message et mot du lexique. Le lexique passe en fuchsia.
+- **[Le mode « Intensif »](docs/MANUEL.md#parc-intensif)** : tes appareils reliés travaillent sans temps mort.
+- **[Demande-lui ce qu'il fait](docs/MANUEL.md#conscience)** : « Que fais-tu en ce moment ? », « Qu'as-tu fait aujourd'hui ? », « Pourquoi ça n'avance pas ? ». Il lit son état réel et ne devine rien.
+- **Il apprend à se connaître** : ses propres petits réseaux apprennent à prévoir la durée et les blocages de ses travaux, et peuvent se relier entre eux.
+- **[Il te prévient](docs/MANUEL.md#conscience-prevenir)** quand un appareil part en plein travail ou qu'un travail échoue.
+- **[Il se répare](docs/MANUEL.md#conscience-reparer)** : quatre pannes connues, trois essais au plus, et il te dit ce qu'il a fait.
+- **Atlas trace ses propres routes** : il mesure chaque étape d'une réponse, [essaie un chemin plus court](docs/MANUEL.md#routes) et le garde seulement s'il est vraiment plus rapide.
+- **Tu vois où passe le temps** : le détail est sous chaque réponse, et la durée habituelle de chaque étape dans « Réflexes ».
+- **Des réponses gardées** : [garde une réponse](docs/MANUEL.md#garder-reponse), et la même question la redonne tout de suite.
+- **En jaune citron dans la 3D** : chaque route a son point dans [Neural Live](docs/MANUEL.md#neural-live-couleurs), avec le temps gagné.
+
+Versions d'avant : [résumé de la 0.64 à la 0.80](docs/ANCIENNES_NOUVEAUTES.md) et [historique complet](Atlas_Transfert_Claude/HISTORIQUE.md).
 
 ## Quelle IA pour ton PC ?
 

@@ -19,6 +19,7 @@ import math
 import os
 import platform
 import random
+import queue
 import re
 import select
 import shutil
@@ -343,7 +344,7 @@ def describe():
     cards = nvidia() + other_gpus()
     return {"client": VERSION, "system": system(), "release": platform.release()[:60], "machine": machine(), "model": model_name()[:80], "kind": kind(Battery().read()), "cpu": cpu_name()[:100], "cores": os.cpu_count() or 1,
             "features": cpu_features(), "ram": round(total, 1), "unified": bool(cards) and all(g.get("unified") for g in cards), "gpus": [{k: g.get(k) for k in ("name", "vendor", "vram", "unified")} for g in cards], "npus": npus(),
-            "python": platform.python_version(), "numpy": numpy() is not None, "engine": engine_archive() is not None, "engine_version": LLAMA, "engine_ready": engine_ready()}
+            "python": platform.python_version(), "numpy": numpy() is not None, "atelier": True, "engine": engine_archive() is not None, "engine_version": LLAMA, "engine_ready": engine_ready()}
 
 
 # ====================================================================== petits réseaux de neurones
@@ -404,7 +405,7 @@ def start_weights(plan):
     return out
 
 
-def train(plan, rows, steps=None, weights=None, check=lambda done: None, keep=None):
+def train(plan, rows, steps=None, weights=None, check=lambda done: None, keep=None, torch=None):
     """Entraîne le réseau (Adam, entropie croisée) et rend (poids, perte moyenne des derniers pas, exemples traités).
 
     ``keep(pas faits, lire les poids)`` : appelé de temps en temps, pour qu'une autre machine puisse reprendre si celle-ci s'éteint."""
@@ -413,6 +414,11 @@ def train(plan, rows, steps=None, weights=None, check=lambda done: None, keep=No
     weights = list(weights) if weights is not None else start_weights(plan)
     if len(weights) != count(plan) or not rows:
         raise ValueError("Poids ou exemples incomplets.")
+    if torch:
+        try:
+            return _train_torch(torch, plan, rows, steps, weights, check, keep)
+        except RuntimeError:                    # mémoire de la carte pleine : le processeur prend la suite
+            torch.cuda.empty_cache()
     return (_train_numpy if numpy() else _train_plain)(plan, rows, steps, weights, check, keep)
 
 
@@ -472,6 +478,59 @@ def _train_numpy(plan, rows, steps, weights, check, keep):
             v[i] = 0.999 * v[i] + 0.001 * gr * gr
             params[i] -= lr * (m[i] / (1 - 0.9 ** step)) / (np.sqrt(v[i] / (1 - 0.999 ** step)) + 1e-8)
     return np.concatenate([p.ravel() for p in params]).tolist(), sum(losses[-20:]) / len(losses[-20:]), steps * batch
+
+
+def card_python():
+    """Le Python des moteurs d'un Atlas installé, où se trouve PyTorch. None ailleurs, ou sans carte graphique NVIDIA ou AMD."""
+    path = Path(__file__).resolve().parents[2] / ".venv_neural" / ("Scripts/python.exe" if WINDOWS else "bin/python") if len(Path(__file__).resolve().parents) > 2 else None
+    return str(path) if path and path.is_file() and any(g["vendor"] in ("nvidia", "amd") for g in nvidia() + other_gpus()) else None
+
+
+def cuda():
+    """PyTorch, s'il voit une carte graphique avec assez de mémoire libre. None sinon."""
+    try:
+        import torch
+        if torch.cuda.is_available():
+            best = max(range(torch.cuda.device_count()), key=lambda i: torch.cuda.mem_get_info(i)[0])
+            if torch.cuda.mem_get_info(best)[0] >= CARD_FREE * GIB:
+                torch.cuda.set_device(best)
+                return torch
+    except Exception:
+        pass
+    return None
+
+
+def _train_torch(torch, plan, rows, steps, weights, check, keep, device="cuda"):
+    """Le même calcul sur la carte graphique."""
+    F, P, C = torch.nn.functional, plan["positions"], plan["classes"]
+    X, Y = (torch.tensor([r[k] for r in rows], dtype=torch.long, device=device) for k in (0, 1))
+    flat, params, at = torch.tensor(weights, dtype=torch.float32, device=device), [], 0
+    for name, a, b in shapes(plan):
+        params.append(flat[at:at + a * b].reshape((a, b) if name[0] != "b" else (a,)).clone().requires_grad_())
+        at += a * b
+    read = lambda: torch.cat([p.detach().reshape(-1) for p in params]).tolist()
+    act, optim = {"relu": F.relu, "tanh": torch.tanh, "silu": F.silu}[plan["f"]], torch.optim.Adam(params, lr=float(plan["lr"]), eps=1e-8)
+    rng, batch, losses = torch.Generator(device=device).manual_seed(plan.get("graine", 0) + 1), min(plan["lot"], len(rows)), []
+    for step in range(1, steps + 1):
+        if step % 10 == 1:
+            if losses and not math.isfinite(float(losses[-1])):          # cette lecture attend aussi la fin du calcul : le temps mesuré est vrai
+                raise ValueError("Ce réseau diverge.")
+            check(step / steps)
+            if keep and step > 1:
+                keep(step - 1, read)
+        pick = torch.randint(0, len(rows), (batch,), generator=rng, device=device)
+        h = params[0][X[pick]].reshape(batch, -1)
+        for i in range(len(plan["couches"])):
+            h = act(F.linear(h, params[1 + 2 * i], params[2 + 2 * i]))
+        loss = F.cross_entropy(F.linear(h, params[-2], params[-1]).reshape(-1, C), Y[pick].reshape(-1))
+        optim.zero_grad(set_to_none=True)
+        loss.backward()
+        optim.step()
+        losses = [*losses[-19:], loss.detach()]
+    end = sum(float(x) for x in losses) / len(losses)
+    if not math.isfinite(end):
+        raise ValueError("Ce réseau diverge.")
+    return read(), end, steps * batch
 
 
 def _act(f, z):
@@ -597,10 +656,10 @@ class Keeper:
         self.next = time.monotonic() + max(self.PAUSE, len(weights) / 10000)
 
 
-def reseau(data, check=lambda done: None, keep=None):
+def reseau(data, check=lambda done: None, keep=None, torch=None):
     """Tâche « reseau » : entraîne et rend les poids."""
     begin = time.perf_counter()
-    weights, loss, done = train(data["plan"], data["exemples"], data.get("pas"), data.get("poids"), check, keep)
+    weights, loss, done = train(data["plan"], data["exemples"], data.get("pas"), data.get("poids"), check, keep, torch)
     return {"poids": [round(w, 6) for w in weights], "perte": round(loss, 5), "exemples": done, "secondes": round(time.perf_counter() - begin, 2)}
 
 
@@ -1013,7 +1072,10 @@ def secure_write(path, data):
 
 
 # v0.63.0 : « puissance », la part de l'appareil prêtée au plus, en % ; « libre », seulement quand personne ne s'en sert.
-LIMITS = {"coeurs": 0, "ram": 0.0, "puissance": 0, "libre": False, "secteur": False, "batterie": 30, "chaleur": 0, "taches": True, "ia": True, "partage": True}
+LIMITS = {"coeurs": 0, "ram": 0.0, "puissance": 0, "libre": False, "rythme": "", "secteur": False, "batterie": 30, "chaleur": 0, "taches": True, "ia": True, "partage": True}
+# « rythme » : ce que fait l'appareil quand la personne s'en sert. "" : pas choisi, donc « malin ». « libre » reste écrit pour les clients plus anciens.
+RHYTHMS = ("fond", "malin", "absent")
+CARD_FREE = 1.5         # Gio libres sur la carte graphique avant d'y entraîner un réseau
 QUIET = 120             # secondes sans souris ni clavier avant de considérer que personne ne se sert de l'appareil
 
 
@@ -1021,7 +1083,9 @@ def merge(remote, local):
     """La plus prudente des deux limites gagne, réglage par réglage. 0 veut dire « automatique »."""
     r, l = {**LIMITS, **{k: v for k, v in (remote or {}).items() if k in LIMITS}}, {**LIMITS, **{k: v for k, v in (local or {}).items() if k in LIMITS}}
     least = lambda a, b: min(x for x in (a, b) if x) if a or b else 0
-    return {"coeurs": int(least(r["coeurs"], l["coeurs"])), "ram": float(least(r["ram"], l["ram"])), "puissance": int(least(r["puissance"], l["puissance"])), "libre": bool(r["libre"] or l["libre"]), "secteur": bool(r["secteur"] or l["secteur"]), "batterie": max(r["batterie"], l["batterie"] if "batterie" in (local or {}) else 0),
+    chosen = ["absent" if x["libre"] else x["rythme"] for x in (r, l) if x["libre"] or x["rythme"] in RHYTHMS]
+    rhythm = max(chosen, key=RHYTHMS.index) if chosen else "malin"
+    return {"rythme": rhythm, "coeurs": int(least(r["coeurs"], l["coeurs"])), "ram": float(least(r["ram"], l["ram"])), "puissance": int(least(r["puissance"], l["puissance"])), "libre": rhythm == "absent", "secteur": bool(r["secteur"] or l["secteur"]), "batterie": max(r["batterie"], l["batterie"] if "batterie" in (local or {}) else 0),
             "chaleur": least(r["chaleur"], l["chaleur"]), **{k: bool(r[k] and l[k]) for k in ("taches", "ia", "partage")}}
 
 
@@ -1069,11 +1133,172 @@ def paused(s, L):
         return "trop chaud (%d °C)" % heat
     if any((g.get("temp") or 0) >= (L["chaleur"] or 88) for g in s.get("gpus") or ()):
         return "carte graphique trop chaude"
+    if s.get("ram") and s.get("ram_free") is not None and s["ram_free"] < min(1.0, s["ram"] * 0.06):
+        return "mémoire presque pleine"
     if L["libre"]:
         idle = idle_seconds()
         if idle is not None and idle < QUIET:
             return "attend que personne ne s'en serve"
     return ""
+
+
+def gaming():
+    """Vrai pendant un jeu en plein écran. Windows seulement ; ailleurs, l'occupation du processeur et le ralentissement suffisent."""
+    if not WINDOWS:
+        return False
+    try:
+        import ctypes
+        state = ctypes.c_int()
+        return ctypes.windll.shell32.SHQueryUserNotificationState(ctypes.byref(state)) == 0 and state.value == 3
+    except (OSError, AttributeError):
+        return False
+
+
+class Pace:
+    """Allure d'un entraînement : la part du temps où il calcule vraiment.
+
+    En « malin », elle baisse vite quand d'autres programmes ont besoin de la machine, et remonte doucement. Bouger la souris n'y change rien.
+    Deux signes, valables pour toute marque : ce que les autres prennent au processeur, et un pas de calcul devenu bien plus lent."""
+    BUSY, SLOW, LOW = 40, 1.6, 0.1
+
+    def __init__(self):
+        self.part, self.best, self.seen = 1.0, None, 0
+
+    def fresh(self):
+        """Un autre réseau commence : sa vitesse normale est à remesurer."""
+        self.best, self.seen = None, 0
+
+    def rest(self, worked, steps, others=0, game=False, rhythm="malin", cap=1.0):
+        """Secondes de repos après ``worked`` secondes de calcul."""
+        each, self.seen = worked / max(1, steps), self.seen + 1
+        slow = self.best is not None and self.seen > 3 and each > self.best * self.SLOW
+        if self.seen > 1:                                   # la première mesure compte la mise en route
+            self.best = each if self.best is None else min(self.best * 1.002, each)
+        if rhythm != "malin":
+            self.part = 1.0
+        elif game or others > self.BUSY or slow:
+            self.part = max(self.LOW, self.part * 0.7)
+        else:
+            self.part = min(1.0, self.part + 0.02)
+        part = min(self.part, cap)
+        return min(20.0, worked * (1 - part) / part)
+
+
+class Workshop:
+    """Programme à part qui entraîne les réseaux. Il reste ouvert entre deux travaux, et rend toute sa mémoire après une minute sans rien faire."""
+    IDLE = 60
+
+    def __init__(self):
+        self.proc, self.key, self.lines, self.used, self.lock = None, None, None, 0.0, threading.RLock()
+
+    def alive(self):
+        return self.proc is not None and self.proc.poll() is None
+
+    def start(self, threads, python):
+        key = (threads, python)
+        if self.alive() and self.key == key:
+            return
+        self.stop()
+        env = dict(os.environ, PYTHONUTF8="1", **{k: str(threads) for k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS")})
+        command = [python or sys.executable, str(Path(__file__).resolve()), "atelier", *(["--carte"] if python else [])]
+        if not WINDOWS and shutil.which("nice"):
+            command = ["nice", "-n", "15", *command]
+        self.proc = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=env, creationflags=NO_WINDOW | getattr(subprocess, "IDLE_PRIORITY_CLASS", 0))
+        self.key, self.lines = key, queue.Queue()
+        if WINDOWS:
+            keep_with_me(self.proc)                          # ailleurs, il s'arrête dès que son entrée se ferme
+
+        def read(out, lines):
+            for line in out:
+                lines.put(line)
+            lines.put(b"")
+        threading.Thread(target=read, args=(self.proc.stdout, self.lines), daemon=True).start()
+
+    def send(self, data):
+        self.proc.stdin.write(json.dumps(data).encode() + b"\n")
+        self.proc.stdin.flush()
+
+    def run(self, data, threads, python, check, rest, keep):
+        """Entraîne ce réseau. ``check`` peut lever une exception : le programme est alors arrêté net."""
+        with self.lock:
+            try:
+                self.start(threads, python)
+                self.send(data)
+                while True:
+                    try:
+                        line = self.lines.get(timeout=0.5)
+                    except queue.Empty:
+                        check()
+                        continue
+                    if not line:
+                        raise ValueError("Le calcul s'est arrêté tout seul.")
+                    d = json.loads(line.decode())
+                    if "point" in d:
+                        keep(d["point"])
+                    elif "fait" in d:
+                        check(d["fait"])
+                        self.send({"repos": rest(d)})
+                    elif "erreur" in d:
+                        self.used = time.monotonic()
+                        raise ArithmeticError(d["erreur"])
+                    else:
+                        self.used = time.monotonic()
+                        return d["resultat"]
+            except ArithmeticError as exc:                   # ce réseau-là a échoué, le programme va bien
+                raise ValueError(str(exc)) from None
+            except BaseException:
+                self.stop()
+                raise
+
+    def tidy(self):
+        if self.alive() and self.lock.acquire(blocking=False):
+            try:
+                if time.monotonic() - self.used > self.IDLE:
+                    self.stop()
+            finally:
+                self.lock.release()
+
+    def stop(self):
+        p, self.proc = self.proc, None
+        if p:
+            if p.poll() is None:
+                p.kill()
+            p.wait()
+            for f in (p.stdin, p.stdout):
+                try:
+                    f.close()
+                except OSError:
+                    pass
+
+
+def workshop(card=False):
+    """Côté programme : un travail par ligne sur l'entrée. Entre deux tranches de calcul, il attend la réponse, qui dit combien se reposer."""
+    out, sys.stdout = os.fdopen(os.dup(1), "wb"), sys.stderr
+    torch, source = cuda() if card else None, sys.stdin.buffer
+
+    def write(data):
+        out.write(json.dumps(data).encode() + b"\n")
+        out.flush()
+
+    for line in iter(source.readline, b""):
+        data = json.loads(line.decode())
+        steps, mark = data.get("pas") or data["plan"]["pas"], [time.perf_counter(), time.process_time(), 0.0]
+
+        def check(part):
+            now = time.perf_counter()
+            if now - mark[0] < 0.2:
+                return
+            write({"fait": part, "s": now - mark[0], "cpu": time.process_time() - mark[1], "pas": max(1, (part - mark[2]) * steps)})
+            answer = source.readline()
+            if not answer:
+                os._exit(0)
+            time.sleep(max(0.0, min(20.0, json.loads(answer.decode())["repos"])))
+            mark[:] = [time.perf_counter(), time.process_time(), part]
+        try:
+            write({"resultat": dict(reseau(data, check, Keeper(lambda point: write({"point": point})), torch), carte=torch is not None)})
+        except Exception as exc:
+            write({"erreur": (str(exc) or type(exc).__name__)[:300]})
+    return 0
 
 
 class Client:
@@ -1082,10 +1307,9 @@ class Client:
         self.link = Link(config["hosts"], config["port"], config["fingerprint"], config["id"], config["token"])
         self.meter, self.limits = Meter(), merge({}, config.get("limits"))
         self.share, self.brain = Program(), Program()
+        self.workshop, self.pace, self.card, self.own, self.game = Workshop(), Pace(), None, 0.0, (0.0, False)
         self.task, self.cancelled, self.closing, self.progress = None, threading.Event(), threading.Event(), 0.0
         self.state, self.error, self.wanted, self.tunnels = {}, "", False, 0
-        for k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):       # numpy respecte aussi la limite de cœurs ; lu à son premier chargement
-            os.environ.setdefault(k, str(self.threads()))
         self.lock, self.awake = threading.RLock(), False
         self.saved = None                       # dernier point de reprise, pas encore envoyé au PC
 
@@ -1107,6 +1331,35 @@ class Client:
         if not self.share.alive() and self.host_busy():
             return "son propre Atlas répond en ce moment"
         return ""
+
+    def card_ready(self):
+        """Le Python qui entraîne sur la carte graphique, si elle est là et assez libre."""
+        if self.card is None:
+            self.card = card_python() or ""
+        free = [g["vram_free"] for g in self.state.get("gpus") or () if g.get("vram_free") is not None]
+        return self.card if self.card and (self.workshop.alive() or not free or max(free) >= CARD_FREE) else ""
+
+    def rest_between(self, d, card):
+        """Repos après une tranche de calcul, selon ce que la personne a choisi et ce que font ses autres programmes."""
+        now = time.monotonic()
+        if now - self.game[0] > 2:
+            self.game = (now, gaming())
+        self.own += 0.2 * (min(100.0, 100 * d["cpu"] / max(0.01, d["s"]) / (os.cpu_count() or 1)) * self.pace.part - self.own)
+        others = max(0.0, (self.state.get("cpu") or 0) - self.own)
+        return self.pace.rest(d["s"], d["pas"], others, self.game[1], self.limits["rythme"], (self.limits["puissance"] or 100) / 100 if card else 1.0)
+
+    def train(self, task):
+        """Entraîne un petit réseau dans un programme à part. La carte graphique ne sert que si le PC le demande."""
+        data, card = task["data"], self.card_ready() if (task["data"] or {}).get("carte") else ""
+        check_plan(data["plan"])
+        point = lambda p: setattr(self, "saved", dict(p, id=task["id"]))
+        if getattr(sys, "frozen", False):
+            return reseau(data, self.check, Keeper(point))
+        self.pace.fresh()
+        out = self.workshop.run(data, self.threads(), card, self.check, lambda d: self.rest_between(d, card), point)
+        if card and not out.get("carte"):                    # PyTorch ne voit pas cette carte : inutile de la proposer encore
+            self.card = ""
+        return out
 
     def host_busy(self):
         """L'Atlas de ce PC répond à la personne : il l'écrit dans un petit fichier, rafraîchi tant que la réponse dure."""
@@ -1143,7 +1396,7 @@ class Client:
             self.brain.stop()
         with self.lock:
             return {**self.state, "blocked": why, "threads": self.threads(), "lend": self.ram(), "task": self.task, "progress": self.progress if self.task else 0,
-                    "share": self.share.alive(), "engine_ready": engine_ready(), "brain": self.brain_name if self.brain.alive() else "", "error": self.error, "local": self.config.get("limits") or {}, "ia_pc": self.config.get("ia_pc") or {}}
+                    "share": self.share.alive(), "engine_ready": engine_ready(), "carte": bool(self.card_ready()), "allure": round(self.pace.part * 100) if self.task and self.workshop.alive() else None, "brain": self.brain_name if self.brain.alive() else "", "error": self.error, "local": self.config.get("limits") or {}, "ia_pc": self.config.get("ia_pc") or {}}
 
     brain_name, refused, described = "", False, False
 
@@ -1182,6 +1435,7 @@ class Client:
         while not self.closing.wait(wait):
             try:
                 d = self.beat()
+                self.workshop.tidy()
                 wait = max(2, min(60, d.get("wait", 5)))
             except PermissionError:
                 self.refused = True
@@ -1198,6 +1452,7 @@ class Client:
             return
         if not self.share.alive() and engine_ready():
             self.brain.stop()
+            self.workshop.stop()
             try:
                 tidy_cache()
                 self.share.start("ggml-rpc-server", ["-H", "127.0.0.1", "-p", "{port}", "-t", str(self.threads()), "-c"])
@@ -1242,10 +1497,14 @@ class Client:
     # ------------------------------------------------------------------ tâches
     def perform(self, task):
         data, name = task.get("data") or {}, task.get("kind")
+        if name != "reseau":
+            self.workshop.stop()                             # sa mémoire sert maintenant à autre chose
+        if name == "vecteurs":
+            return self.vectors(data)
         if name == "mesure":
             return dict(bench(self.threads(), self.check), reseau_pc=self.network())
         if name == "reseau":
-            return reseau(data, self.check, Keeper(lambda point: setattr(self, "saved", dict(point, id=task["id"]))))
+            return self.train(task)
         if name == "moteur":
             install_engine(self.check)
             return {"ok": True}
@@ -1331,6 +1590,19 @@ class Client:
                     for c in d.get("choices") or []:
                         out.append((c.get("delta") or {}).get("content") or "")
         return {"texte": "".join(out), "ia": model[0], "tokens": timing.get("predicted_n"), "vitesse": round(timing.get("predicted_per_second") or 0, 2), "lecture": round(timing.get("prompt_per_second") or 0, 2)}
+
+    def vectors(self, data):
+        """v0.82.0 : sens de quelques textes, par le même petit modèle que l'autre PC. Rien n'est gardé ici."""
+        own, texts = self.config.get("ia_pc") or {}, data.get("textes")
+        if not own.get("sens") or data.get("empreinte") not in own["sens"] or not re.match(r"^http://127\.0\.0\.1:\d+$", str(own.get("url"))):
+            raise ValueError("Ce PC n'a pas le même modèle de sens.")
+        if not isinstance(texts, list) or not 1 <= len(texts) <= 64 or not all(isinstance(t, str) for t in texts):
+            raise ValueError("Textes invalides.")
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        body = json.dumps({"model": str(data.get("modele")), "input": texts, "options": {"num_thread": self.threads()}}).encode()
+        with opener.open(urllib.request.Request(own["url"] + "/api/embed", body, {"Content-Type": "application/json"}), timeout=300) as r:
+            rows = json.loads(r.read().decode()).get("embeddings") or []
+        return {"vecteurs": [[round(x, 6) for x in row] for row in rows]}
 
     def write_big(self, data):
         """v0.63.0 : l'IA principale d'un PC qui a son propre Atlas. Seul Ollama, sur ce PC, est appelé ; l'IA n'est jamais modifiée."""
@@ -1459,6 +1731,7 @@ class Client:
         self.wanted = False
         self.share.stop()
         self.brain.stop()
+        self.workshop.stop()
 
 
 # ====================================================================== commandes
@@ -1534,6 +1807,7 @@ def main(argv=None):
     l.add_argument("--ram", type=float, help="Gio prêtés au plus, 0 : automatique")
     l.add_argument("--puissance", type=int, help="pour cent de l'appareil prêtés au plus, de 10 à 100, 0 : automatique")
     l.add_argument("--libre", choices=["oui", "non"], help="seulement quand personne ne s'en sert")
+    l.add_argument("--rythme", choices=RHYTHMS, help="quand tu t'en sers : fond (ne ralentit pas), malin (s'adapte), absent (attend que tu partes)")
     l.add_argument("--secteur", choices=["oui", "non"], help="seulement pendant la charge")
     l.add_argument("--batterie", type=int, help="pour cent en dessous desquels l'appareil s'arrête")
     l.add_argument("--chaleur", type=int, help="°C à ne pas dépasser, 0 : automatique")
@@ -1542,7 +1816,11 @@ def main(argv=None):
     sub.add_parser("retirer", help="tout effacer de cet appareil")
     c = sub.add_parser("calcul", help="utilisé par Atlas sur le PC : une tâche sur l'entrée, son résultat sur la sortie")
     c.add_argument("--reprise", default="", help=argparse.SUPPRESS)
+    w = sub.add_parser("atelier", help=argparse.SUPPRESS)       # lancé par le client lui-même
+    w.add_argument("--carte", action="store_true")
     args = p.parse_args(argv)
+    if args.command == "atelier":
+        return workshop(args.carte)
     if args.command == "relier":
         config = pair(args.invitation, args.nom)
         if args.fixe:
@@ -1571,8 +1849,9 @@ def main(argv=None):
         L.update({k: v for k, v in (("puissance", args.puissance), ("coeurs", args.coeurs), ("ram", args.ram), ("batterie", args.batterie), ("chaleur", args.chaleur)) if v is not None})
         if args.secteur:
             L["secteur"] = args.secteur == "oui"
-        if args.libre:
-            L["libre"] = args.libre == "oui"
+        if args.libre or args.rythme:
+            L["rythme"] = args.rythme or ("absent" if args.libre == "oui" else "")
+            L["libre"] = L["rythme"] == "absent"
         if L.get("puissance") and not 10 <= L["puissance"] <= 100:
             raise ValueError("Puissance : choisis entre 10 et 100, ou 0 pour automatique.")
         if any(isinstance(v, (int, float)) and not 0 <= v <= 4096 for v in L.values()):

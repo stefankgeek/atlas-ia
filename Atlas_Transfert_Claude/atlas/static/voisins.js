@@ -7,6 +7,12 @@ function powerSlider(value,label,done){
   const show=()=>{out.textContent=i.value+" %";i.setAttribute("aria-valuetext",i.value+" %");box.style.setProperty("--part",(i.value-10)/90*100+"%")};
   i.oninput=show;if(done)i.onchange=()=>done(Number(i.value));show();head.append(el("span","",label),out);box.append(head,i);box.input=i;return box;
 }
+/** Ce que fait une machine prêtée quand la personne s'en sert. ``value`` : malin par défaut. */
+function rhythmField(value,done){
+  const box=el("label","field","Quand tu te sers de cette machine"),s=el("select");s.title="Bouger la souris n'arrête rien, sauf avec « Attendre que je parte »";
+  s.append(new Option("Intelligent : baisse si un jeu ou un logiciel en a besoin","malin"),new Option("Toujours à fond : ne baisse pas","fond"),new Option("Attendre que je parte (2 minutes de calme)","absent"));
+  s.value=["fond","absent"].includes(value)?value:"malin";if(done)s.onchange=()=>done(s.value);box.append(s);Object.defineProperty(box,"value",{get:()=>s.value});return box;
+}
 /** Interrupteur Activé / Désactivé. */
 function onSwitch(on,title,done){const l=el("label","brick-switch"),i=el("input"),t=el("span","",on?"Activé":"Désactivé");i.type="checkbox";i.checked=on;l.title=title;i.onchange=()=>{i.disabled=true;done(i.checked)};l.append(i,t);return l}
 (()=>{
@@ -91,7 +97,7 @@ function onSwitch(on,title,done){const l=el("label","brick-switch"),i=el("input"
     }
     const j=d.joined,k=JSON.stringify(j);if(k===lent||$("pc-lent").contains(document.activeElement)&&document.activeElement.type==="range")return;lent=k;
     if(!j){$("pc-lent").replaceChildren(el("p","hint","Ce PC ne prête rien en ce moment."));return}
-    const free=el("label","memory-toggle"),box=el("input");box.type="checkbox";box.checked=j.limits.libre;box.onchange=()=>act("preter",{limits:{libre:box.checked}})();free.append(box," Seulement quand personne ne se sert de ce PC");
+    const free=rhythmField(j.limits.rythme,v=>act("preter",{limits:{rythme:v}})());
     const go=relay.querySelector("input");go.checked=j.relay.on;go.onchange=()=>act("preter",{releve:go.checked})();relay.classList.remove("hidden");
     $("pc-lent").replaceChildren(el("p","","Ce PC prête sa puissance à « "+(j.to||j.host)+" », "+(j.end?end(j.end):"à chaque fois qu'Atlas est ouvert ici")+"."+(j.running?"":state.status?.paused?" Tout est arrêté : appuie sur « Reprendre » pour le relancer.":" Le prêt est arrêté : rouvre Atlas pour reprendre.")),
       powerSlider(j.limits.puissance||50,"Puissance prêtée au plus",v=>act("preter",{limits:{puissance:v}})()),free,...(j.end?[]:[relay]),...(j.relay.text?[el("p","hint",j.relay.text)]:[]),button("Ne plus prêter ce PC",act("quitter",{}),"secondary danger"));
@@ -104,11 +110,11 @@ function onSwitch(on,title,done){const l=el("label","brick-switch"),i=el("input"
     if(asking===i.code)return;asking=i.code;
     $("bell-who").textContent="« "+i.name+" » demande la puissance de ce PC";$("bell-code").textContent=i.code;
     $("bell-from").textContent=i.mine?"Il est dans ton compte Tailscale.":"Il est sur ton réseau local. Accepte seulement si le même code s'affiche sur son écran.";
-    slider=powerSlider(50,"Puissance maximum à prêter");$("bell-power").replaceChildren(slider);$("bell-free").checked=false;$("bell-time").value="4";
+    slider=powerSlider(50,"Puissance maximum à prêter");$("bell-power").replaceChildren(slider);$("bell-free").replaceChildren(rhythmField("malin"));$("bell-time").value="4";
     if(!dialog.open)dialog.showModal();
   }
   const answer=ok=>async()=>{
-    $("bell-text").textContent="";try{incoming((await call("repondre",ok?{ok,hours:Number($("bell-time").value),limits:{puissance:Number(slider.input.value),libre:$("bell-free").checked}}:{ok})).incoming)}catch(e){$("bell-text").textContent=e.message}
+    $("bell-text").textContent="";try{incoming((await call("repondre",ok?{ok,hours:Number($("bell-time").value),limits:{puissance:Number(slider.input.value),rythme:$("bell-free").firstElementChild.value}}:{ok})).incoming)}catch(e){$("bell-text").textContent=e.message}
   };
   async function poll(){
     if(busy)return;busy=true;

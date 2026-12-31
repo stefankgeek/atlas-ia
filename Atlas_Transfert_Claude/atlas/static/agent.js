@@ -26,7 +26,7 @@ const news={last:null,busy:false};
 function toast(row){
   const t=el("div","toast");t.append(el("strong","",row.title),el("p","",row.text));
   const bar=el("div","button-row"),shut=()=>t.remove();
-  const go=row.run?()=>agentPanel.show(row.run):row.kind==="reflexe"?()=>$("reflex-open").click():row.task&&row.kind==="tache"?()=>$("tasks-open").click():null;
+  const go=row.run?()=>agentPanel.show(row.run):row.kind==="reflexe"?()=>$("reflex-open").click():row.kind==="conscience"?()=>$("activity-open").click():row.task&&row.kind==="tache"?()=>$("tasks-open").click():null;
   if(go)bar.append(button("Voir",()=>{shut();document.querySelectorAll("dialog[open]").forEach(d=>d.close());go()},"primary"));
   bar.append(button(go?"Plus tard":"J'ai compris",shut,"secondary"));t.append(bar);$("toasts").append(t);
   if($("toasts").matches(":popover-open"))$("toasts").hidePopover();$("toasts").showPopover();   // au-dessus d'une fenêtre ouverte
@@ -431,6 +431,7 @@ function subjectLine(msg,r){
       const p=el("progress");p.max=Math.max(1,t.examples+t.needed);p.value=t.examples;p.setAttribute("aria-label","Exemples récoltés");
       card.append(p,el("p","",plural(t.examples,"exemple")+(t.needed?", encore "+t.needed+" avant le prochain essai.":".")+(t.state==="à l'essai"?" Essai sur "+t.trial+" cas réels sur "+t.trial_size+".":"")));
       if(t.score[2])card.append(el("p","","Sur "+plural(t.score[2],"cas récent","cas récents")+" : le réseau a eu juste "+t.score[0]+" fois, "+t.usual+" "+t.score[1]+" fois."));
+      if(t.links?.length)card.append(el("p","","Relié à : "+t.links.join(", ")+". Il écoute aussi sa réponse."));
       if(t.ready)bar.append(button("Mettre en service",act("reflexes/adopt",{task:t.id}),"primary"),button("Ne pas le garder",act("reflexes/refuse",{task:t.id}),"secondary"));
       if(t.version&&t.state!=="éteint")bar.append(button("Revenir en arrière",act("reflexes/revert",{task:t.id}),"secondary"));
       if(t.examples||t.version)bar.append(button("Tout oublier",()=>{if(confirm("Effacer les exemples et les réseaux de « "+t.name+" » ?"))act("reflexes/forget",{task:t.id})()},"secondary danger"));
@@ -439,7 +440,35 @@ function subjectLine(msg,r){
       return card;
     }));
   }
-  $("reflex-open").onclick=async()=>{$("reflex-dialog").showModal();try{await load(true)}catch(e){dialogError(e)}clearInterval(timer);timer=setInterval(()=>{if(!$("reflex-dialog").open){clearInterval(timer);return}load().catch(()=>{})},4000)};
+  // v0.81.0 : routes créées par Atlas (routes.py).
+  const ROUTE={active:"En service",essai:"À l'essai",coupée:"Coupée",annulée:"Annulée"},sec=v=>v.toLocaleString("fr-FR",{maximumFractionDigits:v<10?1:0})+" s";let paths="";
+  const route=(path,body)=>async()=>{try{drawRoutes(await plus("routes/"+path,body))}catch(e){dialogError(e)}};
+  function drawRoutes(d){
+    const key=JSON.stringify(d);if(key===paths)return;paths=key;const used=d.routes.filter(r=>r.state==="active").length;
+    $("routes-on").checked=d.on;$("routes-count").textContent=used?plural(used,"en service","en service"):"Aucune";$("routes-count").className="pill"+(used?" tested":" off");
+    $("routes-text").textContent=!d.on?"Éteint : Atlas répond par ses chemins habituels et ne mesure plus de route.":d.answers?"Durée habituelle de chaque étape, sur "+plural(d.answers,"réponse")+" :":"Pose quelques questions : Atlas chronomètre d'abord ses réponses.";
+    const most=Math.max(...d.stages.map(s=>s.seconds),.1);
+    $("routes-stages").replaceChildren(...d.stages.map(s=>{const p=el("p"),bar=el("progress");bar.max=most;bar.value=s.seconds;bar.setAttribute("aria-label",s.name);p.append(s.name+" : "+sec(s.seconds)+" ",bar);return p}));
+    $("routes-list").replaceChildren(...d.routes.map(r=>{
+      const card=el("section","panel"),head=el("div","panel-heading");head.append(el("h3","",r.name),el("span","pill"+(r.state==="active"?" tested":r.state==="essai"?" loaded":" off"),ROUTE[r.state]));
+      card.append(head,el("p","hint",r.shape+(r.label?" · "+r.label:"")),el("p","",r.does));
+      if(r.state==="essai")card.append(el("p","","Comparaison : "+Math.min(...r.tries)+" sur "+r.need+" de chaque côté."));
+      if(r.won!=null&&r.won>0)card.append(el("p","","Gagne environ "+sec(r.won)+" sur "+sec(r.usual)+"."));
+      if(r.why&&r.state!=="essai")card.append(el("p","hint",r.why));
+      if(r.uses)card.append(el("p","hint","Utilisée "+plural(r.uses,"fois","fois")+"."));
+      if(r.state!=="annulée"){const bar=el("div","button-row");bar.append(button(r.state==="coupée"?"Rallumer":"Couper",route("switch",{id:r.id}),"secondary"));card.append(bar)}
+      return card;
+    }));
+  }
+  const loadRoutes=async()=>drawRoutes(await plus("routes"));
+  $("routes-on").onchange=()=>route("config",{on:$("routes-on").checked})();
+  $("routes-forget").onclick=()=>{if(confirm("Effacer les durées mesurées et toutes les routes d'Atlas ? Tes discussions ne changent pas."))route("forget",{})()};
+  // La personne commence à écrire : l'IA peut déjà se charger. Une fois par message, seulement si une route le permet.
+  let asked=0;$("prompt").addEventListener("input",()=>{
+    if(state.busy||$("prompt").value.trim().length<8||Date.now()-asked<60000)return;asked=Date.now();
+    plus("routes/prepare",{chat:state.chat||0,text:$("prompt").value.slice(0,2000),model:$("model").value,num_ctx:Number($("num-ctx").value),level:uncensored.level}).catch(()=>{});
+  });
+  $("reflex-open").onclick=async()=>{$("reflex-dialog").showModal();try{await load(true);await loadRoutes()}catch(e){dialogError(e)}clearInterval(timer);timer=setInterval(()=>{if(!$("reflex-dialog").open){clearInterval(timer);return}load().catch(()=>{});loadRoutes().catch(()=>{})},4000)};
   $("reflex-learn").onchange=()=>act("reflexes/config",{learn:$("reflex-learn").checked})();$("reflex-auto").onchange=()=>act("reflexes/config",{auto:$("reflex-auto").checked})();
   load().catch(()=>{});setInterval(()=>{if(!$("reflex-dialog").open)load().catch(()=>{})},300000);
 })();

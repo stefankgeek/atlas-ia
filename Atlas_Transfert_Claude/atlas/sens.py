@@ -100,6 +100,7 @@ class Sense(Job):
                 CREATE INDEX IF NOT EXISTS textes_empreinte ON textes(empreinte);
                 CREATE TABLE IF NOT EXISTS lexique(a TEXT NOT NULL, b TEXT NOT NULL, force REAL NOT NULL, PRIMARY KEY(a,b)) WITHOUT ROWID;
             """)
+        self.helpers = lambda kind, model: {}          # v0.82.0 : autres PC qui calculent aussi des vecteurs, branchés par le mini-datacenter
         super().__init__(path, share)
 
     @contextlib.contextmanager
@@ -141,9 +142,9 @@ class Sense(Job):
             self.asked_at = time.monotonic()
         return self.ready_model
 
-    def vectors(self, texts, timeout=120):
+    def vectors(self, texts, timeout=120, ask=None):
         import numpy as np
-        rows = np.asarray(self.share.engine.embed(MODEL, texts, timeout), dtype=np.float32)
+        rows = np.asarray(ask(texts, self.check) if ask else self.share.engine.embed(MODEL, texts, timeout), dtype=np.float32)
         if rows.ndim != 2 or len(rows) != len(texts) or rows.shape[1] < DIM:
             raise ValueError("réponse incomplète")
         rows = rows[:, :DIM]
@@ -296,7 +297,7 @@ class Sense(Job):
             self.reused, back = 0, bool(model) and self._open_back()
             self.left, self.total = self._count()
             while ids := self._todo(20):                # peu à la fois : une fiche créée pendant un long index passe avant les documents
-                done = 0
+                done = self._with_others(ids, model, back) if model and self.left > self.MANY else 0
                 for ident in ids:
                     self._calm()
                     if not self.allowed():
@@ -334,6 +335,57 @@ class Sense(Job):
         finally:
             self.current, self.stale = "", True
             self._save()
+
+    def _with_others(self, first, model, back):
+        """Mode « Intensif » : les autres PC prennent des textes par la fin, ce PC garde les ``first``. Rend combien ils en ont fait."""
+        from .parc.echange import KINDS, NOTES, OWN
+        groups = {}
+        for kind, name in {**OWN, **NOTES}.items():
+            for i in self.helpers(KINDS.get(name, ""), MODEL):
+                groups.setdefault(i, []).append(kind)
+        if not groups:
+            return 0
+        busy, done, taken = set(first), [0], threading.Lock()
+
+        def far(i, kinds):
+            misses = 0
+            while not self.cancel.is_set() and not self.share.halted and self.allowed() and not over.is_set() and misses < 2:
+                with taken, self._db() as c:
+                    rows = [tuple(r) for r in c.execute(f"SELECT n.id,n.kind{self.TODO} AND n.kind IN ({','.join('?' * len(kinds))}) ORDER BY n.id DESC LIMIT ?", (model, *kinds, len(busy) + 1))]
+                    ident, kind = next((x for x in rows if x[0] not in busy), (None, ""))
+                    busy.add(ident)
+                if ident is None:
+                    return
+                ask = self.helpers(KINDS[{**OWN, **NOTES}[kind]], MODEL).get(i)
+                if not ask:
+                    return
+                try:
+                    self._read(ident, model, back, ask)
+                    done[0] += 1
+                    self.left = max(0, self.left - 1)
+                except Exception:
+                    misses += 1                             # ce PC-ci reprendra ce texte
+        over = threading.Event()
+        team = [threading.Thread(target=far, args=g, daemon=True) for g in groups.items()]
+        for t in team:
+            t.start()
+        try:
+            for ident in first:                             # pendant ce temps, ce PC avance de son côté
+                self._calm()
+                try:
+                    self._read(ident, model, back)
+                    done[0] += 1
+                    self.left = max(0, self.left - 1)
+                except (Stopped, sqlite3.Error):
+                    raise
+                except Exception:
+                    self.check()
+                    break                                   # la boucle habituelle compte les échecs et décide de la pause
+        finally:
+            over.set()
+            for t in team:
+                t.join(60)
+        return done[0]
 
     def _same_model(self, model):
         """Des vecteurs de deux modèles, ou de deux découpages, ne se comparent pas : au moindre changement, tout est recalculé."""
@@ -389,7 +441,7 @@ class Sense(Job):
                 rows = []
         return rows if len(rows) == count and all(len(v) == DIM for v in rows) else None
 
-    def _read(self, ident, model, back=False):
+    def _read(self, ident, model, back=False, ask=None):
         with self._db() as c:
             n = c.execute("SELECT id,title,text,kind,updated FROM mem.notes WHERE id=? AND off=0", (ident,)).fetchone()
             pieces = [dict(r) for r in c.execute("SELECT id,text FROM mem.pieces WHERE note=? ORDER BY id", (ident,))] if n and model else []
@@ -406,8 +458,9 @@ class Sense(Job):
         if rows is None:
             rows = []
             for i in range(0, len(chosen), BATCH):
-                self._calm()
-                rows += [(v * 127).round().astype("int8").tobytes() for v in self.vectors([f"title: {name} | text: {p['text']}" for p in chosen[i:i + BATCH]])]
+                if not ask:
+                    self._calm()
+                rows += [(v * 127).round().astype("int8").tobytes() for v in self.vectors([f"title: {name} | text: {p['text']}" for p in chosen[i:i + BATCH]], ask=ask)]
         with self._db() as c:
             c.execute("DELETE FROM vecteurs WHERE note=?", (ident,))
             c.executemany("INSERT OR REPLACE INTO vecteurs(piece,note,v) VALUES(?,?,?)", ((p["id"], ident, v) for p, v in zip(chosen, rows)))

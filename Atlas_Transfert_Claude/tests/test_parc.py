@@ -266,7 +266,7 @@ class StrategyTests(unittest.TestCase):
         for mode in strategie.MODES:
             s.parc = types.SimpleNamespace(config={"mode": mode})
             got[mode] = s.choose(rows)["id"]
-        self.assertEqual(got, {"auto": "local", "performance": "a", "capacite": "a", "eco": "b", "apprentissage": "local"})
+        self.assertEqual(got, {"auto": "local", "performance": "a", "intensif": "a", "capacite": "a", "eco": "b", "apprentissage": "local"})
 
     def test_repartition_lue_dans_le_journal(self):
         with tempfile.TemporaryDirectory() as d:

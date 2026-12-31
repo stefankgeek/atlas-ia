@@ -30,7 +30,13 @@ KEEP_ROWS = 4000
 TASKS = {"sujet": ("Reconnaître le sujet d'une demande", "les mots-clés d'Atlas", "Tu corriges le sujet sous une réponse, ou tu approuves une réponse."),
          "outil": ("Prévoir la prochaine action de l'agent", "l'action la plus fréquente", "Tu dis « Bon résultat » à la fin d'un travail de l'agent."),
          "risque": ("Repérer un travail à surveiller", "l'avis le plus fréquent", "Tu donnes ton avis à la fin d'un travail de l'agent."),
-         "plugin": ("Choisir le bon plugin", "la recherche par mots", "Tu dis « Bon choix » ou « Mauvais choix » d'un plugin sous une réponse.")}
+         "plugin": ("Choisir le bon plugin", "la recherche par mots", "Tu dis « Bon choix » ou « Mauvais choix » d'un plugin sous une réponse."),
+         "web": ("Savoir si Internet est utile", "la décision la plus fréquente", "Tu poses des questions avec Internet sur « Automatique ». Ce réseau sert aux routes d'Atlas."),
+         "duree": ("Prévoir la durée de ses travaux", "la durée la plus fréquente de ce travail", "Laisse Atlas travailler : chaque travail terminé est un exemple."),
+         "avance": ("Prévoir si un travail va avancer", "ce que le travail faisait 5 minutes avant", "Laisse Atlas travailler : il compare ses prévisions à la réalité toutes les 5 minutes."),
+         "etat": ("Reconnaître une question sur lui-même", "les tournures qu'Atlas connaît", "Tu dis si une réponse d'Atlas sur lui-même était bien ta question, ou tu corriges le sujet d'une réponse.")}
+OWN = {"web", "duree", "avance", "etat"}           # leur propre case vaut accord : routes.py et conscience.py
+FAMILIES = ({"sujet", "outil", "risque", "plugin", "web", "etat"}, {"duree", "avance"})        # v0.83.0 : réseaux qui lisent le même genre d'entrée, donc reliables entre eux
 
 
 class Net:
@@ -38,7 +44,7 @@ class Net:
 
     def __init__(self, labels, h=0, seed=0):
         r = random.Random(seed)
-        self.labels, self.h = list(labels), h
+        self.labels, self.h, self.links = list(labels), h, []      # links : réseaux dont il écoute la réponse, [question, version]
         n = len(self.labels)
         if h:
             self.E = [[r.uniform(-0.3, 0.3) for _ in range(h)] for _ in range(BUCKETS)]
@@ -96,17 +102,18 @@ class Net:
         new = Net(self.labels, self.h + extra)
         new.E = [row + [r.uniform(-0.3, 0.3) for _ in range(extra)] for row in self.E]
         new.W = [row + [0.0] * extra for row in self.W]
-        new.b = list(self.b)
+        new.b, new.links = list(self.b), list(self.links)
         return new
 
     def dump(self):
         r = lambda m: [[round(v, 5) for v in row] for row in m]
-        return {"labels": self.labels, "h": self.h, "E": r(self.E), "W": r(self.W) if self.W else None, "b": self.b}
+        return {"labels": self.labels, "h": self.h, "E": r(self.E), "W": r(self.W) if self.W else None, "b": self.b, "links": self.links}
 
     @classmethod
     def load(cls, d):
         n = cls.__new__(cls)
         n.labels, n.h, n.E, n.W, n.b = d["labels"], d["h"], d["E"], d["W"], d["b"]
+        n.links = [(str(t), int(v)) for t, v in d.get("links", []) if t in TASKS]
         return n
 
 
@@ -184,6 +191,18 @@ class Reflexes:
                 return None
         return self.nets[key]
 
+    def heard(self, links, x):
+        """v0.83.0 : l'entrée ``x``, plus la réponse de chaque réseau relié. Un réseau n'écoute que des versions plus anciennes que lui : jamais de boucle."""
+        extra = []
+        for task, version in links:
+            source = self.net(task, version)
+            if source:
+                extra += self.features("", [f"lien:{task}:{source.predict(self.heard(source.links, x))[0]}"])
+        return sorted({*x, *extra}) if extra else x
+
+    def ask(self, net, x):
+        return net.predict(self.heard(net.links, x))
+
     def features(self, text, extra=()):
         """Numéros de mots, brouillés avec la clé de ce PC : la phrase ne peut pas être relue depuis le fichier."""
         got = {w[:20] for w in words(str(text)[:4000])} | {"=" + str(e) for e in extra}
@@ -200,7 +219,7 @@ class Reflexes:
             for slot, watch in (("trial", "probe"), ("active", "watch")):
                 net = self.net(task, s[slot])
                 if net:
-                    s[watch] = (s[watch] + [[net.predict(x)[0] == row["y"], row["u"] == row["y"]]])[-WATCH:]
+                    s[watch] = (s[watch] + [[self.ask(net, x)[0] == row["y"], row["u"] == row["y"]]])[-WATCH:]
             self.data[task].append(row)
             with open(self.dir / f"{task}.jsonl", "a", encoding="utf-8") as f:
                 f.write(json.dumps(row, ensure_ascii=False) + "\n")
@@ -225,7 +244,7 @@ class Reflexes:
             return
         s["ready"] = True
         self._note(task, "prêt", f"Pendant l'essai : {mine} bonnes réponses sur {len(s['probe'])}, contre {usual} pour {TASKS[task][1]}.")
-        if self.state["auto"]:
+        if self.state["auto"] or task in OWN:
             self.adopt(task)
         else:
             self.notify("Un réseau créé par Atlas est prêt", f"« {TASKS[task][0]} » : il attend ton accord.", kind="reflexe")
@@ -268,10 +287,18 @@ class Reflexes:
             candidates = [("simple", Net(labels, 0)), ("8 neurones", Net(labels, 8)), ("16 neurones", Net(labels, 16))]
             if active and active.labels == labels and active.h:
                 candidates.append((f"agrandi à {active.h + 8} neurones", active.widen(8)))
+            with self.lock:
+                family = next(f for f in FAMILIES if task in f)
+                others = [(t, self.state["tasks"][t]["active"]) for t in TASKS if t in family and t != task and self.state["tasks"][t]["active"] and not self.state["tasks"][t].get("off")]
+            for t, version in others:                    # une liaison est un candidat comme un autre : gardée seulement si elle fait mieux
+                linked = Net(labels, 8)
+                linked.links = [(t, version)]
+                candidates.append((f"8 neurones, relié à « {TASKS[t][0]} »", linked))
             best = None
+            hear = lambda net, rows: [{**r, "x": self.heard(net.links, r["x"])} for r in rows] if net.links else rows
             for name, net in candidates:
-                train(net, learn, stop=self.stop.is_set)
-                got = (score(net, valid), -net.size)
+                train(net, hear(net, learn), stop=self.stop.is_set)
+                got = (score(net, hear(net, valid)), -net.size - len(net.links))
                 if best is None or got > best[0]:
                     best = (got, name, net)
         finally:
@@ -279,10 +306,10 @@ class Reflexes:
         _, name, net = best
         with self.lock:
             s["trained"] = len(rows)
-            mine = [net.predict(r["x"])[0] == r["y"] for r in sealed]
+            mine = [self.ask(net, r["x"])[0] == r["y"] for r in sealed]
             rivals = [([r["u"] == r["y"] for r in sealed], TASKS[task][1])]
             if active:
-                rivals.append(([active.predict(r["x"])[0] == r["y"] for r in sealed], "le réseau actuel"))
+                rivals.append(([self.ask(active, r["x"])[0] == r["y"] for r in sealed], "le réseau actuel"))
             ok = all(sum(mine) / len(sealed) >= sum(o) / len(sealed) + (GAIN if i == 0 else 0) and surely_better(sum(a and not b for a, b in zip(mine, o)), sum(b and not a for a, b in zip(mine, o)))
                      for i, (o, _) in enumerate(rivals))
             facts = f"{len(candidates)} réseaux entraînés sur {len(learn)} exemples ; retenu : {name}, {net.size} poids. Examen sur {len(sealed)} exemples jamais vus : {sum(mine) / len(sealed):.0%}, contre " \
@@ -374,7 +401,9 @@ class Reflexes:
             net = None if s.get("off") else self.net(task, s["active"])
         if not net or not x:
             return None
-        out, hidden, _ = net.forward(x)
+        out, hidden, _ = net.forward(self.heard(net.links, x))
+        for t, _ in net.links:
+            paquets.emit("CALC", "reflexe:" + t, "reflexe:" + task, f"Le réseau « {TASKS[t][0]} » donne sa réponse au réseau « {TASKS[task][0]} »")
         i = max(range(len(out)), key=out.__getitem__)
         self.seen[task] = (time.time(), [round(abs(v), 3) for v in hidden] if net.h else [], [round(v, 3) for v in out])    # v0.59.0 : activations de ce calcul, pour Atlas Neural Live
         paquets.emit("CALC", "reflexe:" + task, "s:reflexes", f"Réseau « {TASKS[task][0]} » : {net.labels[i]} ({out[i]:.0%})")
@@ -404,6 +433,6 @@ class Reflexes:
             seen = s["probe"] if s["ready"] or not s["active"] else s["watch"]     # réseau proposé, sinon réseau en service
             state = "éteint" if s.get("off") else "actif" if s["active"] else "prêt" if s["ready"] else "à l'essai" if s["trial"] else "récolte"
             rows.append({"id": t, "name": name, "usual": usual, "how": how, "examples": n, "needed": max(0, (MIN_ROWS if not s["trained"] else s["trained"] + MIN_SEALED) - n), "state": state, "ready": s["ready"] and not s.get("off"),
-                         "trial": len(s["probe"]) if s["trial"] else None, "trial_size": ESSAI, "weights": net.size if net else 0, "version": s["active"],
+                         "trial": len(s["probe"]) if s["trial"] else None, "trial_size": ESSAI, "weights": net.size if net else 0, "links": [TASKS[t][0] for t, _ in net.links] if net else [], "version": s["active"],
                          "score": [sum(a for a, _ in seen), sum(b for _, b in seen), len(seen)], "history": s["history"][::-1][:8]})
         return {"learn": self.state["learn"], "auto": self.state["auto"], "busy": self.busy, "tasks": rows}

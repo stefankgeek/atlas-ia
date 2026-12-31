@@ -125,6 +125,17 @@ def agent(state):
                         "catch_up": True, "enabled": True, "next": NOW + 86400, "tries": 0, "late": [], "remarks": ["Cinq lignes au plus"], "history": [{"at": NOW - 600000, "run": "a" * 12}]},
                        {"id": "t2", "created": NOW, "name": "Sortir les poubelles", "goal": "Sortir les poubelles", "kind": "semaine", "time": "19:00", "days": [3], "every": 0, "at": 0, "folder": "", "rights": [], "remind": True,
                         "catch_up": False, "enabled": True, "next": NOW + 200000, "tries": 0, "late": [], "remarks": [], "history": []}]
+    from atlas.routes import NEED
+    routes = plus.state.routes
+    routes.times = [{"at": 0, "m": "x", "f": True, "s": {"recherches": 1.2, "decision": 1.8, "lecture": 9, "ecriture": 21}} for _ in range(12)]
+    for kind, state_, mine, usual in (("debut", "active", 3, 9), ("groupe", "essai", .7, 1.2)):
+        routes.open(kind, "qwen3:8b", "qwen3:8b" if kind == "debut" else "", state=state_, why="Plus rapide que le chemin habituel." if state_ == "active" else "")
+        list(routes.routes.values())[-1].update({"with": [mine] * (NEED if state_ == "active" else 3), "without": [usual] * (NEED if state_ == "active" else 3), "uses": 14 if state_ == "active" else 3})
+    row = {"state": "travaille", "why": "", "detail": "", "guess": "", "left": "", "amount": "", "done": None, "total": None}
+    plus.state.conscience.view = lambda: {"on": True, "alerts": True, "repair": True, "paused": False, "cures": [], "today": [{"name": "Relecture des fiches", "text": "terminé, après 42 minutes, 180 de plus"}],
+        "works": [{**row, "name": "Index de la mémoire", "done": 1240, "total": 3100, "amount": "1240 sur 3100 textes (40 %)", "left": "25 minutes"},
+                  {**row, "name": "Apprendre un site", "state": "attend", "why": "L'index de la mémoire se termine d'abord"}],
+        "nets": [{"id": "duree", "what": "prévoir la durée de ses travaux", "examples": 34, "needed": 26, "state": "récolte", "weights": 0, "score": [0, 0, 0]}]}
     reflex = plus.reflexes.status
     shown = {"sujet": {"examples": 124, "needed": 12, "state": "prêt", "ready": True, "trial": 15, "score": [13, 10, 15]}, "outil": {"examples": 41, "needed": 19}, "risque": {"examples": 9, "needed": 51}}
     plus.reflexes.status = lambda: (lambda r: {**r, "tasks": [{**t, **shown.get(t["id"], {})} for t in r["tasks"]]})(reflex())
@@ -170,7 +181,7 @@ def datacenter(state):
     pcs = [{"name": "PC-salon", "ip": "100.64.0.20", "system": "Windows", "online": True, "via": "Tailscale", "state": "atlas", "version": "0.64.0", "device": "", "helps": False},
            {"name": "portable", "ip": "100.64.0.21", "system": "Linux", "online": False, "via": "Tailscale", "device": "", "helps": False}]
     bell = {"on": True, "home": False, "error": "", "tailscale": True, "incoming": None, "outgoing": None, "machines": pcs, "hours": [1, 4, 12, 24],
-            "joined": {"host": "100.64.0.10", "to": "PC-bureau", "name": "PC-exemple", "running": True, "limits": {"puissance": 60, "libre": True}, "end": 0, "enabled": True, "relay": {"on": True, "active": False, "text": ""}}, "partages": []}
+            "joined": {"host": "100.64.0.10", "to": "PC-bureau", "name": "PC-exemple", "running": True, "limits": {"puissance": 60, "rythme": "malin"}, "end": 0, "enabled": True, "relay": {"on": True, "active": False, "text": ""}}, "partages": []}
     kinds = [{"id": k, "nom": v[0], "aide": v[1], "prive": v[3]} for k, v in TYPES.items()]
     open_kinds = [k for k, v in TYPES.items() if not v[3]]
     choice = lambda done=True: {"donne": open_kinds if done else [], "recoit": open_kinds if done else [], "partout": [], "repondu": done}

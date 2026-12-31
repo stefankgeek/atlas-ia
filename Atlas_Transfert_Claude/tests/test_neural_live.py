@@ -143,7 +143,7 @@ class LiveTests(test_plus.Base):
         for ident in ("serveur", "cpu", "ram", "db:atlas", "table:notes", "s:moteur", "s:agent", "reflexe:sujet", "evo:dnge"):
             self.assertIn(ident, by)
         self.assertEqual(sum(n[2] == "Cœur CPU" for n in nodes), os.cpu_count())
-        self.assertEqual({n[1] for n in nodes}, set(carte.REGIONS) - {"ia", "lex", "pcs"})       # ni IA, ni lexique, ni autre PC ici : ces régions restent vides, rien n'est inventé
+        self.assertEqual({n[1] for n in nodes}, set(carte.REGIONS) - {"ia", "lex", "pcs", "routes"})       # ni IA, ni lexique, ni autre PC, ni route ici : ces régions restent vides, rien n'est inventé
 
     def flows(self, load, detail, **kw):
         """Poids de chaque liaison du processeur et de la carte graphique : {(de, vers, relation): %}."""

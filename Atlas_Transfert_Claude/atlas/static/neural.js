@@ -4,15 +4,15 @@
 window.NeuralLive=(()=>{
   // Places de départ. Chaque région prend ensuite la place qu'il lui faut, et écarte ses voisines : voir settle().
   const REGIONS={coeur:{name:"Cœur d'Atlas",c:[[1,.84,.28],[.54,.38,0]],at:[0,0,0],r:15},orch:{name:"Orchestration",c:[[.66,.82,1],[.20,.33,.55]],at:[0,52,8],r:22},calcul:{name:"Calcul CPU et GPU",c:[[.26,.60,1],[.07,.36,.84]],at:[-76,-3,14],r:22},ia:{name:"Modèles et experts",c:[[1,.56,.20],[.66,.27,0]],at:[-58,33,-16],r:20},appr:{name:"Apprentissage",c:[[.36,.90,.50],[.05,.45,.20]],at:[49,40,16],r:22},
-    mem:{name:"Mémoire",c:[[.70,.47,1],[.46,.21,.80]],at:[74,11,-10],r:22},lex:{name:"Lexique",c:[[1,.50,.80],[.78,.10,.46]],at:[69,-22,12],r:14},skills:{name:"Skills et agents",c:[[.76,.93,.26],[.35,.46,0]],at:[36,-46,-12],r:14},res:{name:"Réseau",c:[[.13,.85,.92],[0,.42,.50]],at:[-11,-51,18],r:20},stock:{name:"Stockage",c:[[.60,.69,.82],[.35,.41,.51]],at:[-54,-37,-14],r:18},pcs:{name:"Autres PC",c:[[.93,.94,.98],[.22,.26,.33]],at:[150,4,0],r:12}};
+    routes:{name:"Routes d'Atlas",c:[[1,1,.08],[.45,.45,0]],at:[-24,74,20],r:9},mem:{name:"Mémoire",c:[[.70,.47,1],[.46,.21,.80]],at:[74,11,-10],r:22},lex:{name:"Lexique",c:[[1,.20,.92],[.64,0,.50]],at:[69,-22,12],r:14},skills:{name:"Skills et agents",c:[[.76,.93,.26],[.35,.46,0]],at:[36,-46,-12],r:14},res:{name:"Réseau",c:[[.13,.85,.92],[0,.42,.50]],at:[-11,-51,18],r:20},stock:{name:"Stockage",c:[[.60,.69,.82],[.35,.41,.51]],at:[-54,-37,-14],r:18},pcs:{name:"Autres PC",c:[[.93,.94,.98],[.22,.26,.33]],at:[150,4,0],r:12}};
   const PARTS={calcul:"calcul",coeur:"coeur",mem:"mem",skills:"skills",lex:"lex"};       // couleurs des éléments d'un autre PC : les mêmes que sur celui-ci
   // Chaque couleur va par deux : sur fond sombre, puis sur fond clair.
   const GPU=[[.16,.86,.74],[0,.45,.38]],LOST=[[1,.32,.28],[.72,.10,.08]],ASLEEP=[[.5,.55,.63],[.52,.56,.62]],CHOSEN=[[1,1,1],[.08,.12,.18]],BORN=[[1,.84,.28],[.54,.38,0]],HALO={o:[[1,.52,.05],[.88,.36,0]],r:[[1,.22,.20],[.78,.05,.05]]},TYPES={INF:"Inférence",CALC:"Calcul",ROUTE:"Choix d'un expert",MEM:"Mémoire",APP:"Apprentissage",SYNC:"Synchronisation",PKT:"Paquet",ETAT:"Activité"},LABEL={ETAT:"ÉTAT"},STATES={ok:"Reçu",envoi:"Envoyé",flux:"En cours",erreur:"Erreur"},LIFE={a:"Actif",v:"En veille",h:"Hors ligne"};
-  const LINKS=["Contient","Lancé par","Calcule sur","Occupe la mémoire de","Connecté à","Suivi de","S'appuie sur","Rangé dans","Hébergé par","A appris de","Échange avec","Va avec"];
+  const LINKS=["Contient","Lancé par","Calcule sur","Occupe la mémoire de","Connecté à","Suivi de","S'appuie sur","Rangé dans","Hébergé par","A appris de","Échange avec","Va avec","Raccourcit"];
   // Liens dont le poids est un travail mesuré : calcule sur, rangé dans, échange avec, et les cœurs ou moteurs d'une puce. Une place occupée en mémoire n'est pas un transfert.
   const FLOWS=new Set([0,2,7,10]),BALLS=4,MAXFLOW=480,STEP=.45,KEEP=20,GRAINS=420,FULL=400;
   // Taille de la boule de neurones d'une couche.
-  const ball=n=>n<=FULL?1+.13*Math.sqrt(n):3.6*Math.cbrt(n/FULL);
+  const ball=n=>n<=FULL?1+.13*Math.sqrt(n):3.6*Math.cbrt(n/FULL),room=n=>Math.max(ball(n),1.8+.24*Math.sqrt(Math.min(GRAINS,n)));
   const PROFILES={low:{fps:15,cells:500,ratio:.7},medium:{fps:30,cells:2500,ratio:1},high:{fps:45,cells:6000,ratio:1},max:{fps:60,cells:300000,ratio:1},auto:{fps:30,cells:4000,ratio:1}};
   const saved=(key,fallback)=>{try{return localStorage.getItem("atlas-neural-"+key)||fallback}catch{return fallback}};
   const save=(key,value)=>{try{localStorage.setItem("atlas-neural-"+key,value)}catch{}};
@@ -42,7 +42,7 @@ window.NeuralLive=(()=>{
       if(this.busy)return;this.busy=true;
       try{
         const q=new URLSearchParams({after:this.after,version:this.version,selected:this.selected,opened:this.opened,density:this.seen().find(v=>!v.mini)?.density||""});const d=await this.get("/api/neural?"+q);this.error="";this.dress(d.theme);if(d.count<this.after){this.events=[];this.wait=[]}
-        this.grains=d.grains||{};this.halo=d.halo||{};this.pale=new Set(d.pale||[]);if(d.nodes){this.version=d.version;this.nodes=d.nodes.map(([id,r,k,n,p,z,born=0,neurons=0,fresh=0],i)=>({id,r,k,n,p,z,born,neurons,fresh,i,kids:[]}));this.links=d.links;this.index=new Map(this.nodes.map(n=>[n.id,n]));for(const n of this.nodes)if(n.p>=0)this.nodes[n.p].kids.push(n.i);this.layout()}
+        this.real=d.density==="max";this.grains=d.grains||{};this.halo=d.halo||{};this.pale=new Set(d.pale||[]);if(d.nodes){this.version=d.version;this.nodes=d.nodes.map(([id,r,k,n,p,z,born=0,neurons=0,fresh=0],i)=>({id,r,k,n,p,z,born,neurons,fresh,i,kids:[]}));this.links=d.links;this.index=new Map(this.nodes.map(n=>[n.id,n]));for(const n of this.nodes)if(n.p>=0)this.nodes[n.p].kids.push(n.i);this.layout()}
         if(d.a.length===this.nodes.length){this.a=d.a;this.s=d.s;this.w=d.w;this.l=d.l;this.samples.push({t:d.time,index:this.index,a:d.a});if(this.samples.length>HISTORY)this.samples.shift()}
         this.totals=d.totals;this.resources=d.resources||[];this.births=d.births;this.cost=d.cost;this.notes=d.notes;this.detail=d.detail||null;this.after=d.count;this.follow(d.trail);
         const drift=Date.now()/1000-d.time,now=performance.now()/1000;
@@ -87,7 +87,7 @@ window.NeuralLive=(()=>{
           for(let i=0;i<big.length;i++)for(let j=i+1;j<order.length;j++){const a=big[i],b=order[j],d=minus(b.o,a.o);if(flat)d[2]*=.3;let len=long(d);const need=a.R+b.R+gap;if(len>=need-.05)continue;hit=true;if(len<.01){d[0]=i%2?1:-1;d[1]=.3;d[2]=0;len=long(d)}
             const ma=a.fixed?1e9:a.R**2,mb=b.fixed?1e9:b.R**2,k=(need-len)/len*(flat?.9:.6);for(let v=0;v<3;v++){const m=d[v]*k;a.o[v]-=m*mb/(ma+mb);b.o[v]+=m*ma/(ma+mb)}}
           if(!hit)break}};
-      const size=n=>{const g=this.grains[n.i],own=g?n.r==="pcs"&&n.id.endsWith("/coeur")?Math.max(ball(g[0]),1.8+.24*Math.sqrt(Math.min(GRAINS,g[0]))):1.8+.24*Math.sqrt(Math.min(GRAINS,g[0])):n.neurons&&!n.kids.length?ball(n.neurons):.6,kids=n.kids.map(i=>nodes[i]).filter(inside);let far=own;
+      const size=n=>{const g=this.grains[n.i],own=g?this.real||n.r==="pcs"&&n.id.endsWith("/coeur")?room(g[0]):1.8+.24*Math.sqrt(Math.min(GRAINS,g[0])):n.neurons&&!n.kids.length?ball(n.neurons):.6,kids=n.kids.map(i=>nodes[i]).filter(inside);let far=own;
         for(const k of kids){size(k);k.o=minus(place(k.id),place(n.id))}
         if(g||own>1.5)for(const k of kids){const l=long(k.o)||1,need=own+k.R;if(l<need)k.o=k.o.map(v=>v/l*need)}
         if(n.kids.length>1&&!kids.some(k=>k.k==="Couche neuronale"))apart(kids,18,.6,false);
@@ -112,20 +112,22 @@ window.NeuralLive=(()=>{
       const slide=x=>{const d=[0,1,2].map(i=>x.to[i]-x.at[i]),len=Math.hypot(...d);if(len<.03){if(len)for(let i=0;i<3;i++)x.at[i]=x.to[i];return}const f=still.matches?1:Math.min(k,step*16/len);for(let i=0;i<3;i++)x.at[i]+=d[i]*f;more=true};
       for(const n of this.nodes)slide(n);for(const z of Object.values(this.zones))slide(z);this.moving=more;
     }
-    /** Neurones des réseaux créés par Atlas, autour de leur couche ou de leur PC. ``real`` : un point par neurone, PC reliés compris ; sinon un échantillon. Les nouveaux sont à la fin de leur couche, comme dans le réseau. */
+    /** Neurones des réseaux créés par Atlas, autour de leur couche ou de leur PC. ``real`` : un point par neurone et par élément de la mémoire, PC reliés compris ; sinon un échantillon. Les nouveaux neurones sont à la fin de leur couche, comme dans le réseau. */
     neurons(max,real){
-      const groups=this.nodes.filter(n=>n.neurons&&!n.kids.length&&n.p>=0&&this.nodes[n.p].neurons).map(n=>({n,total:n.neurons,fresh:n.fresh||0}));if(real)groups.push(...this.others());
-      const total=groups.reduce((t,g)=>t+g.total,0),each=Math.max(1,Math.ceil(total/max));let start=0;
-      for(const g of groups){g.shown=Math.max(1,Math.round(g.total/each));g.start=start;start+=g.shown}
+      const cells=this.nodes.filter(n=>n.neurons&&!n.kids.length&&n.p>=0&&this.nodes[n.p].neurons).map(n=>({n,total:n.neurons,fresh:n.fresh||0,r:ball(n.neurons)}));
+      const others=this.clouds(true),store=real?this.clouds(false):[];if(real)cells.push(...others);
+      const sum=list=>list.reduce((t,g)=>t+g.total,0),share=list=>{const each=Math.max(1,Math.ceil(sum(list)/max));for(const g of list){g.each=each;g.shown=Math.max(1,Math.round(g.total/each))}return each};
+      // Deux parts séparées : une très grande mémoire ne retire aucun neurone.
+      const each=share(cells),storeEach=share(store),groups=[...cells,...store];let start=0;for(const g of groups){g.start=start;start+=g.shown}
       const data=new Float32Array(start*4);
-      for(const {n,total:all,fresh,shown,start:from} of groups){const born=fresh?Math.max(1,Math.round(fresh/each)):0,r=ball(all),turn=dice(n.id)();
-        // Une petite couche est une bulle. Une grande remplit sa boule : ses points gardent de la place entre eux.
-        for(let j=0;j<shown;j++){const full=all>FULL,y=1-2*(full?j*.7548776662%1:(j+.5)/shown),z=Math.sqrt(1-y*y),a=(turn+(full?j*.569840291%1:j*.381966))*6.28319,l=full?r*Math.cbrt((j+.5)/shown):r;data.set([l*z*Math.cos(a),l*y,l*z*Math.sin(a),j>=shown-born?1:0],(from+j)*4)}}
-      const away=this.others().reduce((t,g)=>t+g.total,0);return{each,total,own:real?total-away:total,away,groups,data,real,key:real?this.othersKey():""};
+      for(const {n,total:all,fresh,each:one,shown,start:from,r} of groups){const born=fresh?Math.max(1,Math.round(fresh/one)):0,turn=dice(n.id)();
+        // Un petit groupe est une bulle. Un grand remplit sa boule : ses points gardent de la place entre eux.
+        for(let j=0;j<shown;j++){const full=all>FULL,y=1-2*(full?j*.7548776662%1:(j+.5)/shown),z=Math.sqrt(1-y*y),a=(turn+(full?j*.569840291%1:j*.381966))*6.28319,l=full?r*Math.cbrt((j+.5)/shown):r,k=(from+j)*4;data[k]=l*z*Math.cos(a);data[k+1]=l*y;data[k+2]=l*z*Math.sin(a);data[k+3]=j>=shown-born?1:0}}
+      const away=sum(others);return{each,storeEach,total:sum(cells),own:real?sum(cells)-away:sum(cells),away,groups,data,real,key:real?this.cloudKey():""};
     }
-    /** Neurones des autres PC : leur nombre seulement, quand ils le partagent. */
-    others(){return Object.entries(this.grains).filter(([i])=>this.nodes[i]?.r==="pcs"&&this.nodes[i].id.endsWith("/coeur")).map(([i,g])=>({n:this.nodes[i],total:g[0],fresh:0}))}
-    othersKey(){return this.others().map(g=>g.n.id+g.total).join()}
+    /** Ce que le serveur compte sans en faire des éléments. ``neurons`` : les neurones des autres PC ; sinon la mémoire, l'index, et le reste des autres PC. */
+    clouds(neurons){return Object.entries(this.grains).filter(([i])=>this.nodes[i]&&(this.nodes[i].r==="pcs"&&this.nodes[i].id.endsWith("/coeur"))===neurons).map(([i,g])=>({n:this.nodes[i],total:g[0],fresh:0,r:room(g[0]),grains:!neurons}))}
+    cloudKey(){return Object.entries(this.grains).map(([i,g])=>i+":"+g[0]).join()}
     path(n){const out=[];for(let x=n;x;x=x.p>=0?this.nodes[x.p]:null)out.unshift(x);return out}
   }
   const feed=new Feed();
@@ -186,7 +188,7 @@ precision mediump float;in vec4 c;uniform float ink;out vec4 o;void main(){o.rgb
       this.cells=this.mini?{each:1,total:0,groups:[],data:new Float32Array(0),key:""}:feed.neurons(this.gl?this.profile().cells:900,this.density==="max"&&!!this.gl);
       if(this.gl){const gl=this.gl;gl.bindBuffer(gl.ARRAY_BUFFER,this.cloud.buffer);gl.bufferData(gl.ARRAY_BUFFER,this.cells.data,gl.STATIC_DRAW)}
     }
-    values(){if(this.cells?.real&&this.cells.key!==feed.othersKey())this.fill();this.skin();this.changed(false)}
+    values(){if(this.cells?.real&&this.cells.key!==feed.cloudKey())this.fill();this.skin();this.changed(false)}
     rows(){this.onrows()}
     pulse(e,now){
       const a=feed.find(e.source),b=feed.find(e.target);for(const n of [a,b])if(n)this.flash.set(n.id,now);
@@ -264,10 +266,10 @@ precision mediump float;in vec4 c;uniform float ink;out vec4 o;void main(){o.rgb
       }
       // Un point par neurone des réseaux créés par Atlas. Ceux qui clignotent sont nés depuis moins de 24 heures. Leur activité n'est pas mesurable : leur éclat ne dit que leur âge.
       const spot=[0,0,0],blink=still.matches?1:.55+.45*Math.sin(now*2.4);
-      for(const g of this.cells.groups){const n=g.n,v=g.v=q[n.i*4+3]?this.detail(n,q[n.i*4+2]):0;g.off=s[n.i]==="h";g.gold=young(n)?[...BORN[tone],blink*v]:[...n.c[tone],.6*v];g.plain=[...(g.off?ASLEEP:n.c)[tone],(g.off?.35:.6)*v];if(this.gl||v<.05)continue;
+      for(const g of this.cells.groups){const n=g.n,v=g.v=q[n.i*4+3]?this.detail(n,q[n.i*4+2]):0;g.off=s[n.i]==="h";g.gold=young(n)?[...BORN[tone],blink*v]:[...n.c[tone],.6*v];g.plain=[...(g.off?ASLEEP:n.c)[tone],(g.off?.35:g.grains?.9:.6)*v];if(g.grains){const [all,done]=feed.grains[n.i]||[1,1];g.lit=Math.round(g.shown*done/all);g.pale=[...g.plain.slice(0,3),(g.off?.35:.2)*v]}if(this.gl||v<.05)continue;
         for(let e=g.start;e<g.start+g.shown;e++){const o=this.cells.data,born=o[e*4+3]>.5,c=born?g.gold:g.plain;for(let j=0;j<3;j++)spot[j]=n.at[j]+o[e*4+j];put(spot,c,c[3],born&&young(n)?.75:.5,4)}}
       // Ce qui se compte par milliers : l'index, et les branches des autres PC. Un point brillant est indexé, un point pâle ne l'est pas encore.
-      if(!this.mini)for(const [i,[total,done]] of Object.entries(feed.grains)){const n=nodes[i],w=q[i*4+2],v=q[i*4+3]?this.detail(n,w):0;if(v<.05||this.cells.real&&n.r==="pcs"&&n.id.endsWith("/coeur"))continue;const shown=Math.min(GRAINS,total),full=Math.round(shown*done/total),r=1.8+.24*Math.sqrt(shown),off=s[i]==="h";for(let j=0;j<shown;j++){const y=1-2*(j+.5)/shown,z=Math.sqrt(1-y*y),t=j*2.39996;spot[0]=n.at[0]+r*z*Math.cos(t);spot[1]=n.at[1]+r*y;spot[2]=n.at[2]+r*z*Math.sin(t);put(spot,(off?ASLEEP:n.c)[tone],(off?.35:j<full?.95:.2)*v,.52,4)}}
+      if(!this.mini)for(const [i,[total,done]] of Object.entries(feed.grains)){const n=nodes[i],w=q[i*4+2],v=q[i*4+3]?this.detail(n,w):0;if(v<.05||this.cells.real)continue;const shown=Math.min(GRAINS,total),full=Math.round(shown*done/total),r=1.8+.24*Math.sqrt(shown),off=s[i]==="h";for(let j=0;j<shown;j++){const y=1-2*(j+.5)/shown,z=Math.sqrt(1-y*y),t=j*2.39996;spot[0]=n.at[0]+r*z*Math.cos(t);spot[1]=n.at[1]+r*y;spot[2]=n.at[2]+r*z*Math.sin(t);put(spot,(off?ASLEEP:n.c)[tone],(off?.35:j<full?.95:.2)*v,.52,4)}}
       // Anneau épais : orange, ça attend ; rouge, c'est bloqué. La raison est dans la fiche.
       const ring=still.matches?1:.75+.25*Math.sin(now*3);for(const [i,colour] of Object.entries(feed.halo)){const n=nodes[i];if(n&&q[i*4+3])put(n.at,HALO[colour][tone],ring*(this.inside&&!this.inside.has(n.i)?.4:1),(6+w[i]/100*6)*1.8*big,5)}
       const steps=this.steps=feed.route.filter(x=>x.at<=now).map(x=>({at:x.at,n:feed.find(x.id)})).filter(x=>x.n&&q[x.n.i*4+3]);for(const x of steps){const pop=Math.max(0,1-(now-x.at)/.8);put(x.n.at,CHOSEN[tone],.55+.45*pop,(4+w[x.n.i]/100*7)*(2+pop*1.6)*big,2);put(x.n.at,x.n.c[tone],1,(2.4+w[x.n.i]/100*5)*3.6*big,0)}
@@ -288,9 +290,9 @@ precision mediump float;in vec4 c;uniform float ink;out vec4 o;void main(){o.rgb
       this.count=k;
       // Liens : leur éclat suit celui de leurs deux bouts. De loin, ceux des petits éléments s'effacent.
       const W=this.wireData,P=this.points3||(this.points3=[[0,0,0],[0,0,0]]);let o=0;
-      const wire=(A,B,alpha,tint)=>{const from=tint||A.c[tone],to=tint||B.c[tone];let [p0,p1]=P;bend(A.at,B.at,0,p0);for(let j=1;j<=CURVE;j++){bend(A.at,B.at,j/CURVE,p1);const t0=(j-1)/CURVE,t1=j/CURVE;for(const [p,u] of [[p0,t0],[p1,t1]]){W[o++]=p[0];W[o++]=p[1];W[o++]=p[2];W[o++]=mix(from[0],to[0],u);W[o++]=mix(from[1],to[1],u);W[o++]=mix(from[2],to[2],u);W[o++]=alpha}[p0,p1]=[p1,p0]}};
+      const wire=(A,B,alpha,tint,run)=>{const from=tint||A.c[tone],to=tint||B.c[tone];let [p0,p1]=P;bend(A.at,B.at,0,p0);for(let j=1;j<=CURVE;j++){bend(A.at,B.at,j/CURVE,p1);const t0=(j-1)/CURVE,t1=j/CURVE;for(const [p,u] of [[p0,t0],[p1,t1]]){W[o++]=p[0];W[o++]=p[1];W[o++]=p[2];W[o++]=mix(from[0],to[0],u);W[o++]=mix(from[1],to[1],u);W[o++]=mix(from[2],to[2],u);W[o++]=run?alpha*(.3+.7*Math.max(0,Math.sin((u*3-(still.matches?0:now*.7))*6.283))):alpha}[p0,p1]=[p1,p0]}};
       const pick=feed.selected&&chosen?chosen.i:-1;
-      links.forEach(([i,j,kind],n)=>{const x=lit[i],y=lit[j];if(!x||!y)return;const near=i===pick||j===pick,A=nodes[i],B=nodes[j],small=Math.max(A.z,B.z);let v=Math.min(x,y)*(kind===8||kind===3?.3:small===2?.42:.75);if(l[n]>0)v+=l[n]/100*.3*Math.min(1,x+y);if(near)v=Math.max(v,.75);if(kind===9)v=Math.max(v,.8*Math.min(1,this.detail(A,q[i*4+2])));if(v>.02)wire(A,B,Math.min(.9,v),kind===9?BORN[tone]:null)});
+      links.forEach(([i,j,kind],n)=>{const x=lit[i],y=lit[j];if(!x||!y)return;const near=i===pick||j===pick,A=nodes[i],B=nodes[j],small=Math.max(A.z,B.z);let v=Math.min(x,y)*(kind===8||kind===3?.3:small===2?.42:.75);if(l[n]>0)v+=l[n]/100*.3*Math.min(1,x+y);if(near)v=Math.max(v,.75);if(kind===9)v=Math.max(v,.8*Math.min(1,this.detail(A,q[i*4+2])));if(kind===12&&v)v=.95;if(v>.02)wire(A,B,Math.min(.95,v),kind===9?BORN[tone]:kind===12?REGIONS.routes.c[tone]:null,kind===12)});
       for(let i=1;i<steps.length;i++)if(steps[i].n!==steps[i-1].n)wire(steps[i-1].n,steps[i].n,.95,CHOSEN[tone]);         // le chemin de la réponse
       this.wireCount=o/7;
     }
@@ -304,7 +306,7 @@ precision mediump float;in vec4 c;uniform float ink;out vec4 o;void main(){o.rgb
     swarming(m){
       const gl=this.gl,u=this.swarmAt,groups=this.cells.groups.filter(g=>g.v>=.05);if(!groups.length)return;
       gl.useProgram(this.swarm);gl.bindVertexArray(this.cloud.vao);gl.uniformMatrix4fv(u.view,false,m);gl.uniform1f(u.scale,this.canvas.height*1.1);gl.uniform1f(u.ink,this.tone);
-      for(const g of groups){gl.uniform3fv(u.centre,g.n.at);gl.uniform4fv(u.plain,g.plain);gl.uniform4fv(u.gold,g.gold);gl.drawArrays(gl.POINTS,g.start,g.shown)}
+      for(const g of groups){gl.uniform3fv(u.centre,g.n.at);gl.uniform4fv(u.plain,g.plain);gl.uniform4fv(u.gold,g.gold);const lit=g.grains?g.lit:g.shown;if(lit)gl.drawArrays(gl.POINTS,g.start,lit);if(lit<g.shown){gl.uniform4fv(u.plain,g.pale);gl.drawArrays(gl.POINTS,g.start+lit,g.shown-lit)}}
     }
     /** Sans WebGL : le même dessin, plus simple, par le processeur. */
     sketch(){
@@ -343,7 +345,7 @@ precision mediump float;in vec4 c;uniform float ink;out vec4 o;void main(){o.rgb
     // Un skill ou un agent qui n'est pas dessiné : Atlas le retrouve et le dessine.
     const ask=async t=>{let id="";try{id=(await feed.get("/api/neural/find?"+new URLSearchParams({q:t}))).id}catch{}if(find.value.trim().toLowerCase()!==t)return;if(!id){find.classList.add("nl-none");return}find.value="";view.wanted=id;view.select(id)};find.oninput=()=>{find.classList.remove("nl-none");if(feed.nodes.some(n=>n.n===find.value))seek()};find.onkeydown=e=>{if(e.key==="Enter")seek()};
     const spin=button("Rotation","Tourne lentement autour d'Atlas",()=>{view.turn=!view.turn;draw()});
-    const qualityLabel=make("label","nl-quality","Qualité "),qualitySelect=make("select");qualitySelect.setAttribute("aria-label","Qualité de la 3D");qualitySelect.append(...Object.entries({low:"Basse",medium:"Moyenne",high:"Haute",max:"Maximale",auto:"Auto"}).map(([k,v])=>new Option(v,k)));qualitySelect.value=Object.hasOwn(PROFILES,saved("density","auto"))?saved("density","auto"):"auto";qualitySelect.onchange=()=>view.setDensity(qualitySelect.value);qualityLabel.append(qualitySelect);qualityLabel.title="« Maximale » montre un point pour chaque neurone des réseaux créés par Atlas, ici et sur les PC qui les partagent. Les autres réglages en montrent une partie, pour aller plus vite";
+    const qualityLabel=make("label","nl-quality","Qualité "),qualitySelect=make("select");qualitySelect.setAttribute("aria-label","Qualité de la 3D");qualitySelect.append(...Object.entries({low:"Basse",medium:"Moyenne",high:"Haute",max:"Maximale",auto:"Auto"}).map(([k,v])=>new Option(v,k)));qualitySelect.value=Object.hasOwn(PROFILES,saved("density","auto"))?saved("density","auto"):"auto";qualitySelect.onchange=()=>view.setDensity(qualitySelect.value);qualityLabel.append(qualitySelect);qualityLabel.title="« Maximale » montre un point pour chaque neurone créé par Atlas et pour chaque élément de sa mémoire, lexique compris. Les autres réglages en montrent une partie, pour aller plus vite";
     tools.append(find,list,spin,qualityLabel,button("Vue d'ensemble","Revient à tout Atlas",()=>view.home()));if(devices)tools.append(button("Appareils","Tes appareils un par un, et ce qui travaille",devices));if(separate)tools.append(button("Fenêtre séparée","Ouvre cette vue dans sa propre fenêtre, à côté d'Atlas",separate,"nl-main"));if(help)tools.append(help);if(close){const b=button("×","Fermer",close,"nl-close");b.setAttribute("aria-label","Fermer");tools.append(b)}
     head.append(title,make("span","nl-title","Neural Live · activité interne"),live,crumbs,tools);
     const play=button("❚❚","Met l'affichage en pause. Atlas, lui, continue",()=>{playing=!playing;frozen=playing?null:feed.events.slice();play.textContent=playing?"❚❚":"▶";play.title=playing?"Met l'affichage en pause. Atlas, lui, continue":"Reprend l'affichage en direct";play.setAttribute("aria-label",play.title);rows()},"nl-play");play.setAttribute("aria-label",play.title);
@@ -445,7 +447,7 @@ precision mediump float;in vec4 c;uniform float ink;out vec4 o;void main(){o.rgb
     function row(k,v){const r=make("div","nl-row");r.append(make("span","",k),make("b","",String(v)));return r}
     function changed(fresh){
       if(!view)return;const t=feed.totals;live.textContent=feed.error||(playing?"● Flux en direct":"❚❚ Affichage en pause");live.classList.toggle("nl-bad",!!feed.error);
-      if(t){const f=n=>n.toLocaleString("fr-FR");counts.textContent=`Nœuds : ${f(t.nodes)} (actifs : ${f(t.a)} · en veille : ${f(t.v)} · hors ligne : ${f(t.h)})`+(view.cells?.total?` · Neurones d'Atlas : ${f(view.cells.own)}${view.cells.away?` ici, ${f(view.cells.away)} sur tes autres PC`:""}, ${view.cells.each===1&&(view.cells.real||!view.cells.away)?"tous dessinés":view.cells.each===1?"ceux d'ici tous dessinés":"1 point pour "+f(view.cells.each)}`:"");counts.title=`${t.unknown} éléments existent sans que leur activité soit mesurable`;cost.textContent=`Coût : ${String(feed.cost).replace(".",",")} ms par mesure · ${view.accelerated?"WebGL":"sans carte graphique"} · ${view.fps||0} images/s`;cost.title="Temps de calcul pris par cette vue. Elle ralentit d'elle-même quand la carte graphique travaille pour l'IA, et s'arrête quand on ne la voit pas."}
+      if(t){const f=n=>n.toLocaleString("fr-FR");counts.textContent=`Nœuds : ${f(t.nodes)} (actifs : ${f(t.a)} · en veille : ${f(t.v)} · hors ligne : ${f(t.h)})`+(view.cells?.total?` · Neurones d'Atlas : ${f(view.cells.own)}${view.cells.away?` ici, ${f(view.cells.away)} sur tes autres PC`:""}, ${view.cells.each===1&&(view.cells.real||!view.cells.away)?"tous dessinés":view.cells.each===1?"ceux d'ici tous dessinés":"1 point pour "+f(view.cells.each)}`:"")+(t.memory?` · Mémoire : ${f(t.memory)} éléments, ${!view.cells?.real?"en partie dessinés":view.cells.storeEach===1?"tous dessinés":"1 point pour "+f(view.cells.storeEach)}`:"");counts.title=`${t.unknown} éléments existent sans que leur activité soit mesurable`;cost.textContent=`Coût : ${String(feed.cost).replace(".",",")} ms par mesure · ${view.accelerated?"WebGL":"sans carte graphique"} · ${view.fps||0} images/s`;cost.title="Temps de calcul pris par cette vue. Elle ralentit d'elle-même quand la carte graphique travaille pour l'IA, et s'arrête quand on ne la voit pas."}
       note.textContent=feed.nodes.length?"":feed.error||"Atlas prend ses premières mesures…";
       if(fresh){draw();const seen=new Set();list.replaceChildren(...feed.nodes.filter(n=>n.z<2&&!seen.has(n.n)&&seen.add(n.n)).slice(0,400).map(n=>new Option(n.k,n.n)))}
       news();resourceNews();if(playing)panel();

@@ -102,6 +102,7 @@ class Reviewer(Job):
         except (OSError, ValueError, KeyError, TypeError, AttributeError):
             self.todo = {}
         library.review = self.review
+        self.judges, self.away, self.crew = (lambda kind: {}), set(), {}      # v0.82.0 : PC reliés qui relisent aussi, fiches chez eux, et leurs fils
         super().__init__(path, share)
 
     @staticmethod
@@ -209,22 +210,22 @@ class Reviewer(Job):
                 self.check()
                 if not self.allowed():                      # « Indépendance stricte » : la file attend, rien n'est perdu
                     return
+                self._hire()
                 with self.lock:
-                    ident, redo = next(iter(self.todo.items()), ("", False))
+                    ident, redo = next(((k, v) for k, v in self.todo.items() if k not in self.away), ("", False))
+                    if ident:
+                        self.away.add(ident)
+                if not ident and self.away:                 # le reste est chez les autres PC
+                    self.cancel.wait(0.3)
+                    continue
+                with self.lock:
                     if not ident:
                         self.note = self.note or "Relecture terminée." + (f" {self.errors} fiche(s) sans avis : relance pour réessayer." if self.errors else "")
                         return
-                memory = ident.startswith("note:")
-                item = (self.notes.get(ident) if self.notes else None) if memory else self.library._all().get(ident)
-                if memory and item:
-                    ok, why = (True, "") if item["avis"] != "aucun" and not redo else self._read_note(item)
-                elif item and (item["mark"] in self.fresh or not redo and self.review(item)):
-                    item = None                             # copie identique, ou avis déjà donné
-                    ok = True
-                elif item:
-                    ok, why = self._read(item)
-                else:
-                    ok = True                               # fiche supprimée entre-temps
+                try:
+                    item, ok, why = self._one(ident, redo)
+                finally:
+                    self.away.discard(ident)
                 if item:
                     misses = 0 if ok else misses + 1
                     if misses >= FAILURES:
@@ -232,11 +233,7 @@ class Reviewer(Job):
                         with self.lock:
                             self.paused, self.note = True, "En pause : ton IA ne donne pas d'avis lisible." + (f" {why}" if why else "") + " Appuie sur « Reprendre » pour réessayer."
                         return
-                with self.lock:
-                    if ident in self.todo:                  # sinon, « Arrêter » vient de vider la file
-                        del self.todo[ident]
-                        self.done += 1
-                        self.errors += not ok
+                self._over(ident, ok)
                 if time.monotonic() - self.saved > SAVE_EVERY:
                     self._save(True)
         except Stopped:
@@ -248,14 +245,88 @@ class Reviewer(Job):
             self.now = ""
             self._save(True)
 
-    def _read(self, item):
+    def _one(self, ident, redo, ask=None):
+        """(fiche relue ou None, réussi, raison de l'échec)."""
+        memory = ident.startswith("note:")
+        item = (self.notes.get(ident) if self.notes else None) if memory else self.library._all().get(ident)
+        if memory and item:
+            return item, *((True, "") if item["avis"] != "aucun" and not redo else self._read_note(item, ask))
+        if not item or item["mark"] in self.fresh or not redo and self.review(item):
+            return None, True, ""                           # supprimée entre-temps, copie identique, ou avis déjà donné
+        return item, *self._read(item, ask)
+
+    def _over(self, ident, ok):
+        with self.lock:
+            if ident in self.todo:                          # sinon, « Arrêter » vient de vider la file
+                del self.todo[ident]
+                self.done += 1
+                self.errors += not ok
+
+    # ----- aide des autres PC, en mode « Intensif » du mini-datacenter -----
+    def _type(self, ident):
+        """Le type de contenu que la personne doit avoir accepté de donner à l'autre PC. "" : la fiche reste ici."""
+        if not ident.startswith("note:"):
+            return "skills"
+        from .parc.echange import KINDS, NOTES, OWN
+        item = self.notes.get(ident) if self.notes else None
+        return KINDS.get({**OWN, **NOTES}.get(item["kind"], ""), "") if item else ""
+
+    def _hire(self):
+        """Un fil par PC relié capable de relire. Celui qui rate se repose cinq minutes."""
+        now = time.monotonic()
+        if now < self.crew.get("quand", 0):
+            return
+        self.crew["quand"] = now + 10
+        for kind in ("skills", "fiches"):
+            for i in self.judges(kind):
+                old = self.crew.get(i)
+                if old is None or not old[0].is_alive() and now > old[1]:
+                    t = threading.Thread(target=self._far, args=(i,), daemon=True)
+                    self.crew[i] = (t, now + 300)
+                    t.start()
+
+    def _far(self, i):
+        """Relit par la fin de la file, avec l'IA du PC ``i``, tant que la personne l'autorise."""
+        ident = ""
+        try:
+            while not self.share.halted and self.allowed():
+                self.check()
+                with self.lock:
+                    rows = [(k, v) for k, v in reversed(self.todo.items()) if k not in self.away][:40]
+                ident = ""
+                for k, redo in rows:
+                    kind = self._type(k)
+                    ask = self.judges(kind).get(i) if kind else None
+                    with self.lock:
+                        if ask and k in self.todo and k not in self.away and len(self.todo) - len(self.away) > 1:
+                            self.away.add(k)
+                            ident = k
+                            break
+                if not ident:
+                    return
+                item, ok, _ = self._one(ident, redo, lambda system, user: ask(system, user, PREDICT, self.check))
+                if item and not ok:
+                    return                                  # ce PC-ci la relira lui-même
+                self._over(ident, True)
+                self.away.discard(ident)
+        except Exception:
+            pass                                            # arrêt demandé, ou l'autre PC est parti : la fiche reste dans la file
+        finally:
+            self.away.discard(ident)
+
+    def _ask(self, system, user, model, ask):
+        """(réponse, IA qui signe l'avis)."""
+        return ask(system, user) if ask else (self.share.ask(self, system, user, PREDICT, model=model), model)
+
+    def _read(self, item, ask=None):
         """(réussi, raison de l'échec)."""
         self.now, begin = item["name"], time.monotonic()
         try:
             text = Path(item["file"]).read_text(encoding="utf-8", errors="replace")
             model, ctx, _, _ = self.share.engine.resolve("auto")      # nommé : la fiche est lue sur ce PC, par l'IA qui signera l'avis
             body, cut = excerpt(text, max(1500, min(LONG, (min(ctx, 8192) - PREDICT) * 2 - len(JUDGE) - 200)))     # la place que ``ask`` laisse vraiment
-            data = read_verdict(self.share.ask(self, JUDGE, f"Type : {item['kind']}\nFiche à juger :\n<<<\n{body}\n>>>\nDonne maintenant ton avis sur cette fiche.", PREDICT, model=model))
+            said, model = self._ask(JUDGE, f"Type : {item['kind']}\nFiche à juger :\n<<<\n{body}\n>>>\nDonne maintenant ton avis sur cette fiche.", model, ask)
+            data = read_verdict(said)
         except Stopped:
             raise
         except Exception as exc:
@@ -272,7 +343,7 @@ class Reviewer(Job):
             self.times.append(time.monotonic() - begin)
         return True, ""
 
-    def _read_note(self, note):
+    def _read_note(self, note, ask=None):
         self.now, begin = note["title"], time.monotonic()
         marks = memoire.shingles(note["text"])
         twin = self.notes.twin(note, marks)
@@ -282,7 +353,8 @@ class Reviewer(Job):
         try:
             model, ctx, _, _ = self.share.engine.resolve("auto")
             body, cut = excerpt(note["text"], max(1500, min(memoire.LONG, (min(ctx, 8192) - PREDICT) * 2 - len(memoire.JUDGE) - 400)))
-            data = read_verdict(self.share.ask(self, memoire.JUDGE, f"Titre : {note['title']}\nTexte à juger :\n<<<\n{body}\n>>>\nDonne maintenant ton avis sur ce texte.", PREDICT, model=model), memoire.VERDICTS[:3])
+            said, model = self._ask(memoire.JUDGE, f"Titre : {note['title']}\nTexte à juger :\n<<<\n{body}\n>>>\nDonne maintenant ton avis sur ce texte.", model, ask)
+            data = read_verdict(said, memoire.VERDICTS[:3])
         except Stopped:
             raise
         except Exception as exc:

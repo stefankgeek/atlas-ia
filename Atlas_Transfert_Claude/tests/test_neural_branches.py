@@ -174,6 +174,32 @@ class BranchTests(Base):
         self.assertIn(["Bloqué", "Modèle absent."], d["detail"]["facts"])
         self.assertEqual(d["grains"][str(index)], [3, 1])
 
+    def test_maximale_toute_la_memoire(self):
+        """v0.84.0 : un point par fiche, message, souvenir et mot, dessiné comme élément ou compté dans le nuage de sa catégorie."""
+        ids = self.notes(*(f"Note {n}" for n in range(9)))
+        with self.state.memory.connect() as c:
+            chat = c.execute("INSERT INTO chats(title,updated) VALUES('d',1)").lastrowid
+            c.executemany("INSERT INTO messages(chat,role,content) VALUES(?,'user','x')", [(chat,)] * 7)
+            c.execute("INSERT INTO personal_facts(text,created,updated) VALUES('a',1,1)")
+        self.words(("fusible", "tension", .9), ("farine", "four", .7), ("cuisson", "four", .6))
+        with patch.dict(carte.DENSITY, max=(4, 6)), patch.dict(carte.WORDS, max=3):
+            d = self.full(density="max")
+            again = self.live.view(density="auto")
+        names = [n[0] for n in d["nodes"]]
+        cloud = {names[int(i)]: v for i, v in d["grains"].items()}
+        with self.state.memory.connect() as c:
+            count = {t: c.execute(f"SELECT count(*) FROM {t}").fetchone()[0] for t in ("notes", "messages", "personal_facts")}
+        drawn = sum(n.startswith("note:") for n in names)
+        self.assertEqual(drawn, 4)
+        self.assertEqual(drawn + sum(v[0] for k, v in cloud.items() if k.startswith("notetype:")), count["notes"])
+        self.assertEqual((cloud["table:messages"][0], cloud["table:personal_facts"][0]), (count["messages"], count["personal_facts"]))
+        self.assertEqual(sum(n.startswith("mot:") for n in names) + cloud["lex"][0], 5)
+        self.assertEqual(d["totals"]["memory"], sum(count.values()) + 5)
+        self.assertNotIn("s:index", cloud)                                 # chaque fiche a déjà son point
+        self.assertNotIn("Note 1", json.dumps(d["grains"]))
+        self.assertEqual(again["totals"]["memory"], 0)
+        self.assertEqual(branches.beyond(self.state.sense, [(ids[0], "note", 1.0, 0), (ids[1], "note", 1.0, 1)], set())["note"][0], 2)
+
     def test_plus_de_reglage_des_skills(self):
         self.library(6000)
         self.assertEqual(len(self.cards(self.full())), 600)                 # la qualité décide seule

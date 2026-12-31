@@ -1105,3 +1105,32 @@ Neurones de la 3D et pause des moteurs (v0.80.2-exp), 31/12/2026 :
 - Même base lue par la 0.79.1, la 0.80.1 et la 0.80.2 : même nombre de réseaux et de neurones.
 - Copie d'une vraie base : 18 réseaux, 8 658 neurones dessinés ; bouton « Neurones » essayé à quatre tailles d'écran, base libre puis verrouillée.
 - Non vérifié : la reprise après une longue pause sous Windows, avec un vrai moteur.
+
+Routes d'Atlas (v0.81.0-exp), 31/12/2026 :
+- tests/test_routes.py, avec un moteur simulé : ouverture, comparaison, mise en service et annulation d'une route, réponse gardée puis oubliée, Internet évité par le petit réseau, discussion entière dont le début reste identique, aucun texte de la personne dans routes.json, arrêt général respecté.
+- Chromium, données fictives : panneau « Routes d'Atlas » et points jaune citron de Neural Live, thèmes clair et sombre.
+- Suite complète sous Linux, fichier par fichier : 2 076 tests, aucun échec (PyTorch absent ici, tests propres à Windows ignorés).
+- Vrai Ollama sous Linux, sans carte graphique, qwen3:0.6b, une discussion de 32 questions dont les consignes changent à chaque fois (consignes d'exemple) : Atlas a ouvert « Début gardé » seul, l'a comparée sur 12 réponses, puis l'a mise en service. Lecture médiane : environ 10 s avant, 3,5 s avec. Quand les consignes ne changent pas, le chemin habituel est déjà rapide et la route n'apporte rien.
+- NON vérifié : le gain sous Windows avec une carte graphique et une grande IA. Atlas le mesure sur chaque PC et annule la route si elle n'apporte rien.
+
+Mode Intensif des appareils reliés (v0.82.0-exp), 31/12/2026 :
+- Suite complète sous Linux, fichier par fichier, relancée
+  après réunion avec la v0.81.0 : aucun échec.
+- Vérifié : enchaînement des travaux, taille des réseaux selon la
+  machine, baisse puis remontée de la part de calcul, reprise d'un travail
+  rendu, arrêt général, travaux de lecture réservés aux types de contenu
+  partagés, empreinte du modèle d'index.
+- Page du téléphone dans Chromium avec un serveur simulé : six réseaux,
+  trois à la fois, sans erreur.
+- PyTorch sur processeur : essayé par GitHub (tests/test_intensif.py).
+- Non vérifié : une vraie carte graphique, deux vrais PC sur le même
+  réseau, un vrai téléphone qui chauffe, un vrai jeu en même temps.
+
+Conscience (v0.83.0-exp), 31/12/2026 :
+- tests/test_conscience.py, avec un vrai serveur et un moteur simulé : questions reconnues ou laissées à l'IA, réponse sans IA, journal, bilan, fermeture en plein travail, échec annoncé, raisons d'attente, appareil parti, avis limités et coupés, moteur redémarré, abandon annoncé, étape figée refaite, aucun texte de la personne dans les fichiers.
+- Liaison entre deux petits réseaux : gardée après l'examen sur des exemples jamais vus, relue du disque, visible dans la carte de Neural Live.
+- NON vérifié : une vraie panne du moteur sous Windows, deux vrais PC, et le gain réel de ces réseaux après des semaines d'usage.
+Toute la mémoire en 3D (v0.84.0-exp), 31/12/2026 :
+- Chromium sans carte graphique (dessin fait par le processeur), données fictives : 74 007 éléments de mémoire et 46 216 neurones tous dessinés, 8 à 12 images/s ; 30 images/s en qualité Auto. Clair et sombre.
+- tests/test_neural_branches.py : éléments dessinés et nuages donnent exactement le nombre de lignes de la mémoire ; aucun titre n'est envoyé.
+- NON vérifié : une vraie carte graphique, une vraie grande mémoire.

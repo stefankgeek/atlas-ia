@@ -2,7 +2,9 @@
 import random
 import tempfile
 import unittest
+from unittest.mock import patch
 
+import test_plus
 from atlas.reflexes import ESSAI, Net, Reflexes, surely_better, train, score
 
 TOPICS = {"cuisine": "recette four gâteau farine beurre cuisson plat sauce", "voyage": "avion hôtel valise train billet plage musée carte", "jardin": "plante arrosage terre graine tomate rosier haie pelouse"}
@@ -104,6 +106,15 @@ class ReflexTests(unittest.TestCase):
         self.assertTrue(surely_better(8, 1))
         self.assertFalse(surely_better(3, 2))
         self.assertFalse(surely_better(0, 0))
+
+
+class GrowTests(test_plus.Base):
+    def test_annonce_dans_le_journal(self):
+        """v0.81.0 : le mot « evolution » n'existe pas dans le journal ; aucun réflexe ne pouvait s'entraîner dans Atlas."""
+        r = self.state.plus.reflexes
+        with patch.object(r, "due", return_value="sujet"), patch.object(r, "improve") as improve:
+            self.assertEqual(self.state.plus.grow(), "sujet")
+        improve.assert_called_once_with("sujet")
 
 
 if __name__ == "__main__":

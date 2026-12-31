@@ -6,6 +6,57 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.84.0 : toute la mémoire en 3D
+
+- **Un point par élément réel** : avec la qualité « Maximale », Neural Live dessine chaque fiche, note, document, souvenir, message et mot du lexique. Avant, il montrait les plus récents.
+- **Le total est écrit sous le dessin**, à côté de celui des neurones.
+- **Le lexique est en fuchsia** : son rose ressemblait trop au violet de la mémoire.
+
+Limites : les éléments récents se cliquent un par un ; les autres sont dessinés en nuage autour de leur catégorie. Au-delà de 300 000 éléments, ou sans carte graphique, un point en représente plusieurs. Aucun titre ni texte n'est lu pour les dessiner.
+
+Code : `atlas/neural_live/carte.py`, `atlas/neural_live/branches.py`, `atlas/static/neural.js`. Tests : `tests/test_neural_branches.py`. Mode d'emploi : fiches « Atlas Neural Live » et « lire les couleurs et le chemin d'une réponse ».
+## Nouveau v0.83.0 : Atlas sait ce qu'il fait
+
+- **« Que fais-tu en ce moment ? »** : Atlas lit son état réel et répond tout de suite, sans IA qui devine. Travaux en cours, avancement, temps restant quand il se mesure, appareils connectés.
+- **« Qu'as-tu fait aujourd'hui ? »** : ce qui est terminé, réparé, arrêté ou raté, et pourquoi. Aussi pour hier, cette nuit ou cette semaine.
+- **« Pourquoi ça n'avance pas ? »** : la raison de chaque attente. S'il ne la connaît pas, il le dit.
+- **Ses propres réseaux** : trois nouveaux petits réseaux apprennent de ce journal à prévoir la durée d'un travail, s'il va avancer, et si une question parle de lui. Une prévision est toujours annoncée comme une estimation.
+- **Des réseaux reliés entre eux** : un réflexe peut écouter la réponse d'un autre. La liaison est un essai comme un autre, gardé seulement s'il réussit l'examen. Elle se voit dans Neural Live.
+- **Il te prévient** : appareil parti en plein travail, travail raté ou figé, réparation faite. Une case coupe ces avis.
+- **Il se répare** : moteur arrêté, étape figée, relecture en pause sur une erreur, téléchargement échoué. Il commence par ce qui a déjà marché, vérifie, et s'arrête après trois essais. Une case le coupe.
+- **À l'écran** : tout est en haut de « Activité en direct », et la Conscience a son point dans le cœur d'Atlas en 3D.
+
+Limites : un réseau demande environ 60 exemples avant son premier essai, et peut ne jamais battre la méthode simple. Un échec est annoncé seulement si le travail l'a signalé. Atlas ne répare que ces quatre pannes.
+
+Code : `atlas/conscience.py`, `atlas/reflexes.py`, `atlas/static/conscience.js`. Tests : `tests/test_conscience.py`. Mode d'emploi : fiche « Demander à Atlas ce qu'il fait ».
+
+## Nouveau v0.82.0 : le mode « Intensif »
+
+- **Des appareils qui ne s'attendent plus** : dans « Mini-datacenter », le mode « Intensif » donne à chaque appareil un nouveau travail dès qu'il a fini. Coupé au départ.
+- **Des réseaux à la taille de chacun** : petits pour un téléphone, moyens pour un PC, grands pour une carte graphique. Celle de tes autres PC travaille si PyTorch la reconnaît.
+- **Du travail utile** : tes autres PC relisent aussi tes fiches et préparent l'index, seulement pour les types de contenu que tu partages déjà avec eux.
+- **Bouger la souris n'arrête rien** : pour chaque machine, choisis « Intelligent », « Toujours à fond » ou « Attendre que je parte ». « Intelligent » baisse sa part quand un jeu ou un gros logiciel en a besoin, puis remonte.
+- **Téléphone branché** : plusieurs réseaux à la fois. Il en fait moins quand sa vitesse chute, signe qu'il chauffe.
+- **Corrigé** : le curseur de puissance s'applique dès le travail suivant. Avant, les entraînements gardaient le nombre de cœurs choisi au démarrage.
+
+Limites : ce PC garde sa puissance pour répondre. La carte graphique d'un appareil sans Atlas n'est pas utilisée. Plus de calcul veut dire plus d'électricité et de chaleur, sans accélérer le chat.
+
+Code : `atlas/parc/appareil.py`, `atlas/parc/apprentissage.py`, `atlas/parc/__init__.py`, `atlas/relecture.py`, `atlas/sens.py`, `atlas/skill_index.py`, `atlas/static/telephone-calcul.js`. Tests : `tests/test_intensif.py`. Mode d'emploi : fiche « Faire travailler tes appareils à fond ».
+
+## Nouveau v0.81.0 : Atlas trace ses propres routes
+
+- **Où passe le temps** : sous chaque réponse, le détail donne la durée des étapes avant l'écriture (recherches, décision Internet, chargement, lecture). « Réflexes » montre la durée habituelle de chacune.
+- **Routes d'Atlas** : Atlas repère son étape la plus longue et essaie un chemin plus court. Il compare les deux, garde la route si elle fait gagner au moins 15 %, l'annule sinon ou si les réponses sont plus souvent à côté. Une route gardée continue d'être surveillée.
+- **Cinq sortes de routes** : charger l'IA dès que tu écris, garder le début de la discussion pareil pour que l'IA en relise moins, chercher en mémoire pendant le choix des skills, un petit réseau qui sait quand Internet est inutile, et les réponses que tu choisis de garder.
+- **« Garder cette réponse »** : la même question redonne la même réponse, tout de suite, pendant 30 jours. « Régénérer » l'oublie.
+- **Dans Neural Live** : les routes sont en jaune citron. Clique sur l'une d'elles pour lire le temps gagné.
+- **Tu gardes la main** : une case coupe toutes les routes, un bouton coupe chacune, « Tout oublier » efface tout. Les routes ne touchent ni aux protections, ni aux autorisations. Atlas n'enregistre que des durées et des empreintes, jamais le texte de tes questions.
+- **Corrigé** : les réflexes ne pouvaient pas s'entraîner, à cause d'une erreur au moment de l'annoncer.
+
+Limites : le gain dépend de ton PC et de tes discussions. Il faut plusieurs réponses avant qu'une route s'ouvre, puis une douzaine pour la juger.
+
+Code : `atlas/routes.py`, `atlas/reflexes.py`. Tests : `tests/test_routes.py`.
+
 ## Nouveau v0.80.2 : les neurones d'Atlas reviennent dans la 3D
 
 - **Neurones disparus, réparé** : quand l'intelligence évolutive était mise en pause au mauvais instant, sa base restait verrouillée jusqu'à la reprise. Pendant une longue relecture de la mémoire, cela durait des heures : plus de neurones dans Neural Live, et un Laboratoire IA qui ne répondait plus. Atlas attend maintenant que la base soit libre avant de la mettre en pause.
