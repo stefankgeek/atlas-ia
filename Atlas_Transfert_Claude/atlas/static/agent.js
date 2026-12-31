@@ -552,7 +552,7 @@ const creation=(()=>{
   /** Carte commune à la discussion et à la fenêtre. `body` désigne la fiche : un message, ou les fiches elles-mêmes. */
   function build(c,body,done,more=[]){
     const box=el("div","creation-card"),note=el("p","hint"),bar=el("div","button-row"),added=c.added||[];note.setAttribute("role","status");
-    const run=(b,work)=>async()=>{b.disabled=true;note.classList.remove("warning-text");try{await work();await refresh().catch(()=>{})}catch(e){note.textContent=e.message;note.classList.add("warning-text");b.disabled=false}};
+    const run=(b,work)=>async()=>{if(b)b.disabled=true;note.classList.remove("warning-text");try{await work();if(b)await refresh().catch(()=>{})}catch(e){note.textContent=e.message;note.classList.add("warning-text");if(b)b.disabled=false}};
     box.append(...c.items.map(sheet));
     if(!added.length){
       const go=iconButton("puzzle","Ajouter à Atlas",null,"primary");go.title="Range la fiche dans Atlas et l'active tout de suite";
@@ -563,7 +563,7 @@ const creation=(()=>{
     }else{
       note.textContent=added.map(a=>WORD[a.kind]+" « "+a.name+" »").join(" et ")+(added.length>1?" ajoutés et actifs.":" ajouté et actif.");note.classList.add("created");
       for(const a of added){
-        if(a.kind==="agent"){const t=button("Lui confier un travail",()=>{closeAll();agentPanel.use(a.id)},"primary");t.title="Ouvre « Confier un travail » avec cet agent";const u=button("Discuter avec lui",()=>{closeAll();talk(a.id)},"secondary");u.title="Le choisit pour cette discussion";bar.append(t,u)}
+        if(a.kind==="agent"){const t=button("Lui confier un travail",()=>{closeAll();agentPanel.use(a.id)},"primary");t.title="Ouvre « Confier un travail » avec cet agent";const u=button("Discuter avec lui",run(null,()=>talk(a.id)),"secondary");u.title="Le choisit pour cette discussion";bar.append(t,u)}
         const e=button("Modifier"+(added.length>1?" "+a.name:""),()=>edit(a.id),"secondary");e.title="Texte, skills, IA et droits";bar.append(e);
       }
       const undo=button("Retirer",null,"secondary danger");undo.title="Met la fiche dans la corbeille d'Atlas";
@@ -572,7 +572,11 @@ const creation=(()=>{
     box.append(note,bar);return box;
   }
   const closeAll=()=>document.querySelectorAll("dialog[open]").forEach(d=>d.close());
-  async function talk(id){await loadChatAgents();$("chat-agent").value=id;$("use-skills").checked=true;optionsNow();$("prompt").focus()}
+  async function talk(id){
+    await loadChatAgents();const sel=$("chat-agent");
+    if(![...sel.options].some(o=>o.value===id))throw Error("Cet agent est éteint ou n'existe plus. Rallume-le dans « Skills & agents », puis réessaie.");
+    sel.value=id;$("use-skills").checked=true;optionsNow();goToChat();
+  }
   function card(msg){
     const again=button("Répondre avec des mots",()=>{const asked=state.messages[state.messages.indexOf(msg)-1];if(asked?.role==="user"&&!state.busy)resendFrom(asked,stripAttach(asked.content),{create:false})},"secondary");
     again.title="Pose la même question à ton IA, sans créer de fiche";
