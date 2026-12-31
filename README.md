@@ -70,6 +70,7 @@ La liste complète, écran par écran : [toutes les fonctions d'Atlas](docs/FONC
 - **[Mes fiches](docs/MANUEL.md#mes-fiches)** : écris tes propres savoir-faire, étape par étape. Atlas s'en sert dès ta question suivante.
 - **[Une IA peut les écrire](docs/MANUEL.md#fiches-ia)** : la tienne, à partir de tes explications, ou une autre avec un prompt prêt à copier. Tu peux aussi en importer plusieurs d'un coup.
 - **Tu gardes la main** : doublons signalés, fiches reçues « à vérifier », et trois boutons pour modifier, éteindre ou supprimer.
+- **[Tous les plugins dans une seule fenêtre](docs/MANUEL.md#plugins)** : la liste s'affiche dès l'ouverture, ceux que tu as installés en haut.
 
 Versions d'avant : [résumé de la 0.64 à la 0.79](docs/ANCIENNES_NOUVEAUTES.md) et [historique complet](Atlas_Transfert_Claude/HISTORIQUE.md).
 

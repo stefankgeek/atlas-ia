@@ -1065,6 +1065,10 @@ Plugins (v0.79.0-exp), 30/12/2026 :
 - Suite complète sous Linux : 2 030 tests, aucun échec, 58 ignorés (PyTorch absent ici, ou Windows seulement).
 - NON vérifié : les autres plugins du catalogue, dont FreeCAD, Blender, Home Assistant et DeepL ; un vrai PC avec ces logiciels ; les services qui demandent un compte ; la qualité du choix et de la traduction avec une vraie IA locale.
 
+Une seule fenêtre « Plugins » (v0.80.1-exp), 31/12/2026 :
+- Chromium en grand écran et en 390 pixels, avec des données fictives : liste visible dès l'ouverture, installés en haut, recherche, retour au plugin installé, ajout d'un .zip. Aucune erreur de page, rien ne déborde.
+- Suite complète sous Linux.
+
 3D des autres PC (v0.80.1-exp), 31/12/2026 :
 - Deux Atlas complets reliés sur la même machine. Avant : un PC avec batterie n'avait qu'un point, sans neurones. Après : ses neurones s'affichent dans les deux sens.
 - Sans réponse à la question du partage : rien ne part, et le cadre « Ressources » dit quoi faire (Chromium, données fictives).

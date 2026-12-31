@@ -1,13 +1,13 @@
 "use strict";
-// Plugins (v0.79.0) : « Mes plugins », « Découvrir », ajout à la main, et ce que le chat en montre. Utilise $, el, button, api (app.js) et plus, attempt (agent.js).
+// Plugins (v0.79.0) : installés en haut, tout le catalogue dessous, ajout à la main, et ce que le chat en montre. Utilise $, el, button, api (app.js) et plus, attempt (agent.js).
 const plugins=(()=>{
   const STATE={travail:["Travaille","loaded"],veille:["En veille","tested"],bloque:["Bloqué","warn"],eteint:["Éteint","off"],installation:["Installation…","loaded"]};
   const CHECK={complet:["Vérifié","Atlas l'a installé et l'a fait travailler, sur Windows et Linux","tested"],"":["Non vérifié","Personne ne l'a essayé pour Atlas. N'ajoute que ce en quoi tu as confiance","off"]};
   const POLICY={ask:"Demander",auto:"Toujours autoriser",off:"Désactivé"};
-  let view=null,tab="miens",query={q:"",domaine:"",origine:"",debut:0},shown=[],opened="",timer=null,wait=null,turn=0;
+  let view=null,query={q:"",domaine:"",origine:"",debut:0},shown=[],opened="",timer=null,wait=null,turn=0;
   const pill=(text,cls="",tip="")=>{const p=el("span","pill"+(cls?" "+cls:""),text);if(tip)p.title=tip;return p};
   const details=(title,...rows)=>{const d=el("details","plugin-more");d.append(el("summary","",title),...rows);return d};
-  const act=async(path,body)=>{view=await plus("plugins/"+path,body);render();return view};
+  const act=async(path,body)=>{view=await plus("plugins/"+path,body);render();if(path==="retirer")search();return view};
   const run=(path,body,btn)=>attempt("plugins-note",()=>act(path,body),btn);
   const say=text=>{$("plugins-note").classList.remove("warning-text");$("plugins-note").textContent=text};
 
@@ -29,7 +29,7 @@ const plugins=(()=>{
   }
   const values=form=>form?Object.fromEntries([...form.querySelectorAll("input")].filter(i=>i.value.trim()).map(i=>[i.dataset.key,i.value.trim()])):{};
 
-  // ---------- Mes plugins
+  // ---------- plugins installés
   function mine(p){
     const card=el("article","connector-card plugin-card"),head=el("div","connector-head"),name=el("div"),[label,cls]=STATE[p.state]||STATE.eteint,[checked,tip,look]=CHECK[p.check]||CHECK[""];
     name.append(el("strong","",p.title),el("small","",p.origin+" · version "+p.version+(p.uses?" · "+plural(p.uses,"utilisation"):"")));
@@ -56,15 +56,15 @@ const plugins=(()=>{
     if(p.previous)bar.append(button("Revenir à "+p.previous,()=>confirm("Remettre la version précédente de « "+p.title+" » ?")&&run("revenir",{id:p.id}),"secondary"));
     if(p.loose)bar.append(button("Fixer la version",e=>attempt("plugins-note",async()=>{const r=await plus("plugins/fixer",{id:p.id});view=r.view;render();say("Version fixée : "+r.pinned.version)},e.target),"secondary"));
     for(const s of p.remote){const b=button("Se connecter",()=>attempt("plugins-note",async()=>{await plus("connecteur/login",{id:s});say("Termine dans ton navigateur, puis reviens ici.")}),"secondary");b.title="La page de connexion du service s'ouvre dans ton navigateur";bar.append(b)}
-    bar.append(button("Retirer",()=>confirm("Retirer « "+p.title+" » ? Tes fichiers et tes notes restent.")&&run("retirer",{id:p.id}),"secondary danger"));
-    card.append(bar);return card;
+    more.append(button("Retirer",()=>confirm("Retirer « "+p.title+" » ? Tes fichiers et tes notes restent.")&&run("retirer",{id:p.id}),"secondary danger"));
+    if(bar.childElementCount)card.append(bar);return card;
   }
 
-  // ---------- Découvrir
+  // ---------- catalogue
   function found(p){
     const card=el("article","connector-card plugin-card"),head=el("div","connector-head"),name=el("div"),[checked,tip,look]=CHECK[p.check]||CHECK[""];
     name.append(el("strong","",p.title),el("small","",p.origins.join(", ")+" · version "+p.version));
-    const go=p.installed?button("Déjà ajouté",()=>show("miens"),"quiet"):p.blocked?pill("Pas installable","off",p.blocked):button("Voir et installer",()=>open(p.id),"secondary");
+    const go=p.installed?button("Installé : le voir",()=>show(p.id),"quiet"):p.blocked?pill("Pas installable","off",p.blocked):button("Voir et installer",()=>open(p.id),"secondary");
     head.append(name,pill(checked,look,tip),...(p.account===true?[pill("Compte nécessaire","off","Il faut une clé ou un compte chez ce service")]:p.account===false?[]:[pill("Compte : inconnu","off","Sa fiche ne le dit pas")]),go);
     card.append(head);text(p,card);if(p.blocked)card.append(el("p","hint",p.blocked));return card;
   }
@@ -81,19 +81,20 @@ const plugins=(()=>{
     if(p.url){const a=el("a","","Voir sa page");a.href=p.url;a.target="_blank";a.rel="noopener noreferrer";body.append(a)}
     const note=el("p","hint");note.id="plugin-sheet-note";note.setAttribute("role","status");const bar=el("div","button-row");
     let form=null;if(p.keys.length&&!p.installed){form=keyForm(p.keys,()=>{},"");form.querySelector("button").remove();body.append(el("h3","","Sa clé"),form)}
-    const start=on=>async e=>{const r=await attempt("plugin-sheet-note",()=>plus("plugins/installer",{id:p.id,on,keys:values(form)}),e.target);if(r){view=r;dialog.close();await show("miens",p.id)}};
+    const start=on=>async e=>{const r=await attempt("plugin-sheet-note",()=>plus("plugins/installer",{id:p.id,on,keys:values(form)}),e.target);if(r){view=r;dialog.close();await show(p.id)}};
     if(p.blocked)body.append(el("p","hint warning-text",p.blocked));
-    else if(p.installed)bar.append(button("L'allumer",async e=>{const r=await attempt("plugin-sheet-note",()=>plus("plugins/allumer",{id:p.id,on:true}),e.target);if(r){view=r;dialog.close();await show("miens",p.id)}},"primary"));
+    else if(p.installed)bar.append(button("L'allumer",async e=>{const r=await attempt("plugin-sheet-note",()=>plus("plugins/allumer",{id:p.id,on:true}),e.target);if(r){view=r;dialog.close();await show(p.id)}},"primary"));
     else{const a=button("Installer et allumer",start(true),"primary"),b=button("Installer seulement",start(false),"secondary");b.title="Il reste éteint : tu l'allumes quand tu veux";bar.append(a,b)}
     bar.append(button(chat?"Continuer sans":"Fermer",()=>dialog.close(),"secondary"));body.append(bar,note);if(!dialog.open)dialog.showModal();
   }
+  const filtered=()=>!!(query.q.trim()||query.domaine||query.origine);
   async function search(more=false){
     const mine=++turn;query.debut=more?shown.length:0;
     const r=await attempt("plugins-note",()=>plus("plugins/chercher?"+new URLSearchParams(query)));if(!r||mine!==turn)return;
     shown=more?[...shown,...r.items]:r.items;
-    const list=$("plugins-found");if(!more)list.replaceChildren();list.append(...r.items.map(found));
+    const list=$("plugins-found");if(!more)list.replaceChildren();list.append(...r.items.filter(p=>filtered()||!p.installed).map(found));sections();
     if(!r.total)list.append(el("p","hint",query.q?"Aucun plugin ne correspond. Essaie d'autres mots, ou ajoute le tien.":"Aucun plugin dans ce domaine pour l'instant."));
-    $("plugins-total").textContent=plural(r.total,"plugin");$("plugins-next").classList.toggle("hidden",shown.length>=r.total);
+    $("plugins-total").textContent=plural(r.total-(filtered()?0:view.mine.filter(p=>p.listed).length),"plugin");$("plugins-next").classList.toggle("hidden",shown.length>=r.total);
   }
 
   // ---------- affichage
@@ -105,23 +106,27 @@ const plugins=(()=>{
     const sel=$("plugins-domain"),keep=sel.value;sel.replaceChildren(new Option("Tous les domaines",""),...view.domains.map(d=>new Option(d.name+" ("+d.count+")"+(d.mine?" ★":""),d.id)));sel.value=keep;
     if(!$("plugins-mine-domains").contains(document.activeElement))choices("plugins-mine-domains",view.domains.map(d=>({id:d.id,label:d.name+(d.count?"":" (vide)")})),view.domains.filter(d=>d.mine).map(d=>d.id));
   }
+  function sections(){
+    /* Une recherche montre tout au même endroit ; sinon, les plugins installés sont en haut. */
+    $("plugins-mine").classList.toggle("hidden",filtered()||!view?.mine.length);$("plugins-title").textContent=filtered()?"Résultats":"À installer";
+  }
+  function clear(){query={q:"",domaine:"",origine:"",debut:0};for(const i of ["plugins-query","plugins-domain","plugins-origin"])$(i).value=""}
   function render(){
     if(!view)return;$("plugins-count").textContent=view.mine.length;
-    for(const [k,b] of [["miens",$("plugins-tab-mine")],["decouvrir",$("plugins-tab-find")]]){b.setAttribute("aria-selected",String(tab===k));b.className=tab===k?"primary":"secondary"}
-    $("plugins-mine").classList.toggle("hidden",tab!=="miens");$("plugins-find").classList.toggle("hidden",tab!=="decouvrir");job();
-    const list=$("plugins-list");if(!list.contains(document.activeElement)||!["INPUT","SELECT"].includes(document.activeElement.tagName)||document.activeElement.type==="checkbox")list.replaceChildren(...view.mine.map(mine),...(view.mine.length?[]:[el("p","hint","Aucun plugin pour l'instant. Regarde dans « Découvrir », ou ajoute le tien.")]));
+    sections();job();
+    const list=$("plugins-list");if(!list.contains(document.activeElement)||!["INPUT","SELECT"].includes(document.activeElement.tagName)||document.activeElement.type==="checkbox")list.replaceChildren(...view.mine.map(mine));
     domains();$("plugins-date").textContent="Catalogue du "+(view.date||"").slice(0,10).split("-").reverse().join("/")+(view.fault?" · "+view.fault:"");
     const src=$("plugins-sources");src.replaceChildren(...view.sources.map(s=>noteItem(s.repo,plural(s.count,"plugin")+(s.error?" · "+s.error:""),button("Retirer",()=>run("source/retirer",{repo:s.repo}),"secondary"))));
-    clearInterval(timer);if(view.job.active)timer=setInterval(async()=>{try{view=await plus("plugins");render();if(!view.job.active){await loadConnectors().catch(()=>{});if(tab==="decouvrir")search()}}catch(e){}},900);
+    clearInterval(timer);if(view.job.active)timer=setInterval(async()=>{try{view=await plus("plugins");render();if(!view.job.active){await loadConnectors().catch(()=>{});search()}}catch(e){}},900);
   }
-  async function show(where="miens",id=""){
-    tab=where;if(id)opened=id;if(!$("plugins-dialog").open)$("plugins-dialog").showModal();
-    try{view=await plus("plugins/ouvrir",{});render();if(tab==="decouvrir")await search()}catch(e){say(e.message)}
+  async function show(id=""){
+    if(id){opened=id;clear()}if(!$("plugins-dialog").open)$("plugins-dialog").showModal();
+    try{view=await plus("plugins/ouvrir",{});render();await search();if(id)$("plugins-mine").scrollIntoView({block:"start"})}catch(e){say(e.message)}
   }
   async function add(body,btn){
     const r=await attempt("plugins-note",()=>plus("plugins/ajouter",body),btn);if(!r)return;
-    view=r.view;for(const i of ["plugins-url","plugins-folder"])$(i).value="";$("plugins-add").open=false;tab=r.source?"decouvrir":"miens";opened=r.id||"";render();
-    if(r.source){await search();say("Catalogue « "+r.source+" » ajouté : "+plural(r.count,"plugin")+".")}else say("« "+r.title+" » est ajouté et indexé. Il est éteint et non vérifié : lis ce qu'il peut faire, puis allume-le.");
+    view=r.view;for(const i of ["plugins-url","plugins-folder"])$(i).value="";$("plugins-add").open=false;opened=r.id||"";clear();render();await search();
+    if(r.source)say("Catalogue « "+r.source+" » ajouté : "+plural(r.count,"plugin")+".");else say("« "+r.title+" » est ajouté et indexé. Il est éteint et non vérifié : lis ce qu'il peut faire, puis allume-le.");
   }
 
   // ---------- dans le chat
@@ -154,8 +159,7 @@ const plugins=(()=>{
     const row=el("div","approval-actions");row.append(button("Continuer sans",async()=>{try{await judge(msg,o.id,"sans")}catch(e){}card.remove()},"secondary"),button(o.installed?"Voir et allumer":"Voir et installer",()=>open(o.id,true),"primary"));card.append(row);return card;
   }
 
-  $("plugins-open").addEventListener("click",()=>show("miens"));
-  $("plugins-tab-mine").onclick=()=>show("miens");$("plugins-tab-find").onclick=()=>show("decouvrir");
+  $("plugins-open").addEventListener("click",()=>show());
   $("plugins-query").addEventListener("input",()=>{clearTimeout(wait);wait=setTimeout(()=>{query.q=$("plugins-query").value;search()},300)});
   $("plugins-domain").onchange=()=>{query.domaine=$("plugins-domain").value;search()};$("plugins-origin").onchange=()=>{query.origine=$("plugins-origin").value;search()};
   $("plugins-next").onclick=()=>search(true);$("plugins-stop").onclick=()=>run("arreter",{});

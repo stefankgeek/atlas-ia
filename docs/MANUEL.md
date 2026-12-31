@@ -6789,11 +6789,11 @@ Un plugin apprend à Atlas à travailler avec un logiciel ou un service : un tab
 
 **Comment faire**
 
-- Ouvre « Plugins ». « Mes plugins » montre ce qui est installé, avec son état réel.
+- Ouvre « Plugins ». Les plugins installés sont en haut, avec leur état réel. Tous les autres sont dessous, prêts à installer.
 - Allume ou éteins un plugin avec sa case.
-- Ouvre sa fiche pour ses clés, les droits de chaque outil et sa version.
+- « Droits, outils, activité » montre ce qu'il peut faire et la règle de chaque outil.
 - « Chercher les mises à jour » compare avec les versions en ligne. Rien ne change sans ton clic.
-- « Revenir à » reprend la version d'avant. « Retirer » enlève le plugin, et garde tes fichiers et tes savoir-faire.
+- « Revenir à » reprend la version d'avant. « Retirer », dans « Droits, outils, activité », enlève le plugin, et garde tes fichiers et tes savoir-faire.
 
 **Exemple** : Le plugin « Excel » est en veille. Tu demandes une formule dans ton classeur : il démarre, travaille, puis s'arrête.
 
@@ -6810,11 +6810,11 @@ Le catalogue réunit plusieurs centaines de plugins, dans 25 domaines. Tu peux c
 
 **Comment faire**
 
-- Ouvre « Plugins », puis « Découvrir ».
+- Ouvre « Plugins » : toute la liste est là, ceux qu'Atlas a essayés en premier.
 - Écris ce que tu veux faire, ou choisis un domaine.
 - Lis la fiche : éditeur, version, compte demandé, ce qu'il lance sur ton PC.
 - « Traduire en français » utilise ton IA locale. « Voir l'original » revient au texte de départ.
-- « Installer et allumer » le télécharge, vérifie son empreinte et l'essaie.
+- « Voir et installer », puis « Installer et allumer », le télécharge, vérifie son empreinte et l'essaie.
 - « Mes domaines » fait passer devant ce qui t'intéresse.
 
 **Exemple** : Tu écris « allume la lumière du salon » : Home Assistant arrive en premier.
@@ -6838,7 +6838,7 @@ Tu peux ajouter un plugin toi-même, au format Claude ou Codex. Atlas le trouve 
 
 **Exemple** : Un dossier D:\\Plugins\\mon-plugin qui contient un skill « Mes devis ».
 
-**Conseil** : Il arrive éteint et « non vérifié ». Un fichier piégé ou abîmé est refusé, et rien n'est gardé. Les actions automatiques d'un plugin (« hooks ») sont ignorées. L'adresse d'un catalogue GitHub ajoute toute sa liste à « Découvrir », sans rien installer.
+**Conseil** : Il arrive éteint et « non vérifié ». Un fichier piégé ou abîmé est refusé, et rien n'est gardé. Les actions automatiques d'un plugin (« hooks ») sont ignorées. L'adresse d'un catalogue GitHub ajoute toute sa liste à la fenêtre « Plugins », sans rien installer.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/plugins-ajouter.webp" alt="Capture : Ajouter un plugin à moi" width="620">
 

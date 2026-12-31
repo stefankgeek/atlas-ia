@@ -256,8 +256,8 @@ Pour créer les tiens, écris « Crée un agent qui relit mes devis » dans la d
 
 | Fonction | Ce qu'elle fait |
 |---|---|
-| [Mes plugins](MANUEL.md#plugins) | Allumer, éteindre, mettre à jour, revenir en arrière ou retirer, avec l'état réel de chacun. |
-| [Découvrir](MANUEL.md#plugins-decouvrir) | Plus de 400 plugins dans 25 domaines, avec éditeur, version, compte demandé et ce qui est vérifié ou non. |
+| [Gérer](MANUEL.md#plugins) | Allumer, éteindre, mettre à jour, revenir en arrière ou retirer, avec l'état réel de chacun. |
+| [Trouver](MANUEL.md#plugins-decouvrir) | Plus de 400 plugins dans 25 domaines, avec éditeur, version, compte demandé et ce qui est vérifié ou non. |
 | [Ajouter](MANUEL.md#plugins-ajouter) | Un plugin à toi, au format Claude ou Codex : `.zip`, dossier du PC ou du NAS, adresse GitHub. |
 | [Dans la discussion](MANUEL.md#plugins-chat) | Atlas propose le plugin utile, montre lequel a servi, et garde un savoir-faire si tu confirmes la réussite. |
 
