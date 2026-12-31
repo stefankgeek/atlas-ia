@@ -614,7 +614,7 @@ function renderNotes(){
   for(const n of notes){
     const item=el("div","note-item");const text=el("div");
     text.append(el("strong","",n.title),el("small","",n.kind+" · "+n.chars.toLocaleString("fr-FR")+" caractères"+(n.de?" · vient de "+n.de:"")+(n.off?" · éteinte":"")));
-    const edit=button("Ouvrir",async()=>{try{const data=await api("/api/note?id="+n.id);state.editing=n.id;$("note-heading").textContent="Modifier la connaissance";$("note-title").value=data.title;$("note-text").value=data.text;$("save-note").textContent="Enregistrer";$("cancel-edit").classList.remove("hidden");$("note-title").focus()}catch(e){dialogError(e)}});
+    const edit=button("Ouvrir",async()=>{if(n.kind.startsWith("ma fiche")){$("memory-dialog").close();return sheets.edit(n.id)}try{const data=await api("/api/note?id="+n.id);state.editing=n.id;$("note-heading").textContent="Modifier la connaissance";$("note-title").value=data.title;$("note-text").value=data.text;$("save-note").textContent="Enregistrer";$("cancel-edit").classList.remove("hidden");$("note-title").focus()}catch(e){dialogError(e)}});
     const del=button("Supprimer",async()=>{if(!confirm("Supprimer cette connaissance ?"))return;try{await api("/api/notes/delete",{id:n.id});if(state.editing===n.id)clearNote();await loadNotes()}catch(e){dialogError(e)}});
     item.append(text,edit,del);target.append(item);
   }
@@ -1117,10 +1117,23 @@ const INFOS={
   rangerpc:"Atlas prend les fichiers en vrac du dossier et propose des sous-dossiers. Tu vois la liste, tu décoches ce que tu veux, puis tu valides. Les fichiers identiques vont dans « Doublons à vérifier », rien n'est supprimé. Un dossier de projet ou de logiciel n'est jamais défait. « Annuler » remet tout en place.",
   journalpc:"Chaque action d'Atlas sur tes fichiers et tes logiciels, la plus récente en haut. Le contenu des fichiers n'y est pas écrit. « Annuler » remet les fichiers d'un travail ou d'un rangement comme avant.",
   acces:"Chaque accès se donne ici, se coupe ici, et reste sur ce PC. Pour chaque travail, tu coches en plus ce qu'Atlas a le droit d'utiliser.",
+  diagnosticsmodeles:"Cet écran sert à vérifier le moteur qui fait tourner tes IA et à choisir la carte graphique. Si tout est « Connecté », tu n'as rien à changer. Pour installer une IA, passe plutôt par « Catalogue IA ».",
+  contexte:"Le contexte est la quantité de texte que l'IA garde sous les yeux : la discussion, tes fichiers et sa réponse. Trop petit, elle oublie le début. Trop grand, elle remplit la mémoire et ralentit. « Automatique » convient presque toujours.",
+  souvenirs:"Ce sont de courtes phrases sur toi : tes goûts, ton matériel, ta façon de travailler. Au départ, la liste est vide. Atlas la remplit au fil des discussions, ou tu l'écris toi-même. Elle reste sur ce PC. Pour lui apprendre un sujet, donne-lui plutôt des documents dans « Mémoire locale ».",
+  studio:"Tu décris un programme. Atlas écrit des tests, puis le code, le lance dans un espace isolé et corrige ses erreurs. Il lui faut Docker, que « Tout installer » ajoute. Pour un petit bout de code, demande-le plutôt dans le chat.",
+  projet:"Un projet réunit des conversations sur un même sujet. Elles partagent les mêmes consignes, les mêmes fichiers et un résumé des décisions. Ailleurs, Atlas ne se sert pas de ces consignes.",
+  projetmemoire:"C'est un résumé de ce que tu as décidé dans ce projet. Atlas le relit avant de répondre. S'il se trompe, corrige le texte, puis appuie sur « Enregistrer ».",
+  rig:"Un rig est un PC avec plusieurs cartes graphiques. Cet écran prépare un programme par carte. Avec une seule carte, tu n'en as pas besoin. Pour réunir plusieurs appareils, « Mini-datacenter » est plus simple.",
+  clusterintelligent:"Réglages avancés pour répartir un seul modèle entre plusieurs PC, ou brancher un autre moteur déjà installé. Avec un seul PC, tu peux ignorer cet écran. Pour réunir tes appareils, « Mini-datacenter » est plus simple.",
+  evolutive:"Un second système, à côté de l'IA qui te parle, crée de petits réseaux de neurones et apprend seul. Il est expérimental et éteint au départ. Pour regarder sans rien changer au chat, choisis « Observation ». « Revenir au mode classique » arrête tout.",
   google:"Google ne laisse pas une application comme Atlas lire ta boîte sans une clé à toi. Tu la crées une seule fois, en dix minutes environ. Atlas la garde chiffrée sur ce PC. Il peut lire et, si tu le permets, écrire un mail, un rendez-vous ou un fichier. Il te montre et te demande avant chaque envoi. Il n'apprend rien de tes mails.",
   navigateur:"Atlas ouvre une page, la lit, remplit un champ ou clique. Il refuse tout site absent de la liste, tes appareils et les adresses privées. Avant un bouton qui envoie, achète, publie ou supprime, il te demande. Il ne remplit jamais un mot de passe ni une carte bancaire.",
   controlepc:"Atlas lit le texte et les boutons d'une fenêtre, comme un lecteur d'écran. Les réglages de Windows, les mots de passe, les terminaux et les navigateurs sont interdits d'office. « Voir l'écran » ajoute l'image : une IA de ce PC cherche l'endroit, vérifie, puis clique. C'est plus lent et moins sûr que la lecture directe. Il demande avant de payer, d'envoyer, de publier ou de supprimer. Échap, tenue une demi-seconde, arrête tout.",
   travaildistance:"L'Atlas de l'autre PC fait le travail lui-même, avec ses logiciels permis, ses lieux ouverts et ses protections. Il faut l'avoir permis sur ce PC-là, dans « Mes autres PC ». Tu suis les étapes et tu réponds à ses demandes d'ici. Coupe l'interrupteur, ou tiens Échap sur l'autre PC, et tout s'y arrête. La liaison est chiffrée.",
+  fiches:"Une fiche explique comment faire une chose : quand s'en servir, les étapes, ce qu'il faut éviter et comment vérifier. Quand ta question en parle, Atlas la donne à ton IA et la cite sous la réponse. Elle est retrouvée tout de suite, gardée dans tes sauvegardes et visible en 3D dans Neural Live. « Éteindre » la met de côté, « Supprimer » l'efface pour de bon. Tes fiches restent sur ce PC : « Partager l'apprentissage » ne les envoie pas.",
+  fichesia:"Ton IA locale range tes explications dans les cases. Elle peut oublier un point ou mal le comprendre : relis tout, corrige, puis enregistre. Rien n'est gardé avant.",
+  fichesprompt:"Copie ce prompt dans n'importe quelle IA, puis colle sa réponse ici. Atlas la range dans les cases, sans IA. Une autre IA peut se tromper ou inventer : la fiche reste « à vérifier » tant que tu ne l'as pas validée. Atlas le signale alors à ton IA, et ne s'entraîne pas dessus. N'écris rien de privé dans l'autre IA.",
+  fichescases:"Le sujet compte le plus : mets-y les mots de tes futures questions. Écris une étape par ligne, Atlas met les numéros. Pour un détail ou une commande, commence la ligne par deux espaces : elle reste avec l'étape d'avant. N'écris pas de mot de passe.",
   indexmemoire:"Atlas lit le contenu de tes fiches, pages, notes et documents, et retient de quoi chacun parle. Un petit modèle local relie ensuite ta question aux bons passages, même sans mot commun : « faire payer le joueur » trouve du code en anglais. Le nom d'un fichier importé ne compte pas. L'index se remplit petit à petit sur le processeur, le chat passe avant, et il reprend après un redémarrage. Une seule pression sur « Créer l'index » suffit : ensuite, une fiche créée ou modifiée est indexée en quelques secondes. Pendant un gros index, la relecture, l'apprentissage web et l'intelligence évolutive attendent leur tour ; « Pause » les laisse repartir. « Vérifier avec une recherche » est facultatif et montre ce qu'Atlas donnerait à l'IA. Le lexique montre les mots qu'il relie, et tu peux le corriger.",
   relirememoire:"Ton IA locale lit les textes de la liste et donne un avis : bon, douteux ou hors sujet. L'état et la barre s'affichent ici, en haut du chat et dans la fenêtre noire. La relecture et l'index sont deux choses séparées ; si les deux sont lancés, l'index passe d'abord. Atlas trouve lui-même les textes en double. Les fiches d'Atlas passent d'abord, tes documents en dernier. L'IA peut repérer un texte confus ou inutile, mais elle ne peut pas garantir qu'un fait est vrai. « Éteindre » : Atlas ne s'en sert plus pour répondre, mais rien n'est supprimé, et « Annuler » revient en arrière. Le chat passe avant, et tu peux mettre en pause ou fermer Atlas.",
   creations:"Chaque brique est une chose qu'Atlas a fabriquée, seul ou à ta demande : un réseau, un skill, une fiche de lecture, un souvenir. Éteinte, elle ne sert plus et Atlas ne la refait pas. Supprimée, elle attend dans la corbeille : tu peux la reprendre ou l'effacer pour de bon. Tes documents, tes discussions et tes projets ne sont pas ici.",
@@ -1171,9 +1184,10 @@ function infoButton(text,name,host){
 }
 document.querySelectorAll("button[data-info]").forEach(b=>{
   b.setAttribute("aria-expanded","false");
-  b.addEventListener("click",()=>{
+  b.addEventListener("click",e=>{
+    if(b.closest("summary")){e.preventDefault();b.closest("details").open=true}   // lire l'aide ne referme pas le bloc
     const head=b.closest(".nl-head");if(head){toggleInfo(b,INFOS[b.dataset.info],head);return}
-    const near=b.closest(".panel-heading")||b.closest("p.hint,h3,h4,label,.dialog-header > div");let box=near.nextElementSibling;
+    const near=b.closest(".panel-heading")||b.closest("p.hint,h3,h4,label,summary,.dialog-header > div")||b.parentElement;let box=near.nextElementSibling;
     if(near.matches(".dialog-header > div")){toggleInfo(b,INFOS[b.dataset.info],near);return}
     if(!box||!box.classList.contains("info-slot")){box=el("div","info-slot");near.after(box)}
     toggleInfo(b,INFOS[b.dataset.info],box);
@@ -3790,7 +3804,8 @@ loadProjects().catch(()=>{});
 
   const VIEWS={
     modele(s){
-      const out=[text("C'est le cerveau d'Atlas : un programme installé chez toi. Il répond sans Internet, il est gratuit, et ce que tu lui écris reste sur ton PC.")];
+      const out=[text("C'est le cerveau d'Atlas : un programme installé chez toi. Il répond sans Internet, il est gratuit, et ce que tu lui écris reste sur ton PC."),
+        text("À savoir : l'IA a des connaissances générales, mais la mémoire d'Atlas est vide au départ. Il ne connaît ni toi, ni tes sujets. Plus tu lui donnes de documents, de sites et de corrections, plus ses réponses te seront utiles.")];
       if(s.done)return [...out,result("C'est prêt : "+(s.name||"ton IA")+" est installée."),
         text("Pour les images, Atlas utilise une autre IA, qui sait voir. « Tout installer » la télécharge avec le reste. Si elle manque, joins une image dans le chat : il te propose de l'installer en un clic."),
         text("Tu peux en avoir plusieurs. « Mes IA installées » montre leur taille, en ajoute avec la disquette et en supprime avec la poubelle rouge."),row(open("Voir mes IA installées","installed-open"),button("J'avais d'autres IA sur un autre PC",()=>window.openManualSheet&&window.openManualSheet("ia-autres-pc"),"link-inline"))];
@@ -3812,7 +3827,7 @@ loadProjects().catch(()=>{});
         list(["Normal : ton IA habituelle, avec ses refus.","Non censuré : une autre IA locale, dont on a retiré les refus. Elle parle de presque tout sans faire la morale, et signale encore un danger réel.","Extrême : la même IA, sans avertissement ni détour, même sur des sujets crus ou sombres. Réservé aux adultes, avec une confirmation."]),
         text("Ce qui reste protégé, même en « Extrême » :"),
         list(["Atlas demande à l'IA de ne pas aider à causer un tort grave à quelqu'un (armes, virus, piratage) et de refuser tout contenu sexuel impliquant un mineur. C'est une consigne : elle peut parfois ne pas la suivre.",
-          "Ton PC : le code du Studio tourne dans un espace isolé, chaque connecteur te demande ton accord, et le Labo ne contrôle que ce qui est à toi. Cela évite qu'une IA qui se trompe fasse des dégâts.",
+          "Tes disques et tes logiciels : tout est fermé tant que tu n'ouvres rien dans « Accès d'Atlas ». Des protections y gardent Windows, tes mots de passe et tes fichiers.","Ton PC : le code du Studio tourne dans un espace isolé, chaque connecteur te demande ton accord, et le Labo ne contrôle que ce qui est à toi. Cela évite qu'une IA qui se trompe fasse des dégâts.",
           "Le Professeur, l'explorateur, le Studio, le Labo et l'entraînement gardent l'IA normale."]),
         text("À savoir : sans ses refus, l'IA se trompe plus souvent et ne prévient pas toujours d'un danger. Vérifie ce qui touche à la santé, à l'argent ou à la loi.")];
       if(s.download.active)return [...out,text("Téléchargement en cours : "+downloadLine(s.download)+"."),progress(s.download.progress,"Téléchargement")];
@@ -3869,29 +3884,43 @@ loadProjects().catch(()=>{});
       const left=data.steps.filter(s=>s.skipped);
       return [text(left.length?"Tu as fait le tour. Étapes passées : "+left.map(s=>"« "+TITLES[s.id]+" »").join(", ")+". Tu peux y revenir quand tu veux."
           :"Ton IA est installée, elle a un objectif, une note de départ et une première séance derrière elle."),
-        text("Pour la suite, quatre habitudes suffisent :"),
-        list(["Parle-lui dans le chat, comme à une personne. Glisse-lui un document ou un dossier entier, ou demande-lui d'en créer un : PDF, Word, Excel ou archive ZIP. Une miniature montre chaque fichier.","Confie-lui un travail : un but, un dossier, et il agit étape par étape. Continue ensuite la conversation, et dis-lui si le résultat est bon : c'est ainsi qu'il apprend.","Lance une séance du Professeur de temps en temps, ou coche les séances régulières dans ses réglages.","Repasse un examen après un entraînement pour voir ses progrès."]),
-        text("Atlas t'a écrit un programme ? « Ouvrir à droite », sur le bloc de code, l'affiche en grand à côté de la discussion."),
-        text("Tu veux améliorer Atlas lui-même ? Dans « Confier un travail », « Le programme d'Atlas » lui fait modifier une copie de son programme. Il la teste, tu l'essaies, et toi seul l'installes."),
-        text("Besoin d'une page web ? Écris « Crée une page web pour… » : Atlas la montre dans trois styles, puis tu changes les textes et les photos en cliquant dessus."),
-        text("Tu préfères écouter ? « Lire », sous une réponse, la lit à voix haute. « Belles voix » installe une voix plus naturelle."),
-        text("Tu connais un bon forum ou un cours en ligne ? « Apprendre un site » : colle le lien, et Atlas lit tout ce site, sans en sortir, pour en tirer des fiches."),
-        text("Atlas prend trop de place, ou pas assez ? « Configuration », dans « Paramètres », règle sa puissance avec des curseurs, et le moment où il apprend. « Tout arrêter » coupe tout jusqu'à « Reprendre »."),
-        text("Tu aimes l'électronique ? L'« Atelier PCB » transforme une phrase en schéma, en simulation et en carte prête à commander. Tu peux aussi l'écrire dans le chat : « crée un PCB qui fait clignoter une LED »."),
-        text("Tu as d'autres appareils, même anciens ? « Mini-datacenter » les relie à ce PC pour porter une IA trop grosse ou entraîner de petits réseaux. Un autre PC où Atlas est ouvert s'invite d'un clic dans « Mes autres PC » : ils partagent leur puissance et, si tu veux, ce qu'ils apprennent et leurs IA. Chaque PC te demande ce qu'il donne et ce qu'il reçoit ; tes discussions restent privées."),
-        text("Atlas ne connaît pas un sujet ? Écris « Apprends sur Internet comment… » : il lit des pages, puis écrit une fiche où chaque point cite sa source."),
-        text("Tu veux savoir si ton IA progresse ? « Ses progrès », dans « Apprentissage », montre ses scores avant et après, ses nouveaux neurones et ce que ton matériel permet."),
-        text("Atlas fait-il mieux que ChatGPT ? Le « Tableau de notes », dans « Apprentissage », pose les mêmes 40 questions à Atlas et à d'autres IA, à chaque version."),
-        text("Demande un calcul avec tes mots, même mal écrits : « resistance rouge rouge maron ». Quand l'intelligence évolutive a créé son réseau, Atlas le reconnaît et une formule exacte répond."),
-        text("Atlas crée des choses de lui-même : des notes, des skills, de petits réseaux. « Créations d'Atlas », dans le menu, te les montre comme des briques à éteindre, rallumer ou supprimer."),
-        text("En bas du menu, « le noyau » dessine ton PC et tes appareils : qui est connecté, qui calcule, et quel agent travaille. Clique dessus pour le détail."),
-        text("Tu as beaucoup de skills et d'agents ? « Tout sélectionner » les allume, et Atlas choisit seul à chaque message. Sous une réponse, déplie « Skills et agent utilisés » pour dire si c'était le bon choix : il s'en souvient."),
-        text("Tu refais souvent la même demande ? Écris « Crée un agent qui… » dans le chat : Atlas rédige la fiche, et un clic l'ajoute. Tu pourras ensuite lui confier un travail."),
-        row(button("Aller au chat",()=>{$("guide-dialog").close();$("prompt").focus()},"primary"),open("Confier un travail","agent-open"),open("Créer un agent","skills-open"),open("Voir ses créations","creations-open"),open("Mode Professeur","teacher-open"),open("Apprendre un site","site-open"),open("Atelier PCB","pcb-open"),open("Savoir technique","savoir-open"),open("Mini-datacenter","parc-open"),open("Configuration","power-open"),open("Belles voix","speech-open"))];
+        text("Commence par une question simple dans le chat. Ensuite, le plus important est de remplir la mémoire d'Atlas."),
+        theme("Remplir sa mémoire","Elle est vide au départ : sur tes sujets, Atlas répond bien mieux après l'avoir nourrie.",[
+          "Tes documents : ajoute-les dans « Mémoire locale », ou laisse Atlas lire un dossier dans « Accès d'Atlas ».",
+          "Ce que tu sais faire : écris une fiche dans « Mes fiches », ou fais-la préparer par une IA avec le prompt à copier.",
+          "Un site ou un forum : colle son lien dans « Apprendre un site ».",
+          "Internet : choisis des thèmes dans « Apprentissage web », ou écris « Apprends sur Internet comment… ».",
+          "La réparation et l'électronique : télécharge une bibliothèque dans « Savoir technique ».",
+          "Ses erreurs : dis-lui quand il se trompe. Il en fait une fiche et un exercice."],
+          [["Mémoire locale","memory-open"],["Mes fiches","fiches-open"],["Apprendre un site","site-open"],["Apprentissage web","learning-open"],["Savoir technique","savoir-open"]],true),
+        theme("Le laisser agir sur ton PC","Tout est fermé au départ. Tu ouvres ce que tu veux, et tu peux tout refermer.",[
+          "« Accès d'Atlas » ouvre un dossier, un disque ou tout le PC. Ses protections gardent Windows, tes mots de passe et tes fichiers.",
+          "« Voir l'écran » le laisse regarder une fenêtre et se servir de la souris, dans les logiciels que tu permets.",
+          "Un plugin lui apprend un logiciel ou un service, comme Excel.",
+          "« Confier un travail » : un but, un dossier, et il agit étape par étape. « À blanc » montre d'abord ce qu'il ferait.",
+          "« Tout arrêter », en bas du menu, coupe tout."],
+          [["Accès d'Atlas","access-open"],["Plugins","plugins-open"],["Confier un travail","agent-open"]]),
+        theme("Créer avec lui","Écris ta demande dans le chat, avec tes mots.",[
+          "Un document : PDF, Word, Excel ou archive ZIP.",
+          "Une page web : « Crée une page web pour… », puis tu la retouches à la souris.",
+          "Une carte électronique : « Crée un PCB qui fait clignoter une LED ».",
+          "Un agent pour une demande qui revient souvent : « Crée un agent qui… »."],
+          [["Atelier PCB","pcb-open"],["Skills et agents","skills-open"]]),
+        theme("Voir et régler ce qu'il fait","",[
+          "« Atlas Neural Live » montre en 3D ce qui travaille vraiment.",
+          "« Créations d'Atlas » liste ce qu'il a fabriqué, à éteindre ou à supprimer.",
+          "« Configuration » règle sa puissance et le moment où il apprend.",
+          "« Mode Professeur » et « Examen » l'exercent et montrent ses progrès.",
+          "« Mini-datacenter » réunit tes autres appareils."],
+          [["Neural Live","neural-open"],["Créations d'Atlas","creations-open"],["Configuration","power-open"],["Mode Professeur","teacher-open"],["Mini-datacenter","parc-open"]]),
+        text("Une question ? Le « Manuel » répond avec tes mots, et chaque « i » explique ce qui est à côté."),
+        row(button("Aller au chat",()=>{$("guide-dialog").close();$("prompt").focus()},"primary"),open("Ouvrir le manuel","manual-open"))];
     },
   };
   function row(...items){const r=el("div","button-row");r.append(...items);return r}
   function installAll(cls){const b=button("Tout installer",()=>window.openInstallAll&&window.openInstallAll(),cls);b.disabled=working;return b}
+  // Un thème de la dernière page : replié, sauf le premier.
+  function theme(title,intro,items,links,opened=false){const d=el("details","guide-theme");d.open=opened;d.append(el("summary","",title));if(intro)d.append(text(intro));d.append(list(items),row(...links.map(l=>open(...l))));return d}
   function list(items){const u=el("ul","guide-list");u.append(...items.map(t=>el("li","",t)));return u}
   function go(id){return button("Aller à « "+TITLES[id]+" »",()=>show(id),"primary")}
   function next(){const i=data.steps.findIndex(s=>s.id===step);return ([...data.steps.slice(i+1),...data.steps.slice(0,i)].find(s=>!settled(s))||{id:"fin"}).id}

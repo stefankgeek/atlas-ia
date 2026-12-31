@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 325 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 136 mots.
+Les 327 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 137 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -16,7 +16,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 - **[Modèles et moteur local](#theme-03_modeles)** : [Choisir et installer une IA locale](#catalogue), [Choisir la meilleure IA pour mon PC](#meilleure-ia), [Se servir d'une toute petite IA](#petite-ia), [Chercher une autre IA](#chercher-ia), [Les bits : la précision de ton IA](#bits-ia), [Ajouter une source d'IA](#sources-ia), [Le second moteur : Qwen4 et les IA en plusieurs fichiers](#second-moteur), [Utiliser une IA déjà sur un disque](#ajouter-gguf), [Mettre à jour mes IA](#maj-ia), [Garder les fichiers d'origine des IA](#fichiers-origine), [Mes IA installées](#mes-ia), [Retrouver mes IA sur un nouveau PC](#ia-nouveau-pc), [Copier une IA depuis un autre PC](#ia-autres-pc), [Choisir l'IA par défaut](#ia-par-defaut), [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi), [Donner une IA à un sujet](#ia-par-sujet), [Comparer deux IA](#comparer-ia), [Supprimer une IA du PC](#supprimer-ia), [Le moteur Ollama](#moteur-ollama), [Le matériel détecté](#materiel-detecte), [Choisir la carte graphique](#carte-graphique), [Vulkan ou ROCm pour les cartes AMD](#moteur-amd), [Économiser la mémoire de la carte](#economie-vram), [Mesurer la vitesse de l'IA](#mesurer-vitesse), [Installer un modèle précis](#installer-par-nom), [Contexte maximal](#contexte), [Réponse maximale](#reponse-maximale)
 - **[IA en ligne](#theme-04_en_ligne)** : [Autoriser ou couper les IA en ligne](#enligne-activer), [Ajouter la clé d'un hébergeur gratuit](#cle-hebergeur), [Le Routeur Atlas](#routeur), [Les limites gratuites](#quotas), [Les leçons apprises en ligne](#lecons)
 - **[Direction d'Atlas](#theme-05_direction)** : [Appliquer ma direction](#direction-activer), [La mission](#mission), [Les objectifs](#objectifs), [Les règles « Toujours » et « Jamais »](#regles), [Ton, longueur et franchise](#caractere), [L'autonomie d'Atlas](#autonomie-skills), [Envoyer ma direction aux IA en ligne](#direction-en-ligne), [Essayer et revenir en arrière](#direction-essayer)
-- **[Mémoire](#theme-06_memoire)** : [Comment Atlas apprend vraiment](#facons-apprendre), [Ajouter une connaissance](#ajouter-note), [Importer des documents](#importer-documents), [Retrouver, modifier ou supprimer une note](#filtrer-notes), [Trouver les fiches par leur contenu](#index-memoire), [Faire relire les fiches de savoir et les documents](#relire-memoire), [La mémoire personnelle](#souvenirs), [Ajouter un souvenir](#ajouter-souvenir), [Écrire mon propre style](#style-personnalise)
+- **[Mémoire](#theme-06_memoire)** : [Comment Atlas apprend vraiment](#facons-apprendre), [Ajouter une connaissance](#ajouter-note), [Écrire mes fiches de savoir-faire](#mes-fiches), [Faire écrire une fiche par une IA, ou en importer](#fiches-ia), [Importer des documents](#importer-documents), [Retrouver, modifier ou supprimer une note](#filtrer-notes), [Trouver les fiches par leur contenu](#index-memoire), [Faire relire les fiches de savoir et les documents](#relire-memoire), [La mémoire personnelle](#souvenirs), [Ajouter un souvenir](#ajouter-souvenir), [Écrire mon propre style](#style-personnalise)
 - **[Skills et agents](#theme-07_skills)** : [Trouver et activer un skill ou un agent](#skills-activer), [Faire relire les fiches en masse par ton IA](#relire-fiches), [Créer un skill ou un agent dans la discussion](#creer-discussion), [Écrire soi-même un skill ou un agent](#skill-creer), [Les skills, l'IA et les droits d'un agent](#creer-agent), [Choisir l'agent qui fait un travail](#agent-travail), [Essayer une fiche avant de l'ajouter](#essayer-fiche), [Ajouter un skill ou un agent depuis un fichier](#fiche-fichier), [Laisser Atlas créer ses skills tout seul](#evolution-skills), [Demander un skill ou un agent à Atlas](#demander-skill), [Skills conseillés pour un projet](#proposer-skills-projet), [Le choix automatique des skills](#choix-automatique), [Indexer les skills et agents](#index-skills), [Importer des skills depuis GitHub](#skills-github)
 - **[Studio et projets](#theme-08_studio)** : [Créer un programme avec le Studio](#studio-projet), [Corriger un code existant](#studio-corriger), [Demander l'avis d'autres PC](#studio-options), [Autoriser des bibliothèques externes](#studio-bibliotheques), [Retrouver un projet du Studio](#studio-resultats), [Docker, le bac à sable](#docker), [Créer et régler un projet](#projet-reglages), [Ajouter des fichiers à un projet](#projet-fichiers), [La mémoire d'un projet](#projet-memoire), [Exporter, importer ou archiver un projet](#projet-exporter)
 - **[Atelier PCB](#theme-08b_pcb)** : [Créer une carte électronique](#atelier-pcb), [Créer un PCB dans la discussion](#pcb-discussion), [Installer KiCad](#installer-kicad), [Partir d'une photo ou d'un dessin de schéma](#pcb-image), [Corriger un circuit](#pcb-corriger), [Trouver un composant parmi les 20 000 de KiCad](#pcb-bibliotheque), [Télécharger le catalogue du commerce](#pcb-catalogue), [Trouver les pièces de ta carte et leur prix](#pcb-acheter), [Simuler un circuit](#pcb-simulation), [Une simulation avec des pièces comme en vrai](#pcb-realiste), [Essayer un vrai programme Arduino, Pico ou ESP32](#pcb-programme), [Obtenir les fichiers Gerber](#pcb-gerber), [Circuits en 230 V ou avec une batterie au lithium](#pcb-danger)
@@ -55,14 +55,15 @@ Le guide « Premiers pas » t'emmène en six étapes : installer une IA, choisir
 - Ouvre « Paramètres », puis « Premiers pas ».
 - Suis l'étape affichée, ou appuie sur « Passer cette étape ».
 - Reviens quand tu veux : Atlas retient ce qui est déjà fait.
+- La dernière page range la suite en quatre thèmes : remplir sa mémoire, le laisser agir sur ton PC, créer avec lui, voir et régler ce qu'il fait. Appuie sur un titre pour l'ouvrir.
 
 **Exemple** : Sur un PC neuf, commence par l'étape 1. Les étapes 5 et 6 ont besoin d'une IA installée.
 
-**Conseil** : Si l'autonomie locale est active dans « Mode Professeur », l'étape 6 marche sans objectif et sans IA en ligne.
+**Conseil** : L'IA a des connaissances générales, mais la mémoire d'Atlas est vide au départ : il ne connaît ni toi, ni tes sujets. Donne-lui des documents, des sites, des fiches et des corrections. Si l'autonomie locale est active dans « Mode Professeur », l'étape 6 marche sans objectif et sans IA en ligne.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/premiers-pas.webp" alt="Capture : Par où commencer ?" width="264">
 
-Voir aussi : [Tout installer en une fois](#tout-installer) · [Choisir et installer une IA locale](#catalogue) · [Le niveau : Normal, Non censuré ou Extrême](#non-censure) · [Les objectifs](#objectifs)
+Voir aussi : [Tout installer en une fois](#tout-installer) · [Choisir et installer une IA locale](#catalogue) · [Comment Atlas apprend vraiment](#facons-apprendre) · [Écrire mes fiches de savoir-faire](#mes-fiches) · [Importer des documents](#importer-documents) · [Donner à Atlas l'accès total au PC](#acces-total) · [Les plugins d'Atlas](#plugins)
 
 <a name="menu"></a>
 ### Où se trouve chaque outil ?
@@ -76,7 +77,7 @@ Le menu de gauche a huit entrées : Assistant, Mes IA, Catalogue IA, Créations 
 - « Assistant » : discuter, confier un travail, tâches programmées, Studio, Atelier PCB, Savoir technique, Explorateur, Skills, Plugins, Connecteurs, Accès d'Atlas, Belles voix et Direction.
 - « Mes IA » : tes IA installées, « Qui fait quoi » et les IA en ligne. « Catalogue IA » : en installer une autre.
 - « Créations d'Atlas » : voir, éteindre ou supprimer ce qu'il a créé.
-- « Apprentissage » : mémoires, veille web, « Apprendre un site », Professeur, Examen, Tableau de notes, Réflexes et Atlas-MoE.
+- « Apprentissage » : mémoires, « Mes fiches », veille web, « Apprendre un site », Professeur, Examen, Tableau de notes, Réflexes et Atlas-MoE.
 - « Appareils connectés » : Mini-datacenter, le noyau, ton téléphone, disques, NAS, autres PC et Rig GPU.
 - « Laboratoire IA » : Labo sécurité, Laboratoire neuronal, intelligence évolutive et « Ses progrès ».
 - « Paramètres » : Premiers pas, Manuel, protection du PC, apparence, réparation, activité, Atlas Neural Live et réglages du moteur.
@@ -549,13 +550,14 @@ Une vue en 3D de tout ce qui existe et travaille dans Atlas. Chaque point est un
 - Un neurone qui clignote est né depuis moins de 24 heures. Le cadre en haut à gauche les compte et t'y emmène.
 - Une branche qui grossit pousse doucement ses voisines. Quand elle rétrécit, tout revient à sa place.
 - Chaque plugin installé a son point, relié à ses connecteurs. Il ne s'anime que s'il travaille. Éteint, c'est un anneau vide.
+- Pour voir le vrai nombre de neurones, choisis « Maximale » dans « Qualité » : un point pour un neurone. Le total est écrit sous le dessin.
 - Trop ou pas assez de skills ? Règle « Skills », en haut : de 300 à 2 000.
 - Les skills sont rangés par thème, avec leur nombre. Double-clique un thème pour en voir plus, ou tape un nom dans « Trouver un élément ».
 - En bas, chaque ligne est un échange réel. Clique dessus pour voir d'où il vient.
 
 **Exemple** : Tu lances l'index de la mémoire : des boules partent vers le disque, et les fiches s'allument une à une.
 
-**Conseil** : Windows ne compte pas ces transferts un par un. Les boules suivent l'occupation ou le débit mesuré : une boule n'est pas un paquet précis, et leur sens n'est pas mesuré. Pour le disque, Windows donne le débit de chaque programme, sans dire quel disque : Atlas le relie à celui où sont ses fichiers. Entre le processeur et la carte graphique, les boules suivent le moteur « Copy » de la carte ; si Windows ne le donne pas, le trait reste sans boule. Un réseau « en veille » entre deux tâches, c'est normal. Clique une couche pour lire son dernier relevé : une sortie non nulle ne prouve pas qu'elle est utile. Double-clique la table des notes ou des messages, ou « Mémoire cognitive ACEE », pour voir les éléments récents, sans leur texte. « Qualité » et « Skills » changent seulement le dessin : tout reste allumé et utilisable. Beaucoup de skills ralentissent un petit PC. Le thème d'un skill vient des mots de son nom, il peut se tromper. Ollama et llama.cpp ne disent pas quels experts ils choisissent : Atlas les montre en anneaux vides. Tes textes, tes mots de passe et tes codes sont masqués par « ·· ». La vue ne mesure rien quand elle est fermée ou cachée.
+**Conseil** : Windows ne compte pas ces transferts un par un. Les boules suivent l'occupation ou le débit mesuré : une boule n'est pas un paquet précis, et leur sens n'est pas mesuré. Pour le disque, Windows donne le débit de chaque programme, sans dire quel disque : Atlas le relie à celui où sont ses fichiers. Entre le processeur et la carte graphique, les boules suivent le moteur « Copy » de la carte ; si Windows ne le donne pas, le trait reste sans boule. Un réseau « en veille » entre deux tâches, c'est normal. Clique une couche pour lire son dernier relevé : une sortie non nulle ne prouve pas qu'elle est utile. Double-clique la table des notes ou des messages, ou « Mémoire cognitive ACEE », pour voir les éléments récents, sans leur texte. « Maximale » compte les réseaux créés par Atlas, et ceux des PC qui les partagent. Une grande IA comme Qwen a trop de neurones pour ça : ses points sont ses couches et ses experts. Au-delà de 300 000 neurones, ou sans carte graphique, un point en représente plusieurs, et c'est écrit sous le dessin. « Qualité » et « Skills » changent seulement le dessin : tout reste allumé et utilisable. Beaucoup de skills ralentissent un petit PC. Le thème d'un skill vient des mots de son nom, il peut se tromper. Ollama et llama.cpp ne disent pas quels experts ils choisissent : Atlas les montre en anneaux vides. Tes textes, tes mots de passe et tes codes sont masqués par « ·· ». La vue ne mesure rien quand elle est fermée ou cachée.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/neural-live.webp" alt="Capture : Atlas Neural Live : voir Atlas travailler en 3D" width="620">
 
@@ -602,6 +604,7 @@ Chaque PC relié apparaît à côté du tien, avec sa propre petite 3D : process
 - Un bloc par PC : « En ligne », « Au travail » ou « Éteint ». Clique un bloc pour aller à sa 3D.
 - Double-clique ce PC pour voir ses cœurs, ses thèmes de skills et ses types de fiches.
 - Un PC éteint devient gris et garde sa dernière 3D connue.
+- « 3D vide » dans son bloc : la phrase dit quoi faire. Le plus souvent, il faut répondre à la question du partage sur les deux PC.
 
 **Exemple** : « PC-salon · Au travail », avec une carte graphique à 71 %.
 
@@ -2530,6 +2533,48 @@ La mémoire locale contient tes notes et tes documents. Atlas y cherche les pass
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/ajouter-note.webp" alt="Capture : Ajouter une connaissance" width="620">
 
 Voir aussi : [Importer des documents](#importer-documents) · [La mémoire personnelle](#souvenirs) · [La case Mémoire](#memoire-chat)
+
+<a name="mes-fiches"></a>
+### Écrire mes fiches de savoir-faire
+
+Une fiche explique comment faire une chose, étape par étape. Atlas la donne à ton IA quand ta question en parle, et la cite sous sa réponse.
+
+**Pourquoi ?** L'IA a des connaissances générales, mais elle ne connaît pas ta façon de faire. Tes fiches comblent ce manque.
+
+**Comment faire**
+
+- Ouvre « Apprentissage », puis « Mes fiches ».
+- Donne le sujet, dis quand s'en servir et écris une étape par ligne. « À éviter » et « Comment vérifier » sont facultatifs.
+- Appuie sur « Enregistrer la fiche » : Atlas s'en sert dès ta prochaine question.
+- Plus bas, chaque fiche a ses boutons « Modifier », « Éteindre » et « Supprimer ».
+
+**Exemple** : Après cette fiche, demande « ma buse est bouchée, que faire ? » avec la case « Mémoire » cochée.
+
+**Conseil** : Mets dans le sujet les mots de tes futures questions. Une fiche par sujet marche mieux qu'une très longue. Si une fiche semblable existe, Atlas te prévient avant d'enregistrer. « Supprimer » efface pour de bon ; « Éteindre » garde la fiche sans s'en servir. Une fiche reste sur ce PC : le partage entre tes PC ne l'envoie pas. N'y écris pas de mot de passe.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/mes-fiches.webp" alt="Capture : Écrire mes fiches de savoir-faire" width="620">
+
+Voir aussi : [Faire écrire une fiche par une IA, ou en importer](#fiches-ia) · [Ajouter une connaissance](#ajouter-note) · [La case Mémoire](#memoire-chat) · [Créer un skill ou un agent dans la discussion](#creer-discussion)
+
+<a name="fiches-ia"></a>
+### Faire écrire une fiche par une IA, ou en importer
+
+Tu n'as pas à remplir les cases toi-même : ton IA peut le faire, ou une autre IA avec le prompt prêt à copier.
+
+**Comment faire**
+
+- « Écrire avec mon IA » : explique avec tes mots, appuie sur « Préparer la fiche », relis, puis enregistre.
+- « Autre IA ou fichiers » : écris ton sujet, appuie sur « Copier le prompt » et donne-le à l'autre IA. Colle sa réponse, puis « Ranger dans les cases ».
+- « Importer des fichiers » : texte, Markdown, Word, PDF ou JSON. Un fichier peut contenir plusieurs fiches, chacune avec sa ligne « Sujet : » et ses « Étapes : ».
+- Relis chaque fiche reçue, puis appuie sur « C'est vérifié ».
+
+**Exemple** : Écris « quand la buse est bouchée, je la chauffe, je retire le fil et je passe l'aiguille » : ton IA en fait trois étapes.
+
+**Conseil** : Une IA peut se tromper ou inventer. Une fiche venue d'ailleurs reste « à vérifier » : Atlas s'en sert, mais le signale à ton IA et ne s'entraîne pas dessus. Une fiche semblable à une autre n'est pas ajoutée : « Comparer et choisir » te laisse décider. N'écris rien de privé dans une IA en ligne.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/fiches-ia.webp" alt="Capture : Faire écrire une fiche par une IA, ou en importer" width="620">
+
+Voir aussi : [Écrire mes fiches de savoir-faire](#mes-fiches) · [Importer des documents](#importer-documents) · [Apprendre un site entier](#apprendre-site)
 
 <a name="importer-documents"></a>
 ### Importer des documents
@@ -6880,7 +6925,8 @@ Voir aussi : [Les plugins d'Atlas](#plugins) · [La case Plugins](#connecteurs-c
 | [Examen scellé](#ia-se-developpe) | Questions jamais utilisées pour apprendre. Elles servent seulement à noter un réseau. |
 | [Extrême](#extreme) | Bouton de « Configuration » : l'apprentissage web et la lecture des sites travaillent en permanence, même quand tu te sers du PC. |
 | [Fiche d'erreur](#corriger-atlas) | Une question, ta correction et rien d'autre. Atlas la relit quand la même question revient. |
-| [Fiche de savoir-faire](#apprendre-site-suivi) | Résumé écrit par Atlas après la lecture d'un site : pannes, causes, mesures, solutions et sources. |
+| [Fiche à vérifier](#fiches-ia) | Fiche venue d'une autre IA ou d'un fichier, que tu n'as pas encore validée. Atlas le signale à ton IA. |
+| [Fiche de savoir-faire](#mes-fiches) | Explique comment faire une chose. Tu peux en écrire, et Atlas en tire des sites qu'il lit. |
 | [Fiche technique (datasheet)](#savoir-technique) | Document du fabricant qui donne les valeurs et les limites d'un composant. |
 | [Fichier .env](#jeton-github) | Fichier texte qui garde tes clés et des réglages, sur ton PC. |
 | [Fusion (mélange de modèles)](#melanger-ia) | Calcul d'une IA à partir des neurones de deux IA de la même famille. |

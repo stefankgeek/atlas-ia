@@ -29,7 +29,7 @@ const plugins=(()=>{
   }
   const values=form=>form?Object.fromEntries([...form.querySelectorAll("input")].filter(i=>i.value.trim()).map(i=>[i.dataset.key,i.value.trim()])):{};
 
-  // ---------- Mes plugins
+  // ---------- plugins installés
   function mine(p){
     const card=el("article","connector-card plugin-card"),head=el("div","connector-head"),name=el("div"),[label,cls]=STATE[p.state]||STATE.eteint,[checked,tip,look]=CHECK[p.check]||CHECK[""];
     name.append(el("strong","",p.title),el("small","",p.origin+" · version "+p.version+(p.uses?" · "+plural(p.uses,"utilisation"):"")));

@@ -22,7 +22,7 @@ from pathlib import Path
 
 from .background import Job, Stopped
 from .mesdonnees import INDEX_BACK
-from .memory import ASKING, LIGHT, STOP, subject
+from .memory import ASKING, LIGHT, MINE, PENDING, STOP, subject
 from .worker import secure_write
 
 MODEL, MODEL_SIZE = "embeddinggemma", "622 Mo"
@@ -30,7 +30,7 @@ DIM = 512                               # le modèle permet de garder le début 
 FEW, MANY = 3, 8                        # passages lus par document importé ; par fiche, page ou note
 BATCH = 8
 READ = 20000                            # caractères lus pour la carte d'un texte
-SHEETS = ("savoir-faire", "leçon en ligne", "experience projet")
+SHEETS = (MINE, PENDING, "savoir-faire", "leçon en ligne", "experience projet")
 PAGES = ("web automatique", "source web")
 LOW, HIGH = 0.20, 0.36                  # sens : en dessous, hors sujet même avec des mots communs ; au-dessus, bon même sans mot commun
 METHOD = f"1:{FEW}/{MANY}:{DIM}:int8"      # découpage, dimension et type des vecteurs : tout changement les fait recalculer
