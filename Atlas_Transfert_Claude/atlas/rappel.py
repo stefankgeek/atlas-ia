@@ -9,7 +9,7 @@ Un « dossier » est un dossier importé dont le nom contient un mot de la deman
 """
 import re
 
-from .memory import LIGHT, NOISE, subject
+from .memory import LIGHT, NOISE, PENDING, subject
 
 MIN_FOLDER = 5              # documents pour parler d'un dossier
 TURNS = 14                  # demandes relues pour retrouver le projet dont on parle
@@ -194,6 +194,9 @@ def trial(memory, text):
          "sens": round(100 * near[h["id"]]) if h["id"] in near else None} for h in hits]}
 
 
+UNSURE = " (fiche pas encore vérifiée par la personne : dis-le si tu t'en sers)"
+
+
 def block(memory, hits, found, room, user=""):
     """Texte pour l'IA. ``room`` : caractères disponibles, partagés entre les extraits."""
     if not hits:
@@ -204,7 +207,7 @@ def block(memory, hits, found, room, user=""):
         head += f"\nLa mémoire contient {found['nombre']} documents dans le dossier « {found['mot']} », dont : " + ", ".join(names) \
             + ".\nS'il te manque l'un d'eux, donne son nom exact à la personne et propose de le relire."
     share = max(1000, min(2600, (room - len(head)) // len(hits)))
-    return "\n\n".join([head] + [f"[M{i + 1}] {h['title']}\n{memory.wider(h, share)}" for i, h in enumerate(hits)])
+    return "\n\n".join([head] + [f"[M{i + 1}] {h['title']}{UNSURE if h.get('kind') == PENDING else ''}\n{memory.wider(h, share)}" for i, h in enumerate(hits)])
 
 
 def near(titles, user, limit=12):

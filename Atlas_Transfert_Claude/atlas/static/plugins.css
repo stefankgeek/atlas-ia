@@ -7,8 +7,8 @@
 .plugin-more summary{cursor:pointer;font-size:13px}
 .plugin-keys{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
 .plugin-keys .field{flex:1;min-width:220px}
-.plugins-tools{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}
-.plugins-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.plugins-tools{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;align-items:end}
+.plugins-tools .info{margin-bottom:8px}
 #plugins-job{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 #plugins-job.hidden{display:none}
 #plugins-step{flex:1;min-width:200px}
@@ -21,4 +21,6 @@
 .plugin-line small{color:var(--sub);font-size:12px}
 .plugin-line button[aria-pressed=true]{font-weight:700;text-decoration:underline}
 @media(max-width:700px){.plugins-tools{grid-template-columns:1fr}}
-#plugins-add>.field,#plugins-add>.button-row,#plugins-mine>.button-row,#plugins-find>.panel{margin-block:10px}
+#plugins-add>.field,#plugins-add>.button-row,#plugins-find>.panel{margin-block:10px}
+#plugins-mine,#plugins-find{margin-top:18px}
+#plugins-mine .plugins-list{margin-top:8px}

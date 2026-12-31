@@ -138,6 +138,7 @@ class Live:
         self.density = "auto"
         self.cards, self.trace, self.grains, self.halo, self.pale = "", set(), {}, {}, set()
         self.moved, self.looked = {}, None              # débit de chaque programme ; dernière lecture par un écran
+        self.empty = {}                                 # autres PC sans 3D : {point: pourquoi}
         self.births, self.known = {}, None              # réseaux créés par Atlas : le résumé, et ceux déjà vus
 
     # ------------------------------------------------------------------ lectures lentes, hors de l'affichage
@@ -884,20 +885,23 @@ class Live:
 
     def _others(self, m, devices):
         """Chaque PC relié, avec sa propre petite 3D. Sans carte reçue (Atlas plus ancien, ou simple programme de calcul), seulement ce que le mini-datacenter mesure."""
-        exchange, rows = self.state.parc.exchange, {d["id"]: d for d in devices if d["via"] == "parc" and d["kind"] == "pc"}
+        exchange, rows = self.state.parc.exchange, {d["id"]: d for d in devices if d["via"] == "parc" and (d["kind"] in ("pc", "portable") or d["id"] in self.state.parc.exchange.maps)}   # v0.79.2 : un PC avec batterie ou onduleur est « portable »
+        self.empty = {}
         for link, name, on, here, _ in exchange.linked():
             if link == "chez":
                 rows[link] = {"id": link, "name": name, "cpu": None, "gpu": None, "ram": None, "vram": None, "connected": on and here, "state": "pret" if on and here else "absent", "label": "Connecté" if on and here else "Pas connecté", "work": "", "facts": []}
         for i, d in rows.items():
             root, (at, card) = "dev:" + i, exchange.maps.get(i, (0, {}))
             fresh, on = time.time() - at < 150, d["connected"]
-            card = card if on is False or fresh else {**card, **dict.fromkeys(("cpu", "gpu", "ram", "vram")), "coeurs": []}
+            card = card if not card or not on or fresh else {**card, **dict.fromkeys(("cpu", "gpu", "ram", "vram")), "coeurs": []}
             has, off = card.get("nombres", {}), None if on else "h"
+            if on and not card:                            # v0.79.2 : dire quoi faire, au lieu d'un PC vide sans explication
+                self.empty[root] = exchange.why_empty(i)
             now = {k: d.get(k) if d.get(k) is not None else card.get(k) if fresh else None for k in ("cpu", "gpu", "ram", "vram")}
             top = max([v for v in (now["cpu"], now["gpu"]) if v is not None] or [None], key=lambda v: v or 0)
             busy = on and (d["state"] == "calcule" or fresh and card.get("travaille"))
             m.node(root, "pcs", "Ordinateur relié", d["name"], None, 0, None if top is None or not on else top / 100, off or ("a" if busy else "v"), 1, facts=[("État", ("Au travail" if busy else d["label"])), *([("Travail", d["work"])] if d["work"] else []), *[("Mesuré", f) for f in d.get("facts") or []],
-                   ("Sa 3D", "reçue " + time.strftime("le %d/%m à %H:%M", time.localtime(at)) if card else "pas encore reçue : il faut Atlas 0.78 ou plus sur ce PC, et au moins un type partagé dans « Mes appareils »"), ("Contenu", "des nombres seulement, pour ce que ce PC accepte de partager")],
+                   ("Sa 3D", "reçue " + time.strftime("le %d/%m à %H:%M", time.localtime(at)) if card else "pas encore reçue. " + self.empty.get(root, "Ce PC est éteint.")), ("Contenu", "des nombres seulement, pour ce que ce PC accepte de partager")],
                    bars=[("CPU", now["cpu"]), ("GPU", now["gpu"]), ("RAM", now["ram"]), ("VRAM", now["vram"])])
             m.link("s:reseau" if i == "chez" else "s:parc", root, 4)
             wide = any(k == root or k.startswith(root + "/") for k in self.open if self._opened(k))
@@ -1055,7 +1059,7 @@ class Live:
             counts = {k: sum(n["s"] == k for n in m.nodes) for k in STATES}
             out = {"version": self.version, "time": time.time(), "a": [number(n["a"]) for n in m.nodes], "s": "".join(n["s"] for n in m.nodes), "w": [number(n["w"]) for n in m.nodes], "l": [number(w) for w in m.links.values()],
                    "count": BUS.count, "events": BUS.since(max(after, BUS.count - KEEP)) if after <= BUS.count else BUS.since(0), "totals": {"nodes": len(m.nodes), **counts, "unknown": sum(n["a"] is None for n in m.nodes)}, "notes": self.notes, "births": self.births, "cost": round(self.cost, 1)}
-            out["resources"] = [{"id": n["id"], "name": n["n"], "state": STATES[n["s"]], "bars": [[k, None if v is None or n["s"] == "h" else round(v, 1)] for k, v in n["b"]]}
+            out["resources"] = [{"id": n["id"], "name": n["n"], "state": STATES[n["s"]], "why": self.empty.get(n["id"], ""), "bars": [[k, None if v is None or n["s"] == "h" else round(v, 1)] for k, v in n["b"]]}
                                 for n in m.nodes if n["id"] in ("cpu", "ram") or n["id"].startswith(("gpu:", "vram:", "dev:")) and "/" not in n["id"]]
             out["density"] = self.density
             place = lambda rows: {str(m.index[k]): v for k, v in rows.items() if k in m.index}

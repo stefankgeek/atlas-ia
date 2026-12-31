@@ -39,8 +39,8 @@ En cas de doute, suis le [guide d'installation](Atlas_Transfert_Claude/GUIDE_INS
 Dans **Paramètres**, « Premiers pas » te guide en six étapes : installer une IA, choisir sa liberté de parole, essayer une IA gratuite en ligne, écrire ton objectif, passer
 un premier examen et lancer une première leçon. Rien ne démarre sans un clic, et chaque étape peut être passée.
 
-**La mémoire d'Atlas est vide au départ.** L'IA a des connaissances générales, mais elle ne connaît ni toi, ni tes sujets. Donne-lui [des documents](docs/MANUEL.md#importer-documents),
-[des sites](docs/MANUEL.md#apprendre-site), [des thèmes à suivre](docs/MANUEL.md#veille) et [des corrections](docs/MANUEL.md#corriger-atlas) : la dernière page du guide y mène.
+**La mémoire d'Atlas est vide au départ.** L'IA a des connaissances générales, mais elle ne connaît ni toi, ni tes sujets. Donne-lui [tes propres fiches](docs/MANUEL.md#mes-fiches),
+[des documents](docs/MANUEL.md#importer-documents), [des sites](docs/MANUEL.md#apprendre-site), [des thèmes à suivre](docs/MANUEL.md#veille) et [des corrections](docs/MANUEL.md#corriger-atlas) : la dernière page du guide y mène.
 
 - **Il manque un composant ?** Ouvre « Vérifier & réparer », puis « Tout installer ». Tu coches ce que tu veux, tu valides une fois.
 - **Une question sur un réglage ?** Ouvre « Manuel » et écris-la en français courant. La réponse est immédiate et n'utilise aucun modèle.
@@ -72,7 +72,7 @@ La liste complète, écran par écran : [toutes les fonctions d'Atlas](docs/FONC
 - **Des réponses gardées** : [garde une réponse](docs/MANUEL.md#garder-reponse), et la même question la redonne tout de suite.
 - **En jaune citron dans la 3D** : chaque route a son point dans [Neural Live](docs/MANUEL.md#neural-live-couleurs), avec le temps gagné.
 
-Versions d'avant : [résumé de la 0.64 à la 0.79](docs/ANCIENNES_NOUVEAUTES.md) et [historique complet](Atlas_Transfert_Claude/HISTORIQUE.md).
+Versions d'avant : [résumé de la 0.64 à la 0.80](docs/ANCIENNES_NOUVEAUTES.md) et [historique complet](Atlas_Transfert_Claude/HISTORIQUE.md).
 
 ## Quelle IA pour ton PC ?
 

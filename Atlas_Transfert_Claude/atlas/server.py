@@ -60,7 +60,7 @@ from .neural_live import paquets
 
 STATIC = Path(__file__).parent / "static"
 DATA = Path(os.getenv("LOCALAPPDATA", Path.home() / ".local/share")) / "Atlas IA Local"
-SCREEN = ("/app.js","/dossiers.js","/code.js","/agent.js","/acces.js","/telecharger.js","/atelier.js","/savoir.js","/puce.js","/parc.js","/voisins.js","/copies.js","/distance.js","/noyau.js","/creations.js","/creations.css","/erreurs.js","/relire.js","/sens.js","/puissance.js","/puissance.css","/plugins.js","/plugins.css","/neural.js","/neural-page.js","/style.css","/themes.css","/atelier.css","/parc.css","/noyau.css","/neural.css")   # fichiers de l'interface
+SCREEN = ("/app.js","/dossiers.js","/code.js","/agent.js","/acces.js","/telecharger.js","/atelier.js","/savoir.js","/puce.js","/parc.js","/voisins.js","/copies.js","/distance.js","/noyau.js","/creations.js","/creations.css","/fiches.js","/erreurs.js","/relire.js","/sens.js","/puissance.js","/puissance.css","/plugins.js","/plugins.css","/neural.js","/neural-page.js","/style.css","/themes.css","/atelier.css","/parc.css","/noyau.css","/neural.css")   # fichiers de l'interface
 PUCE = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'"   # puces imitées : du calcul, sans aucun accès au réseau ni aux données
 QUIET = {"/api/neural","/api/neural/window","/api/neural/find","/api/neural/titre"}   # Atlas Neural Live ne se montre pas lui-même
 MAX_BODY = 36 * 1024 * 1024   # fichiers joints de 25 Mo encodés en base64
@@ -223,6 +223,8 @@ class State:
         self.plus.phone.brain=self.parc.page_model
         from .briques import Briques
         self.briques=Briques(self)   # v0.63.0 : « Créations d'Atlas »
+        from .fiches import Sheets
+        self.fiches=Sheets(self)     # v0.80.0 : « Mes fiches »
         from .noyau import Core
         self.core=Core(self)   # v0.49.0 : ce PC, ses appareils et ce qu'ils font
         from .neural_live.carte import Live
@@ -795,6 +797,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(self.state.parc.get(path[len("/api/parc"):].strip("/"),{k:v[0] for k,v in query.items()}))
             elif path == "/api/creations" or path.startswith("/api/creations/"):
                 self.json(self.state.briques.get(path[len("/api/creations"):].strip("/"),{k:v[0] for k,v in query.items()}))
+            elif path == "/api/fiches" or path.startswith("/api/fiches/"):
+                self.json(self.state.fiches.ask(path[len("/api/fiches"):].strip("/"),{k:v[0] for k,v in query.items()}))
             elif path == "/api/notes":
                 came=self.state.parc.exchange.origins()     # v0.75.0 : PC d'où vient chaque texte
                 self.json([{**n,"de":came[n["id"]]} if n["id"] in came else n for n in self.state.memory.list_notes()])
@@ -825,6 +829,8 @@ class Handler(BaseHTTPRequestHandler):
             elif path.startswith("/api/plus/"):
                 r=self.state.plus.post(path[len("/api/plus/"):],data)
                 self.json({"error":"Adresse inconnue."} if r is None else r,404 if r is None else 200)
+            elif path.startswith("/api/fiches/"):
+                self.json(self.state.fiches.post(path[len("/api/fiches/"):],data))
             elif path.startswith("/api/creations/"):
                 self.json(self.state.briques.post(path[len("/api/creations/"):],data))
             elif path.startswith("/api/parc/"):

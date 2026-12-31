@@ -256,8 +256,8 @@ Pour créer les tiens, écris « Crée un agent qui relit mes devis » dans la d
 
 | Fonction | Ce qu'elle fait |
 |---|---|
-| [Mes plugins](MANUEL.md#plugins) | Allumer, éteindre, mettre à jour, revenir en arrière ou retirer, avec l'état réel de chacun. |
-| [Découvrir](MANUEL.md#plugins-decouvrir) | Plus de 400 plugins dans 25 domaines, avec éditeur, version, compte demandé et ce qui est vérifié ou non. |
+| [Gérer](MANUEL.md#plugins) | Allumer, éteindre, mettre à jour, revenir en arrière ou retirer, avec l'état réel de chacun. |
+| [Trouver](MANUEL.md#plugins-decouvrir) | Plus de 400 plugins dans 25 domaines, avec éditeur, version, compte demandé et ce qui est vérifié ou non. |
 | [Ajouter](MANUEL.md#plugins-ajouter) | Un plugin à toi, au format Claude ou Codex : `.zip`, dossier du PC ou du NAS, adresse GitHub. |
 | [Dans la discussion](MANUEL.md#plugins-chat) | Atlas propose le plugin utile, montre lequel a servi, et garde un savoir-faire si tu confirmes la réussite. |
 
@@ -425,6 +425,8 @@ elles ne modifient pas le modèle.
 | [Ajouter un souvenir](MANUEL.md#ajouter-souvenir) | Écris-le ici, ou commence un message par « Retiens que ». |
 | [Style personnalisé](MANUEL.md#style-personnalise) | Ta propre consigne, utilisée par le style « Personnalisé ». |
 | [Ajouter une connaissance](MANUEL.md#ajouter-note) | Une note avec un titre, retrouvée quand elle est utile. |
+| [Mes fiches](MANUEL.md#mes-fiches) | Écris tes propres savoir-faire, étape par étape. Atlas les suit quand ta question en parle. Tu peux les modifier, les éteindre ou les supprimer. |
+| [Fiches écrites par une IA](MANUEL.md#fiches-ia) | Ton IA range tes explications, ou une autre IA répond à un prompt prêt à copier. Les fiches reçues restent « à vérifier » jusqu'à ta validation. |
 | [Importer des documents](MANUEL.md#importer-documents) | Garde tes documents, ou un dossier entier avec ses sous-dossiers, en mémoire pour toutes les conversations. |
 | [Retrouver une note](MANUEL.md#filtrer-notes) | Filtre, modifie ou supprime ce qui est enregistré. |
 | [Index du contenu](MANUEL.md#index-memoire) | Atlas retrouve tes textes par les mots et par le sens, d'après leur contenu et non leur nom. Un petit modèle local, téléchargé seulement avec ton accord, relie le français au code et à l'anglais. |
@@ -620,7 +622,7 @@ Un second système, **expérimental**, à côté du modèle de langage. Ses rés
 | [Extrême](MANUEL.md#extreme) | Apprentissage web et lecture des sites en permanence, même quand tu te sers du PC. |
 | [Protection du PC](MANUEL.md#protection-pc) | Met le travail de fond en attente si la mémoire vive manque, et arrête Atlas si la carte graphique chauffe trop. |
 | [Tout arrêter](MANUEL.md#tout-arreter) | Coupe tout ce que fait Atlas et libère la mémoire, jusqu'à « Reprendre ». |
-| [Atlas Neural Live](MANUEL.md#neural-live) | Atlas en 3D et en direct : processus, cœurs, carte graphique, IA, experts, mémoire, appareils et paquets. Des boules de transfert montrent le travail du processeur, de la carte graphique et du disque. Le cœur d'Atlas est doré, et ses neurones clignotent pendant 24 heures après leur naissance. Les branches se poussent quand l'une grossit. Le chemin de la réponse, l'index, le lexique et les travaux bloqués se voient. Chaque PC relié a sa propre 3D. Les skills et agents nombreux sont réunis par thème. Uniquement du mesuré. Dans Atlas ou dans sa propre fenêtre, aux couleurs du thème choisi. |
+| [Atlas Neural Live](MANUEL.md#neural-live) | Atlas en 3D et en direct : processus, cœurs, carte graphique, IA, experts, mémoire, appareils et paquets. Des boules de transfert montrent le travail du processeur, de la carte graphique et du disque. Le cœur d'Atlas est doré, et ses neurones clignotent pendant 24 heures après leur naissance. En qualité « Maximale », un point vaut un neurone. Les branches se poussent quand l'une grossit. Le chemin de la réponse, l'index, le lexique et les travaux bloqués se voient. Chaque PC relié a sa propre 3D. Les skills et agents nombreux sont réunis par thème. Uniquement du mesuré. Dans Atlas ou dans sa propre fenêtre, aux couleurs du thème choisi. |
 | [Couleurs et chemin de la réponse](MANUEL.md#neural-live-couleurs) | Lire les couleurs de la 3D et suivre ce que l'IA a reçu. |
 | [Tes autres PC en 3D](MANUEL.md#neural-live-pc) | Chaque PC relié a sa propre 3D à côté de la tienne. |
 | [Le noyau](MANUEL.md#noyau) | Ton PC et tes appareils un par un : connecté ou non, télécommande ou calcul, charge, agent et skill en cours. |
