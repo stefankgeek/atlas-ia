@@ -174,12 +174,9 @@ class BranchTests(Base):
         self.assertIn(["Bloqué", "Modèle absent."], d["detail"]["facts"])
         self.assertEqual(d["grains"][str(index)], [3, 1])
 
-    def test_reglage_des_skills(self):
+    def test_plus_de_reglage_des_skills(self):
         self.library(6000)
-        for value, (few, _) in carte.WANTED.items():
-            self.assertEqual(len(self.cards(self.full(cards=value))), few)
-        self.assertEqual(len(self.cards(self.full(cards="99999"))), few)    # inconnu : le réglage ne bouge pas
-        self.assertEqual(len(self.cards(self.full())), 600)
+        self.assertEqual(len(self.cards(self.full())), 600)                 # la qualité décide seule
         BUS.trail(["skill:lib:x/5999", "s:moteur"])
         self.assertIn("skill:lib:x/5999", self.names(self.full()))
 
