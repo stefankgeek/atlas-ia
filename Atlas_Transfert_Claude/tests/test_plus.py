@@ -355,7 +355,7 @@ class ServerTests(Base):
         self.assertEqual((d["state"], d["summary"], (work / "a.txt").read_text()), ("termine", "Fait.", "salut"), d)
         self.post("/api/plus/agent/judge", {"id": rid, "good": True})
         self.assertEqual(self.get("/api/plus/agent")["methods"][0]["good"], True)
-        self.assertEqual([t["examples"] for t in self.get("/api/plus/reflexes")["tasks"]], [0, 1, 1, 0])
+        self.assertEqual([t["examples"] for t in self.get("/api/plus/reflexes")["tasks"]], [0, 1, 1, 0, 0])
         self.assertTrue(any(n["kind"] == "fin" for n in self.get("/api/plus/avis?n=0")["rows"]))
         self.post("/api/plus/agent/undo", {"id": rid})
         self.assertFalse((work / "a.txt").exists())

@@ -65,12 +65,12 @@ un premier examen et lancer une première leçon. Rien ne démarre sans un clic,
 
 La liste complète, écran par écran : [toutes les fonctions d'Atlas](docs/FONCTIONS.md).
 
-## Nouveautés de la 0.80 (expérimentale)
+## Nouveautés de la 0.81 (expérimentale)
 
-- **[Mes fiches](docs/MANUEL.md#mes-fiches)** : écris tes propres savoir-faire, étape par étape. Atlas s'en sert dès ta question suivante.
-- **[Une IA peut les écrire](docs/MANUEL.md#fiches-ia)** : la tienne, à partir de tes explications, ou une autre avec un prompt prêt à copier. Tu peux aussi en importer plusieurs d'un coup.
-- **Tu gardes la main** : doublons signalés, fiches reçues « à vérifier », et trois boutons pour modifier, éteindre ou supprimer.
-- **[Tous les plugins dans une seule fenêtre](docs/MANUEL.md#plugins)** : la liste s'affiche dès l'ouverture, ceux que tu as installés en haut.
+- **Atlas trace ses propres routes** : il mesure chaque étape d'une réponse, [essaie un chemin plus court](docs/MANUEL.md#routes) et le garde seulement s'il est vraiment plus rapide.
+- **Tu vois où passe le temps** : le détail est sous chaque réponse, et la durée habituelle de chaque étape dans « Réflexes ».
+- **Des réponses gardées** : [garde une réponse](docs/MANUEL.md#garder-reponse), et la même question la redonne tout de suite.
+- **En jaune citron dans la 3D** : chaque route a son point dans [Neural Live](docs/MANUEL.md#neural-live-couleurs), avec le temps gagné.
 
 Versions d'avant : [résumé de la 0.64 à la 0.79](docs/ANCIENNES_NOUVEAUTES.md) et [historique complet](Atlas_Transfert_Claude/HISTORIQUE.md).
 

@@ -10,6 +10,7 @@ import threading
 import time
 import urllib.error
 import urllib.request
+from collections import deque
 from pathlib import Path
 
 from . import place, suites
@@ -254,7 +255,7 @@ class Engine(Installer):
         self.download = {"active": False, "text": "", "progress": 0}
         self.hw = hardware()
         self.hw_at = time.monotonic()
-        self.last_metrics = {}
+        self.last_metrics, self.calls = {}, deque(maxlen=20)
         self.tight = place.Tight()
         self.benchmark_result = {}
         self.generation_lock = threading.Lock()
@@ -500,6 +501,7 @@ class Engine(Installer):
                 tries, fallback = 0, None
         return result()
 
+    calls = deque(maxlen=20)          # v0.81.0 : durées des derniers appels, voir chat()
     SPENT = ("eval_count", "eval_duration", "total_duration", "load_duration")
 
     STOPPED = "[Réponse arrêtée par l'utilisateur.]"
@@ -722,6 +724,8 @@ class Engine(Installer):
                         raise
             if final is None:
                 raise OllamaError("Le modèle a refusé la requête.")
+            # v0.81.0 : chaque appel d'une réponse, pour le chronomètre des routes. Les suites d'une longue réponse n'y sont pas.
+            self.calls.append({"json": bool(json_mode), "load": int(final.get("load_duration", 0) or 0) / 1e9, "read": int(final.get("prompt_eval_duration", 0) or 0) / 1e9})
             self.last_thinking = getattr(self, "gen_thinking", "") if think else ""
             self.last_tool_calls = list(getattr(self, "gen_tool_calls", []) or [])
             if self.last_tool_calls:
@@ -837,6 +841,26 @@ class Engine(Installer):
                 return
             self.make_room(name)
             with request("/api/generate", {"model": name, "stream": False, "keep_alive": "30m"}, timeout=600):
+                pass
+
+    def holds(self, name, ctx):
+        """L'IA est déjà en mémoire avec assez de contexte : il n'y a rien à préparer. En cas de doute, vrai."""
+        if self.is_llama(name):
+            return True
+        try:
+            with request("/api/ps", timeout=3) as r:
+                return any(m.get("name") == name and int(m.get("context_length") or ctx) >= ctx for m in json.load(r).get("models") or [])
+        except (OllamaError, OSError, ValueError):
+            return True
+
+    def prepare(self, name, ctx):
+        """v0.81.0 : charge l'IA avec les réglages exacts de la réponse qui va suivre ; avec d'autres, le moteur la rechargerait."""
+        with self.generation_lock:
+            payload = {"model": name, "messages": [], "options": {"num_ctx": ctx, **({"num_thread": self.threads()} if self.threads() else {})}}
+            options = self.tight.get(name) or self._fit(payload)[0]
+            self.make_room(name)
+            keep = {} if self.hub is None or self.hub.mode == "equilibre" else {"keep_alive": "2m" if self.hub.mode == "eco" else "30m"}
+            with request("/api/generate", {"model": name, "stream": False, "options": {**payload["options"], **options}, **keep}, timeout=300):
                 pass
 
     def release_ollama(self):

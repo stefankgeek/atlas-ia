@@ -37,6 +37,8 @@ from .rig import get_config as rig_config,save_config as save_rig,status as rig_
 from .skills import Library
 from .skill_import import Importer
 from .skill_select import Selector, context_block
+from . import comprehension
+from .routes import Clock, KINDS, key
 from .skill_evolution import Evolver
 from . import rappel
 from .relecture import Reviewer
@@ -210,6 +212,7 @@ class State:
         from .plus import Plus
         from .telechargement import Downloads
         self.downloads=Downloads(path,self.files,self.projects)   # v0.44.0 : normal ou compressé, dossier choisi
+        self.routes=None
         self.plus=Plus(self)   # v0.36.0 : agent, tâches, réflexes, Google, navigateur, téléphone, PC
         self.explorer.told=self.plus.notices.add
         self.agent=self.plus.agent;self.pc_sorter=self.plus.sorter
@@ -276,6 +279,38 @@ class State:
         answer="\n\n".join(p.relative_to(root).as_posix()+" :\n```\n"+p.read_text(encoding="utf-8",errors="replace").strip()+"\n```" for p in files)
         self.lessons.add("Écris en "+RUNTIMES[report["runtime"]]["label"]+" : "+report["spec"],answer,source="studio",provider=online["provider"],
                          model=online["label"],verified=True,trainable=bool(online.get("trainable")) and not report.get("initial_code"))
+
+    # ------------------------------------------------------------------ v0.81.0 : routes
+    def answer_setup(self,cid,model,data):
+        """Empreinte de ce qui change une réponse : IA, ton, direction, souvenirs, projet. Un seul changement, et la réponse gardée ne sert plus."""
+        return key(model,data.get("persona","general"),self.direction.context(online=False,limit=4000)[0],self.personal.context(private=True),self.projects.project_of(cid) or "",bool(data.get("skills_mode","auto")!="off"))
+
+    def keep_answer(self,cid,mid):
+        """« Garder cette réponse » : acceptée si elle ouvre la discussion et ne dépend de rien qui change (page web, fichier, date, outil)."""
+        rows=self.memory.messages(cid) if cid>0 else []
+        refused=ValueError("Cette réponse dépend d'autre chose que ta question (discussion, page web, fichier ou date) : Atlas ne la garde pas.")
+        if len(rows)<2 or rows[1]["id"]!=mid or rows[1]["role"]!="assistant":raise refused
+        meta=rows[1].get("metadata") or {}
+        question=rows[0]["content"]
+        if not meta.get("llm") or meta.get("plain") is None or any(meta.get(k) for k in ("sources","query","tools","files","files_again","uncensored","online","image","team","plugins")):raise refused
+        if comprehension.DATE.search(comprehension.plain(question)):raise refused
+        self.routes.keep_answer(question,cid,mid,meta["plain"])
+
+    def search_early(self,cid,user,clock):
+        """Route « Recherches en même temps » : cherche dans la mémoire pendant le choix des skills. Rend de quoi attendre le résultat, ou None."""
+        if not self.routes.arm("groupe","",clock):return None
+        from . import conversation,rappel
+        history=[h for h in self.memory.messages(cid) if not ((h.get("metadata") or {}).get("vision_offer") and not h["metadata"].get("model"))]
+        query=conversation.contextual_query(user,history);box=[]
+        def work():
+            try:box.append(rappel.find(self.memory,user,query,history))
+            except Exception:pass                            # la recherche habituelle prend le relais
+        t=threading.Thread(target=work,daemon=True);t.start()
+        def result(asked,seen):
+            # Une discussion nettoyée entre-temps (langue) donne une autre recherche : celle-ci ne sert plus.
+            if asked!=query or len(seen)!=len(history) or any(a["content"]!=b["content"] for a,b in zip(seen,history)):return None
+            t.join(30);return box[0] if box else None
+        return result
 
     def after_reply(self,job):
         """v0.72.0 : prend le moteur dès que la réponse est partie. Avant, la relecture partait pendant que la réponse tenait encore le verrou : elle
@@ -1392,7 +1427,7 @@ class Handler(BaseHTTPRequestHandler):
                     if not m.has_chat(cid):
                         raise ValueError("Conversation introuvable.")
                     user = str(data["message"])
-                    asked=time.monotonic()
+                    asked=time.monotonic();clock=Clock();self.state.engine.calls.clear()   # v0.81.0 : routes.py
                     self.state.activity.say("question",f"Question reçue ({len(user)} caractères).",repeat=0)
                     ids=data.get("files") or []
                     if not isinstance(ids,list) or len(ids)>10:raise ValueError("10 fichiers joints maximum.")
@@ -1534,6 +1569,17 @@ class Handler(BaseHTTPRequestHandler):
                         model=self.state.plus.creator.usable(self.state.skills.get(helper).get("ia")) or model
                     level=str(data.get("level","normal"))
                     if level not in LEVELS:raise ValueError("Niveau inconnu.")
+                    # v0.81.0 : une réponse approuvée revient telle quelle pour la même question, au début d'une discussion. « Régénérer » en demande une nouvelle.
+                    if not brief and not guest and not files and not images and level=="normal" and not is_online(model) and data.get("web_mode","off") in ("off","auto") and data.get("use_memory",True) and data.get("team") is not True and data.get("think") is not True and data.get("experts") is not True and str(data.get("agent","auto"))=="auto" and evo.mode!="strict" and not user.strip().startswith("="):
+                        setup=self.state.answer_setup(cid,model,data)
+                        if data.get("again") is True:self.state.routes.drop_answer(user,setup)
+                        elif not m.messages(cid):
+                            kept,route=self.state.routes.answer(user,setup,m)
+                            if kept:
+                                meta={"sources":[],"memory":[],"query":"","warnings":[],"model":"","kept":route["born"]}
+                                m.add_exchange(cid,user,kept,meta)
+                                self.state.activity.say("question","Réponse approuvée redonnée tout de suite, sans IA.",repeat=0)
+                                self.json({"answer":kept,"metadata":meta});return
                     if user.strip().startswith("="):level="normal"
                     if level!="normal":
                         # v0.22.0 : passe avant le menu « Modèle », y compris avant une IA en ligne : rien ne part sur Internet vers elle.
@@ -1594,6 +1640,10 @@ class Handler(BaseHTTPRequestHandler):
                             advice=self.state.cluster.consult(user)
                     skills_context,skills_used="",[]
                     # v0.71.0 : une toute petite IA perd le fil sous de longues consignes ; elle ne reçoit que l'agent choisi par la personne, ou de quoi faire une page.
+                    if not online:self.state.routes.ready(model,clock)
+                    clock.mark("comprendre")
+                    timed=self.state.routes if not brief and not guest and not online and not user.strip().startswith("=") else None
+                    found=self.state.search_early(cid,user,clock) if timed and data.get("use_memory",True) and (num_ctx or 8192)>2048 and data.get("skills_mode","auto")!="off" else None
                     tiny=not online and not user.strip().startswith("=") and hasattr(self.state.engine,"tiny") and self.state.engine.tiny(model)
                     picked=str(data.get("agent","auto"))
                     project_block=block if pid and not online and not user.strip().startswith("=") else ""
@@ -1603,6 +1653,7 @@ class Handler(BaseHTTPRequestHandler):
                         skills_context=context_block(agent,chosen,num_ctx or 8192)
                         skills_used=([agent] if agent else [])+chosen if skills_context else []
                         if skills_used and not brief and cid not in evo.config.get("excluded_chats",[]):self.state.skill_select.choices.used([x["id"] for x in skills_used])
+                    clock.mark("recherches")
                     self.state.using={"agent":next((s["name"] for s in skills_used if s["kind"]=="agent"),""),"skills":[s["name"] for s in skills_used if s["kind"]=="skill"],"model":model,"end":0}
                     if project_block:skills_context=project_block+("\n\n"+skills_context if skills_context else "")
                     # v0.9.2 : mémoire personnelle (souvenirs) et style de réponse, avant le projet et les skills.
@@ -1655,6 +1706,7 @@ class Handler(BaseHTTPRequestHandler):
                             try:again.append(self.state.files.get(fid))
                             except ValueError:pass                 # supprimé depuis
                         files=files+again
+                    clock.mark("outils")
                     with (self.state.online.allow("chat") if online else nullcontext()) as scope:
                       answer, meta = reply(self.state.engine,m,cid,user,model,
                         web_mode=data.get("web_mode","off"), persona=data.get("persona","general"),
@@ -1667,7 +1719,15 @@ class Handler(BaseHTTPRequestHandler):
                         inventory=lambda:fidelite.inventory(self.state,model),
                         keep_picture=None if brief else lambda name,raw:card(self.state.files.upload(name,fidelite.to_b64(raw))),
                         coherence_mode=self.state.hub.mode if not team and data.get("skills_mode","auto")!="off" and not is_uncensored(model) else "eco",
-                        excluded_chats=evo.config.get("excluded_chats",[]),mistakes=self.state.mistakes,tiny=tiny)
+                        excluded_chats=evo.config.get("excluded_chats",[]),mistakes=self.state.mistakes,tiny=tiny,
+                        clock=clock,routes=timed,found=found)
+                    if timed:
+                        # Le temps des étapes, jamais le texte. Une réponse arrêtée ne compte pas.
+                        timed.split(clock,list(self.state.engine.calls))
+                        meta["temps"]={k:round(v,2) for k,v in clock.spent.items() if v>=.05}
+                        meta["routes"]=[KINDS[i.split(":")[0]][0] for i,(use,_) in clock.arms.items() if use]
+                        try:timed.finish(clock,cid,model,bool(m.messages(cid)),bool(meta.get("misread")),bool(meta.get("metrics",{}).get("cancelled")))
+                        except (OSError,ValueError) as exc:print("Routes :",repr(exc),file=sys.stderr)
                     if again:meta["files_again"]=[f["name"] for f in again]
                     if not user.strip().startswith("="):
                         meta["llm"]=True
@@ -1696,6 +1756,7 @@ class Handler(BaseHTTPRequestHandler):
                             # Une réponse appuyée sur des pages web ou des fichiers reste en mémoire, sans servir à l'entraînement.
                             meta["online"]["lesson"]=self.state.lessons.add(user,answer,source="recherche" if meta["sources"] else "chat",
                                 provider=used["provider"],model=used["label"],trainable=used["trainable"] and meta["standalone"] and not meta["sources"] and not files)
+                    if timed and not files and data.get("think") is not True and str(data.get("agent","auto"))=="auto" and level=="normal":meta["plain"]=self.state.answer_setup(cid,str(data.get("model","auto")),data)
                     if not online and is_uncensored(model) and not user.strip().startswith("="):meta["uncensored"]=True;meta["level"]=level
                     if tool_errors:meta.setdefault("warnings",[]).extend(tool_errors)
                     if plugin_offer:meta["plugin_offer"]=plugin_offer

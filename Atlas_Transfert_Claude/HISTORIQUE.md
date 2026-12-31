@@ -6,6 +6,20 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.81.0 : Atlas trace ses propres routes
+
+- **Où passe le temps** : sous chaque réponse, le détail donne la durée des étapes avant l'écriture (recherches, décision Internet, chargement, lecture). « Réflexes » montre la durée habituelle de chacune.
+- **Routes d'Atlas** : Atlas repère son étape la plus longue et essaie un chemin plus court. Il compare les deux, garde la route si elle fait gagner au moins 15 %, l'annule sinon ou si les réponses sont plus souvent à côté. Une route gardée continue d'être surveillée.
+- **Cinq sortes de routes** : charger l'IA dès que tu écris, garder le début de la discussion pareil pour que l'IA en relise moins, chercher en mémoire pendant le choix des skills, un petit réseau qui sait quand Internet est inutile, et les réponses que tu choisis de garder.
+- **« Garder cette réponse »** : la même question redonne la même réponse, tout de suite, pendant 30 jours. « Régénérer » l'oublie.
+- **Dans Neural Live** : les routes sont en jaune citron. Clique sur l'une d'elles pour lire le temps gagné.
+- **Tu gardes la main** : une case coupe toutes les routes, un bouton coupe chacune, « Tout oublier » efface tout. Les routes ne touchent ni aux protections, ni aux autorisations. Atlas n'enregistre que des durées et des empreintes, jamais le texte de tes questions.
+- **Corrigé** : les réflexes ne pouvaient pas s'entraîner, à cause d'une erreur au moment de l'annoncer.
+
+Limites : le gain dépend de ton PC et de tes discussions. Il faut plusieurs réponses avant qu'une route s'ouvre, puis une douzaine pour la juger.
+
+Code : `atlas/routes.py`, `atlas/reflexes.py`. Tests : `tests/test_routes.py`.
+
 ## Nouveau v0.80.1 : la 3D montre la réalité, les plugins dans une seule fenêtre, « Discuter » répond
 
 - **Un point pour un neurone** : avec la qualité « Maximale », Neural Live dessine tous les neurones des réseaux créés par Atlas, ici et sur les PC qui les partagent. Avant, au-delà de 12 000, un point en représentait plusieurs. Le total est écrit sous le dessin.

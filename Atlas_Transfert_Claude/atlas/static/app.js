@@ -285,6 +285,15 @@ function keepRight(msg){
   const say=button("Donner la bonne réponse",()=>box.replaceWith(mistakes.ask(msg,about)),"quiet");say.title="Écris-la toi-même : Atlas en fait une fiche et un exercice";
   box.append("Atlas a compris que sa réponse précédente n'allait pas. ",b," ",say);return box;
 }
+/** v0.81.0 : le temps de chaque étape de cette réponse, et les routes d'Atlas qui ont servi. */
+const STEPS={comprendre:"Comprendre la demande",recherches:"Skills et mémoire",outils:"Plugins et fiches",decision:"Décider s'il faut Internet",web:"Lire le web",chargement:"Charger l'IA",lecture:"Lire le contexte",ecriture:"Écrire",autre:"Le reste"};
+function timesBox(meta){
+  const d=el("details","team-box"),say=v=>v.toLocaleString("fr-FR",{maximumFractionDigits:v<10?1:0})+" s",rows=Object.keys(STEPS).filter(k=>meta.temps[k]);
+  const before=rows.filter(k=>k!=="ecriture").reduce((t,k)=>t+meta.temps[k],0);
+  d.append(el("summary","","Avant d'écrire : "+say(before)+(meta.routes?.length?" · route d'Atlas":"")),...rows.map(k=>el("p","meta",STEPS[k]+" : "+say(meta.temps[k]))));
+  if(meta.routes?.length)d.append(el("p","meta","Routes utilisées : "+meta.routes.join(", ")));
+  return d;
+}
 /** Détail du « Travail à plusieurs » : qui a fait quoi, et la première réponse si elle a été corrigée. */
 function teamBox(t){
   const d=el("details","team-box");d.append(el("summary","",t.corrected?"Travail à plusieurs : réponse corrigée après relecture":t.steps.some(s=>s.role==="Relecture"&&s.ok)?"Travail à plusieurs : la relecture n'a signalé aucune erreur":"Travail à plusieurs : voir le détail"));
@@ -330,6 +339,8 @@ function renderMessage(msg){
     if(meta.routing)body.append(subjectLine(msg,meta.routing));
     if(meta.team)body.append(teamBox(meta.team));
     if(meta.metrics?.tokens_per_sec!=null)body.append(el("p","meta","Performance : "+meta.metrics.tokens_per_sec+" tokens/s · "+meta.metrics.total_sec+" s"));
+    if(meta.temps)body.append(timesBox(meta));
+    if(meta.kept)body.append(el("p","meta","Réponse gardée : tu l'avais approuvée, Atlas l'a redonnée sans relancer l'IA. « Régénérer » en demande une nouvelle."));
     if(meta.experts?.length)body.append(el("p","meta","Experts réseau : "+meta.experts.map(x=>x.name+" ("+(x.ok?x.model:"indisponible")+")").join(" · ")));
     if(meta.query)body.append(el("p","meta","Requête envoyée : "+meta.query));
     if(meta.skills?.length)body.append(skillChoice.line(msg));
@@ -385,6 +396,10 @@ function renderMessage(msg){
     const idx=state.messages.indexOf(msg);
     if(idx===state.messages.length-1&&idx>0&&state.messages[idx-1].role==="user"&&state.messages[idx-1].id&&!state.busy){
       const rg=iconButton("refresh-cw","Régénérer",()=>regenerate(state.messages[idx-1]));rg.title="Supprimer cette réponse et en demander une nouvelle";actions.prepend(rg);
+    }
+    if(meta.plain&&idx===1&&state.chat>0){
+      const keep=button("Garder cette réponse",async()=>{keep.disabled=true;try{await plus("routes/keep",{chat:state.chat,message:msg.id});keep.textContent="Gardée ✓"}catch(e){popError(e);keep.disabled=false}});
+      keep.title="Si tu reposes exactement cette question dans une nouvelle discussion, Atlas la redonne tout de suite, pendant un mois";actions.append(keep);
     }
     if(msg.metadata?.model!=="Calculatrice locale")actions.append(button("Enseigner une correction",async()=>{
       const i=state.messages.indexOf(msg);
@@ -491,7 +506,7 @@ async function resendFrom(userMsg,text,more){
     await sendMessage(text,userMsg.metadata?.files||[],more);
   }catch(e){popError(e)}
 }
-function regenerate(userMsg){resendFrom(userMsg,stripAttach(userMsg.content))}
+function regenerate(userMsg){resendFrom(userMsg,stripAttach(userMsg.content),{again:true})}
 function editUserMessage(msg,txt,bar){
   if(state.busy)return;
   const box=el("div","edit-box");const ta=el("textarea");ta.value=stripAttach(msg.content);ta.rows=Math.min(12,ta.value.split("\n").length+1);ta.maxLength=10000;
@@ -1137,7 +1152,8 @@ const INFOS={
   indexmemoire:"Atlas lit le contenu de tes fiches, pages, notes et documents, et retient de quoi chacun parle. Un petit modèle local relie ensuite ta question aux bons passages, même sans mot commun : « faire payer le joueur » trouve du code en anglais. Le nom d'un fichier importé ne compte pas. L'index se remplit petit à petit sur le processeur, le chat passe avant, et il reprend après un redémarrage. Une seule pression sur « Créer l'index » suffit : ensuite, une fiche créée ou modifiée est indexée en quelques secondes. Pendant un gros index, la relecture, l'apprentissage web et l'intelligence évolutive attendent leur tour ; « Pause » les laisse repartir. « Vérifier avec une recherche » est facultatif et montre ce qu'Atlas donnerait à l'IA. Le lexique montre les mots qu'il relie, et tu peux le corriger.",
   relirememoire:"Ton IA locale lit les textes de la liste et donne un avis : bon, douteux ou hors sujet. L'état et la barre s'affichent ici, en haut du chat et dans la fenêtre noire. La relecture et l'index sont deux choses séparées ; si les deux sont lancés, l'index passe d'abord. Atlas trouve lui-même les textes en double. Les fiches d'Atlas passent d'abord, tes documents en dernier. L'IA peut repérer un texte confus ou inutile, mais elle ne peut pas garantir qu'un fait est vrai. « Éteindre » : Atlas ne s'en sert plus pour répondre, mais rien n'est supprimé, et « Annuler » revient en arrière. Le chat passe avant, et tu peux mettre en pause ou fermer Atlas.",
   creations:"Chaque brique est une chose qu'Atlas a fabriquée, seul ou à ta demande : un réseau, un skill, une fiche de lecture, un souvenir. Éteinte, elle ne sert plus et Atlas ne la refait pas. Supprimée, elle attend dans la corbeille : tu peux la reprendre ou l'effacer pour de bon. Tes documents, tes discussions et tes projets ne sont pas ici.",
-  reflexes:"Pour trois petites questions, Atlas crée un réseau de neurones de poche avec tes corrections. Il l'essaie en silence à côté de sa méthode habituelle, sur des cas qu'il n'a jamais vus. S'il fait nettement mieux, il te le propose. S'il baisse ensuite, il est retiré tout seul. Ces réseaux conseillent Atlas, ils ne remplacent pas ton IA.",
+  routes:"Atlas mesure le temps de chaque étape, puis essaie des chemins plus courts : charger l'IA pendant que tu écris, garder le début d'une discussion, chercher à deux endroits en même temps, un petit réseau qui sait quand Internet est inutile. Il compare avec et sans. Il garde ce qui est nettement plus rapide sans réponse plus souvent à côté, et annule le reste. Seules des durées sont notées, jamais tes textes. Il ne peut pas toucher aux protections, et « Tout arrêter » coupe tout. La vitesse d'écriture dépend de ton matériel : une route ne la change pas.",
+  reflexes:"Pour quelques petites questions, Atlas crée un réseau de neurones de poche avec tes corrections. Il l'essaie en silence à côté de sa méthode habituelle, sur des cas qu'il n'a jamais vus. S'il fait nettement mieux, il te le propose. S'il baisse ensuite, il est retiré tout seul. Ces réseaux conseillent Atlas, ils ne remplacent pas ton IA.",
   savoirdiagnostic:"Choisis ta console ou ta manette : Atlas pose une question à la fois et s'arrête sur la pièce à contrôler. Quand il demande une mesure, écris ce qu'affiche ton multimètre : il choisit la suite. Tout vient des fiches et de leurs sources, sans IA ni connexion. Tes réponses restent sur ce PC, tu peux reprendre demain. C'est une piste sérieuse, pas une certitude.",
   savoir:"Une petite IA se trompe vite sur une valeur ou une panne. Quand ta question en parle, Atlas lui donne donc les fiches utiles, affiche les dangers avant la réponse et les fiches avec leurs liens en dessous. Une fiche résume des sources lues une par une. Elle ne remplace ni la notice de ton appareil, ni un professionnel pour le 220 V.",
   savoirbibliotheques:"Ce sont des copies complètes de grands sites : guides iFixit, questions et réponses d'ingénieurs, cours. Elles viennent de Kiwix, un projet libre. Atlas contrôle le fichier, puis le lit sans Internet. Les pages en anglais servent aussi : ton IA traduit les mots cherchés et te répond en français. Les avis viennent d'internautes et peuvent se tromper.",
@@ -3909,11 +3925,12 @@ loadProjects().catch(()=>{});
           [["Atelier PCB","pcb-open"],["Skills et agents","skills-open"]]),
         theme("Voir et régler ce qu'il fait","",[
           "« Atlas Neural Live » montre en 3D ce qui travaille vraiment.",
+          "« Réflexes » montre où passe le temps, et les routes qu'il se crée pour répondre plus vite.",
           "« Créations d'Atlas » liste ce qu'il a fabriqué, à éteindre ou à supprimer.",
           "« Configuration » règle sa puissance et le moment où il apprend.",
           "« Mode Professeur » et « Examen » l'exercent et montrent ses progrès.",
           "« Mini-datacenter » réunit tes autres appareils."],
-          [["Neural Live","neural-open"],["Créations d'Atlas","creations-open"],["Configuration","power-open"],["Mode Professeur","teacher-open"],["Mini-datacenter","parc-open"]]),
+          [["Neural Live","neural-open"],["Réflexes","reflex-open"],["Créations d'Atlas","creations-open"],["Configuration","power-open"],["Mode Professeur","teacher-open"],["Mini-datacenter","parc-open"]]),
         text("Une question ? Le « Manuel » répond avec tes mots, et chaque « i » explique ce qui est à côté."),
         row(button("Aller au chat",()=>{$("guide-dialog").close();$("prompt").focus()},"primary"),open("Ouvrir le manuel","manual-open"))];
     },

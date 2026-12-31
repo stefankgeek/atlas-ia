@@ -19,9 +19,9 @@ from urllib.parse import quote
 from . import branches, paquets, systeme, themes
 from .paquets import BUS, KEEP
 
-REGIONS = {"coeur": "Cœur d'Atlas", "orch": "Orchestration", "skills": "Skills et agents", "calcul": "Calcul CPU et GPU", "ia": "Modèles et experts", "appr": "Apprentissage", "mem": "Mémoire", "lex": "Lexique", "res": "Réseau", "stock": "Stockage", "pcs": "Autres PC"}
+REGIONS = {"coeur": "Cœur d'Atlas", "orch": "Orchestration", "skills": "Skills et agents", "calcul": "Calcul CPU et GPU", "ia": "Modèles et experts", "appr": "Apprentissage", "routes": "Routes d'Atlas", "mem": "Mémoire", "lex": "Lexique", "res": "Réseau", "stock": "Stockage", "pcs": "Autres PC"}
 STATES = {"a": "Actif", "v": "En veille", "h": "Hors ligne"}
-LINKS = ("contient", "lancé par", "calcule sur", "occupe la mémoire de", "connecté à", "suivi de", "s'appuie sur", "rangé dans", "hébergé par", "a appris de", "échange avec", "va avec")
+LINKS = ("contient", "lancé par", "calcule sur", "occupe la mémoire de", "connecté à", "suivi de", "s'appuie sur", "rangé dans", "hébergé par", "a appris de", "échange avec", "va avec", "raccourcit")
 EXCHANGE = 10                # processeur, mémoires et cartes : les données y passent dans les deux sens
 MIN = 0.9                      # deux vues ouvertes partagent la même mesure
 WATCHED = 30                   # secondes après la dernière lecture
@@ -581,6 +581,18 @@ class Live:
                         c = counts[e] if e < len(counts) else None
                         m.node(f"expert:{name}:{n}:{e}", region, "Expert", f"Expert {e}", layer, 2, None if c is None else (c / most if fresh else 0.0), "v" if c is None else None, .14, facts=[("Couche", n), ("Choisi par le routeur", f"{c} fois dans le dernier relevé" if c is not None else UNKNOWN + " : le moteur ne dit pas quels experts il choisit")])
 
+    def _routes(self, m):
+        """v0.81.0 : les chemins qu'Atlas s'est créés (routes.py). Seulement ceux qui servent ou sont à l'essai, reliés à ce qu'ils raccourcissent."""
+        for r in self.state.routes.rows():
+            if r["state"] not in ("active", "essai"):
+                continue
+            ident = "route:" + r["id"]
+            won = "Pas encore mesuré" if r["won"] is None else f"{r['won']:.1f} s sur {r['usual']:.1f} s".replace(".", ",")
+            m.node(ident, "routes", r["shape"], r["name"], None, 0, self._rate(ident), None, .55,
+                   facts=[("Rôle", r["does"]), ("État", "En service" if r["state"] == "active" else f"À l'essai : {min(r['tries'])} comparaisons sur {r['need']}"), ("Temps gagné", won), ("Utilisée", f"{r['uses']} fois"), *([("Pour", r["label"])] if r["label"] else [])])
+            for end in r["ends"]:
+                m.link(ident, end, 12)
+
     def _learning(self, m):
         from ..reflexes import BUCKETS, TASKS
         r = self.state.plus.reflexes
@@ -989,7 +1001,7 @@ class Live:
         self.drives = self.every("disks", 15, systeme.disks, []) or []
         names, engines, held = self._calcul(m, load)
         self._process(m, load, names, engines, held)
-        for part in (self._services, self._heart, self._work, lambda m: self._ia(m, held), self._learning, self._memory, self._network, self._storage, self._states):
+        for part in (self._services, self._heart, self._work, lambda m: self._ia(m, held), self._learning, self._routes, self._memory, self._network, self._storage, self._states):
             try:
                 part(m)
             except Exception as exc:                  # une partie illisible ne cache pas les autres, et l'écran le dit
