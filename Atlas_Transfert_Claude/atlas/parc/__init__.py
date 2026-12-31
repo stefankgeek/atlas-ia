@@ -252,6 +252,7 @@ class Parc:
         """Arrêt d'urgence : tout calcul s'arrête sur tous les appareils, et la mémoire prêtée est rendue."""
         self.strategy.halt()
         self.learning.cancel.set()
+        self.learning.halted = time.time()
         self.queue.cancel()
         self.child.kill()
         for t in self.tunnels.values():

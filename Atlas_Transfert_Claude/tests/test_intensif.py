@@ -168,7 +168,11 @@ class IntensiveTests(unittest.TestCase):
             self.assertNotEqual(launch.call_args.args[0], first, "les exercices tournent")
             self.learning.outcome = "stopped"
             self.assertFalse(self.learning.due(), "arrêtée par la personne : elle attend")
-            self.learning.outcome = ""
+            self.learning.outcome = "finished"
+            self.learning.stop()
+            self.assertFalse(self.learning.due(), "arrêtée entre deux expériences : elle attend aussi")
+            self.learning.halted = 0
+            self.assertTrue(self.learning.due())
             self.here.clear()
             self.assertFalse(self.learning.due(force=True))
 
@@ -183,7 +187,7 @@ class LinkedTests(Base):
         self.parc.config["mode"] = "intensif"
         self.state.evolutive.store = None
         self.assertTrue(until(lambda: self.parc.learning.running and self.parc.learning.completed >= 1, 100), self.parc.learning.view())
-        self.assertIn("Intensif", self.parc.learning.message)
+        self.assertEqual(self.parc.learning.run["how"], "intensif")
         self.parc.halt()
         self.assertTrue(until(lambda: not self.parc.learning.running))
         time.sleep(4)

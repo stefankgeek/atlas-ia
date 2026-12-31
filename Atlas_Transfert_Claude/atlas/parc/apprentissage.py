@@ -294,7 +294,7 @@ class Learning:
         if self.running or self.saved:
             return False
         if getattr(self, "parc", None) and self.parc.config.get("mode") == "intensif":
-            if self.outcome == "stopped" and time.time() - self.last_run < EVERY:
+            if self.outcome == "stopped" and time.time() - self.last_run < EVERY or time.time() - self.halted < EVERY:
                 return False                    # arrêtée par la personne : elle ne repart pas aussitôt
             return time.time() - self.last_run > 3 and self.next_intensive()
         if not force and time.time() - self.last_run < EVERY:
@@ -406,7 +406,10 @@ class Learning:
             self.cancel.clear()
         threading.Thread(target=self._work, args=(name, task, how, seed, state and state["etat"]), daemon=True).start()
 
+    halted = 0.     # dernier arrêt demandé, même entre deux expériences ou pendant l'examen final
+
     def stop(self):
+        self.halted = time.time()
         if self.running:
             self.cancel.set()
             self.message = "Arrêt demandé…"
