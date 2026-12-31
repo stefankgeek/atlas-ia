@@ -1077,3 +1077,8 @@ Premiers pas et aides (v0.79.1-exp), 30/12/2026 :
 - tests/test_guide.py : identifiants uniques dans la page, un texte pour chaque « i », mémoire vide et nouveautés citées dans le guide.
 - Suite complète sous Linux, fichier par fichier : 2 033 tests, aucun échec, 58 ignorés (PyTorch absent ici, ou Windows seulement).
 - NON vérifié : une vraie installation, un examen et une leçon menés jusqu'au bout avec une IA sous Windows.
+
+Vrai nombre de neurones (v0.80.1-exp), 31/12/2026 :
+- Chromium sans carte graphique (dessin fait par le processeur), données fictives : 46 216 neurones tous dessinés, 20 à 30 images/s ; 271 216 tous dessinés, environ 10 images/s. Clair et sombre.
+- tests/test_neural_branches.py : autant de points que de neurones, les nouveaux en doré, et les points restent dans la place de leur couche.
+- NON vérifié : une vraie carte graphique, deux vrais PC.
