@@ -1,6 +1,6 @@
 """v0.47.1 : KiCad ne se téléchargeait pas quand Windows gardait deux certificats de la même autorité.
 
-Le cas du PC de l'auteur est refait ici : le site présente site <- intermédiaire, et le magasin du PC contient l'autorité dans sa version signée par une
+Un cas vu sous Windows est refait ici : le site présente site <- intermédiaire, et le magasin du PC contient l'autorité dans sa version signée par une
 autre autorité, absente. Aucun accès à Internet : le serveur tourne sur ce PC."""
 import datetime
 import os

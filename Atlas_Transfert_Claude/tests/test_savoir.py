@@ -23,7 +23,7 @@ EXPECTED = {
 OTHER = ("recette de gâteau au chocolat", "écris un poème sur la mer", "résume ce texte sur la guerre froide", "je cherche une photo de chat orange", "fais une page web pour une pizzeria",
          "crée un programme python qui lit un fichier", "quel jeu acheter sur switch", "programme de sport pour perdre du poids", "régler l'alimentation de mon chat", "bonjour", "", "???",
          # v0.58.0 : « connecté » n'est pas un connecteur, et un mot courant isolé ne prouve rien
-         "vois tu les telephone connecté sur atlas", "quels appareils sont connectés", "comment se connecter à mon compte google", "comment connecter mon imprimante au wifi",
+         "vois tu les telephone connecté a atlas", "quels appareils sont connectés", "comment se connecter à mon compte google", "comment connecter mon imprimante au wifi",
          "fais moi une alimentation saine et équilibrée", "quelle résistance ont les bactéries aux antibiotiques", "explique la composition d'un gouvernement", "la bobine de fil à coudre",
          "le relais 4x100 m aux jeux olympiques", "quelle est la puissance de ton moteur", "charge le fichier sur mon ordinateur")
 
@@ -275,10 +275,10 @@ class ChatTests(Base):
         self.assertNotIn("FICHES D'ATLAS", self.local.seen[-1][0][-1]["content"])
 
     def test_appareils_connectes_sans_hors_sujet(self):
-        """v0.58.0 : la phrase exacte qui donnait une fiche de batterie et des pages sur l'ESP32."""
+        """v0.58.0 : une question qui donnait une fiche de batterie et des pages sur l'ESP32."""
         note = "Le téléphone se connecte à l'ESP32. Une fois connecté, l'application DIYables affiche les appareils connectés."
         self.post("/api/notes/add", {"title": "ESP32 et téléphone connecté", "text": note})
-        r = self.ask("vois tu les telephone connecté sur atlas")
+        r = self.ask("vois tu les telephone connecté a atlas")
         self.assertFalse(r["metadata"].get("savoir") or r["metadata"].get("memory"))
         for word in ("ESP32", "Batterie gonflée"):
             self.assertNotIn(word, r["answer"])

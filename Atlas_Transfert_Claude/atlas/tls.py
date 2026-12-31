@@ -2,7 +2,7 @@
 
 Windows garde parfois deux certificats d'une même autorité : celui qui se suffit à lui-même, et un ancien signé par une autre autorité, absente du PC.
 Avant Python 3.13, un téléchargement échouait quand Python tombait sur l'ancien (« unable to get issuer certificate »), une fois sur deux environ
-sur le PC de l'auteur, pour github.com. Un certificat d'autorité que Windows a déjà rangé dans ses magasins suffit donc ici, comme le fait Python 3.13.
+sur un PC Windows, pour github.com. Un certificat d'autorité que Windows a déjà rangé dans ses magasins suffit donc ici, comme le fait Python 3.13.
 Tout le reste est contrôlé comme avant : signature, dates, nom du site. Un site inconnu est toujours refusé.
 """
 import ssl

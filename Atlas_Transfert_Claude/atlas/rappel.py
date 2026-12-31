@@ -1,15 +1,15 @@
 """Rappel (v0.72.0) : quels documents de la mémoire donner à l'IA, et en dire la portée.
 
-Cas réel : 450 fichiers d'un même projet étaient en mémoire, et l'IA répondait qu'ils n'y étaient pas. Trois causes, trois remèdes :
+Problème de départ : 450 fichiers d'un même projet étaient en mémoire, et l'IA répondait qu'ils n'y étaient pas. Trois causes, trois remèdes :
 - « mémoire » et « locale » comptaient autant que le nom du projet : ``memory.relevant`` pèse maintenant les mots selon leur rareté ;
 - « oui » ou « regarde ce fichier » perdaient le sujet : le projet nommé plus haut dans la discussion est gardé, si la phrase y renvoie ;
 - l'IA prenait quatre extraits pour toute la mémoire : elle sait combien de documents existent, et lesquels portent un nom proche.
 
-Un « dossier » est un dossier importé dont le nom contient un mot de la demande (« nova » pour « nova-main »). Tout est local, sans IA.
+Un « dossier » est un dossier importé dont le nom contient un mot de la demande (« orion » pour « orion-main »). Tout est local, sans IA.
 """
 import re
 
-from .memory import LIGHT, NOISE, subject
+from .memory import LIGHT, NOISE, PENDING, subject
 
 MIN_FOLDER = 5              # documents pour parler d'un dossier
 TURNS = 14                  # demandes relues pour retrouver le projet dont on parle
@@ -80,7 +80,7 @@ def without_acts(text):
 
 
 def sites(memory, text):
-    """[(site, [notes])] des sites appris que ce texte nomme (« forum.cfx.re », « https://fastermp.app/docs »), dans l'ordre où il les nomme."""
+    """[(site, [notes])] des sites appris que ce texte nomme (« forum.cfx.re », « https://exemple.net/docs »), dans l'ordre où il les nomme."""
     out = {}
     for m in SITE.finditer(text):
         name = m[1].lower()
@@ -194,6 +194,9 @@ def trial(memory, text):
          "sens": round(100 * near[h["id"]]) if h["id"] in near else None} for h in hits]}
 
 
+UNSURE = " (fiche pas encore vérifiée par la personne : dis-le si tu t'en sers)"
+
+
 def block(memory, hits, found, room, user=""):
     """Texte pour l'IA. ``room`` : caractères disponibles, partagés entre les extraits."""
     if not hits:
@@ -204,7 +207,7 @@ def block(memory, hits, found, room, user=""):
         head += f"\nLa mémoire contient {found['nombre']} documents dans le dossier « {found['mot']} », dont : " + ", ".join(names) \
             + ".\nS'il te manque l'un d'eux, donne son nom exact à la personne et propose de le relire."
     share = max(1000, min(2600, (room - len(head)) // len(hits)))
-    return "\n\n".join([head] + [f"[M{i + 1}] {h['title']}\n{memory.wider(h, share)}" for i, h in enumerate(hits)])
+    return "\n\n".join([head] + [f"[M{i + 1}] {h['title']}{UNSURE if h.get('kind') == PENDING else ''}\n{memory.wider(h, share)}" for i, h in enumerate(hits)])
 
 
 def near(titles, user, limit=12):

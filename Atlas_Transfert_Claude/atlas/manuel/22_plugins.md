@@ -9,18 +9,18 @@ mots: plugin extension logiciel service installer retirer version mise à jour �
 voir: plugins-decouvrir plugins-ajouter plugins-chat connecteurs-ajouter
 Un plugin apprend à Atlas à travailler avec un logiciel ou un service : un tableur, un dessin en 3D, une maison connectée…
 Pourquoi: Tu demandes le résultat, et Atlas se sert du bon outil.
-Comment: Ouvre « Plugins ». « Mes plugins » montre ce qui est installé, avec son état réel. | Allume ou éteins un plugin avec sa case. | Ouvre sa fiche pour ses clés, les droits de chaque outil et sa version. | « Chercher les mises à jour » compare avec les versions en ligne. Rien ne change sans ton clic. | « Revenir à » reprend la version d'avant. « Retirer » enlève le plugin, et garde tes fichiers et tes savoir-faire.
+Comment: Ouvre « Plugins ». Les plugins installés sont en haut, avec leur état réel. Tous les autres sont dessous, prêts à installer. | Allume ou éteins un plugin avec sa case. | « Droits, outils, activité » montre ce qu'il peut faire et la règle de chaque outil. | « Chercher les mises à jour » compare avec les versions en ligne. Rien ne change sans ton clic. | « Revenir à » reprend la version d'avant. « Retirer », dans « Droits, outils, activité », enlève le plugin, et garde tes fichiers et tes savoir-faire.
 Exemple: Le plugin « Excel » est en veille. Tu demandes une formule dans ton classeur : il démarre, travaille, puis s'arrête.
 Conseil: Un plugin tourne avec tes droits sur ce PC. N'installe que ceux en qui tu as confiance. Un plugin ne démarre que s'il est utile, et s'arrête après dix minutes sans travail. Tes clés sont chiffrées dans le coffre de ce PC. Si une nouvelle version demande plus de droits, l'ancienne reste en service jusqu'à ta réponse. Dans Neural Live, chaque plugin a son point, qui ne s'anime que s'il travaille vraiment.
 
 ## plugins-decouvrir | Trouver et installer un plugin
 reglages: plugins-query plugins-domain plugins-origin
 saisie: plugins-query=modifier un classeur Excel
-questions: trouver un plugin ; installer un plugin ; quels plugins existent ; traduire la fiche d'un plugin ; que veut dire non vérifié ; pourquoi un plugin ne s'installe pas
+questions: trouver un plugin ; installer un plugin ; quels plugins existent ; je ne vois aucun plugin ; traduire la fiche d'un plugin ; que veut dire non vérifié ; pourquoi un plugin ne s'installe pas
 mots: catalogue plugin chercher domaine claude cowork openai vérifié traduire anglais installer compte
 voir: plugins plugins-ajouter
 Le catalogue réunit plusieurs centaines de plugins, dans 25 domaines. Tu peux chercher en français, même si la fiche est en anglais.
-Comment: Ouvre « Plugins », puis « Découvrir ». | Écris ce que tu veux faire, ou choisis un domaine. | Lis la fiche : éditeur, version, compte demandé, ce qu'il lance sur ton PC. | « Traduire en français » utilise ton IA locale. « Voir l'original » revient au texte de départ. | « Installer et allumer » le télécharge, vérifie son empreinte et l'essaie. | « Mes domaines » fait passer devant ce qui t'intéresse.
+Comment: Ouvre « Plugins » : toute la liste est là, ceux qu'Atlas a essayés en premier. | Écris ce que tu veux faire, ou choisis un domaine. | Lis la fiche : éditeur, version, compte demandé, ce qu'il lance sur ton PC. | « Traduire en français » utilise ton IA locale. « Voir l'original » revient au texte de départ. | « Voir et installer », puis « Installer et allumer », le télécharge, vérifie son empreinte et l'essaie. | « Mes domaines » fait passer devant ce qui t'intéresse.
 Exemple: Tu écris « allume la lumière du salon » : Home Assistant arrive en premier.
 Conseil: « Vérifié » veut dire qu'Atlas a vraiment installé ce plugin et s'en est servi pendant ses essais. « Non vérifié » veut dire que personne ne l'a essayé avec Atlas. « Inconnu » veut dire que l'éditeur ne donne pas l'information. Certains plugins ne peuvent pas être installés par Atlas : la raison est écrite. Une traduction automatique peut se tromper ; les commandes et les noms restent d'origine. Sans Internet, la liste livrée avec Atlas reste lisible.
 
@@ -34,7 +34,7 @@ voir: plugins plugins-decouvrir packs
 Tu peux ajouter un plugin toi-même, au format Claude ou Codex. Atlas le trouve dès la question suivante.
 Comment: Ouvre « Plugins », puis « Ajouter un plugin à moi ». | Choisis un fichier .zip, ou un dossier du PC ou du NAS, ou colle une adresse GitHub. | Lis sa fiche, puis allume-le.
 Exemple: Un dossier D:\Plugins\mon-plugin qui contient un skill « Mes devis ».
-Conseil: Il arrive éteint et « non vérifié ». Un fichier piégé ou abîmé est refusé, et rien n'est gardé. Les actions automatiques d'un plugin (« hooks ») sont ignorées. L'adresse d'un catalogue GitHub ajoute toute sa liste à « Découvrir », sans rien installer.
+Conseil: Il arrive éteint et « non vérifié ». Un fichier piégé ou abîmé est refusé, et rien n'est gardé. Les actions automatiques d'un plugin (« hooks ») sont ignorées. L'adresse d'un catalogue GitHub ajoute toute sa liste à la fenêtre « Plugins », sans rien installer.
 
 ## plugins-chat | Les plugins dans une discussion
 ouvre: -

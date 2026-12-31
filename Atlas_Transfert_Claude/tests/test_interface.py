@@ -64,7 +64,7 @@ class PageTests(unittest.TestCase):
     def test_neural_live_lisible_dans_chaque_theme(self):
         script = (STATIC / "neural.js").read_text(encoding="utf-8")
         regions = re.findall(r'(\w+):\{name:"[^"]+",c:\[\[([^\]]+)\],\[([^\]]+)\]\]', script)
-        self.assertEqual(len(regions), 11)
+        self.assertEqual(len(regions), 12)
         backs = {**{n: (interface.ATTRIBUTES[n][0], p["--bg"], p["--paper"]) for n, p in PALETTES.items()},
                  "clair": ("light", "#f4f6f7", "#ffffff"), "sombre": ("dark", "#101a1e", "#18262b")}
         for name, (mode, *colors) in backs.items():

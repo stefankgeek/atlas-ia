@@ -125,6 +125,12 @@ def agent(state):
                         "catch_up": True, "enabled": True, "next": NOW + 86400, "tries": 0, "late": [], "remarks": ["Cinq lignes au plus"], "history": [{"at": NOW - 600000, "run": "a" * 12}]},
                        {"id": "t2", "created": NOW, "name": "Sortir les poubelles", "goal": "Sortir les poubelles", "kind": "semaine", "time": "19:00", "days": [3], "every": 0, "at": 0, "folder": "", "rights": [], "remind": True,
                         "catch_up": False, "enabled": True, "next": NOW + 200000, "tries": 0, "late": [], "remarks": [], "history": []}]
+    from atlas.routes import NEED
+    routes = plus.state.routes
+    routes.times = [{"at": 0, "m": "x", "f": True, "s": {"recherches": 1.2, "decision": 1.8, "lecture": 9, "ecriture": 21}} for _ in range(12)]
+    for kind, state_, mine, usual in (("debut", "active", 3, 9), ("groupe", "essai", .7, 1.2)):
+        routes.open(kind, "qwen3:8b", "qwen3:8b" if kind == "debut" else "", state=state_, why="Plus rapide que le chemin habituel." if state_ == "active" else "")
+        list(routes.routes.values())[-1].update({"with": [mine] * (NEED if state_ == "active" else 3), "without": [usual] * (NEED if state_ == "active" else 3), "uses": 14 if state_ == "active" else 3})
     reflex = plus.reflexes.status
     shown = {"sujet": {"examples": 124, "needed": 12, "state": "prêt", "ready": True, "trial": 15, "score": [13, 10, 15]}, "outil": {"examples": 41, "needed": 19}, "risque": {"examples": 9, "needed": 51}}
     plus.reflexes.status = lambda: (lambda r: {**r, "tasks": [{**t, **shown.get(t["id"], {})} for t in r["tasks"]]})(reflex())

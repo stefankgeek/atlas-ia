@@ -16,6 +16,10 @@ from .neural_live import paquets
 
 
 MAX_FILE = 8 * 1024 * 1024
+# v0.80.0 : fiches de savoir-faire de la personne (fiches.py), validées ou encore à vérifier.
+MINE, PENDING = "ma fiche", "ma fiche à vérifier"
+SHEET_LABELS = {"quand": "Quand s'en servir", "etapes": "Étapes", "eviter": "À éviter", "verifier": "Comment vérifier"}
+SHEET_FORM = re.compile(r"(?m)^(?:(?:Fiche (?:écrite par la personne|préparée par une IA|venue d'une autre IA).*|(?:Étapes|À éviter|Comment vérifier) :)$|(?:Savoir-faire|Quand s'en servir) : )")
 MAX_DOCUMENT_TEXT = 350_000
 STOP = set("avec alors dans pour plus vous nous sont être cette leur aussi tout tous des les une que qui sur est mon mes ma pas par aux ses son lui peut the and from this that have will what which".split())
 
@@ -367,13 +371,13 @@ class Memory:
             r = c.execute("SELECT * FROM notes WHERE id=?", (nid,)).fetchone()
             return dict(r) if r else None
 
-    def update_note(self, nid, title, text):
+    def update_note(self, nid, title, text, kind=None):
         title, text = title.strip()[:180], text.strip()[:MAX_DOCUMENT_TEXT]
         if not title or not text:
             raise ValueError("Le titre et le contenu sont nécessaires.")
         with self.connect() as c:
-            if not c.execute("UPDATE notes SET title=?,text=?,updated=? WHERE id=?",
-                             (title,text,time.time(),nid)).rowcount:
+            if not c.execute("UPDATE notes SET title=?,text=?,updated=?,kind=coalesce(?,kind) WHERE id=?",
+                             (title,text,time.time(),kind,nid)).rowcount:
                 raise ValueError("Note introuvable.")
             c.execute("DELETE FROM pieces WHERE note=?", (nid,))
             c.executemany("INSERT INTO pieces(note,text) VALUES(?,?)", ((nid,p) for p in chunks(text)))
@@ -404,9 +408,12 @@ class Memory:
         for r in pool:
             sheet = r["kind"] == "savoir-faire"
             read = sheet or r["kind"] == "web automatique"
+            own = r["kind"] in (MINE, PENDING)
             text = r["title"] + "\n" + r["text"]
             if read:                                                # ce qu'Atlas écrit lui-même en tête d'une page ne compte pas
                 text = re.sub(r"(?m)^(Web : |Site \S+ : |Exploration : |(Source|Site appris|Collecté le|Type) : .*$)", "", text)
+            if own:                                                 # les titres des cases sont dans toutes ses fiches : ils ne disent rien du sujet
+                text = SHEET_FORM.sub("", text)
             common = asked & subject(text)
             if r["kind"] == "document" and not cited(r["title"], query):
                 # v0.73.0 : c'est le contenu qui répond. Un mot du seul nom de fichier (« Complete ») ne prouve rien, sauf une référence (« 974 », « esp32 »).
@@ -419,7 +426,7 @@ class Memory:
             else:
                 fits = len(common & strong) >= mine and part >= (.4 if n < 3 else .3)
             if fits:
-                out.append((sum(value[w] for w in common) * (1.15 if sheet else .7 if read and NOTICE.search(r["title"]) else 1), sum(value[w] for w in asked & subject(r["title"])), r))
+                out.append((sum(value[w] for w in common) * (1.15 if sheet or own else .7 if read and NOTICE.search(r["title"]) else 1), sum(value[w] for w in asked & subject(r["title"])), r))
         ranked, count = [], collections.Counter()
         for *_, r in sorted(out, key=lambda item: (-item[0], -item[1])):
             count[r["id"]] += 1
@@ -486,7 +493,7 @@ class Memory:
             noise = bool(NOISE.search(path))
             score = part * (.4 if noise else 1) - .1 * noise + .2 * bool(GUIDE.search(path)) + .1 * bool(re.search(r"\.(?:md|pdf|txt|docx)$", path)) + .15 * bool(code and API.search(path))
             if code and r["kind"] in ("savoir-faire", "web automatique"):
-                topic = unicodedata.normalize("NFKD", path.partition(" : ")[2]).encode("ascii", "ignore").decode()       # sans le nom du site : « sixmscript.com »
+                topic = unicodedata.normalize("NFKD", path.partition(" : ")[2]).encode("ascii", "ignore").decode()       # sans le nom du site : « exemple.com »
                 score += .2 * bool(BUILD.search(topic)) - .2 * bool(CRASH.search(topic))
             scored.append((score, -path.count("/"), -place, r))
         out, count = [], collections.Counter()
@@ -515,8 +522,8 @@ class Memory:
             if self.fts and c.execute("SELECT count(*) FROM notes").fetchone()[0]>250:
                 match=" OR ".join('"'+w.replace('"','""')+'"' for w in sorted(terms|subject(query))[:64])
                 try:
-                    ask="SELECT -bm25(pieces_fts) AS score,p.text,n.id,n.title,n.kind FROM pieces_fts f JOIN pieces p ON p.id=f.rowid JOIN notes n ON n.id=p.note WHERE pieces_fts MATCH ? AND n.off=0 AND n.kind{}'savoir-faire' ORDER BY bm25(pieces_fts) LIMIT ?"
-                    rows=[r for sign in ("=","<>") for r in c.execute(ask.format(sign),(match,max(1,min(100,limit))))]
+                    ask="SELECT -bm25(pieces_fts) AS score,p.text,n.id,n.title,n.kind FROM pieces_fts f JOIN pieces p ON p.id=f.rowid JOIN notes n ON n.id=p.note WHERE pieces_fts MATCH ? AND n.off=0 AND n.kind {} ('savoir-faire','ma fiche','ma fiche à vérifier') ORDER BY bm25(pieces_fts) LIMIT ?"
+                    rows=[r for sign in ("IN","NOT IN") for r in c.execute(ask.format(sign),(match,max(1,min(100,limit))))]
                     return self._best([(r["score"],{k:r[k] for k in ("text","id","title","kind")}) for r in rows],limit)
                 except sqlite3.OperationalError:pass
             for r in c.execute("SELECT p.text,n.id,n.title,n.kind FROM pieces p JOIN notes n ON n.id=p.note WHERE n.off=0"):
@@ -531,5 +538,5 @@ class Memory:
     def _best(hits, limit):
         """Les plus proches de la question. v0.37.0 : deux fiches de savoir-faire au plus passent devant les extraits de pages, si elles en parlent vraiment."""
         hits.sort(key=lambda x: x[0], reverse=True)
-        first=[h for h in hits if h[1]["kind"]=="savoir-faire" and h[0]>=hits[0][0]/3][:min(2,max(1,limit//2))]
+        first=[h for h in hits if h[1]["kind"] in ("savoir-faire",MINE,PENDING) and h[0]>=hits[0][0]/3][:min(2,max(1,limit//2))]
         return [r for _,r in (first+[h for h in hits if h not in first])[:limit]]

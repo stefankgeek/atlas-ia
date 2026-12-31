@@ -26,6 +26,33 @@ Comment: Ouvre « Mémoire locale ». | Donne un titre clair et écris le conten
 Exemple: Titre « Conventions de mes projets Python », contenu « Noms de variables en français, tests avec unittest ».
 Conseil: Mets dans le titre les mots que tu utiliseras dans tes questions. N'y écris pas de mot de passe.
 
+## mes-fiches | Écrire mes fiches de savoir-faire
+ouvre: fiches-open
+fenetre: fiches-dialog
+reglages: fiche-sujet fiche-quand fiche-etapes fiche-eviter fiche-verifier
+saisie: fiche-sujet=Nettoyer une buse d'imprimante 3D bouchée ; fiche-quand=Le fil ne sort plus ou sort mal ; fiche-eviter=Forcer à froid ; fiche-verifier=Le fil sort droit et régulier
+questions: ajouter une fiche de savoir-faire ; écrire une fiche ; créer mes propres fiches ; apprendre une méthode à atlas ; expliquer ma méthode à atlas ; supprimer une fiche de savoir-faire ; modifier une fiche ; éteindre une fiche
+mots: fiche savoir-faire méthode étapes écrire ajouter créer supprimer procédure
+voir: fiches-ia ajouter-note memoire-chat creer-discussion
+Une fiche explique comment faire une chose, étape par étape. Atlas la donne à ton IA quand ta question en parle, et la cite sous sa réponse.
+Pourquoi: L'IA a des connaissances générales, mais elle ne connaît pas ta façon de faire. Tes fiches comblent ce manque.
+Comment: Ouvre « Apprentissage », puis « Mes fiches ». | Donne le sujet, dis quand s'en servir et écris une étape par ligne. « À éviter » et « Comment vérifier » sont facultatifs. | Appuie sur « Enregistrer la fiche » : Atlas s'en sert dès ta prochaine question. | Plus bas, chaque fiche a ses boutons « Modifier », « Éteindre » et « Supprimer ».
+Exemple: Après cette fiche, demande « ma buse est bouchée, que faire ? » avec la case « Mémoire » cochée.
+Conseil: Mets dans le sujet les mots de tes futures questions. Une fiche par sujet marche mieux qu'une très longue. Si une fiche semblable existe, Atlas te prévient avant d'enregistrer. « Supprimer » efface pour de bon ; « Éteindre » garde la fiche sans s'en servir. Une fiche reste sur ce PC : le partage entre tes PC ne l'envoie pas. N'y écris pas de mot de passe.
+
+## fiches-ia | Faire écrire une fiche par une IA, ou en importer
+ouvre: fiches-open
+fenetre: fiches-dialog
+montre: .fiche-ways
+reglages: fiche-raw fiche-topic fiche-paste fiche-files fiche-checked fiches-find
+questions: faire écrire une fiche par l'ia ; prompt pour faire une fiche ; demander une fiche à chatgpt ; importer des fiches de savoir-faire ; importer plusieurs fiches ; fiche à vérifier
+mots: fiche prompt copier coller importer ia chatgpt claude vérifier doublon savoir-faire
+voir: mes-fiches importer-documents apprendre-site
+Tu n'as pas à remplir les cases toi-même : ton IA peut le faire, ou une autre IA avec le prompt prêt à copier.
+Comment: « Écrire avec mon IA » : explique avec tes mots, appuie sur « Préparer la fiche », relis, puis enregistre. | « Autre IA ou fichiers » : écris ton sujet, appuie sur « Copier le prompt » et donne-le à l'autre IA. Colle sa réponse, puis « Ranger dans les cases ». | « Importer des fichiers » : texte, Markdown, Word, PDF ou JSON. Un fichier peut contenir plusieurs fiches, chacune avec sa ligne « Sujet : » et ses « Étapes : ». | Relis chaque fiche reçue, puis appuie sur « C'est vérifié ».
+Exemple: Écris « quand la buse est bouchée, je la chauffe, je retire le fil et je passe l'aiguille » : ton IA en fait trois étapes.
+Conseil: Une IA peut se tromper ou inventer. Une fiche venue d'ailleurs reste « à vérifier » : Atlas s'en sert, mais le signale à ton IA et ne s'entraîne pas dessus. Une fiche semblable à une autre n'est pas ajoutée : « Comparer et choisir » te laisse décider. N'écris rien de privé dans une IA en ligne.
+
 ## importer-documents | Importer des documents
 reglages: import-files import-folder
 montre: .import-choices

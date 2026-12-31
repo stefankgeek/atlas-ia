@@ -1,15 +1,29 @@
-# Nouveautés des versions 0.64 à 0.78
+# Nouveautés des versions 0.64 à 0.80
 
 Les résumés qui étaient dans le README, gardés ici. Le détail est dans l'[historique](../Atlas_Transfert_Claude/HISTORIQUE.md).
 
 Retour au [README](../README.md).
+
+## Nouveautés de la 0.80 (expérimentale)
+
+- **[Mes fiches](MANUEL.md#mes-fiches)** : écris tes propres savoir-faire, étape par étape. Atlas s'en sert dès ta question suivante.
+- **[Une IA peut les écrire](MANUEL.md#fiches-ia)** : la tienne, à partir de tes explications, ou une autre avec un prompt prêt à copier. Tu peux aussi en importer plusieurs d'un coup.
+- **Tu gardes la main** : doublons signalés, fiches reçues « à vérifier », et trois boutons pour modifier, éteindre ou supprimer.
+- **[Tous les plugins dans une seule fenêtre](MANUEL.md#plugins)** : la liste s'affiche dès l'ouverture, ceux que tu as installés en haut.
+
+## Nouveautés de la 0.79 (expérimentale)
+
+- **Des plugins dans tous les domaines** : [un catalogue](MANUEL.md#plugins-decouvrir) de plus de 400 plugins de Claude, Cowork, OpenAI et d'une sélection d'Atlas. Tu cherches en français, et ton IA traduit la fiche si tu veux.
+- **Atlas choisit le bon** : il se sert du [plugin utile à ta demande](MANUEL.md#plugins-chat), ou te propose celui qui manque. Sous la réponse, tu vois lequel a servi et ce qu'il a fait.
+- **Les tiens aussi** : [ajoute un plugin](MANUEL.md#plugins-ajouter) depuis un `.zip`, un dossier ou GitHub. Il est trouvé dès la question suivante.
+- **Rien sans ton clic** : version fixée, empreinte contrôlée, clés dans le coffre, retour en arrière. Un plugin démarre s'il est utile, puis s'arrête. Il a son point dans [Neural Live](MANUEL.md#neural-live).
 
 ## Nouveautés de la 0.78 (expérimentale)
 
 - **Une 3D qui vit** : dans [Neural Live](MANUEL.md#neural-live), les branches se poussent quand l'une grossit, le disque a ses boules, et le cœur d'Atlas est doré, au centre.
 - **Le chemin de ta réponse** : les skills et les fiches donnés à l'IA [s'allument l'un après l'autre](MANUEL.md#neural-live-couleurs). Anneau orange : ça attend. Rouge : c'est bloqué.
 - **Plus de skills, le lexique et l'index** : environ 600 skills dessinés, un réglage pour en voir plus ou moins, les mots liés en rose, les fiches pas encore indexées en pâle.
-- **Tes autres PC** : [chacun a sa propre 3D](MANUEL.md#neural-live-pc) à côté du tien. Il n'envoie que des nombres, pour ce que tu acceptes de partager.
+- **Tes autres PC** : [chacun a sa propre 3D](MANUEL.md#neural-live-pc) à côté du tien. Il n'envoie que des nombres, pour ce que tu acceptes de partager. S'il reste vide, le cadre « Ressources » dit quoi faire (0.80.1).
 
 ## Nouveautés de la 0.77 (expérimentale)
 

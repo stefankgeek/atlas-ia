@@ -51,7 +51,8 @@ EPUB | Format de livre numérique, lisible sur liseuse et téléphone. | formats
 Examen scellé | Questions jamais utilisées pour apprendre. Elles servent seulement à noter un réseau. | ia-se-developpe
 Extrême | Bouton de « Configuration » : l'apprentissage web et la lecture des sites travaillent en permanence, même quand tu te sers du PC. | extreme
 Fiche d'erreur | Une question, ta correction et rien d'autre. Atlas la relit quand la même question revient. | corriger-atlas
-Fiche de savoir-faire | Résumé écrit par Atlas après la lecture d'un site : pannes, causes, mesures, solutions et sources. | apprendre-site-suivi
+Fiche à vérifier | Fiche venue d'une autre IA ou d'un fichier, que tu n'as pas encore validée. Atlas le signale à ton IA. | fiches-ia
+Fiche de savoir-faire | Explique comment faire une chose. Tu peux en écrire, et Atlas en tire des sites qu'il lit. | mes-fiches
 Fiche technique (datasheet) | Document du fabricant qui donne les valeurs et les limites d'un composant. | savoir-technique
 Fichier .env | Fichier texte qui garde tes clés et des réglages, sur ton PC. | jeton-github
 Fusion (mélange de modèles) | Calcul d'une IA à partir des neurones de deux IA de la même famille. | melanger-ia
@@ -114,6 +115,7 @@ Relève | Un PC relié continue le travail d'un PC qui s'est éteint, puis le lu
 Rig | PC équipé de plusieurs cartes graphiques. | rig-reseau
 Robots.txt | Fichier où un site dit quelles pages un programme a le droit de lire. Atlas le respecte. | apprendre-site-suivi
 ROCm | Outil d'AMD pour faire calculer certaines de ses cartes. | moteur-amd
+Route d'Atlas | Chemin plus court qu'Atlas s'est créé, gardé seulement s'il fait gagner du temps. | routes
 Routeur Atlas | Choisit une IA en ligne à ta place et en change en cas de panne. À ne pas confondre avec ta box Internet. | routeur
 Schéma électronique | Dessin qui montre les composants et ce qui les relie, sans leur place réelle. | atelier-pcb
 Simulation | Calcul de ce que ferait un circuit, sans le fabriquer. | pcb-simulation

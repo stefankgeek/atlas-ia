@@ -1,6 +1,6 @@
 """Réponses fidèles : ce qu'Atlas peut vérifier lui-même, sans aucun modèle, avant et après la réponse de l'IA.
 
-Né de la fiche #61 (13 demandes réelles) :
+Ce qu'il garantit :
 
 - la référence dont on parle (« esp32 vroom ») reste en tête quand la suite dit seulement « cherche la photo » ;
 - « que sais-tu faire ? » reçoit l'état réel de ce PC, pas la fiche d'un autre logiciel ;

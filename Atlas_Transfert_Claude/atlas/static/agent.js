@@ -439,7 +439,35 @@ function subjectLine(msg,r){
       return card;
     }));
   }
-  $("reflex-open").onclick=async()=>{$("reflex-dialog").showModal();try{await load(true)}catch(e){dialogError(e)}clearInterval(timer);timer=setInterval(()=>{if(!$("reflex-dialog").open){clearInterval(timer);return}load().catch(()=>{})},4000)};
+  // v0.81.0 : routes créées par Atlas (routes.py).
+  const ROUTE={active:"En service",essai:"À l'essai",coupée:"Coupée",annulée:"Annulée"},sec=v=>v.toLocaleString("fr-FR",{maximumFractionDigits:v<10?1:0})+" s";let paths="";
+  const route=(path,body)=>async()=>{try{drawRoutes(await plus("routes/"+path,body))}catch(e){dialogError(e)}};
+  function drawRoutes(d){
+    const key=JSON.stringify(d);if(key===paths)return;paths=key;const used=d.routes.filter(r=>r.state==="active").length;
+    $("routes-on").checked=d.on;$("routes-count").textContent=used?plural(used,"en service","en service"):"Aucune";$("routes-count").className="pill"+(used?" tested":" off");
+    $("routes-text").textContent=!d.on?"Éteint : Atlas répond par ses chemins habituels et ne mesure plus de route.":d.answers?"Durée habituelle de chaque étape, sur "+plural(d.answers,"réponse")+" :":"Pose quelques questions : Atlas chronomètre d'abord ses réponses.";
+    const most=Math.max(...d.stages.map(s=>s.seconds),.1);
+    $("routes-stages").replaceChildren(...d.stages.map(s=>{const p=el("p"),bar=el("progress");bar.max=most;bar.value=s.seconds;bar.setAttribute("aria-label",s.name);p.append(s.name+" : "+sec(s.seconds)+" ",bar);return p}));
+    $("routes-list").replaceChildren(...d.routes.map(r=>{
+      const card=el("section","panel"),head=el("div","panel-heading");head.append(el("h3","",r.name),el("span","pill"+(r.state==="active"?" tested":r.state==="essai"?" loaded":" off"),ROUTE[r.state]));
+      card.append(head,el("p","hint",r.shape+(r.label?" · "+r.label:"")),el("p","",r.does));
+      if(r.state==="essai")card.append(el("p","","Comparaison : "+Math.min(...r.tries)+" sur "+r.need+" de chaque côté."));
+      if(r.won!=null&&r.won>0)card.append(el("p","","Gagne environ "+sec(r.won)+" sur "+sec(r.usual)+"."));
+      if(r.why&&r.state!=="essai")card.append(el("p","hint",r.why));
+      if(r.uses)card.append(el("p","hint","Utilisée "+plural(r.uses,"fois","fois")+"."));
+      if(r.state!=="annulée"){const bar=el("div","button-row");bar.append(button(r.state==="coupée"?"Rallumer":"Couper",route("switch",{id:r.id}),"secondary"));card.append(bar)}
+      return card;
+    }));
+  }
+  const loadRoutes=async()=>drawRoutes(await plus("routes"));
+  $("routes-on").onchange=()=>route("config",{on:$("routes-on").checked})();
+  $("routes-forget").onclick=()=>{if(confirm("Effacer les durées mesurées et toutes les routes d'Atlas ? Tes discussions ne changent pas."))route("forget",{})()};
+  // La personne commence à écrire : l'IA peut déjà se charger. Une fois par message, seulement si une route le permet.
+  let asked=0;$("prompt").addEventListener("input",()=>{
+    if(state.busy||$("prompt").value.trim().length<8||Date.now()-asked<60000)return;asked=Date.now();
+    plus("routes/prepare",{chat:state.chat||0,text:$("prompt").value.slice(0,2000),model:$("model").value,num_ctx:Number($("num-ctx").value),level:uncensored.level}).catch(()=>{});
+  });
+  $("reflex-open").onclick=async()=>{$("reflex-dialog").showModal();try{await load(true);await loadRoutes()}catch(e){dialogError(e)}clearInterval(timer);timer=setInterval(()=>{if(!$("reflex-dialog").open){clearInterval(timer);return}load().catch(()=>{});loadRoutes().catch(()=>{})},4000)};
   $("reflex-learn").onchange=()=>act("reflexes/config",{learn:$("reflex-learn").checked})();$("reflex-auto").onchange=()=>act("reflexes/config",{auto:$("reflex-auto").checked})();
   load().catch(()=>{});setInterval(()=>{if(!$("reflex-dialog").open)load().catch(()=>{})},300000);
 })();
@@ -552,7 +580,7 @@ const creation=(()=>{
   /** Carte commune à la discussion et à la fenêtre. `body` désigne la fiche : un message, ou les fiches elles-mêmes. */
   function build(c,body,done,more=[]){
     const box=el("div","creation-card"),note=el("p","hint"),bar=el("div","button-row"),added=c.added||[];note.setAttribute("role","status");
-    const run=(b,work)=>async()=>{b.disabled=true;note.classList.remove("warning-text");try{await work();await refresh().catch(()=>{})}catch(e){note.textContent=e.message;note.classList.add("warning-text");b.disabled=false}};
+    const run=(b,work)=>async()=>{if(b)b.disabled=true;note.classList.remove("warning-text");try{await work();if(b)await refresh().catch(()=>{})}catch(e){note.textContent=e.message;note.classList.add("warning-text");if(b)b.disabled=false}};
     box.append(...c.items.map(sheet));
     if(!added.length){
       const go=iconButton("puzzle","Ajouter à Atlas",null,"primary");go.title="Range la fiche dans Atlas et l'active tout de suite";
@@ -563,7 +591,7 @@ const creation=(()=>{
     }else{
       note.textContent=added.map(a=>WORD[a.kind]+" « "+a.name+" »").join(" et ")+(added.length>1?" ajoutés et actifs.":" ajouté et actif.");note.classList.add("created");
       for(const a of added){
-        if(a.kind==="agent"){const t=button("Lui confier un travail",()=>{closeAll();agentPanel.use(a.id)},"primary");t.title="Ouvre « Confier un travail » avec cet agent";const u=button("Discuter avec lui",()=>{closeAll();talk(a.id)},"secondary");u.title="Le choisit pour cette discussion";bar.append(t,u)}
+        if(a.kind==="agent"){const t=button("Lui confier un travail",()=>{closeAll();agentPanel.use(a.id)},"primary");t.title="Ouvre « Confier un travail » avec cet agent";const u=button("Discuter avec lui",run(null,()=>talk(a.id)),"secondary");u.title="Le choisit pour cette discussion";bar.append(t,u)}
         const e=button("Modifier"+(added.length>1?" "+a.name:""),()=>edit(a.id),"secondary");e.title="Texte, skills, IA et droits";bar.append(e);
       }
       const undo=button("Retirer",null,"secondary danger");undo.title="Met la fiche dans la corbeille d'Atlas";
@@ -572,7 +600,11 @@ const creation=(()=>{
     box.append(note,bar);return box;
   }
   const closeAll=()=>document.querySelectorAll("dialog[open]").forEach(d=>d.close());
-  async function talk(id){await loadChatAgents();$("chat-agent").value=id;$("use-skills").checked=true;optionsNow();$("prompt").focus()}
+  async function talk(id){
+    await loadChatAgents();const sel=$("chat-agent");
+    if(![...sel.options].some(o=>o.value===id))throw Error("Cet agent est éteint ou n'existe plus. Rallume-le dans « Skills & agents », puis réessaie.");
+    sel.value=id;$("use-skills").checked=true;optionsNow();goToChat();
+  }
   function card(msg){
     const again=button("Répondre avec des mots",()=>{const asked=state.messages[state.messages.indexOf(msg)-1];if(asked?.role==="user"&&!state.busy)resendFrom(asked,stripAttach(asked.content),{create:false})},"secondary");
     again.title="Pose la même question à ton IA, sans créer de fiche";

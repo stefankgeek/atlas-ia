@@ -60,7 +60,7 @@ FOLDERS = {"fichiers": "discussions", "projets": "projets", "pcb": "projets", "n
            "examen": "apprentissage", "labo": "apprentissage", "professeur": "apprentissage", "distributed_versions": "apprentissage",
            "remote_jobs": "apprentissage", "skills": "skills", "agents": "skills", "skills_corbeille": "skills",
            "skills_versions": "skills", "_backups": "sauvegardes",
-           "briques.json": "apprentissage", "agent": "projets", "reflexes": "apprentissage", "parc-reseaux": "apprentissage"}
+           "briques.json": "apprentissage", "agent": "projets", "reflexes": "apprentissage", "routes.json": "apprentissage", "parc-reseaux": "apprentissage"}
 # sens.sqlite3 : index de la mémoire et lexique, gardés depuis la v0.75.1. Repris à part sous le nom INDEX_BACK : les numéros des notes ont pu changer,
 # et ``sens.py`` y retrouve chaque texte par son empreinte au lieu de tout recalculer.
 INDEX, INDEX_BACK = "sens.sqlite3", "sens_repris.sqlite3"

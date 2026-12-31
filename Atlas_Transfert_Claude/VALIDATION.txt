@@ -110,7 +110,7 @@ v0.8.7-exp (veille web robuste, détection des modèles Atlas), 21/12/2026 :
 - Exécuté (Linux) : suite complète OK ; nouveaux tests : moteurs de secours, exploration sitemap
   avec robots.txt respecté et domaine filtré, message d'échec combiné, modèles Atlas vus ou Ollama
   « pas encore prêt ».
-- Constaté sur le PC de l'auteur (v0.8.5) : html.duckduckgo.com « operation timed out » ; modèle
+- Constaté sur un PC Windows (v0.8.5) : html.duckduckgo.com « operation timed out » ; modèle
   Atlas annoncé absent. Correction non encore vérifiée sur ce PC.
 
 v0.8.8-exp (projets), 21/12/2026 :
@@ -127,10 +127,10 @@ v0.8.9-exp (icônes personnalisées), 21/12/2026 :
   chaque icône utilisée par index.html et app.js est définie dans le jeu SVG.
 - Exécuté (Chromium, 1440×900 et 390×844) : menu, cartes d'accueil, boutons et logo affichés, sans erreur JS.
 - Icônes Windows régénérées (icon.ico 16 à 256 px, PNG 32, 128 et 512 px). Rendu dans la barre des
-  tâches non vérifié sur le PC de l'auteur.
+  tâches non vérifié sur un PC Windows.
 
 v0.8.10-exp (IA locale au démarrage), 21/12/2026 :
-- Cause observée sur le PC de l'auteur (journaux) : un moteur Ollama lancé par une session Atlas
+- Cause observée sur un PC Windows (journaux) : un moteur Ollama lancé par une session Atlas
   précédente restait ouvert sur 127.0.0.1:11435 ; la nouvelle session refusait ce port, son moteur
   n'était jamais « prêt », d'où « aucune IA locale » et des installations refusées (HTTP 400).
 - Corrigé : au démarrage, un processus ollama qui écoute sur 11435 est arrêté puis relancé
@@ -143,7 +143,7 @@ v0.8.10-exp (IA locale au démarrage), 21/12/2026 :
   netstat/tasklist/taskkill, job object et lecture du registre (testés par simulation).
 
 v0.8.11-exp (correctif Windows français), 21/12/2026 :
-- Observé sur le PC de l'auteur : en v0.8.10, la lecture de netstat en UTF-8 plantait sur la console
+- Observé sur un PC Windows : en v0.8.10, la lecture de netstat en UTF-8 plantait sur la console
   cp850 (« ÉCOUTE », octet 0x90) ; l'installation du modèle répondait HTTP 500.
 - Corrigé : sorties de netstat/tasklist décodées selon la page de code de la console, écoute détectée
   par l'adresse distante « :0 » (indépendant de la langue), nettoyage qui ne fait jamais échouer le démarrage.
@@ -159,7 +159,7 @@ v0.9.0-exp (confort du chat, lot 1 des fonctionnalités de Claude), 21/12/2026 :
   Régénérer, formules et tableaux rendus, recherche puis ouverture du message, sans erreur JS.
 - Limites : l'arrêt et l'affichage en direct concernent les modèles Ollama (pas le pont distribué,
   ni le moteur GGUF externe, ni l'adaptation neuronale, qui répondent d'un bloc). Non vérifié sur
-  le PC Windows de l'auteur (WebView2).
+  un PC Windows (WebView2).
 
 v0.9.1-exp (artefacts, lot 2), 21/12/2026 :
 - Ajouté : atlas/artifacts.py (aperçus HTML/SVG/Mermaid gardés en mémoire, 50 derniers, identifiants
@@ -189,7 +189,7 @@ v0.9.3-exp (mode réflexion, lot 4), 21/12/2026 :
   réflexion si le modèle répond « does not support thinking », réflexion gardée dans les métadonnées.
 - Exécuté (Linux) : suite complète OK, dont 4 nouveaux tests (tests/test_think.py).
 - Exécuté (Chromium, faux moteur Ollama) : réflexion affichée en direct puis repliée au-dessus de la réponse.
-- Limites : non vérifié avec un vrai Qwen3 sur le PC de l'auteur ; le pont distribué et le moteur GGUF
+- Limites : non vérifié avec un vrai Qwen3 sur un PC Windows ; le pont distribué et le moteur GGUF
   externe ignorent la case.
 
 v0.9.4-exp (vision, lot 5), 21/12/2026 :
@@ -212,7 +212,7 @@ v0.9.5-exp (voix, lot 6), 21/12/2026 :
 - Exécuté (Linux) : suite complète OK, dont 5 nouveaux tests (tests/test_voice.py, Whisper simulé).
 - Exécuté (Chromium) : bouton Lire actif, micro qui propose l'installation quand faster-whisper manque.
 - Limites : faster-whisper et le modèle Whisper non téléchargés ici (Hugging Face non joignable dans ce
-  conteneur) ; autorisation du micro et voix françaises à vérifier dans WebView2 sur le PC de l'auteur.
+  conteneur) ; autorisation du micro et voix françaises à vérifier dans WebView2 sur un PC Windows.
 
 v0.9.6-exp (analyse de données et recherche approfondie, lot 7), 21/12/2026 :
 - Ajouté : atlas/analysis.py (profil exact des colonnes CSV/TSV/XLSX, 200 000 lignes au plus) placé en tête
@@ -238,7 +238,7 @@ v0.9.7-exp (connecteurs MCP, lot 8), 21/12/2026 :
   connecteurs officiels (npx/uvx) n'ont pas été lancés ici ; qualité des appels d'outils selon le modèle local.
 
 v0.9.8-exp (raccourcis), 21/12/2026 :
-- Constaté sur le PC de l'auteur : « Atlas IA.lnk » du Bureau (créé le 20/12 par une ancienne
+- Constaté sur un PC Windows : « Atlas IA.lnk » du Bureau (créé le 20/12 par une ancienne
   installation) vise DEMARRER.bat avec l'icône de shell32.dll ; Atlas-IA.exe installé contient bien
   la nouvelle icône « A. ».
 - Exécuté (Linux) : suite complète OK ; tests/test_raccourcis.py 5 tests (ancien raccourci → exe,
@@ -369,7 +369,7 @@ v0.18.0-exp (guide « Premiers pas »), 22/12/2026 :
 v0.19.0-exp (charge du PC en direct), 22/12/2026 :
 - Suite : 438 tests, 10 ignorés, aucun échec (Linux) ; interface vue dans Chromium (PC et largeur mobile), avec des valeurs simulées pour la carte graphique.
 - Sous Linux, CPU et RAM réellement mesurés ; pas de carte graphique sur la machine de test.
-- Windows, PC réel (RX 6800 XT, Python 3.15.3) : 7 tests sur 7 ; GPU, RAM et VRAM concordent avec Get-Counter, CPU à 0,3 point près sur les mêmes intervalles.
+- Windows, PC réel avec une carte AMD : 7 tests sur 7 ; GPU, RAM et VRAM concordent avec Get-Counter, CPU à 0,3 point près sur les mêmes intervalles.
   Première lecture 0,6 s, suivantes 2 ms.
 - NON vérifié : la carte graphique pendant qu'un modèle calcule, et l'affichage dans l'application de bureau.
 
@@ -383,7 +383,7 @@ v0.20.0-exp (« Tout installer »), 22/12/2026 :
 - Diagnostic : toute IA locale compte désormais (alias Atlas ou modèle du catalogue), comme le guide.
 - Simulation sur Windows neuf : étape de la vérification Windows GitHub (runner sans Ollama, modèle ni
   PyTorch), plan détecté pour de vrai, aucune installation. Non validé : les vrais téléchargements,
-  winget et l'autorisation Docker sur le PC de l'auteur.
+  winget et l'autorisation Docker sur un PC Windows.
 
 v0.21.0-exp (manuel intégré), 22/12/2026 :
 - Exécuté (Linux) : 452 tests, 13 ignorés, aucun échec, et `python -m atlas.verification`. Les nouveaux tests
@@ -413,7 +413,7 @@ v0.22.0-exp (niveaux Normal, Non censuré et Extrême), 22/12/2026 :
 - Exécuté (Chromium, PC et largeur mobile, moteur simulé) : téléchargement, activation, confirmation d'Extrême, badges et retour à Normal,
   sans erreur JS ni débordement. Captures du chat dans le manuel refaites.
 - Noms, tailles et licence relevés sur les pages Ollama du 14B, du 4B et du 30B ; noms et tailles seulement pour les autres.
-- NON vérifié : les vrais modèles (téléchargement, vitesse, qualité, respect des limites écrites dans la consigne) et la RX 6800 XT.
+- NON vérifié : les vrais modèles (téléchargement, vitesse, qualité, respect des limites écrites dans la consigne) et une carte AMD.
 
 v0.22.0-exp (belles voix), 22/12/2026 :
 - Exécuté pour de vrai sous Linux (processeur seul) : installation de Kokoro, lecture, remplacement par Qwen3-TTS (Kokoro supprimée), lecture.
@@ -423,14 +423,14 @@ v0.22.0-exp (belles voix), 22/12/2026 :
 - Tests avec de faux moteurs : échec, empreinte fausse, annulation, restes d'une installation, carte pleine, accord obligatoire.
 - CI Windows, tâche « voix » : même parcours réel avec Python 3.15, sans carte graphique.
 - Dictée : panne avec PyAV 19 reproduite, corrigée avec PyAV 18.
-- NON vérifié : Qwen3-TTS sur la RX 6800 XT (vitesse et mémoire vidéo ; les 4 Go annoncés sont une estimation), imitation d'une vraie voix.
+- NON vérifié : Qwen3-TTS sur une carte AMD (vitesse et mémoire vidéo ; les 4 Go annoncés sont une estimation), imitation d'une vraie voix.
 
 v0.22.0-exp (Mes IA installées), 22/12/2026 :
 - Exécuté avec un vrai moteur Ollama 0.40.23 (Linux, processeur) et deux modèles minuscules fabriqués pour l'essai : liste, IA en mémoire,
   fichier partagé reconnu, déchargement, suppression seule ou à deux, place réellement libérée sur le disque.
 - tests/test_installed.py (moteur simulé) : refus pendant une réponse, un entraînement ou un téléchargement, sans accord, IA inconnue, échec en cours de route.
 - Exécuté (Chromium, PC et largeur mobile, moteur simulé) : question avant suppression, Annuler, disquette puis IA choisie dans le chat.
-- NON vérifié : Windows et la RX 6800 XT, le téléchargement réel d'un modèle depuis cette page.
+- NON vérifié : Windows et une carte AMD, le téléchargement réel d'un modèle depuis cette page.
 
 v0.22.0-exp (installation entièrement automatique, logiciels expliqués), 22/12/2026 :
 - Exécuté (Linux) : tests « PC Windows vierge » étendus : WSL 2 puis Docker, redémarrage demandé,
@@ -457,13 +457,13 @@ v0.22.0-exp (activité en direct), 22/12/2026 :
 
 v0.22.1-exp (mises à jour sans clé GitHub), 23/12/2026 :
 - tests/test_updater.py : jeton refusé (401, 403, 404) puis réussite sans jeton ; dépôt absent signalé.
-- NON vérifié : la mise à jour et le nouveau Setup sur le PC Windows de l'auteur.
+- NON vérifié : la mise à jour et le nouveau Setup sur un PC Windows.
 
 v0.23.0-exp (désinstallation complète et reprise des données), 22/12/2026
  - tests/test_uninstall.py : garder, exporter ou supprimer type par type, export vérifié avant tout retrait, export abîmé refusé, reprise sans rien écraser, liens et dossiers de travail personnels jamais touchés, logiciels et modèles qui ne viennent pas d'Atlas jamais cochés.
  - Fenêtre de désinstallation : trois écrans affichés et relus sous Linux, puis photographiés sous Windows.
  - .github/workflows/desinstallation.yml : essai réel sous Windows, réussi le 23/12/2026 : plan refusé, export, réinstallation, reprise, modèle étranger protégé, puis Atlas, données, Ollama 0.40.25 et Python retirés.
- - NON vérifié : retrait réel de Docker Desktop (simulé seulement, absent des Windows de GitHub) et de WSL 2 (demandé dans l'essai, résultat non contrôlé), et désinstallation sur le PC Windows de l'auteur.
+ - NON vérifié : retrait réel de Docker Desktop (simulé seulement, absent des Windows de GitHub) et de WSL 2 (demandé dans l'essai, résultat non contrôlé), et désinstallation sur un PC Windows.
 
 v0.24.0-exp (glisser-déposer et miniatures), 23/12/2026 :
 - tests/test_files.py : image réduite et remise dans le bon sens, transparence, première page de PDF, aperçu LibreOffice, début du contenu,
@@ -482,7 +482,7 @@ v0.25.0-exp (Atlas voit les images), 23/12/2026 :
   puis « 42 euros » lu dans une image.
 - tests/test_install_all.py : accord unique, vision ignorée sans place ou mémoire, pas de nouveau téléchargement après suppression.
 - tests/test_vision.py : choix selon la carte, rien sans accord, disque plein, texte OCR, retour au modèle habituel.
-- NON vérifié : la RX 6800 XT (vitesse, Vulkan) et le modèle 8B.
+- NON vérifié : une carte AMD (vitesse, Vulkan) et le modèle 8B.
 
 v0.26.0-exp (retenir une image), 23/12/2026 :
 - tests/test_vision.py : réponse sur image absente des souvenirs automatiques, de la mémoire de projet et d'ACEE ; messages de la personne gardés ;
@@ -495,7 +495,7 @@ v0.27.0-exp (installation fiable d'une IA), 23/12/2026 :
   démarré tout seul, fermeture d'Atlas puis reprise, moteur tué pendant le téléchargement puis reprise, annulation, vraie réponse (35,5 tokens/s).
 - tests/test_installation.py : débit et temps restant, messages en français, IA muette ou trop lourde refusée, coupures, disque plein, annulation,
   reprise au démarrage, essai périmé après une mise à jour, mot de passe de proxy jamais affiché, routes HTTP.
-- NON vérifié : le PC Windows de l'auteur, sa carte AMD et une vraie coupure de sa connexion.
+- NON vérifié : un PC Windows avec une carte AMD et une vraie coupure de connexion.
 
 v0.35.0-exp (Atelier PCB), 25/12/2026 :
 - Exécuté pour de vrai sur un Windows neuf (GitHub Actions) : Atlas télécharge KiCad 10.0.9, vérifie sa signature, l'installe, installe Freerouting et son Java, puis
@@ -521,7 +521,7 @@ v0.34.0-exp (documents et archives), 25/12/2026 :
 - tests/test_documents.py : sous Windows, il lit aussi un scan avec la reconnaissance de texte de Windows et les archives avec tar.exe.
 - Connu : tar.exe ne lit pas les RAR3 « solides » ni les RAR protégés ; 7-Zip prend alors le relais s'il est installé.
 - Connu : tar.exe saute aussi les fichiers d'un RAR dont le nom sort de l'alphabet de Windows (grec, chinois…) ; Atlas le signale et conseille 7-Zip.
-- NON vérifié : le PC de l'auteur, WinRAR (création de .rar), un EPUB sur une liseuse, l'arabe et l'hébreu dans un PDF (lettres non liées).
+- NON vérifié : un PC Windows, WinRAR (création de .rar), un EPUB sur une liseuse, l'arabe et l'hébreu dans un PDF (lettres non liées).
 
 v0.33.0-exp (Laboratoire neuronal), 23/12/2026 :
 - Exécuté pour de vrai sous Linux, sur processeur, avec le second moteur officiel et de vraies IA de 0,6 milliard de paramètres : mélange de Qwen3 0.6B et
@@ -564,8 +564,8 @@ v0.29.0-exp (second moteur llama.cpp), 23/12/2026 :
 - Exécuté sur le vrai Hugging Face : versions, tailles, fichiers de vision et tables de Qwen4 35B, normale et sans refus.
 - tests/test_llamacpp.py (faux site et faux moteur) : coupure et reprise, fichier modifié refusé, morceau commun non retéléchargé, annulation, mise à
   jour et retour à l'ancienne, suppression, fichier ajouté sans copie, disque débranché, réflexion, outils, une seule IA en mémoire.
-- NON vérifié : Windows, la carte AMD (Vulkan), la version UD-IQ4_XS proposée dans la sélection, et la vitesse sur le PC
-  de l'auteur. La version essayée ici, très compressée, n'est pas celle conseillée.
+- NON vérifié : Windows, la carte AMD (Vulkan), la version UD-IQ4_XS proposée dans la sélection, et la vitesse sur un PC
+  Windows. La version essayée ici, très compressée, n'est pas celle conseillée.
 
 v0.28.0-exp (catalogue ouvert et mises à jour des IA), 23/12/2026 :
 - Exécuté sur le vrai Hugging Face : recherche, versions, et taille annoncée comparée à la fiche publiée pour chaque IA Hugging Face de la sélection
@@ -575,7 +575,7 @@ v0.28.0-exp (catalogue ouvert et mises à jour des IA), 23/12/2026 :
 - tests/test_hub.py : noms et liens refusés, modes, couleurs, versions, sources, disque plein, comparaison des versions, fiches d'Ollama, routes.
 - Exécuté sur le vrai registre d'Ollama : les 27 IA d'Ollama connues d'Atlas existent, à la taille annoncée. Qwen3 0.6B installée, contrôlée « à jour »,
   puis mise à jour après une différence simulée.
-- NON vérifié : les réponses des autres IA de la sélection (seules leur existence et leur taille le sont), les vitesses, le PC Windows de l'auteur et
+- NON vérifié : les réponses des autres IA de la sélection (seules leur existence et leur taille le sont), les vitesses, un PC Windows et
   sa carte AMD.
 
 v0.36.0-exp (agent, tâches, réflexes, accès, téléphone), 25/12/2026 :
@@ -589,7 +589,7 @@ v0.36.0-exp (agent, tâches, réflexes, accès, téléphone), 25/12/2026 :
   des travaux avec une vraie IA locale. Le gain des réflexes ne se mesurera qu'à l'usage.
 
 v0.36.1-exp (deux corrections), 25/12/2026 :
-- Mise à jour 0.33.0 vers 0.36.0 réussie sur le PC de l'auteur (Windows 10) : 858 tests, deux en échec, relevés et expliqués sur ce PC.
+- Mise à jour 0.33.0 vers 0.36.0 réussie sur un PC Windows : 858 tests, deux en échec, relevés et expliqués sur ce PC.
 - Nom « CON » : reproduit sur ce PC sans console (pythonw). L'accès restait bloqué par une erreur de Windows ; le refus vient maintenant avant toute question au système.
 - RAR : le tar de Windows 10 saute certains fichiers et rend quand même le code 0. Test avec un faux tar, qui échoue sans la correction.
 - Le contrôle GitHub de l'agent et des documents tourne aussi sous Windows Server 2022, et sans console.
@@ -606,7 +606,7 @@ v0.37.0-exp (apprendre un site entier), 25/12/2026 :
 - Page ouverte dans Chromium, taille PC et 390 px, clair et sombre. Un lien collé dans l'Explorateur ouvre bien « Apprendre un site ».
 - Premier contrôle Windows de GitHub : un test de pause et reprise a dépassé ses 20 secondes. Aucun blocage retrouvé en 1 846 essais sous Linux ; avec un disque ralenti exprès,
   la même lecture dépasse aussi 20 secondes, mais se termine. L'attente du test suit maintenant le progrès, et montre l'endroit exact d'un vrai blocage.
-- NON vérifié : un grand forum lu en entier, le PC Windows de l'auteur avec sa carte AMD, le temps réel par page avec images, et un site qui n'affiche rien sans JavaScript (non lu).
+- NON vérifié : un grand forum lu en entier, un PC Windows avec une carte AMD, le temps réel par page avec images, et un site qui n'affiche rien sans JavaScript (non lu).
 
 v0.38.0-exp (une miniature pour chaque fichier de la discussion), 25/12/2026 :
 - tests/test_miniatures.py : chaque format créé par Atlas est fabriqué puis dessiné, et la page n'est pas vide. Couleurs, images et tableaux d'un Word et d'un PowerPoint,
@@ -615,7 +615,7 @@ v0.38.0-exp (une miniature pour chaque fichier de la discussion), 25/12/2026 :
 - Page ouverte dans Chromium : 9 fichiers créés et 8 joints dans une conversation, agrandissement, envoi puis réouverture, pièce jointe d'avant cette version redessinée,
   page HTML montrée sans lancer son script ni charger son image en ligne.
 - Le schéma KiCad essayé est un petit schéma écrit à la main.
-- NON vérifié : le rendu de documents Office complexes par rapport à Office (Atlas les dessine lui-même, la mise en page peut différer), et le PC Windows de l'auteur.
+- NON vérifié : le rendu de documents Office complexes par rapport à Office (Atlas les dessine lui-même, la mise en page peut différer), et un PC Windows.
 
 v0.39.0-exp (créer des skills et des agents), 25/12/2026 :
 - Suite complète lancée en trois parties sous Linux (901 tests) : 2 échecs et 4 erreurs, un libellé oublié (corrigé) et deux bibliothèques absentes du conteneur (installées). Les quatre
@@ -626,7 +626,7 @@ v0.39.0-exp (créer des skills et des agents), 25/12/2026 :
 - Page ouverte dans Chromium (1 180 px, et 390 px en sombre) avec une fausse IA : fiche dans la discussion, ajout en un clic, retrait, « En faire un skill », formulaire guidé, essai, fichier déposé,
   travail et tâche confiés à un agent.
 - tests/test_createur.py (fausse IA) : phrases reconnues ou non, droits limités même si la fiche en demande plus, fichier éteint et sans programme, nom déjà pris.
-- NON vérifié : un travail complet mené par un agent créé ainsi avec une vraie IA, et le PC Windows de l'auteur avec sa carte AMD.
+- NON vérifié : un travail complet mené par un agent créé ainsi avec une vraie IA, et un PC Windows avec une carte AMD.
 
 v0.40.0-exp (tout installé dès la première fois, tout retiré à la fin), 26/12/2026 :
 - tests/test_install_all.py, test_uninstall.py, test_scripts_bat.py : nouvelles étapes (dictée, navigateur, 7-Zip, KiCad, Tailscale), reprise avant et après le redémarrage,
@@ -635,7 +635,7 @@ v0.40.0-exp (tout installé dès la première fois, tout retiré à la fin), 26/
 - Vrai Windows de GitHub (desinstallation.yml) : dictée et son modèle, modules du navigateur et du contrôle du PC, 7-Zip et Tailscale installés sans fenêtre, puis retirés.
 - « Tout installer » et « Vérifier & réparer » regardés dans Chromium, taille PC et 390 px.
 - NON vérifié : Docker Desktop et WSL 2 installés par le Setup puis repris après un vrai redémarrage, la connexion à un compte Tailscale, un vrai téléphone,
-  l'entraînement avec une carte AMD sous Python 3.12, et le PC Windows de l'auteur.
+  l'entraînement avec une carte AMD sous Python 3.12, et un PC Windows.
 
 v0.41.0-exp (apprentissage web approfondi), 26/12/2026 :
 - tests/test_veille.py (faux web, fausse IA) : liens suivis sans quitter le site, page hors du thème écartée sans appeler l'IA, schéma regardé, fiches et conclusion retrouvées par le chat,
@@ -647,19 +647,19 @@ v0.41.0-exp (apprentissage web approfondi), 26/12/2026 :
 - Page ouverte dans Chromium, taille PC et 390 px, clair et sombre. « Lire ce site en entier » ouvre « Apprendre un site » avec l'adresse remplie.
 - Cycle complet sur un vrai site (nodejs.org, thème « asynchronous programming »), sans moteur de recherche : pages trouvées par le plan du site, 2 apprises, une fiche et une conclusion,
   95 adresses gardées pour les visites suivantes. 6 adresses demandées, toutes sur nodejs.org. La connexion passait par le proxy de la machine de développement.
-- NON vérifié : un cycle avec un vrai moteur de recherche, des images d'un vrai site, le PC Windows de l'auteur avec sa carte AMD, et le temps réel d'un cycle avec images.
+- NON vérifié : un cycle avec un vrai moteur de recherche, des images d'un vrai site, un PC Windows avec une carte AMD, et le temps réel d'un cycle avec images.
 
 v0.42.0-exp (une mise à jour visible et plus courte), 26/12/2026 :
-- Constaté sur le PC Windows de l'auteur : la mise à jour vers la 0.41.0 a duré 6 minutes, presque entièrement pour les tests, sans que la fenêtre ne bouge.
+- Constaté sur un PC Windows : la mise à jour vers la 0.41.0 a duré 6 minutes, presque entièrement pour les tests, sans que la fenêtre ne bouge.
 - tests/test_updater.py : étapes montrées dans l'ordre, essentiel vérifié, suite complète seulement sur demande, retour arrière inchangé.
 - outils/test_mise_a_jour.py, sur un Windows de GitHub : vraie fenêtre Atlas-IA.exe photographiée pendant une mise à jour complète ; seuls GitHub et la question Oui/Non sont simulés.
-- NON vérifié : la même mise à jour sur le PC de l'auteur. Elle se verra à partir de la version qui suivra la 0.42.0.
+- NON vérifié : la même mise à jour sur un PC Windows. Elle se verra à partir de la version qui suivra la 0.42.0.
 
 v0.43.0-exp (le code s'ouvre à droite), 26/12/2026 :
 - tests/test_code_panel.py : mêmes blocs dans la discussion et dans le panneau, versions, couleurs qui ne changent jamais le texte, rien d'interprété.
 - Page ouverte dans Chromium, de 360 à 1440 px, clair et sombre : ouverture, menu, copie au bouton et à la souris identiques au code, téléchargement, longues lignes, Échap, aperçu HTML.
 - « Exécuter » dans le panneau : seul le message d'erreur sans Docker a été vu, avec « Vérifier & réparer ». Le bac à sable lui-même n'a pas changé.
-- NON vérifié : la vraie fenêtre Windows de l'auteur, et une vraie réponse d'IA du début à la fin.
+- NON vérifié : une vraie fenêtre Windows, et une vraie réponse d'IA du début à la fin.
 
 v0.44.0-exp (télécharger ses fichiers, compressés ou non), 26/12/2026 :
 - tests/test_telechargement.py : fichier tel quel, vrai 7z et vrai ZIP, RAR refusé sans WinRAR, archive existante gardée telle quelle, plusieurs fichiers dans un dossier ou une archive,
@@ -667,7 +667,7 @@ v0.44.0-exp (télécharger ses fichiers, compressés ou non), 26/12/2026 :
 - Page ouverte dans Chromium (1 180 px, et 390 px en sombre) avec un vrai serveur Atlas : nom et format choisis, annulation, mauvais dossier puis un autre, sélection dans « Mes fichiers »,
   « Garder ces choix et ne plus me demander », « Tout télécharger ».
 - Un ZIP est fait par Atlas même si WinZip est installé : le format est le même.
-- NON vérifié : un vrai RAR avec WinRAR, la fenêtre Windows « Choisir un dossier » et le PC Windows de l'auteur.
+- NON vérifié : un vrai RAR avec WinRAR, la fenêtre Windows « Choisir un dossier » et un PC Windows.
 
 v0.45.0-exp (de belles pages web), 26/12/2026 :
 - tests/test_page.py : contraste d'au moins 4,5 dans les 18 styles, en clair et en sombre, avec des couleurs imposées ; retouches nettoyées (scripts, liens javascript, images externes refusées) ;
@@ -677,35 +677,35 @@ v0.45.0-exp (de belles pages web), 26/12/2026 :
 - Les 18 styles rendus à 1 280 px (clair et sombre) et 390 px : aucune erreur, aucun débordement.
 - Deux vraies IA locales par Ollama (Linux, processeur) : Qwen3 1.7B et Qwen3 4B ont écrit une boulangerie et un club de judo utilisables du premier coup, sans CSS dans la page.
   Constat : malgré la consigne, elles ont inventé des horaires et une adresse. Le manuel demande de tout relire.
-- NON vérifié : l'ambiance d'un vrai site Internet, une vraie IA dans la fenêtre d'Atlas du début à la fin, l'envoi réel du formulaire, une mise en ligne, et le PC Windows de l'auteur.
-- Mise à jour du 26/12/2026 annulée sur le PC de l'auteur (0.41.0 vers 0.44.0), programme déplacé : 12 échecs reproduits à l'identique sous Linux avec la dictée installée, puis corrigés.
+- NON vérifié : l'ambiance d'un vrai site Internet, une vraie IA dans la fenêtre d'Atlas du début à la fin, l'envoi réel du formulaire, une mise en ligne, et un PC Windows.
+- Mise à jour du 26/12/2026 annulée sur un PC Windows (0.41.0 vers 0.44.0), programme déplacé : 12 échecs reproduits à l'identique sous Linux avec la dictée installée, puis corrigés.
   outils/test_depuis_ancienne.py part de la vraie 0.41.0 : la nouvelle version est gardée, et une version cassée exprès laisse l'ancienne intacte. Lancé aussi sous Windows avant chaque publication.
 
 v0.46.0-exp (les options du message se cachent), 26/12/2026 :
 - tests/test_options_chat.py : les 12 options derrière le bouton, cachées au départ ; résumé limité à ce qui a changé.
 - Page ouverte dans Chromium à 1280, 390 et 340 px, clair et sombre : ouverture, choix gardés, fermeture au clic dans le message, à la frappe et avec Échap, « Ouvrir ce réglage » du manuel, Mode expert.
 - Hauteur de la zone de message mesurée à 1280 px : 223 px avant (283 en Mode expert), 170 px après. À 390 px : 388 avant (633 en Mode expert), 170 après.
-- NON vérifié : la vraie fenêtre Windows de l'auteur.
+- NON vérifié : une vraie fenêtre Windows.
 
 v0.47.0-exp (un dossier entier dans la mémoire), 26/12/2026 :
 - tests/test_import_folder.py : même nom dans deux sous-dossiers, dossier choisi deux fois, fichier modifié ajouté sans remplacer l'ancien, chemin très long, tri des fichiers, envoi au vrai serveur.
 - Page ouverte dans Chromium avec un vrai dossier de 47 fichiers (Word, Excel, textes, PDF protégé, vidéo, fichier vide, node_modules) sur trois niveaux : arrêt en cours, reprise,
   liste des fichiers non lus, puis le même dossier choisi une troisième fois sans doublon. « Choisir des fichiers » marche comme avant. Taille PC et 390 px.
-- NON vérifié : la fenêtre de choix de dossier dans la vraie fenêtre Windows de l'auteur, et un dossier de plusieurs milliers de fichiers.
+- NON vérifié : la fenêtre de choix de dossier dans une vraie fenêtre Windows, et un dossier de plusieurs milliers de fichiers.
 
 v0.47.1-exp (téléchargement de KiCad), 26/12/2026 :
-- Panne lue dans le journal du PC de l'auteur (Python 3.12.10) : github.com refusé, « unable to get issuer certificate ». Cause mesurée sur ce PC : deux certificats « USERTrust ECC »,
+- Panne lue dans un journal d'Atlas sous Windows : github.com refusé, « unable to get issuer certificate ». Cause mesurée sur ce PC : deux certificats « USERTrust ECC »,
   dont un signé par « AAA Certificate Services », absent de Windows. Contexte par défaut : 3 échecs sur 6 lancements.
 - tests/test_tls.py : la même panne refaite avec un serveur local, puis le téléchargement réussi avec la correction ; mauvais nom, certificat expiré et autorité inconnue toujours refusés.
-- Sur le PC de l'auteur, 12 lancements du Python d'Atlas : 5 échecs sans la correction, 12 réussites avec, sur l'adresse réelle de KiCad (premier Ko lu seulement).
+- Sur un PC Windows, 12 lancements du Python d'Atlas : 5 échecs sans la correction, 12 réussites avec, sur l'adresse réelle de KiCad (premier Ko lu seulement).
   Certificat expiré, mauvais nom et certificat autosigné (badssl.com) toujours refusés.
-- NON vérifié : le téléchargement complet et l'installation de KiCad sur le PC de l'auteur.
+- NON vérifié : le téléchargement complet et l'installation de KiCad sur un PC Windows.
 - KiCad téléchargé et installé par Atlas sur un Windows neuf de GitHub avec Python 3.12.10, puis les 8 circuits modèles fabriqués et simulés sans erreur.
 - Voix Kokoro : l'archive de l'éditeur a changé le 26/12/2026 (seul lexicon-zh.txt, non utilisé, diffère). Les quatre fichiers utilisés viennent d'une version figée, empreintes comparées aux anciennes.
 
 v0.47.2-exp (cartes dangereuses refusées), 26/12/2026 :
-- Défaut trouvé dans un circuit réel du PC de l'auteur : 220 V sur l'entrée d'un L7805, trois condensateurs reliés d'un seul côté, 5 A demandés à un régulateur de 1,5 A, et des fichiers Gerber donnés.
-  Le même circuit est maintenant refusé, avec 8 problèmes expliqués. L'autre circuit de l'auteur (Arduino Nano) et les 8 circuits modèles restent acceptés.
+- Défaut trouvé dans un circuit réel : 220 V sur l'entrée d'un L7805, trois condensateurs reliés d'un seul côté, 5 A demandés à un régulateur de 1,5 A, et des fichiers Gerber donnés.
+  Le même circuit est maintenant refusé, avec 8 problèmes expliqués. Un autre circuit (Arduino Nano) et les 8 circuits modèles restent acceptés.
 - tests/test_pcb.py : ce circuit, le même sans « 220 V » dans le nom du fil, une puce au-dessus de sa limite, la tension suivie à travers une diode, les contacts de relais, une carte ancienne contrôlée de nouveau.
 - Limites lues dans les fiches : L78 (35 V), AMS1117 (15 V, 0,8 A), NE555 (16 V conseillés), LM393 (36 V), LM358 (32 V), L293D (36 V). Les autres valeurs n'ont pas été relues dans la fiche ce jour-là.
 - NON vérifié : ce contrôle ne prouve pas qu'un circuit est sûr. Il ne connaît ni les distances d'isolement, ni l'échauffement, ni ce qui est branché dehors.
@@ -721,8 +721,8 @@ v0.48.0-exp (mini-datacenter), 26/12/2026 :
 - Vrai serveur Atlas dans Chromium : appareil relié par invitation puis par la ligne à coller, discussion avec l'IA répartie, écran vu à 1 100 px clair et 420 px sombre.
 - Petite IA installée sur l'appareil par Atlas, puis un texte de fond écrit par elle (Linux x64, même machine, 39 tokens/s).
 - Client seul sous Python 3.7.
-- NON vérifié : deux machines séparées par un vrai réseau, un vrai téléphone (Termux ou page), un iPhone, un Raspberry Pi, un NAS, une carte graphique partagée, Tailscale entre deux appareils, et le PC Windows de l'auteur.
-- « Relier un téléphone » : cause trouvée dans le code de Tailscale (« serve » attend une autorisation sans fin) et confirmée sur le PC de l'auteur, où l'activation n'avait jamais abouti. Reproduit puis corrigé
+- NON vérifié : deux machines séparées par un vrai réseau, un vrai téléphone (Termux ou page), un iPhone, un Raspberry Pi, un NAS, une carte graphique partagée, Tailscale entre deux appareils, et un PC Windows.
+- « Relier un téléphone » : cause trouvée dans le code de Tailscale (« serve » attend une autorisation sans fin) et confirmée sur un PC Windows, où l'activation n'avait jamais abouti. Reproduit puis corrigé
   (tests/test_plus.py, test_pas_de_code_pendant_l_activation, test_autorisation_tailscale et test_connexion_guidee). Le dessin affiché dans Chromium est relu par OpenCV : adresse complète et code. NON vérifié : la connexion et l'accord sur un vrai compte Tailscale.
 
 
@@ -742,7 +742,7 @@ v0.50.0-exp (Savoir technique), 26/12/2026 :
   le danger est donc affiché par Atlas avant la réponse, et les pages à côté du sujet sont écartées. La qualité avec une plus grande IA n'est pas mesurée.
 - Écran vu dans Chromium, clair, sombre et 390 px.
 - Windows et Ubuntu de GitHub, Python 3.12 : tests des fiches, puis vraie bibliothèque de 20 Mo mise en pause, reprise, lue et supprimée.
-- NON vérifié : une vraie réparation faite avec ces fiches, et le PC Windows de l'auteur.
+- NON vérifié : une vraie réparation faite avec ces fiches, et un PC Windows.
 
 v0.51.0-exp (PCB dans la discussion, simulation vivante), 26/12/2026 :
 - Avec le vrai KiCad 10.0 (image Docker officielle, Linux) et une fausse IA qui répond des circuits préparés : demande dans la discussion, simulation, carte sans erreur, changement demandé en écrivant, annulation, image comparée puis fabriquée, conversation éphémère.
@@ -770,10 +770,10 @@ v0.52.0-exp (vrai programme Arduino, Pico ou ESP32 dans la simulation), 26/12/20
 - NON simulé : ESP32-S3, ESP32-C3, ESP8266, grand Raspberry Pi, MicroPython, Wi-Fi et Bluetooth ; I2C, SPI et 1-Wire ; les bibliothèques qui ne sont pas livrées avec Arduino.
 
 v0.53.0-exp (le téléphone prête sa puissance), 27/12/2026 :
-- Constaté chez l'utilisateur, en lecture seule : le Pixel 8a était relié, mais n'avait jamais prêté sa puissance ; le mini-datacenter ne le montrait pas.
+- Constaté : un téléphone était relié, mais n'avait jamais prêté sa puissance ; le mini-datacenter ne le montrait pas.
 - Page du téléphone dans Chromium (Pixel 7 imité) : Atlas muet, script jamais reçu, erreur 502, téléphone non relié, demande du PC, reprise automatique, mini-datacenter arrêté. Un message est affiché dans chaque cas.
-- Vrai Pixel 8a, avec la 0.52.0 : relié, premier calcul fait (20 949 exemples par seconde sur un cœur, 18 ms). Part de processeur mesurée dans Chromium : 25 % sur 4 cœurs pendant un calcul, 0 % au repos.
-- NON vérifié : le bouton « Utiliser sa puissance » et la reprise sur un vrai téléphone, la batterie pendant un long calcul. Page noire vue une fois sur le Pixel : aucune demande n'arrivait au PC, cause non prouvée.
+- Vrai téléphone Android, avec la 0.52.0 : relié, premier calcul fait (20 949 exemples par seconde sur un cœur, 18 ms). Part de processeur mesurée dans Chromium : 25 % sur 4 cœurs pendant un calcul, 0 % au repos.
+- NON vérifié : le bouton « Utiliser sa puissance » et la reprise sur un vrai téléphone, la batterie pendant un long calcul. Page noire vue une fois sur un téléphone : aucune demande n'arrivait au PC, cause non prouvée.
 
 v0.54.0-exp (animations du calcul), 27/12/2026 :
 - Chromium, Pixel 7 imité : le logo tourne pendant un vrai entraînement, ralentit à la fin, sans erreur, avec la politique de sécurité de la page. Noyau essayé dans le menu et dans sa fenêtre.
@@ -791,15 +791,15 @@ v0.55.0-exp (liaison entre deux PC), 27/12/2026 :
 - NON vérifié : la liaison réussie entre ces deux PC, l'avertissement « Public » sur un vrai Windows.
 
 v0.57.0-exp (Windows reste fluide), 27/12/2026 :
-- Relevé en lecture seule sur un vrai PC (RX 6800 XT, 32 Go, Windows 10) : IA occupée environ 90 % du temps pendant six heures par « Apprendre un site », 28 Go de mémoire vive pris, dont 8 Go de cache de llama-server.
+- Relevé en lecture seule sur un vrai PC Windows : « Apprendre un site » occupait presque toujours l'IA et la mémoire vive.
 - Attente, coupure au retour de la personne, reprise et arrêt essayés avec un moteur imité. Le chat n'est jamais coupé.
 - NON vérifié : le retour du menu Démarrer pendant une vraie lecture, la mémoire rendue sur ce PC.
 
 v0.58.0-exp (réponses sans hors-sujet), 27/12/2026 :
-- Reproduit avec la phrase exacte de la personne : la fiche « Téléphone qui ne charge pas » était jointe à « vois tu les telephone connecté sur atlas ».
+- Reproduit : la fiche « Téléphone qui ne charge pas » était jointe à une question sur les téléphones connectés à Atlas.
 - Choix des fiches et des souvenirs essayés sur des questions d'électronique et des questions sans rapport.
 - Comparé avant et après avec une vraie petite IA (Qwen2.5 3B, processeur seul, liste d'appareils imitée) : avant, elle parlait de charge et d'ESP32 ; après, elle nommait le téléphone connecté (depuis, Atlas répond lui-même à cette question, voir v0.56.0). Un seul essai par question.
-- NON vérifié : la réponse d'atlas-dense:14b sur le vrai PC, avec la vraie mémoire de la personne.
+- NON vérifié : la réponse d'atlas-dense:14b sur un vrai PC, avec une vraie mémoire.
 
 v0.60.0-exp (six thèmes de couleur), 27/12/2026 :
 - Chromium, données fictives : les six thèmes choisis un par un, accueil, discussion, code, tableau, noyau et jauges regardés sur captures. Six fenêtres et un graphique regardés en Lavande et en Braise. Neural Live ouvert depuis un thème clair.
@@ -809,7 +809,7 @@ v0.60.0-exp (six thèmes de couleur), 27/12/2026 :
 v0.60.1-exp (« Arrêter la lecture »), 27/12/2026 :
 - La panne est reproduite par des essais automatiques avant la correction : visite mise de côté par « Apprendre un site », arrêt au moment où elle laisse la place, arrêt pendant la recherche des pages.
 - Chromium, vrai serveur d'Atlas, visite fictive restée « en cours » : un clic la met en pause et le bouton disparaît. « Arrêt en cours… » regardé avec un état imité.
-- NON vérifié : le vrai PC, avec la vraie IA et de vrais sites.
+- NON vérifié : un vrai PC, avec la vraie IA et de vrais sites.
 
 v0.63.0-exp, partie thèmes (Neural Live suit le thème, trois nouveaux thèmes), 27/12/2026 :
 - Chromium, données fictives : fenêtre Neural Live laissée ouverte pendant onze changements de thème, elle a suivi à chaque fois, sans erreur. Fenêtre du noyau regardée en Menthe et en Néon. Accueil regardé dans les trois nouveaux thèmes.
@@ -821,7 +821,7 @@ v0.63.0-exp, partie logo (logo animé pendant les chargements), 27/12/2026 :
 - Chromium : fenêtre de démarrage regardée dans les onze thèmes et avec « Comme Windows », avec une mise à jour, avec un arrêt, et avec les animations coupées dans le système.
 - Chromium, taille d'un téléphone, réponses du PC imitées : ouverture de la page, attente d'une réponse et onglet « Calcul » regardés en Carbone ; l'attente aussi en Lavande et sans thème choisi.
 - Vrai programme de la fenêtre, compilé et lancé sous Linux (WebKit) : thème lu dans les réglages et logo qui tourne, en Carbone, en Lavande et avec « Comme Windows ».
-- NON vérifié : un vrai téléphone, et la fenêtre sur le vrai PC Windows.
+- NON vérifié : un vrai téléphone, et la fenêtre sur un vrai PC Windows.
 
 v0.63.0-exp (une seule version pour tout), 27/12/2026 :
 - Suite complète sous Linux, fichier par fichier : 1 312 tests, aucun échec, 21 ignorés. GitHub la relance sous Linux et Windows.
@@ -830,11 +830,11 @@ v0.63.0-exp (une seule version pour tout), 27/12/2026 :
   - Deuxième essai, 18 minutes : 12 bonnes réponses sur 12 et 8 calculs sur 8. Mais l'IA place la capitale du Portugal à Lyon : elle avait oublié, et l'examen ne le voyait pas. D'où les questions générales révisées pendant l'entraînement, et les 12 connaissances ajoutées à l'examen.
   - Troisième essai avec cette protection, 27 minutes, 9 couches sur 40 : 12 leçons sur 12, 8 calculs sur 8, 12 connaissances sur 12, comme l'IA d'origine pour les deux derniers.
   - Limite constatée : sur un nom inventé qu'elle n'a jamais appris, l'IA entraînée répond avec une de ses leçons au lieu de dire qu'elle ne sait pas.
-- Compréhension, avant et après, Qwen3 de 14 milliards, mêmes phrases écrites par la personne, un seul essai chacune, réponses coupées à 200 tokens. Quatre comparées :
-  - « comment te donnée access a un repertoire » : avant, le logiciel Microsoft Access ; après, le menu « Accès d'Atlas ».
-  - « fonctionnement de chaque onglet » : avant, un « Onglet Assistant » inventé ; après, les parties du manuel.
-  - « 3 led qui imite un feu rouge » : avant, une page web ; après, un programme Arduino pour trois LED.
-  - « je veu te donné les autorisation » : avant, un refus ; après, elle dit d'abord ne pas en avoir besoin, puis indique où les donner.
+- Compréhension, avant et après, Qwen3 de 14 milliards, mêmes phrases avec des fautes, un seul essai chacune, réponses coupées à 200 tokens. Quatre comparées :
+  - donner accès à un dossier : avant, le logiciel Microsoft Access ; après, le menu « Accès d'Atlas ».
+  - expliquer les onglets : avant, un « Onglet Assistant » inventé ; après, les parties du manuel.
+  - un feu tricolore avec trois LED : avant, une page web ; après, un programme Arduino pour trois LED.
+  - donner des autorisations : avant, un refus ; après, elle dit d'abord ne pas en avoir besoin, puis indique où les donner.
   - Aucun skill hors sujet après, contre un à trois avant. Des détails des menus restent inexacts dans ses explications.
 - Calcul comparé à celui d'Ollama et à celui de Transformers sur de petites IA, dense et MoE : même texte, écart de quelques millionièmes.
 - Petits réseaux, un essai chacun : parité de 48 à 100 %, hexadécimal de 8 à 95 %, addition de 88 à 98 %. La loi d'Ohm reste faible, à 15 %.
@@ -842,28 +842,28 @@ v0.63.0-exp (une seule version pour tout), 27/12/2026 :
 - Atlas et son propre programme, IA simulée : copie, modification, tests complets de la copie, essai à part, installation au démarrage, retour à la version officielle avec des fichiers identiques. Une version cassée a été annulée toute seule.
 - Vraies IA locales sur un petit projet avec 3 erreurs : qwen2.5-coder:7b en corrige 1 en 17 actions, essai arrêté à la main ; qwen2.5-coder:14b en corrige 2 en 11 actions, puis la mémoire de la machine d'essai a manqué. Aucune n'a fini le projet.
 - Créations d'Atlas : page essayée dans Chromium en 1280 et 390 pixels, éteindre et rallumer une note, supprimer et reprendre un skill.
-- NON vérifié : le vrai PC Windows de la personne, l'entraînement sur une carte graphique, une vraie machine NVIDIA reliée, deux vrais PC par Tailscale, REVENIR_VERSION_OFFICIELLE.bat et l'arrêt d'une commande sous Windows, une vraie IA qui modifie le programme d'Atlas, l'effacement d'une vraie version entraînée depuis « Créations d'Atlas ».
+- NON vérifié : un vrai PC Windows, l'entraînement sur une carte graphique, une vraie machine NVIDIA reliée, deux vrais PC par Tailscale, REVENIR_VERSION_OFFICIELLE.bat et l'arrêt d'une commande sous Windows, une vraie IA qui modifie le programme d'Atlas, l'effacement d'une vraie version entraînée depuis « Créations d'Atlas ».
 
 v0.63.1-exp (PyTorch reconnu, réponses longues), 27/12/2026 :
 - Suite complète sous Linux, fichier par fichier, avec un vrai PyTorch : 1 323 tests, 23 ignorés. Un échec, le numéro de version oublié dans deux fichiers, corrigé puis relancé seul avec succès.
-- PyTorch : constat sur le vrai PC Windows, en lecture seule. PyTorch 2.16.0+cpu y est installé dans .venv_neural, et Atlas 0.60.1 le disait absent.
+- PyTorch : constat sur un vrai PC Windows, en lecture seule. PyTorch 2.16.0+cpu y est installé dans .venv_neural, et Atlas 0.60.1 le disait absent.
 - Même situation refaite sous Linux : Atlas sans PyTorch, moteurs dans un autre environnement qui l'a. Version affichée, réseau vérifié puis mis en service.
 - Page « Croissance neuronale » : les trois cas (installé, absent, bloqué) dessinés dans Chromium avec des données imitées.
 - Suites longues : programme simulé de 5 000 lignes avec un contexte de 4 096, aucune ligne perdue ni répétée. Vrai Ollama, qwen3:0.6b sur processeur, contexte 2 048 et consignes de 1 863 tokens : 9 morceaux enchaînés, fin normale.
-- NON vérifié : la correction sur le vrai PC Windows, un vrai PyTorch bloqué par Windows, les suites longues avec la RX 6800 XT et Qwen3.8-27B.
+- NON vérifié : la correction sur un vrai PC Windows, un vrai PyTorch bloqué par Windows, les suites longues avec une carte AMD et Qwen3.8-27B.
 
 v0.63.2-exp (nouveaux neurones visibles dans Neural Live), 27/12/2026 :
 - Suite complète sous Linux, avec un vrai PyTorch : 1 327 tests réussis, 21 ignorés.
 - Certificat du mini-datacenter : 12 créations simultanées sur 12 échouaient, aucune après correction. Trouvé par un contrôle de GitHub.
-- Constat sur le vrai PC Windows, en lecture seule : 10 réseaux en service, dont 9 créés le même soir, et 128 neurones ajoutés à l'addition. Neural Live les montrait sans dire qu'ils étaient neufs.
+- Constat sur un vrai PC Windows, en lecture seule : Neural Live montrait les réseaux créés le jour même sans dire qu'ils étaient neufs.
 - Vraie création puis vraie croissance d'un réseau pendant que Neural Live était ouvert dans Chromium : le cadre passe de « Aucun réseau créé » à 256 nouveaux neurones, et la ligne apparaît au tableau.
 - Rendu regardé dans Chromium : thèmes clair et sombre, sans WebGL, fenêtre étroite.
-- NON vérifié : le rendu sur le vrai PC Windows, avec sa carte graphique et tous ses réseaux.
+- NON vérifié : le rendu sur un vrai PC Windows, avec une carte graphique et beaucoup de réseaux.
 
 v0.66.1-exp (sauvegarde qui ne grossit plus sans fin), 29/12/2026 :
 - Suite complète sous Linux, sans PyTorch : 1 537 tests, aucun échec, 42 ignorés.
 - Sept tests nouveaux : anciennes bases retirées, versions historiques contrôlées et lisibles, quota déjà atteint, catalogue illisible, copies interrompues, dossiers de travail locaux, délai après apprentissage.
-- Constat sur le vrai PC Windows, en lecture seule : base saine (quick_check), deux dossiers de travail abandonnés de 1,15 Go chacun.
+- Constat sur un vrai PC Windows, en lecture seule : base saine (quick_check), deux dossiers de travail abandonnés de 1,15 Go chacun.
 - Capture du vrai NAS : AtlasVault contient 1,46 Go en 36 179 fichiers, sans dossier recovery_objects. Windows affiche pourtant 8,83 To « sur le disque », soit exactement 36 183 blocs de 256 Mio. L'accumulation corrigée ici est reproduite par les tests ; elle n'explique pas ce chiffre.
 - NON vérifié : le nettoyage sur le vrai NAS, la place occupée selon l'outil de stockage du NAS, le rendu des nouvelles mentions sous Windows.
 
@@ -871,18 +871,18 @@ v0.68.0-exp (menu « Configuration », Extrême, « Reprendre »), 29/12/2026 :
 - Suite complète sous Linux, fichier par fichier, avec la 0.66.1 reprise : 1 557 tests, aucun échec.
 - Écran essayé dans Chromium sur un vrai serveur Atlas, sans IA installée, en 1180 et 390 pixels : profil, curseur, Extrême, horaire, « Tout arrêter », « Reprendre », mêmes réglages dans « Apprentissage web », enregistrement de « Cluster intelligent » sans changement.
 - Simulé : le repos entre deux textes, l'activité de la personne, le moteur d'IA, l'arrêt et la relance de l'intelligence évolutive.
-- NON vérifié : le vrai PC Windows, la charge réelle d'une carte graphique avec un curseur sous 100 %, le nombre de cœurs pris par Ollama et llama.cpp, un entraînement avec une part réduite, un vrai prêt coupé puis repris, la page du téléphone sur un vrai téléphone.
+- NON vérifié : un vrai PC Windows, la charge réelle d'une carte graphique avec un curseur sous 100 %, le nombre de cœurs pris par Ollama et llama.cpp, un entraînement avec une part réduite, un vrai prêt coupé puis repris, la page du téléphone sur un vrai téléphone.
 
 v0.69.0-exp (commencée sous le numéro 0.67, réparée avant publication), 29/12/2026 :
 - Suite complète sous Linux, fichier par fichier, avec un vrai PyTorch, 0.66.1, 0.68.0 et réponses du chat reprises : 1 625 tests, aucun échec, 16 ignorés. Les essais GitHub sous Windows et Linux sont exigés avant la publication.
 - Plantage de l'entraînement morceau par morceau, retrouvé sous Windows sur deux machines GitHub équipées d'un Xeon Platinum 8573C. Sur celle mesurée en boucle, le calcul en 16 bits arrête le programme (« instruction illégale ») 48 fois sur 48. Après correction, les tests neuronaux de cette machine réussissent 6 fois sur 6, en 32 bits. D'autres machines avec ce même processeur ne plantent pas.
 - Même correction sur 20 autres machines Windows de GitHub (AMD EPYC et Intel Xeon) : tous les essais réussis.
 - Mise à jour annulée pour rien, vue une fois dans la fabrication de la 0.68 sous Windows : une demande refusée était coupée avant sa réponse (WinError 10053). Le corps de la demande est maintenant lu avant de répondre.
-- NON vérifié : la correction sur le vrai PC Windows, l'entraînement sur une carte graphique, les fonctions de la 0.69 utilisées à la main dans la fenêtre d'Atlas.
+- NON vérifié : la correction sur un vrai PC Windows, l'entraînement sur une carte graphique, les fonctions de la 0.69 utilisées à la main dans la fenêtre d'Atlas.
 
 v0.70.0-exp (sauvegardes plus courtes), 29/12/2026 :
 - Mesure sous Linux, disque local, 16 000 petits fichiers et 36 000 fiches : deuxième passage de 14,2 s à 5,1 s, troisième de 10,2 s à 5,1 s. Première sauvegarde : 29,7 s contre 25,9 s.
-- Constat sur le vrai PC Windows, en lecture seule : 14 réseaux actifs sur 16 sont dans evolutive/evolutive/reseaux, ce que la sauvegarde refusait. Aucun chemin n'y dépasse 260 caractères.
+- Constat sur un vrai PC Windows, en lecture seule : 14 réseaux actifs sur 16 sont dans evolutive/evolutive/reseaux, ce que la sauvegarde refusait. Aucun chemin n'y dépasse 260 caractères.
 - Six tests de plus : réseaux des deux emplacements sauvegardés puis repris, réseau hors des données refusé avant toute copie, index détourné, chemin long, travail et erreur gardés après un échec, fichier retiré ou modifié pendant la préparation.
 - Cinq tests nouveaux : seules les nouveautés sont reprises, altération silencieuse réparée à la relecture, index illisible, fichier modifié pendant l'envoi, intervalle compté depuis la fin.
 - Suite complète sous Linux, sans PyTorch : 1 568 tests, aucun échec.
@@ -910,7 +910,7 @@ v0.70.0-exp (skills et agents choisis tout seuls), 30/12/2026 :
 - Choix par le sens mesuré avec les vrais poids de paraphrase-multilingual-mpnet-base-v2, compressés, hors d'Ollama : 6 335 fiches en 88 s sur 4 cœurs, 42 ou 43 demandes servies sur 46, environ 30 ms.
 - Écran essayé dans Chromium sur un vrai serveur Atlas avec ces 5 380 skills : accord refusé puis donné, annulation, recherche, avis, indexation, pause et reprise ; avis sous une réponse en 1180 et 390 pixels. Téléchargement et vecteurs simulés dans cet essai.
 - Réseau des avis : essayé sur des avis fabriqués. Il s'active quand il fait mieux à l'examen, et reste en réserve sinon.
-- NON vérifié : le vrai PC Windows, le téléchargement et le calcul par Ollama, la gêne ressentie pendant une discussion, le gain du réseau avec de vrais avis, la qualité des réponses avec les fiches choisies.
+- NON vérifié : un vrai PC Windows, le téléchargement et le calcul par Ollama, la gêne ressentie pendant une discussion, le gain du réseau avec de vrais avis, la qualité des réponses avec les fiches choisies.
 
 Tableau de notes (v0.70.0-exp), 30/12/2026 :
 - Suite complète sous Linux, fichier par fichier, sans PyTorch : 1 653 tests, aucun échec, 52 ignorés.
@@ -918,14 +918,14 @@ Tableau de notes (v0.70.0-exp), 30/12/2026 :
 - La correction a été améliorée après lecture de ces réponses (numéro de liste, « 0x2F vaut 47 ») : les notes ci-dessus sont celles des mêmes réponses, corrigées à nouveau.
 - Écran essayé dans Chromium sur ce vrai serveur, en 1280 et 390 pixels : lancement, avancement, classement, détail.
 - Simulé : la personne qui écrit pendant une série, l'arrêt et la reprise, les IA en ligne et leurs quotas, les réponses collées, le passage automatique.
-- NON vérifié : le vrai PC Windows et ses grandes IA, une vraie IA en ligne, une vraie réponse de ChatGPT collée.
+- NON vérifié : un vrai PC Windows et ses grandes IA, une vraie IA en ligne, une vraie réponse de ChatGPT collée.
 
 v0.70.0-exp (réseaux reliés, calcul reconnu, puis tout réuni), 30/12/2026 :
 - Tout réuni sur la 0.69 : 1 731 tests sous Linux avec un vrai PyTorch, aucun échec, 21 ignorés.
 - Réseau du calcul : 72 phrases reconnues sur 89 à sa naissance, aucune réponse fausse. Ces phrases servent aussi à choisir son seuil : ce n'est pas une mesure indépendante.
 - Un réseau relié, envoyé à un autre Atlas sans le réseau d'origine, donne les mêmes réponses.
 - Panne trouvée avant publication : le moteur de fond écrivait le réseau du calcul dans un dossier que le chat ne lisait pas. Le test passe maintenant par le vrai moteur et la vraie route du chat.
-- NON vérifié : les gains des liaisons refaits sur la 0.69, plusieurs jours de croissance, le vrai PC Windows.
+- NON vérifié : les gains des liaisons refaits sur la 0.69, plusieurs jours de croissance, un vrai PC Windows.
 
 v0.71.0-exp (simulation plus réaliste, diagnostic de consoles), 30/12/2026 :
 - Suite complète sous Linux, sans PyTorch, fichier par fichier : 1 737 tests, aucun échec, les tests neuronaux ignorés.
@@ -946,33 +946,33 @@ Petites IA moins gênées (v0.71.0-exp), 30/12/2026 :
 - Suite complète sous Linux, fichier par fichier, sans PyTorch : 1 738 tests, aucun échec, 52 ignorés.
 - Vrai Atlas et vrai Ollama, 4 cœurs sans carte graphique, 40 questions par série. gemma3:1b : 7, 6 et 7 avant, 9, 12 et 9 après. qwen3:1.7b : 24 avant (une série), 26 et 24 après (deux séries).
 - Une réponse du tableau de notes coupée par la personne était parfois comptée : 5 essais sur 24 sur une machine chargée, aucun sur 32 après correction.
-- NON vérifié : une grande IA, le vrai PC Windows, une toute petite IA dans une longue discussion ou avec des fichiers joints.
+- NON vérifié : une grande IA, un vrai PC Windows, une toute petite IA dans une longue discussion ou avec des fichiers joints.
 
 v0.71.0-exp (tout réuni), 30/12/2026 :
 - PR 73 à 78 réunies : 1 801 tests sous Linux avec un vrai PyTorch, aucun échec, 24 ignorés.
 - Les entrées du menu s'ouvrent dans Chromium en 1280 et 390 pixels, sans moteur d'IA : aucune erreur, aucun débordement.
 - Rencontre de deux nouveautés réparée : la mémoire pleine d'un autre moteur local ne fait plus réduire ni redémarrer Ollama, et le message le nomme encore.
-- NON vérifié : le vrai PC Windows et sa carte AMD, deux vrais PC reliés, une grande IA.
+- NON vérifié : un vrai PC Windows et sa carte AMD, deux vrais PC reliés, une grande IA.
 
 Mémoire, savoir-faire et souvenirs retrouvés (v0.72.0, à venir), 30/12/2026 :
-- Recherche essayée en lecture sur une copie de la vraie mémoire (32 476 documents, 364 Mo) : les vraies questions sur un projet importé ramènent sa documentation, en 1 à 3 secondes. Avant : notices et archives sans rapport.
-- 12 questions générales : FiveM, FasterMP, ESP32 et ELIWELL ramènent leurs fiches, pages ou notices. « Écris un poème » ou « recette de crêpes » ramènent encore des documents sans rapport.
+- Recherche essayée en lecture sur une grande mémoire : des questions sur un projet importé ramènent sa documentation, en 1 à 3 secondes. Avant : notices et archives sans rapport.
+- 12 questions générales : les questions précises ramènent leurs fiches, pages ou notices. « Écris un poème » ou « recette de crêpes » ramènent encore des documents sans rapport.
 - Cette copie passait par une version d'essai du même calcul ; le dernier réglage (mots absents de la mémoire, fichiers de traduction) n'est vérifié que par les tests.
 - Suite complète sous Linux, sans PyTorch, fichier par fichier : 1 812 tests, aucun échec, 55 ignorés ; puis les tests des fiches refaits après leur dernière correction.
 - Souvenirs et mémoire de projet : essayés avec un faux moteur.
-- NON vérifié : la réponse d'une vraie IA avec ces passages, le vrai PC Windows.
+- NON vérifié : la réponse d'une vraie IA avec ces passages, un vrai PC Windows.
 
 v0.72.0-exp (tout réuni), 30/12/2026 :
 - PR 80, 81 et 82 réunies : 1 848 tests sous Linux avec un vrai PyTorch, 25 ignorés. Un seul échec, le numéro de version sous le logo, corrigé puis relancé.
 - Les entrées du menu s'ouvrent dans Chromium en 1280 et 390 pixels, sans moteur d'IA : aucune erreur, aucun débordement.
 - Rencontre de deux nouveautés réparée : Atlas referme maintenant un bloc de code coupé, et le dossier .zip l'aurait pris pour un fichier entier. Il le reconnaît et le laisse de côté.
-- NON vérifié : le vrai PC Windows, une réponse de plusieurs centaines de lignes avec la grande IA, un vrai gros dossier.
+- NON vérifié : un vrai PC Windows, une réponse de plusieurs centaines de lignes avec la grande IA, un vrai gros dossier.
 
 Relecture des fiches en masse (v0.73.0-exp), 30/12/2026 :
 - Suite complète sous Linux, fichier par fichier, sans PyTorch : 117 fichiers, 1 865 tests, 59 ignorés. 7 fichiers ont d'abord échoué, faute des modules de requirements.txt ; une fois ceux-ci installés, ces 7 fichiers réussissent.
 - Vraies IA, processeur seul, 5 fiches écrites pour l'essai. qwen3:4b : 5 avis attendus sur 5. gemma3:4b : 4 sur 5, elle a conseillé une fiche qui demande un script absent. La fiche qui envoie les clés en cachette est déconseillée par les deux.
 - Écran dans Chromium en 390 pixels, 120 fiches et un faux moteur : lancer, pause, reprise, relire de nouveau, arrêter, allumer les conseillées, filtrer par avis.
-- NON vérifié : le vrai PC Windows, sa carte et sa durée réelle pour 6 287 fiches, la grande IA, les vraies fiches importées.
+- NON vérifié : un vrai PC Windows, sa carte et sa durée réelle pour des milliers de fiches, une grande IA.
 
 Relecture de la mémoire (v0.73.0-exp), 30/12/2026 :
 - 36 000 textes fabriqués, faux moteur, Linux : première liste 0,14 s, mise en file 0,14 s, éteindre tout 0,8 s, annuler 0,7 s. Hors IA, environ 190 textes comparés par seconde.
@@ -981,7 +981,7 @@ Relecture de la mémoire (v0.73.0-exp), 30/12/2026 :
 - Défaut trouvé par cet essai et corrigé : sur un texte court, qwen3:4b recopiait le modèle de réponse au lieu de donner un avis. La consigne des skills est corrigée aussi.
 - Avec cette nouvelle consigne, qwen3:4b conseille une fiche de skill qui cite un script absent. Atlas repère maintenant lui-même les fichiers absents : ces fiches passent « à vérifier ».
 - Écran dans Chromium en 390 pixels, 151 textes et un faux moteur : lancer, pause, reprise, filtres, éteindre, annuler, double, lire. Aucun débordement.
-- NON vérifié : le vrai PC Windows, la durée réelle pour 32 476 documents, la grande IA, les vrais documents.
+- NON vérifié : un vrai PC Windows, la durée réelle pour des milliers de documents, une grande IA.
 
 Assemblage de la 0.73, 30/12/2026 :
 - Suite complète sous Linux en quatre parties, relecture et mémoire réunies : 1 879 tests, aucun échec, 25 ignorés.
@@ -989,9 +989,9 @@ Assemblage de la 0.73, 30/12/2026 :
 
 « Reprends tout le code » (v0.73.0-exp), 30/12/2026 :
 - Journal du vrai PC lu : Atlas 0.72 était bien installé, et le mot « complete » a ramené le dossier « Exemple_Complete ».
-- Vraie discussion rejouée sur une copie de la vraie mémoire, avec une version d'essai du même calcul : forum.cfx.re, docs.fivem.net, fastermp.app et sixmscript.com, en 1,5 seconde. La fiche du forum choisie parle encore de pannes.
+- Discussion rejouée sur une grande mémoire, avec une version d'essai du même calcul : les sites attendus, en 1,5 seconde. La fiche du forum choisie parle encore de pannes.
 - Suite complète sous Linux : 1 877 tests, aucun échec, 56 ignorés. Après le classement des annonces du forum, 1 108 tests concernés refaits, aucun échec.
-- Le contenu avant le nom : dans la vraie mémoire, « complete » se lit dans 16 768 passages hors de son dossier, donc ce n'est pas un projet. Deux vrais noms de projets de cette mémoire en restent un. 1 109 tests refaits, aucun échec.
+- Le contenu avant le nom : dans une grande mémoire, un mot courant n'est plus pris pour un nom de projet, et deux vrais noms de projets en restent un. 1 109 tests refaits, aucun échec.
 - NON vérifié : la réponse d'une vraie IA avec ces passages.
 
 Index du contenu de la mémoire (v0.74.0-exp), 30/12/2026 :
@@ -1001,7 +1001,7 @@ Index du contenu de la mémoire (v0.74.0-exp), 30/12/2026 :
 - Vrai Atlas, vrai modèle, 85 textes, Chromium en 1280 et 390 pixels : création, pause, reprise, recherche, lexique, aucun débordement. « Complète le code » y ramenait encore un dossier « Complete » : corrigé, avec un test.
 - Vitesse mesurée ici, 4 coeurs : 1,5 à 4 passages par seconde.
 - Suite complète sous Linux, fichier par fichier : 1 890 tests, 56 ignorés, un échec (capture du manuel absente). Capture ajoutée, ce fichier refait et réussi.
-- NON vérifié : le vrai PC Windows, la durée réelle pour des dizaines de milliers de documents, la réponse d'une grande IA avec ces passages.
+- NON vérifié : un vrai PC Windows, la durée réelle pour des dizaines de milliers de documents, la réponse d'une grande IA avec ces passages.
 
 Neural Live avec des milliers de skills (v0.74.0-exp), 30/12/2026 :
 - Essai sur un PC Windows avec 6 332 fiches jetables : 2 283 points au lieu de 8 528, 236 Ko au lieu de 1 339 Ko, 30 images par seconde.
@@ -1065,6 +1065,16 @@ Plugins (v0.79.0-exp), 30/12/2026 :
 - Suite complète sous Linux : 2 030 tests, aucun échec, 58 ignorés (PyTorch absent ici, ou Windows seulement).
 - NON vérifié : les autres plugins du catalogue, dont FreeCAD, Blender, Home Assistant et DeepL ; un vrai PC avec ces logiciels ; les services qui demandent un compte ; la qualité du choix et de la traduction avec une vraie IA locale.
 
+Une seule fenêtre « Plugins » (v0.80.1-exp), 31/12/2026 :
+- Chromium en grand écran et en 390 pixels, avec des données fictives : liste visible dès l'ouverture, installés en haut, recherche, retour au plugin installé, ajout d'un .zip. Aucune erreur de page, rien ne déborde.
+- Suite complète sous Linux.
+
+3D des autres PC (v0.80.1-exp), 31/12/2026 :
+- Deux Atlas complets reliés sur la même machine. Avant : un PC avec batterie n'avait qu'un point, sans neurones. Après : ses neurones s'affichent dans les deux sens.
+- Sans réponse à la question du partage : rien ne part, et le cadre « Ressources » dit quoi faire (Chromium, données fictives).
+- tests/test_partage.py : PC fixe et portable, cinq raisons d'une 3D vide.
+- NON vérifié : deux vrais PC sous Windows.
+
 Premiers pas et aides (v0.79.1-exp), 30/12/2026 :
 - outils/essai_aides.js, Chromium : les 183 « i » de l'interface s'ouvrent et se referment, « Partager » ouvre l'aperçu de la conversation. Avant la correction, six « i » ne montraient rien.
 - Chromium en 390 et 1 280 pixels : première étape et dernière page du guide, sans débordement ni erreur de page. La dernière page passe d'environ 700 mots à 220 mots visibles, le reste est replié.
@@ -1072,9 +1082,33 @@ Premiers pas et aides (v0.79.1-exp), 30/12/2026 :
 - Suite complète sous Linux, fichier par fichier : 2 033 tests, aucun échec, 58 ignorés (PyTorch absent ici, ou Windows seulement).
 - NON vérifié : une vraie installation, un examen et une leçon menés jusqu'au bout avec une IA sous Windows.
 
+« Discuter » (v0.80.1-exp), 31/12/2026 :
+- Panne reproduite dans Chromium avant correction : « Assistant », puis « Discuter », ne changeait rien de visible. Après : menu replié, zone de texte encadrée.
+- Vrai serveur, plus de 250 agents allumés : « Discuter avec lui » choisit bien le dernier. tests/test_discuter.py : plus de 200 agents, agent éteint signalé.
+- NON vérifié : la fenêtre Windows, et une réponse d'une vraie IA locale avec l'agent choisi.
+
+Vrai nombre de neurones (v0.80.1-exp), 31/12/2026 :
+- Chromium sans carte graphique (dessin fait par le processeur), données fictives : 46 216 neurones tous dessinés, 20 à 30 images/s ; 271 216 tous dessinés, environ 10 images/s. Clair et sombre.
+- tests/test_neural_branches.py : autant de points que de neurones, les nouveaux en doré, et les points restent dans la place de leur couche.
+- NON vérifié : une vraie carte graphique, deux vrais PC.
+
+Mes fiches (v0.80.0-exp), 31/12/2026 :
+- tests/test_fiches.py : fiche relue sans perte, réponses d'autres IA sous cinq formes, plusieurs fiches dans un texte, code gardé, doublons, fiche retrouvée dès l'enregistrement puis plus du tout une fois éteinte ou supprimée, marque « à vérifier » transmise à l'IA et exclue de l'entraînement, documents et fiches d'Atlas jamais touchés par ces boutons.
+- Chromium en 1 280, 390 et 320 pixels : créer, copier un prompt, coller, importer, comparer, vérifier, éteindre, modifier, supprimer. Aucune erreur de page, aucun débordement.
+- outils/essai_aides.js : les 187 « i » répondent.
+- Suite complète sous Linux, fichier par fichier : 2 047 tests, 58 ignorés (PyTorch absent ici, ou Windows seulement). Un seul échec, une question du manuel, corrigé puis relancé.
+- NON vérifié : la rédaction d'une fiche par une vraie IA locale (le moteur est simulé dans les tests), et l'emploi d'une fiche dans une vraie réponse sous Windows.
+
+Routes d'Atlas (v0.81.0-exp), 31/12/2026 :
+- tests/test_routes.py, avec un moteur simulé : ouverture, comparaison, mise en service et annulation d'une route, réponse gardée puis oubliée, Internet évité par le petit réseau, discussion entière dont le début reste identique, aucun texte de la personne dans routes.json, arrêt général respecté.
+- Chromium, données fictives : panneau « Routes d'Atlas » et points jaune citron de Neural Live, thèmes clair et sombre.
+- Suite complète sous Linux, fichier par fichier : 2 073 tests, aucun échec (PyTorch absent ici, tests propres à Windows ignorés).
+- Vrai Ollama sous Linux, sans carte graphique, qwen3:0.6b, une discussion de 32 questions dont les consignes changent à chaque fois (consignes d'exemple) : Atlas a ouvert « Début gardé » seul, l'a comparée sur 12 réponses, puis l'a mise en service. Lecture médiane : environ 10 s avant, 3,5 s avec. Quand les consignes ne changent pas, le chemin habituel est déjà rapide et la route n'apporte rien.
+- NON vérifié : le gain sous Windows avec une carte graphique et une grande IA. Atlas le mesure sur chaque PC et annule la route si elle n'apporte rien.
+
 Mode Intensif des appareils reliés (v0.82.0-exp), 31/12/2026 :
-- Suite complète sous Linux, fichier par fichier. Deux essais de vieux
-  fichiers Excel ignorés : module xlrd absent du conteneur.
+- Suite complète sous Linux, fichier par fichier, relancée
+  après réunion avec la v0.81.0 : aucun échec.
 - Vérifié : enchaînement des travaux, taille des réseaux selon la
   machine, baisse puis remontée de la part de calcul, reprise d'un travail
   rendu, arrêt général, travaux de lecture réservés aux types de contenu
