@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 329 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 138 mots.
+Les 330 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 138 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -29,7 +29,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 - **[Labo sécurité](#theme-13_labo)** : [Contrôler un appareil ou un site](#labo-appareils), [Chercher des failles dans mon code](#labo-code), [Comprendre un fichier inconnu](#labo-fichier), [Lire un rapport](#labo-rapports), [Les défis](#labo-defis)
 - **[Laboratoire neuronal](#theme-13b_labo_neuronal)** : [Fabriquer une variante d'une IA](#labo-neuronal), [Alléger une IA](#alleger-ia), [Mélanger deux IA](#melanger-ia), [Essayer une nouvelle architecture](#retirer-couches), [Savoir si une IA est meilleure](#noter-ia), [Utiliser une variante, ou revenir en arrière](#adopter-variante), [Les outils étudiés pour le labo](#outils-labo)
 - **[Plusieurs machines](#theme-14_reseau)** : [Activer ou désactiver un PC relié](#reseau-calcul), [Inscrire une machine à la main](#inscrire-machine), [Les ports utilisés par Atlas](#ports-reseau), [Limiter les ressources de ce PC](#cluster-ressources), [Brancher un autre moteur local](#moteur-externe), [Entraîner sur plusieurs PC](#cluster-entrainement), [Répartir un seul modèle sur plusieurs PC](#modele-reparti), [Configurer un rig : nom, adresse et cartes](#rig-reseau), [Budgets de mémoire du rig](#rig-memoire), [Atlas sur un téléphone Android](#android), [Utiliser Atlas depuis ton téléphone](#telephone-atlas), [Ce que ton téléphone a le droit de faire](#telephone-securite)
-- **[Mini-datacenter](#theme-14b_parc)** : [Réunir la puissance de tes appareils](#mini-datacenter), [Inviter un autre PC d'un clic](#parc-autres-pc), [Confier un travail à ton autre PC](#travail-distance), [Partager l'apprentissage entre tes PC](#savoir-partage), [Choisir ce que ce PC donne et reçoit](#partage-choix), [Reprendre une version remplacée par un autre PC](#versions-remplacees), [Choisir la puissance prêtée, en %](#parc-puissance), [Quand une machine s'éteint](#parc-releve), [Ajouter un appareil au mini-datacenter](#parc-ajouter), [Faire tourner une IA sur plusieurs appareils](#parc-ia), [Choisir ce qu'un appareil prête](#parc-limites), [Entraîner de petits réseaux à plusieurs](#parc-reseaux), [Répartir les notes et les fiches entre tes machines](#parc-petites), [Prêter ce PC à un autre Atlas](#parc-rejoindre), [Faire calculer un iPhone ou un Android sans rien installer](#parc-telephone), [Sécurité et arrêt d'urgence du mini-datacenter](#parc-securite)
+- **[Mini-datacenter](#theme-14b_parc)** : [Réunir la puissance de tes appareils](#mini-datacenter), [Faire travailler tes appareils à fond](#parc-intensif), [Inviter un autre PC d'un clic](#parc-autres-pc), [Confier un travail à ton autre PC](#travail-distance), [Partager l'apprentissage entre tes PC](#savoir-partage), [Choisir ce que ce PC donne et reçoit](#partage-choix), [Reprendre une version remplacée par un autre PC](#versions-remplacees), [Choisir la puissance prêtée, en %](#parc-puissance), [Quand une machine s'éteint](#parc-releve), [Ajouter un appareil au mini-datacenter](#parc-ajouter), [Faire tourner une IA sur plusieurs appareils](#parc-ia), [Choisir ce qu'un appareil prête](#parc-limites), [Entraîner de petits réseaux à plusieurs](#parc-reseaux), [Répartir les notes et les fiches entre tes machines](#parc-petites), [Prêter ce PC à un autre Atlas](#parc-rejoindre), [Faire calculer un iPhone ou un Android sans rien installer](#parc-telephone), [Sécurité et arrêt d'urgence du mini-datacenter](#parc-securite)
 - **[Connecteurs, disques et NAS](#theme-15_outils)** : [Ajouter un connecteur](#connecteurs-ajouter), [Autoriser ou bloquer un outil](#connecteurs-regles), [Ajouter un connecteur en ligne](#connecteur-en-ligne), [Installer ou créer un pack](#packs), [Où Atlas range ses fichiers](#ou-sont-mes-fichiers), [Déplacer les IA sur un autre disque](#deplacer-ia), [Garder une copie rapide d'une IA du NAS](#copie-rapide), [Utiliser un disque externe ou un NAS](#bibliotheque-externe), [Taille et rythme de l'archive](#bibliotheque-limites)
 - **[Dépannage](#theme-16_depannage)** : [« Aucun modèle » ou Atlas ne répond pas](#aucun-modele), [Contrôler et réparer le moteur des IA](#diagnostic-moteur), [Atlas est lent](#atlas-lent), [Mémoire insuffisante](#memoire-insuffisante), [« Port 11435 occupé »](#port-occupe), [Un téléchargement échoue](#telechargement-bloque), [Une mise à jour a été annulée](#maj-annulee), [Le micro ne marche pas](#micro-refuse), [Un autre PC refuse la connexion](#noeud-refuse), [Lire le journal de réparation](#journal)
 - **[Logiciels installés avec Atlas](#theme-17_logiciels)** : [La liste des logiciels installés avec Atlas](#logiciels-atlas), [Python et ses modules](#logiciel-python), [Ollama, le moteur des IA locales](#logiciel-ollama), [Ton IA locale (le modèle)](#logiciel-modele), [L'IA de vision, pour regarder les images](#logiciel-vision), [PyTorch, le moteur d'entraînement](#logiciel-pytorch), [WSL 2, le Linux intégré à Windows](#wsl), [Docker Desktop : l'installation pas à pas](#docker-desktop), [Le contrat et la licence de Docker](#docker-contrat), [Les images Docker d'Atlas](#docker-images), [Docker ne démarre pas : les pannes courantes](#docker-pannes), [Activer la virtualisation dans le BIOS](#virtualisation), [Redémarrer pendant l'installation](#redemarrage-installation), [Whisper, la dictée vocale](#logiciel-whisper), [Le navigateur d'Atlas et le contrôle du PC](#logiciel-acces), [7-Zip, pour les archives RAR et 7z](#logiciel-7zip), [Tailscale, pour ton téléphone](#logiciel-tailscale), [La lecture du texte des images et des scans](#logiciel-ocr), [Retirer un logiciel installé par Atlas](#desinstaller-logiciels)
@@ -4982,6 +4982,7 @@ Tes PC, téléphones, tablettes, Raspberry Pi et NAS peuvent aider Atlas. Chacun
 - « Tout appareil relié prête sa puissance » est coché d'avance : chacun travaille dès sa connexion.
 - « Automatique » convient à presque tout le monde.
 - « Performance » garde tous les appareils prêts, et ce PC prend lui-même ses notes de fond tant qu'il est libre.
+- « Intensif » fait travailler tes appareils sans temps mort.
 - « Capacité maximale » utilise d'abord leur mémoire.
 - « Économie d'énergie » choisit la réponse qui consomme le moins.
 - « Apprentissage continu » lance une petite expérience par quart d'heure, même sans autre appareil.
@@ -4992,7 +4993,30 @@ Tes PC, téléphones, tablettes, Raspberry Pi et NAS peuvent aider Atlas. Chacun
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/mini-datacenter.webp" alt="Capture : Réunir la puissance de tes appareils" width="620">
 
-Voir aussi : [Ajouter un appareil au mini-datacenter](#parc-ajouter) · [Faire tourner une IA sur plusieurs appareils](#parc-ia) · [Choisir ce qu'un appareil prête](#parc-limites) · [Sécurité et arrêt d'urgence du mini-datacenter](#parc-securite)
+Voir aussi : [Faire travailler tes appareils à fond](#parc-intensif) · [Ajouter un appareil au mini-datacenter](#parc-ajouter) · [Faire tourner une IA sur plusieurs appareils](#parc-ia) · [Choisir ce qu'un appareil prête](#parc-limites) · [Sécurité et arrêt d'urgence du mini-datacenter](#parc-securite)
+
+<a name="parc-intensif"></a>
+### Faire travailler tes appareils à fond
+
+Avec le mode « Intensif », chaque appareil relié reçoit un nouveau travail dès qu'il a fini le précédent. Coupé au départ.
+
+**Pourquoi ?** Dans les autres modes, Atlas lance au plus une petite expérience par quart d'heure : tes appareils attendent presque tout le temps.
+
+**Comment faire**
+
+- « Appareils connectés », « Mini-datacenter », puis « Mode » : choisis « Intensif ».
+- Monte le curseur de chaque appareil. Sur un autre PC, monte aussi celui de « Mes autres PC », « Ce que ce PC prête » : le plus bas des deux gagne.
+- Chaque appareil entraîne des réseaux à sa taille, sur sa carte graphique si c'est possible.
+- Tes autres PC relisent aussi tes fiches et préparent l'index, si tu leur donnes ce type de contenu dans « Ce que ce PC partage ».
+- Pour revenir au calme, remets « Automatique ».
+
+**Exemple** : Le PC du salon entraîne des réseaux sur sa carte graphique pendant que tu écris un courrier dessus ; tu lances un jeu, il baisse sa part, puis remonte à la fin.
+
+**Conseil** : La carte graphique d'un autre PC sert s'il a Atlas, le moteur d'entraînement (PyTorch) et une carte compatible, avec 1,5 Go libre. Sinon son processeur travaille. Le petit modèle de l'index doit être le même sur les deux PC. Ce PC garde sa puissance pour te répondre. Un téléphone doit être branché, page ouverte ; il reste bien plus faible qu'un PC. Le navigateur cache sa température : Atlas utilise moins de cœurs quand sa vitesse chute. Tout cela consomme plus d'électricité, et n'accélère pas les réponses du chat.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/parc-intensif.webp" alt="Capture : Faire travailler tes appareils à fond" width="620">
+
+Voir aussi : [Choisir la puissance prêtée, en %](#parc-puissance) · [Choisir ce qu'un appareil prête](#parc-limites) · [Entraîner de petits réseaux à plusieurs](#parc-reseaux) · [Partager l'apprentissage entre tes PC](#savoir-partage)
 
 <a name="parc-autres-pc"></a>
 ### Inviter un autre PC d'un clic
@@ -5117,12 +5141,12 @@ Un curseur de 10 à 100 % fixe la part de chaque appareil qu'Atlas peut utiliser
 - Sur le PC qui prête : « Mes autres PC », « Ce que ce PC prête ».
 - Sur le PC aidé : « Mini-datacenter », sous chaque appareil, y compris « Ce PC ».
 - Si les deux réglages diffèrent, le plus bas gagne.
-- « Seulement quand personne ne se sert de ce PC » attend 2 minutes sans souris ni clavier.
+- « Quand tu te sers de cette machine » a trois choix. « Intelligent », choisi d'avance : la souris, le texte ou une vidéo n'arrêtent rien, et la part baisse petit à petit si un jeu ou un gros logiciel a besoin de puissance. « Toujours à fond » ne baisse pas. « Attendre que je parte » reprend après 2 minutes sans souris ni clavier.
 - Le changement s'applique en quelques secondes, sans couper le prêt.
 
 **Exemple** : À 50 %, un PC de 16 cœurs en prête 8, avec la moitié de sa mémoire libre.
 
-**Conseil** : Une carte graphique ne se ralentit pas : à 50 %, elle écrit un texte à pleine vitesse, puis se repose aussi longtemps. Quand elle porte une partie de l'IA du chat, seule sa mémoire est limitée. Si l'Atlas du PC qui prête te répond, il arrête aussitôt son travail pour l'autre. La pause « personne ne s'en sert » marche sous Windows et macOS.
+**Conseil** : Une carte graphique ne se ralentit pas : à 50 %, elle écrit un texte à pleine vitesse, puis se repose aussi longtemps. Quand elle porte une partie de l'IA du chat, seule sa mémoire est limitée. Si l'Atlas du PC qui prête te répond, il arrête aussitôt son travail pour l'autre. « Intelligent » règle l'entraînement des petits réseaux ; un texte en cours va jusqu'au bout. « Attendre que je parte » marche sous Windows et macOS. Trop de chaleur, une batterie basse ou une mémoire presque pleine mettent toujours en pause.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/parc-puissance.webp" alt="Capture : Choisir la puissance prêtée, en %" width="620">
 
@@ -5230,6 +5254,7 @@ Tes appareils peuvent entraîner ensemble de tout petits réseaux de neurones, p
 - « Entraînement en commun » : chaque appareil apprend sur sa part des exemples, puis Atlas fait la moyenne.
 - « Agrandir le réseau en service » : tes machines lui ajoutent des neurones ou des couches, et le grand ne le remplace que s'il répond mieux.
 - « Perfectionner un réseau existant » reprend les poids sauvegardés, ou ceux du réseau en service.
+- « Entraînement intensif » : pendant 10 minutes par cycle, chaque appareil reçoit un nouveau réseau à sa taille dès qu'il a fini.
 - Choisis 1 à 1 000 cycles et un multiplicateur de ×1 à ×10, aussi utilisés pour les prochaines expériences automatiques. 1 ×1 garde le budget d'origine. Le concours prolonge le réseau sélectionné, le commun répète les tours ; chaque tâche reste courte.
 - Appuie sur « Lancer l'expérience ». La progression indique les étapes terminées, le temps écoulé et une estimation du temps restant. Le bouton d'arrêt conserve le dernier point de sauvegarde.
 
@@ -5298,7 +5323,7 @@ Un téléphone relié aide ton PC dès que sa page d'Atlas est ouverte : il entr
 
 **Exemple** : Pixel posé sur son chargeur, écran allumé : il lit les pages de l'Explorateur pendant que tu discutes sur le PC.
 
-**Conseil** : Un iPhone entraîne seulement de petits réseaux. Il n'accélère pas les réponses du chat : une page ne peut pas prêter sa mémoire à une IA, ni travailler écran éteint : Apple et Google l'interdisent. Sur Android, Termux permet les deux. Sous 30 % de batterie, le téléphone se met en pause.
+**Conseil** : Un iPhone entraîne seulement de petits réseaux. Il n'accélère pas les réponses du chat : une page ne peut pas prêter sa mémoire à une IA, ni travailler écran éteint : Apple et Google l'interdisent. Sur Android, Termux permet les deux. Sous 30 % de batterie, le téléphone se met en pause. En mode « Intensif », branché, il entraîne plusieurs réseaux à la fois, et en fait moins s'il chauffe.
 
 Voir aussi : [Utiliser Atlas depuis ton téléphone](#telephone-atlas) · [Ajouter un appareil au mini-datacenter](#parc-ajouter) · [Choisir ce qu'un appareil prête](#parc-limites)
 

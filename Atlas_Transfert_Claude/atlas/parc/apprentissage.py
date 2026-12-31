@@ -20,7 +20,7 @@ from ..evolutive import eteint, inventer, tasks_data
 from ..worker import secure_write
 from . import appareil
 
-HOWS = {"concours": "Concours d'architectures", "commun": "Entraînement en commun", "agrandir": "Agrandir le réseau en service", "continuer": "Perfectionner un réseau existant"}
+HOWS = {"concours": "Concours d'architectures", "commun": "Entraînement en commun", "agrandir": "Agrandir le réseau en service", "continuer": "Perfectionner un réseau existant", "intensif": "Entraînement intensif"}
 def budget(cycles=1, multiplier=1):
     if type(cycles) is not int or not 1 <= cycles <= 1000 or type(multiplier) is not int or not 1 <= multiplier <= 10:
         raise ValueError("Choisis 1 à 1 000 cycles et un multiplicateur de ×1 à ×10.")
@@ -29,6 +29,11 @@ def budget(cycles=1, multiplier=1):
 
 EVERY = 900             # une expérience par quart d'heure au plus, sur les appareils libres
 GRACE, OLD = 60, 7 * 86400     # au démarrage, laisse à un PC relié le temps de rendre ce qu'il a continué ; une expérience d'une semaine ne reprend plus
+# Mode « Intensif » (v0.82.0) : par taille d'appareil, les couches possibles, les exemples lus à chaque pas, et une première idée de la vitesse (nombres × exemples par seconde).
+FORCES = {"petit": (([48], [96], [160], [64, 64], [128, 64], [192, 96]), 128, 2e7), "moyen": (([256], [192, 192], [384, 192], [512, 256], [256, 256, 256]), 256, 4e8),
+          "grand": (([512, 512], [640, 384], [512, 384, 256], [512, 256, 256, 256]), 1024, 1e10)}
+TURN, PIECE, LEFT = 600, 60, 90     # secondes : une expérience intensive, un travail confié, l'attente des derniers résultats
+HUGE = 900000                       # nombres d'un réseau au plus : au-delà, il voyagerait plus longtemps qu'il ne s'entraîne
 SIZES = ([48], [96], [160], [64, 64], [128, 64], [96, 96], [192, 96], [64, 64, 64])
 
 
@@ -173,10 +178,11 @@ def clean_state(data, remote=False):
         cycles, multiplier = budget(data["cycles"], data["multiplier"])
         out = {"id": str(data["id"])[:40], "name": str(data["name"])[:80], "how": data["how"], "seed": int(data["seed"]) % 2 ** 31, "alone": data["alone"] is True, "cycles": cycles, "multiplier": multiplier, "at": float(data["at"])}
         rounds = [[int(a), int(b)] for a, b in s.get("rounds") or []]
+        free = out["how"] in ("commun", "intensif")
         if out["how"] not in HOWS or len(rounds) > 3 or any(not 1 <= a <= 5000 or not 1 <= b <= 8 for a, b in rounds) or type(s["k"]) is not int or s["k"] < 1:
             raise ValueError
         units = 10 * cycles * multiplier if out["how"] == "commun" else (len(rounds) + cycles - 1) * multiplier
-        if s["k"] > units or not rounds and out["how"] != "commun":
+        if s["k"] > units and out["how"] != "intensif" or not rounds and not free:
             raise ValueError
 
         def row(r):
@@ -285,7 +291,13 @@ class Learning:
 
     def due(self, force=False):
         """Une expérience périodique, ou dès qu'un appareil compatible devient disponible."""
-        if self.running or self.saved or not force and time.time() - self.last_run < EVERY:
+        if self.running or self.saved:
+            return False
+        if getattr(self, "parc", None) and self.parc.config.get("mode") == "intensif":
+            if self.outcome == "stopped" and time.time() - self.last_run < EVERY or time.time() - self.halted < EVERY:
+                return False                    # arrêtée par la personne : elle ne repart pas aussitôt
+            return time.time() - self.last_run > 3 and self.next_intensive()
+        if not force and time.time() - self.last_run < EVERY:
             return False
         turn = int(time.time() // EVERY)
         names = self._names()
@@ -301,6 +313,26 @@ class Learning:
         settings = self.settings()
         self.launch(name, how, seed=random.randrange(10 ** 6), alone=True,
                     cycles=settings["cycles"], multiplier=settings["multiplier"])
+        return True
+
+    turn = 0
+
+    def next_intensive(self):
+        """Mode « Intensif » : dès qu'une expérience finit, une autre commence, sur un exercice pas encore réussi à 100 %."""
+        if not self.parc.helpers():
+            return False
+        store = self._store()
+        if store:
+            new = inventer.next_one(store, self._score)        # quand tout est maîtrisé, le niveau suivant s'ouvre
+            if new:
+                inventer.register(store, new["matière"], new["niveau"], new["pourquoi"])
+        names = self._names()
+        weak = [n for n in names if (self._score(n) or 0) < 1] or names
+        if not weak:
+            return False
+        self.turn += 1
+        settings = self.settings()
+        self.launch(weak[self.turn % len(weak)], "intensif", alone=True, cycles=settings["cycles"], multiplier=settings["multiplier"])
         return True
 
     def _score(self, name):
@@ -374,7 +406,10 @@ class Learning:
             self.cancel.clear()
         threading.Thread(target=self._work, args=(name, task, how, seed, state and state["etat"]), daemon=True).start()
 
+    halted = 0.     # dernier arrêt demandé, même entre deux expériences ou pendant l'examen final
+
     def stop(self):
+        self.halted = time.time()
         if self.running:
             self.cancel.set()
             self.message = "Arrêt demandé…"
@@ -387,11 +422,11 @@ class Learning:
                 for r in (*state["rows"], state["best"], *([state["donor"]] if state["donor"] else [])):
                     r["validation"] = round(appareil.score(r["plan"], r["poids"], task["valid"]), 4)
                 self.completed = state["k"]
-                best = self.together(name, task, seed, state) if how == "commun" else self.race(name, task, state["rows"], state["rounds"], state)
+                best = self.together(name, task, seed, state) if how == "commun" else self.intensive(name, task, seed, state) if how == "intensif" else self.race(name, task, state["rows"], state["rounds"], state)
                 if best.get("origine"):
                     best["origine"] = f"croissance : {best['origine']}, mini-datacenter"
             else:
-                best = {"concours": self.contest, "commun": self.together, "agrandir": self.bigger, "continuer": self.continue_training}[how](name, task, seed)
+                best = {"concours": self.contest, "commun": self.together, "agrandir": self.bigger, "continuer": self.continue_training, "intensif": self.intensive}[how](name, task, seed)
             self.check()
             self.message = "Examen scellé et comparaison avec le réseau en service…"
             best["test_scelle"] = round(appareil.score(best["plan"], best["poids"], task["sealed"]), 4)
@@ -436,16 +471,112 @@ class Learning:
             good = (t["state"] == "fait" and isinstance(r, dict)
                     and valid_weights(r.get("poids"), appareil.count(j["plan"])))
             if good:
-                # Chacun est crédité de ce qu'il a fait, même celui qui s'est éteint avant la fin.
-                before = t.get("parts", [])
-                parts = [*before, {"device": t["device"], "pas": j["pas"] - sum(p["pas"] for p in before), "secondes": t["seconds"]}]
-                for part in parts:
-                    w = work.setdefault(part["device"], {"taches": 0, "exemples": 0, "secondes": 0.0})
-                    w["exemples"] += part["pas"] * min(j["plan"]["lot"], len(j["exemples"]))
-                    w["secondes"] = round(w["secondes"] + part["secondes"], 1)
-                work[t["device"]]["taches"] += 1
+                self.credit(work, j, t)
             rows.append((r["poids"] if good else None, t))
         return rows
+
+    @staticmethod
+    def credit(work, j, t):
+        """Chacun est crédité de ce qu'il a fait, même celui qui s'est éteint avant la fin."""
+        before = t.get("parts", [])
+        for part in [*before, {"device": t["device"], "pas": j["pas"] - sum(p["pas"] for p in before), "secondes": t["seconds"]}]:
+            w = work.setdefault(part["device"], {"taches": 0, "exemples": 0, "secondes": 0.0})
+            w["exemples"] += part["pas"] * min(j["plan"]["lot"], len(j["exemples"]))
+            w["secondes"] = round(w["secondes"] + part["secondes"], 1)
+        work[t["device"]]["taches"] += 1
+
+    def _propose(self, task, force, pop, rng, speed):
+        """Le prochain réseau à entraîner pour cette taille d'appareil : un nouveau, le meilleur qui continue, ou un meilleur agrandi."""
+        shapes_, lot, _ = FORCES[force]
+        rows, how = pop.get(force) or [], rng.random()
+        fresh = lambda: (plan(task, rng.choice(shapes_), rng.choice((8, 12, 16)), rng.choice(("relu", "tanh", "silu")), rng.choice((0.001, 0.002, 0.003, 0.005)), 1000, 0), None)
+        p, weights = fresh()
+        if len(rows) >= 3 and how > 0.3:
+            parent = rows[0] if how > 0.6 else rng.choice(rows)
+            p, weights = parent["plan"], parent["poids"]
+            if how < 0.5 and max(p["couches"]) <= 680:
+                p, weights = grow(p, weights, [max(4, n // 4) for n in p["couches"]], rng)
+            p = {**p, "lr": max(1e-4, p["lr"] * rng.choice((0.3, 0.6, 1)))}
+        while appareil.count(p) > HUGE:                     # un exercice aux longues réponses donne vite un réseau trop lourd
+            p, weights = {**p, "couches": [max(8, n // 2) for n in p["couches"]]}, None
+        steps = int(max(100, min(20000, PIECE * speed[force] / appareil.count(p) / min(lot, len(task["train"])))))
+        return {"plan": {**p, "lot": lot, "graine": rng.randrange(2 ** 31), "pas": steps}, "exemples": task["train"], "pas": steps, "carte": force == "grand", **({"poids": weights} if weights else {})}
+
+    def intensive(self, name, task, seed, state=None):
+        """Personne n'attend personne : chaque appareil reçoit un nouveau réseau à sa taille dès qu'il a rendu le précédent."""
+        rng, speed, jobs = random.Random(seed + (state["k"] if state else 0)), {k: v[2] for k, v in FORCES.items()}, {}
+        pop, work, table, best, donor = {}, {}, {}, None, None
+        if state:
+            work, table, best, donor, self.completed = state["work"], {r["network"]: r for r in state["table"]}, state["best"], state["donor"], state["k"]
+            for r in state["rows"]:
+                pop.setdefault("petit" if appareil.count(r["plan"]) < 60000 else "moyen" if r["plan"]["lot"] <= 256 else "grand", []).append(r)
+        begin, queue = time.monotonic(), self.parc.queue
+        length = min(86400, TURN * self.cycles * self.multiplier)
+        alone_since, saved = None, begin
+        try:
+            while True:
+                self.check()
+                spent = time.monotonic() - begin
+                over = spent > length or best and best["validation"] >= 1
+                present = {}
+                for i in self.parc.helpers():
+                    present[self.parc.force(i)] = present.get(self.parc.force(i), 0) + 1
+                waiting = {}
+                for tid, (force, _) in list(jobs.items()):
+                    if (queue.rows.get(tid) or {}).get("state") == "attente":
+                        waiting[force] = waiting.get(force, 0) + 1
+                        if over or force not in present:
+                            queue.cancel([tid])
+                if not over:
+                    for force in present:
+                        for _ in range(2 - waiting.get(force, 0)):
+                            j = self._propose(task, force, pop, rng, speed)
+                            jobs[queue.add("reseau", j, "Intensif : " + label(j["plan"]), fits=lambda i, force=force: i != "pc" and self.parc.force(i) == force)] = (force, j)
+                for tid, (force, j) in list(jobs.items()):
+                    t = queue.collect(tid)
+                    if not t:
+                        continue
+                    del jobs[tid]
+                    r = t.get("result")
+                    if t["state"] != "fait" or not isinstance(r, dict) or not valid_weights(r.get("poids"), appareil.count(j["plan"])):
+                        continue
+                    self.credit(work, j, t)
+                    if not t.get("parts") and t["seconds"] > 0:
+                        speed[force] += (appareil.count(j["plan"]) * min(j["plan"]["lot"], len(j["exemples"])) * j["pas"] / t["seconds"] - speed[force]) / 2
+                    row = {"plan": j["plan"], "poids": r["poids"], "validation": round(appareil.score(j["plan"], r["poids"], task["valid"]), 4)}
+                    order = lambda r: (-r["validation"], appareil.count(r["plan"]))
+                    pop[force] = sorted([*pop.get(force, []), row], key=order)[:4]
+                    self.completed += 1
+                    k = label(row["plan"])
+                    if k not in table or row["validation"] >= table[k]["valid"]:
+                        table[k] = {"network": k, "params": appareil.count(row["plan"]), "valid": row["validation"], "round": self.completed, "device": self.parc.name(t["device"])}
+                        table = dict(sorted(table.items(), key=lambda x: -x[1]["valid"])[:40])
+                    if best is None or order(row) < order(best):
+                        best = row
+                        self.checkpoint(name, best)
+                    donor = alternative_network(best, [r for rows in pop.values() for r in rows] + ([donor] if donor else []))
+                    if self.completed == 1 or time.monotonic() - saved > 60:
+                        saved = time.monotonic()
+                        self.remember(self.completed, rows=[rows[0] for rows in pop.values()], best=best, donor=donor, work=work, table=list(table.values()))
+                running = sum(1 for tid in jobs if (queue.rows.get(tid) or {}).get("state") == "encours")
+                self.progress = min(.99, spent / length)
+                self.units = max(self.completed + 1, round(self.completed / max(.01, self.progress)))
+                self.message = f"Intensif : {running} réseau{'x' if running > 1 else ''} en même temps, {self.completed} terminé{'s' if self.completed > 1 else ''}" + (f", le meilleur à {best['validation']:.0%}." if best else ".")
+                if over and (not running or best["validation"] >= 1 or spent > length + LEFT if best else spent > length + LEFT):
+                    break
+                alone_since = None if present else alone_since or time.monotonic()
+                if alone_since and time.monotonic() - alone_since > (60 if best else 20):
+                    break                                   # plus aucun appareil : ce qui est fait est examiné, ce PC ne continue pas à leur place
+                with queue.changed:
+                    queue.changed.wait(0.5)
+        finally:
+            queue.cancel(list(jobs))
+            for tid in jobs:
+                queue.collect(tid)
+        if not best:
+            raise ValueError("Aucun réseau n'a pu être entraîné : vérifie qu'un appareil est connecté et accepte les petits calculs.")
+        self.units = self.completed
+        return {**best, **({"donneur": donor} if donor else {}), "travail": work, "table": sorted(table.values(), key=lambda r: -r["valid"])}
 
     def contest(self, name, task, seed):
         """Huit architectures, trois manches : la moitié est éliminée à chaque fois."""

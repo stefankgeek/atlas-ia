@@ -28,7 +28,7 @@ SHARED = PREFIX + "reparti/"
 GIB, MIB = 1024 ** 3, 1024 ** 2
 CTX, SPARE = 8192, 700 * MIB           # contexte du second moteur, et place gardée sur chaque appareil pour ses calculs
 GPU_SPEED = {"apple": 100e9, "adreno": 30e9, "mali": 25e9}      # octets/s, ordre de grandeur pour trier les essais ; jamais affiché
-MODES = {"auto": "Automatique", "performance": "Performance", "capacite": "Capacité maximale", "eco": "Économie d'énergie", "apprentissage": "Apprentissage continu"}
+MODES = {"auto": "Automatique", "performance": "Performance", "intensif": "Intensif", "capacite": "Capacité maximale", "eco": "Économie d'énergie", "apprentissage": "Apprentissage continu"}
 PROMPTS = ("Explique en français comment fonctionne un moteur électrique : le rotor, le stator, le champ magnétique et le courant. Donne ensuite trois exemples d'appareils de la maison qui en contiennent un, avec leur puissance habituelle.\n\nRéponse :",
            "Recopie ce programme Python en ajoutant un commentaire à chaque ligne.\n\ndef moyenne(valeurs):\n    total = 0\n    for v in valeurs:\n        total = total + v\n    if len(valeurs) == 0:\n        return 0\n    return total / len(valeurs)\n\nRéponse :\n\ndef moyenne(valeurs):")
 TOKENS = 64

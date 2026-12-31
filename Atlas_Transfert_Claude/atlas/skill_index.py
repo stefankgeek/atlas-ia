@@ -16,6 +16,7 @@ import math
 import re
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from .worker import secure_write
@@ -158,6 +159,30 @@ class Index:
             self.cancel.wait(0.3)
         return False
 
+    helpers = staticmethod(lambda kind, model: {})      # v0.82.0 : autres PC qui calculent aussi des vecteurs, branchés par le mini-datacenter
+
+    def _vectors(self, model, texts, crew):
+        """Une part pour ce PC, une pour chaque PC qui aide. Ce qu'un autre PC rate est refait ici."""
+        mine, parts = texts[:BATCH], [texts[i:i + BATCH] for i in range(BATCH, len(texts), BATCH)]
+        if not parts:
+            return self.engine.embed(model, mine)
+
+        def check():
+            if self.cancel.is_set():
+                raise ValueError("arrêt demandé")
+
+        def far(ask, part):
+            try:
+                return ask(part, check)
+            except Exception:
+                return None
+        with ThreadPoolExecutor(len(parts)) as pool:
+            others = [pool.submit(far, ask, part) for ask, part in zip(crew, parts)]
+            out = list(self.engine.embed(model, mine))
+            for job, part in zip(others, parts):
+                out += job.result() or self.engine.embed(model, part)
+        return out
+
     def _run(self, model, rebuild):
         try:
             cards = self.cards(self.info["disabled"])
@@ -172,14 +197,16 @@ class Index:
             todo = self.missing(cards)
             self.total, self.done = len(cards), len(cards) - len(todo)
             first, spent, unsaved = self.done, 0.0, 0
-            for k in range(0, len(todo), BATCH):
+            k = 0
+            while k < len(todo):
                 if not self._wait():
                     break
-                batch = todo[k:k + BATCH]
+                crew = list(self.helpers("skills", model).values())
+                batch = todo[k:k + BATCH * (1 + len(crew))]
                 self.message = "Indexation en cours…"
                 t = time.monotonic()
                 try:
-                    vectors = self.engine.embed(model, [card_text(i) for i in batch])
+                    vectors = self._vectors(model, [card_text(i) for i in batch], crew)
                     if len(vectors) != len(batch):
                         raise ValueError("réponse incomplète")
                 except Exception as exc:
@@ -189,7 +216,9 @@ class Index:
                     self.message = f"Un lot a échoué : {exc}"
                     if self.errors >= 5 * BATCH:
                         raise ValueError(f"Trop d'échecs, arrêt : {exc}") from exc
+                    k += len(batch)
                     continue
+                k += len(batch)
                 self.put(model, batch, vectors)
                 self.done += len(batch)
                 took = time.monotonic() - t

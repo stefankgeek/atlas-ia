@@ -9,6 +9,7 @@ on:
       - "Atlas_Transfert_Claude/atlas/parc/**"
       - "Atlas_Transfert_Claude/atlas/llamacpp.py"
       - "Atlas_Transfert_Claude/tests/test_parc.py"
+      - "Atlas_Transfert_Claude/tests/test_intensif.py"
       - "Atlas_Transfert_Claude/tests/test_copies.py"
       - "Atlas_Transfert_Claude/tests/test_echange.py"
       - "Atlas_Transfert_Claude/tests/test_partage.py"
@@ -21,6 +22,7 @@ on:
       - "Atlas_Transfert_Claude/atlas/parc/**"
       - "Atlas_Transfert_Claude/atlas/llamacpp.py"
       - "Atlas_Transfert_Claude/tests/test_parc.py"
+      - "Atlas_Transfert_Claude/tests/test_intensif.py"
       - "Atlas_Transfert_Claude/tests/test_copies.py"
       - "Atlas_Transfert_Claude/tests/test_echange.py"
       - "Atlas_Transfert_Claude/tests/test_partage.py"
@@ -49,7 +51,7 @@ jobs:
       - run: pip install cryptography numpy
       - name: Tests du mini-datacenter
         working-directory: Atlas_Transfert_Claude
-        run: python -m unittest -v tests.test_parc tests.test_copies tests.test_echange tests.test_partage
+        run: python -m unittest -v tests.test_parc tests.test_intensif tests.test_copies tests.test_echange tests.test_partage
       - name: Essai réel (moteur, IA répartie, appareil coupé, petits réseaux)
         if: always()
         run: python outils/parc_reel.py "${{ runner.temp }}/parc"
