@@ -1100,3 +1100,11 @@ details.expert>summary:hover{color:var(--ink)}
 #pc-control .memory-toggle small,#agent-where-text{display:block}
 #pc-work .pc-row>:first-child{flex:1;min-width:0}
 #agent-far .agent-run{padding:10px 12px}#agent-far summary{cursor:pointer;overflow-wrap:anywhere}#agent-far .agent-summary{white-space:pre-wrap;overflow-wrap:anywhere}
+#fiches-dialog .fiche-ways{margin-bottom:14px}
+#fiches-dialog h4{margin:14px 0 8px}
+#fiches-dialog .note-item{align-items:flex-start}
+#fiches-dialog .note-item strong{white-space:normal}
+#fiches-dialog .note-item small{display:block;overflow-wrap:anywhere}
+#fiches-dialog #fiche-prompt{white-space:pre-wrap}
+#fiches-dialog .field+.button-row,#fiches-dialog .note-item .button-row{margin-top:8px}
+#fiches-dialog #fiche-prompt,#fiches-dialog details{margin-top:8px;font-size:13px}

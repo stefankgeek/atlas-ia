@@ -6,10 +6,31 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
-## Nouveau v0.80.1 : « Discuter » répond
+## Nouveau v0.80.1 : la 3D montre la réalité, les plugins dans une seule fenêtre, « Discuter » répond
 
+- **Un point pour un neurone** : avec la qualité « Maximale », Neural Live dessine tous les neurones des réseaux créés par Atlas, ici et sur les PC qui les partagent. Avant, au-delà de 12 000, un point en représentait plusieurs. Le total est écrit sous le dessin.
+- **La 3D de tes autres PC, corrigée** : un PC portable, ou un PC fixe avec un onduleur, n'avait pas ses neurones, sa mémoire et ses skills.
+- **« 3D vide » expliqué** : dans « Ressources », le bloc du PC dit pourquoi rien n'arrive et quoi faire. Le plus souvent, il faut répondre à la question du partage sur les deux PC.
+- **Plugins sans onglets** : la fenêtre montre tout de suite la liste complète, avec la recherche. Les plugins installés sont en haut, et ceux qu'Atlas a vraiment essayés ouvrent la liste.
 - **« Discuter », dans le menu « Assistant »** : le bouton semblait mort quand la conversation était déjà à l'écran. Il replie maintenant le menu, descend en bas de la conversation et encadre un instant la zone de texte.
 - **« Discuter avec lui », sur un agent que tu viens d'ajouter** : avec plus de 200 agents allumés, il pouvait ne rien choisir, sans le dire. Tous les agents allumés sont maintenant dans la liste, et un agent éteint est signalé.
+
+Limites : au-delà de 300 000 neurones, ou sans carte graphique, un point en représente plusieurs. Une grande IA de chat garde ses couches et ses experts : ses neurones sont trop nombreux pour être dessinés un par un. Les autres PC peuvent rester en 0.78 ou plus.
+
+Code : `atlas/neural_live/carte.py`, `atlas/parc/echange.py`, `atlas/static/neural.js`, `atlas/static/plugins.js`. Tests : `tests/test_partage.py`, `tests/test_neural_branches.py`, `tests/test_plugins.py`, `tests/test_discuter.py`. Mode d'emploi : fiches « Atlas Neural Live » et « voir tes autres PC en 3D ».
+
+## Nouveau v0.80.0 : Mes fiches
+
+- **Tes propres fiches de savoir-faire** : « Apprentissage », puis « Mes fiches ». Un sujet, quand s'en servir, les étapes, ce qu'il faut éviter et comment vérifier.
+- **Trois façons d'en ajouter** : remplir les cases, laisser ton IA locale ranger tes explications, ou copier un prompt pour une autre IA et coller sa réponse. Des fichiers aussi, avec une ou plusieurs fiches chacun.
+- **Utilisées tout de suite** : une fiche est retrouvée dès la question suivante, citée sous la réponse, gardée dans les sauvegardes et visible dans Neural Live. Elle passe parmi les premières dans l'index.
+- **Doublons signalés** : une fiche semblable n'est pas ajoutée sans ton accord.
+- **« À vérifier »** : une fiche venue d'ailleurs garde cette marque jusqu'à ta validation. Atlas le dit à l'IA et ne s'entraîne pas dessus.
+- **Modifier, éteindre, supprimer** : trois boutons sur chaque fiche.
+
+Limites : une IA qui rédige peut se tromper, relis avant d'enregistrer. Tes fiches ne partent pas dans le partage entre PC.
+
+Code : `atlas/fiches.py`, `atlas/static/fiches.js`. Tests : `tests/test_fiches.py`.
 
 ## Nouveau v0.79.1 : Premiers pas et aides
 

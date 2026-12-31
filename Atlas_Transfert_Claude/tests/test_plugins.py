@@ -137,6 +137,12 @@ class Catalogue(Base):
         for text, wanted in (("Ajoute une formule dans mon classeur", "excel"), ("allume la lumière du salon", "home-assistant"), ("interroge ma base de données postgresql", "bases-de-donnees")):
             self.assertIn(wanted, [x["id"] for x in self.p.search(text)["items"][:3]], text)
 
+    def test_verifies_en_tete_et_une_seule_fenetre(self):
+        first = self.p.search()["items"]
+        self.assertEqual({e["id"] for e in first[:6]}, {i for i, e in self.p.rows().items() if e.get("check") == "complet"})
+        html = (Path(module.__file__).parent / "static/index.html").read_text(encoding="utf-8")
+        self.assertNotIn("plugins-tab-", html)
+
     def test_domaines_choisis_devant(self):
         self.p.choose_domains(["musique"])
         self.assertIn("musique", self.p.search()["items"][0]["domains"])

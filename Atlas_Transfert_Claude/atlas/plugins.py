@@ -337,7 +337,7 @@ class Plugins:
             while ident in self.data["items"] and self.data["items"][ident].get("from", self.data["items"][ident].get("repo")) != meta.get("from", meta.get("repo")) or ident not in self.data["items"] and ident in self.rows():
                 ident, n = f"{base[:36]}-{n}", n + 1
             if ident in self.data["items"]:
-                raise ValueError("Ce plugin est déjà dans « Mes plugins ». Retire-le d'abord pour le remplacer.")
+                raise ValueError("Ce plugin est déjà installé. Retire-le d'abord pour le remplacer.")
         text = str(info.get("description") or (info.get("interface") or {}).get("longDescription") or "")[:700]
         item = {"id": ident, "title": title, "text": text, "domains": sources.domains_of(f"{title} {text} {' '.join(map(str, info.get('keywords') or []))}", (info.get("interface") or {}).get("category")),
                 "version": str(info.get("version") or "")[:40], "license": str(info.get("license") or "")[:40], "words": " ".join(str(m.get("name", "")) for _, m, _ in got["skills"][:40]), **meta}
@@ -588,7 +588,7 @@ class Plugins:
     # ------------------------------------------------------------------ allumer, retirer
     def _item(self, ident):
         if ident not in self.data["items"]:
-            raise ValueError("Ce plugin n'est pas dans « Mes plugins ».")
+            raise ValueError("Ce plugin n'est pas installé.")
         return self.data["items"][ident]
 
     def _switch(self, item, on):
@@ -1194,6 +1194,6 @@ class Plugins:
             wanted.sort(key=lambda e: (plain not in fold(e["title"]), order.get(e["id"], 9999)))
         else:
             mine = set(self.data["domains"])
-            wanted.sort(key=lambda e: (not mine & set(e.get("domains", [])), "atlas" not in e["origins"], e["title"].lower()))
+            wanted.sort(key=lambda e: (not mine & set(e.get("domains", [])), e.get("check") != "complet", "atlas" not in e["origins"], e["title"].lower()))
         start = max(0, int(start or 0))
         return {"items": [self.card(e["id"]) for e in wanted[start:start + 30]], "total": len(wanted), "start": start}

@@ -1065,6 +1065,16 @@ Plugins (v0.79.0-exp), 30/12/2026 :
 - Suite complète sous Linux : 2 030 tests, aucun échec, 58 ignorés (PyTorch absent ici, ou Windows seulement).
 - NON vérifié : les autres plugins du catalogue, dont FreeCAD, Blender, Home Assistant et DeepL ; un vrai PC avec ces logiciels ; les services qui demandent un compte ; la qualité du choix et de la traduction avec une vraie IA locale.
 
+Une seule fenêtre « Plugins » (v0.80.1-exp), 31/12/2026 :
+- Chromium en grand écran et en 390 pixels, avec des données fictives : liste visible dès l'ouverture, installés en haut, recherche, retour au plugin installé, ajout d'un .zip. Aucune erreur de page, rien ne déborde.
+- Suite complète sous Linux.
+
+3D des autres PC (v0.80.1-exp), 31/12/2026 :
+- Deux Atlas complets reliés sur la même machine. Avant : un PC avec batterie n'avait qu'un point, sans neurones. Après : ses neurones s'affichent dans les deux sens.
+- Sans réponse à la question du partage : rien ne part, et le cadre « Ressources » dit quoi faire (Chromium, données fictives).
+- tests/test_partage.py : PC fixe et portable, cinq raisons d'une 3D vide.
+- NON vérifié : deux vrais PC sous Windows.
+
 Premiers pas et aides (v0.79.1-exp), 30/12/2026 :
 - outils/essai_aides.js, Chromium : les 183 « i » de l'interface s'ouvrent et se referment, « Partager » ouvre l'aperçu de la conversation. Avant la correction, six « i » ne montraient rien.
 - Chromium en 390 et 1 280 pixels : première étape et dernière page du guide, sans débordement ni erreur de page. La dernière page passe d'environ 700 mots à 220 mots visibles, le reste est replié.
@@ -1076,3 +1086,15 @@ Premiers pas et aides (v0.79.1-exp), 30/12/2026 :
 - Panne reproduite dans Chromium avant correction : « Assistant », puis « Discuter », ne changeait rien de visible. Après : menu replié, zone de texte encadrée.
 - Vrai serveur, plus de 250 agents allumés : « Discuter avec lui » choisit bien le dernier. tests/test_discuter.py : plus de 200 agents, agent éteint signalé.
 - NON vérifié : la fenêtre Windows, et une réponse d'une vraie IA locale avec l'agent choisi.
+
+Vrai nombre de neurones (v0.80.1-exp), 31/12/2026 :
+- Chromium sans carte graphique (dessin fait par le processeur), données fictives : 46 216 neurones tous dessinés, 20 à 30 images/s ; 271 216 tous dessinés, environ 10 images/s. Clair et sombre.
+- tests/test_neural_branches.py : autant de points que de neurones, les nouveaux en doré, et les points restent dans la place de leur couche.
+- NON vérifié : une vraie carte graphique, deux vrais PC.
+
+Mes fiches (v0.80.0-exp), 31/12/2026 :
+- tests/test_fiches.py : fiche relue sans perte, réponses d'autres IA sous cinq formes, plusieurs fiches dans un texte, code gardé, doublons, fiche retrouvée dès l'enregistrement puis plus du tout une fois éteinte ou supprimée, marque « à vérifier » transmise à l'IA et exclue de l'entraînement, documents et fiches d'Atlas jamais touchés par ces boutons.
+- Chromium en 1 280, 390 et 320 pixels : créer, copier un prompt, coller, importer, comparer, vérifier, éteindre, modifier, supprimer. Aucune erreur de page, aucun débordement.
+- outils/essai_aides.js : les 187 « i » répondent.
+- Suite complète sous Linux, fichier par fichier : 2 047 tests, 58 ignorés (PyTorch absent ici, ou Windows seulement). Un seul échec, une question du manuel, corrigé puis relancé.
+- NON vérifié : la rédaction d'une fiche par une vraie IA locale (le moteur est simulé dans les tests), et l'emploi d'une fiche dans une vraie réponse sous Windows.

@@ -20,6 +20,7 @@ import json
 import re
 
 from .experience import BENCH_HASHES, MIN_TRAIN, MIN_VALID, digest_question, exam_keys, split_for, valid_pair
+from .memory import PENDING
 from .personal import SECRET
 
 MAX_TRAIN = 256
@@ -39,6 +40,7 @@ SOURCES = {
     "web": {"label": "Extraits web (non vérifiés)", "default": False},
 }
 KIND_SOURCE = {"document": "documents", "web automatique": "web", "savoir-faire": "web", "experience projet": "projets",
+               PENDING: None,                 # v0.80.0 : une fiche non vérifiée n'entraîne rien
                "erreur corrigée": None,       # v0.69.0 : seulement après « C'est vérifié », par la table experience
                "correction approuvée": None,  # les corrections viennent de la table experience
                "leçon en ligne": None}        # v0.11.0 : les leçons viennent de la table lessons
