@@ -642,6 +642,7 @@ textarea.lab-input{font-family:ui-monospace,Consolas,monospace;font-size:13px}
 .update-banner h4{margin:0;font-size:13px}
 
 /* v0.22.0 : niveaux « Non censuré » et « Extrême » */
+.composer.here{outline:3px solid var(--accent-text);outline-offset:3px}
 .composer.uncensored{border-color:#b4532a}
 .vision-card{margin-top:10px;border:1px solid light-dark(#cfd8f3,#33416b);background:light-dark(#f5f8ff,#182136);border-radius:11px;padding:12px 14px}
 .vision-head{display:flex;align-items:center;gap:6px}

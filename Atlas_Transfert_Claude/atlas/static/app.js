@@ -2605,9 +2605,10 @@ api("/api/skills?limit=1").then(r=>{$("skills-count").textContent=r.counts.skill
 
 // ----- Lot 2 : choix automatique et propositions par projet -----
 async function loadChatAgents(){
-  try{const r=await api("/api/skills?kind=agent&filter=enabled&limit=200");const sel=$("chat-agent");const keep=sel.value;
+  try{const items=[];let r;do{r=await api("/api/skills?kind=agent&filter=enabled&limit=200&offset="+items.length);items.push(...r.items)}while(r.items.length&&items.length<r.total);   // le serveur donne 200 fiches au plus
+    const sel=$("chat-agent");const keep=sel.value;
     sel.replaceChildren();const auto=el("option","","Automatique");auto.value="auto";const none=el("option","","Aucun");none.value="none";sel.append(auto,none);
-    for(const a of r.items){const o=el("option","",a.name);o.value=a.id;o.title=a.description;sel.append(o)}
+    for(const a of items){const o=el("option","",a.name);o.value=a.id;o.title=a.description;sel.append(o)}
     sel.value=[...sel.options].some(o=>o.value===keep)?keep:"auto"}catch(e){}
 }
 loadChatAgents();
@@ -4150,6 +4151,13 @@ function reveal(n){
   n.closest(".nav-children")?.classList.toggle("more",!!n.closest(".nav-advanced")||n.closest(".nav-children").classList.contains("more"));
   if(n.closest("#chat-options"))chatOptions(true);
 }
+/** Ramène à la discussion et le montre : fenêtres fermées, bas de la conversation, zone de texte encadrée un instant. */
+function goToChat(){
+  document.querySelectorAll("dialog[open]").forEach(d=>d.close());
+  const box=$("prompt").closest(".composer"),list=$("messages");
+  list.scrollTop=list.scrollHeight;box.scrollIntoView({block:"nearest"});$("prompt").focus();
+  box.classList.add("here");clearTimeout(goToChat.timer);goToChat.timer=setTimeout(()=>box.classList.remove("here"),1600);
+}
 /** Options du message : ouvertes par leur bouton, recachées dès qu'on revient au message ou ailleurs. */
 function chatOptions(open){
   $("chat-options").classList.toggle("hidden",!open);$("options-toggle").setAttribute("aria-expanded",open);
@@ -4187,7 +4195,7 @@ function optionsNow(){
   document.querySelectorAll(".nav-more").forEach(b=>{const label=b.textContent;b.setAttribute("aria-expanded","false");b.onclick=()=>{const open=b.parentElement.classList.toggle("more");b.setAttribute("aria-expanded",open);b.textContent=open?"Moins d'outils":label}});
   // Le groupe ouvert reste entier à l'écran, même en bas du menu.
   document.querySelectorAll(".nav-group-item>summary").forEach(b=>b.addEventListener("click",()=>setTimeout(()=>{if(b.parentElement.open)b.parentElement.scrollIntoView({block:"center"})},0)));
-  $("chat-open").onclick=()=>{document.querySelectorAll("dialog[open]").forEach(d=>d.close());$("prompt").focus()};
+  $("chat-open").onclick=()=>{$("chat-open").closest("details").open=false;goToChat()};
   // Une pastille cachée dans un groupe fermé reste signalée par un point.
   const dots=()=>document.querySelectorAll(".nav-group-item").forEach(g=>{
     const waiting=["guide-count","teacher-count","diag-count","agent-count","reflex-count"].some(id=>{const n=$(id);return n&&g.contains(n)&&!n.classList.contains("hidden")&&n.textContent&&n.textContent!=="0"});

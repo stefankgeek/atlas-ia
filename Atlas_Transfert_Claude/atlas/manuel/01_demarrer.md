@@ -22,7 +22,7 @@ voir: mode-expert premiers-pas apparence
 Le menu de gauche a huit entrées : Assistant, Mes IA, Catalogue IA, Créations d'Atlas, Apprentissage, Appareils connectés, Laboratoire IA et Paramètres. Appuie sur l'une d'elles pour voir ses outils.
 Pourquoi: Tout est toujours là, rangé selon ce que tu veux faire.
 Comment: « Assistant » : discuter, confier un travail, tâches programmées, Studio, Atelier PCB, Savoir technique, Explorateur, Skills, Plugins, Connecteurs, Accès d'Atlas, Belles voix et Direction. | « Mes IA » : tes IA installées, « Qui fait quoi » et les IA en ligne. « Catalogue IA » : en installer une autre. | « Créations d'Atlas » : voir, éteindre ou supprimer ce qu'il a créé. | « Apprentissage » : mémoires, veille web, « Apprendre un site », Professeur, Examen, Tableau de notes, Réflexes et Atlas-MoE. | « Appareils connectés » : Mini-datacenter, le noyau, ton téléphone, disques, NAS, autres PC et Rig GPU. | « Laboratoire IA » : Labo sécurité, Laboratoire neuronal, intelligence évolutive et « Ses progrès ». | « Paramètres » : Premiers pas, Manuel, protection du PC, apparence, réparation, activité, Atlas Neural Live et réglages du moteur.
-Exemple: Tu cherches le Rig GPU ? « Appareils connectés », puis « Plus d'outils ».
+Exemple: Tu cherches le Rig GPU ? « Appareils connectés », puis « Plus d'outils ». Tu veux revenir à ta conversation ? « Assistant », puis « Discuter » : le menu se replie et la zone de texte s'encadre un instant.
 Conseil: Un point jaune à côté d'une entrée fermée signale que quelque chose t'attend à l'intérieur.
 
 ## apparence | Choisir les couleurs d'Atlas

@@ -82,7 +82,7 @@ Le menu de gauche a huit entrées : Assistant, Mes IA, Catalogue IA, Créations 
 - « Laboratoire IA » : Labo sécurité, Laboratoire neuronal, intelligence évolutive et « Ses progrès ».
 - « Paramètres » : Premiers pas, Manuel, protection du PC, apparence, réparation, activité, Atlas Neural Live et réglages du moteur.
 
-**Exemple** : Tu cherches le Rig GPU ? « Appareils connectés », puis « Plus d'outils ».
+**Exemple** : Tu cherches le Rig GPU ? « Appareils connectés », puis « Plus d'outils ». Tu veux revenir à ta conversation ? « Assistant », puis « Discuter » : le menu se replie et la zone de texte s'encadre un instant.
 
 **Conseil** : Un point jaune à côté d'une entrée fermée signale que quelque chose t'attend à l'intérieur.
 
@@ -918,7 +918,7 @@ Un agent est un spécialiste, un skill est une méthode. Atlas les ajoute à sa 
 
 **Exemple** : Pour contrôler un formulaire, force un agent de sécurité.
 
-**Conseil** : Un agent choisi à la main apporte aussi ses skills et son IA. Pour en créer un, écris « Crée un agent qui… ».
+**Conseil** : Un agent choisi à la main apporte aussi ses skills et son IA. Pour en créer un, écris « Crée un agent qui… ». « Discuter avec lui », sur sa fiche ajoutée, le choisit à ta place : son nom s'affiche alors à côté d'« Options ».
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/agent-chat.webp" alt="Capture : Agents et skills dans le chat" width="620">
 

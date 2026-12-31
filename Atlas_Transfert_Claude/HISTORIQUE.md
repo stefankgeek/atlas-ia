@@ -6,6 +6,11 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.80.1 : « Discuter » répond
+
+- **« Discuter », dans le menu « Assistant »** : le bouton semblait mort quand la conversation était déjà à l'écran. Il replie maintenant le menu, descend en bas de la conversation et encadre un instant la zone de texte.
+- **« Discuter avec lui », sur un agent que tu viens d'ajouter** : avec plus de 200 agents allumés, il pouvait ne rien choisir, sans le dire. Tous les agents allumés sont maintenant dans la liste, et un agent éteint est signalé.
+
 ## Nouveau v0.79.1 : Premiers pas et aides
 
 - **La mémoire est vide au départ** : le guide le dit dès la première étape, et montre comment la remplir : documents, sites, Internet, bibliothèques, corrections.
