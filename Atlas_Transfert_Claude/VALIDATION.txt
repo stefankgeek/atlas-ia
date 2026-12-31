@@ -1082,3 +1082,10 @@ Vrai nombre de neurones (v0.80.1-exp), 31/12/2026 :
 - Chromium sans carte graphique (dessin fait par le processeur), données fictives : 46 216 neurones tous dessinés, 20 à 30 images/s ; 271 216 tous dessinés, environ 10 images/s. Clair et sombre.
 - tests/test_neural_branches.py : autant de points que de neurones, les nouveaux en doré, et les points restent dans la place de leur couche.
 - NON vérifié : une vraie carte graphique, deux vrais PC.
+
+Mes fiches (v0.80.0-exp), 31/12/2026 :
+- tests/test_fiches.py : fiche relue sans perte, réponses d'autres IA sous cinq formes, plusieurs fiches dans un texte, code gardé, doublons, fiche retrouvée dès l'enregistrement puis plus du tout une fois éteinte ou supprimée, marque « à vérifier » transmise à l'IA et exclue de l'entraînement, documents et fiches d'Atlas jamais touchés par ces boutons.
+- Chromium en 1 280, 390 et 320 pixels : créer, copier un prompt, coller, importer, comparer, vérifier, éteindre, modifier, supprimer. Aucune erreur de page, aucun débordement.
+- outils/essai_aides.js : les 187 « i » répondent.
+- Suite complète sous Linux, fichier par fichier : 2 047 tests, 58 ignorés (PyTorch absent ici, ou Windows seulement). Un seul échec, une question du manuel, corrigé puis relancé.
+- NON vérifié : la rédaction d'une fiche par une vraie IA locale (le moteur est simulé dans les tests), et l'emploi d'une fiche dans une vraie réponse sous Windows.

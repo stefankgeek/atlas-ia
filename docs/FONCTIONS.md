@@ -425,6 +425,8 @@ elles ne modifient pas le modèle.
 | [Ajouter un souvenir](MANUEL.md#ajouter-souvenir) | Écris-le ici, ou commence un message par « Retiens que ». |
 | [Style personnalisé](MANUEL.md#style-personnalise) | Ta propre consigne, utilisée par le style « Personnalisé ». |
 | [Ajouter une connaissance](MANUEL.md#ajouter-note) | Une note avec un titre, retrouvée quand elle est utile. |
+| [Mes fiches](MANUEL.md#mes-fiches) | Écris tes propres savoir-faire, étape par étape. Atlas les suit quand ta question en parle. Tu peux les modifier, les éteindre ou les supprimer. |
+| [Fiches écrites par une IA](MANUEL.md#fiches-ia) | Ton IA range tes explications, ou une autre IA répond à un prompt prêt à copier. Les fiches reçues restent « à vérifier » jusqu'à ta validation. |
 | [Importer des documents](MANUEL.md#importer-documents) | Garde tes documents, ou un dossier entier avec ses sous-dossiers, en mémoire pour toutes les conversations. |
 | [Retrouver une note](MANUEL.md#filtrer-notes) | Filtre, modifie ou supprime ce qui est enregistré. |
 | [Index du contenu](MANUEL.md#index-memoire) | Atlas retrouve tes textes par les mots et par le sens, d'après leur contenu et non leur nom. Un petit modèle local, téléchargé seulement avec ton accord, relie le français au code et à l'anglais. |

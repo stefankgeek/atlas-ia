@@ -35,6 +35,7 @@
   <script defer src="/neural.js"></script>
   <script defer src="/noyau.js"></script>
   <script defer src="/creations.js"></script>
+  <script defer src="/fiches.js"></script>
   <script defer src="/erreurs.js"></script>
   <script defer src="/relire.js"></script>
   <script defer src="/sens.js"></script>
@@ -89,6 +90,7 @@
           <div class="nav-children">
             <button id="personal-open" title="Ce qu'Atlas retient sur toi" class="nav"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-user-round"/></svg> Mémoire personnelle <span id="personal-count" class="nav-count">0</span> <span class="nav-tag">Souvenirs</span></button>
             <button id="memory-open" title="Tes documents et tes notes, consultés pendant les réponses" class="nav"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-library"/></svg> Mémoire locale <span id="note-count" class="nav-count">0</span> <span class="nav-tag">Souvenirs</span></button>
+            <button id="fiches-open" title="Tes propres fiches de savoir-faire : à écrire, à faire écrire ou à importer" class="nav"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-pencil"/></svg> Mes fiches <span class="nav-tag">Souvenirs</span></button>
             <button id="learning-open" title="Atlas lit des pages choisies et garde des notes" class="nav"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-globe"/></svg> Apprentissage web <span class="nav-tag">Souvenirs</span></button>
             <button id="site-open" title="Colle un lien : Atlas lit tout ce site, sans en sortir, et en tire des fiches" class="nav"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-book-plus"/></svg> Apprendre un site <span class="nav-tag">Souvenirs</span></button>
             <button id="teacher-open" title="Une IA plus forte prépare des leçons, que tu valides" class="nav"><svg class="ico nav-icon" aria-hidden="true"><use href="#i-library"/></svg> Mode Professeur <span id="teacher-count" class="nav-count hidden">0</span> <span class="nav-tag">Souvenirs</span></button>
@@ -527,7 +529,7 @@
         <h3 id="note-heading">Ajouter une connaissance</h3>
         <label class="field">Titre<input id="note-title" maxlength="180" placeholder="Ex. conventions de mes projets Python"></label>
         <label class="field">Contenu<textarea id="note-text" rows="5" placeholder="Information, préférence, documentation…"></textarea></label>
-        <div class="button-row"><button id="save-note" class="primary">Mémoriser</button><button id="cancel-edit" class="secondary hidden">Annuler</button></div>
+        <div class="button-row"><button id="save-note" class="primary">Mémoriser</button><button id="cancel-edit" class="secondary hidden">Annuler</button><button id="fiches-from-memory" type="button" class="secondary" title="Pour expliquer comment faire quelque chose, étape par étape">Écrire une fiche de savoir-faire</button></div>
       </section>
       <section class="panel"><h3>Importer des documents <button type="button" class="info" data-info="importer" aria-label="À quoi ça sert ?">i</button></h3><p>PDF, Word, Excel, PowerPoint, LibreOffice, EPUB, texte, code ou archive (ZIP, RAR, 7z). 8 Mio par fichier. Un dossier est lu en entier, avec ses sous-dossiers.</p>
         <div class="button-row import-choices"><button id="import-files-open" type="button" class="secondary" title="Choisir un ou plusieurs fichiers">Choisir des fichiers</button><button id="import-folder-open" type="button" class="secondary" title="Ajouter tous les fichiers lisibles d'un dossier et de ses sous-dossiers"><svg class="ico" aria-hidden="true"><use href="#i-folder-input"/></svg> Choisir un dossier</button><button id="import-stop" type="button" class="secondary hidden" title="Finir le fichier en cours, puis s'arrêter. Ce qui est ajouté reste en mémoire">Arrêter</button></div>
@@ -1392,6 +1394,53 @@
       <section class="panel" id="neurolab-tools-panel">
         <div class="panel-heading"><h3>Les outils du labo</h3><button type="button" class="info" data-info="neurolaboutils" aria-label="À quoi ça sert ?">i</button></div>
         <div id="neurolab-tools" class="notes-list"></div>
+      </section>
+    </div>
+  </dialog>
+  <dialog id="fiches-dialog" class="dialog wide-dialog">
+    <div class="dialog-header"><div><h2>Mes fiches <button type="button" class="info" data-info="fiches" aria-label="À quoi ça sert ?">i</button></h2><p>Écris ce que tu sais faire. Atlas suit ta fiche quand ta question en parle.</p></div><button class="close" data-close="fiches-dialog" aria-label="Fermer">×</button></div>
+    <div class="dialog-body">
+      <section class="panel">
+        <h3>Ajouter une fiche</h3>
+        <div class="button-row fiche-ways" role="tablist" aria-label="Façon d'ajouter une fiche"><button id="fiche-way-main" type="button" role="tab" aria-selected="true" class="primary" title="Tu remplis les cases toi-même">Je l'écris</button><button id="fiche-way-ia" type="button" role="tab" aria-selected="false" class="secondary" title="Tu expliques avec tes mots, l'IA de ton PC range tout dans les cases">Écrire avec mon IA</button><button id="fiche-way-ailleurs" type="button" role="tab" aria-selected="false" class="secondary" title="Un prompt à donner à une autre IA, un texte à coller ou des fichiers">Autre IA ou fichiers</button></div>
+        <div id="fiche-by-ia" class="hidden">
+          <div class="panel-heading"><h4>Explique avec tes mots</h4><button type="button" class="info" data-info="fichesia" aria-label="À quoi ça sert ?">i</button></div>
+          <label class="field">Ce que tu sais faire<textarea id="fiche-raw" rows="5" maxlength="8000" title="Écris comme tu parles, l'ordre n'a pas d'importance" placeholder="Ex. quand la buse de l'imprimante 3D est bouchée, je la chauffe, je retire le fil et je passe l'aiguille. Il ne faut jamais forcer à froid."></textarea></label>
+          <div class="button-row"><button id="fiche-write" type="button" class="primary" title="L'IA de ton PC remplit les cases. Rien n'est enregistré avant ton accord">Préparer la fiche</button><button id="fiche-write-stop" type="button" class="secondary hidden" title="Arrête la rédaction">Arrêter</button></div>
+        </div>
+        <div id="fiche-by-ailleurs" class="hidden">
+          <div class="panel-heading"><h4>1. Demande la fiche à une autre IA</h4><button type="button" class="info" data-info="fichesprompt" aria-label="À quoi ça sert ?">i</button></div>
+          <label class="field">Ton sujet<input id="fiche-topic" maxlength="150" title="Il est ajouté au prompt" placeholder="Ex. purger un radiateur"></label>
+          <div class="button-row"><button id="fiche-copy" type="button" class="secondary" title="Copie le texte à donner à l'autre IA">Copier le prompt</button></div>
+          <details><summary>Voir le prompt</summary><pre id="fiche-prompt" class="code-preview"></pre></details>
+          <h4>2. Colle sa réponse</h4>
+          <label class="field">Réponse de l'autre IA<textarea id="fiche-paste" rows="5" title="Une ou plusieurs fiches à la suite" placeholder="Sujet : …&#10;Quand s'en servir : …&#10;Étapes : …"></textarea></label>
+          <div class="button-row"><button id="fiche-sort" type="button" class="primary" title="Une fiche remplit les cases. Plusieurs fiches sont ajoutées d'un coup, à vérifier">Ranger dans les cases</button><button id="fiche-files-open" type="button" class="secondary" title="Texte, Markdown, Word, PDF ou JSON. Un fichier peut contenir plusieurs fiches">Importer des fichiers</button></div>
+          <input type="file" id="fiche-files" class="hidden" multiple aria-label="Fichiers de fiches à importer">
+        </div>
+        <p id="fiche-progress" class="hint" role="status"></p>
+        <div id="fiche-report" class="notes-list"></div>
+      </section>
+      <section class="panel">
+        <div class="panel-heading"><h3 id="fiche-heading">La fiche</h3><button type="button" class="info" data-info="fichescases" aria-label="À quoi ça sert ?">i</button></div>
+        <label class="field">Sujet<input id="fiche-sujet" maxlength="150" title="Mets les mots que tu utiliseras dans tes questions" placeholder="Ex. nettoyer une buse d'imprimante 3D bouchée"></label>
+        <label class="field">Quand s'en servir<input id="fiche-quand" maxlength="1000" title="Le problème ou le besoin auquel la fiche répond" placeholder="Ex. le fil ne sort plus ou sort mal"></label>
+        <label class="field">Étapes, une par ligne<textarea id="fiche-etapes" rows="5" title="Une action par ligne, dans l'ordre. Atlas met les numéros" placeholder="Chauffer la buse&#10;Retirer le fil&#10;Passer l'aiguille&#10;Réessayer"></textarea></label>
+        <div class="two-fields">
+          <label class="field">À éviter (facultatif)<textarea id="fiche-eviter" rows="3" title="Une erreur ou un danger par ligne" placeholder="Forcer à froid"></textarea></label>
+          <label class="field">Comment vérifier (facultatif)<textarea id="fiche-verifier" rows="3" title="Ce qui montre que ça a marché, un signe par ligne" placeholder="Le fil sort droit et régulier"></textarea></label>
+        </div>
+        <label id="fiche-checked-row" class="memory-toggle hidden" title="Décoché, la fiche reste « à vérifier » et Atlas le dit à l'IA"><input id="fiche-checked" type="checkbox"> J'ai relu cette fiche, elle est juste</label>
+        <div id="fiche-same" class="notice hidden" role="alert"></div>
+        <div class="button-row"><button id="fiche-save" type="button" class="primary" title="Atlas s'en sert dès ta prochaine question">Enregistrer la fiche</button><button id="fiche-cancel" type="button" class="secondary hidden" title="Vide les cases sans enregistrer">Annuler</button></div>
+        <p id="fiche-message" class="hint" role="status"></p>
+      </section>
+      <section class="panel">
+        <div class="panel-heading"><h3>Fiches enregistrées</h3><span id="fiches-count" class="pill">0</span></div>
+        <label class="field">Chercher<input id="fiches-find" type="search" maxlength="100" title="Cherche dans le sujet et dans « Quand s'en servir »" placeholder="Un mot du sujet"></label>
+        <div class="button-row"><button id="fiches-check" type="button" class="secondary hidden" title="Pour les fiches affichées, après les avoir relues"></button></div>
+        <p id="fiches-message" class="hint" role="status"></p>
+        <div id="fiches-list" class="notes-list"></div>
       </section>
     </div>
   </dialog>
