@@ -23,6 +23,12 @@ La fenêtre de démarrage et la page du téléphone prennent aussi le thème cho
 
 > **Projet expérimental.** Les versions portent le suffixe `-exp`. Lis [Ce qui est vérifié](#ce-qui-est-vérifié-et-ce-qui-ne-lest-pas) avant de t'y fier.
 
+## Nouveautés de la 0.80 (expérimentale)
+
+- **[Mes fiches](docs/MANUEL.md#mes-fiches)** : écris tes propres savoir-faire, étape par étape. Atlas s'en sert dès ta question suivante.
+- **[Une IA peut les écrire](docs/MANUEL.md#fiches-ia)** : la tienne, à partir de tes explications, ou une autre avec un prompt prêt à copier. Tu peux aussi en importer plusieurs d'un coup.
+- **Tu gardes la main** : doublons signalés, fiches reçues « à vérifier », et trois boutons pour modifier, éteindre ou supprimer.
+
 ## Nouveautés de la 0.79 (expérimentale)
 
 - **Des plugins dans tous les domaines** : [un catalogue](docs/MANUEL.md#plugins-decouvrir) de plus de 400 plugins de Claude, Cowork, OpenAI et d'une sélection d'Atlas. Tu cherches en français, et ton IA traduit la fiche si tu veux.
@@ -210,7 +216,7 @@ La [liste complète](docs/MANUEL.md#logiciels-atlas) dit tout ce qu'Atlas télé
 Dans **Paramètres**, « Premiers pas » te guide en six étapes : installer une IA, choisir sa liberté de parole, essayer une IA gratuite en ligne, écrire ton objectif, passer
 un premier examen et lancer une première leçon. Rien ne démarre sans un clic, et chaque étape peut être passée.
 
-**La mémoire d'Atlas est vide au départ.** L'IA a des connaissances générales, mais elle ne connaît ni toi, ni tes sujets. Donne-lui [des documents](docs/MANUEL.md#importer-documents),
+**La mémoire d'Atlas est vide au départ.** L'IA a des connaissances générales, mais elle ne connaît ni toi, ni tes sujets. Donne-lui [tes propres fiches](docs/MANUEL.md#mes-fiches), [des documents](docs/MANUEL.md#importer-documents),
 [des sites](docs/MANUEL.md#apprendre-site), [des thèmes à suivre](docs/MANUEL.md#veille) et [des corrections](docs/MANUEL.md#corriger-atlas) : la dernière page du guide y mène.
 
 - **Il manque un composant ?** Ouvre « Vérifier & réparer », puis « Tout installer ». Tu coches ce que tu veux, tu valides une fois.
@@ -653,6 +659,8 @@ elles ne modifient pas le modèle.
 | [Ajouter un souvenir](docs/MANUEL.md#ajouter-souvenir) | Écris-le ici, ou commence un message par « Retiens que ». |
 | [Style personnalisé](docs/MANUEL.md#style-personnalise) | Ta propre consigne, utilisée par le style « Personnalisé ». |
 | [Ajouter une connaissance](docs/MANUEL.md#ajouter-note) | Une note avec un titre, retrouvée quand elle est utile. |
+| [Mes fiches](docs/MANUEL.md#mes-fiches) | Écris tes propres savoir-faire, étape par étape. Atlas les suit quand ta question en parle. Tu peux les modifier, les éteindre ou les supprimer. |
+| [Fiches écrites par une IA](docs/MANUEL.md#fiches-ia) | Ton IA range tes explications, ou une autre IA répond à un prompt prêt à copier. Les fiches reçues restent « à vérifier » jusqu'à ta validation. |
 | [Importer des documents](docs/MANUEL.md#importer-documents) | Garde tes documents, ou un dossier entier avec ses sous-dossiers, en mémoire pour toutes les conversations. |
 | [Retrouver une note](docs/MANUEL.md#filtrer-notes) | Filtre, modifie ou supprime ce qui est enregistré. |
 | [Index du contenu](docs/MANUEL.md#index-memoire) | Atlas retrouve tes textes par les mots et par le sens, d'après leur contenu et non leur nom. Un petit modèle local, téléchargé seulement avec ton accord, relie le français au code et à l'anglais. |

@@ -7,7 +7,7 @@ import hashlib
 import json
 import re
 import sqlite3
-from ..memory import subject
+from ..memory import MINE, subject
 from .ml_math import source_topic
 
 PREFIX = re.compile(
@@ -17,7 +17,7 @@ PREFIX = re.compile(
     r"que sais-tu sur|parle-moi de|retrouve dans (?:ta|la) mémoire)(?:\s+|(?<=[’']))(.+)$",
     re.I,
 )
-KINDS = {"note", "document", "savoir-faire"}
+KINDS = {"note", "document", "savoir-faire", MINE}
 
 
 def topic(text):

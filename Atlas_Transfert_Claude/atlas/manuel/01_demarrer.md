@@ -6,12 +6,12 @@ fenetre: guide-dialog
 montre: #guide-open
 questions: atlas ne sait rien sur moi ; la mémoire est vide au départ ; comment nourrir la mémoire d'atlas ; par où commencer ; comment débuter avec Atlas ; premiers pas ; comment utiliser Atlas
 mots: débuter tutoriel guide mémoire vide nourrir remplir
-voir: tout-installer catalogue facons-apprendre importer-documents acces-total plugins
+voir: tout-installer catalogue facons-apprendre mes-fiches importer-documents acces-total plugins
 Le guide « Premiers pas » t'emmène en six étapes : installer une IA, choisir sa liberté de parole, essayer une IA gratuite en ligne, écrire ton objectif, passer un premier examen et lancer une première leçon.
 Pourquoi: C'est le chemin le plus court pour avoir un Atlas qui répond. Rien ne démarre sans que tu appuies.
 Comment: Ouvre « Paramètres », puis « Premiers pas ». | Suis l'étape affichée, ou appuie sur « Passer cette étape ». | Reviens quand tu veux : Atlas retient ce qui est déjà fait. | La dernière page range la suite en quatre thèmes : remplir sa mémoire, le laisser agir sur ton PC, créer avec lui, voir et régler ce qu'il fait. Appuie sur un titre pour l'ouvrir.
 Exemple: Sur un PC neuf, commence par l'étape 1. Les étapes 5 et 6 ont besoin d'une IA installée.
-Conseil: L'IA a des connaissances générales, mais la mémoire d'Atlas est vide au départ : il ne connaît ni toi, ni tes sujets. Donne-lui des documents, des sites et des corrections. Si l'autonomie locale est active dans « Mode Professeur », l'étape 6 marche sans objectif et sans IA en ligne.
+Conseil: L'IA a des connaissances générales, mais la mémoire d'Atlas est vide au départ : il ne connaît ni toi, ni tes sujets. Donne-lui des documents, des sites, des fiches et des corrections. Si l'autonomie locale est active dans « Mode Professeur », l'étape 6 marche sans objectif et sans IA en ligne.
 
 ## menu | Où se trouve chaque outil ?
 ouvre: -
@@ -21,7 +21,7 @@ mots: menu rangement ranger retrouver outil gauche plus d'outils
 voir: mode-expert premiers-pas apparence
 Le menu de gauche a huit entrées : Assistant, Mes IA, Catalogue IA, Créations d'Atlas, Apprentissage, Appareils connectés, Laboratoire IA et Paramètres. Appuie sur l'une d'elles pour voir ses outils.
 Pourquoi: Tout est toujours là, rangé selon ce que tu veux faire.
-Comment: « Assistant » : discuter, confier un travail, tâches programmées, Studio, Atelier PCB, Savoir technique, Explorateur, Skills, Plugins, Connecteurs, Accès d'Atlas, Belles voix et Direction. | « Mes IA » : tes IA installées, « Qui fait quoi » et les IA en ligne. « Catalogue IA » : en installer une autre. | « Créations d'Atlas » : voir, éteindre ou supprimer ce qu'il a créé. | « Apprentissage » : mémoires, veille web, « Apprendre un site », Professeur, Examen, Tableau de notes, Réflexes et Atlas-MoE. | « Appareils connectés » : Mini-datacenter, le noyau, ton téléphone, disques, NAS, autres PC et Rig GPU. | « Laboratoire IA » : Labo sécurité, Laboratoire neuronal, intelligence évolutive et « Ses progrès ». | « Paramètres » : Premiers pas, Manuel, protection du PC, apparence, réparation, activité, Atlas Neural Live et réglages du moteur.
+Comment: « Assistant » : discuter, confier un travail, tâches programmées, Studio, Atelier PCB, Savoir technique, Explorateur, Skills, Plugins, Connecteurs, Accès d'Atlas, Belles voix et Direction. | « Mes IA » : tes IA installées, « Qui fait quoi » et les IA en ligne. « Catalogue IA » : en installer une autre. | « Créations d'Atlas » : voir, éteindre ou supprimer ce qu'il a créé. | « Apprentissage » : mémoires, « Mes fiches », veille web, « Apprendre un site », Professeur, Examen, Tableau de notes, Réflexes et Atlas-MoE. | « Appareils connectés » : Mini-datacenter, le noyau, ton téléphone, disques, NAS, autres PC et Rig GPU. | « Laboratoire IA » : Labo sécurité, Laboratoire neuronal, intelligence évolutive et « Ses progrès ». | « Paramètres » : Premiers pas, Manuel, protection du PC, apparence, réparation, activité, Atlas Neural Live et réglages du moteur.
 Exemple: Tu cherches le Rig GPU ? « Appareils connectés », puis « Plus d'outils ».
 Conseil: Un point jaune à côté d'une entrée fermée signale que quelque chose t'attend à l'intérieur.
 

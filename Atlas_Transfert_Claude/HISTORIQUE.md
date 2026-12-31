@@ -6,6 +6,19 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.80.0 : Mes fiches
+
+- **Tes propres fiches de savoir-faire** : « Apprentissage », puis « Mes fiches ». Un sujet, quand s'en servir, les étapes, ce qu'il faut éviter et comment vérifier.
+- **Trois façons d'en ajouter** : remplir les cases, laisser ton IA locale ranger tes explications, ou copier un prompt pour une autre IA et coller sa réponse. Des fichiers aussi, avec une ou plusieurs fiches chacun.
+- **Utilisées tout de suite** : une fiche est retrouvée dès la question suivante, citée sous la réponse, gardée dans les sauvegardes et visible dans Neural Live. Elle passe parmi les premières dans l'index.
+- **Doublons signalés** : une fiche semblable n'est pas ajoutée sans ton accord.
+- **« À vérifier »** : une fiche venue d'ailleurs garde cette marque jusqu'à ta validation. Atlas le dit à l'IA et ne s'entraîne pas dessus.
+- **Modifier, éteindre, supprimer** : trois boutons sur chaque fiche.
+
+Limites : une IA qui rédige peut se tromper, relis avant d'enregistrer. Tes fiches ne partent pas dans le partage entre PC.
+
+Code : `atlas/fiches.py`, `atlas/static/fiches.js`. Tests : `tests/test_fiches.py`.
+
 ## Nouveau v0.79.1 : Premiers pas et aides
 
 - **La mémoire est vide au départ** : le guide le dit dès la première étape, et montre comment la remplir : documents, sites, Internet, bibliothèques, corrections.
