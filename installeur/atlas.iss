@@ -170,9 +170,10 @@ begin
   try
     DownloadTemporaryFile('https://go.microsoft.com/fwlink/p/?LinkId=2124703', 'webview2.exe', '', nil);
     Setup := ExpandConstant('{tmp}\webview2.exe');
-    { Signature de Windows valide et éditeur Microsoft, sinon rien n'est lancé. }
-    if Exec('powershell.exe', '-NoProfile -Command "$s=Get-AuthenticodeSignature -LiteralPath ''' + Setup + '''; ' +
-         'if($s.Status -ne ''Valid'' -or $s.SignerCertificate.Subject -notmatch ''O=Microsoft Corporation''){exit 1}"', '', SW_HIDE, ewWaitUntilTerminated, Code) and (Code = 0) then
+    { Signature de Windows valide et éditeur Microsoft, sinon rien n'est lancé.
+      PSModulePath : lancé depuis PowerShell 7, Windows PowerShell chercherait Get-AuthenticodeSignature au mauvais endroit. }
+    if Exec('powershell.exe', '-NoProfile -Command "$env:PSModulePath=$PSHOME+''\Modules'';$ErrorActionPreference=''Stop'';$s=Get-AuthenticodeSignature -LiteralPath ''' + Setup + '''; ' +
+         'if($s.Status -ne ''Valid''){exit 2};if($s.SignerCertificate.Subject -notmatch ''O=Microsoft Corporation''){exit 3}"', '', SW_HIDE, ewWaitUntilTerminated, Code) and (Code = 0) then
     begin
       Log('WebView2 : signature valide');
       if Exec(Setup, '/silent /install', '', SW_SHOWNORMAL, ewWaitUntilTerminated, Code) then
@@ -180,7 +181,7 @@ begin
       Done := HasWebView;
     end
     else
-      Log('WebView2 : signature refusée');
+      Log('WebView2 : signature refusée, code ' + IntToStr(Code));
   except
     Log('WebView2 : ' + GetExceptionMessage);
   end;
