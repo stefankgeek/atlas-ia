@@ -6,6 +6,13 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.80.1 : tous les plugins dans une seule fenêtre
+
+- **Plus d'onglets** : « Plugins » montre tout de suite la liste complète, avec la recherche. Les plugins installés sont en haut.
+- **Les plugins vérifiés d'abord** : ceux qu'Atlas a vraiment essayés ouvrent la liste.
+
+Code : `atlas/static/plugins.js`, `atlas/plugins.py`. Tests : `tests/test_plugins.py`.
+
 ## Nouveau v0.79.0 : les plugins
 
 - **Une page « Plugins »** : tes plugins d'un côté, le catalogue de l'autre. Plus de 400 plugins dans 25 domaines, de Claude, Cowork, OpenAI et d'une sélection d'Atlas.
