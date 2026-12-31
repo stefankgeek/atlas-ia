@@ -1,8 +1,9 @@
 // Vrai clic sur chaque « i » : node outils/essai_aides.js http://127.0.0.1:8765/ (Atlas ouvert, Playwright installé).
 // Échoue si un texte ne s'affiche pas, si un « i » ferme son bloc, ou si une page se casse.
-const {chromium}=require("playwright");
+// NAVIGATEUR=chrome : le Chrome déjà installé, avec playwright-core.
+const {chromium}=require(process.env.NAVIGATEUR?"playwright-core":"playwright");
 (async()=>{
-  const browser=await chromium.launch(),page=await browser.newPage({viewport:{width:1280,height:800}}),errors=[];
+  const browser=await chromium.launch({channel:process.env.NAVIGATEUR}),page=await browser.newPage({viewport:{width:1280,height:800}}),errors=[];
   page.on("pageerror",e=>errors.push(e.message));
   await page.goto(process.argv[2]);await page.waitForFunction(()=>typeof state!=="undefined"&&state.status);
   await page.evaluate(()=>document.getElementById("neural-open").click());await page.waitForSelector("#neural-dialog .nl-head .info");

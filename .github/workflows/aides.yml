@@ -22,9 +22,10 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install -q -r Atlas_Transfert_Claude/requirements.txt
-      - run: npm install --prefix /tmp/essai playwright && /tmp/essai/node_modules/.bin/playwright install --with-deps chromium
+      - run: npm install --prefix /tmp/essai playwright-core
       - name: Cliquer sur chaque « i »
         env:
+          NAVIGATEUR: chrome          # déjà installé sur ces machines
           NODE_PATH: /tmp/essai/node_modules
           ATLAS_UPDATE_AUTO: "0"
         run: |
