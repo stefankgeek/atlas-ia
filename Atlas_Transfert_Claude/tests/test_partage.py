@@ -173,6 +173,39 @@ class MapTests(Network):
         self.assertNotIn(self.ids[0], self.main.exchange.maps)
         self.assertNotIn("chez", self.a.exchange.maps)
 
+    def test_un_pc_avec_batterie_a_aussi_sa_3d(self):
+        """v0.79.2 : un portable, ou un PC fixe avec onduleur, n'était dessiné que comme un simple appareil."""
+        from atlas.neural_live import carte
+        self.accept({"fiches"})
+        self.visit(1)
+        self.a.exchange.show(self.a.lent())
+        self.main.state.parc = self.main
+        i, live = self.ids[0], carte.Live(self.main.state)
+        row = {"id": i, "name": "salon", "via": "parc", "cpu": None, "gpu": None, "ram": None, "vram": None, "connected": True, "state": "pret", "label": "Connecté", "work": "", "facts": []}
+        for kind in ("pc", "portable"):
+            m = carte.Sketch()
+            live._others(m, [{**row, "kind": kind}])
+            self.assertTrue({"dev:" + i, f"dev:{i}/mem"} <= set(m.index), kind)
+            self.assertEqual(live.empty, {})
+        self.main.exchange.maps.clear()
+        m = carte.Sketch()
+        live._others(m, [{**row, "kind": "portable"}, {**row, "id": "tel-1", "kind": "telephone"}])
+        self.assertNotIn("dev:tel-1", m.index)
+        self.assertIn("0.78", live.empty["dev:" + i])
+
+    def test_pourquoi_la_3d_est_vide(self):
+        x, i = self.main.exchange, self.ids[0]
+        x.links.pop(i, None)
+        self.assertIn("Réponds d'abord ici", x.why_empty(i))
+        self.choose(0, "main", {"fiches"}, {"fiches"})
+        self.assertIn("n'a pas encore donné son choix", x.why_empty(i))
+        x.note(i, choix={"donne": [], "recoit": [], "partout": [], "repondu": False})
+        self.assertIn("Réponds aussi sur ce PC", x.why_empty(i))
+        x.note(i, choix={"donne": ["skills"], "recoit": ["fiches"], "partout": [], "repondu": True})
+        self.assertIn("Rien n'est partagé", x.why_empty(i))
+        x.note(i, choix={"donne": ["fiches"], "recoit": [], "partout": [], "repondu": True})
+        self.assertIn("0.78", x.why_empty(i))
+
     def test_carte_piegee(self):
         from atlas.neural_live import branches
         card = branches.clean({"cpu": "80", "gpu": 1e99, "ram": -4, "vram": True, "coeurs": [10, "x", None], "titre": "secret", "nombres": {"fiches": 12, "notes": "secret", "inconnu": 5, "neurones": [16, "secret"], "skills": {"code": 3, "secret": 9, "web": 4}}, "index": [9, 4]})

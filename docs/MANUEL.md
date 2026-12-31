@@ -602,6 +602,7 @@ Chaque PC relié apparaît à côté du tien, avec sa propre petite 3D : process
 - Un bloc par PC : « En ligne », « Au travail » ou « Éteint ». Clique un bloc pour aller à sa 3D.
 - Double-clique ce PC pour voir ses cœurs, ses thèmes de skills et ses types de fiches.
 - Un PC éteint devient gris et garde sa dernière 3D connue.
+- « 3D vide » dans son bloc : la phrase dit quoi faire. Le plus souvent, il faut répondre à la question du partage sur les deux PC.
 
 **Exemple** : « PC-salon · Au travail », avec une carte graphique à 71 %.
 
