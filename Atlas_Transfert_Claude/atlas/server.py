@@ -60,7 +60,7 @@ from .neural_live import paquets
 
 STATIC = Path(__file__).parent / "static"
 DATA = Path(os.getenv("LOCALAPPDATA", Path.home() / ".local/share")) / "Atlas IA Local"
-SCREEN = ("/app.js","/dossiers.js","/code.js","/agent.js","/acces.js","/telecharger.js","/atelier.js","/savoir.js","/puce.js","/parc.js","/voisins.js","/copies.js","/distance.js","/noyau.js","/creations.js","/creations.css","/fiches.js","/erreurs.js","/relire.js","/sens.js","/puissance.js","/puissance.css","/plugins.js","/plugins.css","/neural.js","/neural-page.js","/style.css","/themes.css","/atelier.css","/parc.css","/noyau.css","/neural.css")   # fichiers de l'interface
+SCREEN = ("/app.js","/dossiers.js","/code.js","/agent.js","/acces.js","/telecharger.js","/atelier.js","/savoir.js","/puce.js","/parc.js","/voisins.js","/copies.js","/distance.js","/noyau.js","/creations.js","/creations.css","/conscience.js","/fiches.js","/erreurs.js","/relire.js","/sens.js","/puissance.js","/puissance.css","/plugins.js","/plugins.css","/neural.js","/neural-page.js","/style.css","/themes.css","/atelier.css","/parc.css","/noyau.css","/neural.css")   # fichiers de l'interface
 PUCE = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'"   # puces imitées : du calcul, sans aucun accès au réseau ni aux données
 QUIET = {"/api/neural","/api/neural/window","/api/neural/find","/api/neural/titre"}   # Atlas Neural Live ne se montre pas lui-même
 MAX_BODY = 36 * 1024 * 1024   # fichiers joints de 25 Mo encodés en base64
@@ -227,6 +227,8 @@ class State:
         self.fiches=Sheets(self)     # v0.80.0 : « Mes fiches »
         from .noyau import Core
         self.core=Core(self)   # v0.49.0 : ce PC, ses appareils et ce qu'ils font
+        from .conscience import Awareness
+        self.conscience=Awareness(self)   # v0.83.0 : ce qu'Atlas sait de son propre travail
         from .neural_live.carte import Live
         from .neural_live.fenetre import Window
         self.neural_live=Live(self);self.neural_window=Window()   # v0.59.0 : Atlas Neural Live
@@ -363,6 +365,7 @@ class State:
     def close(self):
         for cid in list(self.memory.brief):self.memory.delete_chat(cid)
         if self.watcher:self.watcher.stop.set()
+        self.conscience.close()
         self.neural_window.close();self.neural_live.close()
         self.skill_select.index.close();self.reviewer.close();self.sense.close();self.pc_learner.close();self.pc_sorter.close()
         self.parc.close()
@@ -1462,6 +1465,12 @@ class Handler(BaseHTTPRequestHandler):
                         meta={"sources":[],"memory":[],"query":"","warnings":[],"model":"","devices":True}
                         m.add_exchange(cid,user,seen,meta)
                         self.json({"answer":seen,"metadata":meta});return
+                    seen=None if files or images or native_plan or user.strip().startswith("=") else self.state.conscience.answer(user,bool(m.messages(cid)))
+                    if seen:
+                        # v0.83.0 : « que fais-tu en ce moment ? » : ses vrais travaux, sans IA qui devine.
+                        meta={"sources":[],"memory":[],"query":"","warnings":[],"model":"","conscience":True}
+                        m.add_exchange(cid,user,seen,meta)
+                        self.json({"answer":seen,"metadata":meta});return
                     from .erreurs import read as correction          # « non, 12 x 3 = 36 » corrige Atlas : ce n'est pas un calcul à refaire
                     solved=None if files or images or native_plan or user.strip().startswith("=") or correction(user) else evo.calculate(user)
                     if solved:
@@ -1714,7 +1723,7 @@ class Handler(BaseHTTPRequestHandler):
                         num_ctx=num_ctx or 8192,num_predict=num_predict or 2048,expert_advice=advice,
                         skills_context=skills_context,skills_used=skills_used,files=files,think=data.get("think") is True,images=images,
                         tools=tools,call_tool=lambda info,args:self.state.plus.call(info,args,sees),
-                        approve=self.state.ask_approval,level=level if is_uncensored(model) else "normal",knowledge=knowledge,devices="" if online else self.state.core.brief(user),
+                        approve=self.state.ask_approval,level=level if is_uncensored(model) else "normal",knowledge=knowledge,devices="" if online else "\n\n".join(x for x in (self.state.core.brief(user),self.state.conscience.brief(user)) if x),
                         auto_think=data.get("auto_think",True) is not False,
                         inventory=lambda:fidelite.inventory(self.state,model),
                         keep_picture=None if brief else lambda name,raw:card(self.state.files.upload(name,fidelite.to_b64(raw))),
@@ -1856,6 +1865,7 @@ def main():
     state.activity.say("atlas",f"Atlas {__version__} démarre ({time.strftime('%d/%m/%Y')}).")
     state.watcher = Watcher(state,state.activity)
     state.watcher.start()
+    if not essai:state.conscience.start()
     if os.name=="nt" and not console and args.no_browser and state.activity.at_start and not essai:
         try:state.activity.open_window(focus=False)
         except OSError as exc:print("Fenêtre d'activité :",exc,file=sys.stderr)

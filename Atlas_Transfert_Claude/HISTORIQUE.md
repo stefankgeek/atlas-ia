@@ -6,6 +6,21 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.83.0 : Atlas sait ce qu'il fait
+
+- **« Que fais-tu en ce moment ? »** : Atlas lit son état réel et répond tout de suite, sans IA qui devine. Travaux en cours, avancement, temps restant quand il se mesure, appareils connectés.
+- **« Qu'as-tu fait aujourd'hui ? »** : ce qui est terminé, réparé, arrêté ou raté, et pourquoi. Aussi pour hier, cette nuit ou cette semaine.
+- **« Pourquoi ça n'avance pas ? »** : la raison de chaque attente. S'il ne la connaît pas, il le dit.
+- **Ses propres réseaux** : trois nouveaux petits réseaux apprennent de ce journal à prévoir la durée d'un travail, s'il va avancer, et si une question parle de lui. Une prévision est toujours annoncée comme une estimation.
+- **Des réseaux reliés entre eux** : un réflexe peut écouter la réponse d'un autre. La liaison est un essai comme un autre, gardé seulement s'il réussit l'examen. Elle se voit dans Neural Live.
+- **Il te prévient** : appareil parti en plein travail, travail raté ou figé, réparation faite. Une case coupe ces avis.
+- **Il se répare** : moteur arrêté, étape figée, relecture en pause sur une erreur, téléchargement échoué. Il commence par ce qui a déjà marché, vérifie, et s'arrête après trois essais. Une case le coupe.
+- **À l'écran** : tout est en haut de « Activité en direct », et la Conscience a son point dans le cœur d'Atlas en 3D.
+
+Limites : un réseau demande environ 60 exemples avant son premier essai, et peut ne jamais battre la méthode simple. Un échec est annoncé seulement si le travail l'a signalé. Atlas ne répare que ces quatre pannes.
+
+Code : `atlas/conscience.py`, `atlas/reflexes.py`, `atlas/static/conscience.js`. Tests : `tests/test_conscience.py`. Mode d'emploi : fiche « Demander à Atlas ce qu'il fait ».
+
 ## Nouveau v0.82.0 : le mode « Intensif »
 
 - **Des appareils qui ne s'attendent plus** : dans « Mini-datacenter », le mode « Intensif » donne à chaque appareil un nouveau travail dès qu'il a fini. Coupé au départ.

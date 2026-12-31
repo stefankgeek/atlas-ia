@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 330 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 138 mots.
+Les 333 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 139 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -35,7 +35,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 - **[Logiciels installés avec Atlas](#theme-17_logiciels)** : [La liste des logiciels installés avec Atlas](#logiciels-atlas), [Python et ses modules](#logiciel-python), [Ollama, le moteur des IA locales](#logiciel-ollama), [Ton IA locale (le modèle)](#logiciel-modele), [L'IA de vision, pour regarder les images](#logiciel-vision), [PyTorch, le moteur d'entraînement](#logiciel-pytorch), [WSL 2, le Linux intégré à Windows](#wsl), [Docker Desktop : l'installation pas à pas](#docker-desktop), [Le contrat et la licence de Docker](#docker-contrat), [Les images Docker d'Atlas](#docker-images), [Docker ne démarre pas : les pannes courantes](#docker-pannes), [Activer la virtualisation dans le BIOS](#virtualisation), [Redémarrer pendant l'installation](#redemarrage-installation), [Whisper, la dictée vocale](#logiciel-whisper), [Le navigateur d'Atlas et le contrôle du PC](#logiciel-acces), [7-Zip, pour les archives RAR et 7z](#logiciel-7zip), [Tailscale, pour ton téléphone](#logiciel-tailscale), [La lecture du texte des images et des scans](#logiciel-ocr), [Retirer un logiciel installé par Atlas](#desinstaller-logiciels)
 - **[Confier un travail à Atlas](#theme-18_agent)** : [Confier un travail à Atlas](#confier-travail), [Ce qu'Atlas a le droit de faire](#droits-travail), [Coder avec Atlas dans un dossier](#coder-dossier), [Continuer la conversation sur un travail](#continuer-travail), [Voir l'avant et l'après d'un fichier](#avant-apres), [Faire travailler Atlas sur son propre programme](#programme-atlas), [Installer ta version d'Atlas, ou revenir en arrière](#programme-installer), [Essayer un travail à blanc](#travail-a-blanc), [Voir le plan avant de commencer](#plan-travail), [Suivre un travail, l'arrêter ou l'annuler](#suivre-travail), [Ton avis lui apprend à mieux travailler](#avis-travail), [Régler l'agent](#reglages-agent), [Programmer une tâche](#taches-programmees), [Choisir quand la tâche part](#tache-quand), [Un simple rappel](#tache-rappel), [Ses résultats et tes remarques](#suivre-tache), [Les notifications d'Atlas](#notifications)
 - **[Accès d'Atlas : tout le PC, Google, navigateur, logiciels](#theme-19_acces)** : [Ce qu'Atlas peut utiliser en dehors de lui](#acces-atlas), [Donner à Atlas l'accès total au PC](#acces-total), [Les protections, et comment les couper](#protections-pc), [Laisser Atlas apprendre tes disques](#apprendre-pc), [Ranger un dossier](#ranger-dossier), [Journal des actions](#journal-actions), [Relier Gmail, Agenda et Drive](#relier-google), [Laisser Atlas écrire un mail ou un rendez-vous](#ecrire-google), [Le navigateur d'Atlas](#navigateur-atlas), [Laisser Atlas utiliser tes logiciels](#logiciels-pc), [Laisser Atlas voir l'écran](#voir-ecran), [Laisser Atlas jouer à un jeu vidéo](#jeux-video)
-- **[Les réflexes : des réseaux créés par Atlas](#theme-20_reflexes)** : [Les réflexes d'Atlas](#reflexes), [Les routes : Atlas se crée des chemins plus rapides](#routes), [Garder une réponse pour la revoir tout de suite](#garder-reponse), [Mettre un réflexe en service](#reflexe-service), [Corriger le sujet d'une réponse](#corriger-sujet)
+- **[Les réflexes : des réseaux créés par Atlas](#theme-20_reflexes)** : [Les réflexes d'Atlas](#reflexes), [Demander à Atlas ce qu'il fait](#conscience), [Atlas te prévient tout seul](#conscience-prevenir), [Atlas se répare tout seul](#conscience-reparer), [Les routes : Atlas se crée des chemins plus rapides](#routes), [Garder une réponse pour la revoir tout de suite](#garder-reponse), [Mettre un réflexe en service](#reflexe-service), [Corriger le sujet d'une réponse](#corriger-sujet)
 - **[Créations d'Atlas : voir, éteindre, supprimer](#theme-20b_creations)** : [Voir et éteindre ce qu'Atlas a créé](#creations), [Supprimer une création, ou la reprendre](#creations-corbeille)
 - **[Plugins](#theme-22_plugins)** : [Les plugins d'Atlas](#plugins), [Trouver et installer un plugin](#plugins-decouvrir), [Ajouter un plugin à moi](#plugins-ajouter), [Les plugins dans une discussion](#plugins-chat)
 - **[Lexique](#lexique)**
@@ -626,13 +626,13 @@ Chaque action d'Atlas s'affiche sur une ligne, avec l'heure : modèle chargé ou
 - Laisse les lignes défiler.
 - Remonte dans la liste pour lire tranquillement : le défilement s'arrête. Redescends en bas pour le reprendre.
 
-**Exemple** : « qwen3:8b chargé en mémoire : 5,2 Go sur la carte graphique, 0,0 Go en mémoire vive » : tout tient sur ta carte, c'est le plus rapide.
+**Exemple** : En haut, le bloc « Ce qu'Atlas sait de son travail » résume ses travaux. Plus bas, « qwen3:8b chargé en mémoire : 5,2 Go sur la carte graphique, 0,0 Go en mémoire vive » : tout tient sur ta carte, c'est le plus rapide.
 
 **Conseil** : Le texte de tes conversations et de tes souvenirs n'y est jamais écrit, et les clés sont masquées. Les lignes sont aussi dans activite.log, dans ton dossier de données.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/activite.webp" alt="Capture : Voir ce que fait Atlas en direct" width="620">
 
-Voir aussi : [Atlas Neural Live : voir Atlas travailler en 3D](#neural-live) · [La fenêtre noire qui s'ouvre avec Atlas](#fenetre-noire) · [Les jauges CPU, GPU, RAM et VRAM](#charge-pc) · [Atlas est lent](#atlas-lent) · [Lire le journal de réparation](#journal)
+Voir aussi : [Demander à Atlas ce qu'il fait](#conscience) · [Atlas Neural Live : voir Atlas travailler en 3D](#neural-live) · [La fenêtre noire qui s'ouvre avec Atlas](#fenetre-noire) · [Les jauges CPU, GPU, RAM et VRAM](#charge-pc) · [Atlas est lent](#atlas-lent) · [Lire le journal de réparation](#journal)
 
 <a name="fenetre-noire"></a>
 ### La fenêtre noire qui s'ouvre avec Atlas
@@ -6710,13 +6710,73 @@ Un réflexe est un tout petit réseau de neurones qu'Atlas crée avec tes correc
 - Il l'essaie en silence sur des cas nouveaux, à côté de sa méthode habituelle.
 - S'il fait nettement mieux, il te le propose.
 
-**Exemple** : Cinq réflexes existent : reconnaître le sujet d'une demande, prévoir la prochaine action d'un travail, repérer un travail à surveiller, choisir le plugin utile, savoir si Internet est utile. Le dernier sert aux routes d'Atlas.
+**Exemple** : Huit réflexes existent. Tes choix en nourrissent cinq : le sujet d'une demande, la prochaine action, un travail à surveiller, le plugin utile, Internet utile ou non. Trois viennent du travail d'Atlas : la durée d'un travail, s'il va avancer, et si tu parles de lui.
 
-**Conseil** : Décoche la case et Atlas n'ajoute plus d'exemple. « Tout oublier » efface les exemples et les réseaux d'un réflexe. Pour l'arrêter sans rien perdre, éteins-le dans « Créations d'Atlas ». Tout reste sur ce PC.
+**Conseil** : Deux réflexes qui lisent le même genre d'entrée peuvent se relier : l'un écoute la réponse de l'autre, si l'examen montre que c'est mieux. Décoche la case et Atlas n'ajoute plus d'exemple. « Tout oublier » efface les exemples et les réseaux d'un réflexe. Pour l'arrêter sans rien perdre, éteins-le dans « Créations d'Atlas ». Tout reste sur ce PC.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/reflexes.webp" alt="Capture : Les réflexes d'Atlas" width="620">
 
 Voir aussi : [Corriger le sujet d'une réponse](#corriger-sujet) · [Mettre un réflexe en service](#reflexe-service) · [Ton avis lui apprend à mieux travailler](#avis-travail) · [Comment Atlas apprend vraiment](#facons-apprendre)
+
+<a name="conscience"></a>
+### Demander à Atlas ce qu'il fait
+
+Pose-lui la question dans le chat. Il lit son état réel et répond tout de suite, sans IA qui devine.
+
+**Pourquoi ?** L'IA du chat ne voyait pas les travaux de fond. Elle pouvait se tromper en te répondant.
+
+**Comment faire**
+
+- « Que fais-tu en ce moment ? » donne ses travaux, leur avancement et les appareils connectés.
+- « Qu'as-tu fait aujourd'hui ? » donne ce qui est fini, ce qui a raté et pourquoi. « Hier », « cette nuit » et « cette semaine » marchent aussi.
+- « Pourquoi l'index n'avance pas ? » donne la raison, si elle est connue.
+- Pour voir la même chose à l'écran, ouvre « Activité en direct ».
+
+**Exemple** : « Index de la mémoire : en cours, 1240 sur 3100 textes (40 %), encore environ 25 minutes. »
+
+**Conseil** : Si la réponse tombe à côté, appuie sur « Ce n'était pas ma question » : ton IA répond à la place, et Atlas retient. Trois de ses petits réseaux apprennent de ce journal : la durée d'un travail, s'il va avancer, et si une question parle de lui. Ils servent seulement s'ils font mieux que sa méthode simple, et leurs réponses sont toujours annoncées comme des estimations. Un réseau peut en écouter un autre : cette liaison est gardée seulement si elle réussit l'examen, et elle se voit dans Neural Live. Le journal garde 30 jours de noms, de durées et de nombres, jamais tes textes.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/conscience.webp" alt="Capture : Demander à Atlas ce qu'il fait" width="620">
+
+Voir aussi : [Atlas te prévient tout seul](#conscience-prevenir) · [Atlas se répare tout seul](#conscience-reparer) · [Voir ce que fait Atlas en direct](#activite) · [Les réflexes d'Atlas](#reflexes) · [Atlas Neural Live : voir Atlas travailler en 3D](#neural-live)
+
+<a name="conscience-prevenir"></a>
+### Atlas te prévient tout seul
+
+Un avis s'affiche quand un appareil part en plein travail, quand un travail échoue ou ne bouge plus, et après une réparation.
+
+**Comment faire**
+
+- Ouvre « Activité en direct ».
+- Décoche « Me prévenir quand quelque chose d'important se passe » pour couper ces avis.
+
+**Exemple** : « Portable s'est déconnecté. Son travail est repris par ce PC. »
+
+**Conseil** : Quatre avis par heure au plus, et jamais deux fois le même en 30 minutes. Un travail que tu arrêtes toi-même ne donne aucun avis.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/conscience-prevenir.webp" alt="Capture : Atlas te prévient tout seul" width="620">
+
+Voir aussi : [Demander à Atlas ce qu'il fait](#conscience) · [Atlas se répare tout seul](#conscience-reparer) · [Quand une machine s'éteint](#parc-releve)
+
+<a name="conscience-reparer"></a>
+### Atlas se répare tout seul
+
+Atlas reconnaît quatre pannes et essaie ce qui a déjà marché chez toi.
+
+**Comment faire**
+
+- Son moteur s'arrête : il le redémarre.
+- Un travail ne bouge plus depuis 20 minutes : il refait l'étape, ou recharge l'IA.
+- La relecture se met en pause sur une erreur : il la relance.
+- Un téléchargement échoue : il le reprend où il en était.
+
+**Exemple** : « Problème réparé. Le moteur local s'est arrêté. J'ai choisi de redémarrer le moteur, et ça marche. »
+
+**Conseil** : Il vérifie le résultat, s'arrête après trois essais, puis attend six heures avant d'y revenir. Il ne change aucun réglage et n'efface rien. « Tout arrêter » bloque aussi les réparations.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/conscience-reparer.webp" alt="Capture : Atlas se répare tout seul" width="620">
+
+Voir aussi : [Demander à Atlas ce qu'il fait](#conscience) · [Atlas te prévient tout seul](#conscience-prevenir) · [Contrôler et réparer le moteur des IA](#diagnostic-moteur) · [Tout arrêter d'un coup](#tout-arreter)
 
 <a name="routes"></a>
 ### Les routes : Atlas se crée des chemins plus rapides
@@ -6962,6 +7022,7 @@ Voir aussi : [Les plugins d'Atlas](#plugins) · [La case Plugins](#connecteurs-c
 | [Chemin de la réponse](#neural-live-couleurs) | Les skills et les fiches vraiment donnés à l'IA pour ta dernière question, dans l'ordre, montrés dans Neural Live. |
 | [Clé API](#cle-hebergeur) | Code secret qui relie une demande à ton compte chez un hébergeur. |
 | [Client JSON (Google)](#relier-google) | Petit fichier qui identifie ta propre application chez Google. |
+| [Conscience d'Atlas](#conscience) | Ce qu'Atlas lit de son propre travail : ce qu'il fait, ce qu'il a fait, ce qui le bloque. C'est un relevé, pas une pensée. |
 | [Cœur d'Atlas](#neural-live) | Au centre de Neural Live, en doré : l'IA d'Atlas et les neurones qu'il a créés lui-même. |
 | [Commande](#coder-dossier) | Ordre donné à un programme du PC, par exemple pour lancer des tests. Atlas te la montre avant. |
 | [Compiler](#pcb-programme) | Traduire un programme en instructions que la puce comprend. Une faute arrête la traduction. |

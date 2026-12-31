@@ -1108,3 +1108,6 @@ details.expert>summary:hover{color:var(--ink)}
 #fiches-dialog #fiche-prompt{white-space:pre-wrap}
 #fiches-dialog .field+.button-row,#fiches-dialog .note-item .button-row{margin-top:8px}
 #fiches-dialog #fiche-prompt,#fiches-dialog details{margin-top:8px;font-size:13px}
+
+/* v0.83.0 : sur un téléphone, les réglages de la Conscience passent à la ligne. */
+#self-panel .memory-toggle{white-space:normal;flex-wrap:nowrap}

@@ -131,6 +131,11 @@ def agent(state):
     for kind, state_, mine, usual in (("debut", "active", 3, 9), ("groupe", "essai", .7, 1.2)):
         routes.open(kind, "qwen3:8b", "qwen3:8b" if kind == "debut" else "", state=state_, why="Plus rapide que le chemin habituel." if state_ == "active" else "")
         list(routes.routes.values())[-1].update({"with": [mine] * (NEED if state_ == "active" else 3), "without": [usual] * (NEED if state_ == "active" else 3), "uses": 14 if state_ == "active" else 3})
+    row = {"state": "travaille", "why": "", "detail": "", "guess": "", "left": "", "amount": "", "done": None, "total": None}
+    plus.state.conscience.view = lambda: {"on": True, "alerts": True, "repair": True, "paused": False, "cures": [], "today": [{"name": "Relecture des fiches", "text": "terminé, après 42 minutes, 180 de plus"}],
+        "works": [{**row, "name": "Index de la mémoire", "done": 1240, "total": 3100, "amount": "1240 sur 3100 textes (40 %)", "left": "25 minutes"},
+                  {**row, "name": "Apprendre un site", "state": "attend", "why": "L'index de la mémoire se termine d'abord"}],
+        "nets": [{"id": "duree", "what": "prévoir la durée de ses travaux", "examples": 34, "needed": 26, "state": "récolte", "weights": 0, "score": [0, 0, 0]}]}
     reflex = plus.reflexes.status
     shown = {"sujet": {"examples": 124, "needed": 12, "state": "prêt", "ready": True, "trial": 15, "score": [13, 10, 15]}, "outil": {"examples": 41, "needed": 19}, "risque": {"examples": 9, "needed": 51}}
     plus.reflexes.status = lambda: (lambda r: {**r, "tasks": [{**t, **shown.get(t["id"], {})} for t in r["tasks"]]})(reflex())

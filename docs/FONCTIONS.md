@@ -466,6 +466,9 @@ De tout petits réseaux de neurones qu'Atlas crée lui-même à partir de ton us
 | Fonction | Ce qu'elle fait |
 |---|---|
 | [Les réflexes](MANUEL.md#reflexes) | Reconnaître le sujet d'une demande, prévoir la prochaine action, repérer un travail à surveiller, choisir un plugin, savoir si Internet est utile. |
+| [Demander à Atlas ce qu'il fait](MANUEL.md#conscience) | Travaux en cours, bilan de la journée et raisons d'un blocage, lus dans son état réel. |
+| [Atlas te prévient](MANUEL.md#conscience-prevenir) | Un avis si un appareil part en plein travail, si un travail échoue ou ne bouge plus. |
+| [Atlas se répare](MANUEL.md#conscience-reparer) | Relance son moteur, une étape figée, la relecture ou un téléchargement, puis vérifie. |
 | [Routes d'Atlas](MANUEL.md#routes) | Atlas chronomètre ses étapes, essaie des chemins plus courts et garde ceux qui font gagner du temps. |
 | [Garder une réponse](MANUEL.md#garder-reponse) | La même question redonne tout de suite la réponse que tu as gardée. |
 | [Mise en service](MANUEL.md#reflexe-service) | Un réseau est proposé s'il fait au moins 5 points de mieux sur des cas jamais vus. Il est retiré s'il baisse. |

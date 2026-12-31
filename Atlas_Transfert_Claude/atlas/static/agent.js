@@ -26,7 +26,7 @@ const news={last:null,busy:false};
 function toast(row){
   const t=el("div","toast");t.append(el("strong","",row.title),el("p","",row.text));
   const bar=el("div","button-row"),shut=()=>t.remove();
-  const go=row.run?()=>agentPanel.show(row.run):row.kind==="reflexe"?()=>$("reflex-open").click():row.task&&row.kind==="tache"?()=>$("tasks-open").click():null;
+  const go=row.run?()=>agentPanel.show(row.run):row.kind==="reflexe"?()=>$("reflex-open").click():row.kind==="conscience"?()=>$("activity-open").click():row.task&&row.kind==="tache"?()=>$("tasks-open").click():null;
   if(go)bar.append(button("Voir",()=>{shut();document.querySelectorAll("dialog[open]").forEach(d=>d.close());go()},"primary"));
   bar.append(button(go?"Plus tard":"J'ai compris",shut,"secondary"));t.append(bar);$("toasts").append(t);
   if($("toasts").matches(":popover-open"))$("toasts").hidePopover();$("toasts").showPopover();   // au-dessus d'une fenêtre ouverte
@@ -431,6 +431,7 @@ function subjectLine(msg,r){
       const p=el("progress");p.max=Math.max(1,t.examples+t.needed);p.value=t.examples;p.setAttribute("aria-label","Exemples récoltés");
       card.append(p,el("p","",plural(t.examples,"exemple")+(t.needed?", encore "+t.needed+" avant le prochain essai.":".")+(t.state==="à l'essai"?" Essai sur "+t.trial+" cas réels sur "+t.trial_size+".":"")));
       if(t.score[2])card.append(el("p","","Sur "+plural(t.score[2],"cas récent","cas récents")+" : le réseau a eu juste "+t.score[0]+" fois, "+t.usual+" "+t.score[1]+" fois."));
+      if(t.links?.length)card.append(el("p","","Relié à : "+t.links.join(", ")+". Il écoute aussi sa réponse."));
       if(t.ready)bar.append(button("Mettre en service",act("reflexes/adopt",{task:t.id}),"primary"),button("Ne pas le garder",act("reflexes/refuse",{task:t.id}),"secondary"));
       if(t.version&&t.state!=="éteint")bar.append(button("Revenir en arrière",act("reflexes/revert",{task:t.id}),"secondary"));
       if(t.examples||t.version)bar.append(button("Tout oublier",()=>{if(confirm("Effacer les exemples et les réseaux de « "+t.name+" » ?"))act("reflexes/forget",{task:t.id})()},"secondary danger"));

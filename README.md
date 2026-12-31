@@ -65,8 +65,14 @@ un premier examen et lancer une première leçon. Rien ne démarre sans un clic,
 
 La liste complète, écran par écran : [toutes les fonctions d'Atlas](docs/FONCTIONS.md).
 
-## Nouveautés de la 0.81 (expérimentale)
+## Nouveautés de la 0.84 (expérimentale)
 
+Elle réunit aussi les 0.81, 0.82 et 0.83.
+
+- **[Demande-lui ce qu'il fait](docs/MANUEL.md#conscience)** : « Que fais-tu en ce moment ? », « Qu'as-tu fait aujourd'hui ? », « Pourquoi ça n'avance pas ? ». Il lit son état réel et ne devine rien.
+- **Il apprend à se connaître** : ses propres petits réseaux apprennent à prévoir la durée et les blocages de ses travaux, et peuvent se relier entre eux.
+- **[Il te prévient](docs/MANUEL.md#conscience-prevenir)** quand un appareil part en plein travail ou qu'un travail échoue.
+- **[Il se répare](docs/MANUEL.md#conscience-reparer)** : quatre pannes connues, trois essais au plus, et il te dit ce qu'il a fait.
 - **Atlas trace ses propres routes** : il mesure chaque étape d'une réponse, [essaie un chemin plus court](docs/MANUEL.md#routes) et le garde seulement s'il est vraiment plus rapide.
 - **Tu vois où passe le temps** : le détail est sous chaque réponse, et la durée habituelle de chaque étape dans « Réflexes ».
 - **Des réponses gardées** : [garde une réponse](docs/MANUEL.md#garder-reponse), et la même question la redonne tout de suite.
