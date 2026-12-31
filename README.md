@@ -39,6 +39,9 @@ En cas de doute, suis le [guide d'installation](Atlas_Transfert_Claude/GUIDE_INS
 Dans **Paramètres**, « Premiers pas » te guide en six étapes : installer une IA, choisir sa liberté de parole, essayer une IA gratuite en ligne, écrire ton objectif, passer
 un premier examen et lancer une première leçon. Rien ne démarre sans un clic, et chaque étape peut être passée.
 
+**La mémoire d'Atlas est vide au départ.** L'IA a des connaissances générales, mais elle ne connaît ni toi, ni tes sujets. Donne-lui [des documents](docs/MANUEL.md#importer-documents),
+[des sites](docs/MANUEL.md#apprendre-site), [des thèmes à suivre](docs/MANUEL.md#veille) et [des corrections](docs/MANUEL.md#corriger-atlas) : la dernière page du guide y mène.
+
 - **Il manque un composant ?** Ouvre « Vérifier & réparer », puis « Tout installer ». Tu coches ce que tu veux, tu valides une fois.
 - **Une question sur un réglage ?** Ouvre « Manuel » et écris-la en français courant. La réponse est immédiate et n'utilise aucun modèle.
 

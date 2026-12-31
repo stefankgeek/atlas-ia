@@ -564,6 +564,7 @@ textarea.lab-input{font-family:ui-monospace,Consolas,monospace;font-size:13px}
 .guide-ideas{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--sub)}
 .guide-ideas button{text-align:left;font-weight:500;padding:7px 11px}
 .guide-list{margin:0;padding-left:20px;font-size:14px;line-height:1.7}
+.guide-theme{border:1px solid var(--line);border-radius:9px;padding:11px 14px}.guide-theme summary{font-weight:600;cursor:pointer}.guide-theme[open]>*+*{margin-top:10px}
 .guide-foot{display:flex;justify-content:flex-end;margin-top:auto;padding-top:8px}
 @media(max-width:620px){.guide-card{flex-wrap:wrap}.guide-card>div{flex-basis:100%}.guide-body{grid-template-columns:minmax(0,1fr)}.guide-steps{grid-template-columns:repeat(6,minmax(0,1fr));padding:12px;justify-items:center}.guide-step{justify-content:center;padding:8px}.guide-name{display:none}.guide-main{padding:20px 16px;min-height:0}}
 

@@ -6,14 +6,25 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
-## Nouveau v0.79.2 : la 3D de tes autres PC
+## Nouveau v0.80.1 : la 3D montre la réalité
 
-- **Corrigé** : un PC portable, ou un PC fixe avec un onduleur, n'avait pas sa 3D. Il a maintenant ses neurones, sa mémoire et ses skills comme les autres.
+- **Un point pour un neurone** : avec la qualité « Maximale », Neural Live dessine tous les neurones des réseaux créés par Atlas, ici et sur les PC qui les partagent. Avant, au-delà de 12 000, un point en représentait plusieurs. Le total est écrit sous le dessin.
+- **La 3D de tes autres PC, corrigée** : un PC portable, ou un PC fixe avec un onduleur, n'avait pas ses neurones, sa mémoire et ses skills.
 - **« 3D vide » expliqué** : dans « Ressources », le bloc du PC dit pourquoi rien n'arrive et quoi faire. Le plus souvent, il faut répondre à la question du partage sur les deux PC.
 
-Limites : la 0.79.2 est utile sur le PC où tu regardes la 3D. Les autres peuvent rester en 0.78 ou plus.
+Limites : au-delà de 300 000 neurones, ou sans carte graphique, un point en représente plusieurs. Une grande IA de chat garde ses couches et ses experts : ses neurones sont trop nombreux pour être dessinés un par un. Les autres PC peuvent rester en 0.78 ou plus.
 
-Code : `atlas/neural_live/carte.py`, `atlas/parc/echange.py`, `atlas/static/neural.js`. Tests : `tests/test_partage.py`. Mode d'emploi : fiche « Neural Live : voir tes autres PC en 3D ».
+Code : `atlas/neural_live/carte.py`, `atlas/parc/echange.py`, `atlas/static/neural.js`. Tests : `tests/test_partage.py`, `tests/test_neural_branches.py`. Mode d'emploi : fiches « Atlas Neural Live » et « voir tes autres PC en 3D ».
+
+## Nouveau v0.79.1 : Premiers pas et aides
+
+- **La mémoire est vide au départ** : le guide le dit dès la première étape, et montre comment la remplir : documents, sites, Internet, bibliothèques, corrections.
+- **Une dernière page plus courte** : quatre thèmes à ouvrir, avec l'accès au PC, « Voir l'écran », les plugins et la 3D.
+- **Tous les « i » répondent** : six ne montraient rien (Protections, Journal des actions, Extrême, atelier des pages, composants de KiCad, partage entre PC). Lire un « i » ne referme plus son bloc.
+- **Neuf « i » de plus** : Diagnostics & modèles, contexte, Mémoire personnelle, Studio, Projet et sa mémoire, Rig GPU, Cluster intelligent, Intelligence évolutive. Les champs et boutons de ces écrans, d'« Accès d'Atlas », de « Plugins » et de « Mes autres PC » ont une infobulle.
+- **Corrigé** : « Partager », en haut du chat, ouvrait la fenêtre de partage entre deux PC au lieu de l'aperçu de la conversation.
+
+Code : `atlas/static/app.js`, `atlas/static/index.html`, `atlas/static/agent.js`. Tests : `tests/test_guide.py`, `outils/essai_aides.js` (vrai clic sur chaque « i »).
 
 ## Nouveau v0.79.0 : les plugins
 
