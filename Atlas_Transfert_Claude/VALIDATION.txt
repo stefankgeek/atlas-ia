@@ -1140,3 +1140,9 @@ Tous les essais en 3D (v0.85.0-exp), 31/12/2026 :
 - tests : les essais sont tous là en « Maximale », 24 sinon ; ils ne retirent aucun point aux réseaux en service. outils/essai_3d.py le vérifie aussi avant chaque publication.
 - NON vérifié : une vraie carte graphique.
 - Suite complète sous Linux : 2 118 tests, 59 ignorés, aucun échec.
+
+Corrections après un contrôle complet (v0.85.1-exp), 31/12/2026 :
+- Tous les écrans du menu ouverts un par un dans Chromium, en taille PC et téléphone, sans IA locale.
+- L'IA se prépare pendant la saisie : l'adresse répond, avec les routes allumées et éteintes. Le temps gagné n'est pas mesuré.
+- Installeur, sur le Windows de GitHub (outils/test_desinstallation.py) : place libre écrite sous les cases ; WebView2 annoncé absent, téléchargé, signature contrôlée, installateur lancé.
+- NON vérifié : un PC où WebView2 manque vraiment, un disque trop petit, toutes les cases cochées d'une seule traite.

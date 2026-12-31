@@ -170,7 +170,9 @@ class Aides(unittest.TestCase):
 
     def test_chaque_i_a_son_texte(self):
         texts = self.js.split("const INFOS={")[1].split("\n};")[0]
-        known = set(re.findall(r'(?m)^  "?([\w-]+)"?:"', texts))
+        names = re.findall(r'(?m)^  "?([\w-]+)"?:"', texts)
+        self.assertEqual({n for n in names if names.count(n) > 1}, set())      # un nom en double : un « i » montre le texte d'un autre
+        known = set(names)
         self.assertEqual(set(re.findall(r'data-info="([^"]+)"', self.html)) - known, set())
 
 

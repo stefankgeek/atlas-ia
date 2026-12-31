@@ -151,6 +151,8 @@ class ScreenTests(test_plus.Base):
         post = self.state.plus.post
         self.assertEqual(post("routes/switch", {"id": r.rows()[0]["id"]})["routes"][0]["state"], "coupée")
         self.assertEqual(post("routes/forget", {})["routes"], [])
+        self.assertIs(post("routes/prepare", {"text": "bonjour à toi"})["ready"], False)          # allumées : l'appel va jusqu'au bout (v0.85.1)
+        self.assertEqual(post("routes/prepare", {"text": "bonjour", "model": "en-ligne:x/y"}), {"ready": False})
         self.assertFalse(post("routes/config", {"on": False})["on"])
         self.assertEqual(post("routes/prepare", {"text": "bonjour à toi"}), {"ready": False})
 

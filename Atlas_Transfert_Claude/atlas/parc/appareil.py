@@ -393,7 +393,7 @@ def count(plan):
 
 def start_weights(plan):
     rng = random.Random(plan.get("graine", 0))
-    out = []
+    out, out_cols = [], 1
     for name, rows, cols in shapes(plan):
         if name == "e":
             out += [rng.gauss(0, 1) for _ in range(rows * cols)]

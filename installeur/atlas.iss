@@ -85,6 +85,111 @@ begin
   if WizardSilent then Result := Result + ' --oui';
 end;
 
+{ Place libre, montrée sous les cases et recalculée à chaque clic. Tailles arrondies, une fois installées, en Go. }
+var
+  SpaceLabel: TNewStaticText;
+
+function NeededSpace: Integer;
+begin
+  Result := 1;
+  if WizardIsTaskSelected('prepare\neural') then Result := Result + 3;
+  if WizardIsTaskSelected('prepare\modele') then Result := Result + 14;
+  if WizardIsTaskSelected('prepare\outils') then Result := Result + 1;
+  if WizardIsTaskSelected('prepare\docker') then Result := Result + 4;
+  if WizardIsTaskSelected('prepare\kicad') then Result := Result + 10;
+  if WizardIsTaskSelected('prepare\telephone') then Result := Result + 1;
+end;
+
+{ En Go ; -1 si Windows ne répond pas. }
+function FreeSpace: Integer;
+var
+  Free, Total: Int64;
+begin
+  Result := -1;
+  if GetSpaceOnDisk64(ExtractFileDrive(ExpandConstant('{localappdata}')), Free, Total) then
+    Result := Free div 1073741824;
+end;
+
+procedure ShowSpace(Sender: TObject);
+begin
+  if FreeSpace < 0 then
+    SpaceLabel.Caption := 'Il faut environ ' + IntToStr(NeededSpace) + ' Go.'
+  else
+    SpaceLabel.Caption := 'Il faut environ ' + IntToStr(NeededSpace) + ' Go. Place libre : ' + IntToStr(FreeSpace) + ' Go.';
+  if (FreeSpace >= 0) and (FreeSpace < NeededSpace) then
+    SpaceLabel.Font.Color := clRed
+  else
+    SpaceLabel.Font.Color := clWindowText;
+end;
+
+procedure InitializeWizard;
+begin
+  SpaceLabel := TNewStaticText.Create(WizardForm);
+  SpaceLabel.Parent := WizardForm.SelectTasksPage;
+  SpaceLabel.Left := WizardForm.TasksList.Left;
+  SpaceLabel.Font.Style := [fsBold];
+  WizardForm.TasksList.Height := WizardForm.TasksList.Height - ScaleY(22);
+  SpaceLabel.Top := WizardForm.TasksList.Top + WizardForm.TasksList.Height + ScaleY(5);
+  SpaceLabel.Anchors := [akLeft, akBottom];
+  WizardForm.TasksList.OnClickCheck := @ShowSpace;
+end;
+
+function NextButtonClick(CurPageID: Integer): Boolean;
+begin
+  Result := True;
+  if (CurPageID = wpSelectTasks) and not WizardSilent and (FreeSpace >= 0) and (FreeSpace < NeededSpace) then
+    Result := MsgBox('Il faut environ ' + IntToStr(NeededSpace) + ' Go et il reste ' + IntToStr(FreeSpace) + ' Go sur ce disque.' + #13#10#13#10 +
+      'Tu peux décocher des cases, et les ajouter plus tard dans Atlas avec « Tout installer ». Continuer quand même ?',
+      mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES;
+end;
+
+{ WebView2, de Microsoft, affiche la fenêtre d'Atlas. Windows 11 l'a toujours, Windows 10 presque toujours.
+  /ATLASWEBVIEW=absent : fait comme s'il manquait (essais). }
+function HasWebView: Boolean;
+var
+  Key, Version: String;
+begin
+  Key := 'Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}';
+  Version := '';
+  if not RegQueryStringValue(HKLM, 'SOFTWARE\WOW6432Node\' + Key, 'pv', Version) then
+    if not RegQueryStringValue(HKLM, 'SOFTWARE\' + Key, 'pv', Version) then
+      RegQueryStringValue(HKCU, 'Software\' + Key, 'pv', Version);
+  Result := (Version <> '') and (Version <> '0.0.0.0') and (ExpandConstant('{param:ATLASWEBVIEW|}') <> 'absent');
+end;
+
+procedure InstallWebView;
+var
+  Setup: String;
+  Code: Integer;
+  Done: Boolean;
+begin
+  if HasWebView then
+    Exit;
+  Done := False;
+  WizardForm.StatusLabel.Caption := 'Installation de WebView2, de Microsoft, pour la fenêtre d''Atlas...';
+  try
+    DownloadTemporaryFile('https://go.microsoft.com/fwlink/p/?LinkId=2124703', 'webview2.exe', '', nil);
+    Setup := ExpandConstant('{tmp}\webview2.exe');
+    { Signature de Windows valide et éditeur Microsoft, sinon rien n'est lancé. }
+    if Exec('powershell.exe', '-NoProfile -Command "$s=Get-AuthenticodeSignature -LiteralPath ''' + Setup + '''; ' +
+         'if($s.Status -ne ''Valid'' -or $s.SignerCertificate.Subject -notmatch ''O=Microsoft Corporation''){exit 1}"', '', SW_HIDE, ewWaitUntilTerminated, Code) and (Code = 0) then
+    begin
+      Log('WebView2 : signature valide');
+      if Exec(Setup, '/silent /install', '', SW_SHOWNORMAL, ewWaitUntilTerminated, Code) then
+        Log('WebView2 : code ' + IntToStr(Code));
+      Done := HasWebView;
+    end
+    else
+      Log('WebView2 : signature refusée');
+  except
+    Log('WebView2 : ' + GetExceptionMessage);
+  end;
+  if not Done and not WizardSilent then
+    MsgBox('WebView2, de Microsoft, manque et n''a pas pu être installé. Sans lui, la fenêtre d''Atlas ne s''ouvre pas.' + #13#10#13#10 +
+      'Installe-le depuis https://developer.microsoft.com/microsoft-edge/webview2/ ou ouvre « Atlas IA (mode console) » dans le menu Démarrer.',
+      mbInformation, MB_OK);
+end;
+
 { WSL 2 et Docker finissent de s'installer après un redémarrage : la dernière page le propose, puis Atlas se rouvre et termine.
   L'événement NeedRestart d'Inno Setup ne convient pas : il est lu avant les étapes de [Run], donc avant l'installation de Docker. }
 var
@@ -95,6 +200,8 @@ var
   Marker: String;
   I: Integer;
 begin
+  if CurPageID = wpSelectTasks then
+    ShowSpace(nil);
   Marker := ExpandConstant('{localappdata}\Atlas IA Local\redemarrage_requis.txt');
   if (CurPageID <> wpFinished) or not FileExists(Marker) then
     Exit;
@@ -126,6 +233,7 @@ var
 begin
   if CurStep = ssPostInstall then
   begin
+    InstallWebView;
     EnvFile := ExpandConstant('{app}\.env');
     if not FileExists(EnvFile) then
       SaveStringToFile(EnvFile,

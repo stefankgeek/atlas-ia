@@ -6,6 +6,17 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.85.1 : corrections après un contrôle complet
+
+- **L'IA se prépare de nouveau pendant que tu écris** : une erreur l'en empêchait depuis la 0.81.
+- **« Qui fait quoi »** : l'aide « i » de « Choix automatique » montre son texte, plus celui des IA en ligne.
+- **Installeur** : la place qu'il faut et la place libre sont écrites sous les cases, avec un avertissement s'il en manque. WebView2, qui affiche la fenêtre d'Atlas, est installé s'il manque, après contrôle de la signature de Microsoft.
+- **Guide d'installation, README et captures** remis à jour.
+- **Avant chaque version**, un contrôle automatique cherche les noms oubliés et les clés en double.
+
+Limites : les tailles de l'installeur sont arrondies ; il regarde seulement le disque où Atlas s'installe.
+
+Code : `atlas/plus.py`, `atlas/static/app.js`, `installeur/atlas.iss`. Tests : `tests/test_routes.py`, `tests/test_guide.py`, `outils/test_desinstallation.py`, `.github/workflows/release.yml`.
 ## Nouveau v0.85.0 : tous les essais, avec leurs neurones
 
 - **La partie verte montre tous les essais** : avec la qualité « Maximale », chaque essai non retenu et chaque ancien réseau est dessiné avec ses neurones, un point pour un neurone. Avant, Neural Live montrait les 24 derniers, en un seul point chacun.

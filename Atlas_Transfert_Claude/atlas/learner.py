@@ -240,7 +240,7 @@ class Learner:
             # Rotation persistante : tous les thèmes/domaines finissent par être traités.
             with self.lock:start=self.cursor%len(pairs)
             pairs=pairs[start:]+pairs[:start]
-            seen=set();visited=0
+            seen=set();visited=0;spent=0
             budget=min(len(pairs),max(4,cfg["pages_per_cycle"]))
             deep=not self.no_model() and cfg["deep"] and self.study is not None and self.study.ready()   # sans IA locale : collecte simple
             counts["deep"]=bool(deep);counts["collecte_sans_llm"]=not deep;counts["planned"]=0
