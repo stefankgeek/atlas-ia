@@ -341,11 +341,11 @@ montre: #activity-log
 fenetre: activity-dialog
 questions: que fait atlas en ce moment ; voir ce qui se passe en mémoire ; à quoi sert l'activité en direct ; quel modèle est chargé en mémoire
 mots: activité direct défiler terminal console mémoire vive journal temps réel
-voir: neural-live fenetre-noire charge-pc atlas-lent journal
+voir: conscience neural-live fenetre-noire charge-pc atlas-lent journal
 Chaque action d'Atlas s'affiche sur une ligne, avec l'heure : modèle chargé ou retiré de la mémoire, question traitée, souvenir enregistré, apprentissage, avancement de la relecture et de l'index, téléchargement, erreur.
 Pourquoi: Tu sais si Atlas travaille, ce qui occupe la mémoire de ton PC, et pourquoi il est lent.
 Comment: Ouvre « Paramètres », « Plus d'outils », puis « Activité en direct ». | Laisse les lignes défiler. | Remonte dans la liste pour lire tranquillement : le défilement s'arrête. Redescends en bas pour le reprendre.
-Exemple: « qwen3:8b chargé en mémoire : 5,2 Go sur la carte graphique, 0,0 Go en mémoire vive » : tout tient sur ta carte, c'est le plus rapide.
+Exemple: En haut, le bloc « Ce qu'Atlas sait de son travail » résume ses travaux. Plus bas, « qwen3:8b chargé en mémoire : 5,2 Go sur la carte graphique, 0,0 Go en mémoire vive » : tout tient sur ta carte, c'est le plus rapide.
 Conseil: Le texte de tes conversations et de tes souvenirs n'y est jamais écrit, et les clés sont masquées. Les lignes sont aussi dans activite.log, dans ton dossier de données.
 
 ## fenetre-noire | La fenêtre noire qui s'ouvre avec Atlas

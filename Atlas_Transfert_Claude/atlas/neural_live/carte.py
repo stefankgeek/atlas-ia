@@ -66,6 +66,7 @@ SERVICES = [
     ("s:evolution", "appr", "Entraînement du cerveau", "Entraîne une version spécialisée du modèle", "evolution", ("s:memoire", "s:moteur")),
     ("s:evolver", "appr", "Amélioration des skills", "Améliore les savoir-faire", "evolver", ("s:skills", "s:moteur")),
     ("s:reflexes", "appr", "Réflexes", "Petits réseaux qui apprennent de tes choix", None, ()),
+    ("s:conscience", "coeur", "Conscience", "Atlas lit ses propres travaux, prévient et se répare", None, ("s:activite", "s:reflexes")),
     ("s:evolutive", "appr", "Intelligence évolutive", "ACEE, DNGE et ANRE, surveillés par Guardian", None, ()),
     ("s:web", "res", "Lecture du web", "Télécharge les pages publiques", None, ()),
     ("s:enligne", "res", "IA en ligne", "Appelle les IA en ligne que tu as activées", None, ()),
@@ -423,9 +424,9 @@ class Live:
         from ..arret import running
         s, jobs = self.state, running(self.state)
         flags = {"s:studio": s.studio.active, "s:evolution": bool(s.evolution.running), "s:reflexes": bool(s.plus.reflexes.busy), "s:telechargement": bool(s.engine.download["active"]), "s:parc": "Mini-datacenter" in jobs, "s:moteur": s.engine.generation_lock.locked(),
-                 "s:agent": s.agent.running, "s:apprentissage": bool(s.learner.running)}
+                 "s:agent": s.agent.running, "s:conscience": bool(s.conscience.trying), "s:apprentissage": bool(s.learner.running)}
         evo = self.every("evo", 5, s.evolutive.status, {}) or {}
-        off = {"s:telephone": not s.plus.phone.open, "s:parc": not s.parc.config["on"], "s:enligne": not s.online.config.get("enabled"), "s:evolutive": not evo.get("active"), "s:connecteurs": not s.connectors.active(), "s:reseau": not s.cluster.list()}
+        off = {"s:conscience": not s.conscience.on, "s:telephone": not s.plus.phone.open, "s:parc": not s.parc.config["on"], "s:enligne": not s.online.config.get("enabled"), "s:evolutive": not evo.get("active"), "s:connecteurs": not s.connectors.active(), "s:reseau": not s.cluster.list()}
         flags["s:evolutive"] = bool(evo.get("worker_alive")) and bool((evo.get("queue") or {}).get("running")) and (evo.get("guardian") or {}).get("state") == "actif" and (evo.get("guardian") or {}).get("fresh")
         for ident, region, name, role, attr, needs in SERVICES:
             job = getattr(s, attr) if attr else None
@@ -525,6 +526,7 @@ class Live:
         m.node("coeur", "coeur", "Cœur d'Atlas", "Atlas", None, 0, None, "v", .7, facts=[("Contient", "l'IA d'Atlas si tu l'as installée, ses réflexes et les réseaux qu'il a créés"), ("Activité", UNKNOWN + " d'un seul bloc : regarde chaque élément")])
         m.link("coeur", "evo:dnge", 6)
         m.link("coeur", "s:reflexes", 6)
+        m.link("coeur", "s:conscience", 6)
 
     def _ia(self, m, held):
         known = self.every("models", 5, self._models, {}) or {}
@@ -594,6 +596,7 @@ class Live:
                 m.link(ident, end, 12)
 
     def _learning(self, m):
+        from ..conscience import NETS
         from ..reflexes import BUCKETS, TASKS
         r = self.state.plus.reflexes
         for task, (name, usual, how) in TASKS.items():
@@ -601,8 +604,10 @@ class Live:
             net, ident = r.net(task, s["active"]), "reflexe:" + task
             at, hidden, out = r.seen.get(task, (0, [], []))
             fresh = max(0.0, 1 - (time.time() - at) / 5) if at else 0.0
-            m.node(ident, "coeur" if net else "appr", "Petit réseau (Réflexes)", name, "s:reflexes", 0 if net else 1, max(self._rate(ident), 1.0 if r.busy == name else 0), None if net else "h", .5 if net else .3,
+            m.node(ident, "coeur" if net else "appr", "Petit réseau (Conscience)" if task in NETS else "Petit réseau (Réflexes)", name, "s:conscience" if task in NETS else "s:reflexes", 0 if net else 1, max(self._rate(ident), 1.0 if r.busy == name else 0), None if net else "h", .5 if net else .3,
                    facts=[("Exemples recueillis", len(r.data[task])), ("Poids", net.size if net else "pas encore entraîné"), ("Dernier calcul", time.strftime("%H:%M:%S", time.localtime(at)) if at else "aucun depuis l'ouverture")])
+            for source, _ in net.links if net else ():     # v0.83.0 : il écoute la réponse de cet autre réseau
+                m.link("reflexe:" + source, ident, 10)
             if net:
                 m.node(f"{ident}:entree", "coeur", "Couche d'entrée", f"Entrée ({BUCKETS} cases)", ident, 1, fresh, w=.35, facts=[("Rôle", "Reçoit les mots, transformés en numéros de case")])
                 for j in range(net.h):

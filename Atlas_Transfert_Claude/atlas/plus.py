@@ -380,7 +380,9 @@ class Plus:
         if path == "avis":
             return {**self.notices.since(int(q.get("n", 0) or 0)), "waiting": self.agent.waiting, "running": self.agent.running, "paused": self.state.power.paused}
         if path == "reflexes":
-            return {**self.reflexes.status(), "subjects": [{"id": k, "label": v} for k, v in LABELS.items() if k != "images"]}
+            return {**self.reflexes.status(), "subjects": [{"id": k, "label": v} for k, v in LABELS.items() if k != "images"] + [{"id": "etat", "label": "Atlas lui-même : ce qu'il fait"}]}
+        if path == "conscience":
+            return self.state.conscience.view()
         if path == "routes":
             return self.state.routes.status()
         if path == "outils":
@@ -424,6 +426,7 @@ class Plus:
             "taches/remark/delete": lambda: t.forget_remark(rid, d.get("index", -1)), "taches/parse": lambda: {"task": parse(str(d.get("text", "")))},
             "reflexes/config": lambda: r.configure(d), "reflexes/adopt": lambda: r.adopt(tid), "reflexes/refuse": lambda: r.refuse(tid), "reflexes/revert": lambda: r.revert(tid), "reflexes/forget": lambda: r.forget(tid),
             "reflexes/subject": lambda: self.subject(d),
+            "conscience/config": lambda: self.state.conscience.configure(d), "conscience/avis": lambda: self.state.conscience.opinion(d), "conscience/oublier": lambda: self.state.conscience.forget(),
             "routes/config": lambda: self.state.routes.configure(d), "routes/switch": lambda: self.state.routes.switch(rid), "routes/forget": lambda: self.state.routes.forget(), "routes/keep": lambda: (self.state.keep_answer(int(d["chat"]), int(d["message"])), self.state.routes.status())[1], "routes/prepare": lambda: self.prepare_reply(d),
             "google/app": lambda: g.set_app(d.get("client"), d.get("secret", "")), "google/connect": lambda: self.browse(g.connect(d.get("services"), d.get("write") is True)), "google/disconnect": g.disconnect,
             "outils/dossier": lambda: {"path": pc.pick_folder(download=d.get("download") is True)}, "outils/install": lambda: self.install(str(d.get("what", ""))), "sites/add": lambda: {"sites": self.sites.add(d.get("site"))}, "sites/delete": lambda: {"sites": self.sites.delete(d.get("site"))},
@@ -464,12 +467,15 @@ class Plus:
     def subject(self, d):
         """La personne dit quel était le vrai sujet d'une question : c'est la leçon du réflexe « sujet »."""
         subject = str(d.get("subject", ""))
-        if subject not in LABELS:
+        if subject not in LABELS and subject != "etat":
             raise ValueError("Sujet inconnu.")
         rows = self.state.memory.messages(int(d["chat"]))
         i = next((i for i, m in enumerate(rows) if m["id"] == int(d["message"]) and m["role"] == "assistant"), None)
         if not i:
             raise ValueError("Message introuvable.")
+        self.state.conscience.learn(rows[i - 1]["content"], subject == "etat")
+        if subject == "etat":                              # v0.83.0 : une question sur Atlas n'a pas d'IA spécialisée
+            return {"ok": True, "label": "Atlas lui-même"}
         self.learn_subject(rows[i - 1]["content"], subject)
         return {"ok": True, "label": LABELS[subject]}
 

@@ -340,6 +340,7 @@ function renderMessage(msg){
     if(meta.team)body.append(teamBox(meta.team));
     if(meta.metrics?.tokens_per_sec!=null)body.append(el("p","meta","Performance : "+meta.metrics.tokens_per_sec+" tokens/s · "+meta.metrics.total_sec+" s"));
     if(meta.temps)body.append(timesBox(meta));
+    if(meta.conscience)body.append(conscience.line(msg,state.messages[state.messages.indexOf(msg)-1]));
     if(meta.kept)body.append(el("p","meta","Réponse gardée : tu l'avais approuvée, Atlas l'a redonnée sans relancer l'IA. « Régénérer » en demande une nouvelle."));
     if(meta.experts?.length)body.append(el("p","meta","Experts réseau : "+meta.experts.map(x=>x.name+" ("+(x.ok?x.model:"indisponible")+")").join(" · ")));
     if(meta.query)body.append(el("p","meta","Requête envoyée : "+meta.query));
@@ -1018,6 +1019,9 @@ const INFOS={
   modeexpert:"Atlas range ses outils avancés pour garder un écran simple. Coche cette case pour les voir tout le temps. Décochée, ils restent à un clic : « Plus d'outils » dans le menu et « Réglages avancés » dans les fenêtres. Les options du message ont leur propre bouton, « Options ». Aucune fonction n'est retirée.",
   comparer:"Atlas pose la même question à deux IA installées, l'une après l'autre, et affiche les deux réponses avec leur vitesse. La seconde attend que la première soit sortie de la mémoire. Rien n'est ajouté à tes conversations.",
   toutinstaller:"Un seul accord prépare ton PC : Atlas télécharge et installe chaque logiciel coché, l'un après l'autre, y compris l'IA qui regarde les images. S'il manque de la place ou de la mémoire, elle est ignorée et la liste dit pourquoi. Sans winget, il prend l'installateur officiel et vérifie sa signature. Restent à toi : les fenêtres d'autorisation de Windows (KiCad, Tailscale, WSL et Docker), le contrat de Docker à son premier lancement et la connexion à ton compte Tailscale. Chaque « i » de la liste ouvre la fiche du logiciel.",
+  conscience:"Demande-lui « Que fais-tu en ce moment ? », « Qu'as-tu fait aujourd'hui ? » ou « Pourquoi ça n'avance pas ? » : Atlas lit son état réel et répond sans deviner. Il garde un journal de 30 jours : noms des travaux, durées, nombres et motif d'un échec. Avec lui, il entraîne ses propres petits réseaux pour prévoir une durée ou un blocage. Une prévision est toujours annoncée comme une estimation. Tout reste sur ce PC.",
+  prevenir:"Atlas t'avertit seulement si un appareil part en plein travail, si un travail échoue ou ne bouge plus, ou s'il vient de réparer quelque chose. Au plus 4 avis par heure, et jamais deux fois le même en 30 minutes.",
+  reparer:"Atlas relance son moteur, refait une étape qui ne bouge plus, recharge l'IA, relance la relecture ou reprend un téléchargement. Il commence par ce qui a déjà marché ici, vérifie le résultat, s'arrête après trois essais et te dit ce qu'il a fait. Il ne change aucun réglage, n'efface rien et ne fait rien après « Tout arrêter ».",
   activite:"Chaque ligne donne l'heure, le type et ce qui se passe : modèle chargé ou retiré de la mémoire, mémoire du PC et de la carte graphique, question traitée, souvenir enregistré, apprentissage, téléchargement, erreur. Le texte de tes conversations et de tes souvenirs n'y est jamais écrit, et les clés sont masquées. Remonte dans la liste pour arrêter le défilement.",
   fenetrenoire:"C'est la même liste, dans une fenêtre à part. Tu peux la fermer à tout moment : Atlas continue de marcher. Décoche la case si tu ne veux plus la voir au démarrage.",
   reprendre:"À la désinstallation, « Exporter puis retirer » copie tes données dans un dossier « Atlas-export ». Ici, Atlas le relit : il vérifie que chaque fichier est intact, puis ajoute discussions, souvenirs, projets, apprentissage, skills et réglages au prochain démarrage. Rien n'est effacé : un fichier différent déjà présent est d'abord copié dans _backups, et une clé déjà renseignée est gardée.",
@@ -3924,6 +3928,7 @@ loadProjects().catch(()=>{});
           "Un agent pour une demande qui revient souvent : « Crée un agent qui… »."],
           [["Atelier PCB","pcb-open"],["Skills et agents","skills-open"]]),
         theme("Voir et régler ce qu'il fait","",[
+          "Demande-lui « Que fais-tu en ce moment ? » ou « Pourquoi ça n'avance pas ? ». « Activité en direct » montre la même chose.",
           "« Atlas Neural Live » montre en 3D ce qui travaille vraiment.",
           "« Réflexes » montre où passe le temps, et les routes qu'il se crée pour répondre plus vite.",
           "« Créations d'Atlas » liste ce qu'il a fabriqué, à éteindre ou à supprimer.",

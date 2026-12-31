@@ -1116,3 +1116,8 @@ Mode Intensif des appareils reliés (v0.82.0-exp), 31/12/2026 :
 - PyTorch sur processeur : essayé par GitHub (tests/test_intensif.py).
 - Non vérifié : une vraie carte graphique, deux vrais PC sur le même
   réseau, un vrai téléphone qui chauffe, un vrai jeu en même temps.
+
+Conscience (v0.83.0-exp), 31/12/2026 :
+- tests/test_conscience.py, avec un vrai serveur et un moteur simulé : questions reconnues ou laissées à l'IA, réponse sans IA, journal, bilan, fermeture en plein travail, échec annoncé, raisons d'attente, appareil parti, avis limités et coupés, moteur redémarré, abandon annoncé, étape figée refaite, aucun texte de la personne dans les fichiers.
+- Liaison entre deux petits réseaux : gardée après l'examen sur des exemples jamais vus, relue du disque, visible dans la carte de Neural Live.
+- NON vérifié : une vraie panne du moteur sous Windows, deux vrais PC, et le gain réel de ces réseaux après des semaines d'usage.
