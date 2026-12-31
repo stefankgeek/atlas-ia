@@ -1098,3 +1098,10 @@ Mes fiches (v0.80.0-exp), 31/12/2026 :
 - outils/essai_aides.js : les 187 « i » répondent.
 - Suite complète sous Linux, fichier par fichier : 2 047 tests, 58 ignorés (PyTorch absent ici, ou Windows seulement). Un seul échec, une question du manuel, corrigé puis relancé.
 - NON vérifié : la rédaction d'une fiche par une vraie IA locale (le moteur est simulé dans les tests), et l'emploi d'une fiche dans une vraie réponse sous Windows.
+
+Neurones de la 3D et pause des moteurs (v0.80.2-exp), 31/12/2026 :
+- Cause vue sur un vrai PC : « database is locked » dans le journal, moteur évolutif figé depuis des heures.
+- Panne reproduite sur la 0.80.1 avec un moteur qui écrit sans arrêt : base bloquée 2 pauses sur 3. Avec la correction : 0 sur 12.
+- Même base lue par la 0.79.1, la 0.80.1 et la 0.80.2 : même nombre de réseaux et de neurones.
+- Copie d'une vraie base : 18 réseaux, 8 658 neurones dessinés ; bouton « Neurones » essayé à quatre tailles d'écran, base libre puis verrouillée.
+- Non vérifié : la reprise après une longue pause sous Windows, avec un vrai moteur.

@@ -2,6 +2,7 @@
 import io
 import json
 import os
+import sqlite3
 import re
 import tempfile
 import time
@@ -400,6 +401,29 @@ class LiveTests(test_plus.Base):
         d = self.full(selected=f"dnge:{nid}:2")["detail"]
         self.assertIn(["Sorties non nulles","40 / 48 sur 8 exemples du précalcul"],d["facts"])
         self.assertIsNone(d["activity"])
+
+    def test_reseaux_illisibles_ou_base_occupee(self):
+        """v0.80.2 : un réseau abîmé n'enlève pas les autres ; base occupée, les derniers connus restent et le cadre dit pourquoi."""
+        store = self.state.evolutive.store
+        add = lambda domain, spec, metrics: store.execute("INSERT INTO networks(name,domain,hash,version,spec,params,state,metrics,path,parent,origin,created) VALUES('r',?,?,1,?,10,'actif',?,'',NULL,'dnge',?)", (domain, domain, spec, metrics, time.time()))
+        add("addition", json.dumps({"couches": [{"op": "dense", "dim": 64}]}), "{}")
+        for i, (domain, spec, metrics) in enumerate((("inv-futur", "{}", "{}"), ("inv-a-b-c-d", "null", "[]"), ("inconnu", "[1]", "null"), ("parité", "pas du json", "{abîmé"))):
+            add(domain, spec, metrics)
+        d = self.full()
+        self.assertEqual((d["births"]["ready"], d["births"]["nets"], d["births"]["neurons"], d["births"]["why"]), (True, 5, 64, ""))
+        locked = sqlite3.OperationalError("database is locked")
+        with patch.object(store, "rows", side_effect=locked), patch.object(self.state.evolutive, "status", side_effect=locked):
+            for key in ("networks", "evo"):
+                self.live.slow[key] = (0, self.live.slow[key][1])
+            d = self.full()
+            self.assertEqual((d["births"]["ready"], d["births"]["neurons"]), (True, 64))
+            self.assertIn("occupée", d["births"]["why"])
+            self.live.slow.clear()                                          # jamais lus depuis l'ouverture : rien d'inventé, mais une raison
+            d = self.full()
+            self.assertFalse(d["births"]["ready"])
+            self.assertIn("occupée", d["births"]["why"])
+        self.live.slow.clear()
+        self.assertEqual(self.full()["births"]["why"], "")
 
     def test_tache_suspendue_et_cluster(self):
         from atlas.evolutive.exercises import DOMAINS

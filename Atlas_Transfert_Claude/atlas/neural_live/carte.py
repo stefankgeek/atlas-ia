@@ -31,7 +31,6 @@ QUIET = 64 << 10             # octets par seconde en dessous desquels un program
 DENSITY = {"low": (120, 300), "medium": (240, 1500), "high": (750, 2200), "max": (1500, 3000), "auto": (240, 1500)}
 # Skills et agents montrés un par un, puis dans un thème ouvert. En dessous de la première limite, ils le sont tous, sans thème.
 CARDS = {"low": (150, 400), "medium": (600, 1000), "high": (900, 1500), "max": (1200, 2000), "auto": (600, 1000)}
-WANTED = {"300": (300, 700), "600": (600, 1000), "1200": (1200, 2000), "2000": (2000, 3000)}      # réglage « Skills » de l'écran ; sinon, la qualité décide
 WORDS = {"low": 80, "medium": 200, "high": 320, "max": 500, "auto": 200}       # mots du lexique dessinés
 TRAIL = 600                 # secondes pendant lesquelles les éléments d'une réponse restent dessinés
 YOUNG = 86400               # un neurone est « nouveau » pendant 24 heures
@@ -136,13 +135,14 @@ class Live:
         self.asking, self.homes = {}, {}
         self.open, self.threads, self.io, self.net, self.cost, self.linked = {}, {}, None, None, 0.0, {}
         self.density = "auto"
-        self.cards, self.trace, self.grains, self.halo, self.pale = "", set(), {}, {}, set()
+        self.trace, self.grains, self.halo, self.pale = set(), {}, {}, set()
         self.moved, self.looked = {}, None              # débit de chaque programme ; dernière lecture par un écran
         self.empty = {}                                 # autres PC sans 3D : {point: pourquoi}
+        self.failed = {}                                # lectures qui viennent d'échouer : {nom: erreur}
         self.births, self.known = {}, None              # réseaux créés par Atlas : le résumé, et ceux déjà vus
 
     # ------------------------------------------------------------------ lectures lentes, hors de l'affichage
-    def every(self, key, seconds, read, default=None):
+    def every(self, key, seconds, read, default=None, keep=False):
         """Dernière valeur connue ; relue en arrière-plan quand elle a vieilli."""
         at, value = self.slow.get(key, (None, default))
         if (at is None or time.monotonic() - at > seconds) and key not in self.busy and not self.closed:
@@ -152,8 +152,10 @@ class Live:
                 try:
                     with BUS.silent():
                         self.slow[key] = (time.monotonic(), read())
-                except Exception:                     # moteur arrêté, base occupée : l'ancienne valeur ne vaut plus rien
-                    self.slow[key] = (time.monotonic(), default)
+                    self.failed.pop(key, None)
+                except Exception as exc:              # moteur arrêté : l'ancienne valeur ne vaut plus rien, sauf ce qui dure (``keep``)
+                    self.failed[key] = exc
+                    self.slow[key] = (time.monotonic(), value if keep and at is not None else default)
                 finally:
                     self.busy.discard(key)
             threading.Thread(target=work, daemon=True, name="neural-live").start()
@@ -248,6 +250,22 @@ class Live:
         done = branches.indexed(sense, [n[0] for n in notes]) if sense.on else None
         return {"tables": rows, "index": done, "notes": notes, "kinds": kinds, "messages": messages, "density": density, "cognitive": cognitive}
 
+    def _evolutive(self):
+        """État des moteurs. Base occupée : ce qu'Atlas sait sans elle, plutôt que rien."""
+        e = self.state.evolutive
+        try:
+            return e.status()
+        except sqlite3.Error:
+            return {"active": e.config["active"], "mode": e.mode, "config": e.config}
+
+    def _why(self):
+        """En mots simples, pourquoi les réseaux ne viennent pas d'être lus ; vide si tout va bien."""
+        exc = self.failed.get("networks")
+        if exc is None:
+            return "" if "networks" in self.slow else "Atlas lit ses réseaux…"
+        busy = isinstance(exc, sqlite3.OperationalError) and ("locked" in str(exc) or "busy" in str(exc))
+        return "La base des réseaux est occupée par un autre travail d'Atlas. Il réessaie tout seul." if busy else f"La base des réseaux n'a pas pu être lue ({type(exc).__name__}). Atlas réessaie tout seul."
+
     def _networks(self):
         from ..evolutive.adl import links
         from ..evolutive.dnge import neurons, newborn
@@ -258,7 +276,10 @@ class Live:
         # Tous ceux en service, même anciens : les essais non retenus, plus nombreux, ne doivent pas les pousser dehors.
         nets = store.rows(f"SELECT {fields} FROM networks WHERE state='actif' ORDER BY id DESC") + store.rows(f"SELECT {fields} FROM networks WHERE state!='actif' ORDER BY id DESC LIMIT {TRIES}")
         tasks = store.rows("SELECT id,kind,state,updated,payload FROM tasks WHERE state IN ('running','queued') ORDER BY id LIMIT 30")
-        usage = expertise.stats(store)
+        try:
+            usage = expertise.stats(store)
+        except (ValueError, KeyError, TypeError, AttributeError):       # un seul score abîmé ne doit pas cacher tous les réseaux
+            usage = {}
         activations = {}
         for a in store.rows("SELECT * FROM expert_layer_samples WHERE network IN (SELECT id FROM networks WHERE state='actif')"):
             activations.setdefault(a["network"],{})[a["layer"]] = a
@@ -270,7 +291,7 @@ class Live:
                 continue
             try:
                 score = json.loads(v["metrics"] or "{}").get("test_scellé")
-            except ValueError:
+            except (ValueError, TypeError, AttributeError):
                 continue
             if isinstance(score,(float,int)) and 0 <= score <= 1:
                 rows.append({"id":v["id"],"ts":v["created"],"score":score,"params":v["params"]})
@@ -284,14 +305,18 @@ class Live:
                 n["nouveaux"] = newborn(store, n, since) if n["state"] == "actif" else {}
                 n["liens"] = [{"domaine": x.get("domaine"), "titre": title(store, str(x.get("domaine")))} for x in links(layers)]
                 n["layers"] = [{**({"liaison": title(store, str(joined[0].get("domaine")))} if (joined := links([x])) else {}), **{k: v for k, v in x.items() if isinstance(v, (str, int, float))}, "neurones": neurons([x])} for x in layers]
-            except (ValueError, KeyError, TypeError):
+            except (ValueError, KeyError, TypeError, AttributeError):
                 n["layers"], n["neurones"] = [], None
             n.pop("spec")
             try:
                 n["metrics"] = json.loads(n["metrics"] or "{}")
-            except ValueError:
+            except (ValueError, TypeError):
                 n["metrics"] = {}
-            n["titre"], n["machine"] = title(store, n["domain"]), machine(n)
+            n["metrics"] = n["metrics"] if isinstance(n["metrics"], dict) else {}
+            try:
+                n["titre"], n["machine"] = title(store, n["domain"]), machine(n)
+            except (ValueError, KeyError, TypeError, AttributeError):       # matière d'une autre version d'Atlas
+                n["titre"], n["machine"] = str(n["domain"]), "ce PC"
             n["usage"] = usage.get(n["id"],{})
             n["activation"] = activations.get(n["id"],{})
             n["history"] = list(reversed([r for r in hist.get(n["domain"],[]) if r["id"]<=n["id"]]))
@@ -424,7 +449,7 @@ class Live:
         s, jobs = self.state, running(self.state)
         flags = {"s:studio": s.studio.active, "s:evolution": bool(s.evolution.running), "s:reflexes": bool(s.plus.reflexes.busy), "s:telechargement": bool(s.engine.download["active"]), "s:parc": "Mini-datacenter" in jobs, "s:moteur": s.engine.generation_lock.locked(),
                  "s:agent": s.agent.running, "s:apprentissage": bool(s.learner.running)}
-        evo = self.every("evo", 5, s.evolutive.status, {}) or {}
+        evo = self.every("evo", 5, self._evolutive, {}) or {}
         off = {"s:telephone": not s.plus.phone.open, "s:parc": not s.parc.config["on"], "s:enligne": not s.online.config.get("enabled"), "s:evolutive": not evo.get("active"), "s:connecteurs": not s.connectors.active(), "s:reseau": not s.cluster.list()}
         flags["s:evolutive"] = bool(evo.get("worker_alive")) and bool((evo.get("queue") or {}).get("running")) and (evo.get("guardian") or {}).get("state") == "actif" and (evo.get("guardian") or {}).get("fresh")
         for ident, region, name, role, attr, needs in SERVICES:
@@ -444,7 +469,7 @@ class Live:
 
     def _cards(self, m, items, busy):
         """Skills et agents allumés. Trop nombreux, ils cacheraient le reste : un point par thème avec son total, et quelques fiches, comme pour les notes."""
-        few, many = WANTED.get(self.cards) or CARDS[self.density]
+        few, many = CARDS[self.density]
         def card(it, parent, level):
             on = it["name"] in busy
             m.node("skill:" + it["id"], "skills", "Agent" if it["kind"] == "agent" else "Skill", it["name"], parent, level, 1.0 if on else 0.0, w=.32 if it["kind"] == "agent" else .2,
@@ -584,6 +609,7 @@ class Live:
     def _learning(self, m):
         from ..reflexes import BUCKETS, TASKS
         r = self.state.plus.reflexes
+        self.births = {"ready": False, "why": "Une partie des réseaux n'a pas pu être lue."}      # remplacé plus bas, si tout se passe bien
         for task, (name, usual, how) in TASKS.items():
             s = r.state["tasks"][task]
             net, ident = r.net(task, s["active"]), "reflexe:" + task
@@ -605,7 +631,7 @@ class Live:
         study = self.every("apprentissage", 3, lambda: self.state.evolution.progress(), None)
         if study:                               # la grande IA apprend : la couche affichée est celle qui vient vraiment d'être lue
             m.node("evo:grande", "appr", "Grande IA qui apprend", study["base"], "s:evolutive", 0, 1.0, w=.7, facts=[("Étape", study["message"]), ("Avancement", study["last"] or "démarrage"), ("Lieu", study["target"])])
-        evo = self.every("networks", 8, self._networks, {}) or {}
+        evo = self.every("networks", 8, self._networks, {}, keep=True) or {}
         status = (self.slow.get("evo") or (0, {}))[1] or {}
         guard = status.get("guardian") or {}
         running = bool(status.get("worker_alive") and guard.get("fresh") and guard.get("state")=="actif")
@@ -716,7 +742,7 @@ class Live:
         nets = [n for n in evo.get("nets", []) if n["state"] == "actif"]
         status = (self.slow.get("evo") or (0, {}))[1]
         rows = [{"id": f"dnge:{n['id']}", "name": n["titre"], "neurons": n["neurones"] or 0, "fresh": sum(n["nouveaux"].values()), "born": round(n["created"]), "grown": n["origin"].startswith("croissance"), "links": [x["titre"] for x in n["liens"]], "joined": n["origin"] == "croissance : relier" and bool(n["liens"]), "score": n["metrics"].get("test_scellé")} for n in nets]
-        self.births = {"ready": "nets" in evo and "active" in status, "active": bool(status.get("active")), "making": any(t["state"] == "running" and t["kind"].startswith(("dnge", "anre")) for t in evo.get("tasks", [])),
+        self.births = {"ready": "nets" in evo and "active" in status, "why": self._why(), "active": bool(status.get("active")), "making": any(t["state"] == "running" and t["kind"].startswith(("dnge", "anre")) for t in evo.get("tasks", [])),
                        "nets": len(rows), "neurons": sum(r["neurons"] for r in rows), "links": sum(len(r["links"]) for r in rows), "fresh": sum(r["fresh"] for r in rows), "rows": sorted((r for r in rows if r["fresh"]), key=lambda r: -r["born"])}
         if "nets" not in evo:
             return
@@ -726,7 +752,7 @@ class Live:
                 paquets.emit("APP", "evo:dnge", r["id"], f"{r['name']} : {'réseau relié à « ' + r['links'][-1] + ' »' if r['joined'] else 'réseau agrandi' if r['grown'] else 'nouveau réseau'}, {r['neurons']} neurones")
 
     def _memory(self, m):
-        base = self.every("base", 6 if self._opened("table:notes") or self._opened("table:messages") or self._opened("cog:memory") else 5 if self.state.sense.running else 20, self._base, {}) or {}
+        base = self.every("base", 6 if self._opened("table:notes") or self._opened("table:messages") or self._opened("cog:memory") else 5 if self.state.sense.running else 20, self._base, {}, keep=True) or {}
         if base and base.get("density") != self.density:
             self.slow.pop("base", None)
         tables = base.get("tables", {})
@@ -1020,12 +1046,10 @@ class Live:
             n["f"] = [("Bloqué" if colour == branches.STOP else "Attend", why), *n["f"]]
 
     # ------------------------------------------------------------------ lecture par l'écran
-    def view(self, after=0, version=-1, selected="", opened="", density="", cards=""):
+    def view(self, after=0, version=-1, selected="", opened="", density=""):
         """``version`` : carte que l'écran connaît déjà. ``opened`` : élément dont on veut voir l'intérieur."""
         with self.lock:
             self.looked = time.monotonic()
-            if cards != self.cards and (cards == "" or cards in WANTED):
-                self.cards, self.at = cards, None
             if density in DENSITY and density != self.density:
                 self.density = density
                 self.slow.pop("base", None)
