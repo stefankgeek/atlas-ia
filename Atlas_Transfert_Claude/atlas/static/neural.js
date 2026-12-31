@@ -258,7 +258,7 @@ precision mediump float;in vec4 c;uniform float ink;out vec4 o;void main(){o.rgb
         const v=this.detail(n,p[2]),known=a[i]>=0,target=known?a[i]/100:0;this.now[i]+=(target-this.now[i])*glow;const act=this.now[i],off=s[i]==="h",hit=this.flash.get(n.id),fresh=hit?Math.max(0,1-(now-hit)/.7):0;
         // Luminosité, taille et battement viennent de la mesure ; un échange réel ajoute un bref éclat.
         const beat=still.matches?0:act*.16*Math.sin(now*(1.5+act*6)+i),bright=(off?.24:known?.42+.62*Math.sqrt(act):.5)+fresh*.5,size=(1.7+w[i]/100*5)*(1+act*.4+beat+fresh*.35)*big*(n.z===2?.85:1);
-        const fresh24=!off&&young(n),pulse=fresh24&&!still.matches?.5+.5*Math.sin(now*2.4):.6,faint=feed.pale.has(i)?.34:1;
+        const fresh24=!off&&young(n),pulse=fresh24&&!still.matches?.5+.5*Math.sin(now*2.4):.6,faint=feed.pale.has(i)?.7:1;
         lit[i]=v*(off?.35:.4+.6*Math.max(Math.sqrt(act),fresh));q[i*4]=p[0];q[i*4+1]=p[1];q[i*4+2]=p[2];q[i*4+3]=v>.03?size*this.H/p[2]*1.2:0;
         if(v>.03)put(n.at,(off?ASLEEP:fresh24?BORN:n.c)[tone],Math.min(1.25,(fresh24?.45+.75*pulse:bright)*faint*v),size*3.4,known||off?0:1);
       }

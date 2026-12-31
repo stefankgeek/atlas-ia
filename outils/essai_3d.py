@@ -100,7 +100,7 @@ class Atlas:
             d = self.view()
             facts = [n for n in d["nodes"] if n[2] == "Catégorie de fiches"]
             births = d.get("births") or {}
-            seen = {"réseaux": births.get("nets", 0), "neurones": births.get("neurons", 0), "catégories de fiches": len(facts), **{name: sum(n[1] == key for n in d["nodes"]) for key, name in BRANCHES.items()}}
+            seen = {"réseaux": births.get("nets", 0), "neurones": births.get("neurons", 0), "catégories de fiches": len(facts), "fiches": sum(n[2] == "Note" for n in d["nodes"]), **{name: sum(n[1] == key for n in d["nodes"]) for key, name in BRANCHES.items()}}
             if births.get("ready") and facts and seen["skills et agents"]:
                 break
             time.sleep(1)
@@ -174,7 +174,7 @@ def main(archive=None):
             print("Après :", now, after, flush=True)
             check("rien ne manque en base", all(now[k] >= base[k] for k in base))
             check("mêmes réseaux et neurones dans la 3D", (after["réseaux"], after["neurones"]) == (before["réseaux"], before["neurones"]))
-            check("aucune branche ne se vide", all(after[k] >= before[k] > 0 for k in ("catégories de fiches", *BRANCHES.values())))
+            check("aucune branche ne se vide", all(after[k] >= before[k] > 0 for k in ("catégories de fiches", "fiches", *BRANCHES.values())))
             browser(a, data)
     print("La 3D n'a rien perdu.")
 

@@ -752,7 +752,7 @@ class Live:
                 paquets.emit("APP", "evo:dnge", r["id"], f"{r['name']} : {'réseau relié à « ' + r['links'][-1] + ' »' if r['joined'] else 'réseau agrandi' if r['grown'] else 'nouveau réseau'}, {r['neurons']} neurones")
 
     def _memory(self, m):
-        base = self.every("base", 6 if self._opened("table:notes") or self._opened("table:messages") or self._opened("cog:memory") else 5 if self.state.sense.running else 20, self._base, {}) or {}
+        base = self.every("base", 6 if self._opened("table:notes") or self._opened("table:messages") or self._opened("cog:memory") else 5 if self.state.sense.running else 20, self._base, {}, keep=True) or {}
         if base and base.get("density") != self.density:
             self.slow.pop("base", None)
         tables = base.get("tables", {})

@@ -11,6 +11,7 @@ nombre de langages, fonctions « à développer ») ne correspondent plus toujou
 - **Neurones disparus, réparé** : quand l'intelligence évolutive était mise en pause au mauvais instant, sa base restait verrouillée jusqu'à la reprise. Pendant une longue relecture de la mémoire, cela durait des heures : plus de neurones dans Neural Live, et un Laboratoire IA qui ne répondait plus. Atlas attend maintenant que la base soit libre avant de la mettre en pause.
 - **Reprise plus rapide** : sous Windows, une longue pause demandait autant de reprises que de demandes de pause. Une seule suffit maintenant.
 - **Bouton « Neurones »** : il ouvre toujours son cadre. Si les réseaux ne peuvent pas être lus, le cadre écrit pourquoi, et les derniers connus restent dessinés.
+- **Fiches mieux visibles** : dans la branche « Mémoire », celles qui attendent l'index étaient presque invisibles. Elles sont deux fois plus claires, et restent dessinées si la mémoire est occupée un instant.
 - **Un réseau abîmé n'en cache plus d'autres.**
 - **Réglage « Skills » retiré de la 3D** : « Qualité » suffit. Double-clique un thème pour en voir plus.
 
