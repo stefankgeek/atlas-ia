@@ -70,12 +70,12 @@ class Rappel(unittest.TestCase):
         self.assertEqual(rappel.block(self.m, [], {}, 5000), "")
 
     def test_reprends_tout_le_code_ne_change_pas_de_projet(self):
-        """Cas réel : « complète-le au maximum » a ramené le dossier « Exemple_Complete » dans une discussion sur FiveM."""
+        """« Complète-le au maximum » ne doit pas ramener un dossier nommé « Exemple_Complete »."""
         for name in ("index.html", "ecu.js", "remote.html"):
             self.m.add_note("Downloads/Exemple_Complete/" + name, "code complet, au maximum, dans son intégralité", "document")
-        ask = "reprend moi tou le code dans l integralité et complete le au maximum"
+        ask = "refai tou le code en integralité, complete au maximum"
         self.assertEqual(self.titles(ask), [])
-        self.assertEqual(self.titles(ask, [u("bonjour"), u("reprend les code corrirege les moi")]), [])
+        self.assertEqual(self.titles(ask, [u("bonjour"), u("reprend le code et corrige le")]), [])
         for i in range(4):
             self.m.add_note(f"Savoir-faire forum.exemple.re : Pannes ({i})", "Erreurs de FiveM et leurs solutions.", "savoir-faire")
         self.m.add_note("Savoir-faire sixo.com : Écosystème GTA 6", "Passer un script FiveM vers GTA 6 avec un adaptateur.", "savoir-faire")
@@ -133,7 +133,7 @@ class FichesTechniques(unittest.TestCase):
 
 
 class Souvenirs(unittest.TestCase):
-    """Cas réel : une cinquantaine de réponses, aucun souvenir. La relecture partait avant que la réponse ait rendu le moteur."""
+    """Une cinquantaine de réponses, aucun souvenir. La relecture partait avant que la réponse ait rendu le moteur."""
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.m = Memory(Path(self.tmp.name) / "a.db")

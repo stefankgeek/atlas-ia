@@ -157,7 +157,7 @@ class ServeTests(test_plus.Base):
         self.assertTrue(self.exam["utilisé"], self.exam)
         self.assertEqual(self.exam["fausses"], 0)
         # Le calcul refait avec numpy donne la même chose que PyTorch.
-        q = demandes.clean("c koi la rezistance rouge rouge marron")
+        q = demandes.clean("kel resistence pour rouge rouge marron")
         nid = store.get_meta("demandes_bilan")["id"]
         model = self.dnge.load(nid)[0].eval()
         net = self.evo.reader.load()
@@ -170,7 +170,7 @@ class ServeTests(test_plus.Base):
 
         cid = self.state.memory.new_chat()
         before = BUS.count
-        r = self.post("/api/chat", {"chat": cid, "message": "c koi la rezistance rouge rouge marron"})
+        r = self.post("/api/chat", {"chat": cid, "message": "kel resistence pour rouge rouge marron"})
         self.assertIn("220", r["answer"])
         self.assertEqual((r["metadata"]["reconnu"]["genre"], r["metadata"]["model"]), ("couleurs", ""))
         self.assertIn(f"dnge:{nid}", json.dumps(BUS.since(before), ensure_ascii=False, default=str))
@@ -186,17 +186,17 @@ class ServeTests(test_plus.Base):
 
         # Une base reprise sans ce fichier : le moteur le refait au démarrage, sans réentraîner.
         self.evo.reader.path.unlink()
-        self.assertIsNone(self.evo.calculate("c koi la rezistance rouge rouge marron"))
+        self.assertIsNone(self.evo.calculate("kel resistence pour rouge rouge marron"))
         Worker(self.evo.dir)
-        self.assertIsNotNone(self.evo.calculate("c koi la rezistance rouge rouge marron"))
+        self.assertIsNotNone(self.evo.calculate("kel resistence pour rouge rouge marron"))
 
         self.assertIsNone(self.evo.calculate("bonjour, raconte-moi ta journée"))
         self.assertIsNone(self.evo.calculate("vis 4x40"))
         eteint.mark(store, "réseau:demandes", "éteint")
-        self.assertIsNone(self.evo.calculate("c koi la rezistance rouge rouge marron"))
+        self.assertIsNone(self.evo.calculate("kel resistence pour rouge rouge marron"))
         eteint.mark(store, "réseau:demandes")
         self.evo.config["mode"] = "classique"
-        self.assertIsNone(self.evo.calculate("c koi la rezistance rouge rouge marron"))
+        self.assertIsNone(self.evo.calculate("kel resistence pour rouge rouge marron"))
 
 
 if __name__ == "__main__":
