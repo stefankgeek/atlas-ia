@@ -57,7 +57,7 @@ un premier examen et lancer une première leçon. Rien ne démarre sans un clic,
 | **[Choisir ton IA](docs/FONCTIONS.md#mes-ia-et-catalogue-ia)** | Trie les IA selon ton PC, et choisit laquelle répond selon ta demande. |
 | **[Qu'il apprenne](docs/FONCTIONS.md#comment-atlas-progresse)** | Garde tes préférences, tes notes et tes corrections. |
 | **[Ajouter des savoir-faire](docs/FONCTIONS.md#skills-et-agents)** | Se sert de skills, d'agents et de [plugins](docs/FONCTIONS.md#plugins) quand ils sont utiles. |
-| **[Relier tes appareils](docs/FONCTIONS.md#appareils-connectés)** | Réunit tes PC, ton téléphone et ton NAS. |
+| **[Relier tes appareils](docs/FONCTIONS.md#appareils-connectés)** | Réunit tes PC, ton téléphone et ton NAS. Le mode « Intensif » les fait travailler sans temps mort. |
 | **[Demander du renfort](docs/FONCTIONS.md#ia-en-ligne)** | Fait appel à des IA en ligne gratuites, coupées au départ. |
 | **[Garder la main](docs/MANUEL.md#creations)** | Montre tout ce qu'il a créé. Tu éteins, tu supprimes ou tu [arrêtes tout](docs/MANUEL.md#tout-arreter). |
 

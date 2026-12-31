@@ -2,7 +2,8 @@
 // Mini-datacenter (v0.48.0). Utilise les outils de app.js et agent.js ($, el, button, api, noteItem, when, plural).
 (()=>{
   const KIND={telephone:"Téléphone",tablette:"Tablette",mini:"Mini-ordinateur",nas:"NAS",portable:"PC portable",pc:"PC",serveur:"Serveur"},COLORS=["#176c60","#8a5a1f","#3d5fa8","#8d3f6d","#5b6b2a","#6a4bb0"];
-  const MODE={auto:"Le plus rapide pour une réponse habituelle. Un appareil qui ralentit l'ensemble n'est jamais retenu.",performance:"Le plus rapide, sans mettre aucun appareil au repos. Les notes de fond restent sur ce PC tant qu'il est libre.",capacite:"Utilise d'abord la mémoire des appareils, pour garder celle de ce PC libre ou charger une plus grosse IA.",
+  const MODE={auto:"Le plus rapide pour une réponse habituelle. Un appareil qui ralentit l'ensemble n'est jamais retenu.",performance:"Le plus rapide, sans mettre aucun appareil au repos. Les notes de fond restent sur ce PC tant qu'il est libre.",intensif:"Chaque appareil reçoit un nouveau travail dès qu'il a fini : réseaux plus grands, adaptés à sa taille, et carte graphique des autres PC. Ils relisent aussi tes fiches et préparent l'index, si tu les partages avec eux. Monte les curseurs de puissance plus bas : le plus petit des deux réglages compte. Plus d'électricité et de chaleur.",
+    capacite:"Utilise d'abord la mémoire des appareils, pour garder celle de ce PC libre ou charger une plus grosse IA.",
     eco:"Le moins d'énergie par réponse. Les appareils dorment quand ils n'ont rien à faire.",apprentissage:"Comme Automatique, avec une petite expérience tous les quarts d'heure."};
   const num=(n,digits=0)=>n==null?"–":Number(n).toLocaleString("fr-FR",{maximumFractionDigits:digits}),gib=n=>num(n,1)+" Gio",short=n=>n.replace(/^llama\.cpp\/(sur-ce-pc\/)?/,"");
   let data=null,timer=null,left=null,invited="",seen={};
@@ -53,7 +54,7 @@
     number("coeurs","Cœurs prêtés (0 : automatique)","Automatique suit la puissance choisie au-dessus",512);if(!d.page){number("ram","Mémoire prêtée, en Gio (0 : automatique)","Automatique garde au moins 30 % de la mémoire libre",4096,.5)}
     number("chaleur","Température maximale, en °C (0 : automatique)","Au-delà, l'appareil s'arrête tout seul",110);number("batterie","Batterie minimale, en %","En dessous, l'appareil s'arrête s'il n'est pas branché",100);box.append(grid);
     const check=(k,label,on)=>{const l=el("label","memory-toggle"),c=el("input");c.type="checkbox";c.checked=on;l.append(c," "+label);box.append(l);fields[k]=()=>c.checked};
-    if(!d.page)check("libre","Seulement quand personne ne s'en sert",!!L.libre);check("secteur","Seulement pendant la charge",!!L.secteur);check("taches","Accepter les petits calculs",L.taches!==false);check("ia","Faire tourner une petite IA",L.ia!==false);if(!d.page)check("partage","Prêter sa mémoire à une IA répartie",L.partage!==false);
+    if(!d.page){const s=rhythmField(L.libre?"absent":L.rythme);box.append(s);fields.rythme=()=>s.value}check("secteur","Seulement pendant la charge",!!L.secteur);check("taches","Accepter les petits calculs",L.taches!==false);check("ia","Faire tourner une petite IA",L.ia!==false);if(!d.page)check("partage","Prêter sa mémoire à une IA répartie",L.partage!==false);
     const bar=el("div","button-row"),name=el("input");name.value=d.name;name.maxLength=40;name.setAttribute("aria-label","Nom de l'appareil");
     bar.append(name,button("Enregistrer",()=>{document.activeElement?.blur();seen["parc-devices"]="";return act("appareil",{id:d.id,name:name.value,limits:Object.fromEntries(Object.entries(fields).map(([k,f])=>[k,f()]))},"Limites enregistrées. L'appareil les applique dans quelques secondes.")()},"primary"));
     if(!d.page&&d.info.engine&&data.ai){const s=el("select");s.setAttribute("aria-label","Petite IA à installer");s.append(...data.ai.map(a=>new Option(a.name+" ("+num(a.gb,1)+" Go)",a.name)));bar.append(s,button("Installer cette IA",act("ia",{id:d.id,get name(){return s.value}},"L'installation se fait sur l'appareil, en arrière-plan."),"secondary"))}
@@ -70,7 +71,7 @@
       if(l.atlas!=null)f.append(fact("Processeur utilisé par Atlas",num(l.atlas)+" %",l.atlas));
       if(l.ram)f.append(fact("RAM libre",gib(l.ram_free)+" sur "+gib(l.ram),100-l.ram_free*100/l.ram));
       if(g?.vram)f.append(fact("VRAM libre",(g.vram_free==null?"–":gib(g.vram_free))+" sur "+gib(g.vram),g.vram_free==null?null:100-g.vram_free*100/g.vram));if(g?.load!=null)f.append(fact("Carte graphique",num(g.load)+" %",g.load));
-      f.append(fact("Température",l.temp?num(l.temp)+" °C":b.temp?num(b.temp)+" °C (batterie)":"Non lisible"));if(b.present)f.append(fact("Batterie",num(b.percent)+" %"+(b.plugged?", en charge":""),b.percent));
+      if(l.allure!=null)f.append(fact("Allure du calcul",num(l.allure)+" %",l.allure));if(l.carte)f.append(fact("Entraînement","sur la carte graphique"));f.append(fact("Température",l.temp?num(l.temp)+" °C":b.temp?num(b.temp)+" °C (batterie)":"Non lisible"));if(b.present)f.append(fact("Batterie",num(b.percent)+" %"+(b.plugged?", en charge":""),b.percent));
       f.append(fact("Puissance électrique",num(d.watts)+" W"+(d.watts_measured?" mesurés":" en plein calcul, estimés")));
     }
     const n=d.bench.reseau_pc;if(n?.latence)f.append(fact("Réseau vers ce PC",num(n.latence,1)+" ms"+(n.envoi?", "+num(Math.min(n.envoi,n.reception||n.envoi))+" Mbit/s":"")));

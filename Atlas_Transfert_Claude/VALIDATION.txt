@@ -1104,3 +1104,15 @@ Routes d'Atlas (v0.81.0-exp), 31/12/2026 :
 - Suite complète sous Linux, fichier par fichier : 2 068 tests, aucun échec (PyTorch absent ici, tests propres à Windows ignorés).
 - Vrai Ollama sous Linux, sans carte graphique, qwen3:0.6b, une discussion de 32 questions dont les consignes changent à chaque fois (consignes d'exemple) : Atlas a ouvert « Début gardé » seul, l'a comparée sur 12 réponses, puis l'a mise en service. Lecture médiane : environ 10 s avant, 3,5 s avec. Quand les consignes ne changent pas, le chemin habituel est déjà rapide et la route n'apporte rien.
 - NON vérifié : le gain sous Windows avec une carte graphique et une grande IA. Atlas le mesure sur chaque PC et annule la route si elle n'apporte rien.
+Mode Intensif des appareils reliés (v0.82.0-exp), 31/12/2026 :
+- Suite complète sous Linux, fichier par fichier. Deux essais de vieux
+  fichiers Excel ignorés : module xlrd absent du conteneur.
+- Vérifié : enchaînement des travaux, taille des réseaux selon la
+  machine, baisse puis remontée de la part de calcul, reprise d'un travail
+  rendu, arrêt général, travaux de lecture réservés aux types de contenu
+  partagés, empreinte du modèle d'index.
+- Page du téléphone dans Chromium avec un serveur simulé : six réseaux,
+  trois à la fois, sans erreur.
+- PyTorch sur processeur : essayé par GitHub (tests/test_intensif.py).
+- Non vérifié : une vraie carte graphique, deux vrais PC sur le même
+  réseau, un vrai téléphone qui chauffe, un vrai jeu en même temps.

@@ -2,7 +2,8 @@
 // Calcul dans la page du téléphone (v0.48.0), sans rien installer. Un seul fil, hors de l'affichage : la page reste fluide.
 // Même réseau et même apprentissage (Adam, entropie croisée) que atlas/parc/appareil.py. Le PC refait la note de chaque résultat.
 // v0.56.0 : la page fait aussi tourner une petite IA (llama.cpp en WebAssembly, par wllama), reçue du PC et gardée par le navigateur.
-let on=false,power={},info={},stored="",brain=null,worked=0,mark=performance.now(),used=0,part=0;
+let on=false,power={},info={},stored="",brain=null,worked=0,mark=performance.now(),used=0,part=0,intense=false;
+const crew=new Map();   // v0.82.0 : travaux en cours dans d'autres fils, en mode « Intensif »
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function api(data){
   const r=await fetch("/calcul",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)}),d=await r.json().catch(()=>({}));
@@ -13,9 +14,18 @@ const tell=(state,more={})=>postMessage({state,...more});
 const threadsFor=(part,cores)=>Math.max(1,Math.min(4,part?Math.round(cores*part/100):Math.floor(cores/2)));
 /** Repos après un travail, en ms, pour ne pas dépasser cette part en moyenne quand un seul cœur en représente déjà plus. */
 const restFor=(part,cores,threads,ms)=>{const used=100*threads/cores;return part&&used>part?Math.min(120000,ms*(used-part)/part):0};
+/** Réseaux entraînés en même temps. Un seul d'habitude ; en « Intensif », branché, la part choisie des cœurs, ou tous sauf deux. */
+const slotsFor=(part,cores,plugged,intense)=>intense&&plugged?Math.max(1,Math.min(8,cores,part?Math.round(cores*part/100):cores-2)):1;
+/** Le navigateur ne donne pas la température : un téléphone qui chauffe se voit à sa vitesse, qui chute. Moins de fils alors, un de plus après cinq minutes stables. */
+const heat={most:8,best:0,slow:0,at:0};
+function watchHeat(speed,now,h=heat){
+  h.best=Math.max(h.best*.999,speed);h.slow=speed<h.best*.6?h.slow+1:0;
+  if(h.slow>=3){h.most=Math.max(1,h.most-1);h.slow=0;h.at=now;h.best=0}else if(h.most<8&&now-h.at>3e5){h.most++;h.at=now;h.best=0}
+  return h.most;
+}
 async function pause(ms){for(const end=performance.now()+ms;on&&performance.now()<end;){await sleep(Math.min(4000,end-performance.now()));await api({action:"battement",...report()}).catch(()=>{})}}
 /** Part de tout le processeur du téléphone que ce calcul occupe, mesurée depuis le dernier envoi. La page ne voit pas le reste. */
-function share(){const now=performance.now();if(now-mark>1000){used=100*Math.min(1,worked/(now-mark))/(info.cores||1);worked=0;mark=now}return Math.round(used)}
+function share(){const now=performance.now();if(now-mark>1000){used=100*Math.min(1,worked/(now-mark)/(info.cores||1));worked=0;mark=now}return Math.round(used)}
 const report=(task="",progress=0)=>({atlas:share(),battery:power,task,progress,brain:stored,threads:brain?.threads||1,share:false,cpu:null});
 /** Deux nombres au hasard, reproductibles : même graine, même tirage. */
 function random(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -61,6 +71,26 @@ async function train(p,rows,steps,weights,check){
     if(performance.now()-seen>4000||step===steps){seen=performance.now();worked+=seen-begin;await check(step/steps,step,W);begin=performance.now()}
   }
   const end=losses.slice(-20);return{weights:W,loss:end.reduce((a,b)=>a+b,0)/end.length,done:steps*batch};
+}
+const small=w=>Array.from(w,x=>Math.round(x*1e6)/1e6);
+/** Le même travail dans un autre fil. Il donne des nouvelles toutes les 4 secondes, et s'arrête si le PC l'annule ou si la personne arrête. */
+function apart(t){return new Promise((yes,no)=>{
+  const w=new Worker("/telephone-calcul.js"),begin=performance.now(),size=count(t.data.plan)*Math.min(t.data.plan.lot,t.data.exemples.length);let saved=begin,last=begin,step0=0;
+  const end=(f,x)=>{w.terminate();f(x)};
+  w.onerror=()=>end(no,Error("Le calcul s'est arrêté sur ce téléphone."));
+  w.onmessage=async e=>{
+    const m=e.data;if(m.error)return end(no,Error(m.error));if(m.result)return end(yes,m.result);
+    const now=performance.now();if(!on)return end(no,Error("arrêt"));worked+=now-last;if(m.step>step0)watchHeat(size*(m.step-step0)/(now-last),now);last=now;step0=m.step;
+    tell("travaille",{progress:m.part,what:"J'entraîne "+(crew.size>1?crew.size+" petits réseaux":"un petit réseau")+" pour ton PC."});
+    let point={};if(m.part<1&&!info.mobile&&now-saved>Math.max(1e4,m.weights.length/10)){saved=now;point={reprise:{id:t.id,pas:m.step,poids:small(m.weights)}}}
+    try{if((await api({action:"battement",...report(t.id,m.part),...point})).cancel===t.id)end(no,Error("annulée"))}catch{}
+  };
+  w.postMessage({job:t.data});
+})}
+/** Côté fil : un seul travail, puis il se ferme. */
+async function alone(d){
+  try{const begin=performance.now(),r=await train(d.plan,d.exemples,d.pas||d.plan.pas,d.poids||null,async(part,step,weights)=>postMessage({part,step,weights}));
+    postMessage({result:{poids:small(r.weights),perte:r.loss,exemples:r.done,secondes:Math.round((performance.now()-begin)/10)/100}})}catch(e){postMessage({error:e.message})}
 }
 async function measure(){
   const p={longueur:8,dim:8,couches:[64],f:"relu",positions:3,classes:10,lr:.003,lot:64,graine:1},rows=Array.from({length:256},(_,i)=>[Array.from({length:8},(_,j)=>(i*7+j*13)%256),[i%10,Math.floor(i/10)%10,Math.floor(i/100)]]),begin=performance.now();
@@ -132,7 +162,7 @@ async function perform(t){
   if(t.kind==="ia")return receive(t);
   if(t.kind==="texte")return writeText(t);
   if(t.kind!=="reseau")throw Error("Tâche impossible dans une page web.");
-  let saved=performance.now();const small=w=>Array.from(w,x=>Math.round(x*1e6)/1e6);
+  let saved=performance.now();
   const begin=performance.now(),d=t.data,r=await train(d.plan,d.exemples,d.pas||d.plan.pas,d.poids||null,async(part,step,w)=>{
     if(!on)throw Error("arrêt");tell("travaille",{progress:part,what:"J'entraîne un petit réseau pour ton PC."});
     // v0.71.0 : point de reprise. Si ce téléphone s'en va, une autre machine continue d'ici. Jamais avec les données mobiles.
@@ -145,16 +175,23 @@ async function run(){
   let done=0,wait=1;stored=await lookup();
   while(on){
     try{
-      const d=await api({action:"tache",info,...report()});wait=1;part=d.part||0;if(!on)break;
-      if(d.blocked){tell("attend",{why:d.blocked});await sleep(20000);continue}
-      if(!d.task){tell("prêt",{done});await sleep(1000*(d.rest||1));continue}
-      tell("travaille",{progress:0});const answer={action:"resultat",id:d.task.id},begin=performance.now();
-      try{answer.result=await perform(d.task);done++}catch(e){if(on)answer.error=e.message;else answer.stopped="arrêté sur le téléphone"}
+      const d=await api({action:"tache",info,...report()});wait=1;part=d.part||0;intense=d.intensif===true;if(!on)break;
+      const slots=Math.min(heat.most,typeof Worker==="function"?slotsFor(part,info.cores||2,power.plugged===true,intense):1);
+      if(d.blocked){await Promise.all(crew.values());tell("attend",{why:d.blocked});await sleep(20000);continue}
+      if(!d.task){if(!crew.size)tell("prêt",{done});await sleep(1000*(d.rest||1));continue}
+      const answer={action:"resultat",id:d.task.id},begin=performance.now(),stop=e=>on?{error:e.message}:{stopped:"arrêté sur le téléphone"};
+      if(d.task.kind==="reseau"&&slots>1){
+        crew.set(d.task.id,apart(d.task).then(result=>{done++;return{result}},stop).then(x=>api({...answer,...x})).catch(()=>{}).finally(()=>crew.delete(d.task.id)));
+        while(on&&crew.size>=slots)await Promise.race(crew.values());continue;
+      }
+      if(crew.size){const quiet=beating(d.task,()=>0,()=>{});await Promise.all(crew.values());quiet()}
+      tell("travaille",{progress:0});
+      try{answer.result=await perform(d.task);done++}catch(e){Object.assign(answer,stop(e))}
       await api(answer);const rest=restFor(part,info.cores||2,d.task.kind==="texte"&&brain?.threads||1,performance.now()-begin);
       if(rest>500&&on){tell("attend",{why:"petite pause pour ne pas dépasser "+part+" % de sa puissance"});await pause(rest)}
     }catch(e){tell("coupé",{why:e.message});await sleep(1000*wait);wait=Math.min(60,wait*2)}
   }
-  await forget();await api({action:"stop"}).catch(()=>{});tell("arrêté");
+  await Promise.all(crew.values());await forget();await api({action:"stop"}).catch(()=>{});tell("arrêté");
 }
-if(typeof postMessage==="function"&&typeof document==="undefined")onmessage=e=>{const d=e.data;if(d.power)power=d.power;if(d.info)info=d.info;if("on"in d){const before=on;on=d.on;if(on&&!before)run()}};
-if(typeof module!=="undefined")module.exports={train,count,startWeights,threadsFor,restFor};
+if(typeof postMessage==="function"&&typeof document==="undefined")onmessage=e=>{const d=e.data;if(d.job)return alone(d.job);if(d.power)power=d.power;if(d.info)info=d.info;if("on"in d){const before=on;on=d.on;if(on&&!before)run()}};
+if(typeof module!=="undefined")module.exports={train,count,startWeights,threadsFor,restFor,slotsFor,watchHeat};

@@ -96,6 +96,9 @@ dialog[open]{position:absolute!important;margin:20px auto!important;max-height:n
   page.on("dialog",d=>d.dismiss());page.on("pageerror",e=>console.log("  erreur de page :",e.message));
   for(let s;(s=queue.shift());){
     try{
+      // Cette fiche explique le mode Intensif : le parc fictif le montre choisi.
+      await page.unroute("**/api/parc*").catch(()=>{});
+      if(s.id==="parc-intensif")await page.route("**/api/parc*",async r=>{const a=await r.fetch();await r.fulfill({response:a,json:{...await a.json(),mode:"intensif"}})});
       await page.goto(url);await page.waitForFunction(()=>state.status);await page.addStyleTag({content:CSS});
       const inDialog=await page.evaluate(s=>{const n=document.querySelector(s.montre);return n?!!n.closest("dialog"):true},s);
       if(PREPARE[s.id]){await page.evaluate(PREPARE[s.id]);await page.waitForTimeout(900)}
