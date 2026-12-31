@@ -1082,6 +1082,11 @@ Premiers pas et aides (v0.79.1-exp), 30/12/2026 :
 - Suite complète sous Linux, fichier par fichier : 2 033 tests, aucun échec, 58 ignorés (PyTorch absent ici, ou Windows seulement).
 - NON vérifié : une vraie installation, un examen et une leçon menés jusqu'au bout avec une IA sous Windows.
 
+« Discuter » (v0.80.1-exp), 31/12/2026 :
+- Panne reproduite dans Chromium avant correction : « Assistant », puis « Discuter », ne changeait rien de visible. Après : menu replié, zone de texte encadrée.
+- Vrai serveur, plus de 250 agents allumés : « Discuter avec lui » choisit bien le dernier. tests/test_discuter.py : plus de 200 agents, agent éteint signalé.
+- NON vérifié : la fenêtre Windows, et une réponse d'une vraie IA locale avec l'agent choisi.
+
 Vrai nombre de neurones (v0.80.1-exp), 31/12/2026 :
 - Chromium sans carte graphique (dessin fait par le processeur), données fictives : 46 216 neurones tous dessinés, 20 à 30 images/s ; 271 216 tous dessinés, environ 10 images/s. Clair et sombre.
 - tests/test_neural_branches.py : autant de points que de neurones, les nouveaux en doré, et les points restent dans la place de leur couche.
@@ -1097,6 +1102,6 @@ Mes fiches (v0.80.0-exp), 31/12/2026 :
 Routes d'Atlas (v0.81.0-exp), 31/12/2026 :
 - tests/test_routes.py, avec un moteur simulé : ouverture, comparaison, mise en service et annulation d'une route, réponse gardée puis oubliée, Internet évité par le petit réseau, discussion entière dont le début reste identique, aucun texte de la personne dans routes.json, arrêt général respecté.
 - Chromium, données fictives : panneau « Routes d'Atlas » et points jaune citron de Neural Live, thèmes clair et sombre.
-- Suite complète sous Linux, fichier par fichier : 2 068 tests, aucun échec (PyTorch absent ici, tests propres à Windows ignorés).
+- Suite complète sous Linux, fichier par fichier : 2 073 tests, aucun échec (PyTorch absent ici, tests propres à Windows ignorés).
 - Vrai Ollama sous Linux, sans carte graphique, qwen3:0.6b, une discussion de 32 questions dont les consignes changent à chaque fois (consignes d'exemple) : Atlas a ouvert « Début gardé » seul, l'a comparée sur 12 réponses, puis l'a mise en service. Lecture médiane : environ 10 s avant, 3,5 s avec. Quand les consignes ne changent pas, le chemin habituel est déjà rapide et la route n'apporte rien.
 - NON vérifié : le gain sous Windows avec une carte graphique et une grande IA. Atlas le mesure sur chaque PC et annule la route si elle n'apporte rien.

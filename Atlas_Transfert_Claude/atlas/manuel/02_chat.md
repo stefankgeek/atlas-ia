@@ -116,7 +116,7 @@ Un agent est un spécialiste, un skill est une méthode. Atlas les ajoute à sa 
 Pourquoi: L'IA suit alors une vraie méthode au lieu d'improviser.
 Comment: Appuie sur « Options », sous la zone de texte. | Laisse « Agent » sur « Automatique ». | Choisis un agent précis pour l'imposer, ou « Aucun » pour t'en passer. | Décoche « Skills » pour une réponse sans méthode ajoutée.
 Exemple: Pour contrôler un formulaire, force un agent de sécurité.
-Conseil: Un agent choisi à la main apporte aussi ses skills et son IA. Pour en créer un, écris « Crée un agent qui… ».
+Conseil: Un agent choisi à la main apporte aussi ses skills et son IA. Pour en créer un, écris « Crée un agent qui… ». « Discuter avec lui », sur sa fiche ajoutée, le choisit à ta place : son nom s'affiche alors à côté d'« Options ».
 
 ## internet-chat | Recherche Internet dans le chat
 reglages: web-mode
