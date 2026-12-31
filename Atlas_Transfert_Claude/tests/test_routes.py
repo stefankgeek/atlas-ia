@@ -168,14 +168,37 @@ class ScreenTests(test_plus.Base):
         self.state.routes.open("debut", "local:8b")
         self.state.routes.open("groupe")
         for question in ("Et la multiplication ?", "Donne une méthode de calcul posé"):
-            d = self.ask(question, chat)
+            d = self.ask(question, chat, skills_mode="off")
             self.assertIn("Début gardé", d["metadata"]["routes"])
         a, b = (seen[0] for seen in self.local.seen[-2:])
         self.assertEqual(a[0], b[0])
         self.assertEqual(a[1:len(a) - 1], b[1:len(a) - 1])
         self.assertTrue(b[-1]["content"].rstrip().endswith("posé") or "Donne une méthode de calcul posé" in b[-1]["content"])
-        self.assertIn("CONSIGNES D'ATLAS", b[-1]["content"])
+        # Rien ne change d'une question à l'autre : rien ne part à la fin, l'IA n'a donc rien à relire en plus.
+        self.assertNotIn("CONSIGNES D'ATLAS", a[-1]["content"])
+        with patch.object(self.state.core, "brief", lambda text: "APPAREILS : un téléphone relié."):
+            self.ask("Et une division avec des décimales ?", chat, skills_mode="off")
+        c = self.local.seen[-1][0]
+        self.assertEqual(c[0], b[0])
+        self.assertIn("CONSIGNES D'ATLAS", c[-1]["content"])
+        self.assertIn("un téléphone relié", c[-1]["content"])
         self.assertLessEqual(len(b[0]["content"]), len(head) + 50)
+
+    def test_tres_petite_ia_sans_debut_garde(self):
+        """Avec une très petite IA, la route « Début gardé » ne sert pas : elle ne doit pas s'ouvrir et bloquer les autres."""
+        r = self.state.routes
+        for model, steady in (("mini", False), ("grande", True)):
+            for _ in range(6):
+                c = Clock()
+                c.steady, c.size = steady, 1000
+                c.spent["lecture"] = 9
+                r.finish(c, model=model, follow=True)
+            self.assertEqual([x["label"] for x in r.routes.values()], ["grande"] if steady else [])
+        for _ in range(6):                                                # une autre IA n'attend pas la fin de cet essai
+            c = Clock()
+            c.size, c.spent["lecture"] = 1000, 9
+            r.finish(c, model="autre", follow=True)
+        self.assertEqual([x["label"] for x in r.routes.values()], ["grande", "autre"])
 
     def test_reponse_gardee_dans_le_chat(self):
         self.state.evolutive.config["expert_chat"] = False

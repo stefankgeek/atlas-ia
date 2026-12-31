@@ -356,7 +356,10 @@ def reply(engine, memory, chat, user, model, web_mode="off", persona="general", 
             system += "\n\nRECHERCHE DEMANDÉE : Internet est coupé pour ce message, rien n'a été cherché. Dis-le, et explique : « Options », sous la zone de texte, puis « Internet » sur « Automatique »."
     system += ("" if tiny else "\n\n" + comprehension.METHOD) + ("\n\n" + (reprise.SIMPLER_RULE + ("" if files else "\n" + reprise.NO_ORIGINAL) if simpler and not small else comprehension.MISREAD) if misread else "")
     # v0.81.0 : route « Début gardé ». Ce qui change à chaque question part à la fin, avec la demande : l'IA ne relit pas toute la discussion.
-    steady = bool(routes is not None and clock and not online and not small and not tiny and not deep and not images and not files and routes.arm("debut", model, clock))
+    steady = routes is not None and clock is not None and not (online or small or tiny or deep or images or files)
+    if clock is not None:
+        clock.steady = steady
+    steady = bool(steady and routes.arm("debut", model, clock))
     # Plafonds distincts pour conserver de la place à la question et à la réponse.
     if not online and engine:
         from .neural_live.paquets import BUS
@@ -401,8 +404,11 @@ def reply(engine, memory, chat, user, model, web_mode="off", persona="general", 
         system += "\n\n" + digest
     moving = ""
     if steady:
-        method = "\n\n" + comprehension.METHOD                # toujours pareille : elle reste au début
-        moving, system = system[len(head):].replace(method, "", 1).strip(), head + method
+        moving = system[len(head):]
+        system = head
+        for same in (comprehension.FILE_NOTE, comprehension.METHOD):          # toujours pareils : ils restent au début, sinon l'IA les relirait à chaque question
+            moving, system = moving.replace("\n\n" + same, "", 1), system + "\n\n" + same
+        moving = moving.strip()
     messages = [{"role": "system", "content": system}, *recent]
     from .files import context_block
     # Les fichiers joints passent avant la mémoire : ils sont la matière demandée par l'utilisateur.

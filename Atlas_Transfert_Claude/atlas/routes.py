@@ -49,6 +49,7 @@ class Clock:
     def __init__(self):
         self.start = self.last = time.monotonic()
         self.spent, self.arms, self.size = {}, {}, 0
+        self.steady = True                        # faux quand « Début gardé » ne peut pas servir : très petite IA, fichiers joints
 
     def mark(self, stage):
         now = time.monotonic()
@@ -145,7 +146,7 @@ class Routes:
             if cancelled:
                 self.save()
                 return
-            self.times = (self.times + [{"at": round(time.time()), "m": key(model), "f": bool(follow), "s": {k: round(v, 3) for k, v in clock.spent.items() if v >= .001}}])[-KEEP:]
+            self.times = (self.times + [{"at": round(time.time()), "m": key(model), "f": bool(follow and clock.steady), "s": {k: round(v, 3) for k, v in clock.spent.items() if v >= .001}}])[-KEEP:]
             for ident, (use, first) in clock.arms.items():
                 r = self.routes.get(ident)
                 if not r or r["state"] not in ("essai", "active"):
@@ -188,7 +189,7 @@ class Routes:
 
     def _grow(self, model):
         """Ouvre au plus une route : celle de l'étape la plus longue parmi celles qu'Atlas sait raccourcir."""
-        if not self.on or self.halted() or any(r["state"] == "essai" for r in self.routes.values() if r["kind"] != "avance"):
+        if not self.on or self.halted() or any(r["state"] == "essai" and r["label"] in ("", model) for r in self.routes.values() if r["kind"] != "avance"):
             return
         waits = []
         for kind in ("debut", "groupe", "avance"):
