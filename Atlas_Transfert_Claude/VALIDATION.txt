@@ -1099,9 +1099,16 @@ Mes fiches (v0.80.0-exp), 31/12/2026 :
 - Suite complète sous Linux, fichier par fichier : 2 047 tests, 58 ignorés (PyTorch absent ici, ou Windows seulement). Un seul échec, une question du manuel, corrigé puis relancé.
 - NON vérifié : la rédaction d'une fiche par une vraie IA locale (le moteur est simulé dans les tests), et l'emploi d'une fiche dans une vraie réponse sous Windows.
 
+Neurones de la 3D et pause des moteurs (v0.80.2-exp), 31/12/2026 :
+- Cause vue sur un vrai PC : « database is locked » dans le journal, moteur évolutif figé depuis des heures.
+- Panne reproduite sur la 0.80.1 avec un moteur qui écrit sans arrêt : base bloquée 2 pauses sur 3. Avec la correction : 0 sur 12.
+- Même base lue par la 0.79.1, la 0.80.1 et la 0.80.2 : même nombre de réseaux et de neurones.
+- Copie d'une vraie base : 18 réseaux, 8 658 neurones dessinés ; bouton « Neurones » essayé à quatre tailles d'écran, base libre puis verrouillée.
+- Non vérifié : la reprise après une longue pause sous Windows, avec un vrai moteur.
+
 Routes d'Atlas (v0.81.0-exp), 31/12/2026 :
 - tests/test_routes.py, avec un moteur simulé : ouverture, comparaison, mise en service et annulation d'une route, réponse gardée puis oubliée, Internet évité par le petit réseau, discussion entière dont le début reste identique, aucun texte de la personne dans routes.json, arrêt général respecté.
 - Chromium, données fictives : panneau « Routes d'Atlas » et points jaune citron de Neural Live, thèmes clair et sombre.
-- Suite complète sous Linux, fichier par fichier : 2 073 tests, aucun échec (PyTorch absent ici, tests propres à Windows ignorés).
+- Suite complète sous Linux, fichier par fichier : 2 076 tests, aucun échec (PyTorch absent ici, tests propres à Windows ignorés).
 - Vrai Ollama sous Linux, sans carte graphique, qwen3:0.6b, une discussion de 32 questions dont les consignes changent à chaque fois (consignes d'exemple) : Atlas a ouvert « Début gardé » seul, l'a comparée sur 12 réponses, puis l'a mise en service. Lecture médiane : environ 10 s avant, 3,5 s avec. Quand les consignes ne changent pas, le chemin habituel est déjà rapide et la route n'apporte rien.
 - NON vérifié : le gain sous Windows avec une carte graphique et une grande IA. Atlas le mesure sur chaque PC et annule la route si elle n'apporte rien.

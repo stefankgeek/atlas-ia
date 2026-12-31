@@ -558,7 +558,7 @@ class Handler(BaseHTTPRequestHandler):
             elif path == "/api/neural":
                 q=lambda k,d="":query.get(k,[d])[0]
                 from . import interface
-                self.json({**self.state.neural_live.view(int(q("after","0")),int(q("version","-1")),q("selected"),q("opened"),q("density"),q("cards")),"theme":interface.look(interface.load(self.state.path))})
+                self.json({**self.state.neural_live.view(int(q("after","0")),int(q("version","-1")),q("selected"),q("opened"),q("density")),"theme":interface.look(interface.load(self.state.path))})
             elif path == "/api/neural/titre":
                 self.json({"titre":self.state.neural_live.title(query.get("id",[""])[0])})   # v0.78.0 : seulement quand la personne clique « Voir le titre »
             elif path == "/api/neural/find":

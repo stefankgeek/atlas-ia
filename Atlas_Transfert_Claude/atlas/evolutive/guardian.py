@@ -13,10 +13,12 @@
 import argparse
 import json
 import os
+import sqlite3
 import subprocess
 import sys
 import threading
 import time
+from contextlib import contextmanager
 from multiprocessing.connection import Listener
 from pathlib import Path
 
@@ -93,6 +95,7 @@ class Guardian:
         self.tick = tick
         self.proc = None
         self.ps = None
+        self.frozen, self.refused = {}, 0.0      # processus figés, et depuis quand la base empêche de figer
         self.state = "en veille"     # en veille, actif, en pause, arrêté, arrêt d'urgence
         self.pause_reasons = set()
         self.owner_paused = False
@@ -154,12 +157,53 @@ class Guardian:
         except psutil.Error:
             return []
 
+    @contextmanager
+    def _free_base(self):
+        """Personne n'écrit ni ne ferme la base tant que ce bloc dure ; rend False si elle est encore prise.
+
+        Un processus figé garde ses verrous. Figé pendant qu'il ferme la base, il la bloquait pour tout Atlas aussi
+        longtemps que durait la pause : plus de réseaux dans la 3D, plus de Laboratoire (v0.80.2)."""
+        c = None
+        try:
+            c = sqlite3.connect(self.store.path, timeout=.5, isolation_level=None)
+            c.execute("BEGIN IMMEDIATE")
+            free = True
+        except sqlite3.Error as exc:
+            free = "locked" not in str(exc) and "busy" not in str(exc)      # base illisible : rien à protéger, la pause passe d'abord
+        try:
+            yield free
+        finally:
+            if c:
+                c.close()
+
     def _suspend(self, flag):
-        for p in self._tree():
-            try:
-                p.suspend() if flag else p.resume()
-            except psutil.Error:
-                pass
+        """Fige ou relance les moteurs. Chacun n'est figé qu'une fois : Windows compte les demandes et en voudrait autant pour repartir."""
+        with self.lock:
+            if not flag:
+                for p in self.frozen.values():
+                    try:
+                        p.resume()
+                    except psutil.Error:
+                        pass
+                self.frozen = {}
+                return True
+            todo = [p for p in self._tree() if p.pid not in self.frozen]
+            if not todo:
+                return True
+            with self._free_base() as free:
+                if free:
+                    self.refused = 0.0
+                else:                                   # ils écrivent : on réessaie au prochain tour, sans attendre pour toujours
+                    self.refused = self.refused or time.monotonic()
+                    if time.monotonic() - self.refused < 20:
+                        return False
+                for p in todo:
+                    try:
+                        p.suspend()
+                        self.frozen[p.pid] = p
+                    except psutil.Error:
+                        pass
+            return True
 
     def _kill(self, reason, requeue=False):
         if not self.proc:

@@ -10,6 +10,7 @@ Retour au [README](../README.md).
 - **[Une IA peut les écrire](MANUEL.md#fiches-ia)** : la tienne, à partir de tes explications, ou une autre avec un prompt prêt à copier. Tu peux aussi en importer plusieurs d'un coup.
 - **Tu gardes la main** : doublons signalés, fiches reçues « à vérifier », et trois boutons pour modifier, éteindre ou supprimer.
 - **[Tous les plugins dans une seule fenêtre](MANUEL.md#plugins)** : la liste s'affiche dès l'ouverture, ceux que tu as installés en haut.
+- **Neurones de la 3D, réparés** : une pause au mauvais moment pouvait bloquer la base des réseaux et vider [Neural Live](MANUEL.md#neural-live). C'est corrigé, et le bouton « Neurones » dit ce qui se passe (0.80.2).
 
 ## Nouveautés de la 0.79 (expérimentale)
 
@@ -22,7 +23,7 @@ Retour au [README](../README.md).
 
 - **Une 3D qui vit** : dans [Neural Live](MANUEL.md#neural-live), les branches se poussent quand l'une grossit, le disque a ses boules, et le cœur d'Atlas est doré, au centre.
 - **Le chemin de ta réponse** : les skills et les fiches donnés à l'IA [s'allument l'un après l'autre](MANUEL.md#neural-live-couleurs). Anneau orange : ça attend. Rouge : c'est bloqué.
-- **Plus de skills, le lexique et l'index** : environ 600 skills dessinés, un réglage pour en voir plus ou moins, les mots liés en rose, les fiches pas encore indexées en pâle.
+- **Plus de skills, le lexique et l'index** : environ 600 skills dessinés, les mots liés en rose, les fiches pas encore indexées en pâle.
 - **Tes autres PC** : [chacun a sa propre 3D](MANUEL.md#neural-live-pc) à côté du tien. Il n'envoie que des nombres, pour ce que tu acceptes de partager. S'il reste vide, le cadre « Ressources » dit quoi faire (0.80.1).
 
 ## Nouveautés de la 0.77 (expérimentale)

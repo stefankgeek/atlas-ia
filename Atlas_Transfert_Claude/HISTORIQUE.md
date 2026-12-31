@@ -20,6 +20,17 @@ Limites : le gain dépend de ton PC et de tes discussions. Il faut plusieurs ré
 
 Code : `atlas/routes.py`, `atlas/reflexes.py`. Tests : `tests/test_routes.py`.
 
+## Nouveau v0.80.2 : les neurones d'Atlas reviennent dans la 3D
+
+- **Neurones disparus, réparé** : quand l'intelligence évolutive était mise en pause au mauvais instant, sa base restait verrouillée jusqu'à la reprise. Pendant une longue relecture de la mémoire, cela durait des heures : plus de neurones dans Neural Live, et un Laboratoire IA qui ne répondait plus. Atlas attend maintenant que la base soit libre avant de la mettre en pause.
+- **Reprise plus rapide** : sous Windows, une longue pause demandait autant de reprises que de demandes de pause. Une seule suffit maintenant.
+- **Bouton « Neurones »** : il ouvre toujours son cadre. Si les réseaux ne peuvent pas être lus, le cadre écrit pourquoi, et les derniers connus restent dessinés.
+- **Fiches mieux visibles** : dans la branche « Mémoire », celles qui attendent l'index étaient presque invisibles. Elles sont deux fois plus claires, et restent dessinées si la mémoire est occupée un instant.
+- **Un réseau abîmé n'en cache plus d'autres.**
+- **Réglage « Skills » retiré de la 3D** : « Qualité » suffit. Double-clique un thème pour en voir plus.
+
+Code : `atlas/evolutive/guardian.py`, `atlas/neural_live/carte.py`, `atlas/static/neural.js`. Tests : `tests/test_evolutive.py`, `tests/test_neural_live.py`, `tests/test_neural_branches.py`. Mode d'emploi : fiche « Atlas Neural Live ».
+
 ## Nouveau v0.80.1 : la 3D montre la réalité, les plugins dans une seule fenêtre, « Discuter » répond
 
 - **Un point pour un neurone** : avec la qualité « Maximale », Neural Live dessine tous les neurones des réseaux créés par Atlas, ici et sur les PC qui les partagent. Avant, au-delà de 12 000, un point en représentait plusieurs. Le total est écrit sous le dessin.

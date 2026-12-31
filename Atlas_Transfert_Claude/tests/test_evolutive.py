@@ -11,6 +11,7 @@ import tempfile
 import threading
 import time
 import unittest
+from contextlib import closing
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -319,6 +320,47 @@ class TestGuardian(unittest.TestCase):
         g.stop_event.set()
         th.join(10)
         self.assertEqual(state, "en pause")
+
+    def test_pause_ne_verrouille_pas_la_base(self):
+        """v0.80.2 : figé pendant qu'il écrivait ou fermait la base, le moteur la bloquait pour tout Atlas, des heures durant."""
+        import sqlite3
+        writer = [sys.executable, "-c", "import sys,sqlite3,time\nwhile True:\n  c=sqlite3.connect(sys.argv[1],timeout=30,isolation_level=None);c.execute('BEGIN EXCLUSIVE');time.sleep(.15);c.execute('COMMIT');c.close();time.sleep(.03)"]
+        from atlas.evolutive.guardian import Guardian
+        d = tempfile.mkdtemp()
+        g = Guardian(d, {"os_reserve_ram_gib": 0, "disk_reserve_gib": 0, "pause_on_battery": False}, worker_cmd=[*writer, os.path.join(d, "evolutive.sqlite3")])
+        th = threading.Thread(target=g.loop, daemon=True)
+        th.start()
+        try:
+            g.command({"cmd": "start"})
+            for _ in range(6):
+                for _ in range(100):
+                    if g.state == "actif" and not g.frozen:
+                        break
+                    time.sleep(.1)
+                time.sleep(.3)
+                g.command({"cmd": "pause"})
+                for _ in range(100):
+                    if g.frozen:
+                        break
+                    time.sleep(.1)
+                self.assertTrue(g.frozen, "le moteur doit finir par être figé")
+                with closing(sqlite3.connect(g.store.path, timeout=1, isolation_level=None)) as c:
+                    c.execute("BEGIN IMMEDIATE")
+                    c.execute("ROLLBACK")
+                g.command({"cmd": "resume"})
+        finally:
+            g.stop_event.set()
+            th.join(10)
+
+    def test_chaque_moteur_fige_une_seule_fois(self):
+        """Windows compte les demandes de pause : cinq par seconde demandaient autant de reprises."""
+        from atlas.evolutive.guardian import Guardian
+        g, calls = Guardian(tempfile.mkdtemp()), []
+        p = type("P", (), {"pid": 7, "suspend": lambda s: calls.append("pause"), "resume": lambda s: calls.append("reprise")})()
+        g._tree = lambda: [p]
+        for flag in (True, True, True, False, False, True):
+            g._suspend(flag)
+        self.assertEqual(calls, ["pause", "reprise", "pause"])
 
 
 if __name__ == "__main__":
