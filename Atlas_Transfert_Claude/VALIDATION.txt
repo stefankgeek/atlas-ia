@@ -1134,3 +1134,9 @@ Toute la mémoire en 3D (v0.84.0-exp), 31/12/2026 :
 - Chromium sans carte graphique (dessin fait par le processeur), données fictives : 74 007 éléments de mémoire et 46 216 neurones tous dessinés, 8 à 12 images/s ; 30 images/s en qualité Auto. Clair et sombre.
 - tests/test_neural_branches.py : éléments dessinés et nuages donnent exactement le nombre de lignes de la mémoire ; aucun titre n'est envoyé.
 - NON vérifié : une vraie carte graphique, une vraie grande mémoire.
+
+Tous les essais en 3D (v0.85.0-exp), 31/12/2026 :
+- Chromium sans carte graphique, base réelle de 510 réseaux (18 en service, 492 essais et anciens) : 243 638 neurones d'essais et 8 658 neurones en service, tous dessinés ; 10 images/s en « Maximale », 30 en « Auto ».
+- tests : les essais sont tous là en « Maximale », 24 sinon ; ils ne retirent aucun point aux réseaux en service. outils/essai_3d.py le vérifie aussi avant chaque publication.
+- NON vérifié : une vraie carte graphique.
+- Suite complète sous Linux : 2 118 tests, 59 ignorés, aucun échec.

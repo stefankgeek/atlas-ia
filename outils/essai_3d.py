@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / "Atlas_Transfert_Claude"
 API = "https://api.github.com/repos/stefankgeek/atlas-ia/releases?per_page=20"
 NETS, NOTES = 40, 300
+TRIES = 40                                    # plus que les 24 montrés hors « Maximale »
 BRANCHES = {"coeur": "cœur", "appr": "apprentissage", "skills": "skills et agents"}
 SEED = f"""
 import json, sys, time
@@ -29,7 +30,7 @@ from atlas.memory import Memory
 from pathlib import Path
 data = Path(sys.argv[1]); (data / "evolutive").mkdir(parents=True, exist_ok=True)
 s, m = Store(data / "evolutive" / "evolutive.sqlite3"), Memory(data / "atlas.sqlite3")
-for i in range({NETS} + 10):                   # dix essais non retenus : ils vont dans « Apprentissage »
+for i in range({NETS} + {TRIES}):              # essais non retenus : ils vont dans « Apprentissage »
     layers = [{{"op": "embed_octets", "dim": 8}}, {{"op": "dense", "dim": 64 + i}}, {{"op": "résiduel", "corps": [{{"op": "dense", "dim": 32}}]}}]
     s.execute("INSERT INTO networks(name,domain,hash,version,spec,params,state,metrics,path,parent,origin,created) VALUES(?,?,?,1,?,1000,?,'{{}}','',NULL,'usine',?)",
               (f"essai{{i}}", f"essai{{i}}", f"h{{i}}", json.dumps({{"nom": "essai", "couches": layers}}), "actif" if i < {NETS} else "rejeté", time.time() - i * 9000))
@@ -100,7 +101,7 @@ class Atlas:
             d = self.view()
             facts = [n for n in d["nodes"] if n[2] == "Catégorie de fiches"]
             births = d.get("births") or {}
-            seen = {"réseaux": births.get("nets", 0), "neurones": births.get("neurons", 0), "catégories de fiches": len(facts), "fiches": sum(n[2] == "Note" for n in d["nodes"]), **{name: sum(n[1] == key for n in d["nodes"]) for key, name in BRANCHES.items()}}
+            seen = {"réseaux": births.get("nets", 0), "neurones": births.get("neurons", 0), "catégories de fiches": len(facts), "fiches": sum(n[2] == "Note" for n in d["nodes"]), "essais": sum(n[2] == "Essai non retenu" for n in d["nodes"]), **{name: sum(n[1] == key for n in d["nodes"]) for key, name in BRANCHES.items()}}
             if births.get("ready") and facts and seen["skills et agents"]:
                 break
             time.sleep(1)
@@ -132,8 +133,8 @@ def browser(atlas, data):
             page.get_by_role("button", name=name, exact=True).first.click(timeout=10000)
             page.wait_for_timeout(700)
         opened()
-        drawn = page.evaluate("()=>{const v=[...NeuralLive.feed.views].find(v=>!v.mini);return {points:v.cells.data.length/4,each:v.cells.each,own:v.cells.own}}")
-        check("les neurones sont dessinés", drawn["points"] > 0 and drawn["own"] > 0, drawn)
+        drawn = page.evaluate("()=>{const v=[...NeuralLive.feed.views].find(v=>!v.mini);return {points:v.cells.data.length/4,each:v.cells.each,own:v.cells.own,tried:v.cells.tried}}")
+        check("les neurones sont dessinés", drawn["points"] > 0 and drawn["own"] > 0 and drawn["tried"] > 0, drawn)
         for lock in (None, sqlite3.connect(data / "evolutive" / "evolutive.sqlite3", isolation_level=None)):
             if lock:                                # comme un moteur figé au mauvais moment
                 lock.execute("PRAGMA locking_mode=EXCLUSIVE")
@@ -174,6 +175,7 @@ def main(archive=None):
             print("Après :", now, after, flush=True)
             check("rien ne manque en base", all(now[k] >= base[k] for k in base))
             check("mêmes réseaux et neurones dans la 3D", (after["réseaux"], after["neurones"]) == (before["réseaux"], before["neurones"]))
+            check("tous les essais sont montrés en « Maximale »", after["essais"] == TRIES, after["essais"])
             check("aucune branche ne se vide", all(after[k] >= before[k] > 0 for k in ("catégories de fiches", "fiches", *BRANCHES.values())))
             browser(a, data)
     print("La 3D n'a rien perdu.")

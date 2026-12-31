@@ -260,14 +260,18 @@ console.log(JSON.stringify({small,big,back,a,b,c,start,end}));
 const list=[node("n","coeur",-1,0),{...node("n:0","coeur",0,1),neurons:5000,fresh:120},{...node("n:1","coeur",0,1),neurons:64},node("dev:b","pcs",-1,0),node("dev:b/coeur","pcs",3,1)];list[0].neurons=5064;
 f.nodes=list.map((n,i)=>({...n,i,kids:[]}));f.index=new Map(f.nodes.map(n=>[n.id,n]));for(const n of f.nodes)if(n.p>=0)f.nodes[n.p].kids.push(n.i);f.grains={4:[3000,3000]};f.layout();
 const tell=c=>({each:c.each,total:c.total,own:c.own,away:c.away,points:c.data.length/4,gold:c.data.filter((v,i)=>i%4===3&&v>.5).length,bad:c.data.some(v=>!Number.isFinite(v)),far:Math.max(...Array.from({length:5000},(_,i)=>Math.hypot(...c.data.subarray(i*4,i*4+3)))),R:f.nodes[1].R});
-console.log(JSON.stringify([tell(f.neurons(300000,true)),{...tell(f.neurons(1000,false)),far:0}]))"""
+const said=[tell(f.neurons(300000,true)),{...tell(f.neurons(1000,false)),far:0}];
+list.push(node("evo:dnge","appr",-1,0),{...node("vieux","appr",5,1),neurons:2500});f.nodes=list.map((n,i)=>({...n,i,kids:[]}));f.index=new Map(f.nodes.map(n=>[n.id,n]));for(const n of f.nodes)if(n.p>=0)f.nodes[n.p].kids.push(n.i);f.layout();
+const c=f.neurons(300000,true);said.push({...tell(c),far:0,tried:c.tried,triesEach:c.triesEach});console.log(JSON.stringify(said))"""
         out = subprocess.run(["node", "-e", code, str(test_neural_live.STATIC / "neural.js")], capture_output=True, text=True, timeout=60)
         self.assertEqual(out.returncode, 0, out.stderr[-2000:])
-        real, part = json.loads(out.stdout)
+        real, part, more = json.loads(out.stdout)
         self.assertEqual((real["each"], real["points"], real["own"], real["away"], real["gold"], real["bad"]), (1, 8064, 5064, 3000, 120, False))
         self.assertLessEqual(real["far"], real["R"] + .01)                 # les points restent dans la place prévue pour la couche
         self.assertEqual((part["each"], part["own"], part["away"]), (6, 5064, 3000))
         self.assertLess(part["points"], 1000)
+        # v0.85.0 : les essais ont leur part, et ne changent rien au compte des réseaux en service.
+        self.assertEqual((more["own"], more["away"], more["each"], more["tried"], more["triesEach"], more["points"], more["bad"]), (5064, 3000, 1, 2500, 1, 10564, False))
 
 
 if __name__ == "__main__":

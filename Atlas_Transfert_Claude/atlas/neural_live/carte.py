@@ -34,7 +34,7 @@ CARDS = {"low": (150, 400), "medium": (600, 1000), "high": (900, 1500), "max": (
 WORDS = {"low": 80, "medium": 200, "high": 320, "max": 500, "auto": 200}       # mots du lexique dessinés
 TRAIL = 600                 # secondes pendant lesquelles les éléments d'une réponse restent dessinés
 YOUNG = 86400               # un neurone est « nouveau » pendant 24 heures
-TRIES = 24                  # derniers essais non retenus ou remplacés, montrés en retrait
+TRIES, ALL_TRIES = 24, 3000     # essais non retenus ou remplacés, montrés en retrait : les derniers, ou tous en « Maximale »
 HIDDEN = re.compile(r"^(sqlite_|pieces_fts|local_index_meta)")
 UNKNOWN = "non mesurable"
 
@@ -282,7 +282,7 @@ class Live:
         store = self.state.evolutive.store
         fields, since = "id,name,domain,version,params,state,origin,created,parent,spec,metrics", time.time() - YOUNG
         # Tous ceux en service, même anciens : les essais non retenus, plus nombreux, ne doivent pas les pousser dehors.
-        nets = store.rows(f"SELECT {fields} FROM networks WHERE state='actif' ORDER BY id DESC") + store.rows(f"SELECT {fields} FROM networks WHERE state!='actif' ORDER BY id DESC LIMIT {TRIES}")
+        nets = store.rows(f"SELECT {fields} FROM networks WHERE state='actif' ORDER BY id DESC") + store.rows(f"SELECT {fields} FROM networks WHERE state!='actif' ORDER BY id DESC LIMIT {ALL_TRIES if self.density == 'max' else TRIES}")
         tasks = store.rows("SELECT id,kind,state,updated,payload FROM tasks WHERE state IN ('running','queued') ORDER BY id LIMIT 30")
         try:
             usage = expertise.stats(store)
@@ -1093,6 +1093,8 @@ class Live:
             if density in DENSITY and density != self.density:
                 self.density = density
                 self.slow.pop("base", None)
+                if "networks" in self.slow:                 # relus tout de suite, sans faire disparaître ceux qu'on voit
+                    self.slow["networks"] = (float("-inf"), self.slow["networks"][1])
                 self.at = None
             self.open = {k: t for k, t in self.open.items() if time.monotonic() - t < WATCHED}
             if opened:
