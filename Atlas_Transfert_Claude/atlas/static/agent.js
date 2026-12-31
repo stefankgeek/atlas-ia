@@ -488,10 +488,10 @@ function subjectLine(msg,r){
 (()=>{
   let page=null,wait=null;
   const ask=save=>plus("partage",{chat:state.chat,hide:$("share-hide").checked,names:$("share-names").value,save});
-  const load=()=>attempt("share-text",async()=>{page=await ask(false);const view=await api("/api/artifacts",{kind:"html",content:page.html,title:"Partage"});$("share-view").src=view.url||"/artifact/"+view.id;$("share-text").textContent=plural(page.messages,"message")+", "+plural(page.hidden,"passage caché","passages cachés")+". Relis avant d'envoyer."});
-  $("share").onclick=()=>{$("share-dialog").showModal();load()};$("share-hide").onchange=load;$("share-names").addEventListener("input",()=>{clearTimeout(wait);wait=setTimeout(load,500)});
-  $("share-save").onclick=()=>attempt("share-text",async()=>{const r=await ask(true);$("share-text").textContent="Page enregistrée : "+r.path});
-  $("share-download").onclick=()=>attempt("share-text",async()=>{page=await ask(false);downloadBlob(page.name,new Blob([page.html],{type:"text/html"}))});
+  const load=()=>attempt("chat-share-text",async()=>{page=await ask(false);const view=await api("/api/artifacts",{kind:"html",content:page.html,title:"Partage"});$("share-view").src=view.url||"/artifact/"+view.id;$("chat-share-text").textContent=plural(page.messages,"message")+", "+plural(page.hidden,"passage caché","passages cachés")+". Relis avant d'envoyer."});
+  $("share").onclick=()=>{$("chat-share-dialog").showModal();load()};$("share-hide").onchange=load;$("share-names").addEventListener("input",()=>{clearTimeout(wait);wait=setTimeout(load,500)});
+  $("share-save").onclick=()=>attempt("chat-share-text",async()=>{const r=await ask(true);$("chat-share-text").textContent="Page enregistrée : "+r.path});
+  $("share-download").onclick=()=>attempt("chat-share-text",async()=>{page=await ask(false);downloadBlob(page.name,new Blob([page.html],{type:"text/html"}))});
 })();
 
 // --- Connecteurs en ligne et packs

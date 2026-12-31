@@ -1,5 +1,6 @@
 """v0.18.0 : guide « Premiers pas ». Moteur local et hébergeur simulés."""
 import json
+import re
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -145,6 +146,32 @@ class GuideTests(ServerBase):
         block = js.split("guide « Premiers pas »")[1]
         for name in STEPS:
             self.assertIn(name + "(s)", block)
+
+    def test_memoire_et_nouveautes(self):
+        """v0.79.1 : la mémoire est vide au départ, et les accès, l'écran, les plugins et la 3D ont leur place."""
+        block = (STATIC / "app.js").read_text(encoding="utf-8").split("guide « Premiers pas »")[1].split("manuel intégré")[0]
+        self.assertIn("la mémoire d'Atlas est vide au départ", block)
+        html = (STATIC / "index.html").read_text(encoding="utf-8")
+        for name in ("memory-open", "site-open", "learning-open", "savoir-open", "access-open", "plugins-open", "neural-open"):
+            self.assertIn(f'"{name}"', block)
+            self.assertIn(f'id="{name}"', html)
+        self.assertIn("Voir l'écran", block)
+
+
+class Aides(unittest.TestCase):
+    """v0.79.1 : le vrai clic sur chaque « i » est dans outils/essai_aides.js."""
+
+    def setUp(self):
+        self.html, self.js = ((STATIC / n).read_text(encoding="utf-8") for n in ("index.html", "app.js"))
+
+    def test_identifiants_uniques(self):
+        ids = re.findall(r'\sid="([^"]+)"', self.html)
+        self.assertEqual({i for i in ids if ids.count(i) > 1}, set())
+
+    def test_chaque_i_a_son_texte(self):
+        texts = self.js.split("const INFOS={")[1].split("\n};")[0]
+        known = set(re.findall(r'(?m)^  "?([\w-]+)"?:"', texts))
+        self.assertEqual(set(re.findall(r'data-info="([^"]+)"', self.html)) - known, set())
 
 
 if __name__ == "__main__":

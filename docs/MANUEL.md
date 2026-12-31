@@ -55,14 +55,15 @@ Le guide « Premiers pas » t'emmène en six étapes : installer une IA, choisir
 - Ouvre « Paramètres », puis « Premiers pas ».
 - Suis l'étape affichée, ou appuie sur « Passer cette étape ».
 - Reviens quand tu veux : Atlas retient ce qui est déjà fait.
+- La dernière page range la suite en quatre thèmes : remplir sa mémoire, le laisser agir sur ton PC, créer avec lui, voir et régler ce qu'il fait. Appuie sur un titre pour l'ouvrir.
 
 **Exemple** : Sur un PC neuf, commence par l'étape 1. Les étapes 5 et 6 ont besoin d'une IA installée.
 
-**Conseil** : Si l'autonomie locale est active dans « Mode Professeur », l'étape 6 marche sans objectif et sans IA en ligne.
+**Conseil** : L'IA a des connaissances générales, mais la mémoire d'Atlas est vide au départ : il ne connaît ni toi, ni tes sujets. Donne-lui des documents, des sites et des corrections. Si l'autonomie locale est active dans « Mode Professeur », l'étape 6 marche sans objectif et sans IA en ligne.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/premiers-pas.webp" alt="Capture : Par où commencer ?" width="264">
 
-Voir aussi : [Tout installer en une fois](#tout-installer) · [Choisir et installer une IA locale](#catalogue) · [Le niveau : Normal, Non censuré ou Extrême](#non-censure) · [Les objectifs](#objectifs)
+Voir aussi : [Tout installer en une fois](#tout-installer) · [Choisir et installer une IA locale](#catalogue) · [Comment Atlas apprend vraiment](#facons-apprendre) · [Importer des documents](#importer-documents) · [Donner à Atlas l'accès total au PC](#acces-total) · [Les plugins d'Atlas](#plugins)
 
 <a name="menu"></a>
 ### Où se trouve chaque outil ?
