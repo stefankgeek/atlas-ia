@@ -331,7 +331,7 @@ mots: neural live autre pc ordinateur deuxième second pc relié mini-datacenter
 voir: neural-live partage-choix savoir-partage noyau
 Chaque PC relié apparaît à côté du tien, avec sa propre petite 3D : processeur, carte graphique, neurones, mémoire, skills et lexique.
 Pourquoi: Tu vois lequel travaille, et les boules quand ils partagent.
-Comment: Relie tes PC dans « Mes appareils », puis choisis ce qu'ils partagent. | Le cadre « Ressources » s'ouvre tout seul la première fois. | Un bloc par PC : « En ligne », « Au travail » ou « Éteint ». Clique un bloc pour aller à sa 3D. | Double-clique ce PC pour voir ses cœurs, ses thèmes de skills et ses types de fiches. | Un PC éteint devient gris et garde sa dernière 3D connue.
+Comment: Relie tes PC dans « Mes appareils », puis choisis ce qu'ils partagent. | Le cadre « Ressources » s'ouvre tout seul la première fois. | Un bloc par PC : « En ligne », « Au travail » ou « Éteint ». Clique un bloc pour aller à sa 3D. | Double-clique ce PC pour voir ses cœurs, ses thèmes de skills et ses types de fiches. | Un PC éteint devient gris et garde sa dernière 3D connue. | « 3D vide » dans son bloc : la phrase dit quoi faire. Le plus souvent, il faut répondre à la question du partage sur les deux PC.
 Exemple: « PC-salon · Au travail », avec une carte graphique à 71 %.
 Conseil: Un PC n'envoie que des nombres et des noms de thèmes. Jamais une discussion, un titre, un mot du lexique ou le contenu d'une fiche. Un type que tu ne partages pas n'est pas envoyé, même en nombre ; si tu ne partages rien, rien ne part. Il faut Atlas 0.78 ou plus sur chaque PC. Chaque PC voit ceux auxquels il est relié directement. La 3D de l'autre est mise à jour toutes les cinq secondes quand quelqu'un la regarde, sinon toutes les minutes.
 

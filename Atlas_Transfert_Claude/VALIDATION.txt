@@ -1072,6 +1072,12 @@ Premiers pas et aides (v0.79.1-exp), 30/12/2026 :
 - Suite complète sous Linux, fichier par fichier : 2 033 tests, aucun échec, 58 ignorés (PyTorch absent ici, ou Windows seulement).
 - NON vérifié : une vraie installation, un examen et une leçon menés jusqu'au bout avec une IA sous Windows.
 
+3D des autres PC (v0.79.2-exp), 31/12/2026 :
+- Deux Atlas complets reliés sur la même machine. Avant : un PC avec batterie n'avait qu'un point, sans neurones. Après : ses neurones s'affichent dans les deux sens.
+- Sans réponse à la question du partage : rien ne part, et le cadre « Ressources » dit quoi faire (Chromium, données fictives).
+- tests/test_partage.py : PC fixe et portable, cinq raisons d'une 3D vide.
+- NON vérifié : deux vrais PC sous Windows.
+
 Mes fiches (v0.80.0-exp), 31/12/2026 :
 - tests/test_fiches.py : fiche relue sans perte, réponses d'autres IA sous cinq formes, plusieurs fiches dans un texte, code gardé, doublons, fiche retrouvée dès l'enregistrement puis plus du tout une fois éteinte ou supprimée, marque « à vérifier » transmise à l'IA et exclue de l'entraînement, documents et fiches d'Atlas jamais touchés par ces boutons.
 - Chromium en 1 280, 390 et 320 pixels : créer, copier un prompt, coller, importer, comparer, vérifier, éteindre, modifier, supprimer. Aucune erreur de page, aucun débordement.

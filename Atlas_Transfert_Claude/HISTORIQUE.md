@@ -19,6 +19,15 @@ Limites : une IA qui rédige peut se tromper, relis avant d'enregistrer. Tes fic
 
 Code : `atlas/fiches.py`, `atlas/static/fiches.js`. Tests : `tests/test_fiches.py`.
 
+## Nouveau v0.79.2 : la 3D de tes autres PC
+
+- **Corrigé** : un PC portable, ou un PC fixe avec un onduleur, n'avait pas sa 3D. Il a maintenant ses neurones, sa mémoire et ses skills comme les autres.
+- **« 3D vide » expliqué** : dans « Ressources », le bloc du PC dit pourquoi rien n'arrive et quoi faire. Le plus souvent, il faut répondre à la question du partage sur les deux PC.
+
+Limites : la 0.79.2 est utile sur le PC où tu regardes la 3D. Les autres peuvent rester en 0.78 ou plus.
+
+Code : `atlas/neural_live/carte.py`, `atlas/parc/echange.py`, `atlas/static/neural.js`. Tests : `tests/test_partage.py`. Mode d'emploi : fiche « Neural Live : voir tes autres PC en 3D ».
+
 ## Nouveau v0.79.1 : Premiers pas et aides
 
 - **La mémoire est vide au départ** : le guide le dit dès la première étape, et montre comment la remplir : documents, sites, Internet, bibliothèques, corrections.
