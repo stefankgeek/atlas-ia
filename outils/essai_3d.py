@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / "Atlas_Transfert_Claude"
 API = "https://api.github.com/repos/stefankgeek/atlas-ia/releases?per_page=20"
 NETS, NOTES = 40, 300
+BRANCHES = {"coeur": "cœur", "appr": "apprentissage", "skills": "skills et agents"}
 SEED = f"""
 import json, sys, time
 from atlas.evolutive.store import Store
@@ -28,10 +29,10 @@ from atlas.memory import Memory
 from pathlib import Path
 data = Path(sys.argv[1]); (data / "evolutive").mkdir(parents=True, exist_ok=True)
 s, m = Store(data / "evolutive" / "evolutive.sqlite3"), Memory(data / "atlas.sqlite3")
-for i in range({NETS}):
+for i in range({NETS} + 10):                   # dix essais non retenus : ils vont dans « Apprentissage »
     layers = [{{"op": "embed_octets", "dim": 8}}, {{"op": "dense", "dim": 64 + i}}, {{"op": "résiduel", "corps": [{{"op": "dense", "dim": 32}}]}}]
-    s.execute("INSERT INTO networks(name,domain,hash,version,spec,params,state,metrics,path,parent,origin,created) VALUES(?,?,?,1,?,1000,'actif','{{}}','',NULL,'usine',?)",
-              (f"essai{{i}}", f"essai{{i}}", f"h{{i}}", json.dumps({{"nom": "essai", "couches": layers}}), time.time() - i * 9000))
+    s.execute("INSERT INTO networks(name,domain,hash,version,spec,params,state,metrics,path,parent,origin,created) VALUES(?,?,?,1,?,1000,?,'{{}}','',NULL,'usine',?)",
+              (f"essai{{i}}", f"essai{{i}}", f"h{{i}}", json.dumps({{"nom": "essai", "couches": layers}}), "actif" if i < {NETS} else "rejeté", time.time() - i * 9000))
 for i in range({NOTES}):
     m.add_note(f"Fiche d'essai {{i}}", f"Texte fabriqué numéro {{i}}.", ("note", "cours", "web")[i % 3])
 """
@@ -99,7 +100,7 @@ class Atlas:
             d = self.view()
             facts = [n for n in d["nodes"] if n[2] == "Catégorie de fiches"]
             births = d.get("births") or {}
-            seen = {"réseaux": births.get("nets", 0), "neurones": births.get("neurons", 0), "catégories de fiches": len(facts), "skills et agents": sum(n[1] == "skills" for n in d["nodes"])}
+            seen = {"réseaux": births.get("nets", 0), "neurones": births.get("neurons", 0), "catégories de fiches": len(facts), **{name: sum(n[1] == key for n in d["nodes"]) for key, name in BRANCHES.items()}}
             if births.get("ready") and facts and seen["skills et agents"]:
                 break
             time.sleep(1)
@@ -173,7 +174,7 @@ def main(archive=None):
             print("Après :", now, after, flush=True)
             check("rien ne manque en base", all(now[k] >= base[k] for k in base))
             check("mêmes réseaux et neurones dans la 3D", (after["réseaux"], after["neurones"]) == (before["réseaux"], before["neurones"]))
-            check("fiches et skills toujours dans la 3D", all(after[k] >= before[k] for k in ("catégories de fiches", "skills et agents")))
+            check("aucune branche ne se vide", all(after[k] >= before[k] > 0 for k in ("catégories de fiches", *BRANCHES.values())))
             browser(a, data)
     print("La 3D n'a rien perdu.")
 
