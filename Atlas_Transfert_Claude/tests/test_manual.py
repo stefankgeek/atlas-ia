@@ -99,7 +99,7 @@ class ServerTests(ServerBase):
 
 class AideGithubTests(unittest.TestCase):
     def test_aide_a_jour(self):
-        """README et docs/MANUEL.md suivent le manuel. Ignoré dans une version installée : ces fichiers restent sur GitHub."""
+        """docs/FONCTIONS.md et docs/MANUEL.md suivent le manuel. Ignoré dans une version installée : ces fichiers restent sur GitHub."""
         import importlib.util
         tool = Path(__file__).resolve().parents[2] / "outils" / "aide_github.py"
         if not tool.is_file():
