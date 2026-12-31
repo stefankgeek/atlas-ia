@@ -1,9 +1,9 @@
 """Écrit l'aide lisible sur GitHub à partir du code : python outils/aide_github.py [--verifier]
 
 - ``docs/MANUEL.md`` : toutes les fiches du manuel intégré (``atlas/manuel``), avec leurs captures, puis le lexique ;
-- ``README.md`` : la liste des hébergeurs en ligne, entre les deux repères « hebergeurs ».
+- ``docs/FONCTIONS.md`` : la liste des hébergeurs en ligne, entre les deux repères « hebergeurs ».
 
-``--verifier`` ne modifie rien et échoue si un fichier est en retard, ou si une fiche n'est pas citée dans le README.
+``--verifier`` ne modifie rien et échoue si un fichier est en retard, ou si une fiche n'est pas citée dans docs/FONCTIONS.md.
 """
 import re
 import sys
@@ -16,7 +16,7 @@ from PIL import Image  # noqa: E402
 from atlas.connexions import CONNEXIONS  # noqa: E402
 from atlas.manual import manual  # noqa: E402
 
-MANUAL, README = ROOT / "docs" / "MANUEL.md", ROOT / "README.md"
+MANUAL, FEATURES = ROOT / "docs" / "MANUEL.md", ROOT / "docs" / "FONCTIONS.md"
 IMAGES = "../Atlas_Transfert_Claude/atlas/static"
 START, END = "<!-- hebergeurs : écrit par outils/aide_github.py -->", "<!-- /hebergeurs -->"
 
@@ -76,24 +76,24 @@ def hosts():
     return "\n".join(out)
 
 
-def readme(current):
+def features(current):
     before, _, rest = current.partition(START)
     _, found, after = rest.partition(END)
     if not found:
-        raise ValueError("Repères « hebergeurs » introuvables dans README.md.")
+        raise ValueError("Repères « hebergeurs » introuvables dans docs/FONCTIONS.md.")
     return f"{before}{START}\n{hosts()}\n{END}{after}"
 
 
 def problems():
     out = []
-    current = README.read_text(encoding="utf-8")
+    current = FEATURES.read_text(encoding="utf-8")
     if not MANUAL.is_file() or MANUAL.read_text(encoding="utf-8") != manual_page():
         out.append("docs/MANUEL.md n'est plus à jour : lance python outils/aide_github.py")
-    if current != readme(current):
-        out.append("La liste des hébergeurs du README n'est plus à jour : lance python outils/aide_github.py")
-    missing = [i for i in manual().sheets if f"docs/MANUEL.md#{i})" not in current]
+    if current != features(current):
+        out.append("La liste des hébergeurs de docs/FONCTIONS.md n'est plus à jour : lance python outils/aide_github.py")
+    missing = [i for i in manual().sheets if f"](MANUEL.md#{i})" not in current]
     if missing:
-        out.append("Fonctions absentes du README : " + ", ".join(missing))
+        out.append("Fonctions absentes de docs/FONCTIONS.md : " + ", ".join(missing))
     return out
 
 
@@ -101,7 +101,7 @@ def main():
     if "--verifier" not in sys.argv[1:]:
         MANUAL.parent.mkdir(exist_ok=True)
         MANUAL.write_text(manual_page(), encoding="utf-8", newline="\n")
-        README.write_text(readme(README.read_text(encoding="utf-8")), encoding="utf-8", newline="\n")
+        FEATURES.write_text(features(FEATURES.read_text(encoding="utf-8")), encoding="utf-8", newline="\n")
     found = problems()
     print("\n".join(found) or "Aide GitHub à jour.")
     return 1 if found else 0
