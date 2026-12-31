@@ -6,6 +6,16 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.80.1 : la 3D montre la réalité
+
+- **Un point pour un neurone** : avec la qualité « Maximale », Neural Live dessine tous les neurones des réseaux créés par Atlas, ici et sur les PC qui les partagent. Avant, au-delà de 12 000, un point en représentait plusieurs. Le total est écrit sous le dessin.
+- **La 3D de tes autres PC, corrigée** : un PC portable, ou un PC fixe avec un onduleur, n'avait pas ses neurones, sa mémoire et ses skills.
+- **« 3D vide » expliqué** : dans « Ressources », le bloc du PC dit pourquoi rien n'arrive et quoi faire. Le plus souvent, il faut répondre à la question du partage sur les deux PC.
+
+Limites : au-delà de 300 000 neurones, ou sans carte graphique, un point en représente plusieurs. Une grande IA de chat garde ses couches et ses experts : ses neurones sont trop nombreux pour être dessinés un par un. Les autres PC peuvent rester en 0.78 ou plus.
+
+Code : `atlas/neural_live/carte.py`, `atlas/parc/echange.py`, `atlas/static/neural.js`. Tests : `tests/test_partage.py`, `tests/test_neural_branches.py`. Mode d'emploi : fiches « Atlas Neural Live » et « voir tes autres PC en 3D ».
+
 ## Nouveau v0.79.1 : Premiers pas et aides
 
 - **La mémoire est vide au départ** : le guide le dit dès la première étape, et montre comment la remplir : documents, sites, Internet, bibliothèques, corrections.

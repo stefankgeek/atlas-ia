@@ -190,6 +190,19 @@ class Exchange:
         if now - ((self.links.get(link, {}).get("carte") or {}).get("quand") or 0) > MAP_SAVED:        # gardée pour montrer un PC éteint, en gris
             self.note(link, carte={**card, "quand": now})
 
+    def why_empty(self, link):
+        """Pourquoi la 3D de ce PC est vide, et quoi faire (v0.79.2)."""
+        mine, theirs = self.choice(link), self.links.get(link, {}).get("choix")
+        if isinstance(theirs, dict) and self.flow(link, theirs)[1]:
+            return "Elle arrive en une minute environ. Sinon, mets Atlas à jour sur ce PC : il faut la 0.78 ou plus."
+        if not mine["repondu"]:
+            return "Réponds d'abord ici : « Mes appareils », puis « Choisir ce qui est partagé »."
+        if not isinstance(theirs, dict):
+            return "Ce PC n'a pas encore donné son choix : ouvre Atlas dessus, pas seulement le programme de calcul."
+        if not theirs.get("repondu"):
+            return "Réponds aussi sur ce PC : « Mes appareils », puis « Choisir ce qui est partagé »."
+        return "Rien n'est partagé dans ce sens : coche « Donner » sur ce PC et « Recevoir » ici, pour les mêmes types."
+
     def show(self, config):
         """Échange des cartes avec le PC que celui-ci aide."""
         link, choice = appareil.Link(config["hosts"], config["port"], config["fingerprint"], config["id"], config["token"]), self.choice("chez")
