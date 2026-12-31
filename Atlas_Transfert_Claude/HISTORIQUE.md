@@ -6,6 +6,15 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.85.0 : tous les essais, avec leurs neurones
+
+- **La partie verte montre tous les essais** : avec la qualité « Maximale », chaque essai non retenu et chaque ancien réseau est dessiné avec ses neurones, un point pour un neurone. Avant, Neural Live montrait les 24 derniers, en un seul point chacun.
+- **Leur total est écrit à part sous le dessin** : « Essais ». Ils ne sont pas mélangés aux « Neurones d'Atlas », ceux des réseaux qui servent vraiment.
+- **Le cœur doré ne change pas** : ses neurones ont leur propre part, les essais ne leur prennent aucun point.
+
+Limites : dans les autres qualités, la 3D montre les 24 derniers essais, avec une partie de leurs neurones. En « Maximale », 3 000 essais au plus ; au-delà de 300 000 neurones d'essais, un point en représente plusieurs. Beaucoup d'essais ralentissent un petit PC.
+
+Code : `atlas/neural_live/carte.py`, `atlas/static/neural.js`. Tests : `tests/test_neural_live.py`, `tests/test_neural_branches.py`, `outils/essai_3d.py`. Mode d'emploi : fiche « Atlas Neural Live ».
 ## Nouveau v0.84.0 : toute la mémoire en 3D
 
 - **Un point par élément réel** : avec la qualité « Maximale », Neural Live dessine chaque fiche, note, document, souvenir, message et mot du lexique. Avant, il montrait les plus récents.

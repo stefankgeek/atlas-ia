@@ -457,6 +457,21 @@ class LiveTests(test_plus.Base):
         self.assertEqual(sum(n[2] == "Essai non retenu" for n in nodes.values()), carte.TRIES)
         self.assertEqual((d["births"]["nets"], d["births"]["fresh"]), (1, 128))
 
+    def test_maximale_montre_tous_les_essais(self):
+        """v0.85.0 : tous les essais avec leurs neurones, sans les compter parmi ceux en service."""
+        self.network("addition", [128], 60)
+        for i in range(80):
+            self.network("addition", [64], 30, "rejeté", version=i + 2)
+        old, self.live.density = self.live.density, "max"
+        try:
+            d = self.births()
+        finally:
+            self.live.density = old
+        tries = [n for n in d["nodes"] if n[2] == "Essai non retenu"]
+        self.assertEqual(len(tries), 80)
+        self.assertTrue(all(64 in n for n in tries))
+        self.assertEqual((d["births"]["nets"], d["births"]["neurons"]), (1, 128))
+
     def test_aucun_neurone_le_dit(self):
         b = self.births()["births"]
         self.assertEqual((b["nets"], b["fresh"], b["rows"], b["making"]), (0, 0, [], False))

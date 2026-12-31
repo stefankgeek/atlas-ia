@@ -65,10 +65,11 @@ un premier examen et lancer une première leçon. Rien ne démarre sans un clic,
 
 La liste complète, écran par écran : [toutes les fonctions d'Atlas](docs/FONCTIONS.md).
 
-## Nouveautés de la 0.84 (expérimentale)
+## Nouveautés de la 0.85 (expérimentale)
 
-Elle réunit aussi les 0.81, 0.82 et 0.83.
+Elle réunit aussi les 0.81 à 0.84.
 
+- **Tous tes essais en 3D** : en qualité « Maximale », la partie verte montre [chaque essai et chaque ancien réseau](docs/MANUEL.md#neural-live), avec tous ses neurones.
 - **Toute ta mémoire en 3D** : en qualité « Maximale », [un point pour chaque fiche](docs/MANUEL.md#neural-live), note, message et mot du lexique. Le lexique passe en fuchsia.
 - **[Le mode « Intensif »](docs/MANUEL.md#parc-intensif)** : tes appareils reliés travaillent sans temps mort.
 - **[Demande-lui ce qu'il fait](docs/MANUEL.md#conscience)** : « Que fais-tu en ce moment ? », « Qu'as-tu fait aujourd'hui ? », « Pourquoi ça n'avance pas ? ». Il lit son état réel et ne devine rien.
