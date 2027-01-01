@@ -16,3 +16,7 @@
 .stop-all.resume{border-color:var(--accent);background:var(--accent);color:#fff}
 @media(max-width:620px){.power-profiles,.power-learn,#power-load{grid-template-columns:1fr 1fr}.power-learn,.power-plan{grid-template-columns:1fr}.power-extreme{align-items:stretch;flex-direction:column}}
 .power output{white-space:nowrap}#power-load strong{font-size:18px}
+
+.size-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px 18px}
+.size-row{display:flex;align-items:flex-end;gap:10px}.size-row .field{flex:1;margin:0}.size-row .memory-toggle{margin:0 0 2px;white-space:nowrap}
+#again-box{margin:14px 0}#again-box h4,#again-box p{margin:0 0 8px}

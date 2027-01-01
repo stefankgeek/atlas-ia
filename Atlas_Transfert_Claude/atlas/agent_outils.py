@@ -21,13 +21,13 @@ from pathlib import Path
 from . import archives
 from .assistant import calculate, clean_query
 from .files import WINDOWS_RESERVED, CannotCreate, build, extract, safe_name
+from .tailles import SIZES
 from .web import WebError, public_target, read_page, search, urls_in
 
 GROUPS = {"dossier": "Lire le dossier", "ecriture": "Modifier le dossier", "web": "Chercher et lire sur Internet", "code": "Lancer un programme dans le bac à sable",
           "commandes": "Lancer des commandes et des tests dans le dossier",
           "memoire": "Lire ma mémoire locale", "connecteurs": "Utiliser mes connecteurs", "google": "Lire Gmail, Agenda et Drive",
           "google_ecrire": "Préparer des changements dans Google", "navigateur": "Utiliser le navigateur d'Atlas", "pc": "Utiliser mes logiciels"}
-MAX_READ = 25 * 1024 * 1024
 MAX_WRITE = 2_000_000
 PAGE = 6000
 MAX_LIST = 200
@@ -43,6 +43,15 @@ RESERVED = re.compile(r"\s*(" + "|".join(map(re.escape, sorted(WINDOWS_RESERVED 
 SENSITIVE = re.compile(r"\b(achet|pay|command|valid|confirm|envoy|envoi|publi|post|suppr|effac|desinstall|desabonn|resili|sign|souscri|inscri|reserv|transf|vir(?:er|ement)|"
                        r"accept|autoris|approuv|poursuiv|termin|enregistr|formater|reinitialis|"
                        r"buy|purchase|checkout|order|submit|send|publish|delete|remove|uninstall|erase|confirm|subscribe|book|transfer|agree|allow|approve|continue|save|share|partag|ok|oui|yes)", re.I)
+
+
+def too_big(p):
+    """Raison d'un refus d'après le réglage « Taille des fichiers », ou un texte vide."""
+    try:
+        SIZES.check(p.stat().st_size, name=p.name)
+    except ValueError as exc:
+        return str(exc)
+    return ""
 
 
 class ToolError(RuntimeError):
@@ -257,8 +266,8 @@ class Folder:
     def text(self, p):
         if not p.is_file():
             raise ToolError(f"Fichier introuvable : {self.rel(p)}")
-        if p.stat().st_size > MAX_READ:
-            raise ToolError("Fichier de plus de 25 Mo : trop gros à lire.")
+        if why := too_big(p):
+            raise ToolError(why)
         try:
             return extract(p.name, p.read_bytes())
         except archives.PasswordNeeded as exc:
@@ -475,8 +484,8 @@ class Folder:
     def _source(self, p):
         if not p.is_file():
             raise ToolError(f"Fichier introuvable : {self.rel(p)}")
-        if p.stat().st_size > MAX_READ:
-            raise ToolError("Fichier de plus de 25 Mo : trop gros à lire.")
+        if why := too_big(p):
+            raise ToolError(why)
         raw = p.read_bytes()
         if b"\x00" in raw[:4096]:
             raise ToolError("Ce n'est pas un fichier texte : utilise lire_fichier.")
@@ -554,7 +563,7 @@ class Folder:
             if f == q:
                 continue
             total += f.stat().st_size
-            if total > archives.MAX_TOTAL or len(files) >= archives.MAX_ENTRIES:
+            if total > archives.unpacked() or len(files) >= archives.MAX_ENTRIES:
                 raise ToolError("Trop de fichiers pour une seule archive (200 Mo au plus) : fais-en plusieurs.")
             files.append((f.name if p.is_file() else f.relative_to(p).as_posix(), f.read_bytes()))
         if not files:
@@ -563,15 +572,15 @@ class Folder:
             data = archives.make_archive(ext, files)
         except ValueError as exc:
             raise ToolError(str(exc)) from exc
-        return self.put(q, data, archives.MAX_TOTAL + 10_000_000) + f", {len(files)} fichier(s) dedans"
+        return self.put(q, data, archives.unpacked() + 10_000_000) + f", {len(files)} fichier(s) dedans"
 
     def unpack(self, source, destination, **_):
         """Extrait une archive dans un sous-dossier. Rien n'est lancé, et aucun fichier existant n'est remplacé."""
         p, q = self.path(source), self.path(destination, new=True)
         if not p.is_file() or not archives.archive_ext(p.name):
             raise ToolError("Ce n'est pas une archive.")
-        if p.stat().st_size > MAX_READ:
-            raise ToolError("Archive de plus de 25 Mo.")
+        if why := too_big(p):
+            raise ToolError(why)
         try:
             rows, cut = archives.read_archive(p.name, p.read_bytes())
         except archives.PasswordNeeded as exc:
@@ -584,7 +593,7 @@ class Folder:
             if data is None or target.exists():
                 left.append(name)
                 continue
-            self.put(target, data, archives.MAX_MEMBER)
+            self.put(target, data, archives.unpacked())
             done.append(self.rel(target))
         return (f"{len(done)} fichier(s) extrait(s) :\n" + "\n".join(done[:60]) + ("\n…" if len(done) > 60 else "")
                 + (f"\nLaissés de côté (déjà présents, trop gros ou illisibles) : {', '.join(left[:20])}" if left else "") + (f"\n{cut}" if cut else ""))
@@ -613,8 +622,8 @@ class Folder:
             q = q / p.name
         if q.exists():
             raise ToolError(f"{self.rel(q)} existe déjà.")
-        if p.stat().st_size > MAX_READ:
-            raise ToolError("Fichier de plus de 25 Mo.")
+        if why := too_big(p):
+            raise ToolError(why)
         self._parents(q)
         self._note({"op": "cree", "path": self.rel(q), "backup": None, "sha": digest(p)})
         shutil.copy2(p, q)

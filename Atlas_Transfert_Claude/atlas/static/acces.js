@@ -26,7 +26,7 @@ const accesPc=(()=>{
     $("apprendre-pause").textContent=l.state==="pause"?"Reprendre":"Pause";$("apprendre-pause").dataset.on=l.state==="pause"?"1":"";
     const bar=$("apprendre-bar"),sheet=!l.left&&l.sheets_left;bar.classList.toggle("hidden",!busy||!l.total);bar.max=sheet?l.sheets+l.sheets_left:l.total||1;bar.value=sheet?l.sheets:l.done;
     $("apprendre-text").textContent=[l.text+(l.current&&l.state==="travail"?" : "+l.current:""),l.total?plural(l.learned,"document appris","documents appris")+", "+n(l.skipped)+" laissé(s) de côté, "+n(l.left)+" à lire. "+plural(l.sheets,"fiche écrite","fiches écrites")+(l.sheets_left?", "+n(l.sheets_left)+" à écrire":"")+(l.eta?" (environ "+Math.max(1,Math.round(l.eta/60))+" min)":"")+".":""].filter(Boolean).join(" · ");
-    for(const [id,k] of [["apprendre-code","code"],["apprendre-images","images"],["apprendre-fiches","fiches"]])$(id).checked=l.config[k];
+    for(const [id,k] of [["apprendre-code","code"],["apprendre-images","images"],["apprendre-fiches","fiches"],["apprendre-pcs","pcs"]])$(id).checked=l.config[k];
     if(document.activeElement!==$("apprendre-max"))$("apprendre-max").value=l.config.max;
     const box=$("apprendre-left");box.classList.toggle("hidden",!l.files.length);box.querySelector("summary").textContent="Fichiers laissés de côté ("+n(l.skipped)+")";
     if(!box.open)box.querySelector("ul").replaceChildren(...l.why.map(w=>el("li","",w.motif+" : "+n(w.count))),...l.files.map(f=>el("li","",f.path+" · "+f.motif)));
@@ -74,6 +74,9 @@ const accesPc=(()=>{
   $("acces-form").addEventListener("submit",async e=>{e.preventDefault();if(await post("add",{path:$("acces-path").value}))$("acces-path").value=""});
   $("apprendre-start").onclick=act("apprendre",{});$("apprendre-stop").onclick=act("stop",{});$("apprendre-pause").onclick=act("pause",()=>({paused:!$("apprendre-pause").dataset.on}));
   for(const [id,k] of [["apprendre-code","code"],["apprendre-images","images"],["apprendre-fiches","fiches"]])$(id).onchange=()=>post("config",{[k]:$(id).checked});
+  $("apprendre-pcs").onchange=()=>{const on=$("apprendre-pcs").checked;
+    if(on&&!confirm("Laisser tes PC reliés aider ?\n\nLe texte de tes documents sera envoyé à tes PC du Mini-datacenter, par la liaison chiffrée, pour écrire leurs fiches. Jamais à un téléphone ni à un service en ligne.")){$("apprendre-pcs").checked=false;return}
+    post("config",{pcs:on})};
   $("apprendre-max").onchange=()=>post("config",{max:Number($("apprendre-max").value)});
   $("ranger-form").addEventListener("submit",e=>{e.preventDefault();planId="";post("ranger",{path:$("ranger-folder").value,deep:$("ranger-deep").checked})});$("ranger-stop").onclick=act("ranger/stop",{});
   let wait=null;$("journal-query").oninput=()=>{clearTimeout(wait);wait=setTimeout(()=>journal().catch(dialogError),300)};$("journal-panel").addEventListener("toggle",()=>{if($("journal-panel").open)journal().catch(dialogError)});

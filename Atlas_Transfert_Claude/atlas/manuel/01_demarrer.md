@@ -79,6 +79,19 @@ Comment: Ouvre « Paramètres », puis « Configuration ». | Choisis un profil 
 Exemple: Tu travailles sur un gros document. « Silencieux » laisse à Atlas un quart du processeur et 40 % de la carte graphique.
 Conseil: Une carte graphique ne se bride pas. Atlas se repose entre deux calculs de fond, pour respecter la part choisie en moyenne : sa charge monte et descend. Le chat ne fait pas ces pauses. Un entraînement garde les limites qu'il avait à son départ. La mémoire réglée ici ne change pas la taille de l'IA du chat. Si ce PC prête sa puissance à un autre, le curseur du prêt s'affiche aussi.
 
+## taille-fichiers | Choisir la taille des fichiers acceptés
+ouvre: power-open
+fenetre: power-dialog
+reglages: size-fichier size-fichier-free size-dossier size-dossier-free size-nombre size-nombre-free size-memoire size-memoire-free
+montre: #size-panel
+questions: taille maximum d'un fichier ; augmenter la taille des fichiers ; enlever la limite de taille ; fichier trop gros ; dossier trop grand ; importer un gros document dans la mémoire
+mots: taille poids mo go limite maximum fichier dossier import mémoire gros sans
+voir: joindre-fichier joindre-dossier importer-documents lire-en-entier
+Tu choisis jusqu'où Atlas accepte un fichier, un dossier ou un import dans la mémoire.
+Comment: Ouvre « Paramètres », puis « Configuration », partie « Taille des fichiers ». | Écris un nombre : il est enregistré aussitôt. | « Sans limite » retire la limite. | « Valeurs de départ » remet 200 Mo par fichier, 1 000 Mo et 10 000 fichiers par dossier, 100 Mo pour la mémoire.
+Exemple: Ton manuel scanné pèse 350 Mo : écris 400 dans « Fichier joint (Mo) ».
+Conseil: Même sans limite, Atlas refuse un fichier plus gros que la mémoire ou le disque libres de ce PC, et donne la raison. 1 000 Mo font environ 1 Go. Plus un fichier est gros, plus sa lecture est longue. Le « Labo sécurité » et les fiches importées dans « Mes fiches » gardent leurs propres limites.
+
 ## configuration-apprentissage | Choisir quand Atlas apprend
 ouvre: power-open
 fenetre: power-dialog

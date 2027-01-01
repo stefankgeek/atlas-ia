@@ -13,6 +13,7 @@ from atlas import miniatures
 from atlas.assistant import reply
 from atlas.memory import Memory
 from atlas.miniatures import SIDE
+from atlas.tailles import SIZES
 
 
 def b64(raw):
@@ -58,8 +59,7 @@ class Lecture(unittest.TestCase):
             zf.writestr("src/main.py", "print(1)")
         self.assertIn("src/main.py", F.extract("projet.zip", z.getvalue())[1])
         self.assertEqual(F.extract("été.txt", "café".encode("cp1252"))[1], "café")
-        with self.assertRaisesRegex(ValueError, "binaire non lisible"):
-            F.extract("x.bin", bytes(range(256)) * 4)
+        self.assertIn("inconnu", F.extract("x.bin", bytes(range(256)) * 4)[0].lower() + F.extract("x.bin", bytes(range(256)) * 4)[1].lower())
 
     def test_noms_et_executables(self):
         self.assertEqual(F.safe_name("../../Windows/system32/con.txt"), "fichier.txt")
@@ -95,8 +95,8 @@ class Stockage(unittest.TestCase):
         self.assertIn("V2", self.files.get(again["id"])["text"])
 
     def test_trop_gros(self):
-        with self.assertRaisesRegex(ValueError, "25 Mo"):
-            self.files.upload("gros.txt", b64(b"a" * (F.MAX_UPLOAD + 1)))
+        with patch.dict(SIZES.config, {"fichier": 1}), self.assertRaisesRegex(ValueError, "Taille des fichiers"):
+            self.files.upload("gros.txt", b64(b"a" * (1024 * 1024 + 1)))
 
 
 class Chat(unittest.TestCase):
@@ -205,8 +205,8 @@ class Miniatures(unittest.TestCase):
             self.assertIsNone(self.files.thumb(bad))
 
     def test_pdf_abime_explique(self):
-        with self.assertRaisesRegex(ValueError, "endommagé"):
-            self.files.upload("abime.pdf", b64(b"%PDF-1.4 rien"))
+        meta = self.files.upload("abime.pdf", b64(b"%PDF-1.4 rien"))
+        self.assertIn("endommagé", meta["note"])
 
     def test_un_fichier_joint_ne_remplace_pas_la_miniature(self):
         self.assertNotEqual(F.safe_name(F.THUMB_NAME), F.THUMB_NAME)

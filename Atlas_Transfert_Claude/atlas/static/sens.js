@@ -49,6 +49,20 @@
   $("sense-start").onclick=start;
   $("sense-pause").onclick=async()=>{try{show(await api("/api/sens/pause",{paused:!$("sense-pause").dataset.on}))}catch(e){dialogError(e)}};
   $("sense-erase").onclick=async()=>{if(!confirm("Effacer l'index ? Tes textes et tes corrections du lexique restent. Il faudra tout relire pour le refaire."))return;try{show(await api("/api/sens/effacer",{}))}catch(e){dialogError(e)}};
+  /** Montre ce qui serait relu, puis lance si la personne est d'accord. */
+  const again=all=>async()=>{
+    const say=t=>$("again-text").textContent=t,n=x=>x.toLocaleString("fr-FR");for(const id of ["again-all","again-cut"])$(id).disabled=true;say("Atlas compte…");
+    try{
+      const r=await api("/api/reprendre?tout="+(all?1:0)),index=r.index&&r.textes>0;
+      if(!r.documents&&!r.fiches&&!index){say(r.index?"Rien à relire : tout est déjà en entier.":"Rien à relire. L'index par le sens n'est pas en service : crée-le d'abord.");return}
+      const rows=[r.documents?"• "+n(r.documents)+" document(s) du PC à relire":"",r.fiches?"• "+n(r.fiches)+" fiche(s) de documents à réécrire par ton IA":"",index?"• "+n(r.textes)+" texte(s) à indexer, soit "+n(r.passages)+" passages":""].filter(Boolean);
+      if(!confirm((all?"Tout reprendre en entier ?":"Relire ce qui était coupé ?")+"\n\n"+rows.join("\n")+"\n\n"+(all?"Ça peut durer des heures, voire des jours. ":"")+"Tes textes et tes fiches servent jusqu'à leur remplacement. Tu peux mettre en pause et fermer Atlas : il reprendra.")){say("");return}
+      if(!await suivi.ready("tout relire")){say("");return}
+      const done=await api("/api/reprendre",{tout:all});
+      say((done.note||"C'est lancé.")+(done.documents||done.fiches?" Les documents se suivent dans « Agent et accès », « Apprendre ces lieux ».":"")+(done.index?" L'index se suit ici, avec « Pause ».":""));await load();
+    }catch(e){say("");dialogError(e)}finally{for(const id of ["again-all","again-cut"])$(id).disabled=false}
+  };
+  $("again-all").onclick=again(true);$("again-cut").onclick=again(false);
   $("sense-try").onsubmit=e=>{e.preventDefault();test()};
   $("lexicon-form").onsubmit=e=>{e.preventDefault();words()};
   $("lexicon-add").onsubmit=e=>{e.preventDefault();const w=$("lexicon-other").value.trim();if(w)link(w,true)};

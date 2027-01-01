@@ -1,6 +1,6 @@
 "use strict";
 // v0.72.0 : dossiers complets dans la discussion. Joindre un dossier avec ses sous-dossiers, puis le reprendre entier en .zip.
-const FOLDER_MAX={files:3000,size:100*1024*1024,one:25*1024*1024,batch:6*1024*1024,rows:40};
+const FOLDER_MAX={batch:6*1024*1024,rows:40};      // tailles : réglage de la personne, sizeLimits dans app.js
 /** Trie un dossier : gardés, trop gros, et fichiers techniques ou secrets laissés de côté. files : [{path, file}] */
 function joinPlan(files){
   const plan={keep:[],big:[],hidden:0,secret:0,size:0};
@@ -8,7 +8,7 @@ function joinPlan(files){
     const parts=path.split("/"),name=parts[parts.length-1];
     if(/^\.env(\..+)?$/i.test(name)&&!/\.(example|sample|template)$/i.test(name)){plan.secret++;continue}
     if(parts.slice(1,-1).some(p=>/^(\.(?!github$).+|node_modules|__pycache__|venv|\$RECYCLE\.BIN|System Volume Information)$/i.test(p))||/^(~\$.*|thumbs\.db|desktop\.ini|\.ds_store)$/i.test(name)){plan.hidden++;continue}
-    if(file.size>FOLDER_MAX.one){plan.big.push(path);continue}
+    if(tooBig(file.size,"fichier")){plan.big.push(path);continue}
     plan.keep.push({path,file});plan.size+=file.size;
   }
   plan.keep.sort((a,b)=>a.path.localeCompare(b.path,"fr",{numeric:true}));
@@ -22,14 +22,14 @@ async function entryFiles(entry,base=""){
   const reader=entry.createReader(),out=[];
   for(;;){
     const rows=await new Promise((ok,no)=>reader.readEntries(ok,no));if(!rows.length)break;
-    for(const r of rows){out.push(...await entryFiles(r,path+"/"));if(out.length>FOLDER_MAX.files*3)throw Error("trop de fichiers. Choisis un sous-dossier")}
+    for(const r of rows){out.push(...await entryFiles(r,path+"/"));if(sizeLimits.nombre&&out.length>sizeLimits.nombre*3)throw Error("trop de fichiers. Choisis un sous-dossier")}
   }
   return out;
 }
 async function attachFolder(files){
   if(!files.length){showNotice("Ce dossier est vide.");return}
   const root=files[0].path.split("/")[0],plan=joinPlan(files),many=(n,one,more)=>n+" "+(n>1?more:one);
-  const refuse=plan.keep.length?plan.keep.length>FOLDER_MAX.files||plan.size>FOLDER_MAX.size?"trop grand ("+plan.keep.length+" fichiers, "+fileSize(plan.size)+"). Le maximum est de 3 000 fichiers et 100 Mo : choisis un sous-dossier, ou « Confier un travail »":"":"aucun fichier à joindre";
+  const refuse=plan.keep.length?sizeLimits.nombre&&plan.keep.length>sizeLimits.nombre||tooBig(plan.size,"dossier")?"trop grand ("+plan.keep.length+" fichiers, "+fileSize(plan.size)+") pour ton réglage. Change-le dans « Configuration », « Taille des fichiers », ou choisis un sous-dossier":"":"aucun fichier à joindre";
   if(refuse){showNotice("Dossier « "+root+" » : "+refuse+".");return}
   if(state.attachments.length>=MAX_FILES){showNotice("10 fichiers ou dossiers maximum par message.");return}
   const item={name:root,kind:"Dossier",size:plan.size,count:plan.keep.length,loading:true,progress:"0 sur "+plan.keep.length};state.attachments.push(item);renderAttachments();showNotice("");
@@ -41,12 +41,13 @@ async function attachFolder(files){
     for(const {path,file} of plan.keep){
       if(!state.attachments.includes(item)){await step({step:"cancel",id});return}           // retiré avant la fin
       if(rows.length&&(size+file.size>FOLDER_MAX.batch||rows.length>=FOLDER_MAX.rows))await flush();
+      if(file.size>PARCEL){await flush();let p=null;try{p=await parcel(file,"dossier",t=>{item.progress=path.split("/").pop()+" : "+t;renderAttachments()});await step({step:"add",id,files:[{path,...p}]});done++}catch(e){dropParcel(p);if(/réglage|trop gros/i.test(e.message))throw e;lost.push(path)}continue}
       try{rows.push({path,data:file.size?await base64File(file):""});size+=file.size}catch{lost.push(path)}
     }
     await flush();item.progress="Lecture…";renderAttachments();
     const saved=await step({step:"finish",id,left:plan.big.length+plan.hidden+plan.secret+lost.length});
     Object.assign(item,saved,{loading:false});
-    const said=[plan.big.length?many(plan.big.length,"fichier de plus de 25 Mo","fichiers de plus de 25 Mo")+" ("+plan.big.slice(0,3).join(", ")+(plan.big.length>3?"…":"")+")":"",lost.length?many(lost.length,"fichier illisible","fichiers illisibles")+" ("+lost.slice(0,3).join(", ")+")":"",
+    const said=[plan.big.length?many(plan.big.length,"fichier plus gros que ton réglage","fichiers plus gros que ton réglage")+" ("+plan.big.slice(0,3).join(", ")+(plan.big.length>3?"…":"")+")":"",lost.length?many(lost.length,"fichier illisible","fichiers illisibles")+" ("+lost.slice(0,3).join(", ")+")":"",
       plan.secret?many(plan.secret,"fichier de mots de passe (.env)","fichiers de mots de passe (.env)"):"",plan.hidden?many(plan.hidden,"fichier technique","fichiers techniques"):""].filter(Boolean);
     if(said.length)showNotice("Dossier « "+root+" » joint : "+many(saved.count,"fichier","fichiers")+". Laissés de côté : "+said.join(", ")+".");
   }catch(e){

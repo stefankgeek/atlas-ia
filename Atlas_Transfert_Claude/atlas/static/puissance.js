@@ -55,7 +55,25 @@
     if(busy)return;busy=true;
     try{data=await api("/api/puissance");draw(data)}catch(e){say(e.message)}finally{busy=false}
   }
-  window.openPower=()=>{say("");dialog.showModal();load()};
+  // « Taille des fichiers » (v0.88.0) : un nombre ou « Sans limite », appliqué aussitôt.
+  const SIZES=["fichier","dossier","nombre","memoire"];
+  function drawSizes(r){
+    for(const k of SIZES){const i=$("size-"+k),free=$("size-"+k+"-free");if(document.activeElement!==i)i.value=r.config[k]||"";i.max=r.highest[k];i.disabled=free.checked=!r.config[k];i.placeholder="Sans limite"}
+    const go=x=>(x/1024**3).toFixed(1).replace(".",",")+" Go";
+    $("size-room").textContent="Ce PC a "+(r.disk==null?"":go(r.disk)+" libres sur le disque"+(r.ram==null?"":" et "))+(r.ram==null?"":go(r.ram)+" de mémoire libre")+". Un fichier trop gros pour eux est refusé, même sans limite.";
+  }
+  async function sizes(change){
+    try{drawSizes(change?await api("/api/tailles",change):await loadSizes());if(change){await loadSizes();$("size-note").textContent="Enregistré."}}
+    catch(e){$("size-note").textContent=e.message;if(change)sizes()}
+  }
+  for(const k of SIZES){
+    $("size-"+k).onchange=e=>{const v=Number(e.target.value);e.target.blur();if(v>0)sizes({[k]:v});else sizes()};
+    $("size-"+k+"-free").onchange=e=>sizes({[k]:e.target.checked?0:SIZE_START[k]});
+  }
+  const SIZE_START={...sizeLimits};
+  $("size-reset").onclick=()=>sizes({reset:true});
+  loadSizes().catch(()=>{});
+  window.openPower=()=>{say("");$("size-note").textContent="";dialog.showModal();load();sizes()};
   $("power-open").onclick=openPower;
   setInterval(()=>{if(dialog.open)load()},3000);
   $("power-profiles").onclick=e=>{const p=e.target.closest("button")?.dataset.profile;if(p)send({profile:p})};

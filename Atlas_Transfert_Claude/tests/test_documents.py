@@ -117,8 +117,8 @@ class Lecture(unittest.TestCase):
         self.assertLess(text.index("alpha"), text.index("beta"))
 
     def test_ancien_word_demande_libreoffice(self):
-        with patch.object(D, "libreoffice", return_value=None), self.assertRaisesRegex(ValueError, "LibreOffice.*docx"):
-            F.extract("a.doc", F.OLE + bytes(600))
+        with patch.object(D, "libreoffice", return_value=None):
+            self.assertRegex(F.extract_all("a.doc", F.OLE + bytes(600))[2], "LibreOffice.*docx")
         self.assertIn("salut", text_of("a.doc", b"{\\rtf1 salut}"))         # un .doc est parfois un RTF renommé
 
     @unittest.skipUnless(D.libreoffice(), "LibreOffice absent")
@@ -132,8 +132,7 @@ class Lecture(unittest.TestCase):
                 self.assertIn("Bonjour;été", text_of("a." + target, (Path(d) / ("a." + target)).read_bytes()))
 
     def test_classeur_abime_et_office_protege(self):
-        with self.assertRaisesRegex(ValueError, "a.xls"):
-            F.extract("a.xls", F.OLE + bytes(3000))
+        self.assertTrue(F.extract_all("a.xls", F.OLE + bytes(3000))[2])       # abîmé : lu comme on peut, et c'est dit
         with self.assertRaisesRegex(ValueError, "mot de passe"):
             F.extract("a.docx", F.OLE + "EncryptedPackage".encode("utf-16-le"))
 
@@ -285,15 +284,17 @@ class Archives(unittest.TestCase):
         with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
             for i in range(6):
                 z.writestr(f"{i}.txt", b"0" * 3_000_000)
-        with patch.object(A, "MAX_TOTAL", 7_000_000):
+        with patch.object(A, "unpacked", return_value=7_000_000):
             files, cut = A.read_archive("b.zip", buf.getvalue())
         self.assertEqual(len(files), 3)
         self.assertIn("suite n'est pas lue", cut)
-        with patch.object(A, "MAX_MEMBER", 1000), self.assertRaisesRegex(ValueError, "décompressé"):
+        with patch.object(A, "unpacked", return_value=1000), self.assertRaisesRegex(ValueError, "décompressé"):
             F.extract("b.txt.gz", gzip.compress(b"0" * 5000))
-        for name in ("a.zip", "a.tar.gz", "a.gz", "a.rar", "a.7z", "a.xz"):
-            with self.subTest(name), self.assertRaises(ValueError):
-                F.extract(name, b"\x37\x7a\xbc\xaf pas une archive" * 9)
+        for name in ("a.zip", "a.tar.gz", "a.gz", "a.xz"):
+            with self.subTest(name):                                            # v0.88.0 : pas une archive, mais ses textes sont donnés, et c'est dit
+                _, text, note = F.extract_all(name, b"\x37\x7a\xbc\xaf pas une archive" * 9)
+                self.assertIn("pas une archive", text)
+                self.assertRegex(note, "pas tout le reste|pas un vrai fichier")
         with self.assertRaisesRegex(ValueError, "plusieurs morceaux"):
             F.extract("film.part1.rar", b"Rar!")
 
@@ -309,7 +310,7 @@ class Archives(unittest.TestCase):
             t.addfile(info, io.BytesIO(inner))
         files, _ = A.read_archive("a.tar", buf.getvalue())
         self.assertEqual([n for n, _, _ in files], ["i.zip"])
-        self.assertNotIn("cache", text_of("a.tar", buf.getvalue()))
+        self.assertIn("cache", text_of("a.tar", buf.getvalue()))               # v0.88.0 : une archive dans une archive est lue
 
 
 class Memoire(unittest.TestCase):

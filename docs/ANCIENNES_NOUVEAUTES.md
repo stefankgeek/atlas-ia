@@ -1,8 +1,16 @@
-# Nouveautés des versions 0.64 à 0.86
+# Nouveautés des versions 0.64 à 0.87
 
 Les résumés qui étaient dans le README, gardés ici. Le détail est dans l'[historique](../Atlas_Transfert_Claude/HISTORIQUE.md).
 
 Retour au [README](../README.md).
+
+## Nouveautés de la 0.87 (expérimentale)
+
+- **[Des familles de réseaux](MANUEL.md#familles-reseaux)** : en option, Atlas croise deux bonnes architectures et laisse aux idées neuves le temps de mûrir. Son gain n'est pas encore prouvé, donc elle est coupée au départ.
+- **[Plus de coup de chance](MANUEL.md#dnge-anre)** : un réseau agrandi doit tenir sur au moins deux entraînements sur trois pour être gardé.
+- **[Les variantes d'un skill](MANUEL.md#variantes-skill)** : chaque essai d'amélioration est gardé, et des questions cachées vérifient que la fiche progresse vraiment.
+- **[Atlas prépare ses corrections](MANUEL.md#corriger-panne)** : depuis une erreur des journaux, il corrige et teste une copie de son programme. Toi seul l'installes.
+- **[En 3D](MANUEL.md#neural-live-couleurs)** : familles, croisements, variantes et corrections ont leur point dans Neural Live.
 
 ## Nouveautés de la 0.86 (expérimentale)
 

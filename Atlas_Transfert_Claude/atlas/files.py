@@ -6,6 +6,8 @@
 - Création : le modèle écrit un bloc ```fichier:nom.ext ...```. Atlas en fait un vrai fichier : .docx, .xlsx, .pptx,
   et depuis v0.34.0 .pdf, .odt, .ods, .odp, .rtf, .epub (``documents.py``) et des archives. Un format qu'Atlas ne
   sait pas fabriquer est refusé avec une proposition, jamais remplacé par du texte sous un faux nom.
+- v0.88.0 : tout autre fichier est accepté. Son vrai type est reconnu par son contenu, sinon ses textes lisibles sont extraits
+  (``formats.py``). Un texte n'est plus coupé : ``lecture.py`` le fait lire à l'IA en entier, partie par partie.
 - Espace de travail : ``Documents/Atlas`` (ou ``ATLAS_WORKSPACE``). Atlas n'écrit que là ; un fichier
   existant n'est jamais écrasé sans copie dans ``.versions/``.
 
@@ -23,23 +25,22 @@ import secrets
 import shutil
 import subprocess
 import tempfile
-import threading
 import time
 import zipfile
 from html.parser import HTMLParser
 from pathlib import Path
 from xml.etree.ElementTree import ParseError
 
-from . import archives, documents
+from . import archives, documents, formats
 from .archives import PasswordNeeded
 from .miniatures import PDFIUM, thumbnail
+from .tailles import SIZES
 
-MAX_UPLOAD = 25 * 1024 * 1024
-MAX_TEXT = 400_000
 TEXT_EXT = {".txt", ".md", ".py", ".js", ".ts", ".tsx", ".jsx", ".json", ".csv", ".tsv", ".xml", ".html", ".htm", ".css",
             ".c", ".h", ".cpp", ".hpp", ".cs", ".java", ".kt", ".go", ".rs", ".rb", ".php", ".swift", ".sql", ".sh", ".bat",
             ".ps1", ".yaml", ".yml", ".toml", ".ini", ".cfg", ".log", ".lua", ".r", ".dart", ".vue", ".svelte", ".tex", ".srt"}
-MAX_SCANNED = 30             # pages scannées lues par document
+SCANNED = 10                 # pages scannées dessinées à la fois
+SCAN_SECONDS = 3600          # au-delà, les pages scannées restantes sont annoncées comme non lues
 IMAGE_EXT = {".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp", ".tif", ".tiff", ".ico"}
 WINDOWS_RESERVED = {"con", "prn", "aux", "nul", *(f"com{i}" for i in range(1, 10)), *(f"lpt{i}" for i in range(1, 10))}
 FILE_GUIDE = """OUTILS FICHIERS D'ATLAS (réels) :
@@ -98,7 +99,11 @@ def safe_name(name, default="fichier.txt"):
 
 def decode_text(raw):
     if raw[:2] in (b"\xff\xfe", b"\xfe\xff"):
-        return raw.decode("utf-16")
+        return raw.decode("utf-16", "replace")
+    head = raw[:4000]
+    for start, enc in ((1, "utf-16-le"), (0, "utf-16-be")):          # deux octets par lettre, sans marque au début
+        if len(head) >= 8 and head[start::2].count(0) > len(head) * .4 and head[1 - start::2].count(0) < len(head) * .05:
+            return raw.decode(enc, "replace")
     for enc in ("utf-8-sig", "cp1252"):
         try:
             text = raw.decode(enc)
@@ -106,7 +111,7 @@ def decode_text(raw):
         except UnicodeDecodeError:
             continue
     else:
-        raise ValueError("Encodage inconnu.")
+        text = raw.decode("latin-1")
     if "\x00" in text or sum(ord(c) < 32 and c not in "\n\r\t\f" for c in text) > max(4, len(text) // 100):
         raise ValueError("binaire")
     return text
@@ -123,6 +128,7 @@ def _zip_xml_text(raw, members):
         return "\n\n".join(out)
 
 
+KNOWN = {".pdf", ".xls", ".xlt", ".doc", ".dot", ".ppt", ".pps", ".epub", ".docx", ".docm", ".dotx", ".xlsx", ".xlsm", ".pptx", ".ods", ".odt", ".odp", ".rtf", *IMAGE_EXT}
 OLE = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"      # conteneur des anciens documents de Microsoft
 
 
@@ -140,25 +146,26 @@ def _pdf_text(name, raw, password, scans=True):
         reader = PdfReader(io.BytesIO(raw))
         if reader.is_encrypted and not reader.decrypt(password or ""):       # beaucoup s'ouvrent sans mot de passe
             raise PasswordNeeded(f"{name} : " + ("mot de passe incorrect." if password else "ce PDF est protégé par un mot de passe."))
-        pages = [(p.extract_text() or "").strip() for p in reader.pages[:300]]
-        total = len(reader.pages)
+        pages = [(p.extract_text() or "").strip() for p in reader.pages]
     except (PyPdfError, DependencyError) as exc:
         raise ValueError(f"{name} : PDF endommagé ou d'une protection inconnue.") from exc
     empty = [i for i, t in enumerate(pages) if not t]
     note = ""
     if empty and scans:
-        read = dict(zip(empty, scanned_pages(raw, empty[:MAX_SCANNED], password)))
+        read, end = {}, time.monotonic() + SCAN_SECONDS
+        for i in range(0, len(empty), SCANNED):
+            if time.monotonic() > end or i and not ocr_ready():
+                break
+            read.update(zip(empty[i:i + SCANNED], scanned_pages(raw, empty[i:i + SCANNED], password)))
         for i, text in read.items():
             if text:
                 pages[i] = "(page scannée, texte lu sur ce PC, erreurs possibles)\n" + text
         if any(read.values()):
-            if len(empty) > MAX_SCANNED:
-                note = f"\n\n({len(empty) - MAX_SCANNED} autres pages scannées non lues.)"
+            if len(empty) > len(read):
+                note = f"\n\n({len(empty) - len(read)} autres pages scannées non lues : la lecture a pris plus d'une heure.)"
         elif len(empty) == len(pages):
             note = "\n(PDF sans texte : probablement scanné. " + (
                 "Atlas n'a rien pu y lire.)" if ocr_ready() else "La lecture des scans demande Windows 10 ou 11, ou RapidOCR : ouvre Vérifier & réparer.)")
-    if total > len(pages):
-        note += f"\n\n({total - len(pages)} pages suivantes non lues.)"
     return "\n\n".join(f"[Page {i + 1}]\n{t}" for i, t in enumerate(pages)) + note
 
 
@@ -191,13 +198,74 @@ def old_office(name, raw):
 
 
 def extract(name, raw, password=None, inside=False):
-    """Renvoie (type, texte) pour un fichier. Lève ValueError avec un message clair si illisible, PasswordNeeded s'il est protégé.
+    """(type, texte) d'un fichier, quel que soit son format : voir ``extract_all``."""
+    return extract_all(name, raw, password, inside)[:2]
+
+
+def extract_all(name, raw, password=None, inside=False):
+    """(type, texte, remarque). Le lecteur est choisi par l'extension, puis par le contenu, sinon les textes lisibles sont extraits.
+
+    Lève PasswordNeeded pour un fichier protégé, et ValueError seulement si rien ne peut être lu sans une action de la personne."""
+    if not raw:
+        return "Vide", "Ce fichier est vide.", f"{name} : ce fichier est vide."
+    ext = Path(name).suffix.lower()
+    label, real = formats.sniff(raw)
+    problem = None
+    if real in formats.SPECIAL or ext not in KNOWN:
+        kind = real if real in formats.SPECIAL and ext not in formats.SPECIAL or real in (".sqlite", ".plist", ".msg") else ext
+        try:
+            found = formats.special(name, raw, kind, label, _member_text, inside, plain=ext in TEXT_EXT)
+            if found:
+                return found
+        except Exception as exc:             # base abîmée, e-mail incomplet…
+            problem = exc
+    if ext in KNOWN or archives.archive_ext(name):
+        try:
+            return (*_extract(name, raw, password, inside), "")
+        except (PasswordNeeded, ImportError):
+            raise
+        except Exception as exc:             # abîmé, ou pas du tout ce que dit son nom
+            problem = exc
+            if isinstance(exc, ValueError) and ASK.search(str(exc)) and "LibreOffice" not in str(exc):
+                raise                        # la personne peut agir : mot de passe, 7-Zip à installer…
+    if real in KNOWN | set(archives.KINDS) and real not in (ext, SAME.get(ext)):
+        try:
+            note = f"{name} : c'est en réalité un fichier {real} ({label}). Atlas l'a lu comme tel." if ext in KNOWN | TEXT_EXT or archives.archive_ext(name) else ""
+            return (*_extract(Path(name).stem + real, raw, password, inside), note)
+        except (PasswordNeeded, ImportError):
+            raise
+        except Exception as exc:
+            problem = problem or exc
+    if ext not in KNOWN and not archives.archive_ext(name):
+        try:
+            return (*_extract(name, raw, password, inside), "")
+        except ValueError:                   # ce n'est pas du texte
+            pass
+        if not inside and real not in formats.SPECIAL:
+            try:                             # une image d'un format rare que Pillow connaît
+                return (*_image(raw), "")
+            except Exception:
+                pass
+    elif not label and ext not in IMAGE_EXT:
+        try:
+            return "Texte", decode_text(raw), f"{name} : ce n'est pas un vrai fichier {ext}, mais du texte. Atlas l'a lu tel quel."
+        except ValueError:
+            pass
+    return formats.unknown(name, raw, label, str(problem)[:300].removeprefix(f"{name} : ") or type(problem).__name__ if problem else "")
+
+
+ASK = re.compile(r"mot de passe|DRM|7-Zip|plusieurs morceaux|mémoire libre")
+SAME = {".jpeg": ".jpg", ".tiff": ".tif", ".dot": ".doc", ".pps": ".ppt", ".xlt": ".xls", ".docm": ".docx", ".dotx": ".docx", ".xlsm": ".xlsx"}
+
+
+def _extract(name, raw, password=None, inside=False):
+    """(type, texte) par le lecteur que donne l'extension. ValueError avec un message clair si illisible, PasswordNeeded s'il est protégé.
 
     ``inside`` : fichier rangé dans une archive ; les lectures lentes (scans, images, LibreOffice) sont alors évitées."""
     ext = Path(name).suffix.lower()
     if archives.archive_ext(name):
         try:
-            return archives.describe(name, raw, lambda n, data: _member_text(n, data), password, MAX_TEXT)
+            return archives.describe(name, raw, lambda n, data: _member_text(n, data), password)
         except PasswordNeeded:
             raise
         except ValueError as exc:
@@ -230,28 +298,14 @@ def extract(name, raw, password=None, inside=False):
         except (ParseError, StopIteration, TypeError) as exc:
             raise ValueError(f"{name} : livre endommagé.") from exc
     if ext in (".docx", ".docm", ".dotx"):
-        import docx
-        d = docx.Document(io.BytesIO(raw))
-        out = []
-        for p in d.paragraphs:
-            style = (p.style.name or "").lower() if p.style is not None else ""
-            level = re.search(r"(\d)", style) if style.startswith(("heading", "titre")) else None
-            out.append(("#" * int(level.group(1)) + " " if level else "") + p.text)
-        for t in d.tables:
-            out.append("")
-            for row in t.rows:
-                out.append("| " + " | ".join(c.text.strip() for c in row.cells) + " |")
-        return "Word", "\n".join(out).strip()
+        return "Word", _word_text(raw)
     if ext in (".xlsx", ".xlsm"):
         import openpyxl
         wb = openpyxl.load_workbook(io.BytesIO(raw), read_only=True, data_only=True)
         out = []
         for ws in wb.worksheets:
             out.append(f"## {ws.title}")
-            for i, row in enumerate(ws.iter_rows(values_only=True)):
-                if i >= 5000:
-                    out.append("(… lignes suivantes non lues)")
-                    break
+            for row in ws.iter_rows(values_only=True):
                 if any(v is not None for v in row):
                     out.append(";".join("" if v is None else str(v) for v in row))
         return "Excel", "\n".join(out)
@@ -261,9 +315,7 @@ def extract(name, raw, password=None, inside=False):
         out = []
         for i, slide in enumerate(prs.slides, 1):
             out.append(f"## Diapositive {i}")
-            for shape in slide.shapes:
-                if shape.has_text_frame and shape.text_frame.text.strip():
-                    out.append(shape.text_frame.text.strip())
+            out += _shapes_text(slide.shapes)
             if slide.has_notes_slide and slide.notes_slide.notes_text_frame.text.strip():
                 out.append("Notes : " + slide.notes_slide.notes_text_frame.text.strip())
         return "PowerPoint", "\n".join(out)
@@ -275,32 +327,84 @@ def extract(name, raw, password=None, inside=False):
     if ext in (".odt", ".odp"):
         return "OpenDocument", _zip_xml_text(raw, [r"content\.xml"])
     if ext in IMAGE_EXT:
-        from PIL import Image, ExifTags
-        img = Image.open(io.BytesIO(raw))
-        info = [f"Image {img.format}, {img.width} × {img.height} pixels, mode {img.mode}."]
-        try:
-            exif = img.getexif()
-            for k, v in list(exif.items())[:25]:
-                info.append(f"{ExifTags.TAGS.get(k, k)} : {str(v)[:120]}")
-        except Exception:
-            pass
-        text = ocr(raw)
-        if text:
-            info.append("Texte lu dans l'image (OCR local, peut contenir des erreurs) :\n" + text)
-        info.append("L'image elle-même est montrée au modèle s'il sait voir (modèle « Vision » du catalogue).")
-        return "Image", "\n".join(info)
+        return _image(raw)
     if ext == ".rtf" or raw[:5] == b"{\\rtf":
         return "RTF", documents.read_rtf(raw)
-    try:
-        text = decode_text(raw)
-    except ValueError as exc:
-        raise ValueError(f"{name} : format binaire non lisible par Atlas ({ext or 'sans extension'}). "
-                         "Formats pris en charge : texte, code, PDF, Word, Excel, PowerPoint, LibreOffice, RTF, EPUB, images, archives (ZIP, RAR, 7z, TAR, GZ).") from exc
+    text = decode_text(raw)
     if ext in (".html", ".htm", ".xml"):
         p = HTMLText()
         p.feed(text)
         return ext[1:].upper(), p.result() if ext != ".xml" else text
     return (ext[1:].upper() if ext else "Texte"), text
+
+
+def _shapes_text(shapes):
+    """Textes d'une diapositive : zones, tableaux et groupes, dans l'ordre."""
+    out = []
+    for shape in shapes:
+        if getattr(shape, "shapes", None) is not None:
+            out += _shapes_text(shape.shapes)
+        elif getattr(shape, "has_table", False) and shape.has_table:
+            out += ["| " + " | ".join(c.text.strip().replace("\n", " ") for c in row.cells) + " |" for row in shape.table.rows]
+        elif shape.has_text_frame and shape.text_frame.text.strip():
+            out.append(shape.text_frame.text.strip())
+    return out
+
+
+W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+
+
+def _word_text(raw):
+    """Tout le texte d'un document Word, dans l'ordre : paragraphes, tableaux, puis zones de texte, en-têtes, notes et commentaires."""
+    import docx
+    from docx.table import Table
+    from docx.text.paragraph import Paragraph
+    from xml.etree import ElementTree
+    d = docx.Document(io.BytesIO(raw))
+    out = []
+
+    def block(items):
+        for item in items:
+            if isinstance(item, Paragraph):
+                style = (item.style.name or "").lower() if item.style is not None else ""
+                level = re.search(r"(\d)", style) if style.startswith(("heading", "titre")) else None
+                out.append(("#" * int(level.group(1)) + " " if level else "") + item.text)
+            elif isinstance(item, Table):
+                out.append("")
+                for row in item.rows:
+                    out.append("| " + " | ".join(c.text.strip() for c in row.cells) + " |")
+                out.append("")
+    block(d.iter_inner_content())
+
+    def flat(node):
+        """Une ligne par paragraphe."""
+        return [t for p in node.iter(W + "p") if (t := "".join(x.text or "" for x in p.iter(W + "t")).strip())]
+    boxes = dict.fromkeys(t for box in d.element.body.iter(W + "txbxContent") for t in flat(box))       # Word garde deux copies de chaque zone
+    if boxes:
+        out += ["", "## Zones de texte", *boxes]
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        for rule, title in ((r"word/(?:header|footer)\d*\.xml", "En-têtes et pieds de page"), (r"word/footnotes\.xml", "Notes de bas de page"), (r"word/endnotes\.xml", "Notes de fin"), (r"word/comments\.xml", "Commentaires")):
+            lines = dict.fromkeys(t for n in z.namelist() if re.fullmatch(rule, n) for t in flat(ElementTree.fromstring(documents.read_part(z, n))))
+            if lines:
+                out += ["", "## " + title, *lines]
+    return "\n".join(out).strip()
+
+
+def _image(raw):
+    from PIL import Image, ExifTags
+    img = Image.open(io.BytesIO(raw))
+    info = [f"Image {img.format}, {img.width} × {img.height} pixels, mode {img.mode}."]
+    try:
+        exif = img.getexif()
+        for k, v in list(exif.items())[:25]:
+            info.append(f"{ExifTags.TAGS.get(k, k)} : {str(v)[:120]}")
+    except Exception:
+        pass
+    text = ocr(raw)
+    if text:
+        info.append("Texte lu dans l'image (OCR local, peut contenir des erreurs) :\n" + text)
+    info.append("L'image elle-même est montrée au modèle s'il sait voir (modèle « Vision » du catalogue).")
+    return "Image", "\n".join(info)
 
 
 # ---------------------------------------------------------------------------- création
@@ -551,7 +655,7 @@ def ocr_many(images):
         out = []
         for raw in images:
             result, _ = _OCR(raw)
-            out.append("\n".join(r[1] for r in (result or []) if len(r) > 1 and str(r[1]).strip())[:20000])
+            out.append("\n".join(r[1] for r in (result or []) if len(r) > 1 and str(r[1]).strip()))
         return out
     except ImportError:
         return _windows_ocr(images) if os.name == "nt" else [""] * len(images)
@@ -577,7 +681,7 @@ def _windows_ocr(images):
             pass                          # les pages déjà lues sont gardées
         for i in range(len(images)):
             try:
-                text = (folder / f"{i:03}.png.txt").read_text(encoding="utf-8").strip()[:20000]
+                text = (folder / f"{i:03}.png.txt").read_text(encoding="utf-8").strip()
             except OSError:
                 text = ""
             out.append(text if sum(c.isalnum() for c in text) >= 4 else "")     # deux taches ne sont pas un texte
@@ -628,17 +732,23 @@ class Files:
         self.dir.mkdir(parents=True, exist_ok=True)
         self.work = Path(work) if work else workspace()
 
-    def upload(self, name, data_b64, password=None):
+    def upload(self, name, data_b64, password=None, raw=None):
+        """``raw`` : octets déjà reçus (gros fichier arrivé en morceaux), à la place de ``data_b64``."""
         name = safe_name(name, "document")
+        if raw is None:
+            try:
+                raw = base64.b64decode(data_b64, validate=True)
+            except (ValueError, TypeError) as exc:
+                raise ValueError("Fichier mal transmis.") from exc
+        SIZES.check(len(raw), "fichier", name, self.dir)
         try:
-            raw = base64.b64decode(data_b64, validate=True)
-        except (ValueError, TypeError) as exc:
-            raise ValueError("Fichier mal transmis.") from exc
-        if len(raw) > MAX_UPLOAD:
-            raise ValueError(f"{name} : 25 Mo maximum.")
-        try:
-            shown = documents.convert_old(name, raw) if old_office(name, raw) else (name, raw)      # une seule conversion
-            kind, text = extract(*shown, password)
+            shown = (name, raw)
+            if old_office(name, raw) and documents.libreoffice():
+                try:
+                    shown = documents.convert_old(name, raw)           # une seule conversion
+                except ValueError:
+                    pass                                # abîmé : ses textes lisibles seront extraits
+            kind, text, note = extract_all(*shown, password)
         except ImportError as exc:
             raise ValueError(f"{name} : module manquant ({exc.name}). Ouvre Vérifier & réparer.") from exc
         except (zipfile.BadZipFile, KeyError, OSError) as exc:
@@ -657,9 +767,9 @@ class Files:
         (folder / name).write_bytes(raw)
         if picture:
             (folder / THUMB_NAME).write_bytes(picture)
-        meta = {"id": fid, "name": name, "kind": kind, "thumb": bool(picture), "excerpt": begin, "size": len(raw), "chars": len(text),
+        meta = {"id": fid, "name": name, "kind": kind, **({"note": note} if note else {}), "thumb": bool(picture), "excerpt": begin, "size": len(raw), "chars": len(text),
                 "sha256": hashlib.sha256(raw).hexdigest(), "time": time.time()}
-        (folder / "texte.txt").write_text(text[:MAX_TEXT], encoding="utf-8")
+        (folder / "texte.txt").write_text(text, encoding="utf-8", errors="replace")
         (folder / "meta.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
         return {**meta, "preview": text[:400]}
 
@@ -795,5 +905,6 @@ def context_block(files, budget, query=""):
         parts.append(f"### {f['name']} ({f['kind']}, {f['chars']} caractères)\n{passages(text, share, query)}"
                      + ("\n[… suite tronquée faute de contexte : tu n'as pas lu tout ce fichier, dis-le si cela compte]" if cut else ""))
         if cut:
-            notes.append(f"{f['name']} : seuls {share} caractères sur {f['chars']} ont tenu dans le contexte du modèle.")
+            notes.append(f"{f['name']} : trop long pour être lu d'un coup. Atlas a cherché dans tout le fichier et donné à l'IA les passages proches de ta question ({share} caractères sur {len(text)}). "
+                         "Pour une lecture complète, écris « lis tout le fichier ».")
     return "\n\n".join(parts), notes

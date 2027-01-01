@@ -69,7 +69,7 @@ class ServedTests(ServerBase):
         self.assertEqual(sorted(n["title"] for n in self.state.memory.list_notes()), ["Dossier/sous/a.txt", "a.txt"])
 
     def test_fichier_illisible(self):
-        self.assertIn("binaire", self.send(400, path="D/a.xyz", name="a.xyz", data=base64.b64encode(bytes(range(256))).decode())["error"])
+        self.assertIn("vide", self.send(400, path="D/a.xyz", name="a.xyz", data="")["error"])
 
 
 class PageTests(unittest.TestCase):
@@ -80,8 +80,8 @@ class PageTests(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("node"), "Node.js absent")
     def test_tri_du_dossier(self):
-        code = APP[APP.index("const NOT_TEXT="):APP.index("const folderImport=")]
-        files = [["D/b10.txt", 5], ["D/b2.txt", 5], ["D/sous/profond/c.PDF", 5], ["D/film.MP4", 5], ["D/vide.txt", 0], ["D/gros.pdf", 9 << 20], ["D/.git/config", 5],
+        code = "const fileSize=n=>n+' o';" + APP[APP.index("const PARCEL="):APP.index("/** Un fichier prêt")] + APP[APP.index("const NOT_TEXT="):APP.index("const folderImport=")]
+        files = [["D/b10.txt", 5], ["D/b2.txt", 5], ["D/sous/profond/c.PDF", 5], ["D/film.MP4", 5], ["D/vide.txt", 0], ["D/gros.pdf", 101 << 20], ["D/.git/config", 5],
                  ["D/node_modules/x/i.js", 5], ["D/~$lettre.docx", 5], ["D/Thumbs.db", 5], ["D/LISEZMOI", 5]]
         script = "const files=" + json.dumps([{"webkitRelativePath": p, "name": p.split("/")[-1], "size": s} for p, s in files]) + ";" + code + \
                  "const p=folderPlan(files);console.log(JSON.stringify({read:p.read.map(x=>x.path),skipped:p.skipped.map(x=>x[0]),hidden:p.hidden}))"

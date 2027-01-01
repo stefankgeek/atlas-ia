@@ -6,6 +6,20 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.88.0 : tes fichiers lus en entier, dans tous les formats
+
+- **Lecture complète** : un fichier trop long pour l'IA est lu partie par partie, jusqu'à la fin. Atlas montre la partie en cours et le temps restant. Arrêtée, la lecture reprend où elle en était. Pour une question précise, il cherche dans tout le fichier et donne seulement les bons passages.
+- **Plus de coupure** : les limites de caractères, de pages, de lignes et de pages scannées sont retirées. Une page web dont tu donnes l'adresse est lue en entier aussi.
+- **Tous les formats** : e-mails (.eml, .msg, .mbox), bases SQLite, PLIST, paroles des sons et des vidéos, archives dans une archive. Un fichier mal nommé est reconnu à son contenu. D'un format inconnu, Atlas garde les textes lisibles et dit ce qu'il n'a pas compris.
+- **« Taille des fichiers »**, dans « Configuration » : fichiers, dossiers et import dans la mémoire, avec « Sans limite ». Départ : 200 Mo par fichier, 1 000 Mo et 10 000 fichiers par dossier, 100 Mo pour la mémoire. Les gros fichiers partent en morceaux.
+- **« Tout reprendre en entier »**, dans « Mémoire locale » : documents du PC relus, fiches réécrites, index refait. « Seulement ce qui était coupé » est plus rapide. Rien ne démarre sans accord, rien n'est vidé avant d'être remplacé, et une fiche corrigée à la main reste.
+- **Index complet** : chaque texte est indexé du début à la fin, et non plus sur trois passages.
+- **« Mes PC reliés aident »** : les PC du Mini-datacenter écrivent une partie des fiches. Décoché au départ, jamais un téléphone ni un service en ligne.
+
+Limites : un fichier chiffré ou abîmé ne donne parfois aucun texte. Dans un dossier ou une archive, les scans, les images et les sons ne sont pas lus. Une IA en ligne reçoit des passages, pas tout le fichier. L'IA prend des notes sur chaque partie : un petit détail peut lui échapper. Un document importé à la main, et coupé par une ancienne version, est à importer de nouveau. Une page web déjà apprise se complète quand elle est relue.
+
+Code : `atlas/lecture.py`, `atlas/formats.py`, `atlas/tailles.py`, `atlas/files.py`, `atlas/sens.py`, `atlas/apprendre_pc.py`. Tests : `tests/test_lecture.py`, `tests/test_formats.py`, `tests/test_tailles.py`. Mode d'emploi : fiches « Faire lire un long fichier en entier », « Choisir la taille des fichiers acceptés » et « Tout relire et réindexer en entier ».
+
 ## Nouveau v0.87.0 : des réseaux, des skills et un programme qui évoluent mieux
 
 - **Familles d'architectures** : la recherche de réseaux range ensemble ceux qui se ressemblent. Une idée neuve est protégée deux générations, une famille sans progrès laisse sa place. À l'essai : une case la met en marche, elle est coupée au départ.

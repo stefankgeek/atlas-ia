@@ -19,14 +19,12 @@ import zipfile
 from pathlib import Path, PurePosixPath
 
 from . import archives
+from .tailles import MO, SIZES
 
 KIND = "Dossier"
-MAX_FILES = 3000
-MAX_BYTES = 100 * 1024 * 1024
-MAX_READ = 8 * 1024 * 1024           # un fichier plus gros est gardé, mais pas lu
-MAX_ONE = 200_000                    # caractères gardés par fichier
-MAX_CHARS = 8_000_000
-SECONDS = 90                         # lecture des documents lents (PDF, Word…) d'un même dossier
+MAX_CHARS = 200_000_000              # texte gardé pour tout le dossier : au-delà, les fichiers suivants sont rangés sans être lus
+SECONDS = 1800                       # lecture des documents lents (PDF, Word…) d'un même dossier
+PICTURE = 200 * 1024 * 1024          # au-delà, pas de miniature du dossier
 DEPOT = "depot-"
 KEY_FILES = re.compile(r"(?i)^(?:readme|lisezmoi|agents|claude)(?:\.\w+)?$|^(?:package\.json|pyproject\.toml|cargo\.toml|go\.mod|default\.project\.json|project\.godot|requirements\.txt)$")
 RULE = ("Pour modifier ce dossier, écris chaque fichier changé EN ENTIER dans un bloc ```fichier: suivi de son chemin exact ci-dessus. "
@@ -42,7 +40,8 @@ def _safe(path):
 class Folders:
     """Dépôt d'un dossier en plusieurs lots, dans le même rangement que les fichiers joints."""
 
-    def __init__(self, files):
+    def __init__(self, files, deposits=None):
+        self.deposits = deposits              # gros fichiers du dossier, arrivés en morceaux
         self.files, self.lock, self.jobs = files, threading.Lock(), {}
 
     def step(self, data):
@@ -84,27 +83,33 @@ class Folders:
             with zipfile.ZipFile(self.files.dir / (DEPOT + job) / "dossier.zip", "a", zipfile.ZIP_DEFLATED) as z:
                 for row in rows:
                     path = _safe(row.get("path", ""))
+                    depot = str(row.get("depot") or "") if self.deposits else ""
                     try:
-                        raw = base64.b64decode(str(row.get("data", "")), validate=True)
+                        raw = self.deposits.take(depot) if depot else base64.b64decode(str(row.get("data", "")), validate=True)
                     except ValueError as exc:
                         raise ValueError(f"{path} : fichier mal transmis.") from exc
                     if path.lower() in j["seen"]:
                         raise ValueError(f"{path} : deux fichiers portent ce nom.")
-                    if len(j["seen"]) >= MAX_FILES or j["bytes"] + len(raw) > MAX_BYTES:
-                        raise ValueError(f"Dossier trop grand : {MAX_FILES} fichiers et {MAX_BYTES // 1048576} Mo maximum.")
+                    most, room = SIZES.config["nombre"], SIZES.bytes("dossier")
+                    if most and len(j["seen"]) >= most or room and j["bytes"] + len(raw) > room:
+                        raise ValueError("Dossier trop grand pour ton réglage : " + " et ".join(x for x in (f"{most} fichiers" if most else "", f"{room // MO} Mo" if room else "") if x)
+                                         + " maximum. Change-le dans « Configuration », « Taille des fichiers ».")
+                    SIZES.fits(len(raw), f"{path} : ", self.files.dir)
                     j["seen"].add(path.lower())
                     j["bytes"] += len(raw)
                     z.writestr(path, raw)
                     text = self._text(j, path, raw)
                     j["chars"] += len(text or "")
                     j["members"].append({"path": path, "size": len(raw), "text": text})
+                    if depot:
+                        self.deposits.drop(depot)
             return {"files": len(j["seen"])}
 
     @staticmethod
     def _text(j, path, raw):
         """Texte du fichier, ou None s'il n'en a pas ou n'a pas été lu."""
-        from .files import _member_text, archives as packs
-        if not raw or len(raw) > MAX_READ or j["chars"] >= MAX_CHARS or j["spent"] > SECONDS or packs.archive_ext(path):
+        from .files import _member_text
+        if not raw or j["chars"] >= MAX_CHARS or j["spent"] > SECONDS:
             return None
         begin = time.monotonic()
         try:
@@ -112,7 +117,7 @@ class Folders:
         except Exception:                       # un fichier illisible ne doit pas empêcher de joindre les autres
             text = None
         j["spent"] += time.monotonic() - begin
-        return text[:MAX_ONE] if text else None
+        return text or None
 
     def finish(self, job, left=None):
         from .files import THUMB_NAME, thumbnail
@@ -122,9 +127,8 @@ class Folders:
                 raise ValueError("Ce dossier ne contient aucun fichier à joindre.")
             place = self.files.dir / (DEPOT + job)
             members = sorted(j["members"], key=lambda m: m["path"].lower())
-            raw = (place / "dossier.zip").read_bytes()
             stored = j["name"] + ".zip"
-            picture = thumbnail(stored, raw)
+            picture = thumbnail(stored, (place / "dossier.zip").read_bytes()) if (place / "dossier.zip").stat().st_size < PICTURE else None
             if picture:
                 (place / THUMB_NAME).write_bytes(picture)
             (place / "dossier.zip").replace(place / stored)

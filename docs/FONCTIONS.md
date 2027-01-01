@@ -69,10 +69,11 @@ Tu écris en bas de l'écran. Entrée envoie, Maj+Entrée va à la ligne, Échap
 | [Plugins](MANUEL.md#connecteurs-chat) | Laisse l'IA utiliser tes plugins et tes connecteurs allumés, quand ils sont utiles. |
 | [Experts réseau](MANUEL.md#experts-reseau) | Demande l'avis des autres PC que tu as inscrits. |
 | [Travail à plusieurs](MANUEL.md#travail-a-plusieurs) | Une IA prépare, une autre répond, une troisième relit. Un petit programme est essayé dans Docker, puis corrigé. |
-| [Joindre un fichier](MANUEL.md#joindre-fichier) | Glisse un PDF, un Word, un Excel, un PowerPoint, une archive, du code ou une image sur le chat, ou colle une capture : une miniature montre le contenu de chacun, et reste dans la conversation. Atlas le relit quand tu en reparles plus loin. 25 Mo maximum chacun. Les totaux des tableaux sont calculés par Atlas. |
+| [Joindre un fichier](MANUEL.md#joindre-fichier) | Glisse un PDF, un Word, un Excel, un PowerPoint, une archive, du code ou une image sur le chat, ou colle une capture : une miniature montre le contenu de chacun, et reste dans la conversation. Atlas le relit quand tu en reparles plus loin. La taille se règle. Les totaux des tableaux sont calculés par Atlas. |
+| [Lire un long fichier en entier](MANUEL.md#lire-en-entier) | L'IA lit le fichier partie par partie jusqu'à la fin, et reprend si tu l'arrêtes. |
 | [Joindre un dossier](MANUEL.md#joindre-dossier) | Un dossier entier avec ses sous-dossiers, par son bouton ou glissé sur le chat. L'IA voit l'arborescence et lit les fichiers utiles à ta demande. Ton dossier d'origine n'est pas modifié. |
 | [Dossier complet en .zip](MANUEL.md#dossier-complet) | Atlas rend tout le projet avec son arborescence : fichiers changés à leur place, tous les autres intacts. |
-| [Formats lus et créés](MANUEL.md#formats-fichiers) | PDF, Office, LibreOffice, RTF, EPUB, ZIP, 7z, TAR. Les RAR sont lus ; en créer demande WinRAR. Les anciens `.doc` et `.ppt` demandent LibreOffice. |
+| [Formats lus et créés](MANUEL.md#formats-fichiers) | PDF, Office, LibreOffice, RTF, EPUB, ZIP, 7z, TAR. E-mails, bases SQLite, sons et formats inconnus sont lus aussi. Les RAR sont lus ; en créer demande WinRAR. Les anciens `.doc` et `.ppt` demandent LibreOffice. |
 | [Télécharger](MANUEL.md#telecharger) | Chaque fichier s'enregistre tel quel ou compressé : 7z par défaut, ZIP, ou RAR si WinRAR est installé. Le dossier se choisit au moment du téléchargement. |
 | [Dossier des téléchargements](MANUEL.md#telechargements-reglages) | Paramètres, « Téléchargements » : format et dossier de départ, Téléchargements de Windows par défaut. |
 | [Créer un document](MANUEL.md#creer-document) | « Fais-moi un PDF… » : Atlas fabrique le vrai fichier et t'en montre une miniature. « Exporter en PDF » marche sous chaque réponse, « Télécharger le dossier » dès qu'il y a plusieurs fichiers. |
@@ -119,7 +120,7 @@ Dans le chat, Atlas répond. Ici, il agit : il lit, trie, calcule, écrit des fi
 | [Sur un autre PC](MANUEL.md#travail-distance) | L'Atlas d'un PC relié fait le travail, avec ses propres accès. À permettre sur ce PC-là. |
 | [Plan](MANUEL.md#plan-travail) | Atlas montre ses étapes, que tu peux corriger avant le départ. |
 | [À blanc](MANUEL.md#travail-a-blanc) | Atlas montre ce qu'il ferait, sans changer un fichier. |
-| [Apprendre un disque](MANUEL.md#apprendre-pc) | Lit tes documents en fond et écrit une fiche pour chacun. |
+| [Apprendre un disque](MANUEL.md#apprendre-pc) | Lit tes documents en entier, en fond, et écrit une fiche pour chacun. Tes PC reliés peuvent aider. |
 | [Ranger un dossier](MANUEL.md#ranger-dossier) | Atlas propose, tu valides, et tout s'annule. |
 | [Journal des actions](MANUEL.md#journal-actions) | Tout ce qu'Atlas a lu, écrit et déplacé, avec « Annuler ». |
 | [Suivre, arrêter, annuler](MANUEL.md#suivre-travail) | Le journal de chaque action. « Annuler les changements » remet le dossier comme avant. |
@@ -432,6 +433,7 @@ elles ne modifient pas le modèle.
 | [Importer des documents](MANUEL.md#importer-documents) | Garde tes documents, ou un dossier entier avec ses sous-dossiers, en mémoire pour toutes les conversations. |
 | [Retrouver une note](MANUEL.md#filtrer-notes) | Filtre, modifie ou supprime ce qui est enregistré. |
 | [Index du contenu](MANUEL.md#index-memoire) | Atlas retrouve tes textes par les mots et par le sens, d'après leur contenu et non leur nom. Un petit modèle local, téléchargé seulement avec ton accord, relie le français au code et à l'anglais. |
+| [Tout relire en entier](MANUEL.md#tout-reprendre) | Relit les documents, réécrit leurs fiches et refait l'index, en entier ou seulement ce qui était coupé. |
 | [Faire relire la mémoire](MANUEL.md#relire-memoire) | Ton IA locale trie les fiches d'Atlas, les pages lues et tes documents : bon, douteux, hors sujet ou en double. Tu éteins ensuite d'un clic, sans rien supprimer. |
 
 #### Mode Professeur et Examen
@@ -624,6 +626,7 @@ Un second système, **expérimental**, à côté du modèle de langage. Ses rés
 | [Mode expert](MANUEL.md#mode-expert) | Montre tout le temps les outils et réglages avancés, sinon rangés à un clic. |
 | [Windows fluide](MANUEL.md#windows-fluide) | Les tâches de fond attendent quand tu te sers du PC et reprennent en ton absence. |
 | [Configuration](MANUEL.md#configuration) | Règle la puissance d'Atlas avec des curseurs, des profils et un horaire, et choisit quand il apprend. |
+| [Taille des fichiers](MANUEL.md#taille-fichiers) | Choisit jusqu'où Atlas accepte un fichier, un dossier ou un import dans la mémoire, avec « Sans limite ». |
 | [Choisir quand Atlas apprend](MANUEL.md#configuration-apprentissage) | Apprentissage web et lecture d'un site : seulement quand tu n'utilises pas le PC, et à l'intensité que tu veux. |
 | [Horaire de puissance](MANUEL.md#configuration-horaire) | Un autre profil entre deux heures, par exemple « Puissant » la nuit. |
 | [Extrême](MANUEL.md#extreme) | Apprentissage web et lecture des sites en permanence, même quand tu te sers du PC. |
