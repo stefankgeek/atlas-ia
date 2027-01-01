@@ -493,6 +493,13 @@ def server(folder):
                    "rows": [row("edf_mars.pdf", "Factures/2024"), row("edf_avril.pdf", "Factures/2024"), row("plage.jpg", "Photos"), row("plage (1).jpg", "Doublons à vérifier", "Même contenu que plage.jpg")]}}}
     for who, ident, action, what, result in (("travail", "a", "lire_fichier", "Factures/edf_mars.pdf", "faite"), ("rangement", "b", "deplacer", "edf_mars.pdf vers Factures/2024/edf_mars.pdf", "faite"), ("travail", "a", "supprimer", "vieux.txt", "refusee")):
         state.plus.journal.add(who, ident, action, what, result)
+    # Journaux (v0.86.0) : des erreurs d'exemple, d'âges différents.
+    j = state.journaux
+    for ago, kind, title, why, detail in ((4 * 86400, "travail", "Téléchargement n'a pas abouti", "La connexion a été coupée.", ""), (7200, "fige", "La fenêtre d'Atlas ne répond plus depuis 15 secondes", "La 3D était ouverte, en qualité « Maximale ».", ""),
+                                          (600, "interne", "Plugins : OSError", "Windows a signalé un problème de fichier, de disque ou de réseau.", "lecture impossible (plugins.py:210)")):
+        j.clock = lambda ago=ago: time.time() - ago
+        j.add(kind, title, why, detail)
+    j.clock = time.time
     view = state.activity.view
     state.activity.view = lambda after=0: {**view(after), "window": {"available": True, "open": False, "at_start": True}}
     http = AppServer(("127.0.0.1", 0), Handler)

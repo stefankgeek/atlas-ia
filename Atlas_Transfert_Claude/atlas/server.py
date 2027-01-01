@@ -60,9 +60,9 @@ from .neural_live import paquets
 
 STATIC = Path(__file__).parent / "static"
 DATA = Path(os.getenv("LOCALAPPDATA", Path.home() / ".local/share")) / "Atlas IA Local"
-SCREEN = ("/app.js","/dossiers.js","/code.js","/agent.js","/acces.js","/telecharger.js","/atelier.js","/savoir.js","/puce.js","/parc.js","/voisins.js","/copies.js","/distance.js","/noyau.js","/creations.js","/creations.css","/conscience.js","/journaux.js","/veilleur.js","/fiches.js","/erreurs.js","/relire.js","/sens.js","/puissance.js","/puissance.css","/plugins.js","/plugins.css","/neural.js","/neural-page.js","/style.css","/themes.css","/atelier.css","/parc.css","/noyau.css","/neural.css")   # fichiers de l'interface
+SCREEN = ("/app.js","/dossiers.js","/code.js","/agent.js","/acces.js","/telecharger.js","/atelier.js","/savoir.js","/puce.js","/parc.js","/voisins.js","/copies.js","/distance.js","/noyau.js","/creations.js","/creations.css","/conscience.js","/journaux.js","/fiches.js","/erreurs.js","/relire.js","/sens.js","/puissance.js","/puissance.css","/plugins.js","/plugins.css","/neural.js","/neural-page.js","/pouls.js","/style.css","/themes.css","/atelier.css","/parc.css","/noyau.css","/neural.css")   # fichiers de l'interface
 PUCE = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'"   # puces imitées : du calcul, sans aucun accès au réseau ni aux données
-QUIET = {"/api/neural","/api/neural/window","/api/neural/find","/api/neural/titre"}   # Atlas Neural Live ne se montre pas lui-même
+QUIET = {"/api/pouls","/api/neural","/api/neural/window","/api/neural/find","/api/neural/titre"}   # Atlas Neural Live ne se montre pas lui-même
 MAX_BODY = 36 * 1024 * 1024   # fichiers joints de 25 Mo encodés en base64
 
 
@@ -234,6 +234,8 @@ class State:
         from .neural_live.carte import Live
         from .neural_live.fenetre import Window
         self.neural_live=Live(self);self.neural_window=Window()   # v0.59.0 : Atlas Neural Live
+        from .pouls import Pulse
+        self.pulse=Pulse(self.activity.say);self.pulse.start()   # v0.86.0 : remarque une fenêtre figée
 
         from .tableau import Scoreboard
         self.tableau=Scoreboard(path,self)   # v0.70.0 : Atlas et d'autres IA, mêmes questions à chaque version
@@ -368,7 +370,7 @@ class State:
         for cid in list(self.memory.brief):self.memory.delete_chat(cid)
         if self.watcher:self.watcher.stop.set()
         self.conscience.close()
-        self.neural_window.close();self.neural_live.close()
+        self.pulse.close();self.neural_window.close();self.neural_live.close()
         self.skill_select.index.close();self.reviewer.close();self.sense.close();self.pc_learner.close();self.pc_sorter.close()
         self.parc.close()
         self.plus.close()
@@ -849,6 +851,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(r)
             elif path == "/api/activity/config":
                 self.state.activity.configure(data); self.json(self.state.activity.view())
+            elif path == "/api/pouls":
+                self.json(self.state.pulse.beat(data))
             elif path == "/api/neural/window":
                 self.json(self.state.neural_window.open(self.server.server_port))
             elif path == "/api/activity/window":
@@ -1056,7 +1060,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.json({**r,"model":self.state.engine.resolve(r["model"])[0]})
             elif path == "/api/interface":
                 from . import interface
-                self.json(interface.save(self.state.path,{k:data[k] for k in ("theme","expert") if k in data}))
+                self.json(interface.save(self.state.path,{k:data[k] for k in ("theme","expert","neural") if k in data}))
             elif path == "/api/stop-all":
                 from .arret import stop_all
                 self.json(stop_all(self.state))

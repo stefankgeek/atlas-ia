@@ -118,10 +118,10 @@ class Errors(Base):
         self.assertEqual(self.me.today()["failed"], "Examen")
 
     def test_frozen_window(self):
-        self.me.screen({"kind": "fige", "seconds": 16, "where": "Atlas Neural Live"})
+        self.state.pulse.say("erreur", self.state.pulse.describe({"live": False, "drawn": True, "quality": "max", "points": 1200, "gpu": 0}))
         r = self.one()
         self.assertEqual((r["label"], r["bad"]), ("Fenêtre figée", True))
-        self.assertIn("16 s", r["text"])
+        self.assertIn("Maximale", r["text"])
 
 
 class Sources(Base):
@@ -194,15 +194,14 @@ class Web(Base):
         return r.status, r.read()
 
     def test_page_and_addresses(self):
-        self.assertEqual(self.ask("/api/plus/journaux/ecran", {"kind": "ecran", "text": "x is undefined", "where": "http://127.0.0.1:1/app.js:3"})[0], 200)
+        self.assertEqual(self.ask("/api/plus/journaux/ecran", {"text": "x is undefined", "where": "http://127.0.0.1:1/app.js:3"})[0], 200)
         code, data = self.ask("/api/plus/journaux?j=erreurs&jours=7")
         row = json.loads(data)["rows"][0]
         self.assertEqual((code, row["label"], row["detail"]), (200, "Bug de l'écran", "app.js:3"))
         self.assertEqual(self.ask("/api/plus/journaux/regler", {"id": row["id"], "on": True})[0], 200)
         self.assertEqual(json.loads(self.ask("/api/plus/journaux/neuves")[1]), {"fresh": 0})
         self.assertEqual(self.ask("/api/plus/journaux?j=autre")[0], 400)
-        for name in ("/journaux.js", "/veilleur.js"):
-            self.assertEqual(self.ask(name)[0], 200)
+        self.assertEqual(self.ask("/journaux.js")[0], 200)
 
     def test_internal_error_is_noted_with_its_place(self):
         with patch.object(self.state.journaux, "configure", side_effect=TypeError("valeur")), patch("sys.stderr", io.StringIO()):

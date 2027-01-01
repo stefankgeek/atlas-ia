@@ -155,6 +155,9 @@ class Journaux:
             return                                  # notée avec l'endroit, par ``crash``
         if text.startswith("Demande refusée : "):
             self.add("refus", text[18:], "Atlas a refusé cette demande et t'a dit pourquoi.")
+        elif "ne répond plus depuis" in text:       # une fenêtre figée, remarquée par ``pouls.py``
+            title, _, state = text.partition(". ")
+            self.add("fige", title, state)
         elif not (text.startswith("Échec") and self.state.conscience.on):    # un téléchargement raté est aussi un travail raté
             self.add("travail", text)
 
@@ -162,12 +165,8 @@ class Journaux:
         self.add("travail", name + " n'a pas abouti", why or "Il n'a pas donné de raison.")
 
     def screen(self, d):
-        """Ce que l'écran signale : une erreur de ses scripts, ou une fenêtre restée figée."""
-        where = re.sub(r"^https?://[^/]+/", "", str(d.get("where", "")))[:120]
-        if d.get("kind") == "fige":
-            s = max(0, min(int(d.get("seconds") or 0), 86400))
-            return self.add("fige", "La fenêtre d'Atlas ne répondait plus", f"Elle est restée figée au moins {lasted(s)}." if s else "", f"Écran ouvert : {where or 'discussion'}")
-        return self.add("ecran", str(d.get("text", ""))[:300] or "Erreur sans message", "Une partie de l'écran n'a pas fonctionné.", where)
+        """Une erreur des scripts de l'écran."""
+        return self.add("ecran", str(d.get("text", ""))[:300] or "Erreur sans message", "Une partie de l'écran n'a pas fonctionné.", re.sub(r"^https?://[^/]+/", "", str(d.get("where", "")))[:120])
 
     def listen(self):
         """Seulement dans le vrai programme : pannes des tâches de fond et messages d'erreur écrits dans la console."""

@@ -31,8 +31,8 @@ const journaux=(()=>{
   }
   function summary(d){
     const line=(name,text)=>{const p=el("p");p.append(el("strong","",name+" : "),text);return p},t=d.today;
-    const look=t.look.map(x=>{const p=el("p","journal-look");p.append(el("span","",x.text+" "),button("Voir",()=>{if(x.open==="agent"){$("journals-dialog").close();$("agent-open").click()}else show("erreurs")},"link-button"));return p});
-    $("journals-today").replaceChildren(line("Appris",t.learned),...(t.created?[line("Créé ou changé",t.created)]:[]),line("Fait",t.done),line("Raté",t.failed),...(look.length?[el("strong","","À regarder"),...look]:[line("À regarder","rien.")]));
+    const look=t.look.map(x=>{const p=el("p","journal-look");p.append(el("span","",x.text+" "),button("Voir",()=>{if(x.open==="agent"){$("journals-dialog").close();$("agent-open").click()}else show("erreurs").then(()=>$("journals-tabs").scrollIntoView({block:"start",behavior:"smooth"}))},"link-button"));return p});
+    $("journals-today").replaceChildren(line("Appris",t.learned),...(t.created?[line("Créé ou changé",t.created)]:[]),line("Fait",t.done),line("Raté",t.failed),...(look.length?[line("À regarder",""),...look]:[line("À regarder","rien.")]));
   }
   function count(n){$("journals-count").textContent=n;$("journals-count").classList.toggle("hidden",!n)}
   async function load(){
@@ -62,15 +62,8 @@ const journaux=(()=>{
 
   // Les erreurs de l'écran : au plus 20 par ouverture, chacune une fois.
   const told=new Set();
-  function bug(text,where){const key=text+where;if(!text||told.size>=20||told.has(key))return;told.add(key);plus("journaux/ecran",{kind:"ecran",text,where}).catch(()=>{})}
+  function bug(text,where){const key=text+where;if(!text||told.size>=20||told.has(key))return;told.add(key);plus("journaux/ecran",{text,where}).catch(()=>{})}
   addEventListener("error",e=>{if(e.message&&!e.message.startsWith("ResizeObserver"))bug(e.message,(e.filename||"")+":"+(e.lineno||0))});
   addEventListener("unhandledrejection",e=>{const r=e.reason;if(r?.name==="AbortError"||r instanceof TypeError&&/fetch|network/i.test(r.message))return;bug(String(r?.message||r||""),(String(r?.stack||"").match(/\/([\w-]+\.js:\d+)/)||[])[1]||"")});
-
-  // Le veilleur : il reçoit un signe toutes les deux secondes, et note un écran qui n'en donne plus.
-  try{
-    const w=new Worker("/veilleur.js"),sign=(visible=!document.hidden)=>w.postMessage({token,visible,where:document.querySelector("dialog[open] h2")?.firstChild?.textContent.trim()||"discussion"});
-    sign();setInterval(sign,2000);document.addEventListener("visibilitychange",()=>sign());
-    for(const name of ["alert","confirm","prompt"]){const real=window[name].bind(window);window[name]=(...a)=>{sign(false);try{return real(...a)}finally{sign()}}}     // une question de la fenêtre n'est pas un blocage
-  }catch{}
   return {open,show};
 })();

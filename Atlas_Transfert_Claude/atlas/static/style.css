@@ -1121,3 +1121,5 @@ details.expert>summary:hover{color:var(--ink)}
 #journals-today p{margin:4px 0;font-size:13px;overflow-wrap:anywhere}
 #journals-tabs+.hint,#journals-dialog .two-fields,#journals-more{margin-top:10px}
 #journals-dialog .button-row{align-items:center}
+#journals-today .journal-look{padding-left:12px}
+#journals-today .journal-look button{display:inline;width:auto;border:0;padding:0}
