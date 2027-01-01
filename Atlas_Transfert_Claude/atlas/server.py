@@ -37,6 +37,7 @@ from .rig import get_config as rig_config,save_config as save_rig,status as rig_
 from .skills import Library
 from .skill_import import Importer
 from .skill_select import Selector, context_block
+from .tailles import SIZES, Deposits
 from . import comprehension
 from .routes import Clock, KINDS, key
 from .skill_evolution import Evolver
@@ -63,7 +64,7 @@ DATA = Path(os.getenv("LOCALAPPDATA", Path.home() / ".local/share")) / "Atlas IA
 SCREEN = ("/app.js","/dossiers.js","/code.js","/agent.js","/acces.js","/telecharger.js","/atelier.js","/savoir.js","/puce.js","/parc.js","/voisins.js","/copies.js","/distance.js","/noyau.js","/creations.js","/creations.css","/conscience.js","/journaux.js","/fiches.js","/erreurs.js","/relire.js","/sens.js","/puissance.js","/puissance.css","/plugins.js","/plugins.css","/neural.js","/neural-page.js","/pouls.js","/style.css","/themes.css","/atelier.css","/parc.css","/noyau.css","/neural.css")   # fichiers de l'interface
 PUCE = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'"   # puces imitées : du calcul, sans aucun accès au réseau ni aux données
 QUIET = {"/api/pouls","/api/neural","/api/neural/window","/api/neural/find","/api/neural/titre"}   # Atlas Neural Live ne se montre pas lui-même
-MAX_BODY = 36 * 1024 * 1024   # fichiers joints de 25 Mo encodés en base64
+MAX_BODY = 36 * 1024 * 1024   # un morceau de fichier encodé en base64 ; les gros fichiers arrivent en plusieurs (tailles.py)
 
 
 class State:
@@ -161,6 +162,9 @@ class State:
         from .apprendre_pc import Learner as PcLearner
         self.access=Access(path)   # v0.76.0 : disques et réseau ouverts par la personne, avec leurs protections
         self.pc_learner=PcLearner(path,self.share,self.memory,self.access)
+        from .reprise_totale import Reprise
+        self.reprise=Reprise(path,self)   # v0.88.0 : un seul bouton refait tout l'apprentissage
+        self.sense.light=self.reprise.light
         self.pc_learner.after=lambda:self.reviewer.add_notes(kind="fiches")   # ses propres fiches sont relues : en double, douteuses…
         self.evolver.direction=lambda:self.direction.context(limit=2000)[0]
         self.explorer.crafter.evolver,self.explorer.crafter.library=self.evolver,self.skills   # v0.70.0 : skills tirés du web, avec leurs sources
@@ -179,7 +183,8 @@ class State:
         self.learner.no_model=lambda:self.evolutive.mode=="strict"
         # Autodiagnostic au démarrage : réparations légères automatiques, le reste en un clic.
         self.files=Files(path)
-        self.folders=Folders(self.files)
+        SIZES.load(path);self.deposits=Deposits(path)      # v0.88.0 : tailles choisies, et gros fichiers reçus en morceaux
+        self.folders=Folders(self.files,self.deposits)
         self.memory.forget_files=self.files.forget
         from .mcp import Connectors
         self.connectors=Connectors(path,self.files.work)   # v0.9.7 : connecteurs MCP
@@ -214,7 +219,7 @@ class State:
         self.downloads=Downloads(path,self.files,self.projects)   # v0.44.0 : normal ou compressé, dossier choisi
         self.routes=None
         self.plus=Plus(self)   # v0.36.0 : agent, tâches, réflexes, Google, navigateur, téléphone, PC
-        self.explorer.told=self.plus.notices.add
+        self.explorer.told=self.reprise.told=self.plus.notices.add
         self.agent=self.plus.agent;self.pc_sorter=self.plus.sorter
         from .parc import Parc
         self.parc=Parc(self)   # v0.48.0 : mini-datacenter
@@ -369,6 +374,7 @@ class State:
     def close(self):
         for cid in list(self.memory.brief):self.memory.delete_chat(cid)
         if self.watcher:self.watcher.stop.set()
+        self.reprise.close()
         self.conscience.close()
         self.pulse.close();self.neural_window.close();self.neural_live.close()
         self.skill_select.index.close();self.reviewer.close();self.sense.close();self.pc_learner.close();self.pc_sorter.close()
@@ -463,7 +469,8 @@ class Handler(BaseHTTPRequestHandler):
         if action=="chat/new":return {"id":pr.new_chat(int(data["project"]) if data.get("project") else None)}
         if action=="chat/move":return pr.move_chat(int(data["chat"]),int(data["project"]) if data.get("project") else None)
         if action=="file/add":
-            meta=self.state.files.upload(str(data.get("name","")),str(data.get("data","")),str(data.get("password") or "") or None)
+            raw,done=self.state.deposits.read(data,"fichier")
+            meta=self.state.files.upload(str(data.get("name","")),"",str(data.get("password") or "") or None,raw=raw);done()
             return pr.add_file(int(data["project"]),self.state.files.get(meta["id"]))
         if action=="file/remove":return pr.remove_file(int(data["project"]),int(data["file"]))
         if action=="memory/refresh":
@@ -663,6 +670,14 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(self.state.fluidity.view())
             elif path == "/api/puissance":
                 self.json(self.state.power.view())
+            elif path == "/api/tailles":
+                self.json(SIZES.view())
+            elif path == "/api/reprendre":
+                self.json(self.state.reprise.preview(query.get("tout",["1"])[0]=="1"))
+            elif path == "/api/reprendre/etat":
+                self.json(self.state.reprise.view())
+            elif path == "/api/reprendre/restes":
+                self.json(self.state.reprise.leftovers())
             elif path == "/api/router":
                 self.json(self.state.router.view())
             elif path == "/api/interface":
@@ -954,7 +969,8 @@ class Handler(BaseHTTPRequestHandler):
             elif path == "/api/notes/add":
                 self.json({"id":m.add_note(str(data["title"]),str(data["text"]),str(data.get("kind","note"))[:30])})
             elif path == "/api/notes/import":
-                name,text = decode_file(data)
+                raw,done=self.state.deposits.read(data,"memoire")
+                name,text = decode_file(data,raw);done()
                 if data.get("path"):
                     nid,result = m.import_document(str(data["path"])[:2000],text); self.json({"id":nid,"result":result})
                 else:self.json({"id":m.add_note(name,text,"document")})
@@ -1286,7 +1302,12 @@ class Handler(BaseHTTPRequestHandler):
             elif path == "/api/downloads/open":
                 self.json(self.state.downloads.reveal(data.get("folder")))
             elif path == "/api/files/upload":
-                self.json(self.state.files.upload(str(data.get("name","")),str(data.get("data","")),str(data.get("password") or "") or None))
+                raw,done=self.state.deposits.read(data,"fichier")
+                self.json(self.state.files.upload(str(data.get("name","")),"",str(data.get("password") or "") or None,raw=raw));done()
+            elif path == "/api/files/part":
+                self.json(self.state.deposits.step(data))     # v0.88.0 : un gros fichier, morceau par morceau
+            elif path == "/api/tailles":
+                self.json(SIZES.configure(data))
             elif path == "/api/files/folder":
                 self.json(self.state.folders.step(data))      # v0.72.0 : un dossier entier, par petits lots
             elif path == "/api/files/preview":
@@ -1366,6 +1387,15 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(self.state.reviewer.post_notes(path[len("/api/relecture/notes/"):],data))
             elif path == "/api/sens/start":
                 self.json(self.state.sense.start(None if data.get("mots") is True else data.get("download") is True))
+            elif path == "/api/reprendre":
+                parts=data.get("parties")
+                self.json(self.state.reprise.start(data.get("tout") is True,[str(x) for x in parts] if isinstance(parts,list) else None))
+            elif path in ("/api/reprendre/pause","/api/reprendre/suite"):
+                self.json(self.state.reprise.pause(path.endswith("pause")))
+            elif path == "/api/reprendre/stop":
+                self.json(self.state.reprise.stop())
+            elif path == "/api/reprendre/rallumer":
+                self.json(self.state.reprise.undo())
             elif path == "/api/sens/pause":
                 self.json(self.state.sense.pause(data.get("paused") is True))
             elif path == "/api/sens/effacer":
@@ -1734,7 +1764,7 @@ class Handler(BaseHTTPRequestHandler):
                         web_mode=data.get("web_mode","off"), persona=data.get("persona","general"),
                         use_memory=bool(data.get("use_memory",True)) and not brief,progress=self.progress,
                         num_ctx=num_ctx or 8192,num_predict=num_predict or 2048,expert_advice=advice,
-                        skills_context=skills_context,skills_used=skills_used,files=files,think=data.get("think") is True,images=images,
+                        skills_context=skills_context,skills_used=skills_used,files=files,files_dir=self.state.files.dir,think=data.get("think") is True,images=images,
                         tools=tools,call_tool=lambda info,args:self.state.plus.call(info,args,sees),
                         approve=self.state.ask_approval,level=level if is_uncensored(model) else "normal",knowledge=knowledge,devices="" if online else "\n\n".join(x for x in (self.state.core.brief(user),self.state.conscience.brief(user)) if x),
                         auto_think=data.get("auto_think",True) is not False,

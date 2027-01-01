@@ -19,12 +19,14 @@ import zipfile
 import zlib
 from pathlib import Path
 
+from .tailles import unpacked
+
 NO_WINDOW = {"creationflags": 0x08000000} if os.name == "nt" else {}
-MAX_TOTAL = 200 * 1024 * 1024       # taille totale lue, une fois décompressée
-MAX_MEMBER = 20 * 1024 * 1024       # au-delà, le fichier est nommé mais pas lu
-MAX_ENTRIES = 5000
-LISTED = 500
-TIMEOUT = 90
+MAX_ENTRIES = 50_000
+LISTED = 5000
+TIMEOUT = 600
+READ_SECONDS = 1800                 # lecture des documents d'une même archive
+DEPTH = 3                           # archives dans une archive
 KINDS = {".zip": "ZIP", ".rar": "RAR", ".7z": "7z", ".tar": "TAR", ".gz": "GZ", ".bz2": "BZ2", ".xz": "XZ"}
 TAR_ENDS = {".tar.gz": "gz", ".tgz": "gz", ".tar.bz2": "bz2", ".tbz2": "bz2", ".tar.xz": "xz", ".txz": "xz", ".tar": ""}
 # Messages de tar, 7-Zip et UnRAR pour une archive protégée (« Encrypted = - » veut dire le contraire).
@@ -117,7 +119,7 @@ class _Reader:
     """Accumule les fichiers lus, dans les limites. ``notes`` dit ce qui n'a pas été lu."""
 
     def __init__(self):
-        self.files, self.total, self.cut = [], 0, ""
+        self.files, self.total, self.cut, self.most = [], 0, "", unpacked()      # octets décompressés que ce PC peut prendre
 
     def add(self, name, size, load):
         """load(limite) renvoie au plus ``limite`` octets. False : il faut s'arrêter."""
@@ -125,14 +127,14 @@ class _Reader:
             self.cut = f"Archive de plus de {MAX_ENTRIES} fichiers : la suite n'est pas lue."
             return False
         data = None
-        if size <= MAX_MEMBER:
-            data = load(MAX_MEMBER + 1)
+        if size <= self.most:
+            data = load(self.most + 1)
             size = max(size, len(data))
-            if len(data) > MAX_MEMBER:
+            if len(data) > self.most:
                 data = None
         self.total += size if data is None else len(data)
         self.files.append((name, size, data))
-        if self.total > MAX_TOTAL:
+        if self.total > self.most:
             self.cut = "Archive très grosse une fois décompressée : la suite n'est pas lue."
             return False
         return True
@@ -186,9 +188,10 @@ def _inflate(raw, ext):
         f = gzip.GzipFile(fileobj=io.BytesIO(raw))
     else:
         f = (bz2.BZ2File if ext == ".bz2" else lzma.LZMAFile)(io.BytesIO(raw))
-    data = f.read(MAX_MEMBER + 1)
-    if len(data) > MAX_MEMBER:
-        raise ValueError(f"contenu de plus de {MAX_MEMBER // 1048576} Mo une fois décompressé.")
+    most = unpacked()
+    data = f.read(most + 1)
+    if len(data) > most:
+        raise ValueError(f"contenu de plus de {most // 1048576} Mo une fois décompressé, trop pour la mémoire libre de ce PC.")
     return data
 
 
@@ -227,11 +230,11 @@ def _with_extractor(command, folder, partial=False):
     out.mkdir()
     with open(folder / "journal", "w+b") as log:
         p = subprocess.Popen(command, cwd=folder, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, **NO_WINDOW)
-        end, cut = time.monotonic() + TIMEOUT, ""
+        end, cut, most = time.monotonic() + TIMEOUT, "", unpacked()
         while p.poll() is None:
             time.sleep(0.1)
             size = sum(f.lstat().st_size for f in out.rglob("*") if not f.is_dir())
-            if size > MAX_TOTAL or time.monotonic() > end:
+            if size > most or time.monotonic() > end:
                 cut = "Archive très grosse une fois décompressée : la suite n'est pas lue."
                 p.kill()
                 p.wait()
@@ -318,7 +321,7 @@ def read_archive(name, raw, password=None):
     return r.files, r.cut
 
 
-def describe(name, raw, extract, password=None, max_text=400_000, seconds=25):
+def describe(name, raw, extract, password=None, seconds=READ_SECONDS, depth=0):
     """(type, texte) : la liste des fichiers, puis le texte de ceux qu'Atlas sait lire. ``extract(nom, octets)`` lit un document."""
     ext = archive_ext(name)
     files, cut = read_archive(name, raw, password)
@@ -328,25 +331,26 @@ def describe(name, raw, extract, password=None, max_text=400_000, seconds=25):
         lines.append(f"(… et {len(files) - LISTED} autres fichiers)")
     if cut:
         lines.append(f"({cut})")
-    room, end, skipped = max_text - sum(map(len, lines)), time.monotonic() + seconds, 0
+    end, skipped, late = time.monotonic() + seconds, 0, 0
     parts = []
     for n, _, data in files:
-        if data is None or not data or archive_ext(n):          # une archive dans l'archive est nommée, pas ouverte
+        if not data:
             skipped += 1
             continue
-        if room <= 0 or time.monotonic() > end:
-            skipped += 1
+        if time.monotonic() > end:
+            late += 1
             continue
         try:
-            text = extract(n, data)
+            inner = archive_ext(n)
+            text = None if inner and depth >= DEPTH else describe(n, data, extract, None, max(1, end - time.monotonic()), depth + 1)[1] if inner else extract(n, data)
         except Exception:                       # un fichier illisible ne doit pas empêcher de lire les autres
             text = None
         if not text:
             skipped += 1
             continue
-        part = f"\n=== {n} ===\n{text}"[:room]
-        parts.append(part)
-        room -= len(part)
+        parts.append(f"\n=== {n} ===\n{text}")
+    if late:
+        lines.append(f"({late} fichier(s) non lus : la lecture a pris trop de temps. Extrais l'archive et joins ceux qui comptent)")
     if skipped:
         lines.append(f"({skipped} fichier(s) sans texte lu : images, programmes, fichiers vides, trop gros ou protégés)")
     return "Archive " + kind_of(ext), "\n".join(lines + parts)

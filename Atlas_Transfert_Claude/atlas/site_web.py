@@ -27,19 +27,20 @@ from urllib.parse import unquote, urljoin, urlsplit, urlunsplit
 
 from .background import Job, Stopped, in_hours, number, strings
 from .direction import SECRET_VALUE, words
-from .explorer import BINARY, PageText, Polite
+from .explorer import BINARY, PageText, Polite, online
 from .learner import DOMAIN_RE
+from .lecture import cut
 from .web import WebError, fetch, read_page
 
 DEFAULT = {"enabled": True, "every_hours": 1, "images": True, "max_pages": 1000, "start_hour": 0, "end_hour": 0}
-MAX_PAGES = 5000
+MAX_PAGES = 50_000
 MAX_SITES = 40
-MAX_KNOWN = 40_000             # adresses gardées pour un site
+MAX_KNOWN = 400_000            # adresses gardées pour un site
 OPEN_FACTOR = 5                # pages ouvertes au total, pour une page apprise : rubriques, doublons…
-PAGE_CHARS = 60_000            # une longue discussion est lue en entier jusque-là
 PASSAGE = 7000
 CREW = 16                       # pages dont les notes se prennent en même temps sur d'autres appareils
-EXTRACT = 6000                 # texte d'origine gardé sous les notes
+EXTRACT = "Extrait de la page :\n"      # v0.88.0 : suivi du texte entier ; avant, des 6 000 premiers caractères
+KEPT = "ancienne version gardée : "
 THIN = 400                     # en dessous, une page ne sert que par ses liens
 IMAGES_PER_PAGE = 4
 SHEET_BATCH = 5                 # première fiche dès la première page, puis petits lots
@@ -325,6 +326,8 @@ class SiteLearner(Polite, Job):
                 CREATE TABLE IF NOT EXISTS site_sheet_coverage(site INTEGER NOT NULL, url TEXT NOT NULL, digest TEXT NOT NULL,
                     PRIMARY KEY(site,url));
             """)
+            if "redo" not in [r[1] for r in c.execute("PRAGMA table_info(site_pages)")]:
+                c.execute("ALTER TABLE site_pages ADD COLUMN redo INTEGER NOT NULL DEFAULT 0")     # v0.88.0 : 1, page à relire ; 2, relecture impossible, l'ancienne version sert toujours
         self.thread.start()
 
     # ------------------------------------------------------------------ état
@@ -462,6 +465,73 @@ class SiteLearner(Polite, Job):
                     self._save_site(site)
         return self.status()
 
+    # ----- v0.88.0 : tout reprendre (voir ``reprise_totale``)
+    def _old_pages(self, everything):
+        """Pages apprises à relire. Sinon, seulement celles dont l'extrait s'arrêtait à 6 000 caractères."""
+        mine = f"state='lue' AND site IN (SELECT id FROM sites WHERE {self.ROWS})"
+        return mine if everything else mine + f" AND note IN (SELECT id FROM notes WHERE instr(text,'{EXTRACT}')>0 AND length(text)-instr(text,'{EXTRACT}')-{len(EXTRACT) - 1} BETWEEN 5900 AND 6000)"
+
+    def redo_count(self, everything=True):
+        """(pages, sites, secondes par page mesurées ou 0)."""
+        with self.memory.connect() as c:
+            pages, sites = c.execute(f"SELECT COUNT(*),COUNT(DISTINCT site) FROM site_pages WHERE {self._old_pages(everything)}").fetchone()
+            spent = c.execute(f"SELECT SUM(json_extract(data,'$.seconds')) FROM sites WHERE {self.ROWS}").fetchone()[0] or 0
+            known = c.execute(f"SELECT COUNT(*) FROM site_pages WHERE state='lue' AND site IN (SELECT id FROM sites WHERE {self.ROWS})").fetchone()[0]
+        return pages, sites, spent / known if known >= 5 else 0
+
+    def redo(self, everything=True):
+        """Remet les pages apprises en lecture. Notes et fiches actuelles servent jusqu'à leur remplacement."""
+        if self.running:
+            self.halt()
+            if self.worker:
+                self.worker.join(timeout=60)
+        with self.lock, self.memory.connect() as c:
+            where = self._old_pages(everything)
+            ids = [r[0] for r in c.execute(f"SELECT DISTINCT site FROM site_pages WHERE {where}")]
+            c.execute(f"UPDATE site_pages SET redo=0 WHERE redo=2 AND site IN (SELECT id FROM sites WHERE {self.ROWS})")
+            c.execute(f"UPDATE site_pages SET state='a_lire',redo=1,tries=0 WHERE {where}")
+            for sid in ids:
+                site = self._site(c.execute("SELECT * FROM sites WHERE id=?", (sid,)).fetchone())
+                last = c.execute("SELECT COALESCE(MAX(id),0) FROM site_sheets WHERE site=?", (sid,)).fetchone()[0]
+                site.update(state="en_attente", error="", conclude=False, themes=None, redo=last or 1, **({"sheeted": []} if "sheeted" in site else {}))
+                c.execute("UPDATE sites SET state=?,data=? WHERE id=?", (site["state"], json.dumps({k: v for k, v in site.items() if k not in ("id", "url", "state", "created")}, ensure_ascii=False), sid))
+        self.tick()
+        return len(ids)
+
+    def redoing(self):
+        """Sites dont la reprise n'est pas finie."""
+        with self.memory.connect() as c:
+            return [self._site(r) for r in c.execute(f"SELECT * FROM sites WHERE {self.ROWS} AND json_extract(data,'$.redo') IS NOT NULL ORDER BY id")]
+
+    def redo_left(self):
+        with self.memory.connect() as c:
+            return c.execute(f"SELECT COUNT(*) FROM site_pages WHERE redo=1 AND state='a_lire' AND site IN (SELECT id FROM sites WHERE {self.ROWS})").fetchone()[0]
+
+    def retry(self, site_id):
+        with self.lock:
+            site = self.get(site_id)
+            if site["state"] in ("echec", "pause") and not (self.running and self.current == site["id"]):
+                site.update(state="en_attente", error="")
+                self._save_site(site)
+
+    def give_up(self, site_id, why):
+        """Site injoignable, ou reprise abandonnée : ses pages d'avant reviennent telles quelles, et ses fiches sont refaites seulement si des pages ont été relues."""
+        with self.lock:
+            site = self.get(site_id)
+            if self.running and self.current == site["id"]:
+                raise ValueError("Mets d'abord la lecture en pause.")
+            with self.memory.connect() as c:
+                c.execute("UPDATE site_pages SET state='lue',redo=2,result=? WHERE site=? AND redo=1 AND state='a_lire'", ((KEPT + why)[:200], site["id"]))
+            site.update(state="terminee", error="", themes=site["themes"] or [])
+            site.pop("redo", None)
+            self._save_site(site)
+
+    def _replaced(self, site):
+        """Fin d'une reprise : les fiches d'avant laissent leur place aux nouvelles."""
+        last = site.pop("redo", None)
+        if last is not None:
+            self._drop_sheets(site, "id<=? AND EXISTS(SELECT 1 FROM site_sheets n WHERE n.site=site_sheets.site AND n.id>? AND n.last=site_sheets.last)", (last, last))
+
     def forget(self, site_id):
         """Efface le site, ses notes et ses fiches de la mémoire locale."""
         with self.lock:
@@ -531,6 +601,7 @@ class SiteLearner(Polite, Job):
                 self._drop_sheets(site, "COALESCE(json_extract(data,'$.generation'),'')<>?", (site["sheet_generation"],))
             else:
                 self._drop_sheets(site, "COALESCE(json_extract(data,'$.provisoire'),0)=1")
+            self._replaced(site)
             site.update(state="terminee", conclude=False, step="lecture")
         except Later:
             pass                               # reste « en_cours » : repris à l'heure choisie
@@ -590,13 +661,13 @@ class SiteLearner(Polite, Job):
             self._progressive(site)
             with self.memory.connect() as c:
                 pages = self._count(c, "site_pages", site["id"])
-                row = next((r for r in c.execute("SELECT * FROM site_pages WHERE site=? AND state='a_lire' ORDER BY priority,rowid LIMIT ?", (site["id"], len(self.crew) + 1)) if r["url"] not in self.crew), None)
-            if self.crew and (not row or pages.get("lue", 0) + len(self.crew) >= site["max"]):
+                row = next((r for r in c.execute("SELECT * FROM site_pages WHERE site=? AND state='a_lire' ORDER BY redo=1 DESC,priority,rowid LIMIT ?", (site["id"], len(self.crew) + 1)) if r["url"] not in self.crew), None)
+            if self.crew and (not row or row["redo"] != 1 and pages.get("lue", 0) + len(self.crew) >= site["max"]):
                 self.cancel.wait(0.1)          # des appareils prennent encore des notes : leurs pages comptent
                 continue
             if not row:
                 break
-            if pages.get("lue", 0) >= site["max"] or sum(pages.values()) - pages.get("a_lire", 0) >= site["max"] * OPEN_FACTOR:
+            if row["redo"] != 1 and (pages.get("lue", 0) >= site["max"] or sum(pages.values()) - pages.get("a_lire", 0) >= site["max"] * OPEN_FACTOR):
                 site["limit"] = True
                 break
             if shutil.disk_usage(self.memory.db.parent).free < 512 * 1024 ** 2:
@@ -652,8 +723,11 @@ class SiteLearner(Polite, Job):
         return True
 
     def _mark(self, site, url, state, result="", **more):
-        fields = {"state": state, "result": result[:200], "at": time.time(), **more}
+        fields = {"state": state, "result": result[:200], "at": time.time(), "redo": 0, **more}
         with self.memory.connect() as c:
+            if state in ("ecartee", "rubrique") and c.execute("SELECT 1 FROM site_pages WHERE site=? AND url=? AND redo=1", (site["id"], url)).fetchone():
+                # Page disparue, refusée ou vidée depuis : ce qui avait été appris reste, et la personne le verra dans la liste finale.
+                fields = {"state": "lue", "result": (KEPT + result)[:200], "redo": 2}
             c.execute(f"UPDATE site_pages SET {','.join(k + '=?' for k in fields)} WHERE site=? AND url=?", (*fields.values(), site["id"], url))
 
     def _known(self, site, url):
@@ -671,7 +745,7 @@ class SiteLearner(Polite, Job):
         try:
             self._guard(url)
             self._wait(url)
-            page = read_page(url, check=self._guard, limit=PAGE_CHARS, parser=parser, minimum=0)
+            page = read_page(url, check=self._guard, limit=None, parser=parser, minimum=0)
             parser.close()
         except (WebError, OSError, ValueError) as exc:
             return self._failed(site, row, exc)
@@ -684,8 +758,8 @@ class SiteLearner(Polite, Job):
                 # Rubrique déplacée par le site (« /en/cours/ » vers « /cours/ ») : la partie choisie suit.
                 folder = (p.path or "/").rsplit("/", 1)[0] + "/"
                 site["prefix"] = "" if folder == "/" else folder
-        final = tidy(site, page["url"], page["url"]) or url
-        if final != url:
+        final, again = tidy(site, page["url"], page["url"]) or url, row["redo"] == 1
+        if final != url and not again:
             if self._known(site, final) not in ("", "a_lire"):
                 self._mark(site, url, "double", "même page qu'une autre")
                 return 0
@@ -695,13 +769,13 @@ class SiteLearner(Polite, Job):
             self._mark(site, url, "ecartee", "le site refuse l'usage par une IA", title=page["title"])
             return 0
         official = tidy(site, final, parser.canonical) if parser.canonical else ""
-        if official and official not in (url, final) and self._known(site, official) in ("lue", "rubrique"):
+        if official and not again and official not in (url, final) and self._known(site, official) in ("lue", "rubrique"):
             self._mark(site, url, "double", "même page qu'une autre", title=page["title"])
             return 0
         text = MAIL.sub("[adresse]", self._own_text(page["text"]))
         links = len(parser.found)
         listing = len(text) < THIN or links > 15 and parser.linked > 0.6 * max(1, len(text))
-        if not self._fits(site, row, page["title"], text):
+        if not again and not self._fits(site, row, page["title"], text):
             self._mark(site, url, "ecartee", "hors de ton thème", title=page["title"])
             return 0
         self._follow(site, row, final, parser, listing, want)
@@ -710,7 +784,7 @@ class SiteLearner(Polite, Job):
             return 0
         digest = hashlib.sha256(text.encode()).hexdigest()
         with self.memory.connect() as c:
-            twin = c.execute("SELECT url,note FROM site_pages WHERE site=? AND digest=? AND url<>?", (site["id"], digest, url)).fetchone() if len(text) >= THIN else None
+            twin = c.execute("SELECT url,note FROM site_pages WHERE site=? AND digest=? AND url<>?" + (" AND state='lue'" if again else ""), (site["id"], digest, url)).fetchone() if len(text) >= THIN else None
         if twin or len(text) >= THIN and any(j["digest"] == digest for j in self.crew.values()):
             self._mark(site, url, "double", "même contenu qu'une autre page", title=page["title"])
             return 0
@@ -720,7 +794,7 @@ class SiteLearner(Polite, Job):
             self._mark(site, url, "rubrique", "page vide : ce site s'affiche peut-être seulement avec JavaScript" if empty else "liens suivis" + (f", {pictures} image(s) à regarder" if pictures else ""),
                        title=page["title"], license=parser.license)
             return 0
-        if row["digest"] == digest and row["note"]:
+        if row["digest"] == digest and row["note"] and not again:
             self._mark(site, url, "lue", "inchangée", title=page["title"])
             return 0
         learn = lambda: self._learn(site, row, page["title"], final, text, digest, parser.license)
@@ -735,10 +809,15 @@ class SiteLearner(Polite, Job):
                 c.execute("DELETE FROM site_images WHERE site=? AND page=? AND state='a_voir'", (site["id"], url))
             self._mark(site, url, "ecartee", "rien d'utile à retenir", title=title, digest=digest)
             return 0
-        body = f"Source : {final}\nSite appris : {site['host']}\nThème : {note['theme']}\nNotes d'Atlas, à vérifier avec la source :\n\n{note_body(note)}\n\nExtrait de la page :\n{text[:EXTRACT]}"
-        nid = self._write(row["note"], "Site " + site["host"] + " : " + title, body, "web automatique")
+        body = f"Source : {final}\nSite appris : {site['host']}\nThème : {note['theme']}\nNotes d'Atlas, à vérifier avec la source :\n\n{note_body(note)}\n\n{EXTRACT}{text}"
+        nid = self._write(None if self._edited(row) else row["note"], "Site " + site["host"] + " : " + title, body, "web automatique")
         self._mark(site, url, "lue", "apprise", title=title, theme=note["theme"], data=json.dumps(note, ensure_ascii=False), digest=digest, license=license, note=nid)
         return 1
+
+    def _edited(self, row):
+        """La personne a corrigé cette note : elle reste, et la nouvelle version s'ajoute à côté."""
+        old = self.memory.get_note(row["note"]) if row["note"] else None
+        return bool(old and row["data"] and note_body(json.loads(row["data"])) not in old["text"])
 
     def _failed(self, site, row, exc):
         """Panne passagère : la page est gardée pour plus tard. Refus du site : elle est écartée."""
@@ -750,7 +829,7 @@ class SiteLearner(Polite, Job):
         self.trouble += 1
         with self.memory.connect() as c:
             c.execute("UPDATE site_pages SET tries=tries+1,priority=priority+5 WHERE site=? AND url=?", (site["id"], row["url"]))
-        if row["tries"] >= 2 and self.trouble < 3:          # seule cette page est en panne
+        if row["tries"] >= 2 and self.trouble < 3 and (row.get("redo") != 1 or online()):          # seule cette page est en panne ; Internet coupé pendant une reprise ne condamne rien
             self._mark(site, row["url"], "ecartee", "non lue : " + str(exc).rstrip("."))
             return 0
         if row["url"] == site["url"] and not site["mapped"] and self.trouble >= 2:
@@ -1037,8 +1116,13 @@ class SiteLearner(Polite, Job):
 
     def _drop_sheets(self, site, which="1", args=()):
         with self.memory.connect() as c:
-            c.execute(f"DELETE FROM notes WHERE id IN (SELECT note FROM site_sheets WHERE site=? AND {which})", (site["id"], *args))
-            c.execute(f"DELETE FROM site_sheets WHERE site=? AND {which}", (site["id"], *args))
+            rows = c.execute(f"SELECT id,note,data FROM site_sheets WHERE site=? AND {which}", (site["id"], *args)).fetchall()
+        for r in rows:                         # v0.88.0 : une fiche corrigée par la personne reste dans la mémoire
+            old, print_ = self.memory.get_note(r["note"]) if r["note"] else None, json.loads(r["data"]).get("empreinte")
+            if old and not (hashlib.sha256(old["text"].encode()).hexdigest() != print_ if print_ else self.memory.touched(r["note"])):
+                self.memory.delete_note(r["note"])
+        with self.memory.connect() as c:
+            c.executemany("DELETE FROM site_sheets WHERE id=?", [(r["id"],) for r in rows])
 
     def _group(self, site, pages):
         """Réunit les thèmes proches notés page par page."""
@@ -1071,15 +1155,15 @@ class SiteLearner(Polite, Job):
     def _batches(pages, pictures):
         out, size = [], 0
         for p in pages:
-            text = note_body(json.loads(p["data"]))[:3500]
+            text = note_body(json.loads(p["data"]))
             for x in pictures.get(p["url"], []):
                 text += f"\nImage ({x['kind']}) : {x['description'][:500]}" + (" Détails : " + " ; ".join(x["details"])[:300] if x["details"] else "")
-            text = text[:4500]
-            if not out or size + len(text) > BATCH_CHARS:
-                out.append([])
-                size = 0
-            out[-1].append((p, text))
-            size += len(text)
+            for part in cut(text, 4500):       # une longue page occupe plusieurs places, jamais coupée
+                if not out or size + len(part) > BATCH_CHARS:
+                    out.append([])
+                    size = 0
+                out[-1].append((p, part))
+                size += len(part)
         return out
 
     def _sheet_ask(self, site, title, batch):
@@ -1100,14 +1184,16 @@ class SiteLearner(Polite, Job):
                              ("Méthode", [f"{i}. {x}" for i, x in enumerate(sheet["method"], 1)]), ("Attention", ["- " + x for x in sheet["care"]])):
             if items:
                 rows += ["", label + " :", *items]
+        lot = hashlib.sha256("\n".join(t for _, t in batch).encode()).hexdigest()      # deux morceaux d'une même page font deux fiches
         rows += ["", "Sources :", *(f"[{i}] {p['title'][:120]} : {p['url']}" for i, (p, _) in enumerate(batch, 1))]
         coverage = [[p["url"], p["digest"]] for p, _ in batch if "digest" in p]
-        self._keep(site, title, "\n".join(rows), {"summary": sheet["summary"], "provisoire": provisional, "coverage": coverage})
+        self._keep(site, title, "\n".join(rows), {"summary": sheet["summary"], "provisoire": provisional, "coverage": coverage, "lot": lot})
 
     def _keep(self, site, title, text, data, last=0):
         generation = site.get("sheet_generation", "") if not data.get("provisoire") else ""
         data = {**data, "generation": generation}
-        identity = data.get("coverage") or title
+        identity = [data["coverage"], data["lot"]] if data.get("lot") else data.get("coverage") or title
+        data["empreinte"] = hashlib.sha256(text.strip().encode()).hexdigest()
         key = hashlib.sha256(json.dumps([identity, last, generation, data.get("provisoire", False)], ensure_ascii=False).encode()).hexdigest()
         data["key"] = key
         with self.memory.connect() as c:

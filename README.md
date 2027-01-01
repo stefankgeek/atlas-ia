@@ -50,7 +50,7 @@ un premier examen et lancer une première leçon. Rien ne démarre sans un clic,
 | Tu veux… | Atlas |
 |---|---|
 | **[Discuter](docs/FONCTIONS.md#le-chat)** | Répond à l'écrit ou à la voix avec une IA de ton PC, et cherche sur le web en citant ses sources. |
-| **[Travailler sur tes fichiers](docs/MANUEL.md#joindre-fichier)** | Lit PDF, Word, Excel, PowerPoint, archives, code et images, et crée de vrais documents. |
+| **[Travailler sur tes fichiers](docs/MANUEL.md#joindre-fichier)** | Lit tous les formats, même les longs fichiers en entier, et crée de vrais documents. |
 | **[Confier un travail](docs/FONCTIONS.md#confier-un-travail)** | Avance étape par étape dans le dossier que tu donnes, puis te rend compte. Il peut aussi [travailler à heure fixe](docs/MANUEL.md#taches-programmees). |
 | **[Programmer](docs/FONCTIONS.md#studio-autonome)** | Écrit, teste et corrige du code en 18 langages, dans un bac à sable. Il fait aussi des [pages web](docs/MANUEL.md#page-web). |
 | **[Faire de l'électronique](docs/FONCTIONS.md#atelier-pcb)** | Prépare schémas et cartes, les simule, et aide à [trouver une panne](docs/FONCTIONS.md#savoir-technique). |
@@ -65,15 +65,15 @@ un premier examen et lancer une première leçon. Rien ne démarre sans un clic,
 
 La liste complète, écran par écran : [toutes les fonctions d'Atlas](docs/FONCTIONS.md).
 
-## Nouveautés de la 0.87 (expérimentale)
+## Nouveautés de la 0.88 (expérimentale)
 
-- **[Des familles de réseaux](docs/MANUEL.md#familles-reseaux)** : en option, Atlas croise deux bonnes architectures et laisse aux idées neuves le temps de mûrir. Son gain n'est pas encore prouvé, donc elle est coupée au départ.
-- **[Plus de coup de chance](docs/MANUEL.md#dnge-anre)** : un réseau agrandi doit tenir sur au moins deux entraînements sur trois pour être gardé.
-- **[Les variantes d'un skill](docs/MANUEL.md#variantes-skill)** : chaque essai d'amélioration est gardé, et des questions cachées vérifient que la fiche progresse vraiment.
-- **[Atlas prépare ses corrections](docs/MANUEL.md#corriger-panne)** : depuis une erreur des journaux, il corrige et teste une copie de son programme. Toi seul l'installes.
-- **[En 3D](docs/MANUEL.md#neural-live-couleurs)** : familles, croisements, variantes et corrections ont leur point dans Neural Live.
+- **[Tes longs fichiers lus en entier](docs/MANUEL.md#lire-en-entier)** : Atlas les fait lire partie par partie, jusqu'à la fin, et dit ce qu'il a lu.
+- **[Tous les formats acceptés](docs/MANUEL.md#formats-fichiers)** : e-mails, bases de données, sons, et même un format inconnu, dont il tire les textes lisibles.
+- **[Toi qui choisis les tailles](docs/MANUEL.md#taille-fichiers)** : fichiers, dossiers et import dans la mémoire, avec « Sans limite ».
+- **[Tout reprendre en entier](docs/MANUEL.md#tout-reprendre)** : un seul bouton refait documents, fiches, sites, apprentissage web et index, puis met les doublons de côté.
+- **[Tes PC reliés aident](docs/MANUEL.md#apprendre-pc)** à écrire les fiches, si tu coches la case.
 
-Versions d'avant : [résumé de la 0.64 à la 0.86](docs/ANCIENNES_NOUVEAUTES.md) et [historique complet](Atlas_Transfert_Claude/HISTORIQUE.md).
+Versions d'avant : [résumé de la 0.64 à la 0.87](docs/ANCIENNES_NOUVEAUTES.md) et [historique complet](Atlas_Transfert_Claude/HISTORIQUE.md).
 
 ## Quelle IA pour ton PC ?
 

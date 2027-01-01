@@ -37,7 +37,7 @@ questions: combien de pages lire sur un site ; regarder les schémas d'un site ;
 mots: limite pages images schémas photos nuit horaire
 voir: apprendre-site apprendre-site-suivi joindre-fichier
 Ces réglages fixent la quantité de pages, les images et les heures de travail.
-Comment: « Pages à apprendre par site » : 1 000 au départ, 5 000 au maximum. | « Regarder aussi les schémas et les photos » demande une IA locale qui voit. | Choisis les heures de travail. | Appuie sur « Enregistrer les réglages ».
+Comment: « Pages à apprendre par site » : 1 000 au départ, 50 000 au maximum. Chaque page est lue et gardée en entier. | « Regarder aussi les schémas et les photos » demande une IA locale qui voit. | Choisis les heures de travail. | Appuie sur « Enregistrer les réglages ».
 Exemple: De 23 h à 7 h, pour qu'il lise pendant la nuit.
 Conseil: Les horaires valent aussi pour un site en cours. Sans IA qui voit, les images attendent : installe-la, puis appuie sur « Reprendre » ou « Chercher les nouveautés ».
 

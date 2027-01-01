@@ -214,7 +214,7 @@ mots: ocr rapidocr windows texte image capture scan
 voir: logiciels-atlas joindre-fichier
 L'OCR lit le texte écrit dans une image : une capture d'écran, une photo de document, un PDF scanné. Windows 10 et 11 savent le faire : rien à installer.
 Pourquoi: Un modèle de vision lit aussi les images. L'OCR est plus rapide pour le texte seul, et il lit les scans de plusieurs pages.
-Comment: Joins l'image ou le PDF scanné : Atlas en lit le texte sur ton PC, 30 pages au plus par document. | Hors de Windows, « Réparer » propose RapidOCR (environ 150 Mo) si ta version de Python le permet (3.12 ou plus ancienne).
+Comment: Joins l'image ou le PDF scanné : Atlas en lit toutes les pages sur ton PC. | Hors de Windows, « Réparer » propose RapidOCR (environ 150 Mo) si ta version de Python le permet (3.12 ou plus ancienne).
 Exemple: Joins la photo d'une facture : Atlas en lit le texte et peut en parler.
 Conseil: Si Windows ne lit rien, ajoute le français dans Paramètres, « Heure et langue », « Langue et région ». Pour les écritures manuscrites, un modèle de vision donne souvent un meilleur résultat.
 

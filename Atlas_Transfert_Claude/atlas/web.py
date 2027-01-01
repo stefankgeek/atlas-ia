@@ -12,8 +12,8 @@ from concurrent.futures import ThreadPoolExecutor
 from . import tls
 from .neural_live import paquets
 
-MAX_BYTES = 8 * 1024 * 1024
-MAX_TEXT = 6000
+MAX_BYTES = 30 * 1024 * 1024
+MAX_TEXT = 60_000            # page trouvée par une recherche ou apprise ; une adresse donnée par la personne est lue sans limite
 USER_AGENT = "Atlas-IA-Local/0.2 (public document reader)"
 
 
@@ -106,7 +106,7 @@ def fetch(url, max_bytes=MAX_BYTES, allowed_hosts=None, check=None):
             body = response.read(max_bytes + 1)
             paquets.emit("PKT", site, "s:web", f"Page reçue, HTTP {response.status}", body, ms=(time.monotonic() - start) * 1000)
             if len(body) > max_bytes:
-                raise WebError("Document trop volumineux (limite 8 Mio).")
+                raise WebError(f"Document trop volumineux (limite {max(1, max_bytes // 1048576)} Mo).")
             return url, kind, body
         except (OSError, http.client.HTTPException) as exc:
             raise WebError(f"Lecture impossible : {exc}") from exc
@@ -156,7 +156,7 @@ def pdf_text(data):
         raise WebError("Le lecteur PDF manque. Lance INSTALLER.bat.") from exc
     try:
         reader = PdfReader(io.BytesIO(data))
-        text = "\n".join(p.extract_text() or "" for p in reader.pages[:30])
+        text = "\n".join(p.extract_text() or "" for p in reader.pages)
         if not text.strip():
             raise WebError("Aucun texte PDF détecté (OCR non intégré).")
         return text
@@ -245,7 +245,8 @@ def research(query="", urls=(), *, progress=lambda _: None):
     progress(f"Lecture de {len(selected)} page(s) web…")
     def enrich(source):
         try:
-            return read_page(source["url"]), ""
+            mine = source["kind"] == "url"
+            return {**read_page(source["url"], limit=None if mine else MAX_TEXT), **({"asked": True} if mine else {})}, ""
         except (WebError, OSError, ValueError) as exc:
             return source, f"{source['url']} : {exc}"
     if selected:

@@ -227,12 +227,23 @@ reglages: attach-files
 montre: .attach-button
 questions: joindre un fichier ; envoyer un pdf ; envoyer une photo ; analyser un excel ; taille maximum d'un fichier ; joindre un zip ou un rar ; lire un pdf scanné ; glisser un fichier dans le chat ; coller une capture d'écran ; voir la miniature d'un fichier ; la miniature ne s'affiche pas ; aperçu d'un word
 mots: pièce jointe trombone pdf word excel powerpoint image photo capture glisser déposer coller miniature vignette aperçu zip rar scan
-voir: joindre-dossier formats-fichiers fichier-protege images-vision mes-fichiers
+voir: lire-en-entier taille-fichiers joindre-dossier formats-fichiers fichier-protege images-vision mes-fichiers
 Glisse des fichiers sur la fenêtre d'Atlas : PDF, Word, Excel, PowerPoint, archives, code ou images. Une miniature montre le contenu de chacun.
 Pourquoi: Tu vérifies d'un coup d'œil que c'est le bon fichier, avant et après l'envoi, et quand tu rouvres la conversation. Les miniatures sont faites sur ton PC.
-Comment: Glisse tes fichiers n'importe où sur le chat, ou choisis-les avec le trombone (10 par message, 25 Mo maximum chacun). | Pour une capture d'écran, appuie sur Ctrl+V. | Clique sur une miniature pour l'agrandir, ou sur sa croix pour la retirer. | Écris ce que tu veux en faire, puis envoie.
+Comment: Glisse tes fichiers n'importe où sur le chat, ou choisis-les avec le trombone (10 par message). | Pour une capture d'écran, appuie sur Ctrl+V. | Clique sur une miniature pour l'agrandir, ou sur sa croix pour la retirer. | Écris ce que tu veux en faire, puis envoie.
 Exemple: Joins ton projet, puis écris plus tard « tu as trop simplifié le code » : Atlas relit les fichiers sans que tu les joignes de nouveau. Joins un tableau Excel et demande « Fais un graphique des ventes par mois ».
-Conseil: Si un fichier est trop long pour l'IA, elle en reçoit le plan, le début et les passages liés à ta demande, et « Remarques » le signale. La ligne « Fichiers relus » montre ceux repris d'un message précédent. La miniature montre la première page, feuille ou diapositive. Atlas la dessine lui-même, sans Office : le contenu est le bon, la mise en page peut différer un peu. Pour les tableaux, Atlas calcule les sommes et les moyennes : elles sont exactes.
+Conseil: La taille acceptée se règle dans « Configuration », « Taille des fichiers ». La ligne « Fichiers relus » montre ceux repris d'un message précédent. La miniature montre la première page, feuille ou diapositive. Atlas la dessine lui-même, sans Office : le contenu est le bon, la mise en page peut différer un peu. Pour les tableaux, Atlas calcule les sommes et les moyennes : elles sont exactes.
+
+## lire-en-entier | Faire lire un long fichier en entier
+montre: -
+questions: atlas ne lit pas tout le fichier ; lire un fichier en entier ; résumer un gros pdf ; faire lire un livre ; l'ia ne voit que le début ; la lecture du fichier est longue ; arrêter la lecture d'un fichier
+mots: entier complet intégral long gros livre partie lire résumer coupé tronqué début fin
+voir: joindre-fichier taille-fichiers contexte tout-reprendre
+Un long fichier ne tient pas d'un coup dans une IA. Atlas le fait donc lire partie par partie, jusqu'à la fin.
+Pourquoi: Tu obtiens un résumé ou une correction qui tient compte de tout le fichier, pas seulement du début.
+Comment: Joins le fichier. | Demande quelque chose sur l'ensemble : « résume », « corrige », « trouve les erreurs ». Atlas montre la partie en cours et le temps restant. | Lis « Remarques » : Atlas y écrit en combien de parties il a tout lu. | Tu peux arrêter. Repose la même demande : la lecture reprend où elle en était.
+Exemple: Joins un livre en PDF et écris « Résume ce livre, chapitre par chapitre ».
+Conseil: Pour une question précise, comme « Quel est le prix de la porte ? », Atlas cherche dans tout le fichier et ne donne à l'IA que les bons passages : c'est bien plus rapide. Écris « lis tout le fichier » pour forcer la lecture complète. L'IA prend des notes sur chaque partie : un petit détail peut lui échapper, redemande-le précisément. Une IA en ligne ne reçoit que des passages.
 
 ## joindre-dossier | Joindre un dossier entier
 reglages: attach-folder
@@ -244,7 +255,7 @@ Donne à Atlas un dossier de ton PC, avec tous ses sous-dossiers, dans la discus
 Pourquoi: Tu n'as plus à choisir les fichiers un par un. Atlas travaille sur une copie : ton dossier d'origine n'est jamais modifié.
 Comment: Appuie sur le bouton « Joindre un dossier », juste après le trombone, et choisis ton dossier. Tu peux aussi le glisser sur le chat. | Si une fenêtre demande de confirmer l'envoi des fichiers, accepte : ils restent sur ton PC. | Attends la fin de la lecture, écris ta demande, puis envoie. | Lis « Remarques » sous la réponse : Atlas y nomme les fichiers que l'IA a lus.
 Exemple: Joins le dossier « ORION », puis écris « Regarde src/server/init.server.luau et ajoute un pistolet, sans rien simplifier ».
-Conseil: Un gros projet ne tient pas dans une IA. À chaque message, elle reçoit la liste des fichiers et le contenu de ceux qui parlent le plus de ta demande : nomme ceux qui comptent. Pour changer tout un projet, utilise plutôt « Confier un travail ». Maximum : 3 000 fichiers et 100 Mo, 25 Mo par fichier. Atlas laisse de côté les fichiers « .env » (mots de passe), les dossiers techniques comme « .git » ou « node_modules », et les dossiers vides. « Mes fichiers » est autre chose : ce sont les fichiers qu'Atlas a créés.
+Conseil: Un gros projet ne tient pas dans une IA. À chaque message, elle reçoit la liste des fichiers et le contenu de ceux qui parlent le plus de ta demande : nomme ceux qui comptent. Pour changer tout un projet, utilise plutôt « Confier un travail ». La taille acceptée se règle dans « Configuration », « Taille des fichiers ». Atlas laisse de côté les fichiers « .env » (mots de passe), les dossiers techniques comme « .git » ou « node_modules », et les dossiers vides. « Mes fichiers » est autre chose : ce sont les fichiers qu'Atlas a créés.
 
 ## dossier-complet | Reprendre un dossier complet en .zip
 montre: .folder-card
@@ -260,14 +271,14 @@ Conseil: Si Atlas change ton projet en plusieurs messages, le dernier .zip conti
 
 ## formats-fichiers | Quels fichiers Atlas sait lire et créer
 montre: -
-questions: quels formats de fichiers ; quels fichiers atlas peut lire ; ouvrir un rar ; lire un zip ; ouvrir un 7z ; lire un ancien fichier doc ; atlas ne lit pas mon fichier
-mots: format extension pdf docx odt epub rtf zip rar 7z tar gz doc xls ppt archive compressé
+questions: quels formats de fichiers ; lire un format inconnu ; lire un e-mail eml ou msg ; lire une base de données ; lire un son ou une vidéo ; quels fichiers atlas peut lire ; ouvrir un rar ; lire un zip ; ouvrir un 7z ; lire un ancien fichier doc ; atlas ne lit pas mon fichier
+mots: inconnu inventé email sqlite son vidéo format extension pdf docx odt epub rtf zip rar 7z tar gz doc xls ppt archive compressé
 voir: joindre-fichier creer-document fichier-protege importer-documents
-Atlas lit et crée de vrais fichiers, sur ton PC. Quand il ne sait pas fabriquer un format, il le dit et propose le plus proche.
+Atlas accepte tous les fichiers, même d'un format inconnu, et crée de vrais fichiers sur ton PC. Quand il ne sait pas fabriquer un format, il le dit et propose le plus proche.
 Pourquoi: Un fichier au bon nom mais au mauvais contenu ne s'ouvre pas. Atlas refuse d'en créer.
-Comment: Lire et créer : PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), LibreOffice (.odt, .ods, .odp), RTF, EPUB, texte, code, CSV, HTML, ZIP, 7z, TAR et GZ. | Lire seulement : PDF scannés (Windows en lit le texte), anciens Excel (.xls), images et RAR. | Avec LibreOffice installé : anciens Word (.doc) et PowerPoint (.ppt). | Créer un RAR demande WinRAR, car ce format lui est réservé. Sinon, Atlas propose un 7z ou un ZIP.
+Comment: Lire et créer : PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), LibreOffice (.odt, .ods, .odp), RTF, EPUB, texte, code, CSV, HTML, ZIP, 7z, TAR et GZ. | Lire seulement : PDF scannés (Windows en lit le texte), anciens Excel (.xls), images, RAR, e-mails (.eml, .msg, .mbox) et bases de données SQLite. | Sons et vidéos : Atlas écrit les paroles, avec l'écoute de la voix installée. Il ne regarde pas les images d'une vidéo. | Format inconnu ou inventé : Atlas regarde le contenu, pas le nom, et garde tous les textes lisibles. | Avec LibreOffice installé : anciens Word (.doc) et PowerPoint (.ppt). | Créer un RAR demande WinRAR, car ce format lui est réservé. Sinon, Atlas propose un 7z ou un ZIP.
 Exemple: Joins une archive de factures et demande « Fais la liste des montants » : Atlas lit les documents rangés dedans.
-Conseil: Si une archive RAR ou 7z ne s'ouvre pas, ou si Atlas signale qu'il y manque des fichiers (noms en grec, en russe, en chinois…), ajoute 7-Zip avec « Tout installer » : Atlas s'en sert tout seul. Une archive en plusieurs morceaux doit d'abord être extraite. Rien de ce qu'elle contient n'est lancé.
+Conseil: Si une archive RAR ou 7z ne s'ouvre pas, ou si Atlas signale qu'il y manque des fichiers (noms en grec, en russe, en chinois…), ajoute 7-Zip avec « Tout installer » : Atlas s'en sert tout seul. Une archive en plusieurs morceaux doit d'abord être extraite. Une archive rangée dans une autre est lue aussi. Dans une archive ou un dossier, les scans, les images et les sons ne sont pas lus : joins-les seuls. Un fichier chiffré ou abîmé ne donne parfois aucun texte : « Remarques » le dit. Rien de ce qu'un fichier contient n'est lancé.
 
 ## creer-document | Créer un PDF, un Word ou une archive
 montre: .file-block

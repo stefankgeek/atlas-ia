@@ -651,6 +651,25 @@ function askPassword(name,message){return new Promise(resolve=>{
   passwordAnswer=resolve;$("password-dialog").showModal();$("file-password").focus()})}
 $("password-form").addEventListener("submit",e=>{e.preventDefault();const v=$("file-password").value;if(!v)return;const done=passwordAnswer;passwordAnswer=null;$("file-password").value="";$("password-dialog").close();done?.(v)});
 $("password-dialog").addEventListener("close",()=>{const done=passwordAnswer;passwordAnswer=null;$("file-password").value="";done?.(null)});
+// --- v0.88.0 : tailles choisies dans « Configuration », et gros fichiers envoyés en morceaux ---
+const PARCEL=16*1024*1024,sizeLimits={fichier:200,dossier:1000,nombre:10000,memoire:100};
+function loadSizes(){return api("/api/tailles").then(r=>{Object.assign(sizeLimits,r.config);return r})}
+/** Raison d'un refus, ou "". 0 : pas de limite fixe. */
+function tooBig(size,kind){const m=sizeLimits[kind];return m&&size>m*1048576?fileSize(size)+", plus que ton réglage ("+m+" Mo). Change-le dans « Configuration », « Taille des fichiers »":""}
+/** Un fichier prêt à partir : entier s'il est petit, sinon déposé morceau par morceau. */
+async function parcel(file,use,say){
+  if(file.size<=PARCEL)return {data:await base64File(file)||""};
+  const {id}=await api("/api/files/part",{step:"start",name:file.name,size:file.size,use});
+  try{for(let at=0;at<file.size;at+=PARCEL){say?.(Math.floor(100*at/file.size)+" % envoyé");await api("/api/files/part",{step:"add",id,at,data:await base64File(file.slice(at,at+PARCEL))})}}
+  catch(e){dropParcel({depot:id});throw e}
+  say?.("Lecture…");return {depot:id};
+}
+function dropParcel(p){if(p?.depot)api("/api/files/part",{step:"cancel",id:p.depot}).catch(()=>{})}
+/** Envoie un fichier à une adresse d'Atlas, mot de passe demandé au besoin. */
+async function sendWhole(path,body,file,use,say){
+  const p=await parcel(file,use,say);
+  try{return await sendFile(path,{...body,...p})}catch(e){dropParcel(p);throw e}
+}
 async function sendFile(path,body){
   try{return await api(path,body)}catch(e){
     for(let error=e;;){
@@ -666,13 +685,13 @@ function importBusy(on){for(const id of ["import-files-open","import-folder-open
 async function importFiles(){
   const files=[...$("import-files").files];let done=0;const failures=[];importBusy(true);
   try{
-    for(const f of files){try{$("import-feedback").textContent="Import de "+f.name+"…";if(f.size>8*1024*1024)throw Error("8 Mio maximum");await sendFile("/api/notes/import",{name:f.name,data:await base64File(f)});done++}catch(e){failures.push(f.name+" : "+e.message)}}
+    for(const f of files){try{$("import-feedback").textContent="Import de "+f.name+"…";const big=tooBig(f.size,"memoire");if(big)throw Error(big);await sendWhole("/api/notes/import",{name:f.name},f,"memoire",t=>$("import-feedback").textContent=f.name+" : "+t);done++}catch(e){failures.push(f.name+" : "+e.message)}}
     $("import-feedback").textContent=done+" fichier(s) importé(s). "+failures.join(" | ");
   }finally{$("import-files").value="";importBusy(false)}
   await loadNotes();
 }
 // --- Dossier entier (v0.47.0) ---
-const NOT_TEXT=new Set("exe dll sys msi cab iso img bin dat db sqlite lnk url pyc class jar o so obj lib pdb mp3 wav flac ogg m4a aac wma mp4 mkv avi mov wmv webm flv m4v ttf otf woff woff2 psd blend fbx uasset umap gguf safetensors pt onnx vhdx tmp bak".split(" "));
+const NOT_TEXT=new Set("exe dll sys msi cab iso img bin dat lnk url pyc class jar o so obj lib pdb mp3 wav flac ogg m4a aac wma mp4 mkv avi mov wmv webm flv m4v ttf otf woff woff2 psd blend fbx uasset umap gguf safetensors pt onnx vhdx tmp bak".split(" "));
 /** Trie les fichiers d'un dossier : à lire, écartés avec leur raison, et fichiers techniques passés sous silence. */
 function folderPlan(files){
   const plan={read:[],skipped:[],hidden:0};
@@ -683,7 +702,7 @@ function folderPlan(files){
     if(technical)plan.hidden++;
     else if(NOT_TEXT.has(ext))plan.skipped.push([path,"pas de texte à lire (."+ext+")"]);
     else if(!file.size)plan.skipped.push([path,"fichier vide"]);
-    else if(file.size>8*1024*1024)plan.skipped.push([path,"plus de 8 Mio"]);
+    else if(tooBig(file.size,"memoire"))plan.skipped.push([path,tooBig(file.size,"memoire")]);
     else plan.read.push({file,path,name});
   }
   plan.read.sort((a,b)=>a.path.localeCompare(b.path,"fr",{numeric:true}));
@@ -699,8 +718,10 @@ async function importFolder(){
     for(const {file,path,name} of read){
       if(folderImport.stop)break;
       say("« "+folder+" » : "+(seen+1)+" sur "+read.length+". Lecture de "+name+"…");
-      try{count[(await api("/api/notes/import",{name,path,data:await base64File(file)})).result]++}
+      let p=null;
+      try{p=await parcel(file,"memoire");count[(await api("/api/notes/import",{name,path,...p})).result]++}
       catch(e){
+        dropParcel(p);
         if(e instanceof TypeError){lost=true;break}                 // Atlas ne répond plus : inutile d'essayer les suivants
         // Un mot de passe par fichier bloquerait tout le dossier : on le dit dans la liste.
         const why=e.password?"protégé par un mot de passe. Ajoute-le avec « Choisir des fichiers »":e.message||"fichier devenu illisible";
@@ -997,7 +1018,7 @@ const INFOS={
   evoprogres:"Un score est la part de bonnes réponses à un examen dont les questions ne servent jamais à apprendre. Le score de départ est celui du premier réseau de cette matière. Un changement n'est gardé que si l'examen ne baisse pas. Atlas les agrandit et les relie entre eux en priorité. Ils travaillent à côté de l'IA qui te parle : ils ne la rendent pas plus savante. « Tes questions : reconnaître le calcul demandé » sert directement dans le chat.",
   evocomprehension:"Atlas compte les fois où tu lui dis que sa réponse n'allait pas : « non », « ce n'est pas ce que je demande », « tu n'as pas compris ». Il ne garde que des nombres, jamais tes phrases. Si la part baisse au fil des semaines, il te comprend mieux.",
   evopaliers:"Atlas mesure le matériel et refait ce tableau quand il change. Rien ne dépend d'une liste de cartes. Pour entraîner une IA plus grande que la carte, il lit son fichier morceau par morceau depuis le disque : seule la durée augmente.",
-  importer:"Atlas lit le texte de tes documents et le garde sur ce PC, pour toutes tes conversations : PDF (même scannés), Word, Excel, PowerPoint, LibreOffice, EPUB, texte, code et archives ZIP, RAR ou 7z. Un fichier protégé demande son mot de passe, qui n'est pas gardé. Le texte lu, lui, est gardé en clair. « Choisir un dossier » prend tous les fichiers lisibles, sous-dossiers compris, et rien ne quitte ton PC. Un fichier déjà en mémoire n'est pas ajouté deux fois. À la fin, Atlas liste ceux qu'il n'a pas pu lire.",
+  importer:"Atlas lit le texte de tes documents et le garde sur ce PC, pour toutes tes conversations : PDF (même scannés), Word, Excel, PowerPoint, LibreOffice, EPUB, e-mails, bases de données, texte, code, archives et même un format inconnu, dont il garde les textes lisibles. Chaque texte est gardé en entier. La taille acceptée se règle dans « Configuration », « Taille des fichiers ». Un fichier protégé demande son mot de passe, qui n'est pas gardé. Le texte lu, lui, est gardé en clair. « Choisir un dossier » prend tous les fichiers lisibles, sous-dossiers compris, et rien ne quitte ton PC. Un fichier déjà en mémoire n'est pas ajouté deux fois. À la fin, Atlas liste ceux qu'il n'a pas pu lire.",
   motdepasse:"Le mot de passe sert à ouvrir ce fichier une fois, sur ce PC. Atlas ne le garde pas et ne l'envoie nulle part. Le texte lu est gardé avec la conversation, comme pour tout fichier joint.",
   mesfichiers:"Le dossier où Atlas range ce qu'il crée : PDF, Word, Excel, PowerPoint, LibreOffice, RTF, EPUB, archives, code. Demande par exemple « Fais-moi un PDF de ce résumé », puis appuie sur « Enregistrer dans Mes fichiers ». Coche plusieurs fichiers pour les télécharger ensemble, tels quels ou dans une seule archive. Pour donner un dossier à lire à Atlas, utilise plutôt « Joindre un dossier », à côté du trombone.",
   rangement:"La place prise par chaque sorte de fichier et le disque où elle se trouve. Les conversations et les souvenirs restent sur ce PC : une base ouverte sur un NAS s'abîme à la moindre coupure. Tu peux en faire une sauvegarde automatique plus bas.",
@@ -1137,6 +1158,9 @@ const INFOS={
   tachesdroits:"Ces permissions restent celles que tu choisis ici : Atlas ne peut pas les changer. N'ouvre que ce dont la tâche a besoin.",
   accestotal:"« Accès total » ouvre tous les disques d'un coup. Atlas peut alors y lire, y ranger et y travailler si tu lui confies un travail. Rien ne démarre tout seul : tu lances l'apprentissage ou le rangement plus bas. Pour un NAS ou un autre PC, écris son partage, par exemple \\\\NAS\\Documents. « Tout fermer » coupe tout de suite, même au milieu d'un travail.",
   protections:"C'est Atlas qui bloque, pas l'IA : un texte piégé dans un fichier ne peut pas couper une protection. Garde surtout les deux premières. Tu peux en couper une ici, pour toujours, ou dans « Confier un travail », pour un seul travail. Les fichiers d'Atlas lui-même restent toujours protégés.",
+  taillesfichiers:"Choisis jusqu'à quelle taille Atlas accepte un fichier, un dossier ou un import dans la mémoire. « Sans limite » retire la limite : seuls le disque et la mémoire de ce PC comptent alors, et un fichier trop gros pour eux est refusé avec la raison. Un gros fichier est plus long à lire, surtout un scan, un son ou une vidéo.",
+  toutreprendre:"Un seul bouton refait ce qu'Atlas a appris : tes documents et leurs fiches, les sites, l'apprentissage web, puis l'index. À la fin, il met de côté les textes en double et garde le plus complet. Avant de commencer, tu vois les nombres et le temps estimé, et tu coches ce que tu veux. « Seulement ce qui était coupé » ne refait que les textes incomplets. Rien n'est vidé : chaque texte sert jusqu'à son remplacement, et ce que tu as corrigé reste. Une page disparue d'Internet garde son ancien texte et passe dans une liste. Un document importé à la main est à importer de nouveau s'il avait été coupé.",
+  pcaident:"Chaque PC relié dans ton Mini-datacenter écrit alors une partie des fiches, avec sa propre IA. Le texte des documents lui est envoyé par la liaison chiffrée. Jamais à un téléphone, ni à un service en ligne. Décoché au départ. Si un PC s'éteint, celui-ci reprend son travail.",
   apprendrepc:"Tes dossiers personnels passent en premier, du plus récent au plus ancien. Un disque entier demande des heures, parfois des jours : le chat passe avant, et la lecture reprend après une fermeture. Un fichier déjà connu n'est pas ajouté deux fois. Ensuite, Atlas repasse une fois par jour pour les nouveautés.",
   rangerpc:"Atlas prend les fichiers en vrac du dossier et propose des sous-dossiers. Tu vois la liste, tu décoches ce que tu veux, puis tu valides. Les fichiers identiques vont dans « Doublons à vérifier », rien n'est supprimé. Un dossier de projet ou de logiciel n'est jamais défait. « Annuler » remet tout en place.",
   journalpc:"Chaque action d'Atlas sur tes fichiers et tes logiciels, la plus récente en haut. Le contenu des fichiers n'y est pas écrit. « Annuler » remet les fichiers d'un travail ou d'un rangement comme avant.",
@@ -1158,7 +1182,7 @@ const INFOS={
   fichesia:"Ton IA locale range tes explications dans les cases. Elle peut oublier un point ou mal le comprendre : relis tout, corrige, puis enregistre. Rien n'est gardé avant.",
   fichesprompt:"Copie ce prompt dans n'importe quelle IA, puis colle sa réponse ici. Atlas la range dans les cases, sans IA. Une autre IA peut se tromper ou inventer : la fiche reste « à vérifier » tant que tu ne l'as pas validée. Atlas le signale alors à ton IA, et ne s'entraîne pas dessus. N'écris rien de privé dans l'autre IA.",
   fichescases:"Le sujet compte le plus : mets-y les mots de tes futures questions. Écris une étape par ligne, Atlas met les numéros. Pour un détail ou une commande, commence la ligne par deux espaces : elle reste avec l'étape d'avant. N'écris pas de mot de passe.",
-  indexmemoire:"Atlas lit le contenu de tes fiches, pages, notes et documents, et retient de quoi chacun parle. Un petit modèle local relie ensuite ta question aux bons passages, même sans mot commun : « faire payer le joueur » trouve du code en anglais. Le nom d'un fichier importé ne compte pas. L'index se remplit petit à petit sur le processeur, le chat passe avant, et il reprend après un redémarrage. Une seule pression sur « Créer l'index » suffit : ensuite, une fiche créée ou modifiée est indexée en quelques secondes. Pendant un gros index, la relecture, l'apprentissage web et l'intelligence évolutive attendent leur tour ; « Pause » les laisse repartir. « Vérifier avec une recherche » est facultatif et montre ce qu'Atlas donnerait à l'IA. Le lexique montre les mots qu'il relie, et tu peux le corriger.",
+  indexmemoire:"Atlas lit en entier le contenu de tes fiches, pages, notes et documents, et retient de quoi chacun parle. Un petit modèle local relie ensuite ta question aux bons passages, même sans mot commun : « faire payer le joueur » trouve du code en anglais. Le nom d'un fichier importé ne compte pas. L'index se remplit petit à petit sur le processeur, le chat passe avant, et il reprend après un redémarrage. Une seule pression sur « Créer l'index » suffit : ensuite, une fiche créée ou modifiée est indexée en quelques secondes. Pendant un gros index, la relecture, l'apprentissage web et l'intelligence évolutive attendent leur tour ; « Pause » les laisse repartir. « Vérifier avec une recherche » est facultatif et montre ce qu'Atlas donnerait à l'IA. Le lexique montre les mots qu'il relie, et tu peux le corriger.",
   relirememoire:"Ton IA locale lit les textes de la liste et donne un avis : bon, douteux ou hors sujet. L'état et la barre s'affichent ici, en haut du chat et dans la fenêtre noire. La relecture et l'index sont deux choses séparées ; si les deux sont lancés, l'index passe d'abord. Atlas trouve lui-même les textes en double. Les fiches d'Atlas passent d'abord, tes documents en dernier. L'IA peut repérer un texte confus ou inutile, mais elle ne peut pas garantir qu'un fait est vrai. « Éteindre » : Atlas ne s'en sert plus pour répondre, mais rien n'est supprimé, et « Annuler » revient en arrière. Le chat passe avant, et tu peux mettre en pause ou fermer Atlas.",
   creations:"Chaque brique est une chose qu'Atlas a fabriquée, seul ou à ta demande : un réseau, un skill, une fiche de lecture, un souvenir. Éteinte, elle ne sert plus et Atlas ne la refait pas. Supprimée, elle attend dans la corbeille : tu peux la reprendre ou l'effacer pour de bon. Tes documents, tes discussions et tes projets ne sont pas ici.",
   routes:"Atlas mesure le temps de chaque étape, puis essaie des chemins plus courts : charger l'IA pendant que tu écris, garder le début d'une discussion, chercher à deux endroits en même temps, un petit réseau qui sait quand Internet est inutile. Il compare avec et sans. Il garde ce qui est nettement plus rapide sans réponse plus souvent à côté, et annule le reste. Seules des durées sont notées, jamais tes textes. Il ne peut pas toucher aux protections, et « Tout arrêter » coupe tout. La vitesse d'écriture dépend de ton matériel : une route ne la change pas.",
@@ -3604,7 +3628,7 @@ loadStatus().catch(()=>{});setInterval(()=>{if(!$("ev8-dialog").open)loadStatus(
 
 // ----- v0.8.5 : fichiers joints et espace de travail -----
 state.attachments=[];
-const MAX_FILES=10,MAX_FILE_SIZE=25*1024*1024;
+const MAX_FILES=10;
 function fileExt(name){const m=/\.([a-z0-9_]{1,9})$/i.exec(name||"");return m?m[1].toUpperCase():"?"}
 function fileSize(n){return n>=1048576?(n/1048576).toFixed(1).replace(".",",")+" Mo":Math.max(1,Math.round((n||0)/1024))+" Ko"}
 function fileDetails(f){if(f.kind==="Dossier")return ["Dossier",f.count+(f.count>1?" fichiers":" fichier"),fileSize(f.size)].join(" · ");return [f.kind||fileExt(f.name),f.size?fileSize(f.size):"",f.chars&&f.kind!=="Image"?(f.chars<1000?f.chars+" car.":Math.round(f.chars/1000)+" k car."):""].filter(Boolean).join(" · ")}
@@ -3678,17 +3702,17 @@ async function attachFiles(files){
   const failures=[],queue=[];
   for(const f of files){
     if(state.attachments.length>=MAX_FILES){failures.push(f.name+" : 10 fichiers maximum par message. Pour en envoyer plus, joins leur dossier");continue}
-    if(f.size>MAX_FILE_SIZE){failures.push(f.name+" : 25 Mo maximum");continue}
+    const big=tooBig(f.size,"fichier");if(big){failures.push(f.name+" : "+big);continue}
     const item={name:f.name,size:f.size,loading:true};state.attachments.push(item);queue.push([f,item]);
   }
   renderAttachments();showNotice(failures.join(" | "));
   for(const [f,item] of queue){
     if(!state.attachments.includes(item))continue;   // retiré avant d'être lu
     try{
-      const data=await base64File(f);
       // L'image s'affiche tout de suite, sans attendre la lecture de son texte.
-      if(/^image\/(png|jpeg|gif|webp|bmp)$/.test(f.type)){item.local="data:"+f.type+";base64,"+data;renderAttachments()}
-      const saved=await sendFile("/api/files/upload",{name:f.name,data});
+      if(/^image\/(png|jpeg|gif|webp|bmp)$/.test(f.type)&&f.size<=PARCEL){item.local="data:"+f.type+";base64,"+await base64File(f);renderAttachments()}
+      const saved=await sendWhole("/api/files/upload",{name:f.name},f,"fichier",t=>{item.progress=t;renderAttachments()});
+      if(saved.note)failures.push(saved.note);
       if(saved.thumb)delete item.local;
       Object.assign(item,saved,{loading:false});
     }catch(e){const why=e.message||"lecture impossible";failures.push(why.startsWith(f.name)?why:f.name+" : "+why);state.attachments=state.attachments.filter(a=>a!==item)}
@@ -3809,7 +3833,7 @@ $("project-export").addEventListener("click",async()=>{try{const r=await api("/a
 $("project-chat-new").addEventListener("click",async()=>{try{const d=await api("/api/projects/chat/new",{project:proj.id});$("project-dialog").close();await loadChats();await loadProjects();await selectChat(d.id);applyProjectSettings(proj.id);$("prompt").focus()}catch(e){dialogError(e)}});
 $("project-file-add").addEventListener("change",async()=>{
   const input=$("project-file-add");const fails=[];
-  for(const f of [...input.files]){try{if(f.size>25*1024*1024)throw Error("25 Mo maximum");$("project-sub").textContent="Lecture de "+f.name+"…";await sendFile("/api/projects/file/add",{project:proj.id,name:f.name,data:await base64File(f)})}catch(e){fails.push(f.name+" : "+e.message)}}
+  for(const f of [...input.files]){try{const big=tooBig(f.size,"fichier");if(big)throw Error(big);$("project-sub").textContent="Lecture de "+f.name+"…";await sendWhole("/api/projects/file/add",{project:proj.id,name:f.name},f,"fichier")}catch(e){fails.push(f.name+" : "+e.message)}}
   input.value="";await openProject(proj.id);await loadProjects();if(fails.length)dialogError(Error(fails.join("\n")))});
 $("project-memory-refresh").addEventListener("click",async()=>{const b=$("project-memory-refresh");b.disabled=true;b.textContent="Atlas résume…";
   try{const p=await api("/api/projects/memory/refresh",{id:proj.id,model:$("model").value||"auto"});$("project-memory").value=p.memory}catch(e){dialogError(e)}finally{b.disabled=false;b.textContent="Mettre à jour avec Atlas"}});

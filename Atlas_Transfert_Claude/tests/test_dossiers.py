@@ -13,11 +13,13 @@ from unittest.mock import patch
 
 from atlas import dossiers
 from atlas.files import Files, card, context_block
+from atlas.tailles import SIZES
 from atlas.telechargement import Downloads
 from tests.test_online import ServerBase
 
 STATIC = Path(__file__).parents[1] / "atlas" / "static"
 JS, CODE, APP, HTML = ((STATIC / n).read_text(encoding="utf-8") for n in ("dossiers.js", "code.js", "app.js", "index.html"))
+SIZES_JS = "const fileSize=n=>n+' o';" + APP[APP.index("const PARCEL="):APP.index("/** Un fichier prêt")]
 b64 = lambda raw: base64.b64encode(raw).decode()
 PROJECT = {"ORION/README.md": b"# ORION\nCadre de jeu\n",
            "ORION/src/server/init.server.luau": b"local ORION = {}\r\nfunction ORION.registerItem(name)\r\nend\r\nreturn ORION\r\n",
@@ -63,9 +65,7 @@ class JoinTests(Base):
 
     def test_limites_et_interruption(self):
         job = self.folders.start("D")["id"]
-        old, dossiers.MAX_BYTES = dossiers.MAX_BYTES, 3
-        self.addCleanup(setattr, dossiers, "MAX_BYTES", old)
-        with self.assertRaisesRegex(ValueError, "trop grand"):
+        with patch.object(SIZES, "bytes", return_value=3), self.assertRaisesRegex(ValueError, "Taille des fichiers"):
             self.folders.add(job, [{"path": "D/a.txt", "data": b64(b"abcd")}])
         with self.assertRaisesRegex(ValueError, "aucun fichier"):
             self.folders.finish(job)
@@ -199,7 +199,7 @@ class PageTests(unittest.TestCase):
 
     def test_tri(self):
         paths = ["D/a.py", "D/logo.png", "D/.gitignore", "D/.env", "D/.env.example", "D/.git/config", "D/.github/ci.yml", "D/s/node_modules/x.js", "D/Thumbs.db", "D/vide.txt"]
-        got = self.run_js("const f=" + json.dumps(paths) + ".map(path=>({path,file:{size:path.includes('vide')?0:5}}));f.push({path:'D/film.mkv',file:{size:26<<20}});"
+        got = self.run_js(SIZES_JS + "const f=" + json.dumps(paths) + ".map(path=>({path,file:{size:path.includes('vide')?0:5}}));f.push({path:'D/film.mkv',file:{size:201<<20}});"
                           "const p=joinPlan(f);console.log(JSON.stringify({keep:p.keep.map(x=>x.path).sort(),big:p.big,hidden:p.hidden,secret:p.secret}))")
         self.assertEqual(got, {"keep": sorted(["D/a.py", "D/logo.png", "D/.gitignore", "D/.env.example", "D/.github/ci.yml", "D/vide.txt"]), "big": ["D/film.mkv"], "hidden": 3, "secret": 1})
 

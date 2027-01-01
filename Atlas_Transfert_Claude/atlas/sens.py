@@ -6,6 +6,8 @@ Trois choses, toutes locales, tirées du texte et jamais du nom d'un fichier imp
 - un lexique : les mots souvent écrits ensemble dans les fiches et les pages apprises, que la personne peut corriger ;
 - des vecteurs de sens, calculés par un petit modèle sur le processeur. Ils relient une question en français à du code ou à de l'anglais.
 
+v0.88.0 : « Tout reprendre en entier » indexe chaque texte du début à la fin, au lieu de quelques passages des plus longs. Les anciens vecteurs servent jusqu'à leur remplacement.
+
 Tout est rangé à part, dans ``sens.sqlite3`` : ce fichier se recalcule, la mémoire n'est jamais modifiée. Un texte modifié est indexé de nouveau.
 Fiches d'Atlas et pages apprises d'abord, documents en dernier. Le chat, « Configuration » et « Garder Windows fluide » passent avant.
 """
@@ -27,7 +29,7 @@ from .worker import secure_write
 
 MODEL, MODEL_SIZE = "embeddinggemma", "622 Mo"
 DIM = 512                               # le modèle permet de garder le début du vecteur : 512 octets par passage au lieu de 3 072
-FEW, MANY = 3, 8                        # passages lus par document importé ; par fiche, page ou note
+FEW, MANY = 3, 8                        # passages lus par document importé ; par fiche, page ou note, tant que la personne n'a pas demandé l'index complet
 BATCH = 8
 READ = 20000                            # caractères lus pour la carte d'un texte
 SHEETS = (MINE, PENDING, "savoir-faire", "leçon en ligne", "experience projet")
@@ -77,7 +79,8 @@ class Sense(Job):
 
     def __init__(self, path, share, memory):
         self.memory, self.db = memory, Path(path) / "sens.sqlite3"
-        self.on, self.paused, self.note = False, False, ""
+        self.on, self.paused, self.note, self.complete = False, False, "", False      # ``complete`` : chaque texte en entier
+        self.light = lambda: False              # une reprise est en cours : seuls les textes nouveaux ou changés, aussitôt ; les anciens à la fin, pour ne pas les faire deux fois
         self.fixes = {}                         # corrections du lexique : {(a, b) triés: {"lie", "date", "origine"}}
         self.total = self.left = self.errors = 0
         self.speed, self.current, self.waiting = collections.deque(maxlen=20), "", False
@@ -88,6 +91,7 @@ class Sense(Job):
         try:
             raw = json.loads((Path(path) / self.FILE).read_text(encoding="utf-8"))
             self.on, self.paused, self.note = raw.get("actif") is True, raw.get("pause") is True, str(raw.get("note", ""))[:300]
+            self.complete = raw.get("complet") is True
             self.fixes = {tuple(sorted((str(x["a"]), str(x["b"])))): {"lie": x["lie"] is True, "date": float(x["date"]), "origine": str(x["origine"])} for x in raw.get("lexique", [])}
         except (OSError, ValueError, TypeError, AttributeError, KeyError):
             pass
@@ -100,6 +104,8 @@ class Sense(Job):
                 CREATE INDEX IF NOT EXISTS textes_empreinte ON textes(empreinte);
                 CREATE TABLE IF NOT EXISTS lexique(a TEXT NOT NULL, b TEXT NOT NULL, force REAL NOT NULL, PRIMARY KEY(a,b)) WITHOUT ROWID;
             """)
+            if "complet" not in [r[1] for r in c.execute("PRAGMA table_info(textes)")]:
+                c.execute("ALTER TABLE textes ADD COLUMN complet INTEGER NOT NULL DEFAULT 0")     # 1 : tous ses passages sont là ; -1 : à refaire du début
         self.helpers = lambda kind, model: {}          # v0.82.0 : autres PC qui calculent aussi des vecteurs, branchés par le mini-datacenter
         super().__init__(path, share)
 
@@ -128,7 +134,7 @@ class Sense(Job):
 
     def _save(self):
         with self.lock:
-            secure_write(self.path, json.dumps({"actif": self.on, "pause": self.paused, "note": self.note, "lexique": [{"a": a, "b": b, **v} for (a, b), v in self.fixes.items()]}, ensure_ascii=False).encode())
+            secure_write(self.path, json.dumps({"actif": self.on, "pause": self.paused, "note": self.note, "complet": self.complete, "lexique": [{"a": a, "b": b, **v} for (a, b), v in self.fixes.items()]}, ensure_ascii=False).encode())
 
     # ----- modèle -----
     def model(self):
@@ -205,10 +211,42 @@ class Sense(Job):
         self.halt()
         return self.status()
 
+    def partial(self):
+        """(textes dont une partie manque à l'index, passages qui manquent, tous les passages)."""
+        with self._db() as c:
+            missing = c.execute("SELECT count(*),coalesce(sum(p.k-coalesce(v.k,0)),0) FROM textes t JOIN mem.notes n ON n.id=t.note AND n.off=0 JOIN (SELECT note,count(*) k FROM mem.pieces GROUP BY note) p ON p.note=t.note "
+                                "LEFT JOIN (SELECT note,count(*) k FROM vecteurs GROUP BY note) v ON v.note=t.note WHERE t.modele<>'' AND p.k>coalesce(v.k,0)").fetchone()
+            return missing[0], missing[1], c.execute("SELECT count(*) FROM mem.pieces p JOIN mem.notes n ON n.id=p.note AND n.off=0").fetchone()[0]
+
+    def pace(self):
+        """Secondes par texte mesurées depuis l'ouverture d'Atlas, ou 0."""
+        return sum(self.speed) / len(self.speed) if len(self.speed) >= 10 else 0
+
+    def whole(self, redo=False, before=0):
+        """Indexe chaque texte du début à la fin, maintenant et à l'avenir. ``redo`` : recalcule aussi ce qui est déjà complet, sauf les textes changés depuis ``before``. Se met en pause et reprend comme l'index."""
+        self._may_start()
+        if not self.model():
+            raise ValueError("Crée d'abord l'index avec la recherche par le sens : « Mémoire locale », « Créer l'index ».")
+        with self._db() as c:
+            if redo:
+                c.execute("UPDATE textes SET complet=-1 WHERE complet<1 OR ?=0 OR vu<?", (before, before))
+            else:
+                c.execute("UPDATE textes SET complet=1 WHERE modele<>'' AND complet=0 AND (SELECT count(*) FROM mem.pieces p WHERE p.note=textes.note)<=(SELECT count(*) FROM vecteurs v WHERE v.note=textes.note)")
+        self.complete = True
+        if self.running:
+            self.left, self.total = self._count()
+        return self._resume()
+
+    def give_up(self):
+        """Nouveau calcul abandonné : les vecteurs déjà là servent, seuls les passages manquants restent à faire."""
+        with self._db() as c:
+            c.execute("UPDATE textes SET complet=0 WHERE complet<0")
+        return self.whole() if self.complete else self._resume()
+
     def erase(self):
         """Efface l'index et ses vecteurs. La mémoire et les liens corrigés par la personne restent."""
         with self.lock:
-            self.on = self.paused = False
+            self.on = self.paused = self.complete = False
             self.note = "Index effacé. Tes textes sont toujours là."
             self._save()
         self.halt()
@@ -263,7 +301,10 @@ class Sense(Job):
                 self.message = str(exc)[:300]
 
     # ----- indexation -----
-    TODO = " FROM mem.notes n LEFT JOIN textes t ON t.note=n.id WHERE n.off=0 AND (t.note IS NULL OR t.vu<>n.updated OR (?1<>'' AND t.modele<>?1))"
+    @property
+    def TODO(self):
+        return (" FROM mem.notes n LEFT JOIN textes t ON t.note=n.id WHERE n.off=0 AND (t.note IS NULL OR t.vu<>n.updated OR (?1<>'' AND t.modele<>?1)"
+                + (" OR (?1<>'' AND t.complet<1)" if self.complete and not self.light() else "") + ")")
 
     def _todo(self, limit):
         order = f"CASE WHEN n.kind IN ({','.join('?' * len(SHEETS))}) THEN 0 WHEN n.kind IN ({','.join('?' * len(PAGES))}) THEN 1 WHEN n.kind<>'document' THEN 2 ELSE 3 END"
@@ -448,24 +489,31 @@ class Sense(Job):
         if not n:
             return True
         self.current = n["title"]
-        chosen = spread(pieces, FEW if n["kind"] == "document" else MANY)
+        chosen = pieces if self.complete else spread(pieces, FEW if n["kind"] == "document" else MANY)
         name = "none" if n["kind"] == "document" else n["title"]
         mark, rows = hashlib.sha256(n["text"].encode("utf-8", "replace")).hexdigest(), None
+        have = {}
         if chosen:
             with self._db() as c:
-                rows = self._known(c, n, mark, len(chosen), back)
+                before = c.execute("SELECT empreinte,modele,complet FROM textes WHERE note=?", (ident,)).fetchone()
+                fresh = before is not None and before["complet"] < 0         # la personne a demandé de tout recalculer
+                rows = None if fresh else self._known(c, n, mark, len(chosen), back)
+                if rows is None and self.complete and not fresh and before is not None and before["empreinte"] == mark and before["modele"] == model:
+                    have = {r[0]: r[1] for r in c.execute("SELECT piece,v FROM vecteurs WHERE note=?", (ident,)) if len(r[1]) == DIM}       # seuls les passages manquants sont calculés
         self.reused += rows is not None
         if rows is None:
-            rows = []
-            for i in range(0, len(chosen), BATCH):
+            todo = [p for p in chosen if p["id"] not in have]
+            for i in range(0, len(todo), BATCH):
                 if not ask:
                     self._calm()
-                rows += [(v * 127).round().astype("int8").tobytes() for v in self.vectors([f"title: {name} | text: {p['text']}" for p in chosen[i:i + BATCH]], ask=ask)]
+                part = todo[i:i + BATCH]
+                have.update(zip([p["id"] for p in part], [(v * 127).round().astype("int8").tobytes() for v in self.vectors([f"title: {name} | text: {p['text']}" for p in part], ask=ask)]))
+            rows = [have[p["id"]] for p in chosen]
         with self._db() as c:
             c.execute("DELETE FROM vecteurs WHERE note=?", (ident,))
             c.executemany("INSERT OR REPLACE INTO vecteurs(piece,note,v) VALUES(?,?,?)", ((p["id"], ident, v) for p, v in zip(chosen, rows)))
-            c.execute("INSERT OR REPLACE INTO textes(note,vu,empreinte,genre,termes,modele) VALUES(?,?,?,?,?,?)",
-                      (ident, n["updated"], mark, genre(n["title"], n["text"], n["kind"]), " ".join(terms(n["text"])), model))
+            c.execute("INSERT OR REPLACE INTO textes(note,vu,empreinte,genre,termes,modele,complet) VALUES(?,?,?,?,?,?,?)",
+                      (ident, n["updated"], mark, genre(n["title"], n["text"], n["kind"]), " ".join(terms(n["text"])), model, int(bool(model) and len(chosen) == len(pieces))))
         return True
 
     # ----- lexique -----
@@ -585,13 +633,16 @@ class Sense(Job):
                 note = c.execute("SELECT id,title,text,kind,updated FROM mem.notes WHERE id=? AND off=0", (ident,)).fetchone()
                 if not note:
                     continue
-                pieces = spread([r[0] for r in c.execute("SELECT id FROM mem.pieces WHERE note=? ORDER BY id", (ident,))], FEW if note["kind"] == "document" else MANY)
+                every = [r[0] for r in c.execute("SELECT id FROM mem.pieces WHERE note=? ORDER BY id", (ident,))]
+                pieces = every if len(rows) == len(every) else spread(every, FEW if note["kind"] == "document" else MANY)
+                if self.complete and len(pieces) < len(every):
+                    continue
                 if len(pieces) != len(rows) or any(len(v) != DIM for v in rows):
                     continue
                 c.execute("DELETE FROM vecteurs WHERE note=?", (ident,))
                 c.executemany("INSERT OR REPLACE INTO vecteurs(piece,note,v) VALUES(?,?,?)", ((p, ident, v) for p, v in zip(pieces, rows)))
-                c.execute("INSERT OR REPLACE INTO textes(note,vu,empreinte,genre,termes,modele) VALUES(?,?,?,?,?,?)",
-                          (ident, note["updated"], hashlib.sha256(note["text"].encode("utf-8", "replace")).hexdigest(), genre(note["title"], note["text"], note["kind"]), " ".join(terms(note["text"])), MODEL))
+                c.execute("INSERT OR REPLACE INTO textes(note,vu,empreinte,genre,termes,modele,complet) VALUES(?,?,?,?,?,?,?)",
+                          (ident, note["updated"], hashlib.sha256(note["text"].encode("utf-8", "replace")).hexdigest(), genre(note["title"], note["text"], note["kind"]), " ".join(terms(note["text"])), MODEL, int(len(pieces) == len(every))))
             n += 1
         self.stale = self.stale or bool(n)
         return n
@@ -677,4 +728,4 @@ class Sense(Job):
             self.counted = time.monotonic()
         with self._db() as c:
             words, known = c.execute("SELECT count(DISTINCT a) FROM lexique").fetchone()[0], c.execute("SELECT count(*) FROM vecteurs").fetchone()[0]
-        return {**self.progress(), "model": self.model(), "suggested": MODEL, "size": MODEL_SIZE, "words": words, "vectors": known}
+        return {**self.progress(), "model": self.model(), "suggested": MODEL, "size": MODEL_SIZE, "words": words, "vectors": known, "complete": self.complete}

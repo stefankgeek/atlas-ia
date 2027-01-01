@@ -99,7 +99,7 @@ class Parc:
         self.leaving, self.warned = False, set()    # le mini-datacenter s'arrête exprès, et les PC qui le savent
         if hasattr(state.cluster, "parc"):
             state.cluster.parc = self           # les PC reliés d'un clic donnent aussi leur avis dans « Réseau de calcul »
-        for part, name, does in (("reviewer", "judges", self.judges), ("sense", "helpers", self.senses)):
+        for part, name, does in (("reviewer", "judges", self.judges), ("sense", "helpers", self.senses), ("pc_learner", "judges", self.judges)):
             if hasattr(state, part):
                 setattr(getattr(state, part), name, does)
         if hasattr(state, "skill_select"):
@@ -669,10 +669,11 @@ class Parc:
 
     # ------------------------------------------------------------------ mode « Intensif » (v0.82.0) : la relecture et l'index avancent aussi sur les autres PC
     def readers(self, kind, need):
-        """PC reliés à qui la personne donne déjà ce type de contenu (« Mes autres PC », « Ce que ce PC partage »), et qui ont de quoi le lire maintenant."""
+        """PC reliés à qui la personne donne déjà ce type de contenu (« Mes autres PC », « Ce que ce PC partage »), et qui ont de quoi le lire maintenant.
+        ``kind`` None : la personne a donné son accord ailleurs (« Mes PC reliés aident », pour les fiches de ses documents)."""
         if self.config["mode"] != "intensif" or not self.config["on"] or self.held:
             return []
-        return [d["id"] for d in self.config["devices"] if self.usable(d["id"], "ia") and d["id"] not in self.sharing and not d.get("page") and kind in self.exchange.choice(d["id"])["donne"] and need(self.live[d["id"]].get("ia_pc") or {})]
+        return [d["id"] for d in self.config["devices"] if self.usable(d["id"], "ia") and d["id"] not in self.sharing and not d.get("page") and (kind is None or kind in self.exchange.choice(d["id"])["donne"]) and need(self.live[d["id"]].get("ia_pc") or {})]
 
     def _lent(self, i, kind, data, label, check, timeout):
         self.reading[i] = time.monotonic() + timeout

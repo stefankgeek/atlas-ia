@@ -36,16 +36,16 @@ Exemple: « Remplis cette page web avec les chiffres de mes factures » : coupe 
 Conseil: Ne coupe jamais les deux premières sans raison : une erreur dans Windows ou un mot de passe recopié se répare mal. Les fichiers d'Atlas lui-même restent toujours protégés. Atlas reconnaît les secrets au nom et à la forme : ce n'est pas infaillible.
 
 ## apprendre-pc | Laisser Atlas apprendre tes disques
-reglages: apprendre-fiches apprendre-code apprendre-images apprendre-max
+reglages: apprendre-fiches apprendre-code apprendre-images apprendre-pcs apprendre-max
 montre: #apprendre-panel
-questions: apprendre tout mon disque ; créer des fiches tout seul ; atlas lit tous mes documents ; mettre mon pc dans la mémoire
+questions: apprendre tout mon disque ; créer des fiches tout seul ; atlas lit tous mes documents ; mettre mon pc dans la mémoire ; mes autres pc aident à écrire les fiches
 mots: apprendre disque documents fiches mémoire index lire seul fond
-voir: acces-total ranger-dossier protections-pc
-Atlas lit tes documents en fond, les garde dans sa mémoire et écrit une fiche courte pour chacun.
+voir: tout-reprendre acces-total ranger-dossier protections-pc
+Atlas lit tes documents en entier et en fond, les garde dans sa mémoire et écrit une fiche courte pour chacun.
 Pourquoi: Tu poses ensuite tes questions dans le chat, sans chercher le bon fichier.
-Comment: Ouvre un lieu et laisse « Apprendre » coché. | Appuie sur « Commencer ». Tu peux mettre en pause, continuer à discuter ou fermer Atlas : il reprend au même endroit. | « Fichiers laissés de côté » donne la raison pour chacun. | « Oublier » retire de la mémoire ce qui vient d'un lieu.
+Comment: Ouvre un lieu et laisse « Apprendre » coché. | Appuie sur « Commencer ». Tu peux mettre en pause, continuer à discuter ou fermer Atlas : il reprend au même endroit. | « Fichiers laissés de côté » donne la raison pour chacun. | « Oublier » retire de la mémoire ce qui vient d'un lieu. | « Mes PC reliés aident » partage l'écriture des fiches avec tes PC du Mini-datacenter.
 Exemple: « Quand se termine la garantie de ma chaudière ? », une fois tes documents appris.
-Conseil: Un disque entier demande des heures, parfois des jours. Atlas s'arrête à 5 000 documents : tu peux changer ce nombre. Une fiche est écrite par ton IA et peut contenir une erreur : le document fait foi. Avec « Créer l'index », ces textes se retrouvent aussi par leur sens.
+Conseil: Un disque entier demande des heures, parfois des jours. Atlas s'arrête à 5 000 documents : tu peux changer ce nombre. « Mes PC reliés aident » est décoché au départ : tes documents passent alors par ces PC, par la liaison chiffrée, jamais par un téléphone ni un service en ligne. Une fiche est écrite par ton IA et peut contenir une erreur : le document fait foi. Avec « Créer l'index », ces textes se retrouvent aussi par leur sens.
 
 ## ranger-dossier | Ranger un dossier
 reglages: ranger-folder ranger-deep

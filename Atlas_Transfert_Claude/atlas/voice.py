@@ -5,6 +5,7 @@ installée (``speech.py``) : rien n'est envoyé sur Internet. faster-whisper est
 le modèle Whisper (environ 470 Mo pour « small ») est téléchargé une fois, au premier usage."""
 import importlib.util
 import os
+import re
 import sys
 import tempfile
 import threading
@@ -67,14 +68,14 @@ def fetch_model(data_dir, ram_gb=0, log=print):
     return ok
 
 
-def transcribe(raw, ext=".webm", ram_gb=0, language=None, data_dir=None):
+def transcribe(raw, ext=".webm", ram_gb=0, language=None, data_dir=None, limit=MAX_AUDIO):
     """Texte prononcé dans l'enregistrement. Lève RuntimeError si faster-whisper manque."""
     global _model, _name
     if not raw:
         raise ValueError("Enregistrement vide.")
-    if len(raw) > MAX_AUDIO:
+    if limit and len(raw) > limit:
         raise ValueError("Enregistrement trop long (25 Mo maximum).")
-    ext = ext if ext in EXT else ".webm"
+    ext = ext if ext in EXT or limit is None and re.fullmatch(r"\.\w{2,5}", ext) else ".webm"        # le vrai format est reconnu par PyAV
     if not available():
         raise RuntimeError("Dictée indisponible : ouvre « Vérifier & réparer » pour installer la reconnaissance vocale locale.")
     from faster_whisper import WhisperModel

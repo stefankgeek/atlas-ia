@@ -18,8 +18,9 @@ from functools import lru_cache
 from pathlib import Path
 from xml.etree import ElementTree
 
+from .tailles import unpacked
+
 NO_WINDOW = {"creationflags": 0x08000000} if os.name == "nt" else {}
-MAX_PART = 40 * 1024 * 1024         # une partie décompressée d'un document (contre les fichiers piégés)
 MAX_DEPTH = 5
 
 
@@ -526,8 +527,9 @@ def make_odp(name, text):
 def read_part(z, name):
     """Une partie d'un document compressé, avec une limite contre les fichiers piégés."""
     with z.open(name) as f:
-        data = f.read(MAX_PART + 1)
-    if len(data) > MAX_PART:
+        most = unpacked()                   # selon la mémoire vive libre
+        data = f.read(most + 1)
+    if len(data) > most:
         raise ValueError("Document anormalement gros une fois décompressé : lecture refusée.")
     return data
 
@@ -539,7 +541,6 @@ def read_ods(raw):
     out = []
     for sheet in root.iter(t + "table"):
         out.append("## " + (sheet.get(t + "name") or "Feuille"))
-        count = 0
         for row in sheet.iter(t + "table-row"):
             cells = []
             for cell in row:
@@ -552,10 +553,6 @@ def read_ods(raw):
             if cells:
                 times = min(int(row.get(t + "number-rows-repeated", 1)), 1000)
                 out += [";".join(cells)] * times
-                count += times
-            if count >= 5000:
-                out.append("(… lignes suivantes non lues)")
-                break
     return "\n".join(out)
 
 
@@ -786,7 +783,7 @@ def read_epub(raw, to_text):
     import posixpath
     from urllib.parse import unquote
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
-        names, total = set(z.namelist()), 0
+        names = set(z.namelist())
         if "META-INF/encryption.xml" in names and b"EncryptedKey" in read_part(z, "META-INF/encryption.xml"):
             raise ValueError("Ce livre est protégé par son vendeur (DRM) : Atlas ne peut pas le lire.")
         box = ElementTree.fromstring(read_part(z, "META-INF/container.xml"))
@@ -796,9 +793,8 @@ def read_epub(raw, to_text):
         out = []
         for ref in (e.get("idref") for e in root.iter() if e.tag.endswith("}itemref")):
             path = posixpath.normpath(posixpath.join(posixpath.dirname(opf), unquote(files.get(ref) or "")))
-            if path in names and total < 2_000_000:
+            if path in names:
                 out.append(to_text(read_part(z, path).decode("utf-8", "replace")))
-                total += len(out[-1])
     return "\n\n".join(t for t in out if t)
 
 
@@ -813,7 +809,7 @@ def read_xls(raw):
     out = []
     for sheet in book.sheets():
         out.append("## " + sheet.name)
-        for r in range(min(sheet.nrows, 5000)):
+        for r in range(sheet.nrows):
             row = []
             for cell in sheet.row(r):
                 v = cell.value
@@ -832,8 +828,6 @@ def read_xls(raw):
                 row.append(str(v))
             if any(row):
                 out.append(";".join(row).rstrip(";"))
-        if sheet.nrows > 5000:
-            out.append("(… lignes suivantes non lues)")
     return "\n".join(out)
 
 

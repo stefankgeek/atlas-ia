@@ -191,7 +191,7 @@ class VeilleWeb(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "au moins un domaine"):
             validate({"topics": ["x"], "domains": [], "enabled": True})
 
-    @patch("atlas.learner.read_page", side_effect=lambda url, allowed_hosts: {"url": url, "title": "t", "text": "x"})
+    @patch("atlas.learner.read_page", side_effect=lambda url, allowed_hosts, limit: {"url": url, "title": "t", "text": "x"})
     @patch("atlas.learner.search", side_effect=lambda q, max_results=5: [{"url": "https://" + q.split()[0][5:] + "/p", "title": "t"}])
     def test_rotation_varie_themes_et_domaines(self, _s, _r):
         from atlas.memory import LOCAL_SOURCES

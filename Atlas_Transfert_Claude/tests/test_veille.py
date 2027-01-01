@@ -230,7 +230,7 @@ class LearnerTests(Base):
             r = self.cycle(lr)
         self.assertEqual((r["planned"], r["cancelled"], self.si.busy()), (0, True, False))
 
-    @patch("atlas.learner.read_page", side_effect=lambda url, allowed_hosts: {"url": url, "title": "t", "text": TEXT})
+    @patch("atlas.learner.read_page", side_effect=lambda url, allowed_hosts, limit: {"url": url, "title": "t", "text": TEXT})
     @patch("atlas.learner.search", return_value=[{"url": SEED, "title": "Sujet"}])
     def test_collecte_simple(self, *_):
         lr = self.learner()

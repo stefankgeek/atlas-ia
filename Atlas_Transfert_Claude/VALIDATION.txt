@@ -1159,3 +1159,10 @@ Familles de réseaux, variantes et corrections préparées (v0.87.0-exp), 01/01/
 - Écrans vus dans Chromium, en taille PC et téléphone, avec des données d'exemple : familles, variantes, bouton des Journaux, liste des corrections.
 - NON vérifié : une vraie IA locale qui corrige une vraie panne, le gain réel des variantes sur des skills utilisés tous les jours, un vrai Windows à l'écran, une vraie carte graphique.
 - Suite complète sous Linux : 2 165 tests, 30 ignorés, aucun échec. outils/essai_3d.py : rien ne manque en 3D.
+
+Fichiers lus en entier, tous les formats, tailles réglables (v0.88.0-exp), 01/01/2027 :
+- tests : chaque partie d'un long fichier arrive dans la réponse, arrêt puis suite, format inconnu ou mal nommé, e-mail, base SQLite, archive dans une archive, tableaux au-delà de 5 000 lignes, tailles réglées, sans limite et PC protégé, envoi en morceaux, index ancien complété puis refait, ancienne fiche gardée jusqu'à la nouvelle, fiche corrigée à la main conservée, autres PC sollicités seulement avec la case cochée.
+- tests de la reprise complète, avec un faux web et une fausse IA : page longue gardée jusqu'à sa dernière phrase, sites et thèmes relus, ancienne version gardée si la page a disparu, textes corrigés conservés, pause, fermeture, arrêt, site muet, Internet coupé, doublons mis de côté puis remis.
+- Écrans vus dans Chromium, en taille PC et téléphone : « Taille des fichiers », « Tout reprendre en entier » (aperçu, avancement, pause, liste finale). Un fichier d'exemple de 24 Mo est arrivé entier, en deux morceaux.
+- NON vérifié : une reprise complète avec une vraie IA et de vrais sites, le temps estimé sur une grande mémoire, une vraie IA locale sur un livre entier, un vrai Mini-datacenter qui écrit des fiches, un index de dizaines de milliers de textes, un vrai .msg d'Outlook, un vrai Windows à l'écran.
+- Suite complète sous Linux : 2 221 tests, 61 ignorés, aucun échec. Un ancien Word est aussi essayé sans LibreOffice.

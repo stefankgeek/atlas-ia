@@ -15,12 +15,12 @@ from pathlib import Path
 from .neural_live import paquets
 
 
-MAX_FILE = 8 * 1024 * 1024
 # v0.80.0 : fiches de savoir-faire de la personne (fiches.py), validées ou encore à vérifier.
 MINE, PENDING = "ma fiche", "ma fiche à vérifier"
 SHEET_LABELS = {"quand": "Quand s'en servir", "etapes": "Étapes", "eviter": "À éviter", "verifier": "Comment vérifier"}
 SHEET_FORM = re.compile(r"(?m)^(?:(?:Fiche (?:écrite par la personne|préparée par une IA|venue d'une autre IA).*|(?:Étapes|À éviter|Comment vérifier) :)$|(?:Savoir-faire|Quand s'en servir) : )")
-MAX_DOCUMENT_TEXT = 350_000
+MAX_DOCUMENT_TEXT = 200_000_000      # v0.88.0 : un document est gardé en entier ; seule limite, celle de SQLite pour un texte
+OLD_CUT = 350_000                    # longueur gardée avant la 0.88.0 : un texte de cette taille a été coupé
 STOP = set("avec alors dans pour plus vous nous sont être cette leur aussi tout tous des les une que qui sur est mon mes ma pas par aux ses son lui peut the and from this that have will what which".split())
 
 
@@ -75,15 +75,17 @@ def chunks(text):
             yield part
 
 
-def decode_file(data):
+def decode_file(data, raw=None):
+    """(nom, texte). ``raw`` : octets déjà reçus, pour un gros fichier arrivé en morceaux."""
     name = str(data.get("name", "document"))[:180]
-    raw = base64.b64decode(data["data"], validate=True)
-    if len(raw) > MAX_FILE:
-        raise ValueError("Fichier trop volumineux (8 Mio maximum).")
+    from .tailles import SIZES
+    if raw is None:
+        raw = base64.b64decode(data["data"], validate=True)
+    SIZES.check(len(raw), "memoire", name)
     # v0.34.0 : mêmes documents que dans le chat. Import tardif : files n'est pas utile à la mémoire seule.
-    from .files import PasswordNeeded, extract
+    from .files import PasswordNeeded, extract_all
     try:
-        kind, text = extract(name, raw, str(data.get("password") or "") or None)
+        kind, text, note = extract_all(name, raw, str(data.get("password") or "") or None)
     except PasswordNeeded:
         raise
     except ImportError as exc:
@@ -95,13 +97,16 @@ def decode_file(data):
         if OCR_MARK not in text:
             raise ValueError("Aucun texte lisible dans cette image. Pose plutôt ta question dans le chat, puis « Retenir cette image ».")
         text = text[text.index(OCR_MARK):].partition("\n")[2].rpartition("\n")[0]
+    from .formats import FOUND
+    if note and (kind in ("Vide", "Son", "Vidéo") and "Paroles écrites" not in text or FOUND not in text and "Aucun texte lisible à l'intérieur" in text):
+        raise ValueError(note)
     if not re.sub(r"\[Page \d+\]|\(PDF sans texte.*", "", text).strip():
         raise ValueError("Aucun texte lisible dans ce fichier.")
     return name, text[:MAX_DOCUMENT_TEXT]
 
 
 # Sources web conservées sans coffre NAS (environ 12 Ko de texte chacune).
-LOCAL_SOURCES=5000
+LOCAL_SOURCES=50_000
 
 class Memory:
     def __init__(self, db):
@@ -124,6 +129,7 @@ class Memory:
                 CREATE TABLE IF NOT EXISTS learned(url TEXT PRIMARY KEY, note INTEGER NOT NULL REFERENCES notes(id) ON DELETE CASCADE,
                     digest TEXT NOT NULL, retrieved REAL NOT NULL);
                 CREATE INDEX IF NOT EXISTS notes_updated ON notes(updated);
+                CREATE INDEX IF NOT EXISTS pieces_note ON pieces(note);
                 CREATE INDEX IF NOT EXISTS notes_debut ON notes(kind, substr(text,1,120));
             """)
             if "off" not in [r[1] for r in c.execute("PRAGMA table_info(notes)")]:
@@ -299,7 +305,10 @@ class Memory:
             same = c.execute("SELECT id FROM notes WHERE kind='document' AND substr(text,1,120)=substr(?,1,120) AND text=?", (text, text)).fetchone()
             if same:
                 return same["id"], "connu"
-            changed = c.execute("SELECT 1 FROM notes WHERE kind='document' AND title=?", (title,)).fetchone()
+            changed = c.execute("SELECT id,length(text) AS size,text FROM notes WHERE kind='document' AND title=? ORDER BY id DESC LIMIT 1", (title,)).fetchone()
+        if changed and OLD_CUT - 2000 < changed["size"] <= OLD_CUT and text.startswith(changed["text"]):       # coupé par une ancienne version : complété sur place
+            self.update_note(changed["id"], title, text)
+            return changed["id"], "modifie"
         if changed:
             title += time.strftime(" (%d/%m/%Y)")
         return self.add_note(title, text, "document"), "modifie" if changed else "ajoute"
@@ -309,7 +318,7 @@ class Memory:
         import shutil
         if shutil.disk_usage(self.db.parent).free<64*1024**2:return "full"
         url=str(source["url"])[:2000]
-        excerpt=str(source["text"])[:12000].strip()
+        excerpt=str(source["text"])[:MAX_DOCUMENT_TEXT].strip()
         if not url or not excerpt:raise ValueError("Source vide.")
         digest=hashlib.sha256(excerpt.encode()).hexdigest()
         title=("Web : "+str(source["title"]))[:180]
@@ -370,6 +379,11 @@ class Memory:
         with self.connect() as c:
             r = c.execute("SELECT * FROM notes WHERE id=?", (nid,)).fetchone()
             return dict(r) if r else None
+
+    def touched(self, nid):
+        """Ce texte a-t-il été changé après sa création ? Une note créée après lui porte alors une date plus ancienne que la sienne. Le dernier texte créé : on ne peut pas savoir, donc oui."""
+        with self.connect() as c:
+            return nid == c.execute("SELECT max(id) FROM notes").fetchone()[0] or c.execute("SELECT 1 FROM notes n JOIN notes m ON m.id>n.id AND m.updated<n.updated WHERE n.id=? LIMIT 1", (nid,)).fetchone() is not None
 
     def update_note(self, nid, title, text, kind=None):
         title, text = title.strip()[:180], text.strip()[:MAX_DOCUMENT_TEXT]
