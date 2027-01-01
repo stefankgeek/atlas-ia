@@ -1,4 +1,5 @@
 """v0.88.0 : un fichier long est lu du début à la fin, l'index aussi, et tout peut être repris."""
+import contextlib
 import re
 import tempfile
 import threading
@@ -100,12 +101,11 @@ class Index(unittest.TestCase):
 
     def count(self, table, note):
         import sqlite3
-        c = sqlite3.connect(self.s.db)
-        self.addCleanup(c.close)
-        if table == "pieces":
-            c.execute("ATTACH DATABASE ? AS mem", (str(self.m.db),))
-            table = "mem.pieces"
-        return c.execute(f"SELECT count(*) FROM {table} WHERE note=?", (note,)).fetchone()[0]
+        with contextlib.closing(sqlite3.connect(self.s.db)) as c:            # fermée tout de suite : Windows refuse d'effacer un fichier ouvert
+            if table == "pieces":
+                c.execute("ATTACH DATABASE ? AS mem", (str(self.m.db),))
+                table = "mem.pieces"
+            return c.execute(f"SELECT count(*) FROM {table} WHERE note=?", (note,)).fetchone()[0]
 
     def test_ancien_index_complete_puis_refait(self):
         long = self.m.add_note("Livre", "\n\n".join(f"Chapitre {i}. " + "Farine et beurre au four. " * 40 for i in range(12)), "document")
