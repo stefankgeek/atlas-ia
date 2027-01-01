@@ -18,6 +18,7 @@ import time
 from pathlib import Path
 
 from .online import local_only
+from . import variantes
 from .skills import parse, render, validate, slug
 from .skill_select import Selector, context_block, query_words
 
@@ -83,6 +84,7 @@ class Evolver:
         self.selector = selector or Selector(path, library, engine)
         self.drafts = library.dirs["skill"] / "_brouillons"
         self.versions = self.path / "skills_versions"
+        self.variants = variantes.Archive(self.path / "skills_variantes")       # v0.87.0
         self.journal_path = self.path / "skills_journal.jsonl"
         self.config_path = self.path / "skills_evolution.json"
         self.config = dict(DEFAULT)
@@ -413,26 +415,59 @@ class Evolver:
         tests = self.read_tests("skill", name)
         if not tests:
             raise ValueError("Ajoute d'abord des tests à ce skill.")
-        before = self.evaluate("skill", name, it["description"], it["body"], tests)
-        failed = [d for d in before["details"] if d["score"] < 1]
-        if not failed:
+        # v0.87.0 : la question mise de côté n'est jamais montrée à l'IA. Elle dit si la fiche a progressé, ou seulement appris ses tests.
+        work, exam = variantes.split(tests)
+        test = lambda desc, body, rows: self.evaluate("skill", name, desc, body, rows)
+        before = test(it["description"], it["body"], work)
+        if all(d["score"] >= 1 for d in before["details"]):
             self.log("amélioration", "skill", name, "atlas", "tous les tests passent déjà")
             return {"activated": False, "evaluation": before}
         model, ctx = self._model()
-        prompt = (f"Skill actuel :\nnom : {name}\ndescription : {it['description']}\n{it['body'][:8000]}\n\n"
-                  f"Tests échoués :\n{json.dumps(failed, ensure_ascii=False)[:3000]}\nTests complets :\n{json.dumps(tests, ensure_ascii=False)[:3000]}")
-        cand = extract_json(self.engine.chat(model, [{"role": "system", "content": IMPROVER}, {"role": "user", "content": prompt}],
-                                             json_mode=True, num_ctx=min(max(ctx, 4096), 16384), num_predict=2500))
-        _, desc, body = validate("skill", name, cand.get("description", it["description"]), cand.get("body", ""))
-        after = self.evaluate("skill", name, desc, body, tests)
-        if after["score"] is not None and after["score"] >= before["score"] and (after["score"] > before["score"] or self.config["level"] == "auto"):
-            version = self._snapshot("skill", name, "atlas", "avant amélioration")
-            self.library.save({"kind": "skill", "name": name, "description": desc, "body": body, "category": it.get("category", "")}, overwrite=True)
-            self._snapshot("skill", name, "atlas", "amélioration")
-            self.log("amélioration", "skill", name, "atlas", f"{before['message']} → {after['message']}", version)
+        mark = variantes.mark(tests, model)
+        now = self.variants.add(name, it["description"], it["body"], before, mark)
+        parent = self.variants.parent(name, mark)
+        failed = [d for d in parent["details"] if d["score"] < 1]
+        prompt = (f"Skill actuel :\nnom : {name}\ndescription : {parent['description']}\n{parent['body'][:8000]}\n\n"
+                  f"Tests échoués :\n{json.dumps(failed, ensure_ascii=False)[:3000]}\nTests complets :\n{json.dumps(work, ensure_ascii=False)[:3000]}")
+        try:
+            cand = extract_json(self.engine.chat(model, [{"role": "system", "content": IMPROVER}, {"role": "user", "content": prompt}],
+                                                 json_mode=True, num_ctx=min(max(ctx, 4096), 16384), num_predict=2500))
+            _, desc, body = validate("skill", name, cand.get("description", parent["description"]), cand.get("body", ""))
+        finally:
+            self.variants.tried(name, parent["id"])         # un essai raté compte aussi : le suivant partira plutôt d'une autre variante
+        after = test(desc, body, work)
+        made = self.variants.add(name, desc, body, after, mark, parent["id"])
+        better = after["score"] is not None and after["score"] >= before["score"] and (after["score"] > before["score"] or self.config["level"] == "auto")
+        said = f"{before['message']} → {after['message']}"
+        if better and made["id"] != now["id"] and exam:
+            old, new = test(it["description"], it["body"], exam), test(desc, body, exam)
+            self.variants.graded(name, {now["id"]: old["score"], made["id"]: new["score"]})
+            said += f" ; questions mises de côté : {old['message']} → {new['message']}"
+            better = new["score"] >= old["score"]
+        if better and made["id"] != now["id"]:
+            version = self._put(name, it, desc, body, "atlas", "amélioration")
+            self.log("amélioration", "skill", name, "atlas", said, version)
             return {"activated": True, "evaluation": after}
-        self.log("amélioration refusée", "skill", name, "atlas", f"{before['message']} → {after['message']} : ancienne version gardée")
+        self.log("amélioration refusée", "skill", name, "atlas", said + " : ancienne version gardée, l'essai reste dans les variantes")
         return {"activated": False, "evaluation": after}
+
+    def _put(self, name, it, description, body, by, reason):
+        version = self._snapshot("skill", name, by, f"avant {reason}")
+        self.library.save({"kind": "skill", "name": name, "description": description, "body": body, "category": it.get("category", "")}, overwrite=True)
+        self._snapshot("skill", name, by, reason)
+        return version
+
+    def use_variant(self, name, ident):
+        """La personne choisit une variante gardée. La version en place reste dans les versions."""
+        name, row = slug(name), self.variants.get(slug(name), ident)
+        it = self.library.get("user:skill:" + name)
+        version = self._put(name, it, row["description"], row["body"], "user", "choix d'une variante")
+        self.log("variante choisie", "skill", name, "user", "version précédente gardée", version)
+        return {"ok": True}
+
+    def variants_of(self, name):
+        it = self.library.get("user:skill:" + slug(name))
+        return self.variants.view(slug(name), it["description"], it["body"])
 
     def _scheduler(self):
         while not self.stop_event.wait(900):

@@ -155,8 +155,8 @@ dossier de travail choisi avec `ATLAS_WORKSPACE`. Une désinstallation silencieu
 
 ## 5. Publier une nouvelle version (développeur)
 
-1. Change `__version__` dans `atlas/__init__.py` (par exemple `0.86.0-exp`).
-2. Fusionne sur `main`, puis crée le tag correspondant (`git tag v0.86.0-exp && git push origin v0.86.0-exp`),
+1. Change `__version__` dans `atlas/__init__.py` (par exemple `0.87.0-exp`).
+2. Fusionne sur `main`, puis crée le tag correspondant (`git tag v0.87.0-exp && git push origin v0.87.0-exp`),
    ou lance Actions > « Version Atlas » > Run workflow avec la case « Publier » cochée.
 3. GitHub Actions (`.github/workflows/release.yml`) lance les tests, fabrique le zip et le Setup.exe
    avec Inno Setup, calcule `SHA256SUMS.txt` et publie la Release. Les PC la voient au démarrage suivant.

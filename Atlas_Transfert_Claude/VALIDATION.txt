@@ -1152,3 +1152,10 @@ Journaux et 3D qui ne bloque plus la fenêtre (v0.86.0-exp), 01/01/2027 :
 - Une page figée exprès 21 secondes et une erreur provoquée dans l'écran sont bien entrées dans « Erreurs et bugs ».
 - tests : erreurs regroupées, anciennes, revenues ou réglées, nettoyage sans toucher aux discussions ni à la mémoire, clés et nom de compte masqués, source illisible annoncée.
 - NON vérifié : un vrai blocage sous Windows, une vraie carte graphique, des journaux remplis par des mois d'utilisation.
+
+Familles de réseaux, variantes et corrections préparées (v0.87.0-exp), 01/01/2027 :
+- Comparaison de l'ancienne et de la nouvelle recherche de réseaux, à budget égal : 60 comparaisons à budget égal (5 exercices, 12 départs). La recherche par familles obtient 52,2 % de bonnes réponses sur des questions jamais vues, l'ancienne 50,8 %. L'écart va de −1,4 à +4,3 points (intervalle à 90 %) : le gain n'est pas prouvé. Elle reste donc coupée au départ.
+- tests : familles, protection, croisements et départs ; croissance refusée si elle ne tient qu'une fois sur trois ; question mise de côté jamais montrée à l'IA ; variante reprise ; correction menée sur une copie, testée, ratée ou arrêtée.
+- Écrans vus dans Chromium, en taille PC et téléphone, avec des données d'exemple : familles, variantes, bouton des Journaux, liste des corrections.
+- NON vérifié : une vraie IA locale qui corrige une vraie panne, le gain réel des variantes sur des skills utilisés tous les jours, un vrai Windows à l'écran, une vraie carte graphique.
+- Suite complète sous Linux : 2 165 tests, 30 ignorés, aucun échec. outils/essai_3d.py : rien ne manque en 3D.

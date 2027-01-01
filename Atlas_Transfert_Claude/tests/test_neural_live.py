@@ -9,6 +9,7 @@ import time
 import unittest
 import urllib.request
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from atlas import ollama
@@ -424,6 +425,27 @@ class LiveTests(test_plus.Base):
             self.assertIn("occupée", d["births"]["why"])
         self.live.slow.clear()
         self.assertEqual(self.full()["births"]["why"], "")
+
+    def test_familles_variantes_et_corrections(self):
+        from atlas.evolutive.dnge import templates
+        store, (dense, gru, *_) = self.state.evolutive.store, templates({"length": 8, "positions": 2, "classes": 10})
+        mixed = {**gru, "nom": "enfant", "couches": [*gru["couches"], {"op": "activation", "f": {"formule": ["sin", "x"]}}, {"op": "norme"}, {"op": "porte"}]}
+        for h, spec, parent, other, gen in (("a", dense, None, None, 0), ("b", gru, None, None, 0), ("c", mixed, "b", "a", 6)):
+            store.execute("INSERT INTO archs(hash,spec,parent,generation,run,mutation,fitness,status,created) VALUES(?,?,?,?,1,'x',?,'évaluée',?)", (h, json.dumps(spec), parent, gen, json.dumps({"tâche": "addition", "validation": .5 + gen / 20, "paramètres": 99, "parent2": other}), gen))
+        nid = self.network("addition", [16], 300)
+        self.state.evolver.variants.add("fiche", "d", "zorglub", {"score": .5, "details": []}, "m")
+        self.state.plus.programme.data["repairs"] = [{"id": "r1", "error": "e", "title": "Page : KeyError", "at": time.time(), "state": "travail", "said": "zorglub", "copy": "x", "run": "y"}]
+        with patch.object(self.state.plus.agent, "runs", {"y": SimpleNamespace(id="y", data={"id": "y", "goal": "but", "state": "en_cours", "folder": ""})}):
+            r = self.births(selected="fam:addition:c")
+            names = self.names(r)
+        self.assertEqual({n for n in names if n.startswith("fam:")}, {"fam:addition:a", "fam:addition:b", "fam:addition:c"})
+        self.assertIn(["État", "nouvelle, protégée"], r["detail"]["facts"])
+        self.assertEqual(names["fam:addition:a"]["region"], "appr")
+        m = self.live.last.links
+        self.assertTrue(any({"fam:addition:c", "fam:addition:a"} == {a, b} and k == 9 for a, b, k in m))
+        self.assertTrue(any({"fam:addition:c", f"dnge:{nid}"} == {a, b} for a, b, _ in m))
+        self.assertLessEqual({"var:fiche", "rep:r1"}, set(self.live.last.index))
+        self.assertNotIn("zorglub", json.dumps(r))
 
     def test_tache_suspendue_et_cluster(self):
         from atlas.evolutive.exercises import DOMAINS

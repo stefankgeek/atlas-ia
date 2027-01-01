@@ -758,6 +758,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(self.state.evolver.status())
             elif path == "/api/skills/versions":
                 self.json(self.state.evolver.versions_of(query["kind"][0],query["name"][0]))
+            elif path=="/api/skills/variants":
+                self.json(self.state.evolver.variants_of(query["name"][0]))
             elif path == "/api/skills/tests":
                 self.json(self.state.evolver.read_tests(query["kind"][0],query["name"][0]))
             elif path.startswith("/api/evo/"):
@@ -1349,6 +1351,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(self.state.evolver.improve(str(data["id"])))
             elif path == "/api/skills/evolution/restore":
                 self.json(self.state.evolver.restore(str(data["kind"]),str(data["name"]),str(data["version"])))
+            elif path=="/api/skills/evolution/variant":
+                self.json(self.state.evolver.use_variant(str(data["name"]),str(data["id"])))
             elif path == "/api/skills/tests/save":
                 self.json(self.state.evolver.save_tests(str(data["kind"]),str(data["name"]),data.get("tests",[])))
             elif path == "/api/skills/preview":

@@ -59,7 +59,7 @@ NUMBERED = {"chats", "messages", "retouches", "notes", "pieces", "personal_facts
 FOLDERS = {"fichiers": "discussions", "projets": "projets", "pcb": "projets", "neuronal": "apprentissage", "evolutive": "apprentissage",
            "examen": "apprentissage", "labo": "apprentissage", "professeur": "apprentissage", "distributed_versions": "apprentissage",
            "remote_jobs": "apprentissage", "skills": "skills", "agents": "skills", "skills_corbeille": "skills",
-           "skills_versions": "skills", "_backups": "sauvegardes",
+           "skills_versions": "skills", "skills_variantes": "skills", "_backups": "sauvegardes",
            "briques.json": "apprentissage", "agent": "projets", "reflexes": "apprentissage", "routes.json": "apprentissage", "conscience": "apprentissage", "journaux": "apprentissage", "parc-reseaux": "apprentissage"}
 # sens.sqlite3 : index de la mémoire et lexique, gardés depuis la v0.75.1. Repris à part sous le nom INDEX_BACK : les numéros des notes ont pu changer,
 # et ``sens.py`` y retrouve chaque texte par son empreinte au lieu de tout recalculer.

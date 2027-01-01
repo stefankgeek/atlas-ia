@@ -35,6 +35,7 @@ WORDS = {"low": 80, "medium": 200, "high": 320, "max": 500, "auto": 200}       #
 TRAIL = 600                 # secondes pendant lesquelles les éléments d'une réponse restent dessinés
 YOUNG = 86400               # un neurone est « nouveau » pendant 24 heures
 TRIES, ALL_TRIES = 24, 3000     # essais non retenus ou remplacés, montrés en retrait : les derniers, ou tous en « Maximale »
+FAMILIES = 40               # familles d'architectures et fiches à variantes dessinées, au plus
 HIDDEN = re.compile(r"^(sqlite_|pieces_fts|local_index_meta)")
 UNKNOWN = "non mesurable"
 
@@ -334,7 +335,9 @@ class Live:
         competences = store.rows("SELECT domain,state,level FROM competences")
         research = store.rows("SELECT verdict,cost FROM experiments WHERE engine='anre'")
         total_s = sum(json.loads(r["cost"] or "{}").get("durée_s",0) or 0 for r in research)
-        return {"chat": chat.get("id") if chat.get("utilisé") else None, "served": store.get_meta("demandes_servi", 0), "nets": out, "tasks": tasks, "current_task":store.get_meta("worker_current_task"),
+        from ..evolutive import familles
+        groups = [{**f, "titre": title(store, f["tâche"])} for f in familles.of_store(store)]
+        return {"familles": groups, "chat": chat.get("id") if chat.get("utilisé") else None, "served": store.get_meta("demandes_servi", 0), "nets": out, "tasks": tasks, "current_task":store.get_meta("worker_current_task"),
                 "attempts":attempts, "competences":competences, "anre":{"essais":len(research),"confirmés":sum(r["verdict"]=="amélioration confirmée" for r in research),"durée_s":total_s},
                 "invented":len(store.get_meta("exercices_inventés",[]) or []),
                 "machine_runs":store.one("SELECT COUNT(*) n FROM machine_runs")["n"]}
@@ -546,6 +549,17 @@ class Live:
                 self.asking[ident] = (branches.WAIT, "Attend ta réponse.")
             if w["model"]:
                 self.uses.append((ident, "m:" + w["model"]))
+        variants = self.every("variantes", 30, s.evolver.variants.summary, {}) or {}
+        for name, (kept, tried) in list(variants.items())[:FAMILIES]:       # les essais gardés de chaque fiche améliorée (v0.87.0)
+            m.node("var:" + name, "appr", "Variantes d'un skill", name, "s:evolver", 1, None, "v", .2 + .03 * kept, facts=[("Variantes gardées", kept), ("Essais d'amélioration", tried), ("Activité", UNKNOWN)])
+            if "skill:user:skill:" + name in m.index:
+                m.link("var:" + name, "skill:user:skill:" + name, 6)
+        for r in s.plus.programme.data["repairs"][:12]:                     # les corrections qu'Atlas prépare sur une copie (v0.87.0)
+            busy_now = r["state"] in ("travail", "tests")
+            m.node("rep:" + r["id"], "orch", "Correction préparée par Atlas", r["title"], "s:agent", 1, 1.0 if busy_now else 0.0, w=.35,
+                   facts=[("État", {"travail": "l'agent cherche la cause", "tests": "tests de la copie en cours", "prête": "testée, attend ta décision", "ratée": "n'a pas réussi"}[r["state"]]), ("Installée", "non : toi seul peux le faire"), ("Commencée le", time.strftime("%d/%m/%Y à %H:%M", time.localtime(r["at"])))])
+            if r["state"] == "prête" and any(c["id"] == r["copy"] for c in s.plus.programme.data["copies"]):
+                self.asking["rep:" + r["id"]] = (branches.WAIT, "Attend ta décision.")
         for t in list(s.plus.tasks.rows):
             m.node("prog:" + str(t.get("id")), "orch", "Tâche programmée", t.get("name", "Tâche"), "s:taches", 1, 0.0, "v" if t.get("on", True) else "h", .3, facts=[("Quand", {"jour": "tous les jours", "semaine": "certains jours", "heures": "toutes les quelques heures", "fois": "une fois"}.get(t.get("kind"), "–"))])
         for t in s.parc.queue.view()["rows"]:
@@ -759,7 +773,25 @@ class Live:
                 if before:
                     m.link(before, c, 5)
                 before = c
+        self._families(m, evo.get("familles", []), serving)
         self._announce(evo)
+
+    def _families(self, m, rows, serving):
+        """Les familles d'architectures d'ANRE (v0.87.0). Trop nombreuses, celles qui cherchent encore passent d'abord ; le reste est compté."""
+        drawn = sorted(rows, key=lambda f: (f["état"] == "arrêtée", -f["validation"]))[:FAMILIES]
+        for f in drawn:
+            m.node(f"fam:{f['tâche']}:{f['id']}", "appr", "Famille d'architectures", f"{f['nom']} ({f['titre']})", "evo:anre", 1, None, "h" if f["état"] == "arrêtée" else "v", .2 + .05 * min(8, f["membres"]),
+                   facts=[("Exercice", f["titre"]), ("Architectures", f["membres"]), ("Meilleure note", pct(f["validation"]) + " en validation"), ("État", {"jeune": "nouvelle, protégée", "active": "cherche encore", "arrêtée": "ne progresse plus"}[f["état"]]),
+                          ("Nées d'un croisement", f["croisées"]), ("Fondée à la génération", f["née"]), ("Activité", UNKNOWN)])
+        for f in drawn:
+            ident = f"fam:{f['tâche']}:{f['id']}"
+            if f["tâche"] in serving:
+                m.link(ident, serving[f["tâche"]], 5)
+            for other in f["avec"]:                     # un croisement réel entre ces deux familles
+                if f"fam:{f['tâche']}:{other}" in m.index:
+                    m.link(ident, f"fam:{f['tâche']}:{other}", 9)
+        if len(rows) > len(drawn):
+            self.notes.append(f"{len(drawn)} familles d'architectures montrées sur {len(rows)}")
 
     def _announce(self, evo):
         """Résumé des neurones créés, et une ligne au tableau quand un réseau entre en service pendant qu'on regarde."""

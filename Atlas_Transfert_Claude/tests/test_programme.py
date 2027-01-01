@@ -239,6 +239,60 @@ class ProgrammeTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "travaille dans cette copie"):
                 work(cid)
 
+    def repair(self, **end):
+        """Une correction lancée, puis la fin du travail de l'agent."""
+        asked = []
+
+        def start(goal, folder, rights, source=""):
+            asked.append(goal)
+            run = SimpleNamespace(data={"id": f"r{len(self.agent.runs)}", "folder": folder, "state": "en_cours", "error": "", "summary": ""})
+            self.agent.runs[run.data["id"]] = run
+            return run.data
+        self.agent.start = start
+        with patch.object(self.p, "_place", lambda folder: self.home / f"copie{len(self.p.data['copies'])}"):
+            view = self.p.repair("err1", "Page : KeyError", "outil.py:3")
+        return view, self.agent.runs[view["run"]], Path(view["copies"][0]["path"]), asked[0]
+
+    def finish(self, run, **data):
+        run.data.update(state="termine", summary="cause corrigée", **data)
+        self.p.on_run(run.data, "fin", True)
+        if self.p.thread:
+            self.p.thread.join(60)
+        return self.p.view()["repairs"][0]
+
+    def test_une_panne_devient_une_correction_testee(self):
+        view, run, folder, goal = self.repair()
+        self.assertIn("outil.py:3", goal)
+        self.assertEqual(view["repairs"][0]["state"], "travail")
+        with self.assertRaisesRegex(ValueError, "déjà en cours"):
+            self.p.repair("err2", "x", "y")
+        self.edit(folder, "# milieu", "# mieux")
+        self.assertEqual(self.finish(run)["state"], "prête")
+        self.assertIn("# milieu", self.tool())                              # le programme en service n'a pas bougé
+        self.assertFalse(self.p.view()["pending"])
+
+    def test_une_correction_ratee_est_racontee_a_la_suivante(self):
+        _, run, folder, _ = self.repair()
+        self.edit(folder, "n * 2", "n * 9")
+        self.assertEqual(self.finish(run)["state"], "ratée")
+        _, run, folder, goal = self.repair()
+        self.assertIn("Essais précédents", goal)
+        self.assertIn("Aucun changement", self.finish(run)["said"])
+
+    def test_une_correction_arretee_ne_bloque_pas_la_suite(self):
+        _, run, _, _ = self.repair()
+        run.data["state"] = "arrete"
+        self.assertEqual(self.p.view()["repairs"][0]["state"], "ratée")
+        self.repair()
+
+    def test_sans_agent_la_copie_ne_reste_pas(self):
+        def refuse(*a, **k):
+            raise ValueError("Trop de travaux")
+        self.agent.start = refuse
+        with patch.object(self.p, "_place", lambda folder: self.home / "copie"), self.assertRaisesRegex(ValueError, "Trop de travaux"):
+            self.p.repair("err1", "x", "y")
+        self.assertEqual((self.p.view()["copies"], (self.home / "copie").exists()), ([], False))
+
     def test_outil_de_l_agent(self):
         from atlas.agent_outils import Folder, ToolError
         cid, folder = self.create()

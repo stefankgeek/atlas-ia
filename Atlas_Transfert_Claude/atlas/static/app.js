@@ -1128,6 +1128,8 @@ const INFOS={
   explorerzone:"Un site interdit ne sera jamais ouvert, même si une autre page y renvoie. Atlas respecte aussi les sites qui refusent les robots ou les IA, et n'ouvre jamais les appareils de ton réseau.",
   agent:"Tu décris un résultat, pas une question. Atlas prépare un plan, utilise un outil à la fois, note tout ce qu'il fait et vérifie avant de dire que c'est fini. Tu peux continuer à discuter : le chat passe avant. Il travaille avec l'IA de ce PC, donc commence par un but court et précis.",
   agentdroits:"Seules les actions cochées sont possibles : ce n'est pas l'IA qui décide, c'est Atlas qui bloque le reste. Il demande toujours ton accord avant d'envoyer, d'acheter ou de publier. « Lancer des commandes » sert à coder : un programme lancé a les mêmes droits que toi sur ce PC, donc Atlas te montre chaque commande avant. Chaque fichier modifié ou supprimé est d'abord copié : « Annuler les changements » remet tout en place.",
+  variantes:"Quand Atlas améliore un skill, il garde chaque essai, même moyen. Le suivant peut repartir de n'importe lequel : les bonnes variantes peu essayées passent d'abord. À partir de quatre tests, un sur quatre est mis de côté. L'IA ne le voit jamais, et la nouvelle fiche doit y faire au moins aussi bien que l'ancienne. « Utiliser » met une variante en service, et l'ancienne fiche reste dans « Versions ».",
+  corrigerpanne:"Atlas copie son programme, cherche la cause de cette panne dans la copie, la corrige et lance tous les tests. Il te demande ton accord avant de lancer des commandes. Rien n'est installé : tu relis les lignes changées dans « Le programme d'Atlas », puis tu décides. Une petite IA échoue souvent : le mieux est une IA de plus de 14 milliards de paramètres.",
   programme:"Atlas copie son programme dans tes Documents et travaille dans cette copie. « Tester » la démarre et lance tous ses tests. « Essayer » l'ouvre à côté, avec des données vides. « Installer » te montre chaque ligne changée, puis la met en service au prochain démarrage, après une sauvegarde. Atlas ne peut pas l'installer lui-même, et « Revenir à la version officielle » défait tout.",
   agentmethodes:"Quand tu dis qu'un résultat est bon, Atlas garde la suite d'actions qui y a mené et s'en inspire pour un travail proche. Quand tu dis « à revoir », il garde ta remarque pour éviter la même erreur. Sans ton avis, il n'apprend rien.",
   taches:"À l'heure choisie, Atlas lance le travail et te prévient. Il doit être ouvert et le PC allumé. Pendant une tâche programmée, une action sensible attend quand même ton accord.",
@@ -2459,6 +2461,7 @@ async function loadSkills(){
     text.append(badges);
     row.append(box,text,button("Voir",()=>viewSkill(it.id)));
     if(it.editable){if(it.kind==="skill")row.append(button("Améliorer",async()=>{try{await api("/api/skills/evolution/improve",{id:it.id});await loadEvolution()}catch(e){dialogError(e)}}));
+      if(it.kind==="skill"){const b=button("Variantes",()=>showVariants(it));b.title="Les essais d'amélioration gardés, avec leurs notes";row.append(b)}
       row.append(button("Versions",()=>showVersions(it)));
       row.append(button("Modifier",()=>editSkill(it.id)),button("Supprimer",async()=>{if(!confirm("Mettre « "+it.name+" » à la corbeille ?"))return;try{await api("/api/skills/delete",{id:it.id});await loadSkills()}catch(e){dialogError(e)}}))}
     else row.append(button("Copier pour modifier",async()=>{try{const n=await api("/api/skills/copy",{id:it.id});$("skills-filter").value="user";$("skills-avis").value="";sk.offset=0;await loadSkills();editSkill(n.id)}catch(e){dialogError(e)}}));
@@ -3226,6 +3229,18 @@ async function showVersions(it){
     const pick=prompt("Versions de "+it.name+" (la plus récente d'abord) :\n"+v.slice(0,15).join("\n")+"\n\nTape la version à restaurer :",v[0]);
     if(pick){await api("/api/skills/evolution/restore",{kind:it.kind,name:it.name,version:pick.trim()});await loadSkills();await loadEvolution()}}catch(e){dialogError(e)}
 }
+async function showVariants(it){
+  try{const rows=await api("/api/skills/variants?name="+encodeURIComponent(it.name)),box=$("skill-variants"),pc=x=>x==null?"pas mesurée":Math.round(x*100)+" %";box.replaceChildren();
+    $("skill-variants-title").textContent="Variantes de "+it.name;
+    if(!rows.length)box.append(el("p","hint","Aucune variante pour l'instant. Donne des tests à ce skill, puis appuie sur « Améliorer »."));
+    for(const v of rows){const row=el("div","note-item"),t=el("div"),d=el("details");
+      t.append(el("strong","",new Date(v.at*1000).toLocaleString("fr-FR")+(v.used?" · en service":"")),el("small","","Tests : "+pc(v.score)+" · questions mises de côté : "+pc(v.exam)+" · a servi de départ "+v.children+" fois"+(v.old?" · notée avec d'anciens tests ou une autre IA":"")));
+      d.append(el("summary","","Lire la fiche"),el("pre","code-preview",v.description+"\n\n"+v.body));t.append(d);row.append(t);
+      if(!v.used)row.append(button("Utiliser",async()=>{if(!confirm("Mettre cette variante en service ? La fiche actuelle reste dans « Versions »."))return;try{await api("/api/skills/evolution/variant",{name:it.name,id:v.id});await loadSkills();await loadEvolution();await showVariants(it)}catch(e){dialogError(e)}},"secondary"));
+      box.append(row)}
+    $("skill-variants-panel").classList.remove("hidden");$("skill-variants-panel").scrollIntoView({behavior:"smooth"})}catch(e){dialogError(e)}
+}
+$("skill-variants-close").addEventListener("click",()=>$("skill-variants-panel").classList.add("hidden"));
 $("evo-save").addEventListener("click",async()=>{try{await api("/api/skills/evolution/config",{level:$("evo-level").value,improve_hours:Number($("evo-hours").value),auto_from_studio:$("evo-studio").checked});await loadEvolution(true);$("evo-message").textContent="Réglages enregistrés."}catch(e){dialogError(e)}});
 $("skills-open").addEventListener("click",()=>{loadEvolution(true).catch(()=>{});clearInterval(sk.evoTimer);sk.evoTimer=setInterval(()=>{if(!$("skills-dialog").open){clearInterval(sk.evoTimer);return}loadEvolution().catch(()=>{})},3000)});
 
@@ -3374,7 +3389,7 @@ async function renderDNGE(){
 
 function tree(nodes){
   const kids={};const byHash={};nodes.forEach(n=>{byHash[n.hash]=n;(kids[n.parent||"racine"]=kids[n.parent||"racine"]||[]).push(n)});
-  const lines=[];const walk=(h,depth)=>{for(const n of (kids[h]||[]).sort((a,b)=>a.génération-b.génération)){lines.push(`${"  ".repeat(depth)}${depth?"└ ":""}${n.hash} g${n.génération} ${n.mutation||""} · ${n.statut} · ${n.validation==null?"—":pct(n.validation)}`);if(depth<40)walk(n.hash,depth+1)}};
+  const lines=[];const walk=(h,depth)=>{for(const n of (kids[h]||[]).sort((a,b)=>a.génération-b.génération)){lines.push(`${"  ".repeat(depth)}${depth?"└ ":""}${n.hash} g${n.génération} ${n.mutation||""}${n.parent2?" avec "+n.parent2:""} · ${n.statut} · ${n.validation==null?"—":pct(n.validation)}`);if(depth<40)walk(n.hash,depth+1)}};
   walk("racine",0);Object.keys(kids).filter(k=>k!=="racine"&&!byHash[k]).forEach(k=>walk(k,0));
   return lines.join("\n")||"Aucune architecture encore.";
 }
@@ -3389,6 +3404,10 @@ async function renderANRE(){
   cb.addEventListener("change",async()=>{const cats=new Set(evo.status.config.auto_categories||[]);cb.checked?cats.add("courte"):cats.delete("courte");await api("/api/evo/config",{auto_categories:[...cats]});await loadStatus()});
   p0.append(auto);root.append(p0);
   const p1=panel("Expérimentations en cours");p1.append(table(["Tâche","Détail","Depuis"],(d.en_cours||[]).map(t=>[t.kind,t.payload,when(t.updated)])));root.append(p1);
+  const fam=panel("Familles d'architectures"),by=el("label","memory-toggle"),fb=el("input");fb.type="checkbox";fb.checked=!!d.par_familles;by.append(fb,document.createTextNode(" Chercher par familles, avec croisements (à l'essai)"));
+  fb.addEventListener("change",async()=>{try{await api("/api/evo/config",{anre_familles:fb.checked});await renderANRE()}catch(e){fb.checked=!fb.checked;dialogError(e)}});
+  fam.append(by,el("p","hint","Les architectures qui se ressemblent forment une famille. Une famille nouvelle est protégée le temps de mûrir, et une famille sans progrès pendant quatre générations laisse sa place. Case décochée, comme au départ : seules les quatre meilleures architectures ont des descendants. Le gain de cette recherche n'est pas encore prouvé."));
+  fam.append(table(["Exercice","Famille","Architectures","Meilleure validation","Croisements","État"],(d.familles||[]).slice(0,60).map(f=>[f.tâche,f.nom,f.membres,pct(f.validation),f.croisées,{jeune:"Nouvelle, protégée",active:"Cherche encore",arrêtée:"Ne progresse plus"}[f.état]])));root.append(fam);
   const p2=panel("Arbre généalogique des architectures");const pre=el("div","evo-tree",tree(d.généalogie||[]));p2.append(pre);root.append(p2);
   const p3=panel("Stratégie de recherche apprise");p3.append(table(["Mutation","Succès","Essais"],Object.entries(d.stratégie_de_recherche||{}).map(([k,v])=>[k,v.succès,v.essais])));
   p3.append(el("p","hint","ANRE tire plus souvent les mutations qui ont amélioré leurs parents. Une architecture déjà testée n'est jamais refaite."));root.append(p3);

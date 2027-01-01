@@ -69,6 +69,7 @@ class Plus:
         self.agent.extras.append(self.programme.tools)
         self.agent.folder_ready = self.programme.guide
         self.agent.on_end.append(self._learn)
+        self.agent.on_end.append(self.programme.on_run)
         self.agent.advice = self._advice
         self.agent.risky = lambda data: self.reflexes.predict("risque", self.reflexes.features(data["goal"], data["rights"]), 0.7) == "à revoir"
         self.agent.pick_model = self._model
@@ -416,6 +417,11 @@ class Plus:
             return self.plugins.card(q.get("id", ""), full=True)
         return None
 
+    def repair(self, error):
+        """Une panne notée dans les journaux, confiée à l'agent. Seulement un bug d'Atlas : lui seul se corrige dans le programme."""
+        row = self.state.journaux.bug(error)
+        return self.programme.repair(error, row["title"], self.state.journaux.report(error)["text"])
+
     def post(self, path, d):
         a, t, r, g = self.agent, self.tasks, self.reflexes, self.google
         rid, tid = str(d.get("id", "")), str(d.get("task", ""))
@@ -425,7 +431,7 @@ class Plus:
             "agent/reply": lambda: a.reply(rid, d.get("pending"), d.get("allow"), d.get("text", ""), d.get("plan"), d.get("always") is True),
             "agent/tell": lambda: a.tell(rid, d.get("text")),
             "programme/create": lambda: self.programme.create(d.get("folder")), "programme/renew": lambda: self.programme.renew(rid), "programme/forget": lambda: self.programme.forget(rid),
-            "programme/test": lambda: self.programme.test(rid), "programme/stop": lambda: self.programme.halt(), "programme/try": lambda: self.programme.trial(rid), "programme/try/stop": lambda: self.programme.trial_stop(),
+            "programme/repair": lambda: self.repair(rid), "programme/test": lambda: self.programme.test(rid), "programme/stop": lambda: self.programme.halt(), "programme/try": lambda: self.programme.trial(rid), "programme/try/stop": lambda: self.programme.trial_stop(),
             "programme/install": lambda: self.programme.install(rid, d.get("digest")), "programme/cancel": lambda: self.programme.cancel_install(), "programme/official": lambda: self.programme.official(),
             "programme/withdraw": lambda: self.programme.withdraw(rid), "programme/reapply": lambda: self.programme.reapply(rid), "programme/delete": lambda: self.programme.delete(rid),
             "agent/judge": lambda: a.judge(rid, d.get("good") is True, d.get("note", "")),

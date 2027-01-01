@@ -1,8 +1,15 @@
-# Nouveautés des versions 0.64 à 0.85
+# Nouveautés des versions 0.64 à 0.86
 
 Les résumés qui étaient dans le README, gardés ici. Le détail est dans l'[historique](../Atlas_Transfert_Claude/HISTORIQUE.md).
 
 Retour au [README](../README.md).
+
+## Nouveautés de la 0.86 (expérimentale)
+
+- **[Les journaux d'Atlas](MANUEL.md#journaux)** : erreurs, évolution, activité et discussions sur une seule page, avec un résumé de ta journée.
+- **[Une erreur dit son âge](MANUEL.md#journaux-erreurs)** : nouvelle, revenue, ancienne ou réglée, avec le nombre de fois et un rapport à copier.
+- **[Un nettoyage automatique](MANUEL.md#journaux-duree)** : 90 jours au départ. Tes discussions et ta mémoire ne sont jamais touchées.
+- **[La 3D ne bloque plus la fenêtre](MANUEL.md#neural-live)** : le dessin s'allège tout seul si la carte graphique peine, et ta qualité est gardée.
 
 ## Nouveautés de la 0.85 (expérimentale)
 

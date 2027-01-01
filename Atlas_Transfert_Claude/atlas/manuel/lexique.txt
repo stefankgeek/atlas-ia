@@ -24,6 +24,7 @@ Chemin de la réponse | Les skills et les fiches vraiment donnés à l'IA pour t
 Clé API | Code secret qui relie une demande à ton compte chez un hébergeur. | cle-hebergeur
 Client JSON (Google) | Petit fichier qui identifie ta propre application chez Google. | relier-google
 Conscience d'Atlas | Ce qu'Atlas lit de son propre travail : ce qu'il fait, ce qu'il a fait, ce qui le bloque. C'est un relevé, pas une pensée. | conscience
+Croisement | Nouvelle architecture faite avec des morceaux de deux autres. | familles-reseaux
 Cœur d'Atlas | Au centre de Neural Live, en doré : l'IA d'Atlas et les neurones qu'il a créés lui-même. | neural-live
 Commande | Ordre donné à un programme du PC, par exemple pour lancer des tests. Atlas te la montre avant. | coder-dossier
 Compiler | Traduire un programme en instructions que la puce comprend. Une faute arrête la traduction. | pcb-programme
@@ -51,6 +52,7 @@ Entraînement | Modification du modèle à partir d'exemples, pour qu'il retienn
 EPUB | Format de livre numérique, lisible sur liseuse et téléphone. | formats-fichiers
 Examen scellé | Questions jamais utilisées pour apprendre. Elles servent seulement à noter un réseau. | ia-se-developpe
 Extrême | Bouton de « Configuration » : l'apprentissage web et la lecture des sites travaillent en permanence, même quand tu te sers du PC. | extreme
+Famille d'architectures | Groupe de petits réseaux construits presque pareil. | familles-reseaux
 Fiche d'erreur | Une question, ta correction et rien d'autre. Atlas la relit quand la même question revient. | corriger-atlas
 Fiche à vérifier | Fiche venue d'une autre IA ou d'un fichier, que tu n'as pas encore validée. Atlas le signale à ton IA. | fiches-ia
 Fiche de savoir-faire | Explique comment faire une chose. Tu peux en écrire, et Atlas en tire des sites qu'il lit. | mes-fiches
@@ -134,6 +136,7 @@ Thème de skills | Dans Neural Live, un point qui réunit les skills et agents d
 Thread | File de travail du processeur. Plus il y en a, plus il fait de choses en même temps. | cluster-ressources
 Token | Petit morceau de texte. 1 000 tokens font environ 700 mots. | contexte
 Validation | Exemples mis de côté pour vérifier qu'un entraînement a vraiment servi. | entrainement-limites
+Variante d'un skill | Un essai d'amélioration gardé, avec sa note. | variantes-skill
 VPN | Tunnel privé entre des machines éloignées. | ports-reseau
 VRAM | Mémoire de la carte graphique. C'est elle qui limite souvent la taille du modèle. | economie-vram
 Vulkan | Façon de faire calculer une carte graphique, compatible avec toutes les Radeon récentes. | moteur-amd

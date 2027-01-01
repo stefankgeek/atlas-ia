@@ -60,11 +60,23 @@ ouvre: evotab:anre
 montre: #ev8-tab-anre .memory-toggle
 questions: c'est quoi dnge ; c'est quoi anre ; pytorch absent dans la croissance neuronale ; pytorch ne démarre pas ; accepter une expérience ; préautoriser les expériences
 mots: dnge anre réseau neuronal architecture recherche expérience pytorch
-voir: evolutive-mode limites-guardian poids-prepares
+voir: familles-reseaux evolutive-mode limites-guardian poids-prepares
 DNGE fait grandir de petits réseaux neuronaux et les relie entre eux. ANRE invente et compare de nouvelles architectures.
-Comment: Ouvre « Croissance neuronale — DNGE » ou « Recherche neuronale — ANRE ». | Accepte ou refuse les expériences proposées. | Coche « Préautoriser les expériences courtes » pour qu'elles démarrent seules. | DNGE a trois façons d'agrandir : « élargir » ajoute des neurones à une couche, « approfondir » ajoute une couche, « relier » ajoute ce qu'un autre réseau a appris. | Un essai qui n'aide pas est rejeté. Après quatre essais sans progrès, ce réseau se repose et laisse la place aux autres. | Dans DNGE, « Restaurer » remet un ancien réseau.
+Comment: Ouvre « Croissance neuronale — DNGE » ou « Recherche neuronale — ANRE ». | Accepte ou refuse les expériences proposées. | Coche « Préautoriser les expériences courtes » pour qu'elles démarrent seules. | DNGE a trois façons d'agrandir : « élargir » ajoute des neurones à une couche, « approfondir » ajoute une couche, « relier » ajoute ce qu'un autre réseau a appris. | Un agrandissement qui aide est refait deux fois autrement : il est gardé si au moins deux entraînements sur trois tiennent. Un coup de chance ne suffit pas. | Un essai qui n'aide pas est rejeté. Après quatre essais sans progrès, ce réseau se repose et laisse la place aux autres. | Dans DNGE, « Restaurer » remet un ancien réseau.
 Exemple: La case « PyTorch » montre la version installée, comme « 2.16.0+cpu ». « +cpu » veut dire version processeur : elle suffit pour ces petits réseaux.
 Conseil: Si « PyTorch absent » s'affiche, appuie sur « Vérifier & réparer ». « PyTorch ne démarre pas » veut dire qu'il est installé mais que Windows refuse un de ses fichiers : la raison est écrite dessous. Atlas agrandit tant que la mémoire libre le permet : plus ton PC en a, plus ses réseaux peuvent grandir. Ces réseaux sont petits et spécialisés. Ils ne remplacent pas l'IA du chat.
+
+## familles-reseaux | Les familles d'architectures et les croisements
+ouvre: evotab:anre
+montre: #ev8-tab-anre section.panel:nth-of-type(3)
+questions: c'est quoi une famille d'architectures ; croiser deux réseaux ; à quoi servent les croisements ; pourquoi une famille ne progresse plus ; revenir à l'ancienne recherche de réseaux
+mots: famille architecture croisement croiser parent enfant descendant génération évolution neat protégée stagne
+voir: dnge-anre ia-se-developpe neural-live
+ANRE range les architectures qui se ressemblent en familles. En option, chaque famille a le temps de faire ses preuves, et deux familles peuvent se croiser.
+Pourquoi: Sans familles, seules les quatre meilleures architectures ont des descendants. Une idée différente, encore faible, disparaît tout de suite.
+Comment: Ouvre « Recherche neuronale — ANRE », partie « Familles d'architectures ». | Coche « Chercher par familles, avec croisements » pour essayer. Décoche-la pour revenir à la recherche habituelle. | « Nouvelle, protégée » : elle garde ses chances pendant deux générations. | « Ne progresse plus » : quatre générations sans progrès, elle laisse sa place. La famille de la meilleure architecture continue toujours. | Un enfant sur quatre environ a deux parents : il lit le texte comme l'un et raisonne comme l'autre. | Une bonne architecture qui a peu d'enfants passe avant une autre déjà très essayée.
+Exemple: « périodique » est faible au début sur beaucoup d'exercices, mais c'est elle qui sait reconnaître pair et impair.
+Conseil: Cette recherche est à l'essai, coupée au départ. Sur 60 comparaisons à budget égal, elle fait 52,2 % de bonnes réponses contre 50,8 % : l'écart est trop petit pour être sûr. Ces petits réseaux ne changent pas les réponses de la discussion.
 
 ## limites-guardian | Guardian : protéger le PC
 ouvre: evotab:guardian

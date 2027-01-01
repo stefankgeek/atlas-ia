@@ -23,6 +23,7 @@ NAMES = {"erreurs": "Erreurs et bugs", "evolution": "Évolution", "activite": "A
 DAYS = (30, 90, 365)
 DAY, KEEP, MOST = 86400, 500, 5000      # lignes d'erreurs et d'événements gardées ; lignes relues au plus par source
 KINDS = {"interne": "Bug d'Atlas", "ecran": "Bug de l'écran", "fige": "Fenêtre figée", "travail": "Travail raté", "refus": "Demande refusée"}
+FIXABLE = ("interne", "ecran")           # les seules qu'une correction du programme peut régler
 WHY = {"Timeout": "Une réponse a trop tardé.", "ConnectionRefused": "Un programme dont Atlas a besoin ne répondait pas.", "Connection": "La connexion a été coupée.", "URLError": "La connexion a échoué.",
        "MemoryError": "La mémoire du PC était pleine.", "PermissionError": "Windows a refusé l'accès à un fichier ou un dossier.", "FileNotFoundError": "Un fichier attendu n'existe plus.",
        "OperationalError": "La base de données d'Atlas était occupée ou illisible.", "DatabaseError": "La base de données d'Atlas est peut-être abîmée.", "JSONDecodeError": "Une réponse ou un fichier était mal écrit.",
@@ -235,7 +236,7 @@ class Journaux:
             items = [(k, dict(e)) for k, e in self.errors.items()]
         for k, e in items:
             status = "reglee" if e["fixed"] else "ancienne" if now - e["last"] >= DAY else "revenue" if e["back"] or now - e["first"] >= DAY else "nouvelle"
-            rows.append({"id": k, "at": e["last"], "first": e["first"], "count": e["count"], "kind": e["kind"], "label": KINDS[e["kind"]], "title": e["title"], "text": e["why"], "detail": e["detail"], "version": e.get("version", ""),
+            rows.append({"id": k, "at": e["last"], "first": e["first"], "count": e["count"], "kind": e["kind"], "label": KINDS[e["kind"]], "title": e["title"], "text": e["why"], "detail": e["detail"], "version": e.get("version", ""), "fixable": e["kind"] in FIXABLE and not e["fixed"],
                          "status": status, "bad": not e["fixed"] and e["kind"] != "refus"})
         return rows
 
@@ -398,6 +399,16 @@ class Journaux:
         if "count" in r:
             out += [f"Vu {r['count']} fois, la première le {time.strftime('%d/%m/%Y %H:%M', time.localtime(r['first']))}. Version {r['version']}."] + ([f"Détail : {r['detail']}"] if r["detail"] else [])
         return "\n    ".join(out)
+
+    def bug(self, key):
+        """L'erreur, si c'est un bug qu'une correction du programme peut régler."""
+        with self.lock:
+            e = self.errors.get(str(key))
+        if not e:
+            raise ValueError("Cette erreur n'est plus dans le journal.")
+        if e["kind"] not in FIXABLE:
+            raise ValueError("Cette erreur ne vient pas du programme d'Atlas : le corriger n'y changerait rien.")
+        return e
 
     def report(self, key):
         r = next((r for r in self._erreurs(0) if r["id"] == key), None)

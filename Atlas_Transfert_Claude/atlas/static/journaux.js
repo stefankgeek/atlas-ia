@@ -24,6 +24,8 @@ const journaux=(()=>{
     if(r.status){
       const on=r.status!=="reglee",fix=button(on?"Marquer réglée":"Rouvrir",act(async()=>{await plus("journaux/regler",{id:r.id,on});await load()}),"secondary");fix.title=on?"Elle ne compte plus. Si elle revient, elle se rouvre":"La remettre dans les erreurs à regarder";
       const copy=button("Copier le rapport",act(async()=>copyText((await plus("journaux/rapport?id="+r.id)).text,copy)),"secondary");copy.title="Un texte sans clé ni nom de compte, à coller où tu demandes de l'aide. Relis-le avant";bar.append(fix,copy);
+      if(r.fixable){const repair=button("Préparer une correction",act(async()=>{if(!confirm("Atlas va copier son programme et chercher la cause dans la copie. Il te demandera ton accord avant de lancer des commandes. Rien ne sera installé sans toi. Commencer ?"))return;const made=await plus("programme/repair",{id:r.id});$("journals-dialog").close();await agentPanel.show(made.run)}),"secondary");
+        repair.title="Atlas corrige et teste une copie de son programme. Toi seul l'installes";bar.append(repair,infoButton(INFOS.corrigerpanne,"préparer une correction",t))}
     }
     if(r.chat){const go=button("Ouvrir la discussion",act(async()=>{if(state.busy)throw Error("Attends la fin de la réponse en cours.");await selectChat(r.chat);$("journals-dialog").close();flashMessage(r.message)}),"secondary");go.title="Va à cette réponse";bar.append(go)}
     if(bar.children.length)t.append(bar);

@@ -65,14 +65,15 @@ un premier examen et lancer une première leçon. Rien ne démarre sans un clic,
 
 La liste complète, écran par écran : [toutes les fonctions d'Atlas](docs/FONCTIONS.md).
 
-## Nouveautés de la 0.86 (expérimentale)
+## Nouveautés de la 0.87 (expérimentale)
 
-- **[Les journaux d'Atlas](docs/MANUEL.md#journaux)** : erreurs, évolution, activité et discussions sur une seule page, avec un résumé de ta journée.
-- **[Une erreur dit son âge](docs/MANUEL.md#journaux-erreurs)** : nouvelle, revenue, ancienne ou réglée, avec le nombre de fois et un rapport à copier.
-- **[Un nettoyage automatique](docs/MANUEL.md#journaux-duree)** : 90 jours au départ. Tes discussions et ta mémoire ne sont jamais touchées.
-- **[La 3D ne bloque plus la fenêtre](docs/MANUEL.md#neural-live)** : le dessin s'allège tout seul si la carte graphique peine, et ta qualité est gardée.
+- **[Des familles de réseaux](docs/MANUEL.md#familles-reseaux)** : en option, Atlas croise deux bonnes architectures et laisse aux idées neuves le temps de mûrir. Son gain n'est pas encore prouvé, donc elle est coupée au départ.
+- **[Plus de coup de chance](docs/MANUEL.md#dnge-anre)** : un réseau agrandi doit tenir sur au moins deux entraînements sur trois pour être gardé.
+- **[Les variantes d'un skill](docs/MANUEL.md#variantes-skill)** : chaque essai d'amélioration est gardé, et des questions cachées vérifient que la fiche progresse vraiment.
+- **[Atlas prépare ses corrections](docs/MANUEL.md#corriger-panne)** : depuis une erreur des journaux, il corrige et teste une copie de son programme. Toi seul l'installes.
+- **[En 3D](docs/MANUEL.md#neural-live-couleurs)** : familles, croisements, variantes et corrections ont leur point dans Neural Live.
 
-Versions d'avant : [résumé de la 0.64 à la 0.85](docs/ANCIENNES_NOUVEAUTES.md) et [historique complet](Atlas_Transfert_Claude/HISTORIQUE.md).
+Versions d'avant : [résumé de la 0.64 à la 0.86](docs/ANCIENNES_NOUVEAUTES.md) et [historique complet](Atlas_Transfert_Claude/HISTORIQUE.md).
 
 ## Quelle IA pour ton PC ?
 
