@@ -44,8 +44,8 @@ def wait(test, text, seconds=240):
     check(test(), text)
 
 
-def setup(exe):
-    subprocess.run([exe, "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/TASKS=", f"/LOG={WORK / 'setup.log'}"], check=True, timeout=600)
+def setup(exe, *more):
+    subprocess.run([exe, "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/TASKS=", *more, f"/LOG={WORK / 'setup.log'}"], check=True, timeout=600)
     check((APP / "atlas" / "uninstall.py").is_file(), "Atlas est installé")
     subprocess.run([PY312, "-m", "venv", APP / ".venv"], check=True)
     subprocess.run([APP / ".venv/Scripts/python.exe", "-m", "pip", "install", "-q", "--disable-pip-version-check", "-r", APP / "requirements.txt"], check=True)
@@ -99,7 +99,9 @@ def main():
     DATA.mkdir(parents=True, exist_ok=True)
     (DATA / "python_installe_par_atlas.txt").write_text("python.org")
 
-    setup(exe)
+    setup(exe, "/ATLASWEBVIEW=absent")
+    log = (WORK / "setup.log").read_text(encoding="utf-8-sig", errors="replace")
+    check("WebView2 : signature valide" in log and "WebView2 : code" in log, "WebView2, annoncé absent, est téléchargé, contrôlé puis lancé")
     atlas("""
 from atlas.server import State
 s=State(P.data);c=s.memory.new_chat();s.memory.add_exchange(c,'question-temoin','reponse-temoin',{});s.personal.add('souvenir-temoin');s.close()
@@ -107,6 +109,31 @@ for p,t in ((P.data/'projets/x/source/a.py','print(1)'),(P.data/'journal.log','x
     p.parent.mkdir(parents=True,exist_ok=True);p.write_text(t)
 """)
     keep = {k: "garder" for k in json.loads(atlas("print(json.dumps(md.IDS))"))}
+
+    print("\n== 0. Les cases de l'installeur et la place libre ==")
+    print(atlas(f"""
+import ctypes,subprocess,time
+from PIL import ImageGrab
+u=ctypes.windll.user32;CB=ctypes.WINFUNCTYPE(ctypes.c_bool,ctypes.c_void_p,ctypes.c_void_p)
+def text(h):
+    b=ctypes.create_unicode_buffer(400);u.GetWindowTextW(ctypes.c_void_p(h),b,400);return b.value
+def walk(call,*first):
+    found=[];cb=CB(lambda h,_:found.append(h) or True);call(*first,cb,None);return found
+p=subprocess.Popen([{str(exe)!r},'/TASKS='+','.join('prepare'+(chr(92)+t if t else '') for t in ('','neural','modele','outils','docker','kicad','telephone'))])
+said='';win=0
+for _ in range(60):
+    time.sleep(1)
+    for win in walk(u.EnumWindows):
+        if u.IsWindowVisible(ctypes.c_void_p(win)) and 'Atlas IA' in text(win):
+            said=next((t for t in map(text,walk(u.EnumChildWindows,ctypes.c_void_p(win))) if 'Il faut environ' in t),'')
+            if said:break
+    if said:break
+u.SetForegroundWindow(ctypes.c_void_p(win));time.sleep(1)
+ImageGrab.grab().save(Path({str(shots)!r})/'0-place-libre.png')
+subprocess.run(['taskkill','/f','/t','/pid',str(p.pid)],capture_output=True)
+assert said.startswith('Il faut environ 34 Go. Place libre : '),said
+print(said)
+"""))
 
     print("\n== 1. Plan refusé ==")
     uninstall({"data": {**keep, "discussions": "exporter"}, "items": [], "export": ""}, "refus")

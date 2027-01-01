@@ -182,7 +182,7 @@ class Awareness:
         from .arret import running
         s, rows = self.state, []
         jobs = {"Explorateur web": s.explorer, "Apprendre un site": s.sites, "Lecture approfondie": s.topics, "Mode Professeur": s.teacher, "Examen": s.exam, "Erreurs corrigées": s.mistakes, "Tableau de notes": s.tableau,
-                "Apprendre le PC": s.pc_learner, "Rangement": s.pc_sorter, "Agent": s.agent, "Laboratoire neuronal": s.neurolab, "Labo sécurité": s.lab, "Mini-datacenter": s.parc.strategy}
+                "Apprendre le PC": s.pc_learner, "Rangement": s.pc_sorter, "Agent": s.agent, "Laboratoire neuronal": s.neurolab, "Labo sécurité": s.lab, "Mini-datacenter": next((j for j in (s.parc.strategy, s.parc.learning) if j.running), None)}     # celui qui travaille : l'autre garde son dernier message et sa dernière erreur
         for name, r in (("Index de la mémoire", s.sense.progress()), ("Relecture des fiches", s.reviewer.status())):
             if r["state"] not in ("travail", "attente", "pause", "bloquee", "telechargement") or name.startswith("Index") and r["left"] < 20 and r["state"] != "telechargement":
                 continue                             # quelques textes ajoutés : l'index suit tout seul en quelques secondes
@@ -264,7 +264,7 @@ class Awareness:
                 e = self.open.get(name)
                 if not e:
                     e = self.open[name] = {"name": name, "start": now, "from": r["done"], "tags": self._tags(name, r)}
-                e.update(last=now, to=r["done"], total=r["total"], job=r["job"], detail=r["detail"])
+                e.update(last=now, to=r["done"], total=r["total"], job=r["job"] or e.get("job"), detail=r["detail"])
             for name, e in list(self.open.items()):
                 r = rows.get(name)
                 if now - e["last"] > (GAP if not r else 0) and (not r or r["state"] in ("pause", "bloqué")):

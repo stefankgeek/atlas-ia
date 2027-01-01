@@ -5206,7 +5206,7 @@ Quand une IA ne tient pas sur ce PC, Atlas pose une partie de ses couches ou de 
 
 **Comment faire**
 
-- Choisis l'IA.
+- Choisis une IA du chat : une IA qui sert à l'index de la mémoire n'écrit pas et ne se répartit pas.
 - « Optimiser automatiquement » essaie pour de vrai le PC seul, les couches réparties, les experts à part et l'écriture anticipée, puis garde le meilleur. Compte quelques minutes.
 - « Démarrer le calcul distribué » fait un seul essai, avec les appareils.
 - « L'utiliser dans le chat » choisit cette répartition pour tes prochaines questions.
@@ -5748,9 +5748,10 @@ Atlas s'appuie sur des logiciels gratuits reconnus. L'installeur les met tous d�
 - Pour parler, agir et ouvrir plus de fichiers : la dictée Whisper (environ 570 Mo), le navigateur d'Atlas et le contrôle du PC (environ 50 Mo), 7-Zip (2 Mo).
 - Pour les cartes électroniques : KiCad (1 Go à télécharger, 10 Go sur le disque).
 - Pour ton téléphone : Tailscale (environ 165 Mo).
+- Pour la fenêtre d'Atlas : WebView2, de Microsoft, déjà présent sur presque tous les PC. S'il manque, l'installeur l'ajoute.
 - À installer toi-même, seulement si tu as d'anciens fichiers .doc ou .ppt : LibreOffice.
 
-**Exemple** : Sur un PC neuf avec 32 Go de mémoire, compte environ 30 Go sur le disque pour tout : 1 Go pour Ollama, 9,3 Go pour l'IA, 3,3 Go pour l'IA de vision, 10 Go pour KiCad, puis PyTorch, Docker et le reste.
+**Exemple** : Sur un PC neuf avec 32 Go de mémoire, compte environ 30 Go sur le disque pour tout : 1 Go pour Ollama, 9,3 Go pour l'IA, 3,3 Go pour l'IA de vision, 10 Go pour KiCad, puis PyTorch, Docker et le reste. L'installeur écrit sous les cases la place qu'il faut et la place libre, et te prévient s'il en manque.
 
 **Conseil** : Tous ces logiciels sont gratuits. Aucun ne demande de carte bancaire. Seul Tailscale demande un compte, gratuit, et seulement pour utiliser ton téléphone. Docker demande seulement d'accepter son contrat, qui est gratuit pour un usage personnel.
 

@@ -32,6 +32,12 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install -r requirements.txt
+      - name: Erreurs visibles sans lancer Atlas (nom oublié, clé en double)
+        run: |
+          python -m pip install -q ruff==0.14.0
+          ruff check --isolated --select E9,F63,F7,F82,F811,PLE atlas lancer.py ../outils
+          npx --yes eslint@8.57.1 --no-eslintrc --parser-options=ecmaVersion:2022 \
+            --rule '{"no-dupe-keys":2,"no-dupe-args":2,"no-const-assign":2,"no-func-assign":2,"no-unreachable":2,"use-isnan":2}' atlas/static/*.js
       - run: python -m unittest discover -s tests -v
 
   # Les tests de base se passent de PyTorch : cette étape entraîne de vrais petits réseaux sur CPU.

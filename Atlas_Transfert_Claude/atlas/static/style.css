@@ -194,6 +194,7 @@ progress{width:100%;height:13px;accent-color:var(--accent)}
 /* v0.8.4 : autodiagnostic */
 .diag-banner{display:flex;gap:12px;align-items:center;justify-content:space-between;margin:8px 18px 0;padding:10px 14px;border:1px solid light-dark(#e6c27a,#6b5833);background:light-dark(#fff7e6,#3d331c);border-radius:10px;font-size:13px}
 .diag-banner.hidden{display:none}
+#vault-chat-banner>div{flex:1;min-width:0}
 /* v0.75.1 : suivi de la relecture et de l'index, comme celui de la sauvegarde */
 .suivi-banner>div{flex:1;min-width:0;margin:0}
 .suivi-banner p,.suivi-job p{margin:3px 0 6px;overflow-wrap:anywhere}

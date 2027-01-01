@@ -255,6 +255,39 @@ class AwarenessTests(test_plus.Base):
         self.assertEqual(calls, [])
         self.assertIn("Se réparer tout seul", self.notes[0][1])
 
+    def test_mini_datacenter_suit_le_travail_en_cours(self):
+        parc = self.state.parc
+        parc.strategy.message = parc.strategy.error = "Aucun essai n'a réussi."      # reste d'un ancien essai
+        learning = parc.learning
+        learning.running, learning.error = True, ""
+        try:
+            for done in range(4):
+                learning.message = f"Intensif : 1 réseau en même temps, {done} terminés."
+                self.look(conscience.STILL - 60)
+            self.assertEqual(self.notes, [])
+            self.look(conscience.STILL)                            # là, plus rien n'avance
+            self.assertIn("n'a pas bougé", self.notes[0][0])
+            self.notes.clear()
+        finally:
+            learning.running = False
+        self.look(conscience.GAP + 5)
+        self.assertEqual(self.notes, [])                           # l'ancienne erreur n'est pas la sienne
+        self.assertEqual(self.me.done[-1]["state"], "fini")
+
+    def test_mini_datacenter_dit_la_vraie_erreur(self):
+        learning = self.state.parc.learning
+        learning.running = True
+        self.look(times=5)
+        learning.running, learning.error = False, "Aucun appareil n'a rendu son travail."
+        self.look(conscience.GAP + 5)
+        self.assertIn("Aucun appareil", self.notes[0][1])
+
+    def test_une_ia_de_l_index_n_est_pas_repartie(self):
+        strategy = self.state.parc.strategy
+        with patch.object(strategy, "files", lambda name: (["x.gguf"], ["embedding"])), self.assertRaisesRegex(ValueError, "index de la mémoire"):
+            strategy.launch("petite-ia")
+        self.assertFalse(strategy.running)
+
     def test_une_etape_figee_est_refaite(self):
         self.run_exam("Question 3 sur 48")
         self.state.share.holder = self.exam

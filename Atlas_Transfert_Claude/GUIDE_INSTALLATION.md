@@ -1,4 +1,4 @@
-# Installer, mettre à jour et désinstaller Atlas sous Windows (v0.8.4)
+# Installer, mettre à jour et désinstaller Atlas sous Windows
 
 ## 1. Installer
 
@@ -22,9 +22,10 @@ pas signé avec un certificat payant. Clique sur « Informations complémentaire
 **Méthode dossier (sans installeur)** : télécharge `atlas_v<version>.zip`, décompresse-le, puis
 lance `INSTALLER.bat` et `DEMARRER.bat` comme avant.
 
-## Installation automatique (v0.8.4)
+## Installation automatique
 
-Sous « Préparer Python », sept cases supplémentaires, cochées par défaut. Tout garder demande plus de 15 Go à télécharger et environ 30 Go sur le disque :
+Sous « Préparer Python », sept cases supplémentaires, cochées par défaut. Tout garder demande plus de 15 Go à télécharger et environ 30 Go sur le disque.
+L'installeur écrit sous les cases la place qu'il faut et la place libre, et prévient s'il en manque :
 
 | Case | Ce qui est fait | Téléchargement |
 |---|---|---|
@@ -42,13 +43,13 @@ en place si quelque chose échoue, et tes données ne bougent pas. La dictée n'
 Une veille web de départ (documentation Python, MDN, Wikipédia) est créée si aucune n'existe ;
 elle ne remplace jamais ta propre configuration.
 
-**Tout installer (v0.22.0)** : dans Atlas, « Vérifier & réparer » puis « Tout installer » ajoute tout ce que tu avais décoché
+**Tout installer** : dans Atlas, « Vérifier & réparer » puis « Tout installer » ajoute tout ce que tu avais décoché
 ou qui a échoué, et l'IA qui regarde les images (1,9 à 6,2 Go selon le PC), d'un seul accord. Si Windows doit redémarrer, Atlas se
 rouvre seul ensuite (clé RunOnce) et termine. Chaque logiciel est expliqué dans le manuel, chapitre
 « Logiciels installés avec Atlas ». Restent à toi : les fenêtres d'autorisation de Windows (KiCad, Tailscale, WSL 2, Docker), la connexion à Tailscale,
 le contrat de Docker à son premier lancement et, si elle est coupée, la virtualisation dans le BIOS.
 
-**Téléchargement d'une IA (v0.27.0)** : Atlas affiche la quantité reçue, la vitesse et le temps restant. Une coupure ou la fermeture d'Atlas
+**Téléchargement d'une IA** : Atlas affiche la quantité reçue, la vitesse et le temps restant. Une coupure ou la fermeture d'Atlas
 ne fait rien perdre : le téléchargement reprend. L'IA n'est annoncée prête qu'après avoir répondu à une question.
 
 **Ce qui ne peut pas être automatique** : la mise à jour du pilote graphique (AMD Adrenalin :
@@ -56,14 +57,14 @@ https://www.amd.com/fr/support/download/drivers.html, NVIDIA : https://www.nvidi
 L’entraînement LoRA accéléré dépend de la compatibilité du matériel et du moteur d’entraînement ; la discussion, la veille,
 ACEE, DNGE et ANRE fonctionnent sur CPU.
 
-**Version 0.64** : le partage des connaissances et le calcul entre PC autorisés ne nécessitent pas de carte graphique dédiée. Sur AMD sous Windows ou sans GPU compatible, DNGE/ANRE peuvent utiliser le CPU ; l’accélération de l’inférence locale dépend du moteur et du pilote. Active les machines de confiance dans « Mes autres PC » et consulte « Apprentissage partagé » dans le manuel. Par défaut les appareils échangent uniquement réseaux et exercices ; choisis « Tout » sur les deux PC pour partager aussi tes discussions. Les documents joints ne sont pas transférés par ce partage.
+**Relier plusieurs PC** : le partage des connaissances et le calcul entre PC autorisés ne nécessitent pas de carte graphique dédiée. Sur AMD sous Windows ou sans GPU compatible, DNGE/ANRE peuvent utiliser le CPU ; l’accélération de l’inférence locale dépend du moteur et du pilote. Active les machines de confiance dans « Mes autres PC » et consulte « Apprentissage partagé » dans le manuel. Par défaut les appareils échangent uniquement réseaux et exercices ; choisis « Tout » sur les deux PC pour partager aussi tes discussions. Les documents joints ne sont pas transférés par ce partage.
 
 **Vérifier & réparer** (barre latérale) : à chaque démarrage Atlas vérifie modules, PyTorch, Ollama,
 modèle Atlas, veille web et intelligence évolutive. Les modules et PyTorch manquants sont réparés
 automatiquement (sauf si tu as décoché le moteur neuronal à l'installation) ; le reste en un clic,
 avec un journal. En ligne de commande : `.venv\Scripts\python.exe -m atlas.setup_auto diagnostic`.
 
-## Démarrer Atlas (v0.8.3 : vrai logiciel)
+## Démarrer Atlas
 
 Double-clique sur **Atlas IA** (Bureau ou menu Démarrer), ou sur `Atlas-IA.exe` dans le dossier.
 Atlas s'ouvre dans sa propre fenêtre, avec son icône, sans navigateur.
@@ -74,9 +75,10 @@ Un seul Atlas peut être ouvert à la fois. Le relancer ramène la fenêtre exis
 l'ancien est bloqué, sans fenêtre ou en mode console, Atlas propose de le fermer et de continuer.
 
 - La fenêtre utilise WebView2, le moteur web intégré à Windows 10/11 (déjà présent sur la
-  plupart des PC ; sinon : https://developer.microsoft.com/microsoft-edge/webview2/).
+  plupart des PC). S'il manque, l'installeur le télécharge chez Microsoft, contrôle sa signature et l'installe. En cas d'échec :
+  https://developer.microsoft.com/microsoft-edge/webview2/
 - Les messages techniques sont écrits dans `atlas-bureau.log` (dossier d'Atlas).
-- `DEMARRER.bat` lance maintenant `Atlas-IA.exe`. Pour l'ancien mode avec console et navigateur :
+- `DEMARRER.bat` lance `Atlas-IA.exe`. Pour le mode avec console et navigateur :
   `DEMARRER.bat /console` (raccourci « Atlas IA (mode console) »).
 
 ## 2. Mettre à jour
@@ -153,17 +155,20 @@ dossier de travail choisi avec `ATLAS_WORKSPACE`. Une désinstallation silencieu
 
 ## 5. Publier une nouvelle version (développeur)
 
-1. Change `__version__` dans `atlas/__init__.py` (par exemple `0.8.2-exp`).
-2. Fusionne sur `main`, puis crée le tag correspondant (`git tag v0.8.2-exp && git push origin v0.8.2-exp`),
+1. Change `__version__` dans `atlas/__init__.py` (par exemple `0.86.0-exp`).
+2. Fusionne sur `main`, puis crée le tag correspondant (`git tag v0.86.0-exp && git push origin v0.86.0-exp`),
    ou lance Actions > « Version Atlas » > Run workflow avec la case « Publier » cochée.
 3. GitHub Actions (`.github/workflows/release.yml`) lance les tests, fabrique le zip et le Setup.exe
    avec Inno Setup, calcule `SHA256SUMS.txt` et publie la Release. Les PC la voient au démarrage suivant.
 
 ## Ce qui est validé
 
-- Implémenté et testé automatiquement (Linux et Windows en CI) : comparaison de versions, choix de
-  la Release, lecture `.env`, vérification SHA-256, refus des archives dangereuses, sauvegarde,
-  remplacement et retour arrière après échec des tests.
-- Compilé en CI : l'installeur Inno Setup.
-- **Pas encore validé sur ton PC réel** : l'exécution du Setup.exe, de la désinstallation et d'une
-  mise à jour complète depuis la Release. À faire lors de la première installation.
+Essayé automatiquement sur un vrai Windows, chez GitHub :
+- `INSTALLER.bat`, l'installation d'Ollama et d'une IA, puis sa première réponse ;
+- `Setup.exe` sans case cochée, puis séparément la dictée, le navigateur, 7-Zip et Tailscale ;
+- KiCad et son traceur de pistes ;
+- une mise à jour, avec la vraie fenêtre d'Atlas ;
+- la désinstallation, avec données gardées, exportées ou supprimées.
+
+**Pas essayé** : `Setup.exe` avec toutes les cases cochées d'une seule traite, WSL 2 et Docker avec le redémarrage de Windows,
+la connexion d'un téléphone par Tailscale, l'installation de WebView2 sur un PC qui ne l'a vraiment pas.

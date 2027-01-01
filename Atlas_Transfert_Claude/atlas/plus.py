@@ -13,6 +13,7 @@ from .createur import Creator
 from .google import WORDS, Google
 from .journal_pc import Journal
 from .methodes import Methods
+from .online import is_online
 from .plugins import Plugins
 from .programme import Programme
 from .reflexes import Reflexes
