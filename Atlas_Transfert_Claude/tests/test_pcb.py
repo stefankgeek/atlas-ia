@@ -554,6 +554,34 @@ class CodeTests(unittest.TestCase):
         self.assertEqual([x.split(" : ")[0] for x in programme.explain(text)], ["Ligne 8", "Ligne 3", "Ligne 1"])
         self.assertIn("« DHT.h » n'est pas livrée", " ".join(programme.explain(text)))
 
+    def test_esp32_sans_la_bibliotheque_laissee_de_cote(self):
+        """La liste d'Espressif cite encore la partie non installée : elle ne doit pas être demandée au moment de relier."""
+        with tempfile.TemporaryDirectory() as d:
+            tools, work = programme.EspTools(d), Path(d) / "essai"
+            work.mkdir()
+            (tools.sdk / "flags").mkdir(parents=True)
+            (tools.sdk / "flags" / "ld_libs").write_text("-lfreertos -lespressif__esp_matter -lm -lespressif__esp_matter ", encoding="utf-8")
+            with patch.object(tools, "_run", return_value=(0, "")) as run:
+                tools._link("esp32", [], work)
+            self.assertIn("@bibliotheques.txt", run.call_args[0][0])
+            self.assertEqual((work / "bibliotheques.txt").read_text(encoding="utf-8"), "-lfreertos -lm")
+
+    def test_outils_abimes(self):
+        """Un fichier absent des outils n'est pas une faute du programme, et l'installation est proposée à nouveau."""
+        gone = "bin/ld.exe: cannot find -lfreertos: No such file or directory\ncollect2.exe: error: ld returned 1 exit status"
+        with tempfile.TemporaryDirectory() as d:
+            tools = programme.EspTools(d)
+            tools.root.mkdir()
+            (tools.root / "complet").write_text("1", encoding="ascii")
+            with patch.object(programme.EspTools, "ready", True), patch.object(tools, "_base", return_value=[]), patch.object(tools, "_run", return_value=(0, "")), patch.object(tools, "_link", return_value=(1, gone)):
+                with self.assertRaisesRegex(ValueError, "n'est pas en cause.*l'ESP32.*Réinstalle-les") as caught:
+                    tools.compile("esp32", "void setup(){}\nvoid loop(){}")
+            self.assertNotIsInstance(caught.exception, programme.CodeError)
+            self.assertFalse((tools.root / "complet").exists())
+        self.assertFalse(programme.damaged("programme.ino:1:10: fatal error: DHT.h: No such file or directory"))
+        self.assertFalse(programme.damaged("programme.ino:2: undefined reference to `rien()'"))
+        self.assertIn("« app_main » existe déjà", programme.explain("ld: programme.o: multiple definition of `app_main'; main.cpp.o: first defined here")[0])
+
     def test_fonctions_annoncees(self):
         where, found = programme.prototypes("// int faux() {\nint a = 1;\nvoid setup() { clignote(2); }\nvoid loop() {}\nvoid clignote(int n) { }\n")
         self.assertEqual(found, ["void clignote(int n);"])

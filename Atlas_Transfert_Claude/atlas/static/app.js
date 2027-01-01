@@ -4711,7 +4711,7 @@ const pcb=(()=>{
         stable=n>1&&same(puces,next);puces=next;if(!stable)world=await api("/api/pcb/trial",{id,reglages,puces});
       }
       await api("/api/pcb/trial",{id,reglages,puces,fini:true,stable,serie});for(const r of refs)drafts.delete(id+r);tell("");await on.refresh();
-    }catch(e){tell(e.message)}finally{trying=false}
+    }catch(e){tell(e.message);if(/Réinstalle-les/.test(e.message))await on.refresh().catch(()=>{})}finally{trying=false}
   }
   function code(on){
     const p=on.p,g=p.programme;if(!g)return [];
