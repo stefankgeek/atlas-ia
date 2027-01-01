@@ -1164,4 +1164,4 @@ Fichiers lus en entier, tous les formats, tailles réglables (v0.88.0-exp), 01/0
 - tests : chaque partie d'un long fichier arrive dans la réponse, arrêt puis suite, format inconnu ou mal nommé, e-mail, base SQLite, archive dans une archive, tableaux au-delà de 5 000 lignes, tailles réglées, sans limite et PC protégé, envoi en morceaux, index ancien complété puis refait, ancienne fiche gardée jusqu'à la nouvelle, fiche corrigée à la main conservée, autres PC sollicités seulement avec la case cochée.
 - Écrans vus dans Chromium, en taille PC et téléphone : « Taille des fichiers », « Tout relire en entier ». Un fichier d'exemple de 24 Mo est arrivé entier, en deux morceaux.
 - NON vérifié : une vraie IA locale sur un livre entier, un vrai Mini-datacenter qui écrit des fiches, un index de dizaines de milliers de textes, un vrai .msg d'Outlook, un vrai Windows à l'écran.
-- Suite complète sous Linux : 2 210 tests, 61 ignorés, un seul échec dû à l'ordre de deux réponses, réussi ensuite trois fois seul.
+- Suite complète sous Linux : 2 210 tests, 61 ignorés, aucun échec. Un ancien Word est aussi essayé sans LibreOffice.

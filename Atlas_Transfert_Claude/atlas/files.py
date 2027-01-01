@@ -743,11 +743,11 @@ class Files:
         SIZES.check(len(raw), "fichier", name, self.dir)
         try:
             shown = (name, raw)
-            if old_office(name, raw) and documents.libreoffice():
+            if old_office(name, raw):
                 try:
                     shown = documents.convert_old(name, raw)           # une seule conversion
                 except ValueError:
-                    pass                                # abîmé : ses textes lisibles seront extraits
+                    pass                                # LibreOffice absent, ou fichier abîmé : ses textes lisibles seront extraits
             kind, text, note = extract_all(*shown, password)
         except ImportError as exc:
             raise ValueError(f"{name} : module manquant ({exc.name}). Ouvre Vérifier & réparer.") from exc
