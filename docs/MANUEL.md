@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 333 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 139 mots.
+Les 336 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 140 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -10,7 +10,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 
 ## Sommaire
 
-- **[Bien démarrer](#theme-01_demarrer)** : [Par où commencer ?](#premiers-pas), [Où se trouve chaque outil ?](#menu), [Choisir les couleurs d'Atlas](#apparence), [Choisir le dossier des téléchargements](#telechargements-reglages), [Le Mode expert](#mode-expert), [Configuration : la puissance d'Atlas](#configuration), [Choisir quand Atlas apprend](#configuration-apprentissage), [Extrême : apprendre sans pause](#extreme), [Changer de puissance à certaines heures](#configuration-horaire), [Protéger mon PC de la chaleur et du manque de mémoire](#protection-pc), [Garder Windows fluide](#windows-fluide), [Tout arrêter d'un coup](#tout-arreter), [Tout installer en une fois](#tout-installer), [Vérifier et réparer Atlas](#verifier-reparer), [L'adresse IP de ce PC](#adresse-ip), [Une seule fenêtre d'Atlas à la fois](#une-seule-fenetre), [L'adresse et le port de l'interface d'Atlas](#adresse-interface), [Où sont mes données ?](#dossier-donnees), [Sauvegarder mes données](#sauvegarder), [Mettre Atlas à jour](#mises-a-jour), [Le fichier .env](#jeton-github), [Les jauges CPU, GPU, RAM et VRAM](#charge-pc), [Le noyau : tes appareils et ce qu'ils font](#noyau), [Atlas Neural Live : voir Atlas travailler en 3D](#neural-live), [Neural Live : lire les couleurs et le chemin d'une réponse](#neural-live-couleurs), [Neural Live : voir tes autres PC en 3D](#neural-live-pc), [Voir ce que fait Atlas en direct](#activite), [La fenêtre noire qui s'ouvre avec Atlas](#fenetre-noire), [Désinstaller Atlas](#desinstaller), [Reprendre mes données après une réinstallation](#reprendre-donnees)
+- **[Bien démarrer](#theme-01_demarrer)** : [Par où commencer ?](#premiers-pas), [Où se trouve chaque outil ?](#menu), [Choisir les couleurs d'Atlas](#apparence), [Choisir le dossier des téléchargements](#telechargements-reglages), [Le Mode expert](#mode-expert), [Configuration : la puissance d'Atlas](#configuration), [Choisir quand Atlas apprend](#configuration-apprentissage), [Extrême : apprendre sans pause](#extreme), [Changer de puissance à certaines heures](#configuration-horaire), [Protéger mon PC de la chaleur et du manque de mémoire](#protection-pc), [Garder Windows fluide](#windows-fluide), [Tout arrêter d'un coup](#tout-arreter), [Tout installer en une fois](#tout-installer), [Vérifier et réparer Atlas](#verifier-reparer), [L'adresse IP de ce PC](#adresse-ip), [Une seule fenêtre d'Atlas à la fois](#une-seule-fenetre), [L'adresse et le port de l'interface d'Atlas](#adresse-interface), [Où sont mes données ?](#dossier-donnees), [Sauvegarder mes données](#sauvegarder), [Mettre Atlas à jour](#mises-a-jour), [Le fichier .env](#jeton-github), [Les jauges CPU, GPU, RAM et VRAM](#charge-pc), [Le noyau : tes appareils et ce qu'ils font](#noyau), [Atlas Neural Live : voir Atlas travailler en 3D](#neural-live), [Neural Live : lire les couleurs et le chemin d'une réponse](#neural-live-couleurs), [Neural Live : voir tes autres PC en 3D](#neural-live-pc), [Voir ce que fait Atlas en direct](#activite), [Journaux : relire ce qu'Atlas a fait](#journaux), [Le journal des erreurs et des bugs](#journaux-erreurs), [Choisir combien de temps garder les journaux](#journaux-duree), [La fenêtre noire qui s'ouvre avec Atlas](#fenetre-noire), [Désinstaller Atlas](#desinstaller), [Reprendre mes données après une réinstallation](#reprendre-donnees)
 - **[Le chat](#theme-02_chat)** : [Poser une question](#poser-question), [Garder le fil d'une discussion](#coherence-discussion), [D'où viennent M1, M2 et S1](#documents-cites), [Demander une vraie photo ou un brochage](#photo-originale), [Faire un calcul sans IA](#calcul-direct), [Un calcul demandé avec tes mots](#calcul-reconnu), [Ouvrir et cacher les options du message](#options-message), [Choisir l'IA qui répond](#modele-chat), [Mode Généraliste ou Développeur](#mode-chat), [Style de réponse](#style-reponse), [Agents et skills dans le chat](#agent-chat), [Recherche Internet dans le chat](#internet-chat), [Le mode Réflexion](#reflexion), [La réflexion automatique](#reflexion-automatique), [Quand Atlas répond à côté](#comprendre-demande), [« Cette fois c'est bon, retiens-le »](#retiens-le), [La case Mémoire](#memoire-chat), [Le niveau : Normal, Non censuré ou Extrême](#non-censure), [La case Plugins](#connecteurs-chat), [La case Experts réseau](#experts-reseau), [Le travail à plusieurs](#travail-a-plusieurs), [Joindre un fichier ou une image](#joindre-fichier), [Joindre un dossier entier](#joindre-dossier), [Reprendre un dossier complet en .zip](#dossier-complet), [Quels fichiers Atlas sait lire et créer](#formats-fichiers), [Créer un PDF, un Word ou une archive](#creer-document), [Télécharger un fichier, compressé ou non](#telecharger), [Ouvrir un fichier protégé par un mot de passe](#fichier-protege), [Faire lire une image à Atlas](#images-vision), [Retenir ce que montre une image](#retenir-image), [Dicter et écouter les réponses](#dicter), [Installer une belle voix](#belles-voix), [Changer ou désinstaller la voix](#changer-voix), [Faire lire Atlas avec ma voix](#ma-voix), [Mes fichiers](#mes-fichiers), [Retrouver une conversation](#retrouver-conversation), [Exporter ou supprimer une conversation](#exporter-conversation), [Ouvrir le code à droite](#code-a-droite), [Le panneau d'aperçu](#apercu-artefact), [Une conversation éphémère](#conversation-ephemere), [Partager une conversation](#partager-conversation)
 - **[Pages web et sites](#theme-02b_pages)** : [Créer une belle page web](#page-web), [Changer le style et les couleurs d'une page](#page-style), [S'inspirer d'un site que tu aimes](#page-ambiance), [Modifier une page à la souris](#page-retoucher), [Vérifier qu'une page est lisible](#page-controle), [Faire un site de plusieurs pages](#page-site)
 - **[Modèles et moteur local](#theme-03_modeles)** : [Choisir et installer une IA locale](#catalogue), [Choisir la meilleure IA pour mon PC](#meilleure-ia), [Se servir d'une toute petite IA](#petite-ia), [Chercher une autre IA](#chercher-ia), [Les bits : la précision de ton IA](#bits-ia), [Ajouter une source d'IA](#sources-ia), [Le second moteur : Qwen4 et les IA en plusieurs fichiers](#second-moteur), [Utiliser une IA déjà sur un disque](#ajouter-gguf), [Mettre à jour mes IA](#maj-ia), [Garder les fichiers d'origine des IA](#fichiers-origine), [Mes IA installées](#mes-ia), [Retrouver mes IA sur un nouveau PC](#ia-nouveau-pc), [Copier une IA depuis un autre PC](#ia-autres-pc), [Choisir l'IA par défaut](#ia-par-defaut), [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi), [Donner une IA à un sujet](#ia-par-sujet), [Comparer deux IA](#comparer-ia), [Supprimer une IA du PC](#supprimer-ia), [Le moteur Ollama](#moteur-ollama), [Le matériel détecté](#materiel-detecte), [Choisir la carte graphique](#carte-graphique), [Vulkan ou ROCm pour les cartes AMD](#moteur-amd), [Économiser la mémoire de la carte](#economie-vram), [Mesurer la vitesse de l'IA](#mesurer-vitesse), [Installer un modèle précis](#installer-par-nom), [Contexte maximal](#contexte), [Réponse maximale](#reponse-maximale)
@@ -80,7 +80,7 @@ Le menu de gauche a huit entrées : Assistant, Mes IA, Catalogue IA, Créations 
 - « Apprentissage » : mémoires, « Mes fiches », veille web, « Apprendre un site », Professeur, Examen, Tableau de notes, Réflexes et Atlas-MoE.
 - « Appareils connectés » : Mini-datacenter, le noyau, ton téléphone, disques, NAS, autres PC et Rig GPU.
 - « Laboratoire IA » : Labo sécurité, Laboratoire neuronal, intelligence évolutive et « Ses progrès ».
-- « Paramètres » : Premiers pas, Manuel, protection du PC, apparence, réparation, activité, Atlas Neural Live et réglages du moteur.
+- « Paramètres » : Premiers pas, Manuel, protection du PC, apparence, réparation, journaux, activité, Atlas Neural Live et réglages du moteur.
 
 **Exemple** : Tu cherches le Rig GPU ? « Appareils connectés », puis « Plus d'outils ». Tu veux revenir à ta conversation ? « Assistant », puis « Discuter » : le menu se replie et la zone de texte s'encadre un instant.
 
@@ -557,7 +557,7 @@ Une vue en 3D de tout ce qui existe et travaille dans Atlas. Chaque point est un
 
 **Exemple** : Tu lances l'index de la mémoire : des boules partent vers le disque, et les fiches s'allument une à une.
 
-**Conseil** : Windows ne compte pas ces transferts un par un. Les boules suivent l'occupation ou le débit mesuré : une boule n'est pas un paquet précis, et leur sens n'est pas mesuré. Pour le disque, Windows donne le débit de chaque programme, sans dire quel disque : Atlas le relie à celui où sont ses fichiers. Entre le processeur et la carte graphique, les boules suivent le moteur « Copy » de la carte ; si Windows ne le donne pas, le trait reste sans boule. Un réseau « en veille » entre deux tâches, c'est normal. Clique une couche pour lire son dernier relevé : une sortie non nulle ne prouve pas qu'elle est utile. Double-clique la table des notes ou des messages, ou « Mémoire cognitive ACEE », pour voir les éléments récents, sans leur texte. « Maximale » compte les réseaux créés par Atlas, et ceux des PC qui les partagent. Une grande IA comme Qwen a trop de neurones pour ça : ses points sont ses couches et ses experts. Au-delà de 300 000 neurones des réseaux en service, 300 000 neurones d'essais ou 300 000 éléments de mémoire, ou sans carte graphique, un point en représente plusieurs, et c'est écrit sous le dessin. Les neurones verts ne servent plus à répondre : ils sont gardés en souvenir, et comptés à part. « Qualité » change seulement le dessin : tout reste allumé et utilisable. Une qualité haute ralentit un petit PC. Si les réseaux d'Atlas ne peuvent pas être lus, le cadre des neurones écrit pourquoi, et les derniers connus restent dessinés. Le thème d'un skill vient des mots de son nom, il peut se tromper. Ollama et llama.cpp ne disent pas quels experts ils choisissent : Atlas les montre en anneaux vides. Tes textes, tes mots de passe et tes codes sont masqués par « ·· ». La vue ne mesure rien quand elle est fermée ou cachée.
+**Conseil** : Windows ne compte pas ces transferts un par un. Les boules suivent l'occupation ou le débit mesuré : une boule n'est pas un paquet précis, et leur sens n'est pas mesuré. Pour le disque, Windows donne le débit de chaque programme, sans dire quel disque : Atlas le relie à celui où sont ses fichiers. Entre le processeur et la carte graphique, les boules suivent le moteur « Copy » de la carte ; si Windows ne le donne pas, le trait reste sans boule. Un réseau « en veille » entre deux tâches, c'est normal. Clique une couche pour lire son dernier relevé : une sortie non nulle ne prouve pas qu'elle est utile. Double-clique la table des notes ou des messages, ou « Mémoire cognitive ACEE », pour voir les éléments récents, sans leur texte. « Maximale » compte les réseaux créés par Atlas, et ceux des PC qui les partagent. Une grande IA comme Qwen a trop de neurones pour ça : ses points sont ses couches et ses experts. Au-delà de 300 000 neurones des réseaux en service, 300 000 neurones d'essais ou 300 000 éléments de mémoire, ou sans carte graphique, un point en représente plusieurs, et c'est écrit sous le dessin. Les neurones verts ne servent plus à répondre : ils sont gardés en souvenir, et comptés à part. « Qualité » change seulement le dessin : tout reste allumé et utilisable. Une qualité haute ralentit un petit PC. Ton choix est gardé au prochain démarrage. Si la carte graphique peine, Atlas allège le dessin tout seul : image moins fine, puis moins de points. « Dessin allégé » s'écrit alors sous le dessin. Choisis une qualité pour repartir de zéro. Si les réseaux d'Atlas ne peuvent pas être lus, le cadre des neurones écrit pourquoi, et les derniers connus restent dessinés. Le thème d'un skill vient des mots de son nom, il peut se tromper. Ollama et llama.cpp ne disent pas quels experts ils choisissent : Atlas les montre en anneaux vides. Tes textes, tes mots de passe et tes codes sont masqués par « ·· ». La vue ne mesure rien quand elle est fermée ou cachée.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/neural-live.webp" alt="Capture : Atlas Neural Live : voir Atlas travailler en 3D" width="620">
 
@@ -633,7 +633,68 @@ Chaque action d'Atlas s'affiche sur une ligne, avec l'heure : modèle chargé ou
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/activite.webp" alt="Capture : Voir ce que fait Atlas en direct" width="620">
 
-Voir aussi : [Demander à Atlas ce qu'il fait](#conscience) · [Atlas Neural Live : voir Atlas travailler en 3D](#neural-live) · [La fenêtre noire qui s'ouvre avec Atlas](#fenetre-noire) · [Les jauges CPU, GPU, RAM et VRAM](#charge-pc) · [Atlas est lent](#atlas-lent) · [Lire le journal de réparation](#journal)
+Voir aussi : [Journaux : relire ce qu'Atlas a fait](#journaux) · [Demander à Atlas ce qu'il fait](#conscience) · [Atlas Neural Live : voir Atlas travailler en 3D](#neural-live) · [La fenêtre noire qui s'ouvre avec Atlas](#fenetre-noire) · [Les jauges CPU, GPU, RAM et VRAM](#charge-pc) · [Atlas est lent](#atlas-lent) · [Lire le journal de réparation](#journal)
+
+<a name="journaux"></a>
+### Journaux : relire ce qu'Atlas a fait
+
+Une seule page réunit quatre journaux : « Erreurs et bugs », « Évolution », « Activité » et « Discussions ». En haut, un résumé de la journée.
+
+**Pourquoi ?** Tu sais ce qu'Atlas a fait pendant ton absence, ce qu'il a appris et ce qui demande ton attention.
+
+**Comment faire**
+
+- Ouvre « Paramètres », puis « Journaux ».
+- Lis le résumé, puis choisis un journal.
+- Écris un mot dans « Chercher », ou change la période.
+- « Enregistrer » en fait un fichier texte.
+
+**Exemple** : Dans « Discussions », une ligne dit : « IA : qwen3:8b, 2 souvenirs relus, recherche sur Internet ». « Sites consultés » donne les adresses, et « Ouvrir la discussion » t'y ramène.
+
+**Conseil** : Le texte de tes discussions n'y est pas recopié, seulement leur titre et les mots cherchés sur Internet. Une conversation éphémère n'y entre pas. Une réponse d'avant la version 0.86 porte la date de sa discussion, avec « Vers ». Tout reste sur ce PC.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/journaux.webp" alt="Capture : Journaux : relire ce qu'Atlas a fait" width="620">
+
+Voir aussi : [Le journal des erreurs et des bugs](#journaux-erreurs) · [Choisir combien de temps garder les journaux](#journaux-duree) · [Voir ce que fait Atlas en direct](#activite) · [Demander à Atlas ce qu'il fait](#conscience) · [Journal des actions](#journal-actions)
+
+<a name="journaux-erreurs"></a>
+### Le journal des erreurs et des bugs
+
+Chaque problème a une ligne : ce qui a raté, la raison si elle est connue, et le nombre de fois.
+
+**Pourquoi ?** Une vieille erreur ne se fait plus passer pour une nouvelle.
+
+**Comment faire**
+
+- « Nouvelle » : vue pour la première fois depuis moins de 24 heures. « Revenue » : elle était déjà connue. « Ancienne » : pas revue depuis 24 heures.
+- « Marquer réglée » la sort du résumé. Si elle revient, elle se rouvre.
+- « Copier le rapport » prépare un texte à coller où tu demandes de l'aide.
+
+**Exemple** : « La fenêtre d'Atlas ne répond plus depuis 15 secondes » dit si la 3D était ouverte, et avec quelle qualité.
+
+**Conseil** : Les clés, les mots de passe reconnus et le nom de ton compte Windows sont masqués. Relis quand même un rapport avant de l'envoyer. « Demande refusée » n'est pas une panne : Atlas t'a expliqué pourquoi il ne pouvait pas. Un arrêt brutal de Windows ou d'Atlas peut ne laisser aucune ligne.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/journaux-erreurs.webp" alt="Capture : Le journal des erreurs et des bugs" width="620">
+
+Voir aussi : [Journaux : relire ce qu'Atlas a fait](#journaux) · [Vérifier et réparer Atlas](#verifier-reparer) · [Atlas se répare tout seul](#conscience-reparer) · [Lire le journal de réparation](#journal)
+
+<a name="journaux-duree"></a>
+### Choisir combien de temps garder les journaux
+
+Atlas enlève chaque jour les lignes trop anciennes : après 90 jours, sauf si tu choisis 30 jours ou un an.
+
+**Comment faire**
+
+- En bas de « Journaux », change « Garder les journaux ».
+- Pour tout enlever d'un journal, ouvre-le et appuie sur « Vider ce journal ».
+
+**Exemple** : Avec « 30 jours », une erreur pas revue depuis un mois disparaît toute seule.
+
+**Conseil** : Ce nettoyage vaut aussi pour le journal des travaux et le journal des actions. Il n'efface ni discussion, ni fiche, ni réseau.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/journaux-duree.webp" alt="Capture : Choisir combien de temps garder les journaux" width="620">
+
+Voir aussi : [Journaux : relire ce qu'Atlas a fait](#journaux) · [Voir et éteindre ce qu'Atlas a créé](#creations) · [Où sont mes données ?](#dossier-donnees)
 
 <a name="fenetre-noire"></a>
 ### La fenêtre noire qui s'ouvre avec Atlas
@@ -5721,13 +5782,14 @@ Le journal garde le détail des réparations. Il aide à comprendre une erreur.
 
 - Ouvre « Vérifier & réparer », partie « Journal de réparation ».
 - Si la fenêtre d'Atlas ne s'ouvre pas, lis atlas-bureau.log.
-- Pour suivre Atlas en direct, ouvre plutôt « Activité en direct ».
+- Pour les autres erreurs, ouvre « Journaux ».
+- Pour suivre Atlas en direct, ouvre « Activité en direct ».
 
 **Exemple** : Avant de partager un journal, relis-le : il peut contenir le nom de ton compte Windows.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/journal.webp" alt="Capture : Lire le journal de réparation" width="620">
 
-Voir aussi : [Voir ce que fait Atlas en direct](#activite) · [Vérifier et réparer Atlas](#verifier-reparer) · [Où sont mes données ?](#dossier-donnees)
+Voir aussi : [Le journal des erreurs et des bugs](#journaux-erreurs) · [Voir ce que fait Atlas en direct](#activite) · [Vérifier et réparer Atlas](#verifier-reparer) · [Où sont mes données ?](#dossier-donnees)
 
 <a name="theme-17_logiciels"></a>
 ## Logiciels installés avec Atlas
@@ -6568,11 +6630,11 @@ Une liste de ce qu'Atlas a lu, écrit, déplacé ou voulu faire, la plus récent
 
 **Exemple** : Cherche « facture » pour voir où chaque facture est allée.
 
-**Conseil** : Le journal garde les 5 000 dernières actions, sans le contenu des fichiers. Un rond veut dire « à blanc » : rien n'a changé.
+**Conseil** : Le journal garde les 5 000 dernières actions, pendant la durée choisie dans « Journaux », sans le contenu des fichiers. Un rond veut dire « à blanc » : rien n'a changé.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/journal-actions.webp" alt="Capture : Journal des actions" width="620">
 
-Voir aussi : [Ranger un dossier](#ranger-dossier) · [Suivre un travail, l'arrêter ou l'annuler](#suivre-travail) · [Les protections, et comment les couper](#protections-pc)
+Voir aussi : [Journaux : relire ce qu'Atlas a fait](#journaux) · [Ranger un dossier](#ranger-dossier) · [Suivre un travail, l'arrêter ou l'annuler](#suivre-travail) · [Les protections, et comment les couper](#protections-pc)
 
 <a name="relier-google"></a>
 ### Relier Gmail, Agenda et Drive
@@ -6736,11 +6798,11 @@ Pose-lui la question dans le chat. Il lit son état réel et répond tout de sui
 
 **Exemple** : « Index de la mémoire : en cours, 1240 sur 3100 textes (40 %), encore environ 25 minutes. »
 
-**Conseil** : Si la réponse tombe à côté, appuie sur « Ce n'était pas ma question » : ton IA répond à la place, et Atlas retient. Trois de ses petits réseaux apprennent de ce journal : la durée d'un travail, s'il va avancer, et si une question parle de lui. Ils servent seulement s'ils font mieux que sa méthode simple, et leurs réponses sont toujours annoncées comme des estimations. Un réseau peut en écouter un autre : cette liaison est gardée seulement si elle réussit l'examen, et elle se voit dans Neural Live. Le journal garde 30 jours de noms, de durées et de nombres, jamais tes textes.
+**Conseil** : Si la réponse tombe à côté, appuie sur « Ce n'était pas ma question » : ton IA répond à la place, et Atlas retient. Trois de ses petits réseaux apprennent de ce journal : la durée d'un travail, s'il va avancer, et si une question parle de lui. Ils servent seulement s'ils font mieux que sa méthode simple, et leurs réponses sont toujours annoncées comme des estimations. Un réseau peut en écouter un autre : cette liaison est gardée seulement si elle réussit l'examen, et elle se voit dans Neural Live. Le journal garde des noms, des durées et des nombres, jamais tes textes, pendant la durée choisie dans « Journaux ».
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/conscience.webp" alt="Capture : Demander à Atlas ce qu'il fait" width="620">
 
-Voir aussi : [Atlas te prévient tout seul](#conscience-prevenir) · [Atlas se répare tout seul](#conscience-reparer) · [Voir ce que fait Atlas en direct](#activite) · [Les réflexes d'Atlas](#reflexes) · [Atlas Neural Live : voir Atlas travailler en 3D](#neural-live)
+Voir aussi : [Journaux : relire ce qu'Atlas a fait](#journaux) · [Atlas te prévient tout seul](#conscience-prevenir) · [Atlas se répare tout seul](#conscience-reparer) · [Voir ce que fait Atlas en direct](#activite) · [Les réflexes d'Atlas](#reflexes) · [Atlas Neural Live : voir Atlas travailler en 3D](#neural-live)
 
 <a name="conscience-prevenir"></a>
 ### Atlas te prévient tout seul
@@ -7068,6 +7130,7 @@ Voir aussi : [Les plugins d'Atlas](#plugins) · [La case Plugins](#connecteurs-c
 | [Index de la mémoire](#index-memoire) | De quoi parle chaque texte de ta mémoire, noté une fois pour le retrouver par les mots et par le sens. Il va dans la sauvegarde portable. |
 | [Index des skills](#index-skills) | Le sens de chaque fiche, calculé une fois pour choisir plus vite et mieux. |
 | [Inférence](#mesurer-vitesse) | Le moment où un modèle calcule sa réponse. |
+| [Journaux](#journaux) | Les notes qu'Atlas garde sur ses erreurs, ce qu'il apprend, ses travaux et ses réponses. |
 | [Jeton GitHub](#jeton-github) | Code qui donne accès à un dépôt GitHub privé. Atlas n'en a plus besoin pour ses mises à jour. |
 | [KiCad](#installer-kicad) | Logiciel libre et gratuit pour dessiner des schémas et des cartes électroniques. |
 | [Kiwix](#savoir-bibliotheques) | Projet libre qui prépare des copies de grands sites, lisibles sans Internet. |

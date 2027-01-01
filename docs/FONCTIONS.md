@@ -632,6 +632,9 @@ Un second système, **expérimental**, à côté du modèle de langage. Ses rés
 | [Le noyau](MANUEL.md#noyau) | Ton PC et tes appareils un par un : connecté ou non, télécommande ou calcul, charge, agent et skill en cours. |
 | [Jauges](MANUEL.md#charge-pc) | CPU, GPU, RAM et VRAM en direct, en bas du menu. |
 | [Activité en direct](MANUEL.md#activite) | Fait défiler ce qu'Atlas fait : modèles chargés en mémoire, questions, souvenirs, apprentissage, erreurs. |
+| [Journaux](MANUEL.md#journaux) | Erreurs, évolution, activité et discussions sur une page, avec le résumé du jour. |
+| [Journal des erreurs](MANUEL.md#journaux-erreurs) | Ce qui a raté, combien de fois, nouveau ou ancien, avec un rapport à copier. |
+| [Durée des journaux](MANUEL.md#journaux-duree) | Nettoyage automatique après 30 jours, 90 jours ou un an. |
 | [Fenêtre noire](MANUEL.md#fenetre-noire) | La même liste dans une fenêtre à part, ouverte avec Atlas. Un réglage la désactive. |
 | [Dossier de données](MANUEL.md#dossier-donnees) | Où sont tes conversations et tes réglages. |
 | [Mettre à jour](MANUEL.md#mises-a-jour) | Contrôle le fichier reçu, garde l'ancienne version et la remet en cas de problème. |
@@ -709,6 +712,7 @@ La fenêtre de démarrage et la page du téléphone prennent aussi le thème cho
 | [Un autre PC refuse la connexion](MANUEL.md#noeud-refuse) | Vérifie l'adresse, le secret, l'empreinte et le pare-feu |
 | Le Studio ne lance pas les tests | Démarre Docker Desktop, puis clique sur « Vérifier Docker & image » |
 | Atlas semble ne rien faire | Regarde [Activité en direct](MANUEL.md#activite) |
+| Quelque chose a raté | Ouvre [Journaux](MANUEL.md#journaux-erreurs), puis « Erreurs et bugs » |
 | La fenêtre ne s'ouvre pas | Lance `DEMARRER.bat /console` et lis `atlas-bureau.log` dans le dossier d'Atlas |
 
 ## Tous les guides

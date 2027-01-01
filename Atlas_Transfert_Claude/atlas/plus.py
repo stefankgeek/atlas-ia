@@ -384,6 +384,14 @@ class Plus:
             return {**self.reflexes.status(), "subjects": [{"id": k, "label": v} for k, v in LABELS.items() if k != "images"] + [{"id": "etat", "label": "Atlas lui-même : ce qu'il fait"}]}
         if path == "conscience":
             return self.state.conscience.view()
+        if path == "journaux":
+            return self.state.journaux.view(q.get("j", "erreurs"), q.get("q", ""), int(q.get("jours", 0) or 0), int(q.get("n", 100) or 100))
+        if path == "journaux/neuves":
+            return {"fresh": len(self.state.journaux.fresh())}
+        if path == "journaux/rapport":
+            return self.state.journaux.report(q.get("id", ""))
+        if path == "journaux/export":
+            return self.state.journaux.export(q.get("j", "erreurs"), q.get("q", ""), int(q.get("jours", 0) or 0))
         if path == "routes":
             return self.state.routes.status()
         if path == "outils":
@@ -427,6 +435,7 @@ class Plus:
             "taches/remark/delete": lambda: t.forget_remark(rid, d.get("index", -1)), "taches/parse": lambda: {"task": parse(str(d.get("text", "")))},
             "reflexes/config": lambda: r.configure(d), "reflexes/adopt": lambda: r.adopt(tid), "reflexes/refuse": lambda: r.refuse(tid), "reflexes/revert": lambda: r.revert(tid), "reflexes/forget": lambda: r.forget(tid),
             "reflexes/subject": lambda: self.subject(d),
+            "journaux/ecran": lambda: {"ok": bool(self.state.journaux.screen(d))}, "journaux/regler": lambda: self.state.journaux.fix(rid, d.get("on") is True) or {}, "journaux/effacer": lambda: self.state.journaux.clear(str(d.get("j", ""))) or {}, "journaux/config": lambda: self.state.journaux.configure(d) or {},
             "conscience/config": lambda: self.state.conscience.configure(d), "conscience/avis": lambda: self.state.conscience.opinion(d), "conscience/oublier": lambda: self.state.conscience.forget(),
             "routes/config": lambda: self.state.routes.configure(d), "routes/switch": lambda: self.state.routes.switch(rid), "routes/forget": lambda: self.state.routes.forget(), "routes/keep": lambda: (self.state.keep_answer(int(d["chat"]), int(d["message"])), self.state.routes.status())[1], "routes/prepare": lambda: self.prepare_reply(d),
             "google/app": lambda: g.set_app(d.get("client"), d.get("secret", "")), "google/connect": lambda: self.browse(g.connect(d.get("services"), d.get("write") is True)), "google/disconnect": g.disconnect,

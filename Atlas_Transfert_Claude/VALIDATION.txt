@@ -1146,3 +1146,9 @@ Corrections après un contrôle complet (v0.85.1-exp), 31/12/2026 :
 - L'IA se prépare pendant la saisie : l'adresse répond, avec les routes allumées et éteintes. Le temps gagné n'est pas mesuré.
 - Installeur, sur le Windows de GitHub (outils/test_desinstallation.py) : place libre écrite sous les cases ; WebView2 annoncé absent, téléchargé, signature contrôlée, installateur lancé.
 - NON vérifié : un PC où WebView2 manque vraiment, un disque trop petit, toutes les cases cochées d'une seule traite.
+
+Journaux et 3D qui ne bloque plus la fenêtre (v0.86.0-exp), 01/01/2027 :
+- Page « Journaux » ouverte dans Chromium, en taille PC et téléphone, avec des données d'exemple : les quatre journaux s'affichent, rien ne dépasse, « Ouvrir la discussion » mène à la réponse.
+- Une page figée exprès 21 secondes et une erreur provoquée dans l'écran sont bien entrées dans « Erreurs et bugs ».
+- tests : erreurs regroupées, anciennes, revenues ou réglées, nettoyage sans toucher aux discussions ni à la mémoire, clés et nom de compte masqués, source illisible annoncée.
+- NON vérifié : un vrai blocage sous Windows, une vraie carte graphique, des journaux remplis par des mois d'utilisation.

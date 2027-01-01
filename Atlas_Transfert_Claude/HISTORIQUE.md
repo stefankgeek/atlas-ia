@@ -6,6 +6,21 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.86.0 : les journaux d'Atlas, et une 3D qui ne bloque plus la fenêtre
+
+- **« Journaux »**, dans « Paramètres » : quatre journaux sur une page, avec recherche, période et fichier à enregistrer.
+- **Erreurs et bugs** : ce qui a raté, combien de fois, et depuis quand. « Nouvelle », « Revenue », « Ancienne » ou « Réglée » : une vieille erreur ne passe plus pour une nouvelle. Un rapport se copie en un clic.
+- **Évolution** : fiches, corrections, skills, examens, entraînements, réseaux et changements de version.
+- **Activité** : travaux terminés, arrêtés ou ratés, avec leur durée, et actions sur les fichiers.
+- **Discussions** : une note par réponse, avec l'IA utilisée, les souvenirs relus et les sites consultés.
+- **Résumé du jour** en haut de la page, et un compteur des erreurs à regarder dans le menu.
+- **Nettoyage automatique** : 90 jours au départ, 30 jours ou un an au choix. Ni discussion, ni fiche, ni réseau n'est effacé.
+- **La 3D ne bloque plus la fenêtre** : si la carte graphique peine, le dessin s'allège tout seul, et c'est écrit dessous. La qualité choisie est gardée au prochain démarrage.
+- **Une fenêtre figée laisse une trace**, avec l'état de la 3D.
+
+Limites : les erreurs sont notées à partir de cette version. Les réponses plus anciennes portent la date de leur discussion. Un arrêt brutal de Windows ou d'Atlas peut ne laisser aucune ligne. Les journaux ne sont pas dans la page du téléphone.
+
+Code : `atlas/journaux.py`, `atlas/static/journaux.js`, `atlas/pouls.py`, `atlas/static/pouls.js`, `atlas/static/neural.js`. Tests : `tests/test_journaux.py`, `tests/test_pouls.py`, `tests/test_interface.py`. Mode d'emploi : fiches « Journaux », « Le journal des erreurs et des bugs » et « Atlas Neural Live ».
 ## Nouveau v0.85.1 : corrections après un contrôle complet
 
 - **L'IA se prépare de nouveau pendant que tu écris** : une erreur l'en empêchait depuis la 0.81.

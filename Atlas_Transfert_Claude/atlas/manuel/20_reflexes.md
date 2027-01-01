@@ -21,12 +21,12 @@ reglages: self-on
 montre: #self-panel
 questions: que fais-tu en ce moment ; qu'as-tu fait aujourd'hui ; pourquoi ça n'avance pas ; atlas sait-il ce qu'il fait en temps réel ; atlas a-t-il conscience de son activité ; comment atlas apprend à se connaître
 mots: conscience activité temps réel travaux cours avancement bloqué attente journal bilan aujourd'hui hier prévision durée neurones
-voir: conscience-prevenir conscience-reparer activite reflexes neural-live
+voir: journaux conscience-prevenir conscience-reparer activite reflexes neural-live
 Pose-lui la question dans le chat. Il lit son état réel et répond tout de suite, sans IA qui devine.
 Pourquoi: L'IA du chat ne voyait pas les travaux de fond. Elle pouvait se tromper en te répondant.
 Comment: « Que fais-tu en ce moment ? » donne ses travaux, leur avancement et les appareils connectés. | « Qu'as-tu fait aujourd'hui ? » donne ce qui est fini, ce qui a raté et pourquoi. « Hier », « cette nuit » et « cette semaine » marchent aussi. | « Pourquoi l'index n'avance pas ? » donne la raison, si elle est connue. | Pour voir la même chose à l'écran, ouvre « Activité en direct ».
 Exemple: « Index de la mémoire : en cours, 1240 sur 3100 textes (40 %), encore environ 25 minutes. »
-Conseil: Si la réponse tombe à côté, appuie sur « Ce n'était pas ma question » : ton IA répond à la place, et Atlas retient. Trois de ses petits réseaux apprennent de ce journal : la durée d'un travail, s'il va avancer, et si une question parle de lui. Ils servent seulement s'ils font mieux que sa méthode simple, et leurs réponses sont toujours annoncées comme des estimations. Un réseau peut en écouter un autre : cette liaison est gardée seulement si elle réussit l'examen, et elle se voit dans Neural Live. Le journal garde 30 jours de noms, de durées et de nombres, jamais tes textes.
+Conseil: Si la réponse tombe à côté, appuie sur « Ce n'était pas ma question » : ton IA répond à la place, et Atlas retient. Trois de ses petits réseaux apprennent de ce journal : la durée d'un travail, s'il va avancer, et si une question parle de lui. Ils servent seulement s'ils font mieux que sa méthode simple, et leurs réponses sont toujours annoncées comme des estimations. Un réseau peut en écouter un autre : cette liaison est gardée seulement si elle réussit l'examen, et elle se voit dans Neural Live. Le journal garde des noms, des durées et des nombres, jamais tes textes, pendant la durée choisie dans « Journaux ».
 
 ## conscience-prevenir | Atlas te prévient tout seul
 ouvre: activity-open

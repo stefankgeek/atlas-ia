@@ -1,8 +1,25 @@
-# Nouveautés des versions 0.64 à 0.80
+# Nouveautés des versions 0.64 à 0.85
 
 Les résumés qui étaient dans le README, gardés ici. Le détail est dans l'[historique](../Atlas_Transfert_Claude/HISTORIQUE.md).
 
 Retour au [README](../README.md).
+
+## Nouveautés de la 0.85 (expérimentale)
+
+Elle réunit aussi les 0.81 à 0.84.
+
+- **0.85.1** : l'IA se prépare de nouveau pendant que tu écris, le mini-datacenter n'est plus annoncé immobile quand il travaille, l'aide « i » de « Qui fait quoi » est la bonne, et l'installeur montre [la place libre](MANUEL.md#logiciels-atlas).
+- **Tous tes essais en 3D** : en qualité « Maximale », la partie verte montre [chaque essai et chaque ancien réseau](MANUEL.md#neural-live), avec tous ses neurones.
+- **Toute ta mémoire en 3D** : en qualité « Maximale », [un point pour chaque fiche](MANUEL.md#neural-live), note, message et mot du lexique. Le lexique passe en fuchsia.
+- **[Le mode « Intensif »](MANUEL.md#parc-intensif)** : tes appareils reliés travaillent sans temps mort.
+- **[Demande-lui ce qu'il fait](MANUEL.md#conscience)** : « Que fais-tu en ce moment ? », « Qu'as-tu fait aujourd'hui ? », « Pourquoi ça n'avance pas ? ». Il lit son état réel et ne devine rien.
+- **Il apprend à se connaître** : ses propres petits réseaux apprennent à prévoir la durée et les blocages de ses travaux, et peuvent se relier entre eux.
+- **[Il te prévient](MANUEL.md#conscience-prevenir)** quand un appareil part en plein travail ou qu'un travail échoue.
+- **[Il se répare](MANUEL.md#conscience-reparer)** : quatre pannes connues, trois essais au plus, et il te dit ce qu'il a fait.
+- **Atlas trace ses propres routes** : il mesure chaque étape d'une réponse, [essaie un chemin plus court](MANUEL.md#routes) et le garde seulement s'il est vraiment plus rapide.
+- **Tu vois où passe le temps** : le détail est sous chaque réponse, et la durée habituelle de chaque étape dans « Réflexes ».
+- **Des réponses gardées** : [garde une réponse](MANUEL.md#garder-reponse), et la même question la redonne tout de suite.
+- **En jaune citron dans la 3D** : chaque route a son point dans [Neural Live](MANUEL.md#neural-live-couleurs), avec le temps gagné.
 
 ## Nouveautés de la 0.80 (expérimentale)
 

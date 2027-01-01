@@ -8,17 +8,21 @@ ATTRIBUTES = {"clair": ("light", ""), "sombre": ("dark", ""),
               "nuit": ("dark", "nuit"), "braise": ("dark", "braise"), "carbone": ("dark", "carbone"),
               "neon": ("dark", "neon"), "ocean": ("dark", "ocean")}
 THEMES = ("auto", *ATTRIBUTES)
+QUALITIES = ("auto", "low", "medium", "high", "max")     # qualité de la 3D, gardée d'un démarrage à l'autre (v0.86.0)
 
 
 def load(path):
     c = read(path, FILE)
-    return {"theme": c.get("theme") if c.get("theme") in THEMES else "auto", "expert": c.get("expert") is True, "default_model": str(c.get("default_model") or "")}
+    return {"theme": c.get("theme") if c.get("theme") in THEMES else "auto", "expert": c.get("expert") is True, "default_model": str(c.get("default_model") or ""),
+            "neural": c.get("neural") if c.get("neural") in QUALITIES else "auto"}
 
 
 def save(path, data):
-    new = {**load(path), **{k: v for k, v in data.items() if k in ("theme", "expert", "default_model")}}
+    new = {**load(path), **{k: v for k, v in data.items() if k in ("theme", "expert", "default_model", "neural")}}
     if new["theme"] not in THEMES:
         raise ValueError("Thème inconnu.")
+    if new["neural"] not in QUALITIES:
+        raise ValueError("Qualité inconnue.")
     if not isinstance(new["expert"], bool) or not isinstance(new["default_model"], str) or len(new["default_model"]) > 250:
         raise ValueError("Réglage invalide.")
     write(path, FILE, new)
@@ -33,5 +37,5 @@ def look(config):
 def paint(html, config):
     """Pose le thème et le mode dans la page avant son envoi : elle ne clignote pas à l'ouverture."""
     mode, palette = look(config)
-    extra = (f' data-theme="{mode}"' if mode else "") + (f' data-palette="{palette}"' if palette else "") + (' data-expert="1"' if config["expert"] else "")
+    extra = (f' data-theme="{mode}"' if mode else "") + (f' data-palette="{palette}"' if palette else "") + (' data-expert="1"' if config["expert"] else "") + (f' data-neural="{config["neural"]}"' if config["neural"] != "auto" else "")
     return html.replace(b'<html lang="fr">', b'<html lang="fr"' + extra.encode() + b">", 1)

@@ -67,6 +67,7 @@ Hugging Face | Site où les éditeurs publient leurs IA. Atlas y cherche et y t�
 Index de la mémoire | De quoi parle chaque texte de ta mémoire, noté une fois pour le retrouver par les mots et par le sens. Il va dans la sauvegarde portable. | index-memoire
 Index des skills | Le sens de chaque fiche, calculé une fois pour choisir plus vite et mieux. | index-skills
 Inférence | Le moment où un modèle calcule sa réponse. | mesurer-vitesse
+Journaux | Les notes qu'Atlas garde sur ses erreurs, ce qu'il apprend, ses travaux et ses réponses. | journaux
 Jeton GitHub | Code qui donne accès à un dépôt GitHub privé. Atlas n'en a plus besoin pour ses mises à jour. | jeton-github
 KiCad | Logiciel libre et gratuit pour dessiner des schémas et des cartes électroniques. | installer-kicad
 Kiwix | Projet libre qui prépare des copies de grands sites, lisibles sans Internet. | savoir-bibliotheques

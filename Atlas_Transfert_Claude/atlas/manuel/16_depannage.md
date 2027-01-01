@@ -99,7 +99,7 @@ Exemple: « Certificat différent » : l'identité a changé. Compare l'empreint
 montre: #diag-log
 questions: où est le journal ; voir les erreurs ; fichier log
 mots: journal log erreur détail
-voir: activite verifier-reparer dossier-donnees
+voir: journaux-erreurs activite verifier-reparer dossier-donnees
 Le journal garde le détail des réparations. Il aide à comprendre une erreur.
-Comment: Ouvre « Vérifier & réparer », partie « Journal de réparation ». | Si la fenêtre d'Atlas ne s'ouvre pas, lis atlas-bureau.log. | Pour suivre Atlas en direct, ouvre plutôt « Activité en direct ».
+Comment: Ouvre « Vérifier & réparer », partie « Journal de réparation ». | Si la fenêtre d'Atlas ne s'ouvre pas, lis atlas-bureau.log. | Pour les autres erreurs, ouvre « Journaux ». | Pour suivre Atlas en direct, ouvre « Activité en direct ».
 Exemple: Avant de partager un journal, relis-le : il peut contenir le nom de ton compte Windows.

@@ -64,11 +64,11 @@ reglages: journal-query
 montre: #journal-panel
 questions: voir tout ce qu'atlas a fait ; journal des actions ; quels fichiers atlas a déplacés ; annuler une action d'atlas
 mots: journal historique actions fichiers déplacé annuler trace
-voir: ranger-dossier suivre-travail protections-pc
+voir: journaux ranger-dossier suivre-travail protections-pc
 Une liste de ce qu'Atlas a lu, écrit, déplacé ou voulu faire, la plus récente en haut.
 Comment: Dans « Accès d'Atlas », ouvre « Journal des actions ». | Écris un nom de fichier pour le retrouver. | « Annuler » remet les fichiers de ce travail ou de ce rangement comme avant.
 Exemple: Cherche « facture » pour voir où chaque facture est allée.
-Conseil: Le journal garde les 5 000 dernières actions, sans le contenu des fichiers. Un rond veut dire « à blanc » : rien n'a changé.
+Conseil: Le journal garde les 5 000 dernières actions, pendant la durée choisie dans « Journaux », sans le contenu des fichiers. Un rond veut dire « à blanc » : rien n'a changé.
 
 ## relier-google | Relier Gmail, Agenda et Drive
 reglages: google-file

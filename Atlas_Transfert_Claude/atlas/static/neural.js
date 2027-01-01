@@ -16,6 +16,10 @@ window.NeuralLive=(()=>{
   const PROFILES={low:{fps:15,cells:500,ratio:.7},medium:{fps:30,cells:2500,ratio:1},high:{fps:45,cells:6000,ratio:1},max:{fps:60,cells:300000,ratio:1},auto:{fps:30,cells:4000,ratio:1}};
   const saved=(key,fallback)=>{try{return localStorage.getItem("atlas-neural-"+key)||fallback}catch{return fallback}};
   const save=(key,value)=>{try{localStorage.setItem("atlas-neural-"+key,value)}catch{}};
+  // Qualité choisie : gardée par Atlas, car l'adresse de la page change à chaque démarrage.
+  const chosenQuality=()=>{const q=document.documentElement.dataset.neural;return Object.hasOwn(PROFILES,q||"")?q:"auto"};
+  // Au-delà de HEAVY ms pour finir une image, la carte graphique peine. Au-delà de STUCK, le dessin est allégé d'un coup.
+  const HEAVY=45,STUCK=1000,STRAIN=12,LEAST=1/32;
   const CURVE=6,FAR=184,LATE=1.25,HISTORY=31,ROWS=160,still=matchMedia("(prefers-reduced-motion: reduce)");
   const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
   const count=n=>n.toLocaleString("fr-FR"),plural=(n,one,many)=>count(n)+" "+(n>1?many:one),young=n=>n.fresh>0&&Date.now()/1000-n.born<86400;
@@ -136,8 +140,8 @@ window.NeuralLive=(()=>{
 
   // ---------------------------------------------------------------- dessin
   const CELLS=`#version 300 es
-in vec4 cell;uniform mat4 view;uniform vec3 centre;uniform vec4 plain,gold;uniform float scale;out vec4 c;out float kind;
-void main(){gl_Position=view*vec4(centre+cell.xyz,1.);gl_PointSize=clamp((cell.w>.5?.75:.5)*scale/gl_Position.w,1.6,170.);c=cell.w>.5?gold:plain;kind=4.;}`;
+in vec4 cell;uniform mat4 view;uniform vec3 centre;uniform vec4 plain,gold;uniform float scale,most;out vec4 c;out float kind;
+void main(){gl_Position=view*vec4(centre+cell.xyz,1.);gl_PointSize=clamp((cell.w>.5?.75:.5)*scale/gl_Position.w,1.6,most);c=cell.w>.5?gold:plain;kind=4.;}`;
   const POINTS=[`#version 300 es
 in vec3 at;in vec4 color;in vec2 look;uniform mat4 view;uniform float scale;out vec4 c;out float kind;
 void main(){gl_Position=view*vec4(at,1.);float s=look.x*scale/gl_Position.w;gl_PointSize=clamp(s>70.?70.+(s-70.)*.3:s,1.6,170.);c=color;kind=look.y;}`,`#version 300 es
@@ -160,9 +164,9 @@ precision mediump float;in vec4 c;uniform float ink;out vec4 o;void main(){o.rgb
     constructor(box,{mini=false,changed=()=>{},rows=()=>{},focused=()=>{}}={}){
       Object.assign(this,{box,mini,changed,onrows:rows,focused});
       this.canvas=make("canvas","nl-canvas");this.top=make("canvas","nl-labels");box.append(this.canvas,this.top);this.skin();
-      this.cam={yaw:.1,pitch:.16,dist:mini?186:FAR,at:[0,0,0]};this.goal={...this.cam,at:[0,0,0]};this.turn=!still.matches;this.aimed=true;this.pulses=[];this.flows=new Map();this.flowing=0;this.flash=new Map();this.now=new Float32Array(0);this.focus=null;this.hover=null;this.off=new Set();this.last=0;this.density=Object.hasOwn(PROFILES,saved("density","auto"))?saved("density","auto"):"auto";this.quality=PROFILES[this.density].ratio;this.slow=0;this.frames=0;this.spent=0;
+      this.cam={yaw:.1,pitch:.16,dist:mini?186:FAR,at:[0,0,0]};this.goal={...this.cam,at:[0,0,0]};this.turn=!still.matches;this.aimed=true;this.pulses=[];this.flows=new Map();this.flowing=0;this.flash=new Map();this.now=new Float32Array(0);this.focus=null;this.hover=null;this.off=new Set();this.last=0;this.density=chosenQuality();this.quality=PROFILES[this.density].ratio;this.slow=0;this.share=1;this.strain=0;this.gpu=0;this.mark=null;this.frames=0;this.spent=0;
       this.gl=this.canvas.getContext("webgl2",{antialias:!mini,alpha:true,premultipliedAlpha:true,powerPreference:"low-power"});if(this.gl)this.setup();else this.flat=this.canvas.getContext("2d");
-      this.canvas.addEventListener("webglcontextlost",e=>{e.preventDefault();this.gl=null;this.lost=true});this.canvas.addEventListener("webglcontextrestored",()=>{this.lost=false;this.gl=this.canvas.getContext("webgl2");this.setup();this.topology()});
+      this.canvas.addEventListener("webglcontextlost",e=>{e.preventDefault();this.gl=null;this.lost=true;this.mark=null;this.lighten(true)});this.canvas.addEventListener("webglcontextrestored",()=>{this.lost=false;this.gl=this.canvas.getContext("webgl2");this.setup();this.topology()});
       new ResizeObserver(()=>this.resize()).observe(box);this.resize();if(!mini)this.mouse();
       this.loop=this.loop.bind(this);feed.add(this);requestAnimationFrame(this.loop);
     }
@@ -170,13 +174,26 @@ precision mediump float;in vec4 c;uniform float ink;out vec4 o;void main(){o.rgb
     visible(){return!this.dead&&!document.hidden&&!(this.mini&&document.querySelector("dialog[open]"))&&this.box.offsetParent!==null&&this.box.clientWidth>8}
     get accelerated(){return!!this.gl}
     profile(){return this.density==="auto"&&!this.gl?PROFILES.low:PROFILES[this.density]}
-    setDensity(value){if(!Object.hasOwn(PROFILES,value))return;this.density=value;save("density",value);this.quality=this.profile().ratio;this.resize();if(feed.nodes.length)this.topology();feed.tick()}
+    setDensity(value){if(!Object.hasOwn(PROFILES,value))return;this.density=value;this.quality=this.profile().ratio;this.share=1;this.strain=this.slow=0;this.resize();if(feed.nodes.length)this.topology();feed.tick()}
+    /** Le dessin passe après tout le reste : moins fin, puis moins de points. ``hard`` : tout de suite au plus léger utile. */
+    lighten(hard=false){
+      this.strain=this.slow=0;if(hard){this.quality=Math.min(this.quality,.5);this.share=Math.max(LEAST,this.share/8)}else if(this.quality>.5)this.quality*=.75;else if(this.share>LEAST)this.share/=2;else return;
+      this.resize();if(this.gl&&feed.nodes.length){this.fill();this.changed(false)}
+    }
+    /** Vrai tant que la carte graphique n'a pas fini l'image d'avant : lui en envoyer d'autres figerait toute la fenêtre. */
+    waiting(){
+      const gl=this.gl;if(!gl||!this.mark)return false;const ms=performance.now()-this.sent;
+      if(gl.getSyncParameter(this.mark,gl.SYNC_STATUS)!==gl.SIGNALED){this.gpu=Math.max(this.gpu,ms);return true}
+      gl.deleteSync(this.mark);this.mark=null;this.gpu=ms;
+      if(ms>STUCK)this.lighten(true);else if(ms>HEAVY){this.strain+=ms>200?4:1;if(this.strain>=STRAIN)this.lighten()}else if(this.strain>0)this.strain-=.5;
+      return false;
+    }
     setup(){
       const gl=this.gl,program=([v,f])=>{const p=gl.createProgram();for(const [t,s] of [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);gl.attachShader(p,x)}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));return p};
       this.points=program(POINTS);this.lines=program(LINES);
       const lay=(p,parts,stride)=>{const vao=gl.createVertexArray(),buffer=gl.createBuffer();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);for(const [n,size,off] of parts){const at=gl.getAttribLocation(p,n);gl.enableVertexAttribArray(at);gl.vertexAttribPointer(at,size,gl.FLOAT,false,stride*4,off*4)}return{vao,buffer}};
       this.dots=lay(this.points,[["at",3,0],["color",4,3],["look",2,7]],9);this.wires=lay(this.lines,[["at",3,0],["color",4,3]],7);
-      this.swarm=program([CELLS,POINTS[1]]);this.cloud=lay(this.swarm,[["cell",4,0]],4);this.swarmAt=Object.fromEntries(["view","centre","plain","gold","scale","ink"].map(k=>[k,gl.getUniformLocation(this.swarm,k)]));
+      this.swarm=program([CELLS,POINTS[1]]);this.cloud=lay(this.swarm,[["cell",4,0]],4);this.swarmAt=Object.fromEntries(["view","centre","plain","gold","scale","ink","most"].map(k=>[k,gl.getUniformLocation(this.swarm,k)]));
       gl.enable(gl.BLEND);gl.disable(gl.DEPTH_TEST);
     }
     /** Fond clair ou sombre, selon le thème. Le menu reste sombre dans tous les thèmes. */
@@ -187,7 +204,7 @@ precision mediump float;in vec4 c;uniform float ink;out vec4 o;void main(){o.rgb
       if(this.focus?.id&&!feed.index.has(this.focus.id))this.go(null);this.family();this.xy=new Float32Array(n*4);if(this.wanted&&feed.index.has(this.wanted)){const id=this.wanted;this.wanted="";this.go({id})}else if(this.aimed)this.aim();this.changed(true)}
     /** Les points des neurones sont envoyés une fois à la carte graphique : ensuite, elle les dessine sans travail pour le processeur. */
     fill(){
-      this.cells=this.mini?{each:1,total:0,groups:[],data:new Float32Array(0),key:""}:feed.neurons(this.gl?this.profile().cells:900,this.density==="max"&&!!this.gl);
+      this.cells=this.mini?{each:1,total:0,groups:[],data:new Float32Array(0),key:""}:feed.neurons(this.gl?Math.max(500,Math.round(this.profile().cells*this.share)):900,this.density==="max"&&!!this.gl);
       if(this.gl){const gl=this.gl;gl.bindBuffer(gl.ARRAY_BUFFER,this.cloud.buffer);gl.bufferData(gl.ARRAY_BUFFER,this.cells.data,gl.STATIC_DRAW)}
     }
     values(){if(this.cells?.real&&this.cells.key!==feed.cloudKey())this.fill();this.skin();this.changed(false)}
@@ -240,7 +257,8 @@ precision mediump float;in vec4 c;uniform float ink;out vec4 o;void main(){o.rgb
     project(p){const m=this.m;if(!m)return null;const w=m[3]*p[0]+m[7]*p[1]+m[11]*p[2]+m[15];if(w<1)return null;return[(1+(m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12])/w)*this.W/2,(1-(m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13])/w)*this.H/2,w]}
     // ------------------------------------------------ une image
     loop(ms){
-      if(this.dead)return;requestAnimationFrame(this.loop);if(!this.visible()||this.lost)return;
+      if(this.dead)return;requestAnimationFrame(this.loop);if(!this.visible()){this.hid=true;return}if(this.lost)return;
+      if(this.hid){this.hid=false;if(this.mark){this.gl?.deleteSync(this.mark);this.mark=null}}if(this.waiting())return;          // cachée, la durée ne veut rien dire
       const now=ms/1000;feed.release(now);feed.drift(now);
       // Le PC passe avant : moins d'images quand la carte graphique travaille déjà pour l'IA, ou quand rien ne bouge.
       const gpu=feed.index.get("gpu:0"),hot=gpu&&feed.a[gpu.i]>=90,c=this.cam,g=this.goal,moving=Math.abs(c.dist-g.dist)>.05||Math.abs(c.yaw-g.yaw)+Math.abs(c.pitch-g.pitch)>.0008||this.pulses.length||feed.moving||c.at.some((v,i)=>Math.abs(v-g.at[i])>.02);
@@ -249,7 +267,7 @@ precision mediump float;in vec4 c;uniform float ink;out vec4 o;void main(){o.rgb
       const m=this.matrix();this.build(now,step);if(this.gl)this.paint(m);else this.sketch();if(!this.mini)this.words();
       const took=performance.now()-start;this.spent=this.spent*.95+took*.05;if(step>0)this.fps=Math.round(1/step);
       // Machine lente : une image moins fine plutôt qu'un affichage saccadé.
-      if(took>18)this.slow++;else if(this.slow>0)this.slow-=.5;if(this.slow>25&&this.quality>.5){this.quality*=.75;this.slow=0;this.resize()}
+      if(took>18)this.slow++;else if(this.slow>0)this.slow-=.5;if(this.slow>25)this.lighten();
     }
     /** Part visible d'un élément : son niveau de détail dépend de la distance et de ce qu'on regarde. */
     detail(n,w){let v=n.z===0?1:n.z===1?mix(.62,1,clamp((230-w)/110,0,1)):mix(this.mini?.2:.42,1,clamp((95-w)/45,0,1));if(this.inside)v*=this.inside.has(n.i)?1.15:.16;return this.off.has(n.r)?0:v}
@@ -304,11 +322,13 @@ precision mediump float;in vec4 c;uniform float ink;out vec4 o;void main(){o.rgb
       gl.blendFuncSeparate(gl.ONE,this.tone?gl.ONE_MINUS_SRC_ALPHA:gl.ONE_MINUS_SRC_COLOR,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
       const draw=(p,o,data,n,floats,mode)=>{if(!n)return;gl.useProgram(p);gl.bindVertexArray(o.vao);gl.bindBuffer(gl.ARRAY_BUFFER,o.buffer);gl.bufferData(gl.ARRAY_BUFFER,data.subarray(0,n*floats),gl.DYNAMIC_DRAW);gl.uniformMatrix4fv(gl.getUniformLocation(p,"view"),false,m);const s=gl.getUniformLocation(p,"scale");if(s)gl.uniform1f(s,this.canvas.height*1.1);gl.uniform1f(gl.getUniformLocation(p,"ink"),this.tone);gl.drawArrays(mode,0,n)};
       draw(this.lines,this.wires,this.wireData,this.wireCount,7,gl.LINES);this.swarming(m);draw(this.points,this.dots,this.dotData,this.count,9,gl.POINTS);
+      this.mark=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);this.sent=performance.now();gl.flush();
     }
     swarming(m){
       const gl=this.gl,u=this.swarmAt,groups=this.cells.groups.filter(g=>g.v>=.05);if(!groups.length)return;
       gl.useProgram(this.swarm);gl.bindVertexArray(this.cloud.vao);gl.uniformMatrix4fv(u.view,false,m);gl.uniform1f(u.scale,this.canvas.height*1.1);gl.uniform1f(u.ink,this.tone);
-      for(const g of groups){gl.uniform3fv(u.centre,g.n.at);gl.uniform4fv(u.plain,g.plain);gl.uniform4fv(u.gold,g.gold);const lit=g.grains?g.lit:g.shown;if(lit)gl.drawArrays(gl.POINTS,g.start,lit);if(lit<g.shown){gl.uniform4fv(u.plain,g.pale);gl.drawArrays(gl.POINTS,g.start+lit,g.shown-lit)}}
+      for(const g of groups){gl.uniform3fv(u.centre,g.n.at);gl.uniform1f(u.most,clamp(Math.sqrt(4e7/g.shown),4,170));          // de tout près, des milliers de gros points l'un sur l'autre bloqueraient la carte
+        gl.uniform4fv(u.plain,g.plain);gl.uniform4fv(u.gold,g.gold);const lit=g.grains?g.lit:g.shown;if(lit)gl.drawArrays(gl.POINTS,g.start,lit);if(lit<g.shown){gl.uniform4fv(u.plain,g.pale);gl.drawArrays(gl.POINTS,g.start+lit,g.shown-lit)}}
     }
     /** Sans WebGL : le même dessin, plus simple, par le processeur. */
     sketch(){
@@ -347,7 +367,7 @@ precision mediump float;in vec4 c;uniform float ink;out vec4 o;void main(){o.rgb
     // Un skill ou un agent qui n'est pas dessiné : Atlas le retrouve et le dessine.
     const ask=async t=>{let id="";try{id=(await feed.get("/api/neural/find?"+new URLSearchParams({q:t}))).id}catch{}if(find.value.trim().toLowerCase()!==t)return;if(!id){find.classList.add("nl-none");return}find.value="";view.wanted=id;view.select(id)};find.oninput=()=>{find.classList.remove("nl-none");if(feed.nodes.some(n=>n.n===find.value))seek()};find.onkeydown=e=>{if(e.key==="Enter")seek()};
     const spin=button("Rotation","Tourne lentement autour d'Atlas",()=>{view.turn=!view.turn;draw()});
-    const qualityLabel=make("label","nl-quality","Qualité "),qualitySelect=make("select");qualitySelect.setAttribute("aria-label","Qualité de la 3D");qualitySelect.append(...Object.entries({low:"Basse",medium:"Moyenne",high:"Haute",max:"Maximale",auto:"Auto"}).map(([k,v])=>new Option(v,k)));qualitySelect.value=Object.hasOwn(PROFILES,saved("density","auto"))?saved("density","auto"):"auto";qualitySelect.onchange=()=>view.setDensity(qualitySelect.value);qualityLabel.append(qualitySelect);qualityLabel.title="« Maximale » montre un point pour chaque neurone créé par Atlas et pour chaque élément de sa mémoire, lexique compris, et tous ses essais en vert. Les autres réglages en montrent une partie, pour aller plus vite";
+    const qualityLabel=make("label","nl-quality","Qualité "),qualitySelect=make("select");qualitySelect.setAttribute("aria-label","Qualité de la 3D");qualitySelect.append(...Object.entries({low:"Basse",medium:"Moyenne",high:"Haute",max:"Maximale",auto:"Auto"}).map(([k,v])=>new Option(v,k)));qualitySelect.value=chosenQuality();qualitySelect.onchange=()=>{const neural=qualitySelect.value;document.documentElement.dataset.neural=neural;view.setDensity(neural);fetch("/api/interface",{method:"POST",headers:{"Content-Type":"application/json","X-Local-Token":feed.token},body:JSON.stringify({neural})}).catch(()=>{})};qualityLabel.append(qualitySelect);qualityLabel.title="« Maximale » montre un point pour chaque neurone créé par Atlas et pour chaque élément de sa mémoire, lexique compris, et tous ses essais en vert. Les autres réglages en montrent une partie, pour aller plus vite. Ton choix est gardé. Si la carte graphique peine, Atlas allège le dessin tout seul, et l'écrit dessous";
     tools.append(find,list,spin,qualityLabel,button("Vue d'ensemble","Revient à tout Atlas",()=>view.home()));if(devices)tools.append(button("Appareils","Tes appareils un par un, et ce qui travaille",devices));if(separate)tools.append(button("Fenêtre séparée","Ouvre cette vue dans sa propre fenêtre, à côté d'Atlas",separate,"nl-main"));if(help)tools.append(help);if(close){const b=button("×","Fermer",close,"nl-close");b.setAttribute("aria-label","Fermer");tools.append(b)}
     head.append(title,make("span","nl-title","Neural Live · activité interne"),live,crumbs,tools);
     const play=button("❚❚","Met l'affichage en pause. Atlas, lui, continue",()=>{playing=!playing;frozen=playing?null:feed.events.slice();play.textContent=playing?"❚❚":"▶";play.title=playing?"Met l'affichage en pause. Atlas, lui, continue":"Reprend l'affichage en direct";play.setAttribute("aria-label",play.title);rows()},"nl-play");play.setAttribute("aria-label",play.title);
@@ -449,7 +469,7 @@ precision mediump float;in vec4 c;uniform float ink;out vec4 o;void main(){o.rgb
     function row(k,v){const r=make("div","nl-row");r.append(make("span","",k),make("b","",String(v)));return r}
     function changed(fresh){
       if(!view)return;const t=feed.totals;live.textContent=feed.error||(playing?"● Flux en direct":"❚❚ Affichage en pause");live.classList.toggle("nl-bad",!!feed.error);
-      if(t){const f=n=>n.toLocaleString("fr-FR");counts.textContent=`Nœuds : ${f(t.nodes)} (actifs : ${f(t.a)} · en veille : ${f(t.v)} · hors ligne : ${f(t.h)})`+(view.cells?.total?` · Neurones d'Atlas : ${f(view.cells.own)}${view.cells.away?` ici, ${f(view.cells.away)} sur tes autres PC`:""}, ${view.cells.each===1&&(view.cells.real||!view.cells.away)?"tous dessinés":view.cells.each===1?"ceux d'ici tous dessinés":"1 point pour "+f(view.cells.each)}`:"")+(view.cells?.tried?` · Essais : ${f(view.cells.tried)} neurones, ${view.cells.triesEach===1?"tous dessinés":"1 point pour "+f(view.cells.triesEach)}`:"")+(t.memory?` · Mémoire : ${f(t.memory)} éléments, ${!view.cells?.real?"en partie dessinés":view.cells.storeEach===1?"tous dessinés":"1 point pour "+f(view.cells.storeEach)}`:"");counts.title=`${t.unknown} éléments existent sans que leur activité soit mesurable`;cost.textContent=`Coût : ${String(feed.cost).replace(".",",")} ms par mesure · ${view.accelerated?"WebGL":"sans carte graphique"} · ${view.fps||0} images/s`;cost.title="Temps de calcul pris par cette vue. Elle ralentit d'elle-même quand la carte graphique travaille pour l'IA, et s'arrête quand on ne la voit pas."}
+      if(t){const f=n=>n.toLocaleString("fr-FR");counts.textContent=`Nœuds : ${f(t.nodes)} (actifs : ${f(t.a)} · en veille : ${f(t.v)} · hors ligne : ${f(t.h)})`+(view.cells?.total?` · Neurones d'Atlas : ${f(view.cells.own)}${view.cells.away?` ici, ${f(view.cells.away)} sur tes autres PC`:""}, ${view.cells.each===1&&(view.cells.real||!view.cells.away)?"tous dessinés":view.cells.each===1?"ceux d'ici tous dessinés":"1 point pour "+f(view.cells.each)}`:"")+(view.cells?.tried?` · Essais : ${f(view.cells.tried)} neurones, ${view.cells.triesEach===1?"tous dessinés":"1 point pour "+f(view.cells.triesEach)}`:"")+(t.memory?` · Mémoire : ${f(t.memory)} éléments, ${!view.cells?.real?"en partie dessinés":view.cells.storeEach===1?"tous dessinés":"1 point pour "+f(view.cells.storeEach)}`:"")+(view.share<1?" · Dessin allégé : la carte graphique peine":"");counts.title=`${t.unknown} éléments existent sans que leur activité soit mesurable`;cost.textContent=`Coût : ${String(feed.cost).replace(".",",")} ms par mesure · ${view.accelerated?"WebGL":"sans carte graphique"} · ${view.fps||0} images/s`;cost.title="Temps de calcul pris par cette vue. Elle ralentit d'elle-même quand la carte graphique travaille pour l'IA, et s'arrête quand on ne la voit pas."}
       note.textContent=feed.nodes.length?"":feed.error||"Atlas prend ses premières mesures…";
       if(fresh){draw();const seen=new Set();list.replaceChildren(...feed.nodes.filter(n=>n.z<2&&!seen.has(n.n)&&seen.add(n.n)).slice(0,400).map(n=>new Option(n.k,n.n)))}
       news();resourceNews();if(playing)panel();
@@ -457,5 +477,7 @@ precision mediump float;in vec4 c;uniform float ink;out vec4 o;void main(){o.rgb
     changed(true);rows();
     return{view,root,destroy(){view.destroy();root.replaceChildren();root.classList.remove("nl")}};
   }
-  return{mount,view:(box,options)=>new View(box,options),feed};
+  /** Pour le signe de vie de la fenêtre : ce qui était dessiné, si elle se fige. */
+  const health=()=>{const v=feed.seen().find(v=>!v.mini);return{drawn:!!v,quality:v?.density||chosenQuality(),points:v?(v.cells?.data.length||0)/4+(v.count||0):0,gpu:Math.round(v?.gpu||0)}};
+  return{mount,view:(box,options)=>new View(box,options),feed,health};
 })();

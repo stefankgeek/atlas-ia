@@ -101,6 +101,22 @@ class InterfaceTests(ServerBase):
         self.post("/api/interface", {"theme": "lavande"})
         self.assertIn('<html lang="fr" data-theme="light" data-palette="lavande" data-expert="1">', self.page())
 
+    def test_qualite_de_la_3d_est_gardee(self):
+        self.post("/api/interface", {"neural": "low"})
+        self.post("/api/interface", {"theme": "auto"})
+        self.assertIn('data-neural="low"', self.page())
+        self.post("/api/interface", {"neural": "énorme"}, 400)
+        self.post("/api/interface", {"neural": "auto"})
+        self.assertNotIn("data-neural", self.page())
+
+    def test_signe_de_vie(self):
+        self.assertIn('src="/pouls.js"', self.page())
+        self.assertTrue(self.post("/api/pouls", {"id": "a", "seen": True})["ok"])
+        self.assertIn("a", self.state.pulse.pages)
+        self.post("/api/pouls", {"id": "a", "seen": False})
+        self.assertEqual(self.state.pulse.pages, {})
+        self.post("/api/pouls", {}, 400)
+
     def test_ia_par_defaut(self):
         self.post("/api/models/default", {"name": "absente"}, 400)
         self.post("/api/models/default", {"name": "huihui_ai/qwen3-abliterated:4b-v2-q4_K_M"}, 400)

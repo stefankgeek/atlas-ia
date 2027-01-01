@@ -56,6 +56,7 @@ class Activity:
         self.lock = threading.Lock()
         self.rows, self.count, self.recent = deque(maxlen=500), 0, {}
         self.window = None
+        self.on_error = lambda text: None    # v0.86.0 : les lignes rouges vont aussi dans « Journaux »
         try:
             self.at_start = json.loads((self.folder / CONFIG).read_text(encoding="utf-8")).get("at_start") is not False
         except (OSError, ValueError, AttributeError):
@@ -82,6 +83,8 @@ class Activity:
                     f.write(line(row) + "\n")
             except OSError:
                 pass                 # disque plein ou fichier occupé : l'activité ne doit jamais gêner Atlas
+        if kind == "erreur":
+            self.on_error(text)
         if self.echo:
             try:
                 print(line(row), flush=True)
