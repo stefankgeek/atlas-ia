@@ -86,15 +86,16 @@ Comment: Ouvre « Mémoire locale », partie « Index du contenu ». | Appuie un
 Exemple: Essaie « comment faire payer le joueur » : Atlas peut trouver un code qui contient « removeMoney ».
 Conseil: Les fiches d'Atlas et les pages apprises passent d'abord, tes documents en dernier. Des dizaines de milliers de documents demandent plusieurs nuits, et tu peux déjà t'en servir avant la fin. Pendant un gros index, la relecture, l'apprentissage web et l'intelligence évolutive attendent leur tour, le chat non ; « Pause » les laisse repartir. Une fiche créée pendant la pause ou « Tout arrêter » est indexée à la reprise. Chaque texte est indexé du début à la fin. Un index fait avant la version 0.88 se complète avec « Seulement ce qui était coupé ». Un texte trop éloigné de la question n'est plus joint. Deux textes identiques ne sont calculés qu'une fois. L'index et le lexique vont dans la sauvegarde portable. « Effacer l'index » ne supprime aucun texte. En « Indépendance stricte », seuls les mots servent.
 
-## tout-reprendre | Tout relire et réindexer en entier
+## tout-reprendre | Tout reprendre en entier, en un clic
 montre: #again-box
-questions: recommencer l'index ; réindexer toutes mes fiches ; relire mes documents en entier ; les documents ont été coupés ; refaire toutes les fiches ; compléter l'index ; combien de temps pour tout reprendre
-mots: reprendre recommencer réindexer refaire relire entier complet coupé index fiches documents
-voir: index-memoire apprendre-pc taille-fichiers lire-en-entier
-Avant la version 0.88, Atlas coupait les longs textes. Deux boutons les relisent du début à la fin.
-Comment: Ouvre « Mémoire locale », partie « Index du contenu ». | « Tout reprendre en entier » relit les documents de ton PC, fait réécrire leurs fiches, puis refait tout l'index. | « Seulement ce qui était coupé » ne touche qu'aux textes incomplets. | Atlas affiche les nombres. Accepte pour commencer. | Suis les documents dans « Accès d'Atlas », et l'index ici. « Pause » et « Reprendre » quand tu veux.
-Exemple: Choisis d'abord « Seulement ce qui était coupé ». Si le résultat te va, tu n'as rien d'autre à faire.
-Conseil: Tout reprendre peut durer des jours avec beaucoup de documents : le chat passe avant, et Atlas reprend après une fermeture. Rien n'est vidé : tes textes, tes fiches et la recherche servent pendant ce temps. Une fiche que tu as corrigée reste, à côté de la nouvelle. L'index attend la fin de la relecture des documents. Un document importé à la main, et coupé à l'époque, est à importer de nouveau : Atlas complète l'ancien. Une page web déjà apprise se complète quand Atlas la relit sur Internet.
+questions: refaire tout l'apprentissage ; recommencer l'apprentissage web ; relire tous les sites déjà appris ; réindexer toutes mes fiches ; relire mes documents en entier ; les documents ont été coupés ; refaire toutes les fiches ; compléter l'index ; combien de temps pour tout reprendre ; supprimer les doublons de la mémoire
+mots: reprendre recommencer réindexer refaire relire entier complet coupé index fiches documents sites web pages doublons
+voir: index-memoire apprendre-pc apprendre-site-suivi veille-suivi taille-fichiers lire-en-entier relire-memoire
+Un seul bouton refait ce qu'Atlas a appris : documents, fiches, sites, apprentissage web et index. Il trie ensuite les doublons.
+Pourquoi: Avant la version 0.88, Atlas coupait les longs textes et les longues pages web.
+Comment: Ouvre « Mémoire locale », partie « Index du contenu ». | Appuie sur « Tout reprendre en entier », ou sur « Seulement ce qui était coupé », bien plus rapide. | Atlas montre combien il y a à refaire et le temps estimé. Décoche ce que tu ne veux pas. | « Démarrer » lance les étapes dans l'ordre. Chaque texte relu et chaque nouvelle fiche partent à l'index aussitôt. | « Pause » et « Reprendre » quand tu veux. « Arrêter » garde l'ancienne version de ce qui reste. | À la fin, « Ce qui n'a pas pu être relu » donne la liste, avec la raison. « Annuler le tri » remet les doublons en service.
+Exemple: Commence par « Seulement ce qui était coupé », avec la seule case « Sites appris ». Si les fiches te vont, lance tout.
+Conseil: Tout reprendre peut durer des jours : le chat passe avant, et Atlas continue après une fermeture. Retire d'abord les sites qui ne te servent plus. Rien n'est vidé : chaque texte sert jusqu'à son remplacement, et ce que tu as corrigé reste. Les sites sont relus aux heures choisies dans « Apprendre un site ». Un site muet est réessayé trois fois. Une page disparue d'Internet garde son ancien texte. Pour les doublons, le texte le plus complet reste, l'autre est mis de côté sans être supprimé ; tes notes ne sont jamais triées. Un document importé à la main, et coupé à l'époque, est à importer de nouveau.
 
 ## relire-memoire | Faire relire les fiches de savoir et les documents
 montre: #reread

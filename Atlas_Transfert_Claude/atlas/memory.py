@@ -106,7 +106,7 @@ def decode_file(data, raw=None):
 
 
 # Sources web conservées sans coffre NAS (environ 12 Ko de texte chacune).
-LOCAL_SOURCES=5000
+LOCAL_SOURCES=50_000
 
 class Memory:
     def __init__(self, db):
@@ -318,7 +318,7 @@ class Memory:
         import shutil
         if shutil.disk_usage(self.db.parent).free<64*1024**2:return "full"
         url=str(source["url"])[:2000]
-        excerpt=str(source["text"])[:60_000].strip()
+        excerpt=str(source["text"])[:MAX_DOCUMENT_TEXT].strip()
         if not url or not excerpt:raise ValueError("Source vide.")
         digest=hashlib.sha256(excerpt.encode()).hexdigest()
         title=("Web : "+str(source["title"]))[:180]

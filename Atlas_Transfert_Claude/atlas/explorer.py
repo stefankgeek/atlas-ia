@@ -12,8 +12,10 @@ Limites du code (elles ne dépendent pas de ce que le modèle répond) :
 - les requêtes viennent de la page Direction et du sujet choisi, jamais du contenu d'une page ;
 - les liens suivis sont repris tels quels de la page, sans paramètres : une page ne peut rien faire partir.
 """
+import hashlib
 import json
 import re
+import socket
 import time
 import urllib.robotparser
 from urllib.parse import unquote, urljoin, urlsplit
@@ -33,8 +35,6 @@ DEFAULT = {"enabled": False, "ask": True, "zone": "web", "sites": [], "blocked":
 MAX_SITES = 300
 MAX_TOPICS = 50
 MAX_TRIPS = 60
-PAGE_CHARS = 40_000
-MAX_PASSAGES = 3
 REVISIT = 30 * 86400
 GAP = 2.0                      # secondes entre deux pages du même site
 ROBOT = USER_AGENT.split("/")[0]
@@ -150,6 +150,15 @@ def clean(data):
     return out
 
 
+def online():
+    """Internet marche-t-il ? Une simple recherche de nom, seulement quand un site ne répond pas."""
+    try:
+        socket.getaddrinfo("wikipedia.org", 443)
+        return True
+    except OSError:
+        return False
+
+
 class Polite:
     """Politesse envers les sites : robots.txt et délai entre deux pages. ``_site_only(url)`` lève WebError hors des règles de la tâche."""
 
@@ -199,6 +208,7 @@ class Explorer(Polite, Job):
         super().__init__(path, share)
         self.memory, self.direction = memory, direction
         self.crafter = savoir_web.Crafter(memory)           # v0.70.0 : fiche et skill tirés de l'exploration
+        self.redoing = False
         self.told = lambda title, text: None                # avis de fin, branché par le serveur
         self._polite()
         with memory.connect() as c:
@@ -207,6 +217,9 @@ class Explorer(Polite, Job):
                     created REAL NOT NULL, data TEXT NOT NULL);
                 CREATE TABLE IF NOT EXISTS explorer_visits(url TEXT PRIMARY KEY, at REAL NOT NULL, license TEXT NOT NULL DEFAULT '');
             """)
+            if "redo" not in [r[1] for r in c.execute("PRAGMA table_info(learned)")]:
+                c.execute("ALTER TABLE learned ADD COLUMN redo INTEGER NOT NULL DEFAULT 0")
+                c.execute("ALTER TABLE learned ADD COLUMN why TEXT NOT NULL DEFAULT ''")
             # Une exploration coupée par un arrêt du programme n'est jamais reprise toute seule.
             c.execute("UPDATE explorer_trips SET state='interrompue' WHERE state='en_cours'")
         self.thread.start()
@@ -414,7 +427,7 @@ class Explorer(Polite, Job):
                 self._guard(url)
                 self._pause(url)
                 parser = PageText()
-                page = read_page(url, check=self._guard, limit=PAGE_CHARS, parser=parser)
+                page = read_page(url, check=self._guard, limit=None, parser=parser)
             except (WebError, OSError, ValueError) as exc:
                 row["result"] = "non lue : " + str(exc)[:160]
                 self._record(trip)
@@ -454,6 +467,107 @@ class Explorer(Polite, Job):
             trip["summary"] = notes[0]["summary"]
         self._craft(trip, sources)
 
+    # ----- v0.88.0 : tout reprendre (voir ``reprise_totale``). ``learned.redo`` : 1 à relire, 2 ancienne version gardée, 3 relue, fiche du sujet à réécrire
+    MINE = "\n\nSujet : "
+
+    def _old(self, everything):
+        """Pages de la collecte simple et de l'explorateur. Sinon, seulement celles coupées à 60 000 caractères ; l'explorateur ne lisait que trois passages, donc toutes les siennes."""
+        return "1" if everything else f"note IN (SELECT id FROM notes WHERE length(text)>=59900 OR instr(text,'{self.MINE}')>0 AND instr(text,'Notes d''Atlas, à vérifier')>0)"
+
+    def redo_count(self, everything=True):
+        with self.memory.connect() as c:
+            return c.execute(f"SELECT COUNT(*) FROM learned WHERE {self._old(everything)}").fetchone()[0]
+
+    def redo_mark(self, everything=True):
+        with self.memory.connect() as c:
+            c.execute("UPDATE learned SET redo=0,why=''")
+            return c.execute(f"UPDATE learned SET redo=1 WHERE {self._old(everything)}").rowcount
+
+    def redo_left(self):
+        with self.memory.connect() as c:
+            return c.execute("SELECT COUNT(*) FROM learned WHERE redo IN (1,3)").fetchone()[0]
+
+    def redo(self):
+        with self.lock:
+            self.ready()
+            self.redoing = True
+            self.launch("Relecture des pages du web", self._redo)
+
+    def halt_redo(self):
+        if self.running and self.redoing:
+            self.halt()
+
+    def give_up(self):
+        self.halt_redo()
+        if self.worker and self.worker.is_alive():
+            self.worker.join(timeout=60)
+        with self.memory.connect() as c:
+            c.execute("UPDATE learned SET redo=2,why='reprise arrêtée' WHERE redo=1")
+            c.execute("UPDATE learned SET redo=0,why='' WHERE redo=3")
+
+    def _redo(self):
+        try:
+            while True:
+                self.check()
+                with self.memory.connect() as c:
+                    row = c.execute("SELECT l.url,l.digest,n.title,n.text FROM learned l JOIN notes n ON n.id=l.note WHERE l.redo=1 ORDER BY l.rowid LIMIT 1").fetchone()
+                if not row:
+                    break
+                try:
+                    state, why = self._again(row)
+                except (WebError, OSError, ValueError) as exc:
+                    if not online():                   # Internet coupé : rien n'est abandonné, Atlas attend
+                        self.message = "Internet ne répond pas : nouvel essai dans une minute"
+                        self.cancel.wait(60)
+                        continue
+                    state, why = 2, "non lue : " + str(exc)[:160]
+                with self.memory.connect() as c:
+                    c.execute("UPDATE learned SET redo=?,why=? WHERE url=?", (state, why, row["url"]))
+            with self.memory.connect() as c:
+                done = [(r["url"], json.loads(r["why"])) for r in c.execute("SELECT url,why FROM learned WHERE redo=3")]
+            for topic in dict.fromkeys(d["sujet"] for _, d in done):
+                self.check()
+                fresh = [(u, d["source"]) for u, d in done if d["sujet"] == topic]
+                trip = {"topic": topic, "seul": True, "summary": "", "questions": []}
+                if len(fresh) > 1:
+                    self._synthesis(trip, [s for _, s in fresh], again=True)
+                self._craft(trip, [s for _, s in fresh])
+                with self.memory.connect() as c:
+                    c.executemany("UPDATE learned SET redo=0,why='' WHERE url=?", [(u,) for u, _ in fresh])
+        except Stopped:
+            pass
+        finally:
+            self.redoing = False
+
+    def _again(self, row):
+        """Relit une page déjà apprise. (état, raison ou source)."""
+        url, body = row["url"], row["text"].split("\n\n", 1)[-1]
+        if hashlib.sha256(body.encode()).hexdigest() != row["digest"]:
+            return 2, "tu as corrigé ce texte : il reste tel quel"
+        self.message = "Relecture : " + url[:120]
+        mine, host = body.startswith(self.MINE.strip() + " ") and "Notes d'Atlas, à vérifier" in body, urlsplit(url).hostname or ""
+        rules = self._rules(url)
+        if getattr(rules, "unreachable", False):
+            raise WebError("le site ne répond pas")
+        if not rules.can_fetch(ROBOT, url):
+            return 2, "le site interdit cette page aux robots"
+        self._pause(url)
+        parser = PageText()
+        page = read_page(url, check=self._guard, limit=None, parser=parser) if mine else read_page(url, allowed_hosts=[host], limit=None, parser=parser)
+        if parser.refused:
+            return 2, "le site refuse l'usage par une IA"
+        page["url"] = url                          # même adresse : la note est mise à jour, jamais doublée
+        if not mine:
+            self.memory.learn_source(page)
+            return 0, ""
+        topic = body.split("\n", 1)[0].removeprefix("Sujet :").strip()
+        note = self._note({"topic": topic}, page, words(topic))
+        if not note:
+            return 2, "l'IA n'a rien retenu de la page d'aujourd'hui"
+        self.memory.learn_source({"url": url, "title": page["title"], "text": self._note_text({"topic": topic}, note)})
+        self._visited(url, parser.license)
+        return 3, json.dumps({"sujet": topic, "source": savoir_web.source(page, note, parser.license)}, ensure_ascii=False)
+
     def _craft(self, trip, sources):
         """La fiche et le skill. Un échec ici ne perd ni les notes, ni la synthèse."""
         self.message = "Atlas écrit sa fiche : " + trip["topic"]
@@ -489,12 +603,11 @@ class Explorer(Polite, Job):
         return sorted(ranked, key=lambda u: -ranked[u])[:2]
 
     def _note(self, trip, page, want):
-        """Notes du modèle sur les passages les plus proches du sujet, ou None si la page n'aide pas."""
+        """Notes du modèle sur toute la page, passage par passage, ou None si la page n'aide pas."""
         from .memory_training import passages
         parts = passages(page["text"], 7000)
-        best = sorted(sorted(range(len(parts)), key=lambda i: -len(want & words(parts[i])))[:MAX_PASSAGES])
         out = {"summary": "", "facts": [], "questions": []}
-        asks = [{"system": READER, "user": f"Sujet : {trip['topic']}\nTitre : {page['title'][:200]}\nPassage :\n<<<\n{parts[i]}\n>>>", "light": True, "source": page["title"] + "\n" + parts[i]} for i in best]
+        asks = [{"system": READER, "user": f"Sujet : {trip['topic']}\nTitre : {page['title'][:200]}\nPassage :\n<<<\n{parts[i]}\n>>>", "light": True, "source": page["title"] + "\n" + parts[i]} for i in range(len(parts))]
         for data in self.share.spread(self, asks, lambda **a: self.share.ask(self, **a)):
             if not data or data.get("useful") is not True:
                 continue
@@ -509,7 +622,7 @@ class Explorer(Polite, Job):
     def _note_text(trip, note):
         return "\n".join([f"Sujet : {trip['topic']}", "Notes d'Atlas, à vérifier avec la source :", note["summary"], *("- " + f for f in note["facts"])])
 
-    def _synthesis(self, trip, notes):
+    def _synthesis(self, trip, notes, again=False):
         self.message = "Comparaison des sources : " + trip["topic"]
         listing = "\n\n".join(f"[{i}] {n['title'][:120]}\n{n['summary'][:500]}\n" + "\n".join("- " + f for f in n["facts"][:6]) for i, n in enumerate(notes, 1))
         data = self.share.ask(self, COMPARE, f"Sujet : {trip['topic']}\n\n{listing}", 900)
@@ -523,4 +636,11 @@ class Explorer(Polite, Job):
             if rows:
                 lines.append("\n".join([title, *("- " + r for r in rows)]))
         lines.append("Sources :\n" + "\n".join(f"[{i}] {n['url']}" for i, n in enumerate(notes, 1)))
-        self.memory.add_note("Exploration : " + trip["topic"], "\n\n".join(lines), "web automatique")
+        title, text = ("Exploration : " + trip["topic"])[:180], "\n\n".join(lines)
+        if again:
+            with self.memory.connect() as c:
+                old = [r[0] for r in c.execute("SELECT id FROM notes WHERE title=? AND kind='web automatique' ORDER BY id DESC", (title,))]
+            old = next((i for i in old if not self.memory.touched(i)), None)
+            if old:
+                return self.memory.update_note(old, title, text)
+        self.memory.add_note(title, text, "web automatique")

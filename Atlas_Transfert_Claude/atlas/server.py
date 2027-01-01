@@ -162,7 +162,9 @@ class State:
         from .apprendre_pc import Learner as PcLearner
         self.access=Access(path)   # v0.76.0 : disques et réseau ouverts par la personne, avec leurs protections
         self.pc_learner=PcLearner(path,self.share,self.memory,self.access)
-        self.sense.hold=self.pc_learner.holding   # v0.88.0 : les documents relus d'abord, l'index ensuite
+        from .reprise_totale import Reprise
+        self.reprise=Reprise(path,self)   # v0.88.0 : un seul bouton refait tout l'apprentissage
+        self.sense.light=self.reprise.light
         self.pc_learner.after=lambda:self.reviewer.add_notes(kind="fiches")   # ses propres fiches sont relues : en double, douteuses…
         self.evolver.direction=lambda:self.direction.context(limit=2000)[0]
         self.explorer.crafter.evolver,self.explorer.crafter.library=self.evolver,self.skills   # v0.70.0 : skills tirés du web, avec leurs sources
@@ -217,7 +219,7 @@ class State:
         self.downloads=Downloads(path,self.files,self.projects)   # v0.44.0 : normal ou compressé, dossier choisi
         self.routes=None
         self.plus=Plus(self)   # v0.36.0 : agent, tâches, réflexes, Google, navigateur, téléphone, PC
-        self.explorer.told=self.plus.notices.add
+        self.explorer.told=self.reprise.told=self.plus.notices.add
         self.agent=self.plus.agent;self.pc_sorter=self.plus.sorter
         from .parc import Parc
         self.parc=Parc(self)   # v0.48.0 : mini-datacenter
@@ -288,19 +290,6 @@ class State:
         answer="\n\n".join(p.relative_to(root).as_posix()+" :\n```\n"+p.read_text(encoding="utf-8",errors="replace").strip()+"\n```" for p in files)
         self.lessons.add("Écris en "+RUNTIMES[report["runtime"]]["label"]+" : "+report["spec"],answer,source="studio",provider=online["provider"],
                          model=online["label"],verified=True,trainable=bool(online.get("trainable")) and not report.get("initial_code"))
-
-    # ------------------------------------------------------------------ v0.88.0 : tout reprendre en entier
-    def restart_reading(self,everything=True,go=False):
-        """Documents du PC relus en entier, leurs fiches réécrites, puis tout l'index. Sans ``go`` : seulement les nombres. Rien n'est effacé avant d'être remplacé."""
-        sense=self.sense;ready=sense.on and bool(sense.model())
-        texts,pieces,total=sense.partial()
-        out={**self.pc_learner.again(everything),"textes":sense.status()["total"] if everything else texts,"passages":total if everything else pieces,"index":ready,"note":""}
-        if go:
-            if out["documents"] or out["fiches"]:
-                try:self.pc_learner.again(everything,True)
-                except ValueError as exc:out["note"]="Documents du PC non relus : "+str(exc)
-            if ready:sense.whole(everything)
-        return out
 
     # ------------------------------------------------------------------ v0.81.0 : routes
     def answer_setup(self,cid,model,data):
@@ -385,6 +374,7 @@ class State:
     def close(self):
         for cid in list(self.memory.brief):self.memory.delete_chat(cid)
         if self.watcher:self.watcher.stop.set()
+        self.reprise.close()
         self.conscience.close()
         self.pulse.close();self.neural_window.close();self.neural_live.close()
         self.skill_select.index.close();self.reviewer.close();self.sense.close();self.pc_learner.close();self.pc_sorter.close()
@@ -683,7 +673,11 @@ class Handler(BaseHTTPRequestHandler):
             elif path == "/api/tailles":
                 self.json(SIZES.view())
             elif path == "/api/reprendre":
-                self.json(self.state.restart_reading(query.get("tout",["1"])[0]=="1"))
+                self.json(self.state.reprise.preview(query.get("tout",["1"])[0]=="1"))
+            elif path == "/api/reprendre/etat":
+                self.json(self.state.reprise.view())
+            elif path == "/api/reprendre/restes":
+                self.json(self.state.reprise.leftovers())
             elif path == "/api/router":
                 self.json(self.state.router.view())
             elif path == "/api/interface":
@@ -1394,7 +1388,14 @@ class Handler(BaseHTTPRequestHandler):
             elif path == "/api/sens/start":
                 self.json(self.state.sense.start(None if data.get("mots") is True else data.get("download") is True))
             elif path == "/api/reprendre":
-                self.json(self.state.restart_reading(data.get("tout") is True,True))
+                parts=data.get("parties")
+                self.json(self.state.reprise.start(data.get("tout") is True,[str(x) for x in parts] if isinstance(parts,list) else None))
+            elif path in ("/api/reprendre/pause","/api/reprendre/suite"):
+                self.json(self.state.reprise.pause(path.endswith("pause")))
+            elif path == "/api/reprendre/stop":
+                self.json(self.state.reprise.stop())
+            elif path == "/api/reprendre/rallumer":
+                self.json(self.state.reprise.undo())
             elif path == "/api/sens/pause":
                 self.json(self.state.sense.pause(data.get("paused") is True))
             elif path == "/api/sens/effacer":

@@ -433,7 +433,7 @@ elles ne modifient pas le modèle.
 | [Importer des documents](MANUEL.md#importer-documents) | Garde tes documents, ou un dossier entier avec ses sous-dossiers, en mémoire pour toutes les conversations. |
 | [Retrouver une note](MANUEL.md#filtrer-notes) | Filtre, modifie ou supprime ce qui est enregistré. |
 | [Index du contenu](MANUEL.md#index-memoire) | Atlas retrouve tes textes par les mots et par le sens, d'après leur contenu et non leur nom. Un petit modèle local, téléchargé seulement avec ton accord, relie le français au code et à l'anglais. |
-| [Tout relire en entier](MANUEL.md#tout-reprendre) | Relit les documents, réécrit leurs fiches et refait l'index, en entier ou seulement ce qui était coupé. |
+| [Tout reprendre en entier](MANUEL.md#tout-reprendre) | Un seul bouton relit les documents, les sites et les pages du web, réécrit les fiches, refait l'index et trie les doublons. |
 | [Faire relire la mémoire](MANUEL.md#relire-memoire) | Ton IA locale trie les fiches d'Atlas, les pages lues et tes documents : bon, douteux, hors sujet ou en double. Tu éteins ensuite d'un clic, sans rien supprimer. |
 
 #### Mode Professeur et Examen

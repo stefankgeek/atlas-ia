@@ -70,7 +70,7 @@ La liste complète, écran par écran : [toutes les fonctions d'Atlas](docs/FONC
 - **[Tes longs fichiers lus en entier](docs/MANUEL.md#lire-en-entier)** : Atlas les fait lire partie par partie, jusqu'à la fin, et dit ce qu'il a lu.
 - **[Tous les formats acceptés](docs/MANUEL.md#formats-fichiers)** : e-mails, bases de données, sons, et même un format inconnu, dont il tire les textes lisibles.
 - **[Toi qui choisis les tailles](docs/MANUEL.md#taille-fichiers)** : fichiers, dossiers et import dans la mémoire, avec « Sans limite ».
-- **[Tout reprendre en entier](docs/MANUEL.md#tout-reprendre)** : documents, fiches et index refaits du début à la fin, sans rien vider avant.
+- **[Tout reprendre en entier](docs/MANUEL.md#tout-reprendre)** : un seul bouton refait documents, fiches, sites, apprentissage web et index, puis met les doublons de côté.
 - **[Tes PC reliés aident](docs/MANUEL.md#apprendre-pc)** à écrire les fiches, si tu coches la case.
 
 Versions d'avant : [résumé de la 0.64 à la 0.87](docs/ANCIENNES_NOUVEAUTES.md) et [historique complet](Atlas_Transfert_Claude/HISTORIQUE.md).

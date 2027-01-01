@@ -30,6 +30,7 @@ DB = "apprendre_pc.sqlite3"
 KIND = "fiche de document"
 TEXTS = (".txt", ".md", ".csv", ".tsv", ".log", ".doc", ".xls", ".ppt", ".docm", ".xlsm", ".pptm", ".dotx")
 FREE = 5 * 1024 ** 3                # place gardée sur le disque de la mémoire
+KEPT = "ancienne version gardée : "
 LONG, PART = 1500, 12000             # en dessous de LONG, pas de fiche ; plus gros morceau de document lu d'un coup
 PREDICT = 600
 AGAIN = 24 * 3600                   # nouveau passage : fichiers ajoutés ou modifiés
@@ -60,7 +61,6 @@ class Learner(Job):
         self.after = lambda: None           # la relecture des fiches, branchée par le serveur
         self.judges = lambda kind: {}       # PC reliés qui peuvent écrire une fiche, branchés par le mini-datacenter
         self.away, self.crew = set(), {}
-        self.rereading = False
         self.times = deque(maxlen=20)
         with self._db() as c:
             c.execute("CREATE TABLE IF NOT EXISTS fichiers(path TEXT PRIMARY KEY, size INTEGER NOT NULL, mtime REAL NOT NULL, rang INTEGER NOT NULL, etat TEXT NOT NULL,"
@@ -190,13 +190,31 @@ class Learner(Job):
             c.execute(f"UPDATE fichiers SET etat='attente', motif='' WHERE {docs}")
             c.execute("DELETE FROM parties")
         with self.lock:
-            self.want, self.paused, self.note, self.rereading = True, False, "", bool(n["documents"])
+            self.want, self.paused, self.note = True, False, ""
             self._go()
         return n
 
-    def holding(self):
-        """Des documents sont en train d'être relus : l'index attend, sinon il les ferait deux fois."""
-        return self.running and not self.resting and not self.paused and self.rereading
+    def redoing(self):
+        """Documents à relire et fiches à réécrire qui restent."""
+        with self._db() as c:
+            return c.execute("SELECT count(*) FROM fichiers WHERE etat IN ('attente','lecture') AND note IS NOT NULL").fetchone()[0], \
+                c.execute("SELECT count(*) FROM fichiers WHERE etat='appris' AND mien AND refaire").fetchone()[0] if self.config["fiches"] else 0
+
+    def pace(self):
+        """Secondes par fiche mesurées sur ce PC, ou 0."""
+        return statistics.median(self.times) if len(self.times) >= 3 else 0
+
+    def give_up(self):
+        """Reprise abandonnée : ce qui n'est pas encore relu garde sa version d'avant."""
+        self.halt()
+        if self.worker and self.worker.is_alive():
+            self.worker.join(timeout=60)
+        with self._db() as c:
+            c.execute("UPDATE fichiers SET etat='appris', motif=? WHERE etat='attente' AND note IS NOT NULL", (KEPT + "reprise arrêtée",))
+            c.execute("UPDATE fichiers SET refaire=0")
+        with self.lock:
+            self.paused, self.note = False, "Reprise arrêtée. Ce qui n'était pas encore relu garde sa version d'avant."
+            self._save()
 
     def forget(self, place, confirm=False):
         """Retire de la mémoire ce qui vient de ce lieu. Les fichiers du disque ne bougent pas."""
@@ -248,7 +266,7 @@ class Learner(Job):
             with self.lock:
                 self.paused, self.note = True, "En pause : " + (str(exc)[:200] or type(exc).__name__)
         finally:
-            self.now, self.step, self.rereading = "", "", False
+            self.now, self.step = "", ""
             self._save()
 
     def _kinds(self):
@@ -331,9 +349,8 @@ class Learner(Job):
         while True:
             self._calm()
             with self._db() as c:
-                row = c.execute("SELECT * FROM fichiers WHERE etat='attente' ORDER BY rang, mtime DESC LIMIT 1").fetchone()
-                full = row and self._learned(c) >= self.config["max"]
-                self.rereading = bool(row and row["note"])
+                row = c.execute("SELECT * FROM fichiers WHERE etat='attente' ORDER BY note IS NULL, rang, mtime DESC LIMIT 1").fetchone()
+                full = row and not row["note"] and self._learned(c) >= self.config["max"]
             if not row:
                 return
             if full:
@@ -358,10 +375,11 @@ class Learner(Job):
         from .relecture import suspects
         from .tailles import SIZES
         p, left = Path(row["path"]), lambda why: {"etat": "laisse", "motif": why}
+        kept = lambda why: {"etat": "appris", "motif": KEPT + why}              # déjà appris : sa version d'avant sert toujours
         if not any(Path(r) in p.parents for r in self.roots()):
-            return left("lieu fermé depuis")
+            return kept("ce lieu est fermé") if row["note"] else left("lieu fermé depuis")
         if not p.is_file():
-            return {"etat": "appris", "motif": ""} if row["note"] else left("fichier disparu")         # déjà appris, disque débranché : rien n'est perdu
+            return kept("fichier introuvable") if row["note"] else left("fichier disparu")         # déjà appris, disque débranché : rien n'est perdu
         try:
             SIZES.check(row["size"], "memoire")
         except ValueError as exc:
@@ -370,7 +388,7 @@ class Learner(Job):
         kind, text, _ = extract_all(p.name, p.read_bytes(), inside=not self.config["images"] and p.suffix.lower() == ".pdf")
         text = text.strip()
         if FOUND in text or "Aucun texte lisible à l'intérieur" in text:          # abîmé : des bouts de texte ne s'apprennent pas
-            return {"etat": "appris", "motif": ""} if row["note"] else left("document abîmé ou protégé")
+            return kept("document abîmé ou protégé") if row["note"] else left("document abîmé ou protégé")
         if self.access.active("secrets") and SECRET_TEXT.search(text):
             return left("semble contenir un mot de passe ou une clé")
         if len(text) < 40:

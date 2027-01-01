@@ -16,7 +16,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 - **[Modèles et moteur local](#theme-03_modeles)** : [Choisir et installer une IA locale](#catalogue), [Choisir la meilleure IA pour mon PC](#meilleure-ia), [Se servir d'une toute petite IA](#petite-ia), [Chercher une autre IA](#chercher-ia), [Les bits : la précision de ton IA](#bits-ia), [Ajouter une source d'IA](#sources-ia), [Le second moteur : Qwen4 et les IA en plusieurs fichiers](#second-moteur), [Utiliser une IA déjà sur un disque](#ajouter-gguf), [Mettre à jour mes IA](#maj-ia), [Garder les fichiers d'origine des IA](#fichiers-origine), [Mes IA installées](#mes-ia), [Retrouver mes IA sur un nouveau PC](#ia-nouveau-pc), [Copier une IA depuis un autre PC](#ia-autres-pc), [Choisir l'IA par défaut](#ia-par-defaut), [Qui fait quoi : l'IA choisie selon ta demande](#qui-fait-quoi), [Donner une IA à un sujet](#ia-par-sujet), [Comparer deux IA](#comparer-ia), [Supprimer une IA du PC](#supprimer-ia), [Le moteur Ollama](#moteur-ollama), [Le matériel détecté](#materiel-detecte), [Choisir la carte graphique](#carte-graphique), [Vulkan ou ROCm pour les cartes AMD](#moteur-amd), [Économiser la mémoire de la carte](#economie-vram), [Mesurer la vitesse de l'IA](#mesurer-vitesse), [Installer un modèle précis](#installer-par-nom), [Contexte maximal](#contexte), [Réponse maximale](#reponse-maximale)
 - **[IA en ligne](#theme-04_en_ligne)** : [Autoriser ou couper les IA en ligne](#enligne-activer), [Ajouter la clé d'un hébergeur gratuit](#cle-hebergeur), [Le Routeur Atlas](#routeur), [Les limites gratuites](#quotas), [Les leçons apprises en ligne](#lecons)
 - **[Direction d'Atlas](#theme-05_direction)** : [Appliquer ma direction](#direction-activer), [La mission](#mission), [Les objectifs](#objectifs), [Les règles « Toujours » et « Jamais »](#regles), [Ton, longueur et franchise](#caractere), [L'autonomie d'Atlas](#autonomie-skills), [Envoyer ma direction aux IA en ligne](#direction-en-ligne), [Essayer et revenir en arrière](#direction-essayer)
-- **[Mémoire](#theme-06_memoire)** : [Comment Atlas apprend vraiment](#facons-apprendre), [Ajouter une connaissance](#ajouter-note), [Écrire mes fiches de savoir-faire](#mes-fiches), [Faire écrire une fiche par une IA, ou en importer](#fiches-ia), [Importer des documents](#importer-documents), [Retrouver, modifier ou supprimer une note](#filtrer-notes), [Trouver les fiches par leur contenu](#index-memoire), [Tout relire et réindexer en entier](#tout-reprendre), [Faire relire les fiches de savoir et les documents](#relire-memoire), [La mémoire personnelle](#souvenirs), [Ajouter un souvenir](#ajouter-souvenir), [Écrire mon propre style](#style-personnalise)
+- **[Mémoire](#theme-06_memoire)** : [Comment Atlas apprend vraiment](#facons-apprendre), [Ajouter une connaissance](#ajouter-note), [Écrire mes fiches de savoir-faire](#mes-fiches), [Faire écrire une fiche par une IA, ou en importer](#fiches-ia), [Importer des documents](#importer-documents), [Retrouver, modifier ou supprimer une note](#filtrer-notes), [Trouver les fiches par leur contenu](#index-memoire), [Tout reprendre en entier, en un clic](#tout-reprendre), [Faire relire les fiches de savoir et les documents](#relire-memoire), [La mémoire personnelle](#souvenirs), [Ajouter un souvenir](#ajouter-souvenir), [Écrire mon propre style](#style-personnalise)
 - **[Skills et agents](#theme-07_skills)** : [Trouver et activer un skill ou un agent](#skills-activer), [Faire relire les fiches en masse par ton IA](#relire-fiches), [Créer un skill ou un agent dans la discussion](#creer-discussion), [Écrire soi-même un skill ou un agent](#skill-creer), [Les skills, l'IA et les droits d'un agent](#creer-agent), [Choisir l'agent qui fait un travail](#agent-travail), [Essayer une fiche avant de l'ajouter](#essayer-fiche), [Ajouter un skill ou un agent depuis un fichier](#fiche-fichier), [Laisser Atlas créer ses skills tout seul](#evolution-skills), [Les variantes d'un skill](#variantes-skill), [Demander un skill ou un agent à Atlas](#demander-skill), [Skills conseillés pour un projet](#proposer-skills-projet), [Le choix automatique des skills](#choix-automatique), [Indexer les skills et agents](#index-skills), [Importer des skills depuis GitHub](#skills-github)
 - **[Studio et projets](#theme-08_studio)** : [Créer un programme avec le Studio](#studio-projet), [Corriger un code existant](#studio-corriger), [Demander l'avis d'autres PC](#studio-options), [Autoriser des bibliothèques externes](#studio-bibliotheques), [Retrouver un projet du Studio](#studio-resultats), [Docker, le bac à sable](#docker), [Créer et régler un projet](#projet-reglages), [Ajouter des fichiers à un projet](#projet-fichiers), [La mémoire d'un projet](#projet-memoire), [Exporter, importer ou archiver un projet](#projet-exporter)
 - **[Atelier PCB](#theme-08b_pcb)** : [Créer une carte électronique](#atelier-pcb), [Créer un PCB dans la discussion](#pcb-discussion), [Installer KiCad](#installer-kicad), [Partir d'une photo ou d'un dessin de schéma](#pcb-image), [Corriger un circuit](#pcb-corriger), [Trouver un composant parmi les 20 000 de KiCad](#pcb-bibliotheque), [Télécharger le catalogue du commerce](#pcb-catalogue), [Trouver les pièces de ta carte et leur prix](#pcb-acheter), [Simuler un circuit](#pcb-simulation), [Une simulation avec des pièces comme en vrai](#pcb-realiste), [Essayer un vrai programme Arduino, Pico ou ESP32](#pcb-programme), [Obtenir les fichiers Gerber](#pcb-gerber), [Circuits en 230 V ou avec une batterie au lithium](#pcb-danger)
@@ -1256,7 +1256,7 @@ Un long fichier ne tient pas d'un coup dans une IA. Atlas le fait donc lire part
 
 **Conseil** : Pour une question précise, comme « Quel est le prix de la porte ? », Atlas cherche dans tout le fichier et ne donne à l'IA que les bons passages : c'est bien plus rapide. Écris « lis tout le fichier » pour forcer la lecture complète. L'IA prend des notes sur chaque partie : un petit détail peut lui échapper, redemande-le précisément. Une IA en ligne ne reçoit que des passages.
 
-Voir aussi : [Joindre un fichier ou une image](#joindre-fichier) · [Choisir la taille des fichiers acceptés](#taille-fichiers) · [Contexte maximal](#contexte) · [Tout relire et réindexer en entier](#tout-reprendre)
+Voir aussi : [Joindre un fichier ou une image](#joindre-fichier) · [Choisir la taille des fichiers acceptés](#taille-fichiers) · [Contexte maximal](#contexte) · [Tout reprendre en entier, en un clic](#tout-reprendre)
 
 <a name="joindre-dossier"></a>
 ### Joindre un dossier entier
@@ -2701,7 +2701,7 @@ Atlas découpe tes documents et les garde en mémoire pour toutes tes conversati
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/importer-documents.webp" alt="Capture : Importer des documents" width="620">
 
-Voir aussi : [Ajouter une connaissance](#ajouter-note) · [Faire relire les fiches de savoir et les documents](#relire-memoire) · [Joindre un dossier entier](#joindre-dossier) · [Joindre un fichier ou une image](#joindre-fichier) · [Quels fichiers Atlas sait lire et créer](#formats-fichiers) · [Choisir la taille des fichiers acceptés](#taille-fichiers) · [Tout relire et réindexer en entier](#tout-reprendre) · [Ajouter des fichiers à un projet](#projet-fichiers)
+Voir aussi : [Ajouter une connaissance](#ajouter-note) · [Faire relire les fiches de savoir et les documents](#relire-memoire) · [Joindre un dossier entier](#joindre-dossier) · [Joindre un fichier ou une image](#joindre-fichier) · [Quels fichiers Atlas sait lire et créer](#formats-fichiers) · [Choisir la taille des fichiers acceptés](#taille-fichiers) · [Tout reprendre en entier, en un clic](#tout-reprendre) · [Ajouter des fichiers à un projet](#projet-fichiers)
 
 <a name="filtrer-notes"></a>
 ### Retrouver, modifier ou supprimer une note
@@ -2741,28 +2741,31 @@ Atlas lit le contenu de chaque texte et le retrouve par les mots et par le sens.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/index-memoire.webp" alt="Capture : Trouver les fiches par leur contenu" width="620">
 
-Voir aussi : [Tout relire et réindexer en entier](#tout-reprendre) · [La case Mémoire](#memoire-chat) · [Faire relire les fiches de savoir et les documents](#relire-memoire) · [Importer des documents](#importer-documents) · [Comment Atlas apprend vraiment](#facons-apprendre)
+Voir aussi : [Tout reprendre en entier, en un clic](#tout-reprendre) · [La case Mémoire](#memoire-chat) · [Faire relire les fiches de savoir et les documents](#relire-memoire) · [Importer des documents](#importer-documents) · [Comment Atlas apprend vraiment](#facons-apprendre)
 
 <a name="tout-reprendre"></a>
-### Tout relire et réindexer en entier
+### Tout reprendre en entier, en un clic
 
-Avant la version 0.88, Atlas coupait les longs textes. Deux boutons les relisent du début à la fin.
+Un seul bouton refait ce qu'Atlas a appris : documents, fiches, sites, apprentissage web et index. Il trie ensuite les doublons.
+
+**Pourquoi ?** Avant la version 0.88, Atlas coupait les longs textes et les longues pages web.
 
 **Comment faire**
 
 - Ouvre « Mémoire locale », partie « Index du contenu ».
-- « Tout reprendre en entier » relit les documents de ton PC, fait réécrire leurs fiches, puis refait tout l'index.
-- « Seulement ce qui était coupé » ne touche qu'aux textes incomplets.
-- Atlas affiche les nombres. Accepte pour commencer.
-- Suis les documents dans « Accès d'Atlas », et l'index ici. « Pause » et « Reprendre » quand tu veux.
+- Appuie sur « Tout reprendre en entier », ou sur « Seulement ce qui était coupé », bien plus rapide.
+- Atlas montre combien il y a à refaire et le temps estimé. Décoche ce que tu ne veux pas.
+- « Démarrer » lance les étapes dans l'ordre. Chaque texte relu et chaque nouvelle fiche partent à l'index aussitôt.
+- « Pause » et « Reprendre » quand tu veux. « Arrêter » garde l'ancienne version de ce qui reste.
+- À la fin, « Ce qui n'a pas pu être relu » donne la liste, avec la raison. « Annuler le tri » remet les doublons en service.
 
-**Exemple** : Choisis d'abord « Seulement ce qui était coupé ». Si le résultat te va, tu n'as rien d'autre à faire.
+**Exemple** : Commence par « Seulement ce qui était coupé », avec la seule case « Sites appris ». Si les fiches te vont, lance tout.
 
-**Conseil** : Tout reprendre peut durer des jours avec beaucoup de documents : le chat passe avant, et Atlas reprend après une fermeture. Rien n'est vidé : tes textes, tes fiches et la recherche servent pendant ce temps. Une fiche que tu as corrigée reste, à côté de la nouvelle. L'index attend la fin de la relecture des documents. Un document importé à la main, et coupé à l'époque, est à importer de nouveau : Atlas complète l'ancien. Une page web déjà apprise se complète quand Atlas la relit sur Internet.
+**Conseil** : Tout reprendre peut durer des jours : le chat passe avant, et Atlas continue après une fermeture. Retire d'abord les sites qui ne te servent plus. Rien n'est vidé : chaque texte sert jusqu'à son remplacement, et ce que tu as corrigé reste. Les sites sont relus aux heures choisies dans « Apprendre un site ». Un site muet est réessayé trois fois. Une page disparue d'Internet garde son ancien texte. Pour les doublons, le texte le plus complet reste, l'autre est mis de côté sans être supprimé ; tes notes ne sont jamais triées. Un document importé à la main, et coupé à l'époque, est à importer de nouveau.
 
-<img src="../Atlas_Transfert_Claude/atlas/static/manuel/tout-reprendre.webp" alt="Capture : Tout relire et réindexer en entier" width="620">
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/tout-reprendre.webp" alt="Capture : Tout reprendre en entier, en un clic" width="620">
 
-Voir aussi : [Trouver les fiches par leur contenu](#index-memoire) · [Laisser Atlas apprendre tes disques](#apprendre-pc) · [Choisir la taille des fichiers acceptés](#taille-fichiers) · [Faire lire un long fichier en entier](#lire-en-entier)
+Voir aussi : [Trouver les fiches par leur contenu](#index-memoire) · [Laisser Atlas apprendre tes disques](#apprendre-pc) · [Suivre la lecture d'un site](#apprendre-site-suivi) · [Suivre ce qu'Atlas étudie](#veille-suivi) · [Choisir la taille des fichiers acceptés](#taille-fichiers) · [Faire lire un long fichier en entier](#lire-en-entier) · [Faire relire les fiches de savoir et les documents](#relire-memoire)
 
 <a name="relire-memoire"></a>
 ### Faire relire les fiches de savoir et les documents
@@ -3786,7 +3789,7 @@ Ces réglages fixent la quantité de pages, les images et les heures de travail.
 
 **Comment faire**
 
-- « Pages à apprendre par site » : 1 000 au départ, 5 000 au maximum.
+- « Pages à apprendre par site » : 1 000 au départ, 50 000 au maximum. Chaque page est lue et gardée en entier.
 - « Regarder aussi les schémas et les photos » demande une IA locale qui voit.
 - Choisis les heures de travail.
 - Appuie sur « Enregistrer les réglages ».
@@ -6732,7 +6735,7 @@ Atlas lit tes documents en entier et en fond, les garde dans sa mémoire et écr
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/apprendre-pc.webp" alt="Capture : Laisser Atlas apprendre tes disques" width="620">
 
-Voir aussi : [Tout relire et réindexer en entier](#tout-reprendre) · [Donner à Atlas l'accès total au PC](#acces-total) · [Ranger un dossier](#ranger-dossier) · [Les protections, et comment les couper](#protections-pc)
+Voir aussi : [Tout reprendre en entier, en un clic](#tout-reprendre) · [Donner à Atlas l'accès total au PC](#acces-total) · [Ranger un dossier](#ranger-dossier) · [Les protections, et comment les couper](#protections-pc)
 
 <a name="ranger-dossier"></a>
 ### Ranger un dossier

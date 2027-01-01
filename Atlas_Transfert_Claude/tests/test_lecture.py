@@ -2,6 +2,7 @@
 import re
 import tempfile
 import threading
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -124,14 +125,24 @@ class Index(unittest.TestCase):
         self.assertEqual(self.s.partial()[:2], (0, 0))
         self.assertTrue(self.s.status()["complete"])
 
-    def test_attend_les_documents(self):
-        self.s.hold = lambda: True
+    def test_pendant_une_reprise_seuls_les_textes_nouveaux(self):
+        """Une fiche créée part à l'index aussitôt ; les anciens textes attendent la fin, et rien n'est calculé deux fois."""
         self.index()
-        self.assertEqual(self.e.asked, [])
-        self.s.hold = lambda: False
+        with self.s._db() as c:
+            c.execute("UPDATE textes SET complet=0")
+        self.s.complete, self.s.light = True, lambda: True
+        self.assertEqual(self.s._todo(9), [])
+        start = time.time()
+        new = self.m.add_note("Nouvelle", "Une fiche toute neuve sur les condensateurs.")
+        self.assertEqual(self.s._todo(9), [new])
         self.s.tick()
         self.wait()
-        self.assertTrue(self.e.asked)
+        self.s.light = lambda: False
+        before = len(self.e.asked)
+        self.s.whole(True, before=start)
+        self.wait()
+        self.assertFalse([t for t in self.e.asked[before:] if "toute neuve" in t])
+        self.assertGreater(len(self.e.asked), before)
 
     def test_sans_modele_un_message_clair(self):
         self.e.names = []

@@ -267,7 +267,7 @@ class Learner:
                         if url in seen or not host_allowed(url,[domain]):continue
                         seen.add(url)
                         counts["read"]+=1;begin=time.monotonic()
-                        data=read_page(url,allowed_hosts=[domain])
+                        data=read_page(url,allowed_hosts=[domain],limit=None)
                         self._breathe(time.monotonic()-begin)
                         data["url"]=canonical(data["url"])
                         if self.cancel_cycle.is_set() or self.stop.is_set():break

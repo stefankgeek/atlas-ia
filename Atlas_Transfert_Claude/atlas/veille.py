@@ -166,7 +166,7 @@ class TopicLearner(SiteLearner):
     def _page(self, site, row, want):
         with self.memory.connect() as c:
             twin = c.execute("SELECT 1 FROM site_pages WHERE url=? AND site<>? AND state='lue' AND at>?", (row["url"], site["id"], time.time() - FRESH)).fetchone()
-        if twin:
+        if twin and row["redo"] != 1:
             self._mark(site, row["url"], "double", "déjà apprise pour un autre thème ou un site entier")
             return 0
         return super()._page(site, row, want)

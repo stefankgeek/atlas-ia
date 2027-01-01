@@ -1,6 +1,7 @@
 """v0.88.0 : tailles choisies par la personne, et gros fichiers envoyés en morceaux."""
 import base64
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -119,9 +120,21 @@ class Served(ServerBase):
         self.assertEqual(list(self.state.deposits.dir.iterdir()), [])
 
     def test_reprendre_ne_lance_rien_sans_accord(self):
-        r = self.state.restart_reading(True)
-        self.assertEqual((r["documents"], r["fiches"], r["index"], r["note"]), (0, 0, False, ""))
+        r = self.state.reprise.preview(True)
+        self.assertEqual([x["id"] for x in r["parties"]], ["documents", "sites", "web", "index", "doublons"])
+        self.assertEqual((r["parties"][0]["documents"], r["parties"][1]["pages"], r["parties"][3]["pret"], r["etat"]["etat"]), (0, 0, False, ""))
         self.assertFalse(self.state.sense.running or self.state.pc_learner.running)
+
+    def test_reprendre_par_les_adresses(self):
+        self.assertIn("Coche", self.post("/api/reprendre", {"tout": True, "parties": []}, 400)["error"])
+        self.assertEqual(self.post("/api/reprendre", {"tout": True, "parties": ["web", "doublons", "inconnu"]})["etat"], "en_cours")
+        self.assertEqual(self.post("/api/reprendre/pause", {})["etat"], "pause")
+        self.assertEqual(self.post("/api/reprendre/suite", {})["etat"], "en_cours")
+        end = time.time() + 30
+        while self.state.reprise.active and time.time() < end:
+            time.sleep(.1)
+        self.assertEqual(self.state.reprise.view()["etat"], "terminee")
+        self.assertEqual(self.post("/api/reprendre/rallumer", {})["rallumes"], 0)
 
 
 if __name__ == "__main__":

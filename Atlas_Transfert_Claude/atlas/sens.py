@@ -80,7 +80,7 @@ class Sense(Job):
     def __init__(self, path, share, memory):
         self.memory, self.db = memory, Path(path) / "sens.sqlite3"
         self.on, self.paused, self.note, self.complete = False, False, "", False      # ``complete`` : chaque texte en entier
-        self.hold = lambda: False               # les documents du PC sont en train d'être relus : l'index attend, pour ne pas les faire deux fois
+        self.light = lambda: False              # une reprise est en cours : seuls les textes nouveaux ou changés, aussitôt ; les anciens à la fin, pour ne pas les faire deux fois
         self.fixes = {}                         # corrections du lexique : {(a, b) triés: {"lie", "date", "origine"}}
         self.total = self.left = self.errors = 0
         self.speed, self.current, self.waiting = collections.deque(maxlen=20), "", False
@@ -218,20 +218,30 @@ class Sense(Job):
                                 "LEFT JOIN (SELECT note,count(*) k FROM vecteurs GROUP BY note) v ON v.note=t.note WHERE t.modele<>'' AND p.k>coalesce(v.k,0)").fetchone()
             return missing[0], missing[1], c.execute("SELECT count(*) FROM mem.pieces p JOIN mem.notes n ON n.id=p.note AND n.off=0").fetchone()[0]
 
-    def whole(self, redo=False):
-        """Indexe chaque texte du début à la fin, maintenant et à l'avenir. ``redo`` : recalcule aussi ce qui est déjà complet. Se met en pause et reprend comme l'index."""
+    def pace(self):
+        """Secondes par texte mesurées depuis l'ouverture d'Atlas, ou 0."""
+        return sum(self.speed) / len(self.speed) if len(self.speed) >= 10 else 0
+
+    def whole(self, redo=False, before=0):
+        """Indexe chaque texte du début à la fin, maintenant et à l'avenir. ``redo`` : recalcule aussi ce qui est déjà complet, sauf les textes changés depuis ``before``. Se met en pause et reprend comme l'index."""
         self._may_start()
         if not self.model():
             raise ValueError("Crée d'abord l'index avec la recherche par le sens : « Mémoire locale », « Créer l'index ».")
         with self._db() as c:
             if redo:
-                c.execute("UPDATE textes SET complet=-1")
-            elif not self.complete:
+                c.execute("UPDATE textes SET complet=-1 WHERE complet<1 OR ?=0 OR vu<?", (before, before))
+            else:
                 c.execute("UPDATE textes SET complet=1 WHERE modele<>'' AND complet=0 AND (SELECT count(*) FROM mem.pieces p WHERE p.note=textes.note)<=(SELECT count(*) FROM vecteurs v WHERE v.note=textes.note)")
         self.complete = True
         if self.running:
             self.left, self.total = self._count()
         return self._resume()
+
+    def give_up(self):
+        """Nouveau calcul abandonné : les vecteurs déjà là servent, seuls les passages manquants restent à faire."""
+        with self._db() as c:
+            c.execute("UPDATE textes SET complet=0 WHERE complet<0")
+        return self.whole() if self.complete else self._resume()
 
     def erase(self):
         """Efface l'index et ses vecteurs. La mémoire et les liens corrigés par la personne restent."""
@@ -251,12 +261,12 @@ class Sense(Job):
         return self.status()
 
     def _go(self):
-        if not self.running and not self.closing.is_set() and not self.hold():
+        if not self.running and not self.closing.is_set():
             self.launch("Lecture des textes", self._work)
 
     def tick(self, now=None):
         """Suite après un redémarrage, et textes ajoutés ou modifiés depuis."""
-        if not self.on or self.paused or self.running or self.share.halted or not self.allowed() or self.hold():
+        if not self.on or self.paused or self.running or self.share.halted or not self.allowed():
             return False
         self.model()
         if not self.sure or not self._todo(1):                  # au démarrage d'Atlas, l'index attend le moteur
@@ -294,7 +304,7 @@ class Sense(Job):
     @property
     def TODO(self):
         return (" FROM mem.notes n LEFT JOIN textes t ON t.note=n.id WHERE n.off=0 AND (t.note IS NULL OR t.vu<>n.updated OR (?1<>'' AND t.modele<>?1)"
-                + (" OR (?1<>'' AND t.complet<1)" if self.complete else "") + ")")
+                + (" OR (?1<>'' AND t.complet<1)" if self.complete and not self.light() else "") + ")")
 
     def _todo(self, limit):
         order = f"CASE WHEN n.kind IN ({','.join('?' * len(SHEETS))}) THEN 0 WHEN n.kind IN ({','.join('?' * len(PAGES))}) THEN 1 WHEN n.kind<>'document' THEN 2 ELSE 3 END"

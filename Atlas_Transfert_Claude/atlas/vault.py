@@ -116,7 +116,7 @@ class Vault:
             self.cfg.update(validate(json.loads(self.path.read_text(encoding="utf-8"))))
         except (OSError, ValueError, TypeError):
             pass
-        self.memory.max_sources=self.cfg["max_sources"] if self.cfg["enabled"] else LOCAL_SOURCES
+        self.memory.max_sources=max(self.cfg["max_sources"],LOCAL_SOURCES) if self.cfg["enabled"] else LOCAL_SOURCES
         self._clean_local()
         self.thread = threading.Thread(target=self.schedule, daemon=True)
         self.thread.start()
@@ -172,7 +172,7 @@ class Vault:
                     probe.unlink()
             secure_write(self.path, json.dumps(cfg, ensure_ascii=False, indent=2).encode())
             self.cfg = cfg
-            self.memory.max_sources = cfg["max_sources"] if cfg["enabled"] else LOCAL_SOURCES
+            self.memory.max_sources = max(cfg["max_sources"], LOCAL_SOURCES) if cfg["enabled"] else LOCAL_SOURCES
             self.last, self.result, self.jobs, self.last_full, self.full_done = 0, {}, [], 0, 0
         return self.status()
 
