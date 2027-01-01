@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 342 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 143 mots.
+Les 345 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 144 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -33,7 +33,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 - **[Connecteurs, disques et NAS](#theme-15_outils)** : [Ajouter un connecteur](#connecteurs-ajouter), [Autoriser ou bloquer un outil](#connecteurs-regles), [Ajouter un connecteur en ligne](#connecteur-en-ligne), [Installer ou créer un pack](#packs), [Où Atlas range ses fichiers](#ou-sont-mes-fichiers), [Déplacer les IA sur un autre disque](#deplacer-ia), [Garder une copie rapide d'une IA du NAS](#copie-rapide), [Utiliser un disque externe ou un NAS](#bibliotheque-externe), [Taille et rythme de l'archive](#bibliotheque-limites)
 - **[Dépannage](#theme-16_depannage)** : [« Aucun modèle » ou Atlas ne répond pas](#aucun-modele), [Contrôler et réparer le moteur des IA](#diagnostic-moteur), [Atlas est lent](#atlas-lent), [Mémoire insuffisante](#memoire-insuffisante), [« Port 11435 occupé »](#port-occupe), [Un téléchargement échoue](#telechargement-bloque), [Une mise à jour a été annulée](#maj-annulee), [Le micro ne marche pas](#micro-refuse), [Un autre PC refuse la connexion](#noeud-refuse), [Lire le journal de réparation](#journal)
 - **[Logiciels installés avec Atlas](#theme-17_logiciels)** : [La liste des logiciels installés avec Atlas](#logiciels-atlas), [Python et ses modules](#logiciel-python), [Ollama, le moteur des IA locales](#logiciel-ollama), [Ton IA locale (le modèle)](#logiciel-modele), [L'IA de vision, pour regarder les images](#logiciel-vision), [PyTorch, le moteur d'entraînement](#logiciel-pytorch), [WSL 2, le Linux intégré à Windows](#wsl), [Docker Desktop : l'installation pas à pas](#docker-desktop), [Le contrat et la licence de Docker](#docker-contrat), [Les images Docker d'Atlas](#docker-images), [Docker ne démarre pas : les pannes courantes](#docker-pannes), [Activer la virtualisation dans le BIOS](#virtualisation), [Redémarrer pendant l'installation](#redemarrage-installation), [Whisper, la dictée vocale](#logiciel-whisper), [Le navigateur d'Atlas et le contrôle du PC](#logiciel-acces), [7-Zip, pour les archives RAR et 7z](#logiciel-7zip), [Tailscale, pour ton téléphone](#logiciel-tailscale), [La lecture du texte des images et des scans](#logiciel-ocr), [Retirer un logiciel installé par Atlas](#desinstaller-logiciels)
-- **[Confier un travail à Atlas](#theme-18_agent)** : [Confier un travail à Atlas](#confier-travail), [Ce qu'Atlas a le droit de faire](#droits-travail), [Coder avec Atlas dans un dossier](#coder-dossier), [Continuer la conversation sur un travail](#continuer-travail), [Voir l'avant et l'après d'un fichier](#avant-apres), [Faire travailler Atlas sur son propre programme](#programme-atlas), [Faire corriger une panne par Atlas](#corriger-panne), [Installer ta version d'Atlas, ou revenir en arrière](#programme-installer), [Essayer un travail à blanc](#travail-a-blanc), [Voir le plan avant de commencer](#plan-travail), [Suivre un travail, l'arrêter ou l'annuler](#suivre-travail), [Ton avis lui apprend à mieux travailler](#avis-travail), [Régler l'agent](#reglages-agent), [Programmer une tâche](#taches-programmees), [Choisir quand la tâche part](#tache-quand), [Un simple rappel](#tache-rappel), [Ses résultats et tes remarques](#suivre-tache), [Les notifications d'Atlas](#notifications)
+- **[Confier un travail à Atlas](#theme-18_agent)** : [Confier un travail à Atlas](#confier-travail), [Ce qu'Atlas a le droit de faire](#droits-travail), [Coder avec Atlas dans un dossier](#coder-dossier), [Continuer la conversation sur un travail](#continuer-travail), [Voir l'avant et l'après d'un fichier](#avant-apres), [Demander une nouvelle fonction à Atlas](#ajouter-fonction), [Ouvrir, changer ou enlever un ajout](#gerer-ajouts), [Une IA dit « je ne peux pas » alors qu'Atlas sait le faire](#capacites-atlas), [Faire travailler Atlas sur son propre programme](#programme-atlas), [Faire corriger une panne par Atlas](#corriger-panne), [Installer ta version d'Atlas, ou revenir en arrière](#programme-installer), [Essayer un travail à blanc](#travail-a-blanc), [Voir le plan avant de commencer](#plan-travail), [Suivre un travail, l'arrêter ou l'annuler](#suivre-travail), [Ton avis lui apprend à mieux travailler](#avis-travail), [Régler l'agent](#reglages-agent), [Programmer une tâche](#taches-programmees), [Choisir quand la tâche part](#tache-quand), [Un simple rappel](#tache-rappel), [Ses résultats et tes remarques](#suivre-tache), [Les notifications d'Atlas](#notifications)
 - **[Accès d'Atlas : tout le PC, Google, navigateur, logiciels](#theme-19_acces)** : [Ce qu'Atlas peut utiliser en dehors de lui](#acces-atlas), [Donner à Atlas l'accès total au PC](#acces-total), [Les protections, et comment les couper](#protections-pc), [Laisser Atlas apprendre tes disques](#apprendre-pc), [Ranger un dossier](#ranger-dossier), [Journal des actions](#journal-actions), [Relier Gmail, Agenda et Drive](#relier-google), [Laisser Atlas écrire un mail ou un rendez-vous](#ecrire-google), [Le navigateur d'Atlas](#navigateur-atlas), [Laisser Atlas utiliser tes logiciels](#logiciels-pc), [Laisser Atlas voir l'écran](#voir-ecran), [Laisser Atlas jouer à un jeu vidéo](#jeux-video)
 - **[Les réflexes : des réseaux créés par Atlas](#theme-20_reflexes)** : [Les réflexes d'Atlas](#reflexes), [Demander à Atlas ce qu'il fait](#conscience), [Atlas te prévient tout seul](#conscience-prevenir), [Atlas se répare tout seul](#conscience-reparer), [Les routes : Atlas se crée des chemins plus rapides](#routes), [Garder une réponse pour la revoir tout de suite](#garder-reponse), [Mettre un réflexe en service](#reflexe-service), [Corriger le sujet d'une réponse](#corriger-sujet)
 - **[Créations d'Atlas : voir, éteindre, supprimer](#theme-20b_creations)** : [Voir et éteindre ce qu'Atlas a créé](#creations), [Supprimer une création, ou la reprendre](#creations-corbeille)
@@ -6396,6 +6396,68 @@ Chaque fichier changé s'ouvre avec les lignes retirées en rouge et les lignes 
 
 Voir aussi : [Suivre un travail, l'arrêter ou l'annuler](#suivre-travail) · [Coder avec Atlas dans un dossier](#coder-dossier) · [Continuer la conversation sur un travail](#continuer-travail)
 
+<a name="ajouter-fonction"></a>
+### Demander une nouvelle fonction à Atlas
+
+Tu demandes une fonction dans la discussion. Atlas montre son plan, l'écrit avec l'IA de ton PC, l'essaie, puis te laisse l'installer.
+
+**Pourquoi ?** La fonction est un petit module à part. S'il est raté, le reste d'Atlas marche toujours, et une mise à jour ne l'efface pas.
+
+**Comment faire**
+
+- Écris « ajoute un minuteur à Atlas », puis appuie sur « Commencer ». Ou ouvre « Mes ajouts » et décris la fonction.
+- Atlas écrit la page, l'ouvre dans un cadre caché, remplit ses champs et appuie sur ses boutons. Si ça rate, il corrige : trois essais au plus. Garde la fenêtre d'Atlas ouverte.
+- « Essayer », puis « Installer » si elle te va. Elle arrive dans le menu « Assistant ».
+- Pour changer l'écran d'Atlas lui-même, prends « Modifier plutôt le programme » : il travaille alors sur une copie.
+
+**Exemple** : « Ajoute à Atlas un calculateur de TVA : prix hors taxe, taux, et le total ».
+
+**Conseil** : Demande une petite chose précise. Un module n'a ni Internet, ni accès à tes fichiers. L'essai automatique trouve les pannes, pas tous les mauvais calculs : vérifie avec un résultat que tu connais. Sur un PC sans carte graphique, l'écriture prend plusieurs minutes.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/ajouter-fonction.webp" alt="Capture : Demander une nouvelle fonction à Atlas" width="620">
+
+Voir aussi : [Ouvrir, changer ou enlever un ajout](#gerer-ajouts) · [Faire travailler Atlas sur son propre programme](#programme-atlas) · [Une IA dit « je ne peux pas » alors qu'Atlas sait le faire](#capacites-atlas)
+
+<a name="gerer-ajouts"></a>
+### Ouvrir, changer ou enlever un ajout
+
+« Mes ajouts » montre chaque fonction qu'Atlas s'est ajoutée, avec son état et ses boutons.
+
+**Pourquoi ?** Tu gardes la main : rien n'entre en service sans ton clic, et tout s'enlève.
+
+**Comment faire**
+
+- « Ouvrir » la lance, ou clique sur son nom dans le menu « Assistant ». Dans la discussion, « ouvre » suivi de son nom marche aussi.
+- « Changer… » demande une modification. La version en service reste jusqu'à ce que tu installes la nouvelle.
+- « Version d'avant » échange avec la précédente.
+- « Éteindre » l'enlève du menu sans rien effacer. « Supprimer » efface aussi ce qu'elle avait gardé.
+
+**Exemple** : « Changer… », puis « ajoute un bouton pause ».
+
+**Conseil** : Atlas se sert de tes ajouts installés comme exemples pour écrire les suivants.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/gerer-ajouts.webp" alt="Capture : Ouvrir, changer ou enlever un ajout" width="620">
+
+Voir aussi : [Demander une nouvelle fonction à Atlas](#ajouter-fonction) · [Voir et éteindre ce qu'Atlas a créé](#creations) · [Faire travailler Atlas sur son propre programme](#programme-atlas)
+
+<a name="capacites-atlas"></a>
+### Une IA dit « je ne peux pas » alors qu'Atlas sait le faire
+
+Atlas donne à toutes tes IA la même fiche de ce qu'il sait faire. Si l'une d'elles nie une de ces fonctions, il écrit « Correction d'Atlas » sous sa réponse.
+
+**Pourquoi ?** Une IA ne connaît que ce qu'elle a lu pendant son entraînement. Elle ne sait pas qu'elle tourne dans Atlas.
+
+**Comment faire**
+
+- Tu n'as rien à régler : la fiche suit chaque question, même si tu changes d'IA.
+- Suis l'indication écrite sous « Correction d'Atlas ».
+
+**Exemple** : Tu demandes « peux-tu te coder ? ». L'IA répond non. Atlas ajoute : écris « ajoute un minuteur à Atlas ».
+
+**Conseil** : Une petite IA peut encore se tromper. La fiche n'enlève pas les refus appris à l'entraînement : pour cela, change d'IA. Discuter ne change jamais ses poids.
+
+Voir aussi : [Demander une nouvelle fonction à Atlas](#ajouter-fonction) · [Le niveau : Normal, Non censuré ou Extrême](#non-censure)
+
 <a name="programme-atlas"></a>
 ### Faire travailler Atlas sur son propre programme
 
@@ -6405,7 +6467,8 @@ Atlas copie son programme dans tes Documents et travaille dans cette copie. L'At
 
 **Comment faire**
 
-- Dans « Confier un travail », ouvre « Le programme d'Atlas », puis « Créer la copie de travail ».
+- Dans la discussion, écris ce que tu veux changer, par exemple « ajoute-toi un bouton pour effacer ma question », puis « Commencer ». Si les tests échouent, Atlas corrige, deux fois au plus.
+- Ou dans « Confier un travail », ouvre « Le programme d'Atlas », puis « Créer la copie de travail ».
 - « Donner du travail à Atlas » prépare le formulaire : écris ce que tu veux changer.
 - « Tester » démarre la copie et lance tous ses tests, plusieurs minutes.
 - « Essayer » l'ouvre dans ton navigateur, avec des données vides.
@@ -6416,7 +6479,7 @@ Atlas copie son programme dans tes Documents et travaille dans cette copie. L'At
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/programme-atlas.webp" alt="Capture : Faire travailler Atlas sur son propre programme" width="620">
 
-Voir aussi : [Faire corriger une panne par Atlas](#corriger-panne) · [Installer ta version d'Atlas, ou revenir en arrière](#programme-installer) · [Coder avec Atlas dans un dossier](#coder-dossier) · [Voir l'avant et l'après d'un fichier](#avant-apres) · [Mettre Atlas à jour](#mises-a-jour)
+Voir aussi : [Demander une nouvelle fonction à Atlas](#ajouter-fonction) · [Faire corriger une panne par Atlas](#corriger-panne) · [Installer ta version d'Atlas, ou revenir en arrière](#programme-installer) · [Coder avec Atlas dans un dossier](#coder-dossier) · [Voir l'avant et l'après d'un fichier](#avant-apres) · [Mettre Atlas à jour](#mises-a-jour)
 
 <a name="corriger-panne"></a>
 ### Faire corriger une panne par Atlas
@@ -6453,7 +6516,7 @@ Toi seul peux installer une copie : Atlas n'a aucun outil pour le faire.
 - « Changements installés » permet de retirer ou de remettre un changement.
 - « Revenir à la version officielle » défait tout, au prochain démarrage.
 
-**Exemple** : Après une mise à jour officielle, « Reporter dans une copie neuve » remet tes changements dans la nouvelle version.
+**Exemple** : Une mise à jour officielle remplace ton programme modifié. Au démarrage suivant, Atlas reporte seul tes changements dans une copie neuve et la teste. Il te prévient si les mêmes lignes ont changé. Toi seul l'installes.
 
 **Conseil** : Si l'écran ne marche plus, ferme Atlas et lance REVENIR\_VERSION\_OFFICIELLE.bat dans son dossier. Tes discussions et tes données ne changent jamais.
 
@@ -7206,6 +7269,7 @@ Voir aussi : [Les plugins d'Atlas](#plugins) · [La case Plugins](#connecteurs-c
 | [ACEE](#acee) | Partie d'Atlas qui raisonne avec des faits et des règles, sans modèle de langage. |
 | [Adresse IP (IPv4)](#adresse-ip) | Numéro d'un appareil sur un réseau, par exemple 192.168.1.20. |
 | [Agent](#creer-discussion) | Spécialiste décrit par un texte, avec ses skills, son IA et ses droits. Tu peux lui parler ou lui confier un travail. |
+| [Ajout](#ajouter-fonction) | Fonction écrite par Atlas à ta demande, dans un petit module à part que tu installes, éteins ou supprimes. |
 | [Anneau orange ou rouge](#neural-live-couleurs) | Dans Neural Live, un travail qui attend (orange) ou qui est bloqué (rouge). La raison est dans la fiche de l'élément. |
 | [ANRE](#dnge-anre) | Partie d'Atlas qui invente et compare de petites architectures de réseaux. |
 | [API](#cle-hebergeur) | Porte d'entrée qui permet à deux programmes de se parler. |

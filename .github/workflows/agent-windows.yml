@@ -7,6 +7,9 @@ on:
     branches: ["claude/**"]
     paths:
       - "Atlas_Transfert_Claude/atlas/agent*.py"
+      - "Atlas_Transfert_Claude/atlas/ajouts.py"
+      - "Atlas_Transfert_Claude/atlas/static/ajouts.js"
+      - "outils/essai_ajouts.py"
       - "Atlas_Transfert_Claude/atlas/archives.py"
       - "Atlas_Transfert_Claude/atlas/avis.py"
       - "Atlas_Transfert_Claude/atlas/coffre.py"
@@ -71,6 +74,11 @@ jobs:
             python -m unittest tests.test_site_web
             if ($LASTEXITCODE -ne 0) { exit 1 }
           }
+      - name: Mes ajouts, dans Edge
+        if: always()
+        env:
+          PYTHONUTF8: "1"
+        run: python outils/essai_ajouts.py
       - name: Coffre, notification et Edge
         if: always()
         env:

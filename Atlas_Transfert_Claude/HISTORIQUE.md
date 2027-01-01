@@ -6,6 +6,22 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.89.0 : Atlas s'ajoute des fonctions à ta demande
+
+- **Dans la discussion** : « ajoute un minuteur à Atlas » montre un petit plan et un bouton « Commencer ». Rien ne démarre avant.
+- **Un module à part** : l'IA du PC écrit une page autonome, rangée avec les données. Elle tourne dans un cadre isolé, sans Internet, sans tes fichiers et sans le jeton d'Atlas.
+- **Essai automatique** : Atlas l'ouvre dans un cadre caché, remplit ses champs et appuie sur ses boutons. Une erreur, un champ jamais lu, un bouton relié à rien ou une boucle sans fin revient à l'IA, trois essais au plus.
+- **« Mes ajouts »** : essayer, installer, ouvrir, changer, version d'avant, éteindre, supprimer. Les ajouts allumés sont dans le menu « Assistant ».
+- **Exemples gardés** : un ajout installé sert de modèle au suivant qui lui ressemble.
+- **Le programme lui-même** : une demande qui touche à l'écran d'Atlas part sur une copie, avec tous les tests. S'ils échouent, Atlas corrige, deux fois au plus.
+- **Après une mise à jour** : les changements du programme qu'elle a remplacés sont reportés seuls dans une copie neuve, puis testés. Un conflit est annoncé.
+- **Une fiche pour toutes les IA** : chacune reçoit la liste de ce qu'Atlas sait faire. Si elle nie une de ces fonctions, « Correction d'Atlas » l'écrit sous la réponse.
+- **Questions sur lui-même** : « peux-tu t'auto-évoluer ? » ou « peux-tu te coder ? » reçoivent l'état réel d'Atlas.
+
+Limites : l'essai automatique trouve les pannes, pas tous les mauvais calculs. Une petite IA peut échouer. L'essai demande que la fenêtre d'Atlas soit ouverte. Un ajout n'a accès ni à Internet, ni aux fichiers.
+
+Code : `atlas/ajouts.py`, `atlas/capacites.py`, `atlas/programme.py`, `atlas/static/ajouts.js`. Tests : `tests/test_ajouts.py`, `tests/test_capacites.py`, `tests/test_programme.py`, `outils/essai_ajouts.py`. Mode d'emploi : fiches « Demander une nouvelle fonction à Atlas », « Ouvrir, changer ou enlever un ajout » et « Une IA dit « je ne peux pas » alors qu'Atlas sait le faire ».
+
 ## Nouveau v0.88.0 : tes fichiers lus en entier, dans tous les formats
 
 - **Lecture complète** : un fichier trop long pour l'IA est lu partie par partie, jusqu'à la fin. Atlas montre la partie en cours et le temps restant. Arrêtée, la lecture reprend où elle en était. Pour une question précise, il cherche dans tout le fichier et donne seulement les bons passages.

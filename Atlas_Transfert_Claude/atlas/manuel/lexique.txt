@@ -3,6 +3,7 @@
 ACEE | Partie d'Atlas qui raisonne avec des faits et des règles, sans modèle de langage. | acee
 Adresse IP (IPv4) | Numéro d'un appareil sur un réseau, par exemple 192.168.1.20. | adresse-ip
 Agent | Spécialiste décrit par un texte, avec ses skills, son IA et ses droits. Tu peux lui parler ou lui confier un travail. | creer-discussion
+Ajout | Fonction écrite par Atlas à ta demande, dans un petit module à part que tu installes, éteins ou supprimes. | ajouter-fonction
 Anneau orange ou rouge | Dans Neural Live, un travail qui attend (orange) ou qui est bloqué (rouge). La raison est dans la fiche de l'élément. | neural-live-couleurs
 ANRE | Partie d'Atlas qui invente et compare de petites architectures de réseaux. | dnge-anre
 API | Porte d'entrée qui permet à deux programmes de se parler. | cle-hebergeur

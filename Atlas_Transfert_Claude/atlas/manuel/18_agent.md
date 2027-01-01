@@ -58,14 +58,52 @@ Comment: Ouvre un travail, puis « Avant et après ». | Clique sur un fichier p
 Exemple: « modifié · calcul.py +1 −1 » : une ligne remplacée par une autre.
 Conseil: Les fichiers changés par une commande y sont aussi, et s'annulent comme les autres. Seuls les très gros dossiers, au-delà de 500 Mo, ne sont pas copiés en entier : Atlas le dit.
 
+## ajouter-fonction | Demander une nouvelle fonction à Atlas
+ouvre: extras-open
+fenetre: extras-dialog
+reglages: extras-goal
+saisie: extras-goal=Un minuteur avec trois durées et un son à la fin
+montre: #extras-form
+questions: atlas peut-il s'ajouter une fonction ; atlas peut-il se coder tout seul ; est-ce qu'atlas peut s'auto-évoluer ; demander une nouvelle fonction ; ajouter un minuteur à atlas
+mots: ajout fonction autocoder auto-évoluer auto-programmer module nouveauté créer coder
+voir: gerer-ajouts programme-atlas capacites-atlas
+Tu demandes une fonction dans la discussion. Atlas montre son plan, l'écrit avec l'IA de ton PC, l'essaie, puis te laisse l'installer.
+Pourquoi: La fonction est un petit module à part. S'il est raté, le reste d'Atlas marche toujours, et une mise à jour ne l'efface pas.
+Comment: Écris « ajoute un minuteur à Atlas », puis appuie sur « Commencer ». Ou ouvre « Mes ajouts » et décris la fonction. | Atlas écrit la page, l'ouvre dans un cadre caché, remplit ses champs et appuie sur ses boutons. Si ça rate, il corrige : trois essais au plus. Garde la fenêtre d'Atlas ouverte. | « Essayer », puis « Installer » si elle te va. Elle arrive dans le menu « Assistant ». | Pour changer l'écran d'Atlas lui-même, prends « Modifier plutôt le programme » : il travaille alors sur une copie.
+Exemple: « Ajoute à Atlas un calculateur de TVA : prix hors taxe, taux, et le total ».
+Conseil: Demande une petite chose précise. Un module n'a ni Internet, ni accès à tes fichiers. L'essai automatique trouve les pannes, pas tous les mauvais calculs : vérifie avec un résultat que tu connais. Sur un PC sans carte graphique, l'écriture prend plusieurs minutes.
+
+## gerer-ajouts | Ouvrir, changer ou enlever un ajout
+ouvre: extras-open
+fenetre: extras-dialog
+montre: #extras-list
+questions: où sont mes ajouts ; éteindre une fonction ajoutée ; supprimer un ajout d'atlas ; changer une fonction ajoutée ; revenir à la version d'avant d'un ajout
+mots: ajout liste éteindre rallumer supprimer changer version avant
+voir: ajouter-fonction creations programme-atlas
+« Mes ajouts » montre chaque fonction qu'Atlas s'est ajoutée, avec son état et ses boutons.
+Pourquoi: Tu gardes la main : rien n'entre en service sans ton clic, et tout s'enlève.
+Comment: « Ouvrir » la lance, ou clique sur son nom dans le menu « Assistant ». Dans la discussion, « ouvre » suivi de son nom marche aussi. | « Changer… » demande une modification. La version en service reste jusqu'à ce que tu installes la nouvelle. | « Version d'avant » échange avec la précédente. | « Éteindre » l'enlève du menu sans rien effacer. « Supprimer » efface aussi ce qu'elle avait gardé.
+Exemple: « Changer… », puis « ajoute un bouton pause ».
+Conseil: Atlas se sert de tes ajouts installés comme exemples pour écrire les suivants.
+
+## capacites-atlas | Une IA dit « je ne peux pas » alors qu'Atlas sait le faire
+questions: pourquoi l'ia dit qu'elle ne peut pas ; qwen refuse ce qu'atlas sait faire ; l'ia ne connaît pas les fonctions d'atlas ; que veut dire correction d'atlas
+mots: refuse incapable qwen gemma modèle capacités connaître correction nie
+voir: ajouter-fonction non-censure
+Atlas donne à toutes tes IA la même fiche de ce qu'il sait faire. Si l'une d'elles nie une de ces fonctions, il écrit « Correction d'Atlas » sous sa réponse.
+Pourquoi: Une IA ne connaît que ce qu'elle a lu pendant son entraînement. Elle ne sait pas qu'elle tourne dans Atlas.
+Comment: Tu n'as rien à régler : la fiche suit chaque question, même si tu changes d'IA. | Suis l'indication écrite sous « Correction d'Atlas ».
+Exemple: Tu demandes « peux-tu te coder ? ». L'IA répond non. Atlas ajoute : écris « ajoute un minuteur à Atlas ».
+Conseil: Une petite IA peut encore se tromper. La fiche n'enlève pas les refus appris à l'entraînement : pour cela, change d'IA. Discuter ne change jamais ses poids.
+
 ## programme-atlas | Faire travailler Atlas sur son propre programme
 montre: #program-panel
-questions: atlas peut-il modifier son propre programme ; améliorer atlas ; ajouter une fonction à atlas ; atlas travaille sur lui-même ; copie de travail d'atlas
+questions: atlas peut-il modifier son propre programme ; améliorer atlas ; changer l'écran d'atlas ; atlas travaille sur lui-même ; copie de travail d'atlas
 mots: programme atlas lui-même améliorer modifier fonction copie source évoluer
-voir: corriger-panne programme-installer coder-dossier avant-apres mises-a-jour
+voir: ajouter-fonction corriger-panne programme-installer coder-dossier avant-apres mises-a-jour
 Atlas copie son programme dans tes Documents et travaille dans cette copie. L'Atlas que tu utilises ne bouge pas.
 Pourquoi: Un programme qui se modifie en marche peut se casser. La copie permet d'essayer sans risque pour ton Atlas.
-Comment: Dans « Confier un travail », ouvre « Le programme d'Atlas », puis « Créer la copie de travail ». | « Donner du travail à Atlas » prépare le formulaire : écris ce que tu veux changer. | « Tester » démarre la copie et lance tous ses tests, plusieurs minutes. | « Essayer » l'ouvre dans ton navigateur, avec des données vides.
+Comment: Dans la discussion, écris ce que tu veux changer, par exemple « ajoute-toi un bouton pour effacer ma question », puis « Commencer ». Si les tests échouent, Atlas corrige, deux fois au plus. | Ou dans « Confier un travail », ouvre « Le programme d'Atlas », puis « Créer la copie de travail ». | « Donner du travail à Atlas » prépare le formulaire : écris ce que tu veux changer. | « Tester » démarre la copie et lance tous ses tests, plusieurs minutes. | « Essayer » l'ouvre dans ton navigateur, avec des données vides.
 Exemple: « Ajoute un bouton pour effacer le texte de ma question ».
 Conseil: Demande une petite chose à la fois. Le programme d'Atlas est grand : une IA de moins de 14 milliards de paramètres s'y perd vite.
 
@@ -89,7 +127,7 @@ mots: installer version modifiée officielle retour arrière retirer remettre re
 voir: programme-atlas mises-a-jour sauvegarder
 Toi seul peux installer une copie : Atlas n'a aucun outil pour le faire.
 Comment: « Installer… » s'active quand la copie est testée, et essayée si l'écran change. Relis les lignes, puis confirme. | Ferme Atlas et rouvre-le : il sauvegarde l'ancienne version, pose la nouvelle et la contrôle. Si elle ne démarre pas, il remet l'ancienne. | « Changements installés » permet de retirer ou de remettre un changement. | « Revenir à la version officielle » défait tout, au prochain démarrage.
-Exemple: Après une mise à jour officielle, « Reporter dans une copie neuve » remet tes changements dans la nouvelle version.
+Exemple: Une mise à jour officielle remplace ton programme modifié. Au démarrage suivant, Atlas reporte seul tes changements dans une copie neuve et la teste. Il te prévient si les mêmes lignes ont changé. Toi seul l'installes.
 Conseil: Si l'écran ne marche plus, ferme Atlas et lance REVENIR_VERSION_OFFICIELLE.bat dans son dossier. Tes discussions et tes données ne changent jamais.
 
 ## travail-a-blanc | Essayer un travail à blanc

@@ -66,6 +66,9 @@ class Plus:
         self.agent.allowed = lambda: state.evolutive.mode != "strict"
         self.agent.extras += [self._google_tools, self._browser_tools, self._pc_tools]
         self.programme = Programme(path, self.agent, state.activity, self.notices.add)      # v0.63.0 : Atlas travaille sur une copie de lui-même
+        from .ajouts import Ajouts
+        self.ajouts = Ajouts(path, state.share, self._coder, state.activity, self.notices.add)                # v0.89.0 : fonctions ajoutées à la demande
+        self.ajouts.allowed = lambda: state.evolutive.mode != "strict"
         self.agent.extras.append(self.programme.tools)
         self.agent.folder_ready = self.programme.guide
         self.agent.on_end.append(self._learn)
@@ -101,6 +104,7 @@ class Plus:
         self.tasks.close()
         self.savoir.close()
         self.programme.close()
+        self.ajouts.close()
         self.phone.close()
         self.plugins.close()
         self.sorter.close()
@@ -115,6 +119,10 @@ class Plus:
             while halted():
                 if self.closing.wait(5):
                     return
+            try:
+                self.programme.recover()               # v0.89.0 : changements emportés par une mise à jour
+            except (OSError, ValueError, RuntimeError) as exc:
+                self.state.activity.say("erreur", f"Report des changements : {exc}")
             try:
                 if self.state.engine.tags():
                     self.agent.resume_all()
@@ -236,6 +244,13 @@ class Plus:
         done = [s["tool"] for s in data["steps"] if s["state"] == "faite" and s["tool"] != "question"]
         tool = self.reflexes.predict("outil", self.reflexes.features(data["goal"], [done[-1] if done else "(début)"]))
         return f"CONSEIL D'UN RÉSEAU D'ATLAS : l'action suivante est souvent « {tool} »." if tool else ""
+
+    def _coder(self):
+        """L'IA que la personne, ou Atlas, a choisie pour écrire du code."""
+        try:
+            return self.state.router.route("", domain="programmation")["model"]
+        except Exception:
+            return "auto"
 
     def _model(self, goal):
         try:
@@ -373,6 +388,8 @@ class Plus:
             return self.agent.detail(q.get("id", ""))
         if path == "agent/diff":
             return self.agent.diff(q.get("id", ""))
+        if path == "ajouts":
+            return self.ajouts.view()
         if path == "programme":
             return self.programme.view()
         if path == "programme/diff":
@@ -423,7 +440,7 @@ class Plus:
         return self.programme.repair(error, row["title"], self.state.journaux.report(error)["text"])
 
     def post(self, path, d):
-        a, t, r, g = self.agent, self.tasks, self.reflexes, self.google
+        a, t, r, g, m = self.agent, self.tasks, self.reflexes, self.google, self.ajouts
         rid, tid = str(d.get("id", "")), str(d.get("task", ""))
         actions = {
             "agent/start": lambda: a.start(d.get("goal"), d.get("folder"), d.get("rights"), d.get("plan"), agent=d.get("agent", ""), cut=d.get("cut") or (), blank=d.get("blank") is True),
@@ -434,6 +451,10 @@ class Plus:
             "programme/repair": lambda: self.repair(rid), "programme/test": lambda: self.programme.test(rid), "programme/stop": lambda: self.programme.halt(), "programme/try": lambda: self.programme.trial(rid), "programme/try/stop": lambda: self.programme.trial_stop(),
             "programme/install": lambda: self.programme.install(rid, d.get("digest")), "programme/cancel": lambda: self.programme.cancel_install(), "programme/official": lambda: self.programme.official(),
             "programme/withdraw": lambda: self.programme.withdraw(rid), "programme/reapply": lambda: self.programme.reapply(rid), "programme/delete": lambda: self.programme.delete(rid),
+            "programme/evolve": lambda: self.programme.evolve(d.get("goal")),
+            "ajouts/start": lambda: m.start(d.get("goal"), rid), "ajouts/report": lambda: m.report(rid, d.get("digest"), d.get("problems")), "ajouts/stop": lambda: m.stop(rid),
+            "ajouts/open": lambda: m.open(rid, d.get("draft") is True, d.get("trial") is True, d.get("dark") is True), "ajouts/write": lambda: m.write(rid, d.get("data")), "ajouts/ask": lambda: m.question(rid, d.get("text")),
+            "ajouts/install": lambda: m.install(rid, d.get("digest")), "ajouts/discard": lambda: m.discard(rid), "ajouts/switch": lambda: m.switch(rid, d.get("on")), "ajouts/back": lambda: m.back(rid), "ajouts/delete": lambda: m.delete(rid),
             "agent/judge": lambda: a.judge(rid, d.get("good") is True, d.get("note", "")),
             "agent/method/delete": lambda: (self.methods.delete(rid), self.get("agent", {}))[1],
             "agent/method/skill": lambda: self.make_skill(rid),

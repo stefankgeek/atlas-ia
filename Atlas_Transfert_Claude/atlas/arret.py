@@ -22,6 +22,8 @@ def running(state):
         out["Apprentissage web"] = state.learner.cancel_cycle.set
     if state.skill_select.index.running:
         out["Indexation des skills"] = state.skill_select.index.halt
+    if state.plus.ajouts.running:
+        out["Mes ajouts"] = state.plus.ajouts.halt
     if state.plus.plugins.job["active"]:
         out["Installation d'un plugin"] = state.plus.plugins.stop_job
     if state.studio.active:

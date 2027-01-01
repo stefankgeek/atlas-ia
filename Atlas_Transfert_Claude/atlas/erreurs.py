@@ -26,7 +26,7 @@ MAX_BLOCK = 3                          # fiches jointes à une réponse
 DEFAULT = {"enabled": True, "learn": True, "every_hours": 1, "start_hour": 0, "end_hour": 0}
 TASK = ('Tu es Atlas, une IA locale. Réponds UNIQUEMENT par un objet JSON : {"answer": "réponse exacte et courte en français"}. '
         "Si tu n'es pas sûr, dis-le dans la réponse.")
-OTHER = ("pcb", "pcb_offer", "pcb_ask", "creation", "task_offer", "vision_offer")      # une carte d'Atlas, pas une réponse
+OTHER = ("pcb", "pcb_offer", "pcb_ask", "creation", "task_offer", "ajout_offer", "vision_offer")      # une carte d'Atlas, pas une réponse
 
 # ---------------------------------------------------------------- lire une correction
 _Q = "['’ ]?"

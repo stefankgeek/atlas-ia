@@ -65,15 +65,14 @@ un premier examen et lancer une première leçon. Rien ne démarre sans un clic,
 
 La liste complète, écran par écran : [toutes les fonctions d'Atlas](docs/FONCTIONS.md).
 
-## Nouveautés de la 0.88 (expérimentale)
+## Nouveautés de la 0.89 (expérimentale)
 
-- **[Tes longs fichiers lus en entier](docs/MANUEL.md#lire-en-entier)** : Atlas les fait lire partie par partie, jusqu'à la fin, et dit ce qu'il a lu.
-- **[Tous les formats acceptés](docs/MANUEL.md#formats-fichiers)** : e-mails, bases de données, sons, et même un format inconnu, dont il tire les textes lisibles.
-- **[Toi qui choisis les tailles](docs/MANUEL.md#taille-fichiers)** : fichiers, dossiers et import dans la mémoire, avec « Sans limite ».
-- **[Tout reprendre en entier](docs/MANUEL.md#tout-reprendre)** : un seul bouton refait documents, fiches, sites, apprentissage web et index, puis met les doublons de côté.
-- **[Tes PC reliés aident](docs/MANUEL.md#apprendre-pc)** à écrire les fiches, si tu coches la case.
+- **[Atlas s'ajoute des fonctions](docs/MANUEL.md#ajouter-fonction)** : écris « ajoute un minuteur à Atlas ». Il montre son plan, écrit un module à part, l'essaie et se corrige. Toi seul l'installes.
+- **[Mes ajouts](docs/MANUEL.md#gerer-ajouts)** : chaque fonction ajoutée s'ouvre, se change, s'éteint ou se supprime. Une mise à jour ne les efface pas, et ceux qui marchent servent d'exemple.
+- **[Toutes les IA connaissent Atlas](docs/MANUEL.md#capacites-atlas)** : elles reçoivent la même fiche. Si l'une dit « je ne peux pas » à tort, Atlas corrige dessous.
+- **[Changer le programme depuis la discussion](docs/MANUEL.md#programme-atlas)** : Atlas travaille sur une copie, la teste, et reporte tes changements après une mise à jour.
 
-Versions d'avant : [résumé de la 0.64 à la 0.87](docs/ANCIENNES_NOUVEAUTES.md) et [historique complet](Atlas_Transfert_Claude/HISTORIQUE.md).
+Versions d'avant : [résumé de la 0.64 à la 0.88](docs/ANCIENNES_NOUVEAUTES.md) et [historique complet](Atlas_Transfert_Claude/HISTORIQUE.md).
 
 ## Quelle IA pour ton PC ?
 

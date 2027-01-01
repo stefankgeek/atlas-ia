@@ -32,7 +32,7 @@ function write(box,text){
   });
 }
 const bottom=()=>{const m=$("messages");m.scrollTop=m.scrollHeight};
-function bubble(m){const b=el("div","msg "+(m.role==="user"?"user":"atlas"));write(b,m.content);if(m.metadata?.task_offer)b.append(el("p","empty","Le bouton « Programmer » est sur ton PC, dans cette conversation."));return b}
+function bubble(m){const b=el("div","msg "+(m.role==="user"?"user":"atlas"));write(b,m.content);if(m.metadata?.ajout_offer)b.append(el("p","empty","La suite est sur ton PC, dans cette conversation."));if(m.metadata?.task_offer)b.append(el("p","empty","Le bouton « Programmer » est sur ton PC, dans cette conversation."));return b}
 async function openChat(id){
   st.chat=Number(id)||0;const rows=st.chat?await api("/api/messages?id="+st.chat):[];
   $("messages").replaceChildren(...(rows.length?rows.map(bubble):[el("p","empty","Écris ta demande. C'est ton PC qui répond, avec ton IA.")]));bottom();

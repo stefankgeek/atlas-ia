@@ -28,6 +28,7 @@ L'objectif de fond reste un cerveau neuronal local, réparti entre les appareils
 | `atlas/parc/`, `cluster.py` | Mini-datacenter et PC reliés |
 | `atlas/vault.py` | Sauvegardes sur disques et NAS |
 | `atlas/plugins.py`, `plugin_*.py`, `mcp.py` | Plugins : catalogue (`outils/catalogue_plugins.py`), installation, choix, connecteurs |
+| `atlas/ajouts.py`, `capacites.py`, `programme.py` | Fonctions ajoutées à la demande (modules isolés), fiche donnée à toutes les IA, copie de travail du programme |
 | `atlas/online.py`, `connexions/` | IA en ligne facultatives |
 | `atlas/updater.py`, `verification.py` | Mise à jour et contrôle de l'essentiel |
 | `../bureau/` | Fenêtre Windows (Tauri) |

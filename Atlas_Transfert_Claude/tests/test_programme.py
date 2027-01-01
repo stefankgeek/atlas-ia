@@ -293,6 +293,56 @@ class ProgrammeTests(unittest.TestCase):
             self.p.repair("err1", "x", "y")
         self.assertEqual((self.p.view()["copies"], (self.home / "copie").exists()), ([], False))
 
+    def test_tests_rates_atlas_corrige_deux_fois(self):
+        told = []
+        _, run, folder, _ = self.repair()
+
+        def tell(rid, text):
+            told.append(text)
+            run.data["state"] = "en_cours"
+        self.agent.tell = tell
+        self.edit(folder, "n * 2", "n * 9")
+        states = [self.finish(run)["state"] for _ in range(3)]
+        self.assertEqual((states, len(told)), (["travail", "travail", "ratée"], 2))
+        self.assertIn("tests complets", told[0])
+
+    def test_changement_demande_dans_la_discussion(self):
+        self.repair()                                           # prépare le faux agent
+        self.agent.runs["r0"].data["state"] = "arrete"
+        with patch.object(self.p, "_place", lambda folder: self.home / "autre"):
+            view = self.p.evolve("Ajoute un bouton pour effacer la question")
+        self.assertEqual((view["repairs"][0]["title"], view["repairs"][0]["error"]), ("Ajoute un bouton pour effacer la question", ""))
+        with self.assertRaises(ValueError):
+            self.p.evolve("x")
+
+    def test_report_apres_une_mise_a_jour(self):
+        cid, folder = self.create()
+        self.edit(folder, "# milieu", "# mieux")
+        self.p.test(cid)
+        self.p.thread.join(60)
+        view = self.p.view()["copies"][0]
+        self.p.install(cid, view["digest"])
+        old = (self.app / "atlas" / "outil.py").read_bytes()
+        (self.app / "atlas" / "outil.py").write_bytes((folder / "atlas" / "outil.py").read_bytes())
+        programme.updater.drop_local(self.app)
+        self.assertEqual(self.p.history()[0]["state"], "applique")
+        self.assertIsNone(self.p.recover())                     # toujours en service : rien à reporter
+        (self.app / "atlas" / "outil.py").write_bytes(old)      # la mise à jour remet le fichier officiel
+        with patch("atlas.programme.__version__", "9.9"), patch.object(self.p, "_place", lambda f: self.home / "report"):
+            new = self.p.recover()
+            self.p.thread.join(60)
+            self.assertIsNone(self.p.recover())                 # une seule fois
+        self.assertIn("# mieux", (self.home / "report" / "atlas" / "outil.py").read_text(encoding="utf-8"))
+        self.assertTrue(self.p.get(new)["tested"]["ok"])
+        self.assertIn("# milieu", self.tool())                  # rien n'est installé
+
+    def test_un_changement_retire_n_est_pas_reporte(self):
+        self.p.data["changes"] = [{"id": "a" * 12, "title": "t", "at": 1, "version": "1", "goals": [], "files": [], "tests": "", "applied": True, "seen": programme.__version__}]
+        with patch.object(self.p, "_state", lambda *a: "retire"):
+            self.p.history()
+            with patch("atlas.programme.__version__", "9.9"):
+                self.assertIsNone(self.p.recover())
+
     def test_outil_de_l_agent(self):
         from atlas.agent_outils import Folder, ToolError
         cid, folder = self.create()
