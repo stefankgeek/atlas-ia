@@ -46,7 +46,7 @@ voir: creer-discussion essayer-fiche creer-agent evolution-skills
 Un formulaire pour écrire ta propre fiche, en texte simple.
 Comment: Choisis « Type » : skill pour une méthode, agent pour un spécialiste. | « Partir d'un modèle » remplit un exemple à adapter. | Donne un nom normal, comme « Relecture de devis » : Atlas l'écrit sans accents ni espaces. | Dans « Ce qu'il fait, et quand l'utiliser », reprends les mots que tu emploies. | Écris les étapes, puis appuie sur « Ajouter à Atlas ».
 Exemple: Le modèle « Relecteur de documents » contrôle l'orthographe, les dates et les calculs.
-Conseil: Les tests sont facultatifs : une question par ligne, puis => et les mots attendus. Ils servent au bouton « Améliorer » d'un skill.
+Conseil: Les tests sont facultatifs : une question par ligne, puis => et les mots attendus. Ils servent au bouton « Améliorer » d'un skill. Écris-en au moins quatre : un sur quatre est alors mis de côté pour l'examen.
 
 ## creer-agent | Les skills, l'IA et les droits d'un agent
 reglages: skill-model
@@ -100,11 +100,24 @@ Conseil: Tout arrive éteint, et les programmes d'une archive ne sont jamais cop
 reglages: evo-level evo-hours evo-studio
 questions: atlas crée ses skills ; niveau d'autonomie des skills ; amélioration automatique
 mots: évolution autonomie proposer semi auto brouillon
-voir: autonomie-skills demander-skill skill-creer explorateur-fiches
+voir: variantes-skill autonomie-skills demander-skill skill-creer explorateur-fiches
 Atlas peut proposer de lui-même de nouveaux skills et améliorer les tiens d'après leurs tests. Chaque version est gardée.
 Comment: « Proposer » : tu valides chaque brouillon. | « Semi-auto » : activé seulement si les tests passent. | « Auto » : tout est activé et amélioré à l'intervalle choisi. | La case « Studio » propose un skill après chaque projet réussi. | L'Explorateur web en tire aussi de ses lectures, avec leurs sources. | Appuie sur « Enregistrer ».
 Exemple: « Semi-auto » avec une amélioration toutes les 24 heures est un bon départ.
 Conseil: Ce réglage ne concerne pas ce que tu demandes toi-même : cela s'ajoute d'un clic. Le délai en heures ne sert qu'en mode « Auto ».
+
+## variantes-skill | Les variantes d'un skill
+ouvre: skills-open
+fenetre: skills-dialog
+montre: #skill-variants-panel
+questions: améliorer un skill ; revoir les essais d'amélioration ; choisir une autre variante d'un skill ; pourquoi mon skill n'est pas amélioré ; questions mises de côté
+mots: variante variantes améliorer amélioration essai note test examen mise de côté repartir
+voir: evolution-skills skill-creer
+Quand Atlas améliore un skill, il garde chaque essai et peut repartir de n'importe lequel.
+Pourquoi: Repartir toujours de la dernière version mène vite à une impasse. Un essai moyen peut ouvrir une meilleure voie.
+Comment: Donne au moins quatre tests à ton skill. | Appuie sur « Améliorer ». | « Variantes » montre les essais, avec leurs notes. | « Utiliser » met une variante en service : l'ancienne fiche reste dans « Versions ».
+Exemple: 90 % aux tests mais 20 % aux questions mises de côté : la fiche a appris ses tests par cœur. Atlas ne la met pas en service.
+Conseil: Douze variantes au plus par skill. Si tu changes les tests ou l'IA, les anciennes notes ne se comparent plus : c'est écrit sur la variante. Avec moins de quatre tests, rien n'est mis de côté.
 
 ## demander-skill | Demander un skill ou un agent à Atlas
 reglages: create-kind evo-request

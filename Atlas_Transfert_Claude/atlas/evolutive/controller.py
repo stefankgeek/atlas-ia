@@ -187,6 +187,8 @@ class Evolutive:
             self.config["teacher"] = data["teacher"] is True
         if "teacher_model" in data:
             self.config["teacher_model"] = str(data["teacher_model"])[:100]
+        if "anre_familles" in data:
+            self.store.set_meta("anre_familles", data["anre_familles"] is True)
         if "auto_categories" in data:
             cats = [c for c in data["auto_categories"] if c in ("courte", "longue")]
             self.config["auto_categories"] = cats

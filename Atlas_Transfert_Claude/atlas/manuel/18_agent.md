@@ -62,12 +62,25 @@ Conseil: Les fichiers changés par une commande y sont aussi, et s'annulent comm
 montre: #program-panel
 questions: atlas peut-il modifier son propre programme ; améliorer atlas ; ajouter une fonction à atlas ; atlas travaille sur lui-même ; copie de travail d'atlas
 mots: programme atlas lui-même améliorer modifier fonction copie source évoluer
-voir: programme-installer coder-dossier avant-apres mises-a-jour
+voir: corriger-panne programme-installer coder-dossier avant-apres mises-a-jour
 Atlas copie son programme dans tes Documents et travaille dans cette copie. L'Atlas que tu utilises ne bouge pas.
 Pourquoi: Un programme qui se modifie en marche peut se casser. La copie permet d'essayer sans risque pour ton Atlas.
 Comment: Dans « Confier un travail », ouvre « Le programme d'Atlas », puis « Créer la copie de travail ». | « Donner du travail à Atlas » prépare le formulaire : écris ce que tu veux changer. | « Tester » démarre la copie et lance tous ses tests, plusieurs minutes. | « Essayer » l'ouvre dans ton navigateur, avec des données vides.
 Exemple: « Ajoute un bouton pour effacer le texte de ma question ».
 Conseil: Demande une petite chose à la fois. Le programme d'Atlas est grand : une IA de moins de 14 milliards de paramètres s'y perd vite.
+
+## corriger-panne | Faire corriger une panne par Atlas
+ouvre: journals-open
+fenetre: journals-dialog
+montre: #journals-list .journal-row
+questions: atlas peut-il corriger ses bugs ; corriger une erreur du journal ; préparer une correction ; atlas se corrige tout seul ; réparer un bug d'atlas
+mots: corriger correction bug panne erreur journal copie test auto-modification code
+voir: journaux-erreurs programme-atlas programme-installer
+À partir d'une erreur de ses journaux, Atlas cherche la cause dans une copie de son programme, la corrige et la teste.
+Pourquoi: Tu n'as pas à recopier l'erreur, et ton Atlas ne bouge pas.
+Comment: Dans « Journaux », « Erreurs et bugs », appuie sur « Préparer une correction ». | Atlas fait une copie neuve et y travaille. Il te demande ton accord avant de lancer des commandes. | S'il a changé quelque chose, tous les tests partent seuls : plusieurs minutes. | « À relire », dans « Le programme d'Atlas » : lis les lignes changées, puis « Installer… » si elles te vont. | « Pas réussie » : tu peux recommencer. L'essai suivant sait ce qui a raté.
+Exemple: « Page : KeyError », vue cinq fois. Atlas lit le fichier nommé, corrige la ligne et ajoute un test.
+Conseil: Le bouton est là pour « Bug d'Atlas » et « Bug de l'écran » seulement. Une correction à la fois. Une IA locale échoue souvent à ce travail : prends-en une de plus de 14 milliards de paramètres. Des tests réussis ne prouvent pas que la panne est réglée.
 
 ## programme-installer | Installer ta version d'Atlas, ou revenir en arrière
 montre: #program-panel .program-copy

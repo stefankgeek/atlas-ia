@@ -271,6 +271,39 @@ class TestNeural(unittest.TestCase):
         hashes = [r["hash"] for r in self.s.rows("SELECT hash FROM archs")]
         self.assertEqual(len(hashes), len(set(hashes)))      # jamais deux fois la même expérience
         self.assertTrue(self.s.rows("SELECT * FROM experiments WHERE engine='anre'"))
+        self.assertTrue(a.summary()["familles"])
+        self.s.set_meta("anre_familles", False)             # l'ancienne recherche reste disponible
+        self.assertEqual(len(a.generation("addition", size=2, steps=20, seed=3)["evaluated"]), 2)
+
+    def test_croisement_note_ses_deux_parents(self):
+        from unittest.mock import patch
+        from atlas.evolutive import familles
+        from atlas.evolutive.anre import ANRE
+        a = ANRE(self.s, self.dnge)
+        self.s.set_meta("anre_familles", True)
+        a.generation("addition", steps=10, seed=1)
+        with patch.object(familles, "MIX", 1):
+            a.generation("addition", size=3, steps=10, seed=2)
+        rows = self.s.rows("SELECT parent, fitness FROM archs WHERE mutation='croisement'")
+        self.assertTrue(rows)
+        for r in rows:
+            self.assertNotEqual(r["parent"], json.loads(r["fitness"])["parent2"])
+
+    def test_un_agrandissement_est_confirme(self):
+        from unittest.mock import patch
+        from atlas.evolutive import dnge
+        made = self.dnge.create_for("addition", candidates=dnge.templates(dnge.tasks_data.get("addition"))[:1], steps=5)
+        real, marks = self.dnge.train, iter([.9, .0, .0])
+
+        def train(spec, task, **kw):                       # le premier essai brille, les deux suivants non
+            model, spec, m = real(spec, task, **{**kw, "steps": 1})
+            m["validation"] = next(marks)
+            return model, spec, m
+        with patch.object(self.dnge, "train", train), patch.object(dnge, "exact_accuracy", return_value=1.0):
+            r = self.dnge.grow("addition")
+        self.assertFalse(r["accepted"])
+        self.assertEqual(r["after"]["confirmation"], [1, 3])
+        self.assertEqual(self.dnge.active("addition")["id"], made["id"])
 
 
 @unittest.skipUnless(HAS_PSUTIL, "psutil absent")

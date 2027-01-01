@@ -112,6 +112,7 @@ Dans le chat, Atlas répond. Ici, il agit : il lit, trie, calcule, écrit des fi
 | [Continuer la conversation](MANUEL.md#continuer-travail) | Une précision pendant le travail, ou une nouvelle demande quand il est fini, dans le même dossier. |
 | [Avant et après](MANUEL.md#avant-apres) | Les lignes retirées et ajoutées dans chaque fichier. |
 | [Le programme d'Atlas](MANUEL.md#programme-atlas) | Atlas modifie une copie de son propre programme, la teste et te laisse l'essayer. |
+| [Corriger une panne](MANUEL.md#corriger-panne) | À partir d'une erreur des journaux, Atlas prépare et teste une correction sur une copie. Toi seul l'installes. |
 | [Installer ta version](MANUEL.md#programme-installer) | Toi seul l'installes, au prochain démarrage, avec sauvegarde et retour à la version officielle. |
 | [Droits](MANUEL.md#droits-travail) | Une case par possibilité, pour ce travail seulement. Envoyer, acheter ou publier demande ton accord à chaque fois. |
 | [Choisir l'agent](MANUEL.md#agent-travail) | Un de tes agents fait le travail, avec sa méthode, son IA et ses droits maximum. Aussi dans les tâches programmées. |
@@ -247,6 +248,7 @@ Pour créer les tiens, écris « Crée un agent qui relit mes devis » dans la d
 | [Depuis un fichier](MANUEL.md#fiche-fichier) | Glisse un `.md` ou un `.zip`. Tout arrive éteint, sans programme. |
 | [Skills, IA et droits d'un agent](MANUEL.md#creer-agent) | Un plafond : un agent ne peut jamais s'ajouter un droit. |
 | [Évolution autonome](MANUEL.md#evolution-skills) | Ce qu'Atlas crée de lui-même : Proposer, Semi-auto ou Auto. Chaque version est gardée. |
+| [Variantes d'un skill](MANUEL.md#variantes-skill) | Chaque essai d'amélioration est gardé avec sa note. Le suivant peut repartir de n'importe lequel. |
 | [Skills d'un projet](MANUEL.md#proposer-skills-projet) | Regarde un dossier et propose ce qui lui convient. |
 | [Choix automatique](MANUEL.md#choix-automatique) | Atlas choisit seul à chaque message, dit pourquoi, et retient tes « Bon choix » et « Mauvais choix ». |
 | [Indexer](MANUEL.md#index-skills) | Une petite IA locale compare le sens des fiches : une fiche en anglais répond à une demande en français. |
@@ -600,6 +602,7 @@ Un second système, **expérimental**, à côté du modèle de langage. Ses rés
 | [Compétences enchaînées](MANUEL.md#cooperation-native) | Compose plusieurs étapes vérifiées sans modèle de langage. |
 | [Routeur appris et savoir-faire natifs](MANUEL.md#intelligence-native) | Reconnaît certaines demandes et réutilise des savoir-faire appris par exemples. |
 | [DNGE et ANRE](MANUEL.md#dnge-anre) | DNGE fait grandir de petits réseaux et les relie, ANRE invente et compare des architectures. La version de PyTorch utilisée est affichée. |
+| [Familles et croisements](MANUEL.md#familles-reseaux) | Les architectures proches forment une famille, et deux familles peuvent se croiser. Une idée neuve est protégée le temps de mûrir. À l'essai, coupé au départ. |
 | [Guardian](MANUEL.md#limites-guardian) | Limite processeur, mémoire et températures, et arrête ce qui dépasse. |
 | [Rapport du jour](MANUEL.md#rapport-jour) | Ce qui a été appris, créé et rejeté. |
 

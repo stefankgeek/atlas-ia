@@ -2,7 +2,7 @@
 
 <!-- Écrit par outils/aide_github.py : modifie les fiches dans Atlas_Transfert_Claude/atlas/manuel. -->
 
-Les 336 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 140 mots.
+Les 339 fiches du menu « Manuel » d'Atlas, avec leurs captures, et un lexique de 143 mots.
 Retour au [README](../README.md).
 
 Dans Atlas, ce manuel a en plus une recherche, le bouton « Ouvrir ce réglage » et les valeurs de ton PC (adresse IP, version, dossier).
@@ -17,7 +17,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 - **[IA en ligne](#theme-04_en_ligne)** : [Autoriser ou couper les IA en ligne](#enligne-activer), [Ajouter la clé d'un hébergeur gratuit](#cle-hebergeur), [Le Routeur Atlas](#routeur), [Les limites gratuites](#quotas), [Les leçons apprises en ligne](#lecons)
 - **[Direction d'Atlas](#theme-05_direction)** : [Appliquer ma direction](#direction-activer), [La mission](#mission), [Les objectifs](#objectifs), [Les règles « Toujours » et « Jamais »](#regles), [Ton, longueur et franchise](#caractere), [L'autonomie d'Atlas](#autonomie-skills), [Envoyer ma direction aux IA en ligne](#direction-en-ligne), [Essayer et revenir en arrière](#direction-essayer)
 - **[Mémoire](#theme-06_memoire)** : [Comment Atlas apprend vraiment](#facons-apprendre), [Ajouter une connaissance](#ajouter-note), [Écrire mes fiches de savoir-faire](#mes-fiches), [Faire écrire une fiche par une IA, ou en importer](#fiches-ia), [Importer des documents](#importer-documents), [Retrouver, modifier ou supprimer une note](#filtrer-notes), [Trouver les fiches par leur contenu](#index-memoire), [Faire relire les fiches de savoir et les documents](#relire-memoire), [La mémoire personnelle](#souvenirs), [Ajouter un souvenir](#ajouter-souvenir), [Écrire mon propre style](#style-personnalise)
-- **[Skills et agents](#theme-07_skills)** : [Trouver et activer un skill ou un agent](#skills-activer), [Faire relire les fiches en masse par ton IA](#relire-fiches), [Créer un skill ou un agent dans la discussion](#creer-discussion), [Écrire soi-même un skill ou un agent](#skill-creer), [Les skills, l'IA et les droits d'un agent](#creer-agent), [Choisir l'agent qui fait un travail](#agent-travail), [Essayer une fiche avant de l'ajouter](#essayer-fiche), [Ajouter un skill ou un agent depuis un fichier](#fiche-fichier), [Laisser Atlas créer ses skills tout seul](#evolution-skills), [Demander un skill ou un agent à Atlas](#demander-skill), [Skills conseillés pour un projet](#proposer-skills-projet), [Le choix automatique des skills](#choix-automatique), [Indexer les skills et agents](#index-skills), [Importer des skills depuis GitHub](#skills-github)
+- **[Skills et agents](#theme-07_skills)** : [Trouver et activer un skill ou un agent](#skills-activer), [Faire relire les fiches en masse par ton IA](#relire-fiches), [Créer un skill ou un agent dans la discussion](#creer-discussion), [Écrire soi-même un skill ou un agent](#skill-creer), [Les skills, l'IA et les droits d'un agent](#creer-agent), [Choisir l'agent qui fait un travail](#agent-travail), [Essayer une fiche avant de l'ajouter](#essayer-fiche), [Ajouter un skill ou un agent depuis un fichier](#fiche-fichier), [Laisser Atlas créer ses skills tout seul](#evolution-skills), [Les variantes d'un skill](#variantes-skill), [Demander un skill ou un agent à Atlas](#demander-skill), [Skills conseillés pour un projet](#proposer-skills-projet), [Le choix automatique des skills](#choix-automatique), [Indexer les skills et agents](#index-skills), [Importer des skills depuis GitHub](#skills-github)
 - **[Studio et projets](#theme-08_studio)** : [Créer un programme avec le Studio](#studio-projet), [Corriger un code existant](#studio-corriger), [Demander l'avis d'autres PC](#studio-options), [Autoriser des bibliothèques externes](#studio-bibliotheques), [Retrouver un projet du Studio](#studio-resultats), [Docker, le bac à sable](#docker), [Créer et régler un projet](#projet-reglages), [Ajouter des fichiers à un projet](#projet-fichiers), [La mémoire d'un projet](#projet-memoire), [Exporter, importer ou archiver un projet](#projet-exporter)
 - **[Atelier PCB](#theme-08b_pcb)** : [Créer une carte électronique](#atelier-pcb), [Créer un PCB dans la discussion](#pcb-discussion), [Installer KiCad](#installer-kicad), [Partir d'une photo ou d'un dessin de schéma](#pcb-image), [Corriger un circuit](#pcb-corriger), [Trouver un composant parmi les 20 000 de KiCad](#pcb-bibliotheque), [Télécharger le catalogue du commerce](#pcb-catalogue), [Trouver les pièces de ta carte et leur prix](#pcb-acheter), [Simuler un circuit](#pcb-simulation), [Une simulation avec des pièces comme en vrai](#pcb-realiste), [Essayer un vrai programme Arduino, Pico ou ESP32](#pcb-programme), [Obtenir les fichiers Gerber](#pcb-gerber), [Circuits en 230 V ou avec une batterie au lithium](#pcb-danger)
 - **[Savoir en électronique](#theme-08c_savoir)** : [Trouver une panne avec le Savoir technique](#savoir-technique), [Dépanner une console pas à pas](#diagnostic-console), [Télécharger une bibliothèque de réparation](#savoir-bibliotheques), [Des sites d'électronique à faire apprendre](#savoir-sites)
@@ -25,7 +25,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 - **[Professeur et examen](#theme-10_professeur)** : [Lancer une séance du Professeur](#professeur-seance), [Choisir la bonne réponse](#professeur-trancher), [Régler les séances](#professeur-regler), [Passer un examen](#examen-passer), [Régler l'examen](#examen-regler), [Ajouter mes propres questions](#ajouter-question-examen), [Comparer Atlas aux autres IA](#tableau-notes), [Lancer le tableau de notes](#tableau-passer), [Ajouter ChatGPT au tableau de notes](#tableau-coller)
 - **[Atlas apprend de ses erreurs](#theme-10b_erreurs)** : [Corriger Atlas dans la discussion](#corriger-atlas), [Refaire les exercices tirés de tes corrections](#reviser-erreurs), [« C'est vérifié »](#correction-verifiee)
 - **[Modèle Atlas et entraînement](#theme-11_entrainement)** : [Installer le modèle Atlas](#modele-atlas), [Enseigner une correction](#enseigner-correction), [Entraîner avec ma mémoire](#entrainer-memoire), [Entraîner une grande IA sans grosse carte](#entrainer-morceaux), [Préparer les poids et les modules](#poids-prepares), [L'entraînement automatique](#evolution-auto), [Étapes, exemples et progrès minimal](#entrainement-limites), [Les versions du modèle](#versions-modele)
-- **[Intelligence évolutive](#theme-12_evolutive)** : [Comment ton IA se développe, et comment t'en rendre compte](#ia-se-developpe), [Elle s'invente des exercices et se règle seule](#exercices-inventes), [Les modes de l'intelligence évolutive](#evolutive-mode), [Pause et arrêt d'urgence](#evolutive-urgence), [ACEE : raisonner sans modèle de langage](#acee), [DNGE et ANRE : créer des réseaux](#dnge-anre), [Guardian : protéger le PC](#limites-guardian), [Le rapport du jour](#rapport-jour), [Comment Atlas compose plusieurs compétences sans LLM](#cooperation-native), [Comment employer le routeur appris et les savoir-faire natifs](#intelligence-native)
+- **[Intelligence évolutive](#theme-12_evolutive)** : [Comment ton IA se développe, et comment t'en rendre compte](#ia-se-developpe), [Elle s'invente des exercices et se règle seule](#exercices-inventes), [Les modes de l'intelligence évolutive](#evolutive-mode), [Pause et arrêt d'urgence](#evolutive-urgence), [ACEE : raisonner sans modèle de langage](#acee), [DNGE et ANRE : créer des réseaux](#dnge-anre), [Les familles d'architectures et les croisements](#familles-reseaux), [Guardian : protéger le PC](#limites-guardian), [Le rapport du jour](#rapport-jour), [Comment Atlas compose plusieurs compétences sans LLM](#cooperation-native), [Comment employer le routeur appris et les savoir-faire natifs](#intelligence-native)
 - **[Labo sécurité](#theme-13_labo)** : [Contrôler un appareil ou un site](#labo-appareils), [Chercher des failles dans mon code](#labo-code), [Comprendre un fichier inconnu](#labo-fichier), [Lire un rapport](#labo-rapports), [Les défis](#labo-defis)
 - **[Laboratoire neuronal](#theme-13b_labo_neuronal)** : [Fabriquer une variante d'une IA](#labo-neuronal), [Alléger une IA](#alleger-ia), [Mélanger deux IA](#melanger-ia), [Essayer une nouvelle architecture](#retirer-couches), [Savoir si une IA est meilleure](#noter-ia), [Utiliser une variante, ou revenir en arrière](#adopter-variante), [Les outils étudiés pour le labo](#outils-labo)
 - **[Plusieurs machines](#theme-14_reseau)** : [Activer ou désactiver un PC relié](#reseau-calcul), [Inscrire une machine à la main](#inscrire-machine), [Les ports utilisés par Atlas](#ports-reseau), [Limiter les ressources de ce PC](#cluster-ressources), [Brancher un autre moteur local](#moteur-externe), [Entraîner sur plusieurs PC](#cluster-entrainement), [Répartir un seul modèle sur plusieurs PC](#modele-reparti), [Configurer un rig : nom, adresse et cartes](#rig-reseau), [Budgets de mémoire du rig](#rig-memoire), [Atlas sur un téléphone Android](#android), [Utiliser Atlas depuis ton téléphone](#telephone-atlas), [Ce que ton téléphone a le droit de faire](#telephone-securite)
@@ -33,7 +33,7 @@ Quand une fiche parle d'une valeur « affichée ci-dessus », elle n'apparaît d
 - **[Connecteurs, disques et NAS](#theme-15_outils)** : [Ajouter un connecteur](#connecteurs-ajouter), [Autoriser ou bloquer un outil](#connecteurs-regles), [Ajouter un connecteur en ligne](#connecteur-en-ligne), [Installer ou créer un pack](#packs), [Où Atlas range ses fichiers](#ou-sont-mes-fichiers), [Déplacer les IA sur un autre disque](#deplacer-ia), [Garder une copie rapide d'une IA du NAS](#copie-rapide), [Utiliser un disque externe ou un NAS](#bibliotheque-externe), [Taille et rythme de l'archive](#bibliotheque-limites)
 - **[Dépannage](#theme-16_depannage)** : [« Aucun modèle » ou Atlas ne répond pas](#aucun-modele), [Contrôler et réparer le moteur des IA](#diagnostic-moteur), [Atlas est lent](#atlas-lent), [Mémoire insuffisante](#memoire-insuffisante), [« Port 11435 occupé »](#port-occupe), [Un téléchargement échoue](#telechargement-bloque), [Une mise à jour a été annulée](#maj-annulee), [Le micro ne marche pas](#micro-refuse), [Un autre PC refuse la connexion](#noeud-refuse), [Lire le journal de réparation](#journal)
 - **[Logiciels installés avec Atlas](#theme-17_logiciels)** : [La liste des logiciels installés avec Atlas](#logiciels-atlas), [Python et ses modules](#logiciel-python), [Ollama, le moteur des IA locales](#logiciel-ollama), [Ton IA locale (le modèle)](#logiciel-modele), [L'IA de vision, pour regarder les images](#logiciel-vision), [PyTorch, le moteur d'entraînement](#logiciel-pytorch), [WSL 2, le Linux intégré à Windows](#wsl), [Docker Desktop : l'installation pas à pas](#docker-desktop), [Le contrat et la licence de Docker](#docker-contrat), [Les images Docker d'Atlas](#docker-images), [Docker ne démarre pas : les pannes courantes](#docker-pannes), [Activer la virtualisation dans le BIOS](#virtualisation), [Redémarrer pendant l'installation](#redemarrage-installation), [Whisper, la dictée vocale](#logiciel-whisper), [Le navigateur d'Atlas et le contrôle du PC](#logiciel-acces), [7-Zip, pour les archives RAR et 7z](#logiciel-7zip), [Tailscale, pour ton téléphone](#logiciel-tailscale), [La lecture du texte des images et des scans](#logiciel-ocr), [Retirer un logiciel installé par Atlas](#desinstaller-logiciels)
-- **[Confier un travail à Atlas](#theme-18_agent)** : [Confier un travail à Atlas](#confier-travail), [Ce qu'Atlas a le droit de faire](#droits-travail), [Coder avec Atlas dans un dossier](#coder-dossier), [Continuer la conversation sur un travail](#continuer-travail), [Voir l'avant et l'après d'un fichier](#avant-apres), [Faire travailler Atlas sur son propre programme](#programme-atlas), [Installer ta version d'Atlas, ou revenir en arrière](#programme-installer), [Essayer un travail à blanc](#travail-a-blanc), [Voir le plan avant de commencer](#plan-travail), [Suivre un travail, l'arrêter ou l'annuler](#suivre-travail), [Ton avis lui apprend à mieux travailler](#avis-travail), [Régler l'agent](#reglages-agent), [Programmer une tâche](#taches-programmees), [Choisir quand la tâche part](#tache-quand), [Un simple rappel](#tache-rappel), [Ses résultats et tes remarques](#suivre-tache), [Les notifications d'Atlas](#notifications)
+- **[Confier un travail à Atlas](#theme-18_agent)** : [Confier un travail à Atlas](#confier-travail), [Ce qu'Atlas a le droit de faire](#droits-travail), [Coder avec Atlas dans un dossier](#coder-dossier), [Continuer la conversation sur un travail](#continuer-travail), [Voir l'avant et l'après d'un fichier](#avant-apres), [Faire travailler Atlas sur son propre programme](#programme-atlas), [Faire corriger une panne par Atlas](#corriger-panne), [Installer ta version d'Atlas, ou revenir en arrière](#programme-installer), [Essayer un travail à blanc](#travail-a-blanc), [Voir le plan avant de commencer](#plan-travail), [Suivre un travail, l'arrêter ou l'annuler](#suivre-travail), [Ton avis lui apprend à mieux travailler](#avis-travail), [Régler l'agent](#reglages-agent), [Programmer une tâche](#taches-programmees), [Choisir quand la tâche part](#tache-quand), [Un simple rappel](#tache-rappel), [Ses résultats et tes remarques](#suivre-tache), [Les notifications d'Atlas](#notifications)
 - **[Accès d'Atlas : tout le PC, Google, navigateur, logiciels](#theme-19_acces)** : [Ce qu'Atlas peut utiliser en dehors de lui](#acces-atlas), [Donner à Atlas l'accès total au PC](#acces-total), [Les protections, et comment les couper](#protections-pc), [Laisser Atlas apprendre tes disques](#apprendre-pc), [Ranger un dossier](#ranger-dossier), [Journal des actions](#journal-actions), [Relier Gmail, Agenda et Drive](#relier-google), [Laisser Atlas écrire un mail ou un rendez-vous](#ecrire-google), [Le navigateur d'Atlas](#navigateur-atlas), [Laisser Atlas utiliser tes logiciels](#logiciels-pc), [Laisser Atlas voir l'écran](#voir-ecran), [Laisser Atlas jouer à un jeu vidéo](#jeux-video)
 - **[Les réflexes : des réseaux créés par Atlas](#theme-20_reflexes)** : [Les réflexes d'Atlas](#reflexes), [Demander à Atlas ce qu'il fait](#conscience), [Atlas te prévient tout seul](#conscience-prevenir), [Atlas se répare tout seul](#conscience-reparer), [Les routes : Atlas se crée des chemins plus rapides](#routes), [Garder une réponse pour la revoir tout de suite](#garder-reponse), [Mettre un réflexe en service](#reflexe-service), [Corriger le sujet d'une réponse](#corriger-sujet)
 - **[Créations d'Atlas : voir, éteindre, supprimer](#theme-20b_creations)** : [Voir et éteindre ce qu'Atlas a créé](#creations), [Supprimer une création, ou la reprendre](#creations-corbeille)
@@ -578,7 +578,9 @@ Chaque couleur est une famille : elles sont écrites sous le dessin. Clique un n
 - Doré : le cœur d'Atlas. Orange : les autres IA, comme Qwen.
 - Violet : la mémoire. Une fiche brillante est dans l'index, une fiche pâle n'y est pas encore.
 - Fuchsia : le lexique. Chaque point est un mot, relié aux mots du même sujet. Les traits s'allument quand Atlas s'en sert pour chercher.
-- Jaune citron, en trait animé : les routes qu'Atlas s'est créées. Vert citron : les skills et agents. Vert : l'apprentissage, avec les essais non retenus et les anciens réseaux.
+- Jaune citron, en trait animé : les routes qu'Atlas s'est créées. Vert citron : les skills et agents. Vert : l'apprentissage, avec les essais non retenus, les anciens réseaux, les familles d'architectures et les variantes des skills.
+- Un trait entre deux familles : un croisement a eu lieu. Une famille grisée ne progresse plus.
+- Près de « Agents », chaque correction qu'Atlas prépare a son point. Testée, elle porte un anneau orange : elle attend ta décision.
 - Anneau épais orange : ça attend. Anneau épais rouge : c'est bloqué. Clique l'élément, la raison est écrite dans sa fiche.
 - Fin anneau vide : l'élément existe, mais son activité n'est pas mesurable.
 
@@ -669,6 +671,7 @@ Chaque problème a une ligne : ce qui a raté, la raison si elle est connue, et 
 - « Nouvelle » : vue pour la première fois depuis moins de 24 heures. « Revenue » : elle était déjà connue. « Ancienne » : pas revue depuis 24 heures.
 - « Marquer réglée » la sort du résumé. Si elle revient, elle se rouvre.
 - « Copier le rapport » prépare un texte à coller où tu demandes de l'aide.
+- « Préparer une correction » confie un bug à Atlas, sur une copie de son programme.
 
 **Exemple** : « La fenêtre d'Atlas ne répond plus depuis 15 secondes » dit si la 3D était ouverte, et avec quelle qualité.
 
@@ -676,7 +679,7 @@ Chaque problème a une ligne : ce qui a raté, la raison si elle est connue, et 
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/journaux-erreurs.webp" alt="Capture : Le journal des erreurs et des bugs" width="620">
 
-Voir aussi : [Journaux : relire ce qu'Atlas a fait](#journaux) · [Vérifier et réparer Atlas](#verifier-reparer) · [Atlas se répare tout seul](#conscience-reparer) · [Lire le journal de réparation](#journal)
+Voir aussi : [Journaux : relire ce qu'Atlas a fait](#journaux) · [Faire corriger une panne par Atlas](#corriger-panne) · [Vérifier et réparer Atlas](#verifier-reparer) · [Atlas se répare tout seul](#conscience-reparer) · [Lire le journal de réparation](#journal)
 
 <a name="journaux-duree"></a>
 ### Choisir combien de temps garder les journaux
@@ -2863,7 +2866,7 @@ Un formulaire pour écrire ta propre fiche, en texte simple.
 
 **Exemple** : Le modèle « Relecteur de documents » contrôle l'orthographe, les dates et les calculs.
 
-**Conseil** : Les tests sont facultatifs : une question par ligne, puis =\> et les mots attendus. Ils servent au bouton « Améliorer » d'un skill.
+**Conseil** : Les tests sont facultatifs : une question par ligne, puis =\> et les mots attendus. Ils servent au bouton « Améliorer » d'un skill. Écris-en au moins quatre : un sur quatre est alors mis de côté pour l'examen.
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/skill-creer.webp" alt="Capture : Écrire soi-même un skill ou un agent" width="620">
 
@@ -2972,7 +2975,29 @@ Atlas peut proposer de lui-même de nouveaux skills et améliorer les tiens d'ap
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/evolution-skills.webp" alt="Capture : Laisser Atlas créer ses skills tout seul" width="620">
 
-Voir aussi : [L'autonomie d'Atlas](#autonomie-skills) · [Demander un skill ou un agent à Atlas](#demander-skill) · [Écrire soi-même un skill ou un agent](#skill-creer) · [Apprendre sur Internet : fiches et méthodes avec leurs sources](#explorateur-fiches)
+Voir aussi : [Les variantes d'un skill](#variantes-skill) · [L'autonomie d'Atlas](#autonomie-skills) · [Demander un skill ou un agent à Atlas](#demander-skill) · [Écrire soi-même un skill ou un agent](#skill-creer) · [Apprendre sur Internet : fiches et méthodes avec leurs sources](#explorateur-fiches)
+
+<a name="variantes-skill"></a>
+### Les variantes d'un skill
+
+Quand Atlas améliore un skill, il garde chaque essai et peut repartir de n'importe lequel.
+
+**Pourquoi ?** Repartir toujours de la dernière version mène vite à une impasse. Un essai moyen peut ouvrir une meilleure voie.
+
+**Comment faire**
+
+- Donne au moins quatre tests à ton skill.
+- Appuie sur « Améliorer ».
+- « Variantes » montre les essais, avec leurs notes.
+- « Utiliser » met une variante en service : l'ancienne fiche reste dans « Versions ».
+
+**Exemple** : 90 % aux tests mais 20 % aux questions mises de côté : la fiche a appris ses tests par cœur. Atlas ne la met pas en service.
+
+**Conseil** : Douze variantes au plus par skill. Si tu changes les tests ou l'IA, les anciennes notes ne se comparent plus : c'est écrit sur la variante. Avec moins de quatre tests, rien n'est mis de côté.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/variantes-skill.webp" alt="Capture : Les variantes d'un skill" width="620">
+
+Voir aussi : [Laisser Atlas créer ses skills tout seul](#evolution-skills) · [Écrire soi-même un skill ou un agent](#skill-creer)
 
 <a name="demander-skill"></a>
 ### Demander un skill ou un agent à Atlas
@@ -4429,6 +4454,7 @@ DNGE fait grandir de petits réseaux neuronaux et les relie entre eux. ANRE inve
 - Accepte ou refuse les expériences proposées.
 - Coche « Préautoriser les expériences courtes » pour qu'elles démarrent seules.
 - DNGE a trois façons d'agrandir : « élargir » ajoute des neurones à une couche, « approfondir » ajoute une couche, « relier » ajoute ce qu'un autre réseau a appris.
+- Un agrandissement qui aide est refait deux fois autrement : il est gardé si au moins deux entraînements sur trois tiennent. Un coup de chance ne suffit pas.
 - Un essai qui n'aide pas est rejeté. Après quatre essais sans progrès, ce réseau se repose et laisse la place aux autres.
 - Dans DNGE, « Restaurer » remet un ancien réseau.
 
@@ -4438,7 +4464,31 @@ DNGE fait grandir de petits réseaux neuronaux et les relie entre eux. ANRE inve
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/dnge-anre.webp" alt="Capture : DNGE et ANRE : créer des réseaux" width="620">
 
-Voir aussi : [Les modes de l'intelligence évolutive](#evolutive-mode) · [Guardian : protéger le PC](#limites-guardian) · [Préparer les poids et les modules](#poids-prepares)
+Voir aussi : [Les familles d'architectures et les croisements](#familles-reseaux) · [Les modes de l'intelligence évolutive](#evolutive-mode) · [Guardian : protéger le PC](#limites-guardian) · [Préparer les poids et les modules](#poids-prepares)
+
+<a name="familles-reseaux"></a>
+### Les familles d'architectures et les croisements
+
+ANRE range les architectures qui se ressemblent en familles. En option, chaque famille a le temps de faire ses preuves, et deux familles peuvent se croiser.
+
+**Pourquoi ?** Sans familles, seules les quatre meilleures architectures ont des descendants. Une idée différente, encore faible, disparaît tout de suite.
+
+**Comment faire**
+
+- Ouvre « Recherche neuronale — ANRE », partie « Familles d'architectures ».
+- Coche « Chercher par familles, avec croisements » pour essayer. Décoche-la pour revenir à la recherche habituelle.
+- « Nouvelle, protégée » : elle garde ses chances pendant deux générations.
+- « Ne progresse plus » : quatre générations sans progrès, elle laisse sa place. La famille de la meilleure architecture continue toujours.
+- Un enfant sur quatre environ a deux parents : il lit le texte comme l'un et raisonne comme l'autre.
+- Une bonne architecture qui a peu d'enfants passe avant une autre déjà très essayée.
+
+**Exemple** : « périodique » est faible au début sur beaucoup d'exercices, mais c'est elle qui sait reconnaître pair et impair.
+
+**Conseil** : Cette recherche est à l'essai, coupée au départ. Sur 60 comparaisons à budget égal, elle fait 52,2 % de bonnes réponses contre 50,8 % : l'écart est trop petit pour être sûr. Ces petits réseaux ne changent pas les réponses de la discussion.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/familles-reseaux.webp" alt="Capture : Les familles d'architectures et les croisements" width="620">
+
+Voir aussi : [DNGE et ANRE : créer des réseaux](#dnge-anre) · [Comment ton IA se développe, et comment t'en rendre compte](#ia-se-developpe) · [Atlas Neural Live : voir Atlas travailler en 3D](#neural-live)
 
 <a name="limites-guardian"></a>
 ### Guardian : protéger le PC
@@ -6300,7 +6350,30 @@ Atlas copie son programme dans tes Documents et travaille dans cette copie. L'At
 
 <img src="../Atlas_Transfert_Claude/atlas/static/manuel/programme-atlas.webp" alt="Capture : Faire travailler Atlas sur son propre programme" width="620">
 
-Voir aussi : [Installer ta version d'Atlas, ou revenir en arrière](#programme-installer) · [Coder avec Atlas dans un dossier](#coder-dossier) · [Voir l'avant et l'après d'un fichier](#avant-apres) · [Mettre Atlas à jour](#mises-a-jour)
+Voir aussi : [Faire corriger une panne par Atlas](#corriger-panne) · [Installer ta version d'Atlas, ou revenir en arrière](#programme-installer) · [Coder avec Atlas dans un dossier](#coder-dossier) · [Voir l'avant et l'après d'un fichier](#avant-apres) · [Mettre Atlas à jour](#mises-a-jour)
+
+<a name="corriger-panne"></a>
+### Faire corriger une panne par Atlas
+
+À partir d'une erreur de ses journaux, Atlas cherche la cause dans une copie de son programme, la corrige et la teste.
+
+**Pourquoi ?** Tu n'as pas à recopier l'erreur, et ton Atlas ne bouge pas.
+
+**Comment faire**
+
+- Dans « Journaux », « Erreurs et bugs », appuie sur « Préparer une correction ».
+- Atlas fait une copie neuve et y travaille. Il te demande ton accord avant de lancer des commandes.
+- S'il a changé quelque chose, tous les tests partent seuls : plusieurs minutes.
+- « À relire », dans « Le programme d'Atlas » : lis les lignes changées, puis « Installer… » si elles te vont.
+- « Pas réussie » : tu peux recommencer. L'essai suivant sait ce qui a raté.
+
+**Exemple** : « Page : KeyError », vue cinq fois. Atlas lit le fichier nommé, corrige la ligne et ajoute un test.
+
+**Conseil** : Le bouton est là pour « Bug d'Atlas » et « Bug de l'écran » seulement. Une correction à la fois. Une IA locale échoue souvent à ce travail : prends-en une de plus de 14 milliards de paramètres. Des tests réussis ne prouvent pas que la panne est réglée.
+
+<img src="../Atlas_Transfert_Claude/atlas/static/manuel/corriger-panne.webp" alt="Capture : Faire corriger une panne par Atlas" width="620">
+
+Voir aussi : [Le journal des erreurs et des bugs](#journaux-erreurs) · [Faire travailler Atlas sur son propre programme](#programme-atlas) · [Installer ta version d'Atlas, ou revenir en arrière](#programme-installer)
 
 <a name="programme-installer"></a>
 ### Installer ta version d'Atlas, ou revenir en arrière
@@ -7087,6 +7160,7 @@ Voir aussi : [Les plugins d'Atlas](#plugins) · [La case Plugins](#connecteurs-c
 | [Clé API](#cle-hebergeur) | Code secret qui relie une demande à ton compte chez un hébergeur. |
 | [Client JSON (Google)](#relier-google) | Petit fichier qui identifie ta propre application chez Google. |
 | [Conscience d'Atlas](#conscience) | Ce qu'Atlas lit de son propre travail : ce qu'il fait, ce qu'il a fait, ce qui le bloque. C'est un relevé, pas une pensée. |
+| [Croisement](#familles-reseaux) | Nouvelle architecture faite avec des morceaux de deux autres. |
 | [Cœur d'Atlas](#neural-live) | Au centre de Neural Live, en doré : l'IA d'Atlas et les neurones qu'il a créés lui-même. |
 | [Commande](#coder-dossier) | Ordre donné à un programme du PC, par exemple pour lancer des tests. Atlas te la montre avant. |
 | [Compiler](#pcb-programme) | Traduire un programme en instructions que la puce comprend. Une faute arrête la traduction. |
@@ -7114,6 +7188,7 @@ Voir aussi : [Les plugins d'Atlas](#plugins) · [La case Plugins](#connecteurs-c
 | [EPUB](#formats-fichiers) | Format de livre numérique, lisible sur liseuse et téléphone. |
 | [Examen scellé](#ia-se-developpe) | Questions jamais utilisées pour apprendre. Elles servent seulement à noter un réseau. |
 | [Extrême](#extreme) | Bouton de « Configuration » : l'apprentissage web et la lecture des sites travaillent en permanence, même quand tu te sers du PC. |
+| [Famille d'architectures](#familles-reseaux) | Groupe de petits réseaux construits presque pareil. |
 | [Fiche d'erreur](#corriger-atlas) | Une question, ta correction et rien d'autre. Atlas la relit quand la même question revient. |
 | [Fiche à vérifier](#fiches-ia) | Fiche venue d'une autre IA ou d'un fichier, que tu n'as pas encore validée. Atlas le signale à ton IA. |
 | [Fiche de savoir-faire](#mes-fiches) | Explique comment faire une chose. Tu peux en écrire, et Atlas en tire des sites qu'il lit. |
@@ -7197,6 +7272,7 @@ Voir aussi : [Les plugins d'Atlas](#plugins) · [La case Plugins](#connecteurs-c
 | [Thread](#cluster-ressources) | File de travail du processeur. Plus il y en a, plus il fait de choses en même temps. |
 | [Token](#contexte) | Petit morceau de texte. 1 000 tokens font environ 700 mots. |
 | [Validation](#entrainement-limites) | Exemples mis de côté pour vérifier qu'un entraînement a vraiment servi. |
+| [Variante d'un skill](#variantes-skill) | Un essai d'amélioration gardé, avec sa note. |
 | [VPN](#ports-reseau) | Tunnel privé entre des machines éloignées. |
 | [VRAM](#economie-vram) | Mémoire de la carte graphique. C'est elle qui limite souvent la taille du modèle. |
 | [Vulkan](#moteur-amd) | Façon de faire calculer une carte graphique, compatible avec toutes les Radeon récentes. |

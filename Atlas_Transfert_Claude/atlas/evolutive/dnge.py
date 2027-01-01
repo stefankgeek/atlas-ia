@@ -21,6 +21,7 @@ from . import adl, eteint, tasks_data
 from .store import dumps
 
 _UNCONDITIONAL = object()
+CONFIRM = 3             # entraînements d'un même agrandissement ; la majorité doit tenir
 
 
 def torch_available():
@@ -464,6 +465,7 @@ class DNGE:
             new.eval()
             drift = float((model(x) - new(x)).abs().max())
             new.train()
+        start = copy.deepcopy(new)          # le même départ pour les essais de confirmation
         new, new_spec, m = self.train(new_spec, task, seed=seed, steps=steps, model=new)
         m["test_scellé"] = exact_accuracy(new, task["sealed"])
         m["écart_fonction_après_transformation"] = round(drift, 6)
@@ -477,6 +479,14 @@ class DNGE:
             ok = m["test_scellé"] >= best - 0.01 and m["paramètres"] < before["paramètres"]
         else:
             ok = m["test_scellé"] >= before.get("test_scellé", 0) and (m["validation"] > before["validation"] or m["test_scellé"] > before.get("test_scellé", 0))
+        tries = ""
+        if ok and how != "élaguer":     # v0.87.0 : un coup de chance ne suffit plus. Le même agrandissement est réentraîné deux fois, autrement.
+            good = 1
+            for n in range(1, CONFIRM):
+                twin, _, again = self.train(new_spec, task, seed=seed + 7919 * n, steps=steps, model=copy.deepcopy(start))
+                good += exact_accuracy(twin, task["sealed"]) >= before.get("test_scellé", 0) and again["validation"] >= before["validation"]
+            m["confirmation"], ok = [good, CONFIRM], good * 2 > CONFIRM
+            tries = f" Confirmation : {good} entraînements sur {CONFIRM} font au moins aussi bien qu'avant."
         nid = self.save(new, new_spec, task_name, m, f"croissance : {how}", cur["id"])
         if ok:
             r = self.activate(nid, f"{how} validé", expected_active=cur["id"])
@@ -484,7 +494,7 @@ class DNGE:
             verdict = "validé" if ok else "gardé sans activation"
         else:
             self.store.execute("UPDATE networks SET state='rejeté' WHERE id=?", (nid,))
-            verdict = "rejeté (pas de bénéfice mesuré)"
+            verdict = "rejeté (progrès non confirmé)" if tries else "rejeté (pas de bénéfice mesuré)"
         with_whom = f" au réseau « {tasks_data.get(detail['relié_à'])['titre']} »" if how == "relier" else ""
         self.store.experiment("dnge", f"Croissance « {how} » du réseau {row['name']}{with_whom}", f"{how.capitalize()} le réseau améliore la tâche « {task['titre']} ».",
                               f"{how} {detail} ; écart de fonction juste après la transformation : {drift:.2e}.",
@@ -494,7 +504,7 @@ class DNGE:
                               f"J'ai {dict(élargir='élargi', approfondir='approfondi', relier='relié', élaguer='élagué')[how]} le réseau{with_whom} ({detail}). "
                               f"Juste après la transformation, sa réponse a changé d'au plus {drift:.1e} (la croissance conserve ce qu'il savait). "
                               f"Après ré-entraînement : validation {before['validation']:.0%} → {m['validation']:.0%}, test scellé "
-                              f"{before.get('test_scellé', 0):.0%} → {m['test_scellé']:.0%}, paramètres {before['paramètres']} → {m['paramètres']}. Verdict : {verdict}.")
+                              f"{before.get('test_scellé', 0):.0%} → {m['test_scellé']:.0%}, paramètres {before['paramètres']} → {m['paramètres']}.{tries} Verdict : {verdict}.")
         return {"id": nid, "accepted": ok, "detail": detail, "drift": drift, "before": before, "after": m}
 
     # ------------------------------------------------------------------ tableau de bord

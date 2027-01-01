@@ -3,9 +3,11 @@ import tempfile
 import threading
 import time
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from atlas.skills import Library
+from atlas import variantes
 from atlas.skill_evolution import Evolver, WRITER, IMPROVER, parse_tests
 
 
@@ -95,6 +97,34 @@ class EvolverTests(unittest.TestCase):
         self.assertNotIn("build", self.lib.get(ident)["body"])
         with self.assertRaises(ValueError):
             self.ev.restore("skill", "deploiement-netlify", "../../etc")
+
+    def test_la_question_mise_de_cote_decide_et_reste_cachee(self):
+        self.ev.configure({"level": "proposer"})
+        tests = [{"question": f"Comment déployer mon site sur Netlify, cas {i} ?", "expect": ["netlify", "build"]} for i in range(4)]
+        self.ev.write_draft({"name": "deploiement-netlify", "description": "Déployer un site sur Netlify.", "body": "1. Publie le dossier dist.", "tests": tests}, "test")
+        self.ev.accept("deploiement-netlify")
+        ident, seen = "user:skill:deploiement-netlify", []
+        aside = variantes.split(tests)[1][0]["question"]
+
+        def evaluate(kind, name, description, body, rows, use_model=True):
+            hidden = [t["question"] for t in rows] == [aside]
+            score = (.2 if "build" in body else .9) if hidden else (.9 if "build" in body else .4)
+            return {"score": score, "details": [{"question": t["question"], "score": score} for t in rows], "message": f"Score {score}"}
+        self.ev.engine = FakeEngine()
+        chat = self.ev.engine.chat
+        self.ev.engine.chat = lambda model, messages, **kw: (seen.append(messages[-1]["content"]), chat(model, messages, **kw))[1]
+        with patch.object(self.ev, "evaluate", evaluate):
+            self.ev.improve(ident)
+            wait(self.ev)
+        self.assertNotIn("build", self.lib.get(ident)["body"])              # meilleure sur ses tests, moins bonne sur la question cachée
+        self.assertTrue(seen and all(aside not in s for s in seen))
+        rows = self.ev.variants_of("deploiement-netlify")
+        self.assertEqual(sorted((v["score"], v["exam"], v["used"]) for v in rows), [(.4, .9, True), (.9, .2, False)])
+        self.ev.use_variant("deploiement-netlify", next(v["id"] for v in rows if not v["used"]))
+        self.assertIn("build", self.lib.get(ident)["body"])
+        self.assertTrue(self.ev.versions_of("skill", "deploiement-netlify"))
+        with self.assertRaises(ValueError):
+            self.ev.use_variant("deploiement-netlify", "inconnue")
 
     def test_only_user_skills_improved(self):
         with self.assertRaises(ValueError):

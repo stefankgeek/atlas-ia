@@ -231,7 +231,7 @@ const programPanel=(()=>{
   const line=(id,key)=>shown===id&&diffs[key]?[diffView(diffs[key])]:[];
   function copyCard(c){
     const card=el("div","program-copy"),bar=el("div","button-row"),busy=data.job.active;
-    card.append(el("strong","",c.path));
+    card.append(el("strong","",c.path));if(c.why)card.append(el("p","hint","But : "+c.why));
     if(!c.exists){card.append(el("p","hint warning-text","Ce dossier a disparu."),button("Retirer de la liste",act("forget",{id:c.id}),"secondary"));return card}
     const t=c.tested,fact=[c.count?plural(c.count,"fichier changé","fichiers changés"):"Identique au programme en service",t?(t.current?"":"avant le dernier changement : ")+t.text:"pas encore testée"];
     card.append(el("p","hint",fact.join(" · ")));
@@ -274,6 +274,8 @@ const programPanel=(()=>{
     if(!data.copies.length){box.append(el("p","","Atlas copie son programme dans tes Documents. Il travaille dans cette copie, jamais dans l'Atlas que tu utilises."),button("Créer la copie de travail",act("create",{}),"primary"))}
     box.append(...data.copies.map(copyCard));
     if(data.copies.length)box.append(button("Faire une autre copie",act("create",{}),"link-button"));
+    if(data.repairs.length){const words={travail:["Atlas cherche","loaded"],tests:["Tests en cours","loaded"],"prête":["À relire","tested"],"ratée":["Pas réussie","off"]};
+      box.append(el("h4","","Corrections préparées depuis les journaux"),...data.repairs.slice(0,8).map(r=>{const row=noteItem(r.title,when(r.at)+(r.said?" · "+r.said:""),el("span","pill "+words[r.state][1],words[r.state][0]));row.append(button("Voir le travail",()=>agentPanel.show(r.run),"secondary"));return row}))}
     if(data.changes.length)box.append(el("h4","","Changements installés"),...data.changes.map(changeRow));
     if(data.official&&!wait){const b=button("Revenir à la version officielle",()=>{if(confirm("Remettre la version officielle d'Atlas au prochain démarrage ? Tes discussions et tes données ne changent pas, et tes changements restent dans la liste."))act("official",{})()},"secondary danger");box.append(b)}
     if(data.job.error)box.append(el("p","hint warning-text",data.job.error));

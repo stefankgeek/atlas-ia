@@ -117,6 +117,7 @@ def agent(state):
         {"path": "test_vide.py", "from": "test_vide.py", "state": "nouveau", "more": 2, "less": 0, "text": "@@ -0,0 +1,2 @@\n+def test_panier_vide():\n+    assert total([]) == 0"}]}
     plus.programme.view = lambda: {
         "version": "", "app": "", "pending": {}, "job": {"active": False, "id": "", "text": "", "error": ""}, "trial": None, "custom": {"at": NOW}, "official": True,
+        "repairs": [{"id": "r1", "run": "a" * 12, "title": "TypeError : images.py, ligne 84", "at": NOW - 3600, "state": "prête", "said": "1 231 tests réussis."}],
         "copies": [{"id": "c1", "path": "C:\\Users\\moi\\Documents\\Atlas - copie de travail", "exists": True, "count": 3, "files": [], "digest": "x", "outdated": False, "screen": True, "tried": True, "block": "", "conflicts": [],
                     "tested": {"ok": True, "current": True, "text": "1 230 tests réussis.", "detail": ""}}],
         "changes": [{"id": "g1", "title": "Ajoute un bouton pour effacer le texte de ma question", "at": NOW - 86400, "files": ["atlas/static/app.js", "atlas/static/index.html"], "tests": "1 229 tests réussis.", "state": "applique", "applied": True}]}
@@ -231,6 +232,14 @@ def networks(state):
     joined = dense(96)
     joined["couches"].append({"op": "résiduel", "corps": [{"op": "liaison", "domaine": "ohm", "réseau": 1, "longueur": 8, "fenêtres": 1, "couches": dense(128, 128)["couches"]}, {"op": "dense", "dim": 32}, {"op": "activation", "f": "gelu"}, {"op": "dense", "dim": 96}]})
     add("inv-electronique-1", joined, 76000, .904, 240, 2, origin="croissance : relier", neurones_ajoutés=128)
+    # Familles d'architectures (v0.87.0) : trois familles d'exemple, dont un croisement.
+    from atlas.evolutive import adl
+    from atlas.evolutive.dnge import templates
+    first = templates({"length": 8, "positions": 1, "classes": 2})
+    child = {**first[3], "nom": "g3-croisement", "couches": [*first[1]["couches"], *first[3]["couches"][2:]]}
+    for spec, gen, score, mix in [(first[0], 0, .51, None), (first[1], 0, .62, None), (first[3], 0, .93, None), *[({**first[0], "couches": [*first[0]["couches"][:2], {"op": "dense", "dim": 64 * g}, *first[0]["couches"][3:]]}, g, .5, None) for g in (1, 3, 4, 5)], (child, 5, .97, (1, 3))]:
+        store.execute("INSERT INTO archs(hash,spec,parent,generation,run,mutation,fitness,status,created) VALUES(?,?,?,?,?,?,?,?,?)",
+                      (adl.digest(spec), json.dumps(spec), adl.digest(first[mix[0]]) if mix else None, gen, gen, "croisement" if mix else "largeur", json.dumps({"tâche": "parité", "validation": score, "paramètres": 9000, "durée_s": 2, **({"parent2": adl.digest(first[mix[1]])} if mix else {})}), "évaluée", now - 9000 + gen))
     state.evolutive.config["active"] = True
 
 
@@ -493,6 +502,14 @@ def server(folder):
                    "rows": [row("edf_mars.pdf", "Factures/2024"), row("edf_avril.pdf", "Factures/2024"), row("plage.jpg", "Photos"), row("plage (1).jpg", "Doublons à vérifier", "Même contenu que plage.jpg")]}}}
     for who, ident, action, what, result in (("travail", "a", "lire_fichier", "Factures/edf_mars.pdf", "faite"), ("rangement", "b", "deplacer", "edf_mars.pdf vers Factures/2024/edf_mars.pdf", "faite"), ("travail", "a", "supprimer", "vieux.txt", "refusee")):
         state.plus.journal.add(who, ident, action, what, result)
+    # Variantes d'un skill (v0.87.0)
+    body = "1. Lis tout le devis.\n2. Refais chaque calcul.\n3. Liste les erreurs."
+    state.skills.save({"kind": "skill", "name": "relecture-de-devis", "description": "Relit un devis et signale les erreurs.", "body": body})
+    for text, score, hidden, tried in ((body, .55, .5, 2), (body + "\n4. Contrôle le taux de TVA.", .7, .5, 1), (body + "\n4. Contrôle la TVA, les remises et la date.", .9, .75, 0)):
+        v = state.evolver.variants.add("relecture-de-devis", "Relit un devis et signale les erreurs.", text, {"score": score, "details": []}, "exemple")
+        state.evolver.variants.graded("relecture-de-devis", {v["id"]: hidden})
+        for _ in range(tried):
+            state.evolver.variants.tried("relecture-de-devis", v["id"])
     # Journaux (v0.86.0) : des erreurs d'exemple, d'âges différents.
     j = state.journaux
     for ago, kind, title, why, detail in ((4 * 86400, "travail", "Téléchargement n'a pas abouti", "La connexion a été coupée.", ""), (7200, "fige", "La fenêtre d'Atlas ne répond plus depuis 15 secondes", "La 3D était ouverte, en qualité « Maximale ».", ""),

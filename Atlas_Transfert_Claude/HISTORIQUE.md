@@ -6,6 +6,23 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Nouveau v0.87.0 : des réseaux, des skills et un programme qui évoluent mieux
+
+- **Familles d'architectures** : la recherche de réseaux range ensemble ceux qui se ressemblent. Une idée neuve est protégée deux générations, une famille sans progrès laisse sa place. À l'essai : une case la met en marche, elle est coupée au départ.
+- **Croisements** : un réseau peut avoir deux parents. Il lit le texte comme l'un et raisonne comme l'autre.
+- **Croissance confirmée** : un réseau agrandi est entraîné trois fois. Il n'est gardé que s'il tient au moins deux fois sur trois.
+- **Variantes d'un skill** : chaque essai d'amélioration est gardé, même moyen, et peut servir de départ au suivant. À partir de quatre tests, un sur quatre est mis de côté : l'IA qui écrit ne le voit jamais, et il vérifie que la fiche a vraiment progressé.
+- **« Préparer une correction »**, dans « Journaux » : pour un bug d'Atlas, l'agent cherche la cause dans une copie du programme, la corrige, et tous les tests sont lancés. Rien ne s'installe sans toi.
+- **Atlas Neural Live** : les familles, les croisements, les variantes et les corrections ont leur point. Une correction prête à relire porte un halo orange.
+
+Mesure : 60 comparaisons à budget égal (5 exercices, 12 départs). La recherche par familles obtient 52,2 % de bonnes réponses sur des questions jamais vues, l'ancienne 50,8 %. L'écart va de −1,4 à +4,3 points (intervalle à 90 %) : le gain n'est pas prouvé. La règle était fixée avant la mesure : sans gain sûr, pas de mise en marche automatique.
+
+Limites : ces petits réseaux apprennent des exercices courts, ils ne rendent pas les réponses de la discussion meilleures. Une petite IA locale peut ne pas trouver la cause d'une panne : la copie est alors marquée « Pas réussie ».
+
+Idées reprises, sans code copié : [neat-python](https://github.com/CodeReclaimers/neat-python) pour les familles et les croisements, [Darwin Gödel Machine](https://github.com/jennyzzt/dgm) pour les variantes gardées et le choix du départ.
+
+Code : `atlas/evolutive/familles.py`, `atlas/evolutive/anre.py`, `atlas/evolutive/dnge.py`, `atlas/variantes.py`, `atlas/skill_evolution.py`, `atlas/programme.py`, `atlas/journaux.py`, `atlas/neural_live/carte.py`. Tests : `tests/test_familles.py`, `tests/test_evolutive.py`, `tests/test_skill_evolution.py`, `tests/test_programme.py`, `tests/test_neural_live.py`. Mode d'emploi : fiches « Les familles d'architectures et les croisements », « Les variantes d'un skill » et « Faire corriger une panne par Atlas ».
+
 ## Nouveau v0.86.0 : les journaux d'Atlas, et une 3D qui ne bloque plus la fenêtre
 
 - **« Journaux »**, dans « Paramètres » : quatre journaux sur une page, avec recherche, période et fichier à enregistrer.

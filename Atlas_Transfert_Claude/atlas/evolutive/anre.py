@@ -17,12 +17,13 @@ import random
 import statistics
 import time
 
-from . import adl, tasks_data
+from . import adl, familles, tasks_data
 from .dnge import templates, exact_accuracy
 from .store import dumps
 
 MUTATIONS = ["largeur", "ajout_dense", "retrait_couche", "activation", "activation_inventée", "résiduel", "porte", "norme",
              "encodeur", "taux_apprentissage"]
+BY_FAMILY = False        # recherche par familles (familles.py) ; coupée au départ : 60 comparaisons à budget égal n'ont pas prouvé de gain
 
 
 def random_formula(rng, depth=0):
@@ -141,11 +142,14 @@ class ANRE:
         rows.sort(key=lambda r: -self.score(json.loads(r["fitness"])))
         return rows[:k]
 
-    @staticmethod
-    def score(f):
-        if "validation" not in f:
-            return -1
-        return f["validation"] - 0.01 * math.log10(max(10, f["paramètres"]))
+    score = staticmethod(familles.score)
+
+    def rows_of(self, task_name):
+        """Toute l'archive de cette tâche, essais ratés compris."""
+        return self.store.rows("SELECT * FROM archs WHERE json_extract(fitness,'$.tâche')=?", (task_name,))
+
+    def by_family(self):
+        return bool(self.store.get_meta("anre_familles", BY_FAMILY))
 
     @staticmethod
     def pareto(items):
@@ -175,11 +179,23 @@ class ANRE:
         else:
             hypothesis = None
             tries = 0
+            archive = self.rows_of(task_name) if self.by_family() else []
+            groups, count = familles.group(archive), familles.children(archive)
             while len(evaluated) < size and tries < size * 20:
                 tries += 1
-                p = rng.choice(parents)
-                pspec = json.loads(p["spec"])
-                child, op = self.mutate(pspec, rng, self.pick_mutation(rng, task_name))
+                second = None
+                if groups:
+                    p, second = familles.parents(groups, count, rng)
+                    pspec, level = p["spec"], p["validation"]
+                else:
+                    p = rng.choice(parents)
+                    pspec, level = json.loads(p["spec"]), json.loads(p["fitness"]).get("validation", 0)
+                child = familles.cross(pspec, second["spec"], rng) if second else None
+                if child:
+                    op, level = "croisement", max(level, second["validation"])
+                else:
+                    second = None
+                    child, op = self.mutate(pspec, rng, self.pick_mutation(rng, task_name))
                 child["nom"] = f"g{gen}-{op}"
                 child["entraînement"]["pas"] = steps
                 try:
@@ -190,10 +206,11 @@ class ANRE:
                 h = adl.digest(child)
                 if self.tested(h):     # ne refait jamais une expérience connue
                     continue
-                hypothesis = hypothesis or f"La mutation « {op} » peut améliorer la meilleure architecture actuelle."
-                e = self._evaluate(child, p["hash"], gen, run, op, task, task_name)
-                pf = json.loads(p["fitness"])
-                self._bump(op, e.get("validation", -1) > pf.get("validation", 0), task_name)
+                hypothesis = hypothesis or ("Le croisement de deux familles peut dépasser ses deux parents." if second else f"La mutation « {op} » peut améliorer la meilleure architecture actuelle.")
+                e = self._evaluate(child, p["hash"], gen, run, op, task, task_name, second=second and second["hash"])
+                self._bump(op, e.get("validation", -1) > level, task_name)
+                for h in (p["hash"], second and second["hash"]):
+                    count[h] = count.get(h, 0) + 1
                 evaluated.append(e)
         self.store.set_meta("anre_mutations", self.op_stats)
         self.store.set_meta("anre_mutations_par_tâche", self.task_stats)
@@ -221,15 +238,15 @@ class ANRE:
             local=self.task_stats.setdefault(task,{}).setdefault(op,[0,0])
             local[0]+=int(success); local[1]+=1
 
-    def _evaluate(self, spec, parent, gen, run, mutation, task, task_name, status="évaluée"):
-        h = adl.digest(spec)
+    def _evaluate(self, spec, parent, gen, run, mutation, task, task_name, status="évaluée", second=None):
+        h, more = adl.digest(spec), {"parent2": second} if second else {}
         try:
             model, spec, m = self.dnge.train(spec, task, seed=0)
-            fit = {"tâche": task_name, "validation": m["validation"], "paramètres": m["paramètres"], "durée_s": m["durée_s"]}
+            fit = {"tâche": task_name, "validation": m["validation"], "paramètres": m["paramètres"], "durée_s": m["durée_s"], **more}
             self.archive(spec, h, parent, gen, run, mutation, fit, status)
             return {"hash": h, "nom": spec.get("nom"), "mutation": mutation, **fit, "explication": adl.explain(spec, self.dnge.known_ops())}
         except (adl.ADLError, FloatingPointError, RuntimeError, ValueError) as exc:
-            self.archive(spec, h, parent, gen, run, mutation, {"tâche": task_name, "erreur": str(exc)[:300]}, "rejetée")
+            self.archive(spec, h, parent, gen, run, mutation, {"tâche": task_name, "erreur": str(exc)[:300], **more}, "rejetée")
             return {"hash": h, "nom": spec.get("nom"), "mutation": mutation, "erreur": str(exc)[:300]}
 
     # ------------------------------------------------------------------ confirmation scientifique
@@ -295,9 +312,10 @@ class ANRE:
         by = lambda st: [a for a in archs if a["status"] == st]
         return {"architectures": len(archs), "rejetées": len(by("rejetée")), "prometteuses": by("prometteuse"),
                 "références": by("référence"), "généalogie": [{"hash": a["hash"], "parent": a["parent"], "génération": a["generation"],
-                                                               "mutation": a["mutation"], "statut": a["status"],
+                                                               "mutation": a["mutation"], "parent2": a["fitness"].get("parent2"), "statut": a["status"],
                                                                "validation": a["fitness"].get("validation")} for a in archs[:500]],
                 "stratégie_de_recherche": {m: {"succès": v[0] - 1, "essais": v[1] - 2} for m, v in self.op_stats.items()},
+                "familles": familles.of_store(self.store), "par_familles": self.by_family(),
                 "mots_inventés": self.store.rows("SELECT * FROM ops ORDER BY created DESC")}
 
 
