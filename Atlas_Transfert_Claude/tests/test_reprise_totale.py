@@ -169,7 +169,6 @@ class RepriseTests(Base):
         self.wait(self.si)
         self.assertEqual(self.r.view()["etat"], "pause")
         self.r.close()
-        self.engine.gate.set()
         with patch.object(Reprise, "EVERY", 3600):
             r = self.again()
         self.assertEqual((r.view()["etat"], r._step()), ("pause", "sites"))
@@ -177,6 +176,7 @@ class RepriseTests(Base):
         self.assertEqual(self.si.sites()[0]["state"], "en_attente")
         r.pause(True)
         r.stop()
+        self.engine.gate.set()                                 # l'IA reste bloquée jusqu'ici : sinon une page peut être relue avant l'arrêt
         self.assertEqual((r.view()["etat"], self.si.sites()[0]["state"], self.si.redo_left()), ("arretee", "terminee", 0))
         self.assertEqual(self.rows("SELECT title,text FROM notes ORDER BY id"), before, "rien n'est perdu")
         self.assertEqual(r.leftovers()["total"], 2)

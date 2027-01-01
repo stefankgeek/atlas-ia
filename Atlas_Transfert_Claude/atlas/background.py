@@ -179,8 +179,8 @@ class EngineShare:
                     if getattr(self.engine, "cancel_event", None) is not None:
                         self.engine.cancel_event.clear()
                 self.lock.release()
-            if interrupted:
-                continue
+            if interrupted or getattr(job, "cancel", None) is not None and job.cancel.is_set():
+                continue                                          # réponse coupée par une pause ou un arrêt : on ne la garde pas
             self.pace(job, time.monotonic() - begin)
             data = text if raw else parse_object(text)
             if data is not None:

@@ -17,6 +17,7 @@ nombre de langages, fonctions « à développer ») ne correspondent plus toujou
 - **Après une mise à jour** : les changements du programme qu'elle a remplacés sont reportés seuls dans une copie neuve, puis testés. Un conflit est annoncé.
 - **Une fiche pour toutes les IA** : chacune reçoit la liste de ce qu'Atlas sait faire. Si elle nie une de ces fonctions, « Correction d'Atlas » l'écrit sous la réponse.
 - **Questions sur lui-même** : « peux-tu t'auto-évoluer ? » ou « peux-tu te coder ? » reçoivent l'état réel d'Atlas.
+- **Pause pendant un apprentissage** : une réponse d'IA coupée par la pause ou l'arrêt n'est plus gardée. La page est relue à la reprise.
 
 Limites : l'essai automatique trouve les pannes, pas tous les mauvais calculs. Une petite IA peut échouer. L'essai demande que la fenêtre d'Atlas soit ouverte. Un ajout n'a accès ni à Internet, ni aux fichiers.
 
