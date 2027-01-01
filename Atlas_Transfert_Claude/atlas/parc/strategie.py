@@ -448,6 +448,8 @@ class Strategy:
             if self.running:
                 raise ValueError("Un essai est déjà en cours.")
             files, caps = self.files(str(name))
+            if "embedding" in caps and "completion" not in caps:
+                raise ValueError("Cette IA sert à l'index de la mémoire : elle n'écrit pas, donc elle ne peut pas être répartie. Choisis une IA du chat.")
             if self.state.evolutive.mode == "strict":
                 raise ValueError("L'indépendance stricte interdit les IA du chat. Change ce mode d'abord.")
             self.running, self.error, self.progress = True, "", 0.0

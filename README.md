@@ -69,7 +69,7 @@ La liste complète, écran par écran : [toutes les fonctions d'Atlas](docs/FONC
 
 Elle réunit aussi les 0.81 à 0.84.
 
-- **0.85.1** : l'IA se prépare de nouveau pendant que tu écris, l'aide « i » de « Qui fait quoi » est la bonne, et l'installeur montre [la place libre](docs/MANUEL.md#logiciels-atlas).
+- **0.85.1** : l'IA se prépare de nouveau pendant que tu écris, le mini-datacenter n'est plus annoncé immobile quand il travaille, l'aide « i » de « Qui fait quoi » est la bonne, et l'installeur montre [la place libre](docs/MANUEL.md#logiciels-atlas).
 - **Tous tes essais en 3D** : en qualité « Maximale », la partie verte montre [chaque essai et chaque ancien réseau](docs/MANUEL.md#neural-live), avec tous ses neurones.
 - **Toute ta mémoire en 3D** : en qualité « Maximale », [un point pour chaque fiche](docs/MANUEL.md#neural-live), note, message et mot du lexique. Le lexique passe en fuchsia.
 - **[Le mode « Intensif »](docs/MANUEL.md#parc-intensif)** : tes appareils reliés travaillent sans temps mort.

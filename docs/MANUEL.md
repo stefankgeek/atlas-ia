@@ -5206,7 +5206,7 @@ Quand une IA ne tient pas sur ce PC, Atlas pose une partie de ses couches ou de 
 
 **Comment faire**
 
-- Choisis l'IA.
+- Choisis une IA du chat : une IA qui sert à l'index de la mémoire n'écrit pas et ne se répartit pas.
 - « Optimiser automatiquement » essaie pour de vrai le PC seul, les couches réparties, les experts à part et l'écriture anticipée, puis garde le meilleur. Compte quelques minutes.
 - « Démarrer le calcul distribué » fait un seul essai, avec les appareils.
 - « L'utiliser dans le chat » choisit cette répartition pour tes prochaines questions.

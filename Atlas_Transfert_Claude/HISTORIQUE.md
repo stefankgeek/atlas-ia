@@ -10,6 +10,8 @@ nombre de langages, fonctions « à développer ») ne correspondent plus toujou
 
 - **L'IA se prépare de nouveau pendant que tu écris** : une erreur l'en empêchait depuis la 0.81.
 - **« Qui fait quoi »** : l'aide « i » de « Choix automatique » montre son texte, plus celui des IA en ligne.
+- **Mini-datacenter** : Atlas ne dit plus qu'il est immobile ou arrêté pendant qu'il entraîne des réseaux. Il lisait le message d'un ancien essai.
+- **Calcul réparti** : une IA qui sert à l'index de la mémoire est refusée tout de suite, avec la raison.
 - **Installeur** : la place qu'il faut et la place libre sont écrites sous les cases, avec un avertissement s'il en manque. WebView2, qui affiche la fenêtre d'Atlas, est installé s'il manque, après contrôle de la signature de Microsoft.
 - **Guide d'installation, README et captures** remis à jour.
 - **Avant chaque version**, un contrôle automatique cherche les noms oubliés et les clés en double.
