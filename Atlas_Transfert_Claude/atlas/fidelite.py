@@ -79,7 +79,8 @@ def about(ref, text):
 
 # ------------------------------------------------------------------ ce qu'Atlas est et sait faire, ici et maintenant
 SELF = re.compile(r"\b(?:que|quoi|ce que|c que) (?:tu )?(?:sais?|peux|peut|peu) (?:tu )?faire\b|\ba quoi (?:tu ser[st]?|ser[st] tu)\b|\btu ser[st]? a quoi\b|\bqu ?(?:est ce que|as?) (?:tu )?(?:as? )?appri\w*"
-                  r"|\btu (?:as?|t es) appri\w*|\bton apprentissage\b|\btes (?:capacites?|competences?|fonctions?|fonctionnalites?)\b|\b(?:pour )?(?:t|te) amelior\w*|\bqui es tu\b|\btu es qui\b")
+                  r"|\btu (?:as?|t es) appri\w*|\bton apprentissage\b|\btes (?:capacites?|competences?|fonctions?|fonctionnalites?)\b|\b(?:pour )?(?:t|te) amelior\w*|\bqui es tu\b|\btu es qui\b"
+                  r"|\b(?:t|te|toi|tu|s|se)\b.{0,20}\bauto ?(?:evolu|cod|program|amelior|modif|develop)\w*|\b(?:t|te|toi) (?:meme )?(?:modifi|programm|code|evolu|ajout|rajout)\w*|\bton propre (?:code|programme)\b|\b(?:modifi|chang|amelior)\w* ton programme\b")
 ALL_SAID = re.compile(r"\b(?:integralite|en entier|tout dit|rien oublie|au complet|completement)\b")
 GIVE = re.compile(r"\b(?:ou|endroit|comment)\b.{0,45}\b(?:te|t) (?:les |le |la |en )?(?:donn\w*|fourni\w*|envoy\w*|import\w*|ajout\w*)|\bte les (?:ai )?fourni\w*")
 CITED = re.compile(r"\b[ms] ?\d\b|\b(?:document|source|fichier)s?\b.{0,40}\b(?:fourni\w*|donne\w*|joint\w*|vienn\w*|cite\w*)|\b(?:fourni\w*|joint\w*)\b.{0,40}\b(?:document|source|fichier)s?\b")
@@ -99,6 +100,8 @@ def wanted_sheets(text):
     out = []
     if GIVE.search(t) or CITED.search(t):
         out += ["importer-documents", "joindre-fichier"]
+    if re.search(r"\bauto ?\w+|\b(?:modifi|programm|cod|evolu|ajout)\w*|\bcode\b", t) and SELF.search(t):
+        out += ["ajouter-fonction", "programme-atlas"]
     if re.search(r"\b(?:appri\w*|apprentissage|amelior\w*)\b", t) and SELF.search(t):
         out += ["facons-apprendre", "importer-documents"]
     return list(dict.fromkeys(out))
@@ -133,6 +136,7 @@ def inventory(state, model=""):
         return ("Exercices réussis à l'examen, sans IA de langage : " + (", ".join(ok[:15]) if ok else "aucun pour l'instant") + "."
                 + (f" {len(rows) - len(ok)} autre(s) domaine(s) à l'étude, non validé(s)." if len(rows) > len(ok) else ""))
     add(learned)
+    add(lambda: f"Fonctions ajoutées par Atlas et allumées : " + (", ".join(r["name"] for r in state.plus.ajouts.view()["rows"] if r["installed"] and r["on"])[:400] or "aucune pour l'instant") + ".")
     add(lambda: "Intelligence évolutive : " + ("active" if state.evolutive.config["active"] else "arrêtée") + ".")
     return ("ÉTAT RÉEL D'ATLAS, relevé à l'instant sur ce PC :\n- " + "\n- ".join(lines) + "\n"
             "Tu es Atlas. Réponds avec cet état et le manuel, exemples concrets à l'appui. Sépare ce qu'Atlas sait faire (ses fonctions), ce qu'il garde en mémoire et ce qu'il a réussi à l'examen. "

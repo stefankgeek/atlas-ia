@@ -61,7 +61,7 @@ from .neural_live import paquets
 
 STATIC = Path(__file__).parent / "static"
 DATA = Path(os.getenv("LOCALAPPDATA", Path.home() / ".local/share")) / "Atlas IA Local"
-SCREEN = ("/app.js","/dossiers.js","/code.js","/agent.js","/acces.js","/telecharger.js","/atelier.js","/savoir.js","/puce.js","/parc.js","/voisins.js","/copies.js","/distance.js","/noyau.js","/creations.js","/creations.css","/conscience.js","/journaux.js","/fiches.js","/erreurs.js","/relire.js","/sens.js","/puissance.js","/puissance.css","/plugins.js","/plugins.css","/neural.js","/neural-page.js","/pouls.js","/style.css","/themes.css","/atelier.css","/parc.css","/noyau.css","/neural.css")   # fichiers de l'interface
+SCREEN = ("/app.js","/dossiers.js","/code.js","/agent.js","/acces.js","/telecharger.js","/atelier.js","/savoir.js","/puce.js","/parc.js","/voisins.js","/copies.js","/distance.js","/noyau.js","/creations.js","/creations.css","/ajouts.js","/ajouts.css","/conscience.js","/journaux.js","/fiches.js","/erreurs.js","/relire.js","/sens.js","/puissance.js","/puissance.css","/plugins.js","/plugins.css","/neural.js","/neural-page.js","/pouls.js","/style.css","/themes.css","/atelier.css","/parc.css","/noyau.css","/neural.css")   # fichiers de l'interface
 PUCE = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'"   # puces imitées : du calcul, sans aucun accès au réseau ni aux données
 QUIET = {"/api/pouls","/api/neural","/api/neural/window","/api/neural/find","/api/neural/titre"}   # Atlas Neural Live ne se montre pas lui-même
 MAX_BODY = 36 * 1024 * 1024   # un morceau de fichier encodé en base64 ; les gros fichiers arrivent en plusieurs (tailles.py)
@@ -533,6 +533,13 @@ class Handler(BaseHTTPRequestHandler):
             doc=self.state.stills.get(path[len("/artifact/fixe/"):]) if still else self.state.artifacts.get(path[len("/artifact/"):])
             if doc is None:self.send_data(404,"Aperçu expiré : clique de nouveau sur Aperçu.".encode("utf-8"),"text/plain; charset=utf-8")
             else:self.send_data(200,doc,"text/html; charset=utf-8",STILL if still else csp(self.server.server_port))
+            return
+        if path.startswith("/ajout/"):
+            # Une fonction ajoutée par Atlas (v0.89.0) : origine opaque, sans Internet.
+            from .ajouts import FREE,POLICY
+            doc=FREE.encode("utf-8") if path=="/ajout/libre" else self.state.plus.ajouts.pages.get(path[len("/ajout/"):])
+            if doc is None:self.send_data(404,"Adresse expirée : rouvre cet ajout dans Atlas.".encode("utf-8"),"text/plain; charset=utf-8")
+            else:self.send_data(200,doc,"text/html; charset=utf-8",POLICY)
             return
         if path.startswith("/manuel/"):
             # Captures du manuel intégré (v0.21.0).
@@ -1500,6 +1507,14 @@ class Handler(BaseHTTPRequestHandler):
                         # v0.36.0 : « chaque matin à 8 h, … » : Atlas propose une tâche, la personne confirme.
                         answer=self.state.plus.answer_offer(offer_task)
                         meta={"sources":[],"memory":[],"query":"","warnings":[],"model":"","task_offer":offer_task}
+                        m.add_exchange(cid,user,answer,meta)
+                        self.json({"answer":answer,"metadata":meta});return
+                    extra=self.state.plus.ajouts.offer(user) if not files and not brief and not native_plan and not user.strip().startswith("=") else None
+                    if extra:
+                        # v0.89.0 : « ajoute un minuteur à Atlas » : Atlas montre son plan, la personne lance.
+                        from .ajouts import offer_text
+                        answer=offer_text(extra)
+                        meta={"sources":[],"memory":[],"query":"","warnings":[],"model":"","ajout_offer":extra}
                         m.add_exchange(cid,user,answer,meta)
                         self.json({"answer":answer,"metadata":meta});return
                     seen=None if files or images or native_plan or user.strip().startswith("=") else self.state.core.answer(user)

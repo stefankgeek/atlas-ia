@@ -345,10 +345,11 @@ function renderMessage(msg){
     if(meta.experts?.length)body.append(el("p","meta","Experts réseau : "+meta.experts.map(x=>x.name+" ("+(x.ok?x.model:"indisponible")+")").join(" · ")));
     if(meta.query)body.append(el("p","meta","Requête envoyée : "+meta.query));
     if(meta.skills?.length)body.append(skillChoice.line(msg));
-    if(state.chat>0&&!meta.task_offer&&!meta.creation&&(meta.model||!(meta.vision_offer||meta.pcb_offer||meta.pcb||meta.pcb_ask))){
+    if(state.chat>0&&!meta.task_offer&&!meta.ajout_offer&&!meta.creation&&(meta.model||!(meta.vision_offer||meta.pcb_offer||meta.pcb||meta.pcb_ask))){
       const make=button("En faire un skill",()=>creation.fromChat(make),"quiet skill-from-chat");make.title="Atlas écrit la méthode de cette conversation et l'ajoute tout de suite. Tu peux la retirer";body.append(make);
     }
     if(meta.creation)body.append(creation.card(msg));
+    if(meta.ajout_offer)body.append(ajouts.card(meta.ajout_offer));
     if(meta.task_offer)body.append(iconButton("alarm-clock","Programmer",()=>openTasks(meta.task_offer),"primary task-offer"));
     if(typeof plugins!=="undefined"){const u=plugins.used(msg),o=plugins.offer(msg);if(u)body.append(u);if(o)body.append(o)}
     if(meta.tools?.length){body.append(toolsBox(meta.tools));const shots=meta.tools.flatMap(t=>t.images||[]);if(shots.length){const box=el("div","file-tiles"+(shots.length===1?" single":""));box.append(...shots.map(f=>fileTile(f)));body.append(box)}}
@@ -1150,6 +1151,7 @@ const INFOS={
   agent:"Tu décris un résultat, pas une question. Atlas prépare un plan, utilise un outil à la fois, note tout ce qu'il fait et vérifie avant de dire que c'est fini. Tu peux continuer à discuter : le chat passe avant. Il travaille avec l'IA de ce PC, donc commence par un but court et précis.",
   agentdroits:"Seules les actions cochées sont possibles : ce n'est pas l'IA qui décide, c'est Atlas qui bloque le reste. Il demande toujours ton accord avant d'envoyer, d'acheter ou de publier. « Lancer des commandes » sert à coder : un programme lancé a les mêmes droits que toi sur ce PC, donc Atlas te montre chaque commande avant. Chaque fichier modifié ou supprimé est d'abord copié : « Annuler les changements » remet tout en place.",
   variantes:"Quand Atlas améliore un skill, il garde chaque essai, même moyen. Le suivant peut repartir de n'importe lequel : les bonnes variantes peu essayées passent d'abord. À partir de quatre tests, un sur quatre est mis de côté. L'IA ne le voit jamais, et la nouvelle fiche doit y faire au moins aussi bien que l'ancienne. « Utiliser » met une variante en service, et l'ancienne fiche reste dans « Versions ».",
+  ajouts:"Écris dans la discussion « ajoute un minuteur à Atlas », ou décris la fonction ici. L'IA de ton PC écrit un petit module à part. Atlas l'essaie, remplit ses champs, appuie sur ses boutons et corrige, trois essais au plus. Tu l'essaies ensuite, et toi seul l'installes. Un ajout n'a accès ni à Internet, ni à tes fichiers, et une mise à jour ne l'efface pas. Ceux qui marchent servent d'exemple aux suivants.",
   corrigerpanne:"Atlas copie son programme, cherche la cause de cette panne dans la copie, la corrige et lance tous les tests. Il te demande ton accord avant de lancer des commandes. Rien n'est installé : tu relis les lignes changées dans « Le programme d'Atlas », puis tu décides. Une petite IA échoue souvent : le mieux est une IA de plus de 14 milliards de paramètres.",
   programme:"Atlas copie son programme dans tes Documents et travaille dans cette copie. « Tester » la démarre et lance tous ses tests. « Essayer » l'ouvre à côté, avec des données vides. « Installer » te montre chaque ligne changée, puis la met en service au prochain démarrage, après une sauvegarde. Atlas ne peut pas l'installer lui-même, et « Revenir à la version officielle » défait tout.",
   agentmethodes:"Quand tu dis qu'un résultat est bon, Atlas garde la suite d'actions qui y a mené et s'en inspire pour un travail proche. Quand tu dis « à revoir », il garde ta remarque pour éviter la même erreur. Sans ton avis, il n'apprend rien.",
@@ -3966,7 +3968,7 @@ loadProjects().catch(()=>{});
           "Un plugin lui apprend un logiciel ou un service, comme Excel.",
           "« Confier un travail » : un but, un dossier, et il agit étape par étape. « À blanc » montre d'abord ce qu'il ferait.",
           "« Tout arrêter », en bas du menu, coupe tout."],
-          [["Accès d'Atlas","access-open"],["Plugins","plugins-open"],["Confier un travail","agent-open"]]),
+          [["Accès d'Atlas","access-open"],["Plugins","plugins-open"],["Mes ajouts","extras-open"],["Confier un travail","agent-open"]]),
         theme("Créer avec lui","Écris ta demande dans le chat, avec tes mots.",[
           "Un document : PDF, Word, Excel ou archive ZIP.",
           "Une page web : « Crée une page web pour… », puis tu la retouches à la souris.",

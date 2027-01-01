@@ -510,6 +510,14 @@ def server(folder):
         state.evolver.variants.graded("relecture-de-devis", {v["id"]: hidden})
         for _ in range(tried):
             state.evolver.variants.tried("relecture-de-devis", v["id"])
+    # Mes ajouts (v0.89.0)
+    from atlas.ajouts import SAMPLE, mark
+    for i, (name, about, kind) in enumerate((("Minuteur", "Compte à rebours avec trois durées et un son à la fin.", "pret"), ("Liste de courses", "Articles à cocher, gardés d'une fois sur l'autre.", ""))):
+        page = SAMPLE.replace("Compteur</title><!-- Compte des objets, un par un ou par paquets.", f"{name}</title><!-- {about}")
+        row = {"id": f"{i:012x}", "goal": about, "ask": "", "name": name, "about": about, "created": time.time() - i * 86400, "tries": 1, "installed": not kind, "on": not kind, "digest": mark(page), "model": "", "state": kind, "said": "Essai réussi. À toi de l'essayer." if kind else ""}
+        state.plus.ajouts.rows[row["id"]] = row
+        state.plus.ajouts._write(row, "brouillon.html" if kind else "page.html", page)
+        state.plus.ajouts._save(row)
     # Journaux (v0.86.0) : des erreurs d'exemple, d'âges différents.
     j = state.journaux
     for ago, kind, title, why, detail in ((4 * 86400, "travail", "Téléchargement n'a pas abouti", "La connexion a été coupée.", ""), (7200, "fige", "La fenêtre d'Atlas ne répond plus depuis 15 secondes", "La 3D était ouverte, en qualité « Maximale ».", ""),

@@ -1,8 +1,16 @@
-# Nouveautés des versions 0.64 à 0.87
+# Nouveautés des versions 0.64 à 0.88
 
 Les résumés qui étaient dans le README, gardés ici. Le détail est dans l'[historique](../Atlas_Transfert_Claude/HISTORIQUE.md).
 
 Retour au [README](../README.md).
+
+## Nouveautés de la 0.88 (expérimentale)
+
+- **[Tes longs fichiers lus en entier](MANUEL.md#lire-en-entier)** : Atlas les fait lire partie par partie, jusqu'à la fin, et dit ce qu'il a lu.
+- **[Tous les formats acceptés](MANUEL.md#formats-fichiers)** : e-mails, bases de données, sons, et même un format inconnu, dont il tire les textes lisibles.
+- **[Toi qui choisis les tailles](MANUEL.md#taille-fichiers)** : fichiers, dossiers et import dans la mémoire, avec « Sans limite ».
+- **[Tout reprendre en entier](MANUEL.md#tout-reprendre)** : un seul bouton refait documents, fiches, sites, apprentissage web et index, puis met les doublons de côté.
+- **[Tes PC reliés aident](MANUEL.md#apprendre-pc)** à écrire les fiches, si tu coches la case.
 
 ## Nouveautés de la 0.87 (expérimentale)
 

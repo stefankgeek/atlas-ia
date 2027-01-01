@@ -112,6 +112,9 @@ Dans le chat, Atlas répond. Ici, il agit : il lit, trie, calcule, écrit des fi
 | [Coder dans un dossier](MANUEL.md#coder-dossier) | Atlas cherche dans le code, le modifie, lance les tests et se corrige. Il montre chaque commande et attend ton accord. |
 | [Continuer la conversation](MANUEL.md#continuer-travail) | Une précision pendant le travail, ou une nouvelle demande quand il est fini, dans le même dossier. |
 | [Avant et après](MANUEL.md#avant-apres) | Les lignes retirées et ajoutées dans chaque fichier. |
+| [Demander une nouvelle fonction](MANUEL.md#ajouter-fonction) | « Ajoute un minuteur à Atlas » : il écrit un module à part, l'essaie, et toi seul l'installes. |
+| [Mes ajouts](MANUEL.md#gerer-ajouts) | Ouvrir, changer, éteindre ou supprimer chaque fonction ajoutée. |
+| [Une IA qui dit « je ne peux pas »](MANUEL.md#capacites-atlas) | Toutes les IA reçoivent la fiche de ce qu'Atlas sait faire. Il corrige sous la réponse si l'une la nie. |
 | [Le programme d'Atlas](MANUEL.md#programme-atlas) | Atlas modifie une copie de son propre programme, la teste et te laisse l'essayer. |
 | [Corriger une panne](MANUEL.md#corriger-panne) | À partir d'une erreur des journaux, Atlas prépare et teste une correction sur une copie. Toi seul l'installes. |
 | [Installer ta version](MANUEL.md#programme-installer) | Toi seul l'installes, au prochain démarrage, avec sauvegarde et retour à la version officielle. |
