@@ -202,6 +202,9 @@ addEventListener("message",e=>{const m=e.data;if(e.source!==parent||!m||m.ajout!
 if(C.essai)addEventListener("load",essai)})();"""
 
 
+FREE = "<!doctype html><title>Essai</title><script>parent.postMessage('libre','*')</script>"      # servie à /ajout/libre : dit que le navigateur peut démarrer une page
+
+
 def build(page, data, token, trial=False, dark=False):
     """Document complet servi dans le cadre."""
     config = json.dumps({"jeton": token, "essai": bool(trial), "donnees": data}, ensure_ascii=False).replace("<", "\\u003c").replace("\u2028", " ").replace("\u2029", " ")
@@ -420,7 +423,7 @@ class Ajouts:
                 raise ValueError("Cet ajout n'est pas en service.")
             if trial:
                 # Une page qui bloque la fenêtre ne rend jamais son bilan : un deuxième essai de la même version veut dire cela.
-                if row["state"] != "essai" or self.trying.get(row["id"], ("", 0))[0] == row["digest"] and time.monotonic() - self.trying[row["id"]][1] < 20:
+                if row["state"] != "essai" or self.trying.get(row["id"], ("", 0))[0] == row["digest"] and time.monotonic() - self.trying[row["id"]][1] < 90:
                     raise ValueError("Un essai est déjà en cours.")
                 if row.get("opened") == row["digest"]:
                     self._failed(row, "La page bloque la fenêtre : il y a une boucle sans fin.")

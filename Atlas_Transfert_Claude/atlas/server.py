@@ -536,8 +536,8 @@ class Handler(BaseHTTPRequestHandler):
             return
         if path.startswith("/ajout/"):
             # Une fonction ajoutée par Atlas (v0.89.0) : origine opaque, sans Internet.
-            from .ajouts import POLICY
-            doc=self.state.plus.ajouts.pages.get(path[len("/ajout/"):])
+            from .ajouts import FREE,POLICY
+            doc=FREE.encode("utf-8") if path=="/ajout/libre" else self.state.plus.ajouts.pages.get(path[len("/ajout/"):])
             if doc is None:self.send_data(404,"Adresse expirée : rouvre cet ajout dans Atlas.".encode("utf-8"),"text/plain; charset=utf-8")
             else:self.send_data(200,doc,"text/html; charset=utf-8",POLICY)
             return

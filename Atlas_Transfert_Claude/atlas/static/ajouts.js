@@ -13,16 +13,21 @@ const ajouts=(()=>{
     const f=el("iframe",cls);f.setAttribute("sandbox","allow-scripts allow-forms");f.referrerPolicy="no-referrer";f.title=title;f.src=r.url;return f}   // « sandbox » : le navigateur lui donne son propre processus, et une boucle sans fin ne fige pas Atlas
 
   // --- L'essai automatique : cadre caché, champs et boutons. Sans réponse, la page tourne sans fin.
+  // Un cadre caché, jusqu'à ce que « read » rende une valeur ou que le temps passe.
+  const hidden=(r,ms,read)=>new Promise(done=>{
+    const f=makeFrame(r,"extra-probe","Essai automatique");f.setAttribute("aria-hidden","true");f.tabIndex=-1;
+    const end=v=>{removeEventListener("message",hear);clearTimeout(late);f.remove();done(v)};
+    const hear=e=>{const v=e.source===f.contentWindow?read(e.data):null;if(v)end(v)};
+    const late=setTimeout(()=>end(null),ms);
+    addEventListener("message",hear);document.body.append(f)});
   async function probe(row){
     if(probing.has(row.id+row.digest))return;probing.add(row.id+row.digest);
     try{
       const r=await plus("ajouts/open",{id:row.id,draft:true,trial:true});
-      const problems=await new Promise(done=>{
-        const f=makeFrame(r,"extra-probe","Essai automatique");f.setAttribute("aria-hidden","true");f.tabIndex=-1;
-        const end=v=>{removeEventListener("message",hear);clearTimeout(late);f.remove();done(v)};
-        const hear=e=>{if(e.source!==f.contentWindow||e.data?.ajout!==r.token||e.data.type!=="bilan")return;end(Array.isArray(e.data.fautes)?e.data.fautes.map(String):["Bilan illisible."])};
-        const late=setTimeout(()=>end(["La page ne répond plus : il y a sans doute une boucle sans fin, ou une attente trop longue."]),15000);
-        addEventListener("message",hear);document.body.append(f)});
+      // Après une page sans fin, son processus peut rester occupé : la page suivante n'y démarre pas, et ce n'est pas sa faute.
+      for(let i=0;i<8&&!await hidden({url:"/ajout/libre"},4000,m=>m==="libre");i++)await new Promise(ok=>setTimeout(ok,3000));
+      const problems=await hidden(r,15000,m=>m?.ajout===r.token&&m.type==="bilan"&&(Array.isArray(m.fautes)?m.fautes.map(String):["Bilan illisible."]))
+        ||["La page ne répond plus : il y a sans doute une boucle sans fin, ou une attente trop longue."];
       await post("report",{id:row.id,digest:r.digest,problems});
     }catch(e){console.warn("Essai :",e.message)}finally{probing.delete(row.id+row.digest)}
   }

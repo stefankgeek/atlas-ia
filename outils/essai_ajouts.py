@@ -41,7 +41,7 @@ def main():
             page.evaluate("ajouts.show()")
             page.fill("#extras-goal", "Un compteur d'objets")
             page.click("#extras-form button.primary")
-            slow, end = 0, time.monotonic() + 90
+            slow, end = 0, time.monotonic() + 150
             while time.monotonic() < end and not any(r["state"] in ("pret", "rate") for r in state.plus.ajouts.view()["rows"]):
                 begin = time.monotonic()
                 page.evaluate("1")
