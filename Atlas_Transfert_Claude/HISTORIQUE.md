@@ -6,6 +6,12 @@ lis plutôt le [README](README.md) et le [guide d'installation](GUIDE_INSTALLATI
 Chaque section décrit Atlas **au moment de sa version** : les plus anciennes (installation à la main,
 nombre de langages, fonctions « à développer ») ne correspondent plus toujours à la version actuelle.
 
+## Prochaine version (pas encore publiée)
+
+- **Programmes ESP32** : ils sont de nouveau traduits. Atlas n'installe pas la bibliothèque de domotique Matter, mais la demandait encore à la fin de la traduction. Rien à réinstaller.
+- **Le bon coupable** : s'il manque un fichier dans les outils, Atlas ne dit plus « Programme à corriger ». Il dit que le programme n'est pas en cause et propose de réinstaller les outils.
+- **Nom déjà pris** : une fonction qui porte le nom d'une fonction des outils est expliquée en français.
+
 ## Nouveau v0.89.0 : Atlas s'ajoute des fonctions à ta demande
 
 - **Dans la discussion** : « ajoute un minuteur à Atlas » montre un petit plan et un bouton « Commencer ». Rien ne démarre avant.

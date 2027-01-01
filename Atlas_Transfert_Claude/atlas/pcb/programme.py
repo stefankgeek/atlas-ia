@@ -144,7 +144,7 @@ def name(net):
 WORDS = [(r"'(.+?)' was not declared in this scope", "« {0} » n'existe pas : vérifie l'orthographe, ou déclare-le avant."), (r"expected ',' or ';' before", "il manque « ; » juste avant."), (r"expected '(.+?)' before", "il manque « {0} » juste avant."),
          (r"(?:([\w./-]+)): No such file or directory", "la bibliothèque « {0} » n'est pas livrée avec Atlas."), (r"expected '(.+?)' at end of input", "il manque « {0} » à la fin du programme."),
          (r"redefinition of '(.+?)'", "« {0} » est défini deux fois."), (r"too (few|many) arguments to function '(.+?)'", "mauvais nombre de valeurs données à « {1} »."),
-         (r"undefined reference to `(.+?)'", "« {0} » est annoncé mais jamais écrit."), (r"no matching function for call to '(.+?)\(", "« {0} » ne s'utilise pas ainsi."),
+         (r"multiple definition of [`'](.+?)'", "« {0} » existe déjà dans les outils d'Arduino : donne-lui un autre nom."), (r"undefined reference to `(.+?)'", "« {0} » est annoncé mais jamais écrit."), (r"no matching function for call to '(.+?)\(", "« {0} » ne s'utilise pas ainsi."),
          (r"'(?:class )?(\w+)' has no member named '(\w+)'", "« {0} » n'a pas de commande « {1} »."), (r"'(\w+)' does not name a type", "« {0} » n'est pas un type connu.")]
 
 
@@ -177,7 +177,7 @@ def explain(text):
     out = []
     for line in text.splitlines():
         m = re.search(r"programme\.ino:(\d+)(?::\d+)?:\s*(?:fatal )?error:\s*(.+)", line)
-        said = m[2] if m else line if "undefined reference" in line else ""
+        said = m[2] if m else line if "undefined reference" in line or "multiple definition" in line else ""
         if not said:
             if "will not fit" in line or "overflowed" in line:
                 out.append("Le programme est trop gros pour cette puce.")
@@ -186,6 +186,11 @@ def explain(text):
         told = next((t.format(*f.groups()) for p, t in WORDS if (f := re.search(p, said))), said)
         out.append((f"Ligne {m[1]} : " if m else "") + told)
     return list(dict.fromkeys(out))[:6]
+
+
+def damaged(text):
+    """Un fichier des outils manque : le programme n'y est pour rien."""
+    return bool(re.search(r"cannot find (?:-l|\S+\.[ao]\b|crt)|cannot open linker script|cannot execute|CreateProcess|file not recognized|error: [^\n]+: No such file or directory", re.sub(r"(?m)^.*programme\.(?:ino|cpp):\d.*$", "", text)))
 
 
 class Tools:
@@ -237,6 +242,11 @@ class Tools:
             raise ValueError(f"Les outils d'Arduino ne se lancent pas : réinstalle-les. (Détail : {str(exc)[:160]})") from None
         return done.returncode, done.stderr.decode("utf-8", "replace") + done.stdout.decode("utf-8", "replace")
 
+    def _broken(self, text):
+        """Outils abîmés : ils ne sont plus « prêts », donc l'atelier propose à nouveau de les installer."""
+        (self.root / "complet").unlink(missing_ok=True)
+        return ValueError(f"Ton programme n'est pas en cause : il manque un fichier dans {self.title}. Réinstalle-les avec le bouton « Installer ». (Détail : " + " ".join(text.split())[-200:] + ")")
+
     def _flags(self, kind):
         variant, board = CHIPS[kind]
         core = os.path.relpath(self.core, self.root)
@@ -257,8 +267,10 @@ class Tools:
                 folder.mkdir(parents=True)
                 for s in sources:
                     code, text = self._run([self.tool("gcc" if s.suffix != ".cpp" else "g++"), *self._flags(kind), *self._speech(s), s, "-o", folder / (s.name + ".o")], folder)
+                    if code and damaged(text):
+                        raise self._broken(text)
                     if code:
-                        raise ValueError("Les outils d'Arduino sont abîmés : réinstalle-les. (Détail : " + " ".join(text.split())[-200:] + ")")
+                        raise ValueError(f"Ton programme n'est pas en cause : {self.title} n'ont pas pu être préparés. (Détail : " + " ".join(text.split())[-200:] + ")")
                 (folder / "fait").write_text("1", encoding="ascii")
         return sorted(folder.glob("*.o"))
 
@@ -286,6 +298,8 @@ class Tools:
             code, text = self._run([self.tool("g++"), *self._flags(kind), *self._speech(Path("programme.cpp")), "programme.cpp", "-o", "programme.o"], folder)
             if not code:
                 code, text = self._link(kind, core, folder)
+            if code and damaged(text):
+                raise self._broken(text)
             if code:
                 raise CodeError(explain(text) or ["Le programme ne peut pas être traduit. (Détail : " + " ".join(text.split())[-200:] + ")"], text[-3000:])
             return self._made(folder)
@@ -404,11 +418,16 @@ void initVariant() { atlas_vu.debut = 1; }
     def _base(self, kind):
         return self._objects(kind, sorted(x for part in ("cores/esp32", "variants/esp32") for x in (self.core / part).rglob("*") if x.suffix in (".c", ".cpp", ".S")), "base")
 
+    def _libs(self):
+        """Bibliothèques à relier. Celle laissée de côté à l'installation est encore citée par la liste d'Espressif : elle est retirée."""
+        return " ".join(x for x in (self.sdk / "flags" / "ld_libs").read_text(encoding="utf-8").split() if x != "-l" + ESP_LIBS["without"])
+
     def _link(self, kind, core, folder):
         flags = self.sdk / "flags"
+        (folder / "bibliotheques.txt").write_text(self._libs(), encoding="utf-8")
         code, text = self._run([self.tool("gcc-ar"), "cr", "socle.a", *core], folder)
         return (code, text) if code else self._run([self.tool("g++"), *(f"-L{self.sdk / x}" for x in ("lib", "ld", "dio_qspi")), *(f"-Wl,--wrap={x}" for x in ("esp_panic_handler", "esp_bt_mem_release", "esp_bt_controller_mem_release", "ledc_set_duty", "ledc_timer_config", "ledc_set_fade_time_and_start")),
-                                                    f"@{flags / 'ld_flags'}", f"@{flags / 'ld_scripts'}", "-Wl,--start-group", "programme.o", "socle.a", f"@{flags / 'ld_libs'}", "-Wl,--end-group", "-Wl,-EL", "-o", "programme.elf"], folder)
+                                                    f"@{flags / 'ld_flags'}", f"@{flags / 'ld_scripts'}", "-Wl,--start-group", "programme.o", "socle.a", "@bibliotheques.txt", "-Wl,--end-group", "-Wl,-EL", "-o", "programme.elf"], folder)
 
     def _made(self, folder):
         raw = image((folder / "programme.elf").read_bytes())
