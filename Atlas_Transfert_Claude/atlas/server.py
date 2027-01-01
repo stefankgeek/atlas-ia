@@ -60,7 +60,7 @@ from .neural_live import paquets
 
 STATIC = Path(__file__).parent / "static"
 DATA = Path(os.getenv("LOCALAPPDATA", Path.home() / ".local/share")) / "Atlas IA Local"
-SCREEN = ("/app.js","/dossiers.js","/code.js","/agent.js","/acces.js","/telecharger.js","/atelier.js","/savoir.js","/puce.js","/parc.js","/voisins.js","/copies.js","/distance.js","/noyau.js","/creations.js","/creations.css","/conscience.js","/fiches.js","/erreurs.js","/relire.js","/sens.js","/puissance.js","/puissance.css","/plugins.js","/plugins.css","/neural.js","/neural-page.js","/style.css","/themes.css","/atelier.css","/parc.css","/noyau.css","/neural.css")   # fichiers de l'interface
+SCREEN = ("/app.js","/dossiers.js","/code.js","/agent.js","/acces.js","/telecharger.js","/atelier.js","/savoir.js","/puce.js","/parc.js","/voisins.js","/copies.js","/distance.js","/noyau.js","/creations.js","/creations.css","/conscience.js","/journaux.js","/veilleur.js","/fiches.js","/erreurs.js","/relire.js","/sens.js","/puissance.js","/puissance.css","/plugins.js","/plugins.css","/neural.js","/neural-page.js","/style.css","/themes.css","/atelier.css","/parc.css","/noyau.css","/neural.css")   # fichiers de l'interface
 PUCE = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'"   # puces imitées : du calcul, sans aucun accès au réseau ni aux données
 QUIET = {"/api/neural","/api/neural/window","/api/neural/find","/api/neural/titre"}   # Atlas Neural Live ne se montre pas lui-même
 MAX_BODY = 36 * 1024 * 1024   # fichiers joints de 25 Mo encodés en base64
@@ -228,6 +228,8 @@ class State:
         from .noyau import Core
         self.core=Core(self)   # v0.49.0 : ce PC, ses appareils et ce qu'ils font
         from .conscience import Awareness
+        from .journaux import Journaux
+        self.journaux=Journaux(self);self.activity.on_error=self.journaux.said   # v0.86.0 : quatre journaux, une page
         self.conscience=Awareness(self)   # v0.83.0 : ce qu'Atlas sait de son propre travail
         from .neural_live.carte import Live
         from .neural_live.fenetre import Window
@@ -812,6 +814,9 @@ class Handler(BaseHTTPRequestHandler):
                 self.json({"error":"Adresse inconnue."},404)
         except (KeyError, ValueError, OSError, RuntimeError) as exc:
             self.json({"error":str(exc)},400)
+        except Exception as exc:
+            self.state.journaux.crash(exc,"Page "+path)
+            raise
 
     def do_POST(self):
         if not self.authorized(True):
@@ -1820,7 +1825,8 @@ class Handler(BaseHTTPRequestHandler):
                        **({"nearest":exc.nearest} if getattr(exc,"nearest","") else {})},400)
         except Exception as exc:
             self.state.activity.say("erreur",f"Erreur interne : {type(exc).__name__}.")
-            self.json({"error":f"Erreur interne : {type(exc).__name__}. Consulte le terminal."},500)
+            self.state.journaux.crash(exc,"Demande "+urlsplit(self.path).path)
+            self.json({"error":f"Erreur interne : {type(exc).__name__}. Le détail est dans « Paramètres », « Journaux »."},500)
             print("Erreur interne :",repr(exc),file=sys.stderr)
 
     def progress(self, text):
@@ -1866,6 +1872,7 @@ def main():
     state.watcher = Watcher(state,state.activity)
     state.watcher.start()
     if not essai:state.conscience.start()
+    state.journaux.listen()
     if os.name=="nt" and not console and args.no_browser and state.activity.at_start and not essai:
         try:state.activity.open_window(focus=False)
         except OSError as exc:print("Fenêtre d'activité :",exc,file=sys.stderr)

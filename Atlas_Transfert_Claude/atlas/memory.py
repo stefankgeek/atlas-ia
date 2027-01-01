@@ -197,7 +197,7 @@ class Memory:
             c.execute("INSERT INTO messages(chat,role,content,metadata) VALUES(?,?,?,?)",
                       (chat,"user",user,json.dumps({"files": list(files)} if files else {}, ensure_ascii=False)))
             c.execute("INSERT INTO messages(chat,role,content,metadata) VALUES(?,?,?,?)",
-                      (chat,"assistant",answer,json.dumps(metadata, ensure_ascii=False)))
+                      (chat,"assistant",answer,json.dumps({**metadata, "at": round(time.time())}, ensure_ascii=False)))
             title = user.splitlines()[0][:64] if found["title"] == "Nouvelle conversation" else found["title"]
             c.execute("UPDATE chats SET title=?,updated=? WHERE id=?", (title,time.time(),chat))
 

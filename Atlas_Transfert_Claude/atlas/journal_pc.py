@@ -61,6 +61,25 @@ class Journal:
                     break
         return {"rows": out, "total": len(lines)}
 
+    def trim(self, before):
+        """Enlève les lignes plus vieilles que ``before``."""
+        with self.lock:
+            lines, kept = self._lines(), []
+            for line in lines:
+                try:
+                    if json.loads(line)["at"] >= before:
+                        kept.append(line)
+                except (ValueError, KeyError, TypeError):
+                    continue
+            if len(kept) != len(lines):
+                try:
+                    tmp = self.file.with_suffix(".tmp")
+                    tmp.write_text("".join(x + "\n" for x in kept), encoding="utf-8")
+                    tmp.replace(self.file)
+                    self.count = len(kept)
+                except OSError:
+                    pass
+
     def clear(self):
         with self.lock:
             self.file.unlink(missing_ok=True)

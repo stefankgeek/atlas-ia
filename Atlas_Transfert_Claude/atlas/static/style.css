@@ -1112,3 +1112,12 @@ details.expert>summary:hover{color:var(--ink)}
 
 /* v0.83.0 : sur un téléphone, les réglages de la Conscience passent à la ligne. */
 #self-panel .memory-toggle{white-space:normal;flex-wrap:nowrap}
+
+/* Journaux (v0.86.0) */
+.journal-row strong{overflow-wrap:anywhere}
+.journal-row p{margin:5px 0;font-size:12.5px;overflow-wrap:anywhere}
+.journal-row details a{display:block;overflow-wrap:anywhere;padding:3px 0}
+.journal-row .button-row{margin-top:8px}
+#journals-today p{margin:4px 0;font-size:13px;overflow-wrap:anywhere}
+#journals-tabs+.hint,#journals-dialog .two-fields,#journals-more{margin-top:10px}
+#journals-dialog .button-row{align-items:center}

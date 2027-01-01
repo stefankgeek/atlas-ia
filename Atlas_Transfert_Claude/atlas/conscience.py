@@ -24,7 +24,7 @@ from .worker import secure_write
 
 EVERY, WINDOW = 5, 300              # secondes entre deux relevés ; entre deux exemples « avance ou non »
 GAP, SHORT = 90, 15                 # un travail qui repart avant 90 s est le même ; en dessous de 15 s, il n'est pas noté
-KEEP, OLD = 1500, 30 * 86400        # lignes du journal, et leur âge
+KEEP, OLD = 5000, 365 * 86400       # lignes du journal, et leur âge ; « Journaux » enlève plus tôt, selon la durée choisie
 STILL = 20 * 60                     # sans aucun signe de progrès ni raison connue : anormal
 AGAIN, MOST_ALERTS = 1800, 4        # la même alerte attend 30 minutes ; au plus 4 par heure
 CHECK, TRIES, REST = 300, 3, 6 * 3600   # une réparation est jugée après 5 minutes ; 3 essais, puis 6 heures sans y toucher
@@ -170,6 +170,16 @@ class Awareness:
             else:
                 with open(self.dir / "journal.jsonl", "a", encoding="utf-8") as f:
                     f.write(json.dumps(row, ensure_ascii=False) + "\n")
+        if row["state"] == "raté":
+            self.state.journaux.failed(row["name"], row["why"])
+
+    def trim(self, before):
+        """Enlève du journal les lignes plus vieilles que ``before`` (« Journaux »). Les réseaux et les réparations apprises restent."""
+        with self.lock:
+            kept = [r for r in self.done if r["end"] >= before]
+            if len(kept) != len(self.done):
+                self.done = kept
+                secure_write(self.dir / "journal.jsonl", "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in kept).encode())
 
     def note(self, name, state="fini", why=""):
         """Un fait sans durée : un appareil qui part, une réparation."""
